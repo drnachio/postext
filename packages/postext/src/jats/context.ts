@@ -67,6 +67,11 @@ export interface JatsContext {
   /** The chapter being written. */
   chapter: number;
   mathCount: number;
+  /** BITS (#2005): the `target` a block with index marks opens with. */
+  indexTargets?: Map<ContentBlock, string>;
+  /** BITS: the notes before the book part being written; its notes are
+   *  numbered from 1 after them. */
+  noteBase?: number;
 }
 
 /** A warning, once per code and message. */

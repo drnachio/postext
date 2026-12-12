@@ -1,0 +1,115 @@
+---
+title: "Πορτογαλικός τίτλος και περίληψη για το SciELO"
+summary: "Ισπανικό άρθρο γεωπονίας που τυπώνει τίτλο και περίληψη στα πορτογαλικά, με JATS γραμμένο και ελεγμένο με το προφίλ του SciELO."
+plain: "Σύντομο ισπανικό άρθρο για σπόρους κινόα σε αλμυρό νερό, με τίτλο και περίληψη και στα πορτογαλικά, στοιχειοθετημένο σαν λατινοαμερικανικό περιοδικό και ελεγμένο με τους κανόνες του SciELO."
+description: "article.translations, :::abstract{lang=pt}, trans-title-group και trans-abstract στο JATS, jatsDocument με profile 'scielo' και jatsChecks(xml, 'scielo')."
+question: "Πώς προσθέτω μεταφρασμένο τίτλο και περίληψη για το SciELO;"
+aliases: ["SciELO", "μεταφρασμένη περίληψη", "trans-abstract", "trans-title-group", "δίγλωσσο άρθρο", "xml:lang", "πορτογαλική περίληψη"]
+---
+
+## Τι θα στοιχειοθετήσετε
+
+Οι δύο σελίδες ενός σύντομου άρθρου γεωπονίας στα ισπανικά για τη βλάστηση της κινόα με αλάτι, σε σελίδα 210 × 280 mm με δύο στήλες. Κάτω από τον ισπανικό τίτλο το μπλοκ τίτλου τυπώνει τον πορτογαλικό, και η περίληψη εμφανίζεται δύο φορές, στα ισπανικά και στα πορτογαλικά, η καθεμιά σε πλαίσιο σε όλο το πλάτος. Πάνω από τις σελίδες, το XML JATS 1.4 γραμμένο με το προφίλ του SciELO: οι έλεγχοι που περνά, οι ίδιοι έλεγχοι να αποτυγχάνουν στο XML χωρίς το προφίλ, κάθε στοιχείο με `xml:lang` και το `<front>` με τα πορτογαλικά μέρη επισημασμένα. Η αγγλική έκδοση στοιχειοθετεί το ίδιο άρθρο στα αγγλικά. Οι μεταφράσεις και το προφίλ περιγράφονται στο [Άρθρα περιοδικών και JATS](/el/docs/journal-articles).
+
+## Προετοιμασία
+
+### 1 · Γράψτε τις μεταφράσεις στο frontmatter
+
+Η γλώσσα του άρθρου μπαίνει στο `lang`, και κάθε μεταφρασμένος τίτλος και λίστα λέξεων-κλειδιών κάτω από το `translations`, ανά γλώσσα:
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+Η πορτογαλική περίληψη γράφεται στο Markdown, ως περίληψη με `lang=pt`, και παίρνει τη θέση του `translations.pt.abstract`. Το callout μέσα σε κάθε περίληψη σχεδιάζει το πλαίσιο, και το στιλ παραγράφου μέσα στο callout ορίζει τα γράμματα:
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+Τα πεδία του `article` βρίσκονται στο [Τα μεταδεδομένα του άρθρου](/el/docs/journal-articles#τα-μεταδεδομένα-του-άρθρου).
+
+### 2 · Τυπώστε τον μεταφρασμένο τίτλο
+
+<Excerpt region="title" />
+
+Κανένα σύμβολο κράτησης θέσης δεν τυπώνει το `article.translations`, οπότε το H1 φέρει και τον πορτογαλικό τίτλο ως χαρακτηριστικό, και το `{attr.pt}` τον τυπώνει σε πλάγια κάτω από το `{titleText}`. Όλα τα άλλα στο μπλοκ, από το περιοδικό ως τις ημερομηνίες, έρχονται από το frontmatter.
+
+### 3 · Βάλτε τις δύο περιλήψεις σε πλαίσια
+
+<Excerpt region="abstracts" />
+
+Κάθε στιλ callout πιάνει όλο το πλάτος και τυπώνει την ετικέτα του ως τίτλο του πλαισίου: Resumen, από τις λέξεις του σχεδίου μεταφρασμένες με `t()`, και Resumo στο πορτογαλικό πλαίσιο. Το στιλ παραγράφου στοιχειοθετεί τις περιλήψεις στα σανς σέριφ, με αριστερή στοίχιση και χωρίς εσοχή στην πρώτη γραμμή.
+
+### 4 · Γράψτε το JATS με το προφίλ του SciELO
+
+<Excerpt region="answer" />
+
+Το προφίλ `scielo` αλλάζει τον τρόπο που γράφεται κάθε φορέας: η γραμμή όπως τυπώνεται στο `institution content-type="original"`, έπειτα ο οργανισμός, το τμήμα, η πόλη και η χώρα με τον κωδικό ISO. Χωρίς το προφίλ το ίδιο XML παραβιάζει δύο κανόνες του SciELO ανά φορέα, και ο πίνακας τους απαριθμεί.
+
+### 5 · Βρείτε τις μεταφράσεις στο XML
+
+<Excerpt region="translations" />
+
+Το `DOMParser` ξαναδιαβάζει το XML ως στοιχεία. Ο πορτογαλικός τίτλος πηγαίνει στο `trans-title-group`, η περίληψη στο `trans-abstract` και οι λέξεις-κλειδιά σε δεύτερο `kwd-group`, το καθένα με `xml:lang="pt"`· η γλώσσα του άρθρου βρίσκεται στη ρίζα, `<article xml:lang="es">`.
+
+### 6 · Δείξτε τους ελέγχους και το front
+
+<Excerpt region="panel" />
+
+Το `jatsChecks(xml, 'scielo')` εφαρμόζει τους γενικούς κανόνες και τους δικούς του SciELO· μια κενή λίστα σημαίνει ότι το αρχείο είναι έτοιμο για το SciELO Publishing Schema. Οι κανόνες βρίσκονται στο [Έλεγχοι](/el/docs/journal-articles#έλεγχοι).
+
+## Παραλλαγές
+
+### Τρίτη γλώσσα
+
+Ένας αγγλικός τίτλος και λέξεις-κλειδιά μπαίνουν δίπλα στα πορτογαλικά, και μια αγγλική περίληψη ως `:::abstract{lang=en}`:
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### PubMed Central αντί γι’ αυτό
+
+Το ίδιο άρθρο για το PubMed Central αλλάζει μόνο το προφίλ:
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+Η συνταγή [Nº 240](/el/cookbook/pmc-ready-article) φτιάχνει το πακέτο που παραλαμβάνει το PMC.
+
+## Συνήθη λάθη
+
+- Το στιλ ενός callout επιλέγεται με `type=`. Ένα χαρακτηριστικό `style=` στο `:::callout` αγνοείται χωρίς προειδοποίηση, και το πλαίσιο παίρνει το πρώτο στιλ.
+- Η χώρα είναι κωδικός ISO όπως `BR`. Μια χώρα γραμμένη με το όνομά της σε άλλη γλώσσα, όπως Brasil, φτάνει στο XML χωρίς κωδικό, και ο έλεγχος του SciELO αποτυγχάνει.
+- Μια επικεφαλίδα μέσα στο `:::abstract` γίνεται `sec` της περίληψης στο JATS. Γράψτε την περίληψη ως απλές παραγράφους.

@@ -80,6 +80,9 @@ export type JatsWarningCode =
   | 'refUnresolved' | 'resourceUnsupported' | 'figureMissing' | 'figureFormatKept'
   | 'noArticleMetadata' | 'articleMetadata' | 'missingIssn' | 'missingAbstract' | 'missingTitle'
   | 'blockUnsupported' | 'citationsUnformatted'
+  /** BITS (#2005): an ISBN with a wrong check digit or length; an index
+   *  mark in text a BITS file cannot point to. */
+  | 'isbnInvalid' | 'indexMarkUnplaced'
   | 'xmlInvalid' | 'pmcRule' | 'scieloRule';
 
 /** A problem the writer or a check found. */

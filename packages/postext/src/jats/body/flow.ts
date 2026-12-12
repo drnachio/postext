@@ -34,6 +34,12 @@ const ARTICLE_PARTS = new Set(['abstract', 'acknowledgments', 'acknowledgements'
 export const blockInline = (ctx: JatsContext, b: ContentBlock): string =>
   inlineXml(ctx, { spans: b.spans, sourceMap: b.sourceMap, ...(b.inlineCode ? { inlineCode: b.inlineCode } : {}) });
 
+/** The `target` an index mark of the block points to (BITS, #2005). */
+export function indexTarget(ctx: JatsContext, b: ContentBlock): string {
+  const id = ctx.indexTargets?.get(b);
+  return id ? el('target', { id }) : '';
+}
+
 /** The block's text cut into lines at `\n` (a stanza's lines). */
 function lines(b: ContentBlock): InlineInput[] {
   const out: InlineInput[] = [];
@@ -145,7 +151,7 @@ export class Flow {
         const items: ContentBlock[] = [];
         while (i < nodes.length && !('container' in nodes[i]!) && (nodes[i] as { block: ContentBlock }).block.type === 'listItem') items.push((nodes[i++] as { block: ContentBlock }).block);
         i--;
-        this.add(this.o.justPara ? items.map((it) => el('p', undefined, blockInline(this.ctx, it))).join('') : listXml(this.ctx, items));
+        this.add(this.o.justPara ? items.map((it) => el('p', undefined, indexTarget(this.ctx, it) + blockInline(this.ctx, it))).join('') : listXml(this.ctx, items));
         for (const it of items) this.follow(it);
         continue;
       }
@@ -153,7 +159,7 @@ export class Flow {
         const quote: ContentBlock[] = [];
         while (i < nodes.length && !('container' in nodes[i]!) && (nodes[i] as { block: ContentBlock }).block.type === 'blockquote') quote.push((nodes[i++] as { block: ContentBlock }).block);
         i--;
-        const ps = quote.map((q) => el('p', undefined, blockInline(this.ctx, q))).join('');
+        const ps = quote.map((q) => el('p', undefined, indexTarget(this.ctx, q) + blockInline(this.ctx, q))).join('');
         this.add(this.o.justPara ? ps : el('disp-quote', undefined, ps));
         for (const q of quote) this.follow(q);
         continue;
@@ -196,7 +202,7 @@ export class Flow {
           this.add(el('verse-group', undefined, lines(b).map((l) => el('verse-line', undefined, inlineXml(ctx, l))).join('')));
         } else {
           const anchors = (b.anchorMarks ?? []).map((m) => ctx.anchors.get(m.anchorId)).filter((x): x is string => !!x).map((id) => el('target', { id })).join('');
-          const text = anchors + blockInline(ctx, b);
+          const text = anchors + indexTarget(ctx, b) + blockInline(ctx, b);
           if (text.trim()) this.add(el('p', undefined, text));
         }
         this.follow(b);
@@ -244,7 +250,7 @@ export function listXml(ctx: JatsContext, items: readonly ContentBlock[]): strin
         const label = kind === 'ordered' && start !== undefined && start !== 1 ? el('label', undefined, `${start + k}.`) : '';
         let nested = '';
         while (i < items.length && depth(items[i]!) > d) nested += level(depth(items[i]!));
-        inner += el('list-item', undefined, label + el('p', undefined, blockInline(ctx, b)) + nested);
+        inner += el('list-item', undefined, label + el('p', undefined, indexTarget(ctx, b) + blockInline(ctx, b)) + nested);
         k++;
       }
       if (!inner) break;

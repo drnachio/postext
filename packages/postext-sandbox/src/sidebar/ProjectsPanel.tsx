@@ -109,8 +109,9 @@ export function ProjectsPanel() {
   const [importError, setImportError] = useState<string | null>(null);
   // The book whose CI workflow is being exported (#1963).
   const [ciProject, setCiProject] = useState<ProjectSummary | null>(null);
-  // The book being exported as a JATS article (#1964).
+  // The book being exported as a JATS article (#1964) or as BITS (#2005).
   const [jatsProject, setJatsProject] = useState<ProjectSummary | null>(null);
+  const [jatsMode, setJatsMode] = useState<'jats' | 'bits'>('jats');
   // What the reader set aside or repaired in the last book imported
   // (#1931): a book that loses a figure says which.
   const [importNotes, setImportNotes] = useState<string[]>([]);
@@ -261,7 +262,7 @@ export function ProjectsPanel() {
         }}
       />
       <CiExportDialog project={ciProject} uiLocale={viewerLocale} onClose={() => setCiProject(null)} />
-      <JatsExportDialog project={jatsProject} uiLocale={viewerLocale} onClose={() => setJatsProject(null)} />
+      <JatsExportDialog project={jatsProject} mode={jatsMode} uiLocale={viewerLocale} onClose={() => setJatsProject(null)} />
       <IdmlImportDialog
         file={idmlFile}
         onClose={() => setIdmlFile(null)}
@@ -433,7 +434,8 @@ export function ProjectsPanel() {
                 onExport={() => { void exportProject({ kind: 'project', id: project.id }); }}
                 onCompile={(format, locale) => { void compileProject(project.id, format, locale); }}
                 onExportCi={() => setCiProject(project)}
-                onExportJats={() => setJatsProject(project)}
+                onExportJats={() => { setJatsMode('jats'); setJatsProject(project); }}
+                onExportBits={() => { setJatsMode('bits'); setJatsProject(project); }}
                 onSetThumbnail={(file) => { void setThumbnail(project.id, file); }}
                 onDelete={() => { void remove(project.id); }}
               />

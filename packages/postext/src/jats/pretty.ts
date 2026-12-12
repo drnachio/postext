@@ -10,6 +10,10 @@ const ELEMENT_ONLY = new Set([
   'sec', 'fig', 'table-wrap', 'table-wrap-foot', 'table', 'colgroup', 'thead', 'tbody', 'tr', 'list', 'list-item', 'ref-list', 'ref',
   'fn-group', 'fn', 'ack', 'boxed-text', 'disp-quote', 'caption', 'verse-group', 'supplementary-material', 'name', 'person-group',
   'publisher', 'alternatives',
+  // BITS (#2005)
+  'book', 'collection-meta', 'book-meta', 'book-title-group', 'front-matter', 'front-matter-part', 'preface', 'foreword',
+  'dedication', 'named-book-part-body', 'book-body', 'book-part', 'book-part-meta', 'book-back', 'toc', 'toc-title-group',
+  'toc-entry', 'index', 'index-title-group', 'index-entry', 'glossary', 'def-list', 'def-item', 'def',
 ]);
 
 /** `xml` (one line, no prolog) laid out with one element per line where

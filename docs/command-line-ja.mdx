@@ -142,6 +142,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>docx</code></td><td>各章をWord文書（.docx）に書き出します。内容本位のセマンティック形式、デザインを再現した編集可能な形式、各行を固定テキストボックスに収める複製形式の3種類から選べます。</td></tr>
     <tr><td><code>idml</code></td><td>組版済みのページをInDesign Markup（IDML）パッケージとして書き出します。Adobe InDesignでの最終仕上げに役立ちます。</td></tr>
     <tr><td><code>jats</code></td><td>学術論文を図とともにJATS XMLとして書き出します。PubMed Central向けまたはMECAパッケージとしてまとめることも、Crossref登録ファイルを書き出すこともできます。</td></tr>
+    <tr><td><code>bits</code></td><td>本全体を図とともにBITS XML（JATSの書籍向けタグセット）として書き出します。zipにまとめることもできます。</td></tr>
     <tr><td><code>import-docx</code></td><td><code>docx</code>で書き出したWordファイルへの校正結果を元の本へ戻します。それ以外のWord文書を渡した場合は、新しい本（フォルダーまたは<code>.postext</code>）へ変換します。</td></tr>
     <tr><td><code>import-idml</code></td><td>IDML形式のInDesign文書、またはzip圧縮されたInDesignパッケージから新しい本（フォルダーまたは<code>.postext</code>）を作成します。</td></tr>
     <tr><td><code>design</code></td><td>本のデザイン設定（全体または指定グループのみ）を抽出し、章を含まないデザイン用<code>.postext</code>ファイルとして保存します。</td></tr>
@@ -312,6 +313,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 書き出し側とその検査の警告は、それぞれ`jats.<code>`として報告されます（`jats.pmcRule`、`jats.missingAltText`…。`jats.xmlInvalid`はエラーです）。`--json`でも同様です。登録の前に、`xmllint`でDTDに対してファイルを検証し、PubMed CentralのStyle Checkerを実行してください（[登録前の検証](/ja/docs/journal-articles#登録前の検証)を参照）。`build`コマンドからは、`--jats FILE`に加えて`--jats-tag-set`、`--jats-version`、`--jats-profile`、`--jats-math`、`--jats-references`、`--jats-figures`、`--jats-package`（同じ実行で書き出す`--pdf`をパッケージに収めます）を併用できます。
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+`bits`は本全体をBITS XML（Book Interchange Tag Suite。JATSの姉妹にあたる書籍向けの形式です）として書き出します（postext 1.130以降。[書籍：BITS](/ja/docs/journal-articles#書籍bits)を参照）。本のメタデータは最初の章のフロントマターから取られ、最初の部または番号付きの章より前にある番号なしの章は前付けに、各部と各章はそれぞれ`book-part`になり、引用文献、用語集、索引は後付けに入ります。図は、XMLが指すパスにXMLと並べて書き出されます。
+
+- `--bits-version 2.2|2.1`：BITSのバージョン（既定は`2.2`）。
+- `--math`、`--references`、`--figures`：`jats`と同じです。
+- `--package zip`：XML、図、PDFをzipにまとめます。このとき`-o`は`.zip`を指します。
+- `--with-pdf`：本を組版し、そのPDFをXMLの横またはzipの中に加えます。
+
+書き出し側とその検査の警告は、それぞれ`bits.<code>`として報告されます（`bits.isbnInvalid`、`bits.indexMarkUnplaced`…。`bits.xmlInvalid`はエラーです）。`build`コマンドからは、`--bits FILE`に加えて`--bits-version`、`--bits-math`、`--bits-references`、`--bits-figures`、`--bits-package`を併用できます。
+
 ### import-idml
 
 ```bash
@@ -410,7 +427,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build`は1回の組版処理だけで、指定されたすべての出力（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`、`--jats`）を各コマンドのオプションとともにまとめて書き出します。`--watch`を付けて起動すると、組版エンジンとフォントをメモリー上に読み込んだまま待機し、章・設定・画像が保存されるたびに即座に再組版・再出力を行います（1章程度なら通常1秒未満で完了します）。もし途中の保存でエラーが発生しても、エラー内容を報告したうえで直前に正常生成された出力ファイルはそのまま保護されます。
+`build`は1回の組版処理だけで、指定されたすべての出力（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`、`--jats`、`--bits`）を各コマンドのオプションとともにまとめて書き出します。`--watch`を付けて起動すると、組版エンジンとフォントをメモリー上に読み込んだまま待機し、章・設定・画像が保存されるたびに即座に再組版・再出力を行います（1章程度なら通常1秒未満で完了します）。もし途中の保存でエラーが発生しても、エラー内容を報告したうえで直前に正常生成された出力ファイルはそのまま保護されます。
 
 ## すべての本に共通するオプション
 

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "pmc-ready-article",
-  "sourceHash": "fe1cdf2babcd638e6cf6c77ab9a52dbd0393cb521cd06398dba2cea8069d74a9",
+  "sourceHash": "0a935bda5250f0961799537b818cea88e92d73d4141634955a6e41bba3b7953c",
   "engine": {
-    "postext": "1.126.0",
-    "postextPdf": "1.126.0",
+    "postext": "1.128.0",
+    "postextPdf": "1.128.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T12:49:25.887Z",
+  "capturedAt": "2026-12-12T19:33:08.566Z",
   "variants": {
     "en": {
-      "hash8": "7e5dbf31",
+      "hash8": "c0bd3eab",
       "vdtHash": "03b1db8b0bd7de4c561a8561fdc1a770793c892a",
       "timings": {
-        "importMs": 718,
-        "fontsMs": 131,
-        "buildMs": 52,
-        "totalMs": 1786,
+        "importMs": 727,
+        "fontsMs": 135,
+        "buildMs": 47,
+        "totalMs": 1792,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "IBM Plex Serif"
         ],
         "pages": 2,
-        "ownLines": 193
+        "ownLines": 192
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 157078,
+          "bytes": 157060,
           "alt": "Opening page 412: Dosing intervals for once-daily gentamicin from creatinine clearance: a simulation study."
         },
         {
@@ -90,7 +90,7 @@
       },
       "sandbox": {
         "file": "pmc-ready-article.postext",
-        "bytes": 32290,
+        "bytes": 32291,
         "chapters": [
           {
             "pages": 2,
@@ -400,13 +400,13 @@
       }
     },
     "es": {
-      "hash8": "eca468ef",
+      "hash8": "3bb1c3bc",
       "vdtHash": "04836753bd4ea342d76a935d39cf6f1ccc9203dd",
       "timings": {
-        "importMs": 718,
-        "fontsMs": 113,
-        "buildMs": 54,
-        "totalMs": 1771,
+        "importMs": 720,
+        "fontsMs": 119,
+        "buildMs": 53,
+        "totalMs": 1776,
         "builds": 1
       },
       "specimen": {
@@ -429,7 +429,7 @@
           "IBM Plex Serif"
         ],
         "pages": 2,
-        "ownLines": 193
+        "ownLines": 192
       },
       "pages": [
         {
@@ -479,7 +479,7 @@
       },
       "sandbox": {
         "file": "pmc-ready-article.postext",
-        "bytes": 32512,
+        "bytes": 32514,
         "chapters": [
           {
             "pages": 2,

@@ -1,0 +1,5 @@
+{
+  "locale": "en",
+  "headings": { "levels": [{ "level": 1, "numberingTemplate": "{1}" }, { "level": 2, "numberingTemplate": "{1}.{2}" }] },
+  "headingStyles": [{ "id": "front", "numbered": false }, { "id": "back", "numbered": false }]
+}

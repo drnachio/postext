@@ -1,8 +1,9 @@
-// The Books panel's "Export JATS…" (#1964): what the dialog asks, what
-// the compile worker is handed for it, and the choices kept per book.
+// The Books panel's "Export JATS…" (#1964) and "Export BITS…" (#2005):
+// what the dialog asks, what the compile worker is handed for it, and the
+// choices kept per book.
 
 import { emailShaped } from 'postext';
-import type { JatsFigureFormat, JatsMathMode, JatsProfile, JatsReferenceMode, JatsSettings, JatsTagSet, JatsVersion, JatsWarning, JatsWarningCode } from 'postext/jats';
+import type { BitsSettings, BitsVersion, JatsFigureFormat, JatsMathMode, JatsProfile, JatsReferenceMode, JatsSettings, JatsTagSet, JatsVersion, JatsWarning, JatsWarningCode } from 'postext/jats';
 import { getStorage, JATS_EXPORT_PREFIX } from '../../storage/persistence/storage.js';
 
 /** What is downloaded: the XML (zipped with its figures when it has any),
@@ -17,6 +18,7 @@ export const JATS_MATH = ['mathml+tex', 'mathml', 'tex'] as const satisfies read
 export const JATS_REFERENCES = ['both', 'element', 'mixed'] as const satisfies readonly JatsReferenceMode[];
 export const JATS_FIGURES = ['original', 'png', 'tiff'] as const satisfies readonly JatsFigureFormat[];
 export const JATS_OUTPUTS = ['xml', 'pmc', 'meca', 'crossref'] as const satisfies readonly JatsOutput[];
+export const BITS_VERSIONS = ['2.2', '2.1'] as const satisfies readonly BitsVersion[];
 
 export interface CrossrefFields {
   depositorName: string;
@@ -36,6 +38,9 @@ export interface JatsChoices {
   figures: JatsFigureFormat;
   output: JatsOutput;
   crossref: CrossrefFields;
+  /** The BITS version of "Export BITS…", which shares the maths, the
+   *  references and the figures with JATS. */
+  bitsVersion: BitsVersion;
 }
 
 export const DEFAULT_JATS_CHOICES: JatsChoices = {
@@ -47,6 +52,7 @@ export const DEFAULT_JATS_CHOICES: JatsChoices = {
   figures: 'original',
   output: 'xml',
   crossref: { depositorName: '', depositorEmail: '', registrant: '', resourceUrl: '' },
+  bitsVersion: '2.2',
 };
 
 /** What the compile worker writes. */
@@ -54,6 +60,17 @@ export interface JatsCompileOptions {
   settings: JatsSettings;
   output: JatsOutput;
   crossref?: { depositorName: string; depositorEmail: string; registrant: string; resourceUrl?: string };
+}
+
+/** What the compile worker writes for a BITS book: the XML, zipped with
+ *  its figures when it has any. */
+export interface BitsCompileOptions {
+  settings: BitsSettings;
+}
+
+/** The BITS writer's options from the dialog's choices. */
+export function bitsCompileOptions(c: JatsChoices): BitsCompileOptions {
+  return { settings: { version: c.bitsVersion, math: c.math, references: c.references, figureFormat: c.figures } };
 }
 
 /** The worker's error when a Crossref deposit is asked of an article with
@@ -99,6 +116,7 @@ export type JatsWarningGroup = 'metadata' | 'figures' | 'references' | 'math' | 
 
 const GROUP_OF: Record<JatsWarningCode, JatsWarningGroup> = {
   noArticleMetadata: 'metadata', articleMetadata: 'metadata', missingIssn: 'metadata', missingAbstract: 'metadata', missingTitle: 'metadata',
+  isbnInvalid: 'metadata', indexMarkUnplaced: 'structure',
   missingAltText: 'figures', resourceUnsupported: 'figures', figureMissing: 'figures', figureFormatKept: 'figures',
   referenceUnstructured: 'references', refUnresolved: 'references', citationsUnformatted: 'references',
   mathTexOnly: 'math', mathUnavailable: 'math',
@@ -143,6 +161,7 @@ export function loadJatsChoices(projectId: string): JatsChoices {
       depositorName: text(cr.depositorName), depositorEmail: text(cr.depositorEmail),
       registrant: text(cr.registrant), resourceUrl: text(cr.resourceUrl),
     },
+    bitsVersion: pick(raw.bitsVersion, BITS_VERSIONS, d.bitsVersion),
   };
 }
 

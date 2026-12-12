@@ -417,22 +417,22 @@ export function libraryTools(host: SandboxToolHost): WebMcpTool[] {
   const exportBook: WebMcpTool = {
     name: 'sandbox_export',
     title: 'Sandbox: export the book',
-    description: "Write the book on screen to a file: pdf (the chapter on screen or the whole book, print-ready), epub (reflowable, or fixed to the printed pages), postext (the whole project in one archive, to open again or hand to the postext command line), docx (Word or Google Docs, editable flowing text: semantic, content only in plain styles, or formatted, the same text with the book's design; edited there, it comes back through sandbox_apply_word_edits), idml (the whole book as an InDesign Markup package, laid out as the PDF is: lines kept or left to InDesign, pictures embedded or linked, the fonts beside it on request), html (the whole book as one page, its pictures and fonts inside), jats (the book as a journal article in JATS XML, a PMC or MECA package, or its Crossref deposit: see jats), markdown (the chapter's source) or config (the design settings as JSON). A postext archive can also be written of a book that is not on screen (book): a project as it was last saved, or a sample as it ships, in one of its languages. A pdf, an epub, an html or a jats of a project (book, or the project on screen for an html or a jats) is written as its row of the Books panel writes it (postext 1.81): the whole book, in the language asked for, laid out apart from the book on screen, which is saved first and left as it is. The file is downloaded by the reader's browser, or — pdf, epub, html, jats, docx and idml — handed back base64-encoded with deliver: \"data\". Exporting a pdf or an epub of the book on screen shows that viewer tab.",
+    description: "Write the book on screen to a file: pdf (the chapter on screen or the whole book, print-ready), epub (reflowable, or fixed to the printed pages), postext (the whole project in one archive, to open again or hand to the postext command line), docx (Word or Google Docs, editable flowing text: semantic, content only in plain styles, or formatted, the same text with the book's design; edited there, it comes back through sandbox_apply_word_edits), idml (the whole book as an InDesign Markup package, laid out as the PDF is: lines kept or left to InDesign, pictures embedded or linked, the fonts beside it on request), html (the whole book as one page, its pictures and fonts inside), jats (the book as a journal article in JATS XML, a PMC or MECA package, or its Crossref deposit: see jats), bits (the whole book in BITS XML, the JATS tag suite for books, zipped with its figures when it has any: see bits), markdown (the chapter's source) or config (the design settings as JSON). A postext archive can also be written of a book that is not on screen (book): a project as it was last saved, or a sample as it ships, in one of its languages. A pdf, an epub, an html, a jats or a bits of a project (book, or the project on screen for an html, a jats or a bits) is written as its row of the Books panel writes it (postext 1.81): the whole book, in the language asked for, laid out apart from the book on screen, which is saved first and left as it is. The file is downloaded by the reader's browser, or — pdf, epub, html, jats, bits, docx and idml — handed back base64-encoded with deliver: \"data\". Exporting a pdf or an epub of the book on screen shows that viewer tab.",
     inputSchema: {
       type: 'object',
       properties: {
-        format: { type: 'string', enum: ['pdf', 'epub', 'html', 'jats', 'postext', 'docx', 'idml', 'markdown', 'config'] },
+        format: { type: 'string', enum: ['pdf', 'epub', 'html', 'jats', 'bits', 'postext', 'docx', 'idml', 'markdown', 'config'] },
         scope: { type: 'string', enum: ['chapter', 'book'], description: 'pdf, docx: the chapter on screen or the whole book (default: as the PDF tab stands; docx: book).' },
         epubLayout: { type: 'string', enum: ['reflowable', 'fixed'], description: 'epub: the rendition (default: as the EPUB tab stands).' },
         chapter: { type: ['integer', 'string'], description: 'markdown: the chapter (position from 1, title or id); the one on screen when left out.' },
         deliver: { type: 'string', enum: ['download', 'data'], description: 'download (default) saves the file through the browser; data hands a pdf, an epub, an html, a docx or an idml back in the result.' },
         book: {
           type: 'object',
-          description: 'postext, pdf, epub, html, jats: another book than the one on screen, exported without opening it, as its row of the Books panel does. A sample is exported as it ships, not with the reader\'s edits (open it, or duplicate it, to export those); a pdf, an epub, an html or a jats is written of a project only.',
+          description: 'postext, pdf, epub, html, jats, bits: another book than the one on screen, exported without opening it, as its row of the Books panel does. A sample is exported as it ships, not with the reader\'s edits (open it, or duplicate it, to export those); a pdf, an epub, an html, a jats or a bits is written of a project only.',
           properties: {
             kind: { type: 'string', enum: ['sample', 'project'] },
             id: { type: 'string', description: 'The id, as sandbox_list_books gives it.' },
-            language: { type: 'string', description: 'postext: a sample in several languages, the one to export (the one on screen when the sample is on screen, else the interface language). pdf, epub, html, jats: the edition of the project to write (the one it opens with by default).' },
+            language: { type: 'string', description: 'postext: a sample in several languages, the one to export (the one on screen when the sample is on screen, else the interface language). pdf, epub, html, jats, bits: the edition of the project to write (the one it opens with by default).' },
           },
           required: ['kind', 'id'],
           additionalProperties: false,
@@ -448,16 +448,17 @@ export function libraryTools(host: SandboxToolHost): WebMcpTool[] {
       const s = store.getSnapshot();
       const format = args.format as string;
       const deliver = (args.deliver as string | undefined) ?? 'download';
-      if (deliver === 'data' && !['pdf', 'epub', 'html', 'jats', 'docx', 'idml'].includes(format)) {
-        throw new ToolError(`Only a pdf, an epub, an html, a jats, a docx or an idml is handed back as data. The ${format} is downloaded; its content is also at hand through ${format === 'markdown' ? 'sandbox_read_text' : format === 'config' ? 'sandbox_get_config' : 'the download'}.`);
+      if (deliver === 'data' && !['pdf', 'epub', 'html', 'jats', 'bits', 'docx', 'idml'].includes(format)) {
+        throw new ToolError(`Only a pdf, an epub, an html, a jats, a bits, a docx or an idml is handed back as data. The ${format} is downloaded; its content is also at hand through ${format === 'markdown' ? 'sandbox_read_text' : format === 'config' ? 'sandbox_get_config' : 'the download'}.`);
       }
       if (args.book !== undefined && format !== 'postext' && !compilesFromLibrary(format, args)) {
-        throw new ToolError(`"book" goes with format "postext", "pdf", "epub", "html" or "jats". A ${format} is written of the book on screen: open the other one first with sandbox_open_book.`);
+        throw new ToolError(`"book" goes with format "postext", "pdf", "epub", "html", "jats" or "bits". A ${format} is written of the book on screen: open the other one first with sandbox_open_book.`);
       }
       if (args.variant !== undefined && format !== 'docx') throw new ToolError('"variant" goes with format "docx".');
       const stray = format === 'idml' ? undefined : Object.keys(IDML_EXPORT_PARAMS).find((k) => args[k] !== undefined);
       if (stray) throw new ToolError(`"${stray}" goes with format "idml".`);
       if (args.jats !== undefined && format !== 'jats') throw new ToolError('"jats" goes with format "jats".');
+      if (args.bits !== undefined && format !== 'bits') throw new ToolError('"bits" goes with format "bits".');
       if (compilesFromLibrary(format, args) || format === 'pdf' || format === 'epub') {
         let file: { name: string; bytes: Uint8Array; mime: string };
         let about = {};

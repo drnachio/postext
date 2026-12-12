@@ -447,6 +447,17 @@ the bundle).
   go to the heading (`## Methods {#sec-methods sec-type=methods}`). Keep
   `tex-math` (or convert `mml:math`) as `$…$`, `ref-list` as `:::references`
   (from `element-citation`, not the printed `mixed-citation`).
+- **A BITS book** (postext ≥ 1.130): `book-meta` goes to the first chapter's
+  front matter (`book-title` → `title`, `contrib` → `author`/`editor`/
+  `translator`, `isbn` → `isbn`/`eisbn`, `publisher`, `pub-date` →
+  `publishDate`, `edition`, `permissions` → `copyright`/`license`);
+  `front-matter` parts become unnumbered chapters (`{style="front"}`);
+  each `book-part book-part-type="part"` a `:::part{number title}` before
+  its chapters, each chapter `book-part` a chapter file with a level-1
+  heading; `book-back` `ref-list` → `:::references` + `:::bibliography`,
+  `glossary` → `:::terms` + `:::glossary`, `index-entry` → `:index` marks at
+  the `nav-pointer` targets + `:::index`. `postext bits` from the port
+  should carry the same parts, chapters, labels and reference count.
 - **JATS in, JATS out.** Check the round trip: `postext jats book/ -o
   out/article.xml` from the port should carry the same title, authors,
   ORCID iDs, affiliations, DOI, dates, abstract, section titles, figure and

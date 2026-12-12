@@ -1,0 +1,115 @@
+---
+title: "مقالة إسبانية بعنوان وملخص برتغاليين لـ SciELO"
+summary: "مقالة زراعية بالإسبانية تطبع كتلةُ عنوانها العنوانَ البرتغالي تحت عنوانها، وملخصاها في إطارين، مع JATS مكتوب ومفحوص وفق ملف SciELO."
+plain: "مقالة قصيرة بالإسبانية عن بذور الكينوا في الماء المالح، منضدة على هيئة مجلة من أمريكا اللاتينية: يظهر العنوان والملخص بالبرتغالية أيضًا. ويصير النص نفسه ملف XML الذي تتسلمه مكتبة SciELO، وتفحصه الصفحة وفق قواعد SciELO."
+description: "article.translations و:::abstract{lang=pt} وtrans-title-group وtrans-abstract في JATS، وjatsDocument مع profile 'scielo' وjatsChecks(xml, 'scielo')."
+question: "كيف أضيف عنوانًا وملخصًا مترجمين لـ SciELO؟"
+aliases: ["SciELO", "ملخص مترجم", "trans-abstract", "trans-title-group", "مقالة ثنائية اللغة", "xml:lang", "ملخص برتغالي"]
+---
+
+## ما الذي ستنضده
+
+صفحتا مقالة زراعية قصيرة بالإسبانية عن إنبات الكينوا تحت الملوحة، على صفحة 210 × 280 مم بعمودين. تحت العنوان الإسباني تطبع كتلة العنوان العنوانَ البرتغالي، ويأتي الملخص مرتين، بالإسبانية وبالبرتغالية، كلٌّ في إطار بعرض الصفحة. وفوق الصفحات XML ‏JATS 1.4 مكتوبًا وفق ملف SciELO: الفحوص التي يجتازها، والفحوص نفسها تفشل على XML مكتوب دون الملف، وكل عنصر يحمل `xml:lang`، و`<front>` مع تمييز الأجزاء البرتغالية. وتنضد النسخة الإنجليزية المقالة نفسها بالإنجليزية. الترجمات والملف موصوفة في [مقالات المجلات وJATS](/ar/docs/journal-articles).
+
+## طريقة التحضير
+
+### 1 · اكتب الترجمات في البيانات التمهيدية
+
+تُكتب لغة المقالة في `lang`، وكل عنوان وقائمة كلمات مفتاحية مترجمين تحت `translations` بحسب اللغة:
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+يُكتب الملخص البرتغالي في Markdown ملخصًا بـ `lang=pt`، ويحل محل `translations.pt.abstract`. والـ callout داخل كل ملخص يرسم إطاره، ونمط الفقرة داخل الـ callout يحدد خطه:
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+حقول `article` مذكورة في [البيانات التمهيدية للمقالة](/ar/docs/journal-articles#البيانات-التمهيدية-للمقالة).
+
+### 2 · اطبع العنوان المترجم
+
+<Excerpt region="title" />
+
+لا يطبع أي عنصر نائب `article.translations`، لذا يحمل الـ H1 العنوان البرتغالي سمةً أيضًا، ويطبعه `{attr.pt}` مائلًا تحت `{titleText}`. وكل ما عدا ذلك في الكتلة، من اسم المجلة إلى التواريخ، يأتي من البيانات التمهيدية.
+
+### 3 · ضع الملخصين في إطارين
+
+<Excerpt region="abstracts" />
+
+كل نمط callout يمتد بعرض الصفحة ويطبع تسميته عنوانًا للإطار: Resumen من كلمات التصميم المترجمة بـ `t()`، وResumo في الإطار البرتغالي. ونمط الفقرة ينضد الملخصين بالخط غير المذيل، بمحاذاة إلى اليسار ودون إزاحة في السطر الأول.
+
+### 4 · اكتب JATS وفق ملف SciELO
+
+<Excerpt region="answer" />
+
+يغير ملف `scielo` طريقة كتابة كل انتماء: السطر كما طُبع في `institution content-type="original"`، ثم المؤسسة والقسم والمدينة والبلد برمز ISO. ودون الملف يخالف XML نفسه قاعدتين من قواعد SciELO لكل انتماء، وتعددهما اللوحة.
+
+### 5 · اعثر على الترجمات في XML
+
+<Excerpt region="translations" />
+
+يقرأ `DOMParser` الـ XML عناصرَ من جديد. يذهب العنوان البرتغالي إلى `trans-title-group`، والملخص إلى `trans-abstract`، والكلمات المفتاحية إلى `kwd-group` ثانٍ، وكلها تحمل `xml:lang="pt"`؛ أما لغة المقالة نفسها فعلى الجذر، `<article xml:lang="es">`.
+
+### 6 · اعرض الفحوص والـ front
+
+<Excerpt region="panel" />
+
+يطبق `jatsChecks(xml, 'scielo')` القواعد العامة وقواعد SciELO الخاصة؛ والقائمة الفارغة تعني أن الملف جاهز لـ SciELO Publishing Schema. القواعد مذكورة في [الفحوص](/ar/docs/journal-articles#الفحوص).
+
+## تنويعات
+
+### لغة ثالثة
+
+يوضع عنوان وكلمات مفتاحية بالإنجليزية بجوار البرتغالية، ويُكتب الملخص الإنجليزي `:::abstract{lang=en}`:
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### PubMed Central بدلًا منها
+
+المقالة نفسها مكتوبة لـ PubMed Central لا تغير إلا الملف:
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+الوصفة [Nº 240](/ar/cookbook/pmc-ready-article) تُعد الحزمة التي تتسلمها PMC.
+
+## أخطاء شائعة
+
+- يُختار نمط الـ callout بـ `type=`. أما السمة `style=` على `:::callout` فتُتجاهل دون تحذير، ويأخذ الإطار النمط الأول.
+- البلد رمز ISO مثل `BR`. والبلد المكتوب باسمه بلغة أخرى، مثل Brasil، يصل إلى XML دون رمزه، فيفشل فحص SciELO.
+- العنوان داخل `:::abstract` يصير `sec` من الملخص في JATS. اكتب الملخص فقرات فقط.

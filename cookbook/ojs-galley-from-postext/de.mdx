@@ -1,0 +1,80 @@
+---
+title: "JATS- und PDF-Fahnen für ein OJS-Heft"
+summary: "Drei Forschungsnotizen eines Zeitschriftenhefts, jede auf ihrer Seite und als JATS- und als PDF-Fahne geschrieben, mit einer Crossref-Hinterlegung für das Heft."
+plain: "Drei kurze Notizen zur Geschichte aus einem Zeitschriftenheft, je eine Seite. Für jede erstellt die Seite die zwei Dateien, die eine Zeitschrift auf Open Journal Systems anbietet, und eine Datei, die die drei DOIs registriert."
+description: "jatsDocument, renderToPdf und crossrefDeposit für jeden Artikel eines Hefts, Dateinamen aus den Metadaten, eine Hinterlegung pro Heft."
+question: "Wie erstelle ich die JATS- und PDF-Fahnen eines OJS-Hefts?"
+aliases: ["OJS", "Open Journal Systems", "Fahne", "Galley", "Crossref-Hinterlegung", "DOI-Registrierung", "Zeitschriftenheft"]
+---
+
+## Was Sie setzen
+
+Drei einseitige Forschungsnotizen aus demselben Heft einer Zeitschrift für Industriedenkmalpflege, auf einer Seite von 170 × 240 mm, jede mit dem Block der Zeitschrift eröffnet und ab ihrer ersten Seite gezählt, 41, 42 und 43. Über den Seiten der Arbeitsplatz einer Redaktion auf Open Journal Systems: für jede Notiz die JATS-XML-Fahne und die PDF-Fahne mit Dateinamen, Größe und einem Link zum Herunterladen, dazu eine Crossref-Hinterlegungsdatei, die die drei DOIs registriert. Der JATS-Export und die Hinterlegung sind in [Zeitschriftenartikel und JATS](/de/docs/journal-articles) beschrieben.
+
+## Zubereitung
+
+### 1 · Jeder Notiz ihr Frontmatter geben
+
+Jede Notiz ist eine eigene Markdown-Datei mit eigenem `article`-Schlüssel; Zeitschrift, Band und Heft wiederholen sich, erste Seite und DOI ändern sich:
+
+```yaml
+article:
+  journal: { title: "Southern Industrial Heritage Notes", abbrev: "South Ind Herit Notes",
+             issn: { electronic: "3051-8601" }, ids: { publisher-id: "sihn" } }
+  volume: "7"
+  issue: "2"
+  fpage: "42"
+  doi: "10.5555/sihn.2026.042"
+  dates: { received: "2026-01-12", accepted: "2026-04-02", published: "2026-06-30" }
+```
+
+Die Felder stehen in [Das Artikel-Frontmatter](/de/docs/journal-articles#das-artikel-frontmatter).
+
+### 2 · Jede Notiz mit dem Block der Zeitschrift öffnen
+
+<Excerpt region="opener" />
+
+`{citation}` druckt die abgekürzte Zeitschrift, Band, Heft und erste Seite; `{doiUrl}` am Fuß verlinkt die DOI. Dasselbe Design dient allen drei Notizen.
+
+### 3 · Die zwei Fahnen jeder Notiz erstellen
+
+<Excerpt region="answer" />
+
+`jatsDocument` liest das Frontmatter der Notiz, bevor sie gesetzt wird, sodass erste Seite und Dateinamen aus `result.article` kommen. OJS listet die Fahnen unter jedem Artikel nach ihrer Bezeichnung; die Dateien heißen nach Zeitschrift, Band, Heft und erster Seite, `sihn-7-2-042.xml` und `sihn-7-2-042.pdf`.
+
+### 4 · Eine Hinterlegung für das Heft schreiben
+
+<Excerpt region="deposit" />
+
+`crossrefDeposit` schreibt die Hinterlegung eines Artikels: ein `doi_batch` mit Zeitschrift, Heft und Artikel. Crossref nimmt mehrere `journal_article` unter einem `journal_issue` an, also behält die Datei des Hefts die erste Hinterlegung und fügt die Artikel der beiden anderen hinzu. Batch-ID und Zeitstempel sind fest, sodass dasselbe Heft dieselbe Datei ergibt. Die Optionen stehen in [Pakete und die Crossref-Hinterlegung](/de/docs/journal-articles#pakete-und-die-crossref-hinterlegung).
+
+### 5 · Die Dateien auf dem Arbeitsplatz auflisten
+
+<Excerpt region="desk" />
+
+Jede Zeile ist eine Datei: Art, Name, Größe und ein Link zum Herunterladen. Die Größe ist die Länge der Bytes, die die Seite hält, das XML als UTF-8 und das PDF so, wie `renderToPdf` es geliefert hat.
+
+## Varianten
+
+### Ein Paket pro Notiz
+
+`jatsPackage` legt XML und PDF einer Notiz in ein ZIP, für ein Repositorium, das ein Paket statt einzelner Dateien annimmt:
+
+```js
+import { jatsPackage } from 'https://esm.sh/postext/jats';
+const zip = jatsPackage(result, { kind: 'pmc', name, pdf }); // name.xml + name.pdf
+```
+
+### Die eigenen Seiten der Zeitschrift
+
+Die Hinterlegung lässt jede DOI auf die Seite zeigen, auf der Leser den Artikel finden. Bei einer echten Zeitschrift ist das die Artikelseite in OJS:
+
+```js
+resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
+```
+
+## Häufige Fehler
+
+- Die DOI muss auf eine Seite führen, die existiert, wenn Crossref die Hinterlegung liest. Registrieren Sie die DOIs, nachdem das Heft in OJS erschienen ist, nicht vorher.
+- `page.pageNumbering.startAt` folgt nicht `article.fpage`. Lesen Sie die erste Seite wie hier aus dem JATS-Ergebnis, sonst beginnen die Seitenzahlen bei 1.
+- Eine Notiz ohne `lpage` druckt in der Zitierzeile nur ihre erste Seite; mit einer `lpage` gleich der `fpage` druckt sie 41–41.

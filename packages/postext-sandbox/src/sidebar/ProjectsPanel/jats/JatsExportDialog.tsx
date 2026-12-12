@@ -4,7 +4,9 @@
 // article in JATS XML, packed for PubMed Central or as a MECA package, or
 // the Crossref deposit of its DOI. The file is built apart from the book
 // on screen (the compile worker), its warnings and the checks' listed,
-// then downloaded on request: a warning never keeps the file back.
+// then downloaded on request: a warning never keeps the file back. In
+// `bits` mode, "Export BITS…" (#2005): the book in BITS XML, the JATS tag
+// suite for books, with the maths, references and figures choices.
 
 import { useEffect, useId, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -13,7 +15,7 @@ import { type ProjectSummary, useSandboxLabels, useSandboxProjects } from '../..
 import type { CompiledBook } from '../../../export/compileBook.js';
 import { cancelCompile, isCompileCancelled, useCompileState } from '../../../export/compileStore.js';
 import {
-  crossrefProblems, jatsCompileOptions, JATS_FIGURES, JATS_MATH, JATS_NO_DOI, JATS_PROFILES, JATS_REFERENCES, JATS_TAG_SETS, JATS_VERSIONS,
+  BITS_VERSIONS, bitsCompileOptions, crossrefProblems, jatsCompileOptions, JATS_FIGURES, JATS_MATH, JATS_NO_DOI, JATS_PROFILES, JATS_REFERENCES, JATS_TAG_SETS, JATS_VERSIONS,
   loadJatsChoices, saveJatsChoices, type JatsChoices,
 } from '../../../export/jats/jatsOptions.js';
 import { sameLocaleTag } from '../../../presets/locale.js';
@@ -31,11 +33,14 @@ export interface JatsExportDialogProps {
   project: ProjectSummary | null;
   uiLocale: string;
   onClose: () => void;
+  /** `bits`: the book in BITS XML. Default `jats`. */
+  mode?: 'jats' | 'bits';
 }
 
 type Step = { kind: 'options' } | { kind: 'running' } | { kind: 'done'; book: CompiledBook } | { kind: 'failed'; message: string };
 
-export function JatsExportDialog({ project, uiLocale, onClose }: JatsExportDialogProps) {
+export function JatsExportDialog({ project, uiLocale, onClose, mode = 'jats' }: JatsExportDialogProps) {
+  const bits = mode === 'bits';
   const labels = useSandboxLabels();
   const container = usePortalContainer();
   const { compile } = useSandboxProjects();
@@ -58,7 +63,7 @@ export function JatsExportDialog({ project, uiLocale, onClose }: JatsExportDialo
     setChoices(merged);
     saveJatsChoices(project.id, merged);
   };
-  const problems = choices.output === 'crossref' ? crossrefProblems(choices.crossref) : [];
+  const problems = !bits && choices.output === 'crossref' ? crossrefProblems(choices.crossref) : [];
   const running = step.kind === 'running';
   const otherJob = !!job && !running;
   const close = () => {
@@ -68,12 +73,15 @@ export function JatsExportDialog({ project, uiLocale, onClose }: JatsExportDialo
   const build = async () => {
     setStep({ kind: 'running' });
     try {
-      const book = await compile(project.id, 'jats', { ...(edition ? { locale: edition } : {}), jats: jatsCompileOptions(choices) });
+      const book = bits
+        ? await compile(project.id, 'bits', { ...(edition ? { locale: edition } : {}), bits: bitsCompileOptions(choices) })
+        : await compile(project.id, 'jats', { ...(edition ? { locale: edition } : {}), jats: jatsCompileOptions(choices) });
       setStep({ kind: 'done', book });
     } catch (err) {
       if (isCompileCancelled(err)) { setStep({ kind: 'options' }); return; }
       const message = err instanceof Error ? err.message : String(err);
-      setStep({ kind: 'failed', message: message === JATS_NO_DOI ? labels.projectJatsNoDoi : labels.projectJatsFailed.replace('__error__', () => message) });
+      const failed = bits ? labels.projectBitsFailed : labels.projectJatsFailed;
+      setStep({ kind: 'failed', message: message === JATS_NO_DOI ? labels.projectJatsNoDoi : failed.replace('__error__', () => message) });
     }
   };
 
@@ -98,45 +106,46 @@ export function JatsExportDialog({ project, uiLocale, onClose }: JatsExportDialo
         </Field>
       )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {select(labels.projectJatsTagSet, choices.tagSet, JATS_TAG_SETS, {
+        {bits && segmented(labels.projectBitsVersion, choices.bitsVersion, BITS_VERSIONS, { '2.2': '2.2', '2.1': '2.1' }, (bitsVersion) => set({ bitsVersion }))}
+        {!bits && select(labels.projectJatsTagSet, choices.tagSet, JATS_TAG_SETS, {
           publishing: labels.projectJatsTagSetPublishing, archiving: labels.projectJatsTagSetArchiving, authoring: labels.projectJatsTagSetAuthoring,
         }, (tagSet) => set({ tagSet }))}
-        {segmented(labels.projectJatsVersion, choices.version, JATS_VERSIONS, { '1.4': '1.4', '1.3': '1.3' }, (version) => set({ version }))}
-        {segmented(labels.projectJatsProfile, choices.profile, JATS_PROFILES, { none: labels.projectJatsProfileNone, pmc: 'PMC', scielo: 'SciELO' }, (profile) => set({ profile }))}
+        {!bits && segmented(labels.projectJatsVersion, choices.version, JATS_VERSIONS, { '1.4': '1.4', '1.3': '1.3' }, (version) => set({ version }))}
+        {!bits && segmented(labels.projectJatsProfile, choices.profile, JATS_PROFILES, { none: labels.projectJatsProfileNone, pmc: 'PMC', scielo: 'SciELO' }, (profile) => set({ profile }))}
         {select(labels.projectJatsMath, choices.math, JATS_MATH, { 'mathml+tex': labels.projectJatsMathBoth, mathml: 'MathML', tex: 'TeX' }, (math) => set({ math }))}
         {select(labels.projectJatsReferences, choices.references, JATS_REFERENCES, {
           both: labels.projectJatsRefsBoth, element: labels.projectJatsRefsElement, mixed: labels.projectJatsRefsMixed,
         }, (references) => set({ references }))}
         {select(labels.projectJatsFigures, choices.figures, JATS_FIGURES, { original: labels.projectJatsFiguresOriginal, png: 'PNG', tiff: 'TIFF' }, (figures) => set({ figures }))}
       </div>
-      <OutputChoices value={choices.output} onChange={(output) => set({ output })} />
-      {choices.output === 'crossref' && (
+      {!bits && <OutputChoices value={choices.output} onChange={(output) => set({ output })} />}
+      {!bits && choices.output === 'crossref' && (
         <CrossrefFieldsEditor value={choices.crossref} onChange={(crossref) => set({ crossref })} problems={problems} />
       )}
     </>
   );
 
-  const progressTitle = labels.projectCompiling.replace('__format__', 'JATS').replace('__book__', () => project.name);
+  const progressTitle = labels.projectCompiling.replace('__format__', bits ? 'BITS' : 'JATS').replace('__book__', () => project.name);
   return (
     <Dialog.Root open onOpenChange={(next) => { if (!next) close(); }}>
       <Dialog.Portal container={container}>
         <Dialog.Backdrop className="fixed inset-0" style={{ zIndex: POPUP_Z_INDEX, backgroundColor: 'rgba(0, 0, 0, 0.4)' }} />
         <Dialog.Popup
           data-postext-popup=""
-          data-testid="jats-export-dialog"
+          data-testid={bits ? 'bits-export-dialog' : 'jats-export-dialog'}
           aria-labelledby={titleId}
           className="fixed left-1/2 top-1/2 flex max-h-[calc(100dvh-16px)] -translate-x-1/2 -translate-y-1/2 flex-col"
           style={{ ...POPUP_SURFACE, zIndex: POPUP_Z_INDEX, width: 'min(560px, calc(100vw - 16px))', fontSize: 13, lineHeight: '19px' }}
         >
           <div className="flex items-start justify-between gap-2 px-4 pt-3">
             <Dialog.Title id={titleId} style={{ fontSize: 15, lineHeight: '20px', fontWeight: 600, margin: '10px 0 0', overflowWrap: 'anywhere' }}>
-              {labels.projectJatsTitle.replace('__book__', () => isolate(project.name))}
+              {(bits ? labels.projectBitsTitle : labels.projectJatsTitle).replace('__book__', () => isolate(project.name))}
             </Dialog.Title>
             <IconButton label={labels.cancel} icon={<X size={14} aria-hidden="true" />} onClick={close} />
           </div>
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-3">
             <Dialog.Description className="text-xs text-(--slate)" style={{ margin: 0 }}>
-              {labels.projectJatsIntro}
+              {bits ? labels.projectBitsIntro : labels.projectJatsIntro}
             </Dialog.Description>
             {step.kind === 'options' && options}
             {running && (
@@ -149,7 +158,7 @@ export function JatsExportDialog({ project, uiLocale, onClose }: JatsExportDialo
             {step.kind === 'done' && (
               <>
                 <p className="m-0 text-xs" style={{ overflowWrap: 'anywhere' }}>{labels.projectJatsReady.replace('__file__', () => isolate(step.book.fileName))}</p>
-                <JatsWarningsList warnings={step.book.jatsWarnings ?? []} />
+                <JatsWarningsList warnings={step.book.jatsWarnings ?? []} book={bits} />
               </>
             )}
             {step.kind === 'failed' && <p role="alert" className="m-0 text-xs" style={{ color: 'var(--destructive)', overflowWrap: 'anywhere' }}>{step.message}</p>}

@@ -6,7 +6,7 @@ import type { PresetProvider, PresetApplyParts } from '../../presets/index.js';
 import type { ChapterLayout } from '../../book/types.js';
 import type { SandboxAction, SandboxState } from '../SandboxContext.js';
 import type { CompiledBook, CompiledFormat } from '../../export/compileBook.js';
-import type { JatsCompileOptions } from '../../export/jats/jatsOptions.js';
+import type { BitsCompileOptions, JatsCompileOptions } from '../../export/jats/jatsOptions.js';
 import type { BuiltBundle } from '../../presets/bundle.js';
 
 export interface ProjectActionDeps {
@@ -86,8 +86,9 @@ export interface ProjectActions {
    *  from the book on screen (`export/compileBook.ts`); an EPUB in
    *  `epubLayout` (the EPUB tab's by default). The book on screen is saved
    *  first. Rejects with an AbortError when cancelled. A `jats` file
-   *  (#1964) is written as `opts.jats` says. */
-  compile: (id: string, format: CompiledFormat, opts?: { locale?: string; epubLayout?: 'fixed' | 'reflowable'; jats?: JatsCompileOptions }) => Promise<CompiledBook>;
+   *  (#1964) is written as `opts.jats` says, a `bits` file (#2005) as
+   *  `opts.bits` says. */
+  compile: (id: string, format: CompiledFormat, opts?: { locale?: string; epubLayout?: 'fixed' | 'reflowable'; jats?: JatsCompileOptions; bits?: BitsCompileOptions }) => Promise<CompiledBook>;
   /** Replace a project's cover picture with `file`, or drop it with null. */
   setThumbnail: (id: string, file: File | null) => Promise<void>;
   /** Give a project without a cover the picture taken from its first page

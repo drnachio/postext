@@ -299,6 +299,27 @@ describe('the books', () => {
     expect((await call('sandbox_export', { format: 'pdf', jats: { output: 'xml' } })).error).toMatch(/"jats" goes with format "jats"/);
   });
 
+  it('write a project as a BITS book (#2005)', async () => {
+    const asked: unknown[][] = [];
+    const { call } = harness({ projects: [project({ locales: ['es', 'en'], locale: 'es' }), project({ id: 'p2', name: 'Bare' })], activeProjectId: 'p2' }, {
+      projectActions: {
+        compile: async (id: string, format: string, opts: Record<string, unknown>) => {
+          asked.push([id, format, opts]);
+          return { bytes: new Uint8Array([1]), fileName: 'book-bits.xml', mime: 'application/xml', pages: 0, locale: 'es', warnings: [], jatsWarnings: [{ code: 'isbnInvalid', message: 'ISBN 123 is not valid' }] };
+        },
+      } as unknown as ProjectActions,
+    });
+    const xml = await call('sandbox_export', { format: 'bits', deliver: 'data', bits: { version: '2.1', math: 'tex' } });
+    expect(xml).toMatchObject({ ok: true, format: 'bits', file: 'book-bits.xml', book: { kind: 'project', id: 'p2' }, jatsWarnings: [{ code: 'isbnInvalid' }] });
+    expect(xml).not.toHaveProperty('pages');
+    await call('sandbox_export', { format: 'bits', book: { kind: 'project', id: 'p1', language: 'en' } });
+    expect(asked).toEqual([
+      ['p2', 'bits', { bits: { settings: { version: '2.1', math: 'tex', references: 'both', figureFormat: 'original' } } }],
+      ['p1', 'bits', { locale: 'en', bits: { settings: { version: '2.2', math: 'mathml+tex', references: 'both', figureFormat: 'original' } } }],
+    ]);
+    expect((await call('sandbox_export', { format: 'jats', bits: { version: '2.2' } })).error).toMatch(/"bits" goes with format "bits"/);
+  });
+
   it('say which languages a .postext file carries, without importing it', async () => {
     let imported = 0;
     const { call } = harness({}, { projectActions: { importBundleBytes: async () => { imported++; return 'new'; } } as unknown as ProjectActions });

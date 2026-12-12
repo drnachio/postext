@@ -142,6 +142,7 @@ Además, `--config` funciona también sobre un paquete `.postext` o una carpeta 
     <tr><td><code>docx</code></td><td>Exporta los capítulos a Word en tres modalidades: semántico (solo estructura editorial con estilos sencillos), maquetado (texto editable que refleja el diseño del libro) o facsímil de páginas (cada línea en un cuadro de texto fijo).</td></tr>
     <tr><td><code>idml</code></td><td>Exporta las páginas como paquete InDesign Markup (IDML) para continuar o afinar la producción en InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Escribe un artículo de revista en JATS XML con sus figuras, con la opción de empaquetarlo para PubMed Central o como paquete MECA, y su depósito de Crossref.</td></tr>
+    <tr><td><code>bits</code></td><td>Escribe el libro entero en BITS XML, el conjunto de etiquetas de JATS para libros, con sus figuras, con la opción de empaquetarlo en un zip.</td></tr>
     <tr><td><code>import-docx</code></td><td>Reintegra en el libro las correcciones hechas sobre un Word exportado previamente, o bien convierte cualquier otro documento de Word en un libro nuevo (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Convierte un archivo IDML o un paquete de InDesign comprimido en un libro nuevo (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extrae el diseño de un libro (completo o solo determinadas partes) en un archivo de diseño, un <code>.postext</code> sin capítulos.</td></tr>
@@ -318,6 +319,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 Cada aviso del escritor y de sus comprobaciones se informa como `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` es un error), también con `--json`. Antes de un depósito, valida el archivo contra la DTD con `xmllint` y pasa el Style Checker de PubMed Central (consulta [Validar antes de depositar](/es/docs/journal-articles#validar-antes-de-depositar)). En `build`, usa `--jats ARCHIVO` con `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` y `--jats-package` (que empaqueta el `--pdf` escrito en la misma ejecución).
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+`bits` escribe el libro entero en BITS XML (Book Interchange Tag Suite, el hermano de JATS para libros; desde postext 1.130, consulta [Libros: BITS](/es/docs/journal-articles#libros-bits)). Los metadatos del libro salen del frontmatter del primer capítulo; los capítulos sin número anteriores a la primera parte o al primer capítulo numerado pasan a ser preliminares (`front-matter`); cada parte y cada capítulo, un `book-part`, y las obras citadas, el glosario y el índice analítico van al final. Las figuras se escriben junto al XML, en las rutas que este nombra.
+
+- `--bits-version 2.2|2.1`: la versión de BITS (por defecto, `2.2`).
+- `--math`, `--references` y `--figures`: como en `jats`.
+- `--package zip`: empaqueta el XML, sus figuras y el PDF en un zip; `-o` nombra entonces el `.zip`.
+- `--with-pdf`: maqueta el libro y añade su PDF junto al XML o dentro del zip.
+
+Cada aviso del escritor y de sus comprobaciones se informa como `bits.<code>` (`bits.isbnInvalid`, `bits.indexMarkUnplaced`…; `bits.xmlInvalid` es un error). En `build`, usa `--bits ARCHIVO` con `--bits-version`, `--bits-math`, `--bits-references`, `--bits-figures` y `--bits-package`.
+
 ### import-idml
 
 ```bash
@@ -428,7 +445,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-Cuando necesitas varias salidas de una misma revisión, `build` maqueta el libro una sola vez y escribe en paralelo todo lo que pidas (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`), admitiendo las opciones propias de cada formato.
+Cuando necesitas varias salidas de una misma revisión, `build` maqueta el libro una sola vez y escribe en paralelo todo lo que pidas (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`), admitiendo las opciones propias de cada formato.
 
 Con `--watch`, el proceso queda residente en segundo plano con el motor y las fuentes ya cargados en memoria: cada vez que guardas un capítulo, la configuración o una imagen, recompone —a menudo en una fracción de segundo para un capítulo— y actualiza todas las salidas. Si un guardado deja temporalmente roto el libro, muestra el error en la terminal sin sobrescribir los últimos archivos válidos.
 

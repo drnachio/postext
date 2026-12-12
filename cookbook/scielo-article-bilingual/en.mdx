@@ -1,0 +1,115 @@
+---
+title: "A Portuguese title and abstract for SciELO"
+summary: "A Spanish agronomy article that prints its Portuguese title and abstract, with JATS written and checked under SciELO's profile."
+plain: "A short Spanish paper on quinoa seeds in salty water, with its title and summary also in Portuguese, laid out like a Latin American journal and checked against the rules of the SciELO library."
+description: "article.translations, :::abstract{lang=pt}, trans-title-group and trans-abstract in the JATS, jatsDocument with profile 'scielo' and jatsChecks(xml, 'scielo')."
+question: "How do I add a translated title and abstract for SciELO?"
+aliases: ["SciELO", "translated abstract", "trans-abstract", "trans-title-group", "bilingual article", "xml:lang", "Portuguese abstract"]
+---
+
+## What you'll build
+
+The two pages of a short agronomy article in Spanish on quinoa germination under salt, on a 210 × 280 mm page in two columns. Under the Spanish title the title block prints the Portuguese one, and the abstract comes twice, in Spanish and in Portuguese, each in a box across the page. Above the pages, the JATS 1.4 XML written under SciELO's profile: the checks it passes, the same checks failing on the XML written without the profile, each element that carries `xml:lang`, and the `<front>` with the Portuguese parts marked. The English edition sets the same article in English. The translations and the profile are described in [Journal articles and JATS](/en/docs/journal-articles).
+
+## Method
+
+### 1 · Write the translations in the front matter
+
+The article's language goes in `lang`, and each translated title and keyword list under `translations`, by language:
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+The Portuguese abstract is written in the Markdown, as an abstract with `lang=pt`; it takes the place of `translations.pt.abstract`. The callout inside each abstract draws its box, and the paragraph style inside the callout sets its type:
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+The fields of `article` are listed in [The article front matter](/en/docs/journal-articles#the-article-front-matter).
+
+### 2 · Print the translated title
+
+<Excerpt region="title" />
+
+No placeholder prints `article.translations`, so the H1 carries the Portuguese title as an attribute too, and `{attr.pt}` prints it in italics under `{titleText}`. Everything else in the block, from the journal to the dates, comes from the front matter.
+
+### 3 · Box the two abstracts
+
+<Excerpt region="abstracts" />
+
+Each callout style spans the page and prints its label as the box's title: Resumen from the design's words, translated with `t()`, and Resumo for the Portuguese box. The paragraph style sets the abstracts in the sans-serif, flush left and with no indent on their first line.
+
+### 4 · Write the JATS under SciELO's profile
+
+<Excerpt region="answer" />
+
+The `scielo` profile changes how each affiliation is written: the line as printed in `institution content-type="original"`, then the organisation, the department, the city and the country with its ISO code. Without the profile the same XML fails two of SciELO's rules for each affiliation, and the panel lists them.
+
+### 5 · Find the translations in the XML
+
+<Excerpt region="translations" />
+
+`DOMParser` reads the XML back into elements. The Portuguese title goes to `trans-title-group`, the abstract to `trans-abstract` and the keywords to a second `kwd-group`, each with `xml:lang="pt"`; the article's own language is on the root, `<article xml:lang="es">`.
+
+### 6 · Show the checks and the front
+
+<Excerpt region="panel" />
+
+`jatsChecks(xml, 'scielo')` runs the general rules and SciELO's own; an empty list means the file is ready for the SciELO Publishing Schema. The rules are listed in [Checks](/en/docs/journal-articles#checks).
+
+## Variations
+
+### A third language
+
+An English title and keywords go next to the Portuguese ones, and an English abstract as `:::abstract{lang=en}`:
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### PubMed Central instead
+
+The same article written for PubMed Central only changes the profile:
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+Recipe [Nº 240](/en/cookbook/pmc-ready-article) builds the package PMC takes in.
+
+## Pitfalls
+
+- A callout style is picked with `type=`. A `style=` attribute on `:::callout` is ignored without a warning, and the box takes the first style.
+- The country is an ISO code such as `BR`. A country written as a name in another language, such as Brasil, reaches the XML without its code, and the SciELO check fails.
+- A heading inside `:::abstract` becomes a `sec` of the abstract in the JATS. Write the abstract as plain paragraphs.

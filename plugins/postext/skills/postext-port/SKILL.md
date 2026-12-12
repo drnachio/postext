@@ -1185,6 +1185,10 @@ no `articleMetadata` warning, `postext jats --profile pmc` (or `scielo`)
 without `jats.*` errors, the DTD validation with `xmllint`, and the PMC Style
 Checker left to the user (it is an online service).
 
+A whole book delivered as BITS (a book repository or aggregator) ends the
+same way ([verification.md §9](references/verification.md#9-bits-for-a-book-postext--1130)):
+`postext bits` without `bits.*` errors and the BITS DTD validation.
+
 ## Bundles from code
 
 The `.postext` file is the hand-off point between this skill, the Sandbox

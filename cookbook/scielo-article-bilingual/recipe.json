@@ -1,0 +1,41 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 243,
+  "status": "published",
+  "chapter": "output",
+  "order": 393,
+  "level": 2,
+  "genres": ["paper"],
+  "outputs": ["canvas"],
+  "features": {
+    "primary": ["jats-output", "article-translations"],
+    "also": ["article-metadata", "frontmatter", "heading-styles", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "callout-styles", "citation-styles", "generated-bibliography", "super-subscripts", "table-style", "captions", "mirrored-margins", "color-palette"]
+  },
+  "answers": ["Q277"],
+  "gotchas": [],
+  "workarounds": [
+    { "package": "postext", "note": "the opener prints the Portuguese title from a heading attribute ({attr.pt}): no placeholder prints article.translations, so the title is written twice, in the front matter for the JATS and on the heading line for the page" },
+    { "package": "postext", "note": "each abstract holds a callout whose style carries its label (Abstract, Resumen, Resumo): an :::abstract prints no title on the page, and a callout inside it is written to JATS as plain paragraphs" }
+  ],
+  "related": ["pmc-ready-article", "journal-article-full-metadata", "ojs-galley-from-postext", "medical-article-vancouver"],
+  "engine": { "postext": "1.128.0" },
+  "kit": ["core", "fonts", "viewer"],
+  "sample": { "locales": ["en", "es"] },
+  "capture": { "hero": 1, "card": "page", "pages": "all" },
+  "credits": {
+    "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
+    "text": [
+      {
+        "what": { "en": "The germination study and its Portuguese abstract, written for this recipe", "es": "El estudio de germinación y su resumen en portugués, escritos para esta receta" },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [],
+    "fonts": [{ "family": "Alegreya", "license": "OFL-1.1" }, { "family": "Alegreya Sans", "license": "OFL-1.1" }]
+  },
+  "license": { "code": "MIT", "content": "CC-BY-4.0" },
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}

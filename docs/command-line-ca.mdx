@@ -146,6 +146,7 @@ L'opció `--config` també es pot aplicar sobre un paquet `.postext` o una carpe
     <tr><td><code>docx</code></td><td>Exporta els capítols a Word en tres variants: semàntica (només contingut amb estils senzills), maquetada (text editable amb el disseny del llibre) o facsímil de pàgines (cada línia en un quadre de text fix).</td></tr>
     <tr><td><code>idml</code></td><td>Exporta les pàgines en format InDesign Markup (IDML) per fer-hi els acabats finals a InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Escriu un article de revista en JATS XML amb les seves figures, empaquetat opcionalment per a PubMed Central o com a paquet MECA, i el seu dipòsit a Crossref.</td></tr>
+    <tr><td><code>bits</code></td><td>Escriu el llibre sencer en BITS XML, el conjunt d'etiquetes de JATS per a llibres, amb les seves figures, empaquetat opcionalment en un zip.</td></tr>
     <tr><td><code>import-docx</code></td><td>Reincorpora al llibre les correccions fetes sobre un Word exportat, o converteix qualsevol altre document de Word en un llibre nou (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Importa un document IDML o un paquet comprimit d'InDesign i el converteix en un llibre nou (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extreu el disseny d'un llibre (sencer o per parts) en un fitxer de disseny <code>.postext</code> sense capítols.</td></tr>
@@ -328,6 +329,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 Cada avís del generador i de les seves comprovacions es notifica com a `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` és un error), també amb `--json`. Abans d'un dipòsit, valida el fitxer contra la DTD amb `xmllint` i passa-hi el Style Checker de PubMed Central (consulta [Validar abans de dipositar](/ca/docs/journal-articles#validar-abans-de-dipositar)). A `build`, `--jats FITXER` accepta `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` i `--jats-package` (que empaqueta el `--pdf` escrit en la mateixa execució).
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+`bits` escriu el llibre sencer en BITS XML (Book Interchange Tag Suite, el germà de JATS per a llibres; des de postext 1.130, consulta [Llibres: BITS](/ca/docs/journal-articles#llibres-bits)). Les metadades del llibre surten del frontmatter del primer capítol; els capítols sense número anteriors a la primera part o al primer capítol numerat esdevenen preliminars (`front-matter`); cada part i cada capítol, un `book-part`, i les obres citades, el glossari i l'índex analític van al final. Les figures s'escriuen al costat de l'XML, als camins que aquest anomena.
+
+- `--bits-version 2.2|2.1`: la versió de BITS (per defecte `2.2`).
+- `--math`, `--references` i `--figures`: com a `jats`.
+- `--package zip`: empaqueta l'XML, les figures i el PDF en un zip; aleshores `-o` anomena el `.zip`.
+- `--with-pdf`: maqueta el llibre i n'afegeix el PDF al costat de l'XML o dins del zip.
+
+Cada avís del generador i de les seves comprovacions es notifica com a `bits.<code>` (`bits.isbnInvalid`, `bits.indexMarkUnplaced`…; `bits.xmlInvalid` és un error). A `build`, `--bits FITXER` accepta `--bits-version`, `--bits-math`, `--bits-references`, `--bits-figures` i `--bits-package`.
+
 ### import-idml
 
 ```bash
@@ -441,7 +458,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` maqueta el llibre una sola vegada i escriu simultàniament totes les sortides que demanis (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`), respectant les opcions pròpies de cada format. Si hi afegeixes `--watch`, el procés es queda escoltant canvis als capítols, la configuració o les imatges: com que les fonts i el motor ja són en memòria, torna a compondre i regenerar les sortides normalment en una fracció de segon per capítol. Si deses un canvi amb algun error, imprimeix el missatge al terminal i conserva intactes els últims fitxers vàlids.
+`build` maqueta el llibre una sola vegada i escriu simultàniament totes les sortides que demanis (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`), respectant les opcions pròpies de cada format. Si hi afegeixes `--watch`, el procés es queda escoltant canvis als capítols, la configuració o les imatges: com que les fonts i el motor ja són en memòria, torna a compondre i regenerar les sortides normalment en una fracció de segon per capítol. Si deses un canvi amb algun error, imprimeix el missatge al terminal i conserva intactes els últims fitxers vàlids.
 
 ## Opcions per a qualsevol llibre
 

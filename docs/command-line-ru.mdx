@@ -141,6 +141,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>idml</code></td><td>Выгружает свёрстанные страницы пакетом InDesign Markup (IDML) для доработки в Adobe InDesign.</td></tr>
     <tr><td><code>import-docx</code></td><td>Возвращает правки из экспортированного файла Word обратно в книгу либо превращает любой другой документ Word в новую книгу (папку или <code>.postext</code>).</td></tr>
     <tr><td><code>jats</code></td><td>Записывает журнальную статью в JATS XML вместе с рисунками, при желании упаковывая её для PubMed Central или в пакет MECA, и файл её депонирования в Crossref.</td></tr>
+    <tr><td><code>bits</code></td><td>Записывает всю книгу в BITS XML, наборе тегов JATS для книг, вместе с рисунками, при желании упаковывая её в zip.</td></tr>
     <tr><td><code>import-idml</code></td><td>Преобразует файл InDesign IDML или zip-архив пакета InDesign в новую книгу (папку или <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Извлекает всё оформление книги или выбранные группы настроек в отдельный файл дизайна <code>.postext</code> без глав.</td></tr>
     <tr><td><code>join</code></td><td>Присоединяет к существующей книге главы из других архивов <code>.postext</code> (частей книги, подготовленных отдельно) и файлов Markdown, расставляя каждую на своё место.</td></tr>
@@ -310,6 +311,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 Каждое предупреждение генератора и его проверок выводится как `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` — ошибка), в том числе с `--json`. Перед депонированием проверьте файл по DTD с помощью `xmllint` и запустите Style Checker PubMed Central (см. [Валидация перед депонированием](/ru/docs/journal-articles#валидация-перед-депонированием)). В `build` используйте `--jats FILE` вместе с `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` и `--jats-package` (он упаковывает `--pdf`, записанный в том же запуске).
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+Команда `bits` записывает всю книгу в BITS XML (Book Interchange Tag Suite — родственный JATS формат для книг; начиная с postext 1.130, см. [Книги: BITS](/ru/docs/journal-articles#книги-bits)). Метаданные книги берутся из front matter первой главы, ненумерованные главы до первой части или первой нумерованной главы становятся начальными материалами, каждая часть и глава — элементом `book-part`, а цитируемые работы, глоссарий и указатель уходят в концевую часть. Рисунки записываются рядом с XML по путям, которые он называет.
+
+- `--bits-version 2.2|2.1`: версия BITS (по умолчанию `2.2`).
+- `--math`, `--references` и `--figures`: как у `jats`.
+- `--package zip`: упаковать XML, его рисунки и PDF в zip; тогда `-o` называет `.zip`.
+- `--with-pdf`: сверстать книгу и добавить её PDF рядом с XML или в zip.
+
+Каждое предупреждение генератора и его проверок выводится как `bits.<code>` (`bits.isbnInvalid`, `bits.indexMarkUnplaced`…; `bits.xmlInvalid` — ошибка). В `build` используйте `--bits FILE` вместе с `--bits-version`, `--bits-math`, `--bits-references`, `--bits-figures` и `--bits-package`.
+
 ### import-idml
 
 ```bash
@@ -408,7 +425,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-Команда `build` верстает книгу за один проход и записывает сразу все запрошенные форматы (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`) с поддержкой флагов соответствующих команд. С параметром `--watch` процесс остаётся в памяти вместе со шрифтами и движком: при каждом сохранении главы, конфигурации или иллюстрации книга мгновенно перевёрстывается (для отдельной главы это обычно доли секунды) и выходные файлы обновляются. Если правка внесла ошибку, команда выведет сообщение, оставив последние исправные файлы нетронутыми.
+Команда `build` верстает книгу за один проход и записывает сразу все запрошенные форматы (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`) с поддержкой флагов соответствующих команд. С параметром `--watch` процесс остаётся в памяти вместе со шрифтами и движком: при каждом сохранении главы, конфигурации или иллюстрации книга мгновенно перевёрстывается (для отдельной главы это обычно доли секунды) и выходные файлы обновляются. Если правка внесла ошибку, команда выведет сообщение, оставив последние исправные файлы нетронутыми.
 
 ## Параметры для любой книги
 

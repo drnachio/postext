@@ -207,6 +207,24 @@ export const COMMANDS: CommandSpec[] = [
     run: () => import('./commands/jats'),
   },
   {
+    name: 'bits',
+    summary: 'The book in BITS XML, the JATS tag suite for books',
+    usage: 'postext bits <input…> [-o book.xml] [--bits-version 2.2|2.1] [--package zip] [--with-pdf]',
+    description: 'The book in BITS XML (the Book Interchange Tag Suite, JATS\'s sibling for books): book-meta from the first chapter\'s front matter (title, authors and editors, ISBNs with the versions\' own, publisher, date, edition, copyright, licence), the chapters before the first numbered one as front matter (preface, foreword, dedication, the contents from :::toc), a book-part per part and chapter with its label, sections, figures, tables, formulas as MathML with their TeX, notes and cross-references, and in book-back the works cited, the glossary and the index from the :index marks. The figures are written beside the XML, or packed with it: --package zip.',
+    options: [
+      OUT,
+      { name: 'bits-version', kind: 'string', arg: '2.2|2.1', help: 'BITS version (default 2.2)' },
+      { name: 'math', kind: 'string', arg: 'mathml+tex|mathml|tex', help: 'Formulas as MathML and TeX side by side (default), or one of them' },
+      { name: 'references', kind: 'string', arg: 'both|element|mixed', help: 'Each reference structured (element), as printed (mixed) or both (default)' },
+      { name: 'figures', kind: 'string', arg: 'original|png|tiff', help: 'Figure files as the book keeps them (default) or drawn as PNG or TIFF' },
+      { name: 'package', kind: 'string', arg: 'zip', help: 'Pack the XML and its figures (and the PDF) into a zip' },
+      { name: 'with-pdf', kind: 'boolean', help: 'Lay the book out and add its PDF beside the XML or in the zip' },
+    ],
+    examples: ['postext bits book/ -o book.xml', 'postext bits book.postext --package zip --with-pdf -o book.zip'],
+    canvas: true,
+    run: () => import('./commands/bits'),
+  },
+  {
     name: 'idml',
     summary: 'The laid-out pages as an InDesign package (IDML)',
     usage: 'postext idml <input…> [-o book.idml] [--images embed|link] [--lines keep|reflow] [--spreads facing|single] [--fonts]',
@@ -382,7 +400,7 @@ export const COMMANDS: CommandSpec[] = [
   {
     name: 'build',
     summary: 'Lay out once and write several outputs; --watch rebuilds on change',
-    usage: 'postext build <input…> [--pdf F] [--html F] [--epub F] [--images DIR] [--docx F] [--idml F] [--jats F] [--watch]',
+    usage: 'postext build <input…> [--pdf F] [--html F] [--epub F] [--images DIR] [--docx F] [--idml F] [--jats F] [--bits F] [--watch]',
     options: [
       { name: 'pdf', kind: 'string', arg: 'FILE', help: 'Write the PDF here' },
       { name: 'html', kind: 'string', arg: 'PATH', help: 'Write the HTML here (.html file or folder)' },
@@ -405,6 +423,12 @@ export const COMMANDS: CommandSpec[] = [
       { name: 'jats-references', kind: 'string', arg: 'both|element|mixed', help: 'With --jats: references structured, as printed, or both (default)' },
       { name: 'jats-figures', kind: 'string', arg: 'original|png|tiff', help: 'With --jats: figure files as kept (default) or drawn as PNG or TIFF' },
       { name: 'jats-package', kind: 'string', arg: 'zip|pmc|meca', help: 'With --jats: pack the XML, its figures and the --pdf into a zip, PMC or MECA package' },
+      { name: 'bits', kind: 'string', arg: 'FILE', help: 'Write the book as BITS XML here (a .zip with --bits-package zip)' },
+      { name: 'bits-version', kind: 'string', arg: '2.2|2.1', help: 'With --bits: the BITS version (default 2.2)' },
+      { name: 'bits-math', kind: 'string', arg: 'mathml+tex|mathml|tex', help: 'With --bits: formulas as MathML and TeX (default), or one of them' },
+      { name: 'bits-references', kind: 'string', arg: 'both|element|mixed', help: 'With --bits: references structured, as printed, or both (default)' },
+      { name: 'bits-figures', kind: 'string', arg: 'original|png|tiff', help: 'With --bits: figure files as kept (default) or drawn as PNG or TIFF' },
+      { name: 'bits-package', kind: 'string', arg: 'zip', help: 'With --bits: pack the XML, its figures and the --pdf into a zip' },
       { name: 'pages', short: 'p', kind: 'string', arg: 'LIST', help: `With --images: ${PAGES_HELP}` },
       { name: 'pattern', kind: 'string', arg: 'NAME', help: 'With --images: file name pattern (default "page-{n:03}")' },
       { name: 'jobs', short: 'j', kind: 'number', arg: 'N', help: 'With --images: images encoded at once' },
@@ -414,14 +438,14 @@ export const COMMANDS: CommandSpec[] = [
       ...EPUB_OPTIONS,
       ...IMAGE_OPTIONS,
     ],
-    examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc'],
+    examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc', 'postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip'],
     canvas: true,
     run: () => import('./commands/build'),
   },
 ];
 
 /** Commands that read a book (and take BOOK_OPTIONS). */
-export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'jats', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
+export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'jats', 'bits', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
 
 export function findCommand(name: string): CommandSpec | undefined {
   return COMMANDS.find((c) => c.name === name);

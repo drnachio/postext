@@ -142,6 +142,7 @@ Você também pode passar `--config` sobre um pacote `.postext` ou uma pasta de 
     <tr><td><code>docx</code></td><td>Exporta os capítulos para Word: semântico (apenas conteúdo com estilos simples), diagramado (editável com o projeto gráfico do livro) ou fac-símile das páginas (cada linha em uma caixa de texto fixa).</td></tr>
     <tr><td><code>idml</code></td><td>Exporta as páginas como pacote InDesign Markup (IDML) para acabamento no InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Grava um artigo de periódico em JATS XML com suas figuras e, opcionalmente, o empacota para o PubMed Central ou como pacote MECA, além de gerar o depósito no Crossref.</td></tr>
+    <tr><td><code>bits</code></td><td>Grava o livro inteiro em BITS XML, o conjunto de tags do JATS para livros, com suas figuras e, opcionalmente, empacotado num zip.</td></tr>
     <tr><td><code>import-docx</code></td><td>Reincorpora ao livro as revisões feitas em um Word exportado; sem livro de destino, converte qualquer <code>.docx</code> em um livro novo (pasta ou <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Converte um arquivo IDML ou pacote compactado do InDesign em um livro novo (pasta ou <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extrai o projeto gráfico de um livro (todo ou em partes) como um arquivo de projeto <code>.postext</code> sem capítulos.</td></tr>
@@ -314,6 +315,22 @@ postext jats article.postext --crossref deposit.xml --depositor-name "Example Fi
 
 Cada aviso do gerador e de suas verificações é relatado como `jats.<code>` (`jats.pmcRule`, `jats.missingAltText`…; `jats.xmlInvalid` é um erro), também com `--json`. Valide o arquivo contra a DTD com o `xmllint` e rode o Style Checker do PubMed Central antes de um depósito (veja [Validar antes de depositar](/pt/docs/journal-articles#validar-antes-de-depositar)). Em `build`, use `--jats FILE` com `--jats-tag-set`, `--jats-version`, `--jats-profile`, `--jats-math`, `--jats-references`, `--jats-figures` e `--jats-package` (que empacota o `--pdf` gravado na mesma execução).
 
+### bits
+
+```bash
+postext bits book/ -o book.xml
+postext bits book.postext --package zip --with-pdf -o book.zip
+```
+
+`bits` grava o livro inteiro em BITS XML (Book Interchange Tag Suite, o irmão do JATS para livros; desde o postext 1.130, veja [Livros: BITS](/pt/docs/journal-articles#livros-bits)). Os metadados do livro vêm do front matter do primeiro capítulo; os capítulos sem número anteriores à primeira parte ou ao primeiro capítulo numerado viram elementos pré-textuais (`front-matter`); cada parte e cada capítulo, um `book-part`; e as obras citadas, o glossário e o índice remissivo vão para o fim. As figuras são gravadas ao lado do XML, nos caminhos que ele indica.
+
+- `--bits-version 2.2|2.1`: a versão do BITS (padrão `2.2`).
+- `--math`, `--references` e `--figures`: como em `jats`.
+- `--package zip`: empacota o XML, as figuras e o PDF num zip; `-o` passa então a nomear o `.zip`.
+- `--with-pdf`: diagrama o livro e acrescenta o PDF ao lado do XML ou no zip.
+
+Cada aviso do gerador e de suas verificações é relatado como `bits.<code>` (`bits.isbnInvalid`, `bits.indexMarkUnplaced`…; `bits.xmlInvalid` é um erro). Em `build`, use `--bits FILE` com `--bits-version`, `--bits-math`, `--bits-references`, `--bits-figures` e `--bits-package`.
+
 ### import-idml
 
 ```bash
@@ -415,7 +432,7 @@ postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages -
 postext build chapters/ --pdf book.pdf --watch
 ```
 
-`build` diagrama o projeto uma única vez e grava todas as saídas pedidas (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`), aceitando as opções específicas de cada formato. Com `--watch`, o processo permanece ativo observando alterações nos capítulos, na configuração e nas imagens: a cada salvamento, rediagrama mantendo fontes e motor em memória — geralmente em uma fração de segundo por capítulo — e atualiza os arquivos. Se uma edição introduzir um erro de sintaxe que impeça a compilação, o comando exibe o erro e preserva os últimos arquivos válidos intactos.
+`build` diagrama o projeto uma única vez e grava todas as saídas pedidas (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`), aceitando as opções específicas de cada formato. Com `--watch`, o processo permanece ativo observando alterações nos capítulos, na configuração e nas imagens: a cada salvamento, rediagrama mantendo fontes e motor em memória — geralmente em uma fração de segundo por capítulo — e atualiza os arquivos. Se uma edição introduzir um erro de sintaxe que impeça a compilação, o comando exibe o erro e preserva os últimos arquivos válidos intactos.
 
 ## Opções para qualquer livro
 

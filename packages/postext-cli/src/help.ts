@@ -51,6 +51,7 @@ export function mainHelp(): string {
     '  postext docx book/ -o book.docx && postext import-docx book.docx book/ --dry-run',
     '  postext import-idml book.idml -o book/ --report',
     '  postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip',
+    '  postext bits book/ --package zip -o book.zip',
     '  postext design book.postext -o novel.postext && postext pdf other/ --design novel.postext',
     '',
     style.bold('Book options') + ' (every command that reads a book)',

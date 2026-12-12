@@ -1,0 +1,80 @@
+---
+title: "JATS and PDF galleys for an OJS issue"
+summary: "Three research notes of one journal issue, each laid out on its page and written as a JATS galley and a PDF galley, with one Crossref deposit for the issue."
+plain: "Three short history notes from one issue of a journal, each a page long. For each one the page makes the two files a journal website on Open Journal Systems offers its readers, and one file that registers the three DOIs."
+description: "jatsDocument, renderToPdf and crossrefDeposit for each article of an issue, galley file names from the metadata, one deposit file for the issue."
+question: "How do I make the JATS and PDF galleys of an OJS issue?"
+aliases: ["OJS", "Open Journal Systems", "galley", "galleys", "Crossref deposit", "DOI registration", "journal issue"]
+---
+
+## What you'll build
+
+Three one-page research notes from the same issue of an industrial heritage journal, on a 170 × 240 mm page, each opening with the journal's block and numbered from its own first page, 41, 42 and 43. Above the pages, the desk an editor of an Open Journal Systems journal works from: for each note its JATS XML galley and its PDF galley, with their file names and sizes and a link to download each, and one Crossref deposit file that registers the three DOIs. The JATS writer and the deposit are described in [Journal articles and JATS](/en/docs/journal-articles).
+
+## Method
+
+### 1 · Give each note its front matter
+
+Each note is its own Markdown file with its own `article` key; the journal, the volume and the issue repeat, the first page and the DOI change:
+
+```yaml
+article:
+  journal: { title: "Southern Industrial Heritage Notes", abbrev: "South Ind Herit Notes",
+             issn: { electronic: "3051-8601" }, ids: { publisher-id: "sihn" } }
+  volume: "7"
+  issue: "2"
+  fpage: "42"
+  doi: "10.5555/sihn.2026.042"
+  dates: { received: "2026-01-12", accepted: "2026-04-02", published: "2026-06-30" }
+```
+
+The fields are listed in [The article front matter](/en/docs/journal-articles#the-article-front-matter).
+
+### 2 · Open each note with the journal's block
+
+<Excerpt region="opener" />
+
+`{citation}` prints the abbreviated journal, the volume, the issue and the first page; `{doiUrl}` at the foot links the DOI. The same design serves the three notes.
+
+### 3 · Make the two galleys of each note
+
+<Excerpt region="answer" />
+
+`jatsDocument` reads the note's front matter before the note is laid out, so the first page and the file names come from `result.article`. OJS lists the galleys under each article by their label; the files are named after the journal, the volume, the issue and the first page, `sihn-7-2-042.xml` and `sihn-7-2-042.pdf`.
+
+### 4 · Write one deposit for the issue
+
+<Excerpt region="deposit" />
+
+`crossrefDeposit` writes the deposit of one article: a `doi_batch` with the journal, the issue and the article. Crossref takes several `journal_article` elements under one `journal_issue`, so the issue's file keeps the first deposit and adds the articles of the other two. The batch id and the timestamp are fixed, so the same issue gives the same file. The options are in [Packages and the Crossref deposit](/en/docs/journal-articles#packages-and-the-crossref-deposit).
+
+### 5 · List the files on the desk
+
+<Excerpt region="desk" />
+
+Each row is one file: its kind, its name, its size and a link that downloads it. The size is the length of the bytes the page holds, the XML encoded as UTF-8 and the PDF as `renderToPdf` returned it.
+
+## Variations
+
+### A package per note
+
+`jatsPackage` puts the XML and the PDF of a note in one ZIP, for a repository that takes a package instead of loose files:
+
+```js
+import { jatsPackage } from 'https://esm.sh/postext/jats';
+const zip = jatsPackage(result, { kind: 'pmc', name, pdf }); // name.xml + name.pdf
+```
+
+### The journal's own landing pages
+
+The deposit points each DOI at the page where readers find the article. On a live journal that is the article's page in OJS:
+
+```js
+resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
+```
+
+## Pitfalls
+
+- The DOI must resolve to a page that exists when Crossref reads the deposit. Register the DOIs after the issue is published in OJS, not before.
+- `page.pageNumbering.startAt` does not follow `article.fpage`. Read the first page from the JATS result, as here, or the folios start at 1.
+- A note without `lpage` prints its first page alone in the citation; with an `lpage` equal to the `fpage`, it prints 41–41.

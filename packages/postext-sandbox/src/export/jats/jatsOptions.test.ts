@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crossrefProblems, DEFAULT_JATS_CHOICES, groupJatsWarnings, jatsCompileOptions, loadJatsChoices, saveJatsChoices, type JatsChoices } from './jatsOptions.js';
+import { bitsCompileOptions, crossrefProblems, DEFAULT_JATS_CHOICES, groupJatsWarnings, jatsCompileOptions, loadJatsChoices, saveJatsChoices, type JatsChoices } from './jatsOptions.js';
 import { svgSize } from './rasterize.js';
 
 const choices = (over: Partial<JatsChoices> = {}): JatsChoices => ({ ...DEFAULT_JATS_CHOICES, ...over });
@@ -9,6 +9,12 @@ describe('JATS dialog options', () => {
     expect(jatsCompileOptions(choices({ tagSet: 'archiving', version: '1.3', profile: 'scielo', math: 'tex', references: 'mixed', figures: 'tiff' }))).toEqual({
       settings: { tagSet: 'archiving', version: '1.3', profile: 'scielo', math: 'tex', references: 'mixed', figureFormat: 'tiff' },
       output: 'xml',
+    });
+  });
+
+  it('maps the choices to the BITS writer settings (#2005)', () => {
+    expect(bitsCompileOptions(choices({ bitsVersion: '2.1', math: 'mathml', references: 'element', figures: 'png', output: 'pmc' }))).toEqual({
+      settings: { version: '2.1', math: 'mathml', references: 'element', figureFormat: 'png' },
     });
   });
 

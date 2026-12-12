@@ -1,0 +1,115 @@
+---
+title: "Portugiesischer Titel und Abstract für SciELO"
+summary: "Ein spanischer Agrarartikel mit portugiesischem Titel und Abstract, das JATS nach SciELOs Profil geschrieben und geprüft."
+plain: "Ein kurzer spanischer Aufsatz über Quinoasamen in salzigem Wasser, Titel und Zusammenfassung auch auf Portugiesisch, gesetzt wie eine lateinamerikanische Zeitschrift und nach SciELOs Regeln geprüft."
+description: "article.translations, :::abstract{lang=pt}, trans-title-group und trans-abstract im JATS, jatsDocument mit profile 'scielo' und jatsChecks(xml, 'scielo')."
+question: "Wie ergänze ich einen übersetzten Titel und ein übersetztes Abstract für SciELO?"
+aliases: ["SciELO", "übersetztes Abstract", "trans-abstract", "trans-title-group", "zweisprachiger Artikel", "xml:lang", "portugiesisches Abstract"]
+---
+
+## Was Sie setzen
+
+Die zwei Seiten eines kurzen agrarwissenschaftlichen Artikels auf Spanisch über die Keimung von Quinoa unter Salz, auf einer Seite von 210 × 280 mm in zwei Spalten. Unter dem spanischen Titel druckt der Titelblock den portugiesischen, und das Abstract steht zweimal da, auf Spanisch und auf Portugiesisch, jedes in einem Kasten über die ganze Breite. Über den Seiten das nach SciELOs Profil geschriebene JATS-1.4-XML: die Prüfungen, die es besteht, dieselben Prüfungen, die am ohne Profil geschriebenen XML scheitern, jedes Element mit `xml:lang` und das `<front>` mit markierten portugiesischen Teilen. Die englische Ausgabe setzt denselben Artikel auf Englisch. Übersetzungen und Profil sind in [Zeitschriftenartikel und JATS](/de/docs/journal-articles) beschrieben.
+
+## Zubereitung
+
+### 1 · Die Übersetzungen ins Frontmatter schreiben
+
+Die Sprache des Artikels steht in `lang`, jeder übersetzte Titel und jede Schlagwortliste unter `translations`, nach Sprache:
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+Das portugiesische Abstract steht im Markdown, als Abstract mit `lang=pt`; es tritt an die Stelle von `translations.pt.abstract`. Das Callout in jedem Abstract zeichnet den Kasten, und der Absatzstil im Callout bestimmt die Schrift:
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+Die Felder von `article` stehen in [Das Artikel-Frontmatter](/de/docs/journal-articles#das-artikel-frontmatter).
+
+### 2 · Den übersetzten Titel drucken
+
+<Excerpt region="title" />
+
+Kein Platzhalter druckt `article.translations`, deshalb trägt die H1 den portugiesischen Titel zusätzlich als Attribut, und `{attr.pt}` druckt ihn kursiv unter `{titleText}`. Alles andere im Block, von der Zeitschrift bis zu den Daten, kommt aus dem Frontmatter.
+
+### 3 · Die zwei Abstracts in Kästen setzen
+
+<Excerpt region="abstracts" />
+
+Jeder Callout-Stil reicht über die Seitenbreite und druckt seine Beschriftung als Kastentitel: Resumen aus den Wörtern des Designs, mit `t()` übersetzt, und Resumo im portugiesischen Kasten. Der Absatzstil setzt die Abstracts in der Grotesk, linksbündig und ohne Einzug in der ersten Zeile.
+
+### 4 · Das JATS nach SciELOs Profil schreiben
+
+<Excerpt region="answer" />
+
+Das Profil `scielo` ändert, wie jede Affiliation geschrieben wird: die Zeile wie gedruckt in `institution content-type="original"`, dann Organisation, Abteilung, Stadt und Land mit ISO-Code. Ohne Profil verletzt dasselbe XML je Affiliation zwei SciELO-Regeln, und das Panel listet sie auf.
+
+### 5 · Die Übersetzungen im XML finden
+
+<Excerpt region="translations" />
+
+`DOMParser` liest das XML wieder als Elemente ein. Der portugiesische Titel kommt in `trans-title-group`, das Abstract in `trans-abstract` und die Schlagwörter in eine zweite `kwd-group`, jeweils mit `xml:lang="pt"`; die Sprache des Artikels steht an der Wurzel, `<article xml:lang="es">`.
+
+### 6 · Prüfungen und Front zeigen
+
+<Excerpt region="panel" />
+
+`jatsChecks(xml, 'scielo')` wendet die allgemeinen Regeln und die von SciELO an; eine leere Liste heißt, dass die Datei für das SciELO Publishing Schema bereit ist. Die Regeln stehen in [Prüfungen](/de/docs/journal-articles#prüfungen).
+
+## Varianten
+
+### Eine dritte Sprache
+
+Ein englischer Titel und englische Schlagwörter kommen neben die portugiesischen, ein englisches Abstract als `:::abstract{lang=en}`:
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### Stattdessen PubMed Central
+
+Derselbe Artikel für PubMed Central ändert nur das Profil:
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+Rezept [Nº 240](/de/cookbook/pmc-ready-article) baut das Paket, das PMC übernimmt.
+
+## Häufige Fehler
+
+- Ein Callout-Stil wird mit `type=` gewählt. Ein Attribut `style=` an `:::callout` wird ohne Warnung übergangen, und der Kasten nimmt den ersten Stil.
+- Das Land ist ein ISO-Code wie `BR`. Ein Land, das mit seinem Namen in einer anderen Sprache geschrieben ist, etwa Brasil, kommt ohne Code im XML an, und die SciELO-Prüfung schlägt fehl.
+- Eine Überschrift in `:::abstract` wird im JATS zu einer `sec` des Abstracts. Schreiben Sie das Abstract als einfache Absätze.

@@ -1,14 +1,17 @@
 // JATS XML (`postext/jats`, #1964): the book as one journal article, its
 // figures beside it or packed for PubMed Central or as a MECA package,
-// and the Crossref deposit of its DOI.
+// and the Crossref deposit of its DOI; the book as BITS XML (#2005).
 
 import { dirname, extname, basename, join } from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { setCitationEngineLoader } from 'postext';
 import {
+  bitsDocument,
   crossrefDeposit,
   jatsDocument,
   jatsPackage,
+  type BitsSettings,
+  type BitsVersion,
   type JatsFigureFormat,
   type JatsMathMode,
   type JatsPackageKind,
@@ -38,6 +41,8 @@ export const JATS_MATH = ['mathml+tex', 'mathml', 'tex'] as const satisfies read
 export const JATS_REFERENCES = ['both', 'element', 'mixed'] as const satisfies readonly JatsReferenceMode[];
 export const JATS_FIGURES = ['original', 'png', 'tiff'] as const satisfies readonly JatsFigureFormat[];
 export const JATS_PACKAGES = ['zip', 'pmc', 'meca'] as const satisfies readonly JatsPackageKind[];
+export const BITS_VERSIONS = ['2.2', '2.1'] as const satisfies readonly BitsVersion[];
+export const BITS_PACKAGES = ['zip'] as const;
 
 /** The writer's settings from the options; `prefix` is `jats-` in `postext
  *  build`, where `--profile` and `--math` mean other things. */
@@ -141,4 +146,59 @@ export function crossrefJob(opts: Options, prefix = ''): JatsJob['crossref'] {
   }
   const resourceUrl = opts.string(`${prefix}resource-url`);
   return { out, depositorName, depositorEmail, registrant, ...(resourceUrl ? { resourceUrl } : {}) };
+}
+
+/** The BITS writer's settings from the options; `prefix` is `bits-` in
+ *  `postext build`. */
+export function bitsSettings(opts: Options, prefix = ''): BitsSettings {
+  const s: BitsSettings = {};
+  const version = opts.choice('bits-version', BITS_VERSIONS);
+  if (version) s.version = version;
+  const math = opts.choice(`${prefix}math`, JATS_MATH);
+  if (math) s.math = math;
+  const references = opts.choice(`${prefix}references`, JATS_REFERENCES);
+  if (references) s.references = references;
+  const figures = opts.choice(`${prefix}figures`, JATS_FIGURES);
+  if (figures) s.figureFormat = figures;
+  return s;
+}
+
+export interface BitsJob {
+  chapters: readonly BookChapter[];
+  settings: BitsSettings;
+  /** Pack the XML, its figures and the PDF into a zip. */
+  package?: boolean;
+  pdf?: Uint8Array;
+}
+
+/** The book as BITS XML, its figures beside it or packed with it. */
+export async function writeBits(book: Book, job: BitsJob, reporter: Reporter, out: string): Promise<void> {
+  const result = await reporter.time('bits', () => bitsDocument({
+    chapters: job.chapters.map((c, i) => ({ id: c.file ?? `chapter-${i + 1}`, markdown: c.markdown })),
+    config: book.config,
+    resources: book.resources,
+    resourceBytes: resourceBytes(book),
+    rasterize: (bytes, format, w, h) => rasterize(bytes, format, w, h).catch(() => undefined),
+    bits: job.settings,
+    ...(book.manifest?.name ? { title: book.manifest.name } : {}),
+  }));
+  for (const w of result.warnings) {
+    reporter.warn({ kind: `bits.${w.code}`, severity: w.code === 'xmlInvalid' ? 'error' : 'warning', message: w.message, ...(w.path ? { at: w.path } : {}) });
+  }
+  const name = basename(out, extname(out)) || 'book';
+  if (job.package) {
+    const bytes = jatsPackage(result, { kind: 'zip', name, ...(job.pdf ? { pdf: job.pdf } : {}) });
+    await writeOut(out, bytes);
+    reporter.output({ kind: 'bits-zip', path: out, bytes: byteLength(bytes) });
+    return;
+  }
+  await writeOut(out, result.xml);
+  reporter.output({ kind: 'bits', path: out, bytes: byteLength(result.xml) });
+  const dir = out === '-' ? '.' : dirname(out);
+  for (const a of result.assets) await writeOut(join(dir, a.path), a.bytes);
+  if (job.pdf && out !== '-') {
+    const pdfPath = join(dir, `${name}.pdf`);
+    await writeOut(pdfPath, job.pdf);
+    reporter.output({ kind: 'pdf', path: pdfPath, bytes: byteLength(job.pdf) });
+  }
 }

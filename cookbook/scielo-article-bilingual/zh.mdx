@@ -1,0 +1,115 @@
+---
+title: "为 SciELO 排一篇附葡萄牙语标题和摘要的西班牙语论文"
+summary: "一篇西班牙语农学论文：标题区在原标题下印出葡萄牙语标题，两种语言的摘要各占一个框，JATS 按 SciELO 配置写出并检查。"
+plain: "一篇关于藜麦种子在盐水中发芽的西班牙语短文，按拉丁美洲期刊的样子排版：标题和摘要也有葡萄牙语版本。同一份文本变成 SciELO 文库接收的 XML 文件，页面按 SciELO 的规则检查它。"
+description: "article.translations、:::abstract{lang=pt}、trans-abstract 和 SciELO 配置的 jatsChecks。"
+question: "怎样为 SciELO 加上译文标题和摘要？"
+aliases: ["SciELO", "译文摘要", "trans-abstract", "trans-title-group", "双语论文", "xml:lang", "葡萄牙语摘要"]
+---
+
+## 成品一览
+
+一篇西班牙语农学短文的两页，研究盐分下藜麦的发芽，版面 210 × 280 mm，双栏。标题区在西班牙语标题下印出葡萄牙语标题，摘要出现两次，西班牙语和葡萄牙语各一，每段放在通栏的框里。页面上方是按 SciELO 配置写出的 JATS 1.4 XML：它通过的检查、不带配置写出的 XML 在同样检查下的失败项、每个带 `xml:lang` 的元素，以及标出葡萄牙语部分的 `<front>`。英文版用英语排同一篇论文。译文和配置的说明见 [期刊论文与JATS](/zh/docs/journal-articles)。
+
+## 做法
+
+### 1 · 在前置元数据里写译文
+
+论文的语言写在 `lang`，每个译文标题和关键词表按语言写在 `translations` 下：
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+葡萄牙语摘要写在 Markdown 里，作为带 `lang=pt` 的摘要，它取代 `translations.pt.abstract`。每段摘要里的 callout 画出框，callout 里的段落样式决定字体：
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+`article` 的字段见 [论文前置元数据](/zh/docs/journal-articles#论文前置元数据)。
+
+### 2 · 印出译文标题
+
+<Excerpt region="title" />
+
+没有占位符能印出 `article.translations`，所以 H1 另把葡萄牙语标题写成属性，`{attr.pt}` 用斜体把它印在 `{titleText}` 下面。标题区的其余内容，从刊名到日期，都来自前置元数据。
+
+### 3 · 把两段摘要放进框里
+
+<Excerpt region="abstracts" />
+
+每个 callout 样式横跨整页，并把标签印成框的标题：Resumen 来自设计用词，用 `t()` 翻译；葡萄牙语框印 Resumo。段落样式把摘要排成无衬线体、左对齐、首行不缩进。
+
+### 4 · 按 SciELO 配置写 JATS
+
+<Excerpt region="answer" />
+
+`scielo` 配置改变每个机构的写法：先把印刷出来的那一行写进 `institution content-type="original"`，再写机构、部门、城市和带 ISO 代码的国家。不带配置时，同一份 XML 每个机构违反 SciELO 的两条规则，面板会列出它们。
+
+### 5 · 在 XML 里找到译文
+
+<Excerpt region="translations" />
+
+`DOMParser` 把 XML 读回成元素。葡萄牙语标题进入 `trans-title-group`，摘要进入 `trans-abstract`，关键词进入第二个 `kwd-group`，都带 `xml:lang="pt"`；论文本身的语言在根元素上，`<article xml:lang="es">`。
+
+### 6 · 显示检查结果和 front
+
+<Excerpt region="panel" />
+
+`jatsChecks(xml, 'scielo')` 运行通用规则和 SciELO 自己的规则；列表为空说明文件已可交给 SciELO Publishing Schema。规则见 [检查](/zh/docs/journal-articles#检查)。
+
+## 变化
+
+### 第三种语言
+
+英语标题和关键词与葡萄牙语的并列，英语摘要写成 `:::abstract{lang=en}`：
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### 改投 PubMed Central
+
+为 PubMed Central 写同一篇论文只需换配置：
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+配方 [Nº 240](/zh/cookbook/pmc-ready-article) 生成 PMC 接收的文件包。
+
+## 常见问题
+
+- callout 样式用 `type=` 选择。`:::callout` 上的 `style=` 属性会被忽略且没有警告，框会用第一个样式。
+- 国家写 ISO 代码，如 `BR`。用别的语言写成国名（如 Brasil）时，XML 里没有代码，SciELO 检查不通过。
+- `:::abstract` 里的标题在 JATS 中成为摘要的 `sec`。摘要只写段落。

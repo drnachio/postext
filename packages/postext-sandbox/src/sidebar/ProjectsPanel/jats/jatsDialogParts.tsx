@@ -113,7 +113,7 @@ const GROUP_LABELS: Record<JatsWarningGroup, keyof SandboxLabels> = {
 
 /** What the writer and the checks found, by group, each with its message
  *  and where (an element path, a resource id, a front matter key). */
-export function JatsWarningsList({ warnings }: { warnings: readonly JatsWarning[] }) {
+export function JatsWarningsList({ warnings, book = false }: { warnings: readonly JatsWarning[]; book?: boolean }) {
   const labels = useSandboxLabels();
   if (warnings.length === 0) return <p role="status" className="m-0 text-xs" style={{ color: 'var(--brand)' }}>{labels.projectJatsNoWarnings}</p>;
   return (
@@ -121,7 +121,7 @@ export function JatsWarningsList({ warnings }: { warnings: readonly JatsWarning[
       <p className="m-0 text-xs">{labels.projectJatsWarningsCount.replace('__count__', String(warnings.length))}</p>
       {groupJatsWarnings(warnings).map(({ group, warnings: list }) => (
         <section key={group} className="flex flex-col gap-0.5">
-          <h3 className="m-0 text-xs font-semibold">{labels[GROUP_LABELS[group]]} ({list.length})</h3>
+          <h3 className="m-0 text-xs font-semibold">{book && group === 'metadata' ? labels.projectBitsGroupMetadata : labels[GROUP_LABELS[group]]} ({list.length})</h3>
           <ul className="m-0 list-disc ps-4 text-xs">
             {list.map((w, i) => (
               <li key={i} dir="auto" style={{ overflowWrap: 'anywhere' }}>

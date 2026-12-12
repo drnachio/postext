@@ -53,12 +53,13 @@ import { compiledBookCover, declareFaces } from './compileCover.js';
 import { printedFrontCover } from '../cover/printedCover.js';
 import { compiledEdition } from './edition.js';
 import type { JatsWarning } from 'postext/jats';
-import { compileJats } from './jats/compileJats.js';
-import type { JatsCompileOptions } from './jats/jatsOptions.js';
+import { compileBits, compileJats } from './jats/compileJats.js';
+import type { BitsCompileOptions, JatsCompileOptions } from './jats/jatsOptions.js';
 
 /** `jats`: a journal article in JATS XML, or a package or deposit of it
- *  (#1964), as `CompileRequest.jats` asks. */
-export type CompiledFormat = 'pdf' | 'html' | 'epub' | 'jats';
+ *  (#1964), as `CompileRequest.jats` asks; `bits`: the book in BITS XML
+ *  (#2005), as `CompileRequest.bits` asks. */
+export type CompiledFormat = 'pdf' | 'html' | 'epub' | 'jats' | 'bits';
 
 export interface CompileRequest {
   projectId: string;
@@ -75,6 +76,8 @@ export interface CompileRequest {
   profileBaseUrl: string;
   /** What a `jats` compilation writes. */
   jats?: JatsCompileOptions;
+  /** What a `bits` compilation writes. */
+  bits?: BitsCompileOptions;
 }
 
 /** Where a compilation stands: the chapters paginated, the chapters laid
@@ -100,7 +103,8 @@ export interface CompiledBook {
   epubNotices?: EpubNotice[];
   /** A PDF's font checks (the Checks panel's, for the book open). */
   fontChecks?: PdfFontCheck[];
-  /** A JATS file's warnings: the writer's and its checks' (#1964). */
+  /** A JATS or BITS file's warnings: the writer's and its checks' (#1964,
+   *  #2005). */
   jatsWarnings?: JatsWarning[];
 }
 
@@ -150,6 +154,16 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
       bytes: out.bytes, fileName: out.fileName, mime: out.mime, pages: 0, locale: edition.locale,
       warnings: [], jatsWarnings: out.result.warnings,
     };
+  }
+  if (request.format === 'bits') {
+    // Written from the Markdown, no layout.
+    const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
+    const out = await compileBits({
+      chapters, config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, options: request.bits ?? { settings: {} },
+      baseName: compiledBaseName(title), rasterizeSvg: host.rasterizeSvg, title: edition.name,
+      onProgress: (phase, done, total) => host.onProgress({ phase, done, total }),
+    });
+    return { bytes: out.bytes, fileName: out.fileName, mime: out.mime, pages: 0, locale: edition.locale, warnings: [], jatsWarnings: out.warnings };
   }
   // A book with conditions is built for the format's output (#1960).
   const effective = withConditionsOutput(withHyphenationLocale(config, request.uiLocale), request.format);

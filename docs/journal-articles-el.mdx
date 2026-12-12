@@ -3,10 +3,10 @@
 export const metadata = {
   title: 'Άρθρα επιστημονικών περιοδικών και JATS',
   sidebarTitle: 'Άρθρα περιοδικών και JATS',
-  description: 'Άρθρα επιστημονικών περιοδικών από μία πηγή Markdown: τα μεταδεδομένα του άρθρου (συγγραφείς με ORCID iD και ρόλους CRediT, ιδρύματα με αναγνωριστικά ROR, περιοδικό, DOI, ημερομηνίες, άδεια, χρηματοδότηση), οι έλεγχοί τους, τα σύμβολα κράτησης θέσης του μπλοκ τίτλου, τα μέρη του άρθρου, τα μεταδεδομένα PDF, EPUB και HTML, και ο συντάκτης JATS 1.4 (σύνολα ετικετών Publishing, Archiving και Authoring, προφίλ PMC και SciELO, MathML με TeX, δομημένες βιβλιογραφικές αναφορές), τα πακέτα PMC και MECA και η κατάθεση στο Crossref.',
+  description: 'Άρθρα επιστημονικών περιοδικών από μία πηγή Markdown: τα μεταδεδομένα του άρθρου (συγγραφείς με ORCID iD και ρόλους CRediT, ιδρύματα με αναγνωριστικά ROR, περιοδικό, DOI, ημερομηνίες, άδεια, χρηματοδότηση), οι έλεγχοί τους, τα σύμβολα κράτησης θέσης του μπλοκ τίτλου, τα μέρη του άρθρου, τα μεταδεδομένα PDF, EPUB και HTML, και ο συντάκτης JATS 1.4 (σύνολα ετικετών Publishing, Archiving και Authoring, προφίλ PMC και SciELO, MathML με TeX, δομημένες βιβλιογραφικές αναφορές), τα πακέτα PMC και MECA, η κατάθεση στο Crossref και ολόκληρα βιβλία σε BITS XML.',
   lang: 'el',
   lastUpdated: '2026-12-12',
-  readingTime: '14 min',
+  readingTime: '16 min',
   order: 56,
   plainSummary: "Ένα επιστημονικό περιοδικό χρειάζεται κάτι παραπάνω από ένα στοιχειοθετημένο PDF. Αποθετήρια όπως το PubMed Central και το SciELO, και ευρετήρια όπως το Crossref και το Google Scholar, διαβάζουν το άρθρο ως δομημένα δεδομένα. Στο Postext περιγράφετε το άρθρο μία φορά, στα μεταδεδομένα του Markdown του: συγγραφείς, ιδρύματα, περιοδικό, DOI, ημερομηνίες και άδεια. Με τα ίδια δεδομένα τυπώνεται το μπλοκ τίτλου, συμπληρώνονται τα μεταδεδομένα του PDF, του EPUB και της HTML, και γράφεται το άρθρο σε JATS XML, τη μορφή ανταλλαγής των εκδόσεων περιοδικών. Το Postext ελέγχει επίσης τα αναγνωριστικά, πακετάρει τα αρχεία για το PubMed Central ή ως πακέτο MECA και γράφει την κατάθεση για το Crossref, την οποία ανεβάζετε εσείς.",
 };
@@ -377,8 +377,59 @@ postext build article/ --pdf article.pdf --jats out/article.zip --jats-package p
 3. **Για το SciELO**, ελέγξτε το αρχείο με τα εργαλεία SciELO PS που χρησιμοποιεί ο συντονισμός του περιοδικού σας.
 4. **Για το Crossref**, η φόρμα κατάθεσης αναφέρει τα σφάλματα σχήματος όταν ανεβάζετε· διορθώστε και ανεβάστε ξανά.
 
+## Βιβλία: BITS
+
+Το BITS (Book Interchange Tag Suite) είναι το αντίστοιχο του JATS για βιβλία, που το συντηρεί η NLM πάνω στο JATS. Η `bitsDocument` γράφει ολόκληρο ένα βιβλίο ως ένα `<book>`: οι παράγραφοι, οι ενότητες, οι εικόνες, οι πίνακες, οι τύποι, οι σημειώσεις και οι αναφορές βγαίνουν όπως τα γράφει ο συντάκτης JATS, και γύρω τους μπαίνει η δομή του ίδιου του βιβλίου. Υπάρχει από το postext 1.130.
+
+<table>
+  <thead>
+    <tr><th>Στοιχείο</th><th>Τι το γεμίζει</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>book-meta</code></td><td>Τα μεταδεδομένα του πρώτου κεφαλαίου: <code>title</code>, <code>subtitle</code>, <code>author</code>, <code>editor</code>, <code>translator</code>, <code>illustrator</code>, <code>isbn</code>, <code>eisbn</code>, <code>doi</code>, <code>publisher</code>, <code>publisherLocation</code>, <code>publishDate</code>, <code>edition</code>, <code>copyright</code>, <code>license</code>, <code>description</code> και <code>keywords</code>. Το ISBN κάθε εκδοχής του <code>production.versions</code> προστίθεται με το όνομα της εκδοχής, και το <code>production.collection</code> γίνεται <code>collection-meta</code>. Ένα κλειδί <code>article</code> δίνει τους συντελεστές με τα ιδρύματά τους και τα ORCID iD τους, όπως στο JATS.</td></tr>
+    <tr><td><code>front-matter</code></td><td>Τα κεφάλαια πριν από το πρώτο μέρος ή το πρώτο αριθμημένο κεφάλαιο. Ένας πρόλογος, του συγγραφέα ή άλλου, ή μια αφιέρωση (από το στιλ επικεφαλίδας ή τον τίτλο της) παίρνει δικό του στοιχείο, τα περιεχόμενα που γράφονται με <code>:::toc</code> γίνονται <code>toc</code>, και κάθε άλλο κεφάλαιο γίνεται <code>front-matter-part</code>.</td></tr>
+    <tr><td><code>book-body</code></td><td>Ένα <code>book-part</code> για κάθε <code>:::part</code>, με τα κεφάλαιά του μέσα, και ένα <code>book-part book-part-type="chapter"</code> για κάθε κεφάλαιο, με τον αριθμό του ως <code>label</code>, τις ενότητές του και τις σημειώσεις του, αριθμημένες από το 1, στο δικό του <code>fn-group</code>.</td></tr>
+    <tr><td><code>book-back</code></td><td>Τα έργα που παρατίθενται, κάτω από την επικεφαλίδα της βιβλιογραφίας· το γλωσσάριο που γράφεται με <code>:::terms</code>, όπου κάθε χρήση του <code>:gls</code> συνδέεται με το λήμμα της· και το ευρετήριο από τα σημάδια <code>:index</code>, όπου κάθε λήμμα δείχνει τη θέση του στο κείμενο, με τα υπολήμματά του και τις παραπομπές <em>βλ.</em> και <em>βλ. και</em>.</td></tr>
+  </tbody>
+</table>
+
+Οι ρυθμίσεις είναι εκείνες του JATS χωρίς το σύνολο ετικετών και το προφίλ: `version` (`2.2`, η προεπιλογή, πάνω στο JATS 1.4, ή `2.1`, πάνω στο JATS 1.3), `math`, `references`, `figureFormat` και `assetDir`. Οι έλεγχοι είναι του JATS, με δύο ακόμη: κάθε παραπομπή του ευρετηρίου πρέπει να φτάνει σε ένα αναγνωριστικό του βιβλίου, και το βιβλίο πρέπει να έχει τίτλο. Ο συντάκτης προσθέτει το `isbnInvalid` για ISBN με λάθος ψηφίο ελέγχου και το `indexMarkUnplaced` για σημάδι ευρετηρίου που δεν μπόρεσε να αγκυρώσει.
+
+```ts
+import { bitsDocument, jatsPackage } from 'postext/jats';
+
+const result = await bitsDocument({
+  chapters,                                 // every chapter of the book, in order
+  config, resources,
+  resourceBytes: (fileId) => files.get(fileId),
+  bits: { version: '2.2' },
+});
+await writeFile('book.xml', result.xml);
+await writeFile('book.zip', jatsPackage(result, { kind: 'zip', name: 'book' }));
+```
+
+Η `bitsDocument` επιστρέφει `{ xml, assets, warnings, book, references, settings }`, όπου το `book` είναι τα μεταδεδομένα όπως διαβάστηκαν. Η `bitsChecks(xml)` ελέγχει οποιοδήποτε αρχείο BITS, και η `bitsDoctype(version)` επιστρέφει τα αναγνωριστικά του DTD του.
+
+Από τη γραμμή εντολών, το `postext bits` δέχεται `--bits-version`, `--math`, `--references`, `--figures`, `--package zip` και `--with-pdf`, και το `postext build` γράφει BITS με `--bits FILE` και τις ίδιες επιλογές με το πρόθεμα `--bits-`. Κάθε προειδοποίηση αναφέρεται ως `bits.<code>`. Βλ. [Γραμμή εντολών › bits](/el/docs/command-line#bits).
+
+```bash
+postext bits book/ -o book.xml
+postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip
+```
+
+Στο Sandbox, η **Εξαγωγή BITS…**, στο μενού ⋯ ενός βιβλίου στο πάνελ Βιβλία, ανοίγει τον ίδιο διάλογο με την **Εξαγωγή JATS…**, με την έκδοση, την έκδοση BITS, τους τύπους, τις αναφορές και τις εικόνες, και γράφει ένα αρχείο `.xml`, ή ένα `.zip` όταν το βιβλίο έχει εικόνες. Ένας πράκτορας χρησιμοποιεί το `sandbox_export` με `format: "bits"`.
+
+Για να επικυρώσετε ένα βιβλίο, κατεβάστε το DTD του BITS 2.2 από τον [ιστότοπο BITS της NLM](https://jats.nlm.nih.gov/extensions/bits/) και τρέξτε το `xmllint`:
+
+```bash
+unzip BITS-2-2-DTD.zip -d bits-dtd
+xmllint --noout --dtdvalid bits-dtd/BITS-2-2-DTD/BITS-book2-2.dtd book.xml
+```
+
+Οι δοκιμές του ίδιου του Postext επικυρώνουν έτσι, και στις δύο εκδόσεις, ένα βιβλίο τριών κεφαλαίων με ένα μέρος, εικόνες, πίνακα, τύπους, αναφορές, σημειώσεις, γλωσσάριο και ευρετήριο.
+
 ## Όρια
 
-- **Μόνο άρθρα.** Το BITS, το αντίστοιχο του JATS για βιβλία, δεν γράφεται ακόμη.
+- **Ένα βιβλίο ή ένα άρθρο.** Ένα αρχείο BITS περιέχει ένα βιβλίο· οι συλλογές βιβλίων (`book-set`) και η μορφή book-part-wrapper, με ένα κεφάλαιο ανά αρχείο, δεν γράφονται.
 - **Χωρίς δίκτυο.** Το Postext δεν καταθέτει πουθενά και δεν κατεβάζει τίποτα· οι ελεγκτές των υπηρεσιών τρέχουν στους δικούς τους ιστότοπους.
 - **Κάποιο περιεχόμενο δεν έχει μορφή JATS**: τα διαγράμματα και οι παρτιτούρες γράφονται ως κείμενο πηγής, οι σελίδες κόμικ και οι παρτιτούρες μέσα στο κείμενο παραλείπονται, το καθένα με προειδοποίηση.

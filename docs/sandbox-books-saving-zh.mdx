@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '书、Word文件与保存',
   description: '书与章的管理、漫画页面与台词编排、Word 双向导入导出与校对回流，以及沙盒的本地持久化与导出',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '30分钟',
   order: 51,
   parent: 'sandbox',
@@ -209,6 +209,8 @@ export const metadata = {
 **为存放在 Git 中的书生成 CI 工作流。** **⋯ › 导出 CI 工作流…** 会写出在每次推送时检查并排版本书的工作流（自 postext 1.125 起）：可选 GitHub Actions 或 GitLab CI、输出格式（PDF、EPUB、HTML、页面图片）、版本语言、拉取请求中的页面预览、严格检查，以及把 HTML 版发布到 Pages 或把 PDF 和 EPUB 附到发布版本。**下载工作流** 下载工作流文件；**下载初始仓库** 下载一个 zip，内含解包到 `book/` 的书、工作流、列出命令的 README 以及本书所用字体的清单。工作流固定使用 Sandbox 的引擎版本（见[持续集成](/zh/docs/integration-ci)）。
 
 **为期刊论文导出 JATS。** <strong>⋯ › 导出 JATS…</strong>把书写成 JATS XML 格式的期刊论文，内容来自书的正文和第一章的文章元数据（在正文面板标题栏用<strong>文章元数据…</strong>编辑）：可输出 JATS XML、附 PDF 的 PMC 包、MECA 包或 Crossref 注册 XML，并可选择版本、标签集、JATS 版本、规范（无、PMC 或 SciELO）、公式、参考文献和图片。<strong>检查并生成</strong>按组列出警告；<strong>下载</strong>是单独的一步，任何警告都不会阻止下载。Crossref 注册需要文章的 DOI，注册者信息按书记住。见[期刊论文与JATS](/zh/docs/journal-articles)。
+
+**为图书导出 BITS。** <strong>⋯ › 导出 BITS…</strong>把整本书写成 BITS XML，即 JATS 面向图书的标签集（自 postext 1.130 起）：图书元数据取自第一章的前置元数据，前言和目录成为前置部分，每个部分和每章各成为一个 book-part，参考文献、术语表和索引放在后部。对话框与 JATS 的相同，可选择版本、BITS 版本（2.2 或 2.1）、公式、参考文献和图片；写出的文件为 `.xml`，书中有图片时为 `.zip`。见[图书：BITS](/zh/docs/journal-articles#图书bits)。
 
 **多语言的书**会完整保留全部语言版本。导入清单列出多种语言的 `.postext` 文件时，项目会一次性读入所有语种，只询问先打开哪一种；**书库**对应行会为每种语言显示一枚切换标签，点击即可直接以该语言打开。画布起始边的版本栏支持一键切换语言，**检查**面板和**并排对照**（见[预览](/zh/docs/sandbox-previews)）也都会同时读取项目里的所有语言，体验与官方示例书完全一致。各语种各自保存编辑进度：切换语言前会自动保存当前语种，再按上次离开时的状态打开目标语种，永久链接也会写明语言（如 `#project=ID&lang=ca`）。
 

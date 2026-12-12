@@ -47,8 +47,8 @@
     "accessible-tagged-pdf"
   ],
   "engine": {
-    "postext": "1.126.0",
-    "postextPdf": "1.126.0",
+    "postext": "1.128.0",
+    "postextPdf": "1.128.0",
     "math": true
   },
   "kit": [
