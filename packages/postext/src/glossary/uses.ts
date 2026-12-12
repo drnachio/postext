@@ -10,7 +10,7 @@
 //   :gls{pdfua short}      a form of its own: short, long, full, term
 //   :gls[the standard]{pdfua}  words of the author's, linked to the entry
 
-import { Emitter } from '../parse/textEmitter.js';
+import { Emitter } from '../parse/blockParser/textEmitter.js';
 import type { GlossaryEntry, GlossaryCarry, ResolvedGlossaryConfig } from '../types/structure/glossary.js';
 import { entriesOfMarkdown, entryKind, mergeEntries } from './entries.js';
 

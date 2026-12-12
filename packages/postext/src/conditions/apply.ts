@@ -17,7 +17,7 @@
  * the Markdown as written, as index marks have (`indexMarks.ts`).
  */
 
-import { Emitter } from '../parse/textEmitter.js';
+import { Emitter } from '../parse/blockParser/textEmitter.js';
 import { conditionAxes, evaluateCondition, parseCondition, type ConditionExpr, type ConditionProblem, type ConditionScope } from './expression.js';
 
 /** What the Markdown is read against. */
