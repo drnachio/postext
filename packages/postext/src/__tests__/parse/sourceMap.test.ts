@@ -18,6 +18,8 @@ const PLACEHOLDER = new RegExp('[\\uE000-\\uF8FF\\uFFFC\\u2028\\u2063\\u2064\\t]
 const MARKUP_START = new Set(['[', '@', '-', ':', '\\', '$', '\t', '|']);
 
 /** Why `block`'s map is wrong, or undefined. */
+const INSERTING = /^:(var|gls|Gls|glspl|Glspl)[{[]/;
+
 function mapProblem(markdown: string, block: ContentBlock): string | undefined {
   const { text, sourceMap: map } = block;
   if (map.length !== text.length) return `map ${map.length} for text ${text.length}`;
@@ -40,6 +42,9 @@ function mapProblem(markdown: string, block: ContentBlock): string | undefined {
     // The tie of `Eq.~\eqref{…}`.
     if (c === ' ' && s === '~') continue;
     if (PLACEHOLDER.test(c) && s !== undefined && MARKUP_START.has(s)) continue;
+    // A value written in for its markup (`:var{…}` #1960, `:gls{…}` #1961)
+    // has no characters of its own in the source: it maps to the markup.
+    if (s === ':' && INSERTING.test(markdown.slice(at, at + 8))) continue;
     return `entry ${i} (${JSON.stringify(c)}) points at ${JSON.stringify(s)} (${at})`;
   }
   return undefined;
