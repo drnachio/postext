@@ -1,0 +1,76 @@
+---
+title: "言語ごとの引用符"
+summary: "直線の引用符で打った一つの会話を、7 言語・9 枚の A6 カードに。各カードがその言語の引用符を刷り、1 枚は出版社が選んだドイツ語の組を使います。"
+plain: "同じ短い会話を英語、ドイツ語、フランス語、ポーランド語、スウェーデン語、デンマーク語、チェコ語で。キーボードのまっすぐな引用符で打ち、各カードは読者が期待する引用符を刷ります。"
+description: "Postext の typography.quotes 'auto'。直線の引用符を各 locale の一次・二次の引用符に変え、独自の組も指定でき、hyphenationFallback の警告も出します。"
+question: "直線の引用符を、言語ごとの引用符や自分で決めた引用符に変えるには？"
+aliases: ["スマートクォート", "引用符", "typography.quotes", "quotePairsFor", "ギュメ", "guillemets", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## できあがり
+
+駅のホームの会話を 9 枚の A6 カードに組みます。旅行者が列車のことを尋ね、車掌は運転士が「10 分」と言うだろうと答えます。Markdown ではすべての引用符を `"` と `'` で打ち、各カードはその言語の組を刷ります。アメリカ英語は “…” と ‘…’、イギリス英語はその入れ替え、ドイツ語とチェコ語は „…“、フランス語は内側に細いスペースを入れた « … »、ポーランド語は „…” の中に «…»、スウェーデン語は ”…”、デンマーク語は »…«。各カードの上部の帯は、同じ引用符で一文を大きく引用します。最後のカードは、設定で与えた »…« と ›…‹ でドイツ語を組みます。カードの上には、各文書が求めたもの、得た組、出した警告を並べた表があり、チェコ語のカードは `hyphenationFallback` を出します。
+
+## 作り方
+
+### 1 · 各カードに locale を与える
+
+コードは上の[短い答え](#短い答え)です。`typography.quotes: 'auto'` はまっすぐな引用符を前後から読み分けます。スペースやダッシュのあとは開き、文字や句点のあとは閉じ、一次の組の内側は二次の組、文字にはさまれたものはアポストロフィです。`quotePairsFor(locale)` は使う組を返します。独自の組は `{ primary, secondary, spaceInside }` で、`spaceInside` は `'none'`、`'thin'`、`'nbsp'` のいずれかです。[分綴と言語](/ja/docs/configuration-language)も参照。
+
+### 2 · 会話はまっすぐな引用符で打つ
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+引用符はテキストを読み込むときに変換されるので、見出し、`{titleText}`、キャプション、注、PDF、HTML、EPUB はどれも同じ文字になります。インラインのコードはまっすぐなまま残り、最初のカードは `"` と `'` を打ったとおりに刷ります。
+
+### 3 · 帯に一文を引用する
+
+<Excerpt region="band" />
+
+`{attr.name}` と `{attr.tag}` は見出しに書いた属性で、打ったとおりに刷られます。引用される一文は見出しそのものの文字です。
+
+### 4 · 言語ごとに文書を一つ作る
+
+<Excerpt region="build" />
+
+`prepareFonts` が 9 つの文書に必要な書体をすべて読み込むので、そのあとの `buildDocument` はどれも同期で動きます。各カードのノンブルは前のカードの続きから始まります。
+
+### 5 · 各カードが得たものを並べる
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` はテキストについての警告をまとめます。チェコ語、ハンガリー語、ラトビア語、ルーマニア語の文書で分綴を有効にすると、実際に使ったパターンを示す `hyphenationFallback` が一つ出ます。
+
+## アレンジ
+
+### 一冊を一つの言語で組む
+
+一つの言語の本なら、`quotes: 'auto'` で一度組むだけです。
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### チェコ語では分綴を切る
+
+両端揃えのチェコ語の本を英語のパターンで分けてはいけません。分綴を切れば警告は消えます。
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">ポーランドの規則で組むポーランドの短編</RecipeLink>は、ポーランド語のパターンで一冊を組んでいます。
+
+## よくあるつまずき
+
+- 引用符は部分の `lang` ではなく文書の `locale` に従います。英語の本の中のドイツ語の引用は “…” で刷られるので、その部分は曲がった引用符で打ちます。
+- `quotes` は既定で無効です。設定のない文書はまっすぐな引用符を打ったとおりに刷ります。
+- 語頭のアポストロフィ（*'tis*、*'n'*）は一重の開き引用符と読まれるので、’ を直接打ちます。

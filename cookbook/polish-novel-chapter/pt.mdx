@@ -1,0 +1,84 @@
+---
+title: "Uma novela polonesa composta pelas regras polonesas"
+summary: "A parte III de Latarnik, de Sienkiewicz, em 125 × 195 mm: hifenização polonesa, nenhuma palavra de uma letra no fim da linha e „…” a partir de aspas retas."
+plain: "A última parte de O faroleiro, um conto polonês de Henryk Sienkiewicz, como um livrinho de capa dura: palavras divididas à polonesa, palavras curtas presas à seguinte e aspas polonesas."
+description: "Latarnik composto com Postext em polonês: padrões do locale 'pl', a convenção composition-pl (palavras unidas, typography.quotes 'auto') e uma penalidade maior."
+question: "Como componho um livro em polonês, com sua hifenização, sem palavras de uma letra no fim da linha e com „…”?"
+aliases: ["polonês", "polski", "Sienkiewicz", "Latarnik", "O faroleiro", "Pan Tadeusz", "zawieszki", "cudzysłów", "palavras de uma letra", "locale pl"]
+---
+
+## O que você vai compor
+
+A parte III de *Latarnik* (*O faroleiro*), de Henryk Sienkiewicz, completa, numa página de bolso de 125 × 195 mm: Poltawski Nowy em 10,4 sobre 14,2 pt, 30 linhas de 85 mm, umas cinquenta letras por linha, então as palavras se dividem com frequência. Dividem-se pelos padrões poloneses, nenhum *a*, *i*, *o*, *u*, *w* ou *z* fica no fim da linha, e todas as aspas, digitadas retas no Markdown, saem como „…”. Skawiński lê em voz alta os primeiros versos do *Pan Tadeusz*, em redondo e recuados. Antes vem uma folha de rosto em Brygada 1918 e vermelho-escuro e, no verso, uma nota sobre o texto no idioma da edição.
+
+## Preparo
+
+### 1 · Nomeie o idioma e aplique a convenção polonesa
+
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'pl'` escolhe os padrões poloneses incluídos desde o postext 1.127, com pelo menos duas letras de cada lado da divisão. `compositionConventionFor('pl')` é a convenção que o Sandbox oferece como *composition-pl*: `wordTies: 'avoid'` e `typography: { quotes: 'auto' }`. `applyDesign` a aplica ao livro e devolve ao padrão as regras de composição que ela não nomeia, por isso uma penalidade sua vai no design. Unir palavras é um custo, não uma proibição: com o padrão, duas linhas desta medida ainda terminavam em *i*. Veja [Hifenização e idioma](/pt/docs/configuration-language).
+
+### 2 · Digite as aspas retas
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+As aspas são postas na leitura do texto, então o canvas, o PDF, o HTML e o EPUB imprimem as mesmas „…”, e a fonte guarda a `"` do teclado. Os versos são uma citação com uma quebra forçada em cada linha, em redondo e recuada 1 em por `bodyText.blockquote`, de modo que o verso mais longo cabe na medida.
+
+### 3 · Pegue uma página de bolso
+
+<Excerpt region="page" />
+
+Trinta linhas de 14,2 pt formam a mancha, e a margem inferior é o que sobra. 85 mm é pouco para o polonês justificado, de palavras longas: os espaços podem esticar até 1,7 vez os da fonte antes que o espaçamento entre letras ajude.
+
+### 4 · Abra com a parte
+
+<Excerpt region="opener" />
+
+O conto se divide em I, II e III; este trecho abre com a III, em página ímpar, com o título do conto acima, tirado dos metadados.
+
+### 5 · Ponha os cabeçalhos
+
+<Excerpt region="heads" />
+
+O autor fica sobre as páginas pares e o título sobre as ímpares, em versais espaçadas da Brygada. `pages: 'body'` deixa livre a abertura, que leva o fólio no pé.
+
+### 6 · Imprima a folha de rosto e a nota
+
+<Excerpt region="front" />
+
+A nota está no idioma da edição: `lang=en` no contêiner a divide pelos padrões ingleses dentro de um livro polonês. Suas aspas são digitadas já curvas, porque as aspas seguem o idioma do documento e não o do trecho.
+
+## Variações
+
+### Escreva as regras à mão
+
+A convenção são dois ajustes; escritos no livro, dispensam `applyDesign`:
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### Componha um livro tcheco
+
+O tcheco une suas palavras de uma letra do mesmo jeito e usa „…“. Seus padrões são GPL e não vêm incluídos, então desligue a hifenização. <RecipeLink slug="quotation-marks-by-language">Aspas conforme o idioma</RecipeLink> compõe os outros idiomas.
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## Erros comuns
+
+- As aspas seguem o `locale` do documento. Um trecho marcado `lang=en` mantém as „…” polonesas: digite as aspas dele já curvas, como faz a nota.
+- Os padrões são os do polonês atual. As grafias de 1883 (*karyery*, *pensyi*, *zcicha*) se dividem como os padrões as leem: confira-as na prova.

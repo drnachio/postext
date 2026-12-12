@@ -1,0 +1,76 @@
+---
+title: "Comillas según el idioma"
+summary: "Un diálogo escrito con comillas rectas, compuesto en nueve tarjetas A6 en siete idiomas, cada una con sus comillas, y un par alemán elegido por la editorial."
+plain: "La misma conversación breve en inglés, alemán, francés, polaco, sueco, danés y checo. Se escribió con las comillas rectas del teclado, y cada tarjeta imprime las que esperan sus lectores."
+description: "typography.quotes 'auto' en Postext: las comillas rectas pasan a las primarias y secundarias de cada locale, un par propio y el aviso hyphenationFallback."
+question: "¿Cómo convierto las comillas rectas en las de cada idioma, o en unas propias?"
+aliases: ["comillas tipográficas", "comillas latinas", "typography.quotes", "quotePairsFor", "guillemets", "Gänsefüßchen", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## Lo que vas a componer
+
+Nueve tarjetas A6 con un diálogo en el andén: una viajera pregunta por su tren y el revisor le dice que el maquinista le prometerá diez minutos. El Markdown escribe todas las comillas con `"` y `'`, y cada tarjeta imprime las de su idioma: “…” y ‘…’ en inglés estadounidense, los mismos pares al revés en británico, „…“ en alemán y checo, « … » con espacios finos en francés, „…” con «…» dentro en polaco, ”…” en sueco y »…« en danés. Una banda en la cabeza de cada tarjeta cita una frase en grande, con las mismas comillas. La última tarjeta compone el texto alemán con »…« y ›…‹, un par dado en la configuración. Encima de las tarjetas, una tabla muestra lo que pidió cada documento, los pares que obtuvo y sus avisos: la tarjeta checa da `hyphenationFallback`.
+
+## Elaboración
+
+### 1 · Da a cada tarjeta su locale
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `typography.quotes: 'auto'` lee cada comilla recta por su contexto: de apertura tras un espacio o una raya, de cierre tras una letra o un punto, el par secundario dentro del primario y un apóstrofo entre dos letras. `quotePairsFor(locale)` devuelve los pares que usa. Un par propio es `{ primary, secondary, spaceInside }`, con `spaceInside` en `'none'`, `'thin'` o `'nbsp'`. Consulta [Separación silábica e idioma](/es/docs/configuration-language).
+
+### 2 · Escribe el diálogo con comillas rectas
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+Las comillas se convierten al leer el texto, así que los títulos, `{titleText}`, los pies, las notas, el PDF, el HTML y el EPUB reciben los mismos caracteres. El código en línea conserva las rectas: la primera tarjeta imprime `"` y `'` tal cual.
+
+### 3 · Cita una frase en una banda
+
+<Excerpt region="band" />
+
+`{attr.name}` y `{attr.tag}` son atributos escritos en el título y salen tal como se escriben. La frase citada es el texto del propio título.
+
+### 4 · Construye un documento por idioma
+
+<Excerpt region="build" />
+
+`prepareFonts` carga todas las fuentes que necesitan los nueve documentos, así que cada `buildDocument` posterior es síncrono. La numeración de cada tarjeta empieza donde acabó la anterior.
+
+### 5 · Muestra lo que recibió cada tarjeta
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` reúne los avisos sobre el texto. Un documento checo, húngaro, letón o rumano con la separación activada recibe un `hyphenationFallback` que nombra los patrones usados de verdad.
+
+## Variantes
+
+### Compón un libro entero en un idioma
+
+Un libro en un solo idioma lleva una sola construcción con `quotes: 'auto'`:
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### Apaga la separación en checo
+
+Un libro checo justificado no debe dividirse con patrones ingleses. Apaga la separación y el aviso desaparece:
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">Una novela corta polaca con las reglas polacas</RecipeLink> compone un libro entero en polaco, con sus patrones.
+
+## Errores frecuentes
+
+- Las comillas siguen el `locale` del documento, no el `lang` de un pasaje: una cita alemana dentro de un libro inglés sale con “…”. Escribe ya tipográficas las comillas de ese pasaje.
+- `quotes` viene apagado: un documento sin él imprime las comillas rectas tal cual.
+- Un apóstrofo que abre palabra (*'tis*, *'n'*) se lee como comilla simple de apertura: escribe ’ en su lugar.

@@ -985,5 +985,22 @@
       "el": "Δικά του θέματα του βιβλίου",
       "ru": "Собственные темы книги"
     }
+  },
+  "typography": {
+    "slug": "configuration-language",
+    "heading": {
+      "en": "Quotation marks",
+      "es": "Comillas",
+      "ca": "Cometes",
+      "zh": "引号",
+      "ar": "علامات التنصيص",
+      "ja": "引用符",
+      "pt": "Aspas",
+      "fr": "Guillemets",
+      "de": "Anführungszeichen",
+      "it": "Virgolette",
+      "el": "Εισαγωγικά",
+      "ru": "Кавычки"
+    }
   }
 }

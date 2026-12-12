@@ -1,0 +1,84 @@
+---
+title: "ポーランドの規則で組むポーランドの短編"
+summary: "シェンキェヴィチ『灯台守』第 3 部を 125 × 195 mm に。ポーランド語の分綴、行末に 1 文字の語を残さず、直線の引用符を „…” に。"
+plain: "ヘンリク・シェンキェヴィチのポーランドの短編『灯台守』の最後の部分を、小さな上製本に組みます。語はポーランド式に分け、短い語は次の語と離さず、引用符もポーランドのものです。"
+description: "Postext でポーランド語の『灯台守』を組む。locale 'pl' のパターン、composition-pl の約束事（語の結合と typography.quotes 'auto'）、強めの結合ペナルティ。"
+question: "ポーランド語の本を、ポーランド語の分綴で、1 文字の語を行末に残さず、„…” の引用符で組むには？"
+aliases: ["ポーランド語", "polski", "シェンキェヴィチ", "Latarnik", "灯台守", "Pan Tadeusz", "zawieszki", "cudzysłów", "1 文字の語", "locale pl"]
+---
+
+## できあがり
+
+ヘンリク・シェンキェヴィチ『灯台守』（*Latarnik*）の第 3 部全文を、125 × 195 mm の文庫判ほどのページに組みます。Poltawski Nowy 10.4 pt、行送り 14.2 pt、1 ページ 30 行、行長 85 mm で 1 行およそ 50 字。語はよく分かれます。分綴はポーランド語のパターンで、*a*、*i*、*o*、*u*、*w*、*z* は行末に残らず、Markdown に直線で打った引用符はすべて „…” で印刷されます。スカヴィンスキが声に出して読む『パン・タデウシュ』の冒頭は、正体で字下げして組みます。前には Brygada 1918 と暗い赤の扉、その裏に版の言語で書いた本文についての注記があります。
+
+## 作り方
+
+### 1 · 言語を指定し、ポーランドの約束事を適用する
+
+コードは上の[短い答え](#短い答え)です。`locale: 'pl'` は postext 1.127 から同梱のポーランド語パターンを選び、分割の両側に少なくとも 2 文字を残します。`compositionConventionFor('pl')` は Sandbox が *composition-pl* として出す約束事で、`wordTies: 'avoid'` と `typography: { quotes: 'auto' }` です。`applyDesign` はこれを本に適用し、名前のない組版規則を既定値に戻すので、独自のペナルティはデザインのほうに書きます。結合はコストであって禁止ではありません。既定値では、この行長で 2 行がまだ *i* で終わっていました。[分綴と言語](/ja/docs/configuration-language)も参照。
+
+### 2 · 引用符は直線で打つ
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+引用符はテキストを読み込むときに置き換わるので、キャンバス、PDF、HTML、EPUB はどれも同じ „…” を印刷し、原稿にはキーボードの `"` が残ります。詩行は各行末に強制改行を入れた引用で、`bodyText.blockquote` で正体・1 em の字下げにしてあり、最も長い行も行長に収まります。
+
+### 3 · 小さな判型をとる
+
+<Excerpt region="page" />
+
+14.2 pt の 30 行が版面を作り、下の余白はその残りです。語の長いポーランド語の両端揃えに 85 mm は狭く、語間はフォント本来の 1.7 倍まで広がり、そのあとで字間が補います。
+
+### 4 · 部の扉で始める
+
+<Excerpt region="opener" />
+
+短編は I、II、III に分かれ、この抜粋は III から奇数ページで始まります。上には、メタデータからとった短編の題名が載ります。
+
+### 5 · 柱を立てる
+
+<Excerpt region="heads" />
+
+偶数ページには著者、奇数ページには題名を、字間をあけた Brygada の大文字で置きます。`pages: 'body'` で始まりのページは柱を外し、ノンブルを下に置きます。
+
+### 6 · 扉と注記を印刷する
+
+<Excerpt region="front" />
+
+注記は版の言語で書かれ、コンテナの `lang=en` がポーランド語の本の中でそれを英語のパターンで分綴します。注記の引用符は最初から曲がった形で打ちます。引用符はその部分の言語ではなく、文書の言語に従うからです。
+
+## アレンジ
+
+### 規則を手で書く
+
+約束事は 2 つの設定だけなので、本に直接書けば `applyDesign` はいりません。
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### チェコ語の本を組む
+
+チェコ語も 1 文字の語を同じように結び、„…“ を使います。パターンは GPL で同梱されないので、分綴は切ります。ほかの言語は<RecipeLink slug="quotation-marks-by-language">言語ごとの引用符</RecipeLink>で組んでいます。
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## よくあるつまずき
+
+- 引用符は文書の `locale` に従います。`lang=en` を付けた部分もポーランドの „…” のままなので、注記のように曲がった引用符を打ちます。
+- パターンは現代ポーランド語のものです。1883 年の綴り（*karyery*、*pensyi*、*zcicha*）はパターンの読みどおりに分かれるので、校正で確かめます。

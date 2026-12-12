@@ -1,0 +1,84 @@
+---
+title: "Una novel·la curta polonesa amb les regles poloneses"
+summary: "La part III de Latarnik, de Sienkiewicz, en 125 × 195 mm: partició polonesa, cap paraula d'una lletra a final de línia i „…” a partir de cometes rectes."
+plain: "L'última part d'El faroner, un relat polonès de Henryk Sienkiewicz, com un llibre petit de tapa dura: les paraules es parteixen a la polonesa, les paraules curtes van amb la següent i les cometes són les poloneses."
+description: "Latarnik amb Postext en polonès: patrons de locale 'pl', la convenció composition-pl (paraules unides, typography.quotes 'auto') i més penalització."
+question: "Com componc un llibre polonès amb la seva partició, sense paraules d'una lletra a final de línia i amb „…”?"
+aliases: ["polonès", "polski", "Sienkiewicz", "Latarnik", "El faroner", "Pan Tadeusz", "zawieszki", "cudzysłów", "paraules d'una lletra", "locale pl"]
+---
+
+## Què compondràs
+
+La part III de *Latarnik* (*El faroner*), de Henryk Sienkiewicz, completa, en una pàgina de butxaca de 125 × 195 mm: Poltawski Nowy de 10,4 sobre 14,2 pt, 30 línies de 85 mm, unes cinquanta lletres per línia, de manera que les paraules es parteixen sovint. Es parteixen amb els patrons polonesos, cap *a*, *i*, *o*, *u*, *w* o *z* no queda a final de línia, i totes les cometes, escrites rectes al Markdown, surten com a „…”. Skawiński llegeix en veu alta els primers versos del *Pan Tadeusz*, en rodona i sagnats. Al davant, una portada en Brygada 1918 i vermell fosc i, al revers, una nota sobre el text en la llengua de l'edició.
+
+## Elaboració
+
+### 1 · Anomena la llengua i aplica la convenció polonesa
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'pl'` tria els patrons polonesos que s'inclouen des de postext 1.127, amb dues lletres com a mínim a cada costat del tall. `compositionConventionFor('pl')` és la convenció que el Sandbox ofereix com a *composition-pl*: `wordTies: 'avoid'` i `typography: { quotes: 'auto' }`. `applyDesign` la posa al llibre i torna al valor per defecte les regles de composició que no anomena, així que una penalització pròpia va al disseny. Unir paraules és un cost, no una prohibició: amb el valor per defecte, dues línies d'aquesta mesura encara acabaven en *i*. Consulta [Partició de mots i llengua](/ca/docs/configuration-language).
+
+### 2 · Escriu les cometes rectes
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+Les cometes es posen en llegir el text, així que el llenç, el PDF, l'HTML i l'EPUB imprimeixen les mateixes „…”, i la font conserva la `"` del teclat. Els versos són una citació amb un salt forçat a cada línia, en rodona i sagnada 1 em amb `bodyText.blockquote`, de manera que el vers més llarg cap a la mesura.
+
+### 3 · Pren una pàgina de butxaca
+
+<Excerpt region="page" />
+
+Trenta línies de 14,2 pt formen la caixa, i el marge inferior és el que sobra. 85 mm és poc per al polonès justificat, de paraules llargues: els espais es poden estirar fins a 1,7 vegades els de la font abans que hi ajudi l'espaiat entre lletres.
+
+### 4 · Obre amb la part
+
+<Excerpt region="opener" />
+
+El relat es divideix en I, II i III; aquest fragment obre amb la III, en pàgina senar, amb el títol del relat a sobre, pres de les metadades.
+
+### 5 · Posa les capçaleres
+
+<Excerpt region="heads" />
+
+L'autor va sobre les pàgines parells i el títol sobre les senars, en versaletes espaiades de Brygada. `pages: 'body'` deixa lliure l'obertura, que porta el foli al peu.
+
+### 6 · Imprimeix la portada i la nota
+
+<Excerpt region="front" />
+
+La nota és en la llengua de l'edició: `lang=en` al contenidor la parteix amb els patrons anglesos dins un llibre polonès. Les cometes s'hi escriuen ja tipogràfiques, perquè les cometes segueixen la llengua del document i no la del passatge.
+
+## Variants
+
+### Escriu les regles a mà
+
+La convenció són dos ajustos; escrits al llibre no cal `applyDesign`:
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### Compon un llibre txec
+
+El txec uneix les paraules d'una lletra igual i fa servir „…“. Els seus patrons són GPL i no s'inclouen, així que apaga la partició. <RecipeLink slug="quotation-marks-by-language">Cometes segons la llengua</RecipeLink> compon les altres llengües.
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## Errors freqüents
+
+- Les cometes segueixen el `locale` del document. Un passatge marcat `lang=en` conserva les „…” poloneses: escriu-hi les cometes ja tipogràfiques, com fa la nota.
+- Els patrons són els del polonès actual. Les grafies de 1883 (*karyery*, *pensyi*, *zcicha*) es parteixen com les llegeixin els patrons: revisa-les en prova.

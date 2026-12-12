@@ -1,0 +1,149 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 241,
+  "status": "published",
+  "chapter": "type",
+  "order": 490,
+  "level": 2,
+  "genres": [
+    "novel"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "latin-hyphenation",
+      "word-ties",
+      "smart-quotes"
+    ],
+    "also": [
+      "hyphenation-languages",
+      "knuth-plass",
+      "body-typography",
+      "paragraph-indents",
+      "verse",
+      "opener-design",
+      "heading-styles",
+      "heading-attributes",
+      "design-elements",
+      "running-heads",
+      "page-role-filters",
+      "mirrored-margins",
+      "page-background",
+      "paragraph-styles",
+      "frontmatter",
+      "color-palette",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q275",
+    "Q276",
+    "Q20"
+  ],
+  "gotchas": [],
+  "explainsWarnings": [],
+  "related": [
+    "quotation-marks-by-language",
+    "russian-novel-notes-by-page",
+    "monotonic-greek-novel",
+    "trade-paperback-novel"
+  ],
+  "engine": {
+    "postext": "1.127.0",
+    "postextPdf": "1.127.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": [
+      4,
+      5
+    ],
+    "card": "spread",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ]
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "Latarnik, part III, complete, after Pisma, vol. V (Gebethner i Wolff, 1883) in the transcription of pl.wikisource, the slanted é printed as e and one stray full stop taken out; the quotation marks typed straight",
+          "es": "Latarnik, parte III, completa, según Pisma, t. V (Gebethner i Wolff, 1883) en la transcripción de pl.wikisource, con la é cerrada impresa e, un punto suelto suprimido y las comillas escritas rectas"
+        },
+        "who": "Henryk Sienkiewicz",
+        "source": "https://pl.wikisource.org/wiki/Latarnik",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "The note on the text and the colophon",
+          "es": "La nota sobre el texto y el colofón"
+        },
+        "who": "Postext Cookbook",
+        "license": "original"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Poltawski Nowy",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Brygada 1918",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "MIT"
+  },
+  "created": "2026-12-12",
+  "updated": "2026-12-12",
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 70,
+      "shade": "#fdfbf6"
+    },
+    "binding": {
+      "type": "sewn",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#8f2a1e"
+    },
+    "surface": {
+      "type": "linen"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+---
+title: "Anführungszeichen nach Sprache"
+summary: "Ein Dialog mit geraden Anführungszeichen, gesetzt als neun A6-Karten in sieben Sprachen, jede mit ihren Zeichen, dazu ein deutsches Paar nach Wahl des Verlags."
+plain: "Dasselbe kurze Gespräch auf Englisch, Deutsch, Französisch, Polnisch, Schwedisch, Dänisch und Tschechisch. Getippt wurde es mit den geraden Zeichen der Tastatur, und jede Karte druckt die, die ihre Leser erwarten."
+description: "typography.quotes 'auto' in Postext: gerade Zeichen werden zu den Anführungszeichen jeder Locale, dazu ein eigenes Paar und die Warnung hyphenationFallback."
+question: "Wie werden gerade Anführungszeichen zu denen jeder Sprache oder zu eigenen?"
+aliases: ["typografische Anführungszeichen", "Gänsefüßchen", "typography.quotes", "quotePairsFor", "Guillemets", "Chevrons", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## Was Sie setzen
+
+Neun A6-Karten, ein Dialog auf dem Bahnsteig: Eine Reisende fragt nach ihrem Zug, und der Schaffner sagt, der Lokführer werde zehn Minuten versprechen. Im Markdown ist jedes Zeichen `"` oder `'`, und jede Karte druckt das Paar ihrer Sprache: “…” und ‘…’ im amerikanischen Englisch, dieselben Paare vertauscht im britischen, „…“ im Deutschen und Tschechischen, « … » mit schmalen Leerzeichen im Französischen, „…” mit «…» innen im Polnischen, ”…” im Schwedischen und »…« im Dänischen. Ein Band am Kopf jeder Karte zitiert einen Satz groß, in denselben Zeichen. Die letzte Karte setzt den deutschen Text in »…« und ›…‹, einem Paar aus der Konfiguration. Über den Karten zeigt eine Tabelle, was jedes Dokument verlangt, welche Paare es bekommen und welche Warnungen es gemeldet hat: die tschechische Karte meldet `hyphenationFallback`.
+
+## Zubereitung
+
+### 1 · Jeder Karte ihre Locale geben
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. `typography.quotes: 'auto'` liest jedes gerade Zeichen aus seinem Umfeld: öffnend nach einem Leerzeichen oder Strich, schließend nach einem Buchstaben oder Punkt, das zweite Paar innerhalb des ersten, und ein Apostroph zwischen zwei Buchstaben. `quotePairsFor(locale)` gibt die verwendeten Paare zurück. Ein eigenes Paar ist `{ primary, secondary, spaceInside }`, mit `spaceInside` `'none'`, `'thin'` oder `'nbsp'`. Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
+
+### 2 · Den Dialog gerade tippen
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+Die Zeichen werden beim Lesen des Textes umgewandelt, darum bekommen Überschriften, `{titleText}`, Bildunterschriften, Fußnoten, PDF, HTML und EPUB dieselben Zeichen. Code im Text behält die geraden: die erste Karte druckt `"` und `'` wie getippt.
+
+### 3 · Einen Satz auf einem Band zitieren
+
+<Excerpt region="band" />
+
+`{attr.name}` und `{attr.tag}` sind Attribute an der Überschrift; sie erscheinen wie getippt. Der zitierte Satz ist der Text der Überschrift selbst.
+
+### 4 · Ein Dokument je Sprache bauen
+
+<Excerpt region="build" />
+
+`prepareFonts` lädt alle Schnitte, die die neun Dokumente brauchen, darum ist jedes folgende `buildDocument` synchron. Die Seitenzählung jeder Karte setzt dort ein, wo die vorige endete.
+
+### 5 · Zeigen, was jede Karte bekam
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` sammelt die Warnungen zum Text. Ein tschechisches, ungarisches, lettisches oder rumänisches Dokument mit eingeschalteter Trennung bekommt ein `hyphenationFallback`, das die tatsächlich verwendeten Muster nennt.
+
+## Varianten
+
+### Ein ganzes Buch in einer Sprache setzen
+
+Ein Buch in einer einzigen Sprache braucht einen einzigen Lauf mit `quotes: 'auto'`:
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### Die Trennung im Tschechischen abschalten
+
+Ein tschechisches Buch im Blocksatz soll nicht nach englischen Mustern getrennt werden. Trennung aus, und die Warnung verschwindet:
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">Eine polnische Novelle nach polnischen Regeln</RecipeLink> setzt ein ganzes Buch auf Polnisch, mit seinen Mustern.
+
+## Häufige Fehler
+
+- Die Zeichen folgen dem `locale` des Dokuments, nicht dem `lang` eines Abschnitts: ein deutsches Zitat in einem englischen Buch erscheint mit “…”. Die Zeichen eines solchen Abschnitts typografisch tippen.
+- `quotes` ist standardmäßig aus: ein Dokument ohne die Einstellung druckt die geraden Zeichen wie getippt.
+- Ein Apostroph am Wortanfang (*'tis*, *'n'*) wird als öffnendes einfaches Zeichen gelesen: dafür ’ tippen.

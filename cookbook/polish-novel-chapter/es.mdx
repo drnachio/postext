@@ -1,0 +1,84 @@
+---
+title: "Una novela corta polaca con las reglas polacas"
+summary: "La parte III de Latarnik, de Sienkiewicz, en 125 × 195 mm: separación polaca, ninguna palabra de una letra a final de línea y „…” desde comillas rectas."
+plain: "La última parte de El farero, un relato polaco de Henryk Sienkiewicz, como un libro pequeño de tapa dura: las palabras se dividen a la polaca, las palabras cortas van con la siguiente y las comillas son las polacas."
+description: "Latarnik con Postext en polaco: patrones de locale 'pl', la convención composition-pl (palabras unidas, typography.quotes 'auto') y más penalización."
+question: "¿Cómo compongo un libro en polaco, con su separación, sin palabras de una letra a final de línea y con „…”?"
+aliases: ["polaco", "polski", "Sienkiewicz", "Latarnik", "El farero", "Pan Tadeusz", "zawieszki", "sierotki", "cudzysłów", "palabras de una letra", "locale pl"]
+---
+
+## Lo que vas a componer
+
+La parte III de *Latarnik* (*El farero*), de Henryk Sienkiewicz, completa, en una página de bolsillo de 125 × 195 mm: Poltawski Nowy de 10,4 sobre 14,2 pt, 30 líneas de 85 mm, unas cincuenta letras por línea, así que las palabras se dividen a menudo. Se dividen con los patrones polacos, ninguna *a*, *i*, *o*, *u*, *w* o *z* queda a final de línea, y todas las comillas, escritas rectas en el Markdown, salen como „…”. Skawiński lee en voz alta los primeros versos del *Pan Tadeusz*, que van en redonda y sangrados. Delante, una portada en Brygada 1918 y rojo oscuro y, a su vuelta, una nota sobre el texto en el idioma de la edición.
+
+## Elaboración
+
+### 1 · Nombra el idioma y aplica la convención polaca
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'pl'` elige los patrones polacos que se incluyen desde postext 1.127, con dos letras como mínimo a cada lado del corte. `compositionConventionFor('pl')` es la convención que el Sandbox ofrece como *composition-pl*: `wordTies: 'avoid'` y `typography: { quotes: 'auto' }`. `applyDesign` la pone en el libro y devuelve a su valor por defecto las reglas de composición que no nombra, así que una penalización propia va en el diseño. Unir palabras es un coste, no una prohibición: con el valor por defecto, dos líneas de esta medida aún terminaban en *i*. Consulta [Separación silábica e idioma](/es/docs/configuration-language).
+
+### 2 · Escribe las comillas rectas
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+Las comillas se ponen al leer el texto, así que el lienzo, el PDF, el HTML y el EPUB imprimen las mismas „…”, y la fuente conserva la `"` del teclado. Los versos son una cita con un salto forzado en cada línea, en redonda y sangrada 1 em con `bodyText.blockquote`, de modo que el verso más largo cabe en la medida.
+
+### 3 · Toma una página de bolsillo
+
+<Excerpt region="page" />
+
+Treinta líneas de 14,2 pt forman la caja, y el margen inferior es lo que sobra. 85 mm es poco para el polaco justificado, de palabras largas: los espacios pueden estirarse hasta 1,7 veces los de la fuente antes de que ayude el espaciado entre letras.
+
+### 4 · Abre con la parte
+
+<Excerpt region="opener" />
+
+El relato se divide en I, II y III; este fragmento abre con la III, en página impar, con el título del relato encima, tomado de los metadatos.
+
+### 5 · Pon las cabeceras
+
+<Excerpt region="heads" />
+
+El autor va sobre las páginas pares y el título sobre las impares, en versalitas espaciadas de Brygada. `pages: 'body'` deja libre la apertura, que lleva el folio al pie.
+
+### 6 · Imprime la portada y la nota
+
+<Excerpt region="front" />
+
+La nota está en el idioma de la edición: `lang=es` en su contenedor la divide con los patrones españoles dentro de un libro polaco. Sus comillas se escriben ya tipográficas, porque las comillas siguen el idioma del documento y no el del pasaje.
+
+## Variantes
+
+### Escribe las reglas a mano
+
+La convención son dos ajustes; escritos en el libro no hace falta `applyDesign`:
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### Compón un libro checo
+
+El checo une sus palabras de una letra igual y usa „…“. Sus patrones son GPL y no se incluyen, así que apaga la separación. <RecipeLink slug="quotation-marks-by-language">Comillas según el idioma</RecipeLink> compone los demás idiomas.
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## Errores frecuentes
+
+- Las comillas siguen el `locale` del documento. Un pasaje marcado `lang=es` conserva las „…” polacas: escribe sus comillas ya tipográficas, como hace la nota.
+- Los patrones son los del polaco actual. Las grafías de 1883 (*karyery*, *pensyi*, *zcicha*) se dividen como las lean los patrones: revísalas en prueba.

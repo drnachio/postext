@@ -1,0 +1,76 @@
+---
+title: "按语言设置引号"
+summary: "同一段对话用直引号输入，排成七种语言的九张 A6 卡片，每张印出本语言的引号，另有一张用出版社自选的德语引号。"
+plain: "同一段简短对话，分别用英语、德语、法语、波兰语、瑞典语、丹麦语和捷克语写成。输入时用的是键盘上的直引号，每张卡片印出读者习惯的引号。"
+description: "Postext 的 typography.quotes 'auto'：直引号变成各 locale 的主、次引号，可自定一对引号，并有 hyphenationFallback 警告。"
+question: "怎样把直引号变成各语言的引号，或变成自定的引号？"
+aliases: ["弯引号", "智能引号", "typography.quotes", "quotePairsFor", "书名号", "guillemets", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## 成品一览
+
+九张 A6 卡片，一段站台上的对话：一位旅客打听她的火车，列车员说司机会说“十分钟”。Markdown 里所有引号都用 `"` 和 `'` 输入，每张卡片印出本语言的引号：美式英语 “…” 与 ‘…’，英式英语把两对互换，德语和捷克语 „…“，法语 « … » 内侧加窄空格，波兰语 „…” 里面套 «…»，瑞典语 ”…”，丹麦语 »…«。每张卡片顶部的色带用同样的引号放大引用一句话。最后一张卡片用配置里给定的 »…« 和 ›…‹ 排德语文本。卡片上方有一张表，列出每份文档要求了什么、得到哪对引号、发出哪些警告：捷克语卡片发出 `hyphenationFallback`。
+
+## 做法
+
+### 1 · 为每张卡片设定 locale
+
+代码见上面的[简短回答](#简短回答)。`typography.quotes: 'auto'` 根据上下文判断每个直引号：空格或破折号之后是前引号，字母或句点之后是后引号，主引号内用次引号，两个字母之间是撇号。`quotePairsFor(locale)` 返回所用的引号对。自定的一对写作 `{ primary, secondary, spaceInside }`，`spaceInside` 可为 `'none'`、`'thin'` 或 `'nbsp'`。参见[断词与语言](/zh/docs/configuration-language)。
+
+### 2 · 用直引号输入对话
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+引号在读入文本时转换，所以标题、`{titleText}`、图注、注释、PDF、HTML 和 EPUB 得到的是同样的字符。行内代码保留直引号：第一张卡片原样印出 `"` 和 `'`。
+
+### 3 · 在色带上引用一句
+
+<Excerpt region="band" />
+
+`{attr.name}` 和 `{attr.tag}` 是写在标题上的属性，按原样印出。被引用的那句就是标题本身的文字。
+
+### 4 · 每种语言一份文档
+
+<Excerpt region="build" />
+
+`prepareFonts` 先载入九份文档需要的全部字体，之后每次 `buildDocument` 都是同步的。每张卡片的页码接着上一张往下编。
+
+### 5 · 列出每张卡片得到的结果
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` 收集关于文本的警告。捷克语、匈牙利语、拉脱维亚语或罗马尼亚语文档开启断词时，会得到一条 `hyphenationFallback`，写明实际使用的断词模式。
+
+## 变化
+
+### 整本书只用一种语言
+
+单一语言的书只需构建一次，设 `quotes: 'auto'`：
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### 捷克语关闭断词
+
+两端对齐的捷克语书不应按英语模式断词。关掉断词，警告就消失：
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">按波兰规范排一篇波兰中篇小说</RecipeLink>用波兰语模式排了一整本书。
+
+## 常见问题
+
+- 引号跟随文档的 `locale`，而不是段落的 `lang`：英文书里的德语引文印出 “…”。这样的段落请直接输入弯引号。
+- `quotes` 默认关闭：没有设置的文档按原样印出直引号。
+- 词首的撇号（*'tis*、*'n'*）会被读成单引号的前引号：请直接输入 ’。

@@ -1,0 +1,84 @@
+---
+title: "Eine polnische Novelle nach polnischen Regeln"
+summary: "Teil III von Sienkiewicz' Latarnik auf 125 × 195 mm: polnische Trennung, kein Wort aus einem Buchstaben am Zeilenende und „…” aus geraden Zeichen."
+plain: "Der letzte Teil von Der Leuchtturmwärter, einer polnischen Erzählung von Henryk Sienkiewicz, als kleines gebundenes Buch: polnisch getrennt, kurze Wörter beim nächsten gehalten, mit polnischen Anführungszeichen."
+description: "Latarnik mit Postext auf Polnisch: Trennmuster von locale 'pl', die Konvention composition-pl (Wortbindungen, typography.quotes 'auto') und eine höhere Strafe."
+question: "Wie setze ich ein polnisches Buch mit polnischer Trennung, ohne Einbuchstabenwörter am Zeilenende und mit „…”?"
+aliases: ["Polnisch", "polski", "Sienkiewicz", "Latarnik", "Der Leuchtturmwärter", "Pan Tadeusz", "zawieszki", "cudzysłów", "Einbuchstabenwörter", "locale pl"]
+---
+
+## Was Sie setzen
+
+Teil III von Henryk Sienkiewicz' *Latarnik* (*Der Leuchtturmwärter*), vollständig, auf einer Taschenbuchseite von 125 × 195 mm: Poltawski Nowy in 10,4 auf 14,2 pt, 30 Zeilen zu 85 mm, rund fünfzig Buchstaben je Zeile, also häufige Trennungen. Getrennt wird nach den polnischen Mustern, kein *a*, *i*, *o*, *u*, *w* oder *z* bleibt am Zeilenende, und jedes Anführungszeichen, im Markdown gerade getippt, erscheint als „…”. Skawiński liest die ersten Verse des *Pan Tadeusz* laut; sie stehen aufrecht und eingezogen. Vorn eine Titelseite in Brygada 1918 und Dunkelrot, auf ihrer Rückseite eine Anmerkung zum Text in der Sprache der Ausgabe.
+
+## Zubereitung
+
+### 1 · Die Sprache nennen und die polnische Konvention anwenden
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. `locale: 'pl'` wählt die polnischen Muster, die seit postext 1.127 mitkommen, mit mindestens zwei Buchstaben auf jeder Seite einer Trennung. `compositionConventionFor('pl')` ist die Konvention, die die Sandbox als *composition-pl* anbietet: `wordTies: 'avoid'` und `typography: { quotes: 'auto' }`. `applyDesign` legt sie auf das Buch und setzt die Satzregeln, die sie nicht nennt, auf ihre Vorgaben zurück; eine eigene Strafe gehört deshalb ins Design. Eine Bindung kostet, sie verbietet nicht: mit der Vorgabe endeten zwei Zeilen dieser Satzbreite noch auf *i*. Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
+
+### 2 · Die Anführungszeichen gerade tippen
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+Die Zeichen werden beim Lesen des Textes gesetzt, darum drucken Canvas, PDF, HTML und EPUB dieselben „…”, und die Quelle behält das `"` der Tastatur. Die Verse sind ein Zitat mit einem harten Umbruch je Zeile, aufrecht und um 1 em eingezogen über `bodyText.blockquote`, sodass der längste Vers in die Zeile passt.
+
+### 3 · Eine Taschenbuchseite nehmen
+
+<Excerpt region="page" />
+
+Dreißig Zeilen zu 14,2 pt bilden den Satzspiegel, der untere Rand ist der Rest. 85 mm sind schmal für polnischen Blocksatz mit seinen langen Wörtern: die Wortabstände dürfen bis auf das 1,7-Fache wachsen, bevor die Laufweite hilft.
+
+### 4 · Mit dem Teil eröffnen
+
+<Excerpt region="opener" />
+
+Die Erzählung ist in I, II und III geteilt; dieser Auszug beginnt mit III auf einer rechten Seite, darüber der Titel der Erzählung aus den Metadaten.
+
+### 5 · Die Kolumnentitel setzen
+
+<Excerpt region="heads" />
+
+Der Autor steht über den linken Seiten, der Titel über den rechten, in gesperrten Versalien der Brygada. `pages: 'body'` lässt die Eröffnungsseite frei, die eine Seitenzahl am Fuß trägt.
+
+### 6 · Titelseite und Anmerkung drucken
+
+<Excerpt region="front" />
+
+Die Anmerkung steht in der Sprache der Ausgabe: `lang=en` an ihrem Container trennt sie nach englischen Mustern in einem polnischen Buch. Ihre Anführungszeichen sind typografisch getippt, denn die Zeichen folgen der Sprache des Dokuments, nicht der des Abschnitts.
+
+## Varianten
+
+### Die Regeln von Hand schreiben
+
+Die Konvention besteht aus zwei Einstellungen; im Buch selbst geschrieben, braucht es kein `applyDesign`:
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### Ein tschechisches Buch setzen
+
+Tschechisch bindet seine Einbuchstabenwörter genauso und nimmt „…“. Seine Muster stehen unter GPL und kommen nicht mit, also die Trennung abschalten. <RecipeLink slug="quotation-marks-by-language">Anführungszeichen nach Sprache</RecipeLink> setzt die übrigen Sprachen.
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## Häufige Fehler
+
+- Die Anführungszeichen folgen dem `locale` des Dokuments. Ein Abschnitt mit `lang=en` behält die polnischen „…”: seine Zeichen typografisch tippen, wie die Anmerkung es tut.
+- Die Muster sind die des heutigen Polnisch. Die Schreibungen von 1883 (*karyery*, *pensyi*, *zcicha*) werden getrennt, wie die Muster sie lesen: in der Korrektur prüfen.

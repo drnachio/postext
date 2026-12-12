@@ -1,0 +1,76 @@
+---
+title: "Les guillemets selon la langue"
+summary: "Un dialogue tapé en guillemets droits, composé sur neuf fiches A6 en sept langues, chacune avec ses guillemets, plus une paire allemande choisie par l'éditeur."
+plain: "La même courte conversation en anglais, allemand, français, polonais, suédois, danois et tchèque. Elle a été tapée avec les guillemets droits du clavier, et chaque fiche imprime ceux qu'attendent ses lecteurs."
+description: "typography.quotes 'auto' dans Postext : les guillemets droits deviennent ceux de chaque locale, une paire sur mesure, et l'avertissement hyphenationFallback."
+question: "Comment changer les guillemets droits en guillemets de chaque langue, ou en guillemets à moi ?"
+aliases: ["guillemets typographiques", "guillemets français", "typography.quotes", "quotePairsFor", "chevrons", "Gänsefüßchen", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## Ce que vous allez composer
+
+Neuf fiches A6, un dialogue sur un quai de gare : une voyageuse demande son train, et le contrôleur lui dit que le conducteur promettra dix minutes. Le Markdown tape tous les guillemets avec `"` et `'`, et chaque fiche imprime ceux de sa langue : “…” et ‘…’ en anglais américain, les mêmes paires inversées en britannique, „…“ en allemand et en tchèque, « … » avec espaces fines en français, „…” avec «…» à l'intérieur en polonais, ”…” en suédois et »…« en danois. Un bandeau en tête de chaque fiche cite une phrase en grand, avec les mêmes guillemets. La dernière fiche compose le texte allemand en »…« et ›…‹, une paire donnée dans la configuration. Au-dessus des fiches, un tableau montre ce que chaque document a demandé, les paires obtenues et ses avertissements : la fiche tchèque lève `hyphenationFallback`.
+
+## Préparation
+
+### 1 · Donnez sa locale à chaque fiche
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `typography.quotes: 'auto'` lit chaque guillemet droit d'après son contexte : ouvrant après une espace ou un tiret, fermant après une lettre ou un point, la paire secondaire à l'intérieur de la principale, et une apostrophe entre deux lettres. `quotePairsFor(locale)` renvoie les paires utilisées. Une paire à vous s'écrit `{ primary, secondary, spaceInside }`, avec `spaceInside` à `'none'`, `'thin'` ou `'nbsp'`. Voir [Césure et langue](/fr/docs/configuration-language).
+
+### 2 · Tapez le dialogue en guillemets droits
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+Les guillemets sont convertis à la lecture du texte : titres, `{titleText}`, légendes, notes, PDF, HTML et EPUB reçoivent les mêmes caractères. Le code en ligne garde les guillemets droits : la première fiche imprime `"` et `'` tels quels.
+
+### 3 · Citez une phrase sur un bandeau
+
+<Excerpt region="band" />
+
+`{attr.name}` et `{attr.tag}` sont des attributs écrits sur le titre ; ils s'impriment tels quels. La phrase citée est le texte même du titre.
+
+### 4 · Construisez un document par langue
+
+<Excerpt region="build" />
+
+`prepareFonts` charge toutes les fontes dont les neuf documents ont besoin : chaque `buildDocument` qui suit est synchrone. La pagination de chaque fiche reprend là où la précédente s'arrête.
+
+### 5 · Montrez ce que chaque fiche a reçu
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` réunit les avertissements sur le texte. Un document tchèque, hongrois, letton ou roumain avec la césure active en reçoit un, `hyphenationFallback`, qui nomme les motifs réellement employés.
+
+## Variantes
+
+### Composez tout un livre dans une langue
+
+Un livre dans une seule langue se construit en une fois, avec `quotes: 'auto'` :
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### Coupez la césure en tchèque
+
+Un livre tchèque justifié ne doit pas être coupé par des motifs anglais. Coupez la césure et l'avertissement disparaît :
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">Une nouvelle polonaise composée selon les règles polonaises</RecipeLink> compose tout un livre en polonais, avec ses motifs.
+
+## Erreurs fréquentes
+
+- Les guillemets suivent la `locale` du document, pas le `lang` d'un passage : une citation allemande dans un livre anglais s'imprime “…”. Tapez courbes les guillemets d'un tel passage.
+- `quotes` est désactivé par défaut : un document qui ne le règle pas imprime les guillemets droits tels quels.
+- Une apostrophe en début de mot (*'tis*, *'n'*) se lit comme un guillemet simple ouvrant : tapez ’ à sa place.

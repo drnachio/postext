@@ -1,0 +1,84 @@
+---
+title: "Une nouvelle polonaise composée selon les règles polonaises"
+summary: "La partie III de Latarnik de Sienkiewicz en 125 × 195 mm : césure polonaise, aucun mot d'une lettre en fin de ligne et „…” tirés des guillemets droits."
+plain: "La dernière partie du Gardien du phare, une nouvelle polonaise d'Henryk Sienkiewicz, en petit livre relié : les mots coupés à la polonaise, les mots courts gardés avec le suivant et les guillemets polonais."
+description: "Latarnik avec Postext en polonais : motifs de la locale 'pl', la convention composition-pl (mots liés, typography.quotes 'auto') et une pénalité accrue."
+question: "Comment composer un livre polonais, avec sa césure, sans mot d'une lettre en fin de ligne et avec „…” ?"
+aliases: ["polonais", "polski", "Sienkiewicz", "Latarnik", "Le Gardien du phare", "Pan Tadeusz", "zawieszki", "cudzysłów", "mots d'une lettre", "locale pl"]
+---
+
+## Ce que vous allez composer
+
+La partie III de *Latarnik* (*Le Gardien du phare*) d'Henryk Sienkiewicz, complète, sur une page de poche de 125 × 195 mm : Poltawski Nowy en 10,4 sur 14,2 pt, 30 lignes de 85 mm, une cinquantaine de lettres par ligne, si bien que les mots se coupent souvent. Ils se coupent selon les motifs polonais, aucun *a*, *i*, *o*, *u*, *w* ou *z* ne reste en fin de ligne, et chaque guillemet, tapé droit dans le Markdown, s'imprime „…”. Skawiński lit à voix haute les premiers vers de *Pan Tadeusz*, en romain et en retrait. Une page de titre en Brygada 1918 et rouge sombre ouvre le livre, avec au verso une note sur le texte dans la langue de l'édition.
+
+## Préparation
+
+### 1 · Nommez la langue et appliquez la convention polonaise
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'pl'` choisit les motifs polonais fournis depuis postext 1.127, avec deux lettres au moins de chaque côté d'une coupure. `compositionConventionFor('pl')` est la convention que le Sandbox propose sous le nom *composition-pl* : `wordTies: 'avoid'` et `typography: { quotes: 'auto' }`. `applyDesign` l'applique au livre et remet à leur valeur par défaut les règles de composition qu'elle ne nomme pas ; une pénalité à vous se place donc dans le design. Lier deux mots est un coût, pas une interdiction : par défaut, deux lignes de cette justification finissaient encore sur *i*. Voir [Césure et langue](/fr/docs/configuration-language).
+
+### 2 · Tapez les guillemets droits
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+Les guillemets se posent à la lecture du texte : le canevas, le PDF, le HTML et l'EPUB impriment les mêmes „…”, et la source garde le `"` du clavier. Les vers forment une citation avec un retour forcé à chaque ligne, en romain et en retrait de 1 em par `bodyText.blockquote`, si bien que le plus long tient dans la justification.
+
+### 3 · Prenez une page de poche
+
+<Excerpt region="page" />
+
+Trente lignes de 14,2 pt font le bloc de texte, et la marge de pied est ce qui reste. 85 mm, c'est étroit pour du polonais justifié, aux mots longs : les espaces peuvent s'étirer jusqu'à 1,7 fois ceux de la fonte avant que l'interlettrage ne s'en mêle.
+
+### 4 · Ouvrez sur la partie
+
+<Excerpt region="opener" />
+
+La nouvelle se divise en I, II et III ; cet extrait s'ouvre sur la III, en belle page, avec le titre de la nouvelle au-dessus, tiré des métadonnées.
+
+### 5 · Posez les titres courants
+
+<Excerpt region="heads" />
+
+L'auteur surmonte les pages paires et le titre les impaires, en capitales espacées de Brygada. `pages: 'body'` épargne l'ouverture, qui prend un folio en pied.
+
+### 6 · Imprimez la page de titre et la note
+
+<Excerpt region="front" />
+
+La note est dans la langue de l'édition : `lang=en` sur son conteneur la coupe selon les motifs anglais dans un livre polonais. Ses guillemets sont tapés courbes, car les guillemets suivent la langue du document et non celle du passage.
+
+## Variantes
+
+### Écrivez les règles à la main
+
+La convention tient en deux réglages ; écrits dans le livre, ils se passent d'`applyDesign` :
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### Composez un livre tchèque
+
+Le tchèque lie ses mots d'une lettre de la même façon et prend „…“. Ses motifs sont sous GPL et ne sont pas fournis : coupez la césure. <RecipeLink slug="quotation-marks-by-language">Les guillemets selon la langue</RecipeLink> compose les autres langues.
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## Erreurs fréquentes
+
+- Les guillemets suivent la `locale` du document. Un passage marqué `lang=en` garde les „…” polonais : tapez ses guillemets courbes, comme le fait la note.
+- Les motifs sont ceux du polonais actuel. Les graphies de 1883 (*karyery*, *pensyi*, *zcicha*) se coupent comme les motifs les lisent : vérifiez-les sur épreuve.

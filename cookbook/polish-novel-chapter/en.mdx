@@ -1,0 +1,84 @@
+---
+title: "A Polish novella set by Polish rules"
+summary: "Part III of Sienkiewicz's Latarnik on a 125 × 195 mm page: Polish hyphenation, no one-letter word at a line end, and „…” from straight quotes."
+plain: "The last part of The Lighthouse Keeper, a Polish story by Henryk Sienkiewicz, as a small hardback: the words divided the Polish way, short words kept with the next one, and Polish quotation marks."
+description: "Latarnik set with Postext in Polish: locale 'pl' patterns, the composition-pl convention (word ties, typography.quotes 'auto') and a stronger tie penalty."
+question: "How do I set a Polish book, with Polish hyphenation, one-letter words off the line end and „…” quotes?"
+aliases: ["Polish", "polski", "Sienkiewicz", "Latarnik", "The Lighthouse Keeper", "Pan Tadeusz", "zawieszki", "sierotki", "cudzysłów", "one-letter words", "locale pl"]
+---
+
+## What you'll build
+
+Part III of Henryk Sienkiewicz's *Latarnik* (*The Lighthouse Keeper*), complete, on a pocket page of 125 × 195 mm: Poltawski Nowy at 10.4 on 14.2 pt, 30 lines of 85 mm, about fifty letters to the line, so words divide often. They divide by the Polish patterns, no *a*, *i*, *o*, *u*, *w* or *z* is left at the end of a line, and every quotation mark, typed straight in the Markdown, prints as „…”. Skawiński reads the opening lines of *Pan Tadeusz* aloud; they stand upright and indented. A title page in Brygada 1918 and dark red comes first, with a note on the text in the edition's language behind it.
+
+## Method
+
+### 1 · Name the language and apply the Polish convention
+
+The code is [the short answer](#the-short-answer) above. `locale: 'pl'` picks the Polish patterns that ship since postext 1.127, with two letters at least on either side of a break. `compositionConventionFor('pl')` is the convention the Sandbox offers as *composition-pl*: `wordTies: 'avoid'` and `typography: { quotes: 'auto' }`. `applyDesign` puts it on the book and resets the composition rules it does not name, so a penalty of your own goes on the design. A tie is a cost, not a ban: at the default, two lines of this measure still ended on *i*. See [Hyphenation and language](/en/docs/configuration-language).
+
+### 2 · Type the quotes straight
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+The marks are set as the text is read, so the canvas, the PDF, the HTML and the EPUB print the same „…”, and the source keeps the keyboard's `"`. The verse is a blockquote with a hard break at each line, upright and indented 1 em by `bodyText.blockquote`, so its longest line fits the measure.
+
+### 3 · Take a pocket page
+
+<Excerpt region="page" />
+
+Thirty lines of 14.2 pt make the text block, and the bottom margin is what is left. 85 mm is narrow for justified Polish, whose words run long: the spaces may stretch to 1.7 of the face's own before tracking helps.
+
+### 4 · Open on the part
+
+<Excerpt region="opener" />
+
+The story is divided I, II, III; this excerpt opens on III, on a recto, with the title of the story above it from the front matter.
+
+### 5 · Run the heads
+
+<Excerpt region="heads" />
+
+The author stands over the versos and the title over the rectos, in tracked capitals of Brygada. `pages: 'body'` clears the opener, which takes a drop folio.
+
+### 6 · Print the title page and the note
+
+<Excerpt region="front" />
+
+The note is in the edition's language: `lang=en` on its container divides it by the English patterns inside a Polish book. Its quotation marks are typed curly, because the marks follow the document's language and not the passage's.
+
+## Variations
+
+### Write the rules out by hand
+
+The convention is two settings; written into the book they need no `applyDesign`:
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### Set a Czech book
+
+Czech ties its one-letter words the same way and takes „…“. Its patterns are GPL and do not ship, so switch hyphenation off. <RecipeLink slug="quotation-marks-by-language">Quotation marks by language</RecipeLink> sets the other languages.
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## Pitfalls
+
+- The quotation marks follow the document's `locale`. A passage marked `lang=en` keeps the Polish „…”: type its marks curly, as the note does.
+- The patterns are those of modern Polish. The spellings of 1883 (*karyery*, *pensyi*, *zcicha*) divide as the patterns read them: check them in proof.
