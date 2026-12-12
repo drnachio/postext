@@ -1,0 +1,84 @@
+---
+title: "Un racconto polacco composto con le regole polacche"
+summary: "La parte III di Latarnik di Sienkiewicz su 125 × 195 mm: sillabazione polacca, nessuna parola di una lettera a fine riga e „…” dalle virgolette dritte."
+plain: "L'ultima parte de Il guardiano del faro, un racconto polacco di Henryk Sienkiewicz, come un piccolo libro rilegato: parole divise alla polacca, parole brevi tenute con la successiva e virgolette polacche."
+description: "Latarnik con Postext in polacco: pattern di locale 'pl', la convenzione composition-pl (parole legate, typography.quotes 'auto') e una penalità più alta."
+question: "Come compongo un libro polacco, con la sua sillabazione, senza parole di una lettera a fine riga e con „…”?"
+aliases: ["polacco", "polski", "Sienkiewicz", "Latarnik", "Il guardiano del faro", "Pan Tadeusz", "zawieszki", "cudzysłów", "parole di una lettera", "locale pl"]
+---
+
+## Che cosa comporrai
+
+La parte III di *Latarnik* (*Il guardiano del faro*) di Henryk Sienkiewicz, completa, su una pagina tascabile di 125 × 195 mm: Poltawski Nowy in corpo 10,4 su 14,2 pt, 30 righe di 85 mm, una cinquantina di lettere per riga, così le parole si dividono spesso. Si dividono con i pattern polacchi, nessuna *a*, *i*, *o*, *u*, *w* o *z* resta a fine riga, e ogni virgoletta, digitata dritta nel Markdown, esce come „…”. Skawiński legge ad alta voce i primi versi del *Pan Tadeusz*, in tondo e rientrati. Davanti, un frontespizio in Brygada 1918 e rosso scuro e, al verso, una nota sul testo nella lingua dell'edizione.
+
+## Preparazione
+
+### 1 · Indica la lingua e applica la convenzione polacca
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'pl'` sceglie i pattern polacchi inclusi da postext 1.127, con almeno due lettere per lato della divisione. `compositionConventionFor('pl')` è la convenzione che il Sandbox propone come *composition-pl*: `wordTies: 'avoid'` e `typography: { quotes: 'auto' }`. `applyDesign` la applica al libro e riporta ai valori predefiniti le regole di composizione che non nomina, quindi una penalità tua va nel design. Legare due parole è un costo, non un divieto: con il valore predefinito, due righe di questa giustezza finivano ancora su *i*. Vedi [Sillabazione e lingua](/it/docs/configuration-language).
+
+### 2 · Digita le virgolette dritte
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+Le virgolette si mettono mentre il testo viene letto, quindi canvas, PDF, HTML ed EPUB stampano le stesse „…”, e il sorgente conserva la `"` della tastiera. I versi sono una citazione con un a capo forzato a ogni riga, in tondo e rientrata di 1 em con `bodyText.blockquote`, così il verso più lungo sta nella giustezza.
+
+### 3 · Prendi una pagina tascabile
+
+<Excerpt region="page" />
+
+Trenta righe di 14,2 pt formano la gabbia, e il margine inferiore è ciò che resta. 85 mm sono pochi per il polacco giustificato, dalle parole lunghe: gli spazi possono allargarsi fino a 1,7 volte quelli del carattere prima che intervenga la spaziatura tra le lettere.
+
+### 4 · Apri con la parte
+
+<Excerpt region="opener" />
+
+Il racconto è diviso in I, II e III; questo estratto si apre con la III, su pagina dispari, con il titolo del racconto sopra, preso dai metadati.
+
+### 5 · Metti le testatine
+
+<Excerpt region="heads" />
+
+L'autore sta sulle pagine pari e il titolo sulle dispari, in maiuscolo spaziato di Brygada. `pages: 'body'` lascia libera l'apertura, che porta il folio al piede.
+
+### 6 · Stampa il frontespizio e la nota
+
+<Excerpt region="front" />
+
+La nota è nella lingua dell'edizione: `lang=en` sul suo contenitore la divide con i pattern inglesi dentro un libro polacco. Le sue virgolette sono digitate già tipografiche, perché le virgolette seguono la lingua del documento e non quella del passo.
+
+## Varianti
+
+### Scrivi le regole a mano
+
+La convenzione è fatta di due impostazioni; scritte nel libro non serve `applyDesign`:
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### Componi un libro ceco
+
+Il ceco lega allo stesso modo le parole di una lettera e usa „…“. I suoi pattern sono GPL e non sono inclusi, quindi disattiva la sillabazione. <RecipeLink slug="quotation-marks-by-language">Virgolette secondo la lingua</RecipeLink> compone le altre lingue.
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## Errori frequenti
+
+- Le virgolette seguono il `locale` del documento. Un passo marcato `lang=en` conserva le „…” polacche: digita le sue virgolette già tipografiche, come fa la nota.
+- I pattern sono quelli del polacco moderno. Le grafie del 1883 (*karyery*, *pensyi*, *zcicha*) si dividono come le leggono i pattern: controllale in bozza.

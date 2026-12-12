@@ -1852,5 +1852,73 @@
       "el": "Πακέτα και η κατάθεση στο Crossref",
       "ru": "Пакеты и депонирование в Crossref"
     }
+  },
+  "quotePairsFor": {
+    "slug": "configuration-language",
+    "heading": {
+      "en": "Quotation marks",
+      "es": "Comillas",
+      "ca": "Cometes",
+      "zh": "引号",
+      "ar": "علامات التنصيص",
+      "ja": "引用符",
+      "pt": "Aspas",
+      "fr": "Guillemets",
+      "de": "Anführungszeichen",
+      "it": "Virgolette",
+      "el": "Εισαγωγικά",
+      "ru": "Кавычки"
+    }
+  },
+  "compositionConventionFor": {
+    "slug": "configuration-text",
+    "heading": {
+      "en": "Composition conventions",
+      "es": "Convenciones de composición",
+      "ca": "Convencions de composició",
+      "zh": "排版惯例",
+      "ar": "أعراف التنضيد",
+      "ja": "組版の慣習",
+      "pt": "Convenções de composição",
+      "fr": "Conventions de composition",
+      "de": "Satzkonventionen",
+      "it": "Convenzioni di composizione",
+      "el": "Συμβάσεις σύνθεσης",
+      "ru": "Правила композиции по традициям"
+    }
+  },
+  "compositionConventionDesign": {
+    "slug": "configuration-text",
+    "heading": {
+      "en": "Composition conventions",
+      "es": "Convenciones de composición",
+      "ca": "Convencions de composició",
+      "zh": "排版惯例",
+      "ar": "أعراف التنضيد",
+      "ja": "組版の慣習",
+      "pt": "Convenções de composição",
+      "fr": "Conventions de composition",
+      "de": "Satzkonventionen",
+      "it": "Convenzioni di composizione",
+      "el": "Συμβάσεις σύνθεσης",
+      "ru": "Правила композиции по традициям"
+    }
+  },
+  "applyDesign": {
+    "slug": "configuration-bundles",
+    "heading": {
+      "en": "Design bundles",
+      "es": "Archivos de diseño",
+      "ca": "Fitxers de disseny",
+      "zh": "设计文件",
+      "ar": "ملفات التصميم",
+      "ja": "デザインファイル",
+      "pt": "Arquivos de projeto gráfico",
+      "fr": "Fichiers de maquette",
+      "de": "Gestaltungsdateien",
+      "it": "File di progetto grafico",
+      "el": "Πακέτα σχεδίασης",
+      "ru": "Пакеты дизайна"
+    }
   }
 }

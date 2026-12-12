@@ -34923,5 +34923,328 @@
         "jatsDoctype"
       ]
     }
+  },
+  "latin-hyphenation": {
+    "label": {
+      "en": "Latin-script languages: patterns and word ties",
+      "es": "Idiomas de alfabeto latino: patrones y palabras unidas",
+      "ca": "Llengües d'alfabet llatí: patrons i paraules unides",
+      "zh": "拉丁字母语言：断词模式与连词",
+      "ar": "اللغات المكتوبة بالحروف اللاتينية: أنماط التقسيم وربط الكلمات",
+      "ja": "ラテン文字の言語：分綴パターンと語の結合",
+      "pt": "Idiomas de alfabeto latino: padrões e palavras unidas",
+      "fr": "Langues en alphabet latin : motifs et mots liés",
+      "de": "Sprachen in lateinischer Schrift: Trennmuster und Wortbindungen",
+      "it": "Lingue in alfabeto latino: pattern e parole legate",
+      "el": "Γλώσσες με λατινικό αλφάβητο: μοτίβα και δεμένες λέξεις",
+      "ru": "Языки на латинице: шаблоны переноса и неразрывные слова"
+    },
+    "definition": {
+      "en": "Since postext 1.127 the document locale hyphenates Polish, Slovak, Swedish, Danish, Norwegian, Finnish, Icelandic, Estonian, Lithuanian, Croatian, Slovenian, Serbian in Latin, Turkish, Welsh, Irish, Basque, Galician, Afrikaans, Latin and British English by their own patterns; Polish, Czech, Slovak, Slovenian and Croatian keep a one-letter word off the end of a line, and a language with no patterns raises hyphenationFallback.",
+      "es": "Desde postext 1.127 el locale del documento separa por sus propios patrones el polaco, el eslovaco, el sueco, el danés, el noruego, el finés, el islandés, el estonio, el lituano, el croata, el esloveno, el serbio en latino, el turco, el galés, el irlandés, el euskera, el gallego, el afrikáans, el latín y el inglés británico; el polaco, el checo, el eslovaco, el esloveno y el croata no dejan una palabra de una letra a final de línea, y un idioma sin patrones da hyphenationFallback.",
+      "ca": "Des de postext 1.127 el locale del document parteix amb els seus propis patrons el polonès, l'eslovac, el suec, el danès, el noruec, el finès, l'islandès, l'estonià, el lituà, el croat, l'eslovè, el serbi en llatí, el turc, el gal·lès, l'irlandès, el basc, el gallec, l'afrikaans, el llatí i l'anglès britànic; el polonès, el txec, l'eslovac, l'eslovè i el croat no deixen una paraula d'una lletra a final de línia, i una llengua sense patrons dona hyphenationFallback.",
+      "zh": "自 postext 1.127 起，文档的 locale 按各自的断词模式处理波兰语、斯洛伐克语、瑞典语、丹麦语、挪威语、芬兰语、冰岛语、爱沙尼亚语、立陶宛语、克罗地亚语、斯洛文尼亚语、拉丁字母塞尔维亚语、土耳其语、威尔士语、爱尔兰语、巴斯克语、加利西亚语、南非荷兰语、拉丁语和英式英语；波兰语、捷克语、斯洛伐克语、斯洛文尼亚语和克罗地亚语不让单字母词留在行末；没有断词模式的语言会给出 hyphenationFallback。",
+      "ar": "منذ postext 1.127 تقسّم لغة المستند (locale) بأنماطها الخاصة البولندية والسلوفاكية والسويدية والدنماركية والنرويجية والفنلندية والآيسلندية والإستونية والليتوانية والكرواتية والسلوفينية والصربية بالحروف اللاتينية والتركية والويلزية والأيرلندية والباسكية والجاليكية والأفريكانية واللاتينية والإنجليزية البريطانية؛ ولا تترك البولندية والتشيكية والسلوفاكية والسلوفينية والكرواتية كلمة من حرف واحد في آخر السطر، وتُصدر اللغة التي لا أنماط لها التحذير hyphenationFallback.",
+      "ja": "postext 1.127 から、文書の locale はポーランド語、スロバキア語、スウェーデン語、デンマーク語、ノルウェー語、フィンランド語、アイスランド語、エストニア語、リトアニア語、クロアチア語、スロベニア語、ラテン文字のセルビア語、トルコ語、ウェールズ語、アイルランド語、バスク語、ガリシア語、アフリカーンス語、ラテン語、イギリス英語をそれぞれのパターンで分綴します。ポーランド語、チェコ語、スロバキア語、スロベニア語、クロアチア語は 1 文字の語を行末に残さず、パターンのない言語は hyphenationFallback を出します。",
+      "pt": "Desde o postext 1.127 o locale do documento hifeniza pelos próprios padrões o polonês, o eslovaco, o sueco, o dinamarquês, o norueguês, o finlandês, o islandês, o estoniano, o lituano, o croata, o esloveno, o sérvio em latino, o turco, o galês, o irlandês, o basco, o galego, o africâner, o latim e o inglês britânico; polonês, tcheco, eslovaco, esloveno e croata não deixam uma palavra de uma letra no fim da linha, e um idioma sem padrões gera hyphenationFallback.",
+      "fr": "Depuis postext 1.127, la locale du document coupe selon leurs propres motifs le polonais, le slovaque, le suédois, le danois, le norvégien, le finnois, l’islandais, l’estonien, le lituanien, le croate, le slovène, le serbe en latin, le turc, le gallois, l’irlandais, le basque, le galicien, l’afrikaans, le latin et l’anglais britannique ; le polonais, le tchèque, le slovaque, le slovène et le croate ne laissent pas un mot d’une lettre en fin de ligne, et une langue sans motifs déclenche hyphenationFallback.",
+      "de": "Seit postext 1.127 trennt das Dokument-Locale Polnisch, Slowakisch, Schwedisch, Dänisch, Norwegisch, Finnisch, Isländisch, Estnisch, Litauisch, Kroatisch, Slowenisch, Serbisch in Lateinschrift, Türkisch, Walisisch, Irisch, Baskisch, Galicisch, Afrikaans, Latein und britisches Englisch nach eigenen Mustern; Polnisch, Tschechisch, Slowakisch, Slowenisch und Kroatisch lassen kein Wort aus einem Buchstaben am Zeilenende stehen, und eine Sprache ohne Muster meldet hyphenationFallback.",
+      "it": "Da postext 1.127 il locale del documento sillaba con i propri pattern polacco, slovacco, svedese, danese, norvegese, finlandese, islandese, estone, lituano, croato, sloveno, serbo in caratteri latini, turco, gallese, irlandese, basco, galiziano, afrikaans, latino e inglese britannico; polacco, ceco, slovacco, sloveno e croato non lasciano una parola di una lettera a fine riga, e una lingua senza pattern segnala hyphenationFallback.",
+      "el": "Από το postext 1.127 η γλώσσα του εγγράφου συλλαβίζει με τα δικά τους μοτίβα πολωνικά, σλοβακικά, σουηδικά, δανικά, νορβηγικά, φινλανδικά, ισλανδικά, εσθονικά, λιθουανικά, κροατικά, σλοβενικά, σερβικά με λατινικούς χαρακτήρες, τουρκικά, ουαλικά, ιρλανδικά, βασκικά, γαλικιανά, αφρικάανς, λατινικά και βρετανικά αγγλικά· τα πολωνικά, τα τσεχικά, τα σλοβακικά, τα σλοβενικά και τα κροατικά δεν αφήνουν μονογράμματη λέξη στο τέλος της γραμμής, και μια γλώσσα χωρίς μοτίβα δίνει hyphenationFallback.",
+      "ru": "С postext 1.127 локаль документа переносит по собственным шаблонам польский, словацкий, шведский, датский, норвежский, финский, исландский, эстонский, литовский, хорватский, словенский, сербский на латинице, турецкий, валлийский, ирландский, баскский, галисийский, африкаанс, латынь и британский английский; польский, чешский, словацкий, словенский и хорватский не оставляют однобуквенное слово в конце строки, а язык без шаблонов выдаёт hyphenationFallback."
+    },
+    "aliases": {
+      "en": [
+        "Polish",
+        "Czech",
+        "Swedish",
+        "Danish",
+        "Norwegian",
+        "Finnish",
+        "one-letter words",
+        "locale pl"
+      ],
+      "es": [
+        "polaco",
+        "checo",
+        "sueco",
+        "danés",
+        "noruego",
+        "finés",
+        "palabras de una letra",
+        "locale pl"
+      ],
+      "ca": [
+        "polonès",
+        "txec",
+        "suec",
+        "danès",
+        "noruec",
+        "finès",
+        "paraules d'una lletra",
+        "locale pl"
+      ],
+      "zh": [
+        "波兰语",
+        "捷克语",
+        "瑞典语",
+        "丹麦语",
+        "挪威语",
+        "芬兰语",
+        "单字母词",
+        "locale pl"
+      ],
+      "ar": [
+        "البولندية",
+        "التشيكية",
+        "السويدية",
+        "الدنماركية",
+        "النرويجية",
+        "الفنلندية",
+        "الكلمات ذات الحرف الواحد",
+        "locale pl"
+      ],
+      "ja": [
+        "ポーランド語",
+        "チェコ語",
+        "スウェーデン語",
+        "デンマーク語",
+        "ノルウェー語",
+        "フィンランド語",
+        "1 文字の語",
+        "locale pl"
+      ],
+      "pt": [
+        "polonês",
+        "tcheco",
+        "sueco",
+        "dinamarquês",
+        "norueguês",
+        "finlandês",
+        "palavras de uma letra",
+        "locale pl"
+      ],
+      "fr": [
+        "polonais",
+        "tchèque",
+        "suédois",
+        "danois",
+        "norvégien",
+        "finnois",
+        "mots d’une lettre",
+        "locale pl"
+      ],
+      "de": [
+        "Polnisch",
+        "Tschechisch",
+        "Schwedisch",
+        "Dänisch",
+        "Norwegisch",
+        "Finnisch",
+        "einbuchstabige Wörter",
+        "locale pl"
+      ],
+      "it": [
+        "polacco",
+        "ceco",
+        "svedese",
+        "danese",
+        "norvegese",
+        "finlandese",
+        "parole di una lettera",
+        "locale pl"
+      ],
+      "el": [
+        "πολωνικά",
+        "τσεχικά",
+        "σουηδικά",
+        "δανικά",
+        "νορβηγικά",
+        "φινλανδικά",
+        "μονογράμματες λέξεις",
+        "locale pl"
+      ],
+      "ru": [
+        "польский",
+        "чешский",
+        "шведский",
+        "датский",
+        "норвежский",
+        "финский",
+        "однобуквенные слова",
+        "locale pl"
+      ]
+    },
+    "group": "languages",
+    "docs": {
+      "slug": "configuration-language",
+      "heading": {
+        "en": "Languages and scripts",
+        "es": "Idiomas y escrituras",
+        "ca": "Llengües i escriptures",
+        "zh": "语言与文字",
+        "ar": "اللغات وأنظمة الكتابة",
+        "ja": "言語と文字体系",
+        "pt": "Idiomas e escritas",
+        "fr": "Langues et écritures",
+        "de": "Sprachen und Schriftsysteme",
+        "it": "Lingue e scritture",
+        "el": "Γλώσσες και γραφές",
+        "ru": "Языки и письменности"
+      }
+    },
+    "since": "1.127.0"
+  },
+  "smart-quotes": {
+    "label": {
+      "en": "Quotation marks by language",
+      "es": "Comillas según el idioma",
+      "ca": "Cometes segons la llengua",
+      "zh": "按语言设置引号",
+      "ar": "علامات التنصيص بحسب اللغة",
+      "ja": "言語ごとの引用符",
+      "pt": "Aspas conforme o idioma",
+      "fr": "Guillemets selon la langue",
+      "de": "Anführungszeichen nach Sprache",
+      "it": "Virgolette secondo la lingua",
+      "el": "Εισαγωγικά ανά γλώσσα",
+      "ru": "Кавычки по языку"
+    },
+    "definition": {
+      "en": "typography.quotes sets the straight quotes typed in the Markdown as the marks of the document locale (“…” in English, „…” in Polish, « … » with narrow spaces in French, »…« in Danish) or as pairs of the book’s own, in every output; apostrophes become ’, and code, maths and link addresses keep what was typed.",
+      "es": "typography.quotes pone las comillas rectas del Markdown como las del locale del documento (“…” en inglés, „…” en polaco, « … » con espacios finos en francés, »…« en danés) o como pares propios del libro, en todas las salidas; los apóstrofos pasan a ’, y el código, las fórmulas y las direcciones de los enlaces quedan como se escribieron.",
+      "ca": "typography.quotes posa les cometes rectes del Markdown com les del locale del document (“…” en anglès, „…” en polonès, « … » amb espais fins en francès, »…« en danès) o com a parells propis del llibre, en totes les sortides; els apòstrofs passen a ’, i el codi, les fórmules i les adreces dels enllaços queden com es van escriure.",
+      "zh": "typography.quotes 把 Markdown 里输入的直引号换成文档 locale 的引号（英语 “…”，波兰语 „…”，法语带窄空格的 « … »，丹麦语 »…«），或换成书本自定的引号对，所有输出一致；撇号变为 ’，代码、公式和链接地址保持原样。",
+      "ar": "يحوّل typography.quotes علامات التنصيص المستقيمة المكتوبة في Markdown إلى علامات لغة المستند (“…” في الإنجليزية و„…” في البولندية و« … » بمسافات ضيقة في الفرنسية و»…« في الدنماركية) أو إلى أزواج يحددها الكتاب، في كل المخرجات؛ وتصير الفاصلة العليا ’، وتبقى الشيفرة والصيغ وعناوين الروابط كما كُتبت.",
+      "ja": "typography.quotes は Markdown に打った直線の引用符を、文書の locale の引用符（英語は “…”、ポーランド語は „…”、フランス語は細いスペース付きの « … »、デンマーク語は »…«）か、本で決めた組に置き換え、どの出力でも同じにします。アポストロフィは ’ になり、コード・数式・リンクのアドレスは打ったままです。",
+      "pt": "typography.quotes troca as aspas retas do Markdown pelas do locale do documento (“…” em inglês, „…” em polonês, « … » com espaços finos em francês, »…« em dinamarquês) ou por pares próprios do livro, em todas as saídas; os apóstrofos viram ’, e o código, as fórmulas e os endereços dos links ficam como foram escritos.",
+      "fr": "typography.quotes remplace les guillemets droits du Markdown par ceux de la locale du document (“…” en anglais, „…” en polonais, « … » avec espaces fines en français, »…« en danois) ou par des paires propres au livre, dans toutes les sorties ; les apostrophes deviennent ’, et le code, les formules et les adresses des liens restent tels qu’écrits.",
+      "de": "typography.quotes setzt die geraden Anführungszeichen aus dem Markdown als die des Dokument-Locales (“…” im Englischen, „…” im Polnischen, « … » mit schmalen Leerzeichen im Französischen, »…« im Dänischen) oder als hauseigene Paare, in jeder Ausgabe; Apostrophe werden zu ’, Code, Formeln und Linkadressen bleiben, wie sie getippt sind.",
+      "it": "typography.quotes trasforma le virgolette dritte del Markdown in quelle del locale del documento (“…” in inglese, „…” in polacco, « … » con spazi fini in francese, »…« in danese) o in coppie proprie del libro, in ogni output; gli apostrofi diventano ’, e codice, formule e indirizzi dei link restano come scritti.",
+      "el": "Το typography.quotes μετατρέπει τα ίσια εισαγωγικά του Markdown στα εισαγωγικά της γλώσσας του εγγράφου (“…” στα αγγλικά, „…” στα πολωνικά, « … » με λεπτά κενά στα γαλλικά, »…« στα δανικά) ή σε ζεύγη του ίδιου του βιβλίου, σε κάθε έξοδο· οι απόστροφοι γίνονται ’, ενώ ο κώδικας, οι τύποι και οι διευθύνσεις των συνδέσμων μένουν όπως γράφτηκαν.",
+      "ru": "typography.quotes заменяет прямые кавычки, набранные в Markdown, кавычками локали документа (“…” в английском, „…” в польском, « … » с узкими пробелами во французском, »…« в датском) или парами, заданными для книги, во всех выходных форматах; апострофы становятся ’, а код, формулы и адреса ссылок остаются как набраны."
+    },
+    "aliases": {
+      "en": [
+        "smart quotes",
+        "curly quotes",
+        "straight quotes",
+        "guillemets",
+        "apostrophe",
+        "typography.quotes"
+      ],
+      "es": [
+        "comillas tipográficas",
+        "comillas angulares",
+        "comillas rectas",
+        "comillas latinas",
+        "apóstrofo",
+        "typography.quotes"
+      ],
+      "ca": [
+        "cometes tipogràfiques",
+        "cometes angulars",
+        "cometes rectes",
+        "cometes baixes",
+        "apòstrof",
+        "typography.quotes"
+      ],
+      "zh": [
+        "弯引号",
+        "智能引号",
+        "直引号",
+        "法文引号",
+        "撇号",
+        "typography.quotes"
+      ],
+      "ar": [
+        "علامات تنصيص منحنية",
+        "علامات تنصيص زاوية",
+        "علامات تنصيص مستقيمة",
+        "الأقواس الفرنسية",
+        "الفاصلة العليا",
+        "typography.quotes"
+      ],
+      "ja": [
+        "スマートクォート",
+        "曲がった引用符",
+        "直線の引用符",
+        "ギュメ",
+        "アポストロフィ",
+        "typography.quotes"
+      ],
+      "pt": [
+        "aspas curvas",
+        "aspas angulares",
+        "aspas retas",
+        "aspas latinas",
+        "apóstrofo",
+        "typography.quotes"
+      ],
+      "fr": [
+        "guillemets typographiques",
+        "guillemets français",
+        "guillemets droits",
+        "guillemets anglais",
+        "apostrophe",
+        "typography.quotes"
+      ],
+      "de": [
+        "typografische Anführungszeichen",
+        "Guillemets",
+        "gerade Anführungszeichen",
+        "Gänsefüßchen",
+        "Apostroph",
+        "typography.quotes"
+      ],
+      "it": [
+        "virgolette tipografiche",
+        "caporali",
+        "virgolette dritte",
+        "virgolette alte",
+        "apostrofo",
+        "typography.quotes"
+      ],
+      "el": [
+        "τυπογραφικά εισαγωγικά",
+        "γωνιώδη εισαγωγικά",
+        "ίσια εισαγωγικά",
+        "αγγλικά εισαγωγικά",
+        "απόστροφος",
+        "typography.quotes"
+      ],
+      "ru": [
+        "типографские кавычки",
+        "ёлочки",
+        "прямые кавычки",
+        "лапки",
+        "апостроф",
+        "typography.quotes"
+      ]
+    },
+    "group": "languages",
+    "docs": {
+      "slug": "configuration-language",
+      "heading": {
+        "en": "Quotation marks",
+        "es": "Comillas",
+        "ca": "Cometes",
+        "zh": "引号",
+        "ar": "علامات التنصيص",
+        "ja": "引用符",
+        "pt": "Aspas",
+        "fr": "Guillemets",
+        "de": "Anführungszeichen",
+        "it": "Virgolette",
+        "el": "Εισαγωγικά",
+        "ru": "Кавычки"
+      }
+    },
+    "since": "1.127.0",
+    "detect": {
+      "config": [
+        "typography.quotes"
+      ]
+    }
   }
 }

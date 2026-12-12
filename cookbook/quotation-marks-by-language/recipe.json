@@ -1,0 +1,106 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 242,
+  "status": "published",
+  "chapter": "type",
+  "order": 500,
+  "level": 2,
+  "genres": [
+    "any"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "smart-quotes",
+      "latin-hyphenation"
+    ],
+    "also": [
+      "hyphenation-languages",
+      "word-ties",
+      "localised-labels",
+      "body-typography",
+      "opener-design",
+      "design-elements",
+      "heading-attributes",
+      "page-size",
+      "color-palette",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q276",
+    "Q275"
+  ],
+  "gotchas": [],
+  "explainsWarnings": [
+    "hyphenationFallback"
+  ],
+  "related": [
+    "polish-novel-chapter",
+    "cyrillic-specimen-twelve-languages",
+    "one-page-six-languages",
+    "column-arithmetic-by-country"
+  ],
+  "engine": {
+    "postext": "1.127.0",
+    "postextPdf": "1.127.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": 3,
+    "card": "page",
+    "doc": [0, 4, 5, 9],
+    "sandbox": "first",
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "The dialogue in seven languages and the first card, written for this recipe",
+          "es": "El diálogo en siete idiomas y la primera tarjeta, escritos para esta receta"
+        },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Literata",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Archivo",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}

@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 1,
+  "slug": "quotation-marks-by-language",
+  "sourceHash": "7842b1b9aa4cf79c173e98f55d61ca214a0194b5769b63a1a5b3df830c988e82",
+  "engine": {
+    "postext": "1.127.0",
+    "postextPdf": "1.127.0",
+    "source": "npm"
+  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-12T15:37:59.942Z",
+  "variants": {
+    "en": {
+      "hash8": "ff5c8c35",
+      "vdtHash": "ef7821df789a5ea167b48c2a31c6d376e3d6a7ae",
+      "timings": {
+        "importMs": 681,
+        "fontsMs": 824,
+        "buildMs": 53,
+        "totalMs": 2188,
+        "builds": 10
+      },
+      "specimen": {
+        "trimMm": [
+          105,
+          148
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Literata",
+          "sizePt": 10,
+          "leadingPt": 14
+        },
+        "families": [
+          "Archivo",
+          "Literata"
+        ],
+        "pages": 4,
+        "ownLines": 121
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 54494,
+          "alt": "Opening page 1: “One dialogue, nine sets of quotation marks”."
+        },
+        {
+          "n": 2,
+          "label": "5",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 46946,
+          "alt": "Opening page 5: « Il vous dira “dix minutes”, et ce sera une heure. »."
+        },
+        {
+          "n": 3,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 46006,
+          "alt": "Opening page 6: „Na tablicy jest napis «Opóźniony».”."
+        },
+        {
+          "n": 4,
+          "label": "10",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 52018,
+          "alt": "Opening page 10: »Er sagt ›zehn Minuten‹ und meint eine Stunde.«."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          null,
+          1
+        ],
+        [
+          null,
+          2
+        ],
+        [
+          null,
+          3
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "quotation-marks-by-language.postext",
+        "bytes": 11055,
+        "keep": "first",
+        "pages": 1,
+        "chapters": [
+          {
+            "pages": 1,
+            "hash": "b1d4cbdcab4b53c2",
+            "lines": "f8d5b6f21b80826e"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "decompressWoff2",
+          "prepareFonts",
+          "quotePairsFor",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.paragraphSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].overflow",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.pageNumbering",
+          "page.pageNumbering.startAt",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "typography",
+          "typography.quotes"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "typography"
+        ],
+        "configLeaves": 131,
+        "designElements": 5,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Archivo",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Archivo",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Literata",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Literata",
+            "weight": 500,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "opener-design",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "roman-front-matter",
+          "smart-quotes"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "capture.sandbox keeps build 1 of 4: the bundle is that document alone"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "d7d6efff",
+      "vdtHash": "d806f1126cdfd3469119e4ac7a40bb43c08cfa3c",
+      "timings": {
+        "importMs": 660,
+        "fontsMs": 854,
+        "buildMs": 50,
+        "totalMs": 2255,
+        "builds": 10
+      },
+      "specimen": {
+        "trimMm": [
+          105,
+          148
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Literata",
+          "sizePt": 10,
+          "leadingPt": 14
+        },
+        "families": [
+          "Archivo",
+          "Literata"
+        ],
+        "pages": 4,
+        "ownLines": 121
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 55066,
+          "alt": "Página de apertura 1: «Un diálogo, nueve juegos de comillas»."
+        },
+        {
+          "n": 2,
+          "label": "5",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 46946,
+          "alt": "Página de apertura 5: « Il vous dira “dix minutes”, et ce sera une heure. »."
+        },
+        {
+          "n": 3,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 46006,
+          "alt": "Página de apertura 6: „Na tablicy jest napis «Opóźniony».”."
+        },
+        {
+          "n": 4,
+          "label": "10",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 52018,
+          "alt": "Página de apertura 10: »Er sagt ›zehn Minuten‹ und meint eine Stunde.«."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          null,
+          1
+        ],
+        [
+          null,
+          2
+        ],
+        [
+          null,
+          3
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "quotation-marks-by-language.postext",
+        "bytes": 11057,
+        "keep": "first",
+        "pages": 1,
+        "chapters": [
+          {
+            "pages": 1,
+            "hash": "6ce3cc59402e3d55",
+            "lines": "dca47ee21c4eef9a"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "decompressWoff2",
+          "prepareFonts",
+          "quotePairsFor",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.paragraphSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].overflow",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.pageNumbering",
+          "page.pageNumbering.startAt",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "typography",
+          "typography.quotes"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "typography"
+        ],
+        "configLeaves": 131,
+        "designElements": 5,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Archivo",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Archivo",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Literata",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Literata",
+            "weight": 500,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "opener-design",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "roman-front-matter",
+          "smart-quotes"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "capture.sandbox keeps build 1 of 4: the bundle is that document alone"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}

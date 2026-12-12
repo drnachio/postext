@@ -8674,5 +8674,69 @@
       "ru": "JATS XML"
     },
     "theme": "output"
+  },
+  "Q275": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set a Polish book, with Polish hyphenation, one-letter words off the line end and „…” quotes?",
+      "es": "¿Cómo compongo un libro en polaco, con su separación, sin palabras de una letra a final de línea y con „…”?",
+      "ca": "Com componc un llibre en polonès, amb la seva partició, sense paraules d'una lletra a final de línia i amb „…”?",
+      "zh": "怎样排一本波兰语书，用波兰语断词，不让单字母词留在行末，并用 „…” 引号？",
+      "ar": "كيف أنضّد كتابًا بولنديًا بتقسيمه البولندي، دون كلمات من حرف واحد في آخر السطر، وبعلامات „…”؟",
+      "ja": "ポーランド語の本を、ポーランド語の分綴で、1 文字の語を行末に残さず、„…” の引用符で組むには？",
+      "pt": "Como componho um livro em polonês, com sua hifenização, sem palavras de uma letra no fim da linha e com „…”?",
+      "fr": "Comment composer un livre polonais, avec sa césure, sans mot d’une lettre en fin de ligne et avec „…” ?",
+      "de": "Wie setze ich ein polnisches Buch mit polnischer Trennung, ohne Einbuchstabenwörter am Zeilenende und mit „…”?",
+      "it": "Come compongo un libro polacco, con la sua sillabazione, senza parole di una lettera a fine riga e con „…”?",
+      "el": "Πώς στοιχειοθετώ ένα πολωνικό βιβλίο με πολωνικό συλλαβισμό, χωρίς μονογράμματες λέξεις στο τέλος της γραμμής και με „…”;",
+      "ru": "Как набрать польскую книгу с польскими переносами, без однобуквенных слов в конце строки и с кавычками „…”?"
+    },
+    "index": {
+      "en": "Latin-script languages: patterns and word ties",
+      "es": "Idiomas de alfabeto latino: patrones y palabras unidas",
+      "ca": "Llengües d'alfabet llatí: patrons i paraules unides",
+      "zh": "拉丁字母语言：断词模式与连词",
+      "ar": "اللغات المكتوبة بالحروف اللاتينية: أنماط التقسيم وربط الكلمات",
+      "ja": "ラテン文字の言語：分綴パターンと語の結合",
+      "pt": "Idiomas de alfabeto latino: padrões e palavras unidas",
+      "fr": "Langues en alphabet latin : motifs et mots liés",
+      "de": "Sprachen in lateinischer Schrift: Trennmuster und Wortbindungen",
+      "it": "Lingue in alfabeto latino: pattern e parole legate",
+      "el": "Γλώσσες με λατινικό αλφάβητο: μοτίβα και δεμένες λέξεις",
+      "ru": "Языки на латинице: шаблоны переноса и неразрывные слова"
+    },
+    "theme": "type"
+  },
+  "Q276": {
+    "kind": "how",
+    "text": {
+      "en": "How do I turn the straight quotes of my Markdown into the quotation marks of each language?",
+      "es": "¿Cómo convierto las comillas rectas de mi Markdown en las comillas de cada idioma?",
+      "ca": "Com converteixo les cometes rectes del meu Markdown en les cometes de cada llengua?",
+      "zh": "怎样把 Markdown 里的直引号变成各语言自己的引号？",
+      "ar": "كيف أحوّل علامات التنصيص المستقيمة في Markdown إلى علامات كل لغة؟",
+      "ja": "Markdown の直線の引用符を、言語ごとの引用符にするには？",
+      "pt": "Como transformo as aspas retas do meu Markdown nas aspas de cada idioma?",
+      "fr": "Comment changer les guillemets droits de mon Markdown en guillemets de chaque langue ?",
+      "de": "Wie mache ich aus den geraden Anführungszeichen meines Markdown die Anführungszeichen jeder Sprache?",
+      "it": "Come trasformo le virgolette dritte del mio Markdown nelle virgolette di ogni lingua?",
+      "el": "Πώς μετατρέπω τα ίσια εισαγωγικά του Markdown μου στα εισαγωγικά κάθε γλώσσας;",
+      "ru": "Как превратить прямые кавычки моего Markdown в кавычки каждого языка?"
+    },
+    "index": {
+      "en": "Quotation marks by language",
+      "es": "Comillas según el idioma",
+      "ca": "Cometes segons la llengua",
+      "zh": "按语言设置引号",
+      "ar": "علامات التنصيص بحسب اللغة",
+      "ja": "言語ごとの引用符",
+      "pt": "Aspas conforme o idioma",
+      "fr": "Guillemets selon la langue",
+      "de": "Anführungszeichen nach Sprache",
+      "it": "Virgolette secondo la lingua",
+      "el": "Εισαγωγικά ανά γλώσσα",
+      "ru": "Кавычки по языку"
+    },
+    "theme": "type"
   }
 }

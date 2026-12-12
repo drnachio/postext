@@ -1,0 +1,84 @@
+---
+title: "按波兰规范排一篇波兰中篇小说"
+summary: "显克维奇《灯塔看守人》第三部分排在 125 × 195 mm 的页面上：波兰语断词，行末不留单字母词，直引号排成 „…”。"
+plain: "亨利克·显克维奇的波兰小说《灯塔看守人》的最后一部分，排成一本精装小书：按波兰语断词，短词和后一个词连在一起，用波兰引号。"
+description: "用 Postext 排波兰语《灯塔看守人》：locale 'pl' 断词、composition-pl 约定（连词、typography.quotes）和更高的连词惩罚。"
+question: "怎样排一本波兰语书，用波兰语断词，不让单字母词留在行末，并用 „…” 引号？"
+aliases: ["波兰语", "polski", "显克维奇", "Latarnik", "灯塔看守人", "Pan Tadeusz", "zawieszki", "cudzysłów", "单字母词", "locale pl"]
+---
+
+## 成品一览
+
+亨利克·显克维奇《灯塔看守人》（*Latarnik*）第三部分全文，排在 125 × 195 mm 的口袋本页面上：Poltawski Nowy 10.4 pt，行距 14.2 pt，每页 30 行，行长 85 mm，每行约五十个字母，因此断词频繁。断词按波兰语模式，*a*、*i*、*o*、*u*、*w*、*z* 都不留在行末；Markdown 里所有直引号都印成 „…”。斯卡文斯基高声朗读《塔杜施先生》的开头几行，诗句用正体、缩进排出。书前是 Brygada 1918 和深红色的书名页，背面是用版本语言写的文本说明。
+
+## 做法
+
+### 1 · 指定语言并应用波兰约定
+
+代码见上面的[简短回答](#简短回答)。`locale: 'pl'` 选用 postext 1.127 起内置的波兰语模式，断点两侧至少各留两个字母。`compositionConventionFor('pl')` 就是 Sandbox 里的 *composition-pl* 约定：`wordTies: 'avoid'` 和 `typography: { quotes: 'auto' }`。`applyDesign` 把它加到书上，并把它没有提到的排版规则恢复为默认值，所以自定的惩罚要写在设计里。连词是代价而不是禁令：用默认值时，这个行长里仍有两行以 *i* 结尾。参见[断词与语言](/zh/docs/configuration-language)。
+
+### 2 · 直接输入直引号
+
+```md
+A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
+
+> "Litwo, ojczyzno moja! ty jesteś jak zdrowie!\
+> Ile cię trzeba cenić, ten tylko się dowie,
+```
+
+引号在读入文本时设定，所以画布、PDF、HTML 和 EPUB 印出同样的 „…”，源文件保留键盘上的 `"`。诗句是引文块，每行末强制换行，用 `bodyText.blockquote` 设为正体、缩进 1 em，最长的一行也能排进行长。
+
+### 3 · 采用口袋本页面
+
+<Excerpt region="page" />
+
+三十行 14.2 pt 构成版心，下边距是剩下的部分。对两端对齐、词又长的波兰语来说，85 mm 偏窄：词距可以拉到字体自身的 1.7 倍，之后才用字距补足。
+
+### 4 · 以部分开篇
+
+<Excerpt region="opener" />
+
+小说分为 I、II、III 三部分；这段节选从 III 开始，排在奇数页，上面是取自元数据的小说标题。
+
+### 5 · 排页眉
+
+<Excerpt region="heads" />
+
+偶数页眉排作者，奇数页眉排标题，用 Brygada 加字距的大写字母。`pages: 'body'` 让开篇页不排页眉，页码放在页脚。
+
+### 6 · 印书名页和说明
+
+<Excerpt region="front" />
+
+说明用版本的语言写：容器上的 `lang=en` 让它在波兰语书里按英语模式断词。说明里的引号直接输入弯引号，因为引号跟随文档的语言，而不是段落的语言。
+
+## 变化
+
+### 手写规则
+
+约定只有两项设置，直接写进书里就不需要 `applyDesign`：
+
+```diff
+-const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
+-  kitFonts(FONTS));
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.typography = { quotes: 'auto' };
++const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
+```
+
+### 排一本捷克语书
+
+捷克语同样把单字母词与后词相连，引号用 „…“。它的断词模式是 GPL 许可，不随引擎提供，所以要关闭断词。<RecipeLink slug="quotation-marks-by-language">按语言设置引号</RecipeLink>排出了其他语言。
+
+```diff
+-const LOCALE = 'pl';
++const LOCALE = 'cs'; // ties k s v z o u a i, quotes „…“ and ‚…‘
+-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
++  hyphenation: { enabled: false }, // no Czech patterns ship: they are GPL
+```
+
+## 常见问题
+
+- 引号跟随文档的 `locale`。标了 `lang=en` 的段落仍然使用波兰的 „…”：像说明那样直接输入弯引号。
+- 断词模式依据现代波兰语。1883 年的拼写（*karyery*、*pensyi*、*zcicha*）按模式的理解断开，校样时要检查。

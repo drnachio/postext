@@ -1,0 +1,76 @@
+---
+title: "Quotation marks by language"
+summary: "One dialogue typed with straight quotes, set as nine A6 cards in seven languages, each printing its own marks, with one German pair of the publisher's choice."
+plain: "The same short conversation in English, German, French, Polish, Swedish, Danish and Czech. It was typed with the keyboard's plain quotation marks, and each card prints the marks its readers expect."
+description: "typography.quotes 'auto' in Postext: straight quotes become each locale's primary and secondary marks, a custom pair, and the hyphenationFallback warning."
+question: "How do I turn straight quotes into the quotation marks of each language, or into marks of my own?"
+aliases: ["smart quotes", "curly quotes", "typography.quotes", "quotePairsFor", "guillemets", "Gänsefüßchen", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## What you'll build
+
+Nine A6 cards, one dialogue on a station platform: a traveller asks about her train, and a guard says the driver will promise ten minutes. The Markdown types every mark with `"` and `'`, and each card prints its language's pair: “…” and ‘…’ in American English, the same pairs swapped in British, „…“ in German and Czech, « … » with narrow spaces in French, „…” with «…» inside in Polish, ”…” in Swedish, »…« in Danish. A band at the head of each card quotes one line large, in the same marks. The last card sets the German text in »…« and ›…‹, a pair given in the config. Above the cards, a desk lists what each document asked for, the pairs it got, and the warnings it raised: the Czech card raises `hyphenationFallback`.
+
+## Method
+
+### 1 · Give each card a locale
+
+The code is [the short answer](#the-short-answer) above. `typography.quotes: 'auto'` reads each straight mark from its context: an opening mark after a space or a dash, a closing one after a letter or a full stop, the secondary pair inside the primary, and an apostrophe between two letters. `quotePairsFor(locale)` returns the pairs it uses. A pair of your own is `{ primary, secondary, spaceInside }`, with `spaceInside` `'none'`, `'thin'` or `'nbsp'`. See [Hyphenation and language](/en/docs/configuration-language).
+
+### 2 · Type the dialogue straight
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+The marks are converted where the text is read, so headings, `{titleText}`, captions, notes, the PDF, the HTML and the EPUB all get the same characters. Code spans keep the straight marks: the first card prints `"` and `'` as typed.
+
+### 3 · Quote one line on a band
+
+<Excerpt region="band" />
+
+`{attr.name}` and `{attr.tag}` are attributes written on the heading; they print as typed. The quoted line is the heading's own text.
+
+### 4 · Build one document per language
+
+<Excerpt region="build" />
+
+`prepareFonts` loads every face the nine documents need, so each `buildDocument` after it is synchronous. Each card's page numbering starts where the previous one ended.
+
+### 5 · List what each card got
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` holds the warnings about the text. A Czech, Hungarian, Latvian or Romanian document with hyphenation on gets one `hyphenationFallback` that names the patterns actually used.
+
+## Variations
+
+### Set a whole book in one language
+
+A book in a single language takes one build with `quotes: 'auto'`:
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### Turn hyphenation off for Czech
+
+A justified Czech book should not be divided by English patterns. Turn hyphenation off and the warning goes:
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">A Polish novella set by Polish rules</RecipeLink> sets a whole book in Polish, with its patterns.
+
+## Pitfalls
+
+- The marks follow the document's `locale`, not a passage's `lang`: a German quotation inside an English book prints “…”. Type the marks of such a passage curly.
+- `quotes` is off by default: a document without it prints the straight marks as typed.
+- An apostrophe that opens a word (*'tis*, *'n'*) reads as an opening single quote: type ’ for it.

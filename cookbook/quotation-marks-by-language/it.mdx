@@ -1,0 +1,76 @@
+---
+title: "Virgolette secondo la lingua"
+summary: "Un dialogo scritto con virgolette dritte, composto su nove schede A6 in sette lingue, ognuna con le sue virgolette, più una coppia tedesca scelta dall'editore."
+plain: "La stessa breve conversazione in inglese, tedesco, francese, polacco, svedese, danese e ceco. È stata scritta con le virgolette dritte della tastiera, e ogni scheda stampa quelle che i suoi lettori si aspettano."
+description: "typography.quotes 'auto' in Postext: le virgolette dritte diventano quelle di ogni locale, una coppia personalizzata e l'avviso hyphenationFallback."
+question: "Come trasformo le virgolette dritte in quelle di ogni lingua, o in virgolette mie?"
+aliases: ["virgolette tipografiche", "caporali", "typography.quotes", "quotePairsFor", "guillemets", "Gänsefüßchen", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## Che cosa comporrai
+
+Nove schede A6, un dialogo sul marciapiede di una stazione: una viaggiatrice chiede del suo treno e il controllore le dice che il macchinista prometterà dieci minuti. Il Markdown scrive ogni virgoletta con `"` e `'`, e ogni scheda stampa la coppia della sua lingua: “…” e ‘…’ nell'inglese americano, le stesse coppie scambiate nel britannico, „…“ in tedesco e in ceco, « … » con spazi fini in francese, „…” con «…» dentro in polacco, ”…” in svedese e »…« in danese. Una fascia in testa a ogni scheda cita una frase in grande, con le stesse virgolette. L'ultima scheda compone il testo tedesco con »…« e ›…‹, una coppia data nella configurazione. Sopra le schede, una tabella mostra che cosa ha chiesto ogni documento, le coppie ottenute e i suoi avvisi: la scheda ceca dà `hyphenationFallback`.
+
+## Preparazione
+
+### 1 · Dai a ogni scheda il suo locale
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `typography.quotes: 'auto'` legge ogni virgoletta dritta dal contesto: di apertura dopo uno spazio o una lineetta, di chiusura dopo una lettera o un punto, la coppia secondaria dentro la primaria, e un apostrofo fra due lettere. `quotePairsFor(locale)` restituisce le coppie usate. Una coppia tua è `{ primary, secondary, spaceInside }`, con `spaceInside` a `'none'`, `'thin'` o `'nbsp'`. Vedi [Sillabazione e lingua](/it/docs/configuration-language).
+
+### 2 · Scrivi il dialogo con virgolette dritte
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+Le virgolette si convertono mentre il testo viene letto, quindi titoli, `{titleText}`, didascalie, note, PDF, HTML ed EPUB ricevono gli stessi caratteri. Il codice in linea conserva le dritte: la prima scheda stampa `"` e `'` come scritti.
+
+### 3 · Cita una frase su una fascia
+
+<Excerpt region="band" />
+
+`{attr.name}` e `{attr.tag}` sono attributi scritti sul titolo e si stampano così come sono. La frase citata è il testo stesso del titolo.
+
+### 4 · Costruisci un documento per lingua
+
+<Excerpt region="build" />
+
+`prepareFonts` carica tutti i caratteri che servono ai nove documenti, quindi ogni `buildDocument` successivo è sincrono. La numerazione di ogni scheda riprende da dove finisce la precedente.
+
+### 5 · Mostra che cosa ha ricevuto ogni scheda
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` raccoglie gli avvisi sul testo. Un documento ceco, ungherese, lettone o rumeno con la sillabazione attiva riceve un `hyphenationFallback` che nomina i pattern usati davvero.
+
+## Varianti
+
+### Componi un intero libro in una lingua
+
+Un libro in una sola lingua richiede una sola costruzione con `quotes: 'auto'`:
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### Disattiva la sillabazione in ceco
+
+Un libro ceco giustificato non va diviso con i pattern inglesi. Disattiva la sillabazione e l'avviso sparisce:
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">Un racconto polacco composto con le regole polacche</RecipeLink> compone un intero libro in polacco, con i suoi pattern.
+
+## Errori frequenti
+
+- Le virgolette seguono il `locale` del documento, non il `lang` di un passo: una citazione tedesca in un libro inglese esce con “…”. Digita già tipografiche le virgolette di quel passo.
+- `quotes` è spento di default: un documento che non lo imposta stampa le virgolette dritte come scritte.
+- Un apostrofo a inizio parola (*'tis*, *'n'*) viene letto come virgoletta semplice di apertura: digita ’ al suo posto.

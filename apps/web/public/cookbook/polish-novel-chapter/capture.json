@@ -1,0 +1,712 @@
+{
+  "schemaVersion": 1,
+  "slug": "polish-novel-chapter",
+  "sourceHash": "61fc70cc0767d7bfe6b360b9225943c2848e646f59844c79f9e22c9627fc400e",
+  "engine": {
+    "postext": "1.127.0",
+    "postextPdf": "1.127.0",
+    "source": "npm"
+  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-12T15:37:32.034Z",
+  "variants": {
+    "en": {
+      "hash8": "cbc5cf52",
+      "vdtHash": "8dca90922db0678010454be7d710050ed5eccc5f",
+      "timings": {
+        "importMs": 17727,
+        "fontsMs": 28,
+        "buildMs": 73,
+        "totalMs": 21134,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          125,
+          195
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Poltawski Nowy",
+          "sizePt": 10.4,
+          "leadingPt": 14.2
+        },
+        "families": [
+          "Brygada 1918",
+          "Poltawski Nowy"
+        ],
+        "pages": 9,
+        "ownLines": 143
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1560,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 11612,
+          "alt": "Opening page 1: Latarnik."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1560,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 47070,
+          "alt": "Opening page 2: A note on the text."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1560,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 110594,
+          "alt": "Opening page 3: III."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1560,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 159464,
+          "alt": "Page 4."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1560,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 147136,
+          "alt": "Page 5."
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "body",
+          "w": 1000,
+          "h": 1560,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 155326,
+          "alt": "Page 7."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          null,
+          5
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "polish-novel-chapter.postext",
+        "bytes": 40072,
+        "folio": "38bba07e",
+        "chapters": [
+          {
+            "pages": 9,
+            "hash": "6cb6346c6638b674",
+            "lines": "eaa46325bacff511"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "applyDesign",
+          "buildDocumentWithFonts",
+          "compositionConventionDesign",
+          "compositionConventionFor",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.blockquote",
+          "bodyText.blockquote.color",
+          "bodyText.blockquote.firstLineIndent",
+          "bodyText.blockquote.indent",
+          "bodyText.blockquote.italic",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.wordTiePenalty",
+          "bodyText.wordTies",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footer.elements[].textTransform",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "typography",
+          "typography.quotes"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "typography"
+        ],
+        "configLeaves": 298,
+        "designElements": 15,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Brygada 1918",
+            "weight": 500,
+            "style": "normal"
+          },
+          {
+            "family": "Brygada 1918",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Poltawski Nowy",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Poltawski Nowy",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "section-running-heads",
+          "smart-quotes",
+          "word-ties"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 1,
+          "share": 0.0062,
+          "worst": 1.88
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 5 −5‰ “Skawińskiemu zbrakło głosu. Litery poczęły mu sk…”"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "fc265906",
+      "vdtHash": "d754213c09fe982b24c9461a31b36362ccb2484c",
+      "timings": {
+        "importMs": 17726,
+        "fontsMs": 27,
+        "buildMs": 71,
+        "totalMs": 21119,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          125,
+          195
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Poltawski Nowy",
+          "sizePt": 10.4,
+          "leadingPt": 14.2
+        },
+        "families": [
+          "Brygada 1918",
+          "Poltawski Nowy"
+        ],
+        "pages": 9,
+        "ownLines": 143
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1560,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 11612,
+          "alt": "Página de apertura 1: Latarnik."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1560,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 48478,
+          "alt": "Página de apertura 2: Nota sobre el texto."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1560,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 110594,
+          "alt": "Página de apertura 3: III."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1560,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 159464,
+          "alt": "Página 4."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1560,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 147136,
+          "alt": "Página 5."
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "body",
+          "w": 1000,
+          "h": 1560,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 155326,
+          "alt": "Página 7."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          null,
+          5
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "polish-novel-chapter.postext",
+        "bytes": 40078,
+        "folio": "38bba07e",
+        "chapters": [
+          {
+            "pages": 9,
+            "hash": "b3eb2ab1099e8cbb",
+            "lines": "c3e7d37c9b3495c6"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "applyDesign",
+          "buildDocumentWithFonts",
+          "compositionConventionDesign",
+          "compositionConventionFor",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.blockquote",
+          "bodyText.blockquote.color",
+          "bodyText.blockquote.firstLineIndent",
+          "bodyText.blockquote.indent",
+          "bodyText.blockquote.italic",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.wordTiePenalty",
+          "bodyText.wordTies",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footer.elements[].textTransform",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "typography",
+          "typography.quotes"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "typography"
+        ],
+        "configLeaves": 298,
+        "designElements": 15,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Brygada 1918",
+            "weight": 500,
+            "style": "normal"
+          },
+          {
+            "family": "Brygada 1918",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Poltawski Nowy",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Poltawski Nowy",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "section-running-heads",
+          "smart-quotes",
+          "word-ties"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 1,
+          "share": 0.0062,
+          "worst": 1.88
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 5 −5‰ “Skawińskiemu zbrakło głosu. Litery poczęły mu sk…”"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}

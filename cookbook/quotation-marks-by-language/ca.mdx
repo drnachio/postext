@@ -1,0 +1,76 @@
+---
+title: "Cometes segons la llengua"
+summary: "Un diàleg escrit amb cometes rectes, compost en nou targetes A6 en set llengües, cadascuna amb les seves cometes, i un parell alemany triat per l'editorial."
+plain: "La mateixa conversa breu en anglès, alemany, francès, polonès, suec, danès i txec. Es va escriure amb les cometes rectes del teclat, i cada targeta imprimeix les que esperen els seus lectors."
+description: "typography.quotes 'auto' a Postext: les cometes rectes passen a les primàries i secundàries de cada locale, un parell propi i l'avís hyphenationFallback."
+question: "Com converteixo les cometes rectes en les de cada llengua, o en unes de pròpies?"
+aliases: ["cometes tipogràfiques", "cometes baixes", "typography.quotes", "quotePairsFor", "guillemets", "Gänsefüßchen", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## Què compondràs
+
+Nou targetes A6 amb un diàleg a l'andana: una viatgera pregunta pel seu tren i el revisor li diu que el maquinista li prometrà deu minuts. El Markdown escriu totes les cometes amb `"` i `'`, i cada targeta imprimeix les de la seva llengua: “…” i ‘…’ en anglès dels Estats Units, els mateixos parells a l'inrevés en britànic, „…“ en alemany i txec, « … » amb espais fins en francès, „…” amb «…» a dins en polonès, ”…” en suec i »…« en danès. Una banda al capdamunt de cada targeta cita una frase en gran, amb les mateixes cometes. L'última targeta compon el text alemany amb »…« i ›…‹, un parell donat a la configuració. Damunt les targetes, una taula mostra què ha demanat cada document, quins parells ha obtingut i quins avisos dona: la targeta txeca dona `hyphenationFallback`.
+
+## Elaboració
+
+### 1 · Dona a cada targeta el seu locale
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `typography.quotes: 'auto'` llegeix cada cometa recta pel context: d'obertura després d'un espai o d'un guió, de tancament després d'una lletra o d'un punt, el parell secundari dins del primari i un apòstrof entre dues lletres. `quotePairsFor(locale)` retorna els parells que fa servir. Un parell propi és `{ primary, secondary, spaceInside }`, amb `spaceInside` a `'none'`, `'thin'` o `'nbsp'`. Consulta [Partició de mots i llengua](/ca/docs/configuration-language).
+
+### 2 · Escriu el diàleg amb cometes rectes
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+Les cometes es converteixen en llegir el text, així que els títols, `{titleText}`, els peus, les notes, el PDF, l'HTML i l'EPUB reben els mateixos caràcters. El codi en línia conserva les rectes: la primera targeta imprimeix `"` i `'` tal qual.
+
+### 3 · Cita una frase en una banda
+
+<Excerpt region="band" />
+
+`{attr.name}` i `{attr.tag}` són atributs escrits al títol i surten tal com s'escriuen. La frase citada és el text del mateix títol.
+
+### 4 · Construeix un document per llengua
+
+<Excerpt region="build" />
+
+`prepareFonts` carrega totes les fonts que necessiten els nou documents, així que cada `buildDocument` posterior és síncron. La numeració de cada targeta comença on va acabar l'anterior.
+
+### 5 · Mostra què ha rebut cada targeta
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` aplega els avisos sobre el text. Un document txec, hongarès, letó o romanès amb la partició activada rep un `hyphenationFallback` que anomena els patrons que s'han fet servir de debò.
+
+## Variants
+
+### Compon un llibre sencer en una llengua
+
+Un llibre en una sola llengua porta una sola construcció amb `quotes: 'auto'`:
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### Apaga la partició en txec
+
+Un llibre txec justificat no s'ha de partir amb patrons anglesos. Apaga la partició i l'avís desapareix:
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">Una novel·la curta polonesa amb les regles poloneses</RecipeLink> compon un llibre sencer en polonès, amb els seus patrons.
+
+## Errors freqüents
+
+- Les cometes segueixen el `locale` del document, no el `lang` d'un passatge: una cita alemanya dins un llibre anglès surt amb “…”. Escriu ja tipogràfiques les cometes d'aquest passatge.
+- `quotes` ve apagat: un document sense aquest ajust imprimeix les cometes rectes tal qual.
+- Un apòstrof que obre paraula (*'tis*, *'n'*) es llegeix com a cometa simple d'obertura: escriu-hi ’.

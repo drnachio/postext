@@ -1,0 +1,76 @@
+---
+title: "Aspas conforme o idioma"
+summary: "Um diálogo digitado com aspas retas, composto em nove cartões A6 em sete idiomas, cada um com suas aspas, mais um par alemão escolhido pela editora."
+plain: "A mesma conversa curta em inglês, alemão, francês, polonês, sueco, dinamarquês e tcheco. Foi digitada com as aspas retas do teclado, e cada cartão imprime as que seus leitores esperam."
+description: "typography.quotes 'auto' no Postext: as aspas retas viram as primárias e secundárias de cada locale, um par próprio e o aviso hyphenationFallback."
+question: "Como transformo aspas retas nas aspas de cada idioma, ou em aspas minhas?"
+aliases: ["aspas tipográficas", "aspas angulares", "typography.quotes", "quotePairsFor", "guillemets", "Gänsefüßchen", "„…“", "«…»", "»…«", "cudzysłów", "uvozovky", "hyphenationFallback"]
+---
+
+## O que você vai compor
+
+Nove cartões A6 com um diálogo na plataforma: uma viajante pergunta pelo trem e o fiscal diz que o maquinista vai prometer dez minutos. O Markdown digita todas as aspas com `"` e `'`, e cada cartão imprime as do seu idioma: “…” e ‘…’ no inglês americano, os mesmos pares invertidos no britânico, „…“ em alemão e tcheco, « … » com espaços finos em francês, „…” com «…» dentro em polonês, ”…” em sueco e »…« em dinamarquês. Uma faixa no alto de cada cartão cita uma frase em tamanho grande, com as mesmas aspas. O último cartão compõe o texto alemão com »…« e ›…‹, um par dado na configuração. Acima dos cartões, uma tabela mostra o que cada documento pediu, os pares que recebeu e seus avisos: o cartão tcheco dá `hyphenationFallback`.
+
+## Preparo
+
+### 1 · Dê a cada cartão seu locale
+
+O código é [a resposta curta](#a-resposta-curta) acima. `typography.quotes: 'auto'` lê cada aspa reta pelo contexto: de abertura depois de um espaço ou travessão, de fechamento depois de uma letra ou ponto, o par secundário dentro do primário e um apóstrofo entre duas letras. `quotePairsFor(locale)` devolve os pares usados. Um par seu é `{ primary, secondary, spaceInside }`, com `spaceInside` em `'none'`, `'thin'` ou `'nbsp'`. Veja [Hifenização e idioma](/pt/docs/configuration-language).
+
+### 2 · Digite o diálogo com aspas retas
+
+```md
+# "He'll tell you 'ten minutes' and mean an hour." {name="English" tag="en-US"}
+
+"It is," said the guard, "but the board says 'Delayed' and the driver isn't here yet."
+```
+
+As aspas são convertidas na leitura do texto, então títulos, `{titleText}`, legendas, notas, PDF, HTML e EPUB recebem os mesmos caracteres. O código em linha mantém as retas: o primeiro cartão imprime `"` e `'` como digitados.
+
+### 3 · Cite uma frase numa faixa
+
+<Excerpt region="band" />
+
+`{attr.name}` e `{attr.tag}` são atributos escritos no título e saem como foram digitados. A frase citada é o texto do próprio título.
+
+### 4 · Construa um documento por idioma
+
+<Excerpt region="build" />
+
+`prepareFonts` carrega todas as fontes que os nove documentos usam, então cada `buildDocument` seguinte é síncrono. A numeração de cada cartão começa onde a do anterior terminou.
+
+### 5 · Mostre o que cada cartão recebeu
+
+<Excerpt region="desk" />
+
+`doc.contentWarnings` reúne os avisos sobre o texto. Um documento tcheco, húngaro, letão ou romeno com hifenização ligada recebe um `hyphenationFallback` que nomeia os padrões de fato usados.
+
+## Variações
+
+### Componha um livro inteiro num idioma
+
+Um livro num só idioma leva uma só construção com `quotes: 'auto'`:
+
+```diff
+-const docs = [first, ...CARDS].map((card, i) =>
+-  buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));
++const book = buildDocument({ markdown: texts[2] }, // the German card
++  cardConfig({ locale: 'de' }, 1)); // a German book: „…“ and ‚…‘ throughout
+```
+
+### Desligue a hifenização em tcheco
+
+Um livro tcheco justificado não deve ser dividido por padrões ingleses. Desligue a hifenização e o aviso some:
+
+```diff
+     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: pt(5),
++    hyphenation: { enabled: card.locale !== 'cs' }, // no Czech patterns ship (GPL)
+```
+
+<RecipeLink slug="polish-novel-chapter">Uma novela polonesa composta pelas regras polonesas</RecipeLink> compõe um livro inteiro em polonês, com seus padrões.
+
+## Erros comuns
+
+- As aspas seguem o `locale` do documento, não o `lang` de um trecho: uma citação alemã num livro inglês sai com “…”. Digite já curvas as aspas desse trecho.
+- `quotes` vem desligado: um documento sem ele imprime as aspas retas como digitadas.
+- Um apóstrofo no início da palavra (*'tis*, *'n'*) é lido como aspa simples de abertura: digite ’ no lugar.
