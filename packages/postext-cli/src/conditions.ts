@@ -50,3 +50,12 @@ export function withCommandOutput(config: PostextConfig, command: string): Poste
   if (!output || !config.conditions || config.conditions.output !== undefined) return config;
   return { ...config, conditions: { ...config.conditions, output } };
 }
+
+const WORD_VARIANTS = new Set(['semantic', 'formatted', 'facsimile']);
+
+/** `--variant` as a version of the book: not when it is one of `postext
+ *  docx`'s Word variants that the book does not also declare. */
+export function bookVariant(variant: string | undefined, config: PostextConfig): string | undefined {
+  if (variant === undefined || !WORD_VARIANTS.has(variant)) return variant;
+  return config.conditions?.variants?.[variant] ? variant : undefined;
+}
