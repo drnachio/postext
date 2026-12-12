@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   pdfConformanceTargets, pdfConformanceIssues, settledConformance, conformanceNeedsTags, pdfAAllowsAttachments,
-  resolvePdfGenerationConfig, stripPdfGenerationDefaults, collectConfigWarnings,
+  resolvePdfGenerationConfig, stripPdfGenerationDefaults, collectConfigWarnings, formulaMathMLMode,
 } from '../../index.js';
 
 // #1962: what pdfGeneration.conformance asks of the PDF.
@@ -72,5 +72,30 @@ describe('PDF conformance targets', () => {
   it('reports a conflict as a config warning', () => {
     const warnings = collectConfigWarnings({ pdfGeneration: { conformance: ['pdfa-4', 'pdfua-1'] } }).filter((w) => w.kind === 'pdfConformanceConflict');
     expect(warnings).toEqual([{ kind: 'pdfConformanceConflict', path: 'pdfGeneration.conformance', value: 'pdfa-4', used: 'pdfua-1', suggestion: 'pdfA4WithUa1' }]);
+  });
+
+  it('places the formulas\' MathML only in a PDF/UA-2 file (#1976)', () => {
+    const ua2 = pdfConformanceTargets(['pdfua-2']);
+    const ua2a4 = pdfConformanceTargets(['pdfa-4', 'pdfua-2']);
+    const ua2a4f = pdfConformanceTargets(['pdfa-4f', 'pdfua-2']);
+    expect(formulaMathMLMode({}, ua2)).toBe('associated');
+    expect(formulaMathMLMode({}, ua2a4)).toBe('none');
+    expect(formulaMathMLMode({}, ua2a4f)).toBe('associated');
+    expect(formulaMathMLMode({ formulaMathML: 'structure' }, ua2a4)).toBe('structure');
+    expect(formulaMathMLMode({ formulaMathML: 'associated' }, ua2a4)).toBe('structure');
+    expect(formulaMathMLMode({ formulaMathML: 'none' }, ua2)).toBe('none');
+    expect(formulaMathMLMode({ formulaMathML: 'structure' }, pdfConformanceTargets(['pdfua-1']))).toBe('none');
+    expect(pdfConformanceIssues({ conformance: ['pdfua-1'], formulaMathML: 'structure' }, 'none')).toEqual([{ problem: 'mathmlWithoutUa2', value: 'structure' }]);
+    expect(pdfConformanceIssues({ formulaMathML: 'associated' }, 'none')).toEqual([{ problem: 'mathmlWithoutUa2', value: 'associated' }]);
+    // PDF/UA-2 dropped for PDF/X: the MathML has no place either.
+    expect(pdfConformanceIssues({ conformance: ['pdfua-2'], formulaMathML: 'structure' }, 'pdfx4').map((i) => i.problem)).toEqual(['pdfUa2WithPdfX', 'mathmlWithoutUa2']);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-4', 'pdfua-2'], formulaMathML: 'associated' }, 'none')).toEqual([{ problem: 'mathmlFileWithPdfA4', value: 'associated' }]);
+    expect(pdfConformanceIssues({ conformance: ['pdfua-1'], formulaMathML: 'auto' }, 'none')).toEqual([]);
+    expect(pdfConformanceIssues({ formulaMathML: 'none' }, 'none')).toEqual([]);
+    expect(resolvePdfGenerationConfig({}).formulaMathML).toBe('auto');
+    expect(stripPdfGenerationDefaults({ formulaMathML: 'auto' })).toBeUndefined();
+    expect(stripPdfGenerationDefaults({ formulaMathML: 'structure' })).toEqual({ formulaMathML: 'structure' });
+    const warnings = collectConfigWarnings({ pdfGeneration: { conformance: ['pdfua-1'], formulaMathML: 'structure' } }).filter((w) => w.kind === 'pdfConformanceConflict');
+    expect(warnings).toEqual([{ kind: 'pdfConformanceConflict', path: 'pdfGeneration.formulaMathML', value: 'structure', used: 'none', suggestion: 'mathmlWithoutUa2' }]);
   });
 });

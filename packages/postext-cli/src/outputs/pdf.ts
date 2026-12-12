@@ -46,6 +46,9 @@ export async function pdfOptions(book: Book, fonts: FontSet, opts: Options, repo
   // over them; the files a PDF/A-3 or 4f copy attaches.
   const conformance = cliConformance(book.config.pdfGeneration?.conformance, opts);
   if (conformance) options.conformance = conformance;
+  // Where a PDF/UA-2 file carries the formulas' MathML (#1976).
+  const formulaMathML = opts.choice('formula-mathml', ['auto', 'associated', 'structure', 'none'] as const);
+  if (formulaMathML) options.formulaMathML = formulaMathML;
   options.archiveSources = {
     markdown: book.chapters.map((c, i) => ({ name: c.file ? basename(c.file) : `chapter-${i + 1}.md`, text: c.markdown })),
     config: stripConfigDefaults(book.config),

@@ -638,7 +638,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 Une formule est dessinée sous forme de tracés vectoriels, qu’un lecteur d’écran ne sait pas lire. Postext donne à chaque formule une lecture propre dans chaque sortie :
 
-- **PDF.** Un PDF balisé (par défaut, `accessible: true`) enveloppe chaque formule dans un élément `Formula` dont le `/Alt` porte son TeX, ou sa forme parlée avec `altText: 'speech'`.
+- **PDF.** Un PDF balisé (par défaut, `accessible: true`) enveloppe chaque formule dans un élément `Formula` dont le `/Alt` porte son TeX, ou sa forme parlée avec `altText: 'speech'`. Un fichier PDF/UA-2 porte aussi le MathML de la formule, en fichier associé ou en éléments de structure MathML (`pdfGeneration.formulaMathML`, voir [PDF d’archivage](/fr/docs/configuration-pdf-output#pdf-darchivage-pdfa)).
 - **HTML et EPUB.** Avec la valeur par défaut `output: 'mathml+svg'`, le dessin est masqué aux technologies d’assistance et le MathML de la formule est écrit à côté, invisible à l’écran : les lecteurs d’écran le lisent, les plages braille l’affichent en Nemeth ou en UEB, et le lecteur peut le parcourir pas à pas. Ce MathML relève de MathML Core (ce que dessinent Chrome, Firefox et Safari) et porte le TeX dans une annotation `application/x-tex`. Le paquet EPUB déclare les fonctionnalités d’accessibilité `MathML` et `latex` ; `describedMath` s’y ajoute lorsque les formules sont nommées par la parole ou dessinées seules.
 - **Texte alternatif.** `altText: 'speech'` nomme les formules par la parole en 13 langues (anglais, espagnol, catalan, français, allemand, italien, danois, norvégien bokmål et nynorsk, suédois, afrikaans, hindi et coréen). Dans une autre langue, le TeX est conservé et les avertissements le signalent.
 

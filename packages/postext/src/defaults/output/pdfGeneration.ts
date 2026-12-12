@@ -13,6 +13,7 @@ export const DEFAULT_PDF_GENERATION_CONFIG: ResolvedPdfGenerationConfig = {
   baselineGrid: true,
   conformance: [],
   archive: { onConflict: 'fix', attach: [] },
+  formulaMathML: 'auto',
 };
 
 /** `pdfGeneration.archive` with its defaults filled in. */
@@ -37,6 +38,7 @@ export function resolvePdfGenerationConfig(
     ...(partial.forms && Object.keys(partial.forms).length > 0 ? { forms: { ...partial.forms } } : {}),
     conformance: [...new Set(partial.conformance ?? [])],
     archive: resolvePdfArchiveConfig(partial.archive),
+    formulaMathML: partial.formulaMathML ?? DEFAULT_PDF_GENERATION_CONFIG.formulaMathML,
   };
 }
 
@@ -103,6 +105,10 @@ export function stripPdfGenerationDefaults(
   if (cfg.archive?.attach && cfg.archive.attach.length > 0) archive.attach = [...cfg.archive.attach];
   if (Object.keys(archive).length > 0) {
     result.archive = archive;
+    hasOverride = true;
+  }
+  if (cfg.formulaMathML !== undefined && cfg.formulaMathML !== DEFAULT_PDF_GENERATION_CONFIG.formulaMathML) {
+    result.formulaMathML = cfg.formulaMathML;
     hasOverride = true;
   }
   const forms = stripPdfFormsDefaults(cfg.forms);

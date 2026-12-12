@@ -7,7 +7,10 @@ import type { CompiledBook, CompileProgress, CompileRequest } from './compileBoo
 export interface CompileAsk {
   type: 'ask';
   id: number;
-  question: { kind: 'rasterize'; svgText: string; widthPx: number; heightPx: number };
+  question:
+    | { kind: 'rasterize'; svgText: string; widthPx: number; heightPx: number }
+    /** A placed PDF a PDF/A file cannot take as it is (#1997). */
+    | { kind: 'rasterizePdf'; bytes: Uint8Array; widthPx: number; heightPx: number };
 }
 
 /** Page to worker. */

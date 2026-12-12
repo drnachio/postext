@@ -17,6 +17,7 @@
 import { PDFArray, PDFDict, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString, type PDFDocument } from 'pdf-lib';
 import { srgbProfileBytes, pdfAAllowsAttachments, type PdfConformanceTargets } from 'postext';
 import type { PrintColorMode } from '../print/colorMode.js';
+import { listEmbeddedFiles } from '../pdf-backend/structure/pdf2.js';
 import { seededBytes } from '../print/pdfx.js';
 import { buildXmp, xmpDate, type XmpPrism } from './xmp.js';
 
@@ -189,14 +190,8 @@ function attachFiles(pdfDoc: PDFDocument, files: readonly PdfAttachment[], date:
     af.push(spec);
     names.push([file.name, spec]);
   }
-  names.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const tree = context.obj({ Names: names.flatMap(([n, ref]) => [PDFHexString.fromText(n), ref]) });
-  let nameDict = pdfDoc.catalog.lookupMaybe(PDFName.of('Names'), PDFDict);
-  if (!nameDict) {
-    nameDict = context.obj({}) as PDFDict;
-    pdfDoc.catalog.set(PDFName.of('Names'), nameDict);
-  }
-  nameDict.set(PDFName.of('EmbeddedFiles'), context.register(tree));
+  // Merged into a tree already written (a formula's MathML files, #1976).
+  listEmbeddedFiles(pdfDoc, names);
   pdfDoc.catalog.set(PDFName.of('AF'), af);
 }
 

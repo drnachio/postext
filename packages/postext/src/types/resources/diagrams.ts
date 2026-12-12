@@ -1,7 +1,11 @@
 import type { ColorValue, Dimension } from '../page.js';
 
 /** The kinds of diagram `diagrams.types` styles one by one (#1958). */
-export type DiagramTypeName = 'flowchart' | 'sequence' | 'state' | 'class' | 'er' | 'pie' | 'xychart' | 'quadrant';
+export type DiagramTypeName = 'flowchart' | 'sequence' | 'state' | 'class' | 'er' | 'pie' | 'xychart' | 'quadrant'
+  | 'gantt' | 'timeline' | 'mindmap' | 'gitgraph' | 'journey';
+
+/** The languages a diagram may be written in (#1969). */
+export type DiagramInput = 'mermaid' | 'dot' | 'd2' | 'plantuml';
 
 /** A fill that may be left out: a colour, or `'none'`. */
 export type DiagramFill = ColorValue | 'none';
@@ -142,6 +146,11 @@ export interface DiagramsConfig extends DiagramStyleLayer {
   /** Read ```` ```mermaid ```` fences as diagrams. Default `true`; off, they
    *  are code listings. */
   enabled?: boolean;
+  /** The languages whose fences are read as diagrams (#1969): `mermaid`,
+   *  `dot` (```` ```dot ```` and ```` ```graphviz ````), `d2`, `plantuml`
+   *  (```` ```plantuml ```` and ```` ```puml ````). Default all four; a
+   *  language left out prints its fences as code listings. */
+  inputs?: DiagramInput[];
   /** The look: a built-in theme or the id of a `diagramThemes` entry.
    *  Default `'book'`. */
   theme?: string;
@@ -172,6 +181,7 @@ export interface DiagramsConfig extends DiagramStyleLayer {
  *  they are laid over the theme when a diagram is drawn. */
 export interface ResolvedDiagramsConfig {
   enabled: boolean;
+  inputs: DiagramInput[];
   theme: string;
   resourceType: string;
   fit: 'column' | 'natural';

@@ -795,7 +795,7 @@ describe('bundles written by postext 1.4 or earlier', () => {
 
   it('stamps every manifest it writes with the configuration rules', async () => {
     const { manifest } = await sample();
-    expect(CONFIG_VERSION).toBe(24);
+    expect(CONFIG_VERSION).toBe(25);
     expect(manifest.configVersion).toBe(CONFIG_VERSION);
   });
 

@@ -12,6 +12,8 @@ import { alphaStencil } from '../../vector/tint.js';
 import type { ResourceBytesProvider, ResourceImageMap } from '../renderResourceBlock.js';
 import type { PdfWarning } from '../../renderToPdf/warnings.js';
 import { lineIcons } from './lines.js';
+import { PlacedPdfConformanceError, type PlacedPdfArchive } from '../../../archive/placed/index.js';
+import { placeArchivePdf } from './placedPdf.js';
 import { type SvgRasterizer, rasterizeSvgWithDom, sniffBytes, collectSvgFontStrings, svgCodePoints, fontResolverFor, inlineSvgFontsForRaster, RASTER_DPI, webpToPng } from './rasterize.js';
 
 /** Largest placement of each `fileId` in points, to size raster fallbacks. */
@@ -92,6 +94,9 @@ export async function preloadResourceImages(
    *  (`RenderToPdfOptions.previewBytes`) is embedded instead, and `warn`
    *  told (`pictureOriginalUnreadable`). */
   fallback?: { previewBytes?: ResourceBytesProvider; warn?: (warning: PdfWarning) => void },
+  /** A PDF/A target (#1997): each placed PDF is checked and fixed for it
+   *  (`placeArchivePdf`), its changes noted in `archive.entries`. */
+  archive?: PlacedPdfArchive,
 ): Promise<ResourceImageMap> {
   const out: ResourceImageMap = into ?? new Map();
   if (!bytesProvider) return out;
@@ -124,6 +129,21 @@ export async function preloadResourceImages(
     if (page.floats) blocks.push(...page.floats);
   }
   const placements = largestPlacements(doc, blocks);
+  // The resource each file is drawn for, to name it in the PDF/A warning.
+  const resourceIds = new Map<string, string>();
+  for (const block of blocks) {
+    const r = block.resourceBlock?.resource;
+    for (const id of [block.resourceBlock?.fileId, r?.svg?.fileId, r?.svg?.pdfFileId]) if (id && r?.id && !resourceIds.has(id)) resourceIds.set(id, r.id);
+  }
+  /** Place a PDF for the PDF/A target; false: as without one. */
+  const placeForArchive = (bytes: Uint8Array, fileId: string, master: boolean): Promise<boolean> => placeArchivePdf(bytes, {
+    pdfDoc, archive: archive!, out, fileId, master,
+    resourceId: resourceIds.get(fileId) ?? fileId,
+    size: placements.get(fileId) ?? { w: 360, h: 270 },
+    embedRaster: (data, format) => embedRaster(data, format, fileId),
+    setImage: (image, data, format) => setImage(fileId, image, data, format),
+    ...(fallback?.previewBytes?.(fileId) ? { preview: fallback.previewBytes(fileId)! } : {}),
+  });
   // Pictures painted in a colour of their own (`VDTDesignImageBlock.tint`,
   // #995): a bitmap among them also gets the stencil of its alpha.
   const tintedIds = new Set<string>();
@@ -187,11 +207,13 @@ export async function preloadResourceImages(
     const bytes = masterId ? bytesProvider(masterId) : undefined;
     if (!bytes || sniffBytes(bytes) !== 'pdf') return false;
     try {
+      if (archive) return await placeForArchive(bytes, fileId, true);
       const [page] = await pdfDoc.embedPdf(bytes, [0]);
       if (!page) return false;
       out.set(fileId, { kind: 'page', page });
       return true;
-    } catch {
+    } catch (err) {
+      if (err instanceof PlacedPdfConformanceError) throw err;
       return false;
     }
   };
@@ -229,6 +251,7 @@ export async function preloadResourceImages(
       if (fmt === 'pdf') {
         // Placed as it is: a job on a few plates warns of it.
         if (printMode?.plates) printMode.inkRegistry.noteOffPlates('pdf');
+        if (archive && await placeForArchive(bytes, fileId, false)) return;
         const [page] = await pdfDoc.embedPdf(bytes, [0]);
         if (page) out.set(fileId, { kind: 'page', page });
         return;
@@ -293,6 +316,7 @@ export async function preloadResourceImages(
       }
       if (image) await setImage(fileId, image, data, dataFormat);
     } catch (err) {
+      if (err instanceof PlacedPdfConformanceError) throw err;
       // Undecodable — leave absent; renderer falls back to a placeholder.
       if (typeof process !== 'undefined' && process.env?.POSTEXT_SVG_DEBUG) console.warn('embed failed:', fileId, (err as Error).message);
     }

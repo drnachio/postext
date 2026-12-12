@@ -89,7 +89,9 @@ export type LayoutWarning =
    *  `hairline` (a stroke under `diagrams.print.minStrokeWidth`, `sizePt`)
    *  and `textTooSmall` (words under `diagrams.print.minTextSize`,
    *  `sizePt`). Found by the layout. */
-  | { kind: 'diagram'; resourceId: string; problem: DiagramProblem; name?: string; line?: number; text?: string; scale?: number; sizePt?: number }
+  | { kind: 'diagram'; resourceId: string; problem: DiagramProblem; name?: string; line?: number; text?: string; scale?: number; sizePt?: number;
+      /** The language the diagram is written in, when not Mermaid (#1969). */
+      format?: 'dot' | 'd2' | 'plantuml' }
   /** `math` (#1959): `macroUnknown`, `mathmlUnsupported` or `speechUnavailable`; `text` the formula's TeX. */
   | { kind: 'math'; problem: 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable'; name?: string; text?: string }
   /** `emptyCaption` (#1151): a resource of a type with a caption prefix

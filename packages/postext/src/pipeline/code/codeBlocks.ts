@@ -40,10 +40,12 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean, ca
   const scores = resolved.scoreStyle?.enabled === false ? { scores: false } : {};
   // Diagram fences are diagrams (#1958) unless `diagrams.enabled` is off.
   const diagrams = resolved.diagrams?.enabled === false ? { diagrams: false } : {};
+  // Only the languages `diagrams.inputs` names (#1969).
+  const inputs = resolved.diagrams && resolved.diagrams.inputs.length < 4 ? { diagramInputs: resolved.diagrams.inputs } : {};
   const plus = resolved.bodyText?.plusUnderline ? { plusUnderline: true } : {};
   // GitHub-flavoured Markdown is read unless the config turns it off (#1950).
   const gfm = resolved.markdown?.compat === 'none' ? {} : { gfm: true };
-  const extra = { ...scores, ...diagrams, ...plus, ...gfm, ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}), ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}), ...glossaryParseOptions(resolved, carry) };
+  const extra = { ...scores, ...diagrams, ...inputs, ...plus, ...gfm, ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}), ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}), ...glossaryParseOptions(resolved, carry) };
   if (!cs || (cs.blocks && !cs.indentedCode)) return Object.keys(extra).length > 0 ? extra : undefined;
   return { fences: cs.blocks, indentedCode: cs.indentedCode, ...extra };
 }

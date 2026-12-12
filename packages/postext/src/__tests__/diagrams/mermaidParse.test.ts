@@ -166,11 +166,11 @@ describe('charts', () => {
 
 describe('types it does not draw', () => {
   it('names the type', () => {
-    const r = parseMermaid('gantt\n  title Plan');
+    const r = parseMermaid('sankey-beta\n  a,b,1');
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.error).toBe('unsupported');
-      expect(r.type).toBe('gantt');
+      expect(r.type).toBe('sankey-beta');
     }
   });
   it('reports an unknown first line', () => {

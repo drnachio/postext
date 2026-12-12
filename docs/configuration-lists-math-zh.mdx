@@ -638,7 +638,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 公式以矢量路径绘制，屏幕阅读器无法读取。Postext 在每种输出中都为公式另备一份可读的内容：
 
-- **PDF**：带标签的 PDF（默认，`accessible: true`）把每个公式包在 `Formula` 元素中，其 `/Alt` 为公式的 TeX 源码；设置 `altText: 'speech'` 时则为朗读文本。
+- **PDF**：带标签的 PDF（默认，`accessible: true`）把每个公式包在 `Formula` 元素中，其 `/Alt` 为公式的 TeX 源码；设置 `altText: 'speech'` 时则为朗读文本。PDF/UA-2 文件还会携带公式的 MathML，形式为关联文件或 MathML 结构元素（`pdfGeneration.formulaMathML`，见[归档 PDF](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。
 - **HTML 与 EPUB**：默认的 `output: 'mathml+svg'` 会对辅助技术隐藏公式图形，并在旁边写入视觉上隐藏的 MathML：屏幕阅读器可以朗读它，盲文点显器以 Nemeth 或 UEB 盲文显示它，读者还能逐项浏览公式结构。这份 MathML 属于 MathML Core（Chrome、Firefox 与 Safari 都能绘制），并以 `application/x-tex` 注释附带 TeX 源码。EPUB 包会声明 `MathML` 与 `latex` 两项无障碍特性；当公式以朗读文本命名或只输出图形时，还会声明 `describedMath`。
 - **替代文本**：`altText: 'speech'` 可用 13 种语言的朗读文本为公式命名（英语、西班牙语、加泰罗尼亚语、法语、德语、意大利语、丹麦语、书面挪威语与新挪威语、瑞典语、南非荷兰语、印地语和韩语）。其他语言保留 TeX 源码，并在警告中注明。
 

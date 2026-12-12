@@ -9,6 +9,7 @@ import type { CompileReply, CompileRequestMessage } from './compileProtocol.js';
 // compilation can be stopped.
 
 vi.mock('postext-pdf', () => ({ rasterizeSvgWithDom: vi.fn(async () => new Uint8Array([9])) }));
+vi.mock('../panels/resources/print/printFiles.js', () => ({ rasterizePdfPage: vi.fn(async (_b: Uint8Array, w: number, h: number) => new Uint8Array([w, h])) }));
 
 const { answerCompileAsk, compileOnWorker } = await import('./compileClient.js');
 const store = await import('./compileStore.js');
@@ -79,6 +80,10 @@ describe('answerCompileAsk', () => {
     const before = customFontsSignature();
     await expect(answerCompileAsk({ kind: 'rasterize', svgText: '<svg/>', widthPx: 4, heightPx: 2 })).resolves.toEqual(new Uint8Array([9]));
     expect(customFontsSignature()).toBe(before);
+  });
+
+  it('draws a placed PDF a PDF/A file cannot take as it is with pdf.js (#1997)', async () => {
+    await expect(answerCompileAsk({ kind: 'rasterizePdf', bytes: new Uint8Array([37]), widthPx: 6, heightPx: 3 })).resolves.toEqual(new Uint8Array([6, 3]));
   });
 });
 

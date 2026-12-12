@@ -30,6 +30,8 @@ function conflictText(payload: ConflictPayload, labels: SandboxLabels): string {
     case 'pdfUa2WithPdfX': return labels.warningsPdfConformanceUa2WithPdfXDetail;
     case 'untagged': return labels.warningsPdfConformanceUntaggedDetail;
     case 'attachNotAllowed': return labels.warningsPdfConformanceAttachDetail;
+    case 'mathmlWithoutUa2': return labels.warningsPdfConformanceMathmlWithoutUa2Detail;
+    case 'mathmlFileWithPdfA4': return labels.warningsPdfConformanceMathmlFileWithPdfA4Detail;
     default: return labels.warningsPdfConformanceUnknownDetail;
   }
 }

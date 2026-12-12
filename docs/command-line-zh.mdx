@@ -171,6 +171,7 @@ postext pdf book/ --color-space grayscale --no-outlines
 - `--pdfx none|x1a|x4`：指定交付印厂的 PDF/X 规范标准。
 - `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`：PDF/A 归档标准，优先于书中的 `pdfGeneration.conformance`（见[归档PDF](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。可与 `--pdfx` 和 `--pdfua` 组合。第 3 部分和 4f 会附带 `pdfGeneration.archive.attach` 指定的内容：各章的 Markdown、配置以及表格的 CSV。
 - `--pdfua none|1|2`：声明 PDF/UA-1 或 PDF/UA-2，文件会因此添加标签。PDF/UA-2 是 PDF 2.0：与 `--pdfa 4`、`4f` 或 `none` 搭配。
+- `--formula-mathml auto|associated|structure|none`：PDF/UA-2 文件在何处携带公式的 MathML，覆盖书中的 `pdfGeneration.formulaMathML`：关联文件、MathML 命名空间中的结构元素，或只有 `/Alt`。
 - `--validate`：用本地的 veraPDF 检查写出的 PDF，每个 PDF/A 或 PDF/UA 目标检查一次。每条未通过的规则都报告为 `verapdf.*` 错误，`--json` 输出中同样如此。PATH 中找不到 `verapdf` 时会给出提示并继续。
 - `--profile NAME|FILE`：指定输出 ICC 色彩特性文件，既可用内置名称（如 `fogra39`、`fogra51`、`fogra52`、`swop5`、`gracol2006`、`snap2007`、`ifra26` 等），也可传入本地 `.icc` 文件路径。
 - `--color-space rgb|cmyk|grayscale`：指定输出色彩空间。

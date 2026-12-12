@@ -5,14 +5,14 @@
 // kept, the print limits, and the book's own look over the theme (for
 // every type, then for one type).
 import { memo, useMemo, useState } from 'react';
-import { DEFAULT_DIAGRAMS_CONFIG, DIAGRAM_THEME_IDS, diagramLookOf, effectiveResourceTypes } from 'postext';
-import type { DiagramsConfig, DiagramStyleLayer, DiagramTypeName, Dimension } from 'postext';
+import { DEFAULT_DIAGRAMS_CONFIG, DIAGRAM_FORMAT_NAMES, DIAGRAM_FORMATS, DIAGRAM_THEME_IDS, diagramLookOf, effectiveResourceTypes } from 'postext';
+import type { DiagramInput, DiagramsConfig, DiagramStyleLayer, DiagramTypeName, Dimension } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { CollapsibleSection, DimensionInput, FieldGroup, NumberInput, SelectInput, ToggleSwitch } from '../../../../controls/index.js';
 import { DiagramLayerFields } from './DiagramLayerFields.js';
 import { builtInThemeLabel, diagramTypeLabel, DIAGRAM_TYPES } from './diagramOptions.js';
 
-const OWN_KEYS = new Set(['enabled', 'theme', 'resourceType', 'fit', 'minScale', 'align', 'classes', 'types', 'sourceStyles', 'print']);
+const OWN_KEYS = new Set(['enabled', 'inputs', 'theme', 'resourceType', 'fit', 'minScale', 'align', 'classes', 'types', 'sourceStyles', 'print']);
 
 /** The style layer `diagrams` carries (its `font`, `node` … keys). */
 function layerOf(raw: DiagramsConfig | undefined): DiagramStyleLayer | undefined {
@@ -63,6 +63,14 @@ export const DiagramsSection = memo(function DiagramsSection() {
     update({ print: Object.keys(next).length > 0 ? next : undefined });
   };
 
+  // The fence languages drawn (#1969): all four unless the book names fewer.
+  const inputs: readonly DiagramInput[] = raw?.inputs ?? d.inputs;
+  const setInput = (lang: DiagramInput, on: boolean) => {
+    const next = DIAGRAM_FORMATS.filter((x) => (x === lang ? on : inputs.includes(x)));
+    if (next.length === DIAGRAM_FORMATS.length) resetField('inputs');
+    else update({ inputs: next });
+  };
+
   const themeOptions = [
     ...DIAGRAM_THEME_IDS.map((id) => ({ value: id, label: builtInThemeLabel(id, labels) })),
     ...themes.map((t) => ({ value: t.id, label: t.name || t.id })),
@@ -86,6 +94,18 @@ export const DiagramsSection = memo(function DiagramsSection() {
         isDefault={unset('enabled')}
         onReset={() => resetField('enabled')}
       />
+      <FieldGroup title={labels.diagramsInputs} description={labels.diagramsInputsTooltip}>
+        {DIAGRAM_FORMATS.map((lang) => (
+          <ToggleSwitch
+            key={lang}
+            label={DIAGRAM_FORMAT_NAMES[lang]}
+            checked={inputs.includes(lang)}
+            onChange={(v) => setInput(lang, v)}
+            isDefault={unset('inputs')}
+            onReset={() => resetField('inputs')}
+          />
+        ))}
+      </FieldGroup>
       <SelectInput
         label={labels.diagramsTheme}
         value={raw?.theme ?? d.theme}

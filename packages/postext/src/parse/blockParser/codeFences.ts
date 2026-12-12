@@ -13,6 +13,8 @@ export interface CodeParsingDeps {
   scores: boolean;
   /** Read diagram fences as diagrams (#1958). */
   diagrams: boolean;
+  /** The diagram languages read (#1969); unset, all. */
+  diagramInputs?: readonly string[];
   blocks: ContentBlock[];
   issues: ParseIssue[];
   rawLines: string[];
@@ -24,7 +26,7 @@ export interface CodeParsingDeps {
 
 export function createCodeParsing(deps: CodeParsingDeps) {
   const {
-    scores, diagrams, blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse
+    scores, diagrams, diagramInputs, blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse
   } = deps;
   const diagramIds = new Map<string, number>();
   /**
@@ -103,9 +105,10 @@ export function createCodeParsing(deps: CodeParsingDeps) {
     }
     // A fence in a diagram language is a diagram (#1958), unless it asks
     // to stay a listing.
-    const diagramFormat = diagrams && info.lang !== undefined && closed && info.attrs.listing === undefined
+    const fenceFormat = diagrams && info.lang !== undefined && closed && info.attrs.listing === undefined
       ? DIAGRAM_FENCE_LANGUAGES[info.lang]
       : undefined;
+    const diagramFormat = fenceFormat && (!diagramInputs || diagramInputs.includes(fenceFormat)) ? fenceFormat : undefined;
     if (diagramFormat) {
       const source = code.code!.lines.join('\n');
       const id = diagramFenceId(source, info.attrs, diagramIds);

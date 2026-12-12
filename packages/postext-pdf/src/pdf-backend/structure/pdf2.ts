@@ -12,7 +12,7 @@
  *   an outline entry or a named destination lands on.
  */
 
-import { PDFArray, PDFDict, PDFHexString, PDFName, PDFString, type PDFContext, type PDFObject, type PDFRef } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFHexString, PDFName, PDFString, type PDFContext, type PDFDocument, type PDFObject, type PDFRef } from 'pdf-lib';
 
 export const PDF2_NS = 'http://iso.org/pdf2/ssn';
 export const PDF17_NS = 'http://iso.org/pdf/ssn';
@@ -69,6 +69,29 @@ export function mathmlAssociatedFile(ctx: PDFContext, mathml: string, n: number)
     EF: { F: stream, UF: stream },
   }));
   return ctx.obj([spec]);
+}
+
+/** List the formulas' MathML files in the `EmbeddedFiles` name tree
+ *  (#1976): PDF/A-4f requires the tree in the catalog even when the book
+ *  attaches nothing else. A tree already there keeps its entries. */
+export function listEmbeddedFiles(pdfDoc: PDFDocument, files: ReadonlyArray<[string, PDFRef]>): void {
+  if (files.length === 0) return;
+  const ctx = pdfDoc.context;
+  let names = pdfDoc.catalog.lookupMaybe(PDFName.of('Names'), PDFDict);
+  if (!names) {
+    names = ctx.obj({}) as PDFDict;
+    pdfDoc.catalog.set(PDFName.of('Names'), names);
+  }
+  const old = names.lookupMaybe(PDFName.of('EmbeddedFiles'), PDFDict)?.lookupMaybe(PDFName.of('Names'), PDFArray)?.asArray() ?? [];
+  const pairs: Array<[string, PDFObject]> = [];
+  for (let i = 0; i + 1 < old.length; i += 2) {
+    const key = old[i];
+    pairs.push([key instanceof PDFHexString || key instanceof PDFString ? key.decodeText() : String(key), old[i + 1]!]);
+  }
+  pairs.push(...files);
+  pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const tree = ctx.obj({ Names: ctx.obj(pairs.flatMap(([n, ref]) => [PDFHexString.fromText(n), ref])) });
+  names.set(PDFName.of('EmbeddedFiles'), ctx.register(tree));
 }
 
 /** A go-to action to `dest` (an explicit destination) that also names the

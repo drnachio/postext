@@ -3,7 +3,7 @@
 import type { DiagramTypeName } from 'postext';
 import type { SandboxLabels } from '../../../../types/index.js';
 
-export const DIAGRAM_TYPES: readonly DiagramTypeName[] = ['flowchart', 'sequence', 'state', 'class', 'er', 'pie', 'xychart', 'quadrant'];
+export const DIAGRAM_TYPES: readonly DiagramTypeName[] = ['flowchart', 'sequence', 'state', 'class', 'er', 'pie', 'xychart', 'quadrant', 'gantt', 'timeline', 'mindmap', 'gitgraph', 'journey'];
 
 /** A built-in theme's name: the book's own looks by name, Mermaid's by
  *  their Mermaid name. */
@@ -28,6 +28,11 @@ export function diagramTypeLabel(type: DiagramTypeName, labels: SandboxLabels): 
     case 'pie': return labels.diagramsTypePie;
     case 'xychart': return labels.diagramsTypeXychart;
     case 'quadrant': return labels.diagramsTypeQuadrant;
+    case 'gantt': return labels.diagramsTypeGantt;
+    case 'timeline': return labels.diagramsTypeTimeline;
+    case 'mindmap': return labels.diagramsTypeMindmap;
+    case 'gitgraph': return labels.diagramsTypeGitgraph;
+    case 'journey': return labels.diagramsTypeJourney;
   }
 }
 

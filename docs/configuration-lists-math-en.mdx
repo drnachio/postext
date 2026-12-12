@@ -638,7 +638,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 A formula is drawn as vector paths, which a screen reader cannot read. Postext gives every formula a reading of its own in each output:
 
-- **PDF.** A tagged PDF (the default, `accessible: true`) wraps each formula in a `Formula` element whose `/Alt` is its TeX, or its spoken form with `altText: 'speech'`.
+- **PDF.** A tagged PDF (the default, `accessible: true`) wraps each formula in a `Formula` element whose `/Alt` is its TeX, or its spoken form with `altText: 'speech'`. A PDF/UA-2 file also carries the formula's MathML, as an associated file or as MathML structure elements (`pdfGeneration.formulaMathML`, see [Archival PDF](/en/docs/configuration-pdf-output#archival-pdf-pdfa)).
 - **HTML and EPUB.** With the default `output: 'mathml+svg'`, the drawing is hidden from assistive technology and the formula's MathML is written beside it, visually hidden: screen readers read it, braille displays show it in Nemeth or UEB, and readers can step through it. The MathML is MathML Core (what Chrome, Firefox and Safari draw) and carries the TeX as an `application/x-tex` annotation. The EPUB package declares the `MathML` and `latex` accessibility features; `describedMath` is declared when formulas are named by speech or drawn alone.
 - **Alt text.** `altText: 'speech'` names formulas by speech in 13 languages (English, Spanish, Catalan, French, German, Italian, Danish, Norwegian Bokmål and Nynorsk, Swedish, Afrikaans, Hindi and Korean). In another language the TeX is kept and the warnings report it.
 

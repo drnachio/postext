@@ -699,6 +699,10 @@ the page images instead of claiming the port is visually verified.
   parts, attachments in parts 1, 2 or 4). `pdfaTransparency` (PDF/A-1,
   ≥ 1.138): translucent paint and pictures with alpha were set over the
   paper; look at the pages where they overlapped other paint.
+  `pdfaPlacedPdf` (≥ 1.138): placed PDF figures held what the part forbids;
+  the message names each resource and what was done. "placed as it is"
+  means the file fails: re-export that PDF with its fonts embedded, or
+  give the figure an SVG (`svg.pdfFileId` masters fall back to it).
 - Crop details at 600 dpi to check kerning, ligatures and hairlines.
 
 ## 6. Typical defects and the lever that fixes them

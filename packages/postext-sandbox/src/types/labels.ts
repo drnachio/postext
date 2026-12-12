@@ -843,6 +843,17 @@ export interface SandboxLabels {
   pdfConformanceUa2Tooltip: string;
   pdfConformanceUa2Needs20: string;
   pdfConformanceWithUa2: string;
+  pdfFormulaMathML: string;
+  pdfFormulaMathMLTooltip: string;
+  pdfFormulaMathMLAuto: string;
+  pdfFormulaMathMLAutoDescription: string;
+  pdfFormulaMathMLAssociated: string;
+  pdfFormulaMathMLAssociatedDescription: string;
+  pdfFormulaMathMLStructure: string;
+  pdfFormulaMathMLStructureDescription: string;
+  pdfFormulaMathMLNone: string;
+  pdfFormulaMathMLNoneDescription: string;
+  pdfFormulaMathMLNeedsUa2: string;
   pdfArchive: string;
   pdfArchiveDescription: string;
   pdfArchiveAttachHint: string;
@@ -3090,6 +3101,8 @@ export interface SandboxLabels {
   warningsPdfConformanceTwoUaDetail: string;
   warningsPdfConformanceUa2WithEarlierPdfADetail: string;
   warningsPdfConformanceUa2WithPdfXDetail: string;
+  warningsPdfConformanceMathmlWithoutUa2Detail: string;
+  warningsPdfConformanceMathmlFileWithPdfA4Detail: string;
   warningsPdfaFormScriptTitle: string;
   warningsPdfaFormScriptDetail: string;
   warningsPdfaAttachmentSkippedTitle: string;
@@ -4965,6 +4978,8 @@ export interface SandboxLabels {
   diagramsSection: string;
   diagramsEnabled: string;
   diagramsEnabledTooltip: string;
+  diagramsInputs: string;
+  diagramsInputsTooltip: string;
   diagramsTheme: string;
   diagramsThemeTooltip: string;
   diagramsThemeBook: string;
@@ -5003,6 +5018,11 @@ export interface SandboxLabels {
   diagramsTypePie: string;
   diagramsTypeXychart: string;
   diagramsTypeQuadrant: string;
+  diagramsTypeGantt: string;
+  diagramsTypeTimeline: string;
+  diagramsTypeMindmap: string;
+  diagramsTypeGitgraph: string;
+  diagramsTypeJourney: string;
   diagramsFontGroup: string;
   diagramsFontFamily: string;
   diagramsFontFamilyTooltip: string;
@@ -5078,6 +5098,10 @@ export interface SandboxLabels {
   warningsDiagramSyntaxLineDetail: string;
   warningsDiagramTypeDetail: string;
   warningsDiagramStyleDetail: string;
+  warningsDiagramSyntaxFormatDetail: string;
+  warningsDiagramSyntaxLineFormatDetail: string;
+  warningsDiagramTypeFormatDetail: string;
+  warningsDiagramLookFormatDetail: string;
   warningsDiagramClassDetail: string;
   warningsDiagramThemeDetail: string;
   warningsDiagramDataDetail: string;

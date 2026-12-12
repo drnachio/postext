@@ -8,7 +8,7 @@ import { failedRules, verapdfFlavours } from '../outputs/validate';
 
 describe('--pdfa and --pdfua', () => {
   it('are listed among the pdf options', () => {
-    for (const name of ['pdfa', 'pdfua', 'validate']) expect(PDF_OPTIONS.some((o) => o.name === name)).toBe(true);
+    for (const name of ['pdfa', 'pdfua', 'formula-mathml', 'validate']) expect(PDF_OPTIONS.some((o) => o.name === name)).toBe(true);
   });
 
   it('leave the book alone when neither is given', () => {

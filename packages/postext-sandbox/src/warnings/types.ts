@@ -531,7 +531,7 @@ export type WarningPayload =
   /** A diagram written as code that could not be read whole, or that sets
    *  under the book's limits (#1958): what went wrong, the name or line it
    *  names, the scale it was set at, the stroke or text size in pt. */
-  | { kind: 'diagram'; resourceId: string; problem: 'syntaxError' | 'typeUnsupported' | 'styleIgnored' | 'unknownClass' | 'unknownTheme' | 'chartDataMissing' | 'scaled' | 'hairline' | 'textTooSmall'; name?: string; line?: number; text?: string; scale?: number; sizePt?: number }
+  | { kind: 'diagram'; resourceId: string; problem: 'syntaxError' | 'typeUnsupported' | 'styleIgnored' | 'unknownClass' | 'unknownTheme' | 'chartDataMissing' | 'scaled' | 'hairline' | 'textTooSmall'; name?: string; line?: number; text?: string; scale?: number; sizePt?: number; format?: 'dot' | 'd2' | 'plantuml' }
   /** A formula a screen reader or reading system will not get whole, or
    *  spoken alt text in a language the speech engine lacks (#1959): the
    *  macro name, the MathML elements or the locale, and the formula's TeX. */

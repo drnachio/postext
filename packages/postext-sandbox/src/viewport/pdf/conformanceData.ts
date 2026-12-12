@@ -76,7 +76,7 @@ const ARCHIVE_SETTING: Record<Extract<WarningPayload, { kind: 'pdfArchive' }>['p
   formScript: '/pdfGeneration/archive/onConflict',
   attachmentSkipped: '/pdfGeneration/archive/attach',
   attachmentMissing: '/pdfGeneration/archive/attach',
-  placedPdf: '/pdfGeneration/conformance',
+  placedPdf: '/pdfGeneration/archive/onConflict',
 };
 
 /** What the targets changed: the combinations no file meets (from the
@@ -85,7 +85,10 @@ const ARCHIVE_SETTING: Record<Extract<WarningPayload, { kind: 'pdfArchive' }>['p
 export function conformanceChanges(config: PostextConfig, warnings: readonly PdfWarning[]): ConformanceChange[] {
   const out: ConformanceChange[] = [];
   for (const issue of pdfConformanceIssues(config.pdfGeneration, config.print?.standard)) {
-    const setting = issue.problem === 'attachNotAllowed' ? '/pdfGeneration/archive/attach' : issue.problem === 'untagged' ? '/pdfGeneration/accessible' : '/pdfGeneration/conformance';
+    const setting = issue.problem === 'attachNotAllowed' ? '/pdfGeneration/archive/attach'
+      : issue.problem === 'untagged' ? '/pdfGeneration/accessible'
+      : issue.problem === 'mathmlWithoutUa2' || issue.problem === 'mathmlFileWithPdfA4' ? '/pdfGeneration/formulaMathML'
+      : '/pdfGeneration/conformance';
     out.push({ payload: { kind: 'pdfConformanceConflict', path: setting.slice(1).replaceAll('/', '.'), value: issue.value, used: '', suggestion: issue.problem }, setting });
   }
   const seen = new Set<string>();

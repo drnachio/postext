@@ -81,6 +81,7 @@ export const WARNING_SINCE: Readonly<Record<string, string>> = {
   hyphenationFallback: "1.127.0",
   glossaryMarginUnplaced: "1.137.0",
   glossaryUnmarkedUse: "1.137.0",
+  "pdfArchive placedPdf": "1.138.0",
 };
 
 /** The release that first raises `warning` (its kind, or its kind and one

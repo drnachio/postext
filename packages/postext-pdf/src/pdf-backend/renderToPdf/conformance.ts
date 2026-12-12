@@ -3,7 +3,7 @@
 // written once everything else is.
 
 import type { PDFDocument } from 'pdf-lib';
-import { pdfConformanceIssues, settledConformance, conformanceNeedsTags, readArticle, authorText, type ArticleMetadata, type PdfConformance, type PdfConformanceTargets, type PdfConformanceProblem, type VDTDocument, type ResolvedPrintConfig } from 'postext';
+import { pdfConformanceIssues, settledConformance, conformanceNeedsTags, formulaMathMLMode, type PdfFormulaMathML, readArticle, authorText, type ArticleMetadata, type PdfConformance, type PdfConformanceTargets, type PdfConformanceProblem, type VDTDocument, type ResolvedPrintConfig } from 'postext';
 import { writeConformance, conformanceHeader, type ArchiveMeta } from '../../archive/pdfa.js';
 import { archiveAttachments, type ArchiveSources } from '../../archive/attachments.js';
 import { settlePdfA1 } from '../../archive/pdfa1.js';
@@ -19,6 +19,9 @@ export interface RenderConformance {
   /** The file must be tagged. */
   tagged: boolean;
   onConflict: 'fix' | 'error';
+  /** Where the formulas' MathML goes (#1976): only a PDF/UA-2 file
+   *  carries it. */
+  mathml: 'associated' | 'structure' | 'none';
 }
 
 const KEPT: Record<PdfConformanceProblem, string> = {
@@ -31,25 +34,34 @@ const KEPT: Record<PdfConformanceProblem, string> = {
   pdfUa2WithPdfX: 'PDF/UA-2 is PDF 2.0 and PDF/X an earlier version: the file is tagged as PDF/UA-1',
   untagged: 'the file is tagged all the same',
   attachNotAllowed: 'this PDF/A part takes no attachments: none is attached',
+  mathmlWithoutUa2: 'only a PDF/UA-2 file carries MathML: the formulas keep their /Alt only',
+  mathmlFileWithPdfA4: 'PDF/A-4 takes no attachment: the MathML goes in as structure elements',
 };
+
+const isMathMLProblem = (p: PdfConformanceProblem) => p === 'mathmlWithoutUa2' || p === 'mathmlFileWithPdfA4';
 
 /** The targets of a render, with a warning (or, with `onConflict:
  *  'error'`, a throw) for each combination no file meets. */
 export function renderConformance(
-  options: { conformance?: PdfConformance[]; accessible?: boolean },
+  options: { conformance?: PdfConformance[]; accessible?: boolean; formulaMathML?: PdfFormulaMathML },
   first: VDTDocument,
   print: ResolvedPrintConfig,
   warn: (w: PdfWarning) => void,
 ): RenderConformance {
   const gen = first.config.pdfGeneration;
-  const asked = { ...gen, conformance: options.conformance ?? gen?.conformance ?? [], ...(options.accessible !== undefined ? { accessible: options.accessible } : {}) };
+  const asked = {
+    ...gen,
+    conformance: options.conformance ?? gen?.conformance ?? [],
+    ...(options.accessible !== undefined ? { accessible: options.accessible } : {}),
+    ...(options.formulaMathML !== undefined ? { formulaMathML: options.formulaMathML } : {}),
+  };
   const onConflict = gen?.archive?.onConflict ?? 'fix';
   const issues = pdfConformanceIssues(asked, print.standard);
-  const messages = issues.map((i) => `postext-pdf: conformance "${i.value}": ${KEPT[i.problem]}`);
+  const messages = issues.map((i) => `postext-pdf: ${isMathMLProblem(i.problem) ? 'formulaMathML' : 'conformance'} "${i.value}": ${KEPT[i.problem]}`);
   if (onConflict === 'error' && issues.length > 0) throw new Error(messages.join('\n'));
   issues.forEach((i, n) => warn({ kind: 'pdfConformanceConflict', value: i.value, message: messages[n]! }));
   const targets = settledConformance(asked, print.standard);
-  return { targets, tagged: conformanceNeedsTags(targets), onConflict };
+  return { targets, tagged: conformanceNeedsTags(targets), onConflict, mathml: formulaMathMLMode(asked, targets) };
 }
 
 const list = (v: unknown): string[] => {

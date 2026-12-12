@@ -2,8 +2,9 @@
 
 // The standards the PDF declares (`pdfGeneration.conformance`, #1962) and
 // what an archive copy does and carries (`pdfGeneration.archive`): a PDF/A
-// part and level, PDF/UA-1 or PDF/UA-2 (#1995), the answer to a conflict
-// and the attached files. Choices that cannot combine are greyed out with the reason.
+// part and level, PDF/UA-1 or PDF/UA-2 (#1995) and where its formulas'
+// MathML goes (#1976), the answer to a conflict and the attached files.
+// Choices that cannot combine are greyed out with the reason.
 
 import {
   PDF_CONFORMANCE_TARGETS,
@@ -13,7 +14,7 @@ import {
   resolvePdfArchiveConfig,
   stripPdfGenerationDefaults,
 } from 'postext';
-import type { PdfArchiveAttachment, PdfArchiveConfig, PdfConformance, PdfGenerationConfig, PdfXStandard } from 'postext';
+import type { PdfArchiveAttachment, PdfArchiveConfig, PdfConformance, PdfFormulaMathML, PdfGenerationConfig, PdfXStandard } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import { FieldGroup, SelectInput, ToggleSwitch } from '../../../controls/index.js';
 import type { SandboxLabels } from '../../../types/index.js';
@@ -55,6 +56,30 @@ export function conformanceList(pdfa: string, ua: boolean | 1 | 2): PdfConforman
 export function pdfUa2Blocker(pdfaPart: number | undefined, pdfx: PdfXStandard | undefined): 'pdfa' | 'pdfx' | undefined {
   if (pdfaPart !== undefined && pdfaPart < 4) return 'pdfa';
   return pdfx && pdfx !== 'none' ? 'pdfx' : undefined;
+}
+
+/** `raw` with `formulaMathML` set (`'auto'`, the default, is left out).
+ *  Undefined when nothing is left. */
+export function withFormulaMathML(raw: PdfGenerationConfig | undefined, mode: PdfFormulaMathML): PdfGenerationConfig | undefined {
+  const next: PdfGenerationConfig = { ...raw };
+  if (mode === 'auto') delete next.formulaMathML;
+  else next.formulaMathML = mode;
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
+/** The choices of `formulaMathML`: without PDF/UA-2 the two that write
+ *  MathML are greyed out with the reason (the one set stays choosable). */
+export function formulaMathMLOptions(labels: SandboxLabels, blocked: boolean, current: string) {
+  const writes = (value: PdfFormulaMathML, label: string, description: string) => {
+    const off = blocked && value !== current;
+    return { value, label, description: blocked ? labels.pdfFormulaMathMLNeedsUa2 : description, disabled: off };
+  };
+  return [
+    { value: 'auto', label: labels.pdfFormulaMathMLAuto, description: labels.pdfFormulaMathMLAutoDescription },
+    writes('associated', labels.pdfFormulaMathMLAssociated, labels.pdfFormulaMathMLAssociatedDescription),
+    writes('structure', labels.pdfFormulaMathMLStructure, labels.pdfFormulaMathMLStructureDescription),
+    { value: 'none', label: labels.pdfFormulaMathMLNone, description: labels.pdfFormulaMathMLNoneDescription },
+  ];
 }
 
 /** `attach` with `kind` added or taken out, in the order the settings
@@ -102,6 +127,9 @@ export function PdfConformanceFields({ raw, pdfx, onChange }: PdfConformanceFiel
   const attachable = pdfAAllowsAttachments(targets.pdfa);
   const uaBlocked = targets.pdfa?.part === 4;
   const ua2Blocked = pdfUa2Blocker(targets.pdfa?.part, pdfx) !== undefined;
+  const formulaMathML = raw?.formulaMathML ?? 'auto';
+  // Only a PDF/UA-2 file carries MathML (#1976).
+  const mathmlBlocked = !ua2 || ua2Blocked;
 
   const setConformance = (list: PdfConformance[]) => onChange(withConformance(raw, list, raw?.archive));
   const setArchive = (next: PdfArchiveConfig) => onChange(withConformance(raw, raw?.conformance, next));
@@ -158,6 +186,15 @@ export function PdfConformanceFields({ raw, pdfx, onChange }: PdfConformanceFiel
           onReset={() => setConformance(conformanceList(pdfa, ua1))}
           disabled={ua2Blocked && !ua2}
           hint={ua2Blocked ? labels.pdfConformanceUa2Needs20 : undefined}
+        />
+        <SelectInput
+          label={labels.pdfFormulaMathML}
+          value={formulaMathML}
+          options={formulaMathMLOptions(labels, mathmlBlocked, formulaMathML)}
+          onChange={(v) => onChange(withFormulaMathML(raw, v as PdfFormulaMathML))}
+          tooltip={labels.pdfFormulaMathMLTooltip}
+          isDefault={formulaMathML === 'auto'}
+          onReset={() => onChange(withFormulaMathML(raw, 'auto'))}
         />
       </FieldGroup>
       <FieldGroup title={labels.pdfArchive} description={attachable ? labels.pdfArchiveDescription : `${labels.pdfArchiveDescription} ${labels.pdfArchiveAttachHint}`}>

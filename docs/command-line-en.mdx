@@ -169,6 +169,7 @@ postext pdf book/ --color-space grayscale --no-outlines
 - `--pdfx none|x1a|x4`: target PDF/X conformance standard for commercial printing.
 - `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`: PDF/A archival standard, over the book's `pdfGeneration.conformance` (see [Archival PDF](/en/docs/configuration-pdf-output#archival-pdf-pdfa)). It combines with `--pdfx` and `--pdfua`. Parts 3 and 4f attach what `pdfGeneration.archive.attach` names: the chapters' Markdown, the config and the tables as CSV.
 - `--pdfua none|1|2`: declare PDF/UA-1 or PDF/UA-2, which tag the file. PDF/UA-2 is PDF 2.0: it goes with `--pdfa 4`, `4f` or `none`.
+- `--formula-mathml auto|associated|structure|none`: where a PDF/UA-2 file carries the formulas' MathML, over the book's `pdfGeneration.formulaMathML`: an associated file, structure elements in the MathML namespace, or the `/Alt` alone.
 - `--validate`: check the written PDF with a local veraPDF, once per PDF/A or PDF/UA target. Each failed rule is reported as a `verapdf.*` error, also in `--json`. Without `verapdf` on the PATH it says so and goes on.
 - `--profile NAME|FILE`: output ICC colour profile, either by built-in name (`fogra39`, `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26`, and other print-setting profiles) or as a path to an `.icc` file.
 - `--color-space rgb|cmyk|grayscale`: output colour space.

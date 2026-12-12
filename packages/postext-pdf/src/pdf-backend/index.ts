@@ -8,7 +8,7 @@ import './text/verticalText.js';
 import { PDFDocument, ReadingDirection, PDFName } from 'pdf-lib';
 import { type ResourceBytesProvider, type SvgRasterizer, type ResourceImageMap, preloadResourceImages } from './blocks/renderResourceBlock.js';
 import fontkit from '@pdf-lib/fontkit';
-import { type PdfColorSpace, type PdfConformance, type PrintConfig, type VDTDocument, shapingLanguageOf, documentLanguageOf, formNumberStyle, formOptionsOf, type ResolvedPrintConfig, resolvePrintConfig, outputProfileInfo, parseIccProfile, loadOutputProfile, type IccProfile, type CmykPercent, authoredCmykColors, authoredSpotColors, overprintColors, type ResolvedSpotColor } from 'postext';
+import { type PdfColorSpace, type PdfConformance, type PdfFormulaMathML, type PrintConfig, type VDTDocument, shapingLanguageOf, documentLanguageOf, formNumberStyle, formOptionsOf, type ResolvedPrintConfig, resolvePrintConfig, outputProfileInfo, parseIccProfile, loadOutputProfile, type IccProfile, type CmykPercent, authoredCmykColors, authoredSpotColors, overprintColors, type ResolvedSpotColor } from 'postext';
 import { type ColorMode, type PrintColorMode, createPrintColorMode } from '../print/colorMode.js';
 import { screenVarnishHexes, spotFinishNotes, withInkFinishes, withScreenVarnish, type SpotFinishNote } from '../print/finishes.js';
 import { DieLineWriter } from './page/dieLine.js';
@@ -29,6 +29,7 @@ import { metadataString, documentTitle, languageTag } from './renderToPdf/metada
 import { renderConformance, finishConformance } from './renderToPdf/conformance.js';
 import { withFlatTransparency, flatScopeOf, paperOf } from '../archive/flatten.js';
 import type { ArchiveSources } from '../archive/attachments.js';
+import { placedPdfMessage, type PdfPageRasterizer, type PlacedPdfArchive } from '../archive/placed/index.js';
 import { renderPage } from './renderToPdf/paintPage.js';
 import { type PdfWarning, fontFallbackWarning, fileIssueWarning, missingGlyphWarning } from './renderToPdf/warnings.js';
 
@@ -78,6 +79,10 @@ export interface RenderToPdfOptions {
    *  PDF/UA-1. When omitted, the first document's
    *  `config.pdfGeneration.conformance`. */
   conformance?: PdfConformance[];
+  /** Where a PDF/UA-2 file carries the formulas' MathML (#1976). When
+   *  omitted, the first document's `config.pdfGeneration.formulaMathML`,
+   *  else `'auto'`. */
+  formulaMathML?: PdfFormulaMathML;
   /** What PDF/A-3 and 4f copies attach (`pdfGeneration.archive.attach`):
    *  the chapters' Markdown, the config as written, the resources whose
    *  tables go in as CSV. Without them nothing of those kinds is
@@ -102,6 +107,14 @@ export interface RenderToPdfOptions {
   /** Rasterises an SVG the vector subset cannot draw. Defaults to the
    *  document's `Image` + canvas; a worker must supply one (its host's). */
   rasterizeSvg?: SvgRasterizer;
+  /** Draws the first page of a placed PDF as a PNG, for a PDF/A file whose
+   *  placed PDF cannot be fixed in place (fonts not embedded, a colour
+   *  space without the output intent, encryption, #1997). postext-pdf has
+   *  no PDF rasteriser of its own: without one such a picture is placed
+   *  from its preview, else as it is (the `pdfaPlacedPdf` warning says
+   *  the file does not conform). An SVG's print master gives way to its
+   *  SVG instead. */
+  rasterizePdf?: PdfPageRasterizer;
   /** Called for each non-fatal problem met while rendering (see
    *  {@link PdfWarning}): a face the font provider rejected and another cut
    *  of its family embedded instead (`fontFallback`); characters no file of
@@ -303,9 +316,14 @@ export async function renderToPdf(
         lang: languageTag(first.config),
         producer: 'postext-pdf',
         creatorTool: 'postext',
-        // PDF/UA-2 (#1995): PDF 2.0 tagging; the formulas' MathML goes in
-        // as associated files unless PDF/A-4 (no attachments) is declared.
-        ...(conformance.targets.pdfua2 ? { pdf2: true, mathml: conformance.targets.pdfa?.id !== 'pdfa-4' } : {}),
+        // PDF/UA-2 (#1995): PDF 2.0 tagging; the formulas' MathML as
+        // `pdfGeneration.formulaMathML` says (#1976).
+        // PDF/A-4f lists the MathML files in the EmbeddedFiles tree it needs.
+        ...(conformance.targets.pdfua2 ? {
+          pdf2: true,
+          ...(conformance.mathml !== 'none' ? { mathml: conformance.mathml } : {}),
+          ...(conformance.targets.pdfa?.id === 'pdfa-4f' ? { listMathMLFiles: true } : {}),
+        } : {}),
         // Vertical text: the document's layout reads top to bottom, lines
         // right to left (`WritingMode /TbRl`, inherited by every element).
         ...(first.config.layout.writingMode === 'vertical-rl' ? { writingMode: 'TbRl' as const } : {}),
@@ -316,11 +334,20 @@ export async function renderToPdf(
   // sync; one map for every document, so a figure reused across chapters
   // is embedded once.
   const resourceImages: ResourceImageMap = new Map();
+  // Placed PDFs are checked against a PDF/A target (#1997).
+  const pdfa = conformance.targets.pdfa;
+  const placedArchive: PlacedPdfArchive | undefined = pdfa
+    ? { part: pdfa.part, intent: printMode ? 'cmyk' : 'rgb', label: `PDF/A-${pdfa.part}${pdfa.level}`, fix: conformance.onConflict === 'fix', ...(options.rasterizePdf ? { rasterizePdf: options.rasterizePdf } : {}), entries: [] }
+    : undefined;
   for (const doc of docs) {
-    await preloadResourceImages(pdfDoc, doc, options.resourceBytes, fontCache, fontProvider, resourceImages, options.rasterizeSvg, printMode, printMode ? undefined : settings.colorSpace, { previewBytes: options.previewBytes, warn });
+    await preloadResourceImages(pdfDoc, doc, options.resourceBytes, fontCache, fontProvider, resourceImages, options.rasterizeSvg, printMode, printMode ? undefined : settings.colorSpace, { previewBytes: options.previewBytes, warn }, placedArchive);
     // Music scores (#1172): each system a vector drawing, its words' faces
     // embedded.
     await preloadScoreDrawings(doc, fontCache);
+  }
+  const placedMessage = placedArchive && placedPdfMessage(placedArchive);
+  if (placedArchive && placedMessage) {
+    warn({ kind: 'pdfaPlacedPdf', value: placedArchive.entries.map((e) => e.resourceId).join(', '), count: placedArchive.entries.length, pictures: placedArchive.entries, message: placedMessage });
   }
   options.onProgress?.({ phase: 'prepare', pages: 0, totalPages });
 

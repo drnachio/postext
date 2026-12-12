@@ -4,7 +4,8 @@
 // models of their own.
 
 /** The kinds of diagram Postext draws. */
-export type DiagramKind = 'flowchart' | 'sequence' | 'state' | 'class' | 'er' | 'pie' | 'xychart' | 'quadrant';
+export type DiagramKind = 'flowchart' | 'sequence' | 'state' | 'class' | 'er' | 'pie' | 'xychart' | 'quadrant'
+  | 'gantt' | 'timeline' | 'mindmap' | 'gitgraph' | 'journey';
 
 /** Which way the ranks of a graph run. */
 export type GraphDirection = 'TB' | 'BT' | 'LR' | 'RL';
@@ -14,6 +15,8 @@ export type NodeShape =
   | 'rect' | 'round' | 'stadium' | 'subroutine' | 'cylinder' | 'circle' | 'doubleCircle'
   | 'diamond' | 'hexagon' | 'parallelogram' | 'parallelogramAlt' | 'trapezoid' | 'trapezoidAlt'
   | 'asymmetric' | 'document' | 'note'
+  /** Graphviz's default outline (#1969). */
+  | 'ellipse'
   /** State diagrams: the start dot, the end bullseye, a fork/join bar. */
   | 'start' | 'end' | 'bar'
   /** Class and ER boxes: a title over compartments of rows. */
@@ -134,7 +137,7 @@ export type SequenceEvent =
   | { type: 'note'; over: string[]; side: 'left' | 'right' | 'over'; text: string }
   | { type: 'activate'; id: string }
   | { type: 'deactivate'; id: string }
-  | { type: 'open'; kind: 'loop' | 'alt' | 'opt' | 'par' | 'critical' | 'break' | 'rect'; text: string; color?: string }
+  | { type: 'open'; kind: 'loop' | 'alt' | 'opt' | 'par' | 'critical' | 'break' | 'rect' | 'group'; text: string; color?: string }
   | { type: 'else'; kind: 'else' | 'and' | 'option'; text: string }
   | { type: 'close' };
 
@@ -179,7 +182,91 @@ export interface QuadrantModel {
   points: Array<{ label: string; x: number; y: number; classes: string[] }>;
 }
 
-export type DiagramModel = GraphModel | SequenceModel | PieModel | XyChartModel | QuadrantModel;
+// ------------------------------------------------ plans and trees (#1969)
+
+/** A Gantt task: its start and end in ms (UTC). */
+export interface GanttTask {
+  id?: string;
+  label: string;
+  /** Index into {@link GanttModel.sections}. */
+  section?: number;
+  start: number;
+  end: number;
+  milestone: boolean;
+  done: boolean;
+  active: boolean;
+  crit: boolean;
+}
+
+export interface GanttModel {
+  kind: 'gantt';
+  title?: string;
+  sections: string[];
+  tasks: GanttTask[];
+  /** `axisFormat` as written (strftime), unset: dates in the book's language. */
+  axisFormat?: string;
+  /** `tickInterval` as written (`1week`). */
+  tickInterval?: string;
+  /** Days left out of the work (`excludes`): weekdays 0–6 (Sunday 0) and
+   *  dates (ms of their UTC midnight). */
+  excludes: { weekdays: number[]; dates: number[] };
+  /** The dates hold a time of day (the axis counts hours). */
+  hasTime: boolean;
+}
+
+export interface TimelineModel {
+  kind: 'timeline';
+  title?: string;
+  sections: string[];
+  periods: Array<{ label: string; section?: number; events: string[] }>;
+}
+
+export type MindmapShape = 'default' | 'rect' | 'round' | 'circle' | 'bang' | 'cloud' | 'hexagon';
+
+export interface MindmapNode {
+  label: string;
+  shape: MindmapShape;
+  classes: string[];
+  icon?: string;
+  children: MindmapNode[];
+}
+
+export interface MindmapModel {
+  kind: 'mindmap';
+  root?: MindmapNode;
+}
+
+export type GitCommitType = 'normal' | 'reverse' | 'highlight' | 'merge' | 'cherryPick';
+
+export interface GitCommit {
+  id: string;
+  /** The id was written in the source (`id: "…"`): it is printed. */
+  named: boolean;
+  branch: string;
+  parents: string[];
+  type: GitCommitType;
+  tags: string[];
+  /** For a cherry-pick: the commit it copies. */
+  source?: string;
+}
+
+export interface GitGraphModel {
+  kind: 'gitgraph';
+  direction: 'LR' | 'TB' | 'BT';
+  branches: Array<{ name: string; order?: number }>;
+  commits: GitCommit[];
+}
+
+export interface JourneyModel {
+  kind: 'journey';
+  title?: string;
+  sections: string[];
+  actors: string[];
+  tasks: Array<{ label: string; score: number; actors: string[]; section?: number }>;
+}
+
+export type DiagramModel = GraphModel | SequenceModel | PieModel | XyChartModel | QuadrantModel
+  | GanttModel | TimelineModel | MindmapModel | GitGraphModel | JourneyModel;
 
 /** Class definitions the source wrote (`classDef name fill:…`). */
 export type SourceClassDefs = Record<string, SourceStyle>;
@@ -197,4 +284,8 @@ export interface ParsedDiagram {
   init?: { theme?: string; themeVariables?: Record<string, string> };
   /** Lines the parser skipped, 1-based, with why. */
   skipped: Array<{ line: number; text: string }>;
+  /** Look attributes of the source the book's style sets instead
+   *  (Graphviz `fontname`, D2 `style.font-size` …, #1969): reported as
+   *  `diagramStyleIgnored`. */
+  ignoredStyles?: string[];
 }

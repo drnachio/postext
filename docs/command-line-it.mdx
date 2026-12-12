@@ -171,6 +171,7 @@ Il comando rispetta le impostazioni di stampa configurate nel libro (vedi [Gener
 - `--pdfx none|x1a|x4`: imposta lo standard PDF/X richiesto dalla tipografia.
 - `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`: standard d’archiviazione PDF/A, che prevale su `pdfGeneration.conformance` del libro (vedi [PDF per l’archiviazione](/it/docs/configuration-pdf-output#pdf-per-larchiviazione-pdfa)). Si combina con `--pdfx` e `--pdfua`. Le parti 3 e 4f allegano ciò che indica `pdfGeneration.archive.attach`: il Markdown dei capitoli, la configurazione e le tabelle in CSV.
 - `--pdfua none|1|2`: dichiara PDF/UA-1 o PDF/UA-2, che aggiungono i tag al file. PDF/UA-2 è PDF 2.0: va con `--pdfa 4`, `4f` o `none`.
+- `--formula-mathml auto|associated|structure|none`: dove un file PDF/UA-2 porta il MathML delle formule, sopra il `pdfGeneration.formulaMathML` del libro: un file associato, elementi di struttura nello spazio dei nomi MathML, o solo il `/Alt`.
 - `--validate`: controlla il PDF scritto con un veraPDF locale, una volta per ogni obiettivo PDF/A o PDF/UA. Ogni regola non rispettata viene segnalata come errore `verapdf.*`, anche in `--json`. Se `verapdf` non è nel PATH, lo dice e prosegue.
 - `--profile NAME|FILE`: sceglie il profilo ICC di output per nome (`fogra39`, `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` e gli altri profili predefiniti) oppure passando un file `.icc`.
 - `--color-space rgb|cmyk|grayscale`: forza lo spazio colore di destinazione.

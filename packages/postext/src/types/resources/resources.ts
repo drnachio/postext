@@ -297,7 +297,8 @@ export interface Resource {
   /** Present when `kind === 'diagram'` (#1958): a diagram or chart
    *  written as code, drawn by Postext in the book's fonts (`diagrams`). */
   diagram?: {
-    format: 'mermaid';
+    /** The language it is written in (#1969). */
+    format: import('./diagrams.js').DiagramInput;
     /** The diagram's source text. */
     source: string;
     /** A theme for this diagram alone: a built-in one or a

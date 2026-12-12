@@ -638,7 +638,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 Eine Formel wird als Vektorpfade gezeichnet, die ein Screenreader nicht lesen kann. Postext gibt jeder Formel in jeder Ausgabe eine eigene lesbare Fassung:
 
-- **PDF.** Ein getaggtes PDF (Standard, `accessible: true`) umschließt jede Formel mit einem `Formula`-Element, dessen `/Alt` ihr TeX enthält, mit `altText: 'speech'` ihre gesprochene Form.
+- **PDF.** Ein getaggtes PDF (Standard, `accessible: true`) umschließt jede Formel mit einem `Formula`-Element, dessen `/Alt` ihr TeX enthält, mit `altText: 'speech'` ihre gesprochene Form. Eine PDF/UA-2-Datei trägt außerdem das MathML der Formel, als zugeordnete Datei oder als MathML-Strukturelemente (`pdfGeneration.formulaMathML`, siehe [Archiv-PDF](/de/docs/configuration-pdf-output#archiv-pdf-pdfa)).
 - **HTML und EPUB.** Mit dem Standardwert `output: 'mathml+svg'` ist die Zeichnung für assistive Technologien ausgeblendet, und daneben steht, optisch verborgen, das MathML der Formel: Screenreader lesen es vor, Braillezeilen zeigen es in Nemeth oder UEB, und Leser können sich schrittweise durch die Formel bewegen. Das MathML ist MathML Core (das, was Chrome, Firefox und Safari darstellen) und trägt das TeX als Annotation `application/x-tex`. Das EPUB-Paket deklariert die Barrierefreiheitsmerkmale `MathML` und `latex`; `describedMath` kommt hinzu, wenn Formeln per Sprache benannt oder nur als Zeichnung ausgegeben werden.
 - **Alternativtext.** `altText: 'speech'` benennt Formeln gesprochen in 13 Sprachen (Englisch, Spanisch, Katalanisch, Französisch, Deutsch, Italienisch, Dänisch, Norwegisch Bokmål und Nynorsk, Schwedisch, Afrikaans, Hindi und Koreanisch). In anderen Sprachen bleibt das TeX stehen, und die Warnungen melden es.
 

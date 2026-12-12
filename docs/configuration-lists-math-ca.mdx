@@ -635,7 +635,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 Una fórmula es dibuixa amb traçats vectorials, que un lector de pantalla no pot llegir. Postext dona a cada fórmula una lectura pròpia a cada sortida:
 
-- **PDF.** Un PDF etiquetat (el valor per defecte, `accessible: true`) embolcalla cada fórmula en un element `Formula` que té com a `/Alt` el seu TeX, o la forma parlada amb `altText: 'speech'`.
+- **PDF.** Un PDF etiquetat (el valor per defecte, `accessible: true`) embolcalla cada fórmula en un element `Formula` que té com a `/Alt` el seu TeX, o la forma parlada amb `altText: 'speech'`. Un fitxer PDF/UA-2 porta a més el MathML de la fórmula, com a fitxer associat o com a elements d'estructura MathML (`pdfGeneration.formulaMathML`, vegeu [PDF d'arxiu](/ca/docs/configuration-pdf-output#pdf-darxiu-pdfa)).
 - **HTML i EPUB.** Amb el valor per defecte `output: 'mathml+svg'`, el dibuix queda amagat per a les tecnologies d'assistència i al costat s'escriu el MathML de la fórmula, ocult a la vista: els lectors de pantalla el llegeixen, les línies braille el mostren en Nemeth o UEB i el lector el pot recórrer per parts. És MathML Core (el que dibuixen Chrome, Firefox i Safari) i porta el TeX com a anotació `application/x-tex`. El paquet EPUB declara les característiques d'accessibilitat `MathML` i `latex`; `describedMath` es declara quan les fórmules s'anomenen per la lectura parlada o es dibuixen soles.
 - **Text alternatiu.** `altText: 'speech'` anomena les fórmules per la lectura parlada en 13 idiomes (anglès, castellà, català, francès, alemany, italià, danès, noruec bokmål i nynorsk, suec, afrikaans, hindi i coreà). En qualsevol altre idioma es conserva el TeX i els avisos ho indiquen.
 

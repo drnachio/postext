@@ -27,7 +27,7 @@
 
 import { metadataText, htmlVersionLabel, type PostextConfig } from 'postext';
 import { renderToEpub, type EpubLayout } from 'postext-epub';
-import { renderToPdf, type SvgRasterizer } from 'postext-pdf';
+import { renderToPdf, type PdfPageRasterizer, type SvgRasterizer } from 'postext-pdf';
 import { composeBookMemo } from '../book/compose.js';
 import { paginateBook } from '../book/paginate.js';
 import { layOutBookPrint } from '../book/printChain.js';
@@ -115,6 +115,9 @@ export interface CompileHost {
   /** An SVG as a bitmap: one the PDF cannot draw as vectors, or a picture
    *  of the page painted as the EPUB's cover. */
   rasterizeSvg: SvgRasterizer;
+  /** A placed PDF as a bitmap, for a PDF/A file that cannot take it as it
+   *  is (#1997). */
+  rasterizePdf?: PdfPageRasterizer;
   /** The layout service (a test's stub); one of its own by default. */
   layoutService?: () => LayoutService;
 }
@@ -208,6 +211,7 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
         ...(previewBytes ? { previewBytes: (id: string) => previewBytes.get(id) } : {}),
         fontProvider: createPdfFontProvider(),
         rasterizeSvg: host.rasterizeSvg,
+        ...(host.rasterizePdf ? { rasterizePdf: host.rasterizePdf } : {}),
         onWarning,
         onProgress: (p) => { if (p.phase === 'pages') host.onProgress({ phase: 'documents', done: p.pages, total: p.totalPages }); },
       });

@@ -217,8 +217,11 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
       if (!text) continue;
       const reach = endReach(end, paintEnd.size) + st.font.labelSize * 0.4;
       const n = { x: -dir.y, y: dir.x };
-      const p = { x: tip.x - dir.x * reach + n.x * st.font.labelSize * 0.8, y: tip.y - dir.y * reach + n.y * st.font.labelSize * 0.8 };
       const t = setText(text, labelFace, st.node.maxWidth, ctx.measure);
+      // Clear of the line beside it: half the label's own size across it, plus a gap.
+      const gap = st.font.labelSize * 0.35;
+      const off = Math.abs(n.x) * (t.width / 2 + gap) + Math.abs(n.y) * (t.height / 2 + gap);
+      const p = { x: tip.x - dir.x * reach + n.x * off, y: tip.y - dir.y * reach + n.y * off };
       drawLines(dr, t, p.x, p.y - t.height / 2, 'middle', ep.text, labelFace);
     }
   });

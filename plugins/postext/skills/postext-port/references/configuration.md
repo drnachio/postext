@@ -1867,6 +1867,7 @@ How every ```` ```mermaid ```` fence and `kind: 'diagram'` resource is drawn (di
 ```
 diagrams
 ├─ enabled = true             mermaid fences are diagrams (false: code listings; configVersion < 24 with a fence pins false)
+├─ inputs = ['mermaid','dot','d2','plantuml']   ≥ 1.138 fence languages drawn (dot|graphviz, d2, plantuml|puml); others print as code; configVersion < 25 with such a fence pins ['mermaid']
 ├─ theme = 'book'             'book'|'classic'|'ink'|'blueprint'|'sketch'|'mermaid-default|neutral|dark|forest|base'|a diagramThemes id
 ├─ resourceType = 'figure'    type a captioned fence is numbered in
 ├─ fit = 'column'             'column' (scale down to the column, and to the page height with its caption: ≥ 1.120.1) | 'natural'
@@ -3186,12 +3187,24 @@ Choosing a level: ask which repository or deposit rule applies. Thesis offices a
 form scripts (fields stay fillable). PDF/A-1 (`pdfa-1b`/`pdfa-1a`, ≥ 1.138, #1994) only when the deposit rule
 names part 1: PDF 1.4, no attachments, no transparency (translucent colours, PNG alpha and SVG opacity set over
 the paper with a `pdfaTransparency` warning; `onConflict: 'error'` refuses instead), so prefer 2b/2u otherwise
-and check pages where translucent paint lies over a picture. `'pdfua-2'` (≥ 1.138, #1995) is PDF/UA-2, PDF 2.0:
+and check pages where translucent paint lies over a picture. Placed PDFs (a figure whose file is a PDF, an SVG's
+`svg.pdfFileId` master; ≥ 1.138, #1997) are checked against the PDF/A part: DeviceRGB under a CMYK intent gets a
+`DefaultRGB` (sRGB), LZW/transfer functions/OPI are fixed, part 1 transparency is flattened; fonts not embedded,
+DeviceCMYK under sRGB, part 1 JPEG 2000 or encryption cannot be fixed, so a master gives way to its SVG and a PDF
+figure is rasterised at 600 ppi by `RenderToPdfOptions.rasterizePdf` (the Sandbox has one, pdf.js; the CLI and bare
+postext-pdf have none, and the page then goes in as it is: give such figures an SVG or embed their fonts at source).
+`pdfaPlacedPdf` lists each picture by resource id; `onConflict: 'error'` stops naming it. `'pdfua-2'` (≥ 1.138, #1995) is PDF/UA-2, PDF 2.0:
 alone or with `pdfa-4`/`pdfa-4f` (with parts 1-3 or PDF/X the file is tagged UA-1; with `pdfua-1` UA-2 wins). The tree
 gets PDF 2.0 namespaces (PDF 1.7 ones for BlockQuote/Code/TOC/TOCI/Reference/BibEntry), a `Title` for the first heading
 matching the front-matter title, footnotes as `FENote` + NoteType with `/Ref` to their markers, structure destinations
-(`/SD`) on links and bookmarks, and each Formula's MathML as an associated file (not with `pdfa-4`, which takes no
-non-PDF/A embedded file; `pdfa-4f` carries it). Front matter `description`, `keywords`, `publisher`, `rights` and
+(`/SD`) on links and bookmarks, and each Formula's MathML beside its `/Alt` as `pdfGeneration.formulaMathML` says
+(≥ 1.138, #1976): `'auto'` (default) an associated file (`application/mathml+xml`, `Supplement`), none with `pdfa-4`
+(which takes no non-PDF/A embedded file; `pdfa-4f` carries it and lists the files in `EmbeddedFiles`); `'associated'`
+the same, but structure elements with `pdfa-4`; `'structure'` MathML-namespace structure elements under the Formula
+(`math`/`mrow`/`mfrac`/`mi`…, token text as `/ActualText`, attributes as `/O /NSO`, the content stays on the Formula),
+the one way to get MathML into `pdfa-4`; `'none'` the `/Alt` only. Pick `'structure'` for a book of formulas that must
+be PDF/A-4 + UA-2. `'associated'`/`'structure'` without UA-2 raise `pdfConformanceConflict` (UA-1 has no place for
+MathML); a `pdfa-4f` file with `'structure'`/`'none'` needs some `archive.attach`. CLI `--formula-mathml`. Front matter `description`, `keywords`, `publisher`, `rights` and
 `identifier` go into the XMP. CLI: `--pdfa 2u --pdfua 1 --validate`, `--pdfa 4 --pdfua 2`.
 `renderToPdf` takes each setting from its own options, else from the first document's `pdfGeneration`
 (`colorSpace` only while `forceColorSpace` is on), else the defaults (bookmarks, tagged, RGB).

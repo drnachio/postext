@@ -638,7 +638,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 数式はベクターのパスとして描かれるため、スクリーンリーダーでは読み取れません。Postextは出力ごとに、各数式に読み取れる情報を添えます。
 
-- **PDF**：タグ付きPDF（既定、`accessible: true`）では各数式を`Formula`要素で囲み、その`/Alt`にTeXソースを、`altText: 'speech'`なら読み上げ文を入れます。
+- **PDF**：タグ付きPDF（既定、`accessible: true`）では各数式を`Formula`要素で囲み、その`/Alt`にTeXソースを、`altText: 'speech'`なら読み上げ文を入れます。PDF/UA-2のファイルは、数式のMathMLも関連ファイルまたはMathMLの構造要素として持ちます（`pdfGeneration.formulaMathML`、[アーカイブ用PDF](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照）。
 - **HTMLとEPUB**：既定の`output: 'mathml+svg'`では、描画を支援技術から隠し、その隣に視覚的に隠したMathMLを書き出します。スクリーンリーダーはこれを読み上げ、点字ディスプレイはNemethまたはUEBで表示し、読者は数式の構造を順にたどれます。このMathMLはMathML Core（Chrome、Firefox、Safariが描画する範囲）に収まり、TeXを`application/x-tex`の注釈として保持します。EPUBパッケージはアクセシビリティ機能`MathML`と`latex`を宣言し、数式を読み上げ文で名付ける場合や描画のみを出力する場合は`describedMath`も宣言します。
 - **代替テキスト**：`altText: 'speech'`は13言語（英語、スペイン語、カタルーニャ語、フランス語、ドイツ語、イタリア語、デンマーク語、ノルウェー語のブークモールとニーノシュク、スウェーデン語、アフリカーンス語、ヒンディー語、韓国語）で数式を読み上げ文で名付けます。それ以外の言語ではTeXのまま残し、警告で知らせます。
 

@@ -172,6 +172,7 @@ postext pdf book/ --color-space grayscale --no-outlines
 - `--pdfx none|x1a|x4`: معيار PDF/X الذي تطلبه المطبعة.
 - `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`: معيار الأرشفة PDF/A، ويتقدّم على `pdfGeneration.conformance` في الكتاب (راجع [ملفات PDF للأرشفة](/ar/docs/configuration-pdf-output#ملفات-pdf-للأرشفة-pdfa)). يجتمع مع `--pdfx` و`--pdfua`. ويرفق الجزآن 3 و4f ما تحدّده `pdfGeneration.archive.attach`: نص الفصول بصيغة Markdown، والإعدادات، والجداول بصيغة CSV.
 - `--pdfua none|1|2`: يعلن معيار PDF/UA-1 أو PDF/UA-2، فيُوسم الملف. PDF/UA-2 هو PDF 2.0: يقترن بـ `--pdfa 4` أو `4f` أو `none`.
+- `--formula-mathml auto|associated|structure|none`: أين يحمل ملف PDF/UA-2 لغة MathML للصيغ، فوق `pdfGeneration.formulaMathML` في الكتاب: ملف مقترن، أو عناصر بنية في فضاء أسماء MathML، أو `/Alt` وحدها.
 - `--validate`: يفحص ملف PDF المكتوب بنسخة محلية من veraPDF، مرة لكل معيار PDF/A أو PDF/UA. وتُبلَّغ كل قاعدة لم يستوفها الملف بوصفها خطأ `verapdf.*`، وكذلك في `--json`. وإذا لم يجد `verapdf` في PATH نبّه إلى ذلك وتابع.
 - `--profile NAME|FILE`: ملف تعريف ICC للإخراج، إما باسمه (`fogra39`، `fogra51`، `fogra52`، `swop5`، `gracol2006`، `snap2007`، `ifra26`، وسائر ملفات تعريف إعدادات الطباعة) وإما بمسار ملف `.icc`.
 - `--color-space rgb|cmyk|grayscale`: الفضاء اللوني للإخراج.

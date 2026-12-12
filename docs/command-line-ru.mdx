@@ -169,6 +169,7 @@ postext pdf book/ --color-space grayscale --no-outlines
 - `--pdfx none|x1a|x4`: стандарт PDF/X для офсетной или цифровой типографии.
 - `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`: архивный стандарт PDF/A, важнее `pdfGeneration.conformance` книги (см. [Архивный PDF](/ru/docs/configuration-pdf-output#архивный-pdf-pdfa)). Сочетается с `--pdfx` и `--pdfua`. Части 3 и 4f прикладывают то, что указано в `pdfGeneration.archive.attach`: Markdown глав, конфигурацию и таблицы в CSV.
 - `--pdfua none|1|2`: заявляет PDF/UA-1 или PDF/UA-2, и файл размечается тегами. PDF/UA-2 — это PDF 2.0: он сочетается с `--pdfa 4`, `4f` или `none`.
+- `--formula-mathml auto|associated|structure|none`: где файл PDF/UA-2 несёт MathML формул, поверх `pdfGeneration.formulaMathML` книги: связанный файл, элементы структуры в пространстве имён MathML или только `/Alt`.
 - `--validate`: проверяет записанный PDF локальным veraPDF, по разу для каждой цели PDF/A или PDF/UA. Каждое нарушенное правило выводится как ошибка `verapdf.*`, в том числе в `--json`. Если `verapdf` нет в PATH, команда сообщает об этом и продолжает работу.
 - `--profile NAME|FILE`: выходной цветовой профиль ICC — по встроенному имени (`fogra39`, `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` и другим профилям из настроек печати) либо путь к файлу `.icc`.
 - `--color-space rgb|cmyk|grayscale`: выходное цветовое пространство.

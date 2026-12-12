@@ -1,14 +1,15 @@
-// A diagram fence (#1958): ```` ```mermaid ```` read as a diagram resource
+// A diagram fence (#1958): ```` ```mermaid ```` (and, since #1969,
+// ```` ```dot ````, ```` ```d2 ````, ```` ```plantuml ````) read as a diagram resource
 // rather than a listing. The parser records the fence's source and
 // attributes; the build makes the resource (see `withGfmResources`).
 import type { DirectiveAttrs } from './types.js';
-import type { Dimension, DimensionUnit, Resource, ResourcePlacement } from '../types.js';
+import type { Dimension, DimensionUnit, DiagramInput, Resource, ResourcePlacement } from '../types.js';
 import { UNNUMBERED_RESOURCE_TYPE_ID } from '../defaults/resources/resourceTypes.js';
 import { hashString } from '../util/stableHash.js';
 
 /** What the parser keeps of a diagram fence. */
 export interface DiagramFenceInfo {
-  format: 'mermaid';
+  format: DiagramInput;
   /** The resource's id: the fence's `#id`, else made from its source. */
   id: string;
   source: string;
@@ -16,7 +17,14 @@ export interface DiagramFenceInfo {
 }
 
 /** Fence languages read as diagrams, with their format. */
-export const DIAGRAM_FENCE_LANGUAGES: Readonly<Record<string, 'mermaid'>> = { mermaid: 'mermaid' };
+export const DIAGRAM_FENCE_LANGUAGES: Readonly<Record<string, DiagramInput>> = {
+  mermaid: 'mermaid',
+  dot: 'dot',
+  graphviz: 'dot',
+  d2: 'd2',
+  plantuml: 'plantuml',
+  puml: 'plantuml',
+};
 
 /** The id a diagram fence's resource takes. `seen` counts the ids made so
  *  far in the text, so two fences of the same source differ. */

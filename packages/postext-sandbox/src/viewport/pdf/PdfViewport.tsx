@@ -9,6 +9,7 @@ import {
   type VDTDocument,
 } from 'postext';
 import { createPdfWorker, type PdfWarning, type PdfWorkerHandle, type PrintPdfReport, type RenderProgress } from 'postext-pdf/worker';
+import { rasterizePdfPage } from '../../panels/resources/print/printFiles.js';
 import { useBookPages, useBookPlan, useChapterPlan, useSandboxDispatch, useSandboxLabels, useSandboxSelector, useLayoutSource } from '../../context/SandboxContext.js';
 import { composeBookMemo } from '../../book/compose.js';
 import { chapterLayoutFromDoc } from '../../book/pagination.js';
@@ -250,6 +251,8 @@ export function PdfViewport() {
         ...settings,
         ...(archiveSources ? { archiveSources } : {}),
         fontProvider: providerRef.current,
+        // A placed PDF a PDF/A file cannot take as it is (#1997).
+        rasterizePdf: rasterizePdfPage,
         onWarning,
         onProgress: (p) => {
           setRenderProgress(p);

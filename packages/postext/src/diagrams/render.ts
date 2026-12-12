@@ -4,17 +4,22 @@
 import type { ResolvedDiagramsConfig } from '../types/resources/diagrams.js';
 import type { DiagramModel, ParsedDiagram } from './model.js';
 import type { DiagramRender, DiagramWarning } from './types.js';
-import { parseMermaid } from './mermaid/index.js';
+import { parseDiagram, type DiagramFormat } from './parse.js';
 import { diagramPaintStyle, type DiagramBook, type DiagramPaintStyle } from './style.js';
 import { MERMAID_THEME_NAMES } from './themes.js';
 import { measureWith, type Measure } from './text.js';
 import { paintGraph, type PaintContext } from './paint/graph.js';
 import { paintSequence } from './paint/sequence.js';
 import { paintPie, paintQuadrant, paintXyChart } from './paint/charts.js';
+import { paintGantt } from './paint/gantt.js';
+import { paintTimeline } from './paint/timeline.js';
+import { paintMindmap } from './paint/mindmap.js';
+import { paintGitGraph } from './paint/gitgraph.js';
+import { paintJourney } from './paint/journey.js';
 import { describeDiagram } from './alt.js';
 import { measurementGeneration } from '../measure/canvas.js';
 
-export type DiagramFormat = 'mermaid';
+export type { DiagramFormat } from './parse.js';
 
 export interface DiagramRenderOptions {
   diagrams: ResolvedDiagramsConfig;
@@ -61,15 +66,15 @@ export function renderDiagram(source: string, format: DiagramFormat, opts: Diagr
   const key = [format, source, opts.theme ?? '', Math.round(opts.width), opts.lang ?? '', measurementGeneration(), JSON.stringify(opts.diagrams), JSON.stringify(opts.book), opts.measure ? 'm' : ''].join('\u0000');
   const hit = cache.get(key);
   if (hit) return hit;
-  const out = draw(source, opts);
+  const out = draw(source, format, opts);
   if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value!);
   cache.set(key, out);
   return out;
 }
 
-function draw(source: string, opts: DiagramRenderOptions): DiagramRender {
+function draw(source: string, format: DiagramFormat, opts: DiagramRenderOptions): DiagramRender {
   const warnings: DiagramWarning[] = [];
-  const parsed = parseMermaid(source);
+  const parsed = parseDiagram(source, format);
   if (!parsed.ok) {
     warnings.push(parsed.error === 'unsupported'
       ? { kind: 'diagramTypeUnsupported', ...(parsed.type ? { name: parsed.type } : {}), ...(parsed.line ? { line: parsed.line } : {}) }
@@ -95,6 +100,9 @@ function draw(source: string, opts: DiagramRenderOptions): DiagramRender {
     if (style.sourceStyles === 'honour') applyThemeVariables(style, d.init.themeVariables);
     else if (style.sourceStyles === 'classes') warnings.push({ kind: 'diagramStyleIgnored', name: 'themeVariables' });
   }
+  // Look attributes the source sets (Graphviz `fontname`, PlantUML
+  // `skinparam` …) give way to the book's style.
+  if (style.sourceStyles !== 'ignore') for (const name of d.ignoredStyles ?? []) warnings.push({ kind: 'diagramStyleIgnored', name });
   const ctx: PaintContext = { style, measure: opts.measure ?? measureWith, classDefs: d.classDefs, warnings };
   const chartCtx = { ...ctx, width: Math.max(120, opts.width), ...(opts.lang ? { lang: opts.lang } : {}) };
   let out;
@@ -116,6 +124,21 @@ function draw(source: string, opts: DiagramRenderOptions): DiagramRender {
       break;
     case 'quadrant':
       out = paintQuadrant(d.model, chartCtx);
+      break;
+    case 'gantt':
+      out = paintGantt(d.model, chartCtx, d.title);
+      break;
+    case 'timeline':
+      out = paintTimeline(d.model, chartCtx, d.title);
+      break;
+    case 'mindmap':
+      out = paintMindmap(d.model, chartCtx, d.title);
+      break;
+    case 'gitgraph':
+      out = paintGitGraph(d.model, chartCtx, d.title);
+      break;
+    case 'journey':
+      out = paintJourney(d.model, chartCtx, d.title);
       break;
   }
   const made = describeDiagram(d.model, opts.lang, d.title);
