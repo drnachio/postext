@@ -1,0 +1,59 @@
+---
+title: "A student's book and a teacher's edition from one source"
+summary: "One science lesson written once and built twice: a student's book that asks for a guess, and a teacher's edition with notes, pacing and the answers."
+plain: "A school lesson whose text is written only once. From it come two books: the one the pupils use, and the teacher's copy, which adds notes for the teacher and fills in the answers."
+description: "One Markdown lesson built as a student's book and a teacher's edition: conditions on an audience axis, an edition variable and answers filled in."
+question: "How do I make a student's book and a teacher's edition from one source?"
+aliases: ["teacher's edition", "conditional text", "variants", "audience", "single source", "versions of a book"]
+---
+
+## What you'll build
+
+A science lesson on floating and sinking for a sixth-year class, on a 170 × 240 mm page in Source Serif and Source Sans, built twice from the same Markdown. The student's book has a "Think first" box that asks for a guess before the reading, and empty exercises. The teacher's edition replaces that box with teaching notes in red, adds a pacing section, tells the class how the answers will be corrected, and prints the answers in the exercises. The running head names the course on the verso and the edition on the recto. Nothing in the text is written twice, so a correction to the lesson reaches both books.
+
+## Method
+
+### 1 · Declare what the book varies on
+
+The [short answer](#the-short-answer) declares one axis, `audience`, with the values `student` and `teacher`, and a variant for each book. A book can vary on more than one axis (region, product, the output); this one needs only the audience.
+
+### 2 · Mark what belongs to one book
+
+A `:::when{teacher}` fence holds the teaching notes, and the `:::otherwise` right after it holds the student's box, so each book prints one of the two in the same place. The pacing section is a heading with `when="audience=teacher"`: the heading and its section up to the next heading are the teacher's alone. Inside a sentence, `:when[…]{teacher}` adds a remark about correcting the answers to the teacher's copy only.
+
+### 3 · Let a variable name the edition
+
+`variables.edition` has a value for each audience (`$by: 'audience'`). The opener prints it as a tag with `{var.edition}`, the recto running head does the same, and the colophon writes it in the Markdown as `:var{edition}`.
+
+### 4 · Fill in the answers in the teacher's book
+
+The exercises are ordinary `:::exercise` fences with the right answers marked. With an `audience` axis and no `exercises.edition` in the config, a version whose audience is `teacher` is a teacher's edition, so the circles and the words in the gaps print in the answers' colour.
+
+### 5 · Build each version
+
+<Excerpt region="editions" />
+
+The two books are the same config with a different `conditions.active`. Conditions are applied before the text is read, so each book numbers its own exercises and pages. From the command line, `postext pdf lesson.postext --variant teacher` builds the teacher's edition.
+
+## Variations
+
+### A third version for another region
+
+Add a `region` axis and a variant per published edition; a phone number or a price can follow the region with a `$by` variable.
+
+```diff
+   axes: {
+     audience: { values: ['student', 'teacher'] },
++    region: { values: ['eu', 'us'], default: 'eu' },
+   },
+```
+
+### Print-only and screen-only content
+
+`output` is a built-in axis: `:::when{print}` keeps a "scan the code" line in the PDF and `:::when{screen}` keeps an embedded video in the HTML and EPUB editions.
+
+## Pitfalls
+
+- A `:ref` to a figure or heading that one version leaves out has nothing to point to there: a `refToExcluded` warning names it. Make the reference conditional too.
+- A condition that names an axis or a value the config does not declare is false, and a warning says so.
+- `postext check book.postext --all-variants` reads the text as every variant and reports each one's warnings.

@@ -1,0 +1,59 @@
+---
+title: "Livro do aluno e manual do professor de um só original"
+summary: "Uma aula escrita uma vez e composta duas: o livro do aluno, que pede um palpite, e o manual do professor, com notas, tempos e as respostas."
+plain: "Uma aula escolar cujo texto é escrito uma única vez. Dele saem dois livros: o que os alunos usam e o do professor, que acrescenta orientações para quem dá a aula e traz as respostas preenchidas."
+description: "Uma aula em Markdown composta como livro do aluno e manual do professor: condições sobre o eixo audience, uma variável e respostas preenchidas."
+question: "Como faço o livro do aluno e o manual do professor a partir de um só original?"
+aliases: ["manual do professor", "livro do professor", "texto condicional", "variantes", "público", "fonte única", "versões de um livro"]
+---
+
+## O que você vai compor
+
+Uma aula de ciências sobre flutuar e afundar para o 6º ano, numa página de 170 × 240 mm com Source Serif e Source Sans, composta duas vezes a partir do mesmo Markdown. O livro do aluno traz um quadro "Pense primeiro" que pede um palpite antes da leitura, e os exercícios em branco. O manual do professor troca esse quadro por orientações didáticas em vermelho, acrescenta uma seção de tempos, diz como as respostas serão corrigidas e as imprime dentro dos exercícios. O cabeçalho corrido nomeia a disciplina na página par e a edição na ímpar. Nada no texto é escrito duas vezes, então uma correção na aula chega aos dois livros.
+
+## Preparo
+
+### 1 · Declare em que o livro varia
+
+A [resposta curta](#a-resposta-curta) declara um eixo, `audience`, com os valores `student` e `teacher`, e uma variante para cada livro. Um livro pode variar em mais de um eixo (região, produto, a saída); este só precisa do público.
+
+### 2 · Marque o que é de um livro só
+
+Um bloco `:::when{teacher}` guarda as orientações didáticas, e o `:::otherwise` logo depois guarda o quadro do aluno, de modo que cada livro imprime um dos dois no mesmo lugar. A seção de tempos é um título com `when="audience=teacher"`: o título e sua seção, até o título seguinte, são só do professor. Dentro de uma frase, `:when[…]{teacher}` acrescenta uma observação sobre a correção apenas no exemplar do professor.
+
+### 3 · Deixe uma variável nomear a edição
+
+`variables.edition` tem um valor para cada público (`$by: 'audience'`). A abertura do capítulo o imprime como etiqueta com `{var.edition}`, o cabeçalho da página ímpar faz o mesmo e o colofão o escreve no Markdown como `:var{edition}`.
+
+### 4 · Preencha as respostas no livro do professor
+
+Os exercícios são blocos `:::exercise` comuns, com as respostas certas marcadas. Com um eixo `audience` e sem `exercises.edition` na configuração, uma versão cujo público é `teacher` é um manual do professor, então os círculos e as palavras das lacunas saem impressos na cor das respostas.
+
+### 5 · Componha cada versão
+
+<Excerpt region="editions" />
+
+Os dois livros são a mesma configuração com um `conditions.active` diferente. As condições são aplicadas antes de o texto ser lido, então cada livro numera os próprios exercícios e páginas. Na linha de comando, `postext pdf aula.postext --variant teacher` compõe o manual do professor.
+
+## Variações
+
+### Uma terceira versão para outra região
+
+Acrescente um eixo `region` e uma variante por edição publicada; um telefone ou um preço podem acompanhar a região com uma variável `$by`.
+
+```diff
+   axes: {
+     audience: { values: ['student', 'teacher'] },
++    region: { values: ['eu', 'us'], default: 'eu' },
+   },
+```
+
+### Conteúdo só para o papel ou só para a tela
+
+`output` é um eixo embutido: `:::when{print}` mantém uma linha de "escaneie o código" no PDF e `:::when{screen}` mantém um vídeo incorporado nas edições HTML e EPUB.
+
+## Erros comuns
+
+- Um `:ref` para uma figura ou um título que uma versão deixa de fora não tem para onde apontar nela: um aviso `refToExcluded` o aponta. Torne a referência condicional também.
+- Uma condição que cita um eixo ou um valor que a configuração não declara é falsa, e um aviso diz isso.
+- `postext check livro.postext --all-variants` lê o texto como cada variante e mostra os avisos de cada uma.

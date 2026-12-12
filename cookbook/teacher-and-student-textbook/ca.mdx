@@ -1,0 +1,59 @@
+---
+title: "Llibre de l'alumne i edició del professor d'un sol original"
+summary: "Una lliçó escrita una vegada i composta dues: el llibre de l'alumne, que demana una predicció, i l'edició del professor, amb notes, temps i respostes."
+plain: "Una lliçó escolar el text de la qual s'escriu una sola vegada. En surten dos llibres: el que fan servir els alumnes i el del professor, que afegeix notes per al docent i porta les respostes resoltes."
+description: "Una lliçó en Markdown composta com a llibre de l'alumne i edició del professor: condicions sobre l'eix audience, una variable i respostes resoltes."
+question: "Com faig el llibre de l'alumne i l'edició del professor amb un sol original?"
+aliases: ["edició del professor", "text condicional", "variants", "públic", "font única", "versions d'un llibre"]
+---
+
+## Què compondràs
+
+Una lliçó de ciències sobre surar i enfonsar-se per a sisè de primària, en una pàgina de 170 × 240 mm amb Source Serif i Source Sans, composta dues vegades amb el mateix Markdown. El llibre de l'alumne porta un requadre «Pensa primer» que demana una predicció abans de la lectura, i els exercicis en blanc. L'edició del professor canvia aquest requadre per notes didàctiques en vermell, afegeix un apartat de temps, indica com es corregiran les respostes i les imprimeix dins dels exercicis. La capçalera anomena l'assignatura a la pàgina parella i l'edició a la senar. Res del text no s'escriu dues vegades, de manera que una correcció de la lliçó arriba als dos llibres.
+
+## Elaboració
+
+### 1 · Declara en què varia el llibre
+
+La [resposta curta](#la-resposta-curta) declara un eix, `audience`, amb els valors `student` i `teacher`, i una variant per a cada llibre. Un llibre pot variar en més d'un eix (regió, producte, la sortida); aquest només necessita el públic.
+
+### 2 · Marca el que és d'un sol llibre
+
+Una tanca `:::when{teacher}` guarda les notes didàctiques, i l'`:::otherwise` que la segueix guarda el requadre de l'alumne, de manera que cada llibre imprimeix un dels dos al mateix lloc. L'apartat de temps és un encapçalament amb `when="audience=teacher"`: l'encapçalament i la seva secció, fins al següent encapçalament, són només del professor. Dins d'una frase, `:when[…]{teacher}` afegeix una indicació sobre la correcció només a l'exemplar del professor.
+
+### 3 · Deixa que una variable anomeni l'edició
+
+`variables.edition` té un valor per a cada públic (`$by: 'audience'`). La portadella del capítol l'imprimeix com a etiqueta amb `{var.edition}`, la capçalera de la pàgina senar fa el mateix i el colofó l'escriu al Markdown com a `:var{edition}`.
+
+### 4 · Resol les respostes al llibre del professor
+
+Els exercicis són tanques `:::exercise` normals amb les respostes correctes marcades. Amb un eix `audience` i sense `exercises.edition` a la configuració, una versió el públic de la qual és `teacher` és una edició del professor, així que els cercles i les paraules dels buits s'imprimeixen en el color de les respostes.
+
+### 5 · Compon cada versió
+
+<Excerpt region="editions" />
+
+Els dos llibres són la mateixa configuració amb un `conditions.active` diferent. Les condicions s'apliquen abans de llegir el text, de manera que cada llibre numera els seus propis exercicis i pàgines. Des de la línia d'ordres, `postext pdf leccio.postext --variant teacher` compon l'edició del professor.
+
+## Variants
+
+### Una tercera versió per a una altra regió
+
+Afegeix un eix `region` i una variant per cada edició publicada; un telèfon o un preu poden seguir la regió amb una variable `$by`.
+
+```diff
+   axes: {
+     audience: { values: ['student', 'teacher'] },
++    region: { values: ['eu', 'us'], default: 'eu' },
+   },
+```
+
+### Contingut només per a paper o només per a pantalla
+
+`output` és un eix integrat: `:::when{print}` conserva una línia d'«escaneja el codi» al PDF i `:::when{screen}` conserva un vídeo incrustat a les edicions HTML i EPUB.
+
+## Errors freqüents
+
+- Un `:ref` a una figura o un encapçalament que una versió deixa fora no té on apuntar-hi: un avís `refToExcluded` l'assenyala. Fes condicional també la referència.
+- Una condició que anomena un eix o un valor que la configuració no declara és falsa, i un avís ho indica.
+- `postext check llibre.postext --all-variants` llegeix el text com cada variant i dona els avisos de cadascuna.

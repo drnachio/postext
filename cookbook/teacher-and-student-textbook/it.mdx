@@ -1,0 +1,59 @@
+---
+title: "Libro dello studente e guida docente da un solo originale"
+summary: "Una lezione scritta una volta e composta due: il libro dello studente, che chiede un'ipotesi, e la guida per l'insegnante, con note, tempi e soluzioni."
+plain: "Una lezione scolastica il cui testo si scrive una volta sola. Ne escono due libri: quello che usano gli alunni e la copia dell'insegnante, che aggiunge note per chi fa lezione e riporta le risposte."
+description: "Una lezione in Markdown composta come libro dello studente e guida per l'insegnante: condizioni sull'asse audience, una variabile e soluzioni stampate."
+question: "Come faccio il libro dello studente e la guida per l'insegnante da un solo originale?"
+aliases: ["guida per l'insegnante", "copia docente", "testo condizionale", "varianti", "pubblico", "fonte unica", "versioni di un libro"]
+---
+
+## Che cosa comporrai
+
+Una lezione di scienze su ciò che galleggia e ciò che affonda per una prima media, su una pagina di 170 × 240 mm in Source Serif e Source Sans, composta due volte dallo stesso Markdown. Il libro dello studente ha un riquadro "Prima pensaci" che chiede un'ipotesi prima della lettura, e gli esercizi vuoti. La guida per l'insegnante sostituisce quel riquadro con note didattiche in rosso, aggiunge una sezione sui tempi, dice come verranno corrette le risposte e stampa le soluzioni negli esercizi. La testatina riporta la materia sulla pagina pari e l'edizione sulla dispari. Nulla del testo è scritto due volte, così una correzione alla lezione arriva a entrambi i libri.
+
+## Preparazione
+
+### 1 · Dichiara in che cosa varia il libro
+
+La [risposta breve](#la-risposta-breve) dichiara un asse, `audience`, con i valori `student` e `teacher`, e una variante per ciascun libro. Un libro può variare su più assi (regione, prodotto, il formato di uscita); questo ha bisogno solo del pubblico.
+
+### 2 · Segna ciò che appartiene a un solo libro
+
+Un blocco `:::when{teacher}` contiene le note didattiche, e l'`:::otherwise` subito dopo contiene il riquadro dello studente, così ogni libro stampa uno dei due nello stesso punto. La sezione sui tempi è un titolo con `when="audience=teacher"`: il titolo e la sua sezione, fino al titolo successivo, sono solo dell'insegnante. Dentro una frase, `:when[…]{teacher}` aggiunge un'osservazione sulla correzione soltanto nella copia dell'insegnante.
+
+### 3 · Lascia che una variabile dia il nome all'edizione
+
+`variables.edition` ha un valore per ogni pubblico (`$by: 'audience'`). L'apertura del capitolo lo stampa come etichetta con `{var.edition}`, la testatina della pagina dispari fa lo stesso e il colophon lo scrive nel Markdown come `:var{edition}`.
+
+### 4 · Inserisci le soluzioni nel libro dell'insegnante
+
+Gli esercizi sono normali blocchi `:::exercise` con le risposte giuste segnate. Con un asse `audience` e senza `exercises.edition` nella configurazione, una versione il cui pubblico è `teacher` è una guida per l'insegnante, quindi i cerchi e le parole negli spazi vuoti si stampano nel colore delle soluzioni.
+
+### 5 · Componi ogni versione
+
+<Excerpt region="editions" />
+
+I due libri sono la stessa configurazione con un `conditions.active` diverso. Le condizioni si applicano prima di leggere il testo, così ogni libro numera i propri esercizi e le proprie pagine. Da riga di comando, `postext pdf lezione.postext --variant teacher` compone la guida per l'insegnante.
+
+## Varianti
+
+### Una terza versione per un'altra regione
+
+Aggiungi un asse `region` e una variante per ogni edizione pubblicata; un numero di telefono o un prezzo possono seguire la regione con una variabile `$by`.
+
+```diff
+   axes: {
+     audience: { values: ['student', 'teacher'] },
++    region: { values: ['eu', 'us'], default: 'eu' },
+   },
+```
+
+### Contenuti solo per la carta o solo per lo schermo
+
+`output` è un asse integrato: `:::when{print}` tiene una riga "inquadra il codice" nel PDF e `:::when{screen}` tiene un video incorporato nelle edizioni HTML ed EPUB.
+
+## Errori frequenti
+
+- Un `:ref` a una figura o a un titolo che una versione lascia fuori non ha a cosa puntare in quella versione: un avviso `refToExcluded` lo segnala. Rendi condizionale anche il riferimento.
+- Una condizione che nomina un asse o un valore che la configurazione non dichiara è falsa, e un avviso lo dice.
+- `postext check libro.postext --all-variants` legge il testo come ogni variante e riporta gli avvisi di ciascuna.
