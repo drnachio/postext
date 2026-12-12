@@ -238,7 +238,9 @@ function stripEmptyTail(xml: string): string {
     const open = xml.lastIndexOf('<w:p>', end - 6);
     if (open === -1) break;
     const inner = xml.slice(open + 5, end - 6);
-    const empty = inner === '' || (inner.startsWith('<w:pPr>') && inner.endsWith('</w:pPr>') && inner.indexOf('</w:pPr>') === inner.length - 8);
+    // Only its properties: one `</w:pPr>`, and it closes the paragraph's text.
+    const close = inner.indexOf('</w:pPr>');
+    const empty = inner === '' || (inner.startsWith('<w:pPr>') && close >= 7 && close === inner.length - 8);
     if (!empty) break;
     end = open;
   }
