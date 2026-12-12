@@ -1,0 +1,64 @@
+// The PDF/A and PDF/UA settings (#1962): what a choice writes, what cannot
+// combine, and the attachments an archive copy carries.
+
+import { createElement as h } from 'react';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import type { PostextConfig } from 'postext';
+import { SandboxStoreContext } from '../../../context/SandboxContext.js';
+import { DEFAULT_LABELS } from '../../../types/defaultLabels.js';
+import { PdfGenerationSection } from './PdfGenerationSection.js';
+import { conformanceList, pdfA4Blocker, toggledAttachment, withConformance } from './PdfConformanceFields.js';
+
+function render(config: PostextConfig): string {
+  const state = { config, resources: [], labels: DEFAULT_LABELS, locale: 'en', chapters: [], activeChapterId: null, markdown: '', selection: null };
+  const store = { getSnapshot: () => state, subscribe: () => () => {}, dispatch: () => {} };
+  return renderToString(h(SandboxStoreContext, { value: store as never }, h(PdfGenerationSection)));
+}
+
+describe('conformanceList', () => {
+  it('puts the PDF/A target first and PDF/UA-1 after it', () => {
+    expect(conformanceList('pdfa-2u', true)).toEqual(['pdfa-2u', 'pdfua-1']);
+    expect(conformanceList('none', true)).toEqual(['pdfua-1']);
+    expect(conformanceList('none', false)).toEqual([]);
+    expect(conformanceList('pdfa-9', false)).toEqual([]);
+  });
+});
+
+describe('pdfA4Blocker', () => {
+  it('names what PDF/A-4 cannot combine with', () => {
+    expect(pdfA4Blocker(true, 'pdfx4')).toBe('ua');
+    expect(pdfA4Blocker(false, 'pdfx1a')).toBe('pdfx');
+    expect(pdfA4Blocker(false, 'none')).toBeUndefined();
+    expect(pdfA4Blocker(false, undefined)).toBeUndefined();
+  });
+});
+
+describe('withConformance', () => {
+  it('writes the targets and the archive without their defaults, keeping the other settings', () => {
+    expect(withConformance({ outlines: false }, ['pdfa-3b'], { onConflict: 'fix', attach: ['source'] }))
+      .toEqual({ outlines: false, conformance: ['pdfa-3b'], archive: { attach: ['source'] } });
+  });
+  it('drops an empty list and a default archive, and leaves nothing when nothing is set', () => {
+    expect(withConformance({ conformance: ['pdfa-2b'], archive: { onConflict: 'error' } }, [], { onConflict: 'fix', attach: [] })).toBeUndefined();
+    expect(withConformance({ accessible: false, conformance: ['pdfua-1'] }, [], undefined)).toEqual({ accessible: false });
+  });
+});
+
+describe('toggledAttachment', () => {
+  it('adds and removes a kind, in the order the settings list them', () => {
+    expect(toggledAttachment(['data'], 'source', true)).toEqual(['source', 'data']);
+    expect(toggledAttachment(['source', 'config'], 'source', false)).toEqual(['config']);
+  });
+});
+
+describe('PdfGenerationSection conformance groups', () => {
+  it('says why PDF/UA-1 is off limits with PDF/A-4, and why attachments are with part 2', () => {
+    const a4 = render({ pdfGeneration: { conformance: ['pdfa-4'] } });
+    expect(a4).toContain(DEFAULT_LABELS.pdfConformanceUaWithA4);
+    const a2 = render({ pdfGeneration: { conformance: ['pdfa-2b'] } });
+    expect(a2).toContain(DEFAULT_LABELS.pdfArchiveAttachHint);
+    const a3 = render({ pdfGeneration: { conformance: ['pdfa-3b'] } });
+    expect(a3).not.toContain(DEFAULT_LABELS.pdfArchiveAttachHint);
+  });
+});

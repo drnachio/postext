@@ -38,7 +38,7 @@ The story begins here…
 
 Call `extractFrontmatter(source)` to separate metadata from prose. It returns the parsed metadata object, the remaining Markdown body, and the character offset where the body begins — making it straightforward to map warnings or editor cursors back to the original file.
 
-Frontmatter is parsed with [`gray-matter`](https://github.com/jonschlinkert/gray-matter), so any valid YAML structure works. Postext inspects four standard fields — `title`, `subtitle`, `author`, and `publishDate` — while preserving all additional keys on `PostextContent.metadata` for your own templates or tooling.
+Frontmatter is parsed with [`gray-matter`](https://github.com/jonschlinkert/gray-matter), so any valid YAML structure works. Postext inspects four standard fields — `title`, `subtitle`, `author`, and `publishDate` — while preserving all additional keys on `PostextContent.metadata` for your own templates or tooling. PDF output also reads `description`, `keywords` (a list or a comma-separated string), `publisher`, `rights` and `identifier` (a DOI, ISBN or URN) into the file's XMP and Info metadata whenever it declares a PDF/A target (see [Archival PDF](/en/docs/configuration-pdf-output#archival-pdf-pdfa)).
 
 Malformed YAML (such as an unclosed quote or stray trailing text) never aborts typesetting. Instead, `extractFrontmatter` omits metadata, returns the prose after the closing `---` as the body, records the parser message in `error`, and emits an `invalidFrontmatter` entry in `contentWarnings` (shown as **Invalid front matter** in the Sandbox).
 

@@ -484,6 +484,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
   baselineGrid?: boolean;      // Draw the `page.baselineGrid` grid in the PDF as well.
   forms?: PdfFormsConfig;      // Form fields: currency, separators, typeface.
+  conformance?: PdfConformance[]; // PDF/A and PDF/UA targets: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // What happens to what a target forbids, and what a PDF/A-3 copy attaches.
 }
 ```
 
@@ -532,6 +534,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Controls number formatting and typography inside interactive form fields: `currency` (default `€`), `currencyBefore` (default `true`), `separatorStyle` (`0`–`3`, derived from the document language when unset), and `font` (`'chip'` by default, `'helvetica'`, or `{ family, weight?, style? }`). Direct `forms` options passed to `renderToPdf` or the canvas override field by field. Output-only — never affects layout. See [Form fields](/en/docs/configuration-pdf-output#form-fields).</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>The standards the file declares it meets: one PDF/A target (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) and <code>'pdfua-1'</code>. They combine with each other and with <code>print.standard</code>, so one file can be PDF/X-4, PDF/A-2b and PDF/UA-1. A level <code>a</code> and <code>'pdfua-1'</code> tag the file even when <code>accessible</code> is off. See <a href="/en/docs/configuration-pdf-output#archival-pdf-pdfa">Archival PDF (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: <code>'fix'</code> removes what a target forbids (form scripts, attachments a part does not take) and reports it as a warning; <code>'error'</code> stops the export and names each problem. <code>attach</code>: the files a PDF/A-3 or PDF/A-4f copy carries, any of <code>'source'</code> (the chapters' Markdown), <code>'config'</code> (the config as written) and <code>'data'</code> (each table resource as CSV).</td>
     </tr>
   </tbody>
 </table>

@@ -155,12 +155,16 @@ postext image my-book.postext --page 1 -o cover.png
 ```bash
 postext pdf book.postext -o book.pdf
 postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate -o thesis.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
 يتبع ملف PDF الناتج إعدادات الكتاب نفسه (انظر [إنتاج PDF](/ar/docs/configuration-fonts-colors-viewers#إنتاج-pdf-الإعدادات) و[الإنتاج الطباعي](/ar/docs/configuration-fonts-colors-viewers#الإنتاج-الطباعي-الإعدادات))، وتتيح الخيارات الآتية تجاوزها لتشغيل واحد فقط:
 
 - `--pdfx none|x1a|x4`: معيار PDF/X الذي تطلبه المطبعة.
+- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`: معيار الأرشفة PDF/A، ويتقدّم على `pdfGeneration.conformance` في الكتاب (راجع [ملفات PDF للأرشفة](/ar/docs/configuration-pdf-output#ملفات-pdf-للأرشفة-pdfa)). يجتمع مع `--pdfx` و`--pdfua`. ويرفق الجزآن 3 و4f ما تحدّده `pdfGeneration.archive.attach`: نص الفصول بصيغة Markdown، والإعدادات، والجداول بصيغة CSV.
+- `--pdfua none|1`: يعلن معيار PDF/UA-1، فيُوسم الملف.
+- `--validate`: يفحص ملف PDF المكتوب بنسخة محلية من veraPDF، مرة لكل معيار PDF/A أو PDF/UA. وتُبلَّغ كل قاعدة لم يستوفها الملف بوصفها خطأ `verapdf.*`، وكذلك في `--json`. وإذا لم يجد `verapdf` في PATH نبّه إلى ذلك وتابع.
 - `--profile NAME|FILE`: ملف تعريف ICC للإخراج، إما باسمه (`fogra39`، `fogra51`، `fogra52`، `swop5`، `gracol2006`، `snap2007`، `ifra26`، وسائر ملفات تعريف إعدادات الطباعة) وإما بمسار ملف `.icc`.
 - `--color-space rgb|cmyk|grayscale`: الفضاء اللوني للإخراج.
 - `--accessible` / `--no-accessible`: تفعيل البنية الموسومة لقارئات الشاشة أو إيقافها.

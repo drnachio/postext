@@ -1,5 +1,5 @@
 import type { MissingImageWarning } from 'postext';
-import type { PdfFontWarning } from 'postext-pdf';
+import type { PdfConformanceWarning, PdfFontWarning } from 'postext-pdf';
 
 /** The warnings of the last PDF the PDF tab generated that the Checks panel
  *  lists (issue #196): characters a face lacks, a variable font set at its
@@ -9,8 +9,22 @@ import type { PdfFontWarning } from 'postext-pdf';
  *  nothing to say so). They stay listed until the next generation replaces
  *  them; once the book they came from is edited they are marked as from an
  *  earlier PDF, and another book drops them. A font fallback is left out:
- *  the provider's italic-to-upright stand-in is routine in the Sandbox. */
-export type PdfFontCheck = Extract<PdfFontWarning, { kind: 'missingGlyph' | 'variableFontDefaultInstance' | 'cffEmbeddedWhole' }> | MissingImageWarning;
+ *  the provider's italic-to-upright stand-in is routine in the Sandbox.
+ *  With them, what a PDF/A target made the writer change or leave out
+ *  (#1962): form scripts, attachments, placed PDF pages. */
+export type PdfFontCheck = Extract<PdfFontWarning, { kind: 'missingGlyph' | 'variableFontDefaultInstance' | 'cffEmbeddedWhole' }> | MissingImageWarning | PdfArchiveCheck;
+
+/** A PDF/A warning of the writer the Checks panel lists. The conflicts of
+ *  `pdfGeneration.conformance` are left out: the config warning of the
+ *  same name lists them before any PDF is written. */
+export type PdfArchiveCheck = PdfConformanceWarning & { kind: (typeof PDF_ARCHIVE_KINDS)[number] };
+
+const PDF_ARCHIVE_KINDS = ['pdfaFormScript', 'pdfaAttachmentSkipped', 'pdfaAttachmentMissing', 'pdfaPlacedPdf'] as const;
+
+/** Whether a PDF warning is a PDF/A one the Checks panel lists. */
+export function isPdfArchiveCheck(warning: { kind: string }): warning is PdfArchiveCheck {
+  return (PDF_ARCHIVE_KINDS as readonly string[]).includes(warning.kind);
+}
 
 /** The parts of the Sandbox state a PDF is generated from, as far as the
  *  font checks need them. */
@@ -53,7 +67,7 @@ const listeners = new Set<() => void>();
 
 /** Whether a PDF warning is one the Checks panel lists. */
 export function isPdfFontCheck(warning: { kind: string }): warning is PdfFontCheck {
-  return warning.kind === 'missingGlyph' || warning.kind === 'variableFontDefaultInstance' || warning.kind === 'cffEmbeddedWhole' || warning.kind === 'missingImage';
+  return warning.kind === 'missingGlyph' || warning.kind === 'variableFontDefaultInstance' || warning.kind === 'cffEmbeddedWhole' || warning.kind === 'missingImage' || isPdfArchiveCheck(warning);
 }
 
 /** The font warnings of the last PDF generated. */

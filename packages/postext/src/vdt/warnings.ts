@@ -121,9 +121,15 @@ export interface ConfigWarning {
    *  `BOOK_PAGE_KEYS`: trim, resolution, cut lines, binding); the style's
    *  chapters keep the book's. `path` is the setting
    *  (`chapterStyles[1].config.page.width`), `value` the key as the style
-   *  names it (`page.width`), `used` is empty. */
+   *  names it (`page.width`), `used` is empty.
+   *
+   *  `pdfConformanceConflict` (#1962): `pdfGeneration.conformance` (with
+   *  `accessible`, `archive.attach` and `print.standard`) asks what no file
+   *  can meet. `suggestion` is the problem (`unknown`, `twoPdfA`,
+   *  `pdfA4WithUa1`, `pdfA4WithPdfX`, `untagged`, `attachNotAllowed`),
+   *  `value` the target, `used` what the writer keeps instead. */
   kind: 'unknownNumberFormat' | 'fontFamilyStack' | 'sideColumnPercentClamped' | 'columnCountClamped' | 'unknownConfigKey' | 'cjkGridClamped' | 'unknownConfigValue' | 'unknownNumerals' | 'lineNumbersUnsupported' | 'wrapUnsupported' | 'contentInConfig'
-    | 'calloutStyleExtendsUnknown' | 'calloutStyleExtendsCycle' | 'chapterStyleBookSetting'
+    | 'calloutStyleExtendsUnknown' | 'calloutStyleExtendsCycle' | 'chapterStyleBookSetting' | 'pdfConformanceConflict'
     | PageTemplateWarningKind;
   /** Where the value sits in the config, e.g.
    *  `orderedLists.levels[1].numberFormat`, `header.elements[0].fontFamily`,

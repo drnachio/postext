@@ -2,7 +2,7 @@
 
 // The icon a warning shows in the Checks panel, by kind (#1276: split out
 // of WarningsPanel.tsx).
-import { BookA, GitBranch, Printer, Contrast, Type, FileWarning, Heading, List, Sigma, FileText, Image, Database, LayoutGrid, MessageCircle, AlertTriangle, Info } from 'lucide-react';
+import { Archive, BookA, GitBranch, Printer, Contrast, Type, FileWarning, Heading, List, Sigma, FileText, Image, Database, LayoutGrid, MessageCircle, AlertTriangle, Info } from 'lucide-react';
 import type { WarningPayload } from '../../warnings/types.js';
 
 export function iconFor(kind: WarningPayload['kind']) {
@@ -193,7 +193,10 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'calloutStyleExtendsCycle':
     case 'chapterStyleBookSetting':
     case 'contentInConfig':
+    case 'pdfConformanceConflict':
       return FileWarning;
+    case 'pdfArchive':
+      return Archive;
     case 'templateDuplicate':
     case 'templateExtendsCycle':
     case 'templateExtendsUnknown':

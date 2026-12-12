@@ -1,4 +1,5 @@
 import type {
+  PdfArchiveConfig,
   PdfFormsConfig,
   PdfGenerationConfig,
   ResolvedPdfGenerationConfig,
@@ -10,12 +11,22 @@ export const DEFAULT_PDF_GENERATION_CONFIG: ResolvedPdfGenerationConfig = {
   colorSpace: 'cmyk',
   accessible: true,
   baselineGrid: true,
+  conformance: [],
+  archive: { onConflict: 'fix', attach: [] },
 };
+
+/** `pdfGeneration.archive` with its defaults filled in. */
+export function resolvePdfArchiveConfig(partial?: PdfArchiveConfig): ResolvedPdfGenerationConfig['archive'] {
+  return {
+    onConflict: partial?.onConflict === 'error' ? 'error' : 'fix',
+    attach: [...new Set(partial?.attach ?? [])],
+  };
+}
 
 export function resolvePdfGenerationConfig(
   partial?: PdfGenerationConfig,
 ): ResolvedPdfGenerationConfig {
-  if (!partial) return { ...DEFAULT_PDF_GENERATION_CONFIG };
+  if (!partial) return { ...DEFAULT_PDF_GENERATION_CONFIG, conformance: [], archive: resolvePdfArchiveConfig() };
   return {
     outlines: partial.outlines ?? DEFAULT_PDF_GENERATION_CONFIG.outlines,
     forceColorSpace:
@@ -24,6 +35,8 @@ export function resolvePdfGenerationConfig(
     accessible: partial.accessible ?? DEFAULT_PDF_GENERATION_CONFIG.accessible,
     baselineGrid: partial.baselineGrid ?? DEFAULT_PDF_GENERATION_CONFIG.baselineGrid,
     ...(partial.forms && Object.keys(partial.forms).length > 0 ? { forms: { ...partial.forms } } : {}),
+    conformance: [...new Set(partial.conformance ?? [])],
+    archive: resolvePdfArchiveConfig(partial.archive),
   };
 }
 
@@ -79,6 +92,17 @@ export function stripPdfGenerationDefaults(
     cfg.baselineGrid !== DEFAULT_PDF_GENERATION_CONFIG.baselineGrid
   ) {
     result.baselineGrid = cfg.baselineGrid;
+    hasOverride = true;
+  }
+  if (cfg.conformance && cfg.conformance.length > 0) {
+    result.conformance = [...cfg.conformance];
+    hasOverride = true;
+  }
+  const archive: PdfArchiveConfig = {};
+  if (cfg.archive?.onConflict === 'error') archive.onConflict = 'error';
+  if (cfg.archive?.attach && cfg.archive.attach.length > 0) archive.attach = [...cfg.archive.attach];
+  if (Object.keys(archive).length > 0) {
+    result.archive = archive;
     hasOverride = true;
   }
   const forms = stripPdfFormsDefaults(cfg.forms);

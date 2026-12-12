@@ -284,6 +284,18 @@ const viewer = createViewer(document.getElementById('pages'), {
 
 只要未主动关闭无障碍标签功能（即 `renderToPdf` 的 `accessible`、配置中的 `pdfGeneration.accessible` 或命令行的 `--accessible` / `--no-accessible`），`postext-pdf` 导出的 PDF 均默认符合 PDF/UA-1 标签规范，非常适合直接作为查看器旁的无障碍文本版本提供给用户。
 
+## 归档
+
+当 PDF 是需要长期保存的那一份（学位论文提交、法律文书、存档的年度报告）时，请在 `pdfGeneration.conformance` 中声明 PDF/A（见[归档PDF（PDF/A）](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。PDF/A 目标可以与 PDF/UA-1 和某个 PDF/X 标准组合，因此一份配置就能生成同时满足印厂、档案馆和辅助技术的同一个文件。PDF/A-3 和 PDF/A-4f 还可以附带各章的 Markdown、配置以及表格的 CSV。
+
+在流水线中，请在文件交出之前先验证：
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+使用 `--validate` 时，veraPDF 判定未通过的规则会以 `verapdf.*` 错误返回，因此只要检查命令的退出码，验证失败就会让任务停下。把 `pdfGeneration.archive.onConflict` 设为 `'error'`，导出遇到目标禁止的内容（表单脚本、该部分不接受的附件）时就会中止，而不是将其删除。
+
 ## 语言与书写方向
 
 **标签**。查看器播报的所有提示词均来自 `labels` 配置，默认使用英文（`DEFAULT_LABELS`）。请在创建查看器时传入宿主界面语言的本地化字典，或后续通过 `setOptions({ labels })` 动态更新。其中 `page` 模板支持 `{n}`、`{count}` 与 `{label}`（该页实际印出的页码）占位符，也可传入接收页码对象的回调函数。由于查看器自身不设置 `lang` 或 `dir` 属性，请在其容器或外层祖先元素上标注与 `labels` 匹配的 `lang` 属性，以便读屏软件选用正确的发音引擎朗读。

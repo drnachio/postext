@@ -4,7 +4,7 @@ import type { PdfWarning, RenderProgress, RenderToPdfOptions } from '../pdf-back
 import type { PrintPdfReport } from '../print/inspectPdf.js';
 
 /** The render options that travel to the worker as data. */
-export type PdfRenderSettings = Pick<RenderToPdfOptions, 'forms' | 'pageNegative' | 'outlines' | 'colorSpace' | 'accessible' | 'baselineGrid' | 'print' | 'outputProfile' | 'profileBaseUrl'> & {
+export type PdfRenderSettings = Pick<RenderToPdfOptions, 'forms' | 'pageNegative' | 'outlines' | 'colorSpace' | 'accessible' | 'baselineGrid' | 'print' | 'outputProfile' | 'profileBaseUrl' | 'conformance' | 'archiveSources'> & {
   /** `RenderToPdfOptions.harfbuzzWasm`, as data: a URL string (a `URL`
    *  does not survive `postMessage`) or the bytes. */
   harfbuzzWasm?: string | ArrayBuffer | Uint8Array;

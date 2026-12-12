@@ -11970,5 +11970,129 @@
         "ru": "Предупреждения"
       }
     }
+  },
+  "pdfConformanceConflict": {
+    "source": "engine",
+    "label": {
+      "en": "PDF/A or PDF/UA conflict",
+      "es": "Conflicto de PDF/A o PDF/UA",
+      "ca": "Conflicte de PDF/A o PDF/UA",
+      "zh": "PDF/A 或 PDF/UA 冲突",
+      "ar": "تعارض في PDF/A أو PDF/UA",
+      "ja": "PDF/A・PDF/UA の競合",
+      "pt": "Conflito de PDF/A ou PDF/UA",
+      "fr": "Conflit PDF/A ou PDF/UA",
+      "de": "PDF/A- oder PDF/UA-Konflikt",
+      "it": "Conflitto PDF/A o PDF/UA",
+      "el": "Σύγκρουση PDF/A ή PDF/UA",
+      "ru": "Конфликт PDF/A или PDF/UA"
+    },
+    "cause": {
+      "en": "pdfGeneration.conformance names an unknown target or two PDF/A parts, pairs PDF/A-4 with PDF/UA-1 or PDF/X, asks for level a or PDF/UA with accessible off, or archive.attach is set for a part that takes no attachments.",
+      "es": "pdfGeneration.conformance nombra un destino desconocido o dos partes de PDF/A, junta PDF/A-4 con PDF/UA-1 o PDF/X, pide el nivel a o PDF/UA con accessible desactivado, o archive.attach está puesto en una parte que no admite adjuntos.",
+      "ca": "pdfGeneration.conformance anomena una destinació desconeguda o dues parts de PDF/A, ajunta PDF/A-4 amb PDF/UA-1 o PDF/X, demana el nivell a o PDF/UA amb accessible desactivat, o archive.attach és posat en una part que no admet adjunts.",
+      "zh": "pdfGeneration.conformance 写了未知目标或两个 PDF/A 部分，把 PDF/A-4 与 PDF/UA-1 或 PDF/X 并用，在关闭 accessible 时要求 a 级或 PDF/UA，或在不允许附件的部分设置了 archive.attach。",
+      "ar": "يسمّي pdfGeneration.conformance هدفًا مجهولًا أو جزأين من PDF/A، أو يجمع PDF/A-4 مع PDF/UA-1 أو PDF/X، أو يطلب المستوى a أو PDF/UA مع إيقاف accessible، أو يُضبط archive.attach لجزء لا يقبل المرفقات.",
+      "ja": "pdfGeneration.conformance が未知の対象や二つの PDF/A パートを指定している、PDF/A-4 を PDF/UA-1 や PDF/X と組み合わせている、accessible がオフなのにレベル a や PDF/UA を求めている、または添付を認めないパートに archive.attach が設定されている。",
+      "pt": "pdfGeneration.conformance nomeia um destino desconhecido ou duas partes de PDF/A, junta PDF/A-4 com PDF/UA-1 ou PDF/X, pede o nível a ou PDF/UA com accessible desligado, ou archive.attach está definido para uma parte que não aceita anexos.",
+      "fr": "pdfGeneration.conformance nomme une cible inconnue ou deux parties PDF/A, associe PDF/A-4 à PDF/UA-1 ou PDF/X, demande le niveau a ou PDF/UA avec accessible désactivé, ou archive.attach est défini pour une partie qui n’accepte pas de pièces jointes.",
+      "de": "pdfGeneration.conformance nennt ein unbekanntes Ziel oder zwei PDF/A-Teile, kombiniert PDF/A-4 mit PDF/UA-1 oder PDF/X, verlangt Stufe a oder PDF/UA bei ausgeschaltetem accessible, oder archive.attach ist für einen Teil gesetzt, der keine Anhänge erlaubt.",
+      "it": "pdfGeneration.conformance nomina una destinazione sconosciuta o due parti PDF/A, abbina PDF/A-4 a PDF/UA-1 o PDF/X, chiede il livello a o PDF/UA con accessible disattivato, oppure archive.attach è impostato per una parte che non ammette allegati.",
+      "el": "Το pdfGeneration.conformance ονομάζει άγνωστο στόχο ή δύο μέρη PDF/A, συνδυάζει PDF/A-4 με PDF/UA-1 ή PDF/X, ζητά επίπεδο a ή PDF/UA με απενεργοποιημένο το accessible, ή το archive.attach έχει οριστεί για μέρος που δεν δέχεται συνημμένα.",
+      "ru": "pdfGeneration.conformance называет неизвестную цель или две части PDF/A, сочетает PDF/A-4 с PDF/UA-1 или PDF/X, требует уровень a или PDF/UA при выключенном accessible, либо archive.attach задан для части, не допускающей вложений."
+    },
+    "fix": {
+      "en": "Keep one PDF/A part, use part 2 or 3 beside PDF/UA-1 or PDF/X, turn accessible back on, or choose part 3 or 4f for attachments. With onConflict fix the writer settles the conflict and says how; with error it stops.",
+      "es": "Deja una sola parte de PDF/A, usa la parte 2 o 3 junto a PDF/UA-1 o PDF/X, vuelve a activar accessible o elige la parte 3 o 4f para los adjuntos. Con onConflict fix el escritor resuelve el conflicto y dice cómo; con error se detiene.",
+      "ca": "Deixa una sola part de PDF/A, fes servir la part 2 o 3 al costat de PDF/UA-1 o PDF/X, torna a activar accessible o tria la part 3 o 4f per als adjunts. Amb onConflict fix l'escriptor resol el conflicte i diu com; amb error s'atura.",
+      "zh": "只保留一个 PDF/A 部分；与 PDF/UA-1 或 PDF/X 并用时选第 2 或第 3 部分；重新打开 accessible；需要附件时选第 3 部分或 4f。onConflict 为 fix 时写出器会解决冲突并说明做法，为 error 时停止导出。",
+      "ar": "أبقِ جزءًا واحدًا من PDF/A، واستعمل الجزء 2 أو 3 مع PDF/UA-1 أو PDF/X، وأعد تشغيل accessible، أو اختر الجزء 3 أو 4f للمرفقات. مع onConflict fix يحلّ الكاتب التعارض ويذكر كيف، ومع error يتوقف.",
+      "ja": "PDF/A のパートは一つにし、PDF/UA-1 や PDF/X と併せるならパート 2 か 3 を使い、accessible をオンに戻すか、添付にはパート 3 か 4f を選ぶ。onConflict が fix なら書き出し側が競合を解消してその内容を示し、error なら止まる。",
+      "pt": "Mantenha uma só parte de PDF/A, use a parte 2 ou 3 junto com PDF/UA-1 ou PDF/X, volte a ligar accessible ou escolha a parte 3 ou 4f para os anexos. Com onConflict fix o gravador resolve o conflito e diz como; com error ele para.",
+      "fr": "Gardez une seule partie PDF/A, prenez la partie 2 ou 3 avec PDF/UA-1 ou PDF/X, réactivez accessible ou choisissez la partie 3 ou 4f pour les pièces jointes. Avec onConflict fix, l’écriture règle le conflit et dit comment ; avec error, elle s’arrête.",
+      "de": "Behalten Sie einen PDF/A-Teil, nehmen Sie Teil 2 oder 3 neben PDF/UA-1 oder PDF/X, schalten Sie accessible wieder ein oder wählen Sie Teil 3 oder 4f für Anhänge. Mit onConflict fix löst der Writer den Konflikt und sagt wie; mit error bricht er ab.",
+      "it": "Tieni una sola parte PDF/A, usa la parte 2 o 3 insieme a PDF/UA-1 o PDF/X, riattiva accessible o scegli la parte 3 o 4f per gli allegati. Con onConflict fix lo scrittore risolve il conflitto e dice come; con error si ferma.",
+      "el": "Κρατήστε ένα μέρος PDF/A, χρησιμοποιήστε το μέρος 2 ή 3 μαζί με PDF/UA-1 ή PDF/X, ενεργοποιήστε ξανά το accessible ή επιλέξτε το μέρος 3 ή 4f για συνημμένα. Με onConflict fix ο εγγραφέας λύνει τη σύγκρουση και λέει πώς· με error σταματά.",
+      "ru": "Оставьте одну часть PDF/A, используйте часть 2 или 3 вместе с PDF/UA-1 или PDF/X, снова включите accessible или выберите часть 3 или 4f для вложений. При onConflict fix программа записи устраняет конфликт и сообщает как; при error останавливается."
+    },
+    "docs": {
+      "slug": "configuration-pdf-output",
+      "heading": {
+        "en": "Archival PDF (PDF/A)",
+        "es": "PDF de archivo (PDF/A)",
+        "ca": "PDF d'arxiu (PDF/A)",
+        "zh": "归档PDF（PDF/A）",
+        "ar": "ملفات PDF للأرشفة (PDF/A)",
+        "ja": "アーカイブ用PDF（PDF/A）",
+        "pt": "PDF para arquivamento (PDF/A)",
+        "fr": "PDF d’archivage (PDF/A)",
+        "de": "Archiv-PDF (PDF/A)",
+        "it": "PDF per l’archiviazione (PDF/A)",
+        "el": "PDF για αρχειοθέτηση (PDF/A)",
+        "ru": "Архивный PDF (PDF/A)"
+      }
+    }
+  },
+  "pdfArchive": {
+    "source": "sandbox",
+    "label": {
+      "en": "PDF/A archive copy",
+      "es": "Copia de archivo PDF/A",
+      "ca": "Còpia d'arxiu PDF/A",
+      "zh": "PDF/A 归档副本",
+      "ar": "نسخة أرشيف PDF/A",
+      "ja": "PDF/A アーカイブ用コピー",
+      "pt": "Cópia de arquivamento PDF/A",
+      "fr": "Copie d’archivage PDF/A",
+      "de": "PDF/A-Archivkopie",
+      "it": "Copia d’archivio PDF/A",
+      "el": "Αντίγραφο αρχειοθέτησης PDF/A",
+      "ru": "Архивная копия PDF/A"
+    },
+    "cause": {
+      "en": "The last PDF/A file dropped a form field's scripts (formScript), left out an attachment its part does not allow (attachmentSkipped) or one with nothing to attach (attachmentMissing), or placed a PDF page that is not checked against PDF/A (placedPdf).",
+      "es": "El último PDF/A quitó los guiones de un campo de formulario (formScript), dejó fuera un adjunto que su parte no admite (attachmentSkipped) o uno sin nada que adjuntar (attachmentMissing), o colocó una página PDF que no se comprueba contra PDF/A (placedPdf).",
+      "ca": "L'últim PDF/A va treure els guions d'un camp de formulari (formScript), va deixar fora un adjunt que la seva part no admet (attachmentSkipped) o un sense res per adjuntar (attachmentMissing), o va col·locar una pàgina PDF que no es comprova contra PDF/A (placedPdf).",
+      "zh": "上一次导出的 PDF/A 去掉了表单字段的脚本（formScript），略过了该部分不允许的附件（attachmentSkipped）或无内容可附的附件（attachmentMissing），或放入了未按 PDF/A 检查的 PDF 页面（placedPdf）。",
+      "ar": "أزال آخر ملف PDF/A النصوص البرمجية لحقل نموذج (formScript)، أو أغفل مرفقًا لا يقبله جزؤه (attachmentSkipped) أو مرفقًا لا شيء فيه (attachmentMissing)، أو وضع صفحة PDF لا تُفحص وفق PDF/A (placedPdf).",
+      "ja": "直前の PDF/A でフォームフィールドのスクリプトを外した（formScript）、そのパートが認めない添付を省いた（attachmentSkipped）、添付する中身がなかった（attachmentMissing）、または PDF/A の検査を経ない PDF ページを配置した（placedPdf）。",
+      "pt": "O último PDF/A tirou os scripts de um campo de formulário (formScript), deixou de fora um anexo que a sua parte não aceita (attachmentSkipped) ou um sem nada para anexar (attachmentMissing), ou colocou uma página PDF que não é verificada contra PDF/A (placedPdf).",
+      "fr": "Le dernier PDF/A a retiré les scripts d’un champ de formulaire (formScript), laissé de côté une pièce jointe que sa partie n’accepte pas (attachmentSkipped) ou une pièce sans contenu (attachmentMissing), ou placé une page PDF qui n’est pas vérifiée selon PDF/A (placedPdf).",
+      "de": "Das letzte PDF/A hat die Skripte eines Formularfelds entfernt (formScript), einen Anhang weggelassen, den sein Teil nicht erlaubt (attachmentSkipped) oder für den nichts vorlag (attachmentMissing), oder eine PDF-Seite platziert, die nicht gegen PDF/A geprüft wird (placedPdf).",
+      "it": "L’ultimo PDF/A ha tolto gli script di un campo modulo (formScript), ha lasciato fuori un allegato che la sua parte non ammette (attachmentSkipped) o uno senza nulla da allegare (attachmentMissing), oppure ha inserito una pagina PDF non verificata rispetto a PDF/A (placedPdf).",
+      "el": "Το τελευταίο PDF/A αφαίρεσε τα σενάρια ενός πεδίου φόρμας (formScript), παρέλειψε συνημμένο που το μέρος του δεν δέχεται (attachmentSkipped) ή χωρίς περιεχόμενο (attachmentMissing), ή τοποθέτησε σελίδα PDF που δεν ελέγχεται κατά PDF/A (placedPdf).",
+      "ru": "Последний PDF/A убрал сценарии поля формы (formScript), пропустил вложение, которое его часть не допускает (attachmentSkipped) или для которого нечего вкладывать (attachmentMissing), либо поместил страницу PDF, не проверяемую на соответствие PDF/A (placedPdf)."
+    },
+    "fix": {
+      "en": "Keep the field without scripts or drop PDF/A, choose PDF/A-3 or 4f for attachments, give the chapter its Markdown, and check a placed PDF against PDF/A before it goes in.",
+      "es": "Deja el campo sin guiones o renuncia a PDF/A, elige PDF/A-3 o 4f para los adjuntos, da al capítulo su Markdown y comprueba contra PDF/A un PDF colocado antes de meterlo.",
+      "ca": "Deixa el camp sense guions o renuncia a PDF/A, tria PDF/A-3 o 4f per als adjunts, dona al capítol el seu Markdown i comprova contra PDF/A un PDF col·locat abans de posar-lo.",
+      "zh": "保留无脚本的字段或放弃 PDF/A；需要附件时选 PDF/A-3 或 4f；为章节提供 Markdown；放入 PDF 之前先按 PDF/A 检查。",
+      "ar": "أبقِ الحقل بلا نصوص برمجية أو تخلَّ عن PDF/A، واختر PDF/A-3 أو 4f للمرفقات، وأعطِ الفصل نصّ Markdown الخاص به، وافحص ملف PDF الموضوع وفق PDF/A قبل إدراجه.",
+      "ja": "スクリプトなしのフィールドにするか PDF/A をやめる。添付には PDF/A-3 か 4f を選び、章に Markdown を与え、配置する PDF は入れる前に PDF/A で検査する。",
+      "pt": "Deixe o campo sem scripts ou abra mão do PDF/A, escolha PDF/A-3 ou 4f para anexos, dê ao capítulo o seu Markdown e verifique contra PDF/A um PDF colocado antes de inseri-lo.",
+      "fr": "Gardez le champ sans scripts ou renoncez à PDF/A, choisissez PDF/A-3 ou 4f pour les pièces jointes, donnez son Markdown au chapitre et vérifiez un PDF placé selon PDF/A avant de l’insérer.",
+      "de": "Lassen Sie das Feld ohne Skripte oder verzichten Sie auf PDF/A, wählen Sie PDF/A-3 oder 4f für Anhänge, geben Sie dem Kapitel sein Markdown und prüfen Sie ein platziertes PDF vor dem Einsetzen gegen PDF/A.",
+      "it": "Lascia il campo senza script o rinuncia a PDF/A, scegli PDF/A-3 o 4f per gli allegati, dai al capitolo il suo Markdown e verifica rispetto a PDF/A un PDF inserito prima di metterlo.",
+      "el": "Κρατήστε το πεδίο χωρίς σενάρια ή εγκαταλείψτε το PDF/A, επιλέξτε PDF/A-3 ή 4f για συνημμένα, δώστε στο κεφάλαιο το Markdown του και ελέγξτε κατά PDF/A ένα τοποθετημένο PDF πριν το βάλετε.",
+      "ru": "Оставьте поле без сценариев или откажитесь от PDF/A, выберите PDF/A-3 или 4f для вложений, дайте главе её Markdown и проверьте помещаемый PDF на соответствие PDF/A до вставки."
+    },
+    "docs": {
+      "slug": "configuration-pdf-output",
+      "heading": {
+        "en": "Archival PDF (PDF/A)",
+        "es": "PDF de archivo (PDF/A)",
+        "ca": "PDF d'arxiu (PDF/A)",
+        "zh": "归档PDF（PDF/A）",
+        "ar": "ملفات PDF للأرشفة (PDF/A)",
+        "ja": "アーカイブ用PDF（PDF/A）",
+        "pt": "PDF para arquivamento (PDF/A)",
+        "fr": "PDF d’archivage (PDF/A)",
+        "de": "Archiv-PDF (PDF/A)",
+        "it": "PDF per l’archiviazione (PDF/A)",
+        "el": "PDF για αρχειοθέτηση (PDF/A)",
+        "ru": "Архивный PDF (PDF/A)"
+      }
+    }
   }
 }

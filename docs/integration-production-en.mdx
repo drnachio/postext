@@ -284,6 +284,18 @@ Before releasing, run through this quick audit:
 
 Note that `postext-pdf` produces PDF/UA-1 tagged documents by default (controlled via `accessible` in `renderToPdf`, `pdfGeneration.accessible` in config, or `--accessible` / `--no-accessible` on the CLI), giving you an accessible text format you can offer right alongside the viewer.
 
+## Archiving
+
+When the PDF is the copy that has to be kept (a thesis deposit, a legal filing, an annual report for the archive), declare PDF/A in `pdfGeneration.conformance` (see [Archival PDF (PDF/A)](/en/docs/configuration-pdf-output#archival-pdf-pdfa)). A PDF/A target combines with PDF/UA-1 and with a PDF/X standard, so one config gives one file for the printer, the archive and assistive technology. PDF/A-3 and PDF/A-4f can carry the chapters' Markdown, the config and the tables as CSV.
+
+In a pipeline, validate the file before it leaves:
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+With `--validate`, veraPDF's failed rules come back as `verapdf.*` errors, so a failed check stops the job when the command's exit code is checked. Set `pdfGeneration.archive.onConflict` to `'error'` and the export stops on anything the target forbids (form scripts, attachments a part does not take) instead of removing it.
+
 ## Languages and writing directions
 
 **Labels.** Every string announced by the viewer comes from `labels`, which defaults to English (`DEFAULT_LABELS`). Supply localized strings when creating the viewer or update them at runtime with `setOptions({ labels })`. The `page` label accepts `{n}`, `{count}`, and `{label}` (the printed folio), or a callback receiving the page object. Because the viewer sets neither `lang` nor `dir`, place a `lang` attribute matching your labels on the container or an ancestor so screen readers choose the right voice.

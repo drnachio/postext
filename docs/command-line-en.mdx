@@ -152,12 +152,16 @@ By default, every command writes its output in the current directory named after
 ```bash
 postext pdf book.postext -o book.pdf
 postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate -o thesis.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
 `pdf` honours the book's configured PDF and print settings (see [PDF generation](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config) and [Print production](/en/docs/configuration-fonts-colors-viewers#print-production-config)), with flags to override them for a single run:
 
 - `--pdfx none|x1a|x4`: target PDF/X conformance standard for commercial printing.
+- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`: PDF/A archival standard, over the book's `pdfGeneration.conformance` (see [Archival PDF](/en/docs/configuration-pdf-output#archival-pdf-pdfa)). It combines with `--pdfx` and `--pdfua`. Parts 3 and 4f attach what `pdfGeneration.archive.attach` names: the chapters' Markdown, the config and the tables as CSV.
+- `--pdfua none|1`: declare PDF/UA-1, which tags the file.
+- `--validate`: check the written PDF with a local veraPDF, once per PDF/A or PDF/UA target. Each failed rule is reported as a `verapdf.*` error, also in `--json`. Without `verapdf` on the PATH it says so and goes on.
 - `--profile NAME|FILE`: output ICC colour profile, either by built-in name (`fogra39`, `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26`, and other print-setting profiles) or as a path to an `.icc` file.
 - `--color-space rgb|cmyk|grayscale`: output colour space.
 - `--accessible` / `--no-accessible`: toggle PDF/UA tagged structure for screen readers.

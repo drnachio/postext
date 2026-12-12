@@ -46,6 +46,7 @@ import { getChapterLayouts } from '../storage/layouts.js';
 import { getProject } from '../storage/projects.js';
 import { createPdfFontProvider } from '../viewport/pdf/pdfFontProvider.js';
 import { pdfWarnings, pdfWriterSettings } from '../viewport/pdf/pdfWriterOptions.js';
+import { pdfArchiveSources } from '../viewport/pdf/archiveSources.js';
 import { createLayoutService } from '../worker/LayoutService.js';
 import type { LayoutService } from '../worker/LayoutService.js';
 import { compiledBookCover, declareFaces } from './compileCover.js';
@@ -156,8 +157,11 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
       // As the PDF tab routes them: the font checks are kept (the Checks
       // panel's, and the notice's), the rest goes to the console.
       const { onWarning, fontChecks } = pdfWarnings();
+      // A PDF/A-3 or 4f copy's attachments (#1962): the config as stored.
+      const archiveSources = pdfArchiveSources(chapters, edition.content.config, resources);
       const bytes = await renderToPdf(docs, {
         ...settings,
+        ...(archiveSources ? { archiveSources } : {}),
         resourceBytes: (id) => resourceBytes.get(id),
         ...(previewBytes ? { previewBytes: (id: string) => previewBytes.get(id) } : {}),
         fontProvider: createPdfFontProvider(),

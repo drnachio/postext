@@ -286,6 +286,18 @@ Comprobación rápida antes de publicar:
 
 Como complemento excelente al visor, recuerda que `postext-pdf` genera por defecto PDFs etiquetados conformes con **PDF/UA-1** (controlable mediante `accessible` en `renderToPdf`, `pdfGeneration.accessible` en la configuración o `--accessible` / `--no-accessible` en la CLI).
 
+## Archivado
+
+Cuando el PDF es la copia que hay que conservar (el depósito de una tesis, un escrito judicial, una memoria anual para el archivo), declara PDF/A en `pdfGeneration.conformance` (véase [PDF de archivo (PDF/A)](/es/docs/configuration-pdf-output#pdf-de-archivo-pdfa)). Un objetivo PDF/A se combina con PDF/UA-1 y con una norma PDF/X, así que una sola configuración da un único PDF que sirve a la imprenta, al archivo y a los productos de apoyo. PDF/A-3 y PDF/A-4f pueden llevar el Markdown de los capítulos, la configuración y las tablas en CSV.
+
+En un flujo automatizado, valida el archivo antes de que salga:
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+Con `--validate`, las reglas que veraPDF da por incumplidas vuelven como errores `verapdf.*`, de modo que una comprobación fallida detiene el trabajo si se revisa el código de salida del comando. Si pones `pdfGeneration.archive.onConflict` en `'error'`, la exportación se detiene ante cualquier cosa que la norma prohíba (scripts de formulario, adjuntos que una parte no admite) en lugar de eliminarla.
+
 ## Idiomas y direcciones de escritura
 
 **Etiquetas localizadas.** Todos los textos que anuncia el visor provienen de `labels` (en inglés por defecto en `DEFAULT_LABELS`). Pasa las traducciones de tu interfaz al crearlo o actualízalas en marcha con `setOptions({ labels })`. La etiqueta `page` admite las variables `{n}`, `{count}` y `{label}` (el folio impreso), o incluso una función personalizada. Como el visor no inserta atributos `lang` ni `dir`, declara `lang` en el contenedor o en un elemento padre para que los lectores de pantalla elijan la voz correcta.

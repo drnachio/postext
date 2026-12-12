@@ -6,7 +6,7 @@
  *   characterization registry name) and embedding the destination
  *   profile.
  * - The Info dictionary's `GTS_PDFXVersion`, `/Trapped /False`, title and
- *   dates; an XMP packet with the same, `pdfxid:GTSPDFXVersion` and the
+ *   dates; an XMP packet with the same, `pdfxid:GTS_PDFXVersion` and the
  *   document / version ids (PDF/X-4), merged with the PDF/UA one when the
  *   file is tagged; the trailer `/ID`.
  * - A TrimBox and BleedBox on every page (the version header, 1.4 for
@@ -115,7 +115,7 @@ export function buildPdfXXmp(meta: PdfXMeta, standard: 'pdfx1a' | 'pdfx4', date:
     `<xmpMM:InstanceID>uuid:${documentId}</xmpMM:InstanceID>\n` +
     '<xmpMM:VersionID>1</xmpMM:VersionID>\n' +
     '<xmpMM:RenditionClass>default</xmpMM:RenditionClass>\n' +
-    `<pdfxid:GTSPDFXVersion>${pdfxVersionString(standard)}</pdfxid:GTSPDFXVersion>\n` +
+    `<pdfxid:GTS_PDFXVersion>${pdfxVersionString(standard)}</pdfxid:GTS_PDFXVersion>\n` +
     (meta.pdfua ? '<pdfuaid:part>1</pdfuaid:part>\n' : '') +
     '</rdf:Description>\n</rdf:RDF>\n</x:xmpmeta>\n' +
     '<?xpacket end="w"?>'

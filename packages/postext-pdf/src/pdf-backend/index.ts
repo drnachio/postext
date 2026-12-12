@@ -8,7 +8,7 @@ import './text/verticalText.js';
 import { PDFDocument, ReadingDirection, PDFName } from 'pdf-lib';
 import { type ResourceBytesProvider, type SvgRasterizer, type ResourceImageMap, preloadResourceImages } from './blocks/renderResourceBlock.js';
 import fontkit from '@pdf-lib/fontkit';
-import { type PdfColorSpace, type PrintConfig, type VDTDocument, shapingLanguageOf, documentLanguageOf, formNumberStyle, formOptionsOf, type ResolvedPrintConfig, resolvePrintConfig, outputProfileInfo, parseIccProfile, loadOutputProfile, type IccProfile, type CmykPercent, authoredCmykColors, authoredSpotColors, overprintColors, type ResolvedSpotColor } from 'postext';
+import { type PdfColorSpace, type PdfConformance, type PrintConfig, type VDTDocument, shapingLanguageOf, documentLanguageOf, formNumberStyle, formOptionsOf, type ResolvedPrintConfig, resolvePrintConfig, outputProfileInfo, parseIccProfile, loadOutputProfile, type IccProfile, type CmykPercent, authoredCmykColors, authoredSpotColors, overprintColors, type ResolvedSpotColor } from 'postext';
 import { type ColorMode, type PrintColorMode, createPrintColorMode } from '../print/colorMode.js';
 import { screenVarnishHexes, spotFinishNotes, withInkFinishes, withScreenVarnish, type SpotFinishNote } from '../print/finishes.js';
 import { DieLineWriter } from './page/dieLine.js';
@@ -26,10 +26,12 @@ import { LinkRegistry } from './structure/links.js';
 import { StructTree } from './structure/tagging.js';
 import { StructureFlow } from './structure/structureFlow.js';
 import { metadataString, documentTitle, languageTag } from './renderToPdf/metadata.js';
+import { renderConformance, finishConformance } from './renderToPdf/conformance.js';
+import type { ArchiveSources } from '../archive/attachments.js';
 import { renderPage } from './renderToPdf/paintPage.js';
 import { type PdfWarning, fontFallbackWarning, fileIssueWarning, missingGlyphWarning } from './renderToPdf/warnings.js';
 
-export type { PdfFormFieldWarning, PdfPrintWarning, PdfComplexShapingWarning, PdfFontFallbackWarning, PdfMissingGlyphWarning, PdfVariableFontWarning, PdfCffEmbeddedWholeWarning, PdfWarning, PdfFontWarning } from './renderToPdf/warnings.js';
+export type { PdfConformanceWarning, PdfFormFieldWarning, PdfPrintWarning, PdfComplexShapingWarning, PdfFontFallbackWarning, PdfMissingGlyphWarning, PdfVariableFontWarning, PdfCffEmbeddedWholeWarning, PdfWarning, PdfFontWarning } from './renderToPdf/warnings.js';
 
 /** Options of `renderToPdf`: fonts, image bytes, colour, accessibility, print
  *  production and progress. */
@@ -71,6 +73,15 @@ export interface RenderToPdfOptions {
    *  `pictureOriginalUnreadable` warning. Without it such a picture is a
    *  placeholder. */
   previewBytes?: ResourceBytesProvider;
+  /** The standards the file declares (#1962): PDF/A parts and levels and
+   *  PDF/UA-1. When omitted, the first document's
+   *  `config.pdfGeneration.conformance`. */
+  conformance?: PdfConformance[];
+  /** What PDF/A-3 and 4f copies attach (`pdfGeneration.archive.attach`):
+   *  the chapters' Markdown, the config as written, the resources whose
+   *  tables go in as CSV. Without them nothing of those kinds is
+   *  attached (`pdfaAttachmentMissing`). */
+  archiveSources?: ArchiveSources;
   /** Emit an accessible, tagged PDF (PDF/UA-1 oriented): logical structure
    *  tree, alt text on figures, document language and title, decoration
    *  flagged as artifacts. When omitted, the first document's
@@ -274,8 +285,10 @@ export async function renderToPdf(
   // transparent.
   const varnish = printMode ? undefined : screenVarnishHexes(docs.flatMap((d) => [d.config, d.printColors]), printConfig.inks);
 
+  // PDF/A and PDF/UA (#1962): a level `a` or PDF/UA tags the file.
+  const conformance = renderConformance(options, first, printConfig, warn);
   // Accessible output: the structure tree the pages tag their content into.
-  const tree = settings.accessible
+  const tree = settings.accessible || conformance.tagged
     ? new StructTree(pdfDoc, {
         title: documentTitle(docs),
         author: metaAuthor,
@@ -352,7 +365,7 @@ export async function renderToPdf(
   // the bleed box are not allowed.
   if (!pdfx) linkRegistry.finalize(pdfDoc, tree);
   if (forms) {
-    await forms.finalize(pdfDoc, fieldNumbers, new FormFonts(pdfDoc, fontCache, formOptions?.font, (message) => forms.warnings.push(message)));
+    await forms.finalize(pdfDoc, fieldNumbers, new FormFonts(pdfDoc, fontCache, formOptions?.font, (message) => forms.warnings.push(message)), tree);
     for (const message of forms.warnings) warn({ kind: 'formField', message: `postext-pdf: ${message}` });
   }
 
@@ -416,10 +429,13 @@ export async function renderToPdf(
     }, !printMode.convertImages);
   }
 
+  const header = finishConformance(pdfDoc, conformance, { docs, tagged: !!tree, ...(date ? { date } : {}), pages: totalPages, ...(printMode ? { printMode } : {}), ...(pdfx ? { pdfx } : {}), ...(options.archiveSources ? { archiveSources: options.archiveSources } : {}), warn });
+
   options.onProgress?.({ phase: 'save', pages: rendered, totalPages });
   // PDF/X-1a is PDF 1.4: no object or cross-reference streams.
   const bytes = await pdfDoc.save(pdfx === 'pdfx1a' ? { useObjectStreams: false } : {});
   if (pdfx) setHeaderVersion(bytes, pdfx === 'pdfx1a' ? '1.4' : '1.6');
+  else if (header) setHeaderVersion(bytes, header);
   return bytes;
 }
 
@@ -441,10 +457,11 @@ function assignedRgbProfile(config: ResolvedPrintConfig, options: Pick<RenderToP
   }
 }
 
-/** pdf-lib always writes `%PDF-1.7`; PDF/X-1a:2003 is PDF 1.4 and PDF/X-4
- *  PDF 1.6. The version has the same length, so no offset moves. */
-function setHeaderVersion(bytes: Uint8Array, version: '1.4' | '1.6'): void {
+/** pdf-lib always writes `%PDF-1.7`; PDF/X-1a:2003 is PDF 1.4, PDF/X-4
+ *  PDF 1.6 and PDF/A-4 PDF 2.0. The version has the same length, so no offset moves. */
+function setHeaderVersion(bytes: Uint8Array, version: '1.4' | '1.6' | '2.0'): void {
   if (String.fromCharCode(...bytes.subarray(0, 8)) !== '%PDF-1.7') return;
+  bytes[5] = version.charCodeAt(0);
   bytes[7] = version.charCodeAt(2);
 }
 

@@ -483,6 +483,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Saída marcada, orientada a PDF/UA (árvore de estrutura, texto alternativo, idioma).
   baselineGrid?: boolean;      // Desenhar também no PDF a grade de `page.baselineGrid`.
   forms?: PdfFormsConfig;      // Campos de formulário: moeda, separadores, fonte.
+  conformance?: PdfConformance[]; // Padrões PDF/A e PDF/UA: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // O que acontece com o que um padrão proíbe e o que uma cópia PDF/A-3 anexa.
 }
 ```
 
@@ -531,6 +533,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Formatação numérica e tipografia dos campos de formulário: <code>currency</code> (padrão <code>€</code>), <code>currencyBefore</code> (padrão <code>true</code>), <code>separatorStyle</code> (de <code>0</code> a <code>3</code>; automático pelo idioma quando omitido) e <code>font</code> (<code>'chip'</code> por padrão, <code>'helvetica'</code> ou <code>&#123; family, weight?, style? &#125;</code>). A opção <code>forms</code> passada diretamente a <code>renderToPdf</code> ou ao Canvas tem precedência campo a campo. Afeta apenas a renderização, sem alterar a diagramação. Veja <a href="/pt/docs/configuration-pdf-output#campos-de-formulário">Campos de formulário</a>.</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>Os padrões que o arquivo declara cumprir: um alvo PDF/A (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) e <code>'pdfua-1'</code>. Eles se combinam entre si e com <code>print.standard</code>, de modo que um mesmo arquivo pode ser PDF/X-4, PDF/A-2b e PDF/UA-1. Um nível <code>a</code> e <code>'pdfua-1'</code> marcam o arquivo mesmo com <code>accessible</code> desligado. Veja <a href="/pt/docs/configuration-pdf-output#pdf-para-arquivamento-pdfa">PDF para arquivamento (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: <code>'fix'</code> remove o que um padrão proíbe (scripts de formulário, anexos que uma parte não aceita) e informa isso num aviso; <code>'error'</code> interrompe a exportação e aponta cada problema. <code>attach</code>: os arquivos que uma cópia PDF/A-3 ou PDF/A-4f leva, qualquer um entre <code>'source'</code> (o Markdown dos capítulos), <code>'config'</code> (a configuração como foi escrita) e <code>'data'</code> (cada recurso de tabela em CSV).</td>
     </tr>
   </tbody>
 </table>

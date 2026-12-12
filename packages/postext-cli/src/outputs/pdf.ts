@@ -3,7 +3,8 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { resolvePrintConfig, type PrintConfig } from 'postext';
+import { resolvePrintConfig, stripConfigDefaults, type PdfConformance, type PrintConfig } from 'postext';
+import { validatePdf, verapdfFlavours } from './validate';
 import { bundlePreviewBytes, bundleResourceBytes } from 'postext/bundle';
 import { renderToPdf, type RenderToPdfOptions } from 'postext-pdf';
 import { CliError, UsageError, type Options } from '../args';
@@ -36,6 +37,16 @@ export async function pdfOptions(book: Book, fonts: FontSet, opts: Options, repo
   if (opts.flag('page-negative')) options.pageNegative = true;
   const colorSpace = opts.choice('color-space', ['rgb', 'cmyk', 'grayscale'] as const);
   if (colorSpace) options.colorSpace = colorSpace;
+
+  // PDF/A and PDF/UA (#1962): the book's targets, with --pdfa and --pdfua
+  // over them; the files a PDF/A-3 or 4f copy attaches.
+  const conformance = cliConformance(book.config.pdfGeneration?.conformance, opts);
+  if (conformance) options.conformance = conformance;
+  options.archiveSources = {
+    markdown: book.chapters.map((c, i) => ({ name: c.file ? basename(c.file) : `chapter-${i + 1}.md`, text: c.markdown })),
+    config: stripConfigDefaults(book.config),
+    resources: book.resources,
+  };
 
   // Print: the book's settings, with --pdfx and --profile over them.
   let print: PrintConfig = { ...(book.config.print ?? {}) };
@@ -75,5 +86,32 @@ export async function writePdf(book: Book, layout: Layout, fonts: FontSet, opts:
   const options = await pdfOptions(book, fonts, opts, reporter);
   const bytes = await reporter.time('pdf', () => renderToPdf(layout.docs, options));
   await writeOut(out, bytes);
+  if (opts.flag('validate')) {
+    const gen = { ...book.config.pdfGeneration, ...(options.conformance ? { conformance: options.conformance } : {}) };
+    validatePdf(bytes, verapdfFlavours(gen, resolvePrintConfig(options.print ?? book.config.print).standard), reporter);
+  }
   reporter.output({ kind: 'pdf', path: out, bytes: byteLength(bytes), pages: layout.pageCount });
+}
+
+const PDFA = ['2b', '2u', '2a', '3b', '3u', '3a', '4', '4f'];
+
+/** The targets with --pdfa (`none` drops the book's PDF/A) and --pdfua
+ *  (`none` drops PDF/UA) over the book's; undefined when neither is given. */
+export function cliConformance(book: readonly PdfConformance[] | undefined, opts: Options): PdfConformance[] | undefined {
+  const pdfa = opts.string('pdfa');
+  const pdfua = opts.string('pdfua');
+  if (pdfa === undefined && pdfua === undefined) return undefined;
+  let out = [...(book ?? [])];
+  if (pdfa !== undefined) {
+    const level = pdfa.replace(/^pdfa-?/i, '').toLowerCase();
+    if (level !== 'none' && !PDFA.includes(level)) throw new UsageError(`--pdfa must be none, ${PDFA.join(', ')} (got "${pdfa}")`);
+    out = out.filter((t) => !t.startsWith('pdfa-'));
+    if (level !== 'none') out.unshift(`pdfa-${level}` as PdfConformance);
+  }
+  if (pdfua !== undefined) {
+    if (pdfua !== 'none' && pdfua !== '1') throw new UsageError(`--pdfua must be none or 1 (got "${pdfua}")`);
+    out = out.filter((t) => t !== 'pdfua-1');
+    if (pdfua === '1') out.push('pdfua-1');
+  }
+  return out;
 }

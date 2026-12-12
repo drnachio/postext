@@ -23,7 +23,7 @@ export interface FieldRowProps {
   onReset?: () => void;
   /** Label above the control instead of beside it (wide inputs). */
   stacked?: boolean;
-  /** Hint under a stacked control. */
+  /** Hint under the control (a stacked one, or any row). */
   hint?: ReactNode;
   /** Extra words the settings search should match (units, aliases). */
   extraTerms?: string[];
@@ -153,7 +153,7 @@ export const FieldRow = forwardRef<HTMLDivElement, FieldRowProps>(function Field
             {children}
           </div>
         </div>
-        {stacked && hint && (
+        {hint && (
           <div className="mt-1 text-[0.66rem] leading-[1.35] text-(--slate)">{hint}</div>
         )}
         {tooltip && (

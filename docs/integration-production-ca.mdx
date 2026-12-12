@@ -282,6 +282,18 @@ Llista de comprovació ràpida abans de sortir a producció:
 
 A més, `postext-pdf` genera PDF etiquetats conformes a PDF/UA-1 per defecte —tret que ho desactivis explícitament amb `accessible` a `renderToPdf`, `pdfGeneration.accessible` a la configuració o `--accessible` / `--no-accessible` a la línia d'ordres—, cosa que et dona una versió textual accessible llesta per oferir al costat del visor.
 
+## Arxivament
+
+Quan el PDF és la còpia que s'ha de conservar (el dipòsit d'una tesi, un escrit judicial, una memòria anual per a l'arxiu), declara PDF/A a `pdfGeneration.conformance` (consulta [PDF d'arxiu (PDF/A)](/ca/docs/configuration-pdf-output#pdf-darxiu-pdfa)). Un objectiu PDF/A es combina amb PDF/UA-1 i amb una norma PDF/X, així que una sola configuració dona un sol fitxer per a la impremta, l'arxiu i les tecnologies d'assistència. PDF/A-3 i PDF/A-4f poden portar el Markdown dels capítols, la configuració i les taules en CSV.
+
+En una cadena automatitzada, valida el fitxer abans que surti:
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+Amb `--validate`, les regles que veraPDF dona per incomplertes tornen com a errors `verapdf.*`, de manera que una comprovació fallida atura la feina si es revisa el codi de sortida de l'ordre. Si poses `pdfGeneration.archive.onConflict` a `'error'`, l'exportació s'atura davant de qualsevol cosa que la norma prohibeixi (scripts de formulari, adjunts que una part no admet) en lloc de treure-la.
+
 ## Llengües i direccions d'escriptura
 
 **Etiquetes**: tots els textos que anuncia el visor provenen de `labels` (en anglès per defecte, `DEFAULT_LABELS`). Passa-hi la traducció de la teva interfície en inicialitzar el visor, o actualitza-la en calent amb `setOptions({ labels })`. L'etiqueta `page` accepta les variables `{n}`, `{count}` i `{label}` (el número imprès), o bé una funció que rebi la pàgina. Tingues present que el visor no escriu cap atribut `lang` ni `dir`: assigna `lang` al contenidor (o a un element contenidor superior) en la llengua de les etiquetes perquè el lector de pantalla faci servir la veu correcta.

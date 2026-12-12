@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — `VDTDocument`（または本の各章を並べた配列）を受け取り、PDFの生のバイト列を返します。
 - **`PdfFontProvider`** — `renderToPdf`が新しいファミリー・ウェイト・スタイルの組み合わせを埋め込む際に呼び出すコールバック型です（`(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`）。`request.codePoints`にはその書体で組まれる全文字のコードポイントが渡されます。戻り値は単一のフォントファイル、または合わせて1つの書体を構成する複数ファイルの配列です（[中国語・日本語・韓国語のフォント](#中国語日本語韓国語のフォント)を参照）。
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — ページ上での`@font-face`宣言情報（`unicode-range`と宣言順の位置）をフォントのバイト列に付与するヘルパーです。`PdfFontFile`はこの2つの省略可能なプロパティを持つ`Uint8Array`です（[中国語・日本語・韓国語のフォント](#中国語日本語韓国語のフォント)を参照。postext-pdf 1.30以降）。
-- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`：
+- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`：
   - `forms`：フォームフィールドにおける数値の書式（通貨記号、配置位置、区切り記号）と、入力値・初期値を表示する書体（`font`）を指定します（[フォームフィールド](#フォームフィールド)を参照）。
   - `outlines`、`accessible`、`colorSpace`：省略時はドキュメントの`pdfGeneration`設定がそのまま使われます（[PDF生成（設定）](/ja/docs/configuration-fonts-colors-viewers#pdf生成設定)を参照）。
   - `resourceBytes`と`previewBytes`：画像・図版のバイト列およびラスタープレビューを提供します（[リソースのバイト列と印刷用マスター](#リソースのバイト列と印刷用マスター)を参照）。
@@ -459,6 +459,86 @@ const pdfWorker = createPdfWorker({ worker: new Worker(entry, { type: 'module' }
 - **`ColorValue.cmyk`** — CMYKで定義された色が、指定したインキ値のパーセンテージのまま印刷されることを保証します。
 - **`{ pageNegative: true }`**（`RenderToPdfOptions`のオプション） — Differenceブレンドモードを用いて仕上がり領域内をネガ反転します（トンボは反転しません）。暗い背景上の白抜き文字などをプリフライト確認する際に便利です。
 - **`print.dieLine`** — 抜き加工を行う書籍の抜き型線を、印刷機がインキを乗せない専用の版へ描き出します（既定の版名は`Die`で、PDF/X-1a以外ではオプションコンテンツグループに格納されます。[PDFでの抜き型の線](/ja/docs/special-inks-die-cuts#pdfでの抜き型の線)を参照）。
+
+### アーカイブ用PDF（PDF/A）
+
+PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓口、機関リポジトリ、国立図書館、公文書の保存部門、裁判所などが提出形式として求めます。`pdfGeneration.conformance`に目標を書けば、ファイルはその規格への準拠を宣言し、規格が求めるものを備え、禁じるものを含めずに書き出されます。
+
+```json
+"pdfGeneration": {
+  "conformance": ["pdfa-2u", "pdfua-1"],
+  "archive": { "onConflict": "fix", "attach": ["source", "config"] }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>目標</th>
+      <th>内容</th>
+      <th>添付ファイル</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>pdfa-2b</code></td><td>PDF/A-2（PDF 1.7）のレベルb。何年たっても、どのビューアーでもページが同じに見えます。</td><td>なし</td></tr>
+    <tr><td><code>pdfa-2u</code></td><td>レベルbに加え、すべてのグリフがUnicodeに対応づけられ、テキストを検索・コピーできます。</td><td>なし</td></tr>
+    <tr><td><code>pdfa-2a</code></td><td>レベルuに加え、ファイルにタグが付きます（構造ツリー、代替テキスト、言語）。</td><td>なし</td></tr>
+    <tr><td><code>pdfa-3b</code>、<code>pdfa-3u</code>、<code>pdfa-3a</code></td><td>パート2と同じで、どんな種類のファイルも添付できます。</td><td>任意（関連ファイルとして）</td></tr>
+    <tr><td><code>pdfa-4</code></td><td>PDF/A-4（PDF 2.0）。レベルの区別はありません。</td><td>なし</td></tr>
+    <tr><td><code>pdfa-4f</code></td><td>ファイルを添付したPDF/A-4。</td><td>任意（関連ファイルとして）</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1：支援技術向けのタグ付け。PDF 1.7までなので、パート2・3と組み合わせます。</td><td>—</td></tr>
+  </tbody>
+</table>
+
+どのレベルを受け付けるかは、提出先のリポジトリや窓口に確認してください。多くはPDF/A-2bか2uを受け付け、PDF/A-3を求めるところもあります。アクセシビリティの規定があればPDF/UA-1が加わり、これは`pdfa-2a`または`pdfa-2u`と組み合わせます。
+
+**書き出し側の処理。** 準拠ファイルには、すべての規格（`pdfaid`、`pdfuaid`、`pdfxid`と、PDF/A-2・3が求める拡張スキーマ）を宣言するXMPパケットが1つ入り、それと矛盾しないInfo辞書、出力インテント、トレーラーの`/ID`が加わります。画面用のファイルにはsRGBの出力インテントが付きます。CMYKのファイルは印刷用プロファイルを使い、PDF/Xも兼ねるファイルでは`GTS_PDFX`と`GTS_PDFA1`の2つの出力インテントが1つのプロファイルを共有します。フォントは常にUnicodeの対応表とともに埋め込まれます。注釈はすべて印刷される設定になり、タグ付きファイルでは各フォームフィールドのウィジェットが`Form`要素の中に置かれます。PDF/A-4のファイルはInfo辞書を持たないPDF 2.0として書き出されます。
+
+**組み合わせ。** PDF/Aの目標は`pdfua-1`とも`print.standard`とも組み合わせられるので、1つの設定から、印刷所にも保存先にもスクリーンリーダーにも通用する1つのファイルが得られます。
+
+```json
+"print": { "standard": "pdfx4", "outputProfile": "fogra51" },
+"pdfGeneration": { "conformance": ["pdfa-2b", "pdfua-1"] }
+```
+
+どのファイルでも満たせない組み合わせは`pdfConformanceConflict`の設定警告になり、書き出し側では次のように処理します。
+- PDF/Aの目標が2つあれば、最初のものを採ります。
+- PDF/A-4と`pdfua-1`、またはPDF/A-4とPDF/X規格：PDF/A-4を外します。これらの規格はより古いPDFのバージョンに基づくためです。
+- レベル`a`または`pdfua-1`と`accessible: false`：それでもファイルにタグを付けます。
+- 添付を受け付けないパートでの`archive.attach`：何も添付しません。
+
+**文書内の競合。** PDF/AはJavaScriptを禁じているため、フォームフィールドは書式と計算のスクリプトを失います。入力はそのままできますが、値の書式設定や合計は行われなくなります。書き出し側はこれを`pdfaFormScript`警告として報告します。`archive.onConflict: 'error'`の場合は、代わりに書き出しを止めて問題を1つずつ示します。
+
+**添付ファイル（PDF/A-3、PDF/A-4f）。** `archive.attach`には保存用の写しに添付するものを並べます。あとでファイルを作り直したり、データを再利用したりするためです。
+- `source`：各章のMarkdown。`Source`の関係で添付します。
+- `config`：書かれたままの設定。`postext.config.json`として添付します。
+- `data`：表リソースごとのCSV。`Data`の関係で添付します。
+
+どのファイルも文書の関連ファイル（`/AF`）となり、メディアタイプとともに`EmbeddedFiles`に載ります。ファイルはホスト側が`RenderToPdfOptions.archiveSources`で渡します。CLIとSandboxではこれが自動で行われます。
+
+```ts
+import { renderToPdf } from 'postext-pdf';
+
+const bytes = await renderToPdf(doc, {
+  fontProvider,
+  conformance: ['pdfa-3u', 'pdfua-1'],
+  archiveSources: {
+    markdown: [{ name: 'thesis.md', text: markdown }],
+    config,            // 書かれたまま。解決前の設定
+    resources,         // 表はCSVとして入る
+  },
+});
+```
+
+**メタデータ。** XMPとInfoの項目はフロントマターから取られます。
+- `title`と`author`
+- `description`（または`subtitle`）：`dc:description`と`Subject`へ
+- `keywords`（リストまたはカンマ区切りの文字列）：`dc:subject`と`Keywords`へ
+- `publisher`、`rights`、`identifier`（DOI、ISBN、URN）
+
+言語は`locale`から取られます。
+
+**検証。** 基準となる検証ツールはveraPDFです。`postext pdf --validate`はローカルの`verapdf`を目標ごとに実行し、満たしていない規則をすべて報告します（[コマンドライン](/ja/docs/command-line#pdf)を参照）。Postext自身のテストでも、ここに挙げたすべての組み合わせで、各目標をveraPDFで検証しています。
 
 ### 特色
 

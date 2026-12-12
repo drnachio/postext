@@ -38,7 +38,7 @@ Das Paket stellt eine zentrale Render-Funktion sowie Hilfsfunktionen für Schrif
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** – nimmt ein einzelnes `VDTDocument` (oder ein Array aus Kapiteldokumenten für ein vollständiges Buch) entgegen und gibt die fertigen PDF-Bytes zurück.
 - **`PdfFontProvider`** – Callback-Signatur `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`, über die `renderToPdf` rohe Schriftbytes für jede benötigte Kombination aus Familie, Stärke und Stil anfordert. `request.codePoints` enthält alle Zeichen, die auf den Seiten in diesem Schnitt gesetzt werden; die Antwort kann eine einzelne Datei oder ein Array mehrerer Teildateien sein (siehe [Chinesische, japanische und koreanische Schriften](#chinesische-japanische-und-koreanische-schriften)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** – versieht eine Teilschriftdatei mit ihrer CSS-`@font-face`-Deklaration (`unicode-range` und Deklarationsreihenfolge), damit mehrteilige Schriften exakt den Auswahlregeln des Browsers folgen (siehe [Chinesische, japanische und koreanische Schriften](#chinesische-japanische-und-koreanische-schriften)). Seit `postext-pdf` 1.30.
-- **`RenderToPdfOptions`** – Konfigurationsobjekt `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`:
+- **`RenderToPdfOptions`** – Konfigurationsobjekt `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`:
   - `forms`: steuert die Zahlenformatierung von Formularfeldern (Währung, Position des Währungszeichens, Trennzeichen) sowie den verwendeten Schriftschnitt (`font`; siehe [Formularfelder](#formularfelder)).
   - `outlines`, `accessible` und `colorSpace`: greifen auf die Einstellungen unter `pdfGeneration` des Dokuments zurück, wenn sie nicht angegeben sind (siehe [PDF-Erzeugung (Konfiguration)](/de/docs/configuration-fonts-colors-viewers#pdf-erzeugung-konfiguration)).
   - `resourceBytes` und `previewBytes`: liefern die Rohbytes von Abbildungen sowie optionale Rastervorschauen (siehe [Ressourcenbytes und Druckoriginale](#ressourcenbytes-und-druckoriginale)).
@@ -448,6 +448,86 @@ Für den produktiven Offset- oder Digitaldruck stimmen Sie vor dem Export diese 
 - **`ColorValue.cmyk`** – garantiert für in CMYK angelegte Farben exakte Prozentwerte auf den Druckplatten.
 - **`{ pageNegative: true }`** in `RenderToPdfOptions` – kehrt den Bereich innerhalb des Endformats über den Mischmodus Differenz um (Schnittmarken bleiben unberührt) – praktisch für Korrekturabzüge von heller Schrift auf dunklem Grund.
 - **`print.dieLine`** – legt die Stanzkontur eines gestanzten Buchs auf eine eigene nicht druckende Platte (standardmäßig `Die`, außerhalb von PDF/X-1a in einer optionalen Inhaltsgruppe; siehe [Die Stanzlinie im PDF](/de/docs/special-inks-die-cuts#die-stanzlinie-im-pdf)).
+
+### Archiv-PDF (PDF/A)
+
+PDF/A (ISO 19005) ist die Archivform von PDF, die Promotionsbüros, Repositorien, Nationalbibliotheken, Archive und Gerichte verlangen. Nennen Sie die Ziele in `pdfGeneration.conformance`, und die Datei erklärt sie, enthält, was sie fordern, und lässt weg, was sie verbieten:
+
+```json
+"pdfGeneration": {
+  "conformance": ["pdfa-2u", "pdfua-1"],
+  "archive": { "onConflict": "fix", "attach": ["source", "config"] }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ziel</th>
+      <th>Was es ist</th>
+      <th>Anhänge</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), Stufe b: Die Seiten sehen in jedem Viewer gleich aus, auch noch in vielen Jahren.</td><td>Keine</td></tr>
+    <tr><td><code>pdfa-2u</code></td><td>Stufe b, und jede Glyphe ist Unicode zugeordnet, sodass sich der Text durchsuchen und kopieren lässt.</td><td>Keine</td></tr>
+    <tr><td><code>pdfa-2a</code></td><td>Stufe u, und die Datei ist getaggt (Strukturbaum, Alternativtext, Sprache).</td><td>Keine</td></tr>
+    <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>Wie Teil 2, mit angehängten Dateien beliebiger Art.</td><td>Beliebige, als zugeordnete Dateien</td></tr>
+    <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), ohne Stufen.</td><td>Keine</td></tr>
+    <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 mit angehängten Dateien.</td><td>Beliebige, als zugeordnete Dateien</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: getaggt für assistive Technologien. Es reicht höchstens bis PDF 1.7 und passt daher zu den Teilen 2 und 3.</td><td>—</td></tr>
+  </tbody>
+</table>
+
+Fragen Sie Ihr Repositorium oder die Abgabestelle, welche Stufe sie annehmen. Viele nehmen PDF/A-2b oder 2u; manche verlangen PDF/A-3; Barrierefreiheitsvorgaben fügen PDF/UA-1 hinzu, das zu `pdfa-2a` oder `pdfa-2u` passt.
+
+**Was der Writer tut.** Jede konforme Datei trägt ein einziges XMP-Paket, das alle ihre Standards erklärt (`pdfaid`, `pdfuaid`, `pdfxid`, mit den Erweiterungsschemata, die PDF/A-2 und 3 verlangen), ein dazu passendes Info-Dictionary, einen Output Intent und eine `/ID` im Trailer. Eine Bildschirmdatei bekommt den sRGB-Output-Intent. Eine CMYK-Datei nutzt ihr Druckprofil, und eine Datei, die zugleich PDF/X ist, teilt ein Profil zwischen den Output Intents `GTS_PDFX` und `GTS_PDFA1`. Schriften werden immer mit ihren Unicode-Zuordnungen eingebettet. Jede Annotation wird auf „drucken“ gesetzt, und eine getaggte Datei legt das Widget jedes Formularfelds in ein `Form`-Element. PDF/A-4-Dateien werden als PDF 2.0 ohne Info-Dictionary geschrieben.
+
+**Kombinationen.** Ein PDF/A-Ziel lässt sich mit `pdfua-1` und mit `print.standard` kombinieren, sodass eine Konfiguration eine einzige Datei für Druckerei, Archiv und Screenreader liefert:
+
+```json
+"print": { "standard": "pdfx4", "outputProfile": "fogra51" },
+"pdfGeneration": { "conformance": ["pdfa-2b", "pdfua-1"] }
+```
+
+Kombinationen, die keine Datei erfüllen kann, lösen die Konfigurationswarnung `pdfConformanceConflict` aus, und der Writer entscheidet sie so:
+- Bei zwei PDF/A-Zielen bleibt das erste.
+- PDF/A-4 mit `pdfua-1` oder mit einem PDF/X-Standard: PDF/A-4 entfällt, weil diese Standards auf älteren PDF-Versionen beruhen.
+- Eine Stufe `a` oder `pdfua-1` mit `accessible: false`: Die Datei wird trotzdem getaggt.
+- `archive.attach` bei einem Teil, der keine Anhänge zulässt: Es wird nichts angehängt.
+
+**Konflikte im Dokument.** PDF/A verbietet JavaScript, daher verlieren Formularfelder ihre Format- und Berechnungsskripte: Sie bleiben ausfüllbar, doch ihre Werte werden nicht mehr formatiert oder summiert. Der Writer meldet das als Warnung `pdfaFormScript`. Mit `archive.onConflict: 'error'` bricht der Export stattdessen ab und benennt jedes Problem.
+
+**Anhänge (PDF/A-3, PDF/A-4f).** `archive.attach` listet, was die Archivkopie mitführt, damit sie sich neu aufbauen lässt oder ihre Daten weiterverwendet werden können:
+- `source`: das Markdown der Kapitel, angehängt mit der Beziehung `Source`.
+- `config`: die Konfiguration, wie sie geschrieben ist, als `postext.config.json`.
+- `data`: jede Tabellenressource als CSV, angehängt mit der Beziehung `Data`.
+
+Jede dieser Dateien ist eine dem Dokument zugeordnete Datei (`/AF`) und steht mit ihrem Medientyp in `EmbeddedFiles`. Der Host übergibt die Dateien in `RenderToPdfOptions.archiveSources`; CLI und Sandbox erledigen das für Sie:
+
+```ts
+import { renderToPdf } from 'postext-pdf';
+
+const bytes = await renderToPdf(doc, {
+  fontProvider,
+  conformance: ['pdfa-3u', 'pdfua-1'],
+  archiveSources: {
+    markdown: [{ name: 'thesis.md', text: markdown }],
+    config,            // wie geschrieben, nicht aufgelöst
+    resources,         // Tabellen gehen als CSV hinein
+  },
+});
+```
+
+**Metadaten.** Die XMP- und Info-Felder stammen aus dem Frontmatter:
+- `title` und `author`;
+- `description` (oder `subtitle`) als `dc:description` und `Subject`;
+- `keywords`, eine Liste oder eine kommagetrennte Zeichenkette, als `dc:subject` und `Keywords`;
+- `publisher`, `rights` und `identifier` (eine DOI, ISBN oder URN).
+
+Die Sprache kommt aus `locale`.
+
+**Validierung.** veraPDF ist der Referenzvalidator. `postext pdf --validate` lässt ein lokales `verapdf` gegen jedes Ziel laufen und meldet jede verletzte Regel (siehe [Kommandozeile](/de/docs/command-line#pdf)). Die Tests von Postext prüfen jedes Ziel damit, in allen hier genannten Kombinationen.
 
 ### Sonderfarben
 

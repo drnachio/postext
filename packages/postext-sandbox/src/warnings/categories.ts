@@ -29,6 +29,7 @@ export function isUncountedWarning(w: { payload: WarningPayload }): boolean {
 export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
   switch (kind) {
     case 'preflight':
+    case 'pdfArchive':
       return 'preflight';
     case 'contrast':
       return 'contrast';
@@ -107,6 +108,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'overflowTargetUnknown':
     case 'labelStyleUnknown':
     case 'contentInConfig':
+    case 'pdfConformanceConflict':
     case 'headingDesignCut':
     case 'headingClaimsColumn':
       return 'design';

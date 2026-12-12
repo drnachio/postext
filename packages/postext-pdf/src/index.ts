@@ -16,10 +16,14 @@ export type {
   PdfComplexShapingWarning,
   PdfPrintWarning,
   PdfFormFieldWarning,
+  PdfConformanceWarning,
   PdfFormOptions,
   PdfFormFont,
   ResourceBytesProvider,
 } from './pdf-backend/index.js';
+export { archiveAttachments, tableCsv, type ArchiveSources } from './archive/attachments.js';
+export type { PdfAttachment } from './archive/pdfa.js';
+export { buildXmp, type XmpMeta } from './archive/xmp.js';
 export { inspectPrintMaster, type PrintMasterReport } from './print/inspectMaster.js';
 export { inspectPrintPdf, type PrintPdfReport, type PrintPdfFont, type PrintPdfRgbUse } from './print/inspectPdf.js';
 export { decompressWoff2 } from 'postext/shaping';

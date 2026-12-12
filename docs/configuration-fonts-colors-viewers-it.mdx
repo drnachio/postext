@@ -484,6 +484,8 @@ interface PdfGenerationConfig {
   accessible?: boolean;        // Tagged, PDF/UA-oriented output (structure tree, alt text, language).
   baselineGrid?: boolean;      // Draw the `page.baselineGrid` grid in the PDF as well.
   forms?: PdfFormsConfig;      // Campi modulo: valuta, separatori, carattere.
+  conformance?: PdfConformance[]; // Obiettivi PDF/A e PDF/UA: ['pdfa-2u', 'pdfua-1'].
+  archive?: PdfArchiveConfig;  // Cosa succede a ciò che un obiettivo vieta, e cosa allega una copia PDF/A-3.
 }
 ```
 
@@ -532,6 +534,18 @@ interface PdfGenerationConfig {
       <td><code>PdfFormsConfig</code></td>
       <td><code>undefined</code></td>
       <td>Regola il formato numerico e il carattere dei campi modulo interattivi: `currency` (predefinito `€`), `currencyBefore` (predefinito `true`), `separatorStyle` (`0`–`3`; se omesso, dedotto dalla lingua del documento) e `font` (`'chip'` predefinito, `'helvetica'` oppure `{ family, weight?, style? }`). Le opzioni `forms` passate direttamente a `renderToPdf` o al canvas prevalgono campo per campo. Influisce solo sull’uscita, senza cambiare l’impaginazione. Vedi [Campi dei moduli](/it/docs/configuration-pdf-output#campi-dei-moduli).</td>
+    </tr>
+    <tr>
+      <td><code>conformance</code></td>
+      <td><code>PdfConformance[]</code></td>
+      <td><code>[]</code></td>
+      <td>Gli standard che il file dichiara di rispettare: un obiettivo PDF/A (<code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) e <code>'pdfua-1'</code>. Si combinano tra loro e con <code>print.standard</code>, quindi uno stesso file può essere PDF/X-4, PDF/A-2b e PDF/UA-1. Un livello <code>a</code> e <code>'pdfua-1'</code> aggiungono i tag al file anche quando <code>accessible</code> è disattivato. Vedi <a href="/it/docs/configuration-pdf-output#pdf-per-larchiviazione-pdfa">PDF per l’archiviazione (PDF/A)</a>.</td>
+    </tr>
+    <tr>
+      <td><code>archive</code></td>
+      <td><code>PdfArchiveConfig</code></td>
+      <td><code>{`{ onConflict: 'fix', attach: [] }`}</code></td>
+      <td><code>onConflict</code>: <code>'fix'</code> rimuove ciò che un obiettivo vieta (script dei moduli, allegati che una parte non accetta) e lo segnala con un avviso; <code>'error'</code> ferma l’esportazione e indica ogni problema. <code>attach</code>: i file che una copia PDF/A-3 o PDF/A-4f porta con sé, scelti tra <code>'source'</code> (il Markdown dei capitoli), <code>'config'</code> (la configurazione così com’è scritta) e <code>'data'</code> (ogni risorsa tabella in CSV).</td>
     </tr>
   </tbody>
 </table>

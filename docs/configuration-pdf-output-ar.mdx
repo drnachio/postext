@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — تستقبل شجرة `VDTDocument` (أو مصفوفة فصول كتاب منها) وتعيد بايتات ملف PDF الخام.
 - **`PdfFontProvider`** — دالة استدعاء بتوقيع `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` تستدعيها `renderToPdf` كلما احتاجت إلى تضمين تركيبة جديدة من العائلة والوزن والنمط. يحمل `request.codePoints` نقاط الترميز التي تنضّدها الصفحات بوجه الخط هذا، وتعيد الدالة ملفًا واحدًا أو مصفوفة ملفات تؤلّف وجه الخط معًا (راجع [خطوط الصينية واليابانية والكورية](#خطوط-الصينية-واليابانية-والكورية)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — تغلّف ملفًا من ملفات وجه الخط ببيانات إعلانه في الصفحة: قيمة `unicode-range` في قاعدة `@font-face` وموضعه في ترتيب الإعلان. و`PdfFontFile` هو `Uint8Array` يحمل هاتين الخاصيتين الاختياريتين (راجع [خطوط الصينية واليابانية والكورية](#خطوط-الصينية-واليابانية-والكورية)). أُضيفت منذ `postext-pdf` 1.30.
-- **`RenderToPdfOptions`** — كائن الخيارات `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`:
+- **`RenderToPdfOptions`** — كائن الخيارات `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`:
   - **`forms`**: يضبط تنسيق الأرقام في حقول النماذج (العملة وموضعها والفواصل) ووجه الخط المستعمل لعرض قيمها (`font`؛ راجع [حقول النماذج](#حقول-النماذج)).
   - **`outlines` و`accessible` و`colorSpace`**: تستمد قيمتها افتراضيًّا من `pdfGeneration` في إعدادات المستند عند تركها فارغة (راجع [إنتاج PDF (الإعدادات)](/ar/docs/configuration-fonts-colors-viewers#إنتاج-pdf-الإعدادات)).
   - **`resourceBytes` و`previewBytes`**: لتزويد المُخرِج ببايتات الصور والنسخ الأصلية للطباعة ومعايناتها (راجع [بايتات الموارد والنسخ الأصلية للطباعة](#بايتات-الموارد-والنسخ-الأصلية-للطباعة)).
@@ -455,6 +455,86 @@ const pdfWorker = createPdfWorker({ worker: new Worker(entry, { type: 'module' }
 - **`ColorValue.cmyk`** — يضمن طباعة أي لون معرَّف بقيم CMYK بنِسبه الدقيقة كما أدخلتها.
 - **`{ pageNegative: true }`** في `RenderToPdfOptions` — يعكس ألوان منطقة القص باستخدام نمط الدمج `Difference` مع بقاء علامات القص غير معكوسة؛ وهو خيار مفيد لمراجعات ما قبل الطباعة (preflight) على التصاميم الداكنة فوق الفاتح.
 - **`print.dieLine`** — يرسم خط القص بالقالب على لوح مستقل لا تحبّره آلة الطباعة أبدًا (اسمه `Die` افتراضيًّا، داخل مجموعة محتوى اختياري خارج PDF/X-1a؛ راجع [خط القص في ملف PDF](/ar/docs/special-inks-die-cuts#خط-القص-في-ملف-pdf)).
+
+### ملفات PDF للأرشفة (PDF/A)
+
+PDF/A (ISO 19005) هو صيغة الأرشفة من PDF التي تطلبها مكاتب الأطروحات والمستودعات الرقمية والمكتبات الوطنية ودوائر حفظ السجلات والمحاكم. اذكر المعايير المطلوبة في `pdfGeneration.conformance`، فيعلنها الملف ويتضمّن ما تشترطه ويستبعد ما تحظره:
+
+```json
+"pdfGeneration": {
+  "conformance": ["pdfa-2u", "pdfua-1"],
+  "archive": { "onConflict": "fix", "attach": ["source", "config"] }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>المعيار</th>
+      <th>ما هو</th>
+      <th>المرفقات</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7) بالمستوى b: تظهر الصفحات بالشكل نفسه في أي عارض، ولو بعد سنوات.</td><td>لا شيء</td></tr>
+    <tr><td><code>pdfa-2u</code></td><td>المستوى b، ويُربط فيه كل حرف مرسوم بمقابله في Unicode، فيمكن البحث في النص ونسخه.</td><td>لا شيء</td></tr>
+    <tr><td><code>pdfa-2a</code></td><td>المستوى u، ويكون فيه الملف موسومًا (شجرة البنية، والنص البديل، واللغة).</td><td>لا شيء</td></tr>
+    <tr><td><code>pdfa-3b</code>، <code>pdfa-3u</code>، <code>pdfa-3a</code></td><td>مثل الجزء 2، مع إمكان إرفاق ملفات من أي نوع.</td><td>أي ملف، بوصفه ملفًا مقترنًا</td></tr>
+    <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0)، بلا مستويات.</td><td>لا شيء</td></tr>
+    <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 مع ملفات مرفقة.</td><td>أي ملف، بوصفه ملفًا مقترنًا</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: وسوم للتقنيات المساعدة. لا يتجاوز PDF 1.7، ولذلك يقترن بالجزأين 2 و3.</td><td>—</td></tr>
+  </tbody>
+</table>
+
+اسأل المستودع أو جهة الإيداع عن المستوى الذي تقبله. كثير منها يقبل PDF/A-2b أو 2u، وبعضها يطلب PDF/A-3، وتضيف قواعد إمكانية الوصول معيار PDF/UA-1 الذي يقترن بـ`pdfa-2a` أو `pdfa-2u`.
+
+**ما يفعله المولِّد.** يحمل كل ملف مطابق حزمة XMP واحدة تعلن كل معاييره (`pdfaid` و`pdfuaid` و`pdfxid`، مع مخططات التوسيع التي يطلبها PDF/A-2 و3)، وقاموس Info متّسقًا معها، ونية إخراج (output intent)، و`/ID` في الذيل (trailer). يحصل ملف الشاشة على نية الإخراج sRGB، ويستعمل ملف CMYK ملف تعريف الطباعة الخاص به، أما الملف الذي يطابق PDF/X أيضًا فيتشارك ملف تعريف واحدًا بين نيّتي الإخراج `GTS_PDFX` و`GTS_PDFA1`. تُضمَّن الخطوط دائمًا مع خرائط Unicode الخاصة بها. وتُضبط كل التعليقات التوضيحية لتُطبع، ويضع الملف الموسوم أداة كل حقل نموذج داخل عنصر `Form`. وتُكتب ملفات PDF/A-4 بصيغة PDF 2.0 دون قاموس Info.
+
+**الجمع بين المعايير.** يجتمع معيار PDF/A مع `pdfua-1` ومع `print.standard`، فتعطي إعدادات واحدة ملفًا واحدًا يصلح للمطبعة وللأرشيف ولقارئات الشاشة:
+
+```json
+"print": { "standard": "pdfx4", "outputProfile": "fogra51" },
+"pdfGeneration": { "conformance": ["pdfa-2b", "pdfua-1"] }
+```
+
+أما التركيبات التي لا يستطيع أي ملف أن يستوفيها فتُطلق تحذير الإعدادات `pdfConformanceConflict`، ويحسمها المولِّد على النحو الآتي:
+- إذا ذُكر معياران من PDF/A، يُبقى على الأول.
+- PDF/A-4 مع `pdfua-1` أو مع معيار PDF/X: يُستبعد PDF/A-4، لأن تلك المعايير مبنية على إصدارات أقدم من PDF.
+- المستوى `a` أو `pdfua-1` مع `accessible: false`: يُوسم الملف رغم ذلك.
+- `archive.attach` مع جزء لا يقبل المرفقات: لا يُرفق شيء.
+
+**التعارضات في المستند.** يحظر PDF/A لغة JavaScript، فتفقد حقول النماذج نصوص التنسيق والحساب البرمجية: تبقى قابلة للتعبئة، لكن قيمها لم تعد تُنسَّق ولا تُجمع. ويُبلغ المولِّد عن ذلك بالتحذير `pdfaFormScript`. ومع `archive.onConflict: 'error'` يتوقف التصدير بدلًا من ذلك، ويسمّي كل مشكلة.
+
+**المرفقات (PDF/A-3 وPDF/A-4f).** تسرد `archive.attach` ما تحمله نسخة الأرشيف، ليمكن إعادة بنائها أو الإفادة من بياناتها:
+- `source`: نص الفصول بصيغة Markdown، مرفقًا بالعلاقة `Source`.
+- `config`: الإعدادات كما كُتبت، باسم `postext.config.json`.
+- `data`: كل مورد جدولي بصيغة CSV، مرفقًا بالعلاقة `Data`.
+
+كل ملف منها ملف مقترن بالمستند (`/AF`)، ومدرج في `EmbeddedFiles` مع نوع وسائطه. ويسلّم التطبيق المضيف هذه الملفات عبر `RenderToPdfOptions.archiveSources`، وتتولى واجهة سطر الأوامر وSandbox ذلك عنك:
+
+```ts
+import { renderToPdf } from 'postext-pdf';
+
+const bytes = await renderToPdf(doc, {
+  fontProvider,
+  conformance: ['pdfa-3u', 'pdfua-1'],
+  archiveSources: {
+    markdown: [{ name: 'thesis.md', text: markdown }],
+    config,            // كما كُتبت، دون معالجة
+    resources,         // تدخل الجداول بصيغة CSV
+  },
+});
+```
+
+**البيانات الوصفية.** تأتي حقول XMP وInfo من البيانات التمهيدية:
+- `title` و`author`؛
+- `description` (أو `subtitle`)، في `dc:description` و`Subject`؛
+- `keywords`، قائمةً أو نصًا مفصولًا بفواصل، في `dc:subject` و`Keywords`؛
+- `publisher` و`rights` و`identifier` (معرّف DOI أو ISBN أو URN).
+
+وتؤخذ اللغة من `locale`.
+
+**التحقق.** veraPDF هو أداة التحقق المرجعية. يشغّل الأمر `postext pdf --validate` نسخة محلية من `verapdf` على كل معيار، ويبلغ عن كل قاعدة لم يستوفها الملف (راجع [سطر الأوامر](/ar/docs/command-line#pdf)). وتفحص اختبارات Postext نفسها كل معيار بها، في كل التركيبات المذكورة هنا.
 
 ### الألوان الخاصة
 

@@ -1699,5 +1699,107 @@
       "el": "Ορισμός λημμάτων",
       "ru": "Определение статей"
     }
+  },
+  "resolvePdfArchiveConfig": {
+    "slug": "configuration-pdf-output",
+    "heading": {
+      "en": "Archival PDF (PDF/A)",
+      "es": "PDF de archivo (PDF/A)",
+      "ca": "PDF d'arxiu (PDF/A)",
+      "zh": "归档PDF（PDF/A）",
+      "ar": "ملفات PDF للأرشفة (PDF/A)",
+      "ja": "アーカイブ用PDF（PDF/A）",
+      "pt": "PDF para arquivamento (PDF/A)",
+      "fr": "PDF d’archivage (PDF/A)",
+      "de": "Archiv-PDF (PDF/A)",
+      "it": "PDF per l’archiviazione (PDF/A)",
+      "el": "PDF για αρχειοθέτηση (PDF/A)",
+      "ru": "Архивный PDF (PDF/A)"
+    }
+  },
+  "pdfConformanceIssues": {
+    "slug": "configuration-pdf-output",
+    "heading": {
+      "en": "Archival PDF (PDF/A)",
+      "es": "PDF de archivo (PDF/A)",
+      "ca": "PDF d'arxiu (PDF/A)",
+      "zh": "归档PDF（PDF/A）",
+      "ar": "ملفات PDF للأرشفة (PDF/A)",
+      "ja": "アーカイブ用PDF（PDF/A）",
+      "pt": "PDF para arquivamento (PDF/A)",
+      "fr": "PDF d’archivage (PDF/A)",
+      "de": "Archiv-PDF (PDF/A)",
+      "it": "PDF per l’archiviazione (PDF/A)",
+      "el": "PDF για αρχειοθέτηση (PDF/A)",
+      "ru": "Архивный PDF (PDF/A)"
+    }
+  },
+  "settledConformance": {
+    "slug": "configuration-pdf-output",
+    "heading": {
+      "en": "Archival PDF (PDF/A)",
+      "es": "PDF de archivo (PDF/A)",
+      "ca": "PDF d'arxiu (PDF/A)",
+      "zh": "归档PDF（PDF/A）",
+      "ar": "ملفات PDF للأرشفة (PDF/A)",
+      "ja": "アーカイブ用PDF（PDF/A）",
+      "pt": "PDF para arquivamento (PDF/A)",
+      "fr": "PDF d’archivage (PDF/A)",
+      "de": "Archiv-PDF (PDF/A)",
+      "it": "PDF per l’archiviazione (PDF/A)",
+      "el": "PDF για αρχειοθέτηση (PDF/A)",
+      "ru": "Архивный PDF (PDF/A)"
+    }
+  },
+  "pdfConformanceTargets": {
+    "slug": "configuration-pdf-output",
+    "heading": {
+      "en": "Archival PDF (PDF/A)",
+      "es": "PDF de archivo (PDF/A)",
+      "ca": "PDF d'arxiu (PDF/A)",
+      "zh": "归档PDF（PDF/A）",
+      "ar": "ملفات PDF للأرشفة (PDF/A)",
+      "ja": "アーカイブ用PDF（PDF/A）",
+      "pt": "PDF para arquivamento (PDF/A)",
+      "fr": "PDF d’archivage (PDF/A)",
+      "de": "Archiv-PDF (PDF/A)",
+      "it": "PDF per l’archiviazione (PDF/A)",
+      "el": "PDF για αρχειοθέτηση (PDF/A)",
+      "ru": "Архивный PDF (PDF/A)"
+    }
+  },
+  "archiveAttachments": {
+    "slug": "configuration-pdf-output",
+    "heading": {
+      "en": "Archival PDF (PDF/A)",
+      "es": "PDF de archivo (PDF/A)",
+      "ca": "PDF d'arxiu (PDF/A)",
+      "zh": "归档PDF（PDF/A）",
+      "ar": "ملفات PDF للأرشفة (PDF/A)",
+      "ja": "アーカイブ用PDF（PDF/A）",
+      "pt": "PDF para arquivamento (PDF/A)",
+      "fr": "PDF d’archivage (PDF/A)",
+      "de": "Archiv-PDF (PDF/A)",
+      "it": "PDF per l’archiviazione (PDF/A)",
+      "el": "PDF για αρχειοθέτηση (PDF/A)",
+      "ru": "Архивный PDF (PDF/A)"
+    }
+  },
+  "buildXmp": {
+    "slug": "configuration-pdf-output",
+    "heading": {
+      "en": "Archival PDF (PDF/A)",
+      "es": "PDF de archivo (PDF/A)",
+      "ca": "PDF d'arxiu (PDF/A)",
+      "zh": "归档PDF（PDF/A）",
+      "ar": "ملفات PDF للأرشفة (PDF/A)",
+      "ja": "アーカイブ用PDF（PDF/A）",
+      "pt": "PDF para arquivamento (PDF/A)",
+      "fr": "PDF d’archivage (PDF/A)",
+      "de": "Archiv-PDF (PDF/A)",
+      "it": "PDF per l’archiviazione (PDF/A)",
+      "el": "PDF για αρχειοθέτηση (PDF/A)",
+      "ru": "Архивный PDF (PDF/A)"
+    }
   }
 }

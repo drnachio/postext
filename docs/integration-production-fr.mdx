@@ -284,6 +284,18 @@ Liste de contrôle recommandée avant la mise en production :
 
 Notez que le PDF généré par `postext-pdf` est nativement balisé selon la norme PDF/UA-1 (sauf désactivation explicite via l’option `accessible` de `renderToPdf`, `pdfGeneration.accessible` en configuration ou `--no-accessible` en ligne de commande) : il constitue un excellent complément accessible à proposer à côté de la visionneuse.
 
+## Archivage
+
+Quand le PDF est l’exemplaire à conserver (dépôt d’une thèse, pièce de procédure, rapport annuel destiné aux archives), déclarez PDF/A dans `pdfGeneration.conformance` (voir [PDF d’archivage (PDF/A)](/fr/docs/configuration-pdf-output#pdf-darchivage-pdfa)). Une cible PDF/A se combine avec PDF/UA-1 et avec une norme PDF/X : une seule configuration donne un seul fichier pour l’imprimeur, l’archive et les technologies d’assistance. PDF/A-3 et PDF/A-4f peuvent porter le Markdown des chapitres, la configuration et les tableaux en CSV.
+
+Dans une chaîne automatisée, validez le fichier avant qu’il ne parte :
+
+```bash
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate --json > report.json
+```
+
+Avec `--validate`, les règles que veraPDF juge non respectées reviennent comme erreurs `verapdf.*` : une vérification en échec arrête le job dès lors que le code de sortie de la commande est contrôlé. Réglez `pdfGeneration.archive.onConflict` sur `'error'`, et l’export s’arrête devant tout ce que la cible interdit (scripts de formulaire, pièces jointes qu’une partie n’accepte pas) au lieu de le retirer.
+
 ## Langues et sens d’écriture
 
 **Étiquettes localisées.** Tous les textes annoncés par la visionneuse proviennent de l’option `labels`, définie en anglais par défaut (`DEFAULT_LABELS`). Fournissez la traduction correspondant à la langue de votre interface dès l’initialisation ou via `setOptions({ labels })`. Le modèle `page` accepte `{n}`, `{count}` et `{label}` (le folio imprimé) ou une fonction personnalisée. Comme la visionneuse ne pose ni `lang` ni `dir` d’elle-même, appliquez `lang` sur son conteneur (ou un ancêtre) dans la langue des étiquettes afin que le lecteur d’écran adopte la bonne prononciation.

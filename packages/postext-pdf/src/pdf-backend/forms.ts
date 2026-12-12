@@ -18,9 +18,10 @@
  * A field shows its value in the face of its chip, embedded whole
  * (`formFonts.ts`), unless the options name another or Helvetica.
  */
-import { PDFName, PDFString, PDFArray, PDFDict, PDFHexString, TextAlignment, type PDFDocument, type PDFPage, type PDFField, type PDFFont, type PDFCheckBox } from 'pdf-lib';
+import { PDFName, PDFString, PDFArray, PDFDict, PDFHexString, PDFNumber, TextAlignment, type PDFDocument, type PDFPage, type PDFField, type PDFFont, type PDFCheckBox } from 'pdf-lib';
 import { formatFieldNumber, type FormFieldCalc, type FormFieldCalcCall, type FormFieldSpec as FieldSpec, type FormNumberOptions, type FormNumberStyle } from 'postext';
 import type { FormFonts, PdfFormFont } from './formFonts.js';
+import type { StructElem, StructTree } from './structure/tagging.js';
 
 /** How form fields write numbers (Acrobat's separator style and the
  *  currency: `FormNumberOptions` of postext, which the canvas preview takes
@@ -43,6 +44,8 @@ interface Placement {
   sizePt: number;
   /** The font string of the chip's words. */
   fontString?: string;
+  /** The `Form` element the widget joins in a tagged file (#1962). */
+  struct?: StructElem;
 }
 
 export class FormFieldRegistry {
@@ -54,8 +57,8 @@ export class FormFieldRegistry {
   /** Put the widget of `field` on `page` at `rect` (points, page space),
    *  its value shown at `sizePt`, in the face of `fontString` (the chip's)
    *  unless the options say otherwise. */
-  add(page: PDFPage, rect: [number, number, number, number], field: FieldSpec, value: string, sizePt: number, fontString?: string): void {
-    this.placements.push({ page, rect, value, field, sizePt, ...(fontString ? { fontString } : {}) });
+  add(page: PDFPage, rect: [number, number, number, number], field: FieldSpec, value: string, sizePt: number, fontString?: string, struct?: StructElem): void {
+    this.placements.push({ page, rect, value, field, sizePt, ...(fontString ? { fontString } : {}), ...(struct ? { struct } : {}) });
   }
 
   get size(): number {
@@ -64,8 +67,10 @@ export class FormFieldRegistry {
 
   /** Write the AcroForm, its numbers in `style`, its values in the faces
    *  `fonts` gives. */
-  async finalize(pdfDoc: PDFDocument, style: FormNumberStyle, fonts: FormFonts): Promise<void> {
+  async finalize(pdfDoc: PDFDocument, style: FormNumberStyle, fonts: FormFonts, tree?: StructTree): Promise<void> {
     if (this.placements.length === 0) return;
+    // Each widget as it is put on its page, for the structure tree.
+    const widgets: { field: PDFField; page: PDFPage; struct?: StructElem }[] = [];
     const form = pdfDoc.getForm();
     // The style is the caller's, not the document's, but it is written into
     // the format scripts: a separator style is one of Acrobat's 0–4, the
@@ -91,6 +96,7 @@ export class FormFieldRegistry {
         const size = Math.max(4, p.sizePt);
         if (p.field.kind === 'checkbox') {
           const cb = (known?.field as ReturnType<typeof form.createCheckBox>) ?? form.createCheckBox(p.field.name);
+          widgets.push({ field: cb, page: p.page, ...(p.struct ? { struct: p.struct } : {}) });
           cb.addToPage(p.page, { ...box, textColor: undefined });
           if (!known) byName.set(p.field.name, { spec: p.field, field: cb, value: p.value, font });
           continue;
@@ -101,6 +107,7 @@ export class FormFieldRegistry {
             dd.setOptions(p.field.options ?? []);
             if (p.value && (p.field.options ?? []).includes(p.value)) dd.select(p.value);
           }
+          widgets.push({ field: dd, page: p.page, ...(p.struct ? { struct: p.struct } : {}) });
           dd.addToPage(p.page, box);
           dd.setFontSize(size);
           if (!known) byName.set(p.field.name, { spec: p.field, field: dd, value: p.value, font });
@@ -111,6 +118,7 @@ export class FormFieldRegistry {
           if (p.field.multiline) tf.enableMultiline();
           tf.setAlignment(p.field.kind === 'number' ? TextAlignment.Right : TextAlignment.Left);
         }
+        widgets.push({ field: tf, page: p.page, ...(p.struct ? { struct: p.struct } : {}) });
         tf.addToPage(p.page, box);
         tf.setFontSize(size);
         if (!known) byName.set(p.field.name, { spec: p.field, field: tf, value: p.value, font });
@@ -193,6 +201,7 @@ export class FormFieldRegistry {
     }
     // Viewers draw values in their own format (the scripts above).
     acro.set(PDFName.of('NeedAppearances'), pdfDoc.context.obj(true));
+    if (tree) tagWidgets(pdfDoc, widgets, tree);
   }
 }
 
@@ -265,5 +274,23 @@ function numberFormat(spec: FieldSpec, sep: number, currency: string, before: bo
     case 'integer': return `0, ${sep}, 0, 0, "", true`;
     case 'percent': return undefined;
     default: return undefined;
+  }
+}
+
+/** Tag every widget (PDF/UA-1 7.18.4): each joins its chip's `Form`
+ *  element as an `OBJR` kid, and every field names itself to assistive
+ *  technology (`TU`, its name, unless it has one). The widgets of a field
+ *  come back in the order they were put on their pages. */
+function tagWidgets(pdfDoc: PDFDocument, widgets: readonly { field: PDFField; page: PDFPage; struct?: StructElem }[], tree: StructTree): void {
+  const seen = new Map<PDFField, number>();
+  for (const w of widgets) {
+    const n = seen.get(w.field) ?? 0;
+    seen.set(w.field, n + 1);
+    const dict = w.field.acroField.getWidgets()[n]?.dict;
+    if (!dict) continue;
+    if (!w.field.acroField.dict.has(PDFName.of('TU'))) w.field.acroField.dict.set(PDFName.of('TU'), PDFHexString.fromText(w.field.getName()));
+    if (!w.struct) continue;
+    const ref = pdfDoc.context.getObjectRef(dict) ?? pdfDoc.context.register(dict);
+    dict.set(PDFName.of('StructParent'), PDFNumber.of(tree.annotation(w.struct, w.page, ref)));
   }
 }

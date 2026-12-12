@@ -38,7 +38,7 @@ The story begins here…
 
 `extractFrontmatter(source)`を呼び出すと、フロントマターと本文が切り分けられ、解析済みのメタデータオブジェクト・残りのMarkdown本文・本文が始まる文字オフセットの3つが返ります。文字オフセットは、警告メッセージやエディターのカーソル位置を元のソース上の行・文字に対応付ける際に役立ちます。
 
-フロントマターの解析には[`gray-matter`](https://github.com/jonschlinkert/gray-matter)を採用しているため、有効なYAMLであればどのような構造でも記述できます。Postext自身が参照するのは`title`・`subtitle`・`author`・`publishDate`の4項目だけですが、それ以外のキーも`PostextContent.metadata`にそのまま保持されるため、独自のテンプレートや周辺ツールで自由に活用できます。
+フロントマターの解析には[`gray-matter`](https://github.com/jonschlinkert/gray-matter)を採用しているため、有効なYAMLであればどのような構造でも記述できます。Postext自身が参照するのは`title`・`subtitle`・`author`・`publishDate`の4項目だけですが、それ以外のキーも`PostextContent.metadata`にそのまま保持されるため、独自のテンプレートや周辺ツールで自由に活用できます。PDF/Aの目標を宣言したPDF出力では、さらに`description`、`keywords`（リストまたはカンマ区切りの文字列）、`publisher`、`rights`、`identifier`（DOI、ISBN、URN）も読み取り、ファイルのXMPとInfoのメタデータに書き込みます（[アーカイブ用PDF](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照）。
 
 もしYAMLの書式に誤り（閉じ忘れた引用符や、引用符付き値の後ろに続く余分な文字列など）があっても、組版処理が止まることはありません。この場合、`extractFrontmatter`はメタデータを返さず、閉じの`---`以降のテキストを本文とみなし、パーサーが返した理由を`error`へ格納します。文書はメタデータなしの状態で組版され、ビルド結果の`contentWarnings`に`invalidFrontmatter`が1件記録されます（Sandboxでは**フロントマターが無効です**と表示されます）。
 

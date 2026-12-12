@@ -19,6 +19,7 @@ import {
   ToggleSwitch,
 } from '../../../controls/index.js';
 import { PdfFormsFields } from './PdfFormsFields.js';
+import { PdfConformanceFields } from './PdfConformanceFields.js';
 
 const D = DEFAULT_PDF_GENERATION_CONFIG;
 
@@ -27,6 +28,7 @@ export const PdfGenerationSection = memo(function PdfGenerationSection() {
   const labels = useSandboxLabels();
   const raw = useSandboxSelector((s) => s.config.pdfGeneration);
   const bodyFamily = useSandboxSelector((s) => s.config.bodyText?.fontFamily);
+  const pdfx = useSandboxSelector((s) => s.config.print?.standard);
   const cfg = resolvePdfGenerationConfig(raw);
 
   const colorSpaceOptions = [
@@ -139,6 +141,12 @@ export const PdfGenerationSection = memo(function PdfGenerationSection() {
         forms={raw?.forms}
         onChange={(forms) => (forms ? update({ forms }) : resetField('forms'))}
         defaultFamily={bodyFamily ?? DEFAULT_BODY_TEXT_CONFIG.fontFamily}
+      />
+
+      <PdfConformanceFields
+        raw={raw}
+        pdfx={pdfx}
+        onChange={(pdfGeneration) => dispatch({ type: 'UPDATE_CONFIG', payload: { pdfGeneration } })}
       />
     </CollapsibleSection>
   );

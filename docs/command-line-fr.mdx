@@ -156,6 +156,7 @@ Par défaut, chaque commande écrit dans le répertoire courant en reprenant le 
 ```bash
 postext pdf book.postext -o book.pdf
 postext pdf book/ --pdfx x4 --profile fogra51 -o book-print.pdf
+postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate -o thesis.pdf
 postext pdf book/ --color-space grayscale --no-outlines
 ```
 
@@ -164,6 +165,9 @@ Le PDF hérite des réglages du livre (voir
 [Production pour l’impression](/fr/docs/configuration-fonts-colors-viewers#production-pour-limpression-configuration)). Les options suivantes permettent de les surcharger le temps d’une exécution :
 
 - `--pdfx none|x1a|x4` : norme PDF/X demandée par l’imprimeur.
+- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f` : norme d’archivage PDF/A, prioritaire sur le `pdfGeneration.conformance` du livre (voir [PDF d’archivage](/fr/docs/configuration-pdf-output#pdf-darchivage-pdfa)). Elle se combine avec `--pdfx` et `--pdfua`. Les parties 3 et 4f joignent ce que nomme `pdfGeneration.archive.attach` : le Markdown des chapitres, la configuration et les tableaux en CSV.
+- `--pdfua none|1` : déclare PDF/UA-1, ce qui balise le fichier.
+- `--validate` : vérifie le PDF écrit avec un veraPDF local, une fois par cible PDF/A ou PDF/UA. Chaque règle non respectée est signalée comme une erreur `verapdf.*`, y compris dans `--json`. Sans `verapdf` dans le PATH, la commande le signale et continue.
 - `--profile NAME|FILE` : profil ICC de sortie, désigné par son nom (`fogra39`,
   `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` et les
   autres profils des réglages d’impression) ou par le chemin d’un fichier `.icc`.

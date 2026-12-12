@@ -27,6 +27,7 @@ import { PdfPreview, generationFraction } from './PdfPreview.js';
 import { PdfToolbar } from './PdfToolbar.js';
 import { createPdfFontProvider } from './pdfFontProvider.js';
 import { pdfFontChecksSource, setPdfFontChecks, type PdfFontCheck } from '../../controls/fonts/pdfFontWarnings.js';
+import { pdfArchiveSources } from './archiveSources.js';
 import { useFloatingToolbarShell } from '../useFloatingToolbarShell.js';
 import { useViewerControls } from '../viewerControls.js';
 import { announce } from '../../ui/announcer.js';
@@ -224,8 +225,11 @@ export function PdfViewport() {
       const renderSpan = perfSpan('pdf.render', { pages: pageCount });
       // Characters a face lacks, and the like, go to the Checks panel.
       const { onWarning, fontChecks } = pdfWarnings();
+      // A PDF/A-3 or 4f copy's attachments (#1962): the chapters it holds.
+      const archiveSources = pdfArchiveSources(snapshotChapters, snapshotStateConfig, snapshotResources, scope === 'book' ? undefined : chapterSource.chapterId);
       const bytes = await pdfWorker().render(docs, {
         ...settings,
+        ...(archiveSources ? { archiveSources } : {}),
         fontProvider: providerRef.current,
         onWarning,
         onProgress: (p) => {

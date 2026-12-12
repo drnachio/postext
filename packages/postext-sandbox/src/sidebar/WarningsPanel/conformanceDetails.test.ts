@@ -1,0 +1,28 @@
+// The Checks panel's PDF/A and PDF/UA lines (#1962).
+
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_LABELS } from '../../types/defaultLabels.js';
+import { warningCategory } from '../../warnings/categories.js';
+import { pdfArchiveWarning } from '../../warnings/compute.js';
+import { conformanceDetail, pdfArchiveTitle } from './conformanceDetails.js';
+
+describe('conformance warnings', () => {
+  it('reads the engine problem word of a conflict', () => {
+    const detail = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.conformance', value: 'pdfa-4', used: 'pdfua-1', suggestion: 'pdfA4WithUa1' }, DEFAULT_LABELS);
+    expect(detail).toBe(`pdfGeneration.conformance — ${DEFAULT_LABELS.warningsPdfConformanceA4WithUaDetail}`);
+    const unknown = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.conformance', value: 'pdfa-9', used: '', suggestion: 'unknown' }, DEFAULT_LABELS);
+    expect(unknown).toContain('"pdfa-9"');
+  });
+  it('turns a PDF/A writer warning into a Checks entry, once per kind', () => {
+    const w = pdfArchiveWarning({ kind: 'pdfaFormScript', count: 3, message: '' }, true);
+    expect(w).toEqual({ id: 'pdf-pdfaFormScript', payload: { kind: 'pdfArchive', problem: 'formScript', count: 3, stale: true } });
+    if (w.payload.kind !== 'pdfArchive') throw new Error('kind');
+    expect(pdfArchiveTitle(w.payload, DEFAULT_LABELS)).toBe(DEFAULT_LABELS.warningsPdfaFormScriptTitle);
+    expect(conformanceDetail(w.payload, DEFAULT_LABELS)).toContain('3 form fields');
+    expect(conformanceDetail(w.payload, DEFAULT_LABELS)).toContain(DEFAULT_LABELS.warningsPdfFontStale);
+  });
+  it('files the config conflict with the settings and the writer warnings with the preflight', () => {
+    expect(warningCategory('pdfConformanceConflict')).toBe('design');
+    expect(warningCategory('pdfArchive')).toBe('preflight');
+  });
+});

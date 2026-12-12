@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — renders a single `VDTDocument` (or an array of chapter documents for a full book) and returns raw PDF bytes.
 - **`PdfFontProvider`** — callback signature `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` called whenever `renderToPdf` needs raw font bytes for a unique family, weight, and style. `request.codePoints` lists every character the pages draw in that face; return either one file or multiple slice files (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — wraps font bytes with CSS `@font-face` metadata (`unicode-range` and declaration order) so multi-file faces match browser selection rules exactly (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)). Available since `postext-pdf` 1.30.
-- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date? }`:
+- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`:
   - `forms`: configures interactive form number formatting (currency, placement, separators) and display typeface (`font`; see [Form fields](#form-fields)).
   - `outlines`, `accessible`, and `colorSpace`: fall back to the document's `pdfGeneration` settings when omitted (see [PDF generation (config)](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config)).
   - `resourceBytes` and `previewBytes`: supply artwork bytes and raster previews (see [Resource bytes and print masters](#resource-bytes-and-print-masters)).
@@ -461,6 +461,86 @@ For commercial offset or digital press production, combine these settings before
 - **`ColorValue.cmyk`** — guarantees exact press channel values for CMYK-authored colours.
 - **`{ pageNegative: true }`** in `RenderToPdfOptions` — inverts the trim area via a Difference blend mode (leaving crop marks un-inverted) for visual inspection of dark-on-light typography.
 - **`print.dieLine`** — strokes die-cut contours on a dedicated non-printing plate (`Die` by default, inside an Optional Content Group outside PDF/X-1a; see [The die line in the PDF](/en/docs/special-inks-die-cuts#the-die-line-in-the-pdf)).
+
+### Archival PDF (PDF/A)
+
+PDF/A (ISO 19005) is the archival form of PDF that thesis offices, repositories, national libraries, records services and courts ask for. Name the targets in `pdfGeneration.conformance`, and the file declares them, carries what they require and leaves out what they forbid:
+
+```json
+"pdfGeneration": {
+  "conformance": ["pdfa-2u", "pdfua-1"],
+  "archive": { "onConflict": "fix", "attach": ["source", "config"] }
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Target</th>
+      <th>What it is</th>
+      <th>Attachments</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), level b: the pages look the same in any viewer, years from now.</td><td>None</td></tr>
+    <tr><td><code>pdfa-2u</code></td><td>Level b, and every glyph maps to Unicode, so the text can be searched and copied.</td><td>None</td></tr>
+    <tr><td><code>pdfa-2a</code></td><td>Level u, and the file is tagged (structure tree, alt text, language).</td><td>None</td></tr>
+    <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>As part 2, with any kind of file attached.</td><td>Any, as associated files</td></tr>
+    <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), with no levels.</td><td>None</td></tr>
+    <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 with files attached.</td><td>Any, as associated files</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: tagged for assistive technology. It is PDF 1.7 at most, so it pairs with parts 2 and 3.</td><td>—</td></tr>
+  </tbody>
+</table>
+
+Ask your repository or deposit office which level they accept. Many take PDF/A-2b or 2u; some ask for PDF/A-3; accessibility rules add PDF/UA-1, which pairs with `pdfa-2a` or `pdfa-2u`.
+
+**What the writer does.** Every conformant file carries one XMP packet that declares all its standards (`pdfaid`, `pdfuaid`, `pdfxid`, with the extension schemas PDF/A-2 and 3 ask for), an Info dictionary that agrees with it, an output intent and a trailer `/ID`. A screen file gets the sRGB intent. A CMYK file uses its print profile, and a file that is also PDF/X shares one profile between the `GTS_PDFX` and `GTS_PDFA1` intents. Fonts are always embedded with their Unicode maps. Every annotation is set to print, and a tagged file puts each form field's widget in a `Form` element. PDF/A-4 files are written as PDF 2.0 with no Info dictionary.
+
+**Combinations.** A PDF/A target combines with `pdfua-1` and with `print.standard`, so one config can give one file for the printer, the archive and screen readers:
+
+```json
+"print": { "standard": "pdfx4", "outputProfile": "fogra51" },
+"pdfGeneration": { "conformance": ["pdfa-2b", "pdfua-1"] }
+```
+
+Combinations no file can meet raise a `pdfConformanceConflict` config warning, and the writer settles them as follows:
+- With two PDF/A targets, the first is kept.
+- PDF/A-4 with `pdfua-1` or with a PDF/X standard: PDF/A-4 is left out, because those standards are older PDF versions.
+- A level `a` or `pdfua-1` with `accessible: false`: the file is tagged anyway.
+- `archive.attach` with a part that takes no attachments: nothing is attached.
+
+**Conflicts in the document.** PDF/A forbids JavaScript, so form fields lose their format and calculation scripts: they stay fillable, but their values are no longer formatted or summed. The writer reports this as a `pdfaFormScript` warning. With `archive.onConflict: 'error'` the export stops instead, and names each problem.
+
+**Attachments (PDF/A-3, PDF/A-4f).** `archive.attach` lists what the archive copy carries, so it can be rebuilt or its data reused:
+- `source`: the chapters' Markdown, attached with the `Source` relationship.
+- `config`: the config as written, as `postext.config.json`.
+- `data`: each table resource as CSV, attached with the `Data` relationship.
+
+Each file is an associated file of the document (`/AF`), listed in `EmbeddedFiles` with its media type. The host hands the files over in `RenderToPdfOptions.archiveSources`; the CLI and the Sandbox do this for you:
+
+```ts
+import { renderToPdf } from 'postext-pdf';
+
+const bytes = await renderToPdf(doc, {
+  fontProvider,
+  conformance: ['pdfa-3u', 'pdfua-1'],
+  archiveSources: {
+    markdown: [{ name: 'thesis.md', text: markdown }],
+    config,            // as written, not resolved
+    resources,         // tables go in as CSV
+  },
+});
+```
+
+**Metadata.** The XMP and Info fields come from the front matter:
+- `title` and `author`;
+- `description` (or `subtitle`), as `dc:description` and `Subject`;
+- `keywords`, a list or a comma-separated string, as `dc:subject` and `Keywords`;
+- `publisher`, `rights` and `identifier` (a DOI, ISBN or URN).
+
+The language comes from `locale`.
+
+**Validation.** veraPDF is the reference validator. `postext pdf --validate` runs a local `verapdf` against each target and reports every failed rule (see [Command line](/en/docs/command-line#pdf)). Postext's own tests check every target with it, in every combination listed here.
 
 ### Spot colours
 

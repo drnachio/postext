@@ -1,6 +1,6 @@
 import { type PostextConfig, type VDTDocument, type Resource, type SvgFontFaceReport, extractFrontmatter, type OutputTransform, resolveContrastConfig, contrastDocument, resolvePrintConfig, resolvePdfGenerationConfig, preflightDocument, authoredSpotColors, placedInkProblems, spotsThroughInkTable, type ResolvedSpotColor } from 'postext';
 import type { Warning, ContrastCheck, PreflightCheck, WarningPayload } from './types.js';
-import type { PdfFontCheck } from '../controls/fonts/pdfFontWarnings.js';
+import { isPdfArchiveCheck, type PdfArchiveCheck, type PdfFontCheck } from '../controls/fonts/pdfFontWarnings.js';
 import type { EmbeddedPicture } from '../controls/media/svgPictures.js';
 import { overResolvedPictureWarnings } from './compute/overResolved.js';
 import type { PreflightInputs } from '../print/preflightInputs.js';
@@ -218,6 +218,12 @@ export function pdfFontWarnings(checks: readonly PdfFontCheck[], stale = false):
       out.push({ id, payload: { kind: 'missingImage', resourceId, fileId: check.fileId } });
       continue;
     }
+    if (isPdfArchiveCheck(check)) {
+      const archive = pdfArchiveWarning(check, stale);
+      if (!seen.has(archive.id)) out.push(archive);
+      seen.add(archive.id);
+      continue;
+    }
     const id = `pdf-${check.kind}-${check.family}-${check.weight}-${check.style}`;
     if (seen.has(id)) continue;
     seen.add(id);
@@ -230,6 +236,22 @@ export function pdfFontWarnings(checks: readonly PdfFontCheck[], stale = false):
     out.push({ id, payload });
   }
   return out;
+}
+
+/** The Checks-panel entry of what a PDF/A target made the last PDF change
+ *  or leave out (#1962), one per kind. */
+export function pdfArchiveWarning(check: PdfArchiveCheck, stale = false): Warning {
+  const problem = ({ pdfaFormScript: 'formScript', pdfaAttachmentSkipped: 'attachmentSkipped', pdfaAttachmentMissing: 'attachmentMissing', pdfaPlacedPdf: 'placedPdf' } as const)[check.kind];
+  return {
+    id: `pdf-${check.kind}`,
+    payload: {
+      kind: 'pdfArchive',
+      problem,
+      ...(check.value !== undefined ? { value: check.value } : {}),
+      ...(check.count !== undefined ? { count: check.count } : {}),
+      ...(stale ? { stale: true as const } : {}),
+    },
+  };
 }
 
 /** Add chapter attribution to every located warning and flag later chapters
