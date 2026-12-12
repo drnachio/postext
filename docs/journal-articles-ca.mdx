@@ -214,6 +214,12 @@ A la pàgina es componen com el text del voltant, sense cap etiqueta pròpia: co
 
 Les seccions es converteixen en elements `sec` amb el seu encapçalament com a `title`. Per donar a una secció el seu tipus i identificador JATS, fes servir atributs d'encapçalament: `## Methods {#sec-methods sec-type=methods}`.
 
+## Números de figures, taules i equacions
+
+Un article compta les figures, les taules i les equacions al llarg del text: *Figura 1*, *Taula 1*, *(1)*. *Des de postext 1.128*, la clau `article` fa que la numeració integrada de figures i taules passi d’anar per capítol (*Figura 1.1*) a recórrer tot el document, sense tocar els tipus de recurs; les equacions ja compten així. Els peus, les referències `:ref`, les sortides PDF, EPUB i HTML i la `label` de JATS imprimeixen els mateixos números.
+
+Un tipus de recurs que la configuració numera a la seva manera conserva la numeració, i `numbering.scope: 'chapter'` recupera els números per capítol. Vegeu [Numeració per capítol o per document](/ca/docs/configuration-resources#numeració-per-capítol-o-per-document).
+
 ## PDF, EPUB i HTML
 
 Les mateixes metadades arriben a les altres sortides sense cap fitxer JATS:
@@ -375,5 +381,4 @@ Les comprovacions de Postext detecten el que el generador pot fer malament, per�
 
 - **Només articles.** BITS, el germà de JATS per a llibres, encara no s'escriu.
 - **Sense xarxa.** Postext no diposita enlloc ni descarrega res; els comprovadors dels serveis s'executen als seus webs.
-- **Els números de figura segueixen el llibre.** La `label` d'una figura o d'una taula és el número que imprimeix el llibre, a partir del `numberingTemplate` del seu tipus de recurs. Per defecte es numera per capítol (*Figura 1.2*); en un article, defineix els tipus de figura i de taula amb `numberingTemplate: '{n}'` i `resetOn: 'never'` per obtenir *Figura 1, 2, 3* a l'imprès i en JATS (consulta [Numeració i referències](/ca/docs/configuration-resources#numeració-i-referències)).
 - **Hi ha contingut sense forma JATS**: els diagrames i les partitures s'escriuen com a text font, i les pàgines de còmic i les partitures dins del text es deixen fora, cadascun amb un avís.

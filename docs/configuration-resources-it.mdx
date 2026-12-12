@@ -233,6 +233,7 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 
 `{h1}` tiene traccia dei titoli di livello 1: ogni H1 fa avanzare il conteggio a meno che il suo stile di titolo non imposti `numbered: false` (un `numberingTemplate` vuoto nasconde visivamente il numero ma continua a incrementare il contatore). Di conseguenza, un saggio o un articolo con un solo H1 iniziale numererà le proprie figure come `1.1`, `1.2`… con il modello integrato `{h1}.{n}`. Se preferisci una numerazione semplice `Figura 1`, `2`, `3`…, hai due strade:
 
+- impostare `numbering.scope: 'document'` (da postext 1.128) o dare ai metadati una chiave `article`, che per impostazione predefinita conta in tutto il documento;
 - definire un tipo con `numberingTemplate: '{n}'` e `resetOn: 'never'` (con `resetOn: 'h1'` il contatore ripartirebbe comunque a ogni H1);
 - applicare uno [stile di titolo](/it/docs/configuration-styles#stili-dei-titoli) con `numbered: false` al titolo principale e a qualunque altro H1 che non debba contare: questi titoli non incrementano `{h1}` (lasciandolo vuoto prima del primo H1 numerato, così `{h1}.{n}` si riduce al solo contatore) e non attivano mai `resetOn: 'h1'`. Dopo `# Introduction` e la sua Figura 1.1, la prima figura sotto un `# Appendix` non numerato sarà quindi `1.2` anziché `2.1`.
 
@@ -240,6 +241,29 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 // Figure 1, 2, 3… in a single-article document
 resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
 ```
+
+### Numerazione per capitolo o per documento
+
+*Da postext 1.128.* `numbering.scope` decide se figure, tabelle e gli altri tipi di risorsa si contano per capitolo o in tutto il documento:
+
+<table>
+  <thead>
+    <tr><th>Valore</th><th>Numera</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>auto</code> (predefinito)</td><td>In tutto il documento (<em>Figura 1, 2, 3</em>) quando i metadati del primo capitolo hanno una chiave <code>article</code> (vedi <a href="/it/docs/journal-articles">Articoli di rivista</a>); per capitolo (<em>Figura 2.3</em>) altrimenti.</td></tr>
+    <tr><td><code>chapter</code></td><td>Per capitolo, articolo o no.</td></tr>
+    <tr><td><code>document</code></td><td>In tutto il documento, articolo o no.</td></tr>
+  </tbody>
+</table>
+
+```json
+{ "numbering": { "scope": "chapter" } }
+```
+
+L’ambito cambia solo un tipo ancora numerato come in origine: `{h1}.{n}` (o `{h1}-{n}` in cinese, giapponese e arabo) con `resetOn: 'h1'`. Quel tipo numera allora `{n}` senza mai ripartire. Un tipo di cui hai cambiato `numberingTemplate` o `resetOn` conserva la tua numerazione, così una rivista che numera le figure per sezione può continuare a farlo. Didascalie, etichette di `:ref`, elenchi delle figure, esportazione Word e `label` JATS stampano lo stesso numero.
+
+Le equazioni si contano in tutto il documento per impostazione predefinita in ogni ambito; `math.equationNumbering` le imposta diversamente. Un programma che compone un articolo capitolo per capitolo passa i metadati del primo capitolo come `PostextContent.metadata`, oppure concatena `continuationAfter()`, che porta l’ambito ai capitoli successivi all’articolo. `numberingConfigOf(config, markdown, metadata)` restituisce la configurazione con cui si numera un articolo, per il codice che legge da sé i tipi di risorsa. Nel Sandbox l’impostazione è **Numerazione delle figure**, nella sezione **Numerazione e posizione**.
 
 
 ## Stile delle tabelle

@@ -229,6 +229,7 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 
 Ten en cuenta también cómo avanza `{h1}`: todo encabezado de nivel 1 incrementa el contador salvo que su estilo declare `numbered: false` (dejar `numberingTemplate` vacío oculta el número, pero sigue incrementando el contador). Por eso, en un artículo breve cuyo único `#` es el título, los tipos por defecto numeran las figuras como `1.1`, `1.2`… Si prefieres *Figura 1, 2…*, tienes dos caminos limpios:
 
+- Ajustar `numbering.scope: 'document'` (desde postext 1.128) o dar a los metadatos una clave `article`, que por defecto cuenta en todo el documento.
 - Ajustar los tipos con plantilla `{n}` y `resetOn: 'never'` (con `resetOn: 'h1'` volvería a 1 en cada H1).
 - Aplicar al título (y a cualquier H1 sin numerar) un [estilo de encabezado](/es/docs/configuration-styles#estilos-de-encabezado) con `numbered: false`: esos títulos ni incrementan `{h1}` ni disparan `resetOn: 'h1'` (así, antes del primer H1 numerado `{h1}.{n}` se reduce a `{n}`, y tras `# Introducción` con Figura 1.1, una figura bajo `# Apéndice` sin numerar sigue siendo 1.2 y no 2.1).
 
@@ -236,6 +237,29 @@ Ten en cuenta también cómo avanza `{h1}`: todo encabezado de nivel 1 increment
 // Figura 1, 2, 3… en un artículo o documento sin capítulos numerados
 resourceTypes: defaultResourceTypes('es').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
 ```
+
+### Numeración por capítulo o por documento
+
+*Desde postext 1.128.* `numbering.scope` decide si las figuras, las tablas y los demás tipos de recurso cuentan por capítulo o en todo el documento:
+
+<table>
+  <thead>
+    <tr><th>Valor</th><th>Numera</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>auto</code> (por defecto)</td><td>En todo el documento (<em>Figura 1, 2, 3</em>) cuando los metadatos del primer capítulo tienen una clave <code>article</code> (consulta <a href="/es/docs/journal-articles">Artículos de revista</a>); por capítulo (<em>Figura 2.3</em>) en otro caso.</td></tr>
+    <tr><td><code>chapter</code></td><td>Por capítulo, sea o no un artículo.</td></tr>
+    <tr><td><code>document</code></td><td>En todo el documento, sea o no un artículo.</td></tr>
+  </tbody>
+</table>
+
+```json
+{ "numbering": { "scope": "chapter" } }
+```
+
+El ámbito cambia solo un tipo que aún se numera como viene de serie: `{h1}.{n}` (o `{h1}-{n}` en chino, japonés y árabe) con `resetOn: 'h1'`. Ese tipo pasa a numerar `{n}` sin reiniciarse nunca. Un tipo cuyo `numberingTemplate` o `resetOn` hayas cambiado conserva tu numeración, de modo que una revista que numera sus figuras por sección puede seguir haciéndolo. Los pies, las etiquetas de `:ref`, las listas de figuras, la exportación a Word y la `label` de JATS imprimen el mismo número.
+
+Las ecuaciones cuentan en todo el documento por defecto en cualquier ámbito; `math.equationNumbering` las ajusta de otro modo. Un programa que compone un artículo capítulo a capítulo pasa los metadatos del primer capítulo como `PostextContent.metadata`, o encadena `continuationAfter()`, que lleva el ámbito a los capítulos que siguen al artículo. `numberingConfigOf(config, markdown, metadata)` devuelve la configuración con que se numera un artículo, para el código que lee los tipos de recurso por su cuenta. En el Sandbox el ajuste es **Numeración de figuras**, en la sección **Numeración y colocación**.
 
 
 ## Estilo de tablas

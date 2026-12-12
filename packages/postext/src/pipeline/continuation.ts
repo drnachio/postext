@@ -28,6 +28,7 @@ import { lastVerseLineNumber } from './text/lineNumbers.js';
 import { composedPages } from '../composed/document.js';
 import { isModuleTemplate, resolvePageTemplate } from '../composed/templates.js';
 import { chapterConfigOf } from '../defaults/chapterStyles.js';
+import { numberingConfigOf, numberingScopeOf } from '../defaults/resources/numberingScope.js';
 import { withGfmResources } from './resources/gfmResources.js';
 import { diagramsOf } from '../defaults/resources/diagrams.js';
 
@@ -38,10 +39,14 @@ const NO_HEADINGS: HeadingCounters = { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 
  *  resource references. Chain it chapter by chapter to number a book that
  *  is laid out one chapter at a time. */
 export function continuationAfter(
-  content: Pick<PostextContent, 'markdown' | 'resources' | 'editing'>,
+  content: Pick<PostextContent, 'markdown' | 'resources' | 'editing' | 'metadata'>,
   config?: PostextConfig,
   before?: LayoutContinuation,
 ): LayoutContinuation {
+  // An article counts its figures and tables through the document (#2007),
+  // and the chapters after it go on counting so.
+  if (config) config = numberingConfigOf(config, content.markdown, content.metadata, before);
+  const throughDocument = config !== undefined && numberingScopeOf(config) === 'document';
   if (config) config = chapterConfigOf(config, content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
@@ -110,6 +115,7 @@ export function continuationAfter(
     ...(part ? { part } : {}),
     ...(afterPartPage ? { afterPartPage } : {}),
     ...(glossary ? { glossary } : {}),
+    ...(throughDocument ? { numberingScope: 'document' as const } : {}),
   };
 }
 
@@ -137,11 +143,11 @@ function lastPartEnd(blocks: readonly ContentBlock[], partEnds: Iterable<number>
  *  `continuationAfter`, to assemble a book's outline before any page is
  *  laid out. */
 export function contentOutline(
-  content: Pick<PostextContent, 'markdown'> & Partial<Pick<PostextContent, 'resources' | 'editing'>>,
+  content: Pick<PostextContent, 'markdown'> & Partial<Pick<PostextContent, 'resources' | 'editing' | 'metadata'>>,
   config?: PostextConfig,
   before?: LayoutContinuation,
 ): { outline: OutlineEntry[]; hasToc: boolean; hasIndex: boolean; hasRefs: boolean; hasLists: boolean } {
-  if (config) config = chapterConfigOf(config, content.markdown, before?.part?.style);
+  if (config) config = chapterConfigOf(numberingConfigOf(config, content.markdown, content.metadata, before), content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
   const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing, before?.glossary));

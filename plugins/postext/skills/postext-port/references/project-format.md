@@ -136,8 +136,13 @@ only drops the print master). It does **not** check `kind`, `typeId` against
   `{published}`, `{license}`, `{keywords}`, `{articleType}`. The article's
   parts are containers: `:::abstract` (`lang=` for a translation),
   `:::acknowledgments`, `:::data-availability`, `:::conflict`,
-  `:::supplementary{href="…" title="…"}`. Docs:
-  https://postext.dev/en/docs/journal-articles.
+  `:::supplementary{href="…" title="…"}`. Postext ≥ 1.128: the `article`
+  key numbers the built-in figure and table types through the document
+  (Figure 1, Table 1; equations already count so), in print, `:ref` and the
+  JATS `label`, with no resource types to write (`numbering.scope: 'auto'`;
+  `'chapter'` restores Figure 1.1; a type with its own template keeps it).
+  ≤ 1.127 needed `numberingTemplate: '{n}'`, `resetOn: 'never'` on both
+  types. Docs: https://postext.dev/en/docs/journal-articles.
 - Split a single source at every H1 (anything before the first H1 stays in
   chapter 1; a `:::part` fence right above an H1 travels with it).
 - Book layout: cover (`00-cover.md`), front matter, contents (a chapter holding

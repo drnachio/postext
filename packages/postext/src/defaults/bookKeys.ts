@@ -17,7 +17,7 @@ export const BOOK_PAGE_KEYS = ['sizePreset', 'width', 'height', 'dpi', 'cutLines
  *  language and writing direction, one set of registered fonts and resource
  *  types, one print production and PDF, one set of viewers and checks. */
 export const BOOK_WIDE_KEYS = [
-  'locale', 'direction', 'numerals', 'customFonts', 'symbolFont', 'resourceTypes',
+  'locale', 'direction', 'numerals', 'customFonts', 'symbolFont', 'resourceTypes', 'numbering',
   'print', 'pdfGeneration', 'epubGeneration', 'htmlViewer', 'canvasViewer', 'folio', 'production', 'cover', 'dieCuts',
   'debug', 'checks', 'contrast', 'chapterStyles', 'composedViewerLeaf', 'markdown', 'conditions', 'variables', 'glossary',
 ] as const satisfies readonly (keyof PostextConfig)[];
@@ -26,7 +26,7 @@ export const BOOK_WIDE_KEYS = [
  *  design: a design template neither takes them from the book it is saved
  *  from nor sets them on the book it is applied to. */
 export const BOOK_OWN_KEYS = [
-  'locale', 'direction', 'numerals', 'resourceTypes', 'debug', 'checks', 'composedViewerLeaf', 'production', 'markdown', 'conditions', 'variables', 'glossary',
+  'locale', 'direction', 'numerals', 'resourceTypes', 'numbering', 'debug', 'checks', 'composedViewerLeaf', 'production', 'markdown', 'conditions', 'variables', 'glossary',
 ] as const satisfies readonly (keyof PostextConfig)[];
 
 export type BookWideKey = (typeof BOOK_WIDE_KEYS)[number];

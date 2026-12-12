@@ -231,6 +231,7 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 
 なお、`{h1}` はレベル1見出しの出現数を数える値であり、見出しスタイルに `numbered: false` を設定しない限りすべてのH1でカウントが進みます（`numberingTemplate` を空にしても見出し番号が隠れるだけでカウントは止まりません）。そのため、表題だけをH1にした単発の記事でも、既定の `{h1}.{n}` を使うと図番号が `1.1`、`1.2`… となります。これを「図1、図2…」のような単純な通し番号にしたい場合は、次のいずれかを選びます。
 
+- `numbering.scope: 'document'` を設定する（postext 1.128 以降）か、フロントマターに `article` キーを加える（既定で文書全体の通し番号になる）
 - リソース種類のテンプレートを `{n}` にし、`resetOn: 'never'` にする（`resetOn: 'h1'` のままだとH1のたびに1へ戻ってしまいます）。
 - 記事タイトルや番号を振らないH1に、`numbered: false` を設定した[見出しスタイル](/ja/docs/configuration-styles#見出しスタイル)を割り当てる。この指定があるH1は `{h1}` を進めず（最初の対象H1より前では空になるため `{h1}.{n}` はカウンターのみになります）、`resetOn: 'h1'` のリセットも発火しません。たとえば `# Introduction`（図1.1）に続いて番号なしの `# Appendix` がある場合、その下の最初の図は 2.1 ではなく 1.2 になります。
 
@@ -238,6 +239,29 @@ const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
 // Figure 1, 2, 3… in a single-article document
 resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
 ```
+
+### 章ごとの番号と通し番号
+
+<em>postext 1.128 以降。</em>`numbering.scope` は、図・表などのリソースの種類を章ごとに数えるか、文書全体で通して数えるかを決めます。
+
+<table>
+  <thead>
+    <tr><th>値</th><th>番号の付け方</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>auto</code>（既定）</td><td>最初の章のフロントマターに <code>article</code> キーがあれば文書全体の通し番号（<em>図1、2、3</em>、<a href="/ja/docs/journal-articles">学術論文</a>を参照）、なければ章ごと（<em>図2-3</em>）。</td></tr>
+    <tr><td><code>chapter</code></td><td>論文かどうかにかかわらず章ごと。</td></tr>
+    <tr><td><code>document</code></td><td>論文かどうかにかかわらず文書全体の通し番号。</td></tr>
+  </tbody>
+</table>
+
+```json
+{ "numbering": { "scope": "chapter" } }
+```
+
+この設定が変えるのは、既定どおりの番号付けのままの種類だけです。つまり `{h1}.{n}`（中国語・日本語・アラビア語では `{h1}-{n}`）で `resetOn: 'h1'` の種類で、これが `{n}` になり、リセットされなくなります。`numberingTemplate` や `resetOn` を変えた種類はその番号付けを保つので、節ごとに図番号を振る学術誌もそのまま使えます。キャプション、`:ref` のラベル、図表目次、Word 書き出し、JATS の `label` は同じ番号を印刷します。
+
+数式はどの設定でも既定で文書全体の通し番号です。`math.equationNumbering` で別の付け方にできます。論文を章ごとに組むプログラムは、最初の章のフロントマターを `PostextContent.metadata` として渡すか、`continuationAfter()` をつなぎます。こちらは論文に続く章へ設定を引き継ぎます。`numberingConfigOf(config, markdown, metadata)` は論文の番号付けに使う設定を返すので、リソースの種類を自分で読むコードに使えます。Sandbox では<strong>番号付けと配置</strong>セクションの<strong>図表番号</strong>です。
 
 
 ## 表スタイル

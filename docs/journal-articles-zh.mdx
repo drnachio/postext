@@ -214,6 +214,12 @@ Hourly sensor readings for both seasons.
 
 各节成为 `sec` 元素，标题作为 `title`。用标题属性为某一节指定 JATS 类型和标识：`## Methods {#sec-methods sec-type=methods}`。
 
+## 图、表与公式的编号
+
+论文的图、表和公式在全文中连续编号：<em>图 1</em>、<em>表 1</em>、<em>(1)</em>。<em>自 postext 1.128 起</em>，`article` 键会把内置的图表编号从按章（<em>图 1-1</em>）改为全文连续，无需修改资源类型；公式本来就这样计数。题注、`:ref` 引用、PDF、EPUB 和 HTML 输出以及 JATS 的 `label` 印出相同的编号。
+
+配置中自定编号方式的资源类型保留原有编号，而 `numbering.scope: 'chapter'` 可恢复按章编号。见[按章编号或全文连续编号](/zh/docs/configuration-resources#按章编号或全文连续编号)。
+
 ## PDF、EPUB与HTML
 
 即使不生成 JATS 文件，同一份元数据也会进入其他输出：
@@ -375,5 +381,4 @@ Postext 自己的检查能发现写出器可能出错的地方，但登记和收
 
 - **仅限论文**。JATS 面向图书的姊妹标准 BITS 目前还不能写出。
 - **不联网**。Postext 不向任何地方提交，也不获取任何内容；各服务的检查工具在它们自己的网站上运行。
-- **图号跟随书中编号**。图或表的 `label` 是书中印出的编号，来自其资源类型的 `numberingTemplate`。默认按章编号（*Figure 1.2*）；对于论文，把图和表类型设为 `numberingTemplate: '{n}'` 并配合 `resetOn: 'never'`，印刷版和 JATS 中便都得到 *Figure 1, 2, 3*（见[编号与引用](/zh/docs/configuration-resources#编号与引用)）。
 - **部分内容没有 JATS 形式**：图表和乐谱写成源文本，漫画页和正文中的乐谱则被略去，每种情况都会给出警告。

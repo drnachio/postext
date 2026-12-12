@@ -91,6 +91,7 @@ export type { FolioPaperStock } from './output/folio.js';
 export { DEFAULT_HEADER_FOOTER_SLOT, DEFAULT_HEADER_SLOT, DEFAULT_FOOTER_SLOT, DEFAULT_TEXT_ELEMENT, DEFAULT_RULE_ELEMENT, resolveHeaderFooterConfig, stripHeaderFooterDefaults } from './structure/headerFooter.js';
 export type { HeaderFooterSlotKind } from './structure/headerFooter.js';
 export { defaultResourceTypes, defaultVideoResourceType, defaultExampleResourceType, effectiveResourceTypes } from './resources/resourceTypes.js';
+export { numberingConfigOf, numberingScopeOf } from './resources/numberingScope.js';
 export { DEFAULT_PARTS_CONFIG, resolvePartsConfig, stripPartsDefaults } from './structure/parts.js';
 export { DEFAULT_HEADING_STYLES, resolveHeadingStylesConfig, stripHeadingStylesDefaults } from './structure/headingStyles.js';
 export { DEFAULT_TOC_CONFIG, resolveTocConfig, stripTocDefaults } from './structure/toc.js';
@@ -398,6 +399,8 @@ export function stripConfigDefaults(config: PostextConfig): PostextConfig {
   const strippedGlossary = stripGlossaryDefaults(config.glossary);
   if (strippedGlossary) result.glossary = strippedGlossary;
   else delete result.glossary;
+  // The numbering scope (#2007): `'auto'` is the default.
+  if (config.numbering && (config.numbering.scope === undefined || config.numbering.scope === 'auto') && Object.keys(config.numbering).every((k) => k === 'scope')) delete result.numbering;
   // GitHub-flavoured Markdown is read by default (#1950): only `'none'` is kept.
   if (config.markdown?.compat === 'none') {
     result.markdown = { compat: 'none' };

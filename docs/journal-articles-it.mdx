@@ -214,6 +214,12 @@ Sulla pagina vengono composti come il testo che li circonda, senza un’etichett
 
 Le sezioni diventano elementi `sec` con il loro titolo come `title`. Per dare a una sezione il tipo e l’id JATS usa gli attributi del titolo: `## Methods {#sec-methods sec-type=methods}`.
 
+## Numeri di figure, tabelle ed equazioni
+
+Un articolo conta figure, tabelle ed equazioni lungo tutto il testo: *Figura 1*, *Tabella 1*, *(1)*. *Da postext 1.128*, la chiave `article` porta la numerazione predefinita di figure e tabelle dal capitolo (*Figura 1.1*) all’intero documento, senza toccare i tipi di risorsa; le equazioni si contano già così. Didascalie, rimandi `:ref`, uscite PDF, EPUB e HTML e `label` JATS stampano gli stessi numeri.
+
+Un tipo di risorsa che la configurazione numera a modo suo conserva la propria numerazione, e `numbering.scope: 'chapter'` riporta i numeri per capitolo. Vedi [Numerazione per capitolo o per documento](/it/docs/configuration-resources#numerazione-per-capitolo-o-per-documento).
+
 ## PDF, EPUB e HTML
 
 Gli stessi metadati raggiungono gli altri output senza bisogno di un file JATS:
@@ -375,5 +381,4 @@ Le verifiche di Postext colgono ciò che lo scrittore può sbagliare, ma i servi
 
 - **Solo articoli.** BITS, il formato gemello di JATS per i libri, non viene ancora scritto.
 - **Nessuna rete.** Postext non deposita da nessuna parte e non scarica nulla; i controlli dei servizi si eseguono sui loro siti.
-- **I numeri delle figure seguono il libro.** La `label` di una figura o di una tabella è il numero che stampa il libro, dal `numberingTemplate` del suo tipo di risorsa. Il valore predefinito numera per capitolo (*Figura 1.2*); per un articolo, imposta i tipi figura e tabella con `numberingTemplate: '{n}'` e `resetOn: 'never'` per ottenere *Figura 1, 2, 3* sia in stampa sia in JATS (vedi [Numerazione e rimandi](/it/docs/configuration-resources#numerazione-e-rimandi)).
 - **Alcuni contenuti non hanno forma JATS**: diagrammi e partiture vengono scritti come testo sorgente, mentre le pagine di fumetto e le partiture nel testo vengono omesse, ciascuno con un avviso.

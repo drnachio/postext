@@ -76,7 +76,7 @@ export const CONFIG_KEYS = {
   footer: true, locale: true, direction: true, numerals: true, debug: true, htmlViewer: true, canvasViewer: true,
   folio: true, production: true, cover: true, dieCuts: true, comics: true, pageTemplates: true, chapterStyles: true, labelStyles: true, frameLooks: true, composedViewerLeaf: true,
   pdfGeneration: true, epubGeneration: true, print: true, contrast: true, checks: true, colorPalette: true, customFonts: true, symbolFont: true,
-  resourceTypes: true, exerciseStyles: true, exercises: true,
+  resourceTypes: true, numbering: true, exerciseStyles: true, exercises: true,
 } satisfies Record<keyof PostextConfig, true>;
 
 const ELEMENT_KEYS: Record<string, Record<string, true>> = {

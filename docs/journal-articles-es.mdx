@@ -214,6 +214,12 @@ En la página se componen como el texto que los rodea, sin rótulo propio: coló
 
 Las secciones se convierten en elementos `sec` con su encabezado como `title`. Para dar a una sección su tipo e identificador JATS, usa atributos de encabezado: `## Methods {#sec-methods sec-type=methods}`.
 
+## Números de figuras, tablas y ecuaciones
+
+Un artículo cuenta sus figuras, tablas y ecuaciones a lo largo del texto: *Figura 1*, *Tabla 1*, *(1)*. *Desde postext 1.128*, la clave `article` hace que la numeración integrada de figuras y tablas pase de ir por capítulo (*Figura 1.1*) a recorrer todo el documento, sin tocar los tipos de recurso; las ecuaciones ya cuentan así. Los pies, las referencias `:ref`, las salidas PDF, EPUB y HTML y la `label` de JATS imprimen los mismos números.
+
+Un tipo de recurso que la configuración numera a su manera conserva su numeración, y `numbering.scope: 'chapter'` recupera los números por capítulo. Consulta [Numeración por capítulo o por documento](/es/docs/configuration-resources#numeración-por-capítulo-o-por-documento).
+
 ## PDF, EPUB y HTML
 
 Los mismos metadatos llegan a las demás salidas sin necesidad de un archivo JATS:
@@ -375,5 +381,4 @@ Las comprobaciones de Postext detectan lo que el escritor puede hacer mal, pero 
 
 - **Solo artículos.** BITS, el hermano de JATS para libros, todavía no se escribe.
 - **Sin red.** Postext no deposita en ningún sitio ni descarga nada; los comprobadores de cada servicio se ejecutan en su propio sitio.
-- **Los números de figura siguen al libro.** La `label` de una figura o una tabla es el número que imprime el libro, a partir del `numberingTemplate` de su tipo de recurso. Por defecto se numera por capítulo (*Figura 1.2*); para un artículo, ajusta los tipos figura y tabla a `numberingTemplate: '{n}'` con `resetOn: 'never'` para obtener *Figura 1, 2, 3* en el impreso y en JATS (consulta [Numeración y referencias](/es/docs/configuration-resources#numeración-y-referencias)).
 - **Parte del contenido no tiene forma en JATS**: los diagramas y las partituras se escriben como texto fuente, y las páginas de cómic y las partituras dentro del texto se omiten, cada caso con un aviso.

@@ -40,6 +40,7 @@ import { withIndexMarks } from './pageMarks.js';
 import { type CitingPageSlot, type BuildDocumentOptions, BuildCancelledError } from './passTypes.js';
 import { indexWarnings, joiningSpacingWarnings, dropCapWarningsByDoc, floatShrinkWarningsByDoc, textWrapWarningsByDoc, compositionWarningsByDoc, composedWarningsByDoc, afterTextWarnings, unplacedByDoc } from './warnings.js';
 import { chapterConfig, chapterConfigOf } from '../../defaults/chapterStyles.js';
+import { numberingConfigOf } from '../../defaults/resources/numberingScope.js';
 import { chapterRuns, mergeRunDocuments, nextRunContinuation, runSource, type ChapterRun } from './bookChapters.js';
 import { continuationAfter } from '../continuation.js';
 import { perfLap } from '../../util/perfTap.js';
@@ -191,6 +192,8 @@ function* buildDocumentSteps(
   // out with that style over the book's settings.
   // A whole book in one document sets each chapter in its own style
   // (`content.chapters`): chapters of one style together, from a new page.
+  // An article counts its figures and tables through the document (#2007).
+  if (config) config = numberingConfigOf(config, content.markdown, content.metadata, content.continuation);
   const runs = config?.chapterStyles?.length && content.chapters?.length ? chapterRuns(content.markdown, content.chapters, config, content.continuation) : undefined;
   const book = config;
   if (config) config = runs ? chapterConfig(config, runs[0]?.style) : chapterConfigOf(config, content.markdown, content.continuation?.part?.style);

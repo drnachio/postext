@@ -214,6 +214,12 @@ On the page they are set like the text around them, with no label of their own: 
 
 Sections become `sec` elements with their heading as `title`. Give a section its JATS type and id with heading attributes: `## Methods {#sec-methods sec-type=methods}`.
 
+## Figure, table and equation numbers
+
+An article counts its figures, tables and equations through the text: *Figure 1*, *Table 1*, *(1)*. *Since postext 1.128*, the `article` key turns the built-in figure and table numbering from by chapter (*Figure 1.1*) to through the document, with no resource types to change; equations already count that way. Captions, `:ref` references, the PDF, EPUB and HTML outputs and the JATS `label` print the same numbers.
+
+A resource type the config numbers its own way keeps its numbering, and `numbering.scope: 'chapter'` brings back chapter numbers. See [Chapter or document numbering](/en/docs/configuration-resources#chapter-or-document-numbering).
+
 ## PDF, EPUB and HTML
 
 The same metadata reaches the other outputs without a JATS file:
@@ -375,5 +381,4 @@ Postext's own checks catch what the writer can get wrong, but the deposit servic
 
 - **Articles only.** BITS, JATS's sibling for books, is not written yet.
 - **No network.** Postext does not deposit anywhere and fetches nothing; the services' own checkers run on their sites.
-- **Figure numbers follow the book.** The `label` of a figure or table is the number the book prints, from its resource type's `numberingTemplate`. The default numbers by chapter (*Figure 1.2*); for an article, set the figure and table types to `numberingTemplate: '{n}'` with `resetOn: 'never'` to get *Figure 1, 2, 3* in print and in JATS (see [Numbering and references](/en/docs/configuration-resources#numbering-and-references)).
 - **Some content has no JATS form**: diagrams and scores are written as source text, comic pages and scores in the text are left out, each with a warning.

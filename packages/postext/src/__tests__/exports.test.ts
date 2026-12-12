@@ -574,6 +574,9 @@ describe("package exports", () => {
       "defaultVideoResourceType",
       "defaultExampleResourceType",
       "effectiveResourceTypes",
+      // Chapter-free figure numbers in articles (#2007).
+      "numberingConfigOf",
+      "numberingScopeOf",
       "DEFAULT_PARTS_CONFIG",
       "resolvePartsConfig",
       "stripPartsDefaults",

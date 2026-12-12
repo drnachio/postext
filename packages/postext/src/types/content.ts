@@ -250,6 +250,11 @@ export interface LayoutContinuation {
    *  floated resource listed here is not floated again, and a
    *  `::resource` embed of one is just another reference. */
   resourceNumbers?: Record<string, ResourceNumberEntry>;
+  /** `'document'` when the preceding content counted its figures and
+   *  tables through the document (an article under `numbering.scope:
+   *  'auto'`, #2007): the chapters after it count on the same way, though
+   *  their front matter has no `article`. Set by `continuationAfter`. */
+  numberingScope?: 'document';
   /** The last footnote number the preceding content printed, so notes
    *  numbered through the book (`footnotes.numbering: 'document'`) go on
    *  from it. */

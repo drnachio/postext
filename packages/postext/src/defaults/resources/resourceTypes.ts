@@ -1,6 +1,7 @@
 import type { CaptionStyleConfig, PostextConfig, ResourceType } from '../../types.js';
 import { cyrillicLanguageOf, presentTag, stringsFor } from '../../hyphenation/locale.js';
 import { LATIN_RESOURCE_TYPE_STRINGS } from '../text/latinLanguageStrings.js';
+import { documentNumberedTypes, numbersThroughDocument } from './numberingScope.js';
 
 /** Localised display strings for a built-in resource type. The numbering
  *  behaviour (template, reset, counter format) is language-independent and
@@ -289,7 +290,8 @@ export function unnumberedResourceType(): ResourceType {
 }
 
 /** The resource types a build numbers with: the document's
- *  `resourceTypes`, else the built-in ones. A list saved before videos
+ *  `resourceTypes`, else the built-in ones, counted through the document
+ *  under `numbering.scope: 'document'` (see `numberingConfigOf`). A list saved before videos
  *  existed (#454) has no `video` type: the built-in one is added when a
  *  video resource is typed `video`, so such a book numbers its videos
  *  without editing its types. */
@@ -306,7 +308,9 @@ export function effectiveResourceTypes(
   // The tables and pictures of GitHub-flavoured Markdown with no caption
   // (#1950), likewise.
   if (!types.some((t) => t.id === UNNUMBERED_RESOURCE_TYPE_ID) && resources.some((r) => r.typeId === UNNUMBERED_RESOURCE_TYPE_ID)) extra.push(unnumberedResourceType());
-  return extra.length > 0 ? [...types, ...extra] : types;
+  const all = extra.length > 0 ? [...types, ...extra] : types;
+  // An article counts them through the document (#2007).
+  return numbersThroughDocument(config) ? documentNumberedTypes(all) : all;
 }
 
 const RESET_LEVELS: readonly string[] = ['never', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
