@@ -18,6 +18,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,6 +96,21 @@ function shipped(path) {
   return !['__tests__', '__bench__', '__fixtures__'].includes(name) && !name.endsWith('.map') && !name.includes('.test.') && !name.includes('.harness.');
 }
 
+/** The engine's JavaScript without its comments: the documentation ships in
+ *  the `.d.ts` files, and the comments alone would take a package past JSR's
+ *  20 MB. TypeScript reprints the module with `removeComments` (ESNext in,
+ *  ESNext out, nothing lowered); a `@module` doc comment is kept, since a
+ *  `.d.ts` that only says `export {}` takes its documentation from it. */
+const ts = createRequire(join(ROOT, 'packages/postext/package.json'))('typescript');
+function withoutComments(text, file) {
+  const moduleDoc = text.match(/\/\*\*(?:(?!\*\/)[\s\S])*@module\s*\*\//)?.[0];
+  const out = ts.transpileModule(text, {
+    fileName: basename(file),
+    compilerOptions: { allowJs: true, removeComments: true, target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, sourceMap: false },
+  }).outputText.replace(/^\/\/# sourceMappingURL=.*$/m, '');
+  return moduleDoc ? `${moduleDoc}\n${out}` : out;
+}
+
 /** Ready one file for JSR, in place. JSR refuses a package whose types
  *  widen the global scope (`declare global`) only once the upload is on
  *  the server, which a dry run does not reach: fail here instead. */
@@ -104,6 +120,7 @@ function prepare(file) {
     throw new Error(`${file}: \`declare global\` is not allowed on JSR; type the global locally instead`);
   }
   let text = readFileSync(file, 'utf8').replace(/^\/\/\/ <reference lib="[^"]*" \/>\r?\n/m, '');
+  if (file.endsWith('.js')) text = withoutComments(text, file);
   text = text.replace(/^\/\/# sourceMappingURL=.*$/m, '');
   if (file.endsWith('.d.ts') && /^export \{\};\s*$/.test(text)) {
     const doc = readFileSync(file.replace(/\.d\.ts$/, '.js'), 'utf8').match(/\/\*\*(?:(?!\*\/)[\s\S])*@module\s*\*\//);
