@@ -227,6 +227,7 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
       chips: chipContextOf(resolved),
       ...(resolved.codeStyle?.inline ? { inlineCode: resolved.codeStyle.inline } : {}),
       ...(resolved.bodyText.plusUnderline ? { plusUnderline: true } : {}),
+      ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}),
       annotations: { cjk: resolved.cjk, dpi },
       math: resolved.math,
       breaking: snippetRuleBreaking('left', resolved, ts.hyphenation ? { fontSizePx: bodyFontPx } : undefined),

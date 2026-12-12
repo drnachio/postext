@@ -10,6 +10,7 @@
  * first placed block, never the citing page.
  */
 
+import type { ResolvedQuotePairs } from '../../types/text/typography.js';
 import type { ContentBlock, InlineSpan } from '../../parse/index.js';
 import { parseInlineSnippetSpans } from '../../parse/inlineSnippet.js';
 import { BREAK_PLACEHOLDER } from '../../parse/inlineFormatting/breaks.js';
@@ -54,7 +55,7 @@ type PlainSpan = { text: string; bold: boolean; italic: boolean };
  *  its weight and slope; a reference as the label it prints, a formula as
  *  its TeX, a chip as its words; a line break as a space; citations,
  *  notes, swatches and icons left out. `label` names a cited resource. */
-export function captionRuns(caption: string, label: (id: string) => string | undefined): PlainSpan[] {
+export function captionRuns(caption: string, label: (id: string) => string | undefined, quotes?: ResolvedQuotePairs): PlainSpan[] {
   const out: PlainSpan[] = [];
   const push = (text: string, bold: boolean, italic: boolean): void => {
     if (text.length === 0) return;
@@ -62,7 +63,7 @@ export function captionRuns(caption: string, label: (id: string) => string | und
     if (last && last.bold === bold && last.italic === italic) last.text += text;
     else out.push({ text, bold, italic });
   };
-  for (const s of parseInlineSnippetSpans(caption, { citations: true })) {
+  for (const s of parseInlineSnippetSpans(caption, { citations: true, quotes })) {
     if (s.citation || s.footnote || s.swatch) continue;
     if (s.ref) {
       push(s.ref.text ?? label(s.ref.resourceId) ?? '', s.bold, s.italic);
@@ -161,8 +162,8 @@ export function resourceEntriesByBlock(
     const numbering = map[id];
     const type = resource ? typeById.get(resource.typeId) : undefined;
     if (!resource || !numbering || !type) return;
-    const runs = resource.caption ? captionRuns(resource.caption, label) : [];
-    const shortRuns = resource.listCaption !== undefined ? captionRuns(resource.listCaption, label) : undefined;
+    const runs = resource.caption ? captionRuns(resource.caption, label, resolved.typography?.quotes) : [];
+    const shortRuns = resource.listCaption !== undefined ? captionRuns(resource.listCaption, label, resolved.typography?.quotes) : undefined;
     const entry: OutlineEntry = {
       kind: 'resource',
       level: 0,

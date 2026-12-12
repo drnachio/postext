@@ -161,6 +161,9 @@ export interface ParseOptions {
    *  thematic breaks section breaks, reference links and autolinks links.
    *  Default `false`: Postext Markdown alone. */
   gfm?: boolean;
+  /** The pairs straight quotation marks become (`typography.quotes`,
+   *  #1965): see `smartQuoteBlocks`. Absent: quotes print as typed. */
+  quotes?: import('../../types/text/typography.js').ResolvedQuotePairs;
   /** The editing layout (`PostextContent.editing`, #1788): keep what a
    *  person types on the page and a book does not print. Every space of a
    *  paragraph, a heading, a list item or a quotation stays in its text,

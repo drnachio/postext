@@ -1,3 +1,6 @@
+import { LATIN_WORK_ISBN } from '../defaults/text/latinLanguageWords.js';
+import { stringsKeyOf } from '../hyphenation/locale.js';
+
 /**
  * The words a cover prints of its own (#1667): the line naming the whole
  * work's ISBN above a volume's barcode, in the book's language, as the
@@ -22,10 +25,11 @@ const WORK_ISBN: Readonly<Record<string, string>> = {
   ja: '全巻 ISBN',
   zh: '全套书 ISBN',
   ar: 'ردمك العمل الكامل',
+  ...LATIN_WORK_ISBN,
 };
 
 /** The caption of the whole work's ISBN in `locale` (a BCP 47 tag). */
 export function workIsbnCaption(isbn: string, locale?: string): string {
   const lang = (locale ?? 'en').toLowerCase().split(/[-_]/)[0]!;
-  return `${WORK_ISBN[lang] ?? WORK_ISBN.en} ${isbn.trim()}`;
+  return `${WORK_ISBN[stringsKeyOf(locale ?? 'en')] ?? WORK_ISBN[lang] ?? WORK_ISBN.en} ${isbn.trim()}`;
 }

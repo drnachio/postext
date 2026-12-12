@@ -14,7 +14,7 @@ import { inlineXml } from './inline.js';
  *  breaks as `sep`. */
 function snippet(ctx: JatsContext, text: string, sep = ' '): string {
   const lines = text.replace(/\\\\/g, '\n').split(/\\\n|\n/);
-  return lines.map((line) => inlineXml(ctx, { spans: parseInlineSnippetSpans(line.trim(), { citations: true }) })).filter(Boolean).join(sep);
+  return lines.map((line) => inlineXml(ctx, { spans: parseInlineSnippetSpans(line.trim(), { citations: true, quotes: ctx.resolved.typography?.quotes }) })).filter(Boolean).join(sep);
 }
 
 /** "Figure 2", as the engine numbers the resource; undefined when it has

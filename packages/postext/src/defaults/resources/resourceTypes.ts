@@ -1,5 +1,6 @@
 import type { CaptionStyleConfig, PostextConfig, ResourceType } from '../../types.js';
 import { cyrillicLanguageOf, presentTag, stringsFor } from '../../hyphenation/locale.js';
+import { LATIN_RESOURCE_TYPE_STRINGS } from '../text/latinLanguageStrings.js';
 
 /** Localised display strings for a built-in resource type. The numbering
  *  behaviour (template, reset, counter format) is language-independent and
@@ -179,6 +180,7 @@ const BUILTIN_TYPE_STRINGS: Record<string, { figure: ResourceTypeStrings; table:
     example: { name: 'مثال', namePlural: 'أمثلة', shortLabel: 'مثال', captionPrefix: 'مثال' },
     numberingTemplate: '{h1}-{n}',
   },
+  ...LATIN_RESOURCE_TYPE_STRINGS,
 };
 
 /** Resolve a (possibly regional) locale tag like `es-ES` or `pt_BR` to a

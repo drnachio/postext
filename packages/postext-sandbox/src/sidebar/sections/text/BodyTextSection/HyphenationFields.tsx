@@ -4,7 +4,7 @@ import { DEFAULT_HYPHENATION_CONFIG, dimensionsEqual } from 'postext';
 import type { BodyTextConfig, HyphenationConfig, ResolvedBodyTextConfig } from 'postext';
 import { DimensionInput, NestedGroup, SelectInput, ToggleSwitch } from '../../../../controls/index.js';
 import type { useSandboxLabels } from '../../../../context/SandboxContext.js';
-import { localeOptionsFor, HYPHENATION_ZONE_UNITS } from './constants.js';
+import { localeOptionsFor, groupedLocaleOptions, localeGroupLabels, HYPHENATION_ZONE_UNITS } from './constants.js';
 import { HyphenationExceptionsField } from './HyphenationExceptionsField.js';
 
 export { HyphenationExceptionsField } from './HyphenationExceptionsField.js';
@@ -42,7 +42,7 @@ export function HyphenationLocaleField({
     <SelectInput
       label={labels.bodyHyphenationLocale}
       value={effectiveHyphenationLocale}
-      options={localeOptionsFor(effectiveHyphenationLocale)}
+      options={groupedLocaleOptions(localeOptionsFor(effectiveHyphenationLocale), localeGroupLabels(labels))}
       onChange={(locale) => updateHyphenation({ locale: locale as HyphenationConfig['locale'] })}
       tooltip={labels.bodyHyphenationLocaleTooltip}
       isDefault={isHyphenationLocaleDefault}

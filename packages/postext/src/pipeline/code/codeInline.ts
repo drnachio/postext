@@ -89,7 +89,8 @@ export function withSnippetInlineCode(
     ranges.push({ start: m.index + 1, end: m.index + 1 + m[1]!.length });
   }
   if (ranges.length === 0) return spans;
-  const map = computeSourceMap(content, 0, content.length, spans.map((s) => s.text).join(''));
+  // The spans may hold quotes `typography.quotes` set (#1965).
+  const map = computeSourceMap(content, 0, content.length, spans.map((s) => s.text).join(''), false, false, undefined, true);
   return codeChipSpans(spans, (p) => {
     const at = map[p];
     return at !== undefined && ranges.some((r) => at >= r.start && at < r.end);

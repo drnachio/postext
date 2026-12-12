@@ -578,7 +578,7 @@ export type WarningPayload =
   | { kind: PageTemplateWarningKind; path: string; value: string; used: string; suggestion?: string; resourceId?: string }
   /** The document's language (its hyphenation locale, else `locale`) has
    *  no bundled hyphenation patterns: the engine hyphenates it with en-us. */
-  | { kind: 'unsupportedHyphenationLocale'; locale: string }
+  | { kind: 'hyphenationFallback'; locale: string; used: string }
   /** The last PDF generated set characters no file of a face has a glyph
    *  for (postext-pdf's `missingGlyph`): they print as the font's empty
    *  box. `characters` in the order the pages first set them. `stale` (on

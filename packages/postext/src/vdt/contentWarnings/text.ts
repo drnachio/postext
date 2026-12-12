@@ -12,6 +12,15 @@ export interface SnippetWarningPlace {
 
 /** Members of `ContentWarning` (`../contentWarnings.ts`). */
 export type TextSettingWarning =
+  /** The document's hyphenation language (`bodyText.hyphenation.locale`,
+   *  else `locale`, or a chapter style's) has no bundled patterns, so its
+   *  text is hyphenated with those of `used` (`'en-us'`) (#1965). One per
+   *  language asked for, while hyphenation is on; never for Chinese,
+   *  Japanese, Korean or a right-to-left language, which are set without
+   *  hyphenation. Switch hyphenation off (or name a language with
+   *  patterns) to keep the words whole. Belongs to no place in the
+   *  source, so `collectContentWarnings` never returns it. */
+  | { kind: 'hyphenationFallback'; locale: string; used: string }
   /** A justified line of CJK text that would need more space between its
    *  characters than the cap (½ em, or `bodyText.maxJustifyTracking` when
    *  set) to reach the measure: it is set with the cap and ends short

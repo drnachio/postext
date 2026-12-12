@@ -71,6 +71,9 @@ export interface ResolvedConfig {
   /** External links in print (#1302); present only when they print
    *  something (`print` other than `'none'`). */
   links?: ResolvedLinksConfig;
+  /** The quotation marks straight quotes become (#1965); present only when
+   *  they change (`typography.quotes` other than `'keep'`). */
+  typography?: import('../types/text/typography.js').ResolvedTypographyConfig;
   /** How the Markdown is read (#1950); present only when GitHub-flavoured
    *  Markdown is off (`markdown.compat: 'none'`), so a document that reads
    *  it, the default, resolves as before. */

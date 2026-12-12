@@ -4,6 +4,11 @@ import type { CjkRegion, DigitSystem, HyphenationLocale, LocaleTag, NumeralsSett
 export const HYPHENATION_LOCALES: readonly HyphenationLocale[] = Object.freeze([
   'en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'el', 'grc',
   'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn',
+  // The Latin-script languages of #1965, hyph-utf8 files under a permissive
+  // licence (Czech, Hungarian, Latvian and Romanian are not: see
+  // scripts/hyphenation-patterns.mjs).
+  'en-gb', 'pl', 'sk', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'hr', 'sl', 'sr-latn', 'tr',
+  'cy', 'ga', 'eu', 'gl', 'af', 'la',
 ] as const);
 
 const BUNDLED = new Set<string>(HYPHENATION_LOCALES);
@@ -175,12 +180,18 @@ export function comicsLocaleDirection(tag: unknown): 'rtl' | undefined {
 
 /** The key of the built-in string tables for a tag: `'zh-hans'` or
  *  `'zh-hant'` for Chinese (Simplified and Traditional need different
- *  characters: 图/圖, 续/續, 见/見), else the bare language
- *  ({@link languageOf}): `'ja'` for every Japanese tag. */
+ *  characters: 图/圖, 续/續, 见/見), `'sr-latn'` for Serbian in Latin
+ *  letters, else the bare language ({@link languageOf}): `'ja'` for every
+ *  Japanese tag, `'en'` for British English too. */
 export function stringsKeyOf(tag: unknown): string {
   const script = chineseScriptOf(tag);
   if (script) return script === 'Hant' ? 'zh-hant' : 'zh-hans';
-  return languageOf(tag);
+  const language = languageOf(tag);
+  // Serbian in Latin letters (`sr-Latn`, and Serbo-Croatian, Bosnian and
+  // Montenegrin, Latin once maximised) has words of its own: Slika, not
+  // Слика. Norwegian (`no`) reads as Bokmål.
+  if ((language === 'sr' || SERBIAN_SUBTAGS.has(language)) && localeScript(tag) === 'Latn') return 'sr-latn';
+  return language === 'no' ? 'nb' : language;
 }
 
 /** A BCP 47 tag in its canonical case (`'zh-hant-tw'` → `'zh-Hant-TW'`,
@@ -267,74 +278,39 @@ export function shapingTagOf(lang: string): string {
   return canonicalLocaleTag(lang) ?? lang.trim();
 }
 
+/** The table entry a language without one of its own borrows: Ancient
+ *  Greek prints the modern Greek words (Εικόνα, Πίνακας), Traditional
+ *  Chinese the Simplified ones, Serbian in Latin letters the Croatian ones,
+ *  Nynorsk the Bokmål ones. */
+const NEAR_STRINGS: Readonly<Record<string, string>> = { 'zh-hant': 'zh-hans', grc: 'el', 'sr-latn': 'hr', nn: 'nb' };
+
 /**
  * The entry of a built-in string table for `tag`, keyed by
- * {@link stringsKeyOf}: the tag's own, then — for Traditional Chinese — the
- * Simplified one, then English (`en`). A table only lists the languages it
+ * {@link stringsKeyOf}: the tag's own, then the one of a near language
+ * (`NEAR_STRINGS`: Simplified for Traditional Chinese), then English (`en`). A table only lists the languages it
  * has strings for. Japanese (`ja`) never borrows a Chinese entry: its
  * characters and words differ (図 not 图, 続き not 续).
  */
 export function stringsFor<T>(table: Readonly<Record<string, T>>, tag: unknown): T {
   const key = stringsKeyOf(tag);
-  // Ancient Greek prints the modern Greek words (Εικόνα, Πίνακας).
-  return table[key] ?? (key === 'zh-hant' ? table['zh-hans'] : key === 'grc' ? table.el : undefined) ?? table.en!;
+  const near = NEAR_STRINGS[key];
+  return table[key] ?? (near === undefined ? undefined : table[near]) ?? table.en!;
 }
 
-/** A document language the engine has built-in strings for (figure and
- *  table names, continuation marks, index labels), with its name in the
- *  language itself. */
-export interface DocumentLanguage {
-  tag: string;
-  name: string;
-}
-
-/** The document languages with built-in strings, in the order a language
- *  picker lists them: the hyphenation languages (Greek, monotonic and
- *  polytonic, after the Latin ones, then the Cyrillic ones), then Chinese in
- *  Simplified characters, in Traditional characters (Taiwan) and in
- *  Traditional characters as set in Hong Kong, then Japanese, then Arabic
- *  — bare, as set in Egypt and as set in Morocco. The strings are the same
- *  in the three Arabic entries; the region decides what a regional default
- *  reads from the tag (digits: Arabic-Indic ٠–٩ in the Mashriq, European
- *  0–9 in the Maghreb; month names in dates). */
-export const DOCUMENT_LANGUAGES: readonly DocumentLanguage[] = Object.freeze([
-  { tag: 'en-us', name: 'English' },
-  { tag: 'es', name: 'Español' },
-  { tag: 'fr', name: 'Français' },
-  { tag: 'de', name: 'Deutsch' },
-  { tag: 'it', name: 'Italiano' },
-  { tag: 'pt', name: 'Português' },
-  { tag: 'ca', name: 'Català' },
-  { tag: 'nl', name: 'Nederlands' },
-  { tag: 'el', name: 'Ελληνικά' },
-  { tag: 'grc', name: 'Ἀρχαία ἑλληνικά' },
-  { tag: 'ru', name: 'Русский' },
-  { tag: 'uk', name: 'Українська' },
-  { tag: 'be', name: 'Беларуская' },
-  { tag: 'bg', name: 'Български' },
-  { tag: 'sr', name: 'Српски' },
-  { tag: 'mk', name: 'Македонски' },
-  { tag: 'kk', name: 'Қазақша' },
-  { tag: 'ky', name: 'Кыргызча' },
-  { tag: 'tt', name: 'Татарча' },
-  { tag: 'ba', name: 'Башҡортса' },
-  { tag: 'tg', name: 'Тоҷикӣ' },
-  { tag: 'mn', name: 'Монгол' },
-  { tag: 'zh-Hans', name: '中文（简体）' },
-  { tag: 'zh-Hant', name: '中文（繁體）' },
-  { tag: 'zh-Hant-HK', name: '中文（香港）' },
-  { tag: 'ja', name: '日本語' },
-  { tag: 'ar', name: 'العربية' },
-  { tag: 'ar-EG', name: 'العربية (مصر)' },
-  { tag: 'ar-MA', name: 'العربية (المغرب)' },
-].map((l) => Object.freeze(l)));
+export { DOCUMENT_LANGUAGES } from './documentLanguages.js';
+export type { DocumentLanguage } from './documentLanguages.js';
 
 /**
  * The bundled hyphenation locale for a BCP 47 language tag, or `undefined`
  * when no patterns ship for its language. Case, `_` separators and any
- * region, script or variant subtags are ignored: `'es-ES'`, `'es_MX'` and
- * `'es-419'` give `'es'`, `'pt-BR'` gives `'pt'`, and every English tag
- * (`'en'`, `'en-GB'`) gives `'en-us'`, the only English patterns.
+ * region or variant subtags are ignored: `'es-ES'`, `'es_MX'` and `'es-419'`
+ * give `'es'`, `'pt-BR'` gives `'pt'`. English is the exception: `'en-GB'`
+ * gives the British patterns (`'en-gb'`), every other English tag `'en-us'`.
+ * The script decides for a language written in two: Serbian (and
+ * Serbo-Croatian, Bosnian, Montenegrin) gives `'sr'` in Cyrillic and
+ * `'sr-latn'` in Latin letters; Kazakh and the other Cyrillic languages
+ * have patterns for Cyrillic only (`'kk-Latn'` gives none). Norwegian
+ * (`'no'`) reads as Bokmål.
  */
 export function matchHyphenationLocale(tag: string): HyphenationLocale | undefined {
   if (!isTag(tag)) return undefined;
@@ -342,45 +318,46 @@ export function matchHyphenationLocale(tag: string): HyphenationLocale | undefin
   const t = tag.trim().toLowerCase().replace(/_/g, '-');
   if (BUNDLED.has(t)) return t as HyphenationLocale;
   const lang = languageOf(t);
-  if (lang === 'en') return 'en-us';
+  if (lang === 'en') return /^en(?:-[a-z]{4})?-gb(?:-|$)/.test(t) ? 'en-gb' : 'en-us';
+  if (lang === 'no') return 'nb';
   // Greek written with the polytonic accents (`el-polyton`, the registered
   // variant) takes the polytonic patterns, as Ancient Greek (`grc`) does.
   if (lang === 'el' && /(?:^|-)polyton(?:-|$)/.test(t)) return 'grc';
-  // Serbo-Croatian, Bosnian and Montenegrin in Cyrillic take the Serbian
-  // patterns. A language also written in another script (`sr-Latn`,
-  // `kk-Latn`, `mn-Mong`) has patterns for Cyrillic only.
-  if (SERBIAN_SUBTAGS.has(lang)) return localeScript(t) === 'Cyrl' ? 'sr' : undefined;
+  // Serbian, Serbo-Croatian, Bosnian and Montenegrin take the Serbian
+  // patterns of their script.
+  if (lang === 'sr' || SERBIAN_SUBTAGS.has(lang)) {
+    const script = localeScript(t);
+    return script === 'Cyrl' ? 'sr' : script === 'Latn' ? 'sr-latn' : undefined;
+  }
+  // A language also written in another script (`kk-Latn`, `mn-Mong`) has
+  // patterns for Cyrillic only.
   if (CYRILLIC_LOCALES.has(lang)) return localeScript(t) === 'Cyrl' ? (lang as HyphenationLocale) : undefined;
   return BUNDLED.has(lang) ? (lang as HyphenationLocale) : undefined;
 }
 
-/** Tags already reported as unsupported: each is reported once. */
-const warnedTags = new Set<string>();
+/** What a document asking for `tag` is hyphenated with when no patterns
+ *  ship for it (#1965): the tag and `'en-us'`. `undefined` when its own
+ *  ship, for a missing or blank tag, and for a language set without
+ *  hyphenation (Chinese, Japanese, Korean, the right-to-left languages):
+ *  nothing falls back there. What the `hyphenationFallback` content
+ *  warning reports. */
+export function hyphenationFallbackOf(tag: unknown): { asked: string; used: HyphenationLocale } | undefined {
+  if (!isTag(tag) || matchHyphenationLocale(tag) || isUnhyphenatedLanguage(tag)) return undefined;
+  return { asked: tag.trim(), used: 'en-us' };
+}
 
 /**
  * {@link matchHyphenationLocale}, falling back to `'en-us'` for a language
- * with no bundled patterns. The fallback is reported once per tag on the
- * console, since the text is then hyphenated with another language's rules
- * (Chinese, Japanese, Korean and the right-to-left languages excepted: they
- * are set without hyphenation, see {@link isUnhyphenatedLanguage});
- * `warn: false` skips the report (hyphenation is off, so no text uses the
- * patterns). A missing or blank tag gives `'en-us'` silently.
+ * with no bundled patterns (and for a missing or blank tag). The fallback
+ * is no longer reported on the console: a document whose text falls back
+ * carries a `hyphenationFallback` content warning
+ * ({@link hyphenationFallbackOf}). `warn` is kept for callers of postext
+ * 1.126 and before, and reads nothing.
  */
 export function hyphenationLocaleFor(tag: LocaleTag, warn = true): HyphenationLocale {
+  void warn;
   if (!isTag(tag)) return 'en-us';
-  const match = matchHyphenationLocale(tag);
-  if (match) return match;
-  // Chinese, Japanese, Korean, Arabic, Hebrew… need no patterns: nothing
-  // to report (the body text resolves hyphenation off for them).
-  if (isUnhyphenatedLanguage(tag)) return 'en-us';
-  if (warn && !warnedTags.has(tag)) {
-    warnedTags.add(tag);
-    console.warn(
-      `[postext] No hyphenation patterns for locale "${tag}"; hyphenating with en-us. `
-      + `Bundled locales: ${HYPHENATION_LOCALES.join(', ')}.`,
-    );
-  }
-  return 'en-us';
+  return matchHyphenationLocale(tag) ?? 'en-us';
 }
 
 // ---------------------------------------------------------------------------

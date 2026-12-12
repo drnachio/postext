@@ -458,13 +458,17 @@ export interface BodyTextConfig {
    *  word («в лесу»), an enclitic with the one before («сказал бы»),
    *  initials with the surname, a number with its unit, №, § and an
    *  abbreviation with what they announce, the parts of «и т. д.», the
-   *  groups of a large number, and a dash with the word before it. The
+   *  groups of a large number, and a dash with the word before it. In
+   *  Polish, Czech, Slovak, Slovenian and Croatian (#1965) the one-letter
+   *  prepositions and conjunctions (Polish `a i o u w z`, Czech and Slovak
+   *  `k s v z o u a i`) stay with the next word, in Hungarian the articles
+   *  `a` and `az`, and a number keeps its unit (`5 kg`, `10 zł`). The
    *  levels are those of {@link citationBreaks}, the warning a `wordTie`
    *  one (under `'avoid'`, for the ties no editor breaks: a preposition
    *  left at a line end is not reported). Headings, captions, notes and
    *  cells too. The dash that opens a line of dialogue keeps its space at
    *  its own width under `'avoid'`. Default `'avoid'` in a document whose
-   *  `locale` is written in Cyrillic, else `'allow'`; no effect in the
+   *  `locale` is one of those languages, else `'allow'`; no effect in the
    *  other languages. */
   wordTies?: CompositionRule;
   /** Cost of a break between two such words under `wordTies: 'avoid'`, in

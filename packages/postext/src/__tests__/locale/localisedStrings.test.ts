@@ -63,10 +63,15 @@ describe('built-in strings in every bundled language', () => {
     expect(defaultResourceTypes('de-AT')[0]!.name).toBe('Abbildung');
     expect(defaultResourceTypes('pt_BR')[1]!.name).toBe('Tabela');
     expect(defaultResourceTypes('en-us')[0]!.name).toBe('Figure');
-    expect(defaultResourceTypes('sv')[0]!.name).toBe('Figure');
+    expect(defaultResourceTypes('sv')[0]!.name).toBe('Figur');
+    expect(defaultResourceTypes('pl-PL')[0]!.name).toBe('Rysunek');
+    expect(defaultResourceTypes('sr-Latn')[0]!.name).toBe('Slika');
+    expect(defaultResourceTypes('fa')[0]!.name).toBe('Figure');
     expect(defaultTableContinuationStrings('nl-BE').continuesMarker).toBe('Wordt vervolgd');
     expect(defaultTableContinuationStrings('fr_CA').continuedSuffix).toBe('(suite)');
-    expect(defaultTableContinuationStrings('sv').continuesMarker).toBe('Continued');
+    expect(defaultTableContinuationStrings('sv').continuesMarker).toBe('Fortsätter');
+    expect(defaultTableContinuationStrings('nn').continuesMarker).toBe('Held fram');
+    expect(defaultTableContinuationStrings('fa').continuesMarker).toBe('Continued');
   });
 
   it('table continuation strings follow the document locale when unset', () => {

@@ -7,7 +7,7 @@ import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../
 import { relocalizedResourceTypes } from '../../../context/defaultConfig.js';
 import { ChoiceInput, CollapsibleSection, SelectInput } from '../../../controls/index.js';
 import { WritingModePicture } from '../../settings/pictures.js';
-import { documentLocaleOptionsFor } from '../text/BodyTextSection/constants.js';
+import { documentLocaleOptionsFor, groupedLocaleOptions, localeGroupLabels } from '../text/BodyTextSection/constants.js';
 import { defaultDocumentLocale } from '../../../controls/language/hyphenation.js';
 import { ChineseDefaultsField } from './ChineseDefaultsField.js';
 import { ArabicDefaultsField } from './ArabicDefaultsField.js';
@@ -121,7 +121,7 @@ export const WritingSection = memo(function WritingSection() {
       <SelectInput
         label={labels.documentLocale}
         value={effectiveDocumentLocale}
-        options={documentLocaleOptionsFor(effectiveDocumentLocale)}
+        options={groupedLocaleOptions(documentLocaleOptionsFor(effectiveDocumentLocale), localeGroupLabels(labels), labels.localeNoPatterns)}
         onChange={(v) => updateDocumentLocale(v)}
         tooltip={labels.documentLocaleTooltip}
         isDefault={documentLocale === undefined}

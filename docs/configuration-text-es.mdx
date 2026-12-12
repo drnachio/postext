@@ -282,8 +282,8 @@ El bloque `bodyText` define la voz tipográfica de tu libro: cómo se ven y se c
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
-      <td><code>'avoid'</code> si el <code>locale</code> se escribe en cirílico; <code>'allow'</code> en los demás</td>
-      <td>Aplica las ataduras tipográficas propias de las lenguas cirílicas: mantiene unidas preposiciones, conjunciones o partículas breves con la palabra siguiente (<code>в лесу</code>), enclíticas con la anterior (<code>сказал бы</code>), iniciales con apellido, números con unidades, <code>№</code>, <code>§</code> y abreviaturas con su objeto, las partes de <code>и т. д.</code>, bloques de cifras grandes y rayas con la palabra anterior. Usa los niveles de <code>citationBreaks</code> y emite avisos <code>wordTie</code> (en modo <code>'avoid'</code> omite avisos de palabras cortas sueltas al final de línea). Aplica también en encabezados, pies, notas y celdas; además, con <code>'avoid'</code> la raya de diálogo conserva su espacio de ancho fijo. No tiene efecto fuera del cirílico. Véase <a href="/es/docs/cyrillic-layout#palabras-que-van-juntas">Palabras que van juntas</a>. Desde postext 1.100.</td>
+      <td><code>'avoid'</code> si el <code>locale</code> se escribe en cirílico o es polaco, checo, eslovaco, esloveno, croata o húngaro; <code>'allow'</code> en los demás</td>
+      <td>Aplica las ataduras tipográficas propias de las lenguas cirílicas: mantiene unidas preposiciones, conjunciones o partículas breves con la palabra siguiente (<code>в лесу</code>), enclíticas con la anterior (<code>сказал бы</code>), iniciales con apellido, números con unidades, <code>№</code>, <code>§</code> y abreviaturas con su objeto, las partes de <code>и т. д.</code>, bloques de cifras grandes y rayas con la palabra anterior. Usa los niveles de <code>citationBreaks</code> y emite avisos <code>wordTie</code> (en modo <code>'avoid'</code> omite avisos de palabras cortas sueltas al final de línea). Aplica también en encabezados, pies, notas y celdas; además, con <code>'avoid'</code> la raya de diálogo conserva su espacio de ancho fijo. Desde postext 1.127 mantiene también unidas a la palabra siguiente las palabras de una letra del polaco, el checo, el eslovaco, el esloveno y el croata (<code>w domu</code>, <code>k mostu</code>, <code>a to</code>) y los artículos húngaros <code>a</code> y <code>az</code>; las abreviaturas como <code>s.</code>, <code>str.</code>, <code>tab.</code> y <code>nr</code>, con lo que sigue; y los números, con sus unidades (<code>5 kg</code>, <code>100 zł</code>, <code>20 Kč</code>, <code>300 Ft</code>), con el mismo modelo de ataduras estrictas y suaves. No tiene efecto en otros idiomas. Véase <a href="/es/docs/cyrillic-layout#palabras-que-van-juntas">Palabras que van juntas</a>. Desde postext 1.100.</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
@@ -356,9 +356,9 @@ El bloque `bodyText` define la voz tipográfica de tu libro: cómo se ven y se c
 
 ### Convenciones de composición
 
-Todas las reglas editoriales finas de `bodyText` —partición silábica avanzada, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` y sus límites y penalizaciones— permanecen desactivadas por defecto (excepto `wordTies` en lenguas escritas en cirílico).
+Todas las reglas editoriales finas de `bodyText` —partición silábica avanzada, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` y sus límites y penalizaciones— permanecen desactivadas por defecto (excepto `wordTies` en lenguas escritas en cirílico y en polaco, checo, eslovaco, esloveno, croata y húngaro).
 
-Para no tener que ajustar una por una las normas de tu tradición editorial, desde postext 1.80 el motor incluye seis **convenciones de composición** predefinidas: pequeños archivos de diseño que solo tocan la capa `composition` (véase [Archivos de diseño](/es/docs/configuration-bundles#archivos-de-diseño)). Cada convención activa únicamente las reglas propias de su tradición y deja el resto en sus valores por defecto, conservando las penalizaciones estándar del motor:
+Para no tener que ajustar una por una las normas de tu tradición editorial, desde postext 1.80 el motor incluye **convenciones de composición** predefinidas: pequeños archivos de diseño que solo tocan la capa `composition` (véase [Archivos de diseño](/es/docs/configuration-bundles#archivos-de-diseño)). Cada convención activa únicamente las reglas propias de su tradición y deja el resto en sus valores por defecto, conservando las penalizaciones estándar del motor:
 
 <table>
   <thead>
@@ -371,11 +371,12 @@ Para no tener que ajustar una por una las normas de tu tradición editorial, des
     <tr><td>Francés, <code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code> con <code>maxConsecutive: 3</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Alemán, <code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code> con <code>maxConsecutive: 3</code></td></tr>
     <tr><td>Ruso, <code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code> con <code>maxConsecutive: 4</code>, <code>hyphenateAcrossColumns: false</code></td></tr>
+    <tr><td>Polaco, checo, eslovaco, esloveno, croata y húngaro, <code>composition-pl</code>, <code>composition-cs</code>, <code>composition-sk</code>, <code>composition-sl</code>, <code>composition-hr</code>, <code>composition-hu</code></td><td><code>wordTies: 'avoid'</code>, <code>typography.quotes: 'auto'</code> (véase <a href="/es/docs/configuration-language#comillas">Comillas</a>); desde postext 1.127</td></tr>
   </tbody>
 </table>
 
 Ninguna convención se activa sola sin que tú la elijas:
-- En el **Sandbox**, las seis aparecen en la galería de diseños y el grupo **Composición** te sugiere directamente la del idioma del libro (véase [Panel Diseño](/es/docs/sandbox-design-checks)).
+- En el **Sandbox**, las del español, el inglés, el francés y el alemán aparecen en la galería de diseños y el grupo **Composición** te sugiere directamente la del idioma del libro (véase [Panel Diseño](/es/docs/sandbox-design-checks)).
 - En la **línea de comandos**, puedes aplicarla con `--composition` (véase [Línea de comandos](/es/docs/command-line#design)).
 - En **código**, usa `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`.
 

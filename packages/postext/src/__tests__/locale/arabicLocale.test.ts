@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   DOCUMENT_LANGUAGES,
-  hyphenationLocaleFor,
+  hyphenationLocaleFor, hyphenationFallbackOf,
   isCjkLanguage,
   isUnhyphenatedLanguage,
   renderLangOf,
@@ -62,12 +62,12 @@ describe('Arabic as a document language', () => {
   });
 
   it('does not report the en-us hyphenation fallback for Arabic, Persian or Hebrew', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    for (const tag of ['ar', 'ar-SA', 'fa', 'he-IL']) expect(hyphenationLocaleFor(tag)).toBe('en-us');
-    expect(warn).not.toHaveBeenCalled();
-    // A Latin language without patterns still is.
-    hyphenationLocaleFor('sv-arabic-test');
-    expect(warn).toHaveBeenCalledTimes(1);
+    for (const tag of ['ar', 'ar-SA', 'fa', 'he-IL']) {
+      expect(hyphenationLocaleFor(tag)).toBe('en-us');
+      expect(hyphenationFallbackOf(tag)).toBeUndefined();
+    }
+    // A Latin language without patterns still is (#1965).
+    expect(hyphenationFallbackOf('cs')).toEqual({ asked: 'cs', used: 'en-us' });
   });
 
   it('declares its language to the renderers, as every document shaped in its own does (#764)', () => {

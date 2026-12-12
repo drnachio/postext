@@ -28,6 +28,7 @@ import { createParagraphLines } from './blockParser/paragraphLines.js';
 import { collectLinkDefinitions, createGfmBlocks } from './blockParser/gfmBlocks.js';
 import { emptyParagraph, isEmptyParagraphLine } from './editing.js';
 import { isBlankLine, trimLine } from './edges.js';
+import { quotePairsKey, smartQuoteBlocks } from './quotes/blocks.js';
 
 export { parseDirectiveAttrs, spaceDirectiveLines, MAX_SPACE_LINES } from './attrs.js';
 export { codeFenceOpen } from './codeFence.js';
@@ -215,7 +216,7 @@ function optionsKey(options: ParseOptions | undefined): string {
   const scores = options?.scores !== false, diagrams = options?.diagrams !== false; // #1958
   const plus = options?.plusUnderline === true;
   const editing = options?.editing === true;
-  const gfm = options?.gfm === true, when = (options?.conditions?.key ?? '') + (options?.glossary?.key ?? ''); // #1950, #1960, #1961
+  const gfm = options?.gfm === true, when = (options?.conditions?.key ?? '') + (options?.glossary?.key ?? '') + quotePairsKey(options?.quotes); // #1950, #1960, #1961, #1965
   return fences && !indented && scores && diagrams && !plus && !editing && !gfm && !when ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${diagrams ? '' : 'd'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}${when ? `w${when}` : ''}`;
 }
 
@@ -298,14 +299,13 @@ export function parseMarkdown(markdown: string, options?: ParseOptions): Content
  * blank line (see `sectionBreaks.ts`).
  */
 export function parseMarkdownWithIssues(source: string, options?: ParseOptions): { blocks: ContentBlock[]; issues: ParseIssue[] } {
-  // 1.78's `::section{style="…"}` lines read as blank (#1532).
-  const markdown = blankSectionBreaks(source);
+  const markdown = blankSectionBreaks(source); // 1.78's `::section{style="…"}` lines read as blank (#1532)
   const read = conditionsPass(markdown, options); // `:::when`, `:var` (#1960)
   const marks = extractIndexMarks(read.text, { fences: options?.fences !== false });
-  if (!marks && !read.toOriginal) return attachInlineCode(attachDirections(attachContainerAnchors(attachEquationAnchors(parseBlocks(markdown, options), markdown))), markdown);
+  if (!marks && !read.toOriginal) return smartQuoteBlocks(attachInlineCode(attachDirections(attachContainerAnchors(attachEquationAnchors(parseBlocks(markdown, options), markdown))), markdown), options?.quotes);
   const result = parseBlocks(marks ? marks.text : read.text, options);
   finishRead(result, read.toOriginal, marks);
-  return attachInlineCode(attachDirections(attachContainerAnchors(attachEquationAnchors(result, markdown))), markdown);
+  return smartQuoteBlocks(attachInlineCode(attachDirections(attachContainerAnchors(attachEquationAnchors(result, markdown))), markdown), options?.quotes);
 }
 
 /** Inline code (`` `x` ``, outside an escape) between two backticks on

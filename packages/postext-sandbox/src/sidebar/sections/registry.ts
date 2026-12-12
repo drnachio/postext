@@ -193,7 +193,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionEntry[] = [
   { id: 'conditions', group: 'text', labelKey: 'conditionsSection', configKeys: ['conditions'] },
   { id: 'variables', group: 'text', labelKey: 'variablesSection', configKeys: ['variables'] },
   // The composition rules inside `bodyText` (see `sectionHasOverrides`).
-  { id: 'composition', group: 'composition', labelKey: 'compositionSection', configKeys: ['bodyText'] },
+  { id: 'composition', group: 'composition', labelKey: 'compositionSection', configKeys: ['bodyText', 'typography'] },
   { id: 'headings', group: 'headings', labelKey: 'headings', configKeys: ['headings'] },
   { id: 'headingStyles', group: 'headings', labelKey: 'headingStylesSection', configKeys: ['headingStyles'] },
   { id: 'toc', group: 'headings', labelKey: 'tocSection', configKeys: ['toc'] },

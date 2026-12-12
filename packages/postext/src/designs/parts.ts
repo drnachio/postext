@@ -19,7 +19,8 @@
  * - `bodyText`: the composition rules (#1540) — where hyphens may fall,
  *   the letters a hyphen leaves, the stacks, the citation and operator
  *   breaks, a hyphen at a column's foot — are the composition part, the
- *   rest is the text part. So the rules of a language's tradition are
+ *   rest is the text part, and so are the quotation marks
+ *   (`typography`, #1965). So the rules of a language's tradition are
  *   saved and applied apart from the type they are set in.
  *
  * A dotted entry (`page.binding`, `bodyText.hyphenation.ladders`) claims
@@ -73,7 +74,7 @@ export const DESIGN_PART_KEYS = {
     'bodyText.stacks', 'bodyText.stackMinCharacters', 'bodyText.stackPenalty',
     'bodyText.citationBreaks', 'bodyText.citationBreakPenalty',
     'bodyText.operatorBreaks', 'bodyText.operatorBreakPenalty',
-    'bodyText.wordTies', 'bodyText.wordTiePenalty',
+    'bodyText.wordTies', 'bodyText.wordTiePenalty', 'typography',
   ],
   headings: ['headings', 'headingStyles', 'toc', 'index', 'crossRefs'],
   lists: ['unorderedLists', 'orderedLists'],

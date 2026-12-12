@@ -86,6 +86,10 @@ export function computeSourceMap(
   quoted = false,
   /** More source ranges that print nothing (a link's `[id]`, #1950). */
   extraSkips?: ReadonlyArray<readonly [number, number]>,
+  /** The text's straight quotes may have been set as pairs
+   *  (`typography.quotes`, #1965): a mark matches a `"` or `'`, and a space
+   *  set inside a pair the mark beside it. */
+  smartQuotes = false,
 ): number[] {
   const map = new Array<number>(plainText.length);
   let r = blockSrcStart;
@@ -342,6 +346,12 @@ export function computeSourceMap(
       }
     }
     const isSpace = cc === 0x20;
+    const insideSpace = smartQuotes && (cc === 0x202f || cc === 0xa0);
+    if (insideSpace && markdown.charCodeAt(r) !== cc && markdown.charCodeAt(r) !== 0x20) {
+      if (p > 0 && QUOTE_MARKS.has(plainText.charCodeAt(p - 1))) { map[p] = Math.max(blockSrcStart, r - 1); continue; }
+      if (QUOTE_MARKS.has(plainText.charCodeAt(p + 1))) { map[p] = r; continue; }
+    }
+    const quoteMark = smartQuotes && QUOTE_MARKS.has(cc);
     while (r < blockSrcEnd) {
       if (si < skips.length) {
         while (si < skips.length && skips[si]![1] <= r) si++;
@@ -379,6 +389,7 @@ export function computeSourceMap(
       }
       if (rc === cc) break;
       if (isSpace && (rc === 0x0a || rc === 0x09) && p >= lead) break;
+      if ((quoteMark && (rc === 0x22 || rc === 0x27)) || (insideSpace && rc === 0x20)) break;
       r++;
     }
     if (r >= blockSrcEnd) {
@@ -391,6 +402,9 @@ export function computeSourceMap(
   }
   return map;
 }
+
+/** The marks `typography.quotes` sets for a straight quote (#1965). */
+const QUOTE_MARKS: ReadonlySet<number> = new Set([...'“”‘’„‚«»‹›「」『』'].map((c) => c.charCodeAt(0)));
 
 /** Whether character `p` of a text is one of the spaces typed right after
  *  a forced break (#1809). */

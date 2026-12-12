@@ -1,4 +1,5 @@
 import { WORDS_AND_SPACES_RE, isBreakingSpace } from '../measure/spaces.js';
+import { cyrillicLanguageOf, languageOf } from '../hyphenation/locale.js';
 
 /**
  * Words kept together by the custom of a language (#1747,
@@ -6,7 +7,10 @@ import { WORDS_AND_SPACES_RE, isBreakingSpace } from '../measure/spaces.js';
  * as Russian, Ukrainian, Belarusian, Bulgarian, Serbian and Macedonian
  * editors mark them (Milchin & Cheltsova, *Spravochnaya kniga redaktora i
  * korrektora*), and what of it holds for the other languages written in
- * Cyrillic.
+ * Cyrillic; and the one-letter words Polish, Czech, Slovak, Slovenian and
+ * Croatian editors keep off a line's end, and the Hungarian articles
+ * (#1965: Polish *zawieszki*, Czech and Slovak *neslabičné předložky*, the
+ * `\nobreakspace` of LaTeX's `polski` and `csquotes` users).
  *
  * - Soft ties: a short preposition, conjunction or particle with the next
  *   word («в лесу», «и он»), an enclitic particle with the one before
@@ -37,6 +41,9 @@ interface TieWords {
   /** Units and abbreviations kept with the number before them. */
   after?: string;
 }
+
+/** The SI units and signs as Latin-script languages write them. */
+const LATIN_UNITS = 'g dag kg mg t m cm mm km µm nm l ml dl ha s min h Hz kHz MHz V kV W kW J kJ Pa kPa K A N mol MB GB kB % ‰ °C';
 
 const UNITS = 'г кг мг т ц м см мм км мкм нм л мл га с мин ч сут Гц кГц МГц В кВ Вт кВт Дж кДж Па кПа К А Н моль Мб Гб кб % ‰ °C °С';
 
@@ -78,7 +85,27 @@ const WORDS: Readonly<Record<string, TieWords>> = {
     after: `${UNITS} г в ден мил бр`,
   },
   tg: { next: 'аз ба бе бо дар то ва ё', before: 'с саҳ ҷ', after: UNITS },
+  pl: { next: 'a i o u w z', before: 's str rys tab nr t ust pkt art', after: `${LATIN_UNITS} zł gr tys mln mld r w` },
+  cs: { next: 'k s v z o u a i', before: 's str obr tab č odst písm', after: `${LATIN_UNITS} Kč h tis mil mld` },
+  sk: { next: 'k s v z o u a i', before: 's str obr tab č ods písm', after: `${LATIN_UNITS} € tis mil mld` },
+  sl: { next: 'k s v z o u a i', before: 'str sl tab št čl', after: `${LATIN_UNITS} € tis mio mrd` },
+  hr: { next: 'a i o u s k z', before: 'str sl tab br čl', after: `${LATIN_UNITS} kn € tis mil mlrd` },
+  hu: { next: 'a az', after: `${LATIN_UNITS} Ft ezer millió milliárd` },
 };
+
+/** The languages written in Latin letters that tie words (#1965). */
+const LATIN_TIES: ReadonlySet<string> = new Set(['pl', 'cs', 'sk', 'sl', 'hr', 'hu']);
+
+/** The language whose words `bodyText.wordTies` ties in a text in `tag`:
+ *  a language written in Cyrillic (#1747), or Polish, Czech, Slovak,
+ *  Slovenian, Croatian or Hungarian (#1965); `undefined` for any other,
+ *  whose text ties nothing. */
+export function wordTieLanguageOf(tag: unknown): string | undefined {
+  const cyrillic = cyrillicLanguageOf(tag);
+  if (cyrillic !== undefined) return cyrillic;
+  const language = languageOf(tag);
+  return LATIN_TIES.has(language) ? language : undefined;
+}
 
 /** Languages with no list of their own: their particles follow the word
  *  they govern, so only the strict ties hold. */

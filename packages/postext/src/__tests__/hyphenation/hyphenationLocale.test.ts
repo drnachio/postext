@@ -43,7 +43,8 @@ afterEach(() => {
 
 describe('hyphenation locale tags (BCP 47)', () => {
   it('bundles its dictionaries', () => {
-    expect([...HYPHENATION_LOCALES]).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn']);
+    expect([...HYPHENATION_LOCALES]).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn',
+      'en-gb', 'pl', 'sk', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'hr', 'sl', 'sr-latn', 'tr', 'cy', 'ga', 'eu', 'gl', 'af', 'la']);
   });
 
   it('region, script and variant subtags pick the language\'s patterns', () => {
@@ -51,7 +52,7 @@ describe('hyphenation locale tags (BCP 47)', () => {
       ['es-ES', 'es'], ['ES', 'es'], ['es_MX', 'es'], ['es-419', 'es'],
       ['pt-BR', 'pt'], ['pt-PT', 'pt'], ['de-CH-1996', 'de'], ['de-AT', 'de'],
       ['ca-ES-valencia', 'ca'], ['fr-CA', 'fr'], ['nl-BE', 'nl'], ['it-CH', 'it'],
-      ['en', 'en-us'], ['en-GB', 'en-us'], ['EN-US', 'en-us'], [' es ', 'es'],
+      ['en', 'en-us'], ['en-GB', 'en-gb'], ['en-AU', 'en-us'], ['EN-US', 'en-us'], [' es ', 'es'],
     ];
     for (const [tag, want] of cases) {
       expect(matchHyphenationLocale(tag), tag).toBe(want);
@@ -61,17 +62,15 @@ describe('hyphenation locale tags (BCP 47)', () => {
     expect(hyphenateText('puerta', 'es-ES')).toBe(`puer${SHY}ta`);
   });
 
-  it('a language with no bundled patterns hyphenates with en-us and warns once', () => {
+  it('a language with no bundled patterns hyphenates with en-us, reported in the document, not on the console', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(matchHyphenationLocale('sv')).toBeUndefined();
+    expect(matchHyphenationLocale('cs')).toBeUndefined();
     expect(matchHyphenationLocale('')).toBeUndefined();
-    expect(hyphenateText(WORDS, 'sv')).toBe(hyphenateText(WORDS, 'en-us'));
-    expect(hyphenateText('puerta computadora', 'sv-SE')).toBe(hyphenateText('puerta computadora', 'en-us'));
-    expect(hyphenateText(WORDS, 'sv')).toBe(hyphenateText(WORDS, 'en-us'));
-    const messages = warn.mock.calls.map((c) => String(c[0]));
-    expect(messages.filter((m) => m.includes('"sv"'))).toHaveLength(1);
-    expect(messages.filter((m) => m.includes('"sv-SE"'))).toHaveLength(1);
-    expect(messages[0]).toContain('en-us');
+    expect(hyphenateText(WORDS, 'cs')).toBe(hyphenateText(WORDS, 'en-us'));
+    expect(hyphenateText('puerta computadora', 'hu-HU')).toBe(hyphenateText('puerta computadora', 'en-us'));
+    expect(warn).not.toHaveBeenCalled();
+    const doc = buildDocument({ markdown: 'Ahoj.' }, { locale: 'cs-CZ' });
+    expect(doc.contentWarnings?.filter((w) => w.kind === 'hyphenationFallback')).toEqual([{ kind: 'hyphenationFallback', locale: 'cs-CZ', used: 'en-us' }]);
   });
 
   it('a missing or blank tag counts as unset, without a warning', () => {
@@ -98,14 +97,13 @@ describe('hyphenation locale tags (BCP 47)', () => {
   it('no warning when hyphenation is switched off', () => {
     // `enabled: false` is the remedy for a language without patterns, so it
     // must silence the report; the tag is still kept for the PDF.
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(resolveBodyTextConfig({ hyphenation: { enabled: false } }, 'nb').hyphenation).toMatchObject({ enabled: false, locale: 'en-us', tag: 'nb' });
-    expect(resolveBodyTextConfig({ hyphenation: { enabled: false, locale: 'pl-PL' } }).hyphenation).toMatchObject({ locale: 'en-us', tag: 'pl-PL' });
-    buildDocument({ markdown: 'Hej.' }, { locale: 'sv-FI', bodyText: { hyphenation: { enabled: false } } });
-    expect(warn).not.toHaveBeenCalled();
+    expect(resolveBodyTextConfig({ hyphenation: { enabled: false } }, 'hu').hyphenation).toMatchObject({ enabled: false, locale: 'en-us', tag: 'hu' });
+    expect(resolveBodyTextConfig({ hyphenation: { enabled: false, locale: 'lv-LV' } }).hyphenation).toMatchObject({ locale: 'en-us', tag: 'lv-LV' });
+    const off = buildDocument({ markdown: 'Sveiki.' }, { locale: 'lv', bodyText: { hyphenation: { enabled: false } } });
+    expect(off.contentWarnings?.some((w) => w.kind === 'hyphenationFallback') ?? false).toBe(false);
     // Switched on, the same language is reported.
-    resolveBodyTextConfig(undefined, 'nb');
-    expect(warn).toHaveBeenCalledTimes(1);
+    const on = buildDocument({ markdown: 'Sveiki.' }, { locale: 'lv' });
+    expect(on.contentWarnings?.filter((w) => w.kind === 'hyphenationFallback')).toHaveLength(1);
   });
 
   it('setHyphenationLocale normalises the tag', () => {
@@ -122,8 +120,7 @@ describe('hyphenation locale tags (BCP 47)', () => {
     expect(es.locale).toBe('es');
     expect(es.tag).toBeUndefined();
     expect(resolveBodyTextConfig().hyphenation.tag).toBeUndefined();
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(resolveBodyTextConfig(undefined, 'fi').hyphenation).toMatchObject({ locale: 'en-us', tag: 'fi' });
+    expect(resolveBodyTextConfig(undefined, 'ro').hyphenation).toMatchObject({ locale: 'en-us', tag: 'ro' });
   });
 
   it('justified text in a region-tagged locale hyphenates with its language\'s patterns', () => {

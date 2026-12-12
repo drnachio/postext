@@ -155,7 +155,7 @@ Conversion at `page.dpi` (default 300):
 | `lineNumbers` | LineNumbersConfig | §19f | line numbers in the margin, the gutter or the side column (postext ≥ 1.23): verse or every body line, interval, restarts, position, face; off by default |
 | `comics` | ComicsConfig | §19e | comic pages and strips (`:::page`, `:::strip`, postext ≥ 1.20): reading direction, frame, gutters, panel styles, lettering, balloon styles, cast; full reference in comics.md |
 | `colorPalette` | ColorPaletteEntry[] | `[main-color #295AA3]` | §0 |
-| `locale` | LocaleTag (any BCP 47 tag: `'es'`, `'es-ES'`, `'pt-BR'`, `'zh-Hant-TW'`) | `'en-us'` | document language: hyphenation fallback, built-in resource types and table continuation strings, PDF `/Lang`, HTML `lang`. Chinese: the script picks the strings (图/圖), the region the `cjk` defaults (§19c); hyphenation is off. Japanese (`'ja'`, `'ja-JP'`; never `'jp'`, ≥ 1.16): the `japan` region (§19c2), 図/表, （続き）, 第{n}章 references, 参考文献, `{1:一}` = 百一 (japanese-informal), note defaults by writing mode (§19a), gojūon index, ja-JP citations, JAN glyph forms in the PDF |
+| `locale` | LocaleTag (any BCP 47 tag: `'es'`, `'es-ES'`, `'pt-BR'`, `'zh-Hant-TW'`) | `'en-us'` | document language: hyphenation fallback, built-in resource types and table continuation strings, PDF `/Lang`, HTML `lang`. Latin-script languages ≥ 1.127 (§19d1): `en-GB` takes British patterns, `sr-Latn` Latin Serbian; `cs`/`hu`/`lv`/`ro` have strings but no patterns (`hyphenationFallback`). Chinese: the script picks the strings (图/圖), the region the `cjk` defaults (§19c); hyphenation is off. Japanese (`'ja'`, `'ja-JP'`; never `'jp'`, ≥ 1.16): the `japan` region (§19c2), 図/表, （続き）, 第{n}章 references, 参考文献, `{1:一}` = 百一 (japanese-informal), note defaults by writing mode (§19a), gojūon index, ja-JP citations, JAN glyph forms in the PDF |
 | `direction` | `'auto'`\|`'ltr'`\|`'rtl'` | `'auto'` | base direction (postext ≥ 1.15): `auto` = `rtl` when the `locale` script is written right to left (ar, fa, ur, he…). An RTL document is laid out in a **mirrored frame**: first column on the right, indents/list markers/floats/notes on the right, `page.binding: 'auto'` → right. Body-flow `left`/`right` keywords are flow-relative (a preset converted LTR→RTL keeps working); header/footer slots stay physical. Blocks: `{dir=ltr\|rtl}` on headings and `:::` containers; inline `:ltr[…]`/`:rtl[…]` isolates. Never set `'rtl'` with a non-RTL locale |
 | `numerals` | `'auto'`\|`'latn'`\|`'arab'`\|`'arabext'` | `'auto'` | digits of every engine-generated decimal number (pages, lists, notes, counters, `{h1}`/`{n}`, `{totalPages}`): `auto` = `arab` ٠–٩ for `ar` (Maghreb `ar-MA/DZ/TN/LY/MR/EH` → `latn`), `arabext` ۰–۹ for `fa`/`ps`/`ur-IN`, else `latn`; named formats print as named |
 | `customFonts` | CustomFontFamily[] | — | §20 **do not write in preset.json config** |
@@ -357,7 +357,8 @@ bodyText
 ├─ tabStops          TabStop[]       unset           (≥ 1.23, §4a) tab stops of every paragraph, list item and quotation; a paragraph style or a callout body that sets its own replaces them
 ├─ tabInterval       Dimension       unset           (≥ 1.23, §4a) default stops every interval past the last stop, from the start of the measure; unset = a tab past the last stop is a word space
 └─ hyphenation       { enabled=true, locale=<config.locale ?? 'en-us'>, ragged=false, zone=3em, compounds=true, exceptions=none, exceptionsByLanguage=none, capitalized=true }
-                      locale: any BCP 47 tag; patterns for 'en-us'|'es'|'fr'|'de'|'it'|'pt'|'ca'|'nl' (region ignored; other languages → en-us + console warning)
+                      locale: any BCP 47 tag; patterns for 'en-us'|'en-gb'|'es'|'fr'|'de'|'it'|'pt'|'ca'|'nl'|'el'|'grc', 12 Cyrillic (§19d2), 20 Latin (§19d1)
+                      (region ignored but en-GB; other languages → en-us + hyphenationFallback content warning, ≥ 1.127; console before)
                       ragged: also hyphenate ragged text, only where the word does not fit and sending it down would leave a gap wider than zone (em = text size); line by line ≤ 2 hyphenated lines in a row, with optimalRagged two in a row are only discouraged
                       compounds: false = the dictionary leaves a word with a hyphen between two letters whole; it breaks only after that hyphen (TeX; after- | dinner, never af- | ter-dinner)
                       'ca' (≥ 1.14) follows the IEC: two letters each side, hiatus kept, no break after an apostrophe,
@@ -2135,6 +2136,24 @@ Book-wide. Configurations stored under rules 22 or older whose chapters may hold
 chapters are unknown) are pinned to `'none'` on reading, so no stored book changes; a preset written today needs
 nothing. The design of a thematic break is `bodyText.sectionBreak` (§4). CLI: `--markdown gfm|none`.
 
+## 19a5. `typography` — quotation marks (postext ≥ 1.127)
+
+```
+typography {
+  quotes?: 'keep' | 'auto' | { primary: [open, close]; secondary: [open, close]; spaceInside?: 'none' | 'thin' | 'nbsp' };
+           // 'keep' (default): straight quotes print as typed
+           // 'auto': the pairs of `locale` (de „…“ ‚…‘, pl „…” «…», fr « … » + U+202F inside, es/it/ca «…» “…”,
+           //         sv/fi ”…” ’…’, da »…« ›…‹, ru «…» „…“, ja 「…」『…』…); a language with none listed keeps them
+           // object: the book's own pairs; spaceInside goes inside the primary pair
+}
+```
+
+Only `"` and `'` change, as the text is read (every output prints the same marks); an apostrophe inside a word or one
+that closes nothing becomes ’. Inline code, code blocks, maths, link addresses and attributes are left alone. A port
+whose source already has curly quotes needs nothing; a source typed with straight quotes (Markdown from a web page, a
+plain-text edition) takes `'auto'` instead of a search-and-replace on the chapters. The `composition-pl|cs|sk|sl|hr|hu`
+conventions set it.
+
 ## 19b. `index` — IndexConfig (postext ≥ 1.7)
 
 What `:::index` prints from the `:index` marks (document-format.md §10.5). An entry = term +
@@ -2324,6 +2343,25 @@ Leading: unvocalised 1.55–1.7 em, partly vocalised 1.7–1.85 em, fully vocali
 "captionStyle": { "labelSeparator": ": " },
 "footnotes": { "markerTemplate": "({n})", "numbering": "page", "noteNumberPosition": "inline" }
 ```
+
+## 19d1. Latin-script languages (postext ≥ 1.127)
+
+Hyphenation patterns (hyph-utf8, permissive licences only): `en-GB` (British, own patterns), `pl`, `sk`, `sv`, `da`,
+`nb`, `nn` (`no` reads as `nb`), `fi`, `is`, `et`, `lt`, `hr`, `sl`, `sr-Latn` (also `bs`, `sh`, `cnr` in Latin), `tr`,
+`cy`, `ga`, `eu`, `gl`, `af`, `la`. Least letters before/after a break come from each file (2/3 in en-GB sk et cy ga,
+1/2 in af). No patterns (licences): `cs` (GPL), `hu` (MPL/GPL/LGPL), `lv` (LGPL/GPL), `ro` (none): they get strings,
+quotes and (cs, hu) ties, hyphenate with en-us and the document lists `hyphenationFallback` (`postext check --json`);
+set `bodyText.hyphenation.enabled: false` for them unless the English breaks are acceptable.
+
+```
+bodyText.wordTies        'avoid'  in pl cs sk sl hr hu: one-letter words (w, z, k, v, s, a, i, o, u) with the next, hu a/az,
+                                  s. str. tab. nr čl. with what follows, numbers with units (5 kg, 100 zł, 20 Kč, 300 Ft)
+typography.quotes        'auto'   only when asked (§19a5); the composition conventions of these six languages set it
+```
+
+Built-in strings in every one of them (Rysunek/Tabela, Obrázek/Tabulka, Figur/Tabell, Şekil/Tablo…; hu, et, lv, eu
+put the number first in references: 3. fejezet). Do not type no-break spaces after one-letter words in a Polish or
+Czech source: `wordTies` does it, and the source's own may go.
 
 ## 19d2. Cyrillic books (postext ≥ 1.100)
 

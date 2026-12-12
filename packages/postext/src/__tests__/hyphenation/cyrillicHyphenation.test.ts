@@ -19,8 +19,8 @@ describe('Cyrillic hyphenation (#1747)', () => {
     expect(matchHyphenationLocale('bs-Cyrl')).toBe('sr');
   });
 
-  it('leaves the same languages in Latin letters or Mongolian script to other patterns', () => {
-    expect(matchHyphenationLocale('sr-Latn')).toBeUndefined();
+  it('leaves the same languages in Latin letters or Mongolian script to other patterns (Serbian in Latin letters has its own, #1965)', () => {
+    expect(matchHyphenationLocale('sr-Latn')).toBe('sr-latn');
     expect(matchHyphenationLocale('kk-Latn')).toBeUndefined();
     expect(matchHyphenationLocale('mn-Mong')).toBeUndefined();
     expect(cyrillicLanguageOf('sr-Latn')).toBeUndefined();

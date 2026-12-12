@@ -234,6 +234,7 @@ describe("package exports", () => {
       "sameContentLocale",
       "matchContentLocale",
       "canonicalLocaleTag",
+      "hyphenationFallbackOf",
       "renderLangOf",
       // The language form fields write numbers in (#1445).
       "documentLanguageOf",
@@ -244,6 +245,9 @@ describe("package exports", () => {
       "directionOf",
       "comicsLocaleDirection",
       "defaultNumeralsFor",
+      "QUOTE_PAIRS",
+      "quotePairsFor",
+      "resolveTypographyConfig",
       "parseMarkdown",
       "gfmContent",
       "withGfmResources",

@@ -136,14 +136,45 @@ Ragged text stays unhyphenated by default and only breaks words when you explici
   </tbody>
 </table>
 
-**Supported locales:** `'en-us'` (English), `'es'` (Spanish), `'fr'` (French), `'de'` (German), `'it'` (Italian), `'pt'` (Portuguese), `'ca'` (Catalan), `'nl'` (Dutch), `'el'` (Greek, monotonic), `'grc'` (Greek, polytonic), `'ru'` (Russian), `'uk'` (Ukrainian), `'be'` (Belarusian), `'bg'` (Bulgarian), `'sr'` (Serbian), `'mk'` (Macedonian), `'kk'` (Kazakh), `'ky'` (Kyrgyz), `'tt'` (Tatar), `'ba'` (Bashkir), `'tg'` (Tajik), and `'mn'` (Mongolian). The last twelve cover Cyrillic scripts (added in postext 1.100; see [Cyrillic layout](/en/docs/cyrillic-layout)); tags written in another script (`sr-Latn`, `kk-Latn`) do not have bundled patterns.
+**Supported locales:** 43 pattern sets. `'en-us'` (English, American), `'en-gb'` (English, British), `'es'` (Spanish), `'fr'` (French), `'de'` (German), `'it'` (Italian), `'pt'` (Portuguese), `'ca'` (Catalan), `'nl'` (Dutch), `'el'` (Greek, monotonic), and `'grc'` (Greek, polytonic); the twelve Cyrillic locales `'ru'` (Russian), `'uk'` (Ukrainian), `'be'` (Belarusian), `'bg'` (Bulgarian), `'sr'` (Serbian), `'mk'` (Macedonian), `'kk'` (Kazakh), `'ky'` (Kyrgyz), `'tt'` (Tatar), `'ba'` (Bashkir), `'tg'` (Tajik), and `'mn'` (Mongolian), added in postext 1.100 (see [Cyrillic layout](/en/docs/cyrillic-layout)); and, since postext 1.127, the twenty Latin-script languages in the table below, taken from the [hyph-utf8](https://github.com/hyphenation/tex-hyphen) TeX patterns with each file's licence notice kept at the head of its module. Kazakh in Latin letters (`kk-Latn`) has no patterns.
+
+<table>
+  <thead>
+    <tr><th>Tag</th><th>Language</th><th>Pattern file</th><th>Licence</th><th>Letters before / after a break</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>en-gb</code></td><td>English (UK)</td><td><code>hyph-en-gb.tex</code></td><td>MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>pl</code></td><td>Polish</td><td><code>hyph-pl.tex</code></td><td>MIT or public domain</td><td>2 / 2</td></tr>
+    <tr><td><code>sk</code></td><td>Slovak</td><td><code>hyph-sk.tex</code></td><td>MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>sv</code></td><td>Swedish</td><td><code>hyph-sv.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>da</code></td><td>Danish</td><td><code>hyph-da.tex</code></td><td>LPPL or MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>nb</code>, <code>nn</code></td><td>Norwegian (Bokmål, Nynorsk)</td><td><code>hyph-no.tex</code>, <code>hyph-nb.tex</code>, <code>hyph-nn.tex</code></td><td>free use and distribution notice</td><td>2 / 2</td></tr>
+    <tr><td><code>fi</code></td><td>Finnish</td><td><code>hyph-fi.tex</code></td><td>free distribution notice</td><td>2 / 2</td></tr>
+    <tr><td><code>is</code></td><td>Icelandic</td><td><code>hyph-is.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>et</code></td><td>Estonian</td><td><code>hyph-et.tex</code></td><td>MIT or LPPL</td><td>2 / 3</td></tr>
+    <tr><td><code>lt</code></td><td>Lithuanian</td><td><code>hyph-lt.tex</code></td><td>MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>hr</code></td><td>Croatian</td><td><code>hyph-hr.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>sl</code></td><td>Slovenian</td><td><code>hyph-sl.tex</code></td><td>LPPL or MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>sr-latn</code></td><td>Serbian in Latin letters (also Bosnian, Serbo-Croatian, Montenegrin)</td><td><code>hyph-sh-latn.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>tr</code></td><td>Turkish</td><td><code>hyph-tr.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>cy</code></td><td>Welsh</td><td><code>hyph-cy.tex</code></td><td>LPPL or MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>ga</code></td><td>Irish</td><td><code>hyph-ga.tex</code></td><td>GPL or MIT (shipped under MIT)</td><td>2 / 3</td></tr>
+    <tr><td><code>eu</code></td><td>Basque</td><td><code>hyph-eu.tex</code></td><td>free use notice</td><td>2 / 2</td></tr>
+    <tr><td><code>gl</code></td><td>Galician</td><td><code>hyph-gl.tex</code></td><td>Unlicense</td><td>2 / 2</td></tr>
+    <tr><td><code>af</code></td><td>Afrikaans</td><td><code>hyph-af.tex</code></td><td>MIT</td><td>1 / 2</td></tr>
+    <tr><td><code>la</code></td><td>Latin</td><td><code>hyph-la.tex</code></td><td>MIT or LPPL</td><td>2 / 2</td></tr>
+  </tbody>
+</table>
+
+Four languages are left out because their pattern files allow no permissive use: Czech (`cs`, GPL 2 or later only), Hungarian (`hu`, MPL 1.1, GPL 2 or LGPL 2.1), Latvian (`lv`, LGPL or GPL), and Romanian (`ro`, published with no licence). They still get built-in strings and the [quotation marks](#quotation-marks) of their language, and Czech and Hungarian get [word ties](/en/docs/configuration-text#body-text); their text is hyphenated with the English patterns, with a `hyphenationFallback` warning, so set `enabled: false` for them.
 
 When selecting patterns, Postext ignores letter case, `_` separators, and region, script, or variant subtags (with the sole exception of the Greek `polyton` variant):
 
 - `'es-ES'`, `'es-MX'`, and `'es_419'` all map to `'es'`, and `'pt-BR'` maps to `'pt'`.
-- Every English tag (`'en'`, `'en-GB'`) maps to `'en-us'`, the only English pattern set bundled, so British prose receives American breaks.
+- `'en-GB'` (and any English tag with the `GB` region) maps to the British patterns `'en-gb'`; every other English tag (`'en'`, `'en-US'`, `'en-AU'`) maps to `'en-us'`. Before postext 1.127 British prose took the American breaks.
+- The script decides for a language written in two: Serbian, Serbo-Croatian, Bosnian, and Montenegrin in Latin letters (`'sr-Latn'`, `'bs'`) map to `'sr-latn'`, in Cyrillic (`'sr'`, `'sr-Cyrl'`) to `'sr'`. Norwegian (`'no'`) reads as Bokmål (`'nb'`).
 - Greek tags (`'el'`, `'el-GR'`, `'el-CY'`) use monotonic patterns, while `'el-polyton'` maps to `'grc'` for polytonic accents (as in Ancient Greek). A polytonic word quoted inside an `el` document—such as a line of Homer in a modern book—automatically uses `'grc'`.
-- Unsupported alphabetic languages (`'sv'`, `'pl'`, `'fi'`, and so on) fall back to `'en-us'`, which can produce inaccurate breaks. Postext logs a one-time `console.warn` per tag and surfaces the issue in the Sandbox's Checks panel. Set `enabled: false` for these documents to prevent bad breaks and silence the warning.
+- Alphabetic languages without patterns (`'cs'`, `'hu'`, `'lv'`, `'ro'`, and any other) fall back to `'en-us'`, which can produce inaccurate breaks. Since postext 1.127 the document lists a `hyphenationFallback` warning in `doc.contentWarnings` (`{ kind: 'hyphenationFallback', locale, used }`, once per language), which `postext check --json` reports and the Sandbox's Checks panel shows; earlier versions logged a console warning instead. Set `enabled: false` for these documents to keep their words whole and silence the warning.
 - Chinese, Japanese, and Korean (`zh`, `ja`, `ko`, regardless of region or script) do not use hyphenation patterns and emit no warning: they lay out unhyphenated by default. To hyphenate embedded Latin words inside a CJK book, set `enabled: true` and specify the Latin language in `locale` (for instance, `'en-us'`). Setting `enabled: true` without a `locale`, or with a CJK `locale`, leaves hyphenation off and logs a one-time console notice.
 
 You can inspect locale resolution programmatically: `matchHyphenationLocale(tag)` returns the bundled locale a tag maps to (or `undefined` if unsupported), and `HYPHENATION_LOCALES` lists all bundled locales. In the resolved configuration (`doc.config.bodyText.hyphenation`), `locale` holds the pattern set actually used, while `tag` preserves your original tag when they differ. For PDF output, the document language comes from top-level `locale`, falling back to this tag only when `locale` is unset (see [Document language](#document-language)).
@@ -152,11 +183,11 @@ You can inspect locale resolution programmatically: `matchHyphenationLocale(tag)
 import { matchHyphenationLocale } from 'postext';
 
 matchHyphenationLocale('es-MX'); // 'es'
-matchHyphenationLocale('en-GB'); // 'en-us'
-matchHyphenationLocale('sv');    // undefined: falls back to 'en-us' with a console warning
+matchHyphenationLocale('en-GB'); // 'en-gb'
+matchHyphenationLocale('cs');    // undefined: falls back to 'en-us' with a hyphenationFallback warning
 ```
 
-By default, words shorter than 5 letters are never hyphenated—except in Catalan, where 4-letter words may break (`ca-sa`). Every break leaves at least 2 letters before the hyphen, and carries at least 3 letters to the next line in English and French (`read-ing`), 4 in Portuguese (`ca-misa`), and 2 in all other supported languages (`pa-red`, `Ta-fel`, `πε-τρέ-λαιο`). In English, French, and Italian, apostrophes do not count toward these minimums (preventing breaks like `is-n't`), and in French and Italian the consonants before an elision stay attached to the following word (`dell’ac-qua`, never `del-l’acqua`).
+By default, words shorter than 5 letters are never hyphenated—except in Catalan, where 4-letter words may break (`ca-sa`). Every break leaves at least 2 letters before the hyphen, and carries at least 3 letters to the next line in English and French (`read-ing`), 4 in Portuguese (`ca-misa`), and 2 in all other supported languages (`pa-red`, `Ta-fel`, `πε-τρέ-λαιο`). In English, French, and Italian, apostrophes do not count toward these minimums (preventing breaks like `is-n't`), and in French and Italian the consonants before an elision stay attached to the following word (`dell’ac-qua`, never `del-l’acqua`). The languages added in postext 1.127 take the least letters their pattern files set (see the table above): 2 before and 3 after in British English, Slovak, Estonian, Welsh, and Irish, 1 and 2 in Afrikaans, and 2 and 2 in the others. Their words are read whole, letters such as the Icelandic þ and ð or the Welsh ŵ included, and Turkish lower-cases its dotted İ as `i` when matching patterns.
 
 ### Words kept whole
 
@@ -166,9 +197,9 @@ A pattern dictionary treats proper nouns like ordinary words and will happily br
 
 **Importing and exporting lists in the Sandbox.** Since postext 1.81, clicking **Import** below the exception list merges words from a file into the currently selected list. Postext accepts plain text (one word per line or separated by commas, semicolons, or spaces, with `#`, `%`, or `//` comments), `.tex` files (reading only their `\hyphenation{…}` blocks, so you can upload a full LaTeX source), a JSON array, or a JSON object keyed by language tag—where `"*"` or `""` populates the all-languages list and each language key fills its corresponding list regardless of the active selection. Break points may be written as `-`, soft hyphens, hyphenation points (`‧`), `=`, or `~` (with a leading `~` preventing breaks, as in some desktop layout tools); Catalan middle dots (`l·l`) stay intact. Duplicate words adopt the imported form. A status message next to the buttons—also announced to screen readers—reports how many words were added, updated, or skipped (such as entries with digits or symbols, or lists for languages without patterns). **Export** downloads the active list (`hyphenation-exceptions.txt`, or `hyphenation-exceptions-es.txt` for Spanish) with a header comment and one word per line, ready to import into another book. The CLI reads these same formats via `--hyphenation-exceptions` (see [Command line](/en/docs/command-line)).
 
-**Per-language lists (`hyphenation.exceptionsByLanguage`).** Added in postext 1.81, this map holds language-specific exception lists keyed by locale tag, such as `{ es: ['ca-mi-no'], en: ['Alice'] }`. Each list follows the same matching rules as `exceptions`, applies only to text hyphenated with that language's dictionary—whether from the document locale, a chapter style's `bodyText.hyphenation.locale` (see [Chapter styles](/en/docs/configuration-styles#chapter-styles)), or a language-tagged passage—and takes precedence over the same word in `exceptions`. Tags sharing a dictionary share one list (`en` and `en-GB` both map to English). Languages without bundled patterns (Swedish, Arabic, Japanese) have no dedicated list, so place any exceptions for them in `exceptions`.
+**Per-language lists (`hyphenation.exceptionsByLanguage`).** Added in postext 1.81, this map holds language-specific exception lists keyed by locale tag, such as `{ es: ['ca-mi-no'], en: ['Alice'] }`. Each list follows the same matching rules as `exceptions`, applies only to text hyphenated with that language's dictionary—whether from the document locale, a chapter style's `bodyText.hyphenation.locale` (see [Chapter styles](/en/docs/configuration-styles#chapter-styles)), or a language-tagged passage—and takes precedence over the same word in `exceptions`. Tags sharing a dictionary share one list (`en` and `en-GB` both map to English). Languages without bundled patterns (Czech, Arabic, Japanese) have no dedicated list, so place any exceptions for them in `exceptions`.
 
-Since postext 1.82 (previously, passages inherited the surrounding dictionary), passages marked with a language switch to that language's dictionary and exception list. This applies to blocks inside language-tagged containers (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) and inline isolates (`:ltr[…]{lang=fr}`), down to any nested tag that changes the language again. A passage matching the surrounding language keeps the surrounding dictionary, even when that language has no bundled patterns (a Swedish book falling back to English patterns retains them inside a `sv` passage). A passage in a different unsupported language (Swedish inside a Spanish book) is left unhyphenated rather than broken with the wrong rules, unless a word exceeds the full measure. Running heads and other design text keep the chapter's dictionary. In the Sandbox, the **Exception list** selector above the input switches between *All languages* and individual languages used in the book (its editions, chapter styles, open-chapter passages, and existing lists); it appears only when more than one list exists.
+Since postext 1.82 (previously, passages inherited the surrounding dictionary), passages marked with a language switch to that language's dictionary and exception list. This applies to blocks inside language-tagged containers (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) and inline isolates (`:ltr[…]{lang=fr}`), down to any nested tag that changes the language again. A passage matching the surrounding language keeps the surrounding dictionary, even when that language has no bundled patterns (a Czech book falling back to English patterns retains them inside a `cs` passage). A passage in a different unsupported language (Czech inside a Spanish book) is left unhyphenated rather than broken with the wrong rules, unless a word exceeds the full measure. Running heads and other design text keep the chapter's dictionary. In the Sandbox, the **Exception list** selector above the input switches between *All languages* and individual languages used in the book (its editions, chapter styles, open-chapter passages, and existing lists); it appears only when more than one list exists.
 
 In multilingual books that combine shared settings with per-edition overrides (see [General settings and per-language overrides](/en/docs/configuration-bundles#general-settings-and-per-language-overrides)), put words that apply to a single edition in that edition's `exceptions` (in the Sandbox, switch the Design panel to that edition and edit the all-languages list). Put `exceptionsByLanguage` in the general settings to maintain every language's exceptions in one place—useful both across editions and when a chapter style sets a chapter in a secondary language. When editing a single edition's settings, the selector offers that edition's language only once it already has a list.
 
@@ -224,11 +255,11 @@ The top-level `locale` tells Postext the primary language of the publication. It
 
 `locale` also determines the default resource types. Whenever `resourceTypes` is omitted, `buildDocument` builds labels via `defaultResourceTypes(locale)`, so `locale: 'de'` automatically produces *Abbildung 1.1* and *Tabelle 1.1*. If `locale` is unset, `hyphenation.locale` fills in for both resource types and table continuation strings. An explicit `resourceTypes` list always takes precedence. Older versions defaulted to English resource labels unless you called `defaultResourceTypes(locale)` manually; if you set a non-English `locale` but want English labels, pass `resourceTypes: defaultResourceTypes('en')`. Sandbox books and bundles store their own `resourceTypes` list, so existing projects remain unaffected.
 
-Any BCP 47 tag works here, just as in `hyphenation.locale`—`'de-AT'` selects German strings. Built-in strings ship for every hyphenation language (with Ancient Greek `grc` sharing modern Greek strings), Simplified and Traditional Chinese, Japanese, and Arabic. Any other language falls back to English strings.
+Any BCP 47 tag works here, just as in `hyphenation.locale`—`'de-AT'` selects German strings. Built-in strings ship for every hyphenation language (with Ancient Greek `grc` sharing modern Greek strings), the four Latin-script languages without patterns (Czech, Hungarian, Latvian, Romanian; since postext 1.127), Simplified and Traditional Chinese, Japanese, and Arabic. Serbian in Latin letters has strings of its own (*Slika*, not *Слика*). Any other language falls back to English strings.
 
 For Chinese, Postext accepts `zh`, `zh-Hans`, `zh-Hant`, `zh-CN`, `zh-SG`, `zh-TW`, `zh-HK`, `zh-MO`, and full forms like `zh-Hant-TW`, in any letter case with `-` or `_`. Strings follow the script resolved via `Intl.Locale(tag).maximize()`: `zh`, `zh-CN`, and `zh-SG` use Simplified, while `zh-TW`, `zh-HK`, and `zh-MO` use Traditional. Region-dependent typographic defaults follow [clreq §1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script): `CN`, `SG`, and `MY` map to mainland defaults, `TW` to Taiwan, and `HK`/`MO` to Hong Kong; tags without a region follow their script (`zh-Hant` maps to Taiwan, `zh` and `zh-Hans` to the mainland).
 
-Japanese accepts `ja`, `ja-JP`, `ja-Jpan`, and any other `ja` tag (`isJapaneseLanguage(tag)`). Since postext 1.16, Japanese has its own strings and its own typographic region (`japan`) following JLReq (see [Japanese layout](/en/docs/japanese-layout)). Any string table lacking a Japanese entry falls back to English, never Chinese. Helper functions `localeScript(tag)`, `cjkRegionOf(tag)`, `stringsKeyOf(tag)`, and `sameContentLocale(a, b)` expose these rules, and `DOCUMENT_LANGUAGES` lists all languages with built-in strings in their native names (with Ελληνικά and Ἀρχαία ἑλληνικά after the other hyphenation languages, 日本語 between the Chinese entries, and العربية), matching the Sandbox's Document language menu.
+Japanese accepts `ja`, `ja-JP`, `ja-Jpan`, and any other `ja` tag (`isJapaneseLanguage(tag)`). Since postext 1.16, Japanese has its own strings and its own typographic region (`japan`) following JLReq (see [Japanese layout](/en/docs/japanese-layout)). Any string table lacking a Japanese entry falls back to English, never Chinese. Helper functions `localeScript(tag)`, `cjkRegionOf(tag)`, `stringsKeyOf(tag)`, and `sameContentLocale(a, b)` expose these rules, and `DOCUMENT_LANGUAGES` lists all languages with built-in strings in their native names (the Latin-script languages first, then Ελληνικά and Ἀρχαία ἑλληνικά and the Cyrillic ones, 日本語 between the Chinese entries, and العربية), matching the Sandbox's Document language menu.
 
 <table>
   <thead>
@@ -276,6 +307,7 @@ Beyond figure and table labels, `locale` also adapts numbering, cross-references
 - **Japanese** uses the same `{h1}-{n}` numbering and sets captions as 図1-1　題 automatically without extra caption settings. Cross-references format as 第3章, 2.3節, and 12ページ; bibliographies are titled 参考文献; and the index labels symbols and numbers 記号 and 数字, formatting cross-references upright with an arrow (`→夏目漱石` for *see*, and `→夏目漱石、森鷗外も見よ` after page numbers for *see also*).
 - **Arabic** numbers resources with `{h1}-{n}` (شكل 2-3), formats cross-references as الفصل 3, القسم 2-1, and ص 12, titles bibliographies المراجع, and uses انظر / انظر أيضًا, رموز, and أرقام in the index with Arabic commas and semicolons (، ؛).
 - **Greek** formats cross-references as κεφάλαιο 3, ενότητα 2.1, and σ. 12, and uses Βλ., Βλ. επίσης, and Σύμβολα in the index.
+- **Latin-script languages added in postext 1.127** follow their own words too: Polish writes *Rysunek 1.1*, *Tabela 1.1*, rozdział 3, s. 12, and *Zob.* / *Zob. też* in the index; Czech *Obrázek*, *Tabulka*, kapitola 3, and *Viz*; Swedish *Figur*, *Tabell*, kapitel 3, and *Se* / *Se även*; Turkish *Şekil*, *Tablo*, bölüm 3, and *Bkz.*; Hungarian, Estonian, Latvian, and Basque put the number first (3. fejezet, 3. peatükk, 3. nodaļa, 3. kapitulua). Each also names a split table's continuation, a bibliography, the EPUB navigation, exercises, and the SCORM player.
 - **Russian and Cyrillic** languages follow local conventions as well: Russian writes глава 3, раздел 2.1, and с. 12, with См., См. также, and Символы in the index (each Cyrillic language carries its own set). Figure captions open with the abbreviation in Russian (*Рис. 1*), Ukrainian (*Рис.*), Belarusian (*Мал.*), and Bulgarian (*Фиг.*).
 
 For rendering, CJK documents declare their full locale tag on the HTML root (`lang` on `.pt-doc`, preserving tags like `zh-Hant-TW`) and on the 2D canvas (`ctx.lang` in Chrome 136+), ensuring browsers pick the right regional glyph variants for unified Han code points (which differ between Taiwanese and Japanese fonts). Since postext 1.30, all other documents declare their shaping language as well under the default [`bodyText.shapingLanguage: 'document'`](/en/docs/configuration-text#body-text); switching to `'host'` omits `lang` on non-CJK documents and paints canvases in the host page's language. PDF output always sets `/Lang` from `locale`—script and region included—whether or not the PDF is tagged. Right-to-left documents (Arabic, Persian, Urdu, Hebrew, and others) declare their language too, guiding OpenType `locl` glyph forms and font fallback.
@@ -286,6 +318,39 @@ const config: PostextConfig = {
   bodyText: { textAlign: 'justify', hyphenation: { enabled: true } }, // hyphenates in Spanish
 };
 ```
+
+
+### Quotation marks
+
+`typography.quotes` (since postext 1.127) sets the straight quotation marks typed in the text, `"` and `'`, in the marks of a language. It is read as the text is parsed, so the layout, PDF, HTML, EPUB, Word, and JATS outputs all print the same marks, and the source keeps the straight ones.
+
+<table>
+  <thead>
+    <tr><th>Value</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>'keep'</code> (default)</td><td>Quotes print as typed.</td></tr>
+    <tr><td><code>'auto'</code></td><td>The pairs of the document <code>locale</code>, primary for <code>"</code> and secondary for <code>'</code>. A language with no pairs listed keeps its quotes as typed.</td></tr>
+    <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Pairs of the book's own: <code>primary</code> and <code>secondary</code> are <code>[open, close]</code>; <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> for a narrow no-break space, or <code>'nbsp'</code>) is set inside the primary pair.</td></tr>
+  </tbody>
+</table>
+
+An apostrophe between two letters becomes `’` (`don’t`, `l’eau`), and so does one that closes nothing (`the dogs’ bowls`, `’90s`). A space typed inside a French pair (`" bonjour "`) is replaced by the narrow no-break space. Inline code, code blocks, maths, link addresses, and attributes are left alone, and so is a lone `"` between two spaces (`12 " board`). Captions, notes, and table cells follow the same setting.
+
+The pairs `'auto'` uses: English `“…” ‘…’`; English (UK) and Welsh `‘…’ “…”`; German, Czech, Slovak, Slovenian, Icelandic, Estonian, and Lithuanian `„…“ ‚…‘` (German in Switzerland `«…» ‹…›`); Polish `„…” «…»`; Hungarian `„…” »…«`; Romanian `„…” «…»`; Croatian `„…” ‚…’`; French `« … »` with narrow no-break spaces and `“…”`; Spanish, Catalan, Galician, Basque, Italian, and Greek `«…» “…”`; Portuguese `“…” ‘…’` (Portugal `«…» “…”`); Dutch, Afrikaans, Irish, and Turkish `“…” ‘…’`; Swedish and Finnish `”…” ’…’`; Danish `»…« ›…‹`; Norwegian `«…» ‘…’`; Russian, Ukrainian, and Belarusian `«…» „…“`; Chinese `“…” ‘…’` (Traditional `「…」『…』`); Japanese `「…」『…』`.
+
+```ts
+const config: PostextConfig = {
+  locale: 'pl',
+  typography: { quotes: 'auto' }, // "Pan Tadeusz" prints as „Pan Tadeusz”
+};
+
+const custom: PostextConfig = {
+  typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
+};
+```
+
+In the Sandbox, **Quotes** sits in the Composition rules with a preview of the pairs it prints. The composition conventions of Polish, Czech, Slovak, Slovenian, Croatian, and Hungarian set `quotes: 'auto'` (see [Composition conventions](/en/docs/configuration-text#composition-conventions)).
 
 ### Document digits
 
@@ -357,10 +422,11 @@ Postext typesets left-to-right alphabetic scripts, right-to-left scripts, and ho
 - **Japanese** uses the same composer with dedicated rules added in postext 1.16, following the W3C *Requirements for Japanese Text Layout* (JLReq) and JIS X 4051. Any `ja` locale activates the `japan` region, whose `auto` defaults enable JLReq kinsoku levels (small kana and ー never open a line), fullwidth punctuation with pair compression, an em space after ？！, opening brackets placed in the second half of paragraph indents, sesame emphasis marks, 『』 book titles, 1:2:1 furigana spacing, Japanese counters, notes, and reading-order index sorting. Earlier versions fell back to mainland Chinese defaults.
 - **Korean** uses the CJK composer without hyphenation and currently applies mainland Chinese defaults (dedicated KLREQ rules are not yet implemented). Korean text breaks both at word spaces and between syllables.
 - **Greek** hyphenates with monotonic (`el`) or polytonic (`grc`) patterns that keep digraphs and diphthongs intact (`ευ-χα-ρι-στώ`, `δια-δι-κα-σία`). All-caps text—in paragraphs, headings, chips, box titles, running heads, design text, cross-references, labels, and comic lettering—drops tonos, breathings, grave, circumflex, and iota subscript while retaining dialytika (*Καλημέρα* → ΚΑΛΗΜΕΡΑ, *αϋπνία* → ΑΫΠΝΙΑ, *Μοῦσα* → ΜΟΥΣΑ). Citations recognize Greek locators (`σ.`, `σσ.`, `κεφ.`, `εικ.`, `τόμ.`, `σημ.`).
+- **Latin-script languages** hyphenate with their own patterns where a permissive pattern file exists (see [Hyphenation](#hyphenation)), keep their one-letter words with the next word in Polish, Czech, Slovak, Slovenian, and Croatian (and the articles *a* and *az* in Hungarian; see [`wordTies`](/en/docs/configuration-text#body-text)), and set their own [quotation marks](#quotation-marks) on request.
 - **Russian and other Cyrillic languages** (Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh, Kyrgyz, Tatar, Bashkir, Tajik, Mongolian) include dedicated hyphenation patterns and regional editorial conventions: keeping short words, initials, and numbers attached to neighboring words, per-page footnote numbering, standalone table titles, letter numbering and spelled-out numbers, and rising spines. See [Cyrillic layout](/en/docs/cyrillic-layout) for language-by-language details.
 - **Arabic and other right-to-left scripts** (Persian, Urdu, Hebrew, and others) lay out right to left—see [Arabic layout](/en/docs/arabic-layout) for the full picture. The document [`direction`](#text-direction) derives from `locale`, the Unicode Bidirectional Algorithm orders embedded Latin text and numbers, binding and first columns move to the right, and generated numbers adopt regional [digits](#document-digits). Words containing Arabic-script letters are never hyphenated, letter-spaced, or split mid-word, and justified Arabic lines stretch using both word spaces and kashidas. Vowel marks, emphasis, footnotes, and Arabic strings are detailed under [Arabic text](#arabic-text). Persian, Urdu, and Hebrew receive RTL direction, appropriate digits, and whole-word protection, though they do not yet ship with built-in UI/caption strings.
 
-In summary, Postext ships hyphenation patterns for 21 languages (`en-us`, `es`, `fr`, `de`, `it`, `pt`, `ca`, `nl`, monotonic `el`, polytonic `grc`, and the twelve Cyrillic locales `ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `tt`, `ba`, `tg`, `mn`), and built-in resource types and continuation strings for all of those plus Chinese, Japanese, and Arabic. Chinese, Japanese, Korean, and right-to-left languages lay out without hyphenation. Any other language falls back to US English patterns (with a console warning) and English strings—for those documents, set `hyphenation.enabled: false` and supply localized `resourceTypes` and `tableStyle` continuation strings.
+In summary, Postext ships 43 hyphenation pattern sets (`en-us`, `en-gb`, `es`, `fr`, `de`, `it`, `pt`, `ca`, `nl`, monotonic `el`, polytonic `grc`, the twelve Cyrillic locales `ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `tt`, `ba`, `tg`, `mn`, and the Latin-script `pl`, `sk`, `sv`, `da`, `nb`, `nn`, `fi`, `is`, `et`, `lt`, `hr`, `sl`, `sr-latn`, `tr`, `cy`, `ga`, `eu`, `gl`, `af`, `la`), and built-in resource types and continuation strings for all of those plus Czech, Hungarian, Latvian, Romanian, Chinese, Japanese, and Arabic. Chinese, Japanese, Korean, and right-to-left languages lay out without hyphenation. Any other language falls back to US English patterns (with a `hyphenationFallback` warning) and English strings—for those documents, set `hyphenation.enabled: false` and supply localized `resourceTypes` and `tableStyle` continuation strings.
 
 
 ## Arabic text

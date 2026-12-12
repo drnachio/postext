@@ -446,6 +446,21 @@ Arabic and right-to-left traps (postext ≥ 1.15; playbooks F7–F8; configurati
 - **Contents at the end** (فهرس): `:::toc` in the last chapter, under a
   heading with `{toc="false"}`.
 
+Latin-script language traps (postext ≥ 1.127; configuration.md §19d1, §19a5):
+
+- **Detect the language and set `config.locale`** (`pl`, `cs`, `sk`, `hu`, `sv`,
+  `da`, `nb`, `nn`, `fi`, `is`, `et`, `lt`, `lv`, `hr`, `sl`, `sr-Latn`, `ro`,
+  `tr`, `cy`, `ga`, `eu`, `gl`, `af`, `la`, `en-GB`): it picks the patterns,
+  the captions and the ties. Czech, Hungarian, Latvian and Romanian ship no
+  patterns (licences): their text takes the English ones and
+  `postext check` lists `hyphenationFallback`; set hyphenation off for them
+  unless the English breaks pass.
+- **Straight quotes in the source** (`"…"`, `'…'`) become the language's
+  marks with `typography.quotes: 'auto'`; do not rewrite the chapters. A
+  source that already prints „…” keeps its marks with the default `'keep'`.
+- **One-letter words** (Polish w, z; Czech k, v, s) are kept with the next
+  word by `bodyText.wordTies`: drop the no-break spaces a PDF extraction left.
+
 Cyrillic traps (postext ≥ 1.100; configuration.md §19d2):
 
 - **`config.locale`** (`ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `tt`,

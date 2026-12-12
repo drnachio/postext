@@ -212,7 +212,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'overflowTargetUnknown':
     case 'labelStyleUnknown':
       return LayoutGrid;
-    case 'unsupportedHyphenationLocale':
+    case 'hyphenationFallback':
     case 'missingGlyph':
     case 'variableFontDefaultInstance':
     case 'cffEmbeddedWhole':

@@ -95,7 +95,8 @@ export interface ResolvedBodyTextConfig {
   wordTies: CompositionRule;
   wordTiePenalty: number;
   /** The language whose words `wordTies` keeps together: the document's,
-   *  when it is written in Cyrillic. */
+   *  when it is written in Cyrillic or is Polish, Czech, Slovak, Slovenian,
+   *  Croatian or Hungarian. */
   wordTieLanguage?: string;
   avoidRuntsInLists: boolean;
   tightenRunts: boolean;

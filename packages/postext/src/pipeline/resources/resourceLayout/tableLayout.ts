@@ -73,6 +73,9 @@ export interface TableLayoutStyle {
   inlineCode?: ResolvedInlineCodeStyleConfig;
   /** `bodyText.plusUnderline` (#1465): `++text++` in a cell underlines. */
   plusUnderline?: boolean;
+  /** The pairs straight quotes become in a cell (`typography.quotes`,
+   *  #1965). */
+  quotes?: import('../../../types/text/typography.js').ResolvedQuotePairs;
   /** The document's CJK settings, for the annotations of cells
    *  ({@link annotatedSpans}). */
   annotations: AnnotationScope;
@@ -373,7 +376,7 @@ function layoutTableIn(
       const set = isHeader ? header : body;
       const cellWidth = spanWidth(c, colSpan) - cellPaddingPx * 2;
       const parsed = snippetMathSpans(
-        withSnippetInlineCode(parseInlineSnippetSpans(cell.content, { plusUnderline: style.plusUnderline === true }), cell.content, style.inlineCode, style.dpi, fontSizePxOf(set.fontString)),
+        withSnippetInlineCode(parseInlineSnippetSpans(cell.content, { plusUnderline: style.plusUnderline === true, quotes: style.quotes }), cell.content, style.inlineCode, style.dpi, fontSizePxOf(set.fontString)),
         fontSizePxOf(set.fontString), set.lineHeightPx, style.math,
       );
       const spans = annotatedSpans(resolveCellChips(resolveSwatchSpans(resolveRefSpans(

@@ -1,6 +1,8 @@
 import Hypher from 'hypher';
 import { PATTERNS } from './patterns/index.js';
 import { hyphenateCyrillic } from './cyrillic.js';
+import { hyphenateLetterRuns } from './letterRuns.js';
+import { LATIN_PATTERNS } from './patterns/latin/index.js';
 import type { HyphenationLocale, LocaleTag, HyphenationLimits } from '../types.js';
 import { hyphenationLocaleFor, isCyrillicLocale } from './locale.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
@@ -108,7 +110,9 @@ export function hyphenateByDictionary(text: string, locale?: LocaleTag): string 
       // book) is never divided: its letters connect (`measure/rtl/joining.ts`).
       hyphenated = joiningScriptIn(word) ? word
         : isCyrillicLocale(loc) ? hyphenateCyrillic(hyphenator, word, limits.minWordLength ?? DEFAULT_MIN_WORD_LENGTH, limits.leftMin ?? PATTERNS[loc].leftmin, limits.rightMin ?? PATTERNS[loc].rightmin)
-        : loc === 'ca' ? hyphenateCatalan(hyphenator, word, limits.minWordLength ?? MIN_WORD_LENGTH) : hyphenator.hyphenateText(word, (limits.minWordLength ?? DEFAULT_MIN_WORD_LENGTH) - 1);
+        : loc === 'ca' ? hyphenateCatalan(hyphenator, word, limits.minWordLength ?? MIN_WORD_LENGTH)
+        : LETTER_RUN_LOCALES.has(loc) ? hyphenateLetterRuns(hyphenator, word, limits.minWordLength ?? DEFAULT_MIN_WORD_LENGTH, loc === 'sr-latn' ? 'sr' : loc)
+        : hyphenator.hyphenateText(word, (limits.minWordLength ?? DEFAULT_MIN_WORD_LENGTH) - 1);
       // The letters about an apostrophe count against the document's
       // limits, as every other break does. The Catalan patterns see the
       // apostrophe as a letter of its run (`l'o-portunitat`): with limits
@@ -339,7 +343,10 @@ const APOSTROPHE_RE = /['’]/;
 const LETTER_RE = /[\p{L}\p{M}]/u;
 /** Dictionaries whose divisions {@link withoutApostropheBreaks} checks.
  *  Catalan has its own word runs ({@link hyphenateCatalan}). */
-const APOSTROPHE_LOCALES: ReadonlySet<HyphenationLocale> = new Set(['en-us', 'it', 'fr']);
+const APOSTROPHE_LOCALES: ReadonlySet<HyphenationLocale> = new Set(['en-us', 'en-gb', 'it', 'fr']);
+/** The Latin-script dictionaries of #1965 but British English: their word
+ *  runs hold every letter of Unicode ({@link hyphenateLetterRuns}). */
+const LETTER_RUN_LOCALES: ReadonlySet<HyphenationLocale> = new Set((Object.keys(LATIN_PATTERNS) as HyphenationLocale[]).filter((l) => l !== 'en-gb'));
 /** Languages whose apostrophe marks an elision (`dell’acqua`, `jusqu’à`):
  *  the elided word stays with the word it leans on (#835). */
 const ELISION_LOCALES: ReadonlySet<HyphenationLocale> = new Set(['it', 'fr']);
