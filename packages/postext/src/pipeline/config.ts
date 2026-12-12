@@ -1,5 +1,6 @@
 import { fillConfigVariables } from '../conditions/configVariables.js';
 import { audienceOf, hasConditions, resolveConditionsConfig } from '../defaults/structure/conditions.js';
+import { resolveGlossaryConfig } from '../defaults/structure/glossary.js';
 import { resolveDiagramsConfig } from '../defaults/resources/diagrams.js';
 import type { DigitSystem, PostextConfig, ResolvedDieCutsConfig, ResolvedHeadingLevelConfig } from '../types.js';
 import { resolveExerciseStylesConfig, resolveExercisesConfig } from '../defaults/boxes/exercises.js';
@@ -226,6 +227,7 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     ...(config?.markdown?.compat === 'none' ? { markdown: { compat: 'none' as const } } : {}),
     ...(config?.diagrams || config?.diagramThemes?.length ? { diagrams: resolveDiagramsConfig(config.diagrams, config.diagramThemes) } : {}),
     ...(hasConditions(config?.conditions, config?.variables) ? { conditions: resolveConditionsConfig(config?.conditions, config?.variables, config?.locale) } : {}),
+    ...(config?.glossary ? { glossary: resolveGlossaryConfig(config.glossary) } : {}),
     cjk: resolveCjkConfig(config?.cjk, documentLocale),
     ...(config?.locale ? { locale: config.locale } : {}),
     // Only a right-to-left document carries it: a left-to-right one

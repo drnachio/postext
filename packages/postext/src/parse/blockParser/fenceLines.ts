@@ -158,7 +158,7 @@ export function createFenceLines(deps: FenceLinesDeps) {
     // body is kept as written (BibTeX braces, YAML indentation) and never
     // set; an unclosed block runs to the end of the text.
     const refsMatch = trimmed.match(DIRECTIVE_RE);
-    if (refsMatch && refsMatch[1] === 'references') {
+    if (refsMatch && (refsMatch[1] === 'references' || refsMatch[1] === 'terms')) {
       const startIdx = parse.i;
       const body: string[] = [];
       parse.i++;
@@ -169,7 +169,7 @@ export function createFenceLines(deps: FenceLinesDeps) {
         type: 'directive',
         text: '',
         spans: [],
-        directiveName: 'references',
+        directiveName: refsMatch[1] as 'references' | 'terms',
         directiveAttrs: parseDirectiveAttrs(refsMatch[2] ?? ''),
         rawBody: body.join('\n'),
         sourceStart: lineOffsets[startIdx]!,

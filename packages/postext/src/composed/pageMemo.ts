@@ -121,7 +121,7 @@ export function spansReadOutside(spans: readonly InlineSpan[] | undefined): bool
  *  context alone. */
 export function blockMemoisable(b: ContentBlock): boolean {
   if (spansReadOutside(b.spans)) return false;
-  if (b.type === 'directive' && (b.directiveName === 'toc' || b.directiveName === 'index' || b.directiveName === 'strip' || b.comic)) return false;
+  if (b.type === 'directive' && (b.directiveName === 'toc' || b.directiveName === 'index' || b.directiveName === 'glossary' || b.directiveName === 'strip' || b.comic)) return false;
   if (b.toc || b.footnoteDef !== undefined) return false;
   return true;
 }

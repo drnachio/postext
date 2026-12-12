@@ -156,7 +156,7 @@ export function createPageSetup(deps: PageSetupDeps) {
   // The section breaks of GitHub-flavoured Markdown (#1950), as
   // `bodyText.sectionBreak` sets them: an ornament brings its paragraph
   // style into the document's.
-  const parsedBody = sectionBreaksFor(numberTitlesFor(headingMarksFor(dialogueDashFor(tashkilFor(literalBreaksFor(parseMarkdownMemo(markdownBody, codeParseOptions(setup.resolved, content.editing)), setup.resolved), setup.resolved.bodyText.tashkil), setup.resolved.bodyText), setup.resolved), setup.resolved), setup.resolved);
+  const parsedBody = sectionBreaksFor(numberTitlesFor(headingMarksFor(dialogueDashFor(tashkilFor(literalBreaksFor(parseMarkdownMemo(markdownBody, codeParseOptions(setup.resolved, content.editing, content.continuation?.glossary)), setup.resolved), setup.resolved.bodyText.tashkil), setup.resolved.bodyText), setup.resolved), setup.resolved), setup.resolved);
   const breakStyled = withSectionBreakStyle(setup.resolved, parsedBody);
   if (breakStyled !== setup.resolved) {
     setup.resolved = breakStyled;

@@ -1,0 +1,252 @@
+{/* docs/document-format-glossary-it.mdx */}
+
+export const metadata = {
+  title: 'Formato del documento: glossari, abbreviazioni e simboli',
+  sidebarTitle: 'Glossari e abbreviazioni',
+  description: "Termini, abbreviazioni e simboli definiti una sola volta nel Markdown e citati nel testo: la forma estesa al primo uso e quella breve dopo, plurali e maiuscole, link alla voce e gli elenchi che il libro stampa con le pagine in cui ogni voce è usata",
+  lang: 'it',
+  lastUpdated: '2026-12-12',
+  readingTime: '8 min',
+  order: 33,
+  parent: 'document-format',
+  plainSummary: "Questa pagina riguarda i libri che usano parole tecniche e abbreviazioni. Scrivi ogni parola una sola volta, con il suo significato, in un piccolo blocco del testo. Poi, nelle frasi, la citi con un nome breve invece di scriverla per intero. La prima volta che compare si stampa per esteso, per esempio «PDF for Universal Accessibility (PDF/UA)», e dopo solo «PDF/UA». Alla fine del libro un elenco dei termini e uno delle abbreviazioni si stampano da soli, con i numeri delle pagine in cui ciascuno è usato.",
+};
+
+# Formato del documento: glossari, abbreviazioni e simboli
+
+Una tesi scioglie ogni abbreviazione la prima volta che la usa e poi mantiene la forma breve. Un manuale si chiude con il glossario dei suoi termini, un libro di fisica con l’elenco dei suoi simboli e delle sue unità. Gestire tutto a mano vuol dire controllare quale uso viene per primo ogni volta che un capitolo si sposta. In Postext definisci ogni voce una sola volta nel Markdown e la citi con `:gls{id}`: il motore scrive la forma che ogni uso richiede, la collega alla sua voce e stampa gli elenchi con le pagine in cui ogni voce è usata.
+
+Le voci sono contenuto, quindi stanno nel Markdown, non nella configurazione. La configurazione dice soltanto come si leggono i primi usi e come si compongono gli elenchi.
+
+## Definire le voci
+
+Le voci vanno in un blocco `:::terms`, una mappa YAML indicizzata per id. Il blocco non stampa nulla e può stare ovunque, in qualunque capitolo: un uso può venire prima del blocco che lo definisce.
+
+```md
+:::terms
+pdfua:
+  short: PDF/UA
+  long: PDF for Universal Accessibility
+  description: The ISO standard for accessible PDF files.
+kerning:
+  term: kerning
+  description: The space between a pair of letters, adjusted for that pair.
+  seeAlso: tracking
+tracking:
+  term: tracking
+  description: Letter-spacing applied to a whole run of text.
+lambda:
+  symbol: $\lambda$
+  description: Wavelength
+  unit: nm
+:::
+```
+
+Viene letto anche un elenco di voci, ciascuna con il proprio `id` (`- id: pdfua`). Una voce è di uno di tre tipi, stabilito da `kind` o dai campi che contiene:
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Che cosa contiene</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>term</code>, <code>plural</code></td>
+      <td>Una parola o un’espressione (il tipo <code>term</code>) e il suo plurale. Il plurale predefinito è il termine seguito da <code>s</code>; scrivilo per qualsiasi altro plurale.</td>
+    </tr>
+    <tr>
+      <td><code>short</code>, <code>long</code>, <code>shortPlural</code>, <code>longPlural</code></td>
+      <td>Un’abbreviazione (il tipo <code>acronym</code>, stabilito da <code>short</code>): le sue forme breve ed estesa e i loro plurali.</td>
+    </tr>
+    <tr>
+      <td><code>symbol</code>, <code>unit</code></td>
+      <td>Un simbolo (il tipo <code>symbol</code>) in Markdown inline, matematica compresa, e la sua unità.</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>La definizione, in Markdown inline. L’elenco la stampa dopo il lemma.</td>
+    </tr>
+    <tr>
+      <td><code>see</code>, <code>seeAlso</code></td>
+      <td>Altre voci per id, una o un elenco: l’elenco vi rimanda il lettore.</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>La chiave con cui l’elenco ordina la voce, quando il lemma finirebbe nel posto sbagliato (un simbolo, una parola con un prefisso).</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>L’elenco in cui la voce si stampa. Predefinito: <code>abbreviations</code> per un’abbreviazione, <code>symbols</code> per un simbolo, <code>main</code> per un termine. Qualsiasi altro nome crea un elenco a sé.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un id si definisce una sola volta nel libro. Una seconda definizione viene segnalata e vale la prima.
+
+## Citare una voce
+
+```md
+A file that meets :gls{pdfua} is tagged. Every :gls{pdfua} validator reads the tags.
+:Gls{kerning} is set by the font; the :glspl{kerning} of a pair table are its own.
+The wavelength :gls{lambda} is given in nanometres.
+```
+
+Il primo uso di `pdfua` stampa *PDF for Universal Accessibility (PDF/UA)* e il secondo *PDF/UA*. Un termine si stampa così come è scritto, un simbolo come il suo simbolo.
+
+<table>
+  <thead>
+    <tr>
+      <th>Markup</th>
+      <th>Stampa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:gls&#123;id&#125;</code></td>
+      <td>La voce, nella forma che richiede il punto in cui si trova: la forma del primo uso la prima volta, quella breve dopo.</td>
+    </tr>
+    <tr>
+      <td><code>:Gls&#123;id&#125;</code></td>
+      <td>Lo stesso con l’iniziale maiuscola, per l’inizio di una frase.</td>
+    </tr>
+    <tr>
+      <td><code>:glspl&#123;id&#125;</code>, <code>:Glspl&#123;id&#125;</code></td>
+      <td>Il plurale, in minuscolo o con l’iniziale maiuscola.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id short&#125;</code></td>
+      <td>Una sola forma, ovunque si trovi: <code>short</code>, <code>long</code>, <code>full</code> (estesa e breve) o <code>term</code>. Un uso con una forma propria conta comunque come uso.</td>
+    </tr>
+    <tr>
+      <td><code>:gls[the standard]&#123;pdfua&#125;</code></td>
+      <td>Parole tue, collegate alla voce. Non contano come primo uso.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id upper&#125;</code>, <code>lower</code>, <code>plural</code>, <code>nolink</code></td>
+      <td>Maiuscolo o minuscolo, il plurale e nessun link per questo uso.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un uso in un titolo stampa la forma breve, non ha link e non conta come primo uso: così le testatine e l’indice riportano *PDF/UA*, mentre il primo uso nel testo continua a sciogliere l’abbreviazione. Gli usi dentro il codice restano come sono scritti. Un uso con un id che nessuna voce definisce stampa l’id e viene segnalato.
+
+Gli usi vengono risolti prima della lettura del testo, quindi seguono la versione del libro quando il libro ha delle [condizioni](/it/docs/document-format-conditions): un primo uso che l’edizione dello studente esclude passa all’uso successivo che quell’edizione mantiene.
+
+## Stampare gli elenchi
+
+`:::glossary` su una riga a sé stampa un elenco in quel punto. Senza `list` stampa tutti gli elenchi tranne quello dei simboli; `list` indica uno o più elenchi:
+
+```md
+# Glossary
+
+:::glossary
+
+# Abbreviations
+
+:::glossary{list=abbreviations}
+
+# Symbols
+
+:::glossary{list=symbols}
+```
+
+Ogni voce stampa il lemma in grassetto, la forma estesa e la definizione, le pagine in cui è usata e poi le voci a cui rimanda il lettore:
+
+> **kerning** Lo spazio tra una coppia di lettere, regolato per quella coppia, 12, 40–41. *Vedi anche* tracking
+
+Ogni voce è una destinazione di link: gli usi vi puntano, quindi in un PDF, in un EPUB o nel visualizzatore HTML un clic su un primo uso apre la voce. Gli elenchi si ordinano secondo la collazione della lingua del libro, la stessa dell’indice analitico, per `sort` o per lemma; l’elenco dei simboli mantiene l’ordine dei blocchi `:::terms`. Per impostazione predefinita un elenco contiene solo le voci usate nel testo.
+
+## Impostazioni
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    firstUse: { scope: 'book', form: 'long-short', italic: false },
+    link: 'first',
+    onlyUsed: true,
+    lists: { symbols: { sort: 'definition', pages: false } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Chiave</th>
+      <th>Che cosa imposta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>firstUse.scope</code></td>
+      <td>Dove si contano i primi usi: <code>book</code> (una volta nel libro, il predefinito), <code>chapter</code> (di nuovo in ogni capitolo e dopo ogni titolo di livello 1) o <code>none</code> (ogni uso si legge come successivo).</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.form</code></td>
+      <td>Il primo uso di un’abbreviazione: <code>long-short</code> (il predefinito), <code>short-long</code>, <code>long</code> o <code>short</code>.</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.italic</code></td>
+      <td>Il primo uso di un termine in corsivo, come spesso si compone un uso che definisce. Disattivato per impostazione predefinita.</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td>Quali usi rimandano alla loro voce: <code>first</code> (il predefinito, più ogni uso con parole tue), <code>all</code> o <code>none</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onlyUsed</code></td>
+      <td>Un elenco stampa solo le voci usate nel testo. Attivo per impostazione predefinita.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>, <code>pagesSeparator</code></td>
+      <td>Che cosa separa il lemma dalla definizione (uno spazio da mezzo quadratone) e che cosa precede le pagine (<code>, </code>).</td>
+    </tr>
+    <tr>
+      <td><code>boldHeadword</code>, <code>paragraphStyle</code></td>
+      <td>Il lemma in grassetto (attivo per impostazione predefinita) e uno stile di paragrafo del libro per le voci. Se non sono impostati, le voci si compongono nel carattere del testo con le righe successive rientrate sotto il lemma.</td>
+    </tr>
+    <tr>
+      <td><code>lists.&lt;name&gt;</code></td>
+      <td>Per elenco: <code>sort</code> (<code>alphabetical</code> o <code>definition</code>) e <code>pages</code> (disattivato, omette le pagine).</td>
+    </tr>
+  </tbody>
+</table>
+
+I numeri di pagina vengono dallo stesso meccanismo dell’[indice analitico](/it/docs/document-format-notes-references#indice-analitico): ogni uso lascia un segno invisibile e l’elenco legge la pagina su cui cade ogni segno, unendo gli intervalli come li unisce l’indice e con le etichette della numerazione delle pagine del libro.
+
+## Libri di più capitoli
+
+I capitoli di un libro condividono un solo glossario. Le voci di tutti i capitoli sono note fin dal primo, e con l’ambito `book` il primo uso si conta sull’intero libro: un capitolo il cui primo uso è comparso in un capitolo precedente stampa la forma breve. La CLI, la Sandbox e l’API dei bundle concatenano tutto questo per te. Un host che impagina i capitoli uno alla volta passa le voci in `LayoutContinuation.glossary`, che `continuationAfter` riempie; `bookGlossarySeed(chapters)` dà al primo capitolo le voci di tutti i capitoli.
+
+## Avvisi
+
+<table>
+  <thead>
+    <tr>
+      <th>Problema</th>
+      <th>Quando</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>undefinedTerm</code></td>
+      <td>Un uso indica un id che nessuna voce definisce. Si stampa il suo id.</td>
+    </tr>
+    <tr>
+      <td><code>duplicateId</code></td>
+      <td>Un id è definito due volte. Vale la prima definizione.</td>
+    </tr>
+    <tr>
+      <td><code>unreadable</code>, <code>noId</code></td>
+      <td>Un blocco <code>:::terms</code> non è YAML valido, oppure una voce di un elenco non ha id. Vengono esclusi.</td>
+    </tr>
+    <tr>
+      <td><code>seeUnknown</code></td>
+      <td><code>see</code> o <code>seeAlso</code> indica un id che nessuna voce definisce.</td>
+    </tr>
+  </tbody>
+</table>
+
+Gli avvisi compaiono nel pannello Verifiche della Sandbox e in `postext check`, con la posizione nel Markdown.

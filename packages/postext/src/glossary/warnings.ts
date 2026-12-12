@@ -1,0 +1,67 @@
+// Content warnings of a glossary (#1961).
+
+import type { GlossaryCarry, ResolvedGlossaryConfig } from '../types/structure/glossary.js';
+import { applyConditions } from '../conditions/apply.js';
+import type { ResolvedConditionsConfig } from '../types/structure/conditions.js';
+import { DEFAULT_GLOSSARY_CONFIG } from '../defaults/structure/glossary.js';
+import { entriesOfMarkdown, type TermsIssue } from './entries.js';
+import { applyGlossaryUses, hasGlossaryUses } from './uses.js';
+
+/** `undefinedTerm`: a use names no entry (its id prints); `duplicateId`:
+ *  an id defined twice (the first definition counts); `unreadable`: a
+ *  `:::terms` body that is not YAML; `noId`: a listed entry without `id`;
+ *  `seeUnknown`: `see` or `seeAlso` names no entry. */
+export type GlossaryWarningProblem = 'undefinedTerm' | 'duplicateId' | 'unreadable' | 'noId' | 'seeUnknown';
+
+export interface GlossaryWarning {
+  kind: 'glossary';
+  problem: GlossaryWarningProblem;
+  id?: string;
+  target?: string;
+  message?: string;
+  sourceStart?: number;
+  sourceEnd?: number;
+}
+
+const NO_CONDITIONS = { axes: {}, values: { output: 'pdf' }, variables: {} };
+const TERMS_PROBLEM: Record<TermsIssue['problem'], GlossaryWarningProblem> = { unreadable: 'unreadable', duplicate: 'duplicateId', noId: 'noId' };
+
+/** The warnings of a document's `:::terms` blocks and uses. `offset`:
+ *  where the body begins in the document. */
+export function glossaryWarnings(body: string, conditions: ResolvedConditionsConfig | undefined, glossary: ResolvedGlossaryConfig | undefined, carry: GlossaryCarry | undefined, offset = 0): GlossaryWarning[] {
+  const out: GlossaryWarning[] = [];
+  if (body.includes('terms')) {
+    const issues: TermsIssue[] = [];
+    const own = entriesOfMarkdown(body, issues);
+    const before = new Set((carry?.entries ?? []).map((e) => e.id));
+    for (const issue of issues) {
+      out.push({ kind: 'glossary', problem: TERMS_PROBLEM[issue.problem], ...(issue.id ? { id: issue.id } : {}), ...(issue.message ? { message: issue.message } : {}), sourceStart: issue.sourceStart + offset, sourceEnd: issue.sourceEnd + offset });
+    }
+    // An id another chapter defined first (the host's seed holds every
+    // chapter's, this one's included: only a different definition counts).
+    for (const e of own) {
+      const earlier = carry?.entries?.find((c) => c.id === e.id);
+      if (before.has(e.id) && earlier && JSON.stringify(earlier) !== JSON.stringify(e)) out.push({ kind: 'glossary', problem: 'duplicateId', id: e.id });
+    }
+  }
+  if (!hasGlossaryUses(body)) return out;
+  const applied = applyConditions(body, conditions ?? NO_CONDITIONS);
+  const text = applied?.text ?? body;
+  const uses = applyGlossaryUses(text, { config: glossary ?? DEFAULT_GLOSSARY_CONFIG, ...(carry ? { carry } : {}) });
+  for (const issue of uses?.issues ?? []) {
+    const start = applied ? applied.toOriginal(issue.sourceStart) : issue.sourceStart;
+    const end = applied ? applied.toOriginal(issue.sourceEnd) : issue.sourceEnd;
+    out.push({ kind: 'glossary', problem: 'undefinedTerm', id: issue.id, sourceStart: start + offset, sourceEnd: end + offset });
+  }
+  return out;
+}
+
+export function glossaryWarningText(w: Omit<GlossaryWarning, 'kind'>): string {
+  switch (w.problem) {
+    case 'undefinedTerm': return `The glossary use ":gls{${w.id}}" names no entry: its id prints as written. Define "${w.id}" in a :::terms block of the book, or correct the id`;
+    case 'duplicateId': return `The glossary entry "${w.id}" is defined twice: the first definition counts. Give one of them another id`;
+    case 'unreadable': return `A :::terms block could not be read (${w.message ?? 'not YAML'}): its entries are left out. Write one entry per id, as "id:" followed by its indented fields`;
+    case 'noId': return 'An entry of a :::terms list has no "id": it is left out. Give it an id, or write the entries as a map keyed by id';
+    case 'seeUnknown': return `The glossary entry "${w.id}" sends the reader to "${w.target}", which no entry defines: the reference is left out`;
+  }
+}

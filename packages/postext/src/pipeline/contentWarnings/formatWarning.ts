@@ -1,5 +1,6 @@
 // A one-line English message for any build, configuration, content or
 // render warning (#1276: split out of contentWarnings.ts).
+import { glossaryWarningText } from '../../glossary/warnings.js';
 import { isGenericFamily } from '../../fonts/faces.js';
 import { MAX_PIN_PAGE_OFFSET } from '../../defaults/layout.js';
 import type { LayoutWarning, ContentWarning, ConfigWarning, RenderWarning } from '../../vdt.js';
@@ -417,13 +418,10 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'pictureBelowPrintSize':
       text = `The picture "${w.resourceId}" is set at ${Math.round(w.scale * 100)} % of its print size: its column is ${w.widthPx} px wide, the picture ${w.printWidthPx} px at its resolution, the text block ${w.pageWidthPx} px. A picture in the flow is never wider than its column, and the default page has two. Span the page (placement.span: 'page'), set the page in one column (layout.layoutType: 'single'), or give the picture a higher resolution if this size is the one you want`;
       break;
-    case 'diagram':
-      text = diagramWarningText(w);
-      break;
-    case 'math':
-      text = mathWarningText(w);
-      break;
+    case 'diagram': text = diagramWarningText(w); break;
+    case 'math': text = mathWarningText(w); break;
     case 'condition': text = conditionWarningText(w); break;
+    case 'glossary': text = glossaryWarningText(w); break;
     case 'emptyCaption':
       text = `The resource "${w.resourceId}" has no caption, so its caption line prints "${w.label}" alone — write its caption, or leave it as a numbered label if that is meant`;
       break;

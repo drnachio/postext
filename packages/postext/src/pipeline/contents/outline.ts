@@ -28,7 +28,7 @@ export function hasTocDirective(blocks: readonly ContentBlock[]): boolean {
 
 /** Whether the parsed content holds a `:::index` directive. */
 export function hasIndexDirective(blocks: readonly ContentBlock[]): boolean {
-  return blocks.some((b) => b.type === 'directive' && b.directiveName === 'index');
+  return blocks.some((b) => b.type === 'directive' && (b.directiveName === 'index' || b.directiveName === 'glossary'));
 }
 
 /** The outline entries of a block's index marks. */

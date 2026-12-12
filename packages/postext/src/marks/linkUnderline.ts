@@ -32,7 +32,7 @@ type BlockLike = Parameters<typeof segmentPositions>[1];
 export function styledLinkOf(seg: VDTLineSegment): string | undefined {
   const href = seg.href;
   if (href === undefined || seg.refResourceId !== undefined || seg.pageLink !== undefined) return undefined;
-  return href.startsWith(`#${BIBLIOGRAPHY_ANCHOR_PREFIX}`) ? undefined : href;
+  return href.startsWith(`#${BIBLIOGRAPHY_ANCHOR_PREFIX}`) || href.startsWith("#gls-") ? undefined : href;
 }
 
 /** The underlines of a line's links, relative to it; empty when it holds

@@ -1,4 +1,5 @@
 import type { ConditionWarningProblem } from '../../conditions/warnings.js';
+import type { GlossaryWarningProblem } from '../../glossary/warnings.js';
 // Content warnings about the source: unknown ids and names, unreadable
 // blocks, exercises and the fences of composed pages and modules.
 
@@ -37,6 +38,8 @@ export type SourceWarning =
    *  or a note call whose target this version leaves out). `text` is the
    *  condition as written; `name` the variable, variant or id. */
   | { kind: 'condition'; problem: ConditionWarningProblem; axis?: string; value?: string; name?: string; text?: string }
+  /** A glossary's entries or uses (#1961): see `GlossaryWarningProblem`. */
+  | { kind: 'glossary'; problem: GlossaryWarningProblem; id?: string; target?: string; message?: string }
   /** An identifier (`{#id}`, `:anchor{#id}`) set more than once in the
    *  document: references reach its first setting only (#261). */
   | { kind: 'duplicateAnchor'; anchorId: string }

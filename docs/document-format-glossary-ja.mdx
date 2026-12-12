@@ -1,0 +1,252 @@
+{/* docs/document-format-glossary-ja.mdx */}
+
+export const metadata = {
+  title: '文書形式：用語集・略語・記号',
+  sidebarTitle: '用語集と略語',
+  description: 'Markdownで一度だけ定義して本文から引く用語・略語・記号：初出は正式名称、以降は略称にする書き分け、複数形と大文字始まり、項目へのリンク、各項目の使用ページを添えて本に載せる一覧',
+  lang: 'ja',
+  lastUpdated: '2026-12-12',
+  readingTime: '9分',
+  order: 33,
+  parent: 'document-format',
+  plainSummary: "このページは、専門用語や略語を多く使う本を扱います。それぞれの語は、意味とともに本文中の小さなブロックに一度だけ書きます。文の中では、語を書き出す代わりに短い名前で呼び出します。初めて出てくるときは「PDF for Universal Accessibility (PDF/UA)」のように正式名称で印字され、その後は「PDF/UA」だけになります。本の終わりには用語の一覧と略語の一覧が自動で組まれ、それぞれが使われたページ番号が添えられます。",
+};
+
+# 文書形式：用語集・略語・記号
+
+学位論文では、略語を初めて使うときに正式名称を書き、以降は略称で通します。マニュアルの巻末には用語集が、物理の本には記号と単位の一覧が付きます。これを手作業で管理すると、章を動かすたびにどこが初出かを確かめ直すことになります。Postextでは、各項目をMarkdownで一度だけ定義し、`:gls{id}`で引きます。エンジンが使用箇所ごとに必要な形を書き出し、項目へリンクし、各項目が使われたページを添えた一覧を組みます。
+
+項目はコンテンツなので、設定ではなくMarkdownに書きます。設定で決めるのは、初出の書き方と一覧の組み方だけです。
+
+## 項目の定義
+
+項目は`:::terms`ブロックに書きます。これはidをキーとするYAMLのマップです。ブロック自体は何も印字せず、どの章のどこに置いてもかまいません。項目を定義するブロックより前で使ってもかまいません。
+
+```md
+:::terms
+pdfua:
+  short: PDF/UA
+  long: PDF for Universal Accessibility
+  description: The ISO standard for accessible PDF files.
+kerning:
+  term: kerning
+  description: The space between a pair of letters, adjusted for that pair.
+  seeAlso: tracking
+tracking:
+  term: tracking
+  description: Letter-spacing applied to a whole run of text.
+lambda:
+  symbol: $\lambda$
+  description: Wavelength
+  unit: nm
+:::
+```
+
+各項目に`id`を持たせたリスト（`- id: pdfua`）も読み込めます。項目には3つの種類があり、`kind`で指定するか、持っているフィールドから判断されます。
+
+<table>
+  <thead>
+    <tr>
+      <th>フィールド</th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>term</code>、<code>plural</code></td>
+      <td>語や句（種類は<code>term</code>）とその複数形。複数形の既定は語の後ろに<code>s</code>を付けた形です。それ以外の複数形は書いて指定します。</td>
+    </tr>
+    <tr>
+      <td><code>short</code>、<code>long</code>、<code>shortPlural</code>、<code>longPlural</code></td>
+      <td>略語（種類は<code>acronym</code>。<code>short</code>があればこの種類になります）の略称と正式名称、およびそれぞれの複数形。</td>
+    </tr>
+    <tr>
+      <td><code>symbol</code>、<code>unit</code></td>
+      <td>記号（種類は<code>symbol</code>）とその単位。記号は数式を含むインラインのMarkdownで書きます。</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>定義。インラインのMarkdownで書きます。一覧では見出し語の後に印字されます。</td>
+    </tr>
+    <tr>
+      <td><code>see</code>、<code>seeAlso</code></td>
+      <td>ほかの項目のid。1つでもリストでもかまいません。一覧はそれらの項目を参照先として示します。</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>一覧で項目を並べるときのキー。見出し語のままでは並ぶ位置がずれる場合（記号、接頭辞の付いた語など）に使います。</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>項目を載せる一覧。既定は、略語なら<code>abbreviations</code>、記号なら<code>symbols</code>、用語なら<code>main</code>です。ほかの名前を付けると、その名前の一覧が新しくできます。</td>
+    </tr>
+  </tbody>
+</table>
+
+idは本全体で一度だけ定義します。2回目の定義は報告され、最初の定義が有効になります。
+
+## 項目の引用
+
+```md
+A file that meets :gls{pdfua} is tagged. Every :gls{pdfua} validator reads the tags.
+:Gls{kerning} is set by the font; the :glspl{kerning} of a pair table are its own.
+The wavelength :gls{lambda} is given in nanometres.
+```
+
+`pdfua`の1回目は*PDF for Universal Accessibility (PDF/UA)*、2回目は*PDF/UA*と印字されます。用語は書かれたとおりに、記号はその記号として印字されます。
+
+<table>
+  <thead>
+    <tr>
+      <th>記法</th>
+      <th>印字されるもの</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:gls&#123;id&#125;</code></td>
+      <td>その位置にふさわしい形の項目。初回は初出の形、以降は略称です。</td>
+    </tr>
+    <tr>
+      <td><code>:Gls&#123;id&#125;</code></td>
+      <td>同じものを大文字始まりで。文頭に使います。</td>
+    </tr>
+    <tr>
+      <td><code>:glspl&#123;id&#125;</code>、<code>:Glspl&#123;id&#125;</code></td>
+      <td>複数形。小文字始まり、または大文字始まり。</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id short&#125;</code></td>
+      <td>位置にかかわらず決まった1つの形：<code>short</code>、<code>long</code>、<code>full</code>（正式名称と略称）、<code>term</code>のいずれか。形を指定した使用も1回の使用として数えます。</td>
+    </tr>
+    <tr>
+      <td><code>:gls[the standard]&#123;pdfua&#125;</code></td>
+      <td>自分で書いた文言を項目にリンクします。初出には数えません。</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id upper&#125;</code>、<code>lower</code>、<code>plural</code>、<code>nolink</code></td>
+      <td>この使用箇所だけ、大文字、小文字、複数形、リンクなしにします。</td>
+    </tr>
+  </tbody>
+</table>
+
+見出しの中の使用は略称で印字され、リンクを持たず、初出にも数えません。そのため柱と目次は*PDF/UA*となり、本文の初出ではきちんと正式名称が書き出されます。コードの中の使用は書かれたまま残ります。どの項目も定義していないidを使うと、そのidが印字され、報告されます。
+
+使用箇所は本文を読み込む前に書き出されるので、本に[条件](/ja/docs/document-format-conditions)がある場合は本の版に従います。生徒用の版で省かれる初出は、その版に残る次の使用箇所に移ります。
+
+## 一覧の出力
+
+単独の行に`:::glossary`と書くと、その位置に一覧が組まれます。`list`を指定しなければ記号以外のすべての一覧を、`list`を指定すればその1つまたは複数の一覧を出力します。
+
+```md
+# Glossary
+
+:::glossary
+
+# Abbreviations
+
+:::glossary{list=abbreviations}
+
+# Symbols
+
+:::glossary{list=symbols}
+```
+
+各項目は、太字の見出し語、正式名称と定義、使われたページ、参照先の項目の順に印字されます。
+
+> **kerning**　1組の文字の間隔で、その組み合わせごとに調整するもの、12, 40–41。*関連項目* tracking
+
+各項目はリンク先になります。使用箇所から項目へリンクが張られるので、PDF、EPUB、HTMLビューアーでは初出をクリックすると項目が開きます。一覧は、索引と同じく本の言語の照合順序に従い、`sort`または見出し語で並べられます。記号の一覧は`:::terms`ブロックに書かれた順を保ちます。既定では、一覧には本文で使われた項目だけが載ります。
+
+## 設定
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    firstUse: { scope: 'book', form: 'long-short', italic: false },
+    link: 'first',
+    onlyUsed: true,
+    lists: { symbols: { sort: 'definition', pages: false } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>設定する内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>firstUse.scope</code></td>
+      <td>初出を数える範囲：<code>book</code>（本全体で1回。既定）、<code>chapter</code>（章ごと、およびレベル1の見出しごとに数え直す）、<code>none</code>（すべての使用を2回目以降として扱う）。</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.form</code></td>
+      <td>略語の初出の形：<code>long-short</code>（既定）、<code>short-long</code>、<code>long</code>、<code>short</code>。</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.italic</code></td>
+      <td>用語の初出をイタリックにします。定義を示す使用でよく見られる組み方です。既定はオフです。</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td>どの使用箇所を項目へリンクするか：<code>first</code>（既定。自分で書いた文言を伴う使用もすべて含む）、<code>all</code>、<code>none</code>。</td>
+    </tr>
+    <tr>
+      <td><code>onlyUsed</code></td>
+      <td>一覧に本文で使われた項目だけを載せます。既定はオンです。</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>、<code>pagesSeparator</code></td>
+      <td>見出し語と定義の間に入れるもの（二分アキ）と、ページ番号の前に入れるもの（<code>, </code>）。</td>
+    </tr>
+    <tr>
+      <td><code>boldHeadword</code>、<code>paragraphStyle</code></td>
+      <td>見出し語を太字にするか（既定はオン）と、項目に使う本の段落スタイル。未設定の場合、項目は本文の書体で組まれ、2行目以降は見出し語の下にぶら下げて組まれます。</td>
+    </tr>
+    <tr>
+      <td><code>lists.&lt;name&gt;</code></td>
+      <td>一覧ごとの設定：<code>sort</code>（<code>alphabetical</code>または<code>definition</code>）と<code>pages</code>（オフにするとページ番号を省きます）。</td>
+    </tr>
+  </tbody>
+</table>
+
+ページ番号は[巻末索引](/ja/docs/document-format-notes-references#索引)と同じ仕組みで求めます。使用箇所ごとに見えないマークが残り、一覧は各マークが載ったページを読み取ります。範囲は索引と同じようにまとめられ、表記は本のノンブルの付け方に従います。
+
+## 複数の章からなる本
+
+本の各章は1つの用語集を共有します。どの章の項目も最初の章の時点でわかっており、範囲が`book`の場合、初出は本全体を通して数えられます。初出が前の章で済んでいる章では略称が印字されます。CLI、Sandbox、バンドルAPIはこの受け渡しを自動で行います。章を1つずつレイアウトするホストは、`continuationAfter`が埋める`LayoutContinuation.glossary`で項目を引き継ぎます。`bookGlossarySeed(chapters)`を使うと、最初の章にすべての章の項目を渡せます。
+
+## 警告
+
+<table>
+  <thead>
+    <tr>
+      <th>問題</th>
+      <th>発生する場合</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>undefinedTerm</code></td>
+      <td>使用箇所が、どの項目も定義していないidを指しています。そのidが印字されます。</td>
+    </tr>
+    <tr>
+      <td><code>duplicateId</code></td>
+      <td>同じidが2回定義されています。最初の定義が有効です。</td>
+    </tr>
+    <tr>
+      <td><code>unreadable</code>、<code>noId</code></td>
+      <td><code>:::terms</code>ブロックがYAMLとして読めないか、リストの項目にidがありません。それらは省かれます。</td>
+    </tr>
+    <tr>
+      <td><code>seeUnknown</code></td>
+      <td><code>see</code>または<code>seeAlso</code>が、どの項目も定義していないidを指しています。</td>
+    </tr>
+  </tbody>
+</table>
+
+警告は、Markdown上の位置とともに、Sandboxの**検査**パネルと`postext check`に表示されます。

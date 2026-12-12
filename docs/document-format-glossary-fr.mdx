@@ -1,0 +1,252 @@
+{/* docs/document-format-glossary-fr.mdx */}
+
+export const metadata = {
+  title: 'Format du document : glossaires, abréviations et symboles',
+  sidebarTitle: 'Glossaires et abréviations',
+  description: "Termes, abréviations et symboles définis une seule fois dans le Markdown et cités dans le texte : la forme longue au premier emploi et la forme courte ensuite, pluriels et majuscules, liens vers l’entrée, et les listes que le livre imprime avec les pages où chaque entrée est employée",
+  lang: 'fr',
+  lastUpdated: '2026-12-12',
+  readingTime: '8 min',
+  order: 33,
+  parent: 'document-format',
+  plainSummary: "Cette page concerne les livres qui emploient des mots techniques et des abréviations. Vous écrivez chaque mot une seule fois, avec son sens, dans un petit bloc du texte. Ensuite, dans les phrases, vous le citez par un nom court au lieu de l’écrire en entier. La première fois qu’il apparaît, il s’imprime en entier, par exemple « PDF for Universal Accessibility (PDF/UA) », et ensuite seulement « PDF/UA ». À la fin du livre, une liste des termes et une liste des abréviations s’impriment d’elles-mêmes, avec les numéros des pages où chacun est employé.",
+};
+
+# Format du document : glossaires, abréviations et symboles
+
+Une thèse développe chaque abréviation la première fois qu’elle l’emploie et garde ensuite la forme courte. Un manuel se termine par le glossaire de ses termes, un livre de physique par la liste de ses symboles et de ses unités. Tenir tout cela à la main oblige à vérifier quel emploi vient en premier chaque fois qu’un chapitre change de place. Dans Postext, vous définissez chaque entrée une seule fois dans le Markdown et vous la citez avec `:gls{id}` : le moteur écrit la forme qu’appelle chaque emploi, la relie à son entrée et imprime les listes avec les pages où chaque entrée est employée.
+
+Les entrées relèvent du contenu : elles vivent donc dans le Markdown, pas dans la configuration. La configuration dit seulement comment se lisent les premiers emplois et comment se composent les listes.
+
+## Définir les entrées
+
+Les entrées se placent dans un bloc `:::terms`, une table YAML indexée par id. Le bloc n’imprime rien et peut se trouver n’importe où, dans n’importe quel chapitre : un emploi peut précéder le bloc qui le définit.
+
+```md
+:::terms
+pdfua:
+  short: PDF/UA
+  long: PDF for Universal Accessibility
+  description: The ISO standard for accessible PDF files.
+kerning:
+  term: kerning
+  description: The space between a pair of letters, adjusted for that pair.
+  seeAlso: tracking
+tracking:
+  term: tracking
+  description: Letter-spacing applied to a whole run of text.
+lambda:
+  symbol: $\lambda$
+  description: Wavelength
+  unit: nm
+:::
+```
+
+Une liste d’entrées portant chacune un `id` est lue aussi (`- id: pdfua`). Une entrée appartient à l’une de trois sortes, fixée par `kind` ou par les champs qu’elle contient :
+
+<table>
+  <thead>
+    <tr>
+      <th>Champ</th>
+      <th>Contenu</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>term</code>, <code>plural</code></td>
+      <td>Un mot ou une locution (la sorte <code>term</code>) et son pluriel. Par défaut, le pluriel est le terme suivi d’un <code>s</code> ; écrivez-le pour tout autre pluriel.</td>
+    </tr>
+    <tr>
+      <td><code>short</code>, <code>long</code>, <code>shortPlural</code>, <code>longPlural</code></td>
+      <td>Une abréviation (la sorte <code>acronym</code>, fixée par <code>short</code>) : ses formes courte et longue et leurs pluriels.</td>
+    </tr>
+    <tr>
+      <td><code>symbol</code>, <code>unit</code></td>
+      <td>Un symbole (la sorte <code>symbol</code>) en Markdown en ligne, maths comprises, et son unité.</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>La définition, en Markdown en ligne. La liste l’imprime après l’entrée.</td>
+    </tr>
+    <tr>
+      <td><code>see</code>, <code>seeAlso</code></td>
+      <td>D’autres entrées par leur id, une seule ou une liste : la liste y renvoie le lecteur.</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>La clé de tri de l’entrée dans la liste, quand son mot d’entrée se classerait au mauvais endroit (un symbole, un mot à préfixe).</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>La liste où l’entrée s’imprime. Par défaut : <code>abbreviations</code> pour une abréviation, <code>symbols</code> pour un symbole, <code>main</code> pour un terme. Tout autre nom crée une liste à part.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un id se définit une seule fois dans le livre. Une seconde définition est signalée, et c’est la première qui compte.
+
+## Citer une entrée
+
+```md
+A file that meets :gls{pdfua} is tagged. Every :gls{pdfua} validator reads the tags.
+:Gls{kerning} is set by the font; the :glspl{kerning} of a pair table are its own.
+The wavelength :gls{lambda} is given in nanometres.
+```
+
+Le premier emploi de `pdfua` imprime *PDF for Universal Accessibility (PDF/UA)* et le second *PDF/UA*. Un terme s’imprime tel qu’il est écrit, un symbole sous la forme de son symbole.
+
+<table>
+  <thead>
+    <tr>
+      <th>Balisage</th>
+      <th>Imprime</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:gls&#123;id&#125;</code></td>
+      <td>L’entrée, sous la forme qu’appelle sa place : la forme du premier emploi la première fois, la forme courte ensuite.</td>
+    </tr>
+    <tr>
+      <td><code>:Gls&#123;id&#125;</code></td>
+      <td>La même chose avec une majuscule, pour un début de phrase.</td>
+    </tr>
+    <tr>
+      <td><code>:glspl&#123;id&#125;</code>, <code>:Glspl&#123;id&#125;</code></td>
+      <td>Le pluriel, en minuscule ou avec une majuscule.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id short&#125;</code></td>
+      <td>Une seule forme, quelle que soit la place : <code>short</code>, <code>long</code>, <code>full</code> (longue et courte) ou <code>term</code>. Un emploi qui impose sa forme compte quand même comme emploi.</td>
+    </tr>
+    <tr>
+      <td><code>:gls[the standard]&#123;pdfua&#125;</code></td>
+      <td>Vos propres mots, reliés à l’entrée. Ils ne comptent pas comme premier emploi.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id upper&#125;</code>, <code>lower</code>, <code>plural</code>, <code>nolink</code></td>
+      <td>Majuscules ou minuscules, le pluriel, et aucun lien pour cet emploi.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un emploi dans un titre imprime la forme courte, ne porte pas de lien et ne compte pas comme premier emploi : les titres courants et la table des matières affichent *PDF/UA*, tandis que le premier emploi dans le texte développe toujours l’abréviation. Les emplois placés dans du code restent tels quels. Un emploi dont aucune entrée ne définit l’id imprime l’id et est signalé.
+
+Les emplois sont résolus avant la lecture du texte : ils suivent donc la version du livre quand celui-ci a des [conditions](/fr/docs/document-format-conditions). Un premier emploi que l’édition de l’élève écarte passe à l’emploi suivant que cette édition conserve.
+
+## Imprimer les listes
+
+`:::glossary`, sur une ligne isolée, imprime une liste à cet endroit. Sans `list`, il imprime toutes les listes sauf celle des symboles ; `list` nomme une ou plusieurs listes :
+
+```md
+# Glossary
+
+:::glossary
+
+# Abbreviations
+
+:::glossary{list=abbreviations}
+
+# Symbols
+
+:::glossary{list=symbols}
+```
+
+Chaque entrée imprime son mot d’entrée en gras, sa forme longue et sa définition, les pages où elle est employée, puis les entrées vers lesquelles elle renvoie :
+
+> **kerning** L’espace entre deux lettres, ajusté pour cette paire, 12, 40–41. *Voir aussi* tracking
+
+Chaque entrée est une cible de lien : les emplois pointent vers elle, si bien que dans un PDF, un EPUB ou la visionneuse HTML, un clic sur un premier emploi ouvre l’entrée. Les listes se trient selon la collation de la langue du livre, celle qu’utilise l’index, par `sort` ou par le mot d’entrée ; la liste des symboles garde l’ordre donné par les blocs `:::terms`. Par défaut, une liste ne contient que les entrées employées dans le texte.
+
+## Réglages
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    firstUse: { scope: 'book', form: 'long-short', italic: false },
+    link: 'first',
+    onlyUsed: true,
+    lists: { symbols: { sort: 'definition', pages: false } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Clé</th>
+      <th>Ce qu’elle règle</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>firstUse.scope</code></td>
+      <td>Où se comptent les premiers emplois : <code>book</code> (une fois dans le livre, par défaut), <code>chapter</code> (de nouveau dans chaque chapitre et après chaque titre de niveau 1) ou <code>none</code> (chaque emploi se lit comme un emploi ultérieur).</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.form</code></td>
+      <td>Le premier emploi d’une abréviation : <code>long-short</code> (par défaut), <code>short-long</code>, <code>long</code> ou <code>short</code>.</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.italic</code></td>
+      <td>Le premier emploi d’un terme en italique, comme on compose souvent un emploi qui définit. Désactivé par défaut.</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td>Les emplois reliés à leur entrée : <code>first</code> (par défaut, plus tout emploi rédigé avec vos propres mots), <code>all</code> ou <code>none</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onlyUsed</code></td>
+      <td>Une liste n’imprime que les entrées employées dans le texte. Activé par défaut.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>, <code>pagesSeparator</code></td>
+      <td>Ce qui sépare le mot d’entrée de la définition (un demi-cadratin) et ce qui précède les pages (<code>, </code>).</td>
+    </tr>
+    <tr>
+      <td><code>boldHeadword</code>, <code>paragraphStyle</code></td>
+      <td>Le mot d’entrée en gras (activé par défaut), et un style de paragraphe du livre pour les entrées. Sans réglage, les entrées se composent dans le caractère du texte courant, les lignes suivantes en retrait sous le mot d’entrée.</td>
+    </tr>
+    <tr>
+      <td><code>lists.&lt;name&gt;</code></td>
+      <td>Par liste : <code>sort</code> (<code>alphabetical</code> ou <code>definition</code>) et <code>pages</code> (désactivé, il omet les pages).</td>
+    </tr>
+  </tbody>
+</table>
+
+Les numéros de page viennent du même mécanisme que l’[index](/fr/docs/document-format-notes-references#index) : chaque emploi laisse une marque invisible, et la liste lit la page où tombe chaque marque, en fusionnant les plages comme le fait l’index et avec les libellés de la pagination du livre.
+
+## Livres de plusieurs chapitres
+
+Les chapitres d’un livre partagent un seul glossaire. Les entrées de tous les chapitres sont connues dès le premier, et avec la portée `book` le premier emploi se compte sur tout le livre : un chapitre dont le premier emploi est venu dans un chapitre antérieur imprime la forme courte. La CLI, le Sandbox et l’API des bundles enchaînent cela pour vous. Un hôte qui met en page les chapitres un par un transmet les entrées dans `LayoutContinuation.glossary`, que remplit `continuationAfter` ; `bookGlossarySeed(chapters)` donne au premier chapitre les entrées de tous les chapitres.
+
+## Avertissements
+
+<table>
+  <thead>
+    <tr>
+      <th>Problème</th>
+      <th>Quand</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>undefinedTerm</code></td>
+      <td>Un emploi nomme un id qu’aucune entrée ne définit. Son id s’imprime.</td>
+    </tr>
+    <tr>
+      <td><code>duplicateId</code></td>
+      <td>Un id est défini deux fois. La première définition compte.</td>
+    </tr>
+    <tr>
+      <td><code>unreadable</code>, <code>noId</code></td>
+      <td>Un bloc <code>:::terms</code> n’est pas du YAML valide, ou une entrée d’une liste n’a pas d’id. Ils sont écartés.</td>
+    </tr>
+    <tr>
+      <td><code>seeUnknown</code></td>
+      <td><code>see</code> ou <code>seeAlso</code> nomme un id qu’aucune entrée ne définit.</td>
+    </tr>
+  </tbody>
+</table>
+
+Les avertissements apparaissent dans le panneau Vérifications du Sandbox et dans `postext check`, avec leur position dans le Markdown.

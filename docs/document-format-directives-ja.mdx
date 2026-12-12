@@ -19,7 +19,7 @@ export const metadata = {
 
 ## ディレクティブ
 
-ディレクティブは、単独の行に`:::name`または`:::name{attrs}`と記述するブロック単位の制御命令です。多くは版面に出力されない裏方の制御（改頁・アキ・ノンブルなど）を担いますが、`:::toc`・`:::index`・`:::bibliography`は記述した位置に動的な一覧を組み上げます。
+ディレクティブは、単独の行に`:::name`または`:::name{attrs}`と記述するブロック単位の制御命令です。多くは版面に出力されない裏方の制御（改頁・アキ・ノンブルなど）を担いますが、`:::toc`・`:::index`・`:::bibliography`・`:::glossary`は記述した位置に動的な一覧を組み上げます。
 
 <table>
   <thead>
@@ -74,6 +74,10 @@ export const metadata = {
       <td>引用した文献の一覧を現在の引用スタイルで組みます。<code>title</code>で見出しを、<code>scope</code>で収録範囲を変更できます。<a href="/ja/docs/document-format-notes-references#参考文献の一覧">参考文献の一覧</a>を参照してください。</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>用語の一覧をここに組みます。本文で使われた項目を、使われたページとともに載せます。<code>list</code>で出力する一覧（<code>abbreviations</code>、<code>symbols</code>…）を指定します。項目は<code>:::terms</code>ブロックに書き、このブロックは何も印字しません。<a href="/ja/docs/document-format-glossary">用語集・略語・記号</a>を参照してください。</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>独立した漫画ページを定義します。<code>::panel</code>でコマを割り、台本の行でセリフや描き文字を写植します。<a href="#漫画">漫画</a>を参照してください。</td>
     </tr>
@@ -90,7 +94,7 @@ export const metadata = {
 
 属性値は二重引用符（<code>"…"</code>）、一重引用符（<code>'…'</code>）、または引用符なし（<code>startAt=17</code>）で書けます。<code>=</code>を省いてキー名だけを書くと、空の値を持つ真偽フラグとして扱われます。
 
-現在、Postextが1行のディレクティブとして認識するのは`pagebreak`、`numbering`、`columnbreak`、`space`、`toc`、`index`、`bibliography`の7種です（フェンスで囲むブロックとしては`references`、`verse`、`page`、`strip`、`figure`）。これ以外の`:::name`行で後述のコンテナーにも該当しないものは通常の段落として処理され、Sandboxに**不明なディレクティブ**の警告が表示されます（`contentWarnings`の`unknownDirective`として記録されます。[設定 › 文書の中の警告](/ja/docs/configuration-programmatic-usage#文書の中の警告)を参照）。
+現在、Postextが1行のディレクティブとして認識するのは`pagebreak`、`numbering`、`columnbreak`、`space`、`toc`、`index`、`bibliography`、`glossary`の8種です（フェンスで囲むブロックとしては`references`、`terms`、`verse`、`page`、`strip`、`figure`）。これ以外の`:::name`行で後述のコンテナーにも該当しないものは通常の段落として処理され、Sandboxに**不明なディレクティブ**の警告が表示されます（`contentWarnings`の`unknownDirective`として記録されます。[設定 › 文書の中の警告](/ja/docs/configuration-programmatic-usage#文書の中の警告)を参照）。
 
 ### 属性の値
 

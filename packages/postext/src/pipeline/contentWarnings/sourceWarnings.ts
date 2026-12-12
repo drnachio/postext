@@ -1,4 +1,6 @@
 import { conditionWarnings } from '../../conditions/warnings.js';
+import { glossaryWarnings } from '../../glossary/warnings.js';
+import type { GlossaryCarry } from '../../types/structure/glossary.js';
 // The warnings read from the source and the configuration alone: unknown
 // resource ids, :::name lines, style ids, full-width markup and ragged table
 // grids (#1276: split out of contentWarnings.ts).
@@ -153,18 +155,22 @@ export function collectContentWarnings(
   /** The content's `editing` option (`PostextContent.editing`): the text
    *  is read as the build read it. */
   editing?: boolean,
+  /** The book's glossary entries and first uses before this document
+   *  (#1961, `LayoutContinuation.glossary`). */
+  glossary?: GlossaryCarry,
 ): ContentWarning[] {
   const fm = extractFrontmatter(markdown);
   const body = fm.content;
   const offset = fm.contentOffset;
-  const parseOptions = codeParseOptions(resolveAllConfig(config), editing);
+  const resolvedConfig = resolveAllConfig(config);
+  const parseOptions = codeParseOptions(resolvedConfig, editing, glossary);
   const blocks = parseMarkdownMemo(body, parseOptions);
   const out: ContentWarning[] = [];
   // Front matter that does not parse: the document is set without its
   // metadata.
   if (fm.error) out.push({ kind: 'invalidFrontmatter', message: fm.error.message, sourceStart: fm.error.sourceStart, sourceEnd: fm.error.sourceEnd });
   // Conditions and variables (#1960).
-  out.push(...conditionWarnings(body, parseOptions?.conditions, offset));
+  out.push(...conditionWarnings(body, parseOptions?.conditions, offset), ...glossaryWarnings(body, parseOptions?.conditions, resolvedConfig.glossary, glossary, offset));
   // The chapter styles it names (#1521).
   out.push(...chapterStyleWarnings(markdown, fm, blocks, config?.chapterStyles, chapters));
   const abs = (r: SourceRange) => ({ sourceStart: r.start + offset, sourceEnd: r.end + offset });

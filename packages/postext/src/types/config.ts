@@ -20,6 +20,7 @@ import type { FootnotesConfig } from './structure/footnotes.js';
 import type { LinksConfig } from './structure/links.js';
 import type { MarkdownConfig } from './structure/markdown.js';
 import type { ConditionsConfig, VariablesConfig } from './structure/conditions.js';
+import type { GlossaryConfig } from './structure/glossary.js';
 import type { HeaderFooterSlot } from './structure/headerFooter.js';
 import type { HeadingsConfig } from './structure/headings.js';
 import type { HeadingStyleConfig } from './structure/headingStyles.js';
@@ -133,6 +134,10 @@ export interface PostextConfig {
   /** The book's variables (#1960), printed by `:var{name}` and
    *  `{var.name}`; a value may depend on an axis (`$by`). */
   variables?: VariablesConfig;
+  /** How glossary uses read and lists are set (#1961). The entries are
+   *  written in the Markdown (`:::terms`), cited with `:gls{id}` and
+   *  listed by `:::glossary`. */
+  glossary?: GlossaryConfig;
   /** A family that sets the characters the text's own fonts have no glyph
    *  for: mathematical letters and operators (∪, ℵ, ∀), Greek
    *  in a Latin face, arrows. Every font of the document lists it after

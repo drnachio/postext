@@ -190,6 +190,9 @@ function sourceWords(
         ...(config.diagramThemes ?? []).flatMap((t) => [t.id, t.name ?? '']),
         ...effectiveResourceTypes(config).flatMap((t) => [t.id, t.name ?? '']),
       ];
+    case 'paragraphStyles':
+      // A picker of the book's paragraph styles (the glossary's, #1961).
+      return (config.paragraphStyles ?? DEFAULT_PARAGRAPH_STYLES).flatMap((s) => [s.id, s.name ?? '']);
     case 'exerciseWords':
       // The words exercises print in the document language (the default
       // label, true/false and the solutions heading), in every language.

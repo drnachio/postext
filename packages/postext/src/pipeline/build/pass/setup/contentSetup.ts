@@ -14,6 +14,7 @@ import { hasTocDirective, hasIndexDirective, computeOutline, headingTemplatesOf,
 import { outlineResourcesOf, resourceListWarnings } from '../../../contents/resourceList.js';
 import type { AnchorRefContext } from '../../../resources/resourceLayout.js';
 import { expandIndexDirectives } from '../../../contents/indexDirective.js';
+import { expandGlossaryDirectives, withGlossaryStyle } from '../../../../glossary/list.js';
 import { expandTocDirectives } from '../../../contents/toc.js';
 import { numberStatements, applyStatementNumbering, outlineLookup } from '../../../text/statementNumbering.js';
 import { wrapComposedPages, frameBoxStyle } from '../../../../composed/wrap.js';
@@ -158,7 +159,10 @@ export function createContentSetup(deps: ContentSetupDeps) {
   const anchorRefContext: AnchorRefContext | undefined = anchorRefs || carriedRefs
     ? { targets: anchorTargetsOf(outline), strings: setup.resolved.crossRefs }
     : undefined;
-  const indexExpanded = expandIndexDirectives(expandTocDirectives(parsedBlocks, outline, setup.resolved), outline, setup.resolved);
+  const tocIndex = expandIndexDirectives(expandTocDirectives(parsedBlocks, outline, setup.resolved), outline, setup.resolved);
+  // `:::glossary` (#1961): the entries the text uses, with their pages.
+  const glossaryList = expandGlossaryDirectives(tocIndex.blocks, outline, setup.resolved, continuation?.glossary);
+  const indexExpanded = { blocks: glossaryList.blocks, warnings: [...tocIndex.warnings, ...glossaryList.warnings] };
   // Labelled equations and counted boxes (#530): the numbers go into the
   // formulas (as tags) and the boxes (a run-in label or a title), a
   // reference inside a formula prints the number it names, and a style's
@@ -322,6 +326,7 @@ export function createContentSetup(deps: ContentSetupDeps) {
   // `:::paragraphs{style="…"}` containers, resolved per content-block index.
   let containerStyles = chapterEndNotes ? withFootnoteStyle(setup.resolved) : setup.resolved;
   if (citationsApplied?.bibliography) containerStyles = withBibliographyStyle(containerStyles, citationsApplied.labelChars);
+  if (glossaryList.listed) containerStyles = withGlossaryStyle(containerStyles);
   const paragraphContainers = planParagraphContainers(contentBlocks, containerStyles);
   // `:::callout` ranges keyed by their start marker index (same rationale).
   const calloutPlan = planCallouts(contentBlocks);

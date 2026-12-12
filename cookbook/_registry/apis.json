@@ -1597,5 +1597,107 @@
       "el": "Άξονες και παραλλαγές",
       "ru": "Оси и варианты"
     }
+  },
+  "applyGlossaryUses": {
+    "slug": "document-format-glossary",
+    "heading": {
+      "en": "Defining entries",
+      "es": "Definir las entradas",
+      "ca": "Definir les entrades",
+      "zh": "定义条目",
+      "ar": "تعريف المداخل",
+      "ja": "項目の定義",
+      "pt": "Como definir as entradas",
+      "fr": "Définir les entrées",
+      "de": "Einträge definieren",
+      "it": "Definire le voci",
+      "el": "Ορισμός λημμάτων",
+      "ru": "Определение статей"
+    }
+  },
+  "resolveGlossaryConfig": {
+    "slug": "document-format-glossary",
+    "heading": {
+      "en": "Defining entries",
+      "es": "Definir las entradas",
+      "ca": "Definir les entrades",
+      "zh": "定义条目",
+      "ar": "تعريف المداخل",
+      "ja": "項目の定義",
+      "pt": "Como definir as entradas",
+      "fr": "Définir les entrées",
+      "de": "Einträge definieren",
+      "it": "Definire le voci",
+      "el": "Ορισμός λημμάτων",
+      "ru": "Определение статей"
+    }
+  },
+  "glossaryCarryAfter": {
+    "slug": "document-format-glossary",
+    "heading": {
+      "en": "Defining entries",
+      "es": "Definir las entradas",
+      "ca": "Definir les entrades",
+      "zh": "定义条目",
+      "ar": "تعريف المداخل",
+      "ja": "項目の定義",
+      "pt": "Como definir as entradas",
+      "fr": "Définir les entrées",
+      "de": "Einträge definieren",
+      "it": "Definire le voci",
+      "el": "Ορισμός λημμάτων",
+      "ru": "Определение статей"
+    }
+  },
+  "bookGlossarySeed": {
+    "slug": "document-format-glossary",
+    "heading": {
+      "en": "Defining entries",
+      "es": "Definir las entradas",
+      "ca": "Definir les entrades",
+      "zh": "定义条目",
+      "ar": "تعريف المداخل",
+      "ja": "項目の定義",
+      "pt": "Como definir as entradas",
+      "fr": "Définir les entrées",
+      "de": "Einträge definieren",
+      "it": "Definire le voci",
+      "el": "Ορισμός λημμάτων",
+      "ru": "Определение статей"
+    }
+  },
+  "glossaryWarnings": {
+    "slug": "document-format-glossary",
+    "heading": {
+      "en": "Defining entries",
+      "es": "Definir las entradas",
+      "ca": "Definir les entrades",
+      "zh": "定义条目",
+      "ar": "تعريف المداخل",
+      "ja": "項目の定義",
+      "pt": "Como definir as entradas",
+      "fr": "Définir les entrées",
+      "de": "Einträge definieren",
+      "it": "Definire le voci",
+      "el": "Ορισμός λημμάτων",
+      "ru": "Определение статей"
+    }
+  },
+  "entriesOfMarkdown": {
+    "slug": "document-format-glossary",
+    "heading": {
+      "en": "Defining entries",
+      "es": "Definir las entradas",
+      "ca": "Definir les entrades",
+      "zh": "定义条目",
+      "ar": "تعريف المداخل",
+      "ja": "項目の定義",
+      "pt": "Como definir as entradas",
+      "fr": "Définir les entrées",
+      "de": "Einträge definieren",
+      "it": "Definire le voci",
+      "el": "Ορισμός λημμάτων",
+      "ru": "Определение статей"
+    }
   }
 }

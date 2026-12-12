@@ -11908,5 +11908,67 @@
         "ru": "Предупреждения"
       }
     }
+  },
+  "glossary": {
+    "source": "engine",
+    "label": {
+      "en": "Glossary",
+      "es": "Glosario",
+      "ca": "Glossari",
+      "zh": "术语表",
+      "ar": "مسرد",
+      "ja": "用語集",
+      "pt": "Glossário",
+      "fr": "Glossaire",
+      "de": "Glossar",
+      "it": "Glossario",
+      "el": "Γλωσσάριο",
+      "ru": "Глоссарий"
+    },
+    "cause": {
+      "en": "A :gls use names an id no :::terms block defines (undefinedTerm), an id is defined twice (duplicateId), a :::terms block is not YAML or lists an entry without an id (unreadable, noId), or see/seeAlso names an id no entry defines (seeUnknown).",
+      "es": "Un uso :gls nombra un id que ningún bloque :::terms define (undefinedTerm), un id está definido dos veces (duplicateId), un bloque :::terms no es YAML o lista una entrada sin id (unreadable, noId), o see/seeAlso nombra un id que ninguna entrada define (seeUnknown).",
+      "ca": "Un ús :gls anomena un id que cap bloc :::terms defineix (undefinedTerm), un id està definit dues vegades (duplicateId), un bloc :::terms no és YAML o llista una entrada sense id (unreadable, noId), o see/seeAlso anomena un id que cap entrada defineix (seeUnknown).",
+      "zh": ":gls 引用了没有任何 :::terms 块定义的 id（undefinedTerm），某个 id 被定义了两次（duplicateId），:::terms 块不是 YAML 或列出了没有 id 的词条（unreadable、noId），或 see/seeAlso 指向未定义的 id（seeUnknown）。",
+      "ar": "يسمّي استعمالُ :gls معرّفًا لا تعرّفه أي كتلة :::terms (undefinedTerm)، أو يُعرَّف معرّف مرتين (duplicateId)، أو لا تكون كتلة :::terms بصيغة YAML أو تسرد مدخلًا بلا معرّف (unreadable وnoId)، أو يسمّي see أو seeAlso معرّفًا لا يعرّفه أي مدخل (seeUnknown).",
+      "ja": ":gls がどの :::terms ブロックにも定義されていない id を指している（undefinedTerm）、id が二度定義されている（duplicateId）、:::terms ブロックが YAML でないか id のない項目を含む（unreadable、noId）、see/seeAlso が未定義の id を指している（seeUnknown）。",
+      "pt": "Um uso :gls nomeia um id que nenhum bloco :::terms define (undefinedTerm), um id está definido duas vezes (duplicateId), um bloco :::terms não é YAML ou lista uma entrada sem id (unreadable, noId), ou see/seeAlso nomeia um id que nenhuma entrada define (seeUnknown).",
+      "fr": "Un emploi :gls nomme un id qu'aucun bloc :::terms ne définit (undefinedTerm), un id est défini deux fois (duplicateId), un bloc :::terms n'est pas du YAML ou contient une entrée sans id (unreadable, noId), ou see/seeAlso nomme un id qu'aucune entrée ne définit (seeUnknown).",
+      "de": "Eine :gls-Verwendung nennt eine id, die kein :::terms-Block definiert (undefinedTerm), eine id ist zweimal definiert (duplicateId), ein :::terms-Block ist kein YAML oder enthält einen Eintrag ohne id (unreadable, noId), oder see/seeAlso nennt eine id, die kein Eintrag definiert (seeUnknown).",
+      "it": "Un uso :gls nomina un id che nessun blocco :::terms definisce (undefinedTerm), un id è definito due volte (duplicateId), un blocco :::terms non è YAML o elenca una voce senza id (unreadable, noId), o see/seeAlso nomina un id che nessuna voce definisce (seeUnknown).",
+      "el": "Μια χρήση :gls ονομάζει id που κανένα μπλοκ :::terms δεν ορίζει (undefinedTerm), ένα id ορίζεται δύο φορές (duplicateId), ένα μπλοκ :::terms δεν είναι YAML ή περιέχει λήμμα χωρίς id (unreadable, noId), ή το see/seeAlso ονομάζει id που κανένα λήμμα δεν ορίζει (seeUnknown).",
+      "ru": "Употребление :gls называет id, который не определён ни в одном блоке :::terms (undefinedTerm), id определён дважды (duplicateId), блок :::terms не является YAML или содержит статью без id (unreadable, noId), или see/seeAlso называет id, которого нет ни в одной статье (seeUnknown)."
+    },
+    "fix": {
+      "en": "Define the entry in a :::terms block of any chapter or correct the id, give one of two entries another id, write each entry as an id followed by its indented fields, and point see/seeAlso at an id that exists.",
+      "es": "Define la entrada en un bloque :::terms de cualquier capítulo o corrige el id, da otro id a una de las dos entradas, escribe cada entrada como un id seguido de sus campos sangrados y haz que see/seeAlso apunte a un id que exista.",
+      "ca": "Defineix l'entrada en un bloc :::terms de qualsevol capítol o corregeix l'id, dona un altre id a una de les dues entrades, escriu cada entrada com un id seguit dels seus camps sagnats i fes que see/seeAlso apunti a un id que existeixi.",
+      "zh": "在任一章节的 :::terms 块中定义该词条或改正 id，给重复的词条之一换个 id，把每个词条写成 id 加缩进字段的形式，并让 see/seeAlso 指向已存在的 id。",
+      "ar": "عرّف المدخل في كتلة :::terms في أي فصل أو صحّح المعرّف، وأعطِ أحد المدخلين معرّفًا آخر، واكتب كل مدخل معرّفًا تتبعه حقوله المزاحة، واجعل see أو seeAlso يشير إلى معرّف موجود.",
+      "ja": "どの章でもよいので :::terms ブロックに項目を定義するか id を直す。重複した一方には別の id を付け、各項目は id とその下に字下げしたフィールドで書き、see/seeAlso は存在する id を指すようにする。",
+      "pt": "Defina a entrada em um bloco :::terms de qualquer capítulo ou corrija o id, dê outro id a uma das duas entradas, escreva cada entrada como um id seguido dos seus campos recuados e faça see/seeAlso apontar para um id que exista.",
+      "fr": "Définissez l'entrée dans un bloc :::terms de n'importe quel chapitre ou corrigez l'id, donnez un autre id à l'une des deux entrées, écrivez chaque entrée comme un id suivi de ses champs en retrait et faites pointer see/seeAlso vers un id qui existe.",
+      "de": "Definieren Sie den Eintrag in einem :::terms-Block eines beliebigen Kapitels oder korrigieren Sie die id, geben Sie einem der beiden Einträge eine andere id, schreiben Sie jeden Eintrag als id mit eingerückten Feldern darunter und lassen Sie see/seeAlso auf eine vorhandene id zeigen.",
+      "it": "Definisci la voce in un blocco :::terms di qualsiasi capitolo o correggi l'id, dai un altro id a una delle due voci, scrivi ogni voce come un id seguito dai suoi campi rientrati e fai puntare see/seeAlso a un id esistente.",
+      "el": "Ορίστε το λήμμα σε μπλοκ :::terms οποιουδήποτε κεφαλαίου ή διορθώστε το id, δώστε άλλο id στο ένα από τα δύο λήμματα, γράψτε κάθε λήμμα ως id με τα πεδία του σε εσοχή από κάτω και κάντε το see/seeAlso να δείχνει σε id που υπάρχει.",
+      "ru": "Определите статью в блоке :::terms любой главы или исправьте id, дайте одной из двух статей другой id, записывайте каждую статью как id с полями под ним с отступом и направьте see/seeAlso на существующий id."
+    },
+    "docs": {
+      "slug": "document-format-glossary",
+      "heading": {
+        "en": "Warnings",
+        "es": "Avisos",
+        "ca": "Avisos",
+        "zh": "警告",
+        "ar": "التحذيرات",
+        "ja": "警告",
+        "pt": "Avisos",
+        "fr": "Avertissements",
+        "de": "Warnungen",
+        "it": "Avvisi",
+        "el": "Προειδοποιήσεις",
+        "ru": "Предупреждения"
+      }
+    }
   }
 }

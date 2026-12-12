@@ -1119,6 +1119,35 @@ Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us}. :var{product
 
 ---
 
+## 12b. Glossaries, abbreviations and symbols (postext ≥ 1.123)
+
+Entries are content: write them in the Markdown in `:::terms` (YAML keyed by id, prints nothing, any chapter), never in
+the config. Port a source's glossary, list of abbreviations or nomenclature this way, and turn the source's spelled-out
+first uses back into `:gls` (the engine writes the long form on the first use itself).
+
+```md
+:::terms
+pdfua: { short: PDF/UA, long: PDF for Universal Accessibility, description: The ISO standard for accessible PDF. }
+kerning: { term: kerning, plural: kernings, description: Pair spacing., seeAlso: tracking }
+lambda: { symbol: $\lambda$, description: Wavelength, unit: nm, sort: lambda }
+:::
+
+A file that meets :gls{pdfua} is tagged. :Gls{kerning}, :glspl{kerning}, :gls{pdfua short}, :gls[the standard]{pdfua}.
+
+:::glossary                       ← every list but symbols
+:::glossary{list=abbreviations}   ← lists: main | abbreviations | symbols | an entry's own `list`
+```
+
+- Kind from fields: `short` → acronym (list `abbreviations`), `symbol` → symbol (`symbols`, kept in definition order),
+  else term (`main`). Forms: `short`, `long`, `full`, `term`; flags `plural`, `upper`, `lower`, `nolink`.
+- Headings print the short form, unlinked, uncounted. Code is left alone. Unknown id → `glossary/undefinedTerm`.
+- List entry: bold headword, long form + description, pages of the uses (index marks in `postext-glossary`), see/see also.
+- Config `glossary`: `firstUse { scope: book|chapter|none, form: long-short|short-long|long|short, italic }`,
+  `link: first|all|none`, `onlyUsed` (default true), `separator`, `pagesSeparator`, `paragraphStyle`, `boldHeadword`,
+  `lists: { name: { sort: alphabetical|definition, pages } }`.
+
+---
+
 ## 13. Placeholders (config design slots, NOT Markdown)
 
 `{…}` placeholders are **only** resolved in config design slots: headers/footers, heading/part opener designs and TOC part designs. Writing `{chapterNumber}` in the Markdown body prints it literally. `{var.name}` (postext ≥ 1.122) prints a book variable in any config text; in the Markdown use `:var{name}` (§12a).

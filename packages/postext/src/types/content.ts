@@ -254,6 +254,10 @@ export interface LayoutContinuation {
    *  numbered through the book (`footnotes.numbering: 'document'`) go on
    *  from it. */
   footnoteNumber?: number;
+  /** The book's glossary entries and the entries whose first use the
+   *  preceding content read (#1961): a host seeds the first chapter with
+   *  the entries of every chapter, so a use may come before its `:::terms`. */
+  glossary?: import('./structure/glossary.js').GlossaryCarry;
   /** The number of the last line the preceding content counted (#621), so
    *  line numbers counted through the book (`lineNumbers.restart:
    *  'document'`) go on from it. `continuationAfter` counts the lines of

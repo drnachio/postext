@@ -39,6 +39,7 @@ export type SettingsSectionId =
   | 'headingStyles'
   | 'toc'
   | 'index'
+  | 'glossary'
   | 'paragraphStyles'
   | 'chipStyles'
   | 'characterStyles'
@@ -197,6 +198,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionEntry[] = [
   { id: 'headingStyles', group: 'headings', labelKey: 'headingStylesSection', configKeys: ['headingStyles'] },
   { id: 'toc', group: 'headings', labelKey: 'tocSection', configKeys: ['toc'] },
   { id: 'index', group: 'headings', labelKey: 'indexSection', configKeys: ['index'] },
+  // Glossaries, abbreviations and symbols (#1961): how uses read, the lists.
+  { id: 'glossary', group: 'headings', labelKey: 'glossarySection', configKeys: ['glossary'] },
   { id: 'crossRefs', group: 'headings', labelKey: 'crossRefsSection', configKeys: ['crossRefs'] },
   { id: 'unordered-lists', group: 'lists', labelKey: 'unorderedLists', configKeys: ['unorderedLists'] },
   { id: 'ordered-lists', group: 'lists', labelKey: 'orderedLists', configKeys: ['orderedLists'] },

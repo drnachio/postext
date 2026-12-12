@@ -20,7 +20,7 @@ export const metadata = {
 
 普通 Markdown 负责表达标题、段落与列表等逻辑结构，而图书排版还需要更精细的版面调度——在哪里换页、何时分栏、从哪一页重起页码，或者在何处插入自动生成的目录。Postext 用独占一行的“指令”来承担这些控制，写作 `:::name` 或 `:::name{attrs}`。
 
-大多数指令本身不会直接印出文字，只负责版面的定位与编号；而 `:::toc`、`:::index` 和 `:::bibliography` 则例外，它们会在所在位置自动展开为目录、书后索引和参考文献表。
+大多数指令本身不会直接印出文字，只负责版面的定位与编号；而 `:::toc`、`:::index`、`:::bibliography` 和 `:::glossary` 则例外，它们会在所在位置自动展开为目录、书后索引、参考文献表和术语表。
 
 <table>
   <thead>
@@ -75,6 +75,10 @@ export const metadata = {
       <td>在此位置按选定的引用样式生成参考文献表。可用 <code>title</code> 修改标题，用 <code>scope</code> 限定收录范围。见<a href="/zh/docs/document-format-notes-references#参考文献表">参考文献表</a>。</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>在此位置印出一份术语清单：正文用到的条目及其页码。<code>list</code> 指定要印的清单（<code>abbreviations</code>、<code>symbols</code>…）。条目写在 <code>:::terms</code> 块中，该块本身不印出任何内容。见<a href="/zh/docs/document-format-glossary">术语表、缩略语与符号</a>。</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>一页完整的漫画：把其中的 <code>::panel</code> 分格与台词行排进单独一页，自动划分格线并嵌好对白框文字。见<a href="#漫画">漫画</a>。</td>
     </tr>
@@ -91,7 +95,7 @@ export const metadata = {
 
 属性值可以加双引号（<code>"…"</code>）、单引号（<code>'…'</code>），数字或简单词也可以不加引号（<code>startAt=17</code>）；不带 `=` 的键则作为布尔标志，表示开启或值为空。
 
-目前单行指令仅识别 `pagebreak`、`numbering`、`columnbreak`、`space`、`toc`、`index` 和 `bibliography` 七种（`references`、`verse`、`page`、`strip` 与 `figure` 则属于有起始行和结束行的块级语法）。其余不属于容器（见下文）的 `:::name` 行都会被当作普通段落处理，沙盒会给出**未知指令**警告，引擎也会将其记入文档 `contentWarnings` 的 `unknownDirective` 项中（见[配置 › 文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)）。
+目前单行指令仅识别 `pagebreak`、`numbering`、`columnbreak`、`space`、`toc`、`index`、`bibliography` 和 `glossary` 八种（`references`、`terms`、`verse`、`page`、`strip` 与 `figure` 则属于有起始行和结束行的块级语法）。其余不属于容器（见下文）的 `:::name` 行都会被当作普通段落处理，沙盒会给出**未知指令**警告，引擎也会将其记入文档 `contentWarnings` 的 `unknownDirective` 项中（见[配置 › 文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)）。
 
 ### 属性值
 

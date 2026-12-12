@@ -10,6 +10,7 @@ import { HeadingsSection } from './headings/HeadingsSection/index.js';
 import { HeadingStylesSection } from './headings/HeadingStylesSection.js';
 import { TocSection } from './headings/TocSection.js';
 import { IndexSection } from './headings/IndexSection.js';
+import { GlossarySection } from './headings/GlossarySection.js';
 import { PartsSection } from './parts/PartsSection.js';
 import { UnorderedListsSection } from './lists/UnorderedListsSection/index.js';
 import { OrderedListsSection } from './lists/OrderedListsSection/index.js';
@@ -81,6 +82,7 @@ export const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   'headingStyles': HeadingStylesSection,
   'toc': TocSection,
   'index': IndexSection,
+  'glossary': GlossarySection,
   'paragraphStyles': ParagraphStylesSection,
   'unordered-lists': UnorderedListsSection,
   'ordered-lists': OrderedListsSection,

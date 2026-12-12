@@ -154,6 +154,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
       return 'system';
     case 'math':
     case 'condition':
+    case 'glossary':
       return 'markup';
     default:
       return 'markup';

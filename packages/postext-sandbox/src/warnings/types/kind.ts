@@ -160,6 +160,7 @@ export type WarningKind =
   | 'diagram'
   | 'math'
   | 'condition'
+  | 'glossary'
   | 'emptyCaption'
   | 'resourceMoved'
   | 'unknownConfigKey'

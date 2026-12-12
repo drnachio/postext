@@ -18,7 +18,7 @@ export const metadata = {
 
 ## Directives
 
-Quan el Markdown estàndard no arriba a expressar una decisió editorial —un salt a pàgina dreta, un canvi de numeració, un bloc en columnes o un índex automàtic—, entren en joc les directives. S'escriuen en una línia pròpia com a `:::nom` o `:::nom{atributs}`. La majoria governen la col·locació o la numeració sense imprimir res visible; en canvi, `:::toc`, `:::index` i `:::bibliography` generen al lloc on les poses el sumari, l'índex analític i la bibliografia.
+Quan el Markdown estàndard no arriba a expressar una decisió editorial —un salt a pàgina dreta, un canvi de numeració, un bloc en columnes o un índex automàtic—, entren en joc les directives. S'escriuen en una línia pròpia com a `:::nom` o `:::nom{atributs}`. La majoria governen la col·locació o la numeració sense imprimir res visible; en canvi, `:::toc`, `:::index`, `:::bibliography` i `:::glossary` generen al lloc on les poses el sumari, l'índex analític, la bibliografia i el glossari.
 
 <table>
   <thead>
@@ -73,6 +73,10 @@ Quan el Markdown estàndard no arriba a expressar una decisió editorial —un s
       <td>Imprimeix aquí la llista d'obres citades seguint l'estil de citació del projecte. <code>title</code> en canvia l'encapçalament i <code>scope</code> defineix què hi entra. Vegeu <a href="/ca/docs/document-format-notes-references#la-bibliografia">La bibliografia</a>.</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>Imprimeix aquí una llista del glossari: les entrades que fa servir el text, amb les seves pàgines. <code>list</code> nomena les llistes (<code>abbreviations</code>, <code>symbols</code>…). Les entrades van en blocs <code>:::terms</code>, que no imprimeixen res. Vegeu <a href="/ca/docs/document-format-glossary">Glossaris, abreviatures i símbols</a>.</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>Una pàgina de còmic sencera: les línies <code>::panel</code> i el guió que les acompanya es componen en vinyetes i bafarades retolades dins d'una pàgina pròpia. Vegeu <a href="#còmics">Còmics</a>.</td>
     </tr>
@@ -89,7 +93,7 @@ Quan el Markdown estàndard no arriba a expressar una decisió editorial —un s
 
 Els valors dels atributs es poden escriure entre cometes dobles (<code>"…"</code>), cometes simples (<code>'…'</code>) o sense cometes (<code>startAt=17</code>). Una clau sense `=` funciona com un indicador booleà present amb valor buit.
 
-Actualment només es reconeixen `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` i `bibliography` com a directives d'una sola línia (i `references`, `verse`, `page`, `strip` i `figure` com a blocs delimitats). Qualsevol altra línia `:::nom` que no sigui un contenidor reconegut (vegeu més avall) es tracta com un paràgraf normal i aixeca un avís **Directiva desconeguda** al Sandbox; el motor també ho registra com a `unknownDirective` dins de `contentWarnings` (vegeu [Configuració › Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)).
+Actualment només es reconeixen `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, `bibliography` i `glossary` com a directives d'una sola línia (i `references`, `terms`, `verse`, `page`, `strip` i `figure` com a blocs delimitats). Qualsevol altra línia `:::nom` que no sigui un contenidor reconegut (vegeu més avall) es tracta com un paràgraf normal i aixeca un avís **Directiva desconeguda** al Sandbox; el motor també ho registra com a `unknownDirective` dins de `contentWarnings` (vegeu [Configuració › Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)).
 
 ### Valors dels atributs
 
