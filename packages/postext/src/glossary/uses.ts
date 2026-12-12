@@ -115,8 +115,6 @@ function capitalize(text: string, mode: UseOptions['caseMode']): string {
   return text.replace(/\p{L}/u, (c) => c.toLocaleUpperCase());
 }
 
-/** A link's text: its brackets escaped. */
-const linkText = (text: string): string => text.replace(/([[\]])/g, '\\$1');
 
 /**
  * The text with its glossary uses written out, or undefined when it has
@@ -219,7 +217,8 @@ export function applyGlossaryUses(markdown: string, ctx: GlossaryParseContext): 
     if (first && firstUse.italic && entryKind(entry) === 'term') words = `*${words}*`;
     const linked = !inHeading && opts.link !== false && (opts.link === true || link === 'all' || (link === 'first' && (first || own !== undefined)));
     if (!inHeading) out.insert(`:index{term="${entry.id.replace(/["!]/g, '')}" index="${GLOSSARY_INDEX}"}`, start);
-    out.insert(linked ? `[${linkText(words)}](#${glossaryAnchorId(entry.id)})` : words, start);
+    // Words holding a bracket would end the link's text early: they print unlinked.
+    out.insert(linked && !/[[\]]/.test(words) ? `[${words}](#${glossaryAnchorId(entry.id)})` : words, start);
     return end;
   }
 }

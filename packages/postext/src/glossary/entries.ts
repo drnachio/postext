@@ -5,6 +5,10 @@ import matter from 'gray-matter';
 import type { GlossaryEntry, GlossaryEntryKind } from '../types/structure/glossary.js';
 import { stripInlineFormatting } from '../parse/inlineFormatting.js';
 
+function refuseCode(): never {
+  throw new Error('a JavaScript block is not run');
+}
+
 /** A `:::terms` block of the text: its body and where it is. */
 export interface TermsBlock {
   body: string;
@@ -88,7 +92,8 @@ export function entriesOfTerms(block: TermsBlock, issues?: TermsIssue[]): Glossa
   const at = { sourceStart: block.sourceStart, sourceEnd: block.sourceEnd };
   let data: unknown;
   try {
-    data = matter(`---\nterms:\n${block.body.replace(/^/gm, '  ')}\n---\n`).data.terms;
+    // YAML only: a JavaScript engine is never run on the text.
+    data = matter(`---\nterms:\n${block.body.replace(/^/gm, '  ')}\n---\n`, { engines: { js: refuseCode, javascript: refuseCode } }).data.terms;
   } catch (e) {
     issues?.push({ problem: 'unreadable', message: (e as Error).message.split('\n')[0], ...at });
     return [];
