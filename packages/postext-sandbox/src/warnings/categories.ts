@@ -131,6 +131,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'alphaPdfOverflow':
     case 'chipOverlap':
     case 'lineNumberOverlap':
+    case 'glossaryMarginUnplaced':
     case 'dropCap':
     case 'codeOverflow':
     case 'columnsTooNarrow':

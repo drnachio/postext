@@ -412,6 +412,39 @@ export function linkRuns(): { at: (href: string | undefined) => string; space: (
   };
 }
 
+/** The words of a glossary use (#1988) inside the line's links: an
+ *  abbreviation's short form in `<abbr title>` (its expansion), a term's
+ *  first use and an entry's headword in `<dfn>`, each use one element, in
+ *  the link of {@link linkRuns} it is part of. The elements keep the
+ *  text's look (no dotted line, no italic). `at` and `space` take what
+ *  {@link linkRuns} takes and the segment, `end` closes both. */
+export function glossLinkRuns(links = linkRuns()): { at: (seg: VDTLineSegment, href: string | undefined) => string; space: (next: VDTLineSegment | undefined, href: string | undefined) => string; end: () => string } {
+  let open: { n: number; href: string | undefined; close: string } | undefined;
+  const close = (): string => {
+    const out = open?.close ?? '';
+    open = undefined;
+    return out;
+  };
+  const glossOf = (seg: VDTLineSegment | undefined) => (seg?.kind === 'text' && !seg.chip ? seg.gloss : undefined);
+  return {
+    at(seg, href) {
+      const gloss = glossOf(seg);
+      let out = open && (gloss?.n !== open.n || href !== open.href) ? close() : '';
+      out += links.at(href);
+      if (gloss && !open) {
+        const abbr = gloss.role === 'abbr' && gloss.expansion !== undefined;
+        open = { n: gloss.n, href, close: abbr ? '</abbr>' : '</dfn>' };
+        out += abbr ? `<abbr title="${esc(gloss.expansion!)}" style="text-decoration:none;">` : '<dfn style="font-style:inherit;">';
+      }
+      return out;
+    },
+    space(next, href) {
+      return (open && (glossOf(next)?.n !== open.n || href !== open.href) ? close() : '') + links.space(href);
+    },
+    end: () => close() + links.end(),
+  };
+}
+
 /**
  * The `<ruby>` elements of a line (#428, see {@link RUBY_OPEN}): `open`
  * returns the markup before a ruby base (the `<ruby>`, unless the base

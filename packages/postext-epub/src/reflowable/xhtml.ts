@@ -23,6 +23,7 @@ import type {
 import { bridgeLinks, formatKey, idOf, linkKey, wrapFormat, xmlAttr, xmlText } from './inline.js';
 import { relativeHref } from './href.js';
 import { calloutHeadXhtml } from './calloutHead.js';
+import { nodesWithGlossaries } from './glossaryList.js';
 import { listNavType } from '../package/strings.js';
 import { exerciseDataScript, staticKeyHtml } from '../shared/exerciseScript.js';
 
@@ -358,7 +359,7 @@ class Writer {
   }
 
   nodes(nodes: readonly Node[]): string {
-    return nodes.map((n) => this.node(n)).join('\n');
+    return nodesWithGlossaries(nodes, (n) => this.node(n), (inl) => this.inline(inl));
   }
 
   private node(node: Node): string {

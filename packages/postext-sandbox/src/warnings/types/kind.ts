@@ -137,6 +137,7 @@ export type WarningKind =
   | 'lineNumbersUnsupported'
   | 'wrapUnsupported'
   | 'lineNumberOverlap'
+  | 'glossaryMarginUnplaced'
   | 'dropCap'
   | 'textWrap'
   | 'columnsTooNarrow'

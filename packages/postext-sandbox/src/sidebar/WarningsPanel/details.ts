@@ -449,6 +449,11 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     }
     case 'lineNumberOverlap':
       return labels.warningsLineNumberOverlapDetail.replace('__number__', payload.number);
+    case 'glossaryMarginUnplaced': {
+      const why = { narrow: labels.warningsGlossaryMarginUnplacedNarrow, long: labels.warningsGlossaryMarginUnplacedLong, full: labels.warningsGlossaryMarginUnplacedFull, vertical: labels.warningsGlossaryMarginUnplacedVertical }[payload.reason];
+      const what = payload.handling === 'footnote' ? labels.warningsGlossaryMarginUnplacedFootnote : labels.warningsGlossaryMarginUnplacedDropped;
+      return `${why.replaceAll('__id__', payload.id)} ${what}`;
+    }
     case 'columnsTooNarrow':
       return labels.warningsColumnsTooNarrowDetail.replace('__columns__', String(payload.columns));
     case 'afterText':

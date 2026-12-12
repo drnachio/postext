@@ -63,7 +63,7 @@ const LAYOUT_CONTENT_KINDS: ReadonlySet<string> = new Set([
   'indexSeeUnknown', 'indexRangeUnclosed', 'indexReadingMissing', 'listCaptionMissing', 'listCaptionLonger', 'cjkLooseLine', 'raggedLine',
   'cjkMarksExceedLeading', 'rubyExceedsLeading', 'kuntenExceedsLeading', 'arabicMarksExceedLeading',
   'unbreakableWordOverflow', 'wordDividedByCharacter', 'wordDividedBySyllable', 'joiningScriptLetterSpacing',
-  'comicPanelLetterbox', 'comicBalloonOverflow', 'lineNumberOverlap', 'dropCap', 'codeOverflow', 'textWrap',
+  'comicPanelLetterbox', 'comicBalloonOverflow', 'lineNumberOverlap', 'glossaryMarginUnplaced', 'dropCap', 'codeOverflow', 'textWrap',
   'columnsTooNarrow', 'hereNotEmbedded', 'paragraphCitedInNote', 'floatCropped', 'floatPinMissed',
 ]);
 
@@ -147,6 +147,18 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
         sourceStart,
         sourceEnd,
         line: sourceStart !== undefined ? lineNumberForOffset(markdown, sourceStart) : undefined,
+      });
+      return;
+    }
+    if (w.kind === 'glossaryMarginUnplaced') {
+      // A glossary definition the margin had no room for (#1989), by its
+      // book page.
+      out.push({
+        id: `layout-glossaryMarginUnplaced-${w.id}-${w.sourceStart ?? 'x'}-${i}`,
+        payload: { kind: 'glossaryMarginUnplaced', id: w.id, reason: w.reason, handling: w.handling, ...(w.pageIndex !== undefined ? { page: w.pageIndex + 1 + (doc.pageIndexOffset ?? 0) } : {}) },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
       });
       return;
     }

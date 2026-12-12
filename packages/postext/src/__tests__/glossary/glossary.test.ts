@@ -46,7 +46,10 @@ const TERMS = [
 
 const ctx = (config: GlossaryConfig = {}, carry?: GlossaryParseContext['carry']): GlossaryParseContext => ({ config: resolveGlossaryConfig(config), ...(carry ? { carry } : {}) });
 const read = (md: string, config?: GlossaryConfig) => applyGlossaryUses(md, ctx(config))?.text ?? md;
-const strip = (s: string) => s.replace(/:index\{[^}]*\}/g, '');
+// The index marks out, and the marks of what the words are (#1988): a
+// linked use back to its plain link, an unlinked one to its words.
+const strip = (s: string) => s.replace(/:index\{[^}]*\}/g, '')
+  .replace(/\[([^\]]*)\]\((#gls-[^\s)]+) \(glsuse\.\w+\.([01])\.[A-Za-z0-9%]*\)\)/g, (_, words: string, href: string, live: string) => (live === '1' ? `[${words}](${href})` : words));
 
 describe('glossary entries', () => {
   it('reads a map keyed by id and a list with ids', () => {

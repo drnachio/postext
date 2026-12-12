@@ -287,6 +287,8 @@ export async function renderToPdf(
 
   // PDF/A and PDF/UA (#1962): a level `a` or PDF/UA tags the file.
   const conformance = renderConformance(options, first, printConfig, warn);
+  // PDF/A-1 (#1994) is PDF 1.4: no transparency, no optional content.
+  const part1 = conformance.targets.pdfa?.part === 1;
   // Accessible output: the structure tree the pages tag their content into.
   const tree = settings.accessible || conformance.tagged
     ? new StructTree(pdfDoc, {
@@ -324,7 +326,7 @@ export async function renderToPdf(
   const formOptions = formOptionsOf<PdfFormOptions>(options.forms, first.config.pdfGeneration?.forms);
   const fieldNumbers = formNumberStyle(formOptions, documentLanguageOf(first.config));
   // The die line (#1566), on its own plate after each page's crop marks.
-  const dieLines = new DieLineWriter(pdfDoc, printConfig.dieLine, { optionalContent: pdfx !== 'pdfx1a', tagged: !!tree });
+  const dieLines = new DieLineWriter(pdfDoc, printConfig.dieLine, { optionalContent: pdfx !== 'pdfx1a' && !part1, tagged: !!tree });
   let rendered = 0;
   // Placeholders are reported once per image for the whole file.
   const onWarning = options.onWarning;
@@ -432,8 +434,10 @@ export async function renderToPdf(
   const header = finishConformance(pdfDoc, conformance, { docs, tagged: !!tree, ...(date ? { date } : {}), pages: totalPages, ...(printMode ? { printMode } : {}), ...(pdfx ? { pdfx } : {}), ...(options.archiveSources ? { archiveSources: options.archiveSources } : {}), warn });
 
   options.onProgress?.({ phase: 'save', pages: rendered, totalPages });
-  // PDF/X-1a is PDF 1.4: no object or cross-reference streams.
-  const bytes = await pdfDoc.save(pdfx === 'pdfx1a' ? { useObjectStreams: false } : {});
+  // PDF/X-1a and PDF/A-1 are PDF 1.4: no object or cross-reference
+  // streams. A PDF/X-4 file keeps its 1.6 header (PDF/A-1 asks only for
+  // what 1.4 has).
+  const bytes = await pdfDoc.save(pdfx === 'pdfx1a' || part1 ? { useObjectStreams: false } : {});
   if (pdfx) setHeaderVersion(bytes, pdfx === 'pdfx1a' ? '1.4' : '1.6');
   else if (header) setHeaderVersion(bytes, header);
   return bytes;

@@ -5,14 +5,14 @@ import type { PdfConformance, PdfGenerationConfig, PdfXStandard } from '../types
 
 /** Every conformance target, in the order the settings list them. */
 export const PDF_CONFORMANCE_TARGETS: readonly PdfConformance[] = [
-  'pdfa-2b', 'pdfa-2u', 'pdfa-2a', 'pdfa-3b', 'pdfa-3u', 'pdfa-3a', 'pdfa-4', 'pdfa-4f', 'pdfua-1',
+  'pdfa-1b', 'pdfa-1a', 'pdfa-2b', 'pdfa-2u', 'pdfa-2a', 'pdfa-3b', 'pdfa-3u', 'pdfa-3a', 'pdfa-4', 'pdfa-4f', 'pdfua-1',
 ];
 
-/** A PDF/A target read: its part (2, 3, 4) and conformance level (`b`, `u`,
- *  `a`; for part 4 `''` or `f`). */
+/** A PDF/A target read: its part (1, 2, 3, 4) and conformance level (`b`,
+ *  `u`, `a`; part 1 only `b` and `a`; for part 4 `''` or `f`). */
 export interface PdfATarget {
   id: PdfConformance;
-  part: 2 | 3 | 4;
+  part: 1 | 2 | 3 | 4;
   level: 'a' | 'b' | 'u' | 'f' | '';
 }
 
@@ -24,9 +24,9 @@ export interface PdfConformanceTargets {
 
 /** One target read, or undefined for a word that names none. */
 export function pdfATarget(id: string): PdfATarget | undefined {
-  const m = /^pdfa-([234])([abuf]?)$/.exec(id);
+  const m = /^pdfa-([1234])([abuf]?)$/.exec(id);
   if (!m || !(PDF_CONFORMANCE_TARGETS as readonly string[]).includes(id)) return undefined;
-  return { id: id as PdfConformance, part: Number(m[1]) as 2 | 3 | 4, level: m[2] as PdfATarget['level'] };
+  return { id: id as PdfConformance, part: Number(m[1]) as PdfATarget['part'], level: m[2] as PdfATarget['level'] };
 }
 
 /** The targets of a list: the first PDF/A one (a file is one part at one
@@ -46,7 +46,8 @@ export function conformanceNeedsTags(t: PdfConformanceTargets): boolean {
   return t.pdfua || t.pdfa?.level === 'a';
 }
 
-/** Whether a PDF/A part takes attachments of any kind (3 and 4f). */
+/** Whether a PDF/A part takes attachments of any kind (3 and 4f; part 1
+ *  takes no embedded file at all). */
 export function pdfAAllowsAttachments(t: PdfATarget | undefined): boolean {
   return !!t && (t.part === 3 || (t.part === 4 && t.level === 'f'));
 }

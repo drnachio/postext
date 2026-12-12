@@ -158,6 +158,35 @@ Cada entrada imprime o verbete em negrito, a forma longa e a definição, e as p
 
 Cada entrada é um destino de link: os usos apontam para ela, então em um PDF, um EPUB ou no visualizador HTML um clique em um primeiro uso abre a entrada. As listas são ordenadas pela colação do idioma do livro, a mesma do índice remissivo, por `sort` ou pelo verbete; a lista de símbolos mantém a ordem dada pelos blocos `:::terms`. Por padrão, uma lista contém só as entradas que o texto usa.
 
+## O que as saídas sabem de cada uso
+
+Além das suas palavras, um uso diz às saídas o que essas palavras são, para que um leitor de tela ou um sistema de leitura distinga uma abreviatura de uma palavra comum. A página não muda.
+
+<table>
+  <thead>
+    <tr>
+      <th>Saída</th>
+      <th>O que leva</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PDF com tags</td>
+      <td>A forma curta de uma abreviatura é um <code>Span</code> cujo <code>/E</code> guarda a forma longa: um leitor de tela diz <em>PDF for Universal Accessibility</em> onde a página imprime <em>PDF/UA</em>. Uma lista é um <code>L</code> com um <code>LI</code> por entrada, o verbete como <code>Lbl</code> e o resto como <code>LBody</code>. Um uso com link é um <code>Link</code> para a entrada.</td>
+    </tr>
+    <tr>
+      <td>Visualizador HTML</td>
+      <td><code>&lt;abbr title="…"&gt;</code> na forma curta de uma abreviatura, <code>&lt;dfn&gt;</code> no primeiro uso de um termo e em cada verbete de uma lista.</td>
+    </tr>
+    <tr>
+      <td>EPUB</td>
+      <td>Os mesmos <code>&lt;abbr&gt;</code> e <code>&lt;dfn&gt;</code>. Na edição refluível (<code>reflowable</code>), uma lista é uma lista de definições dentro de uma seção marcada com <code>epub:type="glossary"</code> e <code>role="doc-glossary"</code>: cada verbete é um <code>&lt;dt epub:type="glossterm"&gt;</code> e o resto da entrada um <code>&lt;dd epub:type="glossdef"&gt;</code>, ainda na mesma linha e com as linhas seguintes recuadas, como na página impressa.</td>
+    </tr>
+  </tbody>
+</table>
+
+O primeiro uso de uma abreviatura já escreve a forma longa, então não leva expansão; também não levam as palavras próprias, os símbolos e os usos seguintes de um termo. Desde o postext 1.136.
+
 ## Configurações
 
 ```ts
@@ -215,6 +244,60 @@ const config: PostextConfig = {
 </table>
 
 Os números de página vêm do mesmo mecanismo do [índice remissivo](/pt/docs/document-format-notes-references#índice-remissivo): cada uso deixa uma marca invisível, e a lista lê a página em que cada marca cai, com os intervalos unidos como o índice os une e os rótulos na numeração de páginas do livro.
+
+## Definições na margem
+
+Muitos livros didáticos imprimem a definição de um termo-chave na margem externa, ao lado da linha em que ele aparece pela primeira vez. `glossary.margin` faz isso com as mesmas entradas de `:::terms`: a nota começa com o termo em negrito, traz a `description` da entrada (uma abreviação sem descrição dá a forma por extenso) e fica na altura da linha do uso, na mesma página.
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    margin: { enabled: true, use: 'first', side: 'outer', maxLines: 8, fallback: 'footnote' },
+  },
+};
+```
+
+
+<table>
+  <thead>
+    <tr>
+      <th>Chave</th>
+      <th>O que define</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td>Coloca as definições na margem. Desligado por padrão.</td>
+    </tr>
+    <tr>
+      <td><code>use</code></td>
+      <td>Quais usos recebem nota: <code>first</code> (o primeiro uso da entrada no livro, o padrão; com <code>firstUse.scope: 'book'</code> os capítulos anteriores contam), <code>firstPerChapter</code> (de novo em cada capítulo e depois de cada título de nível 1) ou <code>every</code>.</td>
+    </tr>
+    <tr>
+      <td><code>side</code></td>
+      <td><code>outer</code> (o padrão) ou <code>inner</code>, que seguem a página, ou <code>left</code> e <code>right</code>, que são fixos. Um layout com coluna lateral reservada a flutuantes (<code>layout.sideColumnRole: 'floats'</code>) coloca as notas nessa coluna, ao lado dos flutuantes, seja qual for o lado.</td>
+    </tr>
+    <tr>
+      <td><code>paragraphStyle</code>, <code>headword</code></td>
+      <td>Um estilo de parágrafo do livro para as notas; sem ele, a fonte do corpo a 80% do tamanho e da entrelinha, sem justificar. <code>headword: false</code> tira o termo.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code>, <code>width</code>, <code>spacing</code></td>
+      <td>Entre a mancha de texto e as notas (<code>4mm</code>); a largura das notas (sem valor, a margem menos o espaço de cada lado); entre duas notas empilhadas (<code>0.5em</code>).</td>
+    </tr>
+    <tr>
+      <td><code>maxLines</code></td>
+      <td>Uma definição com mais linhas não vai para a margem. 8 por padrão.</td>
+    </tr>
+    <tr>
+      <td><code>fallback</code></td>
+      <td>O que acontece com uma definição que não cabe na margem: <code>footnote</code> (o padrão) a coloca como nota de rodapé do uso, <code>none</code> a omite.</td>
+    </tr>
+  </tbody>
+</table>
+
+Dois usos em linhas próximas empilham as notas uma sob a outra. Uma nota que passaria do pé da mancha sobe o quanto a nota de cima permite; se não bastar, ou se a margem for mais estreita que quatro emes da nota, ou se a definição passar de `maxLines`, vale a alternativa e o painel Verificações mostra um aviso `glossaryMarginUnplaced` com o motivo (`narrow`, `long`, `full`, ou `vertical` para texto vertical, que não recebe notas na margem). As notas não tiram espaço do texto, então um livro que as liga mantém as páginas; a alternativa de nota de rodapé compõe o capítulo mais uma vez com as notas que acrescenta. Desde o postext 1.137.
 
 ## Livros de vários capítulos
 

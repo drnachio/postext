@@ -13,6 +13,9 @@
 import { Emitter } from '../parse/blockParser/textEmitter.js';
 import type { GlossaryEntry, GlossaryCarry, ResolvedGlossaryConfig } from '../types/structure/glossary.js';
 import { entriesOfMarkdown, entryKind, mergeEntries } from './entries.js';
+import { glossUseTitle } from './mark.js';
+import { stripInlineFormatting } from '../parse/inlineFormatting/parse.js';
+import { marginFootnoteLabel, marginNoteMarkdown, marginUseKey } from './margin/definition.js';
 
 /** The index the uses' marks go to: the list reads their pages from it. */
 export const GLOSSARY_INDEX = 'postext-glossary';
@@ -91,20 +94,40 @@ function readOptions(body: string, name: string): UseOptions | undefined {
 const plural = (word: string | undefined, given: string | undefined): string | undefined =>
   given ?? (word === undefined ? undefined : `${word}s`);
 
+/** An abbreviation's short and long forms as a use prints them, and the
+ *  form it takes. */
+function acronymForms(entry: GlossaryEntry, opts: Pick<UseOptions, 'form' | 'plural'>, first: boolean, firstForm: ResolvedGlossaryConfig['firstUse']['form']): { short: string; long: string; form: ResolvedGlossaryConfig['firstUse']['form'] } {
+  const short = (opts.plural ? plural(entry.short, entry.shortPlural) : entry.short) ?? entry.id;
+  const long = (opts.plural ? plural(entry.long, entry.longPlural) : entry.long) ?? short;
+  const form = opts.form === 'full' ? 'long-short' : opts.form === 'long' ? 'long' : opts.form === 'short' ? 'short' : opts.form === 'term' ? 'long' : first ? firstForm : 'short';
+  return { short, long, form };
+}
+
 /** The words a use prints, as inline Markdown. */
 export function useText(entry: GlossaryEntry, opts: Pick<UseOptions, 'form' | 'plural'>, first: boolean, firstForm: ResolvedGlossaryConfig['firstUse']['form']): string {
   const kind = entryKind(entry);
   if (kind === 'symbol' && (opts.form === undefined || opts.form === 'symbol')) return entry.symbol ?? entry.term ?? entry.id;
   if (kind === 'acronym') {
-    const short = (opts.plural ? plural(entry.short, entry.shortPlural) : entry.short) ?? entry.id;
-    const long = (opts.plural ? plural(entry.long, entry.longPlural) : entry.long) ?? short;
-    const form = opts.form === 'full' ? 'long-short' : opts.form === 'long' ? 'long' : opts.form === 'short' ? 'short' : opts.form === 'term' ? 'long' : first ? firstForm : 'short';
+    const { short, long, form } = acronymForms(entry, opts, first, firstForm);
     if (form === 'long-short') return long === short ? short : `${long} (${short})`;
     if (form === 'short-long') return long === short ? short : `${short} (${long})`;
     return form === 'long' ? long : short;
   }
   const term = entry.term ?? entry.long ?? entry.id;
   return (opts.plural ? plural(term, entry.plural ?? entry.longPlural) : term) ?? entry.id;
+}
+
+/** The title of a use's link saying what its words are (#1988): an
+ *  abbreviation's short form with its expansion, a term's first use; none
+ *  for any other use. */
+function useMark(entry: GlossaryEntry, opts: UseOptions, own: string | undefined, first: boolean, live: boolean, firstForm: ResolvedGlossaryConfig['firstUse']['form']): string | undefined {
+  if (own !== undefined) return undefined;
+  const kind = entryKind(entry);
+  if (kind === 'term') return first ? glossUseTitle('dfn', live) : undefined;
+  if (kind !== 'acronym') return undefined;
+  const { short, long, form } = acronymForms(entry, opts, first, firstForm);
+  if (form !== 'short' || long === short) return undefined;
+  return glossUseTitle('abbr', live, stripInlineFormatting(long));
 }
 
 /** The first letter of the text (past any opening marks) in upper case. */
@@ -132,6 +155,11 @@ export function applyGlossaryUses(markdown: string, ctx: GlossaryParseContext): 
   const used: string[] = [];
   const usedSet = new Set<string>();
   const issues: GlossaryUseIssue[] = [];
+  // The uses whose margin definition fell back to a footnote (#1989), by
+  // each entry's count of uses, and the notes they call.
+  const footnoted = new Set(ctx.carry?.marginFootnotes ?? []);
+  const useCount = new Map<string, number>();
+  const notes: string[] = [];
   const out = new Emitter(markdown.length).bind(markdown);
   let copied = 0;
   let at = 0;
@@ -159,14 +187,20 @@ export function applyGlossaryUses(markdown: string, ctx: GlossaryParseContext): 
     at = end;
   }
   out.copy(copied, markdown.length);
+  if (notes.length > 0) out.insert(`\n\n${notes.join('\n\n')}\n`, markdown.length);
   return { text: out.text, toOriginal: out.toOriginal(), issues, firstUsed, used };
 
   /** The uses of one line (`inHeading`: printed as later uses, unmarked). */
   function readLine(start: number, end: number, inHeading: boolean): number {
     let k = start;
+    // Brackets open before a use: one inside a link's text is not marked
+    // as a link of its own (#1988).
+    let depth = 0;
     while (k < end) {
       const c = markdown[k];
       if (c === '\\') { k += 2; continue; }
+      if (c === '[') depth++;
+      else if (c === ']') depth = Math.max(0, depth - 1);
       if (c === '`') {
         let ticks = 1;
         while (markdown[k + ticks] === '`') ticks++;
@@ -191,13 +225,26 @@ export function applyGlossaryUses(markdown: string, ctx: GlossaryParseContext): 
       if (close < 0 || close >= end) { k = p; continue; }
       const opts = readOptions(markdown.slice(p + 1, close), m[1]!);
       if (!opts) { k = close + 1; continue; }
-      copied = writeUse(copied, k, close + 1, opts, own, inHeading);
+      copied = writeUse(copied, k, close + 1, opts, own, inHeading, depth > 0);
       k = close + 1;
     }
     return copied;
   }
 
-  function writeUse(from: number, start: number, end: number, opts: UseOptions, own: string | undefined, inHeading: boolean): number {
+  /** A use counted as its index mark is (every use outside a heading):
+   *  the footnote its margin definition fell back to, when it did. */
+  function footnoteUse(entry: GlossaryEntry, at: number): void {
+    const n = (useCount.get(entry.id) ?? 0) + 1;
+    useCount.set(entry.id, n);
+    if (footnoted.size === 0 || !footnoted.has(marginUseKey(entry.id, n))) return;
+    const text = marginNoteMarkdown(entry, true);
+    if (text === undefined) return;
+    const label = marginFootnoteLabel(entry.id, n);
+    out.insert(`[^${label}]`, at);
+    notes.push(`[^${label}]: ${text}`);
+  }
+
+  function writeUse(from: number, start: number, end: number, opts: UseOptions, own: string | undefined, inHeading: boolean, inLink: boolean): number {
     out.copy(from, start);
     const entry = byId.get(opts.id);
     if (!entry) {
@@ -217,8 +264,12 @@ export function applyGlossaryUses(markdown: string, ctx: GlossaryParseContext): 
     if (first && firstUse.italic && entryKind(entry) === 'term') words = `*${words}*`;
     const linked = !inHeading && opts.link !== false && (opts.link === true || link === 'all' || (link === 'first' && (first || own !== undefined)));
     if (!inHeading) out.insert(`:index{term="${entry.id.replace(/["!]/g, '')}" index="${GLOSSARY_INDEX}"}`, start);
-    // Words holding a bracket would end the link's text early: they print unlinked.
-    out.insert(linked && !/[[\]]/.test(words) ? `[${words}](#${glossaryAnchorId(entry.id)})` : words, start);
+    // Words holding a bracket would end the link's text early: they print
+    // unlinked and unmarked.
+    const plain = /[[\]]/.test(words);
+    const mark = inHeading || inLink || plain ? undefined : useMark(entry, opts, own, first, linked, firstUse.form);
+    out.insert(!plain && (linked || mark) ? `[${words}](#${glossaryAnchorId(entry.id)}${mark ? ` ${mark}` : ''})` : words, start);
+    if (!inHeading) footnoteUse(entry, start);
     return end;
   }
 }

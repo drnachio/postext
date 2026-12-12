@@ -6,6 +6,9 @@
  * order). The flow keeps the grouping state that spans blocks:
  *   - lists: consecutive `listItem` blocks become `L` › `LI` › (`Lbl`, `LBody`),
  *     nested by `listDepth`; any other block closes the open lists;
+ *   - glossaries: consecutive entries of a `:::glossary` become one `L`,
+ *     an `LI` per entry, its headword the `Lbl`, its definition the
+ *     `LBody` (#1988);
  *   - contents: consecutive rows of a `:::toc` become one `TOC` with a
  *     `TOCI` per row: `Lbl` for a row's number, `Reference` for its title
  *     and page (the renderer adds the `Link` inside it); a list of figures
@@ -70,6 +73,8 @@ export class StructureFlow {
   private lists: OpenList[] = [];
   private callout: StructElem | null = null;
   private toc: StructElem | null = null;
+  /** The `L` of the glossary list open (#1988): its entries' items. */
+  private glossList: StructElem | null = null;
   /** The list of resources the open `TOC` holds (`tocEntry.list`, #1949):
    *  a list of figures right after a list of tables is a `TOC` of its
    *  own. Empty for the contents. */
@@ -130,6 +135,7 @@ export class StructureFlow {
     // A numbered contents row is laid out as a list item, but is no list.
     if (block.type !== 'listItem' || tocRow) this.lists = [];
     if (!tocRow) this.toc = null;
+    if (block.glossEntry === undefined) this.glossList = null;
     return div ?? this.tree.root;
   }
 
@@ -194,7 +200,9 @@ export class StructureFlow {
             ? parent.child('Note', { id: `note-${block.footnoteNote}` })
             : block.bibEntry !== undefined
               ? parent.child('P').child('BibEntry')
-              : parent.child('P');
+              : block.glossEntry !== undefined
+                ? this.glossItem(parent)
+                : parent.child('P');
       }
     }
     this.byId.set(key, elem);
@@ -232,6 +240,16 @@ export class StructureFlow {
     const body = item.child('LBody');
     top.lastBody = body;
     return body;
+  }
+
+  /** A glossary entry (#1988): an `LI` of the list the entries in a row
+   *  make, its headword the `Lbl` (the renderer reads the headword's words
+   *  in it, see `GlossTags`), the rest the `LBody` returned. */
+  private glossItem(parent: StructElem): StructElem {
+    this.glossList ??= parent.child('L', { attributes: [{ owner: 'List', entries: { ListNumbering: 'None' } }] });
+    const item = this.glossList.child('LI');
+    item.child('Lbl');
+    return item.child('LBody');
   }
 
   /** A contents row (EF-145): a `TOCI` in the open `TOC` (opened by the

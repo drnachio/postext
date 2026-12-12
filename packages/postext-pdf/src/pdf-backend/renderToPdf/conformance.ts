@@ -117,7 +117,7 @@ export function finishConformance(
     archiveSources?: ArchiveSources;
     warn: (w: PdfWarning) => void;
   },
-): '2.0' | undefined {
+): '1.4' | '2.0' | undefined {
   const { warn } = input;
   // PDF/UA alone is the tagged file's own packet; PDF/X alone, writePdfX's.
   if (!c.targets.pdfa) return undefined;

@@ -269,7 +269,7 @@ export function writeConformance(pdfDoc: PDFDocument, opts: ConformanceOptions):
 }
 
 /** The header a target asks for, or undefined to keep what the writer
- *  sets. */
-export function conformanceHeader(targets: PdfConformanceTargets): '2.0' | undefined {
-  return targets.pdfa?.part === 4 ? '2.0' : undefined;
+ *  sets: PDF 2.0 for part 4, PDF 1.4 for part 1 (#1994). */
+export function conformanceHeader(targets: PdfConformanceTargets): '1.4' | '2.0' | undefined {
+  return targets.pdfa?.part === 4 ? '2.0' : targets.pdfa?.part === 1 ? '1.4' : undefined;
 }

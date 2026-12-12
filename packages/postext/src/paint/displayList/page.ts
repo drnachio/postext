@@ -33,6 +33,8 @@ function floatItems(page: VDTPage, ctx: BlockContext): DisplayItem[] {
     if (block.comic) items.push(...stripCaptionItems(block, ctx));
     else items.push(...blockItems(block, ctx));
   }
+  // The margin notes (a glossary's definitions, #1989).
+  for (const block of page.marginNotes ?? []) items.push(...blockItems(block, ctx));
   return items;
 }
 

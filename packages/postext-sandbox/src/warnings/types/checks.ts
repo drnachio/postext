@@ -3,6 +3,7 @@
 import type { ContrastIssue, PreflightIssue, PreflightSeverity } from 'postext';
 
 export type { ArticleMetadataPayload, ArticleWarningPayload, JatsCheckPayload } from './article.js';
+export type { GlossaryMarginPayload } from './glossary.js';
 
 /** `Omit` over each member of a union. */
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;

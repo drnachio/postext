@@ -56,6 +56,10 @@ export interface Format {
   /** The character style (`:span[…]{style="id"}`) the run is set in: its id, written
    *  as the class `pt-cs-<id>` the stylesheet styles. */
   charStyle?: string;
+  /** The words of a glossary use (#1988), `VDTLineSegment.gloss`: an
+   *  abbreviation's short form, written as `<abbr title>`, or a term's
+   *  defining use or an entry's headword, as `<dfn>`. */
+  gloss?: { role: 'abbr' | 'dfn' | 'head'; n: number; expansion?: string };
   /** The language of the run when it differs from its document's: the
    *  one the author named on an inline isolate (`:ltr[…]{lang=en}`,
    *  `VDTLineSegment.lang`). */
@@ -99,6 +103,9 @@ export interface ParagraphNode {
   cls?: string[];
   id?: string;
   dir?: 'ltr' | 'rtl';
+  /** An entry of a printed glossary (#1988): the entries in a row are
+   *  written as one definition list (`glossaryList.ts`). */
+  gloss?: true;
 }
 
 export interface HeadingNode {

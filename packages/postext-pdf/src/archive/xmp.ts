@@ -29,7 +29,7 @@ export interface XmpMeta {
   date: Date;
   /** `xmpMM:DocumentID` / `InstanceID`, a UUID. */
   documentId?: string;
-  pdfa?: { part: 2 | 3 | 4; level: 'a' | 'b' | 'u' | 'f' | '' };
+  pdfa?: { part: 1 | 2 | 3 | 4; level: 'a' | 'b' | 'u' | 'f' | '' };
   pdfua?: boolean;
   pdfx?: string;
   /** PDF/X-1a and PDF/X-4 write `pdf:Trapped`. */

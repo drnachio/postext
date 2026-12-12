@@ -48,6 +48,7 @@ import { gfmContent } from '../resources/gfmResources.js';
 import { hyphenationFallbackWarnings } from '../contentWarnings/hyphenationWarnings.js';
 import { abandonLayoutTapes, beginLayoutTapes, forgetLayoutTapes, noteTapedPages, retryLayoutTapes, tapesRest } from './passReuse.js';
 import { afterMarks, beforeMarks, PageWithoutMarks, settleMoves } from './passMade.js';
+import { glossaryMarginOf, glossaryMarginWarnings, withGlossaryMargin } from '../../glossary/margin/build.js';
 
 /** Passes a document printing its own contents gets at most, beyond the
  *  first, for the page labels it prints to settle. */
@@ -200,7 +201,7 @@ function* buildDocumentSteps(
   validateConfigCache(config);
   const read = config;
   lap('build.before');
-  const doc = runs && runs.length > 1 ? yield* buildChapterRuns(content, book!, runs, cache, options) : yield* buildDocumentRounds(content, config, cache, options);
+  let doc = runs && runs.length > 1 ? yield* buildChapterRuns(content, book!, runs, cache, options) : yield* buildDocumentRounds(content, config, cache, options);
   // The warnings below read the book's settings and where each chapter lies.
   lap('build.rounds');
   if (runs && runs.length > 1) config = book;
@@ -211,6 +212,13 @@ function* buildDocumentSteps(
   // moved before anything reads them: the warnings below name the places
   // of lines (#1637).
   settleMoves(doc.pages);
+  // Glossary definitions in the margin (#1989): beside the finished
+  // lines; those with no room set as footnotes by one more layout (a
+  // single document only: a book of chapter runs leaves them out).
+  if (glossaryMarginOf(doc.config)) {
+    const single = !(runs && runs.length > 1);
+    doc = yield* withGlossaryMargin(doc, content, single ? (next) => buildDocumentRounds(next, config, cache, options) : undefined);
+  }
   // The editing layout (#1788): the document says it was on.
   if (content.editing) doc.editing = true;
   // Boxes printed upside down (#1229): their blocks learn the point they
@@ -234,7 +242,7 @@ function* buildDocumentSteps(
     loose.push(...cjkLooseLineWarnings(doc), ...raggedLineWarnings(doc), ...stackWarnings(doc), ...spaceBreakWarnings(doc), ...hyphenRuleWarnings(doc), ...wordOverflowWarnings(doc), ...(joiningSpacingWarnings.get(doc) ?? []), ...(dropCapWarningsByDoc.get(doc) ?? []), ...lineNumberWarnings(doc), ...codeOverflowWarnings(doc), ...(floatShrinkWarningsByDoc.get(doc) ?? []), ...(textWrapWarningsByDoc.get(doc) ?? []), ...(compositionWarningsByDoc.get(doc) ?? []), ...(composedWarningsByDoc.get(doc) ?? []));
     // Side boxes and side floats set on pages after the text, and what the
     // layout could place nowhere (#639).
-    loose.push(...afterTextWarnings(doc), ...(unplacedByDoc.get(doc) ?? []));
+    loose.push(...afterTextWarnings(doc), ...(unplacedByDoc.get(doc) ?? []), ...(glossaryMarginWarnings.get(doc) ?? []));
     // Design texts cut to fit their width (#628).
     loose.push(...designTruncationWarnings(doc));
     // Languages hyphenated with another's patterns (#1965).

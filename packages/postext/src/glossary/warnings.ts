@@ -56,7 +56,26 @@ export function glossaryWarnings(body: string, conditions: ResolvedConditionsCon
   return out;
 }
 
-export function glossaryWarningText(w: Omit<GlossaryWarning, 'kind'>): string {
+/** A definition the margin had no room for (#1989, see the
+ *  `glossaryMarginUnplaced` content warning). */
+export interface GlossaryMarginWarning {
+  kind: 'glossaryMarginUnplaced';
+  id: string;
+  reason: 'narrow' | 'long' | 'full' | 'vertical';
+  handling: 'footnote' | 'dropped';
+}
+
+const MARGIN_REASON: Record<GlossaryMarginWarning['reason'], string> = {
+  narrow: 'the margin is narrower than four of the note\'s ems',
+  long: 'it runs past glossary.margin.maxLines',
+  full: 'the notes above it and the foot of the page leave it no room',
+  vertical: 'margin notes are set beside horizontal text only',
+};
+
+export function glossaryWarningText(w: Omit<GlossaryWarning, 'kind'> | GlossaryMarginWarning): string {
+  if ('reason' in w) {
+    return `The definition of "${w.id}" does not go in the margin: ${MARGIN_REASON[w.reason]}. ${w.handling === 'footnote' ? 'It is set as a footnote of the use' : 'It is left out (glossary.margin.fallback: none)'}`;
+  }
   switch (w.problem) {
     case 'undefinedTerm': return `The glossary use ":gls{${w.id}}" names no entry: its id prints as written. Define "${w.id}" in a :::terms block of the book, or correct the id`;
     case 'duplicateId': return `The glossary entry "${w.id}" is defined twice: the first definition counts. Give one of them another id`;

@@ -430,7 +430,9 @@ export interface PdfGenerationConfig {
   /** The standards the file declares it meets (#1962): PDF/A parts and
    *  levels and PDF/UA-1, combined (`['pdfa-2u', 'pdfua-1']`). A PDF/X
    *  standard stays `print.standard`. A level `a` and `pdfua-1` tag the
-   *  file (as `accessible`). Default none. */
+   *  file (as `accessible`). PDF/A-1 (`pdfa-1b`, `pdfa-1a`, #1994) is
+   *  PDF 1.4: translucent paint and pictures are flattened over the
+   *  paper. Default none. */
   conformance?: PdfConformance[];
   /** What the writer does with what a target forbids, and the files a
    *  PDF/A-3 or 4f copy carries. */

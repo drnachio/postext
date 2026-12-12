@@ -38,6 +38,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'kuntenExceedsLeading':
     case 'arabicMarksExceedLeading':
     case 'lineNumberOverlap':
+    case 'glossaryMarginUnplaced':
     case 'dropCap':
     case 'codeOverflow':
     case 'columnsTooNarrow':

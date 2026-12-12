@@ -54,7 +54,9 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean, ca
 function glossaryParseOptions(resolved: ResolvedConfig, carry: GlossaryCarry | undefined): Pick<ParseOptions, 'glossary'> {
   if (!resolved.glossary && !carry?.entries?.length && !carry?.used?.length) return {};
   const config = resolved.glossary ?? DEFAULT_GLOSSARY_CONFIG;
-  const key = JSON.stringify([config.firstUse, config.link, carry?.entries ?? [], carry?.used ?? []]);
+  // The uses set as footnotes (#1989) change the text read: they are of
+  // the key when there are any.
+  const key = JSON.stringify([config.firstUse, config.link, carry?.entries ?? [], carry?.used ?? [], ...(carry?.marginFootnotes?.length ? [carry.marginFootnotes] : [])]);
   return { glossary: { config: { firstUse: config.firstUse, link: config.link }, ...(carry ? { carry } : {}), key } };
 }
 

@@ -11,6 +11,7 @@ import { paintChip } from '../chip.js';
 import { renderScoreSegment } from '../scoreRender.js';
 import { pickSegmentFont, pickSegmentColor } from '../../text/fontHelpers.js';
 import { LinkRegistry, RefRun, UriRuns, refTarget } from '../../structure/links.js';
+import { GlossTags } from '../../structure/glossTags.js';
 import { type StructElem, tagContent, tagArtifact } from '../../structure/tagging.js';
 import { paintRuby, paintKunten, paintWarichu, paintSideMarker } from '../../text/annotations.js';
 import { linkFillHex } from '../../text/linkStyle.js';
@@ -209,6 +210,8 @@ export function renderSegments(
   let capPrefix = capLead?.prefix;
   let capRest = capLead?.rest ?? 0;
   const uris = new UriRuns(ctx, line, linkRegistry, elem);
+  // Abbreviations read as their expansion, headwords as labels (#1988).
+  const gloss = new GlossTags(elem);
   const repeatedAt = repeatedHyphenSegment(line, segments);
   const composed = line.cjkComposed === true || ctx.vertical !== undefined;
   const directed = isDirected(line);
@@ -254,9 +257,10 @@ export function renderSegments(
     const textElem = langs ? textElemOf(i) : elem;
     if (seg.kind === 'space') {
       // A space inside a reference label (#702) is read in its `Link`.
+      const inGloss = gloss.space(segments[i + 1]);
       const inLink = uris.space(seg.text) ?? refRun.space(seg);
       if (ctx.tags && seg.text) {
-        tagContent(ctx, inLink ?? textElem);
+        tagContent(ctx, inGloss ?? inLink ?? textElem);
         // The gap of a poem's bayt holds the tab of its plain text (#378),
         // which no face draws: it reads as a space.
         drawTextPx(ctx, seg.text.replace(/\t/g, ' '), x, baseline, blockFont, blockSize, blockColor);
@@ -360,7 +364,7 @@ export function renderSegments(
       capPrefix = undefined;
       capHolder = capLead?.elem;
     }
-    tagContent(ctx, rubyElem ? rubyElem.child('RB') : capHolder ?? holder);
+    tagContent(ctx, rubyElem ? rubyElem.child('RB') : capHolder ?? gloss.word(seg, holder));
     // On a line with directions each segment is one run: HarfBuzz shapes a
     // right-to-left one (and any complex text), and a word set in several
     // styles. The kashidas justification inserted are painted, not read.

@@ -2,6 +2,8 @@
 // the link marks left in the text for the spans (#1276: split out of
 // inlineFormatting.ts).
 import { restoreEscapes, unreadEscapes, escapedAt, MARKUP_BOUNDARY } from './markup.js';
+import { readGlossDestination } from '../../glossary/mark.js';
+import type { GlossaryUseMark } from '../../types/structure/glossary.js';
 
 /** Private-use marks bracketing the text of a Markdown link while the
  *  emphasis scanners run (see {@link parseInlineFormatting}); never left in
@@ -36,13 +38,22 @@ export function linkHref(destination: string): string | undefined {
  * Strip non-emphasis inline formatting (images, links, code) but keep
  * bold/italic markers. A link keeps its text between {@link LINK_OPEN} /
  * {@link LINK_CLOSE} marks, and its target joins `hrefs`, when the target
- * is safe; otherwise only the text is kept.
+ * is safe; otherwise only the text is kept. The link of a glossary use
+ * (#1988, `glossary/mark.ts`) joins `hrefs` with its entry's target, or
+ * `''` when it does not link, and what its words are joins `glosses` at
+ * the same index.
  */
-export function stripNonEmphasisFormatting(text: string, hrefs: string[]): string {
+export function stripNonEmphasisFormatting(text: string, hrefs: string[], glosses?: (GlossaryUseMark | undefined)[]): string {
   // An image and the backticks of inline code leave a boundary mark, so an
   // `_` right after one still opens emphasis (see MARKUP_BOUNDARY).
   const images = replaceLinkSyntax(text, true, () => MARKUP_BOUNDARY);
   const links = replaceLinkSyntax(images, false, (label, destination) => {
+    const gloss = destination === undefined ? undefined : readGlossDestination(destination);
+    if (gloss) {
+      if (glosses) glosses[hrefs.length] = { ...gloss.mark, n: hrefs.length };
+      hrefs.push(gloss.href);
+      return LINK_OPEN + label + LINK_CLOSE;
+    }
     const href = destination === undefined ? undefined : linkHref(destination);
     if (href === undefined) return MARKUP_BOUNDARY + label + MARKUP_BOUNDARY;
     hrefs.push(href);

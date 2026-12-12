@@ -301,6 +301,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsTextWrapTitle;
     case 'lineNumberOverlap':
       return labels.warningsLineNumberOverlapTitle;
+    case 'glossaryMarginUnplaced':
+      return labels.warningsGlossaryMarginUnplacedTitle;
     case 'dropCap':
       return labels.warningsDropCapTitle;
     case 'codeOverflow':

@@ -10,7 +10,8 @@ describe('PDF conformance targets', () => {
   it('reads one PDF/A target and PDF/UA-1', () => {
     expect(pdfConformanceTargets(['pdfa-2u', 'pdfua-1'])).toEqual({ pdfa: { id: 'pdfa-2u', part: 2, level: 'u' }, pdfua: true });
     expect(pdfConformanceTargets(['pdfa-4'])).toEqual({ pdfa: { id: 'pdfa-4', part: 4, level: '' }, pdfua: false });
-    expect(pdfConformanceTargets(['pdfa-1b' as never])).toEqual({ pdfua: false });
+    expect(pdfConformanceTargets(['pdfa-1b'])).toEqual({ pdfa: { id: 'pdfa-1b', part: 1, level: 'b' }, pdfua: false });
+    expect(pdfConformanceTargets(['pdfa-1u' as never])).toEqual({ pdfua: false });
   });
 
   it('knows which targets tag the file and which take attachments', () => {
@@ -21,6 +22,10 @@ describe('PDF conformance targets', () => {
     expect(pdfAAllowsAttachments(pdfConformanceTargets(['pdfa-4f']).pdfa)).toBe(true);
     expect(pdfAAllowsAttachments(pdfConformanceTargets(['pdfa-4']).pdfa)).toBe(false);
     expect(pdfAAllowsAttachments(pdfConformanceTargets(['pdfa-2b']).pdfa)).toBe(false);
+    // #1994: part 1 is tagged at level a and takes no embedded file.
+    expect(conformanceNeedsTags(pdfConformanceTargets(['pdfa-1a']))).toBe(true);
+    expect(conformanceNeedsTags(pdfConformanceTargets(['pdfa-1b']))).toBe(false);
+    expect(pdfAAllowsAttachments(pdfConformanceTargets(['pdfa-1b']).pdfa)).toBe(false);
   });
 
   it('names the combinations no file meets, and settles them', () => {
@@ -29,6 +34,9 @@ describe('PDF conformance targets', () => {
     expect(pdfConformanceIssues({ conformance: ['pdfa-4f'] }, 'pdfx4')).toEqual([{ problem: 'pdfA4WithPdfX', value: 'pdfa-4f' }]);
     expect(pdfConformanceIssues({ conformance: ['pdfa-2a'], accessible: false }, 'none')).toEqual([{ problem: 'untagged', value: 'pdfa-2a' }]);
     expect(pdfConformanceIssues({ conformance: ['pdfa-2u'], archive: { attach: ['source'] } }, 'none')).toEqual([{ problem: 'attachNotAllowed', value: 'source' }]);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-1b'], archive: { attach: ['config'] } }, 'none')).toEqual([{ problem: 'attachNotAllowed', value: 'config' }]);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-1a'], accessible: false }, 'none')).toEqual([{ problem: 'untagged', value: 'pdfa-1a' }]);
+    expect(pdfConformanceIssues({ conformance: ['pdfa-1b', 'pdfua-1'] }, 'pdfx4')).toEqual([]);
     expect(pdfConformanceIssues({ conformance: ['pdfa-9' as never] }, 'none')).toEqual([{ problem: 'unknown', value: 'pdfa-9' }]);
     expect(pdfConformanceIssues({ conformance: ['pdfa-2b', 'pdfua-1'] }, 'pdfx4')).toEqual([]);
     expect(settledConformance({ conformance: ['pdfa-4', 'pdfua-1'] }, 'none')).toEqual({ pdfua: true });

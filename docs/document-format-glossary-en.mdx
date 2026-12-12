@@ -158,6 +158,35 @@ Each entry prints its headword in bold, its long form and definition, and the pa
 
 Each entry is a link target: uses link to it, so in a PDF, an EPUB or the HTML viewer a click on a first use opens the entry. The lists sort in the collation of the book's language, the one the index uses, by `sort` or the headword; the symbols list keeps the order the `:::terms` blocks give. By default a list holds the entries the text uses only.
 
+## What the outputs know about a use
+
+Besides its words, a use tells the outputs what those words are, so a screen reader or a reading system can tell an abbreviation from an ordinary word. The page looks the same.
+
+<table>
+  <thead>
+    <tr>
+      <th>Output</th>
+      <th>What it carries</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tagged PDF</td>
+      <td>An abbreviation's short form is a <code>Span</code> whose <code>/E</code> holds the long form: a screen reader says <em>PDF for Universal Accessibility</em> where the page prints <em>PDF/UA</em>. A list is an <code>L</code> with one <code>LI</code> per entry, the headword its <code>Lbl</code> and the rest its <code>LBody</code>. A linked use is a <code>Link</code> to the entry.</td>
+    </tr>
+    <tr>
+      <td>HTML viewer</td>
+      <td><code>&lt;abbr title="…"&gt;</code> on an abbreviation's short form, <code>&lt;dfn&gt;</code> on a term's first use and on each headword of a list.</td>
+    </tr>
+    <tr>
+      <td>EPUB</td>
+      <td>The same <code>&lt;abbr&gt;</code> and <code>&lt;dfn&gt;</code>. In the reflowable rendition (<code>reflowable</code>) a list is a definition list inside a section marked <code>epub:type="glossary"</code> and <code>role="doc-glossary"</code>: each headword a <code>&lt;dt epub:type="glossterm"&gt;</code>, the rest of the entry a <code>&lt;dd epub:type="glossdef"&gt;</code>, still set on one line with the turnover lines hung.</td>
+    </tr>
+  </tbody>
+</table>
+
+The first use of an abbreviation already spells out the long form, so it carries no expansion; nor do words of your own, symbols and the later uses of a term. Since postext 1.136.
+
 ## Settings
 
 ```ts
@@ -215,6 +244,59 @@ const config: PostextConfig = {
 </table>
 
 The page numbers come from the same machinery as the [back-of-book index](/en/docs/document-format-notes-references#back-of-book-index): each use leaves an invisible mark, and the list reads the page each mark lands on, ranges merged as the index merges them and labels in the book's page numbering.
+
+## Definitions in the margin
+
+Many textbooks print a key term's definition in the outer margin, beside the line where the term first appears. `glossary.margin` does this from the same `:::terms` entries: the note opens with the headword in bold, carries the entry's `description` (an abbreviation without one gives its long form), and stands level with the line of the use, on the same page.
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    margin: { enabled: true, use: 'first', side: 'outer', maxLines: 8, fallback: 'footnote' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>What it sets</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td>Sets the definitions in the margin. Off by default.</td>
+    </tr>
+    <tr>
+      <td><code>use</code></td>
+      <td>Which uses get a note: <code>first</code> (the entry's first use in the book, the default; with <code>firstUse.scope: 'book'</code> the chapters before count), <code>firstPerChapter</code> (again in each chapter and after each level-1 heading) or <code>every</code>.</td>
+    </tr>
+    <tr>
+      <td><code>side</code></td>
+      <td><code>outer</code> (the default) or <code>inner</code>, which follow the page, or <code>left</code> and <code>right</code>, which are fixed. A layout with a side column kept for floats (<code>layout.sideColumnRole: 'floats'</code>) sets the notes in that column, beside its floats, whatever the side says.</td>
+    </tr>
+    <tr>
+      <td><code>paragraphStyle</code>, <code>headword</code></td>
+      <td>A paragraph style of the book for the notes; unset, the body face at 80% of its size and leading, ragged right. <code>headword: false</code> leaves the headword out.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code>, <code>width</code>, <code>spacing</code></td>
+      <td>Between the text block and the notes (<code>4mm</code>); the notes' width (unset, the margin less the gap on each side); between two stacked notes (<code>0.5em</code>).</td>
+    </tr>
+    <tr>
+      <td><code>maxLines</code></td>
+      <td>A definition longer than this many lines does not go in the margin. 8 by default.</td>
+    </tr>
+    <tr>
+      <td><code>fallback</code></td>
+      <td>What becomes of a definition the margin has no room for: <code>footnote</code> (the default) sets it as a footnote of the use, <code>none</code> leaves it out.</td>
+    </tr>
+  </tbody>
+</table>
+
+Two uses on close lines stack their notes one under the other. A note that would run past the foot of the text block moves up as far as the note above it allows; when that is not enough, or the margin is narrower than four of the note's ems, or the definition is longer than `maxLines`, the fallback applies and the Checks panel reports a `glossaryMarginUnplaced` warning with the reason (`narrow`, `long`, `full`, or `vertical` for vertical text, which takes no margin notes). The notes take no room from the text, so a book that turns them on keeps its pages; a footnote fallback lays the chapter out once more with the notes it adds. Since postext 1.137.
 
 ## Books of several chapters
 

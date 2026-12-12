@@ -10,7 +10,7 @@ import { clipToOutline, imageUrl, renderFittedImage, renderVideoHtml } from './i
 import { renderSwatchSegment, renderChip, baselineLineHeightDecl } from './lines.js';
 import type { HtmlPaint } from './render.js';
 import { orderedOffsets } from './segments.js';
-import { wordSegmentsOf, renderTextSegment, renderWordTextSegment, linkRuns, segmentHref, copyTextHtml, mathSegmentSvg, renderRefRuns, refLinks, refKey, lineEndHtml, lineEndText, resourceAnchorId, renderScoreBodyHtml, struckHtml, wrapLinkHtml } from './segmentText.js';
+import { wordSegmentsOf, renderTextSegment, renderWordTextSegment, glossLinkRuns, segmentHref, copyTextHtml, mathSegmentSvg, renderRefRuns, refLinks, refKey, lineEndHtml, lineEndText, resourceAnchorId, renderScoreBodyHtml, struckHtml, wrapLinkHtml } from './segmentText.js';
 import { type TextDirection, quoteFontString, lineCjkDecl, ligaturesDecl, segmentBox, segmentCjk, cjkTextDecl } from './styles.js';
 import { wordsHtml, esc } from './textRuns.js';
 import { htmlLinkFill, lineLinkUnderlinesHtml } from './linkPaint.js';
@@ -90,19 +90,19 @@ function renderResourceLine(
         ? renderTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, segColor, line.letterSpacing ?? 0, segmentCjk(seg, lineDecl), box)
         : renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, segColor, cjk && hasCJK(seg.text), box));
     };
-    const links = linkRuns();
+    const links = glossLinkRuns();
     let x = 0;
     for (let i = 0; i < segs.length; i++) {
       const seg = segs[i]!;
       if (at) x = at[i]!;
       if (seg.kind === 'space') {
         // The space as text, for copying (#403).
-        parts.push(links.space(segs[i + 1] && segmentHref(segs[i + 1]!)));
+        parts.push(links.space(segs[i + 1], segs[i + 1] && segmentHref(segs[i + 1]!)));
         parts.push(copyTextHtml(seg.text, x));
         x += seg.width;
         continue;
       }
-      parts.push(links.at(segmentHref(seg)));
+      parts.push(links.at(seg, segmentHref(seg)));
       if (seg.kind === 'math') {
         parts.push(mathSegmentSvg(seg, x, line, color));
         x += seg.width;

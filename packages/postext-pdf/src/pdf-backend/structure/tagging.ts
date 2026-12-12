@@ -58,6 +58,9 @@ export interface StructAttrs {
   alt?: string;
   /** Replacement text (`/ActualText`). */
   actualText?: string;
+  /** Expansion of an abbreviation (`/E`, PDF 1.7 §14.9.5): the long form
+   *  a glossary abbreviation's short form stands for (#1988). */
+  expansion?: string;
   /** Language override (`/Lang`, BCP 47). */
   lang?: string;
   /** Element identifier (`/ID`), listed in the tree's `/IDTree`: a `Note`
@@ -321,6 +324,7 @@ export class StructTree {
     if (firstPage) dict.Pg = firstPage.ref;
     if (el.attrs.alt !== undefined) dict.Alt = PDFHexString.fromText(el.attrs.alt);
     if (el.attrs.actualText !== undefined) dict.ActualText = PDFHexString.fromText(el.attrs.actualText);
+    if (el.attrs.expansion !== undefined) dict.E = PDFHexString.fromText(el.attrs.expansion);
     if (el.attrs.lang !== undefined) dict.Lang = PDFString.of(el.attrs.lang);
     const id = this.elemIds.get(el);
     if (id !== undefined) dict.ID = PDFString.of(id);

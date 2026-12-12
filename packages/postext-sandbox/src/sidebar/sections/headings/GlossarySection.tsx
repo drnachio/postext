@@ -3,7 +3,8 @@
 // Glossaries, abbreviations and symbols (#1961). The entries are content,
 // written in `:::terms` blocks of the Markdown and cited with `:gls{id}`;
 // these settings say how a first use reads, which uses link to the list,
-// and how the lists `:::glossary{list=…}` prints are set.
+// which set their definition in the margin (#1989), and how the lists
+// `:::glossary{list=…}` prints are set.
 import { memo } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { PostextConfig } from 'postext';
@@ -14,6 +15,7 @@ import { Button, ConfirmPopover, IconButton } from '../../../ui/index.js';
 import { SearchScope } from '../../search/SearchScope.js';
 import { axisName, nextName } from '../text/conditions/conditionsEdit.js';
 import { DraftField } from '../text/conditions/DraftField.js';
+import { GlossaryMarginSection } from './GlossaryMarginSection.js';
 
 const D = DEFAULT_GLOSSARY_CONFIG;
 const infoStyle = { color: 'var(--slate)' } as const;
@@ -227,6 +229,16 @@ export const GlossarySection = memo(function GlossarySection() {
           onReset={() => resetField('link')}
         />
       </CollapsibleSection>
+
+      <GlossaryMarginSection
+        raw={raw?.margin}
+        onCommit={(margin) => {
+          const next: GlossaryConfig = { ...raw };
+          if (margin === undefined) delete next.margin;
+          else next.margin = margin;
+          commit(next);
+        }}
+      />
 
       <CollapsibleSection
         title={labels.glossaryEntries}

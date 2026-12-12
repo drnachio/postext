@@ -423,7 +423,7 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'diagram': text = diagramWarningText(w); break;
     case 'math': text = mathWarningText(w); break;
     case 'condition': text = conditionWarningText(w); break;
-    case 'glossary': text = glossaryWarningText(w); break;
+    case 'glossary': case 'glossaryMarginUnplaced': text = glossaryWarningText(w); break;
     case 'articleMetadata': text = articleMetadataWarningText(w); break;
     case 'emptyCaption':
       text = `The resource "${w.resourceId}" has no caption, so its caption line prints "${w.label}" alone — write its caption, or leave it as a numbered label if that is meant`;

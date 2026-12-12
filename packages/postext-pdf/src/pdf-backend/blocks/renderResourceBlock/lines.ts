@@ -3,6 +3,7 @@
 import { pushGraphicsState, setFillingColor, popGraphicsState, type Color } from 'pdf-lib';
 import type { VDTBlock, VDTInlineIcon, VDTLine } from 'postext';
 import { LinkRegistry, RefRun, UriRuns } from '../../structure/links.js';
+import { GlossTags } from '../../structure/glossTags.js';
 import { parseFontString } from '../../../fontString.js';
 import { FontCache } from '../../../fontCache.js';
 import { type PageCtx, counterFlipPx, colorFromHex, setTrackingPx, textAdvancePx, cjkLineText, type LineTextState, beginActualTextSpan, drawTextPx, paintInScript, compressedMarkSpacingPx, cellPieces, drawMeasuredTextPx, endActualTextSpan } from '../../primitives.js';
@@ -133,6 +134,8 @@ function paintLineRuns(
     const refRun = new RefRun();
     let x = line.bbox.x;
     const uris = new UriRuns(ctx, line, linkRegistry, elem);
+    // Abbreviations read as their expansion (#1988).
+    const gloss = new GlossTags(elem);
     // Only a line of the CJK composer carries its fields (a segment's
     // tracking, ink offset and scale); any other is painted as every line
     // was before them (see `renderSegments` in blockRender.ts).
@@ -175,9 +178,10 @@ function paintLineRuns(
       const textElem = langSpan?.elem ?? elem;
       if (seg.kind === 'space') {
         // A space inside a reference label (#702) is read in its `Link`.
+        const inGloss = gloss.space(segs[i + 1]);
         const inLink = uris.space(seg.text) ?? refRun.space(seg, resolveRefId(seg));
         if (ctx.tags && seg.text) {
-          tagContent(ctx, inLink ?? textElem);
+          tagContent(ctx, inGloss ?? inLink ?? textElem);
           drawTextPx(ctx, seg.text, x, line.baseline, baseFont, baseSize, color);
         }
         x += seg.width;
@@ -225,7 +229,7 @@ function paintLineRuns(
       // A ruby base is the `RB` of a `Ruby` whose `RT` holds its reading.
       const holder = link ?? uriElem ?? textElem;
       const rubyElem = composed && seg.ruby && holder ? holder.child('Ruby') : undefined;
-      tagContent(ctx, rubyElem ? rubyElem.child('RB') : holder);
+      tagContent(ctx, rubyElem ? rubyElem.child('RB') : gloss.word(seg, holder));
       const baseline = line.baseline + (seg.baselineShift ?? 0);
       const direction = seg.rtl ? 'rtl' : 'ltr';
       // A segment that names its language is shaped in it (#764), in a

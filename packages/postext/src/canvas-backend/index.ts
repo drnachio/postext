@@ -462,6 +462,9 @@ function paintContext(
       renderBlock(ctx, fb, fb.bbox.width, fb.bbox.x, inkHex);
     }
   }
+  // The margin notes (a glossary's definitions, #1989), in the flow
+  // frame as the floats are.
+  for (const note of page.marginNotes ?? []) renderBlock(ctx, note, note.bbox.width, note.bbox.x, inkHex);
   if (page.composed && throughFlow) {
     // The decoration stands on the sheet, so the flow frame is left for
     // it, between the frames under layer 0 and the others: a title frame

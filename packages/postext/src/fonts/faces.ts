@@ -273,7 +273,7 @@ export function documentFontFaces(doc: VDTDocument): FontFaceRequest[] {
   };
   // The blocks of the flow, and floats a page holds outside it.
   const blocks = new Set(doc.blocks);
-  for (const page of doc.pages) for (const b of page.floats ?? []) blocks.add(b);
+  for (const page of doc.pages) for (const b of [...(page.floats ?? []), ...(page.marginNotes ?? [])]) blocks.add(b);
   for (const block of blocks) for (const font of keptFonts(block, blockFonts)) add(font);
   // Running heads, folios, opener bands, line numbers, comic lettering.
   for (const page of doc.pages) for (const font of keptFonts(page, (p, a) => walkFonts(p, a))) add(font);
