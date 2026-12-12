@@ -92,18 +92,36 @@ function citeprocNodes(html: string): ReactNode {
   // nodes and only the allowed tags become elements.
   const root: CiteNode = { tag: '', smallCaps: false, kids: [] };
   const stack: CiteNode[] = [root];
-  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^<>]*)>/g;
+  // A scan, not a regular expression: each `<` is matched with the next
+  // `>` once, so no input can make it slow.
+  const isLetter = (c: string) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+  const isNameChar = (c: string) => isLetter(c) || (c >= '0' && c <= '9');
   let last = 0;
-  for (let m = tagRe.exec(html); m; m = tagRe.exec(html)) {
-    if (m.index > last) stack[stack.length - 1]!.kids.push(decodeEntities(html.slice(last, m.index)));
-    last = m.index + m[0].length;
-    const tag = m[2]!.toLowerCase();
-    if (m[1]) {
+  let at = html.indexOf('<');
+  while (at >= 0) {
+    const end = html.indexOf('>', at + 1);
+    if (end < 0) break;
+    const inner = html.slice(at + 1, end);
+    const closing = inner.startsWith('/');
+    let i = closing ? 1 : 0;
+    const start = i;
+    while (i < inner.length && isNameChar(inner[i]!)) i++;
+    const name = inner.slice(start, i);
+    if (!name || !isLetter(name[0]!) || inner.includes('<')) {
+      at = html.indexOf('<', at + 1);
+      continue;
+    }
+    if (at > last) stack[stack.length - 1]!.kids.push(decodeEntities(html.slice(last, at)));
+    last = end + 1;
+    at = html.indexOf('<', last);
+    const tag = name.toLowerCase();
+    const rest = inner.slice(i);
+    if (closing) {
       if (stack.length > 1 && stack[stack.length - 1]!.tag === tag) stack.pop();
       continue;
     }
-    if (tag === 'br' || m[3]!.endsWith('/')) continue;
-    const node: CiteNode = { tag, smallCaps: m[3]!.includes('small-caps'), kids: [] };
+    if (tag === 'br' || rest.endsWith('/')) continue;
+    const node: CiteNode = { tag, smallCaps: rest.includes('small-caps'), kids: [] };
     stack[stack.length - 1]!.kids.push(node);
     stack.push(node);
   }
