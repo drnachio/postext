@@ -1,0 +1,62 @@
+---
+title: "Apuntes cuyas fórmulas puede leer un lector de pantalla"
+summary: "Apuntes de estadística cuyas fórmulas llevan MathML y una lectura hablada, con las macros TeX del curso, para que un estudiante ciego oiga cada ecuación."
+plain: "Unos apuntes llenos de fórmulas, hechos para que un estudiante que usa lector de pantalla o línea braille pueda leer cada fórmula, no solo las palabras que la rodean."
+description: "Apuntes de estadística con las macros TeX del curso, MathML junto a cada fórmula y texto alternativo hablado en el PDF, para lector de pantalla y braille."
+question: "¿Cómo hago que las fórmulas se puedan leer con un lector de pantalla y una línea braille?"
+aliases: ["MathML", "lector de pantalla", "texto alternativo de fórmulas", "braille", "newcommand", "macros TeX", "matemáticas accesibles"]
+---
+
+## Lo que vas a componer
+
+Tres páginas de apuntes de la cuarta unidad de un curso de estadística básica, en un formato de 156 × 234 mm con Source Serif y un acento azul: la esperanza, la varianza, dos desigualdades y tres ejercicios, con ecuaciones destacadas numeradas y citadas en el texto. Se parecen a cualquier apunte de matemáticas bien compuesto. La diferencia está en cómo se leen. Una fórmula dibujada con trazos vectoriales es una imagen para un lector de pantalla, así que estos apuntes dan a cada una su propia lectura: el PDF nombra cada fórmula por lo que dice, y las ediciones HTML y EPUB llevan el MathML de cada fórmula junto a su dibujo, que un lector de pantalla recorre término a término y una línea braille muestra en el código matemático. Debajo de las páginas, la receta enumera cada fórmula destacada con su lectura hablada y sus celdas braille.
+
+## Elaboración
+
+### 1 · Escribe una sola vez la notación del curso
+
+El Markdown escribe `\E[X]`, `\Var(X)`, `\Cov(X, Y)`, `\Prob(A)` y `\abs{x}`: órdenes que ningún motor TeX conoce, como las definiría con `\newcommand` el preámbulo LaTeX de un curso. La [respuesta breve](#la-respuesta-corta) las define en `math.macros`, con `#1` en lugar de un argumento. Se expanden antes de leer cada fórmula, así que el dibujo, el MathML y la lectura hablada ven el mismo TeX, y cambiar la notación (`\mathbb{E}` en lugar de `\operatorname{E}`) es cambiar una línea.
+
+### 2 · Nombra cada fórmula por lo que dice
+
+`math.altText: 'speech'` lee en voz alta cada fórmula con el Speech Rule Engine, en el idioma del libro: ClearSpeak en inglés, MathSpeak en español. Esa lectura es el `/Alt` del elemento `Formula` de la fórmula en el PDF etiquetado, el `aria-label` de su dibujo en HTML y el `alttext` de su MathML. Con el valor por defecto, `'tex'`, un lector de pantalla deletrearía el TeX.
+
+### 3 · Deja el MathML junto al dibujo
+
+`math.output` se queda en su valor por defecto, `'mathml+svg'`, escrito aquí para que la decisión se vea. En las ediciones HTML y EPUB cada fórmula es su dibujo, oculto a las tecnologías de apoyo, seguido de su MathML, oculto a la vista. El MathML es MathML Core y conserva el TeX como anotación, así que también sobrevive a un copiar y pegar en un editor. Un EPUB hecho con estos apuntes declara las características de accesibilidad `MathML` y `latex`.
+
+### 4 · Que el texto diga a qué se refiere
+
+El texto nunca escribe «véase arriba». Las ecuaciones se citan por número, `\eqref{eq:lineal}`, y una frase que usa un resultado lo nombra («por linealidad»), así que quien escucha y se salta una fórmula sigue el razonamiento.
+
+### 5 · Comprueba lo que oirá el lector
+
+<Excerpt region="reading" />
+
+Debajo de las páginas, cada fórmula destacada aparece con lo que dice `mathSpeech` y lo que escribe `mathBraille` en celdas Nemeth, a partir de las mismas macros y el mismo TeX que usan las páginas.
+
+## Variantes
+
+### Que el sistema de lectura dibuje las fórmulas
+
+Un sistema de lectura EPUB que dibuja MathML por sí mismo (Apple Books, Thorium) puede recibir solo el MathML, que se adapta al tamaño de letra del lector.
+
+```diff
+-  output: { html: 'mathml+svg', epub: 'mathml+svg' },
++  output: { html: 'mathml+svg', epub: 'mathml' },
+```
+
+### Leer las fórmulas en MathSpeak
+
+En inglés, MathSpeak está más cerca de los símbolos que ClearSpeak, y algunos estudiantes que usan braille lo prefieren. En español ya es el estilo que se usa.
+
+```diff
+-  speech: { style: 'clearspeak' },
++  speech: { style: 'mathspeak' },
+```
+
+## Errores frecuentes
+
+- La lectura hablada cubre 13 idiomas (inglés, español, catalán, francés, alemán, italiano, danés, noruego bokmål y nynorsk, sueco, afrikáans, hindi y coreano). En otro idioma las fórmulas se nombran por su TeX y un aviso `speechUnavailable` lo indica.
+- Una orden que no conocen ni MathJax ni `math.macros` se imprime en rojo con un aviso `macroUnknown`. Defínela o corrige su nombre.
+- `\enclose`, `\mathtip` y otras extensiones de MathJax escriben MathML fuera de MathML Core, que algunos sistemas de lectura omiten; un aviso `mathmlUnsupported` las nombra. El dibujo no cambia.

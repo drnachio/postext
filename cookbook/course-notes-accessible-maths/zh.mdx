@@ -1,0 +1,62 @@
+---
+title: "屏幕阅读器能读出公式的课程讲义"
+summary: "一份统计学讲义，公式用课程自己的TeX宏写成，每个公式都带有MathML和一段语音读法，让失明的学生也能听到讲义里的每一个方程。"
+plain: "一份满是公式的课程讲义，做法让使用屏幕阅读器或盲文显示器的学生能读到每一个公式，而不只是公式周围的文字。"
+description: "一份统计学讲义：用课程自己的TeX宏书写，每个公式旁都有MathML，PDF里有朗读用的替代文本，屏幕阅读器和盲文显示器都能读出来，并附上完整的Postext代码。"
+question: "怎样让屏幕阅读器和盲文显示器读出公式？"
+aliases: ["MathML", "屏幕阅读器", "读屏软件", "公式替代文本", "盲文", "Nemeth", "newcommand", "TeX宏", "无障碍数学"]
+---
+
+## 成品一览
+
+一门统计学入门课第四单元的讲义，共三页，开本156 × 234 mm，用Source Serif排版，强调色为蓝色：数学期望、方差、两个不等式和三道习题，行间公式编号并在正文中引用。看上去和任何排得好的数学讲义一样，区别在于读法。用矢量路径画出的公式，对屏幕阅读器来说只是一张图，所以这份讲义给每个公式配上了自己的读法：PDF按公式的意思为它命名（英文读法为“E of X equals the sum over i of x sub i times p sub i”），HTML和EPUB版本则在每个公式的图形旁放上它的MathML，屏幕阅读器可以逐项浏览，盲文显示器以Nemeth码显示。页面下方，本配方列出每个行间公式的语音读法和盲文点字。
+
+## 做法
+
+### 1 · 课程的记号只写一次
+
+Markdown里写的是`\E[X]`、`\Var(X)`、`\Cov(X, Y)`、`\Prob(A)`和`\abs{x}`：任何TeX引擎都不认识的命令，就像课程的LaTeX导言区会用`\newcommand`定义的那样。[简短回答](#简短回答)在`math.macros`里定义它们，`#1`代表一个参数。宏在读取公式之前展开，所以图形、MathML和语音读法看到的是同一份TeX；要换记号（用`\mathbb{E}`代替`\operatorname{E}`），只需改一行。
+
+### 2 · 按公式的意思给它命名
+
+`math.altText: 'speech'`用Speech Rule Engine以书的语言朗读每个公式：英文用ClearSpeak，西班牙文用MathSpeak。这段读法成为带标签PDF中该公式`Formula`元素的`/Alt`、HTML中公式图形的`aria-label`，以及其MathML的`alttext`。若用默认值`'tex'`，屏幕阅读器只会逐字念出TeX。
+
+### 3 · 让MathML留在图形旁边
+
+`math.output`保持默认值`'mathml+svg'`，写在这里是为了让这个选择一目了然。在HTML和EPUB版本中，每个公式先是它的图形（对辅助技术隐藏），后面跟着它的MathML（对视觉隐藏）。这份MathML属于MathML Core，并把TeX保留为注释，因此复制粘贴到编辑器里也不会丢失。由这份讲义生成的EPUB会声明`MathML`和`latex`两项无障碍特性。
+
+### 4 · 让正文说出它指的是什么
+
+正文从不写“见上”。方程按编号引用，即`\eqref{eq:linear}`；用到某个结论的句子会说出它的名字（“由线性性”），这样听读的人即使跳过一个公式，也能跟上论证。
+
+### 5 · 检查读者会听到什么
+
+<Excerpt region="reading" />
+
+页面下方逐一列出每个行间公式：`mathSpeech`怎么读，`mathBraille`用Nemeth点字怎么写，所用的宏和TeX与页面上完全相同。
+
+## 变化
+
+### 让阅读系统自己绘制公式
+
+能自行绘制MathML的EPUB阅读系统（Apple Books、Thorium）可以只接收MathML，它会随读者选定的字号重排。
+
+```diff
+-  output: { html: 'mathml+svg', epub: 'mathml+svg' },
++  output: { html: 'mathml+svg', epub: 'mathml' },
+```
+
+### 用MathSpeak朗读公式
+
+MathSpeak更贴近符号本身（英文读作“StartFraction a Over b EndFraction”），一些使用盲文的学生更喜欢它。
+
+```diff
+-  speech: { style: 'clearspeak' },
++  speech: { style: 'mathspeak' },
+```
+
+## 常见问题
+
+- 语音读法支持13种语言（英语、西班牙语、加泰罗尼亚语、法语、德语、意大利语、丹麦语、挪威语书面语和新挪威语、瑞典语、南非荷兰语、印地语和韩语）。其他语言的公式以TeX命名，并有`speechUnavailable`警告说明这一点。
+- MathJax和`math.macros`都不认识的命令会以红色印出，并给出`macroUnknown`警告。请定义它，或改正它的名字。
+- `\enclose`、`\mathtip`等MathJax扩展写出的MathML超出MathML Core，有些阅读系统会跳过；`mathmlUnsupported`警告会列出它们。图形不受影响。
