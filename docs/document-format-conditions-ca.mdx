@@ -189,10 +189,13 @@ Des de la [línia d'ordres](/ca/docs/command-line):
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` activa una variant declarada, `--when AXIS=VALUE` fixa un eix per sobre d'aquesta i `--var NAME=VALUE` fixa una variable. Cada ordre posa a l'eix `output` la sortida que escriu, llevat que `--when output=…` digui una altra cosa. `check --all-variants` llegeix el text com cadascuna de les variants declarades i informa dels avisos de cadascuna.
+
+`pdf`, `html`, `epub`, `jats`, `bits` i `build` admeten `--all-variants` (o `--variants a,b`) per escriure totes les versions en una sola execució, un fitxer per versió (`out/book.teacher-eu.pdf`), llegint el llibre i resolent-ne les fonts una sola vegada; `diff --all-variants` compara dues compilacions versió a versió. Des de postext 1.132.
 
 Al [Sandbox](/ca/docs/sandbox-previews), un selector al costat del de llengua canvia la versió de totes les previsualitzacions, i els ajustos Condicions i Variables editen els eixos, les variants i els valors. Cada previsualització es compila per a la seva pròpia sortida: el llenç i el PDF per a impressió, el visor HTML per a `html` i l'EPUB per a `epub`.
 

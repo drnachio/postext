@@ -54,6 +54,20 @@ export const BOOK_OPTIONS: OptionSpec[] = [
 
 const OUT: OptionSpec = { name: 'out', short: 'o', kind: 'string', arg: 'PATH', help: 'Output path ("-" writes to stdout)' };
 
+/** Every version of a book in one run (#1984): the variants to build. */
+const VARIANTS_PICK: OptionSpec[] = [
+  { name: 'all-variants', kind: 'boolean', help: 'Build every variant of conditions.variants, one output each: book.teacher.pdf, book.student.pdf…' },
+  { name: 'variants', kind: 'string', arg: 'LIST', help: 'Build these variants, comma separated, one output each' },
+];
+/** …and how they are written and run. */
+export const VARIANTS_OPTIONS: OptionSpec[] = [
+  ...VARIANTS_PICK,
+  { name: 'out-pattern', kind: 'string', arg: 'PATTERN', help: 'With --all-variants: output names from {name}, {variant} and {ext} (default "{name}.{variant}.{ext}"; a {variant} in -o works too)' },
+];
+const VARIANT_JOBS: OptionSpec = { name: 'jobs', short: 'j', kind: 'number', arg: 'N', help: 'With --all-variants: variants built at once, each on a thread of its own (default 1: one after another, sharing what was measured)' };
+/** The commands that build every variant in one run. */
+export const VARIANT_COMMANDS = new Set(['pdf', 'html', 'epub', 'jats', 'bits', 'build']);
+
 export const PDF_OPTIONS: OptionSpec[] = [
   { name: 'accessible', kind: 'boolean', help: 'Tagged PDF/UA structure (default: the book\'s setting, else on)' },
   { name: 'color-space', kind: 'string', arg: 'rgb|cmyk|grayscale', help: 'Colour space of the PDF' },
@@ -100,8 +114,8 @@ export const COMMANDS: CommandSpec[] = [
     name: 'pdf',
     summary: 'Typeset the book into a PDF',
     usage: 'postext pdf <input…> [-o book.pdf]',
-    options: [OUT, ...PDF_OPTIONS],
-    examples: ['postext pdf book.postext -o book.pdf', 'postext pdf chapters/*.md --name "My book" -o book.pdf', 'postext pdf book.postext --pdfx x4 --profile fogra51', 'postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate'],
+    options: [OUT, ...PDF_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    examples: ['postext pdf book.postext -o book.pdf', 'postext pdf chapters/*.md --name "My book" -o book.pdf', 'postext pdf book.postext --pdfx x4 --profile fogra51', 'postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate', 'postext pdf book.postext --all-variants -o out/book.pdf --jobs 2'],
     canvas: true,
     run: () => import('./commands/pdf'),
   },
@@ -110,7 +124,7 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'Write the laid-out pages as an HTML page',
     usage: 'postext html <input…> [-o book.html | -o folder/]',
     description: 'A path ending in .html gets one self-contained file; any other path is a folder with index.html and assets/.',
-    options: [OUT, ...HTML_OPTIONS],
+    options: [OUT, ...HTML_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
     examples: ['postext html book.postext -o book.html', 'postext html book.postext -o site/ --mode single'],
     canvas: true,
     run: () => import('./commands/html'),
@@ -119,7 +133,7 @@ export const COMMANDS: CommandSpec[] = [
     name: 'epub',
     summary: 'Write an EPUB 3 book',
     usage: 'postext epub <input…> [-o book.epub]',
-    options: [OUT, ...EPUB_OPTIONS],
+    options: [OUT, ...EPUB_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
     examples: ['postext epub book.postext -o book.epub', 'postext epub book.postext --layout reflowable'],
     canvas: true,
     run: () => import('./commands/epub'),
@@ -201,6 +215,8 @@ export const COMMANDS: CommandSpec[] = [
       { name: 'depositor-email', kind: 'string', arg: 'EMAIL', help: 'With --crossref: where Crossref answers' },
       { name: 'registrant', kind: 'string', arg: 'NAME', help: 'With --crossref: the organisation the DOI is registered for' },
       { name: 'resource-url', kind: 'string', arg: 'URL', help: 'With --crossref: the article\'s landing page (default https://doi.org/<doi>)' },
+      ...VARIANTS_OPTIONS,
+      VARIANT_JOBS,
     ],
     examples: ['postext jats article/ -o article.xml', 'postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip', 'postext jats article.postext --crossref deposit.xml --depositor-name "Field Press" --depositor-email doi@example.org --registrant "Field Press"'],
     canvas: true,
@@ -219,6 +235,8 @@ export const COMMANDS: CommandSpec[] = [
       { name: 'figures', kind: 'string', arg: 'original|png|tiff', help: 'Figure files as the book keeps them (default) or drawn as PNG or TIFF' },
       { name: 'package', kind: 'string', arg: 'zip', help: 'Pack the XML and its figures (and the PDF) into a zip' },
       { name: 'with-pdf', kind: 'boolean', help: 'Lay the book out and add its PDF beside the XML or in the zip' },
+      ...VARIANTS_OPTIONS,
+      VARIANT_JOBS,
     ],
     examples: ['postext bits book/ -o book.xml', 'postext bits book.postext --package zip --with-pdf -o book.zip'],
     canvas: true,
@@ -391,9 +409,10 @@ export const COMMANDS: CommandSpec[] = [
       { name: 'image-url', kind: 'string', arg: 'URL', help: 'With --summary: where the images will be served, to show them in the table' },
       { name: 'title', kind: 'string', arg: 'TEXT', help: 'With --summary: the heading (default "Page changes")' },
       { name: 'fail-on-change', kind: 'boolean', help: 'Exit with code 3 when any page changed' },
+      ...VARIANTS_PICK.map((o) => ({ ...o, help: o.name === 'all-variants' ? 'Compare every variant both books declare, each laid out from the base and from the head' : 'Compare these variants, comma separated' })),
       ...IMAGE_OPTIONS.map((o) => (o.name === 'dpi' ? { ...o, help: 'Resolution of the images (default 72)' } : o)),
     ],
-    examples: ['postext diff base.postext head.postext', 'postext diff base/ book/ --images out/diff --summary out/diff.md --json'],
+    examples: ['postext diff base.postext head.postext', 'postext diff base/ book/ --images out/diff --summary out/diff.md --json', 'postext diff base/ book/ --all-variants --summary out/diff.md'],
     canvas: true,
     run: () => import('./commands/diff'),
   },
@@ -431,14 +450,15 @@ export const COMMANDS: CommandSpec[] = [
       { name: 'bits-package', kind: 'string', arg: 'zip', help: 'With --bits: pack the XML, its figures and the --pdf into a zip' },
       { name: 'pages', short: 'p', kind: 'string', arg: 'LIST', help: `With --images: ${PAGES_HELP}` },
       { name: 'pattern', kind: 'string', arg: 'NAME', help: 'With --images: file name pattern (default "page-{n:03}")' },
-      { name: 'jobs', short: 'j', kind: 'number', arg: 'N', help: 'With --images: images encoded at once' },
+      { name: 'jobs', short: 'j', kind: 'number', arg: 'N', help: 'With --images: images encoded at once; with --all-variants: variants built at once, each on a thread of its own (default 1)' },
       { name: 'watch', short: 'w', kind: 'boolean', help: 'Stay running and rebuild when the sources change' },
+      ...VARIANTS_OPTIONS,
       ...PDF_OPTIONS,
       ...HTML_OPTIONS,
       ...EPUB_OPTIONS,
       ...IMAGE_OPTIONS,
     ],
-    examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc', 'postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip'],
+    examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc', 'postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip', 'postext build book/ --pdf out/{variant}/book.pdf --epub out/{variant}/book.epub --all-variants'],
     canvas: true,
     run: () => import('./commands/build'),
   },

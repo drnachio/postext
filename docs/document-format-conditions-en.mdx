@@ -189,10 +189,13 @@ From the [command line](/en/docs/command-line):
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` makes a declared variant the active one, `--when AXIS=VALUE` sets one axis over it, and `--var NAME=VALUE` sets a variable. Each command sets the `output` axis to what it writes, unless `--when output=…` says otherwise. `check --all-variants` reads the text as every declared variant and reports each one's warnings.
+
+`pdf`, `html`, `epub`, `jats`, `bits` and `build` take `--all-variants` (or `--variants a,b`) to write every version in one run, one file each (`out/book.teacher-eu.pdf`), with the book read and its fonts resolved once; `diff --all-variants` compares two builds version by version. Since postext 1.132.
 
 In the [Sandbox](/en/docs/sandbox-previews), a picker beside the language picker switches the version of every preview, and the Conditions and Variables settings edit the axes, the variants and the values. Each preview builds for its own output: the canvas and the PDF for print, the HTML viewer for `html`, the EPUB for `epub`.
 

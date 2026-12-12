@@ -189,10 +189,13 @@ header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 Το `--variant` κάνει ενεργή μια δηλωμένη παραλλαγή, το `--when AXIS=VALUE` ορίζει από πάνω έναν άξονα και το `--var NAME=VALUE` μια μεταβλητή. Κάθε εντολή ορίζει τον άξονα `output` σε αυτό που γράφει, εκτός αν το `--when output=…` λέει κάτι άλλο. Το `check --all-variants` διαβάζει το κείμενο ως κάθε δηλωμένη παραλλαγή και αναφέρει τις προειδοποιήσεις της καθεμίας.
+
+Τα `pdf`, `html`, `epub`, `jats`, `bits` και `build` δέχονται `--all-variants` (ή `--variants a,b`) για να γράψουν όλες τις εκδοχές με μία εκτέλεση, ένα αρχείο ανά εκδοχή (`out/book.teacher-eu.pdf`), διαβάζοντας το βιβλίο και επιλύοντας τις γραμματοσειρές του μία φορά· το `diff --all-variants` συγκρίνει δύο κατασκευές εκδοχή προς εκδοχή. Από το postext 1.132.
 
 Στο [Sandbox](/el/docs/sandbox-previews), ένας επιλογέας δίπλα στον επιλογέα γλώσσας αλλάζει την εκδοχή όλων των προεπισκοπήσεων, και οι ρυθμίσεις Συνθήκες και Μεταβλητές επεξεργάζονται τους άξονες, τις παραλλαγές και τις τιμές. Κάθε προεπισκόπηση παράγεται για τη δική της έξοδο: ο καμβάς και το PDF για εκτύπωση, το πρόγραμμα προβολής HTML για `html`, το EPUB για `epub`.
 

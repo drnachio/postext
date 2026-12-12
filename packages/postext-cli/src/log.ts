@@ -46,6 +46,9 @@ export interface OutputRecord {
   variant?: string;
   /** The EPUB's weight and delivery-fee report (#1882). */
   report?: unknown;
+  /** The version of the book it holds, when a run builds several
+   *  (`--all-variants`, #1984). */
+  bookVariant?: string;
 }
 
 export type LogLevel = 'quiet' | 'normal' | 'verbose';
@@ -60,14 +63,16 @@ export class Reporter {
   exitCode = 0;
   private readonly seen = new Set<string>();
 
-  constructor(readonly level: LogLevel, readonly json: boolean) {}
+  /** `silent`: collect, print nothing (the run of one variant, whose
+   *  report the run of them all prints, #1984). */
+  constructor(readonly level: LogLevel, readonly json: boolean, readonly silent = false) {}
 
   info(message: string): void {
-    if (this.level !== 'quiet') process.stderr.write(`${message}\n`);
+    if (this.level !== 'quiet' && !this.silent) process.stderr.write(`${message}\n`);
   }
 
   detail(message: string): void {
-    if (this.level === 'verbose') process.stderr.write(`${style.dim(message)}\n`);
+    if (this.level === 'verbose' && !this.silent) process.stderr.write(`${style.dim(message)}\n`);
   }
 
   warn(w: Warning): void {
@@ -75,7 +80,7 @@ export class Reporter {
     if (this.seen.has(key)) return;
     this.seen.add(key);
     this.warnings.push(w);
-    if (this.level === 'quiet' && w.severity !== 'error') return;
+    if (this.silent || (this.level === 'quiet' && w.severity !== 'error')) return;
     // A long run of the same kind is summarised unless --verbose.
     const sameKind = this.warnings.filter((x) => x.kind === w.kind).length;
     if (this.level !== 'verbose' && sameKind > 5) {

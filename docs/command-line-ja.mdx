@@ -429,6 +429,21 @@ postext build chapters/ --pdf book.pdf --watch
 
 `build`は1回の組版処理だけで、指定されたすべての出力（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`、`--jats`、`--bits`）を各コマンドのオプションとともにまとめて書き出します。`--watch`を付けて起動すると、組版エンジンとフォントをメモリー上に読み込んだまま待機し、章・設定・画像が保存されるたびに即座に再組版・再出力を行います（1章程度なら通常1秒未満で完了します）。もし途中の保存でエラーが発生しても、エラー内容を報告したうえで直前に正常生成された出力ファイルはそのまま保護されます。
 
+### すべてのバリアントを一度に
+
+```bash
+postext pdf book.postext --all-variants -o out/book.pdf
+postext epub book.postext --variants teacher-eu,student-eu -o out/book.epub --jobs 2
+postext build book/ --all-variants --pdf 'out/{variant}/book.pdf' --html 'out/{variant}/book.html'
+postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
+```
+
+版を持つ本（[条件と変数](/ja/docs/document-format-conditions)を参照）では、`--all-variants`を付けると`pdf`、`html`、`epub`、`jats`、`bits`、`build`の1回の実行で`conditions.variants`のすべてのバリアントをビルドし、`--variants a,b`なら指定したものだけをビルドします。各バリアントは別々のファイルに書き出されます。バリアント名は拡張子の前に入るか（`out/book.teacher-eu.pdf`）、パス中の`{variant}`を置き換えるか、`--out-pattern '{name}-{variant}.{ext}'`で指定した位置に入ります。
+
+本の読み込みとフォントの解決は1回だけです。バリアントは順に組まれ、前のバリアントで計測済みの段落を再利用します。`--jobs N`を指定するとN個を同時に、それぞれ専用のスレッドでビルドします。最後に、各バリアントのページ数、警告、所要時間、ファイルを一覧する表が表示されます。`--json`では同じ表が`variants`に入り、各出力には`bookVariant`が付き、各警告は`data.variant`でバリアントを示します。あるバリアントが失敗しても他のバリアントは書き出され、終了コードは1になります。`--variant`と`--watch`は1つの版だけを扱うため、これらのオプションとは併用できません。
+
+`postext diff --all-variants`は2つのビルドをバリアントごとに比較します。各バリアントの変更ページは専用のフォルダー（`out/diff/teacher-eu/`）に入り、`--summary`はバリアントごとの節を持つ1つのMarkdownファイルを書き出します。postext 1.132以降。
+
 ## すべての本に共通するオプション
 
 <table>
@@ -443,7 +458,7 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>デザインファイル（<code>postext design</code>やSandboxで作成）または別の本の<code>.postext</code>からデザインを取り込み、<code>--config</code>と<code>--set</code>より前に適用します。<code>--design-parts LIST</code>で取り込むグループを絞れます。</td></tr>
     <tr><td><code>--composition TAG</code></td><td>指定した言語の伝統的な組版慣習（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>。<code>auto</code>は本の言語を使用）を<code>--design</code>の後に適用します。postext 1.80以降。</td></tr>
     <tr><td><code>--markdown gfm|none</code></td><td>本の設定より優先して<code>markdown.compat</code>を設定します。<code>gfm</code>はGitHub Flavored Markdown（パイプ表、単独行の画像、区切り線、参照リンク、自動リンク）を表、画像、セクション区切り、リンクとして読み取ります。<code>none</code>はpostext 1.119より前に作られた本の読み取り方を保ちます（<a href="/ja/docs/document-format#他のツールで書かれたmarkdown">他のツールで書かれたMarkdown</a>を参照）。postext 1.119以降。</td></tr>
-    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>条件付きコンテンツを含む本の1つの版をビルドします。<code>--variant</code>は<code>conditions.variants</code>のバリアントを有効にし、<code>--when</code>はその上から軸を1つずつ指定し（<code>--when output=html</code>も可）、<code>--var</code>は変数を1つずつ指定します。各コマンドは<code>output</code>軸を自分が書き出す形式に設定します。<code>check</code>では<code>--all-variants</code>が宣言済みのすべてのバリアントの警告を報告します（<a href="/ja/docs/document-format-conditions">条件と変数</a>を参照）。postext 1.122以降。<code>postext docx</code> では <code>--variant</code> は Word の形式を指すので、版は <code>--when</code> で選びます。</td></tr>
+    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>条件付きコンテンツを含む本の1つの版をビルドします。<code>--variant</code>は<code>conditions.variants</code>のバリアントを有効にし、<code>--when</code>はその上から軸を1つずつ指定し（<code>--when output=html</code>も可）、<code>--var</code>は変数を1つずつ指定します。各コマンドは<code>output</code>軸を自分が書き出す形式に設定します。<code>check</code>では<code>--all-variants</code>が宣言済みのすべてのバリアントの警告を報告します（<a href="/ja/docs/document-format-conditions">条件と変数</a>を参照）。postext 1.122以降。<code>postext docx</code> では <code>--variant</code> は Word の形式を指すので、版は <code>--when</code> で選びます。<code>pdf</code>、<code>html</code>、<code>epub</code>、<code>jats</code>、<code>bits</code>、<code>build</code>、<code>diff</code>では、<code>--all-variants</code>と<code>--variants LIST</code>ですべての版を一度にビルドまたは比較できます（postext 1.132以降）。</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>この実行に限り、ハイフネーションで分割しない語のリストを本に統合します（<code>--config</code>の後、<code>--set</code>の前に適用）。Sandboxのインポート機能と同じ形式（<a href="/ja/docs/configuration-language#分割しない語">分割しない語</a>）を読み込みます。単純な単語リスト、TeX形式の<code>{'\\hyphenation{…}'}</code>ブロック、JSONの3種類に対応し、単語リストは指定した<code>LANG</code>（省略時は全言語）へ、JSONオブジェクトは各言語キーへ適用されます（キー<code>"*"</code>は全言語共通）。複数回指定できます。postext 1.81以降。</td></tr>
     <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>独立したMarkdown入力に対する画像・フォント・書名を指定します。</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>本に含まれないフォントを追加で検索するフォルダーです。複数回指定できます。</td></tr>

@@ -1,15 +1,14 @@
 import { renderToPdf } from 'postext-pdf';
 import { Options } from '../args';
 import type { CommandContext } from '../context';
-import { loadBook } from '../input';
 import { selectChapters } from '../layout';
 import { pdfOptions } from '../outputs/pdf';
 import { crossrefJob, JATS_PACKAGES, jatsSettings, writeJats } from '../outputs/jats';
-import { defaultOutput, openAndLayOut } from '../session';
+import { defaultOutput, openAndLayOut, readBook } from '../session';
 
 export default async function jats(ctx: CommandContext): Promise<void> {
   const { opts, reporter } = ctx;
-  const book = await reporter.time('read', () => loadBook(ctx.inputs, opts, reporter));
+  const book = await readBook(ctx);
   const pkg = opts.choice('package', JATS_PACKAGES);
   const out = opts.string('out') ?? defaultOutput(ctx, book, pkg ? '.zip' : '.xml');
   const settings = jatsSettings(opts);

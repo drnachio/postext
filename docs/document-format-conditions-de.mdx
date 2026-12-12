@@ -189,10 +189,13 @@ Die Konfigurationsprüfungen melden als `unknownConfigValue`: eine Variante oder
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` macht eine deklarierte Variante zur aktiven, `--when AXIS=VALUE` setzt darüber eine Achse und `--var NAME=VALUE` eine Variable. Jeder Befehl setzt die Achse `output` auf das, was er schreibt, sofern `--when output=…` nichts anderes vorgibt. `check --all-variants` liest den Text als jede deklarierte Variante und meldet die Warnungen jeder einzelnen.
+
+`pdf`, `html`, `epub`, `jats`, `bits` und `build` nehmen `--all-variants` (oder `--variants a,b`), um alle Fassungen in einem Lauf zu schreiben, eine Datei pro Fassung (`out/book.teacher-eu.pdf`); das Buch wird dabei einmal gelesen und seine Schriften werden einmal aufgelöst. `diff --all-variants` vergleicht zwei Builds Fassung für Fassung. Seit postext 1.132.
 
 In der [Sandbox](/de/docs/sandbox-previews) wechselt eine Auswahl neben der Sprachauswahl die Fassung aller Vorschauen, und die Einstellungen Bedingungen und Variablen bearbeiten Achsen, Varianten und Werte. Jede Vorschau baut für ihre eigene Ausgabe: Canvas und PDF für den Druck, der HTML-Viewer für `html`, das EPUB für `epub`.
 

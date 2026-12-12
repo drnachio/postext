@@ -189,10 +189,13 @@ header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` делает активным объявленный вариант, `--when AXIS=VALUE` задаёт поверх него одну ось, `--var NAME=VALUE` задаёт переменную. Каждая команда задаёт оси `output` тот формат, который пишет, если `--when output=…` не говорит иного. `check --all-variants` читает текст как каждый объявленный вариант и выводит предупреждения каждого из них.
+
+`pdf`, `html`, `epub`, `jats`, `bits` и `build` принимают `--all-variants` (или `--variants a,b`), чтобы записать все версии за один запуск, по файлу на версию (`out/book.teacher-eu.pdf`); книга при этом читается и шрифты подбираются один раз. `diff --all-variants` сравнивает две сборки по версиям. Начиная с postext 1.132.
 
 В [Sandbox](/ru/docs/sandbox-previews) переключатель рядом с выбором языка меняет версию во всех предпросмотрах, а настройки «Условия» и «Переменные» редактируют оси, варианты и значения. Каждый предпросмотр собирается для своего вывода: холст и PDF для печати, HTML-просмотрщик для `html`, EPUB для `epub`.
 

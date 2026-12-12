@@ -189,10 +189,13 @@ Dalla [riga di comando](/it/docs/command-line):
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` rende attiva una variante dichiarata, `--when AXIS=VALUE` imposta un asse sopra di essa e `--var NAME=VALUE` imposta una variabile. Ogni comando imposta l’asse `output` sull’uscita che scrive, a meno che `--when output=…` non dica altro. `check --all-variants` legge il testo come ciascuna variante dichiarata e riporta gli avvisi di ognuna.
+
+`pdf`, `html`, `epub`, `jats`, `bits` e `build` accettano `--all-variants` (o `--variants a,b`) per scrivere tutte le versioni in un’unica esecuzione, un file per versione (`out/book.teacher-eu.pdf`), leggendo il libro e risolvendone i font una sola volta; `diff --all-variants` confronta due build versione per versione. Da postext 1.132.
 
 Nella [Sandbox](/it/docs/sandbox-previews), un selettore accanto a quello della lingua cambia la versione di tutte le anteprime, e le impostazioni Condizioni e Variabili modificano assi, varianti e valori. Ogni anteprima si genera per la propria uscita: il canvas e il PDF per la stampa, il visualizzatore HTML per `html`, l’EPUB per `epub`.
 

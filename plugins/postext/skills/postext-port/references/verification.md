@@ -6,7 +6,10 @@ Check in this order, from cheap to expensive, and fix the cause each time.
 
 - A book with `conditions.variants`: `postext check book --all-variants` reads the text as every variant
   (`condition` warnings: undeclared axes/values, `refToExcluded`, `variableUndefined`), and build each variant once
-  (`--variant NAME`) to look at its pages.
+  to look at its pages: `postext pdf book --all-variants -o out/book.pdf` writes `out/book.<variant>.pdf` for every
+  variant in one run (postext ≥ 1.132; `--variants a,b` picks some, `{variant}` in a path or `--out-pattern` names
+  them, `--json` lists pages and warnings per variant under `variants`; before 1.132, one `--variant NAME` per run).
+  Between two builds, `postext diff base/ book/ --all-variants --images out/diff` compares variant by variant.
 
 ```bash
 python3 scripts/lint_project.py my-book --quiet

@@ -189,10 +189,13 @@ header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 يجعل `--variant` نسخة معرَّفة هي الفعّالة، ويضبط `--when AXIS=VALUE` محورًا فوقها، ويضبط `--var NAME=VALUE` متغيرًا. ويضبط كل أمر المحور `output` على ما يكتبه، ما لم يقل `--when output=…` غير ذلك. ويقرأ `check --all-variants` النص بوصفه كل نسخة معرَّفة ويعرض تحذيرات كل واحدة.
+
+تقبل `pdf` و`html` و`epub` و`jats` و`bits` و`build` الخيار `--all-variants` (أو `--variants a,b`) لكتابة كل النسخ في تشغيل واحد، ملفًا لكل نسخة (`out/book.teacher-eu.pdf`)، مع قراءة الكتاب وحل خطوطه مرة واحدة؛ ويقارن `diff --all-variants` بناءين نسخةً نسخة. منذ postext 1.132.
 
 وفي [Sandbox](/ar/docs/sandbox-previews) يغيّر منتقٍ بجوار منتقي اللغة نسخةَ كل المعاينات، وتحرّر إعدادات الشروط والمتغيرات المحاورَ والنسخ والقيم. وتُبنى كل معاينة لمخرجها: اللوحة وPDF للطباعة، وعارض HTML لـ`html`، وEPUB لـ`epub`.
 

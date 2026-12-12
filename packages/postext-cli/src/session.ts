@@ -15,26 +15,44 @@ export interface Session {
   fonts: FontSet;
 }
 
-export async function openBook(ctx: CommandContext, loaded?: Book): Promise<Session> {
+/** The book a command reads: from its inputs, or the one a run of every
+ *  variant read already (#1984). */
+export async function readBook(ctx: CommandContext): Promise<Book> {
+  if (ctx.preloaded) return ctx.preloaded.book;
+  return ctx.reporter.time('read', () => loadBook(ctx.inputs, ctx.opts, ctx.reporter));
+}
+
+/** The book's faces: resolved here, or once for every variant. */
+export async function bookFonts(ctx: CommandContext, book: Book): Promise<FontSet> {
+  if (ctx.preloaded?.fonts) return ctx.preloaded.fonts;
   const { opts, reporter } = ctx;
-  const book = loaded ?? await reporter.time('read', () => loadBook(ctx.inputs, opts, reporter));
-  // A book with versions is laid out for the command's output (#1960).
-  book.config = withCommandOutput(book.config, ctx.command);
-  reporter.data.book = { name: book.name, id: book.id, locale: book.locale, chapters: book.chapters.length };
-  reporter.detail(`${book.name} (${book.locale}): ${book.chapters.length} chapters, ${book.resources.length} resources`);
   const fonts = await reporter.time('fonts', () => resolveFonts(book, {
     fontDirs: opts.list('font-dir'),
     offline: opts.flag('offline') === true,
     ...(opts.string('cache-dir') ? { cacheDir: opts.string('cache-dir')! } : {}),
   }, reporter));
+  if (ctx.preloaded) ctx.preloaded.fonts = fonts;
+  return fonts;
+}
+
+export async function openBook(ctx: CommandContext, loaded?: Book): Promise<Session> {
+  const { reporter } = ctx;
+  const book = loaded ?? await readBook(ctx);
+  // A book with versions is laid out for the command's output (#1960).
+  book.config = withCommandOutput(book.config, ctx.command);
+  reporter.data.book = { name: book.name, id: book.id, locale: book.locale, chapters: book.chapters.length };
+  reporter.detail(`${book.name} (${book.locale}): ${book.chapters.length} chapters, ${book.resources.length} resources`);
+  const fonts = await bookFonts(ctx, book);
   return { book, fonts };
 }
 
 export async function openAndLayOut(ctx: CommandContext, cache?: MeasurementCache, loaded?: Book): Promise<Session & { layout: Layout }> {
   const session = await openBook(ctx, loaded);
   // A book opened here from its inputs can be opened again by the layout
-  // workers; one handed in already loaded cannot.
-  const layout = await layOut(session.book, ctx.opts, ctx.reporter, cache, session.fonts, undefined, loaded ? undefined : { command: ctx.command, inputs: ctx.inputs });
+  // workers; one handed in already loaded cannot, unless it is a variant's
+  // (its options name the variant, #1984).
+  const reopens = !loaded || ctx.preloaded?.book === loaded;
+  const layout = await layOut(session.book, ctx.opts, ctx.reporter, cache ?? ctx.preloaded?.cache, session.fonts, undefined, reopens ? { command: ctx.command, inputs: ctx.inputs } : undefined);
   ctx.reporter.info(`${session.book.name}: ${layout.pageCount} pages in ${layout.chapters.length} chapter${layout.chapters.length === 1 ? '' : 's'} (${Math.round(ctx.reporter.timings.layout ?? 0)} ms)`);
   return { ...session, layout };
 }

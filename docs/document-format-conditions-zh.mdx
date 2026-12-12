@@ -189,10 +189,13 @@ header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` 将一个已声明的变体设为当前版本，`--when AXIS=VALUE` 在其基础上设定一条轴，`--var NAME=VALUE` 设定一个变量。每条命令都会把 `output` 轴设为自己输出的格式，除非 `--when output=…` 另有指定。`check --all-variants` 按每个已声明的变体分别读取正文，并报告各自的警告。
+
+`pdf`、`html`、`epub`、`jats`、`bits` 和 `build` 接受 `--all-variants`（或 `--variants a,b`），一次运行写出所有版本，每个版本一个文件（`out/book.teacher-eu.pdf`），图书只读取一次，字体只解析一次；`diff --all-variants` 按版本逐一比较两次构建。自 postext 1.132 起。
 
 在[沙盒](/zh/docs/sandbox-previews)中，语言选择器旁的版本选择器可以切换所有预览的版本，“条件”和“变量”设置用于编辑轴、变体和取值。每个预览按各自的输出构建：画布和 PDF 用于印刷，HTML 阅读器对应 `html`，EPUB 对应 `epub`。
 

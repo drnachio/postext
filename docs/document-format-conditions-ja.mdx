@@ -189,10 +189,13 @@ header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant`は宣言済みのバリアントを有効にし、`--when AXIS=VALUE`はその上から軸を1つ指定し、`--var NAME=VALUE`は変数を指定します。各コマンドは、`--when output=…`で別の指定がない限り、`output`軸を自分が書き出す形式に設定します。`check --all-variants`は宣言済みの各バリアントとして本文を読み、それぞれの警告を報告します。
+
+`pdf`、`html`、`epub`、`jats`、`bits`、`build`は`--all-variants`（または`--variants a,b`）を受け付け、1回の実行ですべての版を版ごとに1ファイルずつ書き出します（`out/book.teacher-eu.pdf`）。本の読み込みとフォントの解決は1回だけです。`diff --all-variants`は2つのビルドを版ごとに比較します。postext 1.132以降。
 
 [Sandbox](/ja/docs/sandbox-previews)では、言語の切り替えの隣にある切り替えで全プレビューの版が変わり、「条件」と「変数」の設定で軸、バリアント、値を編集できます。各プレビューはそれぞれの出力に合わせてビルドされます。キャンバスとPDFは印刷用、HTMLビューアーは`html`、EPUBは`epub`です。
 

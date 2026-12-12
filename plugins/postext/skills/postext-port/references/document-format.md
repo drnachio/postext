@@ -1116,6 +1116,8 @@ Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us}. :var{product
 - `:var{name}` prints Markdown; `{var.name}` works in config texts (running heads, designs, labels). Unknown → `[name]`.
 - `exercises.edition` unset + an `audience` axis: `audience=teacher` builds the teacher's edition.
 - Build: `postext pdf book --variant teacher-eu`, `--when region=us`, `--var price=€20`; `postext check --all-variants`.
+  Every variant in one run (postext ≥ 1.132): `postext pdf|html|epub|jats|bits|build book --all-variants` (or
+  `--variants a,b`), one file each (`book.teacher-eu.pdf`, `{variant}` in a path, `--out-pattern`), `--jobs N` threads.
 
 ---
 

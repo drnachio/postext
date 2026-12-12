@@ -7,8 +7,9 @@ import { resolve, sep } from 'node:path';
 import { createBundleLayoutCache, createMeasurementCache, type BundleLayoutCache, type MeasurementCache, type VDTDocument } from 'postext';
 import { UsageError } from '../args';
 import type { CommandContext } from '../context';
-import { resolveFonts, type Face, type FontSet } from '../fonts';
-import { isProjectOnlyFile, loadBook, type Book } from '../input';
+import type { Face, FontSet } from '../fonts';
+import { isProjectOnlyFile, type Book } from '../input';
+import { bookFonts, readBook } from '../session';
 import { sameBytes, sameFiles } from '../io';
 import { layOut, selectChapters } from '../layout';
 import { Reporter, style } from '../log';
@@ -56,7 +57,7 @@ function sameAssets(a: Assets, b: Assets): boolean {
 
 async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string[]> {
   const { opts, reporter } = ctx;
-  const book = await reporter.time('read', () => loadBook(ctx.inputs, opts, reporter));
+  const book = await readBook(ctx);
   const docx = opts.string('docx');
   const variant = docxVariant(opts, 'docx-variant');
   const idml = opts.string('idml');
@@ -66,13 +67,7 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
   const docxFromLayout = docxNeedsLayout(variant);
   const needsLayout = TARGETS.some((t) => opts.string(t) && t !== 'jats' && t !== 'bits' && (t !== 'docx' || docxFromLayout));
   const needsFonts = needsLayout || (!!docx && embedsFonts(opts, 'docx-fonts', variant));
-  const fonts = needsFonts
-    ? await reporter.time('fonts', () => resolveFonts(book, {
-      fontDirs: opts.list('font-dir'),
-      offline: opts.flag('offline') === true,
-      ...(opts.string('cache-dir') ? { cacheDir: opts.string('cache-dir')! } : {}),
-    }, reporter))
-    : undefined;
+  const fonts = needsFonts ? await bookFonts(ctx, book) : undefined;
   const docxFonts = fonts && embedsFonts(opts, 'docx-fonts', variant) ? { fonts } : {};
   if (needsLayout && fonts) {
     const assets = assetsOf(book, fonts);
@@ -126,7 +121,8 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
 export default async function build(ctx: CommandContext): Promise<void> {
   const { opts } = ctx;
   if (!TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx, --idml, --jats and/or --bits');
-  const state: BuildState = { cache: createMeasurementCache(), layouts: createBundleLayoutCache() };
+  // A variant's build (#1984) measures with the cache every variant shares.
+  const state: BuildState = { cache: ctx.preloaded?.cache ?? createMeasurementCache(), layouts: createBundleLayoutCache() };
   const paths = await buildOnce(ctx, state);
   if (!opts.flag('watch')) return;
   if (ctx.reporter.json) throw new UsageError('--watch does not combine with --json');
