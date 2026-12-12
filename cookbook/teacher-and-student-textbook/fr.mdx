@@ -1,0 +1,59 @@
+---
+title: "Manuel de l’élève et livre du professeur d’une seule source"
+summary: "Une leçon écrite une fois et composée deux : le manuel de l’élève, qui demande une hypothèse, et le livre du professeur, avec notes, durées et corrigés."
+plain: "Une leçon dont le texte n’est écrit qu’une fois. Il en sort deux livres : celui des élèves et l’exemplaire du professeur, qui ajoute des notes pour l’enseignant et donne les réponses."
+description: "Une leçon en Markdown composée en manuel de l’élève et en livre du professeur : conditions sur l’axe audience, une variable d’édition et réponses remplies."
+question: "Comment faire le manuel de l’élève et le livre du professeur à partir d’une seule source ?"
+aliases: ["livre du professeur", "guide pédagogique", "texte conditionnel", "variantes", "public", "source unique", "versions d’un livre"]
+---
+
+## Ce que vous allez composer
+
+Une leçon de sciences sur ce qui flotte et ce qui coule, pour une classe de sixième année, sur une page de 170 × 240 mm en Source Serif et Source Sans, composée deux fois à partir du même Markdown. Le manuel de l’élève a un encadré « Réfléchis d’abord » qui demande une hypothèse avant la lecture, et des exercices vides. Le livre du professeur remplace cet encadré par des notes pédagogiques en rouge, ajoute une section sur les durées, indique comment les réponses seront corrigées et imprime les réponses dans les exercices. Le titre courant nomme la matière en page paire et l’édition en page impaire. Rien dans le texte n’est écrit deux fois : une correction de la leçon arrive dans les deux livres.
+
+## Préparation
+
+### 1 · Déclarer ce qui varie d’un livre à l’autre
+
+La [réponse courte](#la-réponse-courte) déclare un axe, `audience`, avec les valeurs `student` et `teacher`, et une variante pour chaque livre. Un livre peut varier sur plusieurs axes (région, produit, support de sortie) ; celui-ci n’a besoin que du public.
+
+### 2 · Marquer ce qui n’appartient qu’à un livre
+
+Un bloc `:::when{teacher}` contient les notes pédagogiques, et le `:::otherwise` qui le suit contient l’encadré de l’élève : chaque livre imprime l’un des deux au même endroit. La section sur les durées est un titre portant `when="audience=teacher"` : le titre et sa section, jusqu’au titre suivant, n’appartiennent qu’au professeur. Au milieu d’une phrase, `:when[…]{teacher}` ajoute une remarque sur la correction dans le seul exemplaire du professeur.
+
+### 3 · Laisser une variable nommer l’édition
+
+`variables.edition` a une valeur par public (`$by: 'audience'`). L’ouverture du chapitre l’imprime comme étiquette avec `{var.edition}`, le titre courant de la page impaire fait de même et le colophon l’écrit dans le Markdown sous la forme `:var{edition}`.
+
+### 4 · Remplir les réponses dans le livre du professeur
+
+Les exercices sont des blocs `:::exercise` ordinaires, où les bonnes réponses sont marquées. Avec un axe `audience` et sans `exercises.edition` dans la configuration, une version dont le public est `teacher` est un livre du professeur : les cercles et les mots des trous s’impriment dans la couleur des réponses.
+
+### 5 · Composer chaque version
+
+<Excerpt region="editions" />
+
+Les deux livres partagent la même configuration, à un `conditions.active` près. Les conditions s’appliquent avant la lecture du texte, si bien que chaque livre numérote ses propres exercices et ses propres pages. En ligne de commande, `postext pdf lecon.postext --variant teacher` compose le livre du professeur.
+
+## Variantes
+
+### Une troisième version pour une autre région
+
+Ajoutez un axe `region` et une variante par édition publiée ; un numéro de téléphone ou un prix peuvent suivre la région grâce à une variable `$by`.
+
+```diff
+   axes: {
+     audience: { values: ['student', 'teacher'] },
++    region: { values: ['eu', 'us'], default: 'eu' },
+   },
+```
+
+### Du contenu pour le papier seul ou pour l’écran seul
+
+`output` est un axe intégré : `:::when{print}` garde une ligne « scanne le code » dans le PDF et `:::when{screen}` garde une vidéo intégrée dans les éditions HTML et EPUB.
+
+## Erreurs fréquentes
+
+- Un `:ref` vers une figure ou un titre qu’une version écarte n’a plus de cible dans cette version : un avertissement `refToExcluded` le signale. Rendez aussi la référence conditionnelle.
+- Une condition qui nomme un axe ou une valeur que la configuration ne déclare pas est fausse, et un avertissement le dit.
+- `postext check livre.postext --all-variants` lit le texte selon chaque variante et rapporte les avertissements de chacune.

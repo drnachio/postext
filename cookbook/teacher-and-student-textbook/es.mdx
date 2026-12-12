@@ -1,0 +1,59 @@
+---
+title: "Libro del alumno y edición del profesor con un solo original"
+summary: "Una lección escrita una vez y compuesta dos: el libro del alumno, que pide una predicción, y la edición del profesor, con notas, tiempos y respuestas."
+plain: "Una lección escolar cuyo texto se escribe una sola vez. De él salen dos libros: el que usan los alumnos y el del profesor, que añade notas para el docente y trae las respuestas resueltas."
+description: "Una lección en Markdown compuesta como libro del alumno y edición del profesor: condiciones sobre el eje audience, una variable y respuestas resueltas."
+question: "¿Cómo hago el libro del alumno y la edición del profesor con un solo original?"
+aliases: ["edición del profesor", "texto condicional", "variantes", "público", "fuente única", "versiones de un libro"]
+---
+
+## Lo que vas a componer
+
+Una lección de ciencias sobre flotar y hundirse para sexto de primaria, en una página de 170 × 240 mm con Source Serif y Source Sans, compuesta dos veces con el mismo Markdown. El libro del alumno lleva un recuadro «Piensa primero» que pide una predicción antes de la lectura, y los ejercicios en blanco. La edición del profesor cambia ese recuadro por notas didácticas en rojo, añade un apartado de tiempos, indica cómo se corregirán las respuestas y las imprime dentro de los ejercicios. El titulillo nombra la asignatura en la página par y la edición en la impar. Nada del texto se escribe dos veces, así que una corrección de la lección llega a los dos libros.
+
+## Elaboración
+
+### 1 · Declara en qué varía el libro
+
+La [respuesta corta](#la-respuesta-corta) declara un eje, `audience`, con los valores `student` y `teacher`, y una variante para cada libro. Un libro puede variar en más de un eje (región, producto, la salida); este solo necesita el público.
+
+### 2 · Marca lo que es de un solo libro
+
+Una valla `:::when{teacher}` guarda las notas didácticas, y el `:::otherwise` que la sigue guarda el recuadro del alumno, de modo que cada libro imprime uno de los dos en el mismo sitio. El apartado de tiempos es un encabezado con `when="audience=teacher"`: el encabezado y su sección, hasta el siguiente encabezado, son solo del profesor. Dentro de una frase, `:when[…]{teacher}` añade una indicación sobre la corrección solo en el ejemplar del profesor.
+
+### 3 · Deja que una variable nombre la edición
+
+`variables.edition` tiene un valor para cada público (`$by: 'audience'`). La portadilla del capítulo lo imprime como etiqueta con `{var.edition}`, el titulillo de la página impar hace lo mismo y el colofón lo escribe en el Markdown como `:var{edition}`.
+
+### 4 · Resuelve las respuestas en el libro del profesor
+
+Los ejercicios son vallas `:::exercise` normales con las respuestas correctas marcadas. Con un eje `audience` y sin `exercises.edition` en la configuración, una versión cuyo público es `teacher` es una edición del profesor, así que los círculos y las palabras de los huecos se imprimen en el color de las respuestas.
+
+### 5 · Compón cada versión
+
+<Excerpt region="editions" />
+
+Los dos libros son la misma configuración con distinto `conditions.active`. Las condiciones se aplican antes de leer el texto, así que cada libro numera sus propios ejercicios y páginas. Desde la línea de órdenes, `postext pdf leccion.postext --variant teacher` compone la edición del profesor.
+
+## Variantes
+
+### Una tercera versión para otra región
+
+Añade un eje `region` y una variante por cada edición publicada; un teléfono o un precio pueden seguir a la región con una variable `$by`.
+
+```diff
+   axes: {
+     audience: { values: ['student', 'teacher'] },
++    region: { values: ['eu', 'us'], default: 'eu' },
+   },
+```
+
+### Contenido solo para papel o solo para pantalla
+
+`output` es un eje integrado: `:::when{print}` conserva una línea de «escanea el código» en el PDF y `:::when{screen}` conserva un vídeo incrustado en las ediciones HTML y EPUB.
+
+## Errores frecuentes
+
+- Un `:ref` a una figura o un encabezado que una versión deja fuera no tiene adónde apuntar en ella: un aviso `refToExcluded` lo señala. Haz condicional también la referencia.
+- Una condición que nombra un eje o un valor que la configuración no declara es falsa, y un aviso lo indica.
+- `postext check libro.postext --all-variants` lee el texto como cada variante y da los avisos de cada una.

@@ -1,0 +1,59 @@
+---
+title: "Schülerbuch und Lehrerausgabe aus einer Quelle"
+summary: "Eine Lektion, einmal geschrieben und zweimal gesetzt: das Schülerbuch fragt nach einer Vermutung, die Lehrerausgabe bringt Hinweise, Zeitplan und Lösungen."
+plain: "Eine Schullektion, deren Text nur einmal geschrieben wird. Daraus entstehen zwei Bücher: das der Schülerinnen und Schüler und das Exemplar der Lehrkraft, mit Hinweisen für den Unterricht und eingetragenen Lösungen."
+description: "Eine Markdown-Lektion, gesetzt als Schülerbuch und als Lehrerausgabe: Bedingungen auf der Achse audience, eine Variable für die Ausgabe, eingetragene Lösungen."
+question: "Wie mache ich Schülerbuch und Lehrerausgabe aus einer Quelle?"
+aliases: ["Lehrerausgabe", "Lehrerband", "bedingter Text", "Varianten", "Zielgruppe", "Single Source", "Fassungen eines Buchs"]
+---
+
+## Was Sie setzen
+
+Eine Lektion Naturwissenschaften über Schwimmen und Sinken für die sechste Klasse, auf einer Seite von 170 × 240 mm in Source Serif und Source Sans, zweimal aus demselben Markdown gesetzt. Das Schülerbuch hat einen Kasten „Erst nachdenken“, der vor dem Lesen eine Vermutung verlangt, und leere Übungen. Die Lehrerausgabe ersetzt diesen Kasten durch Unterrichtshinweise in Rot, ergänzt einen Abschnitt zum Zeitplan, sagt der Klasse, wie die Antworten korrigiert werden, und druckt die Lösungen in die Übungen. Der Kolumnentitel nennt links das Fach und rechts die Ausgabe. Nichts im Text steht zweimal, eine Korrektur an der Lektion erreicht also beide Bücher.
+
+## Zubereitung
+
+### 1 · Festlegen, worin sich das Buch unterscheidet
+
+Die [kurze Antwort](#die-kurze-antwort) legt eine Achse fest, `audience`, mit den Werten `student` und `teacher`, und eine Variante für jedes Buch. Ein Buch kann sich auf mehreren Achsen unterscheiden (Region, Produkt, Ausgabemedium); dieses braucht nur die Zielgruppe.
+
+### 2 · Markieren, was nur in ein Buch gehört
+
+Ein `:::when{teacher}`-Block enthält die Unterrichtshinweise, das direkt folgende `:::otherwise` den Kasten für die Schüler, sodass jedes Buch an derselben Stelle eines von beiden druckt. Der Abschnitt zum Zeitplan ist eine Überschrift mit `when="audience=teacher"`: Die Überschrift und ihr Abschnitt bis zur nächsten Überschrift gehören allein der Lehrkraft. Mitten im Satz fügt `:when[…]{teacher}` nur im Lehrerexemplar einen Hinweis zur Korrektur ein.
+
+### 3 · Die Ausgabe von einer Variablen benennen lassen
+
+`variables.edition` hat einen Wert pro Zielgruppe (`$by: 'audience'`). Die Kapiteleröffnung druckt ihn mit `{var.edition}` als Etikett, der Kolumnentitel der rechten Seite ebenso, und das Kolophon schreibt ihn im Markdown als `:var{edition}`.
+
+### 4 · Die Lösungen im Lehrerbuch eintragen
+
+Die Übungen sind gewöhnliche `:::exercise`-Blöcke, in denen die richtigen Antworten markiert sind. Mit einer Achse `audience` und ohne `exercises.edition` in der Konfiguration ist eine Fassung mit der Zielgruppe `teacher` eine Lehrerausgabe: Kreise und Lückenwörter erscheinen in der Farbe der Lösungen.
+
+### 5 · Jede Fassung setzen
+
+<Excerpt region="editions" />
+
+Beide Bücher sind dieselbe Konfiguration mit unterschiedlichem `conditions.active`. Die Bedingungen greifen, bevor der Text gelesen wird, deshalb nummeriert jedes Buch seine eigenen Übungen und Seiten. Auf der Kommandozeile setzt `postext pdf lektion.postext --variant teacher` die Lehrerausgabe.
+
+## Varianten
+
+### Eine dritte Fassung für eine andere Region
+
+Ergänzen Sie eine Achse `region` und eine Variante pro veröffentlichter Ausgabe; eine Telefonnummer oder ein Preis kann der Region über eine `$by`-Variable folgen.
+
+```diff
+   axes: {
+     audience: { values: ['student', 'teacher'] },
++    region: { values: ['eu', 'us'], default: 'eu' },
+   },
+```
+
+### Inhalte nur für Papier oder nur für den Bildschirm
+
+`output` ist eine eingebaute Achse: `:::when{print}` behält im PDF eine Zeile „Code scannen“, `:::when{screen}` behält in den HTML- und EPUB-Ausgaben ein eingebettetes Video.
+
+## Häufige Fehler
+
+- Ein `:ref` auf eine Abbildung oder Überschrift, die eine Fassung weglässt, hat dort kein Ziel: Eine Warnung `refToExcluded` nennt ihn. Machen Sie auch den Verweis bedingt.
+- Eine Bedingung, die eine Achse oder einen Wert nennt, den die Konfiguration nicht festlegt, gilt als falsch, und eine Warnung weist darauf hin.
+- `postext check buch.postext --all-variants` liest den Text als jede Variante und meldet die Warnungen jeder einzelnen.
