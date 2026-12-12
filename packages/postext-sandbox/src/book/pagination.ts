@@ -6,13 +6,16 @@
 // on across chapters without ever laying out the whole book in a preview.
 
 import { builtWithoutFaces } from './withoutFaces.js';
-import { type PostextConfig, type Resource, type LayoutContinuation, type OutlineEntry, parseMarkdown, extractFrontmatter, DEFAULT_PARTS_CONFIG, resolveHeadingsConfig, configUsesPlaceholder, type CitationSource, mayNeedCitations, citationSourceOf, continuationAfter, contentOutline, resolvePageConfig, type StoryJump, formatNumeral, type CarriedPlace, mergeCarriedOutline, tocOutline, indexOutline, anchorOutline, resourceOutline, outlineKey, partPageAttr, needsCitationContext, bookCitationContexts, citationContextKey, type VDTDocument, outlineFromDoc } from 'postext';
+import { type PostextConfig, type Resource, type LayoutContinuation, type OutlineEntry, parseMarkdown, extractFrontmatter, DEFAULT_PARTS_CONFIG, resolveHeadingsConfig, configUsesPlaceholder, type CitationSource, mayNeedCitations, citationSourceOf, continuationAfter, bookGlossarySeed, contentOutline, resolvePageConfig, type StoryJump, formatNumeral, type CarriedPlace, mergeCarriedOutline, tocOutline, indexOutline, anchorOutline, resourceOutline, outlineKey, partPageAttr, needsCitationContext, bookCitationContexts, citationContextKey, type VDTDocument, outlineFromDoc } from 'postext';
 import type { Chapter, ChapterLayout, BookStart, BookPlan, ChapterPart, ChapterPlan, BookPages, ChapterPageNumber, OutlinePage, CarriedOutlinePage } from './types.js';
 import { pagesConfigKeyOf, resourcesKeyOf, ENGINE_KEY } from './layoutKeys.js';
 import { createPageIdsCache, laterIdsOfBook, jumpsKeyOf, keyOf, routeJumps } from './jumps.js';
 import { countersKey, type PageStart, firstContinuationKey, chapterLayoutIsCurrent, lineCountBase, resolvePageNumber, placeOutline } from './pagination/compare.js';
 
 export { chapterPageLabels, chapterLayoutIsCurrent, sameLayoutInputs, sameChapterLayout } from './pagination/compare.js';
+
+/** What the first chapter is handed of the book's glossary (#1961). */
+type GlossaryCarry = NonNullable<LayoutContinuation['glossary']>;
 
 interface CountersEntry {
   markdown: string;
@@ -143,6 +146,16 @@ export function createBookPlanner(): BookPlanner {
     citationCache.set(chapter.id, { markdown: chapter.markdown, captions, source });
     return source;
   };
+  /** The book's glossary entries for the first chapter (#1961), kept
+   *  while no chapter's text changes: a use may come before the
+   *  `:::terms` that defines it. */
+  let glossaryMemo: { markdowns: string[]; seed: GlossaryCarry | undefined } | undefined;
+  const glossarySeed = (chapters: readonly Chapter[]): GlossaryCarry | undefined => {
+    const markdowns = chapters.map((c) => c.markdown);
+    if (glossaryMemo && glossaryMemo.markdowns.length === markdowns.length && glossaryMemo.markdowns.every((m, i) => m === markdowns[i])) return glossaryMemo.seed;
+    glossaryMemo = { markdowns, seed: bookGlossarySeed(markdowns) };
+    return glossaryMemo.seed;
+  };
 
   const countersAfter = (
     chapter: Chapter,
@@ -190,6 +203,10 @@ export function createBookPlanner(): BookPlanner {
       // counter chain goes on from.
       const start = bookStart && Object.keys(bookStart).length > 0 ? bookStart : undefined;
       const { pageIndexOffset: startOffset = 0, pageNumbering: startNumbering, ...startCounters } = start ?? {};
+      if (!startCounters.glossary) {
+        const seed = glossarySeed(chapters);
+        if (seed) startCounters.glossary = seed;
+      }
 
       // The counter chain: what each chapter inherits, pure over the text.
       const entries: CountersEntry[] = [];

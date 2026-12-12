@@ -57,6 +57,7 @@ const DOC_PAGES: Record<string, string> = {
   "document-format-resources": "Document-Format-Resources",
   "document-format-videos": "Document-Format-Videos",
   "document-format-conditions": "Document-Format-Conditions-and-Variables",
+  "document-format-glossary": "Document-Format-Glossaries-and-Abbreviations",
   "chinese-layout": "Chinese-Layout",
   "arabic-layout": "Arabic-Layout",
   "japanese-layout": "Japanese-Layout",

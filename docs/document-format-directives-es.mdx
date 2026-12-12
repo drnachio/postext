@@ -20,7 +20,7 @@ Cuando un libro necesita algo más que títulos y párrafos —un recuadro desta
 
 ## Directivas
 
-Las directivas de una sola línea se escriben como `:::nombre` o `:::nombre{atributos}` en su propia línea. La mayoría actúa de forma invisible sobre el flujo editorial (saltos, columnas, numeración o espacio), mientras que `:::toc`, `:::index` y `:::bibliography` generan el índice general, el índice analítico y la bibliografía justo en ese punto del texto.
+Las directivas de una sola línea se escriben como `:::nombre` o `:::nombre{atributos}` en su propia línea. La mayoría actúa de forma invisible sobre el flujo editorial (saltos, columnas, numeración o espacio), mientras que `:::toc`, `:::index`, `:::bibliography` y `:::glossary` generan el índice general, el índice analítico, la bibliografía y el glosario justo en ese punto del texto.
 
 <table>
   <thead>
@@ -75,6 +75,10 @@ Las directivas de una sola línea se escriben como `:::nombre` o `:::nombre{atri
       <td>Genera aquí la lista de obras citadas siguiendo el estilo de cita activo. Puedes ajustar el título con <code>title</code> y el alcance con <code>scope</code>. Consulta <a href="/es/docs/document-format-notes-references#la-bibliografía">La bibliografía</a>.</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>Genera aquí una lista del glosario: las entradas que usa el texto, con sus páginas. <code>list</code> nombra las listas (<code>abbreviations</code>, <code>symbols</code>…). Las entradas van en bloques <code>:::terms</code>, que no imprimen nada. Consulta <a href="/es/docs/document-format-glossary">Glosarios, abreviaturas y símbolos</a>.</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>Define una página de cómic con sus viñetas (<code>::panel</code>) y líneas de guion para bocadillos, maquetada en una página propia. Consulta <a href="#cómics">Cómics</a>.</td>
     </tr>
@@ -91,7 +95,7 @@ Las directivas de una sola línea se escriben como `:::nombre` o `:::nombre{atri
 
 Los valores de atributo pueden escribirse entre comillas dobles (`"…"`), entre comillas simples (`'…'`) o sin comillas si no llevan espacios (`startAt=17`). Si escribes una clave suelta sin `=`, se interpreta como una bandera activada (con valor vacío).
 
-Actualmente Postext reconoce como directivas de una línea `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` y `bibliography`, y como bloques delimitados `references`, `verse`, `page`, `strip` y `figure` (además de los contenedores que veremos a continuación). Si escribes cualquier otra línea `:::nombre` que no corresponda a una directiva ni a un contenedor conocido, el motor la trata como un párrafo corriente y el Sandbox te avisa con **Directiva desconocida** (registrado como `unknownDirective` en `contentWarnings`; consulta [Configuración › Avisos del documento](/es/docs/configuration-programmatic-usage#avisos-del-documento)).
+Actualmente Postext reconoce como directivas de una línea `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, `bibliography` y `glossary`, y como bloques delimitados `references`, `terms`, `verse`, `page`, `strip` y `figure` (además de los contenedores que veremos a continuación). Si escribes cualquier otra línea `:::nombre` que no corresponda a una directiva ni a un contenedor conocido, el motor la trata como un párrafo corriente y el Sandbox te avisa con **Directiva desconocida** (registrado como `unknownDirective` en `contentWarnings`; consulta [Configuración › Avisos del documento](/es/docs/configuration-programmatic-usage#avisos-del-documento)).
 
 ### Valores de los atributos
 

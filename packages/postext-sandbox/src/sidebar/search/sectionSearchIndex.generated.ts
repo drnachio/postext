@@ -5,7 +5,7 @@
 import type { SandboxLabels } from '../../types/labels.js';
 import type { SettingsSectionId } from '../sections/registry.js';
 
-export type SearchWordSource = 'color' | 'dimension' | 'font' | 'resources' | 'citationStyles' | 'outputProfiles' | 'boxStyles' | 'exerciseWords' | 'diagramThemes';
+export type SearchWordSource = 'color' | 'dimension' | 'font' | 'resources' | 'citationStyles' | 'outputProfiles' | 'boxStyles' | 'exerciseWords' | 'diagramThemes' | 'paragraphStyles';
 
 export interface SectionSearchKeys {
   keys: readonly (keyof SandboxLabels)[];
@@ -4100,8 +4100,66 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
       'sizeLabel',
     ],
   },
+  'glossary': {
+    sources: ['paragraphStyles'],
+    literals: [],
+    keys: [
+      'custom',
+      'glossaryBoldHeadword',
+      'glossaryBoldHeadwordTooltip',
+      'glossaryEntries',
+      'glossaryFirstUseForm',
+      'glossaryFirstUseFormTooltip',
+      'glossaryFirstUseItalic',
+      'glossaryFirstUseItalicTooltip',
+      'glossaryFirstUseScope',
+      'glossaryFirstUseScopeTooltip',
+      'glossaryFormLong',
+      'glossaryFormLongShort',
+      'glossaryFormShort',
+      'glossaryFormShortLong',
+      'glossaryInfo',
+      'glossaryLink',
+      'glossaryLinkAll',
+      'glossaryLinkFirst',
+      'glossaryLinkNone',
+      'glossaryLinkTooltip',
+      'glossaryListAdd',
+      'glossaryListDelete',
+      'glossaryListDeleteConfirm',
+      'glossaryListName',
+      'glossaryListNameHint',
+      'glossaryListPages',
+      'glossaryListPagesTooltip',
+      'glossaryListSort',
+      'glossaryListSortAlphabetical',
+      'glossaryListSortDefinition',
+      'glossaryListSortTooltip',
+      'glossaryLists',
+      'glossaryListsEmpty',
+      'glossaryOnlyUsed',
+      'glossaryOnlyUsedTooltip',
+      'glossaryPagesSeparator',
+      'glossaryPagesSeparatorTooltip',
+      'glossaryParagraphStyle',
+      'glossaryParagraphStyleNone',
+      'glossaryParagraphStyleTooltip',
+      'glossaryScopeBook',
+      'glossaryScopeChapter',
+      'glossaryScopeNone',
+      'glossarySection',
+      'glossarySeparator',
+      'glossarySeparatorTooltip',
+      'glossaryUses',
+      'italic',
+      'labelStyleParagraphMissing',
+      'link',
+      'reset',
+      'resetSectionConfirm',
+    ],
+  },
   'paragraphStyles': {
-    sources: ['color', 'dimension', 'font'],
+    sources: ['color', 'dimension', 'font', 'paragraphStyles'],
     literals: [],
     keys: [
       'alignmentHelp',
@@ -8887,7 +8945,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
     ],
   },
   'labelStyles': {
-    sources: ['color', 'dimension', 'font', 'resources'],
+    sources: ['color', 'dimension', 'font', 'paragraphStyles', 'resources'],
     literals: ["em"],
     keys: [
       'bodyFontNoResults',

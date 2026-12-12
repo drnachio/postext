@@ -18,7 +18,7 @@ export const metadata = {
 
 ## Direktiven
 
-Direktiven sind Block-Befehle, die als `:::name` oder `:::name{attrs}` auf einer eigenen Zeile stehen. Die meisten greifen unsichtbar in Satz, Umbruch und Nummerierung ein; `:::toc`, `:::index` und `:::bibliography` hingegen setzen an ihrer Stelle lebende Verzeichnisse – das Inhalts-, Stichwort- und Literaturverzeichnis.
+Direktiven sind Block-Befehle, die als `:::name` oder `:::name{attrs}` auf einer eigenen Zeile stehen. Die meisten greifen unsichtbar in Satz, Umbruch und Nummerierung ein; `:::toc`, `:::index`, `:::bibliography` und `:::glossary` hingegen setzen an ihrer Stelle lebende Verzeichnisse – das Inhalts-, Stichwort- und Literaturverzeichnis sowie das Glossar.
 
 <table>
   <thead>
@@ -73,6 +73,10 @@ Direktiven sind Block-Befehle, die als `:::name` oder `:::name{attrs}` auf einer
       <td>Gibt hier das Literaturverzeichnis im aktiven Zitierstil aus. Über <code>title</code> ändern Sie die Überschrift, über <code>scope</code> den Geltungsbereich. Siehe <a href="/de/docs/document-format-notes-references#das-literaturverzeichnis">Das Literaturverzeichnis</a>.</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>Gibt hier ein Glossarverzeichnis aus: die Einträge, die der Text verwendet, mit ihren Seiten. <code>list</code> nennt die Verzeichnisse (<code>abbreviations</code>, <code>symbols</code> …). Die Einträge stehen in <code>:::terms</code>-Blöcken, die nichts drucken. Siehe <a href="/de/docs/document-format-glossary">Glossare, Abkürzungen und Symbole</a>.</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>Definiert eine eigene Comicseite samt <code>::panel</code>-Zeilen und geletterten Sprechblasen. Siehe <a href="#comics">Comics</a>.</td>
     </tr>
@@ -89,7 +93,7 @@ Direktiven sind Block-Befehle, die als `:::name` oder `:::name{attrs}` auf einer
 
 Attributwerte lassen sich in doppelte (`"…"`) oder einfache Anführungszeichen (`'…'`) einschließen oder ohne Anführungszeichen schreiben (`startAt=17`). Ein Schlüssel ohne `=` wirkt wie ein Schalter mit leerem Wert.
 
-Derzeit erkennt Postext `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` und `bibliography` als einzeilige Direktiven (sowie `references`, `verse`, `page`, `strip` und `figure` als umgrenzte Blöcke). Jede andere `:::name`-Zeile, die kein bekannter Container ist (siehe unten), wird als gewöhnlicher Absatz gelesen und löst in der Sandbox die Warnung **Unbekannte Direktive** aus. Die Engine protokolliert sie zudem als Eintrag `unknownDirective` in den `contentWarnings` des Dokuments (siehe [Konfiguration › Warnungen im Dokument](/de/docs/configuration-programmatic-usage#warnungen-im-dokument)).
+Derzeit erkennt Postext `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, `bibliography` und `glossary` als einzeilige Direktiven (sowie `references`, `terms`, `verse`, `page`, `strip` und `figure` als umgrenzte Blöcke). Jede andere `:::name`-Zeile, die kein bekannter Container ist (siehe unten), wird als gewöhnlicher Absatz gelesen und löst in der Sandbox die Warnung **Unbekannte Direktive** aus. Die Engine protokolliert sie zudem als Eintrag `unknownDirective` in den `contentWarnings` des Dokuments (siehe [Konfiguration › Warnungen im Dokument](/de/docs/configuration-programmatic-usage#warnungen-im-dokument)).
 
 ### Attributwerte
 

@@ -38,6 +38,7 @@ export const FIXED = {
   'pass/setup/contentSetup.ts:containerStyles': 'set by the setup',
   'pass/setup/contentSetup.ts:incorporated': 'filled by the setup',
   'pass/setup/contentSetup.ts:floatsByFirstBlock': 'filled by the setup',
+  'pass/setup/contentSetup.ts:indexExpanded': 'filled by the setup',
   'pass/floats/floatFlush.ts:floatPlanOrder': 'filled when the factory is made',
   'pass/floats/floatFlush.ts:citingHeadsByPage': 'filled from the hints when the factory is made',
   'pass/notes.ts:measureCtx': 'a measuring context, its fields fixed',

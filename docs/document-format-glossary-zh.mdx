@@ -1,0 +1,252 @@
+{/* docs/document-format-glossary-zh.mdx */}
+
+export const metadata = {
+  title: '文档格式：术语表、缩略语与符号',
+  sidebarTitle: '术语表与缩略语',
+  description: '在 Markdown 中只定义一次、在正文中引用的术语、缩略语和符号：首次出现印全称、之后印简称，复数与首字母大写，指向条目的链接，以及书中附带各条目使用页码的清单',
+  lang: 'zh',
+  lastUpdated: '2026-12-12',
+  readingTime: '6分钟',
+  order: 33,
+  parent: 'document-format',
+  plainSummary: "本页介绍使用大量专业词汇和缩略语的书。每个词只需连同释义在正文的一个小块里写一次，之后在句子中用一个简短的名称引用它，不必再完整写出。它第一次出现时印出全称，例如“PDF for Universal Accessibility (PDF/UA)”，之后只印“PDF/UA”。书末的术语表和缩略语表会自动印出，并附上每一项出现的页码。",
+};
+
+# 文档格式：术语表、缩略语与符号
+
+学位论文在第一次使用某个缩略语时写出全称，之后只用简称。手册的末尾附有术语表，物理书则附有符号和单位表。靠手工维护这些内容，意味着每次调整章节顺序都要重新核对哪一处才是首次出现。在 Postext 中，每个条目只需在 Markdown 中定义一次，再用 `:gls{id}` 引用：引擎会为每一处使用写出应有的形式，链接到对应条目，并印出附有各条目使用页码的清单。
+
+条目属于内容，因此写在 Markdown 中，而不是写在配置里。配置只决定首次出现时的写法以及清单的排版方式。
+
+## 定义条目
+
+条目写在 `:::terms` 块中，这是一个以 id 为键的 YAML 映射。该块本身不印出任何内容，可以放在任意一章的任意位置：一处使用可以出现在定义它的块之前。
+
+```md
+:::terms
+pdfua:
+  short: PDF/UA
+  long: PDF for Universal Accessibility
+  description: The ISO standard for accessible PDF files.
+kerning:
+  term: kerning
+  description: The space between a pair of letters, adjusted for that pair.
+  seeAlso: tracking
+tracking:
+  term: tracking
+  description: Letter-spacing applied to a whole run of text.
+lambda:
+  symbol: $\lambda$
+  description: Wavelength
+  unit: nm
+:::
+```
+
+每项带有 `id` 的条目列表同样可以读取（`- id: pdfua`）。条目分为三类，由 `kind` 指定，或根据条目含有的字段判断：
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>term</code>、<code>plural</code></td>
+      <td>一个词或短语（类别 <code>term</code>）及其复数。复数默认为词后加 <code>s</code>；其他形式的复数需要自己写出。</td>
+    </tr>
+    <tr>
+      <td><code>short</code>、<code>long</code>、<code>shortPlural</code>、<code>longPlural</code></td>
+      <td>缩略语（类别 <code>acronym</code>，由 <code>short</code> 确定）：简称、全称及其复数。</td>
+    </tr>
+    <tr>
+      <td><code>symbol</code>、<code>unit</code></td>
+      <td>符号（类别 <code>symbol</code>），用行内 Markdown 书写，可以包含数学公式，以及它的单位。</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>释义，用行内 Markdown 书写。清单把它印在条目词之后。</td>
+    </tr>
+    <tr>
+      <td><code>see</code>、<code>seeAlso</code></td>
+      <td>其他条目的 id，可以是一个或一组：清单会引导读者去查看这些条目。</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>清单为该条目排序所用的键，用于条目词会排错位置的情况（符号、带前缀的词）。</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>条目所属的清单。默认值：缩略语为 <code>abbreviations</code>，符号为 <code>symbols</code>，术语为 <code>main</code>。其他名称会单独成为一份清单。</td>
+    </tr>
+  </tbody>
+</table>
+
+一个 id 在全书中只定义一次。重复的定义会被报告，以第一次定义为准。
+
+## 引用条目
+
+```md
+A file that meets :gls{pdfua} is tagged. Every :gls{pdfua} validator reads the tags.
+:Gls{kerning} is set by the font; the :glspl{kerning} of a pair table are its own.
+The wavelength :gls{lambda} is given in nanometres.
+```
+
+`pdfua` 第一次使用时印出 *PDF for Universal Accessibility (PDF/UA)*，第二次印出 *PDF/UA*。术语按原样印出，符号印出其符号。
+
+<table>
+  <thead>
+    <tr>
+      <th>标记</th>
+      <th>印出</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:gls&#123;id&#125;</code></td>
+      <td>条目在该位置应有的形式：第一次为首次出现的形式，之后为简称。</td>
+    </tr>
+    <tr>
+      <td><code>:Gls&#123;id&#125;</code></td>
+      <td>同上，首字母大写，用于句首。</td>
+    </tr>
+    <tr>
+      <td><code>:glspl&#123;id&#125;</code>、<code>:Glspl&#123;id&#125;</code></td>
+      <td>复数，小写或首字母大写。</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id short&#125;</code></td>
+      <td>无论位置如何都使用同一种形式：<code>short</code>、<code>long</code>、<code>full</code>（全称加简称）或 <code>term</code>。指定了形式的使用仍算作一次使用。</td>
+    </tr>
+    <tr>
+      <td><code>:gls[the standard]&#123;pdfua&#125;</code></td>
+      <td>自己写的文字，链接到该条目。不算作首次出现。</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id upper&#125;</code>、<code>lower</code>、<code>plural</code>、<code>nolink</code></td>
+      <td>本处使用全部大写、全部小写、用复数或不加链接。</td>
+    </tr>
+  </tbody>
+</table>
+
+标题中的使用印出简称，不加链接，也不算作首次出现，所以书眉和目录读作 *PDF/UA*，而正文中的首次出现仍会写出全称。代码中的使用保持原样。若某处使用的 id 没有任何条目定义，则印出该 id 并给出报告。
+
+各处使用在读取正文之前写出，因此当书设有[条件](/zh/docs/document-format-conditions)时，它们跟随书的版本：学生用书省略的首次出现，会移到该版本保留的下一处使用。
+
+## 印出清单
+
+单独一行的 `:::glossary` 会在所在位置印出一份清单。不写 `list` 时，印出除符号表之外的所有清单；`list` 可以指定一份或多份清单：
+
+```md
+# Glossary
+
+:::glossary
+
+# Abbreviations
+
+:::glossary{list=abbreviations}
+
+# Symbols
+
+:::glossary{list=symbols}
+```
+
+每个条目以粗体印出条目词，接着是全称和释义、使用它的页码，最后是引导读者查看的其他条目：
+
+> **kerning**　一对字母之间的间距，针对这一对字母单独调整，12，40–41。*另见* tracking
+
+每个条目都是链接目标：各处使用都链接到它，因此在 PDF、EPUB 或 HTML 阅读器中，点击首次出现即可打开该条目。清单按书籍语言的排序规则排序（与索引所用的规则相同），依据 `sort` 或条目词；符号表保留 `:::terms` 块给出的顺序。默认情况下，清单只收录正文中用到的条目。
+
+## 设置
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    firstUse: { scope: 'book', form: 'long-short', italic: false },
+    link: 'first',
+    onlyUsed: true,
+    lists: { symbols: { sort: 'definition', pages: false } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>键</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>firstUse.scope</code></td>
+      <td>首次出现的计算范围：<code>book</code>（全书一次，默认值）、<code>chapter</code>（每章以及每个 1 级标题之后重新计算）或 <code>none</code>（每处使用都按后续使用处理）。</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.form</code></td>
+      <td>缩略语首次出现的形式：<code>long-short</code>（默认值）、<code>short-long</code>、<code>long</code> 或 <code>short</code>。</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.italic</code></td>
+      <td>术语首次出现时用斜体，这是定义性用法常见的排法。默认关闭。</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td>哪些使用链接到条目：<code>first</code>（默认值，外加每处带有自定义文字的使用）、<code>all</code> 或 <code>none</code>。</td>
+    </tr>
+    <tr>
+      <td><code>onlyUsed</code></td>
+      <td>清单只印出正文用到的条目。默认开启。</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>、<code>pagesSeparator</code></td>
+      <td>条目词与释义之间的内容（一个 en 空格），以及页码之前的内容（<code>, </code>）。</td>
+    </tr>
+    <tr>
+      <td><code>boldHeadword</code>、<code>paragraphStyle</code></td>
+      <td>条目词是否用粗体（默认开启），以及条目所用的书中段落样式。未设置时，条目用正文字体排版，转行悬挂在条目词之下。</td>
+    </tr>
+    <tr>
+      <td><code>lists.&lt;name&gt;</code></td>
+      <td>按清单设置：<code>sort</code>（<code>alphabetical</code> 或 <code>definition</code>）和 <code>pages</code>（关闭时不印页码）。</td>
+    </tr>
+  </tbody>
+</table>
+
+页码与[书末索引](/zh/docs/document-format-notes-references#索引)出自同一套机制：每处使用都留下一个看不见的标记，清单读取每个标记所在的页码，按索引的方式合并页码范围，并使用书的页码编排生成标签。
+
+## 多章书籍
+
+一本书的各章共用一份术语表。从第一章起就知道每一章的条目；范围为 `book` 时，首次出现在全书范围内计算：如果某章的首次出现已在前面的章节中，该章就印出简称。命令行、沙盒和文件包 API 会自动完成这种衔接。逐章排版的宿主程序通过 `LayoutContinuation.glossary` 传递条目，该字段由 `continuationAfter` 填写；`bookGlossarySeed(chapters)` 则让第一章拿到所有章节的条目。
+
+## 警告
+
+<table>
+  <thead>
+    <tr>
+      <th>问题</th>
+      <th>发生时机</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>undefinedTerm</code></td>
+      <td>某处使用的 id 没有任何条目定义。印出该 id。</td>
+    </tr>
+    <tr>
+      <td><code>duplicateId</code></td>
+      <td>同一个 id 被定义了两次。以第一次定义为准。</td>
+    </tr>
+    <tr>
+      <td><code>unreadable</code>、<code>noId</code></td>
+      <td><code>:::terms</code> 块不是有效的 YAML，或列表中的某个条目没有 id。这些内容会被略去。</td>
+    </tr>
+    <tr>
+      <td><code>seeUnknown</code></td>
+      <td><code>see</code> 或 <code>seeAlso</code> 指向的 id 没有任何条目定义。</td>
+    </tr>
+  </tbody>
+</table>
+
+这些警告会显示在沙盒的**检查**面板和 `postext check` 中，并附有它们在 Markdown 中的位置。

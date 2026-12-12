@@ -13,6 +13,8 @@
 import type { ContentBlock, ParseOptions } from '../../parse/index.js';
 import type { CalloutStyleConfig, Dimension } from '../../types.js';
 import type { ResolvedConfig } from '../../vdt.js';
+import type { GlossaryCarry } from '../../types/structure/glossary.js';
+import { DEFAULT_GLOSSARY_CONFIG } from '../../defaults/structure/glossary.js';
 import { dimensionToPx } from '../../units.js';
 import { resolvedCodeStyle } from '../../defaults/text/codeStyle.js';
 import { computeBaselineGrid } from '../config.js';
@@ -32,7 +34,7 @@ const CODE_CONTAINER_BASE = 1_500_000_000;
  *  content's own option (`PostextContent.editing`, #1788): the text keeps
  *  what was typed. Undefined for the default reading, so the parse memo
  *  keeps one entry per text. */
-export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean): ParseOptions | undefined {
+export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean, carry?: GlossaryCarry): ParseOptions | undefined {
   const cs = resolved.codeStyle;
   // Notation fences are scores (#1172) unless `scoreStyle.enabled` is off.
   const scores = resolved.scoreStyle?.enabled === false ? { scores: false } : {};
@@ -41,9 +43,19 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean): P
   const plus = resolved.bodyText?.plusUnderline ? { plusUnderline: true } : {};
   // GitHub-flavoured Markdown is read unless the config turns it off (#1950).
   const gfm = resolved.markdown?.compat === 'none' ? {} : { gfm: true };
-  const extra = { ...scores, ...diagrams, ...plus, ...gfm, ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}) };
+  const extra = { ...scores, ...diagrams, ...plus, ...gfm, ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}), ...glossaryParseOptions(resolved, carry) };
   if (!cs || (cs.blocks && !cs.indentedCode)) return Object.keys(extra).length > 0 ? extra : undefined;
   return { fences: cs.blocks, indentedCode: cs.indentedCode, ...extra };
+}
+
+/** The glossary a parse reads uses with (#1961): only a config with
+ *  `glossary`, or a chapter handed entries, carries one (the defaults read
+ *  a text's own `:::terms` otherwise). */
+function glossaryParseOptions(resolved: ResolvedConfig, carry: GlossaryCarry | undefined): Pick<ParseOptions, 'glossary'> {
+  if (!resolved.glossary && !carry?.entries?.length && !carry?.used?.length) return {};
+  const config = resolved.glossary ?? DEFAULT_GLOSSARY_CONFIG;
+  const key = JSON.stringify([config.firstUse, config.link, carry?.entries ?? [], carry?.used ?? []]);
+  return { glossary: { config: { firstUse: config.firstUse, link: config.link }, ...(carry ? { carry } : {}), key } };
 }
 
 const px = (value: number): Dimension => ({ value, unit: 'px' });

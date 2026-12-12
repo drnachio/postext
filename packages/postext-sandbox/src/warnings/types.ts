@@ -539,6 +539,11 @@ export type WarningPayload =
   /** Conditional content and variables (#1960): the axis, value, variant
    *  or variable at fault, and the condition as written. */
   | { kind: 'condition'; problem: 'unknownAxis' | 'unknownValue' | 'unknownVariant' | 'variableUndefined' | 'variableNoValue' | 'strayOtherwise' | 'neverShown' | 'refToExcluded'; axis?: string; value?: string; name?: string; text?: string }
+  /** A glossary's entries or uses (#1961): an unknown or twice-defined id,
+   *  an unreadable `:::terms` block, an entry without id, a `see` naming
+   *  no entry; the id at fault, the one it sends to, the YAML reader's
+   *  message. */
+  | { kind: 'glossary'; problem: 'undefinedTerm' | 'duplicateId' | 'unreadable' | 'noId' | 'seeUnknown'; id?: string; target?: string; message?: string }
   /** A resource of a type with a caption prefix and no caption of its
    *  own: its caption line prints `label` alone (#1151). */
   | { kind: 'emptyCaption'; resourceId: string; label: string }

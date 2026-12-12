@@ -126,6 +126,7 @@ export function renderDirective(ctx: WriterContext, b: ContentBlock): string | u
       return ctx.citations ? '' : undefined;
     }
     case 'references':
+    case 'terms':
       // Bibliographic data (BibTeX or CSL JSON) for the citations, not
       // reading matter: kept out of view like the front matter, its source
       // left uncovered so re-import keeps it.

@@ -16,6 +16,7 @@ import { pdfFontDetail } from './fontDetails.js';
 import { pictureDetail } from './pictureDetails.js';
 import { gfmDetail } from './gfmDetails.js';
 import { conditionDetail } from './conditionDetails.js';
+import { glossaryDetail } from './glossaryDetails.js';
 import { diagramDetail, mathDetail } from './diagramMathDetails.js';
 import { pageTemplateDetail } from './pageTemplateDetails.js';
 import { placePrefix } from './placeText.js';
@@ -138,6 +139,8 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
       return mathDetail(payload, labels);
     case 'condition':
       return conditionDetail(payload, labels);
+    case 'glossary':
+      return glossaryDetail(payload, labels);
     case 'headerFooterUnknownPlaceholder':
       return `${slotWhere(payload)} · {${payload.name}} — ${labels.warningsHeaderFooterUnknownPlaceholderDetail}`;
     case 'headerFooterMetadataMissing':

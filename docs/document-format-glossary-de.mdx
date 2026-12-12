@@ -1,0 +1,252 @@
+{/* docs/document-format-glossary-de.mdx */}
+
+export const metadata = {
+  title: 'Dokumentformat: Glossare, Abkürzungen und Symbole',
+  sidebarTitle: 'Glossare und Abkürzungen',
+  description: "Begriffe, Abkürzungen und Symbole, einmal im Markdown definiert und im Text zitiert: die Langform beim ersten Vorkommen und danach die Kurzform, Plural und Großschreibung, Links zum Eintrag und die Verzeichnisse, die ein Buch mit den Seiten druckt, auf denen jeder Eintrag vorkommt",
+  lang: 'de',
+  lastUpdated: '2026-12-12',
+  readingTime: '8 min',
+  order: 33,
+  parent: 'document-format',
+  plainSummary: "Diese Seite handelt von Büchern mit Fachwörtern und Abkürzungen. Sie schreiben jedes Wort einmal mit seiner Bedeutung in einen kleinen Block im Text. In den Sätzen zitieren Sie es dann über einen kurzen Namen, statt es auszuschreiben. Beim ersten Vorkommen wird es vollständig gedruckt, zum Beispiel „PDF for Universal Accessibility (PDF/UA)“, danach nur noch „PDF/UA“. Am Ende des Buchs werden ein Begriffsverzeichnis und ein Abkürzungsverzeichnis von selbst gedruckt, mit den Seitenzahlen, auf denen jeder Eintrag vorkommt.",
+};
+
+# Dokumentformat: Glossare, Abkürzungen und Symbole
+
+Eine Dissertation schreibt jede Abkürzung beim ersten Vorkommen aus und bleibt danach bei der Kurzform. Ein Handbuch schließt mit einem Glossar seiner Begriffe, ein Physikbuch mit einem Verzeichnis seiner Symbole und Einheiten. Wer das von Hand pflegt, muss bei jedem verschobenen Kapitel prüfen, welches Vorkommen jetzt das erste ist. In Postext definieren Sie jeden Eintrag einmal im Markdown und zitieren ihn mit `:gls{id}`: Die Engine schreibt die Form, die jedes Vorkommen braucht, verlinkt es mit seinem Eintrag und druckt die Verzeichnisse mit den Seiten, auf denen jeder Eintrag vorkommt.
+
+Die Einträge sind Inhalt und stehen deshalb im Markdown, nicht in der Konfiguration. Die Konfiguration legt nur fest, wie erste Vorkommen lauten und wie die Verzeichnisse gesetzt werden.
+
+## Einträge definieren
+
+Einträge stehen in einem `:::terms`-Block, einer YAML-Map mit der id als Schlüssel. Der Block druckt nichts und darf überall in jedem Kapitel stehen: Ein Vorkommen kann vor dem Block stehen, der es definiert.
+
+```md
+:::terms
+pdfua:
+  short: PDF/UA
+  long: PDF for Universal Accessibility
+  description: The ISO standard for accessible PDF files.
+kerning:
+  term: kerning
+  description: The space between a pair of letters, adjusted for that pair.
+  seeAlso: tracking
+tracking:
+  term: tracking
+  description: Letter-spacing applied to a whole run of text.
+lambda:
+  symbol: $\lambda$
+  description: Wavelength
+  unit: nm
+:::
+```
+
+Eine Liste von Einträgen mit je einer `id` wird ebenfalls gelesen (`- id: pdfua`). Ein Eintrag gehört zu einer von drei Arten, festgelegt durch `kind` oder durch die Felder, die er hat:
+
+<table>
+  <thead>
+    <tr>
+      <th>Feld</th>
+      <th>Inhalt</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>term</code>, <code>plural</code></td>
+      <td>Ein Wort oder eine Wendung (die Art <code>term</code>) und ihr Plural. Standardmäßig ist der Plural der Begriff mit angehängtem <code>s</code>; schreiben Sie jeden anderen Plural aus.</td>
+    </tr>
+    <tr>
+      <td><code>short</code>, <code>long</code>, <code>shortPlural</code>, <code>longPlural</code></td>
+      <td>Eine Abkürzung (die Art <code>acronym</code>, festgelegt durch <code>short</code>): Kurz- und Langform und ihre Plurale.</td>
+    </tr>
+    <tr>
+      <td><code>symbol</code>, <code>unit</code></td>
+      <td>Ein Symbol (die Art <code>symbol</code>) als Inline-Markdown, Mathematik eingeschlossen, und seine Einheit.</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>Die Definition in Inline-Markdown. Das Verzeichnis druckt sie nach dem Stichwort.</td>
+    </tr>
+    <tr>
+      <td><code>see</code>, <code>seeAlso</code></td>
+      <td>Andere Einträge über ihre id, einer oder eine Liste: Das Verzeichnis verweist den Leser darauf.</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>Der Schlüssel, nach dem das Verzeichnis den Eintrag sortiert, wenn sein Stichwort an der falschen Stelle stünde (ein Symbol, ein Wort mit Präfix).</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>Das Verzeichnis, in dem der Eintrag erscheint. Standard: <code>abbreviations</code> für eine Abkürzung, <code>symbols</code> für ein Symbol, <code>main</code> für einen Begriff. Jeder andere Name ergibt ein eigenes Verzeichnis.</td>
+    </tr>
+  </tbody>
+</table>
+
+Eine id wird im Buch einmal definiert. Eine zweite Definition wird gemeldet, und die erste gilt.
+
+## Einen Eintrag zitieren
+
+```md
+A file that meets :gls{pdfua} is tagged. Every :gls{pdfua} validator reads the tags.
+:Gls{kerning} is set by the font; the :glspl{kerning} of a pair table are its own.
+The wavelength :gls{lambda} is given in nanometres.
+```
+
+Das erste Vorkommen von `pdfua` druckt *PDF for Universal Accessibility (PDF/UA)*, das zweite *PDF/UA*. Ein Begriff wird so gedruckt, wie er geschrieben ist, ein Symbol als sein Symbol.
+
+<table>
+  <thead>
+    <tr>
+      <th>Auszeichnung</th>
+      <th>Druckt</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:gls&#123;id&#125;</code></td>
+      <td>Den Eintrag in der Form, die seine Stelle verlangt: beim ersten Mal die Form des ersten Vorkommens, danach die Kurzform.</td>
+    </tr>
+    <tr>
+      <td><code>:Gls&#123;id&#125;</code></td>
+      <td>Dasselbe mit großem Anfangsbuchstaben, für den Satzanfang.</td>
+    </tr>
+    <tr>
+      <td><code>:glspl&#123;id&#125;</code>, <code>:Glspl&#123;id&#125;</code></td>
+      <td>Den Plural, klein oder mit großem Anfangsbuchstaben.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id short&#125;</code></td>
+      <td>Eine feste Form, gleich an welcher Stelle: <code>short</code>, <code>long</code>, <code>full</code> (Lang- und Kurzform) oder <code>term</code>. Ein Vorkommen mit eigener Form zählt trotzdem als Vorkommen.</td>
+    </tr>
+    <tr>
+      <td><code>:gls[the standard]&#123;pdfua&#125;</code></td>
+      <td>Eigene Worte, mit dem Eintrag verlinkt. Sie zählen nicht als erstes Vorkommen.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id upper&#125;</code>, <code>lower</code>, <code>plural</code>, <code>nolink</code></td>
+      <td>Groß- oder Kleinschreibung, den Plural und keinen Link für dieses Vorkommen.</td>
+    </tr>
+  </tbody>
+</table>
+
+Ein Vorkommen in einer Überschrift druckt die Kurzform, bekommt keinen Link und zählt nicht als erstes Vorkommen. So zeigen Kolumnentitel und Inhaltsverzeichnis *PDF/UA*, während das erste Vorkommen im Text die Abkürzung weiterhin ausschreibt. Vorkommen in Code bleiben, wie sie geschrieben sind. Ein Vorkommen, dessen id kein Eintrag definiert, druckt die id und wird gemeldet.
+
+Die Vorkommen werden aufgelöst, bevor der Text gelesen wird. Sie folgen daher der Fassung des Buchs, wenn das Buch [Bedingungen](/de/docs/document-format-conditions) hat: Ein erstes Vorkommen, das die Schülerausgabe weglässt, geht auf das nächste Vorkommen über, das diese Ausgabe behält.
+
+## Die Verzeichnisse drucken
+
+`:::glossary` auf einer eigenen Zeile druckt an dieser Stelle ein Verzeichnis. Ohne `list` druckt es alle Verzeichnisse außer dem Symbolverzeichnis; `list` nennt ein oder mehrere Verzeichnisse:
+
+```md
+# Glossary
+
+:::glossary
+
+# Abbreviations
+
+:::glossary{list=abbreviations}
+
+# Symbols
+
+:::glossary{list=symbols}
+```
+
+Jeder Eintrag druckt sein Stichwort fett, seine Langform und Definition, die Seiten, auf denen er vorkommt, und danach die Einträge, auf die er verweist:
+
+> **kerning** Der Abstand zwischen zwei Buchstaben, für dieses Paar angepasst, 12, 40–41. *Siehe auch* tracking
+
+Jeder Eintrag ist ein Linkziel: Die Vorkommen verlinken darauf, sodass in einem PDF, einem EPUB oder dem HTML-Viewer ein Klick auf ein erstes Vorkommen den Eintrag öffnet. Die Verzeichnisse werden nach der Kollation der Buchsprache sortiert, derselben wie beim Register, nach `sort` oder dem Stichwort; das Symbolverzeichnis behält die Reihenfolge der `:::terms`-Blöcke bei. Standardmäßig enthält ein Verzeichnis nur die Einträge, die der Text verwendet.
+
+## Einstellungen
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    firstUse: { scope: 'book', form: 'long-short', italic: false },
+    link: 'first',
+    onlyUsed: true,
+    lists: { symbols: { sort: 'definition', pages: false } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Schlüssel</th>
+      <th>Was er festlegt</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>firstUse.scope</code></td>
+      <td>Wo erste Vorkommen gezählt werden: <code>book</code> (einmal im Buch, der Standard), <code>chapter</code> (erneut in jedem Kapitel und nach jeder Überschrift der Ebene 1) oder <code>none</code> (jedes Vorkommen gilt als späteres).</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.form</code></td>
+      <td>Das erste Vorkommen einer Abkürzung: <code>long-short</code> (der Standard), <code>short-long</code>, <code>long</code> oder <code>short</code>.</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.italic</code></td>
+      <td>Das erste Vorkommen eines Begriffs kursiv, wie man ein definierendes Vorkommen oft setzt. Standardmäßig aus.</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td>Welche Vorkommen auf ihren Eintrag verlinken: <code>first</code> (der Standard, dazu jedes Vorkommen mit eigenen Worten), <code>all</code> oder <code>none</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onlyUsed</code></td>
+      <td>Ein Verzeichnis druckt nur die Einträge, die der Text verwendet. Standardmäßig an.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>, <code>pagesSeparator</code></td>
+      <td>Was zwischen Stichwort und Definition steht (ein Halbgeviert-Leerraum) und was vor den Seiten steht (<code>, </code>).</td>
+    </tr>
+    <tr>
+      <td><code>boldHeadword</code>, <code>paragraphStyle</code></td>
+      <td>Das Stichwort fett (standardmäßig an) und ein Absatzformat des Buchs für die Einträge. Ohne Angabe werden die Einträge in der Grundschrift gesetzt, die Folgezeilen unter dem Stichwort eingezogen.</td>
+    </tr>
+    <tr>
+      <td><code>lists.&lt;name&gt;</code></td>
+      <td>Je Verzeichnis: <code>sort</code> (<code>alphabetical</code> oder <code>definition</code>) und <code>pages</code> (aus lässt die Seiten weg).</td>
+    </tr>
+  </tbody>
+</table>
+
+Die Seitenzahlen stammen aus demselben Mechanismus wie das [Register](/de/docs/document-format-notes-references#register): Jedes Vorkommen hinterlässt eine unsichtbare Marke, und das Verzeichnis liest die Seite, auf der jede Marke landet. Bereiche werden zusammengefasst wie im Register, und die Seitenangaben folgen der Seitenzählung des Buchs.
+
+## Bücher mit mehreren Kapiteln
+
+Die Kapitel eines Buchs teilen sich ein Glossar. Die Einträge aller Kapitel sind ab dem ersten bekannt, und mit dem Geltungsbereich `book` wird das erste Vorkommen über das ganze Buch gezählt: Ein Kapitel, dessen erstes Vorkommen schon in einem früheren Kapitel stand, druckt die Kurzform. Die CLI, die Sandbox und die Bundle-API verketten das für Sie. Ein Host, der die Kapitel einzeln setzt, reicht die Einträge in `LayoutContinuation.glossary` weiter, das `continuationAfter` füllt; `bookGlossarySeed(chapters)` gibt dem ersten Kapitel die Einträge aller Kapitel.
+
+## Warnungen
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>Wann</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>undefinedTerm</code></td>
+      <td>Ein Vorkommen nennt eine id, die kein Eintrag definiert. Gedruckt wird die id.</td>
+    </tr>
+    <tr>
+      <td><code>duplicateId</code></td>
+      <td>Eine id ist zweimal definiert. Die erste Definition gilt.</td>
+    </tr>
+    <tr>
+      <td><code>unreadable</code>, <code>noId</code></td>
+      <td>Ein <code>:::terms</code>-Block ist kein gültiges YAML, oder ein Eintrag einer Liste hat keine id. Sie entfallen.</td>
+    </tr>
+    <tr>
+      <td><code>seeUnknown</code></td>
+      <td><code>see</code> oder <code>seeAlso</code> nennt eine id, die kein Eintrag definiert.</td>
+    </tr>
+  </tbody>
+</table>
+
+Die Warnungen erscheinen im Bedienfeld Prüfungen der Sandbox und in `postext check`, jeweils mit der Stelle im Markdown.

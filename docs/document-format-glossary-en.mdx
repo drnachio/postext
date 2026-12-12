@@ -1,0 +1,252 @@
+{/* docs/document-format-glossary-en.mdx */}
+
+export const metadata = {
+  title: 'Document format: glossaries, abbreviations and symbols',
+  sidebarTitle: 'Glossaries and abbreviations',
+  description: "Terms, abbreviations and symbols defined once in the Markdown and cited in the text: the long form on the first use and the short form after, plurals and capitals, links to the entry, and the lists a book prints with the pages where each entry is used",
+  lang: 'en',
+  lastUpdated: '2026-12-12',
+  readingTime: '8 min',
+  order: 33,
+  parent: 'document-format',
+  plainSummary: "This page is about books that use technical words and abbreviations. You write each word once, with its meaning, in a small block of the text. Then, in the sentences, you cite it by a short name instead of writing it out. The first time it appears it prints in full, for example \"PDF for Universal Accessibility (PDF/UA)\", and after that only \"PDF/UA\". At the end of the book a list of terms and a list of abbreviations print by themselves, with the page numbers where each one is used.",
+};
+
+# Document format: glossaries, abbreviations and symbols
+
+A thesis spells out each abbreviation the first time it uses it and keeps the short form after. A manual ends with a glossary of its terms, a physics book with a list of its symbols and units. Keeping that by hand means checking which use comes first every time a chapter moves. In Postext you define each entry once in the Markdown and cite it with `:gls{id}`: the engine writes the form each use needs, links it to its entry and prints the lists with the pages where each entry is used.
+
+The entries are content, so they live in the Markdown, not in the configuration. The configuration only says how first uses read and how the lists are set.
+
+## Defining entries
+
+Entries go in a `:::terms` block, a YAML map keyed by id. The block prints nothing, and it can stand anywhere in any chapter: a use may come before the block that defines it.
+
+```md
+:::terms
+pdfua:
+  short: PDF/UA
+  long: PDF for Universal Accessibility
+  description: The ISO standard for accessible PDF files.
+kerning:
+  term: kerning
+  description: The space between a pair of letters, adjusted for that pair.
+  seeAlso: tracking
+tracking:
+  term: tracking
+  description: Letter-spacing applied to a whole run of text.
+lambda:
+  symbol: $\lambda$
+  description: Wavelength
+  unit: nm
+:::
+```
+
+A list of entries with an `id` each is read too (`- id: pdfua`). An entry is one of three kinds, set by `kind` or by the fields it has:
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>What it holds</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>term</code>, <code>plural</code></td>
+      <td>A word or phrase (the kind <code>term</code>) and its plural. The plural defaults to the term followed by <code>s</code>; write it for any other plural.</td>
+    </tr>
+    <tr>
+      <td><code>short</code>, <code>long</code>, <code>shortPlural</code>, <code>longPlural</code></td>
+      <td>An abbreviation (the kind <code>acronym</code>, set by <code>short</code>): its short and long forms and their plurals.</td>
+    </tr>
+    <tr>
+      <td><code>symbol</code>, <code>unit</code></td>
+      <td>A symbol (the kind <code>symbol</code>) as inline Markdown, maths included, and its unit.</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>The definition, in inline Markdown. The list prints it after the headword.</td>
+    </tr>
+    <tr>
+      <td><code>see</code>, <code>seeAlso</code></td>
+      <td>Other entries by id, one or a list: the list sends the reader to them.</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>The key the list sorts the entry by, when its headword would sort in the wrong place (a symbol, a word with a prefix).</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>The list the entry prints in. Default: <code>abbreviations</code> for an abbreviation, <code>symbols</code> for a symbol, <code>main</code> for a term. Any other name makes a list of its own.</td>
+    </tr>
+  </tbody>
+</table>
+
+An id is defined once in the book. A second definition is reported and the first one counts.
+
+## Citing an entry
+
+```md
+A file that meets :gls{pdfua} is tagged. Every :gls{pdfua} validator reads the tags.
+:Gls{kerning} is set by the font; the :glspl{kerning} of a pair table are its own.
+The wavelength :gls{lambda} is given in nanometres.
+```
+
+The first use of `pdfua` prints *PDF for Universal Accessibility (PDF/UA)* and the second *PDF/UA*. A term prints as written, a symbol as its symbol.
+
+<table>
+  <thead>
+    <tr>
+      <th>Markup</th>
+      <th>Prints</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:gls&#123;id&#125;</code></td>
+      <td>The entry, in the form its place calls for: the first-use form the first time, the short form after.</td>
+    </tr>
+    <tr>
+      <td><code>:Gls&#123;id&#125;</code></td>
+      <td>The same with a capital, for the start of a sentence.</td>
+    </tr>
+    <tr>
+      <td><code>:glspl&#123;id&#125;</code>, <code>:Glspl&#123;id&#125;</code></td>
+      <td>The plural, in lower case or with a capital.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id short&#125;</code></td>
+      <td>One form whatever the place: <code>short</code>, <code>long</code>, <code>full</code> (long and short) or <code>term</code>. A use with a form of its own still counts as a use.</td>
+    </tr>
+    <tr>
+      <td><code>:gls[the standard]&#123;pdfua&#125;</code></td>
+      <td>Words of your own, linked to the entry. They do not count as the first use.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id upper&#125;</code>, <code>lower</code>, <code>plural</code>, <code>nolink</code></td>
+      <td>Upper or lower case, the plural, and no link for this use.</td>
+    </tr>
+  </tbody>
+</table>
+
+A use in a heading prints the short form, takes no link and does not count as the first use, so the running heads and the contents read *PDF/UA* while the first use in the text still spells it out. Uses inside code are left as written. A use whose id no entry defines prints the id and is reported.
+
+The uses are written out before the text is read, so they follow the book's version when the book has [conditions](/en/docs/document-format-conditions): a first use the student's edition leaves out moves to the next use that edition keeps.
+
+## Printing the lists
+
+`:::glossary` on a line of its own prints a list where it stands. With no `list`, it prints every list but the symbols; `list` names one or more lists:
+
+```md
+# Glossary
+
+:::glossary
+
+# Abbreviations
+
+:::glossary{list=abbreviations}
+
+# Symbols
+
+:::glossary{list=symbols}
+```
+
+Each entry prints its headword in bold, its long form and definition, and the pages where it is used, then the entries it sends the reader to:
+
+> **kerning** The space between a pair of letters, adjusted for that pair, 12, 40–41. *See also* tracking
+
+Each entry is a link target: uses link to it, so in a PDF, an EPUB or the HTML viewer a click on a first use opens the entry. The lists sort in the collation of the book's language, the one the index uses, by `sort` or the headword; the symbols list keeps the order the `:::terms` blocks give. By default a list holds the entries the text uses only.
+
+## Settings
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    firstUse: { scope: 'book', form: 'long-short', italic: false },
+    link: 'first',
+    onlyUsed: true,
+    lists: { symbols: { sort: 'definition', pages: false } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>What it sets</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>firstUse.scope</code></td>
+      <td>Where first uses are counted: <code>book</code> (once in the book, the default), <code>chapter</code> (again in each chapter and after each level-1 heading) or <code>none</code> (every use reads as a later one).</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.form</code></td>
+      <td>An abbreviation's first use: <code>long-short</code> (the default), <code>short-long</code>, <code>long</code> or <code>short</code>.</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.italic</code></td>
+      <td>A term's first use in italics, as a defining use is often set. Off by default.</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td>Which uses link to their entry: <code>first</code> (the default, plus every use with words of your own), <code>all</code> or <code>none</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onlyUsed</code></td>
+      <td>A list prints the entries the text uses only. On by default.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>, <code>pagesSeparator</code></td>
+      <td>What goes between the headword and the definition (an en space) and before the pages (<code>, </code>).</td>
+    </tr>
+    <tr>
+      <td><code>boldHeadword</code>, <code>paragraphStyle</code></td>
+      <td>The headword in bold (on by default), and a paragraph style of the book for the entries. Unset, they are set in the body face with the turnover lines hung under the headword.</td>
+    </tr>
+    <tr>
+      <td><code>lists.&lt;name&gt;</code></td>
+      <td>Per list: <code>sort</code> (<code>alphabetical</code> or <code>definition</code>) and <code>pages</code> (off leaves the pages out).</td>
+    </tr>
+  </tbody>
+</table>
+
+The page numbers come from the same machinery as the [back-of-book index](/en/docs/document-format-notes-references#back-of-book-index): each use leaves an invisible mark, and the list reads the page each mark lands on, ranges merged as the index merges them and labels in the book's page numbering.
+
+## Books of several chapters
+
+A book's chapters share one glossary. The entries of every chapter are known from the first one, and with the scope `book` the first use is counted through the whole book: a chapter whose first use came in an earlier chapter prints the short form. The CLI, the Sandbox and the bundle API chain this for you. A host that lays out chapters one by one passes the entries on in `LayoutContinuation.glossary`, which `continuationAfter` fills; `bookGlossarySeed(chapters)` gives the first chapter the entries of all of them.
+
+## Warnings
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>When</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>undefinedTerm</code></td>
+      <td>A use names an id no entry defines. Its id prints.</td>
+    </tr>
+    <tr>
+      <td><code>duplicateId</code></td>
+      <td>An id is defined twice. The first definition counts.</td>
+    </tr>
+    <tr>
+      <td><code>unreadable</code>, <code>noId</code></td>
+      <td>A <code>:::terms</code> block is not YAML, or an entry of a list has no id. They are left out.</td>
+    </tr>
+    <tr>
+      <td><code>seeUnknown</code></td>
+      <td><code>see</code> or <code>seeAlso</code> names an id no entry defines.</td>
+    </tr>
+  </tbody>
+</table>
+
+The warnings show in the Sandbox's Warnings panel and in `postext check`, with the place in the Markdown.

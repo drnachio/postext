@@ -7,6 +7,7 @@
 // `{bookTotalPages}` counts the whole book. With a `layoutCache`, a
 // chapter laid out before with the same inputs is not laid out again.
 
+import { bookGlossarySeed } from '../glossary/carry.js';
 import { bookCitationContexts, citationSourceOf, needsCitationContext } from '../citations/context.js';
 import type { CitationContext } from '../citations/context.js';
 import type { DocumentMetadata, LayoutContinuation, OutlineEntry, PostextConfig, Resource } from '../types.js';
@@ -368,6 +369,7 @@ function bundleLayout(bundle: BundleInput, options: BuildBundleOptions, speculat
   const start = bundleStart(bundle.start);
   const { pageIndexOffset: startOffset = 0, pageNumbering: _startNumbering, ...startCounters } = start ?? {};
   void _startNumbering;
+  if (!startCounters.glossary) { const seed = bookGlossarySeed(sources); if (seed) startCounters.glossary = seed; } // every chapter's entries, from the first (#1961)
   // A chapter's page fences are read in its own style: the one it names,
   // or the one of the part it is in (#1521), which may give it the
   // templates its pages name.

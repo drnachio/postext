@@ -53,7 +53,7 @@ function roleOf(block: VDTBlock): TextItem['role'] {
 /** Text the engine wrote rather than the author: contents rows, index
  *  entries, a bibliography. */
 function isGenerated(block: VDTBlock): boolean {
-  return block.tocEntry !== undefined || block.tocPart !== undefined || block.indexLevel !== undefined || block.bibEntry !== undefined;
+  return block.tocEntry !== undefined || block.tocPart !== undefined || block.indexLevel !== undefined || block.bibEntry !== undefined || block.glossEntry !== undefined;
 }
 
 function chapterOf(block: VDTBlock): string | undefined {

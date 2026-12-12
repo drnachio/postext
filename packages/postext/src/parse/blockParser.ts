@@ -58,7 +58,7 @@ export const LABEL_AT_PERCENT_RE = /^\s*(-?\d+(?:\.\d+)?)\s*%\s+(-?\d+(?:\.\d+)?
 export const HEMISTICH_WIKI_RE = /\s\\\\\s/;
 /** Set of directive names recognized today. Unknown names fall through to
  *  paragraph-parsing and downstream warnings flag them. */
-export const KNOWN_DIRECTIVES: ReadonlySet<DirectiveName> = new Set(['pagebreak', 'numbering', 'columnbreak', 'space', 'toc', 'index', 'bibliography', 'references', 'verse', 'page', 'strip', 'figure', 'solutions']);
+export const KNOWN_DIRECTIVES: ReadonlySet<DirectiveName> = new Set(['pagebreak', 'numbering', 'columnbreak', 'space', 'toc', 'index', 'bibliography', 'references', 'verse', 'page', 'strip', 'figure', 'solutions', 'terms', 'glossary']);
 /** The directives that are one line, with no body and no closing fence
  *  (a bare `:::` after one is a stray fence, #1125). */
 export const ONE_LINE_DIRECTIVES: ReadonlySet<DirectiveName> = new Set(['pagebreak', 'numbering', 'columnbreak', 'space', 'toc', 'index', 'bibliography', 'solutions']);
@@ -215,7 +215,7 @@ function optionsKey(options: ParseOptions | undefined): string {
   const scores = options?.scores !== false, diagrams = options?.diagrams !== false; // #1958
   const plus = options?.plusUnderline === true;
   const editing = options?.editing === true;
-  const gfm = options?.gfm === true, when = options?.conditions?.key ?? ''; // #1950, #1960
+  const gfm = options?.gfm === true, when = (options?.conditions?.key ?? '') + (options?.glossary?.key ?? ''); // #1950, #1960, #1961
   return fences && !indented && scores && diagrams && !plus && !editing && !gfm && !when ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${diagrams ? '' : 'd'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}${when ? `w${when}` : ''}`;
 }
 

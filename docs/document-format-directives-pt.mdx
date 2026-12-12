@@ -19,7 +19,7 @@ export const metadata = {
 
 ## Diretivas
 
-As diretivas são comandos em nível de bloco, escritos como `:::name` ou `:::name{attrs}` em uma linha própria. A maioria funciona como controle invisível de diagramação — conduzindo quebras, espaçamento ou numeração —, enquanto `:::toc`, `:::index` e `:::bibliography` geram listas dinâmicas exatamente no ponto em que aparecem.
+As diretivas são comandos em nível de bloco, escritos como `:::name` ou `:::name{attrs}` em uma linha própria. A maioria funciona como controle invisível de diagramação — conduzindo quebras, espaçamento ou numeração —, enquanto `:::toc`, `:::index`, `:::bibliography` e `:::glossary` geram listas dinâmicas exatamente no ponto em que aparecem.
 
 <table>
   <thead>
@@ -74,6 +74,10 @@ As diretivas são comandos em nível de bloco, escritos como `:::name` ou `:::na
       <td>Imprime aqui a lista de obras citadas no estilo de citação ativo. Use <code>title</code> para alterar o cabeçalho e <code>scope</code> para filtrar o que é listado. Veja <a href="/pt/docs/document-format-notes-references#a-bibliografia">A bibliografia</a>.</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>Imprime aqui uma lista do glossário: as entradas que o texto usa, com suas páginas. <code>list</code> nomeia as listas (<code>abbreviations</code>, <code>symbols</code>…). As entradas ficam em blocos <code>:::terms</code>, que não imprimem nada. Veja <a href="/pt/docs/document-format-glossary">Glossários, abreviaturas e símbolos</a>.</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>Define uma página dedicada de quadrinhos com linhas <code>::panel</code> e falas letreiradas a partir do roteiro. Veja <a href="#quadrinhos">Quadrinhos</a>.</td>
     </tr>
@@ -90,7 +94,7 @@ As diretivas são comandos em nível de bloco, escritos como `:::name` ou `:::na
 
 Os valores dos atributos podem vir entre aspas duplas (`"…"`), aspas simples (`'…'`) ou sem aspas (`startAt=17`). Uma chave sem `=` funciona como marcador booleano presente com valor vazio.
 
-Atualmente, o Postext reconhece `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` e `bibliography` como diretivas de uma linha (além de `references`, `verse`, `page`, `strip` e `figure` como blocos delimitados). Qualquer outra linha `:::name` que não corresponda a um contêiner conhecido (veja abaixo) vira um parágrafo comum e dispara o aviso **Diretiva desconhecida** no Sandbox (registrado em `contentWarnings` como `unknownDirective`; veja [Configuração › Avisos no documento](/pt/docs/configuration-programmatic-usage#avisos-no-documento)).
+Atualmente, o Postext reconhece `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, `bibliography` e `glossary` como diretivas de uma linha (além de `references`, `terms`, `verse`, `page`, `strip` e `figure` como blocos delimitados). Qualquer outra linha `:::name` que não corresponda a um contêiner conhecido (veja abaixo) vira um parágrafo comum e dispara o aviso **Diretiva desconhecida** no Sandbox (registrado em `contentWarnings` como `unknownDirective`; veja [Configuração › Avisos no documento](/pt/docs/configuration-programmatic-usage#avisos-no-documento)).
 
 ### Valores de atributo
 

@@ -34087,5 +34087,161 @@
         "resolveConditionsConfig"
       ]
     }
+  },
+  "glossary": {
+    "label": {
+      "en": "Glossaries, abbreviations and symbols",
+      "es": "Glosarios, abreviaturas y símbolos",
+      "ca": "Glossaris, abreviatures i símbols",
+      "zh": "术语表、缩略语与符号",
+      "ar": "المسارد والاختصارات والرموز",
+      "ja": "用語集・略語・記号",
+      "pt": "Glossários, abreviaturas e símbolos",
+      "fr": "Glossaires, abréviations et symboles",
+      "de": "Glossare, Abkürzungen und Symbole",
+      "it": "Glossari, abbreviazioni e simboli",
+      "el": "Γλωσσάρια, συντομογραφίες και σύμβολα",
+      "ru": "Глоссарии, сокращения и обозначения"
+    },
+    "definition": {
+      "en": "Terms, abbreviations and symbols defined once in :::terms blocks and cited with :gls{id}: the long form on the first use and the short form after, plurals and capitals, links to the entry, and :::glossary lists with the pages each entry is used on.",
+      "es": "Términos, abreviaturas y símbolos definidos una vez en bloques :::terms y citados con :gls{id}: la forma larga en el primer uso y la corta después, plurales y mayúsculas, enlaces a la entrada y listas :::glossary con las páginas donde se usa cada entrada.",
+      "ca": "Termes, abreviatures i símbols definits una vegada en blocs :::terms i citats amb :gls{id}: la forma llarga en el primer ús i la curta després, plurals i majúscules, enllaços a l'entrada i llistes :::glossary amb les pàgines on s'usa cada entrada.",
+      "zh": "在 :::terms 块中一次定义术语、缩略语和符号，用 :gls{id} 引用：首次出现写全称，之后用简称，支持复数和首字母大写、链接到词条，并由 :::glossary 列出各词条及其出现的页码。",
+      "ar": "مصطلحات واختصارات ورموز تُعرَّف مرة واحدة في كتل :::terms وتُستشهد بـ :gls{id}: الصيغة الطويلة في أول استعمال والقصيرة بعده، والجمع والأحرف الكبيرة، وروابط إلى المدخل، وقوائم :::glossary بالصفحات التي يُستعمل فيها كل مدخل.",
+      "ja": ":::terms ブロックで一度だけ定義し :gls{id} で引用する用語・略語・記号：初出は正式名称、以降は略称、複数形と語頭の大文字、項目へのリンク、各項目の使用ページを示す :::glossary の一覧。",
+      "pt": "Termos, abreviaturas e símbolos definidos uma vez em blocos :::terms e citados com :gls{id}: a forma longa no primeiro uso e a curta depois, plurais e maiúsculas, links para a entrada e listas :::glossary com as páginas em que cada entrada é usada.",
+      "fr": "Termes, abréviations et symboles définis une fois dans des blocs :::terms et cités avec :gls{id} : la forme longue au premier emploi et la forme courte ensuite, pluriels et majuscules, liens vers l'entrée et listes :::glossary avec les pages où chaque entrée est employée.",
+      "de": "Begriffe, Abkürzungen und Symbole, einmal in :::terms-Blöcken definiert und mit :gls{id} zitiert: die Langform bei der ersten Verwendung, danach die Kurzform, Plural und Großschreibung, Links zum Eintrag und :::glossary-Listen mit den Seiten, auf denen jeder Eintrag vorkommt.",
+      "it": "Termini, abbreviazioni e simboli definiti una volta in blocchi :::terms e citati con :gls{id}: la forma lunga al primo uso e quella breve dopo, plurali e maiuscole, collegamenti alla voce ed elenchi :::glossary con le pagine in cui ogni voce è usata.",
+      "el": "Όροι, συντομογραφίες και σύμβολα που ορίζονται μία φορά σε μπλοκ :::terms και παραπέμπονται με :gls{id}: η πλήρης μορφή στην πρώτη χρήση και η σύντομη μετά, πληθυντικοί και κεφαλαία, σύνδεσμοι στο λήμμα και κατάλογοι :::glossary με τις σελίδες όπου χρησιμοποιείται κάθε λήμμα.",
+      "ru": "Термины, сокращения и обозначения, определённые один раз в блоках :::terms и упомянутые через :gls{id}: полная форма при первом употреблении и краткая затем, множественное число и заглавная буква, ссылки на статью и списки :::glossary со страницами, где употреблена каждая статья."
+    },
+    "aliases": {
+      "en": [
+        "glossary",
+        "acronyms",
+        "list of abbreviations",
+        "nomenclature",
+        "list of symbols",
+        "first use"
+      ],
+      "es": [
+        "glosario",
+        "siglas",
+        "lista de abreviaturas",
+        "nomenclatura",
+        "lista de símbolos",
+        "primer uso"
+      ],
+      "ca": [
+        "glossari",
+        "sigles",
+        "llista d'abreviatures",
+        "nomenclatura",
+        "llista de símbols",
+        "primer ús"
+      ],
+      "zh": [
+        "术语表",
+        "缩写",
+        "缩略语表",
+        "符号表",
+        "首次出现"
+      ],
+      "ar": [
+        "مسرد",
+        "المختصرات",
+        "قائمة الاختصارات",
+        "قائمة الرموز",
+        "أول استعمال"
+      ],
+      "ja": [
+        "用語集",
+        "頭字語",
+        "略語一覧",
+        "記号一覧",
+        "初出"
+      ],
+      "pt": [
+        "glossário",
+        "siglas",
+        "lista de abreviaturas",
+        "nomenclatura",
+        "lista de símbolos",
+        "primeiro uso"
+      ],
+      "fr": [
+        "glossaire",
+        "sigles",
+        "liste des abréviations",
+        "nomenclature",
+        "liste des symboles",
+        "premier emploi"
+      ],
+      "de": [
+        "Glossar",
+        "Akronyme",
+        "Abkürzungsverzeichnis",
+        "Nomenklatur",
+        "Symbolverzeichnis",
+        "Erstverwendung"
+      ],
+      "it": [
+        "glossario",
+        "sigle",
+        "elenco delle abbreviazioni",
+        "nomenclatura",
+        "elenco dei simboli",
+        "primo uso"
+      ],
+      "el": [
+        "γλωσσάριο",
+        "ακρωνύμια",
+        "κατάλογος συντομογραφιών",
+        "κατάλογος συμβόλων",
+        "πρώτη χρήση"
+      ],
+      "ru": [
+        "глоссарий",
+        "аббревиатуры",
+        "список сокращений",
+        "список обозначений",
+        "первое употребление"
+      ]
+    },
+    "group": "structure",
+    "docs": {
+      "slug": "document-format-glossary",
+      "heading": {
+        "en": "Defining entries",
+        "es": "Definir las entradas",
+        "ca": "Definir les entrades",
+        "zh": "定义条目",
+        "ar": "تعريف المداخل",
+        "ja": "項目の定義",
+        "pt": "Como definir as entradas",
+        "fr": "Définir les entrées",
+        "de": "Einträge definieren",
+        "it": "Definire le voci",
+        "el": "Ορισμός λημμάτων",
+        "ru": "Определение статей"
+      }
+    },
+    "research": [],
+    "detect": {
+      "markdown": [
+        "^:::terms",
+        "^:::glossary",
+        "(?<![:\\\\]):(gls|Gls|glspl|Glspl)[\\[{]"
+      ],
+      "config": [
+        "glossary"
+      ],
+      "api": [
+        "applyGlossaryUses",
+        "resolveGlossaryConfig"
+      ]
+    }
   }
 }

@@ -18,7 +18,7 @@ export const metadata = {
 
 ## Directives
 
-Dans Postext Markdown, votre prose reste pure et lisible, tandis que la structure éditoriale s’exprime par des **directives** écrites sur une ligne isolée sous la forme `:::name` ou `:::name{attrs}`. La plupart agissent en coulisses pour orchestrer les sauts, les blancs ou la numérotation ; d’autres, comme `:::toc`, `:::index` et `:::bibliography`, génèrent automatiquement à leur emplacement la table des matières, l’index ou la bibliographie du livre.
+Dans Postext Markdown, votre prose reste pure et lisible, tandis que la structure éditoriale s’exprime par des **directives** écrites sur une ligne isolée sous la forme `:::name` ou `:::name{attrs}`. La plupart agissent en coulisses pour orchestrer les sauts, les blancs ou la numérotation ; d’autres, comme `:::toc`, `:::index`, `:::bibliography` et `:::glossary`, génèrent automatiquement à leur emplacement la table des matières, l’index, la bibliographie ou le glossaire du livre.
 
 <table>
   <thead>
@@ -73,6 +73,10 @@ Dans Postext Markdown, votre prose reste pure et lisible, tandis que la structur
       <td>Imprime ici la liste des références citées selon le style bibliographique actif. <code>title</code> en personnalise le titre et <code>scope</code> en filtre le périmètre. Voir <a href="/fr/docs/document-format-notes-references#la-bibliographie">La bibliographie</a>.</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>Imprime ici une liste du glossaire : les entrées employées dans le texte, avec leurs pages. <code>list</code> nomme les listes (<code>abbreviations</code>, <code>symbols</code>…). Les entrées se placent dans des blocs <code>:::terms</code>, qui n’impriment rien. Voir <a href="/fr/docs/document-format-glossary">Glossaires, abréviations et symboles</a>.</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>Compose une planche de bande dessinée complète à partir de ses lignes <code>::panel</code> et de son script lettré en cases et en bulles, sur une page dédiée. Voir <a href="#bandes-dessinées">Bande dessinée</a>.</td>
     </tr>
@@ -89,7 +93,7 @@ Dans Postext Markdown, votre prose reste pure et lisible, tandis que la structur
 
 Les valeurs d’attribut acceptent les guillemets doubles (<code>"…"</code>), les guillemets simples (<code>'…'</code>) ou une écriture nue sans guillemets (<code>startAt=17</code>). Une clé écrite seule sans signe `=` est interprétée comme un attribut présent à valeur vide.
 
-Aujourd’hui, seules `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` et `bibliography` sont reconnues comme directives d’une ligne (auxquelles s’ajoutent les blocs délimités `references`, `verse`, `page`, `strip` et `figure`). Toute autre ligne `:::name` qui ne correspond pas à un conteneur (voir ci-après) est traitée comme un simple paragraphe et déclenche un avertissement **Directive inconnue** dans le Sandbox. Le moteur la consigne également sous forme d’entrée `unknownDirective` dans les `contentWarnings` du document (voir [Configuration › Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)).
+Aujourd’hui, seules `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, `bibliography` et `glossary` sont reconnues comme directives d’une ligne (auxquelles s’ajoutent les blocs délimités `references`, `terms`, `verse`, `page`, `strip` et `figure`). Toute autre ligne `:::name` qui ne correspond pas à un conteneur (voir ci-après) est traitée comme un simple paragraphe et déclenche un avertissement **Directive inconnue** dans le Sandbox. Le moteur la consigne également sous forme d’entrée `unknownDirective` dans les `contentWarnings` du document (voir [Configuration › Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document)).
 
 ### Valeurs d’attribut
 

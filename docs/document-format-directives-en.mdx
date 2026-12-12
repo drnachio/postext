@@ -18,7 +18,7 @@ export const metadata = {
 
 ## Directives
 
-Directives are block-level commands written as `:::name` or `:::name{attrs}` on their own line. Most are invisible layout controls that steer pagination, spacing, or numbering, while `:::toc`, `:::index`, and `:::bibliography` generate live lists right where they appear.
+Directives are block-level commands written as `:::name` or `:::name{attrs}` on their own line. Most are invisible layout controls that steer pagination, spacing, or numbering, while `:::toc`, `:::index`, `:::bibliography`, and `:::glossary` generate live lists right where they appear.
 
 <table>
   <thead>
@@ -73,6 +73,10 @@ Directives are block-level commands written as `:::name` or `:::name{attrs}` on 
       <td>Print the works cited here in your active citation style. Use <code>title</code> to override the heading and <code>scope</code> to filter entries. See <a href="/en/docs/document-format-notes-references#the-bibliography">The bibliography</a>.</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>Print a glossary list here: the entries the text uses, with their pages. <code>list</code> names the lists (<code>abbreviations</code>, <code>symbols</code>…). The entries go in <code>:::terms</code> blocks, which print nothing. See <a href="/en/docs/document-format-glossary">Glossaries, abbreviations and symbols</a>.</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>Define a dedicated comic page with <code>::panel</code> entries and lettered script lines. See <a href="#comics">Comics</a>.</td>
     </tr>
@@ -89,7 +93,7 @@ Directives are block-level commands written as `:::name` or `:::name{attrs}` on 
 
 Attribute values can be double-quoted (`"…"`), single-quoted (`'…'`), or bare (`startAt=17`). A key written without `=` acts as a boolean flag with an empty value.
 
-Currently, Postext recognizes `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, and `bibliography` as single-line directives (plus `references`, `verse`, `page`, `strip`, and `figure` as fenced blocks). Any other `:::name` line that is not a recognized container (see below) falls back to an ordinary paragraph and triggers an **Unknown directive** warning in the Sandbox (`unknownDirective` in `contentWarnings`; see [Configuration › Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
+Currently, Postext recognizes `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, `bibliography`, and `glossary` as single-line directives (plus `references`, `terms`, `verse`, `page`, `strip`, and `figure` as fenced blocks). Any other `:::name` line that is not a recognized container (see below) falls back to an ordinary paragraph and triggers an **Unknown directive** warning in the Sandbox (`unknownDirective` in `contentWarnings`; see [Configuration › Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
 
 ### Attribute values
 

@@ -122,7 +122,7 @@ export function gfmContent(content: PostextContent, config?: PostextConfig): Pos
   const hit = contents.get(content);
   if (hit) return hit;
   const resolved = resolveAllConfig(config);
-  const blocks = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved, content.editing));
+  const blocks = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved, content.editing, content.continuation?.glossary));
   const resources = withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType);
   const out = resources === content.resources || (resources.length === 0 && !content.resources) ? content : { ...content, resources };
   contents.set(content, out);

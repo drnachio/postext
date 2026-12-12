@@ -65,6 +65,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsUnclosedMathTitle;
     case 'math':
       return labels.warningsMathTitle;
+    case 'glossary':
+      return labels.warningsGlossaryTitle;
     case 'condition':
       return isVariableWarning(payload) ? labels.warningsVariableTitle : labels.warningsConditionTitle;
     case 'headerFooterUnknownPlaceholder':

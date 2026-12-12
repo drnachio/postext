@@ -1,0 +1,252 @@
+{/* docs/document-format-glossary-ar.mdx */}
+
+export const metadata = {
+  title: 'صيغة المستند: المسارد والاختصارات والرموز',
+  sidebarTitle: 'المسارد والاختصارات',
+  description: "مصطلحات واختصارات ورموز تُعرَّف مرة واحدة في Markdown ويُشار إليها في النص: الصيغة الكاملة عند أول استعمال والمختصرة بعده، والجمع والأحرف الكبيرة، والروابط إلى المدخل، والقوائم التي يطبعها الكتاب مع الصفحات التي يُستعمل فيها كل مدخل",
+  lang: 'ar',
+  lastUpdated: '2026-12-12',
+  readingTime: '8 دقائق',
+  order: 33,
+  parent: 'document-format',
+  plainSummary: "تتناول هذه الصفحة الكتب التي تستعمل كلمات تقنية واختصارات. تكتب كل كلمة مرة واحدة مع معناها في كتلة صغيرة من النص. ثم تشير إليها في الجمل باسم قصير بدل أن تكتبها كاملة. وفي أول ظهور لها تُطبع كاملة، مثل «PDF for Universal Accessibility (PDF/UA)»، وبعد ذلك «PDF/UA» فقط. وفي آخر الكتاب تُطبع من تلقاء نفسها قائمة بالمصطلحات وقائمة بالاختصارات، مع أرقام الصفحات التي يرد فيها كلٌّ منها.",
+};
+
+# صيغة المستند: المسارد والاختصارات والرموز
+
+تفكّ الأطروحةُ كل اختصار في أول مرة تستعمله فيها، ثم تكتفي بصيغته المختصرة. ويُختم الدليل بمسرد لمصطلحاته، وكتاب الفيزياء بقائمة لرموزه ووحداته. والقيام بذلك يدويًا يعني أن تتحقق من جديد أيّ استعمال هو الأول كلما انتقل فصل من مكانه. أما في Postext فتعرّف كل مدخل مرة واحدة في Markdown وتشير إليه بـ`:gls{id}`: يكتب المحرّك الصيغة التي يحتاجها كل استعمال، ويربطه بمدخله، ويطبع القوائم مع الصفحات التي يُستعمل فيها كل مدخل.
+
+المداخل محتوى، فمكانها Markdown لا الإعدادات. ولا تحدد الإعدادات إلا شكل الاستعمال الأول وطريقة صفّ القوائم.
+
+## تعريف المداخل
+
+توضع المداخل في كتلة `:::terms`، وهي خريطة YAML مفاتيحها المعرّفات. ولا تطبع الكتلة شيئًا، ويمكن أن تقع في أي مكان من أي فصل: فقد يسبق الاستعمالُ الكتلةَ التي تعرّفه.
+
+```md
+:::terms
+pdfua:
+  short: PDF/UA
+  long: PDF for Universal Accessibility
+  description: The ISO standard for accessible PDF files.
+kerning:
+  term: kerning
+  description: The space between a pair of letters, adjusted for that pair.
+  seeAlso: tracking
+tracking:
+  term: tracking
+  description: Letter-spacing applied to a whole run of text.
+lambda:
+  symbol: $\lambda$
+  description: Wavelength
+  unit: nm
+:::
+```
+
+وتُقرأ أيضًا قائمة مداخل لكلٍّ منها `id` (`- id: pdfua`). والمدخل واحد من ثلاثة أنواع، يحدده `kind` أو الحقول التي فيه:
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>ما يحتويه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>term</code>، <code>plural</code></td>
+      <td>كلمة أو عبارة (النوع <code>term</code>) وجمعها. والجمع افتراضيًا هو المصطلح متبوعًا بـ<code>s</code>؛ اكتبه لأي جمع آخر.</td>
+    </tr>
+    <tr>
+      <td><code>short</code>، <code>long</code>، <code>shortPlural</code>، <code>longPlural</code></td>
+      <td>اختصار (النوع <code>acronym</code>، ويحدده <code>short</code>): صيغتاه المختصرة والكاملة وجمعاهما.</td>
+    </tr>
+    <tr>
+      <td><code>symbol</code>، <code>unit</code></td>
+      <td>رمز (النوع <code>symbol</code>) بصيغة Markdown السطرية، بما فيها الرياضيات، ووحدته.</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>التعريف بصيغة Markdown السطرية. وتطبعه القائمة بعد رأس المدخل.</td>
+    </tr>
+    <tr>
+      <td><code>see</code>، <code>seeAlso</code></td>
+      <td>مداخل أخرى بمعرّفاتها، واحد أو قائمة: تحيل القائمةُ القارئَ إليها.</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>المفتاح الذي ترتّب به القائمة المدخل، حين يقع رأسه في غير موضعه (رمز، أو كلمة لها بادئة).</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>القائمة التي يُطبع فيها المدخل. افتراضيًا: <code>abbreviations</code> للاختصار، و<code>symbols</code> للرمز، و<code>main</code> للمصطلح. وأي اسم آخر ينشئ قائمة خاصة به.</td>
+    </tr>
+  </tbody>
+</table>
+
+يُعرَّف المعرّف مرة واحدة في الكتاب. ويصدر تحذير عن التعريف الثاني، ويُعتمد الأول.
+
+## الإشارة إلى مدخل
+
+```md
+A file that meets :gls{pdfua} is tagged. Every :gls{pdfua} validator reads the tags.
+:Gls{kerning} is set by the font; the :glspl{kerning} of a pair table are its own.
+The wavelength :gls{lambda} is given in nanometres.
+```
+
+يطبع الاستعمال الأول لـ`pdfua` العبارة *PDF for Universal Accessibility (PDF/UA)*، والثاني *PDF/UA*. ويُطبع المصطلح كما كُتب، والرمز برمزه.
+
+<table>
+  <thead>
+    <tr>
+      <th>الترميز</th>
+      <th>ما يطبعه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:gls&#123;id&#125;</code></td>
+      <td>المدخل بالصيغة التي يقتضيها موضعه: صيغة الاستعمال الأول في المرة الأولى، والمختصرة بعدها.</td>
+    </tr>
+    <tr>
+      <td><code>:Gls&#123;id&#125;</code></td>
+      <td>الشيء نفسه بحرف أول كبير، لبداية الجملة.</td>
+    </tr>
+    <tr>
+      <td><code>:glspl&#123;id&#125;</code>، <code>:Glspl&#123;id&#125;</code></td>
+      <td>الجمع، بأحرف صغيرة أو بحرف أول كبير.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id short&#125;</code></td>
+      <td>صيغة واحدة أيًّا كان الموضع: <code>short</code> أو <code>long</code> أو <code>full</code> (الكاملة والمختصرة) أو <code>term</code>. والاستعمال الذي له صيغة خاصة يُحسب استعمالًا مع ذلك.</td>
+    </tr>
+    <tr>
+      <td><code>:gls[the standard]&#123;pdfua&#125;</code></td>
+      <td>كلمات من عندك مربوطة بالمدخل. ولا تُحسب استعمالًا أول.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id upper&#125;</code>، <code>lower</code>، <code>plural</code>، <code>nolink</code></td>
+      <td>أحرف كبيرة أو صغيرة، والجمع، ودون رابط لهذا الاستعمال.</td>
+    </tr>
+  </tbody>
+</table>
+
+والاستعمال في العنوان يطبع الصيغة المختصرة، ولا يأخذ رابطًا، ولا يُحسب استعمالًا أول؛ فتقرأ الترويسات وجدول المحتويات *PDF/UA* بينما يظل الاستعمال الأول في النص يفكّ الاختصار. وتبقى الاستعمالات داخل الشيفرة كما كُتبت. والاستعمال الذي لا يعرّف معرّفَه أيُّ مدخل يطبع المعرّف ويصدر عنه تحذير.
+
+تُكتب الاستعمالات قبل قراءة النص، فتتبع نسخة الكتاب إذا كانت للكتاب [شروط](/ar/docs/document-format-conditions): فإذا حذفت طبعة الطالب استعمالًا أول، انتقل إلى الاستعمال التالي الذي تُبقيه تلك الطبعة.
+
+## طباعة القوائم
+
+يطبع `:::glossary` في سطر مستقل قائمةً في موضعه. ودون `list` يطبع كل القوائم ما عدا الرموز؛ ويسمّي `list` قائمة واحدة أو أكثر:
+
+```md
+# Glossary
+
+:::glossary
+
+# Abbreviations
+
+:::glossary{list=abbreviations}
+
+# Symbols
+
+:::glossary{list=symbols}
+```
+
+يطبع كل مدخل رأسه بخط عريض، وصيغته الكاملة وتعريفه، والصفحات التي يُستعمل فيها، ثم المداخل التي يحيل القارئ إليها:
+
+> **kerning** المسافة بين حرفين متجاورين، مضبوطةً لهذا الزوج بعينه، 12، 40–41. *انظر أيضًا* tracking
+
+وكل مدخل هدفٌ لرابط: ترتبط الاستعمالات به، ففي PDF أو EPUB أو عارض HTML تفتح نقرةٌ على استعمال أول المدخلَ. وتُرتَّب القوائم وفق ترتيب لغة الكتاب، وهو ترتيب الفهرس نفسه، بحسب `sort` أو رأس المدخل؛ وتحتفظ قائمة الرموز بالترتيب الذي تعطيه كتل `:::terms`. وافتراضيًا لا تضم القائمة إلا المداخل التي يستعملها النص.
+
+## الإعدادات
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    firstUse: { scope: 'book', form: 'long-short', italic: false },
+    link: 'first',
+    onlyUsed: true,
+    lists: { symbols: { sort: 'definition', pages: false } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>المفتاح</th>
+      <th>ما يضبطه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>firstUse.scope</code></td>
+      <td>أين تُحسب الاستعمالات الأولى: <code>book</code> (مرة واحدة في الكتاب، وهو الافتراضي)، أو <code>chapter</code> (من جديد في كل فصل وبعد كل عنوان من المستوى الأول)، أو <code>none</code> (كل استعمال يُقرأ استعمالًا لاحقًا).</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.form</code></td>
+      <td>الاستعمال الأول للاختصار: <code>long-short</code> (الافتراضي)، أو <code>short-long</code>، أو <code>long</code>، أو <code>short</code>.</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.italic</code></td>
+      <td>الاستعمال الأول للمصطلح بخط مائل، كما يُصفّ استعمال التعريف كثيرًا. معطَّل افتراضيًا.</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td>الاستعمالات التي ترتبط بمدخلها: <code>first</code> (الافتراضي، ومعه كل استعمال بكلمات من عندك)، أو <code>all</code>، أو <code>none</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onlyUsed</code></td>
+      <td>لا تطبع القائمة إلا المداخل التي يستعملها النص. مفعَّل افتراضيًا.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>، <code>pagesSeparator</code></td>
+      <td>ما يوضع بين رأس المدخل والتعريف (مسافة en) وقبل الصفحات (<code>, </code>).</td>
+    </tr>
+    <tr>
+      <td><code>boldHeadword</code>، <code>paragraphStyle</code></td>
+      <td>رأس المدخل بخط عريض (مفعَّل افتراضيًا)، ونمط فقرة من أنماط الكتاب للمداخل. وإن لم يُضبطا صُفّت المداخل بخط المتن، وتدلّت الأسطر التالية تحت رأس المدخل.</td>
+    </tr>
+    <tr>
+      <td><code>lists.&lt;name&gt;</code></td>
+      <td>لكل قائمة: <code>sort</code> (<code>alphabetical</code> أو <code>definition</code>) و<code>pages</code> (تعطيله يحذف الصفحات).</td>
+    </tr>
+  </tbody>
+</table>
+
+تأتي أرقام الصفحات من الآلية نفسها التي يستعملها [الفهرس الأبجدي](/ar/docs/document-format-notes-references#الفهرس-الأبجدي): يترك كل استعمال علامة غير مرئية، وتقرأ القائمة الصفحة التي تقع فيها كل علامة، فتدمج النطاقات كما يدمجها الفهرس وتكتب الأرقام بترقيم صفحات الكتاب.
+
+## الكتب ذات الفصول المتعددة
+
+تتشارك فصول الكتاب مسردًا واحدًا. فمداخل كل الفصول معروفة منذ الفصل الأول، ومع النطاق `book` يُحسب الاستعمال الأول عبر الكتاب كله: والفصل الذي جاء استعماله الأول في فصل سابق يطبع الصيغة المختصرة. ويتولى سطر الأوامر وSandbox وواجهة الحِزم البرمجية هذا الربط عنك. والمضيف الذي يُخرج الفصول واحدًا واحدًا يمرّر المداخل في `LayoutContinuation.glossary`، الذي تملؤه `continuationAfter`؛ وتعطي `bookGlossarySeed(chapters)` الفصلَ الأول مداخلَ الفصول كلها.
+
+## التحذيرات
+
+<table>
+  <thead>
+    <tr>
+      <th>المشكلة</th>
+      <th>متى</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>undefinedTerm</code></td>
+      <td>يذكر استعمالٌ معرّفًا لا يعرّفه أي مدخل. ويُطبع المعرّف.</td>
+    </tr>
+    <tr>
+      <td><code>duplicateId</code></td>
+      <td>يُعرَّف المعرّف مرتين. ويُعتمد التعريف الأول.</td>
+    </tr>
+    <tr>
+      <td><code>unreadable</code>، <code>noId</code></td>
+      <td>كتلة <code>:::terms</code> ليست YAML صالحًا، أو مدخل في قائمة بلا معرّف. ويُتركان.</td>
+    </tr>
+    <tr>
+      <td><code>seeUnknown</code></td>
+      <td>يذكر <code>see</code> أو <code>seeAlso</code> معرّفًا لا يعرّفه أي مدخل.</td>
+    </tr>
+  </tbody>
+</table>
+
+تظهر التحذيرات في لوحة **الفحوص** في Sandbox وفي `postext check`، مع موضعها في Markdown.

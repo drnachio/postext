@@ -41,6 +41,7 @@ const SOURCES = {
   boxStyles: /\bboxStyleOptions\(/,
   exerciseWords: /\bexerciseWords\(|\bresolveExercisesConfig\(/,
   diagramThemes: /\bDIAGRAM_THEME_IDS\b/,
+  paragraphStyles: /\bs\.config\.paragraphStyles\b/,
 };
 
 function labelKeys() {
@@ -128,7 +129,7 @@ export function buildIndexSource() {
     "import type { SandboxLabels } from '../../types/labels.js';",
     "import type { SettingsSectionId } from '../sections/registry.js';",
     '',
-    "export type SearchWordSource = 'color' | 'dimension' | 'font' | 'resources' | 'citationStyles' | 'outputProfiles' | 'boxStyles' | 'exerciseWords' | 'diagramThemes';",
+    "export type SearchWordSource = 'color' | 'dimension' | 'font' | 'resources' | 'citationStyles' | 'outputProfiles' | 'boxStyles' | 'exerciseWords' | 'diagramThemes' | 'paragraphStyles';",
     '',
     'export interface SectionSearchKeys {',
     '  keys: readonly (keyof SandboxLabels)[];',

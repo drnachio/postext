@@ -104,6 +104,8 @@ export { DEFAULT_LINKS_CONFIG, DEFAULT_LINK_STYLE_OUTPUTS, LINK_STYLE_OUTPUTS, r
 export { DEFAULT_INDEX_CONFIG, resolveIndexConfig, stripIndexDefaults } from './structure/indexConfig.js';
 export { DEFAULT_CONDITION_OUTPUT, hasConditions, resolveConditionsConfig, stripConditionsDefaults, audienceOf } from './structure/conditions.js';
 import { stripConditionsDefaults } from './structure/conditions.js';
+export { DEFAULT_GLOSSARY_CONFIG, resolveGlossaryConfig, stripGlossaryDefaults } from './structure/glossary.js';
+import { stripGlossaryDefaults } from './structure/glossary.js';
 export { DEFAULT_PANEL_STYLE, DEFAULT_COMIC_GUTTER, DEFAULT_LETTERING_STATIC, DEFAULT_BALLOON_STYLES, DEFAULT_BALLOON_STYLE_IDS, defaultComicFont, defaultComicSfxFont, resolveComicsConfig, resolvedComics, comicReadingDirection, pickPanelStyle, pickBalloonStyle, stripComicsDefaults } from './comics.js';
 export { DEFAULT_CJK_CONFIG, resolveCjkConfig, stripCjkDefaults, defaultCjkLineBreak, defaultCjkPunctuationWidth, defaultCjkCompression, defaultCjkEmphasis, defaultCjkBookTitleMark, defaultCjkBookTitleBrackets, defaultCjkEmphasisMark, defaultCjkWarichuBrackets, defaultCjkHangingPunctuation, defaultCjkSpaceAfterQuestion, defaultCjkLatinSpacingEdge, cjkRegionOfConfig, defaultCjkParagraphStartBracket, defaultCjkRubyOverhang, defaultCjkRubyAlign } from './text/cjk.js';
 
@@ -389,6 +391,9 @@ export function stripConfigDefaults(config: PostextConfig): PostextConfig {
   if (strippedConditions) result.conditions = strippedConditions;
   else delete result.conditions;
   if (!config.variables || Object.keys(config.variables).length === 0) delete result.variables;
+  const strippedGlossary = stripGlossaryDefaults(config.glossary);
+  if (strippedGlossary) result.glossary = strippedGlossary;
+  else delete result.glossary;
   // GitHub-flavoured Markdown is read by default (#1950): only `'none'` is kept.
   if (config.markdown?.compat === 'none') {
     result.markdown = { compat: 'none' };

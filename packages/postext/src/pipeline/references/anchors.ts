@@ -51,6 +51,12 @@ export function locateAnchors(
     seenEntry.add(b.bibEntry);
     out.push({ id: `ref-${b.bibEntry}`, kind: 'anchor', pageIndex: b.pageIndex, x: b.bbox.x, y: b.bbox.y });
   }
+  // Glossary entries: the anchors `gls-<id>` their uses link to (#1961).
+  for (const b of doc.blocks) {
+    if (b.glossEntry === undefined || b.pageIndex < 0 || seenEntry.has(`gls-${b.glossEntry}`)) continue;
+    seenEntry.add(`gls-${b.glossEntry}`);
+    out.push({ id: `gls-${b.glossEntry}`, kind: 'anchor', pageIndex: b.pageIndex, x: b.bbox.x, y: b.bbox.y });
+  }
   if (marks.length > 0) {
     const lines: { start: number; end: number; page: number; x: number; y: number }[] = [];
     const add = (b: VDTBlock): void => {

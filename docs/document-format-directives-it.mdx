@@ -18,7 +18,7 @@ export const metadata = {
 
 ## Direttive
 
-Le direttive sono comandi a livello di blocco scritti su una riga a sé, nella forma `:::name` o `:::name{attrs}`. La maggior parte agisce dietro le quinte per guidare impaginazione, spaziatura e numerazione; `:::toc`, `:::index` e `:::bibliography`, invece, generano elenchi dinamici esattamente nel punto in cui compaiono.
+Le direttive sono comandi a livello di blocco scritti su una riga a sé, nella forma `:::name` o `:::name{attrs}`. La maggior parte agisce dietro le quinte per guidare impaginazione, spaziatura e numerazione; `:::toc`, `:::index`, `:::bibliography` e `:::glossary`, invece, generano elenchi dinamici esattamente nel punto in cui compaiono.
 
 <table>
   <thead>
@@ -73,6 +73,10 @@ Le direttive sono comandi a livello di blocco scritti su una riga a sé, nella f
       <td>Stampa qui l’elenco delle opere citate nello stile bibliografico attivo. <code>title</code> sostituisce il titolo predefinito e <code>scope</code> filtra le voci incluse. Vedi <a href="/it/docs/document-format-notes-references#la-bibliografia">La bibliografia</a>.</td>
     </tr>
     <tr>
+      <td><code>:::glossary</code></td>
+      <td>Stampa qui un elenco del glossario: le voci usate nel testo, con le loro pagine. <code>list</code> indica gli elenchi (<code>abbreviations</code>, <code>symbols</code>…). Le voci vanno in blocchi <code>:::terms</code>, che non stampano nulla. Vedi <a href="/it/docs/document-format-glossary">Glossari, abbreviazioni e simboli</a>.</td>
+    </tr>
+    <tr>
       <td><code>:::page&#123;…&#125;</code> … <code>:::</code></td>
       <td>Definisce una tavola a fumetti a tutta pagina con righe <code>::panel</code> e battute di sceneggiatura. Vedi <a href="#fumetti">Fumetti</a>.</td>
     </tr>
@@ -89,7 +93,7 @@ Le direttive sono comandi a livello di blocco scritti su una riga a sé, nella f
 
 I valori degli attributi possono essere racchiusi tra virgolette doppie (`"…"`), tra virgolette singole (`'…'`) oppure scritti senza virgolette (`startAt=17`). Una chiave scritta senza `=` funge da flag booleano attivo con valore vuoto.
 
-Attualmente Postext riconosce `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index` e `bibliography` come direttive su riga singola (oltre a `references`, `verse`, `page`, `strip` e `figure` come blocchi delimitati). Qualsiasi altra riga `:::name` che non corrisponda a un contenitore noto (vedi sotto) viene stampata come un normale paragrafo e segnala nella Sandbox l’avviso **Direttiva sconosciuta** (`unknownDirective` nei `contentWarnings` del documento; vedi [Configurazione › Avvisi nel documento](/it/docs/configuration-programmatic-usage#avvisi-nel-documento)).
+Attualmente Postext riconosce `pagebreak`, `numbering`, `columnbreak`, `space`, `toc`, `index`, `bibliography` e `glossary` come direttive su riga singola (oltre a `references`, `terms`, `verse`, `page`, `strip` e `figure` come blocchi delimitati). Qualsiasi altra riga `:::name` che non corrisponda a un contenitore noto (vedi sotto) viene stampata come un normale paragrafo e segnala nella Sandbox l’avviso **Direttiva sconosciuta** (`unknownDirective` nei `contentWarnings` del documento; vedi [Configurazione › Avvisi nel documento](/it/docs/configuration-programmatic-usage#avvisi-nel-documento)).
 
 ### Valori degli attributi
 

@@ -20,6 +20,7 @@ import { exerciseCounterEntries, exerciseCountersAfter, exerciseOutline, hasBook
 import { codeParseOptions } from './code/codeBlocks.js';
 import { headingIsNumbered } from './sections/headingStyles.js';
 import { computeOutline, hasIndexDirective, hasTocDirective } from './contents/outline.js';
+import { glossaryCarryAfter } from '../glossary/carry.js';
 import { hasResourceList, outlineResourcesOf } from './contents/resourceList.js';
 import { lastFootnoteNumber, numberFootnotes, splitFootnoteDefinitions } from './references/footnotes.js';
 import { numberStatements } from './text/statementNumbering.js';
@@ -44,7 +45,7 @@ export function continuationAfter(
   if (config) config = chapterConfigOf(config, content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
-  const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
+  const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing, before?.glossary));
   // The tables and pictures of GitHub-flavoured Markdown are numbered too
   // (#1950).
   content = { ...content, resources: withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType) };
@@ -97,6 +98,8 @@ export function continuationAfter(
   // is the layout's (`VDTDocument.lastLineNumber`), and the inherited
   // number is handed on as it was.
   const lineNumber = lastVerseLineNumber(blocks, resolved, before?.lineNumber) ?? before?.lineNumber;
+  // The book's glossary entries and the first uses read so far (#1961).
+  const glossary = glossaryCarryAfter(body, resolved, before?.glossary);
   return {
     headings,
     resourceCounters: counters,
@@ -106,6 +109,7 @@ export function continuationAfter(
     ...(lineNumber !== undefined ? { lineNumber } : {}),
     ...(part ? { part } : {}),
     ...(afterPartPage ? { afterPartPage } : {}),
+    ...(glossary ? { glossary } : {}),
   };
 }
 
@@ -122,7 +126,7 @@ function lastPartEnd(blocks: readonly ContentBlock[], partEnds: Iterable<number>
     const b = blocks[i]!;
     if (b.type !== 'directive' || b.directiveName === 'pagebreak' || b.directiveName === 'columnbreak') return undefined;
     // The contents and the index expand into text.
-    if (b.directiveName === 'toc' || b.directiveName === 'index') return undefined;
+    if (b.directiveName === 'toc' || b.directiveName === 'index' || b.directiveName === 'glossary') return undefined;
   }
   return last;
 }
@@ -140,7 +144,7 @@ export function contentOutline(
   if (config) config = chapterConfigOf(config, content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
-  const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
+  const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing, before?.glossary));
   // The resources each chapter numbers join the outline (#1949), for the
   // lists of figures and tables: its pipe tables and pictures too (#1950).
   const given = withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType);
@@ -170,7 +174,7 @@ export function pageFenceIds(markdown: string, config?: PostextConfig, before?: 
   if (config) config = chapterConfigOf(config, markdown, before?.part?.style);
   const resolved = resolveAllConfig(config);
   const source = { pageTemplates: resolved.pageTemplates, calloutStyles: resolved.calloutStyles };
-  const blocks = parseMarkdownMemo(extractFrontmatter(markdown).content, codeParseOptions(resolved));
+  const blocks = parseMarkdownMemo(extractFrontmatter(markdown).content, codeParseOptions(resolved, undefined, before?.glossary));
   const out: string[] = [];
   for (const page of composedPages(blocks)) {
     const id = page.attrs.id;

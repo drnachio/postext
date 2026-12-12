@@ -162,7 +162,7 @@ export interface VDTBlock {
    *  the chapter's last block): the note's id. */
   footnoteNote?: string;
   /** A bibliography entry (#269): the key of the work it lists. */
-  bibEntry?: string;
+  bibEntry?: string; /** A glossary entry (#1961): its id, the anchor `gls-<id>`. */ glossEntry?: string;
   /** The paragraph style (`paragraphStyles[].id`) the block's text is set
    *  in: a paragraph of a `:::paragraphs{style=…}` container (the innermost
    *  one), a poem whose `:::verse` fence names a style. Every fragment of a

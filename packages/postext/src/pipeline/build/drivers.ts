@@ -221,7 +221,7 @@ function* buildDocumentSteps(
   if (warned) {
     const bookAnchors = content.outline ? new Set(anchorOutline(content.outline).map((e) => e.anchorId!)) : undefined;
     const bookCitationKeys = content.citations ? new Set(content.citations.items.map((i) => i.id)) : undefined;
-    const found = [...collectContentWarnings(content.markdown, config, content.resources ?? [], bookAnchors, bookCitationKeys, content.chapters, content.editing),...(indexWarnings.get(doc) ?? [])];
+    const found = [...collectContentWarnings(content.markdown, config, content.resources ?? [], bookAnchors, bookCitationKeys, content.chapters, content.editing, content.continuation?.glossary),...(indexWarnings.get(doc) ?? [])];
     if (found.length > 0) located.push(...locateContentWarnings(doc, found));
     // Justified CJK lines the composer could not fill within its tracking
     // cap; words of a joining script that run past their line, and styles
@@ -325,7 +325,7 @@ function* buildDocumentRounds(
   // follows, and a numbering restart after the front matter usually settles
   // it in one extra round.
   if (content.outline === undefined) {
-    const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolveAllConfig(config), content.editing));
+    const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolveAllConfig(config), content.editing, content.continuation?.glossary));
     // A reference printing an anchor's page (#263) settles the same way.
     const pageRefs = (): boolean => {
       if (!hasAnchorRefs(parsed, new Set((content.resources ?? []).map((r) => r.id)))) return false;
@@ -359,7 +359,7 @@ function* buildChapterRuns(
   options?: BuildDocumentOptions,
 ): Generator<void, VDTDocument, void> {
   const resolved = resolveAllConfig(chapterConfig(book, runs[0]!.style));
-  const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved));
+  const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved, undefined, content.continuation?.glossary));
   const lists = content.outline === undefined && (hasTocDirective(parsed) || hasIndexDirective(parsed) || hasAnchorRefs(parsed, new Set((content.resources ?? []).map((r) => r.id))));
   let outline = lists ? ownOutline(parsed, resolved, content.continuation, outlineResourcesOf(book, content.resources, content.continuation)) : content.outline;
   // The runs are laid out without the editing option (`editing`): each

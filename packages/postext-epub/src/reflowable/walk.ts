@@ -882,9 +882,9 @@ class DocWalker {
     }
     const node: ParagraphNode = { k: 'p', inl: [], ...(block.direction ? { dir: block.direction } : {}) };
     const cls: string[] = [];
-    if (block.bibEntry !== undefined) {
-      cls.push('pt-bib');
-      const anchor = `ref-${block.bibEntry}`;
+    if (block.bibEntry !== undefined || block.glossEntry !== undefined) {
+      cls.push(block.bibEntry !== undefined ? 'pt-bib' : 'pt-gls'); // a work, or a glossary entry (#1961)
+      const anchor = block.bibEntry !== undefined ? `ref-${block.bibEntry}` : `gls-${block.glossEntry}`;
       if (!this.book.anchors.has(anchor)) {
         node.id = idOf('a-', anchor);
         this.book.anchors.set(anchor, { file: this.file!, id: node.id });

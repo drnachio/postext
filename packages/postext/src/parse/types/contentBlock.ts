@@ -36,6 +36,9 @@ export type DirectiveAttrs = Record<string, string>;
 export type DirectiveName = 'pagebreak' | 'numbering' | 'columnbreak' | 'space' | 'toc' | 'index' | 'bibliography' | 'references' | 'verse' | 'page' | 'strip' | 'figure'
   /** Where an exercise's solutions print (#1229): `:::solutions{scope=…}`. */
   | 'solutions'
+  /** Glossary entries (#1961), a YAML body that prints nothing, and the
+   *  list `:::glossary{list=…}` prints. */
+  | 'terms' | 'glossary'
   /** An exercise's word bank (#1225): a `::bank[sun | rain]` line inside a
    *  `:::exercise`; its words are added to the bank as distractors. */
   | 'bank';
@@ -125,6 +128,9 @@ export interface ParseOptions {
    *  Without it, `:::when` and `:var` read against no declared axis, for
    *  the `pdf` output. */
   conditions?: ResolvedConditionsConfig;
+  /** The glossary's entries and first-use rules (#1961): `:gls{…}` uses are
+   *  written out before the text is read. */
+  glossary?: import('../../glossary/uses.js').GlossaryParseContext & { key?: string };
   /** Read ```` ``` ```` / `~~~` fences as code blocks (#624). Default
    *  `true`; `false` reads their lines as Markdown, as postext 1.22 did. */
   fences?: boolean;
@@ -251,6 +257,9 @@ export interface ContentBlock {
   /** Set on a bibliography entry (#269): the key of the work it lists. The
    *  entry is the anchor `ref-<key>` citations link to. */
   bibEntry?: string;
+  /** Set on a glossary entry (#1961): its id. The entry is the anchor
+   *  `gls-<id>` its uses link to. */
+  glossEntry?: string;
   /** For `directive` blocks: the directive name (e.g. `'pagebreak'`). */
   directiveName?: DirectiveName;
   /** For `directive` blocks: parsed attributes. */

@@ -8514,5 +8514,37 @@
       "ru": "Условный текст и переменные"
     },
     "theme": "textbooks"
+  },
+  "Q270": {
+    "kind": "how",
+    "text": {
+      "en": "How do I spell out each abbreviation on its first use and print a list of abbreviations?",
+      "es": "¿Cómo desarrollo cada sigla en su primer uso e imprimo una lista de abreviaturas?",
+      "ca": "Com desenvolupo cada sigla en el seu primer ús i imprimeixo una llista d'abreviatures?",
+      "zh": "怎样让每个缩略语在首次出现时写出全称，并印出缩略语表？",
+      "ar": "كيف أكتب كل اختصار كاملًا في أول استعمال له وأطبع قائمة بالاختصارات؟",
+      "ja": "略語を初出で正式名称つきにし、略語一覧を印刷するには？",
+      "pt": "Como escrevo cada sigla por extenso no primeiro uso e imprimo uma lista de abreviaturas?",
+      "fr": "Comment développer chaque sigle à son premier emploi et imprimer une liste des abréviations ?",
+      "de": "Wie schreibe ich jede Abkürzung bei der ersten Verwendung aus und drucke ein Abkürzungsverzeichnis?",
+      "it": "Come scrivo per esteso ogni sigla al primo uso e stampo un elenco delle abbreviazioni?",
+      "el": "Πώς γράφω κάθε συντομογραφία πλήρως στην πρώτη χρήση και τυπώνω κατάλογο συντομογραφιών;",
+      "ru": "Как раскрыть каждое сокращение при первом употреблении и напечатать список сокращений?"
+    },
+    "index": {
+      "en": "Glossaries, abbreviations and symbols",
+      "es": "Glosarios, abreviaturas y símbolos",
+      "ca": "Glossaris, abreviatures i símbols",
+      "zh": "术语表、缩略语与符号",
+      "ar": "المسارد والاختصارات والرموز",
+      "ja": "用語集・略語・記号",
+      "pt": "Glossários, abreviaturas e símbolos",
+      "fr": "Glossaires, abréviations et symboles",
+      "de": "Glossare, Abkürzungen und Symbole",
+      "it": "Glossari, abbreviazioni e simboli",
+      "el": "Γλωσσάρια, συντομογραφίες και σύμβολα",
+      "ru": "Глоссарии, сокращения и обозначения"
+    },
+    "theme": "structure"
   }
 }

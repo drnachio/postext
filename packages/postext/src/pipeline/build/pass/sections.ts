@@ -102,6 +102,7 @@ export function createSections(deps: SectionsDeps) {
     }
     if (raw.footnoteNote !== undefined) blk.footnoteNote = raw.footnoteNote;
     if (raw.bibEntry !== undefined) blk.bibEntry = raw.bibEntry;
+    if (raw.glossEntry !== undefined) blk.glossEntry = raw.glossEntry;
     // A score's system (#1172): its place in the score, and the alt text on
     // the first one.
     if (raw.score) blk.score = scoreInfoOf(raw.score);

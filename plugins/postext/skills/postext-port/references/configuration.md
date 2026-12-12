@@ -1931,6 +1931,7 @@ indentAfterDisplay = true, keepWithLeadIn = false, snapToGrid = true, snapTopToG
   lines left behind would be fewer than `bodyText.widowMinLines` (one line when `avoidWidows` is off).
   Default: the formula alone moves on.
 - Versions of a book (postext ≥ 1.122): `conditions` `{ axes: { audience: { values: ['student','teacher'], default?, labels?, color? } }, variants: { name: { axis: value } }, active: 'name' | { axis: value }, output? }` and `variables` `{ name: 'text' | { $by: 'axis', value: 'text', $default?: 'text' } }`. The Markdown marks content (document-format.md §12a); `{var.name}` fills config texts. Config problems come back as `unknownConfigValue` (`conditions.*`, `variables.*`).
+- Glossaries (postext ≥ 1.123): `glossary` `{ firstUse: { scope: 'book'|'chapter'|'none', form: 'long-short'|'short-long'|'long'|'short', italic }, link: 'first'|'all'|'none', onlyUsed, separator, pagesSeparator, paragraphStyle, boldHeadword, lists: { name: { sort: 'alphabetical'|'definition', pages } } }`. Form only: the entries are Markdown `:::terms` (document-format.md §12b).
 - Accessible maths (postext ≥ 1.121): `macros` `{ R: '\\mathbb{R}', norm: '\\left\\lVert #1\\right\\rVert' }` = the
   source's `\newcommand`s (port a LaTeX preamble's macros here instead of expanding them by hand in every
   formula; `#1`…`#9` arguments, braced or one token). `output { html, epub } = 'mathml+svg'` writes the

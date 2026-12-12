@@ -1,0 +1,252 @@
+{/* docs/document-format-glossary-es.mdx */}
+
+export const metadata = {
+  title: 'Formato del documento: glosarios, abreviaturas y símbolos',
+  sidebarTitle: 'Glosarios y abreviaturas',
+  description: "Términos, abreviaturas y símbolos que se definen una vez en el Markdown y se citan en el texto: la forma larga en el primer uso y la corta después, plurales y mayúsculas, enlaces a la entrada y las listas que imprime el libro con las páginas donde se usa cada entrada",
+  lang: 'es',
+  lastUpdated: '2026-12-12',
+  readingTime: '8 min',
+  order: 33,
+  parent: 'document-format',
+  plainSummary: "Esta página trata de los libros que usan palabras técnicas y abreviaturas. Escribes cada palabra una sola vez, con su significado, en un pequeño bloque del texto. Después, en las frases, la citas por un nombre corto en lugar de escribirla entera. La primera vez que aparece se imprime completa, por ejemplo \"PDF for Universal Accessibility (PDF/UA)\", y a partir de ahí solo \"PDF/UA\". Al final del libro se imprimen solas una lista de términos y otra de abreviaturas, con los números de las páginas donde se usa cada una.",
+};
+
+# Formato del documento: glosarios, abreviaturas y símbolos
+
+Una tesis desarrolla cada abreviatura la primera vez que la usa y mantiene la forma corta a partir de ahí. Un manual termina con un glosario de sus términos; un libro de física, con una lista de sus símbolos y unidades. Llevar eso a mano obliga a comprobar cuál es el primer uso cada vez que se mueve un capítulo. En Postext defines cada entrada una vez en el Markdown y la citas con `:gls{id}`: el motor escribe la forma que pide cada uso, la enlaza con su entrada e imprime las listas con las páginas donde se usa cada entrada.
+
+Las entradas son contenido, así que viven en el Markdown y no en la configuración. La configuración solo dice cómo se leen los primeros usos y cómo se componen las listas.
+
+## Definir las entradas
+
+Las entradas van en un bloque `:::terms`, un mapa YAML cuyas claves son los identificadores. El bloque no imprime nada y puede estar en cualquier punto de cualquier capítulo: un uso puede aparecer antes del bloque que lo define.
+
+```md
+:::terms
+pdfua:
+  short: PDF/UA
+  long: PDF for Universal Accessibility
+  description: La norma ISO para archivos PDF accesibles.
+kerning:
+  term: kerning
+  description: El espacio entre un par de letras, ajustado para ese par.
+  seeAlso: tracking
+tracking:
+  term: interletraje
+  description: Espaciado entre letras aplicado a todo un fragmento de texto.
+lambda:
+  symbol: $\lambda$
+  description: Longitud de onda
+  unit: nm
+:::
+```
+
+También se lee una lista de entradas, cada una con su `id` (`- id: pdfua`). Una entrada es de uno de tres tipos, que fija `kind` o se deduce de los campos que tiene:
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Qué contiene</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>term</code>, <code>plural</code></td>
+      <td>Una palabra o expresión (el tipo <code>term</code>) y su plural. Por defecto, el plural es el término seguido de <code>s</code>; escríbelo para cualquier otro plural.</td>
+    </tr>
+    <tr>
+      <td><code>short</code>, <code>long</code>, <code>shortPlural</code>, <code>longPlural</code></td>
+      <td>Una abreviatura (el tipo <code>acronym</code>, que fija <code>short</code>): sus formas corta y larga y sus plurales.</td>
+    </tr>
+    <tr>
+      <td><code>symbol</code>, <code>unit</code></td>
+      <td>Un símbolo (el tipo <code>symbol</code>) en Markdown en línea, fórmulas incluidas, y su unidad.</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>La definición, en Markdown en línea. La lista la imprime después del lema.</td>
+    </tr>
+    <tr>
+      <td><code>see</code>, <code>seeAlso</code></td>
+      <td>Otras entradas por su identificador, una o una lista: la lista remite al lector a ellas.</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>La clave por la que la lista ordena la entrada, cuando su lema quedaría en un lugar equivocado (un símbolo, una palabra con prefijo).</td>
+    </tr>
+    <tr>
+      <td><code>list</code></td>
+      <td>La lista en la que se imprime la entrada. Por defecto: <code>abbreviations</code> para una abreviatura, <code>symbols</code> para un símbolo, <code>main</code> para un término. Cualquier otro nombre crea una lista propia.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un identificador se define una sola vez en el libro. Una segunda definición genera un aviso y cuenta la primera.
+
+## Citar una entrada
+
+```md
+Un archivo que cumple :gls{pdfua} está etiquetado. Todo validador de :gls{pdfua} lee las etiquetas.
+:Gls{kerning} lo fija la fuente; los :glspl{kerning} de una tabla de pares son propios.
+La longitud de onda :gls{lambda} se da en nanómetros.
+```
+
+El primer uso de `pdfua` imprime *PDF for Universal Accessibility (PDF/UA)* y el segundo, *PDF/UA*. Un término se imprime tal como está escrito, y un símbolo, como su símbolo.
+
+<table>
+  <thead>
+    <tr>
+      <th>Marca</th>
+      <th>Imprime</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:gls&#123;id&#125;</code></td>
+      <td>La entrada, en la forma que pide su posición: la forma de primer uso la primera vez y la corta después.</td>
+    </tr>
+    <tr>
+      <td><code>:Gls&#123;id&#125;</code></td>
+      <td>Lo mismo con mayúscula inicial, para el comienzo de una oración.</td>
+    </tr>
+    <tr>
+      <td><code>:glspl&#123;id&#125;</code>, <code>:Glspl&#123;id&#125;</code></td>
+      <td>El plural, en minúscula o con mayúscula inicial.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id short&#125;</code></td>
+      <td>Una sola forma sea cual sea la posición: <code>short</code>, <code>long</code>, <code>full</code> (larga y corta) o <code>term</code>. Un uso con forma propia cuenta igualmente como uso.</td>
+    </tr>
+    <tr>
+      <td><code>:gls[la norma]&#123;pdfua&#125;</code></td>
+      <td>Palabras propias, enlazadas con la entrada. No cuentan como primer uso.</td>
+    </tr>
+    <tr>
+      <td><code>:gls&#123;id upper&#125;</code>, <code>lower</code>, <code>plural</code>, <code>nolink</code></td>
+      <td>Mayúsculas o minúsculas, el plural, y sin enlace en este uso.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un uso dentro de un encabezado imprime la forma corta, no lleva enlace y no cuenta como primer uso, de modo que las cabeceras de página y el índice general dicen *PDF/UA* mientras el primer uso en el texto la sigue desarrollando. Los usos dentro de código se dejan tal como están escritos. Un uso cuyo identificador no define ninguna entrada imprime el identificador y genera un aviso.
+
+Los usos se resuelven antes de leer el texto, así que siguen a la versión del libro cuando este tiene [condiciones](/es/docs/document-format-conditions): un primer uso que la edición del alumno omite pasa al siguiente uso que esa edición conserva.
+
+## Imprimir las listas
+
+`:::glossary` en una línea propia imprime una lista en ese punto. Sin `list`, imprime todas las listas salvo la de símbolos; `list` nombra una o varias listas:
+
+```md
+# Glosario
+
+:::glossary
+
+# Abreviaturas
+
+:::glossary{list=abbreviations}
+
+# Símbolos
+
+:::glossary{list=symbols}
+```
+
+Cada entrada imprime su lema en negrita, su forma larga y su definición, y las páginas donde se usa, y después las entradas a las que remite:
+
+> **kerning** El espacio entre un par de letras, ajustado para ese par, 12, 40–41. *Véase también* interletraje
+
+Cada entrada es un destino de enlace: los usos enlazan con ella, así que en un PDF, un EPUB o el visor HTML un clic en un primer uso abre la entrada. Las listas se ordenan según la intercalación del idioma del libro, la misma que usa el índice analítico, por `sort` o por el lema; la lista de símbolos conserva el orden que dan los bloques `:::terms`. Por defecto, una lista solo contiene las entradas que el texto usa.
+
+## Ajustes
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    firstUse: { scope: 'book', form: 'long-short', italic: false },
+    link: 'first',
+    onlyUsed: true,
+    lists: { symbols: { sort: 'definition', pages: false } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Clave</th>
+      <th>Qué ajusta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>firstUse.scope</code></td>
+      <td>Dónde se cuentan los primeros usos: <code>book</code> (una vez en el libro, el valor por defecto), <code>chapter</code> (de nuevo en cada capítulo y tras cada encabezado de nivel 1) o <code>none</code> (todos los usos se leen como posteriores).</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.form</code></td>
+      <td>El primer uso de una abreviatura: <code>long-short</code> (por defecto), <code>short-long</code>, <code>long</code> o <code>short</code>.</td>
+    </tr>
+    <tr>
+      <td><code>firstUse.italic</code></td>
+      <td>El primer uso de un término en cursiva, como suele componerse el uso que lo define. Desactivado por defecto.</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td>Qué usos enlazan con su entrada: <code>first</code> (por defecto, además de todo uso con palabras propias), <code>all</code> o <code>none</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onlyUsed</code></td>
+      <td>Una lista imprime solo las entradas que usa el texto. Activado por defecto.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>, <code>pagesSeparator</code></td>
+      <td>Lo que va entre el lema y la definición (un espacio de media eme) y antes de las páginas (<code>, </code>).</td>
+    </tr>
+    <tr>
+      <td><code>boldHeadword</code>, <code>paragraphStyle</code></td>
+      <td>El lema en negrita (activado por defecto) y un estilo de párrafo del libro para las entradas. Sin definir, se componen en la letra del texto, con las líneas siguientes sangradas bajo el lema.</td>
+    </tr>
+    <tr>
+      <td><code>lists.&lt;name&gt;</code></td>
+      <td>Por lista: <code>sort</code> (<code>alphabetical</code> o <code>definition</code>) y <code>pages</code> (desactivado, omite las páginas).</td>
+    </tr>
+  </tbody>
+</table>
+
+Los números de página salen del mismo mecanismo que el [índice analítico](/es/docs/document-format-notes-references#índice-analítico): cada uso deja una marca invisible y la lista lee la página en la que cae cada marca, con los intervalos fusionados como los fusiona el índice y los rótulos en la numeración de páginas del libro.
+
+## Libros de varios capítulos
+
+Los capítulos de un libro comparten un solo glosario. Las entradas de todos los capítulos se conocen desde el primero, y con el ámbito `book` el primer uso se cuenta a lo largo de todo el libro: un capítulo cuyo primer uso llegó en un capítulo anterior imprime la forma corta. La CLI, el Sandbox y la API de bundles lo encadenan por ti. Un host que maqueta los capítulos uno a uno pasa las entradas en `LayoutContinuation.glossary`, que rellena `continuationAfter`; `bookGlossarySeed(chapters)` da al primer capítulo las entradas de todos ellos.
+
+## Avisos
+
+<table>
+  <thead>
+    <tr>
+      <th>Problema</th>
+      <th>Cuándo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>undefinedTerm</code></td>
+      <td>Un uso nombra un identificador que ninguna entrada define. Se imprime el identificador.</td>
+    </tr>
+    <tr>
+      <td><code>duplicateId</code></td>
+      <td>Un identificador se define dos veces. Cuenta la primera definición.</td>
+    </tr>
+    <tr>
+      <td><code>unreadable</code>, <code>noId</code></td>
+      <td>Un bloque <code>:::terms</code> no es YAML válido, o una entrada de una lista no tiene identificador. Se omiten.</td>
+    </tr>
+    <tr>
+      <td><code>seeUnknown</code></td>
+      <td><code>see</code> o <code>seeAlso</code> nombra un identificador que ninguna entrada define.</td>
+    </tr>
+  </tbody>
+</table>
+
+Los avisos aparecen en el panel **Revisión** del Sandbox y en `postext check`, con su posición en el Markdown.
