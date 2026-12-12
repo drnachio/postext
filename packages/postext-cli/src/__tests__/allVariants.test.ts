@@ -33,8 +33,13 @@ function book(): string {
 
 /** The words of a PDF, when poppler's pdftotext is installed. */
 function pdfText(file: string): string | undefined {
-  const r = Bun.spawnSync(['pdftotext', file, '-'], { stderr: 'ignore' });
-  return r.exitCode === 0 ? r.stdout.toString() : undefined;
+  // Bun throws when the program is not on the PATH (as on CI).
+  try {
+    const r = Bun.spawnSync(['pdftotext', file, '-'], { stderr: 'ignore' });
+    return r.exitCode === 0 ? r.stdout.toString() : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 interface VariantEntry { variant: string; ok: boolean; pages?: number; outputs: { kind: string; path: string }[]; warnings: number; error?: string }
