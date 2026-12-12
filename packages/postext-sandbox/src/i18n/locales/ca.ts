@@ -2536,6 +2536,7 @@ const labels: SandboxLabels = {
   projectExport: "Baixar (.postext)",
   projectCompilePdf: "Baixa en PDF",
   projectCompileHtml: "Baixa en HTML",
+  projectCompileHtmlVersions: "Baixa com a HTML amb totes les versions",
   projectCompileEpub: "Baixa en EPUB 3",
   projectCompiling: "S'està escrivint el __format__ de «__book__»",
   projectCompilePaginate: "S'estan numerant les pàgines · capítol __chapter__ de __count__",

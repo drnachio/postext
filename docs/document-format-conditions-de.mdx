@@ -201,6 +201,8 @@ postext check book.postext --all-variants
 
 `pdf`, `html`, `epub`, `jats`, `bits` und `build` nehmen `--all-variants` (oder `--variants a,b`), um alle Fassungen in einem Lauf zu schreiben, eine Datei pro Fassung (`out/book.teacher-eu.pdf`); das Buch wird dabei einmal gelesen und seine Schriften werden einmal aufgelöst. `diff --all-variants` vergleicht zwei Builds Fassung für Fassung. Seit postext 1.132.
 
+`postext html --switcher` schreibt stattdessen alle Fassungen auf eine einzige HTML-Seite, jede für sich gesetzt, und Lesende wählen eine aus einer Liste oben im Fenster. Die Adresse behält die Wahl (`book.html?version=teacher-eu`), und beim Wechsel bleibt die Lesestelle erhalten (siehe [Ein Buch mit mehreren Fassungen auf einer Seite](/de/docs/configuration-html-folio-epub#ein-buch-mit-mehreren-fassungen-auf-einer-seite)). In der Sandbox bietet das Menü **⋯** eines Buchs mit zwei oder mehr Varianten **Als HTML mit allen Fassungen herunterladen**. Seit postext 1.134.
+
 In der [Sandbox](/de/docs/sandbox-previews) wechselt eine Auswahl neben der Sprachauswahl die Fassung aller Vorschauen, und die Einstellungen Bedingungen und Variablen bearbeiten Achsen, Varianten und Werte. Jede Vorschau baut für ihre eigene Ausgabe: Canvas und PDF für den Druck, der HTML-Viewer für `html`, das EPUB für `epub`.
 
 Im Code liefert `resolveConditionsConfig(conditions, variables, locale)` die Werte und Variablen einer Fassung, `applyConditions(markdown, context)` den Text, den eine Fassung liest, samt Zuordnung zur Quelle, und `conditionWarnings` die Warnungen eines Textes.

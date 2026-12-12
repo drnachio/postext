@@ -201,6 +201,8 @@ postext check book.postext --all-variants
 
 `pdf`、`html`、`epub`、`jats`、`bits` 和 `build` 接受 `--all-variants`（或 `--variants a,b`），一次运行写出所有版本，每个版本一个文件（`out/book.teacher-eu.pdf`），图书只读取一次，字体只解析一次；`diff --all-variants` 按版本逐一比较两次构建。自 postext 1.132 起。
 
+`postext html --switcher` 则把所有版本写进同一个 HTML 页面，每个版本单独排版，读者从窗口顶部的列表中选择一个。地址会记住所选版本（`book.html?version=teacher-eu`），切换版本时阅读位置保持不变（见[一个页面收录多个版本的书](/zh/docs/configuration-html-folio-epub#一个页面收录多个版本的书)）。在沙盒中，含有两个或更多变体的图书，其<strong>⋯</strong>菜单中有<strong>下载为包含所有版本的 HTML</strong>。自 postext 1.134 起。
+
 在[沙盒](/zh/docs/sandbox-previews)中，语言选择器旁的版本选择器可以切换所有预览的版本，“条件”和“变量”设置用于编辑轴、变体和取值。每个预览按各自的输出构建：画布和 PDF 用于印刷，HTML 阅读器对应 `html`，EPUB 对应 `epub`。
 
 在代码中，`resolveConditionsConfig(conditions, variables, locale)` 返回某个版本的取值和变量，`applyConditions(markdown, context)` 返回该版本读取的正文及其与源文本的对应关系，`conditionWarnings` 返回一段正文的警告。

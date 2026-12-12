@@ -184,11 +184,14 @@ O comando segue as preferências salvas no próprio livro (veja [Geração de PD
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 Se o destino terminar em `.html`, o comando gera um único arquivo portátil com todas as imagens e fontes embutidas — prático para enviar por e-mail ou hospedar sem dependências. Qualquer outro caminho cria uma pasta contendo `index.html` e um subdiretório `assets/` com imagens, fontes e vídeos hospedados no projeto; `--assets embed|folder` permite forçar um dos dois modos independentemente do caminho.
 
 As páginas preservam exatamente a diagramação de impressão em escala de tela, exibidas lado a lado (`--mode multi`, padrão) ou empilhadas verticalmente (`--mode single`). Fontes marcadas com `redistributable: false` são apenas referenciadas pelo nome, sem cópia do arquivo. Quando a família declara um `fallback`, o Postext grava as faces dessa família aberta substituta sob o nome da família original (desde o postext 1.43).
+
+Em um livro com versões, `--switcher` grava todas as variantes de `conditions.variants` em uma única página, cada uma diagramada separadamente, com uma lista no alto da janela para o leitor alternar entre elas (veja [Um livro com várias versões em uma só página](/pt/docs/configuration-html-folio-epub#um-livro-com-várias-versões-em-uma-só-página)). `--variants a,b` mantém as que você listar, nessa ordem, e `--variant NAME` escolhe a versão com que a página abre; `--when` e `--var` valem para todas as versões. Fontes e imagens são gravadas uma única vez, sejam quais forem as versões que as mostram. Desde o postext 1.134.
 
 ### epub
 

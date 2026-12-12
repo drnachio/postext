@@ -201,6 +201,8 @@ postext check book.postext --all-variants
 
 `pdf`、`html`、`epub`、`jats`、`bits`、`build`は`--all-variants`（または`--variants a,b`）を受け付け、1回の実行ですべての版を版ごとに1ファイルずつ書き出します（`out/book.teacher-eu.pdf`）。本の読み込みとフォントの解決は1回だけです。`diff --all-variants`は2つのビルドを版ごとに比較します。postext 1.132以降。
 
+`postext html --switcher`は、すべての版を1つのHTMLページに書き出します。各版は別々に組版され、読者はウィンドウ上部のリストから版を選びます。選んだ版はアドレスに残り（`book.html?version=teacher-eu`）、切り替えても読んでいた位置は保たれます（[複数の版を1ページに収めた本](/ja/docs/configuration-html-folio-epub#複数の版を1ページに収めた本)を参照）。Sandboxでは、バリアントが2つ以上ある本の<strong>⋯</strong>メニューに<strong>すべてのバージョン入りの HTML でダウンロード</strong>があります。postext 1.134以降。
+
 [Sandbox](/ja/docs/sandbox-previews)では、言語の切り替えの隣にある切り替えで全プレビューの版が変わり、「条件」と「変数」の設定で軸、バリアント、値を編集できます。各プレビューはそれぞれの出力に合わせてビルドされます。キャンバスとPDFは印刷用、HTMLビューアーは`html`、EPUBは`epub`です。
 
 コードからは、`resolveConditionsConfig(conditions, variables, locale)`がある版の値と変数を、`applyConditions(markdown, context)`がその版の読む本文とソースへの対応を、`conditionWarnings`が1つの本文の警告を返します。

@@ -2536,6 +2536,7 @@ const labels: SandboxLabels = {
   projectExport: "ダウンロード（.postext）",
   projectCompilePdf: "PDF でダウンロード",
   projectCompileHtml: "HTML でダウンロード",
+  projectCompileHtmlVersions: "すべてのバージョン入りの HTML でダウンロード",
   projectCompileEpub: "EPUB 3 でダウンロード",
   projectCompiling: "「__book__」の__format__を書き出し中",
   projectCompilePaginate: "ページ番号を確定中 · 全__count__章中__chapter__章目",

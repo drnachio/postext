@@ -8,6 +8,12 @@ import { downloadBytes } from '../storage/persistence.js';
 import { announce } from '../ui/announcer.js';
 import { noticeText } from '../viewport/epub/EpubToolbar.js';
 import type { CompiledFormat } from './compileBook.js';
+
+/** How a download is written beyond its format: an HTML page with every
+ *  version of the book and a switcher (#1986). */
+export interface CompileChoice {
+  htmlVersions?: boolean;
+}
 import { isCompileCancelled } from './compileStore.js';
 
 /**
@@ -19,15 +25,15 @@ import { isCompileCancelled } from './compileStore.js';
  * Checks panel when the book compiled is the one on screen, in the
  * language on screen, as the PDF tab's do.
  */
-export function useCompileBook(): (projectId: string, format: CompiledFormat, locale?: string) => Promise<void> {
+export function useCompileBook(): (projectId: string, format: CompiledFormat, locale?: string, options?: CompileChoice) => Promise<void> {
   const dispatch = useSandboxDispatch();
   const getState = useSandboxStateGetter();
   const labels = useSandboxLabels();
   const { compile } = useSandboxProjects();
-  return useCallback(async (projectId, format, locale) => {
+  return useCallback(async (projectId, format, locale, options) => {
     let book;
     try {
-      book = await compile(projectId, format, locale ? { locale } : {});
+      book = await compile(projectId, format, { ...(locale ? { locale } : {}), ...(options?.htmlVersions ? { htmlVersions: true } : {}) });
     } catch (err) {
       // A cancellation says nothing; a failure stays in the panel.
       if (!isCompileCancelled(err)) console.error('[compileBook]', err);

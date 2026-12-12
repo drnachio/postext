@@ -201,6 +201,8 @@ postext check book.postext --all-variants
 
 `pdf`, `html`, `epub`, `jats`, `bits` e `build` aceitam `--all-variants` (ou `--variants a,b`) para gravar todas as versões em uma única execução, um arquivo por versão (`out/book.teacher-eu.pdf`), lendo o livro e resolvendo as fontes uma só vez; `diff --all-variants` compara dois builds versão por versão. Desde o postext 1.132.
 
+Já `postext html --switcher` grava todas as versões em uma única página HTML, cada uma diagramada separadamente, e o leitor escolhe uma em uma lista no alto da janela. O endereço guarda a escolha (`book.html?version=teacher-eu`), e trocar de versão mantém o ponto de leitura (veja [Um livro com várias versões em uma só página](/pt/docs/configuration-html-folio-epub#um-livro-com-várias-versões-em-uma-só-página)). No Sandbox, o menu **⋯** de um livro com duas ou mais variantes traz **Baixar como HTML com todas as versões**. Desde o postext 1.134.
+
 No [Sandbox](/pt/docs/sandbox-previews), um seletor ao lado do seletor de idioma troca a versão de todas as visualizações, e os ajustes Condições e Variáveis editam os eixos, as variantes e os valores. Cada visualização é gerada para a própria saída: o canvas e o PDF para impressão, o visualizador HTML para `html` e o EPUB para `epub`.
 
 No código, `resolveConditionsConfig(conditions, variables, locale)` devolve os valores e as variáveis de uma versão, `applyConditions(markdown, context)` o texto que uma versão lê com seu mapeamento de volta para a fonte, e `conditionWarnings` os avisos de um texto.

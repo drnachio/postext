@@ -7,3 +7,8 @@ export { tintHex, tintFilterElement } from './images.js';
 // Sandbox's Library write it here.
 export { renderHtmlBook, htmlBookFiles, htmlFontFaceRule, redistributableFaces, fontNoteWarning } from './book.js';
 export type { RenderHtmlBookOptions, HtmlBookFace, HtmlBookFile, HtmlBookFontNote, HtmlBookWarning } from './book.js';
+// Every version of a book on one page, with a switcher (#1986).
+export { renderHtmlBookVersions, htmlVersionLabel, htmlVersionPageSources } from './bookVariants.js';
+export type { HtmlBookVersion, RenderHtmlBookVersionsOptions } from './bookVariants.js';
+export { versionSwitchWords, VERSION_PARAM } from './versionSwitch.js';
+export type { VersionSwitchWords } from './versionSwitch.js';

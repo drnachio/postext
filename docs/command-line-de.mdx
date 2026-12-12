@@ -185,11 +185,14 @@ Das PDF übernimmt die Einstellungen des Buchs (siehe [PDF-Erzeugung](/de/docs/c
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 Endet der Zielpfad auf `.html`, erzeugt Postext eine einzige, in sich geschlossene Datei mit eingebetteten Bildern und Schriften – ideal zum Verschicken. Jeder andere Pfad legt einen Ordner mit `index.html` und einem Unterordner `assets/` für Bilder, Schriften und selbst gehostete Videos an. Mit `--assets embed|folder` wählen Sie die gewünschte Variante unabhängig vom Zielpfad.
 
 Die HTML-Seiten geben das gedruckte Layout in Bildschirmgröße wieder – nebeneinander als Doppelseiten (`--mode multi`, Standard) oder fortlaufend untereinander (`--mode single`). Schriften mit der Kennzeichnung `redistributable: false` werden im Stylesheet lediglich genannt, aber nicht mitkopiert. Hinterlegt die Familie einen `fallback`, schreibt Postext stattdessen die Schnitte dieser freien Ersatzschrift unter dem Namen der Originalfamilie (seit postext 1.43).
+
+Bei einem Buch mit Fassungen schreibt `--switcher` alle Varianten aus `conditions.variants` auf eine Seite, jede für sich gesetzt, mit einer Liste oben im Fenster, über die Lesende zwischen ihnen wechseln (siehe [Ein Buch mit mehreren Fassungen auf einer Seite](/de/docs/configuration-html-folio-epub#ein-buch-mit-mehreren-fassungen-auf-einer-seite)). `--variants a,b` behält die Varianten, die Sie angeben, in dieser Reihenfolge, und `--variant NAME` wählt die Fassung, mit der sich die Seite öffnet; `--when` und `--var` gelten für alle Fassungen. Schriften und Bilder werden nur einmal geschrieben, gleich in welchen Fassungen sie vorkommen. Seit postext 1.134.
 
 ### epub
 

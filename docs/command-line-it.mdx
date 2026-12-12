@@ -184,11 +184,14 @@ Il comando rispetta le impostazioni di stampa configurate nel libro (vedi [Gener
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 Se il percorso di output termina con `.html`, Postext genera un unico file autonomo con immagini e font incorporati, comodissimo da condividere. Qualsiasi altro percorso crea invece una cartella contenente `index.html` e la sottocartella `assets/` con immagini, font e video ospitati in locale; puoi comunque imporre l’una o l’altra modalità con `--assets embed|folder`.
 
 Le pagine riproducono l’impaginazione di stampa adattata allo schermo, affiancate a doppia pagina (`--mode multi`, valore predefinito) o in colonna singola (`--mode single`). I font contrassegnati da `redistributable: false` vengono citati per nome ma non copiati nell’output; se però la famiglia definisce un `fallback`, al loro posto vengono inclusi i file di quella famiglia libera sotto il nome originale della famiglia protetta (da postext 1.43).
+
+Per un libro con più versioni, `--switcher` scrive tutte le varianti di `conditions.variants` in una sola pagina, ciascuna impaginata a sé, con un elenco in cima alla finestra con cui il lettore passa dall’una all’altra (vedi [Un libro con più versioni in una sola pagina](/it/docs/configuration-html-folio-epub#un-libro-con-più-versioni-in-una-sola-pagina)). `--variants a,b` tiene quelle che indichi, in quell’ordine, e `--variant NAME` sceglie la versione con cui si apre la pagina; `--when` e `--var` valgono per tutte le versioni. Font e immagini vengono scritti una sola volta, quali che siano le versioni che li mostrano. Da postext 1.134.
 
 ### epub
 

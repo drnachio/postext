@@ -432,7 +432,7 @@ export function ProjectsPanel() {
                 canAddLanguage={languagesLeft(takenOf(project)).length > 0}
                 onDuplicate={() => { void duplicate({ kind: 'project', id: project.id }); }}
                 onExport={() => { void exportProject({ kind: 'project', id: project.id }); }}
-                onCompile={(format, locale) => { void compileProject(project.id, format, locale); }}
+                onCompile={(format, locale, options) => { void compileProject(project.id, format, locale, options); }}
                 onExportCi={() => setCiProject(project)}
                 onExportJats={() => { setJatsMode('jats'); setJatsProject(project); }}
                 onExportBits={() => { setJatsMode('bits'); setJatsProject(project); }}

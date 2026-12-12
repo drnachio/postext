@@ -3157,6 +3157,7 @@
     "projectExport": "下载（.postext）",
     "projectCompilePdf": "下载为 PDF",
     "projectCompileHtml": "下载为 HTML",
+    "projectCompileHtmlVersions": "下载为包含所有版本的 HTML",
     "projectCompileEpub": "下载为 EPUB 3",
     "projectCompiling": "正在写入“__book__”的__format__",
     "projectCompilePaginate": "正在编排页码 · 第__chapter__章，共__count__章",

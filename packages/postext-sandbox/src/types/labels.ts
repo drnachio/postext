@@ -2670,6 +2670,9 @@ export interface SandboxLabels {
   /** Books panel › ⋯: the whole book compiled to a file and downloaded. */
   projectCompilePdf: string;
   projectCompileHtml: string;
+  /** The same, an HTML page with every variant of the book and a switcher
+   *  for the reader (#1986); listed for a book with two or more variants. */
+  projectCompileHtmlVersions: string;
   projectCompileEpub: string;
   /** Books panel: the book being compiled, where it stands (as the EPUB
    *  tab words it) and how it ended (#1526). */

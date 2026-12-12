@@ -2512,6 +2512,7 @@ export const DEFAULT_LABELS: SandboxLabels = {
   projectExport: 'Download (.postext)',
   projectCompilePdf: 'Download as PDF',
   projectCompileHtml: 'Download as HTML',
+  projectCompileHtmlVersions: 'Download as HTML with every version',
   projectCompileEpub: 'Download as EPUB 3',
   projectCompiling: "Writing the __format__ of “__book__”",
   projectCompilePaginate: "Numbering the pages · chapter __chapter__ of __count__",

@@ -182,11 +182,14 @@ postext pdf book/ --color-space grayscale --no-outlines
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 An output path ending in `.html` writes a single self-contained file with images and fonts embedded — ideal for sharing. Any other path creates a directory containing `index.html` alongside an `assets/` folder for images, fonts, and self-hosted videos. Pass `--assets embed|folder` to override this choice regardless of path.
 
 The exported HTML preserves the print layout scaled for screen reading, either side by side (`--mode multi`, default) or stacked vertically (`--mode single`). Fonts marked `redistributable: false` are referenced by name without copying their files; if a family declares a `fallback`, that open family's cuts are written under the original family name instead (since postext 1.43).
+
+For a book with versions, `--switcher` writes every variant of `conditions.variants` on one page, each laid out on its own, with a list at the top of the window for the reader to switch between them (see [A book with several versions on one page](/en/docs/configuration-html-folio-epub#a-book-with-several-versions-on-one-page)). `--variants a,b` keeps the ones you list, in that order, and `--variant NAME` picks the version the page opens with; `--when` and `--var` apply to every version. Fonts and pictures are written once, whichever versions show them. Since postext 1.134.
 
 ### epub
 

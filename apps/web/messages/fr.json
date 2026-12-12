@@ -3157,6 +3157,7 @@
     "projectExport": "Télécharger (.postext)",
     "projectCompilePdf": "Télécharger en PDF",
     "projectCompileHtml": "Télécharger en HTML",
+    "projectCompileHtmlVersions": "Télécharger en HTML avec toutes les versions",
     "projectCompileEpub": "Télécharger en EPUB 3",
     "projectCompiling": "Écriture du __format__ de « __book__ »",
     "projectCompilePaginate": "Numérotation des pages · chapitre __chapter__ sur __count__",

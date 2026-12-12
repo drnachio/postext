@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'HTML, Folio, EPUB, SCORM',
   description: 'Intégrer vos livres dans une page web, les feuilleter en 3D avec postext-folio, exporter des EPUB 3 fixes ou recomposables avec postext-epub, ou créer des paquets SCORM pour un LMS avec postext-scorm',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '19 min',
   order: 23,
   parent: 'configuration',
@@ -193,6 +193,34 @@ Cet extrait va volontairement à l’essentiel. En production, une intégration 
 - **Pages composées et bandes dessinées sur feuille imprimée** : sur une page à défilement continu aussi haute que le contenu, un cadre ancré au pied d’une page composée (`::::page{template}`) serait rejeté tout en bas du défilement. Passez `composedViewerLeaf: { width, height, margins? }` (au format et aux marges de la maquette imprimée) dans votre configuration de mise en page pour que chaque page composée conserve sa géométrie d’impression, libre à vous ensuite de la mettre à l’échelle de l’écran (depuis postext 1.47). `comics.viewerLeaf` joue le même rôle pour les pages de bande dessinée, ajustées à `fitWidth` px (voir [Bande dessinée](/fr/docs/configuration-comics)). Ces deux options sont réservées aux applications hôtes : la visionneuse HTML du Sandbox les définit automatiquement, et elles ne sont jamais enregistrées dans le document.
 
 Le composant `HtmlPreview` du Sandbox (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) met l’ensemble de ces techniques en œuvre sur cette même API et constitue un excellent point de repère. Il délègue aussi chaque passe de composition à un Web Worker partagé (voir [Exécuter la mise en page dans un Web Worker](/fr/docs/configuration-programmatic-usage#mise-en-page-dans-un-web-worker)) afin que l’édition en direct et les redimensionnements ne bloquent jamais le thread principal : il vous suffit de remplacer `buildDocument(...)` par `layoutWorker.build(...)` lorsque vous souhaitez déporter la mise en page.
+
+### Un livre en plusieurs versions sur une seule page
+
+Un livre à conditions (voir [Conditions et variables](/fr/docs/document-format-conditions)) peut porter toutes ses variantes sur une seule page et laisser le lecteur passer de l’une à l’autre : le livre de l’élève et l’édition du professeur, une édition européenne et une édition américaine. Mettez chaque variante en page séparément, puisque leurs pages diffèrent, puis passez les chapitres à `renderHtmlBookVersions` :
+
+```ts
+import { buildDocument, htmlVersionLabel, renderHtmlBookVersions } from 'postext';
+
+const versions = Object.keys(config.conditions!.variants!).map((name) => {
+  const asBuilt = { ...config, conditions: { ...config.conditions, active: name, output: 'html' as const } };
+  return {
+    name,
+    label: htmlVersionLabel(config.conditions, name), // "Teacher's edition", from the axes' labels
+    docs: chapters.map((markdown) => buildDocument({ markdown, resources }, asBuilt)),
+  };
+});
+const html = renderHtmlBookVersions(versions, { title: 'Physics 1', lang: 'en', faces, pictureUrl, initial: 'student' });
+```
+
+Les options sont celles de `renderHtmlBook`, avec les fontes de toutes les versions, plus `initial` (la version affichée à l’ouverture de la page ; la première par défaut) et `words` (les libellés du sélecteur).
+
+- **Ce que contient la page.** Les pages de la première version se trouvent dans `<main>` et se lisent sans script ; les autres attendent dans des éléments `<template>`. Chaque police n’est déclarée qu’une fois, et une image fournie en URI de données n’est écrite qu’une fois, quelles que soient les versions qui l’affichent. L’URL d’un fichier placé à côté de la page est écrite telle quelle.
+- **Le sélecteur.** Une liste étiquetée, haute de 44 px, dans une barre placée dans le coin supérieur du côté où finissent les lignes, qui s’utilise au clavier comme n’importe quelle liste. Ses libellés suivent la langue du livre (`versionSwitchWords(lang)` : les douze langues de ce site, l’anglais pour les autres), la version affichée est annoncée dans une région live, et la barre disparaît à l’impression.
+- **L’adresse et le choix du lecteur.** La page ouvre la version que nomme `?version=NAME`, sinon celle que le lecteur a choisie en dernier sur cette page (conservée dans `localStorage`), sinon `initial`. Changer de version inscrit le choix dans l’adresse, si bien qu’un lien ouvre cette version.
+- **L’endroit de lecture.** Il est conservé au changement : la page affichée est celle de l’autre version qui commence au texte visible ou avant, dans le même chapitre. `htmlVersionPageSources(docs)` donne la place de chaque page dans le Markdown tel qu’il est écrit, avant les conditions ; c’est sur cette base que les versions sont comparées.
+- **Les exercices** restent utilisables dans la version affichée. Après un changement, la page déclenche `postext:version` sur `document`, avec le nom de la version dans `detail.version`.
+
+`postext html --switcher` écrit une telle page depuis la ligne de commande, et le Sandbox la produit avec **Télécharger en HTML avec toutes les versions**, dans le menu **⋯** d’un livre. Depuis postext 1.134.
 
 ### En quoi la sortie HTML diffère du canvas et du PDF
 

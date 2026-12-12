@@ -2,23 +2,36 @@
 // search and read aloud, written by `renderHtmlBook` (shared with the
 // Sandbox's Download as HTML, #1544). One self-contained file (pictures
 // and fonts as data URIs) or a folder (index.html beside assets/): the
-// files and where they go are this module's.
+// files and where they go are this module's. With `--switcher` (#1986)
+// the page carries every version, each laid out on its own, the fonts and
+// pictures once (`renderHtmlBookVersions`).
 
 import { join } from 'node:path';
-import { htmlBookFiles, redistributableFaces, renderHtmlBook } from 'postext';
+import { htmlBookFiles, redistributableFaces, renderHtmlBook, renderHtmlBookVersions } from 'postext';
 import { diagramInkHex, mimeForFile } from 'postext/bundle';
 import { UsageError, type Options } from '../args';
 import type { FontSet } from '../fonts';
 import type { Book } from '../input';
 import { byteLength, writeOut } from '../io';
 import type { Layout } from '../layout';
-import type { Reporter } from '../log';
+import type { Reporter, Warning } from '../log';
 
 const dataUri = (mime: string, bytes: Uint8Array | string) =>
   `data:${mime};base64,${Buffer.from(typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes).toString('base64')}`;
 const safeName = (s: string) => s.replace(/[^\w.-]+/g, '_');
 
-export async function writeHtml(book: Book, layout: Layout, fonts: FontSet, opts: Options, reporter: Reporter, out: string): Promise<void> {
+/** One version of a page that carries several. */
+export interface HtmlVersionLayout {
+  name: string;
+  label: string;
+  book: Book;
+  layout: Layout;
+}
+
+export async function writeHtml(
+  book: Book, layout: Layout, fonts: FontSet, opts: Options, reporter: Reporter, out: string,
+  several?: { versions: readonly HtmlVersionLayout[]; initial?: string },
+): Promise<void> {
   const mode = opts.choice('mode', ['single', 'multi'] as const) ?? 'multi';
   const singleFile = out === '-' || /\.html?$/i.test(out);
   const assets = opts.choice('assets', ['embed', 'folder'] as const) ?? (singleFile ? 'embed' : 'folder');
@@ -48,17 +61,20 @@ export async function writeHtml(book: Book, layout: Layout, fonts: FontSet, opts
     return { family: f.family, weight: f.weight, style: f.style, url: asset(file, f.format === 'otf' ? 'font/otf' : 'font/ttf', f.bytes) };
   });
 
-  const html = reporter.time('html', () => renderHtmlBook(layout.docs, {
+  const options = {
     title: book.name,
     lang: book.config.locale ?? book.locale,
     mode,
     faces: pageFaces,
     fontNotes: notes,
-    pictureUrl: (fileId) => urls.get(fileId),
-    videoUrl: (fileId) => videoUrls.get(fileId),
+    pictureUrl: (fileId: string) => urls.get(fileId),
+    videoUrl: (fileId: string) => videoUrls.get(fileId),
     videoPosters: assets === 'embed',
-    onWarning: (w) => reporter.warn(w),
-  }));
+    onWarning: (w: Warning) => reporter.warn(w),
+  };
+  const html = reporter.time('html', () => several
+    ? renderHtmlBookVersions(several.versions.map((v) => ({ name: v.name, label: v.label, docs: v.layout.docs })), { ...options, ...(several.initial ? { initial: several.initial } : {}) })
+    : renderHtmlBook(layout.docs, options));
   await Promise.all(written);
   await writeOut(page, html);
   reporter.output({ kind: 'html', path: page, bytes: byteLength(html), pages: layout.pageCount });

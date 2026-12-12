@@ -2536,6 +2536,7 @@ const labels: SandboxLabels = {
   projectExport: "Herunterladen (.postext)",
   projectCompilePdf: "Als PDF herunterladen",
   projectCompileHtml: "Als HTML herunterladen",
+  projectCompileHtmlVersions: "Als HTML mit allen Fassungen herunterladen",
   projectCompileEpub: "Als EPUB 3 herunterladen",
   projectCompiling: "__format__ von „__book__“ wird geschrieben",
   projectCompilePaginate: "Seitenzahlen werden ermittelt · Kapitel __chapter__ von __count__",

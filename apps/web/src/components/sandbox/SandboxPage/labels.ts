@@ -2495,6 +2495,7 @@ export function buildSandboxLabels(t: SandboxTranslator): SandboxLabels {
     projectExport: t("projectExport"),
     projectCompilePdf: t("projectCompilePdf"),
     projectCompileHtml: t("projectCompileHtml"),
+    projectCompileHtmlVersions: t("projectCompileHtmlVersions"),
     projectCompileEpub: t("projectCompileEpub"),
     projectCompiling: t("projectCompiling"),
     projectCompilePaginate: t("projectCompilePaginate"),

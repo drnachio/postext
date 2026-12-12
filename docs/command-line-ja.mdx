@@ -184,11 +184,14 @@ postext pdf book/ --color-space grayscale --no-outlines
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 出力先に`.html`で終わるパスを指定すると、画像やフォントをすべて中に埋め込んだ自己完結型の単一ファイルを生成します（そのままメールやチャットで共有したいときに便利です）。それ以外のパスを指定するとフォルダーが作成され、`index.html`と同じ階層に`assets/`フォルダーが置かれて画像・フォント・自前ホストの動画が格納されます。パスの形式にかかわらず、`--assets embed|folder`で埋め込みとフォルダー出力を明示的に切り替えることもできます。
 
 書き出されるHTMLは、印刷用の版面レイアウトを画面サイズに合わせてスケーリング表示するもので、ページを横に並べるモード（`--mode multi`、既定）と縦に並べるモード（`--mode single`）を選べます。`redistributable: false`が指定されたフォントはファイルとしてはコピーされず名前のみが記されますが、フォントに`fallback`が設定されている場合は、代わりにそのオープンフォントの書体が元のフォント名で書き出されます（postext 1.43以降）。
+
+版のある本では、`--switcher`が`conditions.variants`のすべてのバリアントを1つのページに書き出します。各バリアントは別々に組版され、読者はウィンドウ上部のリストで版を切り替えられます（[複数の版を1ページに収めた本](/ja/docs/configuration-html-folio-epub#複数の版を1ページに収めた本)を参照）。`--variants a,b`は指定したものだけをその順に残し、`--variant NAME`はページを開いたときに表示する版を選びます。`--when`と`--var`はすべての版に適用されます。フォントと画像は、どの版で使われていても1回だけ書き出されます。postext 1.134以降。
 
 ### epub
 

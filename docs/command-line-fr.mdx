@@ -190,11 +190,14 @@ Le PDF hérite des réglages du livre (voir
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 Un chemin de sortie se terminant par `.html` produit un fichier unique embarquant images et polices, facile à partager. Tout autre chemin désigne un dossier contenant `index.html` à côté d’un répertoire `assets/` pour les images, polices et vidéos auto-hébergées ; `--assets embed|folder` permet d’imposer l’un ou l’autre mode quel que soit le chemin.
 
 Les pages reproduisent fidèlement la composition imprimée à l’échelle de l’écran, présentées en vis-à-vis (`--mode multi`, par défaut) ou en colonne continue (`--mode single`). Les polices marquées `redistributable: false` sont simplement nommées sans être copiées ; lorsqu’une famille déclare un `fallback`, ce sont les fontes de cette famille libre qui sont écrites à sa place sous le nom de la famille d’origine (depuis postext 1.43).
+
+Pour un livre en plusieurs versions, `--switcher` écrit toutes les variantes de `conditions.variants` sur une seule page, chacune mise en page séparément, avec une liste en haut de la fenêtre pour que le lecteur passe de l’une à l’autre (voir [Un livre en plusieurs versions sur une seule page](/fr/docs/configuration-html-folio-epub#un-livre-en-plusieurs-versions-sur-une-seule-page)). `--variants a,b` garde celles que vous indiquez, dans cet ordre, et `--variant NAME` choisit la version affichée à l’ouverture de la page ; `--when` et `--var` s’appliquent à toutes les versions. Les polices et les images ne sont écrites qu’une fois, quelles que soient les versions qui les affichent. Depuis postext 1.134.
 
 ### epub
 

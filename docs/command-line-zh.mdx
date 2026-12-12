@@ -184,11 +184,14 @@ postext pdf book/ --color-space grayscale --no-outlines
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 当 `-o` 路径以 `.html` 结尾时，命令行会生成**单个自包含 HTML 文件**，图片与字体全部内嵌其中，发给审阅者即可直接打开；其他路径则会生成目录，在 `index.html` 同级创建 `assets/` 文件夹存放图片、字体与自托管视频。你也可以通过 `--assets embed|folder` 手动指定资源打包方式。
 
 导出的 HTML 保留完整印刷版面并按屏幕尺寸自适应缩放，默认以对开双页并排显示（`--mode multi`），也可切换为单页纵向滚动（`--mode single`）。标记为 `redistributable: false` 的受限字体仅写出字体名称而不复制字体文件；若该字体族声明了 `fallback`，自 postext 1.43 起，系统会改写那个开放替代字体族的字面文件，同时保留原字体族名称。
+
+对于有多个版本的图书，`--switcher` 会把 `conditions.variants` 中的所有变体写进同一个页面，每个变体单独排版，窗口顶部有一个列表供读者在各版本间切换（见[一个页面收录多个版本的书](/zh/docs/configuration-html-folio-epub#一个页面收录多个版本的书)）。`--variants a,b` 只保留你列出的变体，并按列出的顺序排列；`--variant NAME` 指定页面打开时显示的版本；`--when` 和 `--var` 对所有版本生效。字体和图片只写入一次，不论有几个版本用到它们。自 postext 1.134 起。
 
 ### epub
 

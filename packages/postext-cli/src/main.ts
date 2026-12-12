@@ -83,7 +83,9 @@ async function main(argv: string[]): Promise<number> {
     reporter.timings.load = Math.round(performance.now() - loading);
     const ctx = { command: spec.name, inputs: parsed.positionals, opts, reporter };
     // Every variant of the book, each to its own files (#1984).
-    if (VARIANT_COMMANDS.has(spec.name) && asksForVariants(opts)) await (await import('./variants/run')).runVariants(ctx, mod.default);
+    // `html --switcher` writes them all on one page (#1986).
+    const onePage = spec.name === 'html' && opts.flag('switcher') === true;
+    if (VARIANT_COMMANDS.has(spec.name) && asksForVariants(opts) && !onePage) await (await import('./variants/run')).runVariants(ctx, mod.default);
     else await mod.default(ctx);
   } catch (err) {
     error = err;

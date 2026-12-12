@@ -201,6 +201,8 @@ postext check book.postext --all-variants
 
 `pdf`, `html`, `epub`, `jats`, `bits` i `build` admeten `--all-variants` (o `--variants a,b`) per escriure totes les versions en una sola execució, un fitxer per versió (`out/book.teacher-eu.pdf`), llegint el llibre i resolent-ne les fonts una sola vegada; `diff --all-variants` compara dues compilacions versió a versió. Des de postext 1.132.
 
+`postext html --switcher`, en canvi, escriu totes les versions en una sola pàgina HTML, cadascuna composta per separat, i el lector en tria una d'una llista a la part superior de la finestra. L'adreça conserva l'elecció (`book.html?version=teacher-eu`) i, en canviar de versió, es manté el punt de lectura (consulta [Un llibre amb diverses versions en una pàgina](/ca/docs/configuration-html-folio-epub#un-llibre-amb-diverses-versions-en-una-pàgina)). Al Sandbox, el menú **⋯** d'un llibre amb dues variants o més inclou **Baixa com a HTML amb totes les versions**. Des de postext 1.134.
+
 Al [Sandbox](/ca/docs/sandbox-previews), un selector al costat del de llengua canvia la versió de totes les previsualitzacions, i els ajustos Condicions i Variables editen els eixos, les variants i els valors. Cada previsualització es compila per a la seva pròpia sortida: el llenç i el PDF per a impressió, el visor HTML per a `html` i l'EPUB per a `epub`.
 
 Des del codi, `resolveConditionsConfig(conditions, variables, locale)` retorna els valors i les variables d'una versió, `applyConditions(markdown, context)` el text que llegeix una versió juntament amb la seva correspondència amb la font, i `conditionWarnings` els avisos d'un text.

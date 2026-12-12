@@ -2536,6 +2536,7 @@ const labels: SandboxLabels = {
   projectExport: "Λήψη (.postext)",
   projectCompilePdf: "Λήψη ως PDF",
   projectCompileHtml: "Λήψη ως HTML",
+  projectCompileHtmlVersions: "Λήψη ως HTML με όλες τις εκδόσεις",
   projectCompileEpub: "Λήψη ως EPUB 3",
   projectCompiling: "Δημιουργία του __format__ του «__book__»",
   projectCompilePaginate: "Αρίθμηση των σελίδων · κεφάλαιο __chapter__ από __count__",

@@ -194,11 +194,14 @@ El PDF adopta la configuració pròpia del llibre (consulta
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 Si la ruta acaba en `.html`, obtens un únic fitxer autònom amb les imatges i les fonts incrustades, ideal per compartir-lo fàcilment. Qualsevol altra ruta es tracta com una carpeta on es crea `index.html` al costat d'`assets/` (amb les imatges, les fonts i els vídeos del llibre). L'opció `--assets embed|folder` et permet forçar un dels dos formats independentment de la ruta.
 
 Les pàgines reprodueixen la maquetació impresa a mida de pantalla: en parelles o graella (`--mode multi`, per defecte) o l'una sota l'altra (`--mode single`). Les fonts marcades amb `redistributable: false` es referencien pel nom però no es copien. Si la família defineix un `fallback`, se n'incrusten les variants d'aquesta família oberta conservant el nom de la família original (des de postext 1.43).
+
+En un llibre amb versions, `--switcher` escriu totes les variants de `conditions.variants` en una sola pàgina, cadascuna composta per separat, amb una llista a la part superior de la finestra perquè el lector passi de l'una a l'altra (consulta [Un llibre amb diverses versions en una pàgina](/ca/docs/configuration-html-folio-epub#un-llibre-amb-diverses-versions-en-una-pàgina)). `--variants a,b` es queda amb les que indiquis, en aquest ordre, i `--variant NAME` tria la versió amb què s'obre la pàgina; `--when` i `--var` s'apliquen a totes les versions. Les fonts i les imatges s'escriuen una sola vegada, sigui quina sigui la versió que les mostri. Des de postext 1.134.
 
 ### epub
 

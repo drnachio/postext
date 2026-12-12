@@ -105,14 +105,19 @@ export type ProjectSummary = Pick<
   /** The editions of a book in several languages (two or more). */
   locales?: string[];
   editionsRev?: number;
+  /** How many variants the book declares (`conditions.variants`), when it
+   *  declares any: a download can carry them all (#1986). */
+  variants?: number;
 };
 
 export function toSummary(r: ProjectRecord): ProjectSummary {
   const { id, name, description, locale, bundleId, sourcePresetId, thumbnail, origin, createdAt, updatedAt } = r;
   const locales = r.editions && r.editionLocales && r.editionLocales.length > 1 ? r.editionLocales : undefined;
+  const variants = Object.keys(r.config?.conditions?.variants ?? {}).length;
   return {
     id, name, description, locale, bundleId, sourcePresetId, thumbnail, ...(origin ? { origin } : {}), createdAt, updatedAt, chapterCount: r.chapters.length,
     ...(locales ? { locales, ...(r.editionsRev !== undefined ? { editionsRev: r.editionsRev } : {}) } : {}),
+    ...(variants > 0 ? { variants } : {}),
   };
 }
 

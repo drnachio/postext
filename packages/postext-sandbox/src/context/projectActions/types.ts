@@ -87,8 +87,9 @@ export interface ProjectActions {
    *  `epubLayout` (the EPUB tab's by default). The book on screen is saved
    *  first. Rejects with an AbortError when cancelled. A `jats` file
    *  (#1964) is written as `opts.jats` says, a `bits` file (#2005) as
-   *  `opts.bits` says. */
-  compile: (id: string, format: CompiledFormat, opts?: { locale?: string; epubLayout?: 'fixed' | 'reflowable'; jats?: JatsCompileOptions; bits?: BitsCompileOptions }) => Promise<CompiledBook>;
+   *  `opts.bits` says. An HTML page with `htmlVersions` carries every
+   *  variant of the book, with a switcher (#1986). */
+  compile: (id: string, format: CompiledFormat, opts?: { locale?: string; epubLayout?: 'fixed' | 'reflowable'; jats?: JatsCompileOptions; bits?: BitsCompileOptions; htmlVersions?: boolean }) => Promise<CompiledBook>;
   /** Replace a project's cover picture with `file`, or drop it with null. */
   setThumbnail: (id: string, file: File | null) => Promise<void>;
   /** Give a project without a cover the picture taken from its first page

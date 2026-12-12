@@ -5,6 +5,7 @@
 // ProjectsPanel.tsx).
 import { Check, ImagePlus, X, Pencil, Languages, Copy, Download, Trash2, RotateCcw, EyeOff, Eye, Workflow, FileCode2, BookOpenText } from 'lucide-react';
 import type { CompiledFormat } from '../../export/compileBook.js';
+import type { CompileChoice } from '../../export/useCompileBook.js';
 import { useState, useRef } from 'react';
 import { type ProjectSummary, useSandboxLabels } from '../../context/SandboxContext.js';
 import { RowTag, IconButton, ListRow, MenuItem, MenuSeparator } from '../../ui/index.js';
@@ -35,7 +36,7 @@ interface ProjectRowProps {
   onExport: () => void;
   /** Compile the whole book to a PDF, HTML or EPUB 3 file and download
    *  it: in `locale`, for a book in several languages. */
-  onCompile: (format: CompiledFormat, locale?: string) => void;
+  onCompile: (format: CompiledFormat, locale?: string, options?: CompileChoice) => void;
   /** Open the CI workflow dialog for the book (#1963). */
   onExportCi: () => void;
   /** Open the JATS export dialog for the book (#1964). */

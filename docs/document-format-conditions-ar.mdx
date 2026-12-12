@@ -201,6 +201,8 @@ postext check book.postext --all-variants
 
 تقبل `pdf` و`html` و`epub` و`jats` و`bits` و`build` الخيار `--all-variants` (أو `--variants a,b`) لكتابة كل النسخ في تشغيل واحد، ملفًا لكل نسخة (`out/book.teacher-eu.pdf`)، مع قراءة الكتاب وحل خطوطه مرة واحدة؛ ويقارن `diff --all-variants` بناءين نسخةً نسخة. منذ postext 1.132.
 
+أما `postext html --switcher` فيكتب كل النسخ في صفحة HTML واحدة، كلٌّ منها مُخرَجة على حدة، ويختار القارئ إحداها من قائمة أعلى النافذة. ويحفظ العنوان الاختيار (`book.html?version=teacher-eu`)، ويُبقي التبديل على موضع القراءة (انظر [كتاب بعدة نسخ في صفحة واحدة](/ar/docs/configuration-html-folio-epub#كتاب-بعدة-نسخ-في-صفحة-واحدة)). وفي Sandbox، تضم القائمة **⋯** لكتاب فيه نسختان أو أكثر الأمرَ **تنزيل بصيغة HTML مع كل النسخ**. منذ postext 1.134.
+
 وفي [Sandbox](/ar/docs/sandbox-previews) يغيّر منتقٍ بجوار منتقي اللغة نسخةَ كل المعاينات، وتحرّر إعدادات الشروط والمتغيرات المحاورَ والنسخ والقيم. وتُبنى كل معاينة لمخرجها: اللوحة وPDF للطباعة، وعارض HTML لـ`html`، وEPUB لـ`epub`.
 
 ومن الشيفرة، تعيد `resolveConditionsConfig(conditions, variables, locale)` قيم النسخة ومتغيراتها، وتعيد `applyConditions(markdown, context)` النص الذي تقرؤه النسخة مع مقابلته بالمصدر، وتعيد `conditionWarnings` تحذيرات النص الواحد.

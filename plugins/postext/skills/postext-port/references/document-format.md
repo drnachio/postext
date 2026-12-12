@@ -1123,6 +1123,11 @@ Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us}. :var{product
   (a side bar on blocks, a label and band on phrases; what the active version leaves out is grey and struck
   through). A proof only: the layout holds every version. Inside exercises and composed pages it keeps the active
   version's branch.
+- Every version on one HTML page (postext ≥ 1.134): `postext html book --switcher -o book.html` lays each variant out
+  on its own and writes one page with a version list for the reader (`--variants a,b` picks them, `--variant NAME`
+  the one it opens with; `?version=NAME` in the address, the choice kept in `localStorage`, the reading place kept
+  on switching; fonts and pictures written once). From code, `renderHtmlBookVersions`; in the Sandbox, a book's ⋯ ›
+  Download as HTML with every version. Labels come from `axes.*.labels`.
 
 ---
 

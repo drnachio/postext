@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'HTML、Folio、EPUB、SCORM',
   description: '組版済みの本をWebページへ組み込む方法、postext-folioを使った3D書籍ビューアー、postext-epubによる固定レイアウト／リフロー型EPUB 3書き出し、postext-scormでのLMS向けSCORMパッケージ作成を解説します。',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '18分',
   order: 23,
   parent: 'configuration',
@@ -194,6 +194,34 @@ export function PostextHtmlViewer({
 - **テンプレートページと漫画ページの紙面表現**：画面幅・縦スクロールのページでは、テンプレートページ（`::::page{template}`）の地（下端）に固定された枠がスクロールの最下部へ押し出されてしまいます。組版設定に`composedViewerLeaf: { width, height, margins? }`（印刷ページの寸法と余白）を渡すと、テンプレートページを印刷時の紙面寸法で組み上げ、画面幅に合わせて縮小・拡大表示できます（postext 1.47以降）。同様に`comics.viewerLeaf`を使うと、漫画ページを印刷版のまま`fitWidth` px幅に収めて表示できます（[漫画](/ja/docs/configuration-comics)を参照）。これらはどちらもSandboxのHTMLビューアーなどホスト側が設定するオプションであり、文書ファイル自体には保存されません。
 
 実際の実装例としては、Sandboxの`HtmlPreview`コンポーネント（`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`）が参考になります。ここで紹介したAPIをすべて活用し、さらにすべてのビルドを共有レイアウトワーカー経由で実行することで（[Web Workerでレイアウトを実行する](/ja/docs/configuration-programmatic-usage#web-workerでレイアウトを実行する)を参照）、ライブ編集やリサイズ中もメインスレッドをブロックしない設計になっています。処理をメインスレッドから切り離す際は、上記の`buildDocument(...)`を`layoutWorker.build(...)`に置き換えてください。
+
+### 複数の版を1ページに収めた本
+
+条件を持つ本（[条件と変数](/ja/docs/document-format-conditions)を参照）は、すべてのバリアントを1つのページに収め、読者に切り替えさせることができます。生徒用と教師用、欧州版と米国版といった具合です。バリアントごとにページが異なるため、それぞれを別々に組版し、章を`renderHtmlBookVersions`に渡します。
+
+```ts
+import { buildDocument, htmlVersionLabel, renderHtmlBookVersions } from 'postext';
+
+const versions = Object.keys(config.conditions!.variants!).map((name) => {
+  const asBuilt = { ...config, conditions: { ...config.conditions, active: name, output: 'html' as const } };
+  return {
+    name,
+    label: htmlVersionLabel(config.conditions, name), // "Teacher's edition", from the axes' labels
+    docs: chapters.map((markdown) => buildDocument({ markdown, resources }, asBuilt)),
+  };
+});
+const html = renderHtmlBookVersions(versions, { title: 'Physics 1', lang: 'en', faces, pictureUrl, initial: 'student' });
+```
+
+オプションは`renderHtmlBook`と同じで（フォントはすべての版のものを渡します）、これに`initial`（ページを開いたときに表示する版。既定は最初の版）と`words`（切り替えの文言）が加わります。
+
+- <strong>ページの中身</strong>：最初の版のページは`<main>`に置かれ、スクリプトなしで読めます。ほかの版は`<template>`要素の中で待機します。フォントはそれぞれ1回だけ宣言され、データURIで渡した画像も、どの版に表示されるかにかかわらず1回だけ書き出されます。ページと同じ場所にあるファイルのURLはそのまま書き出されます。
+- <strong>切り替え</strong>：行末側の上隅にあるバーに置かれたラベル付きのリストで、高さは44 px、キーボードではふつうのリストと同じように操作できます。文言は本の言語に従い（`versionSwitchWords(lang)`：このサイトの12言語、それ以外は英語）、表示中の版はライブリージョンで読み上げられます。印刷時にはバーは出力されません。
+- <strong>アドレスと読者の選択</strong>：ページは`?version=NAME`で指定された版を開き、指定がなければ読者がそのページで最後に選んだ版（`localStorage`に保存）を、それもなければ`initial`を開きます。切り替えると選択がアドレスに書き込まれるので、リンクからその版を開けます。
+- <strong>読んでいる位置</strong>：切り替えても保たれます。同じ章のうち、表示中の本文の位置かそれより前から始まる、もう一方の版のページが開きます。`htmlVersionPageSources(docs)`は、条件を適用する前の、書かれたままのMarkdownにおける各ページの位置を返します。版どうしはこの位置で照らし合わされます。
+- <strong>練習問題</strong>は表示中の版でも引き続き解答できます。切り替えのあと、ページは`document`上で`postext:version`を発火し、`detail.version`に版の名前が入ります。
+
+`postext html --switcher`はこのようなページをコマンドラインから書き出します。Sandboxでは、本の<strong>⋯</strong>メニューにある<strong>すべてのバージョン入りの HTML でダウンロード</strong>で同じものが得られます。postext 1.134以降。
 
 ### HTML出力とcanvas、PDFとの違い
 

@@ -88,6 +88,9 @@ export const HTML_OPTIONS: OptionSpec[] = [
   { name: 'assets', kind: 'string', arg: 'embed|folder', help: 'Pictures and fonts inside the file (embed) or beside it in assets/ (folder)' },
 ];
 
+/** Every version on one page, with a switcher for the reader (#1986). */
+const HTML_SWITCHER: OptionSpec = { name: 'switcher', kind: 'boolean', help: 'One page with every variant of conditions.variants (or those of --variants), each laid out on its own, and a switcher for the reader: --variant names the one it opens with, ?version=NAME in the address another' };
+
 export const EPUB_OPTIONS: OptionSpec[] = [
   { name: 'layout', kind: 'string', arg: 'fixed|reflowable', help: 'Fixed pages as printed, or reflowable text (default fixed)' },
   { name: 'cover', kind: 'string', arg: 'FILE', help: 'Cover picture (default: the front of the print cover when the book has a print version, else the book\'s thumbnail)' },
@@ -126,8 +129,8 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'Write the laid-out pages as an HTML page',
     usage: 'postext html <input…> [-o book.html | -o folder/]',
     description: 'A path ending in .html gets one self-contained file; any other path is a folder with index.html and assets/.',
-    options: [OUT, ...HTML_OPTIONS, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
-    examples: ['postext html book.postext -o book.html', 'postext html book.postext -o site/ --mode single'],
+    options: [OUT, ...HTML_OPTIONS, HTML_SWITCHER, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    examples: ['postext html book.postext -o book.html', 'postext html book.postext -o site/ --mode single', 'postext html book.postext --switcher -o book.html', 'postext html book.postext --switcher --variants student,teacher --variant teacher -o book.html'],
     canvas: true,
     run: () => import('./commands/html'),
   },
