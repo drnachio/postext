@@ -55,6 +55,7 @@ export function iconFor(kind: WarningPayload['kind']) {
       return List;
     case 'invalidMath':
     case 'unclosedMath':
+    case 'math':
       return Sigma;
     case 'headerFooterUnknownPlaceholder':
     case 'headerFooterMetadataMissing':

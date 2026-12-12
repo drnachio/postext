@@ -1,6 +1,7 @@
 // The semantic model to EPUB 3 XHTML content documents: one per chapter
 // (or part opener), with its footnotes after the text.
 
+import { displayMathXhtml } from './mathAccess.js';
 import { bidiClassOf, comicPanelSvg, isHlsMimeType, mediaFragment, TASK_BOX_SIDE_EM, taskBoxSvgBody, taskBoxText, type ExerciseData, type ExerciseRecord, type VDTResourceVideo } from 'postext';
 import type {
   CalloutNode,
@@ -416,11 +417,8 @@ class Writer {
         const label = node.alt ? ` aria-label="${xmlAttr(node.alt)}"` : '';
         return `<div class="pt-score" role="img"${label} style="color:${node.color}">${pre}${node.systems.map(scoreSystemSvg).join('')}</div>`;
       }
-      case 'math': {
-        const pre = this.inline(node.pre);
-        if (!node.svg) return `${pre ? `<div>${pre}</div>\n` : ''}<p class="pt-math-display"><code>${xmlText(node.tex)}</code></p>`;
-        return `<div class="pt-math-display" role="math" aria-label="${xmlAttr(node.tex)}">${pre}${this.uniqueIds(node.svg)}</div>`;
-      }
+      case 'math':
+        return displayMathXhtml(node.tex, node.svg, this.inline(node.pre), (svg) => this.uniqueIds(svg));
       case 'verse':
         return this.verse(node);
       case 'stanza':

@@ -1,6 +1,7 @@
 // The segments of a line: maths, composed text, shaped and Japanese
 // segments, and renderSegments painting them in order
 // (#1276: split out of blockRender.ts).
+import { formulaAlt } from '../../structure/formulaAlt.js';
 import { type Color, pushGraphicsState, popGraphicsState, type PDFFont } from 'pdf-lib';
 import { type MathRender, type VDTLineSegment, segmentOrientation, type VDTLine, type VDTBlock, leaderRuleGeometry, isJapaneseLanguage } from 'postext';
 import { parseFontString } from '../../../fontString.js';
@@ -284,7 +285,7 @@ export function renderSegments(
     if (seg.kind !== 'text' || seg.chip) uris.other();
     if (seg.kind === 'math') {
       if (elem) {
-        const formula = elem.type === 'Formula' ? elem : elem.child('Formula', { alt: seg.mathRender?.tex ?? '' });
+        const formula = elem.type === 'Formula' ? elem : elem.child('Formula', { alt: formulaAlt(seg.mathRender?.tex ?? '', false) });
         tagContent(ctx, formula);
       }
       renderMathSegment(ctx, seg, x, baseline, blockColor);

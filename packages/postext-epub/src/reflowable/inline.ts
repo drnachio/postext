@@ -7,6 +7,7 @@
 
 import type { CjkRegion, MathRender, VDTLine, VDTLineSegment, VDTRuby, VDTSwatch } from 'postext';
 import { graphemesOf, hasSwatchShape, verticalRuns } from 'postext';
+import { inlineMathXhtml } from './mathAccess.js';
 import type { Format, InlineItem, LinkTarget } from './model.js';
 import { RULES, ruledPieces, ruledSpace } from './ruled.js';
 import { escapeAttr, escapeXml, stripInvalidXmlChars } from '../shared/xml.js';
@@ -179,8 +180,7 @@ function swatchShapeCss(swatch: VDTSwatch, width: number, basePx: number): strin
 /** The markup of a segment that is no plain text run, or undefined. */
 function rawOf(seg: VDTLineSegment, ctx: InlineContext): string | undefined {
   if (seg.kind === 'math' && seg.mathRender) {
-    const tex = seg.mathRender.tex;
-    return `<span class="pt-math" role="math" aria-label="${xmlAttr(tex)}">${mathSvg(seg.mathRender, ctx.basePx, true)}</span>`;
+    return inlineMathXhtml(seg.mathRender.tex, mathSvg(seg.mathRender, ctx.basePx, true));
   }
   if (seg.kind === 'swatch' && seg.swatch?.icon) {
     // An inline symbol (#1058): its glyph or a line sample in the reader's

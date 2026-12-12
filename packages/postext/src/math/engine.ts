@@ -18,6 +18,9 @@ let initPromise: Promise<void> | null = null;
 const initListeners = new Set<() => void>();
 let warnedWithoutEngine = false;
 
+/** The running converter, or null before {@link initMathEngine} (#1959). */
+export const mathJaxConverter = (): MathJaxConverter | null => handle;
+
 /** Whether the maths engine has finished loading. */
 export function isMathReady(): boolean {
   return handle !== null;
@@ -82,9 +85,7 @@ export function noteMathWithoutEngine(): void {
   );
 }
 
-// ---------------------------------------------------------------------------
-// LRU cache
-// ---------------------------------------------------------------------------
+// --- LRU cache -------------------------------------------------------------
 
 /** A formula whose box follows its measure (an equation number, `\tag`):
  *  MathJax's markup is converted once and sized per measure. */
@@ -423,10 +424,8 @@ function sizeRender(
     // depth scales too
   }
 
-  // Keep paths color-agnostic — backends substitute `currentColor` at paint
-  // time (see canvas-backend / html-backend). Baking `options.color` into
-  // the cached render would make the LRU cache miss every time the user
-  // tweaks the math or body colour, which we want to avoid.
+  // Paths stay colour-agnostic: backends substitute `currentColor` when
+  // they paint, so a colour change does not miss the cache.
   const resolvedPaths: MathPath[] = parsed.paths.map((p) => ({
     d: p.d,
     fill: p.fill,

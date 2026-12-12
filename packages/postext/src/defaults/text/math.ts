@@ -23,6 +23,10 @@ export const DEFAULT_MATH_CONFIG: ResolvedMathConfig = {
   snapToGrid: true,
   snapTopToGrid: false,
   equationNumbering: DEFAULT_EQUATION_NUMBERING,
+  macros: {},
+  output: { html: 'mathml+svg', epub: 'mathml+svg' },
+  altText: 'tex',
+  speech: { style: 'clearspeak' },
 };
 
 function resolveEquationNumbering(partial?: EquationNumberingConfig): ResolvedEquationNumberingConfig {
@@ -38,7 +42,7 @@ function resolveEquationNumbering(partial?: EquationNumberingConfig): ResolvedEq
 }
 
 export function resolveMathConfig(partial?: MathConfig): ResolvedMathConfig {
-  if (!partial) return { ...DEFAULT_MATH_CONFIG, equationNumbering: { ...DEFAULT_EQUATION_NUMBERING } };
+  if (!partial) return { ...DEFAULT_MATH_CONFIG, equationNumbering: { ...DEFAULT_EQUATION_NUMBERING }, macros: {}, output: { ...DEFAULT_MATH_CONFIG.output }, speech: { ...DEFAULT_MATH_CONFIG.speech } };
   const resolved: ResolvedMathConfig = {
     enabled: partial.enabled ?? DEFAULT_MATH_CONFIG.enabled,
     fontSizeScale: partial.fontSizeScale ?? DEFAULT_MATH_CONFIG.fontSizeScale,
@@ -49,6 +53,16 @@ export function resolveMathConfig(partial?: MathConfig): ResolvedMathConfig {
     snapToGrid: partial.snapToGrid ?? DEFAULT_MATH_CONFIG.snapToGrid,
     snapTopToGrid: partial.snapTopToGrid ?? DEFAULT_MATH_CONFIG.snapTopToGrid,
     equationNumbering: resolveEquationNumbering(partial.equationNumbering),
+    macros: { ...(partial.macros ?? {}) },
+    output: {
+      html: partial.output?.html ?? DEFAULT_MATH_CONFIG.output.html,
+      epub: partial.output?.epub ?? DEFAULT_MATH_CONFIG.output.epub,
+    },
+    altText: partial.altText ?? DEFAULT_MATH_CONFIG.altText,
+    speech: {
+      style: partial.speech?.style ?? DEFAULT_MATH_CONFIG.speech.style,
+      ...(partial.speech?.locale ? { locale: partial.speech.locale } : {}),
+    },
   };
   if (partial.color !== undefined) resolved.color = partial.color;
   return resolved;
@@ -107,6 +121,27 @@ export function stripMathDefaults(math?: MathConfig): MathConfig | undefined {
       result.equationNumbering = kept;
       hasOverride = true;
     }
+  }
+  // Accessible maths (#1959).
+  if (math.macros && Object.keys(math.macros).length > 0) {
+    result.macros = math.macros;
+    hasOverride = true;
+  }
+  if (math.output) {
+    const o: NonNullable<MathConfig['output']> = {};
+    if (math.output.html !== undefined && math.output.html !== DEFAULT_MATH_CONFIG.output.html) o.html = math.output.html;
+    if (math.output.epub !== undefined && math.output.epub !== DEFAULT_MATH_CONFIG.output.epub) o.epub = math.output.epub;
+    if (Object.keys(o).length > 0) { result.output = o; hasOverride = true; }
+  }
+  if (math.altText !== undefined && math.altText !== DEFAULT_MATH_CONFIG.altText) {
+    result.altText = math.altText;
+    hasOverride = true;
+  }
+  if (math.speech) {
+    const sp: NonNullable<MathConfig['speech']> = {};
+    if (math.speech.style !== undefined && math.speech.style !== DEFAULT_MATH_CONFIG.speech.style) sp.style = math.speech.style;
+    if (math.speech.locale) sp.locale = math.speech.locale;
+    if (Object.keys(sp).length > 0) { result.speech = sp; hasOverride = true; }
   }
   return hasOverride ? result : undefined;
 }

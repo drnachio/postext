@@ -11784,5 +11784,67 @@
         "ru": "Предупреждения"
       }
     }
+  },
+  "math": {
+    "source": "engine",
+    "label": {
+      "en": "Formula",
+      "es": "Fórmula",
+      "ca": "Fórmula",
+      "zh": "公式",
+      "ar": "صيغة",
+      "ja": "数式",
+      "pt": "Fórmula",
+      "fr": "Formule",
+      "de": "Formel",
+      "it": "Formula",
+      "el": "Τύπος",
+      "ru": "Формула"
+    },
+    "cause": {
+      "en": "A formula uses a TeX command neither MathJax nor math.macros knows (macroUnknown, printed in red), writes MathML outside MathML Core that reading systems may skip (mathmlUnsupported), or math.altText asks for speech in a language the speech engine does not speak (speechUnavailable).",
+      "es": "Una fórmula usa una orden TeX que no conocen ni MathJax ni math.macros (macroUnknown, impresa en rojo), escribe MathML fuera de MathML Core que los sistemas de lectura pueden omitir (mathmlUnsupported), o math.altText pide lectura hablada en un idioma que el motor de habla no habla (speechUnavailable).",
+      "ca": "Una fórmula fa servir una ordre TeX que no coneixen ni MathJax ni math.macros (macroUnknown, impresa en vermell), escriu MathML fora de MathML Core que els sistemes de lectura poden ometre (mathmlUnsupported), o math.altText demana lectura parlada en un idioma que el motor de parla no parla (speechUnavailable).",
+      "zh": "公式使用了 MathJax 和 math.macros 都不认识的 TeX 命令（macroUnknown，以红色印出），写出了 MathML Core 之外、阅读系统可能跳过的 MathML（mathmlUnsupported），或 math.altText 要求以语音引擎不支持的语言朗读（speechUnavailable）。",
+      "ar": "تستعمل صيغة أمر TeX لا يعرفه MathJax ولا math.macros ‏(macroUnknown، ويُطبع بالأحمر)، أو تكتب MathML خارج MathML Core قد تتخطاه أنظمة القراءة (mathmlUnsupported)، أو يطلب math.altText النطق بلغة لا يتكلمها محرّك النطق (speechUnavailable).",
+      "ja": "数式が MathJax も math.macros も知らない TeX 命令を使っている（macroUnknown、赤で印刷）、閲覧システムが読み飛ばすかもしれない MathML Core 外の MathML を書いている（mathmlUnsupported）、または math.altText が音声エンジンの話せない言語での読み上げを求めています（speechUnavailable）。",
+      "pt": "Uma fórmula usa um comando TeX que nem o MathJax nem math.macros conhecem (macroUnknown, impresso em vermelho), escreve MathML fora do MathML Core que os sistemas de leitura podem pular (mathmlUnsupported), ou math.altText pede leitura falada num idioma que o motor de fala não fala (speechUnavailable).",
+      "fr": "Une formule utilise une commande TeX que ni MathJax ni math.macros ne connaissent (macroUnknown, imprimée en rouge), écrit du MathML hors de MathML Core que les systèmes de lecture peuvent ignorer (mathmlUnsupported), ou math.altText demande une lecture parlée dans une langue que le moteur vocal ne parle pas (speechUnavailable).",
+      "de": "Eine Formel verwendet einen TeX-Befehl, den weder MathJax noch math.macros kennt (macroUnknown, rot gedruckt), schreibt MathML außerhalb von MathML Core, das Lesesysteme überspringen können (mathmlUnsupported), oder math.altText verlangt Sprachausgabe in einer Sprache, die die Sprachausgabe nicht spricht (speechUnavailable).",
+      "it": "Una formula usa un comando TeX che né MathJax né math.macros conoscono (macroUnknown, stampato in rosso), scrive MathML fuori da MathML Core che i sistemi di lettura possono saltare (mathmlUnsupported), oppure math.altText chiede la lettura vocale in una lingua che il motore vocale non parla (speechUnavailable).",
+      "el": "Ένας τύπος χρησιμοποιεί εντολή TeX που δεν γνωρίζουν ούτε το MathJax ούτε το math.macros (macroUnknown, τυπώνεται με κόκκινο), γράφει MathML εκτός MathML Core που τα συστήματα ανάγνωσης μπορεί να παραλείψουν (mathmlUnsupported), ή το math.altText ζητά εκφώνηση σε γλώσσα που η μηχανή ομιλίας δεν μιλά (speechUnavailable).",
+      "ru": "Формула использует команду TeX, которую не знают ни MathJax, ни math.macros (macroUnknown, печатается красным), пишет MathML вне MathML Core, который системы чтения могут пропустить (mathmlUnsupported), или math.altText просит озвучивания на языке, которого речевой движок не знает (speechUnavailable)."
+    },
+    "fix": {
+      "en": "Define the command in math.macros or correct its name; rewrite a formula that uses \\enclose or another extension, or set math.output to 'svg' for that output; set math.speech.locale to a language the engine speaks.",
+      "es": "Define la orden en math.macros o corrige su nombre; reescribe una fórmula que use \\enclose u otra extensión, o pon math.output en 'svg' para esa salida; pon en math.speech.locale un idioma que el motor hable.",
+      "ca": "Defineix l'ordre a math.macros o corregeix-ne el nom; reescriu una fórmula que faci servir \\enclose o una altra extensió, o posa math.output a 'svg' per a aquesta sortida; posa a math.speech.locale un idioma que el motor parli.",
+      "zh": "在 math.macros 中定义该命令或改正其名称；改写使用 \\enclose 等扩展的公式，或将该输出的 math.output 设为 'svg'；将 math.speech.locale 设为引擎支持的语言。",
+      "ar": "عرّف الأمر في math.macros أو صحّح اسمه؛ أعد كتابة الصيغة التي تستعمل \\enclose أو امتدادًا آخر، أو اضبط math.output على 'svg' لذلك المُخرَج؛ واضبط math.speech.locale على لغة يتكلمها المحرّك.",
+      "ja": "命令を math.macros に定義するか名前を直します。\\enclose などの拡張を使う数式を書き直すか、その出力の math.output を 'svg' にします。math.speech.locale にはエンジンが話せる言語を指定します。",
+      "pt": "Defina o comando em math.macros ou corrija o nome; reescreva a fórmula que usa \\enclose ou outra extensão, ou ponha math.output em 'svg' para essa saída; ponha em math.speech.locale um idioma que o motor fale.",
+      "fr": "Définissez la commande dans math.macros ou corrigez son nom ; réécrivez une formule qui utilise \\enclose ou une autre extension, ou mettez math.output à 'svg' pour cette sortie ; donnez à math.speech.locale une langue que le moteur parle.",
+      "de": "Definieren Sie den Befehl in math.macros oder korrigieren Sie seinen Namen; schreiben Sie eine Formel mit \\enclose oder einer anderen Erweiterung um oder setzen Sie math.output für diese Ausgabe auf 'svg'; setzen Sie math.speech.locale auf eine Sprache, die die Sprachausgabe spricht.",
+      "it": "Definisci il comando in math.macros o correggine il nome; riscrivi una formula che usa \\enclose o un'altra estensione, oppure imposta math.output su 'svg' per quell'output; imposta math.speech.locale su una lingua che il motore parla.",
+      "el": "Ορίστε την εντολή στο math.macros ή διορθώστε το όνομά της· ξαναγράψτε τύπο που χρησιμοποιεί \\enclose ή άλλη επέκταση, ή ορίστε math.output σε 'svg' για εκείνη την έξοδο· ορίστε στο math.speech.locale γλώσσα που μιλά η μηχανή.",
+      "ru": "Определите команду в math.macros или исправьте её имя; перепишите формулу с \\enclose или другим расширением либо задайте для этого вывода math.output: 'svg'; укажите в math.speech.locale язык, который знает движок."
+    },
+    "docs": {
+      "slug": "configuration-lists-math",
+      "heading": {
+        "en": "Accessible formulas",
+        "es": "Fórmulas accesibles",
+        "ca": "Fórmules accessibles",
+        "zh": "无障碍公式",
+        "ar": "إتاحة الصيغ الرياضية",
+        "ja": "アクセシブルな数式",
+        "pt": "Fórmulas acessíveis",
+        "fr": "Formules accessibles",
+        "de": "Barrierefreie Formeln",
+        "it": "Formule accessibili",
+        "el": "Προσβάσιμοι τύποι",
+        "ru": "Доступные формулы"
+      }
+    }
   }
 }

@@ -8450,5 +8450,37 @@
       "ru": "Диаграммы из Mermaid"
     },
     "theme": "figures"
+  },
+  "Q268": {
+    "kind": "how",
+    "text": {
+      "en": "How do I make formulas readable by screen readers and braille displays?",
+      "es": "¿Cómo hago que las fórmulas se puedan leer con un lector de pantalla y una línea braille?",
+      "ca": "Com faig que les fórmules es puguin llegir amb un lector de pantalla i una línia braille?",
+      "zh": "怎样让屏幕阅读器和盲文显示器读出公式？",
+      "ar": "كيف أجعل الصيغ مقروءة بقارئ الشاشة وشاشات برايل؟",
+      "ja": "数式をスクリーンリーダーや点字ディスプレイで読めるようにするには？",
+      "pt": "Como faço para as fórmulas serem lidas por leitores de tela e linhas braille?",
+      "fr": "Comment rendre les formules lisibles par les lecteurs d’écran et les plages braille ?",
+      "de": "Wie mache ich Formeln für Screenreader und Braillezeilen lesbar?",
+      "it": "Come rendo le formule leggibili da screen reader e barre braille?",
+      "el": "Πώς κάνω τους τύπους αναγνώσιμους από αναγνώστες οθόνης και οθόνες μπράιγ;",
+      "ru": "Как сделать формулы доступными для скринридеров и брайлевских дисплеев?"
+    },
+    "index": {
+      "en": "Accessible formulas",
+      "es": "Fórmulas accesibles",
+      "ca": "Fórmules accessibles",
+      "zh": "无障碍公式",
+      "ar": "إتاحة الصيغ الرياضية",
+      "ja": "アクセシブルな数式",
+      "pt": "Fórmulas acessíveis",
+      "fr": "Formules accessibles",
+      "de": "Barrierefreie Formeln",
+      "it": "Formule accessibili",
+      "el": "Προσβάσιμοι τύποι",
+      "ru": "Доступные формулы"
+    },
+    "theme": "output"
   }
 }

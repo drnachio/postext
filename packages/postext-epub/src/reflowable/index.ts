@@ -30,6 +30,7 @@ import { writeContentDocument } from './xhtml.js';
 import { relativeHref } from './href.js';
 import { isRtlLanguage, listNavType, navStrings } from '../package/strings.js';
 import { isJapaneseLanguage } from 'postext';
+import { epubMathsWritten, startEpubMaths } from './mathAccess.js';
 
 export const STYLESHEET_HREF = 'styles/book.css';
 const TEXT_DIR = 'text/';
@@ -141,7 +142,8 @@ export async function buildReflowablePublication(docs: EpubSource, options: Rend
     language: options.metadata.language || docLanguage(first.config, 'en'),
   };
 
-  // The book, in reading order.
+  // The book, in reading order; its formulas as math.output.epub says (#1959).
+  await startEpubMaths(first, metadata.language);
   const book = walkBook(docs, { language: metadata.language });
   nameFiles(book.files);
   signal?.throwIfAborted();
@@ -260,7 +262,7 @@ export async function buildReflowablePublication(docs: EpubSource, options: Rend
     const videoSrc = relativeHref(file.href, VIDEO_SCRIPT_HREF);
     const exerciseSrc = relativeHref(file.href, EXERCISE_SCRIPT_HREF);
     const xhtml = withExerciseScript(withVideoScript(writeContentDocument(file, ctx), videoSrc), exerciseSrc);
-    if (xhtml.includes('role="math"')) maths = true;
+    if (xhtml.includes('role="math"') || xhtml.includes('<math ')) maths = true;
     if (xhtml.includes(`src="${videoSrc}"`)) scripted = true;
     if (xhtml.includes(`src="${exerciseSrc}"`)) exercisesScripted = true;
     items.push({ id: file.itemId, href: file.href, mediaType: 'application/xhtml+xml', data: xhtml });
@@ -303,7 +305,9 @@ export async function buildReflowablePublication(docs: EpubSource, options: Rend
 
   const features = ['structuralNavigation', 'tableOfContents', 'readingOrder', 'displayTransformability'];
   if (book.altText || options.cover) features.push('alternativeText');
-  if (maths) features.push('describedMath');
+  const written = epubMathsWritten();
+  if (maths && written.mathml) features.push('MathML', 'latex');
+  if (maths && (written.speech || !written.mathml)) features.push('describedMath');
   if (pageList.length > 0) features.push('pageNavigation', 'printPageNumbers');
   if (book.index) features.push('index');
   features.push('ARIA');

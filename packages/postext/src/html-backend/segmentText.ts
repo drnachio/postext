@@ -1,6 +1,8 @@
 // One segment of a line as markup: plain and marked words, maths and score
 // systems, ref and link runs, ruby, the element ids links point to, and
 // the copy text a line ends with (#1276: split out of html-backend.ts).
+import { htmlMathAccess } from './mathAccess.js';
+import { mathMarkup } from '../math/access.js';
 import type { VDTDocument, VDTLineSegment, VDTLine, VDTBlock, ResolvedResourceBlock } from '../vdt.js';
 import { shapingTagOf } from '../hyphenation/locale.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
@@ -221,7 +223,13 @@ export function mathSegmentSvg(seg: VDTLineSegment, xPx: number, line: VDTLine, 
   // with the block colour so the SVG is independent of CSS inheritance.
   const svg = render.svg
     .replace(/<svg\b[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${render.viewBox.minX} ${render.viewBox.minY} ${render.viewBox.width} ${render.viewBox.height}" width="${render.widthPx}" height="${render.heightPx}" style="color:${color};">`);
-  return `<span style="position:absolute;left:${xPx.toFixed(3)}px;top:${topOffset.toFixed(3)}px;display:inline-block;line-height:0;">${svg}</span>`;
+  // Its MathML beside it for screen readers, or a name (#1959). The lines
+  // are measured with the drawing, so it stays: `mathml` keeps it too.
+  const access = htmlMathAccess();
+  const inner = access && !render.error
+    ? mathMarkup(render.tex, render.displayMode, svg, access.mode === 'mathml' ? { ...access, mode: 'mathml+svg' } : access).html
+    : `<span role="math" aria-label="${esc(render.tex)}">${svg.replace('<svg ', '<svg aria-hidden="true" ')}</span>`;
+  return `<span style="position:absolute;left:${xPx.toFixed(3)}px;top:${topOffset.toFixed(3)}px;display:inline-block;line-height:0;">${inner}</span>`;
 }
 
 /** One text segment of a line, absolutely positioned at `x` / `top` inside

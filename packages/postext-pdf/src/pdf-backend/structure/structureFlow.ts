@@ -24,6 +24,7 @@
  * through {@link readFloat}, which moves them to where they are read.
  */
 
+import { formulaAlt } from './formulaAlt.js';
 import { taskBoxText } from 'postext';
 import type { VDTBlock } from 'postext';
 import type { StructAttrs, StructElem, StructTree, StructType } from './tagging.js';
@@ -176,7 +177,7 @@ export class StructureFlow {
           elem = parent.child('BlockQuote').child('P');
           break;
         case 'mathDisplay':
-          elem = parent.child('Formula', { alt: block.mathRender?.tex ?? block.tex ?? '' });
+          elem = parent.child('Formula', { alt: formulaAlt(block.mathRender?.tex ?? block.tex ?? '', true) });
           break;
         case 'callout':
           elem = this.calloutTitle(block, parent);

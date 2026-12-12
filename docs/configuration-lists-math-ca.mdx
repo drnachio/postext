@@ -5,11 +5,11 @@ export const metadata = {
   sidebarTitle: 'Llistes i matemàtiques',
   description: "Com configurar les llistes amb pics, les llistes numerades (marcadors, sagnats i nivells imbricats), les llistes de tasques i la composició de fórmules matemàtiques en LaTeX (mida, color, marges, retícula i numeració)",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '19 min',
   order: 11,
   parent: 'configuration',
-  plainSummary: "Aquesta pàgina explica com configurar llistes i fórmules matemàtiques al teu llibre. A les llistes amb pics pots triar el símbol de cada nivell, el sagnat, l'espaiat i l'estil de les llistes de tasques amb caselles de verificació. A les llistes numerades pots combinar números, lletres i separadors diferents per a cada nivell d'imbricació, així com l'alineació dels marcadors. A l'última secció trobaràs tots els paràmetres per ajustar la mida, el color, els marges i la numeració automàtica de les fórmules LaTeX.",
+  plainSummary: "Aquesta pàgina explica com configurar llistes i fórmules matemàtiques al teu llibre. A les llistes amb pics pots triar el símbol de cada nivell, el sagnat, l'espaiat i l'estil de les llistes de tasques amb caselles de verificació. A les llistes numerades pots combinar números, lletres i separadors diferents per a cada nivell d'imbricació, així com l'alineació dels marcadors. A l'última secció trobaràs tots els paràmetres per ajustar la mida, el color, els marges i la numeració automàtica de les fórmules LaTeX, definir les macros TeX del llibre i fer accessibles les fórmules amb MathML i text alternatiu parlat.",
 };
 
 # Configuració: llistes i matemàtiques
@@ -425,6 +425,13 @@ interface MathConfig {
     counterFormat?: ResourceCounterFormat; // 'decimal'
     format?: string;             // '({n})': aspecte imprès a la fórmula i a \eqref
   };
+  macros?: Record<string, string>; // Macros TeX pròpies del llibre: { R: '\\mathbb{R}' }
+  output?: {                 // Com s'escriuen les fórmules en HTML i EPUB
+    html?: 'mathml+svg' | 'mathml' | 'svg'; // per defecte 'mathml+svg'
+    epub?: 'mathml+svg' | 'mathml' | 'svg'; // per defecte 'mathml+svg'
+  };
+  altText?: 'tex' | 'speech' | 'none'; // Què dona nom a cada fórmula; per defecte 'tex'
+  speech?: { style?: 'clearspeak' | 'mathspeak'; locale?: string };
 }
 ```
 
@@ -497,6 +504,30 @@ interface MathConfig {
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>, <code>'&#123;n&#125;'</code>, <code>'never'</code>, <code>'decimal'</code>, <code>'(&#123;n&#125;)'</code></td>
       <td>Controla la numeració de les fórmules en bloc que inclouen <code>\label</code> (vegeu <em>Equacions numerades</em> més avall). <code>numberingTemplate</code>, <code>resetOn</code> i <code>counterFormat</code> segueixen les mateixes regles que un tipus de recurs: <code>'&#123;h1&#125;.&#123;n&#125;'</code> amb <code>resetOn: 'h1'</code> genera (2.1), (2.2)… per capítol, i <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> amb <code>'h2'</code>, per secció. <code>format</code> defineix el marc que imprimeixen la fórmula i <code>\eqref</code> (amb <code>'[&#123;n&#125;]'</code> s'imprimeix [3]). Amb <code>enabled: false</code> no es numera cap equació: els <code>\label</code> es descarten i les referències n'imprimeixen la pàgina. Cada token admet un estil després de dos punts (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code> produeix (A.1) en un apèndix).</td>
+    </tr>
+    <tr>
+      <td><code>macros</code></td>
+      <td><code>Record&lt;string, string&gt;</code></td>
+      <td><code>&#123;&#125;</code></td>
+      <td>Les ordres TeX pròpies del llibre, com els <code>\newcommand</code> d'un preàmbul LaTeX: el nom (amb barra inversa o sense) apunta a la seva substitució, i <code>#1</code>…<code>#9</code> en representen els arguments. S'expandeixen abans de llegir la fórmula, de manera que totes les sortides (Canvas, PDF, HTML, EPUB, MathML i text alternatiu) veuen el mateix TeX. Vegeu <em>Fórmules accessibles</em> més avall.</td>
+    </tr>
+    <tr>
+      <td><code>output</code></td>
+      <td><code>&#123; html, epub &#125;</code></td>
+      <td><code>'mathml+svg'</code>, <code>'mathml+svg'</code></td>
+      <td>Com s'escriuen les fórmules a les sortides HTML i EPUB: <code>'mathml+svg'</code>, el dibuix per a la vista amb el MathML al costat per als lectors de pantalla i les línies braille; <code>'mathml'</code>, només el MathML (només a l'EPUB, on el dibuixa el sistema de lectura; l'HTML conserva el dibuix perquè les seves línies s'hi van mesurar); <code>'svg'</code>, només el dibuix, anomenat pel text alternatiu.</td>
+    </tr>
+    <tr>
+      <td><code>altText</code></td>
+      <td><code>'tex' | 'speech' | 'none'</code></td>
+      <td><code>'tex'</code></td>
+      <td>Què dona nom al dibuix d'una fórmula: el <code>/Alt</code> de l'element <code>Formula</code> del PDF, l'<code>aria-label</code> del dibuix i l'<code>alttext</code> del MathML. <code>'tex'</code>, el codi TeX; <code>'speech'</code>, la fórmula llegida en veu alta en l'idioma del llibre (en un llibre en anglès, «a over b plus x squared»); <code>'none'</code>, res.</td>
+    </tr>
+    <tr>
+      <td><code>speech</code></td>
+      <td><code>&#123; style, locale &#125;</code></td>
+      <td><code>'clearspeak'</code>, l'idioma del llibre</td>
+      <td>Com llegeix <code>altText: 'speech'</code>: <code>style</code> és <code>'clearspeak'</code> (paraules planeres, només en anglès; els altres idiomes fan servir MathSpeak) o <code>'mathspeak'</code>; <code>locale</code> és l'idioma de lectura quan no és el del llibre.</td>
     </tr>
   </tbody>
 </table>
@@ -599,5 +630,43 @@ document.body.append(renderPage(doc.pages[0], doc));
 - **Gestió d'errors.** Si MathJax falla en carregar-se, `initMathEngine()` rebutja la promesa i qualsevol crida posterior torna a intentar la càrrega.
 - **Compatible amb bundlers, Node i CDN.** MathJax s'inclou dins el paquet com un únic mòdul preempaquetat (uns 1,8 MB sense comprimir, descarregats només quan es crida `initMathEngine`). Funciona directament amb `import { initMathEngine } from 'https://esm.sh/postext'` sense necessitat de `?bundle`. Com que `mathjax-full` només és una dependència de compilació, instal·lar `postext` no l'afegeix al teu projecte. Tant MathJax com l'extensió química `mhchem` tenen llicència Apache-2.0, amb els avisos legals a `dist/math/THIRD_PARTY_LICENSES.txt`.
 - **Un sol motor compartit per context.** Tant el motor com la memòria cau de fórmules renderitzades es comparteixen entre tot el codi que importa `postext` dins del mateix context JavaScript (consulta [Estat global compartit en una pàgina](/ca/docs/configuration-programmatic-usage#estat-global-compartit-en-una-pàgina)).
+
+### Fórmules accessibles
+
+Una fórmula es dibuixa amb traçats vectorials, que un lector de pantalla no pot llegir. Postext dona a cada fórmula una lectura pròpia a cada sortida:
+
+- **PDF.** Un PDF etiquetat (el valor per defecte, `accessible: true`) embolcalla cada fórmula en un element `Formula` que té com a `/Alt` el seu TeX, o la forma parlada amb `altText: 'speech'`.
+- **HTML i EPUB.** Amb el valor per defecte `output: 'mathml+svg'`, el dibuix queda amagat per a les tecnologies d'assistència i al costat s'escriu el MathML de la fórmula, ocult a la vista: els lectors de pantalla el llegeixen, les línies braille el mostren en Nemeth o UEB i el lector el pot recórrer per parts. És MathML Core (el que dibuixen Chrome, Firefox i Safari) i porta el TeX com a anotació `application/x-tex`. El paquet EPUB declara les característiques d'accessibilitat `MathML` i `latex`; `describedMath` es declara quan les fórmules s'anomenen per la lectura parlada o es dibuixen soles.
+- **Text alternatiu.** `altText: 'speech'` anomena les fórmules per la lectura parlada en 13 idiomes (anglès, castellà, català, francès, alemany, italià, danès, noruec bokmål i nynorsk, suec, afrikaans, hindi i coreà). En qualsevol altre idioma es conserva el TeX i els avisos ho indiquen.
+
+```ts
+math: {
+  macros: {
+    R: '\\mathbb{R}',
+    norm: '\\left\\lVert #1\\right\\rVert', // \norm{v}
+  },
+  output: { epub: 'mathml' },   // els sistemes de lectura dibuixen el MathML
+  altText: 'speech',            // \frac{a}{b}+x^2 en anglès: "a over b plus x squared"
+  speech: { style: 'clearspeak' },
+}
+```
+
+Les macros prenen els arguments com ho fa TeX: un grup entre claus o el token següent (`\pair a{b+c}`). Una macro en pot fer servir una altra; una macro que s'anomena a si mateixa s'atura després de 16 rondes.
+
+El motor de veu (el Speech Rule Engine que fa servir MathJax, d'1 MB aproximadament) només es carrega quan un llibre demana text alternatiu parlat: `renderToPdf` i `renderToEpub` l'arrenquen pel seu compte. A la pàgina, arrenca'l abans de generar l'HTML:
+
+```ts
+import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } from 'postext';
+
+await initMathEngine();
+await initMathSpeech('es');                 // false si l'idioma no té lectura parlada
+mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
+texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
+```
+
+Al navegador, les regles de cada idioma es llegeixen del CDN de esm.sh.
+
+Els avisos de contingut assenyalen les fórmules que un lector no rebrà senceres, un cop per cada TeX: `macroUnknown` (una ordre que no coneixen ni MathJax ni `math.macros`, impresa en vermell), `mathmlUnsupported` (MathML fora de MathML Core, com `\enclose`, que alguns sistemes de lectura ometen) i `speechUnavailable` (text alternatiu parlat demanat en un idioma que el motor no llegeix).
 
 Per conèixer la sintaxi de les fórmules al text (`$...$`, `$$...$$` i com escapar un signe de dòlar literal), consulta [Format del document](/ca/docs/document-format-inline#fórmules-matemàtiques).

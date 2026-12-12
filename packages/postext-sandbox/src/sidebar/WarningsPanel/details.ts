@@ -15,6 +15,7 @@ import { localNumber } from '../../viewport/composed/reflowText.js';
 import { pdfFontDetail } from './fontDetails.js';
 import { pictureDetail } from './pictureDetails.js';
 import { gfmDetail } from './gfmDetails.js';
+import { diagramDetail, mathDetail } from './diagramMathDetails.js';
 import { pageTemplateDetail } from './pageTemplateDetails.js';
 import { placePrefix } from './placeText.js';
 
@@ -132,6 +133,8 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
       return `${payload.tex.slice(0, 60)} — ${payload.message}`;
     case 'unclosedMath':
       return `${payload.delimiter}${payload.tex.slice(0, 40)}…`;
+    case 'math':
+      return mathDetail(payload, labels);
     case 'headerFooterUnknownPlaceholder':
       return `${slotWhere(payload)} · {${payload.name}} — ${labels.warningsHeaderFooterUnknownPlaceholderDetail}`;
     case 'headerFooterMetadataMissing':
@@ -383,24 +386,8 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
         .replace('__print__', String(payload.printMm))
         .replace('__column__', String(payload.columnMm))
         .replace('__page__', String(payload.pageMm))}`;
-    case 'diagram': {
-      const text = {
-        syntaxError: payload.line !== undefined ? labels.warningsDiagramSyntaxLineDetail : labels.warningsDiagramSyntaxDetail,
-        typeUnsupported: labels.warningsDiagramTypeDetail,
-        styleIgnored: labels.warningsDiagramStyleDetail,
-        unknownClass: labels.warningsDiagramClassDetail,
-        unknownTheme: labels.warningsDiagramThemeDetail,
-        chartDataMissing: labels.warningsDiagramDataDetail,
-        scaled: labels.warningsDiagramScaledDetail,
-        hairline: labels.warningsDiagramHairlineDetail,
-        textTooSmall: labels.warningsDiagramTextDetail,
-      }[payload.problem];
-      return `#${payload.resourceId} — ${text
-        .replace('__name__', payload.name ?? '')
-        .replace('__line__', String(payload.line ?? ''))
-        .replace('__scale__', String(Math.round((payload.scale ?? 1) * 100)))
-        .replace('__pt__', String(payload.sizePt ?? 0))}`;
-    }
+    case 'diagram':
+      return diagramDetail(payload, labels);
     case 'emptyCaption':
       return `#${payload.resourceId} — ${labels.warningsEmptyCaptionDetail.replace('__label__', payload.label)}`;
     case 'resourceMoved':

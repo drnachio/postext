@@ -7,6 +7,7 @@ import type { HeadingDesignCut } from '../sections/headingDesignCuts.js';
 import { gfmWarningText } from './gfmWarnings.js';
 import { describeFitStep, describeFrameOverflowProposal, describeFrameCoverProposal, describeFrameOutsideProposal } from '../../composed/reflowLog.js';
 import { diagramWarningText } from './diagramWarnings.js';
+import { mathWarningText } from './mathWarnings.js';
 
 /** Where a warning sits, for a message: `page 3` / `offset 120`. A
  *  configuration warning names its setting in the text instead. */
@@ -417,6 +418,9 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
       break;
     case 'diagram':
       text = diagramWarningText(w);
+      break;
+    case 'math':
+      text = mathWarningText(w);
       break;
     case 'emptyCaption':
       text = `The resource "${w.resourceId}" has no caption, so its caption line prints "${w.label}" alone — write its caption, or leave it as a numbered label if that is meant`;

@@ -53,6 +53,34 @@ export interface MathConfig {
   snapTopToGrid?: boolean;
   /** Number the display formulas that carry a `\label` (#530). */
   equationNumbering?: EquationNumberingConfig;
+  /** The book's TeX macros (#1959), as a preamble's `\newcommand`s:
+   *  `{ R: '\\mathbb{R}', norm: '\\left\\lVert #1\\right\\rVert' }`,
+   *  `#1`…`#9` the arguments. Expanded before every formula is read, in
+   *  every output. */
+  macros?: Record<string, string>;
+  /** How formulas are written in the HTML and EPUB outputs (#1959):
+   *  `'mathml+svg'` (default) the drawing for sight and MathML for screen
+   *  readers and braille; `'mathml'` MathML alone, drawn by the reading
+   *  system; `'svg'` the drawing with its alt text only. */
+  output?: { html?: MathOutputMode; epub?: MathOutputMode };
+  /** The text a formula's drawing is named by (the PDF's `Formula` /Alt,
+   *  the drawing's label): `'tex'` (default) its TeX, `'speech'` the
+   *  formula read aloud in the book's language, `'none'` nothing. */
+  altText?: 'speech' | 'tex' | 'none';
+  /** How `altText: 'speech'` reads formulas. */
+  speech?: MathSpeechConfig;
+}
+
+/** Where MathML goes in an output (#1959). */
+export type MathOutputMode = 'mathml+svg' | 'mathml' | 'svg';
+
+/** Spoken alt text (#1959). */
+export interface MathSpeechConfig {
+  /** `'clearspeak'` (default; plain words, English only, MathSpeak in
+   *  other languages) or `'mathspeak'`. */
+  style?: 'clearspeak' | 'mathspeak';
+  /** The language to speak, when not the book's `locale`. */
+  locale?: string;
 }
 
 /** How labelled display formulas are numbered (#530): a `\label{eq:x}`
@@ -99,4 +127,8 @@ export interface ResolvedMathConfig {
   snapToGrid: boolean;
   snapTopToGrid: boolean;
   equationNumbering: ResolvedEquationNumberingConfig;
+  macros: Record<string, string>;
+  output: { html: MathOutputMode; epub: MathOutputMode };
+  altText: 'speech' | 'tex' | 'none';
+  speech: { style: 'clearspeak' | 'mathspeak'; locale?: string };
 }

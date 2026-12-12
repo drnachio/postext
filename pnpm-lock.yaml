@@ -348,6 +348,9 @@ importers:
       hypher:
         specifier: ^0.2.5
         version: 0.2.5
+      speech-rule-engine:
+        specifier: 4.1.4
+        version: 4.1.4
       verovio:
         specifier: ^6.3.0
         version: 6.3.0

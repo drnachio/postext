@@ -16,6 +16,7 @@ import {
 } from '../../../controls/index.js';
 import { GridSnapFields } from '../../settings/GridSnapFields.js';
 import { counterFormatOptions, resetOnOptions } from '../../settings/counterOptions.js';
+import { MathAccessFields } from './MathAccessFields.js';
 
 const MARGIN_UNITS: DimensionUnit[] = ['em', 'pt', 'px'];
 
@@ -205,6 +206,7 @@ export const MathSection = memo(function MathSection() {
           />
         </NestedGroup>
       )}
+      <MathAccessFields math={math} raw={raw} updateMath={updateMath} resetField={resetField} />
     </CollapsibleSection>
   );
 });

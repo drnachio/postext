@@ -3,6 +3,7 @@
  * main pipeline function readable; no behavior changes.
  */
 
+import { expandMathMacros } from '../../math/macros.js';
 import type { ContentBlock } from '../../parse/index.js';
 import { spaceDirectiveLines } from '../../parse/attrs.js';
 import { dimensionToPx } from '../../units.js';
@@ -310,7 +311,7 @@ export function enrichMathSpans(
       return { text: `$${s.math.tex}$`, bold: s.bold, italic: s.italic };
     }
     const render = mathReady
-      ? renderMath(s.math.tex, false, mathFontSizePx, { lineBoxPx: style.lineHeightPx, color: mathColor })
+      ? renderMath(expandMathMacros(s.math.tex, resolved.math.macros), false, mathFontSizePx, { lineBoxPx: style.lineHeightPx, color: mathColor })
       : undefined;
     return { ...s, mathRender: render };
   });

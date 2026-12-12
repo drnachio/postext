@@ -5,11 +5,11 @@ export const metadata = {
   sidebarTitle: 'Списки и формулы',
   description: 'Настройка маркированных, нумерованных списков и списков задач — знаки маркеров, форматы нумерации, выключка, каскадные отступы и привязка к сетке базовых линий, а также масштаб, цвет, отбивки и автоматическая нумерация формул LaTeX',
   lang: 'ru',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '17 мин',
   order: 11,
   parent: 'configuration',
-  plainSummary: "На этой странице собраны все параметры настройки списков и математических формул. Вы узнаете, как задавать знаки маркеров, системы нумерации, каскадные отступы на пяти уровнях вложенности, привязку к сетке базовых линий и векторные флажки для списков задач. Раздел о математической типографике объясняет, как настроить масштаб, цвет, отбивки и автоматическую нумерацию формул LaTeX через MathJax. Здесь же описана загрузка математического движка по требованию и способы сохранения прежнего размера формул из более ранних версий.",
+  plainSummary: "На этой странице собраны все параметры настройки списков и математических формул. Вы узнаете, как задавать знаки маркеров, системы нумерации, каскадные отступы на пяти уровнях вложенности, привязку к сетке базовых линий и векторные флажки для списков задач. Раздел о математической типографике объясняет, как настроить масштаб, цвет, отбивки и автоматическую нумерацию формул LaTeX через MathJax, как задать собственные TeX-макросы книги и сделать формулы доступными с помощью MathML и озвучиваемого альтернативного текста. Здесь же описана загрузка математического движка по требованию и способы сохранения прежнего размера формул из более ранних версий.",
 };
 
 # Конфигурация: списки и формулы
@@ -425,6 +425,13 @@ interface MathConfig {
     counterFormat?: ResourceCounterFormat; // 'decimal'
     format?: string;             // '({n})': what the formula and \eqref print
   };
+  macros?: Record<string, string>; // The book's TeX macros: { R: '\\mathbb{R}' }
+  output?: {                 // How formulas are written in HTML and EPUB
+    html?: 'mathml+svg' | 'mathml' | 'svg'; // default 'mathml+svg'
+    epub?: 'mathml+svg' | 'mathml' | 'svg'; // default 'mathml+svg'
+  };
+  altText?: 'tex' | 'speech' | 'none'; // What names a formula; default 'tex'
+  speech?: { style?: 'clearspeak' | 'mathspeak'; locale?: string };
 }
 ```
 
@@ -497,6 +504,30 @@ interface MathConfig {
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>, <code>'&#123;n&#125;'</code>, <code>'never'</code>, <code>'decimal'</code>, <code>'(&#123;n&#125;)'</code></td>
       <td>Правила автоматической нумерации выключных формул с меткой <code>\label</code> (см. <em>Нумерованные формулы</em> ниже). Параметры <code>numberingTemplate</code>, <code>resetOn</code> и <code>counterFormat</code> работают так же, как у счётчиков ресурсов: например, <code>'&#123;h1&#125;.&#123;n&#125;'</code> при <code>resetOn: 'h1'</code> даёт (2.1), (2.2)… по главам, а <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> с <code>'h2'</code> — по разделам. <code>format</code> задаёт шаблон печати для самой формулы и ссылки <code>\eqref</code> (так, <code>'[&#123;n&#125;]'</code> выведет [3]). В токен можно добавить формат нумерации после двоеточия (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code> даёт (A.1) в приложении с буквенным номером). При <code>enabled: false</code> нумерация отключается: метки <code>\label</code> игнорируются, а ссылки выводят номер страницы.</td>
+    </tr>
+    <tr>
+      <td><code>macros</code></td>
+      <td><code>Record&lt;string, string&gt;</code></td>
+      <td><code>&#123;&#125;</code></td>
+      <td>Собственные команды TeX книги, как <code>\newcommand</code> в преамбуле LaTeX: каждое имя (с обратной косой чертой или без неё) сопоставляется с текстом замены, в котором <code>#1</code>…<code>#9</code> обозначают аргументы. Макросы раскрываются до чтения формулы, поэтому все форматы вывода (Canvas, PDF, HTML, EPUB, MathML, альтернативный текст) получают один и тот же TeX. См. <em>Доступные формулы</em> ниже.</td>
+    </tr>
+    <tr>
+      <td><code>output</code></td>
+      <td><code>&#123; html, epub &#125;</code></td>
+      <td><code>'mathml+svg'</code>, <code>'mathml+svg'</code></td>
+      <td>Как формулы записываются в HTML и EPUB: <code>'mathml+svg'</code> — рисунок для зрячих читателей, а рядом его MathML для скринридеров и брайлевских дисплеев; <code>'mathml'</code> — только MathML (лишь в EPUB: формулу рисует система чтения; HTML сохраняет рисунок, потому что его строки измерялись по нему); <code>'svg'</code> — только рисунок, названный своим альтернативным текстом.</td>
+    </tr>
+    <tr>
+      <td><code>altText</code></td>
+      <td><code>'tex' | 'speech' | 'none'</code></td>
+      <td><code>'tex'</code></td>
+      <td>Чем называется рисунок формулы: <code>/Alt</code> элемента <code>Formula</code> в PDF, <code>aria-label</code> рисунка и атрибут MathML <code>alttext</code>. <code>'tex'</code> — исходный TeX; <code>'speech'</code> — формула, прочитанная вслух на языке книги (по-английски «a over b plus x squared»); <code>'none'</code> — ничего.</td>
+    </tr>
+    <tr>
+      <td><code>speech</code></td>
+      <td><code>&#123; style, locale &#125;</code></td>
+      <td><code>'clearspeak'</code>, язык книги</td>
+      <td>Как читает <code>altText: 'speech'</code>: <code>style</code> — <code>'clearspeak'</code> (простые слова, только английский; остальные языки используют MathSpeak) или <code>'mathspeak'</code>; <code>locale</code> — язык озвучки, если он отличается от языка книги.</td>
     </tr>
   </tbody>
 </table>
@@ -602,5 +633,43 @@ document.body.append(renderPage(doc.pages[0], doc));
 - **Обработка ошибок.** Если загрузить MathJax не удалось, промис `initMathEngine()` отклоняется, и следующий вызов попробует загрузить его заново.
 - **Любой сборщик, Node или CDN.** MathJax поставляется внутри `postext` одним заранее собранным модулем (около 1,8 МБ до сжатия; подгружается только при вызове `initMathEngine`). Обычный импорт из CDN вроде `import { initMathEngine } from 'https://esm.sh/postext'` работает сразу, без флага `?bundle`. Пакет `mathjax-full` нужен только для сборки самого postext и в зависимости не ставится. MathJax и входящий в него парсер химии `mhchem` распространяются под лицензией Apache-2.0 — их уведомления и текст лицензии лежат рядом с модулем в `dist/math/THIRD_PARTY_LICENSES.txt`.
 - **Один движок на среду выполнения.** Экземпляр движка и его кеш отрисованных формул общие для всех импортов `postext` в одной среде JavaScript (см. [Глобальное состояние на одной странице](/ru/docs/configuration-programmatic-usage#глобальное-состояние-на-одной-странице)).
+
+### Доступные формулы
+
+Формула рисуется векторными контурами, которые скринридер прочитать не может. Postext даёт каждой формуле собственное прочтение в каждом формате вывода:
+
+- **PDF.** Размеченный PDF (по умолчанию, `accessible: true`) заключает каждую формулу в элемент `Formula`, у которого `/Alt` содержит её TeX, а при `altText: 'speech'` — её словесное прочтение.
+- **HTML и EPUB.** При значении по умолчанию `output: 'mathml+svg'` рисунок скрыт от вспомогательных технологий, а рядом записан MathML формулы, визуально скрытый: скринридеры его читают, брайлевские дисплеи показывают в нотации Nemeth или UEB, а читатель может пошагово перемещаться по формуле. Это MathML Core (то, что рисуют Chrome, Firefox и Safari); TeX хранится в нём в аннотации `application/x-tex`. Пакет EPUB объявляет функции доступности `MathML` и `latex`; `describedMath` добавляется, когда формулы названы озвучкой или выведены только рисунком.
+- **Альтернативный текст.** `altText: 'speech'` озвучивает формулы на 13 языках (английский, испанский, каталанский, французский, немецкий, итальянский, датский, норвежский букмол и нюнорск, шведский, африкаанс, хинди и корейский). Для других языков остаётся TeX, и предупреждения сообщают об этом.
+
+```ts
+math: {
+  macros: {
+    R: '\\mathbb{R}',
+    norm: '\\left\\lVert #1\\right\\rVert', // \norm{v}
+  },
+  output: { epub: 'mathml' },   // reading systems draw the MathML
+  altText: 'speech',            // \frac{a}{b}+x^2: "a over b plus x squared"
+  speech: { style: 'clearspeak' },
+}
+```
+
+Макросы принимают аргументы так же, как в TeX: группу в фигурных скобках или следующий токен (`\pair a{b+c}`). Макрос может использовать другой макрос; макрос, вызывающий сам себя, останавливается после 16 подстановок.
+
+Речевой движок (Speech Rule Engine, которым пользуется MathJax, около 1 МБ) загружается только тогда, когда книге нужен озвучиваемый альтернативный текст: `renderToPdf` и `renderToEpub` запускают его сами. На странице вызовите его перед отрисовкой HTML:
+
+```ts
+import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } from 'postext';
+
+await initMathEngine();
+await initMathSpeech('es');                 // false when the language is not spoken
+mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
+texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
+```
+
+В браузере правила каждого языка загружаются с CDN esm.sh.
+
+Предупреждения о содержимом сообщают о формулах, которые читатель получит не целиком, по одному разу на каждый TeX: `macroUnknown` (команда, которую не знает ни MathJax, ни `math.macros`; печатается красным), `mathmlUnsupported` (MathML за пределами MathML Core, например `\enclose`, который некоторые системы чтения пропускают) и `speechUnavailable` (озвучиваемый альтернативный текст запрошен на языке, на котором движок не говорит).
 
 О правилах записи формул в тексте (`$...$`, `$$...$$` и экранировании обычного знака доллара) читайте в разделе [Формат документа](/ru/docs/document-format-inline#математические-формулы).

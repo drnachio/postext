@@ -103,7 +103,8 @@ function chipCacheKey(chip: NonNullable<InlineSpan['chip']>): string {
  *  scale, or is a placeholder's before the engine is ready) its measure. */
 function mathCacheKey(span: InlineSpan): string {
   const render = span.mathRender;
-  return `|m:${span.math!.tex}${render ? `|${render.widthPx}x${render.heightPx}` : ''}`;
+  // With the book's macros (#1959) the render's TeX is the expanded one.
+  return `|m:${span.math!.tex}${render ? `|${render.widthPx}x${render.heightPx}${render.tex !== span.math!.tex ? `|${render.tex}` : ''}` : ''}`;
 }
 
 /** The Chinese and Japanese annotations of a span (#193–#195, #421, #430):

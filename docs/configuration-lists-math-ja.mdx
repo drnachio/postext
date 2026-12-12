@@ -5,11 +5,11 @@ export const metadata = {
   sidebarTitle: 'リストと数式',
   description: '箇条書きリスト・番号付きリスト・タスクリストの記号や字下げ、入れ子・グリッド揃え、さらにLaTeX数式のサイズ・色・余白・数式番号の設定を解説します。',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '18分',
   order: 11,
   parent: 'configuration',
-  plainSummary: "このページでは、書籍や文書に欠かせないリストと数式の組版設定を解説します。箇条書きや番号付きリストでは、最大5階層までの入れ子に対応し、行頭記号や番号書式、字下げ、ベースライングリッドへの揃え方を細かく調整できます。また、GFM形式のタスクリストでは、フォントに依存しない美しいチェックボックスを自動描画することも可能です。後半では、MathJaxで描画するLaTeX数式の倍率や配色、別行立て数式前後のアキ、数式番号の自動付番と旧バージョン互換設定まで網羅しています。",
+  plainSummary: "このページでは、書籍や文書に欠かせないリストと数式の組版設定を解説します。箇条書きや番号付きリストでは、最大5階層までの入れ子に対応し、行頭記号や番号書式、字下げ、ベースライングリッドへの揃え方を細かく調整できます。また、GFM形式のタスクリストでは、フォントに依存しない美しいチェックボックスを自動描画することも可能です。後半では、MathJaxで描画するLaTeX数式の倍率や配色、別行立て数式前後のアキ、数式番号の自動付番、書籍独自のTeXマクロ、MathMLと読み上げ式の代替テキストによる数式のアクセシビリティ、旧バージョン互換設定まで網羅しています。",
 };
 
 # 設定：リストと数式
@@ -425,6 +425,13 @@ interface MathConfig {
     counterFormat?: ResourceCounterFormat; // 'decimal'
     format?: string;             // '({n})': what the formula and \eqref print
   };
+  macros?: Record<string, string>; // The book's TeX macros: { R: '\\mathbb{R}' }
+  output?: {                 // How formulas are written in HTML and EPUB
+    html?: 'mathml+svg' | 'mathml' | 'svg'; // default 'mathml+svg'
+    epub?: 'mathml+svg' | 'mathml' | 'svg'; // default 'mathml+svg'
+  };
+  altText?: 'tex' | 'speech' | 'none'; // What names a formula; default 'tex'
+  speech?: { style?: 'clearspeak' | 'mathspeak'; locale?: string };
 }
 ```
 
@@ -497,6 +504,30 @@ interface MathConfig {
       <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
       <td><code>true</code>、<code>'&#123;n&#125;'</code>、<code>'never'</code>、<code>'decimal'</code>、<code>'(&#123;n&#125;)'</code></td>
       <td><code>\label</code>を付けた別行立て数式への自動付番を設定します（後述の<em>番号付きの数式</em>を参照）。<code>numberingTemplate</code>、<code>resetOn</code>、<code>counterFormat</code>の仕組みはリソースカウンターと共通で、<code>'&#123;h1&#125;.&#123;n&#125;'</code>と<code>resetOn: 'h1'</code>なら章ごとに(2.1)、(2.2)…、<code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code>と<code>'h2'</code>なら節ごとに付番されます。<code>format</code>は数式横と<code>\eqref</code>に出力する書式で、<code>'[&#123;n&#125;]'</code>なら[3]と表示されます。トークンにはコロンの後に書式も添えられ、付録をアルファベット振りにした場合に<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>で(A.1)のように組めます。<code>enabled: false</code>にすると数式番号を付けず、<code>\label</code>への参照はページ番号を出力します。</td>
+    </tr>
+    <tr>
+      <td><code>macros</code></td>
+      <td><code>Record&lt;string, string&gt;</code></td>
+      <td><code>&#123;&#125;</code></td>
+      <td>書籍独自のTeXコマンドで、LaTeXのプリアンブルに書く<code>\newcommand</code>に相当します。名前（バックスラッシュの有無は問いません）に置き換え内容を対応させ、<code>#1</code>…<code>#9</code>が引数を表します。数式を読み込む前に展開されるため、すべての出力（Canvas、PDF、HTML、EPUB、MathML、代替テキスト）が同じTeXを扱います。後述の<em>アクセシブルな数式</em>を参照してください。</td>
+    </tr>
+    <tr>
+      <td><code>output</code></td>
+      <td><code>&#123; html, epub &#125;</code></td>
+      <td><code>'mathml+svg'</code>、<code>'mathml+svg'</code></td>
+      <td>HTMLとEPUBの出力で数式をどう書き出すかを指定します。<code>'mathml+svg'</code>は目で読むための描画に、スクリーンリーダーや点字ディスプレイ向けのMathMLを添えます。<code>'mathml'</code>はMathMLのみです（EPUB限定で、描画はリーディングシステムが行います。HTMLは行をその描画で測っているため描画を残します）。<code>'svg'</code>は描画のみで、代替テキストで名付けます。</td>
+    </tr>
+    <tr>
+      <td><code>altText</code></td>
+      <td><code>'tex' | 'speech' | 'none'</code></td>
+      <td><code>'tex'</code></td>
+      <td>数式の描画を何で名付けるかを指定します。対象はPDFの<code>Formula</code>の<code>/Alt</code>、描画の<code>aria-label</code>、MathMLの<code>alttext</code>です。<code>'tex'</code>はTeXソース、<code>'speech'</code>は書籍の言語での読み上げ文（英語の書籍なら「a over b plus x squared」）、<code>'none'</code>は名付けません。</td>
+    </tr>
+    <tr>
+      <td><code>speech</code></td>
+      <td><code>&#123; style, locale &#125;</code></td>
+      <td><code>'clearspeak'</code>、書籍の言語</td>
+      <td><code>altText: 'speech'</code>の読み方を指定します。<code>style</code>は<code>'clearspeak'</code>（平易な言い回し。英語のみで、他の言語はMathSpeakを使います）または<code>'mathspeak'</code>、<code>locale</code>は書籍と異なる言語で読み上げる場合の言語です。</td>
     </tr>
   </tbody>
 </table>
@@ -602,5 +633,43 @@ document.body.append(renderPage(doc.pages[0], doc));
 - **読み込み失敗時のリカバリー**：MathJaxの読み込みに失敗した場合、`initMathEngine()`はrejectされますが、再度呼び出せば改めて読み込みを試みます。
 - **バンドラー・Node・CDNを問わない構成**：MathJaxは事前バンドル済みの単一モジュールとしてパッケージに同梱されており（非圧縮で約1.8MB、`initMathEngine()`実行時にのみ取得）、`import { initMathEngine } from 'https://esm.sh/postext'`のように`?bundle`フラグなしでもそのまま動作します。`mathjax-full`自体はビルド時のみの依存関係であるため、利用側にはインストールされません。MathJaxおよび同梱のmhchemパーサーはApache-2.0ライセンスで提供されており、告知とライセンス文はモジュール隣の`dist/math/THIRD_PARTY_LICENSES.txt`に収録されています。
 - **JavaScriptレルムごとに1つの共有エンジン**：エンジン本体と描画済み数式のキャッシュは、同一JavaScriptレルム内で`postext`を読み込むすべてのコード間で共有されます（[1つのページで共有されるグローバルな状態](/ja/docs/configuration-programmatic-usage#1つのページで共有されるグローバルな状態)を参照）。
+
+### アクセシブルな数式
+
+数式はベクターのパスとして描かれるため、スクリーンリーダーでは読み取れません。Postextは出力ごとに、各数式に読み取れる情報を添えます。
+
+- **PDF**：タグ付きPDF（既定、`accessible: true`）では各数式を`Formula`要素で囲み、その`/Alt`にTeXソースを、`altText: 'speech'`なら読み上げ文を入れます。
+- **HTMLとEPUB**：既定の`output: 'mathml+svg'`では、描画を支援技術から隠し、その隣に視覚的に隠したMathMLを書き出します。スクリーンリーダーはこれを読み上げ、点字ディスプレイはNemethまたはUEBで表示し、読者は数式の構造を順にたどれます。このMathMLはMathML Core（Chrome、Firefox、Safariが描画する範囲）に収まり、TeXを`application/x-tex`の注釈として保持します。EPUBパッケージはアクセシビリティ機能`MathML`と`latex`を宣言し、数式を読み上げ文で名付ける場合や描画のみを出力する場合は`describedMath`も宣言します。
+- **代替テキスト**：`altText: 'speech'`は13言語（英語、スペイン語、カタルーニャ語、フランス語、ドイツ語、イタリア語、デンマーク語、ノルウェー語のブークモールとニーノシュク、スウェーデン語、アフリカーンス語、ヒンディー語、韓国語）で数式を読み上げ文で名付けます。それ以外の言語ではTeXのまま残し、警告で知らせます。
+
+```ts
+math: {
+  macros: {
+    R: '\\mathbb{R}',
+    norm: '\\left\\lVert #1\\right\\rVert', // \norm{v}
+  },
+  output: { epub: 'mathml' },   // reading systems draw the MathML
+  altText: 'speech',            // \frac{a}{b}+x^2: "a over b plus x squared"
+  speech: { style: 'clearspeak' },
+}
+```
+
+マクロの引数はTeXと同じく、波括弧で囲んだグループか直後の1トークンです（`\pair a{b+c}`）。マクロの中で別のマクロを使えます。自分自身を呼ぶマクロは16回展開した時点で止まります。
+
+読み上げエンジン（MathJaxが使うSpeech Rule Engine、約1MB）は、書籍が読み上げ式の代替テキストを求めたときだけ読み込まれます。`renderToPdf`と`renderToEpub`は自分でこれを起動します。ページ上では、HTMLを描画する前に呼び出してください。
+
+```ts
+import { initMathEngine, initMathSpeech, mathSpeech, mathBraille, texToMathML } from 'postext';
+
+await initMathEngine();
+await initMathSpeech('es');                 // false when the language is not spoken
+mathSpeech('\\frac{a}{b}', false, 'es');     // "empezar fracción a entre b finalizar fracción"
+await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three braille cells
+texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
+```
+
+ブラウザーでは、各言語の規則をesm.shのCDNから読み込みます。
+
+コンテンツ警告は、読者に完全には伝わらない数式をTeXごとに1回報告します。`macroUnknown`（MathJaxにも`math.macros`にもないコマンド。赤で印字されます）、`mathmlUnsupported`（`\enclose`などMathML Coreの範囲外のMathML。一部のリーディングシステムは読み飛ばします）、`speechUnavailable`（エンジンが読み上げに対応していない言語で読み上げ式の代替テキストを求めた場合）の3種類です。
 
 原稿側のMarkdown記法（インラインの`$...$`、別行立ての`$$...$$`、ドル記号そのもののエスケープ）については、[文書形式](/ja/docs/document-format-inline#数式)をご覧ください。

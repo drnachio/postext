@@ -81,6 +81,8 @@ export type LayoutWarning =
    *  and `textTooSmall` (words under `diagrams.print.minTextSize`,
    *  `sizePt`). Found by the layout. */
   | { kind: 'diagram'; resourceId: string; problem: DiagramProblem; name?: string; line?: number; text?: string; scale?: number; sizePt?: number }
+  /** `math` (#1959): `macroUnknown`, `mathmlUnsupported` or `speechUnavailable`; `text` the formula's TeX. */
+  | { kind: 'math'; problem: 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable'; name?: string; text?: string }
   /** `emptyCaption` (#1151): a resource of a type with a caption prefix
    *  whose own caption is empty, so its caption line prints the label and
    *  number alone ("Figure 1.2."). Often meant (a numbered plate), often a

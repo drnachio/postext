@@ -1,6 +1,7 @@
 // Measuring the short texts of a resource (captions, notes, cells): maths
 // spans, cell paragraphs and item markers, the measurement cache of the
 // call, justified snippet lines (#1276: split out of resourceLayout.ts).
+import { expandMathMacros } from '../../../math/macros.js';
 import type { InlineSpan } from '../../../parse/index.js';
 import type { ResolvedMathConfig, TextAlign } from '../../../types.js';
 import { type ResolvedConfig, type VDTLine, createBoundingBox } from '../../../vdt.js';
@@ -52,7 +53,7 @@ export function snippetMathSpans(spans: InlineSpan[], fontPx: number, lineHeight
   return spans.map((s) => {
     if (!s.math) return s;
     if (!math.enabled) return { text: `$${s.math.tex}$`, bold: s.bold, italic: s.italic };
-    return { ...s, mathRender: renderMath(s.math.tex, false, fontPx * math.fontSizeScale, { lineBoxPx: lineHeightPx, ...(math.color ? { color: math.color.hex } : {}) }) };
+    return { ...s, mathRender: renderMath(expandMathMacros(s.math.tex, math.macros), false, fontPx * math.fontSizeScale, { lineBoxPx: lineHeightPx, ...(math.color ? { color: math.color.hex } : {}) }) };
   });
 }
 
