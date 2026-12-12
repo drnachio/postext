@@ -532,10 +532,11 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
         .replace('__chars__', String(payload.chars))
         .replace('__sample__', payload.sample)}`;
     }
-    case 'unsupportedHyphenationLocale':
-      return labels.warningsUnsupportedHyphenationLocaleDetail
+    case 'hyphenationFallback':
+      return labels.warningsHyphenationFallbackDetail
         .replace('__locale__', payload.locale)
-        .replace('__locales__', HYPHENATION_LOCALES.join(', '));
+        .replace('__locales__', HYPHENATION_LOCALES.join(', '))
+        .replace('__used__', payload.used);
     case 'missingGlyph': {
       // The first few, then how many more: `a b c … +38`.
       const shown = payload.characters.slice(0, LISTED_GLYPHS).join(' ');

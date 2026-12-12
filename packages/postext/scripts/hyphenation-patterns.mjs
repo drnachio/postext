@@ -1,35 +1,64 @@
 /**
- * Writes src/hyphenation/patterns/<id>.ts from the TeX pattern files of the
- * hyph-utf8 package (https://github.com/hyphenation/tex-hyphen), for the
- * languages hypher's own packages do not carry or carry under another
- * licence (#1747):
+ * Writes src/hyphenation/patterns/<id>.ts (the Cyrillic languages, #1747)
+ * and src/hyphenation/patterns/latin/<id>.ts (the Latin-script languages,
+ * #1965) from the TeX pattern files of the hyph-utf8 package
+ * (https://github.com/hyphenation/tex-hyphen), for the languages hypher's
+ * own packages do not carry or carry under another licence:
  *
- *   node scripts/hyphenation-patterns.mjs <folder with hyph-ru.tex, hyph-uk.tex…>
+ *   node scripts/hyphenation-patterns.mjs <folder with hyph-ru.tex, hyph-pl.tex…>
  *
- * The pattern file's own notice is kept at the head of the module. The
- * patterns that hold a hyphen (TeX's way to keep a compound from breaking
- * after it) are left out: the engine divides the parts of a compound one by
- * one. Nothing else changes: the modules hold the same patterns, packed as
- * hypher reads them (by length, `_` for a word's edge).
+ * Only files that grant a permissive licence ship (MIT, LPPL, the Unlicense,
+ * public domain, or a plain "may be freely distributed" notice). Left out,
+ * as their own headers read (#1965):
+ *
+ *   hyph-cs.tex   Czech       GPL 2 or later only
+ *   hyph-hu.tex   Hungarian   MPL 1.1, GPL 2 or LGPL 2.1
+ *   hyph-lv.tex   Latvian     LGPL or GPL
+ *   hyph-ro.tex   Romanian    no licence at all ("text: [None]")
+ *
+ * The pattern file's own notice is kept at the head of the module, and the
+ * least letters before and after a break are the file's own
+ * (`hyphenmins: typesetting`). The patterns that hold a hyphen (TeX's way
+ * to keep a compound from breaking after it) are left out: the engine
+ * divides the parts of a compound one by one. A file that loads another
+ * (`\input hyph-no.tex`, Bokmål and Nynorsk) imports that file's module and
+ * adds its own exceptions. Nothing else changes: the modules hold the same
+ * patterns, packed as hypher reads them (by length, `_` for a word's edge).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
-const FILES = { ru: 'hyph-ru', uk: 'hyph-uk', be: 'hyph-be', bg: 'hyph-bg', sr: 'hyph-sh-cyrl', mn: 'hyph-mn-cyrl' };
+/** Module id → [TeX file, folder under patterns/]. */
+const FILES = {
+  ru: ['hyph-ru', '.'], uk: ['hyph-uk', '.'], be: ['hyph-be', '.'], bg: ['hyph-bg', '.'], sr: ['hyph-sh-cyrl', '.'], mn: ['hyph-mn-cyrl', '.'],
+  af: ['hyph-af', 'latin'], cy: ['hyph-cy', 'latin'], da: ['hyph-da', 'latin'], enGb: ['hyph-en-gb', 'latin'],
+  et: ['hyph-et', 'latin'], eu: ['hyph-eu', 'latin'], fi: ['hyph-fi', 'latin'], ga: ['hyph-ga', 'latin'],
+  gl: ['hyph-gl', 'latin'], hr: ['hyph-hr', 'latin'], is: ['hyph-is', 'latin'], la: ['hyph-la', 'latin'],
+  lt: ['hyph-lt', 'latin'], no: ['hyph-no', 'latin'], nb: ['hyph-nb', 'latin'], nn: ['hyph-nn', 'latin'],
+  pl: ['hyph-pl', 'latin'], sk: ['hyph-sk', 'latin'], sl: ['hyph-sl', 'latin'], srLatn: ['hyph-sh-latn', 'latin'],
+  sv: ['hyph-sv', 'latin'], tr: ['hyph-tr', 'latin'],
+};
 const from = process.argv[2];
-const out = path.resolve(import.meta.dirname, '../src/hyphenation/patterns');
-fs.mkdirSync(out, { recursive: true });
+const root = path.resolve(import.meta.dirname, '../src/hyphenation/patterns');
+const only = process.argv.slice(3);
 
-for (const [id, file] of Object.entries(FILES)) {
-  const tex = fs.readFileSync(path.join(from, `${file}.tex`), 'utf8');
+for (const [id, [file, dir]] of Object.entries(FILES)) {
+  if (only.length && !only.includes(id)) continue;
+  const texPath = path.join(from, `${file}.tex`);
+  if (!fs.existsSync(texPath)) continue;
+  const tex = fs.readFileSync(texPath, 'utf8');
   const notice = [];
   for (const line of tex.split('\n')) {
     if (!line.startsWith('%')) break;
     if (/^% =====/.test(line) || /^% texlive:/.test(line)) break;
     notice.push(line.replace(/^% ?/, '').trimEnd());
   }
+  const header = notice.join('\n');
+  const mins = header.match(/typesetting:\s*\n\s*left:\s*(\d+)[^\n]*\n\s*right:\s*(\d+)/);
+  const [leftmin, rightmin] = mins ? [Number(mins[1]), Number(mins[2])] : [2, 2];
   const body = tex.replace(/%.*$/gm, '');
   const group = (name) => (body.match(new RegExp(`\\\\${name}\\s*\\{([^}]*)\\}`))?.[1] ?? '').split(/\s+/).filter(Boolean);
+  const base = body.match(/\\input\s+hyph-([a-z-]+)\.tex/)?.[1];
   const sizes = new Map();
   for (const p of group('patterns')) {
     if (p.includes('-')) continue;
@@ -39,26 +68,47 @@ for (const [id, file] of Object.entries(FILES)) {
     sizes.get(packed.length).add(packed);
   }
   const exceptions = group('hyphenation').map((w) => w.replaceAll('-', '‧'));
-  const lines = [
+  const head = [
     '/*',
     ...notice.map((l) => (` * ${l}`).trimEnd()),
     ' *',
     ` * Converted from ${file}.tex by scripts/hyphenation-patterns.mjs; not to be edited by hand.`,
     ' */',
-    "import type { HyphenationLanguage } from 'hypher';",
-    '',
-    'const language: HyphenationLanguage = {',
-    '  leftmin: 2,',
-    '  rightmin: 2,',
-    '  patterns: {',
-    ...[...sizes.keys()].sort((a, b) => a - b).map((n) => `    ${n}: ${JSON.stringify([...sizes.get(n)].join(''))},`),
-    '  },',
-    ...(exceptions.length ? [`  exceptions: ${JSON.stringify(exceptions.join(', '))},`] : []),
-    '};',
-    '',
-    'export default language;',
-    '',
   ];
+  const lines = base
+    ? [
+      ...head,
+      "import type { HyphenationLanguage } from 'hypher';",
+      `import patterns from './${base}.js';`,
+      '',
+      'const language: HyphenationLanguage = {',
+      '  ...patterns,',
+      `  leftmin: ${leftmin},`,
+      `  rightmin: ${rightmin},`,
+      ...(exceptions.length ? [`  exceptions: [patterns.exceptions, ${JSON.stringify(exceptions.join(', '))}].filter(Boolean).join(', '),`] : []),
+      '};',
+      '',
+      'export default language;',
+      '',
+    ]
+    : [
+      ...head,
+      "import type { HyphenationLanguage } from 'hypher';",
+      '',
+      'const language: HyphenationLanguage = {',
+      `  leftmin: ${leftmin},`,
+      `  rightmin: ${rightmin},`,
+      '  patterns: {',
+      ...[...sizes.keys()].sort((a, b) => a - b).map((n) => `    ${n}: ${JSON.stringify([...sizes.get(n)].join(''))},`),
+      '  },',
+      ...(exceptions.length ? [`  exceptions: ${JSON.stringify(exceptions.join(', '))},`] : []),
+      '};',
+      '',
+      'export default language;',
+      '',
+    ];
+  const out = path.join(root, dir);
+  fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, `${id}.ts`), lines.join('\n'));
-  console.log(id, [...sizes.values()].reduce((a, s) => a + s.size, 0), 'patterns', exceptions.length, 'exceptions');
+  console.log(id, `${leftmin}/${rightmin}`, [...sizes.values()].reduce((a, s) => a + s.size, 0), 'patterns', exceptions.length, 'exceptions');
 }

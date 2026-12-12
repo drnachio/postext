@@ -7,18 +7,20 @@
 import type { ContentBlock } from '../../../parse/index.js';
 import type { VDTLine } from '../../../vdt.js';
 import { withHyphenationLanguage } from '../../../hyphenation/hyphenate.js';
-import { cyrillicLanguageOf, shapingTagOf } from '../../../hyphenation/locale.js';
+import { shapingTagOf } from '../../../hyphenation/locale.js';
+import { wordTieLanguageOf } from '../../../knuthPlass/wordTies.js';
 import { getMeasureLanguage, withMeasureLanguage } from '../../../measure/canvas.js';
 import type { BlockMeasureContext, MeasuredContentBlock } from './types.js';
 
 const passageCtxs = new WeakMap<BlockMeasureContext, Map<string, BlockMeasureContext>>();
 
 /** `ctx` with the word ties of language `lang`: those of the document's
- *  setting, kept together in a passage in Cyrillic of a document whose own
- *  language ties nothing. `ctx` itself when nothing changes. */
+ *  setting, kept together in a passage in a language that ties words
+ *  (Cyrillic, Polish, Czech…) of a document whose own language ties
+ *  nothing. `ctx` itself when nothing changes. */
 function withPassageTies(ctx: BlockMeasureContext, lang: string): BlockMeasureContext {
   const body = ctx.resolved.bodyText;
-  const language = cyrillicLanguageOf(lang);
+  const language = wordTieLanguageOf(lang);
   if (language === body.wordTieLanguage) return ctx;
   let byLanguage = passageCtxs.get(ctx);
   if (!byLanguage) passageCtxs.set(ctx, byLanguage = new Map());

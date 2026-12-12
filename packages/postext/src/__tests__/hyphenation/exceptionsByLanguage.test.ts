@@ -27,9 +27,9 @@ describe('hyphenation.exceptionsByLanguage', () => {
   });
 
   it('keeps no list for a language with no patterns of its own, which would reach English text', () => {
-    const resolved = resolveAllConfig({ bodyText: { hyphenation: { exceptionsByLanguage: { sv: ['ord'], ja: ['Tokyo'], en: ['Alice'] } } } } as PostextConfig);
+    const resolved = resolveAllConfig({ bodyText: { hyphenation: { exceptionsByLanguage: { cs: ['slo-vo'], ja: ['Tokyo'], en: ['Alice'] } } } } as PostextConfig);
     expect(resolved.bodyText.hyphenation.exceptionsByLanguage).toEqual({ 'en-us': ['Alice'] });
-    expect(resolveAllConfig({ bodyText: { hyphenation: { exceptionsByLanguage: { sv: ['ord'] } } } } as PostextConfig).bodyText.hyphenation.exceptionsByLanguage).toBeUndefined();
+    expect(resolveAllConfig({ bodyText: { hyphenation: { exceptionsByLanguage: { cs: ['slo-vo'] } } } } as PostextConfig).bodyText.hyphenation.exceptionsByLanguage).toBeUndefined();
   });
 
   it('takes language tags from a host that sets the rules itself', () => {

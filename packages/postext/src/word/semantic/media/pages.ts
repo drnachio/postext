@@ -34,6 +34,8 @@ import { pageOpener, pageTint } from './pageOpener.js';
 import { groundParagraph } from '../design/ground.js';
 import { pageGeometry } from '../sections.js';
 import { frameBoxStyle, numberTemplateHeading, overFrame, ruledLines, templateOf } from './frames.js';
+import { LATIN_PAGE_WORDS } from '../../../defaults/text/latinLanguageWords.js';
+import { stringsKeyOf } from '../../../hyphenation/locale.js';
 
 export type PageKind = 'composedPage' | 'comicPage' | 'strip';
 
@@ -63,12 +65,13 @@ const WORDS: Record<string, PageWords> = {
   zh: { composedPage: '版式页', comicPage: '漫画页', strip: '条漫', see: '见 PDF' },
   ja: { composedPage: '組版ページ', comicPage: 'マンガのページ', strip: 'コマ漫画', see: 'PDF を参照' },
   ar: { composedPage: 'صفحة مركّبة', comicPage: 'صفحة قصص مصوّرة', strip: 'شريط مصوّر', see: 'انظر ملف PDF' },
+  ...LATIN_PAGE_WORDS,
 };
 
 /** The placeholder's words in the book's language (English for one the
  *  table lacks). */
 export function pageWords(locale: string | undefined): PageWords {
-  return WORDS[(locale ?? 'en').toLowerCase().split(/[-_]/)[0]!] ?? WORDS.en!;
+  return WORDS[stringsKeyOf(locale ?? 'en')] ?? WORDS[(locale ?? 'en').toLowerCase().split(/[-_]/)[0]!] ?? WORDS.en!;
 }
 
 /** The kind of page a block opens, if it is one. */

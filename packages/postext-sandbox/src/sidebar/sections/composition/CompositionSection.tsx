@@ -5,7 +5,8 @@
 // applies them apart from the type (the `composition` part). Word division
 // (the letters a hyphen leaves, capitalised words, a hyphen at a column's
 // foot), the hyphens of a paragraph (how dear each one is, ladders, the
-// last word) and the line edges (stacks, citations and signs). At the top,
+// last word), the line edges (stacks, citations and signs) and the
+// quotation marks (#1965). At the top,
 // the convention of the book's language, offered and never set.
 
 import { memo } from 'react';
@@ -20,6 +21,7 @@ import { HyphenationLimitsFields, HyphenDistributionFields } from './HyphenRules
 import { StacksSubsection } from './StacksSubsection.js';
 import { SpaceBreaksSubsection } from './SpaceBreaksSubsection.js';
 import { CompositionHint } from './CompositionHint.js';
+import { QuotesField } from './QuotesField.js';
 import { holdsComposition, withoutComposition } from './compositionSlots.js';
 
 export const CompositionSection = memo(function CompositionSection() {
@@ -44,7 +46,7 @@ export const CompositionSection = memo(function CompositionSection() {
     { value: 'warn', label: labels.compositionRuleWarn },
     { value: 'avoid', label: labels.compositionRuleAvoid },
   ];
-  const reset = () => dispatch({ type: 'UPDATE_CONFIG', payload: { bodyText: withoutComposition(raw) } });
+  const reset = () => dispatch({ type: 'UPDATE_CONFIG', payload: { bodyText: withoutComposition(raw), typography: undefined } });
 
   return (
     <CollapsibleSection
@@ -68,6 +70,9 @@ export const CompositionSection = memo(function CompositionSection() {
       <FieldGroup title={labels.compositionGroupLineEdges}>
         <StacksSubsection bodyText={bodyText} options={ruleOptions} updateBodyText={updateBodyText} resetField={resetField} labels={labels} />
         <SpaceBreaksSubsection bodyText={bodyText} options={ruleOptions} updateBodyText={updateBodyText} resetField={resetField} labels={labels} />
+      </FieldGroup>
+      <FieldGroup title={labels.compositionGroupQuotes}>
+        <QuotesField language={effectiveDocumentLocale} />
       </FieldGroup>
     </CollapsibleSection>
   );

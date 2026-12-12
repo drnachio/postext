@@ -295,6 +295,7 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'cjkLooseLine':
       text = `The justified line "${w.text}" needs more space between its characters than the cap allows — it is set short of the measure`;
       break;
+    case 'hyphenationFallback': text = `No hyphenation patterns ship for "${w.locale}" — its text is hyphenated with the ${w.used} ones; switch hyphenation off to keep its words whole`; break;
     case 'raggedLine':
       text = `The justified line "${w.text.trim()}" would need its word spaces at ${Math.round(w.ratio * 10) / 10}× their width: it is set ragged`;
       break;

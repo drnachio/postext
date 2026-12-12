@@ -19,6 +19,7 @@ import type { CustomFontFamily } from './text/fonts.js';
 import type { FootnotesConfig } from './structure/footnotes.js';
 import type { LinksConfig } from './structure/links.js';
 import type { MarkdownConfig } from './structure/markdown.js';
+import type { TypographyConfig } from './text/typography.js';
 import type { ConditionsConfig, VariablesConfig } from './structure/conditions.js';
 import type { GlossaryConfig } from './structure/glossary.js';
 import type { HeaderFooterSlot } from './structure/headerFooter.js';
@@ -126,6 +127,9 @@ export interface PostextConfig {
    *  turned into resources, section breaks and links, or Postext's own
    *  Markdown alone. */
   markdown?: MarkdownConfig;
+  /** Typographic conventions applied to the text as it is read (#1965):
+   *  the quotation marks straight quotes become (`quotes`). */
+  typography?: TypographyConfig;
   /** The versions of the book (#1960): the axes its text varies on
    *  (audience, region, product…), named variants, the active one and the
    *  run's output. The Markdown marks content with `:::when{…}`,

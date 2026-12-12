@@ -23,17 +23,17 @@ describe('exceptionListLanguages', () => {
   });
 
   it('offers the languages the passages of the text name (#1547)', () => {
-    const markdown = ':::paragraphs{dir=ltr lang=fr}\nTexte.\n:::\n\nUn :ltr[word]{lang="en-GB"} y :::verse{lang=sv}';
-    expect(passageLanguages(markdown)).toEqual(['fr', 'en-GB', 'sv']);
+    const markdown = ':::paragraphs{dir=ltr lang=fr}\nTexte.\n:::\n\nUn :ltr[word]{lang="en-GB"} y :::verse{lang=cs}';
+    expect(passageLanguages(markdown)).toEqual(['fr', 'en-GB', 'cs']);
     expect(exceptionListLanguages({ layer: null, documentTag: 'es', chapterStyles: undefined, stored: undefined, passages: passageLanguages(markdown) })).toEqual(['es', 'fr', 'en-GB']);
   });
 
   it('offers a list already written, and never a language without patterns', () => {
-    expect(exceptionListLanguages({ layer: null, documentTag: 'es', chapterStyles: undefined, stored: { es: ['ca-mi-no'], sv: ['x'] } })).toEqual(['es']);
+    expect(exceptionListLanguages({ layer: null, documentTag: 'es', chapterStyles: undefined, stored: { es: ['ca-mi-no'], cs: ['x'] } })).toEqual(['es']);
   });
 
   it('offers every edition with patterns of its own in the scope of all languages, one tag per dictionary', () => {
-    expect(exceptionListLanguages({ layer: layer('all', 'es', ['es', 'en', 'en-GB', 'ar']), documentTag: 'es', chapterStyles: undefined, stored: undefined })).toEqual(['es', 'en']);
+    expect(exceptionListLanguages({ layer: layer('all', 'es', ['es', 'en', 'en-US', 'en-GB', 'ar']), documentTag: 'es', chapterStyles: undefined, stored: undefined })).toEqual(['es', 'en', 'en-GB']);
   });
 
   it('in one edition\'s scope offers its own language only once it has a list', () => {

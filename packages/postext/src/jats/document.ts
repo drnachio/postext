@@ -59,7 +59,7 @@ export async function jatsDocument(options: JatsDocumentOptions): Promise<JatsRe
   const warn = warner(warnings);
   const book = resolveAllConfig(options.config);
   const code = resolvedCodeStyle(book);
-  const parsed: ParsedChapter[] = options.chapters.map((c) => parseChapter(c, { fences: code.blocks, indentedCode: code.indentedCode, ...(book.bodyText.plusUnderline ? { plusUnderline: true } : {}) }));
+  const parsed: ParsedChapter[] = options.chapters.map((c) => parseChapter(c, { fences: code.blocks, indentedCode: code.indentedCode, ...(book.bodyText.plusUnderline ? { plusUnderline: true } : {}), ...(book.typography ? { quotes: book.typography.quotes } : {}) }));
   const resources = options.resources ?? [];
 
   // The article's metadata: its `article` front matter, else what the

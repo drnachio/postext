@@ -26,6 +26,9 @@ import { fallbackFamily, extraWarnings, warningSince, laterRelease, variableFami
  * `sandbox.chapters` yet is compared on its page total, and its warnings
  * are notes: there is nothing recorded to read them against.
  */
+/** Warnings that read the lines a paragraph was set in. */
+const LINE_WARNINGS = new Set(["raggedLine", "looseLine", "stack"]);
+
 export function compareEdition(
   expected: SandboxExpected,
   run: SandboxRun,
@@ -65,6 +68,13 @@ export function compareEdition(
     const since = warningSince(warning);
     if (since && laterRelease(since, expected.engine)) {
       add("warn", `the Sandbox raises ${warning}, a warning postext ${since} added after the recipe's ${expected.engine}: capture again on ${since} or later`);
+      continue;
+    }
+    // On another engine than the recipe's, lines may move (a new pattern
+    // set, a new break rule), and with them the warnings that read lines:
+    // those are warnings to capture again, as moved lines are.
+    if (!sameEngine && LINE_WARNINGS.has(warning.split(" ", 1)[0]!)) {
+      add("warn", `the Sandbox raises ${warning} on another engine than the recipe's ${expected.engine}: lines moved, capture again on the new release`);
       continue;
     }
     add("fail", `the Sandbox raises a warning the pen does not: ${warning}${faces(warning)}`);

@@ -64,15 +64,39 @@ export type HyphenationLocale =
   | 'tt'
   | 'ba'
   | 'tg'
-  | 'mn';
+  | 'mn'
+  | 'en-gb'
+  | 'pl'
+  | 'sk'
+  | 'sv'
+  | 'da'
+  | 'nb'
+  | 'nn'
+  | 'fi'
+  | 'is'
+  | 'et'
+  | 'lt'
+  | 'hr'
+  | 'sl'
+  | 'sr-latn'
+  | 'tr'
+  | 'cy'
+  | 'ga'
+  | 'eu'
+  | 'gl'
+  | 'af'
+  | 'la';
 
 /**
  * A BCP 47 language tag: one of the bundled {@link HyphenationLocale} ids,
- * or any other tag (`'es-ES'`, `'pt-BR'`, `'en-GB'`, `'sv'`). Hyphenation
- * ignores the region, script and variant subtags (`'es-ES'` hyphenates with
- * the `'es'` patterns, every English tag with `'en-us'`); a language with no
- * bundled patterns hyphenates with `'en-us'` and the engine warns once on the
- * console. The tag itself is kept as the PDF's document language.
+ * or any other tag (`'es-ES'`, `'pt-BR'`, `'en-GB'`, `'sr-Latn'`). Hyphenation
+ * ignores the region and variant subtags (`'es-ES'` hyphenates with the
+ * `'es'` patterns), except English, where `'en-GB'` takes the British
+ * patterns and every other English tag `'en-us'`; the script decides for a
+ * language written in two (`'sr'` Cyrillic, `'sr-Latn'` Latin). A language
+ * with no bundled patterns hyphenates with `'en-us'`, and the document
+ * carries a `hyphenationFallback` warning. The tag itself is kept as the
+ * PDF's document language.
  */
 export type LocaleTag = HyphenationLocale | (string & {});
 

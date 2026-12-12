@@ -69,6 +69,7 @@ import { forgetFlowColorValues } from './sections/partPalette.js';
 import { createBoundingBox, type BoundingBox, type ResolvedConfig } from '../vdt.js';
 import { normalizeFrameLooks, resolveLabelStyles, stripPageTemplatesDefaults } from '../composed/templates.js';
 import type { FrameLookEntry } from '../composed/types.js';
+import { resolveTypographyConfig } from '../defaults/text/typography.js';
 
 // Resolved configs are never mutated (derived variants spread them), so
 // one resolution per config object serves every pass of a build and every
@@ -228,6 +229,8 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     ...(config?.diagrams || config?.diagramThemes?.length ? { diagrams: resolveDiagramsConfig(config.diagrams, config.diagramThemes) } : {}),
     ...(hasConditions(config?.conditions, config?.variables) ? { conditions: resolveConditionsConfig(config?.conditions, config?.variables, config?.locale) } : {}),
     ...(config?.glossary ? { glossary: resolveGlossaryConfig(config.glossary) } : {}),
+    // Only a config whose quotes change carries them (#1965).
+    ...withTypography(resolveTypographyConfig(config?.typography, documentLocale)),
     cjk: resolveCjkConfig(config?.cjk, documentLocale),
     ...(config?.locale ? { locale: config.locale } : {}),
     // Only a right-to-left document carries it: a left-to-right one
@@ -517,4 +520,9 @@ export function hasFloatSideColumn(resolved: ResolvedConfig): boolean {
  *  binds the 3D book. */
 function withFolio(folio: PostextConfig['folio'], sizePreset: Parameters<typeof resolveFolioConfig>[1]): { folio?: ReturnType<typeof resolveFolioConfig> } {
   return folio ? { folio: resolveFolioConfig(folio, sizePreset) } : {};
+}
+
+/** `{ typography }` when there is one to carry. */
+function withTypography(typography: ResolvedConfig['typography']): Pick<ResolvedConfig, 'typography'> {
+  return typography ? { typography } : {};
 }

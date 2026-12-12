@@ -71,8 +71,8 @@ export type { CjkComposition, PunctuationSide } from './measure/index.js';
 export type { BreakTrace, LineInsetStep, LineWidthStep, MeasuredBlock, MeasureBlockOptions, MeasurementCache } from './measure/index.js';
 export { hyphenateText, hyphenateByDictionary, setHyphenationLocale, setHyphenationRules, normalizeHyphenationExceptions, normalizeExceptionsByLanguage, HYPHENATION_LOCALES, matchHyphenationLocale, setHyphenationLimits, hyphenationLanguageLimits, ALL_LANGUAGES_KEY, parseHyphenationExceptionsFile, formatHyphenationExceptionsFile, mergeHyphenationExceptions, mergeHyphenationExceptionsFile, hyphenationExceptionsFor, withHyphenationExceptions } from './hyphenation/hyphenate.js';
 export type { HyphenationRules, HyphenationExceptionsFile, HyphenationExceptionsMerge, HyphenationExceptionsFileMerge } from './hyphenation/hyphenate.js';
-export { DOCUMENT_LANGUAGES, isCjkLanguage, isJapaneseLanguage, isUnhyphenatedLanguage, localeScript, chineseScriptOf, cjkRegionOf, stringsKeyOf, sameContentLocale, matchContentLocale, canonicalLocaleTag, renderLangOf, documentLanguageOf, shapingLanguageOf, shapingTagOf, stringsFor, directionOf, comicsLocaleDirection, defaultNumeralsFor } from './hyphenation/locale.js';
-export type { DocumentLanguage } from './hyphenation/locale.js';
+export { DOCUMENT_LANGUAGES, isCjkLanguage, isJapaneseLanguage, isUnhyphenatedLanguage, localeScript, chineseScriptOf, cjkRegionOf, stringsKeyOf, sameContentLocale, matchContentLocale, canonicalLocaleTag, hyphenationFallbackOf, renderLangOf, documentLanguageOf, shapingLanguageOf, shapingTagOf, stringsFor, directionOf, comicsLocaleDirection, defaultNumeralsFor } from './hyphenation/locale.js';
+export type { DocumentLanguage } from './hyphenation/locale.js'; export { QUOTE_PAIRS, quotePairsFor, resolveTypographyConfig } from './defaults/text/typography.js';
 export { parseMarkdown } from './parse/index.js';
 export { gfmContent, withGfmResources, imageResourceFor, normalizeGfm, type NormalizedGfm, UNNUMBERED_RESOURCE_TYPE_ID } from './pipeline/resources/gfm.js';
 export { addRow, addColumn, removeRow, removeColumn, mergeCells, unmergeCell, setCellContent, setCellImage, setCellBackground, setAlignment, parseTSV, tableGridIssues, transposeTable } from './table/index.js';
@@ -439,7 +439,7 @@ export type {
   CrossRefsConfig,
   ResolvedCrossRefsConfig,
   CitationsConfig,
-  ResolvedCitationsConfig, LinksConfig, ResolvedLinksConfig, MarkdownConfig, MarkdownCompat, ConditionsConfig, ConditionAxisConfig, ConditionValues, ConditionOutput, VariablesConfig, VariableByAxis, ResolvedConditionsConfig, GlossaryConfig, GlossaryEntry, GlossaryEntryKind, GlossaryFirstUseConfig, GlossaryFirstUseForm, GlossaryListConfig, ResolvedGlossaryConfig, GlossaryCarry, SectionBreakConfig, SectionBreakDesign, ResolvedSectionBreakConfig, LinkPrintMode, LinkNoteContent, LinkQrConfig, ResolvedLinkQrConfig, LinkStyleConfig, ResolvedLinkStyleConfig, LinkStyleOutput, LinkUnderline,
+  ResolvedCitationsConfig, LinksConfig, ResolvedLinksConfig, MarkdownConfig, MarkdownCompat, TypographyConfig, QuotesSetting, QuotePairsConfig, QuoteSpacing, ResolvedQuotePairs, ResolvedTypographyConfig, ConditionsConfig, ConditionAxisConfig, ConditionValues, ConditionOutput, VariablesConfig, VariableByAxis, ResolvedConditionsConfig, GlossaryConfig, GlossaryEntry, GlossaryEntryKind, GlossaryFirstUseConfig, GlossaryFirstUseForm, GlossaryListConfig, ResolvedGlossaryConfig, GlossaryCarry, SectionBreakConfig, SectionBreakDesign, ResolvedSectionBreakConfig, LinkPrintMode, LinkNoteContent, LinkQrConfig, ResolvedLinkQrConfig, LinkStyleConfig, ResolvedLinkStyleConfig, LinkStyleOutput, LinkUnderline,
   CjkConfig,
   CjkRegion,
   CjkLineBreak,

@@ -44,6 +44,7 @@ import { chapterRuns, mergeRunDocuments, nextRunContinuation, runSource, type Ch
 import { continuationAfter } from '../continuation.js';
 import { perfLap } from '../../util/perfTap.js';
 import { gfmContent } from '../resources/gfmResources.js';
+import { hyphenationFallbackWarnings } from '../contentWarnings/hyphenationWarnings.js';
 import { abandonLayoutTapes, beginLayoutTapes, forgetLayoutTapes, noteTapedPages, retryLayoutTapes, tapesRest } from './passReuse.js';
 import { afterMarks, beforeMarks, PageWithoutMarks, settleMoves } from './passMade.js';
 
@@ -233,6 +234,8 @@ function* buildDocumentSteps(
     loose.push(...afterTextWarnings(doc), ...(unplacedByDoc.get(doc) ?? []));
     // Design texts cut to fit their width (#628).
     loose.push(...designTruncationWarnings(doc));
+    // Languages hyphenated with another's patterns (#1965).
+    loose.push(...hyphenationFallbackWarnings(runs && runs.length > 1 ? runs.map((r) => chapterConfig(book!, r.style)) : [config]));
     // Figure labels at anchors their picture lacks, anchors left without a
     // word in this locale (#860).
     loose.push(...figureLabelWarnings(doc, (b) => (b.sourceStart !== undefined && b.sourceEnd !== undefined ? { start: b.sourceStart, end: b.sourceEnd } : undefined)));

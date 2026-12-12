@@ -53,6 +53,12 @@ describe("compareEdition (#736)", () => {
     expect(compareEdition(pinned, got, options)[0]).toMatchObject({ severity: "fail" });
   });
 
+  it("warns, not fails, on a line warning on another engine than the recipe's, where lines may move (#1965)", () => {
+    const got = run({ chapters: [{ pages: 2, hash: "aaaa", warnings: ["raggedLine Night began to cast", "stack his"] }] });
+    expect(compareEdition(expected(), got, { ...options, sameEngine: false }).map((f) => f.severity)).toEqual(["warn", "warn"]);
+    expect(compareEdition(expected(), got, options).map((f) => f.severity)).toEqual(["fail", "fail"]);
+  });
+
   it("reads a new reason of an older kind by its kind and reason (#883)", () => {
     expect(warningSince("textWrap pear noContour")).toBe("1.36.0");
     expect(warningSince("textWrap pear tooNarrow")).toBeUndefined();

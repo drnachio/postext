@@ -1,8 +1,9 @@
-// The dash that opens a line of dialogue in a language written in Cyrillic
-// (#1747): its space keeps its own width on a justified line, so the dashes
-// of a conversation and the words after them stand in one column. The
-// space becomes a no-break one, so no line ends on the dash either; one
-// character for one, so spans and source map hold.
+// The dash that opens a line of dialogue in a language that ties its words
+// (Cyrillic #1747, Polish, Czech… #1965): its space keeps its own width on
+// a justified line, so the dashes of a conversation and the words after
+// them stand in one column. The space becomes a no-break one, so no line
+// ends on the dash either; one character for one, so spans and source map
+// hold.
 import type { ContentBlock, InlineSpan } from '../../parse/types.js';
 import type { ResolvedBodyTextConfig } from '../../types.js';
 

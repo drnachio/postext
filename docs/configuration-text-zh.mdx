@@ -282,8 +282,8 @@ export const metadata = {
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
-      <td>文档<code>locale</code>使用西里尔字母时为<code>'avoid'</code>，其余为<code>'allow'</code></td>
-      <td>执行西里尔字母排版中的传统连词不拆行规则：短前置词、连词或语气词不得留在行尾（<code>в лесу</code>），后附语气词不得落到下首（<code>сказал бы</code>），以及姓名缩写与姓氏、数字与单位、<code>№</code>/<code>§</code>/缩写与后随内容、<code>и т. д.</code>各部分、大数分组和破折号与前词都保持相连。级别与<code>citationBreaks</code>相同，警告名为<code>wordTie</code>（设为<code>'avoid'</code>时，确实无法避开的短词留在行尾不重复报警）。同样作用于标题、图注、注释和表格单元格；设为<code>'avoid'</code>时，对话开头破折号后的空格保持固定自然宽度。对非西里尔语言不起作用。详见<a href="/zh/docs/cyrillic-layout#连在一起的词">连在一起的词</a>。自 postext 1.100 起提供。</td>
+      <td>文档<code>locale</code>使用西里尔字母，或为波兰语、捷克语、斯洛伐克语、斯洛文尼亚语、克罗地亚语、匈牙利语时为<code>'avoid'</code>，其余为<code>'allow'</code></td>
+      <td>执行西里尔字母排版中的传统连词不拆行规则：短前置词、连词或语气词不得留在行尾（<code>в лесу</code>），后附语气词不得落到下首（<code>сказал бы</code>），以及姓名缩写与姓氏、数字与单位、<code>№</code>/<code>§</code>/缩写与后随内容、<code>и т. д.</code>各部分、大数分组和破折号与前词都保持相连。级别与<code>citationBreaks</code>相同，警告名为<code>wordTie</code>（设为<code>'avoid'</code>时，确实无法避开的短词留在行尾不重复报警）。同样作用于标题、图注、注释和表格单元格；设为<code>'avoid'</code>时，对话开头破折号后的空格保持固定自然宽度。自 postext 1.127 起，它还让波兰语、捷克语、斯洛伐克语、斯洛文尼亚语和克罗地亚语的单字母词（<code>w domu</code>、<code>k mostu</code>、<code>a to</code>）以及匈牙利语冠词<code>a</code>、<code>az</code>与后词相连，让<code>s.</code>、<code>str.</code>、<code>tab.</code>、<code>nr</code>等缩写与后随内容相连，让数字与单位相连（<code>5 kg</code>、<code>100 zł</code>、<code>20 Kč</code>、<code>300 Ft</code>），同样分严格与柔性两种连接。对其他语言不起作用。详见<a href="/zh/docs/cyrillic-layout#连在一起的词">连在一起的词</a>。自 postext 1.100 起提供。</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
@@ -356,7 +356,7 @@ export const metadata = {
 
 ### 排版惯例
 
-`bodyText` 中的精细排版规则——包括断词禁则、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns` 及其阈值与罚分——默认处于关闭状态（仅西里尔字母语言的 `wordTies` 例外）。如果您的图书遵循某种成熟的出版传统，大可不必逐项手动配置：自 postext 1.80 起，引擎内置了六种经典排版惯例，它们本质上是仅包含 `composition` 字段的设计预设（见[设计文件](/zh/docs/configuration-bundles#设计文件)）。每套惯例只启用该传统明确要求的规则，其余规则与罚分保持引擎默认值。
+`bodyText` 中的精细排版规则——包括断词禁则、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns` 及其阈值与罚分——默认处于关闭状态（仅西里尔字母语言以及波兰语、捷克语、斯洛伐克语、斯洛文尼亚语、克罗地亚语、匈牙利语的 `wordTies` 例外）。如果您的图书遵循某种成熟的出版传统，大可不必逐项手动配置：自 postext 1.80 起，引擎内置了一组经典排版惯例，它们本质上是仅包含 `composition` 字段的设计预设（见[设计文件](/zh/docs/configuration-bundles#设计文件)）。每套惯例只启用该传统明确要求的规则，其余规则与罚分保持引擎默认值。
 
 <table>
   <thead>
@@ -369,10 +369,11 @@ export const metadata = {
     <tr><td>法语、<code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 3</code>）、<code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>德语、<code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 3</code>）</td></tr>
     <tr><td>俄语、<code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 4</code>）、<code>hyphenateAcrossColumns: false</code></td></tr>
+    <tr><td>波兰语、捷克语、斯洛伐克语、斯洛文尼亚语、克罗地亚语和匈牙利语、<code>composition-pl</code>、<code>composition-cs</code>、<code>composition-sk</code>、<code>composition-sl</code>、<code>composition-hr</code>、<code>composition-hu</code></td><td><code>wordTies: 'avoid'</code>、<code>typography.quotes: 'auto'</code>（见<a href="/zh/docs/configuration-language#引号">引号</a>）；自 postext 1.127 起</td></tr>
   </tbody>
 </table>
 
-惯例在未主动套用前不会改变任何设置。在沙盒的设计图库中可以找到这六种惯例，“排版规则”分组也会优先推荐与本书语言匹配的预设（见[版面设计面板](/zh/docs/sandbox-design-checks)）；在命令行中可通过 `--composition` 参数指定（见[命令行](/zh/docs/command-line#design)）；在代码中则写作 `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`。套用某套惯例时，它会写入该惯例的规则并将其他排版规则重置为默认值，而字体、断词语言和自定义断词词典均保留不动。目前加泰罗尼亚语、意大利语和葡萄牙语暂未提供预设惯例。
+惯例在未主动套用前不会改变任何设置。在沙盒的设计图库中可以找到西班牙语、英语、法语和德语惯例，“排版规则”分组也会优先推荐与本书语言匹配的预设（见[版面设计面板](/zh/docs/sandbox-design-checks)）；在命令行中可通过 `--composition` 参数指定（见[命令行](/zh/docs/command-line#design)）；在代码中则写作 `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`。套用某套惯例时，它会写入该惯例的规则并将其他排版规则重置为默认值，而字体、断词语言和自定义断词词典均保留不动。目前加泰罗尼亚语、意大利语和葡萄牙语暂未提供预设惯例。
 
 ### 引用块
 

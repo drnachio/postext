@@ -9,7 +9,7 @@ import type { ResolvedBodyTextConfig } from '../types.js';
 import { ruledSpaces, type SpaceBreakRules } from '../knuthPlass/spaceBreaks.js';
 import { pageIsVertical } from '../vdt/flowFrames.js';
 import { paragraphLines } from './paragraphLines.js';
-import { cyrillicLanguageOf } from '../hyphenation/locale.js';
+import { wordTieLanguageOf } from '../knuthPlass/wordTies.js';
 
 /** A break at a ruled space: between line `line` of `block` and line
  *  `nextLine` of `nextBlock`, the next line of the paragraph (in the same
@@ -99,7 +99,7 @@ function inLineLanguage(rules: SpaceBreakRules, line: VDTLine): SpaceBreakRules 
   if (rules.tieLanguage === undefined || lang === undefined || texts.some((s) => s.lang !== lang)) return rules;
   const { tieLanguage: _own, ...rest } = rules;
   void _own;
-  const tieLanguage = cyrillicLanguageOf(lang);
+  const tieLanguage = wordTieLanguageOf(lang);
   return tieLanguage === undefined ? rest : { ...rest, tieLanguage };
 }
 

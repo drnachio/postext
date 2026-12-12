@@ -1,4 +1,4 @@
-import type { VDTDocument } from 'postext';
+import type { ResolvedQuotePairs, VDTDocument } from 'postext';
 import { mapInlineSnippet, parseMarkdown, resourceBlockRectToPage, resourceBlockToLocal, uncroppedPictureBox } from 'postext';
 import type { ResourceFocusTarget } from '../../../context/SandboxContext.js';
 import { hitSvgTextIndex, type SvgTextIndex } from '../../../controls/media/svgSource.js';
@@ -181,12 +181,27 @@ export function plusUnderlineOf(doc: VDTDocument): boolean {
   return (doc.config as { bodyText?: { plusUnderline?: boolean } } | undefined)?.bodyText?.plusUnderline === true;
 }
 
-export function resolveResourceRun(rb: ResolvedResourceBlock, target: ResourceFocusTarget, plusUnderline = false): ResolvedResourceRun | null {
+/** How the layout read a document's snippets: `++text++` underlined
+ *  (#1465), straight quotes set as `typography.quotes` asks (#1965). */
+export interface SnippetReading {
+  plusUnderline?: boolean;
+  quotes?: ResolvedQuotePairs;
+}
+
+/** The {@link SnippetReading} of a laid-out document. */
+export function snippetReadingOf(doc: VDTDocument): SnippetReading {
+  const quotes = (doc.config as { typography?: { quotes?: ResolvedQuotePairs } } | undefined)?.typography?.quotes;
+  return { plusUnderline: plusUnderlineOf(doc), ...(quotes ? { quotes } : {}) };
+}
+
+export function resolveResourceRun(rb: ResolvedResourceBlock, target: ResourceFocusTarget, reading: boolean | SnippetReading = false): ResolvedResourceRun | null {
   const run = resourceRunFor(rb, target);
   if (!run) return null;
   // Read as the layout read it: `++text++` underlines with
-  // `bodyText.plusUnderline` on (#1465).
-  const { text, sourceMap } = mapInlineSnippet(run.content, { plusUnderline });
+  // `bodyText.plusUnderline` on (#1465), quotes set with
+  // `typography.quotes` (#1965).
+  const { plusUnderline = false, quotes } = typeof reading === 'boolean' ? { plusUnderline: reading } : reading;
+  const { text, sourceMap } = mapInlineSnippet(run.content, { plusUnderline, ...(quotes ? { quotes } : {}) });
   return { ...run, stamped: stampRunPlainRanges(run.lines, text), plainText: text, sourceMap };
 }
 
@@ -304,7 +319,7 @@ export function resourceTextAtPixel(
       const lines = kind === 'caption' ? rb.captionLines : rb.noteLines;
       const hitIdx = lines.findIndex((l) => yLocal >= l.bbox.y && yLocal <= l.bbox.y + l.bbox.height);
       if (hitIdx < 0) continue;
-      const run = resolveResourceRun(rb, { kind }, plusUnderlineOf(doc));
+      const run = resolveResourceRun(rb, { kind }, snippetReadingOf(doc));
       if (!run) continue;
       const source = markdown === undefined ? null : figureWordsSource(markdown, block, kind);
       return { resourceId, target: { kind }, offset: offsetInRun(run, hitIdx, xLocal), ...(source !== null ? { source } : {}) };
@@ -315,7 +330,7 @@ export function resourceTextAtPixel(
         if (!inside(cell.rect, xLocal, yLocal)) continue;
         const target: ResourceFocusTarget = { kind: 'cell', row: cell.row, col: cell.col };
         if (cell.lines.length === 0) return { resourceId, target, offset: 0 };
-        const run = resolveResourceRun(rb, target, plusUnderlineOf(doc));
+        const run = resolveResourceRun(rb, target, snippetReadingOf(doc));
         if (!run) return { resourceId, target, offset: 0 };
         const idx = nearestLineIndex(run.lines, yLocal);
         return { resourceId, target, offset: idx < 0 ? 0 : offsetInRun(run, idx, xLocal) };

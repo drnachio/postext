@@ -33,6 +33,8 @@ import type {
   PostextConfig,
 } from '../../types.js';
 import { DEFAULT_MAIN_COLOR, resolveColorValue } from '../shared.js';
+import { LATIN_EXERCISE_WORDS } from '../text/latinLanguageWords.js';
+import { stringsKeyOf } from '../../hyphenation/locale.js';
 
 const EM = (value: number): Dimension => ({ value, unit: 'em' });
 const PT = (value: number): Dimension => ({ value, unit: 'pt' });
@@ -83,6 +85,7 @@ const WORDS: Record<string, ExerciseWords> = {
   zh: { exercise: '练习', trueFalse: ['√', '×'], solutions: '参考答案', check: '检查', showSolution: '查看答案', hideSolution: '隐藏答案', reset: '重做', correct: '正确！', wrong: '再想想', hint: '提示', blank: '空', score: '答对 {right}/{total}', across: '横向', down: '纵向', checkLeft: '检查（还剩 {n} 次）', noChecksLeft: '检查次数已用完', resetLeft: '重做（还剩 {n} 次）' },
   ja: { exercise: '練習', trueFalse: ['○', '×'], solutions: '解答', check: '答え合わせ', showSolution: '解答を見る', hideSolution: '解答を隠す', reset: 'やり直す', correct: '正解！', wrong: 'もう一度', hint: 'ヒント', blank: '空欄', score: '{total}問中{right}問正解', across: 'ヨコのカギ', down: 'タテのカギ', checkLeft: '答え合わせ（残り{n}回）', noChecksLeft: '答え合わせは終わりです', resetLeft: 'やり直す（残り{n}回）' },
   ar: { exercise: 'تمرين', trueFalse: ['صح', 'خطأ'], solutions: 'الحلول', check: 'تحقّق', showSolution: 'اعرض الحل', hideSolution: 'أخفِ الحل', reset: 'أعد المحاولة', correct: 'صحيح!', wrong: 'ليس تمامًا', hint: 'تلميح', blank: 'فراغ', score: '{right} من {total}', across: 'أفقيًا', down: 'عموديًا', checkLeft: 'تحقّق (بقي {n})', noChecksLeft: 'لم يبقَ تحقّق', resetLeft: 'أعد المحاولة (بقي {n})' },
+  ...LATIN_EXERCISE_WORDS,
 };
 
 /** The primary language subtag of a locale, lower-cased. */
@@ -91,7 +94,7 @@ const languageOf = (locale: string | undefined): string => (locale ?? 'en').trim
 /** The words a document in `locale` prints (English for a language with
  *  none of its own). */
 export function exerciseWords(locale: string | undefined): ExerciseWords {
-  return WORDS[languageOf(locale)] ?? WORDS.en!;
+  return WORDS[stringsKeyOf(locale ?? 'en')] ?? WORDS[languageOf(locale)] ?? WORDS.en!;
 }
 
 export interface ResolvedExerciseNumber extends Required<Omit<ExerciseNumberStyle, 'label' | 'fontFamily' | 'color'>> {

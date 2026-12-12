@@ -177,6 +177,9 @@ export interface InlineFormatOptions {
    *  Default `false`: the plus signs are text and `:underline[text]` is the
    *  one way to underline. */
   plusUnderline?: boolean;
+  /** The pairs straight quotation marks become (`typography.quotes`,
+   *  #1965), in a snippet (a caption, a note, a table cell). */
+  quotes?: import('../../types/text/typography.js').ResolvedQuotePairs;
 }
 
 /** Private-use marks bracketing underlined text (`:underline[text]`, or

@@ -373,8 +373,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsLabelStyleUnknownTitle;
     case 'contentInConfig':
       return labels.warningsContentInConfigTitle;
-    case 'unsupportedHyphenationLocale':
-      return labels.warningsUnsupportedHyphenationLocaleTitle;
+    case 'hyphenationFallback':
+      return labels.warningsHyphenationFallbackTitle;
     case 'missingGlyph':
       return labels.warningsMissingGlyphTitle;
     case 'variableFontDefaultInstance':

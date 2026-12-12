@@ -184,7 +184,7 @@ export type WarningKind =
   | 'overflowTargetUnknown'
   | 'labelStyleUnknown'
   | 'contentInConfig'
-  | 'unsupportedHyphenationLocale'
+  | 'hyphenationFallback'
   | 'missingGlyph'
   | 'variableFontDefaultInstance'
   | 'cffEmbeddedWhole'

@@ -136,13 +136,45 @@ Si quieres conocer en profundidad cómo interactúan los guiones con el algoritm
   </tbody>
 </table>
 
-**Idiomas admitidos:** `'en-us'` (inglés), `'es'` (español), `'fr'` (francés), `'de'` (alemán), `'it'` (italiano), `'pt'` (portugués), `'ca'` (catalán), `'nl'` (neerlandés), `'el'` (griego monotónico), `'grc'` (griego politónico), `'ru'` (ruso), `'uk'` (ucraniano), `'be'` (bielorruso), `'bg'` (búlgaro), `'sr'` (serbio), `'mk'` (macedonio), `'kk'` (kazajo), `'ky'` (kirguís), `'tt'` (tártaro), `'ba'` (baskir), `'tg'` (tayiko) y `'mn'` (mongol). Los doce últimos corresponden a la escritura cirílica (disponibles desde postext 1.100; consulta [Composición en cirílico](/es/docs/cyrillic-layout)): si usas etiquetas en escritura latina como `sr-Latn` o `kk-Latn`, no disponen de patrones propios.
+**Idiomas admitidos:** 43 diccionarios. `'en-us'` (inglés estadounidense), `'en-gb'` (inglés británico), `'es'` (español), `'fr'` (francés), `'de'` (alemán), `'it'` (italiano), `'pt'` (portugués), `'ca'` (catalán), `'nl'` (neerlandés), `'el'` (griego monotónico) y `'grc'` (griego politónico); los doce cirílicos `'ru'` (ruso), `'uk'` (ucraniano), `'be'` (bielorruso), `'bg'` (búlgaro), `'sr'` (serbio), `'mk'` (macedonio), `'kk'` (kazajo), `'ky'` (kirguís), `'tt'` (tártaro), `'ba'` (baskir), `'tg'` (tayiko) y `'mn'` (mongol), disponibles desde postext 1.100 (consulta [Composición en cirílico](/es/docs/cyrillic-layout)); y, desde postext 1.127, las veinte lenguas de escritura latina de la tabla siguiente, tomadas de los patrones TeX de [hyph-utf8](https://github.com/hyphenation/tex-hyphen), con la nota de licencia de cada archivo al principio de su módulo. El kazajo en letras latinas (`kk-Latn`) no tiene patrones.
 
-Al elegir qué diccionario cargar, Postext ignora las mayúsculas, los guiones bajos (`_`) y las subetiquetas de región, escritura o variante (con la excepción de la variante griega `polyton`). Así, `'es-ES'`, `'es-MX'` y `'es_419'` cargan `'es'`; `'pt-BR'` usa `'pt'`; y cualquier variante inglesa (`'en'`, `'en-GB'`) emplea `'en-us'`, ya que es el único diccionario de inglés incluido (por tanto, el inglés británico se divide con reglas estadounidenses).
+<table>
+  <thead>
+    <tr><th>Etiqueta</th><th>Idioma</th><th>Archivo de patrones</th><th>Licencia</th><th>Letras antes / después del corte</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>en-gb</code></td><td>Inglés (Reino Unido)</td><td><code>hyph-en-gb.tex</code></td><td>MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>pl</code></td><td>Polaco</td><td><code>hyph-pl.tex</code></td><td>MIT o dominio público</td><td>2 / 2</td></tr>
+    <tr><td><code>sk</code></td><td>Eslovaco</td><td><code>hyph-sk.tex</code></td><td>MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>sv</code></td><td>Sueco</td><td><code>hyph-sv.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>da</code></td><td>Danés</td><td><code>hyph-da.tex</code></td><td>LPPL o MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>nb</code>, <code>nn</code></td><td>Noruego (bokmål, nynorsk)</td><td><code>hyph-no.tex</code>, <code>hyph-nb.tex</code>, <code>hyph-nn.tex</code></td><td>nota de uso y distribución libres</td><td>2 / 2</td></tr>
+    <tr><td><code>fi</code></td><td>Finés</td><td><code>hyph-fi.tex</code></td><td>nota de distribución libre</td><td>2 / 2</td></tr>
+    <tr><td><code>is</code></td><td>Islandés</td><td><code>hyph-is.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>et</code></td><td>Estonio</td><td><code>hyph-et.tex</code></td><td>MIT o LPPL</td><td>2 / 3</td></tr>
+    <tr><td><code>lt</code></td><td>Lituano</td><td><code>hyph-lt.tex</code></td><td>MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>hr</code></td><td>Croata</td><td><code>hyph-hr.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>sl</code></td><td>Esloveno</td><td><code>hyph-sl.tex</code></td><td>LPPL o MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>sr-latn</code></td><td>Serbio en letras latinas (también bosnio, serbocroata y montenegrino)</td><td><code>hyph-sh-latn.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>tr</code></td><td>Turco</td><td><code>hyph-tr.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>cy</code></td><td>Galés</td><td><code>hyph-cy.tex</code></td><td>LPPL o MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>ga</code></td><td>Irlandés</td><td><code>hyph-ga.tex</code></td><td>GPL o MIT (se distribuye con MIT)</td><td>2 / 3</td></tr>
+    <tr><td><code>eu</code></td><td>Euskera</td><td><code>hyph-eu.tex</code></td><td>nota de uso libre</td><td>2 / 2</td></tr>
+    <tr><td><code>gl</code></td><td>Gallego</td><td><code>hyph-gl.tex</code></td><td>Unlicense</td><td>2 / 2</td></tr>
+    <tr><td><code>af</code></td><td>Afrikáans</td><td><code>hyph-af.tex</code></td><td>MIT</td><td>1 / 2</td></tr>
+    <tr><td><code>la</code></td><td>Latín</td><td><code>hyph-la.tex</code></td><td>MIT o LPPL</td><td>2 / 2</td></tr>
+  </tbody>
+</table>
+
+Quedan fuera cuatro idiomas cuyos archivos de patrones no permiten un uso permisivo: el checo (`cs`, solo GPL 2 o posterior), el húngaro (`hu`, MPL 1.1, GPL 2 o LGPL 2.1), el letón (`lv`, LGPL o GPL) y el rumano (`ro`, publicado sin licencia). Aun así, tienen cadenas integradas y las [comillas](#comillas) de su idioma, y el checo y el húngaro tienen [palabras inseparables](/es/docs/configuration-text#texto-base); su texto se divide con los patrones ingleses y genera el aviso `hyphenationFallback`, así que en ellos conviene fijar `enabled: false`.
+
+Al elegir qué diccionario cargar, Postext ignora las mayúsculas, los guiones bajos (`_`) y las subetiquetas de región, escritura o variante (con la excepción de la variante griega `polyton`). Así, `'es-ES'`, `'es-MX'` y `'es_419'` cargan `'es'`, y `'pt-BR'` usa `'pt'`. `'en-GB'` (y cualquier etiqueta inglesa con la región `GB`) carga los patrones británicos `'en-gb'`; el resto de las variantes inglesas (`'en'`, `'en-US'`, `'en-AU'`) emplean `'en-us'`. Antes de postext 1.127, el inglés británico se dividía con reglas estadounidenses.
+
+En las lenguas que se escriben con dos alfabetos decide la escritura: el serbio, el serbocroata, el bosnio y el montenegrino en letras latinas (`'sr-Latn'`, `'bs'`) cargan `'sr-latn'`, y en cirílico (`'sr'`, `'sr-Cyrl'`), `'sr'`. El noruego (`'no'`) se lee como bokmål (`'nb'`).
 
 En griego, las etiquetas modernas (`'el'`, `'el-GR'`, `'el-CY'`) usan los patrones monotónicos, mientras que `'el-polyton'` —la variante estándar para griego con acentos politónicos— carga `'grc'`, el mismo diccionario que el griego antiguo. Además, si un texto en griego moderno (`el`) incluye una palabra politónica —por ejemplo, un verso de Homero citado en un ensayo actual—, esa palabra se divide automáticamente con `'grc'`.
 
-¿Qué ocurre con los idiomas que todavía no tienen diccionario propio, como el sueco (`'sv'`), el polaco (`'pl'`) o el finés (`'fi'`)? El motor recurre a `'en-us'` como respaldo —lo que puede provocar cortes incorrectos— y avisa una vez por etiqueta mediante `console.warn` y en el panel Revisión del Sandbox. Para documentos en esos idiomas conviene fijar `enabled: false`, lo que evita particiones erróneas y silencia el aviso.
+¿Qué ocurre con los idiomas alfabéticos sin diccionario propio, como el checo (`'cs'`), el húngaro (`'hu'`), el letón (`'lv'`), el rumano (`'ro'`) o cualquier otro? El motor recurre a `'en-us'` como respaldo, lo que puede provocar cortes incorrectos. Desde postext 1.127 el documento recoge el aviso `hyphenationFallback` en `doc.contentWarnings` (`{ kind: 'hyphenationFallback', locale, used }`, una vez por idioma), que `postext check --json` informa y el panel Revisión del Sandbox muestra; las versiones anteriores avisaban en la consola. Para documentos en esos idiomas conviene fijar `enabled: false`, lo que mantiene enteras sus palabras y silencia el aviso.
 
 En chino, japonés y coreano (`zh`, `ja`, `ko`, con cualquier región o escritura) la separación silábica no hace falta ni genera avisos: estos textos se componen sin dividir palabras. Si necesitas partir palabras en alfabeto latino citadas dentro de un libro en uno de esos idiomas, activa `enabled: true` y especifica el idioma latino en `locale` (por ejemplo, `'en-us'`). Si dejas `enabled: true` sin `locale` —o con un `locale` chino, japonés o coreano—, la separación silábica permanecerá desactivada y aparecerá un aviso único en la consola.
 
@@ -152,11 +184,11 @@ Desde código, `matchHyphenationLocale(tag)` te dice qué diccionario incluido c
 import { matchHyphenationLocale } from 'postext';
 
 matchHyphenationLocale('es-MX'); // 'es'
-matchHyphenationLocale('en-GB'); // 'en-us'
-matchHyphenationLocale('sv');    // undefined: usa 'en-us' como respaldo y avisa en consola
+matchHyphenationLocale('en-GB'); // 'en-gb'
+matchHyphenationLocale('cs');    // undefined: usa 'en-us' como respaldo con el aviso hyphenationFallback
 ```
 
-En cuanto a los mínimos de partición por defecto, las palabras de menos de 5 letras nunca se dividen, excepto en catalán, donde el mínimo es 4 (`ca-sa`). Todo corte deja al menos 2 letras al principio de la palabra y, al final, un mínimo de 3 en inglés y francés (`read-ing`), 4 en portugués (`ca-misa`) y 2 en el resto de las lenguas (`pa-red`, `Ta-fel`). En inglés, francés e italiano el apóstrofo no cuenta como letra para estos cálculos (así se evita algo como `is-n't`), y en francés e italiano las consonantes previas a una elisión se mantienen unidas a la palabra siguiente: `dell’ac-qua`, nunca `del-l’acqua`.
+En cuanto a los mínimos de partición por defecto, las palabras de menos de 5 letras nunca se dividen, excepto en catalán, donde el mínimo es 4 (`ca-sa`). Todo corte deja al menos 2 letras al principio de la palabra y, al final, un mínimo de 3 en inglés y francés (`read-ing`), 4 en portugués (`ca-misa`) y 2 en el resto de las lenguas (`pa-red`, `Ta-fel`). En inglés, francés e italiano el apóstrofo no cuenta como letra para estos cálculos (así se evita algo como `is-n't`), y en francés e italiano las consonantes previas a una elisión se mantienen unidas a la palabra siguiente: `dell’ac-qua`, nunca `del-l’acqua`. Los idiomas añadidos en postext 1.127 usan los mínimos que fijan sus archivos de patrones (consulta la tabla anterior): 2 letras antes y 3 después en inglés británico, eslovaco, estonio, galés e irlandés; 1 y 2 en afrikáans; y 2 y 2 en los demás. Sus palabras se leen enteras, incluidas letras como la þ y la ð islandesas o la ŵ galesa, y el turco pasa su İ con punto a `i` al buscar en los patrones.
 
 ### Palabras que no se dividen
 
@@ -183,9 +215,9 @@ Por su parte, **Exportar** guarda la lista elegida en un archivo de texto (`hyph
 
 **Excepciones por idioma (`hyphenation.exceptionsByLanguage`).** Disponible desde postext 1.81, permite agrupar listas separadas por etiqueta de idioma, como `{ es: ['ca-mi-no'], en: ['Alice'] }`. Cada lista sigue las mismas reglas que `exceptions`, pero solo se aplica al texto que se divide con ese diccionario —ya sea el del documento, el de un estilo de capítulo configurado mediante `bodyText.hyphenation.locale` (consulta [Estilos de capítulo](/es/docs/configuration-styles#estilos-de-capítulo)) o un pasaje en otra lengua— y prevalece sobre `exceptions` en caso de coincidencia.
 
-Las variantes que comparten diccionario también comparten lista (por ejemplo, `en` y `en-GB` apuntan a la del inglés). Los idiomas sin diccionario propio —sueco, árabe, japonés— no tienen lista independiente porque, cuando se dividen, usan el diccionario inglés: sus excepciones van en `exceptions`.
+Las variantes que comparten diccionario también comparten lista (por ejemplo, `en` y `en-GB` apuntan a la del inglés). Los idiomas sin diccionario propio —checo, árabe, japonés— no tienen lista independiente porque, cuando se dividen, usan el diccionario inglés: sus excepciones van en `exceptions`.
 
-Desde postext 1.82, cualquier pasaje marcado con otro idioma cambia automáticamente al diccionario y a la lista de ese idioma (hasta la 1.81 conservaba el diccionario del texto circundante). Esto vale tanto para contenedores (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) como para tramos en línea (`:ltr[…]{lang=fr}`), hasta encontrar un bloque anidado que declare otra lengua. Si el pasaje coincide con el idioma que lo rodea, conserva su diccionario incluso cuando ese idioma no tiene patrones propios (un libro en sueco que divide con patrones ingleses los mantiene en un bloque `sv`). En cambio, un pasaje en una lengua distinta sin patrones propios (como una cita en sueco dentro de un libro en español) no se divide en absoluto, salvo que una palabra sea más ancha que toda la línea. Los titulillos y otros elementos de diseño conservan siempre el diccionario del capítulo.
+Desde postext 1.82, cualquier pasaje marcado con otro idioma cambia automáticamente al diccionario y a la lista de ese idioma (hasta la 1.81 conservaba el diccionario del texto circundante). Esto vale tanto para contenedores (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) como para tramos en línea (`:ltr[…]{lang=fr}`), hasta encontrar un bloque anidado que declare otra lengua. Si el pasaje coincide con el idioma que lo rodea, conserva su diccionario incluso cuando ese idioma no tiene patrones propios (un libro en checo que divide con patrones ingleses los mantiene en un bloque `cs`). En cambio, un pasaje en una lengua distinta sin patrones propios (como una cita en checo dentro de un libro en español) no se divide en absoluto, salvo que una palabra sea más ancha que toda la línea. Los titulillos y otros elementos de diseño conservan siempre el diccionario del capítulo.
 
 En el Sandbox, cuando existe más de una lista disponible, aparece el selector **Lista de excepciones** encima del campo de texto. Desde ahí decides sobre qué lista actúan la edición manual, **Importar** y **Exportar**: puedes elegir *Todos los idiomas* o cualquiera de los idiomas presentes en el libro (sus ediciones, estilos de capítulo, pasajes del capítulo abierto o listas ya creadas).
 
@@ -260,13 +292,13 @@ Pero `locale` hace bastante más que elegir el diccionario silábico:
 
 Si no defines el `locale` de primer nivel, el motor usa `'en-us'` como respaldo (mientras que el Sandbox recurre al idioma de su interfaz y muestra el selector en **Diseño › Escritura**). En el caso de los tipos de recurso y los textos de continuación, si falta el `locale` de primer nivel, se toma el idioma de `hyphenation.locale`. Una lista explícita de `resourceTypes` siempre tiene prioridad sobre el valor automático. En versiones anteriores de Postext los tipos integrados salían siempre en inglés salvo que pasaras manualmente `defaultResourceTypes(locale)`; si fijas otro `locale` pero quieres conservar las etiquetas en inglés, pasa `resourceTypes: defaultResourceTypes('en')`. Los libros del Sandbox y los paquetes `.postext` guardan su propia lista de tipos, por lo que no se ven afectados.
 
-Cualquier etiqueta BCP 47 es válida: por ejemplo, `'de-AT'` carga los textos alemanes. Existen traducciones integradas para todos los idiomas con separación silábica (el griego antiguo `grc` comparte las cadenas del griego moderno), además de chino simplificado, chino tradicional, japonés y árabe; cualquier otra lengua recurre al inglés.
+Cualquier etiqueta BCP 47 es válida: por ejemplo, `'de-AT'` carga los textos alemanes. Existen traducciones integradas para todos los idiomas con separación silábica (el griego antiguo `grc` comparte las cadenas del griego moderno), las cuatro lenguas de escritura latina sin patrones (checo, húngaro, letón y rumano; desde postext 1.127), además de chino simplificado, chino tradicional, japonés y árabe. El serbio en letras latinas tiene cadenas propias (*Slika*, no *Слика*). Cualquier otra lengua recurre al inglés.
 
 **Chino y japonés.** Para el chino se admiten `zh`, `zh-Hans`, `zh-Hant`, `zh-CN`, `zh-SG`, `zh-TW`, `zh-HK`, `zh-MO` y sus formas completas (`zh-Hant-TW`), sin distinguir mayúsculas ni `-` frente a `_`. Las cadenas de texto se deciden por la **escritura** resuelta con `Intl.Locale(tag).maximize()`: `zh`, `zh-CN` y `zh-SG` usan chino simplificado; `zh-TW`, `zh-HK` y `zh-MO`, chino tradicional. En cambio, los ajustes tipográficos por defecto dependen de la **región**, tal como recomienda [clreq §1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script): `CN`, `SG` y `MY` siguen las normas de China continental; `TW`, las de Taiwán; `HK` y `MO`, las de Hong Kong; y una etiqueta sin región se guía por su escritura (`zh-Hant` adopta Taiwán; `zh` y `zh-Hans`, China continental).
 
 Para el japonés valen `ja`, `ja-JP`, `ja-Jpan` y cualquier etiqueta `ja` (`isJapaneseLanguage(tag)`). Desde postext 1.16 cuenta con sus propias cadenas y su propia región tipográfica (`japan`), basada en JLReq (consulta [Composición japonesa](/es/docs/japanese-layout)). Si falta una entrada japonesa en una tabla de cadenas, se recurre al inglés, nunca al chino.
 
-Desde código puedes consultar estas resoluciones con `localeScript(tag)`, `cjkRegionOf(tag)`, `stringsKeyOf(tag)` y `sameContentLocale(a, b)`. Además, `DOCUMENT_LANGUAGES` lista todos los idiomas con cadenas integradas con su nombre nativo (con 日本語 entre las variantes chinas y العربية), tal como aparecen en el selector **Idioma del documento** del Sandbox.
+Desde código puedes consultar estas resoluciones con `localeScript(tag)`, `cjkRegionOf(tag)`, `stringsKeyOf(tag)` y `sameContentLocale(a, b)`. Además, `DOCUMENT_LANGUAGES` lista todos los idiomas con cadenas integradas con su nombre nativo (primero las lenguas de escritura latina, después Ελληνικά, Ἀρχαία ἑλληνικά y las cirílicas, 日本語 entre las variantes chinas y العربية), tal como aparecen en el selector **Idioma del documento** del Sandbox.
 
 <table>
   <thead>
@@ -314,6 +346,7 @@ Cada tradición editorial adapta también la numeración de pies, las referencia
 - **Japonés:** numera igual y compone sus pies directamente como 図1-1　題 sin tocar aquellos dos ajustes. Escribe las referencias cruzadas como 第3章, 2.3節 y 12ページ, titula la bibliografía 参考文献 y usa 記号 y 数字 en el índice, con flechas en redonda para las remisiones (`→夏目漱石` para *véase* y `→夏目漱石、森鷗外も見よ` tras las páginas para *véase también*).
 - **Árabe:** numera como `{h1}-{n}` (شكل 2-3), forma las referencias cruzadas como الفصل 3, القسم 2-1 y ص 12, titula la bibliografía المراجع y emplea انظر / انظر أيضًا, رموز y أرقام en el índice, con la coma y el punto y coma árabes (، ؛).
 - **Griego:** escribe las referencias como κεφάλαιο 3, ενότητα 2.1 y σ. 12, y en el índice usa Βλ., Βλ. επίσης y Σύμβολα.
+- **Lenguas de escritura latina añadidas en postext 1.127:** también siguen sus propias palabras. El polaco escribe *Rysunek 1.1*, *Tabela 1.1*, rozdział 3, s. 12 y *Zob.* / *Zob. też* en el índice; el checo, *Obrázek*, *Tabulka*, kapitola 3 y *Viz*; el sueco, *Figur*, *Tabell*, kapitel 3 y *Se* / *Se även*; el turco, *Şekil*, *Tablo*, bölüm 3 y *Bkz.*; el húngaro, el estonio, el letón y el euskera anteponen el número (3. fejezet, 3. peatükk, 3. nodaļa, 3. kapitulua). Cada una nombra además la continuación de una tabla partida, la bibliografía, la navegación del EPUB, los ejercicios y el reproductor SCORM.
 - **Cirílico:** el ruso emplea глава 3, раздел 2.1 y с. 12, con См., См. также y Символы en el índice, y cada idioma cirílico tiene sus equivalentes. Además, los pies de figura empiezan directamente por la abreviatura en ruso (*Рис. 1*), ucraniano (*Рис.*), bielorruso (*Мал.*) y búlgaro (*Фиг.*).
 
 Para que las fuentes OpenType elijan las formas regionales correctas de los glifos (`locl`), Postext declara el idioma en la salida: los documentos en chino, japonés o coreano —donde Unicode unifica caracteres han cuyo dibujo cambia entre Taiwán y Japón— siempre llevan `lang` en la raíz HTML `.pt-doc` (con la etiqueta completa, como `zh-Hant-TW`) y en `ctx.lang` del canvas (en Chrome 136 y posteriores). Desde postext 1.30, el resto de los idiomas hacen lo mismo por defecto gracias a [`bodyText.shapingLanguage: 'document'`](/es/docs/configuration-text#texto-base); si lo cambias a `'host'`, esos documentos omiten `lang` y cada canvas hereda el idioma de la página anfitriona. Los idiomas de derecha a izquierda (árabe, persa, urdu, hebreo…) también declaran siempre su idioma para activar tanto las formas locales como las fuentes de respaldo adecuadas. En PDF, `/Lang` se incluye en todos los documentos —sean etiquetados o no— con la escritura y la región indicadas en `locale`.
@@ -324,6 +357,38 @@ const config: PostextConfig = {
   bodyText: { textAlign: 'justify', hyphenation: { enabled: true } }, // separa sílabas en español
 };
 ```
+
+### Comillas
+
+`typography.quotes` (desde postext 1.127) convierte las comillas rectas que escribes en el texto, `"` y `'`, en las comillas de un idioma. Se aplica al leer el texto, así que la maquetación y las salidas PDF, HTML, EPUB, Word y JATS imprimen las mismas comillas, y el original conserva las rectas.
+
+<table>
+  <thead>
+    <tr><th>Valor</th><th>Qué hace</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>'keep'</code> (por defecto)</td><td>Las comillas se imprimen tal como se escribieron.</td></tr>
+    <tr><td><code>'auto'</code></td><td>Los pares del <code>locale</code> del documento: el principal para <code>"</code> y el secundario para <code>'</code>. Un idioma sin pares en la lista deja sus comillas como se escribieron.</td></tr>
+    <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Pares propios del libro: <code>primary</code> y <code>secondary</code> son <code>[apertura, cierre]</code>; <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> para un espacio fino de no separación, o <code>'nbsp'</code>) se coloca dentro del par principal.</td></tr>
+  </tbody>
+</table>
+
+Un apóstrofo entre dos letras pasa a `’` (`don’t`, `l’eau`), igual que uno que no cierra nada (`the dogs’ bowls`, `’90s`). Un espacio escrito dentro de un par francés (`" bonjour "`) se sustituye por el espacio fino de no separación. El código en línea, los bloques de código, las fórmulas, las direcciones de los enlaces y los atributos no se tocan, como tampoco una `"` suelta entre dos espacios (`12 " board`). Los pies, las notas y las celdas de tabla siguen el mismo ajuste.
+
+Los pares que usa `'auto'`: inglés `“…” ‘…’`; inglés (Reino Unido) y galés `‘…’ “…”`; alemán, checo, eslovaco, esloveno, islandés, estonio y lituano `„…“ ‚…‘` (alemán de Suiza `«…» ‹…›`); polaco `„…” «…»`; húngaro `„…” »…«`; rumano `„…” «…»`; croata `„…” ‚…’`; francés `« … »` con espacios finos de no separación y `“…”`; español, catalán, gallego, euskera, italiano y griego `«…» “…”`; portugués `“…” ‘…’` (Portugal `«…» “…”`); neerlandés, afrikáans, irlandés y turco `“…” ‘…’`; sueco y finés `”…” ’…’`; danés `»…« ›…‹`; noruego `«…» ‘…’`; ruso, ucraniano y bielorruso `«…» „…“`; chino `“…” ‘…’` (tradicional `「…」『…』`); japonés `「…」『…』`.
+
+```ts
+const config: PostextConfig = {
+  locale: 'pl',
+  typography: { quotes: 'auto' }, // "Pan Tadeusz" se imprime como „Pan Tadeusz”
+};
+
+const propias: PostextConfig = {
+  typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
+};
+```
+
+En el Sandbox, **Comillas** está en las reglas de Composición, con una muestra de los pares que imprime. Las convenciones de composición del polaco, el checo, el eslovaco, el esloveno, el croata y el húngaro fijan `quotes: 'auto'` (consulta [Convenciones de composición](/es/docs/configuration-text#convenciones-de-composición)).
 
 ### Cifras del documento
 
@@ -390,10 +455,11 @@ Postext compone escrituras alfabéticas de izquierda a derecha, chino y japonés
 - **Japonés:** utiliza el mismo compositor con reglas específicas desde postext 1.16, basadas en los *Requisitos para la composición de textos japoneses* del W3C (JLReq) y la norma JIS X 4051. Con `locale: 'ja'` se activa la región `japan`, que ajusta automáticamente los niveles de kinsoku de JLReq (los kana pequeños y ー nunca abren línea), la puntuación de ancho completo con compresión de pares, un cuadratín tras ？！, la colocación del paréntesis inicial de párrafo en la segunda mitad de la sangría, los puntos de énfasis en forma de sésamo, los títulos de obra entre 『』, los furigana con reparto 1:2:1, los contadores japoneses, las notas y un índice analítico ordenado por lectura. Las versiones anteriores componían el japonés con las reglas de China continental.
 - **Coreano:** pasa por el mismo compositor sin separación silábica, cortando tanto en los espacios como entre sílabas, aunque utiliza las opciones por defecto de China continental porque las reglas específicas de KLREQ aún no están implementadas.
 - **Griego:** cuenta con patrones silábicos monotónicos (`el`) y politónicos (`grc`) que mantienen unidos dígrafos y diptongos (`ευ-χα-ρι-στώ`, `δια-δι-κα-σία`). Al pasar texto a mayúsculas —en estilos de párrafo, encabezados, chips, cajas, titulillos, elementos de diseño, referencias cruzadas, etiquetas o rotulación de cómic—, se eliminan el tonos, los espíritus, el acento grave, el circunflejo y la iota suscrita, pero se conserva la diéresis: *Καλημέρα* pasa a ΚΑΛΗΜΕΡΑ, *αϋπνία* a ΑΫΠΝΙΑ y *Μοῦσα* a ΜΟΥΣΑ. Las citas reconocen los localizadores griegos σ., σσ., κεφ., εικ., τόμ. y σημ.
+- **Lenguas de escritura latina:** se dividen con sus propios patrones cuando existe un archivo de patrones de licencia permisiva (consulta [Separación silábica](#separación-silábica)), mantienen sus palabras de una letra unidas a la siguiente en polaco, checo, eslovaco, esloveno y croata (y los artículos *a* y *az* en húngaro; consulta [`wordTies`](/es/docs/configuration-text#texto-base)) y, si lo pides, usan sus propias [comillas](#comillas).
 - **Ruso y lenguas cirílicas:** el ruso, el ucraniano, el bielorruso, el búlgaro, el serbio, el macedonio, el kazajo, el kirguís, el tártaro, el baskir, el tayiko y el mongol disponen de patrones propios y adoptan las convenciones editoriales cirílicas: palabras cortas, iniciales y números inseparables de sus vecinos, notas reiniciadas por página, títulos de tabla en línea independiente, numeración con letras y palabras, y lomos ascendentes. Consulta [Composición en cirílico](/es/docs/cyrillic-layout) para ver qué convenciones aplica cada lengua.
 - **Árabe y otras escrituras de derecha a izquierda** (persa, urdu, hebreo…): se componen en espejo de derecha a izquierda; tienes la guía completa en [Composición árabe](/es/docs/arabic-layout). La [`direction`](#dirección-del-texto) se deduce de `locale`, el algoritmo bidireccional de Unicode ordena palabras latinas y cifras en cada línea, el libro se encuaderna por la derecha, la primera columna es la derecha y los números generados usan las [cifras](#cifras-del-documento) de la región. Las palabras con letras árabes nunca se dividen, ni se espacian ni se parten, y la justificación combina espacios con cachidas. Los signos vocálicos, el énfasis, las notas al pie y las cadenas integradas del árabe se detallan en [Texto árabe](#texto-árabe). El persa, el urdu y el hebreo heredan la dirección, las cifras y la protección de palabra entera, pero todavía no incluyen cadenas integradas propias.
 
-En total, Postext ofrece patrones silábicos para veintiún idiomas (`en-us`, `es`, `fr`, `de`, `it`, `pt`, `ca`, `nl`, el griego monotónico `el` y politónico `grc`, y los doce cirílicos: `ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `tt`, `ba`, `tg` y `mn`), y cadenas integradas de recursos y continuación para todos ellos más el chino, el japonés y el árabe. El chino, el japonés, el coreano y las lenguas de derecha a izquierda se componen siempre sin separación silábica. Para cualquier otro idioma, Postext recurre a los patrones y cadenas del inglés estadounidense (con un aviso en consola), así que en esos casos conviene fijar `hyphenation.enabled: false` y definir tus propios `resourceTypes` y textos de continuación en `tableStyle`.
+En total, Postext ofrece 43 diccionarios de separación silábica (`en-us`, `en-gb`, `es`, `fr`, `de`, `it`, `pt`, `ca`, `nl`, el griego monotónico `el` y politónico `grc`, los doce cirílicos `ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `tt`, `ba`, `tg` y `mn`, y los de escritura latina `pl`, `sk`, `sv`, `da`, `nb`, `nn`, `fi`, `is`, `et`, `lt`, `hr`, `sl`, `sr-latn`, `tr`, `cy`, `ga`, `eu`, `gl`, `af` y `la`), y cadenas integradas de recursos y continuación para todos ellos más el checo, el húngaro, el letón, el rumano, el chino, el japonés y el árabe. El chino, el japonés, el coreano y las lenguas de derecha a izquierda se componen siempre sin separación silábica. Para cualquier otro idioma, Postext recurre a los patrones y cadenas del inglés estadounidense (con el aviso `hyphenationFallback`), así que en esos casos conviene fijar `hyphenation.enabled: false` y definir tus propios `resourceTypes` y textos de continuación en `tableStyle`.
 
 
 ## Texto árabe

@@ -940,31 +940,31 @@ describe('config values the engine replaces', () => {
 
 describe('hyphenation locale warnings', () => {
   it('flags a document language with no bundled hyphenation patterns', () => {
-    const hits = find('Hej.', 'unsupportedHyphenationLocale', { locale: 'sv' });
+    const hits = find('Ahoj.', 'hyphenationFallback', { locale: 'cs' });
     expect(hits).toHaveLength(1);
-    expect(hits[0]!.payload.locale).toBe('sv');
+    expect(hits[0]!.payload).toEqual({ kind: 'hyphenationFallback', locale: 'cs', used: 'en-us' });
     // The explicit hyphenation locale is the one hyphenation uses.
-    expect(find('Hej.', 'unsupportedHyphenationLocale', { locale: 'es', bodyText: { hyphenation: { locale: 'fi' } } })[0]!.payload.locale).toBe('fi');
-    expect(find('Hej.', 'unsupportedHyphenationLocale', { locale: 'sv', bodyText: { hyphenation: { locale: 'de' } } })).toHaveLength(0);
+    expect(find('Hej.', 'hyphenationFallback', { locale: 'es', bodyText: { hyphenation: { locale: 'hu' } } })[0]!.payload.locale).toBe('hu');
+    expect(find('Hej.', 'hyphenationFallback', { locale: 'cs', bodyText: { hyphenation: { locale: 'de' } } })).toHaveLength(0);
   });
 
   it('stays quiet once hyphenation is switched off, the remedy it suggests', () => {
-    expect(find('Hej.', 'unsupportedHyphenationLocale', { locale: 'sv', bodyText: { hyphenation: { enabled: false } } })).toHaveLength(0);
-    expect(find('Hej.', 'unsupportedHyphenationLocale', { bodyText: { hyphenation: { enabled: false, locale: 'fi' } } })).toHaveLength(0);
+    expect(find('Hej.', 'hyphenationFallback', { locale: 'cs', bodyText: { hyphenation: { enabled: false } } })).toHaveLength(0);
+    expect(find('Hej.', 'hyphenationFallback', { bodyText: { hyphenation: { enabled: false, locale: 'lv' } } })).toHaveLength(0);
   });
 
   it('says nothing for Chinese, Japanese or Korean, set without hyphenation', () => {
     for (const locale of ['zh-Hans', 'zh-Hant-TW', 'ja', 'ko']) {
-      expect(kinds('此開卷第一回也。', { locale }), locale).not.toContain('unsupportedHyphenationLocale');
+      expect(kinds('此開卷第一回也。', { locale }), locale).not.toContain('hyphenationFallback');
     }
-    expect(kinds('Text.', { locale: 'es', bodyText: { hyphenation: { locale: 'zh' } } })).not.toContain('unsupportedHyphenationLocale');
+    expect(kinds('Text.', { locale: 'es', bodyText: { hyphenation: { locale: 'zh' } } })).not.toContain('hyphenationFallback');
   });
 
   it('accepts bundled languages with any region subtag', () => {
-    for (const locale of ['es', 'es-ES', 'pt-BR', 'en-GB', 'ca-ES-valencia', 'nl']) {
-      expect(kinds('Text.', { locale }), locale).not.toContain('unsupportedHyphenationLocale');
+    for (const locale of ['es', 'es-ES', 'pt-BR', 'en-GB', 'ca-ES-valencia', 'nl', 'pl', 'sv', 'fi', 'sr-Latn', 'tr', 'nb']) {
+      expect(kinds('Text.', { locale }), locale).not.toContain('hyphenationFallback');
     }
-    expect(kinds('Text.')).not.toContain('unsupportedHyphenationLocale');
+    expect(kinds('Text.')).not.toContain('hyphenationFallback');
   });
 });
 

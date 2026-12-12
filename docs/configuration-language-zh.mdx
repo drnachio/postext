@@ -136,14 +136,45 @@ export const metadata = {
   </tbody>
 </table>
 
-**受支持的语言**：`'en-us'`（英语）、`'es'`（西班牙语）、`'fr'`（法语）、`'de'`（德语）、`'it'`（意大利语）、`'pt'`（葡萄牙语）、`'ca'`（加泰罗尼亚语）、`'nl'`（荷兰语）、`'el'`（希腊语，单调正字法）、`'grc'`（希腊语，多调正字法）、`'ru'`（俄语）、`'uk'`（乌克兰语）、`'be'`（白俄罗斯语）、`'bg'`（保加利亚语）、`'sr'`（塞尔维亚语）、`'mk'`（马其顿语）、`'kk'`（哈萨克语）、`'ky'`（吉尔吉斯语）、`'tt'`（鞑靼语）、`'ba'`（巴什基尔语）、`'tg'`（塔吉克语）、`'mn'`（蒙古语）。后十二种均为西里尔文字（自 postext 1.100 起支持；详见[西里尔文排版](/zh/docs/cyrillic-layout)）；用其他文字拼写的标签（如 `sr-Latn`、`kk-Latn`）目前没有内置断词模式。
+**受支持的语言**：共 43 套断词模式。`'en-us'`（英语，美式）、`'en-gb'`（英语，英式）、`'es'`（西班牙语）、`'fr'`（法语）、`'de'`（德语）、`'it'`（意大利语）、`'pt'`（葡萄牙语）、`'ca'`（加泰罗尼亚语）、`'nl'`（荷兰语）、`'el'`（希腊语，单调正字法）和 `'grc'`（希腊语，多调正字法）；十二种西里尔文字语言 `'ru'`（俄语）、`'uk'`（乌克兰语）、`'be'`（白俄罗斯语）、`'bg'`（保加利亚语）、`'sr'`（塞尔维亚语）、`'mk'`（马其顿语）、`'kk'`（哈萨克语）、`'ky'`（吉尔吉斯语）、`'tt'`（鞑靼语）、`'ba'`（巴什基尔语）、`'tg'`（塔吉克语）、`'mn'`（蒙古语），自 postext 1.100 起支持（详见[西里尔文排版](/zh/docs/cyrillic-layout)）；以及自 postext 1.127 起加入的、下表所列的二十种拉丁字母语言，其模式取自 [hyph-utf8](https://github.com/hyphenation/tex-hyphen) 的 TeX 断词模式，每个文件的许可声明都原样保留在对应模块的开头。拉丁字母拼写的哈萨克语（`kk-Latn`）没有断词模式。
+
+<table>
+  <thead>
+    <tr><th>标签</th><th>语言</th><th>模式文件</th><th>许可</th><th>断点前 / 后最少字母数</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>en-gb</code></td><td>英语（英国）</td><td><code>hyph-en-gb.tex</code></td><td>MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>pl</code></td><td>波兰语</td><td><code>hyph-pl.tex</code></td><td>MIT 或公有领域</td><td>2 / 2</td></tr>
+    <tr><td><code>sk</code></td><td>斯洛伐克语</td><td><code>hyph-sk.tex</code></td><td>MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>sv</code></td><td>瑞典语</td><td><code>hyph-sv.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>da</code></td><td>丹麦语</td><td><code>hyph-da.tex</code></td><td>LPPL 或 MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>nb</code>, <code>nn</code></td><td>挪威语（书面挪威语、新挪威语）</td><td><code>hyph-no.tex</code>, <code>hyph-nb.tex</code>, <code>hyph-nn.tex</code></td><td>允许自由使用与分发的声明</td><td>2 / 2</td></tr>
+    <tr><td><code>fi</code></td><td>芬兰语</td><td><code>hyph-fi.tex</code></td><td>允许自由分发的声明</td><td>2 / 2</td></tr>
+    <tr><td><code>is</code></td><td>冰岛语</td><td><code>hyph-is.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>et</code></td><td>爱沙尼亚语</td><td><code>hyph-et.tex</code></td><td>MIT 或 LPPL</td><td>2 / 3</td></tr>
+    <tr><td><code>lt</code></td><td>立陶宛语</td><td><code>hyph-lt.tex</code></td><td>MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>hr</code></td><td>克罗地亚语</td><td><code>hyph-hr.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>sl</code></td><td>斯洛文尼亚语</td><td><code>hyph-sl.tex</code></td><td>LPPL 或 MIT</td><td>2 / 2</td></tr>
+    <tr><td><code>sr-latn</code></td><td>拉丁字母塞尔维亚语（亦用于波斯尼亚语、塞尔维亚-克罗地亚语、黑山语）</td><td><code>hyph-sh-latn.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>tr</code></td><td>土耳其语</td><td><code>hyph-tr.tex</code></td><td>LPPL</td><td>2 / 2</td></tr>
+    <tr><td><code>cy</code></td><td>威尔士语</td><td><code>hyph-cy.tex</code></td><td>LPPL 或 MIT</td><td>2 / 3</td></tr>
+    <tr><td><code>ga</code></td><td>爱尔兰语</td><td><code>hyph-ga.tex</code></td><td>GPL 或 MIT（以 MIT 发布）</td><td>2 / 3</td></tr>
+    <tr><td><code>eu</code></td><td>巴斯克语</td><td><code>hyph-eu.tex</code></td><td>允许自由使用的声明</td><td>2 / 2</td></tr>
+    <tr><td><code>gl</code></td><td>加利西亚语</td><td><code>hyph-gl.tex</code></td><td>Unlicense</td><td>2 / 2</td></tr>
+    <tr><td><code>af</code></td><td>南非荷兰语</td><td><code>hyph-af.tex</code></td><td>MIT</td><td>1 / 2</td></tr>
+    <tr><td><code>la</code></td><td>拉丁语</td><td><code>hyph-la.tex</code></td><td>MIT 或 LPPL</td><td>2 / 2</td></tr>
+  </tbody>
+</table>
+
+有四种语言未被收录，因为它们的模式文件不允许宽松使用：捷克语（`cs`，仅限 GPL 2 或更高版本）、匈牙利语（`hu`，MPL 1.1、GPL 2 或 LGPL 2.1）、拉脱维亚语（`lv`，LGPL 或 GPL）和罗马尼亚语（`ro`，发布时未附许可）。它们仍有内置文本和本语言的[引号](#引号)，捷克语和匈牙利语还有[连词不拆行规则](/zh/docs/configuration-text#正文)；它们的文本会按英语模式断词，并给出 `hyphenationFallback` 警告，因此请为它们设置 `enabled: false`。
 
 在匹配断词模式时，引擎会忽略字母大小写、`_` 分隔符以及地区、文字和变体子标签（希腊语的 `polyton` 变体除外）：
 
 - `'es-ES'`、`'es-MX'` 与 `'es_419'` 都会匹配到 `'es'`，`'pt-BR'` 匹配到 `'pt'`。
-- 所有英语标签（如 `'en'`、`'en-GB'`）都匹配到 `'en-us'`——由于目前仅内置美式英语断词模式，英式英语文本也会按美式规则断词。
+- `'en-GB'`（以及任何带 `GB` 地区的英语标签）匹配到英式模式 `'en-gb'`；其他英语标签（`'en'`、`'en-US'`、`'en-AU'`）匹配到 `'en-us'`。postext 1.127 之前，英式英语文本按美式规则断词。
+- 对用两种文字书写的语言，由文字决定：拉丁字母的塞尔维亚语、塞尔维亚-克罗地亚语、波斯尼亚语和黑山语（`'sr-Latn'`、`'bs'`）匹配到 `'sr-latn'`，西里尔字母的（`'sr'`、`'sr-Cyrl'`）匹配到 `'sr'`。挪威语（`'no'`）按书面挪威语（`'nb'`）处理。
 - 希腊语标签（`'el'`、`'el-GR'`、`'el-CY'`）使用单调正字法模式；`'el-polyton'` 是专门针对多调符号希腊语的变体标签，会映射到古希腊语的多调正字法模式 `'grc'`。如果在现代希腊语（`el`）正文中夹引多调词（例如现代著作中引用的一句荷马诗），引擎会自动用 `grc` 模式为其断词。
-- 尚无内置断词模式的拼音语言（如 `'sv'`、`'pl'`、`'fi'` 等）会回退到 `'en-us'` 模式断词，而非完全不断——这可能产生错误的断点。引擎会对每个未知标签输出一次 `console.warn` 提示，并在 Sandbox 的“检查”面板中列出。针对这类文档，建议显式设置 `enabled: false` 以避免误断并消除警告。
+- 没有断词模式的拼音语言（`'cs'`、`'hu'`、`'lv'`、`'ro'` 及其他任何语言）会回退到 `'en-us'` 模式断词，而非完全不断——这可能产生错误的断点。自 postext 1.127 起，文档会在 `doc.contentWarnings` 中记录一条 `hyphenationFallback` 警告（`{ kind: 'hyphenationFallback', locale, used }`，每种语言一次），`postext check --json` 会报告它，Sandbox 的“检查”面板也会列出；更早的版本则在控制台输出警告。针对这类文档，请设置 `enabled: false`，让单词保持完整并消除警告。
 - 中文、日文和韩文（`zh`、`ja`、`ko`，无论带何种地区或文字子标签）无需断词模式，也不会触发警告：这类文档默认不作断词。若想只为其中夹杂的拉丁文词开启断词，请设置 `enabled: true` 并在 `locale` 中指定拉丁语言（例如英语填 `'en-us'`）。若在 `enabled: true` 时未设 `locale`，或 `locale` 仍为中日韩标签，断词会保持关闭并在控制台提示一次。
 
 你也可以通过 API 探测标签的匹配结果：`matchHyphenationLocale(tag)` 返回该标签对应的内置断词语言（不支持则返回 `undefined`），`HYPHENATION_LOCALES` 则列出所有内置语言。在解析后的配置（`doc.config.bodyText.hyphenation`）中，`locale` 记录实际采用的断词模式；若你传入的标签与之不同，原始标签会保留在 `tag` 中。PDF 后端声明文档语言时优先取顶层 `locale`，仅在未设 `locale` 时才回退采用此处的标签（见[文档语言](#文档语言)）。
@@ -152,11 +183,11 @@ export const metadata = {
 import { matchHyphenationLocale } from 'postext';
 
 matchHyphenationLocale('es-MX'); // 'es'
-matchHyphenationLocale('en-GB'); // 'en-us'
-matchHyphenationLocale('sv');    // undefined：回退为'en-us'断词，并在控制台警告
+matchHyphenationLocale('en-GB'); // 'en-gb'
+matchHyphenationLocale('cs');    // undefined：回退为'en-us'断词，并给出 hyphenationFallback 警告
 ```
 
-默认情况下，不足 5 个字母的单词不会断开（加泰罗尼亚语例外，4 个字母即可，如 `ca-sa`）。每次断词时，行尾至少保留 2 个字母；带到下一行的字母在英语和法语中至少 3 个（`read-ing`），葡萄牙语至少 4 个（`ca-misa`），其余支持语言至少 2 个（`pa-red`、`Ta-fel`）。在英语、法语和意大利语中，撇号不计入字母数（避免断成 `is-n't`）；在法语和意大利语中，省音前的辅音会留在前一部分，断成 `dell’ac-qua` 而非 `del-l’acqua`。
+默认情况下，不足 5 个字母的单词不会断开（加泰罗尼亚语例外，4 个字母即可，如 `ca-sa`）。每次断词时，行尾至少保留 2 个字母；带到下一行的字母在英语和法语中至少 3 个（`read-ing`），葡萄牙语至少 4 个（`ca-misa`），其余支持语言至少 2 个（`pa-red`、`Ta-fel`）。在英语、法语和意大利语中，撇号不计入字母数（避免断成 `is-n't`）；在法语和意大利语中，省音前的辅音会留在前一部分，断成 `dell’ac-qua` 而非 `del-l’acqua`。postext 1.127 新增的语言采用各自模式文件规定的最少字母数（见上表）：英式英语、斯洛伐克语、爱沙尼亚语、威尔士语和爱尔兰语为断点前 2 个、断点后 3 个，南非荷兰语为 1 个和 2 个，其余为 2 个和 2 个。这些语言的单词按整词读取，冰岛语的 þ、ð 和威尔士语的 ŵ 等字母也包括在内；土耳其语在匹配模式时把带点的大写 İ 转为小写 `i`。
 
 ### 不拆分的词
 
@@ -174,9 +205,9 @@ matchHyphenationLocale('sv');    // undefined：回退为'en-us'断词，并在�
 
 文件中的断字位置可以用连字符、软连字符、断字点（`‧`）、`=` 或 `~` 标明（`~` 是部分排版软件的记法，开头的 `~` 表示整词不拆分）；加泰罗尼亚语 `l·l` 中的间隔点仍保留在词内。若文件中出现词表里已有的词，将更新为文件中的写法。按钮旁的状态提示（同样可供屏幕阅读器朗读）会汇报新增、替换与跳过的条目数（含数字或其他符号的词，以及没有内置断词规则的语言列表会被跳过）。点击“导出”可将当前词表下载为文本文件（如 `hyphenation-exceptions.txt` 或英语列表 `hyphenation-exceptions-en.txt`），首行附带说明注释，每行一词，可直接导入其他书籍。命令行则通过 `--hyphenation-exceptions` 参数读取相同格式的文件（见[命令行](/zh/docs/command-line)）。
 
-**按语言区分的词表**（`hyphenation.exceptionsByLanguage`，自 postext 1.81 起）：按语言标签分别指定例外词表，例如 `{ es: ['ca-mi-no'], en: ['Alice'] }`。每份列表的匹配规则与 `exceptions` 完全一致，但只作用于使用该语言词典排版的文本——包括文档主词典、章样式在 `bodyText.hyphenation.locale` 中指定的词典（见[章样式](/zh/docs/configuration-styles#章样式)），以及标记了语言的局部文本——且优先级高于 `exceptions` 中的同名词条。共用同一部词典的标签会共享同一个列表（例如 `en` 与 `en-GB` 共用英语列表）。没有独立断词规则的语言（如瑞典语、阿拉伯语、日语）不设专属列表，它们的例外词请直接写入 `exceptions`。
+**按语言区分的词表**（`hyphenation.exceptionsByLanguage`，自 postext 1.81 起）：按语言标签分别指定例外词表，例如 `{ es: ['ca-mi-no'], en: ['Alice'] }`。每份列表的匹配规则与 `exceptions` 完全一致，但只作用于使用该语言词典排版的文本——包括文档主词典、章样式在 `bodyText.hyphenation.locale` 中指定的词典（见[章样式](/zh/docs/configuration-styles#章样式)），以及标记了语言的局部文本——且优先级高于 `exceptions` 中的同名词条。共用同一部词典的标签会共享同一个列表（例如 `en` 与 `en-GB` 共用英语列表）。没有独立断词规则的语言（如捷克语、阿拉伯语、日语）不设专属列表，它们的例外词请直接写入 `exceptions`。
 
-自 postext 1.82 起（1.81 及更早版本沿用外层词典），标记了其他语言的局部文本会自动切换至该语言的断词词典与例外词表。这涵盖了带语言属性的容器块（`:::paragraphs{lang=fr}`、`:::callout{lang=fr}`、诗歌 `:::verse{lang=fr}`）以及行内隔离段（`:ltr[…]{lang=fr}`），直到嵌套出现另一个改变语言的容器或隔离段为止。若局部语言与外层相同，则沿用外层词典，即使该语言没有专属规则也是如此（例如依赖英语规则断词的瑞典语书籍，在 `lang="sv"` 的段落中仍沿用英语规则）。反之，如果外层文档中夹杂了另一门没有断词规则的语言（如西班牙语书中的瑞典语段落），该段落会彻底停止断词，以免套用错误的他国规则（除非单个词宽于整行）。书眉等版面设计文本仍沿用当前章节的词典。在 Sandbox 中，输入框上方的“例外列表”下拉框可切换“所有语言”或书中实际用到的某门语言（包括各个版本、章样式、当前打开章节的局部语言以及已有列表的语言）；仅当可用列表超过一个时才会显示。
+自 postext 1.82 起（1.81 及更早版本沿用外层词典），标记了其他语言的局部文本会自动切换至该语言的断词词典与例外词表。这涵盖了带语言属性的容器块（`:::paragraphs{lang=fr}`、`:::callout{lang=fr}`、诗歌 `:::verse{lang=fr}`）以及行内隔离段（`:ltr[…]{lang=fr}`），直到嵌套出现另一个改变语言的容器或隔离段为止。若局部语言与外层相同，则沿用外层词典，即使该语言没有专属规则也是如此（例如依赖英语规则断词的捷克语书籍，在 `lang="cs"` 的段落中仍沿用英语规则）。反之，如果外层文档中夹杂了另一门没有断词规则的语言（如西班牙语书中的捷克语段落），该段落会彻底停止断词，以免套用错误的他国规则（除非单个词宽于整行）。书眉等版面设计文本仍沿用当前章节的词典。在 Sandbox 中，输入框上方的“例外列表”下拉框可切换“所有语言”或书中实际用到的某门语言（包括各个版本、章样式、当前打开章节的局部语言以及已有列表的语言）；仅当可用列表超过一个时才会显示。
 
 在结合了通用设置与各版本覆盖的多语言图书中（见[通用设置与各语言覆盖](/zh/docs/configuration-bundles#通用设置与各语言覆盖)），只针对某个版本的词表可放入该版本自身的 `exceptions`（在 Sandbox 中把设计面板的作用范围切到该版本，再编辑“所有语言”列表即可）。而 `exceptionsByLanguage` 适合放在通用设置里，集中管理全书各语言的词表，既便于各版本按自身词典各取所需，也便于在单版本内用章样式编排其他语言的章节。当面板处于单一版本作用域时，只有当该版本所属语言已有词表，选择器才会列出它。
 
@@ -234,11 +265,11 @@ const config: PostextConfig = {
 
 `locale` 同时也决定了默认资源类型。只要未显式传入 `resourceTypes`，`buildDocument` 就会调用 `defaultResourceTypes(locale)` 生成编号与题注标签——于是仅仅写上 `locale: 'de'`，图题与表题就会自动变为 *Abbildung 1.1* 和 *Tabelle 1.1*。若顶层 `locale` 未设置，资源类型与表格接续文本会退而采用断词语言；一旦显式配置了 `resourceTypes`，则始终以它为准。早期版本除非手动传入 `defaultResourceTypes(locale)`，否则一律使用英文标签；如果书稿设了非英语 `locale` 但仍希望保留英文图题，只需传入 `resourceTypes: defaultResourceTypes('en')`。Sandbox 中的书籍与发布包本身已存有资源类型列表，不受此变化影响。
 
-与 `hyphenation.locale` 一样，这里支持任意 BCP 47 标签（如 `'de-AT'` 会选用德文内置文本）。Postext 为全部二十一种支持断词的语言（古希腊语 `grc` 共用现代希腊语文本）、简体与繁体中文、日文及阿拉伯文内置了本地化文本；其余语言统一回退为英文。
+与 `hyphenation.locale` 一样，这里支持任意 BCP 47 标签（如 `'de-AT'` 会选用德文内置文本）。Postext 为所有支持断词的语言（古希腊语 `grc` 共用现代希腊语文本）、四种没有断词模式的拉丁字母语言（捷克语、匈牙利语、拉脱维亚语、罗马尼亚语；自 postext 1.127 起）、简体与繁体中文、日文及阿拉伯文内置了本地化文本。拉丁字母塞尔维亚语有自己的文本（*Slika*，而非 *Слика*）。其余语言统一回退为英文。
 
 中文支持 `zh`、`zh-Hans`、`zh-Hant`、`zh-CN`、`zh-SG`、`zh-TW`、`zh-HK`、`zh-MO` 以及完整子标签（如 `zh-Hant-TW`），不区分大小写，`-` 或 `_` 分隔均可。内置文本按 `Intl.Locale(tag).maximize()` 解析出的书写系统选用：`zh`、`zh-CN`、`zh-SG` 为简体，`zh-TW`、`zh-HK`、`zh-MO` 为繁体。依赖地区的排版默认值则遵循 [clreq §1.2](https://www.w3.org/TR/clreq/#x1-2-basic-features-of-chinese-script) 的建议按地区划分：`CN`、`SG`、`MY` 对应中国大陆，`TW` 对应台湾，`HK` 与 `MO` 对应香港；未写明地区的标签按文字系统推定（`zh-Hant` 归入台湾，`zh` 与 `zh-Hans` 归入中国大陆）。
 
-日文支持 `ja`、`ja-JP`、`ja-Jpan` 及任意 `ja` 标签（`isJapaneseLanguage(tag)`）。自 postext 1.16 起，日文拥有独立的内置文本与排版地区 `japan`，默认遵循 JLReq 规范（见[日文排版](/zh/docs/japanese-layout)）；若某张字符串表暂缺日文条目，引擎会回退到英文而非中文。`localeScript(tag)`、`cjkRegionOf(tag)`、`stringsKeyOf(tag)` 与 `sameContentLocale(a, b)` 对外暴露这些判定逻辑；`DOCUMENT_LANGUAGES` 则按各语言自身的本地名称列出所有内置文本语言（Ελληνικά 和 Ἀρχαία ἑλληνικά 列在其他断词语言之后，日本語排在中文条目之间，العربية 殿后），与 Sandbox“文档语言”下拉菜单的展示一致。
+日文支持 `ja`、`ja-JP`、`ja-Jpan` 及任意 `ja` 标签（`isJapaneseLanguage(tag)`）。自 postext 1.16 起，日文拥有独立的内置文本与排版地区 `japan`，默认遵循 JLReq 规范（见[日文排版](/zh/docs/japanese-layout)）；若某张字符串表暂缺日文条目，引擎会回退到英文而非中文。`localeScript(tag)`、`cjkRegionOf(tag)`、`stringsKeyOf(tag)` 与 `sameContentLocale(a, b)` 对外暴露这些判定逻辑；`DOCUMENT_LANGUAGES` 则按各语言自身的本地名称列出所有内置文本语言（先列拉丁字母语言，再列 Ελληνικά、Ἀρχαία ἑλληνικά 和西里尔文字语言，日本語排在中文条目之间，العربية 殿后），与 Sandbox“文档语言”下拉菜单的展示一致。
 
 <table>
   <thead>
@@ -286,6 +317,7 @@ const config: PostextConfig = {
 - **日文**：同样采用 `{h1}-{n}` 编号，且无需额外配置即自动排成“図1-1　題”。交叉引用写作 第3章、2.3節 与 12ページ，参考文献题为 参考文献；索引分组标题使用“記号”与“数字”，交叉引用则用箭头标示（*见*写作 `→夏目漱石`，*另见*附在页码后写作 `→夏目漱石、森鷗外も見よ`，竖排时标签保持直立）。
 - **阿拉伯文**：同样按 `{h1}-{n}` 编号（شكل 2-3），交叉引用写作 الفصل 3、القسم 2-1 与 ص 12，参考文献题为 المراجع，索引使用 انظر / انظر أيضًا、رموز 与 أرقام，并使用阿拉伯文逗号和分号（، ؛）。
 - **希腊文**：交叉引用写作 κεφάλαιο 3、ενότητα 2.1 与 σ. 12，索引中分别使用 Βλ.、Βλ. επίσης 与 Σύμβολα。
+- **postext 1.127 新增的拉丁字母语言**：同样使用本语言的用词——波兰语写作 *Rysunek 1.1*、*Tabela 1.1*、rozdział 3、s. 12，索引用 *Zob.* / *Zob. też*；捷克语用 *Obrázek*、*Tabulka*、kapitola 3 与 *Viz*；瑞典语用 *Figur*、*Tabell*、kapitel 3 与 *Se* / *Se även*；土耳其语用 *Şekil*、*Tablo*、bölüm 3 与 *Bkz.*；匈牙利语、爱沙尼亚语、拉脱维亚语和巴斯克语把序号放在前面（3. fejezet、3. peatükk、3. nodaļa、3. kapitulua）。每种语言也各有拆分表格的接续文本、参考文献、EPUB 导航、练习和 SCORM 播放器的名称。
 - **俄文及其他西里尔文语言**：同样各自遵循本土习惯——例如俄文交叉引用写作 глава 3、раздел 2.1 与 с. 12，索引使用 См.、См. также 与 Символы（各西里尔语种各有对应词表）；俄语（*Рис. 1*）、乌克兰语（*Рис.*）、白俄罗斯语（*Мал.*）与保加利亚语（*Фиг.*）的图题均以缩写开头。
 
 在渲染层面，中日韩文档会在 HTML 根元素（`.pt-doc` 上的 `lang`，完整保留 `zh-Hant-TW` 等地区子标签）及 2D Canvas（`ctx.lang`，Chrome 136 及以上）中声明语言，确保浏览器选用对应地区的字形变体——因为 Unicode 对汉字统一编码，同一个码位在台湾字体和日文字体中的笔画形态并不相同。自 postext 1.30 起，其余所有文档也会按当前文字成形语言声明（即默认的 [`bodyText.shapingLanguage: 'document'`](/zh/docs/configuration-text#正文)）；若改设为 `'host'`，非 CJK 文档会省去 `lang` 声明并改随宿主页面语言绘制 Canvas。无论是否为带标签 PDF，PDF 导出都会依据 `locale` 写入包含书写系统与地区的 `/Lang` 属性。阿拉伯文、波斯文、乌尔都文与希伯来文等从右向左书写的文档同样会声明语言，以此驱动 OpenType `locl` 地区字形替换与后备字体选择。
@@ -296,6 +328,38 @@ const config: PostextConfig = {
   bodyText: { textAlign: 'justify', hyphenation: { enabled: true } }, // 按西班牙语断词
 };
 ```
+
+### 引号
+
+`typography.quotes`（自 postext 1.127 起）把正文中输入的直引号 `"` 和 `'` 换成某种语言的引号。它在解析文本时生效，因此版面以及 PDF、HTML、EPUB、Word 和 JATS 输出印出的引号完全一致，源文本则保留直引号。
+
+<table>
+  <thead>
+    <tr><th>取值</th><th>作用</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>'keep'</code>（默认）</td><td>引号按输入原样印出。</td></tr>
+    <tr><td><code>'auto'</code></td><td>使用文档 <code>locale</code> 的引号：<code>"</code> 用一级引号，<code>'</code> 用二级引号。没有列出引号的语言保持输入原样。</td></tr>
+    <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>本书自定的引号：<code>primary</code> 与 <code>secondary</code> 均为 <code>[open, close]</code>；<code>spaceInside</code>（<code>'none'</code>、表示窄不换行空格的 <code>'thin'</code>，或 <code>'nbsp'</code>）加在一级引号内侧。</td></tr>
+  </tbody>
+</table>
+
+两个字母之间的撇号会变成 `’`（`don’t`、`l’eau`），不与任何引号配对的撇号也是如此（`the dogs’ bowls`、`’90s`）。法语引号内输入的空格（`" bonjour "`）会换成窄不换行空格。行内代码、代码块、数学公式、链接地址和属性不受影响，两个空格之间单独的 `"`（`12 " board`）也保持不变。题注、注释和表格单元格遵循同一设置。
+
+`'auto'` 使用的引号：英语 `“…” ‘…’`；英式英语和威尔士语 `‘…’ “…”`；德语、捷克语、斯洛伐克语、斯洛文尼亚语、冰岛语、爱沙尼亚语和立陶宛语 `„…“ ‚…‘`（瑞士德语 `«…» ‹…›`）；波兰语 `„…” «…»`；匈牙利语 `„…” »…«`；罗马尼亚语 `„…” «…»`；克罗地亚语 `„…” ‚…’`；法语 `« … »`（内侧加窄不换行空格）和 `“…”`；西班牙语、加泰罗尼亚语、加利西亚语、巴斯克语、意大利语和希腊语 `«…» “…”`；葡萄牙语 `“…” ‘…’`（葡萄牙 `«…» “…”`）；荷兰语、南非荷兰语、爱尔兰语和土耳其语 `“…” ‘…’`；瑞典语和芬兰语 `”…” ’…’`；丹麦语 `»…« ›…‹`；挪威语 `«…» ‘…’`；俄语、乌克兰语和白俄罗斯语 `«…» „…“`；中文 `“…” ‘…’`（繁体 `「…」『…』`）；日文 `「…」『…』`。
+
+```ts
+const config: PostextConfig = {
+  locale: 'pl',
+  typography: { quotes: 'auto' }, // "Pan Tadeusz" 印作 „Pan Tadeusz”
+};
+
+const custom: PostextConfig = {
+  typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
+};
+```
+
+在 Sandbox 中，**引号**位于排版规则之中，并预览它将印出的引号。波兰语、捷克语、斯洛伐克语、斯洛文尼亚语、克罗地亚语和匈牙利语的排版惯例会设置 `quotes: 'auto'`（见[排版惯例](/zh/docs/configuration-text#排版惯例)）。
 
 ### 文档数字
 
@@ -366,10 +430,11 @@ Postext 开箱支持从左到右书写的拼音文字、从右到左书写的文
 - **日文**：使用同一 CJK 排版器，并自 postext 1.16 起配备遵循 W3C《日文排版需求》（JLReq）与 JIS X 4051 的专属规则：`ja` 语言标签会自动启用 `japan` 地区预设，其 `auto` 默认值囊括 JLReq 禁则级别（小假名与长音符 `ー` 绝不置于行首）、带相邻标点挤压的全角标点、`？！` 后空一字宽、段首开括号落入缩进的后半个字格、芝麻点着重号、`『』` 书名号、按 1:2:1 分布的振假名、日文编号、注释及按读音排序的索引。更早版本曾借用中国大陆中文的默认值。
 - **韩文**：使用同一排版器，不做连字符断词，当前暂沿用中国大陆中文的默认值（专门的 KLREQ 规范尚未实现）。韩文除在空格处断行外，也可在音节间断行。
 - **希腊文**：使用专属的单调正字法（`el`）或多调正字法（`grc`）断词模式，二合字母与双元音不会被拆散（`ευ-χα-ρι-στώ`、`δια-δι-κα-σία`）。在全大写排版场景（段落、标题、标签、标注框题名、书眉、设计文本、交叉引用、漫画嵌字等）下，引擎会依规范去掉重音符（tonos）、气符、钝音符、扬抑符与下写 iota，同时保留分音符（dialytika）：*Καλημέρα* 变为 ΚΑΛΗΜΕΡΑ，*αϋπνία* 变为 ΑΫΠΝΙΑ，*Μοῦσα* 变为 ΜΟΥΣΑ。引文解析器亦能识别希腊语定位词（`σ.`、`σσ.`、`κεφ.`、`εικ.`、`τόμ.`、`σημ.`）。
+- **拉丁字母语言**：凡有宽松许可模式文件的，都用本语言的模式断词（见[断词](#断词)）；波兰语、捷克语、斯洛伐克语、斯洛文尼亚语和克罗地亚语的单字母词与后词相连（匈牙利语的冠词 *a* 和 *az* 也是如此，见 [`wordTies`](/zh/docs/configuration-text#正文)）；按需排出本语言的[引号](#引号)。
 - **俄语及其他西里尔文语言**（乌克兰语、白俄罗斯语、保加利亚语、塞尔维亚语、马其顿语、哈萨克语、吉尔吉斯语、鞑靼语、巴什基尔语、塔吉克语、蒙古语）：各自配有专属断词模式与本土印刷惯例，包括将短前置词、姓名缩写及数字与相邻词连排、脚注按页重新编号、表题独立成行、西里尔字母编号与拼写数字，以及由下往上的书脊文字。详情与语种对照见[西里尔文排版](/zh/docs/cyrillic-layout)。
 - **阿拉伯文及其他从右到左文字**（波斯文、乌尔都文、希伯来文等）：整书从右到左排版，详见[阿拉伯文排版](/zh/docs/arabic-layout)。文档[`direction`](#文本方向)由 `locale` 自动推导，Unicode 双向算法负责行内拉丁词与数字的顺序，装订边与第一栏均移至右侧，引擎生成的数字自动切换为当地[数字系统](#文档数字)。含阿拉伯字母的词绝不拆词、不断词，也不加字距；阿拉伯文两端对齐时会同时利用词间空格与卡希达（kashida）优雅拉伸行长。元音符号、强调方式、脚注与阿拉伯文内置文本详见下文[阿拉伯文](#阿拉伯文)。波斯文、乌尔都文与希伯来文同样享有方向、数字与整词保护，暂未内置本地化图表字符串。
 
-总而言之，Postext 内置了二十一种语言的断词模式（`en-us`、`es`、`fr`、`de`、`it`、`pt`、`ca`、`nl`、单调希腊语 `el`、多调希腊语 `grc`，以及十二种西里尔语言 `ru`、`uk`、`be`、`bg`、`sr`、`mk`、`kk`、`ky`、`tt`、`ba`、`tg`、`mn`），并为上述语种加上中文、日文与阿拉伯文提供了内置资源类型和接续文本。中文、日文、韩文及从右到左语言默认不断词。其他暂未覆盖的语言会回退采用美式英语断词（并在控制台警告）与英文标签——编排这类文档时，请设置 `hyphenation.enabled: false`，并自行提供本地化的 `resourceTypes` 与 `tableStyle` 接续文本。
+总而言之，Postext 内置了 43 套断词模式（`en-us`、`en-gb`、`es`、`fr`、`de`、`it`、`pt`、`ca`、`nl`、单调希腊语 `el`、多调希腊语 `grc`，十二种西里尔语言 `ru`、`uk`、`be`、`bg`、`sr`、`mk`、`kk`、`ky`、`tt`、`ba`、`tg`、`mn`，以及拉丁字母语言 `pl`、`sk`、`sv`、`da`、`nb`、`nn`、`fi`、`is`、`et`、`lt`、`hr`、`sl`、`sr-latn`、`tr`、`cy`、`ga`、`eu`、`gl`、`af`、`la`），并为上述语种加上捷克语、匈牙利语、拉脱维亚语、罗马尼亚语、中文、日文与阿拉伯文提供了内置资源类型和接续文本。中文、日文、韩文及从右到左语言默认不断词。其他暂未覆盖的语言会回退采用美式英语断词（并给出 `hyphenationFallback` 警告）与英文标签——编排这类文档时，请设置 `hyphenation.enabled: false`，并自行提供本地化的 `resourceTypes` 与 `tableStyle` 接续文本。
 
 
 ## 阿拉伯文

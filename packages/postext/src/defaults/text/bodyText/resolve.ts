@@ -1,7 +1,7 @@
 // Resolving the body text config: hyphenation, blockquotes and the rest
 // (#1278: split out of bodyText.ts).
 import type { HyphenationConfig, LocaleTag, ResolvedBodyTextConfig, BlockquoteConfig, ResolvedBlockquoteConfig, BodyTextConfig, SectionBreakConfig, ResolvedSectionBreakConfig } from '../../../types.js';
-import { cyrillicLanguageOf, presentTag, isUnhyphenatedLanguage, hyphenationLocaleFor } from '../../../hyphenation/locale.js';
+import { presentTag, isUnhyphenatedLanguage, hyphenationLocaleFor } from '../../../hyphenation/locale.js';
 import { colorsEqual, dimensionsEqual, startEndAsLeftRight, compositionRuleOf } from '../../shared.js';
 import { resolveVerseConfig } from '../verse.js';
 import { normalizeHyphenationExceptions, normalizeExceptionsByLanguage } from '../../../hyphenation/hyphenationExceptions.js';
@@ -10,6 +10,7 @@ import { arabicScript, emphasisAndTashkil, resolveKashida } from './arabic.js';
 import { DEFAULT_HYPHENATION_CONFIG, DEFAULT_BLOCKQUOTE_CONFIG, DEFAULT_BODY_TEXT_CONFIG, shortListMaxItemsOf } from './defaults.js';
 import { cleanLimits } from '../../../hyphenation/limits.js';
 import { legacyBindingRule } from './legacyBinding.js';
+import { wordTieLanguageOf } from '../../../knuthPlass/wordTies.js';
 
 /** `n` when it is a finite number. */
 const finite = (n: number | undefined): number | undefined => (typeof n === 'number' && Number.isFinite(n) ? n : undefined);
@@ -99,15 +100,16 @@ export function stripBlockquoteDefaults(blockquote?: BlockquoteConfig, locale?: 
 }
 
 /** `bodyText.wordTies` where the document sets none: kept together in a
- *  language written in Cyrillic, whose typesetting asks for it. */
+ *  language written in Cyrillic, and in Polish, Czech, Slovak, Slovenian,
+ *  Croatian and Hungarian (#1965), whose typesetting asks for it. */
 export function defaultWordTies(documentLocale: unknown): 'avoid' | 'allow' {
-  return cyrillicLanguageOf(documentLocale) !== undefined ? 'avoid' : 'allow';
+  return wordTieLanguageOf(documentLocale) !== undefined ? 'avoid' : 'allow';
 }
 
 /** The word-tie rule (#1747) and the language whose words it ties; the
  *  language is there only when it has ties. */
 function resolveWordTies(partial: BodyTextConfig | undefined, documentLocale: LocaleTag | undefined): Pick<ResolvedBodyTextConfig, 'wordTies' | 'wordTiePenalty' | 'wordTieLanguage'> {
-  const language = cyrillicLanguageOf(documentLocale);
+  const language = wordTieLanguageOf(documentLocale);
   return {
     wordTies: compositionRuleOf(partial?.wordTies) ?? defaultWordTies(documentLocale),
     wordTiePenalty: Math.max(0, partial?.wordTiePenalty ?? DEFAULT_BODY_TEXT_CONFIG.wordTiePenalty),

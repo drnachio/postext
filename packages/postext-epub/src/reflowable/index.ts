@@ -29,6 +29,7 @@ import { docLanguage, walkBook } from './walk.js';
 import { writeContentDocument } from './xhtml.js';
 import { relativeHref } from './href.js';
 import { isRtlLanguage, listNavType, navStrings } from '../package/strings.js';
+import { LATIN_BACK_LABELS, latinKeyOf } from '../package/latinStrings.js';
 import { isJapaneseLanguage } from 'postext';
 import { epubMathsWritten, startEpubMaths } from './mathAccess.js';
 
@@ -60,6 +61,7 @@ const BACK_LABELS: Record<string, string> = {
   zh: '返回正文',
   ja: '本文に戻る',
   ar: 'العودة إلى النص',
+  ...LATIN_BACK_LABELS,
 };
 
 const SUMMARIES: Record<string, string> = {
@@ -67,7 +69,7 @@ const SUMMARIES: Record<string, string> = {
 };
 
 function backLabel(lang: string): string {
-  return BACK_LABELS[lang.toLowerCase().split('-')[0]!] ?? BACK_LABELS.en!;
+  return BACK_LABELS[latinKeyOf(lang)] ?? BACK_LABELS[lang.toLowerCase().split('-')[0]!] ?? BACK_LABELS.en!;
 }
 
 /** Hrefs and manifest ids of the content documents: `chapter-001.xhtml`

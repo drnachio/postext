@@ -5,6 +5,8 @@ import { computeSourceMap } from './sourceMapping.js';
 import { joinEastAsianSnippetLines } from './softBreaks.js';
 import { extractInlineCitations, injectCitationSpans } from './citations.js';
 import { extractInlineMath, injectMathSpans } from './inlineMath.js';
+import { remapThrough, smartQuoteSpans } from './quotes/text.js';
+import { quotePairsKey } from './quotes/blocks.js';
 
 /**
  * Inline snippets — the self-contained rich-text runs held by a resource
@@ -44,11 +46,11 @@ export function parseInlineSnippetSpans(content: string, options?: { citations?:
   // A table is laid out at every pass of a build, and at every height a
   // box that holds it is tried at: each of its cells is read once (#1824).
   // Nothing writes to the spans read (the tests freeze them).
-  const key = `${options?.citations ? 'c' : '-'}${options?.plusUnderline ? 'u' : '-'}${content}`;
+  const key = `${options?.citations ? 'c' : '-'}${options?.plusUnderline ? 'u' : '-'}${quotePairsKey(options?.quotes)}\u0000${content}`;
   let spans = snippetSpans.get(key);
   if (!spans) {
     if (snippetSpans.size >= MAX_SNIPPETS) snippetSpans.clear();
-    spans = readInlineSnippetSpans(content, options);
+    spans = options?.quotes ? quotedSnippet(content, options).spans : readInlineSnippetSpans(content, options);
     if ((globalThis as { __postextKeptMeasuresCheck?: unknown }).__postextKeptMeasuresCheck) freezeSpans(spans);
     snippetSpans.set(key, spans);
   }
@@ -102,10 +104,28 @@ export interface InlineSnippetMapping {
 /** Parse a snippet and build the plain-text → snippet-offset map;
  *  `options` as {@link parseInlineSnippetSpans} takes them. */
 export function mapInlineSnippet(content: string, options?: InlineFormatOptions): InlineSnippetMapping {
+  if (options?.quotes) return quotedSnippet(content, options);
   const spans = parseInlineSnippetSpans(content, options);
   const text = spans.map((s) => s.text).join('');
   const sourceMap = computeSourceMap(content, 0, content.length, text);
   return { spans, text, sourceMap };
+}
+
+/** Inline code in a snippet, as the code chips read it. */
+const SNIPPET_CODE_RE = /(?<!\\)`([^`\n]+?)`/g;
+
+/** A snippet read with its straight quotes set (`options.quotes`, #1965),
+ *  its inline code left alone: the spans, their text and its map. */
+function quotedSnippet(content: string, options: { citations?: boolean } & InlineFormatOptions): InlineSnippetMapping {
+  const { quotes, ...rest } = options;
+  const spans = parseInlineSnippetSpans(content, rest);
+  const text = spans.map((s) => s.text).join('');
+  const sourceMap = computeSourceMap(content, 0, content.length, text);
+  const code: Array<[number, number]> = [];
+  if (content.includes('`')) for (const m of content.matchAll(SNIPPET_CODE_RE)) code.push([m.index + 1, m.index + 1 + m[1]!.length]);
+  const set = quotes ? smartQuoteSpans(spans, quotes, (i) => code.some(([a, b]) => sourceMap[i]! >= a && sourceMap[i]! < b)) : undefined;
+  if (!set) return { spans, text, sourceMap };
+  return { spans: set.spans, text: set.spans.map((s) => s.text).join(''), sourceMap: remapThrough(sourceMap, set.from) };
 }
 
 /** Whether a resource's caption, note or table cells may hold inline maths

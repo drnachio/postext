@@ -6,6 +6,7 @@ import type { OutlineEntry } from '../../../types.js';
 import type { ResolvedConfig, ContentWarning } from '../../../vdt.js';
 import { resolvedLocale } from '../../config.js';
 import { stringsFor } from '../../../hyphenation/locale.js';
+import { LATIN_INDEX_LABELS } from '../../../defaults/text/latinLanguageStrings.js';
 
 /** A page number's link target, carried as a Markdown link while the entry
  *  is measured and turned into `VDTLineSegment.pageLink` after. */
@@ -106,6 +107,7 @@ const LABELS: Record<string, IndexLabels> = {
   // も見よ, which follows the targets (をも見よ参照).
   ja: { see: '→', seeAlso: '→', seeAlsoAfter: 'も見よ', symbols: '記号', numbers: '数字', refPunctuation: JAPANESE_REF_PUNCTUATION },
   ar: { see: 'انظر', seeAlso: 'انظر أيضًا', symbols: 'رموز', numbers: 'أرقام', refPunctuation: ARABIC_REF_PUNCTUATION },
+  ...LATIN_INDEX_LABELS,
 };
 
 export function labelsFor(locale: string): IndexLabels {

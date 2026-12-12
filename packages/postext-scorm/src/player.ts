@@ -15,6 +15,7 @@
 // outside it, written into the package as its source text.
 
 import type { ScoData, ScormWords } from './types.js';
+import { LATIN_SCORM_WORDS, scormKeyOf } from './latinWords.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the LMS API and the frames are untyped */
 function scormPlayer(): void {
@@ -552,11 +553,12 @@ const WORDS: Record<string, ScormWords> = {
   zh: { previous: '上一页', next: '下一页', contents: '目录', position: '{n} / {total}', content: '内容' },
   ja: { previous: '前へ', next: '次へ', contents: '目次', position: '{n} / {total}', content: '本文' },
   ar: { previous: 'السابق', next: 'التالي', contents: 'المحتويات', position: '{n} من {total}', content: 'المحتوى' },
+  ...LATIN_SCORM_WORDS,
 };
 
 /** The player's words for a BCP 47 language tag. */
 export function scormWords(language: string): ScormWords {
-  return WORDS[language.toLowerCase().split('-')[0]!] ?? WORDS.en!;
+  return WORDS[scormKeyOf(language)] ?? WORDS[language.toLowerCase().split('-')[0]!] ?? WORDS.en!;
 }
 
 const escapeHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

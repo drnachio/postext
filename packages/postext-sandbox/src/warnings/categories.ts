@@ -143,7 +143,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'openerFloat':
     case 'tocGroupSplit':
     case 'parityCascade':
-    case 'unsupportedHyphenationLocale':
+    case 'hyphenationFallback':
     case 'comicBalloonOverflow':
     case 'frameOverflow':
     case 'frameContinuationLimit':

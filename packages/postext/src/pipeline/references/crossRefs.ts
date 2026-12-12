@@ -10,6 +10,7 @@ import type { ContentBlock, InlineSpan, RefCase } from '../../parse/index.js';
 import type { OutlineEntry } from '../../types.js';
 import { stringsFor } from '../../hyphenation/locale.js';
 import { toCapitals } from '../text/greekCaps.js';
+import { LATIN_CROSS_REF_STRINGS } from '../../defaults/text/latinLanguageStrings.js';
 
 const NBSP = ' ';
 
@@ -132,6 +133,7 @@ const CROSS_REF_STRINGS: Readonly<Record<string, CrossRefStrings>> = {
   ja: { chapter: '第{n}章', section: '{n}節', page: '{n}ページ' },
   // «انظر الفصل ٣», «القسم ٢-١», «ص ١٢» (ص for صفحة).
   ar: { chapter: `الفصل${NBSP}{n}`, section: `القسم${NBSP}{n}`, page: `ص${NBSP}{n}` },
+  ...LATIN_CROSS_REF_STRINGS,
 };
 
 /** The built-in cross-reference words for a document language. */

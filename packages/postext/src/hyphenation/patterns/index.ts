@@ -18,6 +18,7 @@ import bg from './bg.js';
 import sr from './sr.js';
 import mn from './mn.js';
 import { bashkir, kazakh, kyrgyz, macedonian, tajik, tatar } from './cyrillicSyllables.js';
+import { LATIN_PATTERNS } from './latin/index.js';
 import type { HyphenationLocale } from '../../types.js';
 
 
@@ -66,4 +67,7 @@ export const PATTERNS: Record<HyphenationLocale, HyphenationLanguage> = {
   'ba': bashkir,
   'tg': tajik,
   'mn': mn,
+  // The Latin-script languages of hyph-utf8 under a permissive licence
+  // (#1965).
+  ...LATIN_PATTERNS,
 };

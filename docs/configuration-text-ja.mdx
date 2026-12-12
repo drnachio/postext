@@ -282,8 +282,8 @@ export const metadata = {
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
-      <td><code>locale</code>がキリル文字の文書では<code>'avoid'</code>、それ以外では<code>'allow'</code></td>
-      <td>キリル文字の組版伝統における「切り離さない語句」のルールを適用します。短い前置詞・接続詞・小詞と後続語（<code>в лесу</code>）、後接小詞と先行語（<code>сказал бы</code>）、イニシャルと姓、数値と単位、<code>№</code>・<code>§</code>・略語と後続語、<code>и т. д.</code>の各要素、大きな数の桁区切り、ダッシュと前の語などが対象です。段階設定は<code>citationBreaks</code>と同様で、警告名は<code>wordTie</code>です（<code>'avoid'</code>指定時、やむを得ず行末に残った短い語は警告しません）。見出し・キャプション・注・表セルにも適用され、<code>'avoid'</code>時は会話冒頭のダッシュ直後のスペースが伸縮しない固定幅に保たれます。キリル文字以外の言語には影響しません。<a href="/ja/docs/cyrillic-layout#分けない語">分けない語</a>を参照してください（postext 1.100以降）。</td>
+      <td><code>locale</code>がキリル文字の文書、またはポーランド語・チェコ語・スロバキア語・スロベニア語・クロアチア語・ハンガリー語の文書では<code>'avoid'</code>、それ以外では<code>'allow'</code></td>
+      <td>キリル文字の組版伝統における「切り離さない語句」のルールを適用します。短い前置詞・接続詞・小詞と後続語（<code>в лесу</code>）、後接小詞と先行語（<code>сказал бы</code>）、イニシャルと姓、数値と単位、<code>№</code>・<code>§</code>・略語と後続語、<code>и т. д.</code>の各要素、大きな数の桁区切り、ダッシュと前の語などが対象です。段階設定は<code>citationBreaks</code>と同様で、警告名は<code>wordTie</code>です（<code>'avoid'</code>指定時、やむを得ず行末に残った短い語は警告しません）。見出し・キャプション・注・表セルにも適用され、<code>'avoid'</code>時は会話冒頭のダッシュ直後のスペースが伸縮しない固定幅に保たれます。postext 1.127以降は、ポーランド語・チェコ語・スロバキア語・スロベニア語・クロアチア語の1文字語（<code>w domu</code>、<code>k mostu</code>、<code>a to</code>）とハンガリー語の冠詞<code>a</code>・<code>az</code>を後続語と、<code>s.</code>・<code>str.</code>・<code>tab.</code>・<code>nr</code>などの略語を後続語と、数値を単位（<code>5 kg</code>、<code>100 zł</code>、<code>20 Kč</code>、<code>300 Ft</code>）と切り離さないようにもなります。厳格な結合と緩やかな結合の扱いも同じです。それ以外の言語には影響しません。<a href="/ja/docs/cyrillic-layout#分けない語">分けない語</a>を参照してください（postext 1.100以降）。</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
@@ -356,7 +356,7 @@ export const metadata = {
 
 ### 組版の慣習
 
-`bodyText`に含まれる細かな組版規則（ハイフネーションの連続制限や最終語制限、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns`と各ペナルティ）は、キリル文字言語の`wordTies`を除き、既定ではすべてオフになっています。特定の組版伝統に沿った本を作りたい場合は、それらの設定をひとつずつ手で並べる代わりに、あらかじめ用意された**組版の慣習**（postext 1.80以降）をワンステップで適用できます。各慣習は`composition`パートだけを含むデザインバンドル（[デザインファイル](/ja/docs/configuration-bundles#デザインファイル)を参照）として提供されており、その伝統が定める規則だけを有効にし、それ以外の規則やペナルティはエンジンの既定値に保ちます。
+`bodyText`に含まれる細かな組版規則（ハイフネーションの連続制限や最終語制限、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns`と各ペナルティ）は、キリル文字言語とポーランド語・チェコ語・スロバキア語・スロベニア語・クロアチア語・ハンガリー語の`wordTies`を除き、既定ではすべてオフになっています。特定の組版伝統に沿った本を作りたい場合は、それらの設定をひとつずつ手で並べる代わりに、あらかじめ用意された**組版の慣習**（postext 1.80以降）をワンステップで適用できます。各慣習は`composition`パートだけを含むデザインバンドル（[デザインファイル](/ja/docs/configuration-bundles#デザインファイル)を参照）として提供されており、その伝統が定める規則だけを有効にし、それ以外の規則やペナルティはエンジンの既定値に保ちます。
 
 <table>
   <thead>
@@ -369,10 +369,11 @@ export const metadata = {
     <tr><td>フランス語、<code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 3</code>）、<code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>ドイツ語、<code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 3</code>）</td></tr>
     <tr><td>ロシア語、<code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 4</code>）、<code>hyphenateAcrossColumns: false</code></td></tr>
+    <tr><td>ポーランド語、チェコ語、スロバキア語、スロベニア語、クロアチア語、ハンガリー語、<code>composition-pl</code>、<code>composition-cs</code>、<code>composition-sk</code>、<code>composition-sl</code>、<code>composition-hr</code>、<code>composition-hu</code></td><td><code>wordTies: 'avoid'</code>、<code>typography.quotes: 'auto'</code>（<a href="/ja/docs/configuration-language#引用符">引用符</a>を参照）、postext 1.127以降</td></tr>
   </tbody>
 </table>
 
-組版の慣習は自動では有効にならず、明示的に選択したときだけ適用されます。Sandboxではデザインギャラリーに6種類すべてが並んでおり、組版規則グループが文書の言語に合った慣習を案内します（[デザインパネル](/ja/docs/sandbox-design-checks)を参照）。コマンドラインからは`--composition`オプション（[コマンドライン](/ja/docs/command-line#design)を参照）、コードからは`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`で適用できます。慣習を適用すると該当する規則が設定され、それ以外の組版規則は既定値へリセットされますが、書体やハイフネーション言語、単語例外の設定はそのまま保持されます。なお、カタルーニャ語、イタリア語、ポルトガル語向けの慣習バンドルはまだ用意されていません。
+組版の慣習は自動では有効にならず、明示的に選択したときだけ適用されます。Sandboxではデザインギャラリーにスペイン語、英語、フランス語、ドイツ語の慣習が並んでおり、組版規則グループが文書の言語に合った慣習を案内します（[デザインパネル](/ja/docs/sandbox-design-checks)を参照）。コマンドラインからは`--composition`オプション（[コマンドライン](/ja/docs/command-line#design)を参照）、コードからは`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`で適用できます。慣習を適用すると該当する規則が設定され、それ以外の組版規則は既定値へリセットされますが、書体やハイフネーション言語、単語例外の設定はそのまま保持されます。なお、カタルーニャ語、イタリア語、ポルトガル語向けの慣習バンドルはまだ用意されていません。
 
 ### 引用ブロック
 

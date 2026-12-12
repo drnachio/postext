@@ -15,6 +15,27 @@ export const LOCALE_OPTIONS = [
   { value: 'pt', label: 'Português' },
   { value: 'ca', label: 'Català' },
   { value: 'nl', label: 'Nederlands' },
+  { value: 'en-gb', label: 'English (UK)' },
+  { value: 'pl', label: 'Polski' },
+  { value: 'sk', label: 'Slovenčina' },
+  { value: 'sv', label: 'Svenska' },
+  { value: 'da', label: 'Dansk' },
+  { value: 'nb', label: 'Norsk bokmål' },
+  { value: 'nn', label: 'Norsk nynorsk' },
+  { value: 'fi', label: 'Suomi' },
+  { value: 'is', label: 'Íslenska' },
+  { value: 'et', label: 'Eesti' },
+  { value: 'lt', label: 'Lietuvių' },
+  { value: 'hr', label: 'Hrvatski' },
+  { value: 'sl', label: 'Slovenščina' },
+  { value: 'sr-latn', label: 'Srpski (latinica)' },
+  { value: 'tr', label: 'Türkçe' },
+  { value: 'cy', label: 'Cymraeg' },
+  { value: 'ga', label: 'Gaeilge' },
+  { value: 'eu', label: 'Euskara' },
+  { value: 'gl', label: 'Galego' },
+  { value: 'af', label: 'Afrikaans' },
+  { value: 'la', label: 'Latina' },
   { value: 'el', label: 'Ελληνικά' },
   { value: 'grc', label: 'Ἀρχαία ἑλληνικά' },
   { value: 'ru', label: 'Русский' },
@@ -44,12 +65,59 @@ export function localeOptionsFor(value: string | undefined): { value: string; la
 }
 
 /** The Document language options: every language with built-in strings
- *  (the engine's `DOCUMENT_LANGUAGES`: the hyphenation languages plus
+ *  (the engine's `DOCUMENT_LANGUAGES`: the hyphenation languages, the Latin
+ *  ones without patterns (Czech, Hungarian, Latvian, Romanian, #1965), and
  *  Chinese in Simplified and Traditional characters, Japanese and Arabic), each named
  *  in its own language. Written out, not mapped, so the settings search
  *  indexes the names (a test keeps the list equal to the engine's). */
 export const DOCUMENT_LOCALE_OPTIONS: { value: string; label: string }[] = [
-  ...LOCALE_OPTIONS,
+  { value: 'en-us', label: 'English' },
+  { value: 'es', label: 'Español' },
+  { value: 'fr', label: 'Français' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'it', label: 'Italiano' },
+  { value: 'pt', label: 'Português' },
+  { value: 'ca', label: 'Català' },
+  { value: 'nl', label: 'Nederlands' },
+  { value: 'en-GB', label: 'English (UK)' },
+  { value: 'pl', label: 'Polski' },
+  { value: 'cs', label: 'Čeština' },
+  { value: 'sk', label: 'Slovenčina' },
+  { value: 'hu', label: 'Magyar' },
+  { value: 'sv', label: 'Svenska' },
+  { value: 'da', label: 'Dansk' },
+  { value: 'nb', label: 'Norsk bokmål' },
+  { value: 'nn', label: 'Norsk nynorsk' },
+  { value: 'fi', label: 'Suomi' },
+  { value: 'is', label: 'Íslenska' },
+  { value: 'et', label: 'Eesti' },
+  { value: 'lt', label: 'Lietuvių' },
+  { value: 'lv', label: 'Latviešu' },
+  { value: 'hr', label: 'Hrvatski' },
+  { value: 'sl', label: 'Slovenščina' },
+  { value: 'sr-Latn', label: 'Srpski (latinica)' },
+  { value: 'ro', label: 'Română' },
+  { value: 'tr', label: 'Türkçe' },
+  { value: 'cy', label: 'Cymraeg' },
+  { value: 'ga', label: 'Gaeilge' },
+  { value: 'eu', label: 'Euskara' },
+  { value: 'gl', label: 'Galego' },
+  { value: 'af', label: 'Afrikaans' },
+  { value: 'la', label: 'Latina' },
+  { value: 'el', label: 'Ελληνικά' },
+  { value: 'grc', label: 'Ἀρχαία ἑλληνικά' },
+  { value: 'ru', label: 'Русский' },
+  { value: 'uk', label: 'Українська' },
+  { value: 'be', label: 'Беларуская' },
+  { value: 'bg', label: 'Български' },
+  { value: 'sr', label: 'Српски' },
+  { value: 'mk', label: 'Македонски' },
+  { value: 'kk', label: 'Қазақша' },
+  { value: 'ky', label: 'Кыргызча' },
+  { value: 'tt', label: 'Татарча' },
+  { value: 'ba', label: 'Башҡортса' },
+  { value: 'tg', label: 'Тоҷикӣ' },
+  { value: 'mn', label: 'Монгол' },
   { value: 'zh-Hans', label: '中文（简体）' },
   { value: 'zh-Hant', label: '中文（繁體）' },
   { value: 'zh-Hant-HK', label: '中文（香港）' },
@@ -72,7 +140,7 @@ function documentLanguageOf(tag: string): { tag: string; name: string } | undefi
       ?? DOCUMENT_LANGUAGES.find((l) => sameContentLocale(l.tag, tag));
   }
   const patterns = matchHyphenationLocale(tag);
-  if (patterns) return DOCUMENT_LANGUAGES.find((l) => l.tag === patterns);
+  if (patterns) return DOCUMENT_LANGUAGES.find((l) => l.tag.toLowerCase() === patterns);
   return DOCUMENT_LANGUAGES.find((l) => !l.tag.includes('-') && sameContentLocale(l.tag, tag));
 }
 
@@ -93,4 +161,47 @@ export function documentLocaleLabel(tag: string): string {
   const exact = DOCUMENT_LOCALE_OPTIONS.find((o) => o.value === tag);
   if (exact) return exact.label;
   return documentLanguageOf(tag)?.name ?? tag;
+}
+
+/** The writing system a language option is listed under. */
+export type LocaleScript = 'latin' | 'greek' | 'cyrillic' | 'cjk' | 'arabic';
+
+/** The writing system of an option's tag (#1965): the picker groups the
+ *  languages by it. */
+export function localeScriptOf(tag: string): LocaleScript {
+  const t = tag.toLowerCase();
+  if (/^(el|grc)(-|$)/.test(t)) return 'greek';
+  if (/^(zh|ja)(-|$)/.test(t)) return 'cjk';
+  if (/^ar(-|$)/.test(t)) return 'arabic';
+  if (/^(ru|uk|be|bg|mk|kk|ky|tt|ba|tg|mn)(-|$)/.test(t) || t === 'sr' || t.startsWith('sr-cyrl')) return 'cyrillic';
+  return 'latin';
+}
+
+/** Whether text in `tag` is hyphenated with patterns of its own: a Latin,
+ *  Greek or Cyrillic language without them (Czech, Hungarian, Latvian,
+ *  Romanian) takes the English ones; Chinese, Japanese and Arabic are not
+ *  hyphenated at all. */
+export function hasOwnPatterns(tag: string): boolean {
+  const script = localeScriptOf(tag);
+  return script === 'cjk' || script === 'arabic' || matchHyphenationLocale(tag) !== undefined;
+}
+
+/** `options` with the heading of their writing system, and a note on a
+ *  language whose text takes the English patterns: what the language
+ *  pickers list. */
+export function groupedLocaleOptions(
+  options: readonly { value: string; label: string }[],
+  groups: Readonly<Record<LocaleScript, string>>,
+  noPatterns?: string,
+): { value: string; label: string; group: string; description?: string }[] {
+  const order: LocaleScript[] = ['latin', 'greek', 'cyrillic', 'cjk', 'arabic'];
+  return [...options]
+    .map((o, i) => ({ o, i, script: localeScriptOf(o.value) }))
+    .sort((a, b) => order.indexOf(a.script) - order.indexOf(b.script) || a.i - b.i)
+    .map(({ o, script }) => ({ ...o, group: groups[script], ...(noPatterns && !hasOwnPatterns(o.value) ? { description: noPatterns } : {}) }));
+}
+
+/** The headings of the writing systems, from the interface's words. */
+export function localeGroupLabels(labels: { localeGroupLatin: string; localeGroupGreek: string; localeGroupCyrillic: string; localeGroupCjk: string; localeGroupArabic: string }): Record<LocaleScript, string> {
+  return { latin: labels.localeGroupLatin, greek: labels.localeGroupGreek, cyrillic: labels.localeGroupCyrillic, cjk: labels.localeGroupCjk, arabic: labels.localeGroupArabic };
 }

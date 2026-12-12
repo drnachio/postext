@@ -20,6 +20,8 @@ import { generatedRuns, spanPieces, spansText, type Piece } from '../generated.j
 import { renderInline, type InlineSource } from '../inline.js';
 import { exerciseStyles } from './exerciseStyles.js';
 import { paragraph, type ParaProps } from '../wml.js';
+import { LATIN_GRID_NOTE } from '../../../defaults/text/latinLanguageWords.js';
+import { stringsKeyOf } from '../../../hyphenation/locale.js';
 
 /** An empty box and an empty ring to tick (#1444), as the white square
  *  and white circle of the geometric shapes in Arial: the ballot box ☐
@@ -347,7 +349,7 @@ function itemGroup(input: ExerciseInput, key: string[]): string[] {
 /** Where a grid exercise's letters are, in the book's language. */
 function gridNote(input: ExerciseInput): string {
   const lang = (input.locale ?? 'en').toLowerCase().split('-')[0]!;
-  return GRID_NOTE[lang] ?? GRID_NOTE.en!;
+  return GRID_NOTE[stringsKeyOf(input.locale ?? 'en')] ?? GRID_NOTE[lang] ?? GRID_NOTE.en!;
 }
 
 const GRID_NOTE: Record<string, string> = {
@@ -368,4 +370,5 @@ const GRID_NOTE: Record<string, string> = {
   zh: '方格见 PDF。',
   ja: 'マス目は PDF にあります。',
   ar: 'الشبكة في ملف PDF.',
+  ...LATIN_GRID_NOTE,
 };

@@ -282,8 +282,8 @@ La secció `bodyText` estableix la base tipogràfica del llibre: controla com es
     <tr>
       <td><code>wordTies</code></td>
       <td><code>'allow' | 'warn' | 'avoid'</code></td>
-      <td><code>'avoid'</code> en documents amb un <code>locale</code> escrit en ciríl·lic; si no, <code>'allow'</code></td>
-      <td>Manté unides les combinacions de mots que la tipografia ciríl·lica no separa mai: preposicions, conjuncions o partícules breus amb la paraula següent (<code>в лесу</code>), enclítics amb l'anterior (<code>сказал бы</code>), inicials amb el cognom, números amb la seva unitat, <code>№</code>, <code>§</code> i abreviatures amb el terme següent, els components de <code>и т. д.</code>, els grups d'un nombre gran i el guió llarg amb la paraula precedent. Segueix els nivells de <code>citationBreaks</code> amb l'avís <code>wordTie</code> (amb <code>'avoid'</code> no avisa d'una paraula curta a final de línia) i actua també en encapçalaments, peus, notes i cel·les. Amb <code>'avoid'</code>, el guió llarg que obre un diàleg conserva el seu espai d'amplada fixa. No té efecte en altres escriptures. Consulta <a href="/ca/docs/cyrillic-layout#paraules-que-van-juntes">Paraules que van juntes</a>. Des de postext 1.100.</td>
+      <td><code>'avoid'</code> en documents amb un <code>locale</code> escrit en ciríl·lic o en polonès, txec, eslovac, eslovè, croat o hongarès; si no, <code>'allow'</code></td>
+      <td>Manté unides les combinacions de mots que la tipografia ciríl·lica no separa mai: preposicions, conjuncions o partícules breus amb la paraula següent (<code>в лесу</code>), enclítics amb l'anterior (<code>сказал бы</code>), inicials amb el cognom, números amb la seva unitat, <code>№</code>, <code>§</code> i abreviatures amb el terme següent, els components de <code>и т. д.</code>, els grups d'un nombre gran i el guió llarg amb la paraula precedent. Segueix els nivells de <code>citationBreaks</code> amb l'avís <code>wordTie</code> (amb <code>'avoid'</code> no avisa d'una paraula curta a final de línia) i actua també en encapçalaments, peus, notes i cel·les. Amb <code>'avoid'</code>, el guió llarg que obre un diàleg conserva el seu espai d'amplada fixa. Des de postext 1.127 també manté unides a la paraula següent les paraules d'una lletra del polonès, el txec, l'eslovac, l'eslovè i el croat (<code>w domu</code>, <code>k mostu</code>, <code>a to</code>) i els articles hongaresos <code>a</code> i <code>az</code>; les abreviatures com <code>s.</code>, <code>str.</code>, <code>tab.</code> i <code>nr</code>, amb el que segueix; i els números, amb les seves unitats (<code>5 kg</code>, <code>100 zł</code>, <code>20 Kč</code>, <code>300 Ft</code>), amb el mateix model d'unions estrictes i suaus. No té efecte en altres llengües. Consulta <a href="/ca/docs/cyrillic-layout#paraules-que-van-juntes">Paraules que van juntes</a>. Des de postext 1.100.</td>
     </tr>
     <tr>
       <td><code>wordTiePenalty</code></td>
@@ -356,9 +356,9 @@ La secció `bodyText` estableix la base tipogràfica del llibre: controla com es
 
 ### Convencions de composició
 
-Totes les regles de composició fina de `bodyText` (partició de mots, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` i els seus límits i penalitzacions) venen desactivades per defecte, llevat de `wordTies` en llengües escrites en ciríl·lic.
+Totes les regles de composició fina de `bodyText` (partició de mots, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` i els seus límits i penalitzacions) venen desactivades per defecte, llevat de `wordTies` en llengües escrites en ciríl·lic i en polonès, txec, eslovac, eslovè, croat i hongarès.
 
-En lloc d'activar-les una per una, pots adoptar en bloc les regles pròpies d'una tradició tipogràfica: des de postext 1.80, el motor inclou sis convencions de composició en forma de fitxers de disseny centrats exclusivament en el bloc `composition` (consulta [Fitxers de disseny](/ca/docs/configuration-bundles#fitxers-de-disseny)). Cada convenció només fixa les regles que estableix la seva tradició i deixa la resta als valors i penalitzacions per defecte del motor.
+En lloc d'activar-les una per una, pots adoptar en bloc les regles pròpies d'una tradició tipogràfica: des de postext 1.80, el motor inclou convencions de composició en forma de fitxers de disseny centrats exclusivament en el bloc `composition` (consulta [Fitxers de disseny](/ca/docs/configuration-bundles#fitxers-de-disseny)). Cada convenció només fixa les regles que estableix la seva tradició i deixa la resta als valors i penalitzacions per defecte del motor.
 
 <table>
   <thead>
@@ -371,10 +371,11 @@ En lloc d'activar-les una per una, pots adoptar en bloc les regles pròpies d'un
     <tr><td>Francès, <code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code> amb <code>maxConsecutive: 3</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Alemany, <code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code> amb <code>maxConsecutive: 3</code></td></tr>
     <tr><td>Rus, <code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code> amb <code>maxConsecutive: 4</code>, <code>hyphenateAcrossColumns: false</code></td></tr>
+    <tr><td>Polonès, txec, eslovac, eslovè, croat i hongarès, <code>composition-pl</code>, <code>composition-cs</code>, <code>composition-sk</code>, <code>composition-sl</code>, <code>composition-hr</code>, <code>composition-hu</code></td><td><code>wordTies: 'avoid'</code>, <code>typography.quotes: 'auto'</code> (consulta <a href="/ca/docs/configuration-language#cometes">Cometes</a>); des de postext 1.127</td></tr>
   </tbody>
 </table>
 
-Cap convenció no s'activa automàticament. Pots aplicar-les des de la galeria de dissenys o el grup **Composició** del Sandbox (que suggereix directament la de l'idioma del llibre; consulta [Tauler Disseny](/ca/docs/sandbox-design-checks)), des de la línia d'ordres amb `--composition` (consulta [Línia d'ordres](/ca/docs/command-line#design)) o en codi amb `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`.
+Cap convenció no s'activa automàticament. Pots aplicar-les des del grup **Composició** del Sandbox, que suggereix directament la de l'idioma del llibre, o, en el cas del castellà, l'anglès, el francès i l'alemany, des de la galeria de dissenys (consulta [Tauler Disseny](/ca/docs/sandbox-design-checks)); des de la línia d'ordres amb `--composition` (consulta [Línia d'ordres](/ca/docs/command-line#design)) o en codi amb `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`.
 
 Quan apliques una convenció, s'activen les seves regles i la resta de regles de composició tornen al valor per defecte, però es conserven intactes la tipografia, la llengua de partició de mots i les excepcions de paraules. El català, l'italià i el portuguès encara no disposen d'una convenció pròpia.
 

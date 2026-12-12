@@ -8,10 +8,14 @@
  * offers the one of the book's language beside the composition rules).
  *
  * Catalan, Italian and Portuguese wait until their rule can be stated.
+ * The conventions of #1965 (Polish, Czech, Slovak, Slovenian, Croatian,
+ * Hungarian) set the word ties and the language's quotation marks
+ * (`typography.quotes: 'auto'`).
  */
 
 import type { PostextConfig } from '../types.js';
 import { resolveBodyTextConfig } from '../defaults/text/bodyText/resolve.js';
+import { resolveTypographyConfig } from '../defaults/text/typography.js';
 import { sameConfig } from '../defaults/configLayers.js';
 import { applyDesign, type Design } from './design.js';
 import { designPartSlots, readDesignSlot } from './parts.js';
@@ -74,6 +78,14 @@ export const COMPOSITION_CONVENTIONS: readonly CompositionConvention[] = [
     locale: 'ru',
     config: { bodyText: { hyphenation: { ladders: 'avoid', maxConsecutive: 4 }, hyphenateAcrossColumns: false } },
   },
+  // Polish, Czech, Slovak, Slovenian, Croatian and Hungarian (#1965): no
+  // one-letter word (Hungarian: no article) at a line's end, and the
+  // language's quotation marks (Polish „…”, Czech and Slovak „…“).
+  ...(['pl', 'cs', 'sk', 'sl', 'hr', 'hu'] as const).map((locale): CompositionConvention => ({
+    id: `composition-${locale}`,
+    locale,
+    config: { bodyText: { wordTies: 'avoid' }, typography: { quotes: 'auto' } },
+  })),
 ];
 
 /** The convention of a language tag (`es`, `es-MX`, `en-GB`, the
@@ -94,7 +106,7 @@ export function compositionConventionDesign(convention: CompositionConvention): 
 
 /** The composition settings of `config` as the engine reads them. */
 function resolvedComposition(config: PostextConfig): unknown[] {
-  const resolved = { bodyText: resolveBodyTextConfig(config.bodyText, config.locale) };
+  const resolved = { bodyText: resolveBodyTextConfig(config.bodyText, config.locale), typography: resolveTypographyConfig(config.typography, config.locale) };
   return designPartSlots(['composition']).map((slot) => readDesignSlot(resolved, slot));
 }
 

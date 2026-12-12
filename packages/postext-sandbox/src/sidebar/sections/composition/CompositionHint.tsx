@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { applyDesign, compositionConventionDesign, compositionConventionFor, followsCompositionConvention, type BodyTextConfig } from 'postext';
+import { applyDesign, compositionConventionDesign, compositionConventionFor, followsCompositionConvention, type BodyTextConfig, type TypographyConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { Button, announce } from '../../../ui/index.js';
 import { fill } from '../../../print/fillTokens.js';
@@ -24,7 +24,7 @@ export function CompositionHint({ fallbackLanguage }: { fallbackLanguage: string
   const config = useSandboxSelector((s) => s.config);
   const everyLanguage = useSandboxSelector((s) => s.configLayers?.scope === 'all');
   const uiLocale = useSandboxSelector((s) => s.locale);
-  const [before, setBefore] = useState<{ bodyText: BodyTextConfig | undefined } | null>(null);
+  const [before, setBefore] = useState<{ bodyText: BodyTextConfig | undefined; typography: TypographyConfig | undefined } | null>(null);
   const convention = compositionConventionFor(config.locale ?? fallbackLanguage);
   const follows = useMemo(() => !convention || followsCompositionConvention(config, convention), [config, convention]);
   if (!convention || everyLanguage) return null;
@@ -33,13 +33,13 @@ export function CompositionHint({ fallbackLanguage }: { fallbackLanguage: string
 
   const apply = () => {
     const next = applyDesign(config, compositionConventionDesign(convention));
-    dispatch({ type: 'UPDATE_CONFIG', payload: { bodyText: next.bodyText }, history: { merge: false } });
-    setBefore({ bodyText: config.bodyText });
+    dispatch({ type: 'UPDATE_CONFIG', payload: { bodyText: next.bodyText, typography: next.typography }, history: { merge: false } });
+    setBefore({ bodyText: config.bodyText, typography: config.typography });
     announce(fill(labels.compositionHintApplied, { language }));
   };
   const undo = () => {
     if (!before) return;
-    dispatch({ type: 'UPDATE_CONFIG', payload: { bodyText: before.bodyText }, history: { merge: false } });
+    dispatch({ type: 'UPDATE_CONFIG', payload: { bodyText: before.bodyText, typography: before.typography }, history: { merge: false } });
     setBefore(null);
     announce(labels.compositionHintUndone);
   };

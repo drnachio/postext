@@ -85,10 +85,13 @@ describe('lists in the configuration', () => {
     const h = { exceptions: ['Alice'], exceptionsByLanguage: { 'en-GB': ['co-lour'], es: ['ca-mi-no'] } };
     expect(hyphenationExceptionsFor(h)).toEqual(['Alice']);
     expect(hyphenationExceptionsFor(h, '*')).toEqual(['Alice']);
-    expect(hyphenationExceptionsFor(h, 'en')).toEqual(['co-lour']);
-    expect(hyphenationExceptionsFor(h, 'sv')).toEqual([]);
-    // The tag already written for English keeps the list.
-    expect(withHyphenationExceptions(h, ['fla-vour', 'co-lour'], 'en-US')).toEqual({ exceptions: ['Alice'], exceptionsByLanguage: { es: ['ca-mi-no'], 'en-GB': ['co-lour', 'fla-vour'] } });
+    // British English has patterns of its own (#1965): its list is not the
+    // American one.
+    expect(hyphenationExceptionsFor(h, 'en-GB')).toEqual(['co-lour']);
+    expect(hyphenationExceptionsFor(h, 'en')).toEqual([]);
+    expect(hyphenationExceptionsFor(h, 'cs')).toEqual([]);
+    // The tag already written for the language keeps the list.
+    expect(withHyphenationExceptions(h, ['fla-vour', 'co-lour'], 'en-GB')).toEqual({ exceptions: ['Alice'], exceptionsByLanguage: { es: ['ca-mi-no'], 'en-GB': ['co-lour', 'fla-vour'] } });
     expect(withHyphenationExceptions(h, [], 'es')).toEqual({ exceptions: ['Alice'], exceptionsByLanguage: { 'en-GB': ['co-lour'] } });
     expect(withHyphenationExceptions({ exceptionsByLanguage: { es: ['x'] } }, undefined, 'es')).toEqual({});
     expect(withHyphenationExceptions(h, [])).toEqual({ exceptionsByLanguage: h.exceptionsByLanguage });
@@ -99,9 +102,9 @@ describe('lists in the configuration', () => {
     const plain = mergeHyphenationExceptionsFile(h, parseHyphenationExceptionsFile('cami-no ma-pa 42'), 'es');
     expect(plain).toEqual({ hyphenation: { enabled: true, exceptions: ['Alice'], exceptionsByLanguage: { es: ['cami-no', 'ma-pa'] } }, added: 1, replaced: 1, dropped: 1, unknownLanguages: [] });
     expect(mergeHyphenationExceptionsFile(h, parseHyphenationExceptionsFile('Bob')).hyphenation.exceptions).toEqual(['Alice', 'Bob']);
-    const keyed = mergeHyphenationExceptionsFile(h, parseHyphenationExceptionsFile('{"*": ["Bob"], "en-US": ["ta-ble"], "sv": ["bok-stav", "or-det"]}'), 'es');
+    const keyed = mergeHyphenationExceptionsFile(h, parseHyphenationExceptionsFile('{"*": ["Bob"], "en-US": ["ta-ble"], "cs": ["slo-vo", "ka-pi-tola"]}'), 'es');
     expect(keyed.hyphenation).toEqual({ enabled: true, exceptions: ['Alice', 'Bob'], exceptionsByLanguage: { es: ['ca-mi-no'], 'en-US': ['ta-ble'] } });
-    expect(keyed).toMatchObject({ added: 2, replaced: 0, dropped: 2, unknownLanguages: ['sv'] });
+    expect(keyed).toMatchObject({ added: 2, replaced: 0, dropped: 2, unknownLanguages: ['cs'] });
   });
 
   it('reads long runs of hyphens and escaped percent signs in linear time (CodeQL #347, #348)', () => {
