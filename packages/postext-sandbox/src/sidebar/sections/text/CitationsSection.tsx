@@ -72,6 +72,28 @@ function sampleContext(script: 'chinese' | 'japanese' | undefined): CitationCont
 }
 
 /** Spans as React nodes. */
+/** citeproc's small HTML (`<i>`, `<b>`, `<sup>`, `<sub>`, small
+ *  capitals, links) as React nodes: text and the allowed tags only, so a
+ *  style or an entry can never inject markup. */
+const CITEPROC_TAGS = new Set(['i', 'em', 'b', 'strong', 'sup', 'sub']);
+function citeprocNodes(html: string): ReactNode {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  const walk = (node: Node, key: number): ReactNode => {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+    if (node.nodeType !== Node.ELEMENT_NODE) return null;
+    const el = node as Element;
+    const kids = Array.from(el.childNodes, (c, i) => walk(c, i));
+    const tag = el.tagName.toLowerCase();
+    if (CITEPROC_TAGS.has(tag)) {
+      const Tag = tag as 'i';
+      return <Tag key={key}>{kids}</Tag>;
+    }
+    if (/small-caps/.test(el.getAttribute('style') ?? '')) return <span key={key} style={{ fontVariant: 'small-caps' }}>{kids}</span>;
+    return <span key={key}>{kids}</span>;
+  };
+  return Array.from(doc.body.firstChild?.childNodes ?? [], (c, i) => walk(c, i));
+}
+
 function renderSpans(spans: readonly InlineSpan[]): ReactNode {
   return spans.map((s, i) => {
     let node: ReactNode = s.text;
@@ -123,9 +145,8 @@ function CitationPreview({ raw, locale }: { raw: CitationsConfig | undefined; lo
           <ul className="space-y-1">
             {preview.entries.map((e) => (
               <li key={e.id} className="ps-4 -indent-4">
-                {/* Our own sample data, formatted by citeproc. */}
                 {e.label ? <span>{labelText(e.label)} </span> : null}
-                <span dangerouslySetInnerHTML={{ __html: e.html }} />
+                <span>{citeprocNodes(e.html)}</span>
               </li>
             ))}
           </ul>
