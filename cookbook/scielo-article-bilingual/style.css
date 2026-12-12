@@ -1,0 +1,19 @@
+/* The SciELO desk: the checks, the translated parts and the XML's front, above the pages. */
+#scielo { background: #f3efe4; color: #1d2420; padding: 24px 28px 30px;
+  font: 14px/1.45 system-ui, sans-serif; }
+#scielo .kicker { margin: 0 0 6px; font: 600 12px/1.2 ui-monospace, Menlo, monospace; color: #24594a; }
+#scielo h2 { margin: 0 0 18px; font: 700 28px/1.1 system-ui, sans-serif; }
+#scielo h3 { margin: 18px 0 6px; font: 600 12px/1.3 ui-monospace, Menlo, monospace; color: #4a524d; }
+#scielo h3:first-child { margin-top: 0; }
+.desk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+#scielo ul { margin: 0; padding: 0; list-style: none; }
+#scielo li { padding: 6px 10px; margin-bottom: 4px; background: #fff; border-left: 3px solid #b45309; }
+#scielo li.ok { border-color: #2f6b3a; }
+#scielo li.lang { border-color: #9a6418; font: 12px/1.4 ui-monospace, Menlo, monospace;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#download { display: inline-block; margin-top: 14px; color: #24594a; font-weight: 600; }
+#scielo pre { max-height: 600px; margin: 0; padding: 14px 16px; overflow: auto; background: #1d2420;
+  color: #e4e9e5; border-radius: 6px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+#xml b { color: #9fd8c3; font-weight: 400; }
+#xml mark { background: #9a6418; color: #fff; border-radius: 2px; }
+@media (max-width: 1000px) { .desk { grid-template-columns: 1fr; } }

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 240 · A journal article ready for PubMed Central ══════════
 // https://postext.dev/en/cookbook/pmc-ready-article
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: IBM Plex Serif, IBM Plex Sans (SIL OFL 1.1) · Needs postext ≥ 1.126.0
+// Fonts: IBM Plex Serif, IBM Plex Sans (SIL OFL 1.1) · Needs postext ≥ 1.128.0
 // A pharmacology article written once in Markdown: laid out in two columns, written as JATS
 // with PubMed Central's rules, checked, and packed with its PDF as PMC asks for it.
 import {
@@ -81,7 +81,6 @@ const config = {
   citations: { style: 'american-medical-association', bibliography: { fontSize: em(0.86),
     lineHeight: pt(10.6) } },
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, shortLabel: type.name,
-    numberingTemplate: '{n}', resetOn: 'never',
     ...(type.id === 'table' && { captionStyle: { position: 'above' } }) })),
   headingStyles: [{ id: 'article', numbered: false, span: 'page', advancedDesign: titleBlock }],
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,

@@ -1,0 +1,115 @@
+---
+title: "Titolo e riassunto in portoghese per SciELO"
+summary: "Un articolo di agronomia in spagnolo che stampa titolo e riassunto in portoghese, con il JATS scritto e verificato con il profilo di SciELO."
+plain: "Un breve articolo in spagnolo sui semi di quinoa in acqua salata, con titolo e riassunto anche in portoghese, impaginato come una rivista latinoamericana e verificato con le regole di SciELO."
+description: "article.translations, :::abstract{lang=pt}, trans-title-group e trans-abstract nel JATS, jatsDocument con profile 'scielo' e jatsChecks(xml, 'scielo')."
+question: "Come aggiungo un titolo e un riassunto tradotti per SciELO?"
+aliases: ["SciELO", "riassunto tradotto", "trans-abstract", "trans-title-group", "articolo bilingue", "xml:lang", "riassunto in portoghese"]
+---
+
+## Che cosa comporrai
+
+Le due pagine di un breve articolo di agronomia in spagnolo sulla germinazione della quinoa con il sale, su una pagina di 210 × 280 mm a due colonne. Sotto il titolo spagnolo il blocco del titolo stampa quello portoghese, e il riassunto compare due volte, in spagnolo e in portoghese, ciascuno in un riquadro a tutta larghezza. Sopra le pagine, l’XML JATS 1.4 scritto con il profilo di SciELO: le verifiche che supera, le stesse verifiche che falliscono sull’XML scritto senza il profilo, ogni elemento che porta `xml:lang` e il `<front>` con le parti portoghesi evidenziate. L’edizione inglese compone lo stesso articolo in inglese. Le traduzioni e il profilo sono descritti in [Articoli di rivista e JATS](/it/docs/journal-articles).
+
+## Preparazione
+
+### 1 · Scrivi le traduzioni nel front matter
+
+La lingua dell’articolo va in `lang`, e ogni titolo ed elenco di parole chiave tradotti sotto `translations`, per lingua:
+
+```yaml
+article:
+  lang: "es"
+  keywords: ["Chenopodium quinoa", "salinidad", "germinación", "ecotipos"]
+  affiliations:
+    - { id: "sertao", department: "Laboratório de Sementes",
+        institution: "Instituto de Agronomia do Sertão", city: "Petrolina", country: "BR" }
+  translations:
+    pt:
+      title: "Germinação de dois ecótipos de quinoa sob salinidade crescente"
+      keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
+```
+
+Il riassunto portoghese si scrive nel Markdown, come un riassunto con `lang=pt`, e prende il posto di `translations.pt.abstract`. Il callout dentro ogni riassunto disegna il riquadro, e lo stile di paragrafo dentro il callout ne fissa il carattere:
+
+```md
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+
+:::abstract{title="Resumen"}
+:::callout{type="abstract"}
+:::paragraphs{style="abstract"}
+La quinua se cultiva cada vez más en suelos regados con agua salobre…
+:::
+:::
+:::
+
+:::abstract{lang=pt title="Resumo"}
+:::callout{type="resumo"}
+:::paragraphs{style="abstract"}
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
+:::
+:::
+:::
+```
+
+I campi di `article` sono in [Il front matter dell’articolo](/it/docs/journal-articles#il-front-matter-dellarticolo).
+
+### 2 · Stampa il titolo tradotto
+
+<Excerpt region="title" />
+
+Nessun segnaposto stampa `article.translations`, quindi l’H1 porta anche il titolo portoghese come attributo, e `{attr.pt}` lo stampa in corsivo sotto `{titleText}`. Tutto il resto del blocco, dalla rivista alle date, viene dal front matter.
+
+### 3 · Metti i due riassunti in riquadri
+
+<Excerpt region="abstracts" />
+
+Ogni stile di callout occupa tutta la larghezza e stampa la sua etichetta come titolo del riquadro: Resumen, dalle parole del design tradotte con `t()`, e Resumo nel riquadro portoghese. Lo stile di paragrafo compone i riassunti nel bastoni, a bandiera e senza rientro sulla prima riga.
+
+### 4 · Scrivi il JATS con il profilo di SciELO
+
+<Excerpt region="answer" />
+
+Il profilo `scielo` cambia il modo di scrivere ogni affiliazione: la riga come è stampata in `institution content-type="original"`, poi l’ente, il dipartimento, la città e il paese con il codice ISO. Senza il profilo, lo stesso XML viola due regole di SciELO per affiliazione, e il pannello le elenca.
+
+### 5 · Trova le traduzioni nell’XML
+
+<Excerpt region="translations" />
+
+`DOMParser` rilegge l’XML come elementi. Il titolo portoghese va in `trans-title-group`, il riassunto in `trans-abstract` e le parole chiave in un secondo `kwd-group`, ciascuno con `xml:lang="pt"`; la lingua dell’articolo è sulla radice, `<article xml:lang="es">`.
+
+### 6 · Mostra le verifiche e il front
+
+<Excerpt region="panel" />
+
+`jatsChecks(xml, 'scielo')` applica le regole generali e quelle di SciELO; un elenco vuoto vuol dire che il file è pronto per lo SciELO Publishing Schema. Le regole sono in [Verifiche](/it/docs/journal-articles#verifiche).
+
+## Varianti
+
+### Una terza lingua
+
+Un titolo e parole chiave in inglese vanno accanto a quelli portoghesi, e un riassunto inglese come `:::abstract{lang=en}`:
+
+```yaml
+  lang: "es"
+  translations:
+    pt: { title: "…", keywords: ["…"] }
+    en: { title: "Germination of two quinoa ecotypes under rising salinity", keywords: ["…"] }
+```
+
+### PubMed Central al suo posto
+
+Lo stesso articolo scritto per PubMed Central cambia solo il profilo:
+
+```diff
+-const jats = { tagSet: 'publishing', version: '1.4', profile: 'scielo', references: 'both' };
++const jats = { tagSet: 'publishing', version: '1.4', profile: 'pmc', references: 'both' };
+```
+
+La ricetta [Nº 240](/it/cookbook/pmc-ready-article) prepara il pacchetto che riceve PMC.
+
+## Errori frequenti
+
+- Lo stile di un callout si sceglie con `type=`. Un attributo `style=` su `:::callout` viene ignorato senza avviso, e il riquadro prende il primo stile.
+- Il paese è un codice ISO come `BR`. Un paese scritto con il nome in un’altra lingua, come Brasil, arriva nell’XML senza codice, e la verifica di SciELO fallisce.
+- Un titolo dentro `:::abstract` diventa una `sec` del riassunto nel JATS. Scrivi il riassunto come semplici paragrafi.

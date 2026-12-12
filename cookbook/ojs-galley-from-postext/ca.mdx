@@ -1,0 +1,80 @@
+---
+title: "Galerades JATS i PDF per a un número d'OJS"
+summary: "Tres notes de recerca d'un número de revista, cadascuna a la seva pàgina i escrita com a galerada JATS i galerada PDF, amb un dipòsit Crossref per al número."
+plain: "Tres notes breus d'història d'un mateix número d'una revista, d'una pàgina cadascuna. Per a cada nota la pàgina prepara els dos fitxers que una revista a Open Journal Systems ofereix als lectors, i un fitxer que registra els tres DOI."
+description: "jatsDocument, renderToPdf i crossrefDeposit per a cada article d'un número, noms de galerada a partir de les metadades i un dipòsit per número."
+question: "Com preparo les galerades JATS i PDF d'un número d'OJS?"
+aliases: ["OJS", "Open Journal Systems", "galerada", "galerades", "dipòsit a Crossref", "registre de DOI", "número de revista"]
+---
+
+## Què compondràs
+
+Tres notes de recerca d'una pàgina del mateix número d'una revista de patrimoni industrial, en una pàgina de 170 × 240 mm, cadascuna oberta amb el bloc de la revista i numerada des de la seva primera pàgina, 41, 42 i 43. Damunt les pàgines, l'escriptori amb què treballa qui edita una revista a Open Journal Systems: per a cada nota la galerada XML JATS i la galerada PDF, amb els noms de fitxer, les mides i un enllaç per baixar cadascuna, i un fitxer de dipòsit a Crossref que registra els tres DOI. L'escriptor de JATS i el dipòsit es descriuen a [Articles de revista i JATS](/ca/docs/journal-articles).
+
+## Elaboració
+
+### 1 · Dona a cada nota el seu frontmatter
+
+Cada nota és un fitxer Markdown propi amb la seva clau `article`; la revista, el volum i el número es repeteixen, i canvien la primera pàgina i el DOI:
+
+```yaml
+article:
+  journal: { title: "Southern Industrial Heritage Notes", abbrev: "South Ind Herit Notes",
+             issn: { electronic: "3051-8601" }, ids: { publisher-id: "sihn" } }
+  volume: "7"
+  issue: "2"
+  fpage: "42"
+  doi: "10.5555/sihn.2026.042"
+  dates: { received: "2026-01-12", accepted: "2026-04-02", published: "2026-06-30" }
+```
+
+Els camps són a [El frontmatter de l'article](/ca/docs/journal-articles#el-frontmatter-de-larticle).
+
+### 2 · Obre cada nota amb el bloc de la revista
+
+<Excerpt region="opener" />
+
+`{citation}` imprimeix la revista abreujada, el volum, el número i la primera pàgina; `{doiUrl}`, al peu, enllaça el DOI. El mateix disseny serveix les tres notes.
+
+### 3 · Prepara les dues galerades de cada nota
+
+<Excerpt region="answer" />
+
+`jatsDocument` llegeix el frontmatter de la nota abans de compondre-la, així que la primera pàgina i els noms de fitxer surten de `result.article`. OJS enumera les galerades sota cada article per l'etiqueta; els fitxers porten el nom de la revista, el volum, el número i la primera pàgina, `sihn-7-2-042.xml` i `sihn-7-2-042.pdf`.
+
+### 4 · Escriu un dipòsit per al número
+
+<Excerpt region="deposit" />
+
+`crossrefDeposit` escriu el dipòsit d'un article: un `doi_batch` amb la revista, el número i l'article. Crossref admet diversos `journal_article` sota un mateix `journal_issue`, així que el fitxer del número conserva el primer dipòsit i hi afegeix els articles dels altres dos. L'identificador del lot i la data són fixos, de manera que el mateix número dona el mateix fitxer. Les opcions són a [Paquets i el dipòsit a Crossref](/ca/docs/journal-articles#paquets-i-el-dipòsit-a-crossref).
+
+### 5 · Enumera els fitxers a l'escriptori
+
+<Excerpt region="desk" />
+
+Cada fila és un fitxer: el tipus, el nom, la mida i un enllaç que el baixa. La mida és la longitud dels bytes que guarda la pàgina, l'XML codificat en UTF-8 i el PDF tal com el va tornar `renderToPdf`.
+
+## Variants
+
+### Un paquet per nota
+
+`jatsPackage` reuneix l'XML i el PDF d'una nota en un ZIP, per a un repositori que rep un paquet en lloc de fitxers solts:
+
+```js
+import { jatsPackage } from 'https://esm.sh/postext/jats';
+const zip = jatsPackage(result, { kind: 'pmc', name, pdf }); // name.xml + name.pdf
+```
+
+### Les pàgines de la mateixa revista
+
+El dipòsit apunta cada DOI a la pàgina on els lectors troben l'article. En una revista real és la pàgina de l'article a OJS:
+
+```js
+resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
+```
+
+## Errors freqüents
+
+- El DOI ha de dur a una pàgina que existeixi quan Crossref llegeixi el dipòsit. Registra els DOI després de publicar el número a OJS, no abans.
+- `page.pageNumbering.startAt` no segueix `article.fpage`. Llegeix la primera pàgina del resultat JATS, com aquí, o els folis comencen per 1.
+- Una nota sense `lpage` imprimeix només la primera pàgina a la cita; amb un `lpage` igual al `fpage`, imprimeix 41–41.

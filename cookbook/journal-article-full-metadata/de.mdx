@@ -56,6 +56,8 @@ Der linke Kolumnentitel druckt die Zitierzeile, der rechte die Zeitschrift, beid
 
 `jatsDocument` liest dasselbe Markdown, dieselben Ressourcen und dieselbe Konfiguration. Aus dem Front Matter wird `<front>`: Metadaten von Zeitschrift und Artikel, Autoren mit ORCID iD, Daten der Begutachtung, Rechte und Förderung. Abstract und Schlussteile kommen dorthin, wo JATS sie führt, jede Formel wird als MathML mit ihrem TeX daneben geschrieben, Tabelle 1 wird zu einem `table-wrap` und jede Referenz aus dem BibTeX zu einem `element-citation` neben ihrer gedruckten APA-Form.
 
+Seit postext 1.128 zählt Tabelle 1 durch den ganzen Artikel, ohne dass ein Ressourcentyp geändert werden muss: Der Schlüssel `article` stellt die eingebaute Nummerierung von Abbildungen und Tabellen von kapitelweise (*Tabelle 1.1*) auf fortlaufend im ganzen Dokument um, in der Beschriftung wie im `label` des JATS. Siehe [Nummern von Abbildungen, Tabellen und Gleichungen](/de/docs/journal-articles#nummern-von-abbildungen-tabellen-und-gleichungen).
+
 ### 5 · Zeigen Sie das XML und seine Prüfungen
 
 <Excerpt region="panel" />

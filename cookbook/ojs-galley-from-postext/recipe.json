@@ -1,0 +1,49 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 244,
+  "status": "published",
+  "chapter": "output",
+  "order": 394,
+  "level": 2,
+  "genres": ["paper"],
+  "outputs": ["canvas", "pdf"],
+  "features": {
+    "primary": ["jats-output", "crossref-deposit", "pdf-export"],
+    "also": ["article-metadata", "frontmatter", "opener-design", "page-role-filters", "paragraph-styles", "mirrored-margins", "color-palette"]
+  },
+  "answers": ["Q278"],
+  "gotchas": [],
+  "workarounds": [
+    { "package": "postext", "note": "crossrefDeposit writes the deposit of one article, so the issue's file keeps the first deposit and adds the journal_article of the other two to its journal_issue" },
+    { "package": "postext", "note": "each note's page numbers start at its fpage, read from the JATS result before the note is built: page.pageNumbering does not follow article.fpage" }
+  ],
+  "related": ["pmc-ready-article", "journal-article-full-metadata", "scielo-article-bilingual", "thesis-deposit-pdfa"],
+  "engine": { "postext": "1.128.0", "postextPdf": "1.128.0" },
+  "kit": ["core", "fonts", "viewer", "pdf"],
+  "sample": { "locales": ["en", "es"] },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#ojs",
+    "viewport": { "width": 1000, "height": 960 },
+    "pages": "all",
+    "doc": [0, 1, 2],
+    "sandbox": "first"
+  },
+  "credits": {
+    "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
+    "text": [
+      {
+        "what": { "en": "The three research notes, written for this recipe", "es": "Las tres notas de investigación, escritas para esta receta" },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [],
+    "fonts": [{ "family": "Spectral", "license": "OFL-1.1" }, { "family": "Public Sans", "license": "OFL-1.1" }]
+  },
+  "license": { "code": "MIT", "content": "CC-BY-4.0" },
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}

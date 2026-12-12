@@ -56,6 +56,8 @@ H1的设计是一叠文本元素，每个锚定在前一个下方。`{authors}`�
 
 `jatsDocument`读取同一份Markdown、资源和配置。前置元数据变成`<front>`：期刊与论文元数据、带ORCID的作者、稿件日期、许可和资助。摘要和文末部分放到JATS规定的位置，每个公式写成MathML并附上TeX，表1成为`table-wrap`，BibTeX中的每条文献成为`element-citation`，旁边是APA格式的印刷形式。
 
+自postext 1.128起，表1在全文中连续编号，无需修改任何资源类型：`article`键把图和表的内置编号从按章（*表1.1*）改为全文连续，图注和JATS的`label`里都是如此。参见[图、表与公式的编号](/zh/docs/journal-articles#图表与公式的编号)。
+
 ### 5 · 显示XML及其检查结果
 
 <Excerpt region="panel" />

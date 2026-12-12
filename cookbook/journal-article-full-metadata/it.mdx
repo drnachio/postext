@@ -56,6 +56,8 @@ La testatina pari stampa la riga di citazione e quella dispari la rivista, solo 
 
 `jatsDocument` legge lo stesso Markdown, le risorse e la configurazione. Il front matter diventa `<front>`: metadati della rivista e dell’articolo, autori con il loro ORCID, date della storia editoriale, permessi e finanziamenti. Il riassunto e le parti finali vanno dove JATS le tiene, ogni formula si scrive in MathML con il suo TeX accanto, la tabella 1 diventa un `table-wrap` e ogni riferimento del BibTeX un `element-citation` accanto alla sua forma stampata in APA.
 
+Da postext 1.128 la tabella 1 si numera lungo tutto l’articolo senza modificare alcun tipo di risorsa: la chiave `article` porta la numerazione predefinita di figure e tabelle da per capitolo (*Tabella 1.1*) a continua in tutto il documento, nella didascalia e nel `label` del JATS. Vedi [Numeri di figure, tabelle ed equazioni](/it/docs/journal-articles#numeri-di-figure-tabelle-ed-equazioni).
+
 ### 5 · Mostra l’XML e i suoi controlli
 
 <Excerpt region="panel" />
