@@ -20,7 +20,7 @@ function files(): string {
   const dir = mkdtempSync(join(tmpdir(), 'postext-hyphenation-'));
   writeFileSync(join(dir, 'words.txt'), '# from the source\nca-mi-no\nAlice, You~Tube\n1984\n');
   writeFileSync(join(dir, 'book.tex'), '\\documentclass{book}\n\\hyphenation{Ma-drid ri-ñón} % names\n\\begin{document}x\\end{document}\n');
-  writeFileSync(join(dir, 'lists.json'), JSON.stringify({ '*': ['Blender'], en: ['ta-ble'], sv: ['or-det'] }));
+  writeFileSync(join(dir, 'lists.json'), JSON.stringify({ '*': ['Blender'], en: ['ta-ble'], hu: ['or-det'] }));
   return dir;
 }
 
@@ -31,7 +31,7 @@ describe('--hyphenation-exceptions', () => {
     expect(parseExceptionsSpec('pt-BR=a/b.txt')).toEqual({ language: 'pt-BR', path: 'a/b.txt' });
     expect(parseExceptionsSpec('*=words.txt')).toEqual({ path: 'words.txt' });
     expect(parseExceptionsSpec('my list=1.txt')).toEqual({ path: 'my list=1.txt' });
-    expect(() => parseExceptionsSpec('sv=words.txt')).toThrow(UsageError);
+    expect(() => parseExceptionsSpec('hu=words.txt')).toThrow(UsageError);
   });
 
   it('merges plain lists into the list named, TeX blocks only, and JSON lists by their keys', () => {
@@ -47,7 +47,7 @@ describe('--hyphenation-exceptions', () => {
     expect(done).toMatchObject({ added: 6, replaced: 1 });
     expect(warnings).toHaveLength(2);
     expect(warnings[0]).toContain('"1984"');
-    expect(warnings[1]).toContain('"sv"');
+    expect(warnings[1]).toContain('"hu"');
     // The book's configuration is not touched.
     expect(config.bodyText.hyphenation).toEqual({ exceptions: ['ca-mino'] });
   });
@@ -59,9 +59,9 @@ describe('--hyphenation-exceptions', () => {
     const ok = run(['info', 'book', '--hyphenation-exceptions', 'words.txt', '--hyphenation-exceptions', 'es=book.tex', '--json', '--offline'], dir);
     expect(ok.code).toBe(0);
     expect(JSON.parse(ok.stdout).hyphenationExceptions).toEqual({ added: 5, replaced: 0 });
-    const wrong = run(['info', 'book', '--hyphenation-exceptions', 'sv=words.txt', '-q', '--offline'], dir);
+    const wrong = run(['info', 'book', '--hyphenation-exceptions', 'hu=words.txt', '-q', '--offline'], dir);
     expect(wrong.code).toBe(2);
-    expect(wrong.stderr).toContain('no hyphenation patterns for "sv"');
+    expect(wrong.stderr).toContain('no hyphenation patterns for "hu"');
     const missing = run(['info', 'book', '--hyphenation-exceptions', 'nope.txt', '-q', '--offline'], dir);
     expect(missing.code).toBe(1);
   }, 120_000);
