@@ -49,15 +49,19 @@ export interface CjkConfig {
    *  from `locale`: `zh`, `zh-Hans`, `zh-CN` and `zh-SG` → `mainland`;
    *  `zh-Hant` and `zh-TW` → `taiwan`; `zh-HK` and `zh-MO` → `hongkong`;
    *  `ja` and every `ja-*` tag → `japan`; any other language →
-   *  `mainland`. */
+   *  `mainland`. A Korean document (`ko`) that names no region reads
+   *  `lineBreak`, `punctuationWidth`, `compressAdjacent`, `trimLineStart`
+   *  and `wordBreak` at `'auto'` from Korean conventions instead (#2013). */
   region?: 'auto' | CjkRegion;
   /** Where lines may break (see {@link CjkLineBreak}). `'auto'` (the
-   *  default): `gb` for the mainland, `basic` for Taiwan and Hong Kong,
-   *  `ja-very-strict` for Japan. */
+   *  default): `gb` for the mainland, `basic` for Taiwan, Hong Kong and
+   *  Korean (KS X 1026-1: no line starts with a closing mark, a pause or
+   *  a stop, none ends with an opening mark), `ja-very-strict` for
+   *  Japan. */
   lineBreak?: 'auto' | CjkLineBreak;
   /** How wide the full-width marks are set (see
    *  {@link CjkPunctuationWidth}). `'auto'` (the default): `kaiming` for
-   *  the mainland, `fullwidth` for Taiwan, Hong Kong and Japan (JLReq
+   *  the mainland, `fullwidth` for Taiwan, Hong Kong, Korean and Japan (JLReq
    *  §3.1.2: 、。 inside a Japanese line keep their whole em). Japanese
    *  full-width text follows JLReq throughout: ・：； take a quarter em
    *  on each side, ？！ none, 、 and ・ between kanji numerals none
@@ -69,7 +73,7 @@ export interface CjkConfig {
   /** Two marks that meet (`。」`, `》（`, `：“`) give up the half em of
    *  blank between them, so the pair takes 1.5 em instead of 2 (clreq
    *  §6.3.2.2, JLReq §3.1.4). `'auto'` (the default): on for the
-   *  mainland, Hong Kong and Japan, off for Taiwan. */
+   *  mainland, Hong Kong and Japan, off for Taiwan and Korean. */
   compressAdjacent?: 'auto' | boolean;
   /** An opening bracket or quote that starts a line gives up its leading
    *  half em, so its ink lines up with the text edge, and a closing one
@@ -78,7 +82,7 @@ export interface CjkConfig {
    *  the end of a line: it is the first blank the line gives up, all of
    *  it, when it takes in one more character (JLReq §3.8.3). `'auto'` (the
    *  default): on for the mainland, Hong Kong and Japan, off for
-   *  Taiwan. */
+   *  Taiwan and Korean. */
   trimLineStart?: 'auto' | boolean;
   /** Whether a pause or stop mark may hang past the end of the line
    *  (clreq §6.1.3; ぶら下げ, JLReq §2.5.1, §3.8.2). `'none'`: never.
@@ -111,9 +115,13 @@ export interface CjkConfig {
   /** Where a line of CJK text may break between characters (see
    *  {@link CjkWordBreak}): `'keep-all'` breaks only at the spaces between
    *  phrases, for kana text written with spaces (分かち書き: primers,
-   *  picture books) and Korean. Default `'normal'`. A paragraph style may
-   *  set its own (`ParagraphStyleConfig.wordBreak`). */
-  wordBreak?: CjkWordBreak;
+   *  picture books) and Korean. `'auto'` (the default): `'keep-all'` in a
+   *  Korean document (`locale: 'ko'`, #2013), whose lines break only
+   *  between words (어절), `'normal'` elsewhere; `'normal'` in a Korean
+   *  document breaks between any two syllables too (what CSS calls
+   *  `break-all` for Korean). A paragraph style may set its own
+   *  (`ParagraphStyleConfig.wordBreak`). */
+  wordBreak?: 'auto' | CjkWordBreak;
   /** Book titles kept from one-character breaks (#637): a line breaks
    *  inside a `《…》` or `〈…〉` title (and inside a `:book[…]` title) only
    *  where at least this many of its characters stand on either side of

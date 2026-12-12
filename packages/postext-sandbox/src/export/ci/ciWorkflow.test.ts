@@ -64,9 +64,9 @@ describe('ciWorkflow, GitHub', () => {
     expect(text).toContain('jobs:\n  book:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n');
     expect(text).not.toContain('tags:');
     expect(text.match(/uses: drnachio\/postext@v1\.124\.0/g)).toHaveLength(2);
-    expect(stepInputs(text, 'Check')).toEqual({ version: "'1.124.0'", book: 'book/', command: 'check', previews: 'changed', 'artifact-name': 'check' });
+    // The action runs the release it is named by: no version input to fall behind Dependabot.
+    expect(stepInputs(text, 'Check')).toEqual({ book: 'book/', command: 'check', previews: 'changed', 'artifact-name': 'check' });
     expect(stepInputs(text, 'Build')).toEqual({
-      version: "'1.124.0'",
       book: 'book/',
       command: 'build',
       args: '--pdf out/book.pdf',
@@ -128,6 +128,17 @@ describe('ciWorkflow, GitHub', () => {
     expect(text).toContain("pattern: outputs*");
     expect(text).toContain('gh release create "$GITHUB_REF_NAME"');
     expect(text).toContain('gh release upload "$GITHUB_REF_NAME" dist/*.pdf dist/*.epub --repo "$GITHUB_REPOSITORY" --clobber');
+  });
+
+  it('names the moving major tag when asked', () => {
+    const pinned = ciWorkflow(base).text;
+    expect(pinned).toContain('# Pinned to postext 1.124.0');
+    const { text } = ciWorkflow({ ...base, actionRef: 'major' });
+    wellIndented(text);
+    expect(text.match(/uses: drnachio\/postext@v1\n/g)).toHaveLength(2);
+    expect(text).not.toContain('@v1.124.0\n');
+    expect(text).toContain('pin @v1.124.0 to repeat a build exactly');
+    expect(stepInputs(text, 'Check')).toEqual({ book: 'book/', command: 'check', previews: 'changed', 'artifact-name': 'check' });
   });
 
   it('builds a PDF for a release that would attach nothing', () => {

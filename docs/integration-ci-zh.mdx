@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '持续集成',
   description: '在 CI 中构建图书：官方容器镜像（ghcr.io/drnachio/postext、-fonts、-verapdf），在 Markdown 行上标注问题并在 Pull Request 中预览页面的 GitHub Action，--report-format github|sarif|gitlab|junit，逐页比较的 postext diff，矩阵中的多语言版本，发布到 Pages 与 Release，GitLab CI 及其他运行器，借助 SOURCE_DATE_EPOCH 的可重现构建，以及供应链（校验和、SBOM、来源证明、签名）。',
   lang: 'zh',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '12分钟',
   order: 72,
   parent: 'integration',
@@ -63,7 +63,7 @@ jobs:
     <tr><th>输入</th><th>默认值</th><th>作用</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>要运行的 postext 版本（<code>1.125.0</code>）。请固定版本：新版引擎可能会把某一行排得不同。</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>要运行的 postext 版本（<code>1.139.0</code>）。<code>latest</code> 运行引用该 action 时所指的版本（<code>@v1.139.0</code>，或 <code>@v1</code> 指向的版本）；按分支或提交引用时，运行最新版本。</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>一个文件夹、一个 <code>.postext</code> 文件或若干 Markdown 文件。</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>、<code>build</code>、<code>pdf</code>、<code>html</code>、<code>epub</code>、<code>images</code>、<code>docx</code> 或 <code>idml</code>。</td></tr>
     <tr><td><code>args</code></td><td></td><td>其他参数：<code>--pdf out/book.pdf</code>、<code>--strict</code>、<code>--pdfa 2u</code>……</td></tr>
@@ -80,6 +80,28 @@ jobs:
 它的输出有 `report`（JSON 报告的路径）、`pages`、`warnings`、`errors`、`outputs`（写出的文件，每行一个）和 `changed-pages`，供后续步骤使用。
 
 可执行文件取自对应版本的 GitHub Release，运行前会用该版本的 `SHA256SUMS` 进行核验。`SOURCE_DATE_EPOCH` 被设为提交的日期，因此同一次提交的 PDF 和 EPUB 在每次运行中都是相同的字节（见[可重现构建](#可重现构建)）。
+
+### `@v1` 还是固定版本
+
+`drnachio/postext@v1` 是一个会移动的标签：每次发布都会把它连同旁边的 `v1.139` 移到该版本的提交上，因此引用它的 workflow 无需修改就会运行最新的 1.x 版本。固定版本的 workflow 引用某一个版本，action 运行的就是那个版本的可执行文件。
+
+```yaml
+- uses: drnachio/postext@v1.139.0   # postext 1.139.0，直到更改固定版本
+- uses: drnachio/postext@v1          # 最新的 1.x 版本
+```
+
+固定版本时，页面只会随固定版本的更改而变化。Dependabot 会为每个新版本开一个 Pull Request，其中的页面评论会显示新引擎排得不同的地方：
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+```
+
+需要跟随引擎的书适合用 `@v1`；页面不能在未经通知的情况下变动的书适合固定版本。该 action 在 GitHub Marketplace 上的名称是 Postext。移动标签自 postext 1.139 起提供。
 
 来自分叉仓库的 Pull Request 以只读令牌运行：标注和工件照常工作，评论则无法发表，而负责发表评论的那一步不会让任务失败。
 
@@ -198,7 +220,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-沙盒可以为一本书生成这些文件：在“书库”面板中该书的菜单里选择 **导出 CI 工作流…**，选好 CI 系统、输出文件、语言版本、页面预览和发布位置后，即可下载工作流，或下载一个包含已解包图书、工作流和 README 的仓库起步包。
+沙盒可以为一本书生成这些文件：在“书库”面板中该书的菜单里选择 **导出 CI 工作流…**，选好 CI 系统、输出文件、语言版本、页面预览和发布位置后，即可下载工作流，或下载一个包含已解包图书、工作流和 README 的仓库起步包。 对于 GitHub，它还会询问 workflow 如何引用 action：固定为沙盒自身的版本（默认），或 `@v1`。
 
 ## GitLab CI 与其他运行器
 

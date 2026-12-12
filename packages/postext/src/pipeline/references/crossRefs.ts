@@ -131,6 +131,8 @@ const CROSS_REF_STRINGS: Readonly<Record<string, CrossRefStrings>> = {
   // 「第3章」, 「2.3節」 (a dotted section number takes no 第: 第2.3節 reads
   // oddly in Japanese), 「45ページ」.
   ja: { chapter: '第{n}章', section: '{n}節', page: '{n}ページ' },
+  // 「제3장」, 「2.3절」, 「45쪽」 (#2013).
+  ko: { chapter: '제{n}장', section: '{n}절', page: '{n}쪽' },
   // «انظر الفصل ٣», «القسم ٢-١», «ص ١٢» (ص for صفحة).
   ar: { chapter: `الفصل${NBSP}{n}`, section: `القسم${NBSP}{n}`, page: `ص${NBSP}{n}` },
   ...LATIN_CROSS_REF_STRINGS,

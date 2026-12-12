@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'リストと数式',
   description: '箇条書きリスト・番号付きリスト・タスクリストの記号や字下げ、入れ子・グリッド揃え、さらにLaTeX数式のサイズ・色・余白・数式番号の設定を解説します。',
   lang: 'ja',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '18分',
   order: 11,
   parent: 'configuration',
@@ -668,7 +668,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-ブラウザーでは、各言語の規則をesm.shのCDNから読み込みます。
+ブラウザーでは、各言語の規則をesm.shのCDNから読み込みます。ページでもWeb Workerでも同じです。WorkerにはエンジンがMathMLを解析するためのDOMがないため、Postextは読み込みのあいだXMLパーサーとXPathエンジン（`@xmldom/xmldom`と`wicked-good-xpath`）を貸し出します。そのため、SandboxのようにWorkerで書き出したPDFやEPUBでも、数式は読み上げで名前が付きます。規則を自分のサイトから配信するには、最初の数式より前に`globalThis.SREfeature = { json: 'https://example.com/mathmaps' }`を設定します。エンジンが起動できない場合（オフラインや、そのアドレスを遮断するポリシーのために規則を読み込めない場合）、数式はTeXのまま残り、`mathSpeechError()`が理由を返し、コンテンツ警告が`speechFallback`を報告します。
 
 コンテンツ警告は、読者に完全には伝わらない数式をTeXごとに1回報告します。`macroUnknown`（MathJaxにも`math.macros`にもないコマンド。赤で印字されます）、`mathmlUnsupported`（`\enclose`などMathML Coreの範囲外のMathML。一部のリーディングシステムは読み飛ばします）、`speechUnavailable`（エンジンが読み上げに対応していない言語で読み上げ式の代替テキストを求めた場合）の3種類です。
 

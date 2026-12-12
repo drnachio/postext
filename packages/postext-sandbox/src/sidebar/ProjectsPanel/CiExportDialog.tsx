@@ -9,7 +9,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 import { type ProjectSummary, useSandboxLabels, useSandboxProjects } from '../../context/SandboxContext.js';
-import { ciWorkflow, type CiOutput, type CiPublish, type CiSystem, type CiWorkflowOptions } from '../../export/ci/ciWorkflow.js';
+import { ciWorkflow, type CiActionRef, type CiOutput, type CiPublish, type CiSystem, type CiWorkflowOptions } from '../../export/ci/ciWorkflow.js';
 import { repositoryStarter } from '../../export/ci/repositoryStarter.js';
 import { localeDisplayName } from '../../presets/localeNames.js';
 import { downloadBytes } from '../../storage/persistence/files.js';
@@ -39,6 +39,7 @@ export function CiExportDialog({ project, uiLocale, onClose }: CiExportDialogPro
   const [previews, setPreviews] = useState(true);
   const [publish, setPublish] = useState<CiPublish>('none');
   const [strict, setStrict] = useState(false);
+  const [actionRef, setActionRef] = useState<CiActionRef>('pinned');
   const [busy, setBusy] = useState(false);
   const editions = project ? compileEditions(project) : [];
   // Every edition of the book opened, all of them ticked.
@@ -54,6 +55,7 @@ export function CiExportDialog({ project, uiLocale, onClose }: CiExportDialogPro
     previews: system === 'github' && previews,
     publish,
     strict,
+    actionRef,
   };
   const ready = editions.length === 0 || options.locales.length > 0;
   const host = system === 'github' ? 'GitHub' : 'GitLab';
@@ -145,6 +147,21 @@ export function CiExportDialog({ project, uiLocale, onClose }: CiExportDialogPro
                 />
               )}
             </Field>
+            {system === 'github' && (
+              <Field label={labels.projectCiAction}>
+                {(id) => (
+                  <Select
+                    ariaLabelledBy={id}
+                    value={actionRef}
+                    onValueChange={setActionRef}
+                    options={[
+                      { value: 'pinned', label: labels.projectCiActionPinned.replace('__tag__', `v${SANDBOX_VERSION}`) },
+                      { value: 'major', label: labels.projectCiActionMajor.replace('__tag__', `v${SANDBOX_VERSION.split('.')[0]}`) },
+                    ]}
+                  />
+                )}
+              </Field>
+            )}
             {system === 'github' && (
               <Toggle label={labels.projectCiPreviews} hint={labels.projectCiPreviewsHint} checked={previews} onChange={setPreviews} />
             )}

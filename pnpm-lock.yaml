@@ -309,6 +309,9 @@ importers:
       '@chenglou/pretext':
         specifier: ^1.0.0
         version: 1.0.0(patch_hash=f95c303399fa38a6817a31c69364e111d83e8026d1dae6d0034609c94aa04ea4)
+      '@xmldom/xmldom':
+        specifier: ^0.9.12
+        version: 0.9.12
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
@@ -354,6 +357,9 @@ importers:
       verovio:
         specifier: ^6.3.0
         version: 6.3.0
+      wicked-good-xpath:
+        specifier: 1.3.0
+        version: 1.3.0
     devDependencies:
       '@postext/typescript-config':
         specifier: workspace:*

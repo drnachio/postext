@@ -10,7 +10,7 @@ import { type CjkClass, isCjkGrapheme, isWordInnerMark } from '../cjkClasses.js'
 import { hasCJK } from '../cjk.js';
 import { graphemesOf } from '../../graphemes.js';
 import { isBreakingSpace } from '../../spaces.js';
-import { getMeasureRegion, getMeasureUprightDigits, fontEm } from '../../vertical.js';
+import { getMeasureRegion, getMeasureUprightDigits, fontEm, measuringVertically } from '../../vertical.js';
 import { verticalRuns } from '../../../writing/writingMode.js';
 import type { RubyGeometry } from '../cjkAnnotate.js';
 import { type CjkComposition, getCjkComposition, type PunctuationBox } from '../cjkPunctuation.js';
@@ -23,6 +23,9 @@ export const FIT_EPS = 1e-6;
 /** Letters of the scripts set without spaces (Han, kana, bopomofo, hangul),
  *  as {@link isCjkParagraph} counts them. */
 const CJK_LETTER_RE = /[\u3005-\u3007\u3040-\u309F\u30A1-\u30FA\u30FC-\u30FF\u3100-\u312F\u31A0-\u31BF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF66-\uFF9F\u{20000}-\u{3FFFF}]/u;
+
+/** Hangul syllables and jamo, in every width. */
+const HANGUL_RE = /[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uAC00-\uD7FF\uFFA0-\uFFDC]/u;
 
 /** Combining marks and variation selectors: they belong to the character
  *  before them. */
@@ -38,8 +41,18 @@ const MARK_RE = /\p{M}/u;
  * was …") has more word spaces, stays with Knuth–Plass and breaks next to
  * the characters it quotes; a Chinese paragraph with Latin words in it
  * ("用 iPhone 拍照") is composed, with its typed spaces or without them.
+ *
+ * Korean is written with a space between its words (어절, #2013): in
+ * horizontal text a hangul letter counts as a letter of a spaced script,
+ * as a Latin one does, so a Korean paragraph is broken word by word with
+ * Knuth–Plass, at its spaces (`cjk.wordBreak: 'keep-all'`, the default of
+ * a Korean document) or between its syllables too (`'normal'`), and
+ * justified in its word spaces. A paragraph with more Hanja (Han
+ * characters) than word spaces is still composed. Vertical text keeps
+ * hangul in the composer, which sets it upright.
  */
 export function isCjkParagraph(text: string): boolean {
+  const spacedHangul = !measuringVertically();
   let letters = 0;
   let spaces = 0;
   let inSpace = false;
@@ -53,11 +66,12 @@ export function isCjkParagraph(text: string): boolean {
       continue;
     }
     if (MARK_RE.test(ch)) continue;
-    const cjk = hasCJK(ch);
+    const hangul = spacedHangul && HANGUL_RE.test(ch);
+    const cjk = !hangul && hasCJK(ch);
     if (inSpace && !spaceAfterCjk && !cjk) spaces++;
     inSpace = false;
     lastCjk = cjk;
-    if (CJK_LETTER_RE.test(ch)) letters++;
+    if (!hangul && CJK_LETTER_RE.test(ch)) letters++;
   }
   if (inSpace && !spaceAfterCjk) spaces++;
   return letters > spaces;

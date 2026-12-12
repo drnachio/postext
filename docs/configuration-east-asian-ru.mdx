@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Восточноазиатская типографика',
   description: 'Настройки cjk: правила разрыва строк, ширина знаков препинания, отбивка с латиницей, сетка знаков, вертикальные числа, руби и традиционные пометы',
   lang: 'ru',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '34 мин',
   order: 13,
   parent: 'configuration',
@@ -19,7 +19,7 @@ export const metadata = {
 
 Китайская, японская и корейская книжная вёрстка опирается на собственные устоявшиеся каноны: от запрета определённых знаков в начале и конце строки (*кинсоку*) и сжатия соседней пунктуации до сетки знаков, чтения *руби* и прямого набора чисел в вертикальных колонках. Всеми этими правилами управляет раздел конфигурации `cjk`.
 
-Все поля здесь необязательны, а значение `'auto'` считывает региональные настройки по умолчанию прямо из `locale` документа. Так, при `locale: 'zh-Hant'` текст автоматически верстается по тайваньским правилам переноса и пунктуации, а при `locale: 'ja'` — по японскому стандарту JLReq без единой дополнительной строчки в конфиге. Наглядные разборы и по две готовые конфигурации книги приведены в руководствах [Китайская вёрстка](/ru/docs/chinese-layout) и [Японская вёрстка](/ru/docs/japanese-layout). (Японские поля и значения появились в `postext` 1.16.)
+Все поля здесь необязательны, а значение `'auto'` считывает региональные настройки по умолчанию прямо из `locale` документа. Так, при `locale: 'zh-Hant'` текст автоматически верстается по тайваньским правилам переноса и пунктуации, при `locale: 'ja'` — по японскому стандарту JLReq без единой дополнительной строчки в конфиге, а при `locale: 'ko'` корейский текст набирается по словам и разрывается только на пробелах (см. [Корейский текст](/ru/docs/configuration-language#корейский-текст)). Наглядные разборы и по две готовые конфигурации книги приведены в руководствах [Китайская вёрстка](/ru/docs/chinese-layout) и [Японская вёрстка](/ru/docs/japanese-layout). (Японские поля и значения появились в `postext` 1.16.)
 
 ```ts
 interface CjkConfig {
@@ -32,7 +32,7 @@ interface CjkConfig {
   hangingPunctuation?: 'auto' | 'none' | 'allow' | 'force';
   spaceAfterQuestion?: 'auto' | boolean;    // Пробел в 1 em после ？！ внутри абзаца (Япония).
   paragraphStartBracket?: 'auto' | 'indent' | 'half' | 'flush'; // Скобка в красной строке с отступом.
-  wordBreak?: 'normal' | 'keep-all';        // keep-all: перенос только по пробелам (分かち書き, корейский).
+  wordBreak?: 'auto' | 'normal' | 'keep-all'; // keep-all: перенос только по пробелам (分かち書き; по умолчанию в корейском).
   titleMinChars?: number;                   // Минимум знаков названия книги по обе стороны переноса; по умолчанию 2.
   circledNumbers?: 'cjk' | 'western';       // Набирать ① ② как иероглифы (по умолчанию) или латиницу.
   composeDesignText?: boolean;              // Применять правила CJK к текстам оформления; по умолчанию true.
@@ -75,31 +75,31 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>Выбирает региональный стандарт вёрстки по документам W3C <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) и <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq). При <code>'auto'</code> регион определяется из <code>locale</code> (а если она не задана — из <code>bodyText.hyphenation.locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> и <code>zh-SG</code> дают <code>'mainland'</code>; <code>zh-Hant</code> и <code>zh-TW</code> — <code>'taiwan'</code>; <code>zh-HK</code> и <code>zh-MO</code> — <code>'hongkong'</code>; <code>ja</code> и любой тег <code>ja-*</code> — <code>'japan'</code>; все прочие языки — <code>'mainland'</code>. От региона зависят все значения <code>'auto'</code> ниже. Если задать <code>'japan'</code> вручную, любой документ будет набираться по-японски, но служебные строки, подписи примечаний и параметры указателя по-прежнему будут следовать языку документа.</td>
+      <td>Выбирает региональный стандарт вёрстки по документам W3C <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) и <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq). При <code>'auto'</code> регион определяется из <code>locale</code> (а если она не задана — из <code>bodyText.hyphenation.locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> и <code>zh-SG</code> дают <code>'mainland'</code>; <code>zh-Hant</code> и <code>zh-TW</code> — <code>'taiwan'</code>; <code>zh-HK</code> и <code>zh-MO</code> — <code>'hongkong'</code>; <code>ja</code> и любой тег <code>ja-*</code> — <code>'japan'</code>; все прочие языки — <code>'mainland'</code>. От региона зависят все значения <code>'auto'</code> ниже, но в корейском документе (<code>ko</code>) без явного региона <code>lineBreak</code>, <code>punctuationWidth</code>, <code>compressAdjacent</code>, <code>trimLineStart</code> и <code>wordBreak</code> следуют корейским правилам (начиная с postext 1.139). Если задать <code>'japan'</code> вручную, любой документ будет набираться по-японски, но служебные строки, подписи примечаний и параметры указателя по-прежнему будут следовать языку документа.</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>Определяет, какие знаки не могут открывать или закрывать строку (clreq §6.1.1 и JLReq, приложение C.3; см. таблицы ниже). <code>'auto'</code> выбирает <code>'gb'</code> для материкового Китая, <code>'basic'</code> для Тайваня и Гонконга и <code>'ja-very-strict'</code> для Японии. В любом документе можно явно указать любой уровень.</td>
+      <td>Определяет, какие знаки не могут открывать или закрывать строку (clreq §6.1.1 и JLReq, приложение C.3; см. таблицы ниже). <code>'auto'</code> выбирает <code>'gb'</code> для материкового Китая, <code>'basic'</code> для Тайваня, Гонконга и корейского (KS X 1026-1) и <code>'ja-very-strict'</code> для Японии. В любом документе можно явно указать любой уровень.</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>Задаёт ширину полноширинных знаков препинания (см. <a href="#ширина-знаков-препинания">Ширина знаков препинания</a>). При <code>'auto'</code> выбирается <code>'kaiming'</code> для материкового Китая и <code>'fullwidth'</code> для Тайваня, Гонконга и Японии (в Японии — с правилами JLReq для пар знаков, концов строк и срединных точек).</td>
+      <td>Задаёт ширину полноширинных знаков препинания (см. <a href="#ширина-знаков-препинания">Ширина знаков препинания</a>). При <code>'auto'</code> выбирается <code>'kaiming'</code> для материкового Китая и <code>'fullwidth'</code> для Тайваня, Гонконга, корейского и Японии (в Японии — с правилами JLReq для пар знаков, концов строк и срединных точек).</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Сжимает пары соседних знаков (например, <code>。」</code>, <code>》（</code>, <code>：“</code>), убирая пустые пол-em между ними, чтобы пара занимала 1,5 em вместо 2 em. <code>'auto'</code> включает это для материкового Китая, Гонконга и Японии и отключает для Тайваня.</td>
+      <td>Сжимает пары соседних знаков (например, <code>。」</code>, <code>》（</code>, <code>：“</code>), убирая пустые пол-em между ними, чтобы пара занимала 1,5 em вместо 2 em. <code>'auto'</code> включает это для материкового Китая, Гонконга и Японии и отключает для Тайваня и корейского.</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Срезает начальные пол-em у открывающей скобки или кавычки в начале строки и конечные пол-em у закрывающей в конце строки. <code>'auto'</code> включает это для материкового Китая, Гонконга и Японии и отключает для Тайваня. В Японии закрывающий знак на конце строки сохраняет свои пол-em и отдаёт их только при нехватке места для втягивания (см. <a href="#ширина-знаков-препинания">Ширина знаков препинания</a>).</td>
+      <td>Срезает начальные пол-em у открывающей скобки или кавычки в начале строки и конечные пол-em у закрывающей в конце строки. <code>'auto'</code> включает это для материкового Китая, Гонконга и Японии и отключает для Тайваня и корейского. В Японии закрывающий знак на конце строки сохраняет свои пол-em и отдаёт их только при нехватке места для втягивания (см. <a href="#ширина-знаков-препинания">Ширина знаков препинания</a>).</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
@@ -121,9 +121,9 @@ interface CjkConfig {
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
-      <td><code>'normal' | 'keep-all'</code></td>
-      <td><code>'normal'</code></td>
-      <td>Управляет переносом строк между соседними знаками. Режим <code>'keep-all'</code> разрешает разрыв только на пробелах (U+0020, U+3000) и рядом со знаками препинания там, где это допускает <code>lineBreak</code> (после 、。」, перед 「), но никогда внутри слов из каны, кандзи, хангыля или латиницы — это нужно для корейского языка и японской каны с разбивкой по фразам (分かち書き) в букварях и книгах с картинками. Фраза шире строки переносится внутри по правилам <code>'normal'</code>. Настройка действует как в абзацах CJK, так и на коротких цитатах CJK внутри латинского текста (начиная с <code>postext</code> 1.28; прежде латинский абзац разрывал такие цитаты где угодно). Может переопределяться в стиле абзаца (<code>wordBreak</code>) и для сносок (<code>footnotes.wordBreak</code>). Доступно с <code>postext</code> 1.16.</td>
+      <td><code>'auto' | 'normal' | 'keep-all'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Управляет переносом строк между соседними знаками. <code>'auto'</code> означает <code>'keep-all'</code> в корейском документе (начиная с postext 1.139) и <code>'normal'</code> в любом другом; в корейском <code>'normal'</code> разрешает разрыв и между слогами, то, что в CSS называется <code>break-all</code>. Режим <code>'keep-all'</code> разрешает разрыв только на пробелах (U+0020, U+3000) и рядом со знаками препинания там, где это допускает <code>lineBreak</code> (после 、。」, перед 「), но никогда внутри слов из каны, кандзи, хангыля или латиницы — это нужно для корейского языка и японской каны с разбивкой по фразам (分かち書き) в букварях и книгах с картинками. Фраза шире строки переносится внутри по правилам <code>'normal'</code>. Настройка действует как в абзацах CJK, так и на коротких цитатах CJK внутри латинского текста (начиная с <code>postext</code> 1.28; прежде латинский абзац разрывал такие цитаты где угодно). Может переопределяться в стиле абзаца (<code>wordBreak</code>) и для сносок (<code>footnotes.wordBreak</code>). Доступно с <code>postext</code> 1.16.</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

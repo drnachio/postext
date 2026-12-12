@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Tipografía de Asia oriental',
   description: 'Ajusta el bloque cjk para componer chino, japonés y coreano según las normas CLReq y JLReq: cortes de línea, compresión de puntuación, espaciado CJK-latín, retícula de caracteres, ruby, warichu y kanbun',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '37 min',
   order: 13,
   parent: 'configuration',
@@ -19,7 +19,7 @@ export const metadata = {
 
 La composición editorial en chino, japonés y coreano responde a convenciones precisas recogidas en las especificaciones del W3C (CLReq y JLReq): qué signos no pueden quedar sueltos al principio o al final de una línea, cuánto espacio ocupan los signos de puntuación, qué respiro separa los ideogramas del texto latino o cómo se disponen la retícula de caracteres, las marcas de énfasis, las líneas laterales, las guías de lectura (*ruby*), las notas en doble fila (*warichu*) y las marcas de *kanbun*.
 
-Todos los campos de `cjk` son opcionales. Por defecto, los valores `'auto'` se deducen directamente del idioma del documento (`locale`), de modo que un libro en chino tradicional (`locale: 'zh-Hant'`) aplica al instante las normas de Taiwán y uno en japonés (`locale: 'ja'`) las de Japón, sin que tengas que configurar nada más. Si quieres conocer los fundamentos tipográficos detrás de estos ajustes y ver configuraciones completas, echa un vistazo a [Composición china](/es/docs/chinese-layout) y [Composición japonesa](/es/docs/japanese-layout). Las opciones específicas para japonés están disponibles desde postext 1.16.
+Todos los campos de `cjk` son opcionales. Por defecto, los valores `'auto'` se deducen directamente del idioma del documento (`locale`), de modo que un libro en chino tradicional (`locale: 'zh-Hant'`) aplica al instante las normas de Taiwán y uno en japonés (`locale: 'ja'`) las de Japón, sin que tengas que configurar nada más; con `locale: 'ko'`, el coreano se compone palabra a palabra y solo se corta en sus espacios (consulta [Texto coreano](/es/docs/configuration-language#texto-coreano)). Si quieres conocer los fundamentos tipográficos detrás de estos ajustes y ver configuraciones completas, echa un vistazo a [Composición china](/es/docs/chinese-layout) y [Composición japonesa](/es/docs/japanese-layout). Las opciones específicas para japonés están disponibles desde postext 1.16.
 
 ```ts
 interface CjkConfig {
@@ -32,7 +32,7 @@ interface CjkConfig {
   hangingPunctuation?: 'auto' | 'none' | 'allow' | 'force';
   spaceAfterQuestion?: 'auto' | boolean;    // Añade un cuadratín tras ？！ en mitad de párrafo (Japón).
   paragraphStartBracket?: 'auto' | 'indent' | 'half' | 'flush'; // Ajuste de un paréntesis al abrir un párrafo sangrado.
-  wordBreak?: 'normal' | 'keep-all';        // keep-all corta solo en espacios (分かち書き, coreano).
+  wordBreak?: 'auto' | 'normal' | 'keep-all'; // keep-all corta solo en espacios (分かち書き; por defecto en coreano).
   titleMinChars?: number;                   // Mínimo de caracteres de un título de obra a cada lado de un corte (por defecto 2).
   circledNumbers?: 'cjk' | 'western';       // Trata ① ② como ideogramas (por defecto) o como caracteres latinos.
   composeDesignText?: boolean;              // Aplica las reglas CJK al texto de diseño (por defecto true).
@@ -75,31 +75,31 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>Tradición tipográfica que rige el documento, siguiendo los <a href="https://www.w3.org/TR/clreq/">Requisitos de composición del texto chino</a> del W3C (CLReq) y los <a href="https://www.w3.org/TR/jlreq/">Requisitos de composición del texto japonés</a> (JLReq). Con <code>'auto'</code>, se deduce de <code>locale</code> (o de <code>bodyText.hyphenation.locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> y <code>zh-SG</code> seleccionan <code>'mainland'</code>; <code>zh-Hant</code> y <code>zh-TW</code> seleccionan <code>'taiwan'</code>; <code>zh-HK</code> y <code>zh-MO</code> seleccionan <code>'hongkong'</code>; <code>ja</code> y cualquier etiqueta <code>ja-*</code> seleccionan <code>'japan'</code>; cualquier otro idioma recurre a <code>'mainland'</code>. Esta región determina todos los valores <code>'auto'</code> siguientes. Si fijas <code>'japan'</code> manualmente, la composición sigue JLReq aunque el idioma sea otro (pero las cadenas integradas, las notas y el índice siguen guiándose por <code>locale</code>).</td>
+      <td>Tradición tipográfica que rige el documento, siguiendo los <a href="https://www.w3.org/TR/clreq/">Requisitos de composición del texto chino</a> del W3C (CLReq) y los <a href="https://www.w3.org/TR/jlreq/">Requisitos de composición del texto japonés</a> (JLReq). Con <code>'auto'</code>, se deduce de <code>locale</code> (o de <code>bodyText.hyphenation.locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> y <code>zh-SG</code> seleccionan <code>'mainland'</code>; <code>zh-Hant</code> y <code>zh-TW</code> seleccionan <code>'taiwan'</code>; <code>zh-HK</code> y <code>zh-MO</code> seleccionan <code>'hongkong'</code>; <code>ja</code> y cualquier etiqueta <code>ja-*</code> seleccionan <code>'japan'</code>; cualquier otro idioma recurre a <code>'mainland'</code>. Esta región determina todos los valores <code>'auto'</code> siguientes, salvo en un documento coreano (<code>ko</code>) que no indique región: ahí <code>lineBreak</code>, <code>punctuationWidth</code>, <code>compressAdjacent</code>, <code>trimLineStart</code> y <code>wordBreak</code> siguen las convenciones coreanas (desde postext 1.139). Si fijas <code>'japan'</code> manualmente, la composición sigue JLReq aunque el idioma sea otro (pero las cadenas integradas, las notas y el índice siguen guiándose por <code>locale</code>).</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>Nivel de estrictez para los signos prohibidos al principio o al final de línea (CLReq §6.1.1 y apéndice C.3 de JLReq; consulta las tablas siguientes). Con <code>'auto'</code> elige <code>'gb'</code> en China continental, <code>'basic'</code> en Taiwán y Hong Kong, y <code>'ja-very-strict'</code> en Japón. Puedes escoger cualquier nivel en cualquier documento.</td>
+      <td>Nivel de estrictez para los signos prohibidos al principio o al final de línea (CLReq §6.1.1 y apéndice C.3 de JLReq; consulta las tablas siguientes). Con <code>'auto'</code> elige <code>'gb'</code> en China continental, <code>'basic'</code> en Taiwán, Hong Kong y coreano (KS X 1026-1), y <code>'ja-very-strict'</code> en Japón. Puedes escoger cualquier nivel en cualquier documento.</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>Ancho que ocupan los signos de puntuación de ancho completo (consulta <a href="#anchos-de-la-puntuación">Anchos de la puntuación</a>). Con <code>'auto'</code> usa <code>'kaiming'</code> en China continental y <code>'fullwidth'</code> en Taiwán, Hong Kong y Japón (en Japón, aplicando además las reglas JLReq para parejas, finales de línea y puntos medios).</td>
+      <td>Ancho que ocupan los signos de puntuación de ancho completo (consulta <a href="#anchos-de-la-puntuación">Anchos de la puntuación</a>). Con <code>'auto'</code> usa <code>'kaiming'</code> en China continental y <code>'fullwidth'</code> en Taiwán, Hong Kong, coreano y Japón (en Japón, aplicando además las reglas JLReq para parejas, finales de línea y puntos medios).</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Cuando dos signos coinciden seguidos (<code>。」</code>, <code>》（</code>, <code>：“</code>), suprime el medio cuadratín sobrante entre ellos para que la pareja ocupe 1,5 cuadratines en lugar de 2. Con <code>'auto'</code> está activo en China continental, Hong Kong y Japón, y desactivado en Taiwán.</td>
+      <td>Cuando dos signos coinciden seguidos (<code>。」</code>, <code>》（</code>, <code>：“</code>), suprime el medio cuadratín sobrante entre ellos para que la pareja ocupe 1,5 cuadratines en lugar de 2. Con <code>'auto'</code> está activo en China continental, Hong Kong y Japón, y desactivado en Taiwán y en coreano.</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Recorta el medio cuadratín inicial de los paréntesis o comillas de apertura que abren línea y el medio cuadratín final de los de cierre que la cierran. Con <code>'auto'</code> está activo en China continental, Hong Kong y Japón, y desactivado en Taiwán. En Japón, los signos de cierre conservan su medio cuadratín final salvo cuando la línea necesita cederlo (véase <a href="#anchos-de-la-puntuación">Anchos de la puntuación</a>).</td>
+      <td>Recorta el medio cuadratín inicial de los paréntesis o comillas de apertura que abren línea y el medio cuadratín final de los de cierre que la cierran. Con <code>'auto'</code> está activo en China continental, Hong Kong y Japón, y desactivado en Taiwán y en coreano. En Japón, los signos de cierre conservan su medio cuadratín final salvo cuando la línea necesita cederlo (véase <a href="#anchos-de-la-puntuación">Anchos de la puntuación</a>).</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
@@ -121,9 +121,9 @@ interface CjkConfig {
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
-      <td><code>'normal' | 'keep-all'</code></td>
-      <td><code>'normal'</code></td>
-      <td>Controla si una línea puede partirse entre dos caracteres consecutivos. Con <code>'keep-all'</code> solo se corta en espacios (U+0020, U+3000) o junto a signos permitidos por <code>lineBreak</code> (tras 、。」, antes de 「), nunca en mitad de una palabra o grupo de kana/kanji/hangul: ideal para coreano y para libros ilustrados o cartillas japonesas con espaciado entre frases (分かち書き). Si un bloque supera todo el ancho de línea, recurre a <code>'normal'</code>. Desde postext 1.28 se aplica tanto a párrafos CJK como a citas CJK dentro de párrafos latinos (antes, las citas en prosa latina se partían entre cualquier carácter). Puedes sobrescribirlo en un estilo de párrafo (<code>wordBreak</code>) o en las notas (<code>footnotes.wordBreak</code>). Desde postext 1.16.</td>
+      <td><code>'auto' | 'normal' | 'keep-all'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Controla si una línea puede partirse entre dos caracteres consecutivos. <code>'auto'</code> equivale a <code>'keep-all'</code> en un documento coreano (desde postext 1.139) y a <code>'normal'</code> en cualquier otro; en coreano, <code>'normal'</code> corta también entre sílabas, lo que CSS llama <code>break-all</code>. Con <code>'keep-all'</code> solo se corta en espacios (U+0020, U+3000) o junto a signos permitidos por <code>lineBreak</code> (tras 、。」, antes de 「), nunca en mitad de una palabra o grupo de kana/kanji/hangul: ideal para coreano y para libros ilustrados o cartillas japonesas con espaciado entre frases (分かち書き). Si un bloque supera todo el ancho de línea, recurre a <code>'normal'</code>. Desde postext 1.28 se aplica tanto a párrafos CJK como a citas CJK dentro de párrafos latinos (antes, las citas en prosa latina se partían entre cualquier carácter). Puedes sobrescribirlo en un estilo de párrafo (<code>wordBreak</code>) o en las notas (<code>footnotes.wordBreak</code>). Desde postext 1.16.</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

@@ -67,7 +67,7 @@ export function localeOptionsFor(value: string | undefined): { value: string; la
 /** The Document language options: every language with built-in strings
  *  (the engine's `DOCUMENT_LANGUAGES`: the hyphenation languages, the Latin
  *  ones without patterns (Czech, Hungarian, Latvian, Romanian, #1965), and
- *  Chinese in Simplified and Traditional characters, Japanese and Arabic), each named
+ *  Chinese in Simplified and Traditional characters, Japanese, Korean and Arabic), each named
  *  in its own language. Written out, not mapped, so the settings search
  *  indexes the names (a test keeps the list equal to the engine's). */
 export const DOCUMENT_LOCALE_OPTIONS: { value: string; label: string }[] = [
@@ -122,6 +122,7 @@ export const DOCUMENT_LOCALE_OPTIONS: { value: string; label: string }[] = [
   { value: 'zh-Hant', label: '中文（繁體）' },
   { value: 'zh-Hant-HK', label: '中文（香港）' },
   { value: 'ja', label: '日本語' },
+  { value: 'ko', label: '한국어' },
   { value: 'ar', label: 'العربية' },
   { value: 'ar-EG', label: 'العربية (مصر)' },
   { value: 'ar-MA', label: 'العربية (المغرب)' },
@@ -171,7 +172,7 @@ export type LocaleScript = 'latin' | 'greek' | 'cyrillic' | 'cjk' | 'arabic';
 export function localeScriptOf(tag: string): LocaleScript {
   const t = tag.toLowerCase();
   if (/^(el|grc)(-|$)/.test(t)) return 'greek';
-  if (/^(zh|ja)(-|$)/.test(t)) return 'cjk';
+  if (/^(zh|ja|ko)(-|$)/.test(t)) return 'cjk';
   if (/^ar(-|$)/.test(t)) return 'arabic';
   if (/^(ru|uk|be|bg|mk|kk|ky|tt|ba|tg|mn)(-|$)/.test(t) || t === 'sr' || t.startsWith('sr-cyrl')) return 'cyrillic';
   return 'latin';
@@ -179,7 +180,7 @@ export function localeScriptOf(tag: string): LocaleScript {
 
 /** Whether text in `tag` is hyphenated with patterns of its own: a Latin,
  *  Greek or Cyrillic language without them (Czech, Hungarian, Latvian,
- *  Romanian) takes the English ones; Chinese, Japanese and Arabic are not
+ *  Romanian) takes the English ones; Chinese, Japanese, Korean and Arabic are not
  *  hyphenated at all. */
 export function hasOwnPatterns(tag: string): boolean {
   const script = localeScriptOf(tag);

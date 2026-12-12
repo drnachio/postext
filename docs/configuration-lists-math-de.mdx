@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Listen und Mathematik',
   description: 'Aufzählungen, nummerierte Listen und Aufgabenlisten mit Zeichen, Einzügen, Verschachtelung und Grundlinienausrichtung sowie Skalierung, Farbe, Abstände und Gleichungsnummerierung für LaTeX-Formeln',
   lang: 'de',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '16 min',
   order: 11,
   parent: 'configuration',
@@ -668,7 +668,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-Im Browser werden die Regeln jeder Sprache vom CDN esm.sh geladen.
+Im Browser werden die Regeln jeder Sprache vom CDN esm.sh geladen, auf der Seite wie in einem Web Worker. Ein Worker hat kein DOM, mit dem die Sprachausgabe MathML einlesen könnte; Postext leiht ihr deshalb beim Laden einen XML-Parser und eine XPath-Engine (`@xmldom/xmldom` und `wicked-good-xpath`). So benennt auch ein PDF oder EPUB, das in einem Worker geschrieben wird, wie es die Sandbox tut, seine Formeln per Sprachausgabe. Um die Regeln von Ihrer eigenen Website auszuliefern, setzen Sie vor der ersten Formel `globalThis.SREfeature = { json: 'https://example.com/mathmaps' }`. Wo die Sprachausgabe nicht starten kann (ihre Regeln laden nicht, offline oder hinter einer Richtlinie, die die Adresse sperrt), behalten Formeln ihr TeX, `mathSpeechError()` nennt den Grund, und die Inhaltswarnungen melden `speechFallback`.
 
 Die Inhaltswarnungen melden Formeln, die ein Leser nicht vollständig erhält, einmal pro TeX: `macroUnknown` (ein Befehl, den weder MathJax noch `math.macros` kennt, rot gedruckt), `mathmlUnsupported` (MathML außerhalb von MathML Core, etwa `\enclose`, das manche Lesesysteme überspringen) und `speechUnavailable` (gesprochener Alternativtext in einer Sprache, die die Engine nicht spricht).
 

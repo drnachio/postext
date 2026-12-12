@@ -16,7 +16,8 @@ export interface DocumentLanguage {
  *  their files' licences keep them out), Greek, monotonic and polytonic,
  *  then the Cyrillic ones, then Chinese in
  *  Simplified characters, in Traditional characters (Taiwan) and in
- *  Traditional characters as set in Hong Kong, then Japanese, then Arabic
+ *  Traditional characters as set in Hong Kong, then Japanese, then Korean
+ *  (#2013), then Arabic
  *  — bare, as set in Egypt and as set in Morocco. The strings are the same
  *  in the three Arabic entries; the region decides what a regional default
  *  reads from the tag (digits: Arabic-Indic ٠–٩ in the Mashriq, European
@@ -73,6 +74,7 @@ export const DOCUMENT_LANGUAGES: readonly DocumentLanguage[] = Object.freeze([
   { tag: 'zh-Hant', name: '中文（繁體）' },
   { tag: 'zh-Hant-HK', name: '中文（香港）' },
   { tag: 'ja', name: '日本語' },
+  { tag: 'ko', name: '한국어' },
   { tag: 'ar', name: 'العربية' },
   { tag: 'ar-EG', name: 'العربية (مصر)' },
   { tag: 'ar-MA', name: 'العربية (المغرب)' },

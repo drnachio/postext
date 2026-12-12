@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Continuous Integration',
   description: 'Bücher in der CI bauen: die offiziellen Container-Images (ghcr.io/drnachio/postext, -fonts, -verapdf), die GitHub Action mit Annotationen an den Markdown-Zeilen und Seitenvorschauen in Pull Requests, --report-format github|sarif|gitlab|junit, postext diff für den Vergleich Seite für Seite, Ausgaben in einer Matrix, Veröffentlichung auf Pages und in Releases, GitLab CI und andere Runner, reproduzierbare Builds mit SOURCE_DATE_EPOCH und die Lieferkette (Prüfsummen, SBOM, Provenienz, Signaturen).',
   lang: 'de',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '12 min',
   order: 72,
   parent: 'integration',
@@ -63,7 +63,7 @@ Der erste Schritt setzt das Buch und führt [`postext check`](/de/docs/command-l
     <tr><th>Eingabe</th><th>Standard</th><th>Wirkung</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>Das auszuführende postext-Release (<code>1.125.0</code>). Pinnen Sie es: Eine neuere Engine kann eine Zeile anders setzen.</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>Das auszuführende postext-Release (<code>1.139.0</code>). <code>latest</code> führt das Release aus, mit dem die Action benannt ist (<code>@v1.139.0</code> oder das, auf das <code>@v1</code> zeigt); auf einem Branch oder Commit das neueste.</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>Ein Ordner, eine <code>.postext</code>-Datei oder Markdown-Dateien.</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> oder <code>idml</code>.</td></tr>
     <tr><td><code>args</code></td><td></td><td>Weitere Argumente: <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
@@ -80,6 +80,28 @@ Der erste Schritt setzt das Buch und führt [`postext check`](/de/docs/command-l
 Ihre Ausgaben für spätere Schritte sind `report` (der Pfad des JSON-Berichts), `pages`, `warnings`, `errors`, `outputs` (die geschriebenen Dateien, eine pro Zeile) und `changed-pages`.
 
 Die ausführbare Datei stammt aus dem GitHub-Release dieser Version und wird vor dem Start gegen deren `SHA256SUMS` geprüft. `SOURCE_DATE_EPOCH` wird auf das Datum des Commits gesetzt, sodass PDF und EPUB eines Commits bei jedem Lauf dieselben Bytes haben (siehe [Reproduzierbare Builds](#reproduzierbare-builds)).
+
+### `@v1` oder ein gepinntes Release
+
+`drnachio/postext@v1` ist ein Tag, der wandert: Jedes Release setzt ihn, und daneben `v1.139`, auf seinen Commit, sodass ein Workflow, der ihn nennt, ohne Änderung das neueste 1.x-Release ausführt. Ein gepinnter Workflow nennt ein Release, und die Action führt die ausführbare Datei dieses Releases aus.
+
+```yaml
+- uses: drnachio/postext@v1.139.0   # postext 1.139.0, bis sich die Pinnung ändert
+- uses: drnachio/postext@v1          # das neueste 1.x-Release
+```
+
+Mit der Pinnung ändern sich die Seiten nur, wenn sie sich ändert. Dependabot öffnet für jedes neue Release einen Pull Request, und dessen Seitenkommentar zeigt, was die neue Engine anders setzt:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+```
+
+`@v1` passt zu einem Buch, das der Engine folgen soll; die Pinnung zu einem Buch, dessen Seiten sich nicht unangekündigt verschieben dürfen. Im GitHub Marketplace steht die Action als Postext. Die wandernden Tags kamen mit postext 1.139.
 
 Ein Pull Request aus einem Fork läuft mit einem Token, das nur lesen darf: Annotationen und Artefakte funktionieren weiterhin, der Kommentar nicht, und der Schritt, der ihn postet, lässt den Job nicht fehlschlagen.
 
@@ -198,7 +220,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-Die Sandbox schreibt diese Dateien für ein Buch: **CI-Workflow exportieren…** im Buchmenü des Bücher-Panels wählt das CI-System, die Ausgaben, die Sprachausgaben, die Vorschauen und das Veröffentlichungsziel und lädt den Workflow herunter oder ein Starter-Repository mit dem entpackten Buch, dem Workflow und einer README.
+Die Sandbox schreibt diese Dateien für ein Buch: **CI-Workflow exportieren…** im Buchmenü des Bücher-Panels wählt das CI-System, die Ausgaben, die Sprachausgaben, die Vorschauen und das Veröffentlichungsziel und lädt den Workflow herunter oder ein Starter-Repository mit dem entpackten Buch, dem Workflow und einer README. Für GitHub fragt er außerdem, wie der Workflow die Action nennt: gepinnt auf das Release des Sandbox selbst (Standard) oder `@v1`.
 
 ## GitLab CI und andere Runner
 

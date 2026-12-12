@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Llistes i matemàtiques',
   description: "Com configurar les llistes amb pics, les llistes numerades (marcadors, sagnats i nivells imbricats), les llistes de tasques i la composició de fórmules matemàtiques en LaTeX (mida, color, marges, retícula i numeració)",
   lang: 'ca',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '19 min',
   order: 11,
   parent: 'configuration',
@@ -665,7 +665,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-Al navegador, les regles de cada idioma es llegeixen del CDN de esm.sh.
+Al navegador, les regles de cada idioma es llegeixen del CDN de esm.sh, tant a la pàgina com en un web worker. Un worker no té DOM amb què el motor analitzi el MathML, així que Postext li presta un analitzador XML i un motor XPath mentre es carrega (`@xmldom/xmldom` i `wicked-good-xpath`): un PDF o un EPUB escrit en un worker, com els escriu el Sandbox, també anomena les fórmules per veu. Per servir les regles des del teu lloc, defineix `globalThis.SREfeature = { json: 'https://example.com/mathmaps' }` abans de la primera fórmula. On el motor no pot arrencar (les regles no es carreguen, sense connexió o darrere d'una política que bloqueja l'adreça), les fórmules conserven el TeX, `mathSpeechError()` diu per què i els avisos de contingut informen de `speechFallback`.
 
 Els avisos de contingut assenyalen les fórmules que un lector no rebrà senceres, un cop per cada TeX: `macroUnknown` (una ordre que no coneixen ni MathJax ni `math.macros`, impresa en vermell), `mathmlUnsupported` (MathML fora de MathML Core, com `\enclose`, que alguns sistemes de lectura ometen) i `speechUnavailable` (text alternatiu parlat demanat en un idioma que el motor no llegeix).
 

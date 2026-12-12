@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: "Tipografia de l'Àsia oriental",
   description: "Com configurar la composició tipogràfica del xinès, el japonès i el coreà amb cjk: talls de línia, amplada i compressió de la puntuació, espaiat amb el text llatí, retícula de caràcters, lectures ruby, warichu i marques",
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '37 min',
   order: 13,
   parent: 'configuration',
@@ -19,7 +19,7 @@ export const metadata = {
 
 La propietat `cjk` governa la composició tipogràfica del xinès, el japonès i el coreà: les convencions regionals, els talls de línia, l'amplada i el comportament de la puntuació, l'espaiat amb el text llatí i la retícula de caràcters de la caixa de text. També controla les marques d'èmfasi, les línies laterals, les lectures ruby, les notes warichu i les marques de kanbun.
 
-Tots els camps són opcionals. Quan un camp té el valor `'auto'`, Postext aplica automàticament les convencions de la regió que correspon a la llengua del document (`locale`). Així, un llibre amb `locale: 'zh-Hant'` talla les línies i ajusta la puntuació a la manera de Taiwan, i un amb `locale: 'ja'` segueix la tradició japonesa, sense que hagis de tocar res més.
+Tots els camps són opcionals. Quan un camp té el valor `'auto'`, Postext aplica automàticament les convencions de la regió que correspon a la llengua del document (`locale`). Així, un llibre amb `locale: 'zh-Hant'` talla les línies i ajusta la puntuació a la manera de Taiwan, un amb `locale: 'ja'` segueix la tradició japonesa, i un amb `locale: 'ko'` compon el coreà paraula per paraula, tallant només als espais (consulta [Text coreà](/ca/docs/configuration-language#text-coreà)), sense que hagis de tocar res més.
 
 Per entendre la teoria tipogràfica que hi ha al darrere i veure'n dues configuracions completes per a cada llengua, consulta [Composició xinesa](/ca/docs/chinese-layout) i [Composició japonesa](/ca/docs/japanese-layout). Els camps i els valors japonesos estan disponibles des de postext 1.16.
 
@@ -34,7 +34,7 @@ interface CjkConfig {
   hangingPunctuation?: 'auto' | 'none' | 'allow' | 'force';
   spaceAfterQuestion?: 'auto' | boolean;    // Un quadratí després de ？！ dins d'un paràgraf (Japó).
   paragraphStartBracket?: 'auto' | 'indent' | 'half' | 'flush'; // Un parèntesi que obre un paràgraf sagnat.
-  wordBreak?: 'normal' | 'keep-all';        // keep-all: tallar només als espais (分かち書き, coreà).
+  wordBreak?: 'auto' | 'normal' | 'keep-all'; // keep-all: tallar només als espais (分かち書き; per defecte en coreà).
   titleMinChars?: number;                   // Caràcters d'un títol d'obra a cada costat d'un tall; per defecte 2.
   circledNumbers?: 'cjk' | 'western';       // ① ② com a caràcters xinesos (per defecte) o com a lletres llatines.
   composeDesignText?: boolean;              // Regles CJK al text de disseny; per defecte true.
@@ -77,31 +77,31 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>Tria les convencions regionals de composició, basades en els <a href="https://www.w3.org/TR/clreq/">Requisits de composició del text xinès</a> del W3C (clreq). Amb <code>'auto'</code>, la regió es dedueix de <code>locale</code> (o de <code>bodyText.hyphenation.locale</code> si no has definit <code>locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> i <code>zh-SG</code> activen <code>'mainland'</code> (Xina continental); <code>zh-Hant</code> i <code>zh-TW</code> activen <code>'taiwan'</code>; <code>zh-HK</code> i <code>zh-MO</code> activen <code>'hongkong'</code>; <code>ja</code> i qualsevol variant <code>ja-*</code> activen <code>'japan'</code>, d'acord amb els <a href="https://www.w3.org/TR/jlreq/">Requisits de composició del text japonès</a> del W3C (JLReq). Qualsevol altra llengua pren <code>'mainland'</code>. Aquesta regió determina els valors per defecte de tots els camps amb <code>'auto'</code>. Si forces <code>'japan'</code> manualment, el text es compondrà a la japonesa, però els textos integrats i els valors per defecte de les notes i de l'índex continuaran seguint la llengua del document.</td>
+      <td>Tria les convencions regionals de composició, basades en els <a href="https://www.w3.org/TR/clreq/">Requisits de composició del text xinès</a> del W3C (clreq). Amb <code>'auto'</code>, la regió es dedueix de <code>locale</code> (o de <code>bodyText.hyphenation.locale</code> si no has definit <code>locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> i <code>zh-SG</code> activen <code>'mainland'</code> (Xina continental); <code>zh-Hant</code> i <code>zh-TW</code> activen <code>'taiwan'</code>; <code>zh-HK</code> i <code>zh-MO</code> activen <code>'hongkong'</code>; <code>ja</code> i qualsevol variant <code>ja-*</code> activen <code>'japan'</code>, d'acord amb els <a href="https://www.w3.org/TR/jlreq/">Requisits de composició del text japonès</a> del W3C (JLReq). Qualsevol altra llengua pren <code>'mainland'</code>. Aquesta regió determina els valors per defecte de tots els camps amb <code>'auto'</code>, però en un document coreà (<code>ko</code>) que no indica cap regió, <code>lineBreak</code>, <code>punctuationWidth</code>, <code>compressAdjacent</code>, <code>trimLineStart</code> i <code>wordBreak</code> segueixen les convencions coreanes (des de postext 1.139). Si forces <code>'japan'</code> manualment, el text es compondrà a la japonesa, però els textos integrats i els valors per defecte de les notes i de l'índex continuaran seguint la llengua del document.</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>Controla quins signes no poden obrir ni tancar una línia (clreq §6.1.1 i apèndix C.3 de JLReq; en tens el detall a les taules següents). Amb <code>'auto'</code>: <code>'gb'</code> a la Xina continental, <code>'basic'</code> a Taiwan i Hong Kong, i <code>'ja-very-strict'</code> al Japó. Pots triar qualsevol nivell en qualsevol document.</td>
+      <td>Controla quins signes no poden obrir ni tancar una línia (clreq §6.1.1 i apèndix C.3 de JLReq; en tens el detall a les taules següents). Amb <code>'auto'</code>: <code>'gb'</code> a la Xina continental, <code>'basic'</code> a Taiwan, Hong Kong i en coreà (KS X 1026-1), i <code>'ja-very-strict'</code> al Japó. Pots triar qualsevol nivell en qualsevol document.</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>Defineix quant espai ocupen els signes d'amplada completa (consulta <a href="#amplades-de-la-puntuació">Amplades de la puntuació</a>). Amb <code>'auto'</code>: <code>'kaiming'</code> a la Xina continental, i <code>'fullwidth'</code> a Taiwan, Hong Kong i el Japó (al Japó, amb les regles de JLReq per a parelles de signes, finals de línia i punts volats).</td>
+      <td>Defineix quant espai ocupen els signes d'amplada completa (consulta <a href="#amplades-de-la-puntuació">Amplades de la puntuació</a>). Amb <code>'auto'</code>: <code>'kaiming'</code> a la Xina continental, i <code>'fullwidth'</code> a Taiwan, Hong Kong, en coreà i al Japó (al Japó, amb les regles de JLReq per a parelles de signes, finals de línia i punts volats).</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Comprimeix dos signes seguits (<code>。」</code>, <code>》（</code>, <code>：“</code>) cedint el mig quadratí de blanc que queda entre tots dos, perquè la parella ocupi 1,5 quadratins en comptes de 2. Amb <code>'auto'</code>: activat a la Xina continental, Hong Kong i el Japó; desactivat a Taiwan.</td>
+      <td>Comprimeix dos signes seguits (<code>。」</code>, <code>》（</code>, <code>：“</code>) cedint el mig quadratí de blanc que queda entre tots dos, perquè la parella ocupi 1,5 quadratins en comptes de 2. Amb <code>'auto'</code>: activat a la Xina continental, Hong Kong i el Japó; desactivat a Taiwan i en coreà.</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Retalla el mig quadratí sobrer als extrems de línia: els parèntesis i les cometes d'obertura a principi de línia perden el blanc del davant, i els de tancament a final de línia perden el del darrere. Amb <code>'auto'</code>: activat a la Xina continental, Hong Kong i el Japó; desactivat a Taiwan. Al Japó, els signes de tancament conserven el mig quadratí a final de línia i només el cedeixen si la línia necessita aquest espai (consulta <a href="#amplades-de-la-puntuació">Amplades de la puntuació</a>).</td>
+      <td>Retalla el mig quadratí sobrer als extrems de línia: els parèntesis i les cometes d'obertura a principi de línia perden el blanc del davant, i els de tancament a final de línia perden el del darrere. Amb <code>'auto'</code>: activat a la Xina continental, Hong Kong i el Japó; desactivat a Taiwan i en coreà. Al Japó, els signes de tancament conserven el mig quadratí a final de línia i només el cedeixen si la línia necessita aquest espai (consulta <a href="#amplades-de-la-puntuació">Amplades de la puntuació</a>).</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
@@ -123,9 +123,9 @@ interface CjkConfig {
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
-      <td><code>'normal' | 'keep-all'</code></td>
-      <td><code>'normal'</code></td>
-      <td>Controla si es pot tallar una línia entre dos caràcters qualsevol. Amb <code>'keep-all'</code>, el tall només es produeix en un espai (U+0020, U+3000) o al costat de la puntuació on ho permet <code>lineBreak</code> (després de 、。」, abans de 「), mai entre dues lletres (kana, kanji, hangul o llatines). És ideal per al coreà i per al japonès escrit en kana amb espais entre frases (分かち書き), habitual en àlbums il·lustrats i cartilles. Si una frase supera l'amplada de la línia, es talla per dins igual que amb <code>'normal'</code>. La regla s'aplica tant en paràgrafs xinesos o japonesos com en cites breus incrustades dins d'un paràgraf en alfabet llatí (des de postext 1.28; abans, un paràgraf llatí podia partir una citació per qualsevol caràcter). Els estils de paràgraf (<code>wordBreak</code>) i les notes (<code>footnotes.wordBreak</code>) poden definir el seu propi valor. Des de postext 1.16.</td>
+      <td><code>'auto' | 'normal' | 'keep-all'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Controla si es pot tallar una línia entre dos caràcters qualsevol. <code>'auto'</code> equival a <code>'keep-all'</code> en un document coreà (des de postext 1.139) i a <code>'normal'</code> en qualsevol altre; en coreà, <code>'normal'</code> també talla entre síl·labes, el que CSS anomena <code>break-all</code>. Amb <code>'keep-all'</code>, el tall només es produeix en un espai (U+0020, U+3000) o al costat de la puntuació on ho permet <code>lineBreak</code> (després de 、。」, abans de 「), mai entre dues lletres (kana, kanji, hangul o llatines). És ideal per al coreà i per al japonès escrit en kana amb espais entre frases (分かち書き), habitual en àlbums il·lustrats i cartilles. Si una frase supera l'amplada de la línia, es talla per dins igual que amb <code>'normal'</code>. La regla s'aplica tant en paràgrafs xinesos o japonesos com en cites breus incrustades dins d'un paràgraf en alfabet llatí (des de postext 1.28; abans, un paràgraf llatí podia partir una citació per qualsevol caràcter). Els estils de paràgraf (<code>wordBreak</code>) i les notes (<code>footnotes.wordBreak</code>) poden definir el seu propi valor. Des de postext 1.16.</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

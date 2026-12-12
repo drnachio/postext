@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Τυπογραφία Ανατολικής Ασίας',
   description: 'Ρυθμίσεις cjk: κανόνες αλλαγής γραμμής, πλάτη στίξης, διάστημα Han–λατινικών, πλέγμα χαρακτήρων, όρθιοι αριθμοί, ruby και παραδοσιακά σημάδια',
   lang: 'el',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '34 min',
   order: 13,
   parent: 'configuration',
@@ -19,7 +19,7 @@ export const metadata = {
 
 Η στοιχειοθεσία κινεζικών, ιαπωνικών και κορεατικών βιβλίων στηρίζεται σε μια μακρά και απαιτητική τυπογραφική παράδοση — από τους κανόνες αλλαγής γραμμής (*kinsoku*) και τη συμπίεση της στίξης έως το πλέγμα χαρακτήρων, τις αναγνώσεις ruby και τους όρθιους αριθμούς στις κατακόρυφες στήλες. Η ενότητα `cjk` σάς δίνει τον πλήρη έλεγχο όλων αυτών των κανόνων.
 
-Κάθε πεδίο είναι προαιρετικό και η τιμή `'auto'` αντλεί τις κατάλληλες τοπικές συμβάσεις απευθείας από το `locale` του εγγράφου: με `locale: 'zh-Hant'` το κείμενο σελιδοποιείται σύμφωνα με τα πρότυπα της Ταϊβάν, ενώ με `locale: 'ja'` εφαρμόζονται αυτόματα οι κανόνες JLReq της Ιαπωνίας, χωρίς καμία πρόσθετη ρύθμιση. Για αναλυτική παρουσίαση των κανόνων και δύο πλήρη παραδείγματα διαμόρφωσης ανά γλώσσα, δείτε τις σελίδες [Κινεζική σελιδοποίηση](/el/docs/chinese-layout) και [Ιαπωνική σελιδοποίηση](/el/docs/japanese-layout). (Τα πεδία και οι τιμές για τα ιαπωνικά προστέθηκαν στο postext 1.16.)
+Κάθε πεδίο είναι προαιρετικό και η τιμή `'auto'` αντλεί τις κατάλληλες τοπικές συμβάσεις απευθείας από το `locale` του εγγράφου: με `locale: 'zh-Hant'` το κείμενο σελιδοποιείται σύμφωνα με τα πρότυπα της Ταϊβάν, ενώ με `locale: 'ja'` εφαρμόζονται αυτόματα οι κανόνες JLReq της Ιαπωνίας, χωρίς καμία πρόσθετη ρύθμιση, και με `locale: 'ko'` τα κορεατικά στοιχειοθετούνται λέξη προς λέξη, με αλλαγή γραμμής μόνο στα διαστήματα (δείτε [Κορεατικό κείμενο](/el/docs/configuration-language#κορεατικό-κείμενο)). Για αναλυτική παρουσίαση των κανόνων και δύο πλήρη παραδείγματα διαμόρφωσης ανά γλώσσα, δείτε τις σελίδες [Κινεζική σελιδοποίηση](/el/docs/chinese-layout) και [Ιαπωνική σελιδοποίηση](/el/docs/japanese-layout). (Τα πεδία και οι τιμές για τα ιαπωνικά προστέθηκαν στο postext 1.16.)
 
 ```ts
 interface CjkConfig {
@@ -32,7 +32,7 @@ interface CjkConfig {
   hangingPunctuation?: 'auto' | 'none' | 'allow' | 'force';
   spaceAfterQuestion?: 'auto' | boolean;    // One em after ？！ inside a paragraph (Japan).
   paragraphStartBracket?: 'auto' | 'indent' | 'half' | 'flush'; // A bracket opening an indented paragraph.
-  wordBreak?: 'normal' | 'keep-all';        // keep-all: break only at spaces (分かち書き, Korean).
+  wordBreak?: 'auto' | 'normal' | 'keep-all'; // keep-all: break only at spaces (分かち書き; Korean's default).
   titleMinChars?: number;                   // Characters of a book title on either side of a break; default 2.
   circledNumbers?: 'cjk' | 'western';       // ① ② as Chinese characters (default) or Latin letters.
   composeDesignText?: boolean;              // CJK rules in design text; default true.
@@ -75,31 +75,31 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>Επιλέγει τις περιφερειακές τυπογραφικές συμβάσεις κατά τα <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) και <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq) του W3C. Με <code>'auto'</code>, το Postext διαβάζει την περιοχή από το <code>locale</code> (ή από το <code>bodyText.hyphenation.locale</code> αν το <code>locale</code> δεν έχει οριστεί): τα <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> και <code>zh-SG</code> αντιστοιχούν σε <code>'mainland'</code>· τα <code>zh-Hant</code> και <code>zh-TW</code> σε <code>'taiwan'</code>· τα <code>zh-HK</code> και <code>zh-MO</code> σε <code>'hongkong'</code>· το <code>ja</code> και κάθε ετικέτα <code>ja-*</code> σε <code>'japan'</code>· κάθε άλλη γλώσσα σε <code>'mainland'</code>. Η επιλογή αυτή καθορίζει όλες τις προεπιλογές <code>'auto'</code> παρακάτω. Όταν ορίζετε ρητά <code>'japan'</code>, οποιοδήποτε έγγραφο στοιχειοθετείται με τους ιαπωνικούς κανόνες, ενώ τα ενσωματωμένα κείμενα, οι σημειώσεις και οι προεπιλογές του ευρετηρίου συνεχίζουν να ακολουθούν τη γλώσσα του εγγράφου.</td>
+      <td>Επιλέγει τις περιφερειακές τυπογραφικές συμβάσεις κατά τα <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) και <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq) του W3C. Με <code>'auto'</code>, το Postext διαβάζει την περιοχή από το <code>locale</code> (ή από το <code>bodyText.hyphenation.locale</code> αν το <code>locale</code> δεν έχει οριστεί): τα <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> και <code>zh-SG</code> αντιστοιχούν σε <code>'mainland'</code>· τα <code>zh-Hant</code> και <code>zh-TW</code> σε <code>'taiwan'</code>· τα <code>zh-HK</code> και <code>zh-MO</code> σε <code>'hongkong'</code>· το <code>ja</code> και κάθε ετικέτα <code>ja-*</code> σε <code>'japan'</code>· κάθε άλλη γλώσσα σε <code>'mainland'</code>. Η επιλογή αυτή καθορίζει όλες τις προεπιλογές <code>'auto'</code> παρακάτω, εκτός από ένα κορεατικό έγγραφο (<code>ko</code>) που δεν ορίζει περιοχή: εκεί τα <code>lineBreak</code>, <code>punctuationWidth</code>, <code>compressAdjacent</code>, <code>trimLineStart</code> και <code>wordBreak</code> ακολουθούν τις κορεατικές συμβάσεις (από το postext 1.139). Όταν ορίζετε ρητά <code>'japan'</code>, οποιοδήποτε έγγραφο στοιχειοθετείται με τους ιαπωνικούς κανόνες, ενώ τα ενσωματωμένα κείμενα, οι σημειώσεις και οι προεπιλογές του ευρετηρίου συνεχίζουν να ακολουθούν τη γλώσσα του εγγράφου.</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>Ορίζει ποια σημεία στίξης δεν επιτρέπεται να ανοίγουν ή να κλείνουν γραμμή (clreq §6.1.1 και JLReq Παράρτημα C.3· βλ. τους πίνακες παρακάτω). Το <code>'auto'</code> επιλέγει <code>'gb'</code> για την ηπειρωτική Κίνα, <code>'basic'</code> για την Ταϊβάν και το Χονγκ Κονγκ και <code>'ja-very-strict'</code> για την Ιαπωνία. Κάθε επίπεδο μπορεί να επιλεγεί ρητά σε οποιοδήποτε έγγραφο.</td>
+      <td>Ορίζει ποια σημεία στίξης δεν επιτρέπεται να ανοίγουν ή να κλείνουν γραμμή (clreq §6.1.1 και JLReq Παράρτημα C.3· βλ. τους πίνακες παρακάτω). Το <code>'auto'</code> επιλέγει <code>'gb'</code> για την ηπειρωτική Κίνα, <code>'basic'</code> για την Ταϊβάν, το Χονγκ Κονγκ και τα κορεατικά (KS X 1026-1) και <code>'ja-very-strict'</code> για την Ιαπωνία. Κάθε επίπεδο μπορεί να επιλεγεί ρητά σε οποιοδήποτε έγγραφο.</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>Καθορίζει το πλάτος των σημείων στίξης πλήρους πλάτους (δείτε <a href="#πλάτη-στίξης">Πλάτη στίξης</a>). Το <code>'auto'</code> επιλέγει <code>'kaiming'</code> για την ηπειρωτική Κίνα και <code>'fullwidth'</code> για την Ταϊβάν, το Χονγκ Κονγκ και την Ιαπωνία (εφαρμόζοντας στην Ιαπωνία τους κανόνες JLReq για τα ζεύγη, τα τέλη γραμμής και τις μεσαίες τελείες).</td>
+      <td>Καθορίζει το πλάτος των σημείων στίξης πλήρους πλάτους (δείτε <a href="#πλάτη-στίξης">Πλάτη στίξης</a>). Το <code>'auto'</code> επιλέγει <code>'kaiming'</code> για την ηπειρωτική Κίνα και <code>'fullwidth'</code> για την Ταϊβάν, το Χονγκ Κονγκ, τα κορεατικά και την Ιαπωνία (εφαρμόζοντας στην Ιαπωνία τους κανόνες JLReq για τα ζεύγη, τα τέλη γραμμής και τις μεσαίες τελείες).</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Συμπιέζει γειτονικά ζεύγη στίξης (όπως <code>。」</code>, <code>》（</code>, <code>：“</code>), αφαιρώντας το μισό em λευκού χώρου ανάμεσά τους ώστε το ζεύγος να καταλαμβάνει 1,5 em αντί για 2 em. Το <code>'auto'</code> είναι ενεργό για την ηπειρωτική Κίνα, το Χονγκ Κονγκ και την Ιαπωνία, και ανενεργό για την Ταϊβάν.</td>
+      <td>Συμπιέζει γειτονικά ζεύγη στίξης (όπως <code>。」</code>, <code>》（</code>, <code>：“</code>), αφαιρώντας το μισό em λευκού χώρου ανάμεσά τους ώστε το ζεύγος να καταλαμβάνει 1,5 em αντί για 2 em. Το <code>'auto'</code> είναι ενεργό για την ηπειρωτική Κίνα, το Χονγκ Κονγκ και την Ιαπωνία, και ανενεργό για την Ταϊβάν και τα κορεατικά.</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Μια αγκύλη ή ένα εισαγωγικό ανοίγματος στην αρχή της γραμμής αποβάλλει το μισό em κενού που προηγείται, ενώ ένα σημείο κλεισίματος στο τέλος της γραμμής αποβάλλει το μισό em που ακολουθεί. Το <code>'auto'</code> είναι ενεργό για την ηπειρωτική Κίνα, το Χονγκ Κονγκ και την Ιαπωνία, και ανενεργό για την Ταϊβάν. Στην Ιαπωνία, τα σημεία κλεισίματος διατηρούν το τελικό τους μισό em στο τέλος της γραμμής, εκτός αν χρειαστεί ο χώρος για να χωρέσει ένας ακόμη χαρακτήρας (δείτε <a href="#πλάτη-στίξης">Πλάτη στίξης</a>).</td>
+      <td>Μια αγκύλη ή ένα εισαγωγικό ανοίγματος στην αρχή της γραμμής αποβάλλει το μισό em κενού που προηγείται, ενώ ένα σημείο κλεισίματος στο τέλος της γραμμής αποβάλλει το μισό em που ακολουθεί. Το <code>'auto'</code> είναι ενεργό για την ηπειρωτική Κίνα, το Χονγκ Κονγκ και την Ιαπωνία, και ανενεργό για την Ταϊβάν και τα κορεατικά. Στην Ιαπωνία, τα σημεία κλεισίματος διατηρούν το τελικό τους μισό em στο τέλος της γραμμής, εκτός αν χρειαστεί ο χώρος για να χωρέσει ένας ακόμη χαρακτήρας (δείτε <a href="#πλάτη-στίξης">Πλάτη στίξης</a>).</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
@@ -121,9 +121,9 @@ interface CjkConfig {
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
-      <td><code>'normal' | 'keep-all'</code></td>
-      <td><code>'normal'</code></td>
-      <td>Ελέγχει αν μια γραμμή μπορεί να σπάσει ανάμεσα σε δύο χαρακτήρες. Το <code>'keep-all'</code> επιτρέπει αλλαγή γραμμής μόνο σε διαστήματα (U+0020, U+3000) και δίπλα σε στίξη όπου το επιτρέπει το <code>lineBreak</code> (μετά από 、。」, πριν από 「), ποτέ ανάμεσα σε γράμματα (kana, kanji, hangul ή λατινικά) — ιδανικό για kana με διαστήματα ανάμεσα στις φράσεις (分かち書き), όπως σε εικονογραφημένα βιβλία και πρώτα αναγνωστικά, καθώς και για τα κορεατικά. Αν μια φράση ξεπερνά το πλάτος της γραμμής, εφαρμόζεται το <code>'normal'</code>. Ισχύει τόσο σε πλήρεις παραγράφους CJK όσο και σε σύντομα παραθέματα CJK μέσα σε λατινικές παραγράφους (από το postext 1.28· παλαιότερα οι λατινικές παράγραφοι έκοβαν τα παραθέματα οπουδήποτε). Μπορεί να παρακαμφθεί ανά στιλ παραγράφου (<code>wordBreak</code>) ή στις σημειώσεις (<code>footnotes.wordBreak</code>). Από το postext 1.16.</td>
+      <td><code>'auto' | 'normal' | 'keep-all'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Ελέγχει αν μια γραμμή μπορεί να σπάσει ανάμεσα σε δύο χαρακτήρες. Το <code>'auto'</code> γίνεται <code>'keep-all'</code> σε κορεατικό έγγραφο (από το postext 1.139) και <code>'normal'</code> σε κάθε άλλο· στα κορεατικά, το <code>'normal'</code> σπάει και ανάμεσα στις συλλαβές, ό,τι η CSS ονομάζει <code>break-all</code>. Το <code>'keep-all'</code> επιτρέπει αλλαγή γραμμής μόνο σε διαστήματα (U+0020, U+3000) και δίπλα σε στίξη όπου το επιτρέπει το <code>lineBreak</code> (μετά από 、。」, πριν από 「), ποτέ ανάμεσα σε γράμματα (kana, kanji, hangul ή λατινικά) — ιδανικό για kana με διαστήματα ανάμεσα στις φράσεις (分かち書き), όπως σε εικονογραφημένα βιβλία και πρώτα αναγνωστικά, καθώς και για τα κορεατικά. Αν μια φράση ξεπερνά το πλάτος της γραμμής, εφαρμόζεται το <code>'normal'</code>. Ισχύει τόσο σε πλήρεις παραγράφους CJK όσο και σε σύντομα παραθέματα CJK μέσα σε λατινικές παραγράφους (από το postext 1.28· παλαιότερα οι λατινικές παράγραφοι έκοβαν τα παραθέματα οπουδήποτε). Μπορεί να παρακαμφθεί ανά στιλ παραγράφου (<code>wordBreak</code>) ή στις σημειώσεις (<code>footnotes.wordBreak</code>). Από το postext 1.16.</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

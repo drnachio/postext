@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Ostasiatische Typografie',
   description: 'Einstellungen unter cjk: Zeilenumbruchregeln (Kinsoku), Satzzeichenbreiten, Han-Latein-Abstand, Zeichenraster, aufrechte Ziffern im Vertikalsatz, Ruby und traditionelle Auszeichnungen',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '33 min',
   order: 13,
   parent: 'configuration',
@@ -19,7 +19,7 @@ export const metadata = {
 
 Chinesischer, japanischer und koreanischer Buchsatz folgt jeweils eigenen, über Jahrhunderte gewachsenen Regeln – von Umbruchverboten an Zeilenanfang und Zeilenende (Kinsoku) über die Breite und Stauchung von Satzzeichen bis hin zu festen Zeichenrastern, Ruby-Lesehilfen und aufrecht gestellten Ziffern im Vertikalsatz. Unter der Eigenschaft `cjk` steuern Sie all diese Details zentral für Ihr Buch.
 
-Jedes Feld ist optional, und der Standardwert `'auto'` leitet die passenden regionalen Konventionen direkt aus der Dokumentsprache (`locale`) ab: Mit `locale: 'zh-Hant'` greifen automatisch die taiwanischen Umbruch- und Satzzeichenregeln, mit `locale: 'ja'` die japanischen Vorgaben nach JLReq – ganz ohne manuelle Feineinstellung. Die typografischen Hintergründe sowie jeweils zwei vollständige Buchkonfigurationen finden Sie in den Leitfäden [Chinesischer Satz](/de/docs/chinese-layout) und [Japanischer Satz](/de/docs/japanese-layout). (Die japanischen Felder und Werte stehen seit postext 1.16 zur Verfügung.)
+Jedes Feld ist optional, und der Standardwert `'auto'` leitet die passenden regionalen Konventionen direkt aus der Dokumentsprache (`locale`) ab: Mit `locale: 'zh-Hant'` greifen automatisch die taiwanischen Umbruch- und Satzzeichenregeln, mit `locale: 'ja'` die japanischen Vorgaben nach JLReq – ganz ohne manuelle Feineinstellung –, und `locale: 'ko'` setzt Koreanisch Wort für Wort und bricht nur an seinen Leerzeichen um (siehe [Koreanischer Text](/de/docs/configuration-language#koreanischer-text)). Die typografischen Hintergründe sowie jeweils zwei vollständige Buchkonfigurationen finden Sie in den Leitfäden [Chinesischer Satz](/de/docs/chinese-layout) und [Japanischer Satz](/de/docs/japanese-layout). (Die japanischen Felder und Werte stehen seit postext 1.16 zur Verfügung.)
 
 ```ts
 interface CjkConfig {
@@ -32,7 +32,7 @@ interface CjkConfig {
   hangingPunctuation?: 'auto' | 'none' | 'allow' | 'force';
   spaceAfterQuestion?: 'auto' | boolean;    // One em after ？！ inside a paragraph (Japan).
   paragraphStartBracket?: 'auto' | 'indent' | 'half' | 'flush'; // A bracket opening an indented paragraph.
-  wordBreak?: 'normal' | 'keep-all';        // keep-all: break only at spaces (分かち書き, Korean).
+  wordBreak?: 'auto' | 'normal' | 'keep-all'; // keep-all: break only at spaces (分かち書き; Korean's default).
   titleMinChars?: number;                   // Characters of a book title on either side of a break; default 2.
   circledNumbers?: 'cjk' | 'western';       // ① ② as Chinese characters (default) or Latin letters.
   composeDesignText?: boolean;              // CJK rules in design text; default true.
@@ -75,31 +75,31 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>Wählt die regionalen Satzkonventionen gemäß den W3C-Spezifikationen <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) und <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq). Mit <code>'auto'</code> ermittelt Postext die Region aus <code>locale</code> (oder ersatzweise aus <code>bodyText.hyphenation.locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> und <code>zh-SG</code> ergeben <code>'mainland'</code>; <code>zh-Hant</code> und <code>zh-TW</code> ergeben <code>'taiwan'</code>; <code>zh-HK</code> und <code>zh-MO</code> ergeben <code>'hongkong'</code>; <code>ja</code> sowie jedes <code>ja-*</code>-Kürzel ergeben <code>'japan'</code>; alle übrigen Sprachen fallen auf <code>'mainland'</code> zurück. Diese Region bestimmt die Vorgaben aller <code>'auto'</code>-Felder weiter unten. Ein ausdrücklich gesetztes <code>'japan'</code> wendet japanische Satzregeln auf jedes beliebige Dokument an; eingebaute UI-Texte sowie die Vorgaben für Anmerkungen und Register richten sich weiterhin nach der Dokumentsprache.</td>
+      <td>Wählt die regionalen Satzkonventionen gemäß den W3C-Spezifikationen <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) und <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq). Mit <code>'auto'</code> ermittelt Postext die Region aus <code>locale</code> (oder ersatzweise aus <code>bodyText.hyphenation.locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code> und <code>zh-SG</code> ergeben <code>'mainland'</code>; <code>zh-Hant</code> und <code>zh-TW</code> ergeben <code>'taiwan'</code>; <code>zh-HK</code> und <code>zh-MO</code> ergeben <code>'hongkong'</code>; <code>ja</code> sowie jedes <code>ja-*</code>-Kürzel ergeben <code>'japan'</code>; alle übrigen Sprachen fallen auf <code>'mainland'</code> zurück. Diese Region bestimmt die Vorgaben aller <code>'auto'</code>-Felder weiter unten; in einem koreanischen Dokument (<code>ko</code>) ohne angegebene Region folgen <code>lineBreak</code>, <code>punctuationWidth</code>, <code>compressAdjacent</code>, <code>trimLineStart</code> und <code>wordBreak</code> jedoch den koreanischen Konventionen (seit postext 1.139). Ein ausdrücklich gesetztes <code>'japan'</code> wendet japanische Satzregeln auf jedes beliebige Dokument an; eingebaute UI-Texte sowie die Vorgaben für Anmerkungen und Register richten sich weiterhin nach der Dokumentsprache.</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>Legt fest, welche Satzzeichen eine Zeile nicht eröffnen oder beschließen dürfen (clreq §6.1.1 und JLReq Anhang C.3; siehe die Tabellen unten). <code>'auto'</code> wählt <code>'gb'</code> für Festlandchina, <code>'basic'</code> für Taiwan und Hongkong sowie <code>'ja-very-strict'</code> für Japan. Jede Stufe lässt sich unabhängig von der Region frei wählen.</td>
+      <td>Legt fest, welche Satzzeichen eine Zeile nicht eröffnen oder beschließen dürfen (clreq §6.1.1 und JLReq Anhang C.3; siehe die Tabellen unten). <code>'auto'</code> wählt <code>'gb'</code> für Festlandchina, <code>'basic'</code> für Taiwan, Hongkong und Koreanisch (KS X 1026-1) sowie <code>'ja-very-strict'</code> für Japan. Jede Stufe lässt sich unabhängig von der Region frei wählen.</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>Bestimmt die Breite vollbreiter Satzzeichen (siehe <a href="#breite-der-satzzeichen">Breite der Satzzeichen</a>). <code>'auto'</code> wählt <code>'kaiming'</code> für Festlandchina und <code>'fullwidth'</code> für Taiwan, Hongkong und Japan (in Japan einschließlich der JLReq-Regeln für Zeichenpaare, Zeilenenden und Mittelpunkte).</td>
+      <td>Bestimmt die Breite vollbreiter Satzzeichen (siehe <a href="#breite-der-satzzeichen">Breite der Satzzeichen</a>). <code>'auto'</code> wählt <code>'kaiming'</code> für Festlandchina und <code>'fullwidth'</code> für Taiwan, Hongkong, Koreanisch und Japan (in Japan einschließlich der JLReq-Regeln für Zeichenpaare, Zeilenenden und Mittelpunkte).</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Staucht zwei direkt aufeinandertreffende Satzzeichen (etwa <code>。」</code>, <code>》（</code> oder <code>：“</code>), indem das halbe Geviert Leerraum dazwischen entfällt – das Paar belegt dann 1,5 em statt 2 em. <code>'auto'</code> aktiviert diese Regel für Festlandchina, Hongkong und Japan und deaktiviert sie für Taiwan.</td>
+      <td>Staucht zwei direkt aufeinandertreffende Satzzeichen (etwa <code>。」</code>, <code>》（</code> oder <code>：“</code>), indem das halbe Geviert Leerraum dazwischen entfällt – das Paar belegt dann 1,5 em statt 2 em. <code>'auto'</code> aktiviert diese Regel für Festlandchina, Hongkong und Japan und deaktiviert sie für Taiwan und Koreanisch.</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Schneidet bei einer öffnenden Klammer oder einem öffnenden Anführungszeichen am Zeilenanfang das vordere halbe Geviert Leerraum ab und bei einem schließenden Zeichen am Zeilenende das hintere. <code>'auto'</code> ist für Festlandchina, Hongkong und Japan aktiv und für Taiwan deaktiviert. In Japan behält ein schließendes Zeichen sein hinteres halbes Geviert am Zeilenende, sofern die Zeile nicht ein weiteres Zeichen einholen muss (siehe <a href="#breite-der-satzzeichen">Breite der Satzzeichen</a>).</td>
+      <td>Schneidet bei einer öffnenden Klammer oder einem öffnenden Anführungszeichen am Zeilenanfang das vordere halbe Geviert Leerraum ab und bei einem schließenden Zeichen am Zeilenende das hintere. <code>'auto'</code> ist für Festlandchina, Hongkong und Japan aktiv und für Taiwan und Koreanisch deaktiviert. In Japan behält ein schließendes Zeichen sein hinteres halbes Geviert am Zeilenende, sofern die Zeile nicht ein weiteres Zeichen einholen muss (siehe <a href="#breite-der-satzzeichen">Breite der Satzzeichen</a>).</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
@@ -121,9 +121,9 @@ interface CjkConfig {
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
-      <td><code>'normal' | 'keep-all'</code></td>
-      <td><code>'normal'</code></td>
-      <td>Steuert, ob Zeilen zwischen benachbarten Schriftzeichen umbrechen dürfen. <code>'keep-all'</code> erlaubt Umbrüche ausschließlich an Leerzeichen (U+0020, U+3000) sowie an Satzzeichen, wo <code>lineBreak</code> sie zulässt (nach 、。」, vor 「) – niemals mitten zwischen Kana, Kanji, Hangul oder lateinischen Buchstaben. Ideal für mit Leerzeichen gegliederte Kana-Texte (分かち書き) wie in Erstlese- oder Bilderbüchern sowie für koreanische Prosa. Ist eine Wortgruppe breiter als die Zeile, greift als Ausweichregel der Umbruch von <code>'normal'</code>. Die Einstellung wirkt sowohl in CJK-Absätzen als auch bei kurzen CJK-Zitaten innerhalb lateinischer Absätze (seit postext 1.28; zuvor brachen lateinische Absätze solche Zitate an jeder beliebigen Stelle um). Einzelne Absatzformate (<code>wordBreak</code>) und Fußnoten (<code>footnotes.wordBreak</code>) können sie überschreiben. Seit postext 1.16.</td>
+      <td><code>'auto' | 'normal' | 'keep-all'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Steuert, ob Zeilen zwischen benachbarten Schriftzeichen umbrechen dürfen. <code>'auto'</code> ergibt in einem koreanischen Dokument <code>'keep-all'</code> (seit postext 1.139) und in jedem anderen <code>'normal'</code>; im Koreanischen bricht <code>'normal'</code> auch zwischen Silben um, was CSS <code>break-all</code> nennt. <code>'keep-all'</code> erlaubt Umbrüche ausschließlich an Leerzeichen (U+0020, U+3000) sowie an Satzzeichen, wo <code>lineBreak</code> sie zulässt (nach 、。」, vor 「) – niemals mitten zwischen Kana, Kanji, Hangul oder lateinischen Buchstaben. Ideal für mit Leerzeichen gegliederte Kana-Texte (分かち書き) wie in Erstlese- oder Bilderbüchern sowie für koreanische Prosa. Ist eine Wortgruppe breiter als die Zeile, greift als Ausweichregel der Umbruch von <code>'normal'</code>. Die Einstellung wirkt sowohl in CJK-Absätzen als auch bei kurzen CJK-Zitaten innerhalb lateinischer Absätze (seit postext 1.28; zuvor brachen lateinische Absätze solche Zitate an jeder beliebigen Stelle um). Einzelne Absatzformate (<code>wordBreak</code>) und Fußnoten (<code>footnotes.wordBreak</code>) können sie überschreiben. Seit postext 1.16.</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

@@ -139,7 +139,8 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
     }
     if (w.kind === 'math') {
       // A formula a screen reader will not get whole, or speech in a
-      // language the speech engine lacks (#1959).
+      // language the speech engine lacks (#1959) or where it could not
+      // start (#1979).
       const { sourceStart, sourceEnd, ...rest } = w;
       out.push({
         id: `layout-math-${w.problem}-${w.name ?? ''}-${i}`,

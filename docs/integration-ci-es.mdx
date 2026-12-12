@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Integración continua',
   description: 'Compilar libros en CI: las imágenes de contenedor oficiales (ghcr.io/drnachio/postext, -fonts, -verapdf), la acción de GitHub con anotaciones en las líneas del Markdown y vistas previas de página en las pull requests, --report-format github|sarif|gitlab|junit, postext diff para comparar página a página, ediciones en una matriz, publicación en Pages y en releases, GitLab CI y otros runners, compilaciones reproducibles con SOURCE_DATE_EPOCH y la cadena de suministro (sumas de comprobación, SBOM, procedencia y firmas).',
   lang: 'es',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '12 min',
   order: 72,
   parent: 'integration',
@@ -63,7 +63,7 @@ El primer paso maqueta el libro y ejecuta [`postext check`](/es/docs/command-lin
     <tr><th>Entrada</th><th>Valor por defecto</th><th>Qué hace</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>La versión de postext que se ejecuta (<code>1.125.0</code>). Fíjala: un motor más reciente puede componer una línea de otra manera.</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>La versión de postext que se ejecuta (<code>1.139.0</code>). Con <code>latest</code> se ejecuta la versión con la que se nombra la acción (<code>@v1.139.0</code>, o la que señala <code>@v1</code>); en una rama o un commit, la más reciente.</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>Una carpeta, un archivo <code>.postext</code> o archivos Markdown.</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> o <code>idml</code>.</td></tr>
     <tr><td><code>args</code></td><td></td><td>Más argumentos: <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
@@ -80,6 +80,28 @@ El primer paso maqueta el libro y ejecuta [`postext check`](/es/docs/command-lin
 Sus salidas son `report` (la ruta del informe JSON), `pages`, `warnings`, `errors`, `outputs` (los archivos escritos, uno por línea) y `changed-pages`, para los pasos siguientes.
 
 El binario procede de la GitHub Release de esa versión y se comprueba contra su `SHA256SUMS` antes de ejecutarse. `SOURCE_DATE_EPOCH` toma la fecha del commit, de modo que el PDF y el EPUB de un commit tienen los mismos bytes en cada ejecución (consulta [Compilaciones reproducibles](#compilaciones-reproducibles)).
+
+### `@v1` o una versión fijada
+
+`drnachio/postext@v1` es una etiqueta que se mueve: cada versión la lleva, junto con `v1.139`, a su commit, así que un workflow que la nombra ejecuta la versión 1.x más reciente sin tocarlo. Un workflow fijado nombra una versión, y la acción ejecuta el binario de esa versión.
+
+```yaml
+- uses: drnachio/postext@v1.139.0   # postext 1.139.0, hasta que cambie la versión fijada
+- uses: drnachio/postext@v1          # la versión 1.x más reciente
+```
+
+Con la versión fijada, las páginas solo cambian cuando cambia ella. Dependabot abre una pull request por cada versión nueva, y su comentario de páginas muestra lo que el motor nuevo compone de otra manera:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+```
+
+`@v1` conviene a un libro que debe seguir al motor; la versión fijada, a un libro cuyas páginas no deben moverse sin aviso. La acción figura en GitHub Marketplace como Postext. Las etiquetas móviles llegaron con postext 1.139.
 
 Una pull request que llega desde un fork se ejecuta con un token de solo lectura: las anotaciones y los artefactos siguen funcionando, el comentario no, y el paso que lo publica no hace fallar el trabajo.
 
@@ -198,7 +220,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-El Sandbox escribe estos archivos para un libro: **Exportar flujo de CI…**, en el menú del libro del panel Libros, elige el sistema de CI, los archivos de salida, las ediciones, las vistas previas y dónde publicar, y descarga el flujo de trabajo, o bien un repositorio inicial con el libro desempaquetado, el flujo de trabajo y un README.
+El Sandbox escribe estos archivos para un libro: **Exportar flujo de CI…**, en el menú del libro del panel Libros, elige el sistema de CI, los archivos de salida, las ediciones, las vistas previas y dónde publicar, y descarga el flujo de trabajo, o bien un repositorio inicial con el libro desempaquetado, el flujo de trabajo y un README. Para GitHub pregunta también cómo nombra el workflow a la acción: fijada a la versión del propio Sandbox (por defecto) o `@v1`.
 
 ## GitLab CI y otros runners
 

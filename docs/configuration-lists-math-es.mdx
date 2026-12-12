@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Listas y matemáticas',
   description: 'Cómo diseñar listas con viñetas, listas de tareas y listas numeradas —con sus marcas, sangrías y niveles de anidamiento—, y cómo configurar el tamaño, color, numeración y carga de fórmulas matemáticas.',
   lang: 'es',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '19 min',
   order: 11,
   parent: 'configuration',
@@ -667,7 +667,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-En el navegador, las reglas de cada idioma se leen del CDN de esm.sh.
+En el navegador, las reglas de cada idioma se leen del CDN de esm.sh, tanto en la página como en un web worker. Un worker no tiene DOM con el que el motor analice el MathML, así que Postext le presta un analizador XML y un motor XPath mientras carga (`@xmldom/xmldom` y `wicked-good-xpath`): un PDF o un EPUB escrito en un worker, como los escribe el Sandbox, también nombra sus fórmulas por voz. Para servir las reglas desde tu propio sitio, define `globalThis.SREfeature = { json: 'https://example.com/mathmaps' }` antes de la primera fórmula. Donde el motor no puede arrancar (sus reglas no cargan, sin conexión o tras una política que bloquea la dirección), las fórmulas conservan su TeX, `mathSpeechError()` dice por qué y los avisos de contenido informan de `speechFallback`.
 
 Los avisos de contenido señalan las fórmulas que un lector no recibirá enteras, una vez por cada TeX: `macroUnknown` (un comando que no conocen ni MathJax ni `math.macros`, impreso en rojo), `mathmlUnsupported` (MathML fuera de MathML Core, como `\enclose`, que algunos sistemas de lectura omiten) y `speechUnavailable` (texto alternativo hablado pedido en un idioma que el motor no lee).
 

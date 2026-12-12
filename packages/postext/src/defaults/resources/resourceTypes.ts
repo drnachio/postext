@@ -171,6 +171,15 @@ const BUILTIN_TYPE_STRINGS: Record<string, { figure: ResourceTypeStrings; table:
     example: { name: '譜例', namePlural: '譜例', shortLabel: '譜例', captionPrefix: '譜例' },
     numberingTemplate: '{h1}-{n}',
   },
+  // Korean books name them 그림 and 표 and number them by chapter with a
+  // hyphen (그림 1-1, 표 2-3), as Chinese and Japanese books do (#2013).
+  ko: {
+    figure: { name: '그림', namePlural: '그림', shortLabel: '그림', captionPrefix: '그림' },
+    table: { name: '표', namePlural: '표', shortLabel: '표', captionPrefix: '표' },
+    video: { name: '동영상', namePlural: '동영상', shortLabel: '동영상', captionPrefix: '동영상' },
+    example: { name: '악보 예', namePlural: '악보 예', shortLabel: '악보 예', captionPrefix: '악보 예' },
+    numberingTemplate: '{h1}-{n}',
+  },
   // Arabic numbers by chapter with a hyphen too (شكل ٢-٣, «الجدول ١-٢»):
   // a full stop between two Arabic-Indic digits reads as the decimal
   // separator ٫ at a glance.

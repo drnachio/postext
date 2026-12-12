@@ -535,7 +535,7 @@ export type WarningPayload =
   /** A formula a screen reader or reading system will not get whole, or
    *  spoken alt text in a language the speech engine lacks (#1959): the
    *  macro name, the MathML elements or the locale, and the formula's TeX. */
-  | { kind: 'math'; problem: 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable'; name?: string; text?: string }
+  | { kind: 'math'; problem: 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable' | 'speechFallback'; name?: string; text?: string }
   /** Conditional content and variables (#1960): the axis, value, variant
    *  or variable at fault, and the condition as written. */
   | { kind: 'condition'; problem: 'unknownAxis' | 'unknownValue' | 'unknownVariant' | 'variableUndefined' | 'variableNoValue' | 'strayOtherwise' | 'neverShown' | 'refToExcluded'; axis?: string; value?: string; name?: string; text?: string }

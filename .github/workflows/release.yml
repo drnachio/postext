@@ -641,6 +641,58 @@ jobs:
             git -C "$dir" push
           done
 
+  # The action's moving tags (#1999). `uses: drnachio/postext@v1` names the
+  # major tag, which this job moves (force-pushes) to the commit of each new
+  # release, with `v1.Y` beside it: workflows on @v1 get every 1.x release
+  # without an edit, and the pinned @v1.Y.Z keeps working for Dependabot. Only
+  # once the GitHub Release has its executables (cli-release), since the action
+  # downloads them; a re-run of an older release never moves a tag back.
+  # Lightweight tags; the release's own vX.Y.Z tag stays as it was.
+  action-tags:
+    name: Move the action's v1 tags
+    needs: [release, cli-release]
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          sparse-checkout: action.yml
+      - name: Move v<major> and v<major>.<minor>
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          major="v${VERSION%%.*}"
+          minor="v$(cut -d. -f1-2 <<< "$VERSION")"
+          sha=$(git rev-parse HEAD)
+          # The newest vX.Y.Z on the remote that a moving tag covers
+          newest() { git ls-remote --tags --refs origin "refs/tags/$1.*" | sed 's|.*refs/tags/v||' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1; }
+          refs=()
+          for tag in "$major" "$minor"; do
+            top=$(newest "$tag")
+            if [ -n "$top" ] && [ "$(printf '%s\n%s\n' "$top" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
+              echo "::notice::$tag stays on v$top, newer than v$VERSION"
+              continue
+            fi
+            git tag -f "$tag" "$sha"
+            refs+=("refs/tags/$tag")
+          done
+          if [ "${#refs[@]}" -gt 0 ]; then
+            git push -f origin "${refs[@]}"
+            echo "::notice::${refs[*]#refs/tags/} → v$VERSION ($sha)"
+          fi
+
+  # `uses: drnachio/postext@v1` on a small book, after the tags moved: it has
+  # to run the release just published (.github/workflows/action-v1.yml).
+  action-v1:
+    name: The action at v1
+    needs: [release, action-tags]
+    uses: ./.github/workflows/action-v1.yml
+    with:
+      expect: ${{ needs.release.outputs.version }}
+
   # The libraries on JSR (#1417), from the commit the release tagged, so that
   # their provenance names it. After npm and never fails the release.
   jsr:

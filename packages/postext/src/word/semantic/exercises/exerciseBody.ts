@@ -369,6 +369,7 @@ const GRID_NOTE: Record<string, string> = {
   pt: 'A grade está no PDF.',
   zh: '方格见 PDF。',
   ja: 'マス目は PDF にあります。',
+  ko: '격자는 PDF에 있습니다.',
   ar: 'الشبكة في ملف PDF.',
   ...LATIN_GRID_NOTE,
 };

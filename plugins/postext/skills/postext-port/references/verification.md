@@ -775,6 +775,10 @@ request.
      with: { book: book/, command: build, args: --pdf out/book.pdf, previews: none }
    ```
 
+   The action runs the release it is named by. Keep the pin for a port
+   (Dependabot's `github-actions` updates raise it, and the pull request
+   shows the pages a new engine moves); `@v1` follows every 1.x release
+   with no edit, for a book that should take the newest engine (1.139+).
    The check step annotates findings on the Markdown lines and, on a pull
    request, posts the pages that changed (`postext diff` against the base).
    GitLab and other runners use `ghcr.io/drnachio/postext:<version>-fonts`

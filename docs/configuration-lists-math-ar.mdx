@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'القوائم والصيغ الرياضية',
   description: 'تخصيص القوائم المرقّمة وغير المرقّمة وقوائم المهام في Postext، من العلامات والإزاحات والتداخل حتى تنضيد الصيغ الرياضية وضبط حجمها ولونها وترقيمها',
   lang: 'ar',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '18 دقيقة',
   order: 11,
   parent: 'configuration',
@@ -660,7 +660,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-في المتصفح تُقرأ قواعد كل لغة من شبكة esm.sh لتوزيع المحتوى (CDN).
+في المتصفح تُقرأ قواعد كل لغة من شبكة esm.sh لتوزيع المحتوى (CDN)، في الصفحة وفي عامل الويب (web worker) على السواء. ولا يملك العامل DOM يحلّل به المحرّك MathML، فيُعيره Postext محلّل XML ومحرّك XPath ما دام يُحمَّل (`@xmldom/xmldom` و`wicked-good-xpath`)، فتُسمّى بالنطق أيضًا صيغ ملف PDF أو EPUB يُكتب في عامل، كما يكتبهما Sandbox. ولتقديم القواعد من موقعك، اضبط `globalThis.SREfeature = { json: 'https://example.com/mathmaps' }` قبل أول صيغة. وحيث يتعذّر تشغيل المحرّك (لا تُحمَّل قواعده، دون اتصال أو خلف سياسة تحجب العنوان)، تحتفظ الصيغ بنص TeX، وتذكر `mathSpeechError()` السبب، وتُبلغ تحذيرات المحتوى عن `speechFallback`.
 
 تُبلغ تحذيرات المحتوى عن الصيغ التي لن تصل إلى القارئ كاملة، مرةً واحدة لكل شيفرة TeX: `macroUnknown` (أمر لا يعرفه MathJax ولا `math.macros`، ويُطبع باللون الأحمر)، و`mathmlUnsupported` (شيفرة MathML خارج MathML Core، مثل `\enclose`، تتخطاها بعض أنظمة القراءة)، و`speechUnavailable` (نص بديل منطوق مطلوب بلغة لا ينطقها المحرّك).
 

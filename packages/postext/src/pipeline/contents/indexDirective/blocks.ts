@@ -21,6 +21,21 @@ interface EntryGroup {
 
 const LATIN_INITIALS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
+/** The heads of a Korean index (#2013): the initial consonant of the
+ *  entry's first syllable, a tense one under its plain one (까 under ㄱ),
+ *  in 가나다 order. */
+const HANGUL_HEADS = ['ㄱ', 'ㄱ', 'ㄴ', 'ㄷ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅂ', 'ㅅ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+const HANGUL_ORDER = [...new Set(HANGUL_HEADS)];
+
+/** The head of a Hangul syllable, with its place among the heads; undefined
+ *  for any other character. */
+function hangulHead(ch: string): { label: string; order: number } | undefined {
+  const cp = ch.codePointAt(0) ?? 0;
+  if (cp < 0xac00 || cp > 0xd7a3) return undefined;
+  const label = HANGUL_HEADS[Math.floor((cp - 0xac00) / 588)]!;
+  return { label, order: HANGUL_ORDER.indexOf(label) };
+}
+
 function groupOf(
   sortKey: string,
   locale: string,
@@ -35,6 +50,10 @@ function groupOf(
   const han = /\p{sc=Han}/u.test(first);
   if (han || /\p{L}/u.test(first)) {
     if (grouping === 'none') return { rank: 2, label: '' };
+    // Hangul files under its initial consonant, ahead of the Latin
+    // letters, as Korean indexes set them (가나다 then ABC).
+    const hangul = hangulHead(first);
+    if (hangul) return { rank: 2, label: hangul.label, order: hangul.order - HANGUL_ORDER.length };
     if (han && grouping === 'pinyin') {
       const initial = pinyinInitial(base, first);
       if (initial) return { rank: 2, label: initial, order: LATIN_INITIALS.indexOf(initial) };

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Непрерывная интеграция',
   description: 'Сборка книг в CI: официальные образы контейнеров (ghcr.io/drnachio/postext, -fonts, -verapdf), GitHub Action с аннотациями на строках Markdown и превью страниц в pull request, --report-format github|sarif|gitlab|junit, postext diff для сравнения по страницам, издания в матрице, публикация в Pages и релизы, GitLab CI и другие раннеры, воспроизводимые сборки с SOURCE_DATE_EPOCH и цепочка поставок (контрольные суммы, SBOM, происхождение сборки, подписи).',
   lang: 'ru',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '12 мин',
   order: 72,
   parent: 'integration',
@@ -63,7 +63,7 @@ jobs:
     <tr><th>Вход</th><th>По умолчанию</th><th>Что делает</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>Релиз postext, который нужно запустить (<code>1.125.0</code>). Закрепляйте версию: более новый движок может сверстать строку иначе.</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>Релиз postext, который нужно запустить (<code>1.139.0</code>). <code>latest</code> запускает релиз, которым названо действие (<code>@v1.139.0</code> или тот, на который указывает <code>@v1</code>); на ветке или коммите — самый новый.</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>Папка, файл <code>.postext</code> или файлы Markdown.</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> или <code>idml</code>.</td></tr>
     <tr><td><code>args</code></td><td></td><td>Дополнительные аргументы: <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
@@ -80,6 +80,28 @@ jobs:
 Для последующих шагов у action есть выходы `report` (путь к отчёту JSON), `pages`, `warnings`, `errors`, `outputs` (записанные файлы, по одному на строку) и `changed-pages`.
 
 Исполняемый файл берётся из GitHub Release этой версии и перед запуском сверяется с её `SHA256SUMS`. `SOURCE_DATE_EPOCH` получает дату коммита, поэтому PDF и EPUB одного коммита при каждом запуске состоят из одних и тех же байтов (см. [Воспроизводимые сборки](#воспроизводимые-сборки)).
+
+### `@v1` или закреплённый релиз
+
+`drnachio/postext@v1` — тег, который переезжает: каждый релиз переносит его, а рядом и `v1.139`, на свой коммит, так что workflow с этим тегом без правок запускает самый новый релиз 1.x. Закреплённый workflow называет один релиз, и действие запускает исполняемый файл этого релиза.
+
+```yaml
+- uses: drnachio/postext@v1.139.0   # postext 1.139.0, пока закрепление не изменится
+- uses: drnachio/postext@v1          # самый новый релиз 1.x
+```
+
+С закреплением страницы меняются только вместе с ним. Dependabot открывает pull request на каждый новый релиз, и его комментарий о страницах показывает, что новый движок верстает иначе:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+```
+
+`@v1` подходит книге, которая должна следовать за движком; закрепление — книге, чьи страницы не должны сдвигаться без предупреждения. В GitHub Marketplace действие значится как Postext. Переезжающие теги появились в postext 1.139.
 
 Pull request из форка выполняется с токеном только для чтения: аннотации и артефакты работают, комментарий — нет, но шаг, который его публикует, задание не проваливает.
 
@@ -198,7 +220,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-Sandbox пишет эти файлы для книги сам: пункт **Экспорт сценария CI…** в меню книги на панели «Книги» позволяет выбрать систему CI, выходные форматы, издания, превью и место публикации и скачивает рабочий процесс или стартовый репозиторий с распакованной книгой, рабочим процессом и README.
+Sandbox пишет эти файлы для книги сам: пункт **Экспорт сценария CI…** в меню книги на панели «Книги» позволяет выбрать систему CI, выходные форматы, издания, превью и место публикации и скачивает рабочий процесс или стартовый репозиторий с распакованной книгой, рабочим процессом и README. Для GitHub он также спрашивает, как workflow называет действие: с закреплением на релизе самого Sandbox (по умолчанию) или `@v1`.
 
 ## GitLab CI и другие раннеры
 

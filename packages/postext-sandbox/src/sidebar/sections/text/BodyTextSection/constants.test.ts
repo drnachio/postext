@@ -19,10 +19,10 @@ describe('localeOptionsFor', () => {
 });
 
 describe('documentLocaleOptionsFor', () => {
-  it('offers the hyphenation languages, Greek in both systems, the Cyrillic ones, Chinese in both scripts, Japanese and Arabic', () => {
+  it('offers the hyphenation languages, Greek in both systems, the Cyrillic ones, Chinese in both scripts, Japanese, Korean and Arabic', () => {
     expect(DOCUMENT_LOCALE_OPTIONS.map((o) => o.value)).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl',
-      'en-GB', 'pl', 'cs', 'sk', 'hu', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'lv', 'hr', 'sl', 'sr-Latn', 'ro', 'tr', 'cy', 'ga', 'eu', 'gl', 'af', 'la', 'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ar', 'ar-EG', 'ar-MA']);
-    expect(DOCUMENT_LOCALE_OPTIONS.slice(47, 51).map((o) => o.label)).toEqual(['中文（简体）', '中文（繁體）', '中文（香港）', '日本語']);
+      'en-GB', 'pl', 'cs', 'sk', 'hu', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'lv', 'hr', 'sl', 'sr-Latn', 'ro', 'tr', 'cy', 'ga', 'eu', 'gl', 'af', 'la', 'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ko', 'ar', 'ar-EG', 'ar-MA']);
+    expect(DOCUMENT_LOCALE_OPTIONS.slice(47, 52).map((o) => o.label)).toEqual(['中文（简体）', '中文（繁體）', '中文（香港）', '日本語', '한국어']);
     expect(DOCUMENT_LOCALE_OPTIONS.slice(-3).map((o) => o.label)).toEqual(['العربية', 'العربية (مصر)', 'العربية (المغرب)']);
     expect(documentLocaleOptionsFor('ar-MA')).toBe(DOCUMENT_LOCALE_OPTIONS);
     expect(documentLocaleOptionsFor('zh-Hant')).toBe(DOCUMENT_LOCALE_OPTIONS);

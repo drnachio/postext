@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'تنضيد نصوص شرق آسيا',
   description: 'مرجع إعدادات cjk لتنضيد النصوص الصينية واليابانية والكورية في Postext: الأعراف الإقليمية، وكسر الأسطر، وعروض علامات الترقيم، والمسافات، وشبكة الحروف، وقراءات الروبي، وحواشي الواريتشو، وعلامات التوكيد والكانبون',
   lang: 'ar',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '35 دقيقة',
   order: 13,
   parent: 'configuration',
@@ -19,7 +19,7 @@ export const metadata = {
 
 تتحكم الخاصية `cjk` في سائر تفاصيل تنضيد النصوص الصينية واليابانية والكورية: الأعراف الإقليمية المعتمدة، ومواضع كسر الأسطر المسموح بها والمحظورة، وعروض علامات الترقيم وتعليقها عند الحواف، والمسافة الفاصلة بين حروف الهان (Han) والحروف اللاتينية، وشبكة الحروف في مساحة النص، إضافةً إلى إخراج علامات التوكيد والخطوط الجانبية وقراءات الروبي (ruby) وحواشي الواريتشو (warichu) وعلامات الكانبون.
 
-جميع الحقول في `cjk` اختيارية تمامًا. فعندما تترك أي حقل على قيمته الافتراضية `'auto'`، يستمدّ المحرّك سلوكه مباشرةً من لغة المستند (`locale`): فالكتاب المضبوط على `locale: 'zh-Hant'` يتبع أعراف تايوان في كسر الأسطر وعلامات الترقيم، والكتاب المضبوط على `locale: 'ja'` يتبع الأعراف اليابانية تلقائيًا دون الحاجة إلى أي تهيئة إضافية. وللاطلاع على القواعد الطباعية الكامنة وراء هذه الخيارات مع مثالين كاملين لكل لغة، راجع دليلَي [الإخراج الصيني](/ar/docs/chinese-layout) و[الإخراج الياباني](/ar/docs/japanese-layout). تتوفر الحقول والقيم الخاصة باليابانية منذ postext 1.16.
+جميع الحقول في `cjk` اختيارية تمامًا. فعندما تترك أي حقل على قيمته الافتراضية `'auto'`، يستمدّ المحرّك سلوكه مباشرةً من لغة المستند (`locale`): فالكتاب المضبوط على `locale: 'zh-Hant'` يتبع أعراف تايوان في كسر الأسطر وعلامات الترقيم، والكتاب المضبوط على `locale: 'ja'` يتبع الأعراف اليابانية تلقائيًا دون الحاجة إلى أي تهيئة إضافية، والكتاب المضبوط على `locale: 'ko'` يُنضَّد كلمةً كلمة ولا تُكسَر أسطره إلا عند المسافات (انظر [النص الكوري](/ar/docs/configuration-language#النص-الكوري)). وللاطلاع على القواعد الطباعية الكامنة وراء هذه الخيارات مع مثالين كاملين لكل لغة، راجع دليلَي [الإخراج الصيني](/ar/docs/chinese-layout) و[الإخراج الياباني](/ar/docs/japanese-layout). تتوفر الحقول والقيم الخاصة باليابانية منذ postext 1.16.
 
 ```ts
 interface CjkConfig {
@@ -32,7 +32,7 @@ interface CjkConfig {
   hangingPunctuation?: 'auto' | 'none' | 'allow' | 'force';
   spaceAfterQuestion?: 'auto' | boolean;    // One em after ？！ inside a paragraph (Japan).
   paragraphStartBracket?: 'auto' | 'indent' | 'half' | 'flush'; // A bracket opening an indented paragraph.
-  wordBreak?: 'normal' | 'keep-all';        // keep-all: break only at spaces (分かち書き, Korean).
+  wordBreak?: 'auto' | 'normal' | 'keep-all'; // keep-all: break only at spaces (分かち書き; Korean's default).
   titleMinChars?: number;                   // Characters of a book title on either side of a break; default 2.
   circledNumbers?: 'cjk' | 'western';       // ① ② as Chinese characters (default) or Latin letters.
   composeDesignText?: boolean;              // CJK rules in design text; default true.
@@ -75,31 +75,31 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>الأعراف الطباعية الإقليمية وفق المناطق المعرَّفة في وثيقة W3C <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq). تستنتج <code>'auto'</code> المنطقة من <code>locale</code> (أو من <code>bodyText.hyphenation.locale</code> عند غيابه): فتُعطى <code>zh</code> و<code>zh-Hans</code> و<code>zh-CN</code> و<code>zh-SG</code> القيمة <code>'mainland'</code>؛ و<code>zh-Hant</code> و<code>zh-TW</code> القيمة <code>'taiwan'</code>؛ و<code>zh-HK</code> و<code>zh-MO</code> القيمة <code>'hongkong'</code>؛ و<code>ja</code> وسائر وسوم <code>ja-*</code> القيمة <code>'japan'</code> وفق وثيقة <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq)؛ بينما تعود أي لغة أخرى إلى <code>'mainland'</code>. تحدّد المنطقة القيم التلقائية لكل حقل مضبوط على <code>'auto'</code> أدناه. وعند ضبط <code>'japan'</code> يدويًا يُنضَّد أي مستند بالطريقة اليابانية، لكن التسميات المدمجة وقيم الحواشي والفهرس تبقى مرتبطة بلغة المستند.</td>
+      <td>الأعراف الطباعية الإقليمية وفق المناطق المعرَّفة في وثيقة W3C <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq). تستنتج <code>'auto'</code> المنطقة من <code>locale</code> (أو من <code>bodyText.hyphenation.locale</code> عند غيابه): فتُعطى <code>zh</code> و<code>zh-Hans</code> و<code>zh-CN</code> و<code>zh-SG</code> القيمة <code>'mainland'</code>؛ و<code>zh-Hant</code> و<code>zh-TW</code> القيمة <code>'taiwan'</code>؛ و<code>zh-HK</code> و<code>zh-MO</code> القيمة <code>'hongkong'</code>؛ و<code>ja</code> وسائر وسوم <code>ja-*</code> القيمة <code>'japan'</code> وفق وثيقة <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq)؛ بينما تعود أي لغة أخرى إلى <code>'mainland'</code>. تحدّد المنطقة القيم التلقائية لكل حقل مضبوط على <code>'auto'</code> أدناه، إلا في المستند الكوري (<code>ko</code>) الذي لا يحدّد منطقة: فهناك تتبع <code>lineBreak</code> و<code>punctuationWidth</code> و<code>compressAdjacent</code> و<code>trimLineStart</code> و<code>wordBreak</code> الأعراف الكورية (منذ postext 1.139). وعند ضبط <code>'japan'</code> يدويًا يُنضَّد أي مستند بالطريقة اليابانية، لكن التسميات المدمجة وقيم الحواشي والفهرس تبقى مرتبطة بلغة المستند.</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>قواعد حظر العلامات في بداية السطر أو نهايته (clreq §6.1.1 والملحق C.3 من JLReq؛ انظر الجدولين أدناه). تعطي <code>'auto'</code> المستوى <code>'gb'</code> للبر الرئيسي، و<code>'basic'</code> لتايوان وهونغ كونغ، و<code>'ja-very-strict'</code> لليابان؛ ويمكن اختيار أي مستوى صراحةً في أي مستند.</td>
+      <td>قواعد حظر العلامات في بداية السطر أو نهايته (clreq §6.1.1 والملحق C.3 من JLReq؛ انظر الجدولين أدناه). تعطي <code>'auto'</code> المستوى <code>'gb'</code> للبر الرئيسي، و<code>'basic'</code> لتايوان وهونغ كونغ والكورية (KS X 1026-1)، و<code>'ja-very-strict'</code> لليابان؛ ويمكن اختيار أي مستوى صراحةً في أي مستند.</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>عرض علامات الترقيم كاملة العرض (انظر <a href="#عروض-علامات-الترقيم">عروض علامات الترقيم</a>). تعطي <code>'auto'</code> الأسلوب <code>'kaiming'</code> للبر الرئيسي، و<code>'fullwidth'</code> لتايوان وهونغ كونغ واليابان (مع تطبيق قواعد JLReq في اليابان للأزواج ونهايات الأسطر والنقاط الوسطى).</td>
+      <td>عرض علامات الترقيم كاملة العرض (انظر <a href="#عروض-علامات-الترقيم">عروض علامات الترقيم</a>). تعطي <code>'auto'</code> الأسلوب <code>'kaiming'</code> للبر الرئيسي، و<code>'fullwidth'</code> لتايوان وهونغ كونغ والكورية واليابان (مع تطبيق قواعد JLReq في اليابان للأزواج ونهايات الأسطر والنقاط الوسطى).</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>يُقلّص نصف em من البياض الفاصل بين علامتي ترقيم متجاورتين (مثل <code>。」</code>، <code>》（</code>، <code>：“</code>) ليشغل الزوج 1.5 em بدلًا من 2 em. مع <code>'auto'</code>: مفعّل في البر الرئيسي وهونغ كونغ واليابان، ومعطّل في تايوان.</td>
+      <td>يُقلّص نصف em من البياض الفاصل بين علامتي ترقيم متجاورتين (مثل <code>。」</code>، <code>》（</code>، <code>：“</code>) ليشغل الزوج 1.5 em بدلًا من 2 em. مع <code>'auto'</code>: مفعّل في البر الرئيسي وهونغ كونغ واليابان، ومعطّل في تايوان وفي الكورية.</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>يُسقط نصف em السابق للقوس أو علامة الاقتباس الافتتاحية في مطلع السطر، ونصف em اللاحق للعلامة الختامية في نهايته. مع <code>'auto'</code>: مفعّل في البر الرئيسي وهونغ كونغ واليابان، ومعطّل في تايوان. وفي اليابان تحتفظ العلامة الختامية بنصف em في نهاية السطر إلى أن يحتاج السطر إلى استعادته (انظر <a href="#عروض-علامات-الترقيم">عروض علامات الترقيم</a>).</td>
+      <td>يُسقط نصف em السابق للقوس أو علامة الاقتباس الافتتاحية في مطلع السطر، ونصف em اللاحق للعلامة الختامية في نهايته. مع <code>'auto'</code>: مفعّل في البر الرئيسي وهونغ كونغ واليابان، ومعطّل في تايوان وفي الكورية. وفي اليابان تحتفظ العلامة الختامية بنصف em في نهاية السطر إلى أن يحتاج السطر إلى استعادته (انظر <a href="#عروض-علامات-الترقيم">عروض علامات الترقيم</a>).</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
@@ -121,9 +121,9 @@ interface CjkConfig {
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
-      <td><code>'normal' | 'keep-all'</code></td>
-      <td><code>'normal'</code></td>
-      <td>يحدّد مواضع كسر السطر بين المحارف. تمنع <code>'keep-all'</code> الكسر إلا عند المسافات (U+0020 وU+3000) وبجوار علامات الترقيم حيث يسمح <code>lineBreak</code> (بعد 、。」 وقبل 「)، دون كسر بين حرفين (كانا أو كانجي أو هانغول أو لاتيني) — وهو ما يلزم للكانا المفصولة بمسافات (分かち書き) في كتب الأطفال والقراءة الأولى، وللكورية. وتنكسر العبارة الأطول من السطر كالمعتاد. تسري القاعدة على فقرات CJK وعلى الاقتباسات الشرق آسيوية القصيرة داخل فقرة لاتينية (منذ postext 1.28؛ وقبل ذلك كانت الفقرة اللاتينية تكسر الاقتباس بين أي محرفين). ويمكن تخصيصها على مستوى نمط الفقرة (<code>wordBreak</code>) والحواشي (<code>footnotes.wordBreak</code>). منذ postext 1.16.</td>
+      <td><code>'auto' | 'normal' | 'keep-all'</code></td>
+      <td><code>'auto'</code></td>
+      <td>يحدّد مواضع كسر السطر بين المحارف. تعني <code>'auto'</code> القيمة <code>'keep-all'</code> في المستند الكوري (منذ postext 1.139) والقيمة <code>'normal'</code> في سواه؛ وفي الكورية يكسر <code>'normal'</code> السطر بين المقاطع أيضًا، وهو ما تسمّيه CSS <code>break-all</code>. تمنع <code>'keep-all'</code> الكسر إلا عند المسافات (U+0020 وU+3000) وبجوار علامات الترقيم حيث يسمح <code>lineBreak</code> (بعد 、。」 وقبل 「)، دون كسر بين حرفين (كانا أو كانجي أو هانغول أو لاتيني) — وهو ما يلزم للكانا المفصولة بمسافات (分かち書き) في كتب الأطفال والقراءة الأولى، وللكورية. وتنكسر العبارة الأطول من السطر كالمعتاد. تسري القاعدة على فقرات CJK وعلى الاقتباسات الشرق آسيوية القصيرة داخل فقرة لاتينية (منذ postext 1.28؛ وقبل ذلك كانت الفقرة اللاتينية تكسر الاقتباس بين أي محرفين). ويمكن تخصيصها على مستوى نمط الفقرة (<code>wordBreak</code>) والحواشي (<code>footnotes.wordBreak</code>). منذ postext 1.16.</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

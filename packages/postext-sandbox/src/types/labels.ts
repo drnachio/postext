@@ -2760,6 +2760,9 @@ export interface SandboxLabels {
   projectCiPublishNone: string;
   projectCiPublishPages: string;
   projectCiPublishRelease: string;
+  projectCiAction: string;
+  projectCiActionPinned: string;
+  projectCiActionMajor: string;
   projectCiStrict: string;
   projectCiStrictHint: string;
   projectCiWorkflowPath: string;
@@ -5112,6 +5115,7 @@ export interface SandboxLabels {
   warningsMathMacroDetail: string;
   warningsMathMathmlDetail: string;
   warningsMathSpeechDetail: string;
+  warningsMathSpeechFallbackDetail: string;
   scoreStylesResetConfirm: string;
   scoreStylesEmpty: string;
   scoreStyleAdd: string;

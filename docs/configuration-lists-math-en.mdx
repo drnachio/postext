@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Lists and maths',
   description: 'Configure bulleted, numbered, and task lists—including markers, indents, nesting, and baseline alignment—plus sizing, colour, spacing, and equation numbering for LaTeX maths',
   lang: 'en',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '17 min',
   order: 11,
   parent: 'configuration',
@@ -668,7 +668,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-In the browser the rules of each language are read from the esm.sh CDN.
+In the browser the rules of each language are read from the esm.sh CDN, on the page and in a web worker alike. A worker has no DOM for the engine to parse MathML with, so Postext lends it an XML parser and an XPath engine while it loads (`@xmldom/xmldom` and `wicked-good-xpath`): a PDF or EPUB written in a worker, as the Sandbox writes them, names its formulas by speech too. To serve the rules from your own site, set `globalThis.SREfeature = { json: 'https://example.com/mathmaps' }` before the first formula. Where the engine cannot start (its rules do not load, offline or behind a policy that blocks the address), formulas keep their TeX, `mathSpeechError()` says why, and the content warnings report `speechFallback`.
 
 The content warnings report formulas a reader will not get whole, once per TeX: `macroUnknown` (a command neither MathJax nor `math.macros` knows, printed in red), `mathmlUnsupported` (MathML outside MathML Core, such as `\enclose`, which some reading systems skip) and `speechUnavailable` (spoken alt text asked for in a language the engine does not speak).
 

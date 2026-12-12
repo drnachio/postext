@@ -998,6 +998,7 @@ describe("package exports", () => {
       "initMathSpeech",
       "isMathSpeechReady",
       "mathSpeech",
+      "mathSpeechError",
       "mathBraille",
       "mathSpeechLocale",
       "MATH_SPEECH_LOCALES",

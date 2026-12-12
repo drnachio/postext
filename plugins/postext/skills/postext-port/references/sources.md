@@ -534,6 +534,13 @@ about it (Japanese: the same, plus the next section):
   `第X回　上聯　下聯` (split into the heading and its couplet, `\\` between the halves).
 - **Script**: never convert Simplified ↔ Traditional unless asked; when asked, use OpenCC (`t2s`, `s2t`,
   `s2twp` for Taiwan phrasing) and switch the quotes (「」 ↔ “”) with the region.
+- **Korean** (postext ≥ 1.139): `locale: 'ko'` alone sets hangul word by word (Knuth–Plass at the word
+  spaces, never inside an 어절; KS X 1026-1 closing marks; no punctuation compression); do not port a Korean
+  book as Chinese or add word joiners. Name a Korean face (Noto Serif KR body, Noto Sans KR heads): the
+  default faces have no hangul. A source set with breaks between syllables (narrow columns, tables) takes
+  `cjk.wordBreak: 'normal'`, per paragraph style if only some text does; a justified book whose lines go
+  ragged takes `bodyText.maxJustifyTracking` (≈ 30). Hanja-heavy and vertical Korean go through the CJK
+  composer, under keep-all.
 
 ## Japanese sources
 

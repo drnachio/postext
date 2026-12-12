@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Integració contínua',
   description: 'Compilar llibres en CI: les imatges de contenidor oficials (ghcr.io/drnachio/postext, -fonts, -verapdf), l\'acció de GitHub amb anotacions a les línies del Markdown i previsualitzacions de pàgina a les pull requests, --report-format github|sarif|gitlab|junit, postext diff per comparar pàgina per pàgina, edicions en una matriu, publicació a Pages i a les releases, GitLab CI i altres runners, compilacions reproduïbles amb SOURCE_DATE_EPOCH i la cadena de subministrament (sumes de verificació, SBOM, procedència i signatures).',
   lang: 'ca',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '12 min',
   order: 72,
   parent: 'integration',
@@ -63,7 +63,7 @@ El primer pas maqueta el llibre i executa [`postext check`](/ca/docs/command-lin
     <tr><th>Entrada</th><th>Valor per defecte</th><th>Què fa</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>La versió de postext que s'executa (<code>1.125.0</code>). Fixa-la: un motor més nou pot compondre una línia d'una altra manera.</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>La versió de postext que s'executa (<code>1.139.0</code>). Amb <code>latest</code> s'executa la versió amb què s'anomena l'acció (<code>@v1.139.0</code>, o la que assenyala <code>@v1</code>); en una branca o un commit, la més recent.</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>Una carpeta, un fitxer <code>.postext</code> o fitxers Markdown.</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> o <code>idml</code>.</td></tr>
     <tr><td><code>args</code></td><td></td><td>Més arguments: <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
@@ -80,6 +80,28 @@ El primer pas maqueta el llibre i executa [`postext check`](/ca/docs/command-lin
 Les seves sortides són `report` (la ruta de l'informe JSON), `pages`, `warnings`, `errors`, `outputs` (els fitxers escrits, un per línia) i `changed-pages`, per als passos següents.
 
 L'executable prové de la GitHub Release d'aquella versió i es comprova amb el seu `SHA256SUMS` abans d'executar-se. `SOURCE_DATE_EPOCH` pren la data del commit, de manera que el PDF i l'EPUB d'un commit tenen els mateixos bytes a cada execució (consulta [Compilacions reproduïbles](#compilacions-reproduïbles)).
+
+### `@v1` o una versió fixada
+
+`drnachio/postext@v1` és una etiqueta que es mou: cada versió la porta, juntament amb `v1.139`, al seu commit, de manera que un workflow que l'anomena executa la versió 1.x més recent sense tocar-lo. Un workflow fixat anomena una versió, i l'acció executa l'executable d'aquella versió.
+
+```yaml
+- uses: drnachio/postext@v1.139.0   # postext 1.139.0, fins que canviï la versió fixada
+- uses: drnachio/postext@v1          # la versió 1.x més recent
+```
+
+Amb la versió fixada, les pàgines només canvien quan canvia ella. Dependabot obre una pull request per cada versió nova, i el seu comentari de pàgines mostra el que el motor nou compon d'una altra manera:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+```
+
+`@v1` convé a un llibre que ha de seguir el motor; la versió fixada, a un llibre les pàgines del qual no s'han de moure sense avís. L'acció apareix a GitHub Marketplace com a Postext. Les etiquetes mòbils van arribar amb postext 1.139.
 
 Una pull request que arriba d'un fork s'executa amb un token de només lectura: les anotacions i els artefactes continuen funcionant, el comentari no, i el pas que el publica no fa fallar la feina.
 
@@ -198,7 +220,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-El Sandbox escriu aquests fitxers per a un llibre: **Exporta el flux de CI…**, al menú del llibre del tauler Llibres, tria el sistema de CI, els fitxers de sortida, les edicions, les previsualitzacions i on publicar, i baixa el flux de treball, o bé un repositori inicial amb el llibre desempaquetat, el flux de treball i un README.
+El Sandbox escriu aquests fitxers per a un llibre: **Exporta el flux de CI…**, al menú del llibre del tauler Llibres, tria el sistema de CI, els fitxers de sortida, les edicions, les previsualitzacions i on publicar, i baixa el flux de treball, o bé un repositori inicial amb el llibre desempaquetat, el flux de treball i un README. Per a GitHub també pregunta com anomena el workflow l'acció: fixada a la versió del mateix Sandbox (per defecte) o `@v1`.
 
 ## GitLab CI i altres runners
 

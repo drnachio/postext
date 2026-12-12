@@ -10,6 +10,11 @@ export type CiOutput = 'pdf' | 'epub' | 'html' | 'images';
 /** Where the build goes once it passes: nowhere, the HTML edition to the
  *  host's Pages, or the PDF and EPUB attached to a release on `v*` tags. */
 export type CiPublish = 'none' | 'pages' | 'release';
+/** GitHub: how the workflow names the action, which runs the executable
+ *  of the release it is named by. `pinned` (the default): `@v<version>`,
+ *  raised by Dependabot; `major`: the moving `@v<major>` tag the release
+ *  job keeps on the newest release (#1999). */
+export type CiActionRef = 'pinned' | 'major';
 
 /** The outputs in the order the build names them. */
 export const CI_OUTPUTS: readonly CiOutput[] = ['pdf', 'epub', 'html', 'images'];
@@ -32,6 +37,8 @@ export interface CiWorkflowOptions {
   book?: string;
   /** The branch pushes to which build and publish. Default `main`. */
   branch?: string;
+  /** GitHub: `@v1.139.0` or `@v1`. Default `pinned`. */
+  actionRef?: CiActionRef;
 }
 
 export interface CiFile {
@@ -102,7 +109,9 @@ function githubWorkflow(o: CiWorkflowOptions): string {
   const branch = o.branch ?? 'main';
   const outputs = ciBuildOutputs(o);
   const multi = o.locales.length > 1;
-  const action = `drnachio/postext@v${o.version}`;
+  const major = o.actionRef === 'major';
+  const majorTag = `v${o.version.split('.')[0]}`;
+  const action = `drnachio/postext@${major ? majorTag : `v${o.version}`}`;
   const names = listText(outputs.map(outputName));
   const lines: string[] = [
     `# The book's checks and builds, written by the Postext Sandbox ${o.version}.`,
@@ -111,6 +120,9 @@ function githubWorkflow(o: CiWorkflowOptions): string {
     ...(o.previews ? ['# Pull requests get a comment with the pages they change, before and after.'] : []),
     ...(o.publish === 'pages' ? [`# Pushes to ${branch} publish the HTML edition on GitHub Pages (Settings › Pages › Source: GitHub Actions).`] : []),
     ...(o.publish === 'release' ? ['# A v* tag attaches the files to the GitHub release of that tag.'] : []),
+    ...(major
+      ? [`# @${majorTag} runs the newest ${majorTag}.x release; pin @v${o.version} to repeat a build exactly.`]
+      : [`# Pinned to postext ${o.version} (Dependabot's github-actions updates raise it); @${majorTag} follows each ${majorTag}.x release instead.`]),
     '# The action: https://github.com/drnachio/postext',
     'name: Book',
     '',
@@ -132,7 +144,7 @@ function githubWorkflow(o: CiWorkflowOptions): string {
     `      - name: ${yamlScalar(name)}`,
     `        uses: ${action}`,
     '        with:',
-    ...mapping('          ', [['version', o.version], ['book', book], ...inputs]),
+    ...mapping('          ', [['book', book], ...inputs]),
   ];
   const checkStep = step('Check', [
     ['command', 'check'],

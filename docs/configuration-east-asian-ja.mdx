@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '東アジアの組版',
   description: 'cjk 設定リファレンス：中国語・日本語・韓国語の禁則処理、約物の幅と詰め、和欧間のアキ、版面の文字グリッド、縦中横、ルビ・圏点・割注・訓点の設定',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '32分',
   order: 13,
   parent: 'configuration',
@@ -19,7 +19,7 @@ export const metadata = {
 
 東アジアの書籍組版には、行頭・行末の禁則処理や約物の詰めから、版面を字数と行数で設計する文字グリッド、ルビ、縦組みの縦中横まで、長く培われてきた独自の組版ルールがあります。`cjk` プロパティは、こうした中国語・日本語・韓国語の組版規則をまとめて制御する設定ブロックです。
 
-どのフィールドも省略でき、`'auto'` を選べば文書の言語（`locale`）から適切な地域の慣習を自動で引き継ぎます。たとえば `locale: 'zh-Hant'` なら台湾式の禁則と約物処理になり、`locale: 'ja'` なら日本の JLReq（日本語組版処理の要件）に沿った組版がそのまま有効になります。設定例や完成した書籍プリセットは、[中国語の組版](/ja/docs/chinese-layout)と[日本語の組版](/ja/docs/japanese-layout)のガイドをご覧ください。（日本語向けのフィールドと値は postext 1.16 から利用できます。）
+どのフィールドも省略でき、`'auto'` を選べば文書の言語（`locale`）から適切な地域の慣習を自動で引き継ぎます。たとえば `locale: 'zh-Hant'` なら台湾式の禁則と約物処理になり、`locale: 'ja'` なら日本の JLReq（日本語組版処理の要件）に沿った組版がそのまま有効になり、`locale: 'ko'` なら韓国語が語単位で組まれ、スペースの位置でだけ改行されます（[韓国語のテキスト](/ja/docs/configuration-language#韓国語のテキスト)を参照）。設定例や完成した書籍プリセットは、[中国語の組版](/ja/docs/chinese-layout)と[日本語の組版](/ja/docs/japanese-layout)のガイドをご覧ください。（日本語向けのフィールドと値は postext 1.16 から利用できます。）
 
 ```ts
 interface CjkConfig {
@@ -32,7 +32,7 @@ interface CjkConfig {
   hangingPunctuation?: 'auto' | 'none' | 'allow' | 'force';
   spaceAfterQuestion?: 'auto' | boolean;    // One em after ？！ inside a paragraph (Japan).
   paragraphStartBracket?: 'auto' | 'indent' | 'half' | 'flush'; // A bracket opening an indented paragraph.
-  wordBreak?: 'normal' | 'keep-all';        // keep-all: break only at spaces (分かち書き, Korean).
+  wordBreak?: 'auto' | 'normal' | 'keep-all'; // keep-all: break only at spaces (分かち書き; Korean's default).
   titleMinChars?: number;                   // Characters of a book title on either side of a break; default 2.
   circledNumbers?: 'cjk' | 'western';       // ① ② as Chinese characters (default) or Latin letters.
   composeDesignText?: boolean;              // CJK rules in design text; default true.
@@ -75,31 +75,31 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>従うべき地域の組版慣習を指定します。区分は W3C の <a href="https://www.w3.org/TR/clreq/">中国語組版の要件（Requirements for Chinese Text Layout）</a>（clreq）と <a href="https://www.w3.org/TR/jlreq/">日本語組版処理の要件</a>（JLReq）に準拠しています。<code>'auto'</code> は <code>locale</code>（未設定時は <code>bodyText.hyphenation.locale</code>）を参照し、<code>zh</code>・<code>zh-Hans</code>・<code>zh-CN</code>・<code>zh-SG</code> を <code>'mainland'</code>、<code>zh-Hant</code>・<code>zh-TW</code> を <code>'taiwan'</code>、<code>zh-HK</code>・<code>zh-MO</code> を <code>'hongkong'</code>、<code>ja</code> およびすべての <code>ja-*</code> タグを <code>'japan'</code>、その他の言語を <code>'mainland'</code> に割り当てます。この地域設定が、以下のすべての <code>'auto'</code> 項目の既定値を決定します。<code>'japan'</code> を明示すると任意の文書を日本式に組めますが、組み込みの UI 文字列・注・索引の既定値は引き続き文書の言語に従います。</td>
+      <td>従うべき地域の組版慣習を指定します。区分は W3C の <a href="https://www.w3.org/TR/clreq/">中国語組版の要件（Requirements for Chinese Text Layout）</a>（clreq）と <a href="https://www.w3.org/TR/jlreq/">日本語組版処理の要件</a>（JLReq）に準拠しています。<code>'auto'</code> は <code>locale</code>（未設定時は <code>bodyText.hyphenation.locale</code>）を参照し、<code>zh</code>・<code>zh-Hans</code>・<code>zh-CN</code>・<code>zh-SG</code> を <code>'mainland'</code>、<code>zh-Hant</code>・<code>zh-TW</code> を <code>'taiwan'</code>、<code>zh-HK</code>・<code>zh-MO</code> を <code>'hongkong'</code>、<code>ja</code> およびすべての <code>ja-*</code> タグを <code>'japan'</code>、その他の言語を <code>'mainland'</code> に割り当てます。この地域設定が、以下のすべての <code>'auto'</code> 項目の既定値を決定します。ただし地域を指定していない韓国語文書（<code>ko</code>）では、<code>lineBreak</code>・<code>punctuationWidth</code>・<code>compressAdjacent</code>・<code>trimLineStart</code>・<code>wordBreak</code> が韓国語の慣習に従います（postext 1.139 以降）。<code>'japan'</code> を明示すると任意の文書を日本式に組めますが、組み込みの UI 文字列・注・索引の既定値は引き続き文書の言語に従います。</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>行頭・行末に配置できない記号（禁則文字）を定めます（clreq §6.1.1 および JLReq 付録 C.3。下の表を参照）。<code>'auto'</code> は中国大陸で <code>'gb'</code>、台湾・香港で <code>'basic'</code>、日本で <code>'ja-very-strict'</code> を選びます。どのレベルも任意の文書で明示的に指定できます。</td>
+      <td>行頭・行末に配置できない記号（禁則文字）を定めます（clreq §6.1.1 および JLReq 付録 C.3。下の表を参照）。<code>'auto'</code> は中国大陸で <code>'gb'</code>、台湾・香港・韓国語（KS X 1026-1）で <code>'basic'</code>、日本で <code>'ja-very-strict'</code> を選びます。どのレベルも任意の文書で明示的に指定できます。</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>全角の約物をどの幅で組むかを指定します（<a href="#約物の幅">約物の幅</a>を参照）。<code>'auto'</code> は中国大陸で <code>'kaiming'</code>、台湾・香港・日本で <code>'fullwidth'</code> になります（日本では連続約物・行末・中点に JLReq の規則を適用します）。</td>
+      <td>全角の約物をどの幅で組むかを指定します（<a href="#約物の幅">約物の幅</a>を参照）。<code>'auto'</code> は中国大陸で <code>'kaiming'</code>、台湾・香港・韓国語・日本で <code>'fullwidth'</code> になります（日本では連続約物・行末・中点に JLReq の規則を適用します）。</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>連続する2つの約物（<code>。」</code>、<code>》（</code>、<code>：“</code> など）の間にある二分アキを詰め、2つで全角2つ分ではなく 1.5 em 分に組むかどうかを指定します。<code>'auto'</code> は中国大陸・香港・日本で有効、台湾で無効です。</td>
+      <td>連続する2つの約物（<code>。」</code>、<code>》（</code>、<code>：“</code> など）の間にある二分アキを詰め、2つで全角2つ分ではなく 1.5 em 分に組むかどうかを指定します。<code>'auto'</code> は中国大陸・香港・日本で有効、台湾と韓国語で無効です。</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>行頭に来た始め括弧・始め引用符の前側二分アキと、行末に来た終わり括弧・終わり引用符の後ろ側二分アキを取り除きます。<code>'auto'</code> は中国大陸・香港・日本で有効、台湾で無効です。日本では、行末の終わり約物は追い込みが必要になるまで後ろ側の二分アキを保ちます（<a href="#約物の幅">約物の幅</a>を参照）。</td>
+      <td>行頭に来た始め括弧・始め引用符の前側二分アキと、行末に来た終わり括弧・終わり引用符の後ろ側二分アキを取り除きます。<code>'auto'</code> は中国大陸・香港・日本で有効、台湾と韓国語で無効です。日本では、行末の終わり約物は追い込みが必要になるまで後ろ側の二分アキを保ちます（<a href="#約物の幅">約物の幅</a>を参照）。</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
@@ -121,9 +121,9 @@ interface CjkConfig {
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
-      <td><code>'normal' | 'keep-all'</code></td>
-      <td><code>'normal'</code></td>
-      <td>文字間での改行可否を決めます。<code>'keep-all'</code> はスペース（U+0020、U+3000）と <code>lineBreak</code> が許す約物の前後（<code>、。」</code>の後、<code>「</code>の前）でのみ改行し、かな・漢字・ハングル・ラテン文字の途中では改行しません。分かち書きのかな教材や韓国語に適しています。行長を超える文節は <code>'normal'</code> と同じ位置で分割します。CJK 段落だけでなく、欧文段落に引用された数文字の CJK 語句でも分断されずにまとまります（postext 1.28 以降。それ以前は欧文段落内の引用は設定によらず任意の位置で分割していました）。段落スタイル（<code>wordBreak</code>）や脚注（<code>footnotes.wordBreak</code>）でも個別に上書きできます。postext 1.16 以降。</td>
+      <td><code>'auto' | 'normal' | 'keep-all'</code></td>
+      <td><code>'auto'</code></td>
+      <td>文字間での改行可否を決めます。<code>'auto'</code> は韓国語文書では <code>'keep-all'</code>（postext 1.139 以降）、それ以外の文書では <code>'normal'</code> になります。韓国語の <code>'normal'</code> は音節の間でも改行し、CSS でいう <code>break-all</code> にあたります。<code>'keep-all'</code> はスペース（U+0020、U+3000）と <code>lineBreak</code> が許す約物の前後（<code>、。」</code>の後、<code>「</code>の前）でのみ改行し、かな・漢字・ハングル・ラテン文字の途中では改行しません。分かち書きのかな教材や韓国語に適しています。行長を超える文節は <code>'normal'</code> と同じ位置で分割します。CJK 段落だけでなく、欧文段落に引用された数文字の CJK 語句でも分断されずにまとまります（postext 1.28 以降。それ以前は欧文段落内の引用は設定によらず任意の位置で分割していました）。段落スタイル（<code>wordBreak</code>）や脚注（<code>footnotes.wordBreak</code>）でも個別に上書きできます。postext 1.16 以降。</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

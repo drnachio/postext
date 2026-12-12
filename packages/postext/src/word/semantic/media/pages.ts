@@ -64,6 +64,7 @@ const WORDS: Record<string, PageWords> = {
   pt: { composedPage: 'Página composta', comicPage: 'Página de quadrinhos', strip: 'Tirinha', see: 'veja o PDF' },
   zh: { composedPage: '版式页', comicPage: '漫画页', strip: '条漫', see: '见 PDF' },
   ja: { composedPage: '組版ページ', comicPage: 'マンガのページ', strip: 'コマ漫画', see: 'PDF を参照' },
+  ko: { composedPage: '조판 페이지', comicPage: '만화 페이지', strip: '네 컷 만화', see: 'PDF 참조' },
   ar: { composedPage: 'صفحة مركّبة', comicPage: 'صفحة قصص مصوّرة', strip: 'شريط مصوّر', see: 'انظر ملف PDF' },
   ...LATIN_PAGE_WORDS,
 };
