@@ -70,6 +70,7 @@ import { createBoundingBox, type BoundingBox, type ResolvedConfig } from '../vdt
 import { normalizeFrameLooks, resolveLabelStyles, stripPageTemplatesDefaults } from '../composed/templates.js';
 import type { FrameLookEntry } from '../composed/types.js';
 import { resolveTypographyConfig } from '../defaults/text/typography.js';
+import { chapterTextLanguage } from '../defaults/chapterLanguage.js';
 
 // Resolved configs are never mutated (derived variants spread them), so
 // one resolution per config object serves every pass of a build and every
@@ -163,7 +164,10 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
   // The break rules follow the document's defaults (#717) before any
   // other section reads the body text (paragraph styles, parts and
   // heading styles are resolved from it).
-  const bodyText = defaultBreakRules(resolveBodyTextConfig(config?.bodyText, config?.locale), config);
+  // A chapter style's own language (#2012): its quotes and word ties
+  // follow it, as its hyphenation does.
+  const chapterLanguage = chapterTextLanguage(givenConfig);
+  const bodyText = defaultBreakRules(resolveBodyTextConfig(config?.bodyText, config?.locale, chapterLanguage), config);
   // The document language as `resolvedLocale` reads it: the script of the
   // numeral tokens 一 and 壹 in list and page formats follows it, as it does
   // in heading templates and `:::numbering`, and so does the `cjk` region.
@@ -230,7 +234,7 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     ...(hasConditions(config?.conditions, config?.variables) ? { conditions: resolveConditionsConfig(config?.conditions, config?.variables, config?.locale) } : {}),
     ...(config?.glossary ? { glossary: resolveGlossaryConfig(config.glossary) } : {}),
     // Only a config whose quotes change carries them (#1965).
-    ...withTypography(resolveTypographyConfig(config?.typography, documentLocale)),
+    ...withTypography(resolveTypographyConfig(config?.typography, chapterLanguage ?? documentLocale)),
     cjk: resolveCjkConfig(config?.cjk, documentLocale),
     ...(config?.locale ? { locale: config.locale } : {}),
     // Only a right-to-left document carries it: a left-to-right one

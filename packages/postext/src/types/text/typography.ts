@@ -19,7 +19,9 @@ export interface QuotePairsConfig {
  *
  * - `'keep'` (default): every `"` and `'` prints as typed, as up to postext
  *   1.126.
- * - `'auto'`: the pairs of the document's language (`locale`): “…” and
+ * - `'auto'`: the pairs of the text's language (`locale`, a chapter
+ *   style's `bodyText.hyphenation.locale`, or the `lang` a passage names,
+ *   #2012): “…” and
  *   ‘…’ in English, ‘…’ and “…” in British English, „…“ and ‚…‘ in German,
  *   Czech and Slovak, „…” and «…» in Polish, « … » (with narrow no-break
  *   spaces inside) and “…” in French, «…» and “…” in Spanish, Italian,
@@ -29,8 +31,9 @@ export interface QuotePairsConfig {
  *   quotes as typed.
  * - `{ primary, secondary, spaceInside }`: the pairs named.
  *
- * Only `"` and `'` change: an apostrophe inside a word (`don't`, `l'eau`)
- * becomes `’`, and quotation marks typed as such stay. Inline code, maths,
+ * Only `"` and `'` change: an apostrophe inside a word (`don't`, `l'eau`),
+ * before a number (`'90s`) or opening a word the language shortens
+ * (`'tis`, `'n'`, #2012) becomes `’`, and quotation marks typed as such stay. Inline code, maths,
  * link addresses and attributes are never touched. Every output (canvas,
  * PDF, HTML, EPUB, Word, JATS) prints the same characters.
  */
@@ -48,6 +51,11 @@ export interface ResolvedQuotePairs {
   primary: [string, string];
   secondary: [string, string];
   spaceInside: QuoteSpacing;
+  /** Under `quotes: 'auto'` (#2012): the language these pairs are of. A
+   *  passage that names another (`:::paragraphs{lang=en}`,
+   *  `:ltr[…]{lang=en}`) takes that language's pairs; pairs a book names
+   *  hold everywhere. */
+  language?: string;
 }
 
 export interface ResolvedTypographyConfig {

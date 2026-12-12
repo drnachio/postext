@@ -11,7 +11,7 @@
 import type { RichToken } from './tokens.js';
 import type { MeasureBlockOptions } from '../types.js';
 import { measuringVertically } from '../vertical.js';
-import { spaceBreakDemerits } from '../../knuthPlass/spaceBreaks.js';
+import { runLanguageOf, spaceBreakDemerits } from '../../knuthPlass/spaceBreaks.js';
 import { type Edge, OPAQUE, edgesStack, textEdges } from '../../knuthPlass/breakpoints/edges.js';
 
 /** The rules a paragraph is broken under, read once. */
@@ -31,7 +31,7 @@ const breakSpace = (t: RichToken | undefined): boolean => t !== undefined && t.k
  *  (the common case: the breaker runs as before). */
 export function greedyRules(tokens: readonly RichToken[], options: MeasureBlockOptions | undefined): GreedyRules | undefined {
   const costs = options?.spaceBreaks && !measuringVertically() ? options.spaceBreaks : undefined;
-  const ruled = costs ? spaceBreakDemerits(tokens.map((t) => t.text), (i) => tokens[i]!.kind === 'space' && !tokens[i]!.fixedGlue, costs) : undefined;
+  const ruled = costs ? spaceBreakDemerits(tokens.map((t) => t.text), (i) => tokens[i]!.kind === 'space' && !tokens[i]!.fixedGlue, costs, runLanguageOf(tokens)) : undefined;
   const stackChars = options?.stacks && options.stacks.demerits > 0 ? options.stacks.minChars : undefined;
   return ruled || stackChars !== undefined ? { ruled, stackChars } : undefined;
 }

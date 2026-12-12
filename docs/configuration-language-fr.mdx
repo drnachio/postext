@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Césure et langue',
   description: 'Configurez les motifs de césure, les listes d’exceptions, la coupe du texte en drapeau, la langue du document (chiffres, libellés et sens d’écriture) ainsi que les spécificités typographiques de chaque écriture.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '24 min',
   order: 8,
   parent: 'configuration',
@@ -205,7 +205,7 @@ Les points de coupure peuvent être notés par un trait d’union, un trait d’
 
 **Listes par langue (`hyphenation.exceptionsByLanguage`).** Introduit dans postext 1.81, cet objet associe une liste d’exceptions à chaque étiquette de langue : `{ fr: ['cha-pi-tre'], en: ['Alice'] }`. Chaque liste obéit aux mêmes règles que `exceptions`, ne s’applique qu’au texte composé avec le dictionnaire de cette langue — langue du document, langue d’un style de chapitre via `bodyText.hyphenation.locale` (voir [Styles de chapitre](/fr/docs/configuration-styles#styles-de-chapitre)) ou passage balisé — et l’emporte sur un mot identique présent dans `exceptions`. Les étiquettes partageant un même dictionnaire partagent la même liste (`en` et `en-GB` pointent toutes deux vers l’anglais). Les langues sans motifs propres (tchèque, arabe, japonais) n’ont pas de liste dédiée : leurs exceptions éventuelles doivent donc figurer dans `exceptions`.
 
-Depuis postext 1.82 (auparavant, un passage conservait le dictionnaire environnant), tout passage balisé dans une autre langue bascule vers le dictionnaire et la liste d’exceptions de cette langue. Cela vaut pour les blocs d’un conteneur (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) comme pour les isolats en ligne (`:ltr[…]{lang=fr}`), jusqu’à un éventuel conteneur ou isolat imbriqué qui changerait de langue à son tour. Un passage dont la langue coïncide avec celle du contexte conserve le dictionnaire environnant, même si cette langue n’a pas de motifs propres (un livre tchèque replié sur les motifs anglais les garde dans un passage `cs`). En revanche, un passage dans une autre langue dépourvue de motifs (du tchèque dans un livre français) n’est pas coupé du tout plutôt que d’être soumis à des règles étrangères — sauf si un mot dépasse à lui seul toute la justification. Les titres courants et autres éléments de maquette conservent le dictionnaire du chapitre. Dans le Sandbox, le sélecteur **Liste d’exceptions** au-dessus du champ bascule entre *Toutes les langues* et chacune des langues du livre (éditions, styles de chapitre, passages du chapitre ouvert et listes existantes) ; il n’apparaît que s’il existe plus d’une liste.
+Depuis postext 1.82 (auparavant, un passage conservait le dictionnaire environnant), tout passage balisé dans une autre langue bascule vers le dictionnaire et la liste d’exceptions de cette langue. Cela vaut pour les blocs d’un conteneur (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) comme pour les isolats en ligne (`:ltr[…]{lang=fr}`), jusqu’à un éventuel conteneur ou isolat imbriqué qui changerait de langue à son tour. Un passage dont la langue coïncide avec celle du contexte conserve le dictionnaire environnant, même si cette langue n’a pas de motifs propres (un livre tchèque replié sur les motifs anglais les garde dans un passage `cs`). En revanche, un passage dans une autre langue dépourvue de motifs (du tchèque dans un livre français) n’est pas coupé du tout plutôt que d’être soumis à des règles étrangères — sauf si un mot dépasse à lui seul toute la justification. Les titres courants et autres éléments de maquette conservent le dictionnaire du chapitre. Dans le Sandbox, le sélecteur **Liste d’exceptions** au-dessus du champ bascule entre *Toutes les langues* et chacune des langues du livre (éditions, styles de chapitre, passages du chapitre ouvert et listes existantes) ; il n’apparaît que s’il existe plus d’une liste. Depuis postext 1.129, ces passages prennent aussi les [guillemets](#passages-dans-une-autre-langue) et les liaisons insécables de leur langue.
 
 Dans un ouvrage multilingue mêlant réglages communs et surcharges par édition (voir [Réglages généraux et surcharges par langue](/fr/docs/configuration-bundles#réglages-généraux-et-surcharges-par-langue)), placez les mots propres à une seule édition dans ses `exceptions` locales (dans le Sandbox, basculez le panneau Maquette sur cette édition et modifiez la liste générale). Réservez `exceptionsByLanguage` aux réglages généraux afin de centraliser toutes les langues au même endroit — pratique aussi bien entre éditions que lorsqu’un style de chapitre compose un chapitre dans une autre langue. Lorsque vous modifiez une édition isolée, le sélecteur ne propose sa langue qu’une fois sa liste créée.
 
@@ -338,12 +338,12 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>'keep'</code> (par défaut)</td><td>Les guillemets s’impriment tels que saisis.</td></tr>
-    <tr><td><code>'auto'</code></td><td>Les paires de la <code>locale</code> du document, la principale pour <code>"</code> et la secondaire pour <code>'</code>. Une langue sans paires répertoriées garde ses guillemets tels que saisis.</td></tr>
+    <tr><td><code>'auto'</code></td><td>Les paires de la langue du texte, la principale pour <code>"</code> et la secondaire pour <code>'</code> : la <code>locale</code> du document et, depuis postext 1.129, la langue qu’indique un passage ou un style de chapitre (voir <a href="#passages-dans-une-autre-langue">Passages dans une autre langue</a>). Une langue sans paires répertoriées garde ses guillemets tels que saisis.</td></tr>
     <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Des paires propres au livre : <code>primary</code> et <code>secondary</code> valent <code>[open, close]</code> (ouvrant, fermant) ; <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> pour une espace fine insécable, ou <code>'nbsp'</code>) s’insère à l’intérieur de la paire principale.</td></tr>
   </tbody>
 </table>
 
-Une apostrophe entre deux lettres devient `’` (`don’t`, `l’eau`), de même qu’une apostrophe qui ne ferme rien (`the dogs’ bowls`, `’90s`). Une espace saisie à l’intérieur d’une paire française (`" bonjour "`) est remplacée par l’espace fine insécable. Le code en ligne, les blocs de code, les formules, les adresses de liens et les attributs restent intacts, tout comme un `"` isolé entre deux espaces (`12 " board`). Les légendes, les notes et les cellules de tableau suivent le même réglage.
+Une apostrophe entre deux lettres devient `’` (`don’t`, `l’eau`), de même qu’une apostrophe qui ne ferme rien (`the dogs’ bowls`, `’90s`). Depuis postext 1.129, une apostrophe qui ouvre un mot que la langue abrège devient aussi `’`, jamais un `‘` ouvrant : en anglais `’tis`, `’twas`, `’em`, `rock ’n’ roll` et `’cause` ; en néerlandais `’s avonds` et `’t` ; en allemand `so ’n Ding`. Une espace saisie à l’intérieur d’une paire française (`" bonjour "`) est remplacée par l’espace fine insécable. Le code en ligne, les blocs de code, les formules, les adresses de liens et les attributs restent intacts, tout comme un `"` isolé entre deux espaces (`12 " board`). Les légendes, les notes et les cellules de tableau suivent le même réglage.
 
 Les paires qu’emploie `'auto'` : anglais `“…” ‘…’` ; anglais britannique et gallois `‘…’ “…”` ; allemand, tchèque, slovaque, slovène, islandais, estonien et lituanien `„…“ ‚…‘` (allemand de Suisse `«…» ‹…›`) ; polonais `„…” «…»` ; hongrois `„…” »…«` ; roumain `„…” «…»` ; croate `„…” ‚…’` ; français `« … »` avec espaces fines insécables, et `“…”` ; espagnol, catalan, galicien, basque, italien et grec `«…» “…”` ; portugais `“…” ‘…’` (Portugal `«…» “…”`) ; néerlandais, afrikaans, irlandais et turc `“…” ‘…’` ; suédois et finnois `”…” ’…’` ; danois `»…« ›…‹` ; norvégien `«…» ‘…’` ; russe, ukrainien et biélorusse `«…» „…“` ; chinois `“…” ‘…’` (traditionnel `「…」『…』`) ; japonais `「…」『…』`.
 
@@ -357,6 +357,22 @@ const custom: PostextConfig = {
   typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
 };
 ```
+
+#### Passages dans une autre langue
+
+Depuis postext 1.129, `'auto'` suit la langue de chaque passage, comme le fait la césure. Prennent les paires de leur langue les blocs d’un conteneur qui l’indique (`:::paragraphs{lang=en}`, `:::callout{lang=en}`, `:::verse{lang=en}`), les isolats en ligne qui l’indiquent (`:ltr[…]{lang=en}`) et les chapitres dont le [style de chapitre](/fr/docs/configuration-styles#styles-de-chapitre) coupe dans une autre langue (`bodyText.hyphenation.locale: 'en'`). Un roman polonais qui contient une lettre en anglais tient en un seul document :
+
+```markdown
+Napisał "list" do brata.
+
+:::paragraphs{lang=en}
+"Dear brother," it began, "'tis the season."
+:::
+
+I dodał :ltr["see you soon"]{lang=en} na końcu.
+```
+
+Le texte polonais imprime `„list”`, la lettre `“Dear brother,” … “’tis the season.”` et l’isolat final `“see you soon”`. Une citation se ferme avec la paire qui l’a ouverte, même si la langue change en cours de route : une citation anglaise qui se poursuit dans le texte polonais se termine donc bien sur `”`. Un passage dans une langue sans paires répertoriées garde tels que saisis les guillemets qu’il ouvre. Les paires que vous fixez vous-même (`{ primary, secondary }`) valent dans tous les passages. Ces mêmes passages prennent les [liaisons insécables](/fr/docs/configuration-text#texte-courant) de leur langue.
 
 Dans le Sandbox, **Guillemets** se trouve dans les Règles de composition, avec un aperçu des paires imprimées. Les conventions de composition du polonais, du tchèque, du slovaque, du slovène, du croate et du hongrois règlent `quotes: 'auto'` (voir [Conventions de composition](/fr/docs/configuration-text#conventions-de-composition)).
 

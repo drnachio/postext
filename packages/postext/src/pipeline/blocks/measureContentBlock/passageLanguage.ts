@@ -57,7 +57,9 @@ export function measureInPassageLanguage(
   if (!lang || block.type === 'code') return withHyphenationLanguage(lang || undefined, () => measure(ctx));
   const document = getMeasureLanguage();
   const tag = document === undefined ? undefined : shapingTagOf(lang);
-  if (tag === document) return withHyphenationLanguage(lang, () => measure(ctx));
+  // Its words are tied by its rules even where it is shaped as the
+  // document is (#2012).
+  if (tag === document) return withHyphenationLanguage(lang, () => measure(withPassageTies(ctx, lang)));
   const out = withMeasureLanguage(tag, () => withHyphenationLanguage(lang, () => measure(withPassageTies(ctx, lang))));
   if (out) out.measured = { ...out.measured, lines: inLanguage(out.measured.lines, lang) };
   return out;

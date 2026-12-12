@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Hifenização e idioma',
   description: 'Como configurar padrões e exceções de hifenização, texto em bandeira, idioma do documento (com algarismos e direção de leitura) e os sistemas de escrita compostos pelo Postext',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '23 min',
   order: 8,
   parent: 'configuration',
@@ -196,7 +196,7 @@ Nos arquivos importados, você pode marcar pontos de quebra com hífen, hífen c
 
 **Exceções por idioma (`hyphenation.exceptionsByLanguage`)**: disponível desde o postext 1.81, agrupa listas separadas por etiqueta de idioma (`{ pt: ['ca-pí-tu-lo'], en: ['Alice'] }`). Cada lista segue as mesmas regras de `exceptions`, atua apenas sobre o texto hifenizado com aquele dicionário — seja o idioma do documento ou o indicado em `bodyText.hyphenation.locale` de um estilo de capítulo (veja [Estilos de capítulo](/pt/docs/configuration-styles#estilos-de-capítulo)) — e tem precedência sobre entradas idênticas em `exceptions`. Etiquetas que compartilham o mesmo dicionário compartilham a mesma lista (`en` e `en-GB` alimentam a lista do inglês), enquanto idiomas sem padrões próprios (tcheco, árabe, japonês) não possuem lista própria porque, quando hifenizados, usam o dicionário inglês — suas palavras vão em `exceptions`.
 
-Desde o postext 1.82, trechos marcados com outro idioma passam a usar o dicionário e a lista daquele idioma (até a versão 1.81, eles mantinham o dicionário do texto ao redor). Isso vale para blocos de contêineres com atributo de idioma (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, o `:::verse{lang=fr}` de um poema) e para trechos em isolamento (`:ltr[…]{lang=fr}`), inclusive quando aninhados com novos idiomas. Um trecho marcado com o mesmo idioma do texto ao redor mantém o dicionário desse texto mesmo quando não há padrões próprios (um livro em tcheco dividido com os padrões do inglês preserva esse comportamento em trechos marcados como `cs`). Já um trecho em outro idioma sem padrões (por exemplo, tcheco dentro de um livro em português) não é hifenizado de forma alguma para evitar quebras incorretas — exceto se uma palavra for mais larga que a medida da linha, caso em que ainda é partida para caber. Cabeços e outros textos de design seguem sempre o dicionário do capítulo. No Sandbox, o seletor **Lista de exceções**, acima do campo, permite escolher entre «Todos os idiomas» e os idiomas presentes no livro (edições, estilos de capítulo, trechos do capítulo aberto e listas já preenchidas), aparecendo sempre que houver mais de uma lista disponível.
+Desde o postext 1.82, trechos marcados com outro idioma passam a usar o dicionário e a lista daquele idioma (até a versão 1.81, eles mantinham o dicionário do texto ao redor). Isso vale para blocos de contêineres com atributo de idioma (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, o `:::verse{lang=fr}` de um poema) e para trechos em isolamento (`:ltr[…]{lang=fr}`), inclusive quando aninhados com novos idiomas. Um trecho marcado com o mesmo idioma do texto ao redor mantém o dicionário desse texto mesmo quando não há padrões próprios (um livro em tcheco dividido com os padrões do inglês preserva esse comportamento em trechos marcados como `cs`). Já um trecho em outro idioma sem padrões (por exemplo, tcheco dentro de um livro em português) não é hifenizado de forma alguma para evitar quebras incorretas — exceto se uma palavra for mais larga que a medida da linha, caso em que ainda é partida para caber. Cabeços e outros textos de design seguem sempre o dicionário do capítulo. No Sandbox, o seletor **Lista de exceções**, acima do campo, permite escolher entre «Todos os idiomas» e os idiomas presentes no livro (edições, estilos de capítulo, trechos do capítulo aberto e listas já preenchidas), aparecendo sempre que houver mais de uma lista disponível. Desde o postext 1.129, esses trechos também recebem as [aspas](#trechos-em-outro-idioma) e as palavras inseparáveis do seu idioma.
 
 Em obras multilíngues, há ajustes gerais e ajustes específicos de cada edição (veja [Ajustes gerais e substituições por idioma](/pt/docs/configuration-bundles#ajustes-gerais-e-substituições-por-idioma)). Palavras que só uma edição precisa proteger devem ir nas `exceptions` próprias dela: no Sandbox, basta selecionar apenas essa edição no painel Design e editar a lista geral. Já `exceptionsByLanguage` é ideal nos ajustes gerais para centralizar as listas de todos os idiomas (cada edição lê a do seu dicionário) ou, dentro de uma edição, para atender capítulos cujo estilo de capítulo muda de idioma. Nos ajustes próprios de uma edição, o seletor só exibe o idioma dela quando ela já possui uma lista configurada.
 
@@ -323,12 +323,12 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>'keep'</code> (padrão)</td><td>As aspas saem como foram digitadas.</td></tr>
-    <tr><td><code>'auto'</code></td><td>Os pares do <code>locale</code> do documento: o principal para <code>"</code> e o secundário para <code>'</code>. Um idioma sem pares na lista mantém as aspas como foram digitadas.</td></tr>
+    <tr><td><code>'auto'</code></td><td>Os pares do idioma do texto: o principal para <code>"</code> e o secundário para <code>'</code>. É o <code>locale</code> do documento e, desde o postext 1.129, o idioma indicado por um trecho ou por um estilo de capítulo (veja <a href="#trechos-em-outro-idioma">Trechos em outro idioma</a>). Um idioma sem pares na lista mantém as aspas como foram digitadas.</td></tr>
     <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Pares próprios do livro: <code>primary</code> e <code>secondary</code> são <code>[abertura, fechamento]</code>; <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> para um espaço fino inseparável, ou <code>'nbsp'</code>) é colocado dentro do par principal.</td></tr>
   </tbody>
 </table>
 
-Um apóstrofo entre duas letras vira `’` (`don’t`, `l’eau`), assim como um que não fecha nada (`the dogs’ bowls`, `’90s`). Um espaço digitado dentro de um par francês (`" bonjour "`) é trocado pelo espaço fino inseparável. Código em linha, blocos de código, fórmulas, endereços de links e atributos ficam intactos, assim como uma `"` solta entre dois espaços (`12 " board`). Legendas, notas e células de tabela seguem o mesmo ajuste.
+Um apóstrofo entre duas letras vira `’` (`don’t`, `l’eau`), assim como um que não fecha nada (`the dogs’ bowls`, `’90s`). Desde o postext 1.129, um apóstrofo que abre uma palavra encurtada pelo idioma também vira `’`, nunca uma `‘` de abertura: em inglês `’tis`, `’twas`, `’em`, `rock ’n’ roll` e `’cause`; em holandês `’s avonds` e `’t`; em alemão `so ’n Ding`. Um espaço digitado dentro de um par francês (`" bonjour "`) é trocado pelo espaço fino inseparável. Código em linha, blocos de código, fórmulas, endereços de links e atributos ficam intactos, assim como uma `"` solta entre dois espaços (`12 " board`). Legendas, notas e células de tabela seguem o mesmo ajuste.
 
 Os pares usados por `'auto'`: inglês `“…” ‘…’`; inglês (Reino Unido) e galês `‘…’ “…”`; alemão, tcheco, eslovaco, esloveno, islandês, estoniano e lituano `„…“ ‚…‘` (alemão da Suíça `«…» ‹…›`); polonês `„…” «…»`; húngaro `„…” »…«`; romeno `„…” «…»`; croata `„…” ‚…’`; francês `« … »` com espaços finos inseparáveis e `“…”`; espanhol, catalão, galego, basco, italiano e grego `«…» “…”`; português `“…” ‘…’` (Portugal `«…» “…”`); holandês, africâner, irlandês e turco `“…” ‘…’`; sueco e finlandês `”…” ’…’`; dinamarquês `»…« ›…‹`; norueguês `«…» ‘…’`; russo, ucraniano e bielorrusso `«…» „…“`; chinês `“…” ‘…’` (tradicional `「…」『…』`); japonês `「…」『…』`.
 
@@ -342,6 +342,22 @@ const custom: PostextConfig = {
   typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
 };
 ```
+
+#### Trechos em outro idioma
+
+Desde o postext 1.129, `'auto'` segue o idioma de cada trecho, assim como a hifenização. Recebem os pares do seu idioma os blocos dentro de um contêiner que o indica (`:::paragraphs{lang=en}`, `:::callout{lang=en}`, `:::verse{lang=en}`), os trechos em isolamento que o indicam (`:ltr[…]{lang=en}`) e os capítulos cujo [estilo de capítulo](/pt/docs/configuration-styles#estilos-de-capítulo) hifeniza em outro idioma (`bodyText.hyphenation.locale: 'en'`). Um romance polonês com uma carta em inglês é um único documento:
+
+```markdown
+Napisał "list" do brata.
+
+:::paragraphs{lang=en}
+"Dear brother," it began, "'tis the season."
+:::
+
+I dodał :ltr["see you soon"]{lang=en} na końcu.
+```
+
+O texto polonês sai com `„list”`; a carta, com `“Dear brother,” … “’tis the season.”`; e o trecho do final, com `“see you soon”`. Uma citação fecha com o par com que foi aberta, mesmo que o idioma mude dentro dela, então uma citação em inglês que continua em texto polonês termina com `”` do mesmo jeito. Um trecho em um idioma sem pares na lista mantém como foram digitadas as aspas que abre. Os pares que você define (`{ primary, secondary }`) valem em todos os trechos. Esses mesmos trechos recebem as [palavras inseparáveis](/pt/docs/configuration-text#texto-do-corpo) do seu idioma.
 
 No Sandbox, **Aspas** fica nas regras de Composição, com uma prévia dos pares que imprime. As convenções de composição de polonês, tcheco, eslovaco, esloveno, croata e húngaro definem `quotes: 'auto'` (veja [Convenções de composição](/pt/docs/configuration-text#convenções-de-composição)).
 

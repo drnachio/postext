@@ -4,6 +4,7 @@ import { DIRECTIVE_RE } from '../parse/blockParser.js';
 import { parseDirectiveAttrs } from '../parse/attrs.js';
 import { mergeConfigLayers, type ConfigOverride } from './configLayers.js';
 import { BOOK_PAGE_KEYS, BOOK_WIDE_KEYS } from './bookKeys.js';
+import { noteChapterLanguage } from './chapterLanguage.js';
 
 /** The front-matter key a chapter names its style with. */
 export const CHAPTER_STYLE_KEY = 'chapterStyle';
@@ -133,6 +134,7 @@ export function chapterConfig(config: PostextConfig, styleId: string | undefined
     override.page = page;
   }
   const out = mergeConfigLayers(config, override);
+  noteChapterLanguage(out, override as PostextConfig);
   perConfig.set(styleId, out);
   styled.add(out);
   return out;

@@ -17,7 +17,7 @@ import { graphemeCount } from '../measure/graphemes.js';
 import { endsInsideGeminate, withLineEndHyphen } from '../measure/geminate.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
 import { pieceScriptContext } from '../measure/script.js';
-import { spaceBreakDemerits, type SpaceBreakCosts } from './spaceBreaks.js';
+import { runLanguageOf, spaceBreakDemerits, type SpaceBreakCosts } from './spaceBreaks.js';
 
 interface RichBreakPoint {
   charIndex: number;
@@ -72,6 +72,9 @@ interface RichToken {
   /** Small capitals: flagged on the segment, which the measurer splits into
    *  capital runs once the lines are built (see `measure/rich.ts`). */
   smallCaps?: boolean;
+  /** The language of the run the token is of (see `measure/rich.ts`):
+   *  its spaces take that language's word ties (#2012). */
+  hyphenLang?: string;
   kind: 'text' | 'space';
   width: number;
   breakPoints?: RichBreakPoint[];
@@ -137,7 +140,7 @@ export function richTokensToItems(
   const items: KPItem[] = [];
   const stretchPerSpace = normalSpaceWidth * (maxStretchRatio - 1);
   const shrinkPerSpace = normalSpaceWidth * (1 - minShrinkRatio);
-  const ruled = spaceCosts ? spaceBreakDemerits(tokens.map((t) => t.text), (t) => tokens[t]!.kind === 'space' && !tokens[t]!.fixedGlue, spaceCosts) : undefined;
+  const ruled = spaceCosts ? spaceBreakDemerits(tokens.map((t) => t.text), (t) => tokens[t]!.kind === 'space' && !tokens[t]!.fixedGlue, spaceCosts, runLanguageOf(tokens)) : undefined;
 
   for (let t = 0; t < tokens.length; t++) {
     const token = tokens[t]!;

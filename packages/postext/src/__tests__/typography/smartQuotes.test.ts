@@ -41,7 +41,7 @@ describe('typography.quotes (#1965)', () => {
   });
 
   it('turns apostrophes into ’ and leaves what is not a quote', () => {
-    expect(set("don't, l'eau, 'twas", 'en')).toBe('don’t, l’eau, ‘twas');
+    expect(set("don't, l'eau, 'twas", 'en')).toBe('don’t, l’eau, ’twas');
     expect(set("the dogs' bowls in the '90s", 'en')).toBe('the dogs’ bowls in the ’90s');
     expect(set('a 12 " board', 'en')).toBe('a 12 " board');
     expect(smartQuoteText('no quotes here', pairs('en'))).toBeUndefined();

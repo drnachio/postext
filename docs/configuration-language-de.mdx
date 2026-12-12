@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Silbentrennung und Sprache',
   description: 'Trennmuster und Ausnahmelisten, Silbentrennung im Flattersatz, Dokumentsprache samt Ziffern und Schreibrichtung sowie alle unterstützten Schriftsysteme in Postext',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '21 min',
   order: 8,
   parent: 'configuration',
@@ -197,7 +197,7 @@ Ein Trennwörterbuch behandelt Eigennamen wie gewöhnliche Wörter und trennt oh
 
 **Sprachspezifische Listen (`hyphenation.exceptionsByLanguage`).** Diese Zuordnung (seit postext 1.81) verwaltet getrennte Ausnahmelisten je Sprach-Tag, etwa `{ de: ['Ab-teil'], en: ['Alice'] }`. Jeder Eintrag funktioniert wie `exceptions`, greift aber ausschließlich in Texten, die das Wörterbuch der jeweiligen Sprache trennt – sei es über das Dokument-`locale`, das `bodyText.hyphenation.locale` eines Kapitelstils (siehe [Kapitelstile](/de/docs/configuration-styles#kapitelstile)) oder eine fremdsprachig ausgezeichnete Passage – und hat dort Vorrang vor einem Eintrag in `exceptions`. Tags mit demselben Wörterbuch teilen sich eine Liste (`en` und `en-GB` landen gemeinsam bei Englisch). Sprachen ohne eigene Trennmuster (Tschechisch, Arabisch, Japanisch) besitzen keine eigene Liste; tragen Sie Ausnahmen dafür in `exceptions` ein.
 
-Seit postext 1.82 wechseln fremdsprachige Passagen auf ihr eigenes Wörterbuch samt zugehöriger Ausnahmeliste (zuvor galt das umgebende Wörterbuch). Das erfasst Container mit Sprach-Attribut (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) ebenso wie Inline-Isolierungen (`:ltr[…]{lang=fr}`), einschließlich tiefer verschachtelter Sprachwechsel. Passagen in der Sprache des umgebenden Texts behalten dessen Wörterbuch, auch wenn diese Sprache keine eigenen Muster hat (ein tschechisches Buch behält die englischen Ersatzmuster in einer `cs`-Passage). Eine Passage in einer *anderen* Sprache ohne Trennmuster (etwa Tschechisch in einem deutschen Buch) bleibt hingegen ganz ungetrennt, statt falsch umbrochen zu werden – sofern ein Wort nicht breiter als die gesamte Satzbreite ist. Kolumnentitel und andere Gestaltungstexte behalten das Wörterbuch des Kapitels. In der Sandbox wählt das Menü **Ausnahmeliste** über dem Feld zwischen *Alle Sprachen* und den im Buch verwendeten Sprachen (seinen Ausgaben, Kapitelstilen, den Passagen des geöffneten Kapitels und bestehenden Listen); es erscheint erst, sobald mehr als eine Liste existiert.
+Seit postext 1.82 wechseln fremdsprachige Passagen auf ihr eigenes Wörterbuch samt zugehöriger Ausnahmeliste (zuvor galt das umgebende Wörterbuch). Das erfasst Container mit Sprach-Attribut (`:::paragraphs{lang=fr}`, `:::callout{lang=fr}`, `:::verse{lang=fr}`) ebenso wie Inline-Isolierungen (`:ltr[…]{lang=fr}`), einschließlich tiefer verschachtelter Sprachwechsel. Passagen in der Sprache des umgebenden Texts behalten dessen Wörterbuch, auch wenn diese Sprache keine eigenen Muster hat (ein tschechisches Buch behält die englischen Ersatzmuster in einer `cs`-Passage). Eine Passage in einer *anderen* Sprache ohne Trennmuster (etwa Tschechisch in einem deutschen Buch) bleibt hingegen ganz ungetrennt, statt falsch umbrochen zu werden – sofern ein Wort nicht breiter als die gesamte Satzbreite ist. Kolumnentitel und andere Gestaltungstexte behalten das Wörterbuch des Kapitels. In der Sandbox wählt das Menü **Ausnahmeliste** über dem Feld zwischen *Alle Sprachen* und den im Buch verwendeten Sprachen (seinen Ausgaben, Kapitelstilen, den Passagen des geöffneten Kapitels und bestehenden Listen); es erscheint erst, sobald mehr als eine Liste existiert. Seit postext 1.129 erhalten dieselben Passagen auch die [Anführungszeichen](#passagen-in-einer-anderen-sprache) und festen Wortbindungen ihrer Sprache.
 
 Bei mehrsprachigen Büchern trennen Sie globale und ausgabespezifische Ausnahmen sauber (siehe [Allgemeine Einstellungen und sprachspezifische Abweichungen](/de/docs/configuration-bundles#allgemeine-einstellungen-und-sprachspezifische-abweichungen)): Wörter, die nur eine einzelne Ausgabe betreffen, gehören in deren eigene `exceptions` (wählen Sie dazu im Bedienfeld Gestaltung der Sandbox gezielt diese Ausgabe und bearbeiten Sie die Liste für alle Sprachen). In den allgemeinen Einstellungen hält `exceptionsByLanguage` alle Sprachlisten zentral zusammen – praktisch sowohl für mehrere Ausgaben als auch für Kapitelstile in einer Zweitsprache. In den Einzeleinstellungen einer Ausgabe taucht deren Sprache erst dann in der Auswahl auf, wenn sie bereits eine eigene Liste besitzt.
 
@@ -328,12 +328,12 @@ const config: PostextConfig = {
   </thead>
   <tbody>
     <tr><td><code>'keep'</code> (Standard)</td><td>Anführungszeichen erscheinen wie getippt.</td></tr>
-    <tr><td><code>'auto'</code></td><td>Die Paare der Dokumentsprache <code>locale</code>, das primäre für <code>"</code> und das sekundäre für <code>'</code>. Eine Sprache ohne hinterlegte Paare behält ihre Anführungszeichen wie getippt.</td></tr>
+    <tr><td><code>'auto'</code></td><td>Die Paare der Sprache des Texts, das primäre für <code>"</code> und das sekundäre für <code>'</code>: die Dokumentsprache <code>locale</code> und seit postext 1.129 die Sprache, die eine Passage oder ein Kapitelstil angibt (siehe <a href="#passagen-in-einer-anderen-sprache">Passagen in einer anderen Sprache</a>). Eine Sprache ohne hinterlegte Paare behält ihre Anführungszeichen wie getippt.</td></tr>
     <tr><td><code>&#123; primary, secondary, spaceInside? &#125;</code></td><td>Eigene Paare des Buchs: <code>primary</code> und <code>secondary</code> sind <code>[open, close]</code> (öffnend, schließend); <code>spaceInside</code> (<code>'none'</code>, <code>'thin'</code> für ein schmales geschütztes Leerzeichen oder <code>'nbsp'</code>) steht innerhalb des primären Paars.</td></tr>
   </tbody>
 </table>
 
-Ein Apostroph zwischen zwei Buchstaben wird zu `’` (`don’t`, `l’eau`), ebenso einer, der nichts schließt (`the dogs’ bowls`, `’90s`). Ein Leerzeichen innerhalb eines französischen Paars (`" bonjour "`) wird durch das schmale geschützte Leerzeichen ersetzt. Inline-Code, Codeblöcke, Formeln, Linkadressen und Attribute bleiben unberührt, ebenso ein einzelnes `"` zwischen zwei Leerzeichen (`12 " board`). Legenden, Anmerkungen und Tabellenzellen folgen derselben Einstellung.
+Ein Apostroph zwischen zwei Buchstaben wird zu `’` (`don’t`, `l’eau`), ebenso einer, der nichts schließt (`the dogs’ bowls`, `’90s`). Seit postext 1.129 wird auch ein Apostroph, der ein in der Sprache verkürztes Wort eröffnet, zu `’` und nie zu einem öffnenden `‘`: im Englischen `’tis`, `’twas`, `’em`, `rock ’n’ roll` und `’cause`, im Niederländischen `’s avonds` und `’t`, im Deutschen `so ’n Ding`. Ein Leerzeichen innerhalb eines französischen Paars (`" bonjour "`) wird durch das schmale geschützte Leerzeichen ersetzt. Inline-Code, Codeblöcke, Formeln, Linkadressen und Attribute bleiben unberührt, ebenso ein einzelnes `"` zwischen zwei Leerzeichen (`12 " board`). Legenden, Anmerkungen und Tabellenzellen folgen derselben Einstellung.
 
 Die Paare, die `'auto'` setzt: Englisch `“…” ‘…’`; britisches Englisch und Walisisch `‘…’ “…”`; Deutsch, Tschechisch, Slowakisch, Slowenisch, Isländisch, Estnisch und Litauisch `„…“ ‚…‘` (Deutsch in der Schweiz `«…» ‹…›`); Polnisch `„…” «…»`; Ungarisch `„…” »…«`; Rumänisch `„…” «…»`; Kroatisch `„…” ‚…’`; Französisch `« … »` mit schmalen geschützten Leerzeichen und `“…”`; Spanisch, Katalanisch, Galicisch, Baskisch, Italienisch und Griechisch `«…» “…”`; Portugiesisch `“…” ‘…’` (Portugal `«…» “…”`); Niederländisch, Afrikaans, Irisch und Türkisch `“…” ‘…’`; Schwedisch und Finnisch `”…” ’…’`; Dänisch `»…« ›…‹`; Norwegisch `«…» ‘…’`; Russisch, Ukrainisch und Belarussisch `«…» „…“`; Chinesisch `“…” ‘…’` (traditionell `「…」『…』`); Japanisch `「…」『…』`.
 
@@ -347,6 +347,22 @@ const custom: PostextConfig = {
   typography: { quotes: { primary: ['»', '«'], secondary: ['›', '‹'], spaceInside: 'none' } },
 };
 ```
+
+#### Passagen in einer anderen Sprache
+
+Seit postext 1.129 folgt `'auto'` der Sprache jeder Passage, wie es die Silbentrennung tut. Die Paare ihrer Sprache erhalten Blöcke in einem Container, der sie angibt (`:::paragraphs{lang=en}`, `:::callout{lang=en}`, `:::verse{lang=en}`), Inline-Isolierungen, die sie angeben (`:ltr[…]{lang=en}`), und Kapitel, deren [Kapitelstil](/de/docs/configuration-styles#kapitelstile) in einer anderen Sprache trennt (`bodyText.hyphenation.locale: 'en'`). Ein polnischer Roman mit einem englischen Brief ist damit ein einziges Dokument:
+
+```markdown
+Napisał "list" do brata.
+
+:::paragraphs{lang=en}
+"Dear brother," it began, "'tis the season."
+:::
+
+I dodał :ltr["see you soon"]{lang=en} na końcu.
+```
+
+Der polnische Text druckt `„list”`, der Brief `“Dear brother,” … “’tis the season.”` und die Isolierung am Ende `“see you soon”`. Ein Zitat schließt mit dem Paar, mit dem es geöffnet wurde, auch wenn die Sprache darin wechselt: Ein englisches Zitat, das im polnischen Text weiterläuft, endet also trotzdem auf `”`. Eine Passage in einer Sprache ohne hinterlegte Paare lässt die Anführungszeichen, die sie öffnet, wie getippt. Paare, die Sie selbst festlegen (`{ primary, secondary }`), gelten in jeder Passage. Dieselben Passagen erhalten die [festen Wortbindungen](/de/docs/configuration-text#fließtext) ihrer Sprache.
 
 In der Sandbox steht **Anführungszeichen** in den Satzregeln, mit einer Vorschau der gedruckten Paare. Die Satzkonventionen für Polnisch, Tschechisch, Slowakisch, Slowenisch, Kroatisch und Ungarisch setzen `quotes: 'auto'` (siehe [Satzkonventionen](/de/docs/configuration-text#satzkonventionen)).
 

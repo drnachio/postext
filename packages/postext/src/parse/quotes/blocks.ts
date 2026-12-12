@@ -22,7 +22,7 @@ function quotedBlock(block: ContentBlock, pairs: ResolvedQuotePairs): ContentBlo
   if (!TEXT_BLOCKS.has(block.type) || block.rawBody !== undefined) return block;
   const code = block.inlineCode;
   const skip = (map: readonly number[]) => (i: number): boolean => inRanges(code, map[i]);
-  const set = smartQuoteSpans(block.spans, pairs, skip(block.sourceMap));
+  const set = smartQuoteSpans(block.spans, pairs, skip(block.sourceMap), block.lang);
   let out = block;
   if (set) {
     const text = set.spans.map((s) => s.text).join('');
@@ -37,7 +37,7 @@ function quotedBlock(block: ContentBlock, pairs: ResolvedQuotePairs): ContentBlo
     };
   }
   if (block.literalBreaks) {
-    const lit = smartQuoteSpans(block.literalBreaks.spans, pairs, skip(block.literalBreaks.sourceMap));
+    const lit = smartQuoteSpans(block.literalBreaks.spans, pairs, skip(block.literalBreaks.sourceMap), block.lang);
     if (lit) {
       out = out === block ? { ...block } : out;
       out.literalBreaks = { text: lit.spans.map((s) => s.text).join(''), spans: lit.spans, sourceMap: remapThrough(block.literalBreaks.sourceMap, lit.from) };
@@ -46,9 +46,10 @@ function quotedBlock(block: ContentBlock, pairs: ResolvedQuotePairs): ContentBlo
   return out;
 }
 
-/** A design's text with its quotes set. */
-function quotedSource(source: DesignSource, pairs: ResolvedQuotePairs): DesignSource {
-  const edit = smartQuoteText(source.text, pairs, (i) => source.prefix !== undefined && i < source.prefix);
+/** A design's text with its quotes set, in the language of the box it
+ *  prints in when that names one. */
+function quotedSource(source: DesignSource, pairs: ResolvedQuotePairs, lang: string | undefined): DesignSource {
+  const edit = smartQuoteText(source.text, pairs, (i) => source.prefix !== undefined && i < source.prefix, lang !== undefined ? { langAt: () => lang } : undefined);
   return edit ? { ...source, text: edit.text, sourceMap: remapThrough(source.sourceMap, edit.from) } : source;
 }
 
@@ -56,8 +57,10 @@ function quotedSource(source: DesignSource, pairs: ResolvedQuotePairs): DesignSo
  * `result` with the straight quotes of its blocks set as `pairs`
  * (`typography.quotes`, #1965): paragraphs, headings, quotations and list
  * items, and the texts a box's design prints from the document. Their
- * inline code is left alone. `result` itself without pairs; its blocks
- * are replaced in place otherwise (the parse made them).
+ * inline code is left alone. Under `'auto'` a block or a run that names
+ * its language takes that language's pairs (#2012). `result` itself
+ * without pairs; its blocks are replaced in place otherwise (the parse
+ * made them).
  */
 export function smartQuoteBlocks<T extends { blocks: ContentBlock[] }>(result: T, pairs: ResolvedQuotePairs | undefined): T {
   if (!pairs) return result;
@@ -66,7 +69,7 @@ export function smartQuoteBlocks<T extends { blocks: ContentBlock[] }>(result: T
     let next = quotedBlock(block, pairs);
     if (block.designSources) {
       const sources: Record<string, DesignSource> = {};
-      for (const [id, source] of Object.entries(block.designSources)) sources[id] = quotedSource(source, pairs);
+      for (const [id, source] of Object.entries(block.designSources)) sources[id] = quotedSource(source, pairs, block.lang);
       next = { ...next, designSources: sources };
     }
     if (next !== block) result.blocks[i] = next;
@@ -76,5 +79,5 @@ export function smartQuoteBlocks<T extends { blocks: ContentBlock[] }>(result: T
 
 /** `pairs` as part of a parse memo's key: `''` for none. */
 export function quotePairsKey(pairs: ResolvedQuotePairs | undefined): string {
-  return pairs ? `q${pairs.primary.join('')}${pairs.secondary.join('')}${pairs.spaceInside[0]}` : '';
+  return pairs ? `q${pairs.primary.join('')}${pairs.secondary.join('')}${pairs.spaceInside[0]}${pairs.language ?? ''}` : '';
 }
