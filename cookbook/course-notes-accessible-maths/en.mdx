@@ -1,0 +1,62 @@
+---
+title: "Course notes whose formulas a screen reader can read"
+summary: "Statistics notes whose formulas carry MathML and a spoken reading, written with the course's own TeX macros, so a blind student hears every equation."
+plain: "Course notes full of formulas, made so that a student who uses a screen reader or a braille display can read every formula, not only the words around it."
+description: "Statistics notes with the course's TeX macros, MathML beside every formula and spoken alt text in the PDF, readable by screen readers and braille displays."
+question: "How do I make formulas readable by screen readers and braille displays?"
+aliases: ["MathML", "screen reader", "alt text for formulas", "braille", "Nemeth", "newcommand", "TeX macros", "accessible maths"]
+---
+
+## What you'll build
+
+Three pages of notes for the fourth unit of an introductory statistics course, on a 156 × 234 mm trim in Source Serif with a blue accent: the expectation, the variance, two inequalities and three exercises, with numbered display equations cited in the text. They look like any well-set maths notes. The difference is in how they read. A formula drawn as vector paths is a picture to a screen reader, so these notes give each one a reading of its own: the PDF names every formula by what it says ("E of X equals the sum over i of x sub i times p sub i"), and the HTML and EPUB editions carry each formula's MathML beside its drawing, which a screen reader can step through term by term and a braille display shows in Nemeth. Under the pages, the recipe lists each display formula with its spoken reading and its braille cells.
+
+## Method
+
+### 1 · Write the course's notation once
+
+The Markdown writes `\E[X]`, `\Var(X)`, `\Cov(X, Y)`, `\Prob(A)` and `\abs{x}`: commands no TeX engine knows, the way a course's LaTeX preamble would define them with `\newcommand`. The [short answer](#the-short-answer) defines them in `math.macros`, `#1` standing for an argument. They are expanded before a formula is read, so the drawing, the MathML and the spoken reading all see the same TeX, and a change of notation (`\mathbb{E}` for `\operatorname{E}`) is one line.
+
+### 2 · Name each formula by what it says
+
+`math.altText: 'speech'` reads every formula aloud with the Speech Rule Engine, in the book's language: ClearSpeak in English, MathSpeak in Spanish. The reading becomes the `/Alt` of the formula's `Formula` element in the tagged PDF, the `aria-label` of its drawing in HTML and the `alttext` of its MathML. With the default, `'tex'`, a screen reader would spell out the TeX instead.
+
+### 3 · Keep MathML beside the drawing
+
+`math.output` stays at its default, `'mathml+svg'`, stated here so the choice is visible. In the HTML and EPUB editions each formula is its drawing, hidden from assistive technology, followed by its MathML, hidden from sight. The MathML is MathML Core with the TeX kept as an annotation, so it also survives a copy and paste into an editor. An EPUB made from these notes declares the `MathML` and `latex` accessibility features.
+
+### 4 · Let the text say what it refers to
+
+The text never writes "see above". Equations are cited by number, `\eqref{eq:linear}`, and a sentence that uses a result names it ("by linearity"), so a listener who skips a formula still follows the argument.
+
+### 5 · Check what a reader will hear
+
+<Excerpt region="reading" />
+
+Under the pages, each display formula is listed with what `mathSpeech` says and what `mathBraille` writes in Nemeth cells, from the same macros and the same TeX the pages use.
+
+## Variations
+
+### Let the reading system draw the formulas
+
+An EPUB reading system that draws MathML itself (Apple Books, Thorium) can take the MathML alone, which reflows with the reader's font size.
+
+```diff
+-  output: { html: 'mathml+svg', epub: 'mathml+svg' },
++  output: { html: 'mathml+svg', epub: 'mathml' },
+```
+
+### Read formulas in MathSpeak
+
+MathSpeak is closer to the symbols ("StartFraction a Over b EndFraction"), and some students who use braille prefer it.
+
+```diff
+-  speech: { style: 'clearspeak' },
++  speech: { style: 'mathspeak' },
+```
+
+## Pitfalls
+
+- Speech covers 13 languages (English, Spanish, Catalan, French, German, Italian, Danish, Norwegian Bokmål and Nynorsk, Swedish, Afrikaans, Hindi and Korean). In another language formulas are named by their TeX and a `speechUnavailable` warning says so.
+- A command neither MathJax nor `math.macros` knows prints in red with a `macroUnknown` warning. Define it, or correct its name.
+- `\enclose`, `\mathtip` and other MathJax extensions write MathML outside MathML Core, which some reading systems skip; a `mathmlUnsupported` warning names them. The drawing is unaffected.
