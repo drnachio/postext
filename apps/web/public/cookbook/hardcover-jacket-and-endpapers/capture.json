@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "hardcover-jacket-and-endpapers",
-  "sourceHash": "d1751ebbdd4878716b76aaf95c93e7da88b5a6e741d546ab27545b4c591ed6ea",
+  "sourceHash": "a7c6c1a793f568e881e46a455bc9264cbf56f8748fffe0f56b7bc9564454de8b",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.127.1",
+    "postextPdf": "1.127.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:54.929Z",
+  "capturedAt": "2026-12-12T17:14:21.474Z",
   "variants": {
     "en": {
-      "hash8": "96b2960a",
-      "vdtHash": "c9e75f31464d145ab7d4461834fbdc82a9c16216",
+      "hash8": "49a65d53",
+      "vdtHash": "7597e120eb095d7886d440b7155dac4b6a17c386",
       "timings": {
-        "importMs": 741,
-        "fontsMs": 273,
-        "buildMs": 333,
-        "totalMs": 2290,
+        "importMs": 681,
+        "fontsMs": 82,
+        "buildMs": 197,
+        "totalMs": 1843,
         "builds": 4
       },
       "specimen": {
@@ -94,7 +94,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 67208,
+          "bytes": 67212,
           "alt": "Opening page 9: The Spirits’ Mountain."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 93306,
+          "bytes": 93262,
           "alt": "Page 21: IV."
         },
         {
@@ -220,24 +220,26 @@
       },
       "pdf": {
         "file": "hardcover-jacket-and-endpapers.pdf",
-        "bytes": 1240358,
+        "bytes": 1238554,
         "pages": 41
       },
       "sandbox": {
         "file": "hardcover-jacket-and-endpapers.postext",
-        "bytes": 999293,
+        "bytes": 999289,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "05a30018b5384636",
-            "lines": "7b878e1f8869aec9"
+            "hash": "f89cb1dd3321f2f5",
+            "lines": "64a5b32920219923"
           }
         ],
         "warnings": [
-          "raggedLine “From the day on which, notwithstanding your"
+          "raggedLine “From the day on which, notwithstanding your",
+          "raggedLine “At last, one afternoon—I thought myself the",
+          "raggedLine Night began to cast her shadows, the moon"
         ]
       },
       "detected": {
@@ -496,16 +498,16 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 18,
-          "share": 0.0361,
+          "count": 22,
+          "share": 0.0444,
           "worst": 2.8
         },
         "raggedLines": {
-          "count": 1
+          "count": 3
         },
         "runtFixes": {
-          "count": 2,
-          "tracked": 2,
+          "count": 3,
+          "tracked": 3,
           "worst": 10
         },
         "findings": [
@@ -517,17 +519,12 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "18 of 499 justified lines (3.6 %) stretch past 2× (worst 2.8×); loosest: p. 18 2.8× “The Postigo clock struck midnight. Beatriz heard”, p. 10 2.67× “As they went, Alonso related in these words the”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”"
+            "detail": "22 of 496 justified lines (4.4 %) stretch past 2× (worst 2.8×); loosest: p. 18 2.8× “The Postigo clock struck midnight. Beatriz heard”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”, p. 11 2.66× ““This mountain, which is now called the Spirits’”"
           },
           {
             "check": "C35",
             "severity": "info",
-            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 26 −10‰ “At that moment, the lord of the festival, Fernan…”, p. 20 −5‰ “When her attendants rushed in, aghast, to tell h…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+            "detail": "3 paragraphs set a line short with tracking (worst −10‰, the cap): p. 26 −10‰ “At that moment, the lord of the festival, Fernan…”, p. 33 −10‰ ““Who art thou? What is thy fatherland? Where dos…”, p. 20 −5‰ “When her attendants rushed in, aghast, to tell h…”"
           },
           {
             "check": "vdt",
@@ -558,13 +555,13 @@
       }
     },
     "es": {
-      "hash8": "e0e38d81",
+      "hash8": "5af463cf",
       "vdtHash": "3fe92fef18e694b2611a0eb4fd85186c499d6a33",
       "timings": {
-        "importMs": 1045,
-        "fontsMs": 139,
-        "buildMs": 186,
-        "totalMs": 4079,
+        "importMs": 659,
+        "fontsMs": 99,
+        "buildMs": 180,
+        "totalMs": 1763,
         "builds": 4
       },
       "specimen": {
@@ -772,7 +769,7 @@
       },
       "sandbox": {
         "file": "hardcover-jacket-and-endpapers.postext",
-        "bytes": 998850,
+        "bytes": 998848,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
@@ -1056,17 +1053,7 @@
           {
             "check": "C34",
             "severity": "info",
-            "detail": "capture.expect.raggedLines accepts 1, and the edition has 0"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "capture.expect.raggedLines accepts 3, and the edition has 0"
           },
           {
             "check": "sandbox",

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "paperback-cover-with-flaps",
-  "sourceHash": "9190418b2701f0e466b12a8c8bb92035275f3aed572502b75eac66752c1fa7b1",
+  "sourceHash": "7aa40ec39f59c3df9fba7c16a71c899b3244132829d4032902997cb559145677",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.127.1",
+    "postextPdf": "1.127.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.775Z",
+  "capturedAt": "2026-12-12T17:14:25.762Z",
   "variants": {
     "en": {
-      "hash8": "3fb819b9",
-      "vdtHash": "aac2f9be622666b66476f007f69fba50b87bbf4b",
+      "hash8": "cd455dac",
+      "vdtHash": "d16375e2823da7aecbf5f4f3ffbba53f3eb879a6",
       "timings": {
-        "importMs": 2045,
-        "fontsMs": 206,
-        "buildMs": 194,
-        "totalMs": 3934,
+        "importMs": 690,
+        "fontsMs": 64,
+        "buildMs": 219,
+        "totalMs": 1805,
         "builds": 2
       },
       "specimen": {
@@ -94,7 +94,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 67208,
+          "bytes": 67212,
           "alt": "Opening page 9: The Spirits’ Mountain."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1583,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 112830,
+          "bytes": 113040,
           "alt": "Page 10: I."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1583,
           "file": "p20.webp",
           "strip": "p20.s.webp",
-          "bytes": 135118,
+          "bytes": 135026,
           "alt": "Page 20."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 93306,
+          "bytes": 93262,
           "alt": "Page 21: IV."
         },
         {
@@ -231,24 +231,26 @@
       },
       "pdf": {
         "file": "paperback-cover-with-flaps.pdf",
-        "bytes": 590380,
+        "bytes": 588584,
         "pages": 38
       },
       "sandbox": {
         "file": "paperback-cover-with-flaps.postext",
-        "bytes": 355728,
+        "bytes": 355727,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "c8cde58a1d06dd0e",
-            "lines": "d14b17dc57830540"
+            "hash": "3d1d6c231ace70fd",
+            "lines": "efcbd19c55f9181e"
           }
         ],
         "warnings": [
-          "raggedLine “From the day on which, notwithstanding your"
+          "raggedLine “From the day on which, notwithstanding your",
+          "raggedLine “At last, one afternoon—I thought myself the",
+          "raggedLine Night began to cast her shadows, the moon"
         ]
       },
       "detected": {
@@ -508,16 +510,16 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 18,
-          "share": 0.0361,
+          "count": 22,
+          "share": 0.0444,
           "worst": 2.8
         },
         "raggedLines": {
-          "count": 1
+          "count": 3
         },
         "runtFixes": {
-          "count": 2,
-          "tracked": 2,
+          "count": 3,
+          "tracked": 3,
           "worst": 10
         },
         "findings": [
@@ -529,17 +531,12 @@
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "18 of 499 justified lines (3.6 %) stretch past 2× (worst 2.8×); loosest: p. 18 2.8× “The Postigo clock struck midnight. Beatriz heard”, p. 10 2.67× “As they went, Alonso related in these words the”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”"
+            "detail": "22 of 496 justified lines (4.4 %) stretch past 2× (worst 2.8×); loosest: p. 18 2.8× “The Postigo clock struck midnight. Beatriz heard”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”, p. 11 2.66× ““This mountain, which is now called the Spirits’”"
           },
           {
             "check": "C35",
             "severity": "info",
-            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 26 −10‰ “At that moment, the lord of the festival, Fernan…”, p. 20 −5‰ “When her attendants rushed in, aghast, to tell h…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
+            "detail": "3 paragraphs set a line short with tracking (worst −10‰, the cap): p. 26 −10‰ “At that moment, the lord of the festival, Fernan…”, p. 33 −10‰ ““Who art thou? What is thy fatherland? Where dos…”, p. 20 −5‰ “When her attendants rushed in, aghast, to tell h…”"
           },
           {
             "check": "vdt",
@@ -570,13 +567,13 @@
       }
     },
     "es": {
-      "hash8": "c9e75c33",
+      "hash8": "95bff647",
       "vdtHash": "6cfb165bfa266321ee6b6c7f49b935dd88a6bd89",
       "timings": {
-        "importMs": 2215,
-        "fontsMs": 220,
-        "buildMs": 186,
-        "totalMs": 3996,
+        "importMs": 691,
+        "fontsMs": 59,
+        "buildMs": 189,
+        "totalMs": 1725,
         "builds": 2
       },
       "specimen": {
@@ -795,7 +792,7 @@
       },
       "sandbox": {
         "file": "paperback-cover-with-flaps.postext",
-        "bytes": 355480,
+        "bytes": 355478,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
@@ -1080,17 +1077,7 @@
           {
             "check": "C34",
             "severity": "info",
-            "detail": "capture.expect.raggedLines accepts 1, and the edition has 0"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "capture.expect.raggedLines accepts 3, and the edition has 0"
           },
           {
             "check": "sandbox",
