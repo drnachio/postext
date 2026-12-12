@@ -1,6 +1,6 @@
 {
   "name": "postext-sandbox",
-  "version": "1.126.0",
+  "version": "1.126.1",
   "description": "The Postext Sandbox as a React component: Markdown editor, design panels and live Canvas, PDF, Folio, HTML and EPUB previews of the Postext layout engine.",
   "type": "module",
   "license": "MIT",
