@@ -79,12 +79,32 @@ export function complexShaperReady(): boolean {
  */
 export function codePointNeedsComplexShaping(cp: number): boolean {
   if (cp < 0x0590) return false;
+  return codePointIsRightToLeft(cp) || isIndicCodePoint(cp);
+}
+
+/**
+ * Whether a code point is a letter or mark of a right-to-left script (the
+ * blocks {@link codePointNeedsComplexShaping} sends to HarfBuzz for that
+ * reason). Kept apart from "needs HarfBuzz" (#2023): an Indic run is shaped
+ * by HarfBuzz but left to right, its pieces keep their script, and fontkit
+ * hands its glyphs over in logical order.
+ */
+export function codePointIsRightToLeft(cp: number): boolean {
+  if (cp < 0x0590) return false;
   return cp <= 0x08ff
-    || isIndicCodePoint(cp)
     || (cp >= 0xfb1d && cp <= 0xfdff)
     || (cp >= 0xfe70 && cp <= 0xfefe)
     || (cp >= 0x10800 && cp <= 0x10fff)
     || (cp >= 0x1e800 && cp <= 0x1efff);
+}
+
+/** Whether `text` holds a character {@link codePointIsRightToLeft}. */
+export function hasRightToLeftText(text: string): boolean {
+  for (const ch of text) {
+    const cp = ch.codePointAt(0)!;
+    if (cp >= 0x0590 && codePointIsRightToLeft(cp)) return true;
+  }
+  return false;
 }
 
 /**

@@ -52,7 +52,7 @@ npm install postext postext-pdf
   - `'missingGlyph'` (`PdfMissingGlyphWarning`): caratteri privi di glifo in tutti i file forniti per quel font.
   - `'variableFontDefaultInstance'` (`PdfVariableFontWarning`): un font variabile è stato richiesto a un peso diverso dalla sua istanza predefinita.
   - `'cffEmbeddedWhole'` (`PdfCffEmbeddedWholeWarning`): un font CFF di oltre 2 MB è stato incorporato per intero anziché come sottoinsieme.
-  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): testo da destra a sinistra o con legature disegnato senza HarfBuzz perché il binario non si è caricato (`reason` elenca i percorsi tentati), lasciando fuori posto i segni diacritici arabi.
+  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): testo da destra a sinistra, con legature o indiano disegnato senza HarfBuzz perché il binario non si è caricato (`reason` elenca i percorsi tentati), lasciando fuori posto i segni diacritici arabi e, in devanagari, bengali, tamil e nelle altre scritture indiane, legature consonantiche e segni vocalici che possono differire dall'impaginazione misurata.
   - `'outputProfileUnavailable'` (`PdfPrintWarning`): in un rendering CMYK il profilo ICC di output non si è caricato ed è subentrata la conversione semplificata.
   - `'pageNegativeIgnored'` (`PdfPrintWarning`): l’opzione `pageNegative` è stata ignorata perché PDF/X-1a non ammette il suo metodo di fusione.
   - `'spotTintsExhausted'` (`PdfPrintWarning`): esaurito il limite di codici per le tinte distinte degli inchiostri piatti (circa 25 milioni); le tinte restanti vengono stampate in quadricromia.

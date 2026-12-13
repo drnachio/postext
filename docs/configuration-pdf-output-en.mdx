@@ -53,7 +53,7 @@ npm install postext postext-pdf
   - `'missingGlyph'` (`PdfMissingGlyphWarning`): characters that no supplied font file for that face could render.
   - `'variableFontDefaultInstance'` (`PdfVariableFontWarning`): a variable font was requested at a weight other than its default instance.
   - `'cffEmbeddedWhole'` (`PdfCffEmbeddedWholeWarning`): a CFF (`.otf`) face larger than 2 MB had to be embedded unsubsetted.
-  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): right-to-left or joining text rendered without HarfBuzz because the WASM binary could not be loaded (`reason` lists every path tried), causing misplaced Arabic marks.
+  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): right-to-left, joining or Indic text rendered without HarfBuzz because the WASM binary could not be loaded (`reason` lists every path tried), causing misplaced Arabic marks and, in Devanagari, Bengali, Tamil and the other Indic scripts, conjuncts and vowel signs that may differ from the measured layout.
   - `'outputProfileUnavailable'` (`PdfPrintWarning`): a CMYK render could not load its ICC output profile and fell back to naive colour conversion.
   - `'pageNegativeIgnored'` (`PdfPrintWarning`): `pageNegative` was skipped because PDF/X-1a forbids its blend mode.
   - `'spotTintsExhausted'` (`PdfPrintWarning`): the render exceeded its distinct spot-tint code budget (roughly 25 million) and separated remaining tints as process colours.

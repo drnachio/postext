@@ -282,7 +282,7 @@ export async function renderToPdf(
     await loadComplexShaper(options.harfbuzzWasm, ({ reason }) => warn({
       kind: 'complexShapingUnavailable',
       reason,
-      message: `postext-pdf: HarfBuzz did not load, so right-to-left and joining text is shaped with fontkit and its marks are misplaced (${reason})`,
+      message: `postext-pdf: HarfBuzz did not load, so right-to-left, joining and Indic text is shaped with fontkit: its marks are misplaced, and Indic conjuncts and vowel signs may be wrong (${reason})`,
     }));
   }
 

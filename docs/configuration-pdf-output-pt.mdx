@@ -51,7 +51,7 @@ O pacote expõe um ponto de entrada único com as seguintes funções e tipos pr
   - `'missingGlyph'` (`PdfMissingGlyphWarning`): caracteres para os quais nenhum arquivo da variante possui glifo;
   - `'variableFontDefaultInstance'` (`PdfVariableFontWarning`): fonte variável solicitada em um peso diferente da sua instância padrão;
   - `'cffEmbeddedWhole'` (`PdfCffEmbeddedWholeWarning`): fonte CFF com mais de 2 MB incorporada por inteiro;
-  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): texto da direita para a esquerda ou de letras ligadas desenhado sem o HarfBuzz porque não foi possível carregá-lo (`reason` lista os locais tentados), deixando os sinais diacríticos do árabe mal posicionados;
+  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): texto da direita para a esquerda, de letras ligadas ou índico desenhado sem o HarfBuzz porque não foi possível carregá-lo (`reason` lista os locais tentados), deixando os sinais diacríticos do árabe mal posicionados e, em devanágari, bengali, tâmil e nas demais escritas índicas, conjuntos e sinais vocálicos que podem diferir do layout medido;
   - `'outputProfileUnavailable'` (`PdfPrintWarning`): renderização em CMYK convertida pela fórmula simples porque o perfil ICC de saída não pôde ser carregado;
   - `'pageNegativeIgnored'` (`PdfPrintWarning`): opção de página em negativo ignorada em um arquivo PDF/X-1a;
   - `'spotTintsExhausted'` (`PdfPrintWarning`): a renderização esgotou o limite de códigos para retículas distintas de cores especiais (cerca de 25 milhões) e imprimiu o restante em quadricromia;
