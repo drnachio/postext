@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-El resumen portugués se escribe en el Markdown, como un resumen con `lang=pt`, y ocupa el lugar de `translations.pt.abstract`. El callout de dentro de cada resumen dibuja su recuadro, y el estilo de párrafo de dentro del callout fija su letra:
+El resumen portugués se escribe en el Markdown, como un resumen con `lang=pt`, y ocupa el lugar de `translations.pt.abstract`. El callout de dentro de cada resumen dibuja su recuadro y fija su letra:
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ Los campos de `article` están en [El frontmatter del artículo](/es/docs/journa
 
 <Excerpt region="title" />
 
-Ningún marcador imprime `article.translations`, así que el H1 lleva también el título portugués como atributo, y `{attr.pt}` lo imprime en cursiva bajo `{titleText}`. El resto del bloque, de la revista a las fechas, sale del frontmatter.
+`{translatedTitle.pt}` imprime en cursiva bajo `{titleText}` el título portugués de `article.translations`, así que el título se escribe una sola vez, en el frontmatter. El resto del bloque, de la revista a las fechas, también sale del frontmatter, y los folios empiezan en el `fpage` del artículo, 214.
 
 ### 3 · Encierra los dos resúmenes
 
 <Excerpt region="abstracts" />
 
-Cada estilo de callout ocupa todo el ancho e imprime su rótulo como título del recuadro: Resumen, de las palabras del diseño traducidas con `t()`, y Resumo en el recuadro portugués. El estilo de párrafo compone los resúmenes en la sans, en bandera y sin sangría en su primera línea.
+Cada estilo de callout ocupa todo el ancho e imprime su rótulo como título del recuadro: Resumen, de las palabras del diseño traducidas con `t()`, y Resumo en el recuadro portugués. El `body` del estilo compone los resúmenes en la sans y en bandera. El texto principal compone sus primeros párrafos sin sangría (`indentAfterHeading: false`), y el primer párrafo de un recuadro lo sigue, así que cada resumen empieza sin sangría.
 
 ### 4 · Escribe el JATS con el perfil de SciELO
 
@@ -110,6 +106,6 @@ La receta [Nº 240](/es/cookbook/pmc-ready-article) prepara el paquete que recib
 
 ## Errores frecuentes
 
-- El estilo de un callout se elige con `type=`. Un atributo `style=` en `:::callout` se ignora sin aviso, y el recuadro toma el primer estilo.
-- El país es un código ISO como `BR`. Un país escrito con su nombre en otro idioma, como Brasil, llega al XML sin su código, y la comprobación de SciELO falla.
+- El estilo de un callout se elige con `type=`. Un atributo `style=` en `:::callout` no se lee: el recuadro toma el primer estilo, y un aviso de contenido lo indica.
+- El país es un código ISO como `BR`, o un nombre en inglés o en la lengua del artículo (Brasil en un artículo en español o en portugués). Un nombre en una tercera lengua llega al XML sin su código, y la comprobación de SciELO falla.
 - Un encabezado dentro de `:::abstract` se convierte en una `sec` del resumen en el JATS. Escribe el resumen como párrafos sin más.

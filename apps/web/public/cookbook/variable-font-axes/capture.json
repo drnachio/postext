@@ -1,0 +1,608 @@
+{
+  "schemaVersion": 1,
+  "slug": "variable-font-axes",
+  "sourceHash": "28b7fe651fbea4ceb67bf1c0c926cde9cc7d5163a5f5491a2cbf0b1ee4ebb116",
+  "engine": {
+    "postext": "1.134.0",
+    "postextPdf": "1.134.0",
+    "source": "npm"
+  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-13T05:20:52.781Z",
+  "variants": {
+    "en": {
+      "hash8": "a5340589",
+      "vdtHash": "92d6b13a8c6f0ceb373d1c03bb8dd0a911809d07",
+      "timings": {
+        "importMs": 407,
+        "fontsMs": 25,
+        "buildMs": 66,
+        "totalMs": 1595,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          200,
+          260
+        ],
+        "dpi": 150,
+        "layoutType": "double",
+        "gutterMm": 6,
+        "mirror": false,
+        "body": {
+          "family": "Roboto Flex",
+          "sizePt": 9,
+          "leadingPt": 12.5
+        },
+        "families": [
+          "Roboto Flex",
+          "Roboto Flex@#Italic+wdth=112",
+          "Roboto Flex@GRAD=150+wdth=50",
+          "Roboto Flex@wdth=151+wght=300",
+          "Roboto Flex@wdth=25+wght=1000"
+        ],
+        "pages": 2,
+        "ownLines": 114
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1300,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 132684,
+          "alt": "Opening page 1: Cut to size."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1300,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 60852,
+          "alt": "Page 2: Where it pays."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "variable-font-axes.pdf",
+        "bytes": 44152,
+        "pages": 2
+      },
+      "sandbox": {
+        "file": "variable-font-axes.postext",
+        "bytes": 21897,
+        "folio": "3fc80ec6",
+        "chapters": [
+          {
+            "pages": 2,
+            "hash": "5822a0c661372f24",
+            "lines": "f9dba3288ff8bff4"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.lineHeight",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "fontVariations",
+          "fontVariations[].axes",
+          "fontVariations[].axes.GRAD",
+          "fontVariations[].axes.wdth",
+          "fontVariations[].axes.wght",
+          "fontVariations[].family",
+          "fontVariations[].instance",
+          "fontVariations[].name",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].span",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.gutterWidth",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "fontVariations",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 141,
+        "designElements": 5,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Roboto Flex@#Italic+wdth=112",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex@GRAD=150+wdth=50",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex@GRAD=150+wdth=50",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex@wdth=151+wght=300",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex@wdth=25+wght=1000",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "variable-fonts"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 5,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.87
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 10.1 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "c535ecfe",
+      "vdtHash": "c0db009d4bd39ab6ea77b316bad5d28cce600456",
+      "timings": {
+        "importMs": 704,
+        "fontsMs": 24,
+        "buildMs": 59,
+        "totalMs": 1832,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          200,
+          260
+        ],
+        "dpi": 150,
+        "layoutType": "double",
+        "gutterMm": 6,
+        "mirror": false,
+        "body": {
+          "family": "Roboto Flex",
+          "sizePt": 9,
+          "leadingPt": 12.5
+        },
+        "families": [
+          "Roboto Flex",
+          "Roboto Flex@#Italic+wdth=112",
+          "Roboto Flex@GRAD=150+wdth=50",
+          "Roboto Flex@wdth=151+wght=300",
+          "Roboto Flex@wdth=25+wght=1000"
+        ],
+        "pages": 2,
+        "ownLines": 114
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1300,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 121334,
+          "alt": "Página de apertura 1: Cortada a medida."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1300,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 100772,
+          "alt": "Página 2: El tamaño óptico sigue al texto."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "variable-font-axes.pdf",
+        "bytes": 50297,
+        "pages": 2
+      },
+      "sandbox": {
+        "file": "variable-font-axes.postext",
+        "bytes": 21278,
+        "folio": "3fc80ec6",
+        "chapters": [
+          {
+            "pages": 2,
+            "hash": "ed5306b2fffe7f74",
+            "lines": "48905d73ee2f558b"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.lineHeight",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "fontVariations",
+          "fontVariations[].axes",
+          "fontVariations[].axes.GRAD",
+          "fontVariations[].axes.wdth",
+          "fontVariations[].axes.wght",
+          "fontVariations[].family",
+          "fontVariations[].instance",
+          "fontVariations[].name",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].span",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.gutterWidth",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "fontVariations",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 141,
+        "designElements": 5,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Roboto Flex@#Italic+wdth=112",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex@GRAD=150+wdth=50",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex@GRAD=150+wdth=50",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex@wdth=151+wght=300",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex@wdth=25+wght=1000",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Roboto Flex",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "variable-fonts"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 4,
+        "looseLines": {
+          "count": 1,
+          "share": 0.0154,
+          "worst": 2.07
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 20.1 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}

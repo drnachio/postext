@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 243 · A bilingual article for SciELO ══════════════════════
 // https://postext.dev/en/cookbook/scielo-article-bilingual
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Alegreya, Alegreya Sans (SIL OFL 1.1) · Needs postext ≥ 1.128.0
+// Fonts: Alegreya, Alegreya Sans (SIL OFL 1.1) · Needs postext ≥ 1.134.0
 // A seed-germination study with its title and abstract in Portuguese beside its own
 // language: printed on the opener, written as trans-title-group and trans-abstract, and
 // checked as JATS for SciELO, whose rules ask for every affiliation in three forms.
@@ -44,9 +44,9 @@ const titleBlock = { enabled: true, minHeight: mm(60), slot: { elements: [
   small('citation', '{citation} · {doiUrl}', '#rule', 2.6, { align: 'right', overflow: 'clip' }),
   text('title', '{titleText}', SERIF, 20, { fontWeight: 700, lineHeight: 1.1,
     placement: below('#journal', 7, mm(160)) }),
-  // The Portuguese title is a heading attribute: no placeholder prints article.translations
-  text('trans', '{attr.pt}', SERIF, 12.5, { italic: true, lineHeight: 1.2, color: col('green'),
-    placement: below('#title', 2.4, mm(160)) }),
+  // The Portuguese title, from article.translations.pt in the front matter
+  text('trans', '{translatedTitle.pt}', SERIF, 12.5, { italic: true, lineHeight: 1.2,
+    color: col('green'), placement: below('#title', 2.4, mm(160)) }),
   text('authors', '{authors}', SANS, 10, { fontWeight: 500, placement: below('#trans', 5) }),
   small('affiliations', '{affiliations}', '#authors', 1.4),
   small('correspondence', '* {correspondence}', '#affiliations', 0.5),
@@ -63,11 +63,10 @@ const box = (id, title, accent) => ({ id, title, span: 'page', background: col('
   padding: { top: mm(3), right: mm(4), bottom: mm(3.4), left: mm(5) },
   titleStyle: { fontFamily: SANS, fontSize: pt(7.6), fontWeight: 700, color: col(accent),
     textTransform: 'uppercase', letterSpacing: pt(1.2), gap: mm(1.4) },
-  marginTop: pt(0), marginBottom: pt(LEAD * 0.6) });
+  marginTop: pt(0), marginBottom: pt(LEAD * 0.6),
+  // The text inside: sans-serif, flush left; its first line starts flush, as after a heading
+  body: { fontFamily: SANS, fontSize: pt(8.8), lineHeight: pt(12.4), textAlign: 'left' } });
 const calloutStyles = [box('abstract', LABEL[3], 'green'), box('resumo', 'Resumo', 'ochre')];
-// The text inside both boxes: flush left, no indent on the box's first line
-const paragraphStyles = [{ id: 'abstract', fontFamily: SANS, fontSize: pt(8.8),
-  lineHeight: pt(12.4), textAlign: 'left', firstLineIndent: pt(0) }];
 // #endregion
 
 const head = (id, content, edge, x, extra) => text(id, content, SANS, 7.2, { color: col('muted'),
@@ -89,12 +88,12 @@ const footer = { elements: [
 registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }));
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }),
-  colorPalette, header, footer, calloutStyles, paragraphStyles,
+  colorPalette, header, footer, calloutStyles,
   citations: { style: 'apa', bibliography: { fontSize: em(0.86), lineHeight: pt(11) } },
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, shortLabel: type.name })),
   headingStyles: [{ id: 'article', numbered: false, span: 'page', advancedDesign: titleBlock }],
+  // The folios start at the article's fpage, 214, from the front matter
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
-    pageNumbering: { startAt: 214 }, // fpage in the front matter
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(M), right: mm(M), mirror: true } },
   layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
   bodyText: { fontFamily: SERIF, fontSize: pt(9.6), lineHeight: pt(LEAD), color: col('ink'),

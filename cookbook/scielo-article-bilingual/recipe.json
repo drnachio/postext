@@ -15,11 +15,10 @@
   "answers": ["Q277"],
   "gotchas": [],
   "workarounds": [
-    { "package": "postext", "note": "the opener prints the Portuguese title from a heading attribute ({attr.pt}): no placeholder prints article.translations, so the title is written twice, in the front matter for the JATS and on the heading line for the page" },
     { "package": "postext", "note": "each abstract holds a callout whose style carries its label (Abstract, Resumen, Resumo): an :::abstract prints no title on the page, and a callout inside it is written to JATS as plain paragraphs" }
   ],
   "related": ["pmc-ready-article", "journal-article-full-metadata", "ojs-galley-from-postext", "medical-article-vancouver"],
-  "engine": { "postext": "1.128.0" },
+  "engine": { "postext": "1.134.0" },
   "kit": ["core", "fonts", "viewer"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "page", "pages": "all" },
@@ -37,5 +36,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-12-12",
-  "updated": "2026-12-12"
+  "updated": "2026-12-13"
 }

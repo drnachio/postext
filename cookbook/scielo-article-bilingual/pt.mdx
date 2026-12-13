@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-O resumo em português é escrito no Markdown, como um resumo com `lang=pt`, e toma o lugar de `translations.pt.abstract`. O callout dentro de cada resumo desenha o quadro, e o estilo de parágrafo dentro do callout define a letra:
+O resumo em português é escrito no Markdown, como um resumo com `lang=pt`, e toma o lugar de `translations.pt.abstract`. O callout dentro de cada resumo desenha o quadro e define a letra:
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ Os campos de `article` estão em [O front matter do artigo](/pt/docs/journal-art
 
 <Excerpt region="title" />
 
-Nenhum marcador imprime `article.translations`, então o H1 leva também o título em português como atributo, e `{attr.pt}` o imprime em itálico sob `{titleText}`. O resto do bloco, da revista às datas, vem do front matter.
+`{translatedTitle.pt}` imprime em itálico sob `{titleText}` o título em português de `article.translations`, então o título é escrito uma só vez, no front matter. O resto do bloco, da revista às datas, também vem do front matter, e a numeração começa no `fpage` do artigo, 214.
 
 ### 3 · Ponha os dois resumos em quadros
 
 <Excerpt region="abstracts" />
 
-Cada estilo de callout ocupa a largura da página e imprime o rótulo como título do quadro: Resumen, das palavras do design traduzidas com `t()`, e Resumo no quadro em português. O estilo de parágrafo compõe os resumos na sem serifa, alinhados à esquerda e sem recuo na primeira linha.
+Cada estilo de callout ocupa a largura da página e imprime o rótulo como título do quadro: Resumen, das palavras do design traduzidas com `t()`, e Resumo no quadro em português. O `body` do estilo compõe os resumos na sem serifa e alinhados à esquerda. O texto corrido compõe os primeiros parágrafos sem recuo (`indentAfterHeading: false`), e o primeiro parágrafo de um quadro segue essa regra, então cada resumo começa sem recuo.
 
 ### 4 · Escreva o JATS com o perfil da SciELO
 
@@ -110,6 +106,6 @@ A receita [Nº 240](/pt/cookbook/pmc-ready-article) monta o pacote que a PMC rec
 
 ## Erros comuns
 
-- O estilo de um callout é escolhido com `type=`. Um atributo `style=` em `:::callout` é ignorado sem aviso, e o quadro fica com o primeiro estilo.
-- O país é um código ISO como `BR`. Um país escrito pelo nome em outro idioma, como Brasil, chega ao XML sem o código, e a verificação da SciELO falha.
+- O estilo de um callout é escolhido com `type=`. Um atributo `style=` em `:::callout` não é lido: o quadro fica com o primeiro estilo, e um aviso de conteúdo indica isso.
+- O país é um código ISO como `BR`, ou um nome em inglês ou no idioma do artigo (Brasil em um artigo em espanhol ou em português). Um nome em um terceiro idioma chega ao XML sem o código, e a verificação da SciELO falha.
 - Um título dentro de `:::abstract` vira uma `sec` do resumo no JATS. Escreva o resumo só com parágrafos.

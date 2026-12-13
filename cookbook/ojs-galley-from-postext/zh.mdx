@@ -40,13 +40,13 @@ article:
 
 <Excerpt region="answer" />
 
-`jatsDocument` 在排版之前就读取短文的前置元数据，所以起始页和文件名都取自 `result.article`。OJS 按标签把校样列在每篇论文下面；文件以刊名、卷、期和起始页命名，如 `sihn-7-2-042.xml` 和 `sihn-7-2-042.pdf`。
+每篇短文的页码从其前置元数据里的 `fpage` 起排，`page.pageNumbering` 里什么都不用设。`jatsDocument` 读取同一份前置元数据，所以文件名取自 `result.article`。OJS 按标签把校样列在每篇论文下面；文件以刊名、卷、期和起始页命名，如 `sihn-7-2-042.xml` 和 `sihn-7-2-042.pdf`。
 
 ### 4 · 为整期写一个登记文件
 
 <Excerpt region="deposit" />
 
-`crossrefDeposit` 写出一篇论文的登记：一个含期刊、期和论文的 `doi_batch`。Crossref 接受同一个 `journal_issue` 下的多个 `journal_article`，所以整期的文件保留第一篇的登记，再加入另外两篇的论文元素。批次号和时间戳固定，同一期总是得到同一个文件。选项见 [打包与Crossref登记](/zh/docs/journal-articles#打包与crossref登记)。
+`crossrefDeposit` 接收一期论文的列表，每篇都带着它的落地页、参考文献和摘要，写出一个 `doi_batch`，其 `journal_issue` 下每篇论文各有一个 `journal_article`。批次号和时间戳固定，同一期总是得到同一个文件。选项见 [打包与Crossref登记](/zh/docs/journal-articles#打包与crossref登记)。
 
 ### 5 · 在工作台上列出文件
 
@@ -76,5 +76,5 @@ resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
 ## 常见问题
 
 - Crossref 读取登记时，DOI 指向的页面必须已经存在。先在 OJS 发布这一期，再登记 DOI。
-- `page.pageNumbering.startAt` 不会跟随 `article.fpage`。像这里一样从 JATS 结果读取起始页，否则页码从 1 开始。
-- 没有 `lpage` 的短文在引文里只印起始页；`lpage` 等于 `fpage` 时印成 41–41。
+- `page.pageNumbering.startAt` 不是 1 时，它优先于 `article.fpage`。一期各篇短文共用的设计里不要设它。
+- 同一份登记里的每篇论文都必须写同一个期刊、卷和期；混进别的期的论文会抛出错误。

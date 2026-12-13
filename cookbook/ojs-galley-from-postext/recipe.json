@@ -14,12 +14,9 @@
   },
   "answers": ["Q278"],
   "gotchas": [],
-  "workarounds": [
-    { "package": "postext", "note": "crossrefDeposit writes the deposit of one article, so the issue's file keeps the first deposit and adds the journal_article of the other two to its journal_issue" },
-    { "package": "postext", "note": "each note's page numbers start at its fpage, read from the JATS result before the note is built: page.pageNumbering does not follow article.fpage" }
-  ],
+  "workarounds": [],
   "related": ["pmc-ready-article", "journal-article-full-metadata", "scielo-article-bilingual", "thesis-deposit-pdfa"],
-  "engine": { "postext": "1.128.0", "postextPdf": "1.128.0" },
+  "engine": { "postext": "1.134.0", "postextPdf": "1.134.0" },
   "kit": ["core", "fonts", "viewer", "pdf"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -45,5 +42,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-12-12",
-  "updated": "2026-12-12"
+  "updated": "2026-12-13"
 }

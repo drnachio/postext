@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-ポルトガル語の抄録は Markdown に `lang=pt` の抄録として書き、`translations.pt.abstract` の代わりになります。各抄録の中の callout が枠を描き、callout の中の段落スタイルが書体を決めます。
+ポルトガル語の抄録は Markdown に `lang=pt` の抄録として書き、`translations.pt.abstract` の代わりになります。各抄録の中の callout が枠を描き、書体も決めます。
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 <Excerpt region="title" />
 
-`article.translations` を刷るプレースホルダーはないので、H1 がポルトガル語の題名を属性としても持ち、`{attr.pt}` がそれを `{titleText}` の下に斜体で刷ります。誌名から日付まで、ブロックのほかの部分はフロントマターから来ます。
+`{translatedTitle.pt}` が `article.translations` のポルトガル語の題名を `{titleText}` の下に斜体で刷るので、題名はフロントマターに1度書くだけです。誌名から日付まで、ブロックのほかの部分もフロントマターから来ます。ノンブルは論文の `fpage` である 214 から始まります。
 
 ### 3 · 二つの抄録を枠に入れる
 
 <Excerpt region="abstracts" />
 
-callout スタイルはどれも版面幅にわたり、ラベルを枠の見出しとして刷ります。Resumen はデザインの言葉を `t()` で訳したもの、ポルトガル語の枠は Resumo です。段落スタイルが抄録をサンセリフ、左揃え、1行目の字下げなしで組みます。
+callout スタイルはどれも版面幅にわたり、ラベルを枠の見出しとして刷ります。Resumen はデザインの言葉を `t()` で訳したもの、ポルトガル語の枠は Resumo です。スタイルの `body` が抄録をサンセリフ、左揃えで組みます。本文は最初の段落を字下げせずに組み（`indentAfterHeading: false`）、枠の最初の段落もそれに従うので、どの抄録も字下げなしで始まります。
 
 ### 4 · SciELO のプロファイルで JATS を書く
 
@@ -110,6 +106,6 @@ callout スタイルはどれも版面幅にわたり、ラベルを枠の見出
 
 ## よくあるつまずき
 
-- callout のスタイルは `type=` で選びます。`:::callout` の `style=` 属性は警告なしに無視され、枠は最初のスタイルになります。
-- 国は `BR` のような ISO コードで書きます。Brasil のように別の言語の国名で書くと XML にコードが入らず、SciELO の検査に落ちます。
+- callout のスタイルは `type=` で選びます。`:::callout` の `style=` 属性は読まれません。枠は最初のスタイルになり、コンテンツ警告がそれを知らせます。
+- 国は `BR` のような ISO コードか、英語または論文の言語の国名で書きます（スペイン語やポルトガル語の論文なら Brasil）。第三の言語の国名で書くと XML にコードが入らず、SciELO の検査に落ちます。
 - `:::abstract` の中の見出しは JATS で抄録の `sec` になります。抄録は段落だけで書きます。

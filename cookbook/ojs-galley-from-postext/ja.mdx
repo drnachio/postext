@@ -40,13 +40,13 @@ article:
 
 <Excerpt region="answer" />
 
-`jatsDocument` は組版の前にノートのフロントマターを読むので、開始ページとファイル名は `result.article` から取れます。OJS は各論文の下にガレーをラベルで並べます。ファイル名は誌名、巻、号、開始ページから `sihn-7-2-042.xml`、`sihn-7-2-042.pdf` のように付けます。
+各ノートのノンブルはフロントマターの `fpage` から始まり、`page.pageNumbering` には何も設定しません。`jatsDocument` も同じフロントマターを読むので、ファイル名は `result.article` から取れます。OJS は各論文の下にガレーをラベルで並べます。ファイル名は誌名、巻、号、開始ページから `sihn-7-2-042.xml`、`sihn-7-2-042.pdf` のように付けます。
 
 ### 4 · 号全体の登録ファイルを書く
 
 <Excerpt region="deposit" />
 
-`crossrefDeposit` は論文1本の登録を書きます。誌名、号、論文を含む `doi_batch` です。Crossref は1つの `journal_issue` の下に複数の `journal_article` を受け付けるので、号のファイルは1本目の登録を残し、ほかの2本の論文要素を加えます。バッチ ID とタイムスタンプは固定なので、同じ号からは同じファイルができます。オプションは[パッケージとCrossrefへの登録](/ja/docs/journal-articles#パッケージとcrossrefへの登録)にあります。
+`crossrefDeposit` は号の論文をリストで受け取り（それぞれにランディングページ、参考文献、抄録が付きます）、`journal_issue` の下に論文ごとの `journal_article` を持つ `doi_batch` を1つ書きます。バッチ ID とタイムスタンプは固定なので、同じ号からは同じファイルができます。オプションは[パッケージとCrossrefへの登録](/ja/docs/journal-articles#パッケージとcrossrefへの登録)にあります。
 
 ### 5 · 作業台にファイルを並べる
 
@@ -76,5 +76,5 @@ resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
 ## よくあるつまずき
 
 - Crossref が登録を読む時点で、DOI の向かうページが存在していなければなりません。DOI は OJS で号を公開してから登録します。
-- `page.pageNumbering.startAt` は `article.fpage` に従いません。ここのように JATS の結果から開始ページを読まないと、ノンブルは1から始まります。
-- `lpage` のないノートは書誌に開始ページだけを刷ります。`lpage` が `fpage` と同じだと 41–41 と刷ります。
+- 1以外の `page.pageNumbering.startAt` は `article.fpage` より優先されます。号のノートが共有するデザインでは設定しないでおきます。
+- 1つの登録に入る論文は、どれも同じ誌名、巻、号でなければなりません。別の号の論文が混じると例外が投げられます。

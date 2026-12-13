@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-Η πορτογαλική περίληψη γράφεται στο Markdown, ως περίληψη με `lang=pt`, και παίρνει τη θέση του `translations.pt.abstract`. Το callout μέσα σε κάθε περίληψη σχεδιάζει το πλαίσιο, και το στιλ παραγράφου μέσα στο callout ορίζει τα γράμματα:
+Η πορτογαλική περίληψη γράφεται στο Markdown, ως περίληψη με `lang=pt`, και παίρνει τη θέση του `translations.pt.abstract`. Το callout μέσα σε κάθε περίληψη σχεδιάζει το πλαίσιο και ορίζει τα γράμματα:
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 <Excerpt region="title" />
 
-Κανένα σύμβολο κράτησης θέσης δεν τυπώνει το `article.translations`, οπότε το H1 φέρει και τον πορτογαλικό τίτλο ως χαρακτηριστικό, και το `{attr.pt}` τον τυπώνει σε πλάγια κάτω από το `{titleText}`. Όλα τα άλλα στο μπλοκ, από το περιοδικό ως τις ημερομηνίες, έρχονται από το frontmatter.
+Το `{translatedTitle.pt}` τυπώνει τον πορτογαλικό τίτλο του `article.translations` σε πλάγια κάτω από το `{titleText}`, οπότε ο τίτλος γράφεται μία φορά, στο frontmatter. Όλα τα άλλα στο μπλοκ, από το περιοδικό ως τις ημερομηνίες, έρχονται κι αυτά από το frontmatter, και η αρίθμηση των σελίδων ξεκινά από το `fpage` του άρθρου, το 214.
 
 ### 3 · Βάλτε τις δύο περιλήψεις σε πλαίσια
 
 <Excerpt region="abstracts" />
 
-Κάθε στιλ callout πιάνει όλο το πλάτος και τυπώνει την ετικέτα του ως τίτλο του πλαισίου: Resumen, από τις λέξεις του σχεδίου μεταφρασμένες με `t()`, και Resumo στο πορτογαλικό πλαίσιο. Το στιλ παραγράφου στοιχειοθετεί τις περιλήψεις στα σανς σέριφ, με αριστερή στοίχιση και χωρίς εσοχή στην πρώτη γραμμή.
+Κάθε στιλ callout πιάνει όλο το πλάτος και τυπώνει την ετικέτα του ως τίτλο του πλαισίου: Resumen, από τις λέξεις του σχεδίου μεταφρασμένες με `t()`, και Resumo στο πορτογαλικό πλαίσιο. Το `body` του στιλ στοιχειοθετεί τις περιλήψεις στα σανς σέριφ, με αριστερή στοίχιση. Το κυρίως κείμενο στοιχειοθετεί τις πρώτες του παραγράφους χωρίς εσοχή (`indentAfterHeading: false`), και η πρώτη παράγραφος ενός πλαισίου κάνει το ίδιο, οπότε κάθε περίληψη ξεκινά χωρίς εσοχή.
 
 ### 4 · Γράψτε το JATS με το προφίλ του SciELO
 
@@ -110,6 +106,6 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 ## Συνήθη λάθη
 
-- Το στιλ ενός callout επιλέγεται με `type=`. Ένα χαρακτηριστικό `style=` στο `:::callout` αγνοείται χωρίς προειδοποίηση, και το πλαίσιο παίρνει το πρώτο στιλ.
-- Η χώρα είναι κωδικός ISO όπως `BR`. Μια χώρα γραμμένη με το όνομά της σε άλλη γλώσσα, όπως Brasil, φτάνει στο XML χωρίς κωδικό, και ο έλεγχος του SciELO αποτυγχάνει.
+- Το στιλ ενός callout επιλέγεται με `type=`. Ένα χαρακτηριστικό `style=` στο `:::callout` δεν διαβάζεται: το πλαίσιο παίρνει το πρώτο στιλ, και μια προειδοποίηση περιεχομένου το επισημαίνει.
+- Η χώρα είναι κωδικός ISO όπως `BR`, ή όνομα στα αγγλικά ή στη γλώσσα του άρθρου (Brasil σε ισπανικό ή πορτογαλικό άρθρο). Ένα όνομα σε τρίτη γλώσσα φτάνει στο XML χωρίς κωδικό, και ο έλεγχος του SciELO αποτυγχάνει.
 - Μια επικεφαλίδα μέσα στο `:::abstract` γίνεται `sec` της περίληψης στο JATS. Γράψτε την περίληψη ως απλές παραγράφους.

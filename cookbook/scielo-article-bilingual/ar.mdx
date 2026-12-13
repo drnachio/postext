@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-يُكتب الملخص البرتغالي في Markdown ملخصًا بـ `lang=pt`، ويحل محل `translations.pt.abstract`. والـ callout داخل كل ملخص يرسم إطاره، ونمط الفقرة داخل الـ callout يحدد خطه:
+يُكتب الملخص البرتغالي في Markdown ملخصًا بـ `lang=pt`، ويحل محل `translations.pt.abstract`. والـ callout داخل كل ملخص يرسم إطاره ويحدد خطه:
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 <Excerpt region="title" />
 
-لا يطبع أي عنصر نائب `article.translations`، لذا يحمل الـ H1 العنوان البرتغالي سمةً أيضًا، ويطبعه `{attr.pt}` مائلًا تحت `{titleText}`. وكل ما عدا ذلك في الكتلة، من اسم المجلة إلى التواريخ، يأتي من البيانات التمهيدية.
+يطبع `{translatedTitle.pt}` العنوانَ البرتغالي من `article.translations` مائلًا تحت `{titleText}`، فيُكتب العنوان مرة واحدة، في البيانات التمهيدية. وكل ما عدا ذلك في الكتلة، من اسم المجلة إلى التواريخ، يأتي من البيانات التمهيدية أيضًا، ويبدأ ترقيم الصفحات من `fpage` المقالة، أي 214.
 
 ### 3 · ضع الملخصين في إطارين
 
 <Excerpt region="abstracts" />
 
-كل نمط callout يمتد بعرض الصفحة ويطبع تسميته عنوانًا للإطار: Resumen من كلمات التصميم المترجمة بـ `t()`، وResumo في الإطار البرتغالي. ونمط الفقرة ينضد الملخصين بالخط غير المذيل، بمحاذاة إلى اليسار ودون إزاحة في السطر الأول.
+كل نمط callout يمتد بعرض الصفحة ويطبع تسميته عنوانًا للإطار: Resumen من كلمات التصميم المترجمة بـ `t()`، وResumo في الإطار البرتغالي. وحقل `body` في النمط ينضد الملخصين بالخط غير المذيل وبمحاذاة إلى اليسار. والنص الأساسي يجعل فقراته الأولى بلا إزاحة (`indentAfterHeading: false`)، والفقرة الأولى في الإطار تتبعه، فيبدأ كل ملخص دون إزاحة.
 
 ### 4 · اكتب JATS وفق ملف SciELO
 
@@ -110,6 +106,6 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 ## أخطاء شائعة
 
-- يُختار نمط الـ callout بـ `type=`. أما السمة `style=` على `:::callout` فتُتجاهل دون تحذير، ويأخذ الإطار النمط الأول.
-- البلد رمز ISO مثل `BR`. والبلد المكتوب باسمه بلغة أخرى، مثل Brasil، يصل إلى XML دون رمزه، فيفشل فحص SciELO.
+- يُختار نمط الـ callout بـ `type=`. أما السمة `style=` على `:::callout` فلا تُقرأ: يأخذ الإطار النمط الأول، وينبّه إلى ذلك تحذير محتوى.
+- البلد رمز ISO مثل `BR`، أو اسم بالإنجليزية أو بلغة المقالة (Brasil في مقالة إسبانية أو برتغالية). والاسم المكتوب بلغة ثالثة يصل إلى XML دون رمزه، فيفشل فحص SciELO.
 - العنوان داخل `:::abstract` يصير `sec` من الملخص في JATS. اكتب الملخص فقرات فقط.

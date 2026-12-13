@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "scielo-article-bilingual",
-  "sourceHash": "ededb922d572d93aad779a8a3ab30f498a384ba7306bfc8820616555ba19d496",
+  "sourceHash": "9092876f82d0d692ea7966a7b38ba0a7db8486b1e96e1b48062bf15eb2f6b876",
   "engine": {
-    "postext": "1.128.0",
+    "postext": "1.134.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T19:33:23.399Z",
+  "capturedAt": "2026-12-13T05:20:52.723Z",
   "variants": {
     "en": {
-      "hash8": "e2eb8ce4",
+      "hash8": "9f1a4bb7",
       "vdtHash": "39c19f1b896a597100cfb8ae0084214c6232ab38",
       "timings": {
-        "importMs": 617,
-        "fontsMs": 6,
-        "buildMs": 280,
-        "totalMs": 1750,
+        "importMs": 23781,
+        "fontsMs": 8,
+        "buildMs": 319,
+        "totalMs": 26601,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Alegreya Sans@tnum"
         ],
         "pages": 2,
-        "ownLines": 172
+        "ownLines": 171
       },
       "pages": [
         {
@@ -89,7 +89,7 @@
       },
       "sandbox": {
         "file": "scielo-article-bilingual.postext",
-        "bytes": 26350,
+        "bytes": 26273,
         "chapters": [
           {
             "pages": 2,
@@ -131,6 +131,11 @@
           "bodyText.textAlign",
           "calloutStyles",
           "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
           "calloutStyles[].id",
           "calloutStyles[].marginBottom",
           "calloutStyles[].marginTop",
@@ -233,17 +238,8 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.pageNumbering",
-          "page.pageNumbering.startAt",
           "page.sizePreset",
           "page.width",
-          "paragraphStyles",
-          "paragraphStyles[].firstLineIndent",
-          "paragraphStyles[].fontFamily",
-          "paragraphStyles[].fontSize",
-          "paragraphStyles[].id",
-          "paragraphStyles[].lineHeight",
-          "paragraphStyles[].textAlign",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
@@ -278,16 +274,14 @@
           "layout",
           "locale",
           "page",
-          "paragraphStyles",
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 419,
+        "configLeaves": 420,
         "designElements": 17,
         "directives": [
           ":::abstract",
           ":::callout",
-          ":::paragraphs",
           "::resource",
           ":::bibliography",
           ":::references"
@@ -365,9 +359,7 @@
           "localised-labels",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles",
           "resource-types",
-          "roman-front-matter",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -400,13 +392,13 @@
       }
     },
     "es": {
-      "hash8": "ec2ca4e1",
+      "hash8": "80eab6f6",
       "vdtHash": "e637039fd6512e2f07bc1753bb11df6a8a54e613",
       "timings": {
-        "importMs": 617,
-        "fontsMs": 5,
-        "buildMs": 310,
-        "totalMs": 1770,
+        "importMs": 23784,
+        "fontsMs": 8,
+        "buildMs": 321,
+        "totalMs": 26605,
         "builds": 1
       },
       "specimen": {
@@ -429,7 +421,7 @@
           "Alegreya Sans@tnum"
         ],
         "pages": 2,
-        "ownLines": 172
+        "ownLines": 171
       },
       "pages": [
         {
@@ -479,7 +471,7 @@
       },
       "sandbox": {
         "file": "scielo-article-bilingual.postext",
-        "bytes": 26074,
+        "bytes": 25996,
         "chapters": [
           {
             "pages": 2,
@@ -521,6 +513,11 @@
           "bodyText.textAlign",
           "calloutStyles",
           "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
           "calloutStyles[].id",
           "calloutStyles[].marginBottom",
           "calloutStyles[].marginTop",
@@ -623,17 +620,8 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.pageNumbering",
-          "page.pageNumbering.startAt",
           "page.sizePreset",
           "page.width",
-          "paragraphStyles",
-          "paragraphStyles[].firstLineIndent",
-          "paragraphStyles[].fontFamily",
-          "paragraphStyles[].fontSize",
-          "paragraphStyles[].id",
-          "paragraphStyles[].lineHeight",
-          "paragraphStyles[].textAlign",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
@@ -668,16 +656,14 @@
           "layout",
           "locale",
           "page",
-          "paragraphStyles",
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 419,
+        "configLeaves": 420,
         "designElements": 17,
         "directives": [
           ":::abstract",
           ":::callout",
-          ":::paragraphs",
           "::resource",
           ":::bibliography",
           ":::references"
@@ -755,9 +741,7 @@
           "localised-labels",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles",
           "resource-types",
-          "roman-front-matter",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"

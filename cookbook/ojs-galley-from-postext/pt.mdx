@@ -40,13 +40,13 @@ Os campos estão em [O front matter do artigo](/pt/docs/journal-articles#o-front
 
 <Excerpt region="answer" />
 
-`jatsDocument` lê o front matter da nota antes de compô-la, então a primeira página e os nomes de arquivo vêm de `result.article`. O OJS lista as galés sob cada artigo pelo rótulo; os arquivos levam o nome da revista, o volume, o número e a primeira página, `sihn-7-2-042.xml` e `sihn-7-2-042.pdf`.
+Cada nota é numerada a partir do `fpage` do seu front matter, sem nada definido em `page.pageNumbering`. `jatsDocument` lê o mesmo front matter, então os nomes de arquivo vêm de `result.article`. O OJS lista as galés sob cada artigo pelo rótulo; os arquivos levam o nome da revista, o volume, o número e a primeira página, `sihn-7-2-042.xml` e `sihn-7-2-042.pdf`.
 
 ### 4 · Escreva um depósito para o número
 
 <Excerpt region="deposit" />
 
-`crossrefDeposit` escreve o depósito de um artigo: um `doi_batch` com a revista, o número e o artigo. O Crossref aceita vários `journal_article` sob um mesmo `journal_issue`, então o arquivo do número mantém o primeiro depósito e acrescenta os artigos dos outros dois. O identificador do lote e a data são fixos, de modo que o mesmo número gera o mesmo arquivo. As opções estão em [Pacotes e o depósito no Crossref](/pt/docs/journal-articles#pacotes-e-o-depósito-no-crossref).
+`crossrefDeposit` recebe os artigos do número como uma lista, cada um com sua página de destino, suas referências e seu resumo, e escreve um único `doi_batch` cujo `journal_issue` contém um `journal_article` para cada um. O identificador do lote e a data são fixos, de modo que o mesmo número gera o mesmo arquivo. As opções estão em [Pacotes e o depósito no Crossref](/pt/docs/journal-articles#pacotes-e-o-depósito-no-crossref).
 
 ### 5 · Liste os arquivos na mesa
 
@@ -76,5 +76,5 @@ resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
 ## Erros comuns
 
 - O DOI precisa levar a uma página que exista quando o Crossref ler o depósito. Registre os DOI depois de publicar o número no OJS, não antes.
-- `page.pageNumbering.startAt` não segue `article.fpage`. Leia a primeira página do resultado JATS, como aqui, ou a numeração começa em 1.
-- Uma nota sem `lpage` imprime só a primeira página na citação; com um `lpage` igual ao `fpage`, imprime 41–41.
+- Um `page.pageNumbering.startAt` diferente de 1 prevalece sobre `article.fpage`. Deixe-o sem definir em um design compartilhado pelas notas de um número.
+- Todos os artigos de um depósito precisam indicar a mesma revista, o mesmo volume e o mesmo número; um de outro número lança um erro.

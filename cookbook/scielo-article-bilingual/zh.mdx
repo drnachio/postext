@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-葡萄牙语摘要写在 Markdown 里，作为带 `lang=pt` 的摘要，它取代 `translations.pt.abstract`。每段摘要里的 callout 画出框，callout 里的段落样式决定字体：
+葡萄牙语摘要写在 Markdown 里，作为带 `lang=pt` 的摘要，它取代 `translations.pt.abstract`。每段摘要里的 callout 画出框，也决定字体：
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 <Excerpt region="title" />
 
-没有占位符能印出 `article.translations`，所以 H1 另把葡萄牙语标题写成属性，`{attr.pt}` 用斜体把它印在 `{titleText}` 下面。标题区的其余内容，从刊名到日期，都来自前置元数据。
+`{translatedTitle.pt}` 用斜体把 `article.translations` 里的葡萄牙语标题印在 `{titleText}` 下面，所以标题只写一次，写在前置元数据里。标题区的其余内容，从刊名到日期，也都来自前置元数据；页码从论文的 `fpage` 即 214 开始。
 
 ### 3 · 把两段摘要放进框里
 
 <Excerpt region="abstracts" />
 
-每个 callout 样式横跨整页，并把标签印成框的标题：Resumen 来自设计用词，用 `t()` 翻译；葡萄牙语框印 Resumo。段落样式把摘要排成无衬线体、左对齐、首行不缩进。
+每个 callout 样式横跨整页，并把标签印成框的标题：Resumen 来自设计用词，用 `t()` 翻译；葡萄牙语框印 Resumo。样式的 `body` 把摘要排成无衬线体、左对齐。正文的首段不缩进（`indentAfterHeading: false`），框内的第一段沿用这一设置，所以每段摘要开头都不缩进。
 
 ### 4 · 按 SciELO 配置写 JATS
 
@@ -110,6 +106,6 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 ## 常见问题
 
-- callout 样式用 `type=` 选择。`:::callout` 上的 `style=` 属性会被忽略且没有警告，框会用第一个样式。
-- 国家写 ISO 代码，如 `BR`。用别的语言写成国名（如 Brasil）时，XML 里没有代码，SciELO 检查不通过。
+- callout 样式用 `type=` 选择。`:::callout` 上的 `style=` 属性不会被读取：框会用第一个样式，并有一条内容警告指出这一点。
+- 国家写 ISO 代码，如 `BR`，或者写英文国名、论文语言里的国名（西班牙语或葡萄牙语论文写 Brasil）。用第三种语言写的国名到了 XML 里没有代码，SciELO 检查不通过。
 - `:::abstract` 里的标题在 JATS 中成为摘要的 `sec`。摘要只写段落。

@@ -40,13 +40,13 @@ Els camps són a [El frontmatter de l'article](/ca/docs/journal-articles#el-fron
 
 <Excerpt region="answer" />
 
-`jatsDocument` llegeix el frontmatter de la nota abans de compondre-la, així que la primera pàgina i els noms de fitxer surten de `result.article`. OJS enumera les galerades sota cada article per l'etiqueta; els fitxers porten el nom de la revista, el volum, el número i la primera pàgina, `sihn-7-2-042.xml` i `sihn-7-2-042.pdf`.
+Cada nota es numera a partir del `fpage` del seu frontmatter, sense res fixat a `page.pageNumbering`. `jatsDocument` llegeix el mateix frontmatter, així que els noms de fitxer surten de `result.article`. OJS enumera les galerades sota cada article per l'etiqueta; els fitxers porten el nom de la revista, el volum, el número i la primera pàgina, `sihn-7-2-042.xml` i `sihn-7-2-042.pdf`.
 
 ### 4 · Escriu un dipòsit per al número
 
 <Excerpt region="deposit" />
 
-`crossrefDeposit` escriu el dipòsit d'un article: un `doi_batch` amb la revista, el número i l'article. Crossref admet diversos `journal_article` sota un mateix `journal_issue`, així que el fitxer del número conserva el primer dipòsit i hi afegeix els articles dels altres dos. L'identificador del lot i la data són fixos, de manera que el mateix número dona el mateix fitxer. Les opcions són a [Paquets i el dipòsit a Crossref](/ca/docs/journal-articles#paquets-i-el-dipòsit-a-crossref).
+`crossrefDeposit` rep els articles del número com una llista, cadascun amb la pàgina de destinació, les referències i el resum, i escriu un sol `doi_batch` el `journal_issue` del qual conté un `journal_article` per article. L'identificador del lot i la data són fixos, de manera que el mateix número dona el mateix fitxer. Les opcions són a [Paquets i el dipòsit a Crossref](/ca/docs/journal-articles#paquets-i-el-dipòsit-a-crossref).
 
 ### 5 · Enumera els fitxers a l'escriptori
 
@@ -76,5 +76,5 @@ resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
 ## Errors freqüents
 
 - El DOI ha de dur a una pàgina que existeixi quan Crossref llegeixi el dipòsit. Registra els DOI després de publicar el número a OJS, no abans.
-- `page.pageNumbering.startAt` no segueix `article.fpage`. Llegeix la primera pàgina del resultat JATS, com aquí, o els folis comencen per 1.
-- Una nota sense `lpage` imprimeix només la primera pàgina a la cita; amb un `lpage` igual al `fpage`, imprimeix 41–41.
+- Un `page.pageNumbering.startAt` diferent d'1 preval sobre `article.fpage`. Deixa'l sense fixar en un disseny que comparteixen les notes d'un número.
+- Tots els articles d'un dipòsit han de nomenar la mateixa revista, el mateix volum i el mateix número; un d'un altre número llança un error.

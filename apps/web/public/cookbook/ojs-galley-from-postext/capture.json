@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "ojs-galley-from-postext",
-  "sourceHash": "ab5ebe3b3f5a4c1b9af795442457ecc0a058ca352cd6892f55c3698fe6a28e58",
+  "sourceHash": "c275dfbf50dfd8c10933be9b6826541f6e3b7dd62ee4c2c041d21158034bf17a",
   "engine": {
-    "postext": "1.128.0",
-    "postextPdf": "1.128.0",
+    "postext": "1.134.0",
+    "postextPdf": "1.134.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T19:33:00.029Z",
+  "capturedAt": "2026-12-13T05:20:52.740Z",
   "variants": {
     "en": {
-      "hash8": "8aba4c4f",
+      "hash8": "0a045711",
       "vdtHash": "062b0db8f9dfddcb3d9ab4e131ea8a57adad3c13",
       "timings": {
-        "importMs": 4467,
-        "fontsMs": 47,
-        "buildMs": 46,
-        "totalMs": 6951,
+        "importMs": 23779,
+        "fontsMs": 68,
+        "buildMs": 56,
+        "totalMs": 26459,
         "builds": 3
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Spectral"
         ],
         "pages": 3,
-        "ownLines": 143
+        "ownLines": 137
       },
       "pages": [
         {
@@ -103,7 +103,7 @@
       },
       "sandbox": {
         "file": "ojs-galley-from-postext.postext",
-        "bytes": 25623,
+        "bytes": 25607,
         "keep": "first",
         "pages": 1,
         "chapters": [
@@ -176,8 +176,6 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.pageNumbering",
-          "page.pageNumbering.startAt",
           "page.sizePreset",
           "page.width",
           "paragraphStyles",
@@ -201,7 +199,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 197,
+        "configLeaves": 196,
         "designElements": 10,
         "directives": [
           ":::abstract",
@@ -252,8 +250,7 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts",
-          "roman-front-matter"
+          "pdf-fonts"
         ],
         "suggestedLevel": 2
       },
@@ -293,13 +290,13 @@
       }
     },
     "es": {
-      "hash8": "aedd8e59",
+      "hash8": "8661b6a7",
       "vdtHash": "a67c3a8dca0684fa0619fa9a3bc60289aae78f6e",
       "timings": {
-        "importMs": 4466,
-        "fontsMs": 45,
-        "buildMs": 47,
-        "totalMs": 6937,
+        "importMs": 1041,
+        "fontsMs": 44,
+        "buildMs": 45,
+        "totalMs": 2076,
         "builds": 3
       },
       "specimen": {
@@ -320,7 +317,7 @@
           "Spectral"
         ],
         "pages": 3,
-        "ownLines": 143
+        "ownLines": 137
       },
       "pages": [
         {
@@ -385,7 +382,7 @@
       },
       "sandbox": {
         "file": "ojs-galley-from-postext.postext",
-        "bytes": 27029,
+        "bytes": 27011,
         "keep": "first",
         "pages": 1,
         "chapters": [
@@ -458,8 +455,6 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.pageNumbering",
-          "page.pageNumbering.startAt",
           "page.sizePreset",
           "page.width",
           "paragraphStyles",
@@ -483,7 +478,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 197,
+        "configLeaves": 196,
         "designElements": 10,
         "directives": [
           ":::abstract",
@@ -534,8 +529,7 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts",
-          "roman-front-matter"
+          "pdf-fonts"
         ],
         "suggestedLevel": 2
       },
