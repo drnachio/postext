@@ -107,7 +107,7 @@ Una barra degli strumenti fluttuante in basso a destra offre:
 
 Se lasci la scheda o cambi un’impostazione mentre un PDF è in costruzione, la generazione viene annullata in silenzio senza errori e alla visita successiva ne parte una nuova.
 
-Dietro le quinte, la Sandbox utilizza l’helper `createPdfFontProvider()` per scaricare file WOFF2 statici suddivisi per peso dal CDN jsdelivr di Fontsource (gli stessi con cui misura le anteprime), li decomprime in TTF nel browser e passa i byte a `pdf-lib` tramite `renderToPdf`. Servono font statici distinti per peso — anziché un unico font variabile — perché il grassetto venga effettivamente incorporato con il proprio disegno autentico. Vedi [Generare PDF](/it/docs/configuration-pdf-output#generare-pdf) per lo stesso schema usato fuori dalla Sandbox.
+Dietro le quinte, la Sandbox utilizza l’helper `createPdfFontProvider()` per scaricare file WOFF2 statici suddivisi per peso dal CDN jsdelivr di Fontsource (gli stessi con cui misura le anteprime), li decomprime in TTF nel browser e passa i byte a `pdf-lib` tramite `renderToPdf`. Servono font statici distinti per peso — anziché un unico font variabile — perché il grassetto venga effettivamente incorporato con il proprio disegno autentico. Vedi [Generare PDF](/it/docs/configuration-pdf-output#generare-pdf) per lo stesso schema usato fuori dalla Sandbox. Fa eccezione una famiglia di variazione definita in `fontVariations`: da postext 1.134.2 il Sandbox scarica il file variabile della famiglia di base (`@fontsource-variable/<famiglia>`), come le anteprime, e il PDF incorpora un'istanza statica con gli assi, il peso e il corpo dello stile.
 
 ### Scheda Folio
 

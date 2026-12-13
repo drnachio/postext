@@ -107,7 +107,7 @@ export const metadata = {
 
 若在 PDF 编译过程中切换至其他标签页或修改了设置，系统会静默取消正在进行的渲染且不弹出报错，待下次回到该标签页时自动重新编译。
 
-在底层实现上，沙盒借助 `createPdfFontProvider()` 辅助函数，从 Fontsource 的 jsDelivr CDN 拉取按字重拆分的静态 WOFF2 字体文件（与屏幕预览测量所用字体完全同源），在浏览器内存中解压为 TTF 后再经由 `renderToPdf` 交给 `pdf-lib` 嵌入。之所以刻意选用按字重拆分的静态文件而非单一可变字体，是为了确保粗体与斜体能够作为独立字重真实可靠地嵌入 PDF。如需在沙盒之外的代码中复刻这套方案，请参阅[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)。
+在底层实现上，沙盒借助 `createPdfFontProvider()` 辅助函数，从 Fontsource 的 jsDelivr CDN 拉取按字重拆分的静态 WOFF2 字体文件（与屏幕预览测量所用字体完全同源），在浏览器内存中解压为 TTF 后再经由 `renderToPdf` 交给 `pdf-lib` 嵌入。之所以刻意选用按字重拆分的静态文件而非单一可变字体，是为了确保粗体与斜体能够作为独立字重真实可靠地嵌入 PDF。如需在沙盒之外的代码中复刻这套方案，请参阅[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)。 例外是 `fontVariations` 中命名的变体字族：自 postext 1.134.2 起，Sandbox 与预览一样获取其基础字族的可变字体文件（`@fontsource-variable/<字族>`），PDF 则按该样式的轴值、字重和字号嵌入一个静态实例。
 
 ### 书页标签页
 

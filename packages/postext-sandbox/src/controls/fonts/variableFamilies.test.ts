@@ -55,4 +55,19 @@ describe('variation families in the Sandbox (#2015)', () => {
     // stylesheet the record says is not there.
     expect(asked.filter((u) => /roboto-flex@(?!5)|Roboto%20Flex%40|full-italic/.test(u))).toEqual([]);
   });
+
+  it('answer the PDF with the variable file when it names the variation family (#2032)', async () => {
+    const { createPdfFontProvider } = await import('../../viewport/pdf/pdfFontProvider.js');
+    const provider = createPdfFontProvider();
+    const family = 'Roboto Flex@GRAD=150+wdth=50';
+    const answer = await provider('Roboto Flex', 700, 'normal', { codePoints: new Set([0x41]), family });
+    const files = Array.isArray(answer) ? answer : [answer];
+    expect(files).toHaveLength(1);
+    expect(files[0]!.byteLength).toBe(16);
+    expect(asked.some((u) => u.endsWith('roboto-flex-latin-full-normal.woff2'))).toBe(true);
+    // The base family asked as itself keeps its static cuts.
+    asked.length = 0;
+    await provider('Roboto Flex', 700, 'normal', { codePoints: new Set([0x41]) }).catch(() => null);
+    expect(asked.some((u) => u.includes('@fontsource-variable/'))).toBe(false);
+  });
 });

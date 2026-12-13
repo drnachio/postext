@@ -27,7 +27,7 @@ type Answer = Uint8Array | Uint8Array[] | null;
 const asks = new Map<number, { resolve: (bytes: Answer) => void; reject: (err: Error) => void }>();
 
 type Question =
-  | { kind: 'font'; family: string; weight: number; style: 'normal' | 'italic'; codePoints?: number[] }
+  | { kind: 'font'; family: string; weight: number; style: 'normal' | 'italic'; codePoints?: number[]; requestFamily?: string }
   | { kind: 'rasterize'; svg: string; widthPx: number; heightPx: number }
   | { kind: 'rasterizePdf'; bytes: Uint8Array; widthPx: number; heightPx: number };
 
@@ -64,7 +64,7 @@ ctx.addEventListener('message', async (event: MessageEvent<PdfRequestMessage>) =
           ...msg.settings,
           fontProvider: async (family, weight, style, request) => {
             const codePoints = request ? [...request.codePoints] : undefined;
-            const answer = await ask({ kind: 'font', family, weight, style, ...(codePoints ? { codePoints } : {}) });
+            const answer = await ask({ kind: 'font', family, weight, style, ...(codePoints ? { codePoints } : {}), ...(request?.family ? { requestFamily: request.family } : {}) });
             if (!answer || (Array.isArray(answer) && answer.length === 0)) throw new Error(`postext-pdf: no bytes for font ${family} ${weight} ${style}`);
             return answer;
           },

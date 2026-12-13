@@ -14,6 +14,12 @@ export interface PdfFontRequest {
    *  text yet). When the same face is asked for again, it lists only the
    *  characters the files already given lack. */
   codePoints: ReadonlySet<number>;
+  /** The family as the document names it, when it is a feature or
+   *  variation family (`Roboto Flex@wdth=75`, #2015) the provider is
+   *  asked the base family of. A provider that serves the base family
+   *  as static cuts answers a variation family with its variable file,
+   *  which the PDF then writes as the instance the page sets (#2032). */
+  family?: string;
 }
 
 /**
