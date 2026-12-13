@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: 'Connect an AI agent to the live Postext Sandbox through its 71 WebMCP tools to inspect pages, adjust typography, edit text, manage resources and covers, run checks, and export.',
   lang: 'en',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '12 min',
   order: 59,
   plainSummary: "This page explains how to let an AI assistant work directly on a book open in the Postext Sandbox. While the Sandbox is open, it exposes a structured set of browser tools so the assistant can inspect any page, adjust design settings, edit chapters, add images and tables, run layout checks, and export files. You simply describe what you want in plain language—such as increasing the body font size while staying under 40 pages—and watch the assistant make and verify the changes live. Everything runs locally inside your browser without sending your library to an external server. The guide shows how to connect an agent, walks through common workflows, and documents each tool.",
@@ -349,6 +349,12 @@ To highlight a specific passage for the user, call `sandbox_select_text` (by `te
 
 The response returns the saved record along with its placement directive (`::resource{id="prices"}`), which the agent inserts into a chapter with `sandbox_edit_text`. Calling `sandbox_save_resource` with an existing `id` updates only the fields you include—caption, table cells, placement, safe area, and so on—and passing `newId` renames the resource and updates all references across the book by default. Use `sandbox_list_resources` to list all assets, or pass an `id` to inspect one in full (including formatted table cells or raw SVG source).
 
+`sandbox_render_diagram` draws one diagram written as code by itself, without laying the book out, and answers with the fields of [`postext diagram --json`](/en/docs/command-line#diagram): its scale in its column, printed size in mm, thinnest stroke and smallest word in pt, its boxes and the problems the document check would report for it, plus a PNG of the drawing. Name it with `id` (a fence's `#id` or a diagram resource), or pass `source` and `format` to try a diagram before writing it; `nudge` tries layout hints without saving them (added in postext 1.136).
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 To crop a bitmap, SVG, or video poster, set `marks.crop` to `{ x, y, width, height }` in `0–1` image fractions (the same coordinate space as safe areas; pass `null` to restore the full image). The response warns if a safe area extends outside the crop. You can also set manual float placement via `placement.pin` (`{ page, column?, slot }`, with `page` from `0` to `3`, or `null` to return to automatic placement), though the tool notes why pinning is discouraged in favor of `position`, `citingPage`, `keepTogether`, and `shrink` (see [Document format › Pins are not recommended](/en/docs/document-format-resources#pins-are-not-recommended)).
 
 `marks` also manages map and diagram anchors (`marks.anchors`)—named points (`id`, fractional `x` and `y`, plus label defaults `style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`) targeted by `::label` directives. The response flags any label style missing from the design, and mark edits push a history step (`sandbox_undo` returns `kind: "resource"`). On SVGs, `marks.svgSymbols` (`idPrefix`, `className`) adds automatic avoid zones over matching SVG elements on top of any explicit or existing zones (added in postext 1.43).
@@ -539,7 +545,7 @@ Listed by registration group. Call `postextWebMcp.listTools()` for the complete 
 - **How it is shown**: `sandbox_set_view`, `sandbox_go_to_page`,
   `sandbox_run_viewer`.
 - **Resources and fonts**: `sandbox_list_resources`, `sandbox_save_resource`,
-  `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
+  `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Glossary**: `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
 - **Comics**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Composed pages**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.

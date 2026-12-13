@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "figures-float-where-cited",
-  "sourceHash": "ff6d609d87f91aceea3b6e2d12939f4e85571b312c2cc7602f00de3f0614babd",
+  "sourceHash": "2913e359fd53bea578810a96ee12621ed3e999f9d44a5207aefdef1860f38ee1",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:50.218Z",
+  "capturedAt": "2026-12-13T19:41:56.311Z",
   "variants": {
     "en": {
-      "hash8": "e152b2bb",
+      "hash8": "239f3daf",
       "vdtHash": "9cff9c27dbd4b818785e1a9189451be14cd56273",
       "timings": {
-        "importMs": 1421,
-        "fontsMs": 920,
-        "buildMs": 114,
-        "totalMs": 4246,
+        "importMs": 1286,
+        "fontsMs": 147,
+        "buildMs": 104,
+        "totalMs": 2312,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Montserrat"
         ],
         "pages": 4,
-        "ownLines": 224
+        "ownLines": 249
       },
       "pages": [
         {
@@ -72,7 +72,7 @@
           "h": 1250,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 174356,
+          "bytes": 174168,
           "alt": "Page 29: 2.3 The tools of the ice. Figure 2.6. Roche moutonnée. The ice polished the gentle face and plucked the steep one. · Figure 2.4. Abrasion: stones held in the base of the ice scratch the bed. · Figure 2.5. Plucking: water freezes in the joints and the ice carries block…"
         },
         {
@@ -115,7 +115,7 @@
       },
       "sandbox": {
         "file": "figures-float-where-cited.postext",
-        "bytes": 2897915,
+        "bytes": 2898471,
         "folio": "3d25f7bf",
         "chapters": [
           {
@@ -130,7 +130,6 @@
           "buildDocumentWithFonts",
           "inlineSvgFonts",
           "parseMarkdown",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
@@ -201,6 +200,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -236,14 +241,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 246,
-        "designElements": 12,
+        "configLeaves": 332,
+        "designElements": 18,
         "directives": [
           "::resource",
           ":::paragraphs"
@@ -308,7 +314,8 @@
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -324,16 +331,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -353,13 +350,13 @@
       }
     },
     "es": {
-      "hash8": "736912b3",
+      "hash8": "366b5bb3",
       "vdtHash": "d8c3da3ae4b19864db92048cbb6635ff7fcfd4d1",
       "timings": {
-        "importMs": 1733,
-        "fontsMs": 2160,
-        "buildMs": 134,
-        "totalMs": 4948,
+        "importMs": 1287,
+        "fontsMs": 145,
+        "buildMs": 124,
+        "totalMs": 2308,
         "builds": 1
       },
       "specimen": {
@@ -382,7 +379,7 @@
           "Montserrat"
         ],
         "pages": 4,
-        "ownLines": 224
+        "ownLines": 249
       },
       "pages": [
         {
@@ -415,7 +412,7 @@
           "h": 1250,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 175700,
+          "bytes": 175626,
           "alt": "Página 29: 2.3 Las herramientas del hielo. Figura 2.6. Roca aborregada. El hielo pulió la cara tendida y arrancó bloques de la abrupta. · Figura 2.4. Abrasión: los cantos presos en la base del hielo rayan el lecho. · Figura 2.5. Arranque: el agua se hiela en las diaclasas y el…"
         },
         {
@@ -458,7 +455,7 @@
       },
       "sandbox": {
         "file": "figures-float-where-cited.postext",
-        "bytes": 2897694,
+        "bytes": 2898243,
         "folio": "3d25f7bf",
         "chapters": [
           {
@@ -473,7 +470,6 @@
           "buildDocumentWithFonts",
           "inlineSvgFonts",
           "parseMarkdown",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
@@ -544,6 +540,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -579,14 +581,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 246,
-        "designElements": 12,
+        "configLeaves": 332,
+        "designElements": 18,
         "directives": [
           "::resource",
           ":::paragraphs"
@@ -651,7 +654,8 @@
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -667,16 +671,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

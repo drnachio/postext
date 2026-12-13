@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Κατασκευή βιβλίων σε CI: οι επίσημες εικόνες κοντέινερ (ghcr.io/drnachio/postext, -fonts, -verapdf), το GitHub Action με σημειώσεις στις γραμμές του Markdown και προεπισκοπήσεις σελίδων στα pull request, --report-format github|sarif|gitlab|junit, το postext diff για σύγκριση σελίδα προς σελίδα, εκδόσεις σε matrix, δημοσίευση σε Pages και releases, ένα πρότυπο GitLab CI που δημοσιεύει τις αλλαγές σελίδων ως σχόλιο στο merge request, Bitbucket Pipelines και Azure Pipelines με αναφορές JUnit και σχόλια σε pull request, άλλοι runners, αναπαραγώγιμες κατασκευές με SOURCE_DATE_EPOCH και η εφοδιαστική αλυσίδα (αθροίσματα ελέγχου, SBOM, προέλευση, υπογραφές).',
   lang: 'el',
   lastUpdated: '2026-12-13',
-  readingTime: '16 min',
+  readingTime: '17 min',
   order: 72,
   parent: 'integration',
   plainSummary: "Αυτός ο οδηγός δείχνει πώς να κατασκευάζετε ένα βιβλίο Postext κάθε φορά που αλλάζει το αποθετήριό του. Παρουσιάζει τις έτοιμες εικόνες κοντέινερ, το GitHub Action που ελέγχει το βιβλίο, δείχνει τα προβλήματά του στις γραμμές του Markdown που τα προκαλούν και δημοσιεύει εικόνες των σελίδων που αλλάζει ένα pull request, καθώς και τον τρόπο να γίνει το ίδιο στο GitLab, στο Bitbucket, στο Azure DevOps και σε άλλες υπηρεσίες. Εξηγεί επίσης πώς να κατασκευάζετε κάθε γλώσσα ενός βιβλίου παράλληλα, να δημοσιεύετε την έκδοση HTML, να επισυνάπτετε το PDF σε ένα release και να παίρνετε τα ίδια bytes αρχείων από το ίδιο commit.",
@@ -139,6 +139,14 @@ postext check book/ --report-format junit --report-file postext.xml    # εργ�
 Μία εκτέλεση μπορεί να βγάλει πολλές μορφές, την καθεμία στο αρχείο της, με αντιστοίχιση κατά σειρά: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 Το `--report-file FILE` γράφει την αναφορά σε αρχείο και αφήνει το stdout στο `--json`. Τα ευρήματα ονομάζουν τα αρχεία ενός φακέλου με τη διαδρομή με την οποία δόθηκε το βιβλίο (`book/02.md`), οπότε μια εκτέλεση από τη ρίζα του αποθετηρίου δείχνει στα σωστά αρχεία· το `--path-prefix DIR` βάζει έναν φάκελο μπροστά από καθένα, για ένα αρχείο `.postext` του οποίου τα κεφάλαια ονομάζονται μέσα στο πακέτο. Το `kind` κάθε προειδοποίησης μένει σταθερό από έκδοση σε έκδοση και χρησιμεύει ως κωδικός της.
+
+## Στιγμιότυπα διαγραμμάτων
+
+```bash
+postext diagram book/ --all -o snapshots/ --svg-fonts none --json --fail-on syntaxError,textTooSmall,staleHint > diagrams.json
+```
+
+Το `postext diagram --all` σχεδιάζει κάθε διάγραμμα του βιβλίου σε έναν φάκελο, ένα SVG για το καθένα με όνομα το id του, χωρίς να σελιδοποιήσει το βιβλίο (postext 1.136). Κάντε commit τον φάκελο, ή κρατήστε τον ως artifact, και το diff ενός pull request δείχνει ποια διαγράμματα άλλαξαν· κάθε καταχώριση του `diagrams.json` φέρει ένα `digest` του σχεδίου, για σύγκριση και χωρίς τα αρχεία. Το `--fail-on` επιλέγει τα προβλήματα που κάνουν την εργασία να αποτύχει (κωδικός εξόδου 3), ώστε μια ομάδα να αφήνει να περνά το `styleIgnored` και να σταματά στο `textTooSmall`· με `--strict` αποτυγχάνει σε οποιοδήποτε πρόβλημα. Οι προειδοποιήσεις δέχονται `--report-format` όπως στο `check` και δείχνουν τη γραμμή του κεφαλαίου όπου είναι γραμμένο κάθε διάγραμμα. Δείτε [Γραμμή εντολών › diagram](/el/docs/command-line#diagram).
 
 ## Εικόνες κοντέινερ
 

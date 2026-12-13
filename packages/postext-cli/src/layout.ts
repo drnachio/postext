@@ -210,6 +210,13 @@ function overlapData(w: Extract<ContentWarning, { kind: 'frameCovered' | 'frameO
   return data;
 }
 
+/** A `diagram` warning's data for `--json` (#2033): its problem and fields,
+ *  the schema `postext diagram` gives the same diagram. */
+export function diagramWarningData(w: Extract<ContentWarning, { kind: 'diagram' }>): Record<string, unknown> {
+  const { kind: _k, sourceStart: _s, sourceEnd: _e, pageIndex: _p, ...rest } = w as typeof w & { sourceStart?: number; sourceEnd?: number; pageIndex?: number };
+  return rest;
+}
+
 function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Reporter): void {
   type Any = Parameters<typeof formatWarning>[0] & { sourceStart?: number; pageIndex?: number };
   // A face's missing characters are reported once for the book (see layOut).
@@ -251,6 +258,8 @@ function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Rep
       ...(w.kind === 'labelOverflow'
         ? { data: { resourceId: w.resourceId, text: w.text, ...(w.anchor !== undefined ? { anchor: w.anchor } : {}), widthPct: w.widthPct, scale: w.scale, ...(w.locale ? { locale: w.locale } : {}) } }
         : {}),
+      // A diagram's problem (#2033): the fields `postext diagram` reports.
+      ...(w.kind === 'diagram' ? { data: diagramWarningData(w) } : {}),
       ...(w.kind === 'labelOverlap'
         ? { data: { resourceId: w.resourceId, text: w.text, ...(w.anchor !== undefined ? { anchor: w.anchor } : {}), with: w.with, ...(w.withAnchor !== undefined ? { withAnchor: w.withAnchor } : {}), ...(w.withSymbol !== undefined ? { withSymbol: w.withSymbol } : {}), count: w.count, ...(w.locale ? { locale: w.locale } : {}) } }
         : {}),

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: 'Wie ein KI-Agent im Browser mit den 71 WebMCP-Werkzeugen der Sandbox arbeitet – Seiten prüfen, Gestaltung und Text ändern, Ressourcen und Schriften verwalten, Prüfungen ausführen und exportieren – samt vollständiger Aufrufübersicht mit Beispiel-Argumenten und Antworten',
   lang: 'de',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '13 min',
   order: 59,
   plainSummary: "Diese Seite erklärt, wie ein KI-Assistent direkt in Ihrem Browser gemeinsam mit Ihnen an einem Buch in der Sandbox arbeiten kann. Sobald die Sandbox geöffnet ist, stellt sie dem Agenten strukturierte Werkzeuge bereit, um Seitenbilder zu prüfen, Satz- und Designeinstellungen anzupassen, Manuskripttext zu bearbeiten, Bilder und Tabellen einzufügen, Satzprobleme zu beheben und fertige Dateien zu exportieren. Sie formulieren Ihre Wünsche einfach in natürlicher Sprache – etwa die Schrift etwas zu vergrößern und dabei eine feste Seitenzahl einzuhalten – und der Agent führt die passenden Schritte direkt am offenen Projekt aus. Alle Daten und Arbeitsschritte bleiben dabei lokal in Ihrem Browser. Im Folgenden erfahren Sie, wie Sie einen Agenten verbinden, wie der typische Arbeitsablauf aussieht und welche Werkzeuge Ihnen zur Verfügung stehen.",
@@ -356,6 +356,12 @@ Mit `sandbox_manage_chapters` legen Sie Kapitel an, benennen sie um, verschieben
 
 Die Antwort liefert den gespeicherten Datensatz samt passender Platzierungszeile – etwa `::resource{id="prices"}` –, die der Agent anschließend per `sandbox_edit_text` an der gewünschten Stelle ins Manuskript einfügt. Existiert die `id` bereits, aktualisiert der Aufruf gezielt nur die übergebenen Felder (etwa Bildlegende, Tabellenzellen, Platzierungsregeln oder geschützte Bildbereiche). Mit `newId` benennen Sie eine Ressource um und passen standardmäßig automatisch alle Verweise im gesamten Buch an. `sandbox_list_resources` liefert die Übersicht aller Ressourcen – oder bei Angabe einer `id` den vollständigen Datensatz samt formatierten Tabellenzellen beziehungsweise SVG-Quellcode.
 
+`sandbox_render_diagram` zeichnet ein einzelnes, als Code geschriebenes Diagramm für sich, ohne das Buch umzubrechen, und antwortet mit denselben Feldern wie [`postext diagram --json`](/de/docs/command-line#diagram): Maßstab in seiner Spalte, Druckgröße in mm, dünnste Linie und kleinstes Wort in pt, seine Kästen und die Probleme, die die Dokumentprüfung dazu melden würde, außerdem ein PNG der Zeichnung. Das Diagramm wählen Sie über `id` (die `#id` eines Codeblocks oder eine Diagrammressource); alternativ übergeben Sie `source` und `format`, um es vor dem Eintragen ins Kapitel auszuprobieren. Mit `nudge` testen Sie Layouthinweise, ohne sie zu speichern (seit postext 1.136).
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 Den Bildzuschnitt steuern Sie über `marks.crop` (`{ x, y, width, height }` in relativen Bildkoordinaten; `null` stellt das unbeschnittene Original wieder her) – nutzbar für Bitmaps, SVGs und Video-Vorschaubilder. Liegt ein geschützter Sicherheitsbereich außerhalb des Zuschnitts, meldet die Antwort dies sofort. Über `placement.pin` (`{ page, column?, slot }`, `page` von 0 bis 3) fixieren Sie ein Gleitobjekt manuell; `null` gibt es wieder für die automatische Satzplatzierung frei. Die Werkzeugbeschreibung weist ausdrücklich darauf hin, warum manuelles Pinnen vermieden werden sollte, und empfiehlt stattdessen `position`, `citingPage`, `keepTogether` und `shrink` (siehe [Dokumentformat › Von Hand gesetzte Gleitobjekte werden nicht empfohlen](/de/docs/document-format-resources#von-hand-gesetzte-gleitobjekte-werden-nicht-empfohlen)).
 
 Darüber hinaus verwalten die `marks` eines Bildes benannte Ankerpunkte für Landkarten oder technische Schemata: Dort setzen `::label`-Direktiven auf Basis von `id`, `x`, `y` (relativ zum Gesamtbild) und optionalen Stilfeldern (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`) ihre Beschriftungen ab. Verweist ein Anker auf einen in der Konfiguration fehlenden Beschriftungsstil, warnt die Antwort; jede Änderung an Bildmarkierungen landet sauber im Verlauf (`sandbox_undo` antwortet mit `kind: "resource"`). Bei SVGs definiert `marks.svgSymbols` (`idPrefix`, `className`) automatisch Sperrzonen über den bezeichneten Zeichnungselementen – ergänzend zu manuell definierten oder bereits vorhandenen Zonen (seit postext 1.43).
@@ -544,7 +550,7 @@ Gegliedert genau so, wie die Sandbox sie registriert. Die vollständige Beschrei
 - **Design-Galerie:** `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
 - **Rückgängig:** `sandbox_undo`.
 - **Ansicht & Betrachter:** `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`.
-- **Ressourcen und Schriften:** `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
+- **Ressourcen und Schriften:** `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Glossar:** `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
 - **Comics:** `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Zusammengesetzte Seiten:** `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.

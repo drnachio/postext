@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "chapter-opener-bleed-band",
-  "sourceHash": "b742c4e9ba91754dba8b63611496db16afeefaaf49e71633959acd7b1e55cf8e",
+  "sourceHash": "7f35a6c92767985e0a4ae7823bb186d29311b9cf721aa860172617960d38b6ab",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.134.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.548Z",
+  "capturedAt": "2026-12-13T17:51:55.945Z",
   "variants": {
     "en": {
-      "hash8": "78062e2c",
+      "hash8": "036a2d5b",
       "vdtHash": "5e6b515973a6d4f21c25f9dbe0b061930d6faa84",
       "timings": {
-        "importMs": 2285,
-        "fontsMs": 4,
-        "buildMs": 127,
-        "totalMs": 4390,
+        "importMs": 690,
+        "fontsMs": 3,
+        "buildMs": 105,
+        "totalMs": 1597,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Roboto Serif"
         ],
         "pages": 4,
-        "ownLines": 174
+        "ownLines": 200
       },
       "pages": [
         {
@@ -115,7 +115,7 @@
       },
       "sandbox": {
         "file": "chapter-opener-bleed-band.postext",
-        "bytes": 41181,
+        "bytes": 41706,
         "folio": "43da5799",
         "chapters": [
           {
@@ -195,6 +195,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -235,14 +241,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 261,
-        "designElements": 15,
+        "configLeaves": 339,
+        "designElements": 21,
         "directives": [
           ":::paragraphs"
         ],
@@ -315,6 +322,7 @@
           "paragraph-styles",
           "part-palettes",
           "resources",
+          "screen-overrides",
           "title-line-breaks"
         ],
         "suggestedLevel": 3
@@ -331,16 +339,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -360,13 +358,13 @@
       }
     },
     "es": {
-      "hash8": "62dcd88b",
+      "hash8": "bb844fd4",
       "vdtHash": "a00cf82668977b46c53242e18b949fbaac9cecf9",
       "timings": {
-        "importMs": 2370,
-        "fontsMs": 3,
-        "buildMs": 90,
-        "totalMs": 3972,
+        "importMs": 689,
+        "fontsMs": 2,
+        "buildMs": 85,
+        "totalMs": 1586,
         "builds": 1
       },
       "specimen": {
@@ -389,7 +387,7 @@
           "Roboto Serif"
         ],
         "pages": 4,
-        "ownLines": 174
+        "ownLines": 200
       },
       "pages": [
         {
@@ -465,7 +463,7 @@
       },
       "sandbox": {
         "file": "chapter-opener-bleed-band.postext",
-        "bytes": 40972,
+        "bytes": 41500,
         "folio": "43da5799",
         "chapters": [
           {
@@ -545,6 +543,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -585,14 +589,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 261,
-        "designElements": 15,
+        "configLeaves": 339,
+        "designElements": 21,
         "directives": [
           ":::paragraphs"
         ],
@@ -665,6 +670,7 @@
           "paragraph-styles",
           "part-palettes",
           "resources",
+          "screen-overrides",
           "title-line-breaks"
         ],
         "suggestedLevel": 3
@@ -681,16 +687,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

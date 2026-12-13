@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: 'Подключите ИИ-агента к живому Sandbox через 71 инструмент WebMCP: просматривайте свёрстанные страницы, настраивайте типографику, правьте текст, управляйте ресурсами и обложками, запускайте проверки и экспортируйте книги.',
   lang: 'ru',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '12 мин',
   order: 59,
   plainSummary: "На этой странице показано, как подключить ИИ-помощника к книге, открытой в Postext Sandbox. Пока открыт Sandbox, он предоставляет браузерному помощнику набор структурированных инструментов: можно просматривать любые страницы, менять оформление, править главы, добавлять иллюстрации и таблицы, проверять вёрстку и сохранять готовые файлы. Вы формулируете задачу обычным языком — например, просите увеличить кегль основного текста так, чтобы книга уложилась в 40 страниц, — а помощник сам вносит правки и проверяет результат на живых страницах. Всё работает локально прямо в вашем браузере, без отправки библиотеки на сторонние серверы. Ниже разобрано, как подключить агента, как устроен его рабочий цикл и какие параметры принимает каждый инструмент.",
@@ -342,6 +342,12 @@ await browser.close();
 
 Ответ возвращает сохранённый ресурс и готовую директиву вставки (`::resource{id="prices"}`), которую агент добавляет в главу через `sandbox_edit_text`. Если передать существующий `id`, обновятся только указанные поля: подпись, ячейки таблицы, размещение или безопасная зона. Параметр `newId` переименовывает ресурс и по умолчанию обновляет все ссылки на него по всей книге. `sandbox_list_resources` выводит список ресурсов, а при передаче `id` возвращает ресурс целиком (включая отформатированные ячейки таблицы или исходник SVG).
 
+`sandbox_render_diagram` рисует одну диаграмму, записанную кодом, не вёрстая всю книгу, и возвращает те же поля, что и [`postext diagram --json`](/ru/docs/command-line#diagram): масштаб диаграммы в её колонке, размер в печати в mm, самую тонкую линию и самое мелкое слово в pt, её блоки и замечания, которые выдала бы для неё проверка документа, а также PNG с рисунком. Диаграмму указывают через `id` (`#id` блока кода или ресурс-диаграмму); можно вместо этого передать `source` и `format`, чтобы опробовать диаграмму до того, как записать её в главу, а `nudge` пробует подсказки по раскладке, не сохраняя их (с postext 1.136).
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 Кадрирование растровых картинок, SVG и постеров видео задаётся через `marks.crop` (`{ x, y, width, height }` в долях от `0` до `1`, как у безопасной зоны; `null` возвращает исходный кадр), причём инструмент предупредит, если безопасная зона выходит за границы обрезки. Ручное закрепление плавающего объекта задаётся в `placement.pin` (`{ page, column?, slot }` при `page` от `0` до `3`; `null` возвращает автоматическую вёрстку), хотя описание инструмента сразу предупреждает, почему ручное закрепление нежелательно и чем его заменить — `position`, `citingPage`, `keepTogether` и `shrink` (см. [Формат документа › Закреплять объекты не рекомендуется](/ru/docs/document-format-resources#закреплять-объекты-не-рекомендуется)).
 
 В `marks` также хранятся якоря для карт и схем (`marks.anchors`) — именованные точки (`id`, доли `x` и `y`) с настройками по умолчанию для директив `::label` (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). Ответ предупреждает, если указанный стиль подписи отсутствует в дизайне, а правки меток попадают в историю (`sandbox_undo` возвращает `kind: "resource"`). Для SVG параметр `marks.svgSymbols` (`idPrefix`, `className`) автоматически добавляет запретные зоны поверх подходящих элементов рисунка в дополнение к уже заданным зонам (начиная с postext 1.43).
@@ -522,7 +528,7 @@ await browser.close();
 - **Дизайны**: `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
 - **Отмена**: `sandbox_undo`.
 - **Как это показано**: `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`.
-- **Ресурсы и шрифты**: `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
+- **Ресурсы и шрифты**: `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Глоссарий**: `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
 - **Комиксы**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Макетные страницы**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.

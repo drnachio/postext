@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'コマンドライン',
   description: 'macOS・Linux・Windowsで動作する単一の自己完結型実行ファイル。.postextバンドル、プロジェクトフォルダー、独立したMarkdownからPDF、HTML、EPUB、ページ画像、Word、InDesignパッケージを生成し、プリフライト検査やスクリプト／AIエージェント向けJSON出力、Python・Rustパッケージも備えています',
   lang: 'ja',
-  lastUpdated: '2026-12-12',
-  readingTime: '14分',
+  lastUpdated: '2026-12-13',
+  readingTime: '15分',
   order: 58,
   plainSummary: "このページでは、ブラウザーではなくターミナルや自動ビルド環境、AIエージェントからPostextを使って書籍を組版する方法を解説します。OSごとに用意された自己完結型の実行ファイルを1つダウンロードするだけで、追加のランタイムやライブラリーを入れずにすぐ動かせます。書籍バンドルやプロジェクトフォルダー、Markdownファイルを渡すだけで、印刷用PDFやHTML、EPUB電子書籍、ページ画像、Word文書、InDesignパッケージまで一括で生成できます。組版の自動検査やプリフライト、章の統合やパッケージ化も行えるため、制作フローの自動化に役立ちます。構造化されたJSON出力に対応しているので、各種スクリプトやCIパイプライン、PythonやRustのプログラムからも自在に制御できます。",
 };
@@ -139,6 +139,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>cover</code></td><td>本の印刷版に対応する表紙シートを生成します。用紙全体のPDF、または各面（表1・背・表4など）の画像を書き出せます。</td></tr>
     <tr><td><code>image</code></td><td>指定した1ページをPNG、JPEG、またはWebP画像として書き出します。</td></tr>
     <tr><td><code>images</code></td><td>全ページ、または指定した範囲のページをまとめて画像ファイルとしてフォルダーに書き出します。</td></tr>
+    <tr><td><code>diagram</code></td><td>コードで書いた図（<code>.mmd</code>、<code>.dot</code>、<code>.d2</code>、<code>.puml</code>のファイル、標準入力、または章の中の1ブロック）を1つ、本のデザインで描き、図の部分だけを切り出してSVG、PDF、画像として書き出します。段の中での縮小率、最も細い線と最も小さい文字、警告もJSONで報告します。</td></tr>
     <tr><td><code>docx</code></td><td>各章をWord文書（.docx）に書き出します。内容本位のセマンティック形式、デザインを再現した編集可能な形式、各行を固定テキストボックスに収める複製形式の3種類から選べます。</td></tr>
     <tr><td><code>idml</code></td><td>組版済みのページをInDesign Markup（IDML）パッケージとして書き出します。Adobe InDesignでの最終仕上げに役立ちます。</td></tr>
     <tr><td><code>jats</code></td><td>学術論文を図とともにJATS XMLとして書き出します。PubMed Central向けまたはMECAパッケージとしてまとめることも、Crossref登録ファイルを書き出すこともできます。</td></tr>
@@ -241,6 +242,26 @@ postext images book.postext --pages 1-10,iv -f webp --pattern "{chapter}-{label}
 - `--pattern`：`images`が書き出すファイル名のテンプレートです。`{n}`（物理位置。`{n:03}`で3桁ゼロ埋め）、`{label}`（ノンブル）、`{chapter}`（章）を使えます。既定は`page-{n:03}`です。
 - `--print-preview`：出力ICCプロファイルを通して印刷時の色味を再現し、仕上がり線と塗り足し線を描き込んで出力します。
 - `--jobs N`：並列で画像をエンコードするワーカー数です（既定はCPUコア数）。
+
+### diagram
+
+```bash
+postext diagram flow.mmd -o flow.svg
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram book/ --id fig:login -f pdf -o login.pdf
+cat flow.dot | postext diagram - --lang dot -o - > flow.svg
+postext diagram book/ --all -o snapshots/ --json --fail-on syntaxError,textTooSmall,staleHint
+```
+
+`diagram`は[コードで書いた図](/ja/docs/diagrams)を1つだけ、本で印刷されるとおりに描きます。本を組版せず、ブラウザーも使いません。1秒もかからないため、1つの図に取り組むエージェントや人は、手を入れるたびにすぐ結果を確かめられます（postext 1.136）。
+
+- **描く対象**：図のファイル。言語は拡張子から判断します（`.mmd`と`.mermaid`はMermaid、`.dot`と`.gv`はGraphviz DOT、ほかに`.d2`、`.puml`、`.plantuml`。`--lang`で上書きできます）。`-`は標準入力で、`--lang`で指定しない限りMermaidとして読みます。Markdownファイルの1ブロックは、フェンスに書いたidで`chapter.md#fig:login`のように指定するか、`--index N`でN番目を指定します。本の中の図は`book/ --id fig:login`で指定し、フェンスでも種類が`diagram`のリソースでもかまいません。`--all`ならすべての図を描きます。ブロックは、フェンスに書かれた`theme`、`size=page`、`width`、`nudge`、`alt`をそのまま保ちます。
+- **使うデザイン**：入力が本の一部ならその本の設定を、そうでなければ既定値を使い、その上に`--design`、`--config`、`--set`を、ほかの本のコマンドと同じように適用します。文字は本の書体で組まれ、インキ、`diagrams`、`diagramThemes`も本のものが使われます。
+- **描く幅**：`--width column`（既定）は本のレイアウトの本文1段の幅で描き、`page`は`size=page`と同じく版面の幅で描きます。長さ（`8cm`、`480px`）や段幅に対する割合（`60%`）を渡せば、それ以外の枠に合わせられます。`--fit natural`は`diagrams.fit`を使わず、図本来の大きさを保ちます。ファイルは図がその枠で受ける縮小率で書き出されるので、既定の幅で作ったPDFは、図が印刷される大きさそのものです。
+- **書き出す形式**：`-f svg|pdf|png|webp|jpeg`、または`-o`のファイル名の形式（既定はSVG）で、`-o -`は標準出力に書きます。キャンバスは図だけで、`--pad`で周りに余白を加え、`--background transparent|paper|COLOR`で地の色を付けます。SVGは文字に使った書体を含むので、その書体がないコンピューターでも同じように見えます（`--svg-fonts none`は書体名だけを記し、スナップショットのファイルを小さく保ちます）。タイトルには代替テキストが入ります。PDFは本のPDFライターが描く1ページで、書体を埋め込み、図にタグを付け、`--color-space`と`--profile`を受け付けます。画像は1インチあたり`--dpi`ピクセル（既定は150）です。`--theme`は別のテーマで描き、`--nudge ID:X,Y`は配置ヒントをどこにも書き込まずに試し、`--check-only`はファイルを書き出しません。入力、フォント、バージョンが同じなら、同じバイト列になります。
+- **検査結果**：`--json`を付けると、レポートに`diagrams`の一覧が加わり、図ごとに1項目が入ります。`id`と`source`（ファイルと行）、`format`、`kind`、`theme`、`width`（描画の基準にした段と枠の幅。pxとmm）、`naturalPx`、組まれるときの縮小率`scale`と`printedMm`、`minStrokePt`と`minTextPt`、`alt`と`description`、[配置ヒント](/ja/docs/diagrams#枠を手で動かす)に使うノードの枠（`nodes`）、`steps`、`em`、描画のダイジェスト（`digest`）、書き出した`output`、そして`warnings`です。警告はそれぞれ`problem`と各フィールド（`name`、`line`、`text`、`scale`、`sizePt`、`format`）を持つ`diagram`警告で、問題の種類は[ダイアグラムのページ](/ja/docs/diagrams#警告)に挙げたものと同じです。位置は、図を書いた章やファイルの行で示されます。同じ警告は最上位の`warnings`にも入るので、`--report-format`は`check`と同じように使え、`postext check --json`が出す図の警告も同じフィールドを持ちます。この項目のJSON Schemaは[postext.dev/schemas/postext-diagram.schema.json](/schemas/postext-diagram.schema.json)にあります。
+- **終了コード**：`0`は描画できたとき、`2`は使い方の誤り（不明な`--id`や`--lang`）、`3`は描けない図があったとき（その図も、本に印刷されるのと同じ灰色の箱として書き出されます）、`--strict`指定時に警告が1件でもあったとき、`--fail-on`に挙げた問題が出たとき（`--fail-on scaled,textTooSmall`）です。
+- **複数の図と描き直し**：`--all`や複数の入力は`-o`のフォルダーに書き出され、ファイル名は`--pattern`（`{id}`、`{n}`、`{chapter}`、`{ext}`。既定は`{id}.{ext}`）で決まります。書体の読み込みは1回だけです。`--watch`は図、章、デザイン、設定のどれかが変わるたびに、読み込み済みのフォントで描き直します。`--json`と組み合わせると、1回ごとにJSONを1行出力します。
 
 ### docxとimport-docx
 
@@ -527,9 +548,10 @@ CLIが自動取得するのは、レギュラー・ボールド・各イタリ�
 
 - **CIシステム向けのレポート**：`--report-format github|sarif|gitlab|junit`は警告を、GitHub Actionsの注釈、コードスキャン用のSARIF 2.1.0、GitLabのCode Qualityレポート、JUnit XMLのいずれかとして出力します。`--report-file FILE`はそれをファイルに書き出して標準出力を`--json`に空けておき（1回の実行で複数の形式を出すときはカンマ区切りで並べます：`--report-format gitlab,junit --report-file a.json,b.xml`）、`--path-prefix DIR`は警告が示す各ファイル名の前にフォルダーを付けます。`check --json`にはビルドどうしを比較するためのページごとのダイジェスト（`layout.pageDigests`）も入ります。[継続的インテグレーション](/ja/docs/integration-ci#ciシステム向けのレポート)を参照してください。
 - **再現可能なファイル**：`SOURCE_DATE_EPOCH`を設定すると、PDFの日付とEPUBの`dcterms:modified`がその日時になるため、同じソース・フォント・バージョンからは同じバイト列が得られます。
-- **明確な終了コード**：`0`は正常終了、`1`は処理失敗、`2`はコマンドの使い方の誤り（不明なオプションや入力不足）、`3`は`check`がエラー（`--strict`指定時は警告）を検出したか、`import-docx`で一部の校正を反映できなかったことを表します。
+- **明確な終了コード**：`0`は正常終了、`1`は処理失敗、`2`はコマンドの使い方の誤り（不明なオプションや入力不足）、`3`は`check`がエラー（`--strict`指定時は警告）を検出したか、`diagram`に描けない図があったか（または`--fail-on`に挙げた問題が出たか）、`import-docx`で一部の校正を反映できなかったことを表します。
 - **完全非対話**（ノンインタラクティブ）：標準入力からの入力待ちで止まることはありません。空でないフォルダーへの展開なども、確認プロンプトを出さずにそのままエラーとして失敗します。
 - **標準出力へのストリーミング**：`-o -`を指定すれば、PDF・画像・`.postext`バンドルをファイルに書かず標準出力へ流し、後続のコマンドへパイプで渡せます。
+- **図を1つずつ**：`postext diagram chapter.md#fig:id --json --check-only`は本のデザインで図を1つ描き、その縮小率と警告を1秒足らずで報告します。本をビルドする前に図を手直しするときの、いちばん短いループです。
 - **高速な起動と反復サイクル**：バイナリー自体は数十ミリ秒で起動します。短い本ならPDFやページ画像の生成は1秒を大きく下回り、長い本でも純粋な組版時間しかかかりません（140ページの図版入り小説で約10秒）。大部な本の一部だけを素早く確認したいときは`--chapters`と`image`または`images --pages`を組み合わせ、執筆やデザインの試行錯誤を繰り返す場面では`postext build --watch`を常駐させて更新結果を読み取るのが効率的です。
 
 [エージェントスキル](/ja/docs/skill)も、制作中のページ画像の書き出しや移植後の自動検査にこのコマンドラインを活用しています。

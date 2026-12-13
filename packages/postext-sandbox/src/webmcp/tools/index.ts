@@ -18,6 +18,7 @@ import { labelTools } from './labels.js';
 import { answerTools, libraryTools } from './library.js';
 import { pageTools } from './pages.js';
 import { resourceTools } from './resources.js';
+import { diagramTools } from './diagrams.js';
 import { glossaryTools } from './glossary/index.js';
 import { viewTools } from './view.js';
 import { viewerCommandTools } from './viewerCommands.js';
@@ -46,6 +47,7 @@ export function createSandboxTools(host: SandboxToolHost): WebMcpTool[] {
     ...viewTools(host),
     ...viewerCommandTools(host),
     ...resourceTools(host),
+    ...diagramTools(host),
     ...glossaryTools(host),
     ...coverTools(host),
     ...comicTools(host),

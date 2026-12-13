@@ -2,7 +2,7 @@
   "$schema": "../recipe.schema.json",
   "schemaVersion": 1,
   "number": 254,
-  "status": "draft",
+  "status": "published",
   "chapter": "boxes",
   "order": 73,
   "level": 2,

@@ -28,8 +28,6 @@ publishDate: "September 2026"
 - Thermal protection for processors and power stages
 - Laboratory and medical instruments
 
-:::columnbreak
-
 ## Description
 
 The PX-7021 is a digital temperature sensor for coin-cell designs that must read within a tenth of a degree. A 16-bit converter reads an on-chip bandgap sensor, and every part is trimmed at two temperatures on the production line, so the board needs no calibration and the host no look-up table: one step of the result is 1/128 °C.
@@ -39,8 +37,6 @@ Between conversions the sensor sleeps: at one reading a second it draws 1.4 µA 
 :ref{id="circuit" style="full"} shows the typical circuit, with one decoupling capacitor and the bus pull-ups. With its address pins tied to ground the sensor answers at 48h.
 
 :chip[Preview]{style="preview"} Engineering samples of the DFN versions are available now. The limits in :ref{id="electrical" style="full"} are preliminary and may change before production release.
-
-:::pagebreak
 
 ## Specifications
 
@@ -61,7 +57,7 @@ Operate the sensor from 1.6 V to 5.5 V, at ambient temperatures from −40 °C t
 
 ### Electrical characteristics
 
-:ref{id="electrical" style="full"} lists the limits over the full supply and temperature range. Typical values are the mean of the characterization lots at 3.3 V and 25 °C; they are not guaranteed. Accuracy is tested on every part at 25 °C and 50 °C; values marked ² come from characterization only.
+:ref{id="electrical" style="full"} lists the limits over the full supply and temperature range. Typical values are the mean of the characterization lots at 3.3 V and 25 °C; they are not guaranteed. Accuracy is tested on every part at 25 °C and 50 °C; values marked ^2^ come from characterization only.
 
 ## Pin configuration and functions
 

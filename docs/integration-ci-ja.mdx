@@ -6,7 +6,7 @@ export const metadata = {
   description: 'CIで本をビルドするためのリファレンス：公式コンテナーイメージ（ghcr.io/drnachio/postext、-fonts、-verapdf）、Markdownの行への注釈とプルリクエストでのページプレビューを備えたGitHub Action、--report-format github|sarif|gitlab|junit、ページ単位で比較するpostext diff、マトリックスによる版ごとのビルド、PagesとReleaseへの公開、ページの変化をマージリクエストのコメントとして投稿するGitLab CIテンプレート、JUnitレポートとプルリクエストへのコメントに対応したBitbucket PipelinesとAzure Pipelines、ほかのランナー、SOURCE_DATE_EPOCHによる再現可能なビルド、サプライチェーン（チェックサム、SBOM、来歴証明、署名）。',
   lang: 'ja',
   lastUpdated: '2026-12-13',
-  readingTime: '16分',
+  readingTime: '17分',
   order: 72,
   parent: 'integration',
   plainSummary: "このページでは、リポジトリが変更されるたびにPostextの本をビルドする方法を解説します。すぐに使えるコンテナーイメージと、本を検査して問題の原因となるMarkdownの行に指摘を表示し、プルリクエストで変わったページの画像を投稿するGitHub Actionを紹介し、GitLab、Bitbucket、Azure DevOpsなどほかのサービスで同じことを行う方法も説明します。さらに、本の各言語版を並行してビルドする方法、HTML版を公開してPDFをリリースに添付する方法、同じコミットから同じバイト列のファイルを得る方法も取り上げます。",
@@ -139,6 +139,14 @@ postext check book/ --report-format junit --report-file postext.xml    # テス�
 1回の実行で複数の形式を書き出すこともでき、形式とファイルは順番どおりに対応します。`--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml`（postext 1.133）。
 
 `--report-file FILE`はレポートをファイルに書き出し、標準出力を`--json`に空けておきます。指摘に記されるフォルダー内のファイル名は、本として渡されたパス（`book/02.md`）を基準にしているため、リポジトリのルートから実行すれば正しいファイルを指します。`--path-prefix DIR`は各ファイル名の前にフォルダーを付けるもので、章名がバンドル内部の名前になっている`.postext`ファイルに使います。各警告の`kind`はバージョンをまたいで変わらず、そのコードとして使えます。
+
+## ダイアグラムのスナップショット
+
+```bash
+postext diagram book/ --all -o snapshots/ --svg-fonts none --json --fail-on syntaxError,textTooSmall,staleHint > diagrams.json
+```
+
+`postext diagram --all`は本のすべての図を、idを名前にしたSVGとして1つずつフォルダーに描き出します。本の組版は行いません（postext 1.136）。このフォルダーをコミットするか、アーティファクトとして残しておけば、プルリクエストの差分でどの図が変わったかがわかります。`diagrams.json`の各項目には描画のダイジェスト（`digest`）が入るので、ファイルがなくても比較できます。`--fail-on`はジョブを失敗させる問題（終了コード3）を選ぶもので、`styleIgnored`は通し、`textTooSmall`では止める、といった決め方ができます。`--strict`はどの問題でも失敗します。警告は`check`と同じく`--report-format`を受け付け、それぞれの図を書いた章の行を示します。[コマンドライン › diagram](/ja/docs/command-line#diagram)を参照してください。
 
 ## コンテナーイメージ
 

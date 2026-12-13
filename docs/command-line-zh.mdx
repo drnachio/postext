@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: '命令行',
   description: '适用于 macOS、Linux 与 Windows 的单文件独立可执行程序：无需额外依赖，即可将 .postext 图书包、项目文件夹或零散 Markdown 编译为 PDF、HTML、EPUB、页面图像、Word 与 InDesign 文档，并支持印前检查、JSON 自动化输出以及 Python 和 Rust 官方调用包',
   lang: 'zh',
-  lastUpdated: '2026-12-12',
-  readingTime: '10分钟',
+  lastUpdated: '2026-12-13',
+  readingTime: '11分钟',
   order: 58,
   plainSummary: "本页适合希望在终端、自动化流水线或 AI 智能体中运行 Postext 的用户。只需下载一个对应操作系统的独立可执行文件，无需安装额外运行环境或依赖库即可直接运行。你可以传入图书包、项目文件夹或零散的 Markdown 文件，直接生成印刷级 PDF、HTML 网页、EPUB 电子书、单页图像、Word 文档或 InDesign 排版包。它还支持版面与印前检查、章节合并、项目打包解包，并通过结构化 JSON 与 Python、Rust 生态无缝衔接。",
 };
@@ -139,6 +139,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>cover</code></td><td>为图书的指定印刷版本生成封面印前文件：整张展开面输出为 PDF，或将单个区域输出为图片。</td></tr>
     <tr><td><code>image</code></td><td>将指定单页渲染为 PNG、JPEG 或 WebP 图像。</td></tr>
     <tr><td><code>images</code></td><td>将全书或指定页码范围渲染为图像并输出到文件夹。</td></tr>
+    <tr><td><code>diagram</code></td><td>按图书的设计绘制一张以代码写成的图表（<code>.mmd</code>、<code>.dot</code>、<code>.d2</code> 或 <code>.puml</code> 文件、标准输入，或章节中的一个代码块），裁去图外的空白，输出为 SVG、PDF 或图片，并以 JSON 给出检查结果：它在所在栏中的缩放比例、最细的线条和最小的文字，以及它的警告。</td></tr>
     <tr><td><code>docx</code></td><td>将各章导出为 Word 文档，支持纯内容语义样式（<code>semantic</code>）、带设计样式的可编辑文稿（<code>formatted</code>）以及固定文本框页面摹本（<code>facsimile</code>）。</td></tr>
     <tr><td><code>idml</code></td><td>将排版后的页面导出为 InDesign Markup（IDML）包，便于在 Adobe InDesign 中完成后续印前精修。</td></tr>
     <tr><td><code>jats</code></td><td>把期刊论文连同其图片写成 JATS XML，可选择为 PubMed Central 打包或打成 MECA 包，并写出其 Crossref 登记文件。</td></tr>
@@ -241,6 +242,26 @@ postext images book.postext --pages 1-10,iv -f webp --pattern "{chapter}-{label}
 - `--pattern`：`images` 命令的文件名模板，支持 `{n}`（物理页序，如 `{n:03}` 补零至三位）、`{label}`（印出的页码）与 `{chapter}`，默认为 `page-{n:03}`。
 - `--print-preview`：按印刷效果软打样——套用输出色彩特性文件进行颜色转换，并绘制裁切线与出血区。
 - `--jobs N`：并行编码的图片数量（默认等于本机 CPU 核心数）。
+
+### diagram
+
+```bash
+postext diagram flow.mmd -o flow.svg
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram book/ --id fig:login -f pdf -o login.pdf
+cat flow.dot | postext diagram - --lang dot -o - > flow.svg
+postext diagram book/ --all -o snapshots/ --json --fail-on syntaxError,textTooSmall,staleHint
+```
+
+`diagram` 单独绘制一张[以代码写成的图表](/zh/docs/diagrams)，与书中印出的样子一致，既不排版全书，也不需要浏览器。它只需不到一秒，因此无论智能体还是人，修改一张图时每改一处都能立刻看到结果（postext 1.136）。
+
+- **绘制什么**：一个图表文件，语言由扩展名判断（`.mmd` 和 `.mermaid` 为 Mermaid，`.dot` 和 `.gv` 为 Graphviz DOT，另有 `.d2`、`.puml` 和 `.plantuml`；可用 `--lang` 覆盖）；`-` 表示标准输入（除非 `--lang` 另行指定，否则按 Mermaid 读取）；Markdown 文件中的一个代码块，如 `chapter.md#fig:login`，按代码块上写的 id 查找，或用 `--index N` 取第 N 个；图书中的一张图，如 `book/ --id fig:login`，可以是代码块，也可以是类型为 `diagram` 的资源；或者用 `--all` 绘制全部。代码块保留它上面写明的 `theme`、`size=page`、`width`、`nudge` 和 `alt`。
+- **采用哪种设计**：输入属于某本书时使用该书的设置，否则使用默认设置；随后应用 `--design`、`--config` 和 `--set`，与其他所有图书命令相同。文字用书中的字体排出，墨色、`diagrams` 和 `diagramThemes` 也都取自该书。
+- **按多宽绘制**：`--width column`（默认）按书中版式一栏正文的宽度绘制；`page` 按版心宽度绘制，与 `size=page` 相同；给出长度（`8cm`、`480px`）或栏宽的百分比（`60%`）则适用于其他任何位置。`--fit natural` 让图保持自身尺寸，不套用 `diagrams.fit`。文件按图表在该位置得到的缩放比例写出，所以用默认宽度生成的 PDF 就是这张图印出时的尺寸。
+- **写出什么**：`-f svg|pdf|png|webp|jpeg`，或取 `-o` 文件名的格式（默认 SVG）；`-o -` 写到标准输出。画布只包含图本身；`--pad` 在四周留出空白，`--background transparent|paper|COLOR` 给它加上底色。SVG 内嵌文字所用的字体，在没有这些字体的电脑上看起来也一样（`--svg-fonts none` 只写字体名称，适合体积小的快照文件），并以替代文本作为标题。PDF 是由图书的 PDF 写出器绘制的单页文件，嵌入字体并为图加上标签，接受 `--color-space` 和 `--profile`。图片按每英寸 `--dpi` 像素输出（默认 150）。`--theme` 换用另一个主题绘制，`--nudge ID:X,Y` 试用一条布局提示而不把它写进任何地方，`--check-only` 不写出文件。相同的输入、字体和版本得到相同的字节。
+- **检查结果**：加上 `--json` 时，报告多出一个 `diagrams` 列表，每张图一项：`id` 和 `source`（文件与行号）、`format`、`kind` 和 `theme`；`width`（绘制时依据的栏宽和位置宽度，以 px 和 mm 表示）；`naturalPx`、排入时的缩放比例 `scale` 和 `printedMm`；`minStrokePt` 和 `minTextPt`；`alt` 和 `description`；[布局提示](/zh/docs/diagrams#手动移动方框)所用的节点方框（`nodes`）、`steps` 和 `em`；绘图的摘要值 `digest`、写出的 `output`，以及它的 `warnings`。每条警告都是 `diagram` 警告，带有 `problem` 及相关字段（`name`、`line`、`text`、`scale`、`sizePt`、`format`），问题种类就是[图表页面](/zh/docs/diagrams#警告)所列的那些，位置指向图表所在章节或文件的那一行。这些警告也会写入顶层的 `warnings`，因此 `--report-format` 的用法与 `check` 相同；`postext check --json` 给出的图表警告也带有同样的字段。该条目的 JSON Schema 见 [postext.dev/schemas/postext-diagram.schema.json](/schemas/postext-diagram.schema.json)。
+- **退出码**：`0` 表示已绘制；`2` 表示用法错误（未知的 `--id` 或 `--lang`）；`3` 表示有图表无法绘制（仍会写出，即书中印出的那个灰色方框），或开启 `--strict` 时出现任何警告，或出现 `--fail-on` 列出的问题（`--fail-on scaled,textTooSmall`）。
+- **批量与反复绘制**：`--all` 和多个输入写入 `-o` 指定的文件夹，文件名由 `--pattern` 决定（`{id}`、`{n}`、`{chapter}`、`{ext}`；默认为 `{id}.{ext}`）；字体只读取一次。`--watch` 在图表、章节、设计或配置改变时重新绘制，已加载的字体不再重读；配合 `--json` 时每一轮打印一行 JSON。
 
 ### docx和import-docx
 
@@ -528,9 +549,10 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
 
 - **面向 CI 系统的报告**：`--report-format github|sarif|gitlab|junit` 把警告输出为 GitHub Actions 标注、用于代码扫描的 SARIF 2.1.0、GitLab Code Quality 报告或 JUnit XML；`--report-file FILE` 将其写入文件并把标准输出留给 `--json`（一次运行生成多种格式时使用逗号分隔的列表：`--report-format gitlab,junit --report-file a.json,b.xml`），`--path-prefix DIR` 在警告所指的每个文件名前加上一个文件夹。`check --json` 还为每页携带一个摘要值（`layout.pageDigests`），用于比较不同构建。见[持续集成](/zh/docs/integration-ci#面向-ci-系统的报告)。
 - **可重现的文件**：设置 `SOURCE_DATE_EPOCH` 后，PDF 的日期与 EPUB 的 `dcterms:modified` 都取这个日期，因此相同的源文件、字体和版本会得到相同的字节。
-- **可预期的退出码**：`0` 表示成功，`1` 表示执行失败，`2` 表示命令行参数错误（未知选项或缺少输入），`3` 表示 `check` 发现错误（开启 `--strict` 时含警告）或 `import-docx` 有校改未能应用。
+- **可预期的退出码**：`0` 表示成功，`1` 表示执行失败，`2` 表示命令行参数错误（未知选项或缺少输入），`3` 表示 `check` 发现错误（开启 `--strict` 时含警告）、`diagram` 遇到无法绘制的图表（或出现 `--fail-on` 列出的问题），或 `import-docx` 有校改未能应用。
 - **完全非交互式**：绝不向标准输入等待确认；例如遇到非空输出目录会直接报错退出，而不是停下来询问是否覆盖。
 - **支持标准输出管道**：指定 `-o -` 可将生成的 PDF、图像或 `.postext` 文件包直接流式输出到 stdout，方便通过管道传给下游工具。
+- **一次处理一张图**：`postext diagram chapter.md#fig:id --json --check-only` 按图书的设计绘制一张图表，不到一秒就报告它的缩放比例和警告。在构建全书之前修改一张图，这是最短的循环。
 - **毫秒级启动与高频迭代**：可执行文件启动只需几十毫秒，短书导出 PDF 或图像远不到一秒，长书耗时基本仅取决于排版计算（一本 140 页的图文书约十秒）。若只需快速核对长书的局部页面，可将 `--chapters` 与 `image` 或 `images --pages` 搭配使用；在频繁改稿循环中，让 `postext build --watch` 常驻后台并直接读取其产物即可。
 
 [智能体技能](/zh/docs/skill)正是通过命令行来渲染当前处理的页面校样，并自动验证移植版式的还原质量。

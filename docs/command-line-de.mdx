@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Kommandozeile',
   description: 'Eigenständige ausführbare Datei für macOS, Linux und Windows: wandelt .postext-Pakete, Buchordner und lose Markdown-Dateien in PDF, HTML, EPUB, Seitenbilder, Word und IDML um, prüft Satz und Druckvorstufe, liefert JSON-Berichte für Skripte und KI-Agenten und bringt native Wrapper für Python und Rust mit.',
   lang: 'de',
-  lastUpdated: '2026-12-12',
-  readingTime: '13 min',
+  lastUpdated: '2026-12-13',
+  readingTime: '14 min',
   order: 58,
   plainSummary: "Diese Seite richtet sich an alle, die Bücher mit Postext im Terminal, in Skripten oder über Automatisierungen setzen möchten, statt im Browser zu arbeiten. Sie laden eine einzige Programmdatei für Ihr Betriebssystem herunter und starten sofort ohne zusätzliche Installation. Aus einem fertigen Buchpaket oder losen Markdown-Dateien erzeugt das Werkzeug druckreife PDFs, Webseiten, E-Books, hochauflösende Seitenbilder oder bearbeitbare Word- und InDesign-Dokumente. Gleichzeitig prüft es Satz und Druckvorstufe auf Fehler, packt Projekte zu kompakten Paketen und liefert strukturierte JSON-Berichte für Programme und KI-Assistenten.",
 };
@@ -140,6 +140,7 @@ Für die Bilder, die loses Markdown über einen Pfad nennt, braucht es keine Opt
     <tr><td><code>cover</code></td><td>Setzt den Druckumschlag einer Buchausgabe: den gesamten Bogen als PDF oder eine einzelne Umschlagfläche als Bild.</td></tr>
     <tr><td><code>image</code></td><td>Rendert eine einzelne Seite als PNG-, JPEG- oder WebP-Bild.</td></tr>
     <tr><td><code>images</code></td><td>Rendert alle Seiten oder einen gewählten Seitenbereich als Bilddateien in einen Ordner.</td></tr>
+    <tr><td><code>diagram</code></td><td>Zeichnet ein einzelnes als Code geschriebenes Diagramm (eine <code>.mmd</code>-, <code>.dot</code>-, <code>.d2</code>- oder <code>.puml</code>-Datei, die Standardeingabe oder einen Block eines Kapitels) im Design des Buchs, auf die Zeichnung zugeschnitten, als SVG, PDF oder Bild, mit einer Prüfung in JSON: Maßstab in der Spalte, dünnster Strich, kleinstes Wort und Warnungen.</td></tr>
     <tr><td><code>docx</code></td><td>Exportiert die Kapitel als Word-Dokument: semantisch (reiner Inhalt mit schlichten Formatvorlagen), gesetzt (derselbe bearbeitbare Text im Buchdesign) oder als Seitenfaksimile (jede Zeile fest positioniert in einem Textfeld).</td></tr>
     <tr><td><code>idml</code></td><td>Exportiert die gesetzten Seiten als InDesign-Markup-Paket (IDML) zur Weiterbearbeitung in Adobe InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Schreibt einen Zeitschriftenartikel als JATS-XML mit seinen Abbildungen, auf Wunsch als Paket für PubMed Central oder als MECA-Paket, sowie seine Crossref-Hinterlegung.</td></tr>
@@ -242,6 +243,26 @@ Seiten sprechen Sie entweder **über ihre gedruckte Paginierung** an (`12`, `iv`
 - `--pattern`: Dateinamensschema für `images` aus `{n}` (Position; `{n:03}` füllt dreistellig mit Nullen auf), `{label}` (gedruckte Seitenzahl) und `{chapter}`; Standard ist `page-{n:03}`.
 - `--print-preview`: simuliert die Seite über das gewählte Druckprofil mitsamt eingezeichnetem Endformat und Beschnitt.
 - `--jobs N`: Anzahl gleichzeitig kodierter Bilder (standardmäßig entsprechend den Prozessorkernen des Rechners).
+
+### diagram
+
+```bash
+postext diagram flow.mmd -o flow.svg
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram book/ --id fig:login -f pdf -o login.pdf
+cat flow.dot | postext diagram - --lang dot -o - > flow.svg
+postext diagram book/ --all -o snapshots/ --json --fail-on syntaxError,textTooSmall,staleHint
+```
+
+`diagram` zeichnet ein einzelnes [als Code geschriebenes Diagramm](/de/docs/diagrams) so, wie das Buch es druckt, ohne das Buch umzubrechen und ohne Browser. Das dauert einen Bruchteil einer Sekunde, sodass ein Agent oder ein Mensch, der an einer Abbildung arbeitet, jede Änderung sofort sieht (postext 1.136).
+
+- **Was gezeichnet wird.** Eine Diagrammdatei, deren Sprache aus der Endung gelesen wird (`.mmd` und `.mermaid` für Mermaid, `.dot` und `.gv` für Graphviz DOT, `.d2`, `.puml` und `.plantuml`; `--lang` legt sie anders fest); `-` für die Standardeingabe (Mermaid, sofern `--lang` nichts anderes angibt); ein Block einer Markdown-Datei, `chapter.md#fig:login`, über die ID, die an seinem Block steht, oder mit `--index N` der N-te; ein Diagramm eines Buchs, `book/ --id fig:login`, ein Block oder eine Ressource der Art `diagram`; oder mit `--all` alle. Ein Block behält, was an ihm steht: `theme`, `size=page`, `width`, `nudge` und `alt`.
+- **In welchem Design.** Die Einstellungen des Buchs, wenn die Eingabe zu einem gehört, sonst die Standardwerte; danach `--design`, `--config` und `--set`, wie bei jedem Buchbefehl. Die Wörter stehen in den Schriften des Buchs, und die Farben, `diagrams` und `diagramThemes` sind die des Buchs.
+- **In welcher Breite.** `--width column` (Standard) zeichnet es für eine Textspalte des Buchlayouts; `page` für den Satzspiegel, wie `size=page`; eine Länge (`8cm`, `480px`) oder ein Anteil der Spalte (`60%`) für jeden anderen Platz. `--fit natural` belässt es in seiner eigenen Größe, statt `diagrams.fit` anzuwenden. Die Datei wird in dem Maßstab geschrieben, den das Diagramm an diesem Platz erhält; ein PDF mit der Standardbreite hat also die Größe, in der die Abbildung gedruckt wird.
+- **Was geschrieben wird.** `-f svg|pdf|png|webp|jpeg` oder das Format des Namens nach `-o` (standardmäßig SVG); `-o -` schreibt auf die Standardausgabe. Die Fläche umfasst nur die Zeichnung; `--pad` lässt Raum um sie herum, und `--background transparent|paper|COLOR` gibt ihr einen Grund. Ein SVG enthält die Schriften, in denen seine Wörter stehen, und sieht deshalb auch auf einem Rechner ohne diese Schriften gleich aus (`--svg-fonts none` nennt sie nur, für kleine Snapshot-Dateien); sein Titel ist der Alternativtext. Ein PDF ist eine Seite, die der PDF-Writer des Buchs malt, mit eingebetteten Schriften und getaggter Abbildung, und nimmt `--color-space` und `--profile`. Ein Bild hat `--dpi` Pixel pro Zoll (standardmäßig 150). `--theme` zeichnet es in einem anderen Thema, `--nudge ID:X,Y` probiert einen Positionshinweis aus, ohne ihn irgendwo zu speichern, und `--check-only` schreibt keine Datei. Dieselbe Eingabe, dieselben Schriften und dieselbe Version ergeben dieselben Bytes.
+- **Die Prüfung.** Mit `--json` erhält der Bericht eine Liste `diagrams` mit einem Eintrag pro Diagramm: `id` und `source` (Datei und Zeile), `format`, `kind` und `theme`; `width` (die Spalte und der Platz, für den es gezeichnet wurde, in px und mm); `naturalPx`, der Maßstab `scale` und `printedMm`; `minStrokePt` und `minTextPt`; `alt` und `description`; die Knotenfelder (`nodes`), `steps` und `em` für [Positionshinweise](/de/docs/diagrams#felder-von-hand-verschieben); ein `digest` der Zeichnung, die geschriebene Datei `output` und ihre `warnings`. Jede Warnung ist eine `diagram`-Warnung mit ihrem `problem` und ihren Feldern (`name`, `line`, `text`, `scale`, `sizePt`, `format`); die Probleme sind die, die [die Seite über Diagramme](/de/docs/diagrams#warnungen) aufführt, jeweils an der Zeile des Kapitels oder der Datei, in der das Diagramm steht. Dieselben Warnungen landen auch in den `warnings` der obersten Ebene, sodass `--report-format` wie bei `check` funktioniert, und `postext check --json` gibt den Diagrammwarnungen eines Buchs dieselben Felder. Das JSON Schema eines Eintrags liegt unter [postext.dev/schemas/postext-diagram.schema.json](/schemas/postext-diagram.schema.json).
+- **Exit-Codes.** `0` gezeichnet; `2` bei einem Aufruffehler (unbekannte `--id` oder `--lang`); `3`, wenn sich ein Diagramm nicht zeichnen lässt (es wird trotzdem geschrieben, als der graue Kasten, den das Buch druckt), mit `--strict` bei jeder Warnung oder bei den Problemen, die `--fail-on` nennt (`--fail-on scaled,textTooSmall`).
+- **Mehrere Diagramme und neue Durchläufe.** `--all` und mehrere Eingaben schreiben in den Ordner von `-o`, benannt nach `--pattern` (`{id}`, `{n}`, `{chapter}`, `{ext}`; standardmäßig `{id}.{ext}`); die Schriften werden einmal gelesen. `--watch` zeichnet neu, sobald sich Diagramm, Kapitel, Design oder Konfiguration ändern, mit bereits geladenen Schriften; mit `--json` gibt es pro Durchlauf eine JSON-Zeile aus.
 
 ### docx und import-docx
 
@@ -522,9 +543,10 @@ Die gesamte Kommandozeile ist darauf ausgelegt, sich nahtlos aus Programmen, CI/
 
 - **Berichte für CI-Systeme.** `--report-format github|sarif|gitlab|junit` gibt die Warnungen als Annotationen für GitHub Actions, als SARIF 2.1.0 für Code Scanning, als GitLab-Code-Quality-Bericht oder als JUnit-XML aus; `--report-file FILE` schreibt den Bericht in eine Datei und überlässt die Standardausgabe `--json` (mehrere Formate in einem Lauf nehmen kommagetrennte Listen: `--report-format gitlab,junit --report-file a.json,b.xml`), und `--path-prefix DIR` stellt jeder in den Warnungen genannten Datei einen Ordner voran. `check --json` enthält außerdem einen Digest pro Seite (`layout.pageDigests`), um Builds zu vergleichen. Siehe [Continuous Integration](/de/docs/integration-ci#berichte-für-ci-systeme).
 - **Reproduzierbare Dateien.** Ist `SOURCE_DATE_EPOCH` gesetzt, übernehmen die Datumsangaben des PDF und das `dcterms:modified` des EPUB dieses Datum; dieselben Quellen, Schriften und dieselbe Version ergeben so dieselben Bytes.
-- **Verlässliche Exit-Codes:** `0` erfolgreich, `1` Ausführungsfehler, `2` ungültiger Aufruf (unbekannte Option oder fehlende Eingabe), `3` `check` hat Fehler entdeckt (oder unter `--strict` auch Warnungen) beziehungsweise `import-docx` konnte nicht alle Word-Korrekturen übernehmen.
+- **Verlässliche Exit-Codes:** `0` erfolgreich, `1` Ausführungsfehler, `2` ungültiger Aufruf (unbekannte Option oder fehlende Eingabe), `3` `check` hat Fehler entdeckt (oder unter `--strict` auch Warnungen), `diagram` ist auf ein Diagramm gestoßen, das sich nicht zeichnen lässt (oder auf die Probleme von `--fail-on`), beziehungsweise `import-docx` konnte nicht alle Word-Korrekturen übernehmen.
 - **Keine interaktiven Rückfragen:** Die CLI blockiert niemals auf `stdin`; ein nicht leerer Zielordner wird sauber abgewiesen, statt nachzufragen.
 - **Ausgabe in Pipes (`stdout`):** Mit `-o -` schreibt `postext` ein PDF, ein Bild oder ein `.postext`-Paket direkt auf die Standardausgabe, um es nahtlos weiterzureichen.
+- **Eine Abbildung nach der anderen.** `postext diagram chapter.md#fig:id --json --check-only` zeichnet ein Diagramm im Design des Buchs und meldet in einem Bruchteil einer Sekunde Maßstab und Warnungen. Das ist die kürzeste Schleife, um an einer Abbildung zu arbeiten, bevor das Buch gebaut wird.
 - **Hohe Geschwindigkeit:** Die Programmdatei startet in wenigen Dutzend Millisekunden. Kurze Bücher werden in deutlich unter einer Sekunde zum fertigen PDF oder Seitenbild; umfangreiche Werke dauern im Wesentlichen so lange wie ihr Umbruch (etwa zehn Sekunden für einen illustrierten 140-Seiten-Roman). Um schnell einzelne Seiten eines großen Buchs zu prüfen, kombinieren Sie `--chapters` mit `image` oder `images --pages`; bei laufender Überarbeitung halten Sie `postext build --watch` im Hintergrund offen.
 
 Auch der [Agent-Skill](/de/docs/skill) nutzt genau diese Kommandozeile, um während der Arbeit Seiten-Proofs zu rendern und Portierungen automatisch zu prüfen.

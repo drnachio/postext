@@ -3,25 +3,21 @@
 // diagram, at the block that sets it.
 import type { ContentWarning, VDTBlock, VDTDocument } from '../../vdt.js';
 import type { DiagramProblem } from '../../vdt/contentWarnings/layout.js';
-import { dimensionToPx } from '../../units.js';
 import { diagramsOf } from '../../defaults/resources/diagrams.js';
 import { DIAGRAM_FORMAT_NAMES } from '../../diagrams/parse.js';
-
-const round = (v: number, k = 100) => Math.round(v * k) / k;
+import { diagramSizeProblems } from '../resources/diagramStandalone.js';
 
 /** The `diagram` warnings of the diagrams `doc` sets; `sourceRangeOf`
- *  gives the range of the content block that sets one. */
+ *  gives the range of the content block that sets one (the diagram's own
+ *  fence, given its id, when the text has one). */
 export function diagramWarnings(
   doc: VDTDocument,
-  sourceRangeOf?: (contentIndex: number) => { start: number; end: number } | undefined,
+  sourceRangeOf?: (contentIndex: number, resourceId: string) => { start: number; end: number } | undefined,
 ): ContentWarning[] {
   const out: ContentWarning[] = [];
   const seen = new Set<string>();
   const diagrams = diagramsOf(doc.config);
   const dpi = doc.config.page.dpi;
-  const pt = (px: number) => (px * 72) / dpi;
-  const minStroke = dimensionToPx(diagrams.print.minStrokeWidth, dpi);
-  const minText = dimensionToPx(diagrams.print.minTextSize, dpi);
   doc.pages.forEach((page, pageIndex) => {
     const blocks: VDTBlock[] = [...page.columns.flatMap((c) => c.blocks), ...(page.floats ?? [])];
     for (const block of blocks) {
@@ -29,7 +25,9 @@ export function diagramWarnings(
       const d = rb?.kind === 'diagram' ? rb.score?.diagram : undefined;
       if (!rb || !d || seen.has(rb.resource.id)) continue;
       seen.add(rb.resource.id);
-      const range = block.contentIndex !== undefined ? sourceRangeOf?.(block.contentIndex) : undefined;
+      // At the diagram's own fence, not at the paragraph a floated figure
+      // is anchored to (#2033).
+      const range = block.contentIndex !== undefined ? sourceRangeOf?.(block.contentIndex, rb.resource.id) : undefined;
       const format = rb.resource.diagram?.format;
       const at = { pageIndex, ...(format && format !== 'mermaid' ? { format } : {}), ...(range ? { sourceStart: range.start, sourceEnd: range.end } : {}) };
       const push = (problem: DiagramProblem, extra: Partial<Extract<ContentWarning, { kind: 'diagram' }>> = {}) =>
@@ -38,9 +36,7 @@ export function diagramWarnings(
         push(w.problem as DiagramProblem, { ...(w.name ? { name: w.name } : {}), ...(w.line ? { line: w.line } : {}), ...(w.text ? { text: w.text } : {}) });
       }
       if (d.failed) continue;
-      if (d.scale < diagrams.minScale) push('scaled', { scale: round(d.scale) });
-      if (d.minStrokePx > 0 && d.minStrokePx < minStroke - 1e-6) push('hairline', { sizePt: round(pt(d.minStrokePx)) });
-      if (d.minTextPx > 0 && d.minTextPx < minText - 1e-6) push('textTooSmall', { sizePt: round(pt(d.minTextPx), 10) });
+      for (const { problem, ...extra } of diagramSizeProblems(d, diagrams, dpi)) push(problem, extra);
     }
   });
   return out;

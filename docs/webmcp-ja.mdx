@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: 'ブラウザー上のAIエージェントが71種類のWebMCPツールを使ってPostext Sandboxを操作する方法を解説。ページの視覚確認、組版設定の変更、本文の編集、図版や表・フォントの追加、品質検査、各種形式への書き出しまで、具体的な引数と応答例を交えて紹介します。',
   lang: 'ja',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '14分',
   order: 59,
   plainSummary: "このページでは、Postext Sandboxで開いている本の組版や編集作業をAIアシスタントに任せる方法を解説します。Sandboxを起動している間、アシスタントにはページを画像として確認する、デザイン設定を調整する、本文や章を編集する、図版や表を加える、組版の警告を点検する、完成データを書き出すといった専用ツールが公開されます。たとえば「本文を少し大きくして、全体が40ページ以内に収まるか確かめて」と普段の言葉で頼むだけで、アシスタントがツールを使って試算し、結果の版面を見せてくれます。処理はすべてお使いのブラウザー内で完結し、外部サーバーへ原稿が送信されることはありません。アシスタントの接続方法から、用途別の実践的な使い分け、全ツールの仕様までを順に説明します。",
@@ -349,6 +349,12 @@ await browser.close();
 
 応答には、保存されたリソースレコードとともに本文へ挿入するための行`::resource{id="prices"}`が返るため、エージェントはそれを`sandbox_edit_text`で原稿へ書き込みます。既存の`id`を指定して呼び出すと、渡したフィールド（キャプション、表のセル、配置設定、画像のセーフエリアなど）だけが部分更新されます。`newId`を指定すればリソースのIDを変更でき、既定では本全体の参照箇所もすべて自動で書き換わります。登録済みリソースの一覧確認や、特定リソースの詳細（書式付きの表セルやSVGソースなど）の取得には`sandbox_list_resources`を使います。
 
+`sandbox_render_diagram`は、コードで書かれたダイアグラムを1点だけ、本を組版せずに描画し、[`postext diagram --json`](/ja/docs/command-line#diagram)と同じフィールドを返します。段の中での縮尺、印刷寸法（mm）、最も細い線と最も小さい文字（pt）、図中のボックス、文書チェックがこの図について報告する問題に加え、描画結果のPNGも付きます。対象は`id`（コードブロックの`#id`、またはダイアグラムのリソース）で指定します。章に書き込む前に試したい場合は`source`と`format`を渡します。`nudge`を使うと、レイアウトのヒントを保存せずに試せます（postext 1.136以降）。
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 ビットマップ画像・SVG・動画ポスターのトリミングは`marks.crop`（`{ x, y, width, height }`、セーフエリアと同じく画像全体に対する`0`〜`1`の割合。`null`でトリミング解除）で設定します。トリミング範囲の外にはみ出るセーフエリアがある場合は応答で警告されます。フロートを特定ページへ固定したい場合は`placement.pin`（`{ page, column?, slot }`、`page`は`0`〜`3`。`null`で自動配置に戻す）も指定できますが、ツールの説明にあるとおり通常は固定配置よりも`position`、`citingPage`、`keepTogether`、`shrink`を使うほうが安全です（[文書形式 › フロートの手動配置は推奨しません](/ja/docs/document-format-resources#フロートの手動配置は推奨しません)を参照）。
 
 また、`marks`では地図や図解に使うアンカー（`marks.anchors`）も管理できます。アンカーは`::label`行が指し示す基準点であり、`id`、画像全体に対する割合`x`・`y`、およびラベルが引き継ぐ既定属性（`style`、`align`、`verticalAlign`、`rotate`、`width`、`writingMode`）で構成されます。デザインに未定義のラベルスタイルが指定された場合は応答で指摘され、マークの編集は履歴の1手として積まれます（`sandbox_undo`は`kind: "resource"`を返します）。SVGでは`marks.svgSymbols`（`idPrefix`、`className`）を指定すると、一致するSVG図形要素の上に回避エリアが自動で追加され、明示指定や既存の回避エリアと合わせて適用されます（postext 1.43以降）。
@@ -525,7 +531,7 @@ Sandboxが登録する機能グループごとに並べています。各ツー�
 - **デザインファイル**：`sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`。
 - **取り消し**：`sandbox_undo`。
 - **表示**：`sandbox_set_view`、`sandbox_go_to_page`、`sandbox_run_viewer`。
-- **リソースとフォント**：`sandbox_list_resources`、`sandbox_save_resource`、`sandbox_delete_resource`、`sandbox_list_fonts`、`sandbox_save_font`。
+- **リソースとフォント**：`sandbox_list_resources`、`sandbox_save_resource`、`sandbox_delete_resource`、`sandbox_render_diagram`、`sandbox_list_fonts`、`sandbox_save_font`。
 - **用語**：`sandbox_glossary`、`sandbox_save_glossary_entry`、`sandbox_delete_glossary_entry`、`sandbox_glossary_insert`、`sandbox_import_glossary`。
 - **漫画**：`sandbox_inspect_comic`、`sandbox_edit_comic`。
 - **テンプレートページ**：`sandbox_modules`、`sandbox_create_module`、`sandbox_rename_module`、`sandbox_insert_module`、`sandbox_extract_module`、`sandbox_frames_to_grid`、`sandbox_edit_labels`。

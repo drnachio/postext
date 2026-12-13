@@ -50,6 +50,14 @@ Para una edición solo en negro, el tema integrado `ink` dibuja líneas y texto 
 
 Un bloque marcado `{listing}` imprime su Mermaid como código, para una página que enseña la sintaxis.
 
+### Comprueba un diagrama desde la terminal
+
+```bash
+postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
+```
+
+`postext diagram` dibuja una sola figura del libro, con sus fuentes, clases y tema, al ancho de la columna en que se imprime, y responde en una fracción de segundo sin compilar el libro (postext 1.136). Aquí informa de que el diagrama de flujo del préstamo, más alto que la caja de texto una vez que lleva el pie debajo, queda al 93 % de su tamaño, y de que sus líneas más finas se imprimen entonces a 0,28 pt, por debajo de `diagrams.print.minStrokeWidth`. Engrosa `edge.width` o acorta el diagrama, y vuelve a lanzar la orden. `--all -o snapshots/` escribe todos los diagramas del libro en SVG, para compararlos en una pull request.
+
 ## Errores frecuentes
 
 - Un diagrama nunca se divide entre páginas. Uno más alto que la caja de texto se reduce hasta caber con su pie, así que un diagrama de flujo largo en un idioma cuyas etiquetas se parten sale más pequeño: divídelo, o deja que las etiquetas sean más anchas con `node.maxWidth`.

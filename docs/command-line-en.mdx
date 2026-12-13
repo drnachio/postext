@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Command line',
   description: 'A single self-contained executable for macOS, Linux, and Windows that builds PDF, HTML, EPUB, page images, Word, and InDesign outputs from .postext bundles, book folders, or loose Markdown — with preflight checks, JSON output for scripts and agents, and official Python and Rust packages',
   lang: 'en',
-  lastUpdated: '2026-12-12',
-  readingTime: '14 min',
+  lastUpdated: '2026-12-13',
+  readingTime: '15 min',
   order: 58,
   plainSummary: "This page is for anyone who wants to build Postext books from a terminal, build pipeline, or coding agent instead of the browser. You download one self-contained executable for your computer with no extra runtimes or libraries to install. Give it a book bundle, a project folder, or plain Markdown files, and it produces print-ready PDFs, HTML pages, EPUB e-books, page images, Word documents, or InDesign packages. It can also run preflight checks, merge chapters, and pack or unpack book folders. Scripts, CI pipelines, Python, and Rust programs can drive every command through structured JSON output.",
 };
@@ -137,6 +137,7 @@ You can also pass `--config` alongside a `.postext` bundle or book folder to mer
     <tr><td><code>cover</code></td><td>Generates a print cover for one of the book's print versions: the full spread as a PDF, or an individual panel as an image.</td></tr>
     <tr><td><code>image</code></td><td>Renders a single page to PNG, JPEG, or WebP.</td></tr>
     <tr><td><code>images</code></td><td>Renders every page — or a selected page range — into an output directory.</td></tr>
+    <tr><td><code>diagram</code></td><td>Draws one diagram written as code (a <code>.mmd</code>, <code>.dot</code>, <code>.d2</code> or <code>.puml</code> file, stdin, or a block of a chapter) in the book's design, cropped, as SVG, PDF or a picture, with a check in JSON: its scale in its column, its smallest stroke and word, and its warnings.</td></tr>
     <tr><td><code>docx</code></td><td>Exports chapters to Word in one of three modes: <code>semantic</code> (content only in clean Word styles), <code>formatted</code> (editable text carrying your book design), or <code>facsimile</code> (every line placed in a fixed text box).</td></tr>
     <tr><td><code>idml</code></td><td>Exports laid-out pages as an InDesign Markup (IDML) package for finishing in Adobe InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Writes a journal article as JATS XML with its figures, optionally packed for PubMed Central or as a MECA package, and its Crossref deposit.</td></tr>
@@ -239,6 +240,26 @@ Target pages either by **printed page label** (`12`, `iv`, range `7-9`) or by **
 - `--pattern`: filename template for `images`, supporting `{n}` (1-based position, e.g. `{n:03}`), `{label}` (printed page number), and `{chapter}`. Defaults to `page-{n:03}`.
 - `--print-preview`: soft-proofs the page through the configured output colour profile with trim and bleed marks visible.
 - `--jobs N`: number of images to encode in parallel (defaults to the machine's CPU count).
+
+### diagram
+
+```bash
+postext diagram flow.mmd -o flow.svg
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram book/ --id fig:login -f pdf -o login.pdf
+cat flow.dot | postext diagram - --lang dot -o - > flow.svg
+postext diagram book/ --all -o snapshots/ --json --fail-on syntaxError,textTooSmall,staleHint
+```
+
+`diagram` draws one [diagram written as code](/en/docs/diagrams) by itself, the way the book prints it, without laying the book out and without a browser: it takes a fraction of a second, so an agent or a person working on one figure sees each change at once (postext 1.136).
+
+- **What it draws.** A diagram file, its language read from the extension (`.mmd` and `.mermaid` for Mermaid, `.dot` and `.gv` for Graphviz DOT, `.d2`, `.puml` and `.plantuml`; `--lang` overrides it); `-` for stdin (Mermaid unless `--lang` says otherwise); one block of a Markdown file, `chapter.md#fig:login`, by the id written on its fence, or `--index N` for the Nth; one diagram of a book, `book/ --id fig:login`, a fence or a resource of kind `diagram`; or every one with `--all`. A block keeps what its fence says: `theme`, `size=page`, `width`, `nudge` and `alt`.
+- **In which design.** The book's settings when the input is part of one, else the defaults; then `--design`, `--config` and `--set`, as for every book command. The words are set in the book's faces and the ink, `diagrams` and `diagramThemes` are the book's.
+- **At which width.** `--width column` (the default) draws it for one text column of the book's layout; `page` for the text block, as `size=page` does; a length (`8cm`, `480px`) or a share of the column (`60%`) for any other slot. `--fit natural` keeps it at its own size instead of `diagrams.fit`. The file is written at the scale the diagram gets in that slot, so a PDF made with the default width is the size the figure prints at.
+- **What it writes.** `-f svg|pdf|png|webp|jpeg`, or the format of the `-o` name (SVG by default); `-o -` writes to stdout. The canvas is the drawing and nothing else; `--pad` adds room around it and `--background transparent|paper|COLOR` gives it a ground. An SVG carries the faces its words are set in, so it looks the same on a computer without them (`--svg-fonts none` names them only, for small snapshot files), with its alt text as its title. A PDF is one page painted by the book's PDF writer, faces embedded and the figure tagged, and takes `--color-space` and `--profile`. A picture is `--dpi` pixels to the inch (150 by default). `--theme` draws it in another theme, `--nudge ID:X,Y` tries a layout hint without writing it anywhere, and `--check-only` writes no file. The same input, fonts and version give the same bytes.
+- **The check.** With `--json` the report gains a `diagrams` list, one entry per diagram: its `id` and `source` (file and line), `format`, `kind` and `theme`; `width` (the column and the slot it was drawn for, in px and mm); `naturalPx`, the `scale` it is set at and `printedMm`; `minStrokePt` and `minTextPt`; `alt` and `description`; the node boxes (`nodes`), `steps` and `em` of [layout hints](/en/docs/diagrams#moving-boxes-by-hand); a `digest` of the drawing, the `output` written, and its `warnings`. Each warning is a `diagram` warning with its `problem` and fields (`name`, `line`, `text`, `scale`, `sizePt`, `format`), the problems [the diagrams page](/en/docs/diagrams#warnings) lists, at the line of the chapter or file where it is written. The same warnings go to the top-level `warnings`, so `--report-format` works as for `check`, and `postext check --json` gives a book's diagram warnings the same fields. The entry's JSON Schema is at [postext.dev/schemas/postext-diagram.schema.json](/schemas/postext-diagram.schema.json).
+- **Exit codes.** `0` drawn; `2` for a usage mistake (an unknown `--id` or `--lang`); `3` when a diagram does not draw (it is still written, as the grey box the book prints), on any warning with `--strict`, or on the problems `--fail-on` names (`--fail-on scaled,textTooSmall`).
+- **Many and again.** `--all` and several inputs write into the `-o` folder, named by `--pattern` (`{id}`, `{n}`, `{chapter}`, `{ext}`; `{id}.{ext}` by default); the faces are read once. `--watch` draws again whenever the diagram, the chapter, the design or the config changes, with the fonts already loaded; with `--json` it prints one JSON line per round.
 
 ### docx and import-docx
 
@@ -525,9 +546,10 @@ Every detail of the CLI is designed for automation, CI/CD pipelines, and AI codi
 
 - **Reports for CI systems.** `--report-format github|sarif|gitlab|junit` prints the warnings as GitHub Actions annotations, SARIF 2.1.0 for code scanning, a GitLab Code Quality report or JUnit XML; `--report-file FILE` writes it to a file and leaves stdout to `--json` (several formats in one run take comma lists: `--report-format gitlab,junit --report-file a.json,b.xml`), and `--path-prefix DIR` puts a folder in front of each file the warnings name. `check --json` also carries a digest per page (`layout.pageDigests`) for comparing builds. See [Continuous integration](/en/docs/integration-ci#reports-for-ci-systems).
 - **Reproducible files.** With `SOURCE_DATE_EPOCH` set, the PDF's dates and the EPUB's `dcterms:modified` take that date, so the same sources, fonts and version give the same bytes.
-- **Predictable exit codes:** `0` succeeded, `1` failed, `2` invalid CLI usage (unknown flag or missing input), and `3` `check` found errors (or warnings under `--strict`) or `import-docx` could not apply every edit.
+- **Predictable exit codes:** `0` succeeded, `1` failed, `2` invalid CLI usage (unknown flag or missing input), and `3` `check` found errors (or warnings under `--strict`), `diagram` met a diagram that does not draw (or the problems of `--fail-on`), or `import-docx` could not apply every edit.
 - **Non-interactive by design.** `postext` never prompts on stdin; overwriting a non-empty directory fails cleanly instead of blocking on a confirmation prompt.
 - **Standard output streaming.** Pass `-o -` to emit a PDF, image, or `.postext` bundle straight to stdout for piping into downstream tools.
+- **One figure at a time.** `postext diagram chapter.md#fig:id --json --check-only` draws one diagram in the book's design and reports its scale and warnings in a fraction of a second: the shortest loop for working on a figure, before building the book.
 - **Fast startup and iteration.** The binary starts in tens of milliseconds. Short books build in well under a second, while long illustrated titles take only the time layout requires (around ten seconds for a 140-page illustrated novel). To inspect specific pages of a large book quickly, combine `--chapters` with `image` or `images --pages`; during rapid editing loops, keep `postext build --watch` running and read its updated outputs.
 
 The [agent skill](/en/docs/skill) relies on `postext` to render visual page proofs and verify publication ports automatically.

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 007 · One book from separate chapters ══════════════════════════
 // https://postext.dev/en/cookbook/book-from-chapters
 // Code: MIT · Text: original (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Andada Pro, Rozha One, Figtree (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Andada Pro, Rozha One, Figtree (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // A handbook in four seasons written as five Markdown documents, laid out by buildBundle as
 // one book: parity, folios, chapter and figure numbers and the contents run straight through.
 import {
@@ -14,32 +14,23 @@ const RECIPE = 'book-from-chapters';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 const palette = { // every colour in the config links to one of these, so the book can be retinted
-  ink: '#2a2218', // text and display type
-  honey: '#d99a1e', // the drawings only: the cover and the comb cells
-  accent: '#7a4e12', // the text accent (7:1 on paper): numbers, labels, subheads; main-color too
-  pollen: '#c4692b', comb: '#f7e7c4', rule: '#d8c8a8', // figures: pollen, wax, wood and walls
+  ink: '#2a2218', honey: '#d99a1e', accent: '#7a4e12', // text, comb art, 7:1 accent & main-color
+  pollen: '#c4692b', comb: '#f7e7c4', rule: '#d8c8a8', // figures: pollen, wax, wood and rules
   muted: '#6e634f', paper: '#fffdf7', // running heads, colophon, contents sections; the page
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
-  // The engine's defaults link to 'main-color': point it at the accent, so nothing prints blue.
   { id: 'main-color', name: 'accent (defaults)', value: { hex: palette.accent, model: 'hex' } },
 ];
-// The geometry, in mm. The drawings, the opener and the running heads are derived from it.
-const TRIM = { width: 150, height: 200 }; // a small handbook
+// Geometry in mm: drawings, opener and running heads derive from these constants.
+const TRIM = { width: 150, height: 200 };
 const MARGIN = { top: 22, bottom: 22, inner: 19, outer: 15 }; // mirrored
-const MEASURE = TRIM.width - MARGIN.inner - MARGIN.outer; // the text width: 116 mm
-const SQRT3 = Math.sqrt(3); // comb cells of radius r sit √3·r apart, their rows 1.5·r apart
-const CORNER = { width: 84, height: 70, r: 9.5 }; // the openers' comb, and its cell radius
+const MEASURE = TRIM.width - MARGIN.inner - MARGIN.outer; // 116 mm text measure
+const SQRT3 = Math.sqrt(3), CORNER = { width: 84, height: 70, r: 9.5 };
 const NUMBER_CELL = { x: 4 * SQRT3 * CORNER.r, y: 2 * 1.5 * CORNER.r }; // row 2, cell 4
-// The chapter number's box: 20 mm wide, its top 8 mm above the cell's centre, which is where
-// a 40 pt Rozha One figure sits optically centred in the cell.
-const NUMBER = { box: 20, rise: 8 };
-const FRAME = { width: MEASURE, height: 50 }; // the brood frame figures, at the text width
-const HEAD = { y: 12, gap: 8 }; // running heads 12 mm from the top edge, 8 mm folio to text
-const LEAD = 14.2; // body leading in pt: the baseline grid
-// The look: a small handbook, mirrored, justified Andada Pro on the grid; Rozha One titles.
+const NUMBER = { box: 20, rise: 8 }; // 20 mm box; 8 mm rise centres a 40 pt Rozha One figure
+const FRAME = { width: MEASURE, height: 50 }, HEAD = { y: 12, gap: 8 }, LEAD = 14.2;
 const page = { // mirror: left is the inner margin, right the outer
   sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
   backgroundColor: col('paper'), margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom),
@@ -49,59 +40,20 @@ const bodyText = { // justified, hyphenated, optimal line breaks and widow contr
   fontFamily: 'Andada Pro', fontSize: pt(10.4), lineHeight: pt(LEAD), color: col('ink'),
   boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
   firstLineIndent: mm(4.5), indentAfterHeading: false,
-  // Spaces stretch to 1.7× at most (the default is 2): the line breaker then takes the
-  // hyphens it would otherwise avoid, and no line gapes.
-  maxWordSpacing: 1.7,
+  maxWordSpacing: 1.7, // tighter than the 2× default so the breaker takes hyphens, not gaps
 };
-const display = { fontFamily: 'Rozha One', fontWeight: 400, color: col('ink') }; // titles
-// Subheads: the line box itself is a line and a half deep, so the gap to the text under it
-// is the same everywhere. A margin above would not do it: it drops at the head of a page.
+const display = { fontFamily: 'Rozha One', fontWeight: 400, color: col('ink') };
+// Subheads: 1.5-line box keeps the gap below uniform even at the head of a page.
 const subhead = { level: 2, fontFamily: 'Andada Pro', fontWeight: 700, fontSize: pt(12.5),
   lineHeight: pt(LEAD * 1.5), color: col('accent'), marginTop: pt(LEAD), marginBottom: pt(0) };
 const captionStyle = { fontFamily: 'Figtree', fontSize: pt(7.6), gap: mm(2.5),
   labelColor: col('accent') };
-// The colophon floats to the foot of the last page: a box with no background, placed
-// 'bottom', with one statement per paragraph.
-const calloutStyles = [{ id: 'colophon', placement: 'bottom', backgroundEnabled: false,
-  padding: { top: pt(0), right: pt(0), bottom: pt(0), left: pt(0) }, marginBottom: pt(0),
+const colophon = { id: 'colophon', placement: 'bottom', backgroundEnabled: false,
+  border: { enabled: false, color: col('rule'), width: pt(0.5), sides: { top: { enabled: true } } },
+  padding: { top: pt(6), right: pt(0), bottom: pt(0), left: pt(0) }, marginBottom: pt(0),
   body: { fontFamily: 'Figtree', fontSize: pt(7), lineHeight: pt(10), color: col('muted'),
-    textAlign: 'left', firstLineIndent: pt(0) } }];
-
-// #region answer: five Markdown documents, one book: buildBundle and the rules they share
-// buildBundle lays the documents out in order with one config and carries state from each to
-// the next: the pages already set (so parity goes on), the folio, the chapter and figure counts.
-const book = () => buildBundle({ chapters, config: config(), resources });
-const config = () => ({
-  headings: { ...display, levels: [
-    // Every chapter opens on a recto: after a chapter that ends on one, the next document
-    // starts with a blank verso of its own.
-    { level: 1, breakBefore: { enabled: true, parity: 'odd' },
-      // '{1}' puts the number in the PDF bookmarks ('1 Autumn'); the contents and
-      // {chapterNumber} count the chapters in order either way.
-      numberingTemplate: '{1}', advancedDesign: opener,
-      span: 'page' }, // in the column a design stops at the column's foot: the cover would too
-    subhead,
-  ] },
-  // The cover and the contents are headings that take no number, no contents entry and no
-  // running heads, so Autumn is still chapter 1. Both inherit span 'page', which starts
-  // each on a page of its own, and parity 'odd', which the contents turn off: it would
-  // leave page 2 blank (gotcha: style-inherits-break).
-  headingStyles: [
-    { id: 'cover', numbered: false, toc: false, advancedDesign: cover, ...bare },
-    { id: 'contents', numbered: false, toc: false, breakBefore: { enabled: false },
-      advancedDesign: contentsOpener, ...bare },
-  ],
-  // :::toc in the first document lists the whole book with the folio each chapter lands on:
-  // buildBundle lays the book out again (three passes at most) until those folios settle.
-  toc: contents,
-  // The locale picks the hyphenation patterns and names the figures Figure or Figura. They
-  // number {h1}.{n}, and the counters carry on from document to document (Winter's is 2.1).
-  locale: t({ en: 'en-us', es: 'es' }),
-  colorPalette, page, layout: { layoutType: 'single' }, bodyText, captionStyle, calloutStyles,
-  header, footer, // the look: above, and in the regions below
-});
-// #endregion
-const bare = { header: { elements: [] }, footer: { elements: [] } }; // no running heads
+    textAlign: 'left', firstLineIndent: pt(0) } };
+const bare = { header: { elements: [] }, footer: { elements: [] } };
 
 // #region art: honeycomb drawn in code, seeded so that every run draws the same cells
 let seed = 2026; // Mulberry32, a tiny seeded PRNG: never Math.random() in a recipe
@@ -181,8 +133,8 @@ const cover = { enabled: true, slot: { elements: [
 ] } };
 
 // #region opener: each chapter's opener: the number in a honey cell, months, title and lead
-const corner = (id, edge) => ({ kind: 'image', id, resourceId: id,
-  placement: { anchor: { to: 'bleed', edge }, size: { width: mm(CORNER.width) } } });
+const corner = (id, edge, to = 'bleed', w = CORNER.width) => ({ kind: 'image', id, resourceId: id,
+  placement: { anchor: { to, edge }, size: { width: mm(w) } } });
 const months = { kind: 'text', id: 'months', content: '{attr.months}', ...label,
   color: col('accent'), placement: at('top-left', 0, 14, 'container') };
 const title = { kind: 'text', id: 'title', content: '{titleText}', ...display, fontSize: pt(42),
@@ -221,7 +173,7 @@ const contents = {
     { level: 2, fontSize: pt(9.3), lineHeight: pt(13.5), indent: mm(11), color: col('muted') },
   ],
   pageNumber: { fontFamily: 'Figtree', fontSize: pt(8.5), fontWeight: 600, width: mm(7) },
-  leader: { char: '. ', gap: mm(2) },
+  leader: { char: '. ', gap: mm(2), color: col('muted') },
   // A second line under each chapter, from its {months="…"} heading attribute.
   subtitle: { enabled: true, attr: 'months', fontFamily: 'Andada Pro', fontSize: pt(9),
     color: col('muted') }, // italic by default
@@ -246,6 +198,77 @@ const header = { elements: [
 // Openers carry a drop folio instead, 8 mm under the text block.
 const footer = { elements: [head('drop-folio', '{pageNumber}', 'all',
   at('top', 0, 8, 'container'), { pages: 'opener', fontWeight: 700 })] };
+// #endregion
+
+// Container-anchored cover and openers for continuous reflowing HTML (canvas and PDF ignore it).
+const sFlat = { span: 'column', breakBefore: { enabled: false } };
+const sScale = 64 / CORNER.width;
+const sSlot = (h, elements) => ({ enabled: true, minHeight: mm(h), slot: { elements } });
+const [, cK, cT, cR, cA] = cover.slot.elements, [, oN, , , oL] = opener.slot.elements;
+const screenOverrides = {
+  ...bare,
+  calloutStyles: [{ ...colophon, placement: 'inline', marginTop: pt(LEAD * 1.5) }],
+  headings: { levels: [{ level: 1, ...sFlat, marginTop: pt(LEAD * 2),
+    advancedDesign: sSlot(44, [
+      corner('cells', 'top-right', 'container', 64),
+      { ...oN, fontSize: pt(30), placement: { size: { width: mm(NUMBER.box * sScale) },
+        ...at('top-right', (NUMBER_CELL.x + NUMBER.box / 2 - CORNER.width) * sScale,
+          (NUMBER_CELL.y - NUMBER.rise) * sScale, 'container') } },
+      { ...months, placement: at('top-left', 0, 10, 'container') },
+      { ...title, fontSize: pt(34), placement: below('months', 1.5, 84) },
+      { ...oL, fontSize: pt(10.8), placement: below('title', 3, 92) },
+    ]) }] },
+  headingStyles: [
+    { id: 'cover', numbered: false, toc: false, ...sFlat, ...bare, advancedDesign: sSlot(148, [
+      { kind: 'image', id: 'art', resourceId: 'cover',
+        placement: { anchor: { to: 'container', edge: 'top' }, size: { width: mm(106) } } },
+      { ...cK, fontSize: pt(7.2), placement: at('top-left', 26, 82, 'container') },
+      { ...cT, fontSize: pt(38), placement: below('kicker', 3, 88) },
+      { ...cR, placement: { ...below('title', 4.5), size: { width: mm(12) } } },
+      { ...cA, fontSize: pt(7.6), placement: below('rule', 3.5) },
+    ]) },
+    { id: 'contents', numbered: false, toc: false, ...sFlat, ...bare, marginTop: pt(LEAD),
+      advancedDesign: sSlot(32, [
+        corner('comb', 'top-left', 'container', 52),
+        flushRight({ ...months, content: '{subtitle}' }, at('top-left', 0, 8, 'container')),
+        flushRight({ ...title, fontSize: pt(32) }, below('months', 1.5)),
+      ]) },
+  ],
+};
+
+// #region answer: five Markdown documents, one book: buildBundle and the rules they share
+// buildBundle lays the documents out in order with one config and carries state from each to
+// the next: the pages already set (so parity goes on), the folio, the chapter and figure counts.
+const book = () => buildBundle({ chapters, config, resources });
+const config = {
+  headings: { ...display, levels: [
+    // Every chapter opens on a recto: after a chapter that ends on one, the next document
+    // starts with a blank verso of its own.
+    { level: 1, breakBefore: { enabled: true, parity: 'odd' },
+      // '{1}' puts the number in the PDF bookmarks ('1 Autumn'); the contents and
+      // {chapterNumber} count the chapters in order either way.
+      numberingTemplate: '{1}', advancedDesign: opener,
+      span: 'page' }, // in the column a design stops at the column's foot: the cover would too
+    subhead,
+  ] },
+  // The cover and the contents are headings that take no number, no contents entry and no
+  // running heads, so Autumn is still chapter 1. Both inherit span 'page', which starts
+  // each on a page of its own, and parity 'odd', which the contents turn off: it would
+  // leave page 2 blank (gotcha: style-inherits-break).
+  headingStyles: [
+    { id: 'cover', numbered: false, toc: false, advancedDesign: cover, ...bare },
+    { id: 'contents', numbered: false, toc: false, breakBefore: { enabled: false },
+      advancedDesign: contentsOpener, ...bare },
+  ],
+  // :::toc in the first document lists the whole book with the folio each chapter lands on:
+  // buildBundle lays the book out again (three passes at most) until those folios settle.
+  toc: contents,
+  // The locale picks the hyphenation patterns and names the figures Figure or Figura. They
+  // number {h1}.{n}, and the counters carry on from document to document (Winter's is 2.1).
+  locale: t({ en: 'en-us', es: 'es' }),
+  colorPalette, page, layout: { layoutType: 'single' }, bodyText, captionStyle,
+  calloutStyles: [colophon], header, footer, htmlViewer: { overrides: screenOverrides },
+};
 // #endregion
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -279,16 +302,14 @@ const resources = [svg('cover', [TRIM.width, TRIM.height]),
     CAPTIONS[season]))];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face the design uses, loaded before the first build.
-// Rozha One ships one face, the 400 the titles set.
-const FONTS = { // text, display and labels
+const FONTS = { // text, display (Rozha One ships 400 only) and labels
   'Andada Pro': ['400', '400i', '700'], 'Rozha One': ['400'], Figtree: ['400', '600', '700'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // #region build: draw, lay the book out, show it as spreads, offer one PDF of all chapters
 const text = chapters.map((chapter) => chapter.markdown).join('\n');
-await prepareFonts(text, config(), kitFonts(FONTS));
+await prepareFonts(text, config, kitFonts(FONTS));
 const art = { cover: coverArt(), cells: cornerArt(true), comb: cornerArt(false) };
 for (const [season, plan] of Object.entries(SEASONS)) art[`${season}-frame`] = frameArt(plan);
 for (const [id, markup] of Object.entries(art)) await loadSvg(`${id}.svg`, markup);

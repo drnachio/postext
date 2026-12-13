@@ -173,6 +173,45 @@ export const COMMANDS: CommandSpec[] = [
     run: () => import('./commands/image'),
   },
   {
+    name: 'diagram',
+    summary: 'Draw one diagram (or every one of a book) in the book\'s design, cropped, with its check',
+    usage: 'postext diagram <input…> [-o PATH|-] [-f svg|pdf|png|webp|jpeg] [--id ID] [--width column|page|LENGTH] [--json]',
+    description: 'Draws a diagram written as code (.mmd/.mermaid, .dot/.gv, .d2, .puml/.plantuml, "-" for stdin, a block of a Markdown file as chapter.md#fig:id, or a diagram of a book with --id) in the book\'s fonts, ink, diagrams and diagramThemes, at the width of the column it prints in, cropped to the drawing. Reports the scale it is set at, its printed size, the thinnest stroke and smallest word, the alt text, the node boxes and every diagram warning with the problem codes of postext check (--json: a "diagrams" entry each). No book layout, no browser. Exit code 3 when a diagram does not draw (with --strict, on any warning; --fail-on picks the problems).',
+    options: [
+      { ...OUT, help: 'Output file ("-" writes to stdout), or a folder for several diagrams (default: {id}.svg here)' },
+      { name: 'format', short: 'f', kind: 'string', arg: 'svg|pdf|png|webp|jpeg', help: 'File format (default: from the -o name, else svg)' },
+      { name: 'id', kind: 'list', arg: 'ID', help: 'The diagram of the book or Markdown file: a fence\'s #id (fig:login, or login) or a diagram resource (repeatable)' },
+      { name: 'index', kind: 'number', arg: 'N', help: 'The Nth diagram of the book or Markdown file, 1-based' },
+      { name: 'all', kind: 'boolean', help: 'Every diagram of the book or Markdown files, into the -o folder' },
+      { name: 'lang', kind: 'string', arg: 'mermaid|dot|d2|plantuml', help: 'The language of the source (default: from the file extension; Mermaid for stdin)' },
+      { name: 'width', kind: 'string', arg: 'column|page|LENGTH|N%', help: 'The slot it is drawn for: one text column (default), the text block (page), a length (8cm, 480px) or a share of the column (60%); the fence\'s size=page and width apply unless this is given' },
+      { name: 'fit', kind: 'string', arg: 'column|natural', help: 'Scale a drawing wider than its slot down to it (column), or keep its own size (natural); default diagrams.fit' },
+      { name: 'theme', kind: 'string', arg: 'NAME', help: 'Draw in this theme: a built-in one or a diagramThemes id, over the fence\'s' },
+      { name: 'nudge', kind: 'list', arg: 'ID:X,Y', help: 'Try a layout hint without writing it: move node ID by X, Y em of the node labels (repeatable, over the fence\'s)' },
+      { name: 'pad', kind: 'string', arg: 'LENGTH', help: 'Room around the drawing (default 0)' },
+      { name: 'background', kind: 'string', arg: 'transparent|paper|COLOR', help: 'The ground: none (default), the book\'s paper colour, or a colour (#ffffff)' },
+      { name: 'svg-fonts', kind: 'string', arg: 'embed|none', help: 'Embed the faces the words are set in, so the SVG looks the same without them installed (embed, default), or name them only (none)' },
+      { name: 'dpi', kind: 'number', arg: 'N', help: 'Resolution of a PNG, WebP or JPEG (default 150)' },
+      { name: 'quality', kind: 'number', arg: '1-100', help: 'WebP / JPEG quality (default 90)' },
+      { name: 'pattern', kind: 'string', arg: 'NAME', help: 'File names in the -o folder: {id}, {n}, {chapter}, {ext} (default "{id}.{ext}")' },
+      { name: 'check-only', kind: 'boolean', help: 'Write no file: only the check' },
+      { name: 'strict', kind: 'boolean', help: 'Exit code 3 on any warning' },
+      { name: 'fail-on', kind: 'string', arg: 'LIST', help: 'Exit code 3 on these problems only, comma separated: syntaxError, typeUnsupported, styleIgnored, unknownClass, unknownTheme, chartDataMissing, scaled, hairline, textTooSmall, staleHint' },
+      { name: 'watch', short: 'w', kind: 'boolean', help: 'Draw again whenever the source, the book, the design or the config changes (with --json, one JSON line per round)' },
+      ...PDF_OPTIONS.filter((o) => o.name === 'color-space' || o.name === 'profile' || o.name === 'accessible'),
+    ],
+    examples: [
+      'postext diagram flow.mmd -o flow.svg',
+      'postext diagram chapters/03-auth.md#fig:login --json --check-only',
+      'postext diagram book/ --id fig:login -f pdf -o login.pdf --design house.postext',
+      'cat flow.dot | postext diagram - --lang dot -o - > flow.svg',
+      'postext diagram book/ --all -o snapshots/ --json --fail-on syntaxError,textTooSmall,staleHint',
+      'postext diagram flow.mmd --nudge "B:2.5,-1" --watch -o flow.svg',
+    ],
+    canvas: true,
+    run: () => import('./commands/diagram'),
+  },
+  {
     name: 'images',
     summary: 'Render every page (or a range) as images',
     usage: 'postext images <input…> [-o folder/] [--pages LIST]',
@@ -498,7 +537,7 @@ export const COMMANDS: CommandSpec[] = [
 ];
 
 /** Commands that read a book (and take BOOK_OPTIONS). */
-export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'jats', 'bits', 'brf', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
+export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'diagram', 'docx', 'idml', 'jats', 'bits', 'brf', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
 
 export function findCommand(name: string): CommandSpec | undefined {
   return COMMANDS.find((c) => c.name === name);

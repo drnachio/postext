@@ -50,6 +50,14 @@ Para uma edição só em preto, o tema embutido `ink` desenha linhas e texto em 
 
 Um bloco marcado `{listing}` imprime o seu Mermaid como código, para uma página que ensina a sintaxe.
 
+### Confira um diagrama pelo terminal
+
+```bash
+postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
+```
+
+`postext diagram` desenha uma única figura do livro, com as fontes, as classes e o tema dele, na largura da coluna em que ela é impressa, e responde em uma fração de segundo sem gerar o livro (postext 1.136). Aqui ele informa que o fluxograma do empréstimo, mais alto que a mancha de texto depois que a legenda entra embaixo, sai a 93% do tamanho, e que as linhas mais finas passam a ser impressas a 0,28 pt, abaixo de `diagrams.print.minStrokeWidth`. Engrosse `edge.width` ou encurte o fluxograma e rode de novo. `--all -o snapshots/` grava todos os diagramas do livro em SVG, para comparar num pull request.
+
 ## Erros comuns
 
 - Um diagrama nunca é dividido entre páginas. Um mais alto que a mancha de texto é reduzido até caber com a legenda, então um fluxograma longo num idioma cujos rótulos quebram linha sai menor: divida-o, ou deixe os rótulos mais largos com `node.maxWidth`.

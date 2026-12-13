@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: 'دليل أدوات WebMCP في Sandbox (71 أداة) وأدوات الموقع (8 أدوات): كيف يفحص وكيل الذكاء الاصطناعي الصفحات داخل المتصفح، ويعدّل التنضيد والنص، ويضيف الموارد والخطوط، ويشغّل الفحوص، ويصدّر الكتاب بأمثلة استدعاء وردود حقيقية',
   lang: 'ar',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '13 دقيقة',
   order: 59,
   plainSummary: "هذه الصفحة موجّهة لمن يريد الاستعانة بمساعد ذكيّ للعمل مباشرةً على كتاب مفتوح في Sandbox. ما دام Sandbox مفتوحًا في متصفّحك، فإنه يضع بين يدي المساعد مجموعة متكاملة من الأدوات لمعاينة أي صفحة، وتعديل التصميم والنص، وإضافة الصور والجداول، وفحص الأخطاء الطباعية، وتصدير الملفات. يمكنك أن تطلب منه ما تريد بلغتك الطبيعية، مثل تكبير حجم الخط مع الحفاظ على عدد صفحات محدد، ليستخدم الأدوات بنفسه ويعرض لك النتيجة فورًا. ويبقى كل عملك وملفاتك محليًا داخل متصفّحك. وتشرح هذه الصفحة طريقة ربط المساعد، وما يقدر على تنفيذه، وصيغة استدعاء كل أداة.",
@@ -355,6 +355,12 @@ await browser.close();
 
 يُعيد الرد السجلَّ المخزَّن والسطر اللازم لإدراج المورد في النص (`::resource{id="prices"}`)، ليدرجه الوكيل في موضعه عبر `sandbox_edit_text`. وعند استخدام `id` موجود مسبقًا، لا يعدّل الاستدعاء إلا الحقول الممرَّرة فقط (كالتعليق التوضيحي، أو خلايا الجدول، أو موضع التموضع، أو المنطقة الآمنة للصورة). ويُعيد `newId` تسمية المورد ويحدّث تلقائيًا كل إحالة إليه في الكتاب. كما تسرد `sandbox_list_resources` الموارد، وعند تمرير `id` تعيد تفاصيل مورد واحد كاملةً (بما في ذلك خلايا الجدول بتنسيقها أو مصدر SVG).
 
+ترسم الأداة `sandbox_render_diagram` مخططًا واحدًا مكتوبًا بالشيفرة، دون تنضيد الكتاب، وتعيد الحقول نفسها التي يعيدها [`postext diagram --json`](/ar/docs/command-line#diagram): مقياس المخطط داخل عموده، ومقاسه المطبوع بـ mm، وأرفع خط وأصغر كلمة فيه بـ pt، وصناديقه، والمشكلات التي سيُبلغ عنها فحص المستند بشأنه، إضافةً إلى صورة PNG للرسم. يُحدَّد المخطط عبر `id` (معرّف `#id` لكتلة شيفرة أو مورد مخطط)، ويمكن بدلًا من ذلك تمرير `source` و`format` لتجربة المخطط قبل كتابته في الفصل؛ أما `nudge` فيجرّب تلميحات التخطيط دون حفظها (منذ `postext` 1.136).
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 يُضبط قصّ الصورة في `marks.crop` باستخدام نسب `{ x, y, width, height }` من كامل الصورة تمامًا كالمنطقة الآمنة (بينما يُعيد `null` إظهار الصورة كاملةً). يعمل هذا القصّ مع الصور النقطية وSVG وملصقات الفيديو، وينبّه الرد إن خرجت منطقة آمنة عن حدود القصّ. أما `placement.pin` (`{ page, column?, slot }` مع `page` من 0 إلى 3) فيثبّت عنصرًا عائمًا يدويًا، ويعيده `null` إلى الوضع التلقائي؛ ويشرح وصف الأداة سبب عدم استحسان التثبيت اليدوي ويقترح بدائل مثل `position` و`citingPage` و`keepTogether` و`shrink` (انظر [صيغة المستند › وضع العناصر العائمة يدويا غير مستحسن](/ar/docs/document-format-resources#وضع-العناصر-العائمة-يدويا-غير-مستحسن)).
 
 تضم `marks` في الصور مراسيها (`anchors`) أيضًا، وهي النقاط التي ترتبط بها أسطر `::label` على الخرائط أو المخطّطات: لكل مرساة معرّف `id` وإحداثيان نسبيان `x` و`y` من كامل الصورة، إضافةً إلى خصائص التسمية الافتراضية (`style` و`align` و`verticalAlign` و`rotate` و`width` و`writingMode`). يُنبّه الرد إلى أي نمط تسمية غير معرَّف في التصميم، وتُسجَّل العلامات الجديدة في سجل التراجع (بحيث يُعيد `sandbox_undo` القيمة `kind: "resource"`). وفي رسومات SVG، يضيف `marks.svgSymbols` (`idPrefix` و`className`) منطقة تجنّب فوق كل عنصر يطابق المحدِّد، إلى جانب المناطق الممرَّرة أو المحفوظة مسبقًا (منذ `postext` 1.43):
@@ -544,7 +550,7 @@ await browser.close();
 - **معرض التصاميم**: `sandbox_list_designs`، و`sandbox_save_design`، و`sandbox_try_design`، و`sandbox_end_design_trial`، و`sandbox_apply_design`، و`sandbox_import_design`، و`sandbox_export_design`، و`sandbox_delete_design`.
 - **التراجع**: `sandbox_undo`.
 - **طريقة العرض**: `sandbox_set_view`، و`sandbox_go_to_page`، و`sandbox_run_viewer`.
-- **الموارد والخطوط**: `sandbox_list_resources`، و`sandbox_save_resource`، و`sandbox_delete_resource`، و`sandbox_list_fonts`، و`sandbox_save_font`.
+- **الموارد والخطوط**: `sandbox_list_resources`، و`sandbox_save_resource`، و`sandbox_delete_resource`، و`sandbox_render_diagram`، و`sandbox_list_fonts`، و`sandbox_save_font`.
 - **المسرد**: `sandbox_glossary`، و`sandbox_save_glossary_entry`، و`sandbox_delete_glossary_entry`، و`sandbox_glossary_insert`، و`sandbox_import_glossary`.
 - **القصص المصورة**: `sandbox_inspect_comic`، و`sandbox_edit_comic`.
 - **الصفحات المركّبة**: `sandbox_modules`، و`sandbox_create_module`، و`sandbox_rename_module`، و`sandbox_insert_module`، و`sandbox_extract_module`، و`sandbox_frames_to_grid`، و`sandbox_edit_labels`.

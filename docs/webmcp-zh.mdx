@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: '浏览器里的 AI 智能体如何借助沙盒的 71 个 WebMCP 工具开展工作：看页面、调版式、改文稿、添图片表格与字体、跑排版检查、导出成品，附真实参数与返回示例',
   lang: 'zh',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '9分钟',
   order: 59,
   plainSummary: "想让 AI 助手直接在浏览器沙盒里帮你处理整本书吗？只要打开沙盒，页面就会自动把一整套工具交给助手，让它能查看任意一页、调整版面设计、修改正文、添加图片和表格、排查排版警告并导出成品。你只需用日常语言说出想法——例如“把正文字号稍微放大一点，同时把全书控制在 40 页以内”——助手就会调用这些工具反复验证并把结果展示给你看。所有数据都留在你自己的浏览器本地。本页将说明如何连接助手、它能承担哪些任务，以及每个工具的调用方式。",
@@ -349,6 +349,12 @@ await browser.close();
 
 保存成功后，返回值会给出资源记录以及现成的插入标记（例如 `::resource{id="prices"}`），智能体随后只需用 `sandbox_edit_text` 把这一行写入正文即可。如果传入的 `id` 已经存在，调用只会局部更新本次给出的字段（比如只改题注、表格单元格、浮动位置或图片安全区）；传入 `newId` 则能重命名资源，并默认同步更新全书对它的所有引用。要查看资源清单，用 `sandbox_list_resources` 即可；如果同时指定 `id`，还会返回该资源的完整细节（包括表格单元格与格式、SVG 源码等）。
 
+`sandbox_render_diagram` 只绘制一张以代码写成的图表，不排整本书，返回的字段与 [`postext diagram --json`](/zh/docs/command-line#diagram) 相同：图在所在栏中的缩放比例、印刷尺寸（mm）、最细的线条和最小的文字（pt）、图中的各个框，以及文档检查会针对这张图报告的问题，另附一张绘制结果的 PNG。要画哪张图由 `id` 指定（代码块的 `#id` 或图表资源）；也可以传入 `source` 和 `format`，在写进章节之前先试画一遍；`nudge` 用来试验排版提示，但不会保存（自 postext 1.136 起提供）。
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 **图片裁切、浮动位置与地图锚点**
 
 - **图片裁切**：写在 `marks.crop` 中（`{ x, y, width, height }`，与安全区一样以整图比例表示；传 `null` 恢复原图），支持位图、SVG 及视频封面图；若有安全区落到裁切范围之外，返回值会主动提醒。
@@ -537,7 +543,7 @@ await browser.close();
 - **设计**：`sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`。
 - **撤销**：`sandbox_undo`。
 - **显示方式**：`sandbox_set_view`、`sandbox_go_to_page`、`sandbox_run_viewer`。
-- **资源和字体**：`sandbox_list_resources`、`sandbox_save_resource`、`sandbox_delete_resource`、`sandbox_list_fonts`、`sandbox_save_font`。
+- **资源和字体**：`sandbox_list_resources`、`sandbox_save_resource`、`sandbox_delete_resource`、`sandbox_render_diagram`、`sandbox_list_fonts`、`sandbox_save_font`。
 - **术语**：`sandbox_glossary`、`sandbox_save_glossary_entry`、`sandbox_delete_glossary_entry`、`sandbox_glossary_insert`、`sandbox_import_glossary`。
 - **漫画**：`sandbox_inspect_comic`、`sandbox_edit_comic`。
 - **模板页**：`sandbox_modules`、`sandbox_create_module`、`sandbox_rename_module`、`sandbox_insert_module`、`sandbox_extract_module`、`sandbox_frames_to_grid`、`sandbox_edit_labels`。

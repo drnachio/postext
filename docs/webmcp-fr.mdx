@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: 'Découvrez comment un agent d’IA travaille directement sur votre livre dans le Sandbox grâce à ses 71 outils WebMCP — inspecter les pages, ajuster la maquette, modifier le texte, gérer les ressources, lancer les vérifications et exporter — avec exemples d’arguments et de réponses.',
   lang: 'fr',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '14 min',
   order: 59,
   plainSummary: "Ce guide s’adresse à celles et ceux qui souhaitent confier à un assistant d’intelligence artificielle des tâches concrètes sur un livre ouvert dans le Sandbox. Tant que le Sandbox est à l’écran, il met à disposition de l’agent un jeu d’outils structurés pour examiner n’importe quelle page, retoucher la maquette, modifier les chapitres, ajouter des images ou des tableaux, repérer les défauts typographiques et exporter des fichiers. Vous formulez simplement votre demande — par exemple, agrandir légèrement le corps tout en gardant l’ouvrage sous les 40 pages — et l’assistant applique les réglages, contrôle le résultat et vous montre les nouvelles pages. Tout s’exécute localement dans votre navigateur. La page explique comment connecter un assistant, comment il travaille et comment appeler chaque outil.",
@@ -344,6 +344,12 @@ Pour vous signaler un endroit précis du manuscrit, `sandbox_select_text` ouvre 
 
 La réponse renvoie l’enregistrement créé ainsi que la directive à insérer (`::resource{id="prices"}`), que l’agent place ensuite dans le chapitre via `sandbox_edit_text`. Sur un `id` existant, l’appel ne met à jour que les champs fournis (légende, cellules d’un tableau, placement, zone de sécurité d’une image…). `newId` renomme la ressource et met à jour par défaut toutes ses occurrences dans le livre. `sandbox_list_resources` dresse l’inventaire des ressources et, avec un `id`, en renvoie le détail complet (cellules mises en forme d’un tableau, code source d’un SVG).
 
+`sandbox_render_diagram` dessine un seul diagramme écrit sous forme de code, sans mettre le livre en pages, et renvoie les mêmes champs que [`postext diagram --json`](/fr/docs/command-line#diagram) : son échelle dans sa colonne, sa taille imprimée en mm, son trait le plus fin et son plus petit mot en pt, ses boîtes et les problèmes que la vérification du document y relèverait, ainsi qu’un PNG du dessin. Le diagramme se désigne par `id` (le `#id` d’un bloc de code ou une ressource de diagramme) ; on peut aussi passer `source` et `format` pour l’essayer avant de l’écrire dans le chapitre, et `nudge` teste des indications de mise en page sans les enregistrer (depuis postext 1.136).
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 Le recadrage d’une image passe par `marks.crop` (`{ x, y, width, height }` en fractions de l’image entière, comme la zone de sécurité ; `null` rétablit l’image complète). Il fonctionne pour les images matricielles, les SVG et la vignette d’une vidéo, et la réponse signale toute zone de sécurité qui sortirait du recadrage. `placement.pin` (`{ page, column?, slot }`, avec `page` de 0 à 3) épingle manuellement un flottant, tandis que `null` le rend au placement automatique — la description de l’outil rappelle d’ailleurs pourquoi l’épinglage manuel est déconseillé et recommande plutôt `position`, `citingPage`, `keepTogether` et `shrink` (voir [Format du document › Placer les flottants à la main est déconseillé](/fr/docs/document-format-resources#placer-les-flottants-à-la-main-est-déconseillé)).
 
 Les `marks` d’une image hébergent aussi ses ancres. Sur une carte ou un schéma, ce sont les points d’accroche où viennent se poser les lignes `::label` : un `id`, les coordonnées `x` et `y` (en fractions de l’image) ainsi que les attributs d’étiquette applicables (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). La réponse avertit si un style d’étiquette manque dans la maquette, et chaque modification de marques s’enregistre dans l’historique d’annulation (`sandbox_undo` retourne `kind: "resource"`). Sur un SVG, `marks.svgSymbols` (`idPrefix`, `className`) ajoute une zone d’exclusion sur chacun des éléments graphiques ciblés, en plus des zones passées dans l’appel ou déjà présentes sur l’image (depuis postext 1.43).
@@ -527,7 +533,7 @@ Regroupés tels que le Sandbox les enregistre. La description complète et le sc
 - **Maquettes** : `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
 - **Annuler** : `sandbox_undo`.
 - **L’affichage** : `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`.
-- **Ressources et polices** : `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
+- **Ressources et polices** : `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Glossaire** : `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
 - **Bande dessinée** : `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Pages composées** : `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.

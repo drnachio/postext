@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 005 · Running heads by parity ═══════════════════════════════
 // https://postext.dev/en/cookbook/running-heads-by-parity
 // Code: MIT · Text: Montaigne, tr. Cotton (PD, Gutenberg #3600); es: new translation (MIT)
-// Fonts: Baskervville, Libre Caslon Display, Alegreya SC (SIL OFL 1.1) · Needs postext ≥ 1.57.0
+// Fonts: Baskervville, Libre Caslon Display, Alegreya SC (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // Pages 29 to 33 of a pocket Montaigne. Versos carry the book's title and rectos the essay's,
 // the folios sit in tabs in the outer margin, and an opener prints only a folio at the foot.
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
@@ -99,7 +99,7 @@ const footer = { elements: [folio({ id: 'drop-folio', parity: 'all', pages: 'ope
 const PLATE = 26; // mm: a square plate at the head of the text block
 const opener = {
   enabled: true,
-  minHeight: mm(58), // the text of every essay starts on the same line
+  minHeight: mm(56), // with marginBottom, every essay's text starts on the same grid line
   slot: { elements: [
     { kind: 'box', id: 'plate', style: { backgroundColor: col('sepia') },
       placement: { anchor: { to: 'container', edge: 'top-left' },
@@ -121,11 +121,9 @@ const opener = {
 };
 // #endregion
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // the language of the hyphenation patterns
-  colorPalette,
-  page: geometry,
-  layout: { layoutType: 'single' },
+  colorPalette, page: geometry, layout: { layoutType: 'single' },
   bodyText: { // bold, italic and references default to main-color (the sepia): set to the ink
     fontFamily: 'Baskervville', fontSize: pt(10.2), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
@@ -142,35 +140,39 @@ const config = () => ({
       // 'odd' puts every opener on a recto, adding a blank verso when one is needed;
       // span: 'page' makes the design an opener, where a \\ in the title breaks the line.
       { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'odd' },
-        marginTop: pt(0), marginBottom: pt(0), advancedDesign: opener },
+        fontSize: pt(20), lineHeight: pt(23), marginTop: pt(LEAD * 1.5),
+        marginBottom: pt(LEAD * 0.5), advancedDesign: opener },
     ],
   },
   // #endregion
-  // Montaigne's quotations: a box with no fill keeps verse and gloss together. Its two 10.5 pt
-  // margins and a two-line gloss (2 × 10.5 pt) make three whole lines, so the grid adds no space.
-  calloutStyles: [{ id: 'quote', backgroundEnabled: false,
-    padding: { top: pt(0), right: mm(8), bottom: pt(0), left: mm(8) },
-    marginTop: pt(LEAD * 0.75), marginBottom: pt(LEAD * 0.75) }],
+  // Montaigne's quotations: a box with no fill keeps verse and gloss together (three grid lines).
+  calloutStyles: [
+    { id: 'quote', backgroundEnabled: false,
+      padding: { top: pt(0), right: mm(8), bottom: pt(0), left: mm(8) },
+      marginTop: pt(LEAD * 0.75), marginBottom: pt(LEAD * 0.75) },
+    { id: 'colophon', backgroundEnabled: false, // 0.5 pt sepia rule matching the head dividers
+      border: { enabled: false, color: col('sepia'), width: pt(0.5),
+        sides: { top: { enabled: true } } },
+      padding: { top: pt(LEAD * 0.5), right: pt(0), bottom: pt(0), left: pt(0) },
+      marginTop: pt(LEAD * 1.25), marginBottom: pt(0),
+      body: { fontSize: pt(7), lineHeight: pt(9.5), color: col('muted'),
+        textAlign: 'left', firstLineIndent: pt(0) } },
+  ],
   paragraphStyles: [
     { id: 'verse', fontSize: pt(9.6), textAlign: 'center', firstLineIndent: pt(0) },
     { id: 'gloss', fontSize: pt(7.6), lineHeight: pt(LEAD * 0.75), color: col('muted'),
       textAlign: 'center', firstLineIndent: pt(0) },
-    // Markdown has no horizontal rule (--- prints as text; gap: markdown-extras), so the rule
-    // over the colophon is eight em dashes of Alegreya SC that overlap into a 0.5 pt line.
-    { id: 'end', fontFamily: 'Alegreya SC', fontSize: pt(8), color: col('sepia'),
-      textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
-    { id: 'colophon', fontSize: pt(7), lineHeight: pt(9.5), color: col('muted'),
-      textAlign: 'left', firstLineIndent: pt(0) },
   ],
-  header,
-  footer,
-});
+  header, footer,
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+      marginTop: pt(LEAD * 2), advancedDesign: { enabled: false } }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face the design uses, loaded before the first build.
 const FONTS = { // text, display and label faces (Libre Caslon Display has no italic)
   Baskervville: ['400', '400i'], 'Libre Caslon Display': ['400'], 'Alegreya SC': ['400', '700'],
 };
@@ -180,7 +182,7 @@ const FONTS = { // text, display and label faces (Libre Caslon Display has no it
 // 28 pages come before this one, so recto and verso, the mirrored margins and the odd/even
 // heads follow the book page (gotcha: parity-page1-recto); the folios start at 29.
 const continuation = { pageIndexOffset: 28, pageNumbering: { startAt: 29 } };
-const doc = await buildDocumentWithFonts({ markdown, continuation }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, continuation }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Running heads by parity', es: 'Cabeceras según la paridad' }) });
 // #endregion
 

@@ -43,9 +43,7 @@
     "Q74",
     "Q10"
   ],
-  "gaps": [
-    "inline-images"
-  ],
+  "gaps": [],
   "gotchas": [
     "top-float-next-page",
     "resource-double-quotes",
@@ -60,7 +58,7 @@
     "technical-datasheet"
   ],
   "engine": {
-    "postext": "1.25.0"
+    "postext": "1.134.3"
   },
   "kit": [
     "core",
@@ -194,5 +192,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-09-25",
-  "updated": "2026-10-11"
+  "updated": "2026-12-13"
 }

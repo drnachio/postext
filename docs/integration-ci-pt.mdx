@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Builds de livros em CI: as imagens de contêiner oficiais (ghcr.io/drnachio/postext, -fonts, -verapdf), a action do GitHub com anotações nas linhas do Markdown e prévias de página nos pull requests, --report-format github|sarif|gitlab|junit, postext diff para comparar página a página, edições em uma matriz, publicação no Pages e em releases, um modelo de GitLab CI com as mudanças de página como nota no merge request, Bitbucket Pipelines e Azure Pipelines com relatórios JUnit e comentários nos pull requests, outros runners, builds reproduzíveis com SOURCE_DATE_EPOCH e a cadeia de suprimentos (checksums, SBOM, procedência e assinaturas).',
   lang: 'pt',
   lastUpdated: '2026-12-13',
-  readingTime: '16 min',
+  readingTime: '17 min',
   order: 72,
   parent: 'integration',
   plainSummary: "Este guia mostra como gerar um livro do Postext toda vez que o repositório dele muda. Ele apresenta as imagens de contêiner prontas e a action do GitHub que verifica o livro, aponta os problemas nas linhas do Markdown que os causam e publica imagens das páginas que um pull request altera, e como fazer o mesmo no GitLab, no Bitbucket, no Azure DevOps e em outros serviços. Também explica como gerar cada idioma de um livro em paralelo, publicar a edição HTML, anexar o PDF a uma release e obter os mesmos bytes a partir do mesmo commit.",
@@ -139,6 +139,14 @@ postext check book/ --report-format junit --report-file postext.xml    # visuali
 Uma mesma execução pode gerar vários formatos, cada um em seu arquivo, pareados na ordem: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 `--report-file FILE` grava o relatório em um arquivo e deixa a saída padrão para `--json`. Os problemas citam os arquivos de uma pasta pelo caminho com que o livro foi passado (`book/02.md`), então uma execução a partir da raiz do repositório aponta para os arquivos certos; `--path-prefix DIR` coloca uma pasta na frente de cada um, para um arquivo `.postext` cujos capítulos têm nomes internos do pacote. O `kind` de cada aviso é estável entre versões e serve como o código dele.
+
+## Instantâneos de diagramas
+
+```bash
+postext diagram book/ --all -o snapshots/ --svg-fonts none --json --fail-on syntaxError,textTooSmall,staleHint > diagrams.json
+```
+
+`postext diagram --all` desenha todos os diagramas do livro numa pasta, um SVG para cada um, com o nome do seu id, sem diagramar o livro (postext 1.136). Faça commit da pasta, ou guarde-a como artefato, e o diff de um pull request mostra quais figuras mudaram; cada entrada de `diagrams.json` traz um `digest` do desenho para comparar sem os arquivos. `--fail-on` escolhe os problemas que fazem o job falhar (código de saída 3), assim uma equipe pode deixar passar `styleIgnored` e parar em `textTooSmall`; `--strict` falha com qualquer um. Os avisos aceitam `--report-format` como no `check`, na linha do capítulo onde cada diagrama está escrito. Veja [Linha de comando › diagram](/pt/docs/command-line#diagram).
 
 ## Imagens de contêiner
 

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 004 · Magazine feature: photo opener to end mark ═══════
 // https://postext.dev/en/cookbook/magazine-feature-opener
 // Code: MIT · Text: original (CC BY 4.0) · Photos: Ales Krivec, Hannah Donze (CC0)
-// Fonts: Literata, Instrument Serif, Instrument Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Literata, Instrument Serif, Instrument Sans (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // A nature feature from a winter issue. The level-1 heading carries its kicker, standfirst,
 // byline and photo credit as attributes, and one opener design lays them out under a bleed
 // photograph; the story runs on with a pull quote, a fact box, a photo band, a numbers panel
@@ -31,10 +31,7 @@ const colorPalette = [
   // The engine's defaults link to 'main-color': point it at the accent, so nothing prints blue.
   { id: 'main-color', name: 'lake (defaults)', value: { hex: palette.lake, model: 'hex' } },
 ];
-const TRIM = 225; // page width in mm, shared with the drawing
-const INNER = 16; // inner margin in mm
-const OUTER = 14; // outer margin in mm: folios and running heads align to it
-const LEAD = 13.4; // body leading in pt: the baseline grid
+const [TRIM, INNER, OUTER, LEAD] = [225, 16, 14, 13.4]; // mm page/margins, pt body leading
 
 // #region answer: a bleed photo, then the heading's kicker, headline, standfirst, byline and credit
 const TOP = 22; // top margin in mm: an opener's container starts here
@@ -78,9 +75,7 @@ const opener = (resourceId, depth) => ({ // depth: how far down the page the pic
 // #endregion
 
 // #region heads: magazine and issue on the verso, the story on the recto, a lake square
-const FOLIO_PT = 8.5; // the folio's size in pt
-const LABEL_PT = 7.5; // the label's size in pt
-const SQUARE = 2.1; // mm: the lake square's side, the folio's cap height
+const [FOLIO_PT, LABEL_PT, SQUARE] = [8.5, 7.5, 2.1]; // folio/label pt, lake square mm
 const label = { ...sans, fontSize: pt(LABEL_PT), letterSpacing: pt(1.3), color: col('muted') };
 const folio = { fontFamily: 'Instrument Sans', fontWeight: 700, fontSize: pt(FOLIO_PT),
   color: col('ink') };
@@ -126,8 +121,8 @@ const quote = { id: 'pullquote', backgroundEnabled: false, marginTop: pt(LEAD),
     size: pt(MARK.size), color: col('lake') },
   titleStyle: { gap: pt(MARK.column - MARK.size) }, // negative too: size + gap = column
   body: { fontFamily: 'Instrument Serif', fontSize: pt(19), lineHeight: pt(1.5 * LEAD),
-    textAlign: 'left', hyphenation: false, color: col('lake'), // display type: no hyphens
-    italicColor: col('lake'), firstLineIndent: pt(0) } };
+    italic: true, textAlign: 'left', hyphenation: false, color: col('lake'), // display: no hyphens
+    firstLineIndent: pt(0) } };
 // #endregion
 
 // #region boxes: a fact box at a column head, a dark panel at the page foot, the end mark
@@ -147,8 +142,9 @@ const numbers = { id: 'numbers', span: 'page', placement: 'bottom', // floats to
     color: col('ice'), gap: mm(1) },
   body: { fontFamily: 'Instrument Sans', fontSize: pt(9), lineHeight: pt(12.5),
     textAlign: 'left', hyphenation: false, color: col('ice'), firstLineIndent: pt(0) } };
-// The panel's figures are level-4 headings (#### 31), a level the story never uses.
-const figures = { level: 4, fontSize: pt(40), lineHeight: pt(40), color: col('ember'),
+// The panel's figures use a paragraph style ('figure'), not a heading level.
+const figure = { id: 'figure', fontFamily: 'Instrument Serif', fontSize: pt(40),
+  lineHeight: pt(40), color: col('ember'), textAlign: 'left', firstLineIndent: pt(0),
   marginBottom: pt(4) };
 // The end mark is a chip of one space, :chip[ ]{style="end"}: an empty box. Its lengths are
 // in its own ems: paddingX makes the width, and the height is its font size's band (0.8
@@ -163,6 +159,13 @@ const ART = 126; // mm: the drawing bleeds less far down the page than the photo
 const guide = { id: 'guide', advancedDesign: opener('ice-art', ART),
   palette: { lake: palette.rust } };
 // #endregion
+
+// Stacked opener and inline boxes for the reflowing HTML screen edition.
+const screen = (id, depth) => ({ enabled: true, slot: { elements: opener(id, depth).slot.elements
+  .map((e) => (e.id === 'headline' ? { ...e, fontSize: pt(44), box: undefined,
+    placement: at('#kicker', 'below', 0, 2.5) }
+  : e.id === 'standfirst' ? { ...e, placement: at('#headline', 'below', 0, 3.5) } : e)) } });
+const inline = { placement: 'here', marginTop: pt(LEAD), marginBottom: pt(LEAD) };
 
 const config = () => ({
   locale: t({ en: 'en-us', es: 'es' }), // each edition's hyphenation patterns
@@ -186,18 +189,24 @@ const config = () => ({
         marginBottom: pt(0), advancedDesign: opener('lake', 160) },
       { level: 2, fontSize: pt(15), lineHeight: pt(LEAD), italic: true, color: col('lake'),
         marginTop: pt(LEAD), marginBottom: pt(0) }, // crossheads, one grid line above
-      figures,
     ],
   },
-  headingStyles: [guide],
-  calloutStyles: [quote, glance, numbers],
-  chipStyles: [endMark],
+  headingStyles: [guide], calloutStyles: [quote, glance, numbers], chipStyles: [endMark],
   captionStyle: { fontFamily: 'Instrument Sans', fontSize: pt(7.6), gap: mm(2), // ink: bodyText's
     note: { fontSize: pt(6.5), color: col('muted'), gap: mm(0.6) } },
-  paragraphStyles: [{ id: 'colophon', fontFamily: 'Instrument Sans', fontSize: pt(6.6),
+  paragraphStyles: [figure, { id: 'colophon', fontFamily: 'Instrument Sans', fontSize: pt(6.6),
     lineHeight: pt(9.4), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
     marginTop: pt(2 * LEAD) }],
   header, footer,
+  htmlViewer: { overrides: { layout: { layoutType: 'single' },
+    resourceTypes: [{ ...photoType, defaultPlacement: { position: 'here' } }],
+    headings: { levels: [{ level: 1, advancedDesign: screen('lake', 117) }] },
+    headingStyles: [{ ...guide, advancedDesign: screen('ice-art', 92) }],
+    calloutStyles: [{ ...quote, padding: { top: pt(6), right: pt(0), bottom: pt(6), left: mm(4) },
+      icon: { kind: 'none' }, titleStyle: { gap: pt(0) },
+      stripe: { enabled: true, side: 'left', width: pt(2.5), color: col('lake') } },
+    { ...glance, ...inline }, { ...numbers, ...inline }],
+    header: { elements: [] }, footer: { elements: [] } } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -206,7 +215,10 @@ const config = () => ({
 // keeps a figure number off the pine wood's caption.
 const photoType = { id: 'photo', name: t({ en: 'Photograph', es: 'Fotografía' }),
   shortLabel: t({ en: 'photo', es: 'foto' }), captionPrefix: '', numberingTemplate: '',
-  resetOn: 'never', counterFormat: 'decimal' };
+  resetOn: 'never', counterFormat: 'decimal',
+  // A top float opens the page after its ::resource line (gotcha: top-float-next-page):
+  // thaw's line sits on the verso, so the band heads the recto.
+  defaultPlacement: { position: 'top', span: 'page' } };
 const PX = 10; // the drawing's pixels per mm
 const resources = [
   { id: 'lake', typeId: 'photo', kind: 'bitmap', createdAt: 0, updatedAt: 0, // never cited:
@@ -218,9 +230,6 @@ const resources = [
     // Pixels at the page's 150 dpi (gotcha: bitmap-print-size): 2000 px make 339 mm, so the
     // band shrinks to the 195 mm measure. At 300 dpi it would print 169 mm wide.
     bitmap: { fileId: 'thaw-2000.jpg', format: 'jpeg', width: 2000, height: 944 },
-    // A top float opens the page after its ::resource line (gotcha: top-float-next-page):
-    // the line sits on the verso, so the band heads the recto.
-    placement: { position: 'top', span: 'page' },
     caption: t({ en: 'Early March in the pine wood above the shore: the snow goes first where '
       + 'the sun reaches the ground, weeks before the ice lets go of the lake.',
     es: 'Principios de marzo en el pinar sobre la orilla: la nieve se retira primero donde el '

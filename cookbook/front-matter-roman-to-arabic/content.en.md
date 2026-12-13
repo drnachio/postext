@@ -47,11 +47,9 @@ By
 The Author.
 :::
 
-:::paragraphs{style="verse"}
+:::verse{style="verse"}
 *Did I request thee, Maker, from my clay*
-
 *To mould me man? Did I solicit thee*
-
 *From darkness to promote me?——*
 :::
 

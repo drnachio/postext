@@ -1,10 +1,10 @@
 {
   "$schema": "../recipe.schema.json",
   "schemaVersion": 1,
-  "number": 253,
-  "status": "draft",
+  "number": 252,
+  "status": "published",
   "chapter": "boxes",
-  "order": 72,
+  "order": 71,
   "level": 2,
   "genres": ["manual"],
   "outputs": ["canvas"],
@@ -12,10 +12,10 @@
     "primary": ["code-callouts", "code-listings"],
     "also": ["numbered-lists", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "mirrored-margins", "color-palette", "paragraph-styles"]
   },
-  "answers": ["Q287"],
+  "answers": ["Q286"],
   "gotchas": [],
   "explainsWarnings": ["codeCallout"],
-  "related": ["code-callouts-programming-chapter", "code-listings-and-keycaps"],
+  "related": ["code-listings-and-keycaps", "technical-book-crossref-chapters"],
   "engine": { "postext": "1.135.0" },
   "kit": ["core", "fonts", "viewer"],
   "sample": { "locales": ["en", "es"] },
@@ -25,8 +25,9 @@
     "text": [],
     "images": [],
     "fonts": [
-      { "family": "IBM Plex Sans", "license": "OFL-1.1" },
-      { "family": "IBM Plex Mono", "license": "OFL-1.1" }
+      { "family": "Literata", "license": "OFL-1.1" },
+      { "family": "Source Sans 3", "license": "OFL-1.1" },
+      { "family": "JetBrains Mono", "license": "OFL-1.1" }
     ]
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "magazine-feature-opener",
-  "sourceHash": "15573acda1a8d8ece301a92e8be1516f9e2e579a288af68d78be2ab799c560a6",
+  "sourceHash": "a2cfd58bdfe300b068e83e02fba0c979af2744c4ef0ce57b37ff22699c9d6e3c",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.134.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:56.234Z",
+  "capturedAt": "2026-12-13T18:13:17.532Z",
   "variants": {
     "en": {
-      "hash8": "4e1c9100",
-      "vdtHash": "cb84550fd466daf6ccfce13e402213a3022e566a",
+      "hash8": "5433618a",
+      "vdtHash": "4b22157068d698ac6e3c196370a2ba3c8251d9d2",
       "timings": {
-        "importMs": 1104,
-        "fontsMs": 90,
-        "buildMs": 150,
-        "totalMs": 3858,
+        "importMs": 631,
+        "fontsMs": 61,
+        "buildMs": 99,
+        "totalMs": 1515,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Literata"
         ],
         "pages": 4,
-        "ownLines": 240
+        "ownLines": 248
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1320,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 172138,
+          "bytes": 172128,
           "alt": "Opening page 57: The Lake That Keeps Time."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 237214,
+          "bytes": 237686,
           "alt": "Page 58: A thermometer with a lid."
         },
         {
@@ -73,7 +73,7 @@
           "file": "p03.webp",
           "strip": "p03.s.webp",
           "bytes": 178792,
-          "alt": "Page 59: 31. Early March in the pine wood above the shore: the snow goes first where the sun reaches the ground, weeks before the ice lets go of the lake."
+          "alt": "Page 59. Early March in the pine wood above the shore: the snow goes first where the sun reaches the ground, weeks before the ice lets go of the lake."
         },
         {
           "n": 4,
@@ -115,13 +115,13 @@
       },
       "sandbox": {
         "file": "magazine-feature-opener.postext",
-        "bytes": 774232,
+        "bytes": 775524,
         "folio": "da2eb3c6",
         "chapters": [
           {
             "pages": 4,
-            "hash": "88d762cbd47bf47f",
-            "lines": "4afb8793d3c96303"
+            "hash": "66d9a19e280b20ec",
+            "lines": "c6adf752a240bf6c"
           }
         ]
       },
@@ -154,7 +154,7 @@
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.hyphenation",
-          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.italic",
           "calloutStyles[].body.lineHeight",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
@@ -258,6 +258,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -279,11 +288,15 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -300,14 +313,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 432,
-        "designElements": 20,
+        "configLeaves": 676,
+        "designElements": 32,
         "directives": [
           ":::callout",
           "::resource",
@@ -386,6 +400,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts"
         ],
         "suggestedLevel": 3
@@ -394,29 +409,14 @@
         "converged": true,
         "iterationCount": 3,
         "looseLines": {
-          "count": 1,
-          "share": 0.007,
+          "count": 2,
+          "share": 0.014,
           "worst": 2.01
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 3,
-          "tracked": 3,
-          "worst": 5
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "3 paragraphs set a line short with tracking (worst −5‰): p. 1 −5‰ “The notebook lives in a biscuit tin on the kitch…”, p. 2 −5‰ “The reason lies in an odd habit of water. Most l…”, p. 2 −5‰ “For the first fifty years of the record, the lak…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -441,13 +441,13 @@
       }
     },
     "es": {
-      "hash8": "725d9823",
-      "vdtHash": "7511b622ed5931d363fb61f905b9646cfe580de8",
+      "hash8": "b669664e",
+      "vdtHash": "298874052ababf59c0eea6eb3051af6df18072d0",
       "timings": {
-        "importMs": 878,
-        "fontsMs": 269,
-        "buildMs": 103,
-        "totalMs": 3004,
+        "importMs": 631,
+        "fontsMs": 46,
+        "buildMs": 102,
+        "totalMs": 1503,
         "builds": 1
       },
       "specimen": {
@@ -470,7 +470,7 @@
           "Literata"
         ],
         "pages": 4,
-        "ownLines": 240
+        "ownLines": 248
       },
       "pages": [
         {
@@ -504,7 +504,7 @@
           "file": "p03.webp",
           "strip": "p03.s.webp",
           "bytes": 181808,
-          "alt": "Página 59: 31. Principios de marzo en el pinar sobre la orilla: la nieve se retira primero donde el sol llega al suelo, semanas antes de que el hielo suelte el lago."
+          "alt": "Página 59. Principios de marzo en el pinar sobre la orilla: la nieve se retira primero donde el sol llega al suelo, semanas antes de que el hielo suelte el lago."
         },
         {
           "n": 4,
@@ -546,13 +546,13 @@
       },
       "sandbox": {
         "file": "magazine-feature-opener.postext",
-        "bytes": 774102,
+        "bytes": 775398,
         "folio": "da2eb3c6",
         "chapters": [
           {
             "pages": 4,
-            "hash": "df8c0e4d94a6ae09",
-            "lines": "397ed71a38e53ffa"
+            "hash": "cffb6ed1cfad1523",
+            "lines": "637a454a686f24d8"
           }
         ]
       },
@@ -585,7 +585,7 @@
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.hyphenation",
-          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.italic",
           "calloutStyles[].body.lineHeight",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
@@ -689,6 +689,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -710,11 +719,15 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -731,14 +744,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 432,
-        "designElements": 20,
+        "configLeaves": 676,
+        "designElements": 32,
         "directives": [
           ":::callout",
           "::resource",
@@ -818,6 +832,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "title-line-breaks"
         ],
@@ -835,16 +850,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

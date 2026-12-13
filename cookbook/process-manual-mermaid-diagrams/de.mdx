@@ -50,6 +50,14 @@ Für eine reine Schwarzausgabe zeichnet das eingebaute Thema `ink` Linien und Te
 
 Ein mit `{listing}` markierter Block druckt sein Mermaid als Code, für eine Seite, die die Syntax erklärt.
 
+### Ein Diagramm im Terminal prüfen
+
+```bash
+postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
+```
+
+`postext diagram` zeichnet eine einzelne Abbildung des Buchs für sich, mit dessen Schriften, Klassen und Thema, in der Breite der Spalte, in der sie gedruckt wird, und antwortet in einem Bruchteil einer Sekunde, ohne das Buch zu bauen (postext 1.136). Hier meldet es, dass das Flussdiagramm der Ausleihe, das mit seiner Legende darunter höher ist als der Satzspiegel, auf 93 % seiner Größe gesetzt wird und seine feinsten Linien dann mit 0,28 pt drucken, unter `diagrams.print.minStrokeWidth`. Verstärken Sie `edge.width` oder kürzen Sie das Diagramm, und fragen Sie erneut. `--all -o snapshots/` schreibt jedes Diagramm des Buchs als SVG, um die Diagramme in einem Pull Request zu vergleichen.
+
 ## Häufige Fehler
 
 - Ein Diagramm wird nie auf zwei Seiten verteilt. Ist es höher als der Satzspiegel, wird es verkleinert, bis es mit seiner Legende passt. Ein langes Flussdiagramm in einer Sprache mit umbrechenden Beschriftungen fällt deshalb kleiner aus: Teilen Sie es, oder lassen Sie die Beschriftungen mit `node.maxWidth` breiter laufen.

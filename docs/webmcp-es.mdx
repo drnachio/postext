@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: 'Descubre cómo un agente de IA trabaja directamente sobre tu libro en el Sandbox a través de sus 71 herramientas WebMCP —para inspeccionar páginas, ajustar el diseño, editar texto, gestionar recursos, revisar avisos y exportar— con ejemplos reales de argumentos y respuestas.',
   lang: 'es',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '14 min',
   order: 59,
   plainSummary: "Esta página te enseña cómo dejar que un asistente de inteligencia artificial trabaje directamente sobre el libro que tienes abierto en el Sandbox. Mientras el Sandbox está en pantalla, expone un conjunto estructurado de herramientas para ver cualquier página, modificar el diseño, editar capítulos, incorporar imágenes o tablas, detectar problemas y exportar archivos. Tú le explicas en lenguaje natural lo que buscas —por ejemplo, subir ligeramente el cuerpo de letra sin pasar de 40 páginas— y el agente ejecuta los cambios, verifica el resultado y te muestra las páginas actualizadas. Todo ocurre en local dentro de tu propio navegador, y en esta guía verás cómo conectarlo y cómo se usa cada herramienta.",
@@ -350,6 +350,12 @@ Para eliminar un capítulo existe `sandbox_remove_chapter`, una acción destruct
 
 La respuesta devuelve el recurso guardado y la directiva lista para insertar en el Markdown (`::resource{id="prices"}`), que el agente puede añadir con `sandbox_edit_text`. Si llamas sobre un `id` existente, solo se actualizan los campos enviados (pie, celdas, colocación, zona segura…). Con `newId` renombras el recurso actualizando por defecto todas sus referencias en el libro. Para consultar recursos existentes usa `sandbox_list_resources` (sin argumentos los lista todos; con `id` devuelve el recurso completo, incluidas celdas formateadas o el código SVG).
 
+`sandbox_render_diagram` dibuja un único diagrama escrito como código, sin maquetar el libro, y responde con los mismos campos que [`postext diagram --json`](/es/docs/command-line#diagram): la escala que toma en su columna, el tamaño impreso en mm, el trazo más fino y la palabra más pequeña en pt, sus cajas y los problemas que la revisión del documento señalaría en él, además de un PNG del dibujo. El diagrama se indica con `id` (el `#id` de un bloque de código o un recurso de diagrama); si pasas `source` y `format`, puedes probarlo antes de escribirlo en el capítulo, y `nudge` ensaya indicaciones de composición sin guardarlas (desde postext 1.136).
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 **Recorte, anclajes y colocación.** El recorte se define en `marks.crop` (`{ x, y, width, height }` en fracciones de la imagen completa, o `null` para restaurarla): funciona en mapas de bits, SVG y pósteres de vídeo, y avisa si alguna zona segura queda fuera del recorte. Aunque `placement.pin` (`{ page, column?, slot }`, con `page` de 0 a 3; `null` para desactivar) permite fijar un flotante a mano, la propia herramienta desaconseja su uso y recomienda optar por `position`, `citingPage`, `keepTogether` y `shrink` (véase [Formato de documento › Colocar flotantes a mano no se recomienda](/es/docs/document-format-resources#colocar-flotantes-a-mano-no-se-recomienda)).
 
 En mapas y esquemas, `marks.anchors` registra los puntos sobre los que se sitúan las líneas `::label`: cada ancla lleva `id`, `x`, `y` (en fracciones de la imagen) y las opciones de rótulo que hereda (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). Si nombras un estilo de rótulo inexistente en el diseño, la respuesta te advierte, y cada cambio de marcas entra en el historial (`sandbox_undo` devuelve `kind: "resource"`). En figuras SVG, desde postext 1.43 `marks.svgSymbols` (`idPrefix`, `className`) añade automáticamente una zona libre alrededor de cada elemento coincidente del dibujo, sumándose a las zonas manuales.
@@ -529,7 +535,7 @@ Resumen completo agrupado tal como las registra el Sandbox. Para consultar la de
 - **Diseños**: `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
 - **Deshacer**: `sandbox_undo`.
 - **Cómo se muestra**: `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`.
-- **Recursos y fuentes**: `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
+- **Recursos y fuentes**: `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Glosario**: `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
 - **Cómics**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Páginas compuestas**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.
