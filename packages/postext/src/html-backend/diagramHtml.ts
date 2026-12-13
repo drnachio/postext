@@ -60,6 +60,9 @@ export function diagramLinksHtml(rb: ResolvedResourceBlock, bx: number, by: numb
   }).join('');
 }
 
+/** The height of the step buttons' strip: 44 px buttons, padding, border. */
+const STEP_STRIP = 50;
+
 /** A diagram's body: its drawing, its node links and, in the HTML output,
  *  its steps. */
 export function renderDiagramBodyHtml(rb: ResolvedResourceBlock, bx: number, by: number, bw: number, bh: number, paint: HtmlPaint): string {
@@ -97,10 +100,16 @@ export function renderDiagramBodyHtml(rb: ResolvedResourceBlock, bx: number, by:
     rules.push(`#${id}-${n}:checked~.pt-dgs-bar .pt-dgs-c${n}{display:inline-flex}`);
     if (n < steps) rules.push(`#${id}-${n}:checked~.pt-dgs-d [data-pt-step="${n + 1}"]{visibility:hidden}`);
   }
-  // The drawing and its links inside the box, from its corner.
+  // The drawing and its links inside the box, from its corner, drawn
+  // smaller under a strip that holds the step buttons, so they cover
+  // nothing; print draws it whole.
   const body = renderScoreBodyHtml(rb, 0, 0, bw, bh) + diagramLinksHtml(rb, 0, 0, k, paint);
+  const strip = bh > STEP_STRIP * 3 ? STEP_STRIP : 0;
+  const scale = strip ? (bh - strip) / bh : 1;
+  if (strip) rules.push(`@media print{#${id} .pt-dgs-d{top:0!important;transform:none!important}}`);
+  const fit = strip ? `transform:scale(${scale.toFixed(4)});transform-origin:50% 0;` : '';
   return `<div class="pt-dgs" id="${id}" role="group" aria-label="${esc(words.group)}" style="position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;">`
     + `<style>${rules.join('')}</style>${radios.join('')}`
-    + `<div class="pt-dgs-d" style="position:absolute;left:0;top:0;width:${bw}px;height:${bh}px;">${body}</div>`
+    + `<div class="pt-dgs-d" style="position:absolute;left:0;top:${strip}px;width:${bw}px;height:${bh}px;${fit}">${body}</div>`
     + `<div class="pt-dgs-bar">${bars.join('')}</div></div>`;
 }

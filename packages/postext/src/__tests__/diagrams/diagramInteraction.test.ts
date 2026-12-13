@@ -128,6 +128,8 @@ describe('sequence steps (#1971)', () => {
     expect(html).toContain('aria-label="Step 4 of 4" checked');
     expect(html).toContain('[data-pt-step="2"]{visibility:hidden}');
     expect(html).toContain('@media print');
+    // The drawing sits under the buttons' strip, so they cover none of it.
+    expect(html).toMatch(/class="pt-dgs-d" style="[^"]*top:50px;[^"]*transform:scale\(0\.\d+\)/);
     // Not in the EPUB.
     expect(renderToHtmlIndexed(on, { output: 'epub' }).pages.map((p) => p.innerHtml).join('')).not.toContain('pt-dgs-r');
     // The fence decides for one diagram.
