@@ -62,9 +62,9 @@ async function workerEngine(): Promise<Sre> {
   } catch {
     const env = await import('./speechWorkerEnv.js');
     try {
-      const [xmldom, wgx] = await Promise.all([import(/* @vite-ignore */ XMLDOM_CDN_MODULE), import(/* @vite-ignore */ XPATH_CDN_MODULE)]);
+      const [xmldom, wgx] = await Promise.all([import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ XMLDOM_CDN_MODULE), import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ XPATH_CDN_MODULE)]);
       env.lendSpeechGlobals(xmldom, wgx);
-      return (await import(/* @vite-ignore */ SPEECH_CDN_MODULE)) as Sre;
+      return (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ SPEECH_CDN_MODULE)) as Sre;
     } finally {
       env.returnGlobals();
     }
@@ -85,7 +85,7 @@ async function load(): Promise<Sre> {
       fetchSpeechRules();
     }
     const mod = (where === 'page'
-      ? await import('speech-rule-engine/mjs/common/system.js').catch(() => import(/* @vite-ignore */ SPEECH_CDN_MODULE))
+      ? await import('speech-rule-engine/mjs/common/system.js').catch(() => import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ SPEECH_CDN_MODULE))
       : where === 'node'
         ? await import('speech-rule-engine')
         : await workerEngine()) as unknown as Sre & { default?: Sre };
