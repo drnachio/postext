@@ -119,6 +119,9 @@ export function mathSpeechLocale(locale: string | undefined): string | null {
   return (MATH_SPEECH_LOCALES as readonly string[]).includes(l) ? l : null;
 }
 
+/** The longest the engine may take to read a language's rules. */
+const SETUP_TIMEOUT_MS = 45_000;
+
 async function setup(locale: string, domain: string, modality: 'speech' | 'braille'): Promise<Sre> {
   const engine = await load();
   const key = `${locale}|${domain}|${modality}`;
@@ -129,7 +132,13 @@ async function setup(locale: string, domain: string, modality: 'speech' | 'brail
     modality,
     ...(runtime() === 'page' ? { json: SPEECH_RULES_URL } : {}),
   });
-  await engine.engineReady();
+  // The engine's promise never settles when a rules file failed and it
+  // then trips over the missing maps: past the limit, no speech.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    engine.engineReady(),
+    new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`the speech engine did not get ready for "${locale}"`)), SETUP_TIMEOUT_MS); }),
+  ]).finally(() => clearTimeout(timer));
   if (speechRulesFailed(locale)) throw new Error(`the speech rules for "${locale}" did not load`);
   current = key;
   return engine;

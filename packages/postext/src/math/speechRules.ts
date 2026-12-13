@@ -17,6 +17,27 @@ export const sreFeature = (): Feature | undefined => (globalThis as { SREfeature
 
 const failed = new Set<string>();
 
+/** How long one request for the rules of a language may take, the first
+ *  time and the second: a request that never answers (a worker's first one
+ *  can go unanswered under a test harness's interception) must not hold
+ *  the layout, and the second request comes back. */
+const RULES_TIMEOUTS_MS = [8_000, 20_000];
+
+async function fetchRules(url: string): Promise<string> {
+  let last: unknown;
+  for (const ms of RULES_TIMEOUTS_MS) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(ms) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } catch (err) {
+      last = err;
+      if (!(err instanceof Error) || err.name !== 'TimeoutError') break;
+    }
+  }
+  throw last;
+}
+
 /** Whether the rules of `locale` failed to load ({@link fetchSpeechRules}):
  *  the engine then reads in its default language, so its speech is not
  *  taken. */
@@ -34,9 +55,7 @@ export function fetchSpeechRules(): void {
     ...g.SREfeature,
     custom: async (locale) => {
       try {
-        const res = await fetch(`${sreFeature()?.json ?? SPEECH_RULES_URL}/${locale}.json`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
+        const text = await fetchRules(`${sreFeature()?.json ?? SPEECH_RULES_URL}/${locale}.json`);
         failed.delete(locale);
         return text;
       } catch (err) {

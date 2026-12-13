@@ -319,9 +319,12 @@ export function interceptor(opts: InterceptorOptions): (request: HTTPRequest) =>
         await request.respond({ status: 200, headers: CORS, contentType: contentType(file), body: fs.readFileSync(file) });
         return;
       }
-      // A dedicated worker's requests have no frame, and answering them from
-      // the cache stalls the worker's module graph: they go to the network.
-      if (request.method() !== "GET" || request.frame() === null) {
+      // A dedicated worker's requests have no frame, and answering its
+      // scripts from the cache stalls the worker's module graph: they go to
+      // the network. Its fetches (the speech engine's rules, #1979) never
+      // come back when passed on, so they are answered like the page's.
+      const workerData = request.frame() === null && (request.resourceType() === "fetch" || request.resourceType() === "xhr");
+      if (request.method() !== "GET" || (request.frame() === null && !workerData)) {
         await request.continue();
         return;
       }
