@@ -10,6 +10,7 @@ import { Looks } from './looks.js';
 import { Reporter } from './report.js';
 import type { IdmlImportOptions } from './types.js';
 import { Palette } from './values.js';
+import { ImportedConditions } from './fidelity/conditions.js';
 
 export interface Resolved {
   layout: 'auto' | 'pages' | 'flow';
@@ -18,6 +19,8 @@ export interface Resolved {
   pasteboard: boolean;
   nonPrinting: boolean;
   allConditions: boolean;
+  /** Conditional text set as `:when` / `:::when` (#1985). */
+  whenConditions: boolean;
   rejectChanges: boolean;
   masterItems: boolean;
 }
@@ -50,6 +53,8 @@ export class Context {
   /** Characters set per language tag. */
   readonly languages = new Map<string, number>();
   private readonly hiddenConditions: Set<string>;
+  /** The document's conditions and text variables as the book's (#1985). */
+  readonly conds: ImportedConditions;
   private noteSeq = 0;
   counts = { stories: 0, paragraphs: 0, characters: 0, pictures: 0, tables: 0, footnotes: 0, hyperlinks: 0, indexMarks: 0 };
   /** The word a typed caption label used, by kind of resource. */
@@ -85,10 +90,12 @@ export class Context {
       pasteboard: options.pasteboard === 'include',
       nonPrinting: options.nonPrinting === 'include',
       allConditions: options.conditions === 'all',
+      whenConditions: options.conditions === undefined || options.conditions === 'when',
       rejectChanges: options.trackedChanges === 'reject',
       masterItems: options.masterItems !== false,
     };
     this.order = readingOrder(doc);
+    this.conds = new ImportedConditions(doc);
     this.hiddenConditions = new Set([...doc.conditions.values()].filter((c) => !c.visible).map((c) => c.self));
     for (const h of doc.hyperlinks) if (h.source && !this.linkBySource.has(h.source)) this.linkBySource.set(h.source, h);
     // Every destination a link names gets an anchor; the others print
@@ -138,6 +145,10 @@ export class Context {
       if (drop) return false;
     }
     const off = run.hidden || run.conditions.some((c) => this.hiddenConditions.has(c));
+    if (this.opt.whenConditions && run.conditions.length) {
+      this.rep.add('conditionalText', 'info', 'Conditional text is set as :when and :::when, its conditions as axes of the book\'s versions and its condition sets as variants', sample());
+      return true;
+    }
     if (run.conditions.length || run.hidden) {
       if (off && !this.opt.allConditions) {
         this.rep.add('hiddenConditionalText', 'info', 'Text under a condition that is switched off is left out', sample());
@@ -152,7 +163,7 @@ export class Context {
   runPrinted(run: IdmlRun): boolean {
     if (run.change && (this.opt.rejectChanges ? run.change === 'inserted' || run.change === 'moved' : run.change === 'deleted')) return false;
     const off = run.hidden || run.conditions.some((c) => this.hiddenConditions.has(c));
-    return !off || this.opt.allConditions;
+    return !off || this.opt.allConditions || (this.opt.whenConditions && run.conditions.length > 0);
   }
 
   /** A mark style that only colours its text. */

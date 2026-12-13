@@ -8,7 +8,7 @@ import { cellsOf } from '../paint/wordPieces.js';
 import { sideMarkerHtml, lineMarksHtml, warichuHtml, rubyHtml, kuntenHtml } from './htmlAnnotations.js';
 import { leaderHtml, renderSwatchSegment, renderChip } from './lines.js';
 import { type HtmlPaint, ownShaping } from './render.js';
-import { lineEndHtml, linkRuns, wordSegmentsOf, pickSegmentColor, renderWordTextSegment, segmentHref, copyTextHtml, renderMathSegmentSvg, scoreSegmentSvg, renderRefRuns, refLinks, refKey, renderTextSegment, rubyRuns, struckHtml } from './segmentText.js';
+import { lineEndHtml, glossLinkRuns, wordSegmentsOf, pickSegmentColor, renderWordTextSegment, segmentHref, copyTextHtml, renderMathSegmentSvg, scoreSegmentSvg, renderRefRuns, refLinks, refKey, renderTextSegment, rubyRuns, struckHtml } from './segmentText.js';
 import { type TextDirection, dirAttr, pickSegmentFont, quoteFontString, ligaturesDecl, segmentBox, lineCjkDecl, segmentCjk, PLAIN_BOX } from './styles.js';
 import { wordsHtml } from './textRuns.js';
 import { lineLinkUnderlinesHtml } from './linkPaint.js';
@@ -88,7 +88,7 @@ export function renderSegments(
   const leadingGap = origin + (useJustify ? 0 : align === 'center' ? slack / 2 : align === 'right' ? slack : 0);
 
   const parts: string[] = [];
-  const links = linkRuns();
+  const links = glossLinkRuns();
   let x = leadingGap;
   // The pieces of a word the layout measured whole are one box (#770).
   const set = wordSegmentsOf(line, tracking, (seg) => pickSegmentFont(seg, block));
@@ -112,7 +112,7 @@ export function renderSegments(
     if (at) x = at[i]!;
     if (seg.kind === 'space') {
       // The space as text, for copying (#403).
-      parts.push(links.space(segs[i + 1] && segmentHref(segs[i + 1]!)));
+      parts.push(links.space(segs[i + 1], segs[i + 1] && segmentHref(segs[i + 1]!)));
       parts.push(copyTextHtml(seg.text, x, useJustify ? justifiedSpaceWidth - seg.width : 0));
       x += useJustify ? justifiedSpaceWidth : seg.width;
       continue;
@@ -124,7 +124,7 @@ export function renderSegments(
       x += seg.width;
       continue;
     }
-    parts.push(links.at(segmentHref(seg)));
+    parts.push(links.at(seg, segmentHref(seg)));
     if (seg.kind === 'math') {
       parts.push(renderMathSegmentSvg(seg, x, line, block));
       x += seg.width;
@@ -243,7 +243,7 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
   const leadingGap = block.textAlign === 'center' ? slack / 2 : block.textAlign === 'right' ? slack : 0;
 
   const parts: string[] = [];
-  const links = linkRuns();
+  const links = glossLinkRuns();
   let x = leadingGap;
   const segs = line.segments;
   const lineDecl = lineCjkDecl(line);
@@ -272,7 +272,7 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
       // The space as text, for copying (#403): a Han–Latin gap only where
       // the author typed one (its `text`).
       const gap = useJustify && !seg.autospace ? justifiedSpaceWidth : seg.width;
-      parts.push(links.space(segs[i + 1] && segmentHref(segs[i + 1]!)));
+      parts.push(links.space(segs[i + 1], segs[i + 1] && segmentHref(segs[i + 1]!)));
       parts.push(copyTextHtml(seg.text, x, gap - seg.width));
       x += gap;
       continue;
@@ -284,7 +284,7 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
       x += seg.width;
       continue;
     }
-    parts.push(links.at(segmentHref(seg)));
+    parts.push(links.at(seg, segmentHref(seg)));
     if (seg.kind === 'math') {
       parts.push(renderMathSegmentSvg(seg, x, line, block));
       x += seg.width;

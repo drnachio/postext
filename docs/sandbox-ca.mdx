@@ -33,6 +33,7 @@ A la vora esquerra hi trobaràs una franja vertical amb un botó per a cada taul
 - **Capítols** (icona `BookOpen`): l'estructura del llibre obert i els seus capítols
 - **Text** (icona `FileCode`): l'editor per escriure i revisar el text del capítol actiu
 - **Recursos** (icona `FolderOpen`): imatges, dibuixos SVG, taules i vídeos del llibre
+- **Glossari** (icona `BookA`): termes, abreviatures i símbols que el llibre defineix en blocs `:::terms`, i on els fa servir el text (vegeu [Tauler de glossari](#tauler-de-glossari))
 - **Fonts** (icona `Type`): els tipus de lletra actius i els teus propis fitxers de font
 - **Disseny** (icona `Settings2`): paràmetres de pàgina, tipografia, encapçalaments, figures, requadres i exportació
 - **Coberta** (icona `BookMarked`): les edicions impreses del llibre, el plec de coberta amb llom, el disseny i els textos (vegeu [Cobertes per a impremta](/ca/docs/print-covers#al-sandbox))
@@ -311,6 +312,17 @@ També pots arrossegar i deixar anar fitxers directament sobre el tauler, inclos
 
 Totes les operacions passen per les funcions pures exportades pel nucli (`addRow`, `addColumn`, `removeRow`, `removeColumn`, `mergeCells`, `unmergeCell`, `setCellContent`, `setAlignment` i `parseTSV`), garantint un comportament idèntic dins i fora del Sandbox.
 
+#### Tauler de glossari
+
+Llista cada entrada que els capítols defineixen en blocs `:::terms` (vegeu [Glossaris i abreviatures](/ca/docs/document-format-glossary)): les seves formes, el tipus, la definició, el capítol que la defineix i quantes vegades la cita el text. Si premeu una fila en veieu els usos per capítol; cada botó obre el tauler Text en el primer ús d'aquell capítol. Un cercador filtra per id, formes i definició, i damunt la llista apareixen els ids que el text fa servir sense entrada.
+
+- **Nova entrada** i **Edita** obren un formulari amb l'id, el tipus (*Terme*, *Abreviatura*, *Símbol*), les formes que imprimeix aquest tipus, la definició, les remissions, la clau d'ordenació, la llista i si l'entrada entra a la comprovació de paraules escrites sense `:gls`. Una entrada nova va a l'últim bloc `:::terms` del capítol triat, escrita com les que ja hi ha, o a un bloc nou al final d'un capítol que no en té. En desar només es reescriuen les línies d'aquella entrada: els comentaris, les cometes i les altres entrades no canvien ni un byte. Un id canviat reanomena els seus usos a tots els capítols.
+- **Insereix** (la fletxa de cada fila) escriu un ús al cursor del tauler Text: `:gls`, `:Gls`, `:glspl`, `:Glspl` i, per a una abreviatura, la forma curta, llarga o completa. Sobre una selecció, les paraules seleccionades passen a ser les paraules pròpies de l'ús (`:gls[paraules]{id}`).
+- **Elimina** treu l'entrada del seu bloc; els seus usos es queden al text i se n'avisa.
+- **Importa** llegeix un fitxer CSV la primera fila del qual anomena les columnes (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… o *definition*, *abbreviation*, *expansion*) o un fitxer LaTeX de `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, amb el LaTeX convertit en Markdown en línia). Abans de canviar res, una previsualització diu què passa amb cada entrada: s'afegeix, es deixa fora o, si trieu **Substitueix-los**, substitueix l'entrada del llibre amb el mateix id.
+
+Cada canvi és un pas de l'historial de desfer. Els agents fan el mateix amb `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/ca/docs/webmcp)). Des de postext 1.137.
+
 #### Tauler de fonts
 
 Mostra totes les famílies tipogràfiques del llibre i et permet pujar fitxers de font propis al costat del catàleg de Google Fonts:
@@ -330,7 +342,7 @@ Mostra totes les famílies tipogràfiques del llibre i et permet pujar fitxers d
 
 Per sota de 768 px d'amplada, el Sandbox adapta la disposició a la pantalla tàctil:
 
-- **Taulers.** La barra d'activitats baixa al peu de la pantalla, començant pel botó **Vista** seguit dels taulers en el mateix ordre (en dues files de quatre per sota de 352 px). Obrir un tauler superposa la seva vista damunt la previsualització, que resta congelada a sota i fora de l'ordre de tabulació perquè en tancar el tauler tornis exactament a la mateixa pàgina.
+- **Taulers.** La barra d'activitats baixa al peu de la pantalla, començant pel botó **Vista** seguit dels taulers en el mateix ordre (en dues files de cinc per sota de 440 px). Obrir un tauler superposa la seva vista damunt la previsualització, que resta congelada a sota i fora de l'ordre de tabulació perquè en tancar el tauler tornis exactament a la mateixa pàgina.
 - **Barra superior.** Les pestanyes de previsualització, el selector d'abast (o tipus de maquetació a EPUB i SCORM) i els controls de l'amfitrió (botons grans, tema, idioma) comparteixen la barra superior. Per sota de 640 px es desdobla en dues files: logotip, abast i controls a dalt, i les pestanyes a tota amplada a sota (a 320 px n'hi caben cinc).
 - **Barres d'eines.** Les barres flotants s'acoblen al peu de la previsualització (saltant a dues files si cal), mentre la barra d'edició del Canvas queda fixa a la part superior.
 - **Folio.** La pestanya Folio no es mostra en pantalles mòbils (consulta [Pestanya Folio](/ca/docs/sandbox-previews#pestanya-folio)).

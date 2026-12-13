@@ -1,7 +1,7 @@
 // Runs of text with their marks, written as Postext inline Markdown.
 //
-// The marks nest in one fixed order, outermost first: character style
-// (`:span`, #1555), colour, bold, italic, small capitals, underline,
+// The marks nest in one fixed order, outermost first: a condition
+// (`:when[…]{…}`, #1985), character style (`:span`, #1555), colour, bold, italic, small capitals, underline,
 // strikethrough, script, direction, link. Postext reads italic inside bold and not the other way round, so
 // bold is always the outer one. Spaces at the edges of a marked stretch
 // move outside its markers (`**word** next`, never `**word **next`).
@@ -25,6 +25,8 @@ export interface Seg {
   span?: string;
   /** Id of a mark style. */
   mark?: string;
+  /** The condition the text is shown under (`:when[…]{…}`, #1985). */
+  when?: string;
   b?: boolean;
   i?: boolean;
   sc?: boolean;
@@ -38,9 +40,9 @@ export interface Seg {
   dots?: string;
 }
 
-type Layer = 'span' | 'mark' | 'b' | 'i' | 'sc' | 'u' | 's' | 'script' | 'dir' | 'href';
-const LAYERS: Layer[] = ['span', 'mark', 'b', 'i', 'sc', 'u', 's', 'script', 'dir', 'href'];
-const BRACKETED = new Set<Layer>(['span', 'mark', 'sc', 'u', 'dir']);
+type Layer = 'when' | 'span' | 'mark' | 'b' | 'i' | 'sc' | 'u' | 's' | 'script' | 'dir' | 'href';
+const LAYERS: Layer[] = ['when', 'span', 'mark', 'b', 'i', 'sc', 'u', 's', 'script', 'dir', 'href'];
+const BRACKETED = new Set<Layer>(['when', 'span', 'mark', 'sc', 'u', 'dir']);
 
 const flagsEqual = (a: Seg, b: Seg): boolean => LAYERS.every((k) => (a[k] || undefined) === (b[k] || undefined)) && !a.ruby && !b.ruby && !a.tcy && !b.tcy && !a.dots && !b.dots;
 
@@ -156,6 +158,8 @@ function leaf(segs: Seg[], st: State): string {
 
 function wrap(layer: Layer, value: unknown, body: string): string {
   switch (layer) {
+    case 'when':
+      return `:when[${body}]{${String(value)}}`;
     case 'href':
       return `[${body}](${linkDestination(String(value))})`;
     case 'span':

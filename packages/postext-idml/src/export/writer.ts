@@ -10,6 +10,7 @@ import type { CharacterStyleDef, ParagraphStyleDef, Swatch } from './parts.js';
 import type { StyleSurvey } from './styles.js';
 import type { InkDef, InkPlan } from './inks.js';
 import type { FontNames } from './sfnt.js';
+import type { ConditionPlan } from './conditions.js';
 
 import type { IdmlWarning } from '../model/document.js';
 
@@ -68,6 +69,13 @@ export interface IdmlOptions {
    *  first). With it a face is named as the file names it, which is how
    *  InDesign finds it, and the files come back in `fonts`. */
   fontFile?: (family: string, weight: number, italic: boolean) => Uint8Array | undefined;
+  /** The Markdown of each document, as laid out (`docs[i]`'s chapter
+   *  file, front matter included). With it, the book's variables become
+   *  InDesign text variables, and a book laid out with every version's text
+   *  (`conditions.review: 'plain'`, see `idmlLayoutConfig`) has its
+   *  conditional text marked with InDesign conditions, one condition set
+   *  per declared variant (#1985). */
+  sources?: readonly (string | undefined)[];
   onWarning?: (w: IdmlWarning) => void;
 }
 
@@ -146,6 +154,8 @@ export interface Writer {
   chapterTitles?: Set<string>;
   media: Map<string, { path: string; bytes: Uint8Array }>;
   opts: IdmlOptions;
+  /** The book's conditions and variables (`conditions.ts`, #1985). */
+  cond?: ConditionPlan;
   warn: (code: string, message: string) => void;
 }
 

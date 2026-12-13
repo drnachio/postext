@@ -82,6 +82,8 @@ export function normalizeEntry(id: string, raw: unknown): GlossaryEntry | undefi
   if (see?.length) entry.see = see;
   const seeAlso = asList(src.seeAlso ?? src['see-also']);
   if (seeAlso?.length) entry.seeAlso = seeAlso;
+  // Out of the unmarked-use check (#1991): `check: false` (or `no`).
+  if (src.check === false || src.check === 'false' || src.check === 'no') entry.check = false;
   return entry;
 }
 

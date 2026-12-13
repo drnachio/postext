@@ -20,7 +20,7 @@ vi.mock('../storage/blobStore.js', () => ({
   getBlob: async (id: string) => (blobs.has(id) ? { bytes: blobs.get(id)!.buffer } : null),
 }));
 
-const { buildIdmlExport, dataUrlBytes, idmlFaces, idmlFileIds, idmlFileName, pickIdmlFace } = await import('./idmlExport.js');
+const { buildIdmlExport, dataUrlBytes, hasConditionAxes, idmlExportConfig, idmlFaces, idmlFileIds, idmlFileName, pickIdmlFace } = await import('./idmlExport.js');
 
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 const { readFileSync } = await import('node:fs');
@@ -86,6 +86,22 @@ describe('the Sandbox IDML export (#1491)', () => {
   });
 
   const story = (name: string, zip: Record<string, Uint8Array>) => Object.keys(zip).filter((p) => p.startsWith(name)).map((p) => strFromU8(zip[p]!)).join('');
+
+  // #1985: a book with versions goes to InDesign as conditional text.
+  it('writes every version as conditional text, or the active one', async () => {
+    const config: PostextConfig = { conditions: { axes: { audience: { values: ['student', 'teacher'] } } }, variables: { product: 'Lantern' } };
+    const markdown = '# One\n\nAbout :var{product}.\n\n:::when{teacher}\nTip for the teacher.\n:::\n';
+    expect(hasConditionAxes(config)).toBe(true);
+    expect(await idmlExportConfig({}, 'all')).toEqual({});
+    const laid = await idmlExportConfig(config, 'all');
+    expect(laid.conditions?.review).toBe('plain');
+    const all = unzipSync((await buildIdmlExport({ docs: [buildDocument({ markdown }, laid)], resources: [], config, sources: [markdown] })).bytes);
+    expect(story('Stories/', all)).toContain('AppliedConditions="Condition/audience:%20teacher"');
+    expect(story('Stories/', all)).toContain('ResultText="Lantern"');
+    const active = await idmlExportConfig(config, 'active');
+    const one = unzipSync((await buildIdmlExport({ docs: [buildDocument({ markdown }, active)], resources: [], config, sources: [markdown] })).bytes);
+    expect(story('Stories/', one)).not.toContain('Tip for the teacher');
+  });
 
   it('keeps the lines unless asked to leave them to InDesign, and pairs the pages as asked', async () => {
     const config: PostextConfig = {};

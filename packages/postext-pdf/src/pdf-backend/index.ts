@@ -27,6 +27,7 @@ import { StructTree } from './structure/tagging.js';
 import { StructureFlow } from './structure/structureFlow.js';
 import { metadataString, documentTitle, languageTag } from './renderToPdf/metadata.js';
 import { renderConformance, finishConformance } from './renderToPdf/conformance.js';
+import { withFlatTransparency, flatScopeOf, paperOf } from '../archive/flatten.js';
 import type { ArchiveSources } from '../archive/attachments.js';
 import { renderPage } from './renderToPdf/paintPage.js';
 import { type PdfWarning, fontFallbackWarning, fileIssueWarning, missingGlyphWarning } from './renderToPdf/warnings.js';
@@ -226,6 +227,8 @@ export async function renderToPdf(
     pdfDoc.setModificationDate(date);
   }
 
+  // The title the front matter gives (a PDF/UA-2 file also tags the
+  // heading that reads it as `Title`).
   const metaTitle = metadataString(first.metadata?.title);
   const metaAuthor = metadataString(first.metadata?.author);
   if (metaTitle) pdfDoc.setTitle(metaTitle);
@@ -272,21 +275,26 @@ export async function renderToPdf(
   // `pdfGeneration`, else the default.
   const settings = pdfSettings(options, first);
   const printConfig: ResolvedPrintConfig = options.print ? resolvePrintConfig(options.print) : first.config.print ?? resolvePrintConfig();
-  const printMode = await printColorMode(printConfig, settings.colorSpace, options, warn, docs);
+  // PDF/A and PDF/UA (#1962): a level `a` or PDF/UA tags the file.
+  const conformance = renderConformance(options, first, printConfig, warn);
+  // PDF/A-1 (#1994) is PDF 1.4: no transparency, no optional content.
+  // Flattened unless `archive.onConflict` is `'error'`, where the finished
+  // file is checked and the render refused.
+  const part1 = conformance.targets.pdfa?.part === 1;
+  const flatten = part1 && conformance.onConflict === 'fix';
+  const printMode = await printColorMode(printConfig, settings.colorSpace, options, warn, docs, flatten);
   const colorSpace: ColorMode = printMode ?? settings.colorSpace;
   const pdfx = printMode && printMode.standard !== 'none' ? printMode.standard : undefined;
   let pageNegative = options.pageNegative ?? false;
-  if (pageNegative && pdfx === 'pdfx1a') {
+  if (pageNegative && (pdfx === 'pdfx1a' || part1)) {
     pageNegative = false;
-    warn({ kind: 'pageNegativeIgnored', message: 'postext-pdf: PDF/X-1a has no blend modes, so the page negative was left out' });
+    warn({ kind: 'pageNegativeIgnored', message: `postext-pdf: ${part1 ? 'PDF/A-1' : 'PDF/X-1a'} has no blend modes, so the page negative was left out` });
   }
 
   // A screen render paints no varnish (#1563): its colours are set fully
   // transparent.
   const varnish = printMode ? undefined : screenVarnishHexes(docs.flatMap((d) => [d.config, d.printColors]), printConfig.inks);
 
-  // PDF/A and PDF/UA (#1962): a level `a` or PDF/UA tags the file.
-  const conformance = renderConformance(options, first, printConfig, warn);
   // Accessible output: the structure tree the pages tag their content into.
   const tree = settings.accessible || conformance.tagged
     ? new StructTree(pdfDoc, {
@@ -295,6 +303,9 @@ export async function renderToPdf(
         lang: languageTag(first.config),
         producer: 'postext-pdf',
         creatorTool: 'postext',
+        // PDF/UA-2 (#1995): PDF 2.0 tagging; the formulas' MathML goes in
+        // as associated files unless PDF/A-4 (no attachments) is declared.
+        ...(conformance.targets.pdfua2 ? { pdf2: true, mathml: conformance.targets.pdfa?.id !== 'pdfa-4' } : {}),
         // Vertical text: the document's layout reads top to bottom, lines
         // right to left (`WritingMode /TbRl`, inherited by every element).
         ...(first.config.layout.writingMode === 'vertical-rl' ? { writingMode: 'TbRl' as const } : {}),
@@ -316,6 +327,7 @@ export async function renderToPdf(
   // Contents links carry book-absolute page indices; the registry maps them
   // onto the PDF's pages from the first document's offset.
   const linkRegistry = new LinkRegistry(first.pageIndexOffset ?? 0);
+  if (tree) linkRegistry.tree = tree;
   // Form fields (#1445): interactive in a screen PDF; a print standard
   // allows none, there the values are painted as text.
   const forms = pdfx ? undefined : new FormFieldRegistry();
@@ -324,7 +336,9 @@ export async function renderToPdf(
   const formOptions = formOptionsOf<PdfFormOptions>(options.forms, first.config.pdfGeneration?.forms);
   const fieldNumbers = formNumberStyle(formOptions, documentLanguageOf(first.config));
   // The die line (#1566), on its own plate after each page's crop marks.
-  const dieLines = new DieLineWriter(pdfDoc, printConfig.dieLine, { optionalContent: pdfx !== 'pdfx1a', tagged: !!tree });
+  const dieLines = new DieLineWriter(pdfDoc, printConfig.dieLine, { optionalContent: pdfx !== 'pdfx1a' && !part1, tagged: !!tree });
+  // The translucent colours PDF/A-1 set over the paper (#1994).
+  const flattened = new Set<string>();
   let rendered = 0;
   // Placeholders are reported once per image for the whole file.
   const onWarning = options.onWarning;
@@ -337,7 +351,7 @@ export async function renderToPdf(
       linkRegistry,
       ...(forms ? { forms } : {}),
       fieldNumbers,
-      structure: tree ? new StructureFlow(tree) : undefined,
+      structure: tree ? new StructureFlow(tree, tree.pdf2 ? { endnotes: doc.config.footnotes?.placement === 'chapterEnd', ...(metaTitle?.trim() ? { title: metaTitle } : {}) } : {}) : undefined,
     };
     linkRegistry.documentIndex = documentIndex;
     for (const page of doc.pages) {
@@ -348,7 +362,8 @@ export async function renderToPdf(
             onWarning({ kind: 'missingImage', fileId, ...(resourceId !== undefined ? { resourceId } : {}), pageIndex: page.index, documentIndex });
           }
         : undefined;
-      withScreenVarnish(varnish, () => renderPage(pdfDoc, page, doc, fontCache, pageNegative, colorSpace, resourceCtx, tree, onMissingImage, options.characterGrid ?? false, settings.baselineGrid));
+      withFlatTransparency(flatten && !printMode ? flatScopeOf(page, doc, flattened) : undefined, () =>
+        withScreenVarnish(varnish, () => renderPage(pdfDoc, page, doc, fontCache, pageNegative, colorSpace, resourceCtx, tree, onMissingImage, options.characterGrid ?? false, settings.baselineGrid)));
       const pdfPage = pdfDoc.getPage(pdfDoc.getPageCount() - 1);
       // Black handling over the page's operators (overprint, rich black).
       if (printMode) runPagePrintPass(pdfPage, printMode);
@@ -370,7 +385,7 @@ export async function renderToPdf(
   }
 
   if (settings.outlines) {
-    addOutlines(pdfDoc, docs);
+    addOutlines(pdfDoc, docs, tree);
   }
 
   addPageLabels(pdfDoc, docs);
@@ -429,11 +444,15 @@ export async function renderToPdf(
     }, !printMode.convertImages);
   }
 
-  const header = finishConformance(pdfDoc, conformance, { docs, tagged: !!tree, ...(date ? { date } : {}), pages: totalPages, ...(printMode ? { printMode } : {}), ...(pdfx ? { pdfx } : {}), ...(options.archiveSources ? { archiveSources: options.archiveSources } : {}), warn });
+  // PDF/A-1's last pass reads the pictures and fonts as written.
+  if (part1) await pdfDoc.flush();
+  const header = finishConformance(pdfDoc, conformance, { docs, tagged: !!tree, flattened: flattened.size, paper: paperOf(first.config.page.backgroundColor.hex), ...(date ? { date } : {}), pages: totalPages, ...(printMode ? { printMode } : {}), ...(pdfx ? { pdfx } : {}), ...(options.archiveSources ? { archiveSources: options.archiveSources } : {}), warn });
 
   options.onProgress?.({ phase: 'save', pages: rendered, totalPages });
-  // PDF/X-1a is PDF 1.4: no object or cross-reference streams.
-  const bytes = await pdfDoc.save(pdfx === 'pdfx1a' ? { useObjectStreams: false } : {});
+  // PDF/X-1a and PDF/A-1 are PDF 1.4: no object or cross-reference
+  // streams. A PDF/X-4 file keeps its 1.6 header (PDF/A-1 asks only for
+  // what 1.4 has).
+  const bytes = await pdfDoc.save(pdfx === 'pdfx1a' || part1 ? { useObjectStreams: false } : {});
   if (pdfx) setHeaderVersion(bytes, pdfx === 'pdfx1a' ? '1.4' : '1.6');
   else if (header) setHeaderVersion(bytes, header);
   return bytes;
@@ -475,6 +494,7 @@ async function printColorMode(
   options: Pick<RenderToPdfOptions, 'outputProfile' | 'profileBaseUrl' | 'resourceBytes'>,
   warn: (w: PdfWarning) => void,
   docs: readonly VDTDocument[],
+  flatten: boolean,
 ): Promise<PrintColorMode | undefined> {
   const pdfx = config.standard !== 'none';
   if (!pdfx && colorSpace !== 'cmyk') return undefined;
@@ -502,7 +522,7 @@ async function printColorMode(
     }
     // Special inks (#1563): a white ink and a varnish overprint unless
     // told otherwise.
-    return createPrintColorMode(profile, config, condition, authored, withInkFinishes(spots, finishes, config.inks), overprints, assignedRgbProfile(config, options, warn));
+    return createPrintColorMode(profile, config, condition, authored, withInkFinishes(spots, finishes, config.inks), overprints, assignedRgbProfile(config, options, warn), flatten);
   } catch (err) {
     const reason = (err as Error).message;
     if (pdfx) throw new Error(`postext-pdf: cannot write PDF/X without its output profile (${reason})`);

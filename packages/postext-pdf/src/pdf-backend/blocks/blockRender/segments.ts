@@ -1,7 +1,7 @@
 // The segments of a line: maths, composed text, shaped and Japanese
 // segments, and renderSegments painting them in order
 // (#1276: split out of blockRender.ts).
-import { formulaAlt } from '../../structure/formulaAlt.js';
+import { formulaAttrs } from '../../structure/formulaAlt.js';
 import { type Color, pushGraphicsState, popGraphicsState, type PDFFont } from 'pdf-lib';
 import { type MathRender, type VDTLineSegment, segmentOrientation, type VDTLine, type VDTBlock, leaderRuleGeometry, isJapaneseLanguage } from 'postext';
 import { parseFontString } from '../../../fontString.js';
@@ -11,6 +11,7 @@ import { paintChip } from '../chip.js';
 import { renderScoreSegment } from '../scoreRender.js';
 import { pickSegmentFont, pickSegmentColor } from '../../text/fontHelpers.js';
 import { LinkRegistry, RefRun, UriRuns, refTarget } from '../../structure/links.js';
+import { GlossTags } from '../../structure/glossTags.js';
 import { type StructElem, tagContent, tagArtifact } from '../../structure/tagging.js';
 import { paintRuby, paintKunten, paintWarichu, paintSideMarker } from '../../text/annotations.js';
 import { linkFillHex } from '../../text/linkStyle.js';
@@ -209,6 +210,8 @@ export function renderSegments(
   let capPrefix = capLead?.prefix;
   let capRest = capLead?.rest ?? 0;
   const uris = new UriRuns(ctx, line, linkRegistry, elem);
+  // Abbreviations read as their expansion, headwords as labels (#1988).
+  const gloss = new GlossTags(elem);
   const repeatedAt = repeatedHyphenSegment(line, segments);
   const composed = line.cjkComposed === true || ctx.vertical !== undefined;
   const directed = isDirected(line);
@@ -248,15 +251,21 @@ export function renderSegments(
     };
     beginActualTextSpan(ctx, actualLine, lineState);
   }
+  // PDF/UA-2 (#1995): the number a note opens with is the `Lbl` of its
+  // `FENote`.
+  const noteLabelAt = elem?.type === 'FENote' && line === block.lines[0] && !/-cont-\d+$/.test(block.id)
+    ? segments.findIndex((s) => s.kind === 'text')
+    : -1;
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
     if (xs) x = xs[i]!;
-    const textElem = langs ? textElemOf(i) : elem;
+    const textElem = i === noteLabelAt ? elem!.child('Lbl') : langs ? textElemOf(i) : elem;
     if (seg.kind === 'space') {
       // A space inside a reference label (#702) is read in its `Link`.
+      const inGloss = gloss.space(segments[i + 1]);
       const inLink = uris.space(seg.text) ?? refRun.space(seg);
       if (ctx.tags && seg.text) {
-        tagContent(ctx, inLink ?? textElem);
+        tagContent(ctx, inGloss ?? inLink ?? textElem);
         // The gap of a poem's bayt holds the tab of its plain text (#378),
         // which no face draws: it reads as a space.
         drawTextPx(ctx, seg.text.replace(/\t/g, ' '), x, baseline, blockFont, blockSize, blockColor);
@@ -285,7 +294,7 @@ export function renderSegments(
     if (seg.kind !== 'text' || seg.chip) uris.other();
     if (seg.kind === 'math') {
       if (elem) {
-        const formula = elem.type === 'Formula' ? elem : elem.child('Formula', { alt: formulaAlt(seg.mathRender?.tex ?? '', false) });
+        const formula = elem.type === 'Formula' ? elem : elem.child('Formula', formulaAttrs(seg.mathRender?.tex ?? '', false, elem.tree));
         tagContent(ctx, formula);
       }
       renderMathSegment(ctx, seg, x, baseline, blockColor);
@@ -344,6 +353,8 @@ export function renderSegments(
     // before its segment, which takes no advance.
     const side = seg.sideMarker?.runs[0];
     const link = side ? refRun.enter(seg, x + side.dx, textElem, target, -side.dx) : refRun.enter(seg, x, textElem, target, seg.width);
+    // PDF/UA-2 (#1995): a marker and its note refer to each other.
+    if (link && seg.footnoteId !== undefined && target) link.tree.cite(target, link);
     // A page number of the index links to its page.
     const pageElem = seg.pageLink !== undefined && elem && !link ? elem.child('Link') : undefined;
     // A ruby base is the `RB` of a `Ruby` whose `RT` holds its reading (#194).
@@ -360,7 +371,7 @@ export function renderSegments(
       capPrefix = undefined;
       capHolder = capLead?.elem;
     }
-    tagContent(ctx, rubyElem ? rubyElem.child('RB') : capHolder ?? holder);
+    tagContent(ctx, rubyElem ? rubyElem.child('RB') : capHolder ?? gloss.word(seg, holder));
     // On a line with directions each segment is one run: HarfBuzz shapes a
     // right-to-left one (and any complex text), and a word set in several
     // styles. The kashidas justification inserted are painted, not read.

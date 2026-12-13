@@ -169,7 +169,9 @@ function renderBlockUpright(
   if (block.footnoteNote !== undefined && linkRegistry) {
     // The top left of the note's box on the sheet.
     const [left, , , top] = rectOfBlock(ctx, block);
-    linkRegistry.addDestination(footnoteDestination(linkRegistry, block.footnoteNote), ctx.page, left, top);
+    const key = footnoteDestination(linkRegistry, block.footnoteNote);
+    linkRegistry.addDestination(key, ctx.page, left, top);
+    if (blockElem) blockElem.tree.note(key, blockElem);
   }
   // Justify against the block's own measure (see the canvas backend): blocks
   // inside callouts are narrower than their column.

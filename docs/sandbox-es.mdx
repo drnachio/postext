@@ -35,6 +35,7 @@ En el extremo izquierdo encontrarás una franja estrecha con un botón para cada
 - **Capítulos** (icono `BookOpen`): muestra la estructura del libro abierto y permite organizar sus capítulos.
 - **Texto** (icono `FileCode`): el editor donde escribes y corriges el contenido del capítulo activo.
 - **Recursos** (icono `FolderOpen`): reúne las imágenes, dibujos SVG, tablas y vídeos que utiliza el libro.
+- **Glosario** (icono `BookA`): términos, abreviaturas y símbolos que el libro define en bloques `:::terms`, y dónde los usa el texto (véase [Panel de glosario](#panel-de-glosario)).
 - **Fuentes** (icono `Type`): consulta las tipografías activas del libro y sube tus propios archivos de fuente.
 - **Diseño** (icono `Settings2`): concentra todos los ajustes de página, tipografía, títulos, figuras, recuadros y exportación.
 - **Cubierta** (icono `BookMarked`): prepara las versiones impresas del libro, el pliego completo de cubierta con su lomo, su diseño y sus textos (véase [Cubiertas para imprenta](/es/docs/print-covers#en-el-sandbox)).
@@ -319,6 +320,17 @@ También puedes arrastrar archivos directamente desde tu equipo sobre el panel, 
 
 Todas las operaciones de tabla utilizan las funciones puras exportadas por el núcleo de Postext (`addRow`, `addColumn`, `removeRow`, `removeColumn`, `mergeCells`, `unmergeCell`, `setCellContent`, `setAlignment` y `parseTSV`), garantizando el mismo comportamiento dentro y fuera del Sandbox.
 
+#### Panel de glosario
+
+Lista cada entrada que los capítulos definen en bloques `:::terms` (véase [Glosarios y abreviaturas](/es/docs/document-format-glossary)): sus formas, su tipo, su definición, el capítulo que la define y cuántas veces la cita el texto. Al pulsar una fila se ven sus usos por capítulo; cada botón abre el panel Texto en el primer uso de ese capítulo. Un buscador filtra por id, formas y definición, y sobre la lista aparecen los ids que el texto usa sin entrada.
+
+- **Nueva entrada** y **Editar** abren un formulario con el id, el tipo (*Término*, *Abreviatura*, *Símbolo*), las formas que imprime ese tipo, la definición, las remisiones, la clave de orden, la lista y si la entrada entra en la comprobación de palabras escritas sin `:gls`. Una entrada nueva va al último bloque `:::terms` del capítulo elegido, escrita como las que ya hay, o a un bloque nuevo al final de un capítulo que no lo tiene. Al guardar solo se reescriben las líneas de esa entrada: los comentarios, las comillas y las demás entradas no cambian ni un byte. Un id cambiado renombra sus usos en todos los capítulos.
+- **Insertar** (la flecha de cada fila) escribe un uso en el cursor del panel Texto: `:gls`, `:Gls`, `:glspl`, `:Glspl` y, para una abreviatura, su forma corta, larga o completa. Sobre una selección, las palabras seleccionadas pasan a ser las palabras propias del uso (`:gls[palabras]{id}`).
+- **Eliminar** saca la entrada de su bloque; sus usos se quedan en el texto y se avisan.
+- **Importar** lee un archivo CSV cuya primera fila nombra las columnas (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… o *definition*, *abbreviation*, *expansion*) o un archivo LaTeX de `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, con el LaTeX convertido en Markdown en línea). Antes de cambiar nada, una vista previa dice qué pasa con cada entrada: se añade, se deja fuera o, si elige **Reemplazarlos**, sustituye a la entrada del libro con el mismo id.
+
+Cada cambio es un paso del historial de deshacer. Los agentes hacen lo mismo con `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/es/docs/webmcp)). Desde postext 1.137.
+
 #### Panel de fuentes
 
 Muestra de un vistazo todas las familias tipográficas que utiliza el libro y te permite subir tus propios archivos junto al catálogo integrado de Google Fonts:
@@ -338,7 +350,7 @@ Muestra de un vistazo todas las familias tipográficas que utiliza el libro y te
 
 Cuando el ancho de pantalla baja de 768 px, el Sandbox reorganiza su interfaz para que siga siendo cómodo trabajar con una mano:
 
-- **Paneles.** La barra de actividades se traslada a la parte inferior de la ventana: empieza por un botón **Vista** seguido de los mismos paneles en el mismo orden (divididos en dos filas de cuatro por debajo de 352 px). Al abrir un panel, este ocupa el espacio sobre la vista previa; la vista previa permanece intacta debajo —fuera del orden de tabulación—, de modo que al cerrar el panel vuelves exactamente a la misma página.
+- **Paneles.** La barra de actividades se traslada a la parte inferior de la ventana: empieza por un botón **Vista** seguido de los mismos paneles en el mismo orden (divididos en dos filas de cinco por debajo de 440 px). Al abrir un panel, este ocupa el espacio sobre la vista previa; la vista previa permanece intacta debajo —fuera del orden de tabulación—, de modo que al cerrar el panel vuelves exactamente a la misma página.
 - **Barra superior.** Las pestañas de salida, el selector de alcance (o de maquetación en EPUB y SCORM) y los controles de la aplicación anfitriona (botones grandes, tema, idioma) comparten la barra sobre la vista previa. Por debajo de 640 px se despliega en dos filas —arriba logotipo, alcance y controles; abajo las pestañas a todo lo ancho—, cabiendo las cinco pestañas incluso a 320 px.
 - **Barras de herramientas.** Las barras flotantes de las vistas previas se acoplan al borde inferior y saltan a una segunda fila si lo necesitan. El carril de ediciones del Canvas se muestra como una franja fija en la parte superior de la vista previa.
 - **Folio.** No está disponible en pantallas de móvil por limitaciones de memoria gráfica (consulta [Pestaña Folio](/es/docs/sandbox-previews#pestaña-folio)).

@@ -68,6 +68,10 @@ const config: PostextConfig = {
       <td><code>output</code> 轴，由运行环境设定：默认为 <code>pdf</code>，HTML 阅读器中为 <code>html</code>，命令行中为该命令的输出格式，沙盒中为对应预览的输出。只有想把一种输出当作另一种来构建时，才需要自己设置。</td>
     </tr>
     <tr>
+      <td><code>conditions.review</code></td>
+      <td>同时审阅所有版本，供阅读的校样：保留每个分支和每个短语，并以其轴的颜色标出（见<a href="#审阅所有版本">审阅所有版本</a>）。默认 <code>false</code>。</td>
+    </tr>
+    <tr>
       <td><code>variables</code></td>
       <td>按名称列出的书籍变量。取值是 Markdown。形如 <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> 的取值跟随某一条轴。</td>
     </tr>
@@ -189,11 +193,57 @@ header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` 将一个已声明的变体设为当前版本，`--when AXIS=VALUE` 在其基础上设定一条轴，`--var NAME=VALUE` 设定一个变量。每条命令都会把 `output` 轴设为自己输出的格式，除非 `--when output=…` 另有指定。`check --all-variants` 按每个已声明的变体分别读取正文，并报告各自的警告。
 
+`pdf`、`html`、`epub`、`jats`、`bits` 和 `build` 接受 `--all-variants`（或 `--variants a,b`），一次运行写出所有版本，每个版本一个文件（`out/book.teacher-eu.pdf`），图书只读取一次，字体只解析一次；`diff --all-variants` 按版本逐一比较两次构建。自 postext 1.132 起。
+
+`postext html --switcher` 则把所有版本写进同一个 HTML 页面，每个版本单独排版，读者从窗口顶部的列表中选择一个。地址会记住所选版本（`book.html?version=teacher-eu`），切换版本时阅读位置保持不变（见[一个页面收录多个版本的书](/zh/docs/configuration-html-folio-epub#一个页面收录多个版本的书)）。在沙盒中，含有两个或更多变体的图书，其<strong>⋯</strong>菜单中有<strong>下载为包含所有版本的 HTML</strong>。自 postext 1.134 起。
+
 在[沙盒](/zh/docs/sandbox-previews)中，语言选择器旁的版本选择器可以切换所有预览的版本，“条件”和“变量”设置用于编辑轴、变体和取值。每个预览按各自的输出构建：画布和 PDF 用于印刷，HTML 阅读器对应 `html`，EPUB 对应 `epub`。
 
 在代码中，`resolveConditionsConfig(conditions, variables, locale)` 返回某个版本的取值和变量，`applyConditions(markdown, context)` 返回该版本读取的正文及其与源文本的对应关系，`conditionWarnings` 返回一段正文的警告。
+
+## 审阅所有版本
+
+编辑要一次读完书的所有版本，可以打开 `conditions.review`：
+
+```ts
+conditions: { /* axes, variants, active… */ review: true }
+```
+
+每个 `:::when` 和 `:::otherwise` 分支、每个带 `when` 属性的元素和每个 `:when[…]` 短语都会保留，无论当前版本是否印出它们，并以其条件所涉及的轴的颜色标出（`conditions.axes.*.color`；未设颜色的轴会分到一种颜色）：
+
+- 块、方框、单行元素或标题所辖的一节，侧边加一条竖线，上方加一个写明条件的标签（`audience: Teacher's edition`，使用轴和取值的标签；`:::otherwise` 写作 `not …`）；
+- 短语前加一个标签，下方加一条色带。
+
+当前版本不含的内容留在原处，显示为灰色并加删除线，因此正在构建的版本的文字与其余部分一目了然。编号、引用和版面都计入所有版本的文字：审阅页面是校样，不是书的某个版本。在练习、组版页面或漫画页面中，其方框读取自身的内容，审阅只保留当前版本的分支。
+
+在命令行中，`--review-conditions` 为 `pdf` 和 `html` 打开审阅：
+
+```sh
+postext pdf book.postext --review-conditions -o review.pdf
+```
+
+在沙盒中，版本选择器和“条件”设置都有一个<strong>审阅所有版本</strong>开关；开关打开时，所有预览和 PDF 导出都显示审阅，选择器会列出每个轴的颜色。自 postext 1.133 起。
+
+## InDesign 中的版本
+
+`postext idml` 把书的每个版本都作为 InDesign 条件文本写入包中（自 postext 1.135 起）：
+
+- 每个轴的每个值都是一个条件，以轴和值及其标签命名（`Audience: Teacher's edition`），指示标记使用该轴的颜色；涉及多个轴或带 `not` 的测试成为一个以测试本身命名的条件（`audience=teacher and region=us`）；
+- 条件保留的文本带有该条件：`:when[…]` 短语在它自己的字符上，块、标题的节或单行元素在它的所有段落上；
+- 每个变体是一个条件集，活动版本的条件集处于打开状态，因此页面显示的正是 PDF 印出的内容；
+- 每个变量是一个“自定文本”类型的文本变量，每个 `:var{…}` 是它的一个实例；带 `$by` 的变量的值随轴而变，写成活动版本的文本，并给出 `idml.variable.byAxis` 警告。
+
+页面排版时，所有版本的文本都留在原位，不加标记，与审阅时相同：在 InDesign 中切换条件集会隐藏文本，它占用的空间交给排版器。只写活动版本时，请传入 `--conditions active`（在 `build` 中为 `--idml-conditions active`），或在沙盒的 IDML 导出中，在<strong>版本</strong>下选择<strong>仅屏幕上的版本</strong>。只针对 `output` 或 `locale` 的测试在导出前就已确定，不会成为条件。
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` 以同样的方式读回包：条件读作轴，条件集读作变体，打开的条件集读作 `active`，自定文本变量读作变量。条件下的文本还原为 `:when[…]{…}`，全部文本处于同一条件下的段落还原为 `:::when` 块。在 InDesign 中手工建立的条件成为一个独立的轴，取值为 `shown` 和 `hidden`。`--conditions visible` 只保留打开的文本，与 1.135 之前的导入相同。

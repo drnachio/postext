@@ -105,7 +105,7 @@ export { DEFAULT_LINKS_CONFIG, DEFAULT_LINK_STYLE_OUTPUTS, LINK_STYLE_OUTPUTS, r
 export { DEFAULT_INDEX_CONFIG, resolveIndexConfig, stripIndexDefaults } from './structure/indexConfig.js';
 export { DEFAULT_CONDITION_OUTPUT, hasConditions, resolveConditionsConfig, stripConditionsDefaults, audienceOf } from './structure/conditions.js';
 import { stripConditionsDefaults } from './structure/conditions.js';
-export { DEFAULT_GLOSSARY_CONFIG, resolveGlossaryConfig, stripGlossaryDefaults } from './structure/glossary.js';
+export { DEFAULT_GLOSSARY_CONFIG, DEFAULT_GLOSSARY_MARGIN_CONFIG, resolveGlossaryConfig, resolveGlossaryMarginConfig, stripGlossaryDefaults } from './structure/glossary.js';
 import { stripGlossaryDefaults } from './structure/glossary.js';
 import { stripTypographyDefaults } from './text/typography.js';
 export { DEFAULT_PANEL_STYLE, DEFAULT_COMIC_GUTTER, DEFAULT_LETTERING_STATIC, DEFAULT_BALLOON_STYLES, DEFAULT_BALLOON_STYLE_IDS, defaultComicFont, defaultComicSfxFont, resolveComicsConfig, resolvedComics, comicReadingDirection, pickPanelStyle, pickBalloonStyle, stripComicsDefaults } from './comics.js';

@@ -33,6 +33,7 @@ Am linken Fensterrand sitzt für jedes Bedienfeld eine eigene Schaltfläche mit 
 - **Kapitel** (Symbol `BookOpen`): das aktuell geöffnete Buch samt seiner Kapitelstruktur
 - **Text** (Symbol `FileCode`): der Markdown-Editor für das ausgewählte Kapitel
 - **Ressourcen** (Symbol `FolderOpen`): Bitmap-Bilder, SVG-Zeichnungen, Tabellen und Videos des Buchs
+- **Glossar** (Symbol `BookA`): Begriffe, Abkürzungen und Symbole, die das Buch in `:::terms`-Blöcken definiert, und wo der Text sie verwendet (siehe [Bedienfeld Glossar](#bedienfeld-glossar))
 - **Schriften** (Symbol `Type`): die im Buch verwendeten Schriftfamilien und Ihre eigenen Schriftdateien
 - **Gestaltung** (Symbol `Settings2`): Satzspiegel, Typografie, Überschriften, Abbildungen, Kästen und Exporteinstellungen
 - **Umschlag** (Symbol `BookMarked`): die Druckausgaben des Buchs, der vollständige Umschlagbogen mit Rücken sowie dessen Gestaltung und Texte (siehe [Buchumschläge](/de/docs/print-covers#in-der-sandbox))
@@ -303,6 +304,17 @@ Ebenso können Sie Dateien direkt von Ihrem Rechner auf das Bedienfeld ziehen, V
 
 Sämtliche Tabellenänderungen laufen über reine Modellfunktionen des Postext-Kerns (`addRow`, `addColumn`, `removeRow`, `removeColumn`, `mergeCells`, `unmergeCell`, `setCellContent`, `setAlignment` und `parseTSV`), sodass sich Tabellen innerhalb wie außerhalb der Sandbox identisch verhalten.
 
+#### Bedienfeld Glossar
+
+Listet jeden Eintrag, den die Kapitel in `:::terms`-Blöcken definieren (siehe [Glossare und Abkürzungen](/de/docs/document-format-glossary)): seine Formen, seine Art, seine Definition, das Kapitel, das ihn definiert, und wie oft der Text ihn zitiert. Ein Klick auf eine Zeile zeigt die Verwendungen nach Kapitel; jede Schaltfläche öffnet das Bedienfeld Text an der ersten Verwendung dieses Kapitels. Ein Suchfeld filtert nach ID, Formen und Definition, und IDs, die der Text ohne Eintrag verwendet, stehen über der Liste.
+
+- **Neuer Eintrag** und **Bearbeiten** öffnen ein Formular mit ID, Art (*Begriff*, *Abkürzung*, *Symbol*), den Formen, die diese Art druckt, Definition, Verweisen, Sortierschlüssel, Liste und der Angabe, ob der Eintrag an der Prüfung auf ohne `:gls` geschriebene Wörter teilnimmt. Ein neuer Eintrag kommt in den letzten `:::terms`-Block des gewählten Kapitels, geschrieben wie die vorhandenen Einträge, oder in einen neuen Block am Ende eines Kapitels, das keinen hat. Beim Speichern werden nur die Zeilen dieses Eintrags neu geschrieben: Kommentare, Anführungszeichen und die übrigen Einträge behalten jedes Byte. Eine geänderte ID benennt ihre Verwendungen in allen Kapiteln um.
+- **Einfügen** (der Pfeil jeder Zeile) schreibt eine Verwendung an den Cursor des Bedienfelds Text: `:gls`, `:Gls`, `:glspl`, `:Glspl` und bei einer Abkürzung ihre Kurz-, Lang- oder volle Form. Über einer Auswahl werden die ausgewählten Wörter zu den eigenen Wörtern der Verwendung (`:gls[Wörter]{id}`).
+- **Löschen** nimmt den Eintrag aus seinem Block; seine Verwendungen bleiben im Text und werden gemeldet.
+- **Importieren** liest eine CSV-Datei, deren erste Zeile die Spalten benennt (`id`, `kind`, `term`, `plural`, `short`, `long`, `description` … oder *definition*, *abbreviation*, *expansion*), oder eine LaTeX-Datei für `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`; das LaTeX wird zu Inline-Markdown). Bevor sich etwas ändert, zeigt eine Vorschau, was aus jedem Eintrag wird: hinzugefügt, ausgelassen oder, wenn Sie **Ersetzen** wählen, an die Stelle des Buch-Eintrags mit derselben ID gesetzt.
+
+Jede Änderung ist ein Schritt des Rückgängig-Verlaufs. Agenten tun dasselbe mit `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/de/docs/webmcp)). Seit postext 1.137.
+
 #### Bedienfeld Schriften
 
 Hier behalten Sie alle im Buch verwendeten Schriften im Blick und verwalten eigene Schriftdateien neben dem integrierten Google-Fonts-Katalog:
@@ -322,7 +334,7 @@ Hier behalten Sie alle im Buch verwendeten Schriften im Blick und verwalten eige
 
 Unterhalb einer Fensterbreite von 768 px passt sich die Sandbox gezielt für schmale Bildschirme an:
 
-- **Bedienfelder.** Die Aktivitätsleiste wandert an den unteren Rand: zuerst eine Schaltfläche **Vorschau**, dahinter die bekannten Bedienfeld-Knöpfe in gewohnter Reihenfolge (unter 352 px zweireihig zu je vier). Ein geöffnetes Bedienfeld legt sich über die Vorschau, statt sie einzuzwängen; die Vorschau bleibt darunter an derselben Stelle erhalten (aus der Tab-Reihenfolge genommen), sodass Sie beim Schließen exakt auf Ihrer vorherigen Seite landen.
+- **Bedienfelder.** Die Aktivitätsleiste wandert an den unteren Rand: zuerst eine Schaltfläche **Vorschau**, dahinter die bekannten Bedienfeld-Knöpfe in gewohnter Reihenfolge (unter 440 px zweireihig zu je fünf). Ein geöffnetes Bedienfeld legt sich über die Vorschau, statt sie einzuzwängen; die Vorschau bleibt darunter an derselben Stelle erhalten (aus der Tab-Reihenfolge genommen), sodass Sie beim Schließen exakt auf Ihrer vorherigen Seite landen.
 - **Obere Leiste.** Ausgabe-Tabs, Bereichs- beziehungsweise Darstellungsauswahl (bei EPUB und SCORM) sowie die Host-Bedienelemente (große Schaltflächen, Farbschema, Sprache) teilen sich die Kopfleiste über der Vorschau. Unter 640 px teilt sie sich sauber in zwei Zeilen: oben Logo, Bereich und Host-Schalter, darunter über die volle Breite die Tabs (selbst bei 320 px finden fünf Tabs Platz).
 - **Werkzeugleisten.** Schwebende Werkzeugleisten docken am Fuß der Vorschau an und brechen bei Bedarf in eine zweite Zeile um; die Ausgabenleiste des Canvas sitzt als schmale Reihe oben.
 - **Folio.** Der 3D-Tab Folio wird auf Smartphone-Bildschirmen ausgeblendet (siehe [Tab Folio](/de/docs/sandbox-previews#tab-folio)).

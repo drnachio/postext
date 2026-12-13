@@ -158,6 +158,35 @@ Cada entrada imprimeix el lema en negreta, la forma llarga i la definició, i le
 
 Cada entrada és un destí d'enllaç: els usos hi enllacen, de manera que en un PDF, un EPUB o el visor HTML un clic en un primer ús obre l'entrada. Les llistes s'ordenen segons la intercalació de la llengua del llibre, la mateixa que fa servir l'índex analític, per `sort` o pel lema; la llista de símbols conserva l'ordre que donen els blocs `:::terms`. Per defecte, una llista només conté les entrades que el text fa servir.
 
+## El que les sortides saben de cada ús
+
+A més de les seves paraules, un ús diu a les sortides què són aquestes paraules, perquè un lector de pantalla o un sistema de lectura distingeixi una abreviatura d'una paraula corrent. La pàgina no canvia.
+
+<table>
+  <thead>
+    <tr>
+      <th>Sortida</th>
+      <th>Què porta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PDF etiquetat</td>
+      <td>La forma curta d'una abreviatura és un <code>Span</code> el <code>/E</code> del qual guarda la forma llarga: un lector de pantalla diu <em>PDF for Universal Accessibility</em> on la pàgina imprimeix <em>PDF/UA</em>. Una llista és un <code>L</code> amb un <code>LI</code> per entrada, el lema com a <code>Lbl</code> i la resta com a <code>LBody</code>. Un ús enllaçat és un <code>Link</code> a l'entrada.</td>
+    </tr>
+    <tr>
+      <td>Visor HTML</td>
+      <td><code>&lt;abbr title="…"&gt;</code> a la forma curta d'una abreviatura, <code>&lt;dfn&gt;</code> al primer ús d'un terme i a cada lema d'una llista.</td>
+    </tr>
+    <tr>
+      <td>EPUB</td>
+      <td>Els mateixos <code>&lt;abbr&gt;</code> i <code>&lt;dfn&gt;</code>. A l'edició fluida (<code>reflowable</code>), una llista és una llista de definicions dins d'una secció marcada amb <code>epub:type="glossary"</code> i <code>role="doc-glossary"</code>: cada lema és un <code>&lt;dt epub:type="glossterm"&gt;</code> i la resta de l'entrada un <code>&lt;dd epub:type="glossdef"&gt;</code>, en una mateixa línia i amb les línies següents sagnades, com a la pàgina impresa.</td>
+    </tr>
+  </tbody>
+</table>
+
+El primer ús d'una abreviatura ja escriu la forma llarga, així que no porta expansió; tampoc no en porten les paraules pròpies, els símbols ni els usos posteriors d'un terme. Des de postext 1.136.
+
 ## Configuració
 
 ```ts
@@ -216,9 +245,92 @@ const config: PostextConfig = {
 
 Els números de pàgina surten del mateix mecanisme que l'[índex analític](/ca/docs/document-format-notes-references#índex-analític): cada ús deixa una marca invisible i la llista llegeix la pàgina on cau cada marca, amb els intervals fusionats com els fusiona l'índex i les etiquetes en la numeració de pàgines del llibre.
 
+## Definicions al marge
+
+Molts llibres de text imprimeixen la definició d'un terme clau al marge exterior, al costat de la línia on apareix per primer cop. `glossary.margin` ho fa amb les mateixes entrades de `:::terms`: la nota comença amb el terme en negreta, porta la `description` de l'entrada (una abreviatura sense descripció dona la seva forma llarga) i queda a l'altura de la línia de l'ús, a la mateixa pàgina.
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    margin: { enabled: true, use: 'first', side: 'outer', maxLines: 8, fallback: 'footnote' },
+  },
+};
+```
+
+
+<table>
+  <thead>
+    <tr>
+      <th>Clau</th>
+      <th>Què ajusta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td>Posa les definicions al marge. Desactivat per defecte.</td>
+    </tr>
+    <tr>
+      <td><code>use</code></td>
+      <td>Quins usos porten nota: <code>first</code> (el primer ús de l'entrada al llibre, per defecte; amb <code>firstUse.scope: 'book'</code> compten els capítols anteriors), <code>firstPerChapter</code> (de nou a cada capítol i després de cada encapçalament de nivell 1) o <code>every</code>.</td>
+    </tr>
+    <tr>
+      <td><code>side</code></td>
+      <td><code>outer</code> (per defecte) o <code>inner</code>, que segueixen la pàgina, o <code>left</code> i <code>right</code>, que són fixos. Un disseny amb una columna lateral reservada a flotants (<code>layout.sideColumnRole: 'floats'</code>) posa les notes en aquesta columna, al costat dels seus flotants, digui el que digui el costat.</td>
+    </tr>
+    <tr>
+      <td><code>paragraphStyle</code>, <code>headword</code></td>
+      <td>Un estil de paràgraf del llibre per a les notes; sense estil, la lletra del text al 80% del seu cos i interlineat, en bandera. <code>headword: false</code> treu el terme.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code>, <code>width</code>, <code>spacing</code></td>
+      <td>Entre la caixa de text i les notes (<code>4mm</code>); l'amplada de les notes (sense valor, el marge menys la separació a cada costat); entre dues notes apilades (<code>0.5em</code>).</td>
+    </tr>
+    <tr>
+      <td><code>maxLines</code></td>
+      <td>Una definició de més línies no va al marge. 8 per defecte.</td>
+    </tr>
+    <tr>
+      <td><code>fallback</code></td>
+      <td>Què es fa amb una definició per a la qual el marge no té lloc: <code>footnote</code> (per defecte) la compon com a nota al peu de l'ús, <code>none</code> l'omet.</td>
+    </tr>
+  </tbody>
+</table>
+
+Dos usos en línies properes apilen les seves notes l'una sota l'altra. Una nota que passaria del peu de la caixa de text puja tant com li deixa la nota de damunt; si no n'hi ha prou, o el marge és més estret que quatre emes de la nota, o la definició passa de `maxLines`, s'aplica l'alternativa i el tauler Revisió dona un avís `glossaryMarginUnplaced` amb el motiu (`narrow`, `long`, `full`, o `vertical` per al text vertical, que no porta notes al marge). Les notes no prenen lloc al text, de manera que un llibre que les activa conserva les seves pàgines; l'alternativa de nota al peu compon el capítol un cop més amb les notes que afegeix. Des de postext 1.137.
+
+## Termes escrits a mà
+
+Un text que escriu «PDF/UA» a mà en lloc de `:gls{pdfua}` perd el que l'ús li dona: la forma llarga al primer ús, l'enllaç a l'entrada i la pàgina a la llista. Amb `glossary.checks.unmarkedUse` activat, el tauler Revisió i `postext check` indiquen cada lloc on el text escriu les paraules d'una entrada:
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+La forma curta d'una abreviatura coincideix tal com s'escriu, de manera que `PDF` no coincideix amb `pdf`. Un terme coincideix amb majúscula o minúscula a la primera lletra de cada paraula, de manera que `Interlletratge` a l'inici d'una frase compta. Els plurals compten, i cada forma ha de ser una paraula sencera; del costat d'un text xinès o japonès no cal espai. On es troben dues formes guanya la més llarga: `PDF/UA` s'indica com a `pdfua`, no com a `pdf`. La comprovació salta el codi, les fórmules, els títols, els enllaços, els usos `:gls`, els atributs, les etiquetes de les notes, els blocs `:::terms` i les línies de directiva, i llegeix el text que imprimeix la versió activa. Els símbols no es comproven.
+
+Cada avís `glossaryUnmarkedUse` anomena les paraules, l'entrada i el lloc, i al Sandbox un clic obre el capítol en aquella línia. Les paraules que no són un ús de l'entrada, com una cita o un altre sentit de la paraula, es poden quedar com estan. Per deixar una entrada fora de la comprovació, posa-hi `check: false`:
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+La comprovació està desactivada per defecte i només llegeix el text font, de manera que no canvia la composició. Des de postext 1.137.
+
 ## Llibres de diversos capítols
 
 Els capítols d'un llibre comparteixen un sol glossari. Les entrades de tots els capítols es coneixen des del primer, i amb l'àmbit `book` el primer ús es compta al llarg de tot el llibre: un capítol el primer ús del qual va arribar en un capítol anterior imprimeix la forma curta. La CLI, el Sandbox i l'API de bundles ho encadenen per tu. Un host que compon els capítols un a un passa les entrades a `LayoutContinuation.glossary`, que omple `continuationAfter`; `bookGlossarySeed(chapters)` dona al primer capítol les entrades de tots.
+
+## Al Sandbox
+
+El [tauler de glossari](/ca/docs/sandbox#tauler-de-glossari) del Sandbox llista cada entrada del llibre amb els seus usos, afegeix i edita entrades amb un formulari, insereix un ús al cursor i importa un fitxer CSV o LaTeX de `glossaries`, i escriu per vós als blocs `:::terms`. Des de postext 1.137.
 
 ## Avisos
 

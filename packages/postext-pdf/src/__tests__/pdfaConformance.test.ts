@@ -181,6 +181,8 @@ describe('PDF/A conformance (#1962)', () => {
 
   it.runIf(hasVerapdf)('passes veraPDF for every target', async () => {
     const cases: [PdfConformance[], string[], Partial<PostextConfig>, Record<string, unknown>?][] = [
+      [['pdfa-1b'], ['1b'], { pdfGeneration: { accessible: false } }],
+      [['pdfa-1a'], ['1a'], {}],
       [['pdfa-2b'], ['2b'], { pdfGeneration: { accessible: false } }],
       [['pdfa-2u', 'pdfua-1'], ['2u', 'ua1'], {}],
       [['pdfa-2a', 'pdfua-1'], ['2a', 'ua1'], {}],
@@ -189,6 +191,9 @@ describe('PDF/A conformance (#1962)', () => {
       [['pdfa-4'], ['4'], { pdfGeneration: { accessible: false } }],
       [['pdfa-4'], ['4'], {}],
       [['pdfa-4f'], ['4f'], { pdfGeneration: { accessible: false, archive: { attach: ['source'] } } }],
+      // PDF/UA-2 (#1995): the PDF 2.0 form of PDF/UA beside part 4.
+      [['pdfa-4', 'pdfua-2'], ['4', 'ua2'], {}],
+      [['pdfa-4f', 'pdfua-2'], ['4f', 'ua2'], { pdfGeneration: { archive: { attach: ['source', 'config'] } } }],
     ];
     // One file for the printer and the archive: PDF/X-4, PDF/A-2b, PDF/UA-1.
     cases.push([['pdfa-2b', 'pdfua-1'], ['2b', 'ua1'], { print: { standard: 'pdfx4', outputProfile: 'fogra39' } }]);
@@ -197,6 +202,7 @@ describe('PDF/A conformance (#1962)', () => {
       [['pdfa-2b'], ['2b'], { pdfGeneration: { accessible: false } }, article],
       [['pdfa-3u', 'pdfua-1'], ['3u', 'ua1'], {}, article],
       [['pdfa-4'], ['4'], { pdfGeneration: { accessible: false } }, article],
+      [['pdfa-4', 'pdfua-2'], ['4', 'ua2'], {}, article],
     );
     for (const [targets, flavours, extra, meta] of cases) {
       const { bytes } = await render(targets, extra, true, meta);

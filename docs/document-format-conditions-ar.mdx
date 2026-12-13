@@ -68,6 +68,10 @@ const config: PostextConfig = {
       <td>المحور <code>output</code>. يضبطه التشغيل: <code>pdf</code> افتراضيًا، و<code>html</code> في عارض HTML، ومخرج الأمر في سطر الأوامر، ومخرج المعاينة في Sandbox. لا تضبطه بنفسك إلا لتبني مخرجًا كأنه مخرج آخر.</td>
     </tr>
     <tr>
+      <td><code>conditions.review</code></td>
+      <td>مراجعة كل النسخ معًا، بروفة للقراءة: يبقى كل فرع وكل عبارة، معلَّمين بلون محورهما (انظر <a href="#مراجعة-كل-النسخ">مراجعة كل النسخ</a>). الافتراضي <code>false</code>.</td>
+    </tr>
+    <tr>
       <td><code>variables</code></td>
       <td>متغيرات الكتاب بأسمائها. القيمة نص Markdown. والقيمة التي على صورة <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> تتبع محورًا واحدًا.</td>
     </tr>
@@ -189,11 +193,57 @@ header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 يجعل `--variant` نسخة معرَّفة هي الفعّالة، ويضبط `--when AXIS=VALUE` محورًا فوقها، ويضبط `--var NAME=VALUE` متغيرًا. ويضبط كل أمر المحور `output` على ما يكتبه، ما لم يقل `--when output=…` غير ذلك. ويقرأ `check --all-variants` النص بوصفه كل نسخة معرَّفة ويعرض تحذيرات كل واحدة.
 
+تقبل `pdf` و`html` و`epub` و`jats` و`bits` و`build` الخيار `--all-variants` (أو `--variants a,b`) لكتابة كل النسخ في تشغيل واحد، ملفًا لكل نسخة (`out/book.teacher-eu.pdf`)، مع قراءة الكتاب وحل خطوطه مرة واحدة؛ ويقارن `diff --all-variants` بناءين نسخةً نسخة. منذ postext 1.132.
+
+أما `postext html --switcher` فيكتب كل النسخ في صفحة HTML واحدة، كلٌّ منها مُخرَجة على حدة، ويختار القارئ إحداها من قائمة أعلى النافذة. ويحفظ العنوان الاختيار (`book.html?version=teacher-eu`)، ويُبقي التبديل على موضع القراءة (انظر [كتاب بعدة نسخ في صفحة واحدة](/ar/docs/configuration-html-folio-epub#كتاب-بعدة-نسخ-في-صفحة-واحدة)). وفي Sandbox، تضم القائمة **⋯** لكتاب فيه نسختان أو أكثر الأمرَ **تنزيل بصيغة HTML مع كل النسخ**. منذ postext 1.134.
+
 وفي [Sandbox](/ar/docs/sandbox-previews) يغيّر منتقٍ بجوار منتقي اللغة نسخةَ كل المعاينات، وتحرّر إعدادات الشروط والمتغيرات المحاورَ والنسخ والقيم. وتُبنى كل معاينة لمخرجها: اللوحة وPDF للطباعة، وعارض HTML لـ`html`، وEPUB لـ`epub`.
 
 ومن الشيفرة، تعيد `resolveConditionsConfig(conditions, variables, locale)` قيم النسخة ومتغيراتها، وتعيد `applyConditions(markdown, context)` النص الذي تقرؤه النسخة مع مقابلته بالمصدر، وتعيد `conditionWarnings` تحذيرات النص الواحد.
+
+## مراجعة كل النسخ
+
+لقراءة كل نسخ الكتاب معًا، يفعّل المحرر `conditions.review`:
+
+```ts
+conditions: { /* axes, variants, active… */ review: true }
+```
+
+يبقى كل فرع `:::when` و`:::otherwise`، وكل عنصر له السمة `when`، وكل عبارة `:when[…]`، سواء طبعته النسخة النشطة أم لا، ويُعلَّم بلون المحور الذي يسمّيه شرطه (`conditions.axes.*.color`؛ ويأخذ المحور الذي لا يحدد لونًا لونًا خاصًا به):
+
+- تنال الكتلة أو الإطار أو العنصر ذو السطر الواحد أو قسم العنوان شريطًا على جانبه وفوقه وسمًا يسمّي الشرط (`audience: Teacher's edition`، بوسوم المحور والقيم؛ ويُقرأ `:::otherwise` بصيغة `not …`)؛
+- تنال العبارة وسمًا قبلها وشريطًا ملونًا تحتها.
+
+ما تحذفه النسخة النشطة يبقى في مكانه، رماديًا مشطوبًا، فيتميّز نص النسخة الجاري بناؤها عن الباقي. يحسب الترقيم والإحالات والتخطيط نص كل النسخ: صفحات المراجعة بروفة، لا نسخة من الكتاب. وداخل تمرين أو صفحة مركّبة أو صفحة قصة مصوّرة، تقرأ أطرها محتواها بنفسها، تُبقي المراجعة فرع النسخة النشطة وحده.
+
+ومن سطر الأوامر، يفعّلها `--review-conditions` في `pdf` و`html`:
+
+```sh
+postext pdf book.postext --review-conditions -o review.pdf
+```
+
+وفي Sandbox، لمنتقي النسخة ولإعدادات الشروط مفتاح **مراجعة كل النسخ**؛ وما دام مفعّلًا تعرض كل المعاينات وتصدير PDF المراجعة، ويسرد المنتقي لون كل محور. منذ postext 1.133.
+
+## النسخ في InDesign
+
+يكتب `postext idml` كل نسخ الكتاب في الحزمة نصًّا شرطيًّا في InDesign (منذ postext 1.135):
+
+- كل قيمة من قيم كل محور شرطٌ يحمل اسم المحور والقيمة بتسمياتهما (`Audience: Teacher's edition`)، ومؤشّره بلون المحور؛ والاختبار على أكثر من محور، أو مع `not`، يصير شرطًا واحدًا اسمه الاختبار نفسه (`audience=teacher and region=us`)؛
+- النص الذي يُبقيه شرطٌ يحمله: عبارة `:when[…]` على حروفها، والكتلة أو قسم العنوان أو العنصر ذو السطر الواحد على كل فقراته؛
+- كل نسخة مسمّاة مجموعة شروط، ومجموعة النسخة النشطة هي المفعّلة، فتُظهر الصفحات ما يطبعه ملف PDF؛
+- كل متغيّر متغيّرُ نصٍّ من نوع «نص مخصّص»، وكل `:var{…}` نسخةٌ منه؛ والمتغيّر ذو `$by`، الذي تتغيّر قيمته مع محور، يُكتب نصَّ النسخة النشطة مع تحذير `idml.variable.byAxis`.
+
+تُصفّ الصفحات ونص كل النسخ في مكانه بلا علامات، كما في المراجعة: إذا بدّلت مجموعة الشروط في InDesign اختفى نصٌّ وعادت المساحة التي شغلها إلى المُنضِّد. ولكتابة النسخة النشطة وحدها مرّر `--conditions active` (و`--idml-conditions active` مع `build`)، أو اختر **النسخة المعروضة فقط** تحت **النسخ** في تصدير IDML في Sandbox. والاختبار على `output` أو `locale` وحدهما يُحسم قبل التصدير ولا يصير شرطًا أبدًا.
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+ويقرأ `postext import-idml` الحزمة بالطريقة نفسها: الشروط محاورَ، ومجموعات الشروط نسخًا مسمّاة، والمجموعة المفعّلة `active`، ومتغيّرات النص المخصّص متغيّراتٍ. ويعود النص الخاضع لشرط على صورة `:when[…]{…}`، والفقرة التي يخضع نصها كله لشرط واحد على صورة كتلة `:::when`. والشرط الذي أُنشئ يدويًّا في InDesign يصير محورًا مستقلًّا بالقيمتين `shown` و`hidden`. ويُبقي `--conditions visible` النص المفعّل وحده، كما كان الاستيراد يفعل قبل 1.135.

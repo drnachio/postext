@@ -11971,6 +11971,130 @@
       }
     }
   },
+  "glossaryMarginUnplaced": {
+    "source": "engine",
+    "label": {
+      "en": "Glossary definition off the margin",
+      "es": "Definición fuera del margen",
+      "ca": "Definició fora del marge",
+      "zh": "释义未能放入页边",
+      "ar": "تعريف خارج الهامش",
+      "ja": "欄外に入らなかった定義",
+      "pt": "Definição fora da margem",
+      "fr": "Définition hors de la marge",
+      "de": "Definition nicht im Rand",
+      "it": "Definizione fuori dal margine",
+      "el": "Ορισμός εκτός περιθωρίου",
+      "ru": "Определение не на поле"
+    },
+    "cause": {
+      "en": "With glossary.margin on, a definition found no room beside its use: the margin is narrower than four of the note's ems (narrow), the definition runs past maxLines (long), the notes above it and the foot of the page leave no room (full), or the text is vertical (vertical).",
+      "es": "Con glossary.margin activado, una definición no encontró sitio junto a su uso: el margen es más estrecho que cuatro emes de la nota (narrow), la definición pasa de maxLines (long), las notas de encima y el pie de la página no dejan sitio (full) o el texto es vertical (vertical).",
+      "ca": "Amb glossary.margin activat, una definició no ha trobat lloc al costat del seu ús: el marge és més estret que quatre emes de la nota (narrow), la definició passa de maxLines (long), les notes de damunt i el peu de la pàgina no deixen lloc (full) o el text és vertical (vertical).",
+      "zh": "开启 glossary.margin 后，某条释义在其用处旁边找不到位置：页边窄于释义字号的四个 em（narrow），释义超过 maxLines（long），上方的释义与页面底部没有留出位置（full），或文字为直排（vertical）。",
+      "ar": "مع تفعيل glossary.margin لم يجد تعريف مكانًا بجوار استعماله: الهامش أضيق من أربعة أمثال حجم خط الحاشية (narrow)، أو التعريف يتجاوز maxLines (long)، أو لا تترك الحواشي التي فوقه وأسفل الصفحة مكانًا (full)، أو النص عمودي (vertical).",
+      "ja": "glossary.margin がオンのとき、定義を用例の横に置けなかった：欄外が注の文字サイズ4字分より狭い（narrow）、定義が maxLines を超える（long）、上の注とページの下端に挟まれて場所がない（full）、または縦組み（vertical）。",
+      "pt": "Com glossary.margin ligado, uma definição não encontrou espaço ao lado do uso: a margem é mais estreita que quatro emes da nota (narrow), a definição passa de maxLines (long), as notas acima e o pé da página não deixam espaço (full) ou o texto é vertical (vertical).",
+      "fr": "Avec glossary.margin activé, une définition n’a pas trouvé de place à côté de son emploi : la marge est plus étroite que quatre cadratins de la note (narrow), la définition dépasse maxLines (long), les notes au-dessus et le pied de la page ne laissent pas de place (full) ou le texte est vertical (vertical).",
+      "de": "Bei eingeschaltetem glossary.margin fand eine Definition neben ihrer Verwendung keinen Platz: Der Rand ist schmaler als vier Geviert der Notiz (narrow), die Definition ist länger als maxLines (long), die Notizen darüber und der Fuß der Seite lassen keinen Platz (full) oder der Text ist senkrecht (vertical).",
+      "it": "Con glossary.margin attivo, una definizione non ha trovato spazio accanto al suo uso: il margine è più stretto di quattro em della nota (narrow), la definizione supera maxLines (long), le note sopra e il piede della pagina non lasciano spazio (full) o il testo è verticale (vertical).",
+      "el": "Με ενεργό το glossary.margin, ένας ορισμός δεν βρήκε χώρο δίπλα στη χρήση του: το περιθώριο είναι στενότερο από τέσσερα em της σημείωσης (narrow), ο ορισμός ξεπερνά το maxLines (long), οι σημειώσεις από πάνω και το κάτω άκρο της σελίδας δεν αφήνουν χώρο (full) ή το κείμενο είναι κάθετο (vertical).",
+      "ru": "При включённом glossary.margin определению не нашлось места рядом с употреблением: поле уже четырёх круглых шпаций заметки (narrow), определение длиннее maxLines (long), заметки выше и низ страницы не оставляют места (full) или текст вертикальный (vertical)."
+    },
+    "fix": {
+      "en": "Widen the outer margin or set a narrower note style, raise maxLines or shorten the definition, or spread the first uses over more lines. The definition is set as a footnote of the use (fallback: footnote) or left out (fallback: none).",
+      "es": "Ensancha el margen exterior o usa un estilo de nota más estrecho, sube maxLines o acorta la definición, o reparte los primeros usos en más líneas. La definición se compone como nota al pie del uso (fallback: footnote) o se omite (fallback: none).",
+      "ca": "Eixampla el marge exterior o fes servir un estil de nota més estret, puja maxLines o escurça la definició, o reparteix els primers usos en més línies. La definició es compon com a nota al peu de l'ús (fallback: footnote) o s'omet (fallback: none).",
+      "zh": "加宽外侧页边或改用更窄的释义样式，调高 maxLines 或缩短释义，或把首次使用分散到更多行。释义会改作该用处的脚注（fallback: footnote）或被省略（fallback: none）。",
+      "ar": "وسّع الهامش الخارجي أو اختر نمط حاشية أضيق، أو ارفع maxLines أو اختصر التعريف، أو وزّع الاستعمالات الأولى على أسطر أكثر. يُوضع التعريف حاشيةً سفلية للاستعمال (fallback: footnote) أو يُحذف (fallback: none).",
+      "ja": "小口側の欄外を広げるか小さめの注スタイルにする、maxLines を上げるか定義を短くする、または最初の用例を多くの行に散らす。定義は用例の脚注になる（fallback: footnote）か省かれる（fallback: none）。",
+      "pt": "Alargue a margem externa ou use um estilo de nota mais estreito, aumente maxLines ou encurte a definição, ou espalhe os primeiros usos por mais linhas. A definição vira nota de rodapé do uso (fallback: footnote) ou é omitida (fallback: none).",
+      "fr": "Élargissez la marge extérieure ou prenez un style de note plus étroit, augmentez maxLines ou raccourcissez la définition, ou répartissez les premiers emplois sur plus de lignes. La définition est composée en note de bas de page de l’emploi (fallback : footnote) ou omise (fallback : none).",
+      "de": "Verbreitern Sie den Außenrand oder wählen Sie ein schmaleres Notizformat, erhöhen Sie maxLines oder kürzen Sie die Definition, oder verteilen Sie die ersten Verwendungen auf mehr Zeilen. Die Definition wird als Fußnote der Verwendung gesetzt (fallback: footnote) oder weggelassen (fallback: none).",
+      "it": "Allarga il margine esterno o usa uno stile di nota più stretto, alza maxLines o accorcia la definizione, o distribuisci i primi usi su più righe. La definizione diventa una nota a piè di pagina dell’uso (fallback: footnote) o viene omessa (fallback: none).",
+      "el": "Πλατύνετε το εξωτερικό περιθώριο ή επιλέξτε στενότερο στυλ σημείωσης, αυξήστε το maxLines ή συντομέψτε τον ορισμό, ή μοιράστε τις πρώτες χρήσεις σε περισσότερες γραμμές. Ο ορισμός στοιχειοθετείται ως υποσημείωση της χρήσης (fallback: footnote) ή παραλείπεται (fallback: none).",
+      "ru": "Расширьте внешнее поле или выберите более узкий стиль заметки, увеличьте maxLines или сократите определение, или распределите первые употребления по большему числу строк. Определение набирается сноской к употреблению (fallback: footnote) или опускается (fallback: none)."
+    },
+    "docs": {
+      "slug": "document-format-glossary",
+      "heading": {
+        "en": "Definitions in the margin",
+        "es": "Definiciones al margen",
+        "ca": "Definicions al marge",
+        "zh": "页边释义",
+        "ar": "التعريفات في الهامش",
+        "ja": "欄外の定義",
+        "pt": "Definições na margem",
+        "fr": "Définitions en marge",
+        "de": "Definitionen am Rand",
+        "it": "Definizioni a margine",
+        "el": "Ορισμοί στο περιθώριο",
+        "ru": "Определения на полях"
+      }
+    }
+  },
+  "glossaryUnmarkedUse": {
+    "source": "engine",
+    "label": {
+      "en": "Glossary word written out",
+      "es": "Término del glosario escrito a mano",
+      "ca": "Terme del glossari escrit a mà",
+      "zh": "手写的术语表词语",
+      "ar": "كلمة من المسرد مكتوبة يدويًا",
+      "ja": "手書きの用語集の語",
+      "pt": "Termo do glossário escrito à mão",
+      "fr": "Mot du glossaire écrit à la main",
+      "de": "Glossarwort ausgeschrieben",
+      "it": "Parola del glossario scritta a mano",
+      "el": "Λέξη του γλωσσαρίου γραμμένη με το χέρι",
+      "ru": "Слово глоссария написано вручную"
+    },
+    "cause": {
+      "en": "With glossary.checks.unmarkedUse on, the text writes an entry's short form or term in plain text, outside code, maths, headings, links, :gls uses and :::terms blocks. Those words read no first use and add no page to the list.",
+      "es": "Con glossary.checks.unmarkedUse activado, el texto escribe en texto normal la forma corta o el término de una entrada, fuera del código, las fórmulas, los títulos, los enlaces, los usos :gls y los bloques :::terms. Esas palabras no cuentan como primer uso ni añaden su página a la lista.",
+      "ca": "Amb glossary.checks.unmarkedUse activat, el text escriu en text normal la forma curta o el terme d'una entrada, fora del codi, les fórmules, els títols, els enllaços, els usos :gls i els blocs :::terms. Aquestes paraules no compten com a primer ús ni afegeixen la pàgina a la llista.",
+      "zh": "开启 glossary.checks.unmarkedUse 后，正文在代码、公式、标题、链接、:gls 引用和 :::terms 块之外，以普通文字写出了某个词条的缩写或术语。这些文字不算首次使用，也不会在列表中添上页码。",
+      "ar": "مع تفعيل glossary.checks.unmarkedUse يكتب النص الصيغة المختصرة لمدخل أو مصطلحه نصًّا عاديًا، خارج الشيفرة والصيغ الرياضية والعناوين والروابط واستعمالات :gls وكتل :::terms. ولا تُعدّ هذه الكلمات استعمالًا أول ولا تضيف صفحة إلى القائمة.",
+      "ja": "glossary.checks.unmarkedUse がオンのとき、コード・数式・見出し・リンク・:gls・:::terms ブロックの外で、項目の略語や用語が地の文で書かれている。その語は初出として数えられず、リストにページも加わらない。",
+      "pt": "Com glossary.checks.unmarkedUse ligado, o texto escreve em texto comum a forma curta ou o termo de uma entrada, fora de código, fórmulas, títulos, links, usos :gls e blocos :::terms. Essas palavras não contam como primeiro uso nem somam a página à lista.",
+      "fr": "Avec glossary.checks.unmarkedUse activé, le texte écrit en clair la forme courte ou le terme d’une entrée, hors du code, des formules, des titres, des liens, des emplois :gls et des blocs :::terms. Ces mots ne comptent pas comme premier emploi et n’ajoutent pas de page à la liste.",
+      "de": "Bei eingeschaltetem glossary.checks.unmarkedUse schreibt der Text die Kurzform oder den Begriff eines Eintrags als einfachen Text, außerhalb von Code, Formeln, Überschriften, Links, :gls-Verwendungen und :::terms-Blöcken. Diese Wörter zählen nicht als erste Verwendung und fügen der Liste keine Seite hinzu.",
+      "it": "Con glossary.checks.unmarkedUse attivo, il testo scrive in chiaro la forma breve o il termine di una voce, fuori da codice, formule, titoli, link, usi :gls e blocchi :::terms. Quelle parole non contano come primo uso e non aggiungono la pagina all’elenco.",
+      "el": "Με ενεργό το glossary.checks.unmarkedUse, το κείμενο γράφει ως απλό κείμενο τη σύντομη μορφή ή τον όρο ενός λήμματος, έξω από κώδικα, μαθηματικά, επικεφαλίδες, συνδέσμους, χρήσεις :gls και μπλοκ :::terms. Αυτές οι λέξεις δεν μετρούν ως πρώτη χρήση ούτε προσθέτουν σελίδα στον κατάλογο.",
+      "ru": "При включённом glossary.checks.unmarkedUse текст пишет краткую форму или термин статьи обычным текстом, вне кода, формул, заголовков, ссылок, употреблений :gls и блоков :::terms. Такие слова не считаются первым употреблением и не добавляют страницу в список."
+    },
+    "fix": {
+      "en": "Cite the entry with :gls{id} where it is meant. Words that are not a use of the entry (a different sense, a quotation) stay as written: give the entry check: false to leave it out of the check, or turn glossary.checks.unmarkedUse off.",
+      "es": "Cita la entrada con :gls{id} donde se quiera. Las palabras que no son un uso de la entrada (otro sentido, una cita) se quedan como están: pon check: false en la entrada para dejarla fuera de la comprobación o desactiva glossary.checks.unmarkedUse.",
+      "ca": "Cita l'entrada amb :gls{id} on calgui. Les paraules que no són un ús de l'entrada (un altre sentit, una cita) es queden com estan: posa check: false a l'entrada per deixar-la fora de la comprovació o desactiva glossary.checks.unmarkedUse.",
+      "zh": "在需要之处用 :gls{id} 引用该词条。并非该词条用法的文字（另一种含义、引文）保持原样：为该词条设置 check: false 使其不受检查，或关闭 glossary.checks.unmarkedUse。",
+      "ar": "استشهد بالمدخل بـ :gls{id} حيث يُقصد. أما الكلمات التي ليست استعمالًا للمدخل (معنى آخر أو اقتباس) فتبقى كما كُتبت: أضف إلى المدخل check: false لإخراجه من الفحص، أو أوقف glossary.checks.unmarkedUse.",
+      "ja": "意図した箇所では :gls{id} で項目を引用する。項目の用例ではない語（別の意味、引用文）はそのままでよい：項目に check: false を付けて検査から外すか、glossary.checks.unmarkedUse をオフにする。",
+      "pt": "Cite a entrada com :gls{id} onde ela é pretendida. Palavras que não são um uso da entrada (outro sentido, uma citação) ficam como estão: ponha check: false na entrada para deixá-la fora da verificação ou desligue glossary.checks.unmarkedUse.",
+      "fr": "Citez l’entrée avec :gls{id} là où elle est voulue. Les mots qui ne sont pas un emploi de l’entrée (un autre sens, une citation) restent tels quels : donnez à l’entrée check : false pour la sortir de la vérification, ou désactivez glossary.checks.unmarkedUse.",
+      "de": "Zitieren Sie den Eintrag mit :gls{id}, wo er gemeint ist. Wörter, die keine Verwendung des Eintrags sind (eine andere Bedeutung, ein Zitat), bleiben, wie sie sind: Geben Sie dem Eintrag check: false, um ihn von der Prüfung auszunehmen, oder schalten Sie glossary.checks.unmarkedUse aus.",
+      "it": "Cita la voce con :gls{id} dove è voluta. Le parole che non sono un uso della voce (un altro senso, una citazione) restano come sono: dai alla voce check: false per escluderla dalla verifica, o disattiva glossary.checks.unmarkedUse.",
+      "el": "Παραθέστε το λήμμα με :gls{id} όπου εννοείται. Οι λέξεις που δεν είναι χρήση του λήμματος (άλλη σημασία, παράθεμα) μένουν όπως είναι: δώστε στο λήμμα check: false για να μείνει εκτός ελέγχου ή απενεργοποιήστε το glossary.checks.unmarkedUse.",
+      "ru": "Сошлитесь на статью через :gls{id} там, где она имеется в виду. Слова, которые не являются употреблением статьи (другое значение, цитата), остаются как есть: задайте статье check: false, чтобы исключить её из проверки, или выключите glossary.checks.unmarkedUse."
+    },
+    "docs": {
+      "slug": "document-format-glossary",
+      "heading": {
+        "en": "Terms written out by hand",
+        "es": "Términos escritos a mano",
+        "ca": "Termes escrits a mà",
+        "zh": "手写的术语",
+        "ar": "مصطلحات مكتوبة يدويًا",
+        "ja": "手書きの用語",
+        "pt": "Termos escritos à mão",
+        "fr": "Termes écrits à la main",
+        "de": "Ausgeschriebene Begriffe",
+        "it": "Termini scritti a mano",
+        "el": "Όροι γραμμένοι με το χέρι",
+        "ru": "Термины, написанные вручную"
+      }
+    }
+  },
   "pdfConformanceConflict": {
     "source": "engine",
     "label": {

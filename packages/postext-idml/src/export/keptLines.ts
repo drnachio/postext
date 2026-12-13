@@ -20,6 +20,7 @@ import type { StoryPara } from './story.js';
 import { unkerned, VERTICAL_KEPT, VERTICAL_KEPT_PROPS, VERTICAL_RANGE } from './vertical.js';
 import { lineJoin } from './thread.js';
 import type { StoryItem, Writer } from './writer.js';
+import { commonMark } from './conditions.js';
 
 /** Characters InDesign shows as a missing glyph when the face lacks them
  *  and that set nothing: the word joiner and the zero-width no-break
@@ -34,10 +35,15 @@ export const leadingXml = (pt: number): string => `<Leading type="unit">${num(pt
  *  its font when it is another family's, its words, and its line's
  *  leading when that is its own. */
 export function rangeXml(r: TextRun, style: TextProps, leading?: number, noBreak = false, w?: Writer): string {
+  // Text the active version leaves out stands hidden, as InDesign keeps
+  // the text of a condition switched off (#1985).
+  if (r.cond?.hidden) return `<HiddenText>${rangeXml({ ...r, cond: { ...r.cond, hidden: false } }, style, leading, noBreak, w)}</HiddenText>`;
   if (r.link && w) {
     const source = w.next();
     w.links.push({ source, ...(r.link.url !== undefined ? { url: r.link.url } : { page: w.pageBase + r.link.page! }) });
-    return `<HyperlinkTextSource${attr('Self', source)}${attr('Name', `Link ${w.links.length}`)} Hidden="false" AppliedCharacterStyle="n">${rangeXml({ text: r.text, props: r.props, ...(r.extra ? { extra: r.extra } : {}), ...(r.named ? { named: r.named } : {}) }, style, leading, noBreak, w)}</HyperlinkTextSource>`;
+    const { link: _l, ...rest } = r;
+    void _l;
+    return `<HyperlinkTextSource${attr('Self', source)}${attr('Name', `Link ${w.links.length}`)} Hidden="false" AppliedCharacterStyle="n">${rangeXml(rest, style, leading, noBreak, w)}</HyperlinkTextSource>`;
   }
   // A run a named style set, or in a face or size the paragraph style has
   // not, takes a character style (#1555); the range then sets only what
@@ -45,10 +51,10 @@ export function rangeXml(r: TextRun, style: TextProps, leading?: number, noBreak
   const csName = w && !r.object ? runCharacterStyle(r.named, r.props, style) : undefined;
   const cs = csName && w ? characterStyle(w, csName, r.props) : undefined;
   const base: TextProps = cs ? { ...style, ...cs.props } : style;
-  const o = overrides(r.props, base) + (r.extra ?? '') + (noBreak ? ' NoBreak="true"' : '');
+  const o = overrides(r.props, base) + (r.extra ?? '') + (noBreak ? ' NoBreak="true"' : '') + attr('AppliedConditions', r.cond?.applied);
   const props = (r.props.font !== base.font ? `<AppliedFont type="string">${escapeXml(r.props.font)}</AppliedFont>` : '') + (leading !== undefined ? leadingXml(leading) : '');
   const font = props ? `<Properties>${props}</Properties>` : '';
-  const content = r.object ?? r.text.replace(NO_GLYPH, '').split(' ').map((t) => (t ? `<Content>${escapeXml(t)}</Content>` : '')).join('<Content> </Content>');
+  const content = r.object ?? (r.variable && w?.cond ? w.cond.variableXml(w, r.variable, r.text) : r.text.replace(NO_GLYPH, '').split(' ').map((t) => (t ? `<Content>${escapeXml(t)}</Content>` : '')).join('<Content> </Content>'));
   return `<CharacterStyleRange${attr('AppliedCharacterStyle', cs?.self ?? 'CharacterStyle/$ID/[No character style]')}${o}>${font}${content}</CharacterStyleRange>`;
 }
 
@@ -174,7 +180,9 @@ export function keptParagraphs(w: Writer, item: StoryItem, perLine: TextRun[][],
       if (last) {
         breaks.push(lineJoin(lines[i]!, lines[i + 1]));
         const tail = runs[runs.length - 1];
-        ranges += rangeXml({ text: FORCED_LINE_BREAK, props: tail?.props ?? style.props, ...(tail?.named ? { named: tail.named } : {}), ...(vertical ? { extra: VERTICAL_RANGE } : {}) }, style.props, extra, false, w);
+        // The break goes with its line when the whole line is conditional.
+        const shared = commonMark(runs).mark;
+        ranges += rangeXml({ text: FORCED_LINE_BREAK, props: tail?.props ?? style.props, ...(tail?.named ? { named: tail.named } : {}), ...(shared ? { cond: shared } : {}), ...(vertical ? { extra: VERTICAL_RANGE } : {}) }, style.props, extra, false, w);
       }
     }
     if (!ranges) return;
@@ -184,7 +192,8 @@ export function keptParagraphs(w: Writer, item: StoryItem, perLine: TextRun[][],
       if (before !== undefined && (g === 0 || out.length)) codes.push(before);
       codes.push(...breaks);
     }
-    out.push({ style, attrs, format: fmt, ranges, ...(vertical ? { properties: VERTICAL_KEPT_PROPS } : {}), ...(g === 0 && c.spaceBefore !== undefined ? { spaceBefore: c.spaceBefore } : {}) });
+    const marks = commonMark(perLine.slice(a, b + 1).flat());
+    out.push({ style, attrs, format: fmt, ranges, ...(marks.any ? { marks } : {}), ...(vertical ? { properties: VERTICAL_KEPT_PROPS } : {}), ...(g === 0 && c.spaceBefore !== undefined ? { spaceBefore: c.spaceBefore } : {}) });
   });
   return out;
 }

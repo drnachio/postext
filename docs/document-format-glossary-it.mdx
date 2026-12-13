@@ -158,6 +158,35 @@ Ogni voce stampa il lemma in grassetto, la forma estesa e la definizione, le pag
 
 Ogni voce è una destinazione di link: gli usi vi puntano, quindi in un PDF, in un EPUB o nel visualizzatore HTML un clic su un primo uso apre la voce. Gli elenchi si ordinano secondo la collazione della lingua del libro, la stessa dell’indice analitico, per `sort` o per lemma; l’elenco dei simboli mantiene l’ordine dei blocchi `:::terms`. Per impostazione predefinita un elenco contiene solo le voci usate nel testo.
 
+## Che cosa sanno le uscite di un uso
+
+Oltre alle sue parole, un uso dice alle uscite che cosa sono quelle parole, così che un lettore di schermo o un sistema di lettura distingua un’abbreviazione da una parola comune. La pagina resta uguale.
+
+<table>
+  <thead>
+    <tr>
+      <th>Uscita</th>
+      <th>Che cosa porta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PDF con tag</td>
+      <td>La forma breve di un’abbreviazione è uno <code>Span</code> il cui <code>/E</code> contiene la forma estesa: un lettore di schermo legge <em>PDF for Universal Accessibility</em> dove la pagina stampa <em>PDF/UA</em>. Un elenco è un <code>L</code> con un <code>LI</code> per voce, il lemma come <code>Lbl</code> e il resto come <code>LBody</code>. Un uso con collegamento è un <code>Link</code> alla voce.</td>
+    </tr>
+    <tr>
+      <td>Visualizzatore HTML</td>
+      <td><code>&lt;abbr title="…"&gt;</code> sulla forma breve di un’abbreviazione, <code>&lt;dfn&gt;</code> sul primo uso di un termine e su ogni lemma di un elenco.</td>
+    </tr>
+    <tr>
+      <td>EPUB</td>
+      <td>Gli stessi <code>&lt;abbr&gt;</code> e <code>&lt;dfn&gt;</code>. Nell’edizione ricomponibile (<code>reflowable</code>) un elenco è una lista di definizioni dentro una sezione marcata con <code>epub:type="glossary"</code> e <code>role="doc-glossary"</code>: ogni lemma è un <code>&lt;dt epub:type="glossterm"&gt;</code> e il resto della voce un <code>&lt;dd epub:type="glossdef"&gt;</code>, sempre su una riga con le righe successive rientrate, come nella pagina stampata.</td>
+    </tr>
+  </tbody>
+</table>
+
+Il primo uso di un’abbreviazione scrive già la forma estesa, quindi non porta espansione; non la portano nemmeno le parole proprie, i simboli e gli usi successivi di un termine. Da postext 1.136.
+
 ## Impostazioni
 
 ```ts
@@ -216,9 +245,92 @@ const config: PostextConfig = {
 
 I numeri di pagina vengono dallo stesso meccanismo dell’[indice analitico](/it/docs/document-format-notes-references#indice-analitico): ogni uso lascia un segno invisibile e l’elenco legge la pagina su cui cade ogni segno, unendo gli intervalli come li unisce l’indice e con le etichette della numerazione delle pagine del libro.
 
+## Definizioni a margine
+
+Molti libri di testo stampano la definizione di un termine chiave nel margine esterno, accanto alla riga in cui compare per la prima volta. `glossary.margin` lo fa con le stesse voci di `:::terms`: la nota comincia con il termine in grassetto, porta la `description` della voce (un’abbreviazione senza descrizione dà la sua forma estesa) e sta all’altezza della riga dell’uso, nella stessa pagina.
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    margin: { enabled: true, use: 'first', side: 'outer', maxLines: 8, fallback: 'footnote' },
+  },
+};
+```
+
+
+<table>
+  <thead>
+    <tr>
+      <th>Chiave</th>
+      <th>Che cosa imposta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td>Mette le definizioni a margine. Disattivato per impostazione predefinita.</td>
+    </tr>
+    <tr>
+      <td><code>use</code></td>
+      <td>Quali usi ricevono una nota: <code>first</code> (il primo uso della voce nel libro, il predefinito; con <code>firstUse.scope: 'book'</code> contano i capitoli precedenti), <code>firstPerChapter</code> (di nuovo in ogni capitolo e dopo ogni titolo di livello 1) o <code>every</code>.</td>
+    </tr>
+    <tr>
+      <td><code>side</code></td>
+      <td><code>outer</code> (il predefinito) o <code>inner</code>, che seguono la pagina, oppure <code>left</code> e <code>right</code>, che sono fissi. Un layout con una colonna laterale riservata ai flottanti (<code>layout.sideColumnRole: 'floats'</code>) mette le note in quella colonna, accanto ai suoi flottanti, qualunque sia il lato.</td>
+    </tr>
+    <tr>
+      <td><code>paragraphStyle</code>, <code>headword</code></td>
+      <td>Uno stile di paragrafo del libro per le note; senza, il carattere del testo all’80% del corpo e dell’interlinea, a bandiera. <code>headword: false</code> toglie il termine.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code>, <code>width</code>, <code>spacing</code></td>
+      <td>Tra il blocco di testo e le note (<code>4mm</code>); la larghezza delle note (senza valore, il margine meno la distanza su ogni lato); tra due note impilate (<code>0.5em</code>).</td>
+    </tr>
+    <tr>
+      <td><code>maxLines</code></td>
+      <td>Una definizione con più righe non va nel margine. 8 per impostazione predefinita.</td>
+    </tr>
+    <tr>
+      <td><code>fallback</code></td>
+      <td>Che cosa succede a una definizione per cui il margine non ha spazio: <code>footnote</code> (il predefinito) la compone come nota a piè di pagina dell’uso, <code>none</code> la omette.</td>
+    </tr>
+  </tbody>
+</table>
+
+Due usi su righe vicine impilano le loro note una sotto l’altra. Una nota che supererebbe il piede del blocco di testo sale quanto glielo permette la nota sopra; se non basta, o il margine è più stretto di quattro em della nota, o la definizione supera `maxLines`, vale l’alternativa e il pannello Verifiche segnala un avviso `glossaryMarginUnplaced` con il motivo (`narrow`, `long`, `full`, o `vertical` per il testo verticale, che non riceve note a margine). Le note non tolgono spazio al testo, quindi un libro che le attiva conserva le sue pagine; l’alternativa della nota a piè di pagina compone il capitolo ancora una volta con le note che aggiunge. Da postext 1.137.
+
+## Termini scritti a mano
+
+Un testo che scrive «PDF/UA» a mano invece di `:gls{pdfua}` perde ciò che l’uso gli dà: la forma lunga al primo uso, il link alla voce e la pagina nell’elenco. Con `glossary.checks.unmarkedUse` attivo, il pannello Verifiche e `postext check` segnalano ogni punto in cui il testo scrive le parole di una voce:
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+La forma breve di un’abbreviazione corrisponde così come è scritta, quindi `PDF` non corrisponde a `pdf`. Un termine corrisponde con la maiuscola o la minuscola sulla prima lettera di ciascuna delle sue parole, quindi `Crenatura` a inizio frase conta. I plurali contano, e ogni forma deve essere una parola intera; dal lato di un testo cinese o giapponese non serve lo spazio. Dove due forme si incontrano vince la più lunga: `PDF/UA` è segnalato come `pdfua`, non come `pdf`. La verifica salta codice, formule, titoli, link, usi `:gls`, attributi, etichette delle note, blocchi `:::terms` e righe di direttiva, e legge il testo che la versione attiva stampa. I simboli non vengono verificati.
+
+Ogni avviso `glossaryUnmarkedUse` nomina le parole, la voce e il punto, e nel Sandbox un clic apre il capitolo a quella riga. Le parole che non sono un uso della voce, come una citazione o un altro senso della parola, possono restare come sono. Per escludere una voce dalla verifica, dalle `check: false`:
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+La verifica è disattivata di default e legge solo il sorgente, quindi non cambia l’impaginazione. Da postext 1.137.
+
 ## Libri di più capitoli
 
 I capitoli di un libro condividono un solo glossario. Le voci di tutti i capitoli sono note fin dal primo, e con l’ambito `book` il primo uso si conta sull’intero libro: un capitolo il cui primo uso è comparso in un capitolo precedente stampa la forma breve. La CLI, la Sandbox e l’API dei bundle concatenano tutto questo per te. Un host che impagina i capitoli uno alla volta passa le voci in `LayoutContinuation.glossary`, che `continuationAfter` riempie; `bookGlossarySeed(chapters)` dà al primo capitolo le voci di tutti i capitoli.
+
+## Nel Sandbox
+
+Il [pannello Glossario](/it/docs/sandbox#pannello-glossario) del Sandbox elenca ogni voce del libro con i suoi usi, aggiunge e modifica voci con un modulo, inserisce un uso al cursore e importa un file CSV o LaTeX di `glossaries`, scrivendo per te nei blocchi `:::terms`. Da postext 1.137.
 
 ## Avvisi
 

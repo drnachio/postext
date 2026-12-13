@@ -22,6 +22,12 @@ export interface BookPrintChainInput {
   onChapter?: (index: number, count: number, pagesBefore: number) => void;
 }
 
+/** The Markdown each document of the chain was laid out from (the
+ *  chapter as composed for the book): what the IDML export reads the
+ *  conditions and variables of (#1985). */
+const printSources = new WeakMap<VDTDocument, string>();
+export const printSourceOf = (doc: VDTDocument): string | undefined => printSources.get(doc);
+
 /** The book as its chapters in order, each laid out after the ones before
  *  it — the documents the previews show, so a chapter the worker has
  *  already built (or holds in its cache) costs nothing and the contents
@@ -38,7 +44,7 @@ export function layOutBookPrint({ plan, chapters, resources, config, build, onCh
       if (!chapter) return null;
       onChapter?.(chapterPlan.index, count, pagesBefore);
       const book = composeBookMemo(chapters, chapter.id);
-      return build(
+      const doc = await build(
         { markdown: book.markdown, metadata: book.metadata, resources, continuation, ...planContent(chapterPlan) },
         config,
         {
@@ -55,6 +61,8 @@ export function layOutBookPrint({ plan, chapters, resources, config, build, onCh
           }),
         },
       );
+      printSources.set(doc, book.markdown);
+      return doc;
     },
     configUsesPlaceholder(config, 'bookTotalPages'),
   );

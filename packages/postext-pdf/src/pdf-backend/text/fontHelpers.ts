@@ -81,6 +81,8 @@ export function collectFontText(doc: VDTDocument, into: FontText = new Map()): F
       if (f.writingMode) for (const id of f.blockIds) ownMode.set(id, f.writingMode === 'vertical-rl' ? setting : undefined);
     }
     for (const block of page.floats ?? []) addBlockFonts(block, out, ownMode.has(block.id) ? ownMode.get(block.id) : vertical);
+    // The margin notes (a glossary's definitions, #1989).
+    for (const block of page.marginNotes ?? []) addBlockFonts(block, out, vertical);
     for (const slot of [page.header, page.footer, page.openerBand, page.lineNumbers]) addSlotFonts(slot, out);
     // A composed page's decoration (#855); its frames are floats.
     addSlotFonts(page.composed?.decoration, out);

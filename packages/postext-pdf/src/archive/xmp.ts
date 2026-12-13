@@ -1,6 +1,6 @@
 /**
  * One XMP packet for every standard a file declares (#1962): PDF/A
- * (`pdfaid`), PDF/UA (`pdfuaid`) and PDF/X (`pdfxid`), with the Dublin
+ * (`pdfaid`), PDF/UA-1 or 2 (`pdfuaid`, #1995) and PDF/X (`pdfxid`), with the Dublin
  * Core and `xmp:` fields the Info dictionary repeats. PDF/A-2 and 3 allow
  * only their predefined schemas unless a `pdfaExtension` describes the
  * others: the packet carries that description for `pdfuaid` and `pdfxid`.
@@ -29,8 +29,10 @@ export interface XmpMeta {
   date: Date;
   /** `xmpMM:DocumentID` / `InstanceID`, a UUID. */
   documentId?: string;
-  pdfa?: { part: 2 | 3 | 4; level: 'a' | 'b' | 'u' | 'f' | '' };
+  pdfa?: { part: 1 | 2 | 3 | 4; level: 'a' | 'b' | 'u' | 'f' | '' };
   pdfua?: boolean;
+  /** PDF/UA-2 (#1995): `pdfuaid:part` 2 and `pdfuaid:rev`. */
+  pdfua2?: boolean;
   pdfx?: string;
   /** PDF/X-1a and PDF/X-4 write `pdf:Trapped`. */
   trapped?: boolean;
@@ -129,7 +131,8 @@ export function buildXmp(meta: XmpMeta): string {
     if (meta.pdfa.part === 4) lines.push('<pdfaid:rev>2020</pdfaid:rev>');
     if (meta.pdfa.level) lines.push(`<pdfaid:conformance>${meta.pdfa.level.toUpperCase()}</pdfaid:conformance>`);
   }
-  if (meta.pdfua) lines.push('<pdfuaid:part>1</pdfuaid:part>');
+  if (meta.pdfua) lines.push(meta.pdfua2 ? '<pdfuaid:part>2</pdfuaid:part>' : '<pdfuaid:part>1</pdfuaid:part>');
+  if (meta.pdfua && meta.pdfua2) lines.push('<pdfuaid:rev>2024</pdfuaid:rev>');
   if (meta.pdfx) lines.push(`<pdfxid:GTS_PDFXVersion>${xmlEscape(meta.pdfx)}</pdfxid:GTS_PDFXVersion>`);
   const prism = PRISM_PROPS.filter(([k]) => meta.prism?.[k]);
   for (const [k] of prism) lines.push(`<prism:${k}>${xmlEscape(meta.prism![k]!)}</prism:${k}>`);

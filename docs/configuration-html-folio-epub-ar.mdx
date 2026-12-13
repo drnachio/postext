@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'HTML وFolio وEPUB وSCORM',
   description: 'عرض الكتاب المُخرَج داخل صفحة ويب، أو كتابًا ثلاثي الأبعاد عبر postext-folio، أو تصديره بصيغة EPUB 3 ثابتة أو قابلة لإعادة التدفق عبر postext-epub، أو حزمة SCORM لأنظمة إدارة التعلم عبر postext-scorm',
   lang: 'ar',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '17 دقيقة',
   order: 23,
   parent: 'configuration',
@@ -193,6 +193,34 @@ export function PostextHtmlViewer({
 - **الصفحات المركّبة وصفحات القصص المصوّرة على ورقة الطباعة**: في عرض بعرض الشاشة وبطول التمرير، قد ينزلق الإطار المثبّت أسفل صفحة مركّبة (`::::page{template}`) إلى قاع التمرير. لحفظ هندستها المطبوعة، مرّر `composedViewerLeaf: { width, height, margins? }` (مقاس الورقة المطبوعة وهوامشها) في إعدادات التنضيد لتُصفّ كل صفحة مركّبة على مقاس ورقتها ثم تغيّر أنت مقياسها على الشاشة (منذ postext 1.47)؛ ويؤدي `comics.viewerLeaf` الوظيفة نفسها لصفحات القصص المصوّرة بمقياس `fitWidth` بكسل (انظر [القصص المصوّرة](/ar/docs/configuration-comics)). كلا الخيارين مخصّص للمضيفين — يضبطهما عارض HTML في Sandbox ولا يُحفظان في المستند أبدًا.
 
 يطبّق المكوّن `HtmlPreview` في Sandbox (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) كل هذه الأنماط فوق الواجهة البرمجية نفسها، ويمكن الرجوع إليه مثالًا متكاملًا. كما ينفّذ كل عمليات البناء عبر عامل إخراج مشترك (انظر [تشغيل الإخراج في Web Worker](/ar/docs/configuration-programmatic-usage#تشغيل-الإخراج-في-web-worker)) حتى لا تجمّد التعديلات الحيّة وتغيّرات المقاس الخيطَ الرئيسي؛ استبدل استدعاء `buildDocument(...)` في المثال أعلاه بـ`layoutWorker.build(...)` متى أردت نقل العبء عن الخيط الرئيسي.
+
+### كتاب بعدة نسخ في صفحة واحدة
+
+يمكن لكتاب ذي شروط (انظر [الشروط والمتغيرات](/ar/docs/document-format-conditions)) أن يحمل كل نسخه في صفحة واحدة ويترك للقارئ التبديل بينها: كتاب الطالب ونسخة المعلّم، أو نسخة أوروبية وأخرى أمريكية. أخرِج كل نسخة على حدة، لأن صفحاتها تختلف، ثم مرّر الفصول إلى `renderHtmlBookVersions`:
+
+```ts
+import { buildDocument, htmlVersionLabel, renderHtmlBookVersions } from 'postext';
+
+const versions = Object.keys(config.conditions!.variants!).map((name) => {
+  const asBuilt = { ...config, conditions: { ...config.conditions, active: name, output: 'html' as const } };
+  return {
+    name,
+    label: htmlVersionLabel(config.conditions, name), // "Teacher's edition", from the axes' labels
+    docs: chapters.map((markdown) => buildDocument({ markdown, resources }, asBuilt)),
+  };
+});
+const html = renderHtmlBookVersions(versions, { title: 'Physics 1', lang: 'en', faces, pictureUrl, initial: 'student' });
+```
+
+والخيارات هي خيارات `renderHtmlBook`، مع خطوط كل النسخ، ويُضاف إليها `initial` (النسخة التي تُفتح بها الصفحة؛ الأولى افتراضيًا) و`words` (كلمات المنتقي).
+
+- **ما تحمله الصفحة.** تقف صفحات النسخة الأولى في `<main>` وتُقرأ دون نص برمجي؛ وتنتظر النسخ الأخرى في عناصر `<template>`. ويُعرَّف كل خط مرة واحدة، وتُكتب الصورة المعطاة بعنوان بيانات (data URI) مرة واحدة أيًّا كانت النسخ التي تعرضها. أما عنوان URL لملف بجوار الصفحة فيُكتب كما هو.
+- **المنتقي.** قائمة ذات تسمية، بارتفاع 44 px، في شريط عند الزاوية العليا من الجهة التي تنتهي عندها الأسطر، تُستعمل بلوحة المفاتيح كأي قائمة. وتتبع كلماتها لغة الكتاب (`versionSwitchWords(lang)`: لغات هذا الموقع الاثنتا عشرة، والإنجليزية لما سواها)، ويُعلَن عن النسخة المعروضة في منطقة حيّة، ويُستبعد الشريط عند الطباعة.
+- **العنوان واختيار القارئ.** تفتح الصفحة النسخة التي يسمّيها `?version=NAME`، وإلا فالتي اختارها القارئ آخر مرة في تلك الصفحة (محفوظة في `localStorage`)، وإلا فـ`initial`. ويكتب التبديل الاختيار في العنوان، فيفتح الرابط تلك النسخة.
+- **موضع القراءة.** يبقى عند التبديل: تُفتح صفحة النسخة الأخرى التي تبدأ عند النص المعروض أو قبله، في الفصل نفسه. ويعطي `htmlVersionPageSources(docs)` موضع كل صفحة في Markdown كما كُتب، قبل الشروط، وعليه تُقارن النسخ.
+- **التمارين** تبقى قابلة للإجابة في النسخة المعروضة. وتطلق الصفحة الحدث `postext:version` على `document` بعد التبديل، واسم النسخة في `detail.version`.
+
+يكتب `postext html --switcher` صفحة كهذه من سطر الأوامر، ويكتبها Sandbox بالأمر **تنزيل بصيغة HTML مع كل النسخ** من القائمة **⋯** للكتاب. منذ postext 1.134.
 
 ### كيف يختلف إخراج HTML عن Canvas وPDF
 

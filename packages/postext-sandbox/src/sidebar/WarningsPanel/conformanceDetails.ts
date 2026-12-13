@@ -14,6 +14,7 @@ export function pdfArchiveTitle(payload: ArchivePayload, labels: SandboxLabels):
     attachmentSkipped: labels.warningsPdfaAttachmentSkippedTitle,
     attachmentMissing: labels.warningsPdfaAttachmentMissingTitle,
     placedPdf: labels.warningsPdfaPlacedPdfTitle,
+    transparency: labels.warningsPdfaTransparencyTitle,
   }[payload.problem];
 }
 
@@ -24,6 +25,9 @@ function conflictText(payload: ConflictPayload, labels: SandboxLabels): string {
     case 'twoPdfA': return labels.warningsPdfConformanceTwoPdfADetail;
     case 'pdfA4WithUa1': return labels.warningsPdfConformanceA4WithUaDetail;
     case 'pdfA4WithPdfX': return labels.warningsPdfConformanceA4WithPdfXDetail;
+    case 'twoPdfUa': return labels.warningsPdfConformanceTwoUaDetail;
+    case 'pdfUa2WithEarlierPdfA': return labels.warningsPdfConformanceUa2WithEarlierPdfADetail;
+    case 'pdfUa2WithPdfX': return labels.warningsPdfConformanceUa2WithPdfXDetail;
     case 'untagged': return labels.warningsPdfConformanceUntaggedDetail;
     case 'attachNotAllowed': return labels.warningsPdfConformanceAttachDetail;
     default: return labels.warningsPdfConformanceUnknownDetail;
@@ -39,6 +43,7 @@ export function conformanceDetail(payload: ConflictPayload | ArchivePayload, lab
     attachmentSkipped: labels.warningsPdfaAttachmentSkippedDetail,
     attachmentMissing: labels.warningsPdfaAttachmentMissingDetail,
     placedPdf: labels.warningsPdfaPlacedPdfDetail,
+    transparency: labels.warningsPdfaTransparencyDetail,
   }[payload.problem]
     .replaceAll('__value__', payload.value ?? '')
     .replaceAll('__count__', String(payload.count ?? 0));

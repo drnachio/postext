@@ -72,6 +72,72 @@ function sampleContext(script: 'chinese' | 'japanese' | undefined): CitationCont
 }
 
 /** Spans as React nodes. */
+/** citeproc's small HTML (`<i>`, `<b>`, `<sup>`, `<sub>`, small
+ *  capitals, links) as React nodes: text and the allowed tags only, so a
+ *  style or an entry can never inject markup. */
+const CITEPROC_TAGS = new Set(['i', 'em', 'b', 'strong', 'sup', 'sub']);
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e: string) => {
+    if (e[0] === '#') {
+      const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : all;
+    }
+    return ENTITIES[e.toLowerCase()] ?? all;
+  });
+}
+interface CiteNode { tag: string; smallCaps: boolean; kids: Array<CiteNode | string> }
+function citeprocNodes(html: string): ReactNode {
+  // A reading of the tags themselves, with no DOM: text becomes text
+  // nodes and only the allowed tags become elements.
+  const root: CiteNode = { tag: '', smallCaps: false, kids: [] };
+  const stack: CiteNode[] = [root];
+  // A scan, not a regular expression: each `<` is matched with the next
+  // `>` once, so no input can make it slow.
+  const isLetter = (c: string) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+  const isNameChar = (c: string) => isLetter(c) || (c >= '0' && c <= '9');
+  let last = 0;
+  let at = html.indexOf('<');
+  while (at >= 0) {
+    const end = html.indexOf('>', at + 1);
+    if (end < 0) break;
+    const inner = html.slice(at + 1, end);
+    const closing = inner.startsWith('/');
+    let i = closing ? 1 : 0;
+    const start = i;
+    while (i < inner.length && isNameChar(inner[i]!)) i++;
+    const name = inner.slice(start, i);
+    if (!name || !isLetter(name[0]!) || inner.includes('<')) {
+      at = html.indexOf('<', at + 1);
+      continue;
+    }
+    if (at > last) stack[stack.length - 1]!.kids.push(decodeEntities(html.slice(last, at)));
+    last = end + 1;
+    at = html.indexOf('<', last);
+    const tag = name.toLowerCase();
+    const rest = inner.slice(i);
+    if (closing) {
+      if (stack.length > 1 && stack[stack.length - 1]!.tag === tag) stack.pop();
+      continue;
+    }
+    if (tag === 'br' || rest.endsWith('/')) continue;
+    const node: CiteNode = { tag, smallCaps: rest.includes('small-caps'), kids: [] };
+    stack[stack.length - 1]!.kids.push(node);
+    stack.push(node);
+  }
+  if (last < html.length) stack[stack.length - 1]!.kids.push(decodeEntities(html.slice(last)));
+  const render = (n: CiteNode | string, key: number): ReactNode => {
+    if (typeof n === 'string') return n;
+    const kids = n.kids.map(render);
+    if (CITEPROC_TAGS.has(n.tag)) {
+      const Tag = n.tag as 'i';
+      return <Tag key={key}>{kids}</Tag>;
+    }
+    return <span key={key} style={n.smallCaps ? { fontVariant: 'small-caps' } : undefined}>{kids}</span>;
+  };
+  return root.kids.map(render);
+}
+
 function renderSpans(spans: readonly InlineSpan[]): ReactNode {
   return spans.map((s, i) => {
     let node: ReactNode = s.text;
@@ -123,9 +189,8 @@ function CitationPreview({ raw, locale }: { raw: CitationsConfig | undefined; lo
           <ul className="space-y-1">
             {preview.entries.map((e) => (
               <li key={e.id} className="ps-4 -indent-4">
-                {/* Our own sample data, formatted by citeproc. */}
                 {e.label ? <span>{labelText(e.label)} </span> : null}
-                <span dangerouslySetInnerHTML={{ __html: e.html }} />
+                <span>{citeprocNodes(e.html)}</span>
               </li>
             ))}
           </ul>

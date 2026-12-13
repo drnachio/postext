@@ -1,5 +1,6 @@
 // InlineSpan, a run of styled text, with its maths, tabs, links, icons and
 // reference styles (#1276: split out of types.ts).
+import type { GlossaryUseMark } from '../../types/structure/glossary.js';
 import type { ChipBox, SwatchShape, SwatchBox, ExerciseHit, ExerciseGap, EmphasisMark, InlineRuby, InlineWarichu, InlineDirection, InlineSideline, InlineKunten, InlineCharStyle } from './spanMarks.js';
 
 /** Letter-case transform applied to the computed label of an inline `:ref`
@@ -57,6 +58,11 @@ export interface InlineLink {
    *  ranges as struck-through text does; the line under the text is drawn
    *  once the document is laid out. Such a range is no link. */
   underline?: { id: number };
+  /** Present on the words of a glossary use (#1988): what they are (see
+   *  {@link GlossaryUseMark}). It rides on the use's link (`href` its
+   *  entry's `#gls-<id>`), or on a range of its own (`href` `''`, no link)
+   *  when the use is not linked. */
+  gloss?: GlossaryUseMark;
 }
 
 /** An inline symbol (`:icon[alt]{…}`, #1058, DESIGN §12.5), read in the

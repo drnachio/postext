@@ -11,7 +11,7 @@ import { plainName, refOf } from './props.js';
 
 export type DesignMap = Pick<
   IdmlDocument,
-  'domVersion' | 'product' | 'name' | 'cmykProfile' | 'rgbProfile' | 'languages' | 'layers' | 'sections' | 'hyperlinks' | 'destinations' | 'bookmarks' | 'topics' | 'conditions' | 'textVariables' | 'crossReferenceFormats' | 'numberingLists' | 'storyList' | 'parts'
+  'domVersion' | 'product' | 'name' | 'cmykProfile' | 'rgbProfile' | 'languages' | 'layers' | 'sections' | 'hyperlinks' | 'destinations' | 'bookmarks' | 'topics' | 'conditions' | 'conditionSets' | 'activeConditionSet' | 'textVariables' | 'crossReferenceFormats' | 'numberingLists' | 'storyList' | 'parts'
 >;
 
 /** `product="21.6(57)"` of the `<?aid … ?>` instruction before the root. */
@@ -101,6 +101,28 @@ const layerOf = (el: XmlElement): IdmlLayer => ({
   ignoreWrap: el.attrs.IgnoreWrap === 'true',
 });
 
+/** An element's script label: its `KeyValuePair`s. */
+function labelOf(el: XmlElement): Record<string, string> | undefined {
+  const holder = property(el, 'Label');
+  const label = holder ? children(holder, 'KeyValuePair') : [];
+  if (!label.length) return undefined;
+  return Object.fromEntries(label.map((k) => [k.attrs.Key ?? '', k.attrs.Value ?? '']));
+}
+
+/** A condition set's conditions: a list of (condition, shown) pairs, or
+ *  `VisibilityPair` elements. */
+function setConditionsOf(el: XmlElement): Map<string, boolean> {
+  const out = new Map<string, boolean>();
+  const list = property(el, 'SetConditions');
+  if (!list) return out;
+  for (const pair of children(list, 'ListItem')) {
+    const [c, v] = children(pair, 'ListItem').map((x) => textOf(x).trim());
+    if (c) out.set(c, v === 'true');
+  }
+  for (const pair of children(list, 'VisibilityPair')) if (pair.attrs.Condition) out.set(pair.attrs.Condition, pair.attrs.Visibility !== 'false');
+  return out;
+}
+
 /** The document element of `designmap.xml`. */
 export function designMapOf(doc: XmlElement, prolog: readonly XmlInstruction[]): DesignMap {
   const parts: IdmlParts = { masterSpreads: [], spreads: [], stories: [] };
@@ -114,6 +136,7 @@ export function designMapOf(doc: XmlElement, prolog: readonly XmlInstruction[]):
     bookmarks: bookmarksOf(doc),
     topics: new Map(),
     conditions: new Map<string, IdmlCondition>(),
+    conditionSets: [],
     textVariables: new Map(),
     crossReferenceFormats: new Map(),
     numberingLists: new Map<string, IdmlNumberingList>(),
@@ -173,10 +196,24 @@ export function designMapOf(doc: XmlElement, prolog: readonly XmlInstruction[]):
         topicsOf(el, [], out.topics);
         break;
       case 'Condition':
-        if (self && !out.conditions.has(self)) out.conditions.set(self, { self, name: el.attrs.Name ?? '', visible: el.attrs.Visible !== 'false' });
+        if (self && !out.conditions.has(self)) {
+          const label = labelOf(el);
+          out.conditions.set(self, { self, name: el.attrs.Name ?? '', visible: el.attrs.Visible !== 'false', ...(label ? { label } : {}) });
+        }
         break;
+      case 'ConditionSet':
+        if (self) out.conditionSets.push({ self, name: el.attrs.Name ?? '', visibility: setConditionsOf(el) });
+        break;
+      case 'ConditionalTextPreference': {
+        const active = refOf(el.attrs.ActiveConditionSet);
+        if (active) out.activeConditionSet = active;
+        break;
+      }
       case 'TextVariable':
-        if (self && !out.textVariables.has(self)) out.textVariables.set(self, { name: el.attrs.Name ?? '', type: el.attrs.VariableType ?? '' });
+        if (self && !out.textVariables.has(self)) {
+          const custom = children(el, 'CustomTextVariablePreference')[0]?.attrs.Contents;
+          out.textVariables.set(self, { name: el.attrs.Name ?? '', type: el.attrs.VariableType ?? '', ...(custom !== undefined ? { contents: plainName(custom) } : {}) });
+        }
         break;
       case 'CrossReferenceFormat':
         if (self && !out.crossReferenceFormats.has(self)) {

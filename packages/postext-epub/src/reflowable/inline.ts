@@ -131,6 +131,7 @@ function formatOf(seg: { bold?: boolean; italic?: boolean }, full?: VDTLineSegme
   if (full.cjkMarks?.bookTitle !== undefined) fmt.book = true;
   if (full.cjkMarks?.sideline) fmt.side = { style: full.cjkMarks.sideline.style, position: full.cjkMarks.sideline.position };
   if (full.charStyle) fmt.charStyle = full.charStyle.style;
+  if (full.gloss) fmt.gloss = { role: full.gloss.role, n: full.gloss.n, ...(full.gloss.expansion !== undefined ? { expansion: full.gloss.expansion } : {}) };
   if (full.tcy) fmt.tcy = true;
   if (full.orientation) fmt.orientation = full.orientation;
   if (full.warichu) fmt.warichu = true;
@@ -306,6 +307,15 @@ function rubyOf(seg: VDTLineSegment, ctx: InlineContext): string {
   return `<ruby${pos}>${rubyPair(seg, ctx)}</ruby>`;
 }
 
+/** The glossary use (#1988) a space at `i` lies inside: the one of the
+ *  words on both sides of it, if they share one. */
+function glossSpace(segs: readonly VDTLineSegment[], i: number): Format['gloss'] {
+  const before = segs[i - 1]?.gloss;
+  const after = segs[i + 1]?.gloss;
+  if (!before || !after || before.n !== after.n) return undefined;
+  return { role: before.role, n: before.n, ...(before.expansion !== undefined ? { expansion: before.expansion } : {}) };
+}
+
 /** `inner` inside the elements and classes of `fmt`. */
 export function wrapFormat(inner: string, fmt: Format): string {
   const classes = [
@@ -334,6 +344,7 @@ export function wrapFormat(inner: string, fmt: Format): string {
   if (fmt.underline) out = `<u>${out}</u>`;
   if (fmt.italic) out = `<em>${out}</em>`;
   if (fmt.bold) out = `<strong>${out}</strong>`;
+  if (fmt.gloss) out = fmt.gloss.role === 'abbr' && fmt.gloss.expansion !== undefined ? `<abbr title="${xmlAttr(fmt.gloss.expansion)}">${out}</abbr>` : `<dfn>${out}</dfn>`;
   if (fmt.lang) out = `<span lang="${xmlAttr(fmt.lang)}" xml:lang="${xmlAttr(fmt.lang)}">${out}</span>`;
   return out;
 }
@@ -408,6 +419,9 @@ export function lineItems(line: VDTLine, ctx: InlineContext, segments = line.seg
       // goes with them: the run stays one `<s>` or `<u>`.
       const fmt: Format = {};
       for (const key of RULES) if (ruledSpace(segs, i, key)) fmt[key] = true;
+      // And one between two words of one glossary use, in its element (#1988).
+      const gloss = glossSpace(segs, i);
+      if (gloss) fmt.gloss = gloss;
       if (text) out.push({ t: 'text', text, fmt, ...(link ? { link } : {}), ...lvlOf(seg) });
       continue;
     }
@@ -566,5 +580,6 @@ export function formatKey(fmt: Format): string {
     fmt.bold ? 'b' : '', fmt.italic ? 'i' : '', fmt.script ?? '', fmt.smallCaps ? 'c' : '', fmt.label ? 'l' : '',
     fmt.dots ? `d${fmt.dotsStyle ?? ''}` : '', fmt.proper ? 'p' : '', fmt.book ? 'k' : '', fmt.side ? `s${fmt.side.style}${fmt.side.position}` : '', fmt.tcy ? 't' : '', fmt.orientation ?? '',
     fmt.warichu ? 'w' : '', fmt.done ? 'x' : '', fmt.lang ?? '', fmt.strike ? 's' : '', fmt.underline ? 'u' : '', fmt.charStyle ?? '',
+    fmt.gloss ? `g${fmt.gloss.n}` : '',
   ].join('|');
 }

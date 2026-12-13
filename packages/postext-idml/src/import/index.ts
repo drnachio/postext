@@ -103,6 +103,11 @@ export function idmlToPostext(input: Uint8Array | ArrayBuffer | IdmlDocument, op
   indexDestinations(ctx, stories);
   const styles = styleConfig(ctx);
   const config: PostextConfig = { ...pageConfig(ctx, layout), ...styles };
+  // Its conditions as the book's versions, its custom text variables as
+  // the book's variables (#1985).
+  const versions = ctx.conds.config();
+  if (versions.variables) config.variables = versions.variables;
+  if (versions.conditions && ctx.opt.whenConditions) config.conditions = versions.conditions;
 
   let chapters: IdmlImportResult['chapters'] = [];
   let templates = 0;

@@ -33,6 +33,7 @@ A slim vertical strip along the left edge holds one button per panel. Each butto
 - **Chapters** (`BookOpen` icon): the active book and its chapter list
 - **Text** (`FileCode` icon): Markdown editor for the current chapter
 - **Resources** (`FolderOpen` icon): bitmap images, SVG drawings, tables, and videos used in the book
+- **Glossary** (`BookA` icon): terms, abbreviations, and symbols the book defines in `:::terms` blocks, and where the text uses them (see [Glossary panel](#glossary-panel))
 - **Fonts** (`Type` icon): typefaces in use and your uploaded font files
 - **Design** (`Settings2` icon): page geometry, typography, headings, figures, boxes, and export settings
 - **Cover** (`BookMarked` icon): print editions, full cover sheet with spine, cover design, and cover copy (see [Print covers](/en/docs/print-covers#in-the-sandbox))
@@ -303,6 +304,17 @@ You can also drag and drop files directly onto the panel, including video files 
 
 All table mutations run through pure functions exported by Postext core (`addRow`, `addColumn`, `removeRow`, `removeColumn`, `mergeCells`, `unmergeCell`, `setCellContent`, `setAlignment`, and `parseTSV`), guaranteeing identical table behavior inside and outside the Sandbox.
 
+#### Glossary panel
+
+Lists every entry the chapters define in `:::terms` blocks (see [Glossaries and abbreviations](/en/docs/document-format-glossary)): its forms, kind, definition, the chapter that defines it and how many times the text cites it. Click a row to see its uses by chapter; each button opens the Text panel on the first use of that chapter. A search box filters by id, forms and definition, and ids the text uses without an entry are listed above the list.
+
+- **New entry** and **Edit** open a form with the id, the kind (*Term*, *Abbreviation*, *Symbol*), the forms that kind prints, the definition, the cross-references, the sort key, the list, and whether the entry takes part in the check for words written without `:gls`. A new entry goes into the last `:::terms` block of the chosen chapter, written like the entries already there, or into a new block at the end of a chapter that has none. Saving rewrites only that entry's lines: comments, quoting and the other entries keep every byte. A changed id renames its uses in every chapter.
+- **Insert** (the arrow on each row) writes a use at the caret of the Text panel: `:gls`, `:Gls`, `:glspl`, `:Glspl`, and for an abbreviation its short, long or full form. Over a selection, the selected words become the use's own words (`:gls[words]{id}`).
+- **Delete** takes the entry out of its block; its uses stay in the text and are reported.
+- **Import** reads a CSV file whose first row names the columns (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… or *definition*, *abbreviation*, *expansion*) or a LaTeX `glossaries` file (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, with the LaTeX turned into inline Markdown). Before anything changes, a preview lists what becomes of each entry: added, left out, or replacing the book's entry of the same id when you choose **Replace them**.
+
+Every change is one step of the undo history. Agents do the same with `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/en/docs/webmcp)). Since postext 1.137.
+
 #### Fonts panel
 
 Inspect every typeface active in your book and manage custom font uploads alongside the built-in Google Fonts catalog:
@@ -322,7 +334,7 @@ Inspect every typeface active in your book and manage custom font uploads alongs
 
 Below 768 px wide, the Sandbox switches to a mobile-optimized layout:
 
-- **Bottom navigation bar.** The activity bar docks along the bottom edge—starting with a **Preview** button followed by the standard panel buttons (wrapping into two rows of four below 352 px). Opening a panel overlays the preview rather than squeezing it side by side; the preview remains mounted underneath (removed from tab order) so dismissing the panel returns you to the exact same page.
+- **Bottom navigation bar.** The activity bar docks along the bottom edge—starting with a **Preview** button followed by the standard panel buttons (wrapping into two rows of five below 440 px). Opening a panel overlays the preview rather than squeezing it side by side; the preview remains mounted underneath (removed from tab order) so dismissing the panel returns you to the exact same page.
 - **Adaptive top bar.** Output tabs, scope selector (or rendition selector on EPUB and SCORM), and host controls (large targets, theme, language) share the top bar above the preview. Below 640 px, the header splits into two tidy rows: logo, scope, and host controls on top, with full-width output tabs underneath (fitting five tabs comfortably at 320 px).
 - **Docked toolbars.** Floating preview toolbars anchor along the bottom of the preview, wrapping onto a second line if needed, while the Canvas editions rail sits cleanly at the top.
 - **Folio.** The 3D Folio tab is hidden on phone screens (see [Folio tab](/en/docs/sandbox-previews#folio-tab)).

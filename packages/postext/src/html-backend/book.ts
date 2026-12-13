@@ -94,8 +94,19 @@ export function htmlFontFaceRule(face: HtmlBookFace): string {
  * exercises gets the script that makes them answerable.
  */
 export function renderHtmlBook(docs: readonly VDTDocument[], options: RenderHtmlBookOptions): string {
+  for (const note of options.fontNotes ?? []) options.onWarning?.(fontNoteWarning(note));
+  const { body, exercises } = htmlBookBody(docs, options);
+  return htmlBookPage(docs, options, { body, ...(exercises ? { script: exerciseScriptTag(EXERCISE_SCRIPT) } : {}) });
+}
+
+/** The exercise script as the page's `<script>`. */
+export const exerciseScriptTag = (source: string): string => `<script>${source.replace(/<\/(script)/gi, '<\\/$1')}</script>`;
+
+/** The chapters' pages as HTML (the `<main>`'s content) and whether any
+ *  has exercises. `refTargets`: the resources another part of the page
+ *  places, beside the ones these chapters do. */
+export function htmlBookBody(docs: readonly VDTDocument[], options: RenderHtmlBookOptions): { body: string; exercises: boolean } {
   const { onWarning } = options;
-  for (const note of options.fontNotes ?? []) onWarning?.(fontNoteWarning(note));
   const refTargets = new Set(docs.flatMap((d) => [...anchoredResourceIds(d)]));
   // The URLs serve the pictures as the screen shows them (single ink
   // applied by htmlBookFiles): no filter on top.
@@ -112,9 +123,22 @@ export function renderHtmlBook(docs: readonly VDTDocument[], options: RenderHtml
   const body = docs.map((d) => renderToHtml(d, renderOptions)).join('\n');
   // Exercises (#1230): the script that makes them answerable, checks
   // them and keeps the answers in the browser, under the file's path.
-  const exercises = docs.some((d) => exerciseDataOf(d) !== undefined)
-    ? `<script>${EXERCISE_SCRIPT.replace(/<\/(script)/gi, '<\\/$1')}</script>`
-    : '';
+  return { body, exercises: docs.some((d) => exerciseDataOf(d) !== undefined) };
+}
+
+/** What a page holds besides its head: the `<main>`'s content, the CSS,
+ *  the markup before and after the `<main>`, and the script at the end. */
+export interface HtmlBookPageParts {
+  body: string;
+  css?: readonly string[];
+  before?: string;
+  after?: string;
+  script?: string;
+}
+
+/** The whole page around `parts`: the head (title, citation tags, the
+ *  faces), the paper colour and the zoom of the first chapter. */
+export function htmlBookPage(docs: readonly VDTDocument[], options: RenderHtmlBookOptions, parts: HtmlBookPageParts): string {
   // The pages are the print layout, in page pixels (page.dpi, 300 by
   // default): shown at 96 dpi, as a browser sizes a printed inch.
   const dpi = docs[0]?.config.page.dpi ?? 96;
@@ -138,13 +162,16 @@ export function renderHtmlBook(docs: readonly VDTDocument[], options: RenderHtml
     `html,body{margin:0;background:${background}}body{${HTML_TEXT_RESET}}`,
     `.postext-book{zoom:${zoom};padding:24px 0}`,
     '.postext-book .pt-page{margin-left:auto;margin-right:auto}',
+    ...(parts.css ?? []),
     '</style>',
     '</head>',
     '<body>',
+    ...(parts.before ? [parts.before] : []),
     '<main class="postext-book">',
-    body,
+    parts.body,
     '</main>',
-    ...(exercises ? [exercises] : []),
+    ...(parts.after ? [parts.after] : []),
+    ...(parts.script ? [parts.script] : []),
     '</body>',
     '</html>',
     '',

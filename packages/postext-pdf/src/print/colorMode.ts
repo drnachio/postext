@@ -31,8 +31,8 @@ export interface PrintColorMode {
   config: ResolvedPrintConfig;
   /** The printing condition the output intent names. */
   condition: { registryName: string; condition: string; name: string };
-  /** PDF/X-1a: no transparency, so translucent colours are pre-composed
-   *  over the paper and soft masks flattened. */
+  /** PDF/X-1a and PDF/A-1: no transparency, so translucent colours are
+   *  pre-composed over the paper and soft masks flattened. */
   flattenTransparency: boolean;
   /** Convert RGB pictures to the output CMYK. */
   convertImages: boolean;
@@ -79,13 +79,15 @@ export function createPrintColorMode(
   spots: ReadonlyMap<string, ResolvedSpotColor> = new Map(),
   overprints: ReadonlySet<string> = new Set(),
   assignedRgbProfile?: IccProfile,
+  /** Flatten transparency whatever the standard: PDF/A-1 (#1994). */
+  flatten = false,
 ): PrintColorMode {
   const transform = outputTransform(profile, {
     intent: config.renderingIntent,
     blackPointCompensation: config.blackPointCompensation,
     preserveNeutrals: config.black.kOnlyNeutrals,
   });
-  const flattenTransparency = config.standard === 'pdfx1a';
+  const flattenTransparency = config.standard === 'pdfx1a' || flatten;
   // The ink table renames, merges and sends inks to process.
   if (config.inks.length > 0) {
     const through = spotsThroughInkTable(spots, authored, config.inks);

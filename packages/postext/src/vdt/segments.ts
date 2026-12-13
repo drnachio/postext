@@ -2,6 +2,7 @@
 // inline icons, ruby, kunten and warichu runs (#1276: split out of vdt.ts).
 import type { ScoreSystem } from '../music/types.js';
 import type { MathRender } from '../math/types.js';
+import type { GlossaryUseMark } from '../types/structure/glossary.js';
 import type { VDTTextDots } from './design.js';
 
 // ---------------------------------------------------------------------------
@@ -212,6 +213,13 @@ export interface VDTLineSegment {
   /** Underlined text (`++text++`), as {@link strike}: the line is drawn
    *  under the characters as `VDTLine.marks`. */
   underline?: VDTSegmentStrike;
+  /** The glossary use (#1988) this segment's words belong to: an
+   *  abbreviation's short form, a term's defining use or a list's headword
+   *  (see {@link GlossaryUseMark}). Read by the tagged PDF, HTML and EPUB
+   *  outputs; a space between two words of one use carries none. `from` /
+   *  `to`: the characters of `text` the use covers when it covers part of
+   *  it (a closing full stop glued to the words). */
+  gloss?: GlossaryUseMark & { from?: number; to?: number };
   /** Present when `kind === 'math'`. The rendered formula. */
   mathRender?: MathRender;
   /** Present when `kind === 'score'` (#1172): the engraved system, drawn

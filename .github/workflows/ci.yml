@@ -176,7 +176,8 @@ jobs:
           key: passed-epubcheck-${{ steps.hash.outputs.hash }}
 
   # veraPDF on postext-pdf's tagged and archival files (#1962): every PDF/A
-  # target and combination of src/__tests__/pdfaConformance.test.ts, and the
+  # target and combination of src/__tests__/pdfaConformance.test.ts, PDF/A-1b
+  # and 1a with flattened transparency (pdfa1Conformance.test.ts, #1994), and the
   # PDF/UA-1 checks of the other VERAPDF tests (skipped by `pnpm test`). The
   # runner's Java installs the pinned release headless, as Homebrew does.
   verapdf:

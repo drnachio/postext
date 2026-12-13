@@ -38,6 +38,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'kuntenExceedsLeading':
     case 'arabicMarksExceedLeading':
     case 'lineNumberOverlap':
+    case 'glossaryMarginUnplaced':
     case 'dropCap':
     case 'codeOverflow':
     case 'columnsTooNarrow':
@@ -60,6 +61,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'condition':
       return GitBranch;
     case 'glossary':
+    case 'glossaryUnmarkedUse':
       return BookA;
     case 'articleMetadata':
       return IdCard;

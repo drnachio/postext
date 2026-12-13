@@ -14,7 +14,11 @@ vi.mock('../epub/inputs.js', async (original) => ({ ...(await original<object>()
 const doc = { pages: [{}, {}], config: { page: { dpi: 96 } } } as unknown as VDTDocument;
 vi.mock('../book/paginate.js', () => ({ paginateBook: vi.fn(async ({ onChapter }: { onChapter: (d: number, t: number) => void }) => { onChapter(1, 1); return { plan: {} }; }) }));
 vi.mock('../book/printChain.js', () => ({ layOutBookPrint: vi.fn(async ({ onChapter }: { onChapter: (d: number, t: number) => void }) => { onChapter(1, 1); return [doc]; }) }));
-vi.mock('postext', async (original) => ({ ...(await original<object>()), renderHtmlBook: vi.fn((_docs: unknown, o: { title: string; lang: string }) => `<title>${o.title}</title><html lang="${o.lang}">`) }));
+vi.mock('postext', async (original) => ({
+  ...(await original<object>()),
+  renderHtmlBook: vi.fn((_docs: unknown, o: { title: string; lang: string }) => `<title>${o.title}</title><html lang="${o.lang}">`),
+  renderHtmlBookVersions: vi.fn((versions: { name: string; label: string }[]) => versions.map((v) => `${v.name}=${v.label}`).join('|')),
+}));
 
 const { compileBook, compiledBaseName } = await import('./compileBook.js');
 const { compiledEdition } = await import('./edition.js');
@@ -113,6 +117,27 @@ describe('compileBook (#1526)', () => {
     await compileBook({ projectId: 'p1', format: 'html', uiLocale: 'fr', epubLayout: 'fixed', profileBaseUrl: 'https://example.test/icc/' }, h);
     expect(layouts.get).toHaveBeenCalledWith(['es-1']);
     expect(layouts.put).not.toHaveBeenCalled();
+  });
+
+  it('lays every variant out on its own for an HTML page with every version (#1986)', async () => {
+    const { layOutBookPrint } = await import('../book/printChain.js');
+    const { paginateBook } = await import('../book/paginate.js');
+    const conditions = { axes: { audience: { values: ['student', 'teacher'], labels: { teacher: "Teacher's edition" } } }, variants: { student: { audience: 'student' }, teacher: { audience: 'teacher' } }, active: 'teacher' };
+    record.current = { ...book(), editions: undefined, config: { locale: 'es', conditions } };
+    vi.mocked(layOutBookPrint).mockClear();
+    vi.mocked(paginateBook).mockClear();
+    const { host: h } = host();
+    const out = await compileBook({ projectId: 'p1', format: 'html', uiLocale: 'es', epubLayout: 'fixed', profileBaseUrl: '', htmlVersions: true }, h);
+    // The version the book is set to first, then the others.
+    expect(new TextDecoder().decode(out.bytes)).toBe("teacher=Teacher's edition|student=student");
+    const actives = vi.mocked(layOutBookPrint).mock.calls.map(([a]) => (a.config.conditions as { active?: string; output?: string }));
+    expect(actives).toEqual([expect.objectContaining({ active: 'teacher', output: 'html' }), expect.objectContaining({ active: 'student', output: 'html' })]);
+    // The stored records are the version on screen's: not read as another's.
+    expect(vi.mocked(paginateBook).mock.calls.every(([a]) => Object.keys(a.layouts ?? {}).length === 0)).toBe(true);
+    // Without variants, one version as before.
+    record.current = book();
+    const plain = await compileBook({ projectId: 'p1', format: 'html', uiLocale: 'fr', epubLayout: 'fixed', profileBaseUrl: '', htmlVersions: true }, h);
+    expect(new TextDecoder().decode(plain.bytes)).toContain('<title>');
   });
 
   it('fails on a book that is gone or an edition it lacks, its layout service ended', async () => {

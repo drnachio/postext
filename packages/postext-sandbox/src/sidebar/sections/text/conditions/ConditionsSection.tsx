@@ -9,11 +9,12 @@ import { memo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { ConditionAxisConfig, ConditionsConfig, ConditionValues } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
-import { CollapsibleSection, FieldGroup, ItemCard, ItemCardListActions, moveCardState, openCard, SelectInput } from '../../../../controls/index.js';
+import { CollapsibleSection, FieldGroup, ItemCard, ItemCardListActions, moveCardState, openCard, SelectInput, ToggleSwitch } from '../../../../controls/index.js';
 import { Button, ConfirmPopover, IconButton } from '../../../../ui/index.js';
 import { SearchScope } from '../../../search/SearchScope.js';
 import { ConditionAxisCard } from './ConditionAxisCard.js';
-import { activeChoice, axisName, conditionsPatch, nextName, removeAxis, removeVariant, renameAxis, renameVariant, setAxisValue, valueLabel } from './conditionsEdit.js';
+import { activeChoice, axisName, conditionsPatch, nextName, removeAxis, removeVariant, renameAxis, renameVariant, setAxisValue, setReview, valueLabel } from './conditionsEdit.js';
+import { ReviewLegend } from './ReviewLegend.js';
 import { DraftField } from './DraftField.js';
 
 /** The option of a values-by-axis select that leaves the axis to its
@@ -196,6 +197,16 @@ export const ConditionsSection = memo(function ConditionsSection() {
           {activeValue === CUSTOM && (
             <AxisValueSelects axes={axes} values={choice.kind === 'custom' ? choice.values : {}} onChange={(values) => setActive(values)} />
           )}
+          {/* conditions.review (#1983): every version at once, marked. */}
+          <ToggleSwitch
+            label={labels.conditionsReview}
+            tooltip={labels.conditionsReviewHint}
+            checked={conditions.review === true}
+            onChange={(on) => write(setReview(conditions, on))}
+            isDefault={conditions.review !== true}
+            onReset={() => write(setReview(conditions, false))}
+          />
+          {conditions.review === true && <ReviewLegend axes={axes} />}
         </FieldGroup>
       )}
     </CollapsibleSection>

@@ -4,9 +4,10 @@
 // items of the row's menu, one per format (a book in several languages
 // asks which edition), and the line of the panel that follows the work.
 
-import { BookOpen, FileText, Globe, X } from 'lucide-react';
-import { type ProjectSummary, useSandboxLabels } from '../../context/SandboxContext.js';
+import { BookOpen, FileText, Globe, Layers, X } from 'lucide-react';
+import { type ProjectSummary, useSandboxActiveProjectId, useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import type { CompiledFormat, CompileProgress } from '../../export/compileBook.js';
+import type { CompileChoice } from '../../export/useCompileBook.js';
 import { cancelCompile, dismissCompileFailure, useCompileState } from '../../export/compileStore.js';
 import { sameLocaleTag } from '../../presets/locale.js';
 import { localeDisplayName } from '../../presets/localeNames.js';
@@ -17,8 +18,10 @@ import { ProgressMeter, progressFraction, progressText } from '../../viewport/ep
 const FORMATS = [
   { format: 'pdf', icon: <FileText size={13} />, label: 'projectCompilePdf' },
   { format: 'html', icon: <Globe size={13} />, label: 'projectCompileHtml' },
+  // Every version on one page, with a switcher (#1986): a book with variants.
+  { format: 'html', icon: <Layers size={13} />, label: 'projectCompileHtmlVersions', choice: { htmlVersions: true }, versions: true },
   { format: 'epub', icon: <BookOpen size={13} />, label: 'projectCompileEpub' },
-] as const satisfies readonly { format: CompiledFormat; icon: unknown; label: keyof SandboxLabels }[];
+] as const satisfies readonly { format: CompiledFormat; icon: unknown; label: keyof SandboxLabels; choice?: CompileChoice; versions?: boolean }[];
 
 const FORMAT_NAMES: Record<CompiledFormat, string> = { pdf: 'PDF', html: 'HTML', epub: 'EPUB 3', jats: 'JATS', bits: 'BITS' };
 
@@ -32,24 +35,33 @@ export function compileEditions(project: Pick<ProjectSummary, 'locales'>): reado
 export function CompileMenuItems({ project, uiLocale, onCompile }: {
   project: ProjectSummary;
   uiLocale: string;
-  onCompile: (format: CompiledFormat, locale?: string) => void;
+  onCompile: (format: CompiledFormat, locale?: string, choice?: CompileChoice) => void;
 }) {
   const labels = useSandboxLabels();
   const busy = useCompileState().job !== null;
   const editions = compileEditions(project);
+  // The book on screen as it is now; another as it was saved.
+  const activeId = useSandboxActiveProjectId();
+  const liveVariants = useSandboxSelector((s) => Object.keys(s.config.conditions?.variants ?? {}).length);
+  const variants = project.id === activeId ? liveVariants : project.variants ?? 0;
+  const items = FORMATS.filter((f) => !('versions' in f) || variants > 1);
   return (
     <>
-      {FORMATS.map(({ format, icon, label }) => editions.length > 0 ? (
-        <MenuSubmenu key={format} icon={icon} label={labels[label]} disabled={busy}>
-          {editions.map((l) => (
-            <MenuItem key={l} selected={sameLocaleTag(l, project.locale ?? '')} onClick={() => onCompile(format, l)}>
-              {localeDisplayName(l, uiLocale)}
-            </MenuItem>
-          ))}
-        </MenuSubmenu>
-      ) : (
-        <MenuItem key={format} icon={icon} disabled={busy} onClick={() => onCompile(format)}>{labels[label]}</MenuItem>
-      ))}
+      {items.map((item) => {
+        const { format, icon, label } = item;
+        const choice = 'choice' in item ? item.choice : undefined;
+        return editions.length > 0 ? (
+          <MenuSubmenu key={label} icon={icon} label={labels[label]} disabled={busy}>
+            {editions.map((l) => (
+              <MenuItem key={l} selected={sameLocaleTag(l, project.locale ?? '')} onClick={() => onCompile(format, l, choice)}>
+                {localeDisplayName(l, uiLocale)}
+              </MenuItem>
+            ))}
+          </MenuSubmenu>
+        ) : (
+          <MenuItem key={label} icon={icon} disabled={busy} onClick={() => onCompile(format, undefined, choice)}>{labels[label]}</MenuItem>
+        );
+      })}
     </>
   );
 }

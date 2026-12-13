@@ -7,6 +7,7 @@ import { type ColorMode, type PrintColorMode, isPrintMode, modeKey, overPaper } 
 import type { PageCtx } from '../primitives.js';
 import { mixColor, planMix } from '../../print/plates.js';
 import { droppedOffPlates, isScreenVarnish } from '../../print/finishes.js';
+import { flatScope, overScopePaper } from '../../archive/flatten.js';
 
 export function makeScale(dpi: number): number {
   return 72 / dpi;
@@ -52,6 +53,10 @@ export function colorFromHex(hex: string, colorSpace: ColorMode): Color {
     if (found) return spotColor(hex, overprints && !found.overprint ? { ...found, overprint: true } : found, colorSpace);
     if (overprints) return overprintColor(hex, colorSpace);
   }
+  // PDF/A-1 without a print mode (#1994): a translucent colour is set as
+  // it shows over the page's paper, with no alpha.
+  const flat = isPrintMode(colorSpace) ? undefined : flatScope();
+  if (flat && !isPrintMode(colorSpace) && colorAlpha(hex) < 1) return flatColor(hex, colorSpace, flat);
   const key = `${modeKey(colorSpace)}|${hex}`;
   const cached = colorCache.get(key);
   if (cached) return cached;
@@ -93,6 +98,20 @@ export function colorFromHex(hex: string, colorSpace: ColorMode): Color {
   if (alpha < 1) (color as AlphaColor).alpha = alpha;
   colorCache.set(key, color);
   return color;
+}
+
+/** A translucent colour over the paper of a flattening scope, opaque. Not
+ *  cached: the paper belongs to the page. */
+function flatColor(hex: string, colorSpace: Exclude<ColorMode, PrintColorMode>, flat: NonNullable<ReturnType<typeof flatScope>>): Color {
+  flat.flattened.add(hex);
+  const c = hexToRgb(hex);
+  const [r, g, b] = overScopePaper(flat, c.r, c.g, c.b, colorAlpha(hex));
+  if (colorSpace === 'cmyk') {
+    const k = rgbToCmyk({ r, g, b });
+    return cmyk(k.c, k.m, k.y, k.k);
+  }
+  if (colorSpace === 'grayscale') return grayscale(rgbToGrayscale({ r, g, b }));
+  return rgb(r, g, b);
 }
 
 /** A spot colour on its ink's own plate; flattened over the paper, a

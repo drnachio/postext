@@ -21,6 +21,8 @@ export const metadata = {
 
 <YouTubeVideo film="everyOutput" />
 
+<strong>版本选择器</strong>（`GitBranch` 图标，声明了条件轴的书才会显示）：选择所有预览显示的书的版本，可以是某个变体、各轴的默认值或逐轴指定的值（见[条件与变量](/zh/docs/document-format-conditions)）。其中的<strong>审阅所有版本</strong>开关同时显示所有版本：每个条件块和条件短语都会保留，以其轴的颜色标出并注明条件，所选版本不含的内容显示为灰色并加删除线。审阅打开时，按钮显示各轴的颜色，选择器会列出它们；PDF 导出也会印出审阅（见[审阅所有版本](/zh/docs/document-format-conditions#审阅所有版本)）。自 postext 1.133 起。
+
 为了让打字和拖动配置滑块时画面依然顺滑，每个视口都会在独立的 **Web Worker**（`postext/worker`）中运行排版流水线。视口内置的 `useLayoutWorker` hook 负责管理工作线程生命周期，通过可转移的 `ArrayBuffer` 零拷贝传输字体文件，并采用**后发优先的取消机制**：每当你敲击键盘或调整滑块，系统都会先通过 `AbortSignal` 中止尚未完成的旧构建，再开启新一轮排版，确保快速输入绝不会在主线程上堆积过期任务。视口卸载时会自动销毁对应的 Worker 并拒绝所有未完成请求。如需在自己的应用中复用这一架构，请参阅[配置 › 在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)。
 
 <Illustration name="SandboxSyncFlow" data='{"title": "一个VDT，五种输出", "desc": "沙盒里的Markdown和配置汇入内存中的同一个VDT。Canvas、PDF、书页、HTML和EPUB 3都从这个VDT渲染，所以每个标签页显示的版面都相同。", "caption": "五个输出标签页都来自同一个VDT。", "markdownLabel": "Markdown", "configLabel": "配置", "vdtTitle": "VDT", "vdtSubtitle": "共享的版面", "canvasLabel": "Canvas", "htmlLabel": "HTML", "folioLabel": "书页", "pdfLabel": "PDF", "epubLabel": "EPUB 3", "singleSource": "唯一的数据来源"}' />
@@ -99,6 +101,7 @@ export const metadata = {
 - **重新计算**（`RefreshCw` 图标）——根据最新书稿与配置立即重建 PDF。当你修改了不会自动触发重建的选项，或在网络字体刚加载完毕时非常实用。
 - **下载**（`Download` 图标）——将当前 PDF 保存到本地磁盘，默认取文档第一个一级标题（H1）作为文件名（若无标题则命名为 `document.pdf`）。
 - **印刷检查**（`ShieldCheck` 图标）——在 Worker 中直接回读当前 PDF 的原始字节流，并对照商业印刷厂的印前规范逐项审计：包括文件基础属性（PDF 版本、总页数、文件大小、PDF/X 标准与输出意图、成品尺寸、出血、页面框、裁切线，以及总页数是否为 4 的倍数）、字体嵌入情况（是否全量嵌入或列出未嵌入字体）、油墨与色彩（CMYK 与专色版、矢量与图像中的带/无配置文件 RGB、PDF/X-1a 中的透明度冲突、叠印设置），以及印前检查发现的生产隐患（按类别归类并注明具体页码）。报告顶部会给出明确结论（存在致命印刷错误、需人工复查项，或检查范围内全部通过），并在下方坦诚列出无法仅凭 PDF 字节读取的项目（如位图分辨率、图像总墨量覆盖率、极细线条与陷印）。损坏无法回读的文件或已过期的 PDF 均不会判为通过；在报告界面中你可以直接下载、重新生成过期 PDF，或跳转至**检查**面板（常规的**下载**按钮则始终直接保存）。智能体也可以通过 `sandbox_run_viewer` 的 `check` 动作执行同等印前检查。
+- **合规报告**（`BadgeCheck` 图标，`pdfGeneration.conformance` 指定了 PDF/A 或 PDF/UA 目标时显示）——每次带目标导出后在 PDF 旁边打开，内容在 Worker 中从文件字节读回：设置声明的目标和文件 XMP 声明的目标；写入器为它们更改或省略的内容（拼合的透明、删除的表单脚本、省略或缺少的附件、任何文件都无法满足的组合），每项都有一个打开对应设置的按钮；附加的文件及其大小、关系和类型；XMP 数据包，折叠显示，等宽字体；带标签的文件还会列出按类型统计的结构元素、语言以及带替代文本的图；再加上几项 Postext 可能违反的规则的快速检查（标识、输出意图、嵌入字体、标签、语言、标题、关系、加密）。这不是验证：报告给出这本书的 `postext pdf … --validate` 命令（带复制按钮）和 veraPDF 在线演示的链接。在手机上，它会盖住 PDF，直到你关闭它。智能体可以在 `sandbox_run_viewer` 的 PDF 状态中读取同一份报告（`conformance`）。自 postext 1.138 起。
 - **打印**（`Printer` 图标）——唤起浏览器针对内嵌 PDF 查看器的打印对话框（多数浏览器亦支持在此另存为 PDF）。
 - **当前章 / 整本书**（位于标签栏左侧，仅在多章书籍中出现）——默认仅渲染当前章（但自动接续前面各章的页码与编号），切换后则将全书合并输出为一份连续完整的 PDF。Canvas 标签页拥有独立的对应选择器（见[书与章](/zh/docs/sandbox-books-saving#书与章)）。
 

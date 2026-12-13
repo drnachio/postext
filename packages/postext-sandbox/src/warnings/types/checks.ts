@@ -3,6 +3,7 @@
 import type { ContrastIssue, PreflightIssue, PreflightSeverity } from 'postext';
 
 export type { ArticleMetadataPayload, ArticleWarningPayload, JatsCheckPayload } from './article.js';
+export type { GlossaryMarginPayload, GlossaryUnmarkedPayload } from './glossary.js';
 
 /** `Omit` over each member of a union. */
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
@@ -36,4 +37,4 @@ export interface SnippetPlace {
  *  for its targets (`stale`: the book has changed since that PDF). */
 export type ConformanceWarningPayload =
   | { kind: 'pdfConformanceConflict'; path: string; value: string; used: string; suggestion?: string }
-  | { kind: 'pdfArchive'; problem: 'formScript' | 'attachmentSkipped' | 'attachmentMissing' | 'placedPdf'; value?: string; count?: number; stale?: true };
+  | { kind: 'pdfArchive'; problem: 'formScript' | 'attachmentSkipped' | 'attachmentMissing' | 'placedPdf' | 'transparency'; value?: string; count?: number; stale?: true };

@@ -158,6 +158,35 @@ Jeder Eintrag druckt sein Stichwort fett, seine Langform und Definition, die Sei
 
 Jeder Eintrag ist ein Linkziel: Die Vorkommen verlinken darauf, sodass in einem PDF, einem EPUB oder dem HTML-Viewer ein Klick auf ein erstes Vorkommen den Eintrag öffnet. Die Verzeichnisse werden nach der Kollation der Buchsprache sortiert, derselben wie beim Register, nach `sort` oder dem Stichwort; das Symbolverzeichnis behält die Reihenfolge der `:::terms`-Blöcke bei. Standardmäßig enthält ein Verzeichnis nur die Einträge, die der Text verwendet.
 
+## Was die Ausgaben über eine Verwendung wissen
+
+Neben ihren Wörtern teilt eine Verwendung den Ausgaben mit, was diese Wörter sind, damit ein Screenreader oder ein Lesesystem eine Abkürzung von einem gewöhnlichen Wort unterscheiden kann. Die Seite sieht gleich aus.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ausgabe</th>
+      <th>Was sie trägt</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Getaggtes PDF</td>
+      <td>Die Kurzform einer Abkürzung ist ein <code>Span</code>, dessen <code>/E</code> die Langform enthält: Ein Screenreader liest <em>PDF for Universal Accessibility</em>, wo die Seite <em>PDF/UA</em> druckt. Ein Verzeichnis ist ein <code>L</code> mit einem <code>LI</code> je Eintrag, das Stichwort als <code>Lbl</code> und der Rest als <code>LBody</code>. Eine verlinkte Verwendung ist ein <code>Link</code> zum Eintrag.</td>
+    </tr>
+    <tr>
+      <td>HTML-Viewer</td>
+      <td><code>&lt;abbr title="…"&gt;</code> um die Kurzform einer Abkürzung, <code>&lt;dfn&gt;</code> um die erste Verwendung eines Begriffs und um jedes Stichwort eines Verzeichnisses.</td>
+    </tr>
+    <tr>
+      <td>EPUB</td>
+      <td>Dieselben <code>&lt;abbr&gt;</code> und <code>&lt;dfn&gt;</code>. In der umbrechbaren Ausgabe (<code>reflowable</code>) ist ein Verzeichnis eine Definitionsliste in einem Abschnitt mit <code>epub:type="glossary"</code> und <code>role="doc-glossary"</code>: jedes Stichwort ein <code>&lt;dt epub:type="glossterm"&gt;</code>, der Rest des Eintrags ein <code>&lt;dd epub:type="glossdef"&gt;</code>, weiterhin in einer Zeile und mit eingezogenen Folgezeilen wie im Druck.</td>
+    </tr>
+  </tbody>
+</table>
+
+Die erste Verwendung einer Abkürzung schreibt die Langform schon aus und trägt daher keine Erweiterung; ebenso wenig eigene Wörter, Symbole und spätere Verwendungen eines Begriffs. Seit postext 1.136.
+
 ## Einstellungen
 
 ```ts
@@ -216,9 +245,92 @@ const config: PostextConfig = {
 
 Die Seitenzahlen stammen aus demselben Mechanismus wie das [Register](/de/docs/document-format-notes-references#register): Jedes Vorkommen hinterlässt eine unsichtbare Marke, und das Verzeichnis liest die Seite, auf der jede Marke landet. Bereiche werden zusammengefasst wie im Register, und die Seitenangaben folgen der Seitenzählung des Buchs.
 
+## Definitionen am Rand
+
+Viele Lehrbücher drucken die Definition eines Schlüsselbegriffs in den Außenrand, neben die Zeile, in der er zum ersten Mal vorkommt. `glossary.margin` setzt das aus denselben `:::terms`-Einträgen: Die Notiz beginnt mit dem Stichwort in Fett, trägt die `description` des Eintrags (eine Abkürzung ohne Beschreibung gibt ihre Langform) und steht auf Höhe der Zeile der Verwendung, auf derselben Seite.
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    margin: { enabled: true, use: 'first', side: 'outer', maxLines: 8, fallback: 'footnote' },
+  },
+};
+```
+
+
+<table>
+  <thead>
+    <tr>
+      <th>Schlüssel</th>
+      <th>Was er festlegt</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td>Setzt die Definitionen in den Rand. Standardmäßig aus.</td>
+    </tr>
+    <tr>
+      <td><code>use</code></td>
+      <td>Welche Verwendungen eine Notiz erhalten: <code>first</code> (die erste Verwendung des Eintrags im Buch, der Standard; mit <code>firstUse.scope: 'book'</code> zählen die Kapitel davor), <code>firstPerChapter</code> (neu in jedem Kapitel und nach jeder Überschrift der Ebene 1) oder <code>every</code>.</td>
+    </tr>
+    <tr>
+      <td><code>side</code></td>
+      <td><code>outer</code> (der Standard) oder <code>inner</code> richten sich nach der Seite, <code>left</code> und <code>right</code> sind fest. Ein Layout mit einer Randspalte für Gleitobjekte (<code>layout.sideColumnRole: 'floats'</code>) setzt die Notizen in diese Spalte, neben ihre Gleitobjekte, gleich welche Seite eingestellt ist.</td>
+    </tr>
+    <tr>
+      <td><code>paragraphStyle</code>, <code>headword</code></td>
+      <td>Ein Absatzformat des Buches für die Notizen; ohne eines die Grundschrift mit 80 % ihrer Größe und ihres Zeilenabstands, im Flattersatz. <code>headword: false</code> lässt das Stichwort weg.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code>, <code>width</code>, <code>spacing</code></td>
+      <td>Zwischen Satzspiegel und Notizen (<code>4mm</code>); die Breite der Notizen (ohne Wert der Rand abzüglich des Abstands auf jeder Seite); zwischen zwei gestapelten Notizen (<code>0.5em</code>).</td>
+    </tr>
+    <tr>
+      <td><code>maxLines</code></td>
+      <td>Eine Definition mit mehr Zeilen kommt nicht in den Rand. Standardmäßig 8.</td>
+    </tr>
+    <tr>
+      <td><code>fallback</code></td>
+      <td>Was mit einer Definition geschieht, für die der Rand keinen Platz hat: <code>footnote</code> (der Standard) setzt sie als Fußnote der Verwendung, <code>none</code> lässt sie weg.</td>
+    </tr>
+  </tbody>
+</table>
+
+Zwei Verwendungen in nahen Zeilen stapeln ihre Notizen untereinander. Eine Notiz, die über den Fuß des Satzspiegels hinausliefe, rückt so weit nach oben, wie die Notiz darüber es erlaubt; reicht das nicht, ist der Rand schmaler als vier Geviert der Notiz oder die Definition länger als `maxLines`, greift die Ausweichlösung, und das Bedienfeld Prüfungen meldet eine Warnung `glossaryMarginUnplaced` mit dem Grund (`narrow`, `long`, `full` oder `vertical` für senkrechten Text, der keine Randnotizen erhält). Die Notizen nehmen dem Text keinen Platz, ein Buch, das sie einschaltet, behält also seine Seiten; die Ausweichlösung Fußnote setzt das Kapitel ein weiteres Mal mit den Fußnoten, die sie hinzufügt. Seit postext 1.137.
+
+## Ausgeschriebene Begriffe
+
+Ein Text, der „PDF/UA“ von Hand statt `:gls{pdfua}` schreibt, verliert, was die Verwendung ihm gibt: die Langform bei der ersten Verwendung, den Link zum Eintrag und die Seite in der Liste. Mit eingeschaltetem `glossary.checks.unmarkedUse` melden das Bedienfeld Prüfungen und `postext check` jede Stelle, an der der Text die Wörter eines Eintrags ausschreibt:
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+Die Kurzform einer Abkürzung wird so erkannt, wie sie geschrieben ist, `PDF` entspricht also nicht `pdf`. Ein Begriff wird mit großem oder kleinem Anfangsbuchstaben jedes seiner Wörter erkannt, `Kerning` am Satzanfang zählt also. Pluralformen zählen, und jede Form muss ein ganzes Wort sein; auf der Seite eines chinesischen oder japanischen Textes ist kein Leerzeichen nötig. Wo zwei Formen aufeinandertreffen, gewinnt die längere: `PDF/UA` wird als `pdfua` gemeldet, nicht als `pdf`. Die Prüfung überspringt Code, Formeln, Überschriften, Links, `:gls`-Verwendungen, Attribute, Fußnotenmarken, `:::terms`-Blöcke und Direktivzeilen und liest den Text, den die aktive Fassung druckt. Symbole werden nicht geprüft.
+
+Jede Warnung `glossaryUnmarkedUse` nennt die Wörter, den Eintrag und die Stelle, und im Sandbox öffnet ein Klick das Kapitel an dieser Zeile. Wörter, die keine Verwendung des Eintrags sind, etwa ein Zitat oder eine andere Bedeutung des Wortes, können bleiben, wie sie sind. Um einen Eintrag von der Prüfung auszunehmen, geben Sie ihm `check: false`:
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+Die Prüfung ist standardmäßig aus und liest nur den Quelltext, sie ändert also den Satz nicht. Seit postext 1.137.
+
 ## Bücher mit mehreren Kapiteln
 
 Die Kapitel eines Buchs teilen sich ein Glossar. Die Einträge aller Kapitel sind ab dem ersten bekannt, und mit dem Geltungsbereich `book` wird das erste Vorkommen über das ganze Buch gezählt: Ein Kapitel, dessen erstes Vorkommen schon in einem früheren Kapitel stand, druckt die Kurzform. Die CLI, die Sandbox und die Bundle-API verketten das für Sie. Ein Host, der die Kapitel einzeln setzt, reicht die Einträge in `LayoutContinuation.glossary` weiter, das `continuationAfter` füllt; `bookGlossarySeed(chapters)` gibt dem ersten Kapitel die Einträge aller Kapitel.
+
+## In der Sandbox
+
+Das [Bedienfeld Glossar](/de/docs/sandbox#bedienfeld-glossar) der Sandbox listet jeden Eintrag des Buchs mit seinen Verwendungen, fügt Einträge über ein Formular hinzu und bearbeitet sie, setzt eine Verwendung an den Cursor und importiert eine CSV- oder LaTeX-Datei für `glossaries`; es schreibt dabei für Sie in die `:::terms`-Blöcke. Seit postext 1.137.
 
 ## Warnungen
 

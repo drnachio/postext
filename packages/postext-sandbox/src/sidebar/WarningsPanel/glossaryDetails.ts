@@ -1,11 +1,13 @@
 // The detail line of the Checks panel's glossary warnings (#1961): the
-// entry at fault and what is wrong.
+// entry at fault and what is wrong, and the words written out where a use
+// was meant (#1991).
 import type { WarningPayload } from '../../warnings/types.js';
 import type { SandboxLabels } from '../../types/index.js';
 
-type GlossaryPayload = Extract<WarningPayload, { kind: 'glossary' }>;
+type GlossaryPayload = Extract<WarningPayload, { kind: 'glossary' | 'glossaryUnmarkedUse' }>;
 
 export function glossaryDetail(payload: GlossaryPayload, labels: SandboxLabels): string {
+  if (payload.kind === 'glossaryUnmarkedUse') return labels.warningsGlossaryUnmarkedUseDetail.replaceAll('__text__', payload.text).replaceAll('__id__', payload.id);
   const text = {
     undefinedTerm: labels.warningsGlossaryUndefinedTermDetail,
     duplicateId: labels.warningsGlossaryDuplicateIdDetail,

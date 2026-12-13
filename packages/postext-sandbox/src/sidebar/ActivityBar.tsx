@@ -1,7 +1,7 @@
 'use client';
 
 import { LargeTargetsToggle } from '../ui/LargeTargetsToggle.js';
-import { BookOpen, BookMarked, FileCode, Settings2, FolderOpen, AlertTriangle, Type, Files, Eye } from 'lucide-react';
+import { BookOpen, BookMarked, FileCode, Settings2, FolderOpen, AlertTriangle, Type, Files, Eye, BookA } from 'lucide-react';
 import { useRef, useLayoutEffect, useEffect, useCallback, useState, type ReactNode } from 'react';
 import { useSandboxDispatch, useSandboxLabels, useSandboxPresetStale, useSandboxSelector, useSandboxWarnings } from '../context/SandboxContext.js';
 import type { PanelId } from '../types/index.js';
@@ -17,8 +17,8 @@ interface ActivityBarProps {
   homeLink?: ReactNode;
 }
 
-type NavLabelKey = 'navBooks' | 'navChapters' | 'navManuscript' | 'navResources' | 'navFonts' | 'navDesign' | 'navCover' | 'navWarnings';
-type NavHintKey = 'navBooksHint' | 'navChaptersHint' | 'navManuscriptHint' | 'navResourcesHint' | 'navFontsHint' | 'navDesignHint' | 'navCoverHint' | 'navWarningsHint';
+type NavLabelKey = 'navBooks' | 'navChapters' | 'navManuscript' | 'navResources' | 'navGlossary' | 'navFonts' | 'navDesign' | 'navCover' | 'navWarnings';
+type NavHintKey = 'navBooksHint' | 'navChaptersHint' | 'navManuscriptHint' | 'navResourcesHint' | 'navGlossaryHint' | 'navFontsHint' | 'navDesignHint' | 'navCoverHint' | 'navWarningsHint';
 
 /** Workflow order: pick a book, arrange its chapters, write, add figures and fonts, design,
  *  then check. Each entry has a one-word label (shown under the icon) and a
@@ -28,6 +28,7 @@ const PANEL_ICONS: { id: PanelId; Icon: typeof FileCode; labelKey: NavLabelKey; 
   { id: 'chapters', Icon: BookOpen, labelKey: 'navChapters', hintKey: 'navChaptersHint' },
   { id: 'markdown', Icon: FileCode, labelKey: 'navManuscript', hintKey: 'navManuscriptHint' },
   { id: 'resources', Icon: FolderOpen, labelKey: 'navResources', hintKey: 'navResourcesHint' },
+  { id: 'glossary', Icon: BookA, labelKey: 'navGlossary', hintKey: 'navGlossaryHint' },
   { id: 'fonts', Icon: Type, labelKey: 'navFonts', hintKey: 'navFontsHint' },
   { id: 'config', Icon: Settings2, labelKey: 'navDesign', hintKey: 'navDesignHint' },
   { id: 'cover', Icon: BookMarked, labelKey: 'navCover', hintKey: 'navCoverHint' },
@@ -263,10 +264,10 @@ export function MobileNavBar() {
   ];
 
   return (
-    // Nine 44px targets do not fit a narrow screen in one row: below 396px
-    // the bar is two rows, of five and four (WCAG 1.4.10, 2.5.5).
+    // Ten 44px targets do not fit a narrow screen in one row: below 440px
+    // the bar is two rows of five (WCAG 1.4.10, 2.5.5).
     <nav
-      className="grid shrink-0 grid-cols-9 items-stretch border-t max-[395px]:grid-cols-5"
+      className="grid shrink-0 grid-cols-10 items-stretch border-t max-[439px]:grid-cols-5"
       style={{
         borderColor: 'var(--rule)',
         backgroundColor: 'var(--background)',

@@ -763,7 +763,8 @@ A title published in several versions (student/teacher, regions, products, print
 (document-format.md §12a). Find what varies: DITA `audience`/`platform`/`product`/`props` and the `.ditaval` per
 deliverable; Quarto `.content-visible`/`.content-hidden` and `when-format`/`when-profile`; AsciiDoc `ifdef`/`ifndef`;
 Sphinx `.. only::`; LaTeX `comment`/`optional` toggles and `\newif`; MadCap Flare condition tag sets; InDesign
-conditions, condition sets and text variables (`import-idml --conditions all` keeps hidden text, then mark it); Word
+conditions, condition sets and text variables (`import-idml` reads them as `:when`/`:::when`, axes, variants
+and variables since postext 1.135; a hand-made condition comes back as an axis `shown|hidden`: rename it); Word
 hidden text. Make one axis per dimension, one variant per edition really published, and `variables` for names, prices,
 versions and URLs (`$by` when they change with an axis). Then `postext check --all-variants`.
 

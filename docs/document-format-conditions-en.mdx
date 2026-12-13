@@ -68,6 +68,10 @@ const config: PostextConfig = {
       <td>The <code>output</code> axis. The run sets it: <code>pdf</code> by default, <code>html</code> in the HTML viewer, the command's output in the CLI, the preview's in the Sandbox. Set it yourself only to build one output as another.</td>
     </tr>
     <tr>
+      <td><code>conditions.review</code></td>
+      <td>The review of every version at once, a proof to read: every branch and phrase kept, marked in its axis colour (see <a href="#reviewing-every-version">Reviewing every version</a>). Default <code>false</code>.</td>
+    </tr>
+    <tr>
       <td><code>variables</code></td>
       <td>The book's variables by name. A value is Markdown. A value of the form <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> follows one axis.</td>
     </tr>
@@ -189,11 +193,57 @@ From the [command line](/en/docs/command-line):
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` makes a declared variant the active one, `--when AXIS=VALUE` sets one axis over it, and `--var NAME=VALUE` sets a variable. Each command sets the `output` axis to what it writes, unless `--when output=…` says otherwise. `check --all-variants` reads the text as every declared variant and reports each one's warnings.
 
+`pdf`, `html`, `epub`, `jats`, `bits` and `build` take `--all-variants` (or `--variants a,b`) to write every version in one run, one file each (`out/book.teacher-eu.pdf`), with the book read and its fonts resolved once; `diff --all-variants` compares two builds version by version. Since postext 1.132.
+
+`postext html --switcher` writes every version on one HTML page instead, each laid out on its own, and the reader picks one from a list at the top of the window. The address keeps the choice (`book.html?version=teacher-eu`), and switching keeps the reading place (see [A book with several versions on one page](/en/docs/configuration-html-folio-epub#a-book-with-several-versions-on-one-page)). In the Sandbox, the **⋯** menu of a book with two or more variants has **Download as HTML with every version**. Since postext 1.134.
+
 In the [Sandbox](/en/docs/sandbox-previews), a picker beside the language picker switches the version of every preview, and the Conditions and Variables settings edit the axes, the variants and the values. Each preview builds for its own output: the canvas and the PDF for print, the HTML viewer for `html`, the EPUB for `epub`.
 
 From code, `resolveConditionsConfig(conditions, variables, locale)` gives the values and variables of a version, `applyConditions(markdown, context)` the text a version reads with its map back to the source, and `conditionWarnings` the warnings of one text.
+
+## Reviewing every version
+
+To read every version of the book at once, an editor sets `conditions.review`:
+
+```ts
+conditions: { /* axes, variants, active… */ review: true }
+```
+
+Every `:::when` and `:::otherwise` branch, every element with a `when` attribute and every `:when[…]` phrase is kept, whether the active version prints it or not, and marked in the colour of the axis its condition names (`conditions.axes.*.color`; an axis that sets none takes a colour of its own):
+
+- a block, a box, a one-line element or a heading's section gets a bar down its side and a label above it naming the condition (`audience: Teacher's edition`, with the axis's and the values' labels; an `:::otherwise` reads `not …`);
+- a phrase gets a label before it and a band under it.
+
+What the active version leaves out stays in its place, grey and struck through, so the text of the version being built stands apart from the rest. Numbering, references and the layout count the text of every version: review pages are a proof, not a version of the book. Inside an exercise, a composed page or a comic page, whose boxes read their own content, the review keeps the active version's branch only.
+
+On the command line, `--review-conditions` turns it on for `pdf` and `html`:
+
+```sh
+postext pdf book.postext --review-conditions -o review.pdf
+```
+
+In the Sandbox, the version picker and the Conditions settings have a **Review all versions** switch; while it is on, every preview and the PDF export show the review, and the picker lists the colour of each axis. Since postext 1.133.
+
+## Versions in InDesign
+
+`postext idml` writes every version of the book into the package as InDesign conditional text (since postext 1.135):
+
+- each value of each axis is a condition named after the axis and the value, with their labels (`Audience: Teacher's edition`), its indicator in the axis colour; a test over several axes, or with a `not`, becomes one condition named by the test (`audience=teacher and region=us`);
+- the text a condition keeps carries it: a `:when[…]` phrase on its own characters, a block, a heading's section or a one-line element on all its paragraphs;
+- each variant is a condition set, and the active version's set is the one switched on, so the pages show what the PDF prints;
+- each variable is a custom text variable and each `:var{…}` an instance of it; a `$by` variable, whose value changes with an axis, is written as the active version's text, with an `idml.variable.byAxis` warning.
+
+The pages are laid out with every version's text in place, unmarked, as in a review: switching condition sets in InDesign hides text and leaves the room it took to the composer. To write the active version only, pass `--conditions active` (`--idml-conditions active` under `build`), or choose **The version on screen only** under **Versions** in the Sandbox's IDML export. A test on `output` or `locale` alone is settled before the export and never becomes a condition.
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` reads a package back the same way: the conditions as axes, the condition sets as variants, the set switched on as `active`, and custom text variables as variables. Text under a condition comes back as `:when[…]{…}`, a paragraph all of whose text is under one condition as a `:::when` block. A condition made by hand in InDesign becomes an axis of its own with the values `shown` and `hidden`. `--conditions visible` keeps only the text switched on, as the importer did before 1.135.

@@ -158,6 +158,35 @@ The wavelength :gls{lambda} is given in nanometres.
 
 各項目はリンク先になります。使用箇所から項目へリンクが張られるので、PDF、EPUB、HTMLビューアーでは初出をクリックすると項目が開きます。一覧は、索引と同じく本の言語の照合順序に従い、`sort`または見出し語で並べられます。記号の一覧は`:::terms`ブロックに書かれた順を保ちます。既定では、一覧には本文で使われた項目だけが載ります。
 
+## 各出力が引用について知ること
+
+引用は印字される語に加えて、その語が何であるかを各出力に伝えます。スクリーンリーダーや閲覧システムは、略語と通常の語を区別できます。ページの見た目は変わりません。
+
+<table>
+  <thead>
+    <tr>
+      <th>出力</th>
+      <th>伝える内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>タグ付きPDF</td>
+      <td>略語の短縮形は<code>Span</code>で、その<code>/E</code>に正式名称が入ります。ページに<em>PDF/UA</em>と印字されていても、スクリーンリーダーは<em>PDF for Universal Accessibility</em>と読み上げます。一覧は<code>L</code>で、項目ごとに<code>LI</code>を持ち、見出し語が<code>Lbl</code>、残りが<code>LBody</code>です。リンク付きの引用は項目への<code>Link</code>です。</td>
+    </tr>
+    <tr>
+      <td>HTMLビューア</td>
+      <td>略語の短縮形には<code>&lt;abbr title="…"&gt;</code>、用語の初出と一覧の各見出し語には<code>&lt;dfn&gt;</code>を付けます。</td>
+    </tr>
+    <tr>
+      <td>EPUB</td>
+      <td>同じ<code>&lt;abbr&gt;</code>と<code>&lt;dfn&gt;</code>を使います。リフロー版（<code>reflowable</code>）では、一覧は<code>epub:type="glossary"</code>と<code>role="doc-glossary"</code>を付けたセクション内の定義リストになります。各見出し語が<code>&lt;dt epub:type="glossterm"&gt;</code>、項目の残りが<code>&lt;dd epub:type="glossdef"&gt;</code>で、印刷版と同じく1行に組み、折り返し行は字下げします。</td>
+    </tr>
+  </tbody>
+</table>
+
+略語の初出はすでに正式名称を書き出しているため、展開形は付きません。独自の語、記号、用語の2回目以降の引用にも付きません。postext 1.136以降。
+
 ## 設定
 
 ```ts
@@ -216,9 +245,92 @@ const config: PostextConfig = {
 
 ページ番号は[巻末索引](/ja/docs/document-format-notes-references#索引)と同じ仕組みで求めます。使用箇所ごとに見えないマークが残り、一覧は各マークが載ったページを読み取ります。範囲は索引と同じようにまとめられ、表記は本のノンブルの付け方に従います。
 
+## 欄外の定義
+
+多くの教科書は、重要な用語の定義を、その語が最初に現れる行の横の小口側の欄外に刷ります。`glossary.margin` は同じ `:::terms` の項目からこれを組みます。注は太字の見出し語で始まり、項目の `description`（説明のない略語は正式名称）を載せ、用例の行と同じ高さ、同じページに置かれます。
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    margin: { enabled: true, use: 'first', side: 'outer', maxLines: 8, fallback: 'footnote' },
+  },
+};
+```
+
+
+<table>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>設定する内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td>定義を欄外に置きます。既定ではオフ。</td>
+    </tr>
+    <tr>
+      <td><code>use</code></td>
+      <td>注を付ける用例：<code>first</code>（本全体での最初の用例、既定。<code>firstUse.scope: 'book'</code> なら前の章も数えます）、<code>firstPerChapter</code>（章ごと、レベル1見出しのあとごとに数え直し）、<code>every</code>。</td>
+    </tr>
+    <tr>
+      <td><code>side</code></td>
+      <td><code>outer</code>（既定）と <code>inner</code> はページに従い、<code>left</code> と <code>right</code> は固定です。浮動要素用の側欄があるレイアウト（<code>layout.sideColumnRole: 'floats'</code>）では、ここの設定にかかわらず、注は側欄の浮動要素の横に入ります。</td>
+    </tr>
+    <tr>
+      <td><code>paragraphStyle</code>, <code>headword</code></td>
+      <td>注に使う本の段落スタイル。未設定なら本文書体で文字サイズと行送りを本文の 80% にし、行末不揃え。<code>headword: false</code> で見出し語を省きます。</td>
+    </tr>
+    <tr>
+      <td><code>gap</code>, <code>width</code>, <code>spacing</code></td>
+      <td>版面と注の間隔（<code>4mm</code>）、注の幅（未設定なら欄外の幅から両側の間隔を引いた幅）、上下に重なる注の間隔（<code>0.5em</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>maxLines</code></td>
+      <td>これより行数の多い定義は欄外に置きません。既定は 8。</td>
+    </tr>
+    <tr>
+      <td><code>fallback</code></td>
+      <td>欄外に入らない定義の扱い：<code>footnote</code>（既定）は用例の脚注にし、<code>none</code> は省きます。</td>
+    </tr>
+  </tbody>
+</table>
+
+近い行の二つの用例の注は上下に重ねます。版面の下端を越える注は、上の注が許す範囲で上へ移ります。それでも入らないとき、欄外が注の文字サイズ4字分より狭いとき、定義が `maxLines` を超えるときは代わりの扱いになり、「検査」パネルが理由付きの `glossaryMarginUnplaced` 警告を出します（`narrow`、`long`、`full`、縦組みでは `vertical`。縦組みには欄外の注を付けません）。注は本文の場所を取らないので、オンにしてもページは変わりません。脚注にする場合は、加えた脚注とともに章をもう一度組みます。postext 1.137以降。
+
+## 手書きの用語
+
+`:gls{pdfua}` の代わりに「PDF/UA」と手で書いた本文は、引用で得られるものを失います。初出の正式名称、項目へのリンク、リストのページです。`glossary.checks.unmarkedUse` をオンにすると、「検査」パネルと `postext check` が、項目の語が地の文で書かれている箇所を一つずつ知らせます。
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+略語は書かれたとおりに照合するので、`PDF` は `pdf` に一致しません。用語は各単語の頭文字の大小を問わず照合するので、文頭の `Kerning` も数えます。複数形も数え、どの形も一語として独立している必要があります。中国語や日本語の側では空白は要りません。二つの形が重なるときは長いほうを採り、`PDF/UA` は `pdf` ではなく `pdfua` として知らせます。コード、数式、見出し、リンク、`:gls`、属性、注のラベル、`:::terms` ブロック、ディレクティブの行は飛ばし、有効な版で印刷される本文を読みます。記号は検査しません。
+
+`glossaryUnmarkedUse` 警告はそれぞれ語、項目、位置を示し、Sandbox ではクリックでその章のその行を開きます。項目の用例ではない語、たとえば引用文や別の意味の語は、そのままでかまいません。項目を検査から外すには `check: false` を付けます。
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+この検査は既定でオフで、原稿だけを読むため組版は変わりません。postext 1.137以降。
+
 ## 複数の章からなる本
 
 本の各章は1つの用語集を共有します。どの章の項目も最初の章の時点でわかっており、範囲が`book`の場合、初出は本全体を通して数えられます。初出が前の章で済んでいる章では略称が印字されます。CLI、Sandbox、バンドルAPIはこの受け渡しを自動で行います。章を1つずつレイアウトするホストは、`continuationAfter`が埋める`LayoutContinuation.glossary`で項目を引き継ぎます。`bookGlossarySeed(chapters)`を使うと、最初の章にすべての章の項目を渡せます。
+
+## Sandbox では
+
+Sandbox の[用語パネル](/ja/docs/sandbox#用語パネル)は、本のすべての項目を使用箇所とともに一覧にし、フォームで項目を追加・編集し、カーソル位置に使用を挿入し、CSV や LaTeX の `glossaries` ファイルを読み込んで、`:::terms` ブロックへの書き込みを代わりに行います。postext 1.137 から。
 
 ## 警告
 

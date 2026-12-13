@@ -68,6 +68,10 @@ const config: PostextConfig = {
       <td>O eixo <code>output</code>. Quem o define é a execução: <code>pdf</code> por padrão, <code>html</code> no visualizador HTML, a saída do comando na CLI e a da visualização no Sandbox. Defina-o você mesmo só para gerar uma saída como se fosse outra.</td>
     </tr>
     <tr>
+      <td><code>conditions.review</code></td>
+      <td>A revisão de todas as versões ao mesmo tempo, uma prova para leitura: cada ramo e cada trecho são mantidos, marcados na cor do seu eixo (veja <a href="#revisar-todas-as-versões">Revisar todas as versões</a>). Padrão <code>false</code>.</td>
+    </tr>
+    <tr>
       <td><code>variables</code></td>
       <td>As variáveis do livro por nome. Um valor é Markdown. Um valor no formato <code>&#123; $by: 'axis', value: text, $default?: text &#125;</code> acompanha um eixo.</td>
     </tr>
@@ -189,11 +193,57 @@ Pela [linha de comando](/pt/docs/command-line):
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant` ativa uma variante declarada, `--when AXIS=VALUE` define um eixo por cima dela e `--var NAME=VALUE` define uma variável. Cada comando define o eixo `output` como a saída que grava, a menos que `--when output=…` diga outra coisa. `check --all-variants` lê o texto como cada variante declarada e relata os avisos de cada uma.
 
+`pdf`, `html`, `epub`, `jats`, `bits` e `build` aceitam `--all-variants` (ou `--variants a,b`) para gravar todas as versões em uma única execução, um arquivo por versão (`out/book.teacher-eu.pdf`), lendo o livro e resolvendo as fontes uma só vez; `diff --all-variants` compara dois builds versão por versão. Desde o postext 1.132.
+
+Já `postext html --switcher` grava todas as versões em uma única página HTML, cada uma diagramada separadamente, e o leitor escolhe uma em uma lista no alto da janela. O endereço guarda a escolha (`book.html?version=teacher-eu`), e trocar de versão mantém o ponto de leitura (veja [Um livro com várias versões em uma só página](/pt/docs/configuration-html-folio-epub#um-livro-com-várias-versões-em-uma-só-página)). No Sandbox, o menu **⋯** de um livro com duas ou mais variantes traz **Baixar como HTML com todas as versões**. Desde o postext 1.134.
+
 No [Sandbox](/pt/docs/sandbox-previews), um seletor ao lado do seletor de idioma troca a versão de todas as visualizações, e os ajustes Condições e Variáveis editam os eixos, as variantes e os valores. Cada visualização é gerada para a própria saída: o canvas e o PDF para impressão, o visualizador HTML para `html` e o EPUB para `epub`.
 
 No código, `resolveConditionsConfig(conditions, variables, locale)` devolve os valores e as variáveis de uma versão, `applyConditions(markdown, context)` o texto que uma versão lê com seu mapeamento de volta para a fonte, e `conditionWarnings` os avisos de um texto.
+
+## Revisar todas as versões
+
+Para ler todas as versões do livro ao mesmo tempo, a editora ativa `conditions.review`:
+
+```ts
+conditions: { /* axes, variants, active… */ review: true }
+```
+
+Cada ramo `:::when` e `:::otherwise`, cada elemento com atributo `when` e cada trecho `:when[…]` é mantido, quer a versão ativa o imprima, quer não, e marcado na cor do eixo que sua condição nomeia (`conditions.axes.*.color`; um eixo que não define nenhuma recebe uma própria):
+
+- um bloco, uma caixa, um elemento de uma linha ou a seção de um título recebem uma barra ao lado e, acima, um rótulo com a condição (`audience: Teacher's edition`, com os rótulos do eixo e dos valores; um `:::otherwise` diz `not …`);
+- um trecho recebe um rótulo antes e uma faixa embaixo.
+
+O que a versão ativa deixa de fora fica no lugar, cinza e riscado, de modo que o texto da versão gerada se destaca do resto. A numeração, as referências e a diagramação contam o texto de todas as versões: as páginas de revisão são uma prova, não uma versão do livro. Dentro de um exercício, de uma página composta ou de uma página de quadrinhos, cujas caixas leem o próprio conteúdo, a revisão mantém só o ramo da versão ativa.
+
+Na linha de comando, `--review-conditions` a ativa em `pdf` e `html`:
+
+```sh
+postext pdf book.postext --review-conditions -o review.pdf
+```
+
+No Sandbox, o seletor de versão e os ajustes Condições têm um interruptor **Revisar todas as versões**; enquanto está ligado, todas as visualizações e a exportação em PDF mostram a revisão, e o seletor lista a cor de cada eixo. Desde o postext 1.133.
+
+## As versões no InDesign
+
+`postext idml` grava todas as versões do livro no pacote como texto condicional do InDesign (desde postext 1.135):
+
+- cada valor de cada eixo é uma condição com o nome do eixo e do valor, com seus rótulos (`Audience: Teacher's edition`), e o indicador na cor do eixo; um teste sobre vários eixos, ou com um `not`, vira uma única condição com o teste como nome (`audience=teacher and region=us`);
+- o texto que uma condição mantém a carrega: uma frase `:when[…]` nos próprios caracteres; um bloco, a seção de um título ou um elemento de uma linha em todos os seus parágrafos;
+- cada variante é um conjunto de condições, e o da versão ativa é o que fica ligado, de modo que as páginas mostram o que o PDF imprime;
+- cada variável é uma variável de texto personalizado e cada `:var{…}`, uma instância dela; uma variável com `$by`, cujo valor muda com um eixo, é gravada como o texto da versão ativa, com um aviso `idml.variable.byAxis`.
+
+As páginas são compostas com o texto de todas as versões no lugar, sem marcas, como numa revisão: ao trocar de conjunto de condições no InDesign, o texto some e o espaço que ocupava fica para o compositor. Para gravar só a versão ativa, passe `--conditions active` (`--idml-conditions active` com `build`) ou escolha **Só a versão na tela** em **Versões** na exportação IDML do Sandbox. Um teste só sobre `output` ou `locale` é resolvido antes da exportação e nunca vira condição.
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` lê um pacote do mesmo jeito: as condições como eixos, os conjuntos de condições como variantes, o conjunto ligado como `active` e as variáveis de texto personalizado como variáveis. O texto sujeito a uma condição volta como `:when[…]{…}`, e um parágrafo com todo o texto sob uma mesma condição, como um bloco `:::when`. Uma condição criada à mão no InDesign vira um eixo próprio com os valores `shown` e `hidden`. `--conditions visible` mantém só o texto ligado, como o importador fazia antes da 1.135.

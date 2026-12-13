@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'HTML, Folio, EPUB, SCORM',
   description: 'Display a laid-out book in a web page, turn its pages in 3D with postext-folio, export fixed-layout or reflowable EPUB 3 with postext-epub, or package it for an LMS with postext-scorm',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '16 min',
   order: 23,
   parent: 'configuration',
@@ -193,6 +193,34 @@ The snippet above is intentionally minimal. Production viewers typically add a f
 - **Composed and comic pages on a print leaf** — on a single scrolling screen-width page, a frame anchored to the bottom of a composed page (`::::page{template}`) would sink to the very end of the scroll. Pass `composedViewerLeaf: { width, height, margins? }` (matching the print page size and margins) in your layout configuration so each composed page preserves its print geometry for you to scale to the viewport (since postext 1.47). `comics.viewerLeaf` does the same for comic pages, scaled to `fitWidth` px (see [Comics](/en/docs/configuration-comics)). Both options are for host viewers — the Sandbox's HTML viewer sets them automatically, and neither is saved into the document.
 
 The Sandbox's `HtmlPreview` component (`packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`) implements all of these patterns on top of the exact API shown here and makes a solid reference. It also dispatches every layout pass through a shared Web Worker (see [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)) so live edits and resizes never stall the main thread — simply swap `buildDocument(...)` for `layoutWorker.build(...)` when you are ready to move layout off the main thread.
+
+### A book with several versions on one page
+
+A book with conditions (see [Conditions and variables](/en/docs/document-format-conditions)) can carry every variant on one page and let the reader switch between them: a student's book and a teacher's edition, a European and an American edition. Lay each variant out on its own, since their pages differ, and hand the chapters to `renderHtmlBookVersions`:
+
+```ts
+import { buildDocument, htmlVersionLabel, renderHtmlBookVersions } from 'postext';
+
+const versions = Object.keys(config.conditions!.variants!).map((name) => {
+  const asBuilt = { ...config, conditions: { ...config.conditions, active: name, output: 'html' as const } };
+  return {
+    name,
+    label: htmlVersionLabel(config.conditions, name), // "Teacher's edition", from the axes' labels
+    docs: chapters.map((markdown) => buildDocument({ markdown, resources }, asBuilt)),
+  };
+});
+const html = renderHtmlBookVersions(versions, { title: 'Physics 1', lang: 'en', faces, pictureUrl, initial: 'student' });
+```
+
+The options are those of `renderHtmlBook`, with the faces of every version, plus `initial` (the version the page opens with; the first by default) and `words` (the switcher's words).
+
+- **What the page holds.** The pages of the first version stand in `<main>` and read without a script; the others wait in `<template>` elements. Each font is declared once, and a picture given as a data URI is written once whichever versions show it. A URL of a file beside the page is written as it is.
+- **The switcher.** A labelled list in a bar at the top corner where the lines end, 44 px high, used with the keyboard as any list. Its words follow the book's language (`versionSwitchWords(lang)`: the twelve languages of this site, English for the rest), the version shown is announced in a live region, and the bar is left out in print.
+- **The address and the reader's choice.** The page opens the version `?version=NAME` names, else the one the reader chose last on that page (kept in `localStorage`), else `initial`. Switching writes the choice into the address, so a link opens that version.
+- **The reading place.** Switching keeps it: the page of the other version that starts at or before the text in view, in the same chapter. `htmlVersionPageSources(docs)` gives each page's place in the Markdown as written, before the conditions, which is what the versions are compared by.
+- **Exercises** stay answerable in the version shown. The page fires `postext:version` on `document` after a switch, with the version's name in `detail.version`.
+
+`postext html --switcher` writes such a page from the command line, and the Sandbox's **Download as HTML with every version** from a book's **⋯** menu. Since postext 1.134.
 
 ### How the HTML output differs from canvas and PDF
 

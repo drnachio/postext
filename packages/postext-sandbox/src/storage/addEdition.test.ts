@@ -84,6 +84,12 @@ describe('withNewEdition (#989)', () => {
     expect(toSummary(next).locales).toEqual(['es', 'ca', 'de']);
   });
 
+  it('counts the variants a book declares, for a download with every version (#1986)', () => {
+    expect(toSummary(record()).variants).toBeUndefined();
+    const withVariants = record({ config: { conditions: { variants: { a: {}, b: {} } } } } as Partial<ProjectRecord>);
+    expect(toSummary(withVariants).variants).toBe(2);
+  });
+
   it('reads a record that names no language from its configuration, else the interface', () => {
     expect(recordLocaleOf({ locale: undefined, config: { locale: 'fr' } }, 'en')).toBe('fr');
     expect(recordLocaleOf({ locale: undefined, config: {} }, 'ja')).toBe('ja');

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'HTML、3D书本、EPUB、SCORM',
   description: '将排好的书籍嵌入网页，通过 postext-folio 渲染交互式 3D 翻页书，借助 postext-epub 导出固定版式或流式版式 EPUB 3，以及用 postext-scorm 构建面向 LMS 的 SCORM 课件包',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-12',
   readingTime: '12分钟',
   order: 23,
   parent: 'configuration',
@@ -193,6 +193,34 @@ export function PostextHtmlViewer({
 - **在印刷版面上排组版页与漫画页**：在随屏幕同宽、随滚动同高的流式视图中，固定在组版页（`::::page{template}`）底部的元素会被推到整个滚动区域的末尾。自 postext 1.47 起，只需在排版配置中传入印刷页尺寸与页边距 `composedViewerLeaf: { width, height, margins? }`，引擎就会按印刷纸面的真实几何关系排出每一页组版页，再交由宿主按视口缩放呈现；`comics.viewerLeaf` 则对漫画页执行同样的处理，并缩放到 `fitWidth` 像素（参见[漫画](/zh/docs/configuration-comics)）。这两项配置专供宿主查看器（如沙盒的 HTML 查看器）使用，绝不会随文档配置保存。
 
 沙盒的 `HtmlPreview` 组件（源码见 `packages/postext-sandbox/src/viewport/html/HtmlPreview/index.tsx`）正是在这套 API 之上完整实现了上述所有特性，可作为一线参考实现。它还将所有排版构建移交给了共享的排版工作线程（见[在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)），使实时编辑和窗口缩放全程不阻塞主线程——只需将上例中的 `buildDocument(...)` 替换为 `layoutWorker.build(...)` 即可平滑升级。
+
+### 一个页面收录多个版本的书
+
+带条件的图书（见[条件与变量](/zh/docs/document-format-conditions)）可以把所有变体放进同一个页面，让读者在其间切换：学生用书与教师用书，欧洲版与美国版。由于各变体的页面不同，需要分别为每个变体排版，再把各章交给 `renderHtmlBookVersions`：
+
+```ts
+import { buildDocument, htmlVersionLabel, renderHtmlBookVersions } from 'postext';
+
+const versions = Object.keys(config.conditions!.variants!).map((name) => {
+  const asBuilt = { ...config, conditions: { ...config.conditions, active: name, output: 'html' as const } };
+  return {
+    name,
+    label: htmlVersionLabel(config.conditions, name), // "教师用书"，取自各轴的标签
+    docs: chapters.map((markdown) => buildDocument({ markdown, resources }, asBuilt)),
+  };
+});
+const html = renderHtmlBookVersions(versions, { title: 'Physics 1', lang: 'en', faces, pictureUrl, initial: 'student' });
+```
+
+选项与 `renderHtmlBook` 相同，字体须包含所有版本用到的字体，另加 `initial`（页面打开时显示的版本，默认为第一个）和 `words`（版本选择器上的文字）。
+
+- <strong>页面内容</strong>：第一个版本的页面放在 `<main>` 中，无需脚本即可阅读；其余版本存放在 `<template>` 元素里待用。每种字体只声明一次；以 data URI 提供的图片也只写入一次，不论哪些版本显示它。页面旁边文件的 URL 则按原样写入。
+- <strong>版本选择器</strong>：带标签的列表，位于行尾一侧顶角的一条栏中，高 44 px，可像任何列表一样用键盘操作。其文字跟随图书的语言（`versionSwitchWords(lang)`：本站的十二种语言，其余语言用英语），当前显示的版本会在实时区域（live region）中播报，打印时不输出这条栏。
+- <strong>地址与读者的选择</strong>：页面优先打开 `?version=NAME` 指定的版本，其次是读者上次在该页面选择的版本（保存在 `localStorage` 中），最后是 `initial`。切换版本时会把选择写入地址，因此链接可以直接打开该版本。
+- <strong>阅读位置</strong>：切换时保持不变，即打开另一版本同一章中、起点位于当前可见文字处或其之前的那一页。`htmlVersionPageSources(docs)` 给出每页在原样书写、尚未应用条件的 Markdown 中的位置，各版本正是据此对照。
+- <strong>练习</strong>在当前显示的版本中仍可作答。切换后，页面会在 `document` 上触发 `postext:version` 事件，`detail.version` 中为该版本的名称。
+
+`postext html --switcher` 可从命令行写出这样的页面；在沙盒中，图书<strong>⋯</strong>菜单里的<strong>下载为包含所有版本的 HTML</strong>也能做到。自 postext 1.134 起。
 
 ### HTML输出与Canvas和PDF的区别
 

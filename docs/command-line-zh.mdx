@@ -169,8 +169,8 @@ postext pdf book/ --color-space grayscale --no-outlines
 `pdf` 默认遵循图书自身配置的 PDF 与印刷参数（见[PDF生成](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)和[印刷输出](/zh/docs/configuration-fonts-colors-viewers#印刷输出配置)），你也可以通过下列选项在单次运行时临时覆盖它们：
 
 - `--pdfx none|x1a|x4`：指定交付印厂的 PDF/X 规范标准。
-- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`：PDF/A 归档标准，优先于书中的 `pdfGeneration.conformance`（见[归档PDF](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。可与 `--pdfx` 和 `--pdfua` 组合。第 3 部分和 4f 会附带 `pdfGeneration.archive.attach` 指定的内容：各章的 Markdown、配置以及表格的 CSV。
-- `--pdfua none|1`：声明 PDF/UA-1，文件会因此添加标签。
+- `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`：PDF/A 归档标准，优先于书中的 `pdfGeneration.conformance`（见[归档PDF](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。可与 `--pdfx` 和 `--pdfua` 组合。第 3 部分和 4f 会附带 `pdfGeneration.archive.attach` 指定的内容：各章的 Markdown、配置以及表格的 CSV。
+- `--pdfua none|1|2`：声明 PDF/UA-1 或 PDF/UA-2，文件会因此添加标签。PDF/UA-2 是 PDF 2.0：与 `--pdfa 4`、`4f` 或 `none` 搭配。
 - `--validate`：用本地的 veraPDF 检查写出的 PDF，每个 PDF/A 或 PDF/UA 目标检查一次。每条未通过的规则都报告为 `verapdf.*` 错误，`--json` 输出中同样如此。PATH 中找不到 `verapdf` 时会给出提示并继续。
 - `--profile NAME|FILE`：指定输出 ICC 色彩特性文件，既可用内置名称（如 `fogra39`、`fogra51`、`fogra52`、`swop5`、`gracol2006`、`snap2007`、`ifra26` 等），也可传入本地 `.icc` 文件路径。
 - `--color-space rgb|cmyk|grayscale`：指定输出色彩空间。
@@ -184,11 +184,14 @@ postext pdf book/ --color-space grayscale --no-outlines
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 当 `-o` 路径以 `.html` 结尾时，命令行会生成**单个自包含 HTML 文件**，图片与字体全部内嵌其中，发给审阅者即可直接打开；其他路径则会生成目录，在 `index.html` 同级创建 `assets/` 文件夹存放图片、字体与自托管视频。你也可以通过 `--assets embed|folder` 手动指定资源打包方式。
 
 导出的 HTML 保留完整印刷版面并按屏幕尺寸自适应缩放，默认以对开双页并排显示（`--mode multi`），也可切换为单页纵向滚动（`--mode single`）。标记为 `redistributable: false` 的受限字体仅写出字体名称而不复制字体文件；若该字体族声明了 `fallback`，自 postext 1.43 起，系统会改写那个开放替代字体族的字面文件，同时保留原字体族名称。
+
+对于有多个版本的图书，`--switcher` 会把 `conditions.variants` 中的所有变体写进同一个页面，每个变体单独排版，窗口顶部有一个列表供读者在各版本间切换（见[一个页面收录多个版本的书](/zh/docs/configuration-html-folio-epub#一个页面收录多个版本的书)）。`--variants a,b` 只保留你列出的变体，并按列出的顺序排列；`--variant NAME` 指定页面打开时显示的版本；`--when` 和 `--var` 对所有版本生效。字体和图片只写入一次，不论有几个版本用到它们。自 postext 1.134 起。
 
 ### epub
 
@@ -292,6 +295,8 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 IDML 规范无法原样承载的特性（如竖排着重号、表格圆角边框）会通过 `idml.*` 警告列出。该功能由 `postext-idml` 包驱动，见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)。在 `build` 中可通过 `--idml FILE` 配合 `--idml-images`、`--idml-lines`、`--idml-spreads`、`--idml-text` 与 `--idml-fonts` 使用。
 
+有多个版本的书（`conditions.axes`）写入包时，每个版本的文本都成为 InDesign 条件文本：每个轴值一个条件，每个变体一个条件集，活动的条件集处于打开状态，书的变量成为自定文本变量。`--conditions active` 只写活动版本，与 PDF 印出的相同；在 `build` 中用 `--idml-conditions`（取 `all` 时，书会为包再排一次）。自 postext 1.135 起；参见[条件与变量 › InDesign 中的版本](/zh/docs/document-format-conditions#indesign-中的版本)。
+
 ### jats
 
 ```bash
@@ -346,7 +351,7 @@ postext import-idml package.zip --document Book/Book.idml -o book/
 - **Zip 打包文件与资源**：导入 `.zip` 包时，命令会一并读入其中的 IDML、`Links/` 中的链接图片以及 `Document fonts/` 中的字体。如果压缩包内含多个 IDML 文档，请用 `--document` 指定包内路径（如 `--document Book/Book.idml`）；未指定时会列出所有可选文档。仅包含 `.indd` 的打包文件会被拒绝并提示如何导出 IDML。
 - **链接与字体查找**：链接图片依次从 `--links`、打包文件以及 `.idml` 所在目录和 `Links/` 中查找，找不到的文件会完整列出。命令同时列出文档用到的全部字体：单独 `.idml` 不含字体文件，编译时需通过 `--font-dir` 提供；对于打包文件，`--font-dir` 中找到的字体优先于打包自带字体。自 postext 1.83 起，无论在打包文件还是 `--font-dir` 中发现字体集（`.ttc`、`.otc`），都会自动拆分并仅打包书中实际用到的字面。
 
-从 Postext 导出的书重新导入时断行完全不变；原生 InDesign 文档则尽可能高保真迁移，命令会给出还原度结论（`faithful`、`approximate` 或 `lossy`）、各类对象计数以及丢失或近似处理的细节。加上 `--report` 可查看每条说明与段落样式映射详情，加上 `--json` 则输出结构化数据。常用辅助选项还包括：`--hidden`、`--pasteboard` 与 `--non-printing`（分别读入隐藏图层、粘贴板对象与非打印对象）、`--conditions all`（读入全部条件文本）、`--changes reject`（按拒绝修订读取）、`--no-masters`（跳过主页对象），以及 `--name` 与 `--locale`。底层由 `postext-idml` 的 `idmlToPostext` 驱动（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。需要注意，`import-idml` 侧重于按原貌机械转换；如果要长期维护并系统重建一本书的排版规则，建议改用智能体技能（见[InDesign：导入、导出与移植](/zh/docs/indesign)）。
+从 Postext 导出的书重新导入时断行完全不变；原生 InDesign 文档则尽可能高保真迁移，命令会给出还原度结论（`faithful`、`approximate` 或 `lossy`）、各类对象计数以及丢失或近似处理的细节。加上 `--report` 可查看每条说明与段落样式映射详情，加上 `--json` 则输出结构化数据。常用辅助选项还包括：`--hidden`、`--pasteboard` 与 `--non-printing`（分别读入隐藏图层、粘贴板对象与非打印对象）、`--conditions all`（读入全部条件文本）、`--changes reject`（按拒绝修订读取）、`--no-masters`（跳过主页对象），以及 `--name` 与 `--locale`。底层由 `postext-idml` 的 `idmlToPostext` 驱动（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。需要注意，`import-idml` 侧重于按原貌机械转换；如果要长期维护并系统重建一本书的排版规则，建议改用智能体技能（见[InDesign：导入、导出与移植](/zh/docs/indesign)）。自 postext 1.135 起，`--conditions` 默认为 `when`：条件文本还原为 `:when` 和 `:::when`，条件读作轴，条件集读作变体；`--conditions visible` 只保留打开的文本。
 
 ### design
 
@@ -430,6 +435,21 @@ postext build chapters/ --pdf book.pdf --watch
 
 `build` 只排版一次全书，便同步输出你指定的多种格式（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`、`--jats`、`--bits`），各格式均可搭配对应子命令的选项。加上 `--watch` 后，进程会常驻内存并保持字体与引擎预热：每当章节、配置文件或图片保存变动，它便立即重排（单章通常不到一秒）并刷新全部输出；若某次保存引发错误，命令行会打印报错详情，同时完好保留上一次成功生成的文件。
 
+### 一次构建所有变体
+
+```bash
+postext pdf book.postext --all-variants -o out/book.pdf
+postext epub book.postext --variants teacher-eu,student-eu -o out/book.epub --jobs 2
+postext build book/ --all-variants --pdf 'out/{variant}/book.pdf' --html 'out/{variant}/book.html'
+postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
+```
+
+对于有多个版本的图书（参见[条件与变量](/zh/docs/document-format-conditions)），`--all-variants` 在 `pdf`、`html`、`epub`、`jats`、`bits` 或 `build` 的一次运行中构建 `conditions.variants` 的每个变体，`--variants a,b` 则只构建列出的变体。每个变体写入各自的文件：变体名放在扩展名之前（`out/book.teacher-eu.pdf`），或替换路径中的 `{variant}`，或放在 `--out-pattern '{name}-{variant}.{ext}'` 指定的位置。
+
+图书只读取一次，字体只解析一次。各变体依次排版，每个变体沿用前面变体已测量过的段落；`--jobs N` 同时构建 N 个，每个各用一个线程。最后有一张表列出每个变体的页数、警告、用时和文件。使用 `--json` 时，报告在 `variants` 下给出同样的表，每个输出带有 `bookVariant`，每条警告在 `data.variant` 中注明其变体。某个变体失败时，其他变体照常写出，运行以退出码 1 结束。`--variant` 和 `--watch` 只针对一个版本，不能与这些选项同时使用。
+
+`postext diff --all-variants` 按变体逐一比较两次构建：每个变体改动的页面放入各自的文件夹（`out/diff/teacher-eu/`），`--summary` 写出一个 Markdown 文件，每个变体一节。自 postext 1.132 起。
+
 ## 适用于所有图书的选项
 
 <table>
@@ -444,7 +464,8 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>在 <code>--config</code> 与 <code>--set</code> 生效前，将设计文件（来自 <code>postext design</code> 或沙盒）或另一本书的 <code>.postext</code> 设计套用到当前书上。<code>--design-parts LIST</code> 可筛选仅套用指定分组。</td></tr>
     <tr><td><code>--composition TAG</code></td><td>在 <code>--design</code> 之后套用指定语言的排版惯例规则（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>，或 <code>auto</code> 取书的语言）。自 postext 1.80 起。</td></tr>
     <tr><td><code>--markdown gfm|none</code></td><td>覆盖书中设置的 <code>markdown.compat</code>：<code>gfm</code> 将 GitHub Flavored Markdown（管道表格、独占一行的图片、分隔线、引用式链接与自动链接）读作表格、图片、分节符和链接；<code>none</code> 沿用 postext 1.119 之前制作的书的读取方式（见<a href="/zh/docs/document-format#来自其他工具的-markdown">来自其他工具的 Markdown</a>）。自 postext 1.119 起。</td></tr>
-    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>生成带条件内容的图书的某一个版本：<code>--variant</code> 将 <code>conditions.variants</code> 中的某个变体设为当前版本，每个 <code>--when</code> 在其基础上设定一个轴（包括 <code>--when output=html</code>），每个 <code>--var</code> 设定一个变量。每条命令都会把 <code>output</code> 轴设为自己输出的格式。与 <code>check</code> 搭配时，<code>--all-variants</code> 报告每个已声明变体的警告（参见<a href="/zh/docs/document-format-conditions">条件与变量</a>）。自 postext 1.122 起。在 <code>postext docx</code> 中，<code>--variant</code> 指 Word 变体：那里用 <code>--when</code> 选择版本。</td></tr>
+    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>生成带条件内容的图书的某一个版本：<code>--variant</code> 将 <code>conditions.variants</code> 中的某个变体设为当前版本，每个 <code>--when</code> 在其基础上设定一个轴（包括 <code>--when output=html</code>），每个 <code>--var</code> 设定一个变量。每条命令都会把 <code>output</code> 轴设为自己输出的格式。与 <code>check</code> 搭配时，<code>--all-variants</code> 报告每个已声明变体的警告（参见<a href="/zh/docs/document-format-conditions">条件与变量</a>）。自 postext 1.122 起。在 <code>postext docx</code> 中，<code>--variant</code> 指 Word 变体：那里用 <code>--when</code> 选择版本。在 <code>pdf</code>、<code>html</code>、<code>epub</code>、<code>jats</code>、<code>bits</code>、<code>build</code> 和 <code>diff</code> 中，<code>--all-variants</code> 与 <code>--variants LIST</code> 一次构建或比较所有版本（自 postext 1.132 起）。</td></tr>
+    <tr><td><code>--review-conditions</code></td><td>用于 <code>pdf</code> 和 <code>html</code>：保留所有版本的文字，每个条件块和条件短语以其轴的颜色标出并注明条件，正在构建的版本不含的内容显示为灰色并加删除线。一次读完所有版本的校样（见<a href="/zh/docs/document-format-conditions#审阅所有版本">审阅所有版本</a>）。自 postext 1.133 起。</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>仅在本次运行中将不拆分词表合并进图书词库，生效顺序位于 <code>--config</code> 之后、<code>--set</code> 之前。格式兼容沙盒导入（<a href="/zh/docs/configuration-language#不拆分的词">不拆分的词</a>）：纯文本词表、TeX 文件中的 <code>{'\\hyphenation{…}'}</code> 块或 JSON。纯文本词表归入 <code>LANG</code>（未指定语言时归入全局）；JSON 对象按语言键名映射词表，键 <code>"*"</code> 作用于所有语言。可重复使用。自 postext 1.81 起。</td></tr>
     <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>为零散 Markdown 指定图片目录、本地字体目录与书名。</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>补充搜索书内未自带字体的本地目录。可重复使用。</td></tr>

@@ -250,6 +250,8 @@ export function renderPageDetailed(
     if (frameIds.has(fb.id)) continue;
     blocks.push({ id: fb.id, html: renderBlock(fb, options, stripInBlock(fb)) });
   }
+  // The margin notes (a glossary's definitions, #1989).
+  for (const note of page.marginNotes ?? []) blocks.push({ id: note.id, html: renderBlock(note, options) });
   // A comic page's text panels (#885) are written in the comic's markup;
   // their blocks are the page's to patch.
   blocks.push(...comicTextBlocks);

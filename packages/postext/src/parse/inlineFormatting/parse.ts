@@ -2,6 +2,7 @@
 // spans, or to plain text (#1276: split out of inlineFormatting.ts).
 import { stripOrientationMarks, markOrientation, applyOrientationMarks } from '../orientationMarks.js';
 import type { InlineSpan, InlineLink } from '../types.js';
+import type { GlossaryUseMark } from '../../types/structure/glossary.js';
 import { stripAnnotations, type QueuedAnnotation, markAnnotations, applyAnnotationMarks } from '../annotations.js';
 import { dataRanges } from './breaks.js';
 import { replaceLinkSyntax, LINK_OPEN, LINK_CLOSE, stripNonEmphasisFormatting } from './links.js';
@@ -55,10 +56,12 @@ export function protectDollarEscapes(text: string): string {
 /** Remove the link marks from parsed spans, recording each link as a
  *  range of the spans it covers (`InlineSpan.links`); a span left empty
  *  (it held marks only) is dropped. `hrefs` are the targets in order. */
-function takeLinkMarks(spans: InlineSpan[], hrefs: readonly string[], markStyles: readonly string[] = []): InlineSpan[] {
+function takeLinkMarks(spans: InlineSpan[], hrefs: readonly string[], markStyles: readonly string[] = [], glosses: readonly (GlossaryUseMark | undefined)[] = []): InlineSpan[] {
   const out: InlineSpan[] = [];
   let next = 0;
   let open: string | undefined;
+  // What the words of the open link are, when it is a glossary use's (#1988).
+  let gloss: GlossaryUseMark | undefined;
   // The highlight mark open (#888): its style and number.
   let nextMark = 0;
   let mark: { style: string; id: number } | undefined;
@@ -79,7 +82,7 @@ function takeLinkMarks(spans: InlineSpan[], hrefs: readonly string[], markStyles
     let underStart = 0;
     const links: InlineLink[] = [];
     const close = () => {
-      if (open !== undefined && text.length > start) links.push({ start, end: text.length, href: open });
+      if (open !== undefined && text.length > start) links.push({ start, end: text.length, href: open, ...(gloss ? { gloss } : {}) });
     };
     const closeMark = () => {
       if (mark && text.length > markStart) links.push({ start: markStart, end: text.length, href: '', mark });
@@ -93,11 +96,13 @@ function takeLinkMarks(spans: InlineSpan[], hrefs: readonly string[], markStyles
     for (let i = 0; i < span.text.length; i++) {
       const ch = span.text[i]!;
       if (ch === LINK_OPEN) {
+        gloss = glosses[next];
         open = hrefs[next++];
         start = text.length;
       } else if (ch === LINK_CLOSE) {
         close();
         open = undefined;
+        gloss = undefined;
       } else if (ch === MARK_OPEN) {
         mark = { style: markStyles[nextMark] ?? '', id: nextMark };
         nextMark++;
@@ -178,6 +183,8 @@ export function parseInlineFormatting(text: string, options?: InlineFormatOption
   // run — so a link inside, across or around emphasis never changes how
   // the text splits into spans — and become ranges once the spans exist.
   const hrefs: string[] = [];
+  // What the words of a glossary use's link are (#1988), by link.
+  const glosses: (GlossaryUseMark | undefined)[] = [];
   // Highlight marks (`:mark[…]{style}`, #888) keep their text between two
   // marks too, their styles queued, and become ranges the same way.
   const markStyles: string[] = [];
@@ -200,7 +207,7 @@ export function parseInlineFormatting(text: string, options?: InlineFormatOption
   });
   // Struck-through text (`~~…~~`) likewise; read before the single-tilde
   // subscripts, once link destinations are out of the text.
-  const strikes = markStrikethrough(stripNonEmphasisFormatting(markAnnotations(markOrientation(markSmallCaps(highlighted)), annotations, restoreEscapes), hrefs), (inner) => {
+  const strikes = markStrikethrough(stripNonEmphasisFormatting(markAnnotations(markOrientation(markSmallCaps(highlighted)), annotations, restoreEscapes), hrefs, glosses), (inner) => {
     struck = true;
     return STRIKE_OPEN + inner + STRIKE_CLOSE;
   });
@@ -244,5 +251,5 @@ export function parseInlineFormatting(text: string, options?: InlineFormatOption
   // Small caps first: its marks split spans without moving link ranges,
   // which are taken from the finished spans.
   const marked = applyAnnotationMarks(applyOrientationMarks(applySmallCapsMarks(dropMarkupBoundaries(spans))), annotations);
-  return hrefs.length > 0 || markStyles.length > 0 || struck ? takeLinkMarks(marked, hrefs, markStyles) : marked;
+  return hrefs.length > 0 || markStyles.length > 0 || struck ? takeLinkMarks(marked, hrefs, markStyles, glosses) : marked;
 }

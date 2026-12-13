@@ -480,13 +480,16 @@ PDF/A (ISO 19005) è la forma d’archivio del PDF richiesta da uffici tesi, rep
     </tr>
   </thead>
   <tbody>
+    <tr><td><code>pdfa-1b</code></td><td>PDF/A-1 (PDF 1.4), livello b, per le regole di deposito che chiedono ancora la parte 1. Non ha trasparenza (vedi sotto).</td><td>Nessuno</td></tr>
+    <tr><td><code>pdfa-1a</code></td><td>La parte 1 al livello a: in più il file ha i tag (albero di struttura, testo alternativo, lingua).</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-2b</code></td><td>PDF/A-2 (PDF 1.7), livello b: le pagine appaiono uguali in qualsiasi visualizzatore, anche fra molti anni.</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-2u</code></td><td>Il livello b, e in più ogni glifo ha il suo corrispondente Unicode, così il testo si può cercare e copiare.</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-2a</code></td><td>Il livello u, e in più il file è taggato (albero della struttura, testo alternativo, lingua).</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-3b</code>, <code>pdfa-3u</code>, <code>pdfa-3a</code></td><td>Come la parte 2, con file allegati di qualsiasi tipo.</td><td>Qualsiasi, come file associati</td></tr>
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4 (PDF 2.0), senza livelli.</td><td>Nessuno</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>PDF/A-4 con file allegati.</td><td>Qualsiasi, come file associati</td></tr>
-    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: tag per le tecnologie assistive. Arriva al massimo a PDF 1.7, quindi si abbina alle parti 2 e 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1: tag per le tecnologie assistive. Arriva al massimo a PDF 1.7, quindi si abbina alle parti 1, 2 e 3.</td><td>—</td></tr>
+    <tr><td><code>pdfua-2</code></td><td>PDF/UA-2 (PDF 2.0): gli stessi tag, come li legge PDF 2.0. Si abbina alle parti 4 e 4f, oppure va da solo.</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -505,9 +508,38 @@ Le combinazioni che nessun file può rispettare generano l’avviso di configura
 - Con due obiettivi PDF/A, resta il primo.
 - PDF/A-4 con `pdfua-1` o con uno standard PDF/X: PDF/A-4 viene escluso, perché quegli standard si basano su versioni precedenti di PDF.
 - Un livello `a` o `pdfua-1` con `accessible: false`: il file viene taggato comunque.
+- `pdfua-2` con la parte 1, 2 o 3, o con uno standard PDF/X: il file riceve i tag come PDF/UA-1, perché sono versioni di PDF precedenti.
+- `pdfua-1` e `pdfua-2` insieme: si tiene PDF/UA-2.
 - `archive.attach` con una parte che non accetta allegati: non viene allegato nulla.
 
 **Conflitti nel documento.** PDF/A vieta JavaScript, quindi i campi modulo perdono gli script di formattazione e di calcolo: restano compilabili, ma i loro valori non vengono più formattati né sommati. Il generatore lo segnala con l’avviso `pdfaFormScript`. Con `archive.onConflict: 'error'`, invece, l’esportazione si ferma e indica ogni problema.
+
+**PDF/A-1.** Da postext 1.138, `pdfa-1b` e `pdfa-1a` scrivono la parte 1, per le biblioteche nazionali, i tribunali e gli enti più datati le cui regole di deposito la nominano ancora. La parte 1 si basa su PDF 1.4, e il generatore si attiene a ciò che quella versione offre:
+- Il file comincia con `%PDF-1.4` e ha una tabella dei riferimenti incrociati classica, senza flussi di oggetti. Un file che è anche PDF/X-4 mantiene l’intestazione 1.6 richiesta da PDF/X-4.
+- Non c’è trasparenza. Un colore traslucido (testo, filetti, riquadri, evidenziazioni, riempimenti e tratti di una figura SVG) viene reso come appare sulla carta della pagina. Un’immagine con canale alfa (un PNG, un SVG rasterizzato) viene composta sul colore di pagina del libro, o sul bianco. Metodi di fusione, maschere morbide e gruppi di trasparenza vengono tolti, anche quelli delle pagine PDF inserite. Il generatore segnala ciò che ha cambiato con l’avviso `pdfaTransparency`. Un colore steso sopra un altro, come una fascia traslucida su un’immagine, copre ciò che lasciava vedere, quindi controlla quelle pagine.
+- Non ci sono allegati: `archive.attach` solleva il conflitto `attachNotAllowed` e non viene allegato nulla.
+- Non c’è contenuto opzionale: la linea di fustella (`print.dieLine`) viene tracciata sulla sua lastra fuori da ogni livello, come in PDF/X-1a.
+- Il negativo di pagina viene omesso, perché richiede un metodo di fusione.
+- Il livello a aggiunge i tag come `pdfa-2a`, e `pdfa-1a` si abbina a `pdfua-1`.
+
+Con `archive.onConflict: 'error'` non si appiattisce nulla. L’esportazione si ferma e indica ciò che il file contiene: colore traslucido, un’immagine con maschera morbida, un metodo di fusione.
+
+**PDF/UA-2.** Da postext 1.138, `pdfua-2` scrive la forma di PDF/UA per PDF 2.0 (ISO 14289-2), da sola o accanto a `pdfa-4` o `pdfa-4f`:
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
+```
+
+Il file comincia con `%PDF-2.0` e il suo XMP indica `pdfuaid:part 2`. Il suo albero di struttura si distingue da quello di un file PDF/UA-1 in questi punti:
+- Ogni elemento nomina il suo spazio dei nomi: quello di PDF 2.0, o quello di PDF 1.7 per i tipi che PDF 2.0 ha lasciato (`BlockQuote`, `Code`, `BibEntry`, `TOC`, `TOCI`, `Reference`), che PDF/UA-2 accetta così come sono. La radice dell’albero li elenca entrambi, con lo spazio dei nomi di MathML.
+- Il primo titolo che riporta il `title` dei metadati è un elemento `Title`.
+- Una nota a piè di pagina è un `FENote` con il suo `NoteType` (`Footnote`, o `Endnote` con `footnotes.placement: 'chapterEnd'`), e il suo numero è il suo `Lbl`. La nota e ogni richiamo che la cita puntano l’una all’altro con `/Ref`.
+- Ogni `Formula` porta il suo MathML come file associato (`application/mathml+xml`, relazione `Supplement`). PDF/A-4 non accetta file incorporati che non siano a loro volta PDF/A, quindi in un file `pdfa-4` le formule tengono solo il loro `/Alt`; `pdfa-4f` porta il MathML.
+- I link, i segnalibri e le destinazioni con nome portano all’elemento a cui puntano (una destinazione di struttura, `/SD`), e ogni voce dell’indice nomina la sua destinazione con `/Ref`.
+- Un elenco con etichette non dichiara mai `ListNumbering /None`: un glossario è un elenco `Description`, un elenco di attività `Unordered`.
+- Il widget di ogni campo modulo porta `/Contents`.
+
+Un file richiesto come `pdfua-1` viene scritto come prima.
 
 **Allegati (PDF/A-3, PDF/A-4f).** `archive.attach` elenca ciò che la copia d’archivio porta con sé, così da poterla ricostruire o riutilizzarne i dati:
 - `source`: il Markdown dei capitoli, allegato con la relazione `Source`.
@@ -540,7 +572,7 @@ I metadati della chiave `article` di un articolo di rivista si aggiungono a ques
 
 La lingua viene da `locale`.
 
-**Validazione.** veraPDF è il validatore di riferimento. `postext pdf --validate` esegue un `verapdf` locale per ogni obiettivo e segnala ogni regola non rispettata (vedi [Riga di comando](/it/docs/command-line#pdf)). I test di Postext verificano con esso ogni obiettivo, in tutte le combinazioni elencate qui.
+**Validazione.** veraPDF è il validatore di riferimento. `postext pdf --validate` esegue un `verapdf` locale per ogni obiettivo e segnala ogni regola non rispettata (vedi [Riga di comando](/it/docs/command-line#pdf)). I test di Postext verificano con esso ogni obiettivo, in tutte le combinazioni elencate qui. Nel Sandbox, il **Rapporto di conformità** della scheda PDF mostra ciò che un file esportato dichiara e contiene, con questo comando per il libro e un link alla [demo online di veraPDF](https://demo.verapdf.org/) (vedi [Sandbox: le anteprime](/it/docs/sandbox-previews)). Da postext 1.138.
 
 ### Tinte piatte
 

@@ -167,8 +167,8 @@ postext pdf book/ --color-space grayscale --no-outlines
 `pdf` honours the book's configured PDF and print settings (see [PDF generation](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config) and [Print production](/en/docs/configuration-fonts-colors-viewers#print-production-config)), with flags to override them for a single run:
 
 - `--pdfx none|x1a|x4`: target PDF/X conformance standard for commercial printing.
-- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`: PDF/A archival standard, over the book's `pdfGeneration.conformance` (see [Archival PDF](/en/docs/configuration-pdf-output#archival-pdf-pdfa)). It combines with `--pdfx` and `--pdfua`. Parts 3 and 4f attach what `pdfGeneration.archive.attach` names: the chapters' Markdown, the config and the tables as CSV.
-- `--pdfua none|1`: declare PDF/UA-1, which tags the file.
+- `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`: PDF/A archival standard, over the book's `pdfGeneration.conformance` (see [Archival PDF](/en/docs/configuration-pdf-output#archival-pdf-pdfa)). It combines with `--pdfx` and `--pdfua`. Parts 3 and 4f attach what `pdfGeneration.archive.attach` names: the chapters' Markdown, the config and the tables as CSV.
+- `--pdfua none|1|2`: declare PDF/UA-1 or PDF/UA-2, which tag the file. PDF/UA-2 is PDF 2.0: it goes with `--pdfa 4`, `4f` or `none`.
 - `--validate`: check the written PDF with a local veraPDF, once per PDF/A or PDF/UA target. Each failed rule is reported as a `verapdf.*` error, also in `--json`. Without `verapdf` on the PATH it says so and goes on.
 - `--profile NAME|FILE`: output ICC colour profile, either by built-in name (`fogra39`, `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26`, and other print-setting profiles) or as a path to an `.icc` file.
 - `--color-space rgb|cmyk|grayscale`: output colour space.
@@ -182,11 +182,14 @@ postext pdf book/ --color-space grayscale --no-outlines
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 An output path ending in `.html` writes a single self-contained file with images and fonts embedded — ideal for sharing. Any other path creates a directory containing `index.html` alongside an `assets/` folder for images, fonts, and self-hosted videos. Pass `--assets embed|folder` to override this choice regardless of path.
 
 The exported HTML preserves the print layout scaled for screen reading, either side by side (`--mode multi`, default) or stacked vertically (`--mode single`). Fonts marked `redistributable: false` are referenced by name without copying their files; if a family declares a `fallback`, that open family's cuts are written under the original family name instead (since postext 1.43).
+
+For a book with versions, `--switcher` writes every variant of `conditions.variants` on one page, each laid out on its own, with a list at the top of the window for the reader to switch between them (see [A book with several versions on one page](/en/docs/configuration-html-folio-epub#a-book-with-several-versions-on-one-page)). `--variants a,b` keeps the ones you list, in that order, and `--variant NAME` picks the version the page opens with; `--when` and `--var` apply to every version. Fonts and pictures are written once, whichever versions show them. Since postext 1.134.
 
 ### epub
 
@@ -289,6 +292,8 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 Anything IDML cannot represent identically (such as vertical emphasis dots or rounded table frames) emits an `idml.*` warning. Powered by `postext-idml` — see [Programmatic usage › InDesign packages](/en/docs/configuration-programmatic-usage#indesign-packages-postext-idml). Under `build`, use `--idml FILE` with `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text`, and `--idml-fonts`.
 
+A book with versions (`conditions.axes`) goes into the package with every version's text as InDesign conditional text: a condition for each axis value, a condition set for each variant, the active one switched on, and its variables as custom text variables. `--conditions active` writes the active version only, as the PDF prints it; under `build`, `--idml-conditions` (with `all`, the book is laid out once more for the package). Since postext 1.135; see [Conditions and variables › Versions in InDesign](/en/docs/document-format-conditions#versions-in-indesign).
+
 ### jats
 
 ```bash
@@ -343,7 +348,7 @@ postext import-idml package.zip --document Book/Book.idml -o book/
 - **Zipped packages & linked assets:** For a `.zip` package, Postext imports its IDML along with images from `Links/` and fonts from `Document fonts/`. If a zip contains multiple IDML documents, pass `--document` with the path inside the archive (`--document Book/Book.idml`); omit it to list the available documents. Packages containing only `.indd` files are rejected with instructions for exporting IDML.
 - **Links and fonts:** Linked images resolve from `--links` first, then the package, then alongside the IDML and its `Links/` folder, with any missing files listed. Referenced font families are also listed: bare `.idml` files carry no font binaries, so supply them via `--font-dir` when building. For packages, faces found in `--font-dir` take precedence over packaged files. Font collections (`.ttc`, `.otc`) in either location are automatically split so only the used cuts are bundled (since postext 1.83).
 
-Books originally exported from Postext round-trip with identical line breaks. Native InDesign documents are converted on a best-effort basis: the CLI reports a fidelity verdict (`faithful`, `approximate`, or `lossy`), item counts, and any approximations or dropped features; add `--report` for per-style mapping details or `--json` for structured data. Additional flags include `--hidden`, `--pasteboard`, and `--non-printing` (to include hidden layers, pasteboard items, or non-printing objects), `--conditions all` (include all conditional text), `--changes reject` (read tracked changes as rejected), `--no-masters` (skip master-page items), plus `--name` and `--locale`. Powered by `idmlToPostext` in `postext-idml` — see [Programmatic usage › InDesign packages](/en/docs/configuration-programmatic-usage#indesign-packages-postext-idml). While `import-idml` mirrors the document mechanically, consider the agent skill when porting a long-lived title whose design rules you want cleanly rebuilt (see [InDesign: import, export and porting](/en/docs/indesign)).
+Books originally exported from Postext round-trip with identical line breaks. Native InDesign documents are converted on a best-effort basis: the CLI reports a fidelity verdict (`faithful`, `approximate`, or `lossy`), item counts, and any approximations or dropped features; add `--report` for per-style mapping details or `--json` for structured data. Additional flags include `--hidden`, `--pasteboard`, and `--non-printing` (to include hidden layers, pasteboard items, or non-printing objects), `--conditions all` (include all conditional text), `--changes reject` (read tracked changes as rejected), `--no-masters` (skip master-page items), plus `--name` and `--locale`. Powered by `idmlToPostext` in `postext-idml` — see [Programmatic usage › InDesign packages](/en/docs/configuration-programmatic-usage#indesign-packages-postext-idml). While `import-idml` mirrors the document mechanically, consider the agent skill when porting a long-lived title whose design rules you want cleanly rebuilt (see [InDesign: import, export and porting](/en/docs/indesign)). Since postext 1.135, `--conditions` defaults to `when`: conditional text comes back as `:when` and `:::when`, conditions as axes and condition sets as variants; `--conditions visible` keeps only the text switched on.
 
 ### design
 
@@ -427,6 +432,21 @@ postext build chapters/ --pdf book.pdf --watch
 
 `build` performs a single layout pass and writes every requested output (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`) using each subcommand's normal flags. Add `--watch` to keep the engine and fonts warm in memory: every time you save a chapter, config file, or image, `postext` re-lays out and rewrites your outputs — typically in a fraction of a second for a single chapter. If a save introduces an error, the CLI reports it and leaves your last good output files untouched.
 
+### Every variant in one run
+
+```bash
+postext pdf book.postext --all-variants -o out/book.pdf
+postext epub book.postext --variants teacher-eu,student-eu -o out/book.epub --jobs 2
+postext build book/ --all-variants --pdf 'out/{variant}/book.pdf' --html 'out/{variant}/book.html'
+postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
+```
+
+For a book with versions (see [Conditions and variables](/en/docs/document-format-conditions)), `--all-variants` builds every variant of `conditions.variants` in a single run of `pdf`, `html`, `epub`, `jats`, `bits` or `build`, and `--variants a,b` builds the ones you list. Each variant is written to its own files: its name goes before the extension (`out/book.teacher-eu.pdf`), in place of a `{variant}` in the path, or where `--out-pattern '{name}-{variant}.{ext}'` puts it.
+
+The book is read once and its fonts are resolved once. The variants are laid out one after another, each reusing the paragraphs measured for the ones before it; `--jobs N` builds N at a time, each on a thread of its own. At the end a table lists the pages, warnings, time and files of each variant. With `--json`, the report has the same table under `variants`, every output carries `bookVariant`, and every warning names its variant in `data.variant`. If a variant fails, the others are still written and the run exits with code 1. `--variant` and `--watch` work on a single version and do not combine with these options.
+
+`postext diff --all-variants` compares the two builds variant by variant: the changed pages of each go into a folder of their own (`out/diff/teacher-eu/`), and `--summary` writes one Markdown file with a section per variant. Since postext 1.132.
+
 ## Options for every book
 
 <table>
@@ -441,7 +461,8 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Applies a design bundle (from <code>postext design</code> or the Sandbox) or another book's <code>.postext</code> before <code>--config</code> and <code>--set</code>. Use <code>--design-parts LIST</code> to import only selected groups.</td></tr>
     <tr><td><code>--composition TAG</code></td><td>Applies a language tradition's composition rules (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code>, or <code>auto</code> for the book's language) after <code>--design</code>. Since postext 1.80.</td></tr>
     <tr><td><code>--markdown gfm|none</code></td><td>Sets <code>markdown.compat</code> over the book's own setting: <code>gfm</code> reads GitHub Flavored Markdown (pipe tables, images on their own line, thematic breaks, reference links, and autolinks) as tables, pictures, section breaks, and links; <code>none</code> keeps the reading of books made before postext 1.119 (see <a href="/en/docs/document-format#markdown-from-other-tools">Markdown from other tools</a>). Since postext 1.119.</td></tr>
-    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>Builds one version of a book with conditional content: <code>--variant</code> makes a variant of <code>conditions.variants</code> the active one, each <code>--when</code> sets one axis over it (<code>--when output=html</code> too), each <code>--var</code> a variable. Each command sets the <code>output</code> axis to what it writes. With <code>check</code>, <code>--all-variants</code> reports the warnings of every declared variant (see <a href="/en/docs/document-format-conditions">Conditions and variables</a>). Since postext 1.122. On <code>postext docx</code>, <code>--variant</code> names the Word variant: choose the version with <code>--when</code> there.</td></tr>
+    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>Builds one version of a book with conditional content: <code>--variant</code> makes a variant of <code>conditions.variants</code> the active one, each <code>--when</code> sets one axis over it (<code>--when output=html</code> too), each <code>--var</code> a variable. Each command sets the <code>output</code> axis to what it writes. With <code>check</code>, <code>--all-variants</code> reports the warnings of every declared variant (see <a href="/en/docs/document-format-conditions">Conditions and variables</a>). Since postext 1.122. On <code>postext docx</code>, <code>--variant</code> names the Word variant: choose the version with <code>--when</code> there. On <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>jats</code>, <code>bits</code>, <code>build</code> and <code>diff</code>, <code>--all-variants</code> and <code>--variants LIST</code> build or compare every version in one run (since postext 1.132).</td></tr>
+    <tr><td><code>--review-conditions</code></td><td>On <code>pdf</code> and <code>html</code>: keeps the text of every version, each conditional block and phrase marked in its axis colour with its condition, and what the version being built leaves out grey and struck through. A proof to review every version in one read (see <a href="/en/docs/document-format-conditions#reviewing-every-version">Reviewing every version</a>). Since postext 1.133.</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Merges non-breaking word lists into the book for this run (applied after <code>--config</code> and before <code>--set</code>). Accepts the same formats as Sandbox Import (<a href="/en/docs/configuration-language#words-kept-whole">words kept whole</a>): a plain word list, TeX <code>{'\\hyphenation{…}'}</code> blocks, or JSON. A plain list applies to <code>LANG</code> (or all languages if omitted); a JSON object maps language keys to lists, with <code>"*"</code> applying globally. Repeatable. Since postext 1.81.</td></tr>
     <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Supplies images, local fonts, and a book title for loose Markdown inputs.</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>Additional directory to search for fonts not bundled in the book. Repeatable.</td></tr>

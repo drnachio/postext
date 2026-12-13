@@ -37,10 +37,12 @@ import {
   PDFString,
 } from 'pdf-lib';
 import type { PageCtx } from '../primitives.js';
+import { mathmlAssociatedFile, namespaceOf, namespacesArray, registerNamespaces, type Pdf2Namespaces } from './pdf2.js';
 
-/** Standard structure types this backend emits (PDF 1.7 §14.8.4). */
+/** Standard structure types this backend emits (PDF 1.7 §14.8.4; `Title`
+ *  and `FENote` are PDF 2.0's, written in a PDF/UA-2 file, #1995). */
 export type StructType =
-  | 'Document' | 'Div' | 'P' | 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6'
+  | 'Document' | 'Div' | 'P' | 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H6' | 'Title' | 'FENote'
   | 'L' | 'LI' | 'Lbl' | 'LBody' | 'BlockQuote' | 'Figure' | 'Formula'
   | 'Caption' | 'Table' | 'TR' | 'TH' | 'TD' | 'Link' | 'Note' | 'BibEntry' | 'Span' | 'Code'
   | 'TOC' | 'TOCI' | 'Reference'
@@ -58,13 +60,19 @@ export interface StructAttrs {
   alt?: string;
   /** Replacement text (`/ActualText`). */
   actualText?: string;
+  /** Expansion of an abbreviation (`/E`, PDF 1.7 §14.9.5): the long form
+   *  a glossary abbreviation's short form stands for (#1988). */
+  expansion?: string;
   /** Language override (`/Lang`, BCP 47). */
   lang?: string;
   /** Element identifier (`/ID`), listed in the tree's `/IDTree`: a `Note`
    *  carries one (PDF/UA-1). Made unique across the file on write. */
   id?: string;
   /** Attribute dictionaries (`/A`): owner → entries. */
-  attributes?: Array<{ owner: 'Layout' | 'List' | 'Table'; entries: Record<string, PDFObject | number | string> }>;
+  attributes?: Array<{ owner: 'Layout' | 'List' | 'Table' | 'FENote'; entries: Record<string, PDFObject | number | string> }>;
+  /** A formula's MathML (PDF/UA-2, #1995): written as an associated file
+   *  of the element (`/AF`, `application/mathml+xml`, `Supplement`). */
+  mathml?: string;
 }
 
 /** pdf-lib types operator arguments narrowly, but serialises any
@@ -80,6 +88,9 @@ type Kid =
 
 export class StructElem {
   readonly kids: Kid[] = [];
+  /** The elements this one refers to (`/Ref`, PDF 2.0): a note's citations
+   *  and the note they cite, a contents entry's target. */
+  readonly refs: StructElem[] = [];
   constructor(
     readonly tree: StructTree,
     readonly type: StructType,
@@ -189,6 +200,14 @@ export interface StructTreeOptions {
   /** `pdf:Producer` / `xmp:CreatorTool` of the XMP packet. */
   producer: string;
   creatorTool: string;
+  /** PDF/UA-2 (ISO 14289-2, #1995): every element in a PDF 2.0
+   *  structure namespace (`/NS`), the namespaces listed in the tree root,
+   *  `/Ref` and associated files written, and the XMP saying part 2. */
+  pdf2?: boolean;
+  /** Write each formula's MathML as an associated file of its `Formula`
+   *  (PDF/UA-2 alone or with PDF/A-4f; PDF/A-4 takes no file that is not
+   *  itself PDF/A). */
+  mathml?: boolean;
   /** The writing mode of the document's text, as the Layout attribute
    *  `WritingMode` of the `Document` element (ISO 32000-1 Table 343), which
    *  every element inherits: `'TbRl'` for vertical text. Absent: the
@@ -200,8 +219,9 @@ function xmlEscape(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/** XMP packet identifying the file as PDF/UA-1 and carrying the Dublin
- *  Core title / creator / language (PDF/UA-1 §7.1 requires `dc:title`). */
+/** XMP packet identifying the file as PDF/UA-1 (PDF/UA-2 with `pdf2`) and
+ *  carrying the Dublin Core title / creator / language (PDF/UA-1 §7.1
+ *  requires `dc:title`). */
 export function buildXmp(opts: StructTreeOptions): string {
   const title = xmlEscape(opts.title);
   const creator = opts.author ? `<dc:creator><rdf:Seq><rdf:li>${xmlEscape(opts.author)}</rdf:li></rdf:Seq></dc:creator>` : '';
@@ -217,7 +237,7 @@ export function buildXmp(opts: StructTreeOptions): string {
     `${creator}${language}` +
     `<pdf:Producer>${xmlEscape(opts.producer)}</pdf:Producer>\n` +
     `<xmp:CreatorTool>${xmlEscape(opts.creatorTool)}</xmp:CreatorTool>\n` +
-    '<pdfuaid:part>1</pdfuaid:part>\n' +
+    (opts.pdf2 ? '<pdfuaid:part>2</pdfuaid:part>\n<pdfuaid:rev>2024</pdfuaid:rev>\n' : '<pdfuaid:part>1</pdfuaid:part>\n') +
     '</rdf:Description>\n</rdf:RDF>\n</x:xmpmeta>\n' +
     '<?xpacket end="w"?>'
   );
@@ -233,8 +253,83 @@ export class StructTree {
   private readonly pages: PageTagger[] = [];
   private readonly annotParents: Array<{ key: number; elem: StructElem }> = [];
   private nextParentKey = 0;
+  /** The structure namespaces of a PDF/UA-2 file (#1995). */
+  private ns?: Pdf2Namespaces;
+  /** Formulas given an associated MathML file so far. */
+  private mathmlFiles = 0;
+  /** A heading of the book was tagged as its `Title` (PDF/UA-2): one per
+   *  file, in the first chapter that reads it. */
+  titled = false;
+
+  /** The tree is written for PDF/UA-2 (PDF 2.0 tagging, #1995). */
+  get pdf2(): boolean {
+    return !!this.options.pdf2;
+  }
+
+  /** The notes of a PDF/UA-2 file by destination key, and the citations
+   *  read before their note. */
+  private readonly notes = new Map<string, StructElem>();
+  private readonly citations = new Map<string, StructElem[]>();
+
+  /** `a` and `b` refer to each other (`/Ref` both ways). */
+  private refer(a: StructElem, b: StructElem): void {
+    a.refs.push(b);
+    b.refs.push(a);
+  }
+
+  /** The `FENote` of the note keyed `key` (PDF/UA-2): it and every
+   *  citation of it refer to each other. No-op outside PDF/UA-2. */
+  note(key: string, elem: StructElem): void {
+    if (!this.ns || this.notes.has(key)) return;
+    this.notes.set(key, elem);
+    for (const c of this.citations.get(key) ?? []) this.refer(c, elem);
+    this.citations.delete(key);
+  }
+
+  /** A citation (the `Link` of a note marker) of the note keyed `key`. */
+  cite(key: string, elem: StructElem): void {
+    if (!this.ns) return;
+    const note = this.notes.get(key);
+    if (note) {
+      if (!note.refs.includes(elem)) this.refer(elem, note);
+    } else {
+      const list = this.citations.get(key) ?? [];
+      if (!list.includes(elem)) list.push(elem);
+      this.citations.set(key, list);
+    }
+  }
+
+  /** `elem` is still part of the tree (not {@link dissolve}d). */
+  private inTree(elem: StructElem): boolean {
+    return elem === this.root || elem.parent !== null;
+  }
+
+  /** The page tagger of `page`, once {@link beginPage} ran for it. */
+  taggerOf(page: PDFPage): PageTagger | undefined {
+    return this.pages.find((p) => p.page === page);
+  }
+
+  /** The element a destination on `page` lands on: the owner of the first
+   *  marked content painted from `mcid` on (the block drawn after the
+   *  destination was recorded), else the page's first element; with
+   *  `heading`, the page's `heading`-th heading when it has that many (an
+   *  outline entry, a contents row). The document when the page holds no
+   *  element. */
+  destinationElem(page: PDFPage, mark: { mcid?: number; heading?: number }): StructElem {
+    const tagger = this.taggerOf(page);
+    const owners = (tagger?.owners ?? []).filter((o): o is StructElem => !!o && this.inTree(o));
+    if (mark.heading !== undefined) {
+      const heads = [...new Set(owners.map((o) => headingOf(o)).filter((h): h is StructElem => !!h))];
+      const h = heads[Math.min(mark.heading, heads.length - 1)];
+      if (h) return h;
+    }
+    const from = mark.mcid ?? 0;
+    const next = tagger?.owners.slice(from).find((o): o is StructElem => !!o && this.inTree(o));
+    return next ?? owners[0] ?? this.root;
+  }
 
   constructor(readonly pdfDoc: PDFDocument, readonly options: StructTreeOptions) {
+    if (options.pdf2) this.ns = registerNamespaces(pdfDoc.context);
     this.root = this.elem('Document', null, options.writingMode
       ? { attributes: [{ owner: 'Layout', entries: { WritingMode: PDFName.of(options.writingMode) } }] }
       : {});
@@ -283,6 +378,14 @@ export class StructTree {
     }
     parent.kids.splice(at, 1, ...elem.kids);
     elem.kids.length = 0;
+    // What referred to the element (a note citing a `Link` that never got
+    // its annotation) refers to its parent.
+    for (const other of elem.refs) {
+      const i = other.refs.indexOf(elem);
+      if (i >= 0) other.refs.splice(i, 1, parent);
+    }
+    parent.refs.push(...elem.refs);
+    elem.refs.length = 0;
     elem.parent = null;
     const idx = this.elems.indexOf(elem);
     if (idx >= 0) this.elems.splice(idx, 1);
@@ -321,9 +424,16 @@ export class StructTree {
     if (firstPage) dict.Pg = firstPage.ref;
     if (el.attrs.alt !== undefined) dict.Alt = PDFHexString.fromText(el.attrs.alt);
     if (el.attrs.actualText !== undefined) dict.ActualText = PDFHexString.fromText(el.attrs.actualText);
+    if (el.attrs.expansion !== undefined) dict.E = PDFHexString.fromText(el.attrs.expansion);
     if (el.attrs.lang !== undefined) dict.Lang = PDFString.of(el.attrs.lang);
     const id = this.elemIds.get(el);
     if (id !== undefined) dict.ID = PDFString.of(id);
+    if (this.ns) {
+      dict.NS = namespaceOf(el.type, this.ns);
+      const refs = [...new Set(el.refs)].filter((r) => r !== el && this.inTree(r));
+      if (refs.length > 0) dict.Ref = ctx.obj(refs.map((r) => r.ref));
+      if (el.attrs.mathml) dict.AF = mathmlAssociatedFile(ctx, el.attrs.mathml, ++this.mathmlFiles);
+    }
     if (el.attrs.attributes && el.attrs.attributes.length > 0) {
       const dicts = el.attrs.attributes.map((a) => this.attrDict(a.owner, a.entries));
       dict.A = dicts.length === 1 ? dicts[0]! : ctx.obj(dicts);
@@ -394,6 +504,7 @@ export class StructTree {
       ParentTree: parentTreeRef,
       ParentTreeNextKey: PDFNumber.of(this.nextParentKey),
       ...(this.elemIds.size > 0 ? { IDTree: this.idTree() } : {}),
+      ...(this.ns ? { Namespaces: namespacesArray(ctx, this.ns) } : {}),
     }));
 
     const catalog = this.pdfDoc.catalog;
@@ -410,4 +521,12 @@ export class StructTree {
     });
     catalog.set(PDFName.of('Metadata'), ctx.register(metadata));
   }
+}
+
+/** The heading (`H1`…`H6`, `Title`) `elem` is or is inside, if any. */
+function headingOf(elem: StructElem): StructElem | undefined {
+  for (let e: StructElem | null = elem; e; e = e.parent) {
+    if (/^H[1-6]$/.test(e.type) || e.type === 'Title') return e;
+  }
+  return undefined;
 }

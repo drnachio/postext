@@ -158,6 +158,35 @@ Chaque entrée imprime son mot d’entrée en gras, sa forme longue et sa défin
 
 Chaque entrée est une cible de lien : les emplois pointent vers elle, si bien que dans un PDF, un EPUB ou la visionneuse HTML, un clic sur un premier emploi ouvre l’entrée. Les listes se trient selon la collation de la langue du livre, celle qu’utilise l’index, par `sort` ou par le mot d’entrée ; la liste des symboles garde l’ordre donné par les blocs `:::terms`. Par défaut, une liste ne contient que les entrées employées dans le texte.
 
+## Ce que les sorties savent d’un emploi
+
+Outre ses mots, un emploi indique aux sorties ce que sont ces mots, pour qu’un lecteur d’écran ou un système de lecture distingue une abréviation d’un mot ordinaire. La page ne change pas.
+
+<table>
+  <thead>
+    <tr>
+      <th>Sortie</th>
+      <th>Ce qu’elle porte</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PDF balisé</td>
+      <td>La forme courte d’une abréviation est un <code>Span</code> dont le <code>/E</code> contient la forme longue : un lecteur d’écran dit <em>PDF for Universal Accessibility</em> là où la page imprime <em>PDF/UA</em>. Une liste est un <code>L</code> avec un <code>LI</code> par entrée, le mot d’entrée comme <code>Lbl</code> et le reste comme <code>LBody</code>. Un emploi lié est un <code>Link</code> vers l’entrée.</td>
+    </tr>
+    <tr>
+      <td>Visionneuse HTML</td>
+      <td><code>&lt;abbr title="…"&gt;</code> sur la forme courte d’une abréviation, <code>&lt;dfn&gt;</code> sur le premier emploi d’un terme et sur chaque mot d’entrée d’une liste.</td>
+    </tr>
+    <tr>
+      <td>EPUB</td>
+      <td>Les mêmes <code>&lt;abbr&gt;</code> et <code>&lt;dfn&gt;</code>. Dans l’édition recomposable (<code>reflowable</code>), une liste est une liste de définitions dans une section marquée <code>epub:type="glossary"</code> et <code>role="doc-glossary"</code> : chaque mot d’entrée est un <code>&lt;dt epub:type="glossterm"&gt;</code> et le reste de l’entrée un <code>&lt;dd epub:type="glossdef"&gt;</code>, sur une même ligne, les lignes suivantes en retrait, comme sur la page imprimée.</td>
+    </tr>
+  </tbody>
+</table>
+
+Le premier emploi d’une abréviation écrit déjà la forme longue ; il ne porte donc pas d’expansion, pas plus que les mots à vous, les symboles et les emplois suivants d’un terme. Depuis postext 1.136.
+
 ## Réglages
 
 ```ts
@@ -216,9 +245,92 @@ const config: PostextConfig = {
 
 Les numéros de page viennent du même mécanisme que l’[index](/fr/docs/document-format-notes-references#index) : chaque emploi laisse une marque invisible, et la liste lit la page où tombe chaque marque, en fusionnant les plages comme le fait l’index et avec les libellés de la pagination du livre.
 
+## Définitions en marge
+
+Beaucoup de manuels impriment la définition d’un terme clé dans la marge extérieure, à côté de la ligne où il apparaît pour la première fois. `glossary.margin` le fait à partir des mêmes entrées `:::terms` : la note commence par le terme en gras, porte la `description` de l’entrée (une abréviation sans description donne sa forme longue) et se place à hauteur de la ligne de l’emploi, sur la même page.
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    margin: { enabled: true, use: 'first', side: 'outer', maxLines: 8, fallback: 'footnote' },
+  },
+};
+```
+
+
+<table>
+  <thead>
+    <tr>
+      <th>Clé</th>
+      <th>Ce qu’elle règle</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td>Place les définitions en marge. Désactivé par défaut.</td>
+    </tr>
+    <tr>
+      <td><code>use</code></td>
+      <td>Les emplois qui reçoivent une note : <code>first</code> (le premier emploi de l’entrée dans le livre, par défaut ; avec <code>firstUse.scope: 'book'</code> les chapitres précédents comptent), <code>firstPerChapter</code> (de nouveau dans chaque chapitre et après chaque titre de niveau 1) ou <code>every</code>.</td>
+    </tr>
+    <tr>
+      <td><code>side</code></td>
+      <td><code>outer</code> (par défaut) ou <code>inner</code>, qui suivent la page, ou <code>left</code> et <code>right</code>, qui sont fixes. Une mise en page avec une colonne latérale réservée aux flottants (<code>layout.sideColumnRole: 'floats'</code>) place les notes dans cette colonne, à côté de ses flottants, quel que soit le côté.</td>
+    </tr>
+    <tr>
+      <td><code>paragraphStyle</code>, <code>headword</code></td>
+      <td>Un style de paragraphe du livre pour les notes ; sans lui, la police du texte à 80 % de son corps et de son interlignage, en drapeau. <code>headword: false</code> retire le terme.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code>, <code>width</code>, <code>spacing</code></td>
+      <td>Entre le bloc de texte et les notes (<code>4mm</code>) ; la largeur des notes (sans valeur, la marge moins l’écart de chaque côté) ; entre deux notes empilées (<code>0.5em</code>).</td>
+    </tr>
+    <tr>
+      <td><code>maxLines</code></td>
+      <td>Une définition de plus de lignes ne va pas dans la marge. 8 par défaut.</td>
+    </tr>
+    <tr>
+      <td><code>fallback</code></td>
+      <td>Ce que devient une définition que la marge ne peut pas recevoir : <code>footnote</code> (par défaut) la compose en note de bas de page de l’emploi, <code>none</code> l’omet.</td>
+    </tr>
+  </tbody>
+</table>
+
+Deux emplois sur des lignes proches empilent leurs notes l’une sous l’autre. Une note qui dépasserait le pied du bloc de texte remonte autant que la note du dessus le permet ; si cela ne suffit pas, si la marge est plus étroite que quatre cadratins de la note, ou si la définition dépasse `maxLines`, la solution de repli s’applique et le panneau Vérifications signale un avertissement `glossaryMarginUnplaced` avec sa raison (`narrow`, `long`, `full`, ou `vertical` pour le texte vertical, qui ne reçoit pas de notes en marge). Les notes ne prennent pas de place au texte : un livre qui les active garde ses pages ; le repli en note de bas de page compose le chapitre une fois de plus avec les notes qu’il ajoute. Depuis postext 1.137.
+
+## Termes écrits à la main
+
+Un texte qui écrit « PDF/UA » à la main au lieu de `:gls{pdfua}` perd ce que l’emploi lui donne : la forme longue au premier emploi, le lien vers l’entrée et la page dans la liste. Avec `glossary.checks.unmarkedUse` activé, le panneau Vérifications et `postext check` signalent chaque endroit où le texte écrit les mots d’une entrée :
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+La forme courte d’une abréviation se reconnaît telle qu’elle est écrite : `PDF` ne correspond pas à `pdf`. Un terme se reconnaît avec une majuscule ou une minuscule à la première lettre de chacun de ses mots : `Crénage` en début de phrase compte. Les pluriels comptent, et chaque forme doit être un mot entier ; du côté d’un texte chinois ou japonais, aucune espace n’est nécessaire. Là où deux formes se rencontrent, la plus longue l’emporte : `PDF/UA` est signalé comme `pdfua`, pas comme `pdf`. La vérification saute le code, les formules, les titres, les liens, les emplois `:gls`, les attributs, les étiquettes des notes, les blocs `:::terms` et les lignes de directive, et lit le texte que la version active imprime. Les symboles ne sont pas vérifiés.
+
+Chaque avertissement `glossaryUnmarkedUse` nomme les mots, l’entrée et l’endroit, et dans le Sandbox un clic ouvre le chapitre à cette ligne. Les mots qui ne sont pas un emploi de l’entrée, comme une citation ou un autre sens du mot, peuvent rester tels quels. Pour sortir une entrée de la vérification, donnez-lui `check: false` :
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+La vérification est désactivée par défaut et ne lit que la source : elle ne change pas la mise en page. Depuis postext 1.137.
+
 ## Livres de plusieurs chapitres
 
 Les chapitres d’un livre partagent un seul glossaire. Les entrées de tous les chapitres sont connues dès le premier, et avec la portée `book` le premier emploi se compte sur tout le livre : un chapitre dont le premier emploi est venu dans un chapitre antérieur imprime la forme courte. La CLI, le Sandbox et l’API des bundles enchaînent cela pour vous. Un hôte qui met en page les chapitres un par un transmet les entrées dans `LayoutContinuation.glossary`, que remplit `continuationAfter` ; `bookGlossarySeed(chapters)` donne au premier chapitre les entrées de tous les chapitres.
+
+## Dans le Sandbox
+
+Le [panneau Glossaire](/fr/docs/sandbox#panneau-glossaire) du Sandbox liste chaque entrée du livre avec ses emplois, ajoute et modifie des entrées par un formulaire, insère un emploi au curseur et importe un fichier CSV ou LaTeX `glossaries`, en écrivant pour vous dans les blocs `:::terms`. Depuis postext 1.137.
 
 ## Avertissements
 

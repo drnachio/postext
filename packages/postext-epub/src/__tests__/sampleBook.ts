@@ -427,6 +427,17 @@ export function exerciseSampleBook(): VDTDocument[] {
   return layOutBook([EXERCISE_CHAPTER], { layout: { layoutType: 'single' } });
 }
 
+/** A glossary (#1988): abbreviations and terms used in one chapter, the
+ *  list in the next. */
+export const GLOSSARY_CHAPTERS = [
+  [':::terms', 'pdfua:', '  short: PDF/UA', '  long: PDF for Universal Accessibility', '  description: The ISO standard for accessible PDF.', 'kerning:', '  term: kerning', '  description: The space between a pair of letters.', ':::', '', '# Tagging', '', 'We tag for :gls{pdfua}. Later uses read :gls{pdfua}, and :gls{kerning} is defined.', '', para.repeat(2)].join('\n'),
+  ['# Glossary', '', ':::glossary', ''].join('\n'),
+];
+
+export function glossarySampleBook(): VDTDocument[] {
+  return layOutBook(GLOSSARY_CHAPTERS, { layout: { layoutType: 'single' } });
+}
+
 /** A ring the box icons sample (#1478) paints in each box's colour. */
 export const RING_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="#000"/></svg>';
 

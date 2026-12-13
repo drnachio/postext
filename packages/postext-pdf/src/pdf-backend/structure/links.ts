@@ -27,6 +27,7 @@ import {
   type PDFRef,
 } from 'pdf-lib';
 import type { StructElem, StructTree } from './tagging.js';
+import { structGoTo } from './pdf2.js';
 
 /** Structure bookkeeping of a link in an accessible render: the `Link`
  *  element wrapping the ref text, and the annotation's `/Contents`. */
@@ -40,6 +41,9 @@ interface DestRecord {
   /** Destination top in PDF points (page-bottom origin). */
   topPt: number;
   leftPt: number;
+  /** The page's marked content painted so far when the destination was
+   *  recorded: the element painted next is where it lands (PDF/UA-2). */
+  mcid?: number;
 }
 
 interface PendingLink {
@@ -103,6 +107,9 @@ export class LinkRegistry {
   private pending: PendingLink[] = [];
   /** The document of a book being drawn (keys its footnote destinations). */
   documentIndex = 0;
+  /** The structure tree of a tagged render: in a PDF/UA-2 file every
+   *  destination inside it names the element it lands on (#1995). */
+  tree?: StructTree;
 
   /** Physical pages before the document's first page. */
   constructor(private readonly pageIndexOffset = 0) {}
@@ -111,7 +118,8 @@ export class LinkRegistry {
    *  embed of a given id wins, matching first-reference numbering). */
   addDestination(resourceId: string, page: PDFPage, leftPt: number, topPt: number, name?: string): void {
     if (this.dests.has(resourceId)) return;
-    this.dests.set(resourceId, { page, leftPt, topPt });
+    const mcid = this.tree?.pdf2 ? this.tree.taggerOf(page)?.mcidCount : undefined;
+    this.dests.set(resourceId, { page, leftPt, topPt, ...(mcid !== undefined ? { mcid } : {}) });
     if (name !== undefined && !this.names.has(name)) this.names.set(name, resourceId);
   }
 
@@ -142,8 +150,11 @@ export class LinkRegistry {
     // Group annotation refs per page so each page's /Annots array is written once.
     const perPage = new Map<PDFPage, PDFRef[]>();
 
+    const pdf2 = tree?.pdf2 ? tree : undefined;
     for (const link of this.pending) {
       let destArray: PDFArray | undefined;
+      // PDF/UA-2: the element the link lands on (a structure destination).
+      let destElem: StructElem | undefined;
       if (link.uri !== undefined) {
         // An external link: a URI action, no destination.
       } else if (link.pageIndex !== undefined) {
@@ -155,6 +166,12 @@ export class LinkRegistry {
           continue;
         }
         destArray = context.obj([target.ref, PDFName.of('XYZ'), null, target.getHeight(), null]);
+        if (pdf2) {
+          destElem = pdf2.destinationElem(target, { heading: 0 });
+          // A contents entry names its target (ISO 14289-2, 8.2.5.8).
+          const toci = link.struct && ancestorOf(link.struct.elem, 'TOCI');
+          if (toci && !toci.refs.includes(destElem)) toci.refs.push(destElem);
+        }
       } else {
         const dest = link.resourceId !== undefined
           ? this.dests.get(link.resourceId)
@@ -171,6 +188,7 @@ export class LinkRegistry {
           dest.topPt,
           null,
         ]);
+        if (pdf2) destElem = pdf2.destinationElem(dest.page, { mcid: dest.mcid });
       }
       const annot = context.obj({
         Type: PDFName.of('Annot'),
@@ -178,7 +196,9 @@ export class LinkRegistry {
         Rect: context.obj(link.rect),
         Border: context.obj([0, 0, 0]),
         F: PDFNumber.of(4),
-        ...(destArray
+        ...(destArray && destElem
+          ? { A: structGoTo(context, destArray, destElem.ref) }
+          : destArray
           ? { Dest: destArray }
           : { A: context.obj({ Type: PDFName.of('Action'), S: PDFName.of('URI'), URI: asciiHex(link.uri!) }) }),
       });
@@ -201,20 +221,23 @@ export class LinkRegistry {
         page.node.set(PDFName.of('Annots'), context.obj(refs));
       }
     }
-    this.writeNamedDestinations(pdfDoc);
+    this.writeNamedDestinations(pdfDoc, pdf2);
   }
 
   /** The catalog's `/Names /Dests` name tree (ISO 32000-1 §7.9.6,
    *  §12.3.2.3): one leaf with every named destination, keys sorted by
    *  their bytes as the tree requires. */
-  private writeNamedDestinations(pdfDoc: PDFDocument): void {
+  private writeNamedDestinations(pdfDoc: PDFDocument, pdf2: StructTree | undefined): void {
     if (this.names.size === 0) return;
     const context = pdfDoc.context;
     const entries = [...this.names].map(([name, key]) => ({ name: PDFHexString.fromText(name), bytes: utf16Bytes(name), dest: this.dests.get(key)! }));
     entries.sort((a, b) => compareBytes(a.bytes, b.bytes));
-    const names: (PDFHexString | PDFArray)[] = [];
+    const names: (PDFHexString | PDFArray | PDFDict)[] = [];
     for (const e of entries) {
-      names.push(e.name, context.obj([e.dest.page.ref, PDFName.of('XYZ'), e.dest.leftPt, e.dest.topPt, null]));
+      const dest = context.obj([e.dest.page.ref, PDFName.of('XYZ'), e.dest.leftPt, e.dest.topPt, null]);
+      // PDF/UA-2: the destination dictionary names the element too (`SD`).
+      const elem = pdf2?.destinationElem(e.dest.page, { mcid: e.dest.mcid });
+      names.push(e.name, elem ? context.obj({ D: dest, SD: context.obj([elem.ref, ...dest.asArray().slice(1)]) }) : dest);
     }
     const dests = context.obj({ Names: context.obj(names) });
     const catalogNames = pdfDoc.catalog.get(PDFName.of('Names'));
@@ -430,4 +453,10 @@ export class UriRuns {
     if (run.uri.startsWith(INTERNAL)) this.registry.addLink(this.ctx.page, box, anchorDestination(decodeURIComponent(run.uri.slice(INTERNAL.length))), struct);
     else this.registry.addUriLink(this.ctx.page, box, run.uri, struct);
   }
+}
+
+/** The nearest element of `type` holding `elem` (itself included). */
+function ancestorOf(elem: StructElem, type: StructElem['type']): StructElem | undefined {
+  for (let e: StructElem | null = elem; e; e = e.parent) if (e.type === type) return e;
+  return undefined;
 }

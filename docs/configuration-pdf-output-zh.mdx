@@ -487,13 +487,16 @@ PDF/A（ISO 19005）是 PDF 的归档形式，学位论文办公室、知识库�
     </tr>
   </thead>
   <tbody>
+    <tr><td><code>pdfa-1b</code></td><td>PDF/A-1（PDF 1.4），b 级，供仍要求第 1 部分的提交规定使用。不支持透明（见下文）。</td><td>无</td></tr>
+    <tr><td><code>pdfa-1a</code></td><td>第 1 部分的 a 级：文件还会添加标签（结构树、替代文本、语言）。</td><td>无</td></tr>
     <tr><td><code>pdfa-2b</code></td><td>PDF/A-2（PDF 1.7），b 级：多年以后在任何阅读器中页面看起来都一样。</td><td>无</td></tr>
     <tr><td><code>pdfa-2u</code></td><td>在 b 级基础上，每个字形都映射到 Unicode，因此文本可以搜索和复制。</td><td>无</td></tr>
     <tr><td><code>pdfa-2a</code></td><td>在 u 级基础上，文件带有标签（结构树、替代文本、语言）。</td><td>无</td></tr>
     <tr><td><code>pdfa-3b</code>、<code>pdfa-3u</code>、<code>pdfa-3a</code></td><td>同第 2 部分，可附带任意类型的文件。</td><td>任意，作为关联文件</td></tr>
     <tr><td><code>pdfa-4</code></td><td>PDF/A-4（PDF 2.0），不分级别。</td><td>无</td></tr>
     <tr><td><code>pdfa-4f</code></td><td>附带文件的 PDF/A-4。</td><td>任意，作为关联文件</td></tr>
-    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1：为辅助技术添加标签。它最高为 PDF 1.7，因此与第 2、3 部分搭配。</td><td>—</td></tr>
+    <tr><td><code>pdfua-1</code></td><td>PDF/UA-1：为辅助技术添加标签。它最高为 PDF 1.7，因此与第 1、2、3 部分搭配。</td><td>—</td></tr>
+    <tr><td><code>pdfua-2</code></td><td>PDF/UA-2（PDF 2.0）：同样的标签，按 PDF 2.0 的方式写出。可与第 4 部分和 4f 搭配，也可单独使用。</td><td>—</td></tr>
   </tbody>
 </table>
 
@@ -512,9 +515,38 @@ PDF/A（ISO 19005）是 PDF 的归档形式，学位论文办公室、知识库�
 - 有两个 PDF/A 目标时，保留第一个。
 - PDF/A-4 与 `pdfua-1` 或某个 PDF/X 标准同时出现：略去 PDF/A-4，因为后者基于较早的 PDF 版本。
 - `a` 级别或 `pdfua-1` 与 `accessible: false` 同时出现：文件照样添加标签。
+- `pdfua-2` 与第 1、2 或 3 部分或 PDF/X 标准同时出现：文件按 PDF/UA-1 添加标签，因为它们是更早的 PDF 版本。
+- `pdfua-1` 与 `pdfua-2` 同时出现：保留 PDF/UA-2。
 - `archive.attach` 搭配不接受附件的部分：不附带任何文件。
 
 **文档中的冲突。** PDF/A 禁止 JavaScript，因此表单域会失去格式脚本和计算脚本：仍然可以填写，但数值不再格式化，也不再求和。写入器会以 `pdfaFormScript` 警告报告这一点。若设置 `archive.onConflict: 'error'`，导出会改为中止，并逐一列出问题。
+
+<strong>PDF/A-1。</strong>自 postext 1.138 起，`pdfa-1b` 和 `pdfa-1a` 写入第 1 部分，供提交规定仍要求该部分的较老的国家图书馆、法院和机构使用。第 1 部分基于 PDF 1.4，写入器只使用该版本具备的功能：
+- 文件以 `%PDF-1.4` 开头，使用传统的交叉引用表，不含对象流。同时符合 PDF/X-4 的文件保留 PDF/X-4 要求的 1.6 文件头。
+- 不含透明。半透明颜色（文字、线条、框、高亮，以及 SVG 插图的填充和描边）按其在页面纸张上的显示效果设定。带 Alpha 通道的图片（PNG、栅格化的 SVG）合成到书的页面颜色上，没有页面颜色时合成到白色上。混合模式、软蒙版和透明组都会移除，置入的 PDF 页面中的也一样。写入器以 `pdfaTransparency` 警告报告所做的更改。叠在其他内容上的颜色（例如压在图片上的半透明色带）会遮住原本透出的内容，请检查这些页面。
+- 不含附件：`archive.attach` 会触发 `attachNotAllowed` 冲突，不附带任何文件。
+- 不含可选内容：模切线（`print.dieLine`）画在自己的印版上，不放入任何图层，与 PDF/X-1a 相同。
+- 略去页面负片，因为它需要混合模式。
+- a 级与 `pdfa-2a` 一样为文件添加标签，`pdfa-1a` 可与 `pdfua-1` 搭配。
+
+设置 `archive.onConflict: 'error'` 时不做任何拼合，导出会中止，并列出文件中含有的内容：半透明颜色、带软蒙版的图片、混合模式。
+
+<strong>PDF/UA-2。</strong>自 postext 1.138 起，`pdfua-2` 写入 PDF 2.0 形式的 PDF/UA（ISO 14289-2），可单独使用，也可与 `pdfa-4` 或 `pdfa-4f` 同用：
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
+```
+
+文件以 `%PDF-2.0` 开头，XMP 写明 `pdfuaid:part 2`。其结构树与 PDF/UA-1 文件的不同之处如下：
+- 每个元素都注明所属命名空间：PDF 2.0 的；或者对于 PDF 2.0 去掉的类型（`BlockQuote`、`Code`、`BibEntry`、`TOC`、`TOCI`、`Reference`），用 PDF 1.7 的，PDF/UA-2 原样接受。结构树根列出这两个命名空间以及 MathML 命名空间。
+- 第一个与元数据 `title` 相同的标题是 `Title` 元素。
+- 脚注是带 `NoteType` 的 `FENote`（`Footnote`；设置 `footnotes.placement: 'chapterEnd'` 时为 `Endnote`），其编号是它的 `Lbl`。脚注与引用它的每个注号通过 `/Ref` 互相指向。
+- 每个 `Formula` 把自己的 MathML 作为关联文件携带（`application/mathml+xml`，关系 `Supplement`）。PDF/A-4 不接受本身不是 PDF/A 的嵌入文件，所以在 `pdfa-4` 文件中公式只保留 `/Alt`；`pdfa-4f` 携带 MathML。
+- 链接、书签和命名目标都落到所指的元素上（结构目标，`/SD`），目录的每个条目用 `/Ref` 指明目标。
+- 带标签的列表从不声明 `ListNumbering /None`：术语表是 `Description` 列表，任务列表是 `Unordered`。
+- 每个表单字段的控件都带 `/Contents`。
+
+按 `pdfua-1` 要求的文件照旧写出。
 
 **附件（PDF/A-3、PDF/A-4f）。** `archive.attach` 列出归档副本附带的内容，便于日后重建文件或复用其中的数据：
 - `source`：各章的 Markdown，以 `Source` 关系附带。
@@ -547,7 +579,7 @@ const bytes = await renderToPdf(doc, {
 
 语言取自 `locale`。
 
-**验证。** veraPDF 是参考验证器。`postext pdf --validate` 会针对每个目标运行本地的 `verapdf`，并报告每一条未通过的规则（见[命令行](/zh/docs/command-line#pdf)）。Postext 自身的测试用它检查每个目标，覆盖这里列出的所有组合。
+**验证。** veraPDF 是参考验证器。`postext pdf --validate` 会针对每个目标运行本地的 `verapdf`，并报告每一条未通过的规则（见[命令行](/zh/docs/command-line#pdf)）。Postext 自身的测试用它检查每个目标，覆盖这里列出的所有组合。在 Sandbox 中，PDF 标签页的<strong>合规报告</strong>会显示导出文件声明了什么、包含什么，并给出这本书的上述命令和 [veraPDF 在线演示](https://demo.verapdf.org/)的链接（见 [Sandbox：预览](/zh/docs/sandbox-previews)）。自 postext 1.138 起。
 
 ### 专色
 

@@ -175,8 +175,8 @@ El PDF adopta la configuració pròpia del llibre (consulta
 [Producció per a impremta](/ca/docs/configuration-fonts-colors-viewers#producció-per-a-impremta-configuració)), però pots sobreescriure aquests paràmetres per a una execució concreta:
 
 - `--pdfx none|x1a|x4`: estàndard PDF/X requerit per la impremta.
-- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`: norma d'arxiu PDF/A, per damunt de `pdfGeneration.conformance` del llibre (consulta [PDF d'arxiu](/ca/docs/configuration-pdf-output#pdf-darxiu-pdfa)). Es combina amb `--pdfx` i `--pdfua`. Les parts 3 i 4f adjunten el que indiqui `pdfGeneration.archive.attach`: el Markdown dels capítols, la configuració i les taules en CSV.
-- `--pdfua none|1`: declara PDF/UA-1, cosa que etiqueta el fitxer.
+- `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`: norma d'arxiu PDF/A, per damunt de `pdfGeneration.conformance` del llibre (consulta [PDF d'arxiu](/ca/docs/configuration-pdf-output#pdf-darxiu-pdfa)). Es combina amb `--pdfx` i `--pdfua`. Les parts 3 i 4f adjunten el que indiqui `pdfGeneration.archive.attach`: el Markdown dels capítols, la configuració i les taules en CSV.
+- `--pdfua none|1|2`: declara PDF/UA-1 o PDF/UA-2, cosa que etiqueta el fitxer. PDF/UA-2 és PDF 2.0: va amb `--pdfa 4`, `4f` o `none`.
 - `--validate`: comprova el PDF escrit amb un veraPDF local, una vegada per cada objectiu PDF/A o PDF/UA. Cada regla incomplerta es notifica com un error `verapdf.*`, també a `--json`. Si no troba `verapdf` al PATH, ho diu i continua.
 - `--profile NAME|FILE`: perfil ICC de sortida, ja sigui pel seu nom (`fogra39`,
   `fogra51`, `fogra52`, `swop5`, `gracol2006`, `snap2007`, `ifra26` i la resta de
@@ -194,11 +194,14 @@ El PDF adopta la configuració pròpia del llibre (consulta
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 Si la ruta acaba en `.html`, obtens un únic fitxer autònom amb les imatges i les fonts incrustades, ideal per compartir-lo fàcilment. Qualsevol altra ruta es tracta com una carpeta on es crea `index.html` al costat d'`assets/` (amb les imatges, les fonts i els vídeos del llibre). L'opció `--assets embed|folder` et permet forçar un dels dos formats independentment de la ruta.
 
 Les pàgines reprodueixen la maquetació impresa a mida de pantalla: en parelles o graella (`--mode multi`, per defecte) o l'una sota l'altra (`--mode single`). Les fonts marcades amb `redistributable: false` es referencien pel nom però no es copien. Si la família defineix un `fallback`, se n'incrusten les variants d'aquesta família oberta conservant el nom de la família original (des de postext 1.43).
+
+En un llibre amb versions, `--switcher` escriu totes les variants de `conditions.variants` en una sola pàgina, cadascuna composta per separat, amb una llista a la part superior de la finestra perquè el lector passi de l'una a l'altra (consulta [Un llibre amb diverses versions en una pàgina](/ca/docs/configuration-html-folio-epub#un-llibre-amb-diverses-versions-en-una-pàgina)). `--variants a,b` es queda amb les que indiquis, en aquest ordre, i `--variant NAME` tria la versió amb què s'obre la pàgina; `--when` i `--var` s'apliquen a totes les versions. Les fonts i les imatges s'escriuen una sola vegada, sigui quina sigui la versió que les mostri. Des de postext 1.134.
 
 ### epub
 
@@ -307,6 +310,8 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 Els detalls que IDML no pot representar amb fidelitat absoluta —com els punts d'èmfasi del text vertical o el marc arrodonit d'una taula— es notifiquen amb un avís `idml.*`. El generador pertany al paquet `postext-idml` (consulta [Ús programàtic › Paquets d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml)). A `build`, `--idml FITXER` genera el mateix paquet i accepta `--idml-images`, `--idml-lines`, `--idml-spreads`, `--idml-text` i `--idml-fonts`. (Disponible des de postext 1.71; `--lines` i `--fonts` des de 1.76, i `--spreads` des de 1.78.)
 
+Un llibre amb versions (`conditions.axes`) entra al paquet amb el text de totes com a text condicional d'InDesign: una condició per cada valor d'eix, un conjunt de condicions per cada variant, amb l'actiu encès, i les seves variables com a variables de text personalitzat. `--conditions active` escriu només la versió activa, tal com la imprimeix el PDF; amb `build`, `--idml-conditions` (amb `all`, el llibre es compon un cop més per al paquet). Des de postext 1.135; vegeu [Condicions i variables › Les versions a InDesign](/ca/docs/document-format-conditions#les-versions-a-indesign).
+
 ### jats
 
 ```bash
@@ -363,7 +368,7 @@ postext import-idml package.zip --document Book/Book.idml -o book/
 
 Un llibre exportat prèviament des de Postext retorna conservant exactament les mateixes línies. En canvi, un document creat des de zero a InDesign pot tenir aproximacions o pèrdues: l'ordre mostra un veredicte (`faithful`, `approximate` o `lossy`), els recomptes i la llista d'elements aproximats o perduts; `--report` hi afegeix les notes i el mapeig de cada estil de paràgraf, i `--json` retorna tota aquesta informació estructurada.
 
-Amb `--hidden`, `--pasteboard` i `--non-printing` pots incloure capes i objectes ocults, la taula de muntatge i elements no imprimibles; `--conditions all` conserva tot el text condicional, `--changes reject` llegeix els canvis registrats com si s'haguessin rebutjat i `--no-masters` descarta els elements de les pàgines mestres. `--name` i `--locale` fixen el títol i la llengua del llibre. L'importador és `idmlToPostext`, del paquet `postext-idml` (consulta [Ús programàtic › Paquets d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml)). Tingues en compte que aquesta ordre trasllada el document tal com és; si vols migrar una obra per mantenir-la a llarg termini deduint-ne les regles de maquetació, fes servir la skill per a agents (consulta [InDesign: importar, exportar i portar](/ca/docs/indesign)).
+Amb `--hidden`, `--pasteboard` i `--non-printing` pots incloure capes i objectes ocults, la taula de muntatge i elements no imprimibles; `--conditions all` conserva tot el text condicional, `--changes reject` llegeix els canvis registrats com si s'haguessin rebutjat i `--no-masters` descarta els elements de les pàgines mestres. `--name` i `--locale` fixen el títol i la llengua del llibre. L'importador és `idmlToPostext`, del paquet `postext-idml` (consulta [Ús programàtic › Paquets d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml)). Tingues en compte que aquesta ordre trasllada el document tal com és; si vols migrar una obra per mantenir-la a llarg termini deduint-ne les regles de maquetació, fes servir la skill per a agents (consulta [InDesign: importar, exportar i portar](/ca/docs/indesign)). Des de postext 1.135, `--conditions` val `when` per defecte: el text condicional torna com a `:when` i `:::when`, les condicions com a eixos i els conjunts de condicions com a variants; `--conditions visible` conserva només el text encès.
 
 ### design
 
@@ -460,6 +465,21 @@ postext build chapters/ --pdf book.pdf --watch
 
 `build` maqueta el llibre una sola vegada i escriu simultàniament totes les sortides que demanis (`--pdf`, `--html`, `--epub`, `--images`, `--docx`, `--idml`, `--jats`, `--bits`), respectant les opcions pròpies de cada format. Si hi afegeixes `--watch`, el procés es queda escoltant canvis als capítols, la configuració o les imatges: com que les fonts i el motor ja són en memòria, torna a compondre i regenerar les sortides normalment en una fracció de segon per capítol. Si deses un canvi amb algun error, imprimeix el missatge al terminal i conserva intactes els últims fitxers vàlids.
 
+### Totes les variants d'una vegada
+
+```bash
+postext pdf book.postext --all-variants -o out/book.pdf
+postext epub book.postext --variants teacher-eu,student-eu -o out/book.epub --jobs 2
+postext build book/ --all-variants --pdf 'out/{variant}/book.pdf' --html 'out/{variant}/book.html'
+postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
+```
+
+En un llibre amb versions (vegeu [Condicions i variables](/ca/docs/document-format-conditions)), `--all-variants` genera cada variant de `conditions.variants` en una sola execució de `pdf`, `html`, `epub`, `jats`, `bits` o `build`, i `--variants a,b` genera les que indiquis. Cada variant s'escriu en els seus propis fitxers: el seu nom va davant de l'extensió (`out/book.teacher-eu.pdf`), en lloc d'un `{variant}` del camí o on el posi `--out-pattern '{name}-{variant}.{ext}'`.
+
+El llibre es llegeix una vegada i les seves fonts es resolen una vegada. Les variants es componen una darrere l'altra, i cadascuna aprofita els paràgrafs ja mesurats per a les anteriors; `--jobs N` en genera N alhora, cadascuna en un fil propi. Al final, una taula recull les pàgines, els avisos, el temps i els fitxers de cada variant. Amb `--json`, l'informe porta aquesta taula a `variants`, cada sortida porta `bookVariant` i cada avís anomena la seva variant a `data.variant`. Si una variant falla, les altres s'escriuen igualment i l'execució acaba amb el codi 1. `--variant` i `--watch` treballen sobre una sola versió i no es combinen amb aquestes opcions.
+
+`postext diff --all-variants` compara les dues compilacions variant per variant: les pàgines canviades de cadascuna van a una carpeta pròpia (`out/diff/teacher-eu/`) i `--summary` escriu un únic Markdown amb una secció per variant. Des de postext 1.132.
+
 ## Opcions per a qualsevol llibre
 
 <table>
@@ -474,7 +494,8 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>Aplica el disseny d'un fitxer de disseny (creat amb <code>postext design</code> o al Sandbox) o del <code>.postext</code> d'un altre llibre abans de <code>--config</code> i <code>--set</code>. <code>--design-parts LLISTA</code> en restringeix les parts.</td></tr>
     <tr><td><code>--composition TAG</code></td><td>Aplica les regles de composició d'una tradició lingüística (<code>es</code>, <code>en-US</code>, <code>en-GB</code>, <code>fr</code>, <code>de</code>; <code>auto</code> pren la llengua del llibre) després de <code>--design</code>. Des de postext 1.80.</td></tr>
     <tr><td><code>--markdown gfm|none</code></td><td>Fixa <code>markdown.compat</code> per sobre de l'ajust del llibre: <code>gfm</code> llegeix GitHub Flavored Markdown (taules amb barres verticals, imatges soles en la seva línia, línies de separació, enllaços per referència i enllaços automàtics) com a taules, imatges, salts de secció i enllaços; <code>none</code> conserva la lectura dels llibres fets abans de postext 1.119 (vegeu <a href="/ca/docs/document-format#markdown-daltres-eines">Markdown d'altres eines</a>). Des de postext 1.119.</td></tr>
-    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>Genera una versió d'un llibre amb contingut condicional: <code>--variant</code> activa una variant de <code>conditions.variants</code>, cada <code>--when</code> fixa un eix per sobre d'aquesta (també <code>--when output=html</code>) i cada <code>--var</code>, una variable. Cada ordre posa a l'eix <code>output</code> la sortida que escriu. Amb <code>check</code>, <code>--all-variants</code> informa dels avisos de cada variant declarada (vegeu <a href="/ca/docs/document-format-conditions">Condicions i variables</a>). Des de postext 1.122. A <code>postext docx</code>, <code>--variant</code> anomena la variant de Word: allà la versió es tria amb <code>--when</code>.</td></tr>
+    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>Genera una versió d'un llibre amb contingut condicional: <code>--variant</code> activa una variant de <code>conditions.variants</code>, cada <code>--when</code> fixa un eix per sobre d'aquesta (també <code>--when output=html</code>) i cada <code>--var</code>, una variable. Cada ordre posa a l'eix <code>output</code> la sortida que escriu. Amb <code>check</code>, <code>--all-variants</code> informa dels avisos de cada variant declarada (vegeu <a href="/ca/docs/document-format-conditions">Condicions i variables</a>). Des de postext 1.122. A <code>postext docx</code>, <code>--variant</code> anomena la variant de Word: allà la versió es tria amb <code>--when</code>. A <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>jats</code>, <code>bits</code>, <code>build</code> i <code>diff</code>, <code>--all-variants</code> i <code>--variants LIST</code> generen o comparen totes les versions d'una vegada (des de postext 1.132).</td></tr>
+    <tr><td><code>--review-conditions</code></td><td>A <code>pdf</code> i <code>html</code>: conserva el text de totes les versions, cada bloc i frase condicional marcats amb el color del seu eix i amb la seva condició, i el que deixa fora la versió que es compila, en gris i ratllat. Una prova per revisar totes les versions en una sola lectura (vegeu <a href="/ca/docs/document-format-conditions#revisar-totes-les-versions">Revisar totes les versions</a>). Des de postext 1.133.</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>Fusiona un fitxer de mots que no es divideixen amb les llistes del llibre per a aquesta execució, després de <code>--config</code> i abans de <code>--set</code>. Admet els mateixos formats que Importa al Sandbox (<a href="/ca/docs/configuration-language#mots-que-no-es-divideixen">mots que no es divideixen</a>): una llista plana, blocs <code>{'\\hyphenation{…}'}</code> d'un fitxer TeX o JSON. Una llista plana s'assigna a <code>LANG</code> (o a totes les llengües si s'omet); un objecte JSON omple cada llengua segons la clau, amb <code>"*"</code> per a totes les llengües. Admet repeticions. Des de postext 1.81.</td></tr>
     <tr><td><code>--resources DIR</code>, <code>--fonts DIR</code>, <code>--name TEXT</code></td><td>Indiquen imatges, fonts i títol quan l'entrada és Markdown solt.</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>Afegeix una carpeta on cercar fonts que el llibre no inclou. Admet repeticions.</td></tr>

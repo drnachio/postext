@@ -44,11 +44,24 @@ export function applyConditionOptions(config: PostextConfig, variant: string | u
 }
 
 /** The config of a book with versions as a command writes it: the `output`
- *  axis at the command's output unless the options set it. */
-export function withCommandOutput(config: PostextConfig, command: string): PostextConfig {
+ *  axis at the command's output unless the options set it, and with
+ *  `review` (`--review-conditions`, #1983) every version's text kept,
+ *  marked. */
+export function withCommandOutput(config: PostextConfig, command: string, review = false): PostextConfig {
   const output = COMMAND_OUTPUT[command];
-  if (!output || !config.conditions || config.conditions.output !== undefined) return config;
-  return { ...config, conditions: { ...config.conditions, output } };
+  const reviewed = review && config.conditions ? { ...config, conditions: { ...config.conditions, review: true } } : config;
+  if (!output || !reviewed.conditions || reviewed.conditions.output !== undefined) return reviewed;
+  return { ...reviewed, conditions: { ...reviewed.conditions, output } };
+}
+
+/** The config an IDML package is laid out with (`idmlLayoutConfig` of
+ *  postext-idml, #1985): with `all`, a book that declares axes keeps every
+ *  version's text, unmarked, for the package to mark as InDesign
+ *  conditional text. */
+export function withIdmlConditions(config: PostextConfig, mode: 'all' | 'active'): PostextConfig {
+  const c = config.conditions;
+  if (mode !== 'all' || !c?.axes || Object.keys(c.axes).length === 0 || c.review === true) return config;
+  return { ...config, conditions: { ...c, review: 'plain' } };
 }
 
 const WORD_VARIANTS = new Set(['semantic', 'formatted', 'facsimile']);

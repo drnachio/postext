@@ -68,6 +68,10 @@ const config: PostextConfig = {
       <td><code>output</code>軸。実行環境が設定します。既定は<code>pdf</code>、HTMLビューアーでは<code>html</code>、CLIではコマンドの出力形式、Sandboxではプレビューの出力形式です。ある出力を別の出力としてビルドしたいときだけ、自分で設定します。</td>
     </tr>
     <tr>
+      <td><code>conditions.review</code></td>
+      <td>すべての版を一度に確認する、読むための校正刷り。各分岐と各語句を残し、その軸の色で示します（<a href="#すべての版を確認する">すべての版を確認する</a>を参照）。既定値は<code>false</code>。</td>
+    </tr>
+    <tr>
       <td><code>variables</code></td>
       <td>名前ごとの本の変数。値はMarkdownです。<code>&#123; $by: 'axis', value: text, $default?: text &#125;</code>の形の値は1つの軸に従います。</td>
     </tr>
@@ -189,11 +193,57 @@ header: { elements: [{ kind: 'text', id: 'run', content: '{var.productName} · {
 postext pdf book.postext --variant teacher-eu -o teacher.pdf
 postext epub book.postext --when audience=student --when region=us
 postext html book.postext --variant student-us --var price='$20'
+postext pdf book.postext --all-variants -o out/book.pdf
 postext check book.postext --all-variants
 ```
 
 `--variant`は宣言済みのバリアントを有効にし、`--when AXIS=VALUE`はその上から軸を1つ指定し、`--var NAME=VALUE`は変数を指定します。各コマンドは、`--when output=…`で別の指定がない限り、`output`軸を自分が書き出す形式に設定します。`check --all-variants`は宣言済みの各バリアントとして本文を読み、それぞれの警告を報告します。
 
+`pdf`、`html`、`epub`、`jats`、`bits`、`build`は`--all-variants`（または`--variants a,b`）を受け付け、1回の実行ですべての版を版ごとに1ファイルずつ書き出します（`out/book.teacher-eu.pdf`）。本の読み込みとフォントの解決は1回だけです。`diff --all-variants`は2つのビルドを版ごとに比較します。postext 1.132以降。
+
+`postext html --switcher`は、すべての版を1つのHTMLページに書き出します。各版は別々に組版され、読者はウィンドウ上部のリストから版を選びます。選んだ版はアドレスに残り（`book.html?version=teacher-eu`）、切り替えても読んでいた位置は保たれます（[複数の版を1ページに収めた本](/ja/docs/configuration-html-folio-epub#複数の版を1ページに収めた本)を参照）。Sandboxでは、バリアントが2つ以上ある本の<strong>⋯</strong>メニューに<strong>すべてのバージョン入りの HTML でダウンロード</strong>があります。postext 1.134以降。
+
 [Sandbox](/ja/docs/sandbox-previews)では、言語の切り替えの隣にある切り替えで全プレビューの版が変わり、「条件」と「変数」の設定で軸、バリアント、値を編集できます。各プレビューはそれぞれの出力に合わせてビルドされます。キャンバスとPDFは印刷用、HTMLビューアーは`html`、EPUBは`epub`です。
 
 コードからは、`resolveConditionsConfig(conditions, variables, locale)`がある版の値と変数を、`applyConditions(markdown, context)`がその版の読む本文とソースへの対応を、`conditionWarnings`が1つの本文の警告を返します。
+
+## すべての版を確認する
+
+本のすべての版を一度に読むには、編集者が`conditions.review`を有効にします。
+
+```ts
+conditions: { /* axes, variants, active… */ review: true }
+```
+
+`:::when`と`:::otherwise`の各分岐、`when`属性を持つ各要素、`:when[…]`の各語句は、現在の版が印刷するかどうかにかかわらず残され、その条件が指す軸の色で示されます（`conditions.axes.*.color`。色を設定していない軸には別の色が割り当てられます）。
+
+- ブロック、囲み、1行の要素、見出しの節には、横に線が付き、上に条件を示すラベルが付きます（`audience: Teacher's edition`のように軸と値のラベルを使い、`:::otherwise`は`not …`と表示されます）。
+- 語句には前にラベル、下に帯が付きます。
+
+現在の版に含まれない文章はその位置に残り、灰色の取り消し線で示されるため、ビルド中の版の文章とそれ以外を見分けられます。番号付け、参照、レイアウトはすべての版の文章を数えます。確認用のページは校正刷りであり、本の版ではありません。練習問題、組版ページ、マンガのページの中では、それぞれの枠が自分の内容を読むため、確認でも現在の版の分岐だけが残ります。
+
+コマンドラインでは、`--review-conditions`で`pdf`と`html`の確認が有効になります。
+
+```sh
+postext pdf book.postext --review-conditions -o review.pdf
+```
+
+Sandboxでは、版の切り替えと「条件」の設定に<strong>すべての版を確認</strong>のスイッチがあります。オンの間は、すべてのプレビューとPDFの書き出しが確認表示になり、切り替えには各軸の色が表示されます。postext 1.133以降。
+
+## InDesign での版
+
+`postext idml` は、本のすべての版を InDesign の条件テキストとしてパッケージに書き出します（postext 1.135 から）。
+
+- 各軸の各値は、軸と値のラベルで名付けた条件になり（`Audience: Teacher's edition`）、インジケーターは軸の色になります。複数の軸にまたがるテストや `not` を含むテストは、テストそのものを名前にした一つの条件になります（`audience=teacher and region=us`）。
+- 条件が残すテキストにはその条件が付きます。`:when[…]` のフレーズは自分の文字に、ブロック、見出しのセクション、1 行の要素はそのすべての段落に付きます。
+- 各バリアントは条件セットになり、アクティブな版の条件セットがオンになるので、ページには PDF が印刷する内容が表示されます。
+- 各変数は「カスタムテキスト」のテキスト変数になり、各 `:var{…}` はそのインスタンスになります。`$by` の変数は値が軸によって変わるため、アクティブな版のテキストとして書き出され、`idml.variable.byAxis` の警告が出ます。
+
+ページはレビューと同じく、すべての版のテキストを印を付けずにその位置に置いて組まれます。InDesign で条件セットを切り替えるとテキストが隠れ、それが占めていた場所はコンポーザーに戻ります。アクティブな版だけを書き出すには `--conditions active`（`build` では `--idml-conditions active`）を指定するか、サンドボックスの IDML 書き出しで<strong>版</strong>の<strong>画面の版のみ</strong>を選びます。`output` や `locale` だけのテストは書き出しの前に決まり、条件にはなりません。
+
+```sh
+postext idml book.postext -o book.idml
+postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
+```
+
+`postext import-idml` はパッケージを同じように読み戻します。条件は軸に、条件セットはバリアントに、オンの条件セットは `active` に、カスタムテキスト変数は変数になります。条件の付いたテキストは `:when[…]{…}` として、テキスト全体が一つの条件の下にある段落は `:::when` ブロックとして戻ります。InDesign で手作業で作った条件は、値 `shown` と `hidden` を持つ独立した軸になります。`--conditions visible` は、1.135 より前の読み込みと同じく、オンのテキストだけを残します。

@@ -280,6 +280,13 @@ function paintPage(
       else paint();
     }
   }
+  // The margin notes (a glossary's definitions, #1989): read after the
+  // text beside them, as a float is.
+  for (const note of vdtPage.marginNotes ?? []) {
+    const paint = () => renderBlock(ctx, note, note.bbox.width, note.bbox.x, fontCache, resourceCtx);
+    if (structure) structure.readFloat(note, paint);
+    else paint();
+  }
   // A page painted through a flow frame paints its decoration on the
   // sheet, after the flow.
   const decorationMark: SlotMark | undefined = structure

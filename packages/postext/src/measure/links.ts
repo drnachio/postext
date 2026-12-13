@@ -8,10 +8,12 @@
 // (`VDTLineSegment.href`), for the HTML and PDF backends to make live.
 // Highlight marks (`VDTLineSegment.mark`), struck-through text
 // (`VDTLineSegment.strike`) and underlined text (`VDTLineSegment.underline`)
-// ride on the same ranges and are stamped here.
+// ride on the same ranges and are stamped here, and so do the glossary
+// uses (`VDTLineSegment.gloss`, #1988).
 
 import type { VDTLine, VDTLineSegment, VDTSegmentMark, VDTSegmentStrike } from '../vdt.js';
 import type { InlineSpan } from '../parse/index.js';
+import type { GlossaryUseMark } from '../types/structure/glossary.js';
 import { writtenText } from './rtl/kashida.js';
 import { SOFT_HYPHEN } from './types.js';
 import { GEMINATE_DOT, endsInsideGeminate } from './geminate.js';
@@ -29,13 +31,13 @@ const INVISIBLE = new RegExp(`[${SOFT_HYPHEN}\\u200B-\\u200D\\u2060\\uFEFF]`);
  *  span carries a link. The spans hold no `inserted` one (see
  *  {@link linkSegments}). */
 function hrefsByChar(spans: readonly InlineSpan[]): (string | undefined)[] | null {
-  if (!spans.some((s) => s.links?.some((l) => !l.mark && !l.strike && !l.underline))) return null;
+  if (!spans.some((s) => s.links?.some((l) => !l.mark && !l.strike && !l.underline && l.href !== ''))) return null;
   const out: (string | undefined)[] = [];
   for (const span of spans) {
     const base = out.length;
     for (let i = 0; i < span.text.length; i++) out.push(undefined);
     for (const link of span.links ?? []) {
-      if (link.mark || link.strike || link.underline) continue;
+      if (link.mark || link.strike || link.underline || link.href === '') continue;
       for (let i = Math.max(0, link.start); i < Math.min(span.text.length, link.end); i++) out[base + i] = link.href;
     }
   }
@@ -53,6 +55,22 @@ function marksByChar(spans: readonly InlineSpan[]): ({ style: string; id: number
     for (const link of span.links ?? []) {
       if (!link.mark) continue;
       for (let i = Math.max(0, link.start); i < Math.min(span.text.length, link.end); i++) out[base + i] = link.mark;
+    }
+  }
+  return out;
+}
+
+/** The glossary use (#1988) of each character of the spans' joined text;
+ *  null when none is one. */
+function glossesByChar(spans: readonly InlineSpan[]): (GlossaryUseMark | undefined)[] | null {
+  if (!spans.some((s) => s.links?.some((l) => l.gloss))) return null;
+  const out: (GlossaryUseMark | undefined)[] = [];
+  for (const span of spans) {
+    const base = out.length;
+    for (let i = 0; i < span.text.length; i++) out.push(undefined);
+    for (const link of span.links ?? []) {
+      if (!link.gloss) continue;
+      for (let i = Math.max(0, link.start); i < Math.min(span.text.length, link.end); i++) out[base + i] = link.gloss;
     }
   }
   return out;
@@ -115,10 +133,12 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
   const strikes = strikesByChar(written);
   // And underlined text (`VDTLineSegment.underline`).
   const unders = strikesByChar(written, 'underline');
+  // And the glossary uses (`VDTLineSegment.gloss`, #1988).
+  const glosses = glossesByChar(written);
   // And, where a character style set words in capitals, the letters as
   // written (`VDTLineSegment.sourceText`).
   const sources = sourcesByChar(written);
-  if (hrefs.length === 0 && !marks && !strikes && !unders && !sources) return lines;
+  if (hrefs.length === 0 && !marks && !strikes && !unders && !sources && !glosses) return lines;
   const text = written.map((s) => s.text).join('');
   // Each mark's first and last character in the text.
   const markEdges = new Map<number, { first: number; last: number }>();
@@ -136,6 +156,9 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
    *  consumed. */
   let chunkStrike: VDTSegmentStrike | undefined;
   let chunkUnder: VDTSegmentStrike | undefined;
+  /** The glossary use of the chunk last consumed: its first one, with the
+   *  characters it covers when not all. */
+  let chunkGloss: (GlossaryUseMark & { from?: number; to?: number }) | undefined;
   /** The chunk last consumed as written (see {@link sourcesByChar}). */
   let chunkSource = '';
   /** The first run of a chunk's characters of `byChar` (struck through or
@@ -170,6 +193,7 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
     chunkMark = undefined;
     chunkStrike = undefined;
     chunkUnder = undefined;
+    chunkGloss = undefined;
     chunkSource = '';
     // The first run of struck and of underlined characters of the chunk.
     const struck = runOf(strikes);
@@ -177,11 +201,21 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
     let markFrom = -1;
     let markTo = -1;
     let markId = -1;
+    let glossFrom = -1;
+    let glossTo = -1;
     for (let i = 0; i < chunk.length; i++) {
       const c = chunk[i]!;
       while (p < text.length && INVISIBLE.test(text[p]!) && text[p] !== c) p++;
       if (p < text.length && same(text[p]!, c)) {
         href ??= hrefs[p];
+        const g = glosses?.[p];
+        if (g && (!chunkGloss || g.n === chunkGloss.n)) {
+          if (!chunkGloss) {
+            chunkGloss = g;
+            glossFrom = i;
+          }
+          glossTo = i + 1;
+        }
         struck.add(p, i);
         underlined.add(p, i);
         if (sources) chunkSource += sources[p]!;
@@ -218,6 +252,7 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
       chunkMark.from = markFrom;
       chunkMark.to = markTo;
     }
+    if (chunkGloss && (glossFrom > 0 || glossTo < chunk.length)) chunkGloss = { ...chunkGloss, from: glossFrom, to: glossTo };
     chunkStrike = struck.done(chunk.length);
     chunkUnder = underlined.done(chunk.length);
     return href;
@@ -258,11 +293,12 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
       // A word set in capitals reads as written; only where the text is
       // the one painted (no tatweel, no repeated hyphen).
       const sourceText = sources && skip === 0 && written === seg.text && chunkSource.length === seg.text.length && chunkSource !== seg.text ? chunkSource : undefined;
-      if (href === undefined && !mark && !strike && !underline && sourceText === undefined) {
+      const gloss = chunkGloss ? markOf(chunkGloss, skip, written === seg.text) : undefined;
+      if (href === undefined && !mark && !strike && !underline && sourceText === undefined && !gloss) {
         segments.push(seg);
         continue;
       }
-      segments.push({ ...seg, ...(href !== undefined ? { href } : {}), ...(mark ? { mark } : {}), ...(strike ? { strike } : {}), ...(underline ? { underline } : {}), ...(sourceText !== undefined ? { sourceText } : {}) });
+      segments.push({ ...seg, ...(href !== undefined ? { href } : {}), ...(mark ? { mark } : {}), ...(strike ? { strike } : {}), ...(underline ? { underline } : {}), ...(sourceText !== undefined ? { sourceText } : {}), ...(gloss ? { gloss } : {}) });
       lineChanged = true;
     }
     out.push(lineChanged ? { ...line, segments } : line);

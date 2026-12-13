@@ -24,6 +24,7 @@ export type {
 export { archiveAttachments, tableCsv, type ArchiveSources } from './archive/attachments.js';
 export type { PdfAttachment } from './archive/pdfa.js';
 export { buildXmp, type XmpMeta } from './archive/xmp.js';
+export { readArchiveReport, type PdfArchiveReport, type PdfArchiveAttachment } from './archive/report.js';
 export { inspectPrintMaster, type PrintMasterReport } from './print/inspectMaster.js';
 export { inspectPrintPdf, type PrintPdfReport, type PrintPdfFont, type PrintPdfRgbUse } from './print/inspectPdf.js';
 export { decompressWoff2 } from 'postext/shaping';

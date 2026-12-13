@@ -115,7 +115,10 @@ export function expandGlossaryDirectives(
   return { blocks: out, warnings, listed };
 
   function entrySpans(entry: GlossaryEntry, locators: readonly Pages[], withPages: boolean): InlineSpan[] {
-    const spans: InlineSpan[] = parseInlineFormatting(headwordOf(entry)).map((s) => ({ ...s, bold: cfg.boldHeadword || s.bold }));
+    // The headword is the entry's term (#1988): the list item's label in
+    // the tagged PDF, a `<dfn>` in the HTML and EPUB outputs.
+    const head = { id: entry.id, role: 'head' as const, n: 0 };
+    const spans: InlineSpan[] = parseInlineFormatting(headwordOf(entry)).map((s) => ({ ...s, bold: cfg.boldHeadword || s.bold, links: [...(s.links ?? []), { start: 0, end: s.text.length, href: '', gloss: head }] }));
     const plain = (text: string): void => {
       if (text.length > 0) spans.push({ text, bold: false, italic: false });
     };

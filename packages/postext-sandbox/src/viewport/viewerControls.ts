@@ -111,6 +111,11 @@ export interface ViewerStatus extends ViewerSettings {
   pageNumber?: number;
   /** PDF and EPUB: size of the file on screen, in bytes. */
   fileSize?: number | null;
+  /** PDF with conformance targets (#1996): the conformance report of the
+   *  file on screen (targets declared and written, what the writer changed
+   *  and the setting of each, attachments, the XMP cut short, tagging, a
+   *  few rules read back, the `postext pdf --validate` command). */
+  conformance?: Record<string, unknown>;
   /** EPUB: the file's weight and the store's delivery fee (#1882). */
   weight?: {
     megabytes: number;

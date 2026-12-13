@@ -25,8 +25,7 @@
 // painted here with the book's faces (`compileCover.ts`, #1548). The page is asked only for what a worker
 // cannot do: an SVG rasterized, for the PDF or for that cover.
 
-import { metadataText, htmlBookFiles, renderHtmlBook, type HtmlBookFontNote, type HtmlBookWarning, type PostextConfig, type Resource } from 'postext';
-import { diagramInkHex } from 'postext/bundle';
+import { metadataText, htmlVersionLabel, type PostextConfig } from 'postext';
 import { renderToEpub, type EpubLayout } from 'postext-epub';
 import { renderToPdf, type SvgRasterizer } from 'postext-pdf';
 import { composeBookMemo } from '../book/compose.js';
@@ -38,10 +37,8 @@ import type { PdfFontCheck } from '../controls/fonts/pdfFontWarnings.js';
 import { setCustomFonts } from '../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
 import { epubOwnCover } from '../epub/cover.js';
-import { collectEpubFonts } from '../epub/inputs.js';
 import { epubFileName } from '../epub/metadata.js';
 import { epubNotices, epubWriterOptions, type EpubNotice } from '../epub/write.js';
-import { getBlob } from '../storage/blobStore.js';
 import { getChapterLayouts } from '../storage/layouts.js';
 import { getProject } from '../storage/projects.js';
 import { createPdfFontProvider } from '../viewport/pdf/pdfFontProvider.js';
@@ -52,6 +49,7 @@ import type { LayoutService } from '../worker/LayoutService.js';
 import { compiledBookCover, declareFaces } from './compileCover.js';
 import { printedFrontCover } from '../cover/printedCover.js';
 import { compiledEdition } from './edition.js';
+import { compileHtmlPage, htmlVersionOrder, type HtmlCompileVersion } from './compileHtml.js';
 import type { JatsWarning } from 'postext/jats';
 import { compileBits, compileJats } from './jats/compileJats.js';
 import type { BitsCompileOptions, JatsCompileOptions } from './jats/jatsOptions.js';
@@ -78,6 +76,9 @@ export interface CompileRequest {
   jats?: JatsCompileOptions;
   /** What a `bits` compilation writes. */
   bits?: BitsCompileOptions;
+  /** An HTML page with every variant of the book's `conditions.variants`,
+   *  each laid out on its own, and a switcher for the reader (#1986). */
+  htmlVersions?: boolean;
 }
 
 /** Where a compilation stands: the chapters paginated, the chapters laid
@@ -120,15 +121,6 @@ export interface CompileHost {
 
 /** A file name from the book's title. */
 export const compiledBaseName = (title: string): string => title.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'book';
-
-const bytesToBase64 = (bytes: Uint8Array): string => {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-};
-const dataUri = (mime: string, content: Uint8Array | string): string =>
-  `data:${mime};base64,${bytesToBase64(typeof content === 'string' ? new TextEncoder().encode(content) : content)}`;
-const FONT_MIME = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' } as const;
 
 /** Lay the book out and write it as `request.format`. */
 export async function compileBook(request: CompileRequest, host: CompileHost): Promise<CompiledBook> {
@@ -174,15 +166,27 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
     const build = (content: Parameters<LayoutService['build']>[0]['content'], cfg: PostextConfig, cacheKey: string) =>
       service.build({ clientId: 'compile', priority: 'pdf', content, config: cfg, cacheKey });
     const stored = await getChapterLayouts(chapters.map((c) => c.id)).catch(() => ({}));
-    const { plan } = await paginateBook({
-      chapters, config, effective, resources, ...(start ? { start } : {}), layouts: stored, build,
-      onChapter: (done, total) => host.onProgress({ phase: 'paginate', done, total }),
-    });
-    const docs = await layOutBookPrint({
-      plan, chapters, resources, config: effective,
-      build: (content, cfg, opts) => build(content, cfg, opts.cacheKey),
-      onChapter: (done, total) => host.onProgress({ phase: 'layout', done, total }),
-    });
+    const layOutAs = async (cfg: PostextConfig, eff: PostextConfig, layouts: typeof stored) => {
+      const { plan } = await paginateBook({
+        chapters, config: cfg, effective: eff, resources, ...(start ? { start } : {}), layouts, build,
+        onChapter: (done, total) => host.onProgress({ phase: 'paginate', done, total }),
+      });
+      return layOutBookPrint({
+        plan, chapters, resources, config: eff,
+        build: (content, c, opts) => build(content, c, opts.cacheKey),
+        onChapter: (done, total) => host.onProgress({ phase: 'layout', done, total }),
+      });
+    };
+    // Every version on one HTML page (#1986): each variant laid out on its
+    // own (the stored records are the version on screen's), the one the
+    // book is set to first.
+    const variantNames = request.format === 'html' && request.htmlVersions ? Object.keys(effective.conditions?.variants ?? {}) : [];
+    const versions: HtmlCompileVersion[] = [];
+    for (const name of htmlVersionOrder(variantNames, effective.conditions?.active)) {
+      const as = (c: PostextConfig): PostextConfig => ({ ...c, conditions: { ...c.conditions, active: name } });
+      versions.push({ name, label: htmlVersionLabel(effective.conditions, name), docs: await layOutAs(as(config), as(effective), {}) });
+    }
+    const docs = versions[0]?.docs ?? await layOutAs(config, effective, stored);
     if (docs.length === 0) throw new Error('No chapters to compile');
     const pages = docs.reduce((n, d) => n + d.pages.length, 0);
     const metadata = composeBookMemo(chapters).metadata;
@@ -239,42 +243,14 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
     }
 
     // HTML: one self-contained page, the pictures and fonts inside.
-    const markdowns = chapters.map((c) => c.markdown);
-    const [{ fonts, withheld, stoodIn }, blobs] = await Promise.all([
-      collectEpubFonts(effective, docs, markdowns),
-      readPictures(resources),
-    ]);
-    const urls = new Map(htmlBookFiles(resources, (id) => blobs.get(id)?.bytes, { inkHex: diagramInkHex(effective) })
-      .map((f) => [f.fileId, dataUri(typeof f.content === 'string' ? 'image/svg+xml' : blobs.get(f.fileId)!.mime, f.content)] as const));
-    const fontNotes: HtmlBookFontNote[] = [...stoodIn.map((s) => ({ family: s.family, standIn: s.standIn })), ...withheld.map((family) => ({ family }))];
     host.onProgress({ phase: 'documents', done: 0, total: 1 });
-    const found: HtmlBookWarning[] = [];
-    const html = renderHtmlBook(docs, {
-      title: edition.name,
-      lang: effective.locale ?? edition.locale,
-      // One under another: a page to read down, as the HTML tab shows it.
-      mode: 'single',
-      faces: fonts.map((f) => ({ family: f.family, weight: f.weight, style: f.style, url: dataUri(FONT_MIME[f.format], f.bytes), ...(f.unicodeRange ? { unicodeRange: f.unicodeRange } : {}) })),
-      fontNotes,
-      pictureUrl: (id) => urls.get(id),
-      videoPosters: true,
-      onWarning: (w) => found.push(w),
+    const page = await compileHtmlPage({
+      versions: versions.length > 0 ? versions : [{ name: '', label: '', docs }],
+      config: effective, markdowns: chapters.map((c) => c.markdown), resources, title: edition.name, lang: effective.locale ?? edition.locale,
     });
-    const bytes = new TextEncoder().encode(html);
-    return { ...base, bytes, fileName: `${compiledBaseName(title)}.html`, mime: 'text/html;charset=utf-8', warnings: found.map((w) => w.message) };
+    const bytes = new TextEncoder().encode(page.html);
+    return { ...base, bytes, fileName: `${compiledBaseName(title)}.html`, mime: 'text/html;charset=utf-8', warnings: page.warnings };
   } finally {
     service.dispose();
   }
-}
-
-/** The bytes of every picture the resources name, from the blob store. */
-async function readPictures(resources: readonly Resource[]): Promise<Map<string, { bytes: Uint8Array; mime: string }>> {
-  const ids = new Set<string>();
-  for (const r of resources) for (const id of [r.bitmap?.fileId, r.svg?.fileId, r.video?.poster?.fileId]) if (id) ids.add(id);
-  const out = new Map<string, { bytes: Uint8Array; mime: string }>();
-  await Promise.all([...ids].map(async (id) => {
-    const blob = await getBlob(id).catch(() => null);
-    if (blob) out.set(id, { bytes: new Uint8Array(blob.bytes), mime: blob.contentType });
-  }));
-  return out;
 }

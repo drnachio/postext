@@ -158,6 +158,35 @@ The wavelength :gls{lambda} is given in nanometres.
 
 每个条目都是链接目标：各处使用都链接到它，因此在 PDF、EPUB 或 HTML 阅读器中，点击首次出现即可打开该条目。清单按书籍语言的排序规则排序（与索引所用的规则相同），依据 `sort` 或条目词；符号表保留 `:::terms` 块给出的顺序。默认情况下，清单只收录正文中用到的条目。
 
+## 各输出对一次引用知道什么
+
+一次引用除了印出的文字，还告诉各输出这些文字是什么，好让读屏软件或阅读系统分辨缩写与普通词语。页面外观不变。
+
+<table>
+  <thead>
+    <tr>
+      <th>输出</th>
+      <th>携带的信息</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>带标签的PDF</td>
+      <td>缩写的短形式是一个<code>Span</code>，其<code>/E</code>存放长形式：页面印的是<em>PDF/UA</em>，读屏软件读出的是<em>PDF for Universal Accessibility</em>。清单是一个<code>L</code>，每个条目一个<code>LI</code>，词头为<code>Lbl</code>，其余为<code>LBody</code>。带链接的引用是指向条目的<code>Link</code>。</td>
+    </tr>
+    <tr>
+      <td>HTML阅读器</td>
+      <td>缩写的短形式套上<code>&lt;abbr title="…"&gt;</code>，术语的首次引用和清单中的每个词头套上<code>&lt;dfn&gt;</code>。</td>
+    </tr>
+    <tr>
+      <td>EPUB</td>
+      <td>同样的<code>&lt;abbr&gt;</code>和<code>&lt;dfn&gt;</code>。在流式版本（<code>reflowable</code>）中，清单是一个定义列表，放在标有<code>epub:type="glossary"</code>和<code>role="doc-glossary"</code>的节内：每个词头是一个<code>&lt;dt epub:type="glossterm"&gt;</code>，条目其余部分是一个<code>&lt;dd epub:type="glossdef"&gt;</code>，仍排在同一行，转行缩进，与印刷版一致。</td>
+    </tr>
+  </tbody>
+</table>
+
+缩写的首次引用已写出长形式，因此不带展开形式；自定文字、符号以及术语之后的引用也都不带。自postext 1.136起。
+
 ## 设置
 
 ```ts
@@ -216,9 +245,92 @@ const config: PostextConfig = {
 
 页码与[书末索引](/zh/docs/document-format-notes-references#索引)出自同一套机制：每处使用都留下一个看不见的标记，清单读取每个标记所在的页码，按索引的方式合并页码范围，并使用书的页码编排生成标签。
 
+## 页边释义
+
+许多教科书把关键术语的释义印在外侧页边，紧挨着该术语首次出现的那一行。`glossary.margin` 用同样的 `:::terms` 词条做到这一点：释义以加粗的词头开头，内容是词条的 `description`（没有描述的缩写给出其完整形式），与用处所在行齐平，并在同一页。
+
+```ts
+const config: PostextConfig = {
+  glossary: {
+    margin: { enabled: true, use: 'first', side: 'outer', maxLines: 8, fallback: 'footnote' },
+  },
+};
+```
+
+
+<table>
+  <thead>
+    <tr>
+      <th>键</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td>把释义放在页边。默认关闭。</td>
+    </tr>
+    <tr>
+      <td><code>use</code></td>
+      <td>哪些用处带释义：<code>first</code>（词条在全书中的首次使用，默认；当 <code>firstUse.scope: 'book'</code> 时前面各章也计入）、<code>firstPerChapter</code>（每章以及每个一级标题之后重新计算）或 <code>every</code>。</td>
+    </tr>
+    <tr>
+      <td><code>side</code></td>
+      <td><code>outer</code>（默认）或 <code>inner</code> 随页面而定，<code>left</code> 和 <code>right</code> 固定。版式若有留给浮动内容的侧栏（<code>layout.sideColumnRole: 'floats'</code>），释义一律放在该侧栏中、其浮动内容旁边，不论这里怎么设。</td>
+    </tr>
+    <tr>
+      <td><code>paragraphStyle</code>, <code>headword</code></td>
+      <td>释义所用的本书段落样式；不设时用正文字体，字号与行距为正文的 80%，右侧不齐。<code>headword: false</code> 不印词头。</td>
+    </tr>
+    <tr>
+      <td><code>gap</code>, <code>width</code>, <code>spacing</code></td>
+      <td>版心与释义之间的距离（<code>4mm</code>）；释义宽度（不设时为页边宽度减去两侧间距）；上下堆叠的两条释义之间的距离（<code>0.5em</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>maxLines</code></td>
+      <td>超过此行数的释义不放在页边。默认 8。</td>
+    </tr>
+    <tr>
+      <td><code>fallback</code></td>
+      <td>页边放不下的释义如何处理：<code>footnote</code>（默认）改作该用处的脚注，<code>none</code> 省略。</td>
+    </tr>
+  </tbody>
+</table>
+
+相邻行上的两个用处，其释义上下堆叠。释义若会超出版心底部，就在上方释义允许的范围内上移；仍放不下、页边窄于释义字号的四个 em，或释义超过 `maxLines` 时，按后备方式处理，检查面板给出 `glossaryMarginUnplaced` 警告并注明原因（`narrow`、`long`、`full`，或直排文字的 `vertical`，直排不带页边释义）。释义不占正文的位置，因此开启后书页不变；脚注后备会把本章再排一次，加入这些脚注。自postext 1.137起。
+
+## 手写的术语
+
+正文若手写“PDF/UA”而不写 `:gls{pdfua}`，就失去了引用带来的效果：首次使用时的全称、指向词条的链接，以及列表中的页码。开启 `glossary.checks.unmarkedUse` 后，检查面板和 `postext check` 会指出正文写出词条词语的每一处：
+
+```ts
+const config: PostextConfig = {
+  glossary: { checks: { unmarkedUse: true } },
+};
+```
+
+缩写按原样匹配，因此 `PDF` 不匹配 `pdf`。术语的每个单词首字母大小写均可，因此句首的 `Kerning` 也算。复数同样计入，每种形式都须是完整的单词；中文或日文一侧不需要空格。两种形式相交时取较长者：`PDF/UA` 报告为 `pdfua`，而不是 `pdf`。检查会跳过代码、公式、标题、链接、`:gls` 引用、属性、注释标签、`:::terms` 块和指令行，并读取当前版本印出的文字。符号不在检查之列。
+
+每条 `glossaryUnmarkedUse` 警告都写明词语、词条和位置，在沙盒中点击即可打开该章并跳到那一行。并非该词条用法的文字，例如引文或该词的另一种含义，可以保持原样。要让某个词条不受检查，为它设置 `check: false`：
+
+```md
+:::terms
+pdf:
+  short: PDF
+  long: Portable Document Format
+  check: false
+:::
+```
+
+该检查默认关闭，只读取源文本，因此不会改变排版。自postext 1.137起。
+
 ## 多章书籍
 
 一本书的各章共用一份术语表。从第一章起就知道每一章的条目；范围为 `book` 时，首次出现在全书范围内计算：如果某章的首次出现已在前面的章节中，该章就印出简称。命令行、沙盒和文件包 API 会自动完成这种衔接。逐章排版的宿主程序通过 `LayoutContinuation.glossary` 传递条目，该字段由 `continuationAfter` 填写；`bookGlossarySeed(chapters)` 则让第一章拿到所有章节的条目。
+
+## 在 Sandbox 中
+
+Sandbox 的[术语面板](/zh/docs/sandbox#术语面板)列出书中每个条目及其使用，用表单新增和编辑条目，在光标处插入一次使用，并导入 CSV 或 LaTeX `glossaries` 文件，替你写入 `:::terms` 块。自 postext 1.137 起。
 
 ## 警告
 

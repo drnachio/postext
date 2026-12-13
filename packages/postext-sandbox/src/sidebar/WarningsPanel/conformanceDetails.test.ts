@@ -12,6 +12,9 @@ describe('conformance warnings', () => {
     expect(detail).toBe(`pdfGeneration.conformance — ${DEFAULT_LABELS.warningsPdfConformanceA4WithUaDetail}`);
     const unknown = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.conformance', value: 'pdfa-9', used: '', suggestion: 'unknown' }, DEFAULT_LABELS);
     expect(unknown).toContain('"pdfa-9"');
+    // #1995: PDF/UA-2 on an earlier PDF version.
+    const ua2 = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.conformance', value: 'pdfua-2', used: 'pdfua-1', suggestion: 'pdfUa2WithEarlierPdfA' }, DEFAULT_LABELS);
+    expect(ua2).toBe(`pdfGeneration.conformance — ${DEFAULT_LABELS.warningsPdfConformanceUa2WithEarlierPdfADetail}`);
   });
   it('turns a PDF/A writer warning into a Checks entry, once per kind', () => {
     const w = pdfArchiveWarning({ kind: 'pdfaFormScript', count: 3, message: '' }, true);
@@ -20,6 +23,13 @@ describe('conformance warnings', () => {
     expect(pdfArchiveTitle(w.payload, DEFAULT_LABELS)).toBe(DEFAULT_LABELS.warningsPdfaFormScriptTitle);
     expect(conformanceDetail(w.payload, DEFAULT_LABELS)).toContain('3 form fields');
     expect(conformanceDetail(w.payload, DEFAULT_LABELS)).toContain(DEFAULT_LABELS.warningsPdfFontStale);
+  });
+  it('names the transparency PDF/A-1 flattened (#1994)', () => {
+    const w = pdfArchiveWarning({ kind: 'pdfaTransparency', count: 4, message: '' });
+    expect(w).toEqual({ id: 'pdf-pdfaTransparency', payload: { kind: 'pdfArchive', problem: 'transparency', count: 4 } });
+    if (w.payload.kind !== 'pdfArchive') throw new Error('kind');
+    expect(pdfArchiveTitle(w.payload, DEFAULT_LABELS)).toBe(DEFAULT_LABELS.warningsPdfaTransparencyTitle);
+    expect(conformanceDetail(w.payload, DEFAULT_LABELS)).toContain('so 4 translucent colours');
   });
   it('files the config conflict with the settings and the writer warnings with the preflight', () => {
     expect(warningCategory('pdfConformanceConflict')).toBe('design');

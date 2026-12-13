@@ -8,7 +8,7 @@ import {
   type Resource,
   type VDTDocument,
 } from 'postext';
-import { createPdfWorker, type PdfWorkerHandle, type PrintPdfReport, type RenderProgress } from 'postext-pdf/worker';
+import { createPdfWorker, type PdfWarning, type PdfWorkerHandle, type PrintPdfReport, type RenderProgress } from 'postext-pdf/worker';
 import { useBookPages, useBookPlan, useChapterPlan, useSandboxDispatch, useSandboxLabels, useSandboxSelector, useLayoutSource } from '../../context/SandboxContext.js';
 import { composeBookMemo } from '../../book/compose.js';
 import { chapterLayoutFromDoc } from '../../book/pagination.js';
@@ -35,6 +35,18 @@ import { isCancellation } from './cancellation.js';
 import { PdfCheckDialog } from './PdfCheckDialog.js';
 import { pdfCheckData, usePdfCheck } from './usePdfCheck.js';
 import { printCheckReport } from './printCheckReport.js';
+import { ConformanceReport } from './ConformanceReport.js';
+import { conformanceStatus } from './conformanceData.js';
+import { openPdfSetting, useConformanceReport } from './useConformanceReport.js';
+import { useCompactLayout } from '../../hooks/useCompactLayout.js';
+
+/** The PDF's file name, from the book's title. */
+function pdfFileName(book: ComposedBook): string {
+  // Typed YAML (`title: 1984`) names the file too.
+  const metaTitle = metadataText(book.metadata.title) || undefined;
+  const title = metaTitle ?? book.markdown.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? 'document';
+  return `${title.replace(/[^a-z0-9-_]+/gi, '-')}.pdf`;
+}
 
 /** The PDF tab is the one place the whole book can be rendered as one
  *  continuous document; by default it shows the active chapter continued
@@ -88,6 +100,11 @@ export function PdfViewport() {
     };
   }, []);
   const [renderProgress, setRenderProgress] = useState<RenderProgress | null>(null);
+  // A PDF/A or PDF/UA file's report beside it (#1996).
+  const compact = useCompactLayout();
+  const conformance = useConformanceReport(pdfWorker, !compact);
+  const recordConformance = conformance.record;
+  const clearConformance = conformance.clear;
   // The end of a generation is said through the live region (WCAG 4.1.3):
   // the PDF is ready, or it failed and why.
   const pdfReadyLabel = useSandboxSelector((s) => s.labels.pdfReady);
@@ -224,7 +241,9 @@ export function PdfViewport() {
       renderPhaseRef.current = null;
       const renderSpan = perfSpan('pdf.render', { pages: pageCount });
       // Characters a face lacks, and the like, go to the Checks panel.
-      const { onWarning, fontChecks } = pdfWarnings();
+      const { onWarning: keepWarning, fontChecks } = pdfWarnings();
+      const writerWarnings: PdfWarning[] = [];
+      const onWarning = (w: PdfWarning) => { writerWarnings.push(w); keepWarning(w); };
       // A PDF/A-3 or 4f copy's attachments (#1962): the chapters it holds.
       const archiveSources = pdfArchiveSources(snapshotChapters, snapshotStateConfig, snapshotResources, scope === 'book' ? undefined : chapterSource.chapterId);
       const bytes = await pdfWorker().render(docs, {
@@ -242,6 +261,7 @@ export function PdfViewport() {
       });
       renderSpan.end({ kb: Math.round(bytes.byteLength / 1024) });
       setPdfFontChecks(fontChecks, checksSource);
+      recordConformance(bytes, snapshotConfig, writerWarnings, pdfFileName(snapshotSource));
       total.end({ pages: pageCount, kb: Math.round(bytes.byteLength / 1024) });
       bytesRef.current = bytes;
       renderedDocsRef.current = docs;
@@ -271,6 +291,7 @@ export function PdfViewport() {
       bytesRef.current = null;
       pageCountRef.current = null;
       failedRef.current = true;
+      clearConformance();
       // No PDF: nothing left to report about its fonts.
       setPdfFontChecks([]);
     } finally {
@@ -278,7 +299,7 @@ export function PdfViewport() {
       setPhase(null);
       setProgress(null);
     }
-  }, [book, scope, chapterSource, continuation, continuationSig, effectiveConfig, config, resources, plan, chapters, layoutWorker, dispatch, bookVersion]);
+  }, [book, scope, chapterSource, continuation, continuationSig, effectiveConfig, config, resources, plan, chapters, layoutWorker, dispatch, bookVersion, recordConformance, clearConformance]);
 
   // A scope switch (current chapter ↔ whole book) is a request for the
   // other document: regenerate right away instead of just flagging the
@@ -294,8 +315,9 @@ export function PdfViewport() {
     bytesRef.current = null;
     pageCountRef.current = null;
     setBytesUrl(null);
+    clearConformance();
     void regenerate();
-  }, [scope, regenerate]);
+  }, [scope, regenerate, clearConformance]);
 
   // Dirty = current markdown/config/resources differ from the snapshot of the
   // last successful render. Set whenever any drifts; cleared inside regenerate.
@@ -352,12 +374,7 @@ export function PdfViewport() {
     };
   }, []);
 
-  const fileName = useCallback((): string => {
-    // Typed YAML (`title: 1984`) names the file too.
-    const metaTitle = metadataText(book.metadata.title) || undefined;
-    const title = metaTitle ?? book.markdown.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? 'document';
-    return `${title.replace(/[^a-z0-9-_]+/gi, '-')}.pdf`;
-  }, [book]);
+  const fileName = useCallback((): string => pdfFileName(book), [book]);
 
   const handleDownload = useCallback(() => {
     const bytes = bytesRef.current;
@@ -434,6 +451,7 @@ export function PdfViewport() {
       phase: generating ? phase : null,
       fileSize: bytesUrl ? bytesRef.current?.byteLength ?? null : null,
       ...(bytesUrl && pageCountRef.current !== null ? { pageCount: pageCountRef.current } : {}),
+      ...(bytesUrl && conformance.data ? { conformance: conformanceStatus(conformance.data, !conformance.reading && !conformance.unreadable) } : {}),
     }),
     set: (settings) => {
       if (settings.toolbarPinned !== undefined) shell.setPinned(settings.toolbarPinned);
@@ -451,8 +469,9 @@ export function PdfViewport() {
     },
   });
 
+  const reportShown = !!bytesUrl && !!conformance.data && conformance.open;
   return (
-    <div className="relative h-full w-full" {...shell.containerProps}>
+    <div className="relative flex h-full w-full" {...shell.containerProps}>
       {check && (
         <PdfCheckDialog
           open={checkOpen}
@@ -472,30 +491,48 @@ export function PdfViewport() {
           preflightRan={check.preflightRan}
         />
       )}
-      <PdfPreview
-        bytesUrl={bytesUrl}
-        openPage={openPage}
-        generating={generating}
-        progress={progress}
-        renderProgress={renderProgress}
-        phase={phase}
-        error={error}
-      />
-      <div {...shell.hoverStripProps} />
-      <PdfToolbar
-        onRegenerate={regenerate}
-        onDownload={handleDownload}
-        onCheck={handleCheck}
-        onPrint={handlePrint}
-        onTogglePin={shell.togglePin}
-        canDownload={!!bytesUrl && !generating}
-        canPrint={!!bytesUrl && !generating}
-        generating={generating}
-        pinned={shell.pinned}
-        hidden={shell.hidden}
-        dirty={dirty}
-        {...shell.toolbarHoverProps}
-      />
+      <div className="relative h-full min-w-0 flex-1">
+        <PdfPreview
+          bytesUrl={bytesUrl}
+          openPage={openPage}
+          generating={generating}
+          progress={progress}
+          renderProgress={renderProgress}
+          phase={phase}
+          error={error}
+        />
+        <div {...shell.hoverStripProps} />
+        <PdfToolbar
+          onRegenerate={regenerate}
+          onDownload={handleDownload}
+          onCheck={handleCheck}
+          onPrint={handlePrint}
+          {...(bytesUrl && conformance.data ? { onReport: () => conformance.setOpen(!conformance.open), reportOpen: conformance.open } : {})}
+          onTogglePin={shell.togglePin}
+          canDownload={!!bytesUrl && !generating}
+          canPrint={!!bytesUrl && !generating}
+          generating={generating}
+          pinned={shell.pinned}
+          hidden={shell.hidden}
+          dirty={dirty}
+          {...shell.toolbarHoverProps}
+        />
+      </div>
+      {reportShown && conformance.data && (
+        <div className={compact ? 'absolute inset-0 z-20' : 'h-full shrink-0'} style={compact ? undefined : { width: 'min(24rem, 45%)' }}>
+          <ConformanceReport
+            data={conformance.data}
+            reading={conformance.reading}
+            unreadable={conformance.unreadable}
+            stale={dirty}
+            chapterOnly={scope === 'chapter'}
+            labels={labels}
+            locale={locale}
+            onClose={() => conformance.setOpen(false)}
+            onOpenSetting={(pointer) => openPdfSetting(pointer, () => dispatch({ type: 'SET_PANEL', payload: 'config' }))}
+          />
+        </div>
+      )}
     </div>
   );
 }

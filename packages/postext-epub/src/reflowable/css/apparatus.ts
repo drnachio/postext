@@ -45,7 +45,12 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('.pt-toc-part', ['font-weight: bold', 'margin-block-start: 0.8em']));
   out.push(rule('.pt-toc-subtitle', ['font-style: italic', 'font-size: 0.9em']));
   out.push(rule('p.pt-bib', ['padding-inline-start: 2em', 'text-indent: -2em', 'margin-block-end: 0.3em']));
-  out.push(rule('p.pt-gls', ['padding-inline-start: 1.5em', 'text-indent: -1.5em', 'margin-block-end: 0.35em']));
+  // A glossary (#1988): term and definition on one line, turnovers hung.
+  out.push(rule('dl.pt-gls', ['margin: 0']));
+  out.push(rule('dl.pt-gls > div', ['padding-inline-start: 1.5em', 'text-indent: -1.5em', 'margin-block-end: 0.35em']));
+  out.push(rule('dl.pt-gls dt, dl.pt-gls dd', ['display: inline', 'margin: 0']));
+  out.push(rule('dfn', ['font-style: inherit']));
+  out.push(rule('abbr[title]', ['text-decoration: none']));
   out.push(rule('p.pt-index-group', ['font-weight: bold', 'text-indent: 0', 'margin-block-start: 1em', 'page-break-after: avoid', 'break-after: avoid']));
   // Index entries hang their turnover lines, and a sub-entry sits one
   // indent in per level, both in the index's own em.

@@ -169,8 +169,8 @@ postext pdf book/ --color-space grayscale --no-outlines
 `pdf`コマンドは本に設定されたPDF・印刷設定に従って出力します（[PDF生成](/ja/docs/configuration-fonts-colors-viewers#pdf生成設定)および[印刷出力](/ja/docs/configuration-fonts-colors-viewers#印刷出力設定)を参照）。1回の実行だけ設定を上書きしたい場合は、次のオプションを指定します。
 
 - `--pdfx none|x1a|x4`：印刷所入稿向けのPDF/X準拠規格を指定します。
-- `--pdfa none|2b|2u|2a|3b|3u|3a|4|4f`：PDF/Aの保存用規格を指定し、書籍の`pdfGeneration.conformance`より優先します（[アーカイブ用PDF](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照）。`--pdfx`や`--pdfua`と組み合わせられます。パート3と4fでは、`pdfGeneration.archive.attach`で指定したもの（各章のMarkdown、設定、表のCSV）を添付します。
-- `--pdfua none|1`：PDF/UA-1を宣言し、ファイルにタグを付けます。
+- `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`：PDF/Aの保存用規格を指定し、書籍の`pdfGeneration.conformance`より優先します（[アーカイブ用PDF](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照）。`--pdfx`や`--pdfua`と組み合わせられます。パート3と4fでは、`pdfGeneration.archive.attach`で指定したもの（各章のMarkdown、設定、表のCSV）を添付します。
+- `--pdfua none|1|2`：PDF/UA-1またはPDF/UA-2を宣言し、ファイルにタグを付けます。PDF/UA-2はPDF 2.0なので、`--pdfa 4`、`4f`、`none`と組み合わせます。
 - `--validate`：書き出したPDFをローカルのveraPDFで、PDF/AまたはPDF/UAの目標ごとに1回ずつ検証します。満たしていない規則はそれぞれ`verapdf.*`エラーとして報告され、`--json`の出力にも含まれます。PATHに`verapdf`がなければ、その旨を伝えて処理を続けます。
 - `--profile NAME|FILE`：出力ICCカラープロファイルを指定します。組み込みプロファイル名（`fogra39`、`fogra51`、`fogra52`、`swop5`、`gracol2006`、`snap2007`、`ifra26`などの印刷プロファイル）または`.icc`ファイルのパスを渡せます。
 - `--color-space rgb|cmyk|grayscale`：出力のカラースペースを指定します。
@@ -184,11 +184,14 @@ postext pdf book/ --color-space grayscale --no-outlines
 ```bash
 postext html book.postext -o book.html
 postext html book.postext -o site/ --mode single
+postext html book.postext --switcher -o book.html
 ```
 
 出力先に`.html`で終わるパスを指定すると、画像やフォントをすべて中に埋め込んだ自己完結型の単一ファイルを生成します（そのままメールやチャットで共有したいときに便利です）。それ以外のパスを指定するとフォルダーが作成され、`index.html`と同じ階層に`assets/`フォルダーが置かれて画像・フォント・自前ホストの動画が格納されます。パスの形式にかかわらず、`--assets embed|folder`で埋め込みとフォルダー出力を明示的に切り替えることもできます。
 
 書き出されるHTMLは、印刷用の版面レイアウトを画面サイズに合わせてスケーリング表示するもので、ページを横に並べるモード（`--mode multi`、既定）と縦に並べるモード（`--mode single`）を選べます。`redistributable: false`が指定されたフォントはファイルとしてはコピーされず名前のみが記されますが、フォントに`fallback`が設定されている場合は、代わりにそのオープンフォントの書体が元のフォント名で書き出されます（postext 1.43以降）。
+
+版のある本では、`--switcher`が`conditions.variants`のすべてのバリアントを1つのページに書き出します。各バリアントは別々に組版され、読者はウィンドウ上部のリストで版を切り替えられます（[複数の版を1ページに収めた本](/ja/docs/configuration-html-folio-epub#複数の版を1ページに収めた本)を参照）。`--variants a,b`は指定したものだけをその順に残し、`--variant NAME`はページを開いたときに表示する版を選びます。`--when`と`--var`はすべての版に適用されます。フォントと画像は、どの版で使われていても1回だけ書き出されます。postext 1.134以降。
 
 ### epub
 
@@ -291,6 +294,8 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 InDesign側で完全には再現できない要素（縦組みの圏点や表の角丸枠など）は、`idml.*`警告として報告されます。処理は`postext-idml`パッケージが担います（詳しくは[プログラムからの利用 › InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)を参照）。`build`コマンドからは、`--idml FILE`に加えて`--idml-images`、`--idml-lines`、`--idml-spreads`、`--idml-text`、`--idml-fonts`を併用できます。
 
+版のある本（`conditions.axes`）は、すべての版のテキストを InDesign の条件テキストとしてパッケージに入れます。軸の値ごとに条件、バリアントごとに条件セットを作り、アクティブな条件セットをオンにし、本の変数はカスタムテキスト変数になります。`--conditions active` は PDF が印刷するとおり、アクティブな版だけを書き出します。`build` では `--idml-conditions` を使います（`all` のときは、パッケージのために本をもう一度組みます）。postext 1.135 から。[条件と変数 › InDesign での版](/ja/docs/document-format-conditions#indesign-での版)を参照してください。
+
 ### jats
 
 ```bash
@@ -345,7 +350,7 @@ postext import-idml package.zip --document Book/Book.idml -o book/
 - **zipパッケージの扱い**：`.zip`パッケージを渡すと、内部のIDMLファイルに加えて`Links/`内の画像と`Document fonts/`内のフォントもまとめて取り込みます。zip内に複数のIDML文書が含まれる場合は、`--document`でアーカイブ内のパス（例：`--document Book/Book.idml`）を指定します（省略すると含まれる文書の一覧が表示されます）。`.indd`しか入っていないパッケージは拒否され、IDMLを含める手順が案内されます。
 - **リンク画像とフォント**：リンク画像はまず`--links`、次にパッケージ内、最後にIDMLと同じフォルダーおよびその`Links/`から探され、見つからないファイルは一覧表示されます。文書が参照するフォントファミリーも一覧に出ますが、単体の`.idml`にはフォントファイルが含まれないため、組版時には`--font-dir`で渡してください。パッケージの場合は、`--font-dir`のフォントがパッケージ内のフォントより優先されます。どちらの場所にあっても、フォントコレクション（`.ttc`、`.otc`）は単一のウェイト・スタイルに分割され、実際に使われている書体だけが本に含まれます（postext 1.83以降）。
 
-もともとPostextから書き出した本であれば、行の区切りまで元のまま戻ります。InDesignで作成された文書の読み込みはベストエフォートで行われ、再現度の判定（`faithful`、`approximate`、`lossy`のいずれか）、要素数、失われた項目や近似された項目が出力されます。`--report`で注記と各段落スタイルのマッピング詳細が加わり、`--json`ではそれらすべてが構造化データとして出力されます。追加オプションとして、`--hidden`（非表示レイヤー・オブジェクト）、`--pasteboard`（ペーストボード上の項目）、`--non-printing`（印刷しないオブジェクト）、`--conditions all`（すべての条件テキスト）、`--changes reject`（変更履歴を却下として読む）、`--no-masters`（マスターページ項目を除外）、`--name`（書名）、`--locale`（言語）が利用できます。処理には`postext-idml`パッケージの`idmlToPostext`が使われます（[プログラムからの利用 › InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)を参照）。なお、`import-idml`は文書を機械的に写し取る仕組みです。継続して使う書籍を版面ルールから読み解いてきれいに移植したい場合は、代わりにエージェントスキルをご利用ください（[InDesign：読み込み、書き出し、移植](/ja/docs/indesign)を参照）。
+もともとPostextから書き出した本であれば、行の区切りまで元のまま戻ります。InDesignで作成された文書の読み込みはベストエフォートで行われ、再現度の判定（`faithful`、`approximate`、`lossy`のいずれか）、要素数、失われた項目や近似された項目が出力されます。`--report`で注記と各段落スタイルのマッピング詳細が加わり、`--json`ではそれらすべてが構造化データとして出力されます。追加オプションとして、`--hidden`（非表示レイヤー・オブジェクト）、`--pasteboard`（ペーストボード上の項目）、`--non-printing`（印刷しないオブジェクト）、`--conditions all`（すべての条件テキスト）、`--changes reject`（変更履歴を却下として読む）、`--no-masters`（マスターページ項目を除外）、`--name`（書名）、`--locale`（言語）が利用できます。処理には`postext-idml`パッケージの`idmlToPostext`が使われます（[プログラムからの利用 › InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)を参照）。なお、`import-idml`は文書を機械的に写し取る仕組みです。継続して使う書籍を版面ルールから読み解いてきれいに移植したい場合は、代わりにエージェントスキルをご利用ください（[InDesign：読み込み、書き出し、移植](/ja/docs/indesign)を参照）。postext 1.135 から、`--conditions` の既定値は `when` です。条件テキストは `:when` と `:::when` として、条件は軸として、条件セットはバリアントとして戻ります。`--conditions visible` はオンのテキストだけを残します。
 
 ### design
 
@@ -429,6 +434,21 @@ postext build chapters/ --pdf book.pdf --watch
 
 `build`は1回の組版処理だけで、指定されたすべての出力（`--pdf`、`--html`、`--epub`、`--images`、`--docx`、`--idml`、`--jats`、`--bits`）を各コマンドのオプションとともにまとめて書き出します。`--watch`を付けて起動すると、組版エンジンとフォントをメモリー上に読み込んだまま待機し、章・設定・画像が保存されるたびに即座に再組版・再出力を行います（1章程度なら通常1秒未満で完了します）。もし途中の保存でエラーが発生しても、エラー内容を報告したうえで直前に正常生成された出力ファイルはそのまま保護されます。
 
+### すべてのバリアントを一度に
+
+```bash
+postext pdf book.postext --all-variants -o out/book.pdf
+postext epub book.postext --variants teacher-eu,student-eu -o out/book.epub --jobs 2
+postext build book/ --all-variants --pdf 'out/{variant}/book.pdf' --html 'out/{variant}/book.html'
+postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
+```
+
+版を持つ本（[条件と変数](/ja/docs/document-format-conditions)を参照）では、`--all-variants`を付けると`pdf`、`html`、`epub`、`jats`、`bits`、`build`の1回の実行で`conditions.variants`のすべてのバリアントをビルドし、`--variants a,b`なら指定したものだけをビルドします。各バリアントは別々のファイルに書き出されます。バリアント名は拡張子の前に入るか（`out/book.teacher-eu.pdf`）、パス中の`{variant}`を置き換えるか、`--out-pattern '{name}-{variant}.{ext}'`で指定した位置に入ります。
+
+本の読み込みとフォントの解決は1回だけです。バリアントは順に組まれ、前のバリアントで計測済みの段落を再利用します。`--jobs N`を指定するとN個を同時に、それぞれ専用のスレッドでビルドします。最後に、各バリアントのページ数、警告、所要時間、ファイルを一覧する表が表示されます。`--json`では同じ表が`variants`に入り、各出力には`bookVariant`が付き、各警告は`data.variant`でバリアントを示します。あるバリアントが失敗しても他のバリアントは書き出され、終了コードは1になります。`--variant`と`--watch`は1つの版だけを扱うため、これらのオプションとは併用できません。
+
+`postext diff --all-variants`は2つのビルドをバリアントごとに比較します。各バリアントの変更ページは専用のフォルダー（`out/diff/teacher-eu/`）に入り、`--summary`はバリアントごとの節を持つ1つのMarkdownファイルを書き出します。postext 1.132以降。
+
 ## すべての本に共通するオプション
 
 <table>
@@ -443,7 +463,8 @@ postext build chapters/ --pdf book.pdf --watch
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>デザインファイル（<code>postext design</code>やSandboxで作成）または別の本の<code>.postext</code>からデザインを取り込み、<code>--config</code>と<code>--set</code>より前に適用します。<code>--design-parts LIST</code>で取り込むグループを絞れます。</td></tr>
     <tr><td><code>--composition TAG</code></td><td>指定した言語の伝統的な組版慣習（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>。<code>auto</code>は本の言語を使用）を<code>--design</code>の後に適用します。postext 1.80以降。</td></tr>
     <tr><td><code>--markdown gfm|none</code></td><td>本の設定より優先して<code>markdown.compat</code>を設定します。<code>gfm</code>はGitHub Flavored Markdown（パイプ表、単独行の画像、区切り線、参照リンク、自動リンク）を表、画像、セクション区切り、リンクとして読み取ります。<code>none</code>はpostext 1.119より前に作られた本の読み取り方を保ちます（<a href="/ja/docs/document-format#他のツールで書かれたmarkdown">他のツールで書かれたMarkdown</a>を参照）。postext 1.119以降。</td></tr>
-    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>条件付きコンテンツを含む本の1つの版をビルドします。<code>--variant</code>は<code>conditions.variants</code>のバリアントを有効にし、<code>--when</code>はその上から軸を1つずつ指定し（<code>--when output=html</code>も可）、<code>--var</code>は変数を1つずつ指定します。各コマンドは<code>output</code>軸を自分が書き出す形式に設定します。<code>check</code>では<code>--all-variants</code>が宣言済みのすべてのバリアントの警告を報告します（<a href="/ja/docs/document-format-conditions">条件と変数</a>を参照）。postext 1.122以降。<code>postext docx</code> では <code>--variant</code> は Word の形式を指すので、版は <code>--when</code> で選びます。</td></tr>
+    <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>条件付きコンテンツを含む本の1つの版をビルドします。<code>--variant</code>は<code>conditions.variants</code>のバリアントを有効にし、<code>--when</code>はその上から軸を1つずつ指定し（<code>--when output=html</code>も可）、<code>--var</code>は変数を1つずつ指定します。各コマンドは<code>output</code>軸を自分が書き出す形式に設定します。<code>check</code>では<code>--all-variants</code>が宣言済みのすべてのバリアントの警告を報告します（<a href="/ja/docs/document-format-conditions">条件と変数</a>を参照）。postext 1.122以降。<code>postext docx</code> では <code>--variant</code> は Word の形式を指すので、版は <code>--when</code> で選びます。<code>pdf</code>、<code>html</code>、<code>epub</code>、<code>jats</code>、<code>bits</code>、<code>build</code>、<code>diff</code>では、<code>--all-variants</code>と<code>--variants LIST</code>ですべての版を一度にビルドまたは比較できます（postext 1.132以降）。</td></tr>
+    <tr><td><code>--review-conditions</code></td><td><code>pdf</code>と<code>html</code>で、すべての版の文章を残し、条件付きのブロックと語句をその軸の色で示して条件を添え、ビルド中の版に含まれない文章を灰色の取り消し線で示します。すべての版を一度に確認するための校正刷りです（<a href="/ja/docs/document-format-conditions#すべての版を確認する">すべての版を確認する</a>を参照）。postext 1.133以降。</td></tr>
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>この実行に限り、ハイフネーションで分割しない語のリストを本に統合します（<code>--config</code>の後、<code>--set</code>の前に適用）。Sandboxのインポート機能と同じ形式（<a href="/ja/docs/configuration-language#分割しない語">分割しない語</a>）を読み込みます。単純な単語リスト、TeX形式の<code>{'\\hyphenation{…}'}</code>ブロック、JSONの3種類に対応し、単語リストは指定した<code>LANG</code>（省略時は全言語）へ、JSONオブジェクトは各言語キーへ適用されます（キー<code>"*"</code>は全言語共通）。複数回指定できます。postext 1.81以降。</td></tr>
     <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>独立したMarkdown入力に対する画像・フォント・書名を指定します。</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>本に含まれないフォントを追加で検索するフォルダーです。複数回指定できます。</td></tr>

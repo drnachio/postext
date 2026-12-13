@@ -1116,6 +1116,23 @@ Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us}. :var{product
 - `:var{name}` prints Markdown; `{var.name}` works in config texts (running heads, designs, labels). Unknown → `[name]`.
 - `exercises.edition` unset + an `audience` axis: `audience=teacher` builds the teacher's edition.
 - Build: `postext pdf book --variant teacher-eu`, `--when region=us`, `--var price=€20`; `postext check --all-variants`.
+  Every variant in one run (postext ≥ 1.132): `postext pdf|html|epub|jats|bits|build book --all-variants` (or
+  `--variants a,b`), one file each (`book.teacher-eu.pdf`, `{variant}` in a path, `--out-pattern`), `--jobs N` threads.
+- Review every version at once (postext ≥ 1.133): `conditions.review: true`, or `postext pdf|html book
+  --review-conditions`, keeps every branch and phrase, marked in its axis colour (`axes.*.color`) with its condition
+  (a side bar on blocks, a label and band on phrases; what the active version leaves out is grey and struck
+  through). A proof only: the layout holds every version. Inside exercises and composed pages it keeps the active
+  version's branch.
+- Every version on one HTML page (postext ≥ 1.134): `postext html book --switcher -o book.html` lays each variant out
+  on its own and writes one page with a version list for the reader (`--variants a,b` picks them, `--variant NAME`
+  the one it opens with; `?version=NAME` in the address, the choice kept in `localStorage`, the reading place kept
+  on switching; fonts and pictures written once). From code, `renderHtmlBookVersions`; in the Sandbox, a book's ⋯ ›
+  Download as HTML with every version. Labels come from `axes.*.labels`.
+- InDesign (postext ≥ 1.135): `postext idml book` writes every version as conditional text (a condition per axis
+  value in its axis colour, a compound test as one condition named by it, a condition set per variant, the active
+  one on) and `variables` as custom text variables (`$by` ones as the active text, warned). `--conditions active`
+  (`--idml-conditions` under `build`) writes the active version only. `import-idml` reads them back (`--conditions
+  when`, the default).
 
 ---
 
@@ -1145,6 +1162,21 @@ A file that meets :gls{pdfua} is tagged. :Gls{kerning}, :glspl{kerning}, :gls{pd
 - Config `glossary`: `firstUse { scope: book|chapter|none, form: long-short|short-long|long|short, italic }`,
   `link: first|all|none`, `onlyUsed` (default true), `separator`, `pagesSeparator`, `paragraphStyle`, `boldHeadword`,
   `lists: { name: { sort: alphabetical|definition, pages } }`.
+- Outputs (postext ≥ 1.136) know what the words are: an abbreviation's short form is a tagged-PDF `Span` with `/E`
+  (the long form) and `<abbr title>` in HTML/EPUB; a term's first use and each list headword are `<dfn>`; the list is
+  `L › LI › Lbl + LBody` in the PDF and `<dl>` in a `section epub:type="glossary" role="doc-glossary"` in the reflowable
+  EPUB. No config: write uses with `:gls`, never the expansion by hand, or the outputs lose it.
+- Definitions in the margin (postext ≥ 1.137): `glossary.margin { enabled, use: first|firstPerChapter|every, side:
+  outer|inner|left|right, paragraphStyle, headword (bold term first, default true), gap (4mm), width, spacing (0.5em),
+  maxLines (8), fallback: footnote|none }`. Port a textbook's marginal key-term definitions this way, never as hand-set
+  boxes: the note stands level with the use's line on its page, stacks under a close one, and a `oneAndHalf` layout with
+  `sideColumnRole: 'floats'` takes the notes in its side column. No room (narrow margin, past `maxLines`, page full,
+  vertical text) → footnote of the use or left out, warning `glossaryMarginUnplaced`.
+- Unmarked uses (postext ≥ 1.137): `glossary.checks { unmarkedUse: true }` (off by default, source only, no layout
+  change) reports each plain-text occurrence of an entry's short form (case as written) or term (any case on each
+  word's first letter), plurals included, outside code, maths, headings, links, `:gls`, attributes, `:::terms` and
+  directive lines: warning `glossaryUnmarkedUse` (words, entry id, place). Turn it on after a port to find the
+  spelled-out uses left to convert; an entry with `check: false` in `:::terms` is left out (a word with another sense).
 
 ---
 

@@ -9,6 +9,15 @@ export type LayoutWarning =
    *  of that column: both are painted where they are. Points at the line
    *  it numbers; `number` is the number as printed. */
   | { kind: 'lineNumberOverlap'; number: string }
+  /** A glossary definition the margin had no room for (#1989,
+   *  `glossary.margin`). `reason`: `'narrow'`, the margin is narrower than
+   *  the note's least width; `'long'`, the definition runs past
+   *  `maxLines`; `'full'`, the notes before it, the floats of the side
+   *  column or the page's foot leave it no room on the page of its use;
+   *  `'vertical'`, notes are set beside horizontal text only. `handling`:
+   *  set as a footnote of the use (`fallback: 'footnote'`) or left out.
+   *  `id` is the entry's. Points at the use. Found by the layout. */
+  | { kind: 'glossaryMarginUnplaced'; id: string; reason: 'narrow' | 'long' | 'full' | 'vertical'; handling: 'footnote' | 'dropped' }
   /** A paragraph a drop cap opens (#623) that could not take it as
    *  configured. `reason`: `'shortParagraph'`, fewer lines than the
    *  initial sinks (`handling` says what `shortParagraph` did: kept the

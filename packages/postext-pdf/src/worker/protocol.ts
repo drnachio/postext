@@ -2,6 +2,7 @@ import type { VDTDocument } from 'postext';
 import type { PdfFontFileDeclaration } from '../fontCache.js';
 import type { PdfWarning, RenderProgress, RenderToPdfOptions } from '../pdf-backend/index.js';
 import type { PrintPdfReport } from '../print/inspectPdf.js';
+import type { PdfArchiveReport } from '../archive/report.js';
 
 /** The render options that travel to the worker as data. */
 export type PdfRenderSettings = Pick<RenderToPdfOptions, 'forms' | 'pageNegative' | 'outlines' | 'colorSpace' | 'accessible' | 'baselineGrid' | 'print' | 'outputProfile' | 'profileBaseUrl' | 'conformance' | 'archiveSources'> & {
@@ -37,6 +38,9 @@ export type PdfRequestMessage =
   /** Read a finished PDF back (`inspectPrintPdf`); its bytes are
    *  transferred. */
   | { kind: 'inspect'; id: number; bytes: Uint8Array }
+  /** Read a finished PDF back for its conformance report
+   *  (`readArchiveReport`, #1996); its bytes are transferred. */
+  | { kind: 'readArchive'; id: number; bytes: Uint8Array }
   | { kind: 'dispose' };
 
 export type PdfResponseMessage =
@@ -49,6 +53,8 @@ export type PdfResponseMessage =
   | { kind: 'error'; id: number; message: string; stack?: string }
   /** What an `inspect` read; no report when the file could not be read. */
   | { kind: 'inspected'; id: number; report?: PrintPdfReport; message?: string }
+  /** What a `readArchive` read; no report when the file could not be read. */
+  | { kind: 'archiveRead'; id: number; report?: PdfArchiveReport; message?: string }
   /** The worker cannot reach fonts or decode SVG itself: it asks the host.
    *  `codePoints` are the characters the pages set in the face
    *  (`PdfFontRequest`). */

@@ -89,6 +89,12 @@ function layoutPartOf(config: PostextConfig): PostextConfig {
   delete layout.canvasViewer;
   // Nor how the EPUB is packed: its pictures and weight report (#1882).
   delete layout.epubGeneration;
+  // Nor the glossary's checks of the text (#1991), read from the source.
+  if (layout.glossary?.checks) {
+    const glossary = { ...layout.glossary };
+    delete glossary.checks;
+    layout.glossary = glossary;
+  }
   // Nor how the form fields write numbers (#1491): the canvas and the
   // PDF take them from the live configuration.
   if (layout.pdfGeneration?.forms) {

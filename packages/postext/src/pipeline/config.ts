@@ -1,4 +1,5 @@
 import { fillConfigVariables } from '../conditions/configVariables.js';
+import { reviewStyles } from '../conditions/review.js';
 import { audienceOf, hasConditions, resolveConditionsConfig } from '../defaults/structure/conditions.js';
 import { resolveGlossaryConfig } from '../defaults/structure/glossary.js';
 import { resolveDiagramsConfig } from '../defaults/resources/diagrams.js';
@@ -191,6 +192,9 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
   // so a Latin document resolves exactly as before.
   const numerals = resolveNumerals(config?.numerals, documentLocale);
   const markStyles = resolveMarkStylesConfig(config?.markStyles);
+  // A review of every version (#1983) marks text with boxes, chips and
+  // bands of its own, after the book's styles.
+  const review = config?.conditions?.review === true ? reviewStyles(config.conditions.axes ?? {}) : undefined;
   const captionStyle = resolveCaptionStyleConfig(config?.captionStyle, bodyText, documentLocale);
   const resolved: ResolvedConfig = {
     page,
@@ -205,9 +209,9 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     scoreStyles: resolveScoreStylesConfig(config?.scoreStyles, config?.scoreStyle, bodyText),
     videoStyle: resolveVideoStyleConfig(config?.videoStyle),
     paragraphStyles: resolveParagraphStylesConfig(config?.paragraphStyles, bodyText),
-    calloutStyles: resolveCalloutStylesConfig(config?.calloutStyles, bodyText, headings, unorderedLists, config?.locale),
-    chipStyles: resolveChipStylesConfig(config?.chipStyles),
-    markStyles,
+    calloutStyles: [...resolveCalloutStylesConfig(config?.calloutStyles, bodyText, headings, unorderedLists, config?.locale), ...(review ? resolveCalloutStylesConfig(review.calloutStyles, bodyText, headings, unorderedLists, config?.locale) : [])],
+    chipStyles: [...resolveChipStylesConfig(config?.chipStyles), ...(review ? resolveChipStylesConfig(review.chipStyles) : [])],
+    markStyles: [...markStyles, ...(review ? resolveMarkStylesConfig(review.markStyles) : [])],
     characterStyles: resolveCharacterStylesConfig(config?.characterStyles, new Set(markStyles.map((s) => s.id))),
     unorderedLists,
     orderedLists,

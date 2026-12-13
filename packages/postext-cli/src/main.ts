@@ -1,12 +1,13 @@
 // postext: the command line. With no arguments it prints the help.
 import { CliError, Options, parseArgs, UsageError } from './args';
-import { COMMANDS, commandOptions, findCommand, GLOBAL_OPTIONS } from './commands';
+import { COMMANDS, commandOptions, findCommand, GLOBAL_OPTIONS, VARIANT_COMMANDS } from './commands';
 import { commandHelp, mainHelp } from './help';
 import { writeStdout } from './io';
 import { writeFileSync } from 'node:fs';
 import { Reporter, setColor, style } from './log';
 import { formatReport, REPORT_FORMATS, type ReportFormat } from './ci/reportFormats';
 import { ENGINE_VERSION, VERSION } from './version';
+import { asksForVariants } from './variants/plan';
 
 function closest(name: string): string | undefined {
   const distance = (a: string, b: string) => {
@@ -80,7 +81,12 @@ async function main(argv: string[]): Promise<number> {
     reporter.timings.canvas = Math.round(performance.now() - loading);
     const mod = await spec.run();
     reporter.timings.load = Math.round(performance.now() - loading);
-    await mod.default({ command: spec.name, inputs: parsed.positionals, opts, reporter });
+    const ctx = { command: spec.name, inputs: parsed.positionals, opts, reporter };
+    // Every variant of the book, each to its own files (#1984).
+    // `html --switcher` writes them all on one page (#1986).
+    const onePage = spec.name === 'html' && opts.flag('switcher') === true;
+    if (VARIANT_COMMANDS.has(spec.name) && asksForVariants(opts) && !onePage) await (await import('./variants/run')).runVariants(ctx, mod.default);
+    else await mod.default(ctx);
   } catch (err) {
     error = err;
   }

@@ -97,10 +97,11 @@ export async function writePdf(book: Book, layout: Layout, fonts: FontSet, opts:
   reporter.output({ kind: 'pdf', path: out, bytes: byteLength(bytes), pages: layout.pageCount });
 }
 
-const PDFA = ['2b', '2u', '2a', '3b', '3u', '3a', '4', '4f'];
+const PDFA = ['1b', '1a', '2b', '2u', '2a', '3b', '3u', '3a', '4', '4f'];
 
 /** The targets with --pdfa (`none` drops the book's PDF/A) and --pdfua
- *  (`none` drops PDF/UA) over the book's; undefined when neither is given. */
+ *  (`1` or `2`, #1995; `none` drops PDF/UA) over the book's; undefined
+ *  when neither is given. */
 export function cliConformance(book: readonly PdfConformance[] | undefined, opts: Options): PdfConformance[] | undefined {
   const pdfa = opts.string('pdfa');
   const pdfua = opts.string('pdfua');
@@ -113,9 +114,10 @@ export function cliConformance(book: readonly PdfConformance[] | undefined, opts
     if (level !== 'none') out.unshift(`pdfa-${level}` as PdfConformance);
   }
   if (pdfua !== undefined) {
-    if (pdfua !== 'none' && pdfua !== '1') throw new UsageError(`--pdfua must be none or 1 (got "${pdfua}")`);
-    out = out.filter((t) => t !== 'pdfua-1');
-    if (pdfua === '1') out.push('pdfua-1');
+    const part = pdfua.replace(/^pdfua-?/i, '').toLowerCase();
+    if (part !== 'none' && part !== '1' && part !== '2') throw new UsageError(`--pdfua must be none, 1 or 2 (got "${pdfua}")`);
+    out = out.filter((t) => t !== 'pdfua-1' && t !== 'pdfua-2');
+    if (part !== 'none') out.push(`pdfua-${part}` as PdfConformance);
   }
   return out;
 }

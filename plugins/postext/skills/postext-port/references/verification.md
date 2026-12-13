@@ -6,7 +6,11 @@ Check in this order, from cheap to expensive, and fix the cause each time.
 
 - A book with `conditions.variants`: `postext check book --all-variants` reads the text as every variant
   (`condition` warnings: undeclared axes/values, `refToExcluded`, `variableUndefined`), and build each variant once
-  (`--variant NAME`) to look at its pages.
+  to look at its pages: `postext pdf book --all-variants -o out/book.pdf` writes `out/book.<variant>.pdf` for every
+  variant in one run (postext ≥ 1.132; `--variants a,b` picks some, `{variant}` in a path or `--out-pattern` names
+  them, `--json` lists pages and warnings per variant under `variants`; before 1.132, one `--variant NAME` per run).
+  Between two builds, `postext diff base/ book/ --all-variants --images out/diff` compares variant by variant.
+  To read every version in one proof, `postext pdf book --review-conditions -o review.pdf` (postext ≥ 1.133).
 
 ```bash
 python3 scripts/lint_project.py my-book --quiet
@@ -692,7 +696,9 @@ the page images instead of claiming the port is visually verified.
   Fix what the rule names and run again. `pdfaFormScript` means form scripts
   were dropped (the fields still fill in); `pdfConformanceConflict` names a
   combination no file can meet (PDF/A-4 with PDF/UA-1 or PDF/X, two PDF/A
-  parts, attachments in part 2).
+  parts, attachments in parts 1, 2 or 4). `pdfaTransparency` (PDF/A-1,
+  ≥ 1.138): translucent paint and pictures with alpha were set over the
+  paper; look at the pages where they overlapped other paint.
 - Crop details at 600 dpi to check kerning, ligatures and hairlines.
 
 ## 6. Typical defects and the lever that fixes them
