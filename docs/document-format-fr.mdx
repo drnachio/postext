@@ -234,6 +234,70 @@ Les blocs mis en retrait de quatre espaces ou d’une tabulation (après une lig
 
 Réglez la police, le cadre, la largeur de tabulation, le passage à la ligne des lignes longues, la numérotation et la coloration syntaxique dans `codeStyle` (voir [Configuration › Listings de code](/fr/docs/configuration-styles#listings-de-code)). Le code en ligne (`` `x` ``) conserve la police du texte environnant tant que `codeStyle.inline` ne lui en assigne pas une. Par rétrocompatibilité, les livres enregistrés avant postext 1.23 dont le texte contient des clôtures continuent de les interpréter comme du Markdown ordinaire (`codeStyle.blocks: false`). (Depuis postext 1.23.)
 
+### Repères dans le code
+
+Un repère désigne une ligne d’un listing par une marque numérotée et l’explique dans une liste placée après le listing, comme le font les livres de programmation (Manning, O’Reilly, Pragmatic) et les manuels écrits en AsciiDoc. Écrivez la marque en fin de ligne, dans le commentaire propre au langage, et ajoutez l’attribut `callouts` à la ligne d’ouverture :
+
+~~~markdown
+```java {#lst:point callouts title="Point.java"}
+public record Point(int x, int y) {   // <1>
+  public Point {
+    if (x < 0) throw new IllegalArgumentException(); // <2>
+  }
+}
+```
+
+1. L’en-tête déclare les composants ; le compilateur écrit les champs et les accesseurs.
+2. Un constructeur compact vérifie les valeurs sans répéter les paramètres.
+~~~
+
+Chaque marque devient un signe en fin de ligne (par défaut, un cercle plein portant le numéro), et la liste numérotée qui suit le listing devient sa liste d’explications : chaque élément prend le signe de son numéro à la place de `1.`. Les marques ne font pas partie du code. Un lecteur qui copie le listing depuis le HTML, le PDF ou l’EPUB obtient `public record Point(int x, int y) {` sans `// <1>`, et un lecteur d’écran ignore le signe et lit le numéro de l’élément dans la liste.
+
+<table>
+  <thead>
+    <tr>
+      <th>Marque</th>
+      <th>Emploi</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>// &lt;1&gt;</code>, <code># &lt;1&gt;</code>, <code>-- &lt;1&gt;</code>, <code>; &lt;1&gt;</code></td>
+      <td>Après le commentaire de ligne du langage du bloc (la forme d’AsciiDoc). Le commentaire qui ne contenait que la marque disparaît avec elle.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt;</code></td>
+      <td>Seule en fin de ligne, pour les langages sans commentaire de ligne ou les listings en texte brut.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;!--1--&gt;</code>, <code>/* &lt;1&gt; */</code></td>
+      <td>Dans un commentaire de bloc : HTML, XML et CSS.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;.&gt;</code></td>
+      <td>Numérotée automatiquement, 1, 2, 3 dans l’ordre : insérer une ligne n’oblige pas à renuméroter.</td>
+    </tr>
+    <tr>
+      <td><code>// (1)</code>, <code># (1)!</code></td>
+      <td>La forme de MkDocs Material, reconnue seulement après un commentaire : un <code>(1)</code> écrit dans le code reste du code.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt; &lt;2&gt;</code></td>
+      <td>Plusieurs marques sur une même ligne, chacune expliquée par son propre élément.</td>
+    </tr>
+    <tr>
+      <td><code>\&lt;1&gt;</code></td>
+      <td>Une marque échappée : le listing affiche <code>&lt;1&gt;</code> tel qu’il est écrit. Seulement en fin de ligne.</td>
+    </tr>
+  </tbody>
+</table>
+
+Quand le code doit rester exactement tel qu’il s’exécute (un fichier JSON n’admet pas de commentaires, un script shell sera copié tel quel), placez les marques depuis la ligne d’ouverture : `callouts="2,5,9-11"` met la marque 1 sur la ligne 2, la marque 2 sur la ligne 5 et la marque 3 sur la ligne 9 (un intervalle désigne les lignes qu’explique l’élément ; le signe se place sur la première). Les lignes se comptent à partir de la première ligne du listing, comme pour `highlight`. `calloutComment="REM"` désigne un commentaire que le moteur ne connaît pas pour le langage du bloc, et `stripComment=false` garde le commentaire dans le listing une fois sa marque retirée. Un bloc avec `callouts=false` ne lit aucune marque, même quand `codeStyle.callouts.enabled` les active pour tout le livre.
+
+Avec un identifiant sur la ligne d’ouverture (`{#lst:point callouts}`), chaque marque devient aussi une ancre vers laquelle le texte peut renvoyer : `:conum[2]` compose dans le texte le signe de la marque 2 du dernier listing, avec un lien vers sa ligne, et `:conum[2]{of="lst:point"}` précise le listing. Dans le HTML et dans un PDF non balisé, chaque signe du code renvoie à son élément de la liste. `:ref{id="lst:point-2"}` renvoie à la ligne comme à n’importe quelle ancre (voir [Renvois et ancres](/fr/docs/document-format-notes-references#renvois-et-ancres)).
+
+La compilation émet un avertissement (`codeCallout`) quand une marque n’a pas d’élément dans la liste, qu’un élément n’explique aucune marque, qu’un listing avec des marques n’est suivi d’aucune liste ou que `callouts="…"` désigne une ligne au-delà de la fin du listing. L’aspect des signes, leur position et l’affichage, dans les sorties sans signes, d’étiquettes « Ligne 3 » dans la liste se règlent dans [`codeStyle.callouts`](/fr/docs/configuration-styles#repères-dans-le-code). (Depuis postext 1.135.)
+
 ## Le Markdown venu d’autres outils
 
 Un README de GitHub, la réponse d’un modèle de langage, un manuscrit Pandoc ou une note exportée d’un éditeur contiennent souvent quatre constructions que la syntaxe propre de Postext écrit autrement : les tableaux à barres verticales, les images, les séparateurs (`---`) et les liens par référence. Depuis postext 1.119, le moteur les lit telles que les écrit le GitHub Flavored Markdown (`markdown.compat: 'gfm'`, la valeur par défaut) et convertit chacune en ce que Postext possède déjà : une ressource de tableau, une ressource d’image, un saut de section ou un lien ordinaire. Un tel texte peut donc être collé dans un chapitre et mis en page sans être réécrit.

@@ -12308,5 +12308,67 @@
       "el": "Επιλέξτε την προειδοποίηση για να ανοίξει η γραμμή από την οποία προέρχεται (αυτή που παραπέμπει, η επικεφαλίδα, η εικόνα) και διορθώστε την εκεί: δώστε το id της παραπομπής στην εικόνα, τον πίνακα ή την πηγή, προσθέστε λεζάντα ή εναλλακτικό κείμενο, συμπληρώστε την αναφορά. Η καρτέλα JATS του προγράμματος προβολής δείχνει τα ίδια προβλήματα για το ανοιχτό κεφάλαιο όσο γράφετε.",
       "ru": "Выберите предупреждение, чтобы открыть строку, из которой оно происходит (строку со ссылкой, заголовок, рисунок), и исправьте её там: дайте рисунку, таблице или источнику цитируемый id, добавьте подпись или альтернативный текст, дополните ссылку. Вкладка JATS просмотрщика показывает те же проблемы открытой главы, пока вы пишете."
     }
+  },
+  "codeCallout": {
+    "source": "engine",
+    "label": {
+      "en": "Code callout without its explanation",
+      "es": "Llamada de código sin explicación",
+      "ca": "Crida de codi sense explicació",
+      "zh": "代码标注没有解释",
+      "ar": "إشارة في الشيفرة بلا شرح",
+      "ja": "説明のないコードの吹き出し番号",
+      "pt": "Chamada de código sem explicação",
+      "fr": "Appel de code sans explication",
+      "de": "Code-Callout ohne Erklärung",
+      "it": "Richiamo di codice senza spiegazione",
+      "el": "Επισήμανση κώδικα χωρίς εξήγηση",
+      "ru": "Выноска в коде без пояснения"
+    },
+    "cause": {
+      "en": "A listing's markers and the ordered list after it do not match: a marker has no item, an item explains no marker, no list follows the listing, or callouts=\"…\" names a line past its end.",
+      "es": "Las marcas de un listado y la lista numerada que lo sigue no coinciden: una marca no tiene elemento, un elemento no explica ninguna marca, no hay lista tras el listado o callouts=\"…\" indica una línea más allá de su final.",
+      "ca": "Les marques d'un llistat i la llista numerada que el segueix no coincideixen: una marca no té element, un element no explica cap marca, no hi ha llista després del llistat o callouts=\"…\" indica una línia més enllà del final.",
+      "zh": "清单的标记与其后的有序列表对不上：某个标记没有对应项，某项没有解释任何标记，清单后没有列表，或 callouts=\"…\" 指向超出末尾的行。",
+      "ar": "علامات قائمة الشيفرة لا تطابق القائمة المرقّمة التي تليها: علامة بلا بند، أو بند لا يشرح علامة، أو لا قائمة بعد الشيفرة، أو callouts=\"…\" يذكر سطرًا بعد نهايتها.",
+      "ja": "リストのマークと後の番号付きリストが合っていません。項目のないマーク、マークのない項目、リストの後に説明リストがない、または callouts=\"…\" が終わりを越えた行を指しています。",
+      "pt": "As marcas de uma listagem e a lista numerada após ela não batem: uma marca sem item, um item que não explica marca, nenhuma lista após a listagem, ou callouts=\"…\" indica uma linha além do fim.",
+      "fr": "Les marques d'un listing et la liste numérotée qui suit ne correspondent pas : une marque sans élément, un élément qui n'explique aucune marque, pas de liste après le listing, ou callouts=\"…\" désigne une ligne au-delà de la fin.",
+      "de": "Die Marken eines Listings und die nummerierte Liste danach passen nicht zusammen: eine Marke ohne Eintrag, ein Eintrag ohne Marke, keine Liste nach dem Listing oder callouts=\"…\" nennt eine Zeile hinter dem Ende.",
+      "it": "I segni di un listato e l'elenco numerato che segue non corrispondono: un segno senza voce, una voce che non spiega alcun segno, nessun elenco dopo il listato, o callouts=\"…\" indica una riga oltre la fine.",
+      "el": "Τα σημάδια ενός κώδικα και η αριθμημένη λίστα μετά δεν ταιριάζουν: σημάδι χωρίς στοιχείο, στοιχείο χωρίς σημάδι, καμία λίστα μετά τον κώδικα ή το callouts=\"…\" ορίζει γραμμή μετά το τέλος.",
+      "ru": "Метки листинга и нумерованный список после него не совпадают: у метки нет пункта, пункт не поясняет ни одной метки, после листинга нет списка или callouts=\"…\" указывает строку за его концом."
+    },
+    "fix": {
+      "en": "Write one list item per marker, numbered as the markers, right after the closing fence with nothing between them; check the line numbers of callouts=\"…\".",
+      "es": "Escribe un elemento por marca, numerado como las marcas, justo tras la valla de cierre y sin nada entre medias; revisa los números de línea de callouts=\"…\".",
+      "ca": "Escriu un element per marca, numerat com les marques, just després de la tanca de tancament i sense res entremig; revisa els números de línia de callouts=\"…\".",
+      "zh": "每个标记写一个列表项，编号与标记一致，紧接在结束围栏之后，中间不要有别的内容；检查 callouts=\"…\" 的行号。",
+      "ar": "اكتب بندًا لكل علامة بترقيم العلامات نفسه، مباشرة بعد سور الإغلاق دون شيء بينهما؛ وراجع أرقام أسطر callouts=\"…\".",
+      "ja": "マークごとに項目を一つ、マークと同じ番号で、閉じフェンスの直後に間を空けず書きます。callouts=\"…\" の行番号も確かめます。",
+      "pt": "Escreva um item por marca, numerado como as marcas, logo após a cerca de fechamento sem nada entre elas; confira os números de linha de callouts=\"…\".",
+      "fr": "Écrivez un élément par marque, numéroté comme les marques, juste après la clôture du bloc sans rien entre les deux ; vérifiez les numéros de ligne de callouts=\"…\".",
+      "de": "Schreiben Sie pro Marke einen Eintrag, nummeriert wie die Marken, direkt nach dem schließenden Zaun ohne etwas dazwischen; prüfen Sie die Zeilennummern in callouts=\"…\".",
+      "it": "Scrivete una voce per segno, numerata come i segni, subito dopo la recinzione di chiusura senza nulla in mezzo; controllate i numeri di riga di callouts=\"…\".",
+      "el": "Γράψτε ένα στοιχείο ανά σημάδι, αριθμημένο όπως τα σημάδια, αμέσως μετά το κλείσιμο του μπλοκ χωρίς τίποτα ανάμεσα· ελέγξτε τους αριθμούς γραμμών του callouts=\"…\".",
+      "ru": "Напишите по пункту на каждую метку, с теми же номерами, сразу после закрывающего ограждения, ничего не вставляя между ними; проверьте номера строк в callouts=\"…\"."
+    },
+    "docs": {
+      "slug": "document-format",
+      "heading": {
+        "en": "Code callouts",
+        "es": "Llamadas en el código",
+        "ca": "Crides al codi",
+        "zh": "代码标注",
+        "ar": "إشارات الشيفرة المرقمة",
+        "ja": "コードの番号付き注釈",
+        "pt": "Chamadas no código",
+        "fr": "Repères dans le code",
+        "de": "Codeanmerkungen",
+        "it": "Richiami nel codice",
+        "el": "Αριθμημένες επεξηγήσεις κώδικα",
+        "ru": "Выноски в коде"
+      }
+    }
   }
 }

@@ -1,0 +1,59 @@
+---
+title: "A manual ported from AsciiDoc"
+summary: "An AsciiDoc manual's callouts kept as written: one switch reads # <1>, -- <.> and <!--1--> in every listing, and each <1> list becomes a 1. list."
+plain: "A chapter of a software manual first written in AsciiDoc. The numbered marks at the ends of code lines, and the notes under each listing, come across into Postext with almost no rewriting."
+description: "Porting AsciiDoc callouts to Postext: codeStyle.callouts.enabled reads # <1>, -- <.> and <!--1--> in every listing, and <1> lists become Markdown ordered lists."
+question: "How do I bring an AsciiDoc or DocBook manual's numbered code callouts into Postext?"
+aliases: ["AsciiDoc callouts", "DocBook calloutlist", "callout list", "conum", "code callouts", "port AsciiDoc", "Asciidoctor", "numbered markers", "escaped callout"]
+---
+
+## What you'll build
+
+Three pages of the handbook of Ostler, an invented open-source task queue, as they come out of its AsciiDoc source. The chapter opens on a recto under a small tracked kicker, and its five listings each speak a different language: a TOML file, a Python task, an SQL query, an HTML template and, last, a piece of AsciiDoc itself. Every listing marks its lines the way its language comments: `# <1>`, `-- <.>`, `<!--1-->`. In print each mark is a teal ring in a column near the box's right edge, and each note under the listing starts with the same ring. The AsciiDoc listing at the end shows its `<1>` marks as typed, because there they are the lesson, not a callout.
+
+## Method
+
+### 1 · Keep the markers where AsciiDoc wrote them
+
+The code is [the short answer](#the-short-answer) above. An AsciiDoc listing already ends its lines with `# <1>` in Python and TOML, `-- <1>` in SQL and `<!--1-->` in XML or HTML, and Postext reads those same forms, two on a line (`# <3> <4>`) included. So the listings are copied into the Markdown fences unchanged. A book that marks every listing needs `enabled: true` once, not `{callouts}` on each fence, and a listing that must not be read takes `callouts=false`. Where the prose says "see callout 3", write `:conum[3]{of="lst:config"}` and give the fence the id `#lst:config`: the text then prints the ring itself.
+
+### 2 · Rewrite the callout list as a Markdown list
+
+<Excerpt region="list" />
+
+What changes is the list after the block. AsciiDoc writes `<1> text`, `<2> text`; Markdown needs `1. text`, `2. text`, right after the closing fence, with nothing in between. Items written `<.>` are numbered in the order they come, as the markers are. DocBook keeps the marks apart from the code: each `<co>` in a `<programlisting>` becomes `# <n>` at the end of its line, and each `<callout>` of the `<calloutlist>` becomes item n. An `<areaspec>` that points at lines by number becomes `callouts="3,7"` on the fence. With the list's top margin at zero and the listing's bottom margin at zero, the notes start on the line after the box.
+
+### 3 · Show markers as text where they are the subject
+
+<Excerpt region="listing" />
+
+Listing 3.5 is AsciiDoc source, and its `# <1>` has to print. With `enabled: true` the engine would take it as a marker, so the Markdown writes `# \<1>`: the backslash keeps the marker as text, and the listing shows `<1>`. The `<1> text` lines below it need no backslash, because a marker is read only at the end of a line. When nothing in a listing should be read, `callouts=false` on the fence is shorter than escaping every line. Python, SQL and HTML have built-in colouring; TOML and AsciiDoc print in the listing's one ink.
+
+### 4 · One column on mirrored margins
+
+<Excerpt region="page" />
+
+A 170 × 240 mm page with one column of 134 mm and mirrored margins. A Source Code Pro line at 8.2 pt holds about 70 characters there, enough for the longest line of these listings and the column of rings at its right.
+
+## Variations
+
+### Label the notes with line numbers
+
+An edition with no room for glyphs sets none in the code and starts each note with its line, *Line 3*:
+
+```diff
+-  enabled: true, // every fence, as in the AsciiDoc source; callouts=false opts one out
++  enabled: true, show: 'lines', // no glyphs in the code; each note says "Line 3"
+```
+
+### Print the numbers in parentheses
+
+```diff
+-  glyph: 'circled', background: col('teal'), // a teal ring around a teal number
++  glyph: 'parenthesised', color: col('teal'), // (1) in teal, as plain-text manuals print it
+```
+
+## Pitfalls
+
+- Nothing may stand between the closing fence and the list: a paragraph or a heading there leaves the listing without explanations. Keep AsciiDoc's block titles (`.Listing 3.1`) as `title="…"` on the fence, not as a line after it.
+- A circled digit (①) typed in an AsciiDoc or Word source is text, not a marker: it would be copied with the code. Replace it with `# <1>` in the language's comment.

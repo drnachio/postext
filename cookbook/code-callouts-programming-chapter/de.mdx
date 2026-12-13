@@ -1,0 +1,59 @@
+---
+title: "Nummerierte Codeanmerkungen in einem Programmierkapitel"
+summary: "Ein Java-Kapitel: Listings enden in wichtigen Zeilen auf eine nummerierte Scheibe, die eine Liste darunter erklärt; {callouts} am Codeblock, // <1> im Code."
+plain: "Ein Kapitel aus einem Programmierbuch: nummerierte schwarze Scheiben am Ende einiger Codezeilen und unter dem Code eine Liste, die jede Nummer erklärt. Wer den Code kopiert, kopiert die Nummern nicht mit."
+description: "Codeanmerkungen mit Postext: Marken // <1> in Java-Listings, Zeichen in einer Spalte, die Erklärungsliste nach dem Codeblock und Verweise :conum im Text."
+question: "Wie markiere ich Listingzeilen mit ① und erkläre sie in einer Liste darunter, wie in Programmierbüchern?"
+aliases: ["Codeanmerkungen", "Anmerkungsliste", "conum", "nummerierte Marken", "AsciiDoc-Callouts", "Manning-Listing", "Java-Listing", "Code-Annotationen"]
+---
+
+## Was Sie setzen
+
+Drei Seiten aus einem Programmierbuch im Hausstil der Fachverlage: ein Kapitel über Java-Records, das auf einer rechten Seite beginnt, zwei Listings auf hellem Grund und in jedem eine Spalte schwarzer nummerierter Scheiben nahe dem rechten Rand. Unter jedem Listing erklärt eine kurze Liste die markierten Zeilen, jeder Eintrag mit derselben Scheibe davor, und der Text verweist auf eine Zeile als „den Kopf ①“. Die Scheiben gehören nicht zum Code: Wer das Listing aus dem PDF oder der Webausgabe kopiert, erhält Java, das sich übersetzen lässt. Nummerierte Codeanmerkungen kamen auf einen Vorschlag von Carl Dea in Postext.
+
+## Zubereitung
+
+### 1 · Markieren Sie die Zeilen im Kommentar des Codes selbst
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. Jede Marke steht am Zeilenende hinter `//`, so wie Bücher in AsciiDoc sie setzen; das Manuskript bleibt lesbar, und das Listing lässt sich so übersetzen, wie es getippt ist. Das `{callouts}` am Codeblock liest sie; die Liste direkt nach der schließenden Zeile ist die Erklärungsliste, und eine Kennung am Codeblock (`{#lst:point callouts}`) erlaubt dem Text, mit `:conum[2]` auf eine Marke zu verweisen oder mit `:conum[2]{of="lst:totals"}` auf eine Marke eines anderen Listings.
+
+### 2 · Geben Sie dem Listing einen ruhigen Kasten
+
+<Excerpt region="listing" />
+
+Die Farbe tragen die Scheiben; der Kasten bleibt hell und ohne Rahmen, damit sie zuerst gelesen werden. Die Titelzeile nimmt die Grotesk des Textes in der Akzentfarbe, die das Listing mit den Überschriften des Kapitels verbindet. Für Java hat Postext keine eigene Einfärbung, und sie wird nicht gebraucht: Listings in Büchern werden meist einfarbig gedruckt.
+
+### 3 · Halten Sie die Liste dicht unter ihrem Listing
+
+<Excerpt region="list" />
+
+Die Erklärungsliste beginnt in der Zeile nach dem Kasten und endet eine halbe Zeile über dem folgenden Absatz. `keepWithListing`, standardmäßig eingeschaltet, lässt nie zu, dass ein Listing eine Seite beendet und seine Liste auf der nächsten steht: Auf Seite 73 teilt sich der Kasten, damit seine letzten zwei Zeilen mit der ersten Erklärung umbrechen.
+
+### 4 · Nummerieren Sie das Kapitel und setzen Sie die Kolumnentitel
+
+<Excerpt region="page" />
+
+Eine Seite von 7⅜ × 9¼ Zoll mit einer Textspalte und gespiegelten Rändern. Der Kapitelauftakt setzt die Kapitelnummer groß in der Akzentfarbe und rückt die Seitenzahl an den Fuß; die übrigen Seiten tragen den Buchtitel und den Kapiteltitel.
+
+## Varianten
+
+### Setzen Sie die Zeichen direkt hinter den Code
+
+In kurzen Listings liest sich jede Scheibe gut direkt hinter ihrer Zeile:
+
+```diff
+-  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
++  align: 'afterCode', gap: em(1), // each glyph one em after its line's code
+```
+
+### Verwenden Sie Kreise mit Kontur
+
+```diff
+-  glyph: 'circledFilled', background: col('ink'), // a black disc, a white number
++  glyph: 'circled', background: col('rust'), // a rust ring, a rust number
+```
+
+## Häufige Fehler
+
+- Ein Absatz oder eine Überschrift zwischen der schließenden Zeile des Codeblocks und der Liste trennt die Verbindung: Die Liste ist dann eine gewöhnliche Liste, und das Listing meldet, dass es keine Erklärungen hat.
+- Marken werden nur hinter dem Zeilenkommentar der Sprache oder allein am Zeilenende gelesen. Bei einer Sprache, die die Engine nicht kennt, nennen Sie den Kommentar mit `calloutComment="REM"` am Codeblock.

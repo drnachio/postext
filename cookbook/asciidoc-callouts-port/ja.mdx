@@ -1,0 +1,59 @@
+---
+title: "AsciiDocから移したマニュアル"
+summary: "AsciiDocのマニュアルのコード注釈を書いたまま使う。1つの設定で全リストの# <1>、-- <.>、<!--1-->を読み、<1>の説明リストは1.のリストに書き換える。"
+plain: "もとはAsciiDocで書かれたソフトウェアマニュアルの1章。コード行末の番号の印と、各リストの下の説明が、ほとんど書き直さずにPostextへ移ります。"
+description: "AsciiDocのコード注釈をPostextへ：codeStyle.callouts.enabledが全リストで# <1>、-- <.>、<!--1-->を読み、<1>のリストは番号付きリストになります。"
+question: "AsciiDocやDocBookのマニュアルにあるコードの番号付き注釈をPostextに移すには？"
+aliases: ["AsciiDocの注釈", "DocBook calloutlist", "注釈リスト", "コードの番号付き注釈", "吹き出し番号", "AsciiDocの移行", "番号の印", "エスケープした注釈", "conum", "AsciiDoc callouts", "Asciidoctor", "code callouts"]
+---
+
+## できあがり
+
+Ostlerのマニュアルの3ページです。Ostlerは架空のオープンソースのタスクキューで、そのAsciiDocの原稿から組んだとおりの姿です。章は奇数ページから、字間を空けた小さなキッカーの下で始まり、5つのリストはそれぞれ別の言語で書かれています。TOMLのファイル、Pythonのタスク、SQLのクエリ、HTMLのテンプレート、そして最後にAsciiDocそのものの断片です。どのリストも、その言語のコメントの書き方で行に印を付けています。`# <1>`、`-- <.>`、`<!--1-->`です。紙面では、印はどれも青緑の丸になり、囲みの右端近くに1列に並びます。リストの下の説明も、それぞれ同じ丸で始まります。最後のAsciiDocのリストは`<1>`を打ったとおりに見せます。そこでは印は注釈ではなく、説明する題材だからです。
+
+## 作り方
+
+### 1 · 印はAsciiDocが書いた位置に残す
+
+コードは上の[手短な答え](#手短な答え)にあります。AsciiDocのリストは、もともと行末に`# <1>`（PythonとTOML）、`-- <1>`（SQL）、`<!--1-->`（XMLやHTML）を書いており、Postextはそれと同じ形を読みます。1行に2つ（`# <3> <4>`）あっても読みます。そのため、リストはMarkdownのフェンスにそのまま写せます。すべてのリストに印がある本なら、フェンスごとに`{callouts}`を書かず、`enabled: true`を1度書くだけです。印を読ませたくないリストには`callouts=false`を付けます。本文で「注釈3を参照」と書いている箇所は`:conum[3]{of="lst:config"}`とし、フェンスにid `#lst:config`を付けます。本文にその丸そのものが印刷されます。
+
+### 2 · 注釈リストをMarkdownのリストに書き換える
+
+<Excerpt region="list" />
+
+変わるのはブロックの後のリストです。AsciiDocは`<1> テキスト`、`<2> テキスト`と書きますが、Markdownでは`1. テキスト`、`2. テキスト`とし、閉じフェンスの直後に何もはさまずに置きます。`<.>`と書いた項目は、印と同じく出てくる順に番号が付きます。DocBookは印をコードから分けています。`<programlisting>`の中の`<co>`はその行の行末の`# <n>`に、`<calloutlist>`の`<callout>`は項目nになります。行番号で行を指す`<areaspec>`は、フェンスの`callouts="3,7"`になります。リストの上マージンとリストの囲みの下マージンをどちらも0にすると、説明は囲みのすぐ次の行から始まります。
+
+### 3 · 印そのものが題材のところでは文字として見せる
+
+<Excerpt region="listing" />
+
+リスト3.5はAsciiDocの原稿で、その`# <1>`は印刷されなければなりません。`enabled: true`のままだとエンジンはこれを印として読むので、Markdownでは`# \<1>`と書きます。バックスラッシュが印を文字のまま残し、リストには`<1>`と表示されます。その下の`<1> テキスト`の行にはバックスラッシュは要りません。印は行末でしか読まれないからです。リストの中に読ませたいものが1つもないときは、1行ずつエスケープするよりフェンスに`callouts=false`を付けるほうが簡単です。Python、SQL、HTMLには組み込みの色分けがあり、TOMLとAsciiDocはリストの1色で印刷されます。
+
+### 4 · 1段組み、左右対称の余白
+
+<Excerpt region="page" />
+
+170 × 240 mmのページに、幅134 mmの1段と左右対称の余白です。8.2 ptのSource Code Proなら1行に約70字入り、これらのリストの最も長い行と、その右の丸の列に十分です。
+
+## アレンジ
+
+### 説明に行番号を付ける
+
+記号を置く余地のない版では、コードには何も置かず、各説明をその行番号、たとえば*Line 3*で始めます。
+
+```diff
+-  enabled: true, // every fence, as in the AsciiDoc source; callouts=false opts one out
++  enabled: true, show: 'lines', // no glyphs in the code; each note says "Line 3"
+```
+
+### 番号を丸括弧に入れる
+
+```diff
+-  glyph: 'circled', background: col('teal'), // a teal ring around a teal number
++  glyph: 'parenthesised', color: col('teal'), // (1) in teal, as plain-text manuals print it
+```
+
+## よくあるつまずき
+
+- 閉じフェンスとリストのあいだには何も置けません。段落や見出しをはさむと、リストの囲みは説明のないものになります。AsciiDocのブロックタイトル（`.Listing 3.1`）は、フェンスの後の1行ではなく、フェンスの`title="…"`にします。
+- AsciiDocやWordの原稿に打ち込まれた丸数字（①）は印ではなく文字で、コードと一緒にコピーされてしまいます。言語のコメントの中の`# <1>`に置き換えます。

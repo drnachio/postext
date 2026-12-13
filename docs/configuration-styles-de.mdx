@@ -1081,6 +1081,94 @@ registerCodeHighlighter('*', null); // remove the one registered for every langu
 
 Ein sprachspezifisch registrierter Highlighter hat Vorrang vor einem global für `'*'` registrierten, dieser wiederum vor dem eingebauten Tokenizer. Jeder zurückgegebene Textlauf benennt entweder eine Token-Art `token` (eingefärbt über `tokens`) oder eine direkte `color` als CSS-Hexwert. Liefert ein Highlighter `undefined`, wirft er einen Fehler oder ergeben seine Zeilen zusammen nicht den exakten Quelltext, fällt Postext still auf den nächsten Highlighter zurück. Da das Layout beim Setzen auf diese Registrierung zugreift, sollten Sie Highlighter vor dem Build registrieren – und bei Ausführung im Web Worker (wie in der Sandbox) direkt innerhalb des Workers.
 
+### Codeanmerkungen
+
+`codeStyle.callouts` legt fest, wie die nummerierten Marken eines Listings aussehen und wo sie stehen (die Marken selbst beschreibt [Dokumentformat › Codeanmerkungen](/de/docs/document-format#codeanmerkungen)). Ein Codeblock liest seine Marken, wenn er `callouts` angibt; `enabled: true` liest sie in jedem Listing des Buchs, was zu einem aus AsciiDoc übernommenen Buch passt, in dem jedes Listing welche trägt.
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Eigenschaft</th>
+      <th>Standard</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td>Liest Marken in jedem Listing, nicht nur in Codeblöcken mit <code>callouts</code>. Ein Codeblock mit <code>callouts=false</code> liest weiterhin keine.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td><code>'markers'</code> setzt die Zeichen im Code und in der Liste. <code>'lines'</code> setzt kein Zeichen und versieht jeden Listeneintrag mit seiner Zeile (<em>Zeile 3</em>, <em>Zeilen 4–7</em>), für eine Ausgabe ohne Platz für Zeichen. Ein <code>:conum[3]</code> im Text lautet dann <em>Zeile 3</em>. <code>'none'</code> lässt die Zeichen und ihre Liste weg.</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>Das Zeichen im Code: <code>'circled'</code>, <code>'circledFilled'</code>, <code>'square'</code>, <code>'squareFilled'</code>, <code>'parenthesised'</code> <code>(1)</code>, <code>'bracketed'</code> <code>[1]</code> oder <code>'plain'</code>. Das Zeichen wird gezeichnet und nicht einer Schrift entnommen, daher sehen Nummern über 20 aus wie die übrigen.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>Die Füllung eines gefüllten Zeichens und die Kontur eines umrandeten; bei Zeichen in eckigen Klammern und schlichten Zeichen die Farbe der Nummer.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>automatisch</td>
+      <td>Die Farbe der Nummer. Ohne Angabe: Weiß auf einem gefüllten Zeichen, sonst <code>background</code>.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>Codeschrift, <code>0.75em</code>, <code>700</code></td>
+      <td>Schrift, Größe (in em der Codegröße) und Stärke der Nummern.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td><code>'column'</code> setzt die Zeichen eines Listings auf eine gemeinsame x-Position nahe dem rechten Rand des Kastens, wie Bücher es tun. <code>'afterCode'</code> setzt jedes Zeichen direkt hinter den Code seiner Zeile.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>Der kleinste Abstand zwischen dem Code einer Zeile und ihrem Zeichen. Eine Zeile, die für ihr Zeichen zu lang ist, bricht vor dem Zeichen um, statt darunter zu laufen.</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>Entfernt den Kommentar, der nur die Marke enthielt (<code>// &lt;1&gt;</code> hinterlässt nichts). Das Attribut <code>stripComment=false</code> am Codeblock behält ihn für ein einzelnes Listing.</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>Das Zeichen, das jeder Eintrag der Erklärungsliste statt seiner Nummer trägt.</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>Ein Listing beendet keine Spalte und keine Seite, wenn die ersten Zeilen seiner Liste erst auf der nächsten stünden.</td>
+    </tr>
+  </tbody>
+</table>
+
+In einem getaggten PDF ist das Zeichen ein Artefakt, im HTML und im EPUB ist es vor assistiven Technologien verborgen: Kopierter Code bleibt sauber, und der Listeneintrag liest seine Nummer vor. Ein umfließendes EPUB setzt die Zeichen per CSS hinter jede Zeile, und ein Lesesystem ohne Stylesheet zeigt sie als `(1)`. Der Word-Export schreibt `(1)` ans Zeilenende, als generiert markiert, sodass ein bearbeitetes Dokument keines davon in das Markdown zurückbringt. Seit postext 1.135.
+
 ### Inline-Code
 
 `codeStyle.inline` setzt in Backticks eingeschlossenen Text in eine Code-Schrift und optional in ein kleines Kästchen – ähnlich einem Chip. Zeilenumbrüche sind an Leerzeichen sowie nach einem Bindestrich zwischen Buchstabe oder Ziffer und einem nachfolgenden Buchstaben erlaubt; der Rahmen bricht dort sauber mit um, ohne dass etwas hinzugefügt wird. Leerzeichen behalten die Breite der Code-Schrift und werden im Blocksatz nicht gedehnt. Bleibt `inline` ungesetzt, übernimmt Inline-Code schlicht die Schrift des umgebenden Texts.

@@ -46,6 +46,9 @@ export interface ListBulletStyle {
    *  #765): the block then takes it and neither `bulletText` nor
    *  `bulletFontString`, and `bulletWidthPx` is its side. */
   box?: { side: number; stroke: number; checked: boolean };
+  /** The glyph of a code callout's list item (#2010, `VDTBlock.bulletChip`):
+   *  drawn in place of the number, set on the first line's baseline. */
+  chip?: import('../../vdt.js').VDTChip;
 }
 
 /**
@@ -302,6 +305,11 @@ export function directListMarker(blk: VDTBlock, direction: 'ltr' | 'rtl', arabic
 }
 
 export function mirrorListMarker(blk: VDTBlock): void {
+  // A code callout's glyph (#2010) moves by its box's width.
+  if (blk.bulletOffsetX !== undefined && blk.bulletChip) {
+    blk.bulletOffsetX = 2 * blk.bbox.x + blk.bbox.width - blk.bulletOffsetX - blk.bulletChip.boxWidth;
+    return;
+  }
   // A drawn box (#765) moves by its side: it has no text to measure.
   if (blk.bulletOffsetX !== undefined && blk.bulletBox) {
     blk.bulletOffsetX = 2 * blk.bbox.x + blk.bbox.width - blk.bulletOffsetX - blk.bulletBox.side;

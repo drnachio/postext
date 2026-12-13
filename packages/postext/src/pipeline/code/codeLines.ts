@@ -28,6 +28,8 @@ import { dimensionToPx } from '../../units.js';
 import { resolvedCodeStyle } from '../../defaults/text/codeStyle.js';
 import { highlightCode, type CodeToken } from '../../code/highlight.js';
 import { standsAsMade } from '../build/passMade.js';
+import { conumSegment, conumSpacing } from './codeCalloutGlyph.js';
+import { conumItemAnchorId } from '../../parse/codeCallouts/binding.js';
 
 /** What a fence asks of its listing, over `codeStyle`. */
 export interface CodeFenceSettings {
@@ -196,14 +198,46 @@ export function measureCodeLines(input: CodeLinesInput): MeasuredCode {
   const numberWidth = (faces: Faces): number => (fence.lineNumbers ? measureTextWidth(String(Math.max(Math.abs(fence.start), Math.abs(lastNumber))).replace(/\d/g, '0') + (fence.start < 0 ? '-' : ''), faces.normal) : 0);
   const gutterAt = (faces: Faces, sizePx: number): number => (fence.lineNumbers ? numberWidth(faces) + Math.max(0, dimensionToPx(cs.lineNumberGap, dpi, sizePx)) : 0);
 
+  // Code callouts (#2010): each marked line's glyphs, set after its code
+  // (`afterCode`) or in one column at the box's right edge (`column`),
+  // the room they take kept off the line's measure.
+  const co = cs.callouts;
+  const markers = co.show === 'markers' ? info.callouts?.markers ?? [] : [];
+  const calloutId = info.callouts?.id;
+  const glyphsAt = (sizePx: number): Map<number, VDTLineSegment[]> => {
+    const out = new Map<number, VDTLineSegment[]>();
+    for (const m of markers) {
+      const segs = out.get(m.line) ?? [];
+      for (const n of m.numbers) {
+        if (segs.length > 0) segs.push({ kind: 'text', text: '', width: conumSpacing(co, sizePx, dpi), inserted: true });
+        segs.push(conumSegment(co, co.glyph, n, cs.fontFamily, sizePx, dpi, cs.lineNumberColor.hex, calloutId ? `#${conumItemAnchorId(calloutId, n)}` : undefined));
+      }
+      out.set(m.line, segs);
+    }
+    return out;
+  };
+  const roomAt = (glyphs: Map<number, VDTLineSegment[]>, sizePx: number): { room: (k: number) => number; widest: number; gap: number } => {
+    const gap = Math.max(0, dimensionToPx(co.gap, dpi, sizePx));
+    let widest = 0;
+    for (const segs of glyphs.values()) widest = Math.max(widest, segs.reduce((w, g) => w + g.width, 0));
+    const room = (k: number): number => {
+      const segs = glyphs.get(k);
+      if (!segs) return 0;
+      return gap + (co.align === 'column' ? widest : segs.reduce((w, g) => w + g.width, 0));
+    };
+    return { room, widest, gap };
+  };
+
   // The size the listing is set at: its own, or for `shrink` the largest
   // (down to `minFontScale`) at which its widest line fits.
   let sizePx = input.fontSizePx;
   let faces = facesAt(cs, sizePx);
   let rows = runsAt(faces);
   let gutter = gutterAt(faces, sizePx);
-  const widest = Math.max(...rows.map(widthOf));
-  const tooWide = rows.filter((r) => gutter + widthOf(r) > input.measure + 0.01).length;
+  let glyphs = glyphsAt(sizePx);
+  let rooms = roomAt(glyphs, sizePx);
+  const widest = Math.max(...rows.map((r, k) => widthOf(r) + rooms.room(k)));
+  const tooWide = rows.filter((r, k) => gutter + widthOf(r) + rooms.room(k) > input.measure + 0.01).length;
   let scale = 1;
   if (tooWide > 0 && cs.overflow === 'shrink') {
     const fit = Math.max(cs.minFontScale, Math.min(1, input.measure / (gutter + widest)));
@@ -212,15 +246,19 @@ export function measureCodeLines(input: CodeLinesInput): MeasuredCode {
     faces = facesAt(cs, sizePx);
     rows = runsAt(faces);
     gutter = gutterAt(faces, sizePx);
+    glyphs = glyphsAt(sizePx);
+    rooms = roomAt(glyphs, sizePx);
   }
-  const measure = Math.max(1, input.measure - gutter);
+  const fullMeasure = Math.max(1, input.measure - gutter);
+  /** The measure of line `k`'s code: the box's, less its glyphs' room. */
+  const measureOf = (k: number): number => Math.max(1, fullMeasure - rooms.room(k));
   // What still does not fit wraps (`wrap`, and `shrink` past its floor) or
   // is cut (`clip`).
   const cut = cs.overflow === 'clip';
   const cell = measureTextWidth(' ', faces.normal);
   const marker = cs.wrapMarker;
   const markerWidth = marker ? measureTextWidth(marker, faces.normal) : 0;
-  const hang = Math.min(measure / 2, Math.max(cs.wrapIndent * cell, markerWidth > 0 ? markerWidth + cell / 2 : 0));
+  const hang = Math.min(fullMeasure / 2, Math.max(cs.wrapIndent * cell, markerWidth > 0 ? markerWidth + cell / 2 : 0));
 
   const baselineOffset = lineBaselineOffset(lineHeight, faces.normal);
   const lines: VDTLine[] = [];
@@ -240,8 +278,16 @@ export function measureCodeLines(input: CodeLinesInput): MeasuredCode {
       });
   const push = (segments: VDTLineSegment[], x: number, k: number, plainStart: number, plainEnd: number, flags: Omit<NonNullable<VDTLine['codeLine']>, 'line'>) => {
     const y = lines.length * lineHeight;
-    const width = segments.reduce((s, seg) => s + seg.width, 0);
     const text = segments.filter((s) => !s.inserted && !s.leader).map((s) => s.text).join('');
+    // The line's last part carries its callout glyphs.
+    const marks = !flags.wrapped ? glyphs.get(k) : undefined;
+    if (marks) {
+      const used = segments.reduce((s, seg) => s + seg.width, 0);
+      const at = co.align === 'column' ? fullMeasure - rooms.widest : used + rooms.gap;
+      segments = [...segments, { kind: 'text', text: '', width: Math.max(rooms.gap * 0.5, at - used), inserted: true }, ...marks];
+      flags = { ...flags, callouts: info.callouts!.markers.find((m) => m.line === k)!.numbers };
+    }
+    const width = segments.reduce((s, seg) => s + seg.width, 0);
     const map = block.sourceMap;
     const src = (p: number, end: boolean): number => {
       if (map.length === 0) return block.sourceStart + input.bodyOffset;
@@ -268,7 +314,7 @@ export function measureCodeLines(input: CodeLinesInput): MeasuredCode {
     // Set from the far side of a mirrored frame, as a left-to-right
     // quotation in a right-to-left book is: its span the measure.
     if (input.mirrored) {
-      line.measure = { x: 0, width: measure };
+      line.measure = { x: 0, width: fullMeasure };
       line.bbox.x = 0;
     }
     lines.push(line);
@@ -283,6 +329,7 @@ export function measureCodeLines(input: CodeLinesInput): MeasuredCode {
     const lineLength = info.lines[k]!.length;
     const lineStart = plainAt;
     plainAt += lineLength + 1;
+    const measure = measureOf(k);
     if (widthOf(runs) <= measure + 0.01) {
       push(runs.map((r) => segmentOf(r)), gutter, k, lineStart, lineStart + lineLength, flags);
       return;

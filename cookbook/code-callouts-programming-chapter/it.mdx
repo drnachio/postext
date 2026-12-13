@@ -1,0 +1,59 @@
+---
+title: "Richiami numerati in un capitolo di programmazione"
+summary: "Un capitolo Java i cui listati chiudono le righe chiave con un disco numerato, spiegato in un elenco sotto: {callouts} sul delimitatore, // <1> nel codice."
+plain: "Un capitolo di un libro di programmazione: dischi neri numerati alla fine di alcune righe di codice e, sotto, un elenco che spiega ogni numero. Copiando il codice, i numeri restano fuori."
+description: "Richiami nel codice con Postext: segni // <1> nei listati Java, simboli in una colonna, l'elenco delle spiegazioni dopo il blocco e rimandi :conum nel testo."
+question: "Come segno le righe di un listato con ① e le spiego in un elenco sotto, come nei libri di programmazione?"
+aliases: ["richiami nel codice", "elenco dei richiami", "conum", "segni numerati", "callout AsciiDoc", "listato Manning", "listato Java", "annotazioni del codice"]
+---
+
+## Che cosa comporrai
+
+Tre pagine di un libro di programmazione nello stile degli editori tecnici: un capitolo sui record di Java che si apre su pagina dispari, due listati su un fondo chiaro e, in ciascuno, una colonna di dischi neri numerati vicino al bordo destro. Sotto ogni listato un breve elenco spiega le righe segnate, ogni voce introdotta dallo stesso disco, e il testo cita una riga come «l'intestazione ①». I dischi non fanno parte del codice: chi copia il listato dal PDF o dall'edizione web ottiene Java che compila. I richiami numerati sono arrivati in Postext da una proposta di Carl Dea.
+
+## Preparazione
+
+### 1 · Segna le righe nel commento del codice stesso
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Ogni segno si scrive dove finisce la riga, dopo `//`, come li segnano i libri in AsciiDoc: il manoscritto resta leggibile e il listato compila così com'è. Il `{callouts}` del delimitatore li legge; l'elenco che segue il delimitatore di chiusura è l'elenco delle spiegazioni, e un identificatore sul delimitatore (`{#lst:point callouts}`) permette al testo di citare un segno con `:conum[2]`, o uno di un altro listato con `:conum[2]{of="lst:totals"}`.
+
+### 2 · Dai al listato un riquadro sobrio
+
+<Excerpt region="listing" />
+
+Il colore lo portano i dischi; il riquadro resta chiaro e senza filetto perché si leggano per primi. La riga del titolo usa il sans del testo nel colore d'accento, che lega il listato ai titoli del capitolo. Java non ha in Postext una colorazione propria, e non serve: i listati dei libri si stampano di solito a un solo inchiostro.
+
+### 3 · Tieni l'elenco stretto sotto il suo listato
+
+<Excerpt region="list" />
+
+L'elenco delle spiegazioni comincia alla riga dopo il riquadro e finisce mezza riga sopra il paragrafo seguente. `keepWithListing`, attivo per impostazione predefinita, non lascia mai che un listato chiuda una pagina con il suo elenco nella successiva: a pagina 73 il riquadro si divide perché le sue ultime due righe passino con la prima spiegazione.
+
+### 4 · Numera il capitolo e metti le testatine
+
+<Excerpt region="page" />
+
+Una pagina di 7⅜ × 9¼ pollici con una colonna di testo e margini speculari. L'apertura compone il numero del capitolo in grande nel colore d'accento e porta il folio al piede; le altre pagine riportano il titolo del libro e quello del capitolo.
+
+## Varianti
+
+### Metti i simboli subito dopo il codice
+
+Nei listati brevi ogni disco si legge bene subito dopo la sua riga:
+
+```diff
+-  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
++  align: 'afterCode', gap: em(1), // each glyph one em after its line's code
+```
+
+### Usa cerchi a contorno
+
+```diff
+-  glyph: 'circledFilled', background: col('ink'), // a black disc, a white number
++  glyph: 'circled', background: col('rust'), // a rust ring, a rust number
+```
+
+## Errori frequenti
+
+- Un paragrafo o un titolo tra il delimitatore di chiusura e l'elenco spezza il legame: l'elenco diventa un elenco qualunque e il listato avvisa che non ha spiegazioni.
+- I segni si leggono solo dopo il commento di riga del linguaggio o da soli in fondo alla riga. In un linguaggio che il motore non conosce, indica il commento con `calloutComment="REM"` sul delimitatore.

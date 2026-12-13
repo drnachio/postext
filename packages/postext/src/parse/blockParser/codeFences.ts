@@ -7,6 +7,8 @@ import { readCodeInfo, slotOf, indentedCodeCut } from '../blockParser.js';
 import { SCORE_LANGUAGES } from '../../music/types.js';
 import { DIAGRAM_FENCE_LANGUAGES, diagramFenceId } from '../diagramFence.js';
 import type { ParseState } from './parseState.js';
+import { readCodeCallouts, type CodeCalloutReading } from '../codeCallouts/markers.js';
+export { bindCodeCallouts } from '../codeCallouts/binding.js';
 
 /** What createCodeParsing takes from the pass. */
 export interface CodeParsingDeps {
@@ -22,11 +24,13 @@ export interface CodeParsingDeps {
   lineEndOffset: (k: number) => number;
   scopeSlot: (slot: BlockSlot | undefined) => BlockSlot | undefined;
   parse: ParseState;
+  /** How the book reads code callouts (#2010). */
+  codeCallouts?: CodeCalloutReading;
 }
 
 export function createCodeParsing(deps: CodeParsingDeps) {
   const {
-    scores, diagrams, diagramInputs, blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse
+    scores, diagrams, diagramInputs, blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse, codeCallouts
   } = deps;
   const diagramIds = new Map<string, number>();
   /**
@@ -130,7 +134,8 @@ export function createCodeParsing(deps: CodeParsingDeps) {
       const slot = scopeSlot(slotOf(info.attrs, open.info, srcStart + Math.max(0, infoAt)));
       if (slot) code.slot = slot;
     }
-    blocks.push(code);
+    // Its callout markers (#2010) come out of the code.
+    blocks.push(closed ? readCodeCallouts(code, codeCallouts) : code);
     if (!closed) {
       issues.push({
         kind: 'unclosedCodeBlock',

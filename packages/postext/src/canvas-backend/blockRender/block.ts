@@ -14,6 +14,7 @@ import { taskBoxTick } from '../../paint/taskBox.js';
 import { fontSizePxOf } from '../../measure/breakRules.js';
 import { saveContext, restoreContext, setLetterSpacing } from '../contextState.js';
 import { renderLine } from './lines.js';
+import { paintChip } from '../chip.js';
 import { paintLineQr } from '../lineQr.js';
 import type { BlockTextStyle } from './segments.js';
 
@@ -52,6 +53,13 @@ function renderTaskBox(ctx: CanvasRenderingContext2D, block: VDTBlock): void {
 function renderBullet(ctx: CanvasRenderingContext2D, block: VDTBlock): void {
   if (block.bulletBox) {
     renderTaskBox(ctx, block);
+    return;
+  }
+  // A code callout's glyph (#2010) on the item's first baseline.
+  if (block.bulletChip && block.bulletOffsetX !== undefined) {
+    const chip = block.bulletChip;
+    const first = block.lines[0];
+    if (first) paintChip(ctx, chip, block.bulletOffsetX, block.bulletBaselineY ?? first.baseline, () => chip.color ?? block.color);
     return;
   }
   if (!block.bulletText || !block.bulletFontString || block.bulletOffsetX === undefined) return;

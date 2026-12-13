@@ -28,6 +28,11 @@ export const CHIP_PLACEHOLDER = '\uE1A0';
  *  no box, no words and no width. */
 export const PLACE_CHIP_STYLE = '__postext-place';
 
+/** The style of a code callout's number set in the text (`:conum[2]`,
+ *  #2010): no chip style of the config; its box is the code callouts'
+ *  glyph. */
+export const CONUM_CHIP_STYLE = '__postext-conum';
+
 /** `text` without its chip placeholders, each with the space before it
  *  (a chip at the start takes the space after it): a heading's title as
  *  its contents entry, running heads and bookmarks read it (#1100). */
@@ -306,6 +311,9 @@ export interface ChipMeta {
   style?: string;
   /** A form field on the chip (`field="…"`, #1445). */
   field?: FormFieldSpec;
+  /** A code callout's number cited in the text (`:conum[2]{of="lst:id"}`,
+   *  #2010). */
+  conum?: { number: number; of?: string };
   /** Absolute source offset of the leading `:` of `:chip[…]`. */
   sourceStart: number;
   /** Absolute source offset just past the directive (`]` or its `{…}`). */
@@ -336,11 +344,18 @@ export function extractInlineChips(
   // it stops there too), and the search for an attributes' `}` resumes
   // where the last one stopped.
   let stop = -1;
-  for (let index = text.indexOf(':chip['); index >= 0; ) {
-    const from = index + 6;
+  // `:conum[2]` (#2010) is a chip of the code callouts' glyph.
+  const nextOpen = (from: number): number => {
+    const a = text.indexOf(':chip[', from);
+    const b = text.indexOf(':conum[', from);
+    return a < 0 ? b : b < 0 ? a : Math.min(a, b);
+  };
+  for (let index = nextOpen(0); index >= 0; ) {
+    const conum = text.startsWith(':conum[', index);
+    const from = index + (conum ? 7 : 6);
     const read = bracketTextEnd(text, from);
     if (!read.closed || read.at === from) {
-      index = text.indexOf(':chip[', Math.max(read.at, index + 1));
+      index = nextOpen(Math.max(read.at, index + 1));
       continue;
     }
     let end = read.at + 1;
@@ -356,20 +371,27 @@ export function extractInlineChips(
       }
     }
     const inner = text.slice(from, read.at).replace(/\\([\[\]])/g, '$1').replace(/\s+/g, ' ').trim();
+    // A callout number is a whole number.
+    if (conum && !/^\d{1,4}$/.test(inner)) {
+      index = nextOpen(end);
+      continue;
+    }
     const parsed = attrs !== undefined ? parseDirectiveAttrs(attrs) : undefined;
-    const style = parsed?.style?.trim();
-    const field = parsed ? formFieldFromAttrs(parsed) : undefined;
+    const style = conum ? CONUM_CHIP_STYLE : parsed?.style?.trim();
+    const field = parsed && !conum ? formFieldFromAttrs(parsed) : undefined;
+    const of = conum ? parsed?.of?.trim() : undefined;
     out += text.slice(last, index);
     chips.push({
       text: inner,
       ...(style ? { style } : {}),
       ...(field ? { field } : {}),
+      ...(conum ? { conum: { number: Number(inner), ...(of ? { of } : {}) } } : {}),
       sourceStart: fallbackStart + index,
       sourceEnd: fallbackStart + end,
     });
     out += CHIP_PLACEHOLDER;
     last = end;
-    index = text.indexOf(':chip[', end);
+    index = nextOpen(end);
   }
   out += text.slice(last);
   return { cleaned: out, chips };
@@ -387,6 +409,7 @@ export function injectChipSpans(spans: InlineSpan[], chips: ChipMeta[], inline?:
     chip: {
       ...(meta.style ? { style: meta.style } : {}),
       ...(meta.field ? { field: meta.field } : {}),
+      ...(meta.conum ? { conum: meta.conum } : {}),
       spans: parseInlineFormatting(protectDollarEscapes(meta.text), inline),
     },
   }));

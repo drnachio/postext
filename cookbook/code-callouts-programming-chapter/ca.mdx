@@ -1,0 +1,59 @@
+---
+title: "Crides numerades en un capítol de programació"
+summary: "Un capítol de Java on els llistats tanquen les línies clau amb un disc numerat que explica una llista a sota: {callouts} al delimitador, // <1> al codi."
+plain: "Un capítol d'un llibre de programació: discos negres numerats al final d'algunes línies de codi i, a sota, una llista que explica cada número. Si copies el codi, els números no hi van."
+description: "Crides de codi amb Postext: marques // <1> en llistats Java, signes en una columna, la llista explicativa després del delimitador i cites :conum al text."
+question: "Com marco línies d'un llistat amb ① i les explico en una llista a sota, com als llibres de programació?"
+aliases: ["crides de codi", "llista de crides", "conum", "marques numerades", "crides d'AsciiDoc", "llistat Manning", "llistat Java", "anotacions de codi"]
+---
+
+## Què compondràs
+
+Tres pàgines d'un llibre de programació amb l'estil de les editorials tècniques: un capítol sobre els records de Java que comença en pàgina senar, dos llistats sobre un fons clar i, en cadascun, una columna de discos negres numerats a prop de la vora dreta. Sota cada llistat, una llista breu explica les línies marcades, cada element encapçalat pel mateix disc, i el text cita una línia com «la capçalera ①». Els discos no formen part del codi: qui copiï el llistat del PDF o de l'edició web obté Java que compila. Les crides numerades van arribar a Postext per una proposta de Carl Dea.
+
+## Elaboració
+
+### 1 · Marca les línies al comentari del mateix codi
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. Cada marca s'escriu on acaba la línia, després de `//`, com les marquen els llibres en AsciiDoc, de manera que el manuscrit es continua llegint bé i el llistat compila tal com està escrit. El `{callouts}` del delimitador les llegeix; la llista que segueix el delimitador de tancament és la llista explicativa, i un identificador al delimitador (`{#lst:point callouts}`) permet que el text citi una marca amb `:conum[2]`, o una d'un altre llistat amb `:conum[2]{of="lst:totals"}`.
+
+### 2 · Dona al llistat una caixa discreta
+
+<Excerpt region="listing" />
+
+El color el posen els discos; la caixa queda clara i sense marc perquè es llegeixin primer. La fila del títol fa servir la sans del text en el color d'accent, cosa que lliga el llistat amb els títols del capítol. Java no té acoloriment propi a Postext, i no cal: els llistats dels llibres solen imprimir-se a una tinta.
+
+### 3 · Mantén la llista enganxada al seu llistat
+
+<Excerpt region="list" />
+
+La llista explicativa comença a la línia següent a la caixa i acaba mitja línia per sobre del paràgraf que ve després. `keepWithListing`, actiu per defecte, mai no deixa que un llistat tanqui una pàgina amb la seva llista a la següent: a la pàgina 73 la caixa es parteix perquè les dues últimes línies passin amb la primera explicació.
+
+### 4 · Numera el capítol i posa les capçaleres
+
+<Excerpt region="page" />
+
+Una pàgina de 7⅜ × 9¼ polzades amb una columna de text i marges simètrics. L'obertura compon el número de capítol gran en el color d'accent i baixa el foli al peu; les altres pàgines porten el títol del llibre i el del capítol.
+
+## Variants
+
+### Posa els signes just després del codi
+
+En llistats curts es llegeix bé cada disc just darrere la seva línia:
+
+```diff
+-  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
++  align: 'afterCode', gap: em(1), // each glyph one em after its line's code
+```
+
+### Fes servir cercles de contorn
+
+```diff
+-  glyph: 'circledFilled', background: col('ink'), // a black disc, a white number
++  glyph: 'circled', background: col('rust'), // a rust ring, a rust number
+```
+
+## Errors freqüents
+
+- Un paràgraf o un títol entre el delimitador de tancament i la llista trenca el vincle: la llista passa a ser una llista normal i el llistat avisa que no té explicacions.
+- Les marques només es llegeixen darrere el comentari de línia del llenguatge o soles al final de la línia. En un llenguatge que el motor no coneix, anomena el comentari amb `calloutComment="REM"` al delimitador.

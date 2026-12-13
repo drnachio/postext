@@ -227,6 +227,10 @@ export interface InlineSpan {
      *  own source map, relative so a cached measurement stays right where
      *  the same chip is written elsewhere. Absent when it cannot be read. */
     sourceOffsets?: number[];
+    /** A code callout's number cited in the text (`:conum[2]`, #2010): set
+     *  in the callouts' glyph, linked to the marker in the listing `of`
+     *  names (by the parse, the nearest listing before it with an id). */
+    conum?: { number: number; of?: string; lines?: number[]; start?: number };
   };
   /** Markdown links (`[text](url)`) inside this span, as ranges of its
    *  `text`. A link never splits a span — the spans are those of the text

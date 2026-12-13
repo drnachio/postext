@@ -7,6 +7,7 @@ import { joiningScriptIn } from '../measure/rtl/joining.js';
 import { cellsOf } from '../paint/wordPieces.js';
 import { sideMarkerHtml, lineMarksHtml, warichuHtml, rubyHtml, kuntenHtml } from './htmlAnnotations.js';
 import { leaderHtml, renderSwatchSegment, renderChip } from './lines.js';
+import { codeCalloutHtml } from './codeCallouts.js';
 import { type HtmlPaint, ownShaping } from './render.js';
 import { lineEndHtml, glossLinkRuns, wordSegmentsOf, pickSegmentColor, renderWordTextSegment, segmentHref, copyTextHtml, renderMathSegmentSvg, scoreSegmentSvg, renderRefRuns, refLinks, refKey, renderTextSegment, rubyRuns, struckHtml } from './segmentText.js';
 import { type TextDirection, dirAttr, pickSegmentFont, quoteFontString, ligaturesDecl, segmentBox, lineCjkDecl, segmentCjk, PLAIN_BOX } from './styles.js';
@@ -137,6 +138,13 @@ export function renderSegments(
     }
     if (seg.kind === 'swatch') {
       parts.push(renderSwatchSegment(seg.swatch, x, line.baseline - line.bbox.y, seg.width, block.color, paint, seg.rtl === true));
+      x += seg.width;
+      continue;
+    }
+    if (seg.chip && seg.codeCallout) {
+      // A code callout's marker (#2010): out of a selection, hidden from
+      // assistive technology, a link to its list item.
+      parts.push(codeCalloutHtml(seg, renderChip(seg.chip, x, line.baseline - line.bbox.y, quoteFontString(block.fontString), block.color, () => seg.chip!.color ?? block.color, rootDir)));
       x += seg.width;
       continue;
     }
@@ -297,6 +305,13 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
     }
     if (seg.kind === 'swatch') {
       parts.push(renderSwatchSegment(seg.swatch, x, line.baseline - line.bbox.y, seg.width, block.color, paint, seg.rtl === true));
+      x += seg.width;
+      continue;
+    }
+    if (seg.chip && seg.codeCallout) {
+      // A code callout's marker (#2010): out of a selection, hidden from
+      // assistive technology, a link to its list item.
+      parts.push(codeCalloutHtml(seg, renderChip(seg.chip, x, line.baseline - line.bbox.y, quoteFontString(block.fontString), block.color, () => seg.chip!.color ?? block.color, rootDir)));
       x += seg.width;
       continue;
     }

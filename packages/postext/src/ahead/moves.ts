@@ -91,7 +91,7 @@ function plain(block: VDTBlock): boolean {
 
 /** Whether the line at `index` of a plain block paints only itself. */
 function lineAlone(block: VDTBlock, index: number, line: VDTLine): boolean {
-  if (index === 0 && (block.bulletText !== undefined || block.prefixText !== undefined || block.separatorText !== undefined || block.bulletBox !== undefined || block.type === 'listItem')) return false;
+  if (index === 0 && (block.bulletText !== undefined || block.prefixText !== undefined || block.separatorText !== undefined || block.bulletBox !== undefined || block.bulletChip !== undefined || block.type === 'listItem')) return false;
   const h = line.bbox.height;
   // Marks that reach past the line by more than a line.
   if (line.markInk && (line.markInk.above > h || line.markInk.below > h)) return false;

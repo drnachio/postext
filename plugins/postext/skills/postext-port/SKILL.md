@@ -313,7 +313,10 @@ Postext Markdown is **not CommonMark**. These habits break a port:
   from `codeStyle.inline`. Never rebuild a listing as one paragraph per
   line with word joiners and no-break spaces, nor fake colours with bold
   and italic runs. A preset stamped below `configVersion` 9 reads fences as
-  Markdown: write 9.
+  Markdown: write 9. Numbered callouts (① at a line's end explained in a
+  list under the listing, postext ≥ 1.135): `// <1>` in the code,
+  `{callouts}` on the fence, an ordered list right after it; never a ①
+  character typed into the code (sources.md "Code callouts").
 
 Config traps:
 

@@ -122,6 +122,8 @@ export interface ListItemNode {
   /** A task item's drawn box (`VDTBlock.bulletBox`, #765), in place of a
    *  `marker`: whether it is ticked and its stroke over its side. */
   box?: { checked: boolean; stroke: number };
+  /** The marker is a code callout's number (#2010), set in its glyph. */
+  conum?: true;
   inl: InlineItem[];
   /** Nested lists. */
   children: Node[];
@@ -339,6 +341,8 @@ export interface CodeRun {
  *  turned over is joined again), its number and whether the fence
  *  highlights it. */
 export interface CodeLineNode {
+  /** The numbers of the code callouts the line ends with (#2010). */
+  conums?: number[];
   runs: CodeRun[];
   num?: string;
   highlight?: boolean;

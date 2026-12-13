@@ -1,0 +1,75 @@
+---
+title: "Des repères placés depuis la ligne d'ouverture"
+summary: "Un manuel d'exploitation explique ligne à ligne un JSON et un script de déploiement par des carrés numérotés : callouts=\"3,5,7-9\", rien dans le code."
+plain: "Trois pages d'un manuel de serveurs : un fichier de réglages et un script imprimés tels qu'ils tournent, avec de petits carrés orange numérotés à côté de certaines lignes et, sous chaque fichier, une liste qui explique chaque numéro."
+description: "Repères de code placés depuis la ligne d'ouverture dans Postext : marques sur des lignes choisies de listings JSON, bash et console, carrés, plages et :conum."
+question: "Comment marquer des lignes d'un fichier JSON ou d'un script sans rien écrire dans le code ?"
+aliases: ["attribut callouts", "repères par ligne", "repères dans du JSON", "repères dans un script", "conum", "carrés numérotés", "manuel d'exploitation", "runbook", "script de déploiement"]
+---
+
+## Ce que vous allez composer
+
+Trois pages du chapitre consacré au déploiement dans un manuel de serveurs, au format 170 × 240 mm. Le fichier de configuration du service, son script de déploiement et deux sessions de terminal sont dans des encadrés sombres, colorés comme un éditeur les colorerait, et un carré orange numéroté suit chaque ligne qui mérite une explication. Sous chaque encadré, une courte liste reprend les mêmes carrés, et le texte les cite : « le pool ③ ». Rien de tout cela n'est écrit dans le code. Le JSON n'a pas de commentaires et un script de déploiement se copie tel quel : c'est donc la ligne d'ouverture qui nomme les lignes, et les listings restent, octet pour octet, ce qui tourne sur le serveur.
+
+## Préparation
+
+### 1 · Nommez les lignes sur la ligne d'ouverture
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `callouts="3,5,6,10,11"` sur le bloc JSON pose cinq marques sur ces lignes, comptées depuis la première ligne du listing, lignes vides comprises ([Repères dans le code](/fr/docs/document-format#repères-dans-le-code)). Dans `deploy.sh`, `7-9` fait des trois lignes qui préparent une version une seule marque, dont le carré est sur la ligne 7. La liste numérotée qui suit chaque bloc explique ses marques dans l'ordre, et l'identifiant du bloc permet au texte d'en citer une : `:conum[3]{of="lst:deploy"}`.
+
+### 2 · Donnez aux listings un encadré sombre
+
+<Excerpt region="listing" />
+
+Un fond sombre fait des carrés orange l'élément le plus lumineux de la page, et le nom du fichier dans la couleur d'accent relie la ligne de titre à eux. `afterCode` place chaque carré un peu après sa ligne : les lignes du JSON sont de longueurs très diverses, et un carré à côté de `"pool": 8,` s'associe mieux à sa ligne qu'un carré au bord opposé.
+
+### 3 · Colorez le JSON et le shell
+
+<Excerpt region="paint" />
+
+Le langage du bloc (`json`, `bash`, `console`) choisit l'analyseur intégré, et `codeStyle.tokens` donne à chaque type sa couleur. Les clés du JSON sont des tokens `variable`, le même type que `$TARGET` dans le script : les deux s'impriment en bleu. Dans une session `console`, les lignes saisies sont en gras et ce qu'impriment les programmes est atténué, si bien qu'on voit d'un coup d'œil ce qu'il faut taper.
+
+### 4 · Gardez chaque liste sous son listing
+
+<Excerpt region="list" />
+
+La liste commence à la ligne qui suit l'encadré et se termine une demi-ligne au-dessus du paragraphe suivant. `keepWithListing` empêche une page de finir sur un listing dont les explications commencent à la page suivante. Des éléments courts aident : les cinq explications du JSON tiennent chacune sur une ligne, et toute la liste reste sur la page d'ouverture, sous son encadré.
+
+### 5 · Composez une page de manuel
+
+<Excerpt region="page" />
+
+Une page de 170 × 240 mm sur une colonne, avec des marges en miroir. La colonne de texte reçoit environ 70 caractères d'IBM Plex Mono à 8,2 pt plus un carré, assez pour la plus longue ligne de ces pages, la commande `systemctl show`.
+
+## Variantes
+
+### Étiquetez les éléments par numéros de ligne
+
+Une édition sans signes, un export en texte brut par exemple, peut étiqueter chaque élément par ses lignes. Le listing s'imprime propre et la liste indique « Ligne 3 », « Lignes 7–9 ».
+
+```diff
+ const callouts = {
++  show: 'lines', // no glyph in the code: each item starts with its line or lines
+   glyph: 'squareFilled', background: col('signal'), color: col('night'), // a dark number
+```
+
+### Expliquez un bloc avec une seule marque
+
+Une plage nomme toutes les lignes qu'un élément explique. Ici l'objet `database` entier, lignes 4 à 8, reçoit une marque, et l'objet `queue` une autre ; la liste compte alors trois éléments.
+
+~~~diff
+-```json {#lst:config callouts="3,5,6,10,11" title="/etc/relay/config.json"}
++```json {#lst:config callouts="3,4-8,9-12" title="/etc/relay/config.json"}
+~~~
+
+### Alignez les carrés en colonne
+
+```diff
+-  align: 'afterCode', gap: em(1.2), // each glyph a little after its line's code
++  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
+```
+
+## Erreurs fréquentes
+
+- Les numéros de ligne comptent toutes les lignes du listing, les vides aussi : la ligne 7 de `deploy.sh` est la commande `tar`, pas la cinquième commande.
+- La liste doit avoir autant d'éléments que le bloc a d'entrées. Un élément de trop, un élément manquant ou une ligne au-delà de la fin du listing sont signalés par un avertissement `codeCallout`.

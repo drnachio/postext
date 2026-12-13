@@ -1100,6 +1100,94 @@ registerCodeHighlighter('*', null); // remove the one registered for every langu
 
 La priorité va du plus spécifique au plus général : un surligneur dédié à un langage l’emporte sur le surligneur générique `'*'`, qui supplante lui-même l’analyseur intégré. Chaque segment renvoyé fournit soit un genre `token` (coloré via `tokens`), soit une `color` directe (hexadécimal CSS). Si un surligneur renvoie `undefined`, lève une exception ou produit des segments dont la concaténation ne reconstitue pas exactement les lignes d’origine, le moteur l’ignore sans erreur. Enregistrez vos surligneurs avant de lancer la mise en page — et si votre hôte exécute celle-ci dans un web worker (comme le Sandbox), enregistrez-les à l’intérieur du worker.
 
+### Repères dans le code
+
+`codeStyle.callouts` règle l’aspect des marques numérotées d’un listing et leur emplacement (les marques elles-mêmes sont décrites dans [Format du document › Repères dans le code](/fr/docs/document-format#repères-dans-le-code)). Un bloc lit ses marques quand il porte l’attribut `callouts` ; `enabled: true` les lit dans tous les listings du livre, ce qui convient à un livre repris d’AsciiDoc, où chaque listing en porte.
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Propriété</th>
+      <th>Par défaut</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td>Lit les marques dans tous les listings, pas seulement dans les blocs qui portent <code>callouts</code>. Un bloc avec <code>callouts=false</code> n’en lit toujours aucune.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td><code>'markers'</code> compose les signes dans le code et dans la liste. <code>'lines'</code> ne compose aucun signe et étiquette chaque élément de la liste avec sa ligne (<em>Ligne 3</em>, <em>Lignes 4–7</em>), pour une édition qui n’a pas la place des signes. Un <code>:conum[3]</code> dans le texte se lit alors <em>ligne 3</em>. <code>'none'</code> supprime à la fois les signes et leur liste.</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>Le signe placé dans le code : <code>'circled'</code>, <code>'circledFilled'</code>, <code>'square'</code>, <code>'squareFilled'</code>, <code>'parenthesised'</code> <code>(1)</code>, <code>'bracketed'</code> <code>[1]</code> ou <code>'plain'</code>. Le signe est dessiné, et non pris dans une police : les numéros au-delà de 20 ont le même aspect que les autres.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>Le fond d’un signe plein et le contour d’un signe évidé ; dans les signes entre crochets et sans ornement, la couleur du numéro.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>automatique</td>
+      <td>La couleur du numéro. Non définie : blanc sur un signe plein, <code>background</code> sinon.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>police du code, <code>0.75em</code>, <code>700</code></td>
+      <td>La police, le corps (en em du corps du code) et la graisse des numéros.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td><code>'column'</code> aligne les signes d’un listing sur une même abscisse près du bord droit de l’encadré, comme dans les livres. <code>'afterCode'</code> place chaque signe juste après le code de sa ligne.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>L’espace minimal entre le code d’une ligne et son signe. Une ligne trop longue pour son signe passe à la ligne avant le signe plutôt que dessous.</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>Supprime le commentaire qui ne contenait que la marque (<code>// &lt;1&gt;</code> ne laisse rien). L’attribut de bloc <code>stripComment=false</code> le garde pour un listing donné.</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>Le signe que prend chaque élément de la liste d’explications à la place de son numéro.</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>Un listing ne termine pas une colonne ou une page en laissant les premières lignes de sa liste pour la suivante.</td>
+    </tr>
+  </tbody>
+</table>
+
+Dans un PDF balisé, le signe est un artefact ; dans le HTML et l’EPUB, il est masqué aux technologies d’assistance : le code copié sort propre et l’élément de la liste se lit avec son numéro. Un EPUB recomposable place les signes en CSS après chaque ligne, et un système de lecture privé de la feuille de style les affiche sous la forme `(1)`. L’export Word écrit `(1)` en fin de ligne, marqué comme texte généré, si bien qu’un document modifié n’en ramène aucun dans le Markdown. Depuis postext 1.135.
+
 ### Code en ligne
 
 Régler `codeStyle.inline` compose les passages entre accents graves dans une police à chasse fixe, accompagnés au choix d’un fond ou d’un contour discret à la manière d’une pastille. Contrairement aux pastilles, le code en ligne peut passer à la ligne sur une espace ou après un trait d’union reliant une lettre ou un chiffre à une lettre — le cadre se coupe alors proprement sans ajout de marque. Ses espaces gardent la chasse naturelle de la police de code et ne s’étirent jamais lors de la justification. Sans `codeStyle.inline`, le code en ligne conserve la police du texte courant.

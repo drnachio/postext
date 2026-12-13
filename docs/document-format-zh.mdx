@@ -235,6 +235,70 @@ echo "done: $(date)"
 
 代码块的字体、边框、制表符宽度、超宽行折行方式、行号外观及语法高亮配色，均由 `codeStyle` 统一控制，详见[配置 › 代码清单](/zh/docs/configuration-styles#代码清单)。行内代码（`` `x` ``）默认沿用正文字体，除非 `codeStyle.inline` 另有指定。为保证向后兼容，在 postext 1.23 之前保存的旧书若正文里含有围栏符号，仍沿用当时按普通 Markdown 读取的行为（`codeStyle.blocks: false`）。自 postext 1.23 起支持完整代码块。
 
+### 代码标注
+
+代码标注用一个带编号的标记指向清单中的某一行，并在清单后面的列表里加以说明，Manning、O'Reilly、Pragmatic 等出版社的编程书和 AsciiDoc 手册都是这样做的。标记写在行尾、该语言自己的注释里，并给围栏加上 `callouts` 属性：
+
+~~~markdown
+```java {#lst:point callouts title="Point.java"}
+public record Point(int x, int y) {   // <1>
+  public Point {
+    if (x < 0) throw new IllegalArgumentException(); // <2>
+  }
+}
+```
+
+1. 头部声明各个组件；字段和访问方法由编译器生成。
+2. 紧凑构造器检查取值，不必重复参数。
+~~~
+
+每个标记都会变成所在行末尾的一个符号（默认是带编号的实心圆），紧跟在清单后面的有序列表则成为它的说明列表：每一项用自己编号对应的符号代替 `1.`。标记不属于代码。读者从 HTML、PDF 或 EPUB 中复制清单，得到的是不带 `// <1>` 的 `public record Point(int x, int y) {`；屏幕阅读器会跳过符号，读出列表中该项的编号。
+
+<table>
+  <thead>
+    <tr>
+      <th>标记</th>
+      <th>适用场合</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>// &lt;1&gt;</code>, <code># &lt;1&gt;</code>, <code>-- &lt;1&gt;</code>, <code>; &lt;1&gt;</code></td>
+      <td>写在围栏所声明语言的行注释之后（AsciiDoc 的写法）。只含标记的注释会随标记一起删去。</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt;</code></td>
+      <td>单独写在行尾，用于没有行注释的语言或纯文本清单。</td>
+    </tr>
+    <tr>
+      <td><code>&lt;!--1--&gt;</code>, <code>/* &lt;1&gt; */</code></td>
+      <td>写在块注释里：HTML、XML 和 CSS。</td>
+    </tr>
+    <tr>
+      <td><code>&lt;.&gt;</code></td>
+      <td>自动编号，按顺序为 1、2、3，插入一行时无需重新编号。</td>
+    </tr>
+    <tr>
+      <td><code>// (1)</code>, <code># (1)!</code></td>
+      <td>MkDocs Material 的写法，只在注释之后识别，因此代码里的<code>(1)</code>仍是代码。</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt; &lt;2&gt;</code></td>
+      <td>一行里有多个标记，各由自己的列表项说明。</td>
+    </tr>
+    <tr>
+      <td><code>\&lt;1&gt;</code></td>
+      <td>转义的标记：清单按原样显示<code>&lt;1&gt;</code>。仅限行尾。</td>
+    </tr>
+  </tbody>
+</table>
+
+如果代码必须与运行时完全一致（JSON 文件没有注释，shell 脚本会被原样复制），可以改在围栏上指定标记的位置：`callouts="2,5,9-11"` 把标记 1 放在第 2 行，标记 2 放在第 5 行，标记 3 放在第 9 行（区间表示该项说明的几行，符号排在其中第一行）。行从清单的第一行起算，与 `highlight` 相同。`calloutComment="REM"` 指定一种引擎不认识的、属于该语言的注释写法；`stripComment=false` 则在取走标记后把注释留在清单里。带 `callouts=false` 的围栏不读取任何标记，即使 `codeStyle.callouts.enabled` 为全书开启了标注。
+
+围栏带有标识符时（`{#lst:point callouts}`），每个标记同时也是一个锚点，正文可以指向它：`:conum[2]` 在正文中排出上一个清单里标记 2 的符号，并链接到对应的行；`:conum[2]{of="lst:point"}` 则指明是哪个清单。在 HTML 和不带标签的 PDF 中，代码里的每个符号都链接到列表中对应的项。`:ref{id="lst:point-2"}` 像指向其他锚点一样指向这一行（参见[交叉引用与锚点](/zh/docs/document-format-notes-references#交叉引用与锚点)）。
+
+出现以下情况时，构建会给出警告（`codeCallout`）：某个标记在列表中没有对应的项，某一项没有说明任何标记，带标记的清单后面没有列表，或 `callouts="…"` 指定的行超出了清单末尾。符号的样式、位置，以及在不排符号的输出里是否改在列表中显示“第 3 行”这样的标签，都在 [`codeStyle.callouts`](/zh/docs/configuration-styles#代码标注) 中设置。自 postext 1.135 起支持。
+
 ## 来自其他工具的 Markdown
 
 GitHub 的 README、语言模型的回答、Pandoc 书稿或从编辑器导出的笔记，常带有四种写法与 Postext 自身语法不同的结构：管道表格、图片、分隔线（`---`）和引用式链接。自 postext 1.119 起，引擎按 GitHub Flavored Markdown 的写法读取它们（`markdown.compat: 'gfm'`，即默认值），并分别转换为 Postext 已有的结构：表格资源、图片资源、分节符和普通链接。这类文本可以直接粘贴进章节排版，无须改写。

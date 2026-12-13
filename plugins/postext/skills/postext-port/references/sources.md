@@ -480,6 +480,26 @@ the bundle).
 - Pandoc-only syntax (grid tables, `::: {.class}` divs, `@fig:x` crossref)
   is not read: convert it by hand (`:::callout`, `:ref{id="x"}`).
 
+## Code callouts from other formats
+
+Every convention maps to markers in the code plus an ordered list after the
+listing (document-format.md §3.4):
+
+| Source | Write |
+|---|---|
+| AsciiDoc `<1>` / `// <1>` / `<.>` and the `<1> text` list after the block | keep the markers; turn the list into `1. text`, `2. text` (renumber `<.>` items in order) |
+| AsciiDoc `<!--1-->` in XML/HTML listings | keep as is |
+| DocBook `<co xml:id="…"/>` in `<programlisting>` + `<calloutlist>` | `// <n>` (the language's comment) at the `co`'s line; each `<callout arearefs>` → item n; `<areaspec>`/`<area coords="3">` → `callouts="3,…"` on the fence |
+| Quarto `# <1>` with `code-annotations` | keep; the numbered list after the cell is the list |
+| MkDocs Material `# (1)!` + list | keep (read after a comment) |
+| O'Reilly HTMLBook `<b class="calloutnumber">`, Manning ❶ glyphs in a PDF | the glyph's line gets `// <n>`; the explanations become the list |
+| Word or PDF with ①–⑳ characters at line ends | strip the character, write `<n>` in the comment; never leave ① in the code (it would be copied) |
+| `// (1)` comments a text refers to ("see (1)") | `// <1>` and `:conum[1]` in the text |
+
+Listings with markers on every fence: `codeStyle.callouts.enabled: true`
+instead of `{callouts}` on each. Check `codeCallout` warnings: each says
+which marker has no item, or which item has no marker.
+
 ## Plain text / e-books (Gutenberg)
 
 - Slice sections with a heading regex. Skip the book's own contents list; it

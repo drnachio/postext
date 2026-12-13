@@ -1,0 +1,36 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 252,
+  "status": "draft",
+  "chapter": "boxes",
+  "order": 71,
+  "level": 2,
+  "genres": ["manual"],
+  "outputs": ["canvas"],
+  "features": {
+    "primary": ["code-callouts", "code-listings"],
+    "also": ["numbered-lists", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "mirrored-margins", "color-palette", "paragraph-styles"]
+  },
+  "answers": ["Q286"],
+  "gotchas": [],
+  "explainsWarnings": ["codeCallout"],
+  "related": ["code-listings-and-keycaps", "technical-book-crossref-chapters"],
+  "engine": { "postext": "1.135.0" },
+  "kit": ["core", "fonts", "viewer"],
+  "sample": { "locales": ["en", "es"] },
+  "capture": { "hero": [2, 3], "card": "page" },
+  "credits": {
+    "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
+    "text": [],
+    "images": [],
+    "fonts": [
+      { "family": "Literata", "license": "OFL-1.1" },
+      { "family": "Source Sans 3", "license": "OFL-1.1" },
+      { "family": "JetBrains Mono", "license": "OFL-1.1" }
+    ]
+  },
+  "license": { "code": "MIT", "content": "CC-BY-4.0" },
+  "created": "2026-12-13",
+  "updated": "2026-12-13"
+}

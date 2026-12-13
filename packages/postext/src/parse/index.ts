@@ -14,6 +14,8 @@ export type {
   UnclosedContainerIssue,
   UnclosedCodeBlockIssue,
   CodeBlockInfo,
+  CodeCallout,
+  CodeCalloutItem,
   ParseOptions,
   MathMeta,
   InlineSpan,

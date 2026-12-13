@@ -182,6 +182,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsUnknownMarkStyleTitle;
     case 'duplicateAnchor':
       return labels.warningsDuplicateAnchorTitle;
+    case 'codeCallout':
+      return labels.warningsCodeCalloutTitle;
     case 'unknownCitationKey':
       return labels.warningsUnknownCitationKeyTitle;
     case 'citationsUnavailable':

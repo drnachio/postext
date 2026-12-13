@@ -10,7 +10,7 @@ import { type PageCtx, counterFlipPx, colorFromHex, alphaStateOp, alphaOf, compr
 import { paintChip } from '../chip.js';
 import { renderScoreSegment } from '../scoreRender.js';
 import { pickSegmentFont, pickSegmentColor } from '../../text/fontHelpers.js';
-import { LinkRegistry, RefRun, UriRuns, refTarget } from '../../structure/links.js';
+import { LinkRegistry, RefRun, UriRuns, refTarget, addHrefAnnotation } from '../../structure/links.js';
 import { GlossTags } from '../../structure/glossTags.js';
 import { type StructElem, tagContent, tagArtifact } from '../../structure/tagging.js';
 import { paintRuby, paintKunten, paintWarichu, paintSideMarker } from '../../text/annotations.js';
@@ -314,6 +314,21 @@ export function renderSegments(
     }
     if (seg.kind === 'swatch') {
       paintSwatchSegmentPdf(ctx, seg, x, baseline, blockColor, fontCache, blockFont, elem);
+      x += seg.width;
+      continue;
+    }
+    if (seg.chip && seg.codeCallout) {
+      // A code callout's marker (#2010): an artifact, so the code extracts
+      // and copies without it; its list item reads its number. An untagged
+      // PDF links it to the item (a tagged one may hold no annotation
+      // outside its structure).
+      uris.other();
+      tagArtifact(ctx, { type: 'Layout' });
+      const chip = seg.chip;
+      paintChip(ctx, chip, x, baseline, fontCache, blockFont, blockSize, undefined, () => colorFromHex(chip.color ?? block.color, ctx.colorSpace));
+      if (!elem && linkRegistry && seg.codeCallout.href) {
+        addHrefAnnotation(ctx, { x: x + chip.marginLeft, y: baseline - chip.ascent, width: chip.boxWidth, height: chip.ascent + chip.descent }, seg.codeCallout.href, linkRegistry);
+      }
       x += seg.width;
       continue;
     }

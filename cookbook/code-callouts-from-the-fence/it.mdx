@@ -1,0 +1,75 @@
+---
+title: "Richiami posti dal delimitatore"
+summary: "Un manuale operativo spiega riga per riga un file JSON e uno script di deploy con quadrati numerati: callouts=\"3,5,7-9\" sul delimitatore, nulla nel codice."
+plain: "Tre pagine di un manuale per server: un file di impostazioni e uno script stampati così come girano, con piccoli quadrati arancioni numerati accanto ad alcune righe e, sotto ogni file, un elenco che spiega ogni numero."
+description: "Richiami nel codice posti dal delimitatore in Postext: segni su righe scelte di listati JSON, bash e console, quadrati, intervalli e citazioni :conum."
+question: "Come segno righe di un file JSON o di uno script senza scrivere nulla nel codice?"
+aliases: ["attributo callouts", "richiami per riga", "richiami in JSON", "richiami in uno script", "conum", "quadrati numerati", "manuale operativo", "runbook", "script di deploy"]
+---
+
+## Che cosa comporrai
+
+Tre pagine del capitolo sul deploy di un manuale per server, in formato 170 × 240 mm. Il file di configurazione del servizio, il suo script di deploy e due sessioni di terminale stanno in riquadri scuri, colorati come li colorerebbe un editor, e un quadrato arancione con un numero segue ogni riga che merita una spiegazione. Sotto ogni riquadro un breve elenco riprende gli stessi quadrati, e il testo li cita: «il pool ③». Niente di tutto questo è scritto nel codice. Il JSON non ha commenti e uno script di deploy si copia così com'è, perciò è il delimitatore a nominare le righe, e i listati restano, byte per byte, ciò che gira sul server.
+
+## Preparazione
+
+### 1 · Nomina le righe sul delimitatore
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `callouts="3,5,6,10,11"` sul delimitatore del JSON mette cinque segni su quelle righe, contate dalla prima del listato, righe vuote comprese ([Richiami nel codice](/it/docs/document-format#richiami-nel-codice)). In `deploy.sh`, `7-9` fa delle tre righe che preparano una versione un solo segno, con il quadrato sulla riga 7. L'elenco numerato che segue ogni delimitatore spiega i suoi segni in ordine, e l'identificatore del delimitatore permette al testo di citarne uno: `:conum[3]{of="lst:deploy"}`.
+
+### 2 · Dai ai listati un riquadro scuro
+
+<Excerpt region="listing" />
+
+Un fondo scuro rende i quadrati arancioni la cosa più luminosa della pagina, e il nome del file nel colore d'accento lega la riga del titolo a loro. `afterCode` mette ogni quadrato poco dopo la sua riga: le righe del JSON hanno lunghezze molto diverse, e un quadrato accanto a `"pool": 8,` si associa meglio alla sua riga di uno sul bordo opposto.
+
+### 3 · Colora il JSON e la shell
+
+<Excerpt region="paint" />
+
+La lingua del delimitatore (`json`, `bash`, `console`) sceglie il tokenizzatore integrato, e `codeStyle.tokens` dà a ogni tipo il suo colore. Le chiavi del JSON sono token `variable`, lo stesso tipo di `$TARGET` nello script, quindi entrambe escono in blu. In una sessione `console` le righe digitate sono in grassetto e ciò che stampano i programmi è attenuato, così si vede subito che cosa va scritto.
+
+### 4 · Tieni ogni elenco sotto il suo listato
+
+<Excerpt region="list" />
+
+L'elenco comincia alla riga dopo il riquadro e finisce mezza riga sopra il paragrafo seguente. `keepWithListing` impedisce che una pagina finisca con un listato le cui spiegazioni iniziano nella successiva. Le voci brevi aiutano: le cinque spiegazioni del JSON stanno su una riga ciascuna, e l'intero elenco resta sulla pagina d'apertura, sotto il suo riquadro.
+
+### 5 · Componi una pagina da manuale
+
+<Excerpt region="page" />
+
+Una pagina di 170 × 240 mm a una colonna, con margini speculari. La colonna di testo contiene circa 70 caratteri di IBM Plex Mono a 8,2 pt più un quadrato, abbastanza per la riga più lunga di queste pagine, il comando `systemctl show`.
+
+## Varianti
+
+### Etichetta le voci con i numeri di riga
+
+Un'edizione senza simboli, per esempio un'esportazione in testo semplice, può etichettare ogni voce con le sue righe. Il listato si stampa pulito e l'elenco dice «Riga 3», «Righe 7–9».
+
+```diff
+ const callouts = {
++  show: 'lines', // no glyph in the code: each item starts with its line or lines
+   glyph: 'squareFilled', background: col('signal'), color: col('night'), // a dark number
+```
+
+### Spiega un blocco con un solo segno
+
+Un intervallo nomina tutte le righe che una voce spiega. Qui l'intero oggetto `database`, dalla riga 4 alla 8, riceve un segno e l'oggetto `queue` un altro; l'elenco ha allora tre voci.
+
+~~~diff
+-```json {#lst:config callouts="3,5,6,10,11" title="/etc/relay/config.json"}
++```json {#lst:config callouts="3,4-8,9-12" title="/etc/relay/config.json"}
+~~~
+
+### Allinea i quadrati in colonna
+
+```diff
+-  align: 'afterCode', gap: em(1.2), // each glyph a little after its line's code
++  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
+```
+
+## Errori frequenti
+
+- I numeri di riga contano tutte le righe del listato, anche quelle vuote: la riga 7 di `deploy.sh` è il comando `tar`, non il quinto comando.
+- L'elenco deve avere tante voci quante sono le voci del delimitatore. Una voce in più, una in meno o una riga oltre la fine del listato vengono segnalate con un avviso `codeCallout`.

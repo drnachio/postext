@@ -1098,6 +1098,94 @@ registerCodeHighlighter('*', null); // 移除注册给所有语言的通配高�
 
 匹配优先级从专指到通用：针对特定语言注册的高亮器优先于通配符 `'*'` 高亮器，后者又优先于内置分词器。返回的每个片段可指定 `token` 类别（由 `tokens` 配色），也可以直接给出 CSS 十六进制 `color`。若高亮器返回 `undefined`、抛出异常，或者各片段拼不回原始代码行，引擎会自动跳过它并安全降级。请务必在执行排版前完成注册；如果宿主在 Web Worker 中运行排版（Sandbox 正是如此），记得要在 worker 内部注册。
 
+### 代码标注
+
+`codeStyle.callouts` 设置清单中编号标记的样式和位置（标记本身的写法见[文档格式 › 代码标注](/zh/docs/document-format#代码标注)）。围栏写了 `callouts` 时才读取其中的标记；`enabled: true` 则在全书所有清单中读取，适合从 AsciiDoc 移植、每段清单都带标记的书。
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>默认值</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td>在所有清单中读取标记，而不只是写了<code>callouts</code>的围栏。带<code>callouts=false</code>的围栏仍然一个也不读。</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td><code>'markers'</code>在代码和列表中排出符号。<code>'lines'</code>不排符号，而在每个列表项前标出它对应的行（<em>第 3 行</em>、<em>第 4–7 行</em>），用于排不下符号的版本。此时正文中的<code>:conum[3]</code>显示为<em>第 3 行</em>。<code>'none'</code>把符号和说明列表都去掉。</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>代码中的符号：<code>'circled'</code>、<code>'circledFilled'</code>、<code>'square'</code>、<code>'squareFilled'</code>、<code>'parenthesised'</code> <code>(1)</code>、<code>'bracketed'</code> <code>[1]</code>或<code>'plain'</code>。符号是绘制出来的，不取自字体，所以 20 以上的编号与其他编号外观一致。</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>实心符号的填充色和空心符号的轮廓色；在方括号符号和无装饰符号中则是编号的颜色。</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>自动</td>
+      <td>编号的颜色。未设置时：实心符号上为白色，其余情况为<code>background</code>。</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>代码字体，<code>0.75em</code>，<code>700</code></td>
+      <td>编号的字体、字号（以代码字号的 em 为单位）和字重。</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td><code>'column'</code>把一段清单的符号排在靠近框右边缘的同一横向位置，书里通常这样排。<code>'afterCode'</code>把每个符号紧接在该行代码之后。</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>一行代码与其符号之间的最小间距。行太长、放不下符号时，在符号之前折行，而不是让符号落到下面。</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>去掉只含标记的注释（<code>// &lt;1&gt;</code>不留任何内容）。围栏属性<code>stripComment=false</code>可在单段清单中保留注释。</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>说明列表中每一项用来代替编号的符号。</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>清单不会在栏末或页末结束、却把列表的开头几行留到下一栏或下一页。</td>
+    </tr>
+  </tbody>
+</table>
+
+在带标签的 PDF 中，符号是伪迹（artifact）；在 HTML 和 EPUB 中，符号对辅助技术隐藏：复制出的代码是干净的，列表项读出自己的编号。流式版式 EPUB 用 CSS 把符号排在每行之后，不加载样式表的阅读系统会把它们显示为 `(1)`。Word 导出在行尾写入 `(1)` 并标记为自动生成，因此编辑过的文档不会把它们带回 Markdown。自 postext 1.135 起支持。
+
 ### 行内代码
 
 配置了 `codeStyle.inline` 后，反引号包裹的行内代码就会改用等宽代码字体排版，并可像行内标签那样加上柔和的底色框。与行内标签不同，行内代码遇到内部空格，或在“字母/数字 + 连字符 + 字母”的连字符后可以自然换行——色框在断开处干脆地一分为二，不添加任何多余符号。代码内部的空格始终保留代码字体的宽度，即使段落两端对齐也不会被拉宽。若省略 `codeStyle.inline`，行内代码将沿用周围正文的字体。

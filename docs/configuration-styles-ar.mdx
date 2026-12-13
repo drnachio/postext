@@ -1095,6 +1095,94 @@ registerCodeHighlighter('*', null); // remove the one registered for every langu
 
 يُقدَّم الملوّن المسجَّل للغةٍ بعينها على الملوّن العام المسجَّل لـ`'*'`، ويُقدَّم هذا بدوره على المُقطِّع المدمج. يحدّد كل مقطع (run) فئة رمزه عبر `token` (ليُلوَّن وفق `tokens`) أو لونًا مباشرًا عبر `color` (قيمة CSS سداسية عشرية). ويتجاوز المحرّك تلقائيًا أي ملوّن يعيد `undefined`، أو يرمي استثناءً، أو يرجع أسطرًا لا يُطابق مجموعها أسطر القائمة الأصلية. ولأن التنضيد يقرأ هذا السجل لحظة الإخراج، احرص على تسجيل الملوّن قبل بدء البناء — وداخل عامل الخلفية (Web Worker) نفسه إذا كنت تُخرج فيه، كما يفعل Sandbox.
 
+### إشارات الشيفرة المرقمة
+
+يحدد `codeStyle.callouts` مظهر العلامات المرقمة في كتلة الشيفرة وموضعها (أما العلامات نفسها فانظرها في [صيغة المستند › إشارات الشيفرة المرقمة](/ar/docs/document-format#إشارات-الشيفرة-المرقمة)). تقرأ الكتلة علاماتها حين تذكر `callouts`، ويقرؤها `enabled: true` في كل كتل الشيفرة في الكتاب، وهذا يناسب كتابًا منقولًا من AsciiDoc تحمل كل كتلة فيه علامات.
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>الخاصية</th>
+      <th>القيمة الافتراضية</th>
+      <th>الوصف</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td>يقرأ العلامات في كل الكتل، لا في الكتل التي تذكر <code>callouts</code> وحدها. وتظل الكتلة التي تحمل <code>callouts=false</code> لا تقرأ شيئًا.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td>تُنضّد <code>'markers'</code> الرموز في الشيفرة وفي القائمة. ولا تُنضّد <code>'lines'</code> أي رمز، بل تسمّي كل بند في القائمة بسطره (<em>السطر 3</em>، <em>الأسطر 4–7</em>)، لطبعة لا تتسع للرموز. ويُقرأ <code>:conum[3]</code> في النص عندئذٍ <em>السطر 3</em>. وتحذف <code>'none'</code> الرموز وقائمتها معًا.</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>الرمز في الشيفرة: <code>'circled'</code> أو <code>'circledFilled'</code> أو <code>'square'</code> أو <code>'squareFilled'</code> أو <code>'parenthesised'</code> <code>(1)</code> أو <code>'bracketed'</code> <code>[1]</code> أو <code>'plain'</code>. ويُرسم الرمز رسمًا ولا يؤخذ من خط، فتبدو الأرقام بعد 20 مثل سائرها.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>تعبئة الرمز المصمت وحدّ الرمز المفرغ؛ ولون الرقم في الرمز ذي القوسين المعقوفين والرمز المجرد.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>تلقائي</td>
+      <td>لون الرقم. إن لم يُحدَّد: أبيض على الرمز المصمت، و<code>background</code> في غيره.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>خط الشيفرة، <code>0.75em</code>، <code>700</code></td>
+      <td>خط الأرقام وحجمها (بوحدة em من حجم الشيفرة) وثقلها.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td>تضع <code>'column'</code> رموز الكتلة على موضع أفقي واحد قرب الحافة اليمنى للإطار، كما تفعل الكتب. وتضع <code>'afterCode'</code> كل رمز بعد شيفرة سطره مباشرة.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>أقل مسافة بين شيفرة السطر ورمزه. والسطر الأطول من أن يتسع لرمزه ينكسر قبل الرمز بدلًا من أن يمر تحته.</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>يحذف التعليق الذي لم يحوِ غير العلامة (لا يترك <code>// &lt;1&gt;</code> شيئًا). وتُبقيه سمة الكتلة <code>stripComment=false</code> في كتلة بعينها.</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>الرمز الذي يحمله كل بند في قائمة الشرح بدلًا من رقمه.</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>لا تُنهي الكتلة عمودًا أو صفحة تاركةً الأسطر الأولى من قائمتها للتالي.</td>
+    </tr>
+  </tbody>
+</table>
+
+الرمز في ملف PDF الموسوم عنصر زخرفي (artifact)، وهو مخفي عن التقنيات المساعدة في HTML وEPUB: تخرج الشيفرة المنسوخة نظيفة، ويُقرأ بند القائمة برقمه. ويضع EPUB المتدفق الرموز بعد كل سطر عبر CSS، ويعرضها نظام القراءة الذي لا يطبّق ورقة الأنماط على هيئة `(1)`. ويكتب التصدير إلى Word `(1)` في آخر السطر موسومًا بأنه مولَّد، فلا يعيد المستند المحرَّر أيًّا منها إلى Markdown. منذ postext 1.135.
+
 ### الشيفرة داخل السطر
 
 ينضّد الخيار `codeStyle.inline` النص المحصور بين علامتَي اقتباس مائلتَين بخط الشيفرة، داخل إطارٍ شبيه بإطار الشارة. ويُسمح بانكسار السطر عند مسافةٍ داخل الشيفرة، أو بعد واصلةٍ تقع بين حرف أو رقم وحرف، فينقسم الإطار عند موضع الكسر دون إضافة أي علامة. وتحتفظ المسافات داخل الشيفرة بعرضها الثابت ولا تتمدّد مع ضبط السطر. أمّا عند ترك هذا الخيار غير مضبوط، فتظل الشيفرة داخل السطر بخط النص المحيط.

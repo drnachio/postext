@@ -34,6 +34,7 @@ const CODE_BOX_STYLE = '__postext-code';
 const FLOW_COLUMNS_STYLES: ReadonlySet<string> = new Set(['__postext-flow-columns', '__postext-flow-columns-page']);
 import type { BookModel, Loc } from './walk.js';
 import { cellImageXhtml, croppedImg, croppedVideo, figureScoreXhtml, scoreSystemSvg } from './figures.js';
+import { conumSpans } from './conums.js';
 
 /** What a content document needs from the rest of the book. */
 export interface SerializeContext {
@@ -533,7 +534,7 @@ class Writer {
         const decl = [r.color && `color:${r.color}`, r.bold && 'font-weight:bold', r.italic && 'font-style:italic'].filter(Boolean).join(';');
         return decl ? `<span style="${xmlAttr(decl)}">${xmlText(r.text)}</span>` : xmlText(r.text);
       }).join('');
-      return num + (l.highlight ? `<mark class="pt-code-hl">${runs}</mark>` : runs);
+      return num + (l.highlight ? `<mark class="pt-code-hl">${runs}</mark>` : runs) + conumSpans(l.conums); // #2010
     }).join('\n');
     const lang = node.lang ? ` class="language-${xmlAttr(node.lang.replace(/[^\w+#.-]/g, ''))}"` : '';
     return `${pre ? `<div>${pre}</div>\n` : ''}<pre class="pt-code" dir="ltr"><code${lang}>${body}</code></pre>`;
@@ -546,7 +547,7 @@ class Writer {
       // image named by the character it stands for.
       const marker = item.box
         ? `<span class="pt-lbl" role="img" aria-label="${xmlAttr(taskBoxText(item.box.checked))}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${TASK_BOX_SIDE_EM}em" height="${TASK_BOX_SIDE_EM}em" aria-hidden="true" focusable="false">${taskBoxSvgBody(item.box.stroke, item.box.checked)}</svg></span> `
-        : item.marker ? `<span class="pt-lbl">${xmlText(item.marker)}</span> ` : '';
+        : item.marker ? `<span class="pt-lbl${item.conum ? ' pt-conum' : ''}">${xmlText(item.marker)}</span> ` : '';
       const body = this.within(item.dir, () => this.inline(item.done ? item.inl.map((i) => (i.t === 'text' ? { ...i, fmt: { ...i.fmt, done: true } } : i)) : item.inl));
       const nested = item.children.length > 0 ? `\n${this.nodes(item.children)}\n` : '';
       return `<li${this.dirAttr(item.dir)}>${marker}${body}${nested}</li>`;

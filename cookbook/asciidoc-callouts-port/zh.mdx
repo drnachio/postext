@@ -1,0 +1,59 @@
+---
+title: "从AsciiDoc移植过来的手册"
+summary: "AsciiDoc手册的代码标注按原样保留：一个开关让所有清单都读取# <1>、-- <.>和<!--1-->，每个<1>说明列表改写成1.列表。"
+plain: "一本原本用AsciiDoc写的软件手册中的一章。代码行末的编号记号和每段清单下面的说明，几乎不用改写就能搬进Postext。"
+description: "把AsciiDoc代码标注搬进Postext：codeStyle.callouts.enabled在全部清单里读# <1>、-- <.>和<!--1-->，<1>列表改成有序列表。"
+question: "怎样把AsciiDoc或DocBook手册里的编号代码标注搬到Postext？"
+aliases: ["AsciiDoc标注", "DocBook calloutlist", "标注列表", "代码标注", "移植AsciiDoc", "编号记号", "转义标注", "conum", "AsciiDoc callouts", "Asciidoctor", "code callouts"]
+---
+
+## 成品一览
+
+Ostler手册的三页。Ostler是一个虚构的开源任务队列，这几页就是它的AsciiDoc源文件排出来的样子。本章在奇数页开篇，上面有一行字距拉开的小眉题；五段清单各用一种语言：一个TOML文件、一个Python任务、一条SQL查询、一个HTML模板，最后是一段AsciiDoc本身。每段清单都按自己语言的注释方式标记行：`# <1>`、`-- <.>`、`<!--1-->`。印出来后，每个记号是一个青绿色圆圈，在框的右边缘附近排成一列，清单下面的每条说明也以同样的圆圈开头。最后那段AsciiDoc清单把`<1>`按键入的样子印出来，因为在那里它们是要讲的内容，而不是标注。
+
+## 做法
+
+### 1 · 记号留在AsciiDoc写的位置
+
+代码就是上面的[简短回答](#简短回答)。AsciiDoc清单的行尾本来就写着`# <1>`（Python和TOML）、`-- <1>`（SQL）和`<!--1-->`（XML或HTML），Postext读取的正是这些形式，一行里有两个（`# <3> <4>`）也可以。所以清单原封不动地复制进Markdown的围栏里。每段清单都有标记的书，只需写一次`enabled: true`，不必在每个围栏上写`{callouts}`；不该读取记号的清单加上`callouts=false`。正文里写“见标注3”的地方，改写成`:conum[3]{of="lst:config"}`，并给围栏加上id `#lst:config`：正文里就会印出那个圆圈。
+
+### 2 · 把标注列表改写成Markdown列表
+
+<Excerpt region="list" />
+
+要改的是代码块后面的列表。AsciiDoc写的是`<1> 文字`、`<2> 文字`；Markdown需要`1. 文字`、`2. 文字`，紧跟在结束围栏之后，中间不能有别的东西。写成`<.>`的条目按出现顺序编号，和记号一样。DocBook把记号和代码分开：`<programlisting>`里的每个`<co>`变成所在行行尾的`# <n>`，`<calloutlist>`里的每个`<callout>`变成第n条。用行号指向各行的`<areaspec>`变成围栏上的`callouts="3,7"`。列表的上边距和清单的下边距都设为零，说明就从框下面的那一行开始。
+
+### 3 · 记号本身是话题时，把它当文字印出来
+
+<Excerpt region="listing" />
+
+清单3.5是AsciiDoc源码，其中的`# <1>`必须印出来。有了`enabled: true`，引擎会把它当成记号，所以Markdown里写成`# \<1>`：反斜杠让记号保持为文字，清单里显示`<1>`。下面那几行`<1> 文字`不需要反斜杠，因为记号只在行尾才会被读取。一段清单里什么都不该读取时，在围栏上写`callouts=false`比逐行转义更简单。Python、SQL和HTML有内置着色；TOML和AsciiDoc用清单的单一墨色印刷。
+
+### 4 · 一栏，对称页边距
+
+<Excerpt region="page" />
+
+170 × 240 mm的页面，一栏宽134 mm，页边距左右对称。8.2 pt的Source Code Pro一行能放约70个字符，足够容纳这些清单里最长的一行和它右边那一列圆圈。
+
+## 变化
+
+### 用行号标出说明
+
+没有地方放符号的版本，代码里不放任何符号，每条说明以它的行号开头，例如*Line 3*：
+
+```diff
+-  enabled: true, // every fence, as in the AsciiDoc source; callouts=false opts one out
++  enabled: true, show: 'lines', // no glyphs in the code; each note says "Line 3"
+```
+
+### 把编号印在括号里
+
+```diff
+-  glyph: 'circled', background: col('teal'), // a teal ring around a teal number
++  glyph: 'parenthesised', color: col('teal'), // (1) in teal, as plain-text manuals print it
+```
+
+## 常见问题
+
+- 结束围栏和列表之间不能有任何东西：中间插一段文字或一个标题，清单就没有说明了。AsciiDoc的块标题（`.Listing 3.1`）改写成围栏上的`title="…"`，不要写成围栏后面的一行。
+- 在AsciiDoc或Word源文件里键入的带圈数字（①）是文字，不是记号：它会随代码一起被复制。把它换成语言注释里的`# <1>`。

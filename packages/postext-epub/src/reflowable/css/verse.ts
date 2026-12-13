@@ -91,6 +91,22 @@ export function createVerseRules(deps: VerseRulesDeps) {
     out.push(rule('pre.pt-code code', ['font: inherit', 'background: none']));
     out.push(rule('.pt-code-num', [color(cs.lineNumberColor), 'margin-right: 1em', '-webkit-user-select: none', 'user-select: none']));
     out.push(rule('mark.pt-code-hl', [color(cs.highlightBackground, 'background-color'), 'color: inherit']));
+    // Code callouts (#2010): the glyph of `codeStyle.callouts`.
+    const co = cs.callouts;
+    const boxed = co.glyph !== 'plain' && co.glyph !== 'parenthesised' && co.glyph !== 'bracketed';
+    const filled = co.glyph === 'circledFilled' || co.glyph === 'squareFilled';
+    const ink = co.color?.hex ?? (filled ? '#ffffff' : boxed ? co.background.hex : cs.lineNumberColor.hex);
+    out.push(rule('.pt-conum', [
+      'display: inline-block', 'margin-left: 0.6em', `font-size: ${round(dimensionToPx(co.fontSize, dpi, codePx) / codePx)}em`,
+      `font-weight: ${co.fontWeight}`, co.fontFamily && fam(co.fontFamily), `color: ${ink}`, 'text-align: center', 'text-indent: 0',
+      boxed && 'min-width: 1.3em', boxed && 'line-height: 1.3em', boxed && 'padding: 0 0.15em', 'box-sizing: border-box',
+      filled && `background-color: ${co.background.hex}`, boxed && !filled && `border: 0.09em solid ${co.background.hex}`,
+      boxed && (co.glyph.startsWith('circled') ? 'border-radius: 0.65em' : 'border-radius: 0.18em'),
+      '-webkit-user-select: none', 'user-select: none',
+    ]));
+    out.push(rule('.pt-conum + .pt-conum', ['margin-left: 0.25em']));
+    if (co.glyph !== 'parenthesised') out.push(rule('.pt-conum-p', ['display: none']));
+    out.push(rule('.pt-lbl.pt-conum', ['margin-left: 0', 'margin-right: 0.4em', 'font-size: 0.8em']));
   }
   // Drop caps (#623): CSS initial letters, `lines` tall, sunk `sink`
   // lines; a reading system without `initial-letter` floats the letter,

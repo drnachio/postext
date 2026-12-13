@@ -82,6 +82,7 @@ export type WarningKind =
   | 'unknownCharacterStyle'
   | 'unknownMarkStyle'
   | 'duplicateAnchor'
+  | 'codeCallout'
   | 'unknownCitationKey'
   | 'citationsUnavailable'
   | 'referencesUnreadable'

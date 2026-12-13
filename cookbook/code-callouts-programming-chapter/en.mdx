@@ -1,0 +1,59 @@
+---
+title: "Numbered callouts in a programming chapter"
+summary: "A Java chapter where each listing ends its key lines with a numbered disc, explained in a list below: {callouts} on the fence, // <1> in the code."
+plain: "A chapter of a programming book: numbered black discs at the end of some lines of code, and a list under the code that explains each number. Copying the code leaves the numbers behind."
+description: "Code callouts with Postext: // <1> markers in Java listings, glyphs in one column, the explanation list after the fence, :conum citations in the text."
+question: "How do I number lines of a listing with ① and explain them in a list below, as programming books do?"
+aliases: ["code callouts", "callout list", "conum", "numbered markers", "AsciiDoc callouts", "Manning listing", "Java listing", "code annotations"]
+---
+
+## What you'll build
+
+Three pages of a programming book in the house style of the technical publishers: a chapter on Java records that opens on a recto, two listings on a pale ground, and in each one a column of black numbered discs near the right edge. Under each listing a short list explains the marked lines, every item led by the same disc, and the prose cites a line as "the header ①". The discs are not in the code: a reader who copies the listing from the PDF or the web edition gets Java that compiles. Numbered callouts came to Postext from a proposal by Carl Dea.
+
+## Method
+
+### 1 · Mark the lines in the code's own comment
+
+The code is [the short answer](#the-short-answer) above. Each marker is written where the line ends, after `//`, the way AsciiDoc books mark them, so the manuscript stays readable and the listing still compiles as typed. The fence's `{callouts}` reads them; the list right after the closing fence is the explanation list, and an id on the fence (`{#lst:point callouts}`) lets the text cite a marker with `:conum[2]`, or one of another listing with `:conum[2]{of="lst:totals"}`.
+
+### 2 · Give the listing a quiet box
+
+<Excerpt region="listing" />
+
+The discs carry the colour; the box stays pale and unframed so they read first. The title row takes the text's sans in the accent colour, which ties the listing to the chapter's heads. Java has no colouring of its own in Postext, and none is needed: book listings are usually printed in one ink.
+
+### 3 · Keep the list tight under its listing
+
+<Excerpt region="list" />
+
+The explanation list starts on the line after the box and closes half a line above the next paragraph. `keepWithListing`, on by default, never lets a listing end a page with its list left for the next one: on page 73 the box splits so its last two lines go over with the first explanation.
+
+### 4 · Number the chapter and run the heads
+
+<Excerpt region="page" />
+
+A 7⅜ × 9¼ in page with one column of text and mirrored margins. The opener sets the chapter number large in the accent colour and moves its folio to the foot; the other pages carry the book's title and the chapter's.
+
+## Variations
+
+### Set the glyphs right after the code
+
+Short listings read well with each disc just after its line:
+
+```diff
+-  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
++  align: 'afterCode', gap: em(1), // each glyph one em after its line's code
+```
+
+### Use outlined circles
+
+```diff
+-  glyph: 'circledFilled', background: col('ink'), // a black disc, a white number
++  glyph: 'circled', background: col('rust'), // a rust ring, a rust number
+```
+
+## Pitfalls
+
+- A paragraph or heading between the closing fence and the list breaks the link: the list is then an ordinary list, and the listing warns that it has no explanations.
+- Markers are read only behind the language's own line comment or bare at the line's end. In a language the engine does not know, name the comment with `calloutComment="REM"` on the fence.

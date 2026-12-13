@@ -255,13 +255,14 @@ export function computeSourceMap(
     // leading `:` and skip past the closing `]` (a `\]` stays inside) and
     // the attribute braces right after it, when present.
     if (ch === CHIP_PLACEHOLDER) {
-      while (r < blockSrcEnd && !markdown.startsWith(':chip[', r)) r++;
+      // `:conum[2]` (#2010) is a chip too.
+      while (r < blockSrcEnd && !markdown.startsWith(':chip[', r) && !markdown.startsWith(':conum[', r)) r++;
       if (r >= blockSrcEnd) {
         map[p] = blockSrcEnd;
         continue;
       }
       map[p] = r;
-      let j = r + 6;
+      let j = r + (markdown.startsWith(':conum[', r) ? 7 : 6);
       while (j < blockSrcEnd && markdown[j] !== ']') j += markdown[j] === '\\' ? 2 : 1;
       if (j < blockSrcEnd) j++; // consume the closing `]`
       if (markdown[j] === '{') {

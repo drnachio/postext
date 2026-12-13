@@ -73,6 +73,8 @@ export function createBlockLines(deps: BlockLinesDeps) {
       if (!isFirstPart) return;
       // A task item's drawn box (#765) stands for its character and face.
       if (listBullet.box) blk.bulletBox = listBullet.box;
+      // A code callout's glyph (#2010) stands for the item's number.
+      else if (listBullet.chip) blk.bulletChip = listBullet.chip;
       else {
         blk.bulletText = listBullet.bulletText;
         blk.bulletFontString = listBullet.bulletFontString;

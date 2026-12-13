@@ -1446,6 +1446,13 @@ codeStyle
 │                  minFontScale=0.8, then wrap; 'clip': cut at the box edge). Each raises `codeOverflow`.
 ├─ lineNumbers     false    gutter numbers (fence: lineNumbers, lineNumbers=false, start=N); lineNumberColor=#8a8a8a, lineNumberGap=1em
 ├─ highlightBackground #fff4c2  band behind fence highlight="3,5-7"
+├─ callouts        (≥ 1.135) { enabled=false (true: every fence reads markers, not only {callouts}),
+│                  show='markers' | 'lines' ("Line 3" labels in the list, no glyph) | 'none' (glyphs and list dropped),
+│                  glyph='circledFilled' | 'circled' | 'square' | 'squareFilled' | 'parenthesised' | 'bracketed' | 'plain',
+│                  background=#3a3f47 (fill / outline), color? (unset: white on filled, background otherwise),
+│                  fontFamily? (= code face), fontSize=0.75em (of the code size), fontWeight=700,
+│                  align='column' (one x near the box's right edge) | 'afterCode', gap=1em, stripComment=true,
+│                  list: { glyph='circledFilled', keepWithListing=true } }
 ├─ keepTogether false  splitMinLines 2  repeatTitle false  continuesMarkerEnabled false  continuesMarker (doc language)
 ├─ titleStyle      CalloutTitleStyleConfig (default code face, bold, 0.9 size)   label? CalloutLabelConfig → title in a label tab
 ├─ highlight       'builtin' | 'none'

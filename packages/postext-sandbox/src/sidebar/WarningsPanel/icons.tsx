@@ -118,6 +118,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'unknownCharacterStyle':
     case 'unknownMarkStyle':
     case 'duplicateAnchor':
+    case 'codeCallout':
     case 'unknownCitationKey':
     case 'citationsUnavailable':
     case 'referencesUnreadable':

@@ -1,0 +1,59 @@
+---
+title: "Un manuel repris d’AsciiDoc"
+summary: "Les appels d’un manuel AsciiDoc tels qu’ils ont été écrits : un réglage lit # <1>, -- <.> et <!--1--> dans chaque listing, et chaque liste <1> devient liste 1."
+plain: "Un chapitre d’un manuel de logiciel d’abord écrit en AsciiDoc. Les repères numérotés en fin de ligne de code et les notes sous chaque listing passent dans Postext presque sans rien réécrire."
+description: "Appels AsciiDoc dans Postext : codeStyle.callouts.enabled lit # <1>, -- <.> et <!--1--> dans chaque listing, et les listes <1> deviennent des listes numérotées."
+question: "Comment reprendre dans Postext les appels numérotés du code d’un manuel AsciiDoc ou DocBook ?"
+aliases: ["appels AsciiDoc", "calloutlist DocBook", "liste d'appels", "conum", "repères dans le code", "migrer depuis AsciiDoc", "Asciidoctor", "repères numérotés", "appel échappé"]
+---
+
+## Ce que vous allez composer
+
+Trois pages du manuel d’Ostler, une file de tâches libre inventée, telles qu’elles sortent de leur source AsciiDoc. Le chapitre s’ouvre en belle page sous un petit surtitre espacé, et chacun de ses cinq listings est dans un langage différent : un fichier TOML, une tâche Python, une requête SQL, un gabarit HTML et, pour finir, un morceau d’AsciiDoc lui-même. Chaque listing marque ses lignes comme son langage commente : `# <1>`, `-- <.>`, `<!--1-->`. Sur la page, chaque repère est un anneau bleu canard dans une colonne près du bord droit de l’encadré, et chaque note sous le listing commence par le même anneau. Le listing AsciiDoc de la fin montre ses repères `<1>` tels qu’on les tape, parce que là ils sont la leçon et non un appel.
+
+## Préparation
+
+### 1 · Laissez les repères là où AsciiDoc les a écrits
+
+Le code est dans [la réponse courte](#la-réponse-courte) plus haut. Un listing AsciiDoc termine déjà ses lignes par `# <1>` en Python et en TOML, `-- <1>` en SQL et `<!--1-->` en XML ou en HTML, et Postext lit ces mêmes formes, y compris deux sur une ligne (`# <3> <4>`). Les listings se copient donc tels quels dans les blocs délimités du Markdown. Un livre qui marque tous ses listings a besoin de `enabled: true` une seule fois, et non de `{callouts}` sur chaque bloc, et un listing qui ne doit pas être lu prend `callouts=false`. Là où le texte dit « voir l’appel 3 », écrivez `:conum[3]{of="lst:config"}` et donnez au bloc l’id `#lst:config` : le texte imprime alors l’anneau lui-même.
+
+### 2 · Réécrivez la liste d’appels en liste Markdown
+
+<Excerpt region="list" />
+
+Ce qui change, c’est la liste qui suit le bloc. AsciiDoc écrit `<1> texte`, `<2> texte` ; Markdown demande `1. texte`, `2. texte`, juste après la clôture du bloc et sans rien entre les deux. Les éléments écrits `<.>` sont numérotés dans leur ordre d’apparition, comme les repères. DocBook sépare les repères du code : chaque `<co>` d’un `<programlisting>` devient `# <n>` en fin de ligne, et chaque `<callout>` de la `<calloutlist>` devient l’élément n. Un `<areaspec>` qui désigne des lignes par leur numéro devient `callouts="3,7"` sur le bloc. Avec la marge haute de la liste à zéro et la marge basse du listing aussi à zéro, les notes commencent à la ligne qui suit l’encadré.
+
+### 3 · Montrez les repères comme du texte quand ils sont le sujet
+
+<Excerpt region="listing" />
+
+Le listing 3.5 est du source AsciiDoc, et son `# <1>` doit s’imprimer. Avec `enabled: true`, le moteur le prendrait pour un repère ; le Markdown écrit donc `# \<1>` : la barre oblique inverse garde le repère comme texte, et le listing affiche `<1>`. Les lignes `<1> texte` en dessous n’ont pas besoin de barre, car un repère n’est lu qu’en fin de ligne. Quand rien dans un listing ne doit être lu, `callouts=false` sur le bloc est plus court que d’échapper chaque ligne. Python, SQL et HTML ont leur coloration intégrée ; TOML et AsciiDoc s’impriment dans l’unique encre du listing.
+
+### 4 · Une colonne sur marges en miroir
+
+<Excerpt region="page" />
+
+Une page de 170 × 240 mm avec une colonne de 134 mm et des marges en miroir. Une ligne de Source Code Pro en corps 8,2 y tient environ 70 caractères, assez pour la plus longue ligne de ces listings et la colonne d’anneaux à sa droite.
+
+## Variantes
+
+### Étiquetez les notes avec le numéro de ligne
+
+Une édition sans place pour les signes n’en met aucun dans le code et commence chaque note par sa ligne, *Ligne 3* :
+
+```diff
+-  enabled: true, // every fence, as in the AsciiDoc source; callouts=false opts one out
++  enabled: true, show: 'lines', // no glyphs in the code; each note says "Line 3"
+```
+
+### Mettez les numéros entre parenthèses
+
+```diff
+-  glyph: 'circled', background: col('teal'), // a teal ring around a teal number
++  glyph: 'parenthesised', color: col('teal'), // (1) in teal, as plain-text manuals print it
+```
+
+## Erreurs fréquentes
+
+- Rien ne doit se trouver entre la clôture du bloc et la liste : un paragraphe ou un titre entre les deux laisse le listing sans explications. Les titres de bloc d’AsciiDoc (`.Listing 3.1`) deviennent `title="…"` sur le bloc, et non une ligne après lui.
+- Un chiffre cerclé (①) tapé dans une source AsciiDoc ou Word est du texte, pas un repère : il serait copié avec le code. Remplacez-le par `# <1>` dans le commentaire du langage.

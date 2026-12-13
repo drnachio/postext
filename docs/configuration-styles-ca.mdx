@@ -1103,6 +1103,94 @@ Pel que fa a la prioritat, un ressaltador registrat per a un llenguatge concret 
 
 Si un ressaltador retorna `undefined`, llança una excepció o retorna un text que no coincideix fidelment amb les línies originals, el motor el descarta amb seguretat. Tingues en compte que el registre es consulta en el moment de compondre cada llistat: registra el ressaltador abans d'iniciar la composició i, si el motor corre dins d'un web worker (com fa el Sandbox), fes-ho dins del worker.
 
+### Crides al codi
+
+`codeStyle.callouts` defineix l'aspecte de les marques numerades d'un llistat i el lloc que ocupen (les marques en si s'expliquen a [Format del document › Crides al codi](/ca/docs/document-format#crides-al-codi)). Un bloc llegeix les seves marques quan porta l'atribut `callouts`; `enabled: true` les llegeix a tots els llistats del llibre, cosa útil en un llibre portat d'AsciiDoc, on tots els llistats en porten.
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Propietat</th>
+      <th>Per defecte</th>
+      <th>Descripció</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td>Llegeix les marques a tots els llistats, no només als blocs que porten <code>callouts</code>. Un bloc amb <code>callouts=false</code> continua sense llegir-ne cap.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td><code>'markers'</code> compon els signes al codi i a la llista. <code>'lines'</code> no compon cap signe i etiqueta cada element de la llista amb la seva línia (<em>Línia 3</em>, <em>Línies 4–7</em>), per a una edició on no hi caben els signes. Un <code>:conum[3]</code> al text diu llavors <em>línia 3</em>. <code>'none'</code> suprimeix tant els signes com la seva llista.</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>El signe que apareix al codi: <code>'circled'</code>, <code>'circledFilled'</code>, <code>'square'</code>, <code>'squareFilled'</code>, <code>'parenthesised'</code> <code>(1)</code>, <code>'bracketed'</code> <code>[1]</code> o <code>'plain'</code>. El signe es dibuixa en lloc de prendre's d'una font, de manera que els números per sobre de 20 tenen el mateix aspecte que la resta.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>L'emplenament d'un signe ple i el contorn d'un de buit; als signes entre claudàtors i sense adorn, el color del número.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>automàtic</td>
+      <td>El color del número. Si no es defineix, blanc sobre un signe ple i <code>background</code> als altres.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>font del codi, <code>0.75em</code>, <code>700</code></td>
+      <td>La font, la mida (en ems del cos del codi) i el gruix dels números.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td><code>'column'</code> alinea els signes d'un llistat en una mateixa posició horitzontal a prop de la vora dreta de la caixa, com es fa als llibres. <code>'afterCode'</code> col·loca cada signe just després del codi de la seva línia.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>L'espai mínim entre el codi d'una línia i el seu signe. Una línia massa llarga per al seu signe es parteix abans del signe en lloc de passar-hi per sota.</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>Suprimeix el comentari que només contenia la marca (<code>// &lt;1&gt;</code> no deixa res). L'atribut de bloc <code>stripComment=false</code> el conserva en un llistat concret.</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>El signe que porta cada element de la llista d'explicacions en lloc del seu número.</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>Un llistat no tanca una columna ni una pàgina deixant les primeres línies de la seva llista per a la següent.</td>
+    </tr>
+  </tbody>
+</table>
+
+En un PDF etiquetat el signe és un artefacte, i a l'HTML i l'EPUB queda amagat per a les tecnologies d'assistència: el codi copiat surt net i l'element de la llista es llegeix amb el seu número. Un EPUB fluid compon els signes amb CSS després de cada línia, i un sistema de lectura que no apliqui el full d'estil els mostra com a `(1)`. L'exportació a Word escriu `(1)` al final de la línia, marcat com a text generat, de manera que un document editat no en retorna cap al Markdown. Des de postext 1.135.
+
 ### Codi en línia
 
 Amb `codeStyle.inline` pots compondre el text entre accents greus amb una lletra monoespaiada i, opcionalment, dins d'una caixa similar a un xip. A diferència d'un xip, però, el codi en línia es pot partir entre línies en un espai o després d'un guionet situat entre una lletra o xifra i una lletra (la caixa es divideix en dues sense afegir-hi cap signe). Els espais interiors mantenen l'amplada pròpia de la font de codi i la justificació no els estira mai. Si no configures `inline`, el codi en línia conserva la tipografia del text.
