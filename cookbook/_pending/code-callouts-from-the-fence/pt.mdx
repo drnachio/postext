@@ -1,0 +1,75 @@
+---
+title: "Chamadas colocadas a partir da cerca"
+summary: "Um manual de operação explica linha a linha um arquivo JSON e um script de deploy com quadrados numerados: callouts=\"3,5,7-9\" na cerca, nada no código."
+plain: "Três páginas de um manual de servidores: um arquivo de configuração e um script impressos do jeito que rodam, com pequenos quadrados laranja numerados ao lado de algumas linhas e, embaixo de cada arquivo, uma lista que explica cada número."
+description: "Chamadas de código colocadas a partir da cerca no Postext: marcas em linhas escolhidas de listagens JSON, bash e console, quadrados, intervalos e :conum."
+question: "Como marco linhas de um arquivo JSON ou de um script sem escrever nada no código?"
+aliases: ["atributo callouts", "chamadas por linha", "chamadas em JSON", "chamadas em script", "conum", "quadrados numerados", "manual de operação", "runbook", "script de deploy"]
+---
+
+## O que você vai compor
+
+Três páginas do capítulo de deploy de um manual de servidores, em 170 × 240 mm. O arquivo de configuração do serviço, seu script de deploy e duas sessões de terminal ficam em boxes escuros, coloridos como um editor os coloriria, e um quadrado laranja com um número segue cada linha que merece explicação. Embaixo de cada boxe, uma lista curta repete os mesmos quadrados, e o texto os cita: "o pool ③". Nada disso está escrito no código. JSON não tem comentários e um script de deploy é copiado como está, por isso é a cerca que nomeia as linhas, e as listagens continuam sendo, byte a byte, o que roda no servidor.
+
+## Preparo
+
+### 1 · Nomeie as linhas na cerca
+
+O código é [a resposta curta](#a-resposta-curta) acima. `callouts="3,5,6,10,11"` na cerca do JSON põe cinco marcas nessas linhas, contadas a partir da primeira linha da listagem, incluindo as vazias ([Chamadas no código](/pt/docs/document-format#chamadas-no-código)). Em `deploy.sh`, `7-9` transforma as três linhas que preparam uma versão numa só marca, com o quadrado na linha 7. A lista numerada depois de cada cerca explica suas marcas em ordem, e o identificador da cerca permite que o texto cite uma delas: `:conum[3]{of="lst:deploy"}`.
+
+### 2 · Dê às listagens um boxe escuro
+
+<Excerpt region="listing" />
+
+O fundo escuro faz dos quadrados laranja a coisa mais clara da página, e o nome do arquivo na cor de destaque liga a linha do título a eles. `afterCode` põe cada quadrado um pouco depois da sua linha: as linhas do JSON têm comprimentos muito diferentes, e um quadrado ao lado de `"pool": 8,` se associa melhor à sua linha do que um na borda oposta.
+
+### 3 · Colora o JSON e o shell
+
+<Excerpt region="paint" />
+
+A linguagem da cerca (`json`, `bash`, `console`) escolhe o tokenizador embutido, e `codeStyle.tokens` dá a cada tipo a sua cor. As chaves do JSON são tokens `variable`, o mesmo tipo de `$TARGET` no script, então as duas saem em azul. Numa sessão `console`, as linhas digitadas vão em negrito e o que os programas imprimem fica atenuado, de modo que se vê de relance o que deve ser digitado.
+
+### 4 · Mantenha cada lista embaixo da sua listagem
+
+<Excerpt region="list" />
+
+A lista começa na linha seguinte ao boxe e termina meia linha acima do parágrafo seguinte. `keepWithListing` impede que uma página termine com uma listagem cujas explicações começam na próxima. Itens curtos ajudam: as cinco explicações do JSON ocupam uma linha cada, e a lista inteira fica na página de abertura, embaixo do seu boxe.
+
+### 5 · Componha uma página de manual
+
+<Excerpt region="page" />
+
+Uma página de 170 × 240 mm com uma coluna e margens espelhadas. A coluna de texto comporta uns 70 caracteres de IBM Plex Mono a 8,2 pt mais um quadrado, o bastante para a linha mais longa destas páginas, o comando `systemctl show`.
+
+## Variações
+
+### Rotule os itens com números de linha
+
+Uma edição sem sinais, uma exportação em texto puro por exemplo, pode rotular cada item com as suas linhas. A listagem sai limpa e a lista diz "Linha 3", "Linhas 7–9".
+
+```diff
+ const callouts = {
++  show: 'lines', // no glyph in the code: each item starts with its line or lines
+   glyph: 'squareFilled', background: col('signal'), color: col('night'), // a dark number
+```
+
+### Explique um bloco com uma só marca
+
+Um intervalo nomeia todas as linhas que um item explica. Aqui o objeto `database` inteiro, das linhas 4 a 8, recebe uma marca, e o objeto `queue` outra; a lista passa a ter três itens.
+
+~~~diff
+-```json {#lst:config callouts="3,5,6,10,11" title="/etc/relay/config.json"}
++```json {#lst:config callouts="3,4-8,9-12" title="/etc/relay/config.json"}
+~~~
+
+### Alinhe os quadrados numa coluna
+
+```diff
+-  align: 'afterCode', gap: em(1.2), // each glyph a little after its line's code
++  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
+```
+
+## Erros comuns
+
+- Os números de linha contam todas as linhas da listagem, inclusive as vazias: a linha 7 de `deploy.sh` é o comando `tar`, não o quinto comando.
+- A lista precisa ter tantos itens quantas entradas a cerca tiver. Um item a mais, um a menos ou uma linha além do fim da listagem são informados com um aviso `codeCallout`.

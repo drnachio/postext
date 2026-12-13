@@ -1099,6 +1099,94 @@ registerCodeHighlighter('*', null); // remove the one registered for every langu
 
 優先順位は具体的なものから順に決まり、特定言語向けの登録がワイルドカード`'*'`より優先され、`'*'`は組み込みの字句解析器を上書きします。各ランには`token`種別（`tokens`の設定で着色）または直接のCSS 16進カラー`color`を指定できます。ハイライターが`undefined`を返した場合、例外を投げた場合、あるいは連結しても元のソース行と一致しない行を返した場合は安全にスキップされます。登録は組版を実行する前に済ませてください（SandboxのようにWeb Worker内で組版する場合は、そのWorkerの中で登録します）。
 
+### コードの番号付き注釈
+
+`codeStyle.callouts`は、コードリストの番号記号の見た目と位置を設定します（記号そのものの書き方は[文書形式 › コードの番号付き注釈](/ja/docs/document-format#コードの番号付き注釈)を参照）。フェンスが`callouts`を指定していればその記号を読み、`enabled: true`にすると本のすべてのコードリストで記号を読みます。すべてのコードリストに記号が付いている、AsciiDocから移した本に向いた設定です。
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>プロパティ</th>
+      <th>既定値</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td><code>callouts</code>を指定したフェンスに限らず、すべてのコードリストで記号を読みます。<code>callouts=false</code>を付けたフェンスは引き続き記号を読みません。</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td><code>'markers'</code>はコードとリストに番号記号を組みます。<code>'lines'</code>は記号を組まず、リストの各項目に対応する行を示すラベル（<em>3 行目</em>、<em>4–7 行目</em>）を付けます。記号を置く余地のない版に向いています。このとき本文の<code>:conum[3]</code>は<em>3 行目</em>と表示されます。<code>'none'</code>は記号と説明リストの両方を取り除きます。</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>コード中の番号記号：<code>'circled'</code>、<code>'circledFilled'</code>、<code>'square'</code>、<code>'squareFilled'</code>、<code>'parenthesised'</code> <code>(1)</code>、<code>'bracketed'</code> <code>[1]</code>、<code>'plain'</code>。記号はフォントから取らずに描画するので、20を超える番号もほかの番号と同じ見た目になります。</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>塗りつぶした記号の塗り色と、輪郭だけの記号の線の色。角括弧付きと装飾なしの記号では番号の色になります。</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>自動</td>
+      <td>番号の色。未設定の場合、塗りつぶした記号では白、それ以外では<code>background</code>です。</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>コードの書体、<code>0.75em</code>、<code>700</code></td>
+      <td>番号の書体、サイズ（コードのサイズに対するem）、ウェイト。</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td><code>'column'</code>は、書籍の組み方にならい、コードリストの記号を枠の右端近くの同じ横位置にそろえます。<code>'afterCode'</code>は各記号をその行のコードの直後に置きます。</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>行のコードと記号のあいだの最小の間隔。記号が入らないほど長い行は、記号の下に回り込まずに記号の手前で折り返します。</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>記号だけを含んでいたコメントを取り除きます（<code>// &lt;1&gt;</code>は何も残しません）。フェンスの<code>stripComment=false</code>属性を使うと、そのコードリストだけコメントを残せます。</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>説明リストの各項目が番号の代わりに付ける記号。</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>説明リストの最初の数行だけを次の段やページに送る形で、コードリストが段やページを終えることはありません。</td>
+    </tr>
+  </tbody>
+</table>
+
+タグ付きPDFでは記号はアーティファクトとして扱われ、HTMLとEPUBでは支援技術から隠されます。コピーしたコードに記号は混ざらず、リスト項目は自分の番号を読み上げます。リフロー型EPUBは各行の後ろにCSSで記号を組み、スタイルシートを使わない閲覧環境では`(1)`として表示されます。Word書き出しは行末に`(1)`を生成テキストとしての印を付けて書き込むので、編集した文書からMarkdownに記号が戻ることはありません。postext 1.135以降で利用可能です。
+
 ### インラインコード
 
 `codeStyle.inline`を設定すると、バッククォートで囲んだインラインコードを等幅書体と任意のバッジ風ボックスで組めます。チップとは異なり、インラインコードは内部のスペースや「英数字＋ハイフン＋英字」の箇所で自然に改行でき、その際は余計な記号を付けずにボックスが前後2つに分かれます。インラインコード内のスペースは等幅書体本来の幅を保ち、両端揃えの行でも引き伸ばされません。`codeStyle.inline`を省略した場合は、これまでどおり周囲の本文と同じ書体で組まれます。

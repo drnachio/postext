@@ -1,0 +1,59 @@
+---
+title: "Un manual que ve d'AsciiDoc"
+summary: "Les crides d'un manual en AsciiDoc tal com es van escriure: un ajust llegeix # <1>, -- <.> i <!--1--> a tots els llistats, i cada llista <1> passa a llista 1."
+plain: "Un capítol d'un manual de programari escrit abans en AsciiDoc. Les marques numerades al final de les línies de codi i les notes sota cada llistat passen a Postext gairebé sense reescriure res."
+description: "Crides d'AsciiDoc a Postext: codeStyle.callouts.enabled llegeix # <1>, -- <.> i <!--1--> a tots els llistats, i les llistes <1> passen a llistes numerades."
+question: "Com passo a Postext les crides numerades del codi d'un manual en AsciiDoc o DocBook?"
+aliases: ["crides d'AsciiDoc", "calloutlist de DocBook", "llista de crides", "conum", "crides de codi", "migrar AsciiDoc", "Asciidoctor", "marques numerades", "crida escapada"]
+---
+
+## Què compondràs
+
+Tres pàgines del manual d'Ostler, una cua de tasques de codi obert inventada, tal com surten del seu original en AsciiDoc. El capítol obre en pàgina senar sota un avanttítol petit i espaiat, i cadascun dels seus cinc llistats és en un llenguatge diferent: un fitxer TOML, una tasca en Python, una consulta SQL, una plantilla HTML i, al final, un tros del mateix AsciiDoc. Cada llistat marca les seves línies com comenta el seu llenguatge: `# <1>`, `-- <.>`, `<!--1-->`. A la pàgina, cada marca és un anell verd blavós en una columna a prop de la vora dreta de la caixa, i cada nota sota el llistat comença amb el mateix anell. El llistat d'AsciiDoc del final mostra les seves marques `<1>` tal com es teclegen, perquè allà són la lliçó i no una crida.
+
+## Elaboració
+
+### 1 · Deixa les marques on les va escriure AsciiDoc
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. Un llistat d'AsciiDoc ja tanca les seves línies amb `# <1>` en Python i TOML, `-- <1>` en SQL i `<!--1-->` en XML o HTML, i Postext llegeix aquestes mateixes formes, també dues en una línia (`# <3> <4>`). Així, els llistats es copien sense canvis a les tanques del Markdown. Un llibre que marca tots els llistats necessita `enabled: true` una sola vegada, no `{callouts}` a cada tanca, i un llistat que no s'ha de llegir porta `callouts=false`. On el text diu «vegeu la crida 3», escriu `:conum[3]{of="lst:config"}` i dona a la tanca l'id `#lst:config`: el text imprimeix llavors el mateix anell.
+
+### 2 · Reescriu la llista de crides com a llista de Markdown
+
+<Excerpt region="list" />
+
+El que canvia és la llista que segueix el bloc. AsciiDoc escriu `<1> text`, `<2> text`; Markdown necessita `1. text`, `2. text`, just després de la tanca de tancament i sense res entremig. Els elements escrits `<.>` es numeren en l'ordre en què apareixen, igual que les marques. DocBook separa les marques del codi: cada `<co>` d'un `<programlisting>` passa a ser `# <n>` al final de la seva línia, i cada `<callout>` de la `<calloutlist>` passa a ser l'element n. Un `<areaspec>` que assenyala línies pel número passa a `callouts="3,7"` a la tanca. Amb el marge superior de la llista a zero i l'inferior del llistat també a zero, les notes comencen a la línia següent a la caixa.
+
+### 3 · Mostra les marques com a text on són el tema
+
+<Excerpt region="listing" />
+
+El llistat 3.5 és codi AsciiDoc, i el seu `# <1>` s'ha d'imprimir. Amb `enabled: true` el motor el prendria per una marca, així que el Markdown escriu `# \<1>`: la barra inversa deixa la marca com a text i el llistat mostra `<1>`. Les línies `<1> text` de sota no necessiten barra, perquè una marca només es llegeix al final d'una línia. Quan res d'un llistat no s'ha de llegir, `callouts=false` a la tanca és més curt que escapar cada línia. Python, SQL i HTML tenen acolorit propi; TOML i AsciiDoc s'imprimeixen en l'única tinta del llistat.
+
+### 4 · Una columna amb marges simètrics
+
+<Excerpt region="page" />
+
+Una pàgina de 170 × 240 mm amb una columna de 134 mm i marges simètrics. Una línia de Source Code Pro a 8,2 pt hi admet uns 70 caràcters, prou per a la línia més llarga d'aquests llistats i la columna d'anells a la seva dreta.
+
+## Variants
+
+### Retola les notes amb el número de línia
+
+Una edició sense lloc per als signes no en posa cap al codi i comença cada nota amb la seva línia, *Línia 3*:
+
+```diff
+-  enabled: true, // every fence, as in the AsciiDoc source; callouts=false opts one out
++  enabled: true, show: 'lines', // no glyphs in the code; each note says "Line 3"
+```
+
+### Posa els números entre parèntesis
+
+```diff
+-  glyph: 'circled', background: col('teal'), // a teal ring around a teal number
++  glyph: 'parenthesised', color: col('teal'), // (1) in teal, as plain-text manuals print it
+```
+
+## Errors freqüents
+
+- Entre la tanca de tancament i la llista no hi pot haver res: un paràgraf o un títol entremig deixa el llistat sense explicacions. Els títols de bloc d'AsciiDoc (`.Listing 3.1`) passen a `title="…"` a la tanca, no a una línia després.
+- Un dígit en cercle (①) teclejat en un original d'AsciiDoc o de Word és text, no una marca: es copiaria amb el codi. Canvia'l per `# <1>` al comentari del llenguatge.

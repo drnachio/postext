@@ -1,0 +1,59 @@
+---
+title: "Llamadas numeradas en un capítulo de programación"
+summary: "Un capítulo de Java cuyos listados cierran sus líneas clave con un disco numerado que explica una lista debajo: {callouts} en la valla, // <1> en el código."
+plain: "Un capítulo de un libro de programación: discos negros numerados al final de algunas líneas de código y, debajo, una lista que explica cada número. Al copiar el código, los números se quedan fuera."
+description: "Llamadas de código con Postext: marcas // <1> en listados Java, números en una columna, la lista explicativa tras la valla y citas :conum en el texto."
+question: "¿Cómo marco líneas de un listado con ① y las explico en una lista debajo, como en los libros de programación?"
+aliases: ["llamadas de código", "lista de llamadas", "conum", "marcas numeradas", "callouts de AsciiDoc", "listado Java", "anotaciones de código"]
+---
+
+## Lo que vas a componer
+
+Tres páginas de un libro de programación con el estilo de las editoriales técnicas: un capítulo sobre los records de Java que abre en página impar, dos listados sobre un fondo claro y, en cada uno, una columna de discos negros numerados junto al borde derecho. Bajo cada listado, una lista breve explica las líneas marcadas, cada elemento encabezado por el mismo disco, y el texto cita una línea como «la cabecera ①». Los discos no forman parte del código: quien copie el listado del PDF o de la edición web obtiene Java que compila. Las llamadas numeradas llegaron a Postext por una propuesta de Carl Dea.
+
+## Elaboración
+
+### 1 · Marca las líneas en el comentario del propio código
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Cada marca se escribe donde acaba la línea, tras `//`, como las marcan los libros en AsciiDoc, así que el manuscrito se sigue leyendo bien y el listado compila tal cual. El `{callouts}` de la valla las lee; la lista que sigue a la valla de cierre es la lista explicativa, y un id en la valla (`{#lst:point callouts}`) permite que el texto cite una marca con `:conum[2]`, o una de otro listado con `:conum[2]{of="lst:totals"}`.
+
+### 2 · Da al listado una caja discreta
+
+<Excerpt region="listing" />
+
+El color lo ponen los discos; la caja queda clara y sin marco para que se lean primero. La fila del título usa la sans del texto en el color de acento, lo que une el listado con los títulos del capítulo. Java no tiene coloreado propio en Postext, y no hace falta: los listados de los libros suelen imprimirse a una tinta.
+
+### 3 · Mantén la lista pegada a su listado
+
+<Excerpt region="list" />
+
+La lista explicativa empieza en la línea siguiente a la caja y termina media línea por encima del párrafo que sigue. `keepWithListing`, activo por defecto, nunca deja que un listado cierre una página con su lista en la siguiente: en la página 73 la caja se parte para que sus dos últimas líneas pasen con la primera explicación.
+
+### 4 · Numera el capítulo y pon las cabeceras
+
+<Excerpt region="page" />
+
+Una página de 7⅜ × 9¼ pulgadas con una columna de texto y márgenes simétricos. La apertura compone el número de capítulo grande en el color de acento y baja el folio al pie; las demás páginas llevan el título del libro y el del capítulo.
+
+## Variantes
+
+### Pon los números justo después del código
+
+En listados cortos se lee bien cada disco justo tras su línea:
+
+```diff
+-  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
++  align: 'afterCode', gap: em(1), // each glyph one em after its line's code
+```
+
+### Usa círculos con contorno
+
+```diff
+-  glyph: 'circledFilled', background: col('ink'), // a black disc, a white number
++  glyph: 'circled', background: col('rust'), // a rust ring, a rust number
+```
+
+## Errores frecuentes
+
+- Un párrafo o un título entre la valla de cierre y la lista rompe el vínculo: la lista pasa a ser una lista normal y el listado avisa de que no tiene explicaciones.
+- Las marcas solo se leen tras el comentario de línea del lenguaje o solas al final de la línea. En un lenguaje que el motor no conoce, nombra el comentario con `calloutComment="REM"` en la valla.

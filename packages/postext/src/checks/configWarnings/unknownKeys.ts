@@ -1,6 +1,6 @@
 // The keys each settings object has, checked against its type, and the
 // warning for a key it does not have (#1276: split out of configWarnings.ts).
-import type { HeadingsConfig, ColumnBalancingConfig, HeadingLevelConfig, HeadingStyleConfig, ParagraphStyleConfig, ParagraphDropCap, DropCapLeadIn, TabStop, CanvasViewerConfig, ChecksConfig, ContentInConfigCheckConfig, LineNumbersConfig, CodeStyleConfig, CodeTokenStyle, InlineCodeStyleConfig, ComicsConfig, PanelStyleConfig, NamedPanelStyleConfig, LetteringConfig, BalloonStyleConfig, ComicCastMember, PostextConfig } from '../../types.js';
+import type { HeadingsConfig, ColumnBalancingConfig, HeadingLevelConfig, HeadingStyleConfig, ParagraphStyleConfig, ParagraphDropCap, DropCapLeadIn, TabStop, CanvasViewerConfig, ChecksConfig, ContentInConfigCheckConfig, LineNumbersConfig, CodeStyleConfig, CodeCalloutsConfig, CodeCalloutListConfig, CodeTokenStyle, InlineCodeStyleConfig, ComicsConfig, PanelStyleConfig, NamedPanelStyleConfig, LetteringConfig, BalloonStyleConfig, ComicCastMember, PostextConfig } from '../../types.js';
 import type { ConfigWarning } from '../../vdt.js';
 import { type UnknownKey, unknownKeysOf, CONFIG_KEYS, DOTTED_PATH } from '../../design/elementKeys.js';
 import { CODE_TOKEN_KINDS } from '../../defaults/text/codeStyle.js';
@@ -73,8 +73,14 @@ const CODE_STYLE_KEYS = {
   wrapIndent: true, wrapMarker: true, minFontScale: true, lineNumbers: true, lineNumberColor: true,
   lineNumberGap: true, highlightBackground: true, keepTogether: true, splitMinLines: true, repeatTitle: true,
   continuesMarkerEnabled: true, continuesMarker: true, titleStyle: true, label: true, highlight: true, tokens: true,
-  inline: true,
+  inline: true, callouts: true,
 } satisfies Record<keyof CodeStyleConfig, true>;
+// Code callouts (#2010).
+const CODE_CALLOUTS_KEYS = {
+  enabled: true, show: true, glyph: true, color: true, background: true, fontFamily: true, fontSize: true,
+  fontWeight: true, align: true, gap: true, stripComment: true, list: true,
+} satisfies Record<keyof CodeCalloutsConfig, true>;
+const CODE_CALLOUT_LIST_KEYS = { glyph: true, keepWithListing: true } satisfies Record<keyof CodeCalloutListConfig, true>;
 const CODE_TOKEN_STYLE_KEYS = { color: true, bold: true, italic: true } satisfies Record<keyof CodeTokenStyle, true>;
 const INLINE_CODE_KEYS = {
   fontFamily: true, fontSize: true, color: true, bold: true, italic: true, background: true, borderColor: true,
@@ -172,6 +178,8 @@ export function collectUnknownKeyWarnings(config: PostextConfig): ConfigWarning[
       }
     }
     check(c.inline, INLINE_CODE_KEYS, 'codeStyle.inline');
+    check(c.callouts, CODE_CALLOUTS_KEYS, 'codeStyle.callouts');
+    check(c.callouts?.list, CODE_CALLOUT_LIST_KEYS, 'codeStyle.callouts.list');
   }
   // Comics: the section, its frame, gutters, panel styles, lettering,
   // balloon styles and cast.

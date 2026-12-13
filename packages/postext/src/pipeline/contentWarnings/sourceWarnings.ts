@@ -177,6 +177,12 @@ export function collectContentWarnings(
   out.push(...conditionWarnings(body, parseOptions?.conditions, offset), ...glossaryWarnings(body, parseOptions?.conditions, resolvedConfig.glossary, glossary, offset));
   // The chapter styles it names (#1521).
   out.push(...chapterStyleWarnings(markdown, fm, blocks, config?.chapterStyles, chapters));
+  // Code callouts (#2010): markers and their explanation lists.
+  for (const b of blocks) {
+    const problems = b.code?.callouts?.problems;
+    if (!problems) continue;
+    for (const p of problems) out.push({ kind: 'codeCallout', ...p, ...(b.code!.lang ? { lang: b.code!.lang } : {}), sourceStart: b.sourceStart + offset, sourceEnd: b.sourceEnd + offset });
+  }
   const abs = (r: SourceRange) => ({ sourceStart: r.start + offset, sourceEnd: r.end + offset });
 
   const byId = new Map<string, Resource>();
@@ -275,8 +281,9 @@ export function collectContentWarnings(
           out.push({ kind: 'unknownResourceId', resourceId: span.ref.resourceId, usage: 'ref', ...abs(range) });
         }
       }
-      // An exercise's answer (`[[…]]`, #1225) is a chip the engine styles.
-      const style = span.chip?.gap ? undefined : span.chip?.style;
+      // An exercise's answer (`[[…]]`, #1225) and a code callout's glyph
+      // (`:conum`, #2010) are chips the engine styles.
+      const style = span.chip?.gap || span.chip?.conum ? undefined : span.chip?.style;
       if (style !== undefined && !chipStyles.has(style)) {
         out.push({ kind: 'unknownChipStyle', style, ...abs(inlineRange(body, at, b.sourceEnd)) });
       }
@@ -505,7 +512,7 @@ export function collectContentWarnings(
         if (span.ref && !byId.has(span.ref.resourceId) && once(`ref:${span.ref.resourceId}`)) {
           out.push({ kind: 'unknownResourceId', resourceId: span.ref.resourceId, usage: 'ref', inResource: id, ...where });
         }
-        const style = span.chip?.style;
+        const style = span.chip?.conum ? undefined : span.chip?.style;
         if (style !== undefined && !chipStyles.has(style) && once(`chip:${style}`)) {
           out.push({ kind: 'unknownChipStyle', style, inResource: id, ...where });
         }

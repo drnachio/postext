@@ -6,6 +6,15 @@ import type { ArticleIssueCode } from '../../article/types.js';
 
 /** Members of `ContentWarning` (`../contentWarnings.ts`). */
 export type SourceWarning =
+  /** A code listing's callouts (#2010) that do not match their list:
+   *  `missingItem`, marker `number` has no item in the list after the
+   *  listing; `orphanItem`, item `number` explains no marker; `noList`,
+   *  the listing has markers and no ordered list right after it;
+   *  `outOfOrder`, marker `number` comes after a higher one (allowed, for
+   *  the record); `mixedNumbering`, `<.>` and explicit numbers in one
+   *  listing; `lineOutOfRange`, `callouts="…"` names line `line`, past the
+   *  listing's end. Points at the listing. */
+  | ({ kind: 'codeCallout'; lang?: string } & import('../../parse/codeCallouts/markers.js').CodeCalloutProblem)
   /** A construct of GitHub-flavoured Markdown the build converted
    *  (`markdown.compat: 'gfm'`, #1950), for the record: a pipe table or an
    *  image alone on its line set as the resource `resourceId`, a thematic

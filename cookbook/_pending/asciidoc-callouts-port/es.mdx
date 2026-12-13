@@ -1,0 +1,59 @@
+---
+title: "Un manual que viene de AsciiDoc"
+summary: "Las llamadas de un manual en AsciiDoc tal como se escribieron: un ajuste lee # <1>, -- <.> y <!--1--> en todos los listados, y cada lista <1> pasa a lista 1."
+plain: "Un capítulo de un manual de software escrito antes en AsciiDoc. Las marcas numeradas al final de las líneas de código y las notas bajo cada listado pasan a Postext casi sin reescribir nada."
+description: "Llamadas de AsciiDoc en Postext: codeStyle.callouts.enabled lee # <1>, -- <.> y <!--1--> en todos los listados, y las listas <1> pasan a listas numeradas."
+question: "¿Cómo paso a Postext las llamadas numeradas del código de un manual en AsciiDoc o DocBook?"
+aliases: ["llamadas de AsciiDoc", "calloutlist de DocBook", "lista de llamadas", "conum", "llamadas de código", "migrar AsciiDoc", "Asciidoctor", "marcas numeradas", "llamada escapada"]
+---
+
+## Lo que vas a componer
+
+Tres páginas del manual de Ostler, una cola de tareas de código abierto inventada, tal como salen de su original en AsciiDoc. El capítulo abre en página impar bajo un antetítulo pequeño y espaciado, y cada uno de sus cinco listados está en un lenguaje distinto: un archivo TOML, una tarea en Python, una consulta SQL, una plantilla HTML y, al final, un trozo del propio AsciiDoc. Cada listado marca sus líneas como comenta su lenguaje: `# <1>`, `-- <.>`, `<!--1-->`. En la página, cada marca es un anillo verde azulado en una columna junto al borde derecho de la caja, y cada nota bajo el listado empieza con el mismo anillo. El listado de AsciiDoc del final muestra sus marcas `<1>` tal como se teclean, porque allí son la lección y no una llamada.
+
+## Elaboración
+
+### 1 · Deja las marcas donde las escribió AsciiDoc
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Un listado de AsciiDoc ya cierra sus líneas con `# <1>` en Python y TOML, `-- <1>` en SQL y `<!--1-->` en XML o HTML, y Postext lee esas mismas formas, también dos en una línea (`# <3> <4>`). Así que los listados se copian sin cambios en las vallas del Markdown. Un libro que marca todos sus listados necesita `enabled: true` una vez, no `{callouts}` en cada valla, y un listado que no debe leerse lleva `callouts=false`. Donde el texto dice «véase la llamada 3», escribe `:conum[3]{of="lst:config"}` y da a la valla el id `#lst:config`: el texto imprime entonces el propio anillo.
+
+### 2 · Reescribe la lista de llamadas como lista de Markdown
+
+<Excerpt region="list" />
+
+Lo que cambia es la lista que sigue al bloque. AsciiDoc escribe `<1> texto`, `<2> texto`; Markdown necesita `1. texto`, `2. texto`, justo después de la valla de cierre y sin nada en medio. Los elementos escritos `<.>` se numeran en el orden en que aparecen, igual que las marcas. DocBook separa las marcas del código: cada `<co>` de un `<programlisting>` pasa a ser `# <n>` al final de su línea, y cada `<callout>` de la `<calloutlist>` pasa a ser el elemento n. Un `<areaspec>` que señala líneas por su número pasa a `callouts="3,7"` en la valla. Con el margen superior de la lista a cero y el inferior del listado también a cero, las notas empiezan en la línea siguiente a la caja.
+
+### 3 · Muestra las marcas como texto donde son el tema
+
+<Excerpt region="listing" />
+
+El listado 3.5 es código AsciiDoc, y su `# <1>` tiene que imprimirse. Con `enabled: true` el motor lo tomaría por una marca, así que el Markdown escribe `# \<1>`: la barra invertida deja la marca como texto y el listado muestra `<1>`. Las líneas `<1> texto` de debajo no necesitan barra, porque una marca solo se lee al final de una línea. Cuando nada de un listado debe leerse, `callouts=false` en la valla es más corto que escapar cada línea. Python, SQL y HTML tienen coloreado propio; TOML y AsciiDoc se imprimen en la única tinta del listado.
+
+### 4 · Una columna con márgenes simétricos
+
+<Excerpt region="page" />
+
+Una página de 170 × 240 mm con una columna de 134 mm y márgenes simétricos. Una línea de Source Code Pro a 8,2 pt admite unos 70 caracteres, suficientes para la línea más larga de estos listados y la columna de anillos a su derecha.
+
+## Variantes
+
+### Rotula las notas con el número de línea
+
+Una edición sin sitio para los signos no pone ninguno en el código y empieza cada nota con su línea, *Línea 3*:
+
+```diff
+-  enabled: true, // every fence, as in the AsciiDoc source; callouts=false opts one out
++  enabled: true, show: 'lines', // no glyphs in the code; each note says "Line 3"
+```
+
+### Pon los números entre paréntesis
+
+```diff
+-  glyph: 'circled', background: col('teal'), // a teal ring around a teal number
++  glyph: 'parenthesised', color: col('teal'), // (1) in teal, as plain-text manuals print it
+```
+
+## Errores frecuentes
+
+- Entre la valla de cierre y la lista no puede haber nada: un párrafo o un título en medio deja el listado sin explicaciones. Los títulos de bloque de AsciiDoc (`.Listing 3.1`) pasan a `title="…"` en la valla, no a una línea después.
+- Un dígito en círculo (①) tecleado en un original de AsciiDoc o de Word es texto, no una marca: se copiaría con el código. Cámbialo por `# <1>` en el comentario del lenguaje.

@@ -372,7 +372,16 @@ CODE_STYLE_KEYS = set(CODE_STYLE_ENUMS) | {
     "color", "backgroundEnabled", "background", "padding", "border", "borderRadius", "marginTop", "marginBottom",
     "tabSize", "wrapIndent", "wrapMarker", "minFontScale", "lineNumbers", "lineNumberColor", "lineNumberGap",
     "highlightBackground", "keepTogether", "splitMinLines", "repeatTitle", "continuesMarkerEnabled",
-    "continuesMarker", "titleStyle", "label", "tokens", "inline"}
+    "continuesMarker", "titleStyle", "label", "tokens", "inline", "callouts"}
+# Code callouts (#2010, postext >= 1.135).
+CODE_CALLOUTS_ENUMS = {
+    "show": {"markers", "lines", "none"},
+    "glyph": {"circled", "circledFilled", "square", "squareFilled", "parenthesised", "bracketed", "plain"},
+    "align": {"column", "afterCode"},
+}
+CODE_CALLOUTS_KEYS = set(CODE_CALLOUTS_ENUMS) | {
+    "enabled", "color", "background", "fontFamily", "fontSize", "fontWeight", "gap", "stripComment", "list"}
+CODE_CALLOUT_LIST_KEYS = {"glyph", "keepWithListing"}
 CODE_TOKEN_KINDS = {"keyword", "string", "number", "comment", "function", "type", "operator", "punctuation",
                     "variable", "meta", "prompt", "output"}
 INLINE_CODE_KEYS = {"fontFamily", "fontSize", "color", "bold", "italic", "background", "borderColor", "borderWidth",
@@ -487,6 +496,20 @@ def check_code_style(cfg: dict, where: str, rep: Report) -> None:
         for k in inline:
             if k not in INLINE_CODE_KEYS:
                 rep.warn(where, f"codeStyle.inline.{k} is not an inline code key (ignored)")
+    callouts = cs.get("callouts")
+    if isinstance(callouts, dict):
+        for k, v in callouts.items():
+            if k not in CODE_CALLOUTS_KEYS:
+                rep.warn(where, f"codeStyle.callouts.{k} is not a code callouts key (ignored)")
+            elif k in CODE_CALLOUTS_ENUMS and v not in CODE_CALLOUTS_ENUMS[k]:
+                rep.warn(where, f"codeStyle.callouts.{k} {v!r} is not one of {sorted(CODE_CALLOUTS_ENUMS[k])}: the default is used")
+        lst = callouts.get("list")
+        if isinstance(lst, dict):
+            for k, v in lst.items():
+                if k not in CODE_CALLOUT_LIST_KEYS:
+                    rep.warn(where, f"codeStyle.callouts.list.{k} is not a callout list key (ignored)")
+                elif k == "glyph" and v not in CODE_CALLOUTS_ENUMS["glyph"]:
+                    rep.warn(where, f"codeStyle.callouts.list.glyph {v!r} is not a glyph: the markers' glyph is used")
     if cs.get("blocks") is False:
         rep.info(where, "codeStyle.blocks false: ``` fences are read as Markdown, as up to postext 1.22")
 

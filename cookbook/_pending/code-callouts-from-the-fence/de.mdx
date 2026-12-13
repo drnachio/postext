@@ -1,0 +1,75 @@
+---
+title: "Codeanmerkungen, gesetzt vom Codeblock aus"
+summary: "Ein Betriebshandbuch erklärt eine JSON-Datei und ein Deploy-Skript Zeile für Zeile mit nummerierten Quadraten: callouts=\"3,5,7-9\" am Codeblock, nichts im Code."
+plain: "Drei Seiten eines Serverhandbuchs: eine Einstellungsdatei und ein Skript, gedruckt so, wie sie laufen, mit kleinen nummerierten orangen Quadraten neben einigen Zeilen und unter jeder Datei einer Liste, die jede Nummer erklärt."
+description: "Codeanmerkungen vom Codeblock aus in Postext: Marken auf gewählten Zeilen von JSON-, Bash- und Console-Listings, Quadrate, Bereiche und :conum-Verweise."
+question: "Wie markiere ich Zeilen einer JSON-Datei oder eines Skripts, ohne etwas in den Code zu schreiben?"
+aliases: ["Attribut callouts", "Zeilenanmerkungen", "Anmerkungen in JSON", "Anmerkungen im Skript", "conum", "nummerierte Quadrate", "Betriebshandbuch", "Runbook", "Deploy-Skript"]
+---
+
+## Was Sie setzen
+
+Drei Seiten aus dem Kapitel über das Deployment in einem Serverhandbuch, im Format 170 × 240 mm. Die Konfigurationsdatei des Dienstes, sein Deploy-Skript und zwei Terminalsitzungen stehen in dunklen Kästen, eingefärbt wie in einem Editor, und hinter jeder Zeile, die eine Erklärung braucht, steht ein oranges Quadrat mit einer Nummer. Unter jedem Kasten nimmt eine kurze Liste dieselben Quadrate auf, und der Text verweist auf sie: „der Pool ③“. Nichts davon steht im Code. JSON kennt keine Kommentare, und ein Deploy-Skript wird so kopiert, wie es ist; deshalb nennt der Codeblock die Zeilen, und die Listings bleiben Byte für Byte das, was auf dem Server läuft.
+
+## Zubereitung
+
+### 1 · Nennen Sie die Zeilen am Codeblock
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. `callouts="3,5,6,10,11"` am JSON-Codeblock setzt fünf Marken auf diese Zeilen, gezählt ab der ersten Zeile des Listings, Leerzeilen eingeschlossen ([Codeanmerkungen](/de/docs/document-format#codeanmerkungen)). In `deploy.sh` macht `7-9` die drei Zeilen, die eine Version vorbereiten, zu einer Marke, deren Quadrat auf Zeile 7 steht. Die nummerierte Liste nach jedem Codeblock erklärt seine Marken der Reihe nach, und mit der Kennung des Codeblocks kann der Text auf eine verweisen: `:conum[3]{of="lst:deploy"}`.
+
+### 2 · Geben Sie den Listings einen dunklen Kasten
+
+<Excerpt region="listing" />
+
+Auf dunklem Grund sind die orangen Quadrate das Hellste auf der Seite, und der Dateiname in der Akzentfarbe verbindet die Titelzeile mit ihnen. `afterCode` setzt jedes Quadrat kurz hinter seine Zeile: Die JSON-Zeilen sind sehr unterschiedlich lang, und ein Quadrat neben `"pool": 8,` lässt sich leichter seiner Zeile zuordnen als eines am anderen Rand.
+
+### 3 · Färben Sie JSON und Shell ein
+
+<Excerpt region="paint" />
+
+Die Sprache des Codeblocks (`json`, `bash`, `console`) wählt den eingebauten Tokenizer, und `codeStyle.tokens` gibt jeder Art ihre Farbe. JSON-Schlüssel sind `variable`-Token, dieselbe Art wie `$TARGET` im Skript, daher erscheinen beide blau. In einer `console`-Sitzung sind die getippten Zeilen fett und die Ausgaben der Programme gedämpft, sodass man auf einen Blick sieht, was einzugeben ist.
+
+### 4 · Halten Sie jede Liste unter ihrem Listing
+
+<Excerpt region="list" />
+
+Die Liste beginnt in der Zeile nach dem Kasten und endet eine halbe Zeile über dem folgenden Absatz. `keepWithListing` verhindert, dass eine Seite mit einem Listing endet, dessen Erklärungen erst auf der nächsten beginnen. Kurze Punkte helfen: Die fünf Erklärungen zur JSON-Datei sind je eine Zeile lang, und die ganze Liste bleibt auf der Eröffnungsseite unter ihrem Kasten.
+
+### 5 · Setzen Sie eine Handbuchseite
+
+<Excerpt region="page" />
+
+Eine Seite von 170 × 240 mm mit einer Spalte und gespiegelten Rändern. Die Textspalte fasst etwa 70 Zeichen IBM Plex Mono in 8,2 pt und ein Quadrat, genug für die längste Zeile dieser Seiten, den Befehl `systemctl show`.
+
+## Varianten
+
+### Beschriften Sie die Punkte mit Zeilennummern
+
+Eine Ausgabe ohne Zeichen, etwa ein Export als reiner Text, kann jeden Punkt mit seinen Zeilen beschriften. Das Listing wird sauber gedruckt, und die Liste nennt „Zeile 3“, „Zeilen 7–9“.
+
+```diff
+ const callouts = {
++  show: 'lines', // no glyph in the code: each item starts with its line or lines
+   glyph: 'squareFilled', background: col('signal'), color: col('night'), // a dark number
+```
+
+### Erklären Sie einen Block mit einer Marke
+
+Ein Bereich nennt alle Zeilen, die ein Punkt erklärt. Hier erhält das ganze Objekt `database`, Zeilen 4 bis 8, eine Marke und das Objekt `queue` eine weitere; die Liste hat dann drei Punkte.
+
+~~~diff
+-```json {#lst:config callouts="3,5,6,10,11" title="/etc/relay/config.json"}
++```json {#lst:config callouts="3,4-8,9-12" title="/etc/relay/config.json"}
+~~~
+
+### Richten Sie die Quadrate in einer Spalte aus
+
+```diff
+-  align: 'afterCode', gap: em(1.2), // each glyph a little after its line's code
++  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
+```
+
+## Häufige Fehler
+
+- Die Zeilennummern zählen jede Zeile des Listings, auch die leeren: Zeile 7 von `deploy.sh` ist der Befehl `tar`, nicht der fünfte Befehl.
+- Die Liste braucht so viele Punkte, wie der Codeblock Einträge hat. Ein Punkt zu viel, einer zu wenig oder eine Zeile hinter dem Ende des Listings werden als Warnung `codeCallout` gemeldet.

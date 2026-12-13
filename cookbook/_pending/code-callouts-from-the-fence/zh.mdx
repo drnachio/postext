@@ -1,0 +1,75 @@
+---
+title: "在围栏上标出代码标注"
+summary: "运维手册用编号方块逐行讲解 JSON 文件和部署脚本：围栏上写 callouts=\"3,5,7-9\"，代码里什么都不写。"
+plain: "服务器手册的三页：配置文件和脚本按运行时的原样印出，部分行旁有橙色小编号方块，每个文件下面的列表解释每个编号。"
+description: "Postext 在围栏上放置代码标注：JSON、bash、console 清单的指定行加标记，方块符号、行范围和 :conum 引用。"
+question: "怎样在不改动代码的情况下，给 JSON 文件或 shell 脚本的行加标注？"
+aliases: ["callouts 属性", "按行标注", "JSON 标注", "脚本标注", "conum", "编号方块", "运维手册", "runbook", "部署脚本"]
+---
+
+## 成品一览
+
+一本服务器手册中讲部署的那一章，三页，170 × 240 mm。服务的配置文件、部署脚本和两段终端会话放在深色框里，按编辑器的方式着色；每一行需要说明的代码后面跟着一个带编号的橙色方块。每个框下面有一份简短的列表，用同样的方块逐条说明，正文也引用它们：“连接池 ③”。这些都没有写进代码。JSON 没有注释，部署脚本要原样复制，所以由围栏指明行号，清单与服务器上运行的文件逐字节一致。
+
+## 做法
+
+### 1 · 在围栏上指明行号
+
+代码就是上面的[简短回答](#简短回答)。JSON 围栏上的 `callouts="3,5,6,10,11"` 在这些行上放五个标记，行号从清单第一行算起，空行也算（[代码标注](/zh/docs/document-format#代码标注)）。在 `deploy.sh` 里，`7-9` 把准备新版本的三行算作一个标记，方块落在第 7 行。每个围栏后面的有序列表按顺序解释它的标记；围栏上的 id 让正文可以引用某个标记：`:conum[3]{of="lst:deploy"}`。
+
+### 2 · 给清单一个深色框
+
+<Excerpt region="listing" />
+
+深色底让橙色方块成为页面上最亮的东西，文件名用强调色，把标题行和方块联系起来。`afterCode` 把每个方块放在所在行代码的稍后处：JSON 各行长短差别很大，紧挨着 `"pool": 8,` 的方块比放在对面边缘的更容易对上它的行。
+
+### 3 · 给 JSON 和 shell 着色
+
+<Excerpt region="paint" />
+
+围栏的语言（`json`、`bash`、`console`）选用内置的分词器，`codeStyle.tokens` 给每种记号定颜色。JSON 的键是 `variable` 记号，与脚本里的 `$TARGET` 同类，所以都印成蓝色。在 `console` 会话里，键入的行用粗体，程序的输出变淡，一眼就能看出哪些行需要输入。
+
+### 4 · 让列表紧跟在清单下面
+
+<Excerpt region="list" />
+
+列表从框下一行开始，在下一段上方半行处结束。`keepWithListing` 不让页面在清单处结束而把它的说明留到下一页。短条目也有帮助：JSON 的五条说明各占一行，整个列表留在章首页的框下面。
+
+### 5 · 排一页手册
+
+<Excerpt region="page" />
+
+170 × 240 mm 的页面，单栏，左右页边距镜像。正文栏可容纳约 70 个 8.2 pt 的 IBM Plex Mono 字符外加一个方块，足够放下这几页里最长的一行，即 `systemctl show` 命令。
+
+## 变化
+
+### 用行号标注列表条目
+
+没有符号的版本，例如纯文本导出，可以用行号标注每个条目。清单印得干干净净，列表写作“第 3 行”“第 7–9 行”。
+
+```diff
+ const callouts = {
++  show: 'lines', // no glyph in the code: each item starts with its line or lines
+   glyph: 'squareFilled', background: col('signal'), color: col('night'), // a dark number
+```
+
+### 用一个标记解释整个代码块
+
+行范围列出一个条目解释的所有行。这里整个 `database` 对象（第 4 到 8 行）得到一个标记，`queue` 对象得到另一个；列表就只有三条。
+
+~~~diff
+-```json {#lst:config callouts="3,5,6,10,11" title="/etc/relay/config.json"}
++```json {#lst:config callouts="3,4-8,9-12" title="/etc/relay/config.json"}
+~~~
+
+### 把方块排成一列
+
+```diff
+-  align: 'afterCode', gap: em(1.2), // each glyph a little after its line's code
++  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
+```
+
+## 常见问题
+
+- 行号计入清单的每一行，空行也算：`deploy.sh` 的第 7 行是 `tar` 命令，而不是第五条命令。
+- 列表的条目数要与围栏上的项数相同。多一条、少一条，或者行号超出清单末尾，都会报告为 `codeCallout` 警告。

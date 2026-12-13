@@ -614,9 +614,22 @@ with bold and italic runs.
   book. A language the tokenizer does not know is set plain: register a
   highlighter (`registerCodeHighlighter`) in the host when it must be
   coloured, or accept plain.
+- **Numbered callouts** (Manning, O'Reilly, Pragmatic, AsciiDoc manuals:
+  ① at a line's end, explained in a list under the listing): write the
+  marker in the line's comment (`// <1>`, `# <1>`), `{callouts}` on the
+  fence, and the explanations as an ordered list right after it
+  (`1. …`). Code that must run as printed (JSON, a shell session): no
+  markers in it, `callouts="2,5"` on the fence. Match the glyph
+  (`codeStyle.callouts.glyph`: filled or outlined circle or square, `(1)`,
+  `[1]`), its colour (`background`, `color`), and whether the source sets
+  the glyphs in one column (`align: 'column'`) or after the code
+  (`'afterCode'`). Prose that cites a marker ("line ② checks…") writes
+  `:conum[2]`. A source whose explanations sit beside the code rather than
+  under it: keep them as the list under it (no side placement yet).
 - **Inline code** in a mono face (`grep`, `--force`): `codeStyle.inline`
   (with `background` when the source tints it). Keyboard keys stay chips.
-- **Checks**: `codeOverflow` names listings with lines wider than the box;
+- **Checks**: `codeCallout` names a marker with no item or an item with no
+  marker; `codeOverflow` names listings with lines wider than the box;
   shorten the box's padding, the size, or choose `shrink`/`clip` as the
   source does. A preset stamped below `configVersion` 9 reads fences as
   Markdown: write 9.

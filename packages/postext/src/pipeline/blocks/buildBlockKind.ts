@@ -1,3 +1,4 @@
+import { codeCalloutListItem } from '../code/codeCalloutList.js';
 import { flattenTitleBreaks, flattenTitleBreakSpans } from '../../parse/inlineFormatting.js';
 import { resolveScoreBlockStyle } from '../resources/scoreBlocks.js';
 /**
@@ -286,6 +287,9 @@ export function resolveBlockKind(
           orderedMetrics.perBlock.get(blockIdx) ??
           { numberText: '', numberWidthPx: 0, maxNumberWidthPx: 0 };
         resolvedList = resolveOrderedListItemStyle(depth, resolved, orderedLevelIndentsPx, metric);
+        // An item of a code listing's explanation list (#2010): the
+        // callouts' glyph, or the lines it explains, as its marker.
+        if (rawBlock.codeCalloutItem) resolvedList = codeCalloutListItem(rawBlock.codeCalloutItem, resolvedList, resolved);
       } else {
         resolvedList = resolveUnorderedListItemStyle(
           depth,

@@ -40,7 +40,10 @@ export function renderCodeListing(ctx: WriterContext, b: ContentBlock): string |
   const cs = ctx.resolved.codeStyle ?? resolveCodeStyleConfig(undefined, ctx.resolved.bodyText);
   const set = codeFenceSettings(b, cs);
   const title = code.title?.trim();
-  if (!set.lineNumbers && !set.highlight.size && !title) return undefined;
+  // Code callouts (#2010): each marked line ends with its numbers.
+  const conums = new Map<number, number[]>();
+  if (cs.callouts.show === 'markers') for (const m of code.callouts?.markers ?? []) conums.set(m.line, [...(conums.get(m.line) ?? []), ...m.numbers]);
+  if (!set.lineNumbers && !set.highlight.size && !title && !conums.size) return undefined;
   const md = ctx.chapter.markdown;
   const last = set.start + code.lines.length - 1;
   const width = Math.max(String(set.start).length, String(last).length);
@@ -65,6 +68,9 @@ export function renderCodeListing(ctx: WriterContext, b: ContentBlock): string |
       words = ctx.log.wrap(xml, frag, { block: blockId(ctx), target: { kind: 'markdown', chapter: ctx.chapter.index }, range: [start, start + line.length], role: `code${code.lang ? `:${code.lang}` : ''}` });
     }
     offset += line.length + 1;
+    // Generated, so an edited document brings none of them back.
+    const marks = conums.get(k);
+    if (marks) words += generatedRuns(ctx, [{ text: `  ${marks.map((n) => `(${n})`).join(' ')}`, ...(numberColor ? { color: numberColor } : {}) }], 'code:callout');
     const lit = set.highlight.has(k + 1) && tint;
     const first = k === 0 && !title;
     const lastLine = k === code.lines.length - 1;

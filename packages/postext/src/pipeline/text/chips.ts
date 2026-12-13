@@ -12,8 +12,11 @@
  */
 
 import type { ChipBox, InlineSpan, CharStyleLook, InlineLink } from '../../parse/index.js';
-import { PLACE_CHIP_STYLE } from '../../parse/inlineFormatting.js';
-import type { ResolvedChipStyleConfig, ResolvedCharacterStyleConfig } from '../../types.js';
+import { PLACE_CHIP_STYLE, CONUM_CHIP_STYLE } from '../../parse/inlineFormatting.js';
+import { conumChipBox, conumText } from '../code/codeCalloutGlyph.js';
+import { calloutLineLabel } from '../code/codeCalloutList.js';
+import { DEFAULT_CODE_CALLOUTS, DEFAULT_CODE_STYLE } from '../../defaults/text/codeStyle.js';
+import type { ResolvedChipStyleConfig, ResolvedCharacterStyleConfig, ResolvedCodeCalloutsConfig } from '../../types.js';
 import type { ResolvedConfig } from '../../vdt.js';
 import { pickChipStyle } from '../../defaults/text/chipStyles.js';
 import { dimensionToPx } from '../../units.js';
@@ -32,14 +35,18 @@ export interface ChipContext {
    *  follows. */
   locale?: string;
   dpi: number;
+  /** The code callouts' look, for `:conum[n]` (#2010). */
+  conum?: { callouts: ResolvedCodeCalloutsConfig; family: string; ink: string };
 }
 
-export function chipContextOf(resolved: Pick<ResolvedConfig, 'chipStyles' | 'page'> & Partial<Pick<ResolvedConfig, 'characterStyles' | 'locale' | 'bodyText'>>): ChipContext {
+export function chipContextOf(resolved: Pick<ResolvedConfig, 'chipStyles' | 'page'> & Partial<Pick<ResolvedConfig, 'characterStyles' | 'locale' | 'bodyText' | 'codeStyle'>>): ChipContext {
   const styles = resolved.characterStyles ?? [];
+  const cs = resolved.codeStyle;
   return {
+    ...(cs ? { conum: { callouts: cs.callouts, family: cs.callouts.fontFamily ?? cs.fontFamily, ink: cs.lineNumberColor.hex } } : {}),
     styles: resolved.chipStyles ?? [],
     characterStyles: styles,
-    ...(styles.length > 0 && resolved.bodyText ? { locale: resolvedLocale(resolved as ResolvedConfig) } : {}),
+    ...((styles.length > 0 || resolved.codeStyle) && resolved.bodyText ? { locale: resolvedLocale(resolved as ResolvedConfig) } : {}),
     dpi: resolved.page.dpi,
   };
 }
@@ -171,6 +178,21 @@ export function resolveChipSpans(spans: InlineSpan[], ctx: ChipContext, baseFont
     if (!span.chip) return span;
     // Inline code set as a chip (#624) carries its own box.
     if (span.chip.box && span.chip.style === INLINE_CODE_CHIP_STYLE) return span;
+    // A code callout's number (#2010): the callouts' glyph.
+    if (span.chip.style === CONUM_CHIP_STYLE && span.chip.conum) {
+      const c = ctx.conum ?? { callouts: DEFAULT_CODE_CALLOUTS, family: DEFAULT_CODE_STYLE.fontFamily, ink: DEFAULT_CODE_STYLE.lineNumberColor.hex };
+      const { show, list } = c.callouts;
+      const lines = span.chip.conum.lines;
+      // An edition without glyphs: "line 3" where its list says "Line 3".
+      if (show === 'lines' && lines?.length) {
+        const label = calloutLineLabel(lines, span.chip.conum.start ?? 1, ctx.locale);
+        const text = /^de\b/i.test(ctx.locale ?? '') ? label : label.charAt(0).toLocaleLowerCase(ctx.locale) + label.slice(1); // German keeps its noun capital
+        return { ...span, chip: { ...span.chip, spans: [{ text, bold: false, italic: false }], box: { ...conumChipBox(c.callouts, 'plain', c.family, baseFontSizePx, ctx.dpi, c.ink), fontFamily: undefined, color: undefined, bold: false } } };
+      }
+      const glyph = show === 'markers' ? list.glyph : 'plain';
+      const text = conumText(glyph, span.chip.conum.number);
+      return { ...span, chip: { ...span.chip, spans: [{ text, bold: false, italic: false }], box: conumChipBox(c.callouts, glyph, c.family, baseFontSizePx, ctx.dpi, c.ink) } };
+    }
     // A place for a caret (#1863): no box, nothing beside it.
     if (span.chip.style === PLACE_CHIP_STYLE) return { ...span, chip: { ...span.chip, box: placeBox(baseFontSizePx) } };
     const style = pickChipStyle(ctx.styles, span.chip.style);

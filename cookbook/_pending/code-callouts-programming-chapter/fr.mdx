@@ -1,0 +1,59 @@
+---
+title: "Repères numérotés dans un chapitre de programmation"
+summary: "Un chapitre Java dont les listings terminent leurs lignes clés par un disque numéroté, expliqué dessous : {callouts} à l'ouverture, // <1> dans le code."
+plain: "Un chapitre d'un livre de programmation : des disques noirs numérotés au bout de certaines lignes de code, et sous le code une liste qui explique chaque numéro. Le code copié ne garde pas les numéros."
+description: "Repères dans le code avec Postext : marques // <1> dans des listings Java, signes alignés en colonne, liste d'explications après le bloc et renvois :conum."
+question: "Comment marquer des lignes d'un listing avec ① et les expliquer dessous, comme les livres de programmation ?"
+aliases: ["repères dans le code", "liste de repères", "conum", "marques numérotées", "callouts AsciiDoc", "listing Manning", "listing Java", "annotations de code"]
+---
+
+## Ce que vous allez composer
+
+Trois pages d'un livre de programmation dans le style maison des éditeurs techniques : un chapitre sur les records Java qui s'ouvre sur une belle page, deux listings sur un fond pâle et, dans chacun, une colonne de disques noirs numérotés près du bord droit. Sous chaque listing, une courte liste explique les lignes marquées, chaque élément précédé du même disque, et le texte cite une ligne comme « l'en-tête ① ». Les disques ne font pas partie du code : qui copie le listing depuis le PDF ou l'édition web obtient du Java qui compile. Les repères numérotés sont arrivés dans Postext sur une proposition de Carl Dea.
+
+## Préparation
+
+### 1 · Marquez les lignes dans le commentaire du code lui-même
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Chaque marque s'écrit en fin de ligne, après `//`, comme dans les livres écrits en AsciiDoc : le manuscrit reste lisible et le listing compile tel quel. Le `{callouts}` de la ligne d'ouverture les lit ; la liste qui suit la ligne de fermeture est la liste d'explications, et un identifiant sur la ligne d'ouverture (`{#lst:point callouts}`) permet au texte de citer une marque avec `:conum[2]`, ou celle d'un autre listing avec `:conum[2]{of="lst:totals"}`.
+
+### 2 · Donnez au listing un encadré discret
+
+<Excerpt region="listing" />
+
+La couleur est portée par les disques ; l'encadré reste pâle et sans filet pour qu'on les lise d'abord. La ligne de titre prend la linéale du texte dans la couleur d'accent, ce qui rattache le listing aux titres du chapitre. Postext n'a pas de coloration propre à Java, et il n'en faut pas : les listings des livres s'impriment le plus souvent en une seule encre.
+
+### 3 · Gardez la liste serrée sous son listing
+
+<Excerpt region="list" />
+
+La liste d'explications commence à la ligne qui suit l'encadré et se termine une demi-ligne au-dessus du paragraphe suivant. `keepWithListing`, actif par défaut, ne laisse jamais un listing finir une page avec sa liste sur la suivante : page 73, l'encadré se coupe pour que ses deux dernières lignes passent avec la première explication.
+
+### 4 · Numérotez le chapitre et posez les titres courants
+
+<Excerpt region="page" />
+
+Une page de 7⅜ × 9¼ pouces à une colonne de texte, avec des marges en miroir. L'ouverture compose le numéro de chapitre en grand dans la couleur d'accent et descend son folio en pied ; les autres pages portent le titre du livre et celui du chapitre.
+
+## Variantes
+
+### Placez les signes juste après le code
+
+Dans les listings courts, chaque disque se lit bien juste après sa ligne :
+
+```diff
+-  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
++  align: 'afterCode', gap: em(1), // each glyph one em after its line's code
+```
+
+### Utilisez des cercles au trait
+
+```diff
+-  glyph: 'circledFilled', background: col('ink'), // a black disc, a white number
++  glyph: 'circled', background: col('rust'), // a rust ring, a rust number
+```
+
+## Erreurs fréquentes
+
+- Un paragraphe ou un titre entre la ligne de fermeture et la liste rompt le lien : la liste redevient une liste ordinaire et le listing signale qu'il n'a pas d'explications.
+- Les marques ne sont lues que derrière le commentaire de ligne du langage ou seules en fin de ligne. Pour un langage que le moteur ne connaît pas, nommez le commentaire avec `calloutComment="REM"` sur la ligne d'ouverture.

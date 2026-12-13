@@ -234,6 +234,70 @@ I blocchi rientrati di quattro spazi o una tabulazione dopo una riga vuota vengo
 
 Font, riquadro, ampiezza delle tabulazioni, a capo delle righe lunghe, numerazione e colori della sintassi si configurano in `codeStyle` (vedi [Configurazione › Listati di codice](/it/docs/configuration-styles#listati-di-codice)). Il codice in linea (`` `x` ``) usa il carattere del testo corrente a meno che `codeStyle.inline` ne assegni uno dedicato. Per retrocompatibilità, i libri salvati prima di postext 1.23 che contengono delimitatori li leggono come testo Markdown normale (`codeStyle.blocks: false`). Disponibile da postext 1.23.
 
+### Richiami nel codice
+
+Un richiamo indica una riga di un listato con un segno numerato e la spiega in un elenco posto dopo il listato, come fanno i libri di programmazione (Manning, O’Reilly, Pragmatic) e i manuali scritti in AsciiDoc. Scrivi il segno alla fine della riga, dentro il commento proprio del linguaggio, e aggiungi l’attributo `callouts` al delimitatore di apertura:
+
+~~~markdown
+```java {#lst:point callouts title="Point.java"}
+public record Point(int x, int y) {   // <1>
+  public Point {
+    if (x < 0) throw new IllegalArgumentException(); // <2>
+  }
+}
+```
+
+1. L’intestazione dichiara i componenti; il compilatore scrive i campi e i metodi di accesso.
+2. Un costruttore compatto controlla i valori senza ripetere i parametri.
+~~~
+
+Ogni segno diventa un simbolo alla fine della sua riga (per impostazione predefinita, un cerchio pieno con il numero), e l’elenco numerato che segue il listato diventa il suo elenco di spiegazioni: ogni voce prende il simbolo del proprio numero al posto di `1.`. I segni non fanno parte del codice. Chi copia il listato dall’HTML, dal PDF o dall’EPUB ottiene `public record Point(int x, int y) {` senza `// <1>`, e uno screen reader salta il simbolo e legge il numero della voce nell’elenco.
+
+<table>
+  <thead>
+    <tr>
+      <th>Segno</th>
+      <th>Dove si usa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>// &lt;1&gt;</code>, <code># &lt;1&gt;</code>, <code>-- &lt;1&gt;</code>, <code>; &lt;1&gt;</code></td>
+      <td>Dopo il commento di riga del linguaggio del blocco (la forma di AsciiDoc). Il commento che conteneva solo il segno sparisce con esso.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt;</code></td>
+      <td>Da solo alla fine della riga, per i linguaggi senza commento di riga o i listati in testo semplice.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;!--1--&gt;</code>, <code>/* &lt;1&gt; */</code></td>
+      <td>Dentro un commento di blocco: HTML, XML e CSS.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;.&gt;</code></td>
+      <td>Numerato automaticamente, 1, 2, 3 in ordine, così inserire una riga non richiede di rinumerare.</td>
+    </tr>
+    <tr>
+      <td><code>// (1)</code>, <code># (1)!</code></td>
+      <td>La forma di MkDocs Material, riconosciuta solo dopo un commento: un <code>(1)</code> scritto nel codice resta codice.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt; &lt;2&gt;</code></td>
+      <td>Più segni sulla stessa riga, ciascuno spiegato dalla propria voce.</td>
+    </tr>
+    <tr>
+      <td><code>\&lt;1&gt;</code></td>
+      <td>Un segno con escape: il listato mostra <code>&lt;1&gt;</code> così come è scritto. Solo alla fine di una riga.</td>
+    </tr>
+  </tbody>
+</table>
+
+Quando il codice deve restare esattamente come viene eseguito (un file JSON non ammette commenti, uno script di shell verrà copiato così com’è), colloca i segni dal delimitatore: `callouts="2,5,9-11"` mette il segno 1 sulla riga 2, il segno 2 sulla riga 5 e il segno 3 sulla riga 9 (un intervallo indica le righe che la voce spiega; il simbolo va sulla prima). Le righe si contano dalla prima riga del listato, come per `highlight`. `calloutComment="REM"` indica un commento che il motore non conosce per il linguaggio del blocco, e `stripComment=false` lascia il commento nel listato dopo averne tolto il segno. Un blocco con `callouts=false` non legge segni anche quando `codeStyle.callouts.enabled` li attiva per tutto il libro.
+
+Con un identificatore sul delimitatore (`{#lst:point callouts}`) ogni segno è anche un’ancora a cui il testo può rimandare: `:conum[2]` compone nel testo il simbolo del segno 2 dell’ultimo listato, con un collegamento alla sua riga, e `:conum[2]{of="lst:point"}` indica il listato. Nell’HTML e in un PDF senza tag ogni simbolo nel codice rimanda alla sua voce nell’elenco. `:ref{id="lst:point-2"}` rimanda alla riga come a qualsiasi ancora (vedi [Rimandi e ancore](/it/docs/document-format-notes-references#rimandi-e-ancore)).
+
+La compilazione emette un avviso (`codeCallout`) quando un segno non ha una voce nell’elenco, una voce non spiega alcun segno, un listato con segni non è seguito da un elenco o `callouts="…"` indica una riga oltre la fine del listato. L’aspetto dei simboli, la loro posizione e la scelta di mostrare nell’elenco etichette come «Riga 3» nelle uscite senza simboli si impostano in [`codeStyle.callouts`](/it/docs/configuration-styles#richiami-nel-codice). Disponibile da postext 1.135.
+
 ## Markdown da altri strumenti
 
 Un README di GitHub, la risposta di un modello linguistico, un manoscritto Pandoc o una nota esportata da un editor contengono spesso quattro costrutti che la sintassi di Postext scrive in un altro modo: le tabelle con barre verticali, le immagini, i separatori (`---`) e i link per riferimento. Da postext 1.119 il motore li legge come li scrive il GitHub Flavored Markdown (`markdown.compat: 'gfm'`, il valore predefinito) e trasforma ciascuno in ciò che Postext ha già: una risorsa tabella, una risorsa immagine, uno stacco di sezione o un link normale. Un testo del genere si può quindi incollare in un capitolo e impaginare senza riscriverlo.

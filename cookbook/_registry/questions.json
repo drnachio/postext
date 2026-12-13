@@ -9026,5 +9026,101 @@
       "ru": "Цветные эмодзи в PDF"
     },
     "theme": "type"
+  },
+  "Q286": {
+    "kind": "how",
+    "text": {
+      "en": "How do I number lines of a code listing with ① markers and explain them in a list below, as programming books do?",
+      "es": "¿Cómo marco líneas de un listado con números ① y las explico en una lista debajo, como en los libros de programación?",
+      "ca": "Com marco línies d'un llistat amb números ① i les explico en una llista a sota, com als llibres de programació?",
+      "zh": "怎样像编程书那样，用 ① 这样的编号标出代码清单的某些行，并在下面的列表里解释？",
+      "ar": "كيف أضع علامات مرقّمة مثل ① على أسطر قائمة شيفرة وأشرحها في قائمة تحتها كما تفعل كتب البرمجة؟",
+      "ja": "プログラミングの本のように、コードの行に①のような番号を付けて、下のリストで説明するには？",
+      "pt": "Como marco linhas de uma listagem com números ① e as explico numa lista abaixo, como nos livros de programação?",
+      "fr": "Comment marquer des lignes d'un listing avec des pastilles ① et les expliquer dans une liste dessous, comme dans les livres de programmation ?",
+      "de": "Wie markiere ich Zeilen eines Listings mit ①-Nummern und erkläre sie in einer Liste darunter, wie in Programmierbüchern?",
+      "it": "Come segno le righe di un listato con numeri ① e le spiego in un elenco sotto, come nei libri di programmazione?",
+      "el": "Πώς σημειώνω γραμμές κώδικα με αριθμούς ① και τις εξηγώ σε λίστα από κάτω, όπως στα βιβλία προγραμματισμού;",
+      "ru": "Как пометить строки листинга номерами ① и пояснить их в списке ниже, как в книгах по программированию?"
+    },
+    "index": {
+      "en": "Numbered code callouts",
+      "es": "Llamadas numeradas en el código",
+      "ca": "Crides numerades al codi",
+      "zh": "代码编号标注",
+      "ar": "إشارات مرقّمة في الشيفرة",
+      "ja": "コードの番号付き吹き出し",
+      "pt": "Chamadas numeradas no código",
+      "fr": "Appels numérotés dans le code",
+      "de": "Nummerierte Code-Callouts",
+      "it": "Richiami numerati nel codice",
+      "el": "Αριθμημένες επισημάνσεις κώδικα",
+      "ru": "Нумерованные выноски в коде"
+    },
+    "theme": "type"
+  },
+  "Q287": {
+    "kind": "how",
+    "text": {
+      "en": "How do I mark lines of a JSON file or a shell script without writing anything into the code?",
+      "es": "¿Cómo marco líneas de un fichero JSON o de un script sin escribir nada en el código?",
+      "ca": "Com marco línies d'un fitxer JSON o d'un script sense escriure res al codi?",
+      "zh": "怎样在不改动代码的情况下，给 JSON 文件或 shell 脚本的行加标注？",
+      "ar": "كيف أضع علامات على أسطر ملف JSON أو سكربت دون أن أكتب شيئًا في الشيفرة؟",
+      "ja": "コードに何も書き込まずに、JSON ファイルやシェルスクリプトの行に印を付けるには？",
+      "pt": "Como marco linhas de um arquivo JSON ou de um script sem escrever nada no código?",
+      "fr": "Comment marquer des lignes d'un fichier JSON ou d'un script sans rien écrire dans le code ?",
+      "de": "Wie markiere ich Zeilen einer JSON-Datei oder eines Shell-Skripts, ohne etwas in den Code zu schreiben?",
+      "it": "Come segno le righe di un file JSON o di uno script senza scrivere nulla nel codice?",
+      "el": "Πώς σημειώνω γραμμές ενός αρχείου JSON ή ενός σεναρίου χωρίς να γράψω τίποτα στον κώδικα;",
+      "ru": "Как пометить строки JSON-файла или скрипта, ничего не вписывая в код?"
+    },
+    "index": {
+      "en": "Callouts placed from the fence",
+      "es": "Llamadas colocadas desde la valla",
+      "ca": "Crides col·locades des de la tanca",
+      "zh": "从围栏放置标注",
+      "ar": "إشارات تُوضع من السور",
+      "ja": "フェンスから置く吹き出し番号",
+      "pt": "Chamadas colocadas pela cerca",
+      "fr": "Appels placés depuis le bloc",
+      "de": "Callouts vom Zaun aus gesetzt",
+      "it": "Richiami posti dalla recinzione",
+      "el": "Επισημάνσεις από τη γραμμή του μπλοκ",
+      "ru": "Выноски, заданные в ограждении"
+    },
+    "theme": "type"
+  },
+  "Q288": {
+    "kind": "how",
+    "text": {
+      "en": "How do I bring an AsciiDoc or DocBook book's code callouts into Postext?",
+      "es": "¿Cómo paso a Postext las llamadas de código de un libro en AsciiDoc o DocBook?",
+      "ca": "Com passo a Postext les crides de codi d'un llibre en AsciiDoc o DocBook?",
+      "zh": "怎样把 AsciiDoc 或 DocBook 书里的代码标注搬到 Postext？",
+      "ar": "كيف أنقل إشارات الشيفرة في كتاب AsciiDoc أو DocBook إلى Postext؟",
+      "ja": "AsciiDoc や DocBook の本のコードの吹き出し番号を Postext に移すには？",
+      "pt": "Como levo para o Postext as chamadas de código de um livro em AsciiDoc ou DocBook?",
+      "fr": "Comment reprendre dans Postext les appels de code d'un livre AsciiDoc ou DocBook ?",
+      "de": "Wie übernehme ich die Code-Callouts eines AsciiDoc- oder DocBook-Buchs in Postext?",
+      "it": "Come porto in Postext i richiami nel codice di un libro AsciiDoc o DocBook?",
+      "el": "Πώς μεταφέρω στο Postext τις επισημάνσεις κώδικα ενός βιβλίου AsciiDoc ή DocBook;",
+      "ru": "Как перенести в Postext выноски в коде из книги на AsciiDoc или DocBook?"
+    },
+    "index": {
+      "en": "AsciiDoc callouts in Postext",
+      "es": "Llamadas de AsciiDoc en Postext",
+      "ca": "Crides d'AsciiDoc a Postext",
+      "zh": "Postext 中的 AsciiDoc 标注",
+      "ar": "إشارات AsciiDoc في Postext",
+      "ja": "Postext での AsciiDoc の吹き出し番号",
+      "pt": "Chamadas do AsciiDoc no Postext",
+      "fr": "Appels AsciiDoc dans Postext",
+      "de": "AsciiDoc-Callouts in Postext",
+      "it": "Richiami AsciiDoc in Postext",
+      "el": "Επισημάνσεις AsciiDoc στο Postext",
+      "ru": "Выноски AsciiDoc в Postext"
+    },
+    "theme": "type"
   }
 }

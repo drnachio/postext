@@ -1,0 +1,75 @@
+---
+title: "Llamadas colocadas desde la valla"
+summary: "Un manual de operación explica línea a línea un JSON y un script de despliegue con cuadrados numerados: callouts=\"3,5,7-9\" en la valla, nada en el código."
+plain: "Tres páginas de un manual de servidores: un fichero de ajustes y un script impresos tal como se ejecutan, con pequeños cuadrados naranjas numerados junto a algunas líneas y, debajo de cada fichero, una lista que explica cada número."
+description: "Llamadas de código colocadas desde la valla en Postext: marcas en líneas elegidas de listados JSON, bash y console, cuadrados, rangos y citas :conum."
+question: "¿Cómo marco líneas de un fichero JSON o de un script sin escribir nada en el código?"
+aliases: ["atributo callouts", "llamadas por línea", "llamadas en JSON", "llamadas en un script", "conum", "cuadrados numerados", "manual de operación", "runbook", "script de despliegue"]
+---
+
+## Lo que vas a componer
+
+Tres páginas del capítulo de despliegue de un manual de servidores, a 170 × 240 mm. El fichero de configuración del servicio, su script de despliegue y dos sesiones de terminal van en cajas oscuras, coloreados como los colorearía un editor, y un cuadrado naranja con un número sigue a cada línea que merece explicación. Bajo cada caja, una lista breve repite los mismos cuadrados, y el texto los cita: «el pool ③». Nada de esto está escrito en el código. JSON no admite comentarios y un script de despliegue se copia tal cual, así que es la valla la que nombra las líneas, y los listados siguen siendo, byte a byte, lo que se ejecuta en el servidor.
+
+## Elaboración
+
+### 1 · Nombra las líneas en la valla
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `callouts="3,5,6,10,11"` en la valla del JSON pone cinco marcas en esas líneas, contadas desde la primera del listado, incluidas las vacías ([Llamadas en el código](/es/docs/document-format#llamadas-en-el-código)). En `deploy.sh`, `7-9` convierte en una sola marca las tres líneas que preparan una versión, con su cuadrado en la línea 7. La lista numerada que sigue a cada valla explica sus marcas por orden, y el id de la valla permite que el texto cite una: `:conum[3]{of="lst:deploy"}`.
+
+### 2 · Da a los listados una caja oscura
+
+<Excerpt region="listing" />
+
+Un fondo oscuro hace de los cuadrados naranjas lo más luminoso de la página, y el nombre del fichero en el color de acento une la fila del título con ellos. `afterCode` pone cada cuadrado un poco después de su línea: las líneas del JSON tienen longitudes muy distintas, y un cuadrado junto a `"pool": 8,` se asocia mejor con su línea que uno en el borde opuesto.
+
+### 3 · Colorea el JSON y la shell
+
+<Excerpt region="paint" />
+
+El lenguaje de la valla (`json`, `bash`, `console`) elige el tokenizador integrado, y `codeStyle.tokens` da a cada tipo su color. Las claves del JSON son tokens `variable`, el mismo tipo que `$TARGET` en el script, así que ambos salen en azul. En una sesión `console`, las líneas tecleadas van en negrita y lo que imprimen los programas se atenúa, de modo que se ve de un vistazo qué hay que escribir.
+
+### 4 · Mantén cada lista bajo su listado
+
+<Excerpt region="list" />
+
+La lista empieza en la línea siguiente a la caja y termina media línea por encima del párrafo que sigue. `keepWithListing` impide que una página acabe con un listado cuyas explicaciones empiezan en la siguiente. Los elementos cortos ayudan: las cinco explicaciones del JSON ocupan una línea cada una, y la lista entera cabe en la página de apertura, bajo su caja.
+
+### 5 · Compón una página de manual
+
+<Excerpt region="page" />
+
+Una página de 170 × 240 mm con una columna y márgenes simétricos. La columna de texto da para unos 70 caracteres de IBM Plex Mono a 8,2 pt más un cuadrado, suficiente para la línea más larga de estas páginas, la orden `systemctl show`.
+
+## Variantes
+
+### Etiqueta los elementos con números de línea
+
+Una edición sin signos, una exportación a texto plano por ejemplo, puede etiquetar cada elemento con sus líneas. El listado se imprime limpio y la lista dice «Línea 3», «Líneas 7–9».
+
+```diff
+ const callouts = {
++  show: 'lines', // no glyph in the code: each item starts with its line or lines
+   glyph: 'squareFilled', background: col('signal'), color: col('night'), // a dark number
+```
+
+### Explica un bloque con una sola marca
+
+Un rango nombra todas las líneas que explica un elemento. Aquí el objeto `database` entero, de la línea 4 a la 8, lleva una marca, y el objeto `queue` otra; la lista pasa a tener tres elementos.
+
+~~~diff
+-```json {#lst:config callouts="3,5,6,10,11" title="/etc/relay/config.json"}
++```json {#lst:config callouts="3,4-8,9-12" title="/etc/relay/config.json"}
+~~~
+
+### Alinea los cuadrados en una columna
+
+```diff
+-  align: 'afterCode', gap: em(1.2), // each glyph a little after its line's code
++  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
+```
+
+## Errores frecuentes
+
+- Los números de línea cuentan todas las líneas del listado, también las vacías: la línea 7 de `deploy.sh` es la orden `tar`, no la quinta orden.
+- La lista debe tener tantos elementos como entradas tiene la valla. Un elemento de más, uno de menos o una línea pasado el final del listado se notifican con un aviso `codeCallout`.

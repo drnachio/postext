@@ -1006,7 +1006,7 @@ class DocWalker {
         lines[lines.length - 1]!.runs.push(...runs);
         continue;
       }
-      lines.push({ runs, ...(info?.number !== undefined ? { num: info.number } : {}), ...(info?.highlight ? { highlight: true } : {}) });
+      lines.push({ runs, ...(info?.number !== undefined ? { num: info.number } : {}), ...(info?.highlight ? { highlight: true } : {}), ...(info?.callouts ? { conums: info.callouts } : {}) });
     }
     this.record(block, open.top);
   }
@@ -1185,11 +1185,14 @@ class DocWalker {
       top = { depth, kind: block.listKind, node };
       lists.push(top);
     }
-    const marker = [block.prefixText, block.bulletText, block.separatorText].filter(Boolean).join('');
+    // A code callout's glyph (#2010) reads as its number.
+    const conum = block.bulletChip?.runs.map((r) => r.text).join('');
+    const marker = conum ?? [block.prefixText, block.bulletText, block.separatorText].filter(Boolean).join('');
     const item: ListItemNode = {
       inl: [],
       children: [],
       ...(marker ? { marker } : {}),
+      ...(conum ? { conum: true as const } : {}),
       ...(block.bulletBox ? { box: { checked: block.bulletBox.checked, stroke: block.bulletBox.stroke / block.bulletBox.side } } : {}),
       ...(block.strikethroughText ? { done: true } : {}),
       ...(block.direction ? { dir: block.direction } : {}),

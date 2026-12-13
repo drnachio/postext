@@ -1,7 +1,11 @@
 import type {
   CodeOverflow,
+  CodeCalloutGlyph,
+  CodeCalloutsConfig,
+  CodeCalloutsShow,
   CodeStyleConfig,
   CodeTokenKind,
+  ResolvedCodeCalloutsConfig,
   ColorValue,
   Dimension,
   InlineCodeStyleConfig,
@@ -14,7 +18,7 @@ import { colorsEqual, dimensionsEqual } from '../shared.js';
 /** Code listings (#624): a monospaced face a little smaller than the
  *  text on the text's leading, in a pale box padded by 0.6 em, split
  *  between lines across columns and pages, long lines turned over. */
-export const DEFAULT_CODE_STYLE: Omit<ResolvedCodeStyleConfig, 'color' | 'tokens' | 'continuesMarker' | 'lineHeight' | 'titleStyle' | 'label' | 'inline'> = {
+export const DEFAULT_CODE_STYLE: Omit<ResolvedCodeStyleConfig, 'color' | 'tokens' | 'continuesMarker' | 'lineHeight' | 'titleStyle' | 'label' | 'inline' | 'callouts'> = {
   blocks: true,
   indentedCode: false,
   fontFamily: 'Source Code Pro',
@@ -80,6 +84,49 @@ export const DEFAULT_CODE_TOKENS: Readonly<Record<CodeTokenKind, { color?: Color
 };
 
 export const CODE_OVERFLOWS: readonly CodeOverflow[] = ['wrap', 'shrink', 'clip'];
+
+export const CODE_CALLOUT_GLYPHS: readonly CodeCalloutGlyph[] = ['circled', 'circledFilled', 'square', 'squareFilled', 'parenthesised', 'bracketed', 'plain'];
+export const CODE_CALLOUT_SHOWS: readonly CodeCalloutsShow[] = ['markers', 'lines', 'none'];
+
+/** Code callouts nobody styled (#2010): off, white numbers in dark filled
+ *  circles at three quarters of the code size, aligned at the box's
+ *  right edge. */
+export const DEFAULT_CODE_CALLOUTS: ResolvedCodeCalloutsConfig = {
+  enabled: false,
+  show: 'markers',
+  glyph: 'circledFilled',
+  background: { hex: '#3a3f47', model: 'hex' },
+  fontSize: { value: 0.75, unit: 'em' },
+  fontWeight: 700,
+  align: 'column',
+  gap: { value: 1, unit: 'em' },
+  stripComment: true,
+  list: { glyph: 'circledFilled', keepWithListing: true },
+};
+
+/** `codeStyle.callouts` in full (#2010). */
+export function resolveCodeCallouts(c: CodeCalloutsConfig | undefined): ResolvedCodeCalloutsConfig {
+  if (!c) return DEFAULT_CODE_CALLOUTS;
+  const D = DEFAULT_CODE_CALLOUTS;
+  const glyph = oneOf(CODE_CALLOUT_GLYPHS, c.glyph, D.glyph);
+  return {
+    enabled: c.enabled === true,
+    show: oneOf(CODE_CALLOUT_SHOWS, c.show, D.show),
+    glyph,
+    ...(c.color ? { color: c.color } : {}),
+    background: c.background ?? D.background,
+    ...(c.fontFamily?.trim() ? { fontFamily: c.fontFamily.trim() } : {}),
+    fontSize: c.fontSize ?? D.fontSize,
+    fontWeight: atLeast(c.fontWeight, 1, D.fontWeight),
+    align: c.align === 'afterCode' ? 'afterCode' : 'column',
+    gap: c.gap ?? D.gap,
+    stripComment: c.stripComment !== false,
+    list: {
+      glyph: oneOf(CODE_CALLOUT_GLYPHS, c.list?.glyph, glyph),
+      keepWithListing: c.list?.keepWithListing !== false,
+    },
+  };
+}
 
 const oneOf = <T extends string>(choices: readonly T[], value: unknown, fallback: T): T =>
   typeof value === 'string' && (choices as readonly string[]).includes(value) ? value as T : fallback;
@@ -169,6 +216,7 @@ export function resolveCodeStyleConfig(partial: CodeStyleConfig | undefined, bod
     highlight: p.highlight === 'none' ? 'none' : 'builtin',
     tokens,
     ...(inline ? { inline } : {}),
+    callouts: resolveCodeCallouts(p.callouts),
   };
 }
 
@@ -255,5 +303,6 @@ export function stripCodeStyleDefaults(codeStyle?: CodeStyleConfig): CodeStyleCo
     if (Object.keys(tokens).length > 0) out.tokens = tokens;
   }
   if (codeStyle.inline) out.inline = codeStyle.inline;
+  if (codeStyle.callouts && Object.keys(codeStyle.callouts).length > 0) out.callouts = codeStyle.callouts;
   return Object.keys(out).length > 0 ? out : undefined;
 }

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "journal-article-with-maths",
-  "sourceHash": "7de8bc5f9ed4239b4c6c87334441b987cf00c0d1c74932dc92a6d077203aa8c5",
+  "sourceHash": "98db7393a663d5d89aed3fb6733dc23e75b8bedd8e96bab0c4c4d8c0353e2a96",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.134.3",
+    "postextPdf": "1.134.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.406Z",
+  "capturedAt": "2026-12-13T17:27:09.200Z",
   "variants": {
     "en": {
-      "hash8": "fc3f06e4",
-      "vdtHash": "cc7a3b0e95d3f57927f336bf6c9024e27ee1011a",
+      "hash8": "9b0a2d7e",
+      "vdtHash": "b29a0691b5423bfe2fa325fa5ed0ce21680ac49c",
       "timings": {
-        "importMs": 1481,
-        "fontsMs": 201,
-        "buildMs": 191,
-        "totalMs": 2968,
+        "importMs": 511,
+        "fontsMs": 120,
+        "buildMs": 133,
+        "totalMs": 1498,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Schibsted Grotesk"
         ],
         "pages": 4,
-        "ownLines": 236
+        "ownLines": 250
       },
       "pages": [
         {
@@ -62,8 +62,8 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 155430,
-          "alt": "Page 214: 2 Theory. Figure 1. The pendulum and its symbols: the length L from the pivot to the centre of the bob, the mass m and the amplitude, the angle between the vertical and either turning point of the swing."
+          "bytes": 155114,
+          "alt": "Page 214: 2 Theory. Figure 1. The pendulum and its symbols: the length ￼ from the pivot to the centre of the bob, the mass ￼ and the amplitude ￼ between the vertical and either turning point of the swing."
         },
         {
           "n": 3,
@@ -73,8 +73,8 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 186616,
-          "alt": "Page 215: 4 Results. Table 1. Measured and predicted periods of the one-metre pendulum, in seconds, and their excess and residual in per cent. · Figure 2. The period against the amplitude, as a ratio to T0: Eq. (6) (solid), the first two terms of Eq. (7) (dashed) and the measu…"
+          "bytes": 186628,
+          "alt": "Page 215: 4 Results. Table 1. Measured and predicted periods of the one-metre pendulum, in seconds, and their excess and residual in per cent. · Figure 2. The period against the amplitude, as a ratio to ￼: Eq. (6) (solid), the first two terms of Eq. (7) (dashed) and the measur…"
         },
         {
           "n": 4,
@@ -116,18 +116,18 @@
       },
       "pdf": {
         "file": "journal-article-with-maths.pdf",
-        "bytes": 274577,
+        "bytes": 276738,
         "pages": 4
       },
       "sandbox": {
         "file": "journal-article-with-maths.postext",
-        "bytes": 45002,
+        "bytes": 45999,
         "folio": "ba291173",
         "chapters": [
           {
             "pages": 4,
-            "hash": "734aea6eeb16e8a4",
-            "lines": "6f0d55e2012a26de"
+            "hash": "121873830f40fbb5",
+            "lines": "9ebf1215220e5b13"
           }
         ]
       },
@@ -262,6 +262,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -326,6 +335,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -334,8 +344,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 457,
-        "designElements": 21,
+        "configLeaves": 632,
+        "designElements": 32,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -429,6 +439,7 @@
           "resource-types",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "super-subscripts",
           "title-line-breaks",
           "unnumbered-headings"
@@ -446,18 +457,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

@@ -178,6 +178,9 @@ export interface ParseOptions {
    *  flagged (`ContentBlock.editing`); a text with none of it reads as
    *  without the option. Default `false`. */
   editing?: boolean;
+  /** How code callouts are read (#2010, `codeStyle.callouts`): absent, only
+   *  a fence with the `callouts` attribute reads markers. */
+  codeCallouts?: import('../codeCallouts/markers.js').CodeCalloutReading;
 }
 
 /** A text a drawn box prints from the document (`ContentBlock.designSources`):
@@ -308,6 +311,8 @@ export interface ContentBlock {
   /** The anchors set in this block's text (`:anchor{#id}`, `[text]{#id}`),
    *  in source order (#261). */
   anchorMarks?: AnchorMark[];
+  /** On an item of a code listing's explanation list (#2010). */
+  codeCalloutItem?: import('./blockInfo.js').CodeCalloutItem;
   /** For a `code` block (#624): the listing (see {@link CodeBlockInfo}). */
   code?: CodeBlockInfo;
   /** Present on `score` blocks (#1172). */

@@ -45,7 +45,10 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean, ca
   const plus = resolved.bodyText?.plusUnderline ? { plusUnderline: true } : {};
   // GitHub-flavoured Markdown is read unless the config turns it off (#1950).
   const gfm = resolved.markdown?.compat === 'none' ? {} : { gfm: true };
-  const extra = { ...scores, ...diagrams, ...inputs, ...plus, ...gfm, ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}), ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}), ...glossaryParseOptions(resolved, carry) };
+  // Code callouts read in every listing (#2010), or without their comments.
+  const co = cs?.callouts;
+  const callouts = co && (co.enabled || !co.stripComment) ? { codeCallouts: { enabled: co.enabled, stripComment: co.stripComment } } : {};
+  const extra = { ...scores, ...diagrams, ...inputs, ...plus, ...gfm, ...callouts, ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}), ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}), ...glossaryParseOptions(resolved, carry) };
   if (!cs || (cs.blocks && !cs.indentedCode)) return Object.keys(extra).length > 0 ? extra : undefined;
   return { fences: cs.blocks, indentedCode: cs.indentedCode, ...extra };
 }
@@ -127,7 +130,7 @@ export function codeBoxStyle(resolved: ResolvedConfig): CalloutStyleConfig {
 /** The fence attributes a listing's box reads: its title (in the label
  *  tab when `codeStyle.label` is set, else the title row), an explicit
  *  `label`, and `span` / `placement`. */
-function boxAttrs(block: ContentBlock, labelled: boolean): Record<string, string> {
+function boxAttrs(block: ContentBlock, labelled: boolean, keepNext = 0): Record<string, string> {
   const code = block.code!;
   const attrs: Record<string, string> = { type: CODE_BOX_STYLE_ID };
   const title = code.title;
@@ -135,6 +138,8 @@ function boxAttrs(block: ContentBlock, labelled: boolean): Record<string, string
   if (code.attrs.label !== undefined) attrs.label = code.attrs.label;
   if (code.attrs.span !== undefined) attrs.span = code.attrs.span;
   if (code.attrs.placement !== undefined) attrs.placement = code.attrs.placement;
+  // Its explanation list follows (#2010): the box keeps lines for it.
+  if (keepNext > 0) attrs.keepNextLines = String(keepNext);
   return attrs;
 }
 
@@ -147,19 +152,32 @@ function boxAttrs(block: ContentBlock, labelled: boolean): Record<string, string
  */
 export function wrapCodeBlocks(blocks: readonly ContentBlock[], resolved: ResolvedConfig): { blocks: ContentBlock[]; wrapped: boolean } {
   if (!blocks.some((b) => b.type === 'code')) return { blocks: blocks as ContentBlock[], wrapped: false };
-  const labelled = resolvedCodeStyle(resolved).label !== undefined;
+  const cs = resolvedCodeStyle(resolved);
+  const labelled = cs.label !== undefined;
+  const co = cs.callouts;
   const rtl = resolved.direction === 'rtl';
   const out: ContentBlock[] = [];
   let n = 0;
-  for (const b of blocks) {
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i]!;
+    // `codeStyle.callouts.show: 'none'` (#2010): the explanation lists
+    // are not printed.
+    if (b.codeCalloutItem && co.show === 'none') {
+      while (i + 1 < blocks.length && blocks[i + 1]!.type === 'listItem' && (blocks[i + 1]!.depth ?? 1) > 1) i++;
+      continue;
+    }
     if (b.type !== 'code' || !b.code) { out.push(b); continue; }
+    // A listing with an explanation list after it keeps its last lines
+    // with the list's first three (`list.keepWithListing`): a first item
+    // of three lines splits no other way.
+    const keepNext = co.show !== 'none' && co.list.keepWithListing && blocks[i + 1]?.codeCalloutItem ? 3 : 0;
     const containerId = CODE_CONTAINER_BASE + n++;
     const marker = (type: 'containerStart' | 'containerEnd', at: number): ContentBlock => ({
       type,
       text: '',
       spans: [],
       containerName: 'callout',
-      ...(type === 'containerStart' ? { containerAttrs: boxAttrs(b, labelled) } : {}),
+      ...(type === 'containerStart' ? { containerAttrs: boxAttrs(b, labelled, keepNext) } : {}),
       containerId,
       sourceStart: at,
       sourceEnd: at,

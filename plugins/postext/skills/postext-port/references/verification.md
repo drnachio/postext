@@ -246,6 +246,13 @@ those lines, or run the script.
   labels did not settle. Look for a heading design that changes height with
   the number, or a TOC that pushes pages.
 - `PARSE unclosedMath|unclosedContainer`: a stray `$` or a missing `:::`.
+- `WARN codeCallout` (postext ≥ 1.135): a listing's markers and the list
+  after it do not match. `missingItem n`: add item n to the list;
+  `orphanItem n`: an item explains no marker (a marker lost in the port?);
+  `noList`: the explanations are not an ordered list right after the
+  fence (a paragraph or a heading between them); `lineOutOfRange`:
+  `callouts="…"` names a line past the end. Compare the PDF page: each
+  glyph sits at the end of the line the source marks.
 - `WARN calloutOverflow`: a keep-together box does not fit a column. Set
   `keepTogether: false`, shorten it, or change the box's span.
 - Nothing warns when a **fixed** callout (`placement: "fixed"`) cannot take

@@ -52,7 +52,7 @@ Le paquet exporte une fonction principale de rendu accompagnée d’utilitaires 
   - `'missingGlyph'` (`PdfMissingGlyphWarning`) : des caractères ne disposent d’aucun glyphe dans les fichiers fournis pour cette fonte.
   - `'variableFontDefaultInstance'` (`PdfVariableFontWarning`) : une police variable a été sollicitée à une graisse autre que son instance par défaut.
   - `'cffEmbeddedWhole'` (`PdfCffEmbeddedWholeWarning`) : une fonte CFF (`.otf`) de plus de 2 Mo a dû être incorporée en entier sans sous-ensemble.
-  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`) : un texte de droite à gauche ou à liaisons a été composé sans HarfBuzz faute de pouvoir charger le module WASM (`reason` liste les emplacements testés), entraînant un placement erroné des diacritiques arabes.
+  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`) : un texte de droite à gauche, à liaisons ou indien a été composé sans HarfBuzz faute de pouvoir charger le module WASM (`reason` liste les emplacements testés), entraînant un placement erroné des diacritiques arabes et, en devanagari, en bengali, en tamoul et dans les autres écritures indiennes, des conjointes et des signes vocaliques qui peuvent différer de la mise en page mesurée.
   - `'outputProfileUnavailable'` (`PdfPrintWarning`) : un rendu CMJN n’a pas pu charger son profil de sortie ICC et a utilisé la conversion analytique de secours.
   - `'pageNegativeIgnored'` (`PdfPrintWarning`) : l’option `pageNegative` a été ignorée car PDF/X-1a interdit son mode de fusion.
   - `'spotTintsExhausted'` (`PdfPrintWarning`) : le rendu a dépassé son quota de codes pour les teintes de tons directs distinctes (environ 25 millions) et a basculé le reste en quadrichromie.

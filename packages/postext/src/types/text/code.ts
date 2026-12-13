@@ -153,6 +153,84 @@ export interface CodeStyleConfig {
   /** Inline code in a code face. Unset: inline code is set in the body
    *  face, as before #624. */
   inline?: InlineCodeStyleConfig;
+  /** Numbered code callouts (#2010): markers at the end of code lines
+   *  (`// <1>`, `# <.>`, `<!--1-->`, MkDocs `# (1)!`) drawn as numbered
+   *  glyphs, explained by the ordered list right after the listing. */
+  callouts?: CodeCalloutsConfig;
+}
+
+/** The shape a code callout's number is drawn in (#2010). */
+export type CodeCalloutGlyph = 'circled' | 'circledFilled' | 'square' | 'squareFilled' | 'parenthesised' | 'bracketed' | 'plain';
+
+/** How a listing's callouts show (#2010): `'markers'`, glyphs in the code
+ *  and in front of each item of the list; `'lines'`, no glyph in the code,
+ *  each item opens with the lines it explains ("Line 3", "Lines 4–7"), as
+ *  Quarto sets formats without markers; `'none'`, the markers come out of
+ *  the code and the list is not printed. */
+export type CodeCalloutsShow = 'markers' | 'lines' | 'none';
+
+/** Numbered code callouts (#2010): see {@link CodeStyleConfig.callouts}. */
+export interface CodeCalloutsConfig {
+  /** Read markers in every listing. Default `false`: only a fence with the
+   *  `callouts` attribute reads them, so code that ends in `<1>` (a C++
+   *  template, a shell redirect) prints as written. */
+  enabled?: boolean;
+  /** Default `'markers'`. */
+  show?: CodeCalloutsShow;
+  /** Default `'circledFilled'`. Drawn by Postext, so any number prints in
+   *  any face, alike in every output. */
+  glyph?: CodeCalloutGlyph;
+  /** The number's colour. Default: white on a filled glyph, else the
+   *  listing's line-number colour. */
+  color?: ColorValue;
+  /** The fill of a filled glyph and the outline of an outlined one.
+   *  Default `#3a3f47`. */
+  background?: ColorValue;
+  /** Default: the code face. */
+  fontFamily?: string;
+  /** Relative to the code size. Default `0.75em`. */
+  fontSize?: Dimension;
+  /** Default 700. */
+  fontWeight?: number;
+  /** `'column'` (default): every marker of a listing in one column at the
+   *  box's right edge; `'afterCode'`: right after the line's code. */
+  align?: 'column' | 'afterCode';
+  /** Room between the code and a marker set after it. Default `1em` of the
+   *  code size. */
+  gap?: Dimension;
+  /** Drop the comment characters a marker stood behind when the comment
+   *  held nothing else (`x = 1  // <1>` prints `x = 1` and the glyph).
+   *  Default `true`. */
+  stripComment?: boolean;
+  /** The explanation list. */
+  list?: CodeCalloutListConfig;
+}
+
+/** The explanation list of code callouts (#2010). */
+export interface CodeCalloutListConfig {
+  /** The glyph in front of each item. Default: the markers' glyph. */
+  glyph?: CodeCalloutGlyph;
+  /** Keep the listing's last lines with the list's first item, so the
+   *  list never opens a column alone. Default `true`. */
+  keepWithListing?: boolean;
+}
+
+/** Code callouts with every default filled in (#2010). */
+export interface ResolvedCodeCalloutsConfig {
+  enabled: boolean;
+  show: CodeCalloutsShow;
+  glyph: CodeCalloutGlyph;
+  /** Absent: white on a filled glyph, else `lineNumberColor`. */
+  color?: ColorValue;
+  background: ColorValue;
+  /** Absent: the code face. */
+  fontFamily?: string;
+  fontSize: Dimension;
+  fontWeight: number;
+  align: 'column' | 'afterCode';
+  gap: Dimension;
+  stripComment: boolean;
+  list: { glyph: CodeCalloutGlyph; keepWithListing: boolean };
 }
 
 /** The look of inline code with every default filled in. */
@@ -214,4 +292,5 @@ export interface ResolvedCodeStyleConfig {
   tokens: Record<CodeTokenKind, { color?: ColorValue; bold: boolean; italic: boolean }>;
   /** Absent: inline code in the body face. */
   inline?: ResolvedInlineCodeStyleConfig;
+  callouts: ResolvedCodeCalloutsConfig;
 }

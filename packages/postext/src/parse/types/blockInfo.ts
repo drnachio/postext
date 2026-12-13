@@ -104,6 +104,41 @@ export interface CodeBlockInfo {
   lineStarts: number[];
   /** How the listing was written. */
   fence: '```' | '~~~' | 'indent';
+  /** Its code callouts (#2010), when the fence reads them: the markers
+   *  read out of the lines (or placed by `callouts="3,7"`), and what the
+   *  reading found wrong. */
+  callouts?: {
+    markers: CodeCallout[];
+    /** The fence placed them (`callouts="3,7"`). */
+    placed?: true;
+    problems?: import('../codeCallouts/markers.js').CodeCalloutProblem[];
+    /** The listing's id (`{#lst:id}` or `id="…"`), which names its
+     *  markers' anchors `<id>-<n>`. */
+    id?: string;
+  };
+}
+
+/** A code callout marker (#2010): the line it ends (0-based, in the
+ *  listing), the numbers it carries, and for one the fence placed on a
+ *  range, the range's last line. */
+export interface CodeCallout {
+  line: number;
+  numbers: number[];
+  lastLine?: number;
+}
+
+/** On the items of a code listing's explanation list (#2010): the number
+ *  the item explains and the listing's lines that carry it (0-based); `id`
+ *  is the listing's when it has one. */
+export interface CodeCalloutItem {
+  number: number;
+  lines: number[];
+  /** The listing's first line number (`start`), for "Line 3" labels. */
+  start: number;
+  id?: string;
+  /** Every item's number and lines in the list, so each item's marker
+   *  column is as wide as the widest. */
+  list: Array<{ number: number; lines: number[] }>;
 }
 
 /** The fence of a composed page (#854, DESIGN §3.1), on its

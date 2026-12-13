@@ -235,6 +235,70 @@ Eingerückten Code (vier Leerzeichen oder ein Tabulator nach einer Leerzeile) er
 
 Das Erscheinungsbild eines Listings – Schrift, Kasten, Tabulatorbreite, Verhalten bei überlangen Zeilen, Zeilennummern und Tokenfarben – legt `codeStyle` fest (siehe [Konfiguration › Code-Listings](/de/docs/configuration-styles#code-listings)). Inline-Code (`` `x` ``) bleibt in der Grundschrift, solange `codeStyle.inline` ihm keine eigene zuweist. Bücher, die vor postext 1.23 gespeichert wurden und Codeblöcke enthalten, lesen diese weiterhin wie damals als Markdown (`codeStyle.blocks: false`). (Verfügbar seit postext 1.23.)
 
+### Codeanmerkungen
+
+Eine Codeanmerkung zeigt mit einer nummerierten Marke auf eine Zeile eines Listings und erklärt sie in einer Liste nach dem Listing, wie es Programmierbücher (Manning, O’Reilly, Pragmatic) und AsciiDoc-Handbücher tun. Die Marke steht am Zeilenende im Kommentar der jeweiligen Sprache, und die öffnende Zeile des Codeblocks erhält das Attribut `callouts`:
+
+~~~markdown
+```java {#lst:point callouts title="Point.java"}
+public record Point(int x, int y) {   // <1>
+  public Point {
+    if (x < 0) throw new IllegalArgumentException(); // <2>
+  }
+}
+```
+
+1. Der Kopf deklariert die Komponenten; der Compiler schreibt die Felder und Zugriffsmethoden.
+2. Ein kompakter Konstruktor prüft die Werte, ohne die Parameter zu wiederholen.
+~~~
+
+Jede Marke wird zu einem Zeichen am Ende ihrer Zeile (standardmäßig ein gefüllter Kreis mit der Nummer), und die nummerierte Liste direkt nach dem Listing wird zu seiner Erklärungsliste: Jeder Eintrag trägt statt `1.` das Zeichen seiner Nummer. Die Marken gehören nicht zum Code. Wer das Listing aus dem HTML, dem PDF oder dem EPUB kopiert, erhält `public record Point(int x, int y) {` ohne `// <1>`, und ein Screenreader überspringt das Zeichen und liest die Nummer des Eintrags in der Liste.
+
+<table>
+  <thead>
+    <tr>
+      <th>Marke</th>
+      <th>Einsatz</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>// &lt;1&gt;</code>, <code># &lt;1&gt;</code>, <code>-- &lt;1&gt;</code>, <code>; &lt;1&gt;</code></td>
+      <td>Nach dem Zeilenkommentar der Sprache des Codeblocks (die Form von AsciiDoc). Ein Kommentar, der nur die Marke enthielt, fällt mit ihr weg.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt;</code></td>
+      <td>Allein am Zeilenende, für Sprachen ohne Zeilenkommentar oder für Listings in reinem Text.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;!--1--&gt;</code>, <code>/* &lt;1&gt; */</code></td>
+      <td>In einem Blockkommentar: HTML, XML und CSS.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;.&gt;</code></td>
+      <td>Automatisch nummeriert, 1, 2, 3 der Reihe nach, sodass eine eingefügte Zeile kein Umnummerieren verlangt.</td>
+    </tr>
+    <tr>
+      <td><code>// (1)</code>, <code># (1)!</code></td>
+      <td>Die Form von MkDocs Material, nur nach einem Kommentar erkannt, damit <code>(1)</code> im Code Code bleibt.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt; &lt;2&gt;</code></td>
+      <td>Mehrere Marken in einer Zeile, jede mit einem eigenen Eintrag erklärt.</td>
+    </tr>
+    <tr>
+      <td><code>\&lt;1&gt;</code></td>
+      <td>Eine maskierte Marke: Das Listing zeigt <code>&lt;1&gt;</code> so, wie es geschrieben ist. Nur am Zeilenende.</td>
+    </tr>
+  </tbody>
+</table>
+
+Muss der Code genau so bleiben, wie er läuft (eine JSON-Datei kennt keine Kommentare, ein Shell-Skript wird unverändert kopiert), setzen Sie die Marken von der öffnenden Zeile aus: `callouts="2,5,9-11"` setzt Marke 1 in Zeile 2, Marke 2 in Zeile 5 und Marke 3 in Zeile 9 (ein Bereich nennt die Zeilen, die der Eintrag erklärt; das Zeichen steht in seiner ersten Zeile). Gezählt wird ab der ersten Zeile des Listings, wie bei `highlight`. `calloutComment="REM"` nennt einen Kommentar, den Postext für die Sprache des Codeblocks nicht kennt, und `stripComment=false` lässt den Kommentar im Listing stehen, nachdem die Marke entfernt ist. Ein Codeblock mit `callouts=false` liest keine Marken, auch wenn `codeStyle.callouts.enabled` sie für das ganze Buch einschaltet.
+
+Trägt der Codeblock eine Kennung (`{#lst:point callouts}`), ist jede Marke zugleich ein Verweisziel, auf das der Text zeigen kann: `:conum[2]` setzt das Zeichen von Marke 2 des letzten Listings in den Fließtext, verlinkt mit seiner Zeile, und `:conum[2]{of="lst:point"}` nennt das Listing. Im HTML und in einem PDF ohne Tags verlinkt jedes Zeichen im Code auf seinen Eintrag in der Liste. `:ref{id="lst:point-2"}` verweist auf die Zeile wie auf jedes andere Verweisziel (siehe [Querverweise und Verweisziele](/de/docs/document-format-notes-references#querverweise-und-verweisziele)).
+
+Der Build warnt (`codeCallout`), wenn eine Marke keinen Eintrag in der Liste hat, ein Eintrag keine Marke erklärt, auf ein Listing mit Marken keine Liste folgt oder `callouts="…"` eine Zeile hinter dem Ende des Listings nennt. Wie die Zeichen aussehen, wo sie stehen und ob Ausgaben ohne Zeichen stattdessen Angaben wie „Zeile 3“ in der Liste zeigen, legt [`codeStyle.callouts`](/de/docs/configuration-styles#codeanmerkungen) fest. (Verfügbar seit postext 1.135.)
+
 ## Markdown aus anderen Werkzeugen
 
 Ein README auf GitHub, die Antwort eines Sprachmodells, ein Pandoc-Manuskript oder eine aus einem Editor exportierte Notiz enthalten oft vier Konstrukte, die Postext in seiner eigenen Syntax anders schreibt: Tabellen mit senkrechten Strichen, Bilder, Trennlinien (`---`) und Referenzlinks. Seit postext 1.119 liest die Engine sie so, wie GitHub Flavored Markdown sie schreibt (`markdown.compat: 'gfm'`, die Voreinstellung), und macht aus jedem das, was Postext bereits kennt: eine Tabellenressource, eine Bildressource, einen Abschnittswechsel oder einen gewöhnlichen Link. Einen solchen Text können Sie also in ein Kapitel einfügen und setzen, ohne ihn umzuschreiben.

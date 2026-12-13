@@ -52,7 +52,7 @@ npm install postext postext-pdf
   - `'missingGlyph'`（`PdfMissingGlyphWarning`）：提供されたどのフォントファイルにもグリフが存在しない文字があることを示します。
   - `'variableFontDefaultInstance'`（`PdfVariableFontWarning`）：可変フォントに対して既定インスタンス以外のウェイトが要求されたことを示します。
   - `'cffEmbeddedWhole'`（`PdfCffEmbeddedWholeWarning`）：2 MBを超えるCFF（`.otf`）フェイスがサブセット化されず丸ごと埋め込まれたことを示します。
-  - `'complexShapingUnavailable'`（`PdfComplexShapingWarning`）：HarfBuzzを読み込めず（探索した場所が`reason`に並びます）、右から左へ書く文字や連結文字をHarfBuzzなしで描画したため、アラビア文字の記号位置などがずれることを示します。
+  - `'complexShapingUnavailable'`（`PdfComplexShapingWarning`）：HarfBuzzを読み込めず（探索した場所が`reason`に並びます）、右から左へ書く文字、連結文字、インド系文字をHarfBuzzなしで描画したため、アラビア文字の記号位置がずれたり、デーヴァナーガリー、ベンガル文字、タミル文字などの結合文字や母音記号が測定時のレイアウトと食い違ったりすることを示します。
   - `'outputProfileUnavailable'`（`PdfPrintWarning`）：CMYK描画時に出力プロファイルを読み込めず、簡易的な計算式で色変換したことを示します。
   - `'pageNegativeIgnored'`（`PdfPrintWarning`）：PDF/X-1aでは禁止されている描画モードのため、ページのネガ反転（`pageNegative`）を省いたことを示します。
   - `'spotTintsExhausted'`（`PdfPrintWarning`）：特色の濃度を識別するコード上限（約2,500万）を使い切り、残りの濃度をプロセスカラーで分版したことを示します。

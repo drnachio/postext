@@ -39,7 +39,7 @@
  */
 import { type PDFFont, PDFOperator, PDFOperatorNames, setTextRise, type Color, setCharacterSpacing, setFillingColor, setCharacterSqueeze, moveText, PDFHexString, PDFName } from 'pdf-lib';
 import { lineRuns, resolveParagraph } from 'postext';
-import { complexShaperReady, needsComplexShaping, joinsLetters, hasIndicText } from '../../complexShaping.js';
+import { complexShaperReady, needsComplexShaping, joinsLetters, hasIndicText, hasRightToLeftText } from '../../complexShaping.js';
 import { fileRuns } from '../../faceFiles.js';
 import { withinRightToLeftText, shapesAsCanvas, withBesideLetter } from '../../shapingLanguage.js';
 import { canvasWords } from 'postext/shaping';
@@ -152,7 +152,8 @@ function layoutShapedText(
   if (!complexShaperReady()) return null;
   // A piece with no letter of a string with right-to-left letters has no
   // script, unless a letter stands beside it in its word (#764).
-  return withinRightToLeftText(needsComplexShaping(text), () => layoutRuns(font, text, fontSize, options, spanOp));
+  // An Indic run is not one (#2023): its pieces keep their script.
+  return withinRightToLeftText(hasRightToLeftText(text), () => layoutRuns(font, text, fontSize, options, spanOp));
 }
 
 /** {@link layoutShapedText}, once HarfBuzz is known to be loaded. */

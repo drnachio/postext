@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 001 · Textbook with a margin column ═══════════════════
 // https://postext.dev/en/cookbook/textbook-margin-column
 // Code: MIT · Text: original (CC BY 4.0) · Diagrams: generated in code (CC BY 4.0)
-// Fonts: Merriweather, Merriweather Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Merriweather, Merriweather Sans (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // A chapter of a physics textbook in the column-and-a-half layout: the body text keeps to
 // the main column, and the outer margin is a channel for diagrams, captions and glosses.
 import {
@@ -138,15 +138,23 @@ const footer = { elements: [
 ] };
 // #endregion
 
-const config = () => ({
+// Single-column opener and clean screen defaults for reflowing HTML viewers.
+const [opTitle, opRule, opLead, , opNum] = opener.slot.elements;
+const screenOpener = [
+  { ...opNum, fontSize: pt(28), placement: { anchor: { to: 'container', edge: 'top-left' },
+    size: { width: 'fill' } } },
+  { ...opTitle, fontSize: pt(28), placement: { anchor: { to: '#numeral', edge: 'below' },
+    offset: { y: mm(1.5) }, size: { width: 'fill' } } },
+  opRule, opLead,
+];
+
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // each edition's hyphenation patterns
-  resourceTypes,
-  colorPalette,
+  resourceTypes, colorPalette, layout,
   page: { width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150, margins: { top: mm(TOP),
     bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER), mirror: true } }, // left: recto's inner
-  layout,
   bodyText: { // hyphenation, optimal line breaking and widow control are on by default
-    fontFamily: SERIF, fontWeight: 300, fontSize: pt(9.3), lineHeight: pt(LEAD), color: col('ink'),
+    fontFamily: SERIF, fontSize: pt(9.1), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('accent'),
     referenceBold: false, textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false },
   headings: {
@@ -161,17 +169,20 @@ const config = () => ({
     ],
   },
   headingStyles: [{ id: 'plain', numbered: false }], // ## Questions {style="plain"}
-  orderedLists: { numberFormat: 'arabic', // the default, written out: 'decimal' prints 'undefined'
-    fontFamily: SANS, fontWeight: 800, color: col('accent'), marginTop: pt(0),
-    marginBottom: pt(0) },
-  calloutStyles,
+  orderedLists: { fontFamily: SANS, fontWeight: 800, color: col('accent'),
+    marginTop: pt(0), marginBottom: pt(0) },
+  calloutStyles, header, footer,
   captionStyle: { fontFamily: SANS, fontSize: pt(7.6), labelColor: col('accent'), gap: mm(2) },
   paragraphStyles: [{ id: 'aside', firstLineIndent: pt(0), marginTop: pt(LEAD * 0.5) },
-    { id: 'colophon', fontFamily: SANS, fontSize: pt(6.8), lineHeight: pt(9),
+    { id: 'colophon', fontFamily: SANS, fontSize: pt(6.6), lineHeight: pt(9),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-  header,
-  footer,
-});
+  htmlViewer: { overrides: {
+    layout: { layoutType: 'single', fitFiguresToPage: true },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+      advancedDesign: { minHeight: pt(0), slot: { elements: screenOpener } } }] },
+    header: { elements: [] }, footer: { elements: [] },
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -431,8 +442,8 @@ const resources = [ // no placement: a main-column float, its caption in the cha
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { // text, display and label faces, loaded before the build
-  Merriweather: ['300', '300i', '400i', '700'],
-  'Merriweather Sans': ['300', '300i', '700', '800'],
+  Merriweather: ['400', '400i', '700'],
+  'Merriweather Sans': ['400', '400i', '700', '800'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
@@ -440,7 +451,7 @@ await Promise.all([...drawings].map(([fileId, markup]) => loadSvg(fileId, markup
 // #region build: chapter 4 of a longer book, so the counters start where chapter 3 ended
 const continuation = { pageNumbering: { startAt: 87 }, // odd, like page 1: a recto
   headings: { h1: 3, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 } }; // the next # is chapter 4
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Textbook with a margin column',
   es: 'Libro de texto con columna al margen' }) });

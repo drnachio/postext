@@ -181,8 +181,9 @@ export function facts({ select = 'last', hero = [] } = {}) {
       }
       if (span.chip) {
         inline.add('chip');
-        // An exercise's `[[…]]` is a gap the engine sets with chip styles of its own.
-        if (span.chip.style !== undefined && !span.chip.gap && !styleIds.chip.has(span.chip.style)) {
+        // An exercise's `[[…]]` is a gap, and `:conum[2]` a code callout's glyph (#2010):
+        // the engine sets both with chip styles of its own.
+        if (span.chip.style !== undefined && !span.chip.gap && !span.chip.conum && !styleIds.chip.has(span.chip.style)) {
           unknownStyles.push({ what: 'chip style', id: span.chip.style, at: at(block) });
         }
       }

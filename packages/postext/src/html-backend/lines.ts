@@ -197,6 +197,23 @@ export function renderChip(
 }
 
 /**
+ * The glyph of an item of a code listing's explanation list (#2010,
+ * `VDTBlock.bulletChip`): the chip on the item's first baseline. Its
+ * number is text, so the item reads "1" and a selection copies it as the
+ * list's number.
+ */
+function renderCalloutBullet(block: VDTBlock): string {
+  const chip = block.bulletChip;
+  const first = block.lines[0];
+  if (!chip || block.bulletOffsetX === undefined || !first) return '';
+  const top = first.bbox.y;
+  const baseline = (block.bulletBaselineY ?? first.baseline) - top;
+  return `<div class="pt-bullet pt-conum-item" style="position:absolute;left:0;top:${top}px;height:${first.bbox.height}px;white-space:pre;">` +
+    renderChip(chip, block.bulletOffsetX, baseline, quoteFontString(block.fontString), block.color, () => chip.color ?? block.color) +
+    `</div>`;
+}
+
+/**
  * The box of a task item (`VDTBlock.bulletBox`, #765): an inline SVG the
  * size of the box, from `bulletOffsetX` and centred on `bulletY`, in the
  * marker's colour. Its holder is an image named ☐ or ☑, which is what
@@ -225,6 +242,7 @@ export function renderTaskBox(block: VDTBlock, vertical = false): string {
 
 export function renderBullet(block: VDTBlock, rootDir: TextDirection = 'ltr'): string {
   if (block.type === 'listItem' && block.bulletBox) return renderTaskBox(block);
+  if (block.type === 'listItem' && block.bulletChip) return renderCalloutBullet(block);
   if (
     block.type !== 'listItem' ||
     !block.bulletText ||

@@ -1100,6 +1100,94 @@ registerCodeHighlighter('*', null); // remove a wildcard fallback highlighter
 
 Precedence runs from most specific to most general: a language-specific highlighter beats a wildcard `'*'` highlighter, which in turn overrides the built-in tokenizer. Each returned run can supply either a `token` kind (styled via `tokens`) or a direct CSS hex `color`. If a highlighter returns `undefined`, throws an error, or returns runs that don't concatenate back to the original source lines, the engine safely skips it. Register your highlighters before calling layout — and if your host lays out inside a web worker (as the Sandbox does), register them inside that worker.
 
+### Code callouts
+
+`codeStyle.callouts` sets how the numbered markers of a listing look and where they go (see [Document format › Code callouts](/en/docs/document-format#code-callouts) for the markers themselves). A fence reads its markers when it says `callouts`; `enabled: true` reads them in every listing of the book, which suits a book ported from AsciiDoc, where every listing carries them.
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Default</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td>Reads markers in every listing, not only in fences that say <code>callouts</code>. A fence with <code>callouts=false</code> still reads none.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td><code>'markers'</code> sets the glyphs in the code and in the list. <code>'lines'</code> sets no glyph and labels each list item with its line (<em>Line 3</em>, <em>Lines 4–7</em>), for an edition with no room for glyphs. A <code>:conum[3]</code> in the text then reads <em>line 3</em>. <code>'none'</code> drops both the glyphs and their list.</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>The glyph in the code: <code>'circled'</code>, <code>'circledFilled'</code>, <code>'square'</code>, <code>'squareFilled'</code>, <code>'parenthesised'</code> <code>(1)</code>, <code>'bracketed'</code> <code>[1]</code> or <code>'plain'</code>. The glyph is drawn, not taken from a font, so numbers past 20 look like the rest.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>The fill of a filled glyph and the outline of an outlined one; the number's colour in the bracketed and plain glyphs.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>auto</td>
+      <td>The number's colour. Unset: white on a filled glyph, <code>background</code> otherwise.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>code face, <code>0.75em</code>, <code>700</code></td>
+      <td>The face, size (in ems of the code size) and weight of the numbers.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td><code>'column'</code> sets the glyphs of a listing at one x near the box's right edge, as books set them. <code>'afterCode'</code> sets each just after its line's code.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>The least space between a line's code and its glyph. A line too long for its glyph turns over before the glyph rather than under it.</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>Drops the comment that held nothing but the marker (<code>// &lt;1&gt;</code> leaves nothing behind). The fence attribute <code>stripComment=false</code> keeps it for one listing.</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>The glyph each item of the explanation list takes in place of its number.</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>A listing does not end a column or a page with its list's first lines left for the next one.</td>
+    </tr>
+  </tbody>
+</table>
+
+The glyph is an artifact in a tagged PDF and hidden from assistive technology in the HTML and the EPUB: copied code comes out clean, and the list item reads its number. A reflowable EPUB sets the glyphs in CSS after each line, and a reading system without the style sheet shows them as `(1)`. A Word export writes `(1)` at the end of the line, marked as generated, so an edited document brings none back into the Markdown. Since postext 1.135.
+
 ### Inline code
 
 Configuring `codeStyle.inline` formats backtick spans in a monospaced typeface with an optional tinted chip-like box. Unlike chips, inline code can wrap cleanly at internal spaces or after a hyphen between a letter/digit and a letter — splitting the box cleanly with no extra marker. Spaces inside inline code always keep the code font's natural width and never stretch during justification. When `codeStyle.inline` is omitted, inline code renders in the surrounding text font.

@@ -5,6 +5,7 @@ import { useSandboxDispatch, useSandboxLabels, useSandboxResources, useSandboxSe
 import { CODE_TOKEN_KINDS, DEFAULT_CODE_STYLE, DEFAULT_CODE_TOKENS, dimensionToPx, dimensionsEqual, resolveBodyTextConfig, resolveCalloutStylesConfig, resolveCodeStyleConfig, resolveHeadingsConfig, resolvePageConfig, resolveUnorderedListsConfig } from 'postext';
 import type { CodeStyleConfig, CodeTokenKind, CodeTokenStyle, Dimension, DimensionUnit, InlineCodeStyleConfig } from 'postext';
 import { CalloutLabelFields, CalloutTitleStyleFields } from '../callouts/CalloutStylesSection.js';
+import { CodeCalloutsFields } from './CodeCalloutsFields.js';
 import type { SandboxLabels } from '../../../types/labels.js';
 import {
   CollapsibleSection,
@@ -155,7 +156,6 @@ export const CodeStyleSection = memo(function CodeStyleSection() {
           onReset={() => resetField('indentedCode')}
         />
       </CollapsibleSection>
-
       <CollapsibleSection title={labels.codeGroupType} sectionId="codeStyle.type" variant="subsection">
         <FontPicker
           label={labels.codeFont}
@@ -238,7 +238,6 @@ export const CodeStyleSection = memo(function CodeStyleSection() {
           onReset={() => resetField('tabSize')}
         />
       </CollapsibleSection>
-
       <CollapsibleSection title={labels.codeGroupBox} sectionId="codeStyle.box" variant="subsection">
         <SelectInput
           label={labels.calloutStyleSpan}
@@ -439,6 +438,7 @@ export const CodeStyleSection = memo(function CodeStyleSection() {
         />
       </CollapsibleSection>
 
+      <CodeCalloutsFields raw={raw} cs={cs} update={update} resetField={resetField} />
       <CollapsibleSection title={labels.codeGroupSplit} sectionId="codeStyle.split" variant="subsection">
         <ToggleSwitch
           label={labels.calloutStyleKeepTogether}

@@ -11,6 +11,7 @@ import { describeFitStep, describeFrameOverflowProposal, describeFrameCoverPropo
 import { diagramWarningText } from './diagramWarnings.js';
 import { mathWarningText } from './mathWarnings.js';
 import { conditionWarningText } from '../../conditions/warnings.js';
+import { codeCalloutWarningText, codeOverflowWarningText } from './codeWarnings.js';
 
 /** Where a warning sits, for a message: `page 3` / `offset 120`. A
  *  configuration warning names its setting in the text instead. */
@@ -353,15 +354,7 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
                 ? `"${w.text}": a paragraph inside a box takes no drop cap — it is set without one; set the paragraphs outside the :::callout, or in a frame of a composed page`
               : `"${w.text}": the paragraph opens with no letter to set as a drop cap — it is set without one`;
       break;
-    case 'codeOverflow': {
-      const what = `${w.lines === 1 ? 'A line' : `${w.lines} lines`} of a${w.lang ? ` ${w.lang}` : ''} code listing ${w.lines === 1 ? 'is' : 'are'} wider than its box`;
-      text = w.mode === 'wrap'
-        ? `${what} — turned over`
-        : w.mode === 'clip'
-          ? `${what} — cut at the box's edge`
-          : `${what} — the listing is set at ${Math.round((w.scale ?? 1) * 100)} % of its size, and what still does not fit is turned over`;
-      break;
-    }
+    case 'codeOverflow': text = codeOverflowWarningText(w); break;
     case 'columnsTooNarrow':
       text = `The ${w.columns} columns of a :::columns group are ${Math.round(w.widthPx)} px wide, narrower than six ems of their text — few words fit a line; set fewer columns or a smaller gap`;
       break;
@@ -584,6 +577,7 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'labelStyleUnknown':
       text = `${w.path}: an anchor of "${w.resourceId ?? ''}" names the label style "${w.value}", which labelStyles does not have${w.suggestion ? ` (did you mean "${w.suggestion}"?)` : ''} — its labels take the default look`;
       break;
+    case 'codeCallout': text = codeCalloutWarningText(w); break; // #2010
     default:
       // A kind this build does not know (a VDT from a newer engine).
       text = `Warning "${(w as { kind: string }).kind}"`;

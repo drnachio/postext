@@ -23,6 +23,7 @@ import { conformanceDetail } from './conformanceDetails.js';
 import { diagramDetail, mathDetail } from './diagramMathDetails.js';
 import { pageTemplateDetail } from './pageTemplateDetails.js';
 import { placePrefix } from './placeText.js';
+import { codeCalloutDetail } from './codeCalloutDetail.js';
 
 /** Where a design warning points: the slot (`header`, `part`, `H2`); for
  *  a heading style its `{style="…"}` and, for the running heads of its
@@ -290,6 +291,7 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'unknownCharacterStyle': return `${inResource(payload.inResource)}:span[…]{style="${payload.style}"} — ${labels.warningsUnknownCharacterStyleDetail}`;
     case 'unknownMarkStyle': return `${inResource(payload.inResource)}:mark[…]{style="${payload.style}"} — ${labels.warningsUnknownMarkStyleDetail}`;
     case 'duplicateAnchor': return `{#${payload.anchorId}} — ${labels.warningsDuplicateAnchorDetail}`;
+    case 'codeCallout': return codeCalloutDetail(payload, labels); // #2010
     case 'unknownCitationKey':
       return `@${payload.key} — ${labels.warningsUnknownCitationKeyDetail}`;
     case 'citationsUnavailable': return labels.warningsCitationsUnavailableDetail;

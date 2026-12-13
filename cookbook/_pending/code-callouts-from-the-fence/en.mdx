@@ -1,0 +1,75 @@
+---
+title: "Callouts placed from the fence"
+summary: "An operations manual explains a JSON file and a deploy script line by line with numbered squares: callouts=\"3,5,7-9\" on the fence, nothing in the code."
+plain: "Three pages of a server handbook: a settings file and a script printed exactly as they run, with small numbered orange squares beside some lines and a list under each file that explains every number."
+description: "Code callouts placed from the fence in Postext: markers on chosen lines of JSON, bash and console listings, square glyphs, ranges and :conum citations."
+question: "How do I mark lines of a JSON file or a shell script without writing anything into the code?"
+aliases: ["callouts attribute", "line callouts", "JSON callouts", "shell script callouts", "conum", "numbered squares", "operations manual", "runbook", "deploy script"]
+---
+
+## What you'll build
+
+Three pages from the deployment chapter of a server handbook, 170 × 240 mm. The service's configuration file, its deploy script and two terminal sessions sit in dark boxes, coloured as an editor would colour them, and an orange square with a number follows each line worth explaining. Under each box a short list takes the same squares, and the prose cites them: "the pool ③". None of this is written into the code. JSON has no comments and a deploy script is copied as it is, so the fence names the lines instead, and the listings stay byte for byte what runs on the server.
+
+## Method
+
+### 1 · Name the lines on the fence
+
+The code is [the short answer](#the-short-answer) above. `callouts="3,5,6,10,11"` on the JSON fence puts five markers on those lines, counted from the listing's first line, blank lines included ([Code callouts](/en/docs/document-format#code-callouts)). In `deploy.sh`, `7-9` makes the three lines that prepare a release one marker, with its square on line 7. The ordered list after each fence explains its markers in order, and the fence's id lets the text cite one: `:conum[3]{of="lst:deploy"}`.
+
+### 2 · Give the listings a dark box
+
+<Excerpt region="listing" />
+
+A dark ground makes the orange squares the brightest thing on the page, and the file's name in the accent ties the title row to them. `afterCode` puts each square a little after its line: the JSON lines vary in length, and a square next to `"pool": 8,` is easier to match with its line than one at the far edge.
+
+### 3 · Colour JSON and the shell
+
+<Excerpt region="paint" />
+
+The fence's language (`json`, `bash`, `console`) chooses the built-in tokenizer, and `codeStyle.tokens` gives each kind its colour. JSON keys are `variable` tokens, the same kind as `$TARGET` in the script, so both print in blue. In a `console` session the typed lines are bold and what the programs print is dimmed, so the reader sees at a glance which lines to type.
+
+### 4 · Keep each list under its listing
+
+<Excerpt region="list" />
+
+The list starts on the line after the box and closes half a line above the next paragraph. `keepWithListing` stops a page from ending with a listing whose explanations start on the next one. Short items help here: the five explanations of the JSON file are one line each, so the whole list stays on the opener under its box.
+
+### 5 · Set a handbook page
+
+<Excerpt region="page" />
+
+A 170 × 240 mm page with one column and mirrored margins. The text column leaves room for about 70 characters of IBM Plex Mono at 8.2 pt plus a square, enough for the longest line here, the `systemctl show` command.
+
+## Variations
+
+### Label the items with line numbers
+
+An edition without glyphs, a plain-text export for instance, can label each item with its lines instead. The listing then prints clean and the list reads "Line 3", "Lines 7–9".
+
+```diff
+ const callouts = {
++  show: 'lines', // no glyph in the code: each item starts with its line or lines
+   glyph: 'squareFilled', background: col('signal'), color: col('night'), // a dark number
+```
+
+### Explain a block with one marker
+
+A range names every line an item explains. Here the whole `database` object, lines 4 to 8, gets one marker, and the `queue` object another; the list then has three items.
+
+~~~diff
+-```json {#lst:config callouts="3,5,6,10,11" title="/etc/relay/config.json"}
++```json {#lst:config callouts="3,4-8,9-12" title="/etc/relay/config.json"}
+~~~
+
+### Line the squares up in a column
+
+```diff
+-  align: 'afterCode', gap: em(1.2), // each glyph a little after its line's code
++  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
+```
+
+## Pitfalls
+
+- Line numbers count every line of the listing, blank ones too: line 7 of `deploy.sh` is the `tar` command, not the fifth command.
+- The list must have as many items as the fence has entries. An extra item, a missing one, or a line past the listing's end is reported as a `codeCallout` warning.

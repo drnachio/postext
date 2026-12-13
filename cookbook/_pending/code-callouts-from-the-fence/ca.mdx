@@ -1,0 +1,75 @@
+---
+title: "Crides col·locades des del delimitador"
+summary: "Un manual d'operació explica línia a línia un fitxer JSON i un script de desplegament amb quadrats numerats: callouts=\"3,5,7-9\" al delimitador, res al codi."
+plain: "Tres pàgines d'un manual de servidors: un fitxer de configuració i un script impresos tal com s'executen, amb petits quadrats taronja numerats al costat d'algunes línies i, sota cada fitxer, una llista que explica cada número."
+description: "Crides de codi col·locades des del delimitador a Postext: marques en línies triades de llistats JSON, bash i console, quadrats, intervals i cites :conum."
+question: "Com marco línies d'un fitxer JSON o d'un script sense escriure res al codi?"
+aliases: ["atribut callouts", "crides per línia", "crides en JSON", "crides en un script", "conum", "quadrats numerats", "manual d'operació", "runbook", "script de desplegament"]
+---
+
+## Què compondràs
+
+Tres pàgines del capítol de desplegament d'un manual de servidors, a 170 × 240 mm. El fitxer de configuració del servei, el seu script de desplegament i dues sessions de terminal van en caixes fosques, acolorits com ho faria un editor, i un quadrat taronja amb un número segueix cada línia que mereix explicació. Sota cada caixa, una llista breu repeteix els mateixos quadrats, i el text els cita: «el pool ③». Res d'això no està escrit al codi. JSON no admet comentaris i un script de desplegament es copia tal com és, així que és el delimitador qui anomena les línies, i els llistats continuen sent, byte a byte, el que s'executa al servidor.
+
+## Elaboració
+
+### 1 · Anomena les línies al delimitador
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `callouts="3,5,6,10,11"` al delimitador del JSON posa cinc marques en aquestes línies, comptades des de la primera del llistat, incloses les buides ([Crides al codi](/ca/docs/document-format#crides-al-codi)). A `deploy.sh`, `7-9` converteix en una sola marca les tres línies que preparen una versió, amb el quadrat a la línia 7. La llista numerada que segueix cada delimitador explica les seves marques per ordre, i l'identificador del delimitador permet que el text en citi una: `:conum[3]{of="lst:deploy"}`.
+
+### 2 · Dona als llistats una caixa fosca
+
+<Excerpt region="listing" />
+
+Un fons fosc fa dels quadrats taronja el més lluminós de la pàgina, i el nom del fitxer en el color d'accent lliga la fila del títol amb ells. `afterCode` posa cada quadrat una mica després de la seva línia: les línies del JSON tenen llargades molt diferents, i un quadrat al costat de `"pool": 8,` s'associa millor amb la seva línia que un a la vora oposada.
+
+### 3 · Acoloreix el JSON i la shell
+
+<Excerpt region="paint" />
+
+El llenguatge del delimitador (`json`, `bash`, `console`) tria el tokenitzador integrat, i `codeStyle.tokens` dona a cada tipus el seu color. Les claus del JSON són tokens `variable`, el mateix tipus que `$TARGET` a l'script, així que totes dues surten en blau. En una sessió `console`, les línies teclejades van en negreta i el que imprimeixen els programes s'atenua, de manera que es veu d'un cop d'ull què cal escriure.
+
+### 4 · Mantén cada llista sota el seu llistat
+
+<Excerpt region="list" />
+
+La llista comença a la línia següent a la caixa i acaba mitja línia per sobre del paràgraf que segueix. `keepWithListing` impedeix que una pàgina acabi amb un llistat les explicacions del qual comencen a la següent. Els elements curts hi ajuden: les cinc explicacions del JSON ocupen una línia cadascuna, i la llista sencera cap a la pàgina d'obertura, sota la seva caixa.
+
+### 5 · Compon una pàgina de manual
+
+<Excerpt region="page" />
+
+Una pàgina de 170 × 240 mm amb una columna i marges simètrics. La columna de text admet uns 70 caràcters d'IBM Plex Mono a 8,2 pt més un quadrat, prou per a la línia més llarga d'aquestes pàgines, l'ordre `systemctl show`.
+
+## Variants
+
+### Etiqueta els elements amb números de línia
+
+Una edició sense signes, una exportació a text pla per exemple, pot etiquetar cada element amb les seves línies. El llistat s'imprimeix net i la llista diu «Línia 3», «Línies 7–9».
+
+```diff
+ const callouts = {
++  show: 'lines', // no glyph in the code: each item starts with its line or lines
+   glyph: 'squareFilled', background: col('signal'), color: col('night'), // a dark number
+```
+
+### Explica un bloc amb una sola marca
+
+Un interval anomena totes les línies que explica un element. Aquí l'objecte `database` sencer, de la línia 4 a la 8, porta una marca, i l'objecte `queue` una altra; la llista passa a tenir tres elements.
+
+~~~diff
+-```json {#lst:config callouts="3,5,6,10,11" title="/etc/relay/config.json"}
++```json {#lst:config callouts="3,4-8,9-12" title="/etc/relay/config.json"}
+~~~
+
+### Alinea els quadrats en una columna
+
+```diff
+-  align: 'afterCode', gap: em(1.2), // each glyph a little after its line's code
++  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
+```
+
+## Errors freqüents
+
+- Els números de línia compten totes les línies del llistat, també les buides: la línia 7 de `deploy.sh` és l'ordre `tar`, no la cinquena ordre.
+- La llista ha de tenir tants elements com entrades té el delimitador. Un element de més, un de menys o una línia més enllà del final del llistat es notifiquen amb un avís `codeCallout`.

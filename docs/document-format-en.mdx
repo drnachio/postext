@@ -234,6 +234,70 @@ Four-space or tab-indented blocks are treated as code listings only when `codeSt
 
 Configure code typography, frames, tab width, line wrapping, line numbers, and syntax-highlighting colors via `codeStyle` (see [Configuration › Code listings](/en/docs/configuration-styles#code-listings)). Inline code (`` `x` ``) inherits the surrounding typeface unless `codeStyle.inline` assigns a dedicated font. For backward compatibility, books saved before postext 1.23 that contain fence syntax read those lines as normal Markdown (`codeStyle.blocks: false`). Since postext 1.23.
 
+### Code callouts
+
+A callout points at one line of a listing with a numbered marker and explains it in a list after the listing, the way programming books (Manning, O'Reilly, Pragmatic) and AsciiDoc manuals do. Write the marker at the end of the line, inside the language's own comment, and give the fence the `callouts` attribute:
+
+~~~markdown
+```java {#lst:point callouts title="Point.java"}
+public record Point(int x, int y) {   // <1>
+  public Point {
+    if (x < 0) throw new IllegalArgumentException(); // <2>
+  }
+}
+```
+
+1. The header declares the components; the compiler writes the fields and accessors.
+2. A compact constructor checks the values without repeating the parameters.
+~~~
+
+Each marker becomes a glyph at the end of its line (a filled circle with the number, by default), and the ordered list right after the listing becomes its explanation list: each item takes the glyph of its number in place of `1.`. The markers are not part of the code. A reader who copies the listing from the HTML, the PDF or the EPUB gets `public record Point(int x, int y) {` with no `// <1>`, and a screen reader skips the glyph and reads the item's number in the list.
+
+<table>
+  <thead>
+    <tr>
+      <th>Marker</th>
+      <th>Where it fits</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>// &lt;1&gt;</code>, <code># &lt;1&gt;</code>, <code>-- &lt;1&gt;</code>, <code>; &lt;1&gt;</code></td>
+      <td>After the line comment of the fence's language (AsciiDoc's form). The comment that held nothing but the marker is dropped with it.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt;</code></td>
+      <td>Bare at the end of a line, for languages with no line comment or plain-text listings.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;!--1--&gt;</code>, <code>/* &lt;1&gt; */</code></td>
+      <td>Inside a block comment: HTML, XML and CSS.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;.&gt;</code></td>
+      <td>Numbered automatically, 1, 2, 3 in order, so inserting a line needs no renumbering.</td>
+    </tr>
+    <tr>
+      <td><code>// (1)</code>, <code># (1)!</code></td>
+      <td>MkDocs Material's form, read only after a comment, so <code>(1)</code> in code stays code.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt; &lt;2&gt;</code></td>
+      <td>Several markers on one line, each explained by its own item.</td>
+    </tr>
+    <tr>
+      <td><code>\&lt;1&gt;</code></td>
+      <td>An escaped marker: the listing shows <code>&lt;1&gt;</code> as written. Only at a line's end.</td>
+    </tr>
+  </tbody>
+</table>
+
+When the code must stay exactly as it runs (a JSON file has no comments, a shell script will be copied as is), place the markers from the fence instead: `callouts="2,5,9-11"` puts marker 1 on line 2, marker 2 on line 5 and marker 3 on line 9 (a range names the lines the item explains; the glyph sits on its first line). Lines count from the listing's first line, as `highlight` does. `calloutComment="REM"` names a comment the engine does not know for the fence's language, and `stripComment=false` keeps the comment in the listing after its marker is taken out. A fence with `callouts=false` reads no markers even when `codeStyle.callouts.enabled` turns them on for the whole book.
+
+With an identifier on the fence (`{#lst:point callouts}`) every marker is also an anchor, and the text can point at it: `:conum[2]` sets the glyph of marker 2 of the last listing inline, linked to its line, and `:conum[2]{of="lst:point"}` names the listing. In the HTML and in an untagged PDF each glyph in the code links to its item in the list. `:ref{id="lst:point-2"}` points at the line as at any anchor (see [Cross-references and anchors](/en/docs/document-format-notes-references#cross-references-and-anchors)).
+
+The build warns (`codeCallout`) when a marker has no item in the list, an item explains no marker, a listing with markers has no list after it, or `callouts="…"` names a line past the listing's end. How the glyphs look, where they sit, and whether outputs without glyphs show "Line 3" labels in the list instead is set in [`codeStyle.callouts`](/en/docs/configuration-styles#code-callouts). Since postext 1.135.
+
 ## Markdown from other tools
 
 A GitHub README, the answer of a language model, a Pandoc manuscript, or a note exported from an editor usually holds four constructs that Postext's own syntax writes another way: pipe tables, images, thematic breaks (`---`), and reference links. Since postext 1.119 the engine reads them as GitHub Flavored Markdown writes them (`markdown.compat: 'gfm'`, the default) and turns each into what Postext already has: a table resource, a picture resource, a section break, or an ordinary link. Such a text can be pasted into a chapter and laid out without rewriting it.

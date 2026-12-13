@@ -1100,6 +1100,94 @@ registerCodeHighlighter('*', null); // remove the one registered for every langu
 
 La precedenza va dal più specifico al più generale: un evidenziatore registrato per uno specifico linguaggio supera il jolly `'*'`, che a sua volta supera il tokenizzatore incorporato. Ogni segmento restituito può indicare un tipo di `token` (colorato tramite `tokens`) oppure un `color` esadecimale CSS diretto. Se un evidenziatore restituisce `undefined`, solleva un’eccezione o produce frammenti che, ricomposti, non ricostruiscono esattamente le righe originali, il motore lo ignora in sicurezza. Registra i tuoi evidenziatori prima dell’impaginazione — e se l’applicazione ospite impagina in un web worker (come fa la Sandbox), registrali dentro quel worker.
 
+### Richiami nel codice
+
+`codeStyle.callouts` stabilisce l’aspetto dei segni numerati di un listato e la loro posizione (i segni in sé sono descritti in [Formato del documento › Richiami nel codice](/it/docs/document-format#richiami-nel-codice)). Un blocco legge i suoi segni quando porta l’attributo `callouts`; `enabled: true` li legge in tutti i listati del libro, il che si adatta a un libro portato da AsciiDoc, dove ogni listato li contiene.
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Proprietà</th>
+      <th>Predefinito</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td>Legge i segni in tutti i listati, non solo nei blocchi che portano <code>callouts</code>. Un blocco con <code>callouts=false</code> continua a non leggerne nessuno.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td><code>'markers'</code> compone i simboli nel codice e nell’elenco. <code>'lines'</code> non compone simboli ed etichetta ogni voce dell’elenco con la sua riga (<em>Riga 3</em>, <em>Righe 4–7</em>), per un’edizione in cui i simboli non trovano posto. Un <code>:conum[3]</code> nel testo diventa allora <em>riga 3</em>. <code>'none'</code> elimina sia i simboli sia il loro elenco.</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>Il simbolo nel codice: <code>'circled'</code>, <code>'circledFilled'</code>, <code>'square'</code>, <code>'squareFilled'</code>, <code>'parenthesised'</code> <code>(1)</code>, <code>'bracketed'</code> <code>[1]</code> o <code>'plain'</code>. Il simbolo viene disegnato, non preso da un font, quindi i numeri oltre il 20 hanno lo stesso aspetto degli altri.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>Il riempimento di un simbolo pieno e il contorno di uno vuoto; nei simboli tra parentesi quadre e semplici, il colore del numero.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>automatico</td>
+      <td>Il colore del numero. Se non è impostato: bianco su un simbolo pieno, altrimenti <code>background</code>.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>carattere del codice, <code>0.75em</code>, <code>700</code></td>
+      <td>Il carattere, il corpo (in em del corpo del codice) e il peso dei numeri.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td><code>'column'</code> allinea i simboli di un listato su una stessa ascissa vicino al bordo destro del riquadro, come si fa nei libri. <code>'afterCode'</code> mette ciascun simbolo subito dopo il codice della sua riga.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>Lo spazio minimo tra il codice di una riga e il suo simbolo. Una riga troppo lunga per il suo simbolo va a capo prima del simbolo anziché finirci sotto.</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>Elimina il commento che conteneva solo il segno (<code>// &lt;1&gt;</code> non lascia nulla). L’attributo di blocco <code>stripComment=false</code> lo conserva per un singolo listato.</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>Il simbolo che ogni voce dell’elenco di spiegazioni prende al posto del suo numero.</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>Un listato non chiude una colonna o una pagina lasciando le prime righe del suo elenco alla successiva.</td>
+    </tr>
+  </tbody>
+</table>
+
+In un PDF con tag il simbolo è un artefatto, e nell’HTML e nell’EPUB è nascosto alle tecnologie assistive: il codice copiato esce pulito e la voce dell’elenco si legge con il suo numero. Un EPUB fluido compone i simboli in CSS dopo ogni riga, e un sistema di lettura senza il foglio di stile li mostra come `(1)`. L’esportazione Word scrive `(1)` alla fine della riga, marcato come testo generato, così un documento modificato non ne riporta nessuno nel Markdown. Da postext 1.135.
+
 ### Codice in linea
 
 Configurando `codeStyle.inline`, i tratti racchiusi tra apici inversi vengono composti in carattere monospaziato dentro un riquadro opzionale simile a un chip. A differenza dei chip, il codice in linea può andare a capo in corrispondenza di uno spazio interno oppure dopo un trattino tra una lettera o una cifra e una lettera, spezzando pulitamente il riquadro senza aggiungere alcun segno. Gli spazi interni mantengono sempre la larghezza naturale del carattere monospaziato e non si allargano con la giustificazione. Se `codeStyle.inline` è omesso, il codice in linea conserva il carattere del testo circostante.

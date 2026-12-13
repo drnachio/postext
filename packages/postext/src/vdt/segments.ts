@@ -235,6 +235,14 @@ export interface VDTLineSegment {
    *  as a box with its own text runs. The segment's `text` is the one-char
    *  plain-text placeholder; the words live in `chip.runs`. */
   chip?: VDTChip;
+  /** A code callout's marker (#2010): a glyph (`chip`) the layout set at
+   *  the end of a code line, or in front of an item of the listing's
+   *  explanation list. No character of the code: out of the copied and
+   *  extracted text, hidden from assistive technology (the item it links
+   *  to reads its number), an artifact in a tagged PDF. `href` is the
+   *  `#anchor` of what it links to (the list item, from the code), when
+   *  the listing has an id; `label` what it reads as ("1"). */
+  codeCallout?: { number: number; href?: string; label: string };
   /** Present when this segment renders an inline `:ref{…}` to a resource.
    *  Renderers recolour it (link colour) and the PDF backend emits a link
    *  annotation to the resource's named destination. */

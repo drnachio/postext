@@ -52,7 +52,7 @@ npm install postext postext-pdf
   - `'missingGlyph'`（`PdfMissingGlyphWarning`）：该字体的所有文件均缺少某些字符的字形。
   - `'variableFontDefaultInstance'`（`PdfVariableFontWarning`）：请求了可变字体默认实例以外的字重。
   - `'cffEmbeddedWhole'`（`PdfCffEmbeddedWholeWarning`）：超过 2 MB 的 CFF 字体被整体嵌入。
-  - `'complexShapingUnavailable'`（`PdfComplexShapingWarning`）：未能加载 HarfBuzz（`reason` 列出了已尝试的路径），导致从右向左或连写文字未经塑形直接输出，阿拉伯文标音符号定位可能错位。
+  - `'complexShapingUnavailable'`（`PdfComplexShapingWarning`）：未能加载 HarfBuzz（`reason` 列出了已尝试的路径），导致从右向左、连写或印度系文字未经 HarfBuzz 塑形直接输出：阿拉伯文标音符号定位可能错位，天城文、孟加拉文、泰米尔文等印度系文字的合体字和元音符号可能与测量时的排版不一致。
   - `'outputProfileUnavailable'`（`PdfPrintWarning`）：CMYK 渲染未能加载 ICC 输出特性文件，已改用简化公式转换颜色。
   - `'pageNegativeIgnored'`（`PdfPrintWarning`）：由于 PDF/X-1a 禁止使用相应混合模式，已忽略 `pageNegative` 选项。
   - `'spotTintsExhausted'`（`PdfPrintWarning`）：单次渲染耗尽了区分专色网点浓度的编码配额（约 2500 万个），其余浓度已转为四色分色印刷。

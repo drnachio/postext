@@ -4054,6 +4054,72 @@
     },
     "since": "1.23.0"
   },
+  "code-callouts": {
+    "label": {
+      "en": "Code callouts",
+      "es": "Llamadas de código",
+      "ca": "Crides de codi",
+      "zh": "代码标注",
+      "ar": "إشارات الشيفرة",
+      "ja": "コードの吹き出し番号",
+      "pt": "Chamadas de código",
+      "fr": "Appels de code",
+      "de": "Code-Callouts",
+      "it": "Richiami nel codice",
+      "el": "Επισημάνσεις κώδικα",
+      "ru": "Выноски в коде"
+    },
+    "definition": {
+      "en": "Numbered markers at the end of a listing's lines (// <1>), set as glyphs and explained by the ordered list after the listing; out of the copied code, linked both ways.",
+      "es": "Marcas numeradas al final de las líneas de un listado (// <1>), compuestas como números destacados y explicadas por la lista numerada que lo sigue; fuera del código copiado y enlazadas en los dos sentidos.",
+      "ca": "Marques numerades al final de les línies d'un llistat (// <1>), compostes com a números destacats i explicades per la llista numerada que el segueix; fora del codi copiat i enllaçades en els dos sentits.",
+      "zh": "代码清单行末的编号标记（// <1>），排成编号符号，由清单后的有序列表解释；不进入复制的代码，双向链接。",
+      "ar": "علامات مرقّمة في آخر أسطر قائمة الشيفرة (‎// <1>‎) تُنضَّد رموزًا وتشرحها القائمة المرقّمة التي تليها؛ خارج الشيفرة المنسوخة ومرتبطة في الاتجاهين.",
+      "ja": "コードリストの行末に書く番号マーク（// <1>）。番号記号として組まれ、リストの後の番号付きリストで説明されます。コピーしたコードには入らず、双方向にリンクします。",
+      "pt": "Marcas numeradas no fim das linhas de uma listagem (// <1>), compostas como números destacados e explicadas pela lista numerada após a listagem; fora do código copiado e ligadas nos dois sentidos.",
+      "fr": "Marques numérotées en fin de ligne d'un listing (// <1>), composées en pastilles et expliquées par la liste numérotée qui suit ; hors du code copié, liées dans les deux sens.",
+      "de": "Nummerierte Marken am Zeilenende eines Listings (// <1>), als Zeichen gesetzt und von der nummerierten Liste danach erklärt; nicht im kopierten Code, in beide Richtungen verlinkt.",
+      "it": "Segni numerati a fine riga di un listato (// <1>), composti come numeri evidenziati e spiegati dall'elenco numerato che segue; fuori dal codice copiato, collegati nei due sensi.",
+      "el": "Αριθμημένα σημάδια στο τέλος των γραμμών κώδικα (// <1>), που στοιχειοθετούνται ως σύμβολα και εξηγούνται από την αριθμημένη λίστα μετά τον κώδικα· εκτός του αντιγραμμένου κώδικα, με συνδέσμους και προς τις δύο κατευθύνσεις.",
+      "ru": "Нумерованные метки в конце строк листинга (// <1>), набранные знаками и поясняемые нумерованным списком после листинга; не попадают в скопированный код, связаны ссылками в обе стороны."
+    },
+    "aliases": {
+      "en": ["callout", "conum", "<1>", "numbered markers", "code annotations", "AsciiDoc callouts", "calloutlist"],
+      "es": ["llamada", "conum", "<1>", "marcas numeradas", "anotaciones de código", "callouts de AsciiDoc"],
+      "ca": ["crida", "conum", "<1>", "marques numerades", "anotacions de codi"],
+      "zh": ["标注", "conum", "<1>", "代码注释编号", "callout"],
+      "ar": ["إشارة", "conum", "<1>", "علامات مرقّمة", "callout"],
+      "ja": ["吹き出し番号", "conum", "<1>", "丸数字", "callout"],
+      "pt": ["chamada", "conum", "<1>", "marcas numeradas", "anotações de código"],
+      "fr": ["appel", "conum", "<1>", "pastilles numérotées", "annotations de code", "callouts AsciiDoc"],
+      "de": ["Callout", "conum", "<1>", "nummerierte Marken", "Code-Anmerkungen"],
+      "it": ["richiamo", "conum", "<1>", "segni numerati", "annotazioni del codice"],
+      "el": ["επισήμανση", "conum", "<1>", "callout"],
+      "ru": ["выноска", "conum", "<1>", "нумерованные метки", "callout"]
+    },
+    "group": "text",
+    "docs": {
+      "slug": "document-format",
+      "heading": {
+        "en": "Code callouts",
+        "es": "Llamadas en el código",
+        "ca": "Crides al codi",
+        "zh": "代码标注",
+        "ar": "إشارات الشيفرة المرقمة",
+        "ja": "コードの番号付き注釈",
+        "pt": "Chamadas no código",
+        "fr": "Repères dans le code",
+        "de": "Codeanmerkungen",
+        "it": "Richiami nel codice",
+        "el": "Αριθμημένες επεξηγήσεις κώδικα",
+        "ru": "Выноски в коде"
+      }
+    },
+    "detect": {
+      "markdown": ["(?:^|\\n) {0,3}(?:`{3,}|~{3,})[^\\n]*\\bcallouts\\b", ":conum\\["]
+    },
+    "since": "1.135.0"
+  },
   "body-drop-caps": {
     "label": {
       "en": "Drop caps in body paragraphs",

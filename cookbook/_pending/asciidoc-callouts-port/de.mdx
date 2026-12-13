@@ -1,0 +1,59 @@
+---
+title: "Ein Handbuch, aus AsciiDoc übernommen"
+summary: "AsciiDoc-Callouts bleiben, wie sie sind: Ein Schalter liest # <1>, -- <.> und <!--1--> in jedem Listing, aus jeder <1>-Liste wird eine 1.-Liste."
+plain: "Ein Kapitel eines Software-Handbuchs, das zuerst in AsciiDoc geschrieben war. Die Nummern am Ende der Codezeilen und die Anmerkungen unter jedem Listing kommen fast ohne Umschreiben nach Postext."
+description: "AsciiDoc-Callouts in Postext: codeStyle.callouts.enabled liest # <1>, -- <.> und <!--1--> in jedem Listing, und <1>-Listen werden nummerierte Markdown-Listen."
+question: "Wie übernehme ich die nummerierten Code-Callouts eines AsciiDoc- oder DocBook-Handbuchs in Postext?"
+aliases: ["AsciiDoc-Callouts", "DocBook calloutlist", "Callout-Liste", "conum", "Codeanmerkungen", "AsciiDoc portieren", "Asciidoctor", "nummerierte Marken", "maskierter Callout", "code callouts"]
+---
+
+## Was Sie setzen
+
+Drei Seiten aus dem Handbuch von Ostler, einer erfundenen Open-Source-Aufgabenwarteschlange, so wie sie aus der AsciiDoc-Quelle kommen. Das Kapitel beginnt auf einer rechten Seite unter einer kleinen, gesperrten Dachzeile, und jedes seiner fünf Listings spricht eine andere Sprache: eine TOML-Datei, eine Python-Aufgabe, eine SQL-Abfrage, eine HTML-Vorlage und zuletzt ein Stück AsciiDoc selbst. Jedes Listing markiert seine Zeilen so, wie seine Sprache kommentiert: `# <1>`, `-- <.>`, `<!--1-->`. Im Druck ist jede Marke ein petrolfarbener Ring in einer Spalte nahe dem rechten Rand des Kastens, und jede Anmerkung unter dem Listing beginnt mit demselben Ring. Das AsciiDoc-Listing am Schluss zeigt seine `<1>`-Marken so, wie sie getippt werden, denn dort sind sie der Lehrstoff und kein Callout.
+
+## Zubereitung
+
+### 1 · Die Marken bleiben, wo AsciiDoc sie hingeschrieben hat
+
+Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Ein AsciiDoc-Listing beendet seine Zeilen schon mit `# <1>` in Python und TOML, `-- <1>` in SQL und `<!--1-->` in XML oder HTML, und Postext liest genau diese Formen, auch zwei in einer Zeile (`# <3> <4>`). Die Listings wandern also unverändert in die Codeblöcke des Markdown. Ein Buch, das jedes Listing markiert, braucht einmal `enabled: true` statt `{callouts}` an jedem Codeblock, und ein Listing, das nicht gelesen werden soll, bekommt `callouts=false`. Wo der Text „siehe Callout 3“ sagt, schreiben Sie `:conum[3]{of="lst:config"}` und geben dem Codeblock die ID `#lst:config`: Der Text druckt dann den Ring selbst.
+
+### 2 · Die Callout-Liste wird eine Markdown-Liste
+
+<Excerpt region="list" />
+
+Was sich ändert, ist die Liste nach dem Block. AsciiDoc schreibt `<1> Text`, `<2> Text`; Markdown braucht `1. Text`, `2. Text`, direkt nach dem schließenden Zaun und ohne etwas dazwischen. Einträge mit `<.>` werden in der Reihenfolge nummeriert, in der sie stehen, wie die Marken. DocBook hält die Marken vom Code getrennt: Jedes `<co>` in einem `<programlisting>` wird `# <n>` am Ende seiner Zeile, und jedes `<callout>` der `<calloutlist>` wird Eintrag n. Ein `<areaspec>`, das Zeilen über ihre Nummer angibt, wird `callouts="3,7"` am Codeblock. Mit dem oberen Abstand der Liste und dem unteren Abstand des Listings auf null beginnen die Anmerkungen in der Zeile nach dem Kasten.
+
+### 3 · Marken als Text zeigen, wo sie das Thema sind
+
+<Excerpt region="listing" />
+
+Listing 3.5 ist AsciiDoc-Quelltext, und sein `# <1>` muss gedruckt werden. Mit `enabled: true` hielte die Engine es für eine Marke, deshalb schreibt das Markdown `# \<1>`: Der Backslash lässt die Marke als Text stehen, und das Listing zeigt `<1>`. Die Zeilen `<1> Text` darunter brauchen keinen Backslash, weil eine Marke nur am Ende einer Zeile gelesen wird. Wenn in einem Listing nichts gelesen werden soll, ist `callouts=false` am Codeblock kürzer, als jede Zeile zu maskieren. Python, SQL und HTML haben eine eingebaute Einfärbung; TOML und AsciiDoc erscheinen in der einen Farbe des Listings.
+
+### 4 · Eine Spalte auf gespiegelten Rändern
+
+<Excerpt region="page" />
+
+Eine Seite von 170 × 240 mm mit einer Spalte von 134 mm und gespiegelten Rändern. Eine Zeile Source Code Pro in 8,2 pt fasst dort etwa 70 Zeichen, genug für die längste Zeile dieser Listings und die Spalte der Ringe rechts davon.
+
+## Varianten
+
+### Die Anmerkungen mit Zeilennummern beschriften
+
+Eine Ausgabe ohne Platz für Zeichen setzt keine in den Code und beginnt jede Anmerkung mit ihrer Zeile, *Zeile 3*:
+
+```diff
+-  enabled: true, // every fence, as in the AsciiDoc source; callouts=false opts one out
++  enabled: true, show: 'lines', // no glyphs in the code; each note says "Line 3"
+```
+
+### Die Nummern in Klammern drucken
+
+```diff
+-  glyph: 'circled', background: col('teal'), // a teal ring around a teal number
++  glyph: 'parenthesised', color: col('teal'), // (1) in teal, as plain-text manuals print it
+```
+
+## Häufige Fehler
+
+- Zwischen dem schließenden Zaun und der Liste darf nichts stehen: Ein Absatz oder eine Überschrift dazwischen lässt das Listing ohne Erklärungen. AsciiDocs Blocktitel (`.Listing 3.1`) werden `title="…"` am Codeblock, keine Zeile danach.
+- Eine eingekreiste Ziffer (①), die in einer AsciiDoc- oder Word-Quelle getippt ist, ist Text und keine Marke: Sie würde mit dem Code kopiert. Ersetzen Sie sie durch `# <1>` im Kommentar der Sprache.

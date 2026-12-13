@@ -16,7 +16,7 @@ pageNotes: { "1": "第4章开篇：标题Light and Lenses在正文栏中，外�
 
 ### 1 · 把边栏交给浮动体
 
-这一步的代码见上文的[简短回答](#简短回答)。在[一栏半版式](/zh/docs/configuration-page-layout#版式类型)中，`sideColumnPercent: 30`把176 mm内容宽度的30 %（52.8 mm）分给侧栏，正文栏得到减去7 mm栏间距后余下的部分（116 mm，约为9.3 pt Merriweather的75个字符）。`sideColumnRole: 'floats'`让正文不进入侧栏，`sideColumnSide: 'outer'`把侧栏放在外侧，镜像的页边距会让它逐页换边。图用`span: 'side'`放进侧栏。围栏上带有`span="side"`的框会离开正文流，在正文排到的高度进入侧栏，所以每条术语注都与其围栏后面的那一块平齐开始。
+这一步的代码见上文的[简短回答](#简短回答)。在[一栏半版式](/zh/docs/configuration-page-layout#版式类型)中，`sideColumnPercent: 30`把176 mm内容宽度的30 %（52.8 mm）分给侧栏，正文栏得到减去7 mm栏间距后余下的部分（116 mm，约为9.1 pt Merriweather的75个字符）。`sideColumnRole: 'floats'`让正文不进入侧栏，`sideColumnSide: 'outer'`把侧栏放在外侧，镜像的页边距会让它逐页换边。图用`span: 'side'`放进侧栏。围栏上带有`span="side"`的框会离开正文流，在正文排到的高度进入侧栏，所以每条术语注都与其围栏后面的那一块平齐开始。
 
 ### 2 · 让引用决定每幅图的位置
 

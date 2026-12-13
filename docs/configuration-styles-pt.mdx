@@ -1095,6 +1095,94 @@ registerCodeHighlighter('*', null); // remove o registrado para todas as linguag
 
 Um realçador registrado para uma linguagem específica tem prioridade sobre um coringa `'*'`, que por sua vez prevalece sobre o tokenizador embutido. Cada trecho pode informar uma categoria em `token` (estilizada por `tokens`) ou uma `color` direta em hex CSS. Se a função retornar `undefined`, lançar exceção ou produzir texto que não recomponha exatamente as linhas originais, o motor a ignora e recorre ao padrão. A diagramação consulta esse registro no momento da composição: registre antes de montar o documento — e, se rodar em um Web Worker (como faz o Sandbox), registre dentro do próprio worker.
 
+### Chamadas no código
+
+`codeStyle.callouts` define a aparência das marcas numeradas de uma listagem e onde elas ficam (as marcas em si estão em [Formato do documento › Chamadas no código](/pt/docs/document-format#chamadas-no-código)). Um bloco lê as suas marcas quando traz `callouts`; `enabled: true` as lê em todas as listagens do livro, o que serve a um livro trazido do AsciiDoc, em que toda listagem as tem.
+
+```ts
+const config: PostextConfig = {
+  codeStyle: {
+    callouts: {
+      enabled: true,
+      glyph: 'circledFilled',
+      background: { hex: '#e0a526', model: 'hex' },
+      color: { hex: '#1f2329', model: 'hex' },
+      align: 'column',
+      list: { glyph: 'circledFilled', keepWithListing: true },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Propriedade</th>
+      <th>Padrão</th>
+      <th>Descrição</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>false</code></td>
+      <td>Lê as marcas em todas as listagens, não só nos blocos que trazem <code>callouts</code>. Um bloco com <code>callouts=false</code> continua sem ler nenhuma.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'markers'</code></td>
+      <td><code>'markers'</code> compõe os sinais no código e na lista. <code>'lines'</code> não compõe sinal nenhum e rotula cada item da lista com a sua linha (<em>Linha 3</em>, <em>Linhas 4–7</em>), para uma edição sem espaço para os sinais. Um <code>:conum[3]</code> no texto passa a dizer <em>linha 3</em>. <code>'none'</code> descarta os sinais e a lista deles.</td>
+    </tr>
+    <tr>
+      <td><code>glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>O sinal no código: <code>'circled'</code>, <code>'circledFilled'</code>, <code>'square'</code>, <code>'squareFilled'</code>, <code>'parenthesised'</code> <code>(1)</code>, <code>'bracketed'</code> <code>[1]</code> ou <code>'plain'</code>. O sinal é desenhado, não tirado de uma fonte, então números acima de 20 têm a mesma aparência dos demais.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>#3a3f47</code></td>
+      <td>O preenchimento de um sinal cheio e o contorno de um vazado; nos sinais entre colchetes e simples, a cor do número.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>automático</td>
+      <td>A cor do número. Sem definição: branco sobre um sinal cheio e <code>background</code> nos demais.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td>fonte do código, <code>0.75em</code>, <code>700</code></td>
+      <td>A fonte, o tamanho (em ems do tamanho do código) e o peso dos números.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'column'</code></td>
+      <td><code>'column'</code> alinha os sinais de uma listagem em uma mesma posição horizontal perto da borda direita da caixa, como fazem os livros. <code>'afterCode'</code> põe cada sinal logo depois do código da sua linha.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>1em</code></td>
+      <td>O espaço mínimo entre o código de uma linha e o seu sinal. Uma linha longa demais para o seu sinal quebra antes do sinal em vez de passar por baixo dele.</td>
+    </tr>
+    <tr>
+      <td><code>stripComment</code></td>
+      <td><code>true</code></td>
+      <td>Descarta o comentário que só continha a marca (<code>// &lt;1&gt;</code> não deixa nada). O atributo de bloco <code>stripComment=false</code> o mantém em uma listagem específica.</td>
+    </tr>
+    <tr>
+      <td><code>list.glyph</code></td>
+      <td><code>'circledFilled'</code></td>
+      <td>O sinal que cada item da lista de explicações leva no lugar do seu número.</td>
+    </tr>
+    <tr>
+      <td><code>list.keepWithListing</code></td>
+      <td><code>true</code></td>
+      <td>Uma listagem não termina uma coluna ou uma página deixando as primeiras linhas da sua lista para a seguinte.</td>
+    </tr>
+  </tbody>
+</table>
+
+O sinal é um artefato em um PDF com tags e fica oculto para as tecnologias assistivas no HTML e no EPUB: o código copiado sai limpo, e o item da lista é lido com o seu número. Um EPUB refluível compõe os sinais em CSS depois de cada linha, e um sistema de leitura sem a folha de estilo os mostra como `(1)`. A exportação para Word escreve `(1)` no fim da linha, marcado como gerado, de modo que um documento editado não traz nenhum de volta para o Markdown. Desde o postext 1.135.
+
 ### Código em linha
 
 `codeStyle.inline` formata trechos entre crases com fonte monoespaçada, dentro de uma caixinha semelhante a um chip. O trecho pode quebrar de linha em espaços ou após um hífen entre letra/algarismo e letra — nesses casos, a caixa é repartida ao meio sem adicionar hífens extras. Os espaços internos preservam a largura da fonte de código e não são esticados pela justificação da linha. Se omitido, o código em linha continua usando a fonte do texto corrido.

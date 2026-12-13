@@ -1,0 +1,59 @@
+---
+title: "Chamadas numeradas em um capítulo de programação"
+summary: "Um capítulo de Java cujas listagens fecham as linhas-chave com um disco numerado, explicado numa lista abaixo: {callouts} na cerca, // <1> no código."
+plain: "Um capítulo de um livro de programação: discos pretos numerados no fim de algumas linhas de código e, embaixo, uma lista que explica cada número. Quem copia o código não leva os números."
+description: "Chamadas de código com o Postext: marcas // <1> em listagens Java, sinais numa coluna, a lista de explicações depois da cerca e citações :conum no texto."
+question: "Como marco linhas de uma listagem com ① e as explico numa lista abaixo, como nos livros de programação?"
+aliases: ["chamadas de código", "lista de chamadas", "conum", "marcas numeradas", "callouts do AsciiDoc", "listagem Manning", "listagem Java", "anotações de código"]
+---
+
+## O que você vai compor
+
+Três páginas de um livro de programação no estilo das editoras técnicas: um capítulo sobre os records de Java que abre em página ímpar, duas listagens sobre um fundo claro e, em cada uma, uma coluna de discos pretos numerados perto da borda direita. Sob cada listagem, uma lista curta explica as linhas marcadas, cada item encabeçado pelo mesmo disco, e o texto cita uma linha como "o cabeçalho ①". Os discos não fazem parte do código: quem copia a listagem do PDF ou da edição web obtém Java que compila. As chamadas numeradas chegaram ao Postext por uma proposta de Carl Dea.
+
+## Preparo
+
+### 1 · Marque as linhas no comentário do próprio código
+
+O código é [a resposta curta](#a-resposta-curta) acima. Cada marca é escrita onde a linha termina, depois de `//`, como os livros em AsciiDoc as marcam; assim o manuscrito continua legível e a listagem compila como foi digitada. O `{callouts}` da cerca as lê; a lista logo depois da cerca de fechamento é a lista de explicações, e um identificador na cerca (`{#lst:point callouts}`) permite que o texto cite uma marca com `:conum[2]`, ou uma de outra listagem com `:conum[2]{of="lst:totals"}`.
+
+### 2 · Dê à listagem um boxe discreto
+
+<Excerpt region="listing" />
+
+A cor fica com os discos; o boxe continua claro e sem fio para que eles sejam lidos primeiro. A linha do título usa a sans do texto na cor de destaque, o que liga a listagem aos títulos do capítulo. O Java não tem coloração própria no Postext, e ela não faz falta: as listagens dos livros costumam ser impressas em uma só tinta.
+
+### 3 · Mantenha a lista junto da sua listagem
+
+<Excerpt region="list" />
+
+A lista de explicações começa na linha seguinte ao boxe e termina meia linha acima do parágrafo seguinte. `keepWithListing`, ligado por padrão, nunca deixa uma listagem fechar uma página com a lista na próxima: na página 73 o boxe se divide para que as suas duas últimas linhas passem junto com a primeira explicação.
+
+### 4 · Numere o capítulo e ponha os cabeços
+
+<Excerpt region="page" />
+
+Uma página de 7⅜ × 9¼ polegadas com uma coluna de texto e margens espelhadas. A abertura compõe o número do capítulo grande na cor de destaque e leva o fólio para o pé; as demais páginas trazem o título do livro e o do capítulo.
+
+## Variações
+
+### Ponha os sinais logo depois do código
+
+Em listagens curtas, cada disco se lê bem logo depois da sua linha:
+
+```diff
+-  align: 'column', gap: em(1.5), // one column of glyphs near the box's right edge
++  align: 'afterCode', gap: em(1), // each glyph one em after its line's code
+```
+
+### Use círculos de contorno
+
+```diff
+-  glyph: 'circledFilled', background: col('ink'), // a black disc, a white number
++  glyph: 'circled', background: col('rust'), // a rust ring, a rust number
+```
+
+## Erros comuns
+
+- Um parágrafo ou um título entre a cerca de fechamento e a lista rompe o vínculo: a lista vira uma lista comum e a listagem avisa que não tem explicações.
+- As marcas só são lidas depois do comentário de linha da linguagem ou sozinhas no fim da linha. Numa linguagem que o motor não conhece, indique o comentário com `calloutComment="REM"` na cerca.

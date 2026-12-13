@@ -1,0 +1,59 @@
+---
+title: "Un manuale che arriva da AsciiDoc"
+summary: "I richiami di un manuale AsciiDoc come sono stati scritti: un’impostazione legge # <1>, -- <.> e <!--1--> in ogni listato, e ogni lista <1> diventa lista 1."
+plain: "Un capitolo di un manuale di software scritto prima in AsciiDoc. I segni numerati in fondo alle righe di codice e le note sotto ogni listato passano in Postext quasi senza riscrivere nulla."
+description: "Richiami AsciiDoc in Postext: codeStyle.callouts.enabled legge # <1>, -- <.> e <!--1--> in ogni listato, e le liste <1> diventano elenchi numerati Markdown."
+question: "Come porto in Postext i richiami numerati nel codice di un manuale AsciiDoc o DocBook?"
+aliases: ["richiami AsciiDoc", "calloutlist DocBook", "lista dei richiami", "conum", "richiami nel codice", "migrare da AsciiDoc", "Asciidoctor", "segni numerati", "richiamo con escape"]
+---
+
+## Che cosa comporrai
+
+Tre pagine del manuale di Ostler, una coda di attività open source inventata, così come escono dal suo sorgente AsciiDoc. Il capitolo si apre su pagina dispari sotto un piccolo occhiello spaziato, e ognuno dei suoi cinque listati è in un linguaggio diverso: un file TOML, un’attività in Python, una query SQL, un modello HTML e, per ultimo, un pezzo dello stesso AsciiDoc. Ogni listato segna le sue righe come commenta il suo linguaggio: `# <1>`, `-- <.>`, `<!--1-->`. Sulla pagina ogni segno è un anello verde petrolio in una colonna vicino al bordo destro del riquadro, e ogni nota sotto il listato comincia con lo stesso anello. Il listato AsciiDoc in fondo mostra i suoi segni `<1>` come si digitano, perché lì sono la lezione e non un richiamo.
+
+## Preparazione
+
+### 1 · Lascia i segni dove li ha scritti AsciiDoc
+
+Il codice è nella [risposta breve](#la-risposta-breve) qui sopra. Un listato AsciiDoc chiude già le sue righe con `# <1>` in Python e TOML, `-- <1>` in SQL e `<!--1-->` in XML o HTML, e Postext legge queste stesse forme, anche due su una riga (`# <3> <4>`). I listati si copiano quindi senza modifiche nei delimitatori del Markdown. Un libro che segna tutti i listati ha bisogno di `enabled: true` una volta sola, non di `{callouts}` su ogni delimitatore, e un listato che non va letto porta `callouts=false`. Dove il testo dice «vedi il richiamo 3», scrivi `:conum[3]{of="lst:config"}` e dai al delimitatore l’id `#lst:config`: il testo stampa allora l’anello stesso.
+
+### 2 · Riscrivi la lista dei richiami come elenco Markdown
+
+<Excerpt region="list" />
+
+Quello che cambia è la lista che segue il blocco. AsciiDoc scrive `<1> testo`, `<2> testo`; Markdown vuole `1. testo`, `2. testo`, subito dopo il delimitatore di chiusura e senza niente in mezzo. Le voci scritte `<.>` si numerano nell’ordine in cui compaiono, come i segni. DocBook tiene i segni separati dal codice: ogni `<co>` di un `<programlisting>` diventa `# <n>` in fondo alla sua riga, e ogni `<callout>` della `<calloutlist>` diventa la voce n. Un `<areaspec>` che indica le righe per numero diventa `callouts="3,7"` sul delimitatore. Con il margine superiore della lista a zero e quello inferiore del listato pure a zero, le note cominciano sulla riga dopo il riquadro.
+
+### 3 · Mostra i segni come testo dove sono l’argomento
+
+<Excerpt region="listing" />
+
+Il listato 3.5 è sorgente AsciiDoc, e il suo `# <1>` deve stamparsi. Con `enabled: true` il motore lo prenderebbe per un segno, quindi il Markdown scrive `# \<1>`: la barra rovesciata lascia il segno come testo e il listato mostra `<1>`. Le righe `<1> testo` sotto non hanno bisogno della barra, perché un segno si legge solo in fondo a una riga. Quando niente di un listato va letto, `callouts=false` sul delimitatore è più breve che fare l’escape di ogni riga. Python, SQL e HTML hanno una colorazione propria; TOML e AsciiDoc si stampano nell’unico inchiostro del listato.
+
+### 4 · Una colonna su margini speculari
+
+<Excerpt region="page" />
+
+Una pagina di 170 × 240 mm con una colonna di 134 mm e margini speculari. Una riga di Source Code Pro a 8,2 pt vi contiene circa 70 caratteri, abbastanza per la riga più lunga di questi listati e per la colonna di anelli alla sua destra.
+
+## Varianti
+
+### Etichetta le note con il numero di riga
+
+Un’edizione senza spazio per i segni non ne mette nel codice e comincia ogni nota con la sua riga, *Riga 3*:
+
+```diff
+-  enabled: true, // every fence, as in the AsciiDoc source; callouts=false opts one out
++  enabled: true, show: 'lines', // no glyphs in the code; each note says "Line 3"
+```
+
+### Metti i numeri tra parentesi
+
+```diff
+-  glyph: 'circled', background: col('teal'), // a teal ring around a teal number
++  glyph: 'parenthesised', color: col('teal'), // (1) in teal, as plain-text manuals print it
+```
+
+## Errori frequenti
+
+- Tra il delimitatore di chiusura e la lista non può esserci niente: un paragrafo o un titolo in mezzo lascia il listato senza spiegazioni. I titoli di blocco di AsciiDoc (`.Listing 3.1`) diventano `title="…"` sul delimitatore, non una riga dopo.
+- Una cifra cerchiata (①) digitata in un sorgente AsciiDoc o Word è testo, non un segno: verrebbe copiata con il codice. Sostituiscila con `# <1>` nel commento del linguaggio.

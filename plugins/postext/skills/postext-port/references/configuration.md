@@ -1446,6 +1446,13 @@ codeStyle
 │                  minFontScale=0.8, then wrap; 'clip': cut at the box edge). Each raises `codeOverflow`.
 ├─ lineNumbers     false    gutter numbers (fence: lineNumbers, lineNumbers=false, start=N); lineNumberColor=#8a8a8a, lineNumberGap=1em
 ├─ highlightBackground #fff4c2  band behind fence highlight="3,5-7"
+├─ callouts        (≥ 1.135) { enabled=false (true: every fence reads markers, not only {callouts}),
+│                  show='markers' | 'lines' ("Line 3" labels in the list, no glyph) | 'none' (glyphs and list dropped),
+│                  glyph='circledFilled' | 'circled' | 'square' | 'squareFilled' | 'parenthesised' | 'bracketed' | 'plain',
+│                  background=#3a3f47 (fill / outline), color? (unset: white on filled, background otherwise),
+│                  fontFamily? (= code face), fontSize=0.75em (of the code size), fontWeight=700,
+│                  align='column' (one x near the box's right edge) | 'afterCode', gap=1em, stripComment=true,
+│                  list: { glyph='circledFilled', keepWithListing=true } }
 ├─ keepTogether false  splitMinLines 2  repeatTitle false  continuesMarkerEnabled false  continuesMarker (doc language)
 ├─ titleStyle      CalloutTitleStyleConfig (default code face, bold, 0.9 size)   label? CalloutLabelConfig → title in a label tab
 ├─ highlight       'builtin' | 'none'
@@ -2390,6 +2397,9 @@ Czech source: `wordTies` does it, and the source's own may go.
 Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam are shaped with HarfBuzz in the
 measure and in the PDF (conjuncts, reph, the pre-base i sign, marks); the PDF paints the glyph run with one `/ActualText`
 span per word, so copy and search give the text. Up to 1.133 such a PDF failed to build (fontkit's Indic shaper).
+Each word is shaped in the document's language (`hi`, `bn`, `ta`…) and matches native `hb-shape` glyph for glyph
+(Bengali split vowels and ya-phala, Tamil two-part vowels, ஸ்ரீ; tested ≥ 1.135.0, #2023). Without HarfBuzz the PDF warns
+`complexShapingUnavailable` and Indic text falls to fontkit: check the warning when a port's Indic pages look wrong.
 Name a face for the script (Noto Serif/Sans Devanagari, Noto Sans Bengali/Tamil/…; the CLI downloads Google Fonts by
 name) and set `locale`. Patterns (hyph-utf8, Santhosh Thottingal, MIT): `hi` `mr` `bn` `as` `pa` `gu` `or` `ta` `te`
 `kn` `ml`, 2/2 letters, matched only in their own script (`pa-Arab`, `hi-Latn` get none). Breaks and emergency

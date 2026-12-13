@@ -262,6 +262,8 @@ export class StructureFlow {
     if (block.bulletText) this.bulletById.set(fragmentKey(block), item.child('Lbl'));
     // A task item's drawn box (#765) reads as the character it stands for.
     else if (block.bulletBox) this.bulletById.set(fragmentKey(block), item.child('Lbl', { actualText: taskBoxText(block.bulletBox.checked) }));
+    // A code callout's glyph (#2010) reads as its number.
+    else if (block.bulletChip) this.bulletById.set(fragmentKey(block), item.child('Lbl'));
     const body = item.child('LBody');
     top.lastBody = body;
     return body;

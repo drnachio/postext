@@ -236,6 +236,70 @@ Blocos recuados (quatro espaços ou uma tabulação após uma linha em branco) s
 
 A aparência visual — fonte, borda, fundo, largura da tabulação, quebra ou recorte de linhas longas, números de linha e destaque de sintaxe — vem de `codeStyle`; veja [Configuração › Listagens de código](/pt/docs/configuration-styles#listagens-de-código). Já o código em linha (`` `x` ``) usa a fonte do corpo, salvo se `codeStyle.inline` definir outra. Livros salvos antes do postext 1.23 que contenham essas cercas mantêm o comportamento antigo e continuam interpretando-as como Markdown (`codeStyle.blocks: false`). Desde o postext 1.23.
 
+### Chamadas no código
+
+Uma chamada aponta uma linha de uma listagem com uma marca numerada e a explica em uma lista logo depois da listagem, como fazem os livros de programação (Manning, O'Reilly, Pragmatic) e os manuais escritos em AsciiDoc. Escreva a marca no fim da linha, dentro do comentário da própria linguagem, e dê à cerca o atributo `callouts`:
+
+~~~markdown
+```java {#lst:point callouts title="Point.java"}
+public record Point(int x, int y) {   // <1>
+  public Point {
+    if (x < 0) throw new IllegalArgumentException(); // <2>
+  }
+}
+```
+
+1. O cabeçalho declara os componentes; o compilador escreve os campos e os métodos de acesso.
+2. Um construtor compacto verifica os valores sem repetir os parâmetros.
+~~~
+
+Cada marca vira um sinal no fim da sua linha (por padrão, um círculo cheio com o número), e a lista numerada logo depois da listagem vira a sua lista de explicações: cada item leva o sinal do seu número no lugar de `1.`. As marcas não fazem parte do código. Quem copia a listagem do HTML, do PDF ou do EPUB recebe `public record Point(int x, int y) {` sem `// <1>`, e um leitor de tela pula o sinal e lê o número do item na lista.
+
+<table>
+  <thead>
+    <tr>
+      <th>Marca</th>
+      <th>Onde se usa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>// &lt;1&gt;</code>, <code># &lt;1&gt;</code>, <code>-- &lt;1&gt;</code>, <code>; &lt;1&gt;</code></td>
+      <td>Depois do comentário de linha da linguagem do bloco (a forma do AsciiDoc). O comentário que só continha a marca sai junto com ela.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt;</code></td>
+      <td>Sozinha no fim da linha, para linguagens sem comentário de linha ou listagens em texto simples.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;!--1--&gt;</code>, <code>/* &lt;1&gt; */</code></td>
+      <td>Dentro de um comentário de bloco: HTML, XML e CSS.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;.&gt;</code></td>
+      <td>Numerada automaticamente, 1, 2, 3 em ordem, de modo que inserir uma linha não exige renumerar.</td>
+    </tr>
+    <tr>
+      <td><code>// (1)</code>, <code># (1)!</code></td>
+      <td>A forma do MkDocs Material, lida só depois de um comentário, para que um <code>(1)</code> no código continue sendo código.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;1&gt; &lt;2&gt;</code></td>
+      <td>Várias marcas na mesma linha, cada uma explicada pelo seu próprio item.</td>
+    </tr>
+    <tr>
+      <td><code>\&lt;1&gt;</code></td>
+      <td>Uma marca escapada: a listagem mostra <code>&lt;1&gt;</code> como foi escrito. Só no fim de uma linha.</td>
+    </tr>
+  </tbody>
+</table>
+
+Quando o código precisa ficar exatamente como é executado (um arquivo JSON não tem comentários, um script de shell vai ser copiado como está), posicione as marcas a partir da cerca: `callouts="2,5,9-11"` põe a marca 1 na linha 2, a marca 2 na linha 5 e a marca 3 na linha 9 (um intervalo indica as linhas que o item explica; o sinal fica na primeira delas). As linhas são contadas a partir da primeira linha da listagem, como em `highlight`. `calloutComment="REM"` indica um comentário que o motor não conhece para a linguagem do bloco, e `stripComment=false` mantém o comentário na listagem depois que a marca é retirada. Um bloco com `callouts=false` não lê marcas mesmo quando `codeStyle.callouts.enabled` as liga para o livro inteiro.
+
+Com um identificador na cerca (`{#lst:point callouts}`), cada marca também é uma âncora, e o texto pode apontar para ela: `:conum[2]` compõe no texto o sinal da marca 2 da última listagem, com link para a sua linha, e `:conum[2]{of="lst:point"}` indica a listagem. No HTML e em um PDF sem tags, cada sinal no código leva ao seu item na lista. `:ref{id="lst:point-2"}` aponta para a linha como para qualquer âncora (veja [Referências cruzadas e âncoras](/pt/docs/document-format-notes-references#referências-cruzadas-e-âncoras)).
+
+A compilação emite um aviso (`codeCallout`) quando uma marca não tem item na lista, um item não explica nenhuma marca, uma listagem com marcas não tem lista depois dela ou `callouts="…"` indica uma linha além do fim da listagem. A aparência dos sinais, a posição deles e se as saídas sem sinais mostram rótulos como “Linha 3” na lista são definidas em [`codeStyle.callouts`](/pt/docs/configuration-styles#chamadas-no-código). Desde o postext 1.135.
+
 ## Markdown de outras ferramentas
 
 Um README do GitHub, a resposta de um modelo de linguagem, um manuscrito do Pandoc ou uma nota exportada de um editor costumam trazer quatro construções que a sintaxe própria do Postext escreve de outro jeito: tabelas com barras verticais, imagens, linhas de separação (`---`) e links por referência. Desde o postext 1.119, o motor as lê como o GitHub Flavored Markdown as escreve (`markdown.compat: 'gfm'`, o padrão) e transforma cada uma em algo que o Postext já tem: um recurso de tabela, um recurso de imagem, uma quebra de seção ou um link comum. Um texto assim pode ser colado em um capítulo e diagramado sem ser reescrito.

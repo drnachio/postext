@@ -38,3 +38,13 @@ export interface SnippetPlace {
 export type ConformanceWarningPayload =
   | { kind: 'pdfConformanceConflict'; path: string; value: string; used: string; suggestion?: string }
   | { kind: 'pdfArchive'; problem: 'formScript' | 'attachmentSkipped' | 'attachmentMissing' | 'placedPdf' | 'transparency'; value?: string; count?: number; stale?: true };
+
+/** A code listing's callout markers and the ordered list after it do not
+ *  match (#2010): `number` names the marker or item, `line` a fence line. */
+export interface CodeCalloutPayload {
+  kind: 'codeCallout';
+  problem: 'missingItem' | 'orphanItem' | 'noList' | 'outOfOrder' | 'mixedNumbering' | 'lineOutOfRange';
+  number?: number;
+  line?: number;
+  lang?: string;
+}

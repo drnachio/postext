@@ -175,12 +175,19 @@ export function createCalloutInline(deps: CalloutInlineDeps) {
           L.layoutRange(from, L.end, curCol.bbox.width, frameId, continuation, mirroredOf(doc.pages[cursor.pageIndex]!), frame)) ?? result;
       }
       let fragment: CalloutFragment | null = null;
-      if (result.totalHeight > roomPx + 0.01) {
+      // A listing followed by its explanation list (#2010) keeps room for
+      // the list's first lines under its last ones: the box that fits
+      // only without that room splits (or moves) so its tail goes on with
+      // the list. Never more than half the column.
+      const keepNextLines = Number(plan.attrs.keepNextLines ?? 0);
+      const keepNextPx = keepNextLines > 0 ? keepNextLines * baselineGrid : 0;
+      const fitRoom = keepNextPx > 0 && keepNextPx < roomPx / 2 && result.totalHeight <= roomPx + 0.01 ? roomPx - keepNextPx : roomPx;
+      if (result.totalHeight > fitRoom + 0.01) {
         // The (rest of the) box does not fit the column: a splittable box
         // leaves the head that fits here — a keep-together one too once
         // no full column could hold it whole…
         const splittable = !style.keepTogether || tallerThanColumn(result);
-        if (splittable) fragment = splitCalloutFragment(L, from, curCol.bbox.width, roomPx, frameId, continuation, style.splitMinLines, mirroredOf(doc.pages[cursor.pageIndex]!));
+        if (splittable) fragment = splitCalloutFragment(L, from, curCol.bbox.width, fitRoom, frameId, continuation, style.splitMinLines, mirroredOf(doc.pages[cursor.pageIndex]!));
         // …otherwise it moves whole to the next column — also out of an
         // EMPTY column that float bands or a band cap have cut short, when
         // a full column would hold it (bounded, so a run of short columns

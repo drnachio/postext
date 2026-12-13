@@ -99,7 +99,7 @@ export { DEFAULT_HEADING_STYLES, resolveHeadingStylesConfig, stripHeadingStylesD
 export { DEFAULT_TOC_CONFIG, resolveTocConfig, stripTocDefaults } from './structure/toc.js';
 export { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, parseFootnoteNumberFormat } from './structure/footnotes.js';
 export { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults, defaultLineNumbersRestart } from './text/lineNumbers.js';
-export { DEFAULT_CODE_STYLE, DEFAULT_CODE_TOKENS, CODE_TOKEN_KINDS, CODE_OVERFLOWS, resolveCodeStyleConfig, resolvedCodeStyle, stripCodeStyleDefaults } from './text/codeStyle.js';
+export { DEFAULT_CODE_STYLE, DEFAULT_CODE_TOKENS, CODE_TOKEN_KINDS, CODE_OVERFLOWS, DEFAULT_CODE_CALLOUTS, CODE_CALLOUT_GLYPHS, CODE_CALLOUT_SHOWS, resolveCodeStyleConfig, resolvedCodeStyle, stripCodeStyleDefaults } from './text/codeStyle.js';
 export { resolveCrossRefsConfig, stripCrossRefsDefaults } from './structure/crossRefs.js';
 export { DEFAULT_CITATIONS_CONFIG, resolveCitationsConfig, stripCitationsDefaults } from './structure/citations.js';
 export { DEFAULT_DIAGRAMS_CONFIG, DEFAULT_RESOLVED_DIAGRAMS, resolveDiagramsConfig, stripDiagramsDefaults, diagramsOf } from './resources/diagrams.js';

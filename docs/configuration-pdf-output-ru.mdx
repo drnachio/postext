@@ -52,7 +52,7 @@ npm install postext postext-pdf
   - `'missingGlyph'` (`PdfMissingGlyphWarning`): в тексте встретились знаки, для которых не нашлось глифа ни в одном файле начертания;
   - `'variableFontDefaultInstance'` (`PdfVariableFontWarning`): вариативный шрифт запрошен с насыщенностью, отличной от его экземпляра по умолчанию;
   - `'cffEmbeddedWhole'` (`PdfCffEmbeddedWholeWarning`): шрифт CFF (`.otf`) размером более 2 МБ встроен целиком без сокращения глифов;
-  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): текст справа налево или связной письменности набран без HarfBuzz (файл WASM не загрузился; в `reason` перечислены проверенные пути), из-за чего, например, арабские огласовки смещаются;
+  - `'complexShapingUnavailable'` (`PdfComplexShapingWarning`): текст справа налево, связной или индийской письменности набран без HarfBuzz (файл WASM не загрузился; в `reason` перечислены проверенные пути), из-за чего арабские огласовки смещаются, а в деванагари, бенгальском, тамильском и других индийских письмах лигатуры согласных и знаки гласных могут не совпасть с измеренной вёрсткой;
   - `'outputProfileUnavailable'` (`PdfPrintWarning`): при выводе в CMYK не удалось загрузить выходной профиль ICC, и цвета пересчитаны по упрощённой формуле;
   - `'pageNegativeIgnored'` (`PdfPrintWarning`): инверсия страницы `pageNegative` пропущена, поскольку стандарт PDF/X-1a запрещает нужный режим наложения;
   - `'spotTintsExhausted'` (`PdfPrintWarning`): исчерпан лимит кодов для различных оттенков плашечных красок (около 25 миллионов); остальные оттенки переведены в триаду CMYK;

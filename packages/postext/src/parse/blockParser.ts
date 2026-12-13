@@ -17,7 +17,7 @@ import { joinEastAsianLines } from './softBreaks.js';
 import { codeFenceOpen } from './codeFence.js';
 import { createVerseParsing } from './blockParser/verse.js';
 import { createContainerParsing } from './blockParser/containers.js';
-import { createCodeParsing } from './blockParser/codeFences.js';
+import { createCodeParsing, bindCodeCallouts } from './blockParser/codeFences.js';
 import type { ParseState } from './blockParser/parseState.js';
 import type { LineScan } from './blockParser/lineScan.js';
 import { createDisplayBlocks } from './blockParser/displayBlocks.js';
@@ -525,7 +525,7 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   const {
     parseCodeFence, parseIndentedCode
   } = createCodeParsing({
-    scores, diagrams, ...(diagramInputs ? { diagramInputs } : {}), blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse
+    scores, diagrams, ...(diagramInputs ? { diagramInputs } : {}), blocks, issues, rawLines, lineOffsets, lineEndOffset, scopeSlot, parse, ...(options?.codeCallouts ? { codeCallouts: options.codeCallouts } : {}),
   });
 
   const { parseDisplayBlock } = createDisplayBlocks({
@@ -596,5 +596,5 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   // sandbox can point at the fence that never got its `:::`.
   while (containerStack.length > 0) popContainer(markdown.length, markdown.length, true);
 
-  return { blocks, issues };
+  return { blocks: bindCodeCallouts(blocks), issues }; // code callouts' lists and anchors (#2010)
 }

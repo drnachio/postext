@@ -82,6 +82,10 @@ function markerItems(block: VDTBlock, ctx: BlockContext): DisplayItem[] {
     }
     return items;
   }
+  // A code callout's glyph (#2010): its number as the marker's text, in
+  // the item's ink (a writer paints no box behind it).
+  const run0 = block.bulletChip?.runs[0];
+  if (run0 && block.bulletText === undefined) return markerItems({ ...block, bulletChip: undefined, bulletText: run0.text, bulletFontString: run0.fontString }, ctx);
   if (!block.bulletText || !block.bulletFontString || block.bulletOffsetX === undefined || !first) return [];
   const size = sizeOf(block.bulletFontString);
   const onBaseline = block.bulletBaselineY !== undefined;

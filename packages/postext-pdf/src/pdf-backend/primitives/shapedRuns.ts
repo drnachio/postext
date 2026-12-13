@@ -54,8 +54,9 @@ function shapingFace(font: PDFFont): { face: ShapingFace & FallbackFace; feature
  * it reads.
  */
 function glyphReads(face: ShapingFace, glyphs: readonly LaidGlyph[], text: string): Array<string | undefined> | undefined {
-  // fontkit hands a right-to-left run's glyphs over in visual order: such
-  // text is HarfBuzz's whenever it is loaded, and is not walked here.
+  // fontkit hands a right-to-left run's glyphs over in visual order, and
+  // an Indic run's reordered (a pre-base vowel sign before its consonant):
+  // such text is HarfBuzz's whenever it is loaded, and is not walked here.
   if (needsComplexShaping(text)) return undefined;
   let reads: Array<string | undefined> | undefined;
   let space: number | undefined;

@@ -6,6 +6,7 @@ import { parseFontString } from '../../../fontString.js';
 import { FontCache } from '../../../fontCache.js';
 import { type PageCtx, colorFromHex, drawTextPx, textAdvancePx, drawLinePx } from '../../primitives.js';
 import { drawTaskBoxPx } from '../taskBox.js';
+import { paintChip } from '../chip.js';
 import { drawRightToLeftRun } from '../../text/rtlRun.js';
 import { type StructElem, tagContent, tagArtifact } from '../../structure/tagging.js';
 import { shapesAsCanvas, withinWideText } from '../../../shapingLanguage.js';
@@ -16,6 +17,14 @@ export function renderBullet(ctx: PageCtx, block: VDTBlock, fontCache: FontCache
   if (block.bulletBox) {
     tagContent(ctx, elem);
     drawTaskBoxPx(ctx, block);
+    return;
+  }
+  // A code callout's glyph (#2010) in its item's `Lbl`, which reads its
+  // number.
+  if (block.bulletChip && block.bulletOffsetX !== undefined && block.lines[0]) {
+    const chip = block.bulletChip;
+    tagContent(ctx, elem);
+    paintChip(ctx, chip, block.bulletOffsetX, block.bulletBaselineY ?? block.lines[0].baseline, fontCache, fontCache.get(chip.runs[0]?.fontString ?? block.fontString) ?? fontCache.get(block.fontString)!, parseFontString(block.fontString)?.sizePx ?? 12, elem, () => colorFromHex(chip.color ?? block.color, ctx.colorSpace));
     return;
   }
   if (
