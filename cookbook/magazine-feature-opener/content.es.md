@@ -18,7 +18,7 @@ Ciento quince líneas a lápiz, una por invierno, no parecen gran cosa. Impresas
 La razón está en una rareza del agua. Casi todos los líquidos se vuelven más densos al enfriarse. El agua dulce también, pero solo hasta unos 4 °C; por debajo vuelve a aligerarse, y por eso los lagos se hielan de arriba abajo; el hielo, más ligero aún, flota encima. En otoño, a medida que la superficie se enfría, el agua fría se hunde y la más templada sube a ocupar su lugar. El lago se mezcla una y otra vez durante semanas. Solo cuando toda la columna ha llegado a 4 °C puede la superficie seguir enfriándose sin hundirse, y solo entonces, en una noche quieta y despejada, se cubre de una piel de hielo.
 
 :::callout{type="pullquote"}
-*Alguien miraba la misma agua desde el mismo embarcadero.*
+Alguien miraba la misma agua desde el mismo embarcadero.
 :::
 
 Eso explica que la helada llegue tarde y de golpe. Hanna recuerda ver de niña, desde el embarcadero, cómo se cerraba el último trozo de agua abierta en el centro del lago, «como una pupila que se encoge con la luz». A la mañana siguiente su padre salía con un hacha a medir el grosor. Diez centímetros aguantan a una persona, decía la regla de la familia; veinte, el trineo; treinta, un caballo.
@@ -63,15 +63,21 @@ La fecha importa a algo más que a la barca. La floración de algas de primavera
 
 :::callout{type="numbers" title="En cifras"}
 :::columns{count=3 breaks="3,5"}
-#### 31
+:::paragraphs{style="figure"}
+31
+:::
 
 días menos de hielo por invierno que en los primeros cincuenta años
 
-#### 115
+:::paragraphs{style="figure"}
+115
+:::
 
 inviernos anotados a lápiz por cinco generaciones de una misma familia
 
-#### 4 °C
+:::paragraphs{style="figure"}
+4 °C
+:::
 
 la temperatura del fondo todo el invierno: la del agua más densa
 :::
@@ -87,7 +93,7 @@ Una clase fue más lejos: comparó los cuadernos con el registro escolar de la f
 
 El registro seguirá. El hijo de Hanna, que tiene catorce años, se ha hecho cargo de los paseos de noviembre al embarcadero, en busca de la mañana en que desaparece la última mancha de agua oscura. Ahora usa una hoja de cálculo con copia en la universidad. Pero el día en que el lago se hiela también escribe la fecha a lápiz, en el cuaderno de la lata, porque así lo hacía su tatarabuelo.
 
-El invierno pasado el lago se heló el 21 de diciembre y se abrió el 18 de marzo: ochenta y siete días, casi exactamente la media actual. Hanna escribió *normal* junto a las fechas y luego tachó la palabra. «Normal por ahora», dice. :chip[ ]{style="end"}
+El invierno pasado el lago se heló el 21 de diciembre y se abrió el 18 de marzo: ochenta y siete días, casi exactamente la media actual. Hanna escribió *normal* junto a las fechas y luego tachó la palabra. «Normal por ahora», dice. :chip[ ]{style="end"}
 
 # Cinco clases \\ de hielo {style="guide" kicker="Guía de campo" standfirst="Cómo leer un lago helado antes de confiarle tu peso, desde la lámina negra y clara de principios de invierno hasta las velas podridas de marzo." byline="Texto de la redacción" credit="Ilustración generada con código para Boreal"}
 
@@ -101,7 +107,7 @@ El invierno pasado el lago se heló el 21 de diciembre y se abrió el 18 de marz
 
 **Hielo de velas.** En primavera el sol pudre el hielo negro por las juntas entre sus cristales. La lámina aún puede parecer sólida cuando ya se ha convertido en un haz de varillas verticales sueltas que ceden bajo una bota. Si la superficie se vuelve gris y granulosa, y las varillas tintinean con el viento, quédate en la orilla.
 
-No juzgues nunca el hielo solo por su color. Mídelo cada pocos pasos y pregunta a quienes viven junto a la orilla. :chip[ ]{style="end"}
+No juzgues nunca el hielo solo por su color. Mídelo cada pocos pasos y pregunta a quienes viven junto a la orilla. :chip[ ]{style="end"}
 
 :::paragraphs{style="colophon"}
 Compuesto en Literata, Instrument Serif e Instrument Sans (SIL Open Font License) · Texto: Recetario de Postext, CC BY 4.0 · Fotografías: Ales Krivec y Hannah Donze, CC0, vía Wikimedia Commons · El lago, la familia, los científicos y la autora son ficticios.

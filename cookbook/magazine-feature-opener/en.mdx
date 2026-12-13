@@ -34,7 +34,7 @@ A glyph icon takes a column of its own beside the text, which would indent the q
 
 <Excerpt region="boxes" />
 
-With `placement: 'top'` the fact box floats: it leaves the flow and takes the next free column head, so the text runs on to the foot of the column instead of leaving a gap where the box did not fit. The numbers panel floats the other way, to the foot of the page, and spans both columns; its three figures are level-4 headings, a level the story never uses, placed by `breaks="3,5"`, which counts child blocks, not lines. The end mark is a chip with no visible text. Its `paddingX` gives the square its width and the chip’s font size gives its height, both 1.05 em at the chip’s own size.
+With `placement: 'top'` the fact box floats: it leaves the flow and takes the next free column head, so the text runs on to the foot of the column instead of leaving a gap where the box did not fit. The numbers panel floats the other way, to the foot of the page, and spans both columns; its three figures use a paragraph style (`figure`), placed by `breaks="3,5"`, which counts child blocks, not lines. The end mark is a chip with no visible text. Its `paddingX` gives the square its width and the chip’s font size gives its height, both 1.05 em at the chip’s own size.
 
 ### 5 · Running heads that name the issue and the story
 
