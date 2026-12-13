@@ -3,7 +3,10 @@
 // along the node's side in the order of where it is going, passes its
 // points in the ranks between, and enters the target likewise. Orthogonal
 // routes turn in the gap between two ranks on a track of their own, so
-// two edges never run along each other.
+// two edges never run along each other. A port of a box stands over where
+// its edge is going when the box reaches that far, so the edge runs
+// straight; a decision's outer ways out leave from its side corners and
+// turn once, as Mermaid draws them (#1970).
 import type { Pt } from '../paint/drawing.js';
 import type { LayoutEdgeIn, LayoutNodeIn, Item } from './layered.js';
 
@@ -27,6 +30,7 @@ interface RouteInput {
   chains: ReadonlyMap<number, Item[]>;
   byNode: ReadonlyMap<string, Item>;
   nodesIn: readonly LayoutNodeIn[];
+  ranks: readonly Item[][];
   ys: readonly number[];
   along: readonly number[];
   rankSep: number;
@@ -52,16 +56,56 @@ export function routeEdges(input: RouteInput): Map<number, RoutedEdge> {
     (above.get(d.to) ?? above.set(d.to, []).get(d.to)!).push({ edge: e.id, toward: prev.x });
   }
   const portX = new Map<string, number>();
+  // Edges leaving a decision's side corner: -1 left, 1 right.
+  const sideOf = new Map<number, number>();
+  // Nothing of the node's rank stands between its corner and `x`.
+  const clearTo = (it: Item, side: number, x: number): boolean => {
+    const a = side < 0 ? x : it.x + it.cross / 2;
+    const b = side < 0 ? it.x - it.cross / 2 : x;
+    for (const o of input.ranks[it.rank] ?? []) {
+      if (o === it || (o.node === undefined && o.edge === undefined)) continue;
+      const half = o.cross / 2 + (o.margin ?? 0);
+      if (o.x + half > a - 1 && o.x - half < b + 1) return false;
+    }
+    return true;
+  };
   const spread = (node: string, list: Array<{ edge: number; toward: number }>, side: 'b' | 'a') => {
     const it = byNode.get(node)!;
     const n = nodeIn.get(node)!;
     list.sort((p, q) => p.toward - q.toward);
+    if (side === 'b' && n.sidePorts && list.length > 1) {
+      // Only toward what stands beyond the corner: what stands below the
+      // decision leaves straight down from its outline instead.
+      const reach = it.cross / 2;
+      const first = list[0]!;
+      const last = list[list.length - 1]!;
+      for (const [p, s] of [[first, -1], [last, 1]] as const) {
+        if (s * (p.toward - it.x) <= reach || !clearTo(it, s, p.toward)) continue;
+        sideOf.set(p.edge, s);
+        portX.set(`b:${p.edge}`, it.x + (s * it.cross) / 2);
+      }
+      list = list.filter((p) => !sideOf.has(p.edge));
+    }
     const k = list.length;
-    // A node rounder than a box keeps its ports near the middle.
-    const round = n.extent !== undefined;
-    const room = it.cross * (round ? 0.3 : 0.7);
+    if (!k) return;
+    // A node rounder than a box keeps its ports near the middle; a
+    // decision's ways out stand over where they go, like a box's.
+    const decision = side === 'b' && n.sidePorts === true;
+    const round = n.extent !== undefined && !decision;
+    const room = it.cross * (round ? 0.3 : decision ? 0.94 : 0.7);
     const step = k > 1 ? Math.min(room / (k - 1), input.nodeSep * 0.6) : 0;
-    list.forEach((p, i) => portX.set(`${side}:${p.edge}`, it.x + (i - (k - 1) / 2) * step));
+    const even = list.map((_, i) => it.x + (i - (k - 1) / 2) * step);
+    let at = even;
+    if (!round) {
+      // Over where each edge goes, as far as the box reaches, `step` apart.
+      const lo = it.x - room / 2;
+      const hi = it.x + room / 2;
+      const want = list.map((p) => Math.min(hi, Math.max(lo, p.toward)));
+      for (let i = 1; i < k; i++) want[i] = Math.max(want[i]!, want[i - 1]! + step);
+      for (let i = k - 2; i >= 0; i--) want[i] = Math.min(want[i]!, want[i + 1]! - step);
+      if (want[0]! >= lo - 0.01 && want[k - 1]! <= hi + 0.01) at = want;
+    }
+    list.forEach((p, i) => portX.set(`${side}:${p.edge}`, at[i]!));
   };
   for (const [node, list] of below) spread(node, list, 'b');
   for (const [node, list] of above) spread(node, list, 'a');
@@ -79,37 +123,64 @@ export function routeEdges(input: RouteInput): Map<number, RoutedEdge> {
     const to = byNode.get(d.to)!;
     const sx = portX.get(`b:${e.id}`)!;
     const tx = portX.get(`a:${e.id}`)!;
-    const start = { x: sx, y: from.y + ext(d.from, sx - from.x) };
+    const start = sideOf.has(e.id) ? { x: sx, y: from.y } : { x: sx, y: from.y + ext(d.from, sx - from.x) };
     const end = { x: tx, y: to.y - ext(d.to, tx - to.x) };
     paths.set(e.id, [start, ...chains.get(e.id)!.map((it) => ({ x: it.x, y: it.y })), end]);
   }
 
   // Tracks: the horizontal legs in each gap between two ranks.
-  const legs = new Map<number, Array<{ edge: number; i: number; lo: number; hi: number }>>();
+  interface Leg { edge: number; i: number; lo: number; hi: number; from: number; to: number }
+  const legs = new Map<number, Leg[]>();
   for (const e of edges) {
     const pts = paths.get(e.id)!;
     const r0 = byNode.get(input.dir(e).from)!.rank;
     for (let i = 0; i + 1 < pts.length; i++) {
       const a = pts[i]!;
       const b = pts[i + 1]!;
-      if (Math.abs(a.x - b.x) < 0.5) continue;
+      if (Math.abs(a.x - b.x) < 0.5 || (i === 0 && sideOf.has(e.id))) continue;
       const gap = r0 + i;
-      (legs.get(gap) ?? legs.set(gap, []).get(gap)!).push({ edge: e.id, i, lo: Math.min(a.x, b.x), hi: Math.max(a.x, b.x) });
+      (legs.get(gap) ?? legs.set(gap, []).get(gap)!).push({ edge: e.id, i, lo: Math.min(a.x, b.x), hi: Math.max(a.x, b.x), from: a.x, to: b.x });
     }
   }
   const trackY = new Map<string, number>();
+  const near = input.nodeSep * 0.15;
+  const inside = (x: number, l: Leg) => x > l.lo + 0.5 && x < l.hi - 0.5;
+  // Crossings when `p` runs above `q`: q comes down through p's leg, or p
+  // goes down through q's (#1970).
+  const costAbove = (p: Leg, q: Leg) => (inside(q.from, p) ? 1 : 0) + (inside(p.to, q) ? 1 : 0);
   for (const [gap, list] of legs) {
     list.sort((p, q) => p.lo - q.lo || p.hi - q.hi);
-    const ends: number[] = [];
-    const track = new Map<typeof list[number], number>();
-    for (const leg of list) {
-      let t = ends.findIndex((end) => end < leg.lo - input.nodeSep * 0.15);
-      if (t < 0) { t = ends.length; ends.push(leg.hi); } else ends[t] = leg.hi;
-      track.set(leg, t);
+    // Which of two overlapping legs runs above: the one that crosses less
+    // so, else the one that starts further left.
+    const above = new Map<Leg, Leg[]>();
+    const indeg = new Map<Leg, number>(list.map((l) => [l, 0]));
+    for (let x = 0; x < list.length; x++) for (let y = x + 1; y < list.length; y++) {
+      const p = list[x]!;
+      const q = list[y]!;
+      if (q.lo >= p.hi + near || p.lo >= q.hi + near) continue;
+      const [hi, lo] = costAbove(q, p) < costAbove(p, q) ? [q, p] : [p, q];
+      (above.get(hi) ?? above.set(hi, []).get(hi)!).push(lo);
+      indeg.set(lo, indeg.get(lo)! + 1);
+    }
+    const track = new Map<Leg, number>();
+    const queue = list.filter((l) => indeg.get(l) === 0);
+    const done = new Set<Leg>();
+    while (done.size < list.length) {
+      // A cycle of preferences: the first leg left goes next.
+      const l = queue.shift() ?? list.find((m) => !done.has(m))!;
+      if (done.has(l)) continue;
+      done.add(l);
+      if (!track.has(l)) track.set(l, 0);
+      for (const m of above.get(l) ?? []) {
+        if (done.has(m)) continue;
+        track.set(m, Math.max(track.get(m) ?? 0, track.get(l)! + 1));
+        indeg.set(m, indeg.get(m)! - 1);
+        if (indeg.get(m) === 0) queue.push(m);
+      }
     }
     const top = ys[gap]! + along[gap]! / 2;
     const bottom = ys[gap + 1]! - along[gap + 1]! / 2;
-    const n = ends.length;
+    const n = Math.max(0, ...track.values()) + 1;
     for (const leg of list) {
       const t = track.get(leg)!;
       trackY.set(`${leg.edge}:${leg.i}`, top + ((bottom - top) * (t + 1)) / (n + 1));
@@ -124,7 +195,8 @@ export function routeEdges(input: RouteInput): Map<number, RoutedEdge> {
       const a = pts[i]!;
       const b = pts[i + 1]!;
       const y = trackY.get(`${e.id}:${i}`);
-      if (y !== undefined) {
+      if (i === 0 && sideOf.has(e.id)) ortho.push({ x: b.x, y: a.y });
+      else if (y !== undefined) {
         ortho.push({ x: a.x, y }, { x: b.x, y });
       }
       ortho.push(b);
@@ -136,10 +208,13 @@ export function routeEdges(input: RouteInput): Map<number, RoutedEdge> {
     const label = labelItem ? { x: labelItem.x, y: labelItem.y } : pts.length === 2 ? { x: (pts[0]!.x + pts[1]!.x) / 2, y: (pts[0]!.y + pts[1]!.y) / 2 } : mid;
     const down: Pt = { x: 0, y: 1 };
     const rev = input.reversed.has(e.id);
+    const side = sideOf.get(e.id);
+    // Out of a side corner the edge first runs across the ranks.
+    const across: Pt | undefined = side === undefined ? undefined : { x: side, y: 0 };
     if (rev) {
-      out.set(e.id, { start: pts[pts.length - 1]!, end: pts[0]!, startDir: { x: 0, y: -1 }, endDir: { x: 0, y: -1 }, via: pts.slice(1, -1).reverse(), ortho: simple.reverse(), label });
+      out.set(e.id, { start: pts[pts.length - 1]!, end: pts[0]!, startDir: { x: 0, y: -1 }, endDir: across ? { x: -across.x, y: 0 } : { x: 0, y: -1 }, via: pts.slice(1, -1).reverse(), ortho: simple.reverse(), label });
     } else {
-      out.set(e.id, { start: pts[0]!, end: pts[pts.length - 1]!, startDir: down, endDir: down, via: pts.slice(1, -1), ortho: simple, label });
+      out.set(e.id, { start: pts[0]!, end: pts[pts.length - 1]!, startDir: across ?? down, endDir: down, via: pts.slice(1, -1), ortho: simple, label });
     }
   }
   return out;

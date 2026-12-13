@@ -30,7 +30,7 @@ export function parseGantt(lines: SourceLine[]): { model: GanttModel; title?: st
   let format = 'YYYY-MM-DD';
   let read = dateReader(format);
   let weekend: 'saturday' | 'friday' = 'saturday';
-  let excludes: Array<{ text: string; line: number }> = [];
+  const excludes: Array<{ text: string; line: number }> = [];
   const raw: RawTask[] = [];
   let section: number | undefined;
   for (const { line, text } of lines) {
