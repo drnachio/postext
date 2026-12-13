@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "technical-datasheet",
-  "sourceHash": "9977850db795e2c5e5c89b21babd9e93f0859fb4fecb50a0e047113cd51ebcad",
+  "sourceHash": "696f8c8c6ca783ff738f420396e8839433757d51e2cfa412334ae1b6fea4eeca",
   "engine": {
     "postext": "1.135.0",
     "postextPdf": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T19:55:38.921Z",
+  "capturedAt": "2026-12-13T20:09:49.874Z",
   "variants": {
     "en": {
       "hash8": "3f3434d9",
       "vdtHash": "ec3bafd8d7789f9af5ebc0ecb93712f48bd83a5e",
       "timings": {
-        "importMs": 413,
-        "fontsMs": 120,
-        "buildMs": 72,
-        "totalMs": 1233,
+        "importMs": 363,
+        "fontsMs": 122,
+        "buildMs": 68,
+        "totalMs": 1183,
         "builds": 1
       },
       "specimen": {
@@ -42,7 +42,7 @@
           "Fira Sans@tnum"
         ],
         "pages": 4,
-        "ownLines": 248
+        "ownLines": 249
       },
       "pages": [
         {
