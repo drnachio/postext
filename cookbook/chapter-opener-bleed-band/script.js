@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 003 · Chapter opener on a full-bleed band ══════════════
 // https://postext.dev/en/cookbook/chapter-opener-bleed-band
 // Code: MIT · Text: original (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Roboto Serif, Archivo, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.57.0
+// Fonts: Roboto Serif, Archivo, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // Two chapters of a geology textbook. Every level-1 heading becomes a colour band bled off the
 // top of the page, its number standing on the band's foot; a heading style recolours chapter 4.
 import {
@@ -109,8 +109,28 @@ const footer = { elements: [{ kind: 'text', id: 'drop-folio', content: '{pageNum
   placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(10) } } }] };
 // #endregion
 
+// Single-column band opener and clean screen defaults for reflowing HTML viewers.
+const [opBand, opFoot, opNum, opKicker, opTitle, opLead] = opener.slot.elements;
+const S_BAND = 66; // mm: screen band height
+const screenOpener = [
+  { ...opBand, placement: { anchor: { to: 'container', edge: 'top-left' },
+    size: { width: 'fill', height: mm(S_BAND) } } },
+  { ...opFoot, thickness: mm(1.4), placement: { anchor: { to: 'container', edge: 'top-left' },
+    offset: { y: mm(S_BAND) }, size: { width: 'fill' } } },
+  { ...opNum, fontSize: pt(88), reserve: false, placement: {
+    anchor: { to: 'container', edge: 'top-right' },
+    offset: { x: mm(-5), y: mm(S_BAND - 0.8 * 88 * PT - 2) } } },
+  { ...opKicker, content: '{chapterNumber} · {attr.topic}', placement: {
+    anchor: { to: 'container', edge: 'top-left' }, offset: { x: mm(7), y: mm(6) },
+    size: { width: mm(92) } } },
+  { ...opTitle, fontSize: pt(26), placement: { anchor: { to: '#kicker', edge: 'below' },
+    offset: { y: mm(2.5) }, size: { width: mm(92) } } },
+  { ...opLead, fontSize: pt(10), placement: { anchor: { to: '#title', edge: 'below' },
+    offset: { y: mm(4) }, size: { width: mm(92) } } },
+];
+
 const LEAD = 13.2; // body leading in pt: the baseline grid
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // hyphenation, and "Figura" in the Spanish captions
   colorPalette, headingStyles,
   page: { width: mm(210), height: mm(280), dpi: 150, // a textbook trim; 150 dpi is for the screen
@@ -143,7 +163,14 @@ const config = () => ({
     lineHeight: pt(10), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
     marginTop: pt(LEAD) }],
   header, footer,
-});
+  htmlViewer: { overrides: {
+    layout: { layoutType: 'single' },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' },
+      marginBottom: pt(0),
+      advancedDesign: { minHeight: mm(S_BAND + 8), slot: { elements: screenOpener } } }] },
+    header: { elements: [] }, footer: { elements: [] },
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -255,7 +282,7 @@ for (const [id, art] of Object.entries(ART)) await loadSvg(`${id}.svg`, art.mark
 // #region build: chapters 3 and 4 of a longer book, so the counters start where 2 ended
 const continuation = { pageNumbering: { startAt: 41 }, // an odd folio: page 1 is still a recto
   headings: { h1: 2, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 } }; // the next # is chapter 3
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Chapter opener on a full-bleed band',
   es: 'Apertura de capítulo sobre banda a sangre' }) });
