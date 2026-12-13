@@ -1,0 +1,148 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 248,
+  "status": "draft",
+  "chapter": "type",
+  "order": 530,
+  "level": 2,
+  "genres": [
+    "novel"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "indic-text",
+      "hyphenation-languages"
+    ],
+    "also": [
+      "knuth-plass",
+      "body-typography",
+      "paragraph-indents",
+      "opener-design",
+      "heading-styles",
+      "heading-attributes",
+      "design-elements",
+      "running-heads",
+      "page-role-filters",
+      "mirrored-margins",
+      "page-background",
+      "paragraph-styles",
+      "frontmatter",
+      "color-palette",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q282"
+  ],
+  "gotchas": [],
+  "explainsWarnings": [],
+  "related": [
+    "polish-novel-chapter",
+    "arabic-novel-right-bound",
+    "monotonic-greek-novel",
+    "quotes-by-passage-language"
+  ],
+  "engine": {
+    "postext": "1.134.0",
+    "postextPdf": "1.134.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": [
+      4,
+      5
+    ],
+    "card": "spread",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      9,
+      10
+    ]
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "Bade Ghar ki Beti (बड़े घर की बेटी), sections (२) to (४), after Prem-Dvadashi (Saraswati Press, Banaras, 1938) in the transcription of hi.wikisource, with three en dashes set as em dashes, a line split at a page break joined and the two single quotes typed curly",
+          "es": "Bade Ghar ki Beti (बड़े घर की बेटी), secciones (२) a (४), según Prem-Dvadashi (Saraswati Press, Benarés, 1938) en la transcripción de hi.wikisource, con tres semirrayas puestas como rayas, una línea partida en un salto de página unida y las dos comillas simples escritas curvas"
+        },
+        "who": "Premchand",
+        "source": "https://hi.wikisource.org/wiki/प्रेम-द्वादशी/५_बड़े_घर_की_बेटी",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "The note on the text and the colophon",
+          "es": "La nota sobre el texto y el colofón"
+        },
+        "who": "Postext Cookbook",
+        "license": "original"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Noto Serif Devanagari",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Noto Sans Devanagari",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "MIT"
+  },
+  "created": "2026-12-13",
+  "updated": "2026-12-13",
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 70,
+      "shade": "#fdfaf4"
+    },
+    "binding": {
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#7a2331"
+    },
+    "surface": {
+      "type": "linen"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
+  }
+}

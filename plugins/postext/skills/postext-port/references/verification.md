@@ -697,9 +697,9 @@ the page images instead of claiming the port is visually verified.
   were dropped (the fields still fill in); `pdfConformanceConflict` names a
   combination no file can meet (PDF/A-4 with PDF/UA-1 or PDF/X, two PDF/A
   parts, attachments in parts 1, 2 or 4). `pdfaTransparency` (PDF/A-1,
-  ≥ 1.138): translucent paint and pictures with alpha were set over the
+  ≥ 1.132): translucent paint and pictures with alpha were set over the
   paper; look at the pages where they overlapped other paint.
-  `pdfaPlacedPdf` (≥ 1.138): placed PDF figures held what the part forbids;
+  `pdfaPlacedPdf` (≥ 1.133): placed PDF figures held what the part forbids;
   the message names each resource and what was done. "placed as it is"
   means the file fails: re-export that PDF with its fonts embedded, or
   give the figure an SVG (`svg.pdfFileId` masters fall back to it).

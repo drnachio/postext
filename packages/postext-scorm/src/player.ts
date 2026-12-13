@@ -16,6 +16,8 @@
 
 import type { ScoData, ScormWords } from './types.js';
 import { LATIN_SCORM_WORDS, scormKeyOf } from './latinWords.js';
+import { INDIC_SCORM_WORDS } from './indicWords.js';
+import { SEA_SCORM_WORDS } from './seaWords.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the LMS API and the frames are untyped */
 function scormPlayer(): void {
@@ -555,6 +557,8 @@ const WORDS: Record<string, ScormWords> = {
   ko: { previous: '이전', next: '다음', contents: '목차', position: '{n} / {total}', content: '본문' },
   ar: { previous: 'السابق', next: 'التالي', contents: 'المحتويات', position: '{n} من {total}', content: 'المحتوى' },
   ...LATIN_SCORM_WORDS,
+  ...INDIC_SCORM_WORDS,
+  ...SEA_SCORM_WORDS,
 };
 
 /** The player's words for a BCP 47 language tag. */

@@ -100,6 +100,10 @@ La lettura è tollerante sulla forma e rigorosa sugli identificativi. Un nome pu
   </tbody>
 </table>
 
+### Numeri di pagina
+
+*Da postext 1.134*, le pagine di un articolo sono numerate a partire dalla sua `fpage`: una nota che si apre a pagina 41 del suo fascicolo stampa 41 sulla prima pagina, senza impostare nulla in `page.pageNumbering`. Uno `startAt` diverso da 1 ha comunque la precedenza, e `page.pageNumbering.fromArticle: false` numera da `startAt` qualunque cosa dica il front matter (vedi [Numerazione](/it/docs/configuration-page-layout#numerazione)). Conta solo un numero intero: una `fpage` come `e12` lascia la numerazione com’è. In un libro, i capitoli dopo il primo proseguono dalla pagina che li precede.
+
 I ruoli CRediT sono i quattordici della [Contributor Roles Taxonomy](https://credit.niso.org), scritti in kebab case: `conceptualization`, `data-curation`, `formal-analysis`, `funding-acquisition`, `investigation`, `methodology`, `project-administration`, `resources`, `software`, `supervision`, `validation`, `visualization`, `writing-original-draft` e `writing-review-editing`. Spazi, trattini bassi e maiuscole sono tollerati (`Writing – review & editing` viene letto come `writing-review-editing`).
 
 ### Verifiche e avviso
@@ -140,13 +144,23 @@ Diciassette segnaposto stampano l’articolo nelle testatine, nelle grafiche dei
     <tr><td><code>&#123;doi&#125;</code>, <code>&#123;doiUrl&#125;</code></td><td>Il DOI e il suo indirizzo <code>https://doi.org/</code>.</td></tr>
     <tr><td><code>&#123;journal&#125;</code>, <code>&#123;journalAbbrev&#125;</code></td><td>Il titolo della rivista e la sua abbreviazione (il titolo, se manca).</td></tr>
     <tr><td><code>&#123;volume&#125;</code>, <code>&#123;issue&#125;</code>, <code>&#123;pages&#125;</code></td><td>Volume, fascicolo e intervallo di pagine (<em>181–190</em>) oppure il numero dell’articolo.</td></tr>
-    <tr><td><code>&#123;citation&#125;</code></td><td>La riga di citazione: <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>La riga di citazione: <em>J Mediterr Field Ecol 12(3): 181–190</em>. Un articolo la cui <code>lpage</code> coincide con la <code>fpage</code> stampa la sola pagina (<em>41</em>, non <em>41–41</em>), come fa <code>&#123;pages&#125;</code> (da postext 1.134).</td></tr>
     <tr><td><code>&#123;received&#125;</code>, <code>&#123;accepted&#125;</code>, <code>&#123;published&#125;</code></td><td>Le date, scritte nella lingua del documento come <code>&#123;publishDate&#125;</code>.</td></tr>
     <tr><td><code>&#123;license&#125;</code></td><td>La dichiarazione di licenza, altrimenti il suo id, altrimenti il suo indirizzo.</td></tr>
     <tr><td><code>&#123;keywords&#125;</code></td><td>Le parole chiave, separate da virgole.</td></tr>
     <tr><td><code>&#123;articleType&#125;</code></td><td>Il tipo di articolo così com’è scritto (<code>research-article</code>).</td></tr>
   </tbody>
 </table>
+
+*Da postext 1.134*, altri tre segnaposto stampano le `translations` dell’articolo, una lingua alla volta: `{translatedTitle.pt}` stampa il titolo portoghese, `{translatedAbstract.pt}` il suo abstract e `{translatedKeywords.pt}` le sue parole chiave, separate da virgole. La lingua si scrive come nel front matter, senza badare a maiuscole e minuscole, e `pt` legge anche un `pt-BR` quando è l’unico. Una traduzione che l’articolo non fornisce non stampa nulla e conta come metadato mancante. Un’apertura bilingue stampa sotto il titolo il titolo nell’altra lingua, senza attributi sulla riga del titolo:
+
+```json
+{
+  "kind": "text", "id": "trans", "content": "{translatedTitle.pt}", "italic": true, "overflow": "wrap",
+  "fontSize": { "value": 12.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
 
 I numeri delle affiliazioni sono cifre in apice Unicode, presenti nella maggior parte dei caratteri da testo; un carattere che non le ha le prende dal font dei simboli del documento. Qui l’H1 dell’articolo si apre con una fascia che stampa la riga della rivista, il titolo, gli autori, le loro affiliazioni e le date:
 
@@ -255,6 +269,8 @@ Il file si apre con la dichiarazione del tipo di documento del tag set così com
 
 `journal-meta` riceve gli identificativi della rivista, il titolo, l’abbreviazione, gli ISSN e l’editore. `article-meta` riceve il DOI e l’id dell’editore, i soggetti, il titolo e le sue traduzioni, gli autori come `contrib` con `contrib-id contrib-id-type="orcid"`, i loro ruoli CRediT come `role vocab="credit"` con l’indirizzo del termine, l’e-mail dell’autore di riferimento e l’indicazione di contributo paritario, le affiliazioni come `aff` con `institution-wrap` e l’id ROR, le date come `pub-date` e `history`, volume, fascicolo e pagine oppure `elocation-id`, `permissions` con copyright e licenza, gli abstract, le parole chiave e `funding-group` con ogni finanziamento e i suoi destinatari.
 
+Un paese scritto come nome si legge in inglese e, *da postext 1.134*, anche nella lingua dell’articolo, così `Brasil` in un articolo in portoghese o in spagnolo riceve il codice `BR`. Con il profilo `scielo`, la riga dell’affiliazione così come è stampata (`institution content-type="original"`) nomina il paese, nella lingua dell’articolo, quando il front matter ne dà solo il codice.
+
 ### Formule
 
 Con `mathml+tex`, ogni formula viene scritta come `inline-formula` o `disp-formula` contenente `<alternatives>`: il MathML (`mml:math`, con un id) e il sorgente TeX (`tex-math`), come chiede PubMed Central. Una formula in display numerata conserva la propria `label`, e `\eqref` diventa un `xref` che la richiama. `mathml` scrive soltanto il MathML e `tex` soltanto il TeX. Il MathML viene dal motore matematico; se questo non si avvia, le formule vengono scritte solo in TeX e lo scrittore avvisa con `mathUnavailable`, mentre una formula che non riesce a leggere resta in TeX con un avviso `mathTexOnly`.
@@ -308,7 +324,24 @@ Le regole PMC e SciELO sono una parte di ciò che quei servizi verificano: quell
 
 Ogni voce porta la stessa data fissa, così lo stesso articolo dà sempre gli stessi byte.
 
-`crossrefDeposit(article, options)` scrive il deposito Crossref (schema 5.3.1) del DOI dell’articolo: la rivista, il fascicolo e l’articolo con i suoi titoli, gli autori con ORCID iD e le affiliazioni con id ROR, l’abstract come `jats:abstract`, le date, le pagine, i finanziamenti (`fr:program`), la licenza (`ai:program`), il DOI con la sua pagina di destinazione e la bibliografia. Richiede nome ed e-mail di chi deposita, il registrante e l’indirizzo della pagina di destinazione (`resourceUrl`). Postext non deposita nulla: carica tu il file su Crossref, dal suo modulo di deposito web o con la sua API di deposito, con le tue credenziali.
+`crossrefDeposit(article, options)` scrive il deposito Crossref (schema 5.3.1) del DOI dell’articolo: la rivista, il fascicolo e l’articolo con i suoi titoli, gli autori con ORCID iD e le affiliazioni con id ROR, l’abstract come `jats:abstract`, le date, le pagine, i finanziamenti (`fr:program`), la licenza (`ai:program`), il DOI con la sua pagina di destinazione e la bibliografia. Richiede nome ed e-mail di chi deposita, il registrante e l’indirizzo della pagina di destinazione (`resourceUrl`).
+
+*Da postext 1.134*, un solo deposito può contenere un intero fascicolo: passa a `crossrefDeposit` un elenco di `{ article, resourceUrl, references?, abstract? }` e le opzioni comuni agli articoli (chi deposita, registrante, `batchId`, `timestamp`). Il file contiene un `journal_issue`, datato dal primo dei suoi articoli a uscire, e un `journal_article` per ciascuno, nell’ordine dato. Ogni articolo deve indicare la rivista, il volume e il fascicolo del deposito; un articolo che ne indica altri solleva un errore.
+
+```ts
+const issue = crossrefDeposit(results.map((r, i) => ({
+  article: r.article,
+  resourceUrl: `https://journal.example.org/article/view/${ids[i]}`,
+  references: r.references,
+  abstract: r.abstract,
+})), {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  batchId: 'jmfe-12-3',
+});
+```
+
+Postext non deposita nulla: carica tu il file su Crossref, dal suo modulo di deposito web o con la sua API di deposito, con le tue credenziali.
 
 ## Dal codice
 

@@ -226,6 +226,67 @@ Postext measures text with the active OpenType features enabled, so line breaks 
 - **PDF**: embeds the base font files and shapes text directly with the requested OpenType features.
 - **Command line**: because Skia's canvas backend does not apply OpenType feature flags directly, `postext` registers a copy of the font whose `cmap` remaps each digit code point to the substituted glyph. This covers single-substitution lookups; typefaces that select alternate numerals through contextual lookups retain their default figures on the CLI.
 
+## Variable fonts
+
+*Since postext 1.134.* A variable font holds a whole design space in one file: weight, width, optical size, and whatever other axes its designer gave it (Roboto Flex has thirteen). `fontVariations` names points in that space, and any font field can then use the name like the name of a family.
+
+```ts
+interface FontVariationFamily {
+  name: string;                    // the name the styles use
+  family: string;                  // the variable family whose files it is set from
+  instance?: string;               // a named instance of the font ('Condensed', 'Italic')
+  axes?: Record<string, number>;   // axis values by tag, over the instance's
+}
+
+interface PostextConfig {
+  // ...
+  fontVariations?: FontVariationFamily[];
+}
+```
+
+```ts
+const config: PostextConfig = {
+  fontVariations: [
+    { name: 'Flex Headline', family: 'Roboto Flex', axes: { wdth: 25, wght: 1000 } },
+    { name: 'Flex Quote', family: 'Roboto Flex', instance: 'Italic', axes: { wdth: 112 } },
+  ],
+  headings: { fontFamily: 'Flex Headline' },
+  paragraphStyles: [{ id: 'quote', fontFamily: 'Flex Quote' }],
+};
+```
+
+The same family can be written directly in a font field, without `fontVariations`: `'Roboto Flex@wdth=75+GRAD=-25'` sets axes, `'Roboto Flex@#Condensed'` a named instance, and the two combine (`'Roboto Flex@#Italic+wdth=112'`). The entries in `fontVariations` are rewritten into that form when the configuration is read.
+
+### Which axis values a style takes
+
+- **Weight follows the text** unless `wght` is set: a bold run of `Flex Quote` is set at weight 700 of the same instance.
+- **Optical size follows the size.** Where the font has an `opsz` axis and the style does not set it, each size takes its own optical size, in CSS pixels as browsers count it: 10 pt text is set at `opsz` 13.33 and a 48 pt title at 64.
+- **A named instance** gives every axis of that instance except weight and optical size, which still follow the text. Values in `axes` win over the instance's.
+- **A value outside an axis's range** is held to the range; an axis the font does not have is ignored.
+
+### Variable fonts in each output
+
+The layout measures each style with HarfBuzz at its own axis values, so line breaks agree across outputs:
+
+- **Canvas preview and layout worker**: the font's file is registered again under the variation family's name with `FontFace`'s `variationSettings` descriptor, the way [figure styles](#figure-styles) register feature families.
+- **HTML and EPUB**: the base family with CSS `font-variation-settings`.
+- **PDF**: a static instance of the font is cut for each set of axis values and each weight and size in use (HarfBuzz's instancer, `harfbuzz-subset.wasm`), so the PDF holds ordinary outlines and needs no variable-font support from the reader. A host that bundles the wasm file elsewhere passes it as `renderToPdf`'s `harfbuzzSubsetWasm` option. When the instancer cannot load, the PDF falls back to the font's default instance and warns `variableFontDefaultInstance`.
+- **Command line**: PDFs as above; the Skia page images draw the default instance.
+
+## Colour fonts
+
+*Since postext 1.134.* A colour font draws its glyphs in layers of colour: COLRv0 (flat layers from a palette), COLRv1 (gradients, transforms and clips), or SVG-in-OpenType. Emoji fonts are the usual case, and `symbolFont` the usual way to use one: name `'Noto Color Emoji'` there and every emoji the text fonts lack comes from it.
+
+In the PDF each colour glyph is painted as vectors: clip paths, solid fills and linear, radial and sweep gradients, read from the font's `COLR` table through HarfBuzz's paint calls or from its `SVG` table. The glyph is also written as text in render mode 3 (invisible), so copying, searching and screen readers still get the character. The font is embedded without its colour tables. The PDF stays valid as PDF/A and PDF/UA; PDF/A-1, which has no transparency, flattens translucent colours to opaque ones.
+
+What each format prints:
+
+- **COLRv0 and COLRv1**: drawn in the Canvas preview and the HTML viewer by current browsers, and in the PDF.
+- **SVG-in-OpenType**: printed in the PDF, but Chrome does not draw its colour glyphs. Fontsource serves Noto Color Emoji in this format; for the browser previews use Google's COLRv1 cut (the `Noto Color Emoji` family on Google Fonts, or a file you upload).
+- **Bitmap colour fonts** (`CBDT`, `sbix`) are not painted in the PDF: their glyphs print as the font's outlines, if it has any.
+
+Blend modes in COLRv1 are painted as plain overlays, and vertical text and text on SVG paths keep the font's outline glyphs.
+
 ## Color Palette
 
 `colorPalette` defines a reusable library of named swatches that any `ColorValue` in your configuration can reference. Think of it as CSS custom properties or an InDesign Swatches panel: edit a palette entry once, and every linked colour across the book updates automatically.
@@ -521,7 +582,7 @@ interface PdfGenerationConfig {
       <td><code>accessible</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Emits a tagged, PDF/UA-1–oriented PDF with a reading-order structure tree: non-skipping headings, paragraphs, lists, block quotes, callouts, tables with header cells, figures with alt text and captions, formulas, clickable `:ref` links, and `:::toc` blocks emitted as a `TOC` with one `TOCI` per entry (number as `Lbl`, title and page as a linked `Reference`). Also sets document title and language (from top-level `locale`), writes PDF/UA identification into XMP metadata, and marks decorative elements as artifacts so screen readers skip them (page backgrounds, rules, baseline grid, running heads and footers, cut marks, repeated table headers, and the repeated title and continuation marker of split callouts). Figures without `altText` fall back to their caption, then their label. Floated figures and tables are read right after the paragraph that first cites them (or immediately before their `::resource` line), and floated boxes after the text preceding their fence, even when placed on a later page; lists and tables of contents spanning a float stay a single element, and lists inside floated or fixed (`placement: 'fixed'`) boxes remain intact. Disable only for print masters that must omit tagging. Since postext 1.136 a <code>:::glossary</code> is an <code>L</code> with the headwords as <code>Lbl</code>, and an abbreviation's short form a <code>Span</code> whose <code>/E</code> holds its expansion (see [Glossaries and abbreviations](/en/docs/document-format-glossary)). Since postext 1.138, with <code>'pdfua-2'</code> in <code>conformance</code> the tree is written for PDF/UA-2 (PDF 2.0): structure namespaces, <code>Title</code>, <code>FENote</code> and the formulas' MathML (see <a href="/en/docs/configuration-pdf-output#archival-pdf-pdfa">Archival PDF (PDF/A)</a>).</td>
+      <td>Emits a tagged, PDF/UA-1–oriented PDF with a reading-order structure tree: non-skipping headings, paragraphs, lists, block quotes, callouts, tables with header cells, figures with alt text and captions, formulas, clickable `:ref` links, and `:::toc` blocks emitted as a `TOC` with one `TOCI` per entry (number as `Lbl`, title and page as a linked `Reference`). Also sets document title and language (from top-level `locale`), writes PDF/UA identification into XMP metadata, and marks decorative elements as artifacts so screen readers skip them (page backgrounds, rules, baseline grid, running heads and footers, cut marks, repeated table headers, and the repeated title and continuation marker of split callouts). Figures without `altText` fall back to their caption, then their label. Floated figures and tables are read right after the paragraph that first cites them (or immediately before their `::resource` line), and floated boxes after the text preceding their fence, even when placed on a later page; lists and tables of contents spanning a float stay a single element, and lists inside floated or fixed (`placement: 'fixed'`) boxes remain intact. Disable only for print masters that must omit tagging. Since postext 1.132 a <code>:::glossary</code> is an <code>L</code> with the headwords as <code>Lbl</code>, and an abbreviation's short form a <code>Span</code> whose <code>/E</code> holds its expansion (see [Glossaries and abbreviations](/en/docs/document-format-glossary)). Since postext 1.132, with <code>'pdfua-2'</code> in <code>conformance</code> the tree is written for PDF/UA-2 (PDF 2.0): structure namespaces, <code>Title</code>, <code>FENote</code> and the formulas' MathML (see <a href="/en/docs/configuration-pdf-output#archival-pdf-pdfa">Archival PDF (PDF/A)</a>).</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
@@ -539,7 +600,7 @@ interface PdfGenerationConfig {
       <td><code>conformance</code></td>
       <td><code>PdfConformance[]</code></td>
       <td><code>[]</code></td>
-      <td>The standards the file declares it meets: one PDF/A target (<code>'pdfa-1b'</code>, <code>'pdfa-1a'</code>, <code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) and <code>'pdfua-1'</code>. They combine with each other and with <code>print.standard</code>, so one file can be PDF/X-4, PDF/A-2b and PDF/UA-1. A level <code>a</code> and <code>'pdfua-1'</code> tag the file even when <code>accessible</code> is off. See <a href="/en/docs/configuration-pdf-output#archival-pdf-pdfa">Archival PDF (PDF/A)</a>. <code>'pdfua-2'</code> (postext 1.138) is PDF/UA-2, the PDF 2.0 form, alone or with <code>'pdfa-4'</code> or <code>'pdfa-4f'</code>.</td>
+      <td>The standards the file declares it meets: one PDF/A target (<code>'pdfa-1b'</code>, <code>'pdfa-1a'</code>, <code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) and <code>'pdfua-1'</code>. They combine with each other and with <code>print.standard</code>, so one file can be PDF/X-4, PDF/A-2b and PDF/UA-1. A level <code>a</code> and <code>'pdfua-1'</code> tag the file even when <code>accessible</code> is off. See <a href="/en/docs/configuration-pdf-output#archival-pdf-pdfa">Archival PDF (PDF/A)</a>. <code>'pdfua-2'</code> (postext 1.132) is PDF/UA-2, the PDF 2.0 form, alone or with <code>'pdfa-4'</code> or <code>'pdfa-4f'</code>.</td>
     </tr>
     <tr>
       <td><code>archive</code></td>

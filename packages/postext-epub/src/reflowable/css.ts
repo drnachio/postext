@@ -4,7 +4,7 @@
 // line heights are ratios, colours come from the resolved palette, and no
 // rule sets a width the screen would have to honour.
 
-import { type ResolvedConfig, dimensionToPx, fontVariantNumeric, featureFamilyParts, primaryFontFamily, type Dimension, type ColorValue } from 'postext';
+import { type ResolvedConfig, dimensionToPx, fontVariantNumeric, featureFamilyParts, familyVariationSettings, primaryFontFamily, type Dimension, type ColorValue } from 'postext';
 import { round } from './inline.js';
 import { setsFigures, familyName, familyStack, ruleText } from './css/helpers.js';
 import type { StylesheetOptions, Stylesheet, CssRule } from './css/types.js';
@@ -31,7 +31,9 @@ export function bookStylesheet(config: ResolvedConfig, fontFaces: string, option
   const fam = (f: string) => {
     families.add(familyName(f));
     const numeric = fontVariantNumeric(featureFamilyParts(primaryFontFamily(f)).features);
-    return `font-family: ${familyStack(f, config.symbolFont)}${figures ? `;\n  font-variant-numeric: ${numeric || 'normal'}` : ''}`;
+    // A variation family (#2015) is its base family at its axes.
+    const axes = familyVariationSettings(primaryFontFamily(f));
+    return `font-family: ${familyStack(f, config.symbolFont)}${figures ? `;\n  font-variant-numeric: ${numeric || 'normal'}` : ''}${axes ? `;\n  font-variation-settings: ${axes}` : ''}`;
   };
   /** A length in ems of `basePx` (the body size unless given). */
   const em = (d: Dimension, basePx = bodyPx) => `${round(dimensionToPx(d, dpi, basePx) / basePx)}em`;

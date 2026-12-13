@@ -60,6 +60,8 @@ The configuration reference spans twenty focused pages. Each heading below opens
 - [Document language](/en/docs/configuration-language#document-language) — top-level `locale` driving fallback hyphenation, built-in resource labels, continuation strings for split tables and callouts, accessible PDF language tags, implied [digits](/en/docs/configuration-language#document-digits) (`numerals`), and [text direction](/en/docs/configuration-language#text-direction) (`direction`), plus the [languages and scripts](/en/docs/configuration-language#languages-and-scripts) Postext supports. For script-specific guides, see [Arabic layout](/en/docs/arabic-layout) and [Cyrillic layout](/en/docs/cyrillic-layout).
 - [Languages and scripts](/en/docs/configuration-language#languages-and-scripts) — every writing system Postext sets, with links to dedicated guides for each.
 - [Korean text](/en/docs/configuration-language#korean-text) — Korean set word by word: breaks at word spaces only (keep-all), closing marks kept off line starts, justification in the word spaces.
+- [Indic text](/en/docs/configuration-language#indic-text) — Devanagari and the other Indic scripts shaped with HarfBuzz in the layout and the PDF, copied back as text, divided only between syllables.
+- [Thai, Lao, Khmer and Myanmar text](/en/docs/configuration-language#thai-lao-khmer-and-myanmar-text) — Thai, Lao, Khmer and Myanmar set without word spaces: lines break between dictionary words, and the PDF copies back as text.
 - [Arabic text](/en/docs/configuration-language#arabic-text) — contextual shaping, kashida justification, vowel marks, and numeral options for Arabic text.
 
 **[Headings](/en/docs/configuration-headings)**
@@ -130,6 +132,8 @@ The configuration reference spans twenty focused pages. Each heading below opens
 - [Units and colors](/en/docs/configuration-fonts-colors-viewers#units-and-colors) + [Color palette](/en/docs/configuration-fonts-colors-viewers#color-palette) — `Dimension`, `ColorValue`, and reusable named colours.
 - [Custom fonts](/en/docs/configuration-fonts-colors-viewers#custom-fonts) — registering uploaded font families alongside Google Fonts.
 - [Figure styles](/en/docs/configuration-fonts-colors-viewers#figure-styles) — `figureStyle`: old-style, lining, tabular, or proportional numerals configured per text style via OpenType features.
+- [Variable fonts](/en/docs/configuration-fonts-colors-viewers#variable-fonts) — `fontVariations`: named styles of a variable font at chosen axes, with static instances in the PDF.
+- [Colour fonts](/en/docs/configuration-fonts-colors-viewers#colour-fonts) — COLRv0, COLRv1 and SVG-in-OpenType glyphs, emoji included, printed in the PDF as vectors.
 - [HTML viewer](/en/docs/configuration-fonts-colors-viewers#html-viewer) — target column width and line-breaking behaviour for the HTML backend.
 - [Canvas viewer](/en/docs/configuration-fonts-colors-viewers#canvas-viewer) — `canvasViewer`: spacing between paired spread pages and between rows in the Sandbox Canvas.
 - [PDF generation (config)](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config) — document outlines, accessible tagged output, and colour-space overrides for the PDF backend.

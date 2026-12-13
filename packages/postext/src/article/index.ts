@@ -6,6 +6,7 @@ export {
 } from './text.js';
 export {
   ARTICLE_PLACEHOLDER_NAMES, isArticlePlaceholder, articlePlaceholderText, articleDateText, pagesText,
-  correspondenceText, type ArticlePlaceholderName,
+  correspondenceText, firstPageNumber, ARTICLE_TRANSLATION_PLACEHOLDERS, articleTranslationPlaceholder,
+  articleTranslationText, type ArticlePlaceholderName, type ArticleTranslationField,
 } from './placeholders.js';
 export { articleMetadataWarnings, articleMetadataWarningText, type ArticleMetadataWarning } from './warnings.js';

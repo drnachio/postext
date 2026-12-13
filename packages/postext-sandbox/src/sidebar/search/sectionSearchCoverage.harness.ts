@@ -92,6 +92,8 @@ export function renderSection(id: SettingsSectionId, labels: SandboxLabels, loca
     getSnapshot: () => state,
     subscribe: () => () => {},
     dispatch: () => {},
+    // Formula reading lists the book's maths warnings (#1978).
+    warningsRef: { current: [] },
   };
   harvest.strings = [];
   harvest.overridden = [];

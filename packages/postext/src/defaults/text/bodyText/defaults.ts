@@ -82,6 +82,7 @@ export const DEFAULT_BODY_TEXT_CONFIG: ResolvedBodyTextConfig = {
   firstLineIndent: { value: 1.5, unit: 'em' },
   hangingIndent: false,
   indentAfterHeading: true,
+  indentFirstInBox: true,
   maxWordSpacing: 2,
   minWordSpacing: 0.6,
   maxJustifyTracking: 0,

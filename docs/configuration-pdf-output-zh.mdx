@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`**：接收单个 `VDTDocument`（或整本书各章文档组成的数组），返回原始 PDF 文件字节。
 - **`PdfFontProvider`**：字体加载回调函数，签名为 `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`。每当 `renderToPdf` 需要嵌入新的 `family | weight | style` 组合时，就会调用它获取字体字节。其中 `request.codePoints` 列出了页面上使用该字体排出的全部字符码位；返回值可以是单个字体文件，也可以是共同构成该字体的多个分片文件（详见[中文、日文和韩文字体](#中文日文和韩文字体)）。
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`**（自 postext-pdf 1.30 起）：为字体文件附带页面声明规则，即对应 `@font-face` 规则的 `unicode-range` 及其在声明列表中的顺序。`PdfFontFile` 本质上是附加了这两个可选属性的 `Uint8Array`（详见[中文、日文和韩文字体](#中文日文和韩文字体)）。
-- **`RenderToPdfOptions`**：渲染配置对象，包含 `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
+- **`RenderToPdfOptions`**：渲染配置对象，包含 `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, harfbuzzSubsetWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
   - `forms`：设定交互式表单域的数值格式（货币符号、符号位置、千分位与小数点分隔符）以及显示值所使用的字体（`font`；详见[表单域](#表单域)）。
   - `outlines`、`accessible` 与 `colorSpace`：省略时自动继承文档配置中的 `pdfGeneration`（见[PDF生成（配置）](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)）。
   - `resourceBytes` 与 `previewBytes`：分别提供插图/印刷母版原始字节与低分辨率预览图字节（详见[资源字节与印刷母版](#资源字节与印刷母版)）。
@@ -522,7 +522,7 @@ PDF/A（ISO 19005）是 PDF 的归档形式，学位论文办公室、知识库�
 
 **文档中的冲突。** PDF/A 禁止 JavaScript，因此表单域会失去格式脚本和计算脚本：仍然可以填写，但数值不再格式化，也不再求和。写入器会以 `pdfaFormScript` 警告报告这一点。若设置 `archive.onConflict: 'error'`，导出会改为中止，并逐一列出问题。
 
-<strong>PDF/A-1。</strong>自 postext 1.138 起，`pdfa-1b` 和 `pdfa-1a` 写入第 1 部分，供提交规定仍要求该部分的较老的国家图书馆、法院和机构使用。第 1 部分基于 PDF 1.4，写入器只使用该版本具备的功能：
+<strong>PDF/A-1。</strong>自 postext 1.132 起，`pdfa-1b` 和 `pdfa-1a` 写入第 1 部分，供提交规定仍要求该部分的较老的国家图书馆、法院和机构使用。第 1 部分基于 PDF 1.4，写入器只使用该版本具备的功能：
 - 文件以 `%PDF-1.4` 开头，使用传统的交叉引用表，不含对象流。同时符合 PDF/X-4 的文件保留 PDF/X-4 要求的 1.6 文件头。
 - 不含透明。半透明颜色（文字、线条、框、高亮，以及 SVG 插图的填充和描边）按其在页面纸张上的显示效果设定。带 Alpha 通道的图片（PNG、栅格化的 SVG）合成到书的页面颜色上，没有页面颜色时合成到白色上。混合模式、软蒙版和透明组都会移除，置入的 PDF 页面中的也一样。写入器以 `pdfaTransparency` 警告报告所做的更改。叠在其他内容上的颜色（例如压在图片上的半透明色带）会遮住原本透出的内容，请检查这些页面。
 - 不含附件：`archive.attach` 会触发 `attachNotAllowed` 冲突，不附带任何文件。
@@ -532,7 +532,7 @@ PDF/A（ISO 19005）是 PDF 的归档形式，学位论文办公室、知识库�
 
 设置 `archive.onConflict: 'error'` 时不做任何拼合，导出会中止，并列出文件中含有的内容：半透明颜色、带软蒙版的图片、混合模式。
 
-<strong>置入的 PDF。</strong>自 postext 1.138 起，作为插图置入的 PDF（文件为 PDF 的资源）或作为 SVG 印刷母版（`svg.pdfFileId`）置入的 PDF，在其首页进入文件之前，会按 PDF/A 目标检查。该页以表单 XObject 的形式进入，连同其资源所能触及的一切，因此写入器会在其中查找：
+<strong>置入的 PDF。</strong>自 postext 1.133 起，作为插图置入的 PDF（文件为 PDF 的资源）或作为 SVG 印刷母版（`svg.pdfFileId`）置入的 PDF，在其首页进入文件之前，会按 PDF/A 目标检查。该页以表单 XObject 的形式进入，连同其资源所能触及的一切，因此写入器会在其中查找：
 - 未嵌入字体程序的字体；
 - CMYK 输出意图下的 DeviceRGB 颜色，或 sRGB 输出意图下的 DeviceCMYK 颜色；
 - 第 1 部分中的透明度、可选内容和 JPEG 2000 图片；
@@ -541,7 +541,7 @@ PDF/A（ISO 19005）是 PDF 的归档形式，学位论文办公室、知识库�
 
 能就地修正的会被修正：DeviceRGB 获得一个 `DefaultRGB`（sRGB）颜色空间，从而在 CMYK 输出意图下按 sRGB 读取；LZW 数据流改用 Flate 重写；设备控制被移除；第 1 部分的透明度与页面其余部分一起拼合。无法修正的图片（字体未嵌入、颜色没有可指明的特性文件、文件已加密）会改用别的方式绘制：印刷母版让位于其 SVG；PDF 插图由 `RenderToPdfOptions.rasterizePdf` 以 600 ppi（SVG 栅格回退所用的分辨率）栅格化，沙盒用 pdf.js 完成这一步。postext-pdf 本身没有 PDF 栅格化器，CLI 目前也不提供：没有栅格化器时使用插图的预览图，否则该页按原样放入，警告会说明文件不符合标准。置入页面上的注释、动作和 JavaScript 一如既往不会带入。`pdfaPlacedPdf` 警告按资源 ID 列出每张图片、其中所含的问题以及所做的处理（在沙盒“检查”面板中为<strong>已调整置入的 PDF 页面</strong>）。设置 `archive.onConflict: 'error'` 时，导出会在第一张这样的图片处中止，并指明它。
 
-<strong>PDF/UA-2。</strong>自 postext 1.138 起，`pdfua-2` 写入 PDF 2.0 形式的 PDF/UA（ISO 14289-2），可单独使用，也可与 `pdfa-4` 或 `pdfa-4f` 同用：
+<strong>PDF/UA-2。</strong>自 postext 1.132 起，`pdfua-2` 写入 PDF 2.0 形式的 PDF/UA（ISO 14289-2），可单独使用，也可与 `pdfa-4` 或 `pdfa-4f` 同用：
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
@@ -558,7 +558,7 @@ PDF/A（ISO 19005）是 PDF 的归档形式，学位论文办公室、知识库�
 
 按 `pdfua-1` 要求的文件照旧写出。
 
-<strong>公式的 MathML。</strong>自 postext 1.138 起，`pdfGeneration.formulaMathML` 决定 PDF/UA-2 文件把每个公式的 MathML 放在哪里，屏幕阅读器可以借此逐项浏览公式。所有模式都保留 `/Alt`：
+<strong>公式的 MathML。</strong>自 postext 1.133 起，`pdfGeneration.formulaMathML` 决定 PDF/UA-2 文件把每个公式的 MathML 放在哪里，屏幕阅读器可以借此逐项浏览公式。所有模式都保留 `/Alt`：
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
@@ -602,7 +602,7 @@ const bytes = await renderToPdf(doc, {
 
 语言取自 `locale`。
 
-**验证。** veraPDF 是参考验证器。`postext pdf --validate` 会针对每个目标运行本地的 `verapdf`，并报告每一条未通过的规则（见[命令行](/zh/docs/command-line#pdf)）。Postext 自身的测试用它检查每个目标，覆盖这里列出的所有组合。在 Sandbox 中，PDF 标签页的<strong>合规报告</strong>会显示导出文件声明了什么、包含什么，并给出这本书的上述命令和 [veraPDF 在线演示](https://demo.verapdf.org/)的链接（见 [Sandbox：预览](/zh/docs/sandbox-previews)）。自 postext 1.138 起。
+**验证。** veraPDF 是参考验证器。`postext pdf --validate` 会针对每个目标运行本地的 `verapdf`，并报告每一条未通过的规则（见[命令行](/zh/docs/command-line#pdf)）。Postext 自身的测试用它检查每个目标，覆盖这里列出的所有组合。在 Sandbox 中，PDF 标签页的<strong>合规报告</strong>会显示导出文件声明了什么、包含什么，并给出这本书的上述命令和 [veraPDF 在线演示](https://demo.verapdf.org/)的链接（见 [Sandbox：预览](/zh/docs/sandbox-previews)）。自 postext 1.132 起。
 
 ### 专色
 

@@ -1,0 +1,85 @@
+---
+title: "Un testo thai spezzato tra le parole"
+summary: "La DUDU in thai su una pagina A5: righe che finiscono tra una parola e l'altra, anche se il thai non mette spazi tra le parole, e un PDF che si copia in thai."
+plain: "Un piccolo libro in thai, una lingua che scrive le parole una dopo l'altra senza spazi: ogni riga finisce dopo una parola intera, e il testo del PDF si può copiare e cercare."
+description: "La DUDU in thai con Postext: locale 'th', righe spezzate con gli elenchi di parole di ICU, HarfBuzz nel PDF, l'articolo 1 in lao, khmer e birmano."
+question: "Come compongo un libro in thai, senza spazi tra le parole, con le righe che vanno a capo tra le parole?"
+aliases: ["thai", "ภาษาไทย", "lao", "khmer", "birmano", "Myanmar", "a capo tra le parole", "a capo con dizionario", "elenchi di parole di ICU", "Dichiarazione universale dei diritti umani", "HarfBuzz", "ActualText", "locale th"]
+---
+
+## Che cosa comporrai
+
+Il preambolo e i primi quattordici articoli della Dichiarazione universale dei diritti umani in thai, su una pagina A5 di 148 × 210 mm: Noto Serif Thai in corpo 11,5 su 21 pt, 24 righe da 106 mm. Il thai scrive le parole di seguito e lascia uno spazio solo tra proposizioni e frasi; eppure qui ogni riga finisce dopo una parola intera, e nessun segno di tono o segno vocalico si stacca mai dalla sua lettera. Copia una riga dal PDF e ottieni il thai come è stato digitato. Prima vengono un frontespizio e una nota sul testo in inglese; l'ultima pagina compone l'articolo 1 in lao, khmer e birmano, tre scritture vicine che vanno a capo allo stesso modo.
+
+## Preparazione
+
+### 1 · Indica la lingua
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Da postext 1.134 un tratto in thai, lao, khmer o birmano va a capo tra le parole degli elenchi di ICU, i dizionari che legge lo stesso segmentatore di Chrome. `buildDocumentWithFonts` carica l'elenco thai, circa 100 KB, la prima volta che un testo ne ha bisogno; fuori da questa funzione, chiama `loadContentWordLists({ markdown })` prima di `buildDocument`. `locale: 'th'` spegne la sillabazione, perché il thai non divide le parole, e nomina in thai figure e tabelle (*ภาพที่*, *ตารางที่*). Vedi [Sillabazione e lingua](/it/docs/configuration-language).
+
+### 2 · Carica il file thai di ogni carattere
+
+<Excerpt region="fonts" />
+
+Fontsource fornisce Noto Serif Thai in tre file per peso: `latin`, `latin-ext` e `thai`. Il blocco dei caratteri del kit carica `latin`; le lettere thai sono nel terzo file, che il resolver aggiunge per lo schermo e il provider per il PDF. I caratteri lao, khmer e birmani tengono le loro lettere in file che portano il nome della loro scrittura, così una sola tabella li copre tutti e quattro.
+
+### 3 · Prendi un A5 con una riga alta
+
+<Excerpt region="page" />
+
+21 pt di interlinea per un corpo 11,5: il thai impila un segno di tono su una vocale sopra la lettera, e alcune vocali pendono sotto, così le righe hanno bisogno di più spazio di un testo latino dello stesso corpo.
+
+### 4 · Metti le testatine
+
+<Excerpt region="heads" />
+
+L'autore sta sopra le pagine pari e il titolo sopra le dispari, in Noto Sans Thai, il disegno senza anelli delle insegne e dei titoli thai. `pages: 'body'` lascia libera l'apertura, che prende il folio al piede.
+
+### 5 · Apri il testo e numera gli articoli
+
+<Excerpt region="opener" />
+
+`# ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน {style="opener"}` apre su una pagina dispari con il titolo abbassato. `## ข้อ 1 {style="article"}` mette il numero di ogni articolo su una riga sua; un titolo non chiude mai una pagina senza la prima riga del suo testo.
+
+### 6 · Componi l'articolo 1 in tre scritture vicine
+
+<Excerpt region="neighbours" />
+
+Lao, khmer e birmano vanno a capo con elenchi dello stesso tipo. Ogni paragrafo nomina il suo carattere con uno stile di paragrafo, e `lang` sul suo contenitore ne indica la lingua. Il khmer scrive consonanti impilate sotto la riga e il birmano mediali alte, così le loro righe sono più alte di quelle thai.
+
+### 7 · Stampa il frontespizio e la nota
+
+<Excerpt region="front" />
+
+La nota è in inglese: `lang=en` sul suo contenitore la tiene separata dal thai.
+
+## Varianti
+
+### Giustifica il testo
+
+Una riga thai giustificata può allargare solo gli spazi tra le proposizioni, e una riga con uno spazio o nessuno si compone a bandiera con un avviso `raggedLine`. Dove le righe hanno abbastanza proposizioni, giustificale:
+
+```diff
+-  textAlign: 'left', firstLineIndent: em(2), indentAfterHeading: false,
++  textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: false,
++  maxWordSpacing: 3, // i pochi spazi assorbono il gioco
+```
+
+### Componi un libro in khmer
+
+Cambia il locale e i caratteri; l'elenco khmer, 360 KB, si carica al posto di quello thai:
+
+```diff
+-const LOCALE = 'th';
++const LOCALE = 'km'; // etichette in khmer, senza sillabazione
+-const [SERIF, SANS] = ['Noto Serif Thai', 'Noto Sans Thai'];
++const [SERIF, SANS] = ['Noto Serif Khmer', 'Noto Sans Khmer'];
+```
+
+Dai più spazio anche alle righe: 24 pt per un corpo 11,5, come il paragrafo khmer dell'ultima pagina.
+
+## Errori frequenti
+
+- Senza il suo file `thai` un carattere non ha lettere thai: lo schermo le compone in un carattere di sistema e il PDF non ha glifi per esse. Carica il file di ogni peso che le pagine usano.
+- Uno spazio a larghezza zero digitato nel testo è anch'esso un punto di a capo: togli quelli che un vecchio file porta dove una parola deve restare intera.
+- Una parola che non è nell'elenco (un nome, un prestito) resta intera tra le parole dell'elenco che la circondano, così una parola lunga può lasciare una riga corta.

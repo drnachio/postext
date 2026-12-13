@@ -69,6 +69,8 @@ export function diagramWarningText(w: Extract<ContentWarning, { kind: 'diagram' 
       return `${what} is set at ${Math.round((w.scale ?? 1) * 100)} % of its size to fit its column, under diagrams.minScale — span the page (size=page), split it, or set it sideways (direction LR/TB)`;
     case 'hairline':
       return `${what} has strokes ${w.sizePt ?? 0} pt thick as set, under diagrams.print.minStrokeWidth — they may not print; thicken edge.width or node.strokeWidth, or let it stand wider`;
+    case 'staleHint':
+      return `${what} keeps a layout hint for the node "${w.name ?? ''}", which it no longer has — the hint is dropped; move the box again or take "${w.name ?? ''}" out of its nudge attribute`;
     case 'textTooSmall':
       return `${what} has words ${w.sizePt ?? 0} pt high as set, under diagrams.print.minTextSize — let it stand wider (size=page) or shorten its labels`;
   }

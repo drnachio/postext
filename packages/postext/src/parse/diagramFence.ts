@@ -73,6 +73,7 @@ export function diagramFenceResource(info: DiagramFenceInfo, resourceType: strin
   const width = readWidthAttr(a.width);
   if (width !== undefined) placement.width = width;
   if (a.align && ALIGNS.has(a.align)) placement.align = a.align as ResourcePlacement['align'];
+  const nudge = readNudgeAttr(a.nudge);
   return {
     id: info.id,
     kind: 'diagram',
@@ -81,6 +82,39 @@ export function diagramFenceResource(info: DiagramFenceInfo, resourceType: strin
     ...(a.note ? { note: a.note } : {}),
     ...(a.alt ? { altText: a.alt } : {}),
     ...(Object.keys(placement).length > 0 ? { placement } : {}),
-    diagram: { format: info.format, source: info.source, ...(a.theme ? { theme: a.theme } : {}) },
+    diagram: {
+      format: info.format, source: info.source, ...(a.theme ? { theme: a.theme } : {}),
+      ...(nudge ? { nudge } : {}),
+      ...(a.reveal === 'steps' || a.reveal === 'none' ? { reveal: a.reveal } : {}),
+    },
   } as Resource;
+}
+
+/** A `nudge` attribute (#1972): `id:x,y` pairs apart by spaces (or
+ *  semicolons), `x` and `y` in em of the node labels, right and down
+ *  (`nudge="A:1.5,-0.5 B:0,2"`). Pairs that do not read are left out;
+ *  undefined when none does. */
+export function readNudgeAttr(raw: string | undefined): Record<string, { x: number; y: number }> | undefined {
+  if (!raw) return undefined;
+  const out: Record<string, { x: number; y: number }> = {};
+  for (const pair of raw.split(/[\s;]+/)) {
+    const at = pair.lastIndexOf(':');
+    if (at <= 0) continue;
+    const id = pair.slice(0, at);
+    const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(pair.slice(at + 1));
+    if (!m) continue;
+    out[id] = { x: Number(m[1]), y: Number(m[2]) };
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/** Layout hints as a `nudge` attribute's value (the inverse of
+ *  {@link readNudgeAttr}): ids in the order given, two decimals, hints of
+ *  no move left out. Empty when nothing moves. */
+export function writeNudgeAttr(hints: Readonly<Record<string, { x: number; y: number }>>): string {
+  const n = (v: number) => String(Math.round(v * 100) / 100);
+  return Object.entries(hints)
+    .filter(([id, d]) => id !== '' && !/[\s;"]/.test(id) && Number.isFinite(d.x) && Number.isFinite(d.y) && (Math.round(d.x * 100) !== 0 || Math.round(d.y * 100) !== 0))
+    .map(([id, d]) => `${id}:${n(d.x)},${n(d.y)}`)
+    .join(' ');
 }

@@ -1002,5 +1002,22 @@
       "el": "Εισαγωγικά",
       "ru": "Кавычки"
     }
+  },
+  "fontVariations": {
+    "slug": "configuration-fonts-colors-viewers",
+    "heading": {
+      "en": "Variable fonts",
+      "es": "Fuentes variables",
+      "ca": "Fonts variables",
+      "zh": "可变字体",
+      "ar": "الخطوط المتغيرة",
+      "ja": "バリアブルフォント",
+      "pt": "Fontes variáveis",
+      "fr": "Polices variables",
+      "de": "Variable Schriften",
+      "it": "Font variabili",
+      "el": "Μεταβλητές γραμματοσειρές",
+      "ru": "Вариативные шрифты"
+    }
   }
 }

@@ -19,9 +19,9 @@ describe('localeOptionsFor', () => {
 });
 
 describe('documentLocaleOptionsFor', () => {
-  it('offers the hyphenation languages, Greek in both systems, the Cyrillic ones, Chinese in both scripts, Japanese, Korean and Arabic', () => {
+  it('offers the hyphenation languages, Greek in both systems, the Cyrillic ones, Chinese in both scripts, Japanese, Korean, the Indic languages, the Southeast Asian ones and Arabic', () => {
     expect(DOCUMENT_LOCALE_OPTIONS.map((o) => o.value)).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl',
-      'en-GB', 'pl', 'cs', 'sk', 'hu', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'lv', 'hr', 'sl', 'sr-Latn', 'ro', 'tr', 'cy', 'ga', 'eu', 'gl', 'af', 'la', 'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ko', 'ar', 'ar-EG', 'ar-MA']);
+      'en-GB', 'pl', 'cs', 'sk', 'hu', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'lv', 'hr', 'sl', 'sr-Latn', 'ro', 'tr', 'cy', 'ga', 'eu', 'gl', 'af', 'la', 'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ko', 'hi', 'bn', 'pa', 'gu', 'ta', 'te', 'kn', 'ml', 'th', 'lo', 'km', 'my', 'ar', 'ar-EG', 'ar-MA']);
     expect(DOCUMENT_LOCALE_OPTIONS.slice(47, 52).map((o) => o.label)).toEqual(['中文（简体）', '中文（繁體）', '中文（香港）', '日本語', '한국어']);
     expect(DOCUMENT_LOCALE_OPTIONS.slice(-3).map((o) => o.label)).toEqual(['العربية', 'العربية (مصر)', 'العربية (المغرب)']);
     expect(documentLocaleOptionsFor('ar-MA')).toBe(DOCUMENT_LOCALE_OPTIONS);
@@ -65,10 +65,14 @@ describe('documentLocaleLabel', () => {
 });
 
 describe('groupedLocaleOptions', () => {
-  const groups = { latin: 'Latin', greek: 'Greek', cyrillic: 'Cyrillic', cjk: 'CJK', arabic: 'Arabic' };
+  const groups = { latin: 'Latin', greek: 'Greek', cyrillic: 'Cyrillic', cjk: 'CJK', indic: 'Indic', sea: 'Southeast Asian', arabic: 'Arabic' };
   it('lists the languages under their writing system, and notes those without patterns', () => {
     const grouped = groupedLocaleOptions(DOCUMENT_LOCALE_OPTIONS, groups, 'English patterns');
-    expect([...new Set(grouped.map((o) => o.group))]).toEqual(['Latin', 'Greek', 'Cyrillic', 'CJK', 'Arabic']);
+    expect([...new Set(grouped.map((o) => o.group))]).toEqual(['Latin', 'Greek', 'Cyrillic', 'CJK', 'Indic', 'Southeast Asian', 'Arabic']);
+    expect(grouped.find((o) => o.value === 'hi')!.group).toBe('Indic');
+    expect(grouped.find((o) => o.value === 'ml')!.group).toBe('Indic');
+    expect(grouped.find((o) => o.value === 'th')!.group).toBe('Southeast Asian');
+    expect(grouped.find((o) => o.value === 'my')!.group).toBe('Southeast Asian');
     expect(grouped.find((o) => o.value === 'sr-Latn')!.group).toBe('Latin');
     expect(grouped.find((o) => o.value === 'sr')!.group).toBe('Cyrillic');
     expect(grouped.filter((o) => o.description).map((o) => o.value)).toEqual(['cs', 'hu', 'lv', 'ro']);

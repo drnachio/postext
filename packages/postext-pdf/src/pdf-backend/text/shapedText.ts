@@ -39,7 +39,7 @@
  */
 import { type PDFFont, PDFOperator, PDFOperatorNames, setTextRise, type Color, setCharacterSpacing, setFillingColor, setCharacterSqueeze, moveText, PDFHexString, PDFName } from 'pdf-lib';
 import { lineRuns, resolveParagraph } from 'postext';
-import { complexShaperReady, needsComplexShaping, joinsLetters } from '../../complexShaping.js';
+import { complexShaperReady, needsComplexShaping, joinsLetters, hasIndicText } from '../../complexShaping.js';
 import { fileRuns } from '../../faceFiles.js';
 import { withinRightToLeftText, shapesAsCanvas, withBesideLetter } from '../../shapingLanguage.js';
 import { canvasWords } from 'postext/shaping';
@@ -176,31 +176,67 @@ function layoutRuns(
     const runText = text.slice(run.start, run.end);
     const words = options.whole || !shapesAsCanvas() ? [runText] : canvasWords(runText);
     if (run.rtl) words.reverse();
+    // An Indic word reads through a span of its own (#2014): its syllables
+    // show their glyphs out of their characters' order, and a reader reads
+    // a span from its first glyph's origin to its last glyph's end.
+    if (spanOp && !run.rtl && !options.whole && hasIndicText(runText)) {
+      for (const word of words) {
+        const spanned = /\S/.test(word) && hasIndicText(word);
+        if (spanned) shows.push({ font, op: spanOp(word) });
+        const shown = shapeParts(shows, state, font, fileRuns(font, word, false), false, language, fontSize, options, spanned ? undefined : spanOp);
+        if (spanned) shows.push({ font, op: PDFOperator.of(PDFOperatorNames.EndMarkedContent) });
+        advance += shown.advance;
+        glyphs += shown.glyphs;
+      }
+      continue;
+    }
     const files = words.length === 1 ? fileRuns(font, runText, run.rtl) : words.flatMap((word) => {
       const parts = fileRuns(font, word, run.rtl);
       return run.rtl ? parts.reverse() : parts;
     });
     if (run.rtl && words.length === 1) files.reverse();
-    for (const { font: file, text: part, beside } of files) {
-      // A part with no letter (the stop and the guillemet of `خالة.»`, in
-      // another file than the letters) is shaped in the word's script.
-      const shown = withBesideLetter(beside, () => shapedShow(file, part, run.rtl ? 'rtl' : 'ltr', language, tatweelsToHide(options.hideTatweel)));
-      if (!shown) {
-        // A file HarfBuzz cannot read (a standard font): fontkit's glyphs.
-        if (state.rise !== 0) shows.push({ font: file, op: setTextRise(0) });
-        state.rise = 0;
-        shows.push(...textShows(file, part, spanOp !== undefined));
-        const plain = textAdvancePx(file, part, 1000);
-        advance += plain.advance;
-        glyphs += plain.glyphs;
-        continue;
-      }
-      appendShown(shows, file, shown, fontSize, state, spanOp);
-      advance += shown.advance;
-      glyphs += shown.glyphs;
-    }
+    const shown = shapeParts(shows, state, font, files, run.rtl, language, fontSize, options, spanOp);
+    advance += shown.advance;
+    glyphs += shown.glyphs;
   }
   return { shows, advance, glyphs };
+}
+
+/** The parts of a run (`files`, each in the file of the face that sets it)
+ *  shaped and appended to `shows`; how far they move the pen and how many
+ *  glyphs they show. */
+function shapeParts(
+  shows: TextShow[],
+  state: { rise: number },
+  font: PDFFont,
+  files: ReturnType<typeof fileRuns>,
+  rtl: boolean,
+  language: string | undefined,
+  fontSize: number,
+  options: ShapedTextOptions,
+  spanOp: ((text: string) => PDFOperator) | undefined,
+): { advance: number; glyphs: number } {
+  let advance = 0;
+  let glyphs = 0;
+  for (const { font: file, text: part, beside } of files) {
+    // A part with no letter (the stop and the guillemet of `خالة.»`, in
+    // another file than the letters) is shaped in the word's script.
+    const shown = withBesideLetter(beside, () => shapedShow(file, part, rtl ? 'rtl' : 'ltr', language, tatweelsToHide(options.hideTatweel)));
+    if (!shown) {
+      // A file HarfBuzz cannot read (a standard font): fontkit's glyphs.
+      if (state.rise !== 0) shows.push({ font: file, op: setTextRise(0) });
+      state.rise = 0;
+      shows.push(...textShows(file, part, spanOp !== undefined));
+      const plain = textAdvancePx(file, part, 1000);
+      advance += plain.advance;
+      glyphs += plain.glyphs;
+      continue;
+    }
+    appendShown(shows, file, shown, fontSize, state, spanOp);
+    advance += shown.advance;
+    glyphs += shown.glyphs;
+  }
+  return { advance, glyphs };
 }
 
 /**

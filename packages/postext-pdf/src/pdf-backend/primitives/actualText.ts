@@ -7,6 +7,7 @@ import { opt, alphaStateOp, alphaOf } from './color.js';
 import { fontKeyOn } from './measuredText.js';
 import { shownRun } from './shapedRuns.js';
 import type { TextShow } from './textShows.js';
+import { colorShows, paintColorGlyphs, paintsColorGlyphs } from '../text/colorGlyphs.js';
 
 /**
  * The operators pdf-lib's `drawText` emits, around the show-text operators
@@ -56,13 +57,27 @@ export function pushTextObject(
   const first = shows[0]?.font ?? font;
   const body: PDFOperator[] = [];
   let current = first;
+  // A colour font's glyphs (#2015) are written invisible and painted as
+  // vectors after the text object.
+  const colored = colorShows(shows);
+  let hidden = false;
+  const restore = outlineOps.length > 0 ? outlineOps[outlineOps.length - 1]! : setTextRenderingMode(TextRenderingMode.Fill);
   for (const show of shows) {
     if (show.font !== current) {
       body.push(setFontAndSize(fontKeyOn(ctx.page, show.font), sizePx * scale));
       current = show.font;
     }
+    if (colored) {
+      const paint = paintsColorGlyphs(show.font);
+      if (paint !== hidden) {
+        body.push(paint ? setTextRenderingMode(TextRenderingMode.Invisible) : restore);
+        hidden = paint;
+      }
+    }
     body.push(show.op);
   }
+  const origin = { x: ctx.mirror ? (xPx + (advancePx ?? ctx.runAdvancePx ?? 0)) * scale : xPx * scale, y: pageHeightPt - baselinePx * scale, mirror: !!ctx.mirror };
+  const glyphs = colored ? paintColorGlyphs(ctx, shows, origin, sizePx * scale, color, (ctx.trackingPx ?? 0) * scale) : [];
   // The operators pdf-lib's `drawText` emits, with the encoding cached.
   ctx.page.pushOperators(
     pushGraphicsState(),
@@ -75,6 +90,7 @@ export function pushTextObject(
     textMatrix,
     ...(actualText === undefined ? body : withActualText(ctx, actualText, body)),
     endText(),
+    ...glyphs,
     popGraphicsState(),
   );
 }

@@ -301,6 +301,14 @@ export const PageSection = memo(function PageSection() {
           isDefault={isNumberingStartAtDefault}
           onReset={() => resetPageNumberingField('startAt')}
         />
+        <ToggleSwitch
+          label={labels.pageNumberingFromArticle}
+          checked={page.pageNumbering.fromArticle !== false}
+          onChange={(checked) => updatePageNumbering({ fromArticle: checked })}
+          tooltip={labels.pageNumberingFromArticleTooltip}
+          isDefault={page.pageNumbering.fromArticle !== false}
+          onReset={() => resetPageNumberingField('fromArticle')}
+        />
       </CollapsibleSection>
 
     </CollapsibleSection>

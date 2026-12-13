@@ -1,0 +1,79 @@
+---
+title: "Une nouvelle hindi composée en devanagari"
+summary: "Bade Ghar ki Beti, de Premchand, en 140 × 216 mm : ligatures formées par HarfBuzz, césure hindi entre syllabes et un PDF qui se copie en hindi."
+plain: "Une nouvelle de Premchand, en hindi, en petit livre broché : les lettres liées comme on écrit le hindi, les mots longs coupés seulement entre deux syllabes, et un PDF dont on peut copier et chercher le texte."
+description: "Bade Ghar ki Beti, de Premchand, en hindi avec Postext : locale 'hi', Noto Serif Devanagari, formes HarfBuzz dans la mise en page et le PDF, césure indienne."
+question: "Comment composer un livre en hindi, en devanagari, avec ses ligatures et des coupures entre syllabes ?"
+aliases: ["hindi", "हिंदी", "devanagari", "देवनागरी", "Premchand", "प्रेमचंद", "Bade Ghar ki Beti", "ligatures", "shirorekha", "HarfBuzz", "ActualText", "locale hi", "écritures indiennes"]
+---
+
+## Ce que vous allez composer
+
+Les sections (२) à (४) de la nouvelle *Bade Ghar ki Beti* (*La Fille d’une grande maison*), de Premchand, sur une page in-octavo demy de 140 × 216 mm : Noto Serif Devanagari en 11 sur 18 pt, 27 lignes de 102 mm, une douzaine de mots par ligne. Chaque ligature, chaque demi-forme et chaque signe vocalique est dessiné comme un navigateur le dessine, sur le canevas et dans le PDF, et un mot long qu’il faut couper se coupe entre deux syllabes, jamais à l’intérieur d’une. Copiez une ligne du PDF et vous obtenez le hindi tel qu’il a été saisi. Une page de titre en rouge sombre et une note sur le texte dans la langue de l’édition viennent d’abord ; les sections gardent les numéros de l’édition.
+
+## Préparation
+
+### 1 · Nommez la langue
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Depuis postext 1.134, un document dans une écriture indienne est mis en forme par HarfBuzz, le moteur de formes de Chrome : la mise en page mesure chaque mot une fois formé, et le PDF dessine ces glyphes, chaque mot dans une plage `/ActualText`. `locale: 'hi'` choisit les motifs hindis de hyph-utf8, de Santhosh Thottingal (MIT), et les libellés intégrés en hindi (*चित्र*, *तालिका*). Avant la 1.134, un PDF en devanagari ne se générait pas. Voir [Césure et langue](/fr/docs/configuration-language).
+
+### 2 · Chargez le fichier devanagari de chaque police
+
+<Excerpt region="fonts" />
+
+Fontsource sert Noto Serif Devanagari en trois fichiers par graisse : `latin`, `latin-ext` et `devanagari`. Le bloc de polices du kit charge `latin`, et `latin-ext` quand le texte en a besoin ; les lettres, le danda (।) et les signes sont dans le troisième fichier, que le résolveur ajoute pour l’écran et le fournisseur pour le PDF. Listez chaque graisse que les pages emploient : le 600 du titre aussi.
+
+### 3 · Prenez une page in-octavo demy
+
+<Excerpt region="page" />
+
+18 pt d’interligne pour un corps 11 : les signes vocaliques au-dessus de la ligne de tête et sous les lettres ont besoin de place, et les lignes ne se touchent pas. Une ligne de 102 mm compte peu d’espaces, si bien que les motifs coupent un mot de temps en temps pour les égaliser.
+
+### 4 · Posez les titres courants
+
+<Excerpt region="heads" />
+
+L’auteur se place au-dessus des pages paires et le titre au-dessus des impaires, en Noto Sans Devanagari, sans interlettrage ni capitales : l’interlettrage couperait la ligne de tête (shirorekha) qui relie les lettres d’un mot. `pages: 'body'` dégage l’ouverture, qui prend un folio en pied.
+
+### 5 · Ouvrez la nouvelle et numérotez ses sections
+
+<Excerpt region="opener" />
+
+`# बड़े घर की बेटी {style="story"}` ouvre sur une belle page, l’auteur au-dessus du titre. L’édition numérote ses sections (२), (३), (४), la première n’ayant pas de numéro ; `## (२) {style="section"}` centre le numéro sur une ligne à lui.
+
+### 6 · Imprimez la page de titre et la note
+
+<Excerpt region="front" />
+
+La note est dans la langue de l’édition : `lang=en` sur son conteneur la coupe selon les motifs anglais dans un livre en hindi, et ses noms hindis sont composés dans la même police.
+
+## Variantes
+
+### Composez le livre sans césure
+
+Si votre usage maison ne coupe aucun mot, désactivez les motifs et donnez plus de jeu aux espaces :
+
+```diff
+-  minWordSpacing: 0.8, maxWordSpacing: 1.6,
++  minWordSpacing: 0.8, maxWordSpacing: 2,
++  hyphenation: { enabled: false }, // lines break at spaces only
+```
+
+### Composez un livre en marathi ou en bengali
+
+Le marathi s’écrit lui aussi en devanagari : passez le locale à `'mr'` et gardez les polices. Le marathi, l’assamais et l’oriya ont leur césure mais prennent les libellés intégrés anglais : nommez vous-même les figures et les tableaux. Le bengali demande sa propre police :
+
+```diff
+-const LOCALE = 'hi';
++const LOCALE = 'bn'; // Bengali patterns and strings
+-const [SERIF, SANS] = ['Noto Serif Devanagari', 'Noto Sans Devanagari'];
++const [SERIF, SANS] = ['Noto Serif Bengali', 'Noto Sans Bengali'];
+```
+
+Fontsource nomme ce fichier `bengali`, avec sa propre plage : changez `DEVANAGARI` et le nom du fichier dans la région `fonts` pour qu’ils concordent.
+
+## Erreurs fréquentes
+
+- Sans son fichier `devanagari`, une police n’a pas de lettres devanagari : l’écran les compose dans une police du système, et le PDF n’a pas de glyphes pour elles. Chargez le fichier de chaque graisse que les pages emploient.
+- N’interlettrez pas un titre en devanagari et ne le passez pas en capitales : `letterSpacing` ouvre des trous dans la ligne de tête, et `textTransform` ne change rien, car l’écriture n’a pas de capitales.
+- Noto Serif Devanagari n’a pas d’italique. Marquez un titre de livre par des guillemets, comme le fait la note : un italique serait à l’écran une copie penchée du romain, et droit dans le PDF.

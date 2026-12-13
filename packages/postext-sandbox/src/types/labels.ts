@@ -450,6 +450,8 @@ export interface SandboxLabels {
   separatorCustom: string;
   pageNumberingStartAt: string;
   pageNumberingStartAtTooltip: string;
+  pageNumberingFromArticle: string;
+  pageNumberingFromArticleTooltip: string;
 
   // Debug section
   debug: string;
@@ -569,6 +571,7 @@ export interface SandboxLabels {
   warningsFloatPinMissedTitle: string;
   warningsFloatPinMissedDetail: string;
   canvasFloatDropHere: string;
+  canvasDiagramNodeMove: string;
   canvasFloatDropBeforeCitation: string;
   resourcePinRelease: string;
   resourcePinGroupLabel: string;
@@ -1739,6 +1742,8 @@ export interface SandboxLabels {
   bodySnapTopToGridTooltip: string;
   bodyIndentAfterHeading: string;
   bodyIndentAfterHeadingTooltip: string;
+  bodyIndentFirstInBox: string;
+  bodyIndentFirstInBoxTooltip: string;
   bodyMaxWordSpacing: string;
   bodyMaxWordSpacingTooltip: string;
   bodyMinWordSpacing: string;
@@ -2989,6 +2994,16 @@ export interface SandboxLabels {
   customFontsFamilyName: string;
   customFontsFamilyNamePlaceholder: string;
   customFontsNewFamilyName: string;
+  fontVariations: string;
+  fontVariationsTooltip: string;
+  fontVariationsAdd: string;
+  fontVariationsNewName: string;
+  fontVariationsName: string;
+  fontVariationsFamily: string;
+  fontVariationsInstance: string;
+  fontVariationsAxes: string;
+  fontVariationsAxesPlaceholder: string;
+  fontVariationsRemove: string;
   customFontsEditFamilyName: string;
   customFontsExpandFamily: string;
   customFontsCollapseFamily: string;
@@ -5030,6 +5045,8 @@ export interface SandboxLabels {
   diagramsSourceStylesIgnore: string;
   diagramsSourceStylesHonour: string;
   diagramsSourceStylesTooltip: string;
+  diagramsStepReveal: string;
+  diagramsStepRevealTooltip: string;
   diagramsPrintGroup: string;
   diagramsPrintGroupTooltip: string;
   diagramsMinStrokeWidth: string;
@@ -5134,6 +5151,7 @@ export interface SandboxLabels {
   warningsDiagramClassDetail: string;
   warningsDiagramThemeDetail: string;
   warningsDiagramDataDetail: string;
+  warningsDiagramStaleHintDetail: string;
   warningsDiagramScaledDetail: string;
   warningsDiagramHairlineDetail: string;
   warningsDiagramTextDetail: string;
@@ -5725,6 +5743,8 @@ export interface SandboxLabels {
   localeGroupCyrillic: string;
   localeGroupCjk: string;
   localeGroupArabic: string;
+  localeGroupIndic: string;
+  localeGroupSoutheastAsian: string;
   localeNoPatterns: string;
   compositionGroupQuotes: string;
   typographyQuotes: string;
@@ -7179,6 +7199,35 @@ export interface SandboxLabels {
   mathSpeechStyleTooltip: string;
   mathSpeechLocale: string;
   mathSpeechLocaleTooltip: string;
+  /** Formula reading (#1978): MathML, speech and braille of a formula. */
+  mathReadingSection: string;
+  mathReadingIntro: string;
+  mathReadingEmpty: string;
+  mathReadingDisplay: string;
+  mathReadingInline: string;
+  mathReadingLoading: string;
+  mathReadingError: string;
+  mathReadingAltText: string;
+  mathReadingAltTextNone: string;
+  mathReadingAltTextSetting: string;
+  mathReadingSpeech: string;
+  mathReadingSpeechStyle: string;
+  mathReadingSpeechUnavailable: string;
+  mathReadingSpeechFailed: string;
+  mathReadingPlay: string;
+  mathReadingStop: string;
+  mathReadingNoVoice: string;
+  mathReadingBraille: string;
+  mathReadingBrailleCells: string;
+  mathReadingBrailleNemeth: string;
+  mathReadingBrailleTex: string;
+  mathReadingBrailleFallback: string;
+  mathReadingMathml: string;
+  mathReadingWarnings: string;
+  mathReadingWarningsCount: string;
+  mathReadingNoWarnings: string;
+  mathReadingInspect: string;
+  mathReadingShowInText: string;
   taskBox: string;
   taskBoxDrawn: string;
   taskBoxCharacter: string;

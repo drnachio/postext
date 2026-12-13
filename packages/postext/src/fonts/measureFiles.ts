@@ -17,6 +17,7 @@ import { forgetMeasuredFaces, hasMeasuredFaces, noteMeasuredFace } from '../shap
 import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import { decompressWoff2 } from '../shaping/woff2.js';
 import { featureFamilyParts, fontFeatureSettings } from './figureStyle.js';
+import { familyFaceSettings, noteFontInstances } from './variationFamilies.js';
 import { faceRequestKey, GLYPH_PROBE_FAMILY, isGenericFamily, type FontFaceLike } from './faces.js';
 
 const WOFF2 = 0x774f4632; // 'wOF2'
@@ -77,7 +78,10 @@ export async function measureFacesFromFiles(
         return null;
       }
     }));
-    return { f, featureSettings: parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined, files: usable.filter((u) => u !== null) };
+    const kept = usable.filter((u) => u !== null);
+    // A variation family (#2015): its named instance read from its files.
+    if (parts.instance) for (const { bytes } of kept) noteFontInstances(parts.family, bytes);
+    return { f, featureSettings: parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined, files: kept };
   }));
   // A family is measured from its files only when every face of it the
   // page loaded has them: the measurer matches a weight among the faces
@@ -103,7 +107,7 @@ export async function measureFacesFromFiles(
     for (const { file, bytes } of files) {
       const key = `${family}|${file.weight}|${file.style}|${file.unicodeRange ?? ''}|${file.bytes.byteLength}`;
       if (noted.has(key)) continue;
-      if (noteMeasuredFace(f.family, file.weight, file.style, bytes, { ...(file.unicodeRange ? { unicodeRange: file.unicodeRange } : {}), ...(featureSettings ? { featureSettings } : {}) })) {
+      if (noteMeasuredFace(f.family, file.weight, file.style, bytes, { ...(file.unicodeRange ? { unicodeRange: file.unicodeRange } : {}), ...familyFaceSettings(f.family, featureSettings) })) {
         noted.add(key);
         changed.add(family);
       }

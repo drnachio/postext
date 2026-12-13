@@ -1,0 +1,139 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 250,
+  "status": "draft",
+  "chapter": "type",
+  "order": 560,
+  "level": 2,
+  "genres": [
+    "newsletter"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "color-fonts",
+      "symbol-font"
+    ],
+    "also": [
+      "pdf-fonts",
+      "font-loading",
+      "body-typography",
+      "bullet-lists",
+      "heading-styles",
+      "opener-design",
+      "heading-attributes",
+      "design-elements",
+      "paragraph-styles",
+      "color-palette",
+      "frontmatter",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q285"
+  ],
+  "gotchas": [],
+  "explainsWarnings": [],
+  "related": [
+    "symbol-font-for-logic",
+    "variable-font-axes"
+  ],
+  "engine": {
+    "postext": "1.134.0",
+    "postextPdf": "1.134.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "page",
+    "pages": [
+      1,
+      2
+    ]
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "The allotment society's letter",
+          "es": "La hoja de los huertos urbanos"
+        },
+        "who": "Postext Cookbook",
+        "license": "original"
+      }
+    ],
+    "images": [
+      {
+        "what": {
+          "en": "Noto Color Emoji (COLRv1), cut to the twenty emoji of the letter",
+          "es": "Noto Color Emoji (COLRv1), recortada a los veinte emoji de la hoja"
+        },
+        "who": "Google",
+        "license": "OFL-1.1",
+        "source": "https://github.com/googlefonts/noto-emoji",
+        "file": "noto-color-emoji-garden.woff2"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Fraunces",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Nunito Sans",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Noto Color Emoji",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-13",
+  "updated": "2026-12-13",
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 90,
+      "shade": "#fdfcf8"
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "pages"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
+  }
+}

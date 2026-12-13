@@ -13,6 +13,7 @@ import { codeFenceOpen } from '../parse/codeFence.js';
 import { parseDirectiveAttrs } from '../parse/attrs.js';
 import { resolveAllConfig } from '../pipeline/config.js';
 import { baseFontFamily, isFeatureFamily, isFigureStyle, withFigureStyle } from './figureStyle.js';
+import { withFontVariations } from './variationFamilies.js';
 
 /** The text of the document (one string, or the chapters of a book): the
  *  families a config names are not all the families a build uses — comic
@@ -56,6 +57,7 @@ function collectNamedFamilies(node: unknown, families: Set<string>): void {
  * styles, running heads, design elements and comic lettering.
  */
 export function configFontFamilies(config: PostextConfig, markdown?: FontContentText): string[] {
+  config = withFontVariations(config);
   const body = resolveBodyTextConfig(config.bodyText);
   const headings = resolveHeadingsConfig(config.headings);
   const lists = resolveUnorderedListsConfig(config.unorderedLists, body);
@@ -152,6 +154,7 @@ export function configFontFamilies(config: PostextConfig, markdown?: FontContent
  * and declares them under this name.
  */
 export function configFeatureFamilies(config: PostextConfig): string[] {
+  config = withFontVariations(config);
   const out = new Set<string>();
   const walk = (node: unknown, depth: number, raw: boolean): void => {
     if (depth > 16 || !node || typeof node !== 'object') return;
@@ -179,7 +182,8 @@ export function configFeatureFamilies(config: PostextConfig): string[] {
   };
   // Nothing to look for where no node sets figures; a partial config the
   // resolver cannot read gives the families its nodes name.
-  if (!setsFigureStyle(config, 0)) return [];
+  // A variation family (#2015) is named in a family setting itself.
+  if (!setsFigureStyle(config, 0) && !(config.fontVariations?.length) && !JSON.stringify(config).includes('@')) return [];
   walk(config, 0, true);
   let resolved: ReturnType<typeof resolveAllConfig>;
   try {
@@ -312,6 +316,7 @@ export function hasLatinEmphasis(blocks: readonly ContentBlock[]): boolean {
  * slant they are set in, italic unless the configuration says upright.
  */
 export function collectFontUsage(config: PostextConfig, doc?: FontUsageDocument): Map<string, FontVariantUse[]> {
+  config = withFontVariations(config);
   const usage = new Map<string, FontVariantUse[]>();
   const add = (family: string, use: FontVariantUse) => {
     const list = usage.get(family) ?? [];

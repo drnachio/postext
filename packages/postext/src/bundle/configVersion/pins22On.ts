@@ -1,6 +1,6 @@
 // Pins for configurations stored under rules 22 and later: the line breaker
 // of the HTML viewer.
-import type { PostextConfig, HtmlViewerConfig, MarkdownConfig, DiagramsConfig } from '../../types.js';
+import type { PostextConfig, HtmlViewerConfig, MarkdownConfig, DiagramsConfig, BodyTextConfig, PageConfig, PageNumberingConfig } from '../../types.js';
 import { isRecord } from './contentChecks.js';
 
 /**
@@ -47,7 +47,7 @@ export function pinLegacyDiagramFences<T extends Partial<PostextConfig>>(config:
 }
 
 /**
- * A configuration written for postext 1.137 or earlier whose text may hold
+ * A configuration written for postext 1.133 or earlier whose text may hold
  * a ```` ```dot ````, ```` ```graphviz ````, ```` ```d2 ````,
  * ```` ```plantuml ```` or ```` ```puml ```` fence, pinned to reading them
  * as code (#1969): `diagrams.inputs: ['mermaid']`, so those fences still
@@ -58,4 +58,34 @@ export function pinLegacyDiagramInputs<T extends Partial<PostextConfig>>(config:
   const diagrams: DiagramsConfig = isRecord(config.diagrams) ? config.diagrams : {};
   if (diagrams.inputs !== undefined) return config;
   return { ...config, diagrams: { ...diagrams, inputs: ['mermaid'] } };
+}
+
+/**
+ * A configuration written for postext 1.133 or earlier that sets its first
+ * paragraphs flush (`bodyText.indentAfterHeading: false`) and whose text
+ * may hold a box, pinned to indenting the first paragraph of a box (#2020):
+ * `bodyText.indentFirstInBox: true`, so a box after a paragraph still
+ * opens with the indent it was laid out with (a box right after a heading
+ * was flush then and stays so). One that indents after headings, or names
+ * the setting already, is returned as it is (the same object).
+ */
+export function pinLegacyBoxFirstIndent<T extends Partial<PostextConfig>>(config: T): T {
+  const body: BodyTextConfig = isRecord(config.bodyText) ? config.bodyText : {};
+  if (body.indentAfterHeading !== false || body.indentFirstInBox !== undefined) return config;
+  return { ...config, bodyText: { ...body, indentFirstInBox: true } };
+}
+
+/**
+ * A configuration written for postext 1.133 or earlier whose text may give
+ * an article's first page (`article.fpage`), pinned to numbering its pages
+ * from `page.pageNumbering.startAt` alone (#2021):
+ * `page.pageNumbering.fromArticle: false`, so its folios keep the numbers
+ * they were laid out with. A configuration that names the setting already
+ * is returned as it is (the same object).
+ */
+export function pinLegacyArticlePageNumbers<T extends Partial<PostextConfig>>(config: T): T {
+  const page: PageConfig = isRecord(config.page) ? config.page : {};
+  const numbering: PageNumberingConfig = isRecord(page.pageNumbering) ? page.pageNumbering : {};
+  if (numbering.fromArticle !== undefined) return config;
+  return { ...config, page: { ...page, pageNumbering: { ...numbering, fromArticle: false } } };
 }

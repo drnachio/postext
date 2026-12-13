@@ -16,7 +16,7 @@ import type { ProductionConfig } from './output/production.js';
 import type { CoverConfig } from './output/cover.js';
 import type { EpubGenerationConfig } from './output/epub.js';
 import type { BrailleConfig } from './output/braille.js';
-import type { CustomFontFamily } from './text/fonts.js';
+import type { CustomFontFamily, FontVariationFamily } from './text/fonts.js';
 import type { FootnotesConfig } from './structure/footnotes.js';
 import type { LinksConfig } from './structure/links.js';
 import type { MarkdownConfig } from './structure/markdown.js';
@@ -300,6 +300,14 @@ export interface PostextConfig {
    *  Google Font. Binary data is stored out-of-band (IndexedDB in the
    *  sandbox) and referenced by `fileId`. */
   customFonts?: CustomFontFamily[];
+
+  /** Families set from a variable font at chosen axis values (#2015): a
+   *  named instance (`'Condensed'`) and axis values (`wdth`, `GRAD`…),
+   *  used by name wherever a family goes (`bodyText.fontFamily: 'Roboto
+   *  Flex Condensed'`). The weight follows the text and the optical size
+   *  (`opsz`) the size it is set at, unless `axes` pins them; the PDF
+   *  embeds static instances, so it needs no variable-font support. */
+  fontVariations?: FontVariationFamily[];
 
   /** User-definable resource categories (figures, tables, etc.) that drive
    *  typed numbering, caption prefixes, and inline references. Defaults to

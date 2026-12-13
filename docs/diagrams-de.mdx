@@ -60,7 +60,7 @@ Ein Diagramm eines anderen Mermaid-Typs (Sankey, Block, Packet und die übrigen)
 
 ### Pläne, Bäume und Journeys
 
-Seit postext 1.138 werden fünf weitere Mermaid-Typen gezeichnet:
+Seit postext 1.133 werden fünf weitere Mermaid-Typen gezeichnet:
 
 - Ein **Gantt-Diagramm** nimmt die Breite seiner Spalte ein: links die Namen der Aufgaben, oben eine Datumsachse. Die Achsenbeschriftungen stehen in der Sprache des Buchs (`5 ene` auf Spanisch, `Jan 5` auf Englisch), in einem Schritt, der passt, es sei denn, `axisFormat` legt sie fest (`%d/%m`). Tage, die `excludes` auslässt, sind schattiert, und eine in Tagen angegebene Aufgabe läuft über sie hinweg. Aufgaben mit `done` sind blass, solche mit `active` umrandet, solche mit `crit` nehmen die Farbe `critical` des Themas an, und ein Meilenstein ist eine Raute.
 - Eine **Zeitleiste** setzt ihre Zeiträume quer über die Spalte, jeden mit seinen Ereignissen darunter. Passen sie nicht nebeneinander, läuft sie auf einer Linie die Seite hinab.
@@ -84,7 +84,7 @@ gantt
 
 ## Andere Diagrammsprachen
 
-Seit postext 1.138 werden drei weitere Sprachen gelesen und mit derselben Engine, denselben Schriften und denselben Themen wie Mermaid gezeichnet. Die Sprache des Codeblocks wählt den Leser:
+Seit postext 1.133 werden drei weitere Sprachen gelesen und mit derselben Engine, denselben Schriften und denselben Themen wie Mermaid gezeichnet. Die Sprache des Codeblocks wählt den Leser:
 
 <table>
   <thead>
@@ -139,6 +139,8 @@ Ein Codeblock mit der Sprache `mermaid` wird zum Diagramm. Attribute in geschwei
     <tr><td><code>align=…</code></td><td><code>left</code>, <code>center</code> oder <code>right</code>, wenn es schmaler als die Spalte ist</td></tr>
     <tr><td><code>alt="…"</code></td><td>Der Text, den ein Screenreader vorliest. Ohne ihn verfasst Postext eine Beschreibung aus dem Diagramm (seine Kästen und Pfeile, seine Segmente und ihre Werte)</td></tr>
     <tr><td><code>theme=…</code></td><td>Dieses Diagramm in einem anderen Thema zeichnen</td></tr>
+    <tr><td><code>nudge="B:2.5,-1"</code></td><td>Positionshinweise: Der Knoten <code>B</code> wird 2,5 em nach rechts und 1 em nach oben verschoben, gemessen von dort, wo das Layout ihn setzt (seit postext 1.134, siehe Felder von Hand verschieben weiter unten)</td></tr>
+    <tr><td><code>reveal=steps</code>, <code>reveal=none</code></td><td>Dieses Sequenzdiagramm in der HTML-Ausgabe Nachricht für Nachricht zeigen oder ganz lassen, gleich was <code>diagrams.stepReveal</code> sagt (seit postext 1.134)</td></tr>
     <tr><td><code>listing</code></td><td>Den Block als Code behalten: Er wird als Codelisting gedruckt, nicht als Zeichnung</td></tr>
   </tbody>
 </table>
@@ -249,9 +251,39 @@ Mermaid erlaubt einem Diagramm, eigene Farben zu setzen: `style A fill:#f9f`, di
 - `ignore`: Sie entfallen ohne Warnung.
 - `honour`: Sie werden so gezeichnet, wie sie geschrieben sind.
 
+## Links und Schritte am Bildschirm
+
+Seit postext 1.134 ist ein Knoten, dem eine `click`-Zeile einen Link gibt, ein Link in der HTML-Ausgabe, in beiden EPUB-Fassungen und im Folio, und sein Tooltip erscheint, wenn der Zeiger darauf ruht:
+
+````markdown
+```mermaid
+flowchart LR
+  A[Leitfaden] --> B[Suche]
+  click A "https://example.org/guide" "Leitfaden öffnen"
+  click B "#sec-search" "So funktioniert die Suche"
+```
+````
+
+Ein Ziel `#…` führt zu einem Anker oder einer Ressource des Buchs, und `click A href "…" "…" _blank` öffnet den Link in der HTML-Ausgabe in einem neuen Fenster. Ein Funktionsaufruf (`click A tuEtwas`) wird nicht ausgeführt, da Postext keine Skripte ausführt; sein Tooltip bleibt. In Graphviz (`URL`, `href`, `tooltip`) und D2 (`link`, `tooltip`) geschriebene Links funktionieren genauso. Druck und PDF ändern sich nicht.
+
+`diagrams.stepReveal: true` zeigt jedes Sequenzdiagramm der HTML-Ausgabe Nachricht für Nachricht, mit Schaltflächen in seiner oberen Ecke zum Vor- und Zurückgehen; es öffnet mit allen Nachrichten. `reveal=steps` an einem Codeblock verlangt das für ein Diagramm, `reveal=none` lässt eines ganz. Die Schritte brauchen kein Skript, und Druck, PDF und EPUB zeigen das ganze Diagramm.
+
+## Felder von Hand verschieben
+
+Das Layout wird bei jedem Erstellen neu berechnet, ein Feld landet also immer dort, wo die Regeln es setzen. Soll eines woanders stehen, verschieben Sie es in der Sandbox: Ziehen Sie im Gestaltungsmodus ein Feld eines Flussdiagramms, Zustands-, Klassen- oder ER-Diagramms (oder eines DOT- oder D2-Graphen) im Canvas oder in der HTML-Vorschau. Die Verschiebung wird als Positionshinweis neben dem Diagramm gespeichert, nie in seinem Quelltext:
+
+````markdown
+```mermaid {nudge="B:2.5,-1"}
+flowchart TD
+  A --> B --> C
+```
+````
+
+Jeder Hinweis ist eine Knoten-ID und wie weit der Knoten wandert, nach rechts und nach unten, in em der Knotenbeschriftungen, sodass er seine Proportion behält, wenn sich der Schriftgrad ändert. Ein Diagramm in den Ressourcen des Buchs speichert seine Hinweise in `diagram.nudge` (`{ B: { x: 2.5, y: -1 } }`). Die Kanten und die Gruppe um den Knoten folgen ihm, der Hinweis übersteht jede Änderung, die die ID des Knotens behält, und jede Ausgabe und jeder Export verwendet ihn. Ein Doppelklick auf ein verschobenes Feld setzt es zurück. Ein Hinweis, dessen Knoten fehlt, entfällt mit einer Warnung `staleHint`, und die nächste Verschiebung in der Sandbox schreibt die Hinweise ohne ihn neu.
+
 ## Abschalten
 
-`diagrams.enabled: false` druckt jeden Diagrammblock als Code. Ein Buch, das vor dieser Funktion gespeichert wurde (Konfigurationsregeln 23 oder älter) und in dessen Text ein `mermaid`-Block steht, wird mit `enabled: false` geöffnet und umbricht daher wie zuvor; schalten Sie die Funktion ein, um seine Diagramme zu zeichnen. Ebenso wird ein Buch, das vor postext 1.138 gespeichert wurde (Regeln 24 oder älter) und in dessen Text ein Block `dot`, `graphviz`, `d2`, `plantuml` oder `puml` steht, mit `diagrams.inputs: ['mermaid']` geöffnet; diese Blöcke bleiben Code, bis Sie ihre Sprache hinzufügen.
+`diagrams.enabled: false` druckt jeden Diagrammblock als Code. Ein Buch, das vor dieser Funktion gespeichert wurde (Konfigurationsregeln 23 oder älter) und in dessen Text ein `mermaid`-Block steht, wird mit `enabled: false` geöffnet und umbricht daher wie zuvor; schalten Sie die Funktion ein, um seine Diagramme zu zeichnen. Ebenso wird ein Buch, das vor postext 1.133 gespeichert wurde (Regeln 24 oder älter) und in dessen Text ein Block `dot`, `graphviz`, `d2`, `plantuml` oder `puml` steht, mit `diagrams.inputs: ['mermaid']` geöffnet; diese Blöcke bleiben Code, bis Sie ihre Sprache hinzufügen.
 
 ## Warnungen
 
@@ -273,20 +305,21 @@ Jedes Problem ist eine `diagram`-Warnung mit der ID des Diagramms und einem `pro
     <tr><td><code>chartDataMissing</code></td><td>Ein Schaubild ohne Werte</td></tr>
     <tr><td><code>scaled</code></td><td>Unter <code>diagrams.minScale</code> verkleinert, um in seine Spalte zu passen</td></tr>
     <tr><td><code>hairline</code>, <code>textTooSmall</code></td><td>Linien oder Wörter nach dem Verkleinern unter den Werten von <code>diagrams.print</code></td></tr>
+    <tr><td><code>staleHint</code></td><td>Ein Positionshinweis (<code>nudge</code>) nennt einen Knoten, den das Diagramm nicht mehr hat; er entfällt</td></tr>
   </tbody>
 </table>
 
 ## In der Sandbox
 
-Die Einstellungen liegen unter **Abbildungen und Tabellen → Diagramme**, **Diagrammklassen** und **Diagrammthemen**. **Diagrammsprachen** im Abschnitt Diagramme schaltet jede Codeblock-Sprache ein oder aus. Jedes Feld zeigt, was das Thema vorgibt, bis Sie es selbst setzen, und das Aussehen eines Diagrammtyps stellen Sie ein, indem Sie den Typ am Fuß des Abschnitts Diagramme wählen.
+Die Einstellungen liegen unter **Abbildungen und Tabellen → Diagramme**, **Diagrammklassen** und **Diagrammthemen**. **Diagrammsprachen** im Abschnitt Diagramme schaltet jede Codeblock-Sprache ein oder aus. Jedes Feld zeigt, was das Thema vorgibt, bis Sie es selbst setzen, und das Aussehen eines Diagrammtyps stellen Sie ein, indem Sie den Typ am Fuß des Abschnitts Diagramme wählen. **Sequenzdiagramme Schritt für Schritt** im Abschnitt Diagramme setzt `diagrams.stepReveal`. Im Gestaltungsmodus ziehen Sie die Felder eines Graph-Diagramms im Canvas und in der HTML-Vorschau, und ein Doppelklick setzt eines zurück.
 
 ## Für Entwickler
 
-`renderDiagram(source, format, options)` zeichnet einen Quelltext in `format` (`'mermaid'`, `'dot'`, `'d2'` oder `'plantuml'`) als SVG und liefert die Elemente, die Postext malt; `parseMermaid` gibt das Modell eines Mermaid-Quelltexts zurück und `parseDiagram(source, format)` das jeder der vier Sprachen; `DIAGRAM_FORMATS` listet die Formate und `DIAGRAM_FORMAT_NAMES` ihre Namen; `describeDiagram` die Textbeschreibung, die als Alternativtext dient; `diagramLookOf(config, type, theme)` das Aussehen, das ein Diagramm unter einer Konfiguration annimmt. `DIAGRAM_THEME_IDS` listet die eingebauten Themen und `MERMAID_TYPES` die Mermaid-Typen, die gezeichnet werden.
+`renderDiagram(source, format, options)` zeichnet einen Quelltext in `format` (`'mermaid'`, `'dot'`, `'d2'` oder `'plantuml'`) als SVG und liefert die Elemente, die Postext malt; `parseMermaid` gibt das Modell eines Mermaid-Quelltexts zurück und `parseDiagram(source, format)` das jeder der vier Sprachen; `DIAGRAM_FORMATS` listet die Formate und `DIAGRAM_FORMAT_NAMES` ihre Namen; `describeDiagram` die Textbeschreibung, die als Alternativtext dient; `diagramLookOf(config, type, theme)` das Aussehen, das ein Diagramm unter einer Konfiguration annimmt. `DIAGRAM_THEME_IDS` listet die eingebauten Themen und `MERMAID_TYPES` die Mermaid-Typen, die gezeichnet werden. Seit postext 1.134 liefert ein gezeichneter Graph seine `nodes` (Feld, Beschriftung, Link, Tooltip) und `em`, ein Sequenzdiagramm seine `steps`; `renderDiagram` nimmt `nudge`, und `readNudgeAttr` und `writeNudgeAttr` lesen und schreiben das Attribut `nudge`.
 
 ## Grenzen dieser Version
 
 - Nur die Mermaid-Typen aus der Tabelle oben werden gezeichnet, und von DOT, D2 und PlantUML nur der Teil, der unter [Andere Diagrammsprachen](#andere-diagrammsprachen) steht.
-- Diagramme werden einmal gezeichnet, als Druckzeichnungen: keine Animation, kein Durchklicken, kein Bearbeiten durch Ziehen.
+- Am Bildschirm kann ein Diagramm zwei Dinge mehr als im Druck: Seine verlinkten Knoten sind Links (HTML, EPUB, Folio), und ein Sequenzdiagramm lässt sich Schritt für Schritt zeigen (HTML). Weitere Animation gibt es nicht.
 - Die Anordnung ist die von Postext. Sie folgt Richtung, Reihenfolge und Gruppen von Mermaid, aber die Kästen landen nicht genau dort, wo der Web-Renderer von Mermaid sie hinsetzt.
 - Ein Diagramm wird nie über Spalten oder Seiten getrennt. Beschränken Sie ein hohes Diagramm auf eine Seite oder teilen Sie es in zwei.

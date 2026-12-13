@@ -15,7 +15,8 @@ import type { BuildStats, FontPayload, RequestMessage, ResponseMessage } from '.
 import { cdnWorkerEntryUrl } from './entryUrl.js';
 import { fontSampleText, prepareFonts, type FontReport, type PrepareFontsOptions } from '../fonts/prepare.js';
 import { registeredFontFiles } from '../svg/fontRegistry.js';
-import { featureFamilyParts, fontFeatureSettings } from '../fonts/figureStyle.js';
+import { featureFamilyParts, fontFeatureSettings, isFeatureFamily } from '../fonts/figureStyle.js';
+import { familyFaceSettings, noteFontInstances } from '../fonts/variationFamilies.js';
 import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
 
 /** A fetch that fetches nothing: files the registry holds the bytes of only. */
@@ -339,9 +340,13 @@ export function createLayoutWorker(
       const files = (await Promise.all([...asked, ...extra].map(async (f) => {
         const parts = featureFamilyParts(f.family);
         const found = await registeredFontFiles(parts.family, f.weight, f.style, { codePoints, styleSheets: true, ...('inHand' in f ? { fetch: IN_HAND } : {}) });
-        if (parts.features.length === 0) return found;
-        const featureSettings = fontFeatureSettings(parts.features);
-        return found.map((file) => ({ ...file, family: f.family, featureSettings }));
+        if (!isFeatureFamily(f.family)) return found;
+        const featureSettings = parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined;
+        // A variation family (#2015): its axes, its named instance read
+        // from the first file in hand.
+        for (const file of found.slice(0, 1)) noteFontInstances(parts.family, file.bytes);
+        const settings = familyFaceSettings(f.family, featureSettings);
+        return found.map((file) => ({ ...file, family: f.family, ...settings }));
       }))).flat();
       const seen = new Set<string>();
       const payloads: FontPayloadInput[] = [];
@@ -350,8 +355,8 @@ export function createLayoutWorker(
         if (seen.has(key)) continue;
         seen.add(key);
         // A copy: the transfer detaches the buffer, the registry keeps its own.
-        const featureSettings = (f as { featureSettings?: string }).featureSettings;
-        payloads.push({ family: f.family, weight: f.weight, style: f.style, unicodeRange: f.unicodeRange, ...(featureSettings ? { featureSettings } : {}), buffer: f.bytes.slice().buffer });
+        const { featureSettings, variationSettings } = f as { featureSettings?: string; variationSettings?: string };
+        payloads.push({ family: f.family, weight: f.weight, style: f.style, unicodeRange: f.unicodeRange, ...(featureSettings ? { featureSettings } : {}), ...(variationSettings ? { variationSettings } : {}), buffer: f.bytes.slice().buffer });
       }
       if (payloads.length > 0) await this.registerFonts(payloads);
       return report;

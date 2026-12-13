@@ -1,7 +1,8 @@
 // Paragraphs the engine sets flush, without the first-line indent (#1444):
 // the first after a heading or a `:::space` line when
 // `bodyText.indentAfterHeading` is off, and one after a display formula
-// when `math.indentAfterDisplay` is off. The engine looks past directives
+// when `math.indentAfterDisplay` is off, and the first of a box when
+// `bodyText.indentFirstInBox` is off (#2020). The engine looks past directives
 // and markers to the block before; so does this, among the paragraph's
 // siblings. (A paragraph written right under a formula's closing `$$`
 // continues the interrupted one and is flush in any case:
@@ -19,7 +20,7 @@ type Sibling = { block: ContentBlock } | { container: ContentBlock };
 export function startsFlush(ctx: WriterContext, nodes: readonly Sibling[], i: number, lead = false): boolean {
   const afterHeading = !ctx.resolved.bodyText.indentAfterHeading;
   const afterDisplay = !ctx.resolved.math.indentAfterDisplay;
-  if (!afterHeading && !afterDisplay) return false;
+  if (!afterHeading && !afterDisplay) return lead && i === 0;
   for (let k = i - 1; k >= 0; k--) {
     const n = nodes[k]!;
     if (!('block' in n)) return false;

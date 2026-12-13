@@ -73,6 +73,7 @@ interface HbExports {
   hb_font_create(face: number): number;
   hb_font_destroy(font: number): void;
   hb_font_create_sub_font(parent: number): number;
+  hb_font_get_face(font: number): number;
   hb_font_set_variations(font: number, variations: number, count: number): void;
   hb_buffer_create(): number;
   hb_buffer_reset(buffer: number): void;
@@ -178,6 +179,12 @@ export class HarfBuzz {
     this.buffer = hb.hb_buffer_create();
   }
 
+  /** The instance's exports, for the modules that bind more of HarfBuzz
+   *  (`harfbuzzPaint.ts`). */
+  get wasmExports(): WebAssembly.Exports {
+    return this.hb as unknown as WebAssembly.Exports;
+  }
+
   /** The heap as bytes. A fresh view each time: growing the memory
    *  detaches the old one. */
   private get u8(): Uint8Array {
@@ -231,7 +238,11 @@ export class HarfBuzz {
    */
   varied(font: HbFontHandle, variations: readonly (readonly [tag: string, value: number])[], owner: object): HbFontHandle {
     const hb = this.hb;
-    const sub = hb.hb_font_create_sub_font(font.font);
+    // A font of its own on the same face, not a sub-font: a sub-font
+    // takes its advances from its parent, at the parent's (default)
+    // coordinates, so a weight or a width would shape but not advance
+    // (#2015).
+    const sub = hb.hb_font_create(hb.hb_font_get_face(font.font));
     // `hb_variation_t`: a tag and a 32-bit float.
     const ptr = hb.malloc(variations.length * 8);
     const view = new DataView(hb.memory.buffer);

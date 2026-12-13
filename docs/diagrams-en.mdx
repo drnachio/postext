@@ -60,7 +60,7 @@ A diagram of another Mermaid type (Sankey, block, packet and the rest) is not dr
 
 ### Plans, trees and journeys
 
-Since postext 1.138 five more Mermaid types are drawn:
+Since postext 1.133 five more Mermaid types are drawn:
 
 - A **Gantt chart** takes the width of its column: task names on the left, a dated axis on top. The axis labels are written in the language of the book (`5 ene` in Spanish, `Jan 5` in English), with the step chosen to fit, unless `axisFormat` sets them (`%d/%m`). Days left out by `excludes` are shaded, and a task given in days runs over them. `done` tasks are pale, `active` ones outlined, `crit` ones take the theme's `critical` colour, and a milestone is a diamond.
 - A **timeline** sets its periods across the column, each with its events below. When they do not fit across, it stands down the page on one line.
@@ -84,7 +84,7 @@ gantt
 
 ## Other diagram languages
 
-Since postext 1.138 three more languages are read and drawn with the same engine, fonts and themes as Mermaid. The fence language picks the reader:
+Since postext 1.133 three more languages are read and drawn with the same engine, fonts and themes as Mermaid. The fence language picks the reader:
 
 <table>
   <thead>
@@ -139,6 +139,8 @@ A fenced block whose language is `mermaid` becomes a diagram. Attributes in brac
     <tr><td><code>align=…</code></td><td><code>left</code>, <code>center</code> or <code>right</code> when narrower than the column</td></tr>
     <tr><td><code>alt="…"</code></td><td>The text a screen reader says. Without one, Postext writes a description from the diagram (its boxes and arrows, its slices and their values)</td></tr>
     <tr><td><code>theme=…</code></td><td>Draw this diagram in another theme</td></tr>
+    <tr><td><code>nudge="B:2.5,-1"</code></td><td>Layout hints: node <code>B</code> moved 2.5 em right and 1 em up from where the layout puts it (since postext 1.134, see Moving boxes by hand below)</td></tr>
+    <tr><td><code>reveal=steps</code>, <code>reveal=none</code></td><td>Show this sequence diagram one message at a time in the HTML output, or keep it whole, whatever <code>diagrams.stepReveal</code> says (since postext 1.134)</td></tr>
     <tr><td><code>listing</code></td><td>Keep the block as code: it prints as a code listing, not a drawing</td></tr>
   </tbody>
 </table>
@@ -249,9 +251,39 @@ Mermaid lets a diagram set its own colours: `style A fill:#f9f`, the colours of 
 - `ignore`: they are left out without a warning.
 - `honour`: they are drawn as written.
 
+## Links and steps on screen
+
+Since postext 1.134 a node that a `click` line gives a link is a link in the HTML output, in both EPUB renditions and in the Folio, and its tooltip shows when the pointer rests on it:
+
+````markdown
+```mermaid
+flowchart LR
+  A[Guide] --> B[Search]
+  click A "https://example.org/guide" "Open the guide"
+  click B "#sec-search" "How search works"
+```
+````
+
+A `#…` target goes to an anchor or a resource of the book, and `click A href "…" "…" _blank` opens the link in a new window of the HTML output. A callback (`click A doSomething`) is not run, as Postext runs no script; its tooltip stays. Links written in Graphviz (`URL`, `href`, `tooltip`) and D2 (`link`, `tooltip`) work the same way. Print and the PDF do not change.
+
+`diagrams.stepReveal: true` shows each sequence diagram of the HTML output one message at a time, with buttons at its top corner to go back and forward; it opens with every message shown. `reveal=steps` on a fence asks for it on one diagram, `reveal=none` keeps one whole. The steps need no script, and print, the PDF and the EPUB show the whole diagram.
+
+## Moving boxes by hand
+
+The layout is worked out again on every build, so a box always lands where the rules put it. When one should stand elsewhere, move it in the Sandbox: in Design mode, drag a box of a flowchart, state, class or ER diagram (or of a DOT or D2 graph) on the Canvas or in the HTML preview. The move is kept as a layout hint beside the diagram, never in its source:
+
+````markdown
+```mermaid {nudge="B:2.5,-1"}
+flowchart TD
+  A --> B --> C
+```
+````
+
+Each hint is a node id and how far it moves, right and down, in em of the node labels, so it keeps its proportion when the type size changes. A diagram stored in the book's resources keeps its hints in `diagram.nudge` (`{ B: { x: 2.5, y: -1 } }`). The edges and the group around the node follow it, the hint survives any edit that keeps the node's id, and every output and export uses it. A double click on a moved box puts it back. A hint whose node is gone is dropped with a `staleHint` warning, and the next move in the Sandbox writes the hints again without it.
+
 ## Turning it off
 
-`diagrams.enabled: false` prints every diagram block as code. A book stored before this feature (config rules 23 or older) whose text holds a `mermaid` block is opened with `enabled: false`, so it lays out as it did; turn it on to draw its diagrams. In the same way, a book stored before postext 1.138 (rules 24 or older) whose text holds a `dot`, `graphviz`, `d2`, `plantuml` or `puml` block is opened with `diagrams.inputs: ['mermaid']`, so those blocks stay code until you add their language.
+`diagrams.enabled: false` prints every diagram block as code. A book stored before this feature (config rules 23 or older) whose text holds a `mermaid` block is opened with `enabled: false`, so it lays out as it did; turn it on to draw its diagrams. In the same way, a book stored before postext 1.133 (rules 24 or older) whose text holds a `dot`, `graphviz`, `d2`, `plantuml` or `puml` block is opened with `diagrams.inputs: ['mermaid']`, so those blocks stay code until you add their language.
 
 ## Warnings
 
@@ -273,20 +305,21 @@ Each problem is a `diagram` warning with the diagram's id and a `problem`. A dia
     <tr><td><code>chartDataMissing</code></td><td>A chart with no values</td></tr>
     <tr><td><code>scaled</code></td><td>Scaled below <code>diagrams.minScale</code> to fit its column</td></tr>
     <tr><td><code>hairline</code>, <code>textTooSmall</code></td><td>Strokes or words under <code>diagrams.print</code> once scaled</td></tr>
+    <tr><td><code>staleHint</code></td><td>A layout hint (<code>nudge</code>) names a node the diagram no longer has; it is dropped</td></tr>
   </tbody>
 </table>
 
 ## In the Sandbox
 
-The settings live in **Figures → Diagrams**, **Diagram classes** and **Diagram themes**. **Diagram languages** in the Diagrams section turns each fence language on or off. Every field shows what the theme gives until you set it, and the look of one type of diagram is set by picking the type at the foot of the Diagrams section.
+The settings live in **Figures → Diagrams**, **Diagram classes** and **Diagram themes**. **Diagram languages** in the Diagrams section turns each fence language on or off. Every field shows what the theme gives until you set it, and the look of one type of diagram is set by picking the type at the foot of the Diagrams section. **Sequence diagrams step by step** in the Diagrams section sets `diagrams.stepReveal`. In Design mode the boxes of a graph diagram are dragged on the Canvas and in the HTML preview, and a double click puts one back.
 
 ## For developers
 
-`renderDiagram(source, format, options)` draws a source in `format` (`'mermaid'`, `'dot'`, `'d2'` or `'plantuml'`) to an SVG and the items Postext paints; `parseMermaid` returns the model of a Mermaid source and `parseDiagram(source, format)` that of any of the four; `DIAGRAM_FORMATS` lists the formats and `DIAGRAM_FORMAT_NAMES` their names; `describeDiagram` the text description used as alt text; `diagramLookOf(config, type, theme)` the look a diagram takes under a configuration. `DIAGRAM_THEME_IDS` lists the built-in themes and `MERMAID_TYPES` the Mermaid types that are drawn.
+`renderDiagram(source, format, options)` draws a source in `format` (`'mermaid'`, `'dot'`, `'d2'` or `'plantuml'`) to an SVG and the items Postext paints; `parseMermaid` returns the model of a Mermaid source and `parseDiagram(source, format)` that of any of the four; `DIAGRAM_FORMATS` lists the formats and `DIAGRAM_FORMAT_NAMES` their names; `describeDiagram` the text description used as alt text; `diagramLookOf(config, type, theme)` the look a diagram takes under a configuration. `DIAGRAM_THEME_IDS` lists the built-in themes and `MERMAID_TYPES` the Mermaid types that are drawn. Since postext 1.134 a drawn graph gives its `nodes` (box, label, link, tooltip) and `em`, a sequence diagram its `steps`; `renderDiagram` takes `nudge`, and `readNudgeAttr` and `writeNudgeAttr` read and write the `nudge` attribute.
 
 ## Limits of this version
 
 - Only the Mermaid types in the table above are drawn, and of DOT, D2 and PlantUML only the subset listed under [Other diagram languages](#other-diagram-languages).
-- Diagrams are drawn once, as print drawings: no animation, no clicking through, no editing by dragging.
+- On screen a diagram does two things more than in print: its linked nodes are links (HTML, EPUB, Folio) and a sequence diagram can be shown step by step (HTML). There is no other animation.
 - The layout is Postext's own. It follows Mermaid's direction, order and groups, but boxes do not land in exactly the place Mermaid's web renderer puts them.
 - A diagram is never split across columns or pages. Keep a tall one to a page, or split it in two.

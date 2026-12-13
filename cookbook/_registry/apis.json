@@ -1937,5 +1937,56 @@
       "el": "Πακέτα και η κατάθεση στο Crossref",
       "ru": "Пакеты и депонирование в Crossref"
     }
+  },
+  "loadContentWordLists": {
+    "slug": "configuration-language",
+    "heading": {
+      "en": "Thai, Lao, Khmer and Myanmar text",
+      "es": "Texto tailandés, lao, jemer y birmano",
+      "ca": "Text tai, lao, khmer i birmà",
+      "zh": "泰文、老挝文、高棉文和缅甸文",
+      "ar": "النص التايلاندي واللاوي والخميري والبورمي",
+      "ja": "タイ語・ラオ語・クメール語・ビルマ語のテキスト",
+      "pt": "Texto tailandês, laosiano, khmer e birmanês",
+      "fr": "Texte thaï, lao, khmer et birman",
+      "de": "Thai, Lao, Khmer und Birmanisch",
+      "it": "Testo thai, lao, khmer e birmano",
+      "el": "Ταϊλανδικό, λαοτινό, χμερ και βιρμανικό κείμενο",
+      "ru": "Тайский, лаосский, кхмерский и бирманский текст"
+    }
+  },
+  "loadWordLists": {
+    "slug": "configuration-language",
+    "heading": {
+      "en": "Thai, Lao, Khmer and Myanmar text",
+      "es": "Texto tailandés, lao, jemer y birmano",
+      "ca": "Text tai, lao, khmer i birmà",
+      "zh": "泰文、老挝文、高棉文和缅甸文",
+      "ar": "النص التايلاندي واللاوي والخميري والبورمي",
+      "ja": "タイ語・ラオ語・クメール語・ビルマ語のテキスト",
+      "pt": "Texto tailandês, laosiano, khmer e birmanês",
+      "fr": "Texte thaï, lao, khmer et birman",
+      "de": "Thai, Lao, Khmer und Birmanisch",
+      "it": "Testo thai, lao, khmer e birmano",
+      "el": "Ταϊλανδικό, λαοτινό, χμερ και βιρμανικό κείμενο",
+      "ru": "Тайский, лаосский, кхмерский и бирманский текст"
+    }
+  },
+  "withFontVariations": {
+    "slug": "configuration-fonts-colors-viewers",
+    "heading": {
+      "en": "Variable fonts",
+      "es": "Fuentes variables",
+      "ca": "Fonts variables",
+      "zh": "可变字体",
+      "ar": "الخطوط المتغيرة",
+      "ja": "バリアブルフォント",
+      "pt": "Fontes variáveis",
+      "fr": "Polices variables",
+      "de": "Variable Schriften",
+      "it": "Font variabili",
+      "el": "Μεταβλητές γραμματοσειρές",
+      "ru": "Вариативные шрифты"
+    }
   }
 }

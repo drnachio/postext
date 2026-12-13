@@ -35880,5 +35880,677 @@
         "[\\uAC00-\\uD7A3]{2,}"
       ]
     }
+  },
+  "indic-text": {
+    "label": {
+      "en": "Indic text",
+      "es": "Texto índico",
+      "ca": "Text índic",
+      "zh": "印度系文字排版",
+      "ar": "النص بالكتابات الهندية",
+      "ja": "インド系文字の組版",
+      "pt": "Texto índico",
+      "fr": "Texte en écritures indiennes",
+      "de": "Text in indischen Schriften",
+      "it": "Testo in scritture indiane",
+      "el": "Κείμενο σε ινδικές γραφές",
+      "ru": "Индийские письменности"
+    },
+    "definition": {
+      "en": "Since postext 1.134 a document in Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada or Malayalam is shaped with HarfBuzz in the layout and in the PDF, each PDF word carrying its text (/ActualText); a word divides only between syllables, by the hyph-utf8 patterns of hi mr bn as pa gu or ta te kn ml.",
+      "es": "Desde postext 1.134 un documento en devanagari, bengalí, gurmukhi, guyaratí, oriya, tamil, telugu, canarés o malayalam se forma con HarfBuzz en la maquetación y en el PDF, y cada palabra del PDF lleva su texto (/ActualText); una palabra se divide solo entre sílabas, con los patrones hyph-utf8 de hi mr bn as pa gu or ta te kn ml.",
+      "ca": "Des de postext 1.134 un document en devanagari, bengalí, gurmukhi, gujarati, oriya, tàmil, telugu, kannada o malaiàlam es forma amb HarfBuzz a la maquetació i al PDF, i cada paraula del PDF porta el seu text (/ActualText); una paraula es parteix només entre síl·labes, amb els patrons hyph-utf8 de hi mr bn as pa gu or ta te kn ml.",
+      "zh": "自 postext 1.134 起，天城文、孟加拉文、古木基文、古吉拉特文、奥里亚文、泰米尔文、泰卢固文、卡纳达文和马拉雅拉姆文的文档在排版和 PDF 中都由 HarfBuzz 成形，PDF 中每个词都带有原文（/ActualText）；词只在音节之间断开，使用 hi mr bn as pa gu or ta te kn ml 的 hyph-utf8 规则。",
+      "ar": "منذ postext 1.134 يُشكَّل المستند المكتوب بالديفاناغاري أو البنغالية أو الغورموخية أو الغوجاراتية أو الأورية أو التاميلية أو التيلوغوية أو الكنادية أو المالايالامية بـ HarfBuzz في التخطيط وفي PDF، وتحمل كل كلمة في PDF نصّها (/ActualText)؛ ولا تُقسم الكلمة إلا بين المقاطع، وفق أنماط hyph-utf8 للغات hi mr bn as pa gu or ta te kn ml.",
+      "ja": "postext 1.134 から、デーヴァナーガリー、ベンガル、グルムキー、グジャラート、オリヤー、タミル、テルグ、カンナダ、マラヤーラム文字の文書は、レイアウトでも PDF でも HarfBuzz で字形が組まれ、PDF の各語は元のテキスト（/ActualText）を持ちます。語は音節のあいだでだけ分割され、hi mr bn as pa gu or ta te kn ml の hyph-utf8 パターンに従います。",
+      "pt": "Desde o postext 1.134 um documento em devanágari, bengali, gurmukhi, guzerate, oriá, tâmil, télugo, canarês ou malaiala é formado com HarfBuzz no layout e no PDF, e cada palavra do PDF leva o seu texto (/ActualText); uma palavra só se divide entre sílabas, pelos padrões hyph-utf8 de hi mr bn as pa gu or ta te kn ml.",
+      "fr": "Depuis postext 1.134, un document en devanagari, bengali, gurmukhi, gujarati, oriya, tamoul, télougou, kannada ou malayalam est mis en forme par HarfBuzz dans la mise en page et dans le PDF, chaque mot du PDF portant son texte (/ActualText) ; un mot ne se coupe qu’entre deux syllabes, selon les motifs hyph-utf8 de hi mr bn as pa gu or ta te kn ml.",
+      "de": "Seit postext 1.134 wird ein Dokument in Devanagari, Bengalisch, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada oder Malayalam im Layout und im PDF mit HarfBuzz geformt, und jedes Wort im PDF trägt seinen Text (/ActualText); ein Wort wird nur zwischen Silben getrennt, nach den hyph-utf8-Mustern für hi mr bn as pa gu or ta te kn ml.",
+      "it": "Da postext 1.134 un documento in devanagari, bengalese, gurmukhi, gujarati, oriya, tamil, telugu, kannada o malayalam è formato con HarfBuzz nell’impaginazione e nel PDF, e ogni parola del PDF porta il suo testo (/ActualText); una parola si divide solo tra sillabe, secondo i pattern hyph-utf8 di hi mr bn as pa gu or ta te kn ml.",
+      "el": "Από το postext 1.134 ένα έγγραφο σε ντεβαναγκάρι, βεγγαλική, γκουρμούκι, γκουτζαράτι, όντια, ταμιλική, τελούγκου, κανάντα ή μαλαγιαλάμ μορφοποιείται με το HarfBuzz στη σελιδοποίηση και στο PDF, και κάθε λέξη του PDF φέρει το κείμενό της (/ActualText)· μια λέξη χωρίζεται μόνο ανάμεσα σε συλλαβές, με τα μοτίβα hyph-utf8 των hi mr bn as pa gu or ta te kn ml.",
+      "ru": "С postext 1.134 документ на деванагари, бенгальском, гурмукхи, гуджарати, ория, тамильском, телугу, каннада или малаялам формируется HarfBuzz и в вёрстке, и в PDF, а каждое слово в PDF несёт свой текст (/ActualText); слово переносится только между слогами, по шаблонам hyph-utf8 для hi mr bn as pa gu or ta te kn ml."
+    },
+    "aliases": {
+      "en": [
+        "Hindi",
+        "Devanagari",
+        "Indic scripts",
+        "HarfBuzz",
+        "conjuncts",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "es": [
+        "hindi",
+        "devanagari",
+        "escrituras índicas",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "ca": [
+        "hindi",
+        "devanagari",
+        "escriptures índiques",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "zh": [
+        "印地语",
+        "天城文",
+        "印度系文字",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "ar": [
+        "الهندية",
+        "الديفاناغاري",
+        "الكتابات الهندية",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "ja": [
+        "ヒンディー語",
+        "デーヴァナーガリー",
+        "インド系文字",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "pt": [
+        "híndi",
+        "devanágari",
+        "escritas índicas",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "fr": [
+        "hindi",
+        "devanagari",
+        "écritures indiennes",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "de": [
+        "Hindi",
+        "Devanagari",
+        "indische Schriften",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "it": [
+        "hindi",
+        "devanagari",
+        "scritture indiane",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "el": [
+        "χίντι",
+        "ντεβαναγκάρι",
+        "ινδικές γραφές",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "ru": [
+        "хинди",
+        "деванагари",
+        "индийские письменности",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ]
+    },
+    "group": "languages",
+    "docs": {
+      "slug": "configuration-language",
+      "heading": {
+        "en": "Indic text",
+        "es": "Texto índico",
+        "ca": "Text índic",
+        "zh": "印度系文字",
+        "ar": "النص بالكتابات الهندية",
+        "ja": "インド系文字のテキスト",
+        "pt": "Texto índico",
+        "fr": "Texte en écritures indiennes",
+        "de": "Text in indischen Schriften",
+        "it": "Testo in scritture indiane",
+        "el": "Κείμενο σε ινδικές γραφές",
+        "ru": "Индийские письменности"
+      }
+    },
+    "research": [],
+    "detect": {
+      "markdown": [
+        "[\\u0900-\\u0D7F]{3,}"
+      ]
+    }
+  },
+  "southeast-asian-text": {
+    "label": {
+      "en": "Thai, Lao, Khmer and Myanmar text",
+      "es": "Texto tailandés, lao, jemer y birmano",
+      "ca": "Text tai, lao, khmer i birmà",
+      "zh": "泰文、老挝文、高棉文和缅甸文排版",
+      "ar": "النص التايلاندي واللاوي والخميري والبورمي",
+      "ja": "タイ語・ラオ語・クメール語・ビルマ語の組版",
+      "pt": "Texto tailandês, laosiano, khmer e birmanês",
+      "fr": "Texte thaï, lao, khmer et birman",
+      "de": "Thai, Lao, Khmer und Birmanisch",
+      "it": "Testo thai, lao, khmer e birmano",
+      "el": "Ταϊλανδικό, λαοτινό, χμερ και βιρμανικό κείμενο",
+      "ru": "Тайский, лаосский, кхмерский и бирманский текст"
+    },
+    "definition": {
+      "en": "Since postext 1.134 Thai, Lao, Khmer and Myanmar, written without spaces between words, break their lines between the words of ICU's word lists (loaded per language when a text needs them), never inside a word nor before a mark; HarfBuzz shapes them in the layout and the PDF, each PDF word carrying its text (/ActualText).",
+      "es": "Desde postext 1.134 el tailandés, el lao, el jemer y el birmano, que no ponen espacios entre palabras, cortan sus líneas entre las palabras de las listas de ICU (cargadas por idioma cuando un texto las pide), nunca dentro de una palabra ni antes de un signo; HarfBuzz los forma en la maquetación y en el PDF, y cada palabra del PDF lleva su texto (/ActualText).",
+      "ca": "Des de postext 1.134 el tai, el lao, el khmer i el birmà, que no posen espais entre paraules, tallen les línies entre les paraules de les llistes d'ICU (carregades per idioma quan un text les demana), mai dins d'una paraula ni abans d'un signe; HarfBuzz els conforma a la maquetació i al PDF, i cada paraula del PDF porta el seu text (/ActualText).",
+      "zh": "自 postext 1.134 起，词间不写空格的泰文、老挝文、高棉文和缅甸文在 ICU 词表的词与词之间断行（文本需要时按语言加载），绝不在词内或符号之前断开；HarfBuzz 在排版和 PDF 中为其成形，PDF 中每个词都带有自己的文本（/ActualText）。",
+      "ar": "منذ postext 1.134 تكسر التايلاندية واللاوية والخميرية والبورمية، المكتوبة بلا مسافات بين الكلمات، أسطرها بين كلمات قوائم ICU (تُحمَّل لكل لغة حين يحتاج إليها نص)، ولا تكسرها داخل كلمة ولا قبل علامة؛ ويشكّلها HarfBuzz في الإخراج وفي PDF، وتحمل كل كلمة في PDF نصها (/ActualText).",
+      "ja": "postext 1.134以降、単語の間に空白を書かないタイ語・ラオ語・クメール語・ビルマ語は、ICUの単語リスト（テキストが必要とするときに言語ごとに読み込み）の語と語の間で改行し、語の途中や記号の前では改行しません。HarfBuzzがレイアウトとPDFでシェーピングし、PDFの各語は自分のテキスト（/ActualText）を持ちます。",
+      "pt": "Desde o postext 1.134, tailandês, laosiano, khmer e birmanês, escritos sem espaço entre as palavras, quebram as linhas entre as palavras das listas do ICU (carregadas por idioma quando um texto precisa), nunca dentro de uma palavra nem antes de um sinal; o HarfBuzz faz o shaping na diagramação e no PDF, e cada palavra do PDF leva seu texto (/ActualText).",
+      "fr": "Depuis postext 1.134, le thaï, le lao, le khmer et le birman, écrits sans espace entre les mots, coupent leurs lignes entre les mots des listes d’ICU (chargées par langue quand un texte en a besoin), jamais à l’intérieur d’un mot ni avant un signe ; HarfBuzz les met en forme dans la mise en page et dans le PDF, chaque mot du PDF portant son texte (/ActualText).",
+      "de": "Seit postext 1.134 brechen Thai, Lao, Khmer und Birmanisch, die ohne Leerzeichen zwischen Wörtern geschrieben werden, ihre Zeilen zwischen den Wörtern der ICU-Wortlisten um (je Sprache geladen, wenn ein Text sie braucht), nie innerhalb eines Wortes oder vor einem Zeichen; HarfBuzz formt sie im Layout und im PDF, und jedes Wort im PDF trägt seinen Text (/ActualText).",
+      "it": "Da postext 1.134 thai, lao, khmer e birmano, scritti senza spazi tra le parole, vanno a capo tra le parole delle liste di ICU (caricate per lingua quando un testo ne ha bisogno), mai dentro una parola né prima di un segno; HarfBuzz ne fa lo shaping nell'impaginazione e nel PDF, e ogni parola del PDF porta il proprio testo (/ActualText).",
+      "el": "Από το postext 1.134 τα ταϊλανδικά, τα λαοτινά, τα χμερ και τα βιρμανικά, που γράφονται χωρίς κενά ανάμεσα στις λέξεις, αλλάζουν γραμμή ανάμεσα στις λέξεις των καταλόγων του ICU (φορτώνονται ανά γλώσσα όταν τους χρειάζεται ένα κείμενο), ποτέ μέσα σε λέξη ούτε πριν από σημείο· το HarfBuzz τα μορφοποιεί στη σελιδοποίηση και στο PDF, και κάθε λέξη του PDF φέρει το κείμενό της (/ActualText).",
+      "ru": "Начиная с postext 1.134 тайский, лаосский, кхмерский и бирманский, где слова пишутся без пробелов, разбивают строки между словами словарей ICU (загружаются по языку, когда они нужны тексту), никогда внутри слова и перед знаком; HarfBuzz выполняет их шейпинг при вёрстке и в PDF, и каждое слово в PDF несёт свой текст (/ActualText)."
+    },
+    "aliases": {
+      "en": [
+        "Thai",
+        "Lao",
+        "Khmer",
+        "Myanmar",
+        "Burmese",
+        "word breaking",
+        "dictionary line breaking",
+        "ICU word lists",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "es": [
+        "tailandés",
+        "lao",
+        "jemer",
+        "birmano",
+        "corte por palabras",
+        "listas de palabras de ICU",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "ca": [
+        "tai",
+        "lao",
+        "khmer",
+        "birmà",
+        "tall per paraules",
+        "llistes de paraules d'ICU",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "zh": [
+        "泰语",
+        "老挝语",
+        "高棉语",
+        "缅甸语",
+        "分词断行",
+        "ICU 词表",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "ar": [
+        "التايلاندية",
+        "اللاوية",
+        "الخميرية",
+        "البورمية",
+        "كسر الأسطر بالكلمات",
+        "قوائم كلمات ICU",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "ja": [
+        "タイ語",
+        "ラオ語",
+        "クメール語",
+        "ビルマ語",
+        "単語区切り",
+        "ICUの単語リスト",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "pt": [
+        "tailandês",
+        "laosiano",
+        "khmer",
+        "birmanês",
+        "quebra por palavras",
+        "listas de palavras do ICU",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "fr": [
+        "thaï",
+        "lao",
+        "khmer",
+        "birman",
+        "coupure par mots",
+        "listes de mots d’ICU",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "de": [
+        "Thai",
+        "Lao",
+        "Khmer",
+        "Birmanisch",
+        "Wortumbruch",
+        "ICU-Wortlisten",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "it": [
+        "thai",
+        "lao",
+        "khmer",
+        "birmano",
+        "a capo per parole",
+        "liste di parole di ICU",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "el": [
+        "ταϊλανδικά",
+        "λαοτινά",
+        "χμερ",
+        "βιρμανικά",
+        "αλλαγή γραμμής ανά λέξη",
+        "κατάλογοι λέξεων ICU",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ],
+      "ru": [
+        "тайский",
+        "лаосский",
+        "кхмерский",
+        "бирманский",
+        "разбиение по словам",
+        "словари ICU",
+        "ภาษาไทย",
+        "ខ្មែរ"
+      ]
+    },
+    "group": "languages",
+    "docs": {
+      "slug": "configuration-language",
+      "heading": {
+        "en": "Thai, Lao, Khmer and Myanmar text",
+        "es": "Texto tailandés, lao, jemer y birmano",
+        "ca": "Text tai, lao, khmer i birmà",
+        "zh": "泰文、老挝文、高棉文和缅甸文",
+        "ar": "النص التايلاندي واللاوي والخميري والبورمي",
+        "ja": "タイ語・ラオ語・クメール語・ビルマ語のテキスト",
+        "pt": "Texto tailandês, laosiano, khmer e birmanês",
+        "fr": "Texte thaï, lao, khmer et birman",
+        "de": "Thai, Lao, Khmer und Birmanisch",
+        "it": "Testo thai, lao, khmer e birmano",
+        "el": "Ταϊλανδικό, λαοτινό, χμερ και βιρμανικό κείμενο",
+        "ru": "Тайский, лаосский, кхмерский и бирманский текст"
+      }
+    },
+    "research": [],
+    "detect": {
+      "markdown": [
+        "[\\u0E01-\\u0EDF\\u1000-\\u109F\\u1780-\\u17FF]{3,}"
+      ]
+    }
+  },
+  "variable-fonts": {
+    "label": {
+      "en": "Variable fonts",
+      "es": "Fuentes variables",
+      "ca": "Fonts variables",
+      "zh": "可变字体",
+      "ar": "الخطوط المتغيرة",
+      "ja": "バリアブルフォント",
+      "pt": "Fontes variáveis",
+      "fr": "Polices variables",
+      "de": "Variable Schriften",
+      "it": "Font variabili",
+      "el": "Μεταβλητές γραμματοσειρές",
+      "ru": "Вариативные шрифты"
+    },
+    "definition": {
+      "en": "Since postext 1.134 fontVariations names a variable font at chosen axes (width, grade, slant, a named instance); weight and optical size follow the text unless named. The layout measures each style at its axes, and the PDF embeds a static instance of each.",
+      "es": "Desde postext 1.134 fontVariations da nombre a una fuente variable en unos ejes elegidos (anchura, grado, inclinación, una instancia con nombre); el peso y el tamaño óptico siguen al texto si no se nombran. La maquetación mide cada estilo en sus ejes y el PDF incrusta una instancia estática de cada uno.",
+      "ca": "Des de postext 1.134 fontVariations dona nom a una font variable en uns eixos triats (amplada, grau, inclinació, una instància amb nom); el pes i la mida òptica segueixen el text si no s’anomenen. La maquetació mesura cada estil en els seus eixos i el PDF incrusta una instància estàtica de cadascun.",
+      "zh": "自 postext 1.134 起，fontVariations 为可变字体在选定的轴值上命名一个样式（宽度、等级、倾斜、命名实例）；未指定时，字重和视觉尺寸跟随文字。排版按各样式的轴值测量，PDF 为每个样式嵌入一个静态实例。",
+      "ar": "منذ postext 1.134 تسمّي fontVariations خطًّا متغيرًا عند محاور مختارة (العرض، الدرجة، الميل، نسخة مسمّاة)؛ ويتبع الوزن والحجم البصري النصَّ ما لم يُسمَّيا. ويقيس التخطيط كل نمط عند محاوره، ويضمّن ملف PDF نسخة ثابتة لكل نمط.",
+      "ja": "postext 1.134 から、fontVariations はバリアブルフォントを選んだ軸の値（幅、グレード、傾き、名前付きインスタンス）で名前を付けて使えます。ウェイトとオプティカルサイズは、指定しなければ本文に従います。レイアウトは各スタイルをその軸の値で計測し、PDF はスタイルごとに静的インスタンスを埋め込みます。",
+      "pt": "Desde o postext 1.134, fontVariations dá nome a uma fonte variável em eixos escolhidos (largura, grau, inclinação, uma instância nomeada); o peso e o tamanho óptico seguem o texto quando não são nomeados. O layout mede cada estilo nos seus eixos e o PDF incorpora uma instância estática de cada um.",
+      "fr": "Depuis postext 1.134, fontVariations nomme une police variable à des axes choisis (largeur, grade, inclinaison, une instance nommée) ; la graisse et la taille optique suivent le texte si elles ne sont pas nommées. La mise en page mesure chaque style à ses axes et le PDF incorpore une instance statique de chacun.",
+      "de": "Seit postext 1.134 benennt fontVariations eine variable Schrift an gewählten Achsen (Breite, Grad, Neigung, eine benannte Instanz); Stärke und optische Größe folgen dem Text, wenn sie nicht genannt sind. Das Layout misst jeden Stil an seinen Achsen, und das PDF bettet von jedem eine statische Instanz ein.",
+      "it": "Da postext 1.134 fontVariations dà un nome a un font variabile su assi scelti (larghezza, grado, inclinazione, un’istanza con nome); peso e dimensione ottica seguono il testo se non sono indicati. L’impaginazione misura ogni stile sui suoi assi e il PDF incorpora un’istanza statica di ciascuno.",
+      "el": "Από το postext 1.134 το fontVariations ονομάζει μια μεταβλητή γραμματοσειρά σε επιλεγμένους άξονες (πλάτος, βαθμό, κλίση, ονομασμένη παραλλαγή)· το βάρος και το οπτικό μέγεθος ακολουθούν το κείμενο αν δεν ορίζονται. Η σελιδοποίηση μετρά κάθε στιλ στους άξονές του και το PDF ενσωματώνει μια στατική παραλλαγή για το καθένα.",
+      "ru": "Начиная с postext 1.134 fontVariations даёт имя вариативному шрифту с выбранными значениями осей (ширина, градация, наклон, именованный экземпляр); насыщенность и оптический размер следуют за текстом, если не заданы. Вёрстка измеряет каждый стиль с его осями, а PDF встраивает для каждого статический экземпляр."
+    },
+    "aliases": {
+      "en": [
+        "variable font",
+        "font axes",
+        "wght",
+        "wdth",
+        "opsz",
+        "optical size",
+        "named instance",
+        "font-variation-settings",
+        "fontVariations",
+        "Roboto Flex"
+      ],
+      "es": [
+        "fuente variable",
+        "ejes de la fuente",
+        "tamaño óptico",
+        "instancia con nombre",
+        "font-variation-settings",
+        "fontVariations",
+        "wght",
+        "wdth",
+        "opsz"
+      ],
+      "ca": [
+        "font variable",
+        "eixos de la font",
+        "mida òptica",
+        "instància amb nom",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "zh": [
+        "可变字体",
+        "字体轴",
+        "视觉尺寸",
+        "命名实例",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "ar": [
+        "خط متغير",
+        "محاور الخط",
+        "الحجم البصري",
+        "نسخة مسمّاة",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "ja": [
+        "バリアブルフォント",
+        "可変フォント",
+        "軸",
+        "オプティカルサイズ",
+        "名前付きインスタンス",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "pt": [
+        "fonte variável",
+        "eixos da fonte",
+        "tamanho óptico",
+        "instância nomeada",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "fr": [
+        "police variable",
+        "axes de variation",
+        "taille optique",
+        "instance nommée",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "de": [
+        "variable Schrift",
+        "Variable Font",
+        "Achsen",
+        "optische Größe",
+        "benannte Instanz",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "it": [
+        "font variabile",
+        "assi del font",
+        "dimensione ottica",
+        "istanza con nome",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "el": [
+        "μεταβλητή γραμματοσειρά",
+        "άξονες",
+        "οπτικό μέγεθος",
+        "ονομασμένη παραλλαγή",
+        "font-variation-settings",
+        "fontVariations"
+      ],
+      "ru": [
+        "вариативный шрифт",
+        "оси шрифта",
+        "оптический размер",
+        "именованный экземпляр",
+        "font-variation-settings",
+        "fontVariations"
+      ]
+    },
+    "group": "fonts",
+    "docs": {
+      "slug": "configuration-fonts-colors-viewers",
+      "heading": {
+        "en": "Variable fonts",
+        "es": "Fuentes variables",
+        "ca": "Fonts variables",
+        "zh": "可变字体",
+        "ar": "الخطوط المتغيرة",
+        "ja": "バリアブルフォント",
+        "pt": "Fontes variáveis",
+        "fr": "Polices variables",
+        "de": "Variable Schriften",
+        "it": "Font variabili",
+        "el": "Μεταβλητές γραμματοσειρές",
+        "ru": "Вариативные шрифты"
+      }
+    },
+    "since": "1.134.0",
+    "research": [],
+    "detect": {
+      "config": [
+        "fontVariations"
+      ]
+    }
+  },
+  "color-fonts": {
+    "label": {
+      "en": "Colour fonts",
+      "es": "Fuentes de color",
+      "ca": "Fonts de color",
+      "zh": "彩色字体",
+      "ar": "الخطوط الملوّنة",
+      "ja": "カラーフォント",
+      "pt": "Fontes coloridas",
+      "fr": "Polices en couleur",
+      "de": "Farbschriften",
+      "it": "Font a colori",
+      "el": "Έγχρωμες γραμματοσειρές",
+      "ru": "Цветные шрифты"
+    },
+    "definition": {
+      "en": "Since postext 1.134 a colour font (COLRv0, COLRv1 or SVG-in-OpenType, emoji included) prints in the PDF as vectors: its layers, fills and gradients drawn over the text, which is written invisible so it still copies and searches.",
+      "es": "Desde postext 1.134 una fuente de color (COLRv0, COLRv1 o SVG-in-OpenType, emoji incluidos) se imprime en el PDF como vectores: sus capas, rellenos y degradados se dibujan sobre el texto, que se escribe invisible para que se pueda copiar y buscar.",
+      "ca": "Des de postext 1.134 una font de color (COLRv0, COLRv1 o SVG-in-OpenType, emoji inclosos) s’imprimeix al PDF com a vectors: les seves capes, emplenaments i degradats es dibuixen sobre el text, que s’escriu invisible perquè es pugui copiar i cercar.",
+      "zh": "自 postext 1.134 起，彩色字体（COLRv0、COLRv1 或 SVG-in-OpenType，包括表情符号）在 PDF 中以矢量输出：其图层、填色和渐变画在文字之上，文字本身以不可见方式写入，仍可复制和搜索。",
+      "ar": "منذ postext 1.134 يُطبع الخط الملوّن (COLRv0 أو COLRv1 أو SVG-in-OpenType، ومنه الرموز التعبيرية) في PDF رسومًا متجهية: تُرسم طبقاته وتعبئاته وتدرّجاته فوق النص، الذي يُكتب غير مرئي ليبقى قابلًا للنسخ والبحث.",
+      "ja": "postext 1.134 から、カラーフォント（COLRv0、COLRv1、SVG-in-OpenType、絵文字を含む）は PDF にベクターとして出力されます。レイヤー、塗り、グラデーションをテキストの上に描き、テキスト自体は不可視で書き込まれるので、コピーや検索ができます。",
+      "pt": "Desde o postext 1.134, uma fonte colorida (COLRv0, COLRv1 ou SVG-in-OpenType, emoji incluídos) sai no PDF como vetores: suas camadas, preenchimentos e degradês são desenhados sobre o texto, que é escrito invisível para continuar copiável e pesquisável.",
+      "fr": "Depuis postext 1.134, une police en couleur (COLRv0, COLRv1 ou SVG-in-OpenType, emoji compris) s’imprime dans le PDF en vectoriel : ses calques, aplats et dégradés sont dessinés sur le texte, écrit invisible pour rester copiable et cherchable.",
+      "de": "Seit postext 1.134 erscheint eine Farbschrift (COLRv0, COLRv1 oder SVG-in-OpenType, Emoji eingeschlossen) im PDF als Vektorgrafik: Ihre Ebenen, Flächen und Verläufe werden über den Text gezeichnet, der unsichtbar geschrieben wird und so kopier- und durchsuchbar bleibt.",
+      "it": "Da postext 1.134 un font a colori (COLRv0, COLRv1 o SVG-in-OpenType, emoji comprese) si stampa nel PDF come vettori: livelli, riempimenti e sfumature sono disegnati sopra il testo, scritto invisibile perché resti copiabile e ricercabile.",
+      "el": "Από το postext 1.134 μια έγχρωμη γραμματοσειρά (COLRv0, COLRv1 ή SVG-in-OpenType, μαζί με τα emoji) τυπώνεται στο PDF ως διανυσματικά σχήματα: τα επίπεδα, τα γεμίσματα και οι διαβαθμίσεις της σχεδιάζονται πάνω από το κείμενο, που γράφεται αόρατο ώστε να αντιγράφεται και να αναζητείται.",
+      "ru": "Начиная с postext 1.134 цветной шрифт (COLRv0, COLRv1 или SVG-in-OpenType, включая эмодзи) выводится в PDF векторами: его слои, заливки и градиенты рисуются поверх текста, который записывается невидимым, чтобы его можно было копировать и искать."
+    },
+    "aliases": {
+      "en": [
+        "emoji",
+        "colour emoji",
+        "color font",
+        "COLR",
+        "COLRv1",
+        "CPAL",
+        "OpenType-SVG",
+        "Noto Color Emoji",
+        "vector emoji"
+      ],
+      "es": [
+        "emoji",
+        "emoji en color",
+        "fuente en color",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "ca": [
+        "emoji",
+        "emoji en color",
+        "font en color",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "zh": [
+        "表情符号",
+        "彩色表情",
+        "彩色字体",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "ar": [
+        "الرموز التعبيرية",
+        "إيموجي",
+        "خط ملوّن",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "ja": [
+        "絵文字",
+        "カラー絵文字",
+        "カラーフォント",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "pt": [
+        "emoji",
+        "emoji colorido",
+        "fonte colorida",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "fr": [
+        "emoji",
+        "emoji en couleur",
+        "police couleur",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "de": [
+        "Emoji",
+        "Farb-Emoji",
+        "Farbschrift",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "it": [
+        "emoji",
+        "emoji a colori",
+        "font a colori",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "el": [
+        "emoji",
+        "έγχρωμα emoji",
+        "έγχρωμη γραμματοσειρά",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ],
+      "ru": [
+        "эмодзи",
+        "цветные эмодзи",
+        "цветной шрифт",
+        "COLR",
+        "COLRv1",
+        "OpenType-SVG",
+        "Noto Color Emoji"
+      ]
+    },
+    "group": "fonts",
+    "docs": {
+      "slug": "configuration-fonts-colors-viewers",
+      "heading": {
+        "en": "Colour fonts",
+        "es": "Fuentes de color",
+        "ca": "Fonts de color",
+        "zh": "彩色字体",
+        "ar": "الخطوط الملوّنة",
+        "ja": "カラーフォント",
+        "pt": "Fontes coloridas",
+        "fr": "Polices en couleur",
+        "de": "Farbschriften",
+        "it": "Font a colori",
+        "el": "Έγχρωμες γραμματοσειρές",
+        "ru": "Цветные шрифты"
+      }
+    },
+    "since": "1.134.0",
+    "research": [],
+    "detect": {
+      "markdown": [
+        "\\uD83C[\\uDF00-\\uDFFF]|\\uD83D[\\uDC00-\\uDEFF]|\\uD83E[\\uDD00-\\uDEFF]"
+      ]
+    }
   }
 }

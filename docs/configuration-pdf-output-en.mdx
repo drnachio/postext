@@ -38,13 +38,14 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — renders a single `VDTDocument` (or an array of chapter documents for a full book) and returns raw PDF bytes.
 - **`PdfFontProvider`** — callback signature `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` called whenever `renderToPdf` needs raw font bytes for a unique family, weight, and style. `request.codePoints` lists every character the pages draw in that face; return either one file or multiple slice files (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — wraps font bytes with CSS `@font-face` metadata (`unicode-range` and declaration order) so multi-file faces match browser selection rules exactly (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)). Available since `postext-pdf` 1.30.
-- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`:
+- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, harfbuzzSubsetWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`:
   - `forms`: configures interactive form number formatting (currency, placement, separators) and display typeface (`font`; see [Form fields](#form-fields)).
   - `outlines`, `accessible`, and `colorSpace`: fall back to the document's `pdfGeneration` settings when omitted (see [PDF generation (config)](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config)).
   - `resourceBytes` and `previewBytes`: supply artwork bytes and raster previews (see [Resource bytes and print masters](#resource-bytes-and-print-masters)).
   - `onWarning`: receives non-fatal `PdfWarning` diagnostics (see [Which faces the provider is asked for](#which-faces-the-provider-is-asked-for) and [Warnings in the document](/en/docs/configuration-programmatic-usage#warnings-in-the-document)).
   - `characterGrid: true`: prints the CJK character grid shown on screen by `cjk.grid.show`, which is omitted from PDFs by default (see [Character grid](/en/docs/configuration-east-asian#character-grid)).
   - `harfbuzzWasm`: URL (relative to the page) or raw bytes for HarfBuzz's `harfbuzz.wasm`, required for shaping right-to-left or joining scripts. When omitted, `postext-pdf` checks next to the engine's `postext/shaping` module first, then falls back to the matching `harfbuzzjs` release on jsDelivr and esm.sh.
+  - `harfbuzzSubsetWasm`: URL or raw bytes for `harfbuzz-subset.wasm`, which cuts the static instances of a variable font (since postext 1.134, see [Variable fonts](/en/docs/configuration-fonts-colors-viewers#variable-fonts)). Looked for the same way as `harfbuzzWasm` when omitted; if it cannot load, a variable face is embedded at its default instance with a `variableFontDefaultInstance` warning.
   - `print`, `outputProfile`, and `profileBaseUrl`: control print production (PDF/X standard, ICC output profile, black handling, and preflight), falling back to the document's `print` config. Whenever a PDF/X standard or `colorSpace: 'cmyk'` is active, every colour separates through the ICC output profile—loaded from `outputProfile` bytes if supplied, or fetched from `profileBaseUrl` (defaulting to the npm CDN copy of Postext's `icc/` folder).
   - `date`: accepts a `Date`, epoch milliseconds, or date string (matching `createBundle`'s `mtime`) to set creation/modification timestamps—plus the XMP packet dates and document ID seed in PDF/X files. Rendering the same document twice with the same `date` produces byte-identical PDFs. Omitting `date` uses the current time; passing an invalid date throws.
 - **`PdfWarning`** — non-fatal diagnostic passed to `onWarning`, discriminated by `kind`:
@@ -517,7 +518,7 @@ Combinations no file can meet raise a `pdfConformanceConflict` config warning, a
 
 **Conflicts in the document.** PDF/A forbids JavaScript, so form fields lose their format and calculation scripts: they stay fillable, but their values are no longer formatted or summed. The writer reports this as a `pdfaFormScript` warning. With `archive.onConflict: 'error'` the export stops instead, and names each problem.
 
-**PDF/A-1.** Since postext 1.138, `pdfa-1b` and `pdfa-1a` write part 1, for the older national libraries, courts and agencies whose deposit rules still name it. Part 1 is built on PDF 1.4, and the writer keeps to what that version has:
+**PDF/A-1.** Since postext 1.132, `pdfa-1b` and `pdfa-1a` write part 1, for the older national libraries, courts and agencies whose deposit rules still name it. Part 1 is built on PDF 1.4, and the writer keeps to what that version has:
 - The file starts `%PDF-1.4` and has a classic cross-reference table, with no object streams. A file that is also PDF/X-4 keeps the 1.6 header PDF/X-4 requires.
 - There is no transparency. A translucent colour (text, rules, boxes, highlights, the fills and strokes of an SVG figure) is set as it shows over the page's paper. A picture with alpha (a PNG, a rasterised SVG) is composited over the book's page colour, or over white. Blend modes, soft masks and transparency groups are removed, those of placed PDF pages included. The writer reports what it changed as a `pdfaTransparency` warning. Paint laid over other paint, such as a translucent band across a picture, hides what showed through it, so check those pages.
 - There are no attachments: `archive.attach` raises the `attachNotAllowed` conflict, and nothing is attached.
@@ -527,7 +528,7 @@ Combinations no file can meet raise a `pdfConformanceConflict` config warning, a
 
 With `archive.onConflict: 'error'` nothing is flattened. The export stops instead and names what the file holds: translucent paint, a picture with a soft mask, a blend mode.
 
-**Placed PDFs.** Since postext 1.138, a PDF placed as a figure (a resource whose file is a PDF) or as an SVG's print master (`svg.pdfFileId`) is checked against the PDF/A target before its first page goes in. The page comes in as a form XObject with everything its resources reach, so the writer looks there for:
+**Placed PDFs.** Since postext 1.133, a PDF placed as a figure (a resource whose file is a PDF) or as an SVG's print master (`svg.pdfFileId`) is checked against the PDF/A target before its first page goes in. The page comes in as a form XObject with everything its resources reach, so the writer looks there for:
 - fonts used without their font program;
 - DeviceRGB paint under a CMYK output intent, or DeviceCMYK under the sRGB one;
 - in part 1, transparency, optional content and JPEG 2000 pictures;
@@ -536,7 +537,7 @@ With `archive.onConflict: 'error'` nothing is flattened. The export stops instea
 
 What can be fixed in place is fixed. DeviceRGB gets a `DefaultRGB` colour space (sRGB), so it reads as sRGB under the CMYK intent. LZW streams are written again with Flate, the device controls are taken out, and part 1 transparency is flattened with the rest of the page. A picture that cannot be fixed (fonts not embedded, a colour with no profile to name, an encrypted file) is drawn another way. A print master gives way to its SVG. A PDF figure is rasterised at 600 ppi, the resolution of the SVG raster fallback, by `RenderToPdfOptions.rasterizePdf`, which the Sandbox answers with pdf.js. postext-pdf has no PDF rasteriser of its own, and the CLI gives none yet: without one the figure's preview is used, or the page goes in as it is and the warning says the file does not conform. Annotations, actions and JavaScript on the placed page stay out, as they always do. The `pdfaPlacedPdf` warning lists each picture by its resource id, with what it held and what was done (in the Sandbox's Checks panel, **Placed PDF pages adjusted**). With `archive.onConflict: 'error'` the export stops at the first such picture and names it.
 
-**PDF/UA-2.** Since postext 1.138, `pdfua-2` writes the PDF 2.0 form of PDF/UA (ISO 14289-2), alone or beside `pdfa-4` or `pdfa-4f`:
+**PDF/UA-2.** Since postext 1.132, `pdfua-2` writes the PDF 2.0 form of PDF/UA (ISO 14289-2), alone or beside `pdfa-4` or `pdfa-4f`:
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
@@ -553,7 +554,7 @@ The file starts `%PDF-2.0` and its XMP says `pdfuaid:part 2`. Its structure tree
 
 A file asked for as `pdfua-1` is written as before.
 
-**Formula MathML.** Since postext 1.138, `pdfGeneration.formulaMathML` says where a PDF/UA-2 file puts each formula's MathML, which screen readers can step through term by term. The `/Alt` stays in every mode:
+**Formula MathML.** Since postext 1.133, `pdfGeneration.formulaMathML` says where a PDF/UA-2 file puts each formula's MathML, which screen readers can step through term by term. The `/Alt` stays in every mode:
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
@@ -597,7 +598,7 @@ A journal article's `article` key adds to these (see [Journal articles and JATS]
 
 The language comes from `locale`.
 
-**Validation.** veraPDF is the reference validator. `postext pdf --validate` runs a local `verapdf` against each target and reports every failed rule (see [Command line](/en/docs/command-line#pdf)). Postext's own tests check every target with it, in every combination listed here. In the Sandbox, the PDF tab's **Conformance report** shows what an exported file declares and holds, with this command for the book and a link to the [veraPDF online demo](https://demo.verapdf.org/) (see [Sandbox: the previews](/en/docs/sandbox-previews)). Since postext 1.138.
+**Validation.** veraPDF is the reference validator. `postext pdf --validate` runs a local `verapdf` against each target and reports every failed rule (see [Command line](/en/docs/command-line#pdf)). Postext's own tests check every target with it, in every combination listed here. In the Sandbox, the PDF tab's **Conformance report** shows what an exported file declares and holds, with this command for the book and a link to the [veraPDF online demo](https://demo.verapdf.org/) (see [Sandbox: the previews](/en/docs/sandbox-previews)). Since postext 1.132.
 
 ### Spot colours
 

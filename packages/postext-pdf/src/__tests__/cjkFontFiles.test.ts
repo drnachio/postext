@@ -267,15 +267,21 @@ describe('faces made of several files (#196)', () => {
 });
 
 describe('font file reports (#196)', () => {
-  it('warns when a variable font is asked for at a weight other than its default instance', async () => {
-    // Cormorant Garamond's variable font defaults to weight 300.
+  it('warns when a variable font cannot be instanced and is asked for at a weight other than its default instance', async () => {
+    // Cormorant Garamond's variable font defaults to weight 300. With
+    // HarfBuzz's subsetter the bold is a static instance of its own
+    // (#2015); with a subsetter that does not load, the default instance
+    // stands in for it, said in a warning.
     const cormorant = new Uint8Array(fs.readFileSync(new URL('../../../../apps/web/public/fonts/CormorantGaramond.ttf', import.meta.url)));
     const doc = buildDocument(
       { markdown: 'Light text with a **bold** word.' },
       { ...config, bodyText: { fontFamily: 'Cormorant Garamond', fontWeight: 300, boldFontWeight: 700 } },
     );
+    const instanced: PdfWarning[] = [];
+    await renderToPdf(doc, { fontProvider: async () => cormorant, onWarning: (w) => instanced.push(w) });
+    expect(instanced.filter((w) => w.kind === 'variableFontDefaultInstance')).toEqual([]);
     const warnings: PdfWarning[] = [];
-    await renderToPdf(doc, { fontProvider: async () => cormorant, onWarning: (w) => warnings.push(w) });
+    await renderToPdf(doc, { fontProvider: async () => cormorant, onWarning: (w) => warnings.push(w), harfbuzzSubsetWasm: new Uint8Array([0, 1, 2, 3]) });
     const variable = warnings.filter((w) => w.kind === 'variableFontDefaultInstance');
     expect(variable).toEqual([
       expect.objectContaining({ kind: 'variableFontDefaultInstance', family: 'Cormorant Garamond', weight: 700, style: 'normal', defaultWeight: 300 }),

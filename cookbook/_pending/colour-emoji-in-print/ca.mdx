@@ -1,0 +1,50 @@
+---
+title: "Emojis en color impresos com a vectors"
+summary: "Un full d'horts amb emojis al títol, als encapçalaments i a les llistes: symbolFont anomena Noto Color Emoji COLRv1, i el PDF pinta cadascun com a vectors."
+plain: "Un butlletí d'una pàgina d'un hort comunitari, amb petits dibuixos en color (emojis) de tomàquets, abelles i regadores. El PDF dibuixa cadascun amb formes nítides, i el text i els emojis es poden continuar copiant."
+description: "Un butlletí amb emojis en color: symbolFont anomena Noto Color Emoji COLRv1, el llenç el dibuixa i postext-pdf pinta cada glif amb farcits i degradats."
+question: "Com imprimeixo emojis en color en un PDF perquè surtin nítids i el text es pugui continuar copiant?"
+aliases: ["emoji", "emojis en color", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "font de color", "emojis vectorials", "symbolFont", "emojis al PDF", "OpenType-SVG"]
+---
+
+## Què compondràs
+
+El full de maig d'una associació d'horts, en una pàgina A5 a una columna: un títol amb gràcies en verd fulla seguit d'un planter, un avanttítol i un filet color argila, i després sis seccions amb títols que comencen cadascun amb un emoji, una llista de dates, una llista de cultius amb una hortalissa al començament de cada línia i emojis dins les frases. El text va en Nunito Sans i els títols en Fraunces; cap de les dues no té ni un emoji. `symbolFont` anomena Noto Color Emoji, així que cada emoji en surt al cos del seu text, es dibuixa en color al llenç i es pinta al PDF com a formes vectorials.
+
+## Elaboració
+
+### 1 · Una font d'emojis en color com a font de símbols
+
+El codi d'aquest pas és la resposta curta, més amunt. `symbolFont` ([font de símbols](/ca/docs/configuration-fonts-colors-viewers#font-de-símbols)) col·loca aquesta família darrere de totes les que anomena la configuració, així que un caràcter que la font del text no té en surt. Noto Color Emoji és una font de color ([fonts de color](/ca/docs/configuration-fonts-colors-viewers#fonts-de-color)): els seus glifs són capes, retalls i degradats en una taula `COLR`, no contorns. Al PDF, postext-pdf demana a HarfBuzz que pinti cada emoji i escriu aquestes ordres de pintura com a traçats, farcits i ombrejats de PDF. A sota, l'emoji s'escriu un altre cop com a text en el mode de render invisible, de manera que qui copiï «Tomatoes» de la llista de l'edició anglesa obté 🍅 Tomatoes, i una cerca de 🐝 troba el títol.
+
+### 2 · El fitxer COLRv1, retallat a la mida del full
+
+<Excerpt region="fonts" />
+
+Noto Color Emoji existeix en dos formats de color. Fontsource serveix el d'SVG dins d'OpenType, que postext-pdf imprimeix però Chrome no dibuixa, així que el llenç mostraria espais en blanc. La versió de la mateixa Google és COLRv1, que Chrome dibuixa i postext-pdf pinta. La recepta porta a la seva carpeta `assets` un retall d'aquesta versió amb només els vint emojis de les dues edicions del full, 18 KB, i el `resolve` i el `pdfFonts` de la recepta lliuren el mateix fitxer a la pantalla i a `renderToPdf`. `decompressWoff2` el converteix en el TrueType que llegeix el motor de PDF; les taules de color sobreviuen a la conversió.
+
+### 3 · Emojis als títols, les llistes i l'obertura
+
+<Excerpt region="heads" />
+
+Res dels estils no esmenta els emojis. El títol és un text de disseny en Fraunces a 32 pt que pren el contingut del títol del document, i el seu 🌱 surt de la font de símbols a 32 pt. Els títols de secció prenen els seus a 13 pt, els elements de llista i el text corrent a 10 pt, i el 🌸 del comiat a 8,5 pt, en cursiva: un glif de color té una sola variant, així que el comiat en cursiva el deixa dret. Els colors de l'emoji són els seus, sigui quin sigui el color del text.
+
+<PageShot page={1} crop="0,0,1,0.45" caption="El títol, l'avanttítol i les primeres seccions: tots els emojis surten de Noto Color Emoji COLRv1." />
+
+## Variants
+
+### Una font d'emojis SVG dins d'OpenType
+
+Twemoji i la Noto Color Emoji de Fontsource són fonts SVG dins d'OpenType. postext-pdf també les pinta com a vectors, a partir de la taula `SVG` de la font, així que el PDF surt igual; només les previsualitzacions del navegador perden el color.
+
+```diff
+-const EMOJI_FILE = asset('noto-color-emoji-garden.woff2');
++const EMOJI_FILE = 'https://cdn.jsdelivr.net/npm/@fontsource/noto-color-emoji@5/files/'
++  + 'noto-color-emoji-emoji-400-normal.woff2';
+```
+
+## Errors freqüents
+
+- Una font d'emojis en mapa de bits (Apple Color Emoji, la versió `CBDT` de Noto Color Emoji) no té vectors per pintar: el PDF imprimeix els seus glifs de contorn, si en té, i res del seu color.
+- Els modes de fusió de COLRv1 es pinten com a superposicions simples. Noto Color Emoji no els fa servir; una font que els faci servir pot imprimir alguna capa una mica diferent de com la mostra el navegador.
+- Un fitxer complet de Noto Color Emoji pesa uns 10 MB. A un llibre amb pocs emojis li convé un retall com el d'aquesta recepta, fet amb qualsevol eina de subconjunts que conservi les taules `COLR` i `CPAL`.

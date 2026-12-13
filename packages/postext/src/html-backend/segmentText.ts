@@ -208,7 +208,7 @@ export function renderScoreBodyHtml(rb: ResolvedResourceBlock, bx: number, by: n
     const svg = s.system.svg.replace(/<svg\b([^>]*?) width="[^"]*" height="[^"]*"/, `<svg$1 width="${w.toFixed(3)}" height="${h.toFixed(3)}" aria-hidden="true"`);
     return `<div style="position:absolute;left:0;top:${(s.y * k).toFixed(3)}px;line-height:0;">${svg}</div>`;
   }).join('');
-  return `<div role="img" aria-label="${esc(name)}" style="position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;color:${score.color};direction:ltr;">${inner}</div>`;
+  return `<div role="img" aria-label="${esc(name)}" dir="ltr" style="position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;color:${score.color};">${inner}</div>`;
 }
 
 /** An inline formula of a line, in `color` (a body line's block colour, a

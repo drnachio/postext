@@ -193,14 +193,24 @@ export interface PageNumberingConfig {
   format?: PageNumberFormat;
   /** Numeric starting value assigned to the first page of the document,
    *  regardless of format. `format: 'lower-roman', startAt: 1` yields
-   *  `i, ii, iii, ...`. Default: 1. */
+   *  `i, ii, iii, ...`. Default: 1, or the article's first page (see
+   *  {@link fromArticle}). */
   startAt?: number;
+  /** Start at the first page the front matter gives an article
+   *  (`article.fpage`, a whole number) while {@link startAt} is unset or 1
+   *  (#2021): a journal article laid out alone is numbered from its place
+   *  in the issue. `false` starts at `startAt` whatever the front matter
+   *  says. A book's later chapters go on from the page before them.
+   *  Default: `true`. Since postext 1.134. */
+  fromArticle?: boolean;
 }
 
 /** `PageNumberingConfig` with every default filled in. */
 export interface ResolvedPageNumberingConfig {
   format: PageNumberFormat;
   startAt: number;
+  /** Absent while it is `true`, the default. */
+  fromArticle?: false;
 }
 
 /** The edge a book is bound on (see `PageConfig.binding`). */

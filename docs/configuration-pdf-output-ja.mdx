@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — `VDTDocument`（または本の各章を並べた配列）を受け取り、PDFの生のバイト列を返します。
 - **`PdfFontProvider`** — `renderToPdf`が新しいファミリー・ウェイト・スタイルの組み合わせを埋め込む際に呼び出すコールバック型です（`(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`）。`request.codePoints`にはその書体で組まれる全文字のコードポイントが渡されます。戻り値は単一のフォントファイル、または合わせて1つの書体を構成する複数ファイルの配列です（[中国語・日本語・韓国語のフォント](#中国語日本語韓国語のフォント)を参照）。
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — ページ上での`@font-face`宣言情報（`unicode-range`と宣言順の位置）をフォントのバイト列に付与するヘルパーです。`PdfFontFile`はこの2つの省略可能なプロパティを持つ`Uint8Array`です（[中国語・日本語・韓国語のフォント](#中国語日本語韓国語のフォント)を参照。postext-pdf 1.30以降）。
-- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
+- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, harfbuzzSubsetWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
   - `forms`：フォームフィールドにおける数値の書式（通貨記号、配置位置、区切り記号）と、入力値・初期値を表示する書体（`font`）を指定します（[フォームフィールド](#フォームフィールド)を参照）。
   - `outlines`、`accessible`、`colorSpace`：省略時はドキュメントの`pdfGeneration`設定がそのまま使われます（[PDF生成（設定）](/ja/docs/configuration-fonts-colors-viewers#pdf生成設定)を参照）。
   - `resourceBytes`と`previewBytes`：画像・図版のバイト列およびラスタープレビューを提供します（[リソースのバイト列と印刷用マスター](#リソースのバイト列と印刷用マスター)を参照）。
@@ -515,7 +515,7 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 
 **文書内の競合。** PDF/AはJavaScriptを禁じているため、フォームフィールドは書式と計算のスクリプトを失います。入力はそのままできますが、値の書式設定や合計は行われなくなります。書き出し側はこれを`pdfaFormScript`警告として報告します。`archive.onConflict: 'error'`の場合は、代わりに書き出しを止めて問題を1つずつ示します。
 
-<strong>PDF/A-1。</strong>postext 1.138から、`pdfa-1b`と`pdfa-1a`でパート1を書き出せます。提出規定が今もパート1を指定している、古くからの国立図書館、裁判所、官公庁向けです。パート1はPDF 1.4に基づくため、書き出し側はこの版にある機能だけを使います。
+<strong>PDF/A-1。</strong>postext 1.132から、`pdfa-1b`と`pdfa-1a`でパート1を書き出せます。提出規定が今もパート1を指定している、古くからの国立図書館、裁判所、官公庁向けです。パート1はPDF 1.4に基づくため、書き出し側はこの版にある機能だけを使います。
 - ファイルは`%PDF-1.4`で始まり、従来の相互参照表を持ち、オブジェクトストリームは使いません。PDF/X-4を兼ねるファイルは、PDF/X-4が求める1.6のヘッダーを保ちます。
 - 透明はありません。半透明の色（文字、罫線、ボックス、ハイライト、SVG図版の塗りと線）は、ページの用紙の上での見え方どおりに設定します。アルファ付きの画像（PNG、ラスタライズしたSVG）は、本のページ色、なければ白の上に合成します。描画モード、ソフトマスク、透明グループは取り除きます。配置したPDFページのものも同じです。変更した内容は`pdfaTransparency`警告として報告します。ほかの描画に重なる色（画像の上の半透明の帯など）は、透けて見えていたものを隠すので、そうしたページを確認してください。
 - 添付ファイルはありません。`archive.attach`は`attachNotAllowed`の競合になり、何も添付しません。
@@ -525,7 +525,7 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 
 `archive.onConflict: 'error'`の場合は何も統合しません。代わりに書き出しを止め、ファイルに含まれるもの（半透明の色、ソフトマスク付きの画像、描画モード）を示します。
 
-<strong>配置した PDF。</strong>postext 1.138から、図として配置した PDF（ファイルが PDF のリソース）や SVG の印刷用マスター（`svg.pdfFileId`）は、最初のページがファイルに入る前に PDF/A の対象に照らして確認されます。ページはリソースがたどれるものすべてとともにフォーム XObject として入るため、書き出し側はそこで次のものを探します。
+<strong>配置した PDF。</strong>postext 1.133から、図として配置した PDF（ファイルが PDF のリソース）や SVG の印刷用マスター（`svg.pdfFileId`）は、最初のページがファイルに入る前に PDF/A の対象に照らして確認されます。ページはリソースがたどれるものすべてとともにフォーム XObject として入るため、書き出し側はそこで次のものを探します。
 - フォントプログラムを持たないフォント
 - CMYK の出力インテントのもとでの DeviceRGB、または sRGB のもとでの DeviceCMYK
 - パート1では透明、オプショナルコンテンツ、JPEG 2000 画像
@@ -534,7 +534,7 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 
 その場で直せるものは直します。DeviceRGB には `DefaultRGB`（sRGB）の色空間を与え、CMYK のインテントのもとでも sRGB として読まれるようにします。LZW のストリームは Flate で書き直し、デバイス制御は取り除き、パート1の透明はページのほかの部分と一緒に分割・統合します。直せない画像（フォントが埋め込まれていない、色を示すプロファイルがない、ファイルが暗号化されている）は別の方法で描きます。印刷用マスターは SVG に置き換えます。PDF の図は `RenderToPdfOptions.rasterizePdf` によって、SVG のラスター代替と同じ 600 ppi でラスター化されます。Sandbox はこれを pdf.js で行います。postext-pdf には独自の PDF ラスタライザーがなく、CLI もまだ用意していません。ない場合は図のプレビューを使うか、ページをそのまま入れ、警告でファイルが準拠していないことを伝えます。配置したページの注釈、アクション、JavaScript はこれまでどおり持ち込みません。警告 `pdfaPlacedPdf` は各画像をリソース ID で挙げ、含んでいたものと行った処理を示します（Sandbox の検査パネルでは<strong>配置した PDF ページを調整</strong>）。`archive.onConflict: 'error'` では、最初のそうした画像で書き出しを止め、その画像を示します。
 
-<strong>PDF/UA-2。</strong>postext 1.138から、`pdfua-2`でPDF 2.0向けのPDF/UA（ISO 14289-2）を書き出せます。単独でも、`pdfa-4`や`pdfa-4f`と併用もできます。
+<strong>PDF/UA-2。</strong>postext 1.132から、`pdfua-2`でPDF 2.0向けのPDF/UA（ISO 14289-2）を書き出せます。単独でも、`pdfa-4`や`pdfa-4f`と併用もできます。
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
@@ -551,7 +551,7 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 
 `pdfua-1`を指定したファイルは従来どおりに書き出されます。
 
-<strong>数式のMathML。</strong>postext 1.138から、`pdfGeneration.formulaMathML`で、PDF/UA-2のファイルが各数式のMathMLをどこに置くかを指定できます。スクリーンリーダーはこれを項ごとにたどれます。どのモードでも`/Alt`は残ります。
+<strong>数式のMathML。</strong>postext 1.133から、`pdfGeneration.formulaMathML`で、PDF/UA-2のファイルが各数式のMathMLをどこに置くかを指定できます。スクリーンリーダーはこれを項ごとにたどれます。どのモードでも`/Alt`は残ります。
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
@@ -595,7 +595,7 @@ const bytes = await renderToPdf(doc, {
 
 言語は`locale`から取られます。
 
-**検証。** 基準となる検証ツールはveraPDFです。`postext pdf --validate`はローカルの`verapdf`を目標ごとに実行し、満たしていない規則をすべて報告します（[コマンドライン](/ja/docs/command-line#pdf)を参照）。Postext自身のテストでも、ここに挙げたすべての組み合わせで、各目標をveraPDFで検証しています。Sandboxでは、PDFタブの<strong>適合レポート</strong>が書き出したファイルの宣言と内容を示し、その本向けのこのコマンドと[veraPDFオンラインデモ](https://demo.verapdf.org/)へのリンクを表示します（[Sandbox：プレビュー](/ja/docs/sandbox-previews)を参照）。postext 1.138以降。
+**検証。** 基準となる検証ツールはveraPDFです。`postext pdf --validate`はローカルの`verapdf`を目標ごとに実行し、満たしていない規則をすべて報告します（[コマンドライン](/ja/docs/command-line#pdf)を参照）。Postext自身のテストでも、ここに挙げたすべての組み合わせで、各目標をveraPDFで検証しています。Sandboxでは、PDFタブの<strong>適合レポート</strong>が書き出したファイルの宣言と内容を示し、その本向けのこのコマンドと[veraPDFオンラインデモ](https://demo.verapdf.org/)へのリンクを表示します（[Sandbox：プレビュー](/ja/docs/sandbox-previews)を参照）。postext 1.132以降。
 
 ### 特色
 

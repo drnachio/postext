@@ -3,7 +3,7 @@
 Postext draws flowcharts, sequence, state, class and entity–relationship
 diagrams, pie, XY and quadrant charts, Gantt charts, timelines, mind maps,
 Git graphs and user journeys from **Mermaid** source in the Markdown, and
-graphs from **Graphviz DOT**, **D2** and **PlantUML** (≥ 1.138, §1b). The drawing is Postext's own (no browser, no Mermaid runtime),
+graphs from **Graphviz DOT**, **D2** and **PlantUML** (≥ 1.133, §1b). The drawing is Postext's own (no browser, no Mermaid runtime),
 vector in every output, set in the book's fonts and styled by `diagrams`
 (configuration.md §18c), never by the Markdown.
 
@@ -26,17 +26,17 @@ illustrations (perspective, artwork, maps, photos with labels).
 | `pie` | slices with their share, percent in the book's language |
 | `xychart-beta` | bar and line series |
 | `quadrantChart` | quadrants, points, axis labels |
-| `gantt` (≥ 1.138) | sections, tasks with ids/`after`/durations/dates, `done` `active` `crit` `milestone`, `dateFormat`, `axisFormat` (strftime), `tickInterval`, `excludes weekends`/weekdays/dates, `weekend friday`; axis labels in the book's language; column width |
-| `timeline` (≥ 1.138) | `section`s, `period : event : event`, continuation lines `: event`; across, or down the page when narrow |
-| `mindmap` (≥ 1.138) | indent tree, shapes `[ ]` `( )` `(( ))` `)) ((` `) (` `{{ }}`, `:::class`; two-sided tree; `::icon()` warns `styleIgnored` |
-| `gitGraph` (≥ 1.138) | `commit` (id, tag, type), `branch` (order), `checkout`/`switch`, `merge`, `cherry-pick`; `LR`, `TB:`, `BT:` |
-| `journey` (≥ 1.138) | `section`s, `task: score: actor, actor` (1–5), actor key |
+| `gantt` (≥ 1.133) | sections, tasks with ids/`after`/durations/dates, `done` `active` `crit` `milestone`, `dateFormat`, `axisFormat` (strftime), `tickInterval`, `excludes weekends`/weekdays/dates, `weekend friday`; axis labels in the book's language; column width |
+| `timeline` (≥ 1.133) | `section`s, `period : event : event`, continuation lines `: event`; across, or down the page when narrow |
+| `mindmap` (≥ 1.133) | indent tree, shapes `[ ]` `( )` `(( ))` `)) ((` `) (` `{{ }}`, `:::class`; two-sided tree; `::icon()` warns `styleIgnored` |
+| `gitGraph` (≥ 1.133) | `commit` (id, tag, type), `branch` (order), `checkout`/`switch`, `merge`, `cherry-pick`; `LR`, `TB:`, `BT:` |
+| `journey` (≥ 1.133) | `section`s, `task: score: actor, actor` (1–5), actor key |
 
 Any other Mermaid type (`sankey-beta`, `block-beta`, `packet-beta` …)
 prints as an empty box with a `diagram` warning (`typeUnsupported`): keep
 those as pictures, or as code with `{listing}`.
 
-## 1b. Graphviz DOT, D2 and PlantUML (postext ≥ 1.138)
+## 1b. Graphviz DOT, D2 and PlantUML (postext ≥ 1.133)
 
 The fence language picks the reader; each draws with the same engine,
 fonts and themes as Mermaid.
@@ -79,11 +79,27 @@ flowchart TD
 | `align=left|center|right` | when narrower |
 | `alt="…"` | alt text; default: a description written from the diagram |
 | `theme=…` | another theme for this diagram |
+| `nudge="A:1.5,-0.5 B:0,2"` | ≥ 1.134 layout hints: node `A` moved 1.5 em right and 0.5 em up from where the layout puts it (em of the node labels); written by dragging the box in the Sandbox (Design mode) |
+| `reveal=steps|none` | ≥ 1.134 a sequence diagram one message at a time in the HTML output, or whole (over `diagrams.stepReveal`) |
 | `listing` | stays a code listing |
 
 No caption: unnumbered, `placement: here`, set where it is written. A
 diagram can also be a stored resource: `{ kind: 'diagram', diagram: {
-format: 'mermaid', source, theme? } }` placed with `::resource`.
+format: 'mermaid', source, theme?, nudge?, reveal? } }` placed with
+`::resource` (`nudge` there is `{ A: { x: 1.5, y: -0.5 } }`).
+
+Links (≥ 1.134): a node's `click A "https://…" "tooltip"` (also `click A
+href "…" "…" _blank`, DOT `URL`/`href`, D2 `link`) makes the node a link in
+the HTML output, the EPUB (both renditions) and the Folio, the tooltip its
+title; `#id` targets an anchor or resource of the book. Callbacks are not
+run (their tooltip stays); scripts (`javascript:`) are dropped. Print and
+PDF are unchanged. When porting a web manual whose diagrams link to its
+pages, keep the `click` lines: the HTML and EPUB editions keep the links.
+
+Layout hints: only graph diagrams (flowchart, state, class, ER, and DOT/D2
+graphs) take them. A hint survives edits that keep the node's id; one whose
+node is gone is dropped with a `staleHint` warning. Port the source's own
+manual placements only when the computed layout reads clearly worse.
 
 A diagram is never split across columns or pages. With `diagrams.fit:
 'column'` (the default) it is scaled down to its column's width and, from
@@ -115,7 +131,8 @@ in a longer language comes out smaller, so check `textTooSmall`.
 (a line was left out), `typeUnsupported`, `styleIgnored`, `unknownClass`,
 `unknownTheme`, `chartDataMissing`, `scaled` (under `diagrams.minScale`,
 0.75 — use `size=page`, split it, or turn `LR` into `TD`), `hairline` and
-`textTooSmall` (under `diagrams.print`). A port ends with none of them.
+`textTooSmall` (under `diagrams.print`), `staleHint` (≥ 1.134, a `nudge`
+naming a node the diagram lost). A port ends with none of them.
 
 Books stored with config rules ≤ 23 whose text holds a `mermaid` fence are
 opened with `diagrams.enabled: false` (listings, as before); set it `true`

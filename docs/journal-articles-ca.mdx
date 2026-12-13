@@ -100,6 +100,10 @@ El lector és tolerant amb la forma i estricte amb els identificadors. Un nom po
   </tbody>
 </table>
 
+### Números de pàgina
+
+*Des de postext 1.134*, les pàgines d'un article es numeren a partir del seu `fpage`: una nota que comença a la pàgina 41 del seu número imprimeix 41 a la primera pàgina, sense res a `page.pageNumbering`. Un `startAt` diferent d'1 continua manant, i `page.pageNumbering.fromArticle: false` numera a partir de `startAt` digui el que digui el frontmatter (consulta [Numeració de pàgines](/ca/docs/configuration-page-layout#numeració)). Només compta un nombre enter: un `fpage` com `e12` deixa la numeració tal com és. En un llibre, els capítols posteriors al primer continuen des de la pàgina anterior.
+
 Els rols CRediT són els catorze de la [Contributor Roles Taxonomy](https://credit.niso.org), escrits en kebab case: `conceptualization`, `data-curation`, `formal-analysis`, `funding-acquisition`, `investigation`, `methodology`, `project-administration`, `resources`, `software`, `supervision`, `validation`, `visualization`, `writing-original-draft` i `writing-review-editing`. S'admeten espais, guions baixos i majúscules (`Writing – review & editing` es llegeix com `writing-review-editing`).
 
 ### Comprovacions i l'avís
@@ -140,13 +144,23 @@ Disset marcadors imprimeixen l'article a les capçaleres, als dissenys d'encapç
     <tr><td><code>&#123;doi&#125;</code>, <code>&#123;doiUrl&#125;</code></td><td>El DOI i la seva adreça <code>https://doi.org/</code>.</td></tr>
     <tr><td><code>&#123;journal&#125;</code>, <code>&#123;journalAbbrev&#125;</code></td><td>El títol de la revista i la seva abreviatura (el títol, si no en té).</td></tr>
     <tr><td><code>&#123;volume&#125;</code>, <code>&#123;issue&#125;</code>, <code>&#123;pages&#125;</code></td><td>El volum, el número i l'interval de pàgines (<em>181–190</em>) o el número d'article.</td></tr>
-    <tr><td><code>&#123;citation&#125;</code></td><td>La línia de cita: <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>La línia de cita: <em>J Mediterr Field Ecol 12(3): 181–190</em>. Un article amb el mateix <code>lpage</code> que <code>fpage</code> imprimeix una sola pàgina (<em>41</em>, no <em>41–41</em>), com fa <code>&#123;pages&#125;</code> (des de postext 1.134).</td></tr>
     <tr><td><code>&#123;received&#125;</code>, <code>&#123;accepted&#125;</code>, <code>&#123;published&#125;</code></td><td>Les dates, escrites en la llengua del document com ho fa <code>&#123;publishDate&#125;</code>.</td></tr>
     <tr><td><code>&#123;license&#125;</code></td><td>La declaració de la llicència; si no n'hi ha, el seu identificador, i si tampoc, la seva adreça.</td></tr>
     <tr><td><code>&#123;keywords&#125;</code></td><td>Les paraules clau, separades per comes.</td></tr>
     <tr><td><code>&#123;articleType&#125;</code></td><td>El tipus d'article tal com està escrit (<code>research-article</code>).</td></tr>
   </tbody>
 </table>
+
+*Des de postext 1.134*, tres marcadors més imprimeixen les `translations` de l'article, una llengua cada vegada: `{translatedTitle.pt}` imprimeix el títol en portuguès, `{translatedAbstract.pt}` el seu resum i `{translatedKeywords.pt}` les seves paraules clau, separades per comes. La llengua s'escriu com al frontmatter, sense distingir majúscules, i `pt` també llegeix un `pt-BR` quan és l'únic. Una traducció que l'article no dona no imprimeix res i compta com a metadada que falta. Una obertura bilingüe imprimeix sota el títol la seva versió en l'altra llengua, sense cap atribut a la línia de l'encapçalament:
+
+```json
+{
+  "kind": "text", "id": "trans", "content": "{translatedTitle.pt}", "italic": true, "overflow": "wrap",
+  "fontSize": { "value": 12.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
 
 Els números de filiació són xifres en superíndex d'Unicode, que porten la majoria de fonts de text; una font que no les tingui les agafa de la font de símbols del document. Aquí l'H1 de l'article s'obre amb una banda que imprimeix la línia de la revista, el títol, els autors, les seves filiacions i les dates:
 
@@ -255,6 +269,8 @@ El fitxer comença amb la declaració de tipus de document del conjunt d'etiquet
 
 `journal-meta` rep els identificadors, el títol, l'abreviatura, els ISSN i l'editorial de la revista. `article-meta` rep el DOI i l'identificador de l'editorial, les matèries, el títol i les seves traduccions, els autors com a `contrib` amb `contrib-id contrib-id-type="orcid"`, els seus rols CRediT com a `role vocab="credit"` amb l'adreça del terme, l'adreça electrònica de l'autor de correspondència i la marca de contribució igual, les filiacions com a `aff` amb `institution-wrap` i l'identificador ROR, les dates com a `pub-date` i `history`, el volum, el número i les pàgines o l'`elocation-id`, `permissions` amb el copyright i la llicència, els resums, les paraules clau i `funding-group` amb cada ajut i els seus beneficiaris.
 
+Un país escrit com a nom es llegeix en anglès i, *des de postext 1.134*, també en la llengua de l'article, de manera que `Brasil` en un article en portuguès o en castellà rep el codi `BR`. Amb el perfil `scielo`, la línia de filiació tal com s'imprimeix (`institution content-type="original"`) anomena el país, en la llengua de l'article, quan el frontmatter només en dona el codi.
+
 ### Fórmules
 
 Amb `mathml+tex`, cada fórmula s'escriu com a `inline-formula` o `disp-formula` amb `<alternatives>` a dins: el MathML (`mml:math`, amb un identificador) i la font TeX (`tex-math`), que és el que demana PubMed Central. Una fórmula en bloc numerada conserva la seva `label`, i `\eqref` es converteix en un `xref` que hi apunta. `mathml` escriu només el MathML i `tex`, només el TeX. El MathML el produeix el motor de matemàtiques; si no es pot iniciar, les fórmules s'escriuen només en TeX i el generador avisa amb `mathUnavailable`, i una fórmula que no pot llegir es conserva en TeX amb un avís `mathTexOnly`.
@@ -308,7 +324,24 @@ Les regles de PMC i de SciELO són una part del que comproven aquests serveis: l
 
 Totes les entrades porten la mateixa data fixa, de manera que el mateix article dona els mateixos bytes.
 
-`crossrefDeposit(article, options)` escriu el dipòsit a Crossref (esquema 5.3.1) del DOI de l'article: la revista, el número i l'article amb els seus títols, els autors amb ORCID iD i les filiacions amb identificador ROR, el resum com a `jats:abstract`, les dates, les pàgines, el finançament (`fr:program`), la llicència (`ai:program`), el DOI amb la seva pàgina de destinació i les referències. Necessita el nom i l'adreça electrònica de qui fa el dipòsit, el registrant i l'adreça de la pàgina de destinació (`resourceUrl`). Postext no diposita res: puja tu mateix el fitxer a Crossref, pel seu formulari web de dipòsit o per la seva API de dipòsit, amb les teves pròpies credencials.
+`crossrefDeposit(article, options)` escriu el dipòsit a Crossref (esquema 5.3.1) del DOI de l'article: la revista, el número i l'article amb els seus títols, els autors amb ORCID iD i les filiacions amb identificador ROR, el resum com a `jats:abstract`, les dates, les pàgines, el finançament (`fr:program`), la llicència (`ai:program`), el DOI amb la seva pàgina de destinació i les referències. Necessita el nom i l'adreça electrònica de qui fa el dipòsit, el registrant i l'adreça de la pàgina de destinació (`resourceUrl`).
+
+*Des de postext 1.134*, un sol dipòsit pot portar un número sencer: passa a `crossrefDeposit` una llista de `{ article, resourceUrl, references?, abstract? }` i les opcions que comparteixen els articles (qui fa el dipòsit, registrant, `batchId`, `timestamp`). El fitxer conté un `journal_issue`, datat pel primer dels seus articles que es publica, i un `journal_article` per a cada article, en l'ordre donat. Tots els articles han d'indicar la mateixa revista, el mateix volum i el mateix número; si un n'indica uns altres, es llança un error.
+
+```ts
+const issue = crossrefDeposit(results.map((r, i) => ({
+  article: r.article,
+  resourceUrl: `https://journal.example.org/article/view/${ids[i]}`,
+  references: r.references,
+  abstract: r.abstract,
+})), {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  batchId: 'jmfe-12-3',
+});
+```
+
+Postext no diposita res: puja tu mateix el fitxer a Crossref, pel seu formulari web de dipòsit o per la seva API de dipòsit, amb les teves pròpies credencials.
 
 ## Des del codi
 

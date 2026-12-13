@@ -1,0 +1,63 @@
+---
+title: "One variable font, five styles from its axes"
+summary: "A magazine feature set in Roboto Flex alone: fontVariations names four styles at chosen axes, and the PDF embeds a static instance of each."
+plain: "A magazine article on how type was once cut differently for each size. Every style on the page, from the narrow headline to the small text, comes from one font file that can be made wider, narrower or bolder."
+description: "A magazine feature in one variable font: fontVariations sets Roboto Flex's width, weight and grade per style, and the PDF embeds static instances."
+question: "How do I set several styles from one variable font, at widths and weights I choose, and keep them in the PDF?"
+aliases: ["variable font", "fontVariations", "font-variation-settings", "wght", "wdth", "opsz", "optical size", "named instance", "GRAD", "Roboto Flex", "condensed headline", "static instance"]
+---
+
+## What you'll build
+
+A two-page feature from a type magazine, on a 200 × 260 mm page in two columns: a kicker, a headline set narrow and black across the width, a wide light standfirst, the article in 9 pt with a pull quote in italic. Every letter on the pages is Roboto Flex, from one variable file Fontsource serves. Four entries of `fontVariations` name the styles that are not the font's default: the headline at width 25 and weight 1000, the standfirst at width 151 and weight 300, the quote from the font's Italic instance made a little wider, and the kicker and headings condensed and darkened with the grade axis. The text sets no axis at all, and its optical size follows its size.
+
+## Method
+
+### 1 · Name each style a point of the design space
+
+The code of this step is the short answer above. Each entry of `fontVariations` ([variable fonts](/en/docs/configuration-fonts-colors-viewers#variable-fonts)) gives a name to the variable family at chosen axis values; the styles then use that name in `fontFamily` as if it were a family of its own. The axes the entry leaves out keep the font's default, with two exceptions: weight follows the text's weight, so a bold run in the quote is weight 700 of the same instance, and optical size follows the text's size, in CSS pixels as browsers count it. An instance name such as `'Italic'` brings every axis the font's `fvar` table gives it but those two, and `axes` win over it.
+
+### 2 · The text sets no axis
+
+<Excerpt region="page" />
+
+`bodyText` names the variable family itself, `'Roboto Flex'`. Its 9 pt are 12 CSS pixels, so the layout measures and the PDF prints it at `opsz` 12, from the text end of the axis, with open counters and loose spacing. The headline at 96 pt takes `opsz` 128 from the same file, and the standfirst at 13 pt takes 17.33. Nobody wrote those numbers: they come from the sizes.
+
+### 3 · Styles, openers and running heads use the names
+
+<Excerpt region="styles" />
+
+The opener's kicker and title, the two paragraph styles, the headings and the running head name `'Flex Kicker'`, `'Flex Headline'`, `'Flex Standfirst'` and `'Flex Quote'`. A design text takes a variation family like any family. The headings set `fontWeight: 700` over `'Flex Kicker'`, which leaves `wght` free: they are width 50, grade 150 and weight 700. The kicker in the opener uses the same family at weight 700 in capitals.
+
+<PageShot page={1} crop="0,0,1,0.42" caption="The opener: the headline at width 25 and weight 1000, the standfirst at width 151 and weight 300, all from one file." />
+
+### 4 · One file for the screen and the PDF
+
+<Excerpt region="fonts" />
+
+Fontsource's `@fontsource-variable/roboto-flex` package has a file named `full` that holds all thirteen axes. The pen's `resolve` answers every face with it, and `pdfFonts` hands its TrueType to `renderToPdf`. On screen each style is the same file registered under the style's name with `font-variation-settings`; in the PDF postext-pdf cuts a static instance for each style, weight and size with HarfBuzz, so any PDF reader draws it and the line breaks are the ones the layout measured.
+
+## Variations
+
+### A named instance alone
+
+A style can take an instance with no axes of its own. The font's names are those of its `fvar` table, as a font menu lists them.
+
+```diff
+-  { name: 'Flex Quote', family: FLEX, instance: 'Italic', axes: { wdth: 112 } },
++  { name: 'Flex Quote', family: FLEX, instance: 'Italic' },
+```
+
+### Pin the optical size
+
+A caption that should look like the text, whatever its size, sets `opsz` itself.
+
+```diff
++  { name: 'Flex Caption', family: FLEX, axes: { opsz: 12 } },
+```
+
+## Pitfalls
+
+- The static cuts of a family (`@fontsource/roboto-flex`) have no axes: a variation family set from them is drawn at the cut's own shape, and the PDF warns `variableFontDefaultInstance` if the file given is variable but the instancer cannot load.
+- An axis value outside its range is held to the range. Roboto Flex's width runs from 25 to 151, so `wdth: 10` sets 25.
+- A grade (`GRAD`) changes the darkness of the strokes but not the widths of the letters, so it never moves a line break; a weight does.

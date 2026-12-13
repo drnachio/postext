@@ -1,0 +1,150 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 251,
+  "status": "draft",
+  "chapter": "type",
+  "order": 540,
+  "level": 2,
+  "genres": [
+    "manual"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "southeast-asian-text"
+    ],
+    "also": [
+      "body-typography",
+      "paragraph-indents",
+      "opener-design",
+      "heading-styles",
+      "heading-attributes",
+      "design-elements",
+      "running-heads",
+      "page-role-filters",
+      "mirrored-margins",
+      "page-background",
+      "paragraph-styles",
+      "frontmatter",
+      "color-palette",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q283"
+  ],
+  "gotchas": [],
+  "explainsWarnings": [],
+  "related": [
+    "quotes-by-passage-language",
+    "polish-novel-chapter",
+    "chinese-novel-horizontal",
+    "cyrillic-specimen-twelve-languages"
+  ],
+  "engine": {
+    "postext": "1.134.0",
+    "postextPdf": "1.134.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": [
+      4,
+      5
+    ],
+    "card": "spread",
+    "pages": "all"
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "The preamble and Articles 1 to 14 of the Universal Declaration of Human Rights in Thai, and Article 1 in Lao, Khmer and Burmese, from the plain texts of the UDHR in Unicode project, with five misprints of the Thai file corrected and the spaces that split one phrase taken out",
+          "es": "El preámbulo y los artículos 1 a 14 de la Declaración Universal de Derechos Humanos en tailandés, y el artículo 1 en lao, jemer y birmano, de los textos del proyecto UDHR in Unicode, con cinco erratas del fichero tailandés corregidas y quitados los espacios que partían una expresión"
+        },
+        "who": "United Nations",
+        "source": "https://github.com/eric-muller/udhr",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "The note on the text and the colophon",
+          "es": "La nota sobre el texto y el colofón"
+        },
+        "who": "Postext Cookbook",
+        "license": "original"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Noto Serif Thai",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Noto Sans Thai",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Noto Serif Lao",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Noto Serif Khmer",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Noto Sans Myanmar",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "MIT"
+  },
+  "created": "2026-12-13",
+  "updated": "2026-12-13",
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 80,
+      "shade": "#fcfbf7"
+    },
+    "binding": {
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#2b3a67"
+    },
+    "surface": {
+      "type": "linen"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
+  }
+}

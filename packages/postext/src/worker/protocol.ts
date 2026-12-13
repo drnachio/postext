@@ -40,6 +40,10 @@ export interface FontPayload {
    *  `fontFeatureSettings`): `family` is the feature family, the file its
    *  base family's. */
   featureSettings?: string;
+  /** The `variationSettings` descriptor of a variation family's face
+   *  (#2015, `familyVariationSettings`): `family` is the variation family,
+   *  the file its base family's variable font. */
+  variationSettings?: string;
   /** Transferred to the worker. Becomes detached on the sender side. */
   buffer: ArrayBuffer;
 }

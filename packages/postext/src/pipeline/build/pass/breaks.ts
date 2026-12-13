@@ -15,6 +15,7 @@ import type { BandCapZone } from '../../columns/bandCaps.js';
 import type { PassState, PassLate } from './state.js';
 import { passTape } from '../passTape.js';
 import { stampDesignSources } from '../../callouts/designSources.js';
+import { firstPageNumber } from '../../../article/placeholders.js';
 
 /** What createBreaks takes from the pass. */
 export interface BreaksDeps {
@@ -196,7 +197,7 @@ export function createBreaks(deps: BreaksDeps) {
     {
       startPageIndex: 0,
       format: continuation?.pageNumbering?.format ?? resolved.page.pageNumbering.format,
-      startAt: continuation?.pageNumbering?.startAt ?? resolved.page.pageNumbering.startAt,
+      startAt: continuation?.pageNumbering?.startAt ?? firstPageNumber(resolved.page.pageNumbering, doc.metadata),
     },
   ];
   state.pendingNumberingChange = null;

@@ -59,6 +59,8 @@ const document = buildDocument(content, {
 - [文档语言](/zh/docs/configuration-language#文档语言)：顶层的`locale`决定断词回退语言、内置资源名称、表格与跨页标注框接续处印出的提示文字、无障碍PDF的语言标签，并据此推导[数字](/zh/docs/configuration-language#文档数字)（`numerals`）与[文本方向](/zh/docs/configuration-language#文本方向)（`direction`）；另请参阅Postext支持的[语言与文字](/zh/docs/configuration-language#语言与文字)。从右到左书籍的排印规范见[阿拉伯文排版](/zh/docs/arabic-layout)，俄语及其他西里尔文语言见[西里尔文排版](/zh/docs/cyrillic-layout)。
 - [语言与文字](/zh/docs/configuration-language#语言与文字)：总览Postext支持的各类文字体系及对应的专题指南。
 - [韩文](/zh/docs/configuration-language#韩文)：韩文逐词排版，只在词间空格处断行（keep-all），闭合标点不居行首，两端对齐在词间空格中调整。
+- [印度系文字](/zh/docs/configuration-language#印度系文字)：天城文等印度系文字在排版与 PDF 中由 HarfBuzz 成形，复制回来仍是原文，只在音节之间断开。
+- [泰文、老挝文、高棉文和缅甸文](/zh/docs/configuration-language#泰文老挝文高棉文和缅甸文)：泰文、老挝文、高棉文与缅甸文词间不留空格：按词典在词与词之间断行，PDF 复制回来仍是原文。
 - [阿拉伯文](/zh/docs/configuration-language#阿拉伯文)：阿拉伯文的连写字形、kashida延展、元音符号与数字处理。
 
 **[标题](/zh/docs/configuration-headings)**
@@ -129,6 +131,8 @@ const document = buildDocument(content, {
 - [单位与颜色](/zh/docs/configuration-fonts-colors-viewers#单位与颜色) + [调色板](/zh/docs/configuration-fonts-colors-viewers#调色板)：`Dimension`、`ColorValue`与全书命名颜色。
 - [自定义字体](/zh/docs/configuration-fonts-colors-viewers#自定义字体)：在Google Fonts之外注册用户自行上传的字体族。
 - [数字样式](/zh/docs/configuration-fonts-colors-viewers#数字样式)：`figureStyle`借助字体的OpenType特性，按文本样式选用旧式数字、等高数字、等宽数字或比例数字。
+- [可变字体](/zh/docs/configuration-fonts-colors-viewers#可变字体)：`fontVariations`为可变字体在选定轴值上命名样式，PDF中嵌入静态实例。
+- [彩色字体](/zh/docs/configuration-fonts-colors-viewers#彩色字体)：COLRv0、COLRv1和SVG-in-OpenType字形（包括表情符号）在PDF中以矢量输出。
 - [HTML阅读器](/zh/docs/configuration-fonts-colors-viewers#html阅读器)：HTML输出端的目标栏宽与断行参数。
 - [Canvas查看器](/zh/docs/configuration-fonts-colors-viewers#canvas查看器)：`canvasViewer`调整沙盒Canvas标签页中并排跨页之间及上下两排之间的留白距离。
 - [PDF生成（配置）](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)：PDF输出端的书签大纲、无障碍带标签输出与强制色彩空间。

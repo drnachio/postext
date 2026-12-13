@@ -5,6 +5,7 @@ import { endsInsideGeminate } from '../../measure/geminate.js';
 import { isBreakingSpace, NO_BREAK_SPACES } from '../../measure/spaces.js';
 import { hasJoiningScript } from '../../writing/bidi.js';
 import { RichMeasurer, type RichLine } from './measure.js';
+import { hasWordListScript, wordListBreaks } from '../../measure/wordLists/index.js';
 
 const SOFT_HYPHEN = '­';
 
@@ -113,11 +114,14 @@ export function wrapRich(
   };
   // A space inside a run the author oriented is not a place to break.
   const breakingSpace = (k: number): boolean => isSpace(text[k]) && !m.insideOriented(k);
+  // Thai, Lao, Khmer and Myanmar words part where their word lists say (#2015).
+  const para = text.slice(start, end);
+  const pieces = hasWordListScript(para) ? new Set(wordListBreaks(para).map((at) => at + start)) : undefined;
   let i = start;
   while (i < end) {
     let j = i + 1;
     const space = breakingSpace(i);
-    while (j < end && breakingSpace(j) === space) j++;
+    while (j < end && breakingSpace(j) === space && !(pieces?.has(j) && !space)) j++;
     if (space) {
       // A space never breaks a line by itself: the next word decides.
       if (lineStart >= 0 || out.length === 0) {

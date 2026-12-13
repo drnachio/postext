@@ -160,6 +160,12 @@ export const metadata = {
       <td>Com <code>false</code>, suprime o recuo de primeira linha no parágrafo imediatamente posterior a um título — uma convenção clássica da edição de livros e revistas científicas. O mesmo ocorre logo após um separador <a href="/pt/docs/document-format-directives#space"><code>:::space</code></a>. Caixas posicionadas fora do fluxo entre o título e o parágrafo (na coluna lateral com <code>span: 'side'</code>, flutuantes no topo/pé ou fixas) e figuras flutuantes não interrompem essa relação, mantendo o parágrafo sem recuo; já um boxe inserido no fluxo (<code>placement: 'here'</code>) conta como bloco próprio e devolve o recuo ao parágrafo seguinte. Sem efeito quando <code>hangingIndent</code> está ativo.</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>como <code>indentAfterHeading</code></td>
+      <td>Com <code>false</code>, compõe sem recuo o primeiro parágrafo de um boxe (<code>:::callout</code>), como após um título, seja o que for que venha antes do boxe. Sem valor definido, segue <code>indentAfterHeading</code>: um livro que compõe sem recuo seus primeiros parágrafos faz o mesmo com o início dos boxes, e um que recua todos os parágrafos também os recua. Com <code>true</code>, recua-o a menos que um título venha logo antes do boxe. O <code>body.firstLineIndent</code> do estilo do boxe é o recuo dos demais parágrafos. Livros salvos antes do postext 1.134 com <code>indentAfterHeading: false</code> são lidos com <code>true</code>, como foram diagramados. Desde o postext 1.134.</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

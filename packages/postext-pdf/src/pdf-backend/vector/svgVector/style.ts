@@ -69,7 +69,7 @@ const NAMED_COLORS: Record<string, string> = {
 /** A parsed paint: a colour, `none`, or `currentColor` (resolved later). */
 export type Paint = VectorPaint | 'none' | 'currentColor';
 
-function parsePaint(value: string): Paint {
+export function parsePaint(value: string): Paint {
   // A colour followed by an ICC colour (SVG 1.1 `<paint>`): `#e4002b
   // icc-named-color(profile, "PANTONE 185 C")` names a spot ink; `#e4002b
   // icc-color(profile, 0, 1, 0.8, 0)` is a process colour, read as the

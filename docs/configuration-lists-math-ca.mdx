@@ -669,4 +669,6 @@ Al navegador, les regles de cada idioma es llegeixen del CDN de esm.sh, tant a l
 
 Els avisos de contingut assenyalen les fórmules que un lector no rebrà senceres, un cop per cada TeX: `macroUnknown` (una ordre que no coneixen ni MathJax ni `math.macros`, impresa en vermell), `mathmlUnsupported` (MathML fora de MathML Core, com `\enclose`, que alguns sistemes de lectura ometen) i `speechUnavailable` (text alternatiu parlat demanat en un idioma que el motor no llegeix).
 
+Al Sandbox, la pestanya **Lectura de fórmules** del grup Tipografia del tauler Disseny (des de postext 1.134) mostra el que rep un lector de la fórmula seleccionada en una pàgina o de la que envolta el cursor de l'editor: el seu MathML, el text alternatiu amb què l'anomenen les sortides HTML i EPUB (`math.altText`), la seva lectura en veu en la llengua i l'estil de `math.speech`, amb un botó **Reprodueix** que la diu amb la síntesi de veu del navegador, i les seves cel·les braille, en Nemeth o com a TeX en el codi del text, segons demani `braille.mathCode`. A sota enumera les fórmules del llibre amb avisos `math`: una fila llegeix aquella fórmula a la pestanya i el seu botó la mostra al text.
+
 Per conèixer la sintaxi de les fórmules al text (`$...$`, `$$...$$` i com escapar un signe de dòlar literal), consulta [Format del document](/ca/docs/document-format-inline#fórmules-matemàtiques).

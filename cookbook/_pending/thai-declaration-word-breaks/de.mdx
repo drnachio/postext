@@ -1,0 +1,85 @@
+---
+title: "Ein Thai-Text, zwischen Wörtern umbrochen"
+summary: "Die AEMR auf Thai im A5-Format: Zeilen, die zwischen Wörtern enden, obwohl Thai dort kein Leerzeichen setzt, und ein PDF, das sich als Thai kopieren lässt."
+plain: "Ein kleines Buch auf Thai, einer Sprache, die ihre Wörter ohne Leerzeichen hintereinander schreibt: Jede Zeile endet nach einem ganzen Wort, und der Text des PDF lässt sich kopieren und durchsuchen."
+description: "Die AEMR auf Thai mit Postext: locale 'th', Zeilen nach den Wortlisten von ICU umbrochen, HarfBuzz im PDF, Artikel 1 auf Lao, Khmer und Birmanisch."
+question: "Wie setze ich ein Thai-Buch ohne Leerzeichen zwischen Wörtern so, dass die Zeilen zwischen Wörtern umbrechen?"
+aliases: ["Thai", "ภาษาไทย", "Lao", "Khmer", "Birmanisch", "Myanmar", "Umbruch zwischen Wörtern", "Zeilenumbruch per Wörterbuch", "ICU-Wortlisten", "Allgemeine Erklärung der Menschenrechte", "HarfBuzz", "ActualText", "locale th"]
+---
+
+## Was Sie setzen
+
+Die Präambel und die ersten vierzehn Artikel der Allgemeinen Erklärung der Menschenrechte auf Thai, auf einer A5-Seite von 148 × 210 mm: Noto Serif Thai in 11,5 auf 21 pt, 24 Zeilen zu 106 mm. Thai schreibt seine Wörter zusammen und lässt nur zwischen Satzgliedern und Sätzen ein Leerzeichen; trotzdem endet hier jede Zeile nach einem ganzen Wort, und kein Tonzeichen und kein Vokalzeichen wird je von seinem Buchstaben getrennt. Kopieren Sie eine Zeile aus dem PDF, erhalten Sie das Thai so, wie es getippt wurde. Vorn stehen eine Titelseite und eine Anmerkung zum Text auf Englisch; die letzte Seite setzt Artikel 1 auf Lao, Khmer und Birmanisch, drei benachbarte Schriften, die auf dieselbe Weise umbrechen.
+
+## Zubereitung
+
+### 1 · Die Sprache nennen
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. Seit postext 1.134 bricht ein Abschnitt auf Thai, Lao, Khmer oder Birmanisch zwischen den Wörtern der ICU-Wortlisten um, der Wörterbücher, die auch der Segmentierer von Chrome liest. `buildDocumentWithFonts` lädt die Thai-Liste, etwa 100 KB, sobald ein Text sie zum ersten Mal braucht; außerhalb dieser Funktion rufen Sie `loadContentWordLists({ markdown })` vor `buildDocument` auf. `locale: 'th'` schaltet die Silbentrennung ab, denn Thai trennt keine Wörter, und benennt Abbildungen und Tabellen auf Thai (*ภาพที่*, *ตารางที่*). Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
+
+### 2 · Die Thai-Datei jeder Schrift laden
+
+<Excerpt region="fonts" />
+
+Fontsource liefert Noto Serif Thai in drei Dateien je Schnitt: `latin`, `latin-ext` und `thai`. Der Schriftblock des Kits lädt `latin`; die Thai-Buchstaben liegen in der dritten Datei, die der Resolver für den Bildschirm und der Provider für das PDF hinzufügt. Lao-, Khmer- und Myanmar-Schriften haben ihre Buchstaben in Dateien, die nach ihrer Schrift benannt sind, daher deckt eine Tabelle alle vier ab.
+
+### 3 · Eine A5-Seite mit hoher Zeile nehmen
+
+<Excerpt region="page" />
+
+21 pt Zeilenabstand für 11,5 pt Schrift: Thai stapelt ein Tonzeichen auf ein Vokalzeichen über dem Buchstaben, und manche Vokale hängen darunter, daher brauchen die Zeilen mehr Raum als ein lateinischer Text in derselben Größe.
+
+### 4 · Die Kolumnentitel setzen
+
+<Excerpt region="heads" />
+
+Der Autor steht über den linken Seiten, der Titel über den rechten, in Noto Sans Thai, der Form ohne Schlaufen, die thailändische Schilder und Überschriften verwenden. `pages: 'body'` lässt die Eröffnungsseite frei, die eine Fußpagina bekommt.
+
+### 5 · Den Text eröffnen und die Artikel nummerieren
+
+<Excerpt region="opener" />
+
+`# ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน {style="opener"}` eröffnet auf einer rechten Seite mit abgesenktem Titel. `## ข้อ 1 {style="article"}` setzt die Nummer jedes Artikels auf eine eigene Zeile; eine Überschrift schließt nie eine Seite ohne die erste Zeile ihres Textes.
+
+### 6 · Artikel 1 in drei benachbarten Schriften setzen
+
+<Excerpt region="neighbours" />
+
+Lao, Khmer und Birmanisch brechen nach Listen derselben Art um. Jeder Absatz nennt seine Schrift über ein Absatzformat, und `lang` an seinem Container kennzeichnet seine Sprache. Khmer schreibt gestapelte Konsonanten unter die Zeile und Birmanisch hohe Medialzeichen, daher sind ihre Zeilen höher als die thailändischen.
+
+### 7 · Titelseite und Anmerkung drucken
+
+<Excerpt region="front" />
+
+Die Anmerkung steht auf Englisch: `lang=en` an ihrem Container hält sie vom Thai getrennt.
+
+## Varianten
+
+### Den Text im Blocksatz setzen
+
+Eine thailändische Zeile im Blocksatz kann nur die Leerzeichen zwischen Satzgliedern dehnen, und eine Zeile mit einem oder keinem Leerzeichen wird mit einer `raggedLine`-Warnung im Flattersatz gesetzt. Wo die Zeilen genug Satzglieder enthalten, setzen Sie sie im Blocksatz:
+
+```diff
+-  textAlign: 'left', firstLineIndent: em(2), indentAfterHeading: false,
++  textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: false,
++  maxWordSpacing: 3, // die wenigen Leerzeichen nehmen den Ausgleich auf
+```
+
+### Ein Buch auf Khmer setzen
+
+Ändern Sie das Locale und die Schriften; die Khmer-Liste, 360 KB, wird anstelle der Thai-Liste geladen:
+
+```diff
+-const LOCALE = 'th';
++const LOCALE = 'km'; // Khmer-Bezeichnungen, keine Silbentrennung
+-const [SERIF, SANS] = ['Noto Serif Thai', 'Noto Sans Thai'];
++const [SERIF, SANS] = ['Noto Serif Khmer', 'Noto Sans Khmer'];
+```
+
+Geben Sie den Zeilen auch mehr Raum: 24 pt für 11,5 pt Schrift, wie beim Khmer-Absatz auf der letzten Seite.
+
+## Häufige Fehler
+
+- Ohne ihre `thai`-Datei hat eine Schrift keine Thai-Buchstaben: Der Bildschirm setzt sie in einer Systemschrift, und das PDF hat keine Glyphen für sie. Laden Sie die Datei für jeden Schnitt, den die Seiten verwenden.
+- Ein im Text getipptes Leerzeichen ohne Breite ist ebenfalls eine Umbruchstelle: Entfernen Sie die, die eine alte Datei dort mitbringt, wo ein Wort ganz bleiben soll.
+- Ein Wort, das nicht in der Liste steht (ein Name, ein Lehnwort), bleibt zwischen den gelisteten Wörtern um es herum ganz, daher kann ein langes Wort eine kurze Zeile hinterlassen.

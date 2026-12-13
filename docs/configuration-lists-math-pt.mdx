@@ -670,4 +670,6 @@ No navegador, as regras de cada idioma são lidas do CDN esm.sh, tanto na págin
 
 Os avisos de conteúdo apontam as fórmulas que o leitor não receberá por inteiro, uma vez por TeX: `macroUnknown` (um comando que nem o MathJax nem `math.macros` conhecem, impresso em vermelho), `mathmlUnsupported` (MathML fora do MathML Core, como `\enclose`, que alguns sistemas de leitura ignoram) e `speechUnavailable` (texto alternativo falado pedido num idioma que o motor não fala).
 
+No Sandbox, a aba **Leitura de fórmulas** do grupo Tipografia do painel Design (desde o postext 1.134) mostra o que um leitor recebe da fórmula selecionada numa página ou da que envolve o cursor do editor: o seu MathML, o texto alternativo com que as saídas HTML e EPUB a nomeiam (`math.altText`), a sua leitura em voz no idioma e no estilo de `math.speech`, com um botão **Reproduzir** que a diz pela síntese de fala do navegador, e as suas celas braille, em Nemeth ou como TeX no código do texto, conforme pede `braille.mathCode`. Abaixo lista as fórmulas do livro com avisos `math`: uma linha lê essa fórmula na aba e o seu botão a mostra no texto.
+
 Para a sintaxe das fórmulas no Markdown (`$...$`, `$$...$$`, escape de cifrões literais), consulte [Formato do documento](/pt/docs/document-format-inline#fórmulas-matemáticas).

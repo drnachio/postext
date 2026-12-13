@@ -100,6 +100,10 @@ article:
   </tbody>
 </table>
 
+### Номера страниц
+
+*Начиная с postext 1.134* страницы статьи нумеруются с её `fpage`: заметка, которая открывается на странице 41 своего выпуска, печатает 41 на первой странице, хотя в `page.pageNumbering` ничего не задано. `startAt`, отличный от 1, по-прежнему имеет приоритет, а `page.pageNumbering.fromArticle: false` нумерует с `startAt`, что бы ни указывал front matter (см. [Нумерация](/ru/docs/configuration-page-layout#нумерация)). Учитывается только целое число: `fpage` вида `e12` нумерацию не меняет. В книге главы после первой продолжают нумерацию со страницы перед ними.
+
 Роли CRediT — это четырнадцать ролей [Contributor Roles Taxonomy](https://credit.niso.org), записанные в kebab case: `conceptualization`, `data-curation`, `formal-analysis`, `funding-acquisition`, `investigation`, `methodology`, `project-administration`, `resources`, `software`, `supervision`, `validation`, `visualization`, `writing-original-draft` и `writing-review-editing`. Пробелы, подчёркивания и прописные буквы допускаются (`Writing – review & editing` читается как `writing-review-editing`).
 
 ### Проверки и предупреждение
@@ -140,13 +144,23 @@ article:
     <tr><td><code>&#123;doi&#125;</code>, <code>&#123;doiUrl&#125;</code></td><td>DOI и его адрес <code>https://doi.org/</code>.</td></tr>
     <tr><td><code>&#123;journal&#125;</code>, <code>&#123;journalAbbrev&#125;</code></td><td>Название журнала и его сокращение (название, если сокращения нет).</td></tr>
     <tr><td><code>&#123;volume&#125;</code>, <code>&#123;issue&#125;</code>, <code>&#123;pages&#125;</code></td><td>Том, выпуск и диапазон страниц (<em>181–190</em>) или номер статьи.</td></tr>
-    <tr><td><code>&#123;citation&#125;</code></td><td>Строку цитирования: <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>Строку цитирования: <em>J Mediterr Field Ecol 12(3): 181–190</em>. Статья, у которой <code>lpage</code> совпадает с <code>fpage</code>, печатает одну страницу (<em>41</em>, а не <em>41–41</em>), как и <code>&#123;pages&#125;</code> (начиная с postext 1.134).</td></tr>
     <tr><td><code>&#123;received&#125;</code>, <code>&#123;accepted&#125;</code>, <code>&#123;published&#125;</code></td><td>Даты на языке документа, как <code>&#123;publishDate&#125;</code>.</td></tr>
     <tr><td><code>&#123;license&#125;</code></td><td>Текст лицензии, иначе её идентификатор, иначе её адрес.</td></tr>
     <tr><td><code>&#123;keywords&#125;</code></td><td>Ключевые слова через запятую.</td></tr>
     <tr><td><code>&#123;articleType&#125;</code></td><td>Тип статьи в том виде, как он записан (<code>research-article</code>).</td></tr>
   </tbody>
 </table>
+
+*Начиная с postext 1.134* ещё три подстановки печатают `translations` статьи, по одному языку: `{translatedTitle.pt}` печатает португальское заглавие, `{translatedAbstract.pt}` — его аннотацию, а `{translatedKeywords.pt}` — его ключевые слова через запятую. Язык пишется так же, как во front matter, без учёта регистра, и `pt` читает также `pt-BR`, если он единственный. Перевод, которого в статье нет, ничего не печатает и считается недостающими метаданными. Двуязычная начальная полоса печатает под заглавием заглавие на другом языке, без атрибута в строке заголовка:
+
+```json
+{
+  "kind": "text", "id": "trans", "content": "{translatedTitle.pt}", "italic": true, "overflow": "wrap",
+  "fontSize": { "value": 12.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
 
 Номера аффилиаций — надстрочные цифры Unicode, которые есть в большинстве текстовых шрифтов; шрифт без них берёт их из символьного шрифта документа. В этом примере H1 статьи открывается полосой с журнальной строкой, заглавием, авторами, их аффилиациями и датами:
 
@@ -255,6 +269,8 @@ JATS (Journal Article Tag Suite, ANSI/NISO Z39.96) — это XML, в котор
 
 `journal-meta` получает идентификаторы журнала, название, сокращение, ISSN и издателя. `article-meta` получает DOI и идентификатор издателя, рубрики, заглавие и его переводы, авторов в виде `contrib` с `contrib-id contrib-id-type="orcid"`, их роли CRediT в виде `role vocab="credit"` с адресом термина, адрес почты автора для переписки и отметку о равном вкладе, аффилиации в виде `aff` с `institution-wrap` и идентификатором ROR, даты в виде `pub-date` и `history`, том, выпуск и страницы или `elocation-id`, `permissions` с авторским правом и лицензией, аннотации, ключевые слова и `funding-group` с каждым грантом и его получателями.
 
+Страна, записанная названием, читается по-английски и, *начиная с postext 1.134*, также на языке статьи, так что `Brasil` в португальской или испанской статье получает код `BR`. С профилем `scielo` строка аффилиации в напечатанном виде (`institution content-type="original"`) называет страну на языке статьи, если front matter даёт только её код.
+
 ### Формулы
 
 С `mathml+tex` каждая формула записывается как `inline-formula` или `disp-formula`, содержащая `<alternatives>`: MathML (`mml:math` с идентификатором) и исходник TeX (`tex-math`) — именно этого требует PubMed Central. Нумерованная выключная формула сохраняет `label`, а `\eqref` становится ссылкой `xref` на неё. `mathml` записывает только MathML, `tex` — только TeX. MathML создаёт математический движок; если он не запускается, формулы записываются только в TeX и генератор выдаёт предупреждение `mathUnavailable`, а формула, которую он не может прочитать, остаётся в TeX с предупреждением `mathTexOnly`.
@@ -308,7 +324,24 @@ JATS (Journal Article Tag Suite, ANSI/NISO Z39.96) — это XML, в котор
 
 У каждой записи одна и та же фиксированная дата, поэтому одна и та же статья даёт одни и те же байты.
 
-`crossrefDeposit(article, options)` записывает файл депонирования Crossref (схема 5.3.1) для DOI статьи: журнал, выпуск и статью с её заглавиями, авторов с ORCID iD и аффилиациями с идентификаторами ROR, аннотацию в виде `jats:abstract`, даты, страницы, финансирование (`fr:program`), лицензию (`ai:program`), DOI с его целевой страницей и список литературы. Нужны имя и адрес почты депонента, регистрант и адрес целевой страницы (`resourceUrl`). Postext ничего не депонирует: загрузите файл в Crossref сами, через его веб-форму депонирования или API, со своими учётными данными.
+`crossrefDeposit(article, options)` записывает файл депонирования Crossref (схема 5.3.1) для DOI статьи: журнал, выпуск и статью с её заглавиями, авторов с ORCID iD и аффилиациями с идентификаторами ROR, аннотацию в виде `jats:abstract`, даты, страницы, финансирование (`fr:program`), лицензию (`ai:program`), DOI с его целевой страницей и список литературы. Нужны имя и адрес почты депонента, регистрант и адрес целевой страницы (`resourceUrl`).
+
+*Начиная с postext 1.134* один файл депонирования может охватывать целый выпуск: передайте `crossrefDeposit` список `{ article, resourceUrl, references?, abstract? }` и общие для статей параметры (депонент, регистрант, `batchId`, `timestamp`). Файл содержит один `journal_issue`, датированный по первой вышедшей из его статей, и по одному `journal_article` на каждую статью в заданном порядке. Каждая статья должна указывать журнал, том и выпуск этого файла; статья с другими данными вызывает исключение.
+
+```ts
+const issue = crossrefDeposit(results.map((r, i) => ({
+  article: r.article,
+  resourceUrl: `https://journal.example.org/article/view/${ids[i]}`,
+  references: r.references,
+  abstract: r.abstract,
+})), {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  batchId: 'jmfe-12-3',
+});
+```
+
+Postext ничего не депонирует: загрузите файл в Crossref сами, через его веб-форму депонирования или API, со своими учётными данными.
 
 ## Из кода
 

@@ -59,6 +59,8 @@ Die Konfigurationsreferenz gliedert sich in zwanzig thematische Seiten. Jeder Ei
 - [Dokumentsprache](/de/docs/configuration-language#dokumentsprache) – die übergeordnete Einstellung `locale`: Sie legt die Rückfallsprache für die Silbentrennung, eingebaute Ressourcentypen, Fortsetzungstexte geteilter Tabellen und Kästen sowie die Sprachkennzeichnung im barrierefreien PDF fest; daraus ergeben sich auch [Ziffern](/de/docs/configuration-language#ziffern-des-dokuments) (`numerals`), [Schreibrichtung](/de/docs/configuration-language#schreibrichtung) (`direction`) und die von Postext unterstützten [Sprachen und Schriftsysteme](/de/docs/configuration-language#sprachen-und-schriftsysteme). Eigene Leitfäden widmen sich dem [Arabischen Satz](/de/docs/arabic-layout) und dem [Kyrillischen Satz](/de/docs/cyrillic-layout).
 - [Sprachen und Schriftsysteme](/de/docs/configuration-language#sprachen-und-schriftsysteme) – alle von Postext unterstützten Schriftsysteme samt Verweisen auf die jeweiligen Detailleitfäden.
 - [Koreanischer Text](/de/docs/configuration-language#koreanischer-text) – Koreanisch Wort für Wort gesetzt: Umbrüche nur an Wortzwischenräumen (keep-all), keine schließenden Zeichen am Zeilenanfang, Ausgleich in den Wortzwischenräumen.
+- [Text in indischen Schriften](/de/docs/configuration-language#text-in-indischen-schriften) – Devanagari und die anderen indischen Schriften, mit HarfBuzz im Layout und im PDF geformt, als Text kopierbar und nur zwischen Silben getrennt.
+- [Thai, Lao, Khmer und Birmanisch](/de/docs/configuration-language#thai-lao-khmer-und-birmanisch): Thai, Laotisch, Khmer und Birmanisch, die Wörter nicht durch Leerzeichen trennen: Zeilen brechen zwischen Wörterbuchwörtern, und das PDF lässt sich als Text kopieren.
 - [Arabischer Text](/de/docs/configuration-language#arabischer-text) – Zeichenformung, Kaschida-Ausgleich, Vokalzeichen und Ziffern im arabischen Satz.
 
 **[Überschriften](/de/docs/configuration-headings)**
@@ -129,6 +131,8 @@ Die Konfigurationsreferenz gliedert sich in zwanzig thematische Seiten. Jeder Ei
 - [Einheiten und Farben](/de/docs/configuration-fonts-colors-viewers#einheiten-und-farben) + [Farbpalette](/de/docs/configuration-fonts-colors-viewers#farbpalette) – `Dimension`, `ColorValue` und benannte Palettenfarben.
 - [Eigene Schriften](/de/docs/configuration-fonts-colors-viewers#eigene-schriften) – hochgeladene Schriftfamilien neben Google Fonts registrieren.
 - [Ziffernarten](/de/docs/configuration-fonts-colors-viewers#ziffernarten) – `figureStyle`: Mediäval-, Versal-, Tabellen- oder Proportionalziffern je Textstil über OpenType-Features.
+- [Variable Schriften](/de/docs/configuration-fonts-colors-viewers#variable-schriften) – `fontVariations`: benannte Stile einer variablen Schrift an gewählten Achsen, mit statischen Instanzen im PDF.
+- [Farbschriften](/de/docs/configuration-fonts-colors-viewers#farbschriften) – COLRv0-, COLRv1- und SVG-in-OpenType-Glyphen, Emoji eingeschlossen, im PDF als Vektorgrafik.
 - [HTML-Betrachter](/de/docs/configuration-fonts-colors-viewers#html-betrachter) – Zielspaltenbreite und Zeilenumbruch im HTML-Backend.
 - [Canvas-Ansicht](/de/docs/configuration-fonts-colors-viewers#canvas-ansicht) – `canvasViewer`: Abstände zwischen den beiden Seiten einer Doppelseite und zwischen den Reihen im Canvas der Sandbox.
 - [PDF-Erzeugung (Konfiguration)](/de/docs/configuration-fonts-colors-viewers#pdf-erzeugung-konfiguration) – PDF-Lesezeichen, barrierefreie getaggte Ausgabe und Farbraumvorgaben für das PDF-Backend.

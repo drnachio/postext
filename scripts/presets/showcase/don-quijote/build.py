@@ -453,7 +453,7 @@ def body_text(lang: str) -> dict:
         "lineHeight": pt(14),
         "textAlign": "justify",
         "firstLineIndent": mm(5),
-        "indentAfterHeading": False,
+        "indentAfterHeading": False, "indentFirstInBox": True,
         "paragraphSpacing": False,
         "color": col("ink"),
         "boldColor": col("ink"),

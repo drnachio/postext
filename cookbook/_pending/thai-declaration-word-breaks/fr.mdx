@@ -1,0 +1,85 @@
+---
+title: "Un texte thaï coupé entre les mots"
+summary: "La DUDH en thaï sur une page A5 : des lignes qui finissent entre deux mots, alors que le thaï n’y met pas d’espace, et un PDF qui se copie en thaï."
+plain: "Un petit livre en thaï, une langue qui écrit ses mots à la suite, sans espace : chaque ligne finit après un mot entier, et on peut copier et chercher le texte du PDF."
+description: "La DUDH en thaï avec Postext : locale 'th', lignes coupées selon les listes d’ICU, formes HarfBuzz dans le PDF, l’article 1 en lao, khmer et birman."
+question: "Comment composer un livre en thaï, sans espace entre les mots, avec des lignes coupées entre les mots ?"
+aliases: ["thaï", "ภาษาไทย", "lao", "khmer", "birman", "Myanmar", "coupure entre les mots", "coupure de ligne par dictionnaire", "listes de mots d’ICU", "Déclaration universelle des droits de l’homme", "HarfBuzz", "ActualText", "locale th"]
+---
+
+## Ce que vous allez composer
+
+Le préambule et les quatorze premiers articles de la Déclaration universelle des droits de l’homme en thaï, sur une page A5 de 148 × 210 mm : Noto Serif Thai en 11,5 sur 21 pt, 24 lignes de 106 mm. Le thaï enchaîne ses mots et ne garde une espace qu’entre les propositions et les phrases ; pourtant chaque ligne finit ici après un mot entier, et aucun signe de ton ni signe vocalique n’est jamais séparé de sa lettre. Copiez une ligne du PDF et vous obtenez le thaï tel qu’il a été saisi. Une page de titre et une note sur le texte en anglais viennent d’abord ; la dernière page compose l’article 1 en lao, en khmer et en birman, trois écritures voisines qui se coupent de la même façon.
+
+## Préparation
+
+### 1 · Nommez la langue
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Depuis postext 1.134, un passage en thaï, lao, khmer ou birman se coupe entre les mots des listes d’ICU, les dictionnaires que lit le segmenteur de Chrome lui-même. `buildDocumentWithFonts` charge la liste thaïe, environ 100 Ko, la première fois qu’un texte en a besoin ; en dehors de cette fonction, appelez `loadContentWordLists({ markdown })` avant `buildDocument`. `locale: 'th'` désactive la césure, puisque le thaï ne coupe aucun mot, et nomme en thaï les figures et les tableaux (*ภาพที่*, *ตารางที่*). Voir [Césure et langue](/fr/docs/configuration-language).
+
+### 2 · Chargez le fichier thai de chaque police
+
+<Excerpt region="fonts" />
+
+Fontsource sert Noto Serif Thai en trois fichiers par graisse : `latin`, `latin-ext` et `thai`. Le bloc de polices du kit charge `latin` ; les lettres thaïes sont dans le troisième fichier, que le résolveur ajoute pour l’écran et le fournisseur pour le PDF. Les polices lao, khmères et birmanes rangent leurs lettres dans des fichiers qui portent le nom de leur écriture, si bien qu’une seule table couvre les quatre.
+
+### 3 · Prenez une page A5 à ligne haute
+
+<Excerpt region="page" />
+
+21 pt d’interligne pour un corps 11,5 : le thaï empile un signe de ton sur une voyelle au-dessus de la lettre, et certaines voyelles pendent en dessous, si bien que les lignes demandent plus de place qu’un texte latin du même corps.
+
+### 4 · Posez les titres courants
+
+<Excerpt region="heads" />
+
+L’auteur se place au-dessus des pages paires et le titre au-dessus des impaires, en Noto Sans Thai, le dessin sans boucles des enseignes et des titres thaïs. `pages: 'body'` dégage l’ouverture, qui prend un folio en pied.
+
+### 5 · Ouvrez le texte et numérotez les articles
+
+<Excerpt region="opener" />
+
+`# ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน {style="opener"}` ouvre sur une belle page, le titre descendu. `## ข้อ 1 {style="article"}` place le numéro de chaque article sur une ligne à lui ; un titre ne ferme jamais une page sans la première ligne de son texte.
+
+### 6 · Composez l’article 1 dans trois écritures voisines
+
+<Excerpt region="neighbours" />
+
+Le lao, le khmer et le birman se coupent selon des listes du même genre. Chaque paragraphe nomme sa police par un style de paragraphe, et `lang` sur son conteneur indique sa langue. Le khmer écrit des consonnes souscrites sous la ligne et le birman de hautes médiales, si bien que leurs lignes sont plus hautes que celles du thaï.
+
+### 7 · Imprimez la page de titre et la note
+
+<Excerpt region="front" />
+
+La note est en anglais : `lang=en` sur son conteneur la tient à part du thaï.
+
+## Variantes
+
+### Justifiez le texte
+
+Une ligne thaïe justifiée ne peut étirer que les espaces entre propositions, et une ligne qui n’en a qu’une ou aucune est composée en drapeau avec un avertissement `raggedLine`. Là où les lignes comptent assez de propositions, justifiez-les :
+
+```diff
+-  textAlign: 'left', firstLineIndent: em(2), indentAfterHeading: false,
++  textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: false,
++  maxWordSpacing: 3, // les rares espaces prennent le jeu
+```
+
+### Composez un livre en khmer
+
+Changez le locale et les polices ; la liste khmère, 360 Ko, se charge à la place de la liste thaïe :
+
+```diff
+-const LOCALE = 'th';
++const LOCALE = 'km'; // libellés khmers, sans césure
+-const [SERIF, SANS] = ['Noto Serif Thai', 'Noto Sans Thai'];
++const [SERIF, SANS] = ['Noto Serif Khmer', 'Noto Sans Khmer'];
+```
+
+Donnez aussi plus de place aux lignes : 24 pt pour un corps 11,5, comme le paragraphe khmer de la dernière page.
+
+## Erreurs fréquentes
+
+- Sans son fichier `thai`, une police n’a pas de lettres thaïes : l’écran les compose dans une police du système, et le PDF n’a pas de glyphes pour elles. Chargez le fichier de chaque graisse que les pages emploient.
+- Une espace sans chasse saisie dans le texte est aussi une coupure : supprimez celles qu’un ancien fichier contient là où un mot doit rester entier.
+- Un mot absent de la liste (un nom, un emprunt) reste entier entre les mots de la liste qui l’entourent, si bien qu’un mot long peut laisser une ligne courte.

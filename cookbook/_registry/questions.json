@@ -8898,5 +8898,133 @@
       "ru": "Корейский текст по словам"
     },
     "theme": "type"
+  },
+  "Q282": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set a Hindi book in Devanagari, with shaped conjuncts and words divided only between syllables?",
+      "es": "¿Cómo compongo un libro en hindi, en devanagari, con los grupos consonánticos bien formados y las palabras divididas solo entre sílabas?",
+      "ca": "Com componc un llibre en hindi, en devanagari, amb els grups consonàntics ben formats i les paraules partides només entre síl·labes?",
+      "zh": "怎样用天城文排印地语书，让连字正确成形，词只在音节之间断开？",
+      "ar": "كيف أنضّد كتابًا بالهندية بخط الديفاناغاري، بحروف مركّبة مشكّلة صحيحًا وكلمات لا تُقسم إلا بين المقاطع؟",
+      "ja": "ヒンディー語の本をデーヴァナーガリーで組み、結合文字を正しく形づくり、語を音節のあいだでだけ分割するには？",
+      "pt": "Como componho um livro em híndi, em devanágari, com os encontros consonantais bem formados e as palavras divididas só entre sílabas?",
+      "fr": "Comment composer un livre en hindi, en devanagari, avec les ligatures bien formées et des mots coupés seulement entre deux syllabes ?",
+      "de": "Wie setze ich ein Hindi-Buch in Devanagari, mit richtig geformten Ligaturen und Wörtern, die nur zwischen Silben getrennt werden?",
+      "it": "Come compongo un libro in hindi, in devanagari, con le legature ben formate e le parole divise solo tra sillabe?",
+      "el": "Πώς στοιχειοθετώ ένα βιβλίο στα χίντι, σε ντεβαναγκάρι, με σωστά σχηματισμένα συμπλέγματα και λέξεις που χωρίζονται μόνο ανάμεσα σε συλλαβές;",
+      "ru": "Как набрать книгу на хинди деванагари, с правильно сформированными лигатурами и переносом только между слогами?"
+    },
+    "index": {
+      "en": "Hindi text in Devanagari",
+      "es": "Texto hindi en devanagari",
+      "ca": "Text hindi en devanagari",
+      "zh": "天城文印地语排版",
+      "ar": "النص الهندي بالديفاناغاري",
+      "ja": "デーヴァナーガリーのヒンディー語",
+      "pt": "Texto híndi em devanágari",
+      "fr": "Texte hindi en devanagari",
+      "de": "Hindi-Text in Devanagari",
+      "it": "Testo hindi in devanagari",
+      "el": "Κείμενο χίντι σε ντεβαναγκάρι",
+      "ru": "Текст на хинди деванагари"
+    },
+    "theme": "type"
+  },
+  "Q283": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set a Thai book, written without spaces between words, so that lines break between words?",
+      "es": "¿Cómo compongo un libro en tailandés, sin espacios entre palabras, con las líneas cortadas entre palabras?",
+      "ca": "Com componc un llibre en tai, que no posa espais entre paraules, perquè les línies es tallin entre paraules?",
+      "zh": "泰文词与词之间不写空格，怎样排泰文书，让行在词与词之间断开？",
+      "ar": "كيف أنضّد كتابًا بالتايلاندية، وهي تُكتب بلا مسافات بين الكلمات، لتنكسر الأسطر بين الكلمات؟",
+      "ja": "単語の間に空白を書かないタイ語の本を、語と語の間で改行するように組むには？",
+      "pt": "Como componho um livro em tailandês, sem espaço entre as palavras, com as linhas quebradas entre palavras?",
+      "fr": "Comment composer un livre en thaï, sans espace entre les mots, avec des lignes coupées entre les mots ?",
+      "de": "Wie setze ich ein Thai-Buch ohne Leerzeichen zwischen Wörtern so, dass die Zeilen zwischen Wörtern umbrechen?",
+      "it": "Come compongo un libro in thai, senza spazi tra le parole, con le righe che vanno a capo tra le parole?",
+      "el": "Πώς στοιχειοθετώ βιβλίο στα ταϊλανδικά, χωρίς κενά μεταξύ λέξεων, με αλλαγή γραμμής μεταξύ λέξεων;",
+      "ru": "Как набрать книгу на тайском, где слова пишутся без пробелов, чтобы строки разбивались между словами?"
+    },
+    "index": {
+      "en": "Thai text broken between words",
+      "es": "Texto tailandés cortado entre palabras",
+      "ca": "Text tai tallat entre paraules",
+      "zh": "泰文按词断行",
+      "ar": "النص التايلاندي مكسورًا بين الكلمات",
+      "ja": "語の間で改行するタイ語",
+      "pt": "Texto tailandês quebrado entre palavras",
+      "fr": "Texte thaï coupé entre les mots",
+      "de": "Thai-Text mit Umbruch zwischen Wörtern",
+      "it": "Testo thai a capo tra le parole",
+      "el": "Ταϊλανδικό κείμενο με αλλαγή γραμμής ανάμεσα στις λέξεις",
+      "ru": "Тайский текст с разрывом строк между словами"
+    },
+    "theme": "type"
+  },
+  "Q284": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set several styles from one variable font, at widths and weights I choose, and keep them in the PDF?",
+      "es": "¿Cómo saco varios estilos de una fuente variable, con las anchuras y pesos que elija, y los llevo al PDF?",
+      "ca": "Com trec diversos estils d'una font variable, amb les amplades i els pesos que triï, i els porto al PDF?",
+      "zh": "怎样从一种可变字体取出几种样式，宽度和字重由我选，并保留到 PDF 里？",
+      "ar": "كيف أستخرج عدة أنماط من خط متغير واحد، بالعرض والوزن اللذين أختارهما، وأحتفظ بها في PDF؟",
+      "ja": "一つのバリアブルフォントから、選んだ幅とウエイトで複数のスタイルを作り、PDF にも残すには？",
+      "pt": "Como tiro vários estilos de uma fonte variável, com as larguras e os pesos que eu escolher, e os levo ao PDF?",
+      "fr": "Comment tirer plusieurs styles d’une police variable, aux chasses et graisses voulues, jusqu’au PDF ?",
+      "de": "Wie setze ich mehrere Stile aus einer variablen Schrift, in Breiten und Gewichten meiner Wahl, bis ins PDF?",
+      "it": "Come ricavo più stili da un font variabile, con le larghezze e i pesi che scelgo, e li porto nel PDF?",
+      "el": "Πώς βγάζω πολλά στυλ από μία μεταβλητή γραμματοσειρά, σε πλάτη και βάρη που διαλέγω, και τα κρατώ στο PDF;",
+      "ru": "Как взять несколько стилей из одного вариативного шрифта, с нужной шириной и жирностью, и сохранить их в PDF?"
+    },
+    "index": {
+      "en": "Variable font styles in the PDF",
+      "es": "Estilos de una fuente variable en el PDF",
+      "ca": "Estils d’una font variable al PDF",
+      "zh": "PDF 中的可变字体样式",
+      "ar": "أنماط الخط المتغير في PDF",
+      "ja": "PDF でのバリアブルフォントのスタイル",
+      "pt": "Estilos de fonte variável no PDF",
+      "fr": "Styles d’une police variable dans le PDF",
+      "de": "Stile einer variablen Schrift im PDF",
+      "it": "Stili di un font variabile nel PDF",
+      "el": "Στιλ μεταβλητής γραμματοσειράς στο PDF",
+      "ru": "Стили вариативного шрифта в PDF"
+    },
+    "theme": "type"
+  },
+  "Q285": {
+    "kind": "how",
+    "text": {
+      "en": "How do I print colour emoji in a PDF so they stay sharp and the text still copies?",
+      "es": "¿Cómo imprimo emoji en color en un PDF para que salgan nítidos y el texto se pueda seguir copiando?",
+      "ca": "Com imprimeixo emojis en color en un PDF perquè surtin nítids i el text es pugui continuar copiant?",
+      "zh": "怎样在 PDF 里印出彩色表情符号，既清晰锐利，文字又仍能复制？",
+      "ar": "كيف أطبع رموزًا تعبيرية ملوّنة في PDF فتبقى حادة ويبقى النص قابلًا للنسخ؟",
+      "ja": "PDF でカラー絵文字をくっきり印刷し、文章もコピーできるようにするには？",
+      "pt": "Como imprimo emojis coloridos em um PDF de modo que fiquem nítidos e o texto continue copiável?",
+      "fr": "Comment imprimer des emoji en couleur dans un PDF pour qu’ils restent nets et que le texte se copie encore ?",
+      "de": "Wie drucke ich farbige Emojis in ein PDF, sodass sie scharf bleiben und der Text kopierbar ist?",
+      "it": "Come stampo emoji a colori in un PDF in modo che restino nitide e il testo si possa ancora copiare?",
+      "el": "Πώς τυπώνω έγχρωμα emoji σε PDF ώστε να μένουν καθαρά και το κείμενο να αντιγράφεται ακόμη;",
+      "ru": "Как напечатать цветные эмодзи в PDF, чтобы они оставались чёткими, а текст по-прежнему копировался?"
+    },
+    "index": {
+      "en": "Colour emoji in a PDF",
+      "es": "Emoji en color en un PDF",
+      "ca": "Emoji en color en un PDF",
+      "zh": "PDF 中的彩色表情符号",
+      "ar": "الرموز التعبيرية الملوّنة في PDF",
+      "ja": "PDF のカラー絵文字",
+      "pt": "Emoji coloridos num PDF",
+      "fr": "Emoji en couleur dans un PDF",
+      "de": "Farbige Emoji im PDF",
+      "it": "Emoji a colori in un PDF",
+      "el": "Έγχρωμα emoji σε PDF",
+      "ru": "Цветные эмодзи в PDF"
+    },
+    "theme": "type"
   }
 }

@@ -330,7 +330,7 @@ export function renderBox(ctx: WriterContext, node: ContainerNode, env: BlockEnv
   const label = style?.label && attrs.label ? attrParagraph(ctx, node, 'label', labelStyle(ctx, style, !!plate), undefined, plate) : (frame?.head() ?? '');
   if (plate && label && padTw) padTw.top = 0;
   const title = (plate ? '' : label) + attrParagraph(ctx, node, 'title', ids.title, style?.title || undefined);
-  const body = renderNodes(ctx, node.children, { ...env, paraStyle: ids.body, widthTwips: inner, box: style ?? env.box, boxTop: true });
+  const body = renderNodes(ctx, node.children, { ...env, paraStyle: ids.body, widthTwips: inner, box: style ?? env.box, boxTop: true, leadFlush: !ctx.resolved.bodyText.indentFirstInBox });
   let cell = (plate ? label : '') + title + body;
   if (!cell || endsWithTable(cell)) cell += '<w:p/>';
   const borders = boxBorders(ctx, style);

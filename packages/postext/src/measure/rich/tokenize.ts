@@ -19,6 +19,7 @@ import { getMeasureScriptContext, type ScriptContext, faceReadsScript, isLetterl
 import { withFace, applyChipGaps } from './chips.js';
 import { refLabelTokens, atomicSpanToken } from './spanTokens.js';
 import { type RichToken, pickSpanFont, scriptMetrics, textWidth, type RichBreakPoint, tokenFont, rtlWordWidth, stackedScriptPairs, charStyleFace } from './tokens.js';
+import { hasWordListScript, wordListBreaks } from '../wordLists/index.js';
 import { compoundMask, URL_LIKE_RE, urlBreakIndices, syllabify, dropZeroWidthSpaces, wordBreakPoints } from './wordBreaks.js';
 
 /** Whether a character style's look sets its run in another face than
@@ -278,7 +279,10 @@ export function tokenizeSpans(
       }
       const syllabified = isSpace ? { clean: part, soft: [] } : syllabify(part, shouldHyphenate && !span.captionLabel && inCompound?.[partAt] !== true);
       // The author's zero-width spaces: breaks, out of the text (#1164).
-      const { clean, soft, zeroWidth } = isSpace || !syllabified.clean.includes(ZERO_WIDTH_SPACE) || hasCJK(syllabified.clean) ? { ...syllabified, zeroWidth: [] } : dropZeroWidthSpaces(syllabified.clean, syllabified.soft);
+      const { clean, soft, zeroWidth: typedBreaks } = isSpace || !syllabified.clean.includes(ZERO_WIDTH_SPACE) || hasCJK(syllabified.clean) ? { ...syllabified, zeroWidth: [] } : dropZeroWidthSpaces(syllabified.clean, syllabified.soft);
+      // Thai, Lao, Khmer and Myanmar: breaks between the words their word
+      // lists find (#2015), with no hyphen, as at a zero-width space.
+      const zeroWidth = !isSpace && hasWordListScript(clean) ? withWordListBreaks(clean, typedBreaks) : typedBreaks;
       // The characters this word touches, for a dash that opens it
       // ("**riddles.**—I", "*\"no\"*—and"): the end of a word run just
       // before, no space in between.
@@ -354,6 +358,7 @@ export function tokenizeSpans(
     applyChipGaps(tokens, (t, run) => measureTextWidth(run, tokenFont(t, normalFont, boldFont, italicFont, boldItalicFont)) + (letterSpacingPx === 0 ? 0 : letterSpacingPx * graphemeCount(run)));
   }
   if (dashBreaks) markDashJoins(tokens);
+  if (spans.length > 1) markWordListJoins(tokens);
   // A space that is not the ordinary one (an em space, a thin space) is a
   // character where the text begins and where it ends (#1805): no line
   // drops it there, as none drops a no-break space.
@@ -361,6 +366,14 @@ export function tokenizeSpans(
     if (edge?.kind === 'space' && !edge.fixedGlue && isCharacterSpaceRun(edge.text)) edge.kind = 'text';
   }
   return tokens;
+}
+
+/** The breaks of a word of a script written without spaces (`typed`, its
+ *  author's zero-width spaces, and the boundaries of its words), ascending. */
+function withWordListBreaks(clean: string, typed: readonly number[]): number[] {
+  const found = wordListBreaks(clean);
+  if (typed.length === 0) return found;
+  return [...new Set([...typed, ...found])].sort((a, b) => a - b);
 }
 
 /** A token that may be one run of a word set in several styles: plain
@@ -486,6 +499,22 @@ function markDashJoins(tokens: RichToken[]): void {
     // before when this one is shorter.
     const tail = (isWordRun(tokens[t - 1]) ? tokens[t - 1]!.text.slice(-2) : '') + a.text.slice(-3);
     if (breaksAfterDash(tail[tail.length - 2], dash!, b.text[0], tail[tail.length - 3])) a.dashJoin = true;
+  }
+}
+
+/** Flag `dashJoin` on each word run of Thai, Lao, Khmer or Myanmar that
+ *  ends where the next run, touching it, starts a word of the two read
+ *  together (#2015): "ภาษา**ไทย**" may break before the bold word, as a
+ *  word break inside one run does. */
+function markWordListJoins(tokens: RichToken[]): void {
+  for (let t = 0; t + 1 < tokens.length; t++) {
+    const a = tokens[t]!;
+    const b = tokens[t + 1]!;
+    if (a.dashJoin || !isWordRun(a) || !isWordRun(b) || a.refResourceId !== undefined || b.refResourceId !== undefined || a.footnoteId !== undefined) continue;
+    if (a.text === '' || b.text === '' || !hasWordListScript(a.text.slice(-1) + b.text[0]!)) continue;
+    // A few characters either side are enough to tell the words apart.
+    const left = a.text.slice(-24);
+    if (wordListBreaks(left + b.text.slice(0, 24)).includes(left.length)) a.dashJoin = true;
   }
 }
 

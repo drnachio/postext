@@ -59,6 +59,8 @@ La referència s'organitza en vint pàgines temàtiques. Cada bloc d'aquesta lli
 - [Llengua del document](/ca/docs/configuration-language#llengua-del-document): el `locale` de primer nivell, que defineix els patrons de reserva, els tipus de recurs integrats, els textos de continuació de taules o requadres partits i l'etiqueta d'idioma dels PDF accessibles. També controla les [xifres](/ca/docs/configuration-language#xifres-del-document) (`numerals`), la [direcció del text](/ca/docs/configuration-language#direcció-del-text) (`direction`) i les [llengües i escriptures](/ca/docs/configuration-language#llengües-i-escriptures) admeses. Per a guies específiques, consulta [Composició àrab](/ca/docs/arabic-layout) i [Composició en ciríl·lic](/ca/docs/cyrillic-layout).
 - [Llengües i escriptures](/ca/docs/configuration-language#llengües-i-escriptures): panorama dels sistemes d'escriptura que compon Postext amb enllaços a cada guia.
 - [Text coreà](/ca/docs/configuration-language#text-coreà): el coreà es compon paraula per paraula, amb talls només als espais (keep-all), sense signes de tancament a l'inici de línia i amb la justificació repartida als espais.
+- [Text índic](/ca/docs/configuration-language#text-índic): el devanagari i les altres escriptures índiques conformades amb HarfBuzz a la maqueta i al PDF, que es copien com a text i només es divideixen entre síl·labes.
+- [Text tai, lao, khmer i birmà](/ca/docs/configuration-language#text-tai-lao-khmer-i-birmà): el tai, el lao, el khmer i el birmà, que no separen les paraules amb espais: les línies es tallen entre paraules de diccionari i el PDF es copia com a text.
 - [Text àrab](/ca/docs/configuration-language#text-àrab): enllaç de caràcters, caixida, signes vocàlics i xifres en composició àrab.
 
 **[Encapçalaments](/ca/docs/configuration-headings)**
@@ -129,6 +131,8 @@ La referència s'organitza en vint pàgines temàtiques. Cada bloc d'aquesta lli
 - [Unitats i colors](/ca/docs/configuration-fonts-colors-viewers#unitats-i-colors) i [Paleta de colors](/ca/docs/configuration-fonts-colors-viewers#paleta-de-colors): tipus `Dimension`, `ColorValue` i colors amb nom.
 - [Fonts personalitzades](/ca/docs/configuration-fonts-colors-viewers#fonts-personalitzades): declaració de famílies tipogràfiques pròpies juntament amb les de Google Fonts.
 - [Estils de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres) (`figureStyle`): selecció de xifres elzevirianes, alineades, tabulars o proporcionals via OpenType en cada estil de text.
+- [Fonts variables](/ca/docs/configuration-fonts-colors-viewers#fonts-variables): `fontVariations` dona nom a estils d’una font variable en uns eixos triats, amb instàncies estàtiques al PDF.
+- [Fonts de color](/ca/docs/configuration-fonts-colors-viewers#fonts-de-color): glifs COLRv0, COLRv1 i SVG-in-OpenType, emoji inclosos, impresos al PDF com a vectors.
 - [Visor HTML](/ca/docs/configuration-fonts-colors-viewers#visor-html): amplada de columna desitjada i regles de tall de línies a la sortida web.
 - [Visor Canvas](/ca/docs/configuration-fonts-colors-viewers#visor-canvas) (`canvasViewer`): separació entre pàgines d'una doble pàgina i entre files a la pestanya Canvas del Sandbox.
 - [Generació de PDF (configuració)](/ca/docs/configuration-fonts-colors-viewers#generació-de-pdf-configuració): marcadors (*outlines*), PDF etiquetat accessible i espai de color forçat.

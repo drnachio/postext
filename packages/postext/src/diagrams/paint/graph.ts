@@ -3,18 +3,21 @@
 // first, then edges, then nodes and their words.
 import type { GraphEdge, GraphModel, GraphNode, NodeShape, SourceClassDefs, SourceStyle } from '../model.js';
 import type { DiagramPaintStyle, BoxPaint } from '../style.js';
-import type { DiagramWarning } from '../types.js';
+import type { DiagramNodeBox, DiagramNudge, DiagramWarning } from '../types.js';
 import { layered, type LayoutClusterIn, type LayoutEdgeIn, type LayoutNodeIn } from '../layout/layered.js';
 import { setText, type Measure, type SetText, type TextFace } from '../text.js';
 import { Drawing, rectPath, sketchPath, type Pt } from './drawing.js';
 import { shapeExtent, shapeOutline, shapeSize } from './shapes.js';
 import { drawEnd, endInset, endReach, inset, roundedPolyline, splinePath } from './edges.js';
+import { safeDiagramLink } from '../mermaid/common.js';
 
 export interface PaintContext {
   style: DiagramPaintStyle;
   measure: Measure;
   classDefs: SourceClassDefs;
   warnings: DiagramWarning[];
+  /** Layout hints (#1972): nodes moved by hand, in em of the node labels. */
+  nudge?: Readonly<Record<string, DiagramNudge>>;
 }
 
 interface NodePaint extends BoxPaint {
@@ -76,7 +79,7 @@ export interface GraphGeometry {
 }
 
 /** Lay out and draw a graph diagram. */
-export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string): { drawing: Drawing; width: number; height: number; geometry: GraphGeometry } {
+export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string): { drawing: Drawing; width: number; height: number; geometry: GraphGeometry; nodes: DiagramNodeBox[] } {
   const st = ctx.style;
   const face: TextFace = { family: st.font.family, size: st.font.size, weight: st.font.weight };
   const titleFace: TextFace = { ...face, weight: st.font.titleWeight };
@@ -149,6 +152,7 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
     nodeSep: st.spacing.node,
     rankSep: st.spacing.rank,
     clusterPad: st.group.padding,
+    ...nudgesOf(model, ctx),
   });
 
   // The title above, the background and the grid behind everything.
@@ -242,14 +246,46 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
   });
 
   // Nodes.
+  const boxes: DiagramNodeBox[] = [];
   for (const n of nodes) {
     const s = sized.get(n.id)!;
     const b = lay.nodes.get(n.id)!;
     const c = center(n.id);
     paintNode(dr, s, c.x - b.w / 2, c.y - b.h / 2, b.w, b.h, st, face, titleFace, labelFace);
     geometry.nodes.push({ id: n.id, shape: n.shape, x: c.x, y: c.y, w: b.w, h: b.h });
+    if (!n.id.startsWith('__note')) boxes.push(nodeBox(n, c.x - b.w / 2, c.y - b.h / 2, b.w, b.h));
   }
-  return { drawing: dr, width: W, height: H, geometry };
+  return { drawing: dr, width: W, height: H, geometry, nodes: boxes };
+}
+
+/** A drawn node as hosts read it (#1971, #1972). */
+function nodeBox(n: GraphNode, x: number, y: number, w: number, h: number): DiagramNodeBox {
+  const r = (v: number) => Math.round(v * 100) / 100;
+  const label = n.label.replace(/<br\s*\/?>|\n/gi, ' ').replace(/\s+/g, ' ').trim() || n.id;
+  // DOT's `URL`, D2's `link` and Mermaid's `click` alike.
+  const link = n.link && safeDiagramLink(n.link) ? n.link.trim() : undefined;
+  return {
+    id: n.id, x: r(x), y: r(y), w: r(w), h: r(h), label,
+    ...(link ? { link } : {}),
+    ...(n.tooltip ? { tooltip: n.tooltip } : {}),
+    ...(link && n.linkTarget ? { target: n.linkTarget } : {}),
+  };
+}
+
+/** The layout hints that name a node of `model`, in px (#1972); the
+ *  others are dropped, each with a `diagramStaleHint` warning. */
+function nudgesOf(model: GraphModel, ctx: PaintContext): { nudge?: Map<string, Pt> } {
+  const hints = ctx.nudge;
+  if (!hints) return {};
+  const ids = new Set(model.nodes.map((n) => n.id));
+  const em = ctx.style.font.size;
+  const out = new Map<string, Pt>();
+  for (const [id, d] of Object.entries(hints)) {
+    if (!ids.has(id)) { warnOnce(ctx, { kind: 'diagramStaleHint', name: id }); continue; }
+    if (!Number.isFinite(d.x) || !Number.isFinite(d.y) || (d.x === 0 && d.y === 0)) continue;
+    out.set(id, { x: d.x * em, y: d.y * em });
+  }
+  return out.size > 0 ? { nudge: out } : {};
 }
 
 const neg = (p: Pt): Pt => ({ x: -p.x, y: -p.y });

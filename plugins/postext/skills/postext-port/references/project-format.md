@@ -133,7 +133,13 @@ only drops the print master). It does **not** check `kind`, `typeId` against
   (raised affiliation numbers and `*` generated), `{affiliations}`,
   `{correspondence}`, `{doi}`, `{doiUrl}`, `{journal}`, `{journalAbbrev}`,
   `{volume}`, `{issue}`, `{pages}`, `{citation}`, `{received}`, `{accepted}`,
-  `{published}`, `{license}`, `{keywords}`, `{articleType}`. The article's
+  `{published}`, `{license}`, `{keywords}`, `{articleType}`; (≥ 1.134)
+  `{translatedTitle.<lang>}`, `{translatedAbstract.<lang>}`,
+  `{translatedKeywords.<lang>}` print `article.translations` (`{citation}`
+  prints one page when lpage = fpage), and the page numbers start at
+  `fpage` (`page.pageNumbering.fromArticle`). `crossrefDeposit([{ article,
+  resourceUrl, references?, abstract? }, …], options)` writes one issue's
+  deposit. The article's
   parts are containers: `:::abstract` (`lang=` for a translation),
   `:::acknowledgments`, `:::data-availability`, `:::conflict`,
   `:::supplementary{href="…" title="…"}`. Postext ≥ 1.128: the `article`

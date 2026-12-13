@@ -8,6 +8,7 @@ import { createPageCanvas, createOverlaySvg, setPairSide } from './dom.js';
 import { attachSlotClickHandler, type PageNavigator } from './interaction.js';
 import { attachFrameEditor } from '../../composed/frameEditor.js';
 import { attachLabelAnchorEditor } from '../../composed/labelAnchorEditor.js';
+import { attachDiagramNodeDrag } from '../../diagrams/nodeDragUi.js';
 import {
   DEFAULT_PAGE_GAPS,
   PAGE_PADDING,
@@ -107,6 +108,11 @@ export function buildPagesDom(
       docRef,
       dispatchRef,
       ...(labelsRef ? { labelsRef } : {}),
+      sourceOfPage: (i) => (pageSourceRef?.current ? pageSourceRef.current(i) : sourceRef.current),
+    });
+    // A diagram's boxes moved by hand in Design mode (#1972).
+    attachDiagramNodeDrag(slot, pageIndex, pageWidthPx, pageHeightPx, {
+      docRef, dispatchRef, ...(labelsRef ? { labelsRef } : {}),
       sourceOfPage: (i) => (pageSourceRef?.current ? pageSourceRef.current(i) : sourceRef.current),
     });
     // The page-template editor of Design mode (#863): first on the page's pointer.

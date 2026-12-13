@@ -1,0 +1,63 @@
+---
+title: "Eine variable Schrift, fünf Stile aus ihren Achsen"
+summary: "Ein Magazinbeitrag ganz in Roboto Flex: fontVariations benennt vier Stile an gewählten Achsenwerten, und das PDF bettet je eine statische Instanz ein."
+plain: "Ein Magazinartikel darüber, wie man Schrift früher für jeden Grad eigens schnitt. Jeder Stil auf der Seite, von der schmalen Schlagzeile bis zum kleinen Text, kommt aus einer Datei, die breiter, schmaler oder fetter werden kann."
+description: "Ein Magazinbeitrag in einer variablen Schrift: fontVariations setzt Breite, Gewicht und Grade von Roboto Flex je Stil, das PDF bettet statische Instanzen ein."
+question: "Wie setze ich mehrere Stile aus einer variablen Schrift, in Breiten und Gewichten meiner Wahl, bis ins PDF?"
+aliases: ["variable Schrift", "Variable Font", "fontVariations", "font-variation-settings", "wght", "wdth", "opsz", "optische Größe", "benannte Instanz", "GRAD", "Roboto Flex", "schmale Schlagzeile", "statische Instanz"]
+---
+
+## Was Sie setzen
+
+Ein zweiseitiger Beitrag aus einem Typografiemagazin, auf einer Seite von 200 × 260 mm in zwei Spalten: eine Dachzeile, eine schmale, tiefschwarze Schlagzeile über die ganze Breite, ein breiter, leichter Vorspann und der Artikel in 9 pt mit einem kursiven Zitat. Jeder Buchstabe auf den Seiten ist Roboto Flex, aus einer einzigen variablen Datei, die Fontsource ausliefert. Vier Einträge von `fontVariations` benennen die Stile, die nicht der Standard der Schrift sind: die Schlagzeile mit Breite 25 und Gewicht 1000, den Vorspann mit Breite 151 und Gewicht 300, das Zitat aus der Instanz Italic der Schrift, etwas breiter gestellt, und Dachzeile und Zwischentitel, schmaler und mit der Grade-Achse dunkler. Der Text setzt keine Achse, und seine optische Größe folgt seinem Grad.
+
+## Zubereitung
+
+### 1 · Jeder Stil ein Punkt im Designraum
+
+Der Code dieses Schritts ist die kurze Antwort oben. Jeder Eintrag von `fontVariations` ([variable Schriften](/de/docs/configuration-fonts-colors-viewers#variable-schriften)) gibt der variablen Familie an gewählten Achsenwerten einen Namen; die Stile verwenden diesen Namen dann in `fontFamily` wie eine eigene Familie. Achsen, die der Eintrag nicht nennt, behalten den Standard der Schrift, mit zwei Ausnahmen: Das Gewicht folgt dem Gewicht des Textes, eine fette Stelle im Zitat ist also Gewicht 700 derselben Instanz, und die optische Größe folgt dem Grad des Textes, in CSS-Pixeln, wie Browser sie zählen. Ein Instanzname wie `'Italic'` bringt alle Achsen mit, die ihm die Tabelle `fvar` der Schrift gibt, außer diesen beiden, und `axes` hat Vorrang vor ihm.
+
+### 2 · Der Text setzt keine Achse
+
+<Excerpt region="page" />
+
+`bodyText` nennt die variable Familie selbst, `'Roboto Flex'`. Seine 9 pt sind 12 CSS-Pixel, also misst ihn das Layout und druckt ihn das PDF bei `opsz` 12, vom Textende der Achse, mit offenen Punzen und lockerer Laufweite. Die Schlagzeile in 96 pt nimmt `opsz` 128 aus derselben Datei, der Vorspann in 13 pt 17,33. Niemand hat diese Zahlen geschrieben: Sie ergeben sich aus den Graden.
+
+### 3 · Stile, Eröffnungen und Kolumnentitel verwenden die Namen
+
+<Excerpt region="styles" />
+
+Dachzeile und Titel der Eröffnung, die beiden Absatzstile, die Zwischentitel und der Kolumnentitel nennen `'Flex Kicker'`, `'Flex Headline'`, `'Flex Standfirst'` und `'Flex Quote'`. Ein Gestaltungstext nimmt eine Variationsfamilie wie jede andere Familie. Die Zwischentitel setzen `fontWeight: 700` über `'Flex Kicker'`, was `wght` frei lässt: Sie stehen in Breite 50, Grade 150 und Gewicht 700. Die Dachzeile der Eröffnung verwendet dieselbe Familie in Gewicht 700, in Versalien.
+
+<PageShot page={1} crop="0,0,1,0.42" caption="Die Eröffnung: die Schlagzeile in Breite 25 und Gewicht 1000, der Vorspann in Breite 151 und Gewicht 300, alles aus einer Datei." />
+
+### 4 · Eine Datei für Bildschirm und PDF
+
+<Excerpt region="fonts" />
+
+Das Paket `@fontsource-variable/roboto-flex` von Fontsource hat eine Datei namens `full`, die alle dreizehn Achsen enthält. `resolve` des Rezepts beantwortet damit jeden Schnitt, und `pdfFonts` reicht ihr TrueType an `renderToPdf` weiter. Am Bildschirm ist jeder Stil dieselbe Datei, unter dem Namen des Stils mit `font-variation-settings` angemeldet; im PDF schneidet postext-pdf mit HarfBuzz für jeden Stil, jedes Gewicht und jeden Grad eine statische Instanz, sodass jeder PDF-Reader sie zeichnet und die Zeilenumbrüche die sind, die das Layout gemessen hat.
+
+## Varianten
+
+### Nur eine benannte Instanz
+
+Ein Stil kann eine Instanz ohne eigene Achsen nehmen. Die Namen der Schrift sind die ihrer Tabelle `fvar`, wie ein Schriftmenü sie auflistet.
+
+```diff
+-  { name: 'Flex Quote', family: FLEX, instance: 'Italic', axes: { wdth: 112 } },
++  { name: 'Flex Quote', family: FLEX, instance: 'Italic' },
+```
+
+### Die optische Größe festlegen
+
+Eine Bildunterschrift, die unabhängig von ihrem Grad wie der Text aussehen soll, setzt `opsz` selbst.
+
+```diff
++  { name: 'Flex Caption', family: FLEX, axes: { opsz: 12 } },
+```
+
+## Häufige Fehler
+
+- Die statischen Schnitte einer Familie (`@fontsource/roboto-flex`) haben keine Achsen: Eine Variationsfamilie, die aus ihnen gesetzt wird, erscheint in der Form des Schnitts, und das PDF warnt mit `variableFontDefaultInstance`, wenn die übergebene Datei variabel ist, der Instanziierer aber nicht geladen werden kann.
+- Ein Achsenwert außerhalb seines Bereichs wird auf den Bereich begrenzt. Die Breite von Roboto Flex reicht von 25 bis 151, `wdth: 10` setzt also 25.
+- Ein Grade (`GRAD`) ändert die Stärke der Striche, aber nicht die Breite der Buchstaben, und verschiebt deshalb nie einen Zeilenumbruch; ein Gewicht schon.

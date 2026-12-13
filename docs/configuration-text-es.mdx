@@ -160,6 +160,12 @@ El bloque `bodyText` define la voz tipográfica de tu libro: cómo se ven y se c
       <td>Con <code>false</code>, suprime la sangría de primera línea en el párrafo que sigue de inmediato a un encabezado o a una pausa <a href="/es/docs/document-format-directives#space"><code>:::space</code></a> —una norma clásica en tipografía editorial y científica—. Los recuadros sacados del flujo (laterales con <code>span: 'side'</code>, flotantes o fijos) y las figuras flotantes intermedios no rompen esa contigüidad, de modo que el párrafo sigue yendo sin sangría; en cambio, un recuadro insertado en el flujo (<code>placement: 'here'</code>) sí la interrumpe y el párrafo posterior lleva sangría. No tiene efecto cuando <code>hangingIndent</code> está activo.</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>como <code>indentAfterHeading</code></td>
+      <td>Con <code>false</code>, compone sin sangría el primer párrafo de un recuadro (<code>:::callout</code>), como tras un encabezado, sea lo que sea lo que preceda al recuadro. Sin definir, sigue a <code>indentAfterHeading</code>: un libro que compone sin sangría sus primeros párrafos compone igual el inicio de sus recuadros, y uno que sangra todos los párrafos también los sangra. Con <code>true</code>, lo sangra salvo que un encabezado vaya justo antes del recuadro. El <code>body.firstLineIndent</code> del estilo del recuadro es la sangría de sus demás párrafos. Los libros guardados antes de postext 1.134 con <code>indentAfterHeading: false</code> se leen con <code>true</code>, tal como se maquetaron. Desde postext 1.134.</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

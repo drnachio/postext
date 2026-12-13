@@ -39,3 +39,29 @@ export interface CustomFontFamily {
    *  family: only the font files change. */
   fallback?: string;
 }
+
+/**
+ * A family set from a variable font at chosen axis values (#2015): a name
+ * the styles set text in, as they name any family (`fontFamily`), and the
+ * variable family whose files it is set from. The weight still comes from
+ * the text (`fontWeight`, bold runs) and the optical size (`opsz`) from
+ * the size the text is set at, as CSS sets a variable font, unless `axes`
+ * names them. Every host sets the same instance: the canvas declares the
+ * files under this name with the axes (`variationSettings`), the text is
+ * measured at them, the HTML writes `font-variation-settings`, and the PDF
+ * embeds a static instance of the font at each weight and size it sets.
+ */
+export interface FontVariationFamily {
+  /** The name the styles use (`'Roboto Flex Condensed'`). */
+  name: string;
+  /** The variable family whose files it is set from (`'Roboto Flex'`). */
+  family: string;
+  /** A named instance of the font (its `fvar` table, as a font menu lists
+   *  it: `'Condensed'`, `'SemiExpanded'`): the instance's axis values but
+   *  the weight and the optical size, which follow the text. */
+  instance?: string;
+  /** Axis values by tag, over the instance's: `{ wdth: 75, GRAD: -50 }`.
+   *  `wght` pins the weight and `opsz` the optical size, whatever the text
+   *  is set in. A value outside an axis's range is held to the range. */
+  axes?: Record<string, number>;
+}

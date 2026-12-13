@@ -217,4 +217,9 @@ export interface LoadedFace {
   asked: Set<number>;
   /** The growth in progress, one at a time. */
   growing: Promise<void>;
+  /** The size (px) a variable face was instanced at (#2015). */
+  px?: number;
+  /** Its files are variable and their optical size follows the size of
+   *  the text: each size it is set at is a face of its own. */
+  sized?: boolean;
 }

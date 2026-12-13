@@ -63,7 +63,8 @@ describe('Japanese locale tags', () => {
     const tags = DOCUMENT_LANGUAGES.map((l) => l.tag);
     expect(tags.indexOf('ja')).toBe(tags.indexOf('zh-Hant-HK') + 1);
     expect(tags.indexOf('ko')).toBe(tags.indexOf('ja') + 1);
-    expect(tags.indexOf('ar')).toBe(tags.indexOf('ko') + 1);
+    // The Indic languages (#2014) stand between Korean and Arabic.
+    expect(tags.indexOf('ar')).toBeGreaterThan(tags.indexOf('ko'));
     expect(DOCUMENT_LANGUAGES.find((l) => l.tag === 'ja')!.name).toBe('日本語');
   });
 

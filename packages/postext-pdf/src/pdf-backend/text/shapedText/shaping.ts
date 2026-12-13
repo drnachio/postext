@@ -2,7 +2,7 @@
 // as glyph ids in the subset and the TJ operators they make
 // (#1276: split out of shapedText.ts).
 import { type PDFFont, PDFOperator, PDFArray, PDFNumber, PDFHexString, PDFOperatorNames } from 'pdf-lib';
-import { type ShapedRun, type ShapeFeatures, shapeRun, clusterTexts } from '../../../complexShaping.js';
+import { type ShapedRun, type ShapeFeatures, shapeRun, clusterTexts, hasIndicText } from '../../../complexShaping.js';
 import { noteMissingGlyphs } from '../../../faceFiles.js';
 import { shapingScriptOf, shapingLanguage } from '../../../shapingLanguage.js';
 import { toUnicodeCmap } from '../../../fontCache.js';
@@ -231,6 +231,25 @@ function ownerOffset(clusterText: string, want: readonly number[], taken: Set<nu
   return at;
 }
 
+/**
+ * Order the glyphs of an Indic syllable (`visual`, glyph indices) as
+ * Poppler reads a span: from the origin of its first glyph shown to the
+ * end of its last (`end`, the origin plus the glyph's width). The glyph
+ * whose origin is furthest left (`at`) goes first, one on the baseline
+ * where there is a choice (`raised`: a mark offset moved up or down), and
+ * the one whose box reaches furthest right last, so a word read through a
+ * span covers its glyphs and no gap opens inside or after it.
+ */
+function leftmostFirstRightmostLast(visual: number[], at: (i: number) => number, end: (i: number) => number, raised: (i: number) => boolean): void {
+  visual.sort((p, q) => at(p) - at(q));
+  let last = 0;
+  visual.forEach((i, k) => { if (end(i) >= end(visual[last]!)) last = k; });
+  if (last !== visual.length - 1) visual.push(...visual.splice(last, 1));
+  if (!raised(visual[0]!)) return;
+  const k = visual.findIndex((i, n) => n < visual.length - 1 && !raised(i));
+  if (k > 0) visual.unshift(...visual.splice(k, 1));
+}
+
 function buildShaping(font: PDFFont, text: string, direction: 'ltr' | 'rtl', language: string | undefined): Shaping | null {
   const embedder = embedderOf(font);
   if (!embedder) return null;
@@ -261,6 +280,15 @@ function buildShaping(font: PDFFont, text: string, direction: 'ltr' | 'rtl', lan
   // inside a cluster read through a span its glyphs on the baseline first:
   // a reader places the span's text where its first glyph is, and a raised
   // mark there would put it on a line of its own.
+  const at: number[] = new Array(n);
+  const pen: number[] = new Array(n + 1);
+  let end = 0;
+  for (let i = 0; i < n; i++) {
+    pen[i] = end;
+    at[i] = end + glyphs[i]!.xOffset * toText;
+    end += glyphs[i]!.xAdvance * toText;
+  }
+  pen[n] = end;
   const showOrder: number[] = [];
   for (let a = 0; a < n;) {
     let b = a + 1;
@@ -294,19 +322,17 @@ function buildShaping(font: PDFFont, text: string, direction: 'ltr' | 'rtl', lan
     const vocalised = indices.some((i) => glyphs[i]!.yOffset !== 0);
     const visual = Array.from({ length: b - a }, (_, k) => a + k);
     if (vocalised) visual.sort((p, q) => Number(glyphs[p]!.yOffset !== 0) - Number(glyphs[q]!.yOffset !== 0));
-    clusters.push({ text: clusterText, glyphs: indices, span: !readsBack || vocalised });
+    // An Indic syllable of several glyphs (#2014): its vowel signs may be
+    // drawn before the consonant they follow, a reph moved onto the last
+    // letter, a mark set back over its base with no advance, which
+    // readers would read out of order or with a space after it. Read as
+    // the syllable's text, over the box of all its glyphs.
+    const syllable = !rtl && indices.length > 1 && hasIndicText(clusterText);
+    if (syllable) leftmostFirstRightmostLast(visual, (i) => at[i]!, (i) => at[i]! + (face.getGlyph(glyphs[i]!.gid)?.advanceWidth ?? 0) * toText, (i) => glyphs[i]!.yOffset !== 0);
+    clusters.push({ text: clusterText, glyphs: indices, span: !readsBack || vocalised || syllable });
     showOrder.push(...visual);
     a = b;
   }
-  const at: number[] = new Array(n);
-  const pen: number[] = new Array(n + 1);
-  let end = 0;
-  for (let i = 0; i < n; i++) {
-    pen[i] = end;
-    at[i] = end + glyphs[i]!.xOffset * toText;
-    end += glyphs[i]!.xAdvance * toText;
-  }
-  pen[n] = end;
   return { run, text, rtl, wants, owner, at, pen, clusterOf, clusters, showOrder };
 }
 

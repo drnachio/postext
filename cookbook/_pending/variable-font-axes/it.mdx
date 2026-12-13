@@ -1,0 +1,63 @@
+---
+title: "Un font variabile, cinque stili ricavati dai suoi assi"
+summary: "Un servizio di rivista tutto in Roboto Flex: fontVariations nomina quattro stili agli assi scelti e il PDF incorpora un’istanza statica di ciascuno."
+plain: "Un articolo di rivista su come un tempo ogni corpo di un carattere si incideva a parte. Tutti gli stili della pagina, dal titolo stretto al testo piccolo, vengono da un solo file di font che si può allargare, stringere o scurire."
+description: "Un servizio in un font variabile: fontVariations fissa larghezza, peso e grado di Roboto Flex per ogni stile, e il PDF incorpora istanze statiche."
+question: "Come ricavo più stili da un font variabile, con le larghezze e i pesi che scelgo, e li porto nel PDF?"
+aliases: ["font variabile", "fontVariations", "font-variation-settings", "wght", "wdth", "opsz", "dimensione ottica", "istanza con nome", "GRAD", "Roboto Flex", "titolo condensato", "istanza statica"]
+---
+
+## Che cosa comporrai
+
+Un servizio di due pagine di una rivista di tipografia, su una pagina di 200 × 260 mm a due colonne: un occhiello, un titolo stretto e nerissimo su tutta la larghezza, un sommario largo e leggero, e l’articolo in corpo 9 con una citazione in evidenza in corsivo. Tutte le lettere delle pagine sono Roboto Flex, da un solo file variabile servito da Fontsource. Quattro voci di `fontVariations` nominano gli stili diversi da quello predefinito del font: il titolo a larghezza 25 e peso 1000, il sommario a larghezza 151 e peso 300, la citazione dall’istanza Italic del font, resa un po’ più larga, e l’occhiello e i titoli di sezione, stretti e scuriti con l’asse del grado. Il testo non fissa alcun asse, e la sua dimensione ottica segue il corpo.
+
+## Preparazione
+
+### 1 · Ogni stile, un punto dello spazio di progetto
+
+Il codice di questo passo è la risposta breve, più sopra. Ogni voce di `fontVariations` ([font variabili](/it/docs/configuration-fonts-colors-viewers#font-variabili)) dà un nome alla famiglia variabile a valori d’asse scelti; gli stili usano poi quel nome in `fontFamily` come se fosse una famiglia a sé. Gli assi che la voce non nomina restano al valore predefinito del font, con due eccezioni: il peso segue il peso del testo, quindi un grassetto dentro la citazione è il peso 700 della stessa istanza, e la dimensione ottica segue il corpo del testo, in pixel CSS, come li contano i browser. Un nome d’istanza come `'Italic'` porta tutti gli assi che gli dà la tabella `fvar` del font tranne quei due, e `axes` prevale su di esso.
+
+### 2 · Il testo non fissa alcun asse
+
+<Excerpt region="page" />
+
+`bodyText` nomina la famiglia variabile stessa, `'Roboto Flex'`. I suoi 9 pt sono 12 pixel CSS, quindi l’impaginazione lo misura e il PDF lo stampa a `opsz` 12, dall’estremo testo dell’asse, con occhi aperti e spaziatura larga. Il titolo a 96 pt prende `opsz` 128 dallo stesso file, e il sommario a 13 pt 17,33. Nessuno ha scritto quei numeri: vengono dai corpi.
+
+### 3 · Stili, aperture e testatine usano i nomi
+
+<Excerpt region="styles" />
+
+L’occhiello e il titolo dell’apertura, i due stili di paragrafo, i titoli di sezione e la testatina nominano `'Flex Kicker'`, `'Flex Headline'`, `'Flex Standfirst'` e `'Flex Quote'`. Un testo di design accetta una famiglia di variazione come qualsiasi famiglia. I titoli di sezione fissano `fontWeight: 700` su `'Flex Kicker'`, il che lascia libero `wght`: sono larghezza 50, grado 150 e peso 700. L’occhiello dell’apertura usa la stessa famiglia a peso 700, in maiuscolo.
+
+<PageShot page={1} crop="0,0,1,0.42" caption="L’apertura: il titolo a larghezza 25 e peso 1000, il sommario a larghezza 151 e peso 300, tutto da un solo file." />
+
+### 4 · Un solo file per lo schermo e per il PDF
+
+<Excerpt region="fonts" />
+
+Il pacchetto `@fontsource-variable/roboto-flex` di Fontsource ha un file chiamato `full` che contiene tutti e tredici gli assi. Il `resolve` della ricetta risponde con quello a ogni variante, e `pdfFonts` passa il suo TrueType a `renderToPdf`. A schermo ogni stile è lo stesso file registrato con il nome dello stile e `font-variation-settings`; nel PDF, postext-pdf taglia con HarfBuzz un’istanza statica per ogni stile, peso e corpo, così qualsiasi lettore PDF la disegna e le interruzioni di riga sono quelle misurate dall’impaginazione.
+
+## Varianti
+
+### Solo un’istanza con nome
+
+Uno stile può prendere un’istanza senza assi propri. I nomi del font sono quelli della sua tabella `fvar`, come li elenca un menu dei font.
+
+```diff
+-  { name: 'Flex Quote', family: FLEX, instance: 'Italic', axes: { wdth: 112 } },
++  { name: 'Flex Quote', family: FLEX, instance: 'Italic' },
+```
+
+### Fissa la dimensione ottica
+
+Una didascalia che deve somigliare al testo, qualunque sia il suo corpo, fissa `opsz` da sé.
+
+```diff
++  { name: 'Flex Caption', family: FLEX, axes: { opsz: 12 } },
+```
+
+## Errori frequenti
+
+- I tagli statici di una famiglia (`@fontsource/roboto-flex`) non hanno assi: una famiglia di variazione composta con quelli viene disegnata nella forma propria del taglio, e il PDF avvisa con `variableFontDefaultInstance` se il file fornito è variabile ma l’istanziatore non si carica.
+- Un valore d’asse fuori dall’intervallo viene riportato nell’intervallo. La larghezza di Roboto Flex va da 25 a 151, quindi `wdth: 10` compone 25.
+- Un grado (`GRAD`) cambia lo spessore dei tratti ma non la larghezza delle lettere, quindi non sposta mai un’interruzione di riga; un peso sì.

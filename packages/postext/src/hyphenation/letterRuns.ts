@@ -11,9 +11,10 @@ const ZWSP = '\u{200B}';
  * as the Icelandic þ and ð, the Welsh ŵ and ŷ or the Slovak ĺ, and would
  * divide the pieces on either side as words of their own. Digits, `_`, the
  * apostrophe, the soft hyphen and the zero-width joiner stay in the run, as
- * in hypher's.
+ * in hypher's, and so does the zero-width non-joiner of Indic words
+ * (#2014), which their patterns read.
  */
-const RUN_RE = /([\p{L}\p{M}\p{Nd}_'\u{00AD}\u{200D}\u{2019}]+)/u;
+const RUN_RE = /([\p{L}\p{M}\p{Nd}_'\u{00AD}\u{200C}\u{200D}\u{2019}]+)/u;
 
 /**
  * `run` in lower case, letter for letter, in `language`'s rules: the

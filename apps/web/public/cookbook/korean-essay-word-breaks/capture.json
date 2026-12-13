@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 1,
+  "slug": "korean-essay-word-breaks",
+  "sourceHash": "8d2408dd246fc68e94e1d8da14945c2646ad6a30fdb9bb769bab8a548b0e3854",
+  "engine": {
+    "postext": "1.133.0",
+    "postextPdf": "1.133.0",
+    "source": "npm"
+  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-13T04:04:17.516Z",
+  "variants": {
+    "en": {
+      "hash8": "8836c3d3",
+      "vdtHash": "d9c3e8c1f4adf388ecda53231de272cc785c8ba7",
+      "timings": {
+        "importMs": 20704,
+        "fontsMs": 2697,
+        "buildMs": 16,
+        "totalMs": 24178,
+        "builds": 2
+      },
+      "specimen": {
+        "trimMm": [
+          152,
+          225
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Noto Serif KR",
+          "sizePt": 10,
+          "leadingPt": 17
+        },
+        "families": [
+          "Noto Sans KR",
+          "Noto Serif KR"
+        ],
+        "pages": 3,
+        "ownLines": 150
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1480,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 94416,
+          "alt": "Opening page 1: 띄어쓰기의 짧은 역사."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1480,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 118506,
+          "alt": "Page 2: 규칙이 되기까지."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "body",
+          "w": 1000,
+          "h": 1480,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 93826,
+          "alt": "Page 3: 빈칸의 너비."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "korean-essay-word-breaks.postext",
+        "bytes": 29826,
+        "chapters": [
+          {
+            "pages": 3,
+            "hash": "55c0cfde77c4f392",
+            "lines": "dcbba5633c53bed9"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "cjk",
+          "cjk.compressAdjacent",
+          "cjk.lineBreak",
+          "cjk.punctuationWidth",
+          "cjk.trimLineStart",
+          "cjk.wordBreak",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].direction",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].thickness",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "cjk",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 191,
+        "designElements": 10,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Noto Sans KR",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans KR",
+            "weight": 500,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans KR",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif KR",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif KR",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "cjk-line-breaking",
+          "cjk-punctuation",
+          "heading-attributes",
+          "korean-text",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 2
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "d6c3fb88",
+      "vdtHash": "cef37282a941bd130f352c2f130e47e906d8dce9",
+      "timings": {
+        "importMs": 20702,
+        "fontsMs": 2694,
+        "buildMs": 16,
+        "totalMs": 24231,
+        "builds": 2
+      },
+      "specimen": {
+        "trimMm": [
+          152,
+          225
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Noto Serif KR",
+          "sizePt": 10,
+          "leadingPt": 17
+        },
+        "families": [
+          "Noto Sans KR",
+          "Noto Serif KR"
+        ],
+        "pages": 3,
+        "ownLines": 150
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1480,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 94416,
+          "alt": "Página de apertura 1: 띄어쓰기의 짧은 역사."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1480,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 118506,
+          "alt": "Página 2: 규칙이 되기까지."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "body",
+          "w": 1000,
+          "h": 1480,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 94218,
+          "alt": "Página 3: 빈칸의 너비."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "korean-essay-word-breaks.postext",
+        "bytes": 29852,
+        "chapters": [
+          {
+            "pages": 3,
+            "hash": "4b60b8b856cab236",
+            "lines": "9237085b97680da5"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "cjk",
+          "cjk.compressAdjacent",
+          "cjk.lineBreak",
+          "cjk.punctuationWidth",
+          "cjk.trimLineStart",
+          "cjk.wordBreak",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].direction",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].thickness",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "cjk",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 191,
+        "designElements": 10,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Noto Sans KR",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans KR",
+            "weight": 500,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans KR",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif KR",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif KR",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "cjk-line-breaking",
+          "cjk-punctuation",
+          "heading-attributes",
+          "korean-text",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 2
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}

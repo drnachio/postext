@@ -10,6 +10,7 @@ import { armedFloat, armFloatMove, onArmedFloatChange } from '../../../editing/f
 import { editModeNow } from '../../../editing/editMode.js';
 import { selectionChapters, clearPageSelection, setPageSelection } from '../../../selection/selectionStore.js';
 import { createSelectionApply } from '../../../selection/applySelection.js';
+import { formulaReadingHolds } from '../../../sidebar/sections/text/mathReading/readingOpen.js';
 import type { PageInteractionOptions, PageInteraction, PagePointer, PageCursor } from './interaction/types.js';
 import { createInteractionTargets } from './interaction/targets.js';
 import type { PageInteractionState } from './interaction/state.js';
@@ -408,6 +409,12 @@ export function attachPageInteraction(target: HTMLElement, opts: PageInteraction
     // The page selection (#865); the second click of a double click is the
     // double click's.
     const picked = ev.detail === 2 || touchTap ? null : pick(at, ev.detail);
+    // A formula picked while the Formula reading tab is open is read there
+    // (#1978): neither the editor nor another panel takes the click.
+    if (picked && docRef.current && formulaReadingHolds(docRef.current, picked)) {
+      ev.preventDefault();
+      return;
+    }
     if (picked && selectionLeads(picked, at) && docRef.current) {
       ev.preventDefault();
       selectionApply(picked, docRef.current);

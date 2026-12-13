@@ -100,6 +100,10 @@ article:
   </tbody>
 </table>
 
+### 页码
+
+<em>自 postext 1.134 起</em>，论文的页码从其 `fpage` 起算：在本期第 41 页开始的短文，第一页就印 41，无须在 `page.pageNumbering` 中设定任何内容。不为 1 的 `startAt` 仍然优先；`page.pageNumbering.fromArticle: false` 则不论前置元数据怎么写，都从 `startAt` 起算（见[页码编号](/zh/docs/configuration-page-layout#页码编号)）。只有整数才有效：像 `e12` 这样的 `fpage` 不改变编号。在图书中，第一章之后的各章接着前一页继续编号。
+
 CRediT 角色即[贡献者角色分类法](https://credit.niso.org)中的十四种，用短横线连接的小写形式书写：`conceptualization`、`data-curation`、`formal-analysis`、`funding-acquisition`、`investigation`、`methodology`、`project-administration`、`resources`、`software`、`supervision`、`validation`、`visualization`、`writing-original-draft` 和 `writing-review-editing`。空格、下划线和大写字母都能容忍（`Writing – review & editing` 读作 `writing-review-editing`）。
 
 ### 检查与警告
@@ -140,13 +144,23 @@ CRediT 角色即[贡献者角色分类法](https://credit.niso.org)中的十四�
     <tr><td><code>&#123;doi&#125;</code>、<code>&#123;doiUrl&#125;</code></td><td>DOI，以及它的 <code>https://doi.org/</code> 网址。</td></tr>
     <tr><td><code>&#123;journal&#125;</code>、<code>&#123;journalAbbrev&#125;</code></td><td>刊名，以及刊名缩写（没有缩写时取刊名）。</td></tr>
     <tr><td><code>&#123;volume&#125;</code>、<code>&#123;issue&#125;</code>、<code>&#123;pages&#125;</code></td><td>卷、期，以及页码范围（<em>181–190</em>）或论文编号。</td></tr>
-    <tr><td><code>&#123;citation&#125;</code></td><td>引用行：<em>J Mediterr Field Ecol 12(3): 181–190</em>。</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>引用行：<em>J Mediterr Field Ecol 12(3): 181–190</em>。<code>lpage</code> 与 <code>fpage</code> 相同的论文只印一页（印 <em>41</em>，而不是 <em>41–41</em>），与 <code>&#123;pages&#125;</code> 相同（自 postext 1.134 起）。</td></tr>
     <tr><td><code>&#123;received&#125;</code>、<code>&#123;accepted&#125;</code>、<code>&#123;published&#125;</code></td><td>各个日期，与 <code>&#123;publishDate&#125;</code> 一样按文档语言书写。</td></tr>
     <tr><td><code>&#123;license&#125;</code></td><td>许可声明；没有声明时取许可标识，再没有则取网址。</td></tr>
     <tr><td><code>&#123;keywords&#125;</code></td><td>关键词，以逗号分隔。</td></tr>
     <tr><td><code>&#123;articleType&#125;</code></td><td>原样写出的论文类型（<code>research-article</code>）。</td></tr>
   </tbody>
 </table>
+
+<em>自 postext 1.134 起</em>，另有三个占位符逐个语言印出论文的 `translations`：`{translatedTitle.pt}` 印出葡萄牙语标题，`{translatedAbstract.pt}` 印出其摘要，`{translatedKeywords.pt}` 印出其关键词，以逗号分隔。语言按前置元数据中的写法书写，不区分大小写；`pt` 也能读取单独的 `pt-BR`。论文没有给出的译文不印任何内容，并计为缺失的元数据。双语章首无须在标题行上加任何属性，就能在标题下印出另一种语言的标题：
+
+```json
+{
+  "kind": "text", "id": "trans", "content": "{translatedTitle.pt}", "italic": true, "overflow": "wrap",
+  "fontSize": { "value": 12.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
 
 单位编号使用 Unicode 上标数字，大多数正文字体都带有这些字符；缺少它们的字体会从文档的符号字体借用。下例中，论文的 H1 以一条色带开头，依次印出期刊行、标题、作者、单位和日期：
 
@@ -255,6 +269,8 @@ JATS（Journal Article Tag Suite，ANSI/NISO Z39.96）是期刊之间交换论�
 
 `journal-meta` 包含期刊的标识、刊名、缩写、ISSN 和出版者。`article-meta` 包含 DOI 与出版者标识、主题、标题及其译文、以 `contrib` 表示的作者（带 `contrib-id contrib-id-type="orcid"`）、以 `role vocab="credit"` 表示并附术语网址的 CRediT 角色、通讯作者的电子邮件与同等贡献标记、以 `aff` 表示并带 `institution-wrap` 和 ROR 标识的单位、以 `pub-date` 和 `history` 表示的日期、卷、期以及页码或 `elocation-id`、含版权与许可的 `permissions`、摘要、关键词，以及列出各项资助及其获得者的 `funding-group`。
 
+写成国名的国家按英语读取，<em>自 postext 1.134 起</em>也按论文的语言读取，因此葡萄牙语或西班牙语论文中的 `Brasil` 会得到代码 `BR`。使用 `scielo` 规范时，如果前置元数据只给出国家代码，按印出样式写的单位行（`institution content-type="original"`）会用论文的语言写出国名。
+
 ### 公式
 
 使用 `mathml+tex` 时，每个公式写成 `inline-formula` 或 `disp-formula`，其中的 `<alternatives>` 同时包含 MathML（`mml:math`，带标识）和 TeX 源码（`tex-math`），这正是 PubMed Central 的要求。带编号的行间公式保留它的 `label`，`\eqref` 则变成指向它的 `xref`。`mathml` 只写 MathML，`tex` 只写 TeX。MathML 由数学引擎生成；引擎无法启动时，公式只写成 TeX，写出器报 `mathUnavailable` 警告；引擎读不懂的公式保留为 TeX，并报 `mathTexOnly` 警告。
@@ -308,7 +324,24 @@ PMC 和 SciELO 规则只是这些服务所查内容的一部分，即排版者�
 
 每个条目都带有同一个固定日期，因此同一篇论文总是得到相同的字节。
 
-`crossrefDeposit(article, options)` 写出论文 DOI 的 Crossref 登记文件（schema 5.3.1）：期刊、期号和论文，包括其标题、带 ORCID iD 的作者和带 ROR 标识的单位、作为 `jats:abstract` 的摘要、日期、页码、资助（`fr:program`）、许可（`ai:program`）、DOI 及其落地页，以及参考文献。它需要登记者的名称和电子邮件、注册机构（registrant）和落地页网址（`resourceUrl`）。Postext 不登记任何内容：请用你自己的凭据，通过 Crossref 的网页登记表单或登记 API 自行上传该文件。
+`crossrefDeposit(article, options)` 写出论文 DOI 的 Crossref 登记文件（schema 5.3.1）：期刊、期号和论文，包括其标题、带 ORCID iD 的作者和带 ROR 标识的单位、作为 `jats:abstract` 的摘要、日期、页码、资助（`fr:program`）、许可（`ai:program`）、DOI 及其落地页，以及参考文献。它需要登记者的名称和电子邮件、注册机构（registrant）和落地页网址（`resourceUrl`）。
+
+<em>自 postext 1.134 起</em>，一份登记文件可以包含整期：向 `crossrefDeposit` 传入由 `{ article, resourceUrl, references?, abstract? }` 组成的列表，以及各篇论文共用的选项（登记者、注册机构、`batchId`、`timestamp`）。文件包含一个 `journal_issue`，日期取其中最早发表的论文，并按给定顺序为每篇论文各写一个 `journal_article`。每篇论文都必须注明本期的期刊、卷和期；注明其他期的论文会抛出错误。
+
+```ts
+const issue = crossrefDeposit(results.map((r, i) => ({
+  article: r.article,
+  resourceUrl: `https://journal.example.org/article/view/${ids[i]}`,
+  references: r.references,
+  abstract: r.abstract,
+})), {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  batchId: 'jmfe-12-3',
+});
+```
+
+Postext 不登记任何内容：请用你自己的凭据，通过 Crossref 的网页登记表单或登记 API 自行上传该文件。
 
 ## 从代码调用
 

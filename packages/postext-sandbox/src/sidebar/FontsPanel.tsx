@@ -1,6 +1,7 @@
 'use client';
 
 import { BookFonts } from './BookFonts.js';
+import { VariationFamilies } from './VariationFamilies.js';
 import { useCallback, useRef, useState } from 'react';
 import { ChevronRight, Pencil, Plus, RotateCcw, Trash2, Type, Upload } from 'lucide-react';
 import type { CustomFontFamily, CustomFontVariant, CustomFontStyle } from 'postext';
@@ -213,6 +214,7 @@ export function FontsPanel() {
       />
       <PanelBody padded>
         <BookFonts />
+        <VariationFamilies />
         <h3 className="mb-1 text-[0.72rem] font-semibold tracking-[0.12em] text-(--slate) pt-caps">
           {labels.customFonts}
         </h3>

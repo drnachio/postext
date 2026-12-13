@@ -100,6 +100,10 @@ The reader is lenient about shape and strict about identifiers. A name can be on
   </tbody>
 </table>
 
+### Page numbers
+
+*Since postext 1.134*, an article's pages are numbered from its `fpage`: a note that opens on page 41 of its issue prints 41 on its first page, with nothing set in `page.pageNumbering`. A `startAt` other than 1 still wins, and `page.pageNumbering.fromArticle: false` numbers from `startAt` whatever the front matter says (see [Page numbering](/en/docs/configuration-page-layout#numbering)). Only a whole number counts: an `fpage` such as `e12` leaves the numbering alone. In a book, the chapters after the first go on from the page before them.
+
 The CRediT roles are the fourteen of the [Contributor Roles Taxonomy](https://credit.niso.org), written in kebab case: `conceptualization`, `data-curation`, `formal-analysis`, `funding-acquisition`, `investigation`, `methodology`, `project-administration`, `resources`, `software`, `supervision`, `validation`, `visualization`, `writing-original-draft` and `writing-review-editing`. Spaces, underscores and capitals are tolerated (`Writing – review & editing` reads as `writing-review-editing`).
 
 ### Checks and the warning
@@ -140,13 +144,23 @@ Seventeen placeholders print the article in running heads, heading and opener de
     <tr><td><code>&#123;doi&#125;</code>, <code>&#123;doiUrl&#125;</code></td><td>The DOI, and its <code>https://doi.org/</code> address.</td></tr>
     <tr><td><code>&#123;journal&#125;</code>, <code>&#123;journalAbbrev&#125;</code></td><td>The journal's title, and its abbreviation (the title when there is none).</td></tr>
     <tr><td><code>&#123;volume&#125;</code>, <code>&#123;issue&#125;</code>, <code>&#123;pages&#125;</code></td><td>Volume, issue, and the page range (<em>181–190</em>) or the article number.</td></tr>
-    <tr><td><code>&#123;citation&#125;</code></td><td>The citation line: <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>The citation line: <em>J Mediterr Field Ecol 12(3): 181–190</em>. An article whose <code>lpage</code> is its <code>fpage</code> prints the one page (<em>41</em>, not <em>41–41</em>), as <code>&#123;pages&#125;</code> does (since postext 1.134).</td></tr>
     <tr><td><code>&#123;received&#125;</code>, <code>&#123;accepted&#125;</code>, <code>&#123;published&#125;</code></td><td>The dates, written in the document's language as <code>&#123;publishDate&#125;</code> is.</td></tr>
     <tr><td><code>&#123;license&#125;</code></td><td>The licence statement, else its id, else its address.</td></tr>
     <tr><td><code>&#123;keywords&#125;</code></td><td>The keywords, separated by commas.</td></tr>
     <tr><td><code>&#123;articleType&#125;</code></td><td>The article type as written (<code>research-article</code>).</td></tr>
   </tbody>
 </table>
+
+*Since postext 1.134*, three more placeholders print the article's `translations`, one language at a time: `{translatedTitle.pt}` prints the Portuguese title, `{translatedAbstract.pt}` its abstract and `{translatedKeywords.pt}` its keywords, separated by commas. The language is written as in the front matter, without regard to capitals, and `pt` also reads a lone `pt-BR`. A translation the article does not give prints nothing and counts as missing metadata. A bilingual opener prints the title under it in the other language with no attribute on the heading line:
+
+```json
+{
+  "kind": "text", "id": "trans", "content": "{translatedTitle.pt}", "italic": true, "overflow": "wrap",
+  "fontSize": { "value": 12.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
 
 The affiliation numbers are Unicode superscript digits, which most text faces carry; a face without them borrows them from the document's symbol font. Here the article's H1 opens with a band that prints the journal line, the title, the authors, their affiliations and the dates:
 
@@ -255,6 +269,8 @@ The file opens with the tag set's document type declaration as the NLM publishes
 
 `journal-meta` takes the journal's ids, title, abbreviation, ISSNs and publisher. `article-meta` takes the DOI and publisher id, the subjects, the title and its translations, the authors as `contrib` with `contrib-id contrib-id-type="orcid"`, their CRediT roles as `role vocab="credit"` with the term's address, the corresponding author's e-mail and the equal-contribution flag, the affiliations as `aff` with `institution-wrap` and the ROR id, the dates as `pub-date` and `history`, volume, issue and pages or `elocation-id`, `permissions` with the copyright and the licence, the abstracts, the keywords and `funding-group` with each award and its recipients.
 
+A country written as a name is read in English and, *since postext 1.134*, in the article's language as well, so `Brasil` in a Portuguese or Spanish article gets its code `BR`. With the `scielo` profile, the affiliation line as printed (`institution content-type="original"`) names the country, in the article's language, where the front matter gives only its code.
+
 ### Formulas
 
 With `mathml+tex`, each formula is written as `inline-formula` or `disp-formula` holding `<alternatives>`: the MathML (`mml:math`, with an id) and the TeX source (`tex-math`), which is what PubMed Central asks for. A numbered display formula keeps its `label`, and `\eqref` becomes an `xref` to it. `mathml` writes the MathML alone and `tex` the TeX alone. The MathML comes from the maths engine; if it cannot start, formulas are written as TeX only and the writer warns `mathUnavailable`, and a formula it cannot read is kept as TeX with a `mathTexOnly` warning.
@@ -308,7 +324,24 @@ The PMC and SciELO rules are a subset of what those services check: the ones a t
 
 Every entry carries the same fixed date, so the same article gives the same bytes.
 
-`crossrefDeposit(article, options)` writes the Crossref deposit (schema 5.3.1) of the article's DOI: the journal, the issue and the article with its titles, authors with ORCID iDs and affiliations with ROR ids, the abstract as `jats:abstract`, the dates, pages, funding (`fr:program`), licence (`ai:program`), the DOI with its landing page and the references. It needs the depositor's name and e-mail, the registrant and the landing page address (`resourceUrl`). Postext deposits nothing: upload the file to Crossref yourself, through its web deposit form or its deposit API, with your own credentials.
+`crossrefDeposit(article, options)` writes the Crossref deposit (schema 5.3.1) of the article's DOI: the journal, the issue and the article with its titles, authors with ORCID iDs and affiliations with ROR ids, the abstract as `jats:abstract`, the dates, pages, funding (`fr:program`), licence (`ai:program`), the DOI with its landing page and the references. It needs the depositor's name and e-mail, the registrant and the landing page address (`resourceUrl`).
+
+*Since postext 1.134*, one deposit can carry a whole issue: give `crossrefDeposit` a list of `{ article, resourceUrl, references?, abstract? }` and the options the articles share (depositor, registrant, `batchId`, `timestamp`). The file holds one `journal_issue`, dated by the first of its articles to come out, and one `journal_article` for each, in the order given. Every article must name the issue's journal, volume and issue; one that names another throws.
+
+```ts
+const issue = crossrefDeposit(results.map((r, i) => ({
+  article: r.article,
+  resourceUrl: `https://journal.example.org/article/view/${ids[i]}`,
+  references: r.references,
+  abstract: r.abstract,
+})), {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  batchId: 'jmfe-12-3',
+});
+```
+
+Postext deposits nothing: upload the file to Crossref yourself, through its web deposit form or its deposit API, with your own credentials.
 
 ## From code
 

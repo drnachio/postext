@@ -23,6 +23,7 @@ import { templateEditor } from '../templates/editorStore.js';
 import { headingInChapters, selectionTarget, type SelectionTarget } from './selectionTargets.js';
 import type { PageSelection } from './pageSelection.js';
 import { selectionChapters, selectionTemplates, type SelectionApply } from './selectionStore.js';
+import { formulaReadingHolds } from '../sidebar/sections/text/mathReading/readingOpen.js';
 
 export interface SelectionApplyDeps {
   dispatch: () => Dispatch<SandboxAction>;
@@ -135,6 +136,9 @@ function openSettings(deps: SelectionApplyDeps, group: Parameters<typeof request
  *  moment. */
 export function createSelectionApply(deps: SelectionApplyDeps): SelectionApply {
   return (sel, doc, mode = editModeNow()) => {
+    // A formula picked while the Formula reading tab is open is read there
+    // (#1978): the selection stays where it is.
+    if (formulaReadingHolds(doc, sel)) return;
     applyTarget(selectionTarget(doc, sel, mode), sel, doc, deps, mode);
   };
 }

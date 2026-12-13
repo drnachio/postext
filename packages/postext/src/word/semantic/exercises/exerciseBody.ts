@@ -21,6 +21,8 @@ import { renderInline, type InlineSource } from '../inline.js';
 import { exerciseStyles } from './exerciseStyles.js';
 import { paragraph, type ParaProps } from '../wml.js';
 import { LATIN_GRID_NOTE } from '../../../defaults/text/latinLanguageWords.js';
+import { INDIC_GRID_NOTE } from '../../../defaults/text/indicLanguageWords.js';
+import { SEA_GRID_NOTE } from '../../../defaults/text/seaLanguageWords.js';
 import { stringsKeyOf } from '../../../hyphenation/locale.js';
 
 /** An empty box and an empty ring to tick (#1444), as the white square
@@ -372,4 +374,6 @@ const GRID_NOTE: Record<string, string> = {
   ko: '격자는 PDF에 있습니다.',
   ar: 'الشبكة في ملف PDF.',
   ...LATIN_GRID_NOTE,
+  ...INDIC_GRID_NOTE,
+  ...SEA_GRID_NOTE,
 };

@@ -35,6 +35,8 @@ import { groundParagraph } from '../design/ground.js';
 import { pageGeometry } from '../sections.js';
 import { frameBoxStyle, numberTemplateHeading, overFrame, ruledLines, templateOf } from './frames.js';
 import { LATIN_PAGE_WORDS } from '../../../defaults/text/latinLanguageWords.js';
+import { INDIC_PAGE_WORDS } from '../../../defaults/text/indicLanguageWords.js';
+import { SEA_PAGE_WORDS } from '../../../defaults/text/seaLanguageWords.js';
 import { stringsKeyOf } from '../../../hyphenation/locale.js';
 
 export type PageKind = 'composedPage' | 'comicPage' | 'strip';
@@ -67,6 +69,8 @@ const WORDS: Record<string, PageWords> = {
   ko: { composedPage: '조판 페이지', comicPage: '만화 페이지', strip: '네 컷 만화', see: 'PDF 참조' },
   ar: { composedPage: 'صفحة مركّبة', comicPage: 'صفحة قصص مصوّرة', strip: 'شريط مصوّر', see: 'انظر ملف PDF' },
   ...LATIN_PAGE_WORDS,
+  ...INDIC_PAGE_WORDS,
+  ...SEA_PAGE_WORDS,
 };
 
 /** The placeholder's words in the book's language (English for one the

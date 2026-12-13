@@ -199,6 +199,8 @@ export function collectContentWarnings(
   // With no callout style configured every type is the built-in plain box:
   // a type is only wrong once there are styles to pick from.
   const calloutStyles = new Set((config?.calloutStyles ?? []).map((s) => s.id));
+  // The style a box that names none takes (`pickCalloutStyle`).
+  const firstCallout = config?.calloutStyles?.find((s) => !s.id.startsWith('__postext-'))?.id;
   const chipStyles = new Set((config?.chipStyles ?? DEFAULT_CHIP_STYLES).map((s) => s.id));
   const characterStyles = new Set((config?.characterStyles ?? []).map((s) => s.id));
   // A style run spreads over several spans: reported once.
@@ -339,6 +341,10 @@ export function collectContentWarnings(
           out.push({ kind: 'unknownParagraphStyle', style: attrs.style, ...abs(range) });
         } else if (b.containerName === 'callout' && calloutStyles.size > 0 && attrs.type !== undefined && !calloutStyles.has(attrs.type)) {
           out.push({ kind: 'unknownCalloutType', type: attrs.type, ...abs(range) });
+        } else if (b.containerName === 'callout' && calloutStyles.size > 0 && attrs.type === undefined && attrs.style !== undefined && attrs.style !== firstCallout) {
+          // A box names its style with `type` (#2020): `style` is read as
+          // none, and the box takes the first one.
+          out.push({ kind: 'unknownCalloutType', type: attrs.style, attribute: 'style', ...abs(range) });
         } else if (b.containerName === 'columns' && attrs.flow !== undefined && attrs.flow !== 'snake' && attrs.flow !== 'parallel') {
           out.push({ kind: 'columnsFlowUnknown', value: attrs.flow, ...abs(range) });
         } else if (b.containerName === 'diecut') {

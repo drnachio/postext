@@ -22,6 +22,7 @@
 import type { FigureStyle } from '../types.js';
 import { isGenericFamily } from './faces.js';
 import { primaryFontFamily } from '../measure/font.js';
+import { familyAxes } from './variationFamilies.js';
 
 /** Every {@link FigureStyle} value, in the order a picker lists them. */
 export const FIGURE_STYLES: readonly FigureStyle[] = [
@@ -64,34 +65,60 @@ export function figureFeatures(style: FigureStyle | undefined): FigureFeature[] 
 }
 
 const SEPARATOR = '@';
-const FEATURES_RE = /^(?:onum|lnum|pnum|tnum)(?:\+(?:onum|lnum|pnum|tnum))*$/;
+const FEATURE_SET = new Set<string>(FEATURE_ORDER);
+/** An axis setting of a variation family (`wdth=75`, `GRAD=-50`): a
+ *  four-letter tag and a number. */
+const AXIS_TOKEN = /^[A-Za-z0-9]{4}=-?\d+(?:\.\d+)?$/;
+/** A named instance of a variation family (`#Condensed`). */
+const INSTANCE_MARK = '#';
 
 function unquoted(family: string): string {
   const f = family.trim();
   return /^(["']).*\1$/.test(f) ? f.slice(1, -1).trim() : f;
 }
 
-/** A family name's parts: the family its files are, and the features a
- *  feature family sets them with (none for a plain family). */
+/** A variation axis set to a value: `['wdth', 75]`. */
+export type FontAxisValue = readonly [tag: string, value: number];
+
+/** A family name's parts: the family its files are, the features a
+ *  feature family sets them with (none for a plain family), and, for a
+ *  variation family (#2015, `fontVariations`), the axis values and the
+ *  named instance it sets the variable font at. */
 export interface FeatureFamilyParts {
   family: string;
   features: readonly FigureFeature[];
+  /** Axis values, by tag in alphabetical order. */
+  axes: readonly FontAxisValue[];
+  /** A named instance of the font's `fvar` table. */
+  instance?: string;
 }
 
-/** The parts of a family name {@link featureFamily} wrote
- *  (`Lora@onum+tnum` → Lora, onum and tnum); a plain family comes back as
- *  it is, with no features. */
+/** The parts of a family name {@link featureFamily} or
+ *  {@link variationFamily} wrote (`Lora@onum+tnum` → Lora, onum and
+ *  tnum; `Roboto Flex@#Condensed+wdth=75` → Roboto Flex, the instance
+ *  Condensed, wdth 75); a plain family comes back as it is, with none. */
 export function featureFamilyParts(family: string): FeatureFamilyParts {
   const f = unquoted(family);
   const at = f.lastIndexOf(SEPARATOR);
-  const tail = at > 0 ? f.slice(at + 1) : '';
-  if (!FEATURES_RE.test(tail)) return { family, features: [] };
-  return { family: f.slice(0, at), features: tail.split('+') as FigureFeature[] };
+  const plain: FeatureFamilyParts = { family, features: [], axes: [] };
+  if (at <= 0 || at === f.length - 1) return plain;
+  const features: FigureFeature[] = [];
+  const axes: Array<[string, number]> = [];
+  let instance: string | undefined;
+  for (const token of f.slice(at + 1).split('+')) {
+    if (FEATURE_SET.has(token)) features.push(token as FigureFeature);
+    else if (AXIS_TOKEN.test(token)) axes.push([token.slice(0, 4), Number(token.slice(5))]);
+    else if (token.startsWith(INSTANCE_MARK) && token.length > 1 && instance === undefined) instance = token.slice(1).trim();
+    else return plain;
+  }
+  return { family: f.slice(0, at), features, axes, ...(instance ? { instance } : {}) };
 }
 
-/** Whether `family` is a feature family. */
+/** Whether `family` is a feature family or a variation family: its base
+ *  family's files declared again under its name, with settings. */
 export function isFeatureFamily(family: string): boolean {
-  return featureFamilyParts(family).features.length > 0;
+  const parts = featureFamilyParts(family);
+  return parts.features.length > 0 || parts.axes.length > 0 || parts.instance !== undefined;
 }
 
 /** The family a feature family's files are (`Lora@onum` → Lora); any
@@ -100,12 +127,24 @@ export function baseFontFamily(family: string): string {
   return featureFamilyParts(family).family;
 }
 
+/** The name of the family that sets `base` in `features`, at `axes` and
+ *  `instance`: the base family itself when there are none. */
+export function writeFeatureFamily(base: string, features: readonly FigureFeature[], axes: readonly FontAxisValue[] = [], instance?: string): string {
+  const tokens: string[] = FEATURE_ORDER.filter((f) => features.includes(f));
+  const name = instance?.trim().split('+').join(' ').split(SEPARATOR).join(' ');
+  if (name) tokens.push(`${INSTANCE_MARK}${name}`);
+  const byTag = new Map<string, number>();
+  for (const [tag, value] of axes) if (/^[A-Za-z0-9]{4}$/.test(tag) && Number.isFinite(value)) byTag.set(tag, value);
+  for (const tag of [...byTag.keys()].sort()) tokens.push(`${tag}=${Math.round(byTag.get(tag)! * 1000) / 1000}`);
+  return tokens.length > 0 ? `${base}${SEPARATOR}${tokens.join('+')}` : base;
+}
+
 /** The feature family that sets `family`'s base family in `features` (the
- *  base family itself when there are none). */
+ *  base family itself when there are none); the axes and instance of a
+ *  variation family are kept. */
 export function featureFamily(family: string, features: readonly FigureFeature[]): string {
-  const base = unquoted(baseFontFamily(family));
-  const list = FEATURE_ORDER.filter((f) => features.includes(f));
-  return list.length > 0 ? `${base}${SEPARATOR}${list.join('+')}` : base;
+  const parts = featureFamilyParts(family);
+  return writeFeatureFamily(unquoted(parts.family), features, parts.axes, parts.instance);
 }
 
 /** Whether a family can be declared with features; the host's answer, by
@@ -136,15 +175,23 @@ export function setFigureStyleFamilies(test: ((family: string) => boolean) | und
  */
 export function withFigureStyle(fontFamily: string, style: FigureStyle | undefined): string {
   if (!isFigureStyle(style)) return fontFamily;
-  const base = unquoted(baseFontFamily(primaryFontFamily(fontFamily)));
-  if (isGenericFamily(base) || !takesFeatures(base)) return base;
-  return featureFamily(base, figureFeatures(style));
+  const parts = featureFamilyParts(unquoted(primaryFontFamily(fontFamily)));
+  const base = unquoted(parts.family);
+  // A variation family keeps its axes and instance (#2015).
+  if (isGenericFamily(base) || !takesFeatures(base)) return writeFeatureFamily(base, [], parts.axes, parts.instance);
+  return writeFeatureFamily(base, figureFeatures(style), parts.axes, parts.instance);
 }
 
 /** The `featureSettings` descriptor of a feature family's faces
  *  (`"onum" 1, "tnum" 1`); empty for none. */
 export function fontFeatureSettings(features: readonly FigureFeature[]): string {
   return features.map((f) => `"${f}" 1`).join(', ');
+}
+
+/** The `variationSettings` descriptor (CSS `font-variation-settings`) of a
+ *  variation family's axes (`"wdth" 75, "GRAD" -50`); empty for none. */
+export function fontVariationSettings(axes: readonly FontAxisValue[]): string {
+  return axes.map(([tag, value]) => `"${tag}" ${value}`).join(', ');
 }
 
 /** The CSS `font-variant-numeric` value of a feature family's features
@@ -165,8 +212,13 @@ function featureFontValue(value: string): string | undefined {
     const open = value.lastIndexOf(q, value.length - q.length - 1);
     if (open < 0) return undefined;
     const parts = featureFamilyParts(value.slice(open + q.length, value.length - q.length));
-    if (parts.features.length === 0) return undefined;
-    return `${value.slice(0, open)}${q}${parts.family}${q};font-variant-numeric:${fontVariantNumeric(parts.features)}`;
+    if (parts.features.length === 0 && parts.axes.length === 0 && !parts.instance) return undefined;
+    // A variation family (#2015): its axes, a named instance's included
+    // once its file is noted, as `font-variation-settings`.
+    const axes = familyAxes(value.slice(open + q.length, value.length - q.length));
+    const variations = axes.length > 0 ? `;font-variation-settings:${fontVariationSettings(axes).split('"').join(q)}` : '';
+    const numeric = parts.features.length > 0 ? `;font-variant-numeric:${fontVariantNumeric(parts.features)}` : '';
+    return `${value.slice(0, open)}${q}${parts.family}${q}${numeric}${variations}`;
   }
   return undefined;
 }

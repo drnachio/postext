@@ -52,7 +52,7 @@ import { calloutIcon, calloutTitle } from './calloutHead.js';
 import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
 import { echoes, letters } from './echoes.js';
-import { cellImageOf, cropOf, plainCaption, typeCaption } from './figures.js';
+import { cellImageOf, cropOf, diagramLinksOf, plainCaption, typeCaption } from './figures.js';
 
 /** Where an id landed: its content document and element id. */
 export interface Loc {
@@ -1387,7 +1387,7 @@ class DocWalker {
       captionAbove,
       note: lines(rb.noteLines),
       ...(rb.video ? { video: rb.video } : {}),
-      ...(rb.score && rb.score.systems.length > 0 ? { score: { systems: rb.score.systems.map((s) => s.system.svg), color: rb.score.color } } : {}),
+      ...(rb.score && rb.score.systems.length > 0 ? { score: { systems: rb.score.systems.map((s) => s.system.svg), color: rb.score.color, ...diagramLinksOf(rb.score) } } : {}),
       ...(this.wraps.has(block.id) ? { wrap: this.wraps.get(block.id)! } : {}),
       // A `:::figure`'s labels (#862): the picture's text, in label order.
       // A forced break in a label (`Pico Albar \\ 2565 m`) reads as a space.
@@ -1567,7 +1567,7 @@ function escapeText(text: string): string {
  *  as its base family. */
 function capFamily(family: string): string {
   const parts = featureFamilyParts(family);
-  return (parts.features.length > 0 ? `'${parts.family}'` : family).replace(/"/g, "'");
+  return (parts.features.length > 0 || parts.axes.length > 0 || parts.instance ? `'${parts.family}'` : family).replace(/"/g, "'");
 }
 
 /** The paragraph style a block of a `:::paragraphs` container was set in,

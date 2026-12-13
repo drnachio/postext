@@ -8,7 +8,8 @@
 // faces any other way declares the feature family's itself.
 
 import type { FontFaceLike, FontFaceSetLike } from './faces.js';
-import { featureFamilyParts, fontFeatureSettings } from './figureStyle.js';
+import { featureFamilyParts, fontFeatureSettings, isFeatureFamily } from './figureStyle.js';
+import { familyFaceSettings } from './variationFamilies.js';
 
 type FontFaceConstructor = new (family: string, source: string | ArrayBuffer | ArrayBufferView, descriptors?: FontFaceDescriptors) => FontFaceLike;
 
@@ -139,7 +140,7 @@ function sourceKey(file: FaceSource): string {
  */
 export function addFeatureFaces(fontSet: FontFaceSetLike, family: string, files: readonly FaceSource[], FontFaceCtor?: FontFaceConstructor): FontFaceLike[] {
   const parts = featureFamilyParts(family);
-  if (parts.features.length === 0) return [];
+  if (!isFeatureFamily(family)) return [];
   const Ctor = FontFaceCtor ?? (globalThis as { FontFace?: FontFaceConstructor }).FontFace;
   if (!Ctor) return [];
   let byFamily = declared.get(fontSet);
@@ -147,7 +148,8 @@ export function addFeatureFaces(fontSet: FontFaceSetLike, family: string, files:
   const name = unquote(family);
   let seen = byFamily.get(name.toLowerCase());
   if (!seen) byFamily.set(name.toLowerCase(), (seen = { bytes: new WeakSet(), texts: new Set() }));
-  const featureSettings = fontFeatureSettings(parts.features);
+  // A variation family (#2015) is declared at its axes as well.
+  const settings = familyFaceSettings(family, parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined);
   const added: FontFaceLike[] = [];
   for (const file of files) {
     if (typeof file.source === 'string') {
@@ -159,7 +161,7 @@ export function addFeatureFaces(fontSet: FontFaceSetLike, family: string, files:
       seen.bytes.add(file.source);
     }
     try {
-      const face = new Ctor(name, file.source, { ...file.descriptors, featureSettings });
+      const face = new Ctor(name, file.source, { ...file.descriptors, ...settings });
       fontSet.add(face);
       added.push(face);
     } catch {
@@ -176,6 +178,6 @@ export function addFeatureFaces(fontSet: FontFaceSetLike, family: string, files:
  */
 export function declareFeatureFaces(fontSet: FontFaceSetLike, family: string, FontFaceCtor?: FontFaceConstructor): FontFaceLike[] {
   const parts = featureFamilyParts(family);
-  if (parts.features.length === 0) return [];
+  if (!isFeatureFamily(family)) return [];
   return addFeatureFaces(fontSet, family, baseFaceSources(fontSet, parts.family), FontFaceCtor);
 }

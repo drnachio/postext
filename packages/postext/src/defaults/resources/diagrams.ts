@@ -11,9 +11,10 @@ export const DEFAULT_DIAGRAMS_CONFIG: Omit<ResolvedDiagramsConfig, 'layer' | 'cl
   minScale: 0.75,
   align: 'center',
   print: { minStrokeWidth: { value: 0.25, unit: 'pt' }, minTextSize: { value: 6, unit: 'pt' } },
+  stepReveal: false,
 };
 
-const OWN_KEYS = new Set(['enabled', 'inputs', 'theme', 'resourceType', 'fit', 'minScale', 'align', 'classes', 'types', 'sourceStyles', 'print']);
+const OWN_KEYS = new Set(['enabled', 'inputs', 'theme', 'resourceType', 'fit', 'minScale', 'align', 'classes', 'types', 'sourceStyles', 'print', 'stepReveal']);
 
 /** Resolve `diagrams` and `diagramThemes`: settings get their defaults, the
  *  style layer (`font`, `node`, `edge` …) is kept as written. */
@@ -35,6 +36,7 @@ export function resolveDiagramsConfig(partial: DiagramsConfig | undefined, theme
       minStrokeWidth: p.print?.minStrokeWidth ?? d.print.minStrokeWidth,
       minTextSize: p.print?.minTextSize ?? d.print.minTextSize,
     },
+    stepReveal: p.stepReveal === true,
     layer,
     classes: p.classes ?? [],
     types: p.types ?? {},
@@ -63,6 +65,7 @@ export function stripDiagramsDefaults(diagrams?: DiagramsConfig): DiagramsConfig
   if (out.fit === d.fit) delete out.fit;
   if (out.minScale === d.minScale) delete out.minScale;
   if (out.align === d.align) delete out.align;
+  if (out.stepReveal === d.stepReveal) delete out.stepReveal;
   if (out.classes && out.classes.length === 0) delete out.classes;
   if (out.types && Object.keys(out.types).length === 0) delete out.types;
   if (out.print) {

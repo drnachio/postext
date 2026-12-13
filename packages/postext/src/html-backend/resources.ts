@@ -14,6 +14,7 @@ import { wordSegmentsOf, renderTextSegment, renderWordTextSegment, glossLinkRuns
 import { type TextDirection, quoteFontString, lineCjkDecl, ligaturesDecl, segmentBox, segmentCjk, cjkTextDecl } from './styles.js';
 import { wordsHtml, esc } from './textRuns.js';
 import { htmlLinkFill, lineLinkUnderlinesHtml } from './linkPaint.js';
+import { renderDiagramBodyHtml } from './diagramHtml.js';
 import { type VerticalHtml, renderVerticalLine } from './vertical.js';
 
 // ---------------------------------------------------------------------------
@@ -382,7 +383,7 @@ export function renderResourceBlockHtml(block: VDTBlock, paint: HtmlPaint): stri
   } else if (rb.kind === 'table') {
     parts.push(renderResourceTable(rb, bx, by, options));
   } else if (rb.kind === 'score' || rb.kind === 'diagram') {
-    parts.push(renderScoreBodyHtml(rb, bx, by, bw, bh));
+    parts.push(rb.kind === 'diagram' ? renderDiagramBodyHtml(rb, bx, by, bw, bh, options) : renderScoreBodyHtml(rb, bx, by, bw, bh));
   }
 
   // Caption bar (behind the caption lines), like other absolute decorations.

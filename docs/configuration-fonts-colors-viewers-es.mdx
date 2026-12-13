@@ -243,6 +243,67 @@ Postext mide el texto con las funciones OpenType ya activadas, de modo que los s
 - **PDF**: incrusta los archivos originales de la familia base y compone el texto con las funciones OpenType activas.
 - **Línea de comandos**: Skia (el motor de canvas de `postext`) no aplica `featureSettings` directamente, así que la CLI genera en memoria una copia de la fuente cuya tabla `cmap` redirige cada dígito al glifo sustituto. Esto cubre todas las sustituciones simples; si una fuente construye sus cifras mediante sustituciones contextuales, en la CLI mantendrá sus cifras nativas.
 
+## Fuentes variables
+
+*Desde postext 1.134.* Una fuente variable guarda en un solo archivo todo un espacio de diseño: peso, anchura, tamaño óptico y los demás ejes que le dio su diseñador (Roboto Flex tiene trece). `fontVariations` da nombre a puntos de ese espacio, y cualquier campo de fuente puede usar ese nombre como el de una familia.
+
+```ts
+interface FontVariationFamily {
+  name: string;                    // el nombre que usan los estilos
+  family: string;                  // la familia variable de cuyos archivos sale
+  instance?: string;               // una instancia con nombre de la fuente ('Condensed', 'Italic')
+  axes?: Record<string, number>;   // valores de los ejes por etiqueta, sobre los de la instancia
+}
+
+interface PostextConfig {
+  // ...
+  fontVariations?: FontVariationFamily[];
+}
+```
+
+```ts
+const config: PostextConfig = {
+  fontVariations: [
+    { name: 'Flex Headline', family: 'Roboto Flex', axes: { wdth: 25, wght: 1000 } },
+    { name: 'Flex Quote', family: 'Roboto Flex', instance: 'Italic', axes: { wdth: 112 } },
+  ],
+  headings: { fontFamily: 'Flex Headline' },
+  paragraphStyles: [{ id: 'quote', fontFamily: 'Flex Quote' }],
+};
+```
+
+La misma familia se puede escribir directamente en un campo de fuente, sin `fontVariations`: `'Roboto Flex@wdth=75+GRAD=-25'` fija ejes, `'Roboto Flex@#Condensed'` una instancia con nombre, y las dos cosas se combinan (`'Roboto Flex@#Italic+wdth=112'`). Las entradas de `fontVariations` se reescriben de esa forma al leer la configuración.
+
+### Qué valores de los ejes toma un estilo
+
+- **El peso sigue al texto** salvo que se fije `wght`: un tramo en negrita de `Flex Quote` se compone con peso 700 de la misma instancia.
+- **El tamaño óptico sigue al cuerpo.** Si la fuente tiene un eje `opsz` y el estilo no lo fija, cada cuerpo toma su propio tamaño óptico, en píxeles CSS como los cuentan los navegadores: un texto de 10 pt se compone con `opsz` 13,33 y un título de 48 pt con 64.
+- **Una instancia con nombre** aporta todos sus ejes salvo el peso y el tamaño óptico, que siguen al texto. Los valores de `axes` mandan sobre los de la instancia.
+- **Un valor fuera del rango de un eje** se ajusta al rango; un eje que la fuente no tiene se ignora.
+
+### Las fuentes variables en cada salida
+
+La maquetación mide cada estilo con HarfBuzz en sus propios valores de los ejes, así que los cortes de línea coinciden en todas las salidas:
+
+- **Vista previa en Canvas y worker de maquetación**: el archivo de la fuente se registra otra vez con el nombre de la familia variable y el descriptor `variationSettings` de `FontFace`, como los [estilos de cifras](#estilos-de-cifras) registran las familias de rasgos.
+- **HTML y EPUB**: la familia base con `font-variation-settings` de CSS.
+- **PDF**: se corta una instancia estática de la fuente para cada juego de valores de los ejes y cada peso y cuerpo en uso (el instanciador de HarfBuzz, `harfbuzz-subset.wasm`), de modo que el PDF lleva contornos corrientes y no pide al lector que sepa de fuentes variables. Un host que sirva el archivo wasm desde otro sitio lo pasa en la opción `harfbuzzSubsetWasm` de `renderToPdf`. Si el instanciador no carga, el PDF usa la instancia por defecto de la fuente y avisa con `variableFontDefaultInstance`.
+- **Línea de comandos**: los PDF, como arriba; las imágenes de página de Skia dibujan la instancia por defecto.
+
+## Fuentes de color
+
+*Desde postext 1.134.* Una fuente de color dibuja sus glifos en capas de color: COLRv0 (capas planas de una paleta), COLRv1 (degradados, transformaciones y recortes) o SVG-in-OpenType. Las fuentes de emoji son el caso habitual, y `symbolFont` la forma habitual de usarlas: si se nombra allí `'Noto Color Emoji'`, todos los emoji que les faltan a las fuentes del texto salen de ella.
+
+En el PDF cada glifo de color se pinta con vectores: trazados de recorte, rellenos lisos y degradados lineales, radiales y cónicos, leídos de la tabla `COLR` de la fuente mediante las llamadas de pintado de HarfBuzz o de su tabla `SVG`. El glifo se escribe además como texto en el modo de render 3 (invisible), de modo que copiar, buscar y los lectores de pantalla siguen recibiendo el carácter. La fuente se incrusta sin sus tablas de color. El PDF sigue siendo válido como PDF/A y PDF/UA; PDF/A-1, que no admite transparencias, convierte los colores translúcidos en opacos.
+
+Qué imprime cada formato:
+
+- **COLRv0 y COLRv1**: los dibujan los navegadores actuales en la vista previa en Canvas y en el visor HTML, y salen en el PDF.
+- **SVG-in-OpenType**: sale en el PDF, pero Chrome no dibuja sus glifos de color. Fontsource sirve Noto Color Emoji en este formato; para las vistas previas del navegador conviene el corte COLRv1 de Google (la familia `Noto Color Emoji` de Google Fonts o un archivo subido).
+- **Las fuentes de color de mapa de bits** (`CBDT`, `sbix`) no se pintan en el PDF: sus glifos salen con los contornos de la fuente, si los tiene.
+
+Los modos de fusión de COLRv1 se pintan como superposiciones simples, y el texto vertical y el texto sobre trazados SVG conservan los glifos de contorno de la fuente.
+
 ## Paleta de colores
 
 Con `colorPalette` puedes definir un catálogo de muestras con nombre en la raíz de `PostextConfig` y vincularlas desde cualquier `ColorValue` del documento. Funciona exactamente como las variables CSS o el panel de muestras de InDesign: editas un color en un único sitio y se actualiza de golpe en todo el libro.
@@ -548,7 +609,7 @@ interface PdfGenerationConfig {
       <td><code>accessible</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
-      <td>Genera un PDF etiquetado orientado a PDF/UA-1. Incluye el árbol de estructura lógica en orden de lectura (encabezados sin saltos de nivel, párrafos, listas, citas, recuadros, tablas con cabeceras, figuras con texto alternativo y pie, fórmulas, referencias como enlaces y bloques <code>:::toc</code> como un único <code>TOC</code> con entradas <code>TOCI</code>: número en <code>Lbl</code> y título más página como <code>Reference</code> enlazado), título e idioma del documento (el <code>locale</code> principal), identificador PDF/UA en XMP y marcado como artefactos de todos los elementos decorativos (fondo, filetes, rejilla, titulillos, folios, marcas de corte, cabeceras repetidas de tabla y avisos de continuación de recuadros) para que los lectores de pantalla los ignoren. Si una figura carece de <code>altText</code>, usa su pie o, en su defecto, su etiqueta. Los flotantes se leen justo tras el texto que los cita por primera vez (o tras el párrafo previo a su <code>::resource</code> o apertura de recuadro), aunque caigan en otra página; una lista o un índice interrumpidos por un flotante siguen siendo un único elemento, igual que una lista dentro de un recuadro flotante o fijo (<code>placement: 'fixed'</code>). Desactívalo solo si la imprenta exige un PDF sin estructura de etiquetas. Desde postext 1.136, un <code>:::glossary</code> es un <code>L</code> con los lemas en <code>Lbl</code>, y la forma corta de una abreviatura un <code>Span</code> cuyo <code>/E</code> guarda su expansión (véase [Glosarios y abreviaturas](/es/docs/document-format-glossary)). Desde postext 1.138, con <code>'pdfua-2'</code> en <code>conformance</code> el árbol se escribe para PDF/UA-2 (PDF 2.0): espacios de nombres de estructura, <code>Title</code>, <code>FENote</code> y el MathML de las fórmulas (véase <a href="/es/docs/configuration-pdf-output#pdf-de-archivo-pdfa">PDF de archivo (PDF/A)</a>).</td>
+      <td>Genera un PDF etiquetado orientado a PDF/UA-1. Incluye el árbol de estructura lógica en orden de lectura (encabezados sin saltos de nivel, párrafos, listas, citas, recuadros, tablas con cabeceras, figuras con texto alternativo y pie, fórmulas, referencias como enlaces y bloques <code>:::toc</code> como un único <code>TOC</code> con entradas <code>TOCI</code>: número en <code>Lbl</code> y título más página como <code>Reference</code> enlazado), título e idioma del documento (el <code>locale</code> principal), identificador PDF/UA en XMP y marcado como artefactos de todos los elementos decorativos (fondo, filetes, rejilla, titulillos, folios, marcas de corte, cabeceras repetidas de tabla y avisos de continuación de recuadros) para que los lectores de pantalla los ignoren. Si una figura carece de <code>altText</code>, usa su pie o, en su defecto, su etiqueta. Los flotantes se leen justo tras el texto que los cita por primera vez (o tras el párrafo previo a su <code>::resource</code> o apertura de recuadro), aunque caigan en otra página; una lista o un índice interrumpidos por un flotante siguen siendo un único elemento, igual que una lista dentro de un recuadro flotante o fijo (<code>placement: 'fixed'</code>). Desactívalo solo si la imprenta exige un PDF sin estructura de etiquetas. Desde postext 1.132, un <code>:::glossary</code> es un <code>L</code> con los lemas en <code>Lbl</code>, y la forma corta de una abreviatura un <code>Span</code> cuyo <code>/E</code> guarda su expansión (véase [Glosarios y abreviaturas](/es/docs/document-format-glossary)). Desde postext 1.132, con <code>'pdfua-2'</code> en <code>conformance</code> el árbol se escribe para PDF/UA-2 (PDF 2.0): espacios de nombres de estructura, <code>Title</code>, <code>FENote</code> y el MathML de las fórmulas (véase <a href="/es/docs/configuration-pdf-output#pdf-de-archivo-pdfa">PDF de archivo (PDF/A)</a>).</td>
     </tr>
     <tr>
       <td><code>baselineGrid</code></td>
@@ -566,7 +627,7 @@ interface PdfGenerationConfig {
       <td><code>conformance</code></td>
       <td><code>PdfConformance[]</code></td>
       <td><code>[]</code></td>
-      <td>Las normas que el archivo declara cumplir: un objetivo PDF/A (<code>'pdfa-1b'</code>, <code>'pdfa-1a'</code>, <code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) y <code>'pdfua-1'</code>. Se combinan entre sí y con <code>print.standard</code>, de modo que un mismo archivo puede ser PDF/X-4, PDF/A-2b y PDF/UA-1. Un nivel <code>a</code> y <code>'pdfua-1'</code> etiquetan el archivo aunque <code>accessible</code> esté desactivado. Véase <a href="/es/docs/configuration-pdf-output#pdf-de-archivo-pdfa">PDF de archivo (PDF/A)</a>. <code>'pdfua-2'</code> (postext 1.138) es PDF/UA-2, la forma para PDF 2.0, solo o con <code>'pdfa-4'</code> o <code>'pdfa-4f'</code>.</td>
+      <td>Las normas que el archivo declara cumplir: un objetivo PDF/A (<code>'pdfa-1b'</code>, <code>'pdfa-1a'</code>, <code>'pdfa-2b'</code>, <code>'pdfa-2u'</code>, <code>'pdfa-2a'</code>, <code>'pdfa-3b'</code>, <code>'pdfa-3u'</code>, <code>'pdfa-3a'</code>, <code>'pdfa-4'</code>, <code>'pdfa-4f'</code>) y <code>'pdfua-1'</code>. Se combinan entre sí y con <code>print.standard</code>, de modo que un mismo archivo puede ser PDF/X-4, PDF/A-2b y PDF/UA-1. Un nivel <code>a</code> y <code>'pdfua-1'</code> etiquetan el archivo aunque <code>accessible</code> esté desactivado. Véase <a href="/es/docs/configuration-pdf-output#pdf-de-archivo-pdfa">PDF de archivo (PDF/A)</a>. <code>'pdfua-2'</code> (postext 1.132) es PDF/UA-2, la forma para PDF 2.0, solo o con <code>'pdfa-4'</code> o <code>'pdfa-4f'</code>.</td>
     </tr>
     <tr>
       <td><code>archive</code></td>

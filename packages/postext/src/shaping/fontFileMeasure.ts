@@ -47,6 +47,7 @@ import { parseUnicodeRange } from '../svg/fontRegistry.js';
 import type { HarfBuzz, HbFeatureSet, HbFontHandle, HbRunMeasure } from './harfbuzz.js';
 import { textRuns, visualOrder, type TextRun, type TextRuns } from './textRuns.js';
 import { fontTables, hheaMetrics, variationAxes } from './fontTables.js';
+import { variationSettings } from './variationSettings.js';
 
 export { hheaMetrics };
 
@@ -64,6 +65,9 @@ interface MeasuredFace {
   features: readonly Feature[];
   /** The variation axes of its `fvar` table. */
   axes: ReadonlySet<string>;
+  /** The axes its `variationSettings` set (a variation family, #2015):
+   *  over the weight and the optical size, as Chrome sets them. */
+  variations: readonly Feature[];
   /** `hhea` ascender and descender, font units (descender positive). */
   ascender: number;
   descender: number;
@@ -124,6 +128,9 @@ export interface MeasuredFaceOptions {
   unicodeRange?: string;
   /** The face's CSS `font-feature-settings` (a feature family, #1237). */
   featureSettings?: string;
+  /** The face's CSS `font-variation-settings` (a variation family,
+   *  #2015): axes the face is set at whatever the weight and size. */
+  variationSettings?: string;
 }
 
 /**
@@ -149,9 +156,10 @@ export function noteMeasuredFace(family: string, weight: number | string, style:
     ranges: parseUnicodeRange(options.unicodeRange),
     features: featureSettings(options.featureSettings),
     axes: variationAxes(bytes, tables),
+    variations: variationSettings(options.variationSettings).filter(([tag]) => variationAxes(bytes, tables).has(tag)),
     ...(hheaMetrics(bytes, tables) ?? { ascender: 0, descender: 0 }),
   };
-  const same = list.findIndex((f) => f.weight[0] === face.weight[0] && f.weight[1] === face.weight[1] && f.style === face.style && String(f.ranges) === String(face.ranges) && String(f.features) === String(face.features));
+  const same = list.findIndex((f) => f.weight[0] === face.weight[0] && f.weight[1] === face.weight[1] && f.style === face.style && String(f.ranges) === String(face.ranges) && String(f.features) === String(face.features) && String(f.variations) === String(face.variations));
   if (same >= 0) list.splice(same, 1);
   list.push(face);
   faces.set(key, list);
@@ -187,13 +195,17 @@ function opened(face: MeasuredFace): HbFontHandle {
   return face.handle;
 }
 
-/** The face as it is set at `weight` and `px`: a variable face's instance. */
+/** The face as it is set at `weight` and `px`: a variable face's instance.
+ *  The axes its `variationSettings` name win over the weight and the size,
+ *  as Chrome sets a face declared with them. */
 function instance(face: MeasuredFace, weight: number, px: number): HbFontHandle {
   const variations: Feature[] = [];
-  if (face.axes.has('wght')) variations.push(['wght', Math.min(face.weight[1], Math.max(face.weight[0], weight))]);
-  if (face.axes.has('opsz')) variations.push(['opsz', px]);
+  const pinned = new Set(face.variations.map(([tag]) => tag));
+  if (face.axes.has('wght') && !pinned.has('wght')) variations.push(['wght', Math.min(face.weight[1], Math.max(face.weight[0], weight))]);
+  if (face.axes.has('opsz') && !pinned.has('opsz')) variations.push(['opsz', Math.round(px * opticalScale * 100) / 100]);
+  variations.push(...face.variations);
   if (variations.length === 0) return opened(face);
-  const key = variations.map((v) => v[1]).join('|');
+  const key = variations.map((v) => `${v[0]}${v[1]}`).join('|');
   face.instances ??= new Map();
   let font = face.instances.get(key);
   if (!font) face.instances.set(key, (font = hb().varied(opened(face), variations, face)));
@@ -506,6 +518,20 @@ export function measureFromFontFile(state: ContextState, text: string): FontFile
 export function whyNotMeasured(state: ContextState, text: string): string | undefined {
   const m = tryMeasure(state, text);
   return typeof m === 'string' ? m : undefined;
+}
+
+/** CSS px per layout px: a variable face's optical size (`opsz`) is the
+ *  text's size in CSS px, as a browser sets it (#2015), whatever the
+ *  page's dpi. */
+let opticalScale = 1;
+
+/** Set the optical size of the text measured from now on to its size in
+ *  CSS px for a page of `dpi` (the engine sets it from `page.dpi`). */
+export function setMeasureDpi(dpi: number): void {
+  const scale = dpi > 0 ? 96 / dpi : 1;
+  if (scale === opticalScale) return;
+  opticalScale = scale;
+  resolvedCache.clear();
 }
 
 /** The HarfBuzz to measure with, or how to start it on the first measure. */

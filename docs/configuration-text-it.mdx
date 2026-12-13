@@ -159,6 +159,12 @@ La proprietà `bodyText` governa l’intera impaginazione dei paragrafi ordinari
       <td>Se impostato su <code>false</code>, elimina il rientro della prima riga nel paragrafo immediatamente successivo a un titolo: è una convenzione editoriale molto diffusa nella saggistica e nelle pubblicazioni scientifiche. Vale lo stesso dopo una direttiva <a href="/it/docs/document-format-directives#space"><code>:::space</code></a>. Eventuali riquadri fuori dal flusso (nella colonna laterale con <code>span: 'side'</code>, flottanti in testa o al piede, oppure fissi) e figure flottanti interposti vengono ignorati: nella sua colonna il paragrafo continua a seguire il titolo e resta senza rientro. Un riquadro collocato nel flusso (<code>placement: 'here'</code>) interrompe invece la sequenza e restituisce il rientro al paragrafo che segue. Non ha effetto quando è attivo <code>hangingIndent</code>.</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>come <code>indentAfterHeading</code></td>
+      <td>Impostato su <code>false</code>, compone senza rientro il primo paragrafo di un riquadro (<code>:::callout</code>), come dopo un titolo, qualunque cosa preceda il riquadro. Se non è impostato, segue <code>indentAfterHeading</code>: un libro che compone senza rientro i primi paragrafi fa lo stesso con l’inizio dei suoi riquadri, e uno che rientra ogni paragrafo rientra anche quello. <code>true</code> lo rientra, a meno che subito prima del riquadro ci sia un titolo. <code>body.firstLineIndent</code> dello stile del riquadro è il rientro degli altri suoi paragrafi. I libri salvati prima di postext 1.134 che impostano <code>indentAfterHeading: false</code> vengono letti con <code>true</code>, come erano stati impaginati. Da postext 1.134.</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

@@ -38,7 +38,7 @@ O pacote expõe um ponto de entrada único com as seguintes funções e tipos pr
 - **`renderToPdf(doc, options): Promise<Uint8Array>`**: recebe um `VDTDocument` (ou uma lista com os capítulos de um livro) e devolve os bytes brutos do arquivo PDF.
 - **`PdfFontProvider`**: função de callback `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` usada por `renderToPdf` sempre que precisa incorporar uma nova combinação de família, peso e estilo. Em `request.codePoints` chegam os caracteres que as páginas efetivamente compõem naquela variante; o retorno pode ser um único arquivo de fonte ou uma lista de arquivos que formam a variante (veja [Fontes chinesas, japonesas e coreanas](#fontes-chinesas-japonesas-e-coreanas)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`**: envolve um arquivo de fonte informando como a página o declarou via CSS — o `unicode-range` da regra `@font-face` e sua posição na ordem de declaração. Um `PdfFontFile` é um `Uint8Array` com essas duas propriedades opcionais (veja [Fontes chinesas, japonesas e coreanas](#fontes-chinesas-japonesas-e-coreanas)). Disponível desde o `postext-pdf` 1.30.
-- **`RenderToPdfOptions`**: `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`.
+- **`RenderToPdfOptions`**: `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, harfbuzzSubsetWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`.
   - `forms` controla a formatação numérica dos campos de formulário (moeda, posição do símbolo, separadores) e a fonte exibida neles (`font`; veja [Campos de formulário](#campos-de-formulário)).
   - `outlines`, `accessible` e `colorSpace` herdam as definições de `pdfGeneration` do documento quando omitidos (veja [Geração de PDF (configuração)](/pt/docs/configuration-fonts-colors-viewers#geração-de-pdf-configuração)).
   - `resourceBytes` fornece os bytes de imagens e matrizes (veja [Bytes de recursos e matrizes de impressão](#bytes-de-recursos-e-matrizes-de-impressão)), e `onWarning` captura avisos não fatais (veja [Quais variantes são pedidas ao provedor](#quais-variantes-são-pedidas-ao-provedor) e [Avisos no documento](/pt/docs/configuration-programmatic-usage#avisos-no-documento)).
@@ -512,7 +512,7 @@ Combinações que nenhum arquivo consegue cumprir geram o aviso de configuraçã
 
 **Conflitos no documento.** O PDF/A proíbe JavaScript, então os campos de formulário perdem seus scripts de formatação e de cálculo: continuam preenchíveis, mas os valores deixam de ser formatados ou somados. O gerador informa isso com o aviso `pdfaFormScript`. Com `archive.onConflict: 'error'`, a exportação para e aponta cada problema.
 
-**PDF/A-1.** Desde o postext 1.138, `pdfa-1b` e `pdfa-1a` gravam a parte 1, para bibliotecas nacionais, tribunais e órgãos mais antigos cujas regras de depósito ainda a exigem. A parte 1 se baseia no PDF 1.4, e o gerador se limita ao que essa versão oferece:
+**PDF/A-1.** Desde o postext 1.132, `pdfa-1b` e `pdfa-1a` gravam a parte 1, para bibliotecas nacionais, tribunais e órgãos mais antigos cujas regras de depósito ainda a exigem. A parte 1 se baseia no PDF 1.4, e o gerador se limita ao que essa versão oferece:
 - O arquivo começa com `%PDF-1.4` e tem uma tabela de referências cruzadas clássica, sem fluxos de objetos. Um arquivo que também é PDF/X-4 mantém o cabeçalho 1.6 que o PDF/X-4 exige.
 - Não há transparência. Uma cor translúcida (texto, fios, caixas, realces, preenchimentos e contornos de uma figura SVG) é definida como aparece sobre o papel da página. Uma imagem com canal alfa (um PNG, um SVG rasterizado) é composta sobre a cor de página do livro, ou sobre branco. Modos de mesclagem, máscaras suaves e grupos de transparência são removidos, inclusive os das páginas PDF inseridas. O gerador informa o que mudou com o aviso `pdfaTransparency`. Uma pintura sobreposta a outra, como uma faixa translúcida sobre uma imagem, esconde o que deixava ver, então confira essas páginas.
 - Não há anexos: `archive.attach` gera o conflito `attachNotAllowed`, e nada é anexado.
@@ -522,7 +522,7 @@ Combinações que nenhum arquivo consegue cumprir geram o aviso de configuraçã
 
 Com `archive.onConflict: 'error'` nada é achatado. A exportação para e aponta o que o arquivo contém: pintura translúcida, uma imagem com máscara suave, um modo de mesclagem.
 
-**PDFs inseridos.** Desde o postext 1.138, um PDF inserido como figura (um recurso cujo arquivo é um PDF) ou como master de impressão de um SVG (`svg.pdfFileId`) é verificado contra o alvo PDF/A antes que sua primeira página entre. A página entra como um XObject de formulário com tudo o que seus recursos alcançam, então o gravador procura ali:
+**PDFs inseridos.** Desde o postext 1.133, um PDF inserido como figura (um recurso cujo arquivo é um PDF) ou como master de impressão de um SVG (`svg.pdfFileId`) é verificado contra o alvo PDF/A antes que sua primeira página entre. A página entra como um XObject de formulário com tudo o que seus recursos alcançam, então o gravador procura ali:
 - fontes usadas sem o programa da fonte;
 - pintura DeviceRGB sob uma intenção de saída CMYK, ou DeviceCMYK sob a sRGB;
 - na parte 1, transparência, conteúdo opcional e imagens JPEG 2000;
@@ -531,7 +531,7 @@ Com `archive.onConflict: 'error'` nada é achatado. A exportação para e aponta
 
 O que dá para corrigir no lugar é corrigido. DeviceRGB recebe um espaço de cor `DefaultRGB` (sRGB), de modo que é lido como sRGB sob a intenção CMYK. Os fluxos LZW são gravados de novo com Flate, os controles de dispositivo são retirados e a transparência da parte 1 é achatada com o resto da página. Uma imagem que não dá para corrigir (fontes não incorporadas, uma cor sem perfil para nomear, um arquivo criptografado) é desenhada de outro modo. Um master de impressão dá lugar ao seu SVG. Uma figura PDF é rasterizada a 600 ppp, a resolução do recurso rasterizado dos SVG, por `RenderToPdfOptions.rasterizePdf`, que o Sandbox atende com o pdf.js. O postext-pdf não tem rasterizador de PDF próprio, e a CLI ainda não fornece um: sem ele, usa-se a prévia da figura, ou a página entra como está e o aviso diz que o arquivo não está conforme. Anotações, ações e JavaScript da página inserida ficam de fora, como sempre. O aviso `pdfaPlacedPdf` lista cada imagem pelo id do recurso, com o que ela continha e o que foi feito (no painel Verificações do Sandbox, **Páginas PDF inseridas ajustadas**). Com `archive.onConflict: 'error'` a exportação para na primeira dessas imagens e a nomeia.
 
-**PDF/UA-2.** Desde o postext 1.138, `pdfua-2` grava a forma do PDF/UA para PDF 2.0 (ISO 14289-2), sozinha ou ao lado de `pdfa-4` ou `pdfa-4f`:
+**PDF/UA-2.** Desde o postext 1.132, `pdfua-2` grava a forma do PDF/UA para PDF 2.0 (ISO 14289-2), sozinha ou ao lado de `pdfa-4` ou `pdfa-4f`:
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
@@ -548,7 +548,7 @@ O arquivo começa com `%PDF-2.0` e seu XMP diz `pdfuaid:part 2`. Sua árvore de 
 
 Um arquivo pedido como `pdfua-1` é gravado como antes.
 
-**MathML das fórmulas.** Desde o postext 1.138, `pdfGeneration.formulaMathML` diz onde um arquivo PDF/UA-2 põe o MathML de cada fórmula, que os leitores de tela podem percorrer termo a termo. O `/Alt` fica em todos os modos:
+**MathML das fórmulas.** Desde o postext 1.133, `pdfGeneration.formulaMathML` diz onde um arquivo PDF/UA-2 põe o MathML de cada fórmula, que os leitores de tela podem percorrer termo a termo. O `/Alt` fica em todos os modos:
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
@@ -592,7 +592,7 @@ A chave `article` de um artigo de periódico acrescenta a esses campos (veja [Ar
 
 O idioma vem de `locale`.
 
-**Validação.** O veraPDF é o validador de referência. `postext pdf --validate` roda um `verapdf` local para cada alvo e informa cada regra que falhou (veja [Linha de comando](/pt/docs/command-line#pdf)). Os testes do próprio Postext verificam cada alvo com ele, em todas as combinações listadas aqui. No Sandbox, o **Relatório de conformidade** da aba PDF mostra o que um arquivo exportado declara e contém, com este comando para o livro e um link para a [demo on-line do veraPDF](https://demo.verapdf.org/) (veja [Sandbox: as pré-visualizações](/pt/docs/sandbox-previews)). Desde o postext 1.138.
+**Validação.** O veraPDF é o validador de referência. `postext pdf --validate` roda um `verapdf` local para cada alvo e informa cada regra que falhou (veja [Linha de comando](/pt/docs/command-line#pdf)). Os testes do próprio Postext verificam cada alvo com ele, em todas as combinações listadas aqui. No Sandbox, o **Relatório de conformidade** da aba PDF mostra o que um arquivo exportado declara e contém, com este comando para o livro e um link para a [demo on-line do veraPDF](https://demo.verapdf.org/) (veja [Sandbox: as pré-visualizações](/pt/docs/sandbox-previews)). Desde o postext 1.132.
 
 ### Cores especiais
 

@@ -1,0 +1,50 @@
+---
+title: "Colour emoji printed as vectors"
+summary: "An allotment letter with emoji in its title, headings and lists: symbolFont names Noto Color Emoji COLRv1, and the PDF paints each one as vectors."
+plain: "A one-page newsletter from a community garden, with small colour pictures (emoji) of tomatoes, bees and watering cans. The PDF draws each picture as sharp shapes, and the text and emoji can still be copied."
+description: "A newsletter with colour emoji: symbolFont names Noto Color Emoji COLRv1, the canvas draws it and postext-pdf paints each glyph as vector fills and gradients."
+question: "How do I print colour emoji in a PDF so they stay sharp and the text still copies?"
+aliases: ["emoji", "colour emoji", "color emoji", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "color font", "vector emoji", "symbolFont", "emoji in PDF", "OpenType-SVG"]
+---
+
+## What you'll build
+
+The May letter of an allotment society, on an A5 page in one column: a serif title in leaf green with a seedling after it, a kicker and a clay rule, then six sections whose headings each start with an emoji, a list of dates, a list of crops with a vegetable at the start of each line, and emoji inside sentences. The text is Nunito Sans and the headings Fraunces; neither has a single emoji. `symbolFont` names Noto Color Emoji, so each emoji is set from it at the size of its text, drawn in colour on the canvas, and painted in the PDF as vector shapes.
+
+## Method
+
+### 1 · A colour emoji font as the symbol font
+
+The code of this step is the short answer above. `symbolFont` ([symbol font](/en/docs/configuration-fonts-colors-viewers#symbol-font)) lists the family after every family the config names, so a character the text's face lacks comes from it. Noto Color Emoji is a colour font ([colour fonts](/en/docs/configuration-fonts-colors-viewers#colour-fonts)): its glyphs are layers, clips and gradients in a `COLR` table, not outlines. In the PDF postext-pdf asks HarfBuzz to paint each emoji and writes those paint calls as PDF paths, fills and shadings. Under them the emoji is written again as text in the invisible render mode, so a reader who copies "Tomatoes" from the list gets 🍅 Tomatoes, and a search for 🐝 finds the heading.
+
+### 2 · The COLRv1 file, cut to the letter
+
+<Excerpt region="fonts" />
+
+Noto Color Emoji comes in two colour formats. Fontsource serves the SVG-in-OpenType one, which postext-pdf prints but Chrome does not draw, so the canvas would show blank spaces. Google's own build is COLRv1, which Chrome draws and postext-pdf paints. The recipe carries a cut of that build with only the twenty emoji of the two letters, 18 KB, in its `assets` folder, and the pen's `resolve` and `pdfFonts` hand the same file to the screen and to `renderToPdf`. `decompressWoff2` turns it into the TrueType the PDF backend reads; the colour tables survive it.
+
+### 3 · Emoji in headings, lists and the opener
+
+<Excerpt region="heads" />
+
+Nothing in the styles mentions emoji. The title is a design text in Fraunces at 32 pt fed by the heading, and its 🌱 comes from the symbol font at 32 pt. The headings take theirs at 13 pt, the list items and running text at 10 pt, and the sign-off's 🌸 at 8.5 pt, in italic: a colour glyph has one face, so the italic sign-off keeps it upright. The emoji's colours are its own, whatever colour the text is set in.
+
+<PageShot page={1} crop="0,0,1,0.45" caption="The title, the kicker and the first sections: every emoji from Noto Color Emoji COLRv1." />
+
+## Variations
+
+### An SVG-in-OpenType emoji font
+
+Twemoji and Fontsource's Noto Color Emoji are SVG-in-OpenType fonts. postext-pdf paints those as vectors too, from the font's `SVG` table, so the PDF is the same; only the browser previews lose their colour.
+
+```diff
+-const EMOJI_FILE = asset('noto-color-emoji-garden.woff2');
++const EMOJI_FILE = 'https://cdn.jsdelivr.net/npm/@fontsource/noto-color-emoji@5/files/'
++  + 'noto-color-emoji-emoji-400-normal.woff2';
+```
+
+## Pitfalls
+
+- A bitmap emoji font (Apple Color Emoji, the `CBDT` build of Noto Color Emoji) has no vectors to paint: the PDF prints its outline glyphs, if it has any, and none of its colour.
+- COLRv1 blend modes are painted as plain overlays. Noto Color Emoji does not use them; a font that does may print a layer a little differently from the browser.
+- A whole Noto Color Emoji file is about 10 MB. A book with a few emoji does better with a cut like this recipe's, made with any font subsetter that keeps the `COLR` and `CPAL` tables.

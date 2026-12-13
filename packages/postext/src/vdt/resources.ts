@@ -2,6 +2,7 @@
 // on the page, and the labels laid over a figure (#1276: split out of vdt.ts).
 import type { VideoSource, ResolvedVideoPlayerOptions, Resource, ResourceSafeArea } from '../types.js';
 import type { ScoreSystem } from '../music/types.js';
+import type { DiagramNodeBox } from '../diagrams/types.js';
 import type { VDTVerticalText, VDTPathStroke } from './design.js';
 import { type BoundingBox, createBoundingBox } from './document.js';
 import type { VDTLine } from './lines.js';
@@ -159,6 +160,17 @@ export interface VDTResourceDiagram {
   /** Its thinnest stroke and smallest word as set, px. */
   minStrokePx: number;
   minTextPx: number;
+  /** Graph diagrams (#1971, #1972): every node's box in the drawing's own
+   *  px (multiply by `scale` for the body's), with the link and tooltip
+   *  its `click` line gives it. */
+  nodes?: DiagramNodeBox[];
+  /** The size of the node labels in the drawing, px: the unit of the
+   *  layout hints (`Resource.diagram.nudge`). */
+  em?: number;
+  /** Sequence diagrams (#1971): the steps the drawing's SVG is grouped
+   *  in, and whether the HTML output shows them one at a time. */
+  steps?: number;
+  reveal?: boolean;
 }
 
 export interface ResolvedResourceBlock {

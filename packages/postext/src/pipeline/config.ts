@@ -72,6 +72,7 @@ import { normalizeFrameLooks, resolveLabelStyles, stripPageTemplatesDefaults } f
 import type { FrameLookEntry } from '../composed/types.js';
 import { resolveTypographyConfig } from '../defaults/text/typography.js';
 import { chapterTextLanguage } from '../defaults/chapterLanguage.js';
+import { withFontVariations } from '../fonts/variationFamilies.js';
 
 // Resolved configs are never mutated (derived variants spread them), so
 // one resolution per config object serves every pass of a build and every
@@ -158,7 +159,9 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
   // Spot colours keep a screen hex each: a print render finds a colour's
   // ink by the hex the layout paints.
   // `{var.name}` in the configuration's texts (#1960).
-  const rawConfig = separatePrintColors(fillConfigVariables(givenConfig));
+  // Families set from a variable font at chosen axes (#2015) are written
+  // as variation families before any section reads a family.
+  const rawConfig = separatePrintColors(fillConfigVariables(withFontVariations(givenConfig)));
   // The character grid (`cjk.grid`) sets the margins and the gutter before
   // anything reads them (see `cjkGrid.ts`).
   const config = applyCjkGrid(applyPaletteToConfig(rawConfig));

@@ -30,6 +30,8 @@ import { writeContentDocument } from './xhtml.js';
 import { relativeHref } from './href.js';
 import { isRtlLanguage, listNavType, navStrings } from '../package/strings.js';
 import { LATIN_BACK_LABELS, latinKeyOf } from '../package/latinStrings.js';
+import { INDIC_BACK_LABELS } from '../package/indicStrings.js';
+import { SEA_BACK_LABELS } from '../package/seaStrings.js';
 import { isJapaneseLanguage } from 'postext';
 import { epubMathsWritten, startEpubMaths } from './mathAccess.js';
 
@@ -63,6 +65,8 @@ const BACK_LABELS: Record<string, string> = {
   ko: '본문으로 돌아가기',
   ar: 'العودة إلى النص',
   ...LATIN_BACK_LABELS,
+  ...INDIC_BACK_LABELS,
+  ...SEA_BACK_LABELS,
 };
 
 const SUMMARIES: Record<string, string> = {

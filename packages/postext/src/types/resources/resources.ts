@@ -304,6 +304,15 @@ export interface Resource {
     /** A theme for this diagram alone: a built-in one or a
      *  `diagramThemes` id. Unset: `diagrams.theme`. */
     theme?: string;
+    /** Layout hints (#1972): graph nodes moved by hand from where the
+     *  layout puts them, by node id, in em of the node labels (`x` to the
+     *  right, `y` down). A hint whose node is gone is dropped with a
+     *  `diagram` warning (`staleHint`). The fence attribute `nudge`. */
+    nudge?: Record<string, { x: number; y: number }>;
+    /** A sequence diagram shown one message at a time in the HTML output
+     *  (#1971): `'steps'`, or `'none'` to keep it whole when
+     *  `diagrams.stepReveal` is on. The fence attribute `reveal`. */
+    reveal?: 'steps' | 'none';
   };
   /** Present when `kind === 'table'`. */
   table?: {

@@ -1,7 +1,7 @@
 // A figure's picture in the reflowable book: its alternative text, the
 // author's crop of it (`Resource.crop`), and a music example's systems.
-import { type ResolvedCaptionStyleConfig, type ResolvedConfig, type Resource, type VDTResourceTableCell, type VDTResourceTableCellImage, resourceCrop, sameConfig } from 'postext';
-import type { FigureNode, TableCellNode } from './model.js';
+import { type ResolvedCaptionStyleConfig, type ResolvedConfig, type Resource, type ResolvedResourceBlock, type VDTResourceTableCell, type VDTResourceTableCellImage, resourceCrop, sameConfig } from 'postext';
+import type { DiagramLinkNode, FigureNode, TableCellNode } from './model.js';
 import { idOf, xmlAttr } from './inline.js';
 
 /** The caption style of a resource type that sets its own (#1550), when
@@ -150,4 +150,36 @@ function cropInnerStyle(crop: NonNullable<FigureNode['crop']>): string {
  *  the score's box being named. */
 export function scoreSystemSvg(svg: string): string {
   return svg.replace(/<svg\b([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 width="100%" aria-hidden="true" class="pt-score-system"');
+}
+
+/** The links of a diagram's nodes (#1971) as the figure carries them:
+ *  each box in percent of the drawing; none when no node links. */
+export function diagramLinksOf(score: NonNullable<ResolvedResourceBlock['score']>): { links?: DiagramLinkNode[] } {
+  const first = score.systems[0];
+  const nodes = score.diagram?.nodes?.filter((n) => n.link);
+  if (!first || !nodes || nodes.length === 0 || !(first.width > 0) || !(first.height > 0)) return {};
+  const p = (v: number) => Math.round(v * 10000) / 100;
+  return {
+    links: nodes.map((n) => ({
+      href: n.link!, label: n.label, ...(n.tooltip ? { title: n.tooltip } : {}),
+      left: p(n.x / first.width), top: p(n.y / first.height), width: p(n.w / first.width), height: p(n.h / first.height),
+    })),
+  };
+}
+
+/** A figure's music example or diagram (#1172, #1958): its systems down the
+ *  column, named by its alt text; a diagram's linked nodes (#1971) are
+ *  links over their boxes, beside the drawing, their tooltips as titles.
+ *  `resolve` turns a `#fragment` into the file and anchor it lands on. */
+export function figureScoreXhtml(alt: string, score: NonNullable<FigureNode['score']>, resolve: (href: string) => string): string {
+  const linked = !!score.links && score.links.length > 0;
+  // Linked: the drawing fills its box, so the links' percentages are its own.
+  const systems = score.systems.map((svg) => (linked ? scoreSystemSvg(svg).replace('class="pt-score-system"', 'class="pt-score-system" style="margin:0"') : scoreSystemSvg(svg))).join('');
+  const drawing = `<div class="pt-score" role="img" aria-label="${xmlAttr(alt)}" style="color:${score.color}${linked ? ';margin:0' : ''}">${systems}</div>`;
+  if (!linked) return drawing;
+  const links = score.links!.map((l) => {
+    const external = /^[a-z][\w+.-]*:/i.test(l.href);
+    return `<a class="pt-diagram-link" href="${xmlAttr(resolve(l.href))}"${external ? ' rel="noopener noreferrer"' : ''}${l.title ? ` title="${xmlAttr(l.title)}"` : ''} aria-label="${xmlAttr(l.label)}" style="position:absolute;left:${l.left}%;top:${l.top}%;width:${l.width}%;height:${l.height}%"></a>`;
+  }).join('');
+  return `<div class="pt-diagram" style="position:relative;margin:0.75em 0">${drawing}${links}</div>`;
 }

@@ -26,22 +26,33 @@ export function creditRole(role: CreditRole): string {
   }, esc(CREDIT_TERMS[role]));
 }
 
-/** A country's English name and its ISO 3166-1 code, from either. */
-export function country(value: string): { name: string; code?: string } {
+/** The region names of a language, or `undefined` where Intl has none. */
+function regionNames(lang: string): Intl.DisplayNames | undefined {
+  try { return new Intl.DisplayNames([lang], { type: 'region' }); } catch { return undefined; }
+}
+
+/** A country's name and its ISO 3166-1 code, from either: a code gives its
+ *  English name (and its name in `lang`, `local`); a name is matched in
+ *  English and, when given, in `lang`, the article's language (#2021:
+ *  "Brasil" in a Portuguese or Spanish article is BR). */
+export function country(value: string, lang?: string): { name: string; code?: string; local?: string } {
   const v = value.trim();
-  let names: Intl.DisplayNames | undefined;
-  try { names = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { names = undefined; }
+  const names = regionNames('en');
+  const own = lang && !/^en\b/i.test(lang) ? regionNames(lang) : undefined;
   if (/^[A-Za-z]{2}$/.test(v)) {
     const code = v.toUpperCase();
     const name = names?.of(code);
-    return { name: name && name !== code ? name : code, code };
+    const local = own?.of(code);
+    return { name: name && name !== code ? name : code, code, ...(local && local !== code ? { local } : {}) };
   }
-  if (names) {
+  const wanted = v.toLocaleLowerCase();
+  for (const table of [names, own]) {
+    if (!table) continue;
     for (let a = 65; a <= 90; a++) {
       for (let b = 65; b <= 90; b++) {
         const code = String.fromCharCode(a, b);
-        const name = names.of(code);
-        if (name && name !== code && name.toLowerCase() === v.toLowerCase()) return { name: v, code };
+        const name = table.of(code);
+        if (name && name !== code && name.toLocaleLowerCase() === wanted) return { name: v, code };
       }
     }
   }
@@ -55,11 +66,13 @@ export const personName = (a: ArticleAuthor): string =>
  *  `content-type` (`original`, `orgname`, `orgdiv1`). */
 export function affXml(ctx: JatsContext, f: ArticleAffiliation, id: string | undefined, label: string | undefined): string {
   const scielo = ctx.settings.profile === 'scielo';
-  const c = f.country ? country(f.country) : undefined;
+  const c = f.country ? country(f.country, ctx.article?.lang ?? ctx.lang) : undefined;
   const countryXml = c ? el('country', { country: c.code }, esc(c.name)) : '';
   let inner = label ? el('label', undefined, esc(label)) : '';
   if (scielo) {
-    const original = f.text ?? [f.department, f.institution, f.city, f.country].filter(Boolean).join(', ');
+    // The line as printed names the country, in the article's language,
+    // where the front matter gives its code (#2021).
+    const original = f.text ?? [f.department, f.institution, f.city, c ? c.local ?? c.name : undefined].filter(Boolean).join(', ');
     inner += el('institution', { 'content-type': 'original' }, esc(original));
     inner += textEl('institution', f.institution, { 'content-type': 'orgname' });
     inner += textEl('institution', f.department, { 'content-type': 'orgdiv1' });

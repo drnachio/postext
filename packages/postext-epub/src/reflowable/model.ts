@@ -233,7 +233,7 @@ export interface FigureNode {
   labelsSvg?: string;
   /** A music example (#1172): its systems' SVG, drawn in place of a
    *  picture. */
-  score?: { systems: string[]; color: string };
+  score?: { systems: string[]; color: string; links?: DiagramLinkNode[] };
   /** The author's crop of the picture (`Resource.crop`), in its fractions,
    *  and the picture's own height over its width: the figure shows only
    *  the crop, at the crop's ratio. */
@@ -500,4 +500,16 @@ export interface HeadingEntry {
   page: number;
   /** Listed in the navigation (a heading style may opt out). */
   listed: boolean;
+}
+
+/** A diagram node's link (#1971): where it goes, its tooltip and words,
+ *  and its box in percent of the drawing. */
+export interface DiagramLinkNode {
+  href: string;
+  title?: string;
+  label: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }

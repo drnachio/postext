@@ -23,6 +23,7 @@ export function diagramDetail(payload: DiagramPayload, labels: SandboxLabels): s
     scaled: labels.warningsDiagramScaledDetail,
     hairline: labels.warningsDiagramHairlineDetail,
     textTooSmall: labels.warningsDiagramTextDetail,
+    staleHint: labels.warningsDiagramStaleHintDetail,
   }[payload.problem];
   return `#${payload.resourceId} — ${text
     .replace('__name__', payload.name ?? '')

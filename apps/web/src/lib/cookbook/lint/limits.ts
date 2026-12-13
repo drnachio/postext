@@ -39,6 +39,7 @@ export const ALLOWED_IMPORTS: readonly string[] = [POSTEXT_URL, POSTEXT_BUNDLE_U
 export const NETWORK_ALLOWLIST: readonly { host: string; path?: string }[] = [
   { host: "esm.sh" },
   { host: "cdn.jsdelivr.net", path: "/npm/@fontsource/" },
+  { host: "cdn.jsdelivr.net", path: "/npm/@fontsource-variable/" },
   { host: "cdn.jsdelivr.net", path: "/gh/drnachio/postext@main/cookbook/" },
   { host: "api.fontsource.org" },
   { host: "postext.dev" },

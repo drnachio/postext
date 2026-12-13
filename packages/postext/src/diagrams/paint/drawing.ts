@@ -37,7 +37,26 @@ export class Drawing {
   readonly items: ScoreItem[] = [];
   private readonly parts: string[] = [];
 
+  /** Steps opened and not yet closed (#1971). */
+  private openSteps = 0;
+
   constructor(readonly family: string) {}
+
+  /** Start step `n` of a drawing shown step by step (#1971): what is drawn
+   *  from here on is inside it, and inside every step opened before it, so
+   *  hiding a step hides the ones after it too. The items are not changed. */
+  beginStep(n: number): void {
+    this.parts.push(`<g data-pt-step="${n}">`);
+    this.openSteps++;
+  }
+
+  /** Close every step opened. */
+  endSteps(): void {
+    while (this.openSteps > 0) {
+      this.parts.push('</g>');
+      this.openSteps--;
+    }
+  }
 
   /** A path, filled and/or stroked. */
   path(d: string, p: StrokePaint): void {
@@ -94,6 +113,7 @@ export class Drawing {
    *  its SVG named by `title` and `desc` for screen readers. */
   toSystem(width: number, height: number, title?: string, desc?: string): ScoreSystem {
     const head = [title ? `<title>${esc(title)}</title>` : '', desc ? `<desc>${esc(desc)}</desc>` : ''].join('');
+    this.endSteps();
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${num(width)}" height="${num(height)}" viewBox="0 0 ${num(width)} ${num(height)}">${head}${this.parts.join('')}</svg>`;
     return { widthPx: width, heightPx: height, items: this.items, svg, textFont: this.family };
   }

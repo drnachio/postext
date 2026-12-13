@@ -3,7 +3,7 @@
 // the same style at the same width is drawn once per font generation.
 import type { ResolvedDiagramsConfig } from '../types/resources/diagrams.js';
 import type { DiagramModel, ParsedDiagram } from './model.js';
-import type { DiagramRender, DiagramWarning } from './types.js';
+import type { DiagramNodeBox, DiagramNudge, DiagramRender, DiagramWarning } from './types.js';
 import { parseDiagram, type DiagramFormat } from './parse.js';
 import { diagramPaintStyle, type DiagramBook, type DiagramPaintStyle } from './style.js';
 import { MERMAID_THEME_NAMES } from './themes.js';
@@ -31,6 +31,9 @@ export interface DiagramRenderOptions {
   /** The document's language, for numbers and made alt text. */
   lang?: string;
   measure?: Measure;
+  /** Layout hints (#1972): graph nodes moved by hand, in em of the node
+   *  labels, by node id. */
+  nudge?: Readonly<Record<string, DiagramNudge>>;
 }
 
 const cache = new Map<string, DiagramRender>();
@@ -63,7 +66,7 @@ function applyThemeVariables(style: DiagramPaintStyle, vars: Record<string, stri
 const typeKey = (m: DiagramModel): string => m.kind;
 
 export function renderDiagram(source: string, format: DiagramFormat, opts: DiagramRenderOptions): DiagramRender {
-  const key = [format, source, opts.theme ?? '', Math.round(opts.width), opts.lang ?? '', measurementGeneration(), JSON.stringify(opts.diagrams), JSON.stringify(opts.book), opts.measure ? 'm' : ''].join('\u0000');
+  const key = [format, source, opts.theme ?? '', Math.round(opts.width), opts.lang ?? '', measurementGeneration(), JSON.stringify(opts.diagrams), JSON.stringify(opts.book), opts.measure ? 'm' : '', opts.nudge ? JSON.stringify(opts.nudge) : ''].join('\u0000');
   const hit = cache.get(key);
   if (hit) return hit;
   const out = draw(source, format, opts);
@@ -103,18 +106,22 @@ function draw(source: string, format: DiagramFormat, opts: DiagramRenderOptions)
   // Look attributes the source sets (Graphviz `fontname`, PlantUML
   // `skinparam` …) give way to the book's style.
   if (style.sourceStyles !== 'ignore') for (const name of d.ignoredStyles ?? []) warnings.push({ kind: 'diagramStyleIgnored', name });
-  const ctx: PaintContext = { style, measure: opts.measure ?? measureWith, classDefs: d.classDefs, warnings };
+  const ctx: PaintContext = { style, measure: opts.measure ?? measureWith, classDefs: d.classDefs, warnings, ...(opts.nudge ? { nudge: opts.nudge } : {}) };
   const chartCtx = { ...ctx, width: Math.max(120, opts.width), ...(opts.lang ? { lang: opts.lang } : {}) };
   let out;
+  let nodes: DiagramNodeBox[] | undefined;
+  let steps: number | undefined;
   switch (d.model.kind) {
     case 'flowchart':
     case 'state':
     case 'class':
     case 'er':
       out = paintGraph(d.model, ctx, d.title);
+      nodes = out.nodes;
       break;
     case 'sequence':
       out = paintSequence(d.model, ctx, d.title);
+      steps = out.steps;
       break;
     case 'pie':
       out = paintPie(d.model, chartCtx);
@@ -141,6 +148,8 @@ function draw(source: string, format: DiagramFormat, opts: DiagramRenderOptions)
       out = paintJourney(d.model, chartCtx, d.title);
       break;
   }
+  // Hints on a diagram that is not a graph name nothing it draws.
+  if (opts.nudge && !nodes) for (const id of Object.keys(opts.nudge)) warnings.push({ kind: 'diagramStaleHint', name: id });
   const made = describeDiagram(d.model, opts.lang, d.title);
   const alt = [d.accTitle, d.accDescr].filter(Boolean).join('. ') || made.alt;
   const description = made.description;
@@ -155,6 +164,8 @@ function draw(source: string, format: DiagramFormat, opts: DiagramRenderOptions)
     drawing, kind: d.model.kind, alt, ...(description ? { description } : {}), warnings,
     minStroke: Number.isFinite(minStroke) ? minStroke : 0,
     minText: Number.isFinite(minText) ? minText : 0,
+    ...(nodes && nodes.length > 0 ? { nodes, em: style.font.size } : {}),
+    ...(steps ? { steps } : {}),
   };
 }
 

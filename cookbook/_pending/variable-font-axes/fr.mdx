@@ -1,0 +1,63 @@
+---
+title: "Une police variable, cinq styles tirés de ses axes"
+summary: "Un article de magazine tout en Roboto Flex : fontVariations nomme quatre styles aux axes choisis, et le PDF incorpore une instance statique de chacun."
+plain: "Un article de magazine sur l’époque où chaque corps d’un caractère était gravé à part. Tous les styles de la page, du titre étroit au petit texte, viennent d’un seul fichier de police qu’on peut élargir, resserrer ou graisser."
+description: "Un article en police variable : fontVariations fixe chasse, graisse et grade de Roboto Flex par style, et le PDF incorpore des instances statiques."
+question: "Comment tirer plusieurs styles d’une police variable, aux chasses et graisses voulues, jusqu’au PDF ?"
+aliases: ["police variable", "fontVariations", "font-variation-settings", "wght", "wdth", "opsz", "taille optique", "instance nommée", "GRAD", "Roboto Flex", "titre condensé", "instance statique"]
+---
+
+## Ce que vous allez composer
+
+Un article de deux pages d’un magazine de typographie, sur une page de 200 × 260 mm à deux colonnes : un surtitre, un titre étroit et très gras sur toute la largeur, un chapeau large et maigre, et l’article en corps 9 avec une citation en exergue en italique. Toutes les lettres des pages sont en Roboto Flex, tirées d’un seul fichier variable que sert Fontsource. Quatre entrées de `fontVariations` nomment les styles qui ne sont pas celui de la police par défaut : le titre en chasse 25 et graisse 1000, le chapeau en chasse 151 et graisse 300, la citation tirée de l’instance Italic de la police, un peu élargie, et le surtitre et les intertitres, resserrés et noircis avec l’axe de grade. Le texte ne fixe aucun axe, et sa taille optique suit son corps.
+
+## Préparation
+
+### 1 · Chaque style, un point de l’espace de dessin
+
+Le code de cette étape est la réponse courte, plus haut. Chaque entrée de `fontVariations` ([polices variables](/fr/docs/configuration-fonts-colors-viewers#polices-variables)) donne un nom à la famille variable à des valeurs d’axe choisies ; les styles emploient ensuite ce nom dans `fontFamily` comme s’il s’agissait d’une famille à part. Les axes que l’entrée ne cite pas gardent la valeur par défaut de la police, à deux exceptions près : la graisse suit celle du texte, si bien qu’un passage en gras dans la citation est la graisse 700 de la même instance, et la taille optique suit le corps du texte, en pixels CSS, comme les comptent les navigateurs. Un nom d’instance comme `'Italic'` apporte tous les axes que lui donne la table `fvar` de la police, sauf ces deux-là, et `axes` l’emporte sur lui.
+
+### 2 · Le texte ne fixe aucun axe
+
+<Excerpt region="page" />
+
+`bodyText` nomme la famille variable elle-même, `'Roboto Flex'`. Ses 9 pt font 12 pixels CSS : la mise en page le mesure et le PDF l’imprime donc à `opsz` 12, du côté texte de l’axe, avec des contrepoinçons ouverts et une approche large. Le titre, à 96 pt, prend `opsz` 128 dans le même fichier, et le chapeau, à 13 pt, 17,33. Personne n’a écrit ces nombres : ils viennent des corps.
+
+### 3 · Styles, ouvertures et titres courants emploient les noms
+
+<Excerpt region="styles" />
+
+Le surtitre et le titre de l’ouverture, les deux styles de paragraphe, les intertitres et le titre courant nomment `'Flex Kicker'`, `'Flex Headline'`, `'Flex Standfirst'` et `'Flex Quote'`. Un texte de design prend une famille de variation comme n’importe quelle famille. Les intertitres fixent `fontWeight: 700` sur `'Flex Kicker'`, ce qui laisse `wght` libre : ils sont en chasse 50, grade 150 et graisse 700. Le surtitre de l’ouverture emploie la même famille en graisse 700, en capitales.
+
+<PageShot page={1} crop="0,0,1,0.42" caption="L’ouverture : le titre en chasse 25 et graisse 1000, le chapeau en chasse 151 et graisse 300, le tout d’un seul fichier." />
+
+### 4 · Un seul fichier pour l’écran et le PDF
+
+<Excerpt region="fonts" />
+
+Le paquet `@fontsource-variable/roboto-flex` de Fontsource contient un fichier nommé `full` qui porte les treize axes. Le `resolve` de la recette répond par lui à toutes les fontes, et `pdfFonts` transmet son TrueType à `renderToPdf`. À l’écran, chaque style est ce même fichier enregistré sous le nom du style avec `font-variation-settings` ; dans le PDF, postext-pdf taille avec HarfBuzz une instance statique pour chaque style, graisse et corps, si bien que n’importe quel lecteur PDF la dessine et que les coupures de ligne sont celles que la mise en page a mesurées.
+
+## Variantes
+
+### Une instance nommée seule
+
+Un style peut prendre une instance sans axes à lui. Les noms de la police sont ceux de sa table `fvar`, tels qu’un menu de polices les affiche.
+
+```diff
+-  { name: 'Flex Quote', family: FLEX, instance: 'Italic', axes: { wdth: 112 } },
++  { name: 'Flex Quote', family: FLEX, instance: 'Italic' },
+```
+
+### Fixer la taille optique
+
+Une légende qui doit ressembler au texte, quel que soit son corps, fixe `opsz` elle-même.
+
+```diff
++  { name: 'Flex Caption', family: FLEX, axes: { opsz: 12 } },
+```
+
+## Erreurs fréquentes
+
+- Les fontes statiques d’une famille (`@fontsource/roboto-flex`) n’ont pas d’axes : une famille de variation composée avec elles est dessinée dans la forme propre de la fonte, et le PDF avertit par `variableFontDefaultInstance` si le fichier fourni est variable mais que l’instancieur ne peut pas se charger.
+- Une valeur d’axe hors de son intervalle est ramenée dans l’intervalle. La chasse de Roboto Flex va de 25 à 151, donc `wdth: 10` compose en 25.
+- Un grade (`GRAD`) change le noir des traits mais pas la chasse des lettres, il ne déplace donc jamais une coupure de ligne ; une graisse, si.

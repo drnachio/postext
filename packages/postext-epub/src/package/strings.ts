@@ -1,6 +1,8 @@
 // The few words the package writes itself: navigation headings and
 // landmark names, in the book's language (English when it has none here).
 import { LATIN_NAV_STRINGS, latinKeyOf } from './latinStrings.js';
+import { INDIC_NAV_STRINGS } from './indicStrings.js';
+import { SEA_NAV_STRINGS } from './seaStrings.js';
 
 export interface NavStrings {
   contents: string;
@@ -46,6 +48,8 @@ const STRINGS: Readonly<Record<string, NavStrings>> = {
   ko: { contents: '목차', landmarks: '랜드마크', pages: '쪽 목록', cover: '표지', bodymatter: '본문', page: '쪽', index: '색인', bibliography: '참고 문헌', loi: '그림 목차', lot: '표 목차', lov: '동영상 목차' },
   ar: { contents: 'المحتويات', landmarks: 'معالم الكتاب', pages: 'الصفحات', cover: 'الغلاف', bodymatter: 'بداية المحتوى', page: 'صفحة', index: 'الفهرس الأبجدي', bibliography: 'المراجع', loi: 'قائمة الأشكال', lot: 'قائمة الجداول', lov: 'قائمة مقاطع الفيديو' },
   ...LATIN_NAV_STRINGS,
+  ...INDIC_NAV_STRINGS,
+  ...SEA_NAV_STRINGS,
 };
 
 /** The navigation strings of a BCP 47 language tag. */

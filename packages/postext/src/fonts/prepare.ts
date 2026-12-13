@@ -21,12 +21,14 @@ import {
   type FontFallbackOptions,
 } from './faces.js';
 import { isFontSetTracked, syncFontSet, watchFonts } from './fontSet.js';
-import { registerFontBytes, registerFontUrl } from '../svg/fontRegistry.js';
+import { registerFontBytes, registerFontUrl, registeredFontFiles } from '../svg/fontRegistry.js';
 import { loadedFontFaces, measureFacesFromFiles } from './measureFiles.js';
 import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import { installGlyphProbe, registerFontCoverage } from './glyphFallback.js';
 import { declareFeatureFaces, rememberFaceSource } from './featureFaces.js';
-import { featureFamilyParts, fontFeatureSettings } from './figureStyle.js';
+import { featureFamilyParts, fontFeatureSettings, isFeatureFamily } from './figureStyle.js';
+import { familyFaceSettings, knowsFontInstance, noteFontInstances } from './variationFamilies.js';
+import { decompressWoff2 } from '../shaping/woff2.js';
 
 /** A font file: its bytes, or the URL to fetch it from (a CSS `src`
  *  value — `url(…)`, `local(…)` — is taken as written). */
@@ -303,8 +305,11 @@ async function loadFaces(
     // with its features — from the faces of the base family the set holds,
     // else from the resolver's files of the base family.
     const parts = featureFamilyParts(f.family);
-    const feature = parts.features.length > 0;
+    const feature = isFeatureFamily(f.family);
     const fileFamily = feature ? parts.family : f.family;
+    // A variation family's named instance (#2015) is read from a file of
+    // its base family before its faces are declared.
+    if (parts.instance && !knowsFontInstance(f.family)) await learnInstance(parts.family, f, codePoints);
     if (feature) declareFeatureFaces(fontSet, f.family, FontFaceCtor);
     let declared = declaredFaces(fontSet, f.family);
     if (!hasExactFace(declared, f) && options.resolve) {
@@ -315,12 +320,13 @@ async function loadFaces(
         files = [];
       }
       if (files.length > 0 && FontFaceCtor) {
+        if (parts.instance && !knowsFontInstance(f.family)) await learnInstanceFrom(parts.family, files[0]!.source);
         const made = files.map((file) => {
           const descriptors: FontFaceDescriptors = {
             weight: String(file.weight ?? f.weight),
             style: file.style ?? f.style,
             ...(file.unicodeRange ? { unicodeRange: file.unicodeRange } : {}),
-            ...(feature ? { featureSettings: fontFeatureSettings(parts.features) } : {}),
+            ...(feature ? familyFaceSettings(f.family, parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined) : {}),
           };
           const source = typeof file.source === 'string' ? cssSource(file.source) : file.source;
           const face = new FontFaceCtor(f.family, source, descriptors);
@@ -370,6 +376,35 @@ async function loadFaces(
     }
   }
   return { added, touched };
+}
+
+/** Read the named instances of `family` from a file of it the font
+ *  registry has (#2015). */
+async function learnInstance(family: string, f: FontFaceRequest, codePoints: ReadonlySet<number>): Promise<void> {
+  try {
+    const [file] = await registeredFontFiles(family, f.weight, f.style, { codePoints, styleSheets: true });
+    if (file) noteFontInstances(family, await sfntOf(file.bytes));
+  } catch {
+    // Unread: the family is set at its axes alone.
+  }
+}
+
+/** Read the named instances of `family` from a file the resolver gave. */
+async function learnInstanceFrom(family: string, source: FontFile['source']): Promise<void> {
+  try {
+    const bytes = typeof source === 'string'
+      ? new Uint8Array(await (await fetch(source.replace(/^\s*url\(\s*["']?|["']?\s*\)\s*$/g, ''))).arrayBuffer())
+      : bytesOf(source);
+    noteFontInstances(family, await sfntOf(bytes));
+  } catch {
+    // Unread: the family is set at its axes alone.
+  }
+}
+
+/** A font file as TrueType or OpenType: a WOFF2 one decoded. */
+async function sfntOf(bytes: Uint8Array): Promise<Uint8Array> {
+  const woff2 = bytes.length >= 4 && bytes[0] === 0x77 && bytes[1] === 0x4f && bytes[2] === 0x46 && bytes[3] === 0x32;
+  return woff2 ? decompressWoff2(bytes) : bytes;
 }
 
 /** Whether `fontSet` has a loaded face, or an installed family, for each

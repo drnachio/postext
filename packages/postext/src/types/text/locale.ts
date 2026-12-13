@@ -85,7 +85,18 @@ export type HyphenationLocale =
   | 'eu'
   | 'gl'
   | 'af'
-  | 'la';
+  | 'la'
+  | 'hi'
+  | 'mr'
+  | 'bn'
+  | 'as'
+  | 'pa'
+  | 'gu'
+  | 'or'
+  | 'ta'
+  | 'te'
+  | 'kn'
+  | 'ml';
 
 /**
  * A BCP 47 language tag: one of the bundled {@link HyphenationLocale} ids,

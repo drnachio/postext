@@ -10,7 +10,8 @@ import { decompressWoff2 } from '../shaping/woff2.js';
 import { measureWithFontFiles } from '../shaping/measuringCanvas.js';
 import type { HarfBuzzWasmSource } from '../shaping/harfbuzz.js';
 import { configFontFaces } from '../fonts/prepare.js';
-import { featureFamilyParts, fontFeatureSettings } from '../fonts/figureStyle.js';
+import { featureFamilyParts, fontFeatureSettings, isFeatureFamily } from '../fonts/figureStyle.js';
+import { familyFaceSettings, noteFontInstances } from '../fonts/variationFamilies.js';
 import type { FontContentText } from '../fonts/usage.js';
 
 interface FaceBytes {
@@ -60,10 +61,14 @@ export async function noteFacesForMeasure(faces: readonly FaceBytes[], config: P
   const featureFamilies = new Set(configFontFaces(config, text).map((r) => r.family));
   for (const family of featureFamilies) {
     const parts = featureFamilyParts(family);
-    if (parts.features.length === 0) continue;
-    const featureSettings = fontFeatureSettings(parts.features);
+    if (!isFeatureFamily(family)) continue;
+    const featureSettings = parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined;
     for (const f of decoded) {
-      if (f.family === parts.family) noteMeasuredFace(family, f.weight, f.style, f.bytes, { featureSettings });
+      if (f.family !== parts.family) continue;
+      // A variation family (#2015) at its axes, its named instance read
+      // from the file.
+      noteFontInstances(parts.family, f.bytes);
+      noteMeasuredFace(family, f.weight, f.style, f.bytes, familyFaceSettings(family, featureSettings));
     }
   }
 }

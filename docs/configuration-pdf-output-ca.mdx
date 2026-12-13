@@ -38,7 +38,7 @@ El paquet exporta una funció principal de renderització, eines d'inspecció d'
 - **`renderToPdf(doc, options): Promise<Uint8Array>`**: rep un `VDTDocument` (o la llista de documents dels capítols d'un llibre) i retorna els bytes del PDF generat.
 - **`PdfFontProvider`**: funció de retorn `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` que `renderToPdf` invoca cada vegada que ha d'incrustar una combinació nova de família, pes i estil. `request.codePoints` llista els caràcters emprats en aquesta variant al llarg de les pàgines; el proveïdor pot retornar un únic fitxer o diversos que junts cobreixin la variant (consulta [Fonts xineses, japoneses i coreanes](#fonts-xineses-japoneses-i-coreanes)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`**: etiqueta els bytes d'un fitxer de font amb l'`unicode-range` de la seva regla `@font-face` i la seva posició en l'ordre de declaració. Un `PdfFontFile` és un `Uint8Array` amb aquestes dues propietats opcionals (consulta [Fonts xineses, japoneses i coreanes](#fonts-xineses-japoneses-i-coreanes); des de postext-pdf 1.30).
-- **`RenderToPdfOptions`**: `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`.
+- **`RenderToPdfOptions`**: `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, harfbuzzSubsetWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`.
   - `forms` defineix el format numèric (moneda, posició i separadors) i la font (`font`) dels camps emplenables (consulta [Camps de formulari](#camps-de-formulari)).
   - Si s'ometen `outlines`, `accessible` i `colorSpace`, hereten els valors de `pdfGeneration` del document (consulta [Generació de PDF (configuració)](/ca/docs/configuration-fonts-colors-viewers#generació-de-pdf-configuració)).
   - `resourceBytes` subministra les imatges i els màsters (consulta [Bytes de recursos i màsters d'impressió](#bytes-de-recursos-i-màsters-dimpressió)), i `onWarning` recull incidències no fatals (consulta [Quines variants es demanen al proveïdor](#quines-variants-es-demanen-al-proveïdor) i [Avisos del document](/ca/docs/configuration-programmatic-usage#avisos-del-document)).
@@ -503,7 +503,7 @@ Les combinacions que cap fitxer no pot complir generen l'avís de configuració 
 
 **Conflictes al document.** El PDF/A prohibeix JavaScript, de manera que els camps de formulari perden els scripts de format i de càlcul: es poden continuar omplint, però els valors ja no es formaten ni se sumen. El generador ho notifica amb l'avís `pdfaFormScript`. Amb `archive.onConflict: 'error'`, en canvi, l'exportació s'atura i indica cada problema.
 
-**PDF/A-1.** Des de postext 1.138, `pdfa-1b` i `pdfa-1a` escriuen la part 1, per a les biblioteques nacionals, els tribunals i els organismes més antics que encara la demanen a les seves normes de dipòsit. La part 1 es basa en PDF 1.4, i el generador s'ajusta al que té aquesta versió:
+**PDF/A-1.** Des de postext 1.132, `pdfa-1b` i `pdfa-1a` escriuen la part 1, per a les biblioteques nacionals, els tribunals i els organismes més antics que encara la demanen a les seves normes de dipòsit. La part 1 es basa en PDF 1.4, i el generador s'ajusta al que té aquesta versió:
 - El fitxer comença per `%PDF-1.4` i porta una taula de referències creuades clàssica, sense fluxos d'objectes. Un fitxer que també és PDF/X-4 conserva la capçalera 1.6 que exigeix PDF/X-4.
 - No hi ha transparències. Un color translúcid (text, filets, caixes, ressaltats, emplenaments i traços d'una figura SVG) es posa tal com es veu sobre el paper de la pàgina. Una imatge amb canal alfa (un PNG, un SVG rasteritzat) es compon sobre el color de pàgina del llibre, o sobre blanc. Es treuen els modes de fusió, les màscares suaus i els grups de transparència, també els de les pàgines PDF col·locades. El generador informa del que ha canviat amb l'avís `pdfaTransparency`. La pintura posada sobre una altra, com una banda translúcida damunt d'una imatge, tapa el que deixava veure, així que revisa aquestes pàgines.
 - No hi ha adjunts: `archive.attach` provoca el conflicte `attachNotAllowed` i no s'hi adjunta res.
@@ -513,7 +513,7 @@ Les combinacions que cap fitxer no pot complir generen l'avís de configuració 
 
 Amb `archive.onConflict: 'error'` no s'aplana res. L'exportació s'atura i anomena el que conté el fitxer: pintura translúcida, una imatge amb màscara suau, un mode de fusió.
 
-**PDF col·locats.** Des de postext 1.138, un PDF col·locat com a figura (un recurs el fitxer del qual és un PDF) o com a màster d'impressió d'un SVG (`svg.pdfFileId`) es comprova contra l'objectiu PDF/A abans que n'entri la primera pàgina. La pàgina entra com un XObject de formulari amb tot el que abasten els seus recursos, així que l'escriptor hi busca:
+**PDF col·locats.** Des de postext 1.133, un PDF col·locat com a figura (un recurs el fitxer del qual és un PDF) o com a màster d'impressió d'un SVG (`svg.pdfFileId`) es comprova contra l'objectiu PDF/A abans que n'entri la primera pàgina. La pàgina entra com un XObject de formulari amb tot el que abasten els seus recursos, així que l'escriptor hi busca:
 - fonts usades sense el seu programa de font;
 - pintura DeviceRGB sota una intenció de sortida CMYK, o DeviceCMYK sota la sRGB;
 - a la part 1, transparència, contingut opcional i imatges JPEG 2000;
@@ -522,7 +522,7 @@ Amb `archive.onConflict: 'error'` no s'aplana res. L'exportació s'atura i anome
 
 El que es pot corregir al seu lloc es corregeix. DeviceRGB rep un espai de color `DefaultRGB` (sRGB), de manera que es llegeix com a sRGB sota la intenció CMYK. Els fluxos LZW es tornen a escriure amb Flate, els controls de dispositiu es treuen i la transparència de la part 1 s'aplana amb la resta de la pàgina. Una imatge que no es pot corregir (fonts sense incrustar, un color sense perfil per anomenar, un fitxer xifrat) es dibuixa d'una altra manera. Un màster d'impressió deixa el lloc al seu SVG. Una figura PDF es rasteritza a 600 ppp, la resolució del recurs rasteritzat dels SVG, amb `RenderToPdfOptions.rasterizePdf`, que el Sandbox resol amb pdf.js. postext-pdf no té rasteritzador de PDF propi, i la CLI encara no en dona cap: sense ell s'usa la previsualització de la figura, o la pàgina entra tal com és i l'avís diu que el fitxer no és conforme. Les anotacions, accions i JavaScript de la pàgina col·locada es queden fora, com sempre. L'avís `pdfaPlacedPdf` llista cada imatge pel seu id de recurs, amb el que contenia i el que s'hi ha fet (al tauler Revisió del Sandbox, **Pàgines PDF col·locades ajustades**). Amb `archive.onConflict: 'error'` l'exportació s'atura a la primera d'aquestes imatges i l'anomena.
 
-**PDF/UA-2.** Des de postext 1.138, `pdfua-2` escriu la forma de PDF/UA per a PDF 2.0 (ISO 14289-2), sola o al costat de `pdfa-4` o `pdfa-4f`:
+**PDF/UA-2.** Des de postext 1.132, `pdfua-2` escriu la forma de PDF/UA per a PDF 2.0 (ISO 14289-2), sola o al costat de `pdfa-4` o `pdfa-4f`:
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
@@ -539,7 +539,7 @@ El fitxer comença per `%PDF-2.0` i el seu XMP diu `pdfuaid:part 2`. El seu arbr
 
 Un fitxer demanat com a `pdfua-1` s'escriu com abans.
 
-**MathML de les fórmules.** Des de postext 1.138, `pdfGeneration.formulaMathML` indica on posa un fitxer PDF/UA-2 el MathML de cada fórmula, que els lectors de pantalla poden recórrer terme a terme. El `/Alt` es manté en tots els modes:
+**MathML de les fórmules.** Des de postext 1.133, `pdfGeneration.formulaMathML` indica on posa un fitxer PDF/UA-2 el MathML de cada fórmula, que els lectors de pantalla poden recórrer terme a terme. El `/Alt` es manté en tots els modes:
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
@@ -583,7 +583,7 @@ La clau `article` d'un article de revista hi afegeix (consulta [Articles de revi
 
 La llengua surt de `locale`.
 
-**Validació.** veraPDF és el validador de referència. `postext pdf --validate` executa un `verapdf` local per a cada objectiu i informa de cada regla incomplerta (consulta [Línia d'ordres](/ca/docs/command-line#pdf)). Les proves de Postext validen amb ell cada objectiu, en totes les combinacions que es descriuen aquí. Al Sandbox, l’**Informe de conformitat** de la pestanya PDF mostra el que declara i conté un fitxer exportat, amb aquesta ordre per al llibre i un enllaç a la [demo en línia de veraPDF](https://demo.verapdf.org/) (vegeu [Sandbox: les previsualitzacions](/ca/docs/sandbox-previews)). Des de postext 1.138.
+**Validació.** veraPDF és el validador de referència. `postext pdf --validate` executa un `verapdf` local per a cada objectiu i informa de cada regla incomplerta (consulta [Línia d'ordres](/ca/docs/command-line#pdf)). Les proves de Postext validen amb ell cada objectiu, en totes les combinacions que es descriuen aquí. Al Sandbox, l’**Informe de conformitat** de la pestanya PDF mostra el que declara i conté un fitxer exportat, amb aquesta ordre per al llibre i un enllaç a la [demo en línia de veraPDF](https://demo.verapdf.org/) (vegeu [Sandbox: les previsualitzacions](/ca/docs/sandbox-previews)). Des de postext 1.132.
 
 ### Tintes planes
 

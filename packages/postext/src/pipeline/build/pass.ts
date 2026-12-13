@@ -6,6 +6,7 @@ import { type VDTColumn, type VDTPage } from '../../vdt.js';
 import { withFigureWords } from '../resources/figureWords.js';
 import { type MeasurementCache, initHyphenator } from '../../measure/index.js';
 import { setSymbolFont } from '../../measure/font.js';
+import { setMeasureDpi } from '../../shaping/fontFileMeasure.js';
 import { setHyphenationLimits } from '../../hyphenation/hyphenate.js';
 import { setCjkLineBreak } from '../../measure/cjk/cjkClasses.js';
 import { setSlashBreaks } from '../../measure/breakRules.js';
@@ -120,12 +121,11 @@ function placeDocumentPass(
   // Rebound once the content is read when it holds exercises (#1227): the
   // config then also carries their chip and paragraph styles.
   setup.resolved = resolveAllConfig(config);
-  // The family the text's fonts fall back to, set or cleared
-  // before any font string of this build is made.
+  // The fallback family and opsz's CSS px (#2015), before any font string is made.
   setSymbolFont(setup.resolved.symbolFont);
-  // Bitmaps sized by the document's `layout.bitmapResolution` carry it as
-  // their own `resolution` from here on (#631); under the default policy
-  // the content is untouched.
+  setMeasureDpi(setup.resolved.page.dpi);
+  // Bitmaps sized by `layout.bitmapResolution` carry it as their own
+  // `resolution` from here on (#631); the default policy leaves them.
   const stampedResources = content.resources && withBitmapResolutions(content.resources, setup.resolved.layout.bitmapResolution);
   /** The resources as given: whose print size is the author's (#901). */
   const givenResources = content.resources;

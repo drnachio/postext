@@ -19,6 +19,7 @@ import sr from './sr.js';
 import mn from './mn.js';
 import { bashkir, kazakh, kyrgyz, macedonian, tajik, tatar } from './cyrillicSyllables.js';
 import { LATIN_PATTERNS } from './latin/index.js';
+import { INDIC_PATTERNS } from './indic/index.js';
 import type { HyphenationLocale } from '../../types.js';
 
 
@@ -70,4 +71,6 @@ export const PATTERNS: Record<HyphenationLocale, HyphenationLanguage> = {
   // The Latin-script languages of hyph-utf8 under a permissive licence
   // (#1965).
   ...LATIN_PATTERNS,
+  // The Indic languages of hyph-utf8 (#2014), under the MIT licence.
+  ...INDIC_PATTERNS,
 };
