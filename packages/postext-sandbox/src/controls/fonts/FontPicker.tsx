@@ -93,6 +93,17 @@ export const JAPANESE_FONTS = [
 ] as const;
 FALLBACK_FONTS.push(...JAPANESE_FONTS.map((family) => ({ family, subsets: ['japanese', 'latin'] })));
 
+/** Korean book faces on Google Fonts, in the order the picker offers them
+ *  to a Korean document (#2013): the myeongjo (명조, serif) text faces
+ *  first, Noto Serif KR (the fullest: every hangul syllable and the
+ *  hanja of KS X 1001), then the gothic (고딕, sans) faces for headings,
+ *  then a hand and a display face. */
+export const KOREAN_FONTS = [
+  'Noto Serif KR', 'Nanum Myeongjo', 'Gowun Batang', 'Hahmlet',
+  'Noto Sans KR', 'Nanum Gothic', 'IBM Plex Sans KR', 'Gowun Dodum', 'Nanum Pen Script', 'Black Han Sans',
+] as const;
+FALLBACK_FONTS.push(...KOREAN_FONTS.map((family) => ({ family, subsets: ['korean', 'latin'] })));
+
 let cachedFonts: FontEntry[] | null = null;
 let fetchPromise: Promise<FontEntry[]> | null = null;
 
@@ -133,12 +144,13 @@ export function chineseSubsetsFor(locale: string | undefined): string[] {
 
 /** The Fontsource subsets that hold a document's own script, best first:
  *  the Chinese ones (`chineseSubsetsFor`), `japanese` for Japanese (kana
- *  and the JIS kanji), `arabic` for a language written in the Arabic
+ *  and the JIS kanji), `korean` for Korean (hangul), `arabic` for a language written in the Arabic
  *  script (Arabic, Persian, Urdu). None otherwise. */
 export function scriptSubsetsFor(locale: string | undefined): string[] {
   const chinese = chineseSubsetsFor(locale);
   if (chinese.length > 0) return chinese;
   if (isJapaneseLanguage(locale)) return ['japanese'];
+  if (localeScript(locale) === 'Kore') return ['korean'];
   return locale !== undefined && localeScript(locale) === 'Arab' ? ['arabic'] : [];
 }
 
@@ -146,6 +158,7 @@ export function scriptSubsetsFor(locale: string | undefined): string[] {
 function preferredFontsFor(subsets: readonly string[]): readonly string[] {
   if (subsets[0] === 'arabic') return ARABIC_FONTS;
   if (subsets[0] === 'japanese') return JAPANESE_FONTS;
+  if (subsets[0] === 'korean') return KOREAN_FONTS;
   return [];
 }
 

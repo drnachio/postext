@@ -153,6 +153,8 @@ export interface ParseOptions {
   /** Read a ```` ```mermaid ```` fence as a diagram (#1958), not a
    *  listing. Default `true`; a fence with `{listing}` stays code. */
   diagrams?: boolean;
+  /** The diagram languages read (`diagrams.inputs`, #1969). Unset: all. */
+  diagramInputs?: readonly string[];
   /** Read `++text++` as underlined text (`bodyText.plusUnderline`,
    *  #1465). Default `false`: `:underline[text]` alone underlines. */
   plusUnderline?: boolean;

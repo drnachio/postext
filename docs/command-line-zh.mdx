@@ -171,6 +171,7 @@ postext pdf book/ --color-space grayscale --no-outlines
 - `--pdfx none|x1a|x4`：指定交付印厂的 PDF/X 规范标准。
 - `--pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f`：PDF/A 归档标准，优先于书中的 `pdfGeneration.conformance`（见[归档PDF](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。可与 `--pdfx` 和 `--pdfua` 组合。第 3 部分和 4f 会附带 `pdfGeneration.archive.attach` 指定的内容：各章的 Markdown、配置以及表格的 CSV。
 - `--pdfua none|1|2`：声明 PDF/UA-1 或 PDF/UA-2，文件会因此添加标签。PDF/UA-2 是 PDF 2.0：与 `--pdfa 4`、`4f` 或 `none` 搭配。
+- `--formula-mathml auto|associated|structure|none`：PDF/UA-2 文件在何处携带公式的 MathML，覆盖书中的 `pdfGeneration.formulaMathML`：关联文件、MathML 命名空间中的结构元素，或只有 `/Alt`。
 - `--validate`：用本地的 veraPDF 检查写出的 PDF，每个 PDF/A 或 PDF/UA 目标检查一次。每条未通过的规则都报告为 `verapdf.*` 错误，`--json` 输出中同样如此。PATH 中找不到 `verapdf` 时会给出提示并继续。
 - `--profile NAME|FILE`：指定输出 ICC 色彩特性文件，既可用内置名称（如 `fogra39`、`fogra51`、`fogra52`、`swop5`、`gracol2006`、`snap2007`、`ifra26` 等），也可传入本地 `.icc` 文件路径。
 - `--color-space rgb|cmyk|grayscale`：指定输出色彩空间。
@@ -295,7 +296,7 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 IDML 规范无法原样承载的特性（如竖排着重号、表格圆角边框）会通过 `idml.*` 警告列出。该功能由 `postext-idml` 包驱动，见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)。在 `build` 中可通过 `--idml FILE` 配合 `--idml-images`、`--idml-lines`、`--idml-spreads`、`--idml-text` 与 `--idml-fonts` 使用。
 
-有多个版本的书（`conditions.axes`）写入包时，每个版本的文本都成为 InDesign 条件文本：每个轴值一个条件，每个变体一个条件集，活动的条件集处于打开状态，书的变量成为自定文本变量。`--conditions active` 只写活动版本，与 PDF 印出的相同；在 `build` 中用 `--idml-conditions`（取 `all` 时，书会为包再排一次）。自 postext 1.135 起；参见[条件与变量 › InDesign 中的版本](/zh/docs/document-format-conditions#indesign-中的版本)。
+有多个版本的书（`conditions.axes`）写入包时，每个版本的文本都成为 InDesign 条件文本：每个轴值一个条件，每个变体一个条件集，活动的条件集处于打开状态，书的变量成为自定文本变量。`--conditions active` 只写活动版本，与 PDF 印出的相同；在 `build` 中用 `--idml-conditions`（取 `all` 时，书会为包再排一次）。自 postext 1.132 起；参见[条件与变量 › InDesign 中的版本](/zh/docs/document-format-conditions#indesign-中的版本)。
 
 ### jats
 
@@ -351,7 +352,7 @@ postext import-idml package.zip --document Book/Book.idml -o book/
 - **Zip 打包文件与资源**：导入 `.zip` 包时，命令会一并读入其中的 IDML、`Links/` 中的链接图片以及 `Document fonts/` 中的字体。如果压缩包内含多个 IDML 文档，请用 `--document` 指定包内路径（如 `--document Book/Book.idml`）；未指定时会列出所有可选文档。仅包含 `.indd` 的打包文件会被拒绝并提示如何导出 IDML。
 - **链接与字体查找**：链接图片依次从 `--links`、打包文件以及 `.idml` 所在目录和 `Links/` 中查找，找不到的文件会完整列出。命令同时列出文档用到的全部字体：单独 `.idml` 不含字体文件，编译时需通过 `--font-dir` 提供；对于打包文件，`--font-dir` 中找到的字体优先于打包自带字体。自 postext 1.83 起，无论在打包文件还是 `--font-dir` 中发现字体集（`.ttc`、`.otc`），都会自动拆分并仅打包书中实际用到的字面。
 
-从 Postext 导出的书重新导入时断行完全不变；原生 InDesign 文档则尽可能高保真迁移，命令会给出还原度结论（`faithful`、`approximate` 或 `lossy`）、各类对象计数以及丢失或近似处理的细节。加上 `--report` 可查看每条说明与段落样式映射详情，加上 `--json` 则输出结构化数据。常用辅助选项还包括：`--hidden`、`--pasteboard` 与 `--non-printing`（分别读入隐藏图层、粘贴板对象与非打印对象）、`--conditions all`（读入全部条件文本）、`--changes reject`（按拒绝修订读取）、`--no-masters`（跳过主页对象），以及 `--name` 与 `--locale`。底层由 `postext-idml` 的 `idmlToPostext` 驱动（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。需要注意，`import-idml` 侧重于按原貌机械转换；如果要长期维护并系统重建一本书的排版规则，建议改用智能体技能（见[InDesign：导入、导出与移植](/zh/docs/indesign)）。自 postext 1.135 起，`--conditions` 默认为 `when`：条件文本还原为 `:when` 和 `:::when`，条件读作轴，条件集读作变体；`--conditions visible` 只保留打开的文本。
+从 Postext 导出的书重新导入时断行完全不变；原生 InDesign 文档则尽可能高保真迁移，命令会给出还原度结论（`faithful`、`approximate` 或 `lossy`）、各类对象计数以及丢失或近似处理的细节。加上 `--report` 可查看每条说明与段落样式映射详情，加上 `--json` 则输出结构化数据。常用辅助选项还包括：`--hidden`、`--pasteboard` 与 `--non-printing`（分别读入隐藏图层、粘贴板对象与非打印对象）、`--conditions all`（读入全部条件文本）、`--changes reject`（按拒绝修订读取）、`--no-masters`（跳过主页对象），以及 `--name` 与 `--locale`。底层由 `postext-idml` 的 `idmlToPostext` 驱动（见[以编程方式使用 › InDesign包](/zh/docs/configuration-programmatic-usage#indesign包postext-idml)）。需要注意，`import-idml` 侧重于按原貌机械转换；如果要长期维护并系统重建一本书的排版规则，建议改用智能体技能（见[InDesign：导入、导出与移植](/zh/docs/indesign)）。自 postext 1.132 起，`--conditions` 默认为 `when`：条件文本还原为 `:when` 和 `:::when`，条件读作轴，条件集读作变体；`--conditions visible` 只保留打开的文本。
 
 ### design
 
@@ -422,7 +423,7 @@ postext fonts "EB Garamond" "Source Sans 3"
 postext fonts book/ --cache-dir .postext-cache
 ```
 
-`diff` 排版一本书的两次构建（两个文件夹、两个 `.postext` 文件或两次检出），逐页报告哪些页面改动、移动（同样的行排在了别处）、新增或删除，并按章节归类。`--images` 以 72 dpi 把每个改动页面绘成修改前、修改后，以及用红色标出变化的修改后页面；`--summary` 写出 Pull Request 评论所显示的 Markdown 表格；`--fail-on-change` 在任何页面改动时以退出码 `3` 结束。见[持续集成 › Pull Request 中的页面变化](/zh/docs/integration-ci#pull-request-中的页面变化)。
+`diff` 排版一本书的两次构建（两个文件夹、两个 `.postext` 文件或两次检出），逐页报告哪些页面改动、移动（同样的行排在了别处）、新增或删除，并按章节归类。`--images` 以 72 dpi 把每个改动页面绘成修改前、修改后，以及用红色标出变化的修改后页面；`--summary` 写出 Pull Request 评论所显示的 Markdown 表格；`--fail-on-change` 在任何页面改动时以退出码 `3` 结束；`--comment gitlab|bitbucket|azure` 把这张表格发表到 CI 任务所对应的合并请求或 Pull Request 上，之后的运行编辑同一条评论（postext 1.133）。见[持续集成 › Pull Request 中的页面变化](/zh/docs/integration-ci#pull-request-中的页面变化)。
 
 `fonts` 在构建之前把字体族下载到字体缓存中：每个字体族提供的全部字重与样式（或 `--weights` 指定的字重），若传入一本书，则下载该书所需的字面。以这种方式填充的 CI 缓存或容器镜像可以用 `--offline` 构建。
 
@@ -525,7 +526,7 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
 }
 ```
 
-- **面向 CI 系统的报告**：`--report-format github|sarif|gitlab|junit` 把警告输出为 GitHub Actions 标注、用于代码扫描的 SARIF 2.1.0、GitLab Code Quality 报告或 JUnit XML；`--report-file FILE` 将其写入文件并把标准输出留给 `--json`，`--path-prefix DIR` 在警告所指的每个文件名前加上一个文件夹。`check --json` 还为每页携带一个摘要值（`layout.pageDigests`），用于比较不同构建。见[持续集成](/zh/docs/integration-ci#面向-ci-系统的报告)。
+- **面向 CI 系统的报告**：`--report-format github|sarif|gitlab|junit` 把警告输出为 GitHub Actions 标注、用于代码扫描的 SARIF 2.1.0、GitLab Code Quality 报告或 JUnit XML；`--report-file FILE` 将其写入文件并把标准输出留给 `--json`（一次运行生成多种格式时使用逗号分隔的列表：`--report-format gitlab,junit --report-file a.json,b.xml`），`--path-prefix DIR` 在警告所指的每个文件名前加上一个文件夹。`check --json` 还为每页携带一个摘要值（`layout.pageDigests`），用于比较不同构建。见[持续集成](/zh/docs/integration-ci#面向-ci-系统的报告)。
 - **可重现的文件**：设置 `SOURCE_DATE_EPOCH` 后，PDF 的日期与 EPUB 的 `dcterms:modified` 都取这个日期，因此相同的源文件、字体和版本会得到相同的字节。
 - **可预期的退出码**：`0` 表示成功，`1` 表示执行失败，`2` 表示命令行参数错误（未知选项或缺少输入），`3` 表示 `check` 发现错误（开启 `--strict` 时含警告）或 `import-docx` 有校改未能应用。
 - **完全非交互式**：绝不向标准输入等待确认；例如遇到非空输出目录会直接报错退出，而不是停下来询问是否覆盖。

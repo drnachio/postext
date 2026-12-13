@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '列表与数学公式',
   description: '配置无序列表、有序列表与任务列表的标记、缩进、嵌套与基线对齐，以及 LaTeX 数学公式的字号、配色、间距与自动编号',
   lang: 'zh',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '12分钟',
   order: 11,
   parent: 'configuration',
@@ -638,7 +638,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 公式以矢量路径绘制，屏幕阅读器无法读取。Postext 在每种输出中都为公式另备一份可读的内容：
 
-- **PDF**：带标签的 PDF（默认，`accessible: true`）把每个公式包在 `Formula` 元素中，其 `/Alt` 为公式的 TeX 源码；设置 `altText: 'speech'` 时则为朗读文本。
+- **PDF**：带标签的 PDF（默认，`accessible: true`）把每个公式包在 `Formula` 元素中，其 `/Alt` 为公式的 TeX 源码；设置 `altText: 'speech'` 时则为朗读文本。PDF/UA-2 文件还会携带公式的 MathML，形式为关联文件或 MathML 结构元素（`pdfGeneration.formulaMathML`，见[归档 PDF](/zh/docs/configuration-pdf-output#归档pdfpdfa)）。
 - **HTML 与 EPUB**：默认的 `output: 'mathml+svg'` 会对辅助技术隐藏公式图形，并在旁边写入视觉上隐藏的 MathML：屏幕阅读器可以朗读它，盲文点显器以 Nemeth 或 UEB 盲文显示它，读者还能逐项浏览公式结构。这份 MathML 属于 MathML Core（Chrome、Firefox 与 Safari 都能绘制），并以 `application/x-tex` 注释附带 TeX 源码。EPUB 包会声明 `MathML` 与 `latex` 两项无障碍特性；当公式以朗读文本命名或只输出图形时，还会声明 `describedMath`。
 - **替代文本**：`altText: 'speech'` 可用 13 种语言的朗读文本为公式命名（英语、西班牙语、加泰罗尼亚语、法语、德语、意大利语、丹麦语、书面挪威语与新挪威语、瑞典语、南非荷兰语、印地语和韩语）。其他语言保留 TeX 源码，并在警告中注明。
 
@@ -668,7 +668,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-在浏览器中，各语言的朗读规则从 esm.sh CDN 读取。
+在浏览器中，各语言的朗读规则从 esm.sh CDN 读取，页面和 Web Worker 中都是如此。Worker 中没有可供引擎解析 MathML 的 DOM，因此 Postext 在引擎加载期间借给它一个 XML 解析器和一个 XPath 引擎（`@xmldom/xmldom` 与 `wicked-good-xpath`）：在 Worker 中写出的 PDF 或 EPUB（Sandbox 就是这样写出的）同样以朗读文本命名公式。若要从自己的网站提供规则，请在第一个公式之前设置 `globalThis.SREfeature = { json: 'https://example.com/mathmaps' }`。引擎无法启动时（规则未能加载，例如离线或被阻止该地址的策略拦截），公式保留其 TeX，`mathSpeechError()` 说明原因，内容警告会报告 `speechFallback`。
 
 内容警告会列出读者无法完整获取的公式，每段 TeX 只报告一次：`macroUnknown`（MathJax 与 `math.macros` 都不认识的命令，以红色印出）、`mathmlUnsupported`（超出 MathML Core 的 MathML，例如 `\enclose`，部分阅读系统会跳过）以及 `speechUnavailable`（为引擎不支持朗读的语言请求了朗读式替代文本）。
 

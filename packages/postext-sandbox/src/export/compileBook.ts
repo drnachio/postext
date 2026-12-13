@@ -27,7 +27,7 @@
 
 import { metadataText, htmlVersionLabel, type PostextConfig } from 'postext';
 import { renderToEpub, type EpubLayout } from 'postext-epub';
-import { renderToPdf, type SvgRasterizer } from 'postext-pdf';
+import { renderToPdf, type PdfPageRasterizer, type SvgRasterizer } from 'postext-pdf';
 import { composeBookMemo } from '../book/compose.js';
 import { paginateBook } from '../book/paginate.js';
 import { layOutBookPrint } from '../book/printChain.js';
@@ -52,12 +52,14 @@ import { compiledEdition } from './edition.js';
 import { compileHtmlPage, htmlVersionOrder, type HtmlCompileVersion } from './compileHtml.js';
 import type { JatsWarning } from 'postext/jats';
 import { compileBits, compileJats } from './jats/compileJats.js';
+import { compileBraille } from './compileBraille.js';
 import type { BitsCompileOptions, JatsCompileOptions } from './jats/jatsOptions.js';
 
 /** `jats`: a journal article in JATS XML, or a package or deposit of it
  *  (#1964), as `CompileRequest.jats` asks; `bits`: the book in BITS XML
- *  (#2005), as `CompileRequest.bits` asks. */
-export type CompiledFormat = 'pdf' | 'html' | 'epub' | 'jats' | 'bits';
+ *  (#2005), as `CompileRequest.bits` asks; `brf` and `pef`: the book in
+ *  braille (#1977), as its `braille` settings say. */
+export type CompiledFormat = 'pdf' | 'html' | 'epub' | 'jats' | 'bits' | 'brf' | 'pef';
 
 export interface CompileRequest {
   projectId: string;
@@ -115,6 +117,9 @@ export interface CompileHost {
   /** An SVG as a bitmap: one the PDF cannot draw as vectors, or a picture
    *  of the page painted as the EPUB's cover. */
   rasterizeSvg: SvgRasterizer;
+  /** A placed PDF as a bitmap, for a PDF/A file that cannot take it as it
+   *  is (#1997). */
+  rasterizePdf?: PdfPageRasterizer;
   /** The layout service (a test's stub); one of its own by default. */
   layoutService?: () => LayoutService;
 }
@@ -156,6 +161,15 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
       onProgress: (phase, done, total) => host.onProgress({ phase, done, total }),
     });
     return { bytes: out.bytes, fileName: out.fileName, mime: out.mime, pages: 0, locale: edition.locale, warnings: [], jatsWarnings: out.warnings };
+  }
+  if (request.format === 'brf' || request.format === 'pef') {
+    // Written from the Markdown on braille pages, no layout.
+    const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
+    const out = await compileBraille({
+      chapters, config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, title: edition.name,
+      format: request.format, baseName: compiledBaseName(title),
+    });
+    return { ...out, locale: edition.locale };
   }
   // A book with conditions is built for the format's output (#1960).
   const effective = withConditionsOutput(withHyphenationLocale(config, request.uiLocale), request.format);
@@ -208,6 +222,7 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
         ...(previewBytes ? { previewBytes: (id: string) => previewBytes.get(id) } : {}),
         fontProvider: createPdfFontProvider(),
         rasterizeSvg: host.rasterizeSvg,
+        ...(host.rasterizePdf ? { rasterizePdf: host.rasterizePdf } : {}),
         onWarning,
         onProgress: (p) => { if (p.phase === 'pages') host.onProgress({ phase: 'documents', done: p.pages, total: p.totalPages }); },
       });

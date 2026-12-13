@@ -699,6 +699,10 @@ the page images instead of claiming the port is visually verified.
   parts, attachments in parts 1, 2 or 4). `pdfaTransparency` (PDF/A-1,
   ≥ 1.138): translucent paint and pictures with alpha were set over the
   paper; look at the pages where they overlapped other paint.
+  `pdfaPlacedPdf` (≥ 1.138): placed PDF figures held what the part forbids;
+  the message names each resource and what was done. "placed as it is"
+  means the file fails: re-export that PDF with its fonts embedded, or
+  give the figure an SVG (`svg.pdfFileId` masters fall back to it).
 - Crop details at 600 dpi to check kerning, ligatures and hairlines.
 
 ## 6. Typical defects and the lever that fixes them
@@ -761,7 +765,8 @@ request.
    resolved from the book, `--font-dir fonts/` or the cache), so the workflow
    starts green.
 2. Write the workflow: the Sandbox's **Export CI workflow…** (Books panel,
-   the book's menu) writes it for GitHub Actions or GitLab CI, or write it by
+   the book's menu) writes it for GitHub Actions, GitLab CI, Bitbucket
+   Pipelines or Azure Pipelines, or write it by
    hand with the action, pinned to the version the port was checked with:
 
    ```yaml
@@ -771,10 +776,20 @@ request.
      with: { book: book/, command: build, args: --pdf out/book.pdf, previews: none }
    ```
 
+   The action runs the release it is named by. Keep the pin for a port
+   (Dependabot's `github-actions` updates raise it, and the pull request
+   shows the pages a new engine moves); `@v1` follows every 1.x release
+   with no edit, for a book that should take the newest engine (1.133+).
    The check step annotates findings on the Markdown lines and, on a pull
    request, posts the pages that changed (`postext diff` against the base).
    GitLab and other runners use `ghcr.io/drnachio/postext:<version>-fonts`
-   with `--report-format gitlab|junit|sarif`.
+   with `--report-format gitlab,junit --report-file a.json,b.xml` (several
+   reports in one run, 1.133+). On GitLab the template
+   `ci/gitlab/postext.gitlab-ci.yml` (`include: remote:` at a release tag)
+   adds the check and, on merge requests, a note with the changed pages;
+   it needs a project access token in `POSTEXT_GITLAB_TOKEN` (CI_JOB_TOKEN
+   cannot write notes). Bitbucket and Azure: `postext diff … --comment
+   bitbucket|azure` posts the summary on the pull request (1.133+).
 3. Fonts: commit the book's licensed files under `fonts/` (pass `fonts:
    fonts/`) only when their licence allows it; open families come from the
    font cache (`postext fonts book/` fills it ahead of a build).

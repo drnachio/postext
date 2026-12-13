@@ -513,6 +513,43 @@ In the Sandbox, these controls live under **Export › EPUB**, and the EPUB tool
 
 [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) is the industry-standard validator used by e-book stores to screen submissions. Once installed (`brew install epubcheck` or via the Java release), run `epubcheck book.epub` to check for errors, warnings, and usage notes; the informational usage notes Postext output may emit (`CSS-028`, `OBS-001`, `HTM_062`) are benign. Inside the Postext repository, `pnpm --filter postext-epub epubcheck` validates the test suite's sample books, `node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both` builds a `.postext` file or preset folder and validates both renditions, and `pnpm --filter postext-epub validate` runs the full book matrix (the guide, showcase presets, Chinese, Arabic, and Cookbook titles), all of which pass with zero errors or warnings.
 
+## Braille editions (`postext/braille`)
+
+Since postext 1.133, `renderToBrf` writes a book's text and formulas in braille: the chapters are read from their Markdown, set on braille pages of a fixed number of cells and lines, and returned as a BRF file (North American Braille ASCII, the format embossers and braille notetakers read) with the pages as Unicode braille cells. `brailleToPef` writes the same pages as PEF, the DAISY Consortium's XML for braille.
+
+```ts
+import { renderToBrf, brailleToPef } from "postext/braille";
+
+const result = await renderToBrf({ chapters, config, resources });
+result.brf;       // the BRF file: CR LF line ends, a form feed after each page
+result.pages;     // each page's lines as Unicode braille cells
+result.warnings;  // characters left out, formulas written as TeX…
+const pef = brailleToPef(result);
+```
+
+The `braille` settings say how the edition is written:
+
+```jsonc
+"braille": {
+  "code": "auto",       // auto (the book's language), ueb, es, fr
+  "grade": 1,           // 1 uncontracted, 2 contracted (UEB only)
+  "cellsPerLine": 40,   // 10–100
+  "linesPerPage": 25,   // 5–100, the page number's line included
+  "mathCode": "nemeth"  // nemeth or latex (default: nemeth for UEB, latex for es and fr)
+}
+```
+
+- **`code`** picks the literary code: Unified English Braille, the Spanish code of the ONCE, or the French unified code of 2008. `auto` gives Spanish and French books their own code and every other language UEB, which writes accented letters with its accent signs. Characters no table writes (Chinese, Japanese, Arabic, Cyrillic) are left out with an `untranslated` warning.
+- **`grade`** 2 writes UEB's whole-word contractions for words standing alone: the alphabetic wordsigns, *child*, *shall*, *this*, *which*, *out*, *still*, and *and*, *for*, *of*, *the*, *with*. The groupsigns inside words, the lower wordsigns and the shortforms are not written, so a contracted edition meant for readers still needs a transcriber's review. The Spanish and French codes are written in grade 1.
+- **`mathCode`** `nemeth` writes each formula in the Nemeth Code through the speech engine's braille modality (the one `mathBraille` uses), set in UEB text between the Nemeth switch indicators; `latex` writes the formula's TeX in the text's code. A formula the engine cannot write is written as its TeX, with a `mathFallback` warning. The Euro code of `mathBraille` uses eight-dot cells, which a six-dot BRF file cannot hold.
+- **`cellsPerLine`** and **`linesPerPage`** give the braille page. The last line of each page holds the braille page number at its right.
+
+The pages follow BANA's Braille Formats for the basic structures: a title page from the front matter's `title` and `author`, each chapter on a new page, level 1 headings centered, level 2 headings at cell 5 and the others at cell 7, paragraphs 3-1, lists 1-3 with a blank line before and after, displayed formulas 5-7, boxes between box lines, tables in the listed format, pictures as transcriber's notes with their caption and description, and footnotes at the end of their chapter. Print page numbers are not written: the edition is set from the Markdown, not from the laid-out pages.
+
+### From the command line and the Sandbox
+
+`postext brf book/ -o book.brf` writes the BRF file, and `-o book.pef` (or `--format pef`) the PEF one; `--code`, `--grade`, `--cells`, `--lines` and `--math-code` change the book's settings for the run. `postext build` takes `--brf FILE` with the same options as `--braille-code`, `--braille-grade`, `--braille-cells`, `--braille-lines` and `--braille-math`. In the Sandbox the settings are under **Export › Braille**, and a book's row in the Books panel offers **Download as braille (BRF)** and **Download as braille (PEF)**. The layout ignores `braille`, so changing it never lays the book out again.
+
 ## SCORM packages (`postext-scorm`)
 
 `postext-scorm` packages a book — or selected chapters and sections from it — as a SCORM course zip ready to upload to a learning management system such as Moodle, Canvas, Blackboard, or SCORM Cloud. It reuses the EPUB writer's HTML5 output (either fixed pages or reflowable text), wraps each tracked section in a lightweight player, and reports exercise scores, completion, and pass/fail status straight back to the LMS. It powers the Sandbox's **SCORM** tab.

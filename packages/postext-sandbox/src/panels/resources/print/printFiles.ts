@@ -86,3 +86,45 @@ export async function readPdfPages(bytes: Uint8Array): Promise<PdfPagePicture[]>
     port.terminate();
   }
 }
+
+/**
+ * The first page of a placed PDF as a PNG of `widthPx` × `heightPx` (kept
+ * within {@link MAX_CANVAS_PIXELS}), for a PDF/A file that cannot take the
+ * page as it is (#1997: fonts not embedded, a colour space without the
+ * output intent, encryption): the PDF writer's `rasterizePdf`. Null when
+ * pdf.js cannot draw it.
+ */
+export async function rasterizePdfPage(bytes: Uint8Array, widthPx: number, heightPx: number): Promise<Uint8Array | null> {
+  if (typeof document === 'undefined') return null;
+  const pdfjs = await import('pdfjs-dist');
+  const port = startSandboxWorker('pdfjs', () => new Worker(new URL('./pdfjs.worker.js', import.meta.url), { type: 'module' }));
+  const worker = pdfjs.PDFWorker.create({ port: port as never });
+  // pdf.js takes the buffer over: it gets a copy.
+  const task = pdfjs.getDocument({ data: bytes.slice(), worker, enableXfa: false, isOffscreenCanvasSupported: true });
+  try {
+    const doc = await task.promise;
+    const page = await doc.getPage(1);
+    const unit = page.getViewport({ scale: 1 });
+    const fit = fitScale(widthPx, heightPx);
+    const scale = Math.max(widthPx / unit.width, heightPx / unit.height) * fit;
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+    try {
+      await page.render({ canvas, viewport, background: 'rgba(0,0,0,0)' }).promise;
+      const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
+      return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+    } finally {
+      page.cleanup();
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  } catch {
+    return null;
+  } finally {
+    await task.destroy().catch(() => undefined);
+    worker.destroy();
+    port.terminate();
+  }
+}

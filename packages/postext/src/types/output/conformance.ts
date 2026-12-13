@@ -14,6 +14,15 @@ export type PdfConformance =
   | 'pdfa-4' | 'pdfa-4f'
   | 'pdfua-1' | 'pdfua-2';
 
+/** Where a PDF/UA-2 file carries each formula's MathML
+ *  (`pdfGeneration.formulaMathML`, #1976), beside its `/Alt`: `'auto'`
+ *  as an associated file, or nowhere in a PDF/A-4 file (which takes no
+ *  attachment); `'associated'` as an associated file of the `Formula`
+ *  (`application/mathml+xml`); `'structure'` as MathML structure elements
+ *  under the `Formula` (ISO 32005); `'none'` the `/Alt` only. A PDF/UA-1
+ *  file (PDF 1.7) has no place for MathML. */
+export type PdfFormulaMathML = 'auto' | 'associated' | 'structure' | 'none';
+
 /** A file `pdfGeneration.archive.attach` puts into a PDF/A-3 or PDF/A-4f
  *  file: the chapters' Markdown (`source`), the book's config
  *  (`config`), or the tables of its resources as CSV (`data`). */

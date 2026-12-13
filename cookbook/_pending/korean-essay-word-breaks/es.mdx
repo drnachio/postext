@@ -1,0 +1,58 @@
+---
+title: "Un ensayo coreano que solo corta entre palabras"
+summary: "Un ensayo coreano en una página 신국판, etiquetado ko para que sus líneas se corten en los espacios entre eojeol y nunca dentro, justificado en sus espacios."
+plain: "Tres páginas de un ensayo en coreano. El coreano pone espacios entre sus palabras, y aquí cada línea termina en uno de esos espacios, así que ninguna palabra se parte entre dos líneas."
+description: "locale 'ko' compone el coreano palabra a palabra: keep-all corta en los espacios entre eojeol, cierres de KS X 1026-1, signos de ancho completo y Noto Serif KR."
+question: "¿Cómo compongo texto coreano para que las líneas solo se corten entre palabras?"
+aliases: ["coreano", "hangul", "keep-all", "corte de palabras", "eojeol", "한국어", "띄어쓰기"]
+---
+
+## Lo que vas a componer
+
+Tres páginas de un ensayo coreano sobre la historia del espacio entre palabras, de un libro sobre el hangul y la composición. La página es un 신국판, de 152 × 225 mm, el formato de la mayoría de los libros coreanos de venta en librerías, con 30 líneas de Noto Serif KR de 10 pt sobre 17 pt de interlineado y títulos en Noto Sans KR. El coreano se escribe con un espacio tras cada eojeol, una palabra con sus partículas, y en estas páginas cada línea termina en uno de esos espacios: ningún eojeol se divide, y las líneas justificadas reparten el sobrante en los espacios. El ensayo está en coreano en las dos ediciones; la interfaz sigue el idioma de la página.
+
+## Elaboración
+
+### 1 · Etiqueta el documento como coreano
+
+<Excerpt region="answer" />
+
+`locale: 'ko'` es todo lo que necesita un documento coreano: los ajustes `cjk` que quedan en `'auto'` toman los valores coreanos que aquí se escriben. `wordBreak` pasa a `'keep-all'`, así que un párrafo en hangul se corta en sus espacios con Knuth–Plass, como una página europea (compárala con <RecipeLink slug="polish-novel-chapter">Una novela corta polaca con las reglas polacas</RecipeLink>), y `헌법(憲法)은` queda entero. `lineBreak: 'basic'` impide que un punto, una coma o unas comillas de cierre abran línea, y los signos conservan su propio ancho.
+
+### 2 · Justifica en los espacios entre palabras
+
+<Excerpt region="body" />
+
+Las sílabas del hangul son cuadradas y mantienen su espaciado; una línea justificada ensancha o estrecha sus espacios entre palabras. Un eojeol largo puede dejar una línea que sus espacios no alcanzan a llenar, así que `maxJustifyTracking` deja que esa línea tome hasta 0,03 em entre sílabas antes de quedar en bandera.
+
+### 3 · Da a la página líneas enteras
+
+<Excerpt region="page" />
+
+El margen inferior es lo que sobra del formato tras 30 líneas de 17 pt, así que la caja de texto contiene líneas enteras, y los títulos de sección, una línea de blanco y una de texto, mantienen todas las páginas en la misma rejilla.
+
+### 4 · Carga cada fuente coreana con las sílabas que compone
+
+<Excerpt region="fonts" />
+
+Fontsource corta Noto Serif KR y Noto Sans KR en unos cien archivos por peso. `loadCjkFonts` descarga los archivos que necesitan las sílabas del ensayo, el título en negrita y los títulos de sección en sans cada uno con su propio texto, y `cjkPdfProvider` incrusta esos mismos archivos en el PDF.
+
+## Variantes
+
+### Cortar también entre sílabas
+
+Una columna estrecha, un pie o una celda de tabla pueden cortar dentro de un eojeol, como hacen los periódicos. `'normal'` deja que una línea termine entre dos sílabas cualesquiera, con las reglas de `lineBreak` aún en vigor.
+
+```diff
+-    wordBreak: 'keep-all', // 'auto' in 'ko': lines break at spaces, never inside an eojeol;
++    wordBreak: 'normal',
+```
+
+### El mismo ensayo compuesto como el chino
+
+El chino y el japonés cortan entre caracteres y justifican espaciándolos; <RecipeLink slug="chinese-novel-horizontal">Una página de novela china en una retícula de 28 × 28</RecipeLink> compone así su página sobre una retícula de caracteres.
+
+## Errores frecuentes
+
+- Sin `locale: 'ko'` el ensayo queda etiquetado en inglés o en español según la edición: sus líneas se cortan entre sílabas y sus palabras latinas se separan con guion.
+- Un eojeol más ancho que la medida se divide igualmente, donde lo permiten las reglas de corte, así que una dirección web larga en una columna estrecha se corta por dentro.

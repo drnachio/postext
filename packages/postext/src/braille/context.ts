@@ -1,0 +1,37 @@
+// What the braille walk reads as it writes (#1977).
+
+import type { ContentBlock } from '../parse/types.js';
+import type { Resource, ResolvedBrailleConfig } from '../types.js';
+import type { ResolvedConfig } from '../vdt.js';
+import type { BookNumbers } from '../word/semantic/engineNumbers.js';
+import type { CodeTable } from './codes.js';
+import type { BraillePager } from './pager.js';
+import type { TranslateOptions } from './translate.js';
+import type { BrailleWarning } from './types.js';
+
+export interface BrailleChapterState {
+  index: number;
+  /** Heading number prefixes, by block index. */
+  headingNumbers: (string | undefined)[];
+  /** Footnote numbers, by id, in order of first reference. */
+  notes: Map<string, number>;
+  /** Footnote definitions, by id. */
+  defs: Map<string, ContentBlock>;
+}
+
+export interface BrailleContext {
+  settings: ResolvedBrailleConfig;
+  table: CodeTable;
+  translate: TranslateOptions;
+  pager: BraillePager;
+  /** Formula cells, by `formulaKey`. */
+  math: Map<string, string>;
+  numbers: BookNumbers;
+  resolved: ResolvedConfig;
+  resources: Map<string, Resource>;
+  resourceList: Resource[];
+  /** A heading's title, by its `{#id}`, for references to it. */
+  headingTitles: Map<string, string>;
+  chapter: BrailleChapterState;
+  warn(code: BrailleWarning['code'], message: string): void;
+}

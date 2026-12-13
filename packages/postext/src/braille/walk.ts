@@ -1,0 +1,259 @@
+// The chapters' blocks set on braille pages (#1977), in the formats of
+// BANA's Braille Formats (2016) for the basic structures: a centered
+// heading for level 1, cell-5 and cell-7 headings below it, paragraphs
+// 3-1, lists 1-3 with blank lines around them, poetry 1-3, displayed
+// formulas 5-7, boxes between box lines, transcriber's notes 7-5 for what
+// has no text of its own (a picture), and tables in the listed format.
+
+import type { ContentBlock } from '../parse/types.js';
+import type { Resource } from '../types.js';
+import type { Node } from '../word/semantic/blocks.js';
+import { BLANK, cell } from './cells.js';
+import type { BrailleContext } from './context.js';
+import { snippetCells, spansCells } from './inline.js';
+import { formulaKey } from './math.js';
+import { translateText } from './translate.js';
+import { resourceRefLabel } from '../word/semantic/engineNumbers.js';
+
+type Kind = 'list' | 'quote' | 'other';
+
+/** The walk of one chapter's tree. */
+export class BrailleWalk {
+  /** The kind of the block set last, for the blank lines around lists
+   *  and quotations. */
+  private last: Kind = 'other';
+  /** Ordered list counters, by depth. */
+  private counters: number[] = [];
+
+  constructor(private readonly ctx: BrailleContext) {}
+
+  private enter(kind: Kind): void {
+    const { pager } = this.ctx;
+    if (kind !== this.last && (kind !== 'other' || this.last !== 'other')) pager.blank();
+    if (kind !== 'list') this.counters = [];
+    this.last = kind;
+  }
+
+  nodes(nodes: readonly Node[]): void {
+    for (const n of nodes) {
+      if ('block' in n) this.block(n.block);
+      else this.container(n.container, n.children);
+    }
+  }
+
+  private container(b: ContentBlock, children: Node[]): void {
+    const { pager } = this.ctx;
+    if (b.containerName === 'callout') {
+      // A box: a line of dots 2356 above, of dots 1245 below.
+      this.enter('other');
+      pager.blank();
+      pager.rule(cell('2356'));
+      const title = b.containerAttrs?.title;
+      if (title) pager.block(snippetCells(this.ctx, title), 5, 5);
+      this.last = 'other';
+      this.nodes(children);
+      this.enter('other');
+      pager.rule(cell('1245'));
+      pager.blank();
+      return;
+    }
+    // Parts, exercises, columns, composed pages: their content in order.
+    this.nodes(children);
+  }
+
+  block(b: ContentBlock): void {
+    const { ctx } = this;
+    const { pager } = ctx;
+    if (b.footnoteDef !== undefined) return;
+    switch (b.type) {
+      case 'heading':
+        this.heading(b);
+        return;
+      case 'paragraph':
+        if (b.verse) return this.verse(b);
+        this.enter('other');
+        pager.block(spansCells(ctx, b.spans), 3, 1);
+        return;
+      case 'blockquote':
+        this.enter('quote');
+        pager.block(spansCells(ctx, b.spans), 3, 3);
+        return;
+      case 'listItem':
+        return this.listItem(b);
+      case 'mathDisplay': {
+        this.enter('other');
+        const cells = ctx.math.get(formulaKey(b.tex ?? '', true)) ?? '';
+        if (cells) pager.block(cells, 5, 7);
+        return;
+      }
+      case 'code': {
+        this.enter('other');
+        pager.blank();
+        const lines = b.code?.lines ?? b.text.split('\n');
+        for (const line of lines) {
+          const cells = translateText(line, { ...ctx.translate, grade: 1 });
+          if (cells) pager.block(cells, 1, 3);
+          else pager.push('');
+        }
+        pager.blank();
+        return;
+      }
+      case 'resourceBlock':
+        return this.resource(b);
+      case 'score':
+        ctx.warn('skipped', 'A music score is left out: music braille is not written here');
+        return;
+      case 'directive':
+        return this.directive(b);
+      default:
+        return;
+    }
+  }
+
+  private heading(b: ContentBlock): void {
+    const { ctx } = this;
+    const { pager } = ctx;
+    const level = b.level ?? 1;
+    const index = ctx.chapter.headingNumbers.length ? this.headingIndex(b) : -1;
+    const number = index >= 0 ? ctx.chapter.headingNumbers[index] : undefined;
+    const prefix = number && !b.numberIsTitle ? `${number} ` : number ?? '';
+    const cells = spansCells(ctx, b.spans, prefix);
+    if (!cells) return;
+    this.enter('other');
+    this.counters = [];
+    if (level === 1) {
+      const lines = pager.centeredLines(cells);
+      // The heading with a line of text under it, on one page.
+      pager.keep(lines.length + 3);
+      pager.blank();
+      for (const l of lines) pager.push(l);
+      pager.blank();
+    } else {
+      const at = level === 2 ? 5 : 7;
+      pager.keep(pager.measure(cells, at, at) + 2);
+      pager.blank();
+      pager.block(cells, at, at);
+    }
+  }
+
+  private blocksIndex: Map<ContentBlock, number> | undefined;
+  setBlocks(blocks: readonly ContentBlock[]): void {
+    this.blocksIndex = new Map(blocks.map((b, i) => [b, i]));
+  }
+  private headingIndex(b: ContentBlock): number {
+    return this.blocksIndex?.get(b) ?? -1;
+  }
+
+  private verse(b: ContentBlock): void {
+    const { ctx } = this;
+    this.enter('other');
+    ctx.pager.blank();
+    for (const line of b.text.split('\n')) {
+      const cells = translateText(line.replace(/\t/g, ' '), ctx.translate);
+      if (cells) ctx.pager.block(cells, 1, 3);
+    }
+    ctx.pager.blank();
+  }
+
+  private listItem(b: ContentBlock): void {
+    const { ctx } = this;
+    const depth = Math.max(1, b.depth ?? 1);
+    this.enter('list');
+    this.counters.length = depth;
+    let mark = '';
+    if (b.listKind === 'ordered') {
+      const prev = this.counters[depth - 1];
+      const n = prev === undefined ? (b.startNumber ?? 1) : prev + 1;
+      this.counters[depth - 1] = n;
+      mark = translateText(`${n}.`, ctx.translate);
+    } else if (b.listKind === 'task') {
+      mark = translateText(b.checked ? '[x]' : '[ ]', ctx.translate);
+    } else {
+      mark = ctx.table.bullet;
+    }
+    const body = spansCells(ctx, b.spans);
+    const first = 1 + 2 * (depth - 1);
+    ctx.pager.block(mark + BLANK + body, first, first + 2);
+  }
+
+  private resource(b: ContentBlock): void {
+    const { ctx } = this;
+    const id = b.resourceId ?? '';
+    const r: Resource | undefined = ctx.resources.get(id) ?? (b.gfm?.construct === 'table' ? b.gfm.resource : undefined);
+    if (!r) return;
+    const label = ctx.numbers.resources[r.id]?.number ? resourceRefLabel({ resourceId: r.id, style: 'full' }, ctx.numbers, ctx.resourceList, ctx.resolved) : '';
+    const caption = [label, r.caption ?? ''].filter(Boolean).join(': ');
+    this.enter('other');
+    if (r.kind === 'table' && r.table) return this.table(r, caption);
+    // A picture: its caption and description in a transcriber's note.
+    const words = [caption, r.altText ?? ''].filter((t) => t.trim()).join('. ');
+    if (!words) return;
+    const { table } = ctx;
+    ctx.pager.blank();
+    ctx.pager.block(table.noteOpen + snippetCells(ctx, words) + table.noteClose, 7, 5);
+    ctx.pager.blank();
+  }
+
+  /** A table in the listed format: each row's first cell at cell 1, the
+   *  others under it at cell 3, each after its column's heading. */
+  private table(r: Resource, caption: string): void {
+    const { ctx } = this;
+    const { pager } = ctx;
+    const model = r.table!.model;
+    const heads = model.headerRowCount ?? (model.rows[0]?.every((c) => c.isHeader) ? 1 : 0);
+    const header = heads > 0 ? model.rows[heads - 1]!.map((c) => c.content) : [];
+    pager.blank();
+    if (caption) pager.block(snippetCells(ctx, caption), 5, 5);
+    for (const row of model.rows.slice(heads)) {
+      const cells = row.filter((c) => !c.hiddenBy);
+      if (cells.length === 0) continue;
+      pager.block(snippetCells(ctx, cells[0]!.content), 1, 5);
+      cells.slice(1).forEach((c, i) => {
+        const head = header[i + 1];
+        const text = snippetCells(ctx, c.content, head ? `${head.replace(/\s+/g, ' ').trim()}: ` : '');
+        if (text) pager.block(text, 3, 5);
+      });
+    }
+    pager.blank();
+  }
+
+  private directive(b: ContentBlock): void {
+    const { ctx } = this;
+    switch (b.directiveName) {
+      case 'space':
+        this.enter('other');
+        ctx.pager.blank();
+        return;
+      case 'pagebreak':
+      case 'columnbreak':
+      case 'numbering':
+      case 'terms':
+      case 'bank':
+        return;
+      default:
+        ctx.warn('skipped', `The \`:::${b.directiveName ?? '?'}\` block is left out of the braille edition`);
+    }
+  }
+
+  /** The chapter's notes, after its text, in the order they are cited. */
+  notes(): void {
+    const { ctx } = this;
+    const { notes, defs } = ctx.chapter;
+    if (notes.size === 0) return;
+    this.enter('other');
+    ctx.pager.blank();
+    ctx.pager.push(cell('36').repeat(6));
+    // A note cited only from another note joins the list as it is read.
+    const done = new Set<string>();
+    for (let more = true; more; ) {
+      more = false;
+      for (const [id, n] of [...notes]) {
+        if (done.has(id)) continue;
+        done.add(id);
+        more = true;
+        const def = defs.get(id);
+        if (def) ctx.pager.block(spansCells(ctx, def.spans, `(${n}) `), 1, 3);
+      }
+    }
+  }
+}

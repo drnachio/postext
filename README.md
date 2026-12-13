@@ -250,6 +250,21 @@ let report = postext::pdf("book.postext").out("book.pdf").set("page.dpi", 300).r
 let pdf_bytes = postext::pdf(std::fs::read("book.postext")?).bytes()?;
 ```
 
+### GitHub Action
+
+The repository is also an action: it installs the postext executable, checks or builds a book, shows the findings on the Markdown lines of a pull request, uploads what it wrote and comments with the pages a pull request changes.
+
+```yaml
+- uses: actions/checkout@v4
+- uses: drnachio/postext@v1          # the newest 1.x release
+  with:
+    book: book/
+    command: build
+    args: --pdf out/book.pdf --epub out/book.epub
+```
+
+`@v1` moves to each new release (and `@v1.133` to each 1.133.x). To repeat a build exactly, pin the release instead, `drnachio/postext@v1.133.0` with `version: 1.133.0`; Dependabot's `github-actions` updates raise the pin. Inputs, outputs and the GitLab image: [Continuous integration](https://postext.dev/en/docs/integration-ci).
+
 ---
 
 ## Packages & Monorepo Structure

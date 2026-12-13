@@ -43,6 +43,7 @@ const STRINGS: Readonly<Record<string, NavStrings>> = {
   de: { contents: 'Inhalt', landmarks: 'Orientierungspunkte', pages: 'Seiten', cover: 'Umschlag', bodymatter: 'Beginn des Inhalts', page: 'Seite', index: 'Register', bibliography: 'Literaturverzeichnis', loi: 'Abbildungsverzeichnis', lot: 'Tabellenverzeichnis', lov: 'Videoverzeichnis' },
   zh: { contents: '目录', landmarks: '导航', pages: '页码', cover: '封面', bodymatter: '正文', page: '第', index: '索引', bibliography: '参考文献', loi: '插图目录', lot: '表格目录', lov: '视频目录' },
   ja: { contents: '目次', landmarks: 'ランドマーク', pages: 'ページ', cover: '表紙', bodymatter: '本文', page: 'p.', index: '索引', bibliography: '参考文献', loi: '図目次', lot: '表目次', lov: '動画目次' },
+  ko: { contents: '목차', landmarks: '랜드마크', pages: '쪽 목록', cover: '표지', bodymatter: '본문', page: '쪽', index: '색인', bibliography: '참고 문헌', loi: '그림 목차', lot: '표 목차', lov: '동영상 목차' },
   ar: { contents: 'المحتويات', landmarks: 'معالم الكتاب', pages: 'الصفحات', cover: 'الغلاف', bodymatter: 'بداية المحتوى', page: 'صفحة', index: 'الفهرس الأبجدي', bibliography: 'المراجع', loi: 'قائمة الأشكال', lot: 'قائمة الجداول', lov: 'قائمة مقاطع الفيديو' },
   ...LATIN_NAV_STRINGS,
 };

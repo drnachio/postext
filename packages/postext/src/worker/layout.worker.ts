@@ -10,7 +10,8 @@
 
 import { buildDocumentAsync, BuildCancelledError, createLayoutTapes, type LayoutTapes } from '../pipeline/index.js';
 import type { BuildPassInfo } from '../pipeline/build.js';
-import { initMathEngine, isMathReady } from '../math/index.js';
+import { initMathEngine, initMathSpeech, isMathReady } from '../math/index.js';
+import { documentLanguageOf } from '../hyphenation/locale.js';
 import { contentHasScore, initMusicEngine, isMusicReady } from '../music/index.js';
 import { contentHasMath } from '../parse/inlineSnippet.js';
 import { citationEngine, ensureCitationEngine, mayNeedCitations } from '../citations/registry.js';
@@ -312,6 +313,13 @@ async function runBuild(msg: BuildRequest): Promise<void> {
         post({ kind: 'cancelled', id: msg.id });
         return;
       }
+    }
+    // The speech engine, for a book whose formulas are named by speech
+    // (#1979): a build it could not start for reports it (`math`
+    // `speechFallback`), as the PDF and EPUB written here would carry TeX.
+    const math = msg.config?.math;
+    if (math?.altText === 'speech' && isMathReady()) {
+      await initMathSpeech(math.speech?.locale ?? documentLanguageOf(msg.config), math.speech?.style).catch(() => undefined);
     }
     // The music engraver (#1172), for a document with a notation fence.
     // A failed start leaves the scores as placeholders.

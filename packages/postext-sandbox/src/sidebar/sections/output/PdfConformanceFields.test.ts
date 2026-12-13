@@ -8,7 +8,7 @@ import type { PostextConfig } from 'postext';
 import { SandboxStoreContext } from '../../../context/SandboxContext.js';
 import { DEFAULT_LABELS } from '../../../types/defaultLabels.js';
 import { PdfGenerationSection } from './PdfGenerationSection.js';
-import { conformanceList, pdfA4Blocker, pdfUa2Blocker, toggledAttachment, withConformance } from './PdfConformanceFields.js';
+import { conformanceList, formulaMathMLOptions, pdfA4Blocker, pdfUa2Blocker, toggledAttachment, withConformance, withFormulaMathML } from './PdfConformanceFields.js';
 
 function render(config: PostextConfig): string {
   const state = { config, resources: [], labels: DEFAULT_LABELS, locale: 'en', chapters: [], activeChapterId: null, markdown: '', selection: null };
@@ -79,5 +79,24 @@ describe('PdfGenerationSection conformance groups', () => {
     // #1995: PDF/UA-2 needs PDF 2.0.
     expect(a2).toContain(DEFAULT_LABELS.pdfConformanceUa2Needs20);
     expect(a4).not.toContain(DEFAULT_LABELS.pdfConformanceUa2Needs20);
+  });
+});
+
+describe('formulaMathML (#1976)', () => {
+  it('writes the mode, leaving the default out', () => {
+    expect(withFormulaMathML({ conformance: ['pdfua-2'] }, 'structure')).toEqual({ conformance: ['pdfua-2'], formulaMathML: 'structure' });
+    expect(withFormulaMathML({ formulaMathML: 'structure' }, 'auto')).toBeUndefined();
+    expect(withFormulaMathML(undefined, 'none')).toEqual({ formulaMathML: 'none' });
+  });
+
+  it('greys out the modes that write MathML without PDF/UA-2, except the one set', () => {
+    const off = formulaMathMLOptions(DEFAULT_LABELS, true, 'structure');
+    expect(off.map((o) => [o.value, !!('disabled' in o && o.disabled)])).toEqual([['auto', false], ['associated', true], ['structure', false], ['none', false]]);
+    expect(off[1]!.description).toBe(DEFAULT_LABELS.pdfFormulaMathMLNeedsUa2);
+    expect(formulaMathMLOptions(DEFAULT_LABELS, false, 'auto').some((o) => 'disabled' in o && o.disabled)).toBe(false);
+  });
+
+  it('lists the choice in the PDF settings', () => {
+    expect(render({ pdfGeneration: { conformance: ['pdfua-2'] } })).toContain(DEFAULT_LABELS.pdfFormulaMathML);
   });
 });

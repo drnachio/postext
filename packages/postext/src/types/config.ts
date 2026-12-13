@@ -15,6 +15,7 @@ import type { FolioConfig } from './output/folio.js';
 import type { ProductionConfig } from './output/production.js';
 import type { CoverConfig } from './output/cover.js';
 import type { EpubGenerationConfig } from './output/epub.js';
+import type { BrailleConfig } from './output/braille.js';
 import type { CustomFontFamily } from './text/fonts.js';
 import type { FootnotesConfig } from './structure/footnotes.js';
 import type { LinksConfig } from './structure/links.js';
@@ -275,6 +276,11 @@ export interface PostextConfig {
    *  the EPUB, and the report of its weight with the store's delivery fee.
    *  Layout ignores it. */
   epubGeneration?: EpubGenerationConfig;
+
+  /** How the braille edition is written (#1977): code, grade, cells per
+   *  line, lines per page and the code of the formulas. `renderToBrf`
+   *  (`postext/braille`) reads it; layout ignores it. */
+  braille?: BrailleConfig;
 
   /** Print production: PDF/X, output profile, black, preflight. */
   print?: PrintConfig;

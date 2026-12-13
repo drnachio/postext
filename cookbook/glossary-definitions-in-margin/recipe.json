@@ -1,0 +1,58 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 246,
+  "status": "published",
+  "chapter": "boxes",
+  "order": 170,
+  "level": 2,
+  "genres": ["textbook"],
+  "outputs": ["canvas", "pdf"],
+  "features": {
+    "primary": ["glossary-margin", "glossary"],
+    "also": [
+      "mirrored-margins",
+      "opener-design",
+      "heading-attributes",
+      "running-heads",
+      "page-role-filters",
+      "paragraph-styles",
+      "callout-styles",
+      "color-palette",
+      "pdf-export"
+    ]
+  },
+  "answers": ["Q280", "Q46"],
+  "gotchas": [],
+  "explainsWarnings": ["glossaryMarginUnplaced"],
+  "related": [
+    "thesis-abbreviations-and-glossary",
+    "annotated-classic-glosses",
+    "teacher-and-student-textbook"
+  ],
+  "engine": { "postext": "1.132.0", "postextPdf": "1.132.0" },
+  "kit": ["core", "fonts", "viewer", "pdf"],
+  "sample": { "locales": ["en", "es"] },
+  "capture": { "hero": [1, 2], "card": "spread", "pages": "all" },
+  "credits": {
+    "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
+    "text": [
+      {
+        "what": {
+          "en": "The unit, its terms and its questions, written for this recipe",
+          "es": "La unidad, sus términos y sus preguntas, escritos para esta receta"
+        },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      { "family": "Literata", "license": "OFL-1.1" },
+      { "family": "Fira Sans", "license": "OFL-1.1" }
+    ]
+  },
+  "license": { "code": "MIT", "content": "CC-BY-4.0" },
+  "created": "2026-12-13",
+  "updated": "2026-12-13"
+}

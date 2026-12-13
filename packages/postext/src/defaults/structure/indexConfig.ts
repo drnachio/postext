@@ -47,6 +47,7 @@ const SEE_SEPARATORS: Readonly<Record<string, string>> = {
   ca: ' ',
   zh: '。',
   ja: '\u3000',
+  ko: ', ',
 };
 
 /** The defaults that follow the language the index sorts in: an index in
@@ -54,9 +55,9 @@ const SEE_SEPARATORS: Readonly<Record<string, string>> = {
  *  cross-reference labels upright (Arabic fonts have no italics; a slanted
  *  Arabic word is a distortion, not an emphasis); an Arabic one ignores the
  *  article `ال`. A Japanese index sets its labels (→, も見よ) upright too:
- *  Japanese has no italics. The separator before a cross-reference follows
- *  {@link SEE_SEPARATORS}. Every other language takes the static
- *  defaults. */
+ *  Japanese has no italics, and neither has Korean (#2013). The separator
+ *  before a cross-reference follows {@link SEE_SEPARATORS}. Every other
+ *  language takes the static defaults. */
 function languageDefaults(
   locale: string | undefined,
 ): { separator: string; italicSee: boolean; seeSeparator: string; ignoreArticle: boolean } {
@@ -64,7 +65,7 @@ function languageDefaults(
   return {
     // J10 (#425): the Japanese page-number separator (、 or ，).
     separator: arabicScript ? '، ' : DEFAULT_INDEX_CONFIG.separator,
-    italicSee: arabicScript || isJapaneseLanguage(locale) ? false : DEFAULT_INDEX_CONFIG.see.italic,
+    italicSee: arabicScript || isJapaneseLanguage(locale) || languageOf(locale) === 'ko' ? false : DEFAULT_INDEX_CONFIG.see.italic,
     seeSeparator: SEE_SEPARATORS[languageOf(locale)] ?? DEFAULT_INDEX_CONFIG.see.separator,
     ignoreArticle: languageOf(locale) === 'ar',
   };

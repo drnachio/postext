@@ -200,7 +200,8 @@ export function paintSequence(model: SequenceModel, ctx: PaintContext, title?: s
     if (f.text) drawLines(dr, bracket(f.text), x0 + tw + fs * 0.5, f.top + labelFace.size * 0.15, 'start', st.group.text, labelFace);
     for (const dv of f.dividers) {
       dr.path(`M${x0} ${dv.y}H${x1}`, { stroke: st.group.stroke, width: st.group.strokeWidth, dash: [st.group.strokeWidth * 4 + 1, st.group.strokeWidth * 3 + 1] });
-      if (dv.text) drawLines(dr, bracket(dv.text), (x0 + x1) / 2, dv.y + labelFace.size * 0.15, 'middle', st.group.text, labelFace);
+      // Set where the fragment's own condition stands, clear of the lifelines in the middle.
+      if (dv.text) drawLines(dr, bracket(dv.text), x0 + tw + fs * 0.5, dv.y + labelFace.size * 0.15, 'start', st.group.text, labelFace);
     }
   }
 

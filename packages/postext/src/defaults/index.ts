@@ -21,6 +21,7 @@ import { stripHtmlViewerDefaults } from './output/htmlViewer.js';
 import { stripCanvasViewerDefaults } from './output/canvasViewer.js';
 import { stripPdfGenerationDefaults } from './output/pdfGeneration.js';
 import { stripEpubGenerationDefaults } from './output/epubGeneration.js';
+import { stripBrailleDefaults } from './output/braille.js';
 import { stripPrintDefaults } from './output/print.js';
 import { stripContrastDefaults } from './output/contrast.js';
 import { stripChecksDefaults } from './output/checks.js';
@@ -82,6 +83,7 @@ export { mergeConfigLayers, diffConfigLayers, leastConfigOverride, commonConfig,
 export { DEFAULT_PDF_GENERATION_CONFIG, resolvePdfGenerationConfig, resolvePdfArchiveConfig, stripPdfGenerationDefaults } from './output/pdfGeneration.js';
 export { DEFAULT_EPUB_GENERATION_CONFIG, DEFAULT_EPUB_IMAGES_CONFIG, DEFAULT_EPUB_DELIVERY_CONFIG, KDP_DELIVERY_RATES, KDP_MARKETPLACES, resolveEpubGenerationConfig, resolveEpubImagesConfig, resolveEpubDeliveryConfig, stripEpubGenerationDefaults, estimateEpubDelivery } from './output/epubGeneration.js';
 export type { KdpDeliveryRate, EpubDeliveryEstimate, EpubRoyaltyRow } from './output/epubGeneration.js';
+export { DEFAULT_BRAILLE_CONFIG, BRAILLE_CODES, BRAILLE_GRADES, BRAILLE_MATH_CODES, brailleCodeFor, resolveBrailleConfig, stripBrailleDefaults } from './output/braille.js';
 export { DEFAULT_PRINT_CONFIG, DEFAULT_PRINT_BLACK_CONFIG, DEFAULT_PRINT_PREFLIGHT_CONFIG, DEFAULT_RICH_BLACK, resolvePrintConfig, resolvePrintBlackConfig, resolvePrintPreflightConfig, resolvePrintInks, resolvePrintPlates, resolvePrintImageColor, stripPrintDefaults, profileInkLimit, resolveInkFinish, resolvePrintDieLine, DEFAULT_PRINT_DIE_LINE } from './output/print.js';
 export { resolveDieCutsConfig, stripDieCutsDefaults } from './dieCuts.js';
 export { DEFAULT_CHECKS_CONFIG, DEFAULT_CONTENT_IN_CONFIG_CHECK, resolveChecksConfig, resolveContentInConfigCheck, stripChecksDefaults } from './output/checks.js';
@@ -290,6 +292,12 @@ export function stripConfigDefaults(config: PostextConfig): PostextConfig {
     result.epubGeneration = strippedEpubGeneration;
   } else {
     delete result.epubGeneration;
+  }
+  const strippedBraille = stripBrailleDefaults(config.braille);
+  if (strippedBraille) {
+    result.braille = strippedBraille;
+  } else {
+    delete result.braille;
   }
   const strippedPrint = stripPrintDefaults(config.print);
   if (strippedPrint) {

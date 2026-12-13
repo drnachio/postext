@@ -8834,5 +8834,69 @@
       "ru": "Кавычки по языку фрагмента"
     },
     "theme": "type"
+  },
+  "Q280": {
+    "kind": "how",
+    "text": {
+      "en": "How do I print a key term's definition in the margin, beside the line where the term is first used?",
+      "es": "¿Cómo imprimo la definición de un término clave en el margen, junto a la línea donde se usa por primera vez?",
+      "ca": "Com imprimeixo la definició d'un terme clau al marge, al costat de la línia on s'usa per primera vegada?",
+      "zh": "怎样把关键术语的释义印在页边，紧挨着术语首次出现的那一行？",
+      "ar": "كيف أطبع تعريف مصطلح رئيسي في الهامش، بجوار السطر الذي يُستعمل فيه أول مرة؟",
+      "ja": "重要語の定義を、その語が初めて出る行の横の余白に印刷するには？",
+      "pt": "Como imprimo a definição de um termo-chave na margem, ao lado da linha em que ele é usado pela primeira vez?",
+      "fr": "Comment imprimer la définition d’un mot clé dans la marge, à côté de la ligne où il apparaît pour la première fois ?",
+      "de": "Wie drucke ich die Definition eines Schlüsselbegriffs an den Rand, neben die Zeile, in der er zum ersten Mal vorkommt?",
+      "it": "Come stampo la definizione di un termine chiave a margine, accanto alla riga in cui compare per la prima volta?",
+      "el": "Πώς τυπώνω τον ορισμό ενός όρου-κλειδιού στο περιθώριο, δίπλα στη γραμμή όπου εμφανίζεται για πρώτη φορά;",
+      "ru": "Как напечатать определение ключевого термина на полях, рядом со строкой, где он встречается впервые?"
+    },
+    "index": {
+      "en": "Glossary definitions in the margin",
+      "es": "Definiciones del glosario al margen",
+      "ca": "Definicions del glossari al marge",
+      "zh": "页边术语释义",
+      "ar": "تعريفات المسرد في الهامش",
+      "ja": "欄外の用語定義",
+      "pt": "Definições do glossário na margem",
+      "fr": "Définitions du glossaire en marge",
+      "de": "Glossardefinitionen am Rand",
+      "it": "Definizioni del glossario a margine",
+      "el": "Ορισμοί του γλωσσαρίου στο περιθώριο",
+      "ru": "Определения глоссария на полях"
+    },
+    "theme": "boxes"
+  },
+  "Q281": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set Korean text so that lines break only at the spaces between words, never inside one?",
+      "es": "¿Cómo compongo texto coreano para que las líneas se corten solo en los espacios entre palabras, nunca dentro de una?",
+      "ca": "Com componc text coreà perquè les línies es tallin només als espais entre paraules, mai dins d'una?",
+      "zh": "怎样排韩文，让行只在词与词之间的空格处断开，绝不在词中间断开？",
+      "ar": "كيف أنضّد نصًا كوريًا بحيث تنقسم الأسطر عند المسافات بين الكلمات فقط، لا داخل الكلمة أبدًا؟",
+      "ja": "韓国語の文章を、語と語のあいだの空白でだけ改行し、語の途中では改行しないように組むには？",
+      "pt": "Como componho texto coreano para que as linhas quebrem só nos espaços entre as palavras, nunca dentro de uma?",
+      "fr": "Comment composer un texte coréen pour que les lignes se coupent seulement aux espaces entre les mots, jamais à l’intérieur ?",
+      "de": "Wie setze ich koreanischen Text so, dass Zeilen nur an den Leerzeichen zwischen Wörtern umbrechen, nie innerhalb eines Wortes?",
+      "it": "Come compongo un testo coreano in modo che le righe si dividano solo negli spazi tra le parole, mai dentro una parola?",
+      "el": "Πώς στοιχειοθετώ κορεατικό κείμενο ώστε οι γραμμές να σπάνε μόνο στα κενά ανάμεσα στις λέξεις, ποτέ μέσα σε λέξη;",
+      "ru": "Как набрать корейский текст так, чтобы строки разрывались только по пробелам между словами, а не внутри слова?"
+    },
+    "index": {
+      "en": "Korean text, word by word",
+      "es": "Texto coreano, palabra a palabra",
+      "ca": "Text coreà, paraula a paraula",
+      "zh": "韩文按词断行",
+      "ar": "النص الكوري كلمةً كلمة",
+      "ja": "韓国語の語単位の改行",
+      "pt": "Texto coreano, palavra a palavra",
+      "fr": "Texte coréen, mot à mot",
+      "de": "Koreanischer Text, Wort für Wort",
+      "it": "Testo coreano, parola per parola",
+      "el": "Κορεατικό κείμενο, λέξη προς λέξη",
+      "ru": "Корейский текст по словам"
+    },
+    "theme": "type"
   }
 }

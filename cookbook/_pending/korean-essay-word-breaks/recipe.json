@@ -1,0 +1,61 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 247,
+  "status": "draft",
+  "chapter": "type",
+  "order": 520,
+  "level": 2,
+  "genres": ["novel"],
+  "outputs": ["canvas", "pdf"],
+  "features": {
+    "primary": ["korean-text", "cjk-line-breaking"],
+    "also": [
+      "cjk-justification",
+      "cjk-fonts",
+      "paragraph-indents",
+      "body-typography",
+      "opener-design",
+      "heading-attributes",
+      "running-heads",
+      "page-role-filters",
+      "mirrored-margins",
+      "paragraph-styles",
+      "color-palette",
+      "pdf-export"
+    ]
+  },
+  "answers": ["Q281"],
+  "gotchas": ["cjk-fonts-slices", "cjk-locale-tag"],
+  "explainsWarnings": [],
+  "related": [
+    "chinese-novel-horizontal",
+    "polish-novel-chapter",
+    "quotes-by-passage-language"
+  ],
+  "engine": { "postext": "1.133.0", "postextPdf": "1.133.0" },
+  "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
+  "sample": { "locales": ["en", "es"] },
+  "capture": { "hero": [2, 3], "card": "spread", "pages": "all" },
+  "credits": {
+    "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
+    "text": [
+      {
+        "what": {
+          "en": "“A short history of word spacing” (띄어쓰기의 짧은 역사), an essay written in Korean for this recipe",
+          "es": "«Breve historia del espacio entre palabras» (띄어쓰기의 짧은 역사), un ensayo escrito en coreano para esta receta"
+        },
+        "who": "Postext Cookbook",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      { "family": "Noto Serif KR", "license": "OFL-1.1" },
+      { "family": "Noto Sans KR", "license": "OFL-1.1" }
+    ]
+  },
+  "license": { "code": "MIT", "content": "CC-BY-4.0" },
+  "created": "2026-12-13",
+  "updated": "2026-12-13"
+}

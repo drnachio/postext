@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integração: integração contínua',
   sidebarTitle: 'Integração contínua',
-  description: 'Builds de livros em CI: as imagens de contêiner oficiais (ghcr.io/drnachio/postext, -fonts, -verapdf), a action do GitHub com anotações nas linhas do Markdown e prévias de página nos pull requests, --report-format github|sarif|gitlab|junit, postext diff para comparar página a página, edições em uma matriz, publicação no Pages e em releases, GitLab CI e outros runners, builds reproduzíveis com SOURCE_DATE_EPOCH e a cadeia de suprimentos (checksums, SBOM, procedência e assinaturas).',
+  description: 'Builds de livros em CI: as imagens de contêiner oficiais (ghcr.io/drnachio/postext, -fonts, -verapdf), a action do GitHub com anotações nas linhas do Markdown e prévias de página nos pull requests, --report-format github|sarif|gitlab|junit, postext diff para comparar página a página, edições em uma matriz, publicação no Pages e em releases, um modelo de GitLab CI com as mudanças de página como nota no merge request, Bitbucket Pipelines e Azure Pipelines com relatórios JUnit e comentários nos pull requests, outros runners, builds reproduzíveis com SOURCE_DATE_EPOCH e a cadeia de suprimentos (checksums, SBOM, procedência e assinaturas).',
   lang: 'pt',
-  lastUpdated: '2026-12-12',
-  readingTime: '12 min',
+  lastUpdated: '2026-12-13',
+  readingTime: '16 min',
   order: 72,
   parent: 'integration',
-  plainSummary: "Este guia mostra como gerar um livro do Postext toda vez que o repositório dele muda. Ele apresenta as imagens de contêiner prontas e a action do GitHub que verifica o livro, aponta os problemas nas linhas do Markdown que os causam e publica imagens das páginas que um pull request altera, e como fazer o mesmo no GitLab e em outros serviços. Também explica como gerar cada idioma de um livro em paralelo, publicar a edição HTML, anexar o PDF a uma release e obter os mesmos bytes a partir do mesmo commit.",
+  plainSummary: "Este guia mostra como gerar um livro do Postext toda vez que o repositório dele muda. Ele apresenta as imagens de contêiner prontas e a action do GitHub que verifica o livro, aponta os problemas nas linhas do Markdown que os causam e publica imagens das páginas que um pull request altera, e como fazer o mesmo no GitLab, no Bitbucket, no Azure DevOps e em outros serviços. Também explica como gerar cada idioma de um livro em paralelo, publicar a edição HTML, anexar o PDF a uma release e obter os mesmos bytes a partir do mesmo commit.",
 };
 
 # Integração contínua
@@ -20,6 +20,7 @@ As peças, da mais empacotada à menos:
 
 - **A action do GitHub** `drnachio/postext`: instala uma versão fixada do `postext`, guarda em cache o executável e as fontes, roda um comando, anota os problemas nas linhas do Markdown, envia os arquivos gerados e comenta no pull request as páginas que mudaram.
 - **As imagens de contêiner** `ghcr.io/drnachio/postext`: a linha de comando sobre Debian slim, para GitLab CI, outros runners e servidores.
+- **Os modelos** para GitLab CI (`ci/gitlab/postext.gitlab-ci.yml`, incluído pelo endereço), Bitbucket Pipelines e Azure Pipelines: a verificação com seus relatórios e as páginas alteradas publicadas nos merge requests e pull requests.
 - **A própria linha de comando** ([Linha de comando](/pt/docs/command-line)): `--report-format`, `postext diff`, `postext fonts` e `SOURCE_DATE_EPOCH` funcionam em qualquer shell, com ou sem as duas anteriores.
 
 Tudo isso chegou no postext 1.125.
@@ -63,7 +64,7 @@ A primeira etapa diagrama o livro e roda [`postext check`](/pt/docs/command-line
     <tr><th>Entrada</th><th>Padrão</th><th>O que faz</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>A versão do postext a executar (<code>1.125.0</code>). Fixe-a: um motor mais novo pode compor uma linha de outro jeito.</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>A versão do postext a executar (<code>1.133.0</code>). Com <code>latest</code> roda a versão com que a action é nomeada (<code>@v1.133.0</code>, ou a que <code>@v1</code> aponta); num branch ou commit, a mais recente.</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>Uma pasta, um arquivo <code>.postext</code> ou arquivos Markdown.</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> ou <code>idml</code>.</td></tr>
     <tr><td><code>args</code></td><td></td><td>Mais argumentos: <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
@@ -81,6 +82,28 @@ As saídas dela são `report` (o caminho do relatório JSON), `pages`, `warnings
 
 O executável vem da GitHub Release daquela versão e é conferido com o `SHA256SUMS` dela antes de rodar. `SOURCE_DATE_EPOCH` recebe a data do commit, então o PDF e o EPUB de um commit têm os mesmos bytes em toda execução (veja [Builds reproduzíveis](#builds-reproduzíveis)).
 
+### `@v1` ou uma versão fixada
+
+`drnachio/postext@v1` é uma tag que se move: cada versão a leva, junto com `v1.133`, ao seu commit, então um workflow que a nomeia roda a versão 1.x mais recente sem edição. Um workflow fixado nomeia uma versão, e a action roda o executável dessa versão.
+
+```yaml
+- uses: drnachio/postext@v1.133.0   # postext 1.133.0, até a versão fixada mudar
+- uses: drnachio/postext@v1          # a versão 1.x mais recente
+```
+
+Com a versão fixada, as páginas só mudam quando ela muda. O Dependabot abre um pull request para cada versão nova, e o comentário de páginas dele mostra o que o motor novo compõe de outro jeito:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+```
+
+`@v1` serve a um livro que deve acompanhar o motor; a versão fixada, a um livro cujas páginas não podem mudar sem aviso. A action aparece no GitHub Marketplace como Postext. As tags móveis chegaram no postext 1.133.
+
 Um pull request vindo de um fork roda com um token somente leitura: as anotações e os artefatos continuam funcionando, o comentário não, e a etapa que o publica não faz o job falhar.
 
 ## Mudanças de página em um pull request
@@ -92,6 +115,8 @@ postext diff base/book/ book/ --images out/diff --summary out/diff.md
 `postext diff` diagrama os dois builds e pareia as páginas deles. Uma página composta exatamente como antes (cada linha e cada bloco onde estavam, até o centésimo de pixel) não mudou. Entre duas páginas sem mudança, uma página cujas linhas dizem o mesmo mas estão em outro lugar foi **movida** (uma figura cresceu acima dela); uma cujas linhas mudaram foi **alterada**; as demais foram **adicionadas** ou **removidas**. Páginas que um parágrafo empurrou são reencontradas no novo lugar, de modo que uma frase acrescentada no capítulo 2 informa as páginas do capítulo 2 que mudaram, não todas as que vêm depois.
 
 `--images` desenha cada página alterada a 72 dpi em três painéis: antes, depois, e depois com o que mudou em vermelho. `--summary` grava o Markdown que a action publica: totais, uma tabela por capítulo e uma linha por página alterada. `--json` traz cada mudança com os rótulos de página e os digests, e `--fail-on-change` sai com código 3 se alguma página mudou, para livros cujas páginas não podem se mover.
+
+Fora do GitHub, `--comment gitlab`, `--comment bitbucket` ou `--comment azure` publica o resumo no merge request ou pull request para o qual o job roda e edita essa mesma nota nas execuções seguintes; `--image-url` mostra as imagens nela quando o serviço serve os arquivos do job por endereço (o GitLab serve). Veja [GitLab CI](#gitlab-ci), [Bitbucket Pipelines](#bitbucket-pipelines) e [Azure Pipelines](#azure-pipelines).
 
 `postext check --json` traz os mesmos digests, um por página, em `layout.pageDigests`, para que um pipeline guarde o relatório da base e compare sem diagramá-la de novo.
 
@@ -110,6 +135,8 @@ postext check book/ --report-format junit --report-file postext.xml    # visuali
 - `sarif` grava SARIF 2.1.0, uma regra por tipo de aviso, para `github/codeql-action/upload-sarif` e outros visualizadores.
 - `gitlab` grava um relatório de Code Quality para o widget do merge request.
 - `junit` grava JUnit XML, um caso de teste com falha por aviso ou erro.
+
+Uma mesma execução pode gerar vários formatos, cada um em seu arquivo, pareados na ordem: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 `--report-file FILE` grava o relatório em um arquivo e deixa a saída padrão para `--json`. Os problemas citam os arquivos de uma pasta pelo caminho com que o livro foi passado (`book/02.md`), então uma execução a partir da raiz do repositório aponta para os arquivos certos; `--path-prefix DIR` coloca uma pasta na frente de cada um, para um arquivo `.postext` cujos capítulos têm nomes internos do pacote. O `kind` de cada aviso é estável entre versões e serve como o código dele.
 
@@ -198,23 +225,66 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-O Sandbox grava esses arquivos para um livro: **Exportar workflow de CI…**, no menu do livro no painel Livros, escolhe o sistema de CI, os arquivos de saída, as edições, as prévias e onde publicar, e baixa o workflow, ou um repositório inicial com o livro desempacotado, o workflow e um README.
+O Sandbox grava esses arquivos para um livro: **Exportar workflow de CI…**, no menu do livro no painel Livros, escolhe o sistema de CI (GitHub Actions, GitLab CI, Bitbucket Pipelines ou Azure Pipelines), os arquivos de saída, as edições, as prévias e onde publicar, e baixa o workflow, ou um repositório inicial com o livro desempacotado, o workflow e um README. Para o GitHub ele também pergunta como o workflow nomeia a action: fixada na versão do próprio Sandbox (padrão) ou `@v1`.
 
-## GitLab CI e outros runners
+## GitLab CI
+
+O repositório traz um modelo para o GitLab: uma verificação em todo pipeline e, nos merge requests, uma nota com as páginas que o merge request altera.
+
+```yaml
+# .gitlab-ci.yml
+include:
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.133.0/ci/gitlab/postext.gitlab-ci.yml
+variables:
+  POSTEXT_VERSION: 1.133.0
+  POSTEXT_BOOK: book/
+```
+
+Ele acrescenta dois jobs ao stage `test`:
+
+- **`postext-check`** roda `postext check` com `--report-format gitlab,junit`: os problemas aparecem no widget Code Quality do merge request e na aba Tests do pipeline. Ele roda nos pipelines de merge request e nas branches sem merge request aberto, para que um push não o rode duas vezes.
+- **`postext-page-changes`**, só nos pipelines de merge request, busca a base do merge request (`CI_MERGE_REQUEST_DIFF_BASE_SHA`), faz o checkout dela ao lado do clone, roda `postext diff` contra ela e guarda as imagens como artefatos do job, listados no merge request como **Page changes** (`expose_as`). O resumo vai para o merge request como nota, com as imagens servidas a partir dos artefatos (`$CI_JOB_URL/artifacts/raw/…`). Cada push edita a mesma nota; um merge request que não altera nenhuma página não recebe nota.
+
+Os dois baixam o executável da `POSTEXT_VERSION` para a arquitetura do runner, conferem o arquivo com o `SHA256SUMS` da release e o guardam em cache com as fontes. `POSTEXT_LOCALE` escolhe uma edição de um livro multilíngue, `POSTEXT_CHECK_ARGS` e `POSTEXT_DIFF_ARGS` acrescentam argumentos (`--strict`, `--font-dir fonts/`, `--max-images 20`), e um job com o mesmo nome no seu próprio arquivo sobrescreve as chaves do modelo (o `stage`, as `rules` ou a `image`). Fixe o `include` em uma tag de release, como acima: a `main` pode mudar sem você perceber.
+
+### O token para a nota
+
+O `CI_JOB_TOKEN` não pode escrever notas em merge requests, então a nota precisa de um token próprio:
+
+1. No projeto, **Settings › Access tokens**: um token de acesso de projeto com o papel Reporter (ou superior) e o escopo `api`. Um token de acesso de grupo serve para todos os projetos de um grupo.
+2. Em **Settings › CI/CD › Variables**: uma variável `POSTEXT_GITLAB_TOKEN` com o token, mascarada. Deixe-a sem proteção, senão os merge requests de branches não protegidas não vão enxergá-la.
+
+Sem a variável, o job continua comparando as páginas e guardando as imagens, e registra no log por que não publicou nada. As imagens da nota carregam para quem pode ver os artefatos do job: em um projeto privado, os membros do projeto.
+
+### Sem o modelo
+
+`postext diff --comment gitlab` publica a nota a partir de qualquer job que tenha `git` e o executável; `--image-url` transforma em imagens os nomes de imagem do resumo, e `--artifacts-url` acrescenta um link para todas elas:
+
+```bash
+git fetch --no-tags --depth=1 origin "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+git worktree add --detach /tmp/base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md \
+  --image-url "$CI_JOB_URL/artifacts/raw/postext-diff/pages" \
+  --artifacts-url "$CI_JOB_URL/artifacts/browse/postext-diff/pages" --comment gitlab
+```
+
+A nota é reencontrada por um marcador oculto no início (`<!-- postext-page-changes -->`). Uma nota que não pode ser enviada (sem token, uma requisição recusada) vira um aviso `diff.commentFailed`, e o job segue em frente.
+
+A imagem de contêiner é a opção mais rápida para a verificação e os builds, com as fontes já no cache; ela não tem `git`, então a comparação de páginas roda em uma imagem que tenha:
 
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  name: ghcr.io/drnachio/postext:1.133.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
   stage: check
   script:
-    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+    - postext check book/ --strict --offline --report-format gitlab,junit --report-file gl-code-quality-report.json,postext-junit.xml
   artifacts:
     when: always
-    reports: { codequality: gl-code-quality-report.json }
+    reports: { codequality: gl-code-quality-report.json, junit: postext-junit.xml }
 build:
   stage: build
   script:
@@ -229,23 +299,124 @@ pages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
 
-A imagem precisa de `entrypoint: [""]` para que o GitLab possa rodar o shell dele. Os problemas aparecem no widget Code Quality do merge request. Em um merge request, `postext diff` contra um checkout da branch de destino (`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`) dá as mudanças de página; `--summary` grava um Markdown que um job pode publicar com a API do GitLab.
+A imagem precisa de `entrypoint: [""]` para que o GitLab possa rodar o shell dele. A exportação do Sandbox para o GitLab grava este arquivo e, com as prévias de página ativadas, acrescenta o job de comparação e as regras de merge request.
 
-Outros serviços rodam a mesma imagem ou o executável:
+## Bitbucket Pipelines
 
-- **Bitbucket Pipelines**: `image: ghcr.io/drnachio/postext:1.125.0-fonts` e os comandos como `script` da etapa; `--report-format junit --report-file test-results/postext.xml` mostra os problemas como resultados de testes.
-- **Azure Pipelines**: um job `container:` com a imagem, ou o executável baixado em uma etapa de script; publique o relatório JUnit com `PublishTestResults@2`.
-- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]`; `store_test_results` lê o arquivo JUnit.
+```yaml
+# bitbucket-pipelines.yml
+image: atlassian/default-image:4
+definitions:
+  caches:
+    postext: .postext-cache
+pipelines:
+  default:
+    - step:
+        name: Book
+        caches: [postext]
+        script:
+          - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
+          - &install |
+            URL=https://github.com/drnachio/postext/releases/download/v1.133.0
+            mkdir -p "$BIN"
+            if [ ! -x "$BIN/postext" ]; then
+              curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
+              curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+              (cd "$BIN" && grep ' postext-linux-x64$' SHA256SUMS | sha256sum -c -)
+              mv "$BIN/postext-linux-x64" "$BIN/postext" && chmod +x "$BIN/postext"
+            fi
+          - export PATH="$BIN:$PATH"
+          - postext check book/ --report-format junit --report-file test-results/postext.xml
+          - postext build book/ --pdf out/book.pdf --epub out/book.epub
+        artifacts: [out/**]
+  pull-requests:
+    '**':
+      - step:
+          name: Page changes
+          caches: [postext]
+          script:
+            - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
+            - *install
+            - export PATH="$BIN:$PATH"
+            - git fetch --no-tags --depth=1 origin "$BITBUCKET_PR_DESTINATION_BRANCH"
+            - git worktree add --detach /tmp/base FETCH_HEAD
+            - mkdir -p postext-diff
+            - postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md --artifacts-url "https://bitbucket.org/$BITBUCKET_WORKSPACE/$BITBUCKET_REPO_SLUG/pipelines/results/$BITBUCKET_BUILD_NUMBER" --comment bitbucket
+          artifacts: [postext-diff/**]
+```
+
+O Bitbucket lê sozinho os arquivos JUnit em `test-results/` e mostra os problemas na aba Tests da etapa. O pipeline de um pull request faz o build do merge com a branch de destino, então a ponta do destino é a base. O comentário precisa de um token em uma variável de repositório marcada como Secured, `POSTEXT_BITBUCKET_TOKEN`: um token de acesso de repositório com o escopo Pull requests: Write, ou um token de API da Atlassian com `POSTEXT_BITBUCKET_USER` definido como o e-mail da conta dele (enviado como autenticação básica). Variáveis Secured não são repassadas a pull requests vindos de forks; nesse caso a etapa compara as páginas e não publica nada. Os artefatos do Bitbucket não podem ser exibidos dentro de um comentário, então o comentário lista as páginas alteradas e aponta para o pipeline, onde as imagens ficam em Artifacts.
+
+## Azure Pipelines
+
+```yaml
+# azure-pipelines.yml
+trigger: { branches: { include: [main] } }
+pool: { vmImage: ubuntu-latest }
+variables:
+  POSTEXT_CACHE_DIR: $(Pipeline.Workspace)/.postext-cache
+jobs:
+  - job: book
+    steps:
+      - task: Cache@2
+        inputs: { key: 'postext | "1.133.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+      - bash: |
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.133.0
+          mkdir -p "$BIN"
+          if [ ! -x "$BIN/postext" ]; then
+            curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
+            curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+            (cd "$BIN" && grep ' postext-linux-x64$' SHA256SUMS | sha256sum -c -)
+            mv "$BIN/postext-linux-x64" "$BIN/postext" && chmod +x "$BIN/postext"
+          fi
+          echo "##vso[task.prependpath]$BIN"
+        displayName: Install postext
+      - bash: postext check book/ --report-format junit --report-file postext-junit.xml
+        displayName: Check
+      - task: PublishTestResults@2
+        condition: succeededOrFailed()
+        inputs: { testResultsFormat: JUnit, testResultsFiles: postext-junit.xml, testRunTitle: postext check }
+      - bash: postext build book/ --pdf out/book.pdf --epub out/book.epub
+        displayName: Build
+      - task: PublishPipelineArtifact@1
+        inputs: { targetPath: out, artifact: book }
+  - job: page_changes
+    condition: eq(variables['Build.Reason'], 'PullRequest')
+    steps:
+      - checkout: self
+        persistCredentials: true
+      # as mesmas etapas Cache@2 e Install postext de cima
+      - bash: |
+          git fetch --no-tags --depth=1 origin "$SYSTEM_PULLREQUEST_TARGETBRANCH"
+          git worktree add --detach /tmp/base FETCH_HEAD
+          mkdir -p postext-diff
+          postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md \
+            --artifacts-url "${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECTID}/_build/results?buildId=${BUILD_BUILDID}&view=artifacts" \
+            --comment azure
+        displayName: Compare the pages
+        env: { SYSTEM_ACCESSTOKEN: $(System.AccessToken) }
+      - task: PublishPipelineArtifact@1
+        condition: succeededOrFailed()
+        inputs: { targetPath: postext-diff, artifact: page-changes }
+```
+
+`PublishTestResults@2` leva os problemas para a aba Tests da execução, um caso de teste com falha por aviso ou erro. A comparação publica o resumo como uma thread no pull request, editada a cada push, com o token do próprio build: o `System.AccessToken` precisa ser mapeado no ambiente da etapa, como acima, e o serviço de build do projeto precisa de **Contribute to pull requests** no repositório (Project settings › Repositories › Security). No Azure Repos, uma política de branch (Build validation) roda o pipeline nos pull requests; para um repositório no GitHub ou no Bitbucket, quem faz isso é um gatilho `pr:`. A thread é escrita para pull requests do Azure Repos; no GitHub, quem publica o comentário é a action.
+
+## Outros runners
+
+- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.133.0-fonts }]`; `store_test_results` lê o arquivo JUnit.
 - **Forgejo e Gitea Actions**: o workflow do GitHub acima roda como está onde o runner consegue baixar `drnachio/postext` do GitHub.
-- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }`, e a etapa `junit` para o relatório.
+- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.133.0-fonts'; args '--entrypoint=' } }`, e a etapa `junit` para o relatório.
 - **Um Makefile ou um script de shell**: o executável da release, com o checksum conferido, e depois os mesmos comandos:
 
 ```bash
-V=1.125.0
+V=1.133.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
 ```
+
+Notas em merge requests, comentários no Bitbucket e no Azure, vários relatórios em uma mesma execução e o modelo do GitLab chegaram no postext 1.133.
 
 ## Builds reproduzíveis
 

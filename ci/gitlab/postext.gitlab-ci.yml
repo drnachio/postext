@@ -1,0 +1,111 @@
+# Postext in GitLab CI (#2000): check a Markdown book on every pipeline and,
+# on merge requests, post the pages the merge request changes as one note
+# (edited in place on each push), with the images kept as job artifacts.
+#
+#   include:
+#     - remote: https://raw.githubusercontent.com/drnachio/postext/v1.133.0/ci/gitlab/postext.gitlab-ci.yml
+#   variables:
+#     POSTEXT_VERSION: 1.133.0
+#     POSTEXT_BOOK: book/
+#
+# The note needs a project or group access token (role Reporter or above,
+# scope api) in a masked CI/CD variable POSTEXT_GITLAB_TOKEN: CI_JOB_TOKEN
+# cannot write merge request notes. Without it the job still compares the
+# pages and keeps them as artifacts.
+#
+# Jobs: postext-check (stage test) and postext-page-changes (stage test,
+# merge request pipelines only). Override a job's keys in your own
+# .gitlab-ci.yml (same job name) to change its stage, rules or image.
+#
+# Documented at https://postext.dev/en/docs/integration-ci
+
+variables:
+  # A release (1.133.0), or latest.
+  POSTEXT_VERSION: latest
+  # The book: a folder or a .postext file.
+  POSTEXT_BOOK: book/
+  # One edition of a multilingual book (empty: the book's own language).
+  POSTEXT_LOCALE: ''
+  # More arguments for postext check (--strict, --font-dir fonts/ …).
+  POSTEXT_CHECK_ARGS: ''
+  # More arguments for postext diff (--max-images 20, --dpi 96 …).
+  POSTEXT_DIFF_ARGS: ''
+
+.postext:
+  # Debian with git and curl: the executable is downloaded and checked
+  # against the release's SHA256SUMS.
+  image: buildpack-deps:bookworm-scm
+  variables:
+    POSTEXT_CACHE_DIR: $CI_PROJECT_DIR/.postext-cache
+  cache:
+    key: postext-$POSTEXT_VERSION
+    paths:
+      - .postext-cache/
+  before_script:
+    - |
+      case "$(uname -m)" in
+        x86_64|amd64) F=postext-linux-x64 ;;
+        aarch64|arm64) F=postext-linux-arm64 ;;
+        *) echo "No postext executable for $(uname -m)"; exit 1 ;;
+      esac
+      if [ "$POSTEXT_VERSION" = latest ]; then
+        URL=https://github.com/drnachio/postext/releases/latest/download
+      else
+        URL="https://github.com/drnachio/postext/releases/download/v${POSTEXT_VERSION#v}"
+      fi
+      BIN="$CI_PROJECT_DIR/.postext-cache/bin"
+      mkdir -p "$BIN"
+      if [ "$POSTEXT_VERSION" = latest ] || [ ! -x "$BIN/postext" ]; then
+        curl -fsSL --retry 3 -o "$BIN/$F" "$URL/$F"
+        curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+        (cd "$BIN" && grep " $F\$" SHA256SUMS | sha256sum -c -)
+        mv "$BIN/$F" "$BIN/postext"
+        chmod +x "$BIN/postext"
+      fi
+      export PATH="$BIN:$PATH"
+      export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+      postext --version
+
+postext-check:
+  extends: .postext
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH || $CI_COMMIT_TAG
+  script:
+    # Findings in the merge request's code quality widget and in the
+    # pipeline's Tests tab.
+    - postext check $POSTEXT_BOOK $POSTEXT_CHECK_ARGS ${POSTEXT_LOCALE:+--locale "$POSTEXT_LOCALE"} --report-format gitlab,junit --report-file gl-code-quality-report.json,postext-junit.xml
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+      junit: postext-junit.xml
+
+postext-page-changes:
+  extends: .postext
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    # The merge request's base, checked out beside the clone.
+    - git fetch --no-tags --depth=1 origin "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+    - BASE="${TMPDIR:-/tmp}/postext-base"
+    - rm -rf "$BASE" && git worktree prune && git worktree add --detach "$BASE" "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+    - mkdir -p postext-diff
+    - |
+      if [ ! -e "$BASE/$POSTEXT_BOOK" ]; then
+        echo "The base has no $POSTEXT_BOOK: nothing to compare."
+        exit 0
+      fi
+    # The images are served from the job's artifacts once the job ends;
+    # the note links them by that address.
+    - postext diff "$BASE/$POSTEXT_BOOK" "$POSTEXT_BOOK" $POSTEXT_DIFF_ARGS ${POSTEXT_LOCALE:+--locale "$POSTEXT_LOCALE"} --images postext-diff/pages --summary postext-diff/changes.md --image-url "$CI_JOB_URL/artifacts/raw/postext-diff/pages" --artifacts-url "$CI_JOB_URL/artifacts/browse/postext-diff/pages" --comment gitlab --json > postext-diff/diff.json
+  artifacts:
+    when: always
+    expose_as: Page changes
+    paths:
+      - postext-diff/
+    expire_in: 30 days

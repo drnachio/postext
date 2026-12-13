@@ -1,0 +1,58 @@
+---
+title: "Ein koreanischer Essay, der nur zwischen Wörtern umbricht"
+summary: "Ein koreanischer Essay auf einer 신국판-Seite, als ko ausgezeichnet, damit die Zeilen an den Leerzeichen zwischen Eojeol umbrechen und nie in einem."
+plain: "Drei Seiten eines Essays auf Koreanisch. Koreanisch setzt Leerzeichen zwischen die Wörter, und hier endet jede Zeile an einem davon, sodass kein Wort auf zwei Zeilen geteilt wird."
+description: "locale 'ko' setzt Koreanisch Wort für Wort: keep-all bricht an den Leerzeichen zwischen Eojeol um, Schlusszeichen nach KS X 1026-1, Noto Serif KR."
+question: "Wie setze ich koreanischen Text so, dass Zeilen nur zwischen Wörtern umbrechen?"
+aliases: ["Koreanisch", "Hangul", "keep-all", "Wortumbruch", "Eojeol", "한국어", "띄어쓰기"]
+---
+
+## Was Sie setzen
+
+Drei Seiten eines koreanischen Essays über die Geschichte des Wortabstands, aus einem Buch über Hangul und Satz. Die Seite ist ein 신국판 mit 152 × 225 mm, das Format der meisten koreanischen Bücher im Buchhandel, mit 30 Zeilen Noto Serif KR in 10 pt auf 17 pt Zeilenabstand und Überschriften in Noto Sans KR. Koreanisch steht mit einem Leerzeichen nach jedem Eojeol, einem Wort samt seinen Partikeln, und auf diesen Seiten endet jede Zeile an einem dieser Leerzeichen: Kein Eojeol wird geteilt, und die Blocksatzzeilen verteilen den Rest auf ihre Wortabstände. Der Essay ist in beiden Ausgaben koreanisch; die Oberfläche folgt der Sprache der Seite.
+
+## Zubereitung
+
+### 1 · Das Dokument als koreanisch auszeichnen
+
+<Excerpt region="answer" />
+
+`locale: 'ko'` ist alles, was ein koreanisches Dokument braucht: Die auf `'auto'` belassenen `cjk`-Einstellungen nehmen die hier ausgeschriebenen koreanischen Werte an. `wordBreak` wird zu `'keep-all'`, ein Absatz in Hangul bricht also an seinen Leerzeichen mit Knuth–Plass um wie eine europäische Seite (vergleichen Sie <RecipeLink slug="polish-novel-chapter">Eine polnische Novelle nach polnischen Regeln</RecipeLink>), und `헌법(憲法)은` bleibt ganz. `lineBreak: 'basic'` hält Punkt, Komma und schließende Anführungszeichen vom Zeilenanfang fern, und die Zeichen behalten ihre eigene Breite.
+
+### 2 · Im Blocksatz die Wortabstände dehnen
+
+<Excerpt region="body" />
+
+Hangul-Silben sind quadratisch und behalten ihre Laufweite; eine Blocksatzzeile weitet oder verengt ihre Wortabstände. Ein langes Eojeol kann eine Zeile hinterlassen, die ihre Leerzeichen nicht füllen, deshalb erlaubt `maxJustifyTracking` einer solchen Zeile bis zu 0,03 em zwischen den Silben, bevor sie im Flattersatz stehen bliebe.
+
+### 3 · Der Seite ganze Zeilen geben
+
+<Excerpt region="page" />
+
+Der Fußsteg ist, was vom Format nach 30 Zeilen zu 17 pt übrig bleibt, daher fasst der Satzspiegel ganze Zeilen, und die Zwischentitel, eine Leerzeile und eine Textzeile, halten jede Seite im selben Raster.
+
+### 4 · Jede koreanische Schrift mit den Silben laden, die sie setzt
+
+<Excerpt region="fonts" />
+
+Fontsource zerlegt Noto Serif KR und Noto Sans KR in rund hundert Dateien je Schnitt. `loadCjkFonts` lädt die Dateien, die die Silben des Essays brauchen, den fetten Titel und die serifenlosen Überschriften jeweils mit ihrem eigenen Text, und `cjkPdfProvider` bettet dieselben Dateien ins PDF ein.
+
+## Varianten
+
+### Auch zwischen Silben umbrechen
+
+Eine schmale Spalte, eine Bildlegende oder eine Tabellenzelle darf innerhalb eines Eojeol umbrechen, wie es Zeitungen tun. `'normal'` lässt eine Zeile zwischen zwei beliebigen Silben enden, die Regeln von `lineBreak` gelten weiter.
+
+```diff
+-    wordBreak: 'keep-all', // 'auto' in 'ko': lines break at spaces, never inside an eojeol;
++    wordBreak: 'normal',
+```
+
+### Derselbe Essay wie Chinesisch gesetzt
+
+Chinesisch und Japanisch brechen zwischen Zeichen um und füllen die Zeile, indem sie die Zeichen sperren; <RecipeLink slug="chinese-novel-horizontal">Eine chinesische Romanseite auf einem Raster von 28 × 28</RecipeLink> setzt seine Seite so auf ein Zeichenraster.
+
+## Häufige Fehler
+
+- Ohne `locale: 'ko'` ist der Essay je nach Ausgabe als Englisch oder Spanisch ausgezeichnet: Seine Zeilen brechen zwischen Silben um, und seine lateinischen Wörter werden getrennt.
+- Ein Eojeol, das breiter ist als die Satzbreite, wird trotzdem geteilt, wo die Umbruchregeln es erlauben; eine lange Webadresse in einer schmalen Spalte bricht also im Wort um.

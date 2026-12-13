@@ -3,6 +3,7 @@
 // (#1276: split out of pdf-backend/index.ts).
 import type { RenderWarning } from 'postext';
 import type { FontFallback, FontMissingGlyphs, FontFileIssue } from '../../fontCache.js';
+import type { PlacedPdfEntry } from '../../archive/placed/index.js';
 
 /** A print setting the render could not honour. */
 export interface PdfPrintWarning {
@@ -148,15 +149,19 @@ export interface PdfConformanceWarning {
    *  so the files named were left out.
    *  `pdfaAttachmentMissing`: `archive.attach` asked for files the host did
    *  not hand over (`archiveSources`).
-   *  `pdfaPlacedPdf`: a placed PDF page is embedded as it is; PDF/A asks
-   *  the same of it (fonts embedded, no transparency in part 1), which the
-   *  writer does not check.
+   *  `pdfaPlacedPdf` (#1997): placed PDF pictures held what the PDF/A
+   *  part forbids (fonts not embedded, a colour space without the output
+   *  intent, part 1 transparency, encryption…); `value` lists their
+   *  resource ids, `count` how many, `pictures` what each held and how it
+   *  went in (fixed in place, its SVG, rasterised, its preview, as it is).
    *  `pdfaTransparency`: PDF/A-1 has no transparency (#1994), so `count`
    *  translucent colours and pictures with alpha were set over the paper,
    *  or alpha states, soft masks and blend modes dropped. */
   kind: 'pdfConformanceConflict' | 'pdfaFormScript' | 'pdfaAttachmentSkipped' | 'pdfaAttachmentMissing' | 'pdfaPlacedPdf' | 'pdfaTransparency';
   value?: string;
   count?: number;
+  /** `pdfaPlacedPdf`: each picture. */
+  pictures?: PlacedPdfEntry[];
   message: string;
 }
 

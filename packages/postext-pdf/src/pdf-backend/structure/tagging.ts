@@ -37,7 +37,8 @@ import {
   PDFString,
 } from 'pdf-lib';
 import type { PageCtx } from '../primitives.js';
-import { mathmlAssociatedFile, namespaceOf, namespacesArray, registerNamespaces, type Pdf2Namespaces } from './pdf2.js';
+import { listEmbeddedFiles, mathmlAssociatedFile, namespaceOf, namespacesArray, registerNamespaces, type Pdf2Namespaces } from './pdf2.js';
+import { writeMathMLElems } from './mathmlStructure.js';
 
 /** Standard structure types this backend emits (PDF 1.7 §14.8.4; `Title`
  *  and `FENote` are PDF 2.0's, written in a PDF/UA-2 file, #1995). */
@@ -71,7 +72,9 @@ export interface StructAttrs {
   /** Attribute dictionaries (`/A`): owner → entries. */
   attributes?: Array<{ owner: 'Layout' | 'List' | 'Table' | 'FENote'; entries: Record<string, PDFObject | number | string> }>;
   /** A formula's MathML (PDF/UA-2, #1995): written as an associated file
-   *  of the element (`/AF`, `application/mathml+xml`, `Supplement`). */
+   *  of the element (`/AF`, `application/mathml+xml`, `Supplement`), or as
+   *  MathML structure elements under it (#1976), as the tree's `mathml`
+   *  option says. */
   mathml?: string;
 }
 
@@ -204,10 +207,15 @@ export interface StructTreeOptions {
    *  structure namespace (`/NS`), the namespaces listed in the tree root,
    *  `/Ref` and associated files written, and the XMP saying part 2. */
   pdf2?: boolean;
-  /** Write each formula's MathML as an associated file of its `Formula`
-   *  (PDF/UA-2 alone or with PDF/A-4f; PDF/A-4 takes no file that is not
-   *  itself PDF/A). */
-  mathml?: boolean;
+  /** Where each formula's MathML goes in a PDF/UA-2 file
+   *  (`pdfGeneration.formulaMathML`, #1976): `'associated'`, an associated
+   *  file of its `Formula` (PDF/UA-2 alone or with PDF/A-4f; PDF/A-4 takes
+   *  no file that is not itself PDF/A); `'structure'`, MathML structure
+   *  elements under it. Absent: nowhere (the `/Alt` only). */
+  mathml?: 'associated' | 'structure';
+  /** List the MathML files in the `EmbeddedFiles` name tree (PDF/A-4f
+   *  requires the tree). */
+  listMathMLFiles?: boolean;
   /** The writing mode of the document's text, as the Layout attribute
    *  `WritingMode` of the `Document` element (ISO 32000-1 Table 343), which
    *  every element inherits: `'TbRl'` for vertical text. Absent: the
@@ -255,8 +263,8 @@ export class StructTree {
   private nextParentKey = 0;
   /** The structure namespaces of a PDF/UA-2 file (#1995). */
   private ns?: Pdf2Namespaces;
-  /** Formulas given an associated MathML file so far. */
-  private mathmlFiles = 0;
+  /** The associated MathML files written so far, by name. */
+  private readonly mathmlFiles: Array<[string, PDFRef]> = [];
   /** A heading of the book was tagged as its `Title` (PDF/UA-2): one per
    *  file, in the first chapter that reads it. */
   titled = false;
@@ -420,6 +428,12 @@ export class StructTree {
         kids.push(ctx.obj({ Type: PDFName.of('OBJR'), Pg: kid.page.ref, Obj: kid.annotRef }));
       }
     }
+    // The formula's MathML as structure elements (#1976), before the
+    // content it reads.
+    if (this.ns && el.attrs.mathml && this.options.mathml === 'structure') {
+      const math = writeMathMLElems(ctx, el.attrs.mathml, el.ref, this.ns.mathml);
+      if (math) kids.unshift(math);
+    }
     if (kids.length > 0) dict.K = ctx.obj(kids);
     if (firstPage) dict.Pg = firstPage.ref;
     if (el.attrs.alt !== undefined) dict.Alt = PDFHexString.fromText(el.attrs.alt);
@@ -432,7 +446,12 @@ export class StructTree {
       dict.NS = namespaceOf(el.type, this.ns);
       const refs = [...new Set(el.refs)].filter((r) => r !== el && this.inTree(r));
       if (refs.length > 0) dict.Ref = ctx.obj(refs.map((r) => r.ref));
-      if (el.attrs.mathml) dict.AF = mathmlAssociatedFile(ctx, el.attrs.mathml, ++this.mathmlFiles);
+      if (el.attrs.mathml && this.options.mathml === 'associated') {
+        const n = this.mathmlFiles.length + 1;
+        const af = mathmlAssociatedFile(ctx, el.attrs.mathml, n);
+        this.mathmlFiles.push([`formula-${n}.mml`, af.get(0) as PDFRef]);
+        dict.AF = af;
+      }
     }
     if (el.attrs.attributes && el.attrs.attributes.length > 0) {
       const dicts = el.attrs.attributes.map((a) => this.attrDict(a.owner, a.entries));
@@ -478,6 +497,7 @@ export class StructTree {
       this.elemIds.set(el, id);
     }
     for (const el of this.elems) this.writeElem(el);
+    if (this.options.listMathMLFiles) listEmbeddedFiles(this.pdfDoc, this.mathmlFiles);
 
     // Parent tree: page keys → array indexed by MCID; annotation keys → element.
     const entries: Array<{ key: number; value: PDFObject }> = [];

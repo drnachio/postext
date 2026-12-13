@@ -26,6 +26,7 @@ export type { PdfAttachment } from './archive/pdfa.js';
 export { buildXmp, type XmpMeta } from './archive/xmp.js';
 export { readArchiveReport, type PdfArchiveReport, type PdfArchiveAttachment } from './archive/report.js';
 export { inspectPrintMaster, type PrintMasterReport } from './print/inspectMaster.js';
+export { inspectPlacedPdf, type PdfPageRasterizer, type PlacedPdfEntry, type PlacedPdfAction, type PlacedPdfFinding, type PlacedPdfProblem, type PlacedPdfRules } from './archive/placed/index.js';
 export { inspectPrintPdf, type PrintPdfReport, type PrintPdfFont, type PrintPdfRgbUse } from './print/inspectPdf.js';
 export { decompressWoff2 } from 'postext/shaping';
 export type { HarfBuzzWasmSource } from 'postext/shaping';

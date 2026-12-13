@@ -46,6 +46,7 @@ self.onmessage = async (event: MessageEvent<CompileRequestMessage>) => {
     const book = await compileBook(message.request, {
       onProgress: (progress) => self.postMessage({ type: 'progress', progress } satisfies CompileReply),
       rasterizeSvg: (svgText, widthPx, heightPx) => ask<Uint8Array>({ kind: 'rasterize', svgText, widthPx, heightPx }),
+      rasterizePdf: (bytes, widthPx, heightPx) => ask<Uint8Array>({ kind: 'rasterizePdf', bytes: bytes.slice(), widthPx, heightPx }),
     });
     self.postMessage({ type: 'done', book } satisfies CompileReply, [book.bytes.buffer]);
   } catch (err) {

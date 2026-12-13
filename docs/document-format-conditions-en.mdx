@@ -232,7 +232,7 @@ In the Sandbox, the version picker and the Conditions settings have a **Review a
 
 ## Versions in InDesign
 
-`postext idml` writes every version of the book into the package as InDesign conditional text (since postext 1.135):
+`postext idml` writes every version of the book into the package as InDesign conditional text (since postext 1.132):
 
 - each value of each axis is a condition named after the axis and the value, with their labels (`Audience: Teacher's edition`), its indicator in the axis colour; a test over several axes, or with a `not`, becomes one condition named by the test (`audience=teacher and region=us`);
 - the text a condition keeps carries it: a `:when[…]` phrase on its own characters, a block, a heading's section or a one-line element on all its paragraphs;
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` reads a package back the same way: the conditions as axes, the condition sets as variants, the set switched on as `active`, and custom text variables as variables. Text under a condition comes back as `:when[…]{…}`, a paragraph all of whose text is under one condition as a `:::when` block. A condition made by hand in InDesign becomes an axis of its own with the values `shown` and `hidden`. `--conditions visible` keeps only the text switched on, as the importer did before 1.135.
+`postext import-idml` reads a package back the same way: the conditions as axes, the condition sets as variants, the set switched on as `active`, and custom text variables as variables. Text under a condition comes back as `:when[…]{…}`, a paragraph all of whose text is under one condition as a `:::when` block. A condition made by hand in InDesign becomes an axis of its own with the values `shown` and `hidden`. `--conditions visible` keeps only the text switched on, as the importer did before 1.132.

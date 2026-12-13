@@ -11,6 +11,7 @@ import { declarationOf, type PdfFontProvider } from '../fontCache.js';
 import type { RenderToPdfOptions } from '../pdf-backend/index.js';
 import { sourceBase } from 'postext/shaping';
 import { rasterizeSvgWithDom, type SvgRasterizer } from '../pdf-backend/blocks/renderResourceBlock.js';
+import type { PdfPageRasterizer } from '../archive/placed/index.js';
 import type { PdfRequestMessage, PdfResponseMessage } from './protocol.js';
 import type { PrintPdfReport } from '../print/inspectPdf.js';
 import type { PdfArchiveReport } from '../archive/report.js';
@@ -31,7 +32,7 @@ export type {
 
 /** Options of a render on the worker: those of `renderToPdf`, with image
  *  bytes, SVG rasterizing and fonts in the form that crosses to the worker. */
-export interface PdfWorkerRenderOptions extends Omit<RenderToPdfOptions, 'resourceBytes' | 'previewBytes' | 'rasterizeSvg'> {
+export interface PdfWorkerRenderOptions extends Omit<RenderToPdfOptions, 'resourceBytes' | 'previewBytes' | 'rasterizeSvg' | 'rasterizePdf'> {
   /** Resource bytes by file id. Their buffers are transferred: pass copies
    *  if the caller keeps them. */
   resourceBytes?: Map<string, Uint8Array>;
@@ -41,6 +42,9 @@ export interface PdfWorkerRenderOptions extends Omit<RenderToPdfOptions, 'resour
   /** How the host rasterises an SVG for the worker; the document's `Image`
    *  by default. */
   rasterizeSvg?: SvgRasterizer;
+  /** How the host draws a placed PDF that a PDF/A file cannot take as it
+   *  is (`RenderToPdfOptions.rasterizePdf`, #1997); none by default. */
+  rasterizePdf?: PdfPageRasterizer;
   /** Called with the finished document's font provider results too. */
   fontProvider: PdfFontProvider;
 }
@@ -170,6 +174,11 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
         const job = current;
         const rasterize = job?.options.rasterizeSvg ?? rasterizeSvgWithDom;
         void answer(msg.askId, () => rasterize(msg.svg, msg.widthPx, msg.heightPx));
+        return;
+      }
+      case 'rasterizePdf': {
+        const rasterize = current?.options.rasterizePdf;
+        void answer(msg.askId, () => (rasterize ? rasterize(msg.bytes, msg.widthPx, msg.heightPx) : Promise.resolve(null)));
         return;
       }
       case 'progress': {

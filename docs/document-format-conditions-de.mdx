@@ -232,7 +232,7 @@ In der Sandbox haben die Fassungsauswahl und die Einstellungen Bedingungen einen
 
 ## Fassungen in InDesign
 
-`postext idml` schreibt jede Fassung des Buchs als bedingten Text von InDesign in das Paket (seit postext 1.135):
+`postext idml` schreibt jede Fassung des Buchs als bedingten Text von InDesign in das Paket (seit postext 1.132):
 
 - jeder Wert jeder Achse ist eine Bedingung, benannt nach Achse und Wert mit ihren Beschriftungen (`Audience: Teacher's edition`), ihr Indikator in der Farbe der Achse; ein Test über mehrere Achsen oder mit `not` wird eine einzige Bedingung, die den Test als Namen trägt (`audience=teacher and region=us`);
 - der Text, den eine Bedingung behält, trägt sie: eine `:when[…]`-Wendung auf ihren eigenen Zeichen, ein Block, der Abschnitt einer Überschrift oder ein einzeiliges Element auf allen seinen Absätzen;
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` liest ein Paket ebenso zurück: die Bedingungen als Achsen, die Bedingungssätze als Varianten, den eingeschalteten Satz als `active` und die benutzerdefinierten Textvariablen als Variablen. Text unter einer Bedingung kommt als `:when[…]{…}` zurück, ein Absatz, dessen ganzer Text unter einer Bedingung steht, als `:::when`-Block. Eine in InDesign von Hand angelegte Bedingung wird eine eigene Achse mit den Werten `shown` und `hidden`. `--conditions visible` behält nur den eingeschalteten Text, wie der Import vor 1.135.
+`postext import-idml` liest ein Paket ebenso zurück: die Bedingungen als Achsen, die Bedingungssätze als Varianten, den eingeschalteten Satz als `active` und die benutzerdefinierten Textvariablen als Variablen. Text unter einer Bedingung kommt als `:when[…]{…}` zurück, ein Absatz, dessen ganzer Text unter einer Bedingung steht, als `:::when`-Block. Eine in InDesign von Hand angelegte Bedingung wird eine eigene Achse mit den Werten `shown` und `hidden`. `--conditions visible` behält nur den eingeschalteten Text, wie der Import vor 1.132.

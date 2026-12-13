@@ -513,6 +513,43 @@ const bytes = await renderToEpub(docs, {
 
 تُعدّ أداة [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) المرجع الرسمي للتحقق من سلامة ملفات EPUB، وهي الأداة التي تعتمدها متاجر الكتب الإلكترونية لفحص الكتب المرفوعة. بعد تثبيتها (`brew install epubcheck` أو عبر إصدار Java)، نفّذ `epubcheck book.epub` لعرض الأخطاء والتحذيرات وملاحظات الاستخدام؛ علمًا أن ملاحظات الاستخدام التي قد تظهر مع مخرجات Postext (`CSS-028`، `OBS-001`، `HTM_062`) معلوماتية لا تعيق النشر. وداخل مستودع Postext، يفحص الأمر `pnpm --filter postext-epub epubcheck` كتب العينات في مجموعة الاختبارات، بينما ينضّد الأمر `node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both` ملف `.postext` أو مجلد إعداد مسبق ويفحص نسختَي العرض معًا، ويشغّل `pnpm --filter postext-epub validate` المصفوفة الكاملة (دليل Postext، والإعدادات المسبقة، والكتب الصينية والعربية، وكتب دليل الوصفات) وتجتاز جميعها الفحص بلا أخطاء ولا تحذيرات.
 
+## إصدارات برايل (`postext/braille`)
+
+منذ postext 1.133، تكتب `renderToBrf` نص الكتاب وصيغه بطريقة برايل: تقرأ الفصول من Markdown الخاص بها، وتصفّها على صفحات برايل بعدد ثابت من الخلايا والأسطر، وتعيد ملف BRF (برايل ASCII الأمريكي الشمالي، وهي الصيغة التي تقرؤها طابعات برايل ومدوّنات برايل) مع الصفحات بخلايا برايل في Unicode. وتكتب `brailleToPef` الصفحات نفسها بصيغة PEF، وهي صيغة XML لبرايل من اتحاد DAISY.
+
+```ts
+import { renderToBrf, brailleToPef } from "postext/braille";
+
+const result = await renderToBrf({ chapters, config, resources });
+result.brf;       // the BRF file: CR LF line ends, a form feed after each page
+result.pages;     // each page's lines as Unicode braille cells
+result.warnings;  // characters left out, formulas written as TeX…
+const pef = brailleToPef(result);
+```
+
+تحدد إعدادات `braille` طريقة كتابة الإصدار:
+
+```jsonc
+"braille": {
+  "code": "auto",       // auto (the book's language), ueb, es, fr
+  "grade": 1,           // 1 uncontracted, 2 contracted (UEB only)
+  "cellsPerLine": 40,   // 10–100
+  "linesPerPage": 25,   // 5–100, the page number's line included
+  "mathCode": "nemeth"  // nemeth or latex (default: nemeth for UEB, latex for es and fr)
+}
+```
+
+- يختار **`code`** النظام الأدبي: برايل الإنجليزي الموحد (UEB)، أو النظام الإسباني لمنظمة ONCE، أو النظام الفرنسي الموحد لعام 2008. مع `auto` تأخذ الكتب الإسبانية والفرنسية نظامها الخاص وتأخذ سائر اللغات UEB، الذي يكتب الحروف المشكولة بعلامات التشكيل الخاصة به. أما المحارف التي لا يكتبها أي جدول (الصينية واليابانية والعربية والسيريلية) فتُحذف مع تحذير `untranslated`، ولذلك لا يمكن بعدُ إصدار الكتب العربية بطريقة برايل.
+- تكتب **`grade`** بالقيمة 2 اختصارات الكلمات الكاملة في UEB للكلمات المنفردة: علامات الكلمات الأبجدية، و*child* و*shall* و*this* و*which* و*out* و*still*، و*and* و*for* و*of* و*the* و*with*. ولا تكتب علامات المجموعات داخل الكلمات ولا علامات الكلمات السفلية ولا الصيغ المختصرة، فيحتاج الإصدار المختصر الموجّه إلى القرّاء إلى مراجعة ناسخ برايل. ويُكتب النظامان الإسباني والفرنسي بالدرجة الأولى.
+- تكتب **`mathCode`** بالقيمة `nemeth` كل صيغة بنظام نيميث عبر نمط برايل في محرك النطق (وهو النمط الذي تستعمله `mathBraille`)، وتضعها في نص UEB بين مؤشرَي التحويل إلى نيميث؛ وتكتب القيمة `latex` شيفرة TeX للصيغة بنظام النص. والصيغة التي لا يستطيع المحرك كتابتها تُكتب بشيفرة TeX مع تحذير `mathFallback`. ويستعمل نظام Euro في `mathBraille` خلايا من ثماني نقاط لا يتسع لها ملف BRF ذو النقاط الست.
+- يحدد **`cellsPerLine`** مع **`linesPerPage`** صفحة برايل. ويحمل السطر الأخير من كل صفحة رقم صفحة برايل في طرفه الأيمن.
+
+تتبع الصفحات تنسيقات برايل الصادرة عن BANA في البنى الأساسية: صفحة عنوان من `title` و`author` في البيانات الوصفية، وكل فصل في صفحة جديدة، وعناوين المستوى الأول في الوسط، وعناوين المستوى الثاني من الخلية 5 وسائر العناوين من الخلية 7، والفقرات 3-1، والقوائم 1-3 مع سطر فارغ قبلها وبعدها، والصيغ المنفردة 5-7، والإطارات بين خطوط إطار، والجداول بتنسيق القائمة، والصور ملاحظاتٍ من الناسخ مع تعليقها ووصفها، والحواشي في نهاية فصلها. ولا تُكتب أرقام صفحات الطبعة الورقية، لأن الإصدار يُصفّ من Markdown لا من الصفحات المخرجة.
+
+### من سطر الأوامر وفي Sandbox
+
+يكتب `postext brf book/ -o book.brf` ملف BRF، ويكتب `-o book.pef` (أو `--format pef`) ملف PEF؛ وتغيّر `--code` و`--grade` و`--cells` و`--lines` و`--math-code` إعدادات الكتاب في ذلك التشغيل. ويقبل `postext build` الخيار `--brf FILE` مع الخيارات نفسها بالأسماء `--braille-code` و`--braille-grade` و`--braille-cells` و`--braille-lines` و`--braille-math`. وفي Sandbox توجد الإعدادات في **التصدير › برايل**، ويعرض سطر الكتاب في لوحة الكتب **تنزيل بطريقة برايل (BRF)** و<strong>تنزيل بطريقة برايل (PEF)</strong>. ولا يقرأ التخطيط `braille`، فلا يعيد تغييره إخراج الكتاب أبدًا.
+
 ## حزم SCORM (`postext-scorm`)
 
 تحوّل حزمة `postext-scorm` كتابك — أو فصولًا وأقسامًا مختارة منه — إلى حزمة SCORM (ملف zip) جاهزة للاستيراد بوصفها مقررًا دراسيًا في أنظمة إدارة التعلم (LMS) مثل Moodle وCanvas وBlackboard وSCORM Cloud وغيرها. يُستمد المحتوى من كاتب EPUB نفسه في صفحات HTML5 (بتخطيط ثابت أو قابل لإعادة التدفق)، ويُحاط كل جزء يتتبعه النظام بمشغّل خفيف يرسل نتائج التمارين وحالة الإكمال والنجاح أو الرسوب إلى نظام إدارة التعلم مباشرة. وهذه هي الأداة التي تشغّل تبويب **SCORM** في Sandbox.

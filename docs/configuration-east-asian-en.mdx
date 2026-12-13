@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'East Asian typography',
   description: 'Configure cjk typography: line-breaking rules, punctuation widths, Han–Latin spacing, character grids, vertical numerals, ruby, and traditional marks',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '34 min',
   order: 13,
   parent: 'configuration',
@@ -19,7 +19,7 @@ export const metadata = {
 
 Chinese, Japanese, and Korean book composition follows its own deeply established typographic craft — from line-end kinsoku rules and punctuation compression to character grids, ruby annotations, and upright numerals in vertical columns. The `cjk` configuration block puts all of those rules under your control.
 
-Every field is optional, and every `'auto'` setting derives sensible regional defaults straight from your document `locale`. Setting `locale: 'zh-Hant'` automatically applies Taiwanese line breaking and punctuation; setting `locale: 'ja'` switches to Japanese JLReq conventions with zero extra configuration. For visual walkthroughs and two complete book configurations each, see [Chinese layout](/en/docs/chinese-layout) and [Japanese layout](/en/docs/japanese-layout). (Japanese-specific fields and values were introduced in postext 1.16.)
+Every field is optional, and every `'auto'` setting derives sensible regional defaults straight from your document `locale`. Setting `locale: 'zh-Hant'` automatically applies Taiwanese line breaking and punctuation; setting `locale: 'ja'` switches to Japanese JLReq conventions with zero extra configuration, and `locale: 'ko'` sets Korean word by word, broken only at its spaces (see [Korean text](/en/docs/configuration-language#korean-text)). For visual walkthroughs and two complete book configurations each, see [Chinese layout](/en/docs/chinese-layout) and [Japanese layout](/en/docs/japanese-layout). (Japanese-specific fields and values were introduced in postext 1.16.)
 
 ```ts
 interface CjkConfig {
@@ -32,7 +32,7 @@ interface CjkConfig {
   hangingPunctuation?: 'auto' | 'none' | 'allow' | 'force';
   spaceAfterQuestion?: 'auto' | boolean;    // Full-em space after ？！ inside a paragraph (Japan).
   paragraphStartBracket?: 'auto' | 'indent' | 'half' | 'flush'; // Opening bracket on an indented first line.
-  wordBreak?: 'normal' | 'keep-all';        // keep-all: break only at spaces (分かち書き, Korean).
+  wordBreak?: 'auto' | 'normal' | 'keep-all'; // keep-all: break only at spaces (分かち書き; Korean's default).
   titleMinChars?: number;                   // Minimum title characters kept on either side of a break; default 2.
   circledNumbers?: 'cjk' | 'western';       // Treat ① ② as CJK cells (default) or Latin characters.
   composeDesignText?: boolean;              // Apply CJK composition rules to design text; default true.
@@ -75,31 +75,31 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>Selects regional typographic conventions following the W3C <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) and <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq). With <code>'auto'</code>, Postext inspects <code>locale</code> (falling back to <code>bodyText.hyphenation.locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>, and <code>zh-SG</code> map to <code>'mainland'</code>; <code>zh-Hant</code> and <code>zh-TW</code> to <code>'taiwan'</code>; <code>zh-HK</code> and <code>zh-MO</code> to <code>'hongkong'</code>; <code>ja</code> and any <code>ja-*</code> tag to <code>'japan'</code>; and all other locales default to <code>'mainland'</code>. This choice drives every <code>'auto'</code> default below. Setting <code>'japan'</code> explicitly composes any document using Japanese rules while built-in UI strings, notes, and index defaults continue to follow the document language.</td>
+      <td>Selects regional typographic conventions following the W3C <a href="https://www.w3.org/TR/clreq/">Requirements for Chinese Text Layout</a> (clreq) and <a href="https://www.w3.org/TR/jlreq/">Requirements for Japanese Text Layout</a> (JLReq). With <code>'auto'</code>, Postext inspects <code>locale</code> (falling back to <code>bodyText.hyphenation.locale</code>): <code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>, and <code>zh-SG</code> map to <code>'mainland'</code>; <code>zh-Hant</code> and <code>zh-TW</code> to <code>'taiwan'</code>; <code>zh-HK</code> and <code>zh-MO</code> to <code>'hongkong'</code>; <code>ja</code> and any <code>ja-*</code> tag to <code>'japan'</code>; and all other locales default to <code>'mainland'</code>. This choice drives every <code>'auto'</code> default below, but in a Korean document (<code>ko</code>) that names no region, <code>lineBreak</code>, <code>punctuationWidth</code>, <code>compressAdjacent</code>, <code>trimLineStart</code>, and <code>wordBreak</code> follow Korean conventions instead (since postext 1.133). Setting <code>'japan'</code> explicitly composes any document using Japanese rules while built-in UI strings, notes, and index defaults continue to follow the document language.</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
       <td><code>'auto' | 'none' | 'basic' | 'gb' | 'strict' | 'ja-very-strict' | 'ja-strict' | 'ja-loose'</code></td>
       <td><code>'auto'</code></td>
-      <td>Controls which punctuation marks cannot open or close a line (clreq §6.1.1 and JLReq Appendix C.3; see the tables below). <code>'auto'</code> selects <code>'gb'</code> for Mainland China, <code>'basic'</code> for Taiwan and Hong Kong, and <code>'ja-very-strict'</code> for Japan. Any level can be selected explicitly in any document.</td>
+      <td>Controls which punctuation marks cannot open or close a line (clreq §6.1.1 and JLReq Appendix C.3; see the tables below). <code>'auto'</code> selects <code>'gb'</code> for Mainland China, <code>'basic'</code> for Taiwan, Hong Kong, and Korean (KS X 1026-1), and <code>'ja-very-strict'</code> for Japan. Any level can be selected explicitly in any document.</td>
     </tr>
     <tr>
       <td><code>punctuationWidth</code></td>
       <td><code>'auto' | 'fullwidth' | 'kaiming' | 'lineEndHalf' | 'halfwidth'</code></td>
       <td><code>'auto'</code></td>
-      <td>Sets how wide full-width punctuation marks appear (see <a href="#punctuation-widths">Punctuation widths</a>). <code>'auto'</code> picks <code>'kaiming'</code> for Mainland China and <code>'fullwidth'</code> for Taiwan, Hong Kong, and Japan (applying JLReq pair, line-end, and middle-dot rules in Japan).</td>
+      <td>Sets how wide full-width punctuation marks appear (see <a href="#punctuation-widths">Punctuation widths</a>). <code>'auto'</code> picks <code>'kaiming'</code> for Mainland China and <code>'fullwidth'</code> for Taiwan, Hong Kong, Korean, and Japan (applying JLReq pair, line-end, and middle-dot rules in Japan).</td>
     </tr>
     <tr>
       <td><code>compressAdjacent</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Compresses adjacent punctuation pairs (such as <code>。」</code>, <code>》（</code>, or <code>：“</code>) by removing the half-em of blank space between them so the pair occupies 1.5 em instead of 2 em. <code>'auto'</code> enables this for Mainland China, Hong Kong, and Japan, and disables it for Taiwan.</td>
+      <td>Compresses adjacent punctuation pairs (such as <code>。」</code>, <code>》（</code>, or <code>：“</code>) by removing the half-em of blank space between them so the pair occupies 1.5 em instead of 2 em. <code>'auto'</code> enables this for Mainland China, Hong Kong, and Japan, and disables it for Taiwan and Korean.</td>
     </tr>
     <tr>
       <td><code>trimLineStart</code></td>
       <td><code>'auto' | boolean</code></td>
       <td><code>'auto'</code></td>
-      <td>Trims the leading half-em from an opening bracket or quote at the start of a line, and the trailing half-em from a closing one at the end of a line. <code>'auto'</code> enables this for Mainland China, Hong Kong, and Japan, and disables it for Taiwan. In Japan, closing marks keep their trailing half-em at line ends unless the line needs to pull in an extra character (see <a href="#punctuation-widths">Punctuation widths</a>).</td>
+      <td>Trims the leading half-em from an opening bracket or quote at the start of a line, and the trailing half-em from a closing one at the end of a line. <code>'auto'</code> enables this for Mainland China, Hong Kong, and Japan, and disables it for Taiwan and Korean. In Japan, closing marks keep their trailing half-em at line ends unless the line needs to pull in an extra character (see <a href="#punctuation-widths">Punctuation widths</a>).</td>
     </tr>
     <tr>
       <td><code>hangingPunctuation</code></td>
@@ -121,9 +121,9 @@ interface CjkConfig {
     </tr>
     <tr>
       <td><code>wordBreak</code></td>
-      <td><code>'normal' | 'keep-all'</code></td>
-      <td><code>'normal'</code></td>
-      <td>Controls whether lines can break between adjacent letters. Setting <code>'keep-all'</code> restricts breaks to spaces (U+0020, U+3000) and punctuation positions permitted by <code>lineBreak</code> (after 、。」, before 「), never splitting kana, kanji, hangul, or Latin words — essential for phrase-spaced kana primers (分かち書き) and Korean prose. Any phrase wider than the measure falls back to <code>'normal'</code> breaking. Applies both to full CJK paragraphs and to short CJK quotations inside Latin paragraphs (since postext 1.28; previously Latin paragraphs broke quoted CJK anywhere regardless of this setting). Can be overridden per paragraph style (<code>wordBreak</code>) or on footnotes (<code>footnotes.wordBreak</code>). Since postext 1.16.</td>
+      <td><code>'auto' | 'normal' | 'keep-all'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Controls whether lines can break between adjacent letters. <code>'auto'</code> resolves to <code>'keep-all'</code> in a Korean document (since postext 1.133) and to <code>'normal'</code> in any other; in Korean, <code>'normal'</code> breaks between syllables as well, what CSS calls <code>break-all</code>. Setting <code>'keep-all'</code> restricts breaks to spaces (U+0020, U+3000) and punctuation positions permitted by <code>lineBreak</code> (after 、。」, before 「), never splitting kana, kanji, hangul, or Latin words — essential for phrase-spaced kana primers (分かち書き) and Korean prose. Any phrase wider than the measure falls back to <code>'normal'</code> breaking. Applies both to full CJK paragraphs and to short CJK quotations inside Latin paragraphs (since postext 1.28; previously Latin paragraphs broke quoted CJK anywhere regardless of this setting). Can be overridden per paragraph style (<code>wordBreak</code>) or on footnotes (<code>footnotes.wordBreak</code>). Since postext 1.16.</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

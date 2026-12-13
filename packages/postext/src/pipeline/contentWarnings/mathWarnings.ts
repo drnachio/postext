@@ -1,13 +1,14 @@
 // The warnings of accessible maths (#1959): formulas whose MathML a screen
 // reader or an EPUB reading system will not get whole, and spoken alt text
-// asked for in a language the speech engine does not speak. Once per TeX.
+// asked for in a language the speech engine does not speak, or where it could
+// not start (#1979). Once per TeX.
 import type { ContentWarning, VDTBlock, VDTDocument } from '../../vdt.js';
 import { mathMLOf } from '../../math/mathml.js';
-import { mathSpeechLocale } from '../../math/speech.js';
+import { mathSpeechError, mathSpeechLocale } from '../../math/speech.js';
 import { resolvedLocale } from '../config.js';
 
 /** What a `math` warning reports. */
-export type MathProblem = 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable';
+export type MathProblem = 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable' | 'speechFallback';
 
 /** The `math` warnings of the formulas `doc` sets. */
 export function mathWarnings(
@@ -20,6 +21,8 @@ export function mathWarnings(
   const locale = math.speech?.locale ?? resolvedLocale(doc.config);
   if (math.altText === 'speech' && !mathSpeechLocale(locale)) {
     out.push({ kind: 'math', problem: 'speechUnavailable', name: locale, pageIndex: 0 });
+  } else if (math.altText === 'speech' && mathSpeechError() !== null) {
+    out.push({ kind: 'math', problem: 'speechFallback', name: mathSpeechError()!, pageIndex: 0 });
   }
   const mathml = math.output?.html !== 'svg' || math.output?.epub !== 'svg';
   const seen = new Set<string>();
@@ -58,5 +61,7 @@ export function mathWarningText(w: Extract<ContentWarning, { kind: 'math' }>): s
       return `${what} writes MathML outside MathML Core (${w.name}), which browsers and EPUB reading systems may not read — its drawing is unaffected; rewrite it, or set math.output to 'svg' for that output`;
     case 'speechUnavailable':
       return `Formulas are to be named by speech (math.altText: 'speech'), but the speech engine does not speak "${w.name}" — they are named by their TeX; set math.speech.locale to one of en, es, ca, fr, de, it, da, nb, nn, sv, af, hi, ko`;
+    case 'speechFallback':
+      return `Formulas are to be named by speech (math.altText: 'speech'), but the speech engine could not start here (${w.name}) — they are named by their TeX; let it fetch its rules (from esm.sh, or the address SREfeature.json gives)`;
   }
 }

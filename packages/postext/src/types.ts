@@ -45,6 +45,7 @@ export type * from './types/structure/glossary.js';
 export type * from './types/text/cjk.js';
 export type * from './types/output/print.js';
 export type * from './types/output/epub.js';
+export type * from './types/output/braille.js';
 export type * from './types/dieCuts.js';
 export type * from './types/text/fonts.js';
 export type * from './types/designPlacement.js';

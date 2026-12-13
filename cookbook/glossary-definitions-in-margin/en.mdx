@@ -1,0 +1,66 @@
+---
+title: "Key-term definitions in a textbook's margin"
+summary: "A textbook unit whose key terms are defined in the outer margin, level with the line of each term's first use, from the entries of a :::terms block."
+plain: "Two pages of a school science book. The first time a key word appears it is printed in colour, and its meaning is printed in the wide margin beside that line."
+description: "glossary.margin sets each :::terms description beside the first use of its term, on the same page, in a paragraph style of its own, with a footnote fallback."
+question: "How do I print a key term's definition in the margin, beside its first use?"
+aliases: ["margin glossary", "key terms", "marginal definitions", "textbook margin", "first use", "sidenote definitions"]
+---
+
+## What you'll build
+
+The opening spread of a unit on the rock cycle in a secondary-school earth science book, 200 × 260 mm, set in Literata with Fira Sans for the heads and the notes. The outer margin is 58 mm wide. Each key term is printed in slate italics the first time the text uses it, and its definition stands in the margin beside that line: eleven terms over two pages, with no note placed by hand. A sand band carries the unit number on the opener, and a hairline down the margin keeps the notes apart from the text.
+
+## Method
+
+### 1 · Write each term and its definition once
+
+The definitions are content, so they live in the Markdown, in a `:::terms` block keyed by id. The `description` is the text the margin prints; `plural` gives the form `:glspl` uses.
+
+```md
+:::terms
+weathering:
+  term: weathering
+  description: The breaking down of rock at or near the surface by water, ice, air, heat and living things, without moving it.
+:::
+
+This slow breaking down in place is called :gls{weathering}.
+```
+
+### 2 · Turn the margin notes on
+
+<Excerpt region="answer" />
+
+`use: 'first'` puts a note beside the first use in the book only; later uses print the plain term. `side: 'outer'` follows the page, so the notes sit on the left of page 42 and on the right of page 43. `firstUse.italic` marks the defining use in the text, and the body's `italicColor` gives it the slate of the headwords.
+
+### 3 · Give the notes a paragraph style
+
+<Excerpt region="gloss" />
+
+The notes take a paragraph style of the book, not a box: 7.5 pt Fira Sans on a 10 pt leading, ragged, with the headword in bold slate through `boldColor`. Hyphenation is off because the column is only 44 mm wide.
+
+### 4 · Leave the margin to the notes
+
+<Excerpt region="running-heads" />
+
+The margin is wide enough for a note of four lines in 44 mm, and the folios and the running head stand over the text block, not over the notes. The hairline is a running-head element drawn 3 mm out from the text; a box would be drawn over the notes, so the only tint on these pages is the opener's band.
+
+## Variations
+
+### Define again in each chapter
+
+A book whose chapters are read on their own repeats each definition at its first use in every chapter.
+
+```diff
+-    use: 'first', // only the first use in the book; later uses stay plain
++    use: 'firstPerChapter',
+```
+
+### Notes in a side column for floats
+
+A layout with a side column kept for floats (`layout.sideColumnRole: 'floats'`) sets the notes in that column, beside its figures, whatever `side` says. <RecipeLink slug="annotated-classic-glosses">Glosses in the margin of a classic</RecipeLink> sets its glosses as side boxes in such a column, one by one in the text.
+
+## Pitfalls
+
+- A header or footer box drawn over the margin covers the notes: running heads are painted after them. Tint the margin with a rule or a band that ends above the first note.
+- Two uses on nearby lines stack their notes downward; a cluster of new terms near the foot of a page can push the last one into a footnote. Space the first uses out in the text.

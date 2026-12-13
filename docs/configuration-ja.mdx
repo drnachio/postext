@@ -59,6 +59,7 @@ const document = buildDocument(content, {
 - [ハイフネーション](/ja/docs/configuration-language#ハイフネーション)：ハイフネーション辞書、分割を禁止する語、ラグ組（行末不ぞろい）の設定。
 - [文書の言語](/ja/docs/configuration-language#文書の言語)：最上位の`locale`設定。ハイフネーションのフォールバック、組み込みのリソースラベル、分割された表や囲みの続きを示す文言、アクセシブルなPDFの言語タグに加え、そこから導かれる[数字](/ja/docs/configuration-language#文書の数字)（`numerals`）と[テキストの方向](/ja/docs/configuration-language#テキストの方向)（`direction`）、そしてPostextが対応する[言語と文字体系](/ja/docs/configuration-language#言語と文字体系)を解説します。右横書きの書籍には[アラビア語の組版](/ja/docs/arabic-layout)、ロシア語などのキリル文字には[キリル文字の組版](/ja/docs/cyrillic-layout)の各ガイドも用意しています。
 - [言語と文字体系](/ja/docs/configuration-language#言語と文字体系)：Postextが組版できるすべての文字体系と、各言語専用の組版ガイドへのリンク。
+- [韓国語のテキスト](/ja/docs/configuration-language#韓国語のテキスト)：韓国語を語単位で組む設定。改行は語間のスペースだけ（keep-all）、閉じ括弧類は行頭に置かず、両端そろえは語間で調整します。
 - [アラビア文字のテキスト](/ja/docs/configuration-language#アラビア文字のテキスト)：アラビア文字の文脈に応じた字形選択、カシーダによる両端そろえ、母音記号、数字の扱い。
 
 **[見出し](/ja/docs/configuration-headings)**
@@ -152,6 +153,7 @@ const document = buildDocument(content, {
 - [HTMLビューアーの統合](/ja/docs/configuration-html-folio-epub#htmlビューアーの統合)と[PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)：導入から出力までを一貫して追える実装レシピ。
 - [3Dの本（`postext-folio`）](/ja/docs/configuration-html-folio-epub#3dの本postext-folio)：組版済みの文書を、机の上に開かれた印刷本として表示し、ページめくりを楽しめる3Dビューアー。
 - [EPUBの本](/ja/docs/configuration-html-folio-epub#epubの本postext-epub)：単一のレイアウトから固定レイアウト版とリフロー版の両方のEPUB 3を生成し、EPUBCheckで検証する手順。
+- [点字版](/ja/docs/configuration-html-folio-epub#点字版postextbraille)：本を BRF または PEF の点字ファイルとして書き出す設定。UEB、スペイン語・フランス語のコード、1 級・2 級、ネメス・コードの数式。
 - [SCORMパッケージ](/ja/docs/configuration-html-folio-epub#scormパッケージpostext-scorm)：章や節をLMS（学習管理システム）向けのSCOとしてパッケージ化し、練習問題の採点結果を連携する設定。
 
 **[.postextバンドル](/ja/docs/configuration-bundles)**

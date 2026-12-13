@@ -183,6 +183,8 @@ export function localImports(): Record<string, string> {
   // The speech engine of accessible maths (#1959): its API module on a page.
   imports["speech-rule-engine"] = esm("postext", "speech-rule-engine");
   imports["speech-rule-engine/"] = `${esm("postext", "speech-rule-engine")}/`;
+  // The XML DOM and XPath engine a worker lends it (#1979).
+  for (const dep of ["@xmldom/xmldom", "wicked-good-xpath"]) imports[dep] = esm("postext", dep);
   for (const dep of ["@pdf-lib/fontkit", "@pdf-lib/upng", "jpeg-js", "pdf-lib"]) imports[dep] = esm("postext-pdf", dep);
   imports.citeproc = esm("postext-citeproc", "citeproc");
   imports.three = esm("postext-folio", "three");

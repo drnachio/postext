@@ -84,7 +84,10 @@ describe('keep-all line breaking (#463)', () => {
   it('keeps Korean words (어절) whole', () => {
     const md = '나는 학교에 갑니다';
     expect(linesOf(md, config('ko', KEEP, 5))).toEqual(['나는', '학교에', '갑니다']);
-    expect(linesOf(md, config('ko', {}, 5))[0]).toBe('나는 학교');
+    // Keep-all is a Korean document's default (#2013); `normal` breaks
+    // between syllables.
+    expect(linesOf(md, config('ko', {}, 5))).toEqual(['나는', '학교에', '갑니다']);
+    expect(linesOf(md, config('ko', { wordBreak: 'normal' }, 5))[0]).toBe('나는 학교');
   });
 
   it('works in vertical text', () => {
@@ -151,7 +154,9 @@ describe('cjk.wordBreak config (#463)', () => {
   });
 
   it('strips the default and keeps keep-all', () => {
-    expect(stripCjkDefaults({ wordBreak: 'normal' })).toBeUndefined();
+    // Auto is the default (#2013): `normal` differs from it in Korean.
+    expect(stripCjkDefaults({ wordBreak: 'auto' })).toBeUndefined();
+    expect(stripCjkDefaults({ wordBreak: 'normal' })).toEqual({ wordBreak: 'normal' });
     expect(stripCjkDefaults({ wordBreak: 'keep-all' })).toEqual({ wordBreak: 'keep-all' });
   });
 

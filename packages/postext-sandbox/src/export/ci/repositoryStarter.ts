@@ -49,7 +49,7 @@ export function repositoryStarterFiles({ files, manifest, name, options }: Repos
   const workflow = ciWorkflow({ ...options, book });
   out[workflow.path] = strToU8(workflow.text);
   out['README.md'] = strToU8(repositoryReadme({ ...options, book, name, fonts: starterFonts(manifest, files) }));
-  out['.gitignore'] = strToU8('out/\nsite/\npublic/\n');
+  out['.gitignore'] = strToU8('out/\nsite/\npublic/\n.postext-cache/\npostext-diff/\n');
   return out;
 }
 

@@ -1,6 +1,6 @@
 import type { Dimension, InkFinish } from '../page.js';
-import type { PdfArchiveConfig, PdfConformance, ResolvedPdfArchiveConfig } from './conformance.js';
-export type { PdfArchiveAttachment, PdfArchiveConfig, PdfConformance, ResolvedPdfArchiveConfig } from './conformance.js';
+import type { PdfArchiveConfig, PdfConformance, PdfFormulaMathML, ResolvedPdfArchiveConfig } from './conformance.js';
+export type { PdfArchiveAttachment, PdfArchiveConfig, PdfConformance, PdfFormulaMathML, ResolvedPdfArchiveConfig } from './conformance.js';
 
 /** The colour space a PDF is written in. */
 export type PdfColorSpace = 'rgb' | 'cmyk' | 'grayscale';
@@ -438,6 +438,13 @@ export interface PdfGenerationConfig {
   /** What the writer does with what a target forbids, and the files a
    *  PDF/A-3 or 4f copy carries. */
   archive?: PdfArchiveConfig;
+  /** Where a PDF/UA-2 file carries each formula's MathML beside its
+   *  `/Alt` (#1976): `'auto'` (default) an associated file, none in a
+   *  PDF/A-4 file; `'associated'`; `'structure'` (MathML structure
+   *  elements under the `Formula`); `'none'`. Set to `'associated'` or
+   *  `'structure'` without PDF/UA-2, or `'associated'` with PDF/A-4, it
+   *  draws a `pdfConformanceConflict` warning. */
+  formulaMathML?: PdfFormulaMathML;
 }
 
 /** The face form fields show their values in: `'chip'` the face each
@@ -471,4 +478,5 @@ export interface ResolvedPdfGenerationConfig {
   forms?: PdfFormsConfig;
   conformance: PdfConformance[];
   archive: ResolvedPdfArchiveConfig;
+  formulaMathML: PdfFormulaMathML;
 }

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'リストと数式',
   description: '箇条書きリスト・番号付きリスト・タスクリストの記号や字下げ、入れ子・グリッド揃え、さらにLaTeX数式のサイズ・色・余白・数式番号の設定を解説します。',
   lang: 'ja',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '18分',
   order: 11,
   parent: 'configuration',
@@ -638,7 +638,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 数式はベクターのパスとして描かれるため、スクリーンリーダーでは読み取れません。Postextは出力ごとに、各数式に読み取れる情報を添えます。
 
-- **PDF**：タグ付きPDF（既定、`accessible: true`）では各数式を`Formula`要素で囲み、その`/Alt`にTeXソースを、`altText: 'speech'`なら読み上げ文を入れます。
+- **PDF**：タグ付きPDF（既定、`accessible: true`）では各数式を`Formula`要素で囲み、その`/Alt`にTeXソースを、`altText: 'speech'`なら読み上げ文を入れます。PDF/UA-2のファイルは、数式のMathMLも関連ファイルまたはMathMLの構造要素として持ちます（`pdfGeneration.formulaMathML`、[アーカイブ用PDF](/ja/docs/configuration-pdf-output#アーカイブ用pdfpdfa)を参照）。
 - **HTMLとEPUB**：既定の`output: 'mathml+svg'`では、描画を支援技術から隠し、その隣に視覚的に隠したMathMLを書き出します。スクリーンリーダーはこれを読み上げ、点字ディスプレイはNemethまたはUEBで表示し、読者は数式の構造を順にたどれます。このMathMLはMathML Core（Chrome、Firefox、Safariが描画する範囲）に収まり、TeXを`application/x-tex`の注釈として保持します。EPUBパッケージはアクセシビリティ機能`MathML`と`latex`を宣言し、数式を読み上げ文で名付ける場合や描画のみを出力する場合は`describedMath`も宣言します。
 - **代替テキスト**：`altText: 'speech'`は13言語（英語、スペイン語、カタルーニャ語、フランス語、ドイツ語、イタリア語、デンマーク語、ノルウェー語のブークモールとニーノシュク、スウェーデン語、アフリカーンス語、ヒンディー語、韓国語）で数式を読み上げ文で名付けます。それ以外の言語ではTeXのまま残し、警告で知らせます。
 
@@ -668,7 +668,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-ブラウザーでは、各言語の規則をesm.shのCDNから読み込みます。
+ブラウザーでは、各言語の規則をesm.shのCDNから読み込みます。ページでもWeb Workerでも同じです。WorkerにはエンジンがMathMLを解析するためのDOMがないため、Postextは読み込みのあいだXMLパーサーとXPathエンジン（`@xmldom/xmldom`と`wicked-good-xpath`）を貸し出します。そのため、SandboxのようにWorkerで書き出したPDFやEPUBでも、数式は読み上げで名前が付きます。規則を自分のサイトから配信するには、最初の数式より前に`globalThis.SREfeature = { json: 'https://example.com/mathmaps' }`を設定します。エンジンが起動できない場合（オフラインや、そのアドレスを遮断するポリシーのために規則を読み込めない場合）、数式はTeXのまま残り、`mathSpeechError()`が理由を返し、コンテンツ警告が`speechFallback`を報告します。
 
 コンテンツ警告は、読者に完全には伝わらない数式をTeXごとに1回報告します。`macroUnknown`（MathJaxにも`math.macros`にもないコマンド。赤で印字されます）、`mathmlUnsupported`（`\enclose`などMathML Coreの範囲外のMathML。一部のリーディングシステムは読み飛ばします）、`speechUnavailable`（エンジンが読み上げに対応していない言語で読み上げ式の代替テキストを求めた場合）の3種類です。
 

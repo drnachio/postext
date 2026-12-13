@@ -552,6 +552,7 @@ const WORDS: Record<string, ScormWords> = {
   pt: { previous: 'Anterior', next: 'Próximo', contents: 'Sumário', position: '{n} de {total}', content: 'Conteúdo' },
   zh: { previous: '上一页', next: '下一页', contents: '目录', position: '{n} / {total}', content: '内容' },
   ja: { previous: '前へ', next: '次へ', contents: '目次', position: '{n} / {total}', content: '本文' },
+  ko: { previous: '이전', next: '다음', contents: '목차', position: '{n} / {total}', content: '본문' },
   ar: { previous: 'السابق', next: 'التالي', contents: 'المحتويات', position: '{n} من {total}', content: 'المحتوى' },
   ...LATIN_SCORM_WORDS,
 };

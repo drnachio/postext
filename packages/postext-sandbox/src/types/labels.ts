@@ -316,6 +316,26 @@ export interface SandboxLabels {
   epubWarnAboveMbTooltip: string;
   epubHeaviest: string;
   epubHeaviestTooltip: string;
+  /** The braille edition's settings (#1977). */
+  brailleSection: string;
+  brailleCode: string;
+  brailleCodeTooltip: string;
+  brailleCodeAuto: string;
+  brailleCodeUeb: string;
+  brailleCodeEs: string;
+  brailleCodeFr: string;
+  brailleGrade: string;
+  brailleGradeTooltip: string;
+  brailleGrade1: string;
+  brailleGrade2: string;
+  brailleCellsPerLine: string;
+  brailleCellsPerLineTooltip: string;
+  brailleLinesPerPage: string;
+  brailleLinesPerPageTooltip: string;
+  brailleMathCode: string;
+  brailleMathCodeTooltip: string;
+  brailleMathNemeth: string;
+  brailleMathLatex: string;
   epubWeight: string;
   epubWeightTotal: string;
   epubWeightPictures: string;
@@ -843,6 +863,17 @@ export interface SandboxLabels {
   pdfConformanceUa2Tooltip: string;
   pdfConformanceUa2Needs20: string;
   pdfConformanceWithUa2: string;
+  pdfFormulaMathML: string;
+  pdfFormulaMathMLTooltip: string;
+  pdfFormulaMathMLAuto: string;
+  pdfFormulaMathMLAutoDescription: string;
+  pdfFormulaMathMLAssociated: string;
+  pdfFormulaMathMLAssociatedDescription: string;
+  pdfFormulaMathMLStructure: string;
+  pdfFormulaMathMLStructureDescription: string;
+  pdfFormulaMathMLNone: string;
+  pdfFormulaMathMLNoneDescription: string;
+  pdfFormulaMathMLNeedsUa2: string;
   pdfArchive: string;
   pdfArchiveDescription: string;
   pdfArchiveAttachHint: string;
@@ -2722,6 +2753,8 @@ export interface SandboxLabels {
    *  for the reader (#1986); listed for a book with two or more variants. */
   projectCompileHtmlVersions: string;
   projectCompileEpub: string;
+  projectCompileBrf: string;
+  projectCompilePef: string;
   /** Books panel: the book being compiled, where it stands (as the EPUB
    *  tab words it) and how it ended (#1526). */
   projectCompiling: string;
@@ -2739,16 +2772,23 @@ export interface SandboxLabels {
   projectCiSystem: string;
   projectCiGithub: string;
   projectCiGitlab: string;
+  projectCiBitbucket: string;
+  projectCiAzure: string;
   projectCiOutputs: string;
   projectCiOutputImages: string;
   projectCiEditions: string;
   projectCiNoEdition: string;
   projectCiPreviews: string;
   projectCiPreviewsHint: string;
+  /** The previews hint on GitLab, Bitbucket and Azure, where the comment needs a token (#2000). */
+  projectCiPreviewsTokenHint: string;
   projectCiPublish: string;
   projectCiPublishNone: string;
   projectCiPublishPages: string;
   projectCiPublishRelease: string;
+  projectCiAction: string;
+  projectCiActionPinned: string;
+  projectCiActionMajor: string;
   projectCiStrict: string;
   projectCiStrictHint: string;
   projectCiWorkflowPath: string;
@@ -3090,6 +3130,8 @@ export interface SandboxLabels {
   warningsPdfConformanceTwoUaDetail: string;
   warningsPdfConformanceUa2WithEarlierPdfADetail: string;
   warningsPdfConformanceUa2WithPdfXDetail: string;
+  warningsPdfConformanceMathmlWithoutUa2Detail: string;
+  warningsPdfConformanceMathmlFileWithPdfA4Detail: string;
   warningsPdfaFormScriptTitle: string;
   warningsPdfaFormScriptDetail: string;
   warningsPdfaAttachmentSkippedTitle: string;
@@ -4965,6 +5007,8 @@ export interface SandboxLabels {
   diagramsSection: string;
   diagramsEnabled: string;
   diagramsEnabledTooltip: string;
+  diagramsInputs: string;
+  diagramsInputsTooltip: string;
   diagramsTheme: string;
   diagramsThemeTooltip: string;
   diagramsThemeBook: string;
@@ -5003,6 +5047,11 @@ export interface SandboxLabels {
   diagramsTypePie: string;
   diagramsTypeXychart: string;
   diagramsTypeQuadrant: string;
+  diagramsTypeGantt: string;
+  diagramsTypeTimeline: string;
+  diagramsTypeMindmap: string;
+  diagramsTypeGitgraph: string;
+  diagramsTypeJourney: string;
   diagramsFontGroup: string;
   diagramsFontFamily: string;
   diagramsFontFamilyTooltip: string;
@@ -5078,6 +5127,10 @@ export interface SandboxLabels {
   warningsDiagramSyntaxLineDetail: string;
   warningsDiagramTypeDetail: string;
   warningsDiagramStyleDetail: string;
+  warningsDiagramSyntaxFormatDetail: string;
+  warningsDiagramSyntaxLineFormatDetail: string;
+  warningsDiagramTypeFormatDetail: string;
+  warningsDiagramLookFormatDetail: string;
   warningsDiagramClassDetail: string;
   warningsDiagramThemeDetail: string;
   warningsDiagramDataDetail: string;
@@ -5088,6 +5141,7 @@ export interface SandboxLabels {
   warningsMathMacroDetail: string;
   warningsMathMathmlDetail: string;
   warningsMathSpeechDetail: string;
+  warningsMathSpeechFallbackDetail: string;
   scoreStylesResetConfirm: string;
   scoreStylesEmpty: string;
   scoreStyleAdd: string;

@@ -45,3 +45,17 @@ export function pinLegacyDiagramFences<T extends Partial<PostextConfig>>(config:
   if (diagrams.enabled !== undefined) return config;
   return { ...config, diagrams: { ...diagrams, enabled: false } };
 }
+
+/**
+ * A configuration written for postext 1.137 or earlier whose text may hold
+ * a ```` ```dot ````, ```` ```graphviz ````, ```` ```d2 ````,
+ * ```` ```plantuml ```` or ```` ```puml ```` fence, pinned to reading them
+ * as code (#1969): `diagrams.inputs: ['mermaid']`, so those fences still
+ * print as the listings they were laid out as. A configuration that names
+ * the setting already is returned as it is (the same object).
+ */
+export function pinLegacyDiagramInputs<T extends Partial<PostextConfig>>(config: T): T {
+  const diagrams: DiagramsConfig = isRecord(config.diagrams) ? config.diagrams : {};
+  if (diagrams.inputs !== undefined) return config;
+  return { ...config, diagrams: { ...diagrams, inputs: ['mermaid'] } };
+}

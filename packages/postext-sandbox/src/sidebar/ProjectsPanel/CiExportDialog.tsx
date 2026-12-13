@@ -1,7 +1,8 @@
 'use client';
 
-// The Books panel's "Export CI workflow…" (#1963): a book's checks and
-// builds for GitHub Actions or GitLab CI, downloaded as the workflow file
+// The Books panel's "Export CI workflow…" (#1963, #2000): a book's checks
+// and builds for GitHub Actions, GitLab CI, Bitbucket Pipelines or Azure
+// Pipelines, downloaded as the workflow file
 // alone or as a repository starter (the book unpacked in `book/`, the
 // workflow and a README).
 
@@ -9,11 +10,11 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 import { type ProjectSummary, useSandboxLabels, useSandboxProjects } from '../../context/SandboxContext.js';
-import { ciWorkflow, type CiOutput, type CiPublish, type CiSystem, type CiWorkflowOptions } from '../../export/ci/ciWorkflow.js';
+import { CI_PUBLISHING, CI_TOKEN_VARIABLE, ciWorkflow, type CiActionRef, type CiOutput, type CiPublish, type CiSystem, type CiWorkflowOptions } from '../../export/ci/ciWorkflow.js';
 import { repositoryStarter } from '../../export/ci/repositoryStarter.js';
 import { localeDisplayName } from '../../presets/localeNames.js';
 import { downloadBytes } from '../../storage/persistence/files.js';
-import { Button, IconButton, SegmentedControl, Select, Switch, usePortalContainer } from '../../ui/index.js';
+import { Button, IconButton, Select, Switch, usePortalContainer } from '../../ui/index.js';
 import { POPUP_SURFACE, POPUP_Z_INDEX } from '../../ui/layout/surface.js';
 import { SANDBOX_VERSION } from '../../version.js';
 import { isolate } from '../../word/WordImportDialog.js';
@@ -39,6 +40,7 @@ export function CiExportDialog({ project, uiLocale, onClose }: CiExportDialogPro
   const [previews, setPreviews] = useState(true);
   const [publish, setPublish] = useState<CiPublish>('none');
   const [strict, setStrict] = useState(false);
+  const [actionRef, setActionRef] = useState<CiActionRef>('pinned');
   const [busy, setBusy] = useState(false);
   const editions = project ? compileEditions(project) : [];
   // Every edition of the book opened, all of them ticked.
@@ -51,9 +53,10 @@ export function CiExportDialog({ project, uiLocale, onClose }: CiExportDialogPro
     outputs,
     // A book in one language builds the one it is written in.
     locales: editions.length > 0 ? editions.filter((l) => locales.includes(l)) : [],
-    previews: system === 'github' && previews,
-    publish,
+    previews,
+    publish: CI_PUBLISHING.includes(system) ? publish : 'none',
     strict,
+    actionRef,
   };
   const ready = editions.length === 0 || options.locales.length > 0;
   const host = system === 'github' ? 'GitHub' : 'GitLab';
@@ -106,13 +109,16 @@ export function CiExportDialog({ project, uiLocale, onClose }: CiExportDialogPro
             </Dialog.Description>
             <Field label={labels.projectCiSystem}>
               {(id) => (
-                <SegmentedControl
-                  ariaLabel={labels.projectCiSystem}
+                <Select
                   ariaLabelledBy={id}
                   value={system}
                   onValueChange={setSystem}
-                  options={[{ value: 'github', label: labels.projectCiGithub }, { value: 'gitlab', label: labels.projectCiGitlab }]}
-                  fill
+                  options={[
+                    { value: 'github', label: labels.projectCiGithub },
+                    { value: 'gitlab', label: labels.projectCiGitlab },
+                    { value: 'bitbucket', label: labels.projectCiBitbucket },
+                    { value: 'azure', label: labels.projectCiAzure },
+                  ]}
                 />
               )}
             </Field>
@@ -131,6 +137,7 @@ export function CiExportDialog({ project, uiLocale, onClose }: CiExportDialogPro
                 note={ready ? undefined : labels.projectCiNoEdition}
               />
             )}
+            {CI_PUBLISHING.includes(system) && (
             <Field label={labels.projectCiPublish}>
               {(id) => (
                 <Select
@@ -145,9 +152,28 @@ export function CiExportDialog({ project, uiLocale, onClose }: CiExportDialogPro
                 />
               )}
             </Field>
-            {system === 'github' && (
-              <Toggle label={labels.projectCiPreviews} hint={labels.projectCiPreviewsHint} checked={previews} onChange={setPreviews} />
             )}
+            {system === 'github' && (
+              <Field label={labels.projectCiAction}>
+                {(id) => (
+                  <Select
+                    ariaLabelledBy={id}
+                    value={actionRef}
+                    onValueChange={setActionRef}
+                    options={[
+                      { value: 'pinned', label: labels.projectCiActionPinned.replace('__tag__', `v${SANDBOX_VERSION}`) },
+                      { value: 'major', label: labels.projectCiActionMajor.replace('__tag__', `v${SANDBOX_VERSION.split('.')[0]}`) },
+                    ]}
+                  />
+                )}
+              </Field>
+            )}
+            <Toggle
+              label={labels.projectCiPreviews}
+              hint={CI_TOKEN_VARIABLE[system] ? labels.projectCiPreviewsTokenHint : labels.projectCiPreviewsHint}
+              checked={previews}
+              onChange={setPreviews}
+            />
             <Toggle label={labels.projectCiStrict} hint={labels.projectCiStrictHint} checked={strict} onChange={setStrict} />
             <p className="m-0 text-xs text-(--slate)" style={{ overflowWrap: 'anywhere' }}>
               {labels.projectCiWorkflowPath.replace('__path__', workflow.path)}

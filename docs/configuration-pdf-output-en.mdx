@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — renders a single `VDTDocument` (or an array of chapter documents for a full book) and returns raw PDF bytes.
 - **`PdfFontProvider`** — callback signature `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` called whenever `renderToPdf` needs raw font bytes for a unique family, weight, and style. `request.codePoints` lists every character the pages draw in that face; return either one file or multiple slice files (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — wraps font bytes with CSS `@font-face` metadata (`unicode-range` and declaration order) so multi-file faces match browser selection rules exactly (see [Chinese, Japanese and Korean fonts](#chinese-japanese-and-korean-fonts)). Available since `postext-pdf` 1.30.
-- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`:
+- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`:
   - `forms`: configures interactive form number formatting (currency, placement, separators) and display typeface (`font`; see [Form fields](#form-fields)).
   - `outlines`, `accessible`, and `colorSpace`: fall back to the document's `pdfGeneration` settings when omitted (see [PDF generation (config)](/en/docs/configuration-fonts-colors-viewers#pdf-generation-config)).
   - `resourceBytes` and `previewBytes`: supply artwork bytes and raster previews (see [Resource bytes and print masters](#resource-bytes-and-print-masters)).
@@ -513,6 +513,7 @@ Combinations no file can meet raise a `pdfConformanceConflict` config warning, a
 - `pdfua-2` with part 1, 2 or 3, or with a PDF/X standard: the file is tagged as PDF/UA-1, because those are older PDF versions.
 - `pdfua-1` and `pdfua-2` together: PDF/UA-2 is kept.
 - `archive.attach` with a part that takes no attachments: nothing is attached.
+- `formulaMathML: 'associated'` or `'structure'` without `pdfua-2`: the formulas keep their `/Alt` only. `'associated'` with `pdfa-4`: the MathML goes in as structure elements.
 
 **Conflicts in the document.** PDF/A forbids JavaScript, so form fields lose their format and calculation scripts: they stay fillable, but their values are no longer formatted or summed. The writer reports this as a `pdfaFormScript` warning. With `archive.onConflict: 'error'` the export stops instead, and names each problem.
 
@@ -526,6 +527,15 @@ Combinations no file can meet raise a `pdfConformanceConflict` config warning, a
 
 With `archive.onConflict: 'error'` nothing is flattened. The export stops instead and names what the file holds: translucent paint, a picture with a soft mask, a blend mode.
 
+**Placed PDFs.** Since postext 1.138, a PDF placed as a figure (a resource whose file is a PDF) or as an SVG's print master (`svg.pdfFileId`) is checked against the PDF/A target before its first page goes in. The page comes in as a form XObject with everything its resources reach, so the writer looks there for:
+- fonts used without their font program;
+- DeviceRGB paint under a CMYK output intent, or DeviceCMYK under the sRGB one;
+- in part 1, transparency, optional content and JPEG 2000 pictures;
+- LZW compression, transfer functions, halftones, OPI, interpolated pictures and PostScript;
+- encryption.
+
+What can be fixed in place is fixed. DeviceRGB gets a `DefaultRGB` colour space (sRGB), so it reads as sRGB under the CMYK intent. LZW streams are written again with Flate, the device controls are taken out, and part 1 transparency is flattened with the rest of the page. A picture that cannot be fixed (fonts not embedded, a colour with no profile to name, an encrypted file) is drawn another way. A print master gives way to its SVG. A PDF figure is rasterised at 600 ppi, the resolution of the SVG raster fallback, by `RenderToPdfOptions.rasterizePdf`, which the Sandbox answers with pdf.js. postext-pdf has no PDF rasteriser of its own, and the CLI gives none yet: without one the figure's preview is used, or the page goes in as it is and the warning says the file does not conform. Annotations, actions and JavaScript on the placed page stay out, as they always do. The `pdfaPlacedPdf` warning lists each picture by its resource id, with what it held and what was done (in the Sandbox's Checks panel, **Placed PDF pages adjusted**). With `archive.onConflict: 'error'` the export stops at the first such picture and names it.
+
 **PDF/UA-2.** Since postext 1.138, `pdfua-2` writes the PDF 2.0 form of PDF/UA (ISO 14289-2), alone or beside `pdfa-4` or `pdfa-4f`:
 
 ```json
@@ -536,12 +546,25 @@ The file starts `%PDF-2.0` and its XMP says `pdfuaid:part 2`. Its structure tree
 - Every element names its namespace: PDF 2.0's, or PDF 1.7's for the types PDF 2.0 dropped (`BlockQuote`, `Code`, `BibEntry`, `TOC`, `TOCI`, `Reference`), which PDF/UA-2 accepts as they are. The tree root lists both, and the MathML namespace.
 - The first heading that reads the front matter's `title` is a `Title` element.
 - A footnote is an `FENote` with its `NoteType` (`Footnote`, or `Endnote` with `footnotes.placement: 'chapterEnd'`), and its number is its `Lbl`. The note and each marker that cites it point at each other with `/Ref`.
-- Each `Formula` carries its MathML as an associated file (`application/mathml+xml`, relationship `Supplement`). PDF/A-4 takes no embedded file that is not itself PDF/A, so in a `pdfa-4` file the formulas keep their `/Alt` alone; `pdfa-4f` carries the MathML.
+- Each `Formula` keeps its `/Alt` and carries its MathML as `formulaMathML` says (below).
 - Links, bookmarks and named destinations land on the element they point at (a structure destination, `/SD`), and each contents entry names its target with `/Ref`.
 - A list with labels never declares `ListNumbering /None`: a glossary is a `Description` list, a task list `Unordered`.
 - Each form field's widget carries `/Contents`.
 
 A file asked for as `pdfua-1` is written as before.
+
+**Formula MathML.** Since postext 1.138, `pdfGeneration.formulaMathML` says where a PDF/UA-2 file puts each formula's MathML, which screen readers can step through term by term. The `/Alt` stays in every mode:
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
+```
+
+- `auto` (default): an associated file, and none in a `pdfa-4` file.
+- `associated`: an associated file of the `Formula` (`application/mathml+xml`, relationship `Supplement`). PDF/A-4 takes no embedded file that is not itself PDF/A, so with `pdfa-4` the MathML goes in as structure elements instead. In a `pdfa-4f` file the formulas' files are also listed in `EmbeddedFiles`, which part 4f requires.
+- `structure`: MathML structure elements under the `Formula`, in the MathML namespace (`math`, `mrow`, `mfrac`, `msup`, `mi`, `mo`, `mn`…), as ISO 32005 describes. The painted formula stays the content of the `Formula`; each token (`mi`, `mo`, `mn`, `mtext`) carries its text as `/ActualText`, and attributes such as `display` and `mathvariant` go in an attribute dictionary owned by the namespace (`/O /NSO`). The TeX annotation is left out, since the `/Alt` holds it. This is the one mode that puts MathML into a `pdfa-4` file.
+- `none`: the `/Alt` alone.
+
+PDF/UA-1 is PDF 1.7, whose structure tree has no MathML namespace, so a PDF/UA-1 or untagged file carries no MathML: `associated` or `structure` there raises a `pdfConformanceConflict` warning and the formulas keep their `/Alt`. A `pdfa-4f` file needs one embedded file, so with `structure` or `none` attach something with `archive.attach`. Every mode passes veraPDF's PDF/UA-2 profile, alone and with PDF/A-4 and 4f. The CLI takes `--formula-mathml`, and the Sandbox lists the choice under PDF/UA-2.
 
 **Attachments (PDF/A-3, PDF/A-4f).** `archive.attach` lists what the archive copy carries, so it can be rebuilt or its data reused:
 - `source`: the chapters' Markdown, attached with the `Source` relationship.

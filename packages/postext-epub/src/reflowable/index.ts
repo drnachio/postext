@@ -60,6 +60,7 @@ const BACK_LABELS: Record<string, string> = {
   pt: 'Voltar ao texto',
   zh: '返回正文',
   ja: '本文に戻る',
+  ko: '본문으로 돌아가기',
   ar: 'العودة إلى النص',
   ...LATIN_BACK_LABELS,
 };

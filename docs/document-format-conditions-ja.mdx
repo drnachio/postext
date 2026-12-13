@@ -232,7 +232,7 @@ Sandboxでは、版の切り替えと「条件」の設定に<strong>すべて�
 
 ## InDesign での版
 
-`postext idml` は、本のすべての版を InDesign の条件テキストとしてパッケージに書き出します（postext 1.135 から）。
+`postext idml` は、本のすべての版を InDesign の条件テキストとしてパッケージに書き出します（postext 1.132 から）。
 
 - 各軸の各値は、軸と値のラベルで名付けた条件になり（`Audience: Teacher's edition`）、インジケーターは軸の色になります。複数の軸にまたがるテストや `not` を含むテストは、テストそのものを名前にした一つの条件になります（`audience=teacher and region=us`）。
 - 条件が残すテキストにはその条件が付きます。`:when[…]` のフレーズは自分の文字に、ブロック、見出しのセクション、1 行の要素はそのすべての段落に付きます。
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` はパッケージを同じように読み戻します。条件は軸に、条件セットはバリアントに、オンの条件セットは `active` に、カスタムテキスト変数は変数になります。条件の付いたテキストは `:when[…]{…}` として、テキスト全体が一つの条件の下にある段落は `:::when` ブロックとして戻ります。InDesign で手作業で作った条件は、値 `shown` と `hidden` を持つ独立した軸になります。`--conditions visible` は、1.135 より前の読み込みと同じく、オンのテキストだけを残します。
+`postext import-idml` はパッケージを同じように読み戻します。条件は軸に、条件セットはバリアントに、オンの条件セットは `active` に、カスタムテキスト変数は変数になります。条件の付いたテキストは `:when[…]{…}` として、テキスト全体が一つの条件の下にある段落は `:::when` ブロックとして戻ります。InDesign で手作業で作った条件は、値 `shown` と `hidden` を持つ独立した軸になります。`--conditions visible` は、1.132 より前の読み込みと同じく、オンのテキストだけを残します。

@@ -28,7 +28,8 @@ const asks = new Map<number, { resolve: (bytes: Answer) => void; reject: (err: E
 
 type Question =
   | { kind: 'font'; family: string; weight: number; style: 'normal' | 'italic'; codePoints?: number[] }
-  | { kind: 'rasterize'; svg: string; widthPx: number; heightPx: number };
+  | { kind: 'rasterize'; svg: string; widthPx: number; heightPx: number }
+  | { kind: 'rasterizePdf'; bytes: Uint8Array; widthPx: number; heightPx: number };
 
 /** Ask the host for something only it can do; resolves with its answer. */
 function ask(question: Question): Promise<Answer> {
@@ -69,6 +70,10 @@ ctx.addEventListener('message', async (event: MessageEvent<PdfRequestMessage>) =
           },
           rasterizeSvg: async (svg, widthPx, heightPx) => {
             const answer = await ask({ kind: 'rasterize', svg, widthPx, heightPx }).catch(() => null);
+            return answer instanceof Uint8Array ? answer : null;
+          },
+          rasterizePdf: async (bytes, widthPx, heightPx) => {
+            const answer = await ask({ kind: 'rasterizePdf', bytes: bytes.slice(), widthPx, heightPx }).catch(() => null);
             return answer instanceof Uint8Array ? answer : null;
           },
           resourceBytes: (fileId) => bytesById.get(fileId),

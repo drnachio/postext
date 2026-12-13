@@ -1,0 +1,66 @@
+---
+title: "Términos clave definidos en el margen de un libro de texto"
+summary: "Una unidad de libro de texto que define sus términos clave en el margen exterior, a la altura de la línea de su primer uso, desde un bloque :::terms."
+plain: "Dos páginas de un libro de ciencias de secundaria. La primera vez que aparece una palabra clave se imprime en color, y su significado va en el margen ancho, junto a esa línea."
+description: "glossary.margin pone cada description de :::terms junto al primer uso de su término, en la misma página, con estilo de párrafo propio y nota al pie de respaldo."
+question: "¿Cómo imprimo la definición de un término clave en el margen, junto a su primer uso?"
+aliases: ["glosario al margen", "términos clave", "definiciones marginales", "margen del libro de texto", "primer uso", "notas al margen"]
+---
+
+## Lo que vas a componer
+
+El pliego de apertura de una unidad sobre el ciclo de las rocas en un libro de Biología y Geología de secundaria, de 200 × 260 mm, compuesto en Literata con Fira Sans para los títulos y las notas. El margen exterior mide 58 mm. Cada término clave se imprime en cursiva pizarra la primera vez que lo usa el texto, y su definición queda en el margen junto a esa línea: once términos en dos páginas, sin colocar ninguna nota a mano. Una banda arena lleva el número de la unidad en la apertura, y un filete fino a lo largo del margen separa las notas del texto.
+
+## Elaboración
+
+### 1 · Escribe cada término y su definición una vez
+
+Las definiciones son contenido, así que van en el Markdown, en un bloque `:::terms` con el id como clave. La `description` es el texto que imprime el margen; `plural` da la forma que usa `:glspl`.
+
+```md
+:::terms
+weathering:
+  term: meteorización
+  description: Rotura de la roca en la superficie o cerca de ella por el agua, el hielo, el aire, el calor y los seres vivos, sin que se mueva de su sitio.
+:::
+
+Esta rotura lenta y sin desplazamiento se llama :gls{weathering}.
+```
+
+### 2 · Activa las notas al margen
+
+<Excerpt region="answer" />
+
+`use: 'first'` pone una nota junto al primer uso en todo el libro; los usos siguientes imprimen el término sin más. `side: 'outer'` sigue a la página, así que las notas quedan a la izquierda de la página 42 y a la derecha de la 43. `firstUse.italic` marca en el texto el uso que define, y el `italicColor` del cuerpo le da el pizarra de los lemas.
+
+### 3 · Da a las notas un estilo de párrafo
+
+<Excerpt region="gloss" />
+
+Las notas toman un estilo de párrafo del libro, no un recuadro: Fira Sans de 7,5 pt con interlineado de 10 pt, en bandera, con el lema en negrita pizarra mediante `boldColor`. La separación silábica está desactivada porque la columna mide solo 44 mm.
+
+### 4 · Deja el margen a las notas
+
+<Excerpt region="running-heads" />
+
+El margen da para una nota de cuatro líneas en 44 mm, y los folios y la cabecera quedan sobre la caja de texto, no sobre las notas. El filete es un elemento de la cabecera dibujado a 3 mm del texto; un recuadro se dibujaría encima de las notas, así que la única tinta de fondo de estas páginas es la banda de la apertura.
+
+## Variantes
+
+### Definir de nuevo en cada capítulo
+
+Un libro cuyos capítulos se leen sueltos repite cada definición en el primer uso de cada capítulo.
+
+```diff
+-    use: 'first', // only the first use in the book; later uses stay plain
++    use: 'firstPerChapter',
+```
+
+### Notas en una columna lateral de flotantes
+
+Una disposición con una columna lateral reservada a flotantes (`layout.sideColumnRole: 'floats'`) pone las notas en esa columna, junto a sus figuras, diga lo que diga `side`. <RecipeLink slug="annotated-classic-glosses">Glosas en el margen de un clásico</RecipeLink> compone sus glosas como recuadros laterales en una columna así, una a una en el texto.
+
+## Errores frecuentes
+
+- Un recuadro de la cabecera o del pie dibujado sobre el margen tapa las notas: la cabecera se pinta después de ellas. Colorea el margen con un filete o con una banda que termine por encima de la primera nota.
+- Dos usos en líneas cercanas apilan sus notas hacia abajo; un grupo de términos nuevos cerca del pie de página puede mandar el último a una nota al pie. Reparte los primeros usos en el texto.

@@ -14,6 +14,8 @@ const USED: Record<PdfConformanceProblem, string> = {
   pdfA4WithPdfX: 'print.standard',
   untagged: 'accessible',
   attachNotAllowed: '',
+  mathmlWithoutUa2: 'none',
+  mathmlFileWithPdfA4: 'structure',
 };
 
 /** `pdfConformanceConflict`: one warning per issue, `value` the target and
@@ -23,7 +25,10 @@ export function collectConformanceWarnings(config: PostextConfig): ConfigWarning
   const issues = pdfConformanceIssues(config.pdfGeneration, config.print?.standard);
   return issues.map((i) => ({
     kind: 'pdfConformanceConflict',
-    path: i.problem === 'attachNotAllowed' ? 'pdfGeneration.archive.attach' : i.problem === 'untagged' ? 'pdfGeneration.accessible' : 'pdfGeneration.conformance',
+    path: i.problem === 'attachNotAllowed' ? 'pdfGeneration.archive.attach'
+      : i.problem === 'untagged' ? 'pdfGeneration.accessible'
+      : i.problem === 'mathmlWithoutUa2' || i.problem === 'mathmlFileWithPdfA4' ? 'pdfGeneration.formulaMathML'
+      : 'pdfGeneration.conformance',
     value: i.value,
     used: USED[i.problem],
     suggestion: i.problem,

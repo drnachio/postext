@@ -119,7 +119,7 @@ describe('Chinese locale tags', () => {
   it('lists the document languages with built-in strings', () => {
     expect(DOCUMENT_LANGUAGES.map((l) => l.tag)).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl',
       'en-GB', 'pl', 'cs', 'sk', 'hu', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'lv', 'hr', 'sl', 'sr-Latn', 'ro', 'tr', 'cy', 'ga', 'eu', 'gl', 'af', 'la',
-      'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ar', 'ar-EG', 'ar-MA']);
+      'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ko', 'ar', 'ar-EG', 'ar-MA']);
     expect(DOCUMENT_LANGUAGES.slice(47, 50).map((l) => l.name)).toEqual(['中文（简体）', '中文（繁體）', '中文（香港）']);
   });
 });
@@ -133,10 +133,10 @@ describe('Chinese built-in strings', () => {
       expect(figure!.numberingTemplate).toBe('{h1}-{n}');
       expect(table!.numberingTemplate).toBe('{h1}-{n}');
     }
-    // Other languages keep the dotted template (Japanese has its own
-    // strings: japaneseLocale.test.ts).
-    expect(defaultResourceTypes('ko')[0]!.numberingTemplate).toBe('{h1}.{n}');
-    expect(defaultResourceTypes('ko')[0]!.name).toBe('Figure');
+    // Other languages keep the dotted template (Japanese and Korean have
+    // their own strings: japaneseLocale.test.ts, cjk/korean.test.ts).
+    expect(defaultResourceTypes('vi')[0]!.numberingTemplate).toBe('{h1}.{n}');
+    expect(defaultResourceTypes('vi')[0]!.name).toBe('Figure');
   });
 
   it('continuation strings of tables and boxes', () => {

@@ -1,0 +1,66 @@
+---
+title: "在教科书页边印出关键术语的释义"
+summary: "教科书的一个单元：关键术语的释义排在外侧页边，与术语首次出现的那一行齐平，内容来自:::terms块中的词条。"
+plain: "一本中学地理教科书的两页。关键词第一次出现时印成彩色，它的意思印在宽阔的页边上，就在那一行旁边。"
+description: "glossary.margin把:::terms中每个词条的description排在术语首次出现处旁边，留在同一页，使用自己的段落样式，放不下时改为脚注。"
+question: "怎样把关键术语的释义印在页边，紧挨着它首次出现的地方？"
+aliases: ["页边术语表", "关键术语", "边注释义", "教科书页边", "首次出现", "旁注"]
+---
+
+## 成品一览
+
+中学地球科学教科书中“岩石循环”一单元的开篇跨页，页面200 × 260 mm，正文用Literata，标题和注释用Fira Sans。外侧页边宽58 mm。每个关键术语在正文第一次用到时印成石板蓝的斜体，它的释义就排在页边、与那一行齐平：两页共十一个术语，没有一条注释是手工摆放的。开篇页上一条沙色色带托着单元编号，页边的一条细线把注释和正文隔开。
+
+## 做法
+
+### 1 · 每个术语及其释义只写一次
+
+释义属于内容，所以写在Markdown里，放进以id为键的`:::terms`块。`description`就是页边印出的文字；`plural`给出`:glspl`使用的复数形式。
+
+```md
+:::terms
+weathering:
+  term: weathering
+  description: The breaking down of rock at or near the surface by water, ice, air, heat and living things, without moving it.
+:::
+
+This slow breaking down in place is called :gls{weathering}.
+```
+
+### 2 · 打开页边注释
+
+<Excerpt region="answer" />
+
+`use: 'first'`只在全书第一次用到时加注，之后的用法只印术语本身。`side: 'outer'`随页面而定，所以第42页的注释在左边，第43页的在右边。`firstUse.italic`在正文中标出下定义的那次用法，正文的`italicColor`让它与词头同为石板蓝。
+
+### 3 · 给注释一个段落样式
+
+<Excerpt region="gloss" />
+
+注释使用书中的一个段落样式，而不是框：7.5 pt的Fira Sans，行距10 pt，左对齐，词头通过`boldColor`印成石板蓝粗体。栏宽只有44 mm，所以关闭了断词。
+
+### 4 · 把页边留给注释
+
+<Excerpt region="running-heads" />
+
+页边在44 mm的宽度里能容下四行的注释，页码和书眉都在版心上方，不压在注释上。那条细线是书眉的一个元素，画在离正文3 mm的地方；如果用框，会画在注释上面，所以这两页唯一的底色就是开篇的色带。
+
+## 变化
+
+### 每章重新释义
+
+各章单独阅读的书，可以在每章第一次用到时重复释义。
+
+```diff
+-    use: 'first', // only the first use in the book; later uses stay plain
++    use: 'firstPerChapter',
+```
+
+### 注释放进浮动元素的侧栏
+
+版式中留有浮动元素侧栏时（`layout.sideColumnRole: 'floats'`），不管`side`怎么设，注释都排进那一栏，与其中的插图并列。<RecipeLink slug="annotated-classic-glosses">经典作品的页边批注</RecipeLink>就是在这样的侧栏里把批注作为侧框逐条排出的。
+
+## 常见问题
+
+- 书眉或页脚中压在页边上的框会盖住注释，因为书眉是在注释之后绘制的。给页边上色时，用细线，或用在第一条注释上方结束的色带。
+- 相邻几行中的用法会把各自的注释向下叠放；页脚附近集中出现的新术语可能把最后一条挤成脚注。在正文里把首次用法分散开。

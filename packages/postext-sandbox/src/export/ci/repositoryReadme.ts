@@ -2,7 +2,7 @@
 // the commands that build the book on one's own machine, and where each of
 // its typefaces comes from. Pure.
 
-import { ciBuildArgs, ciBuildOutputs, ciWorkflow, type CiWorkflowOptions } from './ciWorkflow.js';
+import { CI_TOKEN_VARIABLE, ciBuildArgs, ciBuildOutputs, ciWorkflow, type CiSystem, type CiWorkflowOptions } from './ciWorkflow.js';
 
 /** Where a family the book uses comes from when postext builds it. */
 export type StarterFontSource = 'bundled' | 'google' | 'system';
@@ -24,6 +24,21 @@ const FONT_SOURCE_TEXT: Record<StarterFontSource, string> = {
   system: 'A system font: install it, or postext sets the nearest open family in its place',
 };
 
+const CI_NAMES: Record<CiSystem, string> = {
+  github: 'GitHub Actions',
+  gitlab: 'GitLab CI',
+  bitbucket: 'Bitbucket Pipelines',
+  azure: 'Azure Pipelines',
+};
+
+/** Where the token that lets the workflow comment goes (#2000). */
+const TOKEN_TEXT: Record<CiSystem, string | undefined> = {
+  github: undefined,
+  gitlab: 'a project access token (role Reporter, scope `api`) in a masked CI/CD variable `POSTEXT_GITLAB_TOKEN` (Settings › CI/CD › Variables); `CI_JOB_TOKEN` cannot write merge request notes',
+  bitbucket: 'a repository access token with the Pull requests: Write scope in a secured repository variable `POSTEXT_BITBUCKET_TOKEN`, or an API token with `POSTEXT_BITBUCKET_USER` set to its account e-mail',
+  azure: 'the build\'s own token (`System.AccessToken`): give the project\'s build service "Contribute to pull requests" on the repository, and in Azure Repos add a Build validation branch policy so pull requests run the pipeline',
+};
+
 /** A Markdown table cell: pipes and line breaks escaped. */
 const cell = (text: string): string => text.replace(/[\\|]/g, '\\$&').replace(/[\r\n]+/g, ' ');
 
@@ -39,7 +54,8 @@ export function repositoryReadme(o: RepositoryReadmeOptions): string {
   const build = `build ${book}${localeArg} ${buildArgs}`;
   const npx = `npx postext-cli@${o.version}`;
   const docker = `docker run --rm -v "$PWD:/work" ghcr.io/drnachio/postext:${o.version}`;
-  const ci = o.system === 'gitlab' ? 'GitLab CI' : 'GitHub Actions';
+  const ci = CI_NAMES[o.system];
+  const token = o.previews && CI_TOKEN_VARIABLE[o.system] ? TOKEN_TEXT[o.system] : undefined;
 
   const lines = [
     `# ${o.name.trim() || 'Book'}`,
@@ -51,6 +67,7 @@ export function repositoryReadme(o: RepositoryReadmeOptions): string {
     `- \`${book}\`: the book as \`postext unpack\` writes it out: \`preset.json\` (the design and the list of chapters), the chapters in Markdown, the pictures and the fonts it carries`,
     `- \`${workflow.path}\`: the ${ci} workflow that checks the book on every push${outputs.length > 0 ? ' and builds it' : ''}`,
     '',
+    ...(token ? [`The comment with the pages a ${o.system === 'gitlab' ? 'merge' : 'pull'} request changes needs ${token}.`, ''] : []),
     'To open the book in the Sandbox again, pack the folder (`postext pack book/ -o book.postext`) and import the file.',
     '',
     '## Build it on your machine',

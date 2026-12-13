@@ -516,6 +516,43 @@ const bytes = await renderToEpub(docs, {
 
 [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) 是业界标准的 EPUB 验证器，几乎所有电子书商店在收稿时都会用它核验文件合规性。安装后（`brew install epubcheck` 或下载 Java 版），运行 `epubcheck book.epub` 即可查出全部错误、警告与用法提示；Postext 生成文件中可能出现的少量用法提示（`CSS-028`、`OBS-001`、`HTM_062`）均属无害的参考信息。在 Postext 仓库内，`pnpm --filter postext-epub epubcheck` 会校验测试集示例书，`node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both` 可对单个 `.postext` 文件或预设目录一键完成双版式排版与检验，`pnpm --filter postext-epub validate` 则会运行覆盖用户指南、示例预设以及中文、阿拉伯文和排版食谱全书目的回归验证，全部做到零错误、零警告。
 
+## 盲文版（`postext/braille`）
+
+自 postext 1.133 起，`renderToBrf` 把一本书的正文和公式写成盲文：从各章的 Markdown 读取内容，排在每行方数、每页行数固定的盲文页面上，返回一个 BRF 文件（北美盲文 ASCII，盲文打印机和盲文笔记本读取的格式），同时给出以 Unicode 盲文方表示的各页。`brailleToPef` 把同样的页面写成 PEF，即 DAISY 联盟的盲文 XML 格式。
+
+```ts
+import { renderToBrf, brailleToPef } from "postext/braille";
+
+const result = await renderToBrf({ chapters, config, resources });
+result.brf;       // the BRF file: CR LF line ends, a form feed after each page
+result.pages;     // each page's lines as Unicode braille cells
+result.warnings;  // characters left out, formulas written as TeX…
+const pef = brailleToPef(result);
+```
+
+`braille` 设置决定盲文版的写法：
+
+```jsonc
+"braille": {
+  "code": "auto",       // auto (the book's language), ueb, es, fr
+  "grade": 1,           // 1 uncontracted, 2 contracted (UEB only)
+  "cellsPerLine": 40,   // 10–100
+  "linesPerPage": 25,   // 5–100, the page number's line included
+  "mathCode": "nemeth"  // nemeth or latex (default: nemeth for UEB, latex for es and fr)
+}
+```
+
+- `code` 选择文学盲文码：统一英语盲文（UEB）、西班牙盲人协会（ONCE）的西班牙语盲文码，或 2008 年的法语统一盲文码。设为 `auto` 时，西班牙语和法语书籍使用各自的盲文码，其他语言均使用 UEB，带重音的字母以 UEB 的重音符号书写。任何码表都无法书写的字符（中文、日文、阿拉伯文、西里尔字母）会被省略，并给出 `untranslated` 警告，因此中文书目前无法生成盲文版。
+- `grade` 为 2 时，对独立的单词使用 UEB 的整词缩写：字母词符、*child*、*shall*、*this*、*which*、*out*、*still*，以及 *and*、*for*、*of*、*the*、*with*。词内的组合符、下位词符和简写形式不会写出，所以面向读者的缩写版仍需盲文转写员审校。西班牙语和法语盲文码以一级书写。
+- `mathCode` 为 `nemeth` 时，通过语音引擎的盲文模式（即 `mathBraille` 所用的模式）把每个公式写成 Nemeth 码，在 UEB 正文中置于 Nemeth 切换符之间；为 `latex` 时，以正文的盲文码书写公式的 TeX。引擎无法书写的公式改写为其 TeX，并给出 `mathFallback` 警告。`mathBraille` 的 Euro 码使用八点方，六点的 BRF 文件无法容纳。
+- `cellsPerLine` 和 `linesPerPage` 决定盲文页面的大小。每页最后一行的右端是盲文页码。
+
+页面在基本结构上遵循 BANA 的盲文格式：用前言元数据的 `title` 和 `author` 生成书名页，每章另起一页，一级标题居中，二级标题从第 5 方开始，其余标题从第 7 方开始，段落 3-1，列表 1-3 且前后各空一行，独立公式 5-7，文本框置于框线之间，表格采用列表格式，图片写成附带图注和描述的转写员注，脚注放在所在章的末尾。不写印刷版页码：盲文版依据 Markdown 排版，而不是依据已排好的页面。
+
+### 命令行与 Sandbox
+
+`postext brf book/ -o book.brf` 写出 BRF 文件，`-o book.pef`（或 `--format pef`）写出 PEF 文件；`--code`、`--grade`、`--cells`、`--lines` 和 `--math-code` 在本次运行中改变书的设置。`postext build` 接受 `--brf FILE`，相同的选项写作 `--braille-code`、`--braille-grade`、`--braille-cells`、`--braille-lines` 和 `--braille-math`。在 Sandbox 中，这些设置位于 <strong>导出 › 盲文</strong>，书库面板中每本书的行菜单提供 <strong>下载为盲文（BRF）</strong> 和 <strong>下载为盲文（PEF）</strong>。排版不读取 `braille`，因此修改它不会让书重新排版。
+
 ## SCORM包（`postext-scorm`）
 
 `postext-scorm` 能将一整本书或从中挑选的指定章节打包为 SCORM 课件包——即一种可直接导入 Moodle、Canvas、Blackboard、SCORM Cloud 等主流学习管理系统（LMS）的 zip 课程包。课件内容直接复用 EPUB 写出器生成固定页面或流式 HTML5 页面；在 LMS 独立跟踪的每个学习单元（SCO）外层包裹了一套轻量播放器，当读者完成页面内的交互式练习时，播放器会自动将得分、完成状态及通过结果实时回传给 LMS。沙盒的 **SCORM** 标签页正是由它驱动。

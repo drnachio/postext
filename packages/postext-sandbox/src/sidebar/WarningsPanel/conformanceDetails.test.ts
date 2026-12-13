@@ -15,6 +15,11 @@ describe('conformance warnings', () => {
     // #1995: PDF/UA-2 on an earlier PDF version.
     const ua2 = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.conformance', value: 'pdfua-2', used: 'pdfua-1', suggestion: 'pdfUa2WithEarlierPdfA' }, DEFAULT_LABELS);
     expect(ua2).toBe(`pdfGeneration.conformance — ${DEFAULT_LABELS.warningsPdfConformanceUa2WithEarlierPdfADetail}`);
+    // #1976: MathML without PDF/UA-2, a MathML file with PDF/A-4.
+    const ml = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.formulaMathML', value: 'structure', used: 'none', suggestion: 'mathmlWithoutUa2' }, DEFAULT_LABELS);
+    expect(ml).toBe(`pdfGeneration.formulaMathML — ${DEFAULT_LABELS.warningsPdfConformanceMathmlWithoutUa2Detail}`);
+    const file = conformanceDetail({ kind: 'pdfConformanceConflict', path: 'pdfGeneration.formulaMathML', value: 'associated', used: 'structure', suggestion: 'mathmlFileWithPdfA4' }, DEFAULT_LABELS);
+    expect(file).toBe(`pdfGeneration.formulaMathML — ${DEFAULT_LABELS.warningsPdfConformanceMathmlFileWithPdfA4Detail}`);
   });
   it('turns a PDF/A writer warning into a Checks entry, once per kind', () => {
     const w = pdfArchiveWarning({ kind: 'pdfaFormScript', count: 3, message: '' }, true);

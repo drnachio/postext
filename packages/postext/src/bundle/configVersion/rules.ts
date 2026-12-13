@@ -217,6 +217,10 @@
  * - 24 (#1958): a ```` ```mermaid ```` fence is a diagram drawn by
  *   Postext, where up to 1.119 it printed as a code listing
  *   ({@link pinLegacyDiagramFences}).
+ * - 25 (#1969): a ```` ```dot ```` / ```` ```graphviz ````, ```` ```d2 ````
+ *   or ```` ```plantuml ```` / ```` ```puml ```` fence is a diagram drawn by
+ *   Postext, where up to 1.137 it printed as a code listing
+ *   ({@link pinLegacyDiagramInputs}).
  * - 22 (#1400): the HTML viewer breaks its lines with Knuth–Plass
  *   (`htmlViewer.optimalLineBreaking: true`), where up to 1.67 the screen
  *   edition replaced `bodyText.optimalLineBreaking` with a line-by-line
@@ -251,9 +255,11 @@
  * the version-22 pin (which every older one gets too); one stored as 22
  * was written by postext 1.68 to 1.118 and gets the version-23 pin (which
  * every older one gets too); one stored as 23 was written by postext 1.119
- * and gets the version-24 pin (which every older one gets too).
+ * and gets the version-24 pin (which every older one gets too); one stored
+ * as 24 was written by postext 1.120 to 1.137 and gets the version-25 pin
+ * (which every older one gets too).
  */
-export const CONFIG_VERSION = 24;
+export const CONFIG_VERSION = 25;
 
 /** The rules that merge a partial heading break onto its level's. */
 export const HEADING_BREAK_RULES = 3;
@@ -386,3 +392,5 @@ export const HTML_VIEWER_BREAKING_RULES = 22;
 export const GFM_RULES = 23;
 /** The rules that draw a ```` ```mermaid ```` fence as a diagram (#1958). */
 export const DIAGRAM_FENCE_RULES = 24;
+/** The rules that draw DOT, D2 and PlantUML fences as diagrams (#1969). */
+export const DIAGRAM_INPUT_RULES = 25;

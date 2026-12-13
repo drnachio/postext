@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Lists and maths',
   description: 'Configure bulleted, numbered, and task lists—including markers, indents, nesting, and baseline alignment—plus sizing, colour, spacing, and equation numbering for LaTeX maths',
   lang: 'en',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '17 min',
   order: 11,
   parent: 'configuration',
@@ -638,7 +638,7 @@ document.body.append(renderPage(doc.pages[0], doc));
 
 A formula is drawn as vector paths, which a screen reader cannot read. Postext gives every formula a reading of its own in each output:
 
-- **PDF.** A tagged PDF (the default, `accessible: true`) wraps each formula in a `Formula` element whose `/Alt` is its TeX, or its spoken form with `altText: 'speech'`.
+- **PDF.** A tagged PDF (the default, `accessible: true`) wraps each formula in a `Formula` element whose `/Alt` is its TeX, or its spoken form with `altText: 'speech'`. A PDF/UA-2 file also carries the formula's MathML, as an associated file or as MathML structure elements (`pdfGeneration.formulaMathML`, see [Archival PDF](/en/docs/configuration-pdf-output#archival-pdf-pdfa)).
 - **HTML and EPUB.** With the default `output: 'mathml+svg'`, the drawing is hidden from assistive technology and the formula's MathML is written beside it, visually hidden: screen readers read it, braille displays show it in Nemeth or UEB, and readers can step through it. The MathML is MathML Core (what Chrome, Firefox and Safari draw) and carries the TeX as an `application/x-tex` annotation. The EPUB package declares the `MathML` and `latex` accessibility features; `describedMath` is declared when formulas are named by speech or drawn alone.
 - **Alt text.** `altText: 'speech'` names formulas by speech in 13 languages (English, Spanish, Catalan, French, German, Italian, Danish, Norwegian Bokmål and Nynorsk, Swedish, Afrikaans, Hindi and Korean). In another language the TeX is kept and the warnings report it.
 
@@ -668,7 +668,7 @@ await mathBraille('x^2', false, 'nemeth');  // U+282D U+2818 U+2806: three brail
 texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</math>
 ```
 
-In the browser the rules of each language are read from the esm.sh CDN.
+In the browser the rules of each language are read from the esm.sh CDN, on the page and in a web worker alike. A worker has no DOM for the engine to parse MathML with, so Postext lends it an XML parser and an XPath engine while it loads (`@xmldom/xmldom` and `wicked-good-xpath`): a PDF or EPUB written in a worker, as the Sandbox writes them, names its formulas by speech too. To serve the rules from your own site, set `globalThis.SREfeature = { json: 'https://example.com/mathmaps' }` before the first formula. Where the engine cannot start (its rules do not load, offline or behind a policy that blocks the address), formulas keep their TeX, `mathSpeechError()` says why, and the content warnings report `speechFallback`.
 
 The content warnings report formulas a reader will not get whole, once per TeX: `macroUnknown` (a command neither MathJax nor `math.macros` knows, printed in red), `mathmlUnsupported` (MathML outside MathML Core, such as `\enclose`, which some reading systems skip) and `speechUnavailable` (spoken alt text asked for in a language the engine does not speak).
 

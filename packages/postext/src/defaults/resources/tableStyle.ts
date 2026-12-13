@@ -88,6 +88,9 @@ const CONTINUATION_STRINGS: Record<string, { continuedSuffix: string; continuesM
   // 「表1-2（続き）」 on the slice that continues a table, 「次ページへ続く」
   // under the one that goes on overleaf.
   ja: { continuedSuffix: '（続き）', continuesMarker: '次ページへ続く' },
+  // 「표 1-2 (계속)」 on the slice that continues a table, 「다음 쪽에 계속」
+  // under the one that goes on overleaf (#2013).
+  ko: { continuedSuffix: '(계속)', continuesMarker: '다음 쪽에 계속' },
   // «جدول ٢-١ (تابع)» on the slice that continues a table; «يتبع» under
   // the slice that goes on overleaf.
   ar: { continuedSuffix: '(تابع)', continuesMarker: 'يتبع' },

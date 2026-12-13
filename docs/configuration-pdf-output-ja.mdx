@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — `VDTDocument`（または本の各章を並べた配列）を受け取り、PDFの生のバイト列を返します。
 - **`PdfFontProvider`** — `renderToPdf`が新しいファミリー・ウェイト・スタイルの組み合わせを埋め込む際に呼び出すコールバック型です（`(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`）。`request.codePoints`にはその書体で組まれる全文字のコードポイントが渡されます。戻り値は単一のフォントファイル、または合わせて1つの書体を構成する複数ファイルの配列です（[中国語・日本語・韓国語のフォント](#中国語日本語韓国語のフォント)を参照）。
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — ページ上での`@font-face`宣言情報（`unicode-range`と宣言順の位置）をフォントのバイト列に付与するヘルパーです。`PdfFontFile`はこの2つの省略可能なプロパティを持つ`Uint8Array`です（[中国語・日本語・韓国語のフォント](#中国語日本語韓国語のフォント)を参照。postext-pdf 1.30以降）。
-- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`：
+- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
   - `forms`：フォームフィールドにおける数値の書式（通貨記号、配置位置、区切り記号）と、入力値・初期値を表示する書体（`font`）を指定します（[フォームフィールド](#フォームフィールド)を参照）。
   - `outlines`、`accessible`、`colorSpace`：省略時はドキュメントの`pdfGeneration`設定がそのまま使われます（[PDF生成（設定）](/ja/docs/configuration-fonts-colors-viewers#pdf生成設定)を参照）。
   - `resourceBytes`と`previewBytes`：画像・図版のバイト列およびラスタープレビューを提供します（[リソースのバイト列と印刷用マスター](#リソースのバイト列と印刷用マスター)を参照）。
@@ -511,6 +511,7 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 - `pdfua-2`とパート1・2・3、またはPDF/X規格：これらはより古いPDFバージョンなので、ファイルはPDF/UA-1としてタグ付けされます。
 - `pdfua-1`と`pdfua-2`の両方：PDF/UA-2を残します。
 - 添付を受け付けないパートでの`archive.attach`：何も添付しません。
+- `pdfua-2`なしの`formulaMathML: 'associated'`または`'structure'`：数式には`/Alt`だけが残ります。`pdfa-4`での`'associated'`：MathMLを構造要素として書き込みます。
 
 **文書内の競合。** PDF/AはJavaScriptを禁じているため、フォームフィールドは書式と計算のスクリプトを失います。入力はそのままできますが、値の書式設定や合計は行われなくなります。書き出し側はこれを`pdfaFormScript`警告として報告します。`archive.onConflict: 'error'`の場合は、代わりに書き出しを止めて問題を1つずつ示します。
 
@@ -524,6 +525,15 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 
 `archive.onConflict: 'error'`の場合は何も統合しません。代わりに書き出しを止め、ファイルに含まれるもの（半透明の色、ソフトマスク付きの画像、描画モード）を示します。
 
+<strong>配置した PDF。</strong>postext 1.138から、図として配置した PDF（ファイルが PDF のリソース）や SVG の印刷用マスター（`svg.pdfFileId`）は、最初のページがファイルに入る前に PDF/A の対象に照らして確認されます。ページはリソースがたどれるものすべてとともにフォーム XObject として入るため、書き出し側はそこで次のものを探します。
+- フォントプログラムを持たないフォント
+- CMYK の出力インテントのもとでの DeviceRGB、または sRGB のもとでの DeviceCMYK
+- パート1では透明、オプショナルコンテンツ、JPEG 2000 画像
+- LZW 圧縮、転送関数、網点、OPI、補間画像、PostScript
+- 暗号化
+
+その場で直せるものは直します。DeviceRGB には `DefaultRGB`（sRGB）の色空間を与え、CMYK のインテントのもとでも sRGB として読まれるようにします。LZW のストリームは Flate で書き直し、デバイス制御は取り除き、パート1の透明はページのほかの部分と一緒に分割・統合します。直せない画像（フォントが埋め込まれていない、色を示すプロファイルがない、ファイルが暗号化されている）は別の方法で描きます。印刷用マスターは SVG に置き換えます。PDF の図は `RenderToPdfOptions.rasterizePdf` によって、SVG のラスター代替と同じ 600 ppi でラスター化されます。Sandbox はこれを pdf.js で行います。postext-pdf には独自の PDF ラスタライザーがなく、CLI もまだ用意していません。ない場合は図のプレビューを使うか、ページをそのまま入れ、警告でファイルが準拠していないことを伝えます。配置したページの注釈、アクション、JavaScript はこれまでどおり持ち込みません。警告 `pdfaPlacedPdf` は各画像をリソース ID で挙げ、含んでいたものと行った処理を示します（Sandbox の検査パネルでは<strong>配置した PDF ページを調整</strong>）。`archive.onConflict: 'error'` では、最初のそうした画像で書き出しを止め、その画像を示します。
+
 <strong>PDF/UA-2。</strong>postext 1.138から、`pdfua-2`でPDF 2.0向けのPDF/UA（ISO 14289-2）を書き出せます。単独でも、`pdfa-4`や`pdfa-4f`と併用もできます。
 
 ```json
@@ -534,12 +544,25 @@ PDF/A（ISO 19005）は長期保存のためのPDFで、学位論文の受付窓
 - すべての要素が名前空間を示します。PDF 2.0の名前空間、またはPDF 2.0で外された型（`BlockQuote`、`Code`、`BibEntry`、`TOC`、`TOCI`、`Reference`）ではPDF 1.7の名前空間で、PDF/UA-2はこれをそのまま受け入れます。ツリーのルートは両方とMathMLの名前空間を列挙します。
 - メタデータの`title`と同じ最初の見出しは`Title`要素になります。
 - 脚注は`NoteType`付きの`FENote`（`Footnote`、`footnotes.placement: 'chapterEnd'`のときは`Endnote`）で、番号はその`Lbl`です。注と、それを引く各合印は`/Ref`で互いを指します。
-- 各`Formula`はMathMLを関連ファイルとして持ちます（`application/mathml+xml`、関係`Supplement`）。PDF/A-4はそれ自体がPDF/Aでない埋め込みファイルを受け入れないため、`pdfa-4`のファイルでは数式は`/Alt`だけを残し、`pdfa-4f`ではMathMLを持ちます。
+- 各`Formula`は`/Alt`を残し、MathMLを`formulaMathML`の指定どおりに持ちます（後述）。
 - リンク、しおり、名前付き宛先は指す要素に着地し（構造宛先、`/SD`）、目次の各項目は`/Ref`で行き先を示します。
 - ラベル付きのリストは`ListNumbering /None`を宣言しません。用語集は`Description`、タスクリストは`Unordered`のリストです。
 - 各フォームフィールドのウィジェットは`/Contents`を持ちます。
 
 `pdfua-1`を指定したファイルは従来どおりに書き出されます。
+
+<strong>数式のMathML。</strong>postext 1.138から、`pdfGeneration.formulaMathML`で、PDF/UA-2のファイルが各数式のMathMLをどこに置くかを指定できます。スクリーンリーダーはこれを項ごとにたどれます。どのモードでも`/Alt`は残ります。
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
+```
+
+- `auto`（既定）：関連ファイル。`pdfa-4`のファイルでは置きません。
+- `associated`：`Formula`の関連ファイル（`application/mathml+xml`、関係`Supplement`）。PDF/A-4はそれ自体がPDF/Aでない埋め込みファイルを受け入れないため、`pdfa-4`ではMathMLを構造要素として書き込みます。`pdfa-4f`のファイルでは、パート4fが求める`EmbeddedFiles`にも数式のファイルを載せます。
+- `structure`：`Formula`の下に、MathML名前空間の構造要素（`math`、`mrow`、`mfrac`、`msup`、`mi`、`mo`、`mn`など）をISO 32005のとおりに書き込みます。描画された数式は`Formula`の内容のままです。各トークン（`mi`、`mo`、`mn`、`mtext`）はテキストを`/ActualText`として持ち、`display`や`mathvariant`などの属性は、名前空間を所有者とする属性辞書（`/O /NSO`）に入ります。TeXの注釈は`/Alt`にあるため書き込みません。`pdfa-4`のファイルにMathMLを入れられるのはこのモードだけです。
+- `none`：`/Alt`のみ。
+
+PDF/UA-1はPDF 1.7で、その構造ツリーにはMathML名前空間がないため、PDF/UA-1のファイルやタグのないファイルはMathMLを持ちません。そこで`associated`や`structure`を指定すると`pdfConformanceConflict`の警告になり、数式には`/Alt`が残ります。`pdfa-4f`のファイルには埋め込みファイルが一つ必要なので、`structure`や`none`では`archive.attach`で何か添付してください。どのモードも、単独でもPDF/A-4や4fとの併用でも、veraPDFのPDF/UA-2プロファイルを通ります。CLIは`--formula-mathml`を受け付け、SandboxはPDF/UA-2の下にこの選択肢を表示します。
 
 **添付ファイル（PDF/A-3、PDF/A-4f）。** `archive.attach`には保存用の写しに添付するものを並べます。あとでファイルを作り直したり、データを再利用したりするためです。
 - `source`：各章のMarkdown。`Source`の関係で添付します。

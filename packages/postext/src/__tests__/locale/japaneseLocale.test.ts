@@ -59,10 +59,11 @@ describe('Japanese locale tags', () => {
     expect(renderLangOf({ locale: 'ja-jp' })).toBe('ja-JP');
   });
 
-  it('are a document language, named in Japanese, after Chinese and before Arabic', () => {
+  it('are a document language, named in Japanese, after Chinese and before Korean and Arabic', () => {
     const tags = DOCUMENT_LANGUAGES.map((l) => l.tag);
     expect(tags.indexOf('ja')).toBe(tags.indexOf('zh-Hant-HK') + 1);
-    expect(tags.indexOf('ar')).toBe(tags.indexOf('ja') + 1);
+    expect(tags.indexOf('ko')).toBe(tags.indexOf('ja') + 1);
+    expect(tags.indexOf('ar')).toBe(tags.indexOf('ko') + 1);
     expect(DOCUMENT_LANGUAGES.find((l) => l.tag === 'ja')!.name).toBe('日本語');
   });
 

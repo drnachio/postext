@@ -8,6 +8,10 @@ import { parseSequence } from './sequence.js';
 import { parseState } from './state.js';
 import { parseClass, parseEr } from './classEr.js';
 import { parsePie, parseQuadrant, parseXyChart } from './charts.js';
+import { parseGantt } from './gantt.js';
+import { parseJourney, parseTimeline } from './plans.js';
+import { parseMindmap } from './mindmap.js';
+import { parseGitGraph } from './gitgraph.js';
 
 /** The Mermaid diagram types Postext draws, by the word that opens them. */
 export const MERMAID_TYPES: Readonly<Record<string, DiagramKind>> = {
@@ -24,11 +28,16 @@ export const MERMAID_TYPES: Readonly<Record<string, DiagramKind>> = {
   'xychart-beta': 'xychart',
   xychart: 'xychart',
   quadrantChart: 'quadrant',
+  gantt: 'gantt',
+  timeline: 'timeline',
+  mindmap: 'mindmap',
+  gitGraph: 'gitgraph',
+  journey: 'journey',
 };
 
 /** Mermaid types Postext does not draw yet: reported by name. */
 export const MERMAID_OTHER_TYPES = [
-  'gantt', 'journey', 'gitGraph', 'mindmap', 'timeline', 'sankey-beta', 'sankey', 'requirementDiagram',
+  'sankey-beta', 'sankey', 'requirementDiagram',
   'C4Context', 'C4Container', 'C4Component', 'C4Dynamic', 'C4Deployment', 'block-beta', 'block', 'packet-beta',
   'packet', 'kanban', 'architecture-beta', 'architecture', 'radar-beta', 'radar', 'treemap-beta', 'zenuml',
 ];
@@ -85,6 +94,26 @@ export function parseMermaid(source: string): MermaidParse {
     case 'quadrant': {
       const r = parseQuadrant(lines);
       return { ok: true, diagram: { ...base, ...titled(r.title), model: r.model, classDefs: {}, skipped: r.skipped } };
+    }
+    case 'gantt': {
+      const r = parseGantt(lines);
+      return { ok: true, diagram: { ...base, ...titled(r.title), model: r.model, classDefs: {}, skipped: r.skipped } };
+    }
+    case 'timeline': {
+      const r = parseTimeline(lines);
+      return { ok: true, diagram: { ...base, ...titled(r.title), model: r.model, classDefs: {}, skipped: r.skipped } };
+    }
+    case 'journey': {
+      const r = parseJourney(lines);
+      return { ok: true, diagram: { ...base, ...titled(r.title), model: r.model, classDefs: {}, skipped: r.skipped } };
+    }
+    case 'mindmap': {
+      const r = parseMindmap(lines, source);
+      return { ok: true, diagram: { ...base, ...titled(undefined), model: r.model, classDefs: {}, skipped: r.skipped } };
+    }
+    case 'gitgraph': {
+      const r = parseGitGraph(lines, head.rest);
+      return { ok: true, diagram: { ...base, ...titled(undefined), model: r.model, classDefs: {}, skipped: r.skipped } };
     }
   }
 }

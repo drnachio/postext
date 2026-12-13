@@ -524,6 +524,43 @@ Al repositori de Postext tens tres dreceres de validació:
 - `node packages/postext-epub/scripts/epubcheck.mjs llibre.postext --layout both` compon un fitxer `.postext` o una carpeta de preset i en valida totes dues maquetacions.
 - `pnpm --filter postext-epub validate` passa la matriu completa de llibres —la guia, els presets de mostra, edicions en xinès i en àrab, i el Receptari—, que validen tots sense errors ni avisos.
 
+## Edicions en braille (`postext/braille`)
+
+Des de postext 1.133, `renderToBrf` escriu en braille el text i les fórmules d'un llibre: llegeix els capítols del seu Markdown, els compon en pàgines braille d'un nombre fix de cel·les i línies, i en torna un fitxer BRF (braille ASCII nord-americà, el format que llegeixen les impressores braille i les anotadores) juntament amb les pàgines en cel·les braille Unicode. `brailleToPef` escriu les mateixes pàgines en PEF, l'XML per a braille del Consorci DAISY.
+
+```ts
+import { renderToBrf, brailleToPef } from "postext/braille";
+
+const result = await renderToBrf({ chapters, config, resources });
+result.brf;       // the BRF file: CR LF line ends, a form feed after each page
+result.pages;     // each page's lines as Unicode braille cells
+result.warnings;  // characters left out, formulas written as TeX…
+const pef = brailleToPef(result);
+```
+
+Els paràmetres de `braille` diuen com s'escriu l'edició:
+
+```jsonc
+"braille": {
+  "code": "auto",       // auto (the book's language), ueb, es, fr
+  "grade": 1,           // 1 uncontracted, 2 contracted (UEB only)
+  "cellsPerLine": 40,   // 10–100
+  "linesPerPage": 25,   // 5–100, the page number's line included
+  "mathCode": "nemeth"  // nemeth or latex (default: nemeth for UEB, latex for es and fr)
+}
+```
+
+- **`code`** tria el codi literari: el braille unificat anglès (UEB), el codi castellà de l'ONCE o el codi unificat francès del 2008. Amb `auto`, els llibres en castellà i en francès porten el seu codi i les altres llengües l'UEB, que escriu les lletres accentuades amb els seus signes d'accent. Els caràcters que cap taula no escriu (xinès, japonès, àrab, ciríl·lic) s'ometen amb un avís `untranslated`.
+- **`grade`** 2 escriu les contraccions de paraula sencera de l'UEB en les paraules aïllades: els signes alfabètics de paraula, *child*, *shall*, *this*, *which*, *out*, *still*, i *and*, *for*, *of*, *the*, *with*. No escriu els signes de grup dins de les paraules, els signes inferiors de paraula ni les formes abreujades, de manera que una edició contreta per a lectors encara necessita la revisió d'un transcriptor. Els codis castellà i francès s'escriuen en grau 1.
+- **`mathCode`** `nemeth` escriu cada fórmula en codi Nemeth amb la modalitat braille del motor de veu (la que fa servir `mathBraille`), i en el text UEB la posa entre els indicadors de canvi a Nemeth; `latex` escriu el TeX de la fórmula en el codi del text. Una fórmula que el motor no pot escriure s'escriu com el seu TeX, amb un avís `mathFallback`. El codi Euro de `mathBraille` fa servir cel·les de vuit punts, que un fitxer BRF de sis punts no admet.
+- **`cellsPerLine`** i **`linesPerPage`** donen la pàgina braille. L'última línia de cada pàgina porta a la dreta el número de pàgina braille.
+
+Les pàgines segueixen els formats braille de la BANA per a les estructures bàsiques: una portada amb el `title` i l'`author` del frontmatter, cada capítol en pàgina nova, els títols de nivell 1 centrats, els de nivell 2 a la cel·la 5 i els altres a la cel·la 7, els paràgrafs 3-1, les llistes 1-3 amb una línia en blanc abans i després, les fórmules destacades 5-7, els requadres entre línies de requadre, les taules en format de llista, les imatges com a notes del transcriptor amb el peu i la descripció, i les notes al peu al final del seu capítol. No s'escriuen els números de pàgina impresa: l'edició es compon des del Markdown, no des de les pàgines maquetades.
+
+### Des de la línia d'ordres i el Sandbox
+
+`postext brf llibre/ -o llibre.brf` escriu el fitxer BRF, i `-o llibre.pef` (o `--format pef`) el PEF; `--code`, `--grade`, `--cells`, `--lines` i `--math-code` canvien els paràmetres del llibre per a aquella execució. `postext build` accepta `--brf FITXER` amb les mateixes opcions com a `--braille-code`, `--braille-grade`, `--braille-cells`, `--braille-lines` i `--braille-math`. Al Sandbox els paràmetres són a **Exportació › Braille**, i la fila d'un llibre al tauler Llibres ofereix **Baixa en braille (BRF)** i **Baixa en braille (PEF)**. La maquetació no llegeix `braille`, de manera que canviar-lo mai no torna a maquetar el llibre.
+
 ## Paquets SCORM (`postext-scorm`)
 
 `postext-scorm` empaqueta un llibre sencer —o els capítols i seccions que seleccionis— en un fitxer zip SCORM llest per importar com a curs en qualsevol sistema de gestió de l'aprenentatge (Moodle, Canvas, Blackboard, SCORM Cloud i similars). Reaprofita el contingut generat per `postext-epub` (en pàgines fixes o text fluid) en format HTML5, embolcalla cada unitat seguida per l'LMS amb un reproductor lleuger i connecta els exercicis perquè enviïn directament a la plataforma la puntuació, la compleció i l'estat d'aprovat. És el motor de la pestanya **SCORM** del Sandbox.

@@ -3,12 +3,12 @@
 export const metadata = {
   title: 'المخططات والرسوم البيانية',
   sidebarTitle: 'المخططات والرسوم البيانية',
-  description: 'اكتب مخططات التدفق والتسلسل والحالات والأصناف والكيانات والعلاقات، والرسوم الدائرية وXY والرباعية بلغة Mermaid؛ ويرسمها Postext بخطوط الكتاب، ويلائمها مع العمود، ويرقّمها كالأشكال، ويستمدّ مظهرها من الإعدادات',
+  description: 'اكتب مخططات التدفق والتسلسل والحالات والأصناف والكيانات والعلاقات، والرسوم الدائرية وXY والرباعية، ومخططات غانت والخطوط الزمنية والخرائط الذهنية ومخططات Git ورحلات المستخدم بلغة Mermaid، أو المخططات البيانية بلغات Graphviz DOT وD2 وPlantUML؛ ويرسمها Postext بخطوط الكتاب، ويلائمها مع العمود، ويرقّمها كالأشكال، ويستمدّ مظهرها من الإعدادات',
   lang: 'ar',
-  lastUpdated: '2026-12-11',
-  readingTime: '10 دقائق',
+  lastUpdated: '2026-12-13',
+  readingTime: '13 دقيقة',
   order: 40,
-  plainSummary: "تشرح هذه الصفحة كيف تضع المخططات والرسوم البيانية في كتاب Postext بكتابتها نصًّا. تكتب المخطط بلغة Mermaid داخل كتلة محاطة، فيرسمه Postext بخطوط الكتاب وألوانه. المخطط الذي له تعليق يُرقَّم كالشكل، والذي لا تعليق له يبقى حيث كتبته. ويأتي مظهر كل المخططات من قسم واحد في الإعدادات، فيه سمات وأصناف وإعدادات لكل نوع من المخططات. وتنتهي الصفحة بالتحذيرات التي يُصدرها Postext وبحدود هذا الإصدار الأول.",
+  plainSummary: "تشرح هذه الصفحة كيف تضع المخططات والرسوم البيانية في كتاب Postext بكتابتها نصًّا. تكتب المخطط بلغة Mermaid (أو بلغة Graphviz DOT أو D2 أو PlantUML) داخل كتلة محاطة، فيرسمه Postext بخطوط الكتاب وألوانه. المخطط الذي له تعليق يُرقَّم كالشكل، والذي لا تعليق له يبقى حيث كتبته. ويأتي مظهر كل المخططات من قسم واحد في الإعدادات، فيه سمات وأصناف وإعدادات لكل نوع من المخططات. وتنتهي الصفحة بالتحذيرات التي يُصدرها Postext وبحدود هذا الإصدار الأول.",
 };
 
 # المخططات والرسوم البيانية
@@ -48,10 +48,75 @@ flowchart TD
     <tr><td>الرسم الدائري</td><td><code>pie</code></td><td>قطاعات بنسبها، مكتوبة بلغة الكتاب (<code>52 %</code> بالإسبانية، و<code>52%</code> بالإنجليزية)</td></tr>
     <tr><td>الرسم XY</td><td><code>xychart-beta</code></td><td>سلاسل أعمدة وخطوط على محور مدرّج</td></tr>
     <tr><td>الرسم الرباعي</td><td><code>quadrantChart</code></td><td>أربعة أرباع بنقاطها وتسميات محاورها</td></tr>
+    <tr><td>مخطط غانت</td><td><code>gantt</code></td><td>مهام في أقسام على محور مؤرَّخ: <code>dateFormat</code> و<code>axisFormat</code> و<code>tickInterval</code>، والمعرّفات، و<code>after</code>، والمُدد، و<code>done</code> و<code>active</code> و<code>crit</code>، والمعالم، و<code>excludes weekends</code></td></tr>
+    <tr><td>الخط الزمني</td><td><code>timeline</code></td><td>فترات بأحداثها، مجمّعة في أقسام</td></tr>
+    <tr><td>الخريطة الذهنية</td><td><code>mindmap</code></td><td>شجرة تُكتب بالإزاحة، بأشكال العقد <code>[ ]</code> و<code>( )</code> و<code>(( ))</code> و<code>)) ((</code> و<code>) (</code> و<code>{'{{ }}'}</code></td></tr>
+    <tr><td>مخطط Git</td><td><code>gitGraph</code></td><td>الإيداعات والفروع والانتقال بين الفروع والدمج والانتقاء (cherry-pick) والوسوم، لكل فرع مسار، من اليسار إلى اليمين أو من الأعلى إلى الأسفل</td></tr>
+    <tr><td>رحلة المستخدم</td><td><code>journey</code></td><td>مهام في أقسام بدرجات من 1 إلى 5، مع الفاعلين المشاركين فيها</td></tr>
   </tbody>
 </table>
 
-أما المخطط من نوع آخر في Mermaid (مخطط غانت، والخط الزمني، والخريطة الذهنية، ومخطط Git وغيرها) فلا يُرسم بعد: يُطبع صندوقًا فارغًا ويذكر تحذيرٌ نوعه. أضف `{listing}` إلى الكتلة لتُطبع شيفرتها المصدرية بدلًا منه.
+أما المخطط من نوع آخر في Mermaid (مخطط سانكي، ومخطط الكتل، ومخطط الحزم وغيرها) فلا يُرسم: يُطبع صندوقًا فارغًا ويذكر تحذيرٌ نوعه. أضف `{listing}` إلى الكتلة لتُطبع شيفرتها المصدرية بدلًا منه.
+
+### الخطط والأشجار والرحلات
+
+منذ postext 1.138 تُرسم خمسة أنواع أخرى من Mermaid:
+
+- **مخطط غانت** يأخذ عرض عموده: أسماء المهام في جانب، والمحور المؤرَّخ في الأعلى. وتُكتب تسميات المحور بلغة الكتاب (`5 ene` بالإسبانية، و`Jan 5` بالإنجليزية)، وتُختار خطوتها بما يتسع، ما لم يحدّدها `axisFormat` (`%d/%m`). وتُظلَّل الأيام التي يستبعدها `excludes`، والمهمة المحدّدة بالأيام تمتدّ فوقها. مهام `done` باهتة، ومهام `active` بإطار فقط، ومهام `crit` تأخذ لون `critical` من السمة، والمَعلم معيَّن.
+- **الخط الزمني** يصفّ فتراته عرضًا في العمود، وتحت كل فترة أحداثها. فإذا لم تتسع عرضًا، نزل على طول الصفحة في سطر واحد.
+- **الخريطة الذهنية** تنمو من جذرها على الجانبين، وفروعها بألوان السمة. والعقدة المكتوبة بلا أقواس تُنضَّد نصًّا فوق خط.
+- **مخطط Git** يمنح كل فرع مسارًا باسمه، ويرسم الدمج ونقاط التفرّع منحنيات. ومع `gitGraph TB:` يجري نزولًا على الصفحة.
+- **رحلة المستخدم** تضع مهامها في صفوف مقابل مقياس من 1 إلى 5، مع وجه لكل درجة وخط يمرّ بها، وتُعلّم الفاعلين في كل مهمة.
+
+````markdown
+```mermaid {caption="Producing the book"}
+gantt
+  dateFormat YYYY-MM-DD
+  excludes weekends
+  section Manuscript
+    Draft    :done, draft, 2026-01-05, 12d
+    Editing  :active, edit, after draft, 8d
+  section Production
+    Layout   :crit, after edit, 6d
+    Sign-off :milestone, 2026-02-16, 0d
+```
+````
+
+## لغات مخططات أخرى
+
+منذ postext 1.138 تُقرأ ثلاث لغات أخرى وتُرسم بالمحرّك والخطوط والسمات نفسها التي يُرسم بها Mermaid. ولغة الكتلة المحاطة هي التي تختار القارئ:
+
+<table>
+  <thead>
+    <tr>
+      <th>الكتلة</th>
+      <th>اللغة</th>
+      <th>ما يُقرأ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>dot</code>، <code>graphviz</code></td><td>Graphviz DOT</td><td><code>digraph</code> و<code>graph</code>، والعقد وسلاسل الوصلات، والقيم الافتراضية لـ<code>node</code> و<code>edge</code>، والسمات <code>label</code> و<code>shape</code> و<code>style</code> و<code>color</code> و<code>fillcolor</code> و<code>fontcolor</code> و<code>dir</code> و<code>arrowhead</code> و<code>arrowtail</code> و<code>taillabel</code> و<code>headlabel</code> و<code>minlen</code> و<code>rankdir</code>، وتسميات السجلات وتسميات HTML نصًّا، والمخططات الفرعية <code>cluster</code> مجموعاتٍ. يُرسم مخططَ تدفق</td></tr>
+    <tr><td><code>d2</code></td><td>D2</td><td>الأشكال وتسمياتها، و<code>shape</code> (box وcircle وoval وdiamond وcylinder وperson وhexagon وdocument وغيرها، و<code>sql_table</code> و<code>class</code> صناديقَ ذات صفوف)، والوصلات <code>-></code> و<code>&lt;-</code> و<code>&lt;-></code> و<code>--</code> بتسمياتها وسلاسلها، والحاويات مجموعاتٍ، و<code>direction</code> و<code>style.fill</code> و<code>style.stroke</code> و<code>style.stroke-dash</code>. يُرسم مخططَ تدفق</td></tr>
+    <tr><td><code>plantuml</code>، <code>puml</code></td><td>PlantUML</td><td>مخططات التسلسل (المشاركون بكل أنواعهم، والأسماء البديلة <code>as</code>، والرسائل <code>-></code> و<code>--></code>، و<code>++</code>/<code>--</code> و<code>activate</code>، و<code>return</code>، والملاحظات، و<code>alt</code>/<code>else</code> و<code>loop</code> و<code>opt</code> و<code>par</code> و<code>group</code>، والصناديق، و<code>autonumber</code>) ومخططات الأصناف (<code>class</code> و<code>abstract</code> و<code>interface</code> و<code>enum</code>، والقوالب النمطية، والحقول والدوال، و<code>{'{static}'}</code> و<code>{'{abstract}'}</code>، والعلاقات بتعدّديتها وتسمياتها، و<code>extends</code> و<code>implements</code>، والحزم، والملاحظات). يُرسم مخططَي التسلسل والأصناف في Mermaid</td></tr>
+  </tbody>
+</table>
+
+````markdown
+```dot {caption="Editing a chapter"}
+digraph {
+  rankdir=LR
+  node [shape=box, style=rounded]
+  subgraph cluster_edit { label="Editing"; draft; review }
+  draft -> review [label="send"]
+  review -> draft [label="changes", style=dashed]
+  review -> typeset -> print
+}
+```
+````
+
+يأخذ كل قارئ المجموعة الجزئية المذكورة أعلاه. فالسطر الذي لا يستطيع استعماله يُترك مع تحذير `syntaxError` يذكر رقمه؛ والسمة التي تخصّ مظهر الأداة الأصلية (اسم خط، `skinparam`، حجم خط) تُترك مع تحذير `styleIgnored`، لأن الكتاب هو الذي يحدّد المظهر؛ ومخطط PlantUML من نوع آخر (النشاط، وحالات الاستخدام، والحالات، والمكوّنات، والخريطة الذهنية، وغانت) يعطي `typeUnsupported`. ولا تُتّبع سمات التخطيط الخاصة بـGraphviz (`rank`، `nodesep`، المنافذ): التخطيط تخطيط Postext.
+
+يسرد `diagrams.inputs` اللغات التي تُرسم: `['mermaid', 'dot', 'd2', 'plantuml']` افتراضيًّا. والكتلة المكتوبة بلغة غير مدرجة تُطبع شيفرةً، فالدليل الذي فيه كتل ```` ```dot ```` هي قوائم شيفرة للقراءة يُبقيها قوائم مع `inputs: ['mermaid']`.
 
 ## كتابة المخطط
 
@@ -186,11 +251,11 @@ sequenceDiagram
 
 ## إيقاف الميزة
 
-مع `diagrams.enabled: false` تُطبع كل كتلة `mermaid` شيفرةً. والكتاب المحفوظ قبل هذه الميزة (قواعد الإعدادات 23 أو أقدم) الذي يحوي نصه كتلة `mermaid` يُفتح مع `enabled: false`، فيُنضَّد كما كان؛ فعّلها لترسم مخططاته.
+مع `diagrams.enabled: false` تُطبع كل كتلة مخطط شيفرةً. والكتاب المحفوظ قبل هذه الميزة (قواعد الإعدادات 23 أو أقدم) الذي يحوي نصه كتلة `mermaid` يُفتح مع `enabled: false`، فيُنضَّد كما كان؛ فعّلها لترسم مخططاته. وبالطريقة نفسها، الكتاب المحفوظ قبل postext 1.138 (القواعد 24 أو أقدم) الذي يحوي نصه كتلة `dot` أو `graphviz` أو `d2` أو `plantuml` أو `puml` يُفتح مع `diagrams.inputs: ['mermaid']`، فتبقى تلك الكتل شيفرةً إلى أن تضيف لغتها.
 
 ## التحذيرات
 
-كل مشكلة تحذيرٌ من نوع `diagram` يحمل معرّف المخطط و`problem`:
+كل مشكلة تحذيرٌ من نوع `diagram` يحمل معرّف المخطط و`problem`. والمخطط المكتوب بـDOT أو D2 أو PlantUML يحمل أيضًا `format`، ويذكر التحذير تلك اللغة:
 
 <table>
   <thead>
@@ -201,8 +266,8 @@ sequenceDiagram
   </thead>
   <tbody>
     <tr><td><code>syntaxError</code></td><td>تعذّرت قراءة سطر فتُرك، أو لم يُقرأ شيء على الإطلاق</td></tr>
-    <tr><td><code>typeUnsupported</code></td><td>نوع من أنواع Mermaid لا يرسمه Postext بعد</td></tr>
-    <tr><td><code>styleIgnored</code></td><td>تُركت ألوان مكتوبة في المخطط (<code>sourceStyles: 'classes'</code>)</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>نوع من أنواع Mermaid أو PlantUML لا يرسمه Postext</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>تُركت ألوان مكتوبة في المخطط (<code>sourceStyles: 'classes'</code>)، أو مظهرٌ من الأداة الأصلية (اسم خط في DOT، أو <code>skinparam</code> في PlantUML، أو أيقونة في خريطة ذهنية)</td></tr>
     <tr><td><code>unknownClass</code></td><td>صنف لا يمنحه أي مدخل في <code>diagrams.classes</code> مظهرًا</td></tr>
     <tr><td><code>unknownTheme</code></td><td>قيمة <code>theme=…</code> ليست مضمّنة ولا موجودة في <code>diagramThemes</code></td></tr>
     <tr><td><code>chartDataMissing</code></td><td>رسم بياني بلا قيم</td></tr>
@@ -213,15 +278,15 @@ sequenceDiagram
 
 ## في Sandbox
 
-توجد الإعدادات في **الأشكال والجداول › المخططات** و**أصناف المخططات** و**سمات المخططات**. يعرض كل حقل ما تمنحه السمة إلى أن تحدّد قيمته بنفسك، ويُضبط مظهر نوع واحد من المخططات باختيار النوع في أسفل قسم المخططات.
+توجد الإعدادات في **الأشكال والجداول › المخططات** و**أصناف المخططات** و**سمات المخططات**. ويشغّل **لغات المخططات** في قسم المخططات كل لغة من لغات الكتل أو يوقفها. يعرض كل حقل ما تمنحه السمة إلى أن تحدّد قيمته بنفسك، ويُضبط مظهر نوع واحد من المخططات باختيار النوع في أسفل قسم المخططات.
 
 ## للمطوّرين
 
-تحوّل `renderDiagram(source, options)` شيفرة Mermaid إلى SVG وإلى العناصر التي يرسمها Postext؛ وتُرجع `parseMermaid` النموذج؛ و`describeDiagram` الوصف النصي المستخدم نصًّا بديلًا؛ و`diagramLookOf(config, type, theme)` المظهر الذي يأخذه المخطط في ظل إعدادات معيّنة. ويسرد `DIAGRAM_THEME_IDS` السمات المضمّنة، و`MERMAID_TYPES` أنواع Mermaid التي تُرسم.
+تحوّل `renderDiagram(source, format, options)` شيفرةً بصيغة `format` (`'mermaid'` أو `'dot'` أو `'d2'` أو `'plantuml'`) إلى SVG وإلى العناصر التي يرسمها Postext؛ وتُرجع `parseMermaid` نموذج شيفرة Mermaid، و`parseDiagram(source, format)` نموذج أيٍّ من الصيغ الأربع؛ ويسرد `DIAGRAM_FORMATS` الصيغ و`DIAGRAM_FORMAT_NAMES` أسماءها؛ و`describeDiagram` الوصف النصي المستخدم نصًّا بديلًا؛ و`diagramLookOf(config, type, theme)` المظهر الذي يأخذه المخطط في ظل إعدادات معيّنة. ويسرد `DIAGRAM_THEME_IDS` السمات المضمّنة، و`MERMAID_TYPES` أنواع Mermaid التي تُرسم.
 
 ## حدود هذا الإصدار
 
-- لا تُرسم إلا أنواع Mermaid المذكورة في الجدول أعلاه.
+- لا تُرسم إلا أنواع Mermaid المذكورة في الجدول أعلاه، ومن DOT وD2 وPlantUML المجموعة الجزئية المذكورة في [لغات مخططات أخرى](#لغات-مخططات-أخرى) فقط.
 - تُرسم المخططات مرة واحدة، رسومًا للطباعة: لا حركة، ولا تنقّل بالنقر، ولا تحرير بالسحب.
 - التخطيط خاص بـPostext. يتبع اتجاه Mermaid وترتيبه ومجموعاته، لكن الصناديق لا تقع تمامًا حيث يضعها عارض Mermaid على الويب.
 - لا يُقسم المخطط أبدًا بين الأعمدة أو الصفحات. اجعل المخطط الطويل في صفحة واحدة، أو قسّمه إلى اثنين.

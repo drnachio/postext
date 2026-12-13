@@ -4,7 +4,7 @@
 // out of ParagraphStylesSection.tsx).
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { type ParagraphStyleConfig, type ResolvedParagraphStyleConfig, type ColorValue, isCjkLanguage, DEFAULT_CJK_CONFIG, type ParagraphContainerSpacing } from 'postext';
+import { type ParagraphStyleConfig, type ResolvedParagraphStyleConfig, type ColorValue, isCjkLanguage, resolveCjkConfig, type ParagraphContainerSpacing } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { ItemCard, FontPicker, DimensionInput, ColorPicker, NumberInput, ToggleSwitch, SelectInput } from '../../../../controls/index.js';
 import { ConfirmPopover, IconButton } from '../../../../ui/index.js';
@@ -54,7 +54,9 @@ export function ParagraphStyleCard({
   // Japanese or Korean document, or when the style sets it; unset, the
   // style follows the document's `cjk.wordBreak`.
   const cjkDocument = useSandboxSelector((s) => isCjkLanguage(s.config.locale ?? s.config.bodyText?.hyphenation?.locale ?? defaultDocumentLocale(s.locale)));
-  const documentWordBreak = useSandboxSelector((s) => s.config.cjk?.wordBreak ?? DEFAULT_CJK_CONFIG.wordBreak);
+  // As the document resolves it: Auto is keep-all in a Korean document
+  // (#2013), normal elsewhere.
+  const documentWordBreak = useSandboxSelector((s) => resolveCjkConfig(s.config.cjk, s.config.locale ?? s.config.bodyText?.hyphenation?.locale ?? defaultDocumentLocale(s.locale)).wordBreak ?? 'normal');
   // Line numbers (#621): shown once the document numbers lines, or when
   // the style says whether its lines are counted.
   const lineNumbersOn = useSandboxSelector((s) => s.config.lineNumbers?.enabled === true);

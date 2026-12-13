@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARABIC_FONTS, JAPANESE_FONTS, chineseSubsetsFor, fetchGoogleFonts, rankFontsForScript, scriptSubsetsFor, type FontEntry } from './FontPicker.js';
+import { ARABIC_FONTS, JAPANESE_FONTS, KOREAN_FONTS, chineseSubsetsFor, fetchGoogleFonts, rankFontsForScript, scriptSubsetsFor, type FontEntry } from './FontPicker.js';
 import { configFontSampleText } from './fontLoader.js';
 
 const entry = (family: string, ...subsets: string[]): FontEntry => ({ family, subsets });
@@ -50,6 +50,21 @@ describe('font picker ranking by script (#381)', () => {
     const ranked = rankFontsForScript(fonts, ['japanese'], JAPANESE_FONTS);
     expect(ranked.script.map((f) => f.family)).toEqual(['Noto Serif JP', 'Shippori Mincho', 'Noto Sans JP', 'BIZ UDPGothic', 'Dela Gothic One']);
     expect(ranked.other.map((f) => f.family)).toEqual(['EB Garamond', 'Noto Serif SC']);
+  });
+
+  it('asks for the Korean subset in a Korean document, the myeongjo faces first (#2013)', () => {
+    expect(scriptSubsetsFor('ko')).toEqual(['korean']);
+    expect(scriptSubsetsFor('ko-KR')).toEqual(['korean']);
+    expect(scriptSubsetsFor('ja')).not.toContain('korean');
+    const fonts = [
+      entry('EB Garamond', 'latin'),
+      entry('Nanum Gothic', 'korean', 'latin'),
+      entry('Noto Sans KR', 'korean', 'latin'),
+      entry('Noto Serif KR', 'korean', 'latin'),
+    ];
+    const ranked = rankFontsForScript(fonts, scriptSubsetsFor('ko'), KOREAN_FONTS);
+    expect(ranked.script.map((f) => f.family)).toEqual(['Noto Serif KR', 'Noto Sans KR', 'Nanum Gothic']);
+    expect(ranked.other.map((f) => f.family)).toEqual(['EB Garamond']);
   });
 
   it('lists the Japanese faces with their subset when the catalogue does not answer', async () => {

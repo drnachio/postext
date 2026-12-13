@@ -232,7 +232,7 @@ No Sandbox, o seletor de versão e os ajustes Condições têm um interruptor **
 
 ## As versões no InDesign
 
-`postext idml` grava todas as versões do livro no pacote como texto condicional do InDesign (desde postext 1.135):
+`postext idml` grava todas as versões do livro no pacote como texto condicional do InDesign (desde postext 1.132):
 
 - cada valor de cada eixo é uma condição com o nome do eixo e do valor, com seus rótulos (`Audience: Teacher's edition`), e o indicador na cor do eixo; um teste sobre vários eixos, ou com um `not`, vira uma única condição com o teste como nome (`audience=teacher and region=us`);
 - o texto que uma condição mantém a carrega: uma frase `:when[…]` nos próprios caracteres; um bloco, a seção de um título ou um elemento de uma linha em todos os seus parágrafos;
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` lê um pacote do mesmo jeito: as condições como eixos, os conjuntos de condições como variantes, o conjunto ligado como `active` e as variáveis de texto personalizado como variáveis. O texto sujeito a uma condição volta como `:when[…]{…}`, e um parágrafo com todo o texto sob uma mesma condição, como um bloco `:::when`. Uma condição criada à mão no InDesign vira um eixo próprio com os valores `shown` e `hidden`. `--conditions visible` mantém só o texto ligado, como o importador fazia antes da 1.135.
+`postext import-idml` lê um pacote do mesmo jeito: as condições como eixos, os conjuntos de condições como variantes, o conjunto ligado como `active` e as variáveis de texto personalizado como variáveis. O texto sujeito a uma condição volta como `:when[…]{…}`, e um parágrafo com todo o texto sob uma mesma condição, como um bloco `:::when`. Uma condição criada à mão no InDesign vira um eixo próprio com os valores `shown` e `hidden`. `--conditions visible` mantém só o texto ligado, como o importador fazia antes da 1.132.

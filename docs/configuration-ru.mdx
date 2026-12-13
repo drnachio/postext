@@ -58,6 +58,7 @@ const document = buildDocument(content, {
 - [Перенос слов](/ru/docs/configuration-language#перенос-слов) — словари переносов, слова, защищённые от разрыва, и настройки флагового набора.
 - [Язык документа](/ru/docs/configuration-language#язык-документа) — параметр верхнего уровня `locale`, который задаёт язык переносов по умолчанию, встроенные подписи ресурсов, пометки о продолжении разорванных таблиц и врезок, языковой тег для доступного PDF, а также определяет [цифры](/ru/docs/configuration-language#цифры-документа) (`numerals`), [направление текста](/ru/docs/configuration-language#направление-текста) (`direction`) и доступные [языки и письменности](/ru/docs/configuration-language#языки-и-письменности). Подробные руководства: [Арабская вёрстка](/ru/docs/arabic-layout) и [Кириллическая вёрстка](/ru/docs/cyrillic-layout).
 - [Языки и письменности](/ru/docs/configuration-language#языки-и-письменности) — обзор всех письменностей, с которыми работает Postext, со ссылками на профильные руководства.
+- [Корейский текст](/ru/docs/configuration-language#корейский-текст) — корейский набор по словам: переносы строки только на пробелах (keep-all), закрывающие знаки не начинают строку, выключка за счёт пробелов между словами.
 - [Арабский текст](/ru/docs/configuration-language#арабский-текст) — контекстные формы букв, выключка с кашидой, огласовки и начертания цифр в арабском наборе.
 
 **[Заголовки](/ru/docs/configuration-headings)**
@@ -151,6 +152,7 @@ const document = buildDocument(content, {
 - [Встраивание просмотра HTML](/ru/docs/configuration-html-folio-epub#встраивание-просмотрщика-html) и [Создание PDF](/ru/docs/configuration-pdf-output#создание-pdf) — законченные рецепты интеграции.
 - [Трёхмерная книга (`postext-folio`)](/ru/docs/configuration-html-folio-epub#3d-книга-postext-folio) — свёрстанное издание в виде раскрытой печатной книги на столе с интерактивным перелистыванием страниц.
 - [Книги EPUB](/ru/docs/configuration-html-folio-epub#книги-epub-postext-epub) — выпуск файлов EPUB 3 с фиксированной и перетекающей вёрсткой из одного макета и их проверка через EPUBCheck.
+- [Издания шрифтом Брайля](/ru/docs/configuration-html-folio-epub#издания-шрифтом-брайля-postextbraille) — книга шрифтом Брайля в файле BRF или PEF: UEB, испанский или французский код, первая или вторая ступень, формулы кодом Немета.
 - [Пакеты SCORM](/ru/docs/configuration-html-folio-epub#пакеты-scorm-postext-scorm) — упаковка глав и разделов в учебные модули SCO для систем дистанционного обучения (LMS), с передачей баллов за упражнения.
 
 **[Пакеты .postext](/ru/docs/configuration-bundles)**

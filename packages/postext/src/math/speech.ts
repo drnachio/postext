@@ -3,6 +3,7 @@
 // loaded only when a book asks for it (`math.altText: 'speech'`, or a
 // caller wants braille): about 1 MB, plus the rules of one language.
 import { mathMLOf } from './mathml.js';
+import { fetchSpeechRules, SPEECH_CDN_MODULE, SPEECH_RULES_URL, speechRulesFailed, XMLDOM_CDN_MODULE, XPATH_CDN_MODULE } from './speechRules.js';
 
 /** The languages the engine speaks. Another language falls back to the TeX,
  *  with a `math` warning. */
@@ -23,15 +24,52 @@ interface Sre {
 
 let sre: Sre | null = null;
 let loading: Promise<Sre> | null = null;
+/** Why the engine did not load or set up, the last time it was asked. */
+let failure: string | null = null;
 /** The engine's current setting: `locale|domain|modality`. */
 let current = '';
 const spoken = new Map<string, string>();
 
-/** Where a page reads the rules of each language, and the engine itself
- *  when it cannot resolve it: the engine's own files on esm.sh, at the
- *  version installed. */
-const BROWSER_RULES = 'https://esm.sh/speech-rule-engine@4.1.4/lib/mathmaps';
-const CDN_MODULE = 'https://esm.sh/speech-rule-engine@4.1.4/mjs/common/system.js';
+/** Where the engine runs: a page (it parses MathML with the page's DOM),
+ *  Node (its own build, with Node's XML DOM), or a worker with no DOM,
+ *  where an XML DOM is lent to it (#1979, ./speechWorker.ts). */
+type SpeechRuntime = 'page' | 'node' | 'worker';
+let runtimeOverride: SpeechRuntime | undefined;
+const runtime = (): SpeechRuntime => {
+  if (runtimeOverride) return runtimeOverride;
+  if (hasDocument()) return 'page';
+  const p = (globalThis as { process?: { versions?: { node?: string } } }).process;
+  return typeof p?.versions?.node === 'string' ? 'node' : 'worker';
+};
+
+/** Tests only: take the engine's path for `r` (undefined: as found), with
+ *  the engine unloaded. @internal */
+export function setSpeechRuntimeForTests(r: SpeechRuntime | undefined): void {
+  runtimeOverride = r;
+  sre = null;
+  loading = null;
+  failure = null;
+  current = '';
+  spoken.clear();
+}
+
+/** The engine in a worker: bundled with the XML DOM and the XPath engine it
+ *  is lent, or, where the bare names do not resolve, the three from esm.sh,
+ *  lent the same way. */
+async function workerEngine(): Promise<Sre> {
+  try {
+    return (await import('./speechWorker.js')).engine as unknown as Sre;
+  } catch {
+    const env = await import('./speechWorkerEnv.js');
+    try {
+      const [xmldom, wgx] = await Promise.all([import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ XMLDOM_CDN_MODULE), import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ XPATH_CDN_MODULE)]);
+      env.lendSpeechGlobals(xmldom, wgx);
+      return (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ SPEECH_CDN_MODULE)) as Sre;
+    } finally {
+      env.returnGlobals();
+    }
+  }
+}
 
 async function load(): Promise<Sre> {
   if (sre) return sre;
@@ -40,11 +78,17 @@ async function load(): Promise<Sre> {
     // up its command line, which asks for Node's `require`. A page with no
     // bundler or import map cannot resolve the bare name: esm.sh then.
     // It reads its rules as it loads, from the address `SREfeature` gives.
+    const where = runtime();
     const g = globalThis as { SREfeature?: Record<string, unknown> };
-    if (hasDocument()) g.SREfeature = { json: BROWSER_RULES, ...g.SREfeature };
-    const mod = (hasDocument()
-      ? await import('speech-rule-engine/mjs/common/system.js').catch(() => import(/* @vite-ignore */ CDN_MODULE))
-      : await import('speech-rule-engine')) as unknown as Sre & { default?: Sre };
+    if (where === 'page') {
+      g.SREfeature = { json: SPEECH_RULES_URL, ...g.SREfeature };
+      fetchSpeechRules();
+    }
+    const mod = (where === 'page'
+      ? await import('speech-rule-engine/mjs/common/system.js').catch(() => import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ SPEECH_CDN_MODULE))
+      : where === 'node'
+        ? await import('speech-rule-engine')
+        : await workerEngine()) as unknown as Sre & { default?: Sre };
     const engine = typeof mod.setupEngine === 'function' ? mod : mod.default!;
     sre = engine;
     return engine;
@@ -55,10 +99,16 @@ async function load(): Promise<Sre> {
   return loading;
 }
 
-/** Whether the engine runs on a page with a DOM (it parses MathML with it);
- *  elsewhere it is Node's build, with its own parser. */
+/** Whether the engine runs on a page with a DOM (it parses MathML with it). */
 const hasDocument = (): boolean => typeof (globalThis as { document?: unknown }).document !== 'undefined';
 
+/** Why spoken alt text fell back to the TeX here, the last time the speech
+ *  engine was asked for ({@link initMathSpeech}): it could not load (no
+ *  network for its rules, a blocked address) or set up. Null when it loaded,
+ *  or was never asked for. The `math` warning `speechFallback` reports it. */
+export function mathSpeechError(): string | null {
+  return failure;
+}
 
 /** The engine's language for a book's locale (`es-MX` → `es`), or null when
  *  it does not speak it. */
@@ -69,6 +119,9 @@ export function mathSpeechLocale(locale: string | undefined): string | null {
   return (MATH_SPEECH_LOCALES as readonly string[]).includes(l) ? l : null;
 }
 
+/** The longest the engine may take to read a language's rules. */
+const SETUP_TIMEOUT_MS = 45_000;
+
 async function setup(locale: string, domain: string, modality: 'speech' | 'braille'): Promise<Sre> {
   const engine = await load();
   const key = `${locale}|${domain}|${modality}`;
@@ -77,9 +130,16 @@ async function setup(locale: string, domain: string, modality: 'speech' | 'brail
     locale,
     domain,
     modality,
-    ...(hasDocument() ? { json: BROWSER_RULES } : {}),
+    ...(runtime() === 'page' ? { json: SPEECH_RULES_URL } : {}),
   });
-  await engine.engineReady();
+  // The engine's promise never settles when a rules file failed and it
+  // then trips over the missing maps: past the limit, no speech.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    engine.engineReady(),
+    new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`the speech engine did not get ready for "${locale}"`)), SETUP_TIMEOUT_MS); }),
+  ]).finally(() => clearTimeout(timer));
+  if (speechRulesFailed(locale)) throw new Error(`the speech rules for "${locale}" did not load`);
   current = key;
   return engine;
 }
@@ -97,7 +157,13 @@ const domainOf = (locale: string, style: MathSpeechStyle): string => (style === 
 export async function initMathSpeech(locale: string | undefined, style: MathSpeechStyle = 'clearspeak'): Promise<boolean> {
   const l = mathSpeechLocale(locale);
   if (!l) return false;
-  await setup(l, domainOf(l, style), 'speech');
+  try {
+    await setup(l, domainOf(l, style), 'speech');
+    failure = null;
+  } catch (err) {
+    failure = err instanceof Error ? err.message : String(err);
+    throw err;
+  }
   return true;
 }
 

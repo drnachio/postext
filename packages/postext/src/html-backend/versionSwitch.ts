@@ -26,6 +26,7 @@ const WORDS: Record<string, VersionSwitchWords> = {
   'zh-hans': { version: '版本', showing: '当前版本：{version}' },
   'zh-hant': { version: '版本', showing: '目前版本：{version}' },
   ja: { version: 'バージョン', showing: '表示中：{version}' },
+  ko: { version: '버전', showing: '표시 중: {version}' },
   ar: { version: 'النسخة', showing: 'تُعرض الآن: {version}' },
 };
 

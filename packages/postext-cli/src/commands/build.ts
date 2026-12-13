@@ -21,8 +21,9 @@ import { writeHtml } from '../outputs/html';
 import { writeImages } from '../outputs/images';
 import { BITS_PACKAGES, bitsSettings, JATS_PACKAGES, jatsSettings, writeBits, writeJats } from '../outputs/jats';
 import { writePdf } from '../outputs/pdf';
+import { brailleFormatOf, brailleOptions, writeBraille } from '../outputs/braille';
 
-const TARGETS = ['pdf', 'html', 'epub', 'images', 'docx', 'idml', 'jats', 'bits'] as const;
+const TARGETS = ['pdf', 'html', 'epub', 'images', 'docx', 'idml', 'jats', 'bits', 'brf'] as const;
 
 /** What the pages are painted and measured with besides the text and the
  *  settings: the book's files (pictures, fonts) and the faces resolved. */
@@ -66,7 +67,7 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
   // The facsimile Word file is written from the layout the others share;
   // the flow files need none, only the faces the formatted one embeds.
   const docxFromLayout = docxNeedsLayout(variant);
-  const needsLayout = TARGETS.some((t) => opts.string(t) && t !== 'jats' && t !== 'bits' && (t !== 'docx' || docxFromLayout));
+  const needsLayout = TARGETS.some((t) => opts.string(t) && t !== 'jats' && t !== 'bits' && t !== 'brf' && (t !== 'docx' || docxFromLayout));
   const needsFonts = needsLayout || (!!docx && embedsFonts(opts, 'docx-fonts', variant));
   const fonts = needsFonts ? await bookFonts(ctx, book) : undefined;
   const docxFonts = fonts && embedsFonts(opts, 'docx-fonts', variant) ? { fonts } : {};
@@ -122,12 +123,15 @@ async function buildOnce(ctx: CommandContext, state: BuildState): Promise<string
     const pdf = pkg && opts.string('pdf') && opts.string('pdf') !== '-' ? new Uint8Array(readFileSync(opts.string('pdf')!)) : undefined;
     await writeBits(book, { chapters: selectChapters(book, opts), settings: bitsSettings(opts, 'bits-'), ...(pkg ? { package: true } : {}), ...(pdf ? { pdf } : {}) }, reporter, bits);
   }
+  // The braille edition, from the Markdown (its pages are braille pages).
+  const brf = opts.string('brf');
+  if (brf) await writeBraille(book, selectChapters(book, opts), brailleOptions(opts, 'braille-'), brailleFormatOf(brf), reporter, brf);
   return book.watchPaths;
 }
 
 export default async function build(ctx: CommandContext): Promise<void> {
   const { opts } = ctx;
-  if (!TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx, --idml, --jats and/or --bits');
+  if (!TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx, --idml, --jats, --bits and/or --brf');
   // A variant's build (#1984) measures with the cache every variant shares.
   const state: BuildState = { cache: ctx.preloaded?.cache ?? createMeasurementCache(), layouts: createBundleLayoutCache() };
   const paths = await buildOnce(ctx, state);

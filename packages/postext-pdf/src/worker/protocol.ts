@@ -59,4 +59,7 @@ export type PdfResponseMessage =
    *  `codePoints` are the characters the pages set in the face
    *  (`PdfFontRequest`). */
   | { kind: 'font'; askId: number; family: string; weight: number; style: 'normal' | 'italic'; codePoints?: number[] }
-  | { kind: 'rasterize'; askId: number; svg: string; widthPx: number; heightPx: number };
+  | { kind: 'rasterize'; askId: number; svg: string; widthPx: number; heightPx: number }
+  /** A placed PDF a PDF/A file cannot take as it is, drawn by the host
+   *  (`rasterizePdf`, #1997); its bytes are copied. */
+  | { kind: 'rasterizePdf'; askId: number; bytes: Uint8Array; widthPx: number; heightPx: number };

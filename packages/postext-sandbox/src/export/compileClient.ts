@@ -2,6 +2,7 @@
 // passes its progress on, answers what it asks and ends it on cancel.
 
 import { rasterizeSvgWithDom } from 'postext-pdf';
+import { rasterizePdfPage } from '../panels/resources/print/printFiles.js';
 import type { CompiledBook, CompileProgress, CompileRequest } from './compileBook.js';
 import type { CompileAsk, CompileReply, CompileRequestMessage } from './compileProtocol.js';
 import { startSandboxWorker } from '../worker/cdnWorker.js';
@@ -14,6 +15,8 @@ export const compileCancelled = (): DOMException => new DOMException('The compil
  *  for: the worker paints it with the compiled book's faces (#1548), and
  *  the open book's fonts on the page are never used for another book. */
 export async function answerCompileAsk(question: CompileAsk['question']): Promise<unknown> {
+  // A placed PDF a PDF/A file cannot take as it is (#1997), by pdf.js.
+  if (question.kind === 'rasterizePdf') return rasterizePdfPage(question.bytes, question.widthPx, question.heightPx);
   return rasterizeSvgWithDom(question.svgText, question.widthPx, question.heightPx);
 }
 

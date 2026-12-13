@@ -65,8 +65,18 @@ interface Sized {
 
 const dashOf = (on: boolean, width: number): number[] | null => (on ? [Math.max(2, width * 4), Math.max(2, width * 3)] : null);
 
+/** Where things stand in a drawn graph, for the layout's fidelity
+ *  measures (#1970): node boxes and edge lines in the drawing's own
+ *  coordinates, centres and sizes. */
+export interface GraphGeometry {
+  nodes: Array<{ id: string; shape: NodeShape; x: number; y: number; w: number; h: number }>;
+  /** `first`: the first point the edge passes after leaving its source
+   *  (a rank between, or the target). */
+  edges: Array<{ from: string; to: string; points: Pt[]; first: Pt; label?: { x: number; y: number; w: number; h: number } }>;
+}
+
 /** Lay out and draw a graph diagram. */
-export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string): { drawing: Drawing; width: number; height: number } {
+export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string): { drawing: Drawing; width: number; height: number; geometry: GraphGeometry } {
   const st = ctx.style;
   const face: TextFace = { family: st.font.family, size: st.font.size, weight: st.font.weight };
   const titleFace: TextFace = { ...face, weight: st.font.titleWeight };
@@ -115,7 +125,8 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
       const t = e.label ? setText(e.label, labelFace, st.node.maxWidth, ctx.measure) : undefined;
       margin = Math.max(margin, r * 1.4 + (t ? (sideways ? t.height : t.width) + st.font.labelSize * 0.5 : 0));
     }
-    return { id: n.id, w: s.w, h: s.h, ...(n.group ? { cluster: n.group } : {}), ...(extent ? { extent } : {}), ...(margin ? { margin } : {}) };
+    const sidePorts = n.shape === 'diamond' || n.shape === 'hexagon';
+    return { id: n.id, w: s.w, h: s.h, ...(n.group ? { cluster: n.group } : {}), ...(extent ? { extent } : {}), ...(margin ? { margin } : {}), ...(sidePorts ? { sidePorts } : {}) };
   });
   const edgeLabels = new Map<number, SetText>();
   const layoutEdges: LayoutEdgeIn[] = edges.map((e, i) => {
@@ -170,6 +181,7 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
     }
   }
 
+  const geometry: GraphGeometry = { nodes: [], edges: [] };
   // Edges.
   const center = (id: string): Pt => { const b = lay.nodes.get(id)!; return { x: ox + b.x, y: oy + b.y }; };
   const dirOf = (d: Pt): Pt => d;
@@ -190,6 +202,9 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
     const routing = isNote ? 'straight' : st.edge.routing;
     if (routing === 'orthogonal') pts = r.ortho.map(shift);
     else pts = [r.start, ...r.via, r.end].map(shift);
+    const lt0 = edgeLabels.get(i);
+    const first = shift(r.via[0] ?? r.end);
+    geometry.edges.push({ from: e.from, to: e.to, points: pts, first, ...(lt0 && r.label ? { label: { ...shift(r.label), w: lt0.width + labelFace.size * 0.6, h: lt0.height + labelFace.size * 0.24 } } : {}) });
     const startInset = endInset(e.start, paintEnd.size, paintEnd.head);
     const endInsetPx = endInset(e.end, paintEnd.size, paintEnd.head);
     const tipStart = pts[0]!;
@@ -204,7 +219,7 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
       line[0] = { x: tipStart.x - dirStart.x * startInset, y: tipStart.y - dirStart.y * startInset };
       line[line.length - 1] = { x: tipEnd.x - dirEnd.x * endInsetPx, y: tipEnd.y - dirEnd.y * endInsetPx };
     }
-    const d = routing === 'orthogonal' ? roundedPolyline(line, st.edge.cornerRadius) : routing === 'spline' ? splinePath(line, rankDir(model.direction)) : roundedPolyline(line, 0);
+    const d = routing === 'orthogonal' ? roundedPolyline(line, st.edge.cornerRadius) : routing === 'spline' ? splinePath(line, rankDir(model.direction), r.startDir, r.endDir) : roundedPolyline(line, 0);
     dr.path(d, { stroke: ep.color, width, dash: e.line === 'dotted' || ep.dash ? [Math.max(2, width * 3), Math.max(2, width * 3)] : null, cap: 'butt', join: 'round' });
     drawEnd(dr, e.end, tipEnd, dirEnd, paintEnd);
     drawEnd(dr, e.start, tipStart, dirStart, paintEnd);
@@ -217,8 +232,11 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
       if (!text) continue;
       const reach = endReach(end, paintEnd.size) + st.font.labelSize * 0.4;
       const n = { x: -dir.y, y: dir.x };
-      const p = { x: tip.x - dir.x * reach + n.x * st.font.labelSize * 0.8, y: tip.y - dir.y * reach + n.y * st.font.labelSize * 0.8 };
       const t = setText(text, labelFace, st.node.maxWidth, ctx.measure);
+      // Clear of the line beside it: half the label's own size across it, plus a gap.
+      const gap = st.font.labelSize * 0.35;
+      const off = Math.abs(n.x) * (t.width / 2 + gap) + Math.abs(n.y) * (t.height / 2 + gap);
+      const p = { x: tip.x - dir.x * reach + n.x * off, y: tip.y - dir.y * reach + n.y * off };
       drawLines(dr, t, p.x, p.y - t.height / 2, 'middle', ep.text, labelFace);
     }
   });
@@ -229,8 +247,9 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
     const b = lay.nodes.get(n.id)!;
     const c = center(n.id);
     paintNode(dr, s, c.x - b.w / 2, c.y - b.h / 2, b.w, b.h, st, face, titleFace, labelFace);
+    geometry.nodes.push({ id: n.id, shape: n.shape, x: c.x, y: c.y, w: b.w, h: b.h });
   }
-  return { drawing: dr, width: W, height: H };
+  return { drawing: dr, width: W, height: H, geometry };
 }
 
 const neg = (p: Pt): Pt => ({ x: -p.x, y: -p.y });

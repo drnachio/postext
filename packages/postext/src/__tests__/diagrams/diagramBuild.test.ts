@@ -140,7 +140,7 @@ describe('diagram fences (#1958)', () => {
   });
 
   it('reports a source it cannot read and one under its smallest scale', () => {
-    const bad = buildDocument({ markdown: md('', 'gantt\n  title Plan') });
+    const bad = buildDocument({ markdown: md('', 'sankey-beta\n  a,b,1') });
     const w = (bad.contentWarnings ?? []).filter((x) => x.kind === 'diagram');
     expect(w.map((x) => (x as { problem: string }).problem)).toContain('typeUnsupported');
     const wide = `flowchart LR\n${Array.from({ length: 20 }, (_, i) => `  N${i}[A long step label ${i}] --> N${i + 1}[A long step label ${i + 1}]`).join('\n')}`;

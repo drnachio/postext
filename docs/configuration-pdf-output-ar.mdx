@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — تستقبل شجرة `VDTDocument` (أو مصفوفة فصول كتاب منها) وتعيد بايتات ملف PDF الخام.
 - **`PdfFontProvider`** — دالة استدعاء بتوقيع `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>` تستدعيها `renderToPdf` كلما احتاجت إلى تضمين تركيبة جديدة من العائلة والوزن والنمط. يحمل `request.codePoints` نقاط الترميز التي تنضّدها الصفحات بوجه الخط هذا، وتعيد الدالة ملفًا واحدًا أو مصفوفة ملفات تؤلّف وجه الخط معًا (راجع [خطوط الصينية واليابانية والكورية](#خطوط-الصينية-واليابانية-والكورية)).
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — تغلّف ملفًا من ملفات وجه الخط ببيانات إعلانه في الصفحة: قيمة `unicode-range` في قاعدة `@font-face` وموضعه في ترتيب الإعلان. و`PdfFontFile` هو `Uint8Array` يحمل هاتين الخاصيتين الاختياريتين (راجع [خطوط الصينية واليابانية والكورية](#خطوط-الصينية-واليابانية-والكورية)). أُضيفت منذ `postext-pdf` 1.30.
-- **`RenderToPdfOptions`** — كائن الخيارات `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, archiveSources? }`:
+- **`RenderToPdfOptions`** — كائن الخيارات `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`:
   - **`forms`**: يضبط تنسيق الأرقام في حقول النماذج (العملة وموضعها والفواصل) ووجه الخط المستعمل لعرض قيمها (`font`؛ راجع [حقول النماذج](#حقول-النماذج)).
   - **`outlines` و`accessible` و`colorSpace`**: تستمد قيمتها افتراضيًّا من `pdfGeneration` في إعدادات المستند عند تركها فارغة (راجع [إنتاج PDF (الإعدادات)](/ar/docs/configuration-fonts-colors-viewers#إنتاج-pdf-الإعدادات)).
   - **`resourceBytes` و`previewBytes`**: لتزويد المُخرِج ببايتات الصور والنسخ الأصلية للطباعة ومعايناتها (راجع [بايتات الموارد والنسخ الأصلية للطباعة](#بايتات-الموارد-والنسخ-الأصلية-للطباعة)).
@@ -507,6 +507,7 @@ PDF/A (ISO 19005) هو صيغة الأرشفة من PDF التي تطلبها م
 - `pdfua-2` مع الجزء 1 أو 2 أو 3، أو مع معيار PDF/X: يُوسم الملف وفق PDF/UA-1، لأنها إصدارات أقدم من PDF.
 - `pdfua-1` و`pdfua-2` معًا: يُبقى على PDF/UA-2.
 - `archive.attach` مع جزء لا يقبل المرفقات: لا يُرفق شيء.
+- `formulaMathML: 'associated'` أو `'structure'` دون `pdfua-2`: تحتفظ الصيغ بقيمة `/Alt` وحدها. و`'associated'` مع `pdfa-4`: تدخل MathML عناصرَ بنية.
 
 **التعارضات في المستند.** يحظر PDF/A لغة JavaScript، فتفقد حقول النماذج نصوص التنسيق والحساب البرمجية: تبقى قابلة للتعبئة، لكن قيمها لم تعد تُنسَّق ولا تُجمع. ويُبلغ المولِّد عن ذلك بالتحذير `pdfaFormScript`. ومع `archive.onConflict: 'error'` يتوقف التصدير بدلًا من ذلك، ويسمّي كل مشكلة.
 
@@ -520,6 +521,15 @@ PDF/A (ISO 19005) هو صيغة الأرشفة من PDF التي تطلبها م
 
 مع `archive.onConflict: 'error'` لا يُسطَّح شيء، بل يتوقف التصدير ويسمّي ما يحويه الملف: لونًا شفافًا جزئيًا، أو صورة بقناع ناعم، أو نمط مزج.
 
+**ملفات PDF المُدرجة.** منذ postext 1.138 يُفحص ملف PDF المُدرج شكلًا (موردًا ملفه PDF) أو أصلًا طباعيًا لملف SVG (`svg.pdfFileId`) وفق هدف PDF/A قبل أن تدخل صفحته الأولى. تدخل الصفحة كائن XObject من نوع نموذج ومعها كل ما تبلغه مواردها، فيبحث فيها الكاتب عن:
+- خطوط مستعملة دون برنامج الخط؛
+- طلاء DeviceRGB تحت نية إخراج CMYK، أو DeviceCMYK تحت نية sRGB؛
+- في الجزء 1: الشفافية والمحتوى الاختياري وصور JPEG 2000؛
+- ضغط LZW ودوال النقل وأنماط الشبكة وOPI والصور المُستكمَلة وPostScript؛
+- التشفير.
+
+ما يمكن تصحيحه في مكانه يُصحَّح. يأخذ DeviceRGB فضاء ألوان `DefaultRGB` (sRGB) فيُقرأ sRGB تحت نية CMYK. وتُعاد كتابة تدفقات LZW بضغط Flate، وتُزال ضوابط الجهاز، وتُسطَّح شفافية الجزء 1 مع بقية الصفحة. أما الصورة التي لا يمكن تصحيحها (خطوط غير مضمّنة، أو لون بلا ملف تعريف يسمّيه، أو ملف مشفّر) فتُرسم بطريقة أخرى. يُفسح الأصل الطباعي مكانه لملف SVG الخاص به. ويُحوَّل شكل PDF إلى صورة نقطية بدقة 600 ppi، وهي دقة البديل النقطي لملفات SVG، عبر `RenderToPdfOptions.rasterizePdf` الذي يجيب عنه Sandbox بمكتبة pdf.js. ليس لدى postext-pdf محوّل نقطي خاص به لملفات PDF، ولا يوفّر CLI واحدًا بعد: من دونه تُستعمل معاينة الشكل، أو تدخل الصفحة كما هي ويقول التحذير إن الملف غير مطابق. تبقى التعليقات التوضيحية والإجراءات وJavaScript الخاصة بالصفحة المُدرجة خارج الملف كعادتها. يسرد التحذير `pdfaPlacedPdf` كل صورة بمعرّف موردها، مع ما احتوته وما فُعل بها (في لوحة الفحوص في Sandbox: **عُدِّلت صفحات PDF المُدرجة**). ومع `archive.onConflict: 'error'` يتوقف التصدير عند أول صورة من هذا النوع ويسمّيها.
+
 **PDF/UA-2.** منذ postext 1.138 يكتب `pdfua-2` صيغة PDF/UA الخاصة بـ PDF 2.0 (ISO 14289-2)، وحدها أو بجانب `pdfa-4` أو `pdfa-4f`:
 
 ```json
@@ -530,12 +540,25 @@ PDF/A (ISO 19005) هو صيغة الأرشفة من PDF التي تطلبها م
 - يسمّي كل عنصر فضاء أسمائه: فضاء PDF 2.0، أو فضاء PDF 1.7 للأنواع التي أسقطها PDF 2.0 (`BlockQuote` و`Code` و`BibEntry` و`TOC` و`TOCI` و`Reference`)، ويقبلها PDF/UA-2 كما هي. ويسرد جذر الشجرة الفضاءين ومعهما فضاء أسماء MathML.
 - أول عنوان يطابق `title` في البيانات الوصفية يصير عنصر `Title`.
 - الحاشية السفلية `FENote` بنوعها `NoteType` (`Footnote`، أو `Endnote` مع `footnotes.placement: 'chapterEnd'`)، ورقمها هو `Lbl` الخاص بها. وتشير الحاشية وكل علامة تحيل إليها إحداهما إلى الأخرى عبر `/Ref`.
-- يحمل كل `Formula` شيفرة MathML الخاصة به ملفًّا مرتبطًا (`application/mathml+xml`، بعلاقة `Supplement`). لا يقبل PDF/A-4 ملفًّا مضمَّنًا ليس هو نفسه PDF/A، لذا تحتفظ الصيغ في ملف `pdfa-4` بـ `/Alt` وحده، ويحمل `pdfa-4f` شيفرة MathML.
+- يحتفظ كل `Formula` بقيمة `/Alt` ويحمل MathML الخاصة به كما يحدد `formulaMathML` (انظر أدناه).
 - تقود الروابط والإشارات المرجعية والوجهات المسمّاة إلى العنصر الذي تشير إليه (وجهة بنيوية، `/SD`)، ويسمّي كل مدخل في جدول المحتويات هدفه عبر `/Ref`.
 - لا تعلن القائمة ذات التسميات أبدًا `ListNumbering /None`: المسرد قائمة `Description`، وقائمة المهام `Unordered`.
 - تحمل أداة كل حقل نموذج `/Contents`.
 
 أما الملف المطلوب بـ `pdfua-1` فيُكتب كما كان.
+
+**MathML للصيغ.** منذ postext 1.138، يحدد `pdfGeneration.formulaMathML` أين يضع ملف PDF/UA-2 لغة MathML لكل صيغة، فتتنقل فيها قارئات الشاشة حدًّا حدًّا. تبقى `/Alt` في كل الأوضاع:
+
+```json
+"pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
+```
+
+- `auto` (الافتراضي): ملف مقترن، ولا شيء في ملف `pdfa-4`.
+- `associated`: ملف مقترن بالعنصر `Formula` (`application/mathml+xml`، والعلاقة `Supplement`). لا يقبل PDF/A-4 ملفًا مضمَّنًا ليس هو نفسه PDF/A، لذا تدخل MathML مع `pdfa-4` عناصرَ بنية. وفي ملف `pdfa-4f` تُدرج ملفات الصيغ أيضًا في `EmbeddedFiles` الذي يشترطه الجزء 4f.
+- `structure`: عناصر بنية MathML تحت `Formula`، في فضاء أسماء MathML (`math` و`mrow` و`mfrac` و`msup` و`mi` و`mo` و`mn`…)، كما يصفها ISO 32005. تبقى الصيغة المرسومة محتوى `Formula`؛ ويحمل كل رمز (`mi` و`mo` و`mn` و`mtext`) نصه في `/ActualText`، وتوضع سمات مثل `display` و`mathvariant` في قاموس سمات مالكه فضاء الأسماء (`/O /NSO`). يُترك تعليق TeX لأن `/Alt` يحمله. وهذا الوضع وحده يضع MathML في ملف `pdfa-4`.
+- `none`: قيمة `/Alt` وحدها.
+
+PDF/UA-1 هو PDF 1.7، وليس في شجرة بنيته فضاء أسماء MathML، فلا يحمل ملف PDF/UA-1 أو ملف غير موسوم أي MathML: يثير فيه `associated` أو `structure` تحذير `pdfConformanceConflict` وتحتفظ الصيغ بقيمة `/Alt`. ويحتاج ملف `pdfa-4f` إلى ملف مضمَّن واحد على الأقل، فأرفق شيئًا عبر `archive.attach` مع `structure` أو `none`. تجتاز كل الأوضاع ملف PDF/UA-2 الشخصي في veraPDF، وحده ومع PDF/A-4 و4f. وتقبل واجهة سطر الأوامر `--formula-mathml`، ويعرض Sandbox هذا الخيار تحت PDF/UA-2.
 
 **المرفقات (PDF/A-3 وPDF/A-4f).** تسرد `archive.attach` ما تحمله نسخة الأرشيف، ليمكن إعادة بنائها أو الإفادة من بياناتها:
 - `source`: نص الفصول بصيغة Markdown، مرفقًا بالعلاقة `Source`.

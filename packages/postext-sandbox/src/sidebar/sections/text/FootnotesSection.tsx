@@ -2,7 +2,7 @@
 
 import { memo } from 'react';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
-import { resolveFootnotesConfig, DEFAULT_CJK_CONFIG, DEFAULT_FOOTNOTES_CONFIG, dimensionsEqual, isCjkLanguage } from 'postext';
+import { resolveFootnotesConfig, resolveCjkConfig, DEFAULT_FOOTNOTES_CONFIG, dimensionsEqual, isCjkLanguage } from 'postext';
 import type { ColorValue, DimensionUnit, FootnotesConfig } from 'postext';
 import {
   CollapsibleSection,
@@ -41,7 +41,9 @@ export const FootnotesSection = memo(function FootnotesSection() {
   // Chinese, Japanese or Korean document, or when the notes set it, as for
   // a paragraph style; unset, the notes follow the document's rule.
   const cjkDocument = useSandboxSelector((s) => isCjkLanguage(s.config.locale ?? s.config.bodyText?.hyphenation?.locale ?? defaultDocumentLocale(s.locale)));
-  const documentWordBreak = useSandboxSelector((s) => s.config.cjk?.wordBreak ?? DEFAULT_CJK_CONFIG.wordBreak);
+  // As the document resolves it: Auto is keep-all in a Korean document
+  // (#2013), normal elsewhere.
+  const documentWordBreak = useSandboxSelector((s) => resolveCjkConfig(s.config.cjk, s.config.locale ?? s.config.bodyText?.hyphenation?.locale ?? defaultDocumentLocale(s.locale)).wordBreak ?? 'normal');
   const fn = resolveFootnotesConfig(raw, locale, writingMode);
   // What the unset fields come to in this document: a Japanese one sets its
   // notes after JLReq (endnotes with （1） markers in a vertical book), and

@@ -320,6 +320,22 @@ describe('the books', () => {
     expect((await call('sandbox_export', { format: 'jats', bits: { version: '2.2' } })).error).toMatch(/"bits" goes with format "bits"/);
   });
 
+  it('write a project in braille, as a BRF or a PEF (#1977)', async () => {
+    const asked: unknown[][] = [];
+    const { call } = harness({ projects: [project({ id: 'p2', name: 'Bare' })], activeProjectId: 'p2' }, {
+      projectActions: {
+        compile: async (id: string, format: string, opts: Record<string, unknown>) => {
+          asked.push([id, format, opts]);
+          return { bytes: new Uint8Array([44]), fileName: `bare.${format}`, mime: 'text/plain;charset=us-ascii', pages: 3, locale: 'en', warnings: [] };
+        },
+      } as unknown as ProjectActions,
+    });
+    const brf = await call('sandbox_export', { format: 'brf', deliver: 'data' });
+    expect(brf).toMatchObject({ ok: true, format: 'brf', file: 'bare.brf', pages: 3, book: { kind: 'project', id: 'p2' }, base64: 'LA==' });
+    await call('sandbox_export', { format: 'pef', deliver: 'data' });
+    expect(asked.map((a) => a[1])).toEqual(['brf', 'pef']);
+  });
+
   it('say which languages a .postext file carries, without importing it', async () => {
     let imported = 0;
     const { call } = harness({}, { projectActions: { importBundleBytes: async () => { imported++; return 'new'; } } as unknown as ProjectActions });

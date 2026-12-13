@@ -514,6 +514,43 @@ No Sandbox, esses ajustes ficam em **Exportação › EPUB**, e o botão de bala
 
 O [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) é o validador de referência do mercado usado pelas lojas de e-books para auditar envios. Com ele instalado (`brew install epubcheck` ou via pacote Java), execute `epubcheck book.epub` para listar erros, avisos e notas de uso; as notas informativas emitidas pela saída do Postext (`CSS-028`, `OBS-001`, `HTM_062`) são inofensivas. No repositório do Postext, `pnpm --filter postext-epub epubcheck` valida os livros de exemplo da suíte de testes, `node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both` compila um arquivo `.postext` ou pasta de predefinição e verifica as duas apresentações, e `pnpm --filter postext-epub validate` percorre toda a matriz de livros (o guia, predefinições de vitrine, títulos em chinês, em árabe e das Receitas), passando sem erros nem avisos.
 
+## Edições em braille (`postext/braille`)
+
+Desde o postext 1.133, `renderToBrf` escreve em braille o texto e as fórmulas de um livro: lê os capítulos do seu Markdown, compõe-nos em páginas braille de um número fixo de celas e linhas e devolve um arquivo BRF (braille ASCII norte-americano, o formato que as impressoras braille e os blocos de notas braille leem) junto com as páginas em celas braille Unicode. `brailleToPef` escreve as mesmas páginas em PEF, o XML para braille do Consórcio DAISY.
+
+```ts
+import { renderToBrf, brailleToPef } from "postext/braille";
+
+const result = await renderToBrf({ chapters, config, resources });
+result.brf;       // the BRF file: CR LF line ends, a form feed after each page
+result.pages;     // each page's lines as Unicode braille cells
+result.warnings;  // characters left out, formulas written as TeX…
+const pef = brailleToPef(result);
+```
+
+As configurações de `braille` dizem como a edição é escrita:
+
+```jsonc
+"braille": {
+  "code": "auto",       // auto (the book's language), ueb, es, fr
+  "grade": 1,           // 1 uncontracted, 2 contracted (UEB only)
+  "cellsPerLine": 40,   // 10–100
+  "linesPerPage": 25,   // 5–100, the page number's line included
+  "mathCode": "nemeth"  // nemeth or latex (default: nemeth for UEB, latex for es and fr)
+}
+```
+
+- **`code`** escolhe o código literário: o braille inglês unificado (UEB), o código espanhol da ONCE ou o código francês unificado de 2008. Com `auto`, os livros em espanhol e em francês usam o próprio código e todos os outros idiomas o UEB, que escreve as letras acentuadas com os seus sinais de acento. Os caracteres que nenhuma tabela escreve (chinês, japonês, árabe, cirílico) são omitidos com um aviso `untranslated`.
+- **`grade`** 2 escreve as contrações de palavra inteira do UEB nas palavras isoladas: os sinais alfabéticos de palavra, *child*, *shall*, *this*, *which*, *out*, *still*, e *and*, *for*, *of*, *the*, *with*. Não escreve os sinais de grupo dentro das palavras, os sinais inferiores de palavra nem as formas abreviadas, de modo que uma edição contraída para leitores ainda precisa da revisão de um transcritor. Os códigos espanhol e francês são escritos em grau 1.
+- **`mathCode`** `nemeth` escreve cada fórmula no código Nemeth pela modalidade braille do motor de fala (a que `mathBraille` usa), posta no texto UEB entre os indicadores de mudança para Nemeth; `latex` escreve o TeX da fórmula no código do texto. Uma fórmula que o motor não consegue escrever é escrita como o seu TeX, com um aviso `mathFallback`. O código Euro de `mathBraille` usa celas de oito pontos, que um arquivo BRF de seis pontos não comporta.
+- **`cellsPerLine`** e **`linesPerPage`** dão a página braille. A última linha de cada página leva à direita o número da página braille.
+
+As páginas seguem os formatos braille da BANA para as estruturas básicas: uma folha de rosto com o `title` e o `author` do frontmatter, cada capítulo em página nova, os títulos de nível 1 centralizados, os de nível 2 na cela 5 e os demais na cela 7, os parágrafos 3-1, as listas 1-3 com uma linha em branco antes e depois, as fórmulas destacadas 5-7, os quadros entre linhas de quadro, as tabelas em formato de lista, as imagens como notas do transcritor com legenda e descrição, e as notas de rodapé no fim do seu capítulo. Os números de página impressa não são escritos: a edição é composta a partir do Markdown, não das páginas diagramadas.
+
+### Pela linha de comando e no Sandbox
+
+`postext brf livro/ -o livro.brf` escreve o arquivo BRF, e `-o livro.pef` (ou `--format pef`) o PEF; `--code`, `--grade`, `--cells`, `--lines` e `--math-code` mudam as configurações do livro nessa execução. `postext build` aceita `--brf ARQUIVO` com as mesmas opções como `--braille-code`, `--braille-grade`, `--braille-cells`, `--braille-lines` e `--braille-math`. No Sandbox as configurações ficam em **Exportação › Braille**, e a linha de um livro no painel Livros oferece **Baixar em braille (BRF)** e **Baixar em braille (PEF)**. A diagramação não lê `braille`, então mudá-lo nunca diagrama o livro de novo.
+
 ## Pacotes SCORM (`postext-scorm`)
 
 O `postext-scorm` empacota um livro — ou apenas os capítulos e seções que você escolher — em um arquivo zip SCORM pronto para ser importado em plataformas de ensino (LMS) como Moodle, Canvas, Blackboard ou SCORM Cloud. Ele reaproveita a saída HTML5 do gerador de EPUB (páginas fixas ou texto refluível), envolve cada módulo acompanhado em um player leve e envia diretamente ao LMS as notas dos exercícios, a conclusão e a aprovação ou reprovação. É o gerador por trás da aba **SCORM** do Sandbox.

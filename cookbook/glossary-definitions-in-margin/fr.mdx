@@ -1,0 +1,66 @@
+---
+title: "Définitions des mots clés dans la marge d’un manuel"
+summary: "Une unité de manuel qui définit ses mots clés dans la marge extérieure, à la hauteur de la ligne de leur premier emploi, depuis un bloc :::terms."
+plain: "Deux pages d’un manuel de sciences du lycée. La première fois qu’un mot clé apparaît, il est imprimé en couleur, et sa définition figure dans la large marge, à côté de cette ligne."
+description: "glossary.margin place chaque description de :::terms près du premier emploi du terme, sur la même page, dans son propre style de paragraphe."
+question: "Comment imprimer la définition d’un mot clé dans la marge, à côté de son premier emploi ?"
+aliases: ["glossaire en marge", "mots clés", "définitions marginales", "marge du manuel", "premier emploi", "notes marginales"]
+---
+
+## Ce que vous allez composer
+
+La double page d’ouverture d’une unité sur le cycle des roches dans un manuel de sciences de la Terre du lycée, au format 200 × 260 mm, composée en Literata avec Fira Sans pour les titres et les notes. La marge extérieure mesure 58 mm. Chaque mot clé est imprimé en italique bleu ardoise la première fois que le texte l’emploie, et sa définition se tient dans la marge à côté de cette ligne : onze termes sur deux pages, sans aucune note placée à la main. Un bandeau sable porte le numéro de l’unité sur l’ouverture, et un filet fin le long de la marge sépare les notes du texte.
+
+## Préparation
+
+### 1 · Écrire chaque terme et sa définition une seule fois
+
+Les définitions sont du contenu : elles vont dans le Markdown, dans un bloc `:::terms` dont les clés sont les id. La `description` est le texte que la marge imprime ; `plural` donne la forme qu’utilise `:glspl`.
+
+```md
+:::terms
+weathering:
+  term: weathering
+  description: The breaking down of rock at or near the surface by water, ice, air, heat and living things, without moving it.
+:::
+
+This slow breaking down in place is called :gls{weathering}.
+```
+
+### 2 · Activer les notes en marge
+
+<Excerpt region="answer" />
+
+`use: 'first'` place une note à côté du premier emploi dans tout le livre ; les emplois suivants impriment le terme seul. `side: 'outer'` suit la page : les notes sont à gauche de la page 42 et à droite de la page 43. `firstUse.italic` marque dans le texte l’emploi qui définit, et l’`italicColor` du texte courant lui donne le bleu ardoise des vedettes.
+
+### 3 · Donner aux notes un style de paragraphe
+
+<Excerpt region="gloss" />
+
+Les notes prennent un style de paragraphe du livre, pas un encadré : Fira Sans en 7,5 pt sur un interligne de 10 pt, en drapeau, la vedette en gras bleu ardoise grâce à `boldColor`. La césure est désactivée, car la colonne ne mesure que 44 mm.
+
+### 4 · Laisser la marge aux notes
+
+<Excerpt region="running-heads" />
+
+La marge accueille une note de quatre lignes sur 44 mm, et les folios et le titre courant restent au-dessus du bloc de texte, pas au-dessus des notes. Le filet est un élément du titre courant tracé à 3 mm du texte ; un encadré serait dessiné par-dessus les notes, si bien que le seul aplat de ces pages est le bandeau de l’ouverture.
+
+## Variantes
+
+### Définir de nouveau dans chaque chapitre
+
+Un livre dont les chapitres se lisent séparément répète chaque définition au premier emploi de chaque chapitre.
+
+```diff
+-    use: 'first', // only the first use in the book; later uses stay plain
++    use: 'firstPerChapter',
+```
+
+### Les notes dans une colonne latérale de flottants
+
+Une mise en page avec une colonne latérale réservée aux flottants (`layout.sideColumnRole: 'floats'`) place les notes dans cette colonne, à côté de ses figures, quel que soit `side`. <RecipeLink slug="annotated-classic-glosses">Gloses dans la marge d’un classique</RecipeLink> compose ses gloses comme encadrés latéraux dans une telle colonne, une à une dans le texte.
+
+## Erreurs fréquentes
+
+- Un encadré du titre courant ou du pied de page tracé sur la marge recouvre les notes : le titre courant est peint après elles. Colorez la marge avec un filet ou avec un bandeau qui s’arrête au-dessus de la première note.
+- Deux emplois sur des lignes proches empilent leurs notes vers le bas ; un groupe de termes nouveaux près du pied de page peut renvoyer le dernier en note de bas de page. Espacez les premiers emplois dans le texte.

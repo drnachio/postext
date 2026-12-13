@@ -5,6 +5,7 @@ import type { ContentWarning, VDTBlock, VDTDocument } from '../../vdt.js';
 import type { DiagramProblem } from '../../vdt/contentWarnings/layout.js';
 import { dimensionToPx } from '../../units.js';
 import { diagramsOf } from '../../defaults/resources/diagrams.js';
+import { DIAGRAM_FORMAT_NAMES } from '../../diagrams/parse.js';
 
 const round = (v: number, k = 100) => Math.round(v * k) / k;
 
@@ -29,7 +30,8 @@ export function diagramWarnings(
       if (!rb || !d || seen.has(rb.resource.id)) continue;
       seen.add(rb.resource.id);
       const range = block.contentIndex !== undefined ? sourceRangeOf?.(block.contentIndex) : undefined;
-      const at = { pageIndex, ...(range ? { sourceStart: range.start, sourceEnd: range.end } : {}) };
+      const format = rb.resource.diagram?.format;
+      const at = { pageIndex, ...(format && format !== 'mermaid' ? { format } : {}), ...(range ? { sourceStart: range.start, sourceEnd: range.end } : {}) };
       const push = (problem: DiagramProblem, extra: Partial<Extract<ContentWarning, { kind: 'diagram' }>> = {}) =>
         out.push({ kind: 'diagram', resourceId: rb.resource.id, problem, ...extra, ...at });
       for (const w of d.warnings) {
@@ -47,13 +49,14 @@ export function diagramWarnings(
 /** The message of a `diagram` warning (#1958). */
 export function diagramWarningText(w: Extract<ContentWarning, { kind: 'diagram' }>): string {
   const what = `The diagram "${w.resourceId}"`;
+  const lang = w.format ? DIAGRAM_FORMAT_NAMES[w.format] : 'Mermaid';
   switch (w.problem) {
     case 'syntaxError':
       return w.line !== undefined
-        ? `${what}: line ${w.line} could not be read${w.text ? ` ("${w.text}")` : ''} and was left out — check its Mermaid syntax`
-        : `${what} could not be read as a diagram and prints as an empty box — check its Mermaid syntax, or mark the fence {listing} to print it as code`;
+        ? `${what}: line ${w.line} could not be read${w.text ? ` ("${w.text}")` : ''} and was left out — check its ${lang} syntax${w.format ? ', or the subset of it Postext reads' : ''}`
+        : `${what} could not be read as a diagram and prints as an empty box — check its ${lang} syntax, or mark the fence {listing} to print it as code`;
     case 'typeUnsupported':
-      return `${what} is a Mermaid ${w.name ?? ''} diagram, which Postext does not draw yet — it prints as an empty box; mark the fence {listing} to print it as code`;
+      return `${what} is a ${lang} ${w.name ?? ''} diagram, which Postext does not draw yet — it prints as an empty box; mark the fence {listing} to print it as code`;
     case 'styleIgnored':
       return `${what} sets its own colours (${w.name ?? 'style'}), left out under diagrams.sourceStyles 'classes' — give the class a look in diagrams.classes, or set diagrams.sourceStyles: 'honour'`;
     case 'unknownClass':

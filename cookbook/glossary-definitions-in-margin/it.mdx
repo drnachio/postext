@@ -1,0 +1,66 @@
+---
+title: "Definizioni dei termini chiave nel margine di un manuale"
+summary: "Un'unità di manuale scolastico con i termini chiave definiti nel margine esterno, all'altezza della riga del primo uso, dalle voci di un blocco :::terms."
+plain: "Due pagine di un libro di scienze per le superiori. La prima volta che compare una parola chiave è stampata a colori, e il suo significato sta nel margine largo, accanto a quella riga."
+description: "glossary.margin mette ogni description di :::terms accanto al primo uso del termine, sulla stessa pagina, con uno stile di paragrafo proprio e nota di riserva."
+question: "Come stampo la definizione di un termine chiave a margine, accanto al suo primo uso?"
+aliases: ["glossario a margine", "termini chiave", "definizioni marginali", "margine del manuale", "primo uso", "note a margine"]
+---
+
+## Che cosa comporrai
+
+La doppia pagina d'apertura di un'unità sul ciclo delle rocce in un manuale di scienze della Terra per le superiori, 200 × 260 mm, composta in Literata con Fira Sans per i titoli e le note. Il margine esterno misura 58 mm. Ogni termine chiave è stampato in corsivo blu ardesia la prima volta che il testo lo usa, e la sua definizione sta nel margine accanto a quella riga: undici termini su due pagine, senza nessuna nota messa a mano. Una fascia color sabbia porta il numero dell'unità sull'apertura, e un filetto sottile lungo il margine separa le note dal testo.
+
+## Preparazione
+
+### 1 · Scrivi ogni termine e la sua definizione una volta
+
+Le definizioni sono contenuto, quindi stanno nel Markdown, in un blocco `:::terms` con l'id come chiave. La `description` è il testo che il margine stampa; `plural` dà la forma che usa `:glspl`.
+
+```md
+:::terms
+weathering:
+  term: weathering
+  description: The breaking down of rock at or near the surface by water, ice, air, heat and living things, without moving it.
+:::
+
+This slow breaking down in place is called :gls{weathering}.
+```
+
+### 2 · Attiva le note a margine
+
+<Excerpt region="answer" />
+
+`use: 'first'` mette una nota accanto al primo uso in tutto il libro; gli usi successivi stampano il termine e basta. `side: 'outer'` segue la pagina, quindi le note stanno a sinistra di pagina 42 e a destra di pagina 43. `firstUse.italic` segna nel testo l'uso che definisce, e l'`italicColor` del testo corrente gli dà il blu ardesia dei lemmi.
+
+### 3 · Dai alle note uno stile di paragrafo
+
+<Excerpt region="gloss" />
+
+Le note prendono uno stile di paragrafo del libro, non un riquadro: Fira Sans da 7,5 pt su interlinea di 10 pt, a bandiera, con il lemma in grassetto blu ardesia grazie a `boldColor`. La sillabazione è spenta perché la colonna è larga solo 44 mm.
+
+### 4 · Lascia il margine alle note
+
+<Excerpt region="running-heads" />
+
+Il margine contiene una nota di quattro righe in 44 mm, e i folii e la testatina stanno sopra la gabbia del testo, non sopra le note. Il filetto è un elemento della testatina tracciato a 3 mm dal testo; un riquadro verrebbe disegnato sopra le note, perciò l'unico fondo colorato di queste pagine è la fascia dell'apertura.
+
+## Varianti
+
+### Definire di nuovo in ogni capitolo
+
+Un libro i cui capitoli si leggono da soli ripete ogni definizione al primo uso di ogni capitolo.
+
+```diff
+-    use: 'first', // only the first use in the book; later uses stay plain
++    use: 'firstPerChapter',
+```
+
+### Note in una colonna laterale per i flottanti
+
+Un'impaginazione con una colonna laterale riservata ai flottanti (`layout.sideColumnRole: 'floats'`) mette le note in quella colonna, accanto alle sue figure, qualunque cosa dica `side`. <RecipeLink slug="annotated-classic-glosses">Glosse nel margine di un classico</RecipeLink> compone le sue glosse come riquadri laterali in una colonna così, una per una nel testo.
+
+## Errori frequenti
+
+- Un riquadro della testatina o del piede disegnato sul margine copre le note: la testatina si dipinge dopo di loro. Colora il margine con un filetto o con una fascia che finisca sopra la prima nota.
+- Due usi su righe vicine impilano le note verso il basso; un gruppo di termini nuovi vicino al piede della pagina può spingere l'ultimo in una nota a piè di pagina. Distribuisci i primi usi nel testo.

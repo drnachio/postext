@@ -1,0 +1,58 @@
+---
+title: "Un essai coréen qui ne coupe qu’entre les mots"
+summary: "Un essai coréen sur une page 신국판, balisé ko pour que ses lignes se coupent aux espaces entre eojeol et jamais à l’intérieur, justifié dans ses espaces."
+plain: "Trois pages d’un essai en coréen. Le coréen met des espaces entre ses mots, et ici chaque ligne finit sur l’un de ces espaces : aucun mot n’est coupé entre deux lignes."
+description: "locale 'ko' compose le coréen mot à mot : keep-all coupe aux espaces entre eojeol, signes fermants de KS X 1026-1, ponctuation pleine chasse et Noto Serif KR."
+question: "Comment composer un texte coréen dont les lignes ne se coupent qu’entre les mots ?"
+aliases: ["coréen", "hangeul", "keep-all", "coupure des mots", "eojeol", "한국어", "띄어쓰기"]
+---
+
+## Ce que vous allez composer
+
+Trois pages d’un essai coréen sur l’histoire de l’espace entre les mots, tiré d’un livre sur le hangeul et la composition. La page est un 신국판 de 152 × 225 mm, le format de la plupart des livres coréens en librairie, avec 30 lignes de Noto Serif KR en 10 pt sur un interligne de 17 pt et des titres en Noto Sans KR. Le coréen s’écrit avec une espace après chaque eojeol, un mot avec ses particules, et sur ces pages chaque ligne finit sur l’une de ces espaces : aucun eojeol n’est divisé, et les lignes justifiées répartissent le reste dans leurs espaces. L’essai est en coréen dans les deux éditions ; l’interface suit la langue de la page.
+
+## Préparation
+
+### 1 · Baliser le document en coréen
+
+<Excerpt region="answer" />
+
+`locale: 'ko'` suffit à un document coréen : les réglages `cjk` laissés à `'auto'` prennent les valeurs coréennes écrites ici. `wordBreak` devient `'keep-all'`, si bien qu’un paragraphe en hangeul se coupe à ses espaces avec Knuth–Plass, comme une page européenne (comparez avec <RecipeLink slug="polish-novel-chapter">Une nouvelle polonaise composée selon les règles polonaises</RecipeLink>), et `헌법(憲法)은` reste entier. `lineBreak: 'basic'` empêche un point, une virgule ou un guillemet fermant d’ouvrir une ligne, et les signes gardent leur chasse.
+
+### 2 · Justifier dans les espaces entre les mots
+
+<Excerpt region="body" />
+
+Les syllabes du hangeul sont carrées et gardent leur approche ; une ligne justifiée élargit ou resserre ses espaces entre les mots. Un eojeol long peut laisser une ligne que ses espaces ne suffisent pas à remplir : `maxJustifyTracking` lui permet de prendre jusqu’à 0,03 em entre les syllabes avant d’être composée en drapeau.
+
+### 3 · Donner à la page des lignes entières
+
+<Excerpt region="page" />
+
+La marge de pied est ce qui reste du format après 30 lignes de 17 pt : le bloc de texte contient des lignes entières, et les intertitres, une ligne de blanc et une de texte, gardent toutes les pages sur la même grille.
+
+### 4 · Charger chaque police coréenne avec les syllabes qu’elle compose
+
+<Excerpt region="fonts" />
+
+Fontsource découpe Noto Serif KR et Noto Sans KR en une centaine de fichiers par graisse. `loadCjkFonts` télécharge les fichiers dont ont besoin les syllabes de l’essai, le titre en gras et les intertitres en sans chacun avec son propre texte, et `cjkPdfProvider` incorpore ces mêmes fichiers au PDF.
+
+## Variantes
+
+### Couper aussi entre les syllabes
+
+Une colonne étroite, une légende ou une cellule de tableau peuvent couper à l’intérieur d’un eojeol, comme le font les journaux. `'normal'` laisse une ligne finir entre deux syllabes quelconques, les règles de `lineBreak` s’appliquant toujours.
+
+```diff
+-    wordBreak: 'keep-all', // 'auto' in 'ko': lines break at spaces, never inside an eojeol;
++    wordBreak: 'normal',
+```
+
+### Le même essai composé comme du chinois
+
+Le chinois et le japonais coupent entre les caractères et justifient en les espaçant ; <RecipeLink slug="chinese-novel-horizontal">Une page de roman chinois sur une grille de 28 × 28</RecipeLink> compose ainsi sa page sur une grille de caractères.
+
+## Erreurs fréquentes
+
+- Sans `locale: 'ko'`, l’essai est balisé en anglais ou en espagnol selon l’édition : ses lignes se coupent entre les syllabes et ses mots latins prennent des césures.
+- Un eojeol plus large que la justification est quand même divisé, là où les règles de coupure le permettent : une longue adresse web dans une colonne étroite se coupe à l’intérieur.

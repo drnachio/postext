@@ -46,9 +46,14 @@ export function roundedPolyline(pts: readonly Pt[], r: number): string {
 
 /** A smooth curve through `pts`, leaving the first and entering the last
  *  along `dir` (the direction of the ranks): each leg is a cubic whose
- *  handles run along the ranks, as Mermaid's own curves do. */
-export function splinePath(pts: readonly Pt[], dir: Pt): string {
+ *  handles run along the ranks, as Mermaid's own curves do. An edge that
+ *  leaves or enters across the ranks (a decision's side corner, #1970)
+ *  gives that direction as `startDir` or `endDir`. */
+export function splinePath(pts: readonly Pt[], dir: Pt, startDir?: Pt, endDir?: Pt): string {
   if (pts.length === 0) return '';
+  const acrossOf = (d: Pt | undefined) => (d && Math.abs(d.x * dir.x + d.y * dir.y) < 0.5 ? d : undefined);
+  const sd = acrossOf(startDir);
+  const ed = acrossOf(endDir);
   let d = `M${f(pts[0]!.x)} ${f(pts[0]!.y)}`;
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i]!;
@@ -56,8 +61,9 @@ export function splinePath(pts: readonly Pt[], dir: Pt): string {
     const along = Math.abs((b.x - a.x) * dir.x + (b.y - a.y) * dir.y);
     const k = Math.max(along / 2, 2);
     const s = (b.x - a.x) * dir.x + (b.y - a.y) * dir.y >= 0 ? 1 : -1;
-    const c1 = add(a, mul(dir, k * s));
-    const c2 = sub(b, mul(dir, k * s));
+    const reach = (h: Pt) => Math.max(Math.abs((b.x - a.x) * h.x + (b.y - a.y) * h.y) * 0.6, 2);
+    const c1 = i === 0 && sd ? add(a, mul(sd, reach(sd))) : add(a, mul(dir, k * s));
+    const c2 = i + 2 === pts.length && ed ? sub(b, mul(ed, reach(ed))) : sub(b, mul(dir, k * s));
     d += `C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(b.x)} ${f(b.y)}`;
   }
   return d;

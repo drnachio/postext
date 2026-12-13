@@ -9,12 +9,9 @@ import {
   defaultCjkBookTitleMark,
   defaultCjkEmphasisMark,
   defaultCjkWarichuBrackets,
-  defaultCjkCompression,
   defaultCjkEmphasis,
   defaultCjkHangingPunctuation,
-  defaultCjkLineBreak,
   defaultCjkParagraphStartBracket,
-  defaultCjkPunctuationWidth,
   defaultCjkRubyAlign,
   defaultCjkRubyOverhang,
   defaultCjkSpaceAfterQuestion,
@@ -22,6 +19,7 @@ import {
   dimensionsEqual,
   isCjkLanguage,
   resolveBodyTextConfig,
+  resolveCjkConfig,
 } from 'postext';
 import type { CjkBracketPair, CjkConfig, CjkEmphasisMarkConfig, CjkGridConfig, CjkKuntenConfig, CjkRubyConfig, CjkWarichuConfig } from 'postext';
 import { CollapsibleSection, ColorPicker, DimensionInput, FieldGroup, FontPicker, NumberInput, SelectInput, TextInput, ToggleSwitch } from '../../../controls/index.js';
@@ -131,9 +129,8 @@ export const CjkSection = memo(function CjkSection() {
   const uprightDigits = raw?.uprightDigits ?? DEFAULT_CJK_CONFIG.uprightDigits;
   const autoRegion = cjkRegionOf(locale) ?? 'mainland';
   const resolvedRegion = region === 'auto' ? autoRegion : region;
-  const autoLineBreak = defaultCjkLineBreak(resolvedRegion);
-  const autoWidth = defaultCjkPunctuationWidth(resolvedRegion);
-  const autoCompression = defaultCjkCompression(resolvedRegion);
+  // Auto values: the region's, or Korean conventions in a Korean document that names none (#2013).
+  const { lineBreak: autoLineBreak, punctuationWidth: autoWidth, compressAdjacent: autoCompression, wordBreak: autoWordBreak = 'normal' } = resolveCjkConfig({ region }, locale);
   const hangingNames = { none: labels.cjkHangingNone, allow: labels.cjkHangingAllow, force: labels.cjkHangingForce };
   const autoHanging = defaultCjkHangingPunctuation(resolvedRegion);
   const autoSpaceAfterQuestion = defaultCjkSpaceAfterQuestion(resolvedRegion);
@@ -260,6 +257,7 @@ export const CjkSection = memo(function CjkSection() {
               label={labels.cjkWordBreak}
               value={wordBreak}
               options={[
+                { value: 'auto', label: auto(autoWordBreak === 'keep-all' ? labels.cjkWordBreakKeepAll : labels.cjkWordBreakNormal) },
                 { value: 'normal', label: labels.cjkWordBreakNormal },
                 { value: 'keep-all', label: labels.cjkWordBreakKeepAll },
               ]}

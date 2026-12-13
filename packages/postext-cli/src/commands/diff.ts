@@ -16,6 +16,7 @@ import { writeOut } from '../io';
 import { pageDigests } from '../layoutDigest';
 import { bookPages, encode, paintOptions, paintPage, type BookPage } from '../outputs/images';
 import { diffMarkdown, diffPages, type PageChange, type PageDiff } from '../ci/pageDiff';
+import { postReviewNote, REVIEW_HOSTS, type ReviewHost } from '../ci/reviewNote';
 import { openAndLayOut, type Session } from '../session';
 import type { Layout } from '../layout';
 
@@ -111,6 +112,29 @@ function report(ctx: CommandContext, result: PageDiff, prefix: string): void {
   }
 }
 
+/** `--comment <host>` (#2000): the summary as one note on the merge or
+ *  pull request the CI job runs for, edited in place by later runs. A
+ *  note that cannot be sent is a warning: the diff itself stands. */
+async function comment(ctx: CommandContext, markdown: string, changed: boolean): Promise<void> {
+  const { opts, reporter } = ctx;
+  const host = opts.string('comment') as ReviewHost | undefined;
+  if (!host) return;
+  const artifactsUrl = opts.string('artifacts-url');
+  try {
+    const result = await postReviewNote(host, markdown, { changed, ...(artifactsUrl ? { artifactsUrl } : {}) });
+    reporter.data.comment = result;
+    if (result.action === 'skipped') reporter.info(`no ${host} note: ${result.reason}`);
+    else reporter.info(`${result.action} the ${host} note`);
+  } catch (err) {
+    reporter.warn({ kind: 'diff.commentFailed', severity: 'warning', message: `The ${host} note was not sent: ${(err as Error).message}`, data: { host } });
+  }
+}
+
+function checkComment(ctx: CommandContext): void {
+  const host = ctx.opts.string('comment');
+  if (host !== undefined && !(REVIEW_HOSTS as readonly string[]).includes(host)) throw new UsageError(`--comment must be ${REVIEW_HOSTS.join(', ')} (got "${host}")`);
+}
+
 /** `--all-variants` (#1984): each variant both books declare, laid out
  *  from each, compared; the images of each in a folder of its own, one
  *  summary with a section per variant. */
@@ -154,6 +178,7 @@ async function diffVariants(ctx: CommandContext, baseInput: string, headInput: s
     await writeOut(markdown, new TextEncoder().encode(sections.join('\n')));
     reporter.output({ kind: 'markdown', path: markdown });
   }
+  if (sections.length > 0) await comment(ctx, sections.join('\n'), results.some((r) => r.changes.length > 0));
   return results;
 }
 
@@ -161,6 +186,7 @@ export default async function diff(ctx: CommandContext): Promise<void> {
   const { opts, reporter } = ctx;
   if (ctx.inputs.length !== 2) throw new UsageError('postext diff takes two books: the base and the head');
   const [baseInput, headInput] = ctx.inputs as [string, string];
+  checkComment(ctx);
   if (asksForVariants(opts)) {
     const results = await diffVariants(ctx, baseInput, headInput);
     if (opts.flag('fail-on-change') && results.some((r) => r.changes.length > 0)) reporter.exitCode = 3;
@@ -177,6 +203,7 @@ export default async function diff(ctx: CommandContext): Promise<void> {
     reporter.output({ kind: 'markdown', path: summary });
   }
   report(ctx, result, '');
+  await comment(ctx, markdown, result.changes.length > 0);
   if (opts.flag('fail-on-change') && result.changes.length > 0) {
     reporter.exitCode = 3;
   }

@@ -1,6 +1,8 @@
 // The order of each rank (#1958): barycentre sweeps down and up that cut
 // edge crossings, every group kept in one run within each rank (a group
-// inside a group too), the best order seen kept.
+// inside a group too), the best order seen kept. After each sweep two
+// neighbours in a rank trade places while that crosses fewer edges (the
+// transpose step, #1970).
 
 export interface OrderItem {
   key: string;
@@ -63,6 +65,42 @@ function crossings(ranks: OrderItem[][], up: Map<OrderItem, OrderItem[]>): numbe
   return total;
 }
 
+/** Crossings between the edges of `u` and of `v` when `u` stands left of
+ *  `v`, toward the rank above and the rank below. */
+function pairCrossings(u: OrderItem, v: OrderItem, up: Map<OrderItem, OrderItem[]>, down: Map<OrderItem, OrderItem[]>): number {
+  let n = 0;
+  for (const m of [up, down]) {
+    const nu = m.get(u);
+    const nv = m.get(v);
+    if (!nu || !nv) continue;
+    for (const a of nu) for (const b of nv) if (b.order < a.order) n++;
+  }
+  return n;
+}
+
+/** Neighbours in a rank trade places while that cuts crossings; only two
+ *  of one group (or two loose items) trade, so groups stay whole. */
+function transpose(ranks: OrderItem[][], up: Map<OrderItem, OrderItem[]>, down: Map<OrderItem, OrderItem[]>): void {
+  for (let round = 0; round < 12; round++) {
+    let improved = false;
+    for (const rank of ranks) {
+      for (let i = 0; i + 1 < rank.length; i++) {
+        const u = rank[i]!;
+        const v = rank[i + 1]!;
+        if (u.cluster !== v.cluster) continue;
+        if (pairCrossings(v, u, up, down) < pairCrossings(u, v, up, down)) {
+          rank[i] = v;
+          rank[i + 1] = u;
+          v.order = i;
+          u.order = i + 1;
+          improved = true;
+        }
+      }
+    }
+    if (!improved) break;
+  }
+}
+
 /** Order `ranks` in place (and set each item's `order`). */
 export function orderRanks(ranks: OrderItem[][], links: Array<[OrderItem, OrderItem]>, chainOf: (c: string | undefined) => string[], nodeOrder: readonly string[]): void {
   const up = new Map<OrderItem, OrderItem[]>();
@@ -110,7 +148,10 @@ export function orderRanks(ranks: OrderItem[][], links: Array<[OrderItem, OrderI
   updateSeq(false);
   let best = ranks.map((r) => [...r]);
   let bestCross = crossings(ranks, up);
-  for (let iter = 0; iter < 16 && bestCross > 0; iter++) {
+  transpose(ranks, up, down);
+  const first = crossings(ranks, up);
+  if (first < bestCross) { bestCross = first; best = ranks.map((r) => [...r]); }
+  for (let iter = 0; iter < 24 && bestCross > 0; iter++) {
     const downward = iter % 2 === 0;
     const rankSeq = downward ? ranks.map((_, i) => i).slice(1) : ranks.map((_, i) => i).slice(0, -1).reverse();
     for (const r of rankSeq) {
@@ -129,6 +170,7 @@ export function orderRanks(ranks: OrderItem[][], links: Array<[OrderItem, OrderI
       rank.splice(0, rank.length, ...sorted);
       setOrder(rank);
     }
+    transpose(ranks, up, down);
     updateSeq(false);
     const c = crossings(ranks, up);
     if (c < bestCross) {

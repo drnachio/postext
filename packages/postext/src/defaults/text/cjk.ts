@@ -49,7 +49,7 @@ export const DEFAULT_CJK_CONFIG: Required<Omit<CjkConfig, 'annotationColor'>> & 
   hangingPunctuation: 'auto',
   spaceAfterQuestion: 'auto',
   paragraphStartBracket: 'auto',
-  wordBreak: 'normal',
+  wordBreak: 'auto',
   titleMinChars: 2,
   circledNumbers: 'cjk',
   composeDesignText: true,
@@ -208,6 +208,20 @@ const PUNCTUATION_WIDTHS: readonly CjkPunctuationWidth[] = ['fullwidth', 'kaimin
 const HANGING: readonly CjkHangingPunctuation[] = ['none', 'allow', 'force'];
 const PARAGRAPH_START_BRACKETS: readonly CjkParagraphStartBracket[] = ['indent', 'half', 'flush'];
 const WORD_BREAKS: readonly CjkWordBreak[] = ['normal', 'keep-all'];
+
+/** Whether `locale` names Korean (`ko`, `ko-KR`, `ko-Kore`), whose `cjk`
+ *  settings at `'auto'` follow Korean conventions when `cjk.region` names
+ *  none (#2013, {@link resolveCjkConfig}). */
+function isKoreanLocale(locale: string | undefined): boolean {
+  return languageOf(locale) === 'ko';
+}
+
+/** Where a line breaks by default (`cjk.wordBreak: 'auto'`): only at the
+ *  spaces between words (어절) in Korean, between any two characters
+ *  elsewhere (#2013). */
+export function defaultCjkWordBreak(locale: string | undefined): CjkWordBreak {
+  return isKoreanLocale(locale) ? 'keep-all' : 'normal';
+}
 const LENGTH_UNITS = new Set(['cm', 'mm', 'in', 'pt', 'px', 'em', 'rem']);
 
 /** The line-break level a region's text is set with by default: GB/T
@@ -307,16 +321,20 @@ function isLength(d: unknown): d is Dimension {
  *  numbers are the ones written (0 when unset); the build's pre-pass
  *  (`applyCjkGrid`) replaces them with the ones in use. */
 export function resolveCjkConfig(partial: CjkConfig | undefined, locale: string | undefined): ResolvedCjkConfig {
-  const region = partial?.region && REGIONS.includes(partial.region as CjkRegion)
-    ? (partial.region as CjkRegion)
-    : cjkRegionOf(locale) ?? 'mainland';
+  const named = partial?.region && REGIONS.includes(partial.region as CjkRegion);
+  const region = named ? (partial!.region as CjkRegion) : cjkRegionOf(locale) ?? 'mainland';
+  // A Korean document (#2013) names no region of its own: its marks keep
+  // their own width and are never compressed (KS X 1026-1), and no line
+  // starts with a closing mark, a pause or a stop, nor ends with an opening
+  // one (`basic`).
+  const korean = !named && isKoreanLocale(locale);
   const lineBreak = partial?.lineBreak && LINE_BREAKS.includes(partial.lineBreak as CjkLineBreak)
     ? (partial.lineBreak as CjkLineBreak)
-    : defaultCjkLineBreak(region);
+    : korean ? 'basic' : defaultCjkLineBreak(region);
   const punctuationWidth = partial?.punctuationWidth && PUNCTUATION_WIDTHS.includes(partial.punctuationWidth as CjkPunctuationWidth)
     ? (partial.punctuationWidth as CjkPunctuationWidth)
-    : defaultCjkPunctuationWidth(region);
-  const compression = defaultCjkCompression(region);
+    : korean ? 'fullwidth' : defaultCjkPunctuationWidth(region);
+  const compression = !korean && defaultCjkCompression(region);
   const compressAdjacent = typeof partial?.compressAdjacent === 'boolean' ? partial.compressAdjacent : compression;
   const trimLineStart = typeof partial?.trimLineStart === 'boolean' ? partial.trimLineStart : compression;
   const hangingPunctuation = partial?.hangingPunctuation && HANGING.includes(partial.hangingPunctuation as CjkHangingPunctuation)
@@ -326,7 +344,7 @@ export function resolveCjkConfig(partial: CjkConfig | undefined, locale: string 
   const paragraphStartBracket = partial?.paragraphStartBracket && PARAGRAPH_START_BRACKETS.includes(partial.paragraphStartBracket as CjkParagraphStartBracket)
     ? (partial.paragraphStartBracket as CjkParagraphStartBracket)
     : defaultCjkParagraphStartBracket(region);
-  const wordBreak = partial?.wordBreak && WORD_BREAKS.includes(partial.wordBreak) ? partial.wordBreak : DEFAULT_CJK_CONFIG.wordBreak;
+  const wordBreak = partial?.wordBreak && WORD_BREAKS.includes(partial.wordBreak as CjkWordBreak) ? (partial.wordBreak as CjkWordBreak) : defaultCjkWordBreak(locale);
   const latinSpacing = isLength(partial?.latinSpacing) && partial.latinSpacing.value >= 0
     ? { value: partial.latinSpacing.value, unit: partial.latinSpacing.unit }
     : { ...DEFAULT_CJK_CONFIG.latinSpacing };

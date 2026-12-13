@@ -18,6 +18,9 @@ export function shapeSize(shape: NodeShape, tw: number, th: number, fontSize: nu
       const d = Math.max(Math.hypot(tw, th), fontSize * 2.4);
       return { w: d, h: d };
     }
+    case 'ellipse':
+      // A label of half-size (x, y) clears an ellipse √2 times as wide and tall.
+      return { w: Math.max(tw * Math.SQRT2, fontSize * 3), h: Math.max(th * Math.SQRT2, fontSize * 1.9) };
     case 'doubleCircle': {
       const d = Math.max(Math.hypot(tw, th), fontSize * 2.4) + fontSize * 0.6;
       return { w: d, h: d };
@@ -60,6 +63,7 @@ export function shapeExtent(shape: NodeShape): ((dx: number, hc: number, hr: num
     case 'diamond':
       return (dx, hc, hr) => hr * Math.max(0.05, 1 - Math.abs(dx) / hc);
     case 'circle':
+    case 'ellipse':
     case 'doubleCircle':
     case 'start':
     case 'end':
@@ -82,6 +86,7 @@ export function shapeOutline(shape: NodeShape, x: number, y: number, w: number, 
     case 'stadium':
       return { outline: rectPath(x, y, w, h, h / 2) };
     case 'circle':
+    case 'ellipse':
     case 'start':
     case 'end':
       return { outline: ellipsePath(cx, cy, w / 2, h / 2) };

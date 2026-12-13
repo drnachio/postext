@@ -58,6 +58,7 @@ const document = buildDocument(content, {
 - [断词](/zh/docs/configuration-language#断词)：断词模式、例外词表与齐左排文字的处理。
 - [文档语言](/zh/docs/configuration-language#文档语言)：顶层的`locale`决定断词回退语言、内置资源名称、表格与跨页标注框接续处印出的提示文字、无障碍PDF的语言标签，并据此推导[数字](/zh/docs/configuration-language#文档数字)（`numerals`）与[文本方向](/zh/docs/configuration-language#文本方向)（`direction`）；另请参阅Postext支持的[语言与文字](/zh/docs/configuration-language#语言与文字)。从右到左书籍的排印规范见[阿拉伯文排版](/zh/docs/arabic-layout)，俄语及其他西里尔文语言见[西里尔文排版](/zh/docs/cyrillic-layout)。
 - [语言与文字](/zh/docs/configuration-language#语言与文字)：总览Postext支持的各类文字体系及对应的专题指南。
+- [韩文](/zh/docs/configuration-language#韩文)：韩文逐词排版，只在词间空格处断行（keep-all），闭合标点不居行首，两端对齐在词间空格中调整。
 - [阿拉伯文](/zh/docs/configuration-language#阿拉伯文)：阿拉伯文的连写字形、kashida延展、元音符号与数字处理。
 
 **[标题](/zh/docs/configuration-headings)**
@@ -151,6 +152,7 @@ const document = buildDocument(content, {
 - [集成HTML阅读器](/zh/docs/configuration-html-folio-epub#集成html阅读器)与[生成PDF](/zh/docs/configuration-pdf-output#生成pdf)：从排版到阅读器落地的端到端集成方案。
 - [3D书本（`postext-folio`）](/zh/docs/configuration-html-folio-epub#3d书本postext-folio)：将排好的书稿渲染为摊开在桌面的3D立体书，支持交互翻页。
 - [EPUB电子书](/zh/docs/configuration-html-folio-epub#epub电子书postext-epub)：基于同一份排版产出固定版式或流式版式的EPUB 3电子书，并通过EPUBCheck校验。
+- [盲文版](/zh/docs/configuration-html-folio-epub#盲文版postextbraille)：把书写成 BRF 或 PEF 盲文文件，支持 UEB、西班牙语和法语盲文码、一级或二级盲文，以及 Nemeth 码公式。
 - [SCORM包](/zh/docs/configuration-html-folio-epub#scorm包postext-scorm)：将章节打包为适配学习管理系统（LMS）的SCO单元，并自动上报其中练习题的得分。
 
 **[.postext文件包](/zh/docs/configuration-bundles)**

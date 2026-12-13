@@ -73,6 +73,10 @@ const CHINESE_REF_PUNCTUATION = { gap: '', join: '；' };
  *  the targets joined by the enumeration comma 、. */
 const JAPANESE_REF_PUNCTUATION = { gap: '', join: '、' };
 
+/** Korean cross-references: 해시 12, 45, →해시 함수, the targets joined
+ *  by a comma (#2013). */
+const KOREAN_REF_PUNCTUATION = { gap: '', join: ', ' };
+
 /** Arabic cross-references: the Arabic semicolon between two targets
  *  (الجاحظ ١٢. انظر أيضًا البصرة؛ الكوفة). */
 const ARABIC_REF_PUNCTUATION = { gap: ' ', join: '؛ ' };
@@ -106,6 +110,9 @@ const LABELS: Record<string, IndexLabels> = {
   // The arrow is the see reference of Japanese indexes; a see-also ends in
   // も見よ, which follows the targets (をも見よ参照).
   ja: { see: '→', seeAlso: '→', seeAlsoAfter: 'も見よ', symbols: '記号', numbers: '数字', refPunctuation: JAPANESE_REF_PUNCTUATION },
+  // Korean indexes (#2013): →해시 함수 for a see, and a see-also that
+  // ends in 도 참조 after its targets (→해시, 함수도 참조).
+  ko: { see: '→', seeAlso: '→', seeAlsoAfter: '도 참조', symbols: '기호', numbers: '숫자', refPunctuation: KOREAN_REF_PUNCTUATION },
   ar: { see: 'انظر', seeAlso: 'انظر أيضًا', symbols: 'رموز', numbers: 'أرقام', refPunctuation: ARABIC_REF_PUNCTUATION },
   ...LATIN_INDEX_LABELS,
 };

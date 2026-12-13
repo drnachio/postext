@@ -11,5 +11,5 @@ export {
 } from './engine.js';
 export { texToMathML, mathMLOf, clearMathMLCache, type MathMLResult } from './mathml.js';
 export { expandMathMacros, type MathMacros } from './macros.js';
-export { initMathSpeech, isMathSpeechReady, mathSpeech, mathBraille, mathSpeechLocale, MATH_SPEECH_LOCALES, type MathSpeechStyle, type MathBrailleCode } from './speech.js';
+export { initMathSpeech, isMathSpeechReady, mathSpeech, mathSpeechError, mathBraille, mathSpeechLocale, MATH_SPEECH_LOCALES, type MathSpeechStyle, type MathBrailleCode } from './speech.js';
 export { mathAccessOf, mathAltText, mathMarkup, prepareMathAccess, HIDDEN_MATH_STYLE, type MathAccess } from './access.js';

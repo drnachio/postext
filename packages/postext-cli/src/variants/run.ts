@@ -19,7 +19,7 @@ import type { VariantDone, VariantJob } from './worker';
 
 type Run = (ctx: CommandContext) => Promise<void>;
 
-const BUILD_TARGETS = ['pdf', 'html', 'epub', 'images', 'docx', 'idml', 'jats', 'bits'] as const;
+const BUILD_TARGETS = ['pdf', 'html', 'epub', 'images', 'docx', 'idml', 'jats', 'bits', 'brf'] as const;
 const EXTENSION: Record<string, string> = { pdf: '.pdf', html: '.html', epub: '.epub' };
 
 export interface VariantResult {
@@ -46,7 +46,7 @@ function outputsOf(ctx: CommandContext, book: Book): Record<string, string | und
 function needsFonts(ctx: CommandContext): boolean {
   const { command, opts } = ctx;
   if (command === 'jats' || command === 'bits') return opts.flag('with-pdf') === true;
-  if (command === 'build') return BUILD_TARGETS.some((t) => t !== 'jats' && t !== 'bits' && opts.string(t) !== undefined);
+  if (command === 'build') return BUILD_TARGETS.some((t) => t !== 'jats' && t !== 'bits' && t !== 'brf' && opts.string(t) !== undefined);
   return true;
 }
 
@@ -141,7 +141,7 @@ export async function runVariants(ctx: CommandContext, run: Run): Promise<void> 
   if (opts.has('variant')) throw new UsageError('--variant builds one version; --all-variants and --variants build several: say one of them');
   if (ctx.command === 'build') {
     if (opts.flag('watch')) throw new UsageError('--watch rebuilds one version: leave --all-variants out, or pick it with --variant');
-    if (!BUILD_TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx, --idml, --jats and/or --bits');
+    if (!BUILD_TARGETS.some((t) => opts.string(t))) throw new UsageError('Say what to write: --pdf, --html, --epub, --images, --docx, --idml, --jats, --bits and/or --brf');
   }
   const jobs = opts.number('jobs', 1);
   if (!Number.isInteger(jobs) || jobs < 1) throw new UsageError(`--jobs takes a whole number from 1 (got ${jobs})`);

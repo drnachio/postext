@@ -3,7 +3,7 @@
 // and a token split at a break with its hyphen (#1276: split out of rich.ts).
 import { getHyphenationRulesKey, withHyphenationLanguage } from '../../hyphenation/hyphenate.js';
 import { measureTextWidth, getMeasureLanguage } from '../canvas.js';
-import { hasCJK } from '../cjk/cjk.js';
+import { cjkJoinBreaks, hasCJK } from '../cjk/cjk.js';
 import type { CjkWordBreaks } from '../cjk/cjkCompose.js';
 import { graphemeCount } from '../graphemes.js';
 import { measuringVertically } from '../vertical.js';
@@ -328,13 +328,21 @@ export function emergencySplit(
     if (at > 0) divided = 'syllable';
   }
   if (at === 0 && !syllablesOnly) {
-    for (let idx = reach; idx >= 1; idx--) {
-      // Not right before a hyphen of the text: the next line would open
-      // on it.
-      if (text[idx] === '-') continue;
-      // Never between the letters of a word of a joining script.
-      if (joining && insideJoiningWord(text, idx)) continue;
-      if (fits(idx)) { at = idx; break; }
+    // A word with CJK text (a Korean 어절 under `keep-all`, #2013) is cut
+    // first where the line-break rules allow it, so no line opens on a
+    // closing mark (`”라고`) nor ends on an opening one; else anywhere.
+    const cjkText = hasCJK(text);
+    for (const kinsoku of cjkText ? [true, false] : [false]) {
+      for (let idx = reach; idx >= 1; idx--) {
+        // Not right before a hyphen of the text: the next line would open
+        // on it.
+        if (text[idx] === '-') continue;
+        // Never between the letters of a word of a joining script.
+        if (joining && insideJoiningWord(text, idx)) continue;
+        if (kinsoku && !cjkJoinBreaks(text.slice(0, idx), text.slice(idx))) continue;
+        if (fits(idx)) { at = idx; break; }
+      }
+      if (at > 0) break;
     }
     // Between two letters of one word: not where a word of a joining script
     // meets another run, nor beside an ideograph, nor after a hyphen.

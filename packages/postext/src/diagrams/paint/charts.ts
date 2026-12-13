@@ -25,7 +25,7 @@ function pct(share: number, lang: string | undefined, digits: number): string {
   }
 }
 
-function fmt(n: number, lang: string | undefined, digits = 2): string {
+export function fmt(n: number, lang: string | undefined, digits = 2): string {
   try {
     return new Intl.NumberFormat(lang || 'en', { maximumFractionDigits: digits }).format(n);
   } catch {
@@ -34,7 +34,7 @@ function fmt(n: number, lang: string | undefined, digits = 2): string {
 }
 
 /** Black or white, whichever reads on `hex`. */
-function onColor(hex: string): string {
+export function onColor(hex: string): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex);
   if (!m) return '#000000';
   const n = parseInt(m[1]!, 16);
@@ -42,9 +42,9 @@ function onColor(hex: string): string {
   return l > 0.55 ? '#1a1a1a' : '#ffffff';
 }
 
-const colorAt = (ctx: ChartContext, i: number): string => ctx.style.palette[i % ctx.style.palette.length] ?? ctx.style.text;
+export const colorAt = (ctx: ChartContext, i: number): string => ctx.style.palette[i % ctx.style.palette.length] ?? ctx.style.text;
 
-function head(ctx: ChartContext, dr: Drawing, title: string | undefined, W: number, top: number): number {
+export function head(ctx: ChartContext, dr: Drawing, title: string | undefined, W: number, top: number): number {
   if (!title) return top;
   const st = ctx.style;
   const face: TextFace = { family: st.font.family, size: st.font.titleSize, weight: st.font.titleWeight };

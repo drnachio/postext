@@ -1,0 +1,66 @@
+---
+title: "Definicions de termes clau al marge d'un llibre de text"
+summary: "Una unitat de llibre de text amb els termes clau definits al marge exterior, a l'altura de la línia del primer ús, a partir de les entrades d'un bloc :::terms."
+plain: "Dues pàgines d'un llibre de ciències de secundària. La primera vegada que surt una paraula clau s'imprimeix en color, i el seu significat va al marge ample, al costat d'aquella línia."
+description: "glossary.margin posa cada description de :::terms al costat del primer ús del terme, a la mateixa pàgina, amb estil de paràgraf propi i nota al peu de reserva."
+question: "Com imprimeixo la definició d'un terme clau al marge, al costat del primer ús?"
+aliases: ["glossari al marge", "termes clau", "definicions marginals", "marge del llibre de text", "primer ús", "notes al marge"]
+---
+
+## Què compondràs
+
+El plec d'obertura d'una unitat sobre el cicle de les roques en un llibre de Biologia i Geologia de secundària, de 200 × 260 mm, compost en Literata amb Fira Sans per als títols i les notes. El marge exterior fa 58 mm. Cada terme clau s'imprimeix en cursiva pissarra la primera vegada que el fa servir el text, i la seva definició queda al marge al costat d'aquella línia: onze termes en dues pàgines, sense col·locar cap nota a mà. Una banda sorra porta el número de la unitat a l'obertura, i un filet fi al llarg del marge separa les notes del text.
+
+## Elaboració
+
+### 1 · Escriu cada terme i la seva definició una vegada
+
+Les definicions són contingut, així que van al Markdown, en un bloc `:::terms` amb l'id com a clau. La `description` és el text que imprimeix el marge; `plural` dona la forma que fa servir `:glspl`.
+
+```md
+:::terms
+weathering:
+  term: meteorización
+  description: Rotura de la roca en la superficie o cerca de ella por el agua, el hielo, el aire, el calor y los seres vivos, sin que se mueva de su sitio.
+:::
+
+Esta rotura lenta y sin desplazamiento se llama :gls{weathering}.
+```
+
+### 2 · Activa les notes al marge
+
+<Excerpt region="answer" />
+
+`use: 'first'` posa una nota al costat del primer ús de tot el llibre; els usos següents imprimeixen el terme i prou. `side: 'outer'` segueix la pàgina, de manera que les notes queden a l'esquerra de la pàgina 42 i a la dreta de la 43. `firstUse.italic` marca al text l'ús que defineix, i l'`italicColor` del cos li dona el pissarra dels lemes.
+
+### 3 · Dona a les notes un estil de paràgraf
+
+<Excerpt region="gloss" />
+
+Les notes prenen un estil de paràgraf del llibre, no un requadre: Fira Sans de 7,5 pt amb interlineat de 10 pt, en bandera, amb el lema en negreta pissarra mitjançant `boldColor`. La partició sil·làbica està desactivada perquè la columna fa només 44 mm.
+
+### 4 · Deixa el marge a les notes
+
+<Excerpt region="running-heads" />
+
+El marge permet una nota de quatre línies en 44 mm, i els folis i la capçalera queden sobre la caixa de text, no sobre les notes. El filet és un element de la capçalera dibuixat a 3 mm del text; un requadre es dibuixaria a sobre de les notes, així que l'únic fons de color d'aquestes pàgines és la banda de l'obertura.
+
+## Variants
+
+### Definir de nou a cada capítol
+
+Un llibre amb capítols que es llegeixen solts repeteix cada definició al primer ús de cada capítol.
+
+```diff
+-    use: 'first', // only the first use in the book; later uses stay plain
++    use: 'firstPerChapter',
+```
+
+### Notes en una columna lateral de flotants
+
+Una disposició amb una columna lateral reservada als flotants (`layout.sideColumnRole: 'floats'`) posa les notes en aquesta columna, al costat de les figures, digui el que digui `side`. <RecipeLink slug="annotated-classic-glosses">Glosses al marge d'un clàssic</RecipeLink> compon les glosses com a requadres laterals en una columna així, una a una al text.
+
+## Errors freqüents
+
+- Un requadre de la capçalera o del peu dibuixat sobre el marge tapa les notes: la capçalera es pinta després d'elles. Acoloreix el marge amb un filet o amb una banda que acabi per sobre de la primera nota.
+- Dos usos en línies properes apilen les notes cap avall; un grup de termes nous a prop del peu de pàgina pot enviar l'últim a una nota al peu. Reparteix els primers usos al text.

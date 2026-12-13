@@ -3,12 +3,12 @@
 export const metadata = {
   title: 'Diagramas y gráficos',
   sidebarTitle: 'Diagramas y gráficos',
-  description: 'Escribe en Mermaid diagramas de flujo, de secuencia, de estados, de clases y de entidad–relación, y gráficos de sectores, XY y de cuadrantes; Postext los dibuja con las fuentes del libro, los ajusta a la columna, los numera como figuras y les da estilo desde la configuración',
+  description: 'Escribe en Mermaid diagramas de flujo, de secuencia, de estados, de clases y de entidad–relación, gráficos de sectores, XY y de cuadrantes, diagramas de Gantt, cronologías, mapas mentales, grafos de Git y recorridos de usuario, o grafos en Graphviz DOT, D2 y PlantUML; Postext los dibuja con las fuentes del libro, los ajusta a la columna, los numera como figuras y les da estilo desde la configuración',
   lang: 'es',
-  lastUpdated: '2026-12-11',
-  readingTime: '10 min',
+  lastUpdated: '2026-12-13',
+  readingTime: '13 min',
   order: 40,
-  plainSummary: "Esta página explica cómo poner diagramas y gráficos en un libro de Postext escribiéndolos como texto. El diagrama se escribe en el lenguaje Mermaid dentro de un bloque delimitado, y Postext lo dibuja con las fuentes y los colores del libro. Un diagrama con pie se numera como una figura; uno sin pie se queda donde lo escribiste. El aspecto de todos los diagramas sale de una sola sección de la configuración, con temas, clases y ajustes por tipo de diagrama. La página termina con los avisos que da Postext y los límites de esta primera versión.",
+  plainSummary: "Esta página explica cómo poner diagramas y gráficos en un libro de Postext escribiéndolos como texto. El diagrama se escribe en el lenguaje Mermaid (o en Graphviz DOT, D2 o PlantUML) dentro de un bloque delimitado, y Postext lo dibuja con las fuentes y los colores del libro. Un diagrama con pie se numera como una figura; uno sin pie se queda donde lo escribiste. El aspecto de todos los diagramas sale de una sola sección de la configuración, con temas, clases y ajustes por tipo de diagrama. La página termina con los avisos que da Postext y los límites de esta primera versión.",
 };
 
 # Diagramas y gráficos
@@ -48,10 +48,75 @@ Postext dibuja los diagramas por sí mismo, con su propio motor de composición:
     <tr><td>Sectores</td><td><code>pie</code></td><td>Porciones con su proporción, en la lengua del libro (<code>52 %</code> en español, <code>52%</code> en inglés)</td></tr>
     <tr><td>Gráfico XY</td><td><code>xychart-beta</code></td><td>Series de barras y de líneas sobre un eje numerado</td></tr>
     <tr><td>Cuadrantes</td><td><code>quadrantChart</code></td><td>Cuatro cuadrantes con puntos y etiquetas en los ejes</td></tr>
+    <tr><td>Gantt</td><td><code>gantt</code></td><td>Tareas en secciones sobre un eje de fechas: <code>dateFormat</code>, <code>axisFormat</code>, <code>tickInterval</code>, identificadores, <code>after</code>, duraciones, <code>done</code>, <code>active</code>, <code>crit</code>, hitos, <code>excludes weekends</code></td></tr>
+    <tr><td>Cronología</td><td><code>timeline</code></td><td>Periodos con sus acontecimientos, agrupados en secciones</td></tr>
+    <tr><td>Mapa mental</td><td><code>mindmap</code></td><td>Un árbol escrito con sangrías, con las formas de nodo <code>[ ]</code>, <code>( )</code>, <code>(( ))</code>, <code>)) ((</code>, <code>) (</code> y <code>{'{{ }}'}</code></td></tr>
+    <tr><td>Grafo de Git</td><td><code>gitGraph</code></td><td>Commits, ramas, cambios de rama (checkout), fusiones, cherry-picks y etiquetas, un carril por rama, de izquierda a derecha o de arriba abajo</td></tr>
+    <tr><td>Recorrido de usuario</td><td><code>journey</code></td><td>Tareas en secciones puntuadas del 1 al 5, con los actores que participan</td></tr>
   </tbody>
 </table>
 
-Un diagrama de otro tipo de Mermaid (Gantt, cronología, mapa mental, grafo de Git y los demás) todavía no se dibuja: sale como una caja vacía y un aviso indica su tipo. Marca el bloque con `{listing}` para imprimir su código fuente como código.
+Un diagrama de otro tipo de Mermaid (Sankey, bloques, paquetes y los demás) no se dibuja: sale como una caja vacía y un aviso indica su tipo. Marca el bloque con `{listing}` para imprimir su código fuente como código.
+
+### Planes, árboles y recorridos
+
+Desde postext 1.138 se dibujan cinco tipos más de Mermaid:
+
+- Un **diagrama de Gantt** ocupa el ancho de su columna: los nombres de las tareas a la izquierda y un eje de fechas arriba. Las etiquetas del eje se escriben en la lengua del libro (`5 ene` en español, `Jan 5` en inglés), con el paso que quepa, salvo que `axisFormat` las fije (`%d/%m`). Los días que deja fuera `excludes` se sombrean, y una tarea medida en días se extiende sobre ellos. Las tareas `done` salen pálidas, las `active` con contorno y las `crit` con el color `critical` del tema; un hito es un rombo.
+- Una **cronología** reparte sus periodos a lo ancho de la columna, cada uno con sus acontecimientos debajo. Cuando no caben a lo ancho, se coloca en vertical, a lo largo de una sola línea.
+- Un **mapa mental** crece desde su raíz hacia los dos lados, con las ramas en los colores del tema. Un nodo escrito sin corchetes se compone como texto sobre una línea.
+- Un **grafo de Git** da a cada rama un carril con su nombre y dibuja las fusiones y los puntos de ramificación como curvas. `gitGraph TB:` lo orienta de arriba abajo.
+- Un **recorrido de usuario** pone sus tareas en filas frente a una escala del 1 al 5, con una cara para cada puntuación y una línea que las une, y marca los actores de cada tarea.
+
+````markdown
+```mermaid {caption="Producing the book"}
+gantt
+  dateFormat YYYY-MM-DD
+  excludes weekends
+  section Manuscript
+    Draft    :done, draft, 2026-01-05, 12d
+    Editing  :active, edit, after draft, 8d
+  section Production
+    Layout   :crit, after edit, 6d
+    Sign-off :milestone, 2026-02-16, 0d
+```
+````
+
+## Otros lenguajes de diagrama
+
+Desde postext 1.138 se leen tres lenguajes más, que se dibujan con el mismo motor, las mismas fuentes y los mismos temas que Mermaid. El lenguaje del bloque elige el lector:
+
+<table>
+  <thead>
+    <tr>
+      <th>Bloque</th>
+      <th>Lenguaje</th>
+      <th>Qué se lee</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>dot</code>, <code>graphviz</code></td><td>Graphviz DOT</td><td><code>digraph</code> y <code>graph</code>, nodos y cadenas de aristas, valores por defecto de <code>node</code> y <code>edge</code>, los atributos <code>label</code>, <code>shape</code>, <code>style</code>, <code>color</code>, <code>fillcolor</code>, <code>fontcolor</code>, <code>dir</code>, <code>arrowhead</code>, <code>arrowtail</code>, <code>taillabel</code>, <code>headlabel</code>, <code>minlen</code>, <code>rankdir</code>, etiquetas record y HTML como texto, y subgrafos <code>cluster</code> como grupos. Se dibuja como diagrama de flujo</td></tr>
+    <tr><td><code>d2</code></td><td>D2</td><td>Formas y sus etiquetas, <code>shape</code> (caja, círculo, óvalo, rombo, cilindro, persona, hexágono, documento y más; <code>sql_table</code> y <code>class</code> como cajas con filas), conexiones <code>-></code>, <code>&lt;-</code>, <code>&lt;-></code> y <code>--</code> con etiquetas y cadenas, contenedores como grupos, <code>direction</code>, <code>style.fill</code>, <code>style.stroke</code> y <code>style.stroke-dash</code>. Se dibuja como diagrama de flujo</td></tr>
+    <tr><td><code>plantuml</code>, <code>puml</code></td><td>PlantUML</td><td>Diagramas de secuencia (participantes de todas las clases, alias <code>as</code>, mensajes <code>-></code> y <code>--></code>, <code>++</code>/<code>--</code> y <code>activate</code>, <code>return</code>, notas, <code>alt</code>/<code>else</code>, <code>loop</code>, <code>opt</code>, <code>par</code>, <code>group</code>, cajas, <code>autonumber</code>) y diagramas de clases (<code>class</code>, <code>abstract</code>, <code>interface</code>, <code>enum</code>, estereotipos, campos y métodos, <code>{'{static}'}</code> y <code>{'{abstract}'}</code>, relaciones con cardinalidades y etiquetas, <code>extends</code> e <code>implements</code>, paquetes, notas). Se dibujan como los diagramas de secuencia y de clases de Mermaid</td></tr>
+  </tbody>
+</table>
+
+````markdown
+```dot {caption="Editing a chapter"}
+digraph {
+  rankdir=LR
+  node [shape=box, style=rounded]
+  subgraph cluster_edit { label="Editing"; draft; review }
+  draft -> review [label="send"]
+  review -> draft [label="changes", style=dashed]
+  review -> typeset -> print
+}
+```
+````
+
+Cada lector acepta el subconjunto de arriba. Una línea que no puede usar se omite con un aviso `syntaxError` que indica su línea; un atributo sobre el aspecto propio de la herramienta de origen (un nombre de fuente, `skinparam`, un tamaño de letra) se omite con un aviso `styleIgnored`, porque el aspecto lo pone el libro; y un diagrama de PlantUML de otro tipo (actividad, casos de uso, estados, componentes, mapa mental, Gantt) da `typeUnsupported`. Los atributos de disposición propios de Graphviz (`rank`, `nodesep`, puertos) no se siguen: la disposición es la de Postext.
+
+`diagrams.inputs` enumera los lenguajes que se dibujan: `['mermaid', 'dot', 'd2', 'plantuml']` por defecto. Un bloque en un lenguaje que no está en la lista se imprime como código, de modo que un manual cuyos bloques ```` ```dot ```` son listados para leer los conserva como listados con `inputs: ['mermaid']`.
 
 ## Escribir un diagrama
 
@@ -186,11 +251,11 @@ Mermaid permite que un diagrama fije sus propios colores: `style A fill:#f9f`, l
 
 ## Desactivarlo
 
-`diagrams.enabled: false` imprime todos los bloques `mermaid` como código. Un libro guardado antes de esta función (reglas de configuración 23 o anteriores) cuyo texto contiene un bloque `mermaid` se abre con `enabled: false`, de modo que se maqueta igual que antes; actívalo para dibujar sus diagramas.
+`diagrams.enabled: false` imprime todos los bloques de diagrama como código. Un libro guardado antes de esta función (reglas de configuración 23 o anteriores) cuyo texto contiene un bloque `mermaid` se abre con `enabled: false`, de modo que se maqueta igual que antes; actívalo para dibujar sus diagramas. Del mismo modo, un libro guardado antes de postext 1.138 (reglas 24 o anteriores) cuyo texto contiene un bloque `dot`, `graphviz`, `d2`, `plantuml` o `puml` se abre con `diagrams.inputs: ['mermaid']`, de modo que esos bloques siguen siendo código hasta que añades su lenguaje.
 
 ## Avisos
 
-Cada problema es un aviso `diagram` con el identificador del diagrama y un `problem`:
+Cada problema es un aviso `diagram` con el identificador del diagrama y un `problem`. Un diagrama escrito en DOT, D2 o PlantUML lleva también su `format`, y el aviso nombra ese lenguaje:
 
 <table>
   <thead>
@@ -201,8 +266,8 @@ Cada problema es un aviso `diagram` con el identificador del diagrama y un `prob
   </thead>
   <tbody>
     <tr><td><code>syntaxError</code></td><td>Una línea no se pudo leer y se ha omitido, o no se pudo leer nada</td></tr>
-    <tr><td><code>typeUnsupported</code></td><td>Un tipo de Mermaid que Postext todavía no dibuja</td></tr>
-    <tr><td><code>styleIgnored</code></td><td>Se han descartado colores escritos en el diagrama (<code>sourceStyles: 'classes'</code>)</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>Un tipo de Mermaid o de PlantUML que Postext no dibuja</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>Se han descartado colores escritos en el diagrama (<code>sourceStyles: 'classes'</code>), o un aspecto propio de la herramienta de origen (un nombre de fuente de DOT, un <code>skinparam</code> de PlantUML, un icono de mapa mental)</td></tr>
     <tr><td><code>unknownClass</code></td><td>Una clase a la que no da estilo ninguna entrada de <code>diagrams.classes</code></td></tr>
     <tr><td><code>unknownTheme</code></td><td>Un <code>theme=…</code> que no es de los incluidos ni está en <code>diagramThemes</code></td></tr>
     <tr><td><code>chartDataMissing</code></td><td>Un gráfico sin valores</td></tr>
@@ -213,15 +278,15 @@ Cada problema es un aviso `diagram` con el identificador del diagrama y un `prob
 
 ## En el Sandbox
 
-Los ajustes están en **Figuras y tablas → Diagramas**, **Clases de diagrama** y **Temas de diagrama**. Cada campo muestra lo que da el tema hasta que lo cambias, y el aspecto de un tipo de diagrama se ajusta eligiendo el tipo al pie de la sección Diagramas.
+Los ajustes están en **Figuras y tablas → Diagramas**, **Clases de diagrama** y **Temas de diagrama**. **Lenguajes de diagrama**, en la sección Diagramas, activa o desactiva cada lenguaje de bloque. Cada campo muestra lo que da el tema hasta que lo cambias, y el aspecto de un tipo de diagrama se ajusta eligiendo el tipo al pie de la sección Diagramas.
 
 ## Para desarrolladores
 
-`renderDiagram(source, options)` dibuja un código Mermaid como SVG y como los elementos que pinta Postext; `parseMermaid` devuelve el modelo; `describeDiagram`, la descripción en texto que se usa como texto alternativo; `diagramLookOf(config, type, theme)`, el aspecto que toma un diagrama con una configuración dada. `DIAGRAM_THEME_IDS` enumera los temas incluidos y `MERMAID_TYPES`, los tipos de Mermaid que se dibujan.
+`renderDiagram(source, format, options)` dibuja un código en `format` (`'mermaid'`, `'dot'`, `'d2'` o `'plantuml'`) como SVG y como los elementos que pinta Postext; `parseMermaid` devuelve el modelo de un código Mermaid y `parseDiagram(source, format)`, el de cualquiera de los cuatro; `DIAGRAM_FORMATS` enumera los formatos y `DIAGRAM_FORMAT_NAMES`, sus nombres; `describeDiagram`, la descripción en texto que se usa como texto alternativo; `diagramLookOf(config, type, theme)`, el aspecto que toma un diagrama con una configuración dada. `DIAGRAM_THEME_IDS` enumera los temas incluidos y `MERMAID_TYPES`, los tipos de Mermaid que se dibujan.
 
 ## Límites de esta versión
 
-- Solo se dibujan los tipos de Mermaid de la tabla de arriba.
+- Solo se dibujan los tipos de Mermaid de la tabla de arriba y, de DOT, D2 y PlantUML, solo el subconjunto descrito en [Otros lenguajes de diagrama](#otros-lenguajes-de-diagrama).
 - Los diagramas se dibujan una vez, como dibujos para imprimir: sin animación, sin clics para navegar y sin edición arrastrando.
 - La disposición es la de Postext. Sigue la dirección, el orden y los grupos de Mermaid, pero las cajas no caen exactamente donde las pone el renderizador web de Mermaid.
 - Un diagrama nunca se divide entre columnas ni páginas. Deja uno alto en una página aparte o divídelo en dos.

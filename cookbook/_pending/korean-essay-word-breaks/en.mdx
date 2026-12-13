@@ -1,0 +1,58 @@
+---
+title: "A Korean essay that breaks only between words"
+summary: "A Korean essay on a 신국판 page, tagged ko so that its lines break at the spaces between eojeol and never inside one, justified into its word spaces."
+plain: "Three pages of an essay in Korean. Korean puts spaces between its words, and here every line ends at one of those spaces, so no word is ever split across two lines."
+description: "locale 'ko' sets Korean word by word: keep-all breaks at the spaces between eojeol, KS X 1026-1 closing marks, full-width marks and Noto Serif KR in slices."
+question: "How do I set Korean text so lines break only at the spaces between words?"
+aliases: ["Korean", "hangul", "keep-all", "word-break", "eojeol", "한국어", "띄어쓰기"]
+---
+
+## What you'll build
+
+Three pages of a Korean essay on the history of word spacing, from a book on hangul and typesetting. The page is a 신국판, 152 × 225 mm, the trim of most Korean trade books, with 30 lines of 10 pt Noto Serif KR on a 17 pt leading and heads in Noto Sans KR. Korean is written with a space after each eojeol, a word with its particles, and on these pages every line ends at one of those spaces: no eojeol is divided, and the justified lines take their slack in the word spaces. The essay is Korean in both editions; the chrome follows the page's language.
+
+## Method
+
+### 1 · Tag the document Korean
+
+<Excerpt region="answer" />
+
+`locale: 'ko'` is all a Korean document needs: the `cjk` settings left at `'auto'` take the Korean values written out here. `wordBreak` becomes `'keep-all'`, so a paragraph of hangul is broken at its spaces with Knuth–Plass, as a European page is (compare <RecipeLink slug="polish-novel-chapter">A Polish novella set by Polish rules</RecipeLink>), and `헌법(憲法)은` stays whole. `lineBreak: 'basic'` keeps a full stop, a comma or a closing quote off the start of a line, and the marks keep their own width.
+
+### 2 · Justify into the word spaces
+
+<Excerpt region="body" />
+
+Hangul syllables are square and keep their spacing; a justified line widens or narrows its word spaces. A long eojeol can leave a line its spaces cannot fill, so `maxJustifyTracking` lets such a line take up to 0.03 em between its syllables before it would be set ragged.
+
+### 3 · Give the page whole lines
+
+<Excerpt region="page" />
+
+The foot margin is what is left of the trim after 30 lines of 17 pt, so the text block holds whole lines and the subheads, one line of space and one of text, keep every page on the same grid.
+
+### 4 · Load each Korean face with the syllables it sets
+
+<Excerpt region="fonts" />
+
+Fontsource cuts Noto Serif KR and Noto Sans KR into about a hundred files a weight. `loadCjkFonts` fetches the files the essay's syllables need, the bold title and the sans heads each with their own text, and `cjkPdfProvider` embeds the same files in the PDF.
+
+## Variations
+
+### Break between syllables too
+
+A narrow column, a caption or a table cell may break inside an eojeol, as newspapers do. `'normal'` lets a line end between any two syllables, the rules of `lineBreak` still applying.
+
+```diff
+-    wordBreak: 'keep-all', // 'auto' in 'ko': lines break at spaces, never inside an eojeol;
++    wordBreak: 'normal',
+```
+
+### The same essay set like Chinese
+
+Chinese and Japanese break between characters and justify by spacing them; <RecipeLink slug="chinese-novel-horizontal">A Chinese novel page on a 28 × 28 grid</RecipeLink> sets its page on a character grid that way.
+
+## Pitfalls
+
+- Without `locale: 'ko'` the essay is tagged English or Spanish with the edition: its lines break between syllables and its Latin words are hyphenated.
+- An eojeol wider than the measure is still divided, where the line-break rules allow, so a long web address in a narrow column breaks inside.

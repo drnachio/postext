@@ -3,12 +3,12 @@
 export const metadata = {
   title: 'ダイアグラムとグラフ',
   sidebarTitle: 'ダイアグラムとグラフ',
-  description: 'フローチャート、シーケンス図、状態遷移図、クラス図、ER 図、円グラフ・XY グラフ・四象限チャートを Mermaid で記述する方法。Postext は本の書体で描画し、段幅に合わせ、図として番号を振り、体裁を設定から決めます',
+  description: 'フローチャート、シーケンス図、状態遷移図、クラス図、ER 図、円グラフ・XY グラフ・四象限チャート、ガントチャート、タイムライン、マインドマップ、Git グラフ、ユーザージャーニーを Mermaid で、グラフを Graphviz DOT・D2・PlantUML で記述する方法。Postext は本の書体で描画し、段幅に合わせ、図として番号を振り、体裁を設定から決めます',
   lang: 'ja',
-  lastUpdated: '2026-12-11',
-  readingTime: '10分',
+  lastUpdated: '2026-12-13',
+  readingTime: '13分',
   order: 40,
-  plainSummary: "このページでは、Postext の本にダイアグラムやグラフをテキストで書いて入れる方法を説明します。コードフェンスの中に Mermaid という言語で図を書くと、Postext が本の書体と色で描きます。キャプションのある図は図版と同じく番号が付き、キャプションのない図は書いた位置にそのまま置かれます。すべての図の見た目は設定の一つのセクションで決まり、テーマ、クラス、図の種類ごとの設定を使えます。最後に、Postext が出す警告と、この最初の版でできないことをまとめています。",
+  plainSummary: "このページでは、Postext の本にダイアグラムやグラフをテキストで書いて入れる方法を説明します。コードフェンスの中に Mermaid という言語（または Graphviz DOT、D2、PlantUML）で図を書くと、Postext が本の書体と色で描きます。キャプションのある図は図版と同じく番号が付き、キャプションのない図は書いた位置にそのまま置かれます。すべての図の見た目は設定の一つのセクションで決まり、テーマ、クラス、図の種類ごとの設定を使えます。最後に、Postext が出す警告と、この最初の版でできないことをまとめています。",
 };
 
 # ダイアグラムとグラフ
@@ -48,10 +48,75 @@ flowchart TD
     <tr><td>円グラフ</td><td><code>pie</code></td><td>割合付きの扇形。表記は本の言語に従います（スペイン語では <code>52 %</code>、英語では <code>52%</code>）</td></tr>
     <tr><td>XY グラフ</td><td><code>xychart-beta</code></td><td>目盛り付きの軸に並ぶ棒と折れ線の系列</td></tr>
     <tr><td>四象限チャート</td><td><code>quadrantChart</code></td><td>点と軸ラベルを持つ四つの象限</td></tr>
+    <tr><td>ガントチャート</td><td><code>gantt</code></td><td>日付の軸に並ぶ、セクションごとのタスク。<code>dateFormat</code>、<code>axisFormat</code>、<code>tickInterval</code>、ID、<code>after</code>、期間、<code>done</code>、<code>active</code>、<code>crit</code>、マイルストーン、<code>excludes weekends</code></td></tr>
+    <tr><td>タイムライン</td><td><code>timeline</code></td><td>セクションにまとめた期間とその出来事</td></tr>
+    <tr><td>マインドマップ</td><td><code>mindmap</code></td><td>インデントで書く木。ノードの形は <code>[ ]</code>、<code>( )</code>、<code>(( ))</code>、<code>)) ((</code>、<code>) (</code>、<code>{'{{ }}'}</code></td></tr>
+    <tr><td>Git グラフ</td><td><code>gitGraph</code></td><td>コミット、ブランチ、チェックアウト、マージ、チェリーピック、タグ。ブランチごとに 1 本のレーンを使い、左から右または上から下へ進みます</td></tr>
+    <tr><td>ユーザージャーニー</td><td><code>journey</code></td><td>1 から 5 で採点した、セクションごとのタスクと、それに関わるアクター</td></tr>
   </tbody>
 </table>
 
-これ以外の Mermaid の種類（ガントチャート、タイムライン、マインドマップ、Git グラフなど）はまだ描けません。空の枠が印刷され、警告がその種類を知らせます。代わりにソースをコードとして印刷したいときは、フェンスに `{listing}` を付けてください。
+これ以外の Mermaid の種類（サンキー図、ブロック図、パケット図など）は描けません。空の枠が印刷され、警告がその種類を知らせます。代わりにソースをコードとして印刷したいときは、フェンスに `{listing}` を付けてください。
+
+### 計画、木、ジャーニー
+
+postext 1.138 から、さらに五つの Mermaid の種類を描けます。
+
+- <strong>ガントチャート</strong>は段の幅いっぱいに描かれ、タスク名が左、日付の軸が上に来ます。軸のラベルは本の言語で書かれ（スペイン語では `5 ene`、英語では `Jan 5`）、間隔は収まるように選ばれます。`axisFormat` を指定すればそれに従います（`%d/%m`）。`excludes` で除いた日には網がかかり、日数で指定したタスクはその日をまたいで延びます。`done` のタスクは淡く、`active` のタスクは輪郭で、`crit` のタスクはテーマの `critical` の色で描かれ、マイルストーンはひし形になります。
+- <strong>タイムライン</strong>は期間を段の横方向に並べ、それぞれの下に出来事を置きます。横に収まらないときは、ページの下方向に一列で並べます。
+- <strong>マインドマップ</strong>はルートから左右両側に広がり、枝はテーマの色で描かれます。括弧なしで書いたノードは、線の上に載るテキストとして組まれます。
+- <strong>Git グラフ</strong>はブランチごとに名前付きのレーンを設け、マージと分岐を曲線で描きます。`gitGraph TB:` と書くとページの下方向に進みます。
+- <strong>ユーザージャーニー</strong>はタスクを行に並べて 1 から 5 の尺度に照らし、点数ごとの顔とそれらを結ぶ線を描き、各タスクのアクターを示します。
+
+````markdown
+```mermaid {caption="Producing the book"}
+gantt
+  dateFormat YYYY-MM-DD
+  excludes weekends
+  section Manuscript
+    Draft    :done, draft, 2026-01-05, 12d
+    Editing  :active, edit, after draft, 8d
+  section Production
+    Layout   :crit, after edit, 6d
+    Sign-off :milestone, 2026-02-16, 0d
+```
+````
+
+## ほかのダイアグラム言語
+
+postext 1.138 から、さらに三つの言語を読み、Mermaid と同じエンジン、書体、テーマで描きます。どの読み取り器を使うかはフェンスの言語で決まります。
+
+<table>
+  <thead>
+    <tr>
+      <th>フェンス</th>
+      <th>言語</th>
+      <th>読み取る内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>dot</code>、<code>graphviz</code></td><td>Graphviz DOT</td><td><code>digraph</code> と <code>graph</code>、ノードと辺の連鎖、<code>node</code> と <code>edge</code> の既定値、属性 <code>label</code>、<code>shape</code>、<code>style</code>、<code>color</code>、<code>fillcolor</code>、<code>fontcolor</code>、<code>dir</code>、<code>arrowhead</code>、<code>arrowtail</code>、<code>taillabel</code>、<code>headlabel</code>、<code>minlen</code>、<code>rankdir</code>、テキストとして読むレコードラベルと HTML ラベル、グループとして扱う <code>cluster</code> サブグラフ。フローチャートとして描画</td></tr>
+    <tr><td><code>d2</code></td><td>D2</td><td>図形とそのラベル、<code>shape</code>（box、circle、oval、diamond、cylinder、person、hexagon、document など。<code>sql_table</code> と <code>class</code> は行を持つ箱になります）、ラベルや連鎖を伴う接続 <code>-></code>、<code>&lt;-</code>、<code>&lt;-></code>、<code>--</code>、グループとして扱うコンテナー、<code>direction</code>、<code>style.fill</code>、<code>style.stroke</code>、<code>style.stroke-dash</code>。フローチャートとして描画</td></tr>
+    <tr><td><code>plantuml</code>、<code>puml</code></td><td>PlantUML</td><td>シーケンス図（あらゆる種類の参加者、<code>as</code> による別名、<code>-></code> と <code>--></code> のメッセージ、<code>++</code>/<code>--</code> と <code>activate</code>、<code>return</code>、ノート、<code>alt</code>/<code>else</code>、<code>loop</code>、<code>opt</code>、<code>par</code>、<code>group</code>、ボックス、<code>autonumber</code>）とクラス図（<code>class</code>、<code>abstract</code>、<code>interface</code>、<code>enum</code>、ステレオタイプ、フィールドとメソッド、<code>{'{static}'}</code> と <code>{'{abstract}'}</code>、多重度とラベル付きの関係、<code>extends</code> と <code>implements</code>、パッケージ、ノート）。Mermaid のシーケンス図とクラス図として描画</td></tr>
+  </tbody>
+</table>
+
+````markdown
+```dot {caption="Editing a chapter"}
+digraph {
+  rankdir=LR
+  node [shape=box, style=rounded]
+  subgraph cluster_edit { label="Editing"; draft; review }
+  draft -> review [label="send"]
+  review -> draft [label="changes", style=dashed]
+  review -> typeset -> print
+}
+```
+````
+
+どの読み取り器も上の範囲だけを受け付けます。使えない行は、その行番号を示す `syntaxError` 警告とともに無視されます。元のツール独自の見た目に関する属性（書体名、`skinparam`、文字サイズ）は、見た目は本が決めるので `styleIgnored` 警告とともに無視されます。ほかの種類の PlantUML 図（アクティビティ図、ユースケース図、状態遷移図、コンポーネント図、マインドマップ、ガントチャート）は `typeUnsupported` になります。Graphviz 独自のレイアウト属性（`rank`、`nodesep`、ポート）には従いません。レイアウトは Postext のものです。
+
+`diagrams.inputs` には描画する言語を並べます。既定値は `['mermaid', 'dot', 'd2', 'plantuml']` です。ここにない言語のフェンスはコードとして印刷されます。そのため、```` ```dot ```` ブロックが読むためのコードリストであるマニュアルでは、`inputs: ['mermaid']` にすればリストのまま残せます。
 
 ## 図の書き方
 
@@ -186,11 +251,11 @@ Mermaid では図の中で色を指定できます。`style A fill:#f9f`、`clas
 
 ## 機能を切る
 
-`diagrams.enabled: false` にすると、`mermaid` ブロックはすべてコードとして印刷されます。この機能より前に保存された本（設定ルール 23 以前）で本文に `mermaid` ブロックがあるものは `enabled: false` で開かれ、以前と同じレイアウトになります。図を描くにはオンにしてください。
+`diagrams.enabled: false` にすると、図のブロックはすべてコードとして印刷されます。この機能より前に保存された本（設定ルール 23 以前）で本文に `mermaid` ブロックがあるものは `enabled: false` で開かれ、以前と同じレイアウトになります。図を描くにはオンにしてください。同じように、postext 1.138 より前に保存された本（ルール 24 以前）で本文に `dot`、`graphviz`、`d2`、`plantuml`、`puml` のブロックがあるものは `diagrams.inputs: ['mermaid']` で開かれ、その言語を加えるまでそれらのブロックはコードのままです。
 
 ## 警告
 
-問題はそれぞれ、図の ID と `problem` を持つ `diagram` 警告として報告されます。
+問題はそれぞれ、図の ID と `problem` を持つ `diagram` 警告として報告されます。DOT、D2、PlantUML で書いた図は `format` も持ち、警告はその言語を示します。
 
 <table>
   <thead>
@@ -201,8 +266,8 @@ Mermaid では図の中で色を指定できます。`style A fill:#f9f`、`clas
   </thead>
   <tbody>
     <tr><td><code>syntaxError</code></td><td>読めない行があって無視された、またはまったく読めなかった</td></tr>
-    <tr><td><code>typeUnsupported</code></td><td>Postext がまだ描けない Mermaid の種類</td></tr>
-    <tr><td><code>styleIgnored</code></td><td>図の中に書かれた色が無視された（<code>sourceStyles: 'classes'</code>）</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>Postext が描けない Mermaid または PlantUML の種類</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>図の中に書かれた色が無視された（<code>sourceStyles: 'classes'</code>）、または元のツールの見た目の指定が無視された（DOT の書体名、PlantUML の <code>skinparam</code>、マインドマップのアイコン）</td></tr>
     <tr><td><code>unknownClass</code></td><td><code>diagrams.classes</code> のどの項目にもないクラス</td></tr>
     <tr><td><code>unknownTheme</code></td><td>組み込みにも <code>diagramThemes</code> にもない <code>theme=…</code></td></tr>
     <tr><td><code>chartDataMissing</code></td><td>値のないグラフ</td></tr>
@@ -213,15 +278,15 @@ Mermaid では図の中で色を指定できます。`style A fill:#f9f`、`clas
 
 ## Sandbox では
 
-設定は **図と表 › ダイアグラム**、**図のクラス**、**図のテーマ** にあります。どの項目も、自分で指定するまではテーマの値を表示します。図の種類ごとの見た目は、ダイアグラムのセクションの下で種類を選んで設定します。
+設定は **図と表 › ダイアグラム**、**図のクラス**、**図のテーマ** にあります。ダイアグラムのセクションの **ダイアグラムの言語** で、フェンスの言語ごとにオンとオフを切り替えます。どの項目も、自分で指定するまではテーマの値を表示します。図の種類ごとの見た目は、ダイアグラムのセクションの下で種類を選んで設定します。
 
 ## 開発者向け
 
-`renderDiagram(source, options)` は Mermaid のソースを SVG と、Postext が描画する要素に変換します。`parseMermaid` はモデルを、`describeDiagram` は代替テキストに使う説明文を、`diagramLookOf(config, type, theme)` はある設定のもとで図がとる見た目を返します。`DIAGRAM_THEME_IDS` は組み込みテーマの一覧、`MERMAID_TYPES` は描画できる Mermaid の種類の一覧です。
+`renderDiagram(source, format, options)` は `format`（`'mermaid'`、`'dot'`、`'d2'`、`'plantuml'`）のソースを SVG と、Postext が描画する要素に変換します。`parseMermaid` は Mermaid のソースのモデルを、`parseDiagram(source, format)` は四つのどの形式のモデルも返します。`DIAGRAM_FORMATS` は形式の一覧、`DIAGRAM_FORMAT_NAMES` はその名前の一覧です。`describeDiagram` は代替テキストに使う説明文を、`diagramLookOf(config, type, theme)` はある設定のもとで図がとる見た目を返します。`DIAGRAM_THEME_IDS` は組み込みテーマの一覧、`MERMAID_TYPES` は描画できる Mermaid の種類の一覧です。
 
 ## この版の制限
 
-- 描けるのは上の表にある Mermaid の種類だけです。
+- 描けるのは上の表にある Mermaid の種類と、DOT、D2、PlantUML のうち[ほかのダイアグラム言語](#ほかのダイアグラム言語)に挙げた範囲だけです。
 - 図は印刷用の図として一度だけ描かれます。アニメーション、クリックでの移動、ドラッグでの編集はありません。
 - レイアウトは Postext 独自のものです。Mermaid の向き、順序、グループには従いますが、箱の位置は Mermaid の Web レンダラーとまったく同じにはなりません。
 - 図が段やページをまたいで分割されることはありません。縦に長い図は 1 ページに収めるか、二つに分けてください。

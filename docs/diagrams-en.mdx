@@ -3,12 +3,12 @@
 export const metadata = {
   title: 'Diagrams and charts',
   sidebarTitle: 'Diagrams and charts',
-  description: 'Write flowcharts, sequence, state, class and entity–relationship diagrams and pie, XY and quadrant charts in Mermaid; Postext draws them in the book\'s fonts, fits them to the column, numbers them as figures and styles them from configuration',
+  description: 'Write flowcharts, sequence, state, class and entity–relationship diagrams, pie, XY and quadrant charts, Gantt charts, timelines, mind maps, Git graphs and user journeys in Mermaid, or graphs in Graphviz DOT, D2 and PlantUML; Postext draws them in the book\'s fonts, fits them to the column, numbers them as figures and styles them from configuration',
   lang: 'en',
-  lastUpdated: '2026-12-11',
-  readingTime: '10 min',
+  lastUpdated: '2026-12-13',
+  readingTime: '13 min',
   order: 40,
-  plainSummary: "This page explains how to put diagrams and charts in a Postext book by writing them as text. You write a diagram in the Mermaid language inside a fenced block, and Postext draws it with the fonts and colours of the book. A diagram with a caption is numbered like a figure; one without a caption stays where you wrote it. The look of every diagram comes from one configuration section, with themes, classes and settings per type of diagram. The page ends with the warnings Postext gives and the limits of this first version.",
+  plainSummary: "This page explains how to put diagrams and charts in a Postext book by writing them as text. You write a diagram in the Mermaid language (or in Graphviz DOT, D2 or PlantUML) inside a fenced block, and Postext draws it with the fonts and colours of the book. A diagram with a caption is numbered like a figure; one without a caption stays where you wrote it. The look of every diagram comes from one configuration section, with themes, classes and settings per type of diagram. The page ends with the warnings Postext gives and the limits of this first version.",
 };
 
 # Diagrams and charts
@@ -48,10 +48,75 @@ Postext draws diagrams itself, with its own layout engine: there is no browser, 
     <tr><td>Pie</td><td><code>pie</code></td><td>Slices with their share, in the language of the book (<code>52 %</code> in Spanish, <code>52%</code> in English)</td></tr>
     <tr><td>XY chart</td><td><code>xychart-beta</code></td><td>Bar and line series on a numbered axis</td></tr>
     <tr><td>Quadrant</td><td><code>quadrantChart</code></td><td>Four quadrants with points and axis labels</td></tr>
+    <tr><td>Gantt</td><td><code>gantt</code></td><td>Tasks in sections on a dated axis: <code>dateFormat</code>, <code>axisFormat</code>, <code>tickInterval</code>, ids, <code>after</code>, durations, <code>done</code>, <code>active</code>, <code>crit</code>, milestones, <code>excludes weekends</code></td></tr>
+    <tr><td>Timeline</td><td><code>timeline</code></td><td>Periods with their events, grouped in sections</td></tr>
+    <tr><td>Mind map</td><td><code>mindmap</code></td><td>A tree written by indentation, with the node shapes <code>[ ]</code>, <code>( )</code>, <code>(( ))</code>, <code>)) ((</code>, <code>) (</code> and <code>{'{{ }}'}</code></td></tr>
+    <tr><td>Git graph</td><td><code>gitGraph</code></td><td>Commits, branches, checkouts, merges, cherry-picks and tags, one lane per branch, left to right or top to bottom</td></tr>
+    <tr><td>User journey</td><td><code>journey</code></td><td>Tasks in sections scored from 1 to 5, with the actors who take part</td></tr>
   </tbody>
 </table>
 
-A diagram of another Mermaid type (Gantt, timeline, mind map, Git graph and the rest) is not drawn yet: it prints as an empty box and a warning names its type. Mark the fence `{listing}` to print its source as code instead.
+A diagram of another Mermaid type (Sankey, block, packet and the rest) is not drawn: it prints as an empty box and a warning names its type. Mark the fence `{listing}` to print its source as code instead.
+
+### Plans, trees and journeys
+
+Since postext 1.138 five more Mermaid types are drawn:
+
+- A **Gantt chart** takes the width of its column: task names on the left, a dated axis on top. The axis labels are written in the language of the book (`5 ene` in Spanish, `Jan 5` in English), with the step chosen to fit, unless `axisFormat` sets them (`%d/%m`). Days left out by `excludes` are shaded, and a task given in days runs over them. `done` tasks are pale, `active` ones outlined, `crit` ones take the theme's `critical` colour, and a milestone is a diamond.
+- A **timeline** sets its periods across the column, each with its events below. When they do not fit across, it stands down the page on one line.
+- A **mind map** grows from its root on both sides, its branches in the theme's colours. A node written without brackets is set as text on a line.
+- A **Git graph** gives each branch a lane with its name, and draws merges and branch points as curves. `gitGraph TB:` turns it to run down the page.
+- A **user journey** puts its tasks in rows against a scale from 1 to 5, with a face for each score and a line through them, and marks the actors of each task.
+
+````markdown
+```mermaid {caption="Producing the book"}
+gantt
+  dateFormat YYYY-MM-DD
+  excludes weekends
+  section Manuscript
+    Draft    :done, draft, 2026-01-05, 12d
+    Editing  :active, edit, after draft, 8d
+  section Production
+    Layout   :crit, after edit, 6d
+    Sign-off :milestone, 2026-02-16, 0d
+```
+````
+
+## Other diagram languages
+
+Since postext 1.138 three more languages are read and drawn with the same engine, fonts and themes as Mermaid. The fence language picks the reader:
+
+<table>
+  <thead>
+    <tr>
+      <th>Fence</th>
+      <th>Language</th>
+      <th>What is read</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>dot</code>, <code>graphviz</code></td><td>Graphviz DOT</td><td><code>digraph</code> and <code>graph</code>, nodes and edge chains, <code>node</code> and <code>edge</code> defaults, the attributes <code>label</code>, <code>shape</code>, <code>style</code>, <code>color</code>, <code>fillcolor</code>, <code>fontcolor</code>, <code>dir</code>, <code>arrowhead</code>, <code>arrowtail</code>, <code>taillabel</code>, <code>headlabel</code>, <code>minlen</code>, <code>rankdir</code>, record and HTML labels as text, and <code>cluster</code> subgraphs as groups. Drawn as a flowchart</td></tr>
+    <tr><td><code>d2</code></td><td>D2</td><td>Shapes and their labels, <code>shape</code> (box, circle, oval, diamond, cylinder, person, hexagon, document and more, <code>sql_table</code> and <code>class</code> as boxes with rows), connections <code>-></code>, <code>&lt;-</code>, <code>&lt;-></code> and <code>--</code> with labels and chains, containers as groups, <code>direction</code>, <code>style.fill</code>, <code>style.stroke</code> and <code>style.stroke-dash</code>. Drawn as a flowchart</td></tr>
+    <tr><td><code>plantuml</code>, <code>puml</code></td><td>PlantUML</td><td>Sequence diagrams (participants of every kind, <code>as</code> aliases, <code>-></code> and <code>--></code> messages, <code>++</code>/<code>--</code> and <code>activate</code>, <code>return</code>, notes, <code>alt</code>/<code>else</code>, <code>loop</code>, <code>opt</code>, <code>par</code>, <code>group</code>, boxes, <code>autonumber</code>) and class diagrams (<code>class</code>, <code>abstract</code>, <code>interface</code>, <code>enum</code>, stereotypes, fields and methods, <code>{'{static}'}</code> and <code>{'{abstract}'}</code>, relations with multiplicities and labels, <code>extends</code> and <code>implements</code>, packages, notes). Drawn as Mermaid's sequence and class diagrams</td></tr>
+  </tbody>
+</table>
+
+````markdown
+```dot {caption="Editing a chapter"}
+digraph {
+  rankdir=LR
+  node [shape=box, style=rounded]
+  subgraph cluster_edit { label="Editing"; draft; review }
+  draft -> review [label="send"]
+  review -> draft [label="changes", style=dashed]
+  review -> typeset -> print
+}
+```
+````
+
+Each reader takes the subset above. A line it cannot use is left out with a `syntaxError` warning that gives its line; an attribute about the source tool's own look (a font name, `skinparam`, a font size) is left out with a `styleIgnored` warning, since the book sets the look; and a PlantUML diagram of another kind (activity, use case, state, component, mind map, Gantt) gives `typeUnsupported`. Graphviz's own layout attributes (`rank`, `nodesep`, ports) are not followed: the layout is Postext's.
+
+`diagrams.inputs` lists the languages that are drawn: `['mermaid', 'dot', 'd2', 'plantuml']` by default. A fence in a language left out prints as code, so a manual whose ```` ```dot ```` blocks are listings to read keeps them as listings with `inputs: ['mermaid']`.
 
 ## Writing a diagram
 
@@ -186,11 +251,11 @@ Mermaid lets a diagram set its own colours: `style A fill:#f9f`, the colours of 
 
 ## Turning it off
 
-`diagrams.enabled: false` prints every `mermaid` block as code. A book stored before this feature (config rules 23 or older) whose text holds a `mermaid` block is opened with `enabled: false`, so it lays out as it did; turn it on to draw its diagrams.
+`diagrams.enabled: false` prints every diagram block as code. A book stored before this feature (config rules 23 or older) whose text holds a `mermaid` block is opened with `enabled: false`, so it lays out as it did; turn it on to draw its diagrams. In the same way, a book stored before postext 1.138 (rules 24 or older) whose text holds a `dot`, `graphviz`, `d2`, `plantuml` or `puml` block is opened with `diagrams.inputs: ['mermaid']`, so those blocks stay code until you add their language.
 
 ## Warnings
 
-Each problem is a `diagram` warning with the diagram's id and a `problem`:
+Each problem is a `diagram` warning with the diagram's id and a `problem`. A diagram written in DOT, D2 or PlantUML also carries its `format`, and the warning names that language:
 
 <table>
   <thead>
@@ -201,8 +266,8 @@ Each problem is a `diagram` warning with the diagram's id and a `problem`:
   </thead>
   <tbody>
     <tr><td><code>syntaxError</code></td><td>A line could not be read and was left out, or nothing could be read at all</td></tr>
-    <tr><td><code>typeUnsupported</code></td><td>A Mermaid type Postext does not draw yet</td></tr>
-    <tr><td><code>styleIgnored</code></td><td>Colours written in the diagram were left out (<code>sourceStyles: 'classes'</code>)</td></tr>
+    <tr><td><code>typeUnsupported</code></td><td>A Mermaid or PlantUML type Postext does not draw</td></tr>
+    <tr><td><code>styleIgnored</code></td><td>Colours written in the diagram were left out (<code>sourceStyles: 'classes'</code>), or a look of the source tool (a DOT font name, a PlantUML <code>skinparam</code>, a mind map icon)</td></tr>
     <tr><td><code>unknownClass</code></td><td>A class no <code>diagrams.classes</code> entry styles</td></tr>
     <tr><td><code>unknownTheme</code></td><td>A <code>theme=…</code> that is neither built in nor in <code>diagramThemes</code></td></tr>
     <tr><td><code>chartDataMissing</code></td><td>A chart with no values</td></tr>
@@ -213,15 +278,15 @@ Each problem is a `diagram` warning with the diagram's id and a `problem`:
 
 ## In the Sandbox
 
-The settings live in **Figures → Diagrams**, **Diagram classes** and **Diagram themes**. Every field shows what the theme gives until you set it, and the look of one type of diagram is set by picking the type at the foot of the Diagrams section.
+The settings live in **Figures → Diagrams**, **Diagram classes** and **Diagram themes**. **Diagram languages** in the Diagrams section turns each fence language on or off. Every field shows what the theme gives until you set it, and the look of one type of diagram is set by picking the type at the foot of the Diagrams section.
 
 ## For developers
 
-`renderDiagram(source, options)` draws a Mermaid source to an SVG and the items Postext paints; `parseMermaid` returns the model; `describeDiagram` the text description used as alt text; `diagramLookOf(config, type, theme)` the look a diagram takes under a configuration. `DIAGRAM_THEME_IDS` lists the built-in themes and `MERMAID_TYPES` the Mermaid types that are drawn.
+`renderDiagram(source, format, options)` draws a source in `format` (`'mermaid'`, `'dot'`, `'d2'` or `'plantuml'`) to an SVG and the items Postext paints; `parseMermaid` returns the model of a Mermaid source and `parseDiagram(source, format)` that of any of the four; `DIAGRAM_FORMATS` lists the formats and `DIAGRAM_FORMAT_NAMES` their names; `describeDiagram` the text description used as alt text; `diagramLookOf(config, type, theme)` the look a diagram takes under a configuration. `DIAGRAM_THEME_IDS` lists the built-in themes and `MERMAID_TYPES` the Mermaid types that are drawn.
 
 ## Limits of this version
 
-- Only the Mermaid types in the table above are drawn.
+- Only the Mermaid types in the table above are drawn, and of DOT, D2 and PlantUML only the subset listed under [Other diagram languages](#other-diagram-languages).
 - Diagrams are drawn once, as print drawings: no animation, no clicking through, no editing by dragging.
 - The layout is Postext's own. It follows Mermaid's direction, order and groups, but boxes do not land in exactly the place Mermaid's web renderer puts them.
 - A diagram is never split across columns or pages. Keep a tall one to a page, or split it in two.

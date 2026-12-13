@@ -4,7 +4,7 @@
 // items of the row's menu, one per format (a book in several languages
 // asks which edition), and the line of the panel that follows the work.
 
-import { BookOpen, FileText, Globe, Layers, X } from 'lucide-react';
+import { BookOpen, FileText, Globe, GripVertical, Layers, X } from 'lucide-react';
 import { type ProjectSummary, useSandboxActiveProjectId, useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import type { CompiledFormat, CompileProgress } from '../../export/compileBook.js';
 import type { CompileChoice } from '../../export/useCompileBook.js';
@@ -21,9 +21,12 @@ const FORMATS = [
   // Every version on one page, with a switcher (#1986): a book with variants.
   { format: 'html', icon: <Layers size={13} />, label: 'projectCompileHtmlVersions', choice: { htmlVersions: true }, versions: true },
   { format: 'epub', icon: <BookOpen size={13} />, label: 'projectCompileEpub' },
+  // The book in braille, as its braille settings say (#1977).
+  { format: 'brf', icon: <GripVertical size={13} />, label: 'projectCompileBrf' },
+  { format: 'pef', icon: <GripVertical size={13} />, label: 'projectCompilePef' },
 ] as const satisfies readonly { format: CompiledFormat; icon: unknown; label: keyof SandboxLabels; choice?: CompileChoice; versions?: boolean }[];
 
-const FORMAT_NAMES: Record<CompiledFormat, string> = { pdf: 'PDF', html: 'HTML', epub: 'EPUB 3', jats: 'JATS', bits: 'BITS' };
+const FORMAT_NAMES: Record<CompiledFormat, string> = { pdf: 'PDF', html: 'HTML', epub: 'EPUB 3', jats: 'JATS', bits: 'BITS', brf: 'BRF', pef: 'PEF' };
 
 /** The editions a download asks between: every language of a book kept in
  *  several, none for a book in one (it is written as it opens). */

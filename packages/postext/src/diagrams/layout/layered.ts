@@ -11,6 +11,7 @@ import type { GraphDirection } from '../model.js';
 import type { Pt } from '../paint/drawing.js';
 import { orderRanks, type OrderItem } from './order.js';
 import { solveCross } from './cross.js';
+import { straighten } from './straighten.js';
 import { routeEdges, type RoutedEdge } from './route.js';
 
 export interface LayoutNodeIn {
@@ -24,6 +25,9 @@ export interface LayoutNodeIn {
   extent?: (dx: number, halfCross: number, halfRank: number) => number;
   /** Room kept free on both sides across the ranks (a loop beside it). */
   margin?: number;
+  /** A decision (diamond, hexagon): with several ways out, the outer ones
+   *  leave from its side corners. */
+  sidePorts?: boolean;
 }
 
 export interface LayoutEdgeIn {
@@ -156,6 +160,22 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     for (const e of succs.get(v)!) r = Math.min(r, rank.get(dir(e).to)! - len(e));
     if (Number.isFinite(r) && r > rank.get(v)!) rank.set(v, r);
   }
+  // A node with more edges going out than coming in moves down as far as
+  // its successors let it: its edges get shorter in all (a step of network
+  // simplex, #1970). Longest path already sets every other node as high as
+  // it can go.
+  for (let pass = 0; pass < 8; pass++) {
+    let moved = false;
+    for (let i = topo.length - 1; i >= 0; i--) {
+      const v = topo[i]!;
+      const outs = succs.get(v)!;
+      if (outs.length === 0 || preds.get(v)!.length >= outs.length) continue;
+      let r = Infinity;
+      for (const e of outs) r = Math.min(r, rank.get(dir(e).to)! - len(e));
+      if (Number.isFinite(r) && r > rank.get(v)!) { rank.set(v, r); moved = true; }
+    }
+    if (!moved) break;
+  }
   const maxRank = Math.max(0, ...rank.values());
 
   // ---- items: nodes, the points of edges over more than one rank, and a
@@ -227,6 +247,11 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     const c = titleOf(g);
     return { before: a, after: b, minWidth: (sideways ? c.titleH : c.titleW) + 2 * pad };
   }, opt.nodeSep);
+  const nodeById = new Map(nodesIn.map((n) => [n.id, n]));
+  straighten(ranks, links, chainOf, opt.nodeSep, pad, (node, it) => {
+    const n = nodeById.get(node.node!)!;
+    return n.extent === undefined || (n.sidePorts === true && it.rank > node.rank);
+  });
 
   // ---- along: rank lines, with room for group titles and paddings.
   const along: number[] = ranks.map((r) => r.reduce((m, it) => Math.max(m, it.along), 0));
@@ -283,7 +308,7 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
 
   // ---- edges, internal.
   const routed = routeEdges({
-    edges, reversed, chains, byNode, nodesIn, ys, along, rankSep: opt.rankSep, nodeSep: opt.nodeSep, maxRank,
+    edges, reversed, chains, byNode, nodesIn, ranks, ys, along, rankSep: opt.rankSep, nodeSep: opt.nodeSep, maxRank,
     dir: (e) => dir(e),
   });
 

@@ -232,7 +232,7 @@ postext pdf book.postext --review-conditions -o review.pdf
 
 ## InDesign 中的版本
 
-`postext idml` 把书的每个版本都作为 InDesign 条件文本写入包中（自 postext 1.135 起）：
+`postext idml` 把书的每个版本都作为 InDesign 条件文本写入包中（自 postext 1.132 起）：
 
 - 每个轴的每个值都是一个条件，以轴和值及其标签命名（`Audience: Teacher's edition`），指示标记使用该轴的颜色；涉及多个轴或带 `not` 的测试成为一个以测试本身命名的条件（`audience=teacher and region=us`）；
 - 条件保留的文本带有该条件：`:when[…]` 短语在它自己的字符上，块、标题的节或单行元素在它的所有段落上；
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` 以同样的方式读回包：条件读作轴，条件集读作变体，打开的条件集读作 `active`，自定文本变量读作变量。条件下的文本还原为 `:when[…]{…}`，全部文本处于同一条件下的段落还原为 `:::when` 块。在 InDesign 中手工建立的条件成为一个独立的轴，取值为 `shown` 和 `hidden`。`--conditions visible` 只保留打开的文本，与 1.135 之前的导入相同。
+`postext import-idml` 以同样的方式读回包：条件读作轴，条件集读作变体，打开的条件集读作 `active`，自定文本变量读作变量。条件下的文本还原为 `:when[…]{…}`，全部文本处于同一条件下的段落还原为 `:::when` 块。在 InDesign 中手工建立的条件成为一个独立的轴，取值为 `shown` 和 `hidden`。`--conditions visible` 只保留打开的文本，与 1.132 之前的导入相同。
