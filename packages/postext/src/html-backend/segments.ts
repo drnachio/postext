@@ -7,11 +7,10 @@ import { joiningScriptIn } from '../measure/rtl/joining.js';
 import { cellsOf } from '../paint/wordPieces.js';
 import { sideMarkerHtml, lineMarksHtml, warichuHtml, rubyHtml, kuntenHtml } from './htmlAnnotations.js';
 import { leaderHtml, renderSwatchSegment, renderChip } from './lines.js';
-import { codeCalloutHtml } from './codeCallouts.js';
 import { type HtmlPaint, ownShaping } from './render.js';
-import { lineEndHtml, glossLinkRuns, wordSegmentsOf, pickSegmentColor, renderWordTextSegment, segmentHref, copyTextHtml, renderMathSegmentSvg, scoreSegmentSvg, renderRefRuns, refLinks, refKey, renderTextSegment, rubyRuns, struckHtml } from './segmentText.js';
+import { lineEndHtml, glossLinkRuns, wordSegmentsOf, pickSegmentColor, renderWordTextSegment, segmentHref, copyTextHtml, renderMathSegmentSvg, scoreSegmentSvg, renderRefRuns, refLinks, refKey, renderTextSegment, rubyRuns, struckHtml, anchorElementId } from './segmentText.js';
 import { type TextDirection, dirAttr, pickSegmentFont, quoteFontString, ligaturesDecl, segmentBox, lineCjkDecl, segmentCjk, PLAIN_BOX } from './styles.js';
-import { wordsHtml } from './textRuns.js';
+import { wordsHtml, esc } from './textRuns.js';
 import { lineLinkUnderlinesHtml } from './linkPaint.js';
 
 /**
@@ -361,4 +360,20 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
   // The lines under the links (#1402).
   if (line.linkUnderlines) parts.push(lineLinkUnderlinesHtml(line, block.color));
   return parts.join('');
+}
+
+// Code callout markers in the HTML (#2010): the glyph a listing's line
+// ends with, kept out of a selection and of the accessibility tree (the
+// list item it links to reads its number), as the line numbers are.
+
+/** `glyph` (a chip's HTML) as the marker of `seg`: in a link to its list
+ *  item when the listing has an id. */
+export function codeCalloutHtml(seg: VDTLineSegment, glyph: string): string {
+  const co = seg.codeCallout!;
+  const attrs = `class="pt-conum" data-value="${co.number}" aria-hidden="true" style="user-select:none;-webkit-user-select:none;"`;
+  if (co.href?.startsWith('#')) {
+    const id = encodeURIComponent(anchorElementId(co.href.slice(1)));
+    return `<a ${attrs} href="#${esc(id)}" tabindex="-1">${glyph}</a>`;
+  }
+  return `<span ${attrs}>${glyph}</span>`;
 }
