@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "endnotes-instead-of-footnotes",
-  "sourceHash": "b20b8cafadce960a980575a56d011b302e31059d5d2608501240596d5e3e0098",
+  "sourceHash": "8e1a1281868013312849d37b74e5e34e372e52f97af78bfde886315110d97cef",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:49.007Z",
+  "capturedAt": "2026-12-13T22:06:56.701Z",
   "variants": {
     "en": {
-      "hash8": "9c1b9dc2",
+      "hash8": "c3cab694",
       "vdtHash": "1b881f27e27008718053c351958caa14f9b2203f",
       "timings": {
-        "importMs": 1845,
-        "fontsMs": 600,
-        "buildMs": 75,
-        "totalMs": 3561,
+        "importMs": 329,
+        "fontsMs": 75,
+        "buildMs": 66,
+        "totalMs": 1064,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Libre Bodoni"
         ],
         "pages": 5,
-        "ownLines": 185
+        "ownLines": 179
       },
       "pages": [
         {
@@ -125,7 +125,7 @@
       },
       "sandbox": {
         "file": "endnotes-instead-of-footnotes.postext",
-        "bytes": 78109,
+        "bytes": 78599,
         "folio": "3d3a1e90",
         "chapters": [
           {
@@ -211,6 +211,12 @@
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "locale",
@@ -238,6 +244,8 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -252,14 +260,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 333,
-        "designElements": 18,
+        "configLeaves": 411,
+        "designElements": 23,
         "directives": [
           ":::paragraphs"
         ],
@@ -332,6 +341,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "super-subscripts"
         ],
@@ -349,16 +359,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
