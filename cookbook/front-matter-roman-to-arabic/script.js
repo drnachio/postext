@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 006 · Front matter: roman folios, then page 1 ═══════════
 // https://postext.dev/en/cookbook/front-matter-roman-to-arabic
 // Code: MIT · Text: M. & P. B. Shelley, 1818 (PD) · Pictures: diffusion models; marks drawn in code
-// Fonts: Fanwood Text, Playfair Display SC, Cinzel (SIL OFL 1.1) · Needs postext ≥ 1.34.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Fanwood Text, Playfair Display SC, Cinzel (SIL OFL 1.1) · Needs postext ≥ 1.134.3
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -12,10 +11,7 @@ const RECIPE = 'front-matter-roman-to-arabic';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 const palette = { // every colour in the config links to one of these
-  ink: '#1c1d21', // text: a cold near-black
-  accent: '#3d5a70', // steel blue, the one accent on paper: contents folios, the rule, the marks
-  muted: '#6a665f', // running heads, sources, the second lines of the contents
-  paper: '#fbf8f2', // the page
+  ink: '#1c1d21', accent: '#3d5a70', muted: '#6a665f', paper: '#fbf8f2', // text, steel, muted, page
   night: '#131a24', ice: '#a9c6d6', bone: '#efe9dc', // the drawings' inks, and the type on them
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
@@ -24,11 +20,8 @@ const colorPalette = [
   // The engine's defaults link to 'main-color': point it at the accent, so nothing prints blue.
   { id: 'main-color', name: 'accent (defaults)', value: { hex: palette.accent, model: 'hex' } },
 ];
-const TRIM_W = 129, TRIM_H = 198; // mm: a pocket classic
-const TOP = 21, BOTTOM = 23, INNER = 17, OUTER = 15; // margins, mm; heads align to OUTER
-const MEASURE = TRIM_W - INNER - OUTER; // 97 mm: the text block, and the frontispiece's width
-const LEAD = 14; // body leading in pt: 31 lines fill the text block
-const PREFACE = { size: 9.8, lead: 13.3 }; // pt: the preface, a size under the novel's 10.5/14
+const TRIM_W = 129, TRIM_H = 198, TOP = 21, BOTTOM = 23, INNER = 17, OUTER = 15; // pocket trim, mm
+const LEAD = 14, PREFACE = { size: 9.8, lead: 13.3 }; // pt: 31 lines of body; preface a size under
 
 // Design-slot shorthands. at(): a placement from an anchor's edge; edge 'top' centres it.
 const wide = (width) => (width === 'fill' ? 'fill' : mm(width));
@@ -47,12 +40,9 @@ const image = (id, placement) => ({ kind: 'image', id, resourceId: id, placement
 // A heading's design. minHeight (mm) where the text must start lower than the elements reach.
 const design = (elements, minHeight) => ({ enabled: true, slot: { elements },
   ...(minHeight !== undefined && { minHeight: mm(minHeight) }) });
-// The prelims' openers: a centred title in small capitals on white space, and the preface's
-// text a size smaller than the novel's, on its own leading.
-const FRONT_DROP = 46; // mm from the text block's top to the first line of text
-const frontLook = {
+const frontLook = { // prelims' openers: centred small capitals on 46 mm drop, preface on its lead
   advancedDesign: design([text('title', '{titleText}', 'Playfair Display SC', 19,
-    at('top', 0, 14), { letterSpacing: pt(1.6) })], FRONT_DROP),
+    at('top', 0, 14), { letterSpacing: pt(1.6) })], 46),
   bodyStyle: { fontSize: pt(PREFACE.size), lineHeight: pt(PREFACE.lead) },
 };
 
@@ -78,7 +68,7 @@ const front = {
 };
 // The novel keeps the document's furniture: heads on its body pages, the folio on openers.
 const footer = { elements: [folio('opener')] };
-// Hook-up in config(): page: { pageNumbering }, headingStyles: [front] and footer at the top
+// Hook-up in config: page: { pageNumbering }, headingStyles: [front] and footer at the top
 // level. frontLook, set above, is the look of the prelims' openers.
 // #endregion
 
@@ -98,7 +88,7 @@ const leaves = [
     label('author', '{author}', 9, onPage(22), 'bone', 2.6),
     text('title', '{title}', 'Fanwood Text', 56, onPage(31), { color: col('bone'), lineHeight: 1 }),
     text('subtitle', '{subtitle}', 'Fanwood Text', 13, onPage(53), { ...on('ice'), italic: true }),
-    label('series', '{attr.publisher}', 7, onPage(168), 'ice', 2),
+    label('series', '{attr.publisher}', 7, onPage(181), 'ice', 2),
   ]) },
   // iii: the half title waits for a recto, so the back of the cover, ii, is left blank.
   { id: 'half', ...blind, breakBefore: { enabled: true, parity: 'odd' }, advancedDesign: design([
@@ -130,42 +120,34 @@ const leaves = [
   { id: 'quiet', ...blind,
     advancedDesign: design([image('crystal', at('top', 0, 24, { width: 6 }))], 34) },
 ];
-// :::paragraphs blocks set the small print, the dedication, the epigraph and Walton's close;
-// the dedication and the verse take one paragraph per line, so no line of them can reflow.
-const VERSE_IN = 22; // mm: the indent that centres the verse as a block
-const SOURCE_IN = 55; // mm: 'Paradise Lost' ends under the end of the longest line of verse
+// :::paragraphs sets the small print, the dedication and Walton's close; :::verse centres the
+// epigraph as a block on its longest line across print, HTML and reflowable EPUB.
 const prelimStyles = [
   { id: 'small-print', fontSize: pt(7.6), lineHeight: pt(10.4), textAlign: 'left',
     firstLineIndent: pt(0), spaceBetween: pt(5.2) },
   // Small capitals, with the italic lines of the 1818 page, leaded as one inscription.
   { id: 'dedication', fontFamily: 'Playfair Display SC', fontSize: pt(10), lineHeight: pt(15),
     textAlign: 'center', firstLineIndent: pt(0) },
-  { id: 'verse', fontSize: pt(10), textAlign: 'left', firstLineIndent: mm(VERSE_IN),
-    marginTop: pt(LEAD * 4) }, // on the body's 14 pt leading, which a style inherits
-  { id: 'source', fontFamily: 'Cinzel', fontSize: pt(7.5), textAlign: 'left',
-    firstLineIndent: mm(SOURCE_IN), marginTop: pt(4), color: col('muted') },
+  { id: 'verse', fontSize: pt(10), textAlign: 'left', firstLineIndent: pt(0),
+    marginTop: pt(LEAD * 4) }, // on the body's 14 pt leading
+  { id: 'source', fontFamily: 'Cinzel', fontSize: pt(7.5), textAlign: 'right',
+    firstLineIndent: pt(0), endIndent: mm(19), marginTop: pt(4), color: col('muted') },
   { id: 'signature', textAlign: 'right', firstLineIndent: pt(0) }, // the letter's close
 ];
 // #endregion
 
 // #region contents: what :::toc prints: titles, dotted leaders, the labels each page prints
-// Entries take the body's face and ink, and start on the Preface's first baseline, facing it.
-const contents = {
+const contents = { // entries start on the Preface's first baseline, facing it
   levels: [{ level: 1, fontSize: pt(12), lineHeight: pt(PREFACE.lead) }],
-  // The folio's face: "ix" in small capitals, then a plain 1. The leader takes it too.
   pageNumber: { fontFamily: 'Playfair Display SC', fontSize: pt(10), color: col('accent'),
-    width: mm(8) },
-  leader: { char: '. ', gap: mm(2.5) },
-  // A second line from the heading's to="…" attribute: whom each letter is written to.
-  subtitle: { enabled: true, attr: 'to', fontSize: pt(9.5), color: col('muted') },
+    width: mm(8) }, // "ix" in small capitals, then a plain 1
+  leader: { char: '. ', gap: mm(2.5), color: col('muted') }, // quieter than the steel-blue folios
+  subtitle: { enabled: true, attr: 'to', fontSize: pt(9.5), color: col('muted') }, // from to="…"
 };
 // #endregion
 
 // #region letter: the novel's opener: the northern lights, bled off the head of the recto
-const BAND = 104; // mm from the trim to the foot of the drawing, which fades into the paper
-// minHeight ends AIR mm below it and the first line takes the next grid line. to: 'bleed' is the
-// trim until page.cutLines adds a bleed; 3 mm drop the foot 1.8 mm, still above that line.
-const AIR = 2;
+const BAND = 104, AIR = 2; // mm: trim to painting's foot, plus 2 mm floor to clear the fade
 const opener = design([
   image('band', at('top-left', 0, 0, { width: 'fill', to: 'bleed' })),
   label('to', '{attr.to}', 7.5, onPage(19), 'ice', 2),
@@ -173,11 +155,8 @@ const opener = design([
     { color: col('bone'), lineHeight: 1 }),
   text('dateline', '{attr.dateline}', 'Fanwood Text', 10.5, onPage(44),
     { italic: true, color: col('bone') }),
-  // The drawing reserves down to its foot. minHeight, counted from the text block (TOP below
-  // the trim), is a floor AIR mm lower, which sends the first line one grid line further down.
-], BAND - TOP + AIR);
-// Walton's letters come before Chapter I: they take the novel's opener but no number.
-const letter = { id: 'letter', numbered: false };
+], BAND - TOP + AIR); // minHeight from text block sends the first line onto the next grid line
+const letter = { id: 'letter', numbered: false }; // Walton's letters precede Chapter I
 // #endregion
 
 // #region heads: running heads on the novel's body pages; the book on versos, letter on rectos
@@ -196,7 +175,31 @@ const header = { elements: [
 ] };
 // #endregion
 
-const config = () => ({
+// Container-anchored prelims and opener for the reflowing HTML screen edition.
+const sLeaf = { numbered: false, toc: false, span: 'column', breakBefore: { enabled: false },
+  header: { elements: [] }, footer: { elements: [] } };
+const toBox = (e, dy = 0) => ({ ...e, placement: { ...e.placement,
+  anchor: { ...e.placement.anchor, to: 'container' },
+  offset: { x: e.placement.offset.x, y: mm(e.placement.offset.y.value + dy) } } });
+const screenOpener = design(opener.slot.elements.map((e) => toBox(e)), 112);
+const screenLeaf = (l) => {
+  if (l.id === 'half' || l.id === 'imprint') return { id: l.id, ...sLeaf, hidden: true };
+  const els = l.advancedDesign.slot.elements;
+  const map = l.id === 'cover' ? [els.map((e) => (e.kind === 'image'
+    ? image('cover', at('top', 0, 0, { width: 92 }))
+    : { ...toBox(e, -e.placement.offset.y.value * 0.28),
+      fontSize: pt(+(e.fontSize.value * 0.74).toFixed(1)) })), 148]
+    : l.id === 'plate' ? [els.map((e) => (e.kind === 'image'
+      ? image('plate', at('top', 0, 0, { width: 97 })) : e)), 150]
+    : l.id === 'title' ? [els.map((e) => toBox(e, e.placement.offset.y.value > 99 ? -52 : -14)), 98]
+    : [[image('crystal', at('top', 0, 6, { width: 6 }))], 16];
+  return { id: l.id, ...sLeaf, advancedDesign: design(...map) };
+};
+const screenStyles = [...leaves.map(screenLeaf), { ...front, ...sLeaf, advancedDesign: design(
+  [text('title', '{titleText}', 'Playfair Display SC', 19, at('top', 0, 8),
+    { letterSpacing: pt(1.6) })], 24) }, letter];
+
+const config = {
   locale: 'en-us', // the hyphenation patterns
   colorPalette, layout: { layoutType: 'single' },
   // 'The text of {publishDate}' on the title page: a label before the front matter's date,
@@ -223,10 +226,11 @@ const config = () => ({
       marginTop: pt(0), marginBottom: pt(0), advancedDesign: opener }],
   },
   headingStyles: [...leaves, front, letter],
-  toc: contents,
-  paragraphStyles: prelimStyles,
-  header, footer,
-});
+  toc: contents, paragraphStyles: prelimStyles, header, footer,
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+      advancedDesign: screenOpener }] }, headingStyles: screenStyles } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -272,8 +276,8 @@ const emblems = [
 // #endregion
 
 const painting = (id, w, h, altText) => ({ id, typeId: 'figure', kind: 'bitmap', altText,
-  createdAt: 0, updatedAt: 0,
-  bitmap: { fileId: `${id}-${w}.jpg`, format: 'jpeg', width: w, height: h } });
+  createdAt: 0, updatedAt: 0, bitmap: { fileId: `${id}-${w}.jpg`, format: 'jpeg', width: w,
+    height: h } });
 const paintings = [ // JPEGs in assets/; only the designs use them, nothing cites them
   painting('cover', 1000, 1535, 'Lightning strikes Mont Blanc over the lake of Geneva.'),
   painting('plate', 1000, 1299, 'A brig beset in pack ice, a sledge drawn by dogs far off.'),
@@ -291,7 +295,7 @@ const FONTS = { 'Fanwood Text': ['400', '400i'], Cinzel: ['400', '600'],
 // #region build: lay out once (buildDocument settles the contents), show, offer a PDF
 // :::toc lists each heading with the label of the page it lands on; buildDocument lays the
 // document out again until those labels stop moving (ix for the Preface, 1 for Letter I).
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'Frankenstein · the opening leaves' });
 // The PDF gets /PageLabels from the same labels: a viewer numbers its pages i–x, then 1, 2.
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
