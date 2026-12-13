@@ -148,8 +148,22 @@ interface Lane {
   obstacles: BoundingBox[];
 }
 
+/** The running head's and the footer's elements, in the page's flow
+ *  frame: they are painted after the notes, so a note keeps clear of
+ *  those that reach into its lane (#2030). */
+function furnitureOf(page: VDTPage): BoundingBox[] {
+  const out: BoundingBox[] = [];
+  for (const slot of [page.header, page.footer]) {
+    for (const b of slot?.blocks ?? []) {
+      if (b.bbox.width > 0 && b.bbox.height > 0) out.push(pageRectToFlow(page, b.bbox));
+    }
+  }
+  return out;
+}
+
 function laneOf(page: VDTPage, doc: VDTDocument, margin: ResolvedGlossaryMarginConfig, style: NoteStyle, baseline: number): Lane {
   const resolved = doc.config;
+  const furniture = furnitureOf(page);
   const dpi = resolved.page.dpi;
   const area = page.contentArea;
   // A side column kept for floats takes the notes, beside its floats.
@@ -157,7 +171,7 @@ function laneOf(page: VDTPage, doc: VDTDocument, margin: ResolvedGlossaryMarginC
   const side = sides.find((s) => baseline >= s.bbox.y && baseline <= s.bbox.y + s.bbox.height) ?? sides[0];
   if (side) {
     const r = side.bbox;
-    const obstacles = [...side.blocks, ...(page.floats ?? [])].map((b) => b.bbox).filter((b) => b.x < r.x + r.width && r.x < b.x + b.width);
+    const obstacles = [...[...side.blocks, ...(page.floats ?? [])].map((b) => b.bbox), ...furniture].filter((b) => b.x < r.x + r.width && r.x < b.x + b.width);
     return { x: r.x, width: r.width, top: r.y, bottom: r.y + r.height, obstacles };
   }
   const gap = dimensionToPx(margin.gap, dpi, style.sizePx);
@@ -179,7 +193,7 @@ function laneOf(page: VDTPage, doc: VDTDocument, margin: ResolvedGlossaryMarginC
     width = wanted !== undefined ? Math.min(wanted, room) : room - gap;
     x = end - width;
   }
-  const obstacles = (page.floats ?? []).map((b) => b.bbox).filter((b) => b.x < x + width && x < b.x + b.width);
+  const obstacles = [...(page.floats ?? []).map((b) => b.bbox), ...furniture].filter((b) => b.x < x + width && x < b.x + b.width);
   return { x, width: Math.max(0, width), top: area.y, bottom: area.y + area.height, obstacles };
 }
 

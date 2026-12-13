@@ -43,7 +43,7 @@ Le note prendono uno stile di paragrafo del libro, non un riquadro: Fira Sans da
 
 <Excerpt region="running-heads" />
 
-Il margine contiene una nota di quattro righe in 44 mm, e i folii e la testatina stanno sopra la gabbia del testo, non sopra le note. Il filetto è un elemento della testatina tracciato a 3 mm dal testo; un riquadro verrebbe disegnato sopra le note, perciò l'unico fondo colorato di queste pagine è la fascia dell'apertura.
+Il margine contiene una nota di quattro righe in 44 mm, e i folii e la testatina stanno sopra la gabbia del testo, non sopra le note. Il filetto è un elemento della testatina tracciato a 3 mm dal testo; un riquadro nel margine toglierebbe spazio alle note, perciò l'unico fondo colorato di queste pagine è la fascia dell'apertura.
 
 ## Varianti
 
@@ -62,5 +62,5 @@ Un'impaginazione con una colonna laterale riservata ai flottanti (`layout.sideCo
 
 ## Errori frequenti
 
-- Un riquadro della testatina o del piede disegnato sul margine copre le note: la testatina si dipinge dopo di loro. Colora il margine con un filetto o con una fascia che finisca sopra la prima nota.
+- Un elemento della testatina o del piede che entra nel margine (un riquadro, un folio, un'unghia) toglie spazio alle note: da postext 1.134.3 una nota scende oltre un elemento in alto e sale da uno in basso, e ricorre al fallback quando non le lasciano spazio. Un riquadro alto quanto tutto il margine non ne lascia; colora il margine con un filetto o con una fascia che finisca sopra la prima nota.
 - Due usi su righe vicine impilano le note verso il basso; un gruppo di termini nuovi vicino al piede della pagina può spingere l'ultimo in una nota a piè di pagina. Distribuisci i primi usi nel testo.
