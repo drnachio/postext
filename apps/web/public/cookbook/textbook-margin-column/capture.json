@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "textbook-margin-column",
-  "sourceHash": "0ef670163a54cc486c6f8270518e76ac131947ae64b900cd7129f69effd543fc",
+  "sourceHash": "0a5397da377a633ef91cf1d67c5bfe4ccf0cfa85f686a07af34c0babc480adc3",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.134.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.038Z",
+  "capturedAt": "2026-12-13T12:34:29.820Z",
   "variants": {
     "en": {
-      "hash8": "d48e251e",
-      "vdtHash": "0cd8af76e41a50a599800496a1a964ab08d367f5",
+      "hash8": "ccab3308",
+      "vdtHash": "bfdee768423e6b5acf8e13ecd766a760c44bbe0f",
       "timings": {
-        "importMs": 884,
-        "fontsMs": 5,
-        "buildMs": 87,
-        "totalMs": 3247,
+        "importMs": 654,
+        "fontsMs": 6,
+        "buildMs": 70,
+        "totalMs": 1467,
         "builds": 1
       },
       "specimen": {
@@ -30,7 +30,7 @@
         "mirror": true,
         "body": {
           "family": "Merriweather",
-          "sizePt": 9.3,
+          "sizePt": 9.1,
           "leadingPt": 13.5
         },
         "families": [
@@ -38,7 +38,7 @@
           "Merriweather Sans"
         ],
         "pages": 4,
-        "ownLines": 240
+        "ownLines": 250
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1310,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 125500,
+          "bytes": 126850,
           "alt": "Opening page 87: Light and Lenses. Figure 4.1. A burning glass. A converging lens bends parallel rays of sunlight so that they all meet at one point, the focus, where a card begins to scorch."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1310,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 146806,
+          "bytes": 148274,
           "alt": "Page 88: 4.2 Dispersion. Figure 4.2. Entering glass, a ray bends towards the normal (dashed): the angle of refraction (green) is less than the angle of incidence (amber). · Figure 4.3. Rays aimed at the centre of a semicircular block. At 25° the ray escapes, bent away from the…"
         },
         {
@@ -71,7 +71,7 @@
           "h": 1310,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 87928,
+          "bytes": 88778,
           "alt": "Page 89: 4.3 Lenses. Figure 4.5. Dispersion. The prism bends every colour towards its base, red least and violet most (the spread is exaggerated). · Figure 4.6. The three principal rays from the tip of an object beyond 2F meet at the tip of a real, inverted, smaller image (gre…"
         },
         {
@@ -82,7 +82,7 @@
           "h": 1310,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 114586,
+          "bytes": 115308,
           "alt": "Page 90: Questions. Figure 4.7. A diverging lens. Parallel rays leave as if they came from the focus in front of the lens (dashed lines), so the image is virtual."
         }
       ],
@@ -114,13 +114,13 @@
       },
       "sandbox": {
         "file": "textbook-margin-column.postext",
-        "bytes": 34799,
+        "bytes": 35440,
         "folio": "ccdc6a5d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "d6384d5b0bc4cc4f",
-            "lines": "baf2b52ebd2c9a96"
+            "hash": "d310481b766b45e5",
+            "lines": "cb14127dd3df8f11"
           }
         ]
       },
@@ -138,7 +138,6 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
-          "bodyText.fontWeight",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
@@ -234,6 +233,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -247,7 +252,6 @@
           "orderedLists.fontWeight",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
-          "orderedLists.numberFormat",
           "page",
           "page.dpi",
           "page.height",
@@ -288,6 +292,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -295,8 +300,8 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 301,
-        "designElements": 10,
+        "configLeaves": 355,
+        "designElements": 14,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -314,12 +319,12 @@
         "fonts": [
           {
             "family": "Merriweather Sans",
-            "weight": 300,
+            "weight": 400,
             "style": "italic"
           },
           {
             "family": "Merriweather Sans",
-            "weight": 300,
+            "weight": 400,
             "style": "normal"
           },
           {
@@ -334,18 +339,13 @@
           },
           {
             "family": "Merriweather",
-            "weight": 300,
+            "weight": 400,
             "style": "italic"
-          },
-          {
-            "family": "Merriweather",
-            "weight": 300,
-            "style": "normal"
           },
           {
             "family": "Merriweather",
             "weight": 400,
-            "style": "italic"
+            "style": "normal"
           },
           {
             "family": "Merriweather",
@@ -366,6 +366,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "super-subscripts",
@@ -379,22 +380,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.77
+          "worst": 1.83
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -414,13 +405,13 @@
       }
     },
     "es": {
-      "hash8": "75cd5996",
-      "vdtHash": "d6b61ea160c3c32a8212b82458f12eb20c98a335",
+      "hash8": "13151d80",
+      "vdtHash": "180153456eb81f85f1c99d8244010a0f87425fbf",
       "timings": {
-        "importMs": 1773,
-        "fontsMs": 5,
-        "buildMs": 72,
-        "totalMs": 3002,
+        "importMs": 655,
+        "fontsMs": 7,
+        "buildMs": 69,
+        "totalMs": 1486,
         "builds": 1
       },
       "specimen": {
@@ -434,7 +425,7 @@
         "mirror": true,
         "body": {
           "family": "Merriweather",
-          "sizePt": 9.3,
+          "sizePt": 9.1,
           "leadingPt": 13.5
         },
         "families": [
@@ -442,7 +433,7 @@
           "Merriweather Sans"
         ],
         "pages": 4,
-        "ownLines": 240
+        "ownLines": 250
       },
       "pages": [
         {
@@ -453,7 +444,7 @@
           "h": 1310,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 123472,
+          "bytes": 124546,
           "alt": "Página de apertura 87: Luz y lentes. Figura 4.1. Una lupa al sol. Una lente convergente desvía los rayos paralelos de luz para que coincidan en un punto, el foco, donde una cartulina empieza a quemarse."
         },
         {
@@ -464,7 +455,7 @@
           "h": 1310,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150130,
+          "bytes": 151346,
           "alt": "Página 88: 4.2 Dispersión. Figura 4.2. Al entrar en el vidrio, el rayo se acerca a la normal (a trazos): el ángulo de refracción (verde) es menor que el de incidencia (ámbar). · Figura 4.3. Rayos dirigidos al centro de un bloque semicircular. A 25° el rayo sale, alejándose de…"
         },
         {
@@ -475,7 +466,7 @@
           "h": 1310,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 89814,
+          "bytes": 90696,
           "alt": "Página 89: 4.3 Lentes. Figura 4.5. Dispersión. El prisma desvía todos los colores hacia su base: el rojo, menos, y el violeta, más (la separación está exagerada). · Figura 4.6. Los tres rayos principales que parten de la punta de un objeto situado más allá de 2F se cortan en l…"
         },
         {
@@ -486,7 +477,7 @@
           "h": 1310,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 118052,
+          "bytes": 118880,
           "alt": "Página 90: Preguntas. Figura 4.7. Una lente divergente. Los rayos paralelos salen como si vinieran del foco situado delante de la lente (líneas a trazos), así que la imagen es virtual."
         }
       ],
@@ -518,13 +509,13 @@
       },
       "sandbox": {
         "file": "textbook-margin-column.postext",
-        "bytes": 34881,
+        "bytes": 35461,
         "folio": "ccdc6a5d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "e75c96a671ee147c",
-            "lines": "8544ee70be0cdb8c"
+            "hash": "14e7a38c0379deb0",
+            "lines": "8cd10eb23dbf198e"
           }
         ]
       },
@@ -542,7 +533,6 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
-          "bodyText.fontWeight",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
@@ -638,6 +628,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -651,7 +647,6 @@
           "orderedLists.fontWeight",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
-          "orderedLists.numberFormat",
           "page",
           "page.dpi",
           "page.height",
@@ -692,6 +687,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -699,8 +695,8 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 301,
-        "designElements": 10,
+        "configLeaves": 355,
+        "designElements": 14,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -718,12 +714,12 @@
         "fonts": [
           {
             "family": "Merriweather Sans",
-            "weight": 300,
+            "weight": 400,
             "style": "italic"
           },
           {
             "family": "Merriweather Sans",
-            "weight": 300,
+            "weight": 400,
             "style": "normal"
           },
           {
@@ -738,18 +734,13 @@
           },
           {
             "family": "Merriweather",
-            "weight": 300,
+            "weight": 400,
             "style": "italic"
-          },
-          {
-            "family": "Merriweather",
-            "weight": 300,
-            "style": "normal"
           },
           {
             "family": "Merriweather",
             "weight": 400,
-            "style": "italic"
+            "style": "normal"
           },
           {
             "family": "Merriweather",
@@ -770,6 +761,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "super-subscripts",
@@ -783,22 +775,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.76
+          "worst": 1.8
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
