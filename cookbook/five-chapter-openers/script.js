@@ -1,12 +1,11 @@
 // ═══ Postext Cookbook · Nº 017 · Five chapter openers in one book ═════════════════
 // https://postext.dev/en/cookbook/five-chapter-openers
 // Code: MIT · Text: original (CC BY 4.0) · Ornament: generated in code (CC BY 4.0)
-// Fonts: Lora, Fraunces, Geist, Geist Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Lora, Fraunces, Geist, Geist Mono (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // A small book about openers, each chapter set in the one it describes. Every heading style
 // brings its opener and palette; three move the margins, two bring their own type and folios.
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'five-chapter-openers';
@@ -27,7 +26,7 @@ const level1 = () => ({ level: 1,
   advancedDesign: literary, // chapter one, unstyled: the book's own opener
   dropCap: { lines: 5, fontFamily: 'Fraunces', fontWeight: 400, color: col('accent'),
     gap: mm(2.5) } }); // a five-line drop in rubric red
-const headingStyles = () => [ // factories, called by config() once every design exists
+const headingStyles = () => [ // factories, called by config once every design exists
   // Each style brings its opener and swaps 'accent' for a colour of its own, on its pages.
   { id: 'framed', advancedDesign: framed, palette: { accent: palette.lapis },
     margins: { left: mm(EVEN), right: mm(EVEN) }, // a centred text block; 'accent' is blue:
@@ -49,47 +48,34 @@ const headingStyles = () => [ // factories, called by config() once every design
       color: col('accent'), gap: mm(1.2) }, // on the first baseline, rising into the white
     margins: { left: mm(QUIET.inner), right: mm(QUIET.outer) }, // a 106 mm measure
     bodyStyle: { fontSize: pt(QUIET.size), lineHeight: pt(QUIET.lead), textAlign: 'left' } },
-]; // hook-up in config(): headings: { levels: [level1(), …] }, headingStyles()
+]; // hook-up in config: headings: { levels: [level1(), …] }, headingStyles()
 // #endregion
 
 const palette = { // every colour in the config links to one of these by id
-  ink: '#16181c', // text: a cool near-black
-  accent: '#8c1c13', // the one accent of a section; the book's own is a rubric red
-  tint: '#f6f0e3', // the frame's cream
-  muted: '#6b6760', // running heads and the colophon
-  paper: '#ffffff', // type on colour
-  lapis: '#24427a', magenta: '#a3155e', signal: '#ff5a1f', graphite: '#4a4f57',
-};
+  ink: '#16181c', accent: '#8c1c13', tint: '#f6f0e3', muted: '#6b6760', paper: '#ffffff',
+  lapis: '#24427a', magenta: '#a3155e', signal: '#ff5a1f', graphite: '#4a4f57' };
 // col(id): a palette-linked colour, so a style's palette can swap 'accent' on its own pages.
-// The hex is the value the entry holds in the book's palette.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-const colorPalette = [
-  ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
-  // The engine's defaults link to 'main-color': point it at the accent, so nothing prints blue.
-  { id: 'main-color', name: 'accent (defaults)', value: { hex: palette.accent, model: 'hex' } },
-];
-const TRIM = { w: 180, h: 240 }; // mm
-const TOP = 22, INNER = 20, OUTER = 36; // margins, mm: a wide outer margin keeps 124 mm lines
-const MEASURE = TRIM.w - INNER - OUTER; // mm
-const EVEN = (TRIM.w - MEASURE) / 2; // mm: equal side margins, for the framed chapter
-const LEAD = 14.5; // body leading, pt: the baseline grid
-const LEADIN = { size: 12, lead: 17 }; // pt: a chapter's opening paragraph, a size larger
-const QUIET = { size: 12.5, lead: 17.5, inner: 30, outer: 44 }; // the coda: pt, and mm margins
+const colorPalette = [...Object.entries(palette).map(([id, hex]) => ({
+  id, name: id, value: { hex, model: 'hex' } })),
+{ id: 'main-color', name: 'accent (defaults)', value: { hex: palette.accent, model: 'hex' } }];
+const TRIM = { w: 180, h: 240 }, TOP = 22, INNER = 20, OUTER = 36; // mm: 124 mm lines
+const MEASURE = TRIM.w - INNER - OUTER, EVEN = (TRIM.w - MEASURE) / 2; // mm
+const LEAD = 14.5, LEADIN = { size: 12, lead: 17 }; // pt: baseline grid & opening lead
+const QUIET = { size: 12.5, lead: 17.5, inner: 30, outer: 44 }; // coda: pt & mm margins
 
 // Design-slot shorthands. at(): a placement from an anchor's edge, x and y in mm.
 const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
   ...(width !== undefined && { size: { width: width === 'fill' ? 'fill' : mm(width) } }) });
-// Every design text wraps: an opener's would anyway, a running head's would end in '…'.
-// A number lineHeight multiplies the size.
 const text = (id, content, fontFamily, size, placement, extra = {}) => ({ kind: 'text', id,
   content, fontFamily, fontSize: pt(size), color: col('ink'), align: 'left', overflow: 'wrap',
   placement, ...extra });
 const caps = (tracking, weight = 600) => ({ fontWeight: weight, letterSpacing: pt(tracking),
   textTransform: 'uppercase', color: col('accent') });
 const centred = (y) => at('container', 'top', 0, y, 'fill'); // a full-width line, centred
-// No minHeight: the text starts under the lowest element of each opener.
+const under = (y, w) => ({ anchor: { to: '#title', edge: 'below', at: 'center' },
+  offset: { y: mm(y) }, size: { width: mm(w) } }); // centred under #title at any width
 const design = (elements) => ({ enabled: true, slot: { elements } });
-// An empty box reserves room: the text starts y mm under the element it hangs from.
 const room = (anchor, y, edge = 'below') => ({ kind: 'box', id: 'room', style: {},
   placement: { ...at(anchor, edge, 0, 0, 'fill'), size: { width: 'fill', height: mm(y) } } });
 
@@ -100,15 +86,13 @@ const literary = design([
   text('title', '{titleText}', 'Fraunces', 32, at('#kicker', 'below', 0, 4, 'fill'),
     { fontWeight: 300, italic: true, lineHeight: 1.05, align: 'center' }),
   { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.8), color: col('accent'),
-    placement: at('#title', 'below', (MEASURE - 18) / 2, 6, 18) }, // an 18 mm rule, centred
+    placement: under(6, 18) }, // an 18 mm rule, centred under the title
   room('#title', 17),
 ]);
 // #endregion
 
 // #region framed: a cartouche of two boxes around the title, an ornament, a three-line initial
-const FRAME = 62; // mm: the outer box's height
-const INSET = 3; // mm: the hairline box runs this far inside it
-const FLEURON = 44; // mm: the ornament's width, centred under the title
+const FRAME = 62, INSET = 3, FLEURON = 44; // mm: frame height, inner inset, ornament width
 const framed = design([ // array order is paint order: the boxes first, the type on top
   { kind: 'box', id: 'frame', placement: { ...at('container', 'top-left', 0, 0),
     size: { width: 'fill', height: mm(FRAME) } },
@@ -121,8 +105,7 @@ const framed = design([ // array order is paint order: the boxes first, the type
     { fontWeight: 600, lineHeight: 1.05, align: 'center' }),
   // An image element draws a registered resource, never numbered or captioned. Its resourceId
   // may be '{attr.photo}' (postext ≥ 1.8): then each heading names its own photo.
-  { kind: 'image', id: 'fleuron', resourceId: 'fleuron',
-    placement: at('#title', 'below', (MEASURE - FLEURON) / 2, 4.5, FLEURON) },
+  { kind: 'image', id: 'fleuron', resourceId: 'fleuron', placement: under(4.5, FLEURON) },
   room('#frame', 9), // the text starts 9 mm under the frame
 ]);
 // #endregion
@@ -160,20 +143,16 @@ const stacked = design([
 ]);
 // #endregion
 
-// The book's running heads and folios, anchored to the text block, whatever its margins.
+// Running heads & folios anchored to the text block; openers carry a drop folio in the accent.
 const HEAD_Y = 14; // mm from the trim to the running heads
 const label = (id, content, parity, edge, x, extra = {}) => text(id, content, 'Geist', 7.5,
   at('container', edge, x, HEAD_Y), { ...caps(1.4, 500), color: col('muted'), parity,
     pages: 'body', ...extra });
 const folio = { fontWeight: 700, color: col('ink'), letterSpacing: pt(0.4) };
-// Title on the verso, chapter on the recto, folios at the outer corners.
-const header = { elements: [
-  label('verso-folio', '{pageNumber}', 'even', 'top-left', 0, folio),
+const header = { elements: [label('verso-folio', '{pageNumber}', 'even', 'top-left', 0, folio),
   label('verso-title', '{title}', 'even', 'top-left', 9),
   label('recto-title', '{chapterTitle}', 'odd', 'top-right', -9),
-  label('recto-folio', '{pageNumber}', 'odd', 'top-right', 0, folio),
-] };
-// Openers carry a drop folio instead, centred under the text block, in the section's accent.
+  label('recto-folio', '{pageNumber}', 'odd', 'top-right', 0, folio)] };
 const footer = { elements: [text('drop-folio', '{pageNumber}', 'Geist', 7.5,
   at('container', 'top', 0, 9), { ...folio, color: col('accent'), pages: 'opener' })] };
 
@@ -221,13 +200,34 @@ const tiny = (parity, edge) => text(`tiny-${parity}`, '{pageNumber}', 'Geist', 6
 const tinyFolio = { elements: [tiny('even', 'bottom-left'), tiny('odd', 'bottom-right')] };
 // #endregion
 
-const flush = { textAlign: 'left', firstLineIndent: pt(0) };
-const config = () => ({
-  colorPalette,
-  locale: t({ en: 'en-us', es: 'es' }), // the hyphenation patterns of each edition
+const NONE = { elements: [] }, flush = { textAlign: 'left', firstLineIndent: pt(0) };
+const styles = headingStyles();
+const noBreak = { span: 'column', breakBefore: { enabled: false }, marginTop: pt(LEAD * 2) };
+const lift = (slot, y) => design([{ ...slot.elements[0], placement: {
+  ...slot.elements[0].placement, offset: { x: mm(0), y: mm(y) } } }, ...slot.elements.slice(1)]);
+const tint = (x, c) => (Array.isArray(x) ? x.map((v) => tint(v, c))
+  : x && typeof x === 'object' ? (x.paletteId === 'accent' ? col(c)
+    : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, tint(v, c)]))) : x);
+const screenSlots = {
+  framed: design(framed.slot.elements.filter((e) => e.id !== 'hairline')),
+  stacked: design([
+    { kind: 'box', id: 'field', style: { backgroundColor: col('accent') }, placement: {
+      ...at('container', 'top-left', 0, 0, 'fill'), size: { width: 'fill', height: mm(82) } } },
+    text('kicker', '{attr.kicker}', 'Geist', 8, at('container', 'top-left', 10, 8),
+      { ...caps(1.8), color: col('paper') }),
+    text('title', '{titleText}', 'Fraunces', 56, at('container', 'top-left', 9, 17, 'fill'),
+      { fontWeight: 900, lineHeight: 0.9, color: col('paper') }), room('#field', 8)]),
+  spec, quiet: lift(quiet.slot, 10),
+};
+const accents = { framed: 'lapis', stacked: 'magenta', spec: 'signal', quiet: 'graphite' };
+const screen = styles.map(({ margins, header: h, footer: f, layout, palette: p, ...s }) => ({
+  ...s, ...noBreak, header: NONE, footer: NONE,
+  advancedDesign: tint(screenSlots[s.id], accents[s.id]),
+  ...(s.dropCap && { dropCap: { ...s.dropCap, color: col(accents[s.id]) } }) }));
+const config = {
+  colorPalette, locale: t({ en: 'en-us', es: 'es' }), layout: { layoutType: 'single' },
   page: { width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150, // 150 dpi: a screen edition
     margins: { top: mm(TOP), bottom: mm(22), left: mm(INNER), right: mm(OUTER), mirror: true } },
-  layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Lora', fontSize: pt(10.8), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4.5), indentAfterHeading: false,
@@ -235,16 +235,16 @@ const config = () => ({
   headings: { fontFamily: 'Geist', color: col('ink'), levels: [level1(),
     { level: 2, fontSize: pt(11.5), lineHeight: pt(LEAD), fontWeight: 700, // the manual's
       numberingTemplate: '{1}.{2}', marginTop: pt(LEAD), marginBottom: pt(0) }] },
-  headingStyles: headingStyles(),
-  paragraphStyles: [
-    // A chapter's opening paragraph, a size larger and ragged (the coda's in its own size);
-    // a :::space under it in the Markdown leaves a line and starts the text flush.
+  headingStyles: styles, header, footer,
+  paragraphStyles: [ // opening leads ragged; :::space under each starts the body flush
     { id: 'lead', fontSize: pt(LEADIN.size), lineHeight: pt(LEADIN.lead), ...flush },
     { id: 'coda-lead', fontSize: pt(QUIET.size), lineHeight: pt(QUIET.lead), ...flush },
     { id: 'colophon', fontFamily: 'Geist', fontSize: pt(7), lineHeight: pt(10),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(2 * LEAD) }],
-  header, footer,
-});
+  htmlViewer: { overrides: { headingStyles: screen, header: NONE, footer: NONE,
+    headings: { levels: [{ level: 1, ...noBreak, marginTop: pt(0),
+      advancedDesign: lift(literary.slot, 8) }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -277,7 +277,7 @@ const FONTS = { // text, display, label and figure faces
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('fleuron.svg', fleuron(palette.lapis)); // a picture's colours are fixed when drawn
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Five chapter openers', es: 'Cinco aperturas de capítulo' }) });
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here
