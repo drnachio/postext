@@ -1,0 +1,677 @@
+{
+  "schemaVersion": 1,
+  "slug": "asciidoc-callouts-port",
+  "sourceHash": "a553ccddb8f390e8082d3e016d3505e6c60027eff3c7a20d4137f57d5ff0a260",
+  "engine": {
+    "postext": "1.135.0",
+    "source": "npm"
+  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-13T18:40:27.180Z",
+  "variants": {
+    "en": {
+      "hash8": "b210b9a0",
+      "vdtHash": "b1ce3ae2e5c2e34035aeb0e11a7650ff79297618",
+      "timings": {
+        "importMs": 561,
+        "fontsMs": 105,
+        "buildMs": 87,
+        "totalMs": 1352,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          170,
+          240
+        ],
+        "dpi": 300,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Source Serif 4",
+          "sizePt": 9.8,
+          "leadingPt": 13.5
+        },
+        "families": [
+          "Source Code Pro",
+          "Source Serif 4"
+        ],
+        "pages": 3,
+        "ownLines": 108
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "41",
+          "role": "opener",
+          "w": 1000,
+          "h": 1412,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 83834,
+          "alt": "Opening page 41: Workers, queues and the jobs between them."
+        },
+        {
+          "n": 2,
+          "label": "42",
+          "role": "body",
+          "w": 1000,
+          "h": 1412,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 100442,
+          "alt": "Page 42: Writing a task."
+        },
+        {
+          "n": 3,
+          "label": "43",
+          "role": "body",
+          "w": 1000,
+          "h": 1412,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 81378,
+          "alt": "Page 43: Writing for this handbook."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "asciidoc-callouts-port.postext",
+        "bytes": 19671,
+        "chapters": [
+          {
+            "pages": 3,
+            "hash": "bc1287076fd1f353",
+            "lines": "0e18af7b97df461d"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "prepareFonts",
+          "renderPageToCanvas",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "codeStyle",
+          "codeStyle.background",
+          "codeStyle.border",
+          "codeStyle.border.enabled",
+          "codeStyle.callouts",
+          "codeStyle.callouts.align",
+          "codeStyle.callouts.background",
+          "codeStyle.callouts.enabled",
+          "codeStyle.callouts.fontFamily",
+          "codeStyle.callouts.fontSize",
+          "codeStyle.callouts.fontWeight",
+          "codeStyle.callouts.gap",
+          "codeStyle.callouts.glyph",
+          "codeStyle.callouts.list",
+          "codeStyle.color",
+          "codeStyle.fontFamily",
+          "codeStyle.fontSize",
+          "codeStyle.inline",
+          "codeStyle.inline.color",
+          "codeStyle.inline.fontSize",
+          "codeStyle.lineHeight",
+          "codeStyle.marginBottom",
+          "codeStyle.marginTop",
+          "codeStyle.padding",
+          "codeStyle.padding.bottom",
+          "codeStyle.padding.left",
+          "codeStyle.padding.right",
+          "codeStyle.padding.top",
+          "codeStyle.titleStyle",
+          "codeStyle.titleStyle.color",
+          "codeStyle.titleStyle.fontFamily",
+          "codeStyle.titleStyle.fontSize",
+          "codeStyle.titleStyle.fontWeight",
+          "codeStyle.titleStyle.gap",
+          "codeStyle.tokens",
+          "codeStyle.tokens.comment",
+          "codeStyle.tokens.keyword",
+          "codeStyle.tokens.string",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].italic",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].italic",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "orderedLists",
+          "orderedLists.gap",
+          "orderedLists.marginBottom",
+          "orderedLists.marginTop",
+          "page",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].id"
+        ],
+        "configSections": [
+          "bodyText",
+          "codeStyle",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "orderedLists",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 196,
+        "designElements": 8,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Source Code Pro",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Code Pro",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Code Pro",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Code Pro",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 600,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "code-callouts",
+          "code-listings",
+          "cross-references",
+          "heading-attributes",
+          "opener-design",
+          "page-role-filters",
+          "paragraph-styles"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.71
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 24.4 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "7465d5fa",
+      "vdtHash": "b6d0409e087155cbf33e88d78ba50bee5fd6af15",
+      "timings": {
+        "importMs": 562,
+        "fontsMs": 111,
+        "buildMs": 81,
+        "totalMs": 1353,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          170,
+          240
+        ],
+        "dpi": 300,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Source Serif 4",
+          "sizePt": 9.8,
+          "leadingPt": 13.5
+        },
+        "families": [
+          "Source Code Pro",
+          "Source Serif 4"
+        ],
+        "pages": 3,
+        "ownLines": 108
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "41",
+          "role": "opener",
+          "w": 1000,
+          "h": 1412,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 90252,
+          "alt": "Página de apertura 41: Workers, colas y los trabajos que van entre ellos."
+        },
+        {
+          "n": 2,
+          "label": "42",
+          "role": "body",
+          "w": 1000,
+          "h": 1412,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 104618,
+          "alt": "Página 42: Escribir una tarea."
+        },
+        {
+          "n": 3,
+          "label": "43",
+          "role": "body",
+          "w": 1000,
+          "h": 1412,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 85418,
+          "alt": "Página 43: Escribir para este manual."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "asciidoc-callouts-port.postext",
+        "bytes": 20077,
+        "chapters": [
+          {
+            "pages": 3,
+            "hash": "f8393d779d17389d",
+            "lines": "c55f6f5ad55adf42"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "prepareFonts",
+          "renderPageToCanvas",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "codeStyle",
+          "codeStyle.background",
+          "codeStyle.border",
+          "codeStyle.border.enabled",
+          "codeStyle.callouts",
+          "codeStyle.callouts.align",
+          "codeStyle.callouts.background",
+          "codeStyle.callouts.enabled",
+          "codeStyle.callouts.fontFamily",
+          "codeStyle.callouts.fontSize",
+          "codeStyle.callouts.fontWeight",
+          "codeStyle.callouts.gap",
+          "codeStyle.callouts.glyph",
+          "codeStyle.callouts.list",
+          "codeStyle.color",
+          "codeStyle.fontFamily",
+          "codeStyle.fontSize",
+          "codeStyle.inline",
+          "codeStyle.inline.color",
+          "codeStyle.inline.fontSize",
+          "codeStyle.lineHeight",
+          "codeStyle.marginBottom",
+          "codeStyle.marginTop",
+          "codeStyle.padding",
+          "codeStyle.padding.bottom",
+          "codeStyle.padding.left",
+          "codeStyle.padding.right",
+          "codeStyle.padding.top",
+          "codeStyle.titleStyle",
+          "codeStyle.titleStyle.color",
+          "codeStyle.titleStyle.fontFamily",
+          "codeStyle.titleStyle.fontSize",
+          "codeStyle.titleStyle.fontWeight",
+          "codeStyle.titleStyle.gap",
+          "codeStyle.tokens",
+          "codeStyle.tokens.comment",
+          "codeStyle.tokens.keyword",
+          "codeStyle.tokens.string",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].italic",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].italic",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "orderedLists",
+          "orderedLists.gap",
+          "orderedLists.marginBottom",
+          "orderedLists.marginTop",
+          "page",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].id"
+        ],
+        "configSections": [
+          "bodyText",
+          "codeStyle",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "orderedLists",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 196,
+        "designElements": 8,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Source Code Pro",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Code Pro",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Code Pro",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Code Pro",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 600,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "code-callouts",
+          "code-listings",
+          "cross-references",
+          "heading-attributes",
+          "opener-design",
+          "page-role-filters",
+          "paragraph-styles"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.98
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “Un reintento tras un envío que sí salió mandaría…”"
+          },
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 24.4 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,691 @@
+{
+  "schemaVersion": 1,
+  "slug": "code-callouts-from-the-fence",
+  "sourceHash": "92d136e1b427fedfd6a3f4da7ff4d37418d0e19a5292ac5b6c0869206cb532cf",
+  "engine": {
+    "postext": "1.135.0",
+    "source": "npm"
+  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-13T18:40:24.405Z",
+  "variants": {
+    "en": {
+      "hash8": "a8084f64",
+      "vdtHash": "ecd1ef99bf7975008b2ec655f1cbe774a029b7ab",
+      "timings": {
+        "importMs": 545,
+        "fontsMs": 103,
+        "buildMs": 89,
+        "totalMs": 1338,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          170,
+          240
+        ],
+        "dpi": 300,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "IBM Plex Sans",
+          "sizePt": 9.5,
+          "leadingPt": 14
+        },
+        "families": [
+          "IBM Plex Mono",
+          "IBM Plex Sans"
+        ],
+        "pages": 3,
+        "ownLines": 120
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "41",
+          "role": "opener",
+          "w": 1000,
+          "h": 1412,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 89028,
+          "alt": "Opening page 41: Deploying a release."
+        },
+        {
+          "n": 2,
+          "label": "42",
+          "role": "body",
+          "w": 1000,
+          "h": 1412,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 104446,
+          "alt": "Page 42: The deploy script."
+        },
+        {
+          "n": 3,
+          "label": "43",
+          "role": "body",
+          "w": 1000,
+          "h": 1412,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 91348,
+          "alt": "Page 43: Checking the release."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "code-callouts-from-the-fence.postext",
+        "bytes": 21141,
+        "chapters": [
+          {
+            "pages": 3,
+            "hash": "a044f44e38c6620c",
+            "lines": "443fe5d421b0c2a2"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "prepareFonts",
+          "renderPageToCanvas",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "codeStyle",
+          "codeStyle.background",
+          "codeStyle.border",
+          "codeStyle.border.enabled",
+          "codeStyle.callouts",
+          "codeStyle.callouts.align",
+          "codeStyle.callouts.background",
+          "codeStyle.callouts.color",
+          "codeStyle.callouts.fontFamily",
+          "codeStyle.callouts.fontSize",
+          "codeStyle.callouts.fontWeight",
+          "codeStyle.callouts.gap",
+          "codeStyle.callouts.glyph",
+          "codeStyle.callouts.list",
+          "codeStyle.color",
+          "codeStyle.fontFamily",
+          "codeStyle.fontSize",
+          "codeStyle.inline",
+          "codeStyle.inline.fontSize",
+          "codeStyle.lineHeight",
+          "codeStyle.marginBottom",
+          "codeStyle.marginTop",
+          "codeStyle.padding",
+          "codeStyle.padding.bottom",
+          "codeStyle.padding.left",
+          "codeStyle.padding.right",
+          "codeStyle.padding.top",
+          "codeStyle.titleStyle",
+          "codeStyle.titleStyle.color",
+          "codeStyle.titleStyle.fontFamily",
+          "codeStyle.titleStyle.fontSize",
+          "codeStyle.titleStyle.fontWeight",
+          "codeStyle.titleStyle.gap",
+          "codeStyle.titleStyle.letterSpacing",
+          "codeStyle.tokens",
+          "codeStyle.tokens.comment",
+          "codeStyle.tokens.function",
+          "codeStyle.tokens.keyword",
+          "codeStyle.tokens.meta",
+          "codeStyle.tokens.number",
+          "codeStyle.tokens.operator",
+          "codeStyle.tokens.output",
+          "codeStyle.tokens.prompt",
+          "codeStyle.tokens.punctuation",
+          "codeStyle.tokens.string",
+          "codeStyle.tokens.type",
+          "codeStyle.tokens.variable",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footer.elements[].textTransform",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "orderedLists",
+          "orderedLists.gap",
+          "orderedLists.marginBottom",
+          "orderedLists.marginTop",
+          "page",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].id"
+        ],
+        "configSections": [
+          "bodyText",
+          "codeStyle",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "orderedLists",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 226,
+        "designElements": 8,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}",
+          "$…$"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "IBM Plex Mono",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Mono",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Mono",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Sans",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Sans",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Sans",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "code-callouts",
+          "code-listings",
+          "cross-references",
+          "heading-attributes",
+          "math",
+          "opener-design",
+          "page-role-filters",
+          "paragraph-styles"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.79
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 22.7 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "333c366d",
+      "vdtHash": "cd58e6c63ecd964465c89f81520aa71804b2bae0",
+      "timings": {
+        "importMs": 546,
+        "fontsMs": 110,
+        "buildMs": 87,
+        "totalMs": 1340,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          170,
+          240
+        ],
+        "dpi": 300,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "IBM Plex Sans",
+          "sizePt": 9.5,
+          "leadingPt": 14
+        },
+        "families": [
+          "IBM Plex Mono",
+          "IBM Plex Sans"
+        ],
+        "pages": 3,
+        "ownLines": 120
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "41",
+          "role": "opener",
+          "w": 1000,
+          "h": 1412,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 91992,
+          "alt": "Página de apertura 41: Desplegar una versión."
+        },
+        {
+          "n": 2,
+          "label": "42",
+          "role": "body",
+          "w": 1000,
+          "h": 1412,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 104590,
+          "alt": "Página 42: El script de despliegue."
+        },
+        {
+          "n": 3,
+          "label": "43",
+          "role": "body",
+          "w": 1000,
+          "h": 1412,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 88706,
+          "alt": "Página 43: Comprobar la versión."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "code-callouts-from-the-fence.postext",
+        "bytes": 21008,
+        "chapters": [
+          {
+            "pages": 3,
+            "hash": "595c3bcbee0e816b",
+            "lines": "96266f2e12cb7b52"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "prepareFonts",
+          "renderPageToCanvas",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "codeStyle",
+          "codeStyle.background",
+          "codeStyle.border",
+          "codeStyle.border.enabled",
+          "codeStyle.callouts",
+          "codeStyle.callouts.align",
+          "codeStyle.callouts.background",
+          "codeStyle.callouts.color",
+          "codeStyle.callouts.fontFamily",
+          "codeStyle.callouts.fontSize",
+          "codeStyle.callouts.fontWeight",
+          "codeStyle.callouts.gap",
+          "codeStyle.callouts.glyph",
+          "codeStyle.callouts.list",
+          "codeStyle.color",
+          "codeStyle.fontFamily",
+          "codeStyle.fontSize",
+          "codeStyle.inline",
+          "codeStyle.inline.fontSize",
+          "codeStyle.lineHeight",
+          "codeStyle.marginBottom",
+          "codeStyle.marginTop",
+          "codeStyle.padding",
+          "codeStyle.padding.bottom",
+          "codeStyle.padding.left",
+          "codeStyle.padding.right",
+          "codeStyle.padding.top",
+          "codeStyle.titleStyle",
+          "codeStyle.titleStyle.color",
+          "codeStyle.titleStyle.fontFamily",
+          "codeStyle.titleStyle.fontSize",
+          "codeStyle.titleStyle.fontWeight",
+          "codeStyle.titleStyle.gap",
+          "codeStyle.titleStyle.letterSpacing",
+          "codeStyle.tokens",
+          "codeStyle.tokens.comment",
+          "codeStyle.tokens.function",
+          "codeStyle.tokens.keyword",
+          "codeStyle.tokens.meta",
+          "codeStyle.tokens.number",
+          "codeStyle.tokens.operator",
+          "codeStyle.tokens.output",
+          "codeStyle.tokens.prompt",
+          "codeStyle.tokens.punctuation",
+          "codeStyle.tokens.string",
+          "codeStyle.tokens.type",
+          "codeStyle.tokens.variable",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footer.elements[].textTransform",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "orderedLists",
+          "orderedLists.gap",
+          "orderedLists.marginBottom",
+          "orderedLists.marginTop",
+          "page",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].id"
+        ],
+        "configSections": [
+          "bodyText",
+          "codeStyle",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "orderedLists",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 226,
+        "designElements": 8,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}",
+          "$…$"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "IBM Plex Mono",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Mono",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Mono",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Sans",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Sans",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Sans",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "code-callouts",
+          "code-listings",
+          "cross-references",
+          "heading-attributes",
+          "math",
+          "opener-design",
+          "page-role-filters",
+          "paragraph-styles"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.91
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Un despliegue correcto no imprime nada, porque c…”"
+          },
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 22.7 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}
