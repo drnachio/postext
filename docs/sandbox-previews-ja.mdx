@@ -107,7 +107,7 @@ Canvasビューポート上部のツールバーでは、次の表示切り替�
 
 PDFの生成途中で別のタブへ移ったり設定を変更したりすると、進行中の描画はエラーを出さずに静かにキャンセルされ、次にタブを開いたときに新しくやり直されます。
 
-内部では、Sandboxは`createPdfFontProvider()`ヘルパーを使ってFontsourceのjsDelivr CDNからウェイトごとの静的WOFF2フォント（画面プレビューの計測と同じファイル）を取得し、ブラウザー内でTTFに展開したうえで`renderToPdf`経由で`pdf-lib`へ渡しています。太字やイタリックを正しい字形で確実に埋め込むには、1つのバリアブルフォントではなくウェイトごとの静的フォントが必要になるためです。Sandboxの外部で同じ構成を組む方法については、[PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)をご覧ください。
+内部では、Sandboxは`createPdfFontProvider()`ヘルパーを使ってFontsourceのjsDelivr CDNからウェイトごとの静的WOFF2フォント（画面プレビューの計測と同じファイル）を取得し、ブラウザー内でTTFに展開したうえで`renderToPdf`経由で`pdf-lib`へ渡しています。太字やイタリックを正しい字形で確実に埋め込むには、1つのバリアブルフォントではなくウェイトごとの静的フォントが必要になるためです。Sandboxの外部で同じ構成を組む方法については、[PDFの生成](/ja/docs/configuration-pdf-output#pdfの生成)をご覧ください。 例外は `fontVariations` で名付けたバリエーションファミリーです。postext 1.134.2 以降、Sandbox はプレビューと同じくベースファミリーの可変フォントファイル（`@fontsource-variable/<family>`）を取得し、PDF にはそのスタイルの軸・ウェイト・サイズで固定したインスタンスを埋め込みます。
 
 ### Folioタブ
 

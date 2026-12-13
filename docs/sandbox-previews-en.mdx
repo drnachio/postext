@@ -107,7 +107,7 @@ A floating toolbar in the bottom-right corner provides:
 
 Leaving the tab or changing a setting mid-build cancels the in-flight PDF cleanly without showing an error, starting fresh on your next visit.
 
-Under the hood, the Sandbox wires up `createPdfFontProvider()` to fetch per-weight static WOFF2 fonts from the Fontsource jsDelivr CDN (the same font files used to measure screen previews), decompress them to TTF in the browser, and pass them to `pdf-lib` via `renderToPdf`. Static per-weight files—rather than variable fonts—ensure bold and italic weights embed faithfully. See [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs) for using this same setup outside the Sandbox.
+Under the hood, the Sandbox wires up `createPdfFontProvider()` to fetch per-weight static WOFF2 fonts from the Fontsource jsDelivr CDN (the same font files used to measure screen previews), decompress them to TTF in the browser, and pass them to `pdf-lib` via `renderToPdf`. Static per-weight files—rather than variable fonts—ensure bold and italic weights embed faithfully. See [Generating PDFs](/en/docs/configuration-pdf-output#generating-pdfs) for using this same setup outside the Sandbox. A variation family named in `fontVariations` is the exception: since postext 1.134.2 the Sandbox fetches its base family's variable file (`@fontsource-variable/<family>`), as the previews do, and the PDF embeds a static instance at the style's axes, weight and size.
 
 ### Folio tab
 

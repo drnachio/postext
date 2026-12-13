@@ -109,7 +109,7 @@ No canto inferior direito, uma barra de ferramentas flutuante oferece:
 
 Se você trocar de aba ou editar o documento enquanto um PDF está sendo gerado, o processo é cancelado silenciosamente e retomado quando você retornar à aba.
 
-Internamente, o Sandbox usa o helper `createPdfFontProvider()` para buscar arquivos WOFF2 estáticos por peso na CDN jsdelivr da Fontsource — os mesmos usados na medição do texto —, descompactá-los para TTF no navegador e entregar os bytes ao `pdf-lib` via `renderToPdf`. Fontes estáticas separadas por peso (em vez de uma única fonte variável) garantem que o negrito seja incorporado com o peso correto. Veja [Geração de PDF](/pt/docs/configuration-pdf-output#geração-de-pdf) para usar essa mesma estratégia fora do Sandbox.
+Internamente, o Sandbox usa o helper `createPdfFontProvider()` para buscar arquivos WOFF2 estáticos por peso na CDN jsdelivr da Fontsource — os mesmos usados na medição do texto —, descompactá-los para TTF no navegador e entregar os bytes ao `pdf-lib` via `renderToPdf`. Fontes estáticas separadas por peso (em vez de uma única fonte variável) garantem que o negrito seja incorporado com o peso correto. Veja [Geração de PDF](/pt/docs/configuration-pdf-output#geração-de-pdf) para usar essa mesma estratégia fora do Sandbox. A exceção é uma família de variação nomeada em `fontVariations`: desde o postext 1.134.2, o Sandbox baixa o arquivo variável da família base (`@fontsource-variable/<família>`), como fazem as prévias, e o PDF incorpora uma instância estática com os eixos, o peso e o tamanho do estilo.
 
 ### Aba Folio
 

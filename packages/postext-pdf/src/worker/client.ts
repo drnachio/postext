@@ -166,7 +166,7 @@ export function createPdfWorker(options?: CreatePdfWorkerOptions): PdfWorkerHand
     switch (msg.kind) {
       case 'font': {
         const job = current;
-        const request = msg.codePoints ? { codePoints: new Set(msg.codePoints) } : undefined;
+        const request = msg.codePoints || msg.requestFamily ? { codePoints: new Set(msg.codePoints ?? []), ...(msg.requestFamily ? { family: msg.requestFamily } : {}) } : undefined;
         void answer(msg.askId, () => (job ? job.options.fontProvider(msg.family, msg.weight, msg.style, request) : Promise.resolve(null)));
         return;
       }

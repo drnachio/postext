@@ -40,6 +40,22 @@ export function variableFontSlices(family: string, style: 'normal' | 'italic'): 
   return promise;
 }
 
+/**
+ * The files of `base`'s variable font a face in `style` is set from, or
+ * null when the family is a custom or system one, or Fontsource has no
+ * variable file for it: the previews declare a variation family's faces
+ * from these files, and the PDF embeds the same ones (#2032). An italic
+ * Fontsource has no file of comes from the upright file.
+ */
+export async function variableFaceSlices(base: string, style: 'normal' | 'italic'): Promise<FontSlice[] | null> {
+  if (getCustomFontFamily(base) || isSystemFontFamily(base)) return null;
+  // Fontsource's record says whether there is a variable font, and an
+  // italic one: no stylesheet is asked for that is not there.
+  const meta = await fetchFontMetadata(base);
+  if (!meta?.variable) return null;
+  return variableFontSlices(base, style === 'italic' && meta.hasItalic ? 'italic' : 'normal');
+}
+
 /** A face to declare: a file, the weight and style it answers for, its
  *  characters. */
 export interface VariableFace {
@@ -57,15 +73,10 @@ export interface VariableFace {
  * file, whose slant axis the variation family sets.
  */
 export async function variableFacesOf(base: string, uses: readonly FontVariantUse[]): Promise<VariableFace[] | null> {
-  if (getCustomFontFamily(base) || isSystemFontFamily(base)) return null;
-  // Fontsource's record says whether there is a variable font, and an
-  // italic one: no stylesheet is asked for that is not there.
-  const meta = await fetchFontMetadata(base);
-  if (!meta?.variable) return null;
   const out: VariableFace[] = [];
   for (const use of uses) {
     const style = isSlanted(use.style) ? 'italic' : 'normal';
-    const slices = await variableFontSlices(base, style === 'italic' && meta.hasItalic ? 'italic' : 'normal');
+    const slices = await variableFaceSlices(base, style);
     if (!slices) return null;
     for (const s of slices) out.push({ source: s.url, weight: String(use.weight), style, ...(s.unicodeRange ? { unicodeRange: s.unicodeRange } : {}) });
   }

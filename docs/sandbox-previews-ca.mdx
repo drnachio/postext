@@ -109,7 +109,7 @@ La barra flotant de la cantonada inferior dreta inclou aquests controls:
 
 Si canvies de pestanya o edites algun paràmetre a mitja generació, el procés en curs es cancel·la silenciosament sense mostrar errors, i quan tornis a la pestanya en començarà un de nou.
 
-Per dins, el Sandbox utilitza la funció auxiliar `createPdfFontProvider()`, que baixa els fitxers WOFF2 estàtics de cada pes des de la CDN de Fontsource a jsDelivr (els mateixos emprats per mesurar les previsualitzacions), els descomprimeix a TTF al navegador i entrega els bytes a `pdf-lib` mitjançant `renderToPdf`. S'usen fonts estàtiques per pes en lloc d'una única font variable per garantir que la negreta s'incrusti realment amb el seu pes propi. Consulta [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf) si vols aplicar aquest patró fora del Sandbox.
+Per dins, el Sandbox utilitza la funció auxiliar `createPdfFontProvider()`, que baixa els fitxers WOFF2 estàtics de cada pes des de la CDN de Fontsource a jsDelivr (els mateixos emprats per mesurar les previsualitzacions), els descomprimeix a TTF al navegador i entrega els bytes a `pdf-lib` mitjançant `renderToPdf`. S'usen fonts estàtiques per pes en lloc d'una única font variable per garantir que la negreta s'incrusti realment amb el seu pes propi. Consulta [Generació de PDF](/ca/docs/configuration-pdf-output#generació-de-pdf) si vols aplicar aquest patró fora del Sandbox. L'excepció és una família de variació declarada a `fontVariations`: des de postext 1.134.2, el Sandbox baixa el fitxer variable de la seva família base (`@fontsource-variable/<família>`), com les vistes prèvies, i el PDF hi incrusta una instància estàtica amb els eixos, el pes i la mida de l'estil.
 
 ### Pestanya Folio
 

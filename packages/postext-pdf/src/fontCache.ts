@@ -9,7 +9,7 @@ import { registerFontFamily } from './fontFamilies.js';
 import { verticalTwinRefOf } from './verticalFonts.js';
 import { shapeInCurrentLanguage } from './shapingLanguage.js';
 import { keepIndicOutOfFontkit } from './indicFontkit.js';
-import { type FontFallback, type FontFileIssue, type LoadedFace, type PdfFontAnswer, type FaceSpec, type PdfFontProvider, CFF_WHOLE_WARN_BYTES, fontFilesOf, declarationOf, fallbackFaces, type FontMissingGlyphs } from './fontCache/fontFiles.js';
+import { type FontFallback, type FontFileIssue, type LoadedFace, type PdfFontAnswer, type FaceSpec, type PdfFontProvider, type PdfFontRequest, CFF_WHOLE_WARN_BYTES, fontFilesOf, declarationOf, fallbackFaces, type FontMissingGlyphs } from './fontCache/fontFiles.js';
 import { isCffOpenType, coverAllGlyphWidths, coverAllGlyphUnicode, spaceGlyphForSpace } from './fontCache/glyphTables.js';
 import { declareCffProgram } from './fontCache/cffProgram.js';
 import { VariableFiles } from './fontCache/variableFaces.js';
@@ -193,7 +193,7 @@ export class FontCache {
       try {
         const prefetched = this.prefetched.get(faceKey);
         this.prefetched.delete(faceKey);
-        const asked = prefetched ?? this.answers.get(faceKey) ?? this.provider(fileFamily(spec.family), spec.weight, spec.style, { codePoints });
+        const asked = prefetched ?? this.answers.get(faceKey) ?? this.provider(fileFamily(spec.family), spec.weight, spec.style, requestOf(spec.family, codePoints));
         this.answers.set(faceKey, asked);
         const answer = await asked;
         const { fonts, declarations, sized, failed } = await this.embedAnswer(answer, spec, px);
@@ -249,7 +249,7 @@ export class FontCache {
     const { family, weight, style } = face.spec;
     face.growing = face.growing.then(async () => {
       try {
-        const answer = await this.provider(fileFamily(family), weight, style, { codePoints: wanted });
+        const answer = await this.provider(fileFamily(family), weight, style, requestOf(family, wanted));
         const { fonts, declarations } = await this.embedAnswer(answer, face.spec, face.px);
         for (const font of fonts) {
           registerFontFamily(font, face.spec.family);
@@ -333,7 +333,7 @@ export class FontCache {
     // run (#1217).
     for (const [key, { spec, codePoints }] of jobs) {
       if (this.map.has(key) || this.loads.has(key) || this.prefetched.has(key)) continue;
-      const answer = (async () => this.provider(fileFamily(spec.family), spec.weight, spec.style, { codePoints }))();
+      const answer = (async () => this.provider(fileFamily(spec.family), spec.weight, spec.style, requestOf(spec.family, codePoints)))();
       // A rejection is met when the face takes its turn.
       answer.catch(() => {});
       this.prefetched.set(key, answer);
@@ -498,6 +498,13 @@ export class FontCache {
  *  base family, whose files it embeds with its features. */
 function fileFamily(family: string): string {
   return featureFamilyParts(family).family;
+}
+
+/** What the provider is told of a face it is asked for: its characters,
+ *  and the family as the document names it when that is not the file's
+ *  (#2032). */
+function requestOf(family: string, codePoints: ReadonlySet<number>): PdfFontRequest {
+  return fileFamily(family) === family ? { codePoints } : { codePoints, family };
 }
 
 /** A size as the cache keys a variable face's instances by: px to the

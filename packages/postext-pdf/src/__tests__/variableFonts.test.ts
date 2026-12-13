@@ -116,4 +116,25 @@ describe('variation families', () => {
     expect(programs.every((p) => p.axes === 0)).toBe(true);
     expect(new Set(programs.map((p) => p.advance)).size).toBeGreaterThanOrEqual(4);
   });
+
+  it('tells the provider the variation family it asks the base family of (#2032)', async () => {
+    const asked: Array<[string, string | undefined]> = [];
+    const doc = buildDocument(
+      { markdown: 'Hamburg\n\n:::paragraphs{style="narrow"}\nHamburgefonstiv\n:::' },
+      config({
+        fontVariations: [{ name: 'Flex Narrow', family: 'Roboto Flex', axes: { wdth: 40 } }],
+        paragraphStyles: [{ id: 'narrow', fontFamily: 'Flex Narrow' }],
+      }),
+    );
+    await renderToPdf(doc, {
+      fontProvider: async (family, _weight, _style, request) => {
+        asked.push([family, request?.family]);
+        return provider(family);
+      },
+    });
+    expect(asked.every(([family]) => family === 'Roboto Flex')).toBe(true);
+    expect(asked.some(([, named]) => named === 'Roboto Flex@wdth=40')).toBe(true);
+    expect(asked.some(([, named]) => named === undefined)).toBe(true);
+  });
 });
+

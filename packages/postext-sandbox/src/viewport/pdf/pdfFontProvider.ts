@@ -1,8 +1,9 @@
 import type { PdfFontFile, PdfFontProvider } from 'postext-pdf';
 import type { CustomFontFamily, CustomFontVariant } from 'postext';
-import { fontFallbackOf, hasOwnStyle } from 'postext';
+import { featureFamilyParts, fontFallbackOf, hasOwnStyle } from 'postext';
 import { decompressWoff2 } from 'postext-pdf';
 import { facesForCodePoints, fontFamilyWeights, fontsourcePackageVersion, getCustomFontFamily, isUncataloguedFontFamily, sheetFaceFiles, staticFaceFiles } from '../../controls/fonts/fontLoader.js';
+import { variableFaceSlices } from '../../controls/fonts/fontLoader/variableFaces.js';
 import { getFontFile } from '../../storage/fontStorage.js';
 import { fontsourceCssUrl, fontsourceFileUrl, fontsourceUrlAt, fontsourceVersionOf, parseFontsourceCss, pickSlices, type FontSlice } from './fontsourceSlices.js';
 
@@ -240,6 +241,15 @@ export function createPdfFontProvider(options: { raw?: boolean } = {}): PdfFontP
     // the family is looked up for the first, once its lookup answers for
     // the second.
     if (isUncataloguedFontFamily(family)) throw noFiles(family);
+    // A variation family (#2015) is set from the base family's variable
+    // file, as the previews declare it; the PDF writes the instance the
+    // page sets (#2032). A family Fontsource has no variable file of
+    // takes its static cuts, as the previews do.
+    const parts = request?.family ? featureFamilyParts(request.family) : null;
+    if (parts && (parts.axes.length > 0 || parts.instance !== undefined)) {
+      const slices = await variableFaceSlices(family, style);
+      if (slices) return fetchFaceFiles(declaredFiles(pickSlices(slices, request?.codePoints), slices), raw);
+    }
     // The cut the previews measure this face with, in the order its files
     // are declared; the browser looks a character up from the last one
     // declared, and so does the PDF, which is told each file's place.

@@ -3219,7 +3219,9 @@ fontVariations?: FontVariationFamily[]   book-wide list of named styles of a var
   `variationSettings`; HTML/EPUB write `font-variation-settings`; the PDF embeds a static instance per axis set,
   weight and size (HarfBuzz instancer `harfbuzz-subset.wasm`, `renderToPdf({ harfbuzzSubsetWasm })` for hosts
   that serve it elsewhere; without it: default instance + `variableFontDefaultInstance`). CLI page images draw the
-  default instance; its PDFs are instanced.
+  default instance; its PDFs are instanced. The Sandbox fetches `@fontsource-variable/<id>` for a variation family
+  of a Fontsource family, previews and PDF alike (≥ 1.134.2, #2032); `PdfFontRequest.family` names the variation
+  family when the PDF asks a provider for its base family, so a host provider can answer with the variable file.
 - Porting: a source set in one variable family (Roboto Flex, Inter, Source Serif 4 Variable) whose headings are
   condensed or graded → one entry per distinct look; ship the variable file (`@fontsource-variable/<id>` has it),
   not the static cuts, which have no axes. Leave `wght`/`opsz` out unless the source pins them.

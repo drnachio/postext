@@ -58,7 +58,7 @@ export type PdfResponseMessage =
   /** The worker cannot reach fonts or decode SVG itself: it asks the host.
    *  `codePoints` are the characters the pages set in the face
    *  (`PdfFontRequest`). */
-  | { kind: 'font'; askId: number; family: string; weight: number; style: 'normal' | 'italic'; codePoints?: number[] }
+  | { kind: 'font'; askId: number; family: string; weight: number; style: 'normal' | 'italic'; codePoints?: number[]; requestFamily?: string }
   | { kind: 'rasterize'; askId: number; svg: string; widthPx: number; heightPx: number }
   /** A placed PDF a PDF/A file cannot take as it is, drawn by the host
    *  (`rasterizePdf`, #1997); its bytes are copied. */

@@ -111,7 +111,7 @@ En la esquina inferior derecha, una barra flotante ofrece:
 
 Si cambias de pestaña o modificas el diseño mientras se está generando el PDF, la generación en curso se cancela limpiamente sin mostrar errores y se relanza al volver.
 
-Bajo el capó, el Sandbox usa `createPdfFontProvider()` para descargar los archivos WOFF2 estáticos de cada peso desde la CDN de Fontsource en jsDelivr (los mismos que miden las vistas previas), los descomprime a TTF en el navegador y entrega los bytes a `pdf-lib` mediante `renderToPdf`. Se emplean fuentes estáticas por peso —en lugar de una fuente variable única— para que la negrita se incruste siempre con su peso real. Consulta [Generación de PDF](/es/docs/configuration-pdf-output#generación-de-pdf) para aplicar este mismo patrón fuera del Sandbox.
+Bajo el capó, el Sandbox usa `createPdfFontProvider()` para descargar los archivos WOFF2 estáticos de cada peso desde la CDN de Fontsource en jsDelivr (los mismos que miden las vistas previas), los descomprime a TTF en el navegador y entrega los bytes a `pdf-lib` mediante `renderToPdf`. Se emplean fuentes estáticas por peso —en lugar de una fuente variable única— para que la negrita se incruste siempre con su peso real. Consulta [Generación de PDF](/es/docs/configuration-pdf-output#generación-de-pdf) para aplicar este mismo patrón fuera del Sandbox. La excepción es una familia de variación declarada en `fontVariations`: desde postext 1.134.2, el Sandbox descarga el archivo variable de su familia base (`@fontsource-variable/<familia>`), como las vistas previas, y el PDF incrusta una instancia estática con los ejes, el peso y el tamaño del estilo.
 
 ### Pestaña Folio
 
