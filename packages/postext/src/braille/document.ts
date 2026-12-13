@@ -1,0 +1,141 @@
+// The braille writer (#1977): a book's chapters, read by the engine parser,
+// set on braille pages of the configured size and written as a BRF file.
+// Runs where the engine runs: no Node built-ins.
+
+import { resolveBrailleConfig } from '../defaults/output/braille.js';
+import { extractFrontmatter, metadataText } from '../parse/frontmatter.js';
+import { parseInlineSnippetSpans } from '../parse/inlineSnippet.js';
+import type { ContentBlock } from '../parse/types.js';
+import { resolveAllConfig } from '../pipeline/config.js';
+import { codeParseOptions } from '../pipeline/code/codeBlocks.js';
+import type { Resource } from '../types.js';
+import { buildTree } from '../word/semantic/blocks.js';
+import { parseChapter } from '../word/semantic/chapter.js';
+import { bookNumbers } from '../word/semantic/engineNumbers.js';
+import { brailleAscii } from './cells.js';
+import { CODE_TABLES } from './codes.js';
+import type { BrailleContext } from './context.js';
+import { spanFormulas } from './inline.js';
+import { brailleFormulas } from './math.js';
+import { BraillePager } from './pager.js';
+import { translateText, type TranslateReport } from './translate.js';
+import type { BrailleDocumentOptions, BrailleResult, BrailleWarning } from './types.js';
+import { BrailleWalk } from './walk.js';
+
+const plain = (b: ContentBlock): string => b.text.replace(/[\u2028￼]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Pages as a BRF file: Braille ASCII, CR LF line ends, a form feed after
+ *  each page. */
+export function brfOf(pages: readonly (readonly string[])[]): string {
+  return pages.map((lines) => lines.map((l) => brailleAscii(l).replace(/ +$/, '')).join('\r\n') + '\r\n\f').join('');
+}
+
+/** Counts of the characters each warning names, reported once a book. */
+function tally(): { add(ch: string): void; text(): string; size: number } {
+  const seen = new Map<string, number>();
+  return {
+    add: (ch) => seen.set(ch, (seen.get(ch) ?? 0) + 1),
+    text: () => [...seen].slice(0, 12).map(([ch, n]) => `"${ch}" ×${n}`).join(', ') + (seen.size > 12 ? ', …' : ''),
+    get size() {
+      return seen.size;
+    },
+  };
+}
+
+/** Write the book in braille. */
+export async function renderToBrf(options: BrailleDocumentOptions): Promise<BrailleResult> {
+  const config = options.config ?? {};
+  const lang = options.lang ?? config.locale ?? 'en';
+  const settings = resolveBrailleConfig({ ...config.braille, ...options.braille }, lang);
+  const table = CODE_TABLES[settings.code];
+  const warnings: BrailleWarning[] = [];
+  const warned = new Set<string>();
+  const warn = (code: BrailleWarning['code'], message: string) => {
+    if (warned.has(message)) return;
+    warned.add(message);
+    warnings.push({ code, message });
+  };
+  if (settings.grade === 2 && settings.code !== 'ueb') {
+    warn('gradeUnavailable', `Grade 2 is written for UEB only: the ${settings.code} text is uncontracted (grade 1)`);
+    settings.grade = 1;
+  }
+  const untranslated = tally();
+  const borrowed = tally();
+  const accents = tally();
+  const report: TranslateReport = { untranslated: untranslated.add, borrowed: borrowed.add, accent: accents.add };
+
+  const resolved = resolveAllConfig(config);
+  const parseOptions = codeParseOptions(resolved) ?? {};
+  const parsed = options.chapters.map((c) => parseChapter(c, parseOptions));
+  const resources: Resource[] = [...(options.resources ?? [])];
+  // The pipe tables of GitHub-flavoured Markdown carry their resource.
+  for (const pc of parsed) {
+    for (const b of pc.blocks) {
+      const gfm = b.gfm;
+      if (gfm?.construct === 'table' && !resources.some((r) => r.id === gfm.resource.id)) resources.push(gfm.resource);
+    }
+  }
+  const numbers = bookNumbers(parsed, config, resolved, resources);
+
+  // Every formula, written before the pages are set.
+  const formulas: { tex: string; display: boolean }[] = [];
+  const snippet = (md: string | undefined) => {
+    if (md && md.includes('$')) spanFormulas(parseInlineSnippetSpans(md), formulas);
+  };
+  const headingTitles = new Map<string, string>();
+  for (const pc of parsed) {
+    for (const b of pc.blocks) {
+      if (b.type === 'mathDisplay' && b.tex) formulas.push({ tex: b.tex, display: true });
+      spanFormulas(b.spans, formulas);
+      if (b.type === 'heading' && b.attrs?.id && !headingTitles.has(b.attrs.id)) headingTitles.set(b.attrs.id, plain(b));
+      snippet(b.containerAttrs?.title);
+    }
+  }
+  for (const r of resources) {
+    snippet(r.caption);
+    for (const row of r.table?.model.rows ?? []) for (const c of row) snippet(c.content);
+  }
+  const translate = { table, grade: settings.grade, report };
+  const math = await brailleFormulas({
+    formulas, mathCode: settings.mathCode, table, report,
+    fallback: (tex, why) => warn('mathFallback', `Formulas are written as their TeX where Nemeth could not be written (${why}), e.g. ${tex.slice(0, 60)}`),
+  });
+
+  const pager = new BraillePager(settings.cellsPerLine, settings.linesPerPage, table);
+  const ctx: BrailleContext = {
+    settings, table, translate, pager, math, numbers, resolved,
+    resources: new Map(resources.map((r) => [r.id, r])), resourceList: resources, headingTitles,
+    chapter: { index: 0, headingNumbers: [], notes: new Map(), defs: new Map() },
+    warn,
+  };
+
+  // The title page: the title and the author, centered.
+  const meta = (extractFrontmatter(options.chapters[0]?.markdown ?? '').metadata ?? {}) as Record<string, unknown>;
+  const title = metadataText(meta.title, lang) ?? options.title ?? '';
+  const author = metadataText(meta.author, lang);
+  if (title) {
+    pager.centered(translateText(title, translate));
+    if (author) {
+      pager.push('');
+      pager.centered(translateText(author, translate));
+    }
+    pager.newPage();
+  }
+
+  parsed.forEach((pc, ci) => {
+    const defs = new Map<string, ContentBlock>();
+    for (const b of pc.blocks) if (b.footnoteDef !== undefined && !defs.has(b.footnoteDef)) defs.set(b.footnoteDef, b);
+    ctx.chapter = { index: ci, headingNumbers: numbers.headings[ci] ?? [], notes: new Map(), defs };
+    pager.newPage();
+    const walk = new BrailleWalk(ctx);
+    walk.setBlocks(pc.blocks);
+    walk.nodes(buildTree(pc.blocks));
+    walk.notes();
+  });
+
+  if (untranslated.size) warn('untranslated', `Characters with no braille in the ${settings.code} code were left out: ${untranslated.text()}`);
+  if (borrowed.size) warn('borrowedSign', `Signs the ${settings.code} code lacks were written with their UEB sign: ${borrowed.text()}`);
+  if (accents.size) warn('accentDropped', `Accented letters the ${settings.code} code has no cell for were written without the accent: ${accents.text()}`);
+  const pages = pager.finish();
+  return { brf: brfOf(pages), pages, settings, warnings, title: title || options.chapters[0]?.id || 'book', lang };
+}

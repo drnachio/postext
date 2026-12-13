@@ -144,3 +144,17 @@ export function formatReport(format: Exclude<ReportFormat, 'json'>, warnings: re
     case 'junit': return junitReport(warnings, meta.command, meta.prefix);
   }
 }
+
+/** `--report-format gitlab,junit --report-file a.json,b.xml` (#2000): one
+ *  run, several reports, the files paired with the formats in order. A
+ *  string says what is wrong with the options. */
+export function reportTargets(format: string | undefined, file: string | undefined): { format: ReportFormat; file?: string }[] | string {
+  if (format === undefined) return [];
+  const formats = format.split(',').map((f) => f.trim());
+  const bad = formats.find((f) => !(REPORT_FORMATS as readonly string[]).includes(f));
+  if (bad !== undefined) return `--report-format must be ${REPORT_FORMATS.join(', ')}, or several comma separated (got "${bad}")`;
+  if (new Set(formats).size !== formats.length) return '--report-format names a format twice';
+  const files = file === undefined ? [] : file.split(',').map((f) => f.trim());
+  if (formats.length > 1 && files.length !== formats.length) return `--report-format names ${formats.length} formats: give --report-file as many files, comma separated`;
+  return formats.map((f, k) => ({ format: f as ReportFormat, ...(files[k] ? { file: files[k] } : {}) }));
+}

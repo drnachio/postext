@@ -423,7 +423,7 @@ postext fonts "EB Garamond" "Source Sans 3"
 postext fonts book/ --cache-dir .postext-cache
 ```
 
-`diff` 排版一本书的两次构建（两个文件夹、两个 `.postext` 文件或两次检出），逐页报告哪些页面改动、移动（同样的行排在了别处）、新增或删除，并按章节归类。`--images` 以 72 dpi 把每个改动页面绘成修改前、修改后，以及用红色标出变化的修改后页面；`--summary` 写出 Pull Request 评论所显示的 Markdown 表格；`--fail-on-change` 在任何页面改动时以退出码 `3` 结束。见[持续集成 › Pull Request 中的页面变化](/zh/docs/integration-ci#pull-request-中的页面变化)。
+`diff` 排版一本书的两次构建（两个文件夹、两个 `.postext` 文件或两次检出），逐页报告哪些页面改动、移动（同样的行排在了别处）、新增或删除，并按章节归类。`--images` 以 72 dpi 把每个改动页面绘成修改前、修改后，以及用红色标出变化的修改后页面；`--summary` 写出 Pull Request 评论所显示的 Markdown 表格；`--fail-on-change` 在任何页面改动时以退出码 `3` 结束；`--comment gitlab|bitbucket|azure` 把这张表格发表到 CI 任务所对应的合并请求或 Pull Request 上，之后的运行编辑同一条评论（postext 1.140）。见[持续集成 › Pull Request 中的页面变化](/zh/docs/integration-ci#pull-request-中的页面变化)。
 
 `fonts` 在构建之前把字体族下载到字体缓存中：每个字体族提供的全部字重与样式（或 `--weights` 指定的字重），若传入一本书，则下载该书所需的字面。以这种方式填充的 CI 缓存或容器镜像可以用 `--offline` 构建。
 
@@ -526,7 +526,7 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
 }
 ```
 
-- **面向 CI 系统的报告**：`--report-format github|sarif|gitlab|junit` 把警告输出为 GitHub Actions 标注、用于代码扫描的 SARIF 2.1.0、GitLab Code Quality 报告或 JUnit XML；`--report-file FILE` 将其写入文件并把标准输出留给 `--json`，`--path-prefix DIR` 在警告所指的每个文件名前加上一个文件夹。`check --json` 还为每页携带一个摘要值（`layout.pageDigests`），用于比较不同构建。见[持续集成](/zh/docs/integration-ci#面向-ci-系统的报告)。
+- **面向 CI 系统的报告**：`--report-format github|sarif|gitlab|junit` 把警告输出为 GitHub Actions 标注、用于代码扫描的 SARIF 2.1.0、GitLab Code Quality 报告或 JUnit XML；`--report-file FILE` 将其写入文件并把标准输出留给 `--json`（一次运行生成多种格式时使用逗号分隔的列表：`--report-format gitlab,junit --report-file a.json,b.xml`），`--path-prefix DIR` 在警告所指的每个文件名前加上一个文件夹。`check --json` 还为每页携带一个摘要值（`layout.pageDigests`），用于比较不同构建。见[持续集成](/zh/docs/integration-ci#面向-ci-系统的报告)。
 - **可重现的文件**：设置 `SOURCE_DATE_EPOCH` 后，PDF 的日期与 EPUB 的 `dcterms:modified` 都取这个日期，因此相同的源文件、字体和版本会得到相同的字节。
 - **可预期的退出码**：`0` 表示成功，`1` 表示执行失败，`2` 表示命令行参数错误（未知选项或缺少输入），`3` 表示 `check` 发现错误（开启 `--strict` 时含警告）或 `import-docx` 有校改未能应用。
 - **完全非交互式**：绝不向标准输入等待确认；例如遇到非空输出目录会直接报错退出，而不是停下来询问是否覆盖。

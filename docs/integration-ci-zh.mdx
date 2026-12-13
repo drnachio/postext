@@ -3,13 +3,13 @@
 export const metadata = {
   title: '集成：持续集成',
   sidebarTitle: '持续集成',
-  description: '在 CI 中构建图书：官方容器镜像（ghcr.io/drnachio/postext、-fonts、-verapdf），在 Markdown 行上标注问题并在 Pull Request 中预览页面的 GitHub Action，--report-format github|sarif|gitlab|junit，逐页比较的 postext diff，矩阵中的多语言版本，发布到 Pages 与 Release，GitLab CI 及其他运行器，借助 SOURCE_DATE_EPOCH 的可重现构建，以及供应链（校验和、SBOM、来源证明、签名）。',
+  description: '在 CI 中构建图书：官方容器镜像（ghcr.io/drnachio/postext、-fonts、-verapdf），在 Markdown 行上标注问题并在 Pull Request 中预览页面的 GitHub Action，--report-format github|sarif|gitlab|junit，逐页比较的 postext diff，矩阵中的多语言版本，发布到 Pages 与 Release，把页面变化作为合并请求评论发表的 GitLab CI 模板，带 JUnit 报告和 Pull Request 评论的 Bitbucket Pipelines 与 Azure Pipelines，其他运行器，借助 SOURCE_DATE_EPOCH 的可重现构建，以及供应链（校验和、SBOM、来源证明、签名）。',
   lang: 'zh',
   lastUpdated: '2026-12-13',
-  readingTime: '12分钟',
+  readingTime: '16分钟',
   order: 72,
   parent: 'integration',
-  plainSummary: "本页介绍如何在仓库每次变更时自动构建 Postext 图书。内容包括现成的容器镜像，以及一个 GitHub Action：它会检查图书，把问题标注在引起问题的 Markdown 行上，并把 Pull Request 改动到的页面以图片形式贴出来；本页也说明如何在 GitLab 等其他服务上做到同样的事。此外还讲解如何并行构建一本书的各个语言版本、发布 HTML 版并把 PDF 附到 Release 上，以及如何让同一次提交得到字节完全相同的文件。",
+  plainSummary: "本页介绍如何在仓库每次变更时自动构建 Postext 图书。内容包括现成的容器镜像，以及一个 GitHub Action：它会检查图书，把问题标注在引起问题的 Markdown 行上，并把 Pull Request 改动到的页面以图片形式贴出来；本页也说明如何在 GitLab、Bitbucket、Azure DevOps 等其他服务上做到同样的事。此外还讲解如何并行构建一本书的各个语言版本、发布 HTML 版并把 PDF 附到 Release 上，以及如何让同一次提交得到字节完全相同的文件。",
 };
 
 # 持续集成
@@ -20,6 +20,7 @@ export const metadata = {
 
 - **GitHub Action** `drnachio/postext`：安装指定版本的 `postext` 并缓存它与字体，运行一条命令，在 Markdown 行上标注问题，上传输出文件，并在 Pull Request 中以评论贴出改动的页面。
 - **容器镜像** `ghcr.io/drnachio/postext`：基于 Debian slim 的命令行，适用于 GitLab CI、其他运行器和服务器。
+- <strong>模板</strong>：适用于 GitLab CI（`ci/gitlab/postext.gitlab-ci.yml`，按地址引入）、Bitbucket Pipelines 和 Azure Pipelines，运行检查并生成报告，在合并请求和 Pull Request 上贴出改动的页面。
 - **命令行本身**（[命令行](/zh/docs/command-line)）：`--report-format`、`postext diff`、`postext fonts` 与 `SOURCE_DATE_EPOCH` 可在任何 shell 中使用，不依赖上面两者。
 
 以上功能自 postext 1.125 起提供。
@@ -115,6 +116,8 @@ postext diff base/book/ book/ --images out/diff --summary out/diff.md
 
 `--images` 以 72 dpi 把每个改动页面绘成三栏：修改前、修改后，以及用红色标出变化的修改后页面。`--summary` 写出 Action 所发表的 Markdown：总计、每章一张表、每个改动页面一行。`--json` 列出每处变化及其页码标签和摘要值；`--fail-on-change` 在任何页面改动时以退出码 3 结束，适用于页面不允许移动的图书。
 
+在 GitHub 之外，`--comment gitlab`、`--comment bitbucket` 或 `--comment azure` 会把摘要发表到当前任务所对应的合并请求或 Pull Request 上，之后的运行只编辑这同一条评论；如果托管平台按地址提供任务的文件（GitLab 就是如此），`--image-url` 会让评论中显示图像。参见 [GitLab CI](#gitlab-ci)、[Bitbucket Pipelines](#bitbucket-pipelines) 和 [Azure Pipelines](#azure-pipelines)。
+
 `postext check --json` 在 `layout.pageDigests` 下携带同样的摘要值，每页一个，因此流水线可以保存基准的报告，比较时无需再次排版基准。
 
 ## 面向 CI 系统的报告
@@ -132,6 +135,8 @@ postext check book/ --report-format junit --report-file postext.xml    # 测试�
 - `sarif` 写出 SARIF 2.1.0，每类警告一条规则，供 `github/codeql-action/upload-sarif` 及其他查看器使用。
 - `gitlab` 写出供合并请求组件显示的 Code Quality 报告。
 - `junit` 写出 JUnit XML，每条警告或错误对应一个失败的测试用例。
+
+一次运行可以生成多种格式，各自写入一个文件，按顺序一一对应：`--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml`（postext 1.140）。
 
 `--report-file FILE` 把报告写入文件，把标准输出留给 `--json`。问题中的文件名沿用传给命令的图书路径（`book/02.md`），因此从仓库根目录运行时能指向正确的文件；`--path-prefix DIR` 在每个文件名前加上一个文件夹，适用于章节以文件包内部名称命名的 `.postext` 文件。每条警告的 `kind` 在各版本间保持稳定，可作为它的代码。
 
@@ -220,23 +225,66 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-沙盒可以为一本书生成这些文件：在“书库”面板中该书的菜单里选择 **导出 CI 工作流…**，选好 CI 系统、输出文件、语言版本、页面预览和发布位置后，即可下载工作流，或下载一个包含已解包图书、工作流和 README 的仓库起步包。 对于 GitHub，它还会询问 workflow 如何引用 action：固定为沙盒自身的版本（默认），或 `@v1`。
+沙盒可以为一本书生成这些文件：在“书库”面板中该书的菜单里选择 **导出 CI 工作流…**，选好 CI 系统（GitHub Actions、GitLab CI、Bitbucket Pipelines 或 Azure Pipelines）、输出文件、语言版本、页面预览和发布位置后，即可下载工作流，或下载一个包含已解包图书、工作流和 README 的仓库起步包。 对于 GitHub，它还会询问 workflow 如何引用 action：固定为沙盒自身的版本（默认），或 `@v1`。
 
-## GitLab CI 与其他运行器
+## GitLab CI
+
+仓库中附带一个 GitLab 模板：每条流水线都运行检查；在合并请求上，还会发表一条评论，列出该合并请求改动的页面。
+
+```yaml
+# .gitlab-ci.yml
+include:
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+variables:
+  POSTEXT_VERSION: 1.140.0
+  POSTEXT_BOOK: book/
+```
+
+它在 `test` 阶段添加两个任务：
+
+- **`postext-check`** 以 `--report-format gitlab,junit` 运行 `postext check`：问题会显示在合并请求的 Code Quality 组件和流水线的 Tests 标签页中。它在合并请求流水线中运行，也在没有打开合并请求的分支上运行，因此一次推送不会让它运行两次。
+- **`postext-page-changes`** 只在合并请求流水线中运行：它获取合并请求的基准（`CI_MERGE_REQUEST_DIFF_BASE_SHA`），检出到克隆旁边，对它运行 `postext diff`，并把图像保存为任务的工件，在合并请求中列为 **Page changes**（`expose_as`）。摘要作为评论发表到合并请求上，其中的图像由工件提供（`$CI_JOB_URL/artifacts/raw/…`）。每次推送都编辑同一条评论；没有改动任何页面的合并请求不会收到评论。
+
+两个任务都会下载适合运行器架构的 `POSTEXT_VERSION` 可执行文件，用该版本 Release 的 `SHA256SUMS` 核验，并把它和字体一起缓存。`POSTEXT_LOCALE` 选择多语言图书的一个语言版本，`POSTEXT_CHECK_ARGS` 和 `POSTEXT_DIFF_ARGS` 添加参数（`--strict`、`--font-dir fonts/`、`--max-images 20`）；在自己的文件中写一个同名任务，就能覆盖模板中的键（它的 `stage`、`rules` 或 `image`）。请像上例那样把 `include` 固定到某个版本标签：`main` 可能会在你不知情时改变。
+
+### 评论所需的令牌
+
+`CI_JOB_TOKEN` 无法写入合并请求评论，因此评论需要单独的令牌：
+
+1. 在项目的 **Settings › Access tokens** 中，创建一个角色为 Reporter（或更高）、范围为 `api` 的项目访问令牌。群组访问令牌可用于群组中的所有项目。
+2. 在 **Settings › CI/CD › Variables** 中，添加变量 `POSTEXT_GITLAB_TOKEN`，值为该令牌，并设为 masked。不要设为 protected，否则来自未受保护分支的合并请求读不到它。
+
+没有这个变量时，任务照样比较页面并保存图像，并在日志中说明为什么没有发表。评论中的图像只对能查看任务工件的人加载：在私有项目中，也就是项目成员。
+
+### 不用模板
+
+任何带有 `git` 和可执行文件的任务都可以用 `postext diff --comment gitlab` 发表评论；`--image-url` 把摘要中的图像文件名变成图像，`--artifacts-url` 再加一个指向全部图像的链接：
+
+```bash
+git fetch --no-tags --depth=1 origin "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+git worktree add --detach /tmp/base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md \
+  --image-url "$CI_JOB_URL/artifacts/raw/postext-diff/pages" \
+  --artifacts-url "$CI_JOB_URL/artifacts/browse/postext-diff/pages" --comment gitlab
+```
+
+评论开头有一个隐藏标记（`<!-- postext-page-changes -->`），之后的运行凭它找回这条评论。评论发送不出去时（没有令牌、请求被拒绝），会产生一条 `diff.commentFailed` 警告，任务继续进行。
+
+检查和构建用容器镜像更快，因为字体已在它的缓存中；但镜像里没有 `git`，所以页面比较要在带有 `git` 的镜像中运行：
 
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  name: ghcr.io/drnachio/postext:1.140.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
   stage: check
   script:
-    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+    - postext check book/ --strict --offline --report-format gitlab,junit --report-file gl-code-quality-report.json,postext-junit.xml
   artifacts:
     when: always
-    reports: { codequality: gl-code-quality-report.json }
+    reports: { codequality: gl-code-quality-report.json, junit: postext-junit.xml }
 build:
   stage: build
   script:
@@ -251,23 +299,124 @@ pages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
 
-镜像需要设置 `entrypoint: [""]`，GitLab 才能运行它的 shell。问题会显示在合并请求的 Code Quality 组件中。在合并请求上，对目标分支的检出（`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`）运行 `postext diff` 即可得到页面变化；`--summary` 写出的 Markdown 可由任务通过 GitLab API 发表。
+镜像需要设置 `entrypoint: [""]`，GitLab 才能运行它的 shell。沙盒为 GitLab 导出的就是这个文件；打开页面预览时，还会加入比较任务和合并请求规则。
 
-其他服务运行同一个镜像或可执行文件：
+## Bitbucket Pipelines
 
-- **Bitbucket Pipelines**：`image: ghcr.io/drnachio/postext:1.125.0-fonts`，把命令写进该步骤的 `script`；`--report-format junit --report-file test-results/postext.xml` 会把问题显示为测试结果。
-- **Azure Pipelines**：使用该镜像的 `container:` 任务，或在脚本步骤中下载可执行文件；用 `PublishTestResults@2` 发布 JUnit 报告。
-- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]`；`store_test_results` 读取 JUnit 文件。
+```yaml
+# bitbucket-pipelines.yml
+image: atlassian/default-image:4
+definitions:
+  caches:
+    postext: .postext-cache
+pipelines:
+  default:
+    - step:
+        name: Book
+        caches: [postext]
+        script:
+          - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
+          - &install |
+            URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+            mkdir -p "$BIN"
+            if [ ! -x "$BIN/postext" ]; then
+              curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
+              curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+              (cd "$BIN" && grep ' postext-linux-x64$' SHA256SUMS | sha256sum -c -)
+              mv "$BIN/postext-linux-x64" "$BIN/postext" && chmod +x "$BIN/postext"
+            fi
+          - export PATH="$BIN:$PATH"
+          - postext check book/ --report-format junit --report-file test-results/postext.xml
+          - postext build book/ --pdf out/book.pdf --epub out/book.epub
+        artifacts: [out/**]
+  pull-requests:
+    '**':
+      - step:
+          name: Page changes
+          caches: [postext]
+          script:
+            - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
+            - *install
+            - export PATH="$BIN:$PATH"
+            - git fetch --no-tags --depth=1 origin "$BITBUCKET_PR_DESTINATION_BRANCH"
+            - git worktree add --detach /tmp/base FETCH_HEAD
+            - mkdir -p postext-diff
+            - postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md --artifacts-url "https://bitbucket.org/$BITBUCKET_WORKSPACE/$BITBUCKET_REPO_SLUG/pipelines/results/$BITBUCKET_BUILD_NUMBER" --comment bitbucket
+          artifacts: [postext-diff/**]
+```
+
+Bitbucket 会自动读取 `test-results/` 下的 JUnit 文件，把问题显示在该步骤的 Tests 标签页中。Pull Request 的流水线构建的是与目标分支合并后的结果，因此目标分支的最新提交就是基准。评论需要把令牌存放在一个 secured 仓库变量 `POSTEXT_BITBUCKET_TOKEN` 中：可以是范围为 Pull requests: Write 的仓库访问令牌，也可以是 Atlassian API 令牌，后者还要把 `POSTEXT_BITBUCKET_USER` 设为其账户的电子邮件地址（以基本认证发送）。secured 变量不会提供给来自分叉仓库的 Pull Request；这时该步骤只比较页面，不发表任何内容。Bitbucket 的工件无法显示在评论中，所以评论只列出改动的页面并链接到流水线，图像在流水线的 Artifacts 下。
+
+## Azure Pipelines
+
+```yaml
+# azure-pipelines.yml
+trigger: { branches: { include: [main] } }
+pool: { vmImage: ubuntu-latest }
+variables:
+  POSTEXT_CACHE_DIR: $(Pipeline.Workspace)/.postext-cache
+jobs:
+  - job: book
+    steps:
+      - task: Cache@2
+        inputs: { key: 'postext | "1.140.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+      - bash: |
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+          mkdir -p "$BIN"
+          if [ ! -x "$BIN/postext" ]; then
+            curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
+            curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+            (cd "$BIN" && grep ' postext-linux-x64$' SHA256SUMS | sha256sum -c -)
+            mv "$BIN/postext-linux-x64" "$BIN/postext" && chmod +x "$BIN/postext"
+          fi
+          echo "##vso[task.prependpath]$BIN"
+        displayName: Install postext
+      - bash: postext check book/ --report-format junit --report-file postext-junit.xml
+        displayName: Check
+      - task: PublishTestResults@2
+        condition: succeededOrFailed()
+        inputs: { testResultsFormat: JUnit, testResultsFiles: postext-junit.xml, testRunTitle: postext check }
+      - bash: postext build book/ --pdf out/book.pdf --epub out/book.epub
+        displayName: Build
+      - task: PublishPipelineArtifact@1
+        inputs: { targetPath: out, artifact: book }
+  - job: page_changes
+    condition: eq(variables['Build.Reason'], 'PullRequest')
+    steps:
+      - checkout: self
+        persistCredentials: true
+      # 与上面相同的 Cache@2 和 Install postext 步骤
+      - bash: |
+          git fetch --no-tags --depth=1 origin "$SYSTEM_PULLREQUEST_TARGETBRANCH"
+          git worktree add --detach /tmp/base FETCH_HEAD
+          mkdir -p postext-diff
+          postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md \
+            --artifacts-url "${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECTID}/_build/results?buildId=${BUILD_BUILDID}&view=artifacts" \
+            --comment azure
+        displayName: Compare the pages
+        env: { SYSTEM_ACCESSTOKEN: $(System.AccessToken) }
+      - task: PublishPipelineArtifact@1
+        condition: succeededOrFailed()
+        inputs: { targetPath: postext-diff, artifact: page-changes }
+```
+
+`PublishTestResults@2` 把问题放进本次运行的 Tests 标签页，每条警告或错误对应一个失败的测试。比较步骤用构建自身的令牌把摘要发表为 Pull Request 中的一个讨论串，每次推送时编辑它：必须像上例那样把 `System.AccessToken` 映射到该步骤的环境中，并且项目的构建服务需要在仓库上拥有 **Contribute to pull requests** 权限（Project settings › Repositories › Security）。在 Azure Repos 中，由分支策略（Build validation）在 Pull Request 上运行流水线；仓库托管在 GitHub 或 Bitbucket 上时，则由 `pr:` 触发器运行。讨论串只针对 Azure Repos 的 Pull Request；在 GitHub 上，评论由 Action 发表。
+
+## 其他运行器
+
+- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.140.0-fonts }]`；`store_test_results` 读取 JUnit 文件。
 - **Forgejo 与 Gitea Actions**：只要运行器能从 GitHub 获取 `drnachio/postext`，上面的 GitHub 工作流即可原样运行。
-- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }`，并用 `junit` 步骤处理报告。
+- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.140.0-fonts'; args '--entrypoint=' } }`，并用 `junit` 步骤处理报告。
 - **Makefile 或 shell 脚本**：从 Release 获取可执行文件并核验校验和，然后运行同样的命令：
 
 ```bash
-V=1.125.0
+V=1.140.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
 ```
+
+合并请求评论、Bitbucket 与 Azure 评论、一次运行生成多份报告以及 GitLab 模板，自 postext 1.140 起提供。
 
 ## 可重现构建
 

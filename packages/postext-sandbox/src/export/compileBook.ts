@@ -52,12 +52,14 @@ import { compiledEdition } from './edition.js';
 import { compileHtmlPage, htmlVersionOrder, type HtmlCompileVersion } from './compileHtml.js';
 import type { JatsWarning } from 'postext/jats';
 import { compileBits, compileJats } from './jats/compileJats.js';
+import { compileBraille } from './compileBraille.js';
 import type { BitsCompileOptions, JatsCompileOptions } from './jats/jatsOptions.js';
 
 /** `jats`: a journal article in JATS XML, or a package or deposit of it
  *  (#1964), as `CompileRequest.jats` asks; `bits`: the book in BITS XML
- *  (#2005), as `CompileRequest.bits` asks. */
-export type CompiledFormat = 'pdf' | 'html' | 'epub' | 'jats' | 'bits';
+ *  (#2005), as `CompileRequest.bits` asks; `brf` and `pef`: the book in
+ *  braille (#1977), as its `braille` settings say. */
+export type CompiledFormat = 'pdf' | 'html' | 'epub' | 'jats' | 'bits' | 'brf' | 'pef';
 
 export interface CompileRequest {
   projectId: string;
@@ -159,6 +161,15 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
       onProgress: (phase, done, total) => host.onProgress({ phase, done, total }),
     });
     return { bytes: out.bytes, fileName: out.fileName, mime: out.mime, pages: 0, locale: edition.locale, warnings: [], jatsWarnings: out.warnings };
+  }
+  if (request.format === 'brf' || request.format === 'pef') {
+    // Written from the Markdown on braille pages, no layout.
+    const title = metadataText(composeBookMemo(chapters).metadata.title) || edition.name;
+    const out = await compileBraille({
+      chapters, config: withConditionsOutput(config, 'html'), resources, locale: edition.locale, title: edition.name,
+      format: request.format, baseName: compiledBaseName(title),
+    });
+    return { ...out, locale: edition.locale };
   }
   // A book with conditions is built for the format's output (#1960).
   const effective = withConditionsOutput(withHyphenationLocale(config, request.uiLocale), request.format);

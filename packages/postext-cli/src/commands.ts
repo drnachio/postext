@@ -19,8 +19,8 @@ export interface CommandSpec {
 
 export const GLOBAL_OPTIONS: OptionSpec[] = [
   { name: 'json', kind: 'boolean', help: 'Print one JSON object on stdout (outputs, pages, warnings, timings); logs go to stderr' },
-  { name: 'report-format', kind: 'string', arg: 'json|github|sarif|gitlab|junit', help: 'Print the warnings for a CI system on stdout: json (as --json), github (workflow annotations), sarif (code scanning), gitlab (Code Quality) or junit (test reports)' },
-  { name: 'report-file', kind: 'string', arg: 'FILE', help: 'With --report-format: write the report to this file instead of stdout' },
+  { name: 'report-format', kind: 'string', arg: 'json|github|sarif|gitlab|junit', help: 'Print the warnings for a CI system on stdout: json (as --json), github (workflow annotations), sarif (code scanning), gitlab (Code Quality) or junit (test reports); several, comma separated, each to its --report-file' },
+  { name: 'report-file', kind: 'string', arg: 'FILE', help: 'With --report-format: write the report to this file instead of stdout (one file per format, comma separated)' },
   { name: 'path-prefix', kind: 'string', arg: 'DIR', help: 'With --report-format: put this folder in front of each file the warnings name (the book\'s folder in the repository)' },
   { name: 'quiet', short: 'q', kind: 'boolean', help: 'Print errors only' },
   { name: 'verbose', kind: 'boolean', help: 'Print progress and every warning' },
@@ -249,6 +249,23 @@ export const COMMANDS: CommandSpec[] = [
     run: () => import('./commands/bits'),
   },
   {
+    name: 'brf',
+    summary: 'The book in braille: a BRF file, or PEF',
+    usage: 'postext brf <input…> [-o book.brf] [--code auto|ueb|es|fr] [--grade 1|2] [--cells N] [--lines N] [--math-code nemeth|latex] [--format brf|pef]',
+    description: 'The book\'s text and formulas in braille, on braille pages of --cells by --lines (40 by 25 unless the book\'s braille settings say otherwise): a title page from the front matter, each chapter on a new page, headings centered (level 1) or at cell 5 and 7, paragraphs 3-1, lists 1-3, boxes between box lines, tables in the listed format, pictures as transcriber\'s notes with their caption and description, notes at the end of the chapter, and the braille page number at the right of each page\'s last line. The text is written in Unified English Braille, the Spanish or the French code (auto: the book\'s language), uncontracted, or with UEB\'s whole-word contractions for --grade 2. Formulas are written in the Nemeth Code (between the Nemeth switch indicators in UEB text) or as their TeX. BRF is North American Braille ASCII; a .pef file (or --format pef) is the Portable Embosser Format.',
+    options: [
+      OUT,
+      { name: 'code', kind: 'string', arg: 'auto|ueb|es|fr', help: 'The literary code (default: braille.code, else auto, the book\'s language)' },
+      { name: 'grade', kind: 'string', arg: '1|2', help: 'Uncontracted (1) or contracted (2, UEB only)' },
+      { name: 'cells', kind: 'number', arg: 'N', help: 'Cells per line (default 40)' },
+      { name: 'lines', kind: 'number', arg: 'N', help: 'Lines per page, the page number\'s included (default 25)' },
+      { name: 'math-code', kind: 'string', arg: 'nemeth|latex', help: 'Formulas in the Nemeth Code or as their TeX (default: nemeth for UEB, latex for the other codes)' },
+      { name: 'format', kind: 'string', arg: 'brf|pef', help: 'The file\'s format (default: by the extension of -o, else brf)' },
+    ],
+    examples: ['postext brf book/ -o book.brf', 'postext brf book.postext --grade 2 --cells 32 --lines 27 -o book.brf', 'postext brf book/ -o book.pef'],
+    run: () => import('./commands/brf'),
+  },
+  {
     name: 'idml',
     summary: 'The laid-out pages as an InDesign package (IDML)',
     usage: 'postext idml <input…> [-o book.idml] [--images embed|link] [--lines keep|reflow] [--spreads facing|single] [--fonts] [--conditions all|active]',
@@ -407,19 +424,21 @@ export const COMMANDS: CommandSpec[] = [
   {
     name: 'diff',
     summary: 'Compare two builds of a book page by page (changed, moved, added, removed)',
-    usage: 'postext diff <base> <head> [--images DIR] [--summary FILE] [--fail-on-change]',
-    description: 'Lays out both books (two .postext files, folders or commits checked out side by side) and matches their pages: a page set exactly as before is unchanged; between two such pages, one whose lines read the same but stand elsewhere has moved, one whose lines changed has changed, and the rest were added or removed. --images paints each changed page at 72 dpi as before | after | after with what changed in red, for a pull request; --summary writes the summary table in Markdown. --json carries every change with its page labels and digests.',
+    usage: 'postext diff <base> <head> [--images DIR] [--summary FILE] [--comment HOST] [--fail-on-change]',
+    description: 'Lays out both books (two .postext files, folders or commits checked out side by side) and matches their pages: a page set exactly as before is unchanged; between two such pages, one whose lines read the same but stand elsewhere has moved, one whose lines changed has changed, and the rest were added or removed. --images paints each changed page at 72 dpi as before | after | after with what changed in red, for a pull request; --summary writes the summary table in Markdown; --comment posts it on the GitLab merge request, Bitbucket or Azure DevOps pull request the job runs for, as one note that later runs edit. --json carries every change with its page labels and digests.',
     options: [
       { name: 'images', kind: 'string', arg: 'DIR', help: 'Paint the changed pages here, side by side' },
       { name: 'max-images', kind: 'number', arg: 'N', help: 'Paint at most this many changed pages (default 40)' },
       { name: 'summary', kind: 'string', arg: 'FILE', help: 'Write the summary as Markdown (a pull request comment, a job summary)' },
       { name: 'image-url', kind: 'string', arg: 'URL', help: 'With --summary: where the images will be served, to show them in the table' },
       { name: 'title', kind: 'string', arg: 'TEXT', help: 'With --summary: the heading (default "Page changes")' },
+      { name: 'comment', kind: 'string', arg: 'gitlab|bitbucket|azure', help: 'In a merge or pull request pipeline: post the summary as a note, edited by later runs (token in POSTEXT_GITLAB_TOKEN, POSTEXT_BITBUCKET_TOKEN or SYSTEM_ACCESSTOKEN)' },
+      { name: 'artifacts-url', kind: 'string', arg: 'URL', help: 'With --comment: a link to the changed pages, added under the summary' },
       { name: 'fail-on-change', kind: 'boolean', help: 'Exit with code 3 when any page changed' },
       ...VARIANTS_PICK.map((o) => ({ ...o, help: o.name === 'all-variants' ? 'Compare every variant both books declare, each laid out from the base and from the head' : 'Compare these variants, comma separated' })),
       ...IMAGE_OPTIONS.map((o) => (o.name === 'dpi' ? { ...o, help: 'Resolution of the images (default 72)' } : o)),
     ],
-    examples: ['postext diff base.postext head.postext', 'postext diff base/ book/ --images out/diff --summary out/diff.md --json', 'postext diff base/ book/ --all-variants --summary out/diff.md'],
+    examples: ['postext diff base.postext head.postext', 'postext diff base/ book/ --images out/diff --summary out/diff.md --json', 'postext diff base/ book/ --all-variants --summary out/diff.md', 'postext diff base/ book/ --images diff/pages --image-url "$CI_JOB_URL/artifacts/raw/diff/pages" --comment gitlab'],
     canvas: true,
     run: () => import('./commands/diff'),
   },
@@ -451,6 +470,12 @@ export const COMMANDS: CommandSpec[] = [
       { name: 'jats-figures', kind: 'string', arg: 'original|png|tiff', help: 'With --jats: figure files as kept (default) or drawn as PNG or TIFF' },
       { name: 'jats-package', kind: 'string', arg: 'zip|pmc|meca', help: 'With --jats: pack the XML, its figures and the --pdf into a zip, PMC or MECA package' },
       { name: 'bits', kind: 'string', arg: 'FILE', help: 'Write the book as BITS XML here (a .zip with --bits-package zip)' },
+      { name: 'brf', kind: 'string', arg: 'FILE', help: 'Write the book in braille here, as BRF (a .pef file: PEF)' },
+      { name: 'braille-code', kind: 'string', arg: 'auto|ueb|es|fr', help: 'With --brf: the literary code (default auto)' },
+      { name: 'braille-grade', kind: 'string', arg: '1|2', help: 'With --brf: uncontracted (1) or contracted (2, UEB only)' },
+      { name: 'braille-cells', kind: 'number', arg: 'N', help: 'With --brf: cells per line (default 40)' },
+      { name: 'braille-lines', kind: 'number', arg: 'N', help: 'With --brf: lines per page (default 25)' },
+      { name: 'braille-math', kind: 'string', arg: 'nemeth|latex', help: 'With --brf: formulas in the Nemeth Code or as their TeX' },
       { name: 'bits-version', kind: 'string', arg: '2.2|2.1', help: 'With --bits: the BITS version (default 2.2)' },
       { name: 'bits-math', kind: 'string', arg: 'mathml+tex|mathml|tex', help: 'With --bits: formulas as MathML and TeX (default), or one of them' },
       { name: 'bits-references', kind: 'string', arg: 'both|element|mixed', help: 'With --bits: references structured, as printed, or both (default)' },
@@ -466,14 +491,14 @@ export const COMMANDS: CommandSpec[] = [
       ...EPUB_OPTIONS,
       ...IMAGE_OPTIONS,
     ],
-    examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc', 'postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip', 'postext build book/ --pdf out/{variant}/book.pdf --epub out/{variant}/book.epub --all-variants'],
+    examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc', 'postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip', 'postext build book/ --pdf book.pdf --brf book.brf --braille-grade 2', 'postext build book/ --pdf out/{variant}/book.pdf --epub out/{variant}/book.epub --all-variants'],
     canvas: true,
     run: () => import('./commands/build'),
   },
 ];
 
 /** Commands that read a book (and take BOOK_OPTIONS). */
-export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'jats', 'bits', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
+export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'docx', 'idml', 'jats', 'bits', 'brf', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
 
 export function findCommand(name: string): CommandSpec | undefined {
   return COMMANDS.find((c) => c.name === name);

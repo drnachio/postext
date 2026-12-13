@@ -165,6 +165,7 @@ Conversion at `page.dpi` (default 300):
 | `composedViewerLeaf` | `{ width, height, margins? }` | — | host only (≥ 1.47): the Sandbox's HTML viewer lays composed pages on this print leaf, as `comics.viewerLeaf` does comic pages; **do not write in preset.json config** |
 | `pdfGeneration` | PdfGenerationConfig | §21 | outlines, tagging, colour space; PDF/A + PDF/UA conformance and attachments (≥ 1.124) |
 | `epubGeneration` | EpubGenerationConfig | §21 | EPUB only (≥ 1.115): pictures made lighter (`images`), weight report and KDP delivery fee (`delivery`); layout ignores it |
+| `braille` | BrailleConfig | §21 | braille edition only (≥ 1.140): `code`, `grade`, `cellsPerLine`, `linesPerPage`, `mathCode` for `renderToBrf` (BRF/PEF); layout ignores it |
 | `print` | PrintConfig | §21 | PDF/X standard, ICC output profile, black (K-only, overprint, rich black), preflight (≥ 1.22); ink finishes and the die line (≥ 1.84) |
 | `dieCuts` | DieCutsConfig | — | §19i die-cuts (≥ 1.84): die `shapes`, `pages` that take them, rounded `corners`, a shaped `outline` |
 | `contrast` | ContrastConfig | §21 | contrast check of text on its ground (≥ 1.28): `level` AA/AAA, `mode` auto/screen/print/both, `reversedText` sizes, `allow` accepted pairs (>= 1.52); layout ignores it |
@@ -2763,7 +2764,7 @@ A book can hold named designs, and a chapter is laid out with one of them over t
   next chapter. A chapter laid out alone reads its part's style from `continuation.part.style`.
 - What the whole book shares stays the book's whatever the style says: `page.sizePreset`/`width`/`height`/
   `dpi`/`cutLines`/`binding` (`BOOK_PAGE_KEYS`) and `locale`, `direction`, `numerals`, `customFonts`,
-  `symbolFont`, `resourceTypes`, `print`, `pdfGeneration`, `epubGeneration`, `htmlViewer`, `canvasViewer`, `folio`,
+  `symbolFont`, `resourceTypes`, `print`, `pdfGeneration`, `epubGeneration`, `braille`, `htmlViewer`, `canvasViewer`, `folio`,
   `production`, `cover`, `dieCuts`, `debug`, `checks`, `contrast`, `chapterStyles`, `composedViewerLeaf` (`BOOK_WIDE_KEYS`). A style that sets one raises
   the config warning `chapterStyleBookSetting` (path `chapterStyles[i].config.<key>`).
 - A `chapterStyle:` or part `style` naming an unknown id raises `chapterStyleUnknown`; the chapter is laid out
@@ -3248,6 +3249,27 @@ royalty, royaltyWithoutFee}]}, overLimit }`; `epubWeightReport(bytes, delivery?)
 `estimateEpubDelivery(bytes, delivery?)` (in `postext`) computes the fee alone. For a book bound for Kindle with
 photographs, turn `optimize` on (2048 px, 82 suit a phone or tablet; keep 2560+ for full-page art) and
 `convertWebp` when the sources are WebP; read the report before delivering.
+
+`braille` (postext ≥ 1.140; layout ignores it, out of the Sandbox's layout key): the braille edition
+`renderToBrf({ chapters, config, resources })` from `postext/braille` writes from the Markdown (no layout):
+BRF in North American Braille ASCII (CR LF, form feed per page) plus `pages` as Unicode cells;
+`brailleToPef(result)` gives PEF. CLI `postext brf book/ -o book.brf|.pef` (`--code --grade --cells --lines
+--math-code`), `postext build --brf FILE`; Sandbox Export › Braille and a book row's Download as braille.
+
+```jsonc
+"braille": {
+  "code": "auto",        // auto (es → es, fr → fr, else ueb), ueb, es (ONCE), fr (2008 unified)
+  "grade": 1,            // 2 = UEB whole-word contractions for words standing alone (wordsigns, and/for/of/the/with); es/fr stay grade 1 (`gradeUnavailable`)
+  "cellsPerLine": 40,    // 10–100
+  "linesPerPage": 25,    // 5–100, the braille page number's line included
+  "mathCode": "nemeth"   // nemeth (SRE mathBraille, inside ⠸⠩ … ⠸⠱ in UEB) or latex (TeX in the text code); default nemeth for ueb, latex otherwise
+}
+```
+
+Formats follow BANA basics: title page from front matter `title`/`author`, chapters on new pages, h1 centred,
+h2 at cell 5, h3+ at 7, paragraphs 3-1, lists 1-3, displayed maths 5-7, boxes between box lines, tables listed,
+pictures as transcriber's notes, footnotes at chapter end. No print page numbers, no groupsigns or shortforms;
+CJK/Arabic/Cyrillic text is dropped with `untranslated` warnings, so such books get no usable braille edition yet.
 `renderToPdf(docs, { date })` (postext-pdf ≥ 1.28.0; a `Date`, milliseconds or a date string) fixes
 the file's creation and modification dates (and a PDF/X file's XMP dates and document id): the same
 document and `date` give the same bytes, so a regenerated PDF with an unchanged layout does not show

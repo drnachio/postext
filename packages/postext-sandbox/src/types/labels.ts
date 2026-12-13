@@ -316,6 +316,26 @@ export interface SandboxLabels {
   epubWarnAboveMbTooltip: string;
   epubHeaviest: string;
   epubHeaviestTooltip: string;
+  /** The braille edition's settings (#1977). */
+  brailleSection: string;
+  brailleCode: string;
+  brailleCodeTooltip: string;
+  brailleCodeAuto: string;
+  brailleCodeUeb: string;
+  brailleCodeEs: string;
+  brailleCodeFr: string;
+  brailleGrade: string;
+  brailleGradeTooltip: string;
+  brailleGrade1: string;
+  brailleGrade2: string;
+  brailleCellsPerLine: string;
+  brailleCellsPerLineTooltip: string;
+  brailleLinesPerPage: string;
+  brailleLinesPerPageTooltip: string;
+  brailleMathCode: string;
+  brailleMathCodeTooltip: string;
+  brailleMathNemeth: string;
+  brailleMathLatex: string;
   epubWeight: string;
   epubWeightTotal: string;
   epubWeightPictures: string;
@@ -2733,6 +2753,8 @@ export interface SandboxLabels {
    *  for the reader (#1986); listed for a book with two or more variants. */
   projectCompileHtmlVersions: string;
   projectCompileEpub: string;
+  projectCompileBrf: string;
+  projectCompilePef: string;
   /** Books panel: the book being compiled, where it stands (as the EPUB
    *  tab words it) and how it ended (#1526). */
   projectCompiling: string;
@@ -2750,12 +2772,16 @@ export interface SandboxLabels {
   projectCiSystem: string;
   projectCiGithub: string;
   projectCiGitlab: string;
+  projectCiBitbucket: string;
+  projectCiAzure: string;
   projectCiOutputs: string;
   projectCiOutputImages: string;
   projectCiEditions: string;
   projectCiNoEdition: string;
   projectCiPreviews: string;
   projectCiPreviewsHint: string;
+  /** The previews hint on GitLab, Bitbucket and Azure, where the comment needs a token (#2000). */
+  projectCiPreviewsTokenHint: string;
   projectCiPublish: string;
   projectCiPublishNone: string;
   projectCiPublishPages: string;

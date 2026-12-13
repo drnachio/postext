@@ -84,6 +84,10 @@
       "types": "./dist/annotate/index.d.ts",
       "default": "./dist/annotate/index.js"
     },
+    "./braille": {
+      "types": "./dist/braille/index.d.ts",
+      "default": "./dist/braille/index.js"
+    },
     "./bundle": {
       "types": "./dist/bundle/index.d.ts",
       "default": "./dist/bundle/index.js"

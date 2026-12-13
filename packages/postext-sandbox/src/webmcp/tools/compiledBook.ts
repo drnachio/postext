@@ -13,9 +13,9 @@ import type { SandboxToolHost } from '../host.js';
 import { ToolError } from '../modelContext.js';
 
 /** Whether `sandbox_export` compiles from the Books panel: an html, a
- *  jats or a bits, or a pdf or an epub of a `book`. */
+ *  jats, a bits, a brf or a pef, or a pdf or an epub of a `book`. */
 export const compilesFromLibrary = (format: string, args: Record<string, unknown>): format is CompiledFormat =>
-  format === 'html' || format === 'jats' || format === 'bits' || (args.book !== undefined && (format === 'pdf' || format === 'epub'));
+  format === 'html' || format === 'jats' || format === 'bits' || format === 'brf' || format === 'pef' || (args.book !== undefined && (format === 'pdf' || format === 'epub'));
 
 /** `sandbox_export`'s `jats` parameter (#1964), as the Books panel's
  *  "Export JATS…" dialog asks it. */
@@ -100,7 +100,7 @@ export async function compileFromLibrary(
       file: { name: book.fileName, bytes: book.bytes, mime: book.mime },
       about: {
         book: { kind: 'project', id, language: book.locale },
-        ...(format === 'jats' || format === 'bits' ? {} : { pages: book.pages }),
+        ...(format === 'jats' || format === 'bits' ? {} : { pages: book.pages }), // braille pages for a brf or a pef
         ...(book.warnings.length > 0 ? { warnings: book.warnings } : {}),
         ...(book.epubNotices && book.epubNotices.length > 0 ? { epubWarnings: book.epubNotices } : {}),
         ...(book.jatsWarnings ? { jatsWarnings: book.jatsWarnings } : {}),

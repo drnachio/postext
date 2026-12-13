@@ -46,6 +46,7 @@ import { HtmlViewerSection } from './output/HtmlViewerSection.js';
 import { CanvasViewerSection } from './output/CanvasViewerSection.js';
 import { PdfGenerationSection } from './output/PdfGenerationSection.js';
 import { EpubGenerationSection } from './output/EpubGenerationSection.js';
+import { BrailleSection } from './output/BrailleSection.js';
 import { PrintSection } from './output/PrintSection.js';
 import { ContrastSection } from './colors/ContrastSection.js';
 import { ChecksSection } from './advanced/ChecksSection.js';
@@ -131,6 +132,7 @@ export const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   'cover': CoverDesignSection,
   'pdfGeneration': PdfGenerationSection,
   'epubGeneration': EpubGenerationSection,
+  'braille': BrailleSection,
   'print': PrintSection,
   'contrast': ContrastSection,
   'checks': ChecksSection,

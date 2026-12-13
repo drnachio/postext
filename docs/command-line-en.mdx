@@ -420,7 +420,7 @@ postext fonts "EB Garamond" "Source Sans 3"
 postext fonts book/ --cache-dir .postext-cache
 ```
 
-`diff` lays out two builds of a book (two folders, two `.postext` files, two checkouts) and reports, page by page, which pages changed, moved (the same lines set elsewhere), came or went, per chapter. `--images` paints each changed page at 72 dpi as before, after, and after with what changed in red; `--summary` writes the Markdown table a pull request comment shows; `--fail-on-change` exits with code `3` when any page changed. See [Continuous integration › Page changes on a pull request](/en/docs/integration-ci#page-changes-on-a-pull-request).
+`diff` lays out two builds of a book (two folders, two `.postext` files, two checkouts) and reports, page by page, which pages changed, moved (the same lines set elsewhere), came or went, per chapter. `--images` paints each changed page at 72 dpi as before, after, and after with what changed in red; `--summary` writes the Markdown table a pull request comment shows; `--fail-on-change` exits with code `3` when any page changed; `--comment gitlab|bitbucket|azure` posts that table on the merge request or pull request a CI job runs for and edits the same note on later runs (postext 1.140). See [Continuous integration › Page changes on a pull request](/en/docs/integration-ci#page-changes-on-a-pull-request).
 
 `fonts` fetches families into the font cache ahead of a build: every weight and style each family ships (or those `--weights` names), or, given a book, the faces it asks for. A CI cache or a container image filled this way builds with `--offline`.
 
@@ -523,7 +523,7 @@ Every detail of the CLI is designed for automation, CI/CD pipelines, and AI codi
 }
 ```
 
-- **Reports for CI systems.** `--report-format github|sarif|gitlab|junit` prints the warnings as GitHub Actions annotations, SARIF 2.1.0 for code scanning, a GitLab Code Quality report or JUnit XML; `--report-file FILE` writes it to a file and leaves stdout to `--json`, and `--path-prefix DIR` puts a folder in front of each file the warnings name. `check --json` also carries a digest per page (`layout.pageDigests`) for comparing builds. See [Continuous integration](/en/docs/integration-ci#reports-for-ci-systems).
+- **Reports for CI systems.** `--report-format github|sarif|gitlab|junit` prints the warnings as GitHub Actions annotations, SARIF 2.1.0 for code scanning, a GitLab Code Quality report or JUnit XML; `--report-file FILE` writes it to a file and leaves stdout to `--json` (several formats in one run take comma lists: `--report-format gitlab,junit --report-file a.json,b.xml`), and `--path-prefix DIR` puts a folder in front of each file the warnings name. `check --json` also carries a digest per page (`layout.pageDigests`) for comparing builds. See [Continuous integration](/en/docs/integration-ci#reports-for-ci-systems).
 - **Reproducible files.** With `SOURCE_DATE_EPOCH` set, the PDF's dates and the EPUB's `dcterms:modified` take that date, so the same sources, fonts and version give the same bytes.
 - **Predictable exit codes:** `0` succeeded, `1` failed, `2` invalid CLI usage (unknown flag or missing input), and `3` `check` found errors (or warnings under `--strict`) or `import-docx` could not apply every edit.
 - **Non-interactive by design.** `postext` never prompts on stdin; overwriting a non-empty directory fails cleanly instead of blocking on a confirmation prompt.

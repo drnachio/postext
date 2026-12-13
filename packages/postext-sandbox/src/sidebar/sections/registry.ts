@@ -88,6 +88,7 @@ export type SettingsSectionId =
   | 'cover'
   | 'pdfGeneration'
   | 'epubGeneration'
+  | 'braille'
   | 'print'
   | 'debug'
   | 'warnings'
@@ -241,6 +242,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionEntry[] = [
   { id: 'pdfGeneration', group: 'output', labelKey: 'pdfGenerationSection', configKeys: ['pdfGeneration'] },
   // Pictures made lighter for the EPUB and its weight report (#1882).
   { id: 'epubGeneration', group: 'output', labelKey: 'epubGenerationSection', configKeys: ['epubGeneration'] },
+  // The braille edition: code, grade, page size, formulas (#1977).
+  { id: 'braille', group: 'output', labelKey: 'brailleSection', configKeys: ['braille'] },
   { id: 'htmlViewer', group: 'output', labelKey: 'htmlViewer', configKeys: ['htmlViewer'] },
   // The space between the pages in the Canvas (#1002).
   { id: 'canvasViewer', group: 'output', labelKey: 'canvasViewerSection', configKeys: ['canvasViewer'] },

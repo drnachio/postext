@@ -765,7 +765,8 @@ request.
    resolved from the book, `--font-dir fonts/` or the cache), so the workflow
    starts green.
 2. Write the workflow: the Sandbox's **Export CI workflow…** (Books panel,
-   the book's menu) writes it for GitHub Actions or GitLab CI, or write it by
+   the book's menu) writes it for GitHub Actions, GitLab CI, Bitbucket
+   Pipelines or Azure Pipelines, or write it by
    hand with the action, pinned to the version the port was checked with:
 
    ```yaml
@@ -782,7 +783,13 @@ request.
    The check step annotates findings on the Markdown lines and, on a pull
    request, posts the pages that changed (`postext diff` against the base).
    GitLab and other runners use `ghcr.io/drnachio/postext:<version>-fonts`
-   with `--report-format gitlab|junit|sarif`.
+   with `--report-format gitlab,junit --report-file a.json,b.xml` (several
+   reports in one run, 1.140+). On GitLab the template
+   `ci/gitlab/postext.gitlab-ci.yml` (`include: remote:` at a release tag)
+   adds the check and, on merge requests, a note with the changed pages;
+   it needs a project access token in `POSTEXT_GITLAB_TOKEN` (CI_JOB_TOKEN
+   cannot write notes). Bitbucket and Azure: `postext diff … --comment
+   bitbucket|azure` posts the summary on the pull request (1.140+).
 3. Fonts: commit the book's licensed files under `fonts/` (pass `fonts:
    fonts/`) only when their licence allows it; open families come from the
    font cache (`postext fonts book/` fills it ahead of a build).

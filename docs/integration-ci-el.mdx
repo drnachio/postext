@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Ενσωμάτωση: συνεχής ενσωμάτωση',
   sidebarTitle: 'Συνεχής ενσωμάτωση',
-  description: 'Κατασκευή βιβλίων σε CI: οι επίσημες εικόνες κοντέινερ (ghcr.io/drnachio/postext, -fonts, -verapdf), το GitHub Action με σημειώσεις στις γραμμές του Markdown και προεπισκοπήσεις σελίδων στα pull request, --report-format github|sarif|gitlab|junit, το postext diff για σύγκριση σελίδα προς σελίδα, εκδόσεις σε matrix, δημοσίευση σε Pages και releases, GitLab CI και άλλοι runners, αναπαραγώγιμες κατασκευές με SOURCE_DATE_EPOCH και η εφοδιαστική αλυσίδα (αθροίσματα ελέγχου, SBOM, προέλευση, υπογραφές).',
+  description: 'Κατασκευή βιβλίων σε CI: οι επίσημες εικόνες κοντέινερ (ghcr.io/drnachio/postext, -fonts, -verapdf), το GitHub Action με σημειώσεις στις γραμμές του Markdown και προεπισκοπήσεις σελίδων στα pull request, --report-format github|sarif|gitlab|junit, το postext diff για σύγκριση σελίδα προς σελίδα, εκδόσεις σε matrix, δημοσίευση σε Pages και releases, ένα πρότυπο GitLab CI που δημοσιεύει τις αλλαγές σελίδων ως σχόλιο στο merge request, Bitbucket Pipelines και Azure Pipelines με αναφορές JUnit και σχόλια σε pull request, άλλοι runners, αναπαραγώγιμες κατασκευές με SOURCE_DATE_EPOCH και η εφοδιαστική αλυσίδα (αθροίσματα ελέγχου, SBOM, προέλευση, υπογραφές).',
   lang: 'el',
   lastUpdated: '2026-12-13',
-  readingTime: '12 min',
+  readingTime: '16 min',
   order: 72,
   parent: 'integration',
-  plainSummary: "Αυτός ο οδηγός δείχνει πώς να κατασκευάζετε ένα βιβλίο Postext κάθε φορά που αλλάζει το αποθετήριό του. Παρουσιάζει τις έτοιμες εικόνες κοντέινερ, το GitHub Action που ελέγχει το βιβλίο, δείχνει τα προβλήματά του στις γραμμές του Markdown που τα προκαλούν και δημοσιεύει εικόνες των σελίδων που αλλάζει ένα pull request, καθώς και τον τρόπο να γίνει το ίδιο στο GitLab και σε άλλες υπηρεσίες. Εξηγεί επίσης πώς να κατασκευάζετε κάθε γλώσσα ενός βιβλίου παράλληλα, να δημοσιεύετε την έκδοση HTML, να επισυνάπτετε το PDF σε ένα release και να παίρνετε τα ίδια bytes αρχείων από το ίδιο commit.",
+  plainSummary: "Αυτός ο οδηγός δείχνει πώς να κατασκευάζετε ένα βιβλίο Postext κάθε φορά που αλλάζει το αποθετήριό του. Παρουσιάζει τις έτοιμες εικόνες κοντέινερ, το GitHub Action που ελέγχει το βιβλίο, δείχνει τα προβλήματά του στις γραμμές του Markdown που τα προκαλούν και δημοσιεύει εικόνες των σελίδων που αλλάζει ένα pull request, καθώς και τον τρόπο να γίνει το ίδιο στο GitLab, στο Bitbucket, στο Azure DevOps και σε άλλες υπηρεσίες. Εξηγεί επίσης πώς να κατασκευάζετε κάθε γλώσσα ενός βιβλίου παράλληλα, να δημοσιεύετε την έκδοση HTML, να επισυνάπτετε το PDF σε ένα release και να παίρνετε τα ίδια bytes αρχείων από το ίδιο commit.",
 };
 
 # Συνεχής ενσωμάτωση
@@ -20,6 +20,7 @@ export const metadata = {
 
 - **Το GitHub Action** `drnachio/postext`: εγκαθιστά μια καθορισμένη έκδοση του `postext`, την κρατά στην κρυφή μνήμη μαζί με τις γραμματοσειρές, εκτελεί μια εντολή, σημειώνει τα ευρήματα στις γραμμές του Markdown, ανεβάζει τα παραγόμενα αρχεία και σχολιάζει σε ένα pull request τις σελίδες που άλλαξαν.
 - **Οι εικόνες κοντέινερ** `ghcr.io/drnachio/postext`: η γραμμή εντολών σε Debian slim, για GitLab CI, άλλους runners και διακομιστές.
+- **Τα πρότυπα** για GitLab CI (`ci/gitlab/postext.gitlab-ci.yml`, που συμπεριλαμβάνεται με τη διεύθυνσή του), Bitbucket Pipelines και Azure Pipelines: ο έλεγχος με τις αναφορές του και οι σελίδες που άλλαξαν, δημοσιευμένες στα merge request και στα pull request.
 - **Η ίδια η γραμμή εντολών** ([Γραμμή εντολών](/el/docs/command-line)): τα `--report-format`, `postext diff`, `postext fonts` και `SOURCE_DATE_EPOCH` λειτουργούν σε οποιοδήποτε κέλυφος, με ή χωρίς τα δύο παραπάνω.
 
 Όλα αυτά ήρθαν με το postext 1.125.
@@ -115,6 +116,8 @@ postext diff base/book/ book/ --images out/diff --summary out/diff.md
 
 Το `--images` ζωγραφίζει κάθε σελίδα που άλλαξε στα 72 dpi σε τρία πλαίσια: πριν, μετά, και μετά με ό,τι άλλαξε σε κόκκινο. Το `--summary` γράφει το Markdown που δημοσιεύει το action: σύνολα, έναν πίνακα ανά κεφάλαιο και μια γραμμή για κάθε σελίδα που άλλαξε. Το `--json` περιέχει κάθε αλλαγή με τις ετικέτες σελίδων και τα digests της, και το `--fail-on-change` τερματίζει με κωδικό 3 όταν αλλάξει οποιαδήποτε σελίδα, για βιβλίο του οποίου οι σελίδες δεν πρέπει να μετακινηθούν.
 
+Εκτός GitHub, το `--comment gitlab`, το `--comment bitbucket` ή το `--comment azure` δημοσιεύει τη σύνοψη στο merge request ή στο pull request για το οποίο εκτελείται η εργασία και ενημερώνει το ίδιο σχόλιο στις επόμενες εκτελέσεις· το `--image-url` εμφανίζει μέσα σε αυτό τις εικόνες όταν η υπηρεσία φιλοξενίας σερβίρει τα αρχεία της εργασίας μέσω διεύθυνσης (το GitLab το κάνει). Δείτε [GitLab CI](#gitlab-ci), [Bitbucket Pipelines](#bitbucket-pipelines) και [Azure Pipelines](#azure-pipelines).
+
 Το `postext check --json` περιέχει τα ίδια digests, ένα ανά σελίδα, στο `layout.pageDigests`, ώστε μια ροή να κρατά την αναφορά της βάσης και να συγκρίνει χωρίς να σελιδοποιήσει ξανά τη βάση.
 
 ## Αναφορές για συστήματα CI
@@ -132,6 +135,8 @@ postext check book/ --report-format junit --report-file postext.xml    # εργ�
 - Το `sarif` γράφει SARIF 2.1.0, έναν κανόνα ανά είδος προειδοποίησης, για το `github/codeql-action/upload-sarif` και άλλα εργαλεία προβολής.
 - Το `gitlab` γράφει μια αναφορά Code Quality για το widget του merge request.
 - Το `junit` γράφει JUnit XML, μια αποτυχημένη περίπτωση δοκιμής ανά προειδοποίηση ή σφάλμα.
+
+Μία εκτέλεση μπορεί να βγάλει πολλές μορφές, την καθεμία στο αρχείο της, με αντιστοίχιση κατά σειρά: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.140).
 
 Το `--report-file FILE` γράφει την αναφορά σε αρχείο και αφήνει το stdout στο `--json`. Τα ευρήματα ονομάζουν τα αρχεία ενός φακέλου με τη διαδρομή με την οποία δόθηκε το βιβλίο (`book/02.md`), οπότε μια εκτέλεση από τη ρίζα του αποθετηρίου δείχνει στα σωστά αρχεία· το `--path-prefix DIR` βάζει έναν φάκελο μπροστά από καθένα, για ένα αρχείο `.postext` του οποίου τα κεφάλαια ονομάζονται μέσα στο πακέτο. Το `kind` κάθε προειδοποίησης μένει σταθερό από έκδοση σε έκδοση και χρησιμεύει ως κωδικός της.
 
@@ -220,23 +225,66 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-Το Sandbox γράφει αυτά τα αρχεία για ένα βιβλίο: το **Εξαγωγή ροής CI…** στο μενού του βιβλίου στον πίνακα Βιβλία επιλέγει το σύστημα CI, τα αρχεία εξόδου, τις εκδόσεις, τις προεπισκοπήσεις και πού θα γίνει η δημοσίευση, και κατεβάζει τη ροή εργασιών ή ένα αρχικό αποθετήριο με το βιβλίο αποσυμπιεσμένο, τη ροή εργασιών και ένα README. Για το GitHub ρωτά επίσης πώς ονομάζει το workflow το action: καθορισμένο στην έκδοση του ίδιου του Sandbox (προεπιλογή) ή `@v1`.
+Το Sandbox γράφει αυτά τα αρχεία για ένα βιβλίο: το **Εξαγωγή ροής CI…** στο μενού του βιβλίου στον πίνακα Βιβλία επιλέγει το σύστημα CI (GitHub Actions, GitLab CI, Bitbucket Pipelines ή Azure Pipelines), τα αρχεία εξόδου, τις εκδόσεις, τις προεπισκοπήσεις και πού θα γίνει η δημοσίευση, και κατεβάζει τη ροή εργασιών ή ένα αρχικό αποθετήριο με το βιβλίο αποσυμπιεσμένο, τη ροή εργασιών και ένα README. Για το GitHub ρωτά επίσης πώς ονομάζει το workflow το action: καθορισμένο στην έκδοση του ίδιου του Sandbox (προεπιλογή) ή `@v1`.
 
-## GitLab CI και άλλοι runners
+## GitLab CI
+
+Το αποθετήριο περιέχει ένα πρότυπο για το GitLab: έναν έλεγχο σε κάθε pipeline και, στα merge request, ένα σχόλιο με τις σελίδες που αλλάζει το merge request.
+
+```yaml
+# .gitlab-ci.yml
+include:
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+variables:
+  POSTEXT_VERSION: 1.140.0
+  POSTEXT_BOOK: book/
+```
+
+Προσθέτει δύο εργασίες στο stage `test`:
+
+- Η **`postext-check`** εκτελεί το `postext check` με `--report-format gitlab,junit`: τα ευρήματα εμφανίζονται στο widget Code Quality του merge request και στην καρτέλα Tests του pipeline. Εκτελείται στα pipelines των merge request και σε κλάδους χωρίς ανοιχτό merge request, ώστε ένα push να μην την εκτελεί δύο φορές.
+- Η **`postext-page-changes`**, μόνο στα pipelines των merge request, φέρνει τη βάση του merge request (`CI_MERGE_REQUEST_DIFF_BASE_SHA`), την κάνει checkout δίπλα στον κλώνο, εκτελεί το `postext diff` απέναντι σε αυτήν και κρατά τις εικόνες ως artifacts της εργασίας, που εμφανίζονται στο merge request ως **Page changes** (`expose_as`). Η σύνοψη πηγαίνει στο merge request ως σχόλιο και οι εικόνες της σερβίρονται από τα artifacts (`$CI_JOB_URL/artifacts/raw/…`). Κάθε push ενημερώνει το ίδιο σχόλιο· ένα merge request που δεν αλλάζει καμία σελίδα δεν παίρνει σχόλιο.
+
+Και οι δύο κατεβάζουν το εκτελέσιμο της `POSTEXT_VERSION` για την αρχιτεκτονική του runner, το επαληθεύουν με το `SHA256SUMS` του release και το κρατούν στην κρυφή μνήμη μαζί με τις γραμματοσειρές. Η `POSTEXT_LOCALE` επιλέγει μία έκδοση ενός πολύγλωσσου βιβλίου, οι `POSTEXT_CHECK_ARGS` και `POSTEXT_DIFF_ARGS` προσθέτουν ορίσματα (`--strict`, `--font-dir fonts/`, `--max-images 20`), και μια εργασία με το ίδιο όνομα στο δικό σας αρχείο αντικαθιστά τα κλειδιά του προτύπου (το `stage`, τα `rules` ή το `image` της). Καθορίστε το `include` σε ένα tag release, όπως παραπάνω: το `main` μπορεί να αλλάξει χωρίς να το καταλάβετε.
+
+### Το token για το σχόλιο
+
+Το `CI_JOB_TOKEN` δεν μπορεί να γράψει σχόλια σε merge request, οπότε το σχόλιο χρειάζεται δικό του token:
+
+1. Στο έργο, **Settings › Access tokens**: ένα project access token με τον ρόλο Reporter (ή υψηλότερο) και το scope `api`. Ένα group access token ισχύει για όλα τα έργα μιας ομάδας.
+2. Στο **Settings › CI/CD › Variables**: μια μεταβλητή `POSTEXT_GITLAB_TOKEN` με το token, με απόκρυψη (masked). Αφήστε την μη προστατευμένη, αλλιώς τα merge request από μη προστατευμένους κλάδους δεν θα τη βλέπουν.
+
+Χωρίς τη μεταβλητή, η εργασία συγκρίνει κανονικά τις σελίδες και κρατά τις εικόνες· γράφει στο log γιατί δεν δημοσίευσε τίποτα. Οι εικόνες του σχολίου φορτώνουν για όποιον μπορεί να δει τα artifacts της εργασίας: σε ιδιωτικό έργο, για τα μέλη του.
+
+### Χωρίς το πρότυπο
+
+Το `postext diff --comment gitlab` δημοσιεύει το σχόλιο από οποιαδήποτε εργασία έχει το `git` και το εκτελέσιμο· το `--image-url` μετατρέπει τα ονόματα εικόνων της σύνοψης σε εικόνες και το `--artifacts-url` προσθέτει έναν σύνδεσμο προς όλες:
+
+```bash
+git fetch --no-tags --depth=1 origin "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+git worktree add --detach /tmp/base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md \
+  --image-url "$CI_JOB_URL/artifacts/raw/postext-diff/pages" \
+  --artifacts-url "$CI_JOB_URL/artifacts/browse/postext-diff/pages" --comment gitlab
+```
+
+Το σχόλιο εντοπίζεται ξανά από έναν κρυφό δείκτη στην αρχή του (`<!-- postext-page-changes -->`). Ένα σχόλιο που δεν μπορεί να σταλεί (χωρίς token, ή με αίτημα που απορρίφθηκε) δίνει την προειδοποίηση `diff.commentFailed`, και η εργασία συνεχίζει.
+
+Η εικόνα κοντέινερ είναι η πιο γρήγορη επιλογή για τον έλεγχο και τις κατασκευές, αφού οι γραμματοσειρές της είναι ήδη στην κρυφή μνήμη· δεν έχει `git`, οπότε η σύγκριση σελίδων εκτελείται σε μια εικόνα που το έχει:
 
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  name: ghcr.io/drnachio/postext:1.140.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
   stage: check
   script:
-    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+    - postext check book/ --strict --offline --report-format gitlab,junit --report-file gl-code-quality-report.json,postext-junit.xml
   artifacts:
     when: always
-    reports: { codequality: gl-code-quality-report.json }
+    reports: { codequality: gl-code-quality-report.json, junit: postext-junit.xml }
 build:
   stage: build
   script:
@@ -251,23 +299,124 @@ pages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
 
-Η εικόνα χρειάζεται `entrypoint: [""]` ώστε το GitLab να μπορεί να εκτελέσει το κέλυφός του. Τα ευρήματα εμφανίζονται στο widget Code Quality του merge request. Σε ένα merge request, το `postext diff` απέναντι σε ένα checkout του κλάδου-στόχου (`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`) δίνει τις αλλαγές σελίδων· το `--summary` γράφει Markdown που μια εργασία μπορεί να δημοσιεύσει με το API του GitLab.
+Η εικόνα χρειάζεται `entrypoint: [""]` ώστε το GitLab να μπορεί να εκτελέσει το κέλυφός του. Η εξαγωγή του Sandbox για το GitLab γράφει αυτό το αρχείο και, με ενεργές τις προεπισκοπήσεις σελίδων, προσθέτει την εργασία σύγκρισης και τους κανόνες για τα merge request.
 
-Άλλες υπηρεσίες εκτελούν την ίδια εικόνα ή το εκτελέσιμο:
+## Bitbucket Pipelines
 
-- **Bitbucket Pipelines**: `image: ghcr.io/drnachio/postext:1.125.0-fonts` και οι εντολές ως `script` του βήματος· το `--report-format junit --report-file test-results/postext.xml` εμφανίζει τα ευρήματα ως αποτελέσματα δοκιμών.
-- **Azure Pipelines**: μια εργασία `container:` με την εικόνα, ή το εκτελέσιμο κατεβασμένο σε ένα βήμα script· δημοσιεύστε την αναφορά JUnit με το `PublishTestResults@2`.
-- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]`· το `store_test_results` διαβάζει το αρχείο JUnit.
+```yaml
+# bitbucket-pipelines.yml
+image: atlassian/default-image:4
+definitions:
+  caches:
+    postext: .postext-cache
+pipelines:
+  default:
+    - step:
+        name: Book
+        caches: [postext]
+        script:
+          - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
+          - &install |
+            URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+            mkdir -p "$BIN"
+            if [ ! -x "$BIN/postext" ]; then
+              curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
+              curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+              (cd "$BIN" && grep ' postext-linux-x64$' SHA256SUMS | sha256sum -c -)
+              mv "$BIN/postext-linux-x64" "$BIN/postext" && chmod +x "$BIN/postext"
+            fi
+          - export PATH="$BIN:$PATH"
+          - postext check book/ --report-format junit --report-file test-results/postext.xml
+          - postext build book/ --pdf out/book.pdf --epub out/book.epub
+        artifacts: [out/**]
+  pull-requests:
+    '**':
+      - step:
+          name: Page changes
+          caches: [postext]
+          script:
+            - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
+            - *install
+            - export PATH="$BIN:$PATH"
+            - git fetch --no-tags --depth=1 origin "$BITBUCKET_PR_DESTINATION_BRANCH"
+            - git worktree add --detach /tmp/base FETCH_HEAD
+            - mkdir -p postext-diff
+            - postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md --artifacts-url "https://bitbucket.org/$BITBUCKET_WORKSPACE/$BITBUCKET_REPO_SLUG/pipelines/results/$BITBUCKET_BUILD_NUMBER" --comment bitbucket
+          artifacts: [postext-diff/**]
+```
+
+Το Bitbucket διαβάζει μόνο του τα αρχεία JUnit κάτω από το `test-results/` και εμφανίζει τα ευρήματα στην καρτέλα Tests του βήματος. Το pipeline ενός pull request κατασκευάζει τη συγχώνευση με τον κλάδο προορισμού, οπότε βάση είναι η κορυφή του κλάδου προορισμού. Το σχόλιο χρειάζεται ένα token σε μια ασφαλή (secured) μεταβλητή αποθετηρίου `POSTEXT_BITBUCKET_TOKEN`: ένα repository access token με το scope Pull requests: Write, ή ένα Atlassian API token με το `POSTEXT_BITBUCKET_USER` ορισμένο στο e-mail του λογαριασμού του (στέλνεται ως basic authentication). Οι ασφαλείς μεταβλητές δεν δίνονται στα pull request από forks· εκεί το βήμα συγκρίνει τις σελίδες και δεν δημοσιεύει τίποτα. Τα artifacts του Bitbucket δεν μπορούν να εμφανιστούν μέσα σε σχόλιο, οπότε το σχόλιο απαριθμεί τις σελίδες που άλλαξαν και παραπέμπει στο pipeline, όπου οι εικόνες βρίσκονται στα Artifacts.
+
+## Azure Pipelines
+
+```yaml
+# azure-pipelines.yml
+trigger: { branches: { include: [main] } }
+pool: { vmImage: ubuntu-latest }
+variables:
+  POSTEXT_CACHE_DIR: $(Pipeline.Workspace)/.postext-cache
+jobs:
+  - job: book
+    steps:
+      - task: Cache@2
+        inputs: { key: 'postext | "1.140.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+      - bash: |
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+          mkdir -p "$BIN"
+          if [ ! -x "$BIN/postext" ]; then
+            curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
+            curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+            (cd "$BIN" && grep ' postext-linux-x64$' SHA256SUMS | sha256sum -c -)
+            mv "$BIN/postext-linux-x64" "$BIN/postext" && chmod +x "$BIN/postext"
+          fi
+          echo "##vso[task.prependpath]$BIN"
+        displayName: Install postext
+      - bash: postext check book/ --report-format junit --report-file postext-junit.xml
+        displayName: Check
+      - task: PublishTestResults@2
+        condition: succeededOrFailed()
+        inputs: { testResultsFormat: JUnit, testResultsFiles: postext-junit.xml, testRunTitle: postext check }
+      - bash: postext build book/ --pdf out/book.pdf --epub out/book.epub
+        displayName: Build
+      - task: PublishPipelineArtifact@1
+        inputs: { targetPath: out, artifact: book }
+  - job: page_changes
+    condition: eq(variables['Build.Reason'], 'PullRequest')
+    steps:
+      - checkout: self
+        persistCredentials: true
+      # τα ίδια βήματα Cache@2 και Install postext με παραπάνω
+      - bash: |
+          git fetch --no-tags --depth=1 origin "$SYSTEM_PULLREQUEST_TARGETBRANCH"
+          git worktree add --detach /tmp/base FETCH_HEAD
+          mkdir -p postext-diff
+          postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md \
+            --artifacts-url "${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECTID}/_build/results?buildId=${BUILD_BUILDID}&view=artifacts" \
+            --comment azure
+        displayName: Compare the pages
+        env: { SYSTEM_ACCESSTOKEN: $(System.AccessToken) }
+      - task: PublishPipelineArtifact@1
+        condition: succeededOrFailed()
+        inputs: { targetPath: postext-diff, artifact: page-changes }
+```
+
+Το `PublishTestResults@2` βάζει τα ευρήματα στην καρτέλα Tests της εκτέλεσης, μία αποτυχημένη δοκιμή ανά προειδοποίηση ή σφάλμα. Η σύγκριση δημοσιεύει τη σύνοψή της ως νήμα συζήτησης (thread) στο pull request, το οποίο ενημερώνεται σε κάθε push, με το token του ίδιου του build: το `System.AccessToken` πρέπει να περάσει στο περιβάλλον του βήματος, όπως παραπάνω, και η υπηρεσία build του έργου χρειάζεται το δικαίωμα **Contribute to pull requests** στο αποθετήριο (Project settings › Repositories › Security). Στο Azure Repos, μια πολιτική κλάδου (Build validation) εκτελεί το pipeline στα pull request· για αποθετήριο στο GitHub ή στο Bitbucket, αυτό το κάνει ένα trigger `pr:`. Το νήμα γράφεται για pull request του Azure Repos· στο GitHub το σχόλιο το δημοσιεύει το action.
+
+## Άλλοι runners
+
+- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.140.0-fonts }]`· το `store_test_results` διαβάζει το αρχείο JUnit.
 - **Forgejo και Gitea Actions**: η παραπάνω ροή εργασιών του GitHub εκτελείται όπως είναι, εφόσον ο runner μπορεί να κατεβάσει το `drnachio/postext` από το GitHub.
-- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }`, και το βήμα `junit` για την αναφορά.
+- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.140.0-fonts'; args '--entrypoint=' } }`, και το βήμα `junit` για την αναφορά.
 - **Ένα Makefile ή ένα σενάριο κελύφους**: το εκτελέσιμο από το release, με επαλήθευση του αθροίσματος ελέγχου, και στη συνέχεια οι ίδιες εντολές:
 
 ```bash
-V=1.125.0
+V=1.140.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
 ```
+
+Τα σχόλια σε merge request, τα σχόλια στο Bitbucket και στο Azure, οι πολλές αναφορές σε μία εκτέλεση και το πρότυπο του GitLab ήρθαν με το postext 1.140.
 
 ## Αναπαραγώγιμες κατασκευές
 

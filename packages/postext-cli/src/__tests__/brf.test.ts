@@ -1,0 +1,47 @@
+// `postext brf` and `postext build --brf` (#1977): the BRF of a small
+// book, its page size from the options, and the PEF of the same pages.
+import { describe, expect, it } from 'bun:test';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const MAIN = resolve(import.meta.dir, '..', 'main.ts');
+const cmd = process.env.POSTEXT_BIN ? [resolve(process.env.POSTEXT_BIN)] : [process.execPath, MAIN];
+
+function run(args: string[], cwd: string) {
+  const r = Bun.spawnSync([...cmd, ...args], { cwd, env: { ...process.env, NO_COLOR: '1', POSTEXT_CACHE_DIR: join(cwd, '.cache') } });
+  return { code: r.exitCode, stdout: r.stdout.toString(), stderr: r.stderr.toString() };
+}
+
+function book(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'postext-brf-'));
+  writeFileSync(join(dir, 'ch1.md'), '# First chapter\n\nThe cat and the dog ate 3 apples.\n\n- one item\n- another item\n');
+  return dir;
+}
+
+describe('postext brf', () => {
+  it('writes the book in braille on pages of the size asked for', () => {
+    const dir = book();
+    const r = run(['brf', 'ch1.md', '-o', 'book.brf', '--cells', '30', '--lines', '12', '--grade', '2', '--offline', '--json'], dir);
+    expect(r.code).toBe(0);
+    const report = JSON.parse(r.stdout) as { outputs: { kind: string }[] };
+    expect(report.outputs.map((o) => o.kind)).toEqual(['brf']);
+    const brf = readFileSync(join(dir, 'book.brf'), 'latin1');
+    expect(brf).toContain('  ,! CAT & ! DOG ATE #C\r\nAPPLES4');
+    const pages = brf.split('\f').filter((p) => p.length > 0);
+    for (const page of pages) {
+      const lines = page.split('\r\n').slice(0, -1);
+      expect(lines).toHaveLength(12);
+      for (const line of lines) expect(line.length).toBeLessThanOrEqual(30);
+    }
+    expect(/[^\x20-\x7e\r\n\f]/.test(brf)).toBe(false);
+  });
+  it('writes a PEF for a .pef file, and from build --brf', () => {
+    const dir = book();
+    expect(run(['brf', 'ch1.md', '-o', 'book.pef', '--offline'], dir).code).toBe(0);
+    expect(readFileSync(join(dir, 'book.pef'), 'utf8')).toContain('<pef ');
+    const r = run(['build', 'ch1.md', '--brf', 'built.brf', '--braille-cells', '32', '--offline'], dir);
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(dir, 'built.brf'), 'latin1')).toContain('APPLES4');
+  });
+});

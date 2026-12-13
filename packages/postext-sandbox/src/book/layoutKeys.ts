@@ -89,6 +89,8 @@ function layoutPartOf(config: PostextConfig): PostextConfig {
   delete layout.canvasViewer;
   // Nor how the EPUB is packed: its pictures and weight report (#1882).
   delete layout.epubGeneration;
+  // Nor how the braille edition is written (#1977).
+  delete layout.braille;
   // Nor the glossary's checks of the text (#1991), read from the source.
   if (layout.glossary?.checks) {
     const glossary = { ...layout.glossary };

@@ -18,7 +18,7 @@ export const BOOK_PAGE_KEYS = ['sizePreset', 'width', 'height', 'dpi', 'cutLines
  *  types, one print production and PDF, one set of viewers and checks. */
 export const BOOK_WIDE_KEYS = [
   'locale', 'direction', 'numerals', 'customFonts', 'symbolFont', 'resourceTypes', 'numbering',
-  'print', 'pdfGeneration', 'epubGeneration', 'htmlViewer', 'canvasViewer', 'folio', 'production', 'cover', 'dieCuts',
+  'print', 'pdfGeneration', 'epubGeneration', 'braille', 'htmlViewer', 'canvasViewer', 'folio', 'production', 'cover', 'dieCuts',
   'debug', 'checks', 'contrast', 'chapterStyles', 'composedViewerLeaf', 'markdown', 'conditions', 'variables', 'glossary',
 ] as const satisfies readonly (keyof PostextConfig)[];
 

@@ -3,13 +3,13 @@
 export const metadata = {
   title: '連携：継続的インテグレーション',
   sidebarTitle: '継続的インテグレーション',
-  description: 'CIで本をビルドするためのリファレンス：公式コンテナーイメージ（ghcr.io/drnachio/postext、-fonts、-verapdf）、Markdownの行への注釈とプルリクエストでのページプレビューを備えたGitHub Action、--report-format github|sarif|gitlab|junit、ページ単位で比較するpostext diff、マトリックスによる版ごとのビルド、PagesとReleaseへの公開、GitLab CIなどのランナー、SOURCE_DATE_EPOCHによる再現可能なビルド、サプライチェーン（チェックサム、SBOM、来歴証明、署名）。',
+  description: 'CIで本をビルドするためのリファレンス：公式コンテナーイメージ（ghcr.io/drnachio/postext、-fonts、-verapdf）、Markdownの行への注釈とプルリクエストでのページプレビューを備えたGitHub Action、--report-format github|sarif|gitlab|junit、ページ単位で比較するpostext diff、マトリックスによる版ごとのビルド、PagesとReleaseへの公開、ページの変化をマージリクエストのコメントとして投稿するGitLab CIテンプレート、JUnitレポートとプルリクエストへのコメントに対応したBitbucket PipelinesとAzure Pipelines、ほかのランナー、SOURCE_DATE_EPOCHによる再現可能なビルド、サプライチェーン（チェックサム、SBOM、来歴証明、署名）。',
   lang: 'ja',
   lastUpdated: '2026-12-13',
-  readingTime: '12分',
+  readingTime: '16分',
   order: 72,
   parent: 'integration',
-  plainSummary: "このページでは、リポジトリが変更されるたびにPostextの本をビルドする方法を解説します。すぐに使えるコンテナーイメージと、本を検査して問題の原因となるMarkdownの行に指摘を表示し、プルリクエストで変わったページの画像を投稿するGitHub Actionを紹介し、GitLabなどほかのサービスで同じことを行う方法も説明します。さらに、本の各言語版を並行してビルドする方法、HTML版を公開してPDFをリリースに添付する方法、同じコミットから同じバイト列のファイルを得る方法も取り上げます。",
+  plainSummary: "このページでは、リポジトリが変更されるたびにPostextの本をビルドする方法を解説します。すぐに使えるコンテナーイメージと、本を検査して問題の原因となるMarkdownの行に指摘を表示し、プルリクエストで変わったページの画像を投稿するGitHub Actionを紹介し、GitLab、Bitbucket、Azure DevOpsなどほかのサービスで同じことを行う方法も説明します。さらに、本の各言語版を並行してビルドする方法、HTML版を公開してPDFをリリースに添付する方法、同じコミットから同じバイト列のファイルを得る方法も取り上げます。",
 };
 
 # 継続的インテグレーション
@@ -20,6 +20,7 @@ export const metadata = {
 
 - **GitHub Action** `drnachio/postext`：指定したバージョンの`postext`をインストールし、本体とフォントをキャッシュしてコマンドを実行します。指摘をMarkdownの行に注釈として表示し、出力をアップロードし、プルリクエストには変わったページをコメントします。
 - **コンテナーイメージ** `ghcr.io/drnachio/postext`：Debian slim上のコマンドライン。GitLab CIやほかのランナー、サーバーで使います。
+- <strong>テンプレート</strong>：GitLab CI用（`ci/gitlab/postext.gitlab-ci.yml`。アドレスを指定して読み込みます）、Bitbucket Pipelines用、Azure Pipelines用があります。レポートつきで検査を行い、マージリクエストやプルリクエストに変わったページを投稿します。
 - **コマンドラインそのもの**（[コマンドライン](/ja/docs/command-line)）：`--report-format`、`postext diff`、`postext fonts`、`SOURCE_DATE_EPOCH`は、上の2つの有無にかかわらず、どのシェルでも使えます。
 
 これらはpostext 1.125で導入されました。
@@ -115,6 +116,8 @@ postext diff base/book/ book/ --images out/diff --summary out/diff.md
 
 `--images`は変わった各ページを72 dpiで3つのパネルに描きます。変更前、変更後、そして変わった箇所を赤で示した変更後です。`--summary`はActionが投稿するMarkdownを書き出します。合計、章ごとの表、変わったページごとの行からなります。`--json`にはすべての変更がページのラベルとダイジェストつきで入り、`--fail-on-change`はどれかのページが変わると終了コード3で終了します。ページが動いてはならない本に使います。
 
+GitHub以外では、`--comment gitlab`、`--comment bitbucket`、`--comment azure`が、ジョブの対象であるマージリクエストやプルリクエストに要約を投稿し、以降の実行ではその1件のコメントを編集します。ホストがジョブのファイルをアドレスで配信していれば（GitLabはそうです）、`--image-url`でコメントに画像を表示できます。[GitLab CI](#gitlab-ci)、[Bitbucket Pipelines](#bitbucket-pipelines)、[Azure Pipelines](#azure-pipelines)を参照してください。
+
 `postext check --json`にも同じダイジェストが`layout.pageDigests`の下に1ページに1つずつ入ります。そのため、パイプラインはベースのレポートを保存しておけば、ベースを組版し直さずに比較できます。
 
 ## CIシステム向けのレポート
@@ -132,6 +135,8 @@ postext check book/ --report-format junit --report-file postext.xml    # テス�
 - `sarif`はSARIF 2.1.0を書き出します。警告の種類ごとに1つのルールを持ち、`github/codeql-action/upload-sarif`やほかのビューアーで読めます。
 - `gitlab`はマージリクエストのウィジェット向けにCode Qualityレポートを書き出します。
 - `junit`はJUnit XMLを書き出し、警告やエラー1件ごとに失敗したテストケースを1つ作ります。
+
+1回の実行で複数の形式を書き出すこともでき、形式とファイルは順番どおりに対応します。`--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml`（postext 1.140）。
 
 `--report-file FILE`はレポートをファイルに書き出し、標準出力を`--json`に空けておきます。指摘に記されるフォルダー内のファイル名は、本として渡されたパス（`book/02.md`）を基準にしているため、リポジトリのルートから実行すれば正しいファイルを指します。`--path-prefix DIR`は各ファイル名の前にフォルダーを付けるもので、章名がバンドル内部の名前になっている`.postext`ファイルに使います。各警告の`kind`はバージョンをまたいで変わらず、そのコードとして使えます。
 
@@ -220,23 +225,66 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
 ```
 
-Sandboxはこれらのファイルを本ごとに書き出せます。**本**パネルでその本のメニューから<strong>CI ワークフローを書き出す…</strong>を選び、CIシステム、出力、版、プレビュー、公開先を選ぶと、ワークフローか、本を展開した状態でワークフローとREADMEを含むリポジトリのひな形をダウンロードできます。 GitHubでは、ワークフローでのアクションの指定方法も選べます。Sandbox自身のリリースに固定（既定）するか、`@v1`にするかです。
+Sandboxはこれらのファイルを本ごとに書き出せます。**本**パネルでその本のメニューから<strong>CI ワークフローを書き出す…</strong>を選び、CIシステム（GitHub Actions、GitLab CI、Bitbucket Pipelines、Azure Pipelines）、出力、版、プレビュー、公開先を選ぶと、ワークフローか、本を展開した状態でワークフローとREADMEを含むリポジトリのひな形をダウンロードできます。 GitHubでは、ワークフローでのアクションの指定方法も選べます。Sandbox自身のリリースに固定（既定）するか、`@v1`にするかです。
 
-## GitLab CIとほかのランナー
+## GitLab CI
+
+リポジトリにはGitLab用のテンプレートが含まれています。すべてのパイプラインで検査を行い、マージリクエストでは、そのマージリクエストで変わるページをコメントとして投稿します。
+
+```yaml
+# .gitlab-ci.yml
+include:
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+variables:
+  POSTEXT_VERSION: 1.140.0
+  POSTEXT_BOOK: book/
+```
+
+テンプレートは`test`ステージに2つのジョブを加えます。
+
+- <strong>`postext-check`</strong>は`--report-format gitlab,junit`をつけて`postext check`を実行します。指摘はマージリクエストのCode QualityウィジェットとパイプラインのTestsタブに表示されます。実行されるのはマージリクエストのパイプラインと、マージリクエストが開かれていないブランチなので、1回のプッシュで2回実行されることはありません。
+- <strong>`postext-page-changes`</strong>はマージリクエストのパイプラインでだけ実行されます。マージリクエストのベース（`CI_MERGE_REQUEST_DIFF_BASE_SHA`）を取得してクローンの隣にチェックアウトし、それに対して`postext diff`を実行して、画像をジョブのアーティファクトとして残します。アーティファクトはマージリクエストに<strong>Page changes</strong>として表示されます（`expose_as`）。要約はマージリクエストにコメントとして投稿され、その画像はアーティファクトから配信されます（`$CI_JOB_URL/artifacts/raw/…`）。プッシュのたびに同じコメントを編集し、どのページも変えないマージリクエストにはコメントを付けません。
+
+どちらのジョブも、ランナーのアーキテクチャに合った`POSTEXT_VERSION`の実行ファイルをダウンロードし、リリースの`SHA256SUMS`で確かめて、フォントとともにキャッシュします。`POSTEXT_LOCALE`は多言語の本から1つの版を選び、`POSTEXT_CHECK_ARGS`と`POSTEXT_DIFF_ARGS`は引数（`--strict`、`--font-dir fonts/`、`--max-images 20`）を加えます。自分のファイルに同じ名前のジョブを書けば、テンプレートのキー（`stage`、`rules`、`image`）を上書きできます。`include`は上の例のようにリリースのタグに固定してください。`main`は知らないうちに変わることがあります。
+
+### コメント用のトークン
+
+`CI_JOB_TOKEN`ではマージリクエストにコメントを書き込めないため、コメントには専用のトークンが必要です。
+
+1. プロジェクトの<strong>Settings › Access tokens</strong>で、ロールがReporter以上、スコープが`api`のプロジェクトアクセストークンを作ります。グループアクセストークンなら、グループのすべてのプロジェクトで使えます。
+2. <strong>Settings › CI/CD › Variables</strong>で、トークンを値とする変数`POSTEXT_GITLAB_TOKEN`をマスクして追加します。保護（protected）はしないでください。保護すると、保護されていないブランチからのマージリクエストでは変数が見えません。
+
+変数がなくてもジョブはページを比較して画像を残し、何も投稿しなかった理由をログに出します。コメント内の画像は、ジョブのアーティファクトを見られる人にだけ読み込まれます。非公開のプロジェクトなら、そのプロジェクトのメンバーです。
+
+### テンプレートを使わない場合
+
+`git`と実行ファイルがあるジョブなら、どこからでも`postext diff --comment gitlab`でコメントを投稿できます。`--image-url`は要約の画像名を画像に変え、`--artifacts-url`はすべての画像へのリンクを加えます。
+
+```bash
+git fetch --no-tags --depth=1 origin "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+git worktree add --detach /tmp/base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md \
+  --image-url "$CI_JOB_URL/artifacts/raw/postext-diff/pages" \
+  --artifacts-url "$CI_JOB_URL/artifacts/browse/postext-diff/pages" --comment gitlab
+```
+
+コメントは先頭の隠しマーカー（`<!-- postext-page-changes -->`）で再び見つけ出されます。送れなかったコメント（トークンがない、リクエストが拒否された）は`diff.commentFailed`警告になり、ジョブはそのまま続きます。
+
+検査とビルドには、フォントがすでにキャッシュに入っているコンテナーイメージのほうが速く済みます。ただし`git`が入っていないため、ページの比較は`git`のあるイメージで実行します。
 
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.125.0-fonts
+  name: ghcr.io/drnachio/postext:1.140.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
   stage: check
   script:
-    - postext check book/ --strict --offline --report-format gitlab --report-file gl-code-quality-report.json
+    - postext check book/ --strict --offline --report-format gitlab,junit --report-file gl-code-quality-report.json,postext-junit.xml
   artifacts:
     when: always
-    reports: { codequality: gl-code-quality-report.json }
+    reports: { codequality: gl-code-quality-report.json, junit: postext-junit.xml }
 build:
   stage: build
   script:
@@ -251,23 +299,124 @@ pages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
 
-GitLabがシェルを実行できるよう、イメージには`entrypoint: [""]`が必要です。指摘はマージリクエストのCode Qualityウィジェットに表示されます。マージリクエストでは、ターゲットブランチのチェックアウト（`git worktree add ../base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"`）に対して`postext diff`を実行するとページの変化が得られます。`--summary`が書き出すMarkdownは、ジョブからGitLab APIで投稿できます。
+GitLabがシェルを実行できるよう、イメージには`entrypoint: [""]`が必要です。SandboxのGitLab向けの書き出しはこのファイルを書き、ページのプレビューを有効にすると、比較のジョブとマージリクエスト用のルールを加えます。
 
-ほかのサービスでも、同じイメージか実行ファイルを使います。
+## Bitbucket Pipelines
 
-- **Bitbucket Pipelines**：`image: ghcr.io/drnachio/postext:1.125.0-fonts`とし、コマンドをステップの`script`に書きます。`--report-format junit --report-file test-results/postext.xml`で指摘がテスト結果として表示されます。
-- **Azure Pipelines**：イメージを指定した`container:`ジョブを使うか、スクリプトのステップで実行ファイルをダウンロードします。JUnitレポートは`PublishTestResults@2`で公開します。
-- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.125.0-fonts }]`。`store_test_results`がJUnitファイルを読み取ります。
+```yaml
+# bitbucket-pipelines.yml
+image: atlassian/default-image:4
+definitions:
+  caches:
+    postext: .postext-cache
+pipelines:
+  default:
+    - step:
+        name: Book
+        caches: [postext]
+        script:
+          - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
+          - &install |
+            URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+            mkdir -p "$BIN"
+            if [ ! -x "$BIN/postext" ]; then
+              curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
+              curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+              (cd "$BIN" && grep ' postext-linux-x64$' SHA256SUMS | sha256sum -c -)
+              mv "$BIN/postext-linux-x64" "$BIN/postext" && chmod +x "$BIN/postext"
+            fi
+          - export PATH="$BIN:$PATH"
+          - postext check book/ --report-format junit --report-file test-results/postext.xml
+          - postext build book/ --pdf out/book.pdf --epub out/book.epub
+        artifacts: [out/**]
+  pull-requests:
+    '**':
+      - step:
+          name: Page changes
+          caches: [postext]
+          script:
+            - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
+            - *install
+            - export PATH="$BIN:$PATH"
+            - git fetch --no-tags --depth=1 origin "$BITBUCKET_PR_DESTINATION_BRANCH"
+            - git worktree add --detach /tmp/base FETCH_HEAD
+            - mkdir -p postext-diff
+            - postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md --artifacts-url "https://bitbucket.org/$BITBUCKET_WORKSPACE/$BITBUCKET_REPO_SLUG/pipelines/results/$BITBUCKET_BUILD_NUMBER" --comment bitbucket
+          artifacts: [postext-diff/**]
+```
+
+Bitbucketは`test-results/`の下にあるJUnitファイルを自動で読み込み、指摘をステップのTestsタブに表示します。プルリクエストのパイプラインはマージ先ブランチとマージした結果をビルドするので、マージ先の先端がベースになります。コメントには、securedのリポジトリ変数`POSTEXT_BITBUCKET_TOKEN`に入れたトークンが必要です。スコープがPull requests: Writeのリポジトリアクセストークンか、Atlassian APIトークンを使います。後者の場合は`POSTEXT_BITBUCKET_USER`にそのアカウントのメールアドレスを設定します（ベーシック認証で送られます）。securedの変数はフォークからのプルリクエストには渡されないため、その場合ステップはページを比較するだけで何も投稿しません。Bitbucketのアーティファクトはコメントの中に表示できないので、コメントには変わったページを並べ、パイプラインへのリンクを付けます。画像はそのパイプラインのArtifactsにあります。
+
+## Azure Pipelines
+
+```yaml
+# azure-pipelines.yml
+trigger: { branches: { include: [main] } }
+pool: { vmImage: ubuntu-latest }
+variables:
+  POSTEXT_CACHE_DIR: $(Pipeline.Workspace)/.postext-cache
+jobs:
+  - job: book
+    steps:
+      - task: Cache@2
+        inputs: { key: 'postext | "1.140.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+      - bash: |
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+          mkdir -p "$BIN"
+          if [ ! -x "$BIN/postext" ]; then
+            curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
+            curl -fsSL --retry 3 -o "$BIN/SHA256SUMS" "$URL/SHA256SUMS"
+            (cd "$BIN" && grep ' postext-linux-x64$' SHA256SUMS | sha256sum -c -)
+            mv "$BIN/postext-linux-x64" "$BIN/postext" && chmod +x "$BIN/postext"
+          fi
+          echo "##vso[task.prependpath]$BIN"
+        displayName: Install postext
+      - bash: postext check book/ --report-format junit --report-file postext-junit.xml
+        displayName: Check
+      - task: PublishTestResults@2
+        condition: succeededOrFailed()
+        inputs: { testResultsFormat: JUnit, testResultsFiles: postext-junit.xml, testRunTitle: postext check }
+      - bash: postext build book/ --pdf out/book.pdf --epub out/book.epub
+        displayName: Build
+      - task: PublishPipelineArtifact@1
+        inputs: { targetPath: out, artifact: book }
+  - job: page_changes
+    condition: eq(variables['Build.Reason'], 'PullRequest')
+    steps:
+      - checkout: self
+        persistCredentials: true
+      # 上と同じCache@2とInstall postextのステップ
+      - bash: |
+          git fetch --no-tags --depth=1 origin "$SYSTEM_PULLREQUEST_TARGETBRANCH"
+          git worktree add --detach /tmp/base FETCH_HEAD
+          mkdir -p postext-diff
+          postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext-diff/changes.md \
+            --artifacts-url "${SYSTEM_COLLECTIONURI}${SYSTEM_TEAMPROJECTID}/_build/results?buildId=${BUILD_BUILDID}&view=artifacts" \
+            --comment azure
+        displayName: Compare the pages
+        env: { SYSTEM_ACCESSTOKEN: $(System.AccessToken) }
+      - task: PublishPipelineArtifact@1
+        condition: succeededOrFailed()
+        inputs: { targetPath: postext-diff, artifact: page-changes }
+```
+
+`PublishTestResults@2`は指摘を実行のTestsタブに入れます。警告やエラー1件ごとに失敗したテストが1つです。比較のステップは、ビルド自身のトークンで要約をプルリクエストのスレッドとして投稿し、プッシュのたびに編集します。そのためには、上の例のように`System.AccessToken`をステップの環境に割り当て、プロジェクトのビルドサービスにリポジトリの<strong>Contribute to pull requests</strong>権限（Project settings › Repositories › Security）を与えておく必要があります。Azure Reposではブランチポリシー（Build validation）がプルリクエストでパイプラインを実行し、GitHubやBitbucketにあるリポジトリでは`pr:`トリガーが実行します。スレッドを書き込めるのはAzure Reposのプルリクエストです。GitHubでは代わりにアクションがコメントを投稿します。
+
+## ほかのランナー
+
+- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.140.0-fonts }]`。`store_test_results`がJUnitファイルを読み取ります。
 - **ForgejoとGitea Actions**：ランナーがGitHubから`drnachio/postext`を取得できる環境なら、上のGitHubワークフローがそのまま動きます。
-- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.125.0-fonts'; args '--entrypoint=' } }`とし、レポートには`junit`ステップを使います。
+- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.140.0-fonts'; args '--entrypoint=' } }`とし、レポートには`junit`ステップを使います。
 - **Makefileやシェルスクリプト**：リリースから実行ファイルを取得してチェックサムを確かめ、同じコマンドを実行します。
 
 ```bash
-V=1.125.0
+V=1.140.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
 ```
+
+マージリクエストへのコメント、BitbucketとAzureへのコメント、1回の実行での複数のレポート、GitLabテンプレートはpostext 1.140で導入されました。
 
 ## 再現可能なビルド
 

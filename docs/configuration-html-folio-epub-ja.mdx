@@ -516,6 +516,43 @@ Sandboxではこれらの設定が**書き出し › EPUB**に用意されてお
 
 [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/)は、電子書籍ストアが納品ファイルの審査にも用いる業界標準の検証ツールです。`brew install epubcheck`またはJava版リリースで導入したあと、`epubcheck book.epub`を実行するとエラー・警告・使用上の注意（Usage）が一覧表示されます。Postextの出力に出ることがある使用上の注意（`CSS-028`、`OBS-001`、`HTM_062`）は情報提供レベルであり、問題ありません。Postextリポジトリー内では、`pnpm --filter postext-epub epubcheck`でテスト用サンプル書籍を検証でき、`node packages/postext-epub/scripts/epubcheck.mjs book.postext --layout both`で指定した`.postext`ファイルやプリセットフォルダーを固定／リフロー型の両方で組み上げて一括検査できます。また、`pnpm --filter postext-epub validate`では収録書籍全体（Postextガイド、ショーケースプリセット、中国語・アラビア語・レシピ集）を検証でき、いずれもエラー・警告ゼロで合格します。
 
+## 点字版（`postext/braille`）
+
+postext 1.140 から、`renderToBrf` は本の本文と数式を点字で書き出します。各章の Markdown を読み、1 行のマス数と 1 ページの行数が決まった点字ページに組み、BRF ファイル（北米点字 ASCII。点字プリンターや点字ノートテイカーが読む形式）と、Unicode の点字マスで表したページを返します。`brailleToPef` は同じページを、DAISY コンソーシアムの点字用 XML である PEF で書き出します。
+
+```ts
+import { renderToBrf, brailleToPef } from "postext/braille";
+
+const result = await renderToBrf({ chapters, config, resources });
+result.brf;       // the BRF file: CR LF line ends, a form feed after each page
+result.pages;     // each page's lines as Unicode braille cells
+result.warnings;  // characters left out, formulas written as TeX…
+const pef = brailleToPef(result);
+```
+
+点字版の書き方は `braille` の設定で決めます。
+
+```jsonc
+"braille": {
+  "code": "auto",       // auto (the book's language), ueb, es, fr
+  "grade": 1,           // 1 uncontracted, 2 contracted (UEB only)
+  "cellsPerLine": 40,   // 10–100
+  "linesPerPage": 25,   // 5–100, the page number's line included
+  "mathCode": "nemeth"  // nemeth or latex (default: nemeth for UEB, latex for es and fr)
+}
+```
+
+- `code` は文学点字のコードを選びます。統一英語点字（UEB）、ONCE のスペイン語コード、2008 年のフランス語統一コードのいずれかです。`auto` ではスペイン語とフランス語の本がそれぞれのコードに、ほかの言語はすべて UEB になり、アクセント付きの文字は UEB のアクセント記号で書きます。どの表にもない文字（漢字や仮名、アラビア文字、キリル文字）は `untranslated` の警告とともに省かれるため、日本語の本の点字版はまだ作れません。
+- `grade` を 2 にすると、単独の語に UEB の語全体の縮約を使います。アルファベットの語略字、*child*、*shall*、*this*、*which*、*out*、*still*、そして *and*、*for*、*of*、*the*、*with* です。語の中の組略字、下がり語略字、短縮形は書かないので、読者向けの縮約版には点訳者の確認がまだ必要です。スペイン語とフランス語のコードは 1 級で書きます。
+- `mathCode` を `nemeth` にすると、音声エンジンの点字モード（`mathBraille` と同じもの）で各数式をネメス・コードで書き、UEB の本文ではネメス切り替え符号で囲みます。`latex` では数式の TeX を本文のコードで書きます。エンジンが書けない数式は `mathFallback` の警告とともに TeX で書きます。`mathBraille` の Euro コードは 8 点のマスを使うため、6 点の BRF ファイルには入りません。
+- `cellsPerLine` と `linesPerPage` で点字ページの大きさを決めます。各ページの最終行の右端に点字のページ番号が入ります。
+
+ページは基本的な構造について BANA の点字書式に従います。前付けメタデータの `title` と `author` から作る扉、章ごとの改ページ、中央揃えのレベル 1 見出し、第 5 マスから始まるレベル 2 見出しと第 7 マスから始まるそれ以外の見出し、3-1 の段落、前後に空行を置く 1-3 のリスト、5-7 の別行立て数式、枠線で挟んだ囲み、リスト形式の表、図版の説明と説明文を収めた点訳者注、章末にまとめた脚注です。印刷版のページ番号は書きません。点字版は組み上がったページではなく Markdown から組むためです。
+
+### コマンドラインと Sandbox
+
+`postext brf book/ -o book.brf` は BRF ファイルを、`-o book.pef`（または `--format pef`）は PEF ファイルを書き出します。`--code`、`--grade`、`--cells`、`--lines`、`--math-code` はその実行に限って本の設定を変えます。`postext build` は `--brf FILE` を受け付け、同じオプションを `--braille-code`、`--braille-grade`、`--braille-cells`、`--braille-lines`、`--braille-math` として指定します。Sandbox では設定が <strong>書き出し › 点字</strong> にあり、ブックパネルの各本の行には <strong>点字でダウンロード（BRF）</strong> と <strong>点字でダウンロード（PEF）</strong> があります。レイアウトは `braille` を読まないので、変更しても本が組み直されることはありません。
+
 ## SCORMパッケージ（`postext-scorm`）
 
 `postext-scorm`は、本全体、あるいは特定の章や節だけを抜き出してSCORMパッケージとして書き出すツールです。SCORMパッケージはMoodle、Canvas、Blackboard、SCORM Cloudなどほとんどの学習管理システム（LMS）に教材コースとしてそのままアップロードできるzipファイルです。中身にはEPUB書き出しと同じHTML5ページ（固定レイアウトまたはリフロー型）が使われ、LMSが追跡する各単位は軽量プレーヤーに包まれて、練習問題の得点・完了状態・合否をLMSへリアルタイムに送信します。Sandboxの**SCORM**タブの裏側でもこのパッケージが動いています。
