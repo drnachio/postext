@@ -2398,7 +2398,7 @@ Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada and Malaya
 measure and in the PDF (conjuncts, reph, the pre-base i sign, marks); the PDF paints the glyph run with one `/ActualText`
 span per word, so copy and search give the text. Up to 1.133 such a PDF failed to build (fontkit's Indic shaper).
 Each word is shaped in the document's language (`hi`, `bn`, `ta`…) and matches native `hb-shape` glyph for glyph
-(Bengali split vowels and ya-phala, Tamil two-part vowels, ஸ்ரீ; tested ≥ 1.134.5, #2023). Without HarfBuzz the PDF warns
+(Bengali split vowels and ya-phala, Tamil two-part vowels, ஸ்ரீ; tested ≥ 1.135.0, #2023). Without HarfBuzz the PDF warns
 `complexShapingUnavailable` and Indic text falls to fontkit: check the warning when a port's Indic pages look wrong.
 Name a face for the script (Noto Serif/Sans Devanagari, Noto Sans Bengali/Tamil/…; the CLI downloads Google Fonts by
 name) and set `locale`. Patterns (hyph-utf8, Santhosh Thottingal, MIT): `hi` `mr` `bn` `as` `pa` `gu` `or` `ta` `te`
