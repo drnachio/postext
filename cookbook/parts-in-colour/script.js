@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 019 · Parts in colour from one attribute ═══════════════════════
 // https://postext.dev/en/cookbook/parts-in-colour
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: diffusion models
-// Fonts: Alegreya, Zilla Slab, Barlow Condensed (SIL OFL 1.1) · Needs postext ≥ 1.57.0
+// Fonts: Alegreya, Zilla Slab, Barlow Condensed (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // A pocket field guide to two habitats. Each :::part names its own 'band' colour, and every
 // colour linked to 'band' takes it: the divider and its verso, the tab, the field marks.
 import {
@@ -80,9 +80,10 @@ const parts = { // passed to the config as `parts`
     text('name', '{partTitle}', { ...label, fontSize: pt(9), letterSpacing: pt(2.4),
       color: col('paper') }, at('bottom-left', MARGIN.outer, -MARGIN.bottom)),
   ] },
-  // The fence's list of species, in the paper colour on the band.
+  // The fence's habitat text and list of species, in the paper colour on the band.
   bodyStyle: { fontSize: pt(11), color: col('paper'), textAlign: 'left', numberColor: col('paper'),
-    orderedLists: { fontFamily: 'Barlow Condensed', separator: '', gap: mm(4) } },
+    orderedLists: { fontFamily: 'Barlow Condensed', separator: '', gap: mm(4),
+      marginTop: pt(LEAD / 2) } },
 };
 // #endregion
 
@@ -91,7 +92,7 @@ const bodyText = {
   fontFamily: 'Alegreya', fontSize: pt(10.5), lineHeight: pt(LEAD), color: col('ink'),
   boldColor: col('band'), // the field marks: **Bill**, **Voice.**
   italicColor: col('ink'), referenceColor: col('ink'),
-  firstLineIndent: mm(4), indentAfterHeading: false,
+  firstLineIndent: mm(0),
   // Tighter than the 0.6–2 defaults. runtMinCharacters counts word spaces, not letters:
   // 45 are about 20 letters of Alegreya (the default 20, about 9); a shorter last line is a runt.
   minWordSpacing: 0.75, maxWordSpacing: 1.7, runtMinCharacters: 45,
@@ -119,7 +120,7 @@ const species = { enabled: true, slot: { elements: [
     color: col('ink') }, below('kicker', 1.5, { width: 'fill' })),
   text('latin', '{attr.latin}', { fontFamily: 'Alegreya', italic: true, fontSize: pt(11.5),
     color: col('ink') }, below('name', 0.8)),
-  rule('rule', col('band'), 0.75, below('latin', 2, { width: mm(MEASURE) })),
+  rule('rule', col('band'), 0.75, below('latin', 2, { width: 'fill' })),
 ] } };
 // #endregion
 
@@ -129,7 +130,7 @@ const contents = {
     numberFontFamily: 'Barlow Condensed', numberFontWeight: 600, numberColor: col('muted'),
     numberWidth: mm(5), numberGap: mm(3), marginTop: pt(4) }],
   pageNumber: { fontFamily: 'Barlow Condensed', fontSize: pt(10), fontWeight: 600, width: mm(7) },
-  leader: { char: '. ' },
+  leader: { char: '. ', color: col('muted') },
   subtitle: { enabled: true, attr: 'latin', fontFamily: 'Alegreya', fontSize: pt(9.5),
     color: col('muted') }, // the Latin name, in italic by default
   // A part row lays out this design with the part's number, title, page and palette.
@@ -174,14 +175,21 @@ const cover = { enabled: true, slot: { elements: [
     color: col('ink') }, below('kicker', 3, { width: mm(120) })),
 ] } };
 // The contents open under a strip of the estuary: mud and waders, then the reeds.
-const contentsOpener = { enabled: true, minHeight: mm(STRIP), slot: { elements: [
+const stripOpener = (depth) => ({ enabled: true, minHeight: mm(depth), slot: { elements: [
   { kind: 'image', id: 'strip', resourceId: 'strip',
     placement: { ...at('top-left', 0, 0, 'bleed'), size: { width: 'fill' } } },
   text('title', '{titleText}', { ...display, fontSize: pt(26), color: col('ink') },
-    at('top-left', 0, STRIP - MARGIN.top + TITLE_DROP, 'container')),
-] } };
+    at('top-left', 0, depth - MARGIN.top + TITLE_DROP, 'container')),
+] } });
+const contentsOpener = stripOpener(STRIP);
+// The note under the contents is pinned to the foot of the text block in print.
+const about = { id: 'about', placement: 'fixed', backgroundEnabled: false,
+  stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
+  padding: { top: mm(3), right: pt(0), bottom: pt(0), left: pt(0) },
+  titleStyle: { ...label, fontSize: pt(8), letterSpacing: pt(1.6), color: col('band') },
+  body: { fontSize: pt(9.5), lineHeight: pt(13), firstLineIndent: pt(0), textAlign: 'left' } };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // hyphenation patterns and the built-in labels
   colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
@@ -195,29 +203,18 @@ const config = () => ({
     { level: 1, fontSize: pt(22), breakBefore: { enabled: false }, numberingTemplate: '{1}',
       marginBottom: pt(0), advancedDesign: species },
   ] },
-  headingStyles: [
-    { id: 'cover', ...unlisted, advancedDesign: cover },
-    { id: 'contents', ...unlisted, advancedDesign: contentsOpener },
-  ],
-  toc: contents,
-  parts,
-  paragraphStyles: [
-    // The habitat's few lines on a divider: no indent, in the paper colour.
-    { id: 'habitat', fontSize: pt(11), color: col('paper'), textAlign: 'left',
-      firstLineIndent: pt(0), marginBottom: pt(LEAD / 2) },
-    // Set in the note under the contents: the 15 pt leading gives its lines their air.
-    { id: 'colophon', fontFamily: 'Barlow Condensed', fontSize: pt(8), lineHeight: pt(15),
-      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0) },
-  ],
-  // The note under the contents is pinned to the foot of the text block.
-  calloutStyles: [{ id: 'about', placement: 'fixed', backgroundEnabled: false,
-    stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
-    padding: { top: mm(3), right: pt(0), bottom: pt(0), left: pt(0) },
-    titleStyle: { ...label, fontSize: pt(8), letterSpacing: pt(1.6), color: col('band') },
-    body: { fontSize: pt(9.5), lineHeight: pt(13), firstLineIndent: pt(0), textAlign: 'left' } }],
-  header,
+  headingStyles: [{ id: 'cover', ...unlisted, advancedDesign: cover },
+    { id: 'contents', ...unlisted, advancedDesign: contentsOpener }],
+  toc: contents, parts, calloutStyles: [about], header,
+  paragraphStyles: [{ id: 'colophon', fontFamily: 'Barlow Condensed', fontSize: pt(8),
+    lineHeight: pt(15), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0) }],
   footer: { elements: [] }, // the default footer would centre a folio in Open Sans
-});
+  htmlViewer: { overrides: { parts: { page: false }, header: { elements: [] },
+    footer: { elements: [] }, headings: { levels: [{ level: 1, marginTop: mm(10) }] },
+    headingStyles: [{ id: 'cover', ...unlisted, advancedDesign: cover },
+      { id: 'contents', ...unlisted, advancedDesign: stripOpener(54) }],
+    calloutStyles: [{ ...about, placement: 'here', marginTop: mm(8), marginBottom: mm(12) }] } },
+};
 
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -242,8 +239,7 @@ const CAPTIONS = t({ en: {
 const drawing = (id, [w, h], more) => ({ id, typeId: 'plate', kind: 'bitmap',
   bitmap: { fileId: `${id}-${w}.jpg`, format: 'jpeg', width: w, height: h },
   createdAt: 0, updatedAt: 0, altText: CAPTIONS[id], ...more });
-// Plates stand where ::resource{id="…"} is; since 1.5 an inline figure keeps a line of space
-// below it too.
+// Plates stand where ::resource{id="…"} is, keeping a line of air below.
 const resources = [drawing('cover', [1152, 1536]), drawing('strip', [1536, 451]),
   ...['curlew', 'redshank', 'reedling', 'warbler'].map((id) => drawing(id, [1200, 600],
     { caption: CAPTIONS[id], placement: { position: 'here' } }))];
@@ -255,7 +251,7 @@ const FONTS = { Alegreya: ['400', '400i', '700'], 'Zilla Slab': ['600', '700'], 
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await Promise.all(resources.map(({ bitmap: b }) => loadImage(b.fileId, asset(b.fileId))));
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: BOOK });
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here

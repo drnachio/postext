@@ -20,9 +20,7 @@ Compuesto en Alegreya, Zilla Slab y Barlow Condensed (SIL OFL) · Texto: CC BY 4
 :::
 
 :::part{number="I" title="Los \\ fangales" palette="band=#8c5e24"}
-:::paragraphs{style="habitat"}
 Dos veces al día la marea se retira del estuario y deja kilómetros de fango brillante. Parece vacío, pero cada metro cuadrado esconde miles de gusanos, caracoles y camarones, y las limícolas llegan de media Europa a comérselos.
-:::
 
 1. Zarapito real
 2. Archibebe común
@@ -59,9 +57,7 @@ El ave más ruidosa de la marisma. El archibebe te ve antes que nadie y avisa a 
 **Dónde y cuándo.** Todo el año, en los caños y en la línea de marea, donde picotea camarones y caracolillos en el fango. Cría entre las matas de la marisma, a menudo en colonias laxas.
 
 :::part{number="II" title="Los \\ carrizales" palette="band=#51702f"}
-:::paragraphs{style="habitat"}
 Donde el río se encuentra con la marea crece el carrizo, en masas más altas que una persona, verdes en verano y doradas en invierno. Pocas aves viven en ellas, y casi todas se esconden entre las cañas.
-:::
 
 3. Bigotudo
 4. Carricero común

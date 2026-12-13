@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "parts-in-colour",
-  "sourceHash": "ef74d7b3c2b8a25f0ad8af63103fba13847b74022f81669606026280d7f90708",
+  "sourceHash": "329ad00c7d345079c2b8cb6591ece9e3da87910a948dcbbd8377edc56a80760b",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.934Z",
+  "capturedAt": "2026-12-13T21:52:42.584Z",
   "variants": {
     "en": {
-      "hash8": "ab4ea4ca",
-      "vdtHash": "3ced668f1567d41842741f76127d770f0480323a",
+      "hash8": "f3ef7543",
+      "vdtHash": "e72898c34dbfe9ebf419a22b219538b2df5ffd95",
       "timings": {
-        "importMs": 2126,
-        "fontsMs": 256,
-        "buildMs": 74,
-        "totalMs": 3581,
+        "importMs": 543,
+        "fontsMs": 37,
+        "buildMs": 68,
+        "totalMs": 1350,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Zilla Slab"
         ],
         "pages": 10,
-        "ownLines": 245
+        "ownLines": 241
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118894,
+          "bytes": 118302,
           "alt": "Opening page 2: Contents."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 31374,
+          "bytes": 31404,
           "alt": "Part title page 3: PART I The Mudflats."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 102184,
+          "bytes": 102102,
           "alt": "Page 5: 1 Eurasian Curlew. Plate 1. Adult at low water. The female’s bill is the longer."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 94286,
+          "bytes": 94204,
           "alt": "Page 6: 2 Common Redshank. Plate 2. Adult by a saltmarsh creek, on the red legs that give it its name."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 28556,
+          "bytes": 28640,
           "alt": "Part title page 7: PART II The Reedbeds."
         },
         {
@@ -137,7 +137,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 78202,
+          "bytes": 78354,
           "alt": "Page 9: 3 Bearded Reedling. Plate 3. Male on a reed stem. The female has a plain brown head."
         },
         {
@@ -148,7 +148,7 @@
           "h": 1333,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 79400,
+          "bytes": 79396,
           "alt": "Page 10: 4 Eurasian Reed Warbler. Plate 4. Singing from the reeds, one foot on each stem."
         }
       ],
@@ -192,13 +192,13 @@
       },
       "sandbox": {
         "file": "parts-in-colour.postext",
-        "bytes": 846942,
+        "bytes": 847252,
         "folio": "a033cff5",
         "chapters": [
           {
             "pages": 10,
-            "hash": "e0e8492e5945690e",
-            "lines": "0775f587bdf14401"
+            "hash": "f24d0e36afe7025a",
+            "lines": "80f8a09a80dfb3dc"
           }
         ]
       },
@@ -215,7 +215,6 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
-          "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.maxWordSpacing",
@@ -295,6 +294,14 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.parts",
           "layout",
           "layout.layoutType",
           "locale",
@@ -317,7 +324,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
-          "paragraphStyles[].marginBottom",
           "paragraphStyles[].textAlign",
           "parts",
           "parts.bodyStyle",
@@ -346,6 +352,7 @@
           "toc",
           "toc.leader",
           "toc.leader.char",
+          "toc.leader.color",
           "toc.levels",
           "toc.levels[].fontFamily",
           "toc.levels[].fontSize",
@@ -387,6 +394,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -396,8 +404,8 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 531,
-        "designElements": 28,
+        "configLeaves": 624,
+        "designElements": 33,
         "directives": [
           ":::pagebreak",
           ":::toc",
@@ -472,6 +480,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "title-line-breaks",
           "toc",
           "unnumbered-headings"
@@ -484,17 +493,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.38
+          "worst": 1.48
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -514,13 +518,13 @@
       }
     },
     "es": {
-      "hash8": "ec6d3e48",
-      "vdtHash": "8a781985e09f9ceb461f455a82b58669ed143b96",
+      "hash8": "26285352",
+      "vdtHash": "86995d503a28b2c3778434660e271809bd2c5de4",
       "timings": {
-        "importMs": 800,
-        "fontsMs": 42,
-        "buildMs": 71,
-        "totalMs": 2214,
+        "importMs": 542,
+        "fontsMs": 53,
+        "buildMs": 67,
+        "totalMs": 1369,
         "builds": 1
       },
       "specimen": {
@@ -542,7 +546,7 @@
           "Zilla Slab"
         ],
         "pages": 10,
-        "ownLines": 245
+        "ownLines": 241
       },
       "pages": [
         {
@@ -564,7 +568,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118532,
+          "bytes": 117858,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -575,7 +579,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 31820,
+          "bytes": 31888,
           "alt": "Portadilla de parte 3: PARTE I Los fangales."
         },
         {
@@ -597,7 +601,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 104774,
+          "bytes": 104940,
           "alt": "Página 5: 1 Zarapito real. Lámina 1. Adulto en bajamar. La hembra tiene el pico más largo."
         },
         {
@@ -608,7 +612,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 88182,
+          "bytes": 88236,
           "alt": "Página 6: 2 Archibebe común. Lámina 2. Adulto junto a un caño de la marisma, sobre las patas rojas que lo delatan."
         },
         {
@@ -619,7 +623,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 27224,
+          "bytes": 27350,
           "alt": "Portadilla de parte 7: PARTE II Los carrizales."
         },
         {
@@ -641,7 +645,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 76446,
+          "bytes": 76862,
           "alt": "Página 9: 3 Bigotudo. Lámina 3. Macho en un tallo de carrizo. La hembra tiene la cabeza parda."
         },
         {
@@ -652,7 +656,7 @@
           "h": 1333,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 76030,
+          "bytes": 76146,
           "alt": "Página 10: 4 Carricero común. Lámina 4. Cantando en el carrizal, con una pata en cada tallo."
         }
       ],
@@ -696,13 +700,13 @@
       },
       "sandbox": {
         "file": "parts-in-colour.postext",
-        "bytes": 846833,
+        "bytes": 847087,
         "folio": "a033cff5",
         "chapters": [
           {
             "pages": 10,
-            "hash": "3e1ed3eaa3c7ef08",
-            "lines": "0acb28bad2e6f6b2"
+            "hash": "84b9d374329d8fce",
+            "lines": "1e4f124958533ca3"
           }
         ]
       },
@@ -719,7 +723,6 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
-          "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.maxWordSpacing",
@@ -799,6 +802,14 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.parts",
           "layout",
           "layout.layoutType",
           "locale",
@@ -821,7 +832,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
-          "paragraphStyles[].marginBottom",
           "paragraphStyles[].textAlign",
           "parts",
           "parts.bodyStyle",
@@ -850,6 +860,7 @@
           "toc",
           "toc.leader",
           "toc.leader.char",
+          "toc.leader.color",
           "toc.levels",
           "toc.levels[].fontFamily",
           "toc.levels[].fontSize",
@@ -891,6 +902,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -900,8 +912,8 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 531,
-        "designElements": 28,
+        "configLeaves": 624,
+        "designElements": 33,
         "directives": [
           ":::pagebreak",
           ":::toc",
@@ -976,6 +988,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "title-line-breaks",
           "toc",
           "unnumbered-headings"
@@ -988,17 +1001,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.54
+          "worst": 1.61
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

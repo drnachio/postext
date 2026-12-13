@@ -20,9 +20,7 @@ Set in Alegreya, Zilla Slab and Barlow Condensed (SIL OFL) · Text: CC BY 4.0 ·
 :::
 
 :::part{number="I" title="The \\ Mudflats" palette="band=#8c5e24"}
-:::paragraphs{style="habitat"}
 Twice a day the tide drains out of the estuary and leaves a mile of shining mud. It looks empty, but every square metre hides thousands of worms, snails and shrimps, and waders fly in from half of Europe to feed on them.
-:::
 
 1. Eurasian Curlew
 2. Common Redshank
@@ -59,9 +57,7 @@ The noisiest bird on the marsh. A redshank sees you first and tells everything w
 **Where and when.** All year round on the creeks and the tideline, picking shrimps and small snails from the mud. It nests in tussocks of saltmarsh grass, often in loose colonies.
 
 :::part{number="II" title="The \\ Reedbeds" palette="band=#51702f"}
-:::paragraphs{style="habitat"}
 Where the river meets the tide, the common reed grows in beds taller than a person, green in summer and gold in winter. Few birds live in them, and most of those stay hidden among the stems.
-:::
 
 3. Bearded Reedling
 4. Eurasian Reed Warbler
