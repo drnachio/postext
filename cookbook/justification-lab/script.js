@@ -1,13 +1,11 @@
 // ═══ Postext Cookbook · Nº 014 · Justification lab ════════════════════════════════
 // https://postext.dev/en/cookbook/justification-lab
 // Code: MIT · Text: original (CC BY 4.0) · Diagram: generated in code (CC BY 4.0)
-// Fonts: Petrona, Bricolage Grotesque, Source Code Pro (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Petrona, Bricolage Grotesque, Source Code Pro (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // A type journal's essay set twice from one design, Knuth–Plass and greedy: the two page 2s
 // side by side with their loose lines marked from the layout tree, then the published pages.
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, parseMarkdownWithIssues,
-  findLooseLines,
-} from 'https://esm.sh/postext';
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
+  parseMarkdownWithIssues, findLooseLines } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'justification-lab';
@@ -61,8 +59,8 @@ const DIAGRAM = { y: 64, w: MEASURE + 8, h: 34 }; // mm: its top on the page, wi
 const LABEL = 7; // pt: the diagram's labels, tracked less than caps() so the legend fits
 const text = (id, content, family, size, color, x, y, extra) => ({ kind: 'text', id, content,
   fontFamily: family, fontSize: pt(size), color: col(color), align: 'left', overflow: 'wrap',
-  placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: mm(x), y: mm(y) },
-    size: { width: mm(MEASURE) } }, ...extra });
+  placement: { anchor: { to: 'margins', edge: 'top-left' }, offset: { x: mm(x), y: mm(y) },
+    size: { width: 'fill' } }, ...extra });
 const opener = () => ({ // a function: the diagram's constants are defined further down
   enabled: true,
   slot: { elements: [
@@ -72,17 +70,17 @@ const opener = () => ({ // a function: the diagram's constants are defined furth
     { kind: 'box', id: 'band', style: { backgroundColor: col('graphite') },
       placement: { anchor: { to: 'bleed', edge: 'top-left' },
         size: { width: 'fill', height: mm(BAND) } } },
-    text('kicker', '{attr.kicker}', MONO, 7.5, 'marker', INNER, TOP, caps(7.5, 600)),
-    text('title', '{titleText}', DISPLAY, 29, 'paper', INNER, TOP + 5, // one line in both
+    text('kicker', '{attr.kicker}', MONO, 7.5, 'marker', 0, 0, caps(7.5, 600)),
+    text('title', '{titleText}', DISPLAY, 29, 'paper', 0, 5, // one line in both
       { fontWeight: 800, lineHeight: 1.02 }),
-    text('standfirst', '{attr.standfirst}', TEXT, 10.5, 'haze', INNER, TOP + 19,
+    text('standfirst', '{attr.standfirst}', TEXT, 10.5, 'haze', 0, 19,
       { italic: true, lineHeight: 1.3 }),
-    { kind: 'image', id: 'diagram', resourceId: 'diagram', placement: { anchor: { to: 'page',
-      edge: 'top-left' }, offset: { x: mm(INNER), y: mm(DIAGRAM.y) },
+    { kind: 'image', id: 'diagram', resourceId: 'diagram', placement: { anchor: { to: 'margins',
+      edge: 'top-left' }, offset: { x: mm(0), y: mm(DIAGRAM.y - TOP) },
     size: { width: mm(DIAGRAM.w), height: mm(DIAGRAM.h) } } },
     // The diagram's labels are design text: set and tracked like the opener's other labels.
     ...diagramLabels().map(([id, words, x, y]) => text(id, words, MONO, LABEL, 'haze',
-      INNER + x, DIAGRAM.y + y, { ...caps(LABEL), letterSpacing: pt(0.5) })),
+      x, DIAGRAM.y - TOP + y, { ...caps(LABEL), letterSpacing: pt(0.5) })),
   ] },
 });
 // #endregion
@@ -145,12 +143,15 @@ const config = () => ({
       { level: 2, fontSize: pt(11.5), lineHeight: pt(LEAD), marginTop: pt(LEAD),
         marginBottom: pt(0) },
     ] },
-  paragraphStyles: [
-    { id: 'colophon', fontFamily: MONO, fontSize: pt(6.6), lineHeight: pt(9), color: col('muted'),
-      textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
-  ],
-  calloutStyles,
-  header, footer,
+  paragraphStyles: [{ id: 'colophon', fontFamily: MONO, fontSize: pt(6.6), lineHeight: pt(9),
+    color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
+  calloutStyles, header, footer,
+  htmlViewer: { overrides: { layout: { layoutType: 'single' },
+    header: { elements: [] }, footer: { elements: [] },
+    calloutStyles: calloutStyles.map((s) => (s.id === 'bench'
+      ? { ...s, placement: 'here', marginTop: pt(LEAD), marginBottom: pt(LEAD),
+        columnGap: mm(5), padding: { top: mm(4), right: mm(5), bottom: mm(4.5), left: mm(5) } }
+      : s)) } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
