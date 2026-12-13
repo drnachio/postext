@@ -50,7 +50,7 @@ export interface CiWorkflowOptions {
   book?: string;
   /** The branch pushes to which build and publish. Default `main`. */
   branch?: string;
-  /** GitHub: `@v1.139.0` or `@v1`. Default `pinned`. */
+  /** GitHub: `@v1.133.0` or `@v1`. Default `pinned`. */
   actionRef?: CiActionRef;
 }
 

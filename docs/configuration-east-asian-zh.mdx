@@ -75,7 +75,7 @@ interface CjkConfig {
       <td><code>region</code></td>
       <td><code>'auto' | 'mainland' | 'taiwan' | 'hongkong' | 'japan'</code></td>
       <td><code>'auto'</code></td>
-      <td>指定文本遵循的地区排版规范，地区划分依照 W3C <a href="https://www.w3.org/TR/clreq/">《中文排版需求》</a>（clreq）与 <a href="https://www.w3.org/TR/jlreq/">《日文排版需求》</a>（JLReq）。设为 <code>'auto'</code> 时，引擎读取 <code>locale</code>（未设时回退至 <code>bodyText.hyphenation.locale</code>）：<code>zh</code>、<code>zh-Hans</code>、<code>zh-CN</code>、<code>zh-SG</code> 对应 <code>'mainland'</code>；<code>zh-Hant</code>、<code>zh-TW</code> 对应 <code>'taiwan'</code>；<code>zh-HK</code>、<code>zh-MO</code> 对应 <code>'hongkong'</code>；<code>ja</code> 及所有 <code>ja-*</code> 标签对应 <code>'japan'</code>；其余语言一律默认 <code>'mainland'</code>。地区决定了下文各项 <code>'auto'</code> 字段的默认行为；但在未指定地区的韩文文档（<code>ko</code>）中，<code>lineBreak</code>、<code>punctuationWidth</code>、<code>compressAdjacent</code>、<code>trimLineStart</code> 与 <code>wordBreak</code> 改按韩文惯例取值（自 postext 1.139 起）。若显式设为 <code>'japan'</code>，任何文档都会按日文规则排版，但内置界面文案、注释与索引的语言默认仍随文档语言而定。</td>
+      <td>指定文本遵循的地区排版规范，地区划分依照 W3C <a href="https://www.w3.org/TR/clreq/">《中文排版需求》</a>（clreq）与 <a href="https://www.w3.org/TR/jlreq/">《日文排版需求》</a>（JLReq）。设为 <code>'auto'</code> 时，引擎读取 <code>locale</code>（未设时回退至 <code>bodyText.hyphenation.locale</code>）：<code>zh</code>、<code>zh-Hans</code>、<code>zh-CN</code>、<code>zh-SG</code> 对应 <code>'mainland'</code>；<code>zh-Hant</code>、<code>zh-TW</code> 对应 <code>'taiwan'</code>；<code>zh-HK</code>、<code>zh-MO</code> 对应 <code>'hongkong'</code>；<code>ja</code> 及所有 <code>ja-*</code> 标签对应 <code>'japan'</code>；其余语言一律默认 <code>'mainland'</code>。地区决定了下文各项 <code>'auto'</code> 字段的默认行为；但在未指定地区的韩文文档（<code>ko</code>）中，<code>lineBreak</code>、<code>punctuationWidth</code>、<code>compressAdjacent</code>、<code>trimLineStart</code> 与 <code>wordBreak</code> 改按韩文惯例取值（自 postext 1.133 起）。若显式设为 <code>'japan'</code>，任何文档都会按日文规则排版，但内置界面文案、注释与索引的语言默认仍随文档语言而定。</td>
     </tr>
     <tr>
       <td><code>lineBreak</code></td>
@@ -123,7 +123,7 @@ interface CjkConfig {
       <td><code>wordBreak</code></td>
       <td><code>'auto' | 'normal' | 'keep-all'</code></td>
       <td><code>'auto'</code></td>
-      <td>控制字符之间的断行方式。<code>'auto'</code> 在韩文文档中解析为 <code>'keep-all'</code>（自 postext 1.139 起），在其他文档中解析为 <code>'normal'</code>；在韩文中，<code>'normal'</code> 也会在音节之间断行，即 CSS 所说的 <code>break-all</code>。<code>'keep-all'</code> 仅允许在空格（U+0020、U+3000）以及 <code>lineBreak</code> 许可的标点处（如 、。」 之后或 「 之前）断开，绝不拆开相邻的假名、汉字、谚文或拉丁词——专为按词分写的假名读物（分かち書き，如绘本、低幼识字书）与韩文设计。若单个词组本身宽过一整行，仍回退到 <code>'normal'</code> 断行。该规则作用于所有包含对应文字的地方：既涵盖整段东亚正文，也涵盖西文段落中引用的东亚短句，使其不被生硬拆散（自 postext 1.28 起生效；此前拉丁段落不管此项如何设置都会在引文任意字间断行）。可在段落样式（<code>wordBreak</code>）或脚注（<code>footnotes.wordBreak</code>）上单独覆写。自 postext 1.16 起提供。</td>
+      <td>控制字符之间的断行方式。<code>'auto'</code> 在韩文文档中解析为 <code>'keep-all'</code>（自 postext 1.133 起），在其他文档中解析为 <code>'normal'</code>；在韩文中，<code>'normal'</code> 也会在音节之间断行，即 CSS 所说的 <code>break-all</code>。<code>'keep-all'</code> 仅允许在空格（U+0020、U+3000）以及 <code>lineBreak</code> 许可的标点处（如 、。」 之后或 「 之前）断开，绝不拆开相邻的假名、汉字、谚文或拉丁词——专为按词分写的假名读物（分かち書き，如绘本、低幼识字书）与韩文设计。若单个词组本身宽过一整行，仍回退到 <code>'normal'</code> 断行。该规则作用于所有包含对应文字的地方：既涵盖整段东亚正文，也涵盖西文段落中引用的东亚短句，使其不被生硬拆散（自 postext 1.28 起生效；此前拉丁段落不管此项如何设置都会在引文任意字间断行）。可在段落样式（<code>wordBreak</code>）或脚注（<code>footnotes.wordBreak</code>）上单独覆写。自 postext 1.16 起提供。</td>
     </tr>
     <tr>
       <td><code>titleMinChars</code></td>

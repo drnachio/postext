@@ -82,7 +82,7 @@ export const WARNING_SINCE: Readonly<Record<string, string>> = {
   glossaryMarginUnplaced: "1.137.0",
   glossaryUnmarkedUse: "1.137.0",
   "pdfArchive placedPdf": "1.138.0",
-  "math speechFallback": "1.139.0",
+  "math speechFallback": "1.133.0",
 };
 
 /** The release that first raises `warning` (its kind, or its kind and one

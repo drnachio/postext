@@ -232,7 +232,7 @@ En el Sandbox, el selector de versión y los ajustes Condiciones tienen un inter
 
 ## Las versiones en InDesign
 
-`postext idml` escribe todas las versiones del libro en el paquete como texto condicional de InDesign (desde postext 1.135):
+`postext idml` escribe todas las versiones del libro en el paquete como texto condicional de InDesign (desde postext 1.132):
 
 - cada valor de cada eje es una condición con el nombre del eje y del valor, con sus etiquetas (`Audience: Teacher's edition`), y su indicador en el color del eje; una prueba sobre varios ejes, o con un `not`, es una sola condición con la prueba por nombre (`audience=teacher and region=us`);
 - el texto que una condición conserva la lleva: una frase `:when[…]` en sus propios caracteres; un bloque, la sección de un encabezado o un elemento de una línea, en todos sus párrafos;
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` lee un paquete del mismo modo: las condiciones como ejes, los conjuntos de condiciones como variantes, el conjunto encendido como `active` y las variables de texto personalizado como variables. El texto sujeto a una condición vuelve como `:when[…]{…}`, y un párrafo con todo su texto bajo una misma condición, como un bloque `:::when`. Una condición creada a mano en InDesign es un eje propio con los valores `shown` y `hidden`. `--conditions visible` conserva solo el texto encendido, como hacía el importador antes de la 1.135.
+`postext import-idml` lee un paquete del mismo modo: las condiciones como ejes, los conjuntos de condiciones como variantes, el conjunto encendido como `active` y las variables de texto personalizado como variables. El texto sujeto a una condición vuelve como `:when[…]{…}`, y un párrafo con todo su texto bajo una misma condición, como un bloque `:::when`. Una condición creada a mano en InDesign es un eje propio con los valores `shown` y `hidden`. `--conditions visible` conserva solo el texto encendido, como hacía el importador antes de la 1.132.

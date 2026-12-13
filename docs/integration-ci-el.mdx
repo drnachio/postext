@@ -64,7 +64,7 @@ jobs:
     <tr><th>Είσοδος</th><th>Προεπιλογή</th><th>Τι κάνει</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>Η έκδοση του postext που θα εκτελεστεί (<code>1.139.0</code>). Με <code>latest</code> εκτελείται η έκδοση με την οποία ονομάζεται το action (<code>@v1.139.0</code>, ή αυτή στην οποία δείχνει το <code>@v1</code>)· σε κλάδο ή commit, η νεότερη.</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>Η έκδοση του postext που θα εκτελεστεί (<code>1.133.0</code>). Με <code>latest</code> εκτελείται η έκδοση με την οποία ονομάζεται το action (<code>@v1.133.0</code>, ή αυτή στην οποία δείχνει το <code>@v1</code>)· σε κλάδο ή commit, η νεότερη.</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>Ένας φάκελος, ένα αρχείο <code>.postext</code> ή αρχεία Markdown.</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> ή <code>idml</code>.</td></tr>
     <tr><td><code>args</code></td><td></td><td>Επιπλέον ορίσματα: <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
@@ -84,10 +84,10 @@ jobs:
 
 ### `@v1` ή καθορισμένη έκδοση
 
-Το `drnachio/postext@v1` είναι ετικέτα που μετακινείται: κάθε έκδοση τη μεταφέρει, μαζί με το `v1.139`, στο commit της, οπότε ένα workflow που την ονομάζει εκτελεί τη νεότερη έκδοση 1.x χωρίς αλλαγή. Ένα καθορισμένο workflow ονομάζει μία έκδοση, και το action εκτελεί το εκτελέσιμο εκείνης της έκδοσης.
+Το `drnachio/postext@v1` είναι ετικέτα που μετακινείται: κάθε έκδοση τη μεταφέρει, μαζί με το `v1.133`, στο commit της, οπότε ένα workflow που την ονομάζει εκτελεί τη νεότερη έκδοση 1.x χωρίς αλλαγή. Ένα καθορισμένο workflow ονομάζει μία έκδοση, και το action εκτελεί το εκτελέσιμο εκείνης της έκδοσης.
 
 ```yaml
-- uses: drnachio/postext@v1.139.0   # postext 1.139.0, ώσπου να αλλάξει η καθορισμένη έκδοση
+- uses: drnachio/postext@v1.133.0   # postext 1.133.0, ώσπου να αλλάξει η καθορισμένη έκδοση
 - uses: drnachio/postext@v1          # η νεότερη έκδοση 1.x
 ```
 
@@ -102,7 +102,7 @@ updates:
     schedule: { interval: weekly }
 ```
 
-Το `@v1` ταιριάζει σε βιβλίο που πρέπει να ακολουθεί τη μηχανή· η καθορισμένη έκδοση, σε βιβλίο του οποίου οι σελίδες δεν πρέπει να μετακινούνται χωρίς προειδοποίηση. Το action εμφανίζεται στο GitHub Marketplace ως Postext. Οι κινούμενες ετικέτες ήρθαν με το postext 1.139.
+Το `@v1` ταιριάζει σε βιβλίο που πρέπει να ακολουθεί τη μηχανή· η καθορισμένη έκδοση, σε βιβλίο του οποίου οι σελίδες δεν πρέπει να μετακινούνται χωρίς προειδοποίηση. Το action εμφανίζεται στο GitHub Marketplace ως Postext. Οι κινούμενες ετικέτες ήρθαν με το postext 1.133.
 
 Ένα pull request από fork εκτελείται με token μόνο ανάγνωσης: οι σημειώσεις και τα artifacts λειτουργούν κανονικά, το σχόλιο όχι, και το βήμα που το δημοσιεύει δεν αποτυγχάνει την εργασία.
 
@@ -136,7 +136,7 @@ postext check book/ --report-format junit --report-file postext.xml    # εργ�
 - Το `gitlab` γράφει μια αναφορά Code Quality για το widget του merge request.
 - Το `junit` γράφει JUnit XML, μια αποτυχημένη περίπτωση δοκιμής ανά προειδοποίηση ή σφάλμα.
 
-Μία εκτέλεση μπορεί να βγάλει πολλές μορφές, την καθεμία στο αρχείο της, με αντιστοίχιση κατά σειρά: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.140).
+Μία εκτέλεση μπορεί να βγάλει πολλές μορφές, την καθεμία στο αρχείο της, με αντιστοίχιση κατά σειρά: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 Το `--report-file FILE` γράφει την αναφορά σε αρχείο και αφήνει το stdout στο `--json`. Τα ευρήματα ονομάζουν τα αρχεία ενός φακέλου με τη διαδρομή με την οποία δόθηκε το βιβλίο (`book/02.md`), οπότε μια εκτέλεση από τη ρίζα του αποθετηρίου δείχνει στα σωστά αρχεία· το `--path-prefix DIR` βάζει έναν φάκελο μπροστά από καθένα, για ένα αρχείο `.postext` του οποίου τα κεφάλαια ονομάζονται μέσα στο πακέτο. Το `kind` κάθε προειδοποίησης μένει σταθερό από έκδοση σε έκδοση και χρησιμεύει ως κωδικός της.
 
@@ -234,9 +234,9 @@ jobs:
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.133.0/ci/gitlab/postext.gitlab-ci.yml
 variables:
-  POSTEXT_VERSION: 1.140.0
+  POSTEXT_VERSION: 1.133.0
   POSTEXT_BOOK: book/
 ```
 
@@ -275,7 +275,7 @@ postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.140.0-fonts
+  name: ghcr.io/drnachio/postext:1.133.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
@@ -317,7 +317,7 @@ pipelines:
         script:
           - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
           - &install |
-            URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+            URL=https://github.com/drnachio/postext/releases/download/v1.133.0
             mkdir -p "$BIN"
             if [ ! -x "$BIN/postext" ]; then
               curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -359,9 +359,9 @@ jobs:
   - job: book
     steps:
       - task: Cache@2
-        inputs: { key: 'postext | "1.140.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+        inputs: { key: 'postext | "1.133.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
       - bash: |
-          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.133.0
           mkdir -p "$BIN"
           if [ ! -x "$BIN/postext" ]; then
             curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -404,19 +404,19 @@ jobs:
 
 ## Άλλοι runners
 
-- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.140.0-fonts }]`· το `store_test_results` διαβάζει το αρχείο JUnit.
+- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.133.0-fonts }]`· το `store_test_results` διαβάζει το αρχείο JUnit.
 - **Forgejo και Gitea Actions**: η παραπάνω ροή εργασιών του GitHub εκτελείται όπως είναι, εφόσον ο runner μπορεί να κατεβάσει το `drnachio/postext` από το GitHub.
-- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.140.0-fonts'; args '--entrypoint=' } }`, και το βήμα `junit` για την αναφορά.
+- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.133.0-fonts'; args '--entrypoint=' } }`, και το βήμα `junit` για την αναφορά.
 - **Ένα Makefile ή ένα σενάριο κελύφους**: το εκτελέσιμο από το release, με επαλήθευση του αθροίσματος ελέγχου, και στη συνέχεια οι ίδιες εντολές:
 
 ```bash
-V=1.140.0
+V=1.133.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
 ```
 
-Τα σχόλια σε merge request, τα σχόλια στο Bitbucket και στο Azure, οι πολλές αναφορές σε μία εκτέλεση και το πρότυπο του GitLab ήρθαν με το postext 1.140.
+Τα σχόλια σε merge request, τα σχόλια στο Bitbucket και στο Azure, οι πολλές αναφορές σε μία εκτέλεση και το πρότυπο του GitLab ήρθαν με το postext 1.133.
 
 ## Αναπαραγώγιμες κατασκευές
 

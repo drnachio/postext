@@ -534,7 +534,7 @@ about it (Japanese: the same, plus the next section):
   `第X回　上聯　下聯` (split into the heading and its couplet, `\\` between the halves).
 - **Script**: never convert Simplified ↔ Traditional unless asked; when asked, use OpenCC (`t2s`, `s2t`,
   `s2twp` for Taiwan phrasing) and switch the quotes (「」 ↔ “”) with the region.
-- **Korean** (postext ≥ 1.139): `locale: 'ko'` alone sets hangul word by word (Knuth–Plass at the word
+- **Korean** (postext ≥ 1.133): `locale: 'ko'` alone sets hangul word by word (Knuth–Plass at the word
   spaces, never inside an 어절; KS X 1026-1 closing marks; no punctuation compression); do not port a Korean
   book as Chinese or add word joiners. Name a Korean face (Noto Serif KR body, Noto Sans KR heads): the
   default faces have no hangul. A source set with breaks between syllables (narrow columns, tables) takes
@@ -771,7 +771,7 @@ A title published in several versions (student/teacher, regions, products, print
 deliverable; Quarto `.content-visible`/`.content-hidden` and `when-format`/`when-profile`; AsciiDoc `ifdef`/`ifndef`;
 Sphinx `.. only::`; LaTeX `comment`/`optional` toggles and `\newif`; MadCap Flare condition tag sets; InDesign
 conditions, condition sets and text variables (`import-idml` reads them as `:when`/`:::when`, axes, variants
-and variables since postext 1.135; a hand-made condition comes back as an axis `shown|hidden`: rename it); Word
+and variables since postext 1.132; a hand-made condition comes back as an axis `shown|hidden`: rename it); Word
 hidden text. Make one axis per dimension, one variant per edition really published, and `variables` for names, prices,
 versions and URLs (`$by` when they change with an axis). Then `postext check --all-variants`.
 

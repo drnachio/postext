@@ -535,7 +535,7 @@ Dentro del repositorio de Postext dispones de tres atajos útiles: `pnpm --filte
 
 ## Ediciones en braille (`postext/braille`)
 
-Desde postext 1.140, `renderToBrf` escribe en braille el texto y las fórmulas de un libro: lee los capítulos de su Markdown, los compone en páginas braille de un número fijo de celdas y líneas, y devuelve un archivo BRF (braille ASCII norteamericano, el formato que leen las impresoras braille y las anotadoras) junto con las páginas en celdas braille Unicode. `brailleToPef` escribe las mismas páginas en PEF, el XML para braille del Consorcio DAISY.
+Desde postext 1.133, `renderToBrf` escribe en braille el texto y las fórmulas de un libro: lee los capítulos de su Markdown, los compone en páginas braille de un número fijo de celdas y líneas, y devuelve un archivo BRF (braille ASCII norteamericano, el formato que leen las impresoras braille y las anotadoras) junto con las páginas en celdas braille Unicode. `brailleToPef` escribe las mismas páginas en PEF, el XML para braille del Consorcio DAISY.
 
 ```ts
 import { renderToBrf, brailleToPef } from "postext/braille";

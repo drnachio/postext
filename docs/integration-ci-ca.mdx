@@ -64,7 +64,7 @@ El primer pas maqueta el llibre i executa [`postext check`](/ca/docs/command-lin
     <tr><th>Entrada</th><th>Valor per defecte</th><th>Què fa</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>La versió de postext que s'executa (<code>1.139.0</code>). Amb <code>latest</code> s'executa la versió amb què s'anomena l'acció (<code>@v1.139.0</code>, o la que assenyala <code>@v1</code>); en una branca o un commit, la més recent.</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>La versió de postext que s'executa (<code>1.133.0</code>). Amb <code>latest</code> s'executa la versió amb què s'anomena l'acció (<code>@v1.133.0</code>, o la que assenyala <code>@v1</code>); en una branca o un commit, la més recent.</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>Una carpeta, un fitxer <code>.postext</code> o fitxers Markdown.</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>, <code>build</code>, <code>pdf</code>, <code>html</code>, <code>epub</code>, <code>images</code>, <code>docx</code> o <code>idml</code>.</td></tr>
     <tr><td><code>args</code></td><td></td><td>Més arguments: <code>--pdf out/book.pdf</code>, <code>--strict</code>, <code>--pdfa 2u</code>…</td></tr>
@@ -84,10 +84,10 @@ L'executable prové de la GitHub Release d'aquella versió i es comprova amb el 
 
 ### `@v1` o una versió fixada
 
-`drnachio/postext@v1` és una etiqueta que es mou: cada versió la porta, juntament amb `v1.139`, al seu commit, de manera que un workflow que l'anomena executa la versió 1.x més recent sense tocar-lo. Un workflow fixat anomena una versió, i l'acció executa l'executable d'aquella versió.
+`drnachio/postext@v1` és una etiqueta que es mou: cada versió la porta, juntament amb `v1.133`, al seu commit, de manera que un workflow que l'anomena executa la versió 1.x més recent sense tocar-lo. Un workflow fixat anomena una versió, i l'acció executa l'executable d'aquella versió.
 
 ```yaml
-- uses: drnachio/postext@v1.139.0   # postext 1.139.0, fins que canviï la versió fixada
+- uses: drnachio/postext@v1.133.0   # postext 1.133.0, fins que canviï la versió fixada
 - uses: drnachio/postext@v1          # la versió 1.x més recent
 ```
 
@@ -102,7 +102,7 @@ updates:
     schedule: { interval: weekly }
 ```
 
-`@v1` convé a un llibre que ha de seguir el motor; la versió fixada, a un llibre les pàgines del qual no s'han de moure sense avís. L'acció apareix a GitHub Marketplace com a Postext. Les etiquetes mòbils van arribar amb postext 1.139.
+`@v1` convé a un llibre que ha de seguir el motor; la versió fixada, a un llibre les pàgines del qual no s'han de moure sense avís. L'acció apareix a GitHub Marketplace com a Postext. Les etiquetes mòbils van arribar amb postext 1.133.
 
 Una pull request que arriba d'un fork s'executa amb un token de només lectura: les anotacions i els artefactes continuen funcionant, el comentari no, i el pas que el publica no fa fallar la feina.
 
@@ -136,7 +136,7 @@ postext check book/ --report-format junit --report-file postext.xml    # visors 
 - `gitlab` escriu un informe de Code Quality per al giny de la merge request.
 - `junit` escriu JUnit XML, un cas de prova fallit per cada avís o error.
 
-Una mateixa execució pot donar diversos formats, cadascun al seu fitxer, aparellats per ordre: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.140).
+Una mateixa execució pot donar diversos formats, cadascun al seu fitxer, aparellats per ordre: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 `--report-file FILE` escriu l'informe en un fitxer i deixa la sortida estàndard per a `--json`. Les troballes anomenen els fitxers d'una carpeta pel camí amb què es va passar el llibre (`book/02.md`), així que una execució des de l'arrel del repositori apunta als fitxers correctes; `--path-prefix DIR` posa una carpeta davant de cadascun, per a un fitxer `.postext` els capítols del qual tenen noms interns del paquet. El `kind` de cada avís es manté estable entre versions i serveix com a codi.
 
@@ -234,9 +234,9 @@ El repositori inclou una plantilla per a GitLab: una revisió a cada pipeline i,
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.133.0/ci/gitlab/postext.gitlab-ci.yml
 variables:
-  POSTEXT_VERSION: 1.140.0
+  POSTEXT_VERSION: 1.133.0
   POSTEXT_BOOK: book/
 ```
 
@@ -275,7 +275,7 @@ La imatge de contenidor és l'opció més ràpida per a la revisió i les compil
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.140.0-fonts
+  name: ghcr.io/drnachio/postext:1.133.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
@@ -317,7 +317,7 @@ pipelines:
         script:
           - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
           - &install |
-            URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+            URL=https://github.com/drnachio/postext/releases/download/v1.133.0
             mkdir -p "$BIN"
             if [ ! -x "$BIN/postext" ]; then
               curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -359,9 +359,9 @@ jobs:
   - job: book
     steps:
       - task: Cache@2
-        inputs: { key: 'postext | "1.140.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+        inputs: { key: 'postext | "1.133.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
       - bash: |
-          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.133.0
           mkdir -p "$BIN"
           if [ ! -x "$BIN/postext" ]; then
             curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -404,19 +404,19 @@ jobs:
 
 ## Altres runners
 
-- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.140.0-fonts }]`; `store_test_results` llegeix el fitxer JUnit.
+- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.133.0-fonts }]`; `store_test_results` llegeix el fitxer JUnit.
 - **Forgejo i Gitea Actions**: el flux de GitHub de més amunt funciona tal com és allà on el runner pot baixar `drnachio/postext` de GitHub.
-- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.140.0-fonts'; args '--entrypoint=' } }`, i el pas `junit` per a l'informe.
+- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.133.0-fonts'; args '--entrypoint=' } }`, i el pas `junit` per a l'informe.
 - **Un Makefile o un script de shell**: l'executable de la release, amb la suma de verificació comprovada, i després les mateixes ordres:
 
 ```bash
-V=1.140.0
+V=1.133.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
 ```
 
-Les notes a les merge requests, els comentaris de Bitbucket i Azure, diversos informes en una mateixa execució i la plantilla de GitLab van arribar amb postext 1.140.
+Les notes a les merge requests, els comentaris de Bitbucket i Azure, diversos informes en una mateixa execució i la plantilla de GitLab van arribar amb postext 1.133.
 
 ## Compilacions reproduïbles
 

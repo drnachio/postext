@@ -64,7 +64,7 @@ jobs:
     <tr><th>输入</th><th>默认值</th><th>作用</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>要运行的 postext 版本（<code>1.139.0</code>）。<code>latest</code> 运行引用该 action 时所指的版本（<code>@v1.139.0</code>，或 <code>@v1</code> 指向的版本）；按分支或提交引用时，运行最新版本。</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>要运行的 postext 版本（<code>1.133.0</code>）。<code>latest</code> 运行引用该 action 时所指的版本（<code>@v1.133.0</code>，或 <code>@v1</code> 指向的版本）；按分支或提交引用时，运行最新版本。</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>一个文件夹、一个 <code>.postext</code> 文件或若干 Markdown 文件。</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>、<code>build</code>、<code>pdf</code>、<code>html</code>、<code>epub</code>、<code>images</code>、<code>docx</code> 或 <code>idml</code>。</td></tr>
     <tr><td><code>args</code></td><td></td><td>其他参数：<code>--pdf out/book.pdf</code>、<code>--strict</code>、<code>--pdfa 2u</code>……</td></tr>
@@ -84,10 +84,10 @@ jobs:
 
 ### `@v1` 还是固定版本
 
-`drnachio/postext@v1` 是一个会移动的标签：每次发布都会把它连同旁边的 `v1.139` 移到该版本的提交上，因此引用它的 workflow 无需修改就会运行最新的 1.x 版本。固定版本的 workflow 引用某一个版本，action 运行的就是那个版本的可执行文件。
+`drnachio/postext@v1` 是一个会移动的标签：每次发布都会把它连同旁边的 `v1.133` 移到该版本的提交上，因此引用它的 workflow 无需修改就会运行最新的 1.x 版本。固定版本的 workflow 引用某一个版本，action 运行的就是那个版本的可执行文件。
 
 ```yaml
-- uses: drnachio/postext@v1.139.0   # postext 1.139.0，直到更改固定版本
+- uses: drnachio/postext@v1.133.0   # postext 1.133.0，直到更改固定版本
 - uses: drnachio/postext@v1          # 最新的 1.x 版本
 ```
 
@@ -102,7 +102,7 @@ updates:
     schedule: { interval: weekly }
 ```
 
-需要跟随引擎的书适合用 `@v1`；页面不能在未经通知的情况下变动的书适合固定版本。该 action 在 GitHub Marketplace 上的名称是 Postext。移动标签自 postext 1.139 起提供。
+需要跟随引擎的书适合用 `@v1`；页面不能在未经通知的情况下变动的书适合固定版本。该 action 在 GitHub Marketplace 上的名称是 Postext。移动标签自 postext 1.133 起提供。
 
 来自分叉仓库的 Pull Request 以只读令牌运行：标注和工件照常工作，评论则无法发表，而负责发表评论的那一步不会让任务失败。
 
@@ -136,7 +136,7 @@ postext check book/ --report-format junit --report-file postext.xml    # 测试�
 - `gitlab` 写出供合并请求组件显示的 Code Quality 报告。
 - `junit` 写出 JUnit XML，每条警告或错误对应一个失败的测试用例。
 
-一次运行可以生成多种格式，各自写入一个文件，按顺序一一对应：`--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml`（postext 1.140）。
+一次运行可以生成多种格式，各自写入一个文件，按顺序一一对应：`--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml`（postext 1.133）。
 
 `--report-file FILE` 把报告写入文件，把标准输出留给 `--json`。问题中的文件名沿用传给命令的图书路径（`book/02.md`），因此从仓库根目录运行时能指向正确的文件；`--path-prefix DIR` 在每个文件名前加上一个文件夹，适用于章节以文件包内部名称命名的 `.postext` 文件。每条警告的 `kind` 在各版本间保持稳定，可作为它的代码。
 
@@ -234,9 +234,9 @@ jobs:
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.133.0/ci/gitlab/postext.gitlab-ci.yml
 variables:
-  POSTEXT_VERSION: 1.140.0
+  POSTEXT_VERSION: 1.133.0
   POSTEXT_BOOK: book/
 ```
 
@@ -275,7 +275,7 @@ postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.140.0-fonts
+  name: ghcr.io/drnachio/postext:1.133.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
@@ -317,7 +317,7 @@ pipelines:
         script:
           - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
           - &install |
-            URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+            URL=https://github.com/drnachio/postext/releases/download/v1.133.0
             mkdir -p "$BIN"
             if [ ! -x "$BIN/postext" ]; then
               curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -359,9 +359,9 @@ jobs:
   - job: book
     steps:
       - task: Cache@2
-        inputs: { key: 'postext | "1.140.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+        inputs: { key: 'postext | "1.133.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
       - bash: |
-          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.133.0
           mkdir -p "$BIN"
           if [ ! -x "$BIN/postext" ]; then
             curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -404,19 +404,19 @@ jobs:
 
 ## 其他运行器
 
-- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.140.0-fonts }]`；`store_test_results` 读取 JUnit 文件。
+- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.133.0-fonts }]`；`store_test_results` 读取 JUnit 文件。
 - **Forgejo 与 Gitea Actions**：只要运行器能从 GitHub 获取 `drnachio/postext`，上面的 GitHub 工作流即可原样运行。
-- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.140.0-fonts'; args '--entrypoint=' } }`，并用 `junit` 步骤处理报告。
+- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.133.0-fonts'; args '--entrypoint=' } }`，并用 `junit` 步骤处理报告。
 - **Makefile 或 shell 脚本**：从 Release 获取可执行文件并核验校验和，然后运行同样的命令：
 
 ```bash
-V=1.140.0
+V=1.133.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
 ```
 
-合并请求评论、Bitbucket 与 Azure 评论、一次运行生成多份报告以及 GitLab 模板，自 postext 1.140 起提供。
+合并请求评论、Bitbucket 与 Azure 评论、一次运行生成多份报告以及 GitLab 模板，自 postext 1.133 起提供。
 
 ## 可重现构建
 

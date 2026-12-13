@@ -779,17 +779,17 @@ request.
    The action runs the release it is named by. Keep the pin for a port
    (Dependabot's `github-actions` updates raise it, and the pull request
    shows the pages a new engine moves); `@v1` follows every 1.x release
-   with no edit, for a book that should take the newest engine (1.139+).
+   with no edit, for a book that should take the newest engine (1.133+).
    The check step annotates findings on the Markdown lines and, on a pull
    request, posts the pages that changed (`postext diff` against the base).
    GitLab and other runners use `ghcr.io/drnachio/postext:<version>-fonts`
    with `--report-format gitlab,junit --report-file a.json,b.xml` (several
-   reports in one run, 1.140+). On GitLab the template
+   reports in one run, 1.133+). On GitLab the template
    `ci/gitlab/postext.gitlab-ci.yml` (`include: remote:` at a release tag)
    adds the check and, on merge requests, a note with the changed pages;
    it needs a project access token in `POSTEXT_GITLAB_TOKEN` (CI_JOB_TOKEN
    cannot write notes). Bitbucket and Azure: `postext diff … --comment
-   bitbucket|azure` posts the summary on the pull request (1.140+).
+   bitbucket|azure` posts the summary on the pull request (1.133+).
 3. Fonts: commit the book's licensed files under `fonts/` (pass `fonts:
    fonts/`) only when their licence allows it; open families come from the
    font cache (`postext fonts book/` fills it ahead of a build).

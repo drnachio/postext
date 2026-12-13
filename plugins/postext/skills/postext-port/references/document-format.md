@@ -1128,7 +1128,7 @@ Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us}. :var{product
   the one it opens with; `?version=NAME` in the address, the choice kept in `localStorage`, the reading place kept
   on switching; fonts and pictures written once). From code, `renderHtmlBookVersions`; in the Sandbox, a book's ⋯ ›
   Download as HTML with every version. Labels come from `axes.*.labels`.
-- InDesign (postext ≥ 1.135): `postext idml book` writes every version as conditional text (a condition per axis
+- InDesign (postext ≥ 1.132): `postext idml book` writes every version as conditional text (a condition per axis
   value in its axis colour, a compound test as one condition named by it, a condition set per variant, the active
   one on) and `variables` as custom text variables (`$by` ones as the active text, warned). `--conditions active`
   (`--idml-conditions` under `build`) writes the active version only. `import-idml` reads them back (`--conditions

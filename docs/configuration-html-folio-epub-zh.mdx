@@ -518,7 +518,7 @@ const bytes = await renderToEpub(docs, {
 
 ## 盲文版（`postext/braille`）
 
-自 postext 1.140 起，`renderToBrf` 把一本书的正文和公式写成盲文：从各章的 Markdown 读取内容，排在每行方数、每页行数固定的盲文页面上，返回一个 BRF 文件（北美盲文 ASCII，盲文打印机和盲文笔记本读取的格式），同时给出以 Unicode 盲文方表示的各页。`brailleToPef` 把同样的页面写成 PEF，即 DAISY 联盟的盲文 XML 格式。
+自 postext 1.133 起，`renderToBrf` 把一本书的正文和公式写成盲文：从各章的 Markdown 读取内容，排在每行方数、每页行数固定的盲文页面上，返回一个 BRF 文件（北美盲文 ASCII，盲文打印机和盲文笔记本读取的格式），同时给出以 Unicode 盲文方表示的各页。`brailleToPef` 把同样的页面写成 PEF，即 DAISY 联盟的盲文 XML 格式。
 
 ```ts
 import { renderToBrf, brailleToPef } from "postext/braille";

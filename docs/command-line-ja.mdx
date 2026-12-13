@@ -295,7 +295,7 @@ postext idml book/ -o out/book.idml --lines reflow --fonts
 
 InDesign側で完全には再現できない要素（縦組みの圏点や表の角丸枠など）は、`idml.*`警告として報告されます。処理は`postext-idml`パッケージが担います（詳しくは[プログラムからの利用 › InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)を参照）。`build`コマンドからは、`--idml FILE`に加えて`--idml-images`、`--idml-lines`、`--idml-spreads`、`--idml-text`、`--idml-fonts`を併用できます。
 
-版のある本（`conditions.axes`）は、すべての版のテキストを InDesign の条件テキストとしてパッケージに入れます。軸の値ごとに条件、バリアントごとに条件セットを作り、アクティブな条件セットをオンにし、本の変数はカスタムテキスト変数になります。`--conditions active` は PDF が印刷するとおり、アクティブな版だけを書き出します。`build` では `--idml-conditions` を使います（`all` のときは、パッケージのために本をもう一度組みます）。postext 1.135 から。[条件と変数 › InDesign での版](/ja/docs/document-format-conditions#indesign-での版)を参照してください。
+版のある本（`conditions.axes`）は、すべての版のテキストを InDesign の条件テキストとしてパッケージに入れます。軸の値ごとに条件、バリアントごとに条件セットを作り、アクティブな条件セットをオンにし、本の変数はカスタムテキスト変数になります。`--conditions active` は PDF が印刷するとおり、アクティブな版だけを書き出します。`build` では `--idml-conditions` を使います（`all` のときは、パッケージのために本をもう一度組みます）。postext 1.132 から。[条件と変数 › InDesign での版](/ja/docs/document-format-conditions#indesign-での版)を参照してください。
 
 ### jats
 
@@ -351,7 +351,7 @@ postext import-idml package.zip --document Book/Book.idml -o book/
 - **zipパッケージの扱い**：`.zip`パッケージを渡すと、内部のIDMLファイルに加えて`Links/`内の画像と`Document fonts/`内のフォントもまとめて取り込みます。zip内に複数のIDML文書が含まれる場合は、`--document`でアーカイブ内のパス（例：`--document Book/Book.idml`）を指定します（省略すると含まれる文書の一覧が表示されます）。`.indd`しか入っていないパッケージは拒否され、IDMLを含める手順が案内されます。
 - **リンク画像とフォント**：リンク画像はまず`--links`、次にパッケージ内、最後にIDMLと同じフォルダーおよびその`Links/`から探され、見つからないファイルは一覧表示されます。文書が参照するフォントファミリーも一覧に出ますが、単体の`.idml`にはフォントファイルが含まれないため、組版時には`--font-dir`で渡してください。パッケージの場合は、`--font-dir`のフォントがパッケージ内のフォントより優先されます。どちらの場所にあっても、フォントコレクション（`.ttc`、`.otc`）は単一のウェイト・スタイルに分割され、実際に使われている書体だけが本に含まれます（postext 1.83以降）。
 
-もともとPostextから書き出した本であれば、行の区切りまで元のまま戻ります。InDesignで作成された文書の読み込みはベストエフォートで行われ、再現度の判定（`faithful`、`approximate`、`lossy`のいずれか）、要素数、失われた項目や近似された項目が出力されます。`--report`で注記と各段落スタイルのマッピング詳細が加わり、`--json`ではそれらすべてが構造化データとして出力されます。追加オプションとして、`--hidden`（非表示レイヤー・オブジェクト）、`--pasteboard`（ペーストボード上の項目）、`--non-printing`（印刷しないオブジェクト）、`--conditions all`（すべての条件テキスト）、`--changes reject`（変更履歴を却下として読む）、`--no-masters`（マスターページ項目を除外）、`--name`（書名）、`--locale`（言語）が利用できます。処理には`postext-idml`パッケージの`idmlToPostext`が使われます（[プログラムからの利用 › InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)を参照）。なお、`import-idml`は文書を機械的に写し取る仕組みです。継続して使う書籍を版面ルールから読み解いてきれいに移植したい場合は、代わりにエージェントスキルをご利用ください（[InDesign：読み込み、書き出し、移植](/ja/docs/indesign)を参照）。postext 1.135 から、`--conditions` の既定値は `when` です。条件テキストは `:when` と `:::when` として、条件は軸として、条件セットはバリアントとして戻ります。`--conditions visible` はオンのテキストだけを残します。
+もともとPostextから書き出した本であれば、行の区切りまで元のまま戻ります。InDesignで作成された文書の読み込みはベストエフォートで行われ、再現度の判定（`faithful`、`approximate`、`lossy`のいずれか）、要素数、失われた項目や近似された項目が出力されます。`--report`で注記と各段落スタイルのマッピング詳細が加わり、`--json`ではそれらすべてが構造化データとして出力されます。追加オプションとして、`--hidden`（非表示レイヤー・オブジェクト）、`--pasteboard`（ペーストボード上の項目）、`--non-printing`（印刷しないオブジェクト）、`--conditions all`（すべての条件テキスト）、`--changes reject`（変更履歴を却下として読む）、`--no-masters`（マスターページ項目を除外）、`--name`（書名）、`--locale`（言語）が利用できます。処理には`postext-idml`パッケージの`idmlToPostext`が使われます（[プログラムからの利用 › InDesignパッケージ](/ja/docs/configuration-programmatic-usage#indesignパッケージpostext-idml)を参照）。なお、`import-idml`は文書を機械的に写し取る仕組みです。継続して使う書籍を版面ルールから読み解いてきれいに移植したい場合は、代わりにエージェントスキルをご利用ください（[InDesign：読み込み、書き出し、移植](/ja/docs/indesign)を参照）。postext 1.132 から、`--conditions` の既定値は `when` です。条件テキストは `:when` と `:::when` として、条件は軸として、条件セットはバリアントとして戻ります。`--conditions visible` はオンのテキストだけを残します。
 
 ### design
 
@@ -422,7 +422,7 @@ postext fonts "EB Garamond" "Source Sans 3"
 postext fonts book/ --cache-dir .postext-cache
 ```
 
-`diff`は本の2つのビルド（2つのフォルダー、2つの`.postext`ファイル、2つのチェックアウト）を組版し、どのページが変更・移動（同じ行が別の位置に組まれた）・追加・削除されたかを、章ごとにページ単位で報告します。`--images`は変わった各ページを72 dpiで、変更前、変更後、変わった箇所を赤で示した変更後として描き、`--summary`はプルリクエストのコメントに表示するMarkdownの表を書き出し、`--fail-on-change`はどれかのページが変わると終了コード`3`で終了します。`--comment gitlab|bitbucket|azure`は、その表をCIジョブの対象であるマージリクエストやプルリクエストに投稿し、以降の実行では同じコメントを編集します（postext 1.140）。[継続的インテグレーション › プルリクエストでのページの変化](/ja/docs/integration-ci#プルリクエストでのページの変化)を参照してください。
+`diff`は本の2つのビルド（2つのフォルダー、2つの`.postext`ファイル、2つのチェックアウト）を組版し、どのページが変更・移動（同じ行が別の位置に組まれた）・追加・削除されたかを、章ごとにページ単位で報告します。`--images`は変わった各ページを72 dpiで、変更前、変更後、変わった箇所を赤で示した変更後として描き、`--summary`はプルリクエストのコメントに表示するMarkdownの表を書き出し、`--fail-on-change`はどれかのページが変わると終了コード`3`で終了します。`--comment gitlab|bitbucket|azure`は、その表をCIジョブの対象であるマージリクエストやプルリクエストに投稿し、以降の実行では同じコメントを編集します（postext 1.133）。[継続的インテグレーション › プルリクエストでのページの変化](/ja/docs/integration-ci#プルリクエストでのページの変化)を参照してください。
 
 `fonts`はビルドの前にフォントファミリーをフォントキャッシュに取り込みます。各ファミリーが提供するすべてのウェイトとスタイル（または`--weights`で指定したもの）、本を渡した場合はその本が必要とするフェイスを取得します。こうして満たしたCIのキャッシュやコンテナーイメージでは、`--offline`でビルドできます。
 

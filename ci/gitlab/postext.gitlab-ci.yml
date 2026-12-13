@@ -3,9 +3,9 @@
 # (edited in place on each push), with the images kept as job artifacts.
 #
 #   include:
-#     - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+#     - remote: https://raw.githubusercontent.com/drnachio/postext/v1.133.0/ci/gitlab/postext.gitlab-ci.yml
 #   variables:
-#     POSTEXT_VERSION: 1.140.0
+#     POSTEXT_VERSION: 1.133.0
 #     POSTEXT_BOOK: book/
 #
 # The note needs a project or group access token (role Reporter or above,
@@ -20,7 +20,7 @@
 # Documented at https://postext.dev/en/docs/integration-ci
 
 variables:
-  # A release (1.140.0), or latest.
+  # A release (1.133.0), or latest.
   POSTEXT_VERSION: latest
   # The book: a folder or a .postext file.
   POSTEXT_BOOK: book/

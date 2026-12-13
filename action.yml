@@ -23,7 +23,7 @@ branding:
 
 inputs:
   version:
-    description: The postext version (1.139.0); latest, the release the action is named by (@v1.139.0, @v1), else the newest
+    description: The postext version (1.133.0); latest, the release the action is named by (@v1.133.0, @v1), else the newest
     default: latest
   book:
     description: The book (a folder, a .postext file or Markdown files, space separated)
@@ -94,8 +94,8 @@ runs:
         ACTION_REF: ${{ github.action_ref }}
       run: |
         # Left at latest, the release the action itself was named by (#1999):
-        # @v1.139.0 runs 1.139.0 (Dependabot raises the one line), and the
-        # moving @v1 / @v1.139 run the release whose commit they point at.
+        # @v1.133.0 runs 1.133.0 (Dependabot raises the one line), and the
+        # moving @v1 / @v1.133 run the release whose commit they point at.
         # The ref is the last folder of the action's path when the runner
         # leaves github.action_ref empty in a composite action.
         REF=${ACTION_REF:-$(basename "${GITHUB_ACTION_PATH:-.}")}

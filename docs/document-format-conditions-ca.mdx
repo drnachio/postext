@@ -232,7 +232,7 @@ Al Sandbox, el selector de versió i els ajustos Condicions tenen un interruptor
 
 ## Les versions a InDesign
 
-`postext idml` escriu totes les versions del llibre al paquet com a text condicional d'InDesign (des de postext 1.135):
+`postext idml` escriu totes les versions del llibre al paquet com a text condicional d'InDesign (des de postext 1.132):
 
 - cada valor de cada eix és una condició amb el nom de l'eix i del valor, amb les seves etiquetes (`Audience: Teacher's edition`), i el seu indicador en el color de l'eix; una prova sobre diversos eixos, o amb un `not`, és una sola condició amb la prova per nom (`audience=teacher and region=us`);
 - el text que una condició conserva la porta: una frase `:when[…]` en els seus propis caràcters; un bloc, la secció d'un encapçalament o un element d'una línia, en tots els seus paràgrafs;
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` llegeix un paquet de la mateixa manera: les condicions com a eixos, els conjunts de condicions com a variants, el conjunt encès com a `active` i les variables de text personalitzat com a variables. El text subjecte a una condició torna com a `:when[…]{…}`, i un paràgraf amb tot el text sota una mateixa condició, com un bloc `:::when`. Una condició creada a mà a InDesign és un eix propi amb els valors `shown` i `hidden`. `--conditions visible` conserva només el text encès, com feia l'importador abans de la 1.135.
+`postext import-idml` llegeix un paquet de la mateixa manera: les condicions com a eixos, els conjunts de condicions com a variants, el conjunt encès com a `active` i les variables de text personalitzat com a variables. El text subjecte a una condició torna com a `:when[…]{…}`, i un paràgraf amb tot el text sota una mateixa condició, com un bloc `:::when`. Una condició creada a mà a InDesign és un eix propi amb els valors `shown` i `hidden`. `--conditions visible` conserva només el text encès, com feia l'importador abans de la 1.132.

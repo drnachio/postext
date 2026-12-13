@@ -165,7 +165,7 @@ Conversion at `page.dpi` (default 300):
 | `composedViewerLeaf` | `{ width, height, margins? }` | — | host only (≥ 1.47): the Sandbox's HTML viewer lays composed pages on this print leaf, as `comics.viewerLeaf` does comic pages; **do not write in preset.json config** |
 | `pdfGeneration` | PdfGenerationConfig | §21 | outlines, tagging, colour space; PDF/A + PDF/UA conformance and attachments (≥ 1.124) |
 | `epubGeneration` | EpubGenerationConfig | §21 | EPUB only (≥ 1.115): pictures made lighter (`images`), weight report and KDP delivery fee (`delivery`); layout ignores it |
-| `braille` | BrailleConfig | §21 | braille edition only (≥ 1.140): `code`, `grade`, `cellsPerLine`, `linesPerPage`, `mathCode` for `renderToBrf` (BRF/PEF); layout ignores it |
+| `braille` | BrailleConfig | §21 | braille edition only (≥ 1.133): `code`, `grade`, `cellsPerLine`, `linesPerPage`, `mathCode` for `renderToBrf` (BRF/PEF); layout ignores it |
 | `print` | PrintConfig | §21 | PDF/X standard, ICC output profile, black (K-only, overprint, rich black), preflight (≥ 1.22); ink finishes and the die line (≥ 1.84) |
 | `dieCuts` | DieCutsConfig | — | §19i die-cuts (≥ 1.84): die `shapes`, `pages` that take them, rounded `corners`, a shaped `outline` |
 | `contrast` | ContrastConfig | §21 | contrast check of text on its ground (≥ 1.28): `level` AA/AAA, `mode` auto/screen/print/both, `reversedText` sizes, `allow` accepted pairs (>= 1.52); layout ignores it |
@@ -1948,8 +1948,8 @@ indentAfterDisplay = true, keepWithLeadIn = false, snapToGrid = true, snapTopToG
   aria-label); `'speech'` reads it aloud in the book's language (en es ca fr de it da nb nn sv af hi ko;
   `speech { style: 'clearspeak' | 'mathspeak', locale }`). Warnings `math`: `macroUnknown` (a command
   printed in red: add it to `macros`), `mathmlUnsupported`, `speechUnavailable`, `speechFallback`
-  (postext ≥ 1.139: the speech engine could not start, its rules did not load; formulas keep their TeX,
-  `mathSpeechError()` says why). Speech also works in a web worker (≥ 1.139: an XML DOM is lent to the
+  (postext ≥ 1.133: the speech engine could not start, its rules did not load; formulas keep their TeX,
+  `mathSpeechError()` says why). Speech also works in a web worker (≥ 1.133: an XML DOM is lent to the
   engine), so a PDF/EPUB written in a worker is named by speech; `globalThis.SREfeature = { json: url }`
   serves the rules from your own site instead of esm.sh.
 
@@ -2219,7 +2219,7 @@ CJK keeps Knuth–Plass. The guide is docs/chinese-layout-en.mdx (postext.dev/en
 
 | key | default (mainland / Taiwan / Hong Kong / Japan) | notes |
 |---|---|---|
-| `region` | `'auto'` | `'mainland'` \| `'taiwan'` \| `'hongkong'` \| `'japan'` (≥ 1.16) ; Korean has no region: in a `ko` document (≥ 1.139) the `'auto'` values below resolve to `basic` / `fullwidth` / no compression / no trimming / `keep-all` |
+| `region` | `'auto'` | `'mainland'` \| `'taiwan'` \| `'hongkong'` \| `'japan'` (≥ 1.16) ; Korean has no region: in a `ko` document (≥ 1.133) the `'auto'` values below resolve to `basic` / `fullwidth` / no compression / no trimming / `keep-all` |
 | `lineBreak` | `gb` / `basic` / `basic` / `ja-very-strict` | `'none'` (break anywhere) \| `'basic'` (no 、，。？！ 」）》 at a line start, no 「（《 at an end) \| `'gb'` (+ solidus) \| `'strict'` (+ —— …… at a start). Japanese levels (≥ 1.16, JLReq App. C): `'ja-very-strict'` (JIS X 4051: closing marks, 、。，．, ‐ – ゠ 〜 ～, ？！‼, ・：；, ゝゞヽヾ〻 々, ー, small kana, ％ ℃ never open a line; ―― …… may, unsplit) \| `'ja-strict'` (small kana, ー, 々 may open a line) \| `'ja-loose'` (newspapers: only closing marks and 、。 kept off) |
 | `punctuationWidth` | `kaiming` / `fullwidth` / `fullwidth` / `fullwidth` | `'kaiming'`: 。？！ 1 em inside the line, every other mark ½, all ½ at a line end; `'fullwidth'` (in Japan with JLReq's pair table, ・：； ¼ em a side, a closing mark's ½ kept at a line end and given up first, 。's ½ never reduced inside a line); `'lineEndHalf'`; `'halfwidth'` |
 | `compressAdjacent` | on / off / on / on | two marks that meet (`。」` `》（`) take 1.5 em; a centred TW/HK `。，` before a closing bracket keeps its em |
@@ -2227,7 +2227,7 @@ CJK keeps Knuth–Plass. The guide is docs/chinese-layout-en.mdx (postext.dev/en
 | `hangingPunctuation` | `'auto'`: none / none / none / allow | `'none'` \| `'allow'` \| `'force'`: one 、，。． (mainland also ；：？！) past the line end; `'allow'` never in horizontal TW/HK, `'force'` there too. Japan hangs 、，。． only, in both directions, only when the mark would otherwise open the next line (ぶら下げ) |
 | `spaceAfterQuestion` | `'auto'`: off / off / off / on | ≥ 1.16; one em after ？！ inside a paragraph unless a closing bracket or another mark follows; a typed U+3000 there becomes that space; none at a line end |
 | `paragraphStartBracket` | `'auto'`: as any line start (Chinese) / `half` (Japan) | ≥ 1.16; a paragraph whose first-line indent meets an opening bracket: `'indent'` (JLReq ①, indent then 「), `'half'` (③, the bracket fills the indent cell, text at 1 em: Japanese novels), `'flush'` (天付き) |
-| `wordBreak` | `'auto'` (≥ 1.139: `keep-all` in a `ko` document, else `normal`) | ≥ 1.16; `'keep-all'`: lines break only at spaces (U+0020, U+3000) and next to punctuation the level allows, never between two letters (kana, kanji, hangul, Latin): kana written with a space between phrases (分かち書き: picture books, primers) and Korean; a phrase longer than the line breaks inside. Replaces word joiners (U+2060) between kana. A paragraph style may set its own `wordBreak`, and the notes theirs (`footnotes.wordBreak`). ≥ 1.28: the rule also holds in a Latin paragraph that quotes CJK characters (up to 1.27 only paragraphs of CJK text obeyed it, and a quotation needed U+2060 between its characters) |
+| `wordBreak` | `'auto'` (≥ 1.133: `keep-all` in a `ko` document, else `normal`) | ≥ 1.16; `'keep-all'`: lines break only at spaces (U+0020, U+3000) and next to punctuation the level allows, never between two letters (kana, kanji, hangul, Latin): kana written with a space between phrases (分かち書き: picture books, primers) and Korean; a phrase longer than the line breaks inside. Replaces word joiners (U+2060) between kana. A paragraph style may set its own `wordBreak`, and the notes theirs (`footnotes.wordBreak`). ≥ 1.28: the rule also holds in a Latin paragraph that quotes CJK characters (up to 1.27 only paragraphs of CJK text obeyed it, and a quotation needed U+2060 between its characters) |
 | `titleMinChars` | `2` | ≥ 1.25; a line breaks inside a 《…》/〈…〉 title (typed or added by `bookTitleMark`, also 『』 round a Japanese `:book[…]`) or a wavy/bare `:book[…]` only with this many title characters on either side: no `《說` / `文》` split, titles of ≤ 3 characters stay whole; gives way when the line has no other break. `1` = break anywhere the level allows (pre-1.25). Do not cut or reword a source to dodge a title break |
 | `circledNumbers` | `'cjk'` | ≥ 1.25; ①–⑳, ⑴, ⒈, ⓐ, ❶, ➀ (U+2460–24FF, U+2776–2793) are CJK characters: one cell, no Han–Latin space, never at a line end (every level but `none` / `ja-loose`), so `**①**天也` needs no word joiner. `'western'` = pre-1.25 (Latin letters, ¼ em each side, may end a line). Vertical: upright either way |
 | `composeDesignText` | `true` | ≥ 1.25; design text (openers, heading designs, running heads, page designs, part pages) whose row has more CJK letters than word spaces takes the body's `lineBreak`, mark widths, `latinSpacing`, hanging and title rule (ragged; ruby/warichu/dots print plain). A note may be one sentence with `，；、`: no `\n` per clause to dodge full-width marks. `false` = pre-1.25 (wrapped at spaces, marks at the font's width) |
@@ -3250,7 +3250,7 @@ royalty, royaltyWithoutFee}]}, overLimit }`; `epubWeightReport(bytes, delivery?)
 photographs, turn `optimize` on (2048 px, 82 suit a phone or tablet; keep 2560+ for full-page art) and
 `convertWebp` when the sources are WebP; read the report before delivering.
 
-`braille` (postext ≥ 1.140; layout ignores it, out of the Sandbox's layout key): the braille edition
+`braille` (postext ≥ 1.133; layout ignores it, out of the Sandbox's layout key): the braille edition
 `renderToBrf({ chapters, config, resources })` from `postext/braille` writes from the Markdown (no layout):
 BRF in North American Braille ASCII (CR LF, form feed per page) plus `pages` as Unicode cells;
 `brailleToPef(result)` gives PEF. CLI `postext brf book/ -o book.brf|.pef` (`--code --grade --cells --lines

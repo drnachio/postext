@@ -232,7 +232,7 @@ Dans le Sandbox, le sélecteur de version et les réglages Conditions ont un int
 
 ## Les versions dans InDesign
 
-`postext idml` écrit toutes les versions du livre dans le paquet sous forme de texte conditionnel InDesign (depuis postext 1.135) :
+`postext idml` écrit toutes les versions du livre dans le paquet sous forme de texte conditionnel InDesign (depuis postext 1.132) :
 
 - chaque valeur de chaque axe est une condition au nom de l'axe et de la valeur, avec leurs libellés (`Audience: Teacher's edition`), son indicateur dans la couleur de l'axe ; un test sur plusieurs axes, ou avec un `not`, devient une seule condition nommée d'après le test (`audience=teacher and region=us`) ;
 - le texte qu'une condition garde la porte : une expression `:when[…]` sur ses propres caractères, un bloc, la section d'un titre ou un élément d'une ligne sur tous ses paragraphes ;
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` relit un paquet de la même façon : les conditions comme axes, les jeux de conditions comme variantes, le jeu activé comme `active` et les variables de texte personnalisé comme variables. Le texte soumis à une condition revient sous forme de `:when[…]{…}`, un paragraphe dont tout le texte relève d'une même condition sous forme de bloc `:::when`. Une condition créée à la main dans InDesign devient un axe à part entière, avec les valeurs `shown` et `hidden`. `--conditions visible` ne garde que le texte activé, comme le faisait l'importateur avant la 1.135.
+`postext import-idml` relit un paquet de la même façon : les conditions comme axes, les jeux de conditions comme variantes, le jeu activé comme `active` et les variables de texte personnalisé comme variables. Le texte soumis à une condition revient sous forme de `:when[…]{…}`, un paragraphe dont tout le texte relève d'une même condition sous forme de bloc `:::when`. Une condition créée à la main dans InDesign devient un axe à part entière, avec les valeurs `shown` et `hidden`. `--conditions visible` ne garde que le texte activé, comme le faisait l'importateur avant la 1.132.

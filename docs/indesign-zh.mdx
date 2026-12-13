@@ -163,7 +163,7 @@ postext build book/ --pdf book.pdf --idml book.idml
 - **页面元素与色彩**：线条、标注框、矢量路径和图片均导出为 InDesign 原生页面元素；表格转为 InDesign 表格；行内公式、乐谱和色样转为锚定对象。作者定义的 CMYK 颜色导出为印刷色色板，表单域标记则转为 InDesign 原生表单域。
 - **特种油墨与模切线**：每种专色都会导出为独立的专色色板；由于 InDesign 没有专门记录油墨工艺的字段，工艺信息会保存在色板的脚本标签（`postext:finish`）中。油墨管理器会自动匹配对应分色的油墨类型：上光油设为透明，白墨、金属油墨和烫金设为不透明；白墨与上光油也会与 PDF 一样设为叠印。模切线绘在名为 <strong>Die line</strong> 的锁定图层上，路径以模切色板描边并设为叠印；若 `print.dieLine.output` 为 `none`，该图层会标记为不打印。重新导入这个包时，所有特种油墨与模切线都能精准复原（自 postext 1.87.0 起）。
 - **图片与字体**：加上 `--images link` 后，图片会写入包旁边的 `Links/` 文件夹而非内嵌，每个文件均保留原始扩展名（`.svg`、`.png`、`.jpg`、`.pdf` 等），解压后即可直接用对应软件打开。从 TIFF 或 Photoshop 文件引入的图片，导出时会还原为印刷用的原始文件，而非屏幕预览图。`--fonts` 会把字体写入 `Document fonts/` 目录供 InDesign 自动识别；未获再分发授权的字体家族不会写出。
-- <strong>条件文本与变量</strong>：有多个版本的书会把每个版本的文本导出为 InDesign 条件文本：每个轴值一个条件，使用该轴的颜色；每个变体一个条件集，活动的条件集处于打开状态；变量成为自定文本变量。`--conditions active` 只写活动版本。导入器会把它们读回为 `:when`、`:::when`、变体和变量（自 postext 1.135 起；参见[条件与变量 › InDesign 中的版本](/zh/docs/document-format-conditions#indesign-中的版本)）。
+- <strong>条件文本与变量</strong>：有多个版本的书会把每个版本的文本导出为 InDesign 条件文本：每个轴值一个条件，使用该轴的颜色；每个变体一个条件集，活动的条件集处于打开状态；变量成为自定文本变量。`--conditions active` 只写活动版本。导入器会把它们读回为 `:when`、`:::when`、变体和变量（自 postext 1.132 起；参见[条件与变量 › InDesign 中的版本](/zh/docs/document-format-conditions#indesign-中的版本)）。
 - **兼容性警告**：任何 InDesign 无法按 Postext 样式精确呈现的特性（例如表格圆角外框或竖排文字中的着重号），都会以 `idml.*` 警告的形式提示。
 
 请留意，导出并非“反向移植”：`.idml` 保存的是已经排好的固定页面，真正的版式规则依然留在 Postext 项目中。在 InDesign 里修改后再通过导入器拉回 Postext，得到的也只是页面副本。因此，调整字号、版心网格这类全局性设计改动，最好始终在 Postext 书中完成，然后再重新导出。

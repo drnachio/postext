@@ -518,7 +518,7 @@ Sandboxではこれらの設定が**書き出し › EPUB**に用意されてお
 
 ## 点字版（`postext/braille`）
 
-postext 1.140 から、`renderToBrf` は本の本文と数式を点字で書き出します。各章の Markdown を読み、1 行のマス数と 1 ページの行数が決まった点字ページに組み、BRF ファイル（北米点字 ASCII。点字プリンターや点字ノートテイカーが読む形式）と、Unicode の点字マスで表したページを返します。`brailleToPef` は同じページを、DAISY コンソーシアムの点字用 XML である PEF で書き出します。
+postext 1.133 から、`renderToBrf` は本の本文と数式を点字で書き出します。各章の Markdown を読み、1 行のマス数と 1 ページの行数が決まった点字ページに組み、BRF ファイル（北米点字 ASCII。点字プリンターや点字ノートテイカーが読む形式）と、Unicode の点字マスで表したページを返します。`brailleToPef` は同じページを、DAISY コンソーシアムの点字用 XML である PEF で書き出します。
 
 ```ts
 import { renderToBrf, brailleToPef } from "postext/braille";

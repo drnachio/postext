@@ -263,7 +263,7 @@ The repository is also an action: it installs the postext executable, checks or 
     args: --pdf out/book.pdf --epub out/book.epub
 ```
 
-`@v1` moves to each new release (and `@v1.139` to each 1.139.x). To repeat a build exactly, pin the release instead, `drnachio/postext@v1.139.0` with `version: 1.139.0`; Dependabot's `github-actions` updates raise the pin. Inputs, outputs and the GitLab image: [Continuous integration](https://postext.dev/en/docs/integration-ci).
+`@v1` moves to each new release (and `@v1.133` to each 1.133.x). To repeat a build exactly, pin the release instead, `drnachio/postext@v1.133.0` with `version: 1.133.0`; Dependabot's `github-actions` updates raise the pin. Inputs, outputs and the GitLab image: [Continuous integration](https://postext.dev/en/docs/integration-ci).
 
 ---
 

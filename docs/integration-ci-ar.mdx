@@ -64,7 +64,7 @@ jobs:
     <tr><th>المُدخل</th><th>القيمة الافتراضية</th><th>وظيفته</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>إصدار postext المطلوب تشغيله (<code>1.139.0</code>). مع <code>latest</code> يُشغَّل الإصدار الذي سُمّي به الإجراء (<code>@v1.139.0</code>، أو الذي يشير إليه <code>@v1</code>)؛ وعلى فرع أو إيداع، أحدث إصدار.</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>إصدار postext المطلوب تشغيله (<code>1.133.0</code>). مع <code>latest</code> يُشغَّل الإصدار الذي سُمّي به الإجراء (<code>@v1.133.0</code>، أو الذي يشير إليه <code>@v1</code>)؛ وعلى فرع أو إيداع، أحدث إصدار.</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>مجلد، أو ملف <code>.postext</code>، أو ملفات Markdown.</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code> أو <code>build</code> أو <code>pdf</code> أو <code>html</code> أو <code>epub</code> أو <code>images</code> أو <code>docx</code> أو <code>idml</code>.</td></tr>
     <tr><td><code>args</code></td><td></td><td>وسائط إضافية: <code>--pdf out/book.pdf</code>، <code>--strict</code>، <code>--pdfa 2u</code>…</td></tr>
@@ -84,10 +84,10 @@ jobs:
 
 ### `@v1` أم إصدار مثبّت
 
-`drnachio/postext@v1` وسمٌ يتنقّل: كل إصدار ينقله، ومعه `v1.139`، إلى إيداعه، فيشغّل سير العمل الذي يسمّيه أحدث إصدار 1.x دون تعديل. أما سير العمل المثبّت فيسمّي إصدارًا واحدًا، ويشغّل الإجراء الملف التنفيذي لذلك الإصدار.
+`drnachio/postext@v1` وسمٌ يتنقّل: كل إصدار ينقله، ومعه `v1.133`، إلى إيداعه، فيشغّل سير العمل الذي يسمّيه أحدث إصدار 1.x دون تعديل. أما سير العمل المثبّت فيسمّي إصدارًا واحدًا، ويشغّل الإجراء الملف التنفيذي لذلك الإصدار.
 
 ```yaml
-- uses: drnachio/postext@v1.139.0   # postext 1.139.0 حتى يتغيّر التثبيت
+- uses: drnachio/postext@v1.133.0   # postext 1.133.0 حتى يتغيّر التثبيت
 - uses: drnachio/postext@v1          # أحدث إصدار 1.x
 ```
 
@@ -102,7 +102,7 @@ updates:
     schedule: { interval: weekly }
 ```
 
-يناسب `@v1` كتابًا ينبغي أن يتبع المحرّك، ويناسب التثبيت كتابًا لا يجوز أن تتحرّك صفحاته دون إعلام. والإجراء مدرج في GitHub Marketplace باسم Postext. وصلت الوسوم المتنقّلة مع postext 1.139.
+يناسب `@v1` كتابًا ينبغي أن يتبع المحرّك، ويناسب التثبيت كتابًا لا يجوز أن تتحرّك صفحاته دون إعلام. والإجراء مدرج في GitHub Marketplace باسم Postext. وصلت الوسوم المتنقّلة مع postext 1.133.
 
 ويعمل طلب السحب القادم من نسخة متفرّعة (fork) برمز وصول للقراءة فقط: تبقى الملاحظات والآثار فاعلة، ولا يُنشر التعليق، ولا تُفشل الخطوة التي تنشره المهمة.
 
@@ -136,7 +136,7 @@ postext check book/ --report-format junit --report-file postext.xml    # أدو�
 - يكتب `gitlab` تقرير Code Quality لأداة طلب الدمج (merge request).
 - يكتب `junit` ملف JUnit XML، بحالة اختبار فاشلة لكل تحذير أو خطأ.
 
-ويمكن أن يخرج من تشغيل واحد أكثر من صيغة، كلٌّ إلى ملفها، وتتقابل الصيغ والملفات بترتيبها: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.140).
+ويمكن أن يخرج من تشغيل واحد أكثر من صيغة، كلٌّ إلى ملفها، وتتقابل الصيغ والملفات بترتيبها: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 يكتب `--report-file FILE` التقرير في ملف ويترك المخرج القياسي لـ`--json`. وتسمّي الملاحظات ملفات المجلد بالمسار الذي أُعطي به الكتاب (`book/02.md`)، فيشير التشغيل من جذر المستودع إلى الملفات الصحيحة؛ ويضع `--path-prefix DIR` مجلدًا قبل كل ملف منها، لملف `.postext` تُسمّى فصوله بأسمائها داخل الحزمة. ويبقى حقل `kind` لكل تحذير ثابتًا بين الإصدارات ويؤدي دور رمزه.
 
@@ -234,9 +234,9 @@ jobs:
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.133.0/ci/gitlab/postext.gitlab-ci.yml
 variables:
-  POSTEXT_VERSION: 1.140.0
+  POSTEXT_VERSION: 1.133.0
   POSTEXT_BOOK: book/
 ```
 
@@ -275,7 +275,7 @@ postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.140.0-fonts
+  name: ghcr.io/drnachio/postext:1.133.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
@@ -317,7 +317,7 @@ pipelines:
         script:
           - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
           - &install |
-            URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+            URL=https://github.com/drnachio/postext/releases/download/v1.133.0
             mkdir -p "$BIN"
             if [ ! -x "$BIN/postext" ]; then
               curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -359,9 +359,9 @@ jobs:
   - job: book
     steps:
       - task: Cache@2
-        inputs: { key: 'postext | "1.140.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+        inputs: { key: 'postext | "1.133.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
       - bash: |
-          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.133.0
           mkdir -p "$BIN"
           if [ ! -x "$BIN/postext" ]; then
             curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -404,19 +404,19 @@ jobs:
 
 ## المشغّلات الأخرى
 
-- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.140.0-fonts }]`؛ ويقرأ `store_test_results` ملف JUnit.
+- **CircleCI**: `docker: [{ image: ghcr.io/drnachio/postext:1.133.0-fonts }]`؛ ويقرأ `store_test_results` ملف JUnit.
 - **Forgejo وGitea Actions**: يعمل سير عمل GitHub أعلاه كما هو حيث يستطيع المشغّل جلب `drnachio/postext` من GitHub.
-- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.140.0-fonts'; args '--entrypoint=' } }`، والخطوة `junit` للتقرير.
+- **Jenkins**: `agent { docker { image 'ghcr.io/drnachio/postext:1.133.0-fonts'; args '--entrypoint=' } }`، والخطوة `junit` للتقرير.
 - **ملف Makefile أو سكربت صدفة**: الملف التنفيذي من الإصدار بعد التحقق من مجموعه الاختباري، ثم الأوامر نفسها:
 
 ```bash
-V=1.140.0
+V=1.133.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf
 ```
 
-وصلت تعليقات طلبات الدمج، وتعليقات Bitbucket وAzure، والتقارير المتعدّدة في تشغيل واحد، وقالب GitLab مع postext 1.140.
+وصلت تعليقات طلبات الدمج، وتعليقات Bitbucket وAzure، والتقارير المتعدّدة في تشغيل واحد، وقالب GitLab مع postext 1.133.
 
 ## البناء القابل للتكرار
 

@@ -232,7 +232,7 @@ Nella Sandbox, il selettore di versione e le impostazioni Condizioni hanno un in
 
 ## Le versioni in InDesign
 
-`postext idml` scrive tutte le versioni del libro nel pacchetto come testo condizionale di InDesign (da postext 1.135):
+`postext idml` scrive tutte le versioni del libro nel pacchetto come testo condizionale di InDesign (da postext 1.132):
 
 - ogni valore di ogni asse è una condizione con il nome dell'asse e del valore, con le loro etichette (`Audience: Teacher's edition`), e il suo indicatore nel colore dell'asse; un test su più assi, o con un `not`, diventa una sola condizione che porta il test come nome (`audience=teacher and region=us`);
 - il testo che una condizione conserva la porta: una frase `:when[…]` sui propri caratteri; un blocco, la sezione di un titolo o un elemento di una riga su tutti i suoi paragrafi;
@@ -246,4 +246,4 @@ postext idml book.postext -o book.idml
 postext idml book.postext --variant teacher-eu --conditions active -o teacher.idml
 ```
 
-`postext import-idml` rilegge un pacchetto allo stesso modo: le condizioni come assi, gli insiemi di condizioni come varianti, l'insieme acceso come `active` e le variabili di testo personalizzato come variabili. Il testo legato a una condizione torna come `:when[…]{…}`, un paragrafo con tutto il testo sotto una stessa condizione come blocco `:::when`. Una condizione creata a mano in InDesign diventa un asse a sé con i valori `shown` e `hidden`. `--conditions visible` conserva solo il testo acceso, come faceva l'importatore prima della 1.135.
+`postext import-idml` rilegge un pacchetto allo stesso modo: le condizioni come assi, gli insiemi di condizioni come varianti, l'insieme acceso come `active` e le variabili di testo personalizzato come variabili. Il testo legato a una condizione torna come `:when[…]{…}`, un paragrafo con tutto il testo sotto una stessa condizione come blocco `:::when`. Una condizione creata a mano in InDesign diventa un asse a sé con i valori `shown` e `hidden`. `--conditions visible` conserva solo il testo acceso, come faceva l'importatore prima della 1.132.

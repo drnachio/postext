@@ -516,7 +516,7 @@ O [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/) é o validador de re
 
 ## Edições em braille (`postext/braille`)
 
-Desde o postext 1.140, `renderToBrf` escreve em braille o texto e as fórmulas de um livro: lê os capítulos do seu Markdown, compõe-nos em páginas braille de um número fixo de celas e linhas e devolve um arquivo BRF (braille ASCII norte-americano, o formato que as impressoras braille e os blocos de notas braille leem) junto com as páginas em celas braille Unicode. `brailleToPef` escreve as mesmas páginas em PEF, o XML para braille do Consórcio DAISY.
+Desde o postext 1.133, `renderToBrf` escreve em braille o texto e as fórmulas de um livro: lê os capítulos do seu Markdown, compõe-nos em páginas braille de um número fixo de celas e linhas e devolve um arquivo BRF (braille ASCII norte-americano, o formato que as impressoras braille e os blocos de notas braille leem) junto com as páginas em celas braille Unicode. `brailleToPef` escreve as mesmas páginas em PEF, o XML para braille do Consórcio DAISY.
 
 ```ts
 import { renderToBrf, brailleToPef } from "postext/braille";

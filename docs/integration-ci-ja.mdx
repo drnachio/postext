@@ -64,7 +64,7 @@ jobs:
     <tr><th>入力</th><th>既定値</th><th>働き</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>version</code></td><td><code>latest</code></td><td>実行するpostextのリリース（<code>1.139.0</code>）。<code>latest</code>ではアクションを指定したリリース（<code>@v1.139.0</code>、または<code>@v1</code>が指すリリース）を実行し、ブランチやコミットで指定したときは最新のリリースを実行します。</td></tr>
+    <tr><td><code>version</code></td><td><code>latest</code></td><td>実行するpostextのリリース（<code>1.133.0</code>）。<code>latest</code>ではアクションを指定したリリース（<code>@v1.133.0</code>、または<code>@v1</code>が指すリリース）を実行し、ブランチやコミットで指定したときは最新のリリースを実行します。</td></tr>
     <tr><td><code>book</code></td><td><code>.</code></td><td>フォルダー、<code>.postext</code>ファイル、またはMarkdownファイル。</td></tr>
     <tr><td><code>command</code></td><td><code>check</code></td><td><code>check</code>、<code>build</code>、<code>pdf</code>、<code>html</code>、<code>epub</code>、<code>images</code>、<code>docx</code>、<code>idml</code>のいずれか。</td></tr>
     <tr><td><code>args</code></td><td></td><td>追加の引数：<code>--pdf out/book.pdf</code>、<code>--strict</code>、<code>--pdfa 2u</code>など。</td></tr>
@@ -84,10 +84,10 @@ jobs:
 
 ### `@v1`か固定したリリースか
 
-`drnachio/postext@v1`は動くタグです。リリースのたびに、隣の`v1.139`とともにそのリリースのコミットへ移るので、これを指定したワークフローは書き換えなしで最新の1.xリリースを実行します。固定したワークフローは一つのリリースを指定し、アクションはそのリリースの実行ファイルを実行します。
+`drnachio/postext@v1`は動くタグです。リリースのたびに、隣の`v1.133`とともにそのリリースのコミットへ移るので、これを指定したワークフローは書き換えなしで最新の1.xリリースを実行します。固定したワークフローは一つのリリースを指定し、アクションはそのリリースの実行ファイルを実行します。
 
 ```yaml
-- uses: drnachio/postext@v1.139.0   # 固定を変えるまでpostext 1.139.0
+- uses: drnachio/postext@v1.133.0   # 固定を変えるまでpostext 1.133.0
 - uses: drnachio/postext@v1          # 最新の1.xリリース
 ```
 
@@ -136,7 +136,7 @@ postext check book/ --report-format junit --report-file postext.xml    # テス�
 - `gitlab`はマージリクエストのウィジェット向けにCode Qualityレポートを書き出します。
 - `junit`はJUnit XMLを書き出し、警告やエラー1件ごとに失敗したテストケースを1つ作ります。
 
-1回の実行で複数の形式を書き出すこともでき、形式とファイルは順番どおりに対応します。`--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml`（postext 1.140）。
+1回の実行で複数の形式を書き出すこともでき、形式とファイルは順番どおりに対応します。`--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml`（postext 1.133）。
 
 `--report-file FILE`はレポートをファイルに書き出し、標準出力を`--json`に空けておきます。指摘に記されるフォルダー内のファイル名は、本として渡されたパス（`book/02.md`）を基準にしているため、リポジトリのルートから実行すれば正しいファイルを指します。`--path-prefix DIR`は各ファイル名の前にフォルダーを付けるもので、章名がバンドル内部の名前になっている`.postext`ファイルに使います。各警告の`kind`はバージョンをまたいで変わらず、そのコードとして使えます。
 
@@ -234,9 +234,9 @@ Sandboxはこれらのファイルを本ごとに書き出せます。**本**パ
 ```yaml
 # .gitlab-ci.yml
 include:
-  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.140.0/ci/gitlab/postext.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/drnachio/postext/v1.133.0/ci/gitlab/postext.gitlab-ci.yml
 variables:
-  POSTEXT_VERSION: 1.140.0
+  POSTEXT_VERSION: 1.133.0
   POSTEXT_BOOK: book/
 ```
 
@@ -275,7 +275,7 @@ postext diff /tmp/base/book/ book/ --images postext-diff/pages --summary postext
 ```yaml
 # .gitlab-ci.yml
 image:
-  name: ghcr.io/drnachio/postext:1.140.0-fonts
+  name: ghcr.io/drnachio/postext:1.133.0-fonts
   entrypoint: [""]
 stages: [check, build, deploy]
 check:
@@ -317,7 +317,7 @@ pipelines:
         script:
           - export POSTEXT_CACHE_DIR="$BITBUCKET_CLONE_DIR/.postext-cache" BIN="$BITBUCKET_CLONE_DIR/.postext-cache/bin"
           - &install |
-            URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+            URL=https://github.com/drnachio/postext/releases/download/v1.133.0
             mkdir -p "$BIN"
             if [ ! -x "$BIN/postext" ]; then
               curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -359,9 +359,9 @@ jobs:
   - job: book
     steps:
       - task: Cache@2
-        inputs: { key: 'postext | "1.140.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
+        inputs: { key: 'postext | "1.133.0" | "$(Agent.OS)"', path: $(POSTEXT_CACHE_DIR) }
       - bash: |
-          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.140.0
+          BIN="$POSTEXT_CACHE_DIR/bin" URL=https://github.com/drnachio/postext/releases/download/v1.133.0
           mkdir -p "$BIN"
           if [ ! -x "$BIN/postext" ]; then
             curl -fsSL --retry 3 -o "$BIN/postext-linux-x64" "$URL/postext-linux-x64"
@@ -404,13 +404,13 @@ jobs:
 
 ## ほかのランナー
 
-- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.140.0-fonts }]`。`store_test_results`がJUnitファイルを読み取ります。
+- **CircleCI**：`docker: [{ image: ghcr.io/drnachio/postext:1.133.0-fonts }]`。`store_test_results`がJUnitファイルを読み取ります。
 - **ForgejoとGitea Actions**：ランナーがGitHubから`drnachio/postext`を取得できる環境なら、上のGitHubワークフローがそのまま動きます。
-- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.140.0-fonts'; args '--entrypoint=' } }`とし、レポートには`junit`ステップを使います。
+- **Jenkins**：`agent { docker { image 'ghcr.io/drnachio/postext:1.133.0-fonts'; args '--entrypoint=' } }`とし、レポートには`junit`ステップを使います。
 - **Makefileやシェルスクリプト**：リリースから実行ファイルを取得してチェックサムを確かめ、同じコマンドを実行します。
 
 ```bash
-V=1.140.0
+V=1.133.0
 curl -fsSLO "https://github.com/drnachio/postext/releases/download/v$V/postext-linux-x64"
 curl -fsSL "https://github.com/drnachio/postext/releases/download/v$V/SHA256SUMS" | grep ' postext-linux-x64$' | sha256sum -c -
 chmod +x postext-linux-x64 && ./postext-linux-x64 build book/ --pdf out/book.pdf

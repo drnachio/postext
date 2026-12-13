@@ -515,7 +515,7 @@ Dans le Sandbox, ces réglages se trouvent sous **Export › EPUB** et, après g
 
 ## Éditions en braille (`postext/braille`)
 
-Depuis postext 1.140, `renderToBrf` écrit en braille le texte et les formules d'un livre : il lit les chapitres dans leur Markdown, les compose sur des pages braille d'un nombre fixe de cellules et de lignes, et rend un fichier BRF (braille ASCII nord-américain, le format que lisent les embosseuses et les blocs-notes braille) avec les pages en cellules braille Unicode. `brailleToPef` écrit les mêmes pages en PEF, le XML pour le braille du consortium DAISY.
+Depuis postext 1.133, `renderToBrf` écrit en braille le texte et les formules d'un livre : il lit les chapitres dans leur Markdown, les compose sur des pages braille d'un nombre fixe de cellules et de lignes, et rend un fichier BRF (braille ASCII nord-américain, le format que lisent les embosseuses et les blocs-notes braille) avec les pages en cellules braille Unicode. `brailleToPef` écrit les mêmes pages en PEF, le XML pour le braille du consortium DAISY.
 
 ```ts
 import { renderToBrf, brailleToPef } from "postext/braille";
