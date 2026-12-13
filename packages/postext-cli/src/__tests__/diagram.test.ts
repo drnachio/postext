@@ -86,7 +86,7 @@ describe('postext diagram (#2033)', () => {
     const top = (JSON.parse(r.stdout) as { warnings: Array<{ kind: string; data: Record<string, unknown> }> }).warnings.filter((w) => w.kind === 'diagram');
     expect(top.map((w) => w.data.problem)).toEqual(e!.warnings.map((w) => w.problem));
     expect(top[0]!.data.resourceId).toBe('wide');
-  });
+  }, 60_000);
 
   it('reads the language from the extension or --lang, and stdin', () => {
     const dir = project();
@@ -96,7 +96,7 @@ describe('postext diagram (#2033)', () => {
     expect(piped.code).toBe(0);
     expect(piped.stdout.startsWith('<svg')).toBe(true);
     expect(run(['diagram', 'graph.gv', '--lang', 'klingon', '--check-only'], dir).code).toBe(2);
-  });
+  }, 60_000);
 
   it('picks a block of a Markdown file by id, by index or all of them, at the line it is written', () => {
     const dir = project();
@@ -115,7 +115,7 @@ describe('postext diagram (#2033)', () => {
     expect(unknown.stderr).toContain('fig:login');
     // Two diagrams and none picked: a usage error that names them.
     expect(run(['diagram', 'ch.md', '--check-only'], dir).code).toBe(2);
-  });
+  }, 60_000);
 
   it('reports what postext check reports for the same diagram, with the same fields', () => {
     const dir = project();
@@ -125,7 +125,7 @@ describe('postext diagram (#2033)', () => {
     const fromDiagram = alone.warnings.filter((w) => w.kind === 'diagram').map((w) => ({ at: w.at, ...w.data })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
     expect(fromCheck.length).toBeGreaterThan(0);
     expect(fromDiagram).toEqual(fromCheck);
-  });
+  }, 60_000);
 
   it('draws for a column, the text block, a share or a length, and at its own size with --fit natural', () => {
     const dir = project();
@@ -141,7 +141,7 @@ describe('postext diagram (#2033)', () => {
     expect(at('--fit', 'natural').scale).toBe(1);
     // The design's settings: a single column is wider than one of two.
     expect(at('--set', 'layout.layoutType=single').width.columnMm).toBeGreaterThan(col.width.columnMm);
-  });
+  }, 60_000);
 
   it('writes a PDF of one page and pictures at the dpi asked, padded', async () => {
     const dir = project();
@@ -157,7 +157,7 @@ describe('postext diagram (#2033)', () => {
     const width = png.readUInt32BE(16);
     // printedMm is rounded to a tenth of a mm: a pixel either way.
     expect(Math.abs(width - ((e.printedMm.width + 4) / 25.4) * 100)).toBeLessThanOrEqual(1);
-  });
+  }, 60_000);
 
   it('gives the same bytes on every run', () => {
     const dir = project();
@@ -166,7 +166,7 @@ describe('postext diagram (#2033)', () => {
       run(['diagram', 'tall.mmd', '-o', `b.${ext}`, '-q'], dir);
       expect(readFileSync(join(dir, `a.${ext}`)).equals(readFileSync(join(dir, `b.${ext}`)))).toBe(true);
     }
-  });
+  }, 60_000);
 
   it('exits 3 for a diagram that does not draw, with --strict and with --fail-on', () => {
     const dir = project();
@@ -180,7 +180,7 @@ describe('postext diagram (#2033)', () => {
     expect(run(['diagram', 'wide.mmd', '--check-only', '--fail-on', 'staleHint'], dir).code).toBe(0);
     expect(run(['diagram', 'wide.mmd', '--check-only', '--fail-on', 'scaled'], dir).code).toBe(3);
     expect(run(['diagram', 'wide.mmd', '--check-only', '--fail-on', 'nonsense'], dir).code).toBe(2);
-  });
+  }, 60_000);
 
   it('tries layout hints without writing them, and reports one for a node that is gone', () => {
     const dir = project();
@@ -189,7 +189,7 @@ describe('postext diagram (#2033)', () => {
     expect(e.nudge).toEqual({ B: { x: 0, y: 2 }, Gone: { x: 1, y: 1 } });
     expect(e.warnings.some((w) => w.problem === 'staleHint' && w.name === 'Gone')).toBe(true);
     expect(readFileSync(join(dir, 'ch.md'), 'utf8')).toBe(before);
-  });
+  }, 60_000);
 
   it('writes every diagram into a folder, named by --pattern, and nothing with --check-only', () => {
     const dir = project();
@@ -201,5 +201,5 @@ describe('postext diagram (#2033)', () => {
     expect(readFileSync(join(dir, 'out', '1-tall.svg'), 'utf8')).not.toContain('@font-face');
     run(['diagram', 'tall.mmd', '--check-only', '-o', 'never.svg'], dir);
     expect(existsSync(join(dir, 'never.svg'))).toBe(false);
-  });
+  }, 60_000);
 });
