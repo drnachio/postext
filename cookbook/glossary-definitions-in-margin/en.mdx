@@ -43,7 +43,7 @@ The notes take a paragraph style of the book, not a box: 7.5 pt Fira Sans on a 1
 
 <Excerpt region="running-heads" />
 
-The margin is wide enough for a note of four lines in 44 mm, and the folios and the running head stand over the text block, not over the notes. The hairline is a running-head element drawn 3 mm out from the text; a box would be drawn over the notes, so the only tint on these pages is the opener's band.
+The margin is wide enough for a note of four lines in 44 mm, and the folios and the running head stand over the text block, not over the notes. The hairline is a running-head element drawn 3 mm out from the text; a box in the margin would take the notes' room, so the only tint on these pages is the opener's band.
 
 ## Variations
 
@@ -62,5 +62,5 @@ A layout with a side column kept for floats (`layout.sideColumnRole: 'floats'`) 
 
 ## Pitfalls
 
-- A header or footer box drawn over the margin covers the notes: running heads are painted after them. Tint the margin with a rule or a band that ends above the first note.
+- A header or footer element that reaches into the margin (a box, a folio, a tab) takes room from the notes: since postext 1.134.3 a note moves down past one at the head and up from one at the foot, and falls back when they leave it no room. A full-height box behind the margin leaves no room at all; tint the margin with a rule or a band that ends above the first note.
 - Two uses on nearby lines stack their notes downward; a cluster of new terms near the foot of a page can push the last one into a footnote. Space the first uses out in the text.

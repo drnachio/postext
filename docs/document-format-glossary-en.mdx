@@ -296,7 +296,7 @@ const config: PostextConfig = {
   </tbody>
 </table>
 
-Two uses on close lines stack their notes one under the other. A note that would run past the foot of the text block moves up as far as the note above it allows; when that is not enough, or the margin is narrower than four of the note's ems, or the definition is longer than `maxLines`, the fallback applies and the Checks panel reports a `glossaryMarginUnplaced` warning with the reason (`narrow`, `long`, `full`, or `vertical` for vertical text, which takes no margin notes). The notes take no room from the text, so a book that turns them on keeps its pages; a footnote fallback lays the chapter out once more with the notes it adds. Since postext 1.132.
+Two uses on close lines stack their notes one under the other. A note that would run past the foot of the text block moves up as far as the note above it allows; when that is not enough, or the margin is narrower than four of the note's ems, or the definition is longer than `maxLines`, the fallback applies and the Checks panel reports a `glossaryMarginUnplaced` warning with the reason (`narrow`, `long`, `full`, or `vertical` for vertical text, which takes no margin notes). The notes take no room from the text, so a book that turns them on keeps its pages; a footnote fallback lays the chapter out once more with the notes it adds. Since postext 1.132. Since postext 1.134.3 a note also keeps clear of the running head's and the footer's elements that reach into its margin (a box, a folio, a tab): it moves down past one at the head and up from one at the foot, and falls back with reason `full` when they leave it no room.
 
 ## Terms written out by hand
 

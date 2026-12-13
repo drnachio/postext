@@ -43,7 +43,7 @@ Les notes prennent un style de paragraphe du livre, pas un encadré : Fira Sans
 
 <Excerpt region="running-heads" />
 
-La marge accueille une note de quatre lignes sur 44 mm, et les folios et le titre courant restent au-dessus du bloc de texte, pas au-dessus des notes. Le filet est un élément du titre courant tracé à 3 mm du texte ; un encadré serait dessiné par-dessus les notes, si bien que le seul aplat de ces pages est le bandeau de l’ouverture.
+La marge accueille une note de quatre lignes sur 44 mm, et les folios et le titre courant restent au-dessus du bloc de texte, pas au-dessus des notes. Le filet est un élément du titre courant tracé à 3 mm du texte ; un encadré dans la marge prendrait la place des notes, si bien que le seul aplat de ces pages est le bandeau de l’ouverture.
 
 ## Variantes
 
@@ -62,5 +62,5 @@ Une mise en page avec une colonne latérale réservée aux flottants (`layout.si
 
 ## Erreurs fréquentes
 
-- Un encadré du titre courant ou du pied de page tracé sur la marge recouvre les notes : le titre courant est peint après elles. Colorez la marge avec un filet ou avec un bandeau qui s’arrête au-dessus de la première note.
+- Un élément du titre courant ou du pied de page qui entre dans la marge (un encadré, un folio, un onglet) prend de la place aux notes : depuis postext 1.134.3, une note descend sous un élément du haut et remonte au-dessus d’un élément du bas, et passe à sa solution de repli quand ils ne lui laissent pas de place. Un encadré sur toute la hauteur de la marge n’en laisse aucune ; colorez la marge avec un filet ou avec un bandeau qui s’arrête au-dessus de la première note.
 - Deux emplois sur des lignes proches empilent leurs notes vers le bas ; un groupe de termes nouveaux près du pied de page peut renvoyer le dernier en note de bas de page. Espacez les premiers emplois dans le texte.

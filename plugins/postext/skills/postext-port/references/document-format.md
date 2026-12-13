@@ -1171,7 +1171,9 @@ A file that meets :gls{pdfua} is tagged. :Gls{kerning}, :glspl{kerning}, :gls{pd
   maxLines (8), fallback: footnote|none }`. Port a textbook's marginal key-term definitions this way, never as hand-set
   boxes: the note stands level with the use's line on its page, stacks under a close one, and a `oneAndHalf` layout with
   `sideColumnRole: 'floats'` takes the notes in its side column. No room (narrow margin, past `maxLines`, page full,
-  vertical text) → footnote of the use or left out, warning `glossaryMarginUnplaced`.
+  vertical text) → footnote of the use or left out, warning `glossaryMarginUnplaced`. Header and footer elements that
+  reach into the margin (a tab, a folio, a box) are obstacles the notes step around (≥ 1.134.3, #2030); a
+  full-height margin box leaves them no room, so tint the margin with a rule or a short band instead.
 - Unmarked uses (postext ≥ 1.132): `glossary.checks { unmarkedUse: true }` (off by default, source only, no layout
   change) reports each plain-text occurrence of an entry's short form (case as written) or term (any case on each
   word's first letter), plurals included, outside code, maths, headings, links, `:gls`, attributes, `:::terms` and

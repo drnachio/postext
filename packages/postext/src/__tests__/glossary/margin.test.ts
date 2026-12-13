@@ -141,6 +141,28 @@ describe('glossary definitions in the margin', () => {
     expect(placed.length + full.length).toBe(60);
   });
 
+  it('keeps the notes clear of header and footer elements that reach into the margin (#2030)', () => {
+    // A box hangs from the top of the page into the outer margin, below the
+    // top of the text block; a folio stands in the margin above its foot.
+    const header = { elements: [{ kind: 'box', id: 'tab', style: { backgroundColor: { hex: '#cccccc', model: 'hex' } }, placement: { anchor: { to: 'page', edge: 'top-right' }, size: { width: mm(45), height: mm(40) } } }] };
+    const footer = { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}', fontSize: { value: 30, unit: 'pt' }, align: 'right', placement: { anchor: { to: 'page', edge: 'bottom-right' }, offset: { x: mm(-8), y: mm(-24) }, size: { width: mm(30), height: mm(14) } } }] };
+    const fill = Array.from({ length: 80 }, () => FILL).join(' ');
+    const doc = build(`${TERMS}\n\nThe :gls{kerning} of a face. ${fill} The :gls{tracking} of a run.`, config({ enabled: true, use: 'every', fallback: 'none' }, { header, footer } as Partial<PostextConfig>));
+    const page = doc.pages[0]!;
+    const furniture = [...(page.header?.blocks ?? []), ...(page.footer?.blocks ?? [])].map((b) => b.bbox);
+    expect(furniture.length).toBe(2);
+    const placed = notes(doc).filter((n) => n.pageIndex === 0);
+    expect(placed.length).toBeGreaterThan(0);
+    for (const note of placed) {
+      for (const f of furniture) {
+        const meets = note.bbox.x < f.x + f.width && f.x < note.bbox.x + note.bbox.width && note.bbox.y < f.y + f.height && f.y < note.bbox.y + note.bbox.height;
+        expect(meets, `${note.id} meets ${JSON.stringify(f)}`).toBe(false);
+      }
+      expect(note.bbox.y).toBeGreaterThanOrEqual(page.contentArea.y - 0.5);
+      expect(note.bbox.y + note.bbox.height).toBeLessThanOrEqual(page.contentArea.y + page.contentArea.height + 0.5);
+    }
+  });
+
   it('sets the notes in a side column kept for floats', () => {
     const doc = build(`${TERMS}\n\nThe :gls{kerning} of a face.`, config({ enabled: true }, { layout: { layoutType: 'oneAndHalf', sideColumnRole: 'floats' } } as Partial<PostextConfig>));
     const [note] = notes(doc);
