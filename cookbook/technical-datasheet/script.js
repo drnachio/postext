@@ -1,9 +1,9 @@
 // ═══ Postext Cookbook · Nº 010 · Datasheet: tables from data, merged headers ════════
 // https://postext.dev/en/cookbook/technical-datasheet
 // Code: MIT · Text: original (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Fira Sans, Fira Sans Condensed, Fira Mono (SIL OFL 1.1) · Needs postext ≥ 1.65.0
-// The datasheet of a fictional sensor. Postext reads no pipe tables, so the tables are data:
-// TSV pasted from a spreadsheet, parsed into table models, then merged, aligned and filled.
+// Fonts: Fira Sans, Fira Sans Condensed, Fira Mono (SIL OFL 1.1) · Needs postext ≥ 1.134.3
+// The datasheet of a fictional sensor. Its tables come from spreadsheet TSV data so they can
+// carry two-row merged headers, group spans, explicit column widths and per-parameter fills.
 import {
   buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
   defaultResourceTypes, parseTSV, mergeCells, setAlignment, setCellBackground, inlineSvgFonts,
@@ -14,13 +14,10 @@ const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'technical-datasheet';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
-const palette = { // eight named colours; every colour in the config links to one of them
-  ink: '#16181d', brand: '#5a2a8a', // text; Pyxis violet: the band, table heads, numbers
-  tint: '#eee6f5', zebra: '#f3f4f6', // violet wash for groups and pins; every other row
-  hazard: '#f2b705', rule: '#c9ccd3', // maximum ratings and the badge; hairlines
-  muted: '#5d636d', paper: '#ffffff', // running heads, notes and units; white
+const palette = { // nine named colours; every colour in the config links to one of them
+  ink: '#16181d', brand: '#5a2a8a', tint: '#eee6f5', zebra: '#f3f4f6',
+  hazard: '#f2b705', warn: '#fdf8e6', rule: '#c9ccd3', muted: '#5d636d', paper: '#ffffff',
 };
-// Every colour carries its paletteId: change a value in `palette` and all its uses follow.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [ // the defaults link to 'main-color', so it is set to the brand violet
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
@@ -28,7 +25,7 @@ const colorPalette = [ // the defaults link to 'main-color', so it is set to the
 ];
 
 // #region answer: pasted TSV becomes a table: two header rows, merged cells, zebra fills
-const at = (row, column) => ({ row, col: column });
+const at = (row, col) => ({ row, col });
 const span = (r0, c0, r1, c1) => ({ start: at(r0, c0), end: at(r1, c1) });
 const C = { group: 0, param: 1, symbol: 2, conditions: 3, min: 4, max: 6, unit: 7 }; // columns
 function electricalTable(tsv) {
@@ -38,8 +35,7 @@ function electricalTable(tsv) {
   // 'Parameter' covers two columns and two rows; 'Value' spans Min, Typ and Max. mergeCells
   // marks the covered cells hiddenBy, so no column shifts (gotcha: merged-cells-hiddenby).
   for (const range of [span(0, C.group, 1, C.param), span(0, C.symbol, 1, C.symbol),
-    span(0, C.conditions, 1, C.conditions), span(0, C.min, 0, C.max),
-    span(0, C.unit, 1, C.unit)]) {
+    span(0, C.conditions, 1, C.conditions), span(0, C.min, 0, C.max), span(0, C.unit, 1, C.unit)]) {
     m = mergeCells(m, range); // 'Value' is centred over its three columns, the rest set left
     m = setAlignment(m, range.start, range.start.col === C.min ? 'center' : 'left', 'middle');
   }
@@ -57,7 +53,7 @@ function electricalTable(tsv) {
           && (c === C.group || !m.rows[end + 1][C.param].content)) end++;
         m = mergeCells(m, span(r, c, end, c));
       }
-      // Figures flush right, as datasheets set them (no decimal tab: gap tab-stops).
+      // Figures flush right with tabular digits, as datasheets set them.
       m = setAlignment(m, at(r, c), c >= C.min && c <= C.max ? 'right' : 'left', 'middle');
       // tableStyle.bodyAlternateBackground alternates row by row; this fill changes with the
       // parameter, so it is set cell by cell. Each helper returns a new model, cheap at 20 rows.
@@ -78,58 +74,50 @@ function groupedTable(tsv, columnWidths) {
     content: r > 0 && row[1].content && codes.includes(c) ? `:chip[${cell.content}]{style="code"}`
       : cell.content.replaceAll('\\n', '\n') })));
   for (let r = 0; r < m.rows.length; r++) {
-    const last = m.rows[r].length - 1;
     if (r >= m.headerRowCount && !m.rows[r][1].content) { // a lone first cell heads a group
-      m = setCellBackground(mergeCells(m, span(r, 0, r, last)), at(r, 0), col('tint'));
+      m = setCellBackground(mergeCells(m, span(r, 0, r, m.rows[r].length - 1)), at(r, 0),
+        col('tint'));
     } else for (const c of codes) m = setAlignment(m, at(r, c), 'center');
   }
   return m; // no split code: the engine cuts it between rows and repeats the head
 }
 // #endregion
 
-const TRIM = [216, 279]; // mm: US Letter
-const MARGIN = { y: 20, x: 18 }; // mm: equal side margins, since a loose sheet has no spine
-const LEAD = 13; // pt: the body leading, the baseline grid the headings and the opener keep to
-const COND = 'Fira Sans Condensed', MONO = 'Fira Mono'; // the display and the label faces
+const TRIM = [216, 279], MARGIN = { y: 20, x: 18 }, LEAD = 13; // US Letter, equal sides, grid pt
+const COND = 'Fira Sans Condensed', MONO = 'Fira Mono'; // display and label faces
 
 // #region furniture: the opener band, a running head, and the logo in every footer
-const place = (to, edge, x, y, size) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
-  ...(size && { size }) });
-const inset = (edge, y, size) => // a page corner, moved in by the side margin
-  place('page', edge, edge.endsWith('left') ? MARGIN.x : -MARGIN.x, y, size);
+const place = (to, edge, x, y, size) => ({ anchor: { to, edge },
+  offset: { x: mm(x), y: mm(y) }, ...(size && { size }) });
+const inset = (e, y, s) => place('page', e, e.endsWith('left') ? MARGIN.x : -MARGIN.x, y, s);
 const text = (id, content, family, size, color, placement, extra) => ({ kind: 'text', id,
   content, fontFamily: family, fontSize: pt(size), color: col(color), placement, ...extra });
 const caps = (size, weight = 600) => ({ fontWeight: weight, letterSpacing: pt(size * 0.16),
   textTransform: 'uppercase' });
 const badge = { ...caps(7.5, 700), box: { backgroundColor: col('hazard'),
   padding: { top: pt(1.6), bottom: pt(1.4), left: pt(4), right: pt(4) } } };
-const mark = (size, edge, y) => ({ kind: 'image', id: 'mark', resourceId: 'logo', // by id
-  placement: inset(edge, y, { width: mm(size) }) });
-const maker = (size, color, y) => text('maker', 'Pyxis Microdevices', COND, size, color,
-  place('#mark', 'right-of', size / 4, y), caps(size));
-const keyFigure = (n, y) => [ // {attr.k1} over its label {attr.k1l}, flush right on the band
-  text(`k${n}`, `{attr.k${n}}`, COND, 22, 'paper', inset('top-right', y), { fontWeight: 600 }),
-  text(`k${n}l`, `{attr.k${n}l}`, COND, 7, 'tint', inset('top-right', y + 9), caps(7))];
-const BAND = 84; // mm: the violet band across the head of page 1
-// The band under the top margin and 9 mm or more of white, in whole grid lines (16 here).
-const OPENER_LINES = Math.ceil((BAND - MARGIN.y + 9) / (LEAD * 25.4 / 72));
-const opener = {
-  enabled: true, minHeight: pt(OPENER_LINES * LEAD), // so the columns under it start on the grid
-  slot: { elements: [
-    { kind: 'box', id: 'band', style: { backgroundColor: col('brand') }, placement: {
-      anchor: { to: 'bleed', edge: 'top-left' }, size: { width: 'fill', height: mm(BAND) } } },
-    mark(6, 'top-left', 12), maker(8.5, 'paper', 1.7),
-    text('doc', 'Datasheet {subtitle} · {publishDate}', MONO, 7.5, 'tint',
-      inset('top-right', 13.6)),
-    text('kicker', '{attr.kicker}', COND, 9.5, 'tint', inset('top-left', 30), caps(9.5)),
-    text('title', '{titleText}', COND, 64, 'paper', place('#kicker', 'below', 0, 0.5),
-      { fontWeight: 700, lineHeight: 1 }),
-    text('lead', '{attr.lead}', 'Fira Sans', 12, 'paper', place('#title', 'below', 0, 2.5,
-      { width: mm(108) }), { lineHeight: 1.32, align: 'left' }), // wraps within its width
-    text('status', 'Preliminary', COND, 7.5, 'ink', place('#lead', 'below', 0, 4.5), badge),
-    ...[1, 2, 3].flatMap((n) => keyFigure(n, 15 + 15 * n)),
-  ] },
-};
+const mark = (sz, edge, y) => ({ kind: 'image', id: 'mark', resourceId: 'logo',
+  placement: inset(edge, y, { width: mm(sz) }) });
+const maker = (sz, c, y) => text('maker', 'Pyxis Microdevices', COND, sz, c,
+  place('#mark', 'right-of', sz / 4, y), caps(sz));
+const keyFigure = (n, y, sz = 22, lsz = 7, dy = 9) => [
+  text(`k${n}`, `{attr.k${n}}`, COND, sz, 'paper', inset('top-right', y), { fontWeight: 600 }),
+  text(`k${n}l`, `{attr.k${n}l}`, COND, lsz, 'tint', inset('top-right', y + dy), caps(lsz))];
+const band = (h) => ({ kind: 'box', id: 'band', style: { backgroundColor: col('brand') },
+  placement: { anchor: { to: 'bleed', edge: 'top-left' }, size: { width: 'fill', height: mm(h) } },
+});
+const BAND = 84, OPENER_LINES = Math.ceil((BAND - MARGIN.y + 9) / (LEAD * 25.4 / 72));
+const opener = { enabled: true, minHeight: pt(OPENER_LINES * LEAD), slot: { elements: [
+  band(BAND), mark(6, 'top-left', 12), maker(8.5, 'paper', 1.7),
+  text('doc', 'Datasheet {subtitle} · {publishDate}', MONO, 7.5, 'tint', inset('top-right', 13.6)),
+  text('kicker', '{attr.kicker}', COND, 9.5, 'tint', inset('top-left', 30), caps(9.5)),
+  text('title', '{titleText}', COND, 64, 'paper', place('#kicker', 'below', 0, 0.5),
+    { fontWeight: 700, lineHeight: 1 }),
+  text('lead', '{attr.lead}', 'Fira Sans', 12, 'paper', place('#title', 'below', 0, 2.5,
+    { width: mm(108) }), { lineHeight: 1.32, align: 'left' }),
+  text('status', 'Preliminary', COND, 7.5, 'ink', place('#lead', 'below', 0, 4.5), badge),
+  ...[1, 2, 3].flatMap((n) => keyFigure(n, 15 + 15 * n)),
+] } };
 const header = { elements: [ // body pages only: the opener has its band
   text('running-title', '{chapterTitle}', COND, 9, 'brand', inset('top-left', 10.4),
     { fontWeight: 700, pages: 'body' }),
@@ -146,44 +134,49 @@ const footer = { elements: [ // every page: an image element works in a running 
 ] };
 // #endregion
 
-const config = () => ({ locale: 'en-us', // the datasheet is written in English
-  // Tables and figures count 1, 2, 3 through the document; table captions sit above.
+const screenOpener = { enabled: true, minHeight: pt(12 * LEAD), slot: { elements: [
+  band(56), mark(5, 'top-left', 9), maker(8, 'paper', 1.3),
+  text('status', 'Preliminary', COND, 7, 'ink', inset('top-right', 9.5), badge),
+  text('kicker', '{attr.kicker}', COND, 8.5, 'tint', inset('top-left', 21), caps(8.5)),
+  text('title', '{titleText}', COND, 42, 'paper', place('#kicker', 'below', 0, 0.5),
+    { fontWeight: 700, lineHeight: 1 }),
+  text('lead', '{attr.lead}', 'Fira Sans', 10, 'paper',
+    place('#title', 'below', 0, 1.8, { width: mm(84) }), { lineHeight: 1.3, align: 'left' }),
+  ...[1, 2, 3].flatMap((n) => keyFigure(n, 11 + 11 * n, 14, 6, 5.5)),
+] } };
+
+const config = { locale: 'en-us', // the datasheet is written in English
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, numberingTemplate: '{n}',
     ...(type.id === 'table' && { captionStyle: { position: 'above' } }) })),
   colorPalette, layout: { layoutType: 'double', gutterWidth: mm(6) },
   page: { width: mm(TRIM[0]), height: mm(TRIM[1]), dpi: 150, margins: { top: mm(MARGIN.y),
     bottom: mm(MARGIN.y), left: mm(MARGIN.x), right: mm(MARGIN.x) } },
-  bodyText: { // ragged-right sans with space between paragraphs, as reports are set
-    fontFamily: 'Fira Sans', fontSize: pt(9.3), lineHeight: pt(LEAD), color: col('ink'),
+  bodyText: { fontFamily: 'Fira Sans', fontSize: pt(9.3), lineHeight: pt(LEAD), color: col('ink'),
     boldFontWeight: 600, boldColor: col('ink'), italicColor: col('ink'), textAlign: 'left',
     referenceColor: col('brand'), firstLineIndent: pt(0), paragraphSpacing: true,
-    hyphenateAcrossColumns: 'withinPage' }, // no compound is divided over a page
-  headings: { fontFamily: COND, color: col('ink'),
-    levels: [ // 'any': a loose sheet has no rectos, so the H1 asks for no blank page
-      { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' },
-        advancedDesign: opener, marginBottom: pt(0) }, // the opener's minHeight sets the gap
-      // Margin and line add up to whole grid lines (three, then two), so the grid adds no air.
-      { level: 2, fontSize: pt(13), lineHeight: pt(2 * LEAD), color: col('brand'),
-        numberingTemplate: '{2}', marginTop: pt(LEAD), marginBottom: pt(0) },
-      { level: 3, fontSize: pt(10), lineHeight: pt(LEAD), fontWeight: 600,
-        numberingTemplate: '{2}.{3}', marginTop: pt(LEAD), marginBottom: pt(0) },
-    ] },
+    hyphenateAcrossColumns: 'withinPage' },
+  headings: { fontFamily: COND, color: col('ink'), levels: [
+    { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' },
+      advancedDesign: opener, marginBottom: pt(0) },
+    { level: 2, fontSize: pt(13), lineHeight: pt(2 * LEAD), color: col('brand'),
+      numberingTemplate: '{2}', marginTop: pt(LEAD), marginBottom: pt(0) },
+    { level: 3, fontSize: pt(10), lineHeight: pt(LEAD), fontWeight: 600,
+      numberingTemplate: '{2}.{3}', marginTop: pt(LEAD), marginBottom: pt(0) }] },
   headingStyles: [{ id: 'lead-in', marginTop: pt(0) }], // under the opener, level with column 2
-  unorderedLists: { color: col('brand'), fontWeight: 400, gap: mm(2.4),
-    marginTop: pt(0), marginBottom: pt(0), itemSpacing: pt(2) },
+  unorderedLists: { color: col('brand'), fontWeight: 400, gap: mm(2.4), marginTop: pt(0),
+    marginBottom: pt(0), itemSpacing: pt(2) },
   paragraphStyles: [{ id: 'colophon', fontSize: pt(7.5), lineHeight: pt(10), color: col('muted') }],
   chipStyles: [ // the first style is the default: pin names in mono on the violet wash
     { id: 'pin', fontFamily: MONO, fontSize: em(0.88), color: col('brand'),
       background: col('tint'), borderWidth: pt(0), borderRadius: pt(1.2) },
-    { id: 'code', fontFamily: MONO, fontSize: em(0.9), color: col('ink'), // bare: a face change
+    { id: 'code', fontFamily: MONO, fontSize: em(0.9), color: col('ink'),
       backgroundEnabled: false, borderWidth: pt(0), paddingX: pt(0) },
     ...[['preview', 'hazard', 'ink'], ['planned', 'zebra', 'muted'], ['active', 'brand', 'paper']]
       .map(([id, fill, ink]) => ({ id, fontFamily: COND, bold: true, color: col(ink),
-        background: col(fill), borderWidth: pt(0), borderRadius: pt(1.2) })),
-  ],
-  calloutStyles: [{ id: 'ratings', title: 'Absolute maximum ratings', backgroundEnabled: false,
-    stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('hazard') }, // no fill
-    padding: { top: mm(2.2), right: mm(0), bottom: mm(0), left: mm(0) }, marginTop: pt(2),
+        background: col(fill), borderWidth: pt(0), borderRadius: pt(1.2) }))],
+  calloutStyles: [{ id: 'ratings', title: 'Absolute maximum ratings', background: col('warn'),
+    stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('hazard') }, marginTop: pt(2),
+    padding: { top: mm(2.2), right: mm(2.4), bottom: mm(2.2), left: mm(2.4) },
     titleStyle: { fontSize: pt(9), ...caps(9, 700), color: col('ink') },
     body: { fontSize: pt(8.5), lineHeight: pt(12) },
     lists: { bulletChar: '–', color: col('muted') } }],
@@ -206,7 +199,12 @@ const config = () => ({ locale: 'en-us', // the datasheet is written in English
     note: { fontSize: pt(7.5), color: col('muted') } },
   // #endregion
   header, footer,
-});
+  htmlViewer: { overrides: { page: { margins: { top: mm(14), bottom: mm(14) } },
+    layout: { layoutType: 'single', fitFiguresToPage: true, hugClosingFloats: false },
+    header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginBottom: pt(0),
+      advancedDesign: screenOpener }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -340,18 +338,17 @@ const resources = [
     + 'capacitor, address pins to ground, and SDA, SCL and ALERT pulled up to a host.', CIRCUIT),
   svgResource('outline', 'Package outline and land pattern, 8-pin DFN, in mm.', 'Top, bottom '
     + 'and side views of the 2 × 2 mm body, and the land pattern with its two vias.', OUTLINE,
-  { position: 'bottom', span: 'page' }), // a strip across the foot of a page
+    { position: 'bottom', span: 'page' }),
   table('electrical', 'Electrical characteristics, *V*~DD~ = 1.6 V to 5.5 V and *T*~A~ = −40 °C '
     + 'to 125 °C unless noted', electricalTable(electrical), { styleId: 'electrical',
     placement: { position: 'top', span: 'page' }, note: 'Typical values at 3.3 V and 25 °C. '
       + '^1^ Tested at 25 °C and 50 °C, the rest by characterization. ^2^ Characterized, not '
       + 'tested in production. ^3^ One conversion a second, bus idle.' }),
-  // No placement: these float to the first free slot after their reference and split there.
   table('pins', 'Pin functions', groupedTable(pins, [9, 16, 10, 52]), { styleId: 'grouped',
     note: 'Types: P power, G ground, I input, O open-drain output, I/O open-drain input and '
       + 'output.' }),
-  table('registers', 'Register map', groupedTable(registers, [9, 17, 11, 50]), {
-    styleId: 'grouped', note: 'Reset values apply at power-on and after a general-call reset.' }),
+  table('registers', 'Register map', groupedTable(registers, [9, 17, 11, 50]), { styleId: 'grouped',
+    note: 'Reset values apply at power-on and after a general-call reset.' }),
   table('ordering', 'Order codes', Object.assign(parseTSV(ordering, { headerRows: 1 }), {
     columnWidths: [23, 29, 18, 17] }), { styleId: 'ordering',
     note: 'WLCSP-4: fixed address 48h, no ALERT output.' }),
@@ -359,27 +356,23 @@ const resources = [
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the layout uses, loaded before the build
-  'Fira Sans': ['400', '400i', '600', '600i'], // text; 600 is the bold
-  'Fira Sans Condensed': ['400', '400i', '600', '700'], // display: title, heads, captions
-  'Fira Mono': ['400'], // labels: pin names, codes, document number, the drawings' labels
-};
+const FONTS = { 'Fira Sans': ['400', '400i', '600', '600i'], 'Fira Mono': ['400'],
+  'Fira Sans Condensed': ['400', '400i', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const allText = [markdown, electrical, pins, registers, ordering].join('\n'); // all it prints
-await prepareFonts(allText, config(), kitFonts(FONTS));
+const allText = [markdown, electrical, pins, registers, ordering].join('\n');
+await prepareFonts(allText, config, kitFonts(FONTS));
 // #region drawing: the drawings' labels stay text, in the document's own label face
 // label() writes each <text> with font-family="Fira Mono". loadSvg runs the markup through
 // inlineSvgFonts, which embeds that face in the SVG, so the canvas draws the labels in it;
 // the PDF sets them as real text in the Fira Mono it embeds.
-await loadSvg('logo.svg', logo);
-const drawings = { pinout: pinout(), circuit: circuit(), outline: outline() }; // by resource id
+const drawings = { logo, pinout: pinout(), circuit: circuit(), outline: outline() };
 for (const [id, markup] of Object.entries(drawings)) await loadSvg(`${id}.svg`, markup);
 // #endregion
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources }, config,
   { ...kitFonts(FONTS), text: allText });
 showPages(doc, { title: 'PX-7021 datasheet' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
-  `${RECIPE}.pdf`); // the same faces; the drawings stay vectors with real text
+  `${RECIPE}.pdf`);
 
 // @kit core fonts viewer pdf images · the Cookbook inlines cookbook/_kit/*.js here
