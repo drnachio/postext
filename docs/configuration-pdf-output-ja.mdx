@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`** — `VDTDocument`（または本の各章を並べた配列）を受け取り、PDFの生のバイト列を返します。
 - **`PdfFontProvider`** — `renderToPdf`が新しいファミリー・ウェイト・スタイルの組み合わせを埋め込む際に呼び出すコールバック型です（`(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`）。`request.codePoints`にはその書体で組まれる全文字のコードポイントが渡されます。戻り値は単一のフォントファイル、または合わせて1つの書体を構成する複数ファイルの配列です（[中国語・日本語・韓国語のフォント](#中国語日本語韓国語のフォント)を参照）。
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`** — ページ上での`@font-face`宣言情報（`unicode-range`と宣言順の位置）をフォントのバイト列に付与するヘルパーです。`PdfFontFile`はこの2つの省略可能なプロパティを持つ`Uint8Array`です（[中国語・日本語・韓国語のフォント](#中国語日本語韓国語のフォント)を参照。postext-pdf 1.30以降）。
-- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
+- **`RenderToPdfOptions`** — `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, harfbuzzSubsetWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
   - `forms`：フォームフィールドにおける数値の書式（通貨記号、配置位置、区切り記号）と、入力値・初期値を表示する書体（`font`）を指定します（[フォームフィールド](#フォームフィールド)を参照）。
   - `outlines`、`accessible`、`colorSpace`：省略時はドキュメントの`pdfGeneration`設定がそのまま使われます（[PDF生成（設定）](/ja/docs/configuration-fonts-colors-viewers#pdf生成設定)を参照）。
   - `resourceBytes`と`previewBytes`：画像・図版のバイト列およびラスタープレビューを提供します（[リソースのバイト列と印刷用マスター](#リソースのバイト列と印刷用マスター)を参照）。

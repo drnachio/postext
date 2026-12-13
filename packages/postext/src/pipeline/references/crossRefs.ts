@@ -12,6 +12,7 @@ import { stringsFor } from '../../hyphenation/locale.js';
 import { toCapitals } from '../text/greekCaps.js';
 import { LATIN_CROSS_REF_STRINGS } from '../../defaults/text/latinLanguageStrings.js';
 import { INDIC_CROSS_REF_STRINGS } from '../../defaults/text/indicLanguageStrings.js';
+import { SEA_CROSS_REF_STRINGS } from '../../defaults/text/seaLanguageStrings.js';
 
 const NBSP = ' ';
 
@@ -138,6 +139,7 @@ const CROSS_REF_STRINGS: Readonly<Record<string, CrossRefStrings>> = {
   ar: { chapter: `الفصل${NBSP}{n}`, section: `القسم${NBSP}{n}`, page: `ص${NBSP}{n}` },
   ...LATIN_CROSS_REF_STRINGS,
   ...INDIC_CROSS_REF_STRINGS,
+  ...SEA_CROSS_REF_STRINGS,
 };
 
 /** The built-in cross-reference words for a document language. */

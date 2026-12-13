@@ -2,10 +2,10 @@
 // shorthand, style flags of a file, restyled faces, feature families and
 // stand-ins (#1276: split out of fonts.ts).
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
-import { cssWeightOrder, type FontVariantUse, parseFontString, registerFontCoverage, featureFamilyParts, freezeFontFeatures } from 'postext';
+import { cssWeightOrder, type FontVariantUse, parseFontString, registerFontCoverage, featureFamilyParts, freezeFontFeatures, familyFaceSettings, noteFontInstances } from 'postext';
 import { noteSvgFont } from '../svgImage';
 import type { Face } from '../fonts';
-import { noteMeasuredFace } from 'postext/shaping';
+import { noteMeasuredFace, variationAxisRanges } from 'postext/shaping';
 
 /**
  * The face of `faces` (one family's) that answers a weight and a style: of
@@ -106,11 +106,19 @@ export function register(face: Face): void {
   // and slant (#940); the alias is the family the book names.
   const bytes = declaredFace(face);
   GlobalFonts.register(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), face.family);
-  noteMeasuredFace(face.family, face.weight, face.style, bytes);
+  noteMeasuredFace(face.family, measuredWeight(face), face.style, bytes);
   noteSvgFont(bytes, face.family);
   // What the face's `cmap` covers, for the characters it lacks that Skia
   // draws from another face (`glyphFallback`, #1105).
   registerFontCoverage(face.family, face.weight, face.style, bytes);
+}
+
+/** The weights a face answers for as the measurer notes it: a variable
+ *  face's `wght` range (#2015), as a page declares it, so the text is
+ *  measured at the weight it asks for, the instance the PDF embeds. */
+function measuredWeight(face: Face): number | string {
+  const wght = variationAxisRanges(face.bytes).find((a) => a.tag === 'wght');
+  return wght ? `${wght.min} ${wght.max}` : face.weight;
 }
 
 /** The weight class and whether the slant bits (`OS/2` fsSelection, `head`
@@ -200,7 +208,10 @@ export function registerFeatureFamily(family: string, faces: readonly Face[]): F
   for (const face of faces) {
     if (face.family.toLowerCase() !== base) continue;
     const declared = declaredFace(face);
-    const frozen = freezeFontFeatures(declared, parts.features) ?? declared;
+    const frozen = parts.features.length > 0 ? freezeFontFeatures(declared, parts.features) ?? declared : declared;
+    // A variation family (#2015) is measured at its axes; Skia paints the
+    // file's default instance (the PDF embeds the instance itself).
+    if (parts.instance) noteFontInstances(parts.family, face.bytes);
     const copy: Face = { ...face, family, bytes: frozen };
     out.push(copy);
     const key = `${family}|${face.weight}|${face.style}|${face.source}|${face.bytes.byteLength}|figures`;
@@ -209,7 +220,7 @@ export function registerFeatureFamily(family: string, faces: readonly Face[]): F
     installSkiaShorthand();
     noteSkiaFace(family, face.weight, face.style);
     GlobalFonts.register(Buffer.from(frozen.buffer, frozen.byteOffset, frozen.byteLength), family);
-    noteMeasuredFace(family, face.weight, face.style, frozen);
+    noteMeasuredFace(family, measuredWeight(face), face.style, frozen, familyFaceSettings(family, undefined));
     registerFontCoverage(family, face.weight, face.style, frozen);
   }
   return out;

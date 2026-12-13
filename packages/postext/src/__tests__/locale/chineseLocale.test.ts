@@ -120,7 +120,7 @@ describe('Chinese locale tags', () => {
     expect(DOCUMENT_LANGUAGES.map((l) => l.tag)).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl',
       'en-GB', 'pl', 'cs', 'sk', 'hu', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'lv', 'hr', 'sl', 'sr-Latn', 'ro', 'tr', 'cy', 'ga', 'eu', 'gl', 'af', 'la',
       'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ko',
-      'hi', 'bn', 'pa', 'gu', 'ta', 'te', 'kn', 'ml', 'ar', 'ar-EG', 'ar-MA']);
+      'hi', 'bn', 'pa', 'gu', 'ta', 'te', 'kn', 'ml', 'th', 'lo', 'km', 'my', 'ar', 'ar-EG', 'ar-MA']);
     expect(DOCUMENT_LANGUAGES.slice(47, 50).map((l) => l.name)).toEqual(['中文（简体）', '中文（繁體）', '中文（香港）']);
   });
 });

@@ -1,0 +1,50 @@
+---
+title: "Emojis coloridos impressos como vetores"
+summary: "Um boletim de horta com emojis no título, nos intertítulos e nas listas: symbolFont nomeia Noto Color Emoji COLRv1, e o PDF pinta cada um como vetores."
+plain: "Um boletim de uma página de uma horta comunitária, com pequenos desenhos coloridos (emojis) de tomates, abelhas e regadores. O PDF desenha cada um com formas nítidas, e o texto e os emojis continuam podendo ser copiados."
+description: "Um boletim com emojis coloridos: symbolFont nomeia Noto Color Emoji COLRv1, o canvas a desenha e o postext-pdf pinta cada glifo com preenchimentos e degradês."
+question: "Como imprimo emojis coloridos em um PDF de modo que fiquem nítidos e o texto continue copiável?"
+aliases: ["emoji", "emojis coloridos", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "fonte colorida", "emojis vetoriais", "symbolFont", "emojis no PDF", "OpenType-SVG"]
+---
+
+## O que você vai compor
+
+O boletim de maio de uma associação de hortas, em página A5 a uma coluna: um título serifado em verde-folha com uma muda depois dele, um chapéu e um fio cor de argila, e depois seis seções cujos intertítulos começam cada um com um emoji, uma lista de datas, uma lista de cultivos com uma hortaliça no início de cada linha e emojis dentro das frases. O texto é Nunito Sans e os intertítulos Fraunces; nenhuma das duas tem um único emoji. `symbolFont` nomeia a Noto Color Emoji, então cada emoji sai dela no corpo do seu texto, é desenhado em cores no canvas e pintado no PDF como formas vetoriais.
+
+## Preparo
+
+### 1 · Uma fonte de emojis coloridos como fonte de símbolos
+
+O código deste passo é a resposta curta, mais acima. `symbolFont` ([fonte de símbolos](/pt/docs/configuration-fonts-colors-viewers#fonte-de-símbolos)) põe essa família atrás de todas as que a configuração nomeia, então um caractere que a fonte do texto não tem sai dela. A Noto Color Emoji é uma fonte colorida ([fontes coloridas](/pt/docs/configuration-fonts-colors-viewers#fontes-coloridas)): os seus glifos são camadas, recortes e degradês numa tabela `COLR`, não contornos. No PDF, o postext-pdf pede ao HarfBuzz que pinte cada emoji e escreve essas chamadas de pintura como caminhos, preenchimentos e sombreamentos de PDF. Por baixo, o emoji é escrito outra vez como texto no modo de renderização invisível, então quem copia "Tomatoes" da lista da edição em inglês recebe 🍅 Tomatoes, e uma busca por 🐝 encontra o intertítulo.
+
+### 2 · O arquivo COLRv1, recortado na medida do boletim
+
+<Excerpt region="fonts" />
+
+A Noto Color Emoji existe em dois formatos de cor. A Fontsource serve o de SVG dentro de OpenType, que o postext-pdf imprime mas o Chrome não desenha, então o canvas mostraria espaços em branco. A versão do próprio Google é COLRv1, que o Chrome desenha e o postext-pdf pinta. A receita leva na sua pasta `assets` um recorte dessa versão com só os vinte emojis das duas edições do boletim, 18 KB, e o `resolve` e o `pdfFonts` da receita entregam o mesmo arquivo à tela e ao `renderToPdf`. `decompressWoff2` o transforma no TrueType que o backend de PDF lê; as tabelas de cor sobrevivem à conversão.
+
+### 3 · Emojis nos intertítulos, nas listas e na abertura
+
+<Excerpt region="heads" />
+
+Nada nos estilos menciona emojis. O título é um texto de design em Fraunces a 32 pt alimentado pelo título do documento, e o seu 🌱 vem da fonte de símbolos a 32 pt. Os intertítulos pegam os seus a 13 pt, os itens de lista e o texto corrido a 10 pt, e o 🌸 da despedida a 8,5 pt, em itálico: um glifo colorido tem uma só variante, então a despedida em itálico o mantém em pé. As cores do emoji são as dele, qualquer que seja a cor do texto.
+
+<PageShot page={1} crop="0,0,1,0.45" caption="O título, o chapéu e as primeiras seções: todos os emojis vêm da Noto Color Emoji COLRv1." />
+
+## Variações
+
+### Uma fonte de emojis SVG dentro de OpenType
+
+O Twemoji e a Noto Color Emoji da Fontsource são fontes SVG dentro de OpenType. O postext-pdf também as pinta como vetores, a partir da tabela `SVG` da fonte, então o PDF sai igual; só as pré-visualizações do navegador perdem a cor.
+
+```diff
+-const EMOJI_FILE = asset('noto-color-emoji-garden.woff2');
++const EMOJI_FILE = 'https://cdn.jsdelivr.net/npm/@fontsource/noto-color-emoji@5/files/'
++  + 'noto-color-emoji-emoji-400-normal.woff2';
+```
+
+## Erros comuns
+
+- Uma fonte de emojis em bitmap (Apple Color Emoji, a versão `CBDT` da Noto Color Emoji) não tem vetores para pintar: o PDF imprime os seus glifos de contorno, se houver, e nada da sua cor.
+- Os modos de mesclagem do COLRv1 são pintados como sobreposições simples. A Noto Color Emoji não os usa; uma fonte que use pode imprimir alguma camada um pouco diferente do navegador.
+- Um arquivo completo da Noto Color Emoji tem cerca de 10 MB. Um livro com poucos emojis faz melhor com um recorte como o desta receita, feito com qualquer ferramenta de subconjunto que mantenha as tabelas `COLR` e `CPAL`.

@@ -50,8 +50,8 @@ async function note(file: KeptFile): Promise<void> {
       return;
     }
   }
-  const { family, weight, style, unicodeRange, featureSettings } = file.face;
-  noteMeasuredFace(family, weight, style, bytes, { unicodeRange, featureSettings });
+  const { family, weight, style, unicodeRange, featureSettings, variationSettings } = file.face;
+  noteMeasuredFace(family, weight, style, bytes, { unicodeRange, featureSettings, variationSettings });
 }
 
 /**

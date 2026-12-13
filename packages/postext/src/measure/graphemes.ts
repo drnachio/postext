@@ -5,6 +5,8 @@
  * accent takes one share of it, as the renderers paint it.
  */
 
+import { clingsToAfter } from './wordLists/scripts.js';
+
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 /** Text whose graphemes are not one UTF-16 unit each: combining marks,
@@ -37,8 +39,9 @@ export function lastGrapheme(text: string): string {
 }
 
 /** The viramas of the Indic scripts (Devanagari to Malayalam, and
- *  Sinhala's al-lakuna): a consonant after one joins it into a conjunct. */
-const VIRAMA_RE = /[्্੍્୍்్್്්]/;
+ *  Sinhala's al-lakuna), the Khmer coeng and the Myanmar virama (#2015):
+ *  a consonant after one joins it into a conjunct or stacks under it. */
+const VIRAMA_RE = /[्্੍્୍்్್്්្္]/;
 /** A mark, or a joiner or non-joiner: never the first character of a piece. */
 const CLINGS_RE = /[\p{M}‌‍]/u;
 
@@ -58,6 +61,8 @@ export function cutsBetweenGraphemes(text: string, at: number): boolean {
   const next = text[at]!;
   const prev = text[at - 1]!;
   if (CLINGS_RE.test(next) || prev === '‍' || VIRAMA_RE.test(prev)) return false;
+  // Nor after a Thai or Lao vowel written before its consonant (เ ແ).
+  if (clingsToAfter(before)) return false;
   const around = text.slice(Math.max(0, at - 12), Math.min(text.length, at + 12));
   if (!COMPLEX_RE.test(around)) return true;
   const offset = at - Math.max(0, at - 12);

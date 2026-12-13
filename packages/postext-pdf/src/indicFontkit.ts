@@ -20,6 +20,9 @@ type Layout = (text: unknown, features?: unknown, script?: string, language?: st
 const INDIC_TAGS = new Set([
   'deva', 'dev2', 'beng', 'bng2', 'guru', 'gur2', 'gujr', 'gjr2', 'orya', 'ory2',
   'taml', 'tml2', 'telu', 'tel2', 'knda', 'knd2', 'mlym', 'mlm2', 'sinh',
+  // Thai, Lao, Khmer and Myanmar (#2015): fontkit sets the last two with
+  // the same state machine.
+  'thai', 'lao ', 'khmr', 'mymr', 'mym2',
 ]);
 
 const guarded = new WeakSet<object>();

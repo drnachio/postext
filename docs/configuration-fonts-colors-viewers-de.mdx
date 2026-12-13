@@ -228,6 +228,67 @@ Postext berücksichtigt die aktivierten Features bereits bei der Textmessung. Da
 - **PDF**: bettet die ursprünglichen Schriftdateien ein und formt den Text direkt mit den angeforderten OpenType-Features.
 - **Kommandozeile**: Da Skias Canvas-Backend keine OpenType-Features direkt anwendet, registriert `postext` eine Kopie der Schrift, deren `cmap`-Tabelle jede Ziffer auf die gewünschte Ersatzglyphe abbildet. Das deckt einfache Eins-zu-eins-Ersetzungen ab; Schriften, die Ziffern über kontextabhängige Regeln tauschen, behalten auf der Kommandozeile ihre Standardziffern.
 
+## Variable Schriften
+
+*Seit postext 1.135.* Eine variable Schrift enthält in einer einzigen Datei einen ganzen Gestaltungsraum: Strichstärke, Breite, optische Größe und alle weiteren Achsen, die ihr Gestalter ihr mitgegeben hat (Roboto Flex hat dreizehn). `fontVariations` benennt Punkte in diesem Raum, und jedes Schriftfeld kann den Namen danach wie einen Familiennamen verwenden.
+
+```ts
+interface FontVariationFamily {
+  name: string;                    // der Name, den die Stile verwenden
+  family: string;                  // die variable Familie, aus deren Dateien sie gesetzt wird
+  instance?: string;               // eine benannte Instanz der Schrift ('Condensed', 'Italic')
+  axes?: Record<string, number>;   // Achsenwerte nach Tag, mit Vorrang vor denen der Instanz
+}
+
+interface PostextConfig {
+  // ...
+  fontVariations?: FontVariationFamily[];
+}
+```
+
+```ts
+const config: PostextConfig = {
+  fontVariations: [
+    { name: 'Flex Headline', family: 'Roboto Flex', axes: { wdth: 25, wght: 1000 } },
+    { name: 'Flex Quote', family: 'Roboto Flex', instance: 'Italic', axes: { wdth: 112 } },
+  ],
+  headings: { fontFamily: 'Flex Headline' },
+  paragraphStyles: [{ id: 'quote', fontFamily: 'Flex Quote' }],
+};
+```
+
+Dieselbe Familie können Sie auch ohne `fontVariations` direkt in ein Schriftfeld schreiben: `'Roboto Flex@wdth=75+GRAD=-25'` setzt Achsen, `'Roboto Flex@#Condensed'` eine benannte Instanz, und beides lässt sich kombinieren (`'Roboto Flex@#Italic+wdth=112'`). Die Einträge in `fontVariations` werden beim Einlesen der Konfiguration in diese Form umgeschrieben.
+
+### Welche Achsenwerte ein Stil bekommt
+
+- **Die Strichstärke folgt dem Text**, solange `wght` nicht gesetzt ist: Ein fetter Abschnitt in `Flex Quote` wird mit Strichstärke 700 derselben Instanz gesetzt.
+- **Die optische Größe folgt dem Schriftgrad.** Hat die Schrift eine `opsz`-Achse und legt der Stil sie nicht fest, erhält jeder Schriftgrad seine eigene optische Größe, in CSS-Pixeln, wie Browser sie zählen: 10-pt-Text wird mit `opsz` 13,33 gesetzt, ein 48-pt-Titel mit 64.
+- **Eine benannte Instanz** liefert alle ihre Achsen außer Strichstärke und optischer Größe, die weiterhin dem Text folgen. Werte in `axes` haben Vorrang vor denen der Instanz.
+- **Ein Wert außerhalb des Bereichs einer Achse** wird auf diesen Bereich begrenzt; eine Achse, die die Schrift nicht hat, wird ignoriert.
+
+### Variable Schriften in jeder Ausgabe
+
+Das Layout misst jeden Stil mit HarfBuzz bei seinen eigenen Achsenwerten, sodass die Zeilenumbrüche in allen Ausgaben übereinstimmen:
+
+- **Canvas-Vorschau und Layout-Worker**: Die Schriftdatei wird unter dem Namen der variablen Familie mit dem `FontFace`-Deskriptor `variationSettings` ein weiteres Mal registriert, so wie die [Ziffernarten](#ziffernarten) ihre Feature-Familien registrieren.
+- **HTML und EPUB**: die Basisfamilie mit CSS `font-variation-settings`.
+- **PDF**: Für jede Kombination von Achsenwerten und für jede verwendete Strichstärke und Größe wird eine statische Instanz der Schrift erzeugt (der Instancer von HarfBuzz, `harfbuzz-subset.wasm`). Das PDF enthält so gewöhnliche Konturen und verlangt vom Anzeigeprogramm keine Unterstützung variabler Schriften. Ein Host, der die wasm-Datei an anderer Stelle bereitstellt, übergibt sie über die Option `harfbuzzSubsetWasm` von `renderToPdf`. Lässt sich der Instancer nicht laden, greift das PDF auf die Standardinstanz der Schrift zurück und warnt mit `variableFontDefaultInstance`.
+- **Kommandozeile**: PDFs wie oben; die Seitenbilder von Skia zeichnen die Standardinstanz.
+
+## Farbschriften
+
+*Seit postext 1.135.* Eine Farbschrift zeichnet ihre Glyphen in farbigen Ebenen: COLRv0 (flache Ebenen aus einer Palette), COLRv1 (Verläufe, Transformationen und Beschneidungen) oder SVG-in-OpenType. Emoji-Schriften sind der übliche Fall und `symbolFont` der übliche Weg, eine davon zu nutzen: Tragen Sie dort `'Noto Color Emoji'` ein, stammt jedes Emoji, das den Textschriften fehlt, aus dieser Schrift.
+
+Im PDF wird jede Farbglyphe als Vektorgrafik gemalt: Beschneidungspfade, Volltonflächen sowie lineare, radiale und konische Verläufe, gelesen aus der `COLR`-Tabelle der Schrift über die Paint-Aufrufe von HarfBuzz oder aus ihrer `SVG`-Tabelle. Zusätzlich wird die Glyphe als Text im Rendermodus 3 (unsichtbar) geschrieben, sodass Kopieren, Suchen und Screenreader weiterhin das Zeichen erhalten. Die Schrift wird ohne ihre Farbtabellen eingebettet. Das PDF bleibt als PDF/A und PDF/UA gültig; PDF/A-1, das keine Transparenz kennt, macht durchscheinende Farben deckend.
+
+Was jedes Format ausgibt:
+
+- **COLRv0 und COLRv1**: von aktuellen Browsern in der Canvas-Vorschau und im HTML-Betrachter gezeichnet und im PDF gedruckt.
+- **SVG-in-OpenType**: im PDF gedruckt, aber Chrome zeichnet die Farbglyphen nicht. Fontsource liefert Noto Color Emoji in diesem Format; für die Browservorschauen verwenden Sie Googles COLRv1-Schnitt (die Familie `Noto Color Emoji` auf Google Fonts oder eine Datei, die Sie hochladen).
+- **Bitmap-Farbschriften** (`CBDT`, `sbix`) werden im PDF nicht gemalt; ihre Glyphen erscheinen mit den Konturen der Schrift, sofern sie welche hat.
+
+Füllmethoden in COLRv1 werden als einfache Überlagerungen gemalt, und vertikaler Text sowie Text auf SVG-Pfaden behalten die Konturglyphen der Schrift.
+
 ## Farbpalette
 
 Über `colorPalette` in `PostextConfig` definieren Sie eine Bibliothek benannter Farbfelder, auf die jeder `ColorValue` in Ihrer Konfiguration verweisen kann. Das Prinzip entspricht CSS Custom Properties oder dem Farbfelder-Bedienfeld in InDesign: Ändern Sie eine Farbe in der Palette einmal, und sämtliche verknüpften Elemente im Buch passen sich automatisch an.

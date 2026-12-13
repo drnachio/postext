@@ -139,6 +139,12 @@ export interface RenderToPdfOptions {
    *  and cannot reach those CDNs. Only the first successful load counts:
    *  HarfBuzz is loaded once per module instance. */
   harfbuzzWasm?: HarfBuzzWasmSource;
+  /** Where to load HarfBuzz's subsetter (`harfbuzz-subset.wasm`) from,
+   *  which writes the static instances a variable font is embedded as
+   *  (#2015): looked for beside postext's `shaping` module, then on
+   *  jsDelivr, when not given. Without it a variable font is embedded at
+   *  its default instance, with a `variableFontDefaultInstance` warning. */
+  harfbuzzSubsetWasm?: HarfBuzzWasmSource;
   /** Print production settings (PDF/X standard, output profile, black,
    *  …). When omitted, the first document's `config.print`, else the
    *  defaults (no PDF/X). A PDF/X standard, or a `'cmyk'` colour space,
@@ -258,6 +264,8 @@ export async function renderToPdf(
   const fontCache = new FontCache(pdfDoc, fontProvider, {
     onFallback: (f) => warn(fontFallbackWarning(f)),
     onFileIssue: (issue) => warn(fileIssueWarning(issue)),
+    opticalScale: 96 / (first.config.page.dpi || 96),
+    ...(options.harfbuzzSubsetWasm !== undefined ? { harfbuzzSubsetWasm: options.harfbuzzSubsetWasm } : {}),
   });
   // The faces of every chapter at once, each with the characters set in
   // it: a provider serving a family as slices is asked once per face.
@@ -269,7 +277,8 @@ export async function renderToPdf(
   // right-to-left or joining scripts; the pages are then shaped with it
   // synchronously. Without it the PDF still builds, its Arabic marks
   // misplaced: said loudly, since nothing else in the file shows it.
-  if (setsComplexScript(fontText)) {
+  // Colour fonts (#2015) are painted with HarfBuzz's paint API too.
+  if (setsComplexScript(fontText) || fontCache.hasColorFaces()) {
     await loadComplexShaper(options.harfbuzzWasm, ({ reason }) => warn({
       kind: 'complexShapingUnavailable',
       reason,

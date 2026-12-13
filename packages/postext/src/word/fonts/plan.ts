@@ -256,9 +256,11 @@ export function wordFontFor(plan: WordFontPlan, fontString: string): WordFontRef
   // A feature family (`Lora@onum`, #1237) is its base family's face with
   // the figures it asks for.
   const parts = featureFamilyParts(req.family);
-  if (parts.features.length === 0) return { family: req.family, bold: req.weight >= 600, italic: req.style === 'italic' };
+  // A variation family (#2015) is its base family's face in Word, which
+  // sets no axes.
+  if (parts.features.length === 0 && parts.axes.length === 0 && !parts.instance) return { family: req.family, bold: req.weight >= 600, italic: req.style === 'italic' };
   const base = planned(plan, parts.family, req.weight, req.style) ?? { family: parts.family, bold: req.weight >= 600, italic: req.style === 'italic' };
-  return { ...base, features: parts.features };
+  return parts.features.length > 0 ? { ...base, features: parts.features } : base;
 }
 
 function planned(plan: WordFontPlan, family: string, weight: number, style: 'normal' | 'italic'): WordFontRef | undefined {

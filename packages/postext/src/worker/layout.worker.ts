@@ -13,6 +13,7 @@ import type { BuildPassInfo } from '../pipeline/build.js';
 import { initMathEngine, initMathSpeech, isMathReady } from '../math/index.js';
 import { documentLanguageOf } from '../hyphenation/locale.js';
 import { contentHasScore, initMusicEngine, isMusicReady } from '../music/index.js';
+import { contentNeedsWordLists, loadContentWordLists } from '../measure/wordLists/index.js';
 import { contentHasMath } from '../parse/inlineSnippet.js';
 import { citationEngine, ensureCitationEngine, mayNeedCitations } from '../citations/registry.js';
 import { createMeasurementCache, evictFontFamilies } from '../measure/index.js';
@@ -321,6 +322,9 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     if (math?.altText === 'speech' && isMathReady()) {
       await initMathSpeech(math.speech?.locale ?? documentLanguageOf(msg.config), math.speech?.style).catch(() => undefined);
     }
+    // The word lists of Thai, Lao, Khmer and Myanmar text (#2015), so its
+    // lines break between the lists' words from the first build.
+    if (contentNeedsWordLists(content)) await loadContentWordLists(content).catch(() => undefined);
     // The music engraver (#1172), for a document with a notation fence.
     // A failed start leaves the scores as placeholders.
     if (!isMusicReady() && contentHasScore(content)) {

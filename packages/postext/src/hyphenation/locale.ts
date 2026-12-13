@@ -64,17 +64,32 @@ function isRightToLeftLanguage(tag: unknown): boolean {
   return directionOf(tag) === 'rtl';
 }
 
+/** The scripts written without spaces between words that a line breaks
+ *  between the words of a word list (#2015): Thai, Lao, Khmer, Myanmar. */
+const WORD_LIST_SCRIPT_TAGS = new Set(['Thai', 'Laoo', 'Khmr', 'Mymr']);
+
+/** Whether `tag` names a language written in Thai, Lao, Khmer or Myanmar
+ *  script once maximised (`'th'`, `'lo'`, `'km'`, `'my'`, Shan `'shn'`):
+ *  its lines break between words found in a word list (#2015), never
+ *  inside one with a hyphen. */
+export function isWordListLanguage(tag: unknown): boolean {
+  const script = localeScript(tag);
+  return script !== undefined && WORD_LIST_SCRIPT_TAGS.has(script);
+}
+
 /**
  * Whether `tag` names a language set without hyphenation: Chinese,
- * Japanese and Korean ({@link isCjkLanguage}), and the languages written in
- * a right-to-left script — Arabic, Persian, Urdu, Hebrew, Yiddish… An
+ * Japanese and Korean ({@link isCjkLanguage}), the languages written in
+ * a right-to-left script — Arabic, Persian, Urdu, Hebrew, Yiddish… — and
+ * Thai, Lao, Khmer and Myanmar ({@link isWordListLanguage}). An
  * Arabic word is never divided at a line end: its letters join, and the
  * line is justified with the spaces and kashida instead (arabic-typography
- * §5); Hebrew books do not divide words either. No patterns ship for any
- * of them, and asking for none is not a fallback worth reporting.
+ * §5); Hebrew books do not divide words either, nor Thai ones, whose lines
+ * break between words instead. No patterns ship for any of them, and
+ * asking for none is not a fallback worth reporting.
  */
 export function isUnhyphenatedLanguage(tag: unknown): boolean {
-  return isCjkLanguage(tag) || isRightToLeftLanguage(tag);
+  return isCjkLanguage(tag) || isRightToLeftLanguage(tag) || isWordListLanguage(tag);
 }
 
 /** `Intl.Locale(tag).maximize()`, memoised; `undefined` for a tag the

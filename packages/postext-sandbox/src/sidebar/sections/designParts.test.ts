@@ -8,8 +8,9 @@ import { SETTINGS_GROUPS, SETTINGS_SECTIONS } from './registry.js';
 
 const OWN = new Set<string>(BOOK_OWN_KEYS);
 /** Settings a section edits that its registry entry does not list: the
- *  symbol font is a field of the Body text section. */
-const UNLISTED: Record<string, string> = { symbolFont: 'text' };
+ *  symbol font is a field of the Body text section; the variable font
+ *  styles (#2015) are edited in the Fonts panel. */
+const UNLISTED: Record<string, string> = { symbolFont: 'text', fontVariations: 'text' };
 
 describe('design parts and the Design panel', () => {
   it('has one part per settings group, in the same order', () => {

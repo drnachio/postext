@@ -1,0 +1,63 @@
+---
+title: "一种可变字体，从轴上取出五种样式"
+summary: "一篇只用 Roboto Flex 排的杂志专题：fontVariations 在选定的轴值上命名四种样式，PDF 为每种样式嵌入一个静态实例。"
+plain: "一篇杂志文章，讲从前铅字的每个字号都要单独刻制。页面上的每种样式，从窄窄的标题到小字正文，都出自同一个字体文件，它可以变宽、变窄或变粗。"
+description: "用一种可变字体排杂志专题：fontVariations 按样式设定 Roboto Flex 的宽度、字重和 grade，PDF 嵌入静态实例。"
+question: "怎样从一种可变字体取出几种样式，宽度和字重由我选，并保留到 PDF 里？"
+aliases: ["可变字体", "fontVariations", "font-variation-settings", "wght", "wdth", "opsz", "光学尺寸", "命名实例", "GRAD", "Roboto Flex", "窄体标题", "静态实例"]
+---
+
+## 成品一览
+
+一本字体杂志里的两页专题，页面 200 × 260 毫米，分两栏：一行引题，一个横贯版面、又窄又黑的标题，一段宽而细的导语，然后是 9 pt 的正文，中间有一段斜体的引文。页面上的每个字母都是 Roboto Flex，出自 Fontsource 提供的同一个可变字体文件。`fontVariations` 的四个条目命名了不同于字体默认样式的几种样式：标题取宽度 25、字重 1000，导语取宽度 151、字重 300，引文取字体的 Italic 实例并稍微放宽，引题和小标题则收窄，并用 grade 轴加深。正文不设任何轴，它的光学尺寸跟随字号。
+
+## 做法
+
+### 1 · 给设计空间里的每个点起名
+
+这一步的代码就是上面的简短回答。`fontVariations` 的每个条目（[可变字体](/zh/docs/configuration-fonts-colors-viewers#可变字体)）给可变字族在选定的轴值上起一个名字；样式随后在 `fontFamily` 里使用这个名字，就像它是一个独立的字族。条目没有写的轴保持字体的默认值，但有两个例外：字重跟随文字的字重，所以引文里的一段粗体就是同一实例的 700 字重；光学尺寸跟随文字的字号，按浏览器的算法以 CSS 像素计。像 `'Italic'` 这样的实例名会带来字体 `fvar` 表为它给出的所有轴值，这两个轴除外，而 `axes` 的设置优先于实例。
+
+### 2 · 正文不设轴
+
+<Excerpt region="page" />
+
+`bodyText` 指定的就是可变字族本身 `'Roboto Flex'`。它的 9 pt 等于 12 个 CSS 像素，所以排版按 `opsz` 12 测量、PDF 按 `opsz` 12 印出，取的是轴上正文那一端：字腔开阔，字距宽松。96 pt 的标题从同一个文件取 `opsz` 128，13 pt 的导语取 17.33。这些数字没有人写：它们来自字号。
+
+### 3 · 样式、开篇和书眉都用这些名字
+
+<Excerpt region="styles" />
+
+开篇的引题和标题、两个段落样式、小标题和书眉，用的是 `'Flex Kicker'`、`'Flex Headline'`、`'Flex Standfirst'` 和 `'Flex Quote'`。设计文字可以像使用任何字族一样使用变体字族。小标题在 `'Flex Kicker'` 上设 `fontWeight: 700`，这样 `wght` 留空：它们是宽度 50、grade 150、字重 700。开篇的引题用同一字族的 700 字重，全部大写。
+
+<PageShot page={1} crop="0,0,1,0.42" caption="开篇：标题取宽度 25、字重 1000，导语取宽度 151、字重 300，全部出自一个文件。" />
+
+### 4 · 屏幕和 PDF 用同一个文件
+
+<Excerpt region="fonts" />
+
+Fontsource 的 `@fontsource-variable/roboto-flex` 包里有一个名为 `full` 的文件，含全部十三个轴。本配方的 `resolve` 对每个字面都用它来回应，`pdfFonts` 把它的 TrueType 交给 `renderToPdf`。屏幕上，每种样式都是这同一个文件，以样式名和 `font-variation-settings` 注册；PDF 里，postext-pdf 用 HarfBuzz 为每种样式、字重和字号切出一个静态实例，所以任何 PDF 阅读器都能画出它，换行位置也和排版测量的一样。
+
+## 变化
+
+### 只用一个命名实例
+
+样式可以只取一个实例，不设自己的轴。字体里的名字就是它 `fvar` 表里的名字，和字体菜单列出的一样。
+
+```diff
+-  { name: 'Flex Quote', family: FLEX, instance: 'Italic', axes: { wdth: 112 } },
++  { name: 'Flex Quote', family: FLEX, instance: 'Italic' },
+```
+
+### 固定光学尺寸
+
+图注要和正文看起来一样，不管字号多大，就自己设定 `opsz`。
+
+```diff
++  { name: 'Flex Caption', family: FLEX, axes: { opsz: 12 } },
+```
+
+## 常见问题
+
+- 一个字族的静态字体（`@fontsource/roboto-flex`）没有轴：用它们排的变体字族按该字体本身的字形画出；如果给的文件是可变字体但实例生成器加载不了，PDF 会给出 `variableFontDefaultInstance` 警告。
+- 超出范围的轴值会被限制在范围内。Roboto Flex 的宽度从 25 到 151，所以 `wdth: 10` 排出来是 25。
+- grade（`GRAD`）改变笔画的粗细，但不改变字母的宽度，所以从不移动换行位置；字重会。

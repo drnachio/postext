@@ -18,7 +18,8 @@ export interface DocumentLanguage {
  *  Simplified characters, in Traditional characters (Taiwan) and in
  *  Traditional characters as set in Hong Kong, then Japanese, then Korean
  *  (#2013), then the Indic languages (#2014: Hindi, Bengali, Punjabi,
- *  Gujarati, Tamil, Telugu, Kannada, Malayalam), then Arabic
+ *  Gujarati, Tamil, Telugu, Kannada, Malayalam), then Thai, Lao, Khmer and
+ *  Myanmar (#2015), then Arabic
  *  — bare, as set in Egypt and as set in Morocco. The strings are the same
  *  in the three Arabic entries; the region decides what a regional default
  *  reads from the tag (digits: Arabic-Indic ٠–٩ in the Mashriq, European
@@ -84,6 +85,10 @@ export const DOCUMENT_LANGUAGES: readonly DocumentLanguage[] = Object.freeze([
   { tag: 'te', name: 'తెలుగు' },
   { tag: 'kn', name: 'ಕನ್ನಡ' },
   { tag: 'ml', name: 'മലയാളം' },
+  { tag: 'th', name: 'ไทย' },
+  { tag: 'lo', name: 'ລາວ' },
+  { tag: 'km', name: 'ខ្មែរ' },
+  { tag: 'my', name: 'မြန်မာ' },
   { tag: 'ar', name: 'العربية' },
   { tag: 'ar-EG', name: 'العربية (مصر)' },
   { tag: 'ar-MA', name: 'العربية (المغرب)' },

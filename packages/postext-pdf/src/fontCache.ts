@@ -1,4 +1,5 @@
 import { cssWeightOrder, featureFamilyParts } from 'postext';
+import { isColorFontFile, noteColorFont, withoutColorTables } from './pdf-backend/text/colorGlyphs.js';
 import { padTrueTypeGlyphs } from './trueTypePadding.js';
 import { type PDFFont, type PDFDocument, PDFDict, PDFName, PDFRef, PDFStream } from 'pdf-lib';
 import { fontKey, parseFontString } from './fontString.js';
@@ -11,6 +12,8 @@ import { keepIndicOutOfFontkit } from './indicFontkit.js';
 import { type FontFallback, type FontFileIssue, type LoadedFace, type PdfFontAnswer, type FaceSpec, type PdfFontProvider, CFF_WHOLE_WARN_BYTES, fontFilesOf, declarationOf, fallbackFaces, type FontMissingGlyphs } from './fontCache/fontFiles.js';
 import { isCffOpenType, coverAllGlyphWidths, coverAllGlyphUnicode, spaceGlyphForSpace } from './fontCache/glyphTables.js';
 import { declareCffProgram } from './fontCache/cffProgram.js';
+import { VariableFiles } from './fontCache/variableFaces.js';
+import type { HarfBuzzWasmSource } from 'postext/shaping';
 
 export { coverAllGlyphWidths, toUnicodeCmap, coverAllGlyphUnicode, spaceGlyphForSpace } from './fontCache/glyphTables.js';
 export { declaredFontFile, declarationOf, fontFilesOf, withBareFiles, inDeclarationOrder, CFF_WHOLE_WARN_BYTES, fallbackFaces } from './fontCache/fontFiles.js';
@@ -31,6 +34,13 @@ export interface FontCacheOptions {
   /** Size from which a CFF face embedded whole is reported
    *  ({@link CFF_WHOLE_WARN_BYTES} by default). */
   cffWarnBytes?: number;
+  /** HarfBuzz's subsetter (`harfbuzz-subset.wasm`), which writes the
+   *  static instances of variable fonts (#2015); looked for beside
+   *  postext's `shaping` module, then on a CDN, when not given. */
+  harfbuzzSubsetWasm?: HarfBuzzWasmSource;
+  /** CSS px per layout px (96 / the page's dpi): a variable face's
+   *  optical size (`opsz`) is the text's size in CSS px (#2015). */
+  opticalScale?: number;
 }
 
 /**
@@ -75,6 +85,10 @@ export class FontCache {
   private onFallback?: (fallback: FontFallback) => void;
   private onFileIssue?: (issue: FontFileIssue) => void;
   private cffWarnBytes: number;
+  /** Variable files as the instances the pages set them at (#2015). */
+  private variable: VariableFiles;
+  /** Provider answers by face, for the other sizes of a variable face. */
+  private answers = new Map<string, Promise<PdfFontAnswer>>();
 
   constructor(
     private pdfDoc: PDFDocument,
@@ -85,6 +99,7 @@ export class FontCache {
     this.onFallback = opts.onFallback;
     this.onFileIssue = opts.onFileIssue;
     this.cffWarnBytes = opts.cffWarnBytes ?? CFF_WHOLE_WARN_BYTES;
+    this.variable = new VariableFiles(opts.harfbuzzSubsetWasm, opts.opticalScale);
   }
 
   /** Embed a font file, once per distinct content and features. `spec` is
@@ -107,7 +122,11 @@ export class FontCache {
       // fontkit's TrueType subsetter mis-writes the offsets of fonts whose
       // glyph records are not 4-byte aligned (instanced variable fonts,
       // typically): pad them first so every glyph survives the subset.
-      const embeddable = subset ? padTrueTypeGlyphs(bytes) : bytes;
+      // A colour font (#2015) is embedded without its colour tables, its
+      // glyphs painted as vectors from the file itself.
+      const color = isColorFontFile(bytes);
+      const plain = color ? withoutColorTables(bytes) : bytes;
+      const embeddable = subset ? padTrueTypeGlyphs(plain) : plain;
       // Given as a list: fontkit records the features it applied in the
       // object it is handed, which pdf-lib hands it again for every run.
       const embedded = await this.pdfDoc.embedFont(embeddable, { subset, ...(features.length > 0 ? { features: [...features] as unknown as Record<string, boolean> } : {}) });
@@ -128,6 +147,7 @@ export class FontCache {
       spaceGlyphForSpace(embedded);
       this.embedded.add(embedded);
       this.fileOf.set(embedded, bytes);
+      if (color) noteColorFont(embedded, bytes);
       return embedded;
     })();
     same.push({ bytes, features: featureKey, font });
@@ -138,24 +158,30 @@ export class FontCache {
   /** Embed every file of a provider answer, in order, dropping repeats:
    *  the fonts, and what the provider says of each (the first time it
    *  gives a file). */
-  private async embedAnswer(answer: PdfFontAnswer, spec: FaceSpec): Promise<{ fonts: PDFFont[]; declarations: Map<PDFFont, FileDeclaration> }> {
+  private async embedAnswer(answer: PdfFontAnswer, spec: FaceSpec, px?: number): Promise<{ fonts: PDFFont[]; declarations: Map<PDFFont, FileDeclaration>; sized: boolean; failed?: string }> {
     const fonts: PDFFont[] = [];
     const declarations = new Map<PDFFont, FileDeclaration>();
+    let sized = false;
+    let failed: string | undefined;
     for (const file of fontFilesOf(answer)) {
-      const font = await this.embedBytes(file, spec);
+      // A variable file is embedded as the instance the page sets (#2015).
+      const varied = await this.variable.file(file, spec, px);
+      if (varied.sized) sized = true;
+      failed ??= varied.failed;
+      const font = await this.embedBytes(varied.bytes, spec);
       if (fonts.includes(font)) continue;
       fonts.push(font);
       const declaration = declarationOf(file);
       if (declaration) declarations.set(font, declaration);
     }
-    return { fonts, declarations };
+    return { fonts, declarations, sized, ...(failed ? { failed } : {}) };
   }
 
   /** Fetch and embed one face, once; later calls with characters it was
    *  not asked for grow a sliced face (see {@link growFace}). Null when
    *  the provider rejects it or its bytes do not embed. */
-  private loadFace(spec: FaceSpec, codePoints: ReadonlySet<number>): Promise<LoadedFace | null> {
-    const key = fontKey(spec.family, spec.weight, spec.style);
+  private loadFace(spec: FaceSpec, codePoints: ReadonlySet<number>, px?: number, key = fontKey(spec.family, spec.weight, spec.style)): Promise<LoadedFace | null> {
+    const faceKey = fontKey(spec.family, spec.weight, spec.style);
     const pending = this.loads.get(key);
     if (pending) {
       return pending.then(async (face) => {
@@ -165,10 +191,12 @@ export class FontCache {
     }
     const load = (async (): Promise<LoadedFace | null> => {
       try {
-        const prefetched = this.prefetched.get(key);
-        this.prefetched.delete(key);
-        const answer = await (prefetched ?? this.provider(fileFamily(spec.family), spec.weight, spec.style, { codePoints }));
-        const { fonts, declarations } = await this.embedAnswer(answer, spec);
+        const prefetched = this.prefetched.get(faceKey);
+        this.prefetched.delete(faceKey);
+        const asked = prefetched ?? this.answers.get(faceKey) ?? this.provider(fileFamily(spec.family), spec.weight, spec.style, { codePoints });
+        this.answers.set(faceKey, asked);
+        const answer = await asked;
+        const { fonts, declarations, sized, failed } = await this.embedAnswer(answer, spec, px);
         if (fonts.length === 0) throw new Error('the font provider returned no file');
         for (const font of fonts) registerFontFamily(font, spec.family);
         const primary = fonts[0]!;
@@ -179,9 +207,13 @@ export class FontCache {
           sliced: Array.isArray(answer),
           asked: new Set(codePoints),
           growing: Promise.resolve(),
+          ...(px !== undefined ? { px } : {}),
+          ...(sized ? { sized } : {}),
         };
         this.faces.push(face);
-        this.checkVariableWeight(face);
+        // A variable font no instance could be written for prints at its
+        // default instance.
+        if (failed) this.checkVariableWeight(face);
         const family = spec.family.toLowerCase();
         const faces = this.byFamily.get(family) ?? [];
         faces.push({ ...spec, font: primary });
@@ -218,7 +250,7 @@ export class FontCache {
     face.growing = face.growing.then(async () => {
       try {
         const answer = await this.provider(fileFamily(family), weight, style, { codePoints: wanted });
-        const { fonts, declarations } = await this.embedAnswer(answer, face.spec);
+        const { fonts, declarations } = await this.embedAnswer(answer, face.spec, face.px);
         for (const font of fonts) {
           registerFontFamily(font, face.spec.family);
           face.files.add(font, declarations.get(font));
@@ -270,7 +302,7 @@ export class FontCache {
    * asked again, except a sliced one for characters its files lack.
    */
   async preloadFontStrings(fontStrings: Iterable<string | undefined> | ReadonlyMap<string, ReadonlySet<number>>): Promise<void> {
-    const jobs = new Map<string, { spec: FaceSpec; codePoints: Set<number>; symbols?: string }>();
+    const jobs = new Map<string, { spec: FaceSpec; codePoints: Set<number>; sizes: number[]; symbols?: string }>();
     const entries: Iterable<[string | undefined, ReadonlySet<number> | undefined]> = fontStrings instanceof Map
       ? (fontStrings as ReadonlyMap<string, ReadonlySet<number>>).entries()
       : Array.from(fontStrings as Iterable<string | undefined>, (fs): [string | undefined, undefined] => [fs, undefined]);
@@ -281,9 +313,13 @@ export class FontCache {
       const key = fontKey(parsed.family, parsed.weight, parsed.style);
       let job = jobs.get(key);
       if (!job) {
-        job = { spec: { family: parsed.family, weight: parsed.weight, style: parsed.style }, codePoints: new Set() };
+        job = { spec: { family: parsed.family, weight: parsed.weight, style: parsed.style }, codePoints: new Set(), sizes: [] };
         jobs.set(key, job);
       }
+      // The sizes the face is set at: a variable face whose optical size
+      // follows the text is embedded once a size (#2015).
+      const px = sizeOf(parsed.sizePx);
+      if (!job.sizes.includes(px)) job.sizes.push(px);
       for (const cp of codePoints ?? []) job.codePoints.add(cp);
       // The family the face falls back to (`symbolFont`).
       const symbols = parsed.fallbacks?.find((f) => f.toLowerCase() !== parsed.family.toLowerCase());
@@ -302,7 +338,7 @@ export class FontCache {
       answer.catch(() => {});
       this.prefetched.set(key, answer);
     }
-    for (const [key, { spec, codePoints, symbols }] of jobs) {
+    for (const [key, { spec, codePoints, sizes, symbols }] of jobs) {
       await (async () => {
         if (this.map.has(key)) {
           // Loaded before (another chapter, a picture's text): a sliced
@@ -310,11 +346,13 @@ export class FontCache {
           const font = this.map.get(key);
           const face = font ? this.faces.find((f) => f.primary === font) : undefined;
           if (face) await this.growFace(face, codePoints);
+          if (face?.sized) await this.loadSizes(key, spec, codePoints, sizes, face);
           return;
         }
-        const face = await this.loadFace(spec, codePoints);
+        const face = await this.loadFace(spec, codePoints, sizes[0]);
         if (face) {
           this.map.set(key, face.primary);
+          if (face.sized) await this.loadSizes(key, spec, codePoints, sizes, face);
           return;
         }
         // One candidate at a time, so no face is fetched (and embedded)
@@ -333,13 +371,47 @@ export class FontCache {
         this.failed.add(`${spec.family} ${spec.weight}${spec.style === 'italic' ? ' italic' : ''}`);
         this.map.set(key, null);
       })();
-      if (symbols) await this.attachSymbolFont(key, symbols, codePoints);
+      if (symbols) {
+        await this.attachSymbolFont(key, symbols, codePoints);
+        for (const px of sizes) if (this.map.has(sizedKey(key, px))) await this.attachSymbolFont(sizedKey(key, px), symbols, codePoints);
+      }
+    }
+  }
+
+  /** The other sizes of a variable face whose optical size follows the
+   *  text (#2015), each its own instance; `face` is the one loaded first,
+   *  at its own size. */
+  private async loadSizes(key: string, spec: FaceSpec, codePoints: ReadonlySet<number>, sizes: readonly number[], face: LoadedFace): Promise<void> {
+    for (const px of sizes) {
+      const k = sizedKey(key, px);
+      if (this.map.has(k)) {
+        const known = this.map.get(k);
+        const sized = known ? this.faces.find((f) => f.primary === known) : undefined;
+        if (sized && sized !== face) await this.growFace(sized, codePoints);
+        continue;
+      }
+      if (px === face.px) {
+        this.map.set(k, face.primary);
+        continue;
+      }
+      const sized = await this.loadFace(spec, codePoints, px, k);
+      this.map.set(k, sized ? sized.primary : face.primary);
     }
   }
 
   /** Every face some characters drawn in which none of its files has a
    *  glyph for, with those characters — call it once the pages are drawn.
    *  A file shared by several faces is reported with the first. */
+  /** Whether a font embedded holds colour glyphs (`COLR`, `SVG `), which
+   *  the pages paint as vectors (#2015). */
+  hasColorFaces(): boolean {
+    for (const font of this.embedded) {
+      const bytes = this.fileOf.get(font);
+      if (bytes && isColorFontFile(bytes)) return true;
+    }
+    return false;
+  }
+
   missingGlyphs(): FontMissingGlyphs[] {
     const out: FontMissingGlyphs[] = [];
     const seen = new Set<PDFFont>();
@@ -367,6 +439,9 @@ export class FontCache {
     const parsed = parseFontString(fontString);
     if (!parsed) return null;
     const key = fontKey(parsed.family, parsed.weight, parsed.style);
+    // A variable face at this size (#2015), then the face.
+    const sized = this.map.get(sizedKey(key, sizeOf(parsed.sizePx)));
+    if (sized !== undefined) return sized;
     const hit = this.map.get(key);
     if (hit !== undefined) return hit;
     // Never preloaded: the nearest loaded face of the family (same style
@@ -423,6 +498,17 @@ export class FontCache {
  *  base family, whose files it embeds with its features. */
 function fileFamily(family: string): string {
   return featureFamilyParts(family).family;
+}
+
+/** A size as the cache keys a variable face's instances by: px to the
+ *  hundredth. */
+function sizeOf(px: number): number {
+  return Math.round(px * 100) / 100;
+}
+
+/** The key of a variable face's instance at `px`. */
+function sizedKey(key: string, px: number): string {
+  return `${key}|${px}`;
 }
 
 /** The cache key of a font string, or `''` when it does not parse. */

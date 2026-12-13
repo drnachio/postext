@@ -72,8 +72,10 @@ const JOINED: readonly (keyof VDTLineSegment)[] = ['bold', 'italic', 'href', 'ca
  *  blocks on, whose characters the layout measures one by one. */
 const WORD_TEXT_RE = /^[\u0000-\u2E7F]+$/;
 
-/** A letter or mark of an Indic script (Devanagari to Sinhala). */
-const INDIC_RE = /[\u0900-\u0DFF]/;
+/** A letter or mark of an Indic script (Devanagari to Sinhala), or of
+ *  Thai, Lao, Myanmar or Khmer (#2015), whose marks sit over their letter
+ *  with no advance as well. */
+const INDIC_RE = /[\u0900-\u0DFF\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF]/;
 
 /** How far two widths of a word may be apart and still be the same, as a
  *  part of the wider: above the rounding of two sums of advances, below
@@ -108,8 +110,9 @@ function sameStyle(a: VDTLineSegment, b: VDTLineSegment): boolean {
  * longest stretch from each piece on wins; a piece in no stretch is set
  * alone. Empty when every piece is as wide alone as measured (a plain
  * paragraph's, a word with nothing across its cuts), unless the word is in
- * an Indic script (#2014): its pieces are joined wherever the word set
- * whole is as wide as measured, so it is shaped as one run and read back
+ * an Indic or Southeast Asian script (#2014, #2015): its pieces are joined
+ * wherever the word set whole is as wide as measured, so it is shaped as
+ * one run and read back
  * as one word (a PDF reader sets a space where a syllable's vowel sign,
  * drawn over its consonant, ends the piece short of its advance).
  */

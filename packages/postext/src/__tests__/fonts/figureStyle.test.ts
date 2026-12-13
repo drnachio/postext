@@ -74,11 +74,11 @@ describe('feature families (#1237)', () => {
       setFigureStyleFamilies(undefined);
     }
     expect(withFigureStyle('Palatino', 'oldstyle')).toBe('Palatino@onum');
-    expect(featureFamilyParts('Lora@lnum+tnum')).toEqual({ family: 'Lora', features: ['lnum', 'tnum'] });
-    expect(featureFamilyParts('"Lora@onum"')).toEqual({ family: 'Lora', features: ['onum'] });
+    expect(featureFamilyParts('Lora@lnum+tnum')).toEqual({ family: 'Lora', features: ['lnum', 'tnum'], axes: [] });
+    expect(featureFamilyParts('"Lora@onum"')).toEqual({ family: 'Lora', features: ['onum'], axes: [] });
     // A family whose name holds an @ that is not followed by features is
     // a family like any other.
-    expect(featureFamilyParts('Studio@Home')).toEqual({ family: 'Studio@Home', features: [] });
+    expect(featureFamilyParts('Studio@Home')).toEqual({ family: 'Studio@Home', features: [], axes: [] });
     expect(baseFontFamily('Lora@onum')).toBe('Lora');
     expect(featureFamily('Lora@onum', ['tnum', 'lnum'])).toBe('Lora@lnum+tnum');
     expect(fontFeatureSettings(['lnum', 'tnum'])).toBe('"lnum" 1, "tnum" 1');

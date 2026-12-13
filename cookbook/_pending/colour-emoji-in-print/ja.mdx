@@ -1,0 +1,50 @@
+---
+title: "カラー絵文字をベクターで印刷する"
+summary: "タイトル、見出し、リストに絵文字が入った市民農園の会報。symbolFont で Noto Color Emoji COLRv1 を指定し、PDF は一つずつベクターで描く。"
+plain: "市民農園の 1 ページの会報で、トマトやミツバチやじょうろの小さなカラーの絵（絵文字）が入っています。PDF はそれぞれをくっきりした形で描き、文章も絵文字もコピーできます。"
+description: "カラー絵文字入りの会報。symbolFont で Noto Color Emoji COLRv1 を指定し、キャンバスが描き、postext-pdf が各グリフを塗りとグラデーションで描く。"
+question: "PDF でカラー絵文字をくっきり印刷し、文章もコピーできるようにするには？"
+aliases: ["絵文字", "カラー絵文字", "emoji", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "カラーフォント", "ベクター絵文字", "symbolFont", "PDF の絵文字", "OpenType-SVG"]
+---
+
+## できあがり
+
+市民農園の会の 5 月の会報で、判型は A5 の 1 段組です。葉の緑のセリフ体のタイトルの後ろに苗、キッカーと粘土色の罫、それから見出しがどれも絵文字で始まる六つの節、日付のリスト、各行の頭に野菜が付いた作物のリスト、そして文の中の絵文字が続きます。本文は Nunito Sans、見出しは Fraunces で、どちらも絵文字を一つも持っていません。`symbolFont` が Noto Color Emoji を指定するので、絵文字はどれもそこから本文と同じサイズで取られ、キャンバスではカラーで描かれ、PDF ではベクターの図形として描かれます。
+
+## 作り方
+
+### 1 · カラー絵文字フォントを記号フォントにする
+
+この手順のコードは、上の短い答えです。`symbolFont`（[記号フォント](/ja/docs/configuration-fonts-colors-viewers#記号フォント)）は、設定に出てくるすべてのファミリーの後ろにこのファミリーを置くので、本文の書体にない文字はここから取られます。Noto Color Emoji はカラーフォント（[カラーフォント](/ja/docs/configuration-fonts-colors-viewers#カラーフォント)）で、グリフはアウトラインではなく、`COLR` テーブルのレイヤー、クリップ、グラデーションです。PDF では postext-pdf が HarfBuzz に絵文字を一つずつ描かせ、その描画命令を PDF のパス、塗り、シェーディングとして書き出します。その下には絵文字がもう一度、不可視の描画モードのテキストとして書かれるので、英語版のリストから「Tomatoes」をコピーすると 🍅 Tomatoes が得られ、🐝 を検索すると見出しが見つかります。
+
+### 2 · 会報に合わせて切り詰めた COLRv1 ファイル
+
+<Excerpt region="fonts" />
+
+Noto Color Emoji には二つのカラー形式があります。Fontsource が配信するのは OpenType 内 SVG 形式で、postext-pdf は印刷できますが Chrome は描かないため、キャンバスには空白が出ます。Google 自身のビルドは COLRv1 で、Chrome が描き、postext-pdf も描けます。このレシピは `assets` フォルダーに、そのビルドを二つの版の会報に出てくる二十の絵文字だけに絞ったサブセット（18 KB）を持ち、このレシピの `resolve` と `pdfFonts` が同じファイルを画面と `renderToPdf` に渡します。`decompressWoff2` がそれを PDF バックエンドの読む TrueType に変え、カラーテーブルはそのまま残ります。
+
+### 3 · 見出し、リスト、扉の絵文字
+
+<Excerpt region="heads" />
+
+スタイルのどこにも絵文字は出てきません。タイトルは文書の見出しから中身を取る 32 pt の Fraunces のデザイン用テキストで、その 🌱 は記号フォントから 32 pt で取られます。見出しの絵文字は 13 pt、リスト項目と本文のものは 10 pt、結びの 🌸 は 8.5 pt のイタリックです。カラーグリフにはフェイスが一つしかないので、イタリックの結びの中でも直立のままです。絵文字の色は、本文が何色で組まれていても絵文字自身の色です。
+
+<PageShot page={1} crop="0,0,1,0.45" caption="タイトル、キッカー、最初の節：絵文字はすべて Noto Color Emoji COLRv1 から。" />
+
+## アレンジ
+
+### OpenType 内 SVG の絵文字フォント
+
+Twemoji と Fontsource の Noto Color Emoji は OpenType 内 SVG のフォントです。postext-pdf はこれもフォントの `SVG` テーブルからベクターで描くので、PDF は変わりません。色を失うのはブラウザーのプレビューだけです。
+
+```diff
+-const EMOJI_FILE = asset('noto-color-emoji-garden.woff2');
++const EMOJI_FILE = 'https://cdn.jsdelivr.net/npm/@fontsource/noto-color-emoji@5/files/'
++  + 'noto-color-emoji-emoji-400-normal.woff2';
+```
+
+## よくあるつまずき
+
+- ビットマップの絵文字フォント（Apple Color Emoji、Noto Color Emoji の `CBDT` ビルド）には描くべきベクターがありません。PDF はアウトラインのグリフがあればそれを印刷し、色は一切出ません。
+- COLRv1 の合成モードは普通の重ね合わせとして描かれます。Noto Color Emoji は使っていませんが、使っているフォントでは、あるレイヤーがブラウザーと少し違って印刷されることがあります。
+- Noto Color Emoji のファイル全体は約 10 MB です。絵文字が少ない本では、このレシピのようなサブセットのほうが向いています。`COLR` と `CPAL` テーブルを残すサブセット化ツールなら、どれでも作れます。

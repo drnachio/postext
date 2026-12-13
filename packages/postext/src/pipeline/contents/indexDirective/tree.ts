@@ -8,6 +8,7 @@ import { resolvedLocale } from '../../config.js';
 import { stringsFor } from '../../../hyphenation/locale.js';
 import { LATIN_INDEX_LABELS } from '../../../defaults/text/latinLanguageStrings.js';
 import { INDIC_INDEX_LABELS } from '../../../defaults/text/indicLanguageStrings.js';
+import { SEA_INDEX_LABELS } from '../../../defaults/text/seaLanguageStrings.js';
 
 /** A page number's link target, carried as a Markdown link while the entry
  *  is measured and turned into `VDTLineSegment.pageLink` after. */
@@ -117,6 +118,7 @@ const LABELS: Record<string, IndexLabels> = {
   ar: { see: 'انظر', seeAlso: 'انظر أيضًا', symbols: 'رموز', numbers: 'أرقام', refPunctuation: ARABIC_REF_PUNCTUATION },
   ...LATIN_INDEX_LABELS,
   ...INDIC_INDEX_LABELS,
+  ...SEA_INDEX_LABELS,
 };
 
 export function labelsFor(locale: string): IndexLabels {

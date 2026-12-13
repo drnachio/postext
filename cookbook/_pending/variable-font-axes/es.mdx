@@ -1,0 +1,63 @@
+---
+title: "Una fuente variable, cinco estilos sacados de sus ejes"
+summary: "Un reportaje de revista solo en Roboto Flex: fontVariations nombra cuatro estilos en los ejes elegidos y el PDF incrusta una instancia estática de cada uno."
+plain: "Un artículo de revista sobre cómo se grababa antes cada cuerpo de letra por separado. Todos los estilos de la página, del titular estrecho al texto pequeño, salen de un solo archivo de fuente que se puede ensanchar, estrechar u oscurecer."
+description: "Un reportaje en una fuente variable: fontVariations fija la anchura, el peso y el grado de Roboto Flex por estilo, y el PDF incrusta instancias estáticas."
+question: "¿Cómo saco varios estilos de una fuente variable, con las anchuras y pesos que elija, y los llevo al PDF?"
+aliases: ["fuente variable", "fontVariations", "font-variation-settings", "wght", "wdth", "opsz", "tamaño óptico", "instancia con nombre", "GRAD", "Roboto Flex", "titular estrecho", "instancia estática"]
+---
+
+## Lo que vas a componer
+
+Un reportaje de dos páginas de una revista de tipografía, en una página de 200 × 260 mm a dos columnas: un antetítulo, un titular estrecho y muy negro a todo lo ancho, una entradilla ancha y ligera, y el artículo en cuerpo 9 con una cita destacada en cursiva. Todas las letras de las páginas son Roboto Flex, de un solo archivo variable que sirve Fontsource. Cuatro entradas de `fontVariations` nombran los estilos que no son el de la fuente por defecto: el titular con anchura 25 y peso 1000, la entradilla con anchura 151 y peso 300, la cita a partir de la instancia Italic de la fuente, un poco más ancha, y el antetítulo y los títulos, estrechados y oscurecidos con el eje de grado. El texto no fija ningún eje, y su tamaño óptico sigue a su cuerpo.
+
+## Elaboración
+
+### 1 · Cada estilo, un punto del espacio de diseño
+
+El código de este paso es la respuesta corta, más arriba. Cada entrada de `fontVariations` ([fuentes variables](/es/docs/configuration-fonts-colors-viewers#fuentes-variables)) da un nombre a la familia variable en unos valores de eje elegidos; los estilos usan después ese nombre en `fontFamily` como si fuera una familia propia. Los ejes que la entrada no menciona conservan el valor por defecto de la fuente, con dos excepciones: el peso sigue al peso del texto, así que una negrita dentro de la cita es el peso 700 de la misma instancia, y el tamaño óptico sigue al cuerpo del texto, en píxeles CSS, como los cuentan los navegadores. Un nombre de instancia como `'Italic'` aporta todos los ejes que le da la tabla `fvar` de la fuente salvo esos dos, y `axes` manda sobre él.
+
+### 2 · El texto no fija ningún eje
+
+<Excerpt region="page" />
+
+`bodyText` nombra la propia familia variable, `'Roboto Flex'`. Sus 9 pt son 12 píxeles CSS, así que la maquetación lo mide y el PDF lo imprime en `opsz` 12, del extremo de texto del eje, con los blancos interiores abiertos y el espaciado holgado. El titular, a 96 pt, toma `opsz` 128 del mismo archivo, y la entradilla, a 13 pt, 17,33. Nadie escribió esos números: salen de los cuerpos.
+
+### 3 · Estilos, aperturas y cabeceras usan los nombres
+
+<Excerpt region="styles" />
+
+El antetítulo y el título de la apertura, los dos estilos de párrafo, los títulos y la cabecera nombran `'Flex Kicker'`, `'Flex Headline'`, `'Flex Standfirst'` y `'Flex Quote'`. Un texto de diseño toma una familia de variación como cualquier otra. Los títulos fijan `fontWeight: 700` sobre `'Flex Kicker'`, que deja libre `wght`: son anchura 50, grado 150 y peso 700. El antetítulo de la apertura usa la misma familia con peso 700, en mayúsculas.
+
+<PageShot page={1} crop="0,0,1,0.42" caption="La apertura: el titular con anchura 25 y peso 1000, la entradilla con anchura 151 y peso 300, todo de un solo archivo." />
+
+### 4 · Un solo archivo para la pantalla y el PDF
+
+<Excerpt region="fonts" />
+
+El paquete `@fontsource-variable/roboto-flex` de Fontsource tiene un archivo llamado `full` con los trece ejes. El `resolve` de la receta responde con él a todas las fuentes, y `pdfFonts` entrega su TrueType a `renderToPdf`. En pantalla, cada estilo es ese mismo archivo registrado con el nombre del estilo y `font-variation-settings`; en el PDF, postext-pdf corta con HarfBuzz una instancia estática para cada estilo, peso y cuerpo, de modo que cualquier lector de PDF la dibuja y los cortes de línea son los que midió la maquetación.
+
+## Variantes
+
+### Solo una instancia con nombre
+
+Un estilo puede tomar una instancia sin ejes propios. Los nombres de la fuente son los de su tabla `fvar`, tal como los muestra un menú de fuentes.
+
+```diff
+-  { name: 'Flex Quote', family: FLEX, instance: 'Italic', axes: { wdth: 112 } },
++  { name: 'Flex Quote', family: FLEX, instance: 'Italic' },
+```
+
+### Fija el tamaño óptico
+
+Un pie que deba parecerse al texto, sea cual sea su cuerpo, fija `opsz` por su cuenta.
+
+```diff
++  { name: 'Flex Caption', family: FLEX, axes: { opsz: 12 } },
+```
+
+## Errores frecuentes
+
+- Los cortes estáticos de una familia (`@fontsource/roboto-flex`) no tienen ejes: una familia de variación compuesta con ellos se dibuja con la forma propia del corte, y el PDF avisa con `variableFontDefaultInstance` si el archivo dado es variable pero el instanciador no se puede cargar.
+- Un valor de eje fuera de su intervalo se lleva al intervalo. La anchura de Roboto Flex va de 25 a 151, así que `wdth: 10` compone 25.
+- Un grado (`GRAD`) cambia el grosor de los trazos pero no la anchura de las letras, así que nunca mueve un corte de línea; un peso sí.

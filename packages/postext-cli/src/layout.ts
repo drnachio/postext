@@ -9,6 +9,8 @@ import {
   glyphFallbacks,
   initMathEngine,
   initMusicEngine,
+  contentNeedsWordLists,
+  loadContentWordLists,
   markdownHasScore,
   parseMarkdownWithIssues,
   type ContentWarning,
@@ -80,6 +82,9 @@ export function shapedAsMeasured<T extends { bodyText?: object }>(config: T): T 
 export async function prepareEngines(text: readonly string[], book: Book, reporter: Reporter): Promise<void> {
   if (text.some((t) => MATH_RE.test(t))) await reporter.time('math', () => initMathEngine());
   if (text.some((t) => markdownHasScore(t)) || book.resources.some((r) => r.kind === 'score')) await reporter.time('music', () => initMusicEngine());
+  // The word lists of Thai, Lao, Khmer and Myanmar text (#2015).
+  const content = { markdown: text.join('\n'), resources: book.resources };
+  if (contentNeedsWordLists(content)) await reporter.time('word lists', () => loadContentWordLists(content));
   if (!citeprocLoaded && text.some((t) => CITATION_RE.test(t))) {
     await reporter.time('citations', () => import('postext-citeproc/register'));
     citeprocLoaded = true;

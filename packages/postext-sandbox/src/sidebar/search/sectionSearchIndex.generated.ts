@@ -297,7 +297,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
   },
   'writing': {
     sources: [],
-    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
+    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ไทย", "ລາວ", "မြန်မာ", "ខ្មែរ", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
     keys: [
       'arabicDefaults',
       'arabicDefaultsApplied',
@@ -414,6 +414,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
       'localeGroupGreek',
       'localeGroupIndic',
       'localeGroupLatin',
+      'localeGroupSoutheastAsian',
       'localeNoPatterns',
       'numerals',
       'numeralsArab',
@@ -1654,7 +1655,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
   },
   'bodyText': {
     sources: ['color', 'dimension', 'font'],
-    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "em", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
+    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "em", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ไทย", "ລາວ", "မြန်မာ", "ខ្មែរ", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
     keys: [
       'bodyAvoidOrphans',
       'bodyAvoidOrphansInLists',
@@ -1915,6 +1916,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
       'localeGroupGreek',
       'localeGroupIndic',
       'localeGroupLatin',
+      'localeGroupSoutheastAsian',
       'mathSnapToGrid',
       'mathSnapToGridTooltip',
       'mathSnapTopToGrid',
@@ -5446,7 +5448,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
   },
   'cjk': {
     sources: ['color', 'dimension', 'font'],
-    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
+    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ไทย", "ລາວ", "မြန်မာ", "ខ្មែរ", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
     keys: [
       'bodyFontNoResults',
       'bodyFontSearch',
@@ -5621,13 +5623,14 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
       'localeGroupGreek',
       'localeGroupIndic',
       'localeGroupLatin',
+      'localeGroupSoutheastAsian',
       'reset',
       'resetSectionConfirm',
     ],
   },
   'resource-types': {
     sources: ['color', 'dimension', 'font', 'resources'],
-    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
+    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ไทย", "ລາວ", "မြန်မာ", "ខ្មែរ", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
     keys: [
       'alignCenter',
       'alignLeft',
@@ -5711,6 +5714,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
       'localeGroupGreek',
       'localeGroupIndic',
       'localeGroupLatin',
+      'localeGroupSoutheastAsian',
       'mathSnapToGrid',
       'mathSnapToGridTooltip',
       'mathSnapTopToGrid',
@@ -5881,7 +5885,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
   },
   'captionStyle': {
     sources: ['color', 'dimension', 'font'],
-    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
+    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ไทย", "ລາວ", "မြန်မာ", "ខ្មែរ", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
     keys: [
       'alignCenter',
       'alignLeft',
@@ -5938,6 +5942,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
       'localeGroupGreek',
       'localeGroupIndic',
       'localeGroupLatin',
+      'localeGroupSoutheastAsian',
       'numberFormatAbjad',
       'numberFormatArabicAbjad',
       'numberFormatArabicAbjadMaghrebi',
@@ -8985,7 +8990,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
   },
   'composition': {
     sources: ['dimension'],
-    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "em", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
+    literals: ["Afrikaans", "Català", "Cymraeg", "Dansk", "Deutsch", "Eesti", "English", "English (UK)", "Español", "Euskara", "Français", "Gaeilge", "Galego", "Hrvatski", "Italiano", "Latina", "Latviešu", "Lietuvių", "Magyar", "Nederlands", "Norsk bokmål", "Norsk nynorsk", "Polski", "Português", "Română", "Slovenčina", "Slovenščina", "Srpski (latinica)", "Suomi", "Svenska", "Türkçe", "em", "Íslenska", "Čeština", "Ελληνικά", "Башҡортса", "Беларуская", "Български", "Кыргызча", "Македонски", "Монгол", "Русский", "Српски", "Татарча", "Тоҷикӣ", "Українська", "Қазақша", "العربية", "العربية (المغرب)", "العربية (مصر)", "मराठी", "हिन्दी", "অসমীয়া", "বাংলা", "ਪੰਜਾਬੀ", "ગુજરાતી", "ଓଡ଼ିଆ", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ไทย", "ລາວ", "မြန်မာ", "ខ្មែរ", "Ἀρχαία ἑλληνικά", "中文（简体）", "中文（繁體）", "中文（香港）", "日本語", "한국어"],
     keys: [
       'bodyCitationBreakPenalty',
       'bodyCitationBreakPenaltyTooltip',
@@ -9095,6 +9100,7 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
       'localeGroupGreek',
       'localeGroupIndic',
       'localeGroupLatin',
+      'localeGroupSoutheastAsian',
       'reset',
       'resetSectionConfirm',
       'typographyQuotes',

@@ -225,6 +225,67 @@ Como a medição do texto já considera os recursos OpenType ativos, a quebra de
 - **PDF**: incorpora o arquivo original da família base e ativa os recursos OpenType diretamente na composição do texto.
 - **Linha de comando**: como o backend Skia usado pela CLI `postext` não aplica recursos OpenType em tempo de desenho, o motor registra em memória uma cópia da fonte com o mapa `cmap` remapeado para apontar os dígitos diretamente aos glifos escolhidos. Isso cobre substituições simples (um-para-um); fontes que dependem de substituições contextuais mantêm seus algarismos nativos nesse modo.
 
+## Fontes variáveis
+
+*Desde o postext 1.135.* Uma fonte variável guarda em um único arquivo todo um espaço de design: peso, largura, tamanho óptico e os demais eixos que o designer lhe deu (a Roboto Flex tem treze). `fontVariations` dá nome a pontos desse espaço, e qualquer campo de fonte pode então usar esse nome como o de uma família.
+
+```ts
+interface FontVariationFamily {
+  name: string;                    // o nome que os estilos usam
+  family: string;                  // a família variável de cujos arquivos ela é composta
+  instance?: string;               // uma instância nomeada da fonte ('Condensed', 'Italic')
+  axes?: Record<string, number>;   // valores dos eixos por tag, acima dos da instância
+}
+
+interface PostextConfig {
+  // ...
+  fontVariations?: FontVariationFamily[];
+}
+```
+
+```ts
+const config: PostextConfig = {
+  fontVariations: [
+    { name: 'Flex Headline', family: 'Roboto Flex', axes: { wdth: 25, wght: 1000 } },
+    { name: 'Flex Quote', family: 'Roboto Flex', instance: 'Italic', axes: { wdth: 112 } },
+  ],
+  headings: { fontFamily: 'Flex Headline' },
+  paragraphStyles: [{ id: 'quote', fontFamily: 'Flex Quote' }],
+};
+```
+
+A mesma família pode ser escrita diretamente em um campo de fonte, sem `fontVariations`: `'Roboto Flex@wdth=75+GRAD=-25'` define eixos, `'Roboto Flex@#Condensed'` uma instância nomeada, e as duas coisas se combinam (`'Roboto Flex@#Italic+wdth=112'`). As entradas de `fontVariations` são reescritas nessa forma quando a configuração é lida.
+
+### Que valores de eixo cada estilo recebe
+
+- **O peso acompanha o texto**, a menos que `wght` seja definido: um trecho em negrito de `Flex Quote` é composto com o peso 700 da mesma instância.
+- **O tamanho óptico acompanha o corpo.** Se a fonte tem um eixo `opsz` e o estilo não o define, cada corpo recebe seu próprio tamanho óptico, em pixels CSS, do jeito que os navegadores contam: um texto de 10 pt é composto com `opsz` 13,33 e um título de 48 pt com 64.
+- **Uma instância nomeada** fornece todos os seus eixos, exceto o peso e o tamanho óptico, que continuam acompanhando o texto. Os valores de `axes` prevalecem sobre os da instância.
+- **Um valor fora do intervalo de um eixo** é limitado ao intervalo; um eixo que a fonte não tem é ignorado.
+
+### As fontes variáveis em cada saída
+
+A diagramação mede cada estilo com o HarfBuzz nos seus próprios valores de eixo, de modo que as quebras de linha coincidem em todas as saídas:
+
+- **Canvas e worker de layout**: o arquivo da fonte é registrado novamente com o nome da família variável e o descritor `variationSettings` de `FontFace`, da mesma forma que os [estilos de algarismos](#estilos-de-algarismos) registram as famílias de recursos.
+- **HTML e EPUB**: a família base com a propriedade CSS `font-variation-settings`.
+- **PDF**: uma instância estática da fonte é recortada para cada conjunto de valores de eixo e para cada peso e corpo em uso (o instanciador do HarfBuzz, `harfbuzz-subset.wasm`), de modo que o PDF leva contornos comuns e não exige do leitor suporte a fontes variáveis. Um host que sirva o arquivo wasm de outro local o passa na opção `harfbuzzSubsetWasm` de `renderToPdf`. Se o instanciador não carregar, o PDF usa a instância padrão da fonte e emite o aviso `variableFontDefaultInstance`.
+- **Linha de comando**: os PDFs, como acima; as imagens de página do Skia desenham a instância padrão.
+
+## Fontes coloridas
+
+*Desde o postext 1.135.* Uma fonte colorida desenha seus glifos em camadas de cor: COLRv0 (camadas chapadas de uma paleta), COLRv1 (degradês, transformações e recortes) ou SVG-in-OpenType. As fontes de emoji são o caso mais comum, e `symbolFont` a forma mais comum de usá-las: basta indicar ali `'Noto Color Emoji'` para que todos os emojis ausentes nas fontes do texto venham dela.
+
+No PDF, cada glifo colorido é pintado com vetores: traçados de recorte, preenchimentos sólidos e degradês lineares, radiais e cônicos, lidos da tabela `COLR` da fonte por meio das chamadas de pintura do HarfBuzz ou da tabela `SVG`. O glifo também é escrito como texto no modo de renderização 3 (invisível), de modo que copiar, buscar e os leitores de tela continuam recebendo o caractere. A fonte é incorporada sem as tabelas de cor. O PDF continua válido como PDF/A e PDF/UA; o PDF/A-1, que não admite transparência, converte as cores translúcidas em opacas.
+
+O que cada formato imprime:
+
+- **COLRv0 e COLRv1**: desenhados pelos navegadores atuais na prévia em Canvas e no visualizador HTML, e impressos no PDF.
+- **SVG-in-OpenType**: impresso no PDF, mas o Chrome não desenha seus glifos coloridos. O Fontsource serve a Noto Color Emoji nesse formato; para as prévias no navegador, use o corte COLRv1 do Google (a família `Noto Color Emoji` do Google Fonts ou um arquivo enviado por você).
+- **Fontes coloridas em bitmap** (`CBDT`, `sbix`) não são pintadas no PDF: seus glifos saem com os contornos da fonte, se ela os tiver.
+
+Os modos de mesclagem do COLRv1 são pintados como sobreposições simples, e o texto vertical e o texto sobre traçados SVG mantêm os glifos de contorno da fonte.
+
 ## Paleta de cores
 
 Definir cores repetidas manualmente em dezenas de estilos torna qualquer ajuste visual trabalhoso e sujeito a esquecimentos. A propriedade `colorPalette` em `PostextConfig` funciona como as variáveis CSS ou o painel de amostras (*swatches*) do InDesign: você cria cores nomeadas uma única vez e vincula qualquer `ColorValue` do projeto a elas. Alterou uma amostra na paleta, o livro inteiro acompanha na hora.

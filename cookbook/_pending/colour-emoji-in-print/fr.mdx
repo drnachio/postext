@@ -1,0 +1,50 @@
+---
+title: "Des emoji en couleur imprimés en vectoriel"
+summary: "Une lettre de jardins avec des emoji dans le titre, les intertitres et les listes : symbolFont nomme Noto Color Emoji COLRv1, et le PDF les peint en vecteurs."
+plain: "Le bulletin d’une page d’un jardin partagé, avec de petits dessins en couleur (emoji) de tomates, d’abeilles et d’arrosoirs. Le PDF dessine chacun en formes nettes, et le texte comme les emoji restent copiables."
+description: "Un bulletin avec des emoji en couleur : symbolFont nomme Noto Color Emoji COLRv1, le canevas l’affiche et postext-pdf peint chaque glyphe en aplats et dégradés."
+question: "Comment imprimer des emoji en couleur dans un PDF pour qu’ils restent nets et que le texte se copie encore ?"
+aliases: ["emoji", "emoji en couleur", "émoji", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "police en couleur", "emoji vectoriels", "symbolFont", "emoji dans un PDF", "OpenType-SVG"]
+---
+
+## Ce que vous allez composer
+
+La lettre de mai d’une association de jardins familiaux, sur une page A5 à une colonne : un titre à empattements vert feuille suivi d’un semis, un surtitre et un filet couleur argile, puis six sections dont chaque intertitre commence par un emoji, une liste de dates, une liste de cultures avec un légume en tête de chaque ligne et des emoji au fil des phrases. Le texte est en Nunito Sans et les intertitres en Fraunces ; aucune des deux n’a le moindre emoji. `symbolFont` nomme Noto Color Emoji : chaque emoji en est tiré au corps de son texte, dessiné en couleur sur le canevas et peint dans le PDF en formes vectorielles.
+
+## Préparation
+
+### 1 · Une police d’emoji en couleur comme police des symboles
+
+Le code de cette étape est la réponse courte, plus haut. `symbolFont` ([police des symboles](/fr/docs/configuration-fonts-colors-viewers#police-des-symboles)) place la famille derrière toutes celles que nomme la configuration, si bien qu’un caractère absent de la police du texte vient d’elle. Noto Color Emoji est une police en couleur ([polices en couleur](/fr/docs/configuration-fonts-colors-viewers#polices-en-couleur)) : ses glyphes sont des calques, des masques et des dégradés dans une table `COLR`, pas des contours. Dans le PDF, postext-pdf demande à HarfBuzz de peindre chaque emoji et écrit ces appels de peinture en tracés, aplats et dégradés PDF. Dessous, l’emoji est écrit une seconde fois en texte, dans le mode de rendu invisible : qui copie « Tomatoes » dans la liste de l’édition anglaise obtient 🍅 Tomatoes, et une recherche de 🐝 trouve l’intertitre.
+
+### 2 · Le fichier COLRv1, réduit aux caractères de la lettre
+
+<Excerpt region="fonts" />
+
+Noto Color Emoji existe en deux formats de couleur. Fontsource sert celui en SVG dans OpenType, que postext-pdf imprime mais que Chrome ne dessine pas : le canevas montrerait des blancs. La version de Google elle-même est en COLRv1, que Chrome dessine et que postext-pdf peint. La recette porte dans son dossier `assets` un sous-ensemble de cette version avec les seuls vingt emoji des deux éditions de la lettre, 18 Ko, et le `resolve` et le `pdfFonts` de la recette transmettent le même fichier à l’écran et à `renderToPdf`. `decompressWoff2` le convertit en TrueType, que lit le moteur PDF ; les tables de couleur y survivent.
+
+### 3 · Des emoji dans les intertitres, les listes et l’ouverture
+
+<Excerpt region="heads" />
+
+Rien dans les styles ne parle d’emoji. Le titre est un texte de design en Fraunces à 32 pt nourri par le titre du document, et son 🌱 vient de la police des symboles à 32 pt. Les intertitres prennent les leurs à 13 pt, les éléments de liste et le texte courant à 10 pt, et le 🌸 de la signature à 8,5 pt, en italique : un glyphe en couleur n’a qu’une seule forme, la signature en italique le garde donc droit. Les couleurs de l’emoji sont les siennes, quelle que soit la couleur du texte.
+
+<PageShot page={1} crop="0,0,1,0.45" caption="Le titre, le surtitre et les premières sections : tous les emoji viennent de Noto Color Emoji COLRv1." />
+
+## Variantes
+
+### Une police d’emoji en SVG dans OpenType
+
+Twemoji et la Noto Color Emoji de Fontsource sont des polices SVG dans OpenType. postext-pdf les peint aussi en vecteurs, à partir de la table `SVG` de la police, et le PDF est donc le même ; seuls les aperçus du navigateur perdent leur couleur.
+
+```diff
+-const EMOJI_FILE = asset('noto-color-emoji-garden.woff2');
++const EMOJI_FILE = 'https://cdn.jsdelivr.net/npm/@fontsource/noto-color-emoji@5/files/'
++  + 'noto-color-emoji-emoji-400-normal.woff2';
+```
+
+## Erreurs fréquentes
+
+- Une police d’emoji en bitmap (Apple Color Emoji, la version `CBDT` de Noto Color Emoji) n’a pas de vecteurs à peindre : le PDF imprime ses glyphes à contours, s’il en a, et rien de sa couleur.
+- Les modes de fusion de COLRv1 sont peints comme de simples superpositions. Noto Color Emoji ne s’en sert pas ; une police qui s’en sert peut imprimer un calque un peu autrement que le navigateur.
+- Un fichier Noto Color Emoji complet pèse environ 10 Mo. Un livre qui compte peu d’emoji gagne à prendre un sous-ensemble comme celui de cette recette, fait avec n’importe quel outil de sous-ensemble qui garde les tables `COLR` et `CPAL`.

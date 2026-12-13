@@ -1,0 +1,63 @@
+---
+title: "Una font variable, cinc estils trets dels seus eixos"
+summary: "Un reportatge de revista només en Roboto Flex: fontVariations anomena quatre estils en els eixos triats i el PDF incrusta una instància estàtica de cadascun."
+plain: "Un article de revista sobre com es gravava abans cada cos de lletra per separat. Tots els estils de la pàgina, del titular estret al text petit, surten d'un sol fitxer de font que es pot eixamplar, estrènyer o enfosquir."
+description: "Un reportatge en una font variable: fontVariations fixa l'amplada, el pes i el grau de Roboto Flex per estil, i el PDF incrusta instàncies estàtiques."
+question: "Com trec diversos estils d'una font variable, amb les amplades i els pesos que triï, i els porto al PDF?"
+aliases: ["font variable", "fontVariations", "font-variation-settings", "wght", "wdth", "opsz", "mida òptica", "instància amb nom", "GRAD", "Roboto Flex", "titular estret", "instància estàtica"]
+---
+
+## Què compondràs
+
+Un reportatge de dues pàgines d'una revista de tipografia, en una pàgina de 200 × 260 mm a dues columnes: un avanttítol, un titular estret i molt negre a tota l'amplada, una entradeta ampla i lleugera, i l'article en cos 9 amb una cita destacada en cursiva. Totes les lletres de les pàgines són Roboto Flex, d'un sol fitxer variable que serveix Fontsource. Quatre entrades de `fontVariations` anomenen els estils que no són el de la font per defecte: el titular amb amplada 25 i pes 1000, l'entradeta amb amplada 151 i pes 300, la cita a partir de la instància Italic de la font, una mica més ampla, i l'avanttítol i els títols, estrets i enfosquits amb l'eix de grau. El text no fixa cap eix, i la seva mida òptica segueix el seu cos.
+
+## Elaboració
+
+### 1 · Cada estil, un punt de l'espai de disseny
+
+El codi d'aquest pas és la resposta curta, més amunt. Cada entrada de `fontVariations` ([fonts variables](/ca/docs/configuration-fonts-colors-viewers#fonts-variables)) dona un nom a la família variable en uns valors d'eix triats; després els estils fan servir aquest nom a `fontFamily` com si fos una família pròpia. Els eixos que l'entrada no esmenta conserven el valor per defecte de la font, amb dues excepcions: el pes segueix el pes del text, així que una negreta dins la cita és el pes 700 de la mateixa instància, i la mida òptica segueix el cos del text, en píxels CSS, tal com els compten els navegadors. Un nom d'instància com `'Italic'` aporta tots els eixos que li dona la taula `fvar` de la font llevat d'aquests dos, i `axes` hi mana per sobre.
+
+### 2 · El text no fixa cap eix
+
+<Excerpt region="page" />
+
+`bodyText` anomena la mateixa família variable, `'Roboto Flex'`. Els seus 9 pt són 12 píxels CSS, així que la maquetació el mesura i el PDF l'imprimeix a `opsz` 12, de l'extrem de text de l'eix, amb els blancs interiors oberts i l'espaiat ample. El titular, a 96 pt, pren `opsz` 128 del mateix fitxer, i l'entradeta, a 13 pt, 17,33. Ningú no va escriure aquests nombres: surten dels cossos.
+
+### 3 · Estils, obertures i capçaleres fan servir els noms
+
+<Excerpt region="styles" />
+
+L'avanttítol i el títol de l'obertura, els dos estils de paràgraf, els títols i la capçalera anomenen `'Flex Kicker'`, `'Flex Headline'`, `'Flex Standfirst'` i `'Flex Quote'`. Un text de disseny pren una família de variació com qualsevol altra. Els títols fixen `fontWeight: 700` sobre `'Flex Kicker'`, que deixa lliure `wght`: són amplada 50, grau 150 i pes 700. L'avanttítol de l'obertura fa servir la mateixa família amb pes 700, en majúscules.
+
+<PageShot page={1} crop="0,0,1,0.42" caption="L'obertura: el titular amb amplada 25 i pes 1000, l'entradeta amb amplada 151 i pes 300, tot d'un sol fitxer." />
+
+### 4 · Un sol fitxer per a la pantalla i el PDF
+
+<Excerpt region="fonts" />
+
+El paquet `@fontsource-variable/roboto-flex` de Fontsource té un fitxer anomenat `full` amb els tretze eixos. El `resolve` de la recepta respon amb ell a totes les fonts, i `pdfFonts` lliura el seu TrueType a `renderToPdf`. En pantalla, cada estil és aquest mateix fitxer registrat amb el nom de l'estil i `font-variation-settings`; al PDF, postext-pdf talla amb HarfBuzz una instància estàtica per a cada estil, pes i cos, de manera que qualsevol lector de PDF la dibuixa i els salts de línia són els que va mesurar la maquetació.
+
+## Variants
+
+### Només una instància amb nom
+
+Un estil pot prendre una instància sense eixos propis. Els noms de la font són els de la seva taula `fvar`, tal com els mostra un menú de fonts.
+
+```diff
+-  { name: 'Flex Quote', family: FLEX, instance: 'Italic', axes: { wdth: 112 } },
++  { name: 'Flex Quote', family: FLEX, instance: 'Italic' },
+```
+
+### Fixa la mida òptica
+
+Un peu que s'hagi d'assemblar al text, sigui quin sigui el seu cos, fixa `opsz` pel seu compte.
+
+```diff
++  { name: 'Flex Caption', family: FLEX, axes: { opsz: 12 } },
+```
+
+## Errors freqüents
+
+- Els talls estàtics d'una família (`@fontsource/roboto-flex`) no tenen eixos: una família de variació composta amb ells es dibuixa amb la forma pròpia del tall, i el PDF avisa amb `variableFontDefaultInstance` si el fitxer donat és variable però l'instanciador no es pot carregar.
+- Un valor d'eix fora del seu interval es porta a l'interval. L'amplada de Roboto Flex va de 25 a 151, així que `wdth: 10` compon 25.
+- Un grau (`GRAD`) canvia el gruix dels traços però no l'amplada de les lletres, així que mai no mou un salt de línia; un pes sí.

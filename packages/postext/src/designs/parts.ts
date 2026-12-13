@@ -63,7 +63,7 @@ export const DESIGN_PART_KEYS = {
   colors: ['colorPalette', 'contrast'],
   text: [
     'bodyText', 'paragraphStyles', 'chipStyles', 'characterStyles', 'markStyles', 'codeStyle',
-    'math', 'footnotes', 'links', 'lineNumbers', 'citations', 'symbolFont',
+    'math', 'footnotes', 'links', 'lineNumbers', 'citations', 'symbolFont', 'fontVariations',
   ],
   composition: [
     'bodyText.hyphenation.minWordLength', 'bodyText.hyphenation.leftMin', 'bodyText.hyphenation.rightMin',

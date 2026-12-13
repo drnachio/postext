@@ -91,17 +91,25 @@ export function codePointNeedsComplexShaping(cp: number): boolean {
  * Whether a code point belongs to an Indic script HarfBuzz shapes for the
  * PDF (#2014): Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil,
  * Telugu, Kannada, Malayalam and Sinhala (U+0900–U+0DFF), the Vedic
- * extensions (U+1CD0–U+1CFF) and Devanagari Extended (U+A8E0–U+A8FF).
+ * extensions (U+1CD0–U+1CFF) and Devanagari Extended (U+A8E0–U+A8FF); and,
+ * since #2015, the scripts of Southeast Asia that descend from them: Thai
+ * and Lao (U+0E00–U+0EFF), Myanmar (U+1000–U+109F and its extensions
+ * U+A9E0–U+A9FF and U+AA60–U+AA7F) and Khmer (U+1780–U+17FF, its symbols
+ * U+19E0–U+19FF). Their vowel signs are reordered or split around their
+ * consonant (Khmer ើ, Myanmar ေ), their subscript consonants stacked, and
+ * their tone marks lifted over a vowel above, which only a shaper does;
+ * fontkit's Khmer and Myanmar shaper fails as its Indic one does.
  */
 export function isIndicCodePoint(cp: number): boolean {
-  return (cp >= 0x0900 && cp <= 0x0dff) || (cp >= 0x1cd0 && cp <= 0x1cff) || (cp >= 0xa8e0 && cp <= 0xa8ff);
+  return (cp >= 0x0900 && cp <= 0x0eff) || (cp >= 0x1000 && cp <= 0x109f) || (cp >= 0x1780 && cp <= 0x17ff) || (cp >= 0x19e0 && cp <= 0x19ff)
+    || (cp >= 0x1cd0 && cp <= 0x1cff) || (cp >= 0xa8e0 && cp <= 0xa8ff) || (cp >= 0xa9e0 && cp <= 0xa9ff) || (cp >= 0xaa60 && cp <= 0xaa7f);
 }
 
 /** Whether `text` holds a character of an Indic script ({@link isIndicCodePoint}). */
 export function hasIndicText(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
     const c = text.charCodeAt(i);
-    if (c >= 0x0900 && (c <= 0x0dff || (c >= 0x1cd0 && c <= 0x1cff) || (c >= 0xa8e0 && c <= 0xa8ff))) return true;
+    if (c >= 0x0900 && isIndicCodePoint(c)) return true;
   }
   return false;
 }
@@ -250,4 +258,10 @@ export function clusterTexts(run: ShapedRun, text: string): string[] {
     seen.add(g.cluster);
     return text.slice(g.cluster, endOf.get(g.cluster));
   });
+}
+
+/** The HarfBuzz instance {@link loadComplexShaper} loaded, for the colour
+ *  glyphs a page paints (`colorGlyphs.ts`, #2015); undefined before. */
+export function loadedHarfBuzz(): HarfBuzz | undefined {
+  return hb;
 }

@@ -1567,7 +1567,7 @@ function escapeText(text: string): string {
  *  as its base family. */
 function capFamily(family: string): string {
   const parts = featureFamilyParts(family);
-  return (parts.features.length > 0 ? `'${parts.family}'` : family).replace(/"/g, "'");
+  return (parts.features.length > 0 || parts.axes.length > 0 || parts.instance ? `'${parts.family}'` : family).replace(/"/g, "'");
 }
 
 /** The paragraph style a block of a `:::paragraphs` container was set in,

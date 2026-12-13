@@ -1,0 +1,85 @@
+---
+title: "Um texto tailandês quebrado entre palavras"
+summary: "A DUDH em tailandês numa página A5: linhas que terminam entre palavras, embora o tailandês não ponha espaço entre elas, e um PDF que se copia em tailandês."
+plain: "Um livro pequeno em tailandês, uma língua que escreve as palavras uma atrás da outra, sem espaço: cada linha termina depois de uma palavra inteira, e o texto do PDF pode ser copiado e pesquisado."
+description: "A DUDH em tailandês com o Postext: locale 'th', linhas quebradas pelas listas do ICU, HarfBuzz no PDF e o artigo 1 em laosiano, khmer e birmanês."
+question: "Como componho um livro em tailandês, sem espaço entre as palavras, com as linhas quebradas entre palavras?"
+aliases: ["tailandês", "ภาษาไทย", "laosiano", "khmer", "birmanês", "Myanmar", "quebra por palavras", "quebra de linha por dicionário", "listas de palavras do ICU", "Declaração Universal dos Direitos Humanos", "HarfBuzz", "ActualText", "locale th"]
+---
+
+## O que você vai compor
+
+O preâmbulo e os catorze primeiros artigos da Declaração Universal dos Direitos Humanos em tailandês, numa página A5 de 148 × 210 mm: Noto Serif Thai 11,5 sobre 21 pt, 24 linhas de 106 mm. O tailandês escreve as palavras juntas e só deixa espaço entre orações e frases; mesmo assim, cada linha aqui termina depois de uma palavra inteira, e nenhum sinal de tom ou sinal vocálico se separa da sua letra. Copie uma linha do PDF e você recebe o tailandês como foi digitado. Antes vêm uma folha de rosto e uma nota sobre o texto em inglês; a última página compõe o artigo 1 em laosiano, khmer e birmanês, três escritas vizinhas que quebram do mesmo jeito.
+
+## Preparo
+
+### 1 · Nomeie o idioma
+
+O código é [a resposta curta](#a-resposta-curta) acima. Desde o postext 1.135 um trecho em tailandês, laosiano, khmer ou birmanês quebra entre as palavras das listas do ICU, os dicionários que o próprio segmentador do Chrome lê. `buildDocumentWithFonts` carrega a lista tailandesa, de uns 100 KB, na primeira vez que um texto precisa dela; fora dessa função, chame `loadContentWordLists({ markdown })` antes de `buildDocument`. `locale: 'th'` desliga a hifenização, porque o tailandês não divide palavras, e dá nomes em tailandês às figuras e às tabelas (*ภาพที่*, *ตารางที่*). Veja [Hifenização e idioma](/pt/docs/configuration-language).
+
+### 2 · Carregue o arquivo thai de cada fonte
+
+<Excerpt region="fonts" />
+
+O Fontsource serve a Noto Serif Thai em três arquivos por peso: `latin`, `latin-ext` e `thai`. O bloco de fontes do kit carrega `latin`; as letras tailandesas estão no terceiro arquivo, que o resolvedor acrescenta para a tela e o provedor para o PDF. As fontes laosianas, khmer e birmanesas guardam as letras em arquivos com o nome da sua escrita, então uma só tabela cobre as quatro.
+
+### 3 · Pegue um A5 com uma linha alta
+
+<Excerpt region="page" />
+
+21 pt de entrelinha para corpo 11,5: o tailandês empilha um sinal de tom sobre uma vogal acima da letra, e algumas vogais ficam penduradas embaixo dela, então as linhas precisam de mais espaço que um texto latino do mesmo corpo.
+
+### 4 · Ponha os cabeçalhos
+
+<Excerpt region="heads" />
+
+O autor fica sobre as páginas pares e o título sobre as ímpares, em Noto Sans Thai, o desenho sem laços das placas e dos títulos tailandeses. `pages: 'body'` deixa livre a abertura, que leva o fólio no pé.
+
+### 5 · Abra o texto e numere os artigos
+
+<Excerpt region="opener" />
+
+`# ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน {style="opener"}` abre numa página ímpar com o título rebaixado. `## ข้อ 1 {style="article"}` põe o número de cada artigo numa linha própria; um título nunca fecha uma página sem a primeira linha do seu texto.
+
+### 6 · Componha o artigo 1 em três escritas vizinhas
+
+<Excerpt region="neighbours" />
+
+O laosiano, o khmer e o birmanês quebram por listas do mesmo tipo. Cada parágrafo nomeia sua fonte por um estilo de parágrafo, e `lang` no seu contêiner marca o idioma. O khmer escreve consoantes empilhadas abaixo da linha e o birmanês mediais altas, então as linhas deles são mais altas que as tailandesas.
+
+### 7 · Imprima a folha de rosto e a nota
+
+<Excerpt region="front" />
+
+A nota está em inglês: `lang=en` no contêiner a mantém separada do tailandês.
+
+## Variações
+
+### Justifique o texto
+
+Uma linha tailandesa justificada só pode esticar os espaços entre orações, e uma linha com um espaço ou nenhum é composta em bandeira com um aviso `raggedLine`. Onde as linhas tiverem orações suficientes, justifique-as:
+
+```diff
+-  textAlign: 'left', firstLineIndent: em(2), indentAfterHeading: false,
++  textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: false,
++  maxWordSpacing: 3, // os poucos espaços absorvem a folga
+```
+
+### Componha um livro em khmer
+
+Mude o locale e as fontes; a lista khmer, de 360 KB, é carregada no lugar da tailandesa:
+
+```diff
+-const LOCALE = 'th';
++const LOCALE = 'km'; // textos em khmer, sem hifenização
+-const [SERIF, SANS] = ['Noto Serif Thai', 'Noto Sans Thai'];
++const [SERIF, SANS] = ['Noto Serif Khmer', 'Noto Sans Khmer'];
+```
+
+Dê também mais espaço às linhas: 24 pt para corpo 11,5, como tem o parágrafo khmer da última página.
+
+## Erros comuns
+
+- Sem o arquivo `thai` uma fonte não tem letras tailandesas: a tela as compõe numa fonte do sistema e o PDF não tem glifos para elas. Carregue o arquivo de cada peso que as páginas usam.
+- Um espaço de largura zero digitado no texto também é uma quebra: tire os que um arquivo antigo traz onde uma palavra deve ficar inteira.
+- Uma palavra que não está na lista (um nome, um empréstimo) fica inteira entre as palavras da lista ao seu redor, então uma palavra longa pode deixar uma linha curta.

@@ -223,6 +223,67 @@ const config: PostextConfig = {
 - **PDF**：嵌入基础字体文件，并在排字阶段激活对应的 OpenType 特性。
 - **命令行**：`postext` CLI 底层使用的 Skia Canvas 暂不直接应用 OpenType 特性，因此命令行会在内部注册一份调整了 `cmap` 的字体副本，将数字码位直接映射到特性选中的字形。该机制仅覆盖单字形替换；若字体依赖上下文替换来生成数字，在 CLI 中仍会保留其默认数字。
 
+## 可变字体
+
+*自 postext 1.135 起。* 可变字体在一个文件里容纳整个设计空间：字重、字宽、视觉尺寸，以及设计者为它设置的其他轴（Roboto Flex 有十三个轴）。`fontVariations` 为这个空间中的点命名，此后任何字体字段都可以像使用字体族名一样使用这个名称。
+
+```ts
+interface FontVariationFamily {
+  name: string;                    // 各样式引用的名称
+  family: string;                  // 提供字体文件的可变字体族
+  instance?: string;               // 字体的命名实例（'Condensed'、'Italic'）
+  axes?: Record<string, number>;   // 按标签给出的轴值，覆盖实例中的值
+}
+
+interface PostextConfig {
+  // ...
+  fontVariations?: FontVariationFamily[];
+}
+```
+
+```ts
+const config: PostextConfig = {
+  fontVariations: [
+    { name: 'Flex Headline', family: 'Roboto Flex', axes: { wdth: 25, wght: 1000 } },
+    { name: 'Flex Quote', family: 'Roboto Flex', instance: 'Italic', axes: { wdth: 112 } },
+  ],
+  headings: { fontFamily: 'Flex Headline' },
+  paragraphStyles: [{ id: 'quote', fontFamily: 'Flex Quote' }],
+};
+```
+
+同一个字体族也可以不经 `fontVariations`，直接写进字体字段：`'Roboto Flex@wdth=75+GRAD=-25'` 设定轴值，`'Roboto Flex@#Condensed'` 指定命名实例，两者也可以组合（`'Roboto Flex@#Italic+wdth=112'`）。读取配置时，`fontVariations` 中的条目会被改写成这种形式。
+
+### 样式取用哪些轴值
+
+- **字重跟随文本**：除非设置了 `wght`，否则 `Flex Quote` 中的加粗片段以同一实例的 700 字重排出。
+- **视觉尺寸跟随字号**：若字体有 `opsz` 轴而样式未设置，每个字号取各自的视觉尺寸，单位按浏览器的算法取 CSS 像素：10 pt 的正文以 `opsz` 13.33 排出，48 pt 的标题以 64 排出。
+- **命名实例**：提供该实例的全部轴值，字重和视觉尺寸除外，二者仍跟随文本。`axes` 中的值优先于实例中的值。
+- **超出轴范围的值**：会被限制在范围之内；字体没有的轴会被忽略。
+
+### 各种输出中的可变字体
+
+排版用 HarfBuzz 按各样式自己的轴值测量文本，因此各种输出中的断行位置一致：
+
+- **Canvas 预览与排版 Worker**：以可变字体族的名称再注册一次字体文件，并附带 `FontFace` 的 `variationSettings` 描述符，与[数字样式](#数字样式)注册特性字体族的方式相同。
+- **HTML 与 EPUB**：使用基础字体族，并附带 CSS 属性 `font-variation-settings`。
+- **PDF**：为所用的每组轴值以及每种字重和字号裁出一个静态实例（HarfBuzz 的实例化工具 `harfbuzz-subset.wasm`），因此 PDF 中只有普通轮廓，阅读软件无需支持可变字体。若宿主程序把 wasm 文件放在别处提供，可通过 `renderToPdf` 的 `harfbuzzSubsetWasm` 选项传入。实例化工具无法加载时，PDF 退回字体的默认实例，并发出 `variableFontDefaultInstance` 警告。
+- **命令行**：PDF 同上；Skia 生成的页面图像绘制默认实例。
+
+## 彩色字体
+
+*自 postext 1.135 起。* 彩色字体用多层颜色绘制字形：COLRv0（取自调色板的平涂图层）、COLRv1（渐变、变换与裁剪）或 SVG-in-OpenType。最常见的是表情符号字体，最常见的用法是 `symbolFont`：在那里填入 `'Noto Color Emoji'`，正文字体缺少的所有表情符号都会取自该字体。
+
+在 PDF 中，每个彩色字形都以矢量绘制：裁剪路径、纯色填充，以及线性、径向和扫描渐变；这些内容通过 HarfBuzz 的绘制调用从字体的 `COLR` 表读取，或从其 `SVG` 表读取。字形还会以渲染模式 3（不可见）写成文本，因此复制、搜索和屏幕阅读器仍能取得该字符。字体嵌入时不带颜色表。PDF 仍符合 PDF/A 和 PDF/UA；不支持透明度的 PDF/A-1 会把半透明颜色转为不透明颜色。
+
+各格式的输出效果如下：
+
+- **COLRv0 与 COLRv1**：当前浏览器可在 Canvas 预览和 HTML 阅读器中绘制，PDF 中也会印出。
+- **SVG-in-OpenType**：PDF 中会印出，但 Chrome 不绘制其彩色字形。Fontsource 提供的 Noto Color Emoji 正是这种格式；浏览器预览请改用 Google 的 COLRv1 版本（Google Fonts 上的 `Noto Color Emoji` 字体族，或自行上传的文件）。
+- **位图彩色字体**（`CBDT`、`sbix`）：在 PDF 中不绘制，其字形按字体的轮廓印出（如果字体带有轮廓）。
+
+COLRv1 的混合模式按普通叠加绘制；竖排文本和沿 SVG 路径排列的文本仍使用字体的轮廓字形。
+
 ## 调色板
 
 `PostextConfig` 顶层的 `colorPalette` 属性用于定义一组全书共用的命名颜色，供配置中的任何 `ColorValue` 按 ID 引用。它的角色好比 CSS 自定义属性或 InDesign 的“色板”面板：只需修改调色板中的一处定义，全书所有关联了该色板的文字、线条与装饰元素都会同步换色。

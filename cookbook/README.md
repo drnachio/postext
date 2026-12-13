@@ -486,6 +486,7 @@ whole Cookbook is verified again.
 | PDF text | letters in a face's Fontsource `latin`, `latin-ext` or `greek` files, or set in a CJK face loaded by the `cjk` block or an Arabic face completed by the `arabic` block (with the `cjk` block, Greek reaches the PDF only from a face the pen serves itself); symbols such as → ≈ ✓ ★ are in none of these files: the lint warns, and the capture fails a character no loaded file of its family holds (C36) |
 
 A pen may fetch from `esm.sh`, `cdn.jsdelivr.net/npm/@fontsource/*`,
+`cdn.jsdelivr.net/npm/@fontsource-variable/*` (a variable font's one file, since postext 1.135),
 `cdn.jsdelivr.net/gh/drnachio/postext@main/cookbook/*`, `api.fontsource.org` and
 `postext.dev`. Nothing else, and no hotlinking. Assets are immutable: a changed file gets a
 new name (`lagoon-2400-v2.jpg`), because jsDelivr caches `@main` for hours.

@@ -93,7 +93,11 @@ function importMap(pkg, dir) {
  *  per version. */
 function shipped(path) {
   const name = basename(path);
-  return !['__tests__', '__bench__', '__fixtures__'].includes(name) && !name.endsWith('.map') && !name.includes('.test.') && !name.includes('.harness.');
+  return !['__tests__', '__bench__', '__fixtures__'].includes(name) && !name.endsWith('.map') && !name.includes('.test.') && !name.includes('.harness.')
+    // HarfBuzz's subsetter (667 KB, the static instances of a variable font,
+    // #2015) would take the engine past JSR's 20 MB: from JSR it is loaded
+    // where the package's code looks next, jsDelivr or esm.sh.
+    && name !== 'harfbuzz-subset.wasm';
 }
 
 /** The engine's JavaScript without its comments: the documentation ships in

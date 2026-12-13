@@ -5,6 +5,7 @@
  *   cdn.jsdelivr.net/gh/drnachio/postext[@<ref>]/<path> → <repo>/<path> (FAIL when missing)
  *   postext.dev/<path>                                 → apps/web/public/<path>
  *   esm.sh, cdn.jsdelivr.net/npm/@fontsource/*,
+ *   cdn.jsdelivr.net/npm/@fontsource-variable/*,
  *   cdn.jsdelivr.net/npm/harfbuzzjs@<version>/*,
  *   api.fontsource.org                                 → the network, through a disk cache
  *   anything else                                      → aborted, FAIL "host not allowed"
@@ -119,9 +120,12 @@ export function routeFor(url: string, profile: NetProfile = "pen"): Route {
     u.hostname === "esm.sh" ||
     u.hostname === "api.fontsource.org" ||
     (u.hostname === "cdn.jsdelivr.net" && u.pathname.startsWith("/npm/@fontsource/")) ||
-    // HarfBuzz's binary at the version postext pins (#1945): the engine
-    // measures text with it, from beside its module or else from here.
-    (u.hostname === "cdn.jsdelivr.net" && /^\/npm\/harfbuzzjs@\d[^/]*\/dist\/harfbuzz\.wasm$/.test(u.pathname))
+    // A variable font's one file (#2015): Fontsource's variable packages.
+    (u.hostname === "cdn.jsdelivr.net" && u.pathname.startsWith("/npm/@fontsource-variable/")) ||
+    // HarfBuzz's binaries at the version postext pins (#1945): the engine
+    // measures text with the shaper, from beside its module or else from
+    // here, and writes a variable font's instances with the subsetter (#2015).
+    (u.hostname === "cdn.jsdelivr.net" && /^\/npm\/harfbuzzjs@\d[^/]*\/dist\/harfbuzz(?:-subset)?\.wasm$/.test(u.pathname))
   ) {
     return { kind: "network" };
   }

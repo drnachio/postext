@@ -222,6 +222,67 @@ Com que Postext mesura el text aplicant aquestes funcions, els talls de línia c
 - **PDF**: incrusta els fitxers de la família base i compon el text activant les funcions OpenType corresponents.
 - **Línia d'ordres**: com que Skia (el motor de canvas de `postext`) no aplica funcions OpenType, la CLI registra una còpia de la font amb la taula `cmap` remapejada perquè cada dígit apunti directament al glif escollit. Aquest mecanisme cobreix substitucions simples; les fonts que resolen les xifres mitjançant substitucions contextuals conserven les seves xifres per defecte.
 
+## Fonts variables
+
+*Des de postext 1.135.* Una font variable guarda en un sol fitxer tot un espai de disseny: pes, amplada, mida òptica i els altres eixos que li va donar el dissenyador (Roboto Flex en té tretze). `fontVariations` dona nom a punts d'aquest espai, i qualsevol camp de font pot usar aquest nom com el d'una família.
+
+```ts
+interface FontVariationFamily {
+  name: string;                    // el nom que usen els estils
+  family: string;                  // la família variable de la qual surten els fitxers
+  instance?: string;               // una instància amb nom de la font ('Condensed', 'Italic')
+  axes?: Record<string, number>;   // valors dels eixos per etiqueta, sobre els de la instància
+}
+
+interface PostextConfig {
+  // ...
+  fontVariations?: FontVariationFamily[];
+}
+```
+
+```ts
+const config: PostextConfig = {
+  fontVariations: [
+    { name: 'Flex Headline', family: 'Roboto Flex', axes: { wdth: 25, wght: 1000 } },
+    { name: 'Flex Quote', family: 'Roboto Flex', instance: 'Italic', axes: { wdth: 112 } },
+  ],
+  headings: { fontFamily: 'Flex Headline' },
+  paragraphStyles: [{ id: 'quote', fontFamily: 'Flex Quote' }],
+};
+```
+
+La mateixa família es pot escriure directament en un camp de font, sense `fontVariations`: `'Roboto Flex@wdth=75+GRAD=-25'` fixa eixos, `'Roboto Flex@#Condensed'` una instància amb nom, i totes dues coses es combinen (`'Roboto Flex@#Italic+wdth=112'`). Les entrades de `fontVariations` es reescriuen d'aquesta forma en llegir la configuració.
+
+### Quins valors dels eixos pren cada estil
+
+- **El pes segueix el text** llevat que es fixi `wght`: un tram en negreta de `Flex Quote` es compon amb el pes 700 de la mateixa instància.
+- **La mida òptica segueix el cos.** Si la font té un eix `opsz` i l'estil no el fixa, cada cos pren la seva pròpia mida òptica, en píxels CSS tal com els compten els navegadors: un text de 10 pt es compon amb `opsz` 13,33 i un títol de 48 pt amb 64.
+- **Una instància amb nom** aporta tots els seus eixos llevat del pes i la mida òptica, que continuen seguint el text. Els valors d'`axes` manen sobre els de la instància.
+- **Un valor fora del rang d'un eix** s'ajusta al rang; un eix que la font no té s'ignora.
+
+### Les fonts variables a cada sortida
+
+La maquetació mesura cada estil amb HarfBuzz amb els seus propis valors dels eixos, de manera que els talls de línia coincideixen a totes les sortides:
+
+- **Previsualització del Canvas i worker de maquetació**: el fitxer de la font es registra un altre cop amb el nom de la família variable i el descriptor `variationSettings` de `FontFace`, de la mateixa manera que els [estils de xifres](#estils-de-xifres) registren les famílies de funcions.
+- **HTML i EPUB**: la família base amb la propietat CSS `font-variation-settings`.
+- **PDF**: es talla una instància estàtica de la font per a cada joc de valors dels eixos i per a cada pes i cos en ús (l'instanciador de HarfBuzz, `harfbuzz-subset.wasm`), de manera que el PDF porta contorns corrents i no demana al lector que sàpiga de fonts variables. Un host que serveixi el fitxer wasm des d'un altre lloc el passa a l'opció `harfbuzzSubsetWasm` de `renderToPdf`. Si l'instanciador no carrega, el PDF usa la instància per defecte de la font i avisa amb `variableFontDefaultInstance`.
+- **Línia d'ordres**: els PDF, com a dalt; les imatges de pàgina de Skia dibuixen la instància per defecte.
+
+## Fonts de color
+
+*Des de postext 1.135.* Una font de color dibuixa els glifs en capes de color: COLRv0 (capes planes d'una paleta), COLRv1 (degradats, transformacions i retalls) o SVG-in-OpenType. Les fonts d'emoji són el cas habitual, i `symbolFont` la manera habitual d'usar-les: si s'hi indica `'Noto Color Emoji'`, tots els emoji que manquen a les fonts del text en surten.
+
+Al PDF cada glif de color es pinta amb vectors: traçats de retall, emplenaments llisos i degradats lineals, radials i cònics, llegits de la taula `COLR` de la font mitjançant les crides de pintat de HarfBuzz o de la seva taula `SVG`. A més, el glif s'escriu com a text en el mode de render 3 (invisible), de manera que copiar, cercar i els lectors de pantalla continuen rebent el caràcter. La font s'incrusta sense les taules de color. El PDF continua sent vàlid com a PDF/A i PDF/UA; PDF/A-1, que no admet transparències, converteix els colors translúcids en opacs.
+
+Què imprimeix cada format:
+
+- **COLRv0 i COLRv1**: els dibuixen els navegadors actuals a la previsualització del Canvas i al visor HTML, i surten al PDF.
+- **SVG-in-OpenType**: surt al PDF, però Chrome no en dibuixa els glifs de color. Fontsource serveix Noto Color Emoji en aquest format; per a les previsualitzacions del navegador convé el tall COLRv1 de Google (la família `Noto Color Emoji` de Google Fonts o un fitxer pujat).
+- **Les fonts de color de mapa de bits** (`CBDT`, `sbix`) no es pinten al PDF: els seus glifs surten amb els contorns de la font, si en té.
+
+Els modes de fusió de COLRv1 es pinten com a superposicions simples, i el text vertical i el text sobre traçats SVG conserven els glifs de contorn de la font.
+
 ## Paleta de colors
 
 La propietat `colorPalette` de `PostextConfig` et permet definir un joc de colors amb nom i reutilitzar-los des de qualsevol `ColorValue` del llibre. Funciona com les variables CSS o el tauler de mostres d'InDesign: canvies una mostra un sol cop i tot el document s'actualitza automàticament.

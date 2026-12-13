@@ -420,6 +420,7 @@ O Postext compõe escritas alfabéticas da esquerda para a direita, escritas sem
 - **Japonês**: utiliza o mesmo compositor com regras próprias desde o postext 1.16, alinhadas aos *Requirements for Japanese Text Layout* (JLReq) do W3C e à norma JIS X 4051. Uma etiqueta `ja` ativa a região `japan`, cujos padrões automáticos configuram os níveis de *kinsoku* da JLReq (kana pequenos e `ー` nunca abrem linha), pontuação de largura total com compressão de pares, espaço de um eme após `？` e `！`, parêntese de abertura de parágrafo encaixado na segunda metade do recuo, marcas de ênfase em formato de gergelim (*kenten*), títulos de obra entre `『』`, furigana espaçados na proporção 1:2:1, contadores japoneses, notas e índice ordenado por leitura fonética. Versões anteriores à 1.16 compunham o japonês com os padrões da China continental.
 - **Coreano**: é composto palavra por palavra desde o postext 1.133: um parágrafo em hangul é quebrado com Knuth–Plass nos seus espaços, nunca dentro de uma palavra (*eojeol*, <span lang="ko">어절</span>), nenhuma linha começa com um sinal de fechamento e uma linha justificada distribui a folga nos espaços entre palavras. Veja [Texto coreano](#texto-coreano).
 - **Escritas índicas** (devanágari, bengali, gurmukhi, guzerate, oriá, tâmil, télugo, canarim e malaiala): desde o postext 1.134, a modelagem fica a cargo do HarfBuzz, na medição e no PDF, de modo que o PDF desenha os mesmos conjuntos consonantais e sinais vocálicos que o navegador e, ao ser copiado, devolve o texto. Veja [Texto índico](#texto-índico).
+- **Tailandês, laosiano, khmer e birmanês** não escrevem espaço entre as palavras: desde o postext 1.135 suas linhas quebram entre as palavras das listas do ICU, nunca dentro de uma. Veja [Texto tailandês, laosiano, khmer e birmanês](#texto-tailandês-laosiano-khmer-e-birmanês).
 - **Grego**: conta com padrões próprios de hifenização — monotônicos (`el`) e politônicos (`grc`) — que mantêm intactos dígrafos e ditongos (`ευ-χα-ρι-στώ`, `δια-δι-κα-σία`). Quando convertido para caixa alta (em estilos de parágrafo, título e chip, títulos de boxes, cabeços, textos de design, referências cruzadas, rótulos e letreiramento de quadrinhos), o texto remove *tonos*, espíritos, acento grave, circunflexo e iota subscrito, preservando apenas o trema (*dialytika*): *Καλημέρα* torna-se `ΚΑΛΗΜΕΡΑ`, *αϋπνία* torna-se `ΑΫΠΝΙΑ` e *Μοῦσα* vira `ΜΟΥΣΑ`. As citações reconhecem os localizadores gregos `σ.`, `σσ.`, `κεφ.`, `εικ.`, `τόμ.` e `σημ.`.
 - **Idiomas de escrita latina**: são hifenizados com padrões próprios quando existe um arquivo de padrões com licença permissiva (veja [Hifenização](#hifenização)), mantêm as palavras de uma letra junto da seguinte em polonês, tcheco, eslovaco, esloveno e croata (e os artigos *a* e *az* em húngaro; veja [`wordTies`](/pt/docs/configuration-text#texto-do-corpo)) e, se você pedir, usam as próprias [aspas](#aspas).
 - **Russo e demais línguas em cirílico** (ucraniano, bielorrusso, búlgaro, sérvio, macedônio, cazaque, quirguiz, tártaro, basquir, tadjique, mongol): dispõem de padrões próprios de hifenização e seguem suas convenções editoriais — evitando separar palavras curtas, iniciais ou números de seus vizinhos, reiniciando notas por página quando aplicável, compondo títulos de tabela em linha própria, oferecendo numeração por letras e por extenso, além de lombadas orientadas de baixo para cima. Veja todos os detalhes em [Composição em cirílico](/pt/docs/cyrillic-layout).
@@ -474,6 +475,35 @@ const hindi: PostextConfig = {
 
 ```md
 हिंदी भारत की सबसे अधिक बोली जाने वाली भाषा है। यह देवनागरी लिपि में लिखी जाती है।
+```
+
+
+## Texto tailandês, laosiano, khmer e birmanês
+
+Desde o postext 1.135, um documento em tailandês, laosiano, khmer ou birmanês quebra as linhas entre palavras, mesmo que essas escritas não ponham espaço entre elas. Informe o idioma em `locale` (`'th'`, `'lo'`, `'km'`, `'my'`) e escolha uma fonte que cubra a escrita (Noto Serif Thai, Noto Sans Lao, Noto Serif Khmer e Noto Sans Myanmar têm licença aberta; a CLI baixa todas pelo nome):
+
+- **Quebras de linha.** Um trecho dessas escritas quebra entre as palavras das listas do ICU, os dicionários que o próprio segmentador do Chrome lê: cerca de 26 mil palavras tailandesas, 30 mil laosianas, 81 mil khmer e 41 mil birmanesas. Das leituras possíveis de um trecho vence a que deixa menos letras fora de uma palavra da lista e, entre elas, a que tem menos palavras. Uma linha nunca quebra antes de um sinal vocálico ou de um tom, depois de uma vogal escrita antes da consoante (เ, ແ), depois do *coeng* khmer ou do virama birmanês, nem antes de um sinal de repetição (ๆ, ໆ, ៗ). As letras que nenhuma palavra da lista recolhe ficam juntas. Um espaço de largura zero que você digitar também é uma quebra. Parágrafos com e sem formatação quebram do mesmo jeito, e uma linha pode terminar onde um trecho em negrito ou itálico começa uma palavra nova.
+- **Carregamento.** Cada lista é um módulo próprio (100 KB de JavaScript a tailandesa, 130 KB a laosiana, 220 KB a birmanesa, 360 KB a khmer), baixado na primeira vez que um documento precisa dele. O *worker* de diagramação, a CLI e `createLayout` carregam a lista antes de compor; em qualquer outro lugar, chame `await loadContentWordLists({ markdown })` (ou `loadWordLists(['thai'])`) antes de `buildDocument`. Até a lista chegar, o texto quebra onde o `Intl.Segmenter` do ambiente quebra.
+- **Sem hifenização.** Nenhuma palavra é dividida com hífen, e esses idiomas não geram o aviso `hyphenationFallback`.
+- **Justificação.** Uma linha justificada só estica os espaços, que o tailandês e o laosiano colocam entre orações e frases; uma linha com poucos demais sai alinhada à esquerda com um aviso `raggedLine`. Para texto corrido, `textAlign: 'left'` é a escolha mais segura.
+- **Shaping e cópia.** O HarfBuzz faz o shaping dessas escritas na medição e no PDF, como faz com as índicas: vogais khmer escritas dos dois lados da consoante, consoantes subscritas empilhadas, mediais birmanesas, tons erguidos sobre uma vogal alta. Cada palavra leva seu texto (`/ActualText`), então uma linha copiada não tem espaço dentro das palavras.
+- **Textos embutidos.** Tailandês, laosiano, khmer e birmanês nomeiam na própria língua figuras, tabelas, capítulos, páginas, o índice remissivo, a bibliografia, os exercícios, a navegação do EPUB e o player SCORM (em tailandês, *ภาพที่ 1.1*, *ตารางที่ 1.1*).
+- **Sandbox.** O seletor de idioma lista esses idiomas em *Escritas do Sudeste Asiático*.
+- **Licenças.** As listas são as do ICU, sob a licença Unicode; a laosiana (Brian Eugene Wilson, Robert Martin Campbell) e a birmanesa (LeRoy Benjamin Sharon) trazem avisos no estilo BSD. Cada aviso abre o seu módulo e é devolvido por `wordListNotices()`.
+
+```ts
+const thai: PostextConfig = {
+  locale: 'th',
+  bodyText: { fontFamily: 'Noto Serif Thai', textAlign: 'left' },
+  headings: { fontFamily: 'Noto Sans Thai' },
+};
+
+await loadContentWordLists({ markdown });
+const doc = buildDocument({ markdown }, thai);
+```
+
+```md
+มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักดิ์และสิทธิ
 ```
 
 

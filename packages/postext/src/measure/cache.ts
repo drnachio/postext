@@ -11,6 +11,7 @@ import { getMeasureArabicNumbers, getMeasureDirection } from './rtl/bidiLines.js
 import { evictionsSince, measurementGeneration, measureLanguageKey } from './canvas.js';
 import { scriptContextKey } from './script.js';
 import { getSlashBreaks } from './breakRules.js';
+import { hasWordListScript, wordListGeneration } from './wordLists/index.js';
 import { perfNow, perfTap } from '../util/perfTap.js';
 
 /** Options that change a block's lines, joined into its cache key. The
@@ -69,6 +70,13 @@ function cjkKey(text: string, options: MeasureBlockOptions | undefined): string 
   return `\x00cjk:${options?.cjkLineBreak ?? getCjkLineBreak()}:${cjkCompositionKey(options?.cjkComposition ?? getCjkComposition())}${wb}${v}`;
 }
 
+/** The word lists loaded, joined to the key of a text in a script broken
+ *  with one (#2015): a text measured before its list arrived is measured
+ *  again after. Empty for any other text, so its key is unchanged. */
+function wordListKey(text: string): string {
+  return hasWordListScript(text) ? `\x00wl${wordListGeneration()}` : '';
+}
+
 function buildPlainCacheKey(
   text: string,
   font: string,
@@ -76,7 +84,7 @@ function buildPlainCacheKey(
   lineHeightPx: number,
   options: MeasureBlockOptions | undefined,
 ): string {
-  return `${text}\x00${font}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(text, options)}`;
+  return `${text}\x00${font}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(text, options)}${wordListKey(text)}`;
 }
 
 /** The struck-through ranges of a chip's word (`~~…~~`), which draw lines
@@ -145,7 +153,7 @@ function buildRichCacheKey(
   // formula or a swatch colour what a placeholder paints: they join the key
   // only when set, so the common keys are unchanged.
   const spanKey = spans.map((s) => `${s.text}|${s.bold}|${s.italic}|${s.ref?.resourceId ?? ''}${s.ref?.anchor ? `@a${s.ref.pageIndex ?? ''}` : ''}${s.ref?.breakable ? '@b' : ''}${s.footnote ? `|fn:${s.footnote.id}${s.footnote.scale !== undefined ? `@${s.footnote.scale}` : ''}${s.footnote.place ? `:${s.footnote.place}` : ''}` : ''}${s.chip ? chipCacheKey(s.chip) : ''}${s.math ? mathCacheKey(s) : ''}${s.swatch ? `|sw:${s.swatch.color}${s.swatch.icon ? `:${JSON.stringify(s.swatch.icon)}` : ''}${s.swatch.box ? `:${JSON.stringify(s.swatch.box)}` : ''}` : ''}${s.script ? `|${s.script}` : ''}${s.smallCaps ? '|sc' : ''}${s.fixedSpace ? '|fx' : ''}${s.url ? '|url' : ''}${s.codeSpace ? `|cs:${JSON.stringify(s.codeSpace)}` : ''}${s.labelTab ? `|lt:${s.labelTab}` : ''}${s.tab ? `|tab:${s.tab.px ? JSON.stringify(s.tab.px) : ''}` : ''}${s.combineUpright ? '|tcy' : ''}${s.orientation === 'upright' ? '|up' : s.orientation === 'sideways' ? '|side' : ''}${annotationCacheKey(s)}`).join('\x01');
-  return `R\x00${spanKey}\x00${fonts[0]}\x00${fonts[1]}\x00${fonts[2]}\x00${fonts[3]}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(spanKey, options)}${cjkLinkKey(spans, spanKey)}`;
+  return `R\x00${spanKey}\x00${fonts[0]}\x00${fonts[1]}\x00${fonts[2]}\x00${fonts[3]}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(spanKey, options)}${cjkLinkKey(spans, spanKey)}${wordListKey(spanKey)}`;
 }
 
 /** The ranges of the Markdown links of a text that holds CJK: the CJK

@@ -1,0 +1,85 @@
+---
+title: "A Thai text broken between words"
+summary: "The UDHR in Thai on an A5 page: lines that end between words, though Thai writes no space between them, and a PDF that copies back as Thai."
+plain: "A small book in Thai, a language that writes its words one after another with no space: every line ends after a whole word, and the PDF's text can be copied and searched."
+description: "The UDHR in Thai with Postext: locale 'th', lines broken by ICU's word lists, HarfBuzz shaping in the PDF, Article 1 in Lao, Khmer and Burmese."
+question: "How do I set a Thai book, written without spaces between words, so that lines break between words?"
+aliases: ["Thai", "ภาษาไทย", "Lao", "Khmer", "Burmese", "Myanmar", "word breaking", "dictionary line breaking", "ICU word lists", "Universal Declaration of Human Rights", "HarfBuzz", "ActualText", "locale th"]
+---
+
+## What you'll build
+
+The preamble and the first fourteen articles of the Universal Declaration of Human Rights in Thai, on an A5 page of 148 × 210 mm: Noto Serif Thai at 11.5 on 21 pt, 24 lines of 106 mm. Thai runs its words together and keeps a space only between clauses and sentences, yet every line here ends after a whole word, and no tone mark or vowel sign is ever cut from its letter. Copy a line from the PDF and you get the Thai as it was typed. A title page and a note on the text in the edition's language come first; the last page sets Article 1 in Lao, Khmer and Burmese, three neighbouring scripts that break the same way.
+
+## Method
+
+### 1 · Name the language
+
+The code is [the short answer](#the-short-answer) above. Since postext 1.135 a run of Thai, Lao, Khmer or Myanmar breaks between the words of ICU's word lists, the dictionaries Chrome's own segmenter reads. `buildDocumentWithFonts` loads the Thai list, about 100 KB, the first time a text needs it; outside it, call `loadContentWordLists({ markdown })` before `buildDocument`. `locale: 'th'` turns hyphenation off, since Thai divides no word, and names figures and tables in Thai (*ภาพที่*, *ตารางที่*). See [Hyphenation and language](/en/docs/configuration-language).
+
+### 2 · Load the Thai file of each face
+
+<Excerpt region="fonts" />
+
+Fontsource serves Noto Serif Thai in three files per weight: `latin`, `latin-ext` and `thai`. The fonts block of the kit loads `latin`; the Thai letters are in the third file, which the resolver adds for the screen and the provider for the PDF. Lao, Khmer and Myanmar faces keep their letters in files named after their scripts, so one table covers all four.
+
+### 3 · Take an A5 page with a tall line
+
+<Excerpt region="page" />
+
+21 pt of leading for 11.5 pt type: Thai stacks a tone mark over a vowel above the letter, and some vowels hang below it, so the lines need more room than a Latin text of the same size.
+
+### 4 · Run the heads
+
+<Excerpt region="heads" />
+
+The author stands over the versos and the title over the rectos, in Noto Sans Thai, the loopless face Thai signs and headings use. `pages: 'body'` clears the opener, which takes a drop folio.
+
+### 5 · Open the text and number the articles
+
+<Excerpt region="opener" />
+
+`# ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน {style="opener"}` opens on a recto with the title sunk. `## ข้อ 1 {style="article"}` sets each article's number on a line of its own; a heading never closes a page without its first line.
+
+### 6 · Set Article 1 in three neighbouring scripts
+
+<Excerpt region="neighbours" />
+
+Lao, Khmer and Burmese break by the same kind of list. Each paragraph names its face through a paragraph style, and `lang` on its container marks its language. Khmer writes stacked consonants under the line and Burmese tall medials, so their lines are taller than the Thai.
+
+### 7 · Print the title page and the note
+
+<Excerpt region="front" />
+
+The note is in the edition's language: `lang=en` on its container keeps it apart from the Thai.
+
+## Variations
+
+### Justify the text
+
+A justified Thai line can stretch only the spaces between clauses, and a line with one space or none is set ragged with a `raggedLine` warning. Where the lines hold enough clauses, justify them:
+
+```diff
+-  textAlign: 'left', firstLineIndent: em(2), indentAfterHeading: false,
++  textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: false,
++  maxWordSpacing: 3, // the few spaces take the slack
+```
+
+### Set a Khmer book
+
+Change the locale and the faces; the Khmer list, 360 KB, loads in place of the Thai one:
+
+```diff
+-const LOCALE = 'th';
++const LOCALE = 'km'; // Khmer strings, no hyphenation
+-const [SERIF, SANS] = ['Noto Serif Thai', 'Noto Sans Thai'];
++const [SERIF, SANS] = ['Noto Serif Khmer', 'Noto Sans Khmer'];
+```
+
+Give the lines more room too: 24 pt for 11.5 pt type, as the Khmer paragraph on the last page has.
+
+## Pitfalls
+
+- Without its `thai` file a face has no Thai letters: the screen sets them in a system face, and the PDF has no glyphs for them. Load the file for each weight the pages use.
+- A zero-width space typed in the text is a break too: remove the ones an old file carries where a word should stay whole.
+- A word outside the list (a name, a loanword) is kept whole between the listed words around it, so a long one can leave a short line.

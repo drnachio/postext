@@ -38,7 +38,7 @@ npm install postext postext-pdf
 - **`renderToPdf(doc, options): Promise<Uint8Array>`**：接收单个 `VDTDocument`（或整本书各章文档组成的数组），返回原始 PDF 文件字节。
 - **`PdfFontProvider`**：字体加载回调函数，签名为 `(family, weight, style, request?) => Promise<Uint8Array | Uint8Array[]>`。每当 `renderToPdf` 需要嵌入新的 `family | weight | style` 组合时，就会调用它获取字体字节。其中 `request.codePoints` 列出了页面上使用该字体排出的全部字符码位；返回值可以是单个字体文件，也可以是共同构成该字体的多个分片文件（详见[中文、日文和韩文字体](#中文日文和韩文字体)）。
 - **`declaredFontFile(bytes, { unicodeRange?, order? }): PdfFontFile`**（自 postext-pdf 1.30 起）：为字体文件附带页面声明规则，即对应 `@font-face` 规则的 `unicode-range` 及其在声明列表中的顺序。`PdfFontFile` 本质上是附加了这两个可选属性的 `Uint8Array`（详见[中文、日文和韩文字体](#中文日文和韩文字体)）。
-- **`RenderToPdfOptions`**：渲染配置对象，包含 `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
+- **`RenderToPdfOptions`**：渲染配置对象，包含 `{ fontProvider, forms?, resourceBytes?, previewBytes?, outlines?, accessible?, colorSpace?, pageNegative?, characterGrid?, baselineGrid?, onProgress?, onWarning?, rasterizeSvg?, rasterizePdf?, harfbuzzWasm?, harfbuzzSubsetWasm?, print?, outputProfile?, profileBaseUrl?, date?, conformance?, formulaMathML?, archiveSources? }`：
   - `forms`：设定交互式表单域的数值格式（货币符号、符号位置、千分位与小数点分隔符）以及显示值所使用的字体（`font`；详见[表单域](#表单域)）。
   - `outlines`、`accessible` 与 `colorSpace`：省略时自动继承文档配置中的 `pdfGeneration`（见[PDF生成（配置）](/zh/docs/configuration-fonts-colors-viewers#pdf生成配置)）。
   - `resourceBytes` 与 `previewBytes`：分别提供插图/印刷母版原始字节与低分辨率预览图字节（详见[资源字节与印刷母版](#资源字节与印刷母版)）。

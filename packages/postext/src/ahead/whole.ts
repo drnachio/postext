@@ -37,6 +37,7 @@
 import { buildDocument } from '../pipeline/index.js';
 import { formulasUnset, initMathEngine, isMathReady } from '../math/engine.js';
 import { contentHasScore, initMusicEngine, isMusicReady } from '../music/index.js';
+import { contentNeedsWordLists, loadContentWordLists, wordListGeneration } from '../measure/wordLists/index.js';
 import { BODY_SOURCE_KEYS, SOURCE_KEYS } from '../pipeline/build/passMade.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { VDTDocument, VDTPage } from '../vdt.js';
@@ -74,7 +75,7 @@ const PAINTED = { warnings: false } as const;
 const now: () => number = typeof performance !== 'undefined' ? () => performance.now() : () => Date.now();
 
 /** The engines that run on this thread. */
-const enginesNow = (): number => (isMathReady() ? 1 : 0) + (isMusicReady() ? 2 : 0);
+const enginesNow = (): number => (isMathReady() ? 1 : 0) + (isMusicReady() ? 2 : 0) + wordListGeneration() * 4;
 
 /** What a document holds beside its pages that no painter reads. */
 const UNPAINTED: ReadonlySet<string> = new Set([
@@ -225,6 +226,13 @@ export class WholeBuild {
     if (this.math && !isMathReady()) return false;
     if (!isMusicReady() && contentHasScore({ markdown, ...(this.content.resources ? { resources: this.content.resources } : {}) })) {
       void initMusicEngine().catch(() => undefined);
+      return false;
+    }
+    // The word lists of Thai, Lao, Khmer and Myanmar (#2015), which the
+    // worker loads before it builds.
+    const content = { markdown, ...(this.content.resources ? { resources: this.content.resources } : {}) };
+    if (contentNeedsWordLists(content)) {
+      void loadContentWordLists(content).catch(() => undefined);
       return false;
     }
     return true;

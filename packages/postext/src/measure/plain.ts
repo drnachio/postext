@@ -12,6 +12,7 @@ import { isBlankBody } from './spaces.js';
 import { justifiedSpaceRatios } from './spaceRatios.js';
 import { measureRichBlock } from './rich.js';
 import { hasCJK, hasCJKRun } from './cjk/cjk.js';
+import { hasWordListScript } from './wordLists/index.js';
 import { composesAsCjk, composesDashRow } from './cjk/cjkCompose.js';
 import { markCuts } from './cjk/markCuts.js';
 import { getMeasureWritingMode, withMeasureWritingMode, measuringVertically, getMeasureUprightDigits, getMeasureRegion, lineBaselineOffset } from './vertical.js';
@@ -70,6 +71,13 @@ export function measureBlock(
   // A row of dashes alone in a Chinese or Japanese document goes there
   // too (#680): the composer draws it as one rule.
   if ((hasCJK(text) && (hasCJKRun(text) || composesAsCjk(text) || markCuts(text, 'words').length > 0)) || (measuringVertically() && holdsVerticalCell(text, getMeasureUprightDigits(), getMeasureRegion())) || (text.length > 1 && composesDashRow(text, options?.cjkComposition))) {
+    return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
+  }
+  // Thai, Lao, Khmer and Myanmar (#2015): the word-by-word breaker, which
+  // breaks their runs between the words of their word lists, so a plain
+  // paragraph breaks where a formatted one does (pretext would ask the
+  // runtime's segmenter, whose lists differ from one ICU to the next).
+  if (hasWordListScript(text)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // A unit square (㎡ ㎏, `isUnitSquare`) stays with its number, as the

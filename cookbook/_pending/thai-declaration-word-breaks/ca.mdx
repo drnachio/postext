@@ -1,0 +1,85 @@
+---
+title: "Un text tai tallat entre paraules"
+summary: "La Declaració Universal dels Drets Humans en tai en un A5: línies que acaben entre paraules, encara que el tai no hi posi espais, i un PDF que es copia en tai."
+plain: "Un llibre petit en tai, una llengua que escriu les paraules una darrere l'altra, sense espais: cada línia acaba després d'una paraula sencera, i el text del PDF es pot copiar i cercar."
+description: "La DUDH en tai amb Postext: locale 'th', línies tallades amb les llistes d'ICU, formes de HarfBuzz al PDF i l'article 1 en lao, khmer i birmà."
+question: "Com componc un llibre en tai, que no posa espais entre paraules, perquè les línies es tallin entre paraules?"
+aliases: ["tai", "ภาษาไทย", "lao", "khmer", "birmà", "Myanmar", "tall per paraules", "tall de línia per diccionari", "llistes de paraules d'ICU", "Declaració Universal dels Drets Humans", "HarfBuzz", "ActualText", "locale th"]
+---
+
+## Què compondràs
+
+El preàmbul i els catorze primers articles de la Declaració Universal dels Drets Humans en tai, en una pàgina A5 de 148 × 210 mm: Noto Serif Thai d'11,5 sobre 21 pt, 24 línies de 106 mm. El tai escriu les paraules seguides i només deixa un espai entre oracions i frases; tot i així, aquí cada línia acaba després d'una paraula sencera, i cap signe de to ni signe vocàlic no se separa mai de la seva lletra. Copia una línia del PDF i obtens el tai tal com es va escriure. Al davant hi ha una portada i una nota sobre el text en anglès; l'última pàgina compon l'article 1 en lao, khmer i birmà, tres escriptures veïnes que es tallen de la mateixa manera.
+
+## Elaboració
+
+### 1 · Anomena la llengua
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. Des de postext 1.135 un tram en tai, lao, khmer o birmà es talla entre les paraules de les llistes d'ICU, els diccionaris que llegeix el mateix segmentador de Chrome. `buildDocumentWithFonts` carrega la llista tai, d'uns 100 KB, la primera vegada que un text la necessita; fora d'aquesta funció, crida `loadContentWordLists({ markdown })` abans de `buildDocument`. `locale: 'th'` apaga la partició de mots, perquè el tai no divideix cap paraula, i anomena en tai les figures i les taules (*ภาพที่*, *ตารางที่*). Consulta [Partició de mots i llengua](/ca/docs/configuration-language).
+
+### 2 · Carrega l'arxiu tai de cada font
+
+<Excerpt region="fonts" />
+
+Fontsource serveix Noto Serif Thai en tres arxius per pes: `latin`, `latin-ext` i `thai`. El bloc de fonts del kit carrega `latin`; les lletres tai són al tercer arxiu, que el resolutor afegeix per a la pantalla i el proveïdor per al PDF. Les fonts lao, khmer i birmanes guarden les lletres en arxius amb el nom de la seva escriptura, així que una sola taula cobreix les quatre.
+
+### 3 · Pren un A5 amb una línia alta
+
+<Excerpt region="page" />
+
+21 pt d'interlineat per a un cos 11,5: el tai apila un signe de to sobre una vocal per damunt de la lletra, i algunes vocals hi pengen per sota, així que les línies necessiten més lloc que un text llatí del mateix cos.
+
+### 4 · Posa les capçaleres
+
+<Excerpt region="heads" />
+
+L'autor va sobre les pàgines parells i el títol sobre les senars, en Noto Sans Thai, la lletra sense bucles dels rètols i els titulars tai. `pages: 'body'` deixa lliure l'obertura, que porta el foli al peu.
+
+### 5 · Obre el text i numera els articles
+
+<Excerpt region="opener" />
+
+`# ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน {style="opener"}` obre en pàgina senar amb el títol baixat. `## ข้อ 1 {style="article"}` posa el número de cada article en una línia pròpia; un titular mai no tanca una pàgina sense la primera línia del seu text.
+
+### 6 · Compon l'article 1 en tres escriptures veïnes
+
+<Excerpt region="neighbours" />
+
+El lao, el khmer i el birmà es tallen amb llistes del mateix tipus. Cada paràgraf anomena la seva font amb un estil de paràgraf, i `lang` al seu contenidor en marca la llengua. El khmer escriu consonants apilades sota la línia i el birmà medials altes, així que les seves línies són més altes que les tai.
+
+### 7 · Imprimeix la portada i la nota
+
+<Excerpt region="front" />
+
+La nota és en anglès: `lang=en` al seu contenidor la separa del tai.
+
+## Variants
+
+### Justifica el text
+
+Una línia tai justificada només pot estirar els espais entre frases, i una línia amb un sol espai o cap es compon en bandera amb un avís `raggedLine`. On les línies tinguin prou frases, justifica-les:
+
+```diff
+-  textAlign: 'left', firstLineIndent: em(2), indentAfterHeading: false,
++  textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: false,
++  maxWordSpacing: 3, // els pocs espais absorbeixen el joc
+```
+
+### Compon un llibre en khmer
+
+Canvia el locale i les fonts; la llista khmer, de 360 KB, es carrega en lloc de la tai:
+
+```diff
+-const LOCALE = 'th';
++const LOCALE = 'km'; // textos en khmer, sense partició de mots
+-const [SERIF, SANS] = ['Noto Serif Thai', 'Noto Sans Thai'];
++const [SERIF, SANS] = ['Noto Serif Khmer', 'Noto Sans Khmer'];
+```
+
+Dona també més lloc a les línies: 24 pt per a un cos 11,5, com té el paràgraf khmer de l'última pàgina.
+
+## Errors freqüents
+
+- Sense el seu arxiu `thai` una font no té lletres tai: la pantalla les compon amb una font del sistema i el PDF no hi té glifs. Carrega l'arxiu de cada pes que fan servir les pàgines.
+- Un espai d'amplada zero escrit al text també és un tall: treu els que porti un arxiu antic allà on una paraula s'hagi de quedar sencera.
+- Una paraula que no és a la llista (un nom, un manlleu) queda sencera entre les paraules de la llista que l'envolten, així que una de llarga pot deixar una línia curta.

@@ -49,6 +49,7 @@ import { hyphenationFallbackWarnings } from '../contentWarnings/hyphenationWarni
 import { abandonLayoutTapes, beginLayoutTapes, forgetLayoutTapes, noteTapedPages, retryLayoutTapes, tapesRest } from './passReuse.js';
 import { afterMarks, beforeMarks, PageWithoutMarks, settleMoves } from './passMade.js';
 import { glossaryMarginOf, glossaryMarginWarnings, withGlossaryMargin } from '../../glossary/margin/build.js';
+import { contentNeedsWordLists, loadContentWordLists } from '../../measure/wordLists/index.js';
 
 /** Passes a document printing its own contents gets at most, beyond the
  *  first, for the page labels it prints to settle. */
@@ -108,6 +109,8 @@ export async function buildDocumentAsync(
   cache?: MeasurementCache,
   options?: BuildDocumentOptions & { yieldBetweenPasses?: () => Promise<void> },
 ): Promise<VDTDocument> {
+  // Thai, Lao, Khmer and Myanmar text breaks by word lists (#2015).
+  if (contentNeedsWordLists(content)) await loadContentWordLists(content);
   const gen = buildDocumentGen(content, config, cache, options);
   const pause = options?.yieldBetweenPasses ?? yieldToEventLoop;
   for (;;) {

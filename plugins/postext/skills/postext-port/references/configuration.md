@@ -160,6 +160,7 @@ Conversion at `page.dpi` (default 300):
 | `numerals` | `'auto'`\|`'latn'`\|`'arab'`\|`'arabext'` | `'auto'` | digits of every engine-generated decimal number (pages, lists, notes, counters, `{h1}`/`{n}`, `{totalPages}`): `auto` = `arab` ٠–٩ for `ar` (Maghreb `ar-MA/DZ/TN/LY/MR/EH` → `latn`), `arabext` ۰–۹ for `fa`/`ps`/`ur-IN`, else `latn`; named formats print as named |
 | `customFonts` | CustomFontFamily[] | — | §20 **do not write in preset.json config** |
 | `symbolFont` | string | — | §20 (postext ≥ 1.73): the family that sets the characters the text's fonts lack (∪, ℵ, ∀, Greek in a Latin face, arrows) on the canvas, in the PDF, HTML, EPUB and the formatted Word file; `'Noto Sans Math'` for most mathematics |
+| `fontVariations` | FontVariationFamily[] | — | §20b (postext ≥ 1.135): named styles of a variable font at chosen axes (`{ name, family, instance?, axes? }`); also inline `'Family@wdth=75'` / `'Family@#Instance'` |
 | `htmlViewer` | HtmlViewerConfig | §21 | screen-only; `overrides` = partial config merged for HTML |
 | `canvasViewer` | `{ pageGap?, rowGap? }` | `24` / `24` | §21 Sandbox Canvas page spacing (≥ 1.43); `pageGap: 0` for art across the spine |
 | `composedViewerLeaf` | `{ width, height, margins? }` | — | host only (≥ 1.47): the Sandbox's HTML viewer lays composed pages on this print leaf, as `comics.viewerLeaf` does comic pages; **do not write in preset.json config** |
@@ -359,7 +360,7 @@ bodyText
 ├─ tabStops          TabStop[]       unset           (≥ 1.23, §4a) tab stops of every paragraph, list item and quotation; a paragraph style or a callout body that sets its own replaces them
 ├─ tabInterval       Dimension       unset           (≥ 1.23, §4a) default stops every interval past the last stop, from the start of the measure; unset = a tab past the last stop is a word space
 └─ hyphenation       { enabled=true, locale=<config.locale ?? 'en-us'>, ragged=false, zone=3em, compounds=true, exceptions=none, exceptionsByLanguage=none, capitalized=true }
-                      locale: any BCP 47 tag; patterns for 'en-us'|'en-gb'|'es'|'fr'|'de'|'it'|'pt'|'ca'|'nl'|'el'|'grc', 12 Cyrillic (§19d2), 20 Latin (§19d1), 11 Indic (§19d3, ≥ 1.134)
+                      locale: any BCP 47 tag; patterns for 'en-us'|'en-gb'|'es'|'fr'|'de'|'it'|'pt'|'ca'|'nl'|'el'|'grc', 12 Cyrillic (§19d2), 20 Latin (§19d1), 11 Indic (§19d3, ≥ 1.134); th lo km my break by word list, no hyphenation (§19d4, ≥ 1.135)
                       (region ignored but en-GB; other languages → en-us + hyphenationFallback content warning, ≥ 1.127; console before)
                       ragged: also hyphenate ragged text, only where the word does not fit and sending it down would leave a gap wider than zone (em = text size); line by line ≤ 2 hyphenated lines in a row, with optimalRagged two in a row are only discouraged
                       compounds: false = the dictionary leaves a word with a hyphen between two letters whole; it breaks only after that hyphen (TeX; after- | dinner, never af- | ter-dinner)
@@ -2395,6 +2396,18 @@ name) and set `locale`. Patterns (hyph-utf8, Santhosh Thottingal, MIT): `hi` `mr
 divisions never fall inside a syllable (`cutsBetweenGraphemes`). Built-in strings in hi bn pa gu ta te kn ml
 (चित्र/तालिका…); mr, as, or use English ones. The Sandbox picker groups them under *Indic scripts*.
 
+## 19d4. Thai, Lao, Khmer and Myanmar (postext ≥ 1.135)
+
+No space between words: a run breaks between the words of ICU's word lists (Unicode licence; Lao and Myanmar lists
+BSD-style), never before a mark, after a pre-base vowel (เ ແ), a Khmer coeng or a Myanmar virama, nor before ๆ ໆ ៗ.
+Formatted and plain paragraphs alike; a bold/italic run starting a new word is a break. Each list is lazy-loaded
+(Thai 100 KB … Khmer 360 KB): the layout worker, CLI and `createLayout` load them; elsewhere
+`await loadContentWordLists({ markdown })` before `buildDocument` (until then `Intl.Segmenter` breaks). Set `locale`
+`th`|`lo`|`km`|`my` (no hyphenation, no `hyphenationFallback` warning) and a face for the script (Noto Serif Thai,
+Noto Sans Lao, Noto Serif Khmer, Noto Sans Myanmar). Justified lines stretch only spaces, so prefer
+`textAlign: 'left'` (else `raggedLine` warnings). HarfBuzz shapes them in the measure and the PDF, `/ActualText` per
+word. Built-in strings in all four (ภาพที่ 1.1); Sandbox picker group *Southeast Asian scripts*.
+
 ## 19d2. Cyrillic books (postext ≥ 1.100)
 
 `locale` decides the customs, and an unset field takes the language's default: `ru`, `uk`, `be`, `bg`, `sr` (also `sh-Cyrl`, `bs-Cyrl`, `cnr-Cyrl`), `mk`, `kk`, `ky`, `tt`, `ba`, `tg`, `mn`. A language written in another script too reads as Cyrillic by its tag (`sr-Latn`, `kk-Latn`, `mn-Mong` do not).
@@ -3187,6 +3200,38 @@ Sandbox: the **Figures** field next to each style's typeface in the Design panel
   (`onum`, `lnum`, `tnum`, `pnum` as the config asks). A file without them sets its default figures whatever the
   config says; when those are already old-style (some book faces), `'oldstyle'` changes nothing and the tables
   need `'lining-tabular'` to get lining figures. Nothing reports a missing feature, so check the files.
+
+### 20b. Variable fonts — `fontVariations` (≥ 1.135, #2015)
+
+```
+fontVariations?: FontVariationFamily[]   book-wide list of named styles of a variable font
+  name      string                  the family name the styles use ('Flex Headline')
+  family    string                  the variable family whose files it is set from ('Roboto Flex')
+  instance? string                  a named instance from the font's fvar table ('Italic', 'Condensed')
+  axes?     Record<tag, number>     axis values over the instance's: { wdth: 75, GRAD: -50 }
+```
+
+- Any font field takes the `name` like a family. The same family can be written inline: `'Roboto Flex@wdth=75+GRAD=-25'`,
+  `'Roboto Flex@#Condensed'`, `'Roboto Flex@#Italic+wdth=112'` (the config entries are rewritten into this form).
+- `wght` follows the text's weight and `opsz` its size in CSS px (10 pt → 13.33) unless the entry sets them; an
+  instance brings its axes but those two; `axes` win over it; out-of-range values are held to the range.
+- Outputs: the measure (HarfBuzz) sets each style at its axes; the canvas registers the file again with
+  `variationSettings`; HTML/EPUB write `font-variation-settings`; the PDF embeds a static instance per axis set,
+  weight and size (HarfBuzz instancer `harfbuzz-subset.wasm`, `renderToPdf({ harfbuzzSubsetWasm })` for hosts
+  that serve it elsewhere; without it: default instance + `variableFontDefaultInstance`). CLI page images draw the
+  default instance; its PDFs are instanced.
+- Porting: a source set in one variable family (Roboto Flex, Inter, Source Serif 4 Variable) whose headings are
+  condensed or graded → one entry per distinct look; ship the variable file (`@fontsource-variable/<id>` has it),
+  not the static cuts, which have no axes. Leave `wght`/`opsz` out unless the source pins them.
+
+### 20c. Colour fonts and emoji (≥ 1.135, #2015)
+
+- COLRv0, COLRv1 and SVG-in-OpenType glyphs print in the PDF as vectors (clips, fills, linear/radial/sweep
+  gradients) over the same text in render mode 3, so it copies and is tagged; the font is embedded without its colour
+  tables. PDF/A-2/4 and PDF/UA pass; PDF/A-1 flattens translucent colours. Bitmap colour fonts (CBDT, sbix) print
+  their outlines only.
+- Emoji: `symbolFont: 'Noto Color Emoji'`. Ship Google's COLRv1 build (subset with fontTools keeping COLR/CPAL):
+  Fontsource's file is SVG-in-OpenType, which the PDF paints but Chrome does not draw on the canvas.
 
 ---------------------------------------------------------------------------------
 

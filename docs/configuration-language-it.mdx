@@ -412,6 +412,7 @@ Postext compone tutte le scritture alfabetiche da sinistra a destra gestisce cin
 - **Giapponese**: passa attraverso lo stesso compositore ma applica da postext 1.16 le regole proprie dei *Requirements for Japanese Text Layout* (JLReq) del W3C e dello standard JIS X 4051. Con un `locale` `ja` si attiva la regione `japan`: i valori automatici impostano i livelli di kinsoku di JLReq (i kana piccoli e `ー` non aprono mai riga), la punteggiatura a larghezza piena con compressione delle coppie, uno spazio di un em dopo `？！`, l’apertura di paragrafo con parentesi nella seconda metà del rientro, i punti di enfasi a sesamo sopra il testo, i titoli di opere tra `『』`, i furigana spaziati 1:2:1, i classificatori giapponesi, le note e l’indice analitico ordinato per lettura (le versioni precedenti applicavano invece le impostazioni predefinite della Cina continentale).
 - **Coreano**: da postext 1.133 viene composto parola per parola. Un paragrafo in hangul va a capo con Knuth–Plass agli spazi, mai dentro una parola (*eojeol*, <span lang="ko">어절</span>), nessuna riga inizia con un segno di chiusura e una riga giustificata assorbe il gioco negli spazi tra le parole. Vedi [Testo coreano](#testo-coreano).
 - **Scritture indiane** (devanagari, bengalese, gurmukhi, gujarati, oriya, tamil, telugu, kannada, malayalam): da postext 1.134 lo shaping è affidato a HarfBuzz, nella misura e nel PDF, così il PDF disegna le stesse legature consonantiche e gli stessi segni vocalici del browser e, copiato, restituisce il testo. Vedi [Testo in scritture indiane](#testo-in-scritture-indiane).
+- **Thai, lao, khmer e birmano** non mettono spazi tra le parole: da postext 1.135 le loro righe vanno a capo tra le parole delle liste di ICU, mai dentro una parola. Vedi [Testo thai, lao, khmer e birmano](#testo-thai-lao-khmer-e-birmano).
 - **Greco**: dispone di pattern dedicati, monotonici (`el`) e politonici (`grc`), che mantengono uniti digrammi e dittonghi (`ευ-χα-ρι-στώ`, `δια-δι-κα-σία`). Quando viene composto in maiuscolo (in stili di paragrafo, titoli, chip, testatine, riquadri, rimandi, etichette o lettering dei fumetti), perde tonos, spiriti, accento grave, circonflesso e iota sottoscritto conservando la dieresi (*dialytika*): *Καλημέρα* diventa ΚΑΛΗΜΕΡΑ, *αϋπνία* diventa ΑΫΠΝΙΑ e *Μοῦσα* diventa ΜΟΥΣΑ. Le citazioni riconoscono i locator greci `σ.`, `σσ.`, `κεφ.`, `εικ.`, `τόμ.` e `σημ.`.
 - **Lingue in alfabeto latino**: si sillabano con i propri pattern quando esiste un file di pattern permissivo (vedi [Sillabazione](#sillabazione)), tengono le parole di una sola lettera unite alla parola seguente in polacco, ceco, slovacco, sloveno e croato (e gli articoli *a* e *az* in ungherese; vedi [`wordTies`](/it/docs/configuration-text#testo-corrente)) e, su richiesta, compongono le proprie [virgolette](#virgolette).
 - **Russo e lingue cirilliche** (ucraino, bielorusso, bulgaro, serbo, macedone, kazako, kirghiso, tataro, baschiro, tagico, mongolo): applicano ciascuno i propri pattern di sillabazione insieme alle rispettive tradizioni tipografiche — parole brevi, iniziali e numeri legati ai termini vicini, note numerate per pagina, titoli di tabella su riga dedicata, numerazione con lettere, numeri per esteso e dorsi orientati dal basso verso l’alto. Vedi [Impaginazione cirillica](/it/docs/cyrillic-layout) per i dettagli per lingua.
@@ -466,6 +467,35 @@ const hindi: PostextConfig = {
 
 ```md
 हिंदी भारत की सबसे अधिक बोली जाने वाली भाषा है। यह देवनागरी लिपि में लिखी जाती है।
+```
+
+
+## Testo thai, lao, khmer e birmano
+
+Da postext 1.135 un documento in thai, lao, khmer o birmano va a capo tra una parola e l'altra, anche se queste scritture non mettono spazi tra le parole. Indica la lingua in `locale` (`'th'`, `'lo'`, `'km'`, `'my'`) e scegli un carattere che copra la scrittura (Noto Serif Thai, Noto Sans Lao, Noto Serif Khmer e Noto Sans Myanmar hanno licenza libera; la CLI li scarica per nome):
+
+- **Interruzioni di riga.** Un tratto in queste scritture va a capo tra le parole delle liste di ICU, i dizionari che legge lo stesso segmentatore di Chrome: circa 26.000 parole thai, 30.000 lao, 81.000 khmer e 41.000 birmane. Tra le letture possibili di un tratto vince quella che lascia meno lettere fuori da una parola della lista e, tra queste, quella con meno parole. Una riga non va mai a capo prima di un segno vocalico o di un tono, dopo una vocale scritta prima della sua consonante (เ, ແ), dopo il *coeng* khmer o il virama birmano, né prima di un segno di ripetizione (ๆ, ໆ, ៗ). Le lettere che nessuna parola della lista raccoglie restano insieme. Anche uno spazio a larghezza zero che scrivi è un punto di interruzione. I paragrafi con e senza formattazione vanno a capo allo stesso modo, e una riga può finire dove un tratto in grassetto o corsivo inizia una parola nuova.
+- **Caricamento.** Ogni lista è un modulo a sé (100 KB di JavaScript per il thai, 130 KB per il lao, 220 KB per il birmano, 360 KB per il khmer), scaricato la prima volta che un documento ne ha bisogno. Il *worker* di impaginazione, la CLI e `createLayout` lo caricano prima della composizione; altrove chiama `await loadContentWordLists({ markdown })` (o `loadWordLists(['thai'])`) prima di `buildDocument`. Finché la lista non arriva, il testo va a capo dove lo manda a capo l'`Intl.Segmenter` dell'ambiente.
+- **Niente sillabazione.** Nessuna parola viene divisa con il trattino, e queste lingue non danno l'avviso `hyphenationFallback`.
+- **Giustificazione.** Una riga giustificata allarga solo i propri spazi, che thai e lao mettono tra proposizioni e frasi; una riga con troppo pochi spazi viene composta a bandiera, con un avviso `raggedLine`. Per il testo corrente, `textAlign: 'left'` è la scelta più sicura.
+- **Shaping e copia.** HarfBuzz si occupa dello shaping di queste scritture nella misura e nel PDF, come per le scritture indiane: vocali khmer scritte su entrambi i lati della consonante, consonanti sottoscritte impilate, mediali birmane, toni sollevati sopra una vocale alta. Ogni parola porta il proprio testo (`/ActualText`), quindi una riga copiata non ha spazi dentro le parole.
+- **Testi integrati.** Thai, lao, khmer e birmano nominano nella propria lingua figure, tabelle, capitoli, pagine, l'indice analitico, la bibliografia, gli esercizi, la navigazione dell'EPUB e il player SCORM (in thai, *ภาพที่ 1.1*, *ตารางที่ 1.1*).
+- **Sandbox.** Il selettore della lingua le elenca sotto *Scritture del Sud-est asiatico*.
+- **Licenze.** Le liste sono quelle di ICU, con la licenza Unicode; la lista lao (Brian Eugene Wilson, Robert Martin Campbell) e quella birmana (LeRoy Benjamin Sharon) portano note in stile BSD. Ogni nota apre il proprio modulo e viene restituita da `wordListNotices()`.
+
+```ts
+const thai: PostextConfig = {
+  locale: 'th',
+  bodyText: { fontFamily: 'Noto Serif Thai', textAlign: 'left' },
+  headings: { fontFamily: 'Noto Sans Thai' },
+};
+
+await loadContentWordLists({ markdown });
+const doc = buildDocument({ markdown }, thai);
+```
+
+```md
+มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักดิ์และสิทธิ
 ```
 
 

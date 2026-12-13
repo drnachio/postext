@@ -12,6 +12,7 @@ import type { InlineSpan } from '../../parse/types.js';
 import { withoutSlashJoints, hyphenateText } from '../../hyphenation/hyphenate.js';
 import { withLineEndHyphen } from '../../measure/geminate.js';
 import { BREAKING_SPACE_RUNS_SPLIT_RE, isBreakingSpaceRun } from '../../measure/spaces.js';
+import { withWordListPieces } from '../../measure/wordLists/index.js';
 import { hasJoiningScript, joinsWithNext } from '../../writing/bidi.js';
 import { measuresRunsAsPainted, directedTextWidth, designBaseDirection, directRuns, paintedRunWidth } from '../bidiText.js';
 import { type CjkDesignFonts, composesDesignAsCjk, composeCjkDesignParagraph } from '../cjkText.js';
@@ -48,7 +49,8 @@ function wrapWithWidths(text: string, measure: TextMeasure, widthFor: (i: number
   let i = startLine;
   for (const para of text.split('\n')) {
     // Words part at breaking spaces only: a no-break space glues (EF-66).
-    const words = para.split(BREAKING_SPACE_RUNS_SPLIT_RE);
+    // Thai, Lao, Khmer and Myanmar words part where their word lists say (#2015).
+    const words = withWordListPieces(para.split(BREAKING_SPACE_RUNS_SPLIT_RE));
     let current = '';
     let maxWidth = Math.max(1, widthFor(i));
     const flush = () => { out.push(current); current = ''; i++; maxWidth = Math.max(1, widthFor(i)); };

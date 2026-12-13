@@ -1,0 +1,85 @@
+---
+title: "Un texto tailandés cortado entre palabras"
+summary: "La DUDH en tailandés en un A5: líneas que acaban entre palabras, aunque el tailandés no ponga espacios entre ellas, y un PDF que se copia en tailandés."
+plain: "Un libro pequeño en tailandés, una lengua que escribe sus palabras seguidas, sin espacios: cada línea acaba tras una palabra entera, y el texto del PDF se puede copiar y buscar."
+description: "La DUDH en tailandés con Postext: locale 'th', líneas cortadas con las listas de ICU, formas de HarfBuzz en el PDF y el artículo 1 en lao, jemer y birmano."
+question: "¿Cómo compongo un libro en tailandés, sin espacios entre palabras, con las líneas cortadas entre palabras?"
+aliases: ["tailandés", "ภาษาไทย", "lao", "jemer", "birmano", "Myanmar", "corte por palabras", "listas de palabras de ICU", "Declaración Universal de Derechos Humanos", "HarfBuzz", "ActualText", "locale th"]
+---
+
+## Lo que vas a componer
+
+El preámbulo y los catorce primeros artículos de la Declaración Universal de Derechos Humanos en tailandés, en una página A5 de 148 × 210 mm: Noto Serif Thai de 11,5 sobre 21 pt, 24 líneas de 106 mm. El tailandés escribe sus palabras seguidas y solo deja un espacio entre oraciones y frases; aun así, cada línea acaba aquí tras una palabra entera, y ningún tono ni signo vocálico se separa de su letra. Copia una línea del PDF y obtienes el tailandés tal como se escribió. Delante van una portada y una nota sobre el texto en el idioma de la edición; la última página compone el artículo 1 en lao, jemer y birmano, tres escrituras vecinas que se cortan del mismo modo.
+
+## Elaboración
+
+### 1 · Nombra el idioma
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Desde postext 1.135 un tramo en tailandés, lao, jemer o birmano se corta entre las palabras de las listas de ICU, los diccionarios que lee el propio segmentador de Chrome. `buildDocumentWithFonts` carga la lista tailandesa, unos 100 KB, la primera vez que un texto la necesita; fuera de él, llama a `loadContentWordLists({ markdown })` antes de `buildDocument`. `locale: 'th'` desactiva la separación silábica, porque el tailandés no divide palabras, y nombra en tailandés las figuras y las tablas (*ภาพที่*, *ตารางที่*). Consulta [Separación silábica e idioma](/es/docs/configuration-language).
+
+### 2 · Carga el archivo tailandés de cada fuente
+
+<Excerpt region="fonts" />
+
+Fontsource sirve Noto Serif Thai en tres archivos por peso: `latin`, `latin-ext` y `thai`. El bloque de fuentes del kit carga `latin`; las letras tailandesas están en el tercer archivo, que el resolutor añade para la pantalla y el proveedor para el PDF. Las fuentes laosianas, jemeres y birmanas guardan sus letras en archivos con el nombre de su escritura, así que una sola tabla cubre las cuatro.
+
+### 3 · Toma un A5 con una línea alta
+
+<Excerpt region="page" />
+
+21 pt de interlineado para un cuerpo 11,5: el tailandés apila un tono sobre una vocal alta y algunas vocales cuelgan por debajo de la letra, así que las líneas necesitan más sitio que un texto latino del mismo cuerpo.
+
+### 4 · Pon las cabeceras
+
+<Excerpt region="heads" />
+
+El autor va sobre las páginas pares y el título sobre las impares, en Noto Sans Thai, la letra sin bucles de los rótulos y los titulares tailandeses. `pages: 'body'` deja libre la apertura, que lleva el folio al pie.
+
+### 5 · Abre el texto y numera los artículos
+
+<Excerpt region="opener" />
+
+`# ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน {style="opener"}` abre en página impar con el título bajado. `## ข้อ 1 {style="article"}` pone el número de cada artículo en una línea propia; un titular nunca cierra una página sin la primera línea de su texto.
+
+### 6 · Compón el artículo 1 en tres escrituras vecinas
+
+<Excerpt region="neighbours" />
+
+El lao, el jemer y el birmano se cortan con listas del mismo tipo. Cada párrafo nombra su fuente con un estilo de párrafo, y `lang` en su contenedor marca su idioma. El jemer escribe consonantes apiladas bajo la línea y el birmano mediales altas, así que sus líneas son más altas que las tailandesas.
+
+### 7 · Imprime la portada y la nota
+
+<Excerpt region="front" />
+
+La nota va en el idioma de la edición: `lang=es` en su contenedor la separa del tailandés.
+
+## Variantes
+
+### Justifica el texto
+
+Una línea tailandesa justificada solo puede estirar los espacios entre frases, y una línea con un espacio o ninguno se compone en bandera con un aviso `raggedLine`. Donde las líneas tengan bastantes frases, justifícalas:
+
+```diff
+-  textAlign: 'left', firstLineIndent: em(2), indentAfterHeading: false,
++  textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: false,
++  maxWordSpacing: 3, // los pocos espacios absorben la holgura
+```
+
+### Compón un libro en jemer
+
+Cambia el idioma y las fuentes; la lista jemer, de 360 KB, se carga en lugar de la tailandesa:
+
+```diff
+-const LOCALE = 'th';
++const LOCALE = 'km'; // textos en jemer, sin separación silábica
+-const [SERIF, SANS] = ['Noto Serif Thai', 'Noto Sans Thai'];
++const [SERIF, SANS] = ['Noto Serif Khmer', 'Noto Sans Khmer'];
+```
+
+Da también más sitio a las líneas: 24 pt para un cuerpo 11,5, como el párrafo jemer de la última página.
+
+## Errores frecuentes
+
+- Sin su archivo `thai` una fuente no tiene letras tailandesas: la pantalla las compone en una fuente del sistema y el PDF no tiene glifos para ellas. Carga el archivo de cada peso que usan las páginas.
+- Un espacio de anchura cero escrito en el texto también es un corte: quita los que traiga un archivo antiguo donde una palabra deba quedar entera.
+- Una palabra que no está en la lista (un nombre, un préstamo) queda entera entre las palabras de la lista que la rodean, así que una larga puede dejar una línea corta.

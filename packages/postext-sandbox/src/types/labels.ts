@@ -2994,6 +2994,16 @@ export interface SandboxLabels {
   customFontsFamilyName: string;
   customFontsFamilyNamePlaceholder: string;
   customFontsNewFamilyName: string;
+  fontVariations: string;
+  fontVariationsTooltip: string;
+  fontVariationsAdd: string;
+  fontVariationsNewName: string;
+  fontVariationsName: string;
+  fontVariationsFamily: string;
+  fontVariationsInstance: string;
+  fontVariationsAxes: string;
+  fontVariationsAxesPlaceholder: string;
+  fontVariationsRemove: string;
   customFontsEditFamilyName: string;
   customFontsExpandFamily: string;
   customFontsCollapseFamily: string;
@@ -5734,6 +5744,7 @@ export interface SandboxLabels {
   localeGroupCjk: string;
   localeGroupArabic: string;
   localeGroupIndic: string;
+  localeGroupSoutheastAsian: string;
   localeNoPatterns: string;
   compositionGroupQuotes: string;
   typographyQuotes: string;

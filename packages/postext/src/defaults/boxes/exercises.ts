@@ -35,6 +35,7 @@ import type {
 import { DEFAULT_MAIN_COLOR, resolveColorValue } from '../shared.js';
 import { LATIN_EXERCISE_WORDS } from '../text/latinLanguageWords.js';
 import { INDIC_EXERCISE_WORDS } from '../text/indicLanguageWords.js';
+import { SEA_EXERCISE_WORDS } from '../text/seaLanguageWords.js';
 import { stringsKeyOf } from '../../hyphenation/locale.js';
 
 const EM = (value: number): Dimension => ({ value, unit: 'em' });
@@ -89,6 +90,7 @@ const WORDS: Record<string, ExerciseWords> = {
   ar: { exercise: 'تمرين', trueFalse: ['صح', 'خطأ'], solutions: 'الحلول', check: 'تحقّق', showSolution: 'اعرض الحل', hideSolution: 'أخفِ الحل', reset: 'أعد المحاولة', correct: 'صحيح!', wrong: 'ليس تمامًا', hint: 'تلميح', blank: 'فراغ', score: '{right} من {total}', across: 'أفقيًا', down: 'عموديًا', checkLeft: 'تحقّق (بقي {n})', noChecksLeft: 'لم يبقَ تحقّق', resetLeft: 'أعد المحاولة (بقي {n})' },
   ...LATIN_EXERCISE_WORDS,
   ...INDIC_EXERCISE_WORDS,
+  ...SEA_EXERCISE_WORDS,
 };
 
 /** The primary language subtag of a locale, lower-cased. */

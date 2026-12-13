@@ -4,6 +4,7 @@ import { buildDocument } from '../pipeline/index.js';
 import { renderToCanvas } from '../canvas-backend/index.js';
 import { initMathEngine, isMathReady } from '../math/index.js';
 import { contentHasScore, initMusicEngine, isMusicReady } from '../music/index.js';
+import { contentNeedsWordLists, loadContentWordLists } from '../measure/wordLists/index.js';
 import { contentHasMath } from '../parse/inlineSnippet.js';
 
 /** The props of the component `createLayout` returns. */
@@ -41,6 +42,7 @@ export function createLayout(content: PostextContent, config?: PostextConfig): F
         if (!isMusicReady() && contentHasScore(content)) {
           await initMusicEngine().catch((err: unknown) => console.error(err));
         }
+        if (contentNeedsWordLists(content)) await loadContentWordLists(content).catch(() => undefined);
         if (cancelled) return;
         const doc = buildDocument(content, config);
         const pages = renderToCanvas(doc);

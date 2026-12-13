@@ -404,6 +404,7 @@ Postext compon escriptures alfabètiques que s'escriuen d'esquerra a dreta, el x
 - **El japonès** passa pel mateix compositor amb regles pròpies des de postext 1.16, les dels *Requisits per a la composició de textos japonesos* del W3C (JLReq) i la JIS X 4051: un `locale` `ja` dona la regió `japan`, amb uns valors automàtics que fixen els nivells de kinsoku de JLReq (els kana petits i ー mai no obren línia), la puntuació d'amplada completa amb compressió de parelles, un quadratí després de ？！, el parèntesi que obre un paràgraf a la segona meitat del sagnat, marques d'èmfasi de sèsam sobre el text, títols d'obres entre 『』, furigana repartits 1:2:1, comptadors japonesos, notes i un índex ordenat per la lectura. Les versions anteriors componien el japonès amb els valors per defecte de la Xina continental.
 - **El coreà** es compon paraula per paraula des de postext 1.133: un paràgraf en hangul es talla amb Knuth–Plass als espais, mai dins d'una paraula (*eojeol*, <span lang="ko">어절</span>), cap línia no comença amb un signe de tancament, i una línia justificada reparteix el blanc sobrant entre els espais. Vegeu [Text coreà](#text-coreà).
 - **Les escriptures índiques** (devanagari, bengalí, gurmukhi, gujarati, oriya, tàmil, telugu, kannada i malaiàlam) es conformen amb HarfBuzz des de postext 1.134, tant en la mesura com en el PDF, de manera que el PDF dibuixa els mateixos grups consonàntics i signes vocàlics que el navegador i, en copiar-lo, retorna el text. Vegeu [Text índic](#text-índic).
+- **Tai, lao, khmer i birmà:** no escriuen espai entre paraules. Des de postext 1.135 les seves línies es tallen entre les paraules de les llistes d'ICU, mai dins d'una. Consulta [Text tai, lao, khmer i birmà](#text-tai-lao-khmer-i-birmà).
 - **El grec** es parteix amb patrons propis, monotònics (`el`) o politònics (`grc`), que mantenen junts els dígrafs i els diftongs (`ευ-χα-ρι-στώ`, `δια-δι-κα-σία`). El text en majúscules (estils de paràgraf, d'encapçalament i de xip, títols de requadres, capçaleres, text del disseny, les majúscules de les referències creuades i de les etiquetes, retolació de còmic) perd el tonos, els esperits, l'accent greu, el circumflex i la iota subscrita, i conserva la dièresi: *Καλημέρα* passa a ΚΑΛΗΜΕΡΑ; *αϋπνία*, a ΑΫΠΝΙΑ, i *Μοῦσα*, a ΜΟΥΣΑ. Les cites reconeixen els localitzadors grecs σ., σσ., κεφ., εικ., τόμ. i σημ.
 - **Les llengües d'escriptura llatina** es parteixen amb patrons propis quan hi ha un fitxer de patrons amb llicència permissiva (consulta [Partició de mots](#partició-de-mots)), mantenen les paraules d'una lletra unides a la següent en polonès, txec, eslovac, eslovè i croat (i els articles *a* i *az* en hongarès; consulta [`wordTies`](/ca/docs/configuration-text#text-de-cos)) i, si ho demanes, fan servir les seves [cometes](#cometes).
 - **El rus i les altres llengües escrites en ciríl·lic** (ucraïnès, bielorús, búlgar, serbi, macedoni, kazakh, kirguís, tàtar, baixkir, tadjik, mongol) es parteixen amb patrons propis i prenen els costums de la seva impremta: paraules curtes, inicials i números que no se separen dels veïns, notes numerades per pàgina, títols de taula en una línia a part, numeració amb lletres i nombres en paraules, lloms ascendents. [Composició en ciríl·lic](/ca/docs/cyrillic-layout) explica cadascun i quines llengües el tenen.
@@ -458,6 +459,35 @@ const hindi: PostextConfig = {
 
 ```md
 हिंदी भारत की सबसे अधिक बोली जाने वाली भाषा है। यह देवनागरी लिपि में लिखी जाती है।
+```
+
+
+## Text tai, lao, khmer i birmà
+
+Des de postext 1.135, un document en tai, lao, khmer o birmà talla les línies entre paraules, encara que aquestes escriptures no hi posin espai. Indica l'idioma a `locale` (`'th'`, `'lo'`, `'km'`, `'my'`) i tria una font que cobreixi l'escriptura (Noto Serif Thai, Noto Sans Lao, Noto Serif Khmer i Noto Sans Myanmar tenen llicència lliure; la CLI les baixa pel nom):
+
+- **Talls de línia.** Un tram d'aquestes escriptures es talla entre les paraules de les llistes d'ICU, els diccionaris que llegeix el segmentador de Chrome: unes 26.000 paraules tai, 30.000 laosianes, 81.000 khmers i 41.000 birmanes. De les lectures possibles d'un tram guanya la que deixa menys lletres fora d'una paraula de la llista i, entre aquestes, la que té menys paraules. Una línia no es talla mai abans d'un signe vocàlic o d'un to, després d'una vocal que s'escriu davant de la consonant (เ, ແ), després del *coeng* khmer o del virama birmà, ni abans d'un signe de repetició (ๆ, ໆ, ៗ). Les lletres que cap paraula de la llista no recull queden juntes. Un espai d'amplada zero que escriguis també és un tall. Els paràgrafs amb format i sense es tallen igual, i una línia pot acabar on un tram en negreta o cursiva comença una paraula nova.
+- **Càrrega.** Cada llista és un mòdul a part (100 KB de JavaScript la tai, 130 KB la laosiana, 220 KB la birmana, 360 KB la khmer) que es baixa el primer cop que un document la necessita. El *worker* de composició, la CLI i `createLayout` la carreguen abans de compondre; en qualsevol altre cas, crida `await loadContentWordLists({ markdown })` (o `loadWordLists(['thai'])`) abans de `buildDocument`. Fins que arriba la llista, el text es talla on el talla l'`Intl.Segmenter` de l'entorn.
+- **Sense partició de mots.** Cap paraula no es divideix amb guionet, i aquests idiomes no donen l'avís `hyphenationFallback`.
+- **Justificació.** Una línia justificada només estira els espais, que el tai i el lao posen entre oracions i frases; una línia amb massa pocs es compon en bandera amb un avís `raggedLine`. Per al text corregut, `textAlign: 'left'` és el més segur.
+- **Conformació i còpia.** HarfBuzz conforma aquestes escriptures a la mesura i al PDF, com les índiques: vocals khmers escrites a banda i banda de la consonant, consonants subscrites apilades, medials birmanes, tons alçats sobre una vocal alta. Cada paraula porta el seu text (`/ActualText`), de manera que una línia copiada no té espais dins de les paraules.
+- **Textos integrats.** El tai, el lao, el khmer i el birmà anomenen en la seva llengua les figures, les taules, els capítols, les pàgines, l'índex alfabètic, la bibliografia, els exercicis, la navegació de l'EPUB i el reproductor SCORM (en tai, *ภาพที่ 1.1*, *ตารางที่ 1.1*).
+- **Sandbox.** El selector d'idioma els agrupa a *Escriptures del sud-est asiàtic*.
+- **Llicències.** Les llistes són les d'ICU, amb la llicència d'Unicode; la laosiana (Brian Eugene Wilson, Robert Martin Campbell) i la birmana (LeRoy Benjamin Sharon) porten notes d'estil BSD. Cada nota encapçala el seu mòdul i la retorna `wordListNotices()`.
+
+```ts
+const thai: PostextConfig = {
+  locale: 'th',
+  bodyText: { fontFamily: 'Noto Serif Thai', textAlign: 'left' },
+  headings: { fontFamily: 'Noto Sans Thai' },
+};
+
+await loadContentWordLists({ markdown });
+const doc = buildDocument({ markdown }, thai);
+```
+
+```md
+มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักดิ์และสิทธิ
 ```
 
 

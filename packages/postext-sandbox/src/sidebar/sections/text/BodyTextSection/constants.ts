@@ -79,7 +79,8 @@ export function localeOptionsFor(value: string | undefined): { value: string; la
  *  (the engine's `DOCUMENT_LANGUAGES`: the hyphenation languages, the Latin
  *  ones without patterns (Czech, Hungarian, Latvian, Romanian, #1965), and
  *  Chinese in Simplified and Traditional characters, Japanese, Korean, the
- *  Indic languages of #2014 and Arabic), each named
+ *  Indic languages of #2014, Thai, Lao, Khmer and Myanmar (#2015) and
+ *  Arabic), each named
  *  in its own language. Written out, not mapped, so the settings search
  *  indexes the names (a test keeps the list equal to the engine's). */
 export const DOCUMENT_LOCALE_OPTIONS: { value: string; label: string }[] = [
@@ -143,6 +144,10 @@ export const DOCUMENT_LOCALE_OPTIONS: { value: string; label: string }[] = [
   { value: 'te', label: 'తెలుగు' },
   { value: 'kn', label: 'ಕನ್ನಡ' },
   { value: 'ml', label: 'മലയാളം' },
+  { value: 'th', label: 'ไทย' },
+  { value: 'lo', label: 'ລາວ' },
+  { value: 'km', label: 'ខ្មែរ' },
+  { value: 'my', label: 'မြန်မာ' },
   { value: 'ar', label: 'العربية' },
   { value: 'ar-EG', label: 'العربية (مصر)' },
   { value: 'ar-MA', label: 'العربية (المغرب)' },
@@ -185,7 +190,7 @@ export function documentLocaleLabel(tag: string): string {
 }
 
 /** The writing system a language option is listed under. */
-export type LocaleScript = 'latin' | 'greek' | 'cyrillic' | 'cjk' | 'indic' | 'arabic';
+export type LocaleScript = 'latin' | 'greek' | 'cyrillic' | 'cjk' | 'indic' | 'sea' | 'arabic';
 
 /** The writing system of an option's tag (#1965): the picker groups the
  *  languages by it. */
@@ -194,6 +199,7 @@ export function localeScriptOf(tag: string): LocaleScript {
   if (/^(el|grc)(-|$)/.test(t)) return 'greek';
   if (/^(zh|ja|ko)(-|$)/.test(t)) return 'cjk';
   if (/^(hi|mr|bn|as|pa|gu|or|ta|te|kn|ml)(-|$)/.test(t) && !/-(arab|latn)(-|$)/.test(t)) return 'indic';
+  if (/^(th|lo|km|my)(-|$)/.test(t)) return 'sea';
   if (/^ar(-|$)/.test(t)) return 'arabic';
   if (/^(ru|uk|be|bg|mk|kk|ky|tt|ba|tg|mn)(-|$)/.test(t) || t === 'sr' || t.startsWith('sr-cyrl')) return 'cyrillic';
   return 'latin';
@@ -201,11 +207,12 @@ export function localeScriptOf(tag: string): LocaleScript {
 
 /** Whether text in `tag` is hyphenated with patterns of its own: a Latin,
  *  Greek or Cyrillic language without them (Czech, Hungarian, Latvian,
- *  Romanian) takes the English ones; Chinese, Japanese, Korean and Arabic are not
- *  hyphenated at all. */
+ *  Romanian) takes the English ones; Chinese, Japanese, Korean, Thai, Lao,
+ *  Khmer, Myanmar and Arabic are not hyphenated at all. */
 export function hasOwnPatterns(tag: string): boolean {
   const script = localeScriptOf(tag);
-  return script === 'cjk' || script === 'arabic' || matchHyphenationLocale(tag) !== undefined;
+  // Thai, Lao, Khmer and Myanmar divide no word (#2015): nothing falls back.
+  return script === 'cjk' || script === 'arabic' || script === 'sea' || matchHyphenationLocale(tag) !== undefined;
 }
 
 /** `options` with the heading of their writing system, and a note on a
@@ -216,7 +223,7 @@ export function groupedLocaleOptions(
   groups: Readonly<Record<LocaleScript, string>>,
   noPatterns?: string,
 ): { value: string; label: string; group: string; description?: string }[] {
-  const order: LocaleScript[] = ['latin', 'greek', 'cyrillic', 'cjk', 'indic', 'arabic'];
+  const order: LocaleScript[] = ['latin', 'greek', 'cyrillic', 'cjk', 'indic', 'sea', 'arabic'];
   return [...options]
     .map((o, i) => ({ o, i, script: localeScriptOf(o.value) }))
     .sort((a, b) => order.indexOf(a.script) - order.indexOf(b.script) || a.i - b.i)
@@ -224,6 +231,6 @@ export function groupedLocaleOptions(
 }
 
 /** The headings of the writing systems, from the interface's words. */
-export function localeGroupLabels(labels: { localeGroupLatin: string; localeGroupGreek: string; localeGroupCyrillic: string; localeGroupCjk: string; localeGroupIndic: string; localeGroupArabic: string }): Record<LocaleScript, string> {
-  return { latin: labels.localeGroupLatin, greek: labels.localeGroupGreek, cyrillic: labels.localeGroupCyrillic, cjk: labels.localeGroupCjk, indic: labels.localeGroupIndic, arabic: labels.localeGroupArabic };
+export function localeGroupLabels(labels: { localeGroupLatin: string; localeGroupGreek: string; localeGroupCyrillic: string; localeGroupCjk: string; localeGroupIndic: string; localeGroupSoutheastAsian: string; localeGroupArabic: string }): Record<LocaleScript, string> {
+  return { latin: labels.localeGroupLatin, greek: labels.localeGroupGreek, cyrillic: labels.localeGroupCyrillic, cjk: labels.localeGroupCjk, indic: labels.localeGroupIndic, sea: labels.localeGroupSoutheastAsian, arabic: labels.localeGroupArabic };
 }
