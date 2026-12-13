@@ -22,7 +22,7 @@ Una parte redefine entradas de la paleta por su id, así que todo lo que debe ca
 
 ### 2 · Una portadilla, su dorso y su lista
 
-El código de este paso es [la respuesta corta](#la-respuesta-corta), más arriba. Un `:::part` abre una [portadilla](/es/docs/configuration-styles#partes) en página impar, y `parts.design` la compone sobre toda la página, a sangre. El Markdown entre sus delimitadores empieza a 125 mm del borde superior, bajo el título: unas líneas sobre el hábitat con el estilo de párrafo `habitat` y después la lista de sus especies con `bodyStyle`. `versoDesign` pinta el dorso de la hoja (el campo y la pestaña en negativo) solo si esa página queda en blanco, y `breakAfter: { parity: 'odd' }` la deja en blanco al mandar la primera especie a la siguiente página impar. `{numberRoman}` imprime el `number="I"` de la parte en números romanos (con `"1"` saldría la misma I), mientras que las especies se numeran del 1 al 4 en arábigos. El `\\` del título parte la línea solo en la portadilla; el índice y las cabeceras lo componen en una sola línea.
+El código de este paso es [la respuesta corta](#la-respuesta-corta), más arriba. Un `:::part` abre una [portadilla](/es/docs/configuration-styles#partes) en página impar, y `parts.design` la compone sobre toda la página, a sangre. El Markdown entre sus delimitadores empieza a 125 mm del borde superior, bajo el título: unas líneas sobre el hábitat y la lista de sus especies, compuestas con `bodyStyle`. `versoDesign` pinta el dorso de la hoja (el campo y la pestaña en negativo) solo si esa página queda en blanco, y `breakAfter: { parity: 'odd' }` la deja en blanco al mandar la primera especie a la siguiente página impar. `{numberRoman}` imprime el `number="I"` de la parte en números romanos (con `"1"` saldría la misma I), mientras que las especies se numeran del 1 al 4 en arábigos. El `\\` del título parte la línea solo en la portadilla; el índice y las cabeceras lo componen en una sola línea.
 
 ### 3 · Los acentos del texto cambian con la parte
 
@@ -73,4 +73,4 @@ Sin el salto a la siguiente página impar, la primera especie ocupa el dorso de 
 
 - Una parte recolorea el texto comparando valores: cualquier color del texto igual al valor propio de `band` cambia con la parte, aunque esté enlazado a otra entrada o a ninguna. Reserva ese hex para `band`.
 - La pestaña imprime `{partNumber}`, que está vacío fuera de una parte, así que una página de texto anterior al primer `:::part` lleva una pestaña vacía, de color pizarra. Deja todas las páginas de texto dentro de una parte.
-- Las imágenes y las muestras de color conservan los colores escritos en ellas. Las láminas de esta receta toman los colores de su hábitat de `HABITAT`, en el código, así que un color nuevo en un `:::part` hay que añadirlo también allí.
+- Las imágenes y las muestras de color conservan los colores que llevan escritos: la paleta de una parte no recolorea las láminas ni los SVG.

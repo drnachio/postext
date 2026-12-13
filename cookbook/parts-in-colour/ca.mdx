@@ -22,7 +22,7 @@ Una part redefineix entrades de la paleta pel seu id, així que tot el que ha de
 
 ### 2 · Una portadella, el seu dors i la seva llista
 
-El codi d'aquest pas és [la resposta curta](#la-resposta-curta), més amunt. Un `:::part` obre una [portadella](/ca/docs/configuration-styles#parts) en pàgina senar, i `parts.design` la compon sobre tota la pàgina, a sang. El Markdown de dins del bloc comença a 125 mm de la vora superior, sota el títol: unes línies sobre l'hàbitat amb l'estil de paràgraf `habitat` i després la llista de les seves espècies amb `bodyStyle`. `versoDesign` pinta el dors del full (el camp i la pestanya en negatiu) només si aquella pàgina queda en blanc, i `breakAfter: { parity: 'odd' }` la deixa en blanc en enviar la primera espècie a la pàgina senar següent. `{numberRoman}` imprimeix el `number="I"` de la part en xifres romanes (amb `"1"` sortiria la mateixa I), mentre que les espècies es numeren de l'1 al 4 en aràbigues. El `\\` del títol parteix la línia només a la portadella; l'índex i les capçaleres el componen en una sola línia.
+El codi d'aquest pas és [la resposta curta](#la-resposta-curta), més amunt. Un `:::part` obre una [portadella](/ca/docs/configuration-styles#parts) en pàgina senar, i `parts.design` la compon sobre tota la pàgina, a sang. El Markdown de dins del bloc comença a 125 mm de la vora superior, sota el títol: unes línies sobre l'hàbitat i la llista de les seves espècies, compostes amb `bodyStyle`. `versoDesign` pinta el dors del full (el camp i la pestanya en negatiu) només si aquella pàgina queda en blanc, i `breakAfter: { parity: 'odd' }` la deixa en blanc en enviar la primera espècie a la pàgina senar següent. `{numberRoman}` imprimeix el `number="I"` de la part en xifres romanes (amb `"1"` sortiria la mateixa I), mentre que les espècies es numeren de l'1 al 4 en aràbigues. El `\\` del títol parteix la línia només a la portadella; l'índex i les capçaleres el componen en una sola línia.
 
 ### 3 · Els accents del text canvien amb la part
 
@@ -73,4 +73,4 @@ Sense el salt a la pàgina senar següent, la primera espècie ocupa el dors de 
 
 - Una part torna a acolorir el text comparant valors: qualsevol color del text igual al valor propi de `band` canvia amb la part, encara que estigui enllaçat a una altra entrada o a cap. Reserva aquell hex per a `band`.
 - La pestanya imprimeix `{partNumber}`, que és buit fora d'una part, així que una pàgina de text anterior al primer `:::part` porta una pestanya buida, de color pissarra. Deixa totes les pàgines de text dins d'una part.
-- Les imatges i les mostres de color conserven els colors que porten escrits. Les làmines d'aquesta recepta prenen els colors del seu hàbitat de `HABITAT`, al codi, així que un color nou en un `:::part` cal afegir-lo també allà.
+- Les imatges i les mostres de color conserven els colors que porten escrits: la paleta d'una part no torna a acolorir les làmines ni els SVG.

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "section-heads-field-manual",
-  "sourceHash": "ccd08c5f1575ff00295b1f18d2b8791983e32811279101bc5a708da5c6503395",
+  "sourceHash": "163ee7ddbce8dd41b1a3cb9dc513d91218344dc896ff5e99a8857e9ff4c6e3f6",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.256Z",
+  "capturedAt": "2026-12-13T21:36:08.035Z",
   "variants": {
     "en": {
-      "hash8": "98d9e81a",
-      "vdtHash": "01609fca2b7a56f461601d3502371915a60ea226",
+      "hash8": "d6557b08",
+      "vdtHash": "165c9b21798539e77d39647c8a97b914ea10a32f",
       "timings": {
-        "importMs": 965,
-        "fontsMs": 7,
-        "buildMs": 90,
-        "totalMs": 2948,
+        "importMs": 544,
+        "fontsMs": 2,
+        "buildMs": 71,
+        "totalMs": 1353,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 126402,
+          "bytes": 126484,
           "alt": "Opening page 1: 1 Drainage."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 159224,
+          "bytes": 167544,
           "alt": "Page 2: 1.4 Grade dips."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 140152,
+          "bytes": 140744,
           "alt": "Page 3: 1.8 Lead-off ditches."
         }
       ],
@@ -100,13 +100,13 @@
       },
       "sandbox": {
         "file": "section-heads-field-manual.postext",
-        "bytes": 35517,
+        "bytes": 33537,
         "folio": "0260efa6",
         "chapters": [
           {
             "pages": 3,
-            "hash": "9a4b076e747f20d8",
-            "lines": "6fda50675c9a103f"
+            "hash": "00de744f887fdc79",
+            "lines": "c376d9b165273e57"
           }
         ]
       },
@@ -126,6 +126,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
           "bodyText.referenceColor",
@@ -191,6 +192,12 @@
           "headings.lineHeight",
           "headings.marginBottom",
           "headings.marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -215,7 +222,6 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.sizePreset",
           "page.width",
           "paragraphStyles",
           "paragraphStyles[].boldColor",
@@ -244,6 +250,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -251,8 +258,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 336,
-        "designElements": 17,
+        "configLeaves": 408,
+        "designElements": 22,
         "directives": [
           ":::paragraphs"
         ],
@@ -320,32 +327,23 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "unnumbered-headings"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 5,
+        "iterationCount": 2,
         "looseLines": {
-          "count": 7,
-          "share": 0.0673,
-          "worst": 2.31
+          "count": 1,
+          "share": 0.0093,
+          "worst": 1.62
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "7 of 104 justified lines (6.7 %) stretch past 1.4× (worst 2.31×); loosest: p. 2 2.31× “Space the bars more closely as the grade”, p. 2 2.1× “so the water keeps enough speed to carry”, p. 2 2× “its silt away; a bar laid straight across the”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -365,13 +363,13 @@
       }
     },
     "es": {
-      "hash8": "79b4d0a8",
-      "vdtHash": "d1d388dea35fece49ef9af8d93ba1dd7cbfd06a0",
+      "hash8": "275436c4",
+      "vdtHash": "21dd5c067253599f7bbdd758be5880c5c9e43d1f",
       "timings": {
-        "importMs": 1350,
-        "fontsMs": 3,
-        "buildMs": 66,
-        "totalMs": 2378,
+        "importMs": 544,
+        "fontsMs": 2,
+        "buildMs": 63,
+        "totalMs": 1336,
         "builds": 1
       },
       "specimen": {
@@ -405,7 +403,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 129090,
+          "bytes": 129120,
           "alt": "Página de apertura 1: 1 Drenaje."
         },
         {
@@ -427,7 +425,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 168662,
+          "bytes": 168924,
           "alt": "Página 3: 1.7 Escalones de retención."
         }
       ],
@@ -455,13 +453,13 @@
       },
       "sandbox": {
         "file": "section-heads-field-manual.postext",
-        "bytes": 35584,
+        "bytes": 33476,
         "folio": "0260efa6",
         "chapters": [
           {
             "pages": 3,
-            "hash": "a840acc6edaec9d4",
-            "lines": "abc70a1dd5d8e25f"
+            "hash": "316d409856ef1ee6",
+            "lines": "f9b6d95e6d9cd5be"
           }
         ]
       },
@@ -481,6 +479,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
           "bodyText.referenceColor",
@@ -546,6 +545,12 @@
           "headings.lineHeight",
           "headings.marginBottom",
           "headings.marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -570,7 +575,6 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.sizePreset",
           "page.width",
           "paragraphStyles",
           "paragraphStyles[].boldColor",
@@ -599,6 +603,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -606,8 +611,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 336,
-        "designElements": 17,
+        "configLeaves": 408,
+        "designElements": 22,
         "directives": [
           ":::paragraphs"
         ],
@@ -675,6 +680,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "unnumbered-headings"
         ],
         "suggestedLevel": 3
@@ -683,24 +689,14 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 3,
-          "share": 0.0259,
-          "worst": 1.56
+          "count": 0,
+          "share": 0,
+          "worst": 1.48
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "3 of 116 justified lines (2.6 %) stretch past 1.4× (worst 1.56×); loosest: p. 1 1.56× “pítulo explica cómo sacarla del sendero an-”, p. 3 1.46× “jos de piedra o madera que cruzan la plata-”, p. 3 1.43× “Después de cada tormenta fuerte, recorre el”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

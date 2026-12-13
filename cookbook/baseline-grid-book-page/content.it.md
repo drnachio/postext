@@ -5,7 +5,7 @@ subtitle: "Saggi sulla fabbricazione dei libri"
 
 # Il canone segreto
 
-Prima che un copista medievale scrivesse una parola, la pagina era già stata misurata. I fogli di un fascicolo venivano forati lungo i bordi con una lesina e rigati da foro a foro con una punta secca o una punta di piombo, perché ogni riga di scrittura avesse una linea su cui posarsi e ogni carta del libro la stessa cornice. In molti manoscritti la rigatura si vede ancora, tenue come una filigrana. Conserva due decisioni che i copisti non hanno mai spiegato: quanto doveva essere grande lo specchio di scrittura, e in che punto della carta doveva stare. Il disegno della :ref{id="canon" style="full" case="lower"} dà la risposta che tre studiosi, lavorando ciascuno per conto proprio nel Novecento, hanno ricavato misurando i libri antichi stessi.
+Prima che un copista medievale scrivesse una parola, la pagina era già stata misurata. I fogli di un fascicolo venivano forati lungo i bordi con una lesina e rigati da foro a foro con una punta secca o una punta di piombo, perché ogni riga di scrittura avesse una linea su cui posarsi e ogni carta del libro la stessa cornice. In molti manoscritti la rigatura si vede ancora, tenue come una filigrana. Conserva due decisioni che i copisti non hanno mai spiegato: quanto doveva essere grande lo specchio di scrittura, e in che punto della carta doveva stare. Il disegno della :ref{id="canon" style="full" case="lower"} dà la risposta che tre studiosi, lavorando ciascuno per sé nel Novecento, hanno ricavato dai libri antichi stessi.
 
 Nel 1946 J. A. van de Graaf pubblicò in una rivista olandese una costruzione che trova la gabbia del testo di una pagina con la sola riga, senza misurare nulla. Un anno dopo il tipografo argentino Raúl Rosarivo sostenne in *Divina proporción tipográfica* che Gutenberg, Peter Schöffer e Nicolas Jenson avevano diviso le loro pagine in noni. E Jan Tschichold, che da giovane aveva difeso l’impaginazione asimmetrica, passò gli ultimi anni a mostrare perché le proporzioni antiche fossero così difficili da migliorare. I loro risultati concordano da vicino. Il metodo oggi si chiama canone segreto perché nessuno lo mise mai per iscritto, eppure lo si può misurare in un manoscritto dopo l’altro e nei primi libri a stampa.
 
@@ -25,19 +25,19 @@ Quel rettangolo è la gabbia dei copisti. Il margine interno è un nono della la
 
 I disegnatori medievali sapevano anche dividere una linea senza un righello graduato. Il taccuino di Villard de Honnecourt, trentatré carte di disegni del Duecento oggi alla Bibliothèque nationale de France, contiene una figura che divide una linea in parti uguali con la sola riga: alcune diagonali tracciate su un rettangolo, e ogni incrocio segna un terzo, un quarto o un quinto del suo lato, fin dove il disegnatore vuole arrivare. Tschichold mostrò che la stessa figura trova i noni di una pagina. Le carte del taccuino, così come ci sono giunte, misurano circa 235 per 155 millimetri, vicino a due per tre.
 
-Rosarivo arrivò ai noni dall’altro capo. Lavorando con compasso e riga su libri stampati nel Quattrocento, concluse che le loro gabbie erano state trovate dividendo la pagina in nove parti in ciascun senso, di cui il testo ne occupa sei, e chiamò «numero segreto» la proporzione 2:3 di quelle pagine. Gli esperti del Museo Gutenberg di Magonza esaminarono le sue conclusioni, che il *Gutenberg-Jahrbuch* in seguito ripubblicò.
+Rosarivo arrivò ai noni dall’altro capo. Lavorando con compasso e riga su libri stampati nel Quattrocento, concluse che le loro gabbie erano state trovate dividendo la pagina in nove parti in ciascun senso, di cui il testo ne occupa sei, e chiamò «numero segreto» la proporzione 2:3 di quelle pagine. Il Museo Gutenberg di Magonza esaminò le sue conclusioni, poi ripubblicate dal *Gutenberg-Jahrbuch*.
 
 :::paragraphs{style="note"}
-**Nota di bottega.** Su una pagina di 160 per 240 millimetri il canone dà margini di 17,8 millimetri al dorso, 26,7 in testa, 35,6 al taglio esterno e 53,3 al piede, e una gabbia di 106,7 per 160 millimetri, alta quanto la pagina è larga. Dividi la larghezza e l’altezza in nove e conta: una parte dentro, una sopra, due fuori e due sotto.
+**Nota di bottega.** Su una pagina di 160 per 240 millimetri il canone dà margini di 17,8 millimetri al dorso, 26,7 in testa, 35,6 al taglio esterno e 53,3 al piede, e una gabbia di 106,7 per 160 millimetri, esattamente alta quanto la pagina è larga. Dividi la larghezza e l’altezza in nove parti uguali e conta: una parte dentro, una sopra, due fuori e due sotto.
 :::
 
 ## Righe su cui posarsi
 
-La rigatura fissava le righe oltre alla cornice. Fino ai primi del Duecento quasi tutti i copisti scrivevano la prima riga sopra la prima linea rigata; nel giro di una generazione cominciarono invece ad appenderla sotto quella linea, un cambiamento così regolare che i paleografi lo usano per datare i manoscritti. N. R. Ker, che lo descrisse nel 1960, lo collocò intorno al 1230. La rigatura disegnava anche le colonne: coppie di linee verticali delimitavano ogni colonna di un libro a due colonne, e il filetto tra le colonne di questa pagina ne è l’ultima traccia.
+La rigatura fissava le righe oltre alla cornice. Fino ai primi del Duecento quasi tutti i copisti scrivevano la prima riga sopra la prima linea rigata; in una generazione cominciarono ad appenderla sotto, un cambiamento così regolare che i paleografi lo usano per datare i manoscritti. N. R. Ker, che lo descrisse nel 1960, lo collocò intorno al 1230. La rigatura disegnava anche le colonne: coppie di linee verticali delimitavano ogni colonna di un libro a due colonne, e il filetto tra le colonne ne è l’ultima traccia.
 
 I tipografi mantennero la disciplina. La Bibbia di Gutenberg è composta su due colonne di quaranta righe nelle prime pagine, quarantuno a pagina dieci e quarantadue in quasi tutte le pagine successive, ed è per questo che i bibliografi la chiamano Bibbia a 42 righe. Le righe furono avvicinate dentro la stessa gabbia, così la cornice contenne più testo e l’intera Bibbia richiese meno carta.
 
-## Che cosa conserva una pagina di lavoro
+## Che cosa resta del canone
 
 Il canone era pensato per grandi libri destinati a durare, con spazio nei margini per le note di un lettore. Oggi pochi libri possono permetterselo. Su questa pagina di 210 per 280 millimetri chiederebbe una gabbia di 140 per 187, e più di metà della carta resterebbe bianca. La pagina che stai leggendo conserva invece tre cose del canone:
 

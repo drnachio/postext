@@ -18,7 +18,7 @@ Chapter 1 of a trail crew's field manual, *Drainage*, on three B5 pages in two c
 
 The code is in [the short answer](#the-short-answer) above. `numberingTemplate: '{1}.{2}'` joins the chapter and section counters into 1.1 to 1.12 ([per-level overrides](/en/docs/configuration-headings#per-level-overrides)). A level with an advanced design no longer prints the number before its title, so the design places `{number}` itself. Here it sits in a text element with a filled, rounded `box` and no width, so the pill is as wide as the number plus its padding: 10.1 mm for 1.9 and 12.7 mm for 1.10. `'right-of'` hangs the title on the pill's right edge and aligns its lines left, which is why the long title of 1.5 wraps beside the number ([element placement](/en/docs/configuration-headers-footers#element-placement)). The pill is 3 pt shorter than two grid lines, and every section head starts on a grid line, so those 3 pt are the gap between the pill and the text under it, whether the head opens a column or follows a paragraph.
 
-<PageShot page={3} crop="0.07,0.3,0.44,0.215" caption="Page 3: the pill widens from 1.9 to 1.10, and the title moves right by the width of the extra digit." />
+<PageShot page={3} crop="0.07,0.3,0.44,0.225" caption="Page 3: the pill widens from 1.9 to 1.10, and the title moves right by the width of the extra digit." />
 
 ### 2 · Rule and track the third level
 

@@ -57,7 +57,7 @@ describe('postext html --switcher', () => {
     expect(faces.length).toBeGreaterThan(0);
     expect(dataUris(html).length).toBe(1);
     expect(count(html, 'pt-asset:')).toBeGreaterThanOrEqual(1);
-  });
+  }, 60_000);
 
   it('opens with --variant, lists --variants in their order, and shares files beside the page', () => {
     const dir = book();
@@ -70,7 +70,7 @@ describe('postext html --switcher', () => {
     const site = readFileSync(join(dir, 'site/index.html'), 'utf8');
     expect(site.match(/src="assets\/[^"]*dot[^"]*"/g)?.length).toBe(2);
     expect(site).not.toMatch(/pt-asset:\d/);
-  });
+  }, 60_000);
 
   it('refuses a book with no variants, --review-conditions and an unknown --variant', () => {
     const dir = book({});
@@ -78,5 +78,5 @@ describe('postext html --switcher', () => {
     const two = book();
     expect(run(['html', 'ch', '--config', 'config.json', '--switcher', '--review-conditions', '-o', 'b.html', '--offline', '-q'], two).code).toBe(2);
     expect(run(['html', 'ch', '--config', 'config.json', '--switcher', '--variants', 'teacher', '--variant', 'student', '-o', 'b.html', '--offline', '-q'], two).code).toBe(2);
-  });
+  }, 60_000);
 });

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "five-chapter-openers",
-  "sourceHash": "66781f79bb1c5ce6f2bc7ca0e33522a528243855dc6f53fb1d2d997412155ff8",
+  "sourceHash": "57f89c39e54c8ef45d871022c60a80957771f30ca603fb8bee493297ce2380bf",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:50.646Z",
+  "capturedAt": "2026-12-13T21:23:20.774Z",
   "variants": {
     "en": {
-      "hash8": "98eb64d5",
+      "hash8": "695f9712",
       "vdtHash": "6bf163095e89603e78f1885b71fdb1ce73bb8ac1",
       "timings": {
-        "importMs": 1731,
-        "fontsMs": 2,
-        "buildMs": 77,
-        "totalMs": 4990,
+        "importMs": 628,
+        "fontsMs": 3,
+        "buildMs": 76,
+        "totalMs": 1466,
         "builds": 1
       },
       "specimen": {
@@ -94,7 +94,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 67284,
+          "bytes": 67274,
           "alt": "Opening page 5: Say it out loud."
         },
         {
@@ -152,7 +152,7 @@
       },
       "sandbox": {
         "file": "five-chapter-openers.postext",
-        "bytes": 33279,
+        "bytes": 34793,
         "folio": "8cdc51df",
         "chapters": [
           {
@@ -262,6 +262,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -292,13 +298,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 591,
-        "designElements": 34,
+        "configLeaves": 911,
+        "designElements": 55,
         "directives": [
           ":::paragraphs",
           ":::space"
@@ -390,6 +397,7 @@
           "paragraph-styles",
           "part-palettes",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "title-line-breaks",
@@ -411,16 +419,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -434,13 +432,13 @@
       }
     },
     "es": {
-      "hash8": "09f2a101",
+      "hash8": "994d1886",
       "vdtHash": "d7e8177ad5da120dac5b233b397e2d46e5485d84",
       "timings": {
-        "importMs": 3099,
-        "fontsMs": 2,
-        "buildMs": 97,
-        "totalMs": 4993,
+        "importMs": 631,
+        "fontsMs": 1,
+        "buildMs": 79,
+        "totalMs": 1468,
         "builds": 1
       },
       "specimen": {
@@ -518,7 +516,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 71538,
+          "bytes": 71576,
           "alt": "Página de apertura 5: Salta a la vista."
         },
         {
@@ -576,7 +574,7 @@
       },
       "sandbox": {
         "file": "five-chapter-openers.postext",
-        "bytes": 32832,
+        "bytes": 34344,
         "folio": "8cdc51df",
         "chapters": [
           {
@@ -686,6 +684,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -716,13 +720,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 591,
-        "designElements": 34,
+        "configLeaves": 911,
+        "designElements": 55,
         "directives": [
           ":::paragraphs",
           ":::space"
@@ -814,6 +819,7 @@
           "paragraph-styles",
           "part-palettes",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "title-line-breaks",
@@ -834,16 +840,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

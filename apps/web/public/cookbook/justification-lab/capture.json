@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "justification-lab",
-  "sourceHash": "700ffcd3caadb96d94660e9a70c6b6b4a10f4a446434e05645d2be2afe91682b",
+  "sourceHash": "4700e3233a84758e65f0860e8c2946d6c0037e90bdf884d110f4f5ee0697e005",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.509Z",
+  "capturedAt": "2026-12-13T20:51:21.244Z",
   "variants": {
     "en": {
-      "hash8": "10cc1f5e",
+      "hash8": "30ee6632",
       "vdtHash": "75db2f34d9962469ce7803c6d3ba1b709070d7b4",
       "timings": {
-        "importMs": 1247,
-        "fontsMs": 5,
-        "buildMs": 33,
-        "totalMs": 3142,
+        "importMs": 571,
+        "fontsMs": 2,
+        "buildMs": 29,
+        "totalMs": 1420,
         "builds": 2
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Source Code Pro"
         ],
         "pages": 3,
-        "ownLines": 247
+        "ownLines": 248
       },
       "pages": [
         {
@@ -100,7 +100,7 @@
       },
       "sandbox": {
         "file": "justification-lab.postext",
-        "bytes": 38282,
+        "bytes": 38830,
         "folio": "aab16fb5",
         "chapters": [
           {
@@ -222,6 +222,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -254,12 +260,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 345,
+        "configLeaves": 435,
         "designElements": 13,
         "directives": [
           ":::callout",
@@ -316,7 +323,8 @@
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -348,16 +356,6 @@
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “Two numbers fence the glue in: a space may shrin…”"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -371,13 +369,13 @@
       }
     },
     "es": {
-      "hash8": "fd3a399d",
+      "hash8": "7f760a8c",
       "vdtHash": "965e9eb346bd6dc008ef0482f834b827916d5fc1",
       "timings": {
-        "importMs": 861,
-        "fontsMs": 3,
-        "buildMs": 59,
-        "totalMs": 2413,
+        "importMs": 571,
+        "fontsMs": 2,
+        "buildMs": 54,
+        "totalMs": 1439,
         "builds": 2
       },
       "specimen": {
@@ -400,7 +398,7 @@
           "Source Code Pro"
         ],
         "pages": 3,
-        "ownLines": 247
+        "ownLines": 248
       },
       "pages": [
         {
@@ -461,7 +459,7 @@
       },
       "sandbox": {
         "file": "justification-lab.postext",
-        "bytes": 39020,
+        "bytes": 39568,
         "folio": "aab16fb5",
         "chapters": [
           {
@@ -582,6 +580,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -614,12 +618,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 345,
+        "configLeaves": 435,
         "designElements": 13,
         "directives": [
           ":::callout",
@@ -676,7 +681,8 @@
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -706,16 +712,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “La separación silábica le da al algoritmo más pu…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

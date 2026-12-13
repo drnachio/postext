@@ -42,7 +42,7 @@ pageNotes: { "2": "卷首插图：一张蕨叶和一枝结果花楸的物影照�
 
 <Excerpt region="contents" />
 
-`:::toc`列出样式允许进入目录的每个标题，罗马数字出自同一个模板，页码取标题所在页的页码标签。构建会反复排版，直到这些页码标签不再变化（[目录](/zh/docs/configuration-notes-references#目录)）。目录页本身的标题Contents使用带`numbered: false`的样式；没有它，Contents就会成为第I首诗。前导符`'. '`在每个点后加一个空格。点是右对齐的，所以各条目之间的点上下对齐；它们用页码的字体和颜色印出，因为`toc.leader`没有颜色设置。
+`:::toc`列出样式允许进入目录的每个标题，罗马数字出自同一个模板，页码取标题所在页的页码标签。构建会反复排版，直到这些页码标签不再变化（[目录](/zh/docs/configuration-notes-references#目录)）。目录页本身的标题Contents使用带`numbered: false`的样式；没有它，Contents就会成为第I首诗。前导符`'. '`在每个点后加一个空格。点是右对齐的，所以各条目之间的点上下对齐；`toc.leader`未单独设色时，它们沿用页码的字体和颜色（需要单独着色时可设`toc.leader.color`）。
 
 ### 6 · 装饰图案是一种不带标签的资源类型
 

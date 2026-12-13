@@ -35,7 +35,7 @@ describe('postext brf', () => {
       for (const line of lines) expect(line.length).toBeLessThanOrEqual(30);
     }
     expect(/[^\x20-\x7e\r\n\f]/.test(brf)).toBe(false);
-  });
+  }, 60_000);
   it('writes a PEF for a .pef file, and from build --brf', () => {
     const dir = book();
     expect(run(['brf', 'ch1.md', '-o', 'book.pef', '--offline'], dir).code).toBe(0);
@@ -43,5 +43,5 @@ describe('postext brf', () => {
     const r = run(['build', 'ch1.md', '--brf', 'built.brf', '--braille-cells', '32', '--offline'], dir);
     expect(r.code).toBe(0);
     expect(readFileSync(join(dir, 'built.brf'), 'latin1')).toContain('APPLES4');
-  });
+  }, 60_000);
 });

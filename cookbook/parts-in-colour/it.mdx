@@ -22,7 +22,7 @@ Una parte sostituisce le voci della tavolozza per id, quindi tutto ciò che deve
 
 ### 2 · Una pagina di parte, il suo verso e il suo elenco
 
-Il codice di questo passo è nella [risposta breve](#la-risposta-breve) qui sopra. Un `:::part` apre una [pagina di parte](/it/docs/configuration-styles#parti) su un recto, e `parts.design` la impagina su tutto il formato rifilato. Il Markdown tra i suoi delimitatori comincia 125 mm sotto il bordo superiore, sotto il titolo: qualche riga sull’ambiente nello stile di paragrafo `habitat`, poi il suo elenco di specie in `bodyStyle`. `versoDesign` dipinge il retro del foglio (il campo e la linguetta in negativo) solo quando quella pagina è bianca, e `breakAfter: { parity: 'odd' }` la tiene bianca mandando la prima specie al recto successivo. `{numberRoman}` stampa il `number="I"` della parte come numero romano (`"1"` stamperebbe lo stesso I), mentre le specie sono numerate da 1 a 4 in cifre arabe. Il `\\` nel titolo va a capo solo nella pagina di parte; l’indice e le testatine compongono il titolo su una riga.
+Il codice di questo passo è nella [risposta breve](#la-risposta-breve) qui sopra. Un `:::part` apre una [pagina di parte](/it/docs/configuration-styles#parti) su un recto, e `parts.design` la impagina su tutto il formato rifilato. Il Markdown tra i suoi delimitatori comincia 125 mm sotto il bordo superiore, sotto il titolo: qualche riga sull’ambiente e il suo elenco di specie, composti in `bodyStyle`. `versoDesign` dipinge il retro del foglio (il campo e la linguetta in negativo) solo quando quella pagina è bianca, e `breakAfter: { parity: 'odd' }` la tiene bianca mandando la prima specie al recto successivo. `{numberRoman}` stampa il `number="I"` della parte come numero romano (`"1"` stamperebbe lo stesso I), mentre le specie sono numerate da 1 a 4 in cifre arabe. Il `\\` nel titolo va a capo solo nella pagina di parte; l’indice e le testatine compongono il titolo su una riga.
 
 ### 3 · Gli accenti del testo seguono la parte
 
@@ -73,4 +73,4 @@ Senza l’interruzione verso il recto successivo, la prima specie comincia sul r
 
 - Una parte ricolora il testo confrontando i valori: ogni colore del testo uguale al valore proprio di `band` cambia con la parte, anche se è collegato a un’altra voce o a nessuna. Riserva quell’esadecimale solo a `band`.
 - La linguetta stampa `{partNumber}`, che è vuoto fuori da una parte, quindi una pagina di testo prima del primo `:::part` riceve una linguetta grigio ardesia vuota. Tieni ogni pagina di testo in una parte.
-- Le immagini e i campioni di colore in linea conservano i colori scritti in essi. Qui le tavole prendono i colori del loro ambiente da `HABITAT` nel codice, quindi un nuovo colore in un `:::part` va messo anche lì.
+- Le immagini e i campioni di colore in linea conservano i colori scritti in essi: la tavolozza di una parte non ricolora né le tavole bitmap né gli SVG.

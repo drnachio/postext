@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 020 · Endnotes on a page of their own, in two columns ═════
 // https://postext.dev/en/cookbook/endnotes-instead-of-footnotes
 // Code: MIT · Text: Faraday, ed. Crookes (PD) · Notes, figure: CC BY 4.0 · Photos: diffusion models
-// Fonts: Libre Bodoni, Besley, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Libre Bodoni, Besley, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.134.3
+import { buildDocumentWithFonts, prepareFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'endnotes-instead-of-footnotes';
@@ -31,8 +30,7 @@ const TOP = 22, INNER = 18, OUTER = 22; // mm: margins, and a 116 mm measure of 
 // The [^label]: definitions (one line each) print where the first stood, a 'note' paragraph each:
 // '**n** text', never '1. text', which would open a numbered list (gotcha: digit-period-list).
 function endnotes(markdown, style = 'note') {
-  const notes = new Map(); // label → text
-  const HOLE = '\u0000'; // marks where a definition stood: the first becomes the notes
+  const notes = new Map(), HOLE = '\u0000'; // label → text; marks where definitions stood
   const text = markdown.replace(/^\[\^([^\]\s]+)\]:[ \t]*(.+)\n?/gm,
     (_, label, note) => { notes.set(label, note.trim()); return HOLE; });
   const cited = []; // labels in order of first citation
@@ -42,17 +40,15 @@ function endnotes(markdown, style = 'note') {
     return cited.indexOf(label) + 1;
   };
   // Markers side by side share one superscript, [^a][^b] → **^1,2^**, never 12 raised (note 12).
-  // Word joiners (U+2060, no width) around the stars: '*Royal George*' and ** would make '***',
-  // and ** between a letter and a caret opens no bold (CommonMark): the asterisks would print.
-  const marked = text.replace(/(?:\[\^[^\]\s]+\])+/g, (run) => {
-    const numbers = [...run.matchAll(/\[\^([^\]\s]+)\]/g)].map(([, label]) => number(label));
-    return `\u2060**\u2060^${numbers.join(',')}^\u2060**`;
-  });
+  // Word joiners (U+2060) stop '*Royal George*' + ** becoming '***' and open bold before '^'.
+  const marked = text.replace(/(?:\[\^[^\]\s]+\])+/g, (run) => `\u2060**\u2060^${
+    [...run.matchAll(/\[\^([^\]\s]+)\]/g)].map(([, label]) => number(label)).join(',')}^\u2060**`);
   const unused = [...notes.keys()].filter((label) => !cited.includes(label));
   if (unused.length) console.warn(`Notes never cited: ${unused.join(', ')}`);
-  const entries = cited.map((label, i) => `**${i + 1}** ${notes.get(label)}`);
-  const section = `:::paragraphs{style="${style}"}\n${entries.join('\n\n')}\n:::\n`;
-  return marked.replace(HOLE, () => section).replaceAll(HOLE, ''); // () =>: '$&' stays text
+  const entries = cited.map((label, i) => `**${i + 1}** ${notes.get(label)}`).join('\n\n');
+  // () => keeps '$&' literal in notes
+  return marked.replace(HOLE, () => `:::paragraphs{style="${style}"}\n${entries}\n:::\n`)
+    .replaceAll(HOLE, '');
 }
 // #endregion
 
@@ -79,23 +75,20 @@ const noteStyles = () => [{ id: 'note', fontSize: pt(NOTE), lineHeight: pt(NOTE 
 ];
 // #endregion
 
-// Design text, set left; it wraps where a folio or a running head would end in an ellipsis.
 const text = (id, content, family, size, color, placement, extra) => ({ kind: 'text', id,
   content, fontFamily: family, fontSize: pt(size), color: col(color), placement,
-  overflow: 'wrap', align: 'left', ...extra });
+  overflow: 'wrap', align: 'left', ...extra }); // wraps where a running head would clip
 const caps = (s) => ({ fontWeight: 600, textTransform: 'uppercase', letterSpacing: pt(s * 0.18) });
-const display = { fontWeight: 800, lineHeight: 1 }; // the titles, set solid
-const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
-  ...(width && { size: { width: mm(width) } }) });
-const below = (id, y, width) => at(`#${id}`, 'below', 0, y, width);
-// A field of soot from the trim's top, edge to edge, and a candle standing on its lower edge.
-const soot = (height) => ({ kind: 'box', id: 'soot', style: { backgroundColor: col('ink') },
-  placement: { ...at('page', 'top-left', 0, 0), size: { width: 'fill', height: mm(height) } } });
-const art = (id, width, height, foot, x) => ({ kind: 'image', id, resourceId: id,
-  placement: at('page', 'top-right', -x, foot - height, width) });
-
+const display = { fontWeight: 800, lineHeight: 1 };
+const at = (to, edge, x, y, w) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
+  ...(w && { size: { width: mm(w) } }) }), below = (id, y, w) => at(`#${id}`, 'below', 0, y, w);
+const soot = (height, to = 'page') => ({ kind: 'box', id: 'soot',
+  style: { backgroundColor: col('ink') }, // soot field; candle stands on its lower edge
+  placement: { ...at(to, 'top-left', 0, 0), size: { width: 'fill', height: mm(height) } } });
+const art = (id, width, height, foot, x, to = 'page') => ({ kind: 'image', id, resourceId: id,
+  placement: at(to, 'top-right', -x, foot - height, width) });
 const series = text('series', '{title}', LABEL, 7.6, 'rule', at('container', 'top-left', 0, 4),
-  caps(7.6)); // the book's title, from the frontmatter, heads both bands
+  caps(7.6)); // book title from frontmatter, heading both bands
 
 // #region opener: the lecture opens on a field of soot with a photo of a lit candle
 const FIELD = 112; // mm from the trim's top
@@ -135,54 +128,55 @@ const head = (id, content, parity, edge, x, extra) => ({ kind: 'text', id, conte
   placement: at('page', edge, x, 13), ...extra });
 const folio = { fontFamily: DISPLAY, fontSize: pt(8.6), fontWeight: 700, color: col('ink'),
   letterSpacing: pt(0) }; // untracked figures
-const header = { elements: [ // the book on the verso, the lecture on the recto, folios outside
-  head('verso-folio', '{pageNumber}', 'even', 'top-left', OUTER, folio),
+const header = { elements: [head('verso-folio', '{pageNumber}', 'even', 'top-left', OUTER, folio),
   head('verso-title', '{title}', 'even', 'top-left', OUTER + 9),
   head('recto-title', '{attr.kicker} · {chapterTitle}', 'odd', 'top-right', -(OUTER + 9)),
-  head('recto-folio', '{pageNumber}', 'odd', 'top-right', -OUTER, folio),
-] };
+  head('recto-folio', '{pageNumber}', 'odd', 'top-right', -OUTER, folio)] };
 const dropFolio = text('drop', '{pageNumber}', DISPLAY, 8.6, 'ink', at('page', 'bottom', 0, -12),
-  { fontWeight: 700, align: 'center', pages: 'opener' }); // the lecture's and the notes' openers
+  { fontWeight: 700, align: 'center', pages: 'opener' }); // lecture and notes openers
+// Book-wide "Figure 1"; 'top' floats to page 18 (gotcha: top-float-next-page).
+const figureType = { id: 'figure', name: 'Figure', shortLabel: 'Fig.', captionPrefix: 'Figure',
+  numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal',
+  defaultPlacement: { position: 'top' } };
 
-const config = () => ({ locale: 'en-us', // the sample is in English
-  colorPalette, header, footer: { elements: [dropFolio] },
-  page: { width: mm(156), height: mm(234), dpi: 150, // a trade octavo
-    backgroundColor: col('paper'), margins: { top: mm(TOP), bottom: mm(23), left: mm(INNER),
-      right: mm(OUTER), mirror: true } }, // left is the inner margin
+const config = () => ({ locale: 'en-us', colorPalette, header, footer: { elements: [dropFolio] },
+  page: { width: mm(156), height: mm(234), dpi: 150, backgroundColor: col('paper'), // trade octavo
+    margins: { top: mm(TOP), bottom: mm(23), left: mm(INNER), right: mm(OUTER), mirror: true } },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: TEXT, fontSize: pt(10), lineHeight: pt(13.8), color: col('ink'),
     italicColor: col('ink'), ...markers, firstLineIndent: mm(4.5), indentAfterHeading: false,
     minWordSpacing: 0.85, maxWordSpacing: 1.8 }, // the loosest lines reach 1.78 under any cap
   headings: { fontFamily: DISPLAY, color: col('ink'), levels: [
-    // parity 'odd': the next recto; the default 'always-odd' also leaves a blank page before it.
+    // parity 'odd': the next recto; default 'always-odd' also leaves a blank page before it.
     { level: 1, breakBefore: { enabled: true, parity: 'odd' }, advancedDesign: opener },
   ] },
-  headingStyles: [notesSection], paragraphStyles: noteStyles(),
-  // One figure, numbered through the book: "Figure 1", not the chapter-scoped "Figure 1.1".
-  resourceTypes: [{ id: 'figure', name: 'Figure', shortLabel: 'Fig.', captionPrefix: 'Figure',
-    numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal' }],
+  headingStyles: [notesSection], paragraphStyles: noteStyles(), resourceTypes: [figureType],
   captionStyle: { fontFamily: LABEL, fontSize: pt(8.2), labelColor: col('ember') },
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] },
+    resourceTypes: [{ ...figureType, defaultPlacement: { position: 'auto' } }],
+    headingStyles: [{ id: 'notes', breakBefore: { enabled: false }, marginTop: mm(8),
+      layout: { layoutType: 'single' }, advancedDesign: { enabled: true, minHeight: mm(50),
+        slot: { elements: [soot(46, 'container'), art('snuffed', 22, 44, 46, 6, 'container'),
+          text('kicker', '{attr.kicker}', LABEL, 9, 'flame', at('container', 'top-left', 7, 7),
+            caps(9)), text('title', '{titleText}', DISPLAY, 34, 'wax', below('kicker', 1, 78),
+            display), text('intro', '{attr.intro}', LABEL, 8.2, 'rule', below('title', 2.5, 92),
+            { lineHeight: 1.3 })] } } }] } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
-
-const svgResource = (id, width, height, extra) => ({ id, typeId: 'figure', kind: 'svg',
-  svg: { fileId: `${id}.svg`, width, height }, createdAt: 0, updatedAt: 0, ...extra });
-// The candles on the bands are photographs, JPEGs in assets/ cut to their 40 × 100 and 32 × 64
-// mm and declared at their pixels; their black was lifted to the soot's ink. Uncited: design only.
-const photo = (id, bitmap) => ({ id, typeId: 'figure', kind: 'bitmap', bitmap, createdAt: 0,
-  updatedAt: 0 });
+// Band photos: JPEGs in assets/ lifted to soot ink (design only, uncited).
+const base = { typeId: 'figure', createdAt: 0, updatedAt: 0 };
+const photo = (id, bitmap) => ({ ...base, id, kind: 'bitmap', bitmap });
 const resources = [
   photo('candle', { fileId: 'candle-640.jpg', format: 'jpeg', width: 640, height: 1600 }),
   photo('snuffed', { fileId: 'snuffed-600.jpg', format: 'jpeg', width: 600, height: 1200 }),
-  // Cited on page 17, the 'top' figure heads page 18 (gotcha: top-float-next-page).
-  svgResource('flame', 2320, 1200, { placement: { position: 'top' }, caption: 'A candle flame as '
-    + 'it looks under a glass shade (left) and in section (right): the dark core of wax vapour '
-    + 'round the wick, the blue foot where the air first meets it, the bright zone where soot '
-    + 'glows, and the faint mantle, the hottest part. Heated air rises round it and draws it up.',
-    altText: 'A candle flame, whole and in section, with arrows of rising air' }),
-];
+  { ...base, id: 'flame', kind: 'svg', svg: { fileId: 'flame.svg', width: 2320, height: 1200 },
+    altText: 'A candle flame, whole and in section, with arrows of rising air',
+    caption: 'A candle flame as it looks under a glass shade (left) and in section (right): the '
+      + 'dark core of wax vapour round the wick, the blue foot where the air first meets it, the '
+      + 'bright zone where soot glows, and the faint mantle, the hottest part. Heated air rises '
+      + 'round it and draws it up.' }];
 
 // #region art: Figure 1, the flame as seen and in section, in the palette
 // No words in the drawings: the caption names the parts. Arrowheads are paths
@@ -271,20 +265,17 @@ function flame() { // Figure 1: 116 × 60 mm, as seen and in section, on soot
   return svg(232, 120, out + flameAt(160, 92, 24, 11, { section: true })
     + pillar(160, 100, 17, 120) + wick(159.5, 101, 12));
 }
-const drawings = { flame };
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face the design uses, loaded before the first build.
 const FONTS = { 'Libre Bodoni': ['400', '400i', '700'], // text and notes (700: the numbers)
-  Besley: ['500i', '700', '800'], 'Archivo Narrow': ['400', '400i', '600', '700'] }; // labels
+  Besley: ['500i', '700', '800'], 'Archivo Narrow': ['400', '600', '700'] }; // labels
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const source = endnotes(markdown); // the answer, run before the engine sees the text
-await Promise.all([prepareFonts(source, config(), kitFonts(FONTS)),
-  ...resources.filter((r) => r.bitmap).map(({ bitmap: b }) => loadImage(b.fileId, asset(b.fileId))),
-  ...Object.entries(drawings).map(([id, draw]) => loadSvg(`${id}.svg`, draw()))]);
-// The lecture starts on folio 15, a recto, 14 pages into the book (gotcha: parity-page1-recto).
+const source = endnotes(markdown); // run before the engine sees the text
+await Promise.all([prepareFonts(source, config(), kitFonts(FONTS)), loadSvg('flame.svg', flame()),
+  ...['candle-640.jpg', 'snuffed-600.jpg'].map((f) => loadImage(f, asset(f)))]);
+// Lecture I starts on folio 15, a recto, 14 pages into the book (gotcha: parity-page1-recto).
 const continuation = { pageIndexOffset: 14, pageNumbering: { startAt: 15 } };
 const doc = await buildDocumentWithFonts({ markdown: source, resources, continuation }, config(),
   kitFonts(FONTS));

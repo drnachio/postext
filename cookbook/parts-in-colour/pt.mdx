@@ -22,7 +22,7 @@ Uma parte redefine entradas da paleta pelo id, de modo que tudo o que deve mudar
 
 ### 2 · Uma página divisória, o verso e a lista
 
-O código deste passo é [a resposta curta](#a-resposta-curta) logo acima. Um `:::part` abre uma [página divisória](/pt/docs/configuration-styles#partes) numa página ímpar, e `parts.design` a diagrama sobre todo o refile. O Markdown entre as marcas do bloco começa a 125 mm da borda superior, abaixo do título: algumas linhas sobre o hábitat no estilo de parágrafo `habitat` e, depois, a lista das espécies em `bodyStyle`. `versoDesign` pinta o verso da folha (o campo e a aba em negativo) só quando essa página fica em branco, e `breakAfter: { parity: 'odd' }` a mantém em branco ao mandar a primeira espécie para a próxima página ímpar. `{numberRoman}` imprime o `number="I"` da parte em algarismo romano (`"1"` daria o mesmo I), enquanto as espécies são numeradas de 1 a 4 em algarismos arábicos. O `\\` do título quebra a linha só na página divisória; o sumário e os cabeços compõem o título numa linha só.
+O código deste passo é [a resposta curta](#a-resposta-curta) logo acima. Um `:::part` abre uma [página divisória](/pt/docs/configuration-styles#partes) numa página ímpar, e `parts.design` a diagrama sobre todo o refile. O Markdown entre as marcas do bloco começa a 125 mm da borda superior, abaixo do título: algumas linhas sobre o hábitat e a lista das espécies, compostas em `bodyStyle`. `versoDesign` pinta o verso da folha (o campo e a aba em negativo) só quando essa página fica em branco, e `breakAfter: { parity: 'odd' }` a mantém em branco ao mandar a primeira espécie para a próxima página ímpar. `{numberRoman}` imprime o `number="I"` da parte em algarismo romano (`"1"` daria o mesmo I), enquanto as espécies são numeradas de 1 a 4 em algarismos arábicos. O `\\` do título quebra a linha só na página divisória; o sumário e os cabeços compõem o título numa linha só.
 
 ### 3 · Os destaques do texto acompanham a parte
 
@@ -73,4 +73,4 @@ Sem a quebra para a próxima página ímpar, a primeira espécie começa no vers
 
 - Uma parte recolore o texto comparando valores: qualquer cor de texto igual ao valor próprio de `band` muda com a parte, mesmo que esteja vinculada a outra entrada ou a nenhuma. Reserve esse hex só para `band`.
 - A aba imprime `{partNumber}`, que fica vazio fora de uma parte, por isso uma página de texto antes do primeiro `:::part` recebe uma aba cinza-ardósia vazia. Mantenha todas as páginas de texto dentro de alguma parte.
-- As imagens e as amostras de cor no texto mantêm as cores escritas nelas. As pranchas daqui tiram as cores do hábitat de `HABITAT`, no código, por isso uma cor nova num `:::part` precisa ser posta lá também.
+- As imagens e as amostras de cor no texto mantêm as cores escritas nelas: a paleta de uma parte não recolore pranchas bitmap nem SVGs.

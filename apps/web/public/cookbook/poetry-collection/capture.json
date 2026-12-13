@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "poetry-collection",
-  "sourceHash": "11ac1efb79eb4a9b65421d5a505a44f10daa846575f3b2e10bfd31e6c499468e",
+  "sourceHash": "06b28331244c20ee847645aa368f458991e08e7ea8bec48ae61577fe634ccdd4",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.609Z",
+  "capturedAt": "2026-12-13T21:00:49.218Z",
   "variants": {
     "en": {
-      "hash8": "f026f926",
+      "hash8": "eeeca8b2",
       "vdtHash": "4a78de636dcf21a46f5b855f98165881bedc1a32",
       "timings": {
-        "importMs": 797,
-        "fontsMs": 61,
-        "buildMs": 63,
-        "totalMs": 2877,
+        "importMs": 409,
+        "fontsMs": 38,
+        "buildMs": 57,
+        "totalMs": 1167,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Sorts Mill Goudy"
         ],
         "pages": 8,
-        "ownLines": 159
+        "ownLines": 176
       },
       "pages": [
         {
@@ -166,7 +166,7 @@
       },
       "sandbox": {
         "file": "poetry-collection.postext",
-        "bytes": 370783,
+        "bytes": 371522,
         "folio": "6d3a2b7c",
         "chapters": [
           {
@@ -243,6 +243,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -308,6 +314,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -315,8 +322,8 @@
           "resourceTypes",
           "toc"
         ],
-        "configLeaves": 262,
-        "designElements": 12,
+        "configLeaves": 398,
+        "designElements": 21,
         "directives": [
           ":::toc",
           ":::space",
@@ -366,6 +373,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings",
@@ -385,18 +393,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

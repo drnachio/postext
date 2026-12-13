@@ -42,7 +42,7 @@ A heading style can break to a new page and draw a design there, so the half-tit
 
 <Excerpt region="contents" />
 
-`:::toc` lists every heading whose style lets it in, with the numeral from the same template and the label of the page where the heading lands. The build lays the book out again until those page labels stop changing ([table of contents](/en/docs/configuration-notes-references#table-of-contents)). The page's own heading, Contents, has a style with `numbered: false`; without it, Contents would be poem I. The leader `'. '` puts a space after each dot. The dots are right-aligned, so they line up from one entry to the next, and they print in the page numbers' face and colour because `toc.leader` has no colour setting.
+`:::toc` lists every heading whose style lets it in, with the numeral from the same template and the label of the page where the heading lands. The build lays the book out again until those page labels stop changing ([table of contents](/en/docs/configuration-notes-references#table-of-contents)). The page's own heading, Contents, has a style with `numbered: false`; without it, Contents would be poem I. The leader `'. '` puts a space after each dot. The dots are right-aligned, so they line up from one entry to the next; with no colour of their own on `toc.leader`, they take the page numbers' face and colour (set `toc.leader.color` to tint them separately).
 
 ### 6 · An ornament is a resource type with no label
 

@@ -42,7 +42,7 @@ Un estil d'encapçalament pot saltar a una pàgina nova i dibuixar-hi un disseny
 
 <Excerpt region="contents" />
 
-`:::toc` recull cada títol que el seu estil admet a l'índex, amb el número de la mateixa plantilla i l'etiqueta de la pàgina on cau. El llibre es torna a compondre fins que aquestes etiquetes deixen de canviar ([índex general](/ca/docs/configuration-notes-references#índex-general)). El títol de la mateixa pàgina, Contents, té un estil amb `numbered: false`; sense aquest estil, Contents seria el poema I. Amb `'. '` com a caràcter de farciment, cada punt va seguit d'un espai. Els punts s'alineen a la dreta, perquè coincideixin d'una entrada a l'altra, i surten amb la lletra i el color dels números de pàgina, perquè `toc.leader` no té paràmetre de color.
+`:::toc` recull cada títol que el seu estil admet a l'índex, amb el número de la mateixa plantilla i l'etiqueta de la pàgina on cau. El llibre es torna a compondre fins que aquestes etiquetes deixen de canviar ([índex general](/ca/docs/configuration-notes-references#índex-general)). El títol de la mateixa pàgina, Contents, té un estil amb `numbered: false`; sense aquest estil, Contents seria el poema I. Amb `'. '` com a caràcter de farciment, cada punt va seguit d'un espai. Els punts s'alineen a la dreta, perquè coincideixin d'una entrada a l'altra; sense color propi a `toc.leader`, hereten la lletra i el color dels números de pàgina (amb `toc.leader.color` es poden tenyir a banda).
 
 ### 6 · Un ornament és un tipus de recurs sense rètol
 

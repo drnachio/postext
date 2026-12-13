@@ -20,7 +20,7 @@ Le pagine da 9 a 11 di *La pagina rigata*, una raccolta dedicata al libro, conte
 
 Lo spazio sopra un titolo resta esattamente com’è impostato, quindi 1,5 interlinee mettono il titolo tra due linee della griglia, e il testo sotto viene agganciato alla linea successiva ([griglia della linea di base](/it/docs/configuration-page-layout#griglia-della-linea-di-base)). Un elenco non viene agganciato prima della sua prima voce, perciò la risposta breve azzera i margini degli elenchi (andrebbe bene anche qualunque numero intero di interlinee); con gli 1,5 em predefiniti, le tre voci di pagina 10 starebbero 1,3 pt sotto le linee della colonna accanto. Le due righe del titolo in corpo 46 prendono quattro interlinee ciascuna e il suo margine inferiore una in più, così il saggio comincia alla riga 10.
 
-<PageShot page={2} crop="0.14,0.1373,0.795,0.4" caption="Pagina 10: l’elenco nella seconda colonna resta sulla griglia dei paragrafi accanto; la nota di bottega cade tra le linee della griglia e il titolo sotto di essa sta mezza riga fuori, con il suo testo di nuovo in griglia." />
+<PageShot page={2} crop="0.14,0.1373,0.795,0.37" caption="Pagina 10: l’elenco nella seconda colonna resta sulla griglia dei paragrafi accanto; la nota di bottega cade tra le linee della griglia e il titolo sotto di essa sta mezza riga fuori, con il suo testo di nuovo in griglia." />
 
 ### 2 · Lascia la griglia di proposito, e torna
 
@@ -34,7 +34,7 @@ La nota è un contenitore `:::paragraphs` composto in corpo 7,8 su 10 pt, fuori 
 
 Un elemento flottante non va mai sopra il paragrafo che lo cita ([collocazione](/it/docs/document-format-resources#collocazione)). Il canone, citato nella prima colonna, può comunque prendere la testa della seconda a pagina 9; il confronto a tutta larghezza, citato a pagina 10, aspetta la pagina 11. Ogni fascia viene arrotondata a interlinee intere, così il testo sotto un disegno comincia su una linea di griglia, alla pari con la colonna accanto e con la pagina a fronte. Dimensiona il disegno su quell’arrotondamento: a 61,8 mm la fascia del canone, didascalia compresa, prende 17 interlinee; a 62,5 mm ne prenderebbe 18 e lascerebbe quasi una riga di bianco sotto la didascalia.
 
-<PageShot page={3} crop="0.05,0.07,0.83,0.435" caption="Pagina 11: il testo sotto la figura a tutta larghezza comincia su una linea di griglia, e il saggio finisce in due colonne pareggiate, con il colophon a chiudere la seconda." />
+<PageShot page={3} crop="0.05,0.07,0.83,0.46" caption="Pagina 11: il testo sotto la figura a tutta larghezza comincia su una linea di griglia, e il saggio finisce in due colonne pareggiate, con il colophon a chiudere la seconda." />
 
 ### 4 · Lascia che il bilanciamento pareggi le colonne
 
@@ -61,7 +61,7 @@ La risposta breve calcola il margine di piede: il formato di 280 mm meno il marg
 
 ### Guarda che cosa fa il bilanciamento
 
-Senza bilanciamento, la pagina 11 fa scendere le ultime otto righe e il colophon lungo la prima colonna e lascia vuota la seconda.
+Senza bilanciamento, la pagina 11 fa scendere le ultime dodici righe e il colophon lungo la prima colonna e lascia vuota la seconda.
 
 ```diff
 -const balancing = { enabled: true };

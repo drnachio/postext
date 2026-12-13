@@ -28,7 +28,7 @@
     "justification-lab"
   ],
   "workarounds": [],
-  "engine": { "postext": "1.88.1" },
+  "engine": { "postext": "1.134.3" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": { "locales": ["en", "es", "pt", "fr", "de", "it"] },
   "capture": {
@@ -49,12 +49,12 @@
     "text": [
       {
         "what": {
-          "en": "The essay “The Secret Canon” and its Spanish version “El canon secreto”, written for this recipe",
-          "es": "El ensayo «El canon secreto» y su versión inglesa, «The Secret Canon», escritos para esta receta",
-          "pt": "O ensaio “The Secret Canon” e suas versões em espanhol e português, “El canon secreto” e “O cânone secreto”, escritos para esta receta",
-          "fr": "L’essai « The Secret Canon » et ses versions espagnole, portugaise et française, « El canon secreto », « O cânone secreto » et « Le canon secret », écrits pour cette recette",
-          "de": "Der Essay „The Secret Canon“ und seine spanische, portugiesische, französische und deutsche Fassung, „El canon secreto“, „O cânone secreto“, „Le canon secret“ und „Geheimer Kanon“, für dieses Rezept geschrieben",
-          "it": "Il saggio «The Secret Canon» e le sue versioni spagnola, portoghese, francese e italiana, «El canon secreto», «O cânone secreto», «Le canon secret» e «Il canone segreto», scritti per questa ricetta"
+          "en": "The essay “The Secret Canon” and its translations, written for this recipe",
+          "es": "El ensayo «El canon secreto» y sus traducciones, escritos para esta receta",
+          "pt": "O ensaio “O cânone secreto” e suas traduções, escritos para esta receta",
+          "fr": "L’essai « Le canon secret » et ses traductions, écrits pour cette recette",
+          "de": "Der Essay „Geheimer Kanon“ und seine Übersetzungen, für dieses Rezept geschrieben",
+          "it": "Il saggio «Il canone segreto» e le sue traduzioni, scritti per questa ricetta"
         },
         "who": "Postext Cookbook",
         "license": "CC-BY-4.0"
@@ -82,5 +82,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-25",
-  "updated": "2026-10-10"
+  "updated": "2026-12-13"
 }

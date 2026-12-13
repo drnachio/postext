@@ -42,7 +42,7 @@ Un estilo de encabezado puede saltar a una página nueva y dibujar en ella un di
 
 <Excerpt region="contents" />
 
-`:::toc` recoge cada título cuyo estilo lo admite en el índice, con el número de la misma plantilla y la etiqueta de la página donde cae. El libro se compone de nuevo hasta que esas etiquetas dejen de cambiar ([índice general](/es/docs/configuration-notes-references#índice-general)). El título de la propia página, Contents, tiene un estilo con `numbered: false`; sin él, Contents sería el poema I. Con `'. '` como carácter de relleno, cada punto va seguido de un espacio. Los puntos se alinean a la derecha, para que coincidan de una entrada a otra, y salen con la letra y el color de los números de página, porque `toc.leader` no tiene ajuste de color.
+`:::toc` recoge cada título cuyo estilo lo admite en el índice, con el número de la misma plantilla y la etiqueta de la página donde cae. El libro se compone de nuevo hasta que esas etiquetas dejen de cambiar ([índice general](/es/docs/configuration-notes-references#índice-general)). El título de la propia página, Contents, tiene un estilo con `numbered: false`; sin él, Contents sería el poema I. Con `'. '` como carácter de relleno, cada punto va seguido de un espacio. Los puntos se alinean a la derecha, para que coincidan de una entrada a otra; al no fijar color propio en `toc.leader`, heredan la letra y el color de los números de página (con `toc.leader.color` puedes teñirlos aparte).
 
 ### 6 · Un adorno es un tipo de recurso sin rótulo
 

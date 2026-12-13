@@ -20,7 +20,7 @@ Les pages 9 à 11 de *La page réglée*, un recueil consacré au livre, contienn
 
 L’espace au-dessus d’un titre est conservé tel qu’il est réglé : 1,5 interligne place donc le titre entre deux lignes de la grille, et le texte qui le suit est calé sur la ligne suivante ([grille de ligne de base](/fr/docs/configuration-page-layout#grille-de-ligne-de-base)). Une liste n’est pas calée avant son premier élément : la réponse courte met donc ses marges à zéro (n’importe quel nombre entier d’interlignes conviendrait aussi) ; avec la valeur par défaut de 1,5 em, les trois éléments de la page 10 tomberaient 1,3 pt sous les lignes de la colonne voisine. Les deux lignes de 46 pt du titre prennent chacune quatre interlignes et sa marge inférieure un de plus : l’essai commence donc à la ligne 10.
 
-<PageShot page={2} crop="0.14,0.1373,0.795,0.3207" caption="Page 10 : la liste de la seconde colonne suit la grille des paragraphes voisins ; la note d’atelier tombe entre les lignes de la grille, et le titre qui la suit se place à une demi-ligne, son texte revenant sur la grille." />
+<PageShot page={2} crop="0.14,0.285,0.795,0.305" caption="Page 10 : la liste de la seconde colonne suit la grille des paragraphes voisins ; la note d’atelier tombe entre les lignes de la grille, et le titre qui la suit se place à une demi-ligne, son texte revenant sur la grille." />
 
 ### 2 · Quitter la grille exprès, puis y revenir
 
@@ -34,7 +34,7 @@ La note est un conteneur `:::paragraphs` composé en 7,8 sur 10 pt, hors grille.
 
 Un flottant ne se place jamais au-dessus du paragraphe qui le cite ([placement](/fr/docs/document-format-resources#placement)). Le canon, cité dans la première colonne, peut encore prendre la tête de la seconde à la page 9 ; le dessin comparatif sur toute la largeur, cité à la page 10, attend la page 11. Chaque bande est arrondie à un nombre entier d’interlignes : le texte sous un dessin commence donc sur une ligne de la grille, au niveau de la colonne voisine et de la page en vis-à-vis. Dimensionnez un dessin en fonction de cet arrondi : à 61,8 mm, la bande du canon, légende comprise, prend 17 interlignes ; à 62,5 mm, elle en prendrait 18 et laisserait presque une ligne de blanc sous la légende.
 
-<PageShot page={3} crop="0.05,0.07,0.83,0.435" caption="Page 11 : le texte sous la figure sur toute la largeur commence sur une ligne de la grille, et l’essai se termine sur deux colonnes de même hauteur, le colophon fermant la seconde." />
+<PageShot page={3} crop="0.05,0.07,0.83,0.56" caption="Page 11 : le texte sous la figure sur toute la largeur commence sur une ligne de la grille, et l’essai se termine sur deux colonnes de même hauteur, le colophon fermant la seconde." />
 
 ### 4 · Laisser l’équilibrage mettre les colonnes d’équerre
 
@@ -61,7 +61,7 @@ La réponse courte calcule la marge de pied : le format de 280 mm, moins la mar
 
 ### Voir ce que fait l’équilibrage
 
-Sans équilibrage, la page 11 fait descendre ses huit dernières lignes et le colophon dans la première colonne et laisse la seconde vide.
+Sans équilibrage, la page 11 fait descendre ses vingt-quatre dernières lignes et le colophon dans la première colonne et laisse la seconde vide.
 
 ```diff
 -const balancing = { enabled: true };

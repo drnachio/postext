@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "baseline-grid-book-page",
-  "sourceHash": "8e131d9afb43d323d8bb22a4bb6f5a6340e557a5ae8dc36218a05a0c494301ad",
+  "sourceHash": "bae66597377faf5b4925892be45b759168b002a6f740d4503d557907ee46e63e",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:39.898Z",
+  "capturedAt": "2026-12-13T20:39:54.559Z",
   "variants": {
     "en": {
-      "hash8": "ec2f147d",
+      "hash8": "5ef627e7",
       "vdtHash": "67156598a3fcd89122bcea4d3f0565d730beb7ec",
       "timings": {
-        "importMs": 684,
-        "fontsMs": 4,
-        "buildMs": 81,
-        "totalMs": 2552,
+        "importMs": 795,
+        "fontsMs": 3,
+        "buildMs": 94,
+        "totalMs": 1695,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Vollkorn SC"
         ],
         "pages": 3,
-        "ownLines": 217
+        "ownLines": 156
       },
       "pages": [
         {
@@ -100,7 +100,7 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 65622,
+        "bytes": 65577,
         "folio": "e8c31713",
         "chapters": [
           {
@@ -319,16 +319,6 @@
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “The ruling fixed the lines as well as the frame.…”"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
@@ -347,13 +337,13 @@
       }
     },
     "es": {
-      "hash8": "9076f3f5",
-      "vdtHash": "dfa1d309771d1e29a9619d941768f7a99401cbbd",
+      "hash8": "ef754283",
+      "vdtHash": "950720da45fea6998d5e66e403968bc45cfe1eef",
       "timings": {
-        "importMs": 1199,
+        "importMs": 798,
         "fontsMs": 2,
-        "buildMs": 87,
-        "totalMs": 2626,
+        "buildMs": 72,
+        "totalMs": 1696,
         "builds": 1
       },
       "specimen": {
@@ -376,7 +366,7 @@
           "Vollkorn SC"
         ],
         "pages": 3,
-        "ownLines": 217
+        "ownLines": 156
       },
       "pages": [
         {
@@ -398,7 +388,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 187286,
+          "bytes": 187688,
           "alt": "Página 10: Líneas en las que apoyarse."
         },
         {
@@ -437,13 +427,13 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 66319,
+        "bytes": 66277,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "8b96564e1169c022",
-            "lines": "b8d5e7f74459c425"
+            "hash": "1561efd3bf86b5d3",
+            "lines": "dfa6c14e7f756a8e"
           }
         ]
       },
@@ -646,11 +636,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
-          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -674,13 +659,13 @@
       }
     },
     "pt": {
-      "hash8": "1d59a7b2",
+      "hash8": "d258730b",
       "vdtHash": "822f6e9a4b7ca8e7f012d58e3ef855b319405eea",
       "timings": {
-        "importMs": 1211,
-        "fontsMs": 3,
-        "buildMs": 71,
-        "totalMs": 2327,
+        "importMs": 795,
+        "fontsMs": 4,
+        "buildMs": 72,
+        "totalMs": 1683,
         "builds": 1
       },
       "specimen": {
@@ -703,7 +688,7 @@
           "Vollkorn SC"
         ],
         "pages": 3,
-        "ownLines": 217
+        "ownLines": 156
       },
       "pages": [
         {
@@ -764,7 +749,7 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 65182,
+        "bytes": 65140,
         "folio": "e8c31713",
         "chapters": [
           {
@@ -973,16 +958,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
@@ -1001,13 +976,13 @@
       }
     },
     "fr": {
-      "hash8": "4dfa44f2",
+      "hash8": "37dbdf9d",
       "vdtHash": "8fe340a681df8f3a5728f0c0d357d33ae8943946",
       "timings": {
-        "importMs": 845,
-        "fontsMs": 7,
-        "buildMs": 96,
-        "totalMs": 2745,
+        "importMs": 834,
+        "fontsMs": 4,
+        "buildMs": 83,
+        "totalMs": 1778,
         "builds": 1
       },
       "specimen": {
@@ -1030,7 +1005,7 @@
           "Vollkorn SC"
         ],
         "pages": 3,
-        "ownLines": 217
+        "ownLines": 156
       },
       "pages": [
         {
@@ -1091,7 +1066,7 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 64924,
+        "bytes": 64881,
         "folio": "e8c31713",
         "chapters": [
           {
@@ -1310,16 +1285,6 @@
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “la réglure elle-même, devenue une grille de lign…”"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
@@ -1338,13 +1303,13 @@
       }
     },
     "de": {
-      "hash8": "ef8570df",
-      "vdtHash": "12d0c47081de8bfb8957e6bbaf63fdbf56bded53",
+      "hash8": "c547a722",
+      "vdtHash": "b3bb8c1941d093a25306a5d8b4daaa9c52d23a1d",
       "timings": {
-        "importMs": 1001,
-        "fontsMs": 7,
-        "buildMs": 97,
-        "totalMs": 2857,
+        "importMs": 835,
+        "fontsMs": 3,
+        "buildMs": 84,
+        "totalMs": 1769,
         "builds": 1
       },
       "specimen": {
@@ -1367,7 +1332,7 @@
           "Vollkorn SC"
         ],
         "pages": 3,
-        "ownLines": 217
+        "ownLines": 156
       },
       "pages": [
         {
@@ -1378,8 +1343,8 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 154722,
-          "alt": "Kapitelauftakt, Seite 9: Geheimer Kanon. Abbildung 1.1. Der Kanon auf einer aufgeschlagenen Doppelseite aus Seiten im Verhältnis 2:3. Die Diagonalen legen die Ecken beider Satzspiegel fest; der Kreis, so breit wie die Seite, ist genau so hoch wie ihr Satzspiegel."
+          "bytes": 156252,
+          "alt": "Kapitelauftakt, Seite 9: Geheimer Kanon. Abbildung 1.1. Der Kanon auf einer Doppelseite im Verhältnis 2:3. Die Diagonalen legen die Ecken beider Satzspiegel fest; der Kreis, so breit wie eine Seite, ist genau so hoch wie ihr Satzspiegel."
         },
         {
           "n": 2,
@@ -1389,7 +1354,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 185236,
+          "bytes": 186048,
           "alt": "Seite 10: Linien für die Schrift."
         },
         {
@@ -1400,7 +1365,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 86124,
+          "bytes": 83852,
           "alt": "Seite 11. Abbildung 1.2. Die Seite dieses Buches, 210 × 280 mm, zweimal. Links vom Kanon in Neuntel geteilt, mit einem Satzspiegel von 140 × 187 mm. Rechts so, wie das Buch sie setzt: Stege von 16, 24, 32 und 48 mm und zwei Spalten zu 44 Zeilen."
         }
       ],
@@ -1428,13 +1393,13 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 65423,
+        "bytes": 65876,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "75af3751aaa6406f",
-            "lines": "7eef0898b5719b80"
+            "hash": "d50c46397211f057",
+            "lines": "c7e782b6f02e71d4"
           }
         ]
       },
@@ -1626,10 +1591,10 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 2,
         "looseLines": {
           "count": 1,
-          "share": 0.0068,
+          "share": 0.0069,
           "worst": 2.04
         },
         "raggedLines": {
@@ -1645,11 +1610,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 1 −5‰ “Ziehen Sie die beiden Diagonalen der Doppelseite…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
           },
           {
             "check": "vdt",
@@ -1675,13 +1635,13 @@
       }
     },
     "it": {
-      "hash8": "0a4c152f",
-      "vdtHash": "a55dc0256b5431a45bb50f254ef02937882444b3",
+      "hash8": "a6ba6ac5",
+      "vdtHash": "0302938728b6aa4acd61685161b872613416203c",
       "timings": {
-        "importMs": 1126,
-        "fontsMs": 3,
-        "buildMs": 123,
-        "totalMs": 3444,
+        "importMs": 835,
+        "fontsMs": 2,
+        "buildMs": 78,
+        "totalMs": 1748,
         "builds": 1
       },
       "specimen": {
@@ -1704,7 +1664,7 @@
           "Vollkorn SC"
         ],
         "pages": 3,
-        "ownLines": 217
+        "ownLines": 156
       },
       "pages": [
         {
@@ -1715,7 +1675,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 150708,
+          "bytes": 154692,
           "alt": "Pagina d’apertura 9: Il canone segreto. Figura 1.1. Il canone su una doppia pagina aperta di pagine 2:3. Le diagonali fissano gli angoli delle due gabbie; il cerchio, largo quanto la pagina, è alto esattamente quanto la sua gabbia."
         },
         {
@@ -1726,7 +1686,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 181412,
+          "bytes": 184434,
           "alt": "Pagina 10: Righe su cui posarsi."
         },
         {
@@ -1737,7 +1697,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 59166,
+          "bytes": 47160,
           "alt": "Pagina 11. Figura 1.2. La pagina di 210 × 280 mm di questo libro, due volte. A sinistra, divisa in noni dal canone, con una gabbia di 140 × 187 mm. A destra, come la compone il libro: margini di 16, 24, 32 e 48 mm e due colonne di 44 righe."
         }
       ],
@@ -1765,13 +1725,13 @@
       },
       "sandbox": {
         "file": "baseline-grid-book-page.postext",
-        "bytes": 65811,
+        "bytes": 66151,
         "folio": "e8c31713",
         "chapters": [
           {
             "pages": 3,
-            "hash": "f58b107c42b68fea",
-            "lines": "b62dd7bb5e062715"
+            "hash": "9a5c407e241b045c",
+            "lines": "f09cc17da9b8e5eb"
           }
         ]
       },
@@ -1963,7 +1923,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -1973,11 +1933,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
