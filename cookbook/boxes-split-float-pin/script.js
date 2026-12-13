@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 021 · Boxes that split, float and pin ══════════════════
 // https://postext.dev/en/cookbook/boxes-split-float-pin
 // Code: MIT · Text: original (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Host Grotesk, Commit Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Host Grotesk, Commit Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.0
 // Four pages of a school lab workbook in Spanish, and five ways a box can sit on them.
 import {
   buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
@@ -119,6 +119,18 @@ const opener = { enabled: true, minHeight: mm(BAND - TOP + AIR), slot: { element
 ] } };
 // #endregion
 
+// Compact screen opener for single-column reflowing HTML (165 mm wide, clear of the chart).
+const [S_BAND, S_ART, S_TEXT] = [88, 58, 84];
+const [opBand, opArt, opKicker, opTitle, opLead, opMeta] = opener.slot.elements;
+const screenOpener = { enabled: true, minHeight: mm(S_BAND - TOP + AIR), slot: { elements: [
+  { ...opBand, placement: { ...opBand.placement, size: { height: mm(S_BAND) } } },
+  { ...opArt, placement: { ...opArt.placement, size: { width: mm(S_ART), height: mm(S_BAND) } } },
+  { ...opKicker, fontSize: pt(8), placement: { ...opKicker.placement, offset: { y: mm(-6) } } },
+  { ...opTitle, fontSize: pt(34), lineHeight: 1, placement: below('kicker', 2.5, S_TEXT) },
+  { ...opLead, fontSize: pt(9.5), lineHeight: 1.38, placement: below('title', 4, S_TEXT) },
+  { ...opMeta, fontSize: pt(7.2), placement: below('lead', 3.5, S_TEXT) },
+] } };
+
 // Running heads in the label face, the folio in bold on the outer edge.
 const HEAD_Y = 13; // mm from the trim to the heads' baseline area
 const RUN_X = OUTER + 9; // mm from the fore-edge to the running title, clear of the folio
@@ -160,14 +172,27 @@ const config = () => ({
   unorderedLists: { color: col('charcoal'), marginTop: pt(0), marginBottom: pt(0) },
   orderedLists: { fontFamily: LABEL, fontWeight: 700, color: col('charcoal') }, // step numbers
   calloutStyles: [...calloutStyles, materials],
+  resourceTypes: [{ id: 'figure', defaultPlacement: { position: 'top', span: 'page' } },
+    { id: 'table', defaultPlacement: { position: 'top' } }],
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('charcoal'), headerColor: col('paper'), headerFontFamily: LABEL,
-    headerFontSize: pt(7.4), bodyFontFamily: LABEL, bodyFontSize: pt(7.4),
-    bodyColor: col('ink'), cellPadding: mm(1.1) },
+    headerFontSize: pt(7), bodyFontFamily: LABEL, bodyFontSize: pt(7),
+    bodyColor: col('ink'), cellPadding: mm(0.8) },
   tableStyles: [{ id: 'registro', cellPadding: mm(2.2), bodyFontSize: pt(8.4) }],
   captionStyle: { fontSize: pt(8), color: col('ink'), labelColor: col('charcoal'), gap: mm(2) },
   paragraphStyles: [{ id: 'colofon', fontFamily: LABEL, fontSize: pt(6.6), lineHeight: pt(9.4),
     color: col('muted') }],
+  htmlViewer: { overrides: {
+    layout: { layoutType: 'single', fitFiguresToPage: true },
+    header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+      advancedDesign: screenOpener }] },
+    calloutStyles: [...calloutStyles.map((s) => (s.id === 'autoevaluacion'
+      ? { ...s, placement: 'here', fixed: undefined } : s)), materials],
+    resourceTypes: [{ id: 'figure', defaultPlacement: { position: 'auto' } },
+      { id: 'table', defaultPlacement: { position: 'auto' } }],
+    tableStyle: { headerFontSize: pt(6.4), bodyFontSize: pt(6.4), cellPadding: mm(0.55) },
+  } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -194,7 +219,7 @@ const svgResource = (id, extra) => ({ id, typeId: 'figure', kind: 'svg', created
 const resources = [
   // Uncited, so never placed: the opener and the box styles use them by id.
   svgResource('sombras'), svgResource('aviso'), svgResource('compas'), svgResource('mano'),
-  svgResource('reloj', { placement: { position: 'top', span: 'page' },
+  svgResource('reloj', {
     caption: 'El reloj visto desde el este. A mediodía, el Sol ilumina la cara superior en verano '
       + '(izquierda) y la inferior en invierno.',
     altText: 'Perfil del reloj ecuatorial con los rayos del Sol de verano y de invierno' }),
@@ -202,19 +227,20 @@ const resources = [
     placement: { position: 'here' },
     caption: 'Mediodía solar en Madrid, día 15 de cada mes de 2026. De abril a octubre rige el '
       + 'horario de verano.',
-    table: { model: { headerRowCount: 1, columnWidths: [2.9, ...MONTHS.map(() => 1)], rows: [
+    table: { model: { headerRowCount: 1, columnWidths: [2.4, ...MONTHS.map(() => 1)], rows: [
       [cell('', { isHeader: true }), ...MONTHS.map((m) => cell(m, { isHeader: true }))],
       row('Mediodía solar', NOON),
       row('Altura del Sol', HEIGHT.map((h) => `${h}°`)),
       row('Sombra de 1 m', SHADOW),
     ] } } },
-  // The students' log: the worked example, then empty rows tall enough to write in.
+  // The students' log: the worked example, empty rows tall enough to write in, and a mean row.
   { id: 'lecturas', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
-    placement: { position: 'top' }, caption: 'Tus lecturas. La primera fila es la del ejemplo.',
+    caption: 'Tus lecturas. La primera fila es la del ejemplo.',
     table: { styleId: 'registro', model: { headerRowCount: 1, columnWidths: [1, 1, 1], rows: [
       ['Hora oficial', 'Reloj de sol', 'Diferencia'].map((h) => cell(h, { isHeader: true })),
       ['13:00', '10:49', '2 h 11 min'].map((v) => cell(v)),
       ...Array.from({ length: 3 }, () => ['', '', ''].map((v) => cell(v))),
+      ['Media', '—', ''].map((v) => cell(v)),
     ] } } },
 ];
 

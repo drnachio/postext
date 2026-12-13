@@ -115,10 +115,14 @@ Los navegantes calculaban su longitud comparando el mediodía solar con la hora 
 :::
 :::
 
-Antes de la próxima sesión, haced la autoevaluación de la práctica en el aula virtual y traed vuestras lecturas: con ellas calcularemos la longitud de nuestra localidad.
-
 :::callout{type="autoevaluacion" title="Autoevaluación · 10 min"}
 :::
+
+**Antes de la próxima sesión.** Comprobad que vuestras lecturas mantienen una diferencia parecida con el móvil; si varía más de quince minutos entre la mañana y la tarde, revisad la inclinación de la brocheta.
+
+**Para pensar.** ¿Qué marcaría este reloj en las islas Canarias sin cambiar la base? ¿En qué dos fechas del año cuesta más leer la sombra?
+
+Traed la tabla completa con la diferencia media para calcular en clase la longitud de nuestra localidad, y completad antes la autoevaluación en el aula virtual. Si repetís la medida otro día soleado de la misma semana, las dos diferencias medias deberían coincidir dentro de pocos minutos.
 
 :::paragraphs{style="colofon"}
 Compuesto en Host Grotesk y Commit Mono (SIL Open Font License) · Texto y dibujos originales, CC BY 4.0 · Datos solares calculados para 2026.
