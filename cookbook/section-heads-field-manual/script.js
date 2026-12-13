@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 018 · Section heads seven levels deep ═════════════════
 // https://postext.dev/en/cookbook/section-heads-field-manual
 // Code: MIT · Text: original (CC BY 4.0) · Picture: drawn in code (MIT)
-// Fonts: IBM Plex Serif, Sans Condensed, Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: IBM Plex Serif, Sans Condensed, Mono (SIL OFL 1.1) · Needs postext ≥ 1.134.3
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'section-heads-field-manual';
@@ -68,9 +67,7 @@ const h3 = { level: 3, numberingTemplate: '{1}.{2}.{3}', // 1.5.1: restarts unde
 // #endregion
 
 // #region opener: the chapter number in the section pill, scaled up, over the trail's profile
-const DEPTH = 96; // mm: the profile's foot, measured from the top of the page
-const CLEAR = 6; // mm: the least room between the profile's foot and the text under it
-const LEGEND = 7; // mm: how far the legend's top sits above the profile's foot
+const [DEPTH, CLEAR, LEGEND] = [96, 6, 4]; // mm: profile foot, clearance below, legend inset
 const big = { ...face, fontSize: pt(54), lineHeight: 1, color: col('ink') };
 // The opener reserves height down to the profile's foot; minHeight reaches CLEAR mm past
 // it, so the text starts on the first grid line CLEAR mm or more under the picture.
@@ -85,10 +82,10 @@ const opener = { enabled: true, minHeight: mm(DEPTH - TOP + CLEAR), slot: { elem
   { kind: 'text', id: 'lead', content: '{attr.lead}', fontFamily: 'IBM Plex Serif', italic: true,
     fontSize: pt(11.5), lineHeight: 1.3, color: col('ink'), align: 'left', overflow: 'wrap',
     placement: { ...at('#num', 'below', mm(0), mm(5)), size: { width: mm(100) } } },
-  // The legend is design text over the picture: each edition words it in its heading.
+  // The legend is design text anchored to the profile's foot so it scales with any page width.
   { kind: 'text', id: 'legend', content: '{attr.profile}', fontFamily: LABEL, fontWeight: 500,
-    fontSize: pt(7), color: col('tint'), placement: at('page', 'top-right', mm(-OUTER),
-      mm(DEPTH - LEGEND)) },
+    fontSize: pt(7), color: col('tint'), align: 'right',
+    placement: { ...at('#profile', 'align-bottom', mm(0), mm(-LEGEND)), size: { width: 'fill' } } },
 ] } };
 // #endregion
 
@@ -142,25 +139,24 @@ const orderedLists = { fontFamily: DISPLAY, color: col('band'), gap: mm(1.6),
 // #endregion
 
 // Running heads, HEAD mm from the trim: folio and book on versos, chapter and folio on rectos.
-const HEAD = 12; // mm; an opener keeps only a drop folio, HEAD mm above its foot
-const FOLIO_GAP = 9; // mm from a folio to the title beside it
+const [HEAD, FOLIO_GAP] = [12, 9]; // mm from trim (drop folio too), and from folio to title
 const runHead = { fontFamily: DISPLAY, fontWeight: 600, fontSize: pt(7.8), letterSpacing: pt(1.2),
   textTransform: 'uppercase', color: col('muted') };
 const folio = { ...runHead, fontFamily: LABEL, color: col('band') };
 const head = (id, content, parity, edge, x, style = runHead) => ({ kind: 'text', id, content,
   parity, pages: 'body', ...style, placement: at('page', edge, mm(x), mm(HEAD)) });
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // each edition's hyphenation patterns
   colorPalette,
-  page: { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
+  page: { width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(TRIM.height - TOP - (LINES * LEAD * 25.4) / 72),
       left: mm(INNER), right: mm(OUTER), mirror: true } },
   layout: { layoutType: 'double', gutterWidth: mm(6) },
   bodyText: { fontFamily: 'IBM Plex Serif', fontSize: pt(9.4), lineHeight: pt(LEAD),
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
-    minWordSpacing: 0.85, maxWordSpacing: 1.4 }, // a narrow band: an even grey, line to line
+    minWordSpacing: 0.78, maxWordSpacing: 1.5, maxJustifyTracking: 14 }, // even grey, line to line
   headings, headingStyles, paragraphStyles, unorderedLists, orderedLists,
   header: { elements: [head('v-folio', '{pageNumber}', 'even', 'top-left', OUTER, folio),
     head('v-book', '{title}', 'even', 'top-left', OUTER + FOLIO_GAP),
@@ -170,7 +166,11 @@ const config = () => ({
   ] },
   footer: { elements: [{ kind: 'text', id: 'drop-folio', content: '{pageNumber}', pages: 'opener',
     ...folio, placement: at('page', 'bottom', mm(0), mm(-HEAD)) }] },
-});
+  htmlViewer: { overrides: { layout: { layoutType: 'single' }, header: { elements: [] },
+    footer: { elements: [] }, headings: { levels: [{ level: 1,
+      breakBefore: { enabled: true, parity: 'any' },
+      advancedDesign: { ...opener, minHeight: mm(74) } }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -206,14 +206,14 @@ function profileSvg() {
   const crest = Array.from({ length: N + 1 }, (_, i) => [(TRIM.width * i) / N,
     Y0 - (elev((KM * i) / N) - 1180) * K + (rand() - 0.5) * 0.5]);
   const xy = (list) => list.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L');
-  // Contour bands every 50 m, from the band green in the valley to sage on the ridge: each
-  // band is the profile clipped between two contours.
+  // Contour bands every 50 m, from sage on the ridge down to the band green in the valley:
+  // each band covers the hill below its contour, so no path spans the sky.
   const mix = (a, b, u) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16)
     * (1 - u) + parseInt(b.slice(i, i + 2), 16) * u).toString(16).padStart(2, '0')).join('');
-  const bands = Array.from({ length: 8 }, (_, k) => {
-    const floor = Y0 - k * 50 * K;
-    const top = crest.map(([x, y]) => [x, Math.min(floor, Math.max(y, floor - 50 * K))]);
-    return `<path d="M0 ${floor}L${xy(top)}L${TRIM.width} ${floor}Z" `
+  const bands = Array.from({ length: 7 }, (_, i) => {
+    const k = 6 - i, ceil = Y0 - (k + 1) * 50 * K;
+    const top = crest.map(([x, y]) => [x, Math.max(y, ceil)]);
+    return `<path d="M0 ${DEPTH}L${xy(top)}L${TRIM.width} ${DEPTH}Z" `
       + `fill="${mix(palette.band, palette.sage, k / 7)}"/>`;
   }).join('');
   // The twelve flagged sites, placed one per 32 m of climb: they crowd where it steepens.
@@ -231,7 +231,7 @@ function profileSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${TRIM.width * 10}" `
     + `height="${DEPTH * 10}" viewBox="0 0 ${TRIM.width} ${DEPTH}">`
     + `<rect width="${TRIM.width}" height="${DEPTH}" fill="${palette.tint}"/>`
-    + `<path d="M0 ${DEPTH}L${xy(crest)}L${TRIM.width} ${DEPTH}Z" fill="${palette.band}"/>`
+    + `<path d="M0 ${DEPTH}L${xy(crest)}L${TRIM.width} ${DEPTH}Z" fill="${palette.sage}"/>`
     + `${bands}<path d="M${xy(crest)}" fill="none" stroke="${palette.ink}" `
     + `stroke-width="0.7" stroke-linejoin="round"/>${dots}</svg>`;
 }
@@ -244,7 +244,7 @@ const FONTS = { 'IBM Plex Serif': ['400', '400i', '700'],
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('profile.svg', profileSvg());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Section heads seven levels deep',
   es: 'Títulos de sección hasta siete niveles' }) });
 

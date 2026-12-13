@@ -100,18 +100,18 @@ The crew leader checks every tool at the trailhead, and these four rules hold al
 
 **Spacing.** Keep two tool lengths from the next worker, and call out before every swing.
 
-**Rock work.** Move rocks with a bar and gravity, not with your back. Nobody stands downhill of a rock that is moving.
+**Rock work.** Move heavy rocks with a steel bar and gravity, never with your back. Nobody stands downhill of a rock that is moving, or works below another crew.
 
-**Protection.** A hard hat, gloves, eye protection and stiff-soled boots for the whole crew.
+**Protection.** A hard hat, gloves, eye protection and stiff-soled boots for the whole crew, from trailhead to return.
 :::
 
 ## Recording your work
 
-Log each structure you build or clean, with its station, type, material and condition. After a season, the log shows which drains fail first: redesign those rather than repair them.
+Log each structure you build or clean, with its station, type, material and condition. After a season of storms, the notes show which drains fail first, and those you should redesign rather than keep repairing.
 
 ## Checklist {style="checklist"}
 
-After every big storm, walk the section with a hoe and a rock bar and work through this list:
+After every big storm, walk the section with a grub hoe and a rock bar, check every structure in turn, and work through this list:
 
 1. Water bars
   1. Clear sediment from the channel.
