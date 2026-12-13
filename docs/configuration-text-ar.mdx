@@ -160,6 +160,12 @@ export const metadata = {
       <td>عند ضبطها على <code>false</code>، تبدأ الفقرة الأولى التالية مباشرة لأي عنوان بلا إزاحة للسطر الأول — وهو تقليد طباعي راسخ في الكتب والمنشورات العلمية لأن العنوان يغني عن إشارة بدء الفقرة. ينطبق الحكم نفسه على الفقرة التي تلي مباشرة فاصل <a href="/ar/docs/document-format-directives#space"><code>:::space</code></a>. وإذا فصل بين العنوان والفقرة إطار منضَّد خارج التدفق — في العمود الجانبي (<code>span: 'side'</code>)، أو عائم إلى أعلى الصفحة أو أسفلها، أو ثابت — أو شكل عائم، فإنه لا يُعدّ فاصلًا؛ تبقى الفقرة تالية للعنوان في عمودها وتُنضَّد بلا إزاحة. أما الإطار المنضَّد داخل التدفق (<code>placement: 'here'</code>) فيُحتسب فاصلًا وتستعيد الفقرة التي تليه إزاحتها. لا أثر لهذا الخيار حين تكون <code>hangingIndent</code> مفعّلة.</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>مثل <code>indentAfterHeading</code></td>
+      <td>عند ضبطها على <code>false</code>، تُنضَّد الفقرة الأولى في الإطار (<code>:::callout</code>) بلا إزاحة، كما بعد العنوان، أيًّا كان ما يسبق الإطار. وإذا لم تُضبط تتبع <code>indentAfterHeading</code>: فالكتاب الذي ينضّد فقراته الأولى بلا إزاحة ينضّد أول فقرة في إطاراته بلا إزاحة أيضًا، والكتاب الذي يزيح كل فقرة يزيحها. ومع <code>true</code> تُزاح ما لم يسبق الإطارَ عنوانٌ مباشرة. أما <code>body.firstLineIndent</code> في نمط الإطار فهي إزاحة فقراته الأخرى. وتُقرأ الكتب المحفوظة قبل postext 1.134 التي تضبط <code>indentAfterHeading: false</code> بالقيمة <code>true</code>، كما نُضّدت. منذ postext 1.134.</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

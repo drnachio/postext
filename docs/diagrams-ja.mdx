@@ -139,6 +139,8 @@ digraph {
     <tr><td><code>align=…</code></td><td>段より狭いときの揃え。<code>left</code>、<code>center</code>、<code>right</code></td></tr>
     <tr><td><code>alt="…"</code></td><td>スクリーンリーダーが読み上げる文。指定しなければ、Postext が図の内容（箱と矢印、扇形とその値）から説明文を作ります</td></tr>
     <tr><td><code>theme=…</code></td><td>この図だけ別のテーマで描きます</td></tr>
+    <tr><td><code>nudge="B:2.5,-1"</code></td><td>配置ヒント：ノード <code>B</code> を、レイアウトが置いた位置から右へ 2.5 em、上へ 1 em 動かします（postext 1.134 から。下の「枠を手で動かす」を参照）</td></tr>
+    <tr><td><code>reveal=steps</code>、<code>reveal=none</code></td><td><code>diagrams.stepReveal</code> の設定にかかわらず、このシーケンス図を HTML 出力でメッセージ一つずつ表示するか、全体のまま表示します（postext 1.134 から）</td></tr>
     <tr><td><code>listing</code></td><td>ブロックをコードのまま残し、図ではなくコードリストとして印刷します</td></tr>
   </tbody>
 </table>
@@ -249,6 +251,36 @@ Mermaid では図の中で色を指定できます。`style A fill:#f9f`、`clas
 - `ignore`：警告なしで無視します。
 - `honour`：書かれたとおりに描きます。
 
+## 画面でのリンクと手順
+
+postext 1.134 から、`click` 行でリンクを付けたノードは、HTML 出力、EPUB の二つの版、Folio でリンクになり、ポインターを重ねるとツールチップが出ます：
+
+````markdown
+```mermaid
+flowchart LR
+  A[ガイド] --> B[検索]
+  click A "https://example.org/guide" "ガイドを開く"
+  click B "#sec-search" "検索のしくみ"
+```
+````
+
+`#…` を宛先にすると本のアンカーやリソースへ移ります。`click A href "…" "…" _blank` は HTML 出力でリンクを新しいウィンドウで開きます。関数の呼び出し（`click A doSomething`）は実行しません。Postext はスクリプトを実行しないためで、ツールチップは残ります。Graphviz（`URL`、`href`、`tooltip`）と D2（`link`、`tooltip`）で書いたリンクも同じように働きます。印刷と PDF は変わりません。
+
+`diagrams.stepReveal: true` にすると、HTML 出力のシーケンス図をメッセージ一つずつ表示し、図の上の角に戻る・進むのボタンを置きます。開いたときはすべてのメッセージが見えています。ブロックに `reveal=steps` と書くとその図だけに適用し、`reveal=none` で全体のまま表示します。手順にスクリプトは要らず、印刷、PDF、EPUB では図全体を表示します。
+
+## 枠を手で動かす
+
+レイアウトはビルドのたびに計算し直すので、枠はいつも規則どおりの位置に置かれます。別の場所に置きたい枠は Sandbox で動かします。<strong>デザイン</strong>モードで、フローチャート、状態図、クラス図、ER 図（または DOT や D2 のグラフ）の枠を Canvas か HTML プレビューの上でドラッグします。動かした分は配置ヒントとして図の横に保存され、図のソースには書き込まれません：
+
+````markdown
+```mermaid {nudge="B:2.5,-1"}
+flowchart TD
+  A --> B --> C
+```
+````
+
+ヒントはノードの id と、右と下へ動かす量をノードのラベルの em で表したものなので、文字サイズを変えても比率は保たれます。本のリソースに保存した図では、ヒントは `diagram.nudge`（`{ B: { x: 2.5, y: -1 } }`）に入ります。辺やノードを囲むグループもいっしょに動き、ノードの id が変わらない限りどんな編集のあとでもヒントは残り、すべての出力と書き出しで使われます。動かした枠をダブルクリックすると元の位置に戻ります。ノードがなくなったヒントは `staleHint` の警告とともに捨てられ、Sandbox で次に動かしたときには、それを除いたヒントが書き込まれます。
+
 ## 機能を切る
 
 `diagrams.enabled: false` にすると、図のブロックはすべてコードとして印刷されます。この機能より前に保存された本（設定ルール 23 以前）で本文に `mermaid` ブロックがあるものは `enabled: false` で開かれ、以前と同じレイアウトになります。図を描くにはオンにしてください。同じように、postext 1.138 より前に保存された本（ルール 24 以前）で本文に `dot`、`graphviz`、`d2`、`plantuml`、`puml` のブロックがあるものは `diagrams.inputs: ['mermaid']` で開かれ、その言語を加えるまでそれらのブロックはコードのままです。
@@ -273,20 +305,21 @@ Mermaid では図の中で色を指定できます。`style A fill:#f9f`、`clas
     <tr><td><code>chartDataMissing</code></td><td>値のないグラフ</td></tr>
     <tr><td><code>scaled</code></td><td>段に収めるために <code>diagrams.minScale</code> より小さく縮小された</td></tr>
     <tr><td><code>hairline</code>、<code>textTooSmall</code></td><td>縮小後の線や文字が <code>diagrams.print</code> の値を下回った</td></tr>
+    <tr><td><code>staleHint</code></td><td>配置ヒント（<code>nudge</code>）が、図にもうないノードを指している。ヒントは捨てられる</td></tr>
   </tbody>
 </table>
 
 ## Sandbox では
 
-設定は **図と表 › ダイアグラム**、**図のクラス**、**図のテーマ** にあります。ダイアグラムのセクションの **ダイアグラムの言語** で、フェンスの言語ごとにオンとオフを切り替えます。どの項目も、自分で指定するまではテーマの値を表示します。図の種類ごとの見た目は、ダイアグラムのセクションの下で種類を選んで設定します。
+設定は **図と表 › ダイアグラム**、**図のクラス**、**図のテーマ** にあります。ダイアグラムのセクションの **ダイアグラムの言語** で、フェンスの言語ごとにオンとオフを切り替えます。どの項目も、自分で指定するまではテーマの値を表示します。図の種類ごとの見た目は、ダイアグラムのセクションの下で種類を選んで設定します。ダイアグラムのセクションの<strong>シーケンス図を一手順ずつ表示</strong>で `diagrams.stepReveal` を設定します。<strong>デザイン</strong>モードでは、グラフ型の図の枠を Canvas と HTML プレビューでドラッグでき、ダブルクリックで元に戻せます。
 
 ## 開発者向け
 
-`renderDiagram(source, format, options)` は `format`（`'mermaid'`、`'dot'`、`'d2'`、`'plantuml'`）のソースを SVG と、Postext が描画する要素に変換します。`parseMermaid` は Mermaid のソースのモデルを、`parseDiagram(source, format)` は四つのどの形式のモデルも返します。`DIAGRAM_FORMATS` は形式の一覧、`DIAGRAM_FORMAT_NAMES` はその名前の一覧です。`describeDiagram` は代替テキストに使う説明文を、`diagramLookOf(config, type, theme)` はある設定のもとで図がとる見た目を返します。`DIAGRAM_THEME_IDS` は組み込みテーマの一覧、`MERMAID_TYPES` は描画できる Mermaid の種類の一覧です。
+`renderDiagram(source, format, options)` は `format`（`'mermaid'`、`'dot'`、`'d2'`、`'plantuml'`）のソースを SVG と、Postext が描画する要素に変換します。`parseMermaid` は Mermaid のソースのモデルを、`parseDiagram(source, format)` は四つのどの形式のモデルも返します。`DIAGRAM_FORMATS` は形式の一覧、`DIAGRAM_FORMAT_NAMES` はその名前の一覧です。`describeDiagram` は代替テキストに使う説明文を、`diagramLookOf(config, type, theme)` はある設定のもとで図がとる見た目を返します。`DIAGRAM_THEME_IDS` は組み込みテーマの一覧、`MERMAID_TYPES` は描画できる Mermaid の種類の一覧です。postext 1.134 から、描いたグラフはその `nodes`（枠、ラベル、リンク、ツールチップ）と `em` を、シーケンス図はその `steps` を返します。`renderDiagram` は `nudge` を受け取り、`readNudgeAttr` と `writeNudgeAttr` は属性 `nudge` を読み書きします。
 
 ## この版の制限
 
 - 描けるのは上の表にある Mermaid の種類と、DOT、D2、PlantUML のうち[ほかのダイアグラム言語](#ほかのダイアグラム言語)に挙げた範囲だけです。
-- 図は印刷用の図として一度だけ描かれます。アニメーション、クリックでの移動、ドラッグでの編集はありません。
+- 画面では、図は印刷より二つ多くのことをします。リンクのあるノードはリンクになり（HTML、EPUB、Folio）、シーケンス図は一手順ずつ表示できます（HTML）。ほかのアニメーションはありません。
 - レイアウトは Postext 独自のものです。Mermaid の向き、順序、グループには従いますが、箱の位置は Mermaid の Web レンダラーとまったく同じにはなりません。
 - 図が段やページをまたいで分割されることはありません。縦に長い図は 1 ページに収めるか、二つに分けてください。

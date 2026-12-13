@@ -1,0 +1,79 @@
+---
+title: "Eine Hindi-Erzählung in Devanagari gesetzt"
+summary: "Premchands Bade Ghar ki Beti auf 140 × 216 mm: Ligaturen von HarfBuzz geformt, Hindi-Trennung zwischen Silben und ein PDF, das sich als Hindi kopieren lässt."
+plain: "Eine Erzählung von Premchand, auf Hindi, als kleines Taschenbuch: die Buchstaben verbunden, wie man Hindi schreibt, lange Wörter nur zwischen Silben getrennt, und ein PDF, dessen Text sich kopieren und durchsuchen lässt."
+description: "Premchands Bade Ghar ki Beti auf Hindi mit Postext: locale 'hi', Noto Serif Devanagari, HarfBuzz-Formung in Layout und PDF und indische Silbentrennung."
+question: "Wie setze ich ein Hindi-Buch in Devanagari, mit geformten Ligaturen und Trennung nur zwischen Silben?"
+aliases: ["Hindi", "हिंदी", "Devanagari", "देवनागरी", "Premchand", "प्रेमचंद", "Bade Ghar ki Beti", "Ligaturen", "Shirorekha", "HarfBuzz", "ActualText", "locale hi", "indische Schriften"]
+---
+
+## Was Sie setzen
+
+Die Abschnitte (२) bis (४) von Premchands Erzählung *Bade Ghar ki Beti* (*Die Tochter aus großem Haus*) auf einer Demy-Oktavseite von 140 × 216 mm: Noto Serif Devanagari in 11 auf 18 pt, 27 Zeilen zu 102 mm, etwa zwölf Wörter je Zeile. Jede Ligatur, jede Halbform und jedes Vokalzeichen wird so gezeichnet, wie ein Browser es zeichnet, auf dem Canvas und im PDF, und ein langes Wort, das getrennt werden muss, bricht zwischen zwei Silben um, nie innerhalb einer. Kopieren Sie eine Zeile aus dem PDF, erhalten Sie das Hindi so, wie es getippt wurde. Vorn stehen eine Titelseite in dunklem Rot und eine Anmerkung zum Text in der Sprache der Ausgabe; die Abschnitte behalten die Nummern der Ausgabe.
+
+## Zubereitung
+
+### 1 · Die Sprache nennen
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. Seit postext 1.134 wird ein Dokument in einer indischen Schrift mit HarfBuzz geformt, dem Shaper, den Chrome verwendet: Das Layout misst jedes Wort in seiner geformten Gestalt, und das PDF zeichnet diese Glyphen, jedes Wort in einem `/ActualText`-Abschnitt. `locale: 'hi'` wählt die Hindi-Muster von hyph-utf8, von Santhosh Thottingal (MIT), und die eingebauten Hindi-Bezeichnungen (*चित्र*, *तालिका*). Vor 1.134 ließ sich ein Devanagari-PDF nicht erzeugen. Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
+
+### 2 · Die Devanagari-Datei jeder Schrift laden
+
+<Excerpt region="fonts" />
+
+Fontsource liefert Noto Serif Devanagari in drei Dateien je Schnitt: `latin`, `latin-ext` und `devanagari`. Der Schriftblock des Kits lädt `latin`, und `latin-ext`, wenn der Text es braucht; die Buchstaben, der Danda (।) und die Zeichen liegen in der dritten Datei, die der Resolver für den Bildschirm und der Provider für das PDF hinzufügt. Führen Sie jeden Schnitt auf, den die Seiten setzen: auch den 600er des Titels.
+
+### 3 · Eine Demy-Oktavseite nehmen
+
+<Excerpt region="page" />
+
+18 pt Zeilenabstand für 11 pt Schrift: Die Vokalzeichen über der Kopflinie und unter den Buchstaben brauchen den Raum, und die Zeilen berühren sich nicht. Eine Zeile von 102 mm hat wenige Wortabstände, daher trennen die Muster ab und zu ein Wort, um sie gleichmäßig zu halten.
+
+### 4 · Die Kolumnentitel setzen
+
+<Excerpt region="heads" />
+
+Der Autor steht über den linken Seiten, der Titel über den rechten, in Noto Sans Devanagari, weder gesperrt noch in Versalien: Sperrung würde die Kopflinie (Shirorekha) zerschneiden, die die Buchstaben eines Wortes verbindet. `pages: 'body'` lässt die Eröffnungsseite frei, die eine Fußpagina bekommt.
+
+### 5 · Die Erzählung eröffnen und ihre Abschnitte nummerieren
+
+<Excerpt region="opener" />
+
+`# बड़े घर की बेटी {style="story"}` eröffnet auf einer rechten Seite, mit dem Autor über dem Titel. Die Ausgabe nummeriert ihre Abschnitte (२), (३), (४), der erste trägt keine Nummer; `## (२) {style="section"}` setzt die Nummer zentriert auf eine eigene Zeile.
+
+### 6 · Titelseite und Anmerkung drucken
+
+<Excerpt region="front" />
+
+Die Anmerkung steht in der Sprache der Ausgabe: `lang=en` an ihrem Container trennt sie nach englischen Mustern in einem Hindi-Buch, und ihre Hindi-Namen kommen aus derselben Schrift.
+
+## Varianten
+
+### Das Buch ohne Silbentrennung setzen
+
+Trennt Ihre Hausregel keine Wörter, schalten Sie die Muster ab und geben Sie den Wortabständen mehr Spielraum:
+
+```diff
+-  minWordSpacing: 0.8, maxWordSpacing: 1.6,
++  minWordSpacing: 0.8, maxWordSpacing: 2,
++  hyphenation: { enabled: false }, // lines break at spaces only
+```
+
+### Ein Buch auf Marathi oder Bengalisch setzen
+
+Marathi wird ebenfalls in Devanagari geschrieben: Stellen Sie das Locale auf `'mr'` und behalten Sie die Schriften. Marathi, Assamesisch und Oriya werden getrennt, nutzen aber die englischen eingebauten Bezeichnungen, also benennen Sie Abbildungen und Tabellen selbst. Bengalisch braucht eine eigene Schrift:
+
+```diff
+-const LOCALE = 'hi';
++const LOCALE = 'bn'; // Bengali patterns and strings
+-const [SERIF, SANS] = ['Noto Serif Devanagari', 'Noto Sans Devanagari'];
++const [SERIF, SANS] = ['Noto Serif Bengali', 'Noto Sans Bengali'];
+```
+
+Fontsource nennt diese Datei `bengali`, mit einem eigenen Bereich: Passen Sie `DEVANAGARI` und den Dateinamen in der Region `fonts` an.
+
+## Häufige Fehler
+
+- Ohne ihre `devanagari`-Datei hat eine Schrift keine Devanagari-Buchstaben: Der Bildschirm setzt sie in einer Systemschrift, und das PDF hat keine Glyphen für sie. Laden Sie die Datei für jeden Schnitt, den die Seiten verwenden.
+- Sperren Sie einen Devanagari-Kolumnentitel nicht und setzen Sie ihn nicht in Versalien: `letterSpacing` reißt Lücken in die Kopflinie, und `textTransform` ändert nichts, denn die Schrift kennt keine Großbuchstaben.
+- Noto Serif Devanagari hat keine Kursive. Kennzeichnen Sie einen Buchtitel mit Anführungszeichen, wie es die Anmerkung tut: Eine Kursive wäre am Bildschirm eine schräg gestellte Kopie der Geraden und im PDF aufrecht.

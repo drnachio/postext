@@ -73,16 +73,37 @@ export function complexShaperReady(): boolean {
  * Rohingya among them). Every right-to-left run needs it, not only the
  * joining ones: fontkit turns a run around whole, so a pointed Hebrew word
  * loses its mark positions and a number inside a Hebrew phrase reads
- * backwards. The Indic scripts are shaped well enough by fontkit for now
- * and stay with it.
+ * backwards. So does a letter or mark of an Indic script ({@link isIndicCodePoint},
+ * #2014): its conjuncts, reordered vowel signs and reph come only from a
+ * shaper, and fontkit's Indic shaper fails on its first syllable.
  */
 export function codePointNeedsComplexShaping(cp: number): boolean {
   if (cp < 0x0590) return false;
   return cp <= 0x08ff
+    || isIndicCodePoint(cp)
     || (cp >= 0xfb1d && cp <= 0xfdff)
     || (cp >= 0xfe70 && cp <= 0xfefe)
     || (cp >= 0x10800 && cp <= 0x10fff)
     || (cp >= 0x1e800 && cp <= 0x1efff);
+}
+
+/**
+ * Whether a code point belongs to an Indic script HarfBuzz shapes for the
+ * PDF (#2014): Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil,
+ * Telugu, Kannada, Malayalam and Sinhala (U+0900–U+0DFF), the Vedic
+ * extensions (U+1CD0–U+1CFF) and Devanagari Extended (U+A8E0–U+A8FF).
+ */
+export function isIndicCodePoint(cp: number): boolean {
+  return (cp >= 0x0900 && cp <= 0x0dff) || (cp >= 0x1cd0 && cp <= 0x1cff) || (cp >= 0xa8e0 && cp <= 0xa8ff);
+}
+
+/** Whether `text` holds a character of an Indic script ({@link isIndicCodePoint}). */
+export function hasIndicText(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c >= 0x0900 && (c <= 0x0dff || (c >= 0x1cd0 && c <= 0x1cff) || (c >= 0xa8e0 && c <= 0xa8ff))) return true;
+  }
+  return false;
 }
 
 /** Whether `text` holds a character {@link codePointNeedsComplexShaping}. */

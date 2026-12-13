@@ -35,3 +35,35 @@ export function lastGrapheme(text: string): string {
   const all = graphemesOf(tail);
   return all[all.length - 1] ?? '';
 }
+
+/** The viramas of the Indic scripts (Devanagari to Malayalam, and
+ *  Sinhala's al-lakuna): a consonant after one joins it into a conjunct. */
+const VIRAMA_RE = /[्্੍્୍்్್്්]/;
+/** A mark, or a joiner or non-joiner: never the first character of a piece. */
+const CLINGS_RE = /[\p{M}‌‍]/u;
+
+/**
+ * Whether a word may be cut between `text[at - 1]` and `text[at]` without
+ * parting a grapheme cluster (#2014): not inside a surrogate pair, not
+ * before a mark or a joiner (an Indic vowel sign, a combining accent), not
+ * after a zero-width joiner, and not after a virama, so a conjunct (क्ष,
+ * ष्ट्र) stays whole even where the runtime's segmenter predates the
+ * conjunct rule of Unicode 15.1 (GB9c). Then only at a boundary the
+ * segmenter itself finds (an emoji sequence, CR LF).
+ */
+export function cutsBetweenGraphemes(text: string, at: number): boolean {
+  if (at <= 0 || at >= text.length) return true;
+  const before = text.charCodeAt(at - 1);
+  if (before >= 0xd800 && before <= 0xdbff) return false;
+  const next = text[at]!;
+  const prev = text[at - 1]!;
+  if (CLINGS_RE.test(next) || prev === '‍' || VIRAMA_RE.test(prev)) return false;
+  const around = text.slice(Math.max(0, at - 12), Math.min(text.length, at + 12));
+  if (!COMPLEX_RE.test(around)) return true;
+  const offset = at - Math.max(0, at - 12);
+  for (const g of segmenter.segment(around)) {
+    if (g.index === offset) return true;
+    if (g.index > offset) return false;
+  }
+  return false;
+}

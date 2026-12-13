@@ -160,6 +160,12 @@ export const metadata = {
       <td>设为<code>false</code>时，紧跟在标题后的第一段取消首行缩进——这是科技出版物和许多传统图书常用的排版惯例。紧跟在<a href="/zh/docs/document-format-directives#space"><code>:::space</code></a>空行指令后的段落也遵循同样规则。若标题与段落之间夹着脱离正文流的块——例如侧栏框（<code>span: 'side'</code>）、浮动或固定位置的标注框以及浮动插图——系统会跳过这些元素，该段在主栏中仍视为紧跟标题而顶格排；而随文排列的框（<code>placement: 'here'</code>）则会打断这种相邻关系，其后的段落照常缩进。开启<code>hangingIndent</code>时此项无效。</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>同 <code>indentAfterHeading</code></td>
+      <td>设为<code>false</code>时，标注框（<code>:::callout</code>）的第一段与标题后的段落一样顶格排，不论框前是什么。未设定时跟随<code>indentAfterHeading</code>：首段顶格的书，标注框的首段也顶格；每段都缩进的书，标注框的首段也缩进。设为<code>true</code>时首段缩进，除非框前紧接着标题。框样式的<code>body.firstLineIndent</code>是框内其余段落的缩进。postext 1.134 以前保存且设了<code>indentAfterHeading: false</code>的书按<code>true</code>读取，保持当时的排法。自 postext 1.134 起。</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

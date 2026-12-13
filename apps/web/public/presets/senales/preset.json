@@ -1,6 +1,6 @@
 {
  "version": 2,
- "configVersion": 25,
+ "configVersion": 26,
  "id": "senales",
  "name": "Señales 2020 · Signals 2020",
  "description": "Revista de la Agencia Europea de Medio Ambiente a dos columnas con aperturas fotográficas, recuadros, citas y paneles de datos · A two-column EEA magazine with photo openers, boxes, pull quotes and data panels",
@@ -313,6 +313,7 @@
     "unit": "mm"
    },
    "indentAfterHeading": false,
+   "indentFirstInBox": true,
    "paragraphSpacing": true,
    "color": {
     "hex": "#1c1f22",

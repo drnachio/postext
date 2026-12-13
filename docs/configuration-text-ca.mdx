@@ -160,6 +160,12 @@ La secció `bodyText` estableix la base tipogràfica del llibre: controla com es
       <td>Si val <code>false</code>, el primer paràgraf després d'un encapçalament o d'una directiva <a href="/ca/docs/document-format-directives#space"><code>:::space</code></a> es compon sense sagnat de primera línia —una convenció clàssica de la tipografia editorial i científica. Els elements que surten del flux entre l'encapçalament i el paràgraf —un requadre a la columna lateral (<code>span: 'side'</code>), un requadre flotat al cap o al peu de pàgina o fix, o una figura flotant— no trenquen aquesta relació i el paràgraf continua sense sagnat; en canvi, un requadre integrat en el flux (<code>placement: 'here'</code>) sí que hi compta i restableix el sagnat. No té efecte si <code>hangingIndent</code> és actiu.</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>com <code>indentAfterHeading</code></td>
+      <td>Si val <code>false</code>, el primer paràgraf d'un requadre (<code>:::callout</code>) es compon sense sagnat, com després d'un encapçalament, vingui el que vingui abans del requadre. Si no es defineix, segueix <code>indentAfterHeading</code>: un llibre que compon sense sagnat els primers paràgrafs també compon així l'inici dels requadres, i un que sagna tots els paràgrafs també els sagna. Amb <code>true</code>, el sagna llevat que just abans del requadre hi hagi un encapçalament. El <code>body.firstLineIndent</code> de l'estil del requadre és el sagnat dels altres paràgrafs. Els llibres desats abans de postext 1.134 que fixen <code>indentAfterHeading: false</code> es llegeixen amb <code>true</code>, tal com es van maquetar. Des de postext 1.134.</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

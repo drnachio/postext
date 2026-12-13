@@ -16,6 +16,7 @@ import { createOverlaySvg } from '../../../canvas/CanvasPreview/dom.js';
 import { drawBaselines } from '../../../canvas/CanvasPreview/overlay.js';
 import { attachSlotClickHandler } from '../../../canvas/CanvasPreview/interaction.js';
 import { attachLabelAnchorEditor } from '../../../composed/labelAnchorEditor.js';
+import { attachDiagramNodeDrag } from '../../../diagrams/nodeDragUi.js';
 import { fitComposedPages } from '../composedFit.js';
 import { attachHlsPlayers } from '../../../../controls/media/hlsPlayers.js';
 import { composedBookPageMap } from '../../../../book/stitch.js';
@@ -382,6 +383,8 @@ export function useRelayout(deps: UseRelayoutDeps) {
             labelsRef,
             sourceOfPage: () => builtSourceRef.current,
           });
+          // A diagram's boxes moved by hand in Design mode (#1972).
+          attachDiagramNodeDrag(pageEl, pageIndex, pageWidthPx, pageHeightPx, { docRef, dispatchRef, labelsRef, sourceOfPage: () => builtSourceRef.current });
         }
       };
 

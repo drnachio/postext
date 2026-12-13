@@ -139,6 +139,8 @@ Un bloque delimitado cuyo lenguaje es `mermaid` se convierte en diagrama. Los at
     <tr><td><code>align=…</code></td><td><code>left</code>, <code>center</code> o <code>right</code> cuando es más estrecho que la columna</td></tr>
     <tr><td><code>alt="…"</code></td><td>El texto que lee un lector de pantalla. Si no lo tiene, Postext redacta una descripción a partir del diagrama (sus cajas y flechas, sus porciones y sus valores)</td></tr>
     <tr><td><code>theme=…</code></td><td>Dibuja este diagrama con otro tema</td></tr>
+    <tr><td><code>nudge="B:2.5,-1"</code></td><td>Indicaciones de posición: el nodo <code>B</code> se mueve 2,5 em a la derecha y 1 em hacia arriba desde donde lo pone la composición (desde postext 1.134; ver Mover cajas a mano más abajo)</td></tr>
+    <tr><td><code>reveal=steps</code>, <code>reveal=none</code></td><td>Muestra este diagrama de secuencia mensaje a mensaje en la salida HTML, o lo deja entero, diga lo que diga <code>diagrams.stepReveal</code> (desde postext 1.134)</td></tr>
     <tr><td><code>listing</code></td><td>Deja el bloque como código: se imprime como listado de código, no como dibujo</td></tr>
   </tbody>
 </table>
@@ -249,6 +251,36 @@ Mermaid permite que un diagrama fije sus propios colores: `style A fill:#f9f`, l
 - `ignore`: se descartan sin aviso.
 - `honour`: se dibujan tal como están escritos.
 
+## Enlaces y pasos en pantalla
+
+Desde postext 1.134, un nodo al que una línea `click` da un enlace es un enlace en la salida HTML, en las dos versiones del EPUB y en el Folio, y su texto de ayuda aparece al dejar el puntero encima:
+
+````markdown
+```mermaid
+flowchart LR
+  A[Guía] --> B[Búsqueda]
+  click A "https://example.org/guide" "Abrir la guía"
+  click B "#sec-search" "Cómo funciona la búsqueda"
+```
+````
+
+Un destino `#…` lleva a un ancla o a un recurso del libro, y `click A href "…" "…" _blank` abre el enlace en una ventana nueva de la salida HTML. Una llamada a una función (`click A hacerAlgo`) no se ejecuta, porque Postext no ejecuta scripts; su texto de ayuda se conserva. Los enlaces escritos en Graphviz (`URL`, `href`, `tooltip`) y en D2 (`link`, `tooltip`) funcionan igual. La impresión y el PDF no cambian.
+
+`diagrams.stepReveal: true` muestra cada diagrama de secuencia de la salida HTML mensaje a mensaje, con botones en su esquina superior para retroceder y avanzar; se abre con todos los mensajes a la vista. `reveal=steps` en un bloque lo pide para un diagrama y `reveal=none` deja uno entero. Los pasos no necesitan scripts, y la impresión, el PDF y el EPUB muestran el diagrama completo.
+
+## Mover cajas a mano
+
+La composición se calcula de nuevo en cada construcción, así que una caja siempre cae donde la ponen las reglas. Si una debe ir en otro sitio, muévela en el Sandbox: en modo Diseño, arrastra una caja de un diagrama de flujo, de estados, de clases o entidad-relación (o de un grafo DOT o D2) en el Canvas o en la vista HTML. El movimiento se guarda como una indicación de posición junto al diagrama, nunca en su código:
+
+````markdown
+```mermaid {nudge="B:2.5,-1"}
+flowchart TD
+  A --> B --> C
+```
+````
+
+Cada indicación es el id de un nodo y cuánto se mueve, a la derecha y hacia abajo, en em de las etiquetas de los nodos, así que mantiene la proporción si cambia el cuerpo de letra. Un diagrama guardado entre los recursos del libro guarda sus indicaciones en `diagram.nudge` (`{ B: { x: 2.5, y: -1 } }`). Las flechas y el grupo que rodea al nodo lo siguen, la indicación sobrevive a cualquier cambio que conserve el id del nodo y la usan todas las salidas y exportaciones. Un doble clic en una caja movida la devuelve a su sitio. Una indicación cuyo nodo ya no existe se descarta con un aviso `staleHint`, y el siguiente movimiento en el Sandbox vuelve a escribir las indicaciones sin ella.
+
 ## Desactivarlo
 
 `diagrams.enabled: false` imprime todos los bloques de diagrama como código. Un libro guardado antes de esta función (reglas de configuración 23 o anteriores) cuyo texto contiene un bloque `mermaid` se abre con `enabled: false`, de modo que se maqueta igual que antes; actívalo para dibujar sus diagramas. Del mismo modo, un libro guardado antes de postext 1.138 (reglas 24 o anteriores) cuyo texto contiene un bloque `dot`, `graphviz`, `d2`, `plantuml` o `puml` se abre con `diagrams.inputs: ['mermaid']`, de modo que esos bloques siguen siendo código hasta que añades su lenguaje.
@@ -273,20 +305,21 @@ Cada problema es un aviso `diagram` con el identificador del diagrama y un `prob
     <tr><td><code>chartDataMissing</code></td><td>Un gráfico sin valores</td></tr>
     <tr><td><code>scaled</code></td><td>Reducido por debajo de <code>diagrams.minScale</code> para caber en su columna</td></tr>
     <tr><td><code>hairline</code>, <code>textTooSmall</code></td><td>Trazos o palabras por debajo de <code>diagrams.print</code> una vez reducido</td></tr>
+    <tr><td><code>staleHint</code></td><td>Una indicación de posición (<code>nudge</code>) nombra un nodo que el diagrama ya no tiene; se descarta</td></tr>
   </tbody>
 </table>
 
 ## En el Sandbox
 
-Los ajustes están en **Figuras y tablas → Diagramas**, **Clases de diagrama** y **Temas de diagrama**. **Lenguajes de diagrama**, en la sección Diagramas, activa o desactiva cada lenguaje de bloque. Cada campo muestra lo que da el tema hasta que lo cambias, y el aspecto de un tipo de diagrama se ajusta eligiendo el tipo al pie de la sección Diagramas.
+Los ajustes están en **Figuras y tablas → Diagramas**, **Clases de diagrama** y **Temas de diagrama**. **Lenguajes de diagrama**, en la sección Diagramas, activa o desactiva cada lenguaje de bloque. Cada campo muestra lo que da el tema hasta que lo cambias, y el aspecto de un tipo de diagrama se ajusta eligiendo el tipo al pie de la sección Diagramas. **Diagramas de secuencia paso a paso**, en la sección Diagramas, fija `diagrams.stepReveal`. En modo Diseño, las cajas de un diagrama de grafo se arrastran en el Canvas y en la vista HTML, y un doble clic devuelve una a su sitio.
 
 ## Para desarrolladores
 
-`renderDiagram(source, format, options)` dibuja un código en `format` (`'mermaid'`, `'dot'`, `'d2'` o `'plantuml'`) como SVG y como los elementos que pinta Postext; `parseMermaid` devuelve el modelo de un código Mermaid y `parseDiagram(source, format)`, el de cualquiera de los cuatro; `DIAGRAM_FORMATS` enumera los formatos y `DIAGRAM_FORMAT_NAMES`, sus nombres; `describeDiagram`, la descripción en texto que se usa como texto alternativo; `diagramLookOf(config, type, theme)`, el aspecto que toma un diagrama con una configuración dada. `DIAGRAM_THEME_IDS` enumera los temas incluidos y `MERMAID_TYPES`, los tipos de Mermaid que se dibujan.
+`renderDiagram(source, format, options)` dibuja un código en `format` (`'mermaid'`, `'dot'`, `'d2'` o `'plantuml'`) como SVG y como los elementos que pinta Postext; `parseMermaid` devuelve el modelo de un código Mermaid y `parseDiagram(source, format)`, el de cualquiera de los cuatro; `DIAGRAM_FORMATS` enumera los formatos y `DIAGRAM_FORMAT_NAMES`, sus nombres; `describeDiagram`, la descripción en texto que se usa como texto alternativo; `diagramLookOf(config, type, theme)`, el aspecto que toma un diagrama con una configuración dada. `DIAGRAM_THEME_IDS` enumera los temas incluidos y `MERMAID_TYPES`, los tipos de Mermaid que se dibujan. Desde postext 1.134, un grafo dibujado da sus `nodes` (caja, etiqueta, enlace, texto de ayuda) y `em`, y un diagrama de secuencia sus `steps`; `renderDiagram` acepta `nudge`, y `readNudgeAttr` y `writeNudgeAttr` leen y escriben el atributo `nudge`.
 
 ## Límites de esta versión
 
 - Solo se dibujan los tipos de Mermaid de la tabla de arriba y, de DOT, D2 y PlantUML, solo el subconjunto descrito en [Otros lenguajes de diagrama](#otros-lenguajes-de-diagrama).
-- Los diagramas se dibujan una vez, como dibujos para imprimir: sin animación, sin clics para navegar y sin edición arrastrando.
+- En pantalla un diagrama hace dos cosas más que impreso: sus nodos con enlace son enlaces (HTML, EPUB, Folio) y un diagrama de secuencia puede mostrarse paso a paso (HTML). No hay otra animación.
 - La disposición es la de Postext. Sigue la dirección, el orden y los grupos de Mermaid, pero las cajas no caen exactamente donde las pone el renderizador web de Mermaid.
 - Un diagrama nunca se divide entre columnas ni páginas. Deja uno alto en una página aparte o divídelo en dos.

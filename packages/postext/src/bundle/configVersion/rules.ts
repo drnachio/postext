@@ -221,6 +221,14 @@
  *   or ```` ```plantuml ```` / ```` ```puml ```` fence is a diagram drawn by
  *   Postext, where up to 1.137 it printed as a code listing
  *   ({@link pinLegacyDiagramInputs}).
+ * - 26 (#2020, #2021): the first paragraph of a box is set flush when
+ *   `bodyText.indentFirstInBox` is off, its default when
+ *   `indentAfterHeading` is off, where up to 1.133 it took the indent
+ *   unless a heading came right before the box
+ *   ({@link pinLegacyBoxFirstIndent}); the page numbers of a document
+ *   whose front matter gives `article.fpage` start there
+ *   (`page.pageNumbering.fromArticle`), where up to 1.133 they started at
+ *   `startAt` ({@link pinLegacyArticlePageNumbers}).
  * - 22 (#1400): the HTML viewer breaks its lines with Knuth–Plass
  *   (`htmlViewer.optimalLineBreaking: true`), where up to 1.67 the screen
  *   edition replaced `bodyText.optimalLineBreaking` with a line-by-line
@@ -257,9 +265,11 @@
  * every older one gets too); one stored as 23 was written by postext 1.119
  * and gets the version-24 pin (which every older one gets too); one stored
  * as 24 was written by postext 1.120 to 1.137 and gets the version-25 pin
- * (which every older one gets too).
+ * (which every older one gets too); one stored as 25 was written by
+ * postext 1.138 or 1.133 and gets the version-26 pins (which every older
+ * one gets too).
  */
-export const CONFIG_VERSION = 25;
+export const CONFIG_VERSION = 26;
 
 /** The rules that merge a partial heading break onto its level's. */
 export const HEADING_BREAK_RULES = 3;
@@ -394,3 +404,7 @@ export const GFM_RULES = 23;
 export const DIAGRAM_FENCE_RULES = 24;
 /** The rules that draw DOT, D2 and PlantUML fences as diagrams (#1969). */
 export const DIAGRAM_INPUT_RULES = 25;
+/** The rules that set the head of a box flush and number an article's
+ *  pages from its first page (#2020, #2021). */
+export const BOX_FIRST_INDENT_RULES = 26;
+export const ARTICLE_PAGE_NUMBER_RULES = 26;

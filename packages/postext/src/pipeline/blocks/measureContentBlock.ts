@@ -10,7 +10,7 @@
 
 import type { ContentBlock } from '../../parse/index.js';
 import type { VDTBlock } from '../../vdt.js';
-import { computeMeasureViewport, stampSourceRanges, isMarkerBlock } from './buildHelpers.js';
+import { computeMeasureViewport, stampSourceRanges } from './buildHelpers.js';
 import { resolveBlockKind } from './buildBlockKind.js';
 import { runMeasurement } from './buildMeasurement.js';
 import { linkSegments } from '../../measure/links.js';
@@ -34,9 +34,10 @@ import { type PreparedDropCap, paragraphDropCap, dropCapRefusedInBox, prepareDro
 import { lineInsetsAt } from '../../measure/types.js';
 import { measureCodeLines } from '../code/codeLines.js';
 import { withInlineCode } from '../code/codeInline.js';
-import { containerStartOf, wordSpacingProfile, runtTrackingLadder, headingJidori } from './measureContentBlock/helpers.js';
+import { wordSpacingProfile, runtTrackingLadder, headingJidori } from './measureContentBlock/helpers.js';
 import { measureKept } from './measureContentBlock/kept.js';
-import { flowIsAsked, leftTheFlow, noted } from './measureContentBlock/flowReads.js';
+import { noted } from './measureContentBlock/flowReads.js';
+import { firstLineIndentOf } from './measureContentBlock/firstIndent.js';
 import { resolveInlineSpans, poemStanzaIndices } from './measureContentBlock/inlineSpans.js';
 import type { BlockMeasureContext, MeasureContentBlockOptions, MeasuredContentBlock } from './measureContentBlock/types.js';
 import { createMeasureOptions } from './measureContentBlock/measureOptions.js';
@@ -322,57 +323,9 @@ function measureContentBlockIn(
     return { kind, contentBlock, measured: linked, prefixLen, absoluteSourceMap };
   }
 
-  // First-paragraph-after-heading: typographic convention used in many
-  // scientific publications and book styles where the paragraph that
-  // immediately follows a heading is rendered without first-line indent.
-  // Only applies to regular paragraphs without hanging indent; list items
-  // and hanging-indent paragraphs are unaffected.
-  let effectiveFirstLineIndent = measureFirstLineIndent;
-  if (
-    vdtType === 'paragraph'
-    && !resolved.bodyText.indentAfterHeading
-    && !style.hangingIndent
-    && blockIdx > 0
-  ) {
-    // A paragraph after a `:::space` opens a space break and is set flush
-    // too — the usual rule for text resuming after a blank line. A box
-    // that left the flow (set in the side column, floated or fixed) and a
-    // floated figure are no block before it in its column: they are looked
-    // past (EF-67).
-    let prevIdx = blockIdx - 1;
-    let afterSpace = false;
-    while (prevIdx >= 0) {
-      const prev = contentBlocks[prevIdx]!;
-      if (prev.type === 'containerEnd' && flowIsAsked(ctx.leftFlow)) {
-        const start = containerStartOf(contentBlocks, prevIdx);
-        if (start !== undefined && leftTheFlow(ctx.leftFlow, start)) {
-          prevIdx = start - 1;
-          continue;
-        }
-      }
-      if (prev.type === 'resourceBlock' && prev.resourceId !== undefined && ctx.floatedIds.has(prev.resourceId)) {
-        prevIdx--;
-        continue;
-      }
-      if (prev.type !== 'directive' && !isMarkerBlock(prev)) break;
-      if (prev.directiveName === 'space') afterSpace = true;
-      prevIdx--;
-    }
-    if (afterSpace || (prevIdx >= 0 && contentBlocks[prevIdx]!.type === 'heading')) {
-      effectiveFirstLineIndent = 0;
-    }
-  }
-  // The text after a display formula (EF-85): a paragraph written right
-  // under the closing `$$` continues the one the formula interrupted, and
-  // is set flush as in TeX; with `math.indentAfterDisplay: false`, so is
-  // any paragraph that follows a display formula.
-  if (vdtType === 'paragraph' && !style.hangingIndent && effectiveFirstLineIndent !== 0) {
-    if (rawBlock.continuesParagraph) {
-      effectiveFirstLineIndent = 0;
-    } else if (!resolved.math.indentAfterDisplay && contentBlocks[blockIdx - 1]?.type === 'mathDisplay') {
-      effectiveFirstLineIndent = 0;
-    }
-  }
+  // Flush after a heading, a `:::space` line, at the head of a box (#2020)
+  // and after a display formula (`firstIndent.ts`).
+  const effectiveFirstLineIndent = firstLineIndentOf(measureFirstLineIndent, rawBlock, blockIdx, vdtType, style.hangingIndent, resolved, ctx);
 
   const runtActive = resolved.bodyText.avoidRunts
     && (vdtType === 'paragraph'

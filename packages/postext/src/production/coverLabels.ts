@@ -1,4 +1,5 @@
 import { LATIN_WORK_ISBN } from '../defaults/text/latinLanguageWords.js';
+import { INDIC_WORK_ISBN } from '../defaults/text/indicLanguageWords.js';
 import { stringsKeyOf } from '../hyphenation/locale.js';
 
 /**
@@ -27,6 +28,7 @@ const WORK_ISBN: Readonly<Record<string, string>> = {
   zh: '全套书 ISBN',
   ar: 'ردمك العمل الكامل',
   ...LATIN_WORK_ISBN,
+  ...INDIC_WORK_ISBN,
 };
 
 /** The caption of the whole work's ISBN in `locale` (a BCP 47 tag). */

@@ -34,6 +34,7 @@ import type {
 } from '../../types.js';
 import { DEFAULT_MAIN_COLOR, resolveColorValue } from '../shared.js';
 import { LATIN_EXERCISE_WORDS } from '../text/latinLanguageWords.js';
+import { INDIC_EXERCISE_WORDS } from '../text/indicLanguageWords.js';
 import { stringsKeyOf } from '../../hyphenation/locale.js';
 
 const EM = (value: number): Dimension => ({ value, unit: 'em' });
@@ -87,6 +88,7 @@ const WORDS: Record<string, ExerciseWords> = {
   ko: { exercise: '연습 문제', trueFalse: ['O', 'X'], solutions: '정답', check: '정답 확인', showSolution: '정답 보기', hideSolution: '정답 숨기기', reset: '다시 하기', correct: '정답입니다!', wrong: '다시 생각해 보세요', hint: '힌트', blank: '빈칸', score: '{total}문제 중 {right}문제 정답', across: '가로 열쇠', down: '세로 열쇠', checkLeft: '정답 확인 ({n}회 남음)', noChecksLeft: '정답 확인 횟수를 다 썼습니다', resetLeft: '다시 하기 ({n}회 남음)' },
   ar: { exercise: 'تمرين', trueFalse: ['صح', 'خطأ'], solutions: 'الحلول', check: 'تحقّق', showSolution: 'اعرض الحل', hideSolution: 'أخفِ الحل', reset: 'أعد المحاولة', correct: 'صحيح!', wrong: 'ليس تمامًا', hint: 'تلميح', blank: 'فراغ', score: '{right} من {total}', across: 'أفقيًا', down: 'عموديًا', checkLeft: 'تحقّق (بقي {n})', noChecksLeft: 'لم يبقَ تحقّق', resetLeft: 'أعد المحاولة (بقي {n})' },
   ...LATIN_EXERCISE_WORDS,
+  ...INDIC_EXERCISE_WORDS,
 };
 
 /** The primary language subtag of a locale, lower-cased. */

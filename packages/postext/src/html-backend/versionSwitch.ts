@@ -5,6 +5,7 @@
 // browser that reads the page runs it as written.
 
 import { stringsKeyOf } from '../hyphenation/locale.js';
+import { INDIC_VERSION_WORDS } from '../defaults/text/indicLanguageWords.js';
 
 /** What the switcher says: the name of its list and the line read out
  *  when the version changes (`{version}`: the version's label). */
@@ -28,6 +29,7 @@ const WORDS: Record<string, VersionSwitchWords> = {
   ja: { version: 'バージョン', showing: '表示中：{version}' },
   ko: { version: '버전', showing: '표시 중: {version}' },
   ar: { version: 'النسخة', showing: 'تُعرض الآن: {version}' },
+  ...INDIC_VERSION_WORDS,
 };
 
 /** The switcher's words for a book in `locale` (English for a language

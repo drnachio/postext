@@ -15,6 +15,7 @@ import { PartsSection } from './parts/PartsSection.js';
 import { UnorderedListsSection } from './lists/UnorderedListsSection/index.js';
 import { OrderedListsSection } from './lists/OrderedListsSection/index.js';
 import { MathSection } from './text/MathSection.js';
+import { MathReadingSection } from './text/mathReading/MathReadingSection.js';
 import { FootnotesSection } from './text/FootnotesSection.js';
 import { LinksSection } from './text/LinksSection.js';
 import { LineNumbersSection } from './text/LineNumbersSection.js';
@@ -88,6 +89,7 @@ export const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   'unordered-lists': UnorderedListsSection,
   'ordered-lists': OrderedListsSection,
   'math': MathSection,
+  'mathReading': MathReadingSection,
   'footnotes': FootnotesSection,
   'links': LinksSection,
   'lineNumbers': LineNumbersSection,

@@ -69,6 +69,8 @@ export interface GraphNode {
   link?: string;
   /** A tooltip (`click A "…" "tooltip"`). */
   tooltip?: string;
+  /** The window the link opens in (`click A "…" _blank`, #1971). */
+  linkTarget?: string;
   /** The group the node belongs to, innermost. */
   group?: string;
   /** Order of appearance in the source. */

@@ -1,6 +1,6 @@
 {
  "version": 2,
- "configVersion": 25,
+ "configVersion": 26,
  "id": "openstax-fisica",
  "name": "Física universitaria · Physics (OpenStax)",
  "description": "Libro de texto a columna y media con ejemplos resueltos, comprobaciones, tablas y fórmulas · A column-and-a-half textbook with worked examples, checks, tables and formulas",
@@ -251,6 +251,7 @@
     "unit": "mm"
    },
    "indentAfterHeading": false,
+   "indentFirstInBox": true,
    "paragraphSpacing": true,
    "color": {
     "hex": "#1f2328",

@@ -10,6 +10,7 @@ import { dimensionsEqual, colorsEqual } from '../shared.js';
 import { presentTag, stringsFor } from '../../hyphenation/locale.js';
 import { withFigureStyle } from '../../fonts/figureStyle.js';
 import { LATIN_CONTINUATION_STRINGS } from '../text/latinLanguageStrings.js';
+import { INDIC_CONTINUATION_STRINGS } from '../text/indicLanguageStrings.js';
 
 /** Default header fill — a neutral light grey. */
 const DEFAULT_HEADER_BACKGROUND: ColorValue = { hex: '#f0f0f0', model: 'hex' };
@@ -95,6 +96,7 @@ const CONTINUATION_STRINGS: Record<string, { continuedSuffix: string; continuesM
   // the slice that goes on overleaf.
   ar: { continuedSuffix: '(تابع)', continuesMarker: 'يتبع' },
   ...LATIN_CONTINUATION_STRINGS,
+  ...INDIC_CONTINUATION_STRINGS,
 };
 
 /** Default continuation strings for a (possibly regional) locale tag such

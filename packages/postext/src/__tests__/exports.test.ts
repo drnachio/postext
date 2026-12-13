@@ -817,6 +817,8 @@ describe("package exports", () => {
       "forcedVerticalRuns",
       "segmentOrientation",
       "graphemesOf",
+      // Where an Indic word may be cut (#2014).
+      "cutsBetweenGraphemes",
       // The box of a task-list item, drawn by the renderers (#765).
       "TASK_BOX_SIDE_EM",
       "TASK_BOX_TICK",
@@ -1029,6 +1031,8 @@ describe("package exports", () => {
       "MERMAID_OTHER_TYPES",
       "diagramBookOf",
       "diagramLookOf",
+      "readNudgeAttr",
+      "writeNudgeAttr",
       "initMusicEngine",
       "isMusicReady",
       "onMusicReady",
@@ -1298,6 +1302,10 @@ describe("package exports", () => {
       "articleDateText",
       "pagesText",
       "correspondenceText",
+      "firstPageNumber",
+      "ARTICLE_TRANSLATION_PLACEHOLDERS",
+      "articleTranslationPlaceholder",
+      "articleTranslationText",
       "articleMetadataWarnings",
       "articleMetadataWarningText",
       "CREDIT_ROLES",

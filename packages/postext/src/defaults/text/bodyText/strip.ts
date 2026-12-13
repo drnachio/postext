@@ -119,6 +119,11 @@ export function stripBodyTextDefaults(
     result.indentAfterHeading = bodyText.indentAfterHeading;
     hasOverride = true;
   }
+  // Its default is the configuration's own `indentAfterHeading` (#2020).
+  if (bodyText.indentFirstInBox !== undefined && bodyText.indentFirstInBox !== (bodyText.indentAfterHeading ?? DEFAULT_BODY_TEXT_CONFIG.indentAfterHeading)) {
+    result.indentFirstInBox = bodyText.indentFirstInBox;
+    hasOverride = true;
+  }
   if (bodyText.maxWordSpacing !== undefined && bodyText.maxWordSpacing !== DEFAULT_BODY_TEXT_CONFIG.maxWordSpacing) {
     result.maxWordSpacing = bodyText.maxWordSpacing;
     hasOverride = true;

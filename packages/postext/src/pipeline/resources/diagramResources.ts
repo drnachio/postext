@@ -18,6 +18,7 @@ const PROBLEM: Record<string, string> = {
   diagramUnknownClass: 'unknownClass',
   diagramUnknownTheme: 'unknownTheme',
   chartDataMissing: 'chartDataMissing',
+  diagramStaleHint: 'staleHint',
 };
 
 /** The book a diagram is drawn for: its dpi, faces, text colour and ink. */
@@ -50,6 +51,7 @@ export function layoutDiagramResource(
     ...(spec.theme ? { theme: spec.theme } : {}),
     width: Math.max(40, widthPx),
     lang: resolvedLocale(resolved),
+    ...(spec.nudge && Object.keys(spec.nudge).length > 0 ? { nudge: spec.nudge } : {}),
   });
   const warnings: VDTResourceDiagram['warnings'] = render.warnings.map((w) => ({
     problem: PROBLEM[w.kind] ?? w.kind,
@@ -72,6 +74,9 @@ export function layoutDiagramResource(
   const width = natural * scale;
   const height = naturalH * scale;
   const alt = resource.altText?.trim() || render.alt;
+  // Step by step in the HTML output (#1971): the resource's own choice,
+  // else the book's.
+  const reveal = (render.steps ?? 0) > 1 && (spec.reveal ? spec.reveal === 'steps' : diagrams.stepReveal);
   return {
     width,
     height,
@@ -86,6 +91,9 @@ export function layoutDiagramResource(
         warnings,
         minStrokePx: render.minStroke * scale,
         minTextPx: render.minText * scale,
+        ...(render.nodes ? { nodes: render.nodes } : {}),
+        ...(render.em ? { em: render.em } : {}),
+        ...(render.steps ? { steps: render.steps, ...(reveal ? { reveal: true } : {}) } : {}),
       },
     },
   };

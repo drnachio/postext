@@ -12,7 +12,7 @@ import { CollapsibleSection, DimensionInput, FieldGroup, NumberInput, SelectInpu
 import { DiagramLayerFields } from './DiagramLayerFields.js';
 import { builtInThemeLabel, diagramTypeLabel, DIAGRAM_TYPES } from './diagramOptions.js';
 
-const OWN_KEYS = new Set(['enabled', 'inputs', 'theme', 'resourceType', 'fit', 'minScale', 'align', 'classes', 'types', 'sourceStyles', 'print']);
+const OWN_KEYS = new Set(['enabled', 'inputs', 'theme', 'resourceType', 'fit', 'minScale', 'align', 'classes', 'types', 'sourceStyles', 'print', 'stepReveal']);
 
 /** The style layer `diagrams` carries (its `font`, `node` … keys). */
 function layerOf(raw: DiagramsConfig | undefined): DiagramStyleLayer | undefined {
@@ -174,6 +174,14 @@ export const DiagramsSection = memo(function DiagramsSection() {
         tooltip={labels.diagramsSourceStylesTooltip}
         isDefault={unset('sourceStyles')}
         onReset={() => resetField('sourceStyles')}
+      />
+      <ToggleSwitch
+        label={labels.diagramsStepReveal}
+        checked={raw?.stepReveal ?? d.stepReveal}
+        onChange={(v) => update({ stepReveal: v })}
+        tooltip={labels.diagramsStepRevealTooltip}
+        isDefault={unset('stepReveal')}
+        onReset={() => resetField('stepReveal')}
       />
       <FieldGroup title={labels.diagramsPrintGroup} description={labels.diagramsPrintGroupTooltip}>
         <DimensionInput

@@ -28,7 +28,7 @@ interface Frame {
   color?: string;
 }
 
-export function paintSequence(model: SequenceModel, ctx: PaintContext, title?: string): { drawing: Drawing; width: number; height: number } {
+export function paintSequence(model: SequenceModel, ctx: PaintContext, title?: string): { drawing: Drawing; width: number; height: number; steps: number } {
   const st = ctx.style;
   const face: TextFace = { family: st.font.family, size: st.font.size, weight: st.font.titleWeight };
   const labelFace: TextFace = { family: st.font.family, size: st.font.labelSize, weight: st.font.weight };
@@ -220,9 +220,11 @@ export function paintSequence(model: SequenceModel, ctx: PaintContext, title?: s
     return depth < 0 ? 0 : (barW / 2 + depth * barW * 0.4) * Math.sign(toward || 1);
   };
 
-  // Messages and notes.
+  // Messages and notes, each a step of its own (#1971).
+  let steps = 0;
   for (const row of rows) {
     const ev = model.events[row.k]!;
+    if (ev.type === 'message' || ev.type === 'note') dr.beginStep(++steps);
     if (ev.type === 'message') {
       const t = texts.get(row.k)!;
       const ai = index.get(ev.from)!;
@@ -278,11 +280,12 @@ export function paintSequence(model: SequenceModel, ctx: PaintContext, title?: s
     }
   }
 
+  dr.endSteps();
   // Participants, at the head and the foot.
   for (const c of cols) {
     for (const yy of [top + headH - c.h, lifeEnd]) paintParticipant(dr, c, yy, st, face);
   }
-  return { drawing: dr, width: W, height: H };
+  return { drawing: dr, width: W, height: H, steps };
 }
 
 function bracket(t: SetText): SetText {

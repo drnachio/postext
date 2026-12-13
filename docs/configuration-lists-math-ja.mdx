@@ -672,4 +672,6 @@ texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</ma
 
 コンテンツ警告は、読者に完全には伝わらない数式をTeXごとに1回報告します。`macroUnknown`（MathJaxにも`math.macros`にもないコマンド。赤で印字されます）、`mathmlUnsupported`（`\enclose`などMathML Coreの範囲外のMathML。一部のリーディングシステムは読み飛ばします）、`speechUnavailable`（エンジンが読み上げに対応していない言語で読み上げ式の代替テキストを求めた場合）の3種類です。
 
+Sandbox では、デザインパネルの「文字組み」グループにある<strong>数式の読み上げ</strong>タブ（postext 1.134 から）が、ページで選んだ数式、またはエディターのカーソルがある数式から読者が受け取る内容を示します。数式の MathML、HTML と EPUB の出力が数式に付ける代替テキスト（`math.altText`）、`math.speech` の言語と方式による読み上げ文（<strong>再生</strong>ボタンでブラウザーの音声合成が読みます）、そして `braille.mathCode` に従った点字のマス（ネメス・コード、または本文の点字コードで書いた TeX）です。その下には `math` 警告のある数式が並び、行を選ぶとタブでその数式を読み、行のボタンで本文に表示します。
+
 原稿側のMarkdown記法（インラインの`$...$`、別行立ての`$$...$$`、ドル記号そのもののエスケープ）については、[文書形式](/ja/docs/document-format-inline#数式)をご覧ください。

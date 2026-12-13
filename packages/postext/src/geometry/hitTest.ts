@@ -117,6 +117,18 @@ function linkedBlockHrefAtPixel(
       const by = (rb.rotation ? 0 : b.bbox.y) + r.y;
       if (p.x >= bx && p.x <= bx + r.width && p.y >= by && p.y <= by + r.height) hit = rb.href;
     }
+    // A diagram's node with a link (#1971), the drawing scaled to the body.
+    const nodes = rb.kind === 'diagram' ? rb.score?.diagram?.nodes : undefined;
+    const drawn = rb.score?.systems[0];
+    if (nodes && drawn && drawn.width > 0) {
+      const r = rb.bodyRect;
+      const k = r.width / drawn.width;
+      const ox = (rb.rotation ? 0 : b.bbox.x) + r.x;
+      const oy = (rb.rotation ? 0 : b.bbox.y) + r.y;
+      for (const nd of nodes) {
+        if (nd.link && p.x >= ox + nd.x * k && p.x <= ox + (nd.x + nd.w) * k && p.y >= oy + nd.y * k && p.y <= oy + (nd.y + nd.h) * k) hit = nd.link;
+      }
+    }
     if (rb.table) {
       for (const cell of rb.table.cells) {
         const img = cell.image;

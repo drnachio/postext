@@ -3,6 +3,7 @@ import { PATTERNS } from './patterns/index.js';
 import { hyphenateCyrillic } from './cyrillic.js';
 import { hyphenateLetterRuns } from './letterRuns.js';
 import { LATIN_PATTERNS } from './patterns/latin/index.js';
+import { INDIC_PATTERNS } from './patterns/indic/index.js';
 import type { HyphenationLocale, LocaleTag, HyphenationLimits } from '../types.js';
 import { hyphenationLocaleFor, isCyrillicLocale } from './locale.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
@@ -346,7 +347,12 @@ const LETTER_RE = /[\p{L}\p{M}]/u;
 const APOSTROPHE_LOCALES: ReadonlySet<HyphenationLocale> = new Set(['en-us', 'en-gb', 'it', 'fr']);
 /** The Latin-script dictionaries of #1965 but British English: their word
  *  runs hold every letter of Unicode ({@link hyphenateLetterRuns}). */
-const LETTER_RUN_LOCALES: ReadonlySet<HyphenationLocale> = new Set((Object.keys(LATIN_PATTERNS) as HyphenationLocale[]).filter((l) => l !== 'en-gb'));
+const LETTER_RUN_LOCALES: ReadonlySet<HyphenationLocale> = new Set([
+  ...(Object.keys(LATIN_PATTERNS) as HyphenationLocale[]).filter((l) => l !== 'en-gb'),
+  // Indic words are runs of letters and vowel signs (marks), with the
+  // joiners between them (#2014).
+  ...(Object.keys(INDIC_PATTERNS) as HyphenationLocale[]),
+]);
 /** Languages whose apostrophe marks an elision (`dell’acqua`, `jusqu’à`):
  *  the elided word stays with the word it leans on (#835). */
 const ELISION_LOCALES: ReadonlySet<HyphenationLocale> = new Set(['it', 'fr']);

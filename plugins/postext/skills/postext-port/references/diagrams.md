@@ -79,11 +79,27 @@ flowchart TD
 | `align=left|center|right` | when narrower |
 | `alt="…"` | alt text; default: a description written from the diagram |
 | `theme=…` | another theme for this diagram |
+| `nudge="A:1.5,-0.5 B:0,2"` | ≥ 1.134 layout hints: node `A` moved 1.5 em right and 0.5 em up from where the layout puts it (em of the node labels); written by dragging the box in the Sandbox (Design mode) |
+| `reveal=steps|none` | ≥ 1.134 a sequence diagram one message at a time in the HTML output, or whole (over `diagrams.stepReveal`) |
 | `listing` | stays a code listing |
 
 No caption: unnumbered, `placement: here`, set where it is written. A
 diagram can also be a stored resource: `{ kind: 'diagram', diagram: {
-format: 'mermaid', source, theme? } }` placed with `::resource`.
+format: 'mermaid', source, theme?, nudge?, reveal? } }` placed with
+`::resource` (`nudge` there is `{ A: { x: 1.5, y: -0.5 } }`).
+
+Links (≥ 1.134): a node's `click A "https://…" "tooltip"` (also `click A
+href "…" "…" _blank`, DOT `URL`/`href`, D2 `link`) makes the node a link in
+the HTML output, the EPUB (both renditions) and the Folio, the tooltip its
+title; `#id` targets an anchor or resource of the book. Callbacks are not
+run (their tooltip stays); scripts (`javascript:`) are dropped. Print and
+PDF are unchanged. When porting a web manual whose diagrams link to its
+pages, keep the `click` lines: the HTML and EPUB editions keep the links.
+
+Layout hints: only graph diagrams (flowchart, state, class, ER, and DOT/D2
+graphs) take them. A hint survives edits that keep the node's id; one whose
+node is gone is dropped with a `staleHint` warning. Port the source's own
+manual placements only when the computed layout reads clearly worse.
 
 A diagram is never split across columns or pages. With `diagrams.fit:
 'column'` (the default) it is scaled down to its column's width and, from
@@ -115,7 +131,8 @@ in a longer language comes out smaller, so check `textTooSmall`.
 (a line was left out), `typeUnsupported`, `styleIgnored`, `unknownClass`,
 `unknownTheme`, `chartDataMissing`, `scaled` (under `diagrams.minScale`,
 0.75 — use `size=page`, split it, or turn `LR` into `TD`), `hairline` and
-`textTooSmall` (under `diagrams.print`). A port ends with none of them.
+`textTooSmall` (under `diagrams.print`), `staleHint` (≥ 1.134, a `nudge`
+naming a node the diagram lost). A port ends with none of them.
 
 Books stored with config rules ≤ 23 whose text holds a `mermaid` fence are
 opened with `diagrams.enabled: false` (listings, as before); set it `true`

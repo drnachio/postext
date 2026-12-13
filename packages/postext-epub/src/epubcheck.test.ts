@@ -11,7 +11,7 @@ import path from 'node:path';
 import { renderToEpub } from './index.js';
 import type { RenderToEpubOptions } from './types.js';
 import { page8Book, page8Bytes } from './__tests__/page8.js';
-import { AMIRI, LORA, MP4, PNG, RING_SVG, arabicSampleBook, boxIconsSampleBook, booktabsSampleBook, wrapSampleBook, comicSampleBook, composedSpreadSampleBook, exerciseSampleBook, glossarySampleBook, sampleBook, stripCaptionSampleBook, stripSpreadSampleBook, videoSampleBook, japaneseSampleBook } from './__tests__/sampleBook.js';
+import { AMIRI, LORA, MP4, PNG, RING_SVG, arabicSampleBook, boxIconsSampleBook, booktabsSampleBook, diagramSampleBook, wrapSampleBook, comicSampleBook, composedSpreadSampleBook, exerciseSampleBook, glossarySampleBook, sampleBook, stripCaptionSampleBook, stripSpreadSampleBook, videoSampleBook, japaneseSampleBook } from './__tests__/sampleBook.js';
 
 const available = process.env.EPUBCHECK === '1' && spawnSync('epubcheck', ['--version'], { encoding: 'utf8' }).status === 0;
 
@@ -126,6 +126,9 @@ const samples: { name: string; options: RenderToEpubOptions; book?: () => Return
   // A glossary (#1988): <abbr>, <dfn>, the list as a definition list.
   { name: 'glossary-fixed', options: base('fixed'), book: glossarySampleBook },
   { name: 'glossary-reflowable', options: base('reflowable'), book: glossarySampleBook },
+  // A diagram's linked nodes (#1971), to the web and into the book.
+  { name: 'diagram-links-fixed', options: base('fixed'), book: diagramSampleBook },
+  { name: 'diagram-links-reflowable', options: base('reflowable'), book: diagramSampleBook },
 ];
 
 describe.skipIf(!available)('EPUBCheck', () => {

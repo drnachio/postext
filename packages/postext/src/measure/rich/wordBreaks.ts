@@ -5,7 +5,7 @@ import { getHyphenationRulesKey, withHyphenationLanguage } from '../../hyphenati
 import { measureTextWidth, getMeasureLanguage } from '../canvas.js';
 import { cjkJoinBreaks, hasCJK } from '../cjk/cjk.js';
 import type { CjkWordBreaks } from '../cjk/cjkCompose.js';
-import { graphemeCount } from '../graphemes.js';
+import { graphemeCount, cutsBetweenGraphemes } from '../graphemes.js';
 import { measuringVertically } from '../vertical.js';
 import { NO_BREAK_SPACES } from '../spaces.js';
 import { isDash, breaksAfterDash, breaksAfterHardHyphen, slashBreakIndices, getSlashBreaks } from '../breakRules.js';
@@ -339,6 +339,9 @@ export function emergencySplit(
         if (text[idx] === '-') continue;
         // Never between the letters of a word of a joining script.
         if (joining && insideJoiningWord(text, idx)) continue;
+        // Never inside a grapheme: a letter and its marks, an Indic
+        // conjunct (#2014).
+        if (!cutsBetweenGraphemes(text, idx)) continue;
         if (kinsoku && !cjkJoinBreaks(text.slice(0, idx), text.slice(idx))) continue;
         if (fits(idx)) { at = idx; break; }
       }

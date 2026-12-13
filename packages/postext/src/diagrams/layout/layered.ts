@@ -52,6 +52,9 @@ export interface LayoutOptions {
   nodeSep: number;
   rankSep: number;
   clusterPad: number;
+  /** Nodes moved by hand from where the layout puts them (#1972), in the
+   *  final drawing's px: edges and groups follow them. */
+  nudge?: ReadonlyMap<string, Pt>;
 }
 
 export interface Box {
@@ -284,6 +287,17 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     ys.push(y);
   }
   for (const it of items) it.y = ys[it.rank]!;
+  // Layout hints (#1972): a node moved by hand, turned into the internal
+  // frame (ranks down), before the group boxes and the edges are made.
+  if (opt.nudge) {
+    for (const [id, d] of opt.nudge) {
+      const it = byNode.get(id);
+      if (!it) continue;
+      const k = internalOf(d, opt.direction);
+      it.x += k.x;
+      it.y += k.y;
+    }
+  }
 
   // ---- group boxes, internal.
   const boxes = new Map<string, Box>();
@@ -301,8 +315,14 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     const c = titleOf(g);
     const minW = (sideways ? c.titleH : c.titleW) + 2 * pad;
     if (x1 - x0 < minW) x1 = x0 + minW;
-    const y0 = ys[a]! - along[a]! / 2 - depthStart.get(g)!;
-    const y1 = ys[b]! + along[b]! / 2 + depthEnd.get(g)!;
+    let y0 = ys[a]! - along[a]! / 2 - depthStart.get(g)!;
+    let y1 = ys[b]! + along[b]! / 2 + depthEnd.get(g)!;
+    // A member moved by hand along the ranks keeps inside its group.
+    if (opt.nudge) for (const it of members) {
+      if (!it.node || !opt.nudge.has(it.node)) continue;
+      y0 = Math.min(y0, it.y - it.along / 2 - depthStart.get(g)!);
+      y1 = Math.max(y1, it.y + it.along / 2 + depthEnd.get(g)!);
+    }
     boxes.set(g, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
   }
 
@@ -352,6 +372,17 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     });
   }
   return result;
+}
+
+/** A move in the final drawing as a move in internal coordinates (the
+ *  inverse of the turn the points take). */
+function internalOf(d: Pt, direction: GraphDirection): Pt {
+  switch (direction) {
+    case 'TB': return d;
+    case 'BT': return { x: d.x, y: -d.y };
+    case 'LR': return { x: d.y, y: d.x };
+    case 'RL': return { x: d.y, y: -d.x };
+  }
 }
 
 /** A unit direction in internal coordinates, turned like the points. */

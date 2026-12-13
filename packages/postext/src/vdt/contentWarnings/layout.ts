@@ -86,9 +86,11 @@ export type LayoutWarning =
    *  `unknownClass` (a class no `diagrams.classes` entry styles, `name`),
    *  `unknownTheme` (`name`), `chartDataMissing` (a chart with no values),
    *  `scaled` (set at `scale` of its size, under `diagrams.minScale`),
-   *  `hairline` (a stroke under `diagrams.print.minStrokeWidth`, `sizePt`)
-   *  and `textTooSmall` (words under `diagrams.print.minTextSize`,
-   *  `sizePt`). Found by the layout. */
+   *  `hairline` (a stroke under `diagrams.print.minStrokeWidth`, `sizePt`),
+   *  `textTooSmall` (words under `diagrams.print.minTextSize`,
+   *  `sizePt`) and `staleHint` (#1972: a layout hint, `nudge`, names the
+   *  node `name` the diagram no longer has; it is dropped). Found by the
+   *  layout. */
   | { kind: 'diagram'; resourceId: string; problem: DiagramProblem; name?: string; line?: number; text?: string; scale?: number; sizePt?: number;
       /** The language the diagram is written in, when not Mermaid (#1969). */
       format?: 'dot' | 'd2' | 'plantuml' }
@@ -234,4 +236,4 @@ export type LayoutWarning =
   | { kind: 'glyphFallbackAt'; family: string; weight: number; style: 'normal' | 'italic'; characters: string[]; supplier?: string; blockId: string };
 
 /** What a `diagram` warning reports (#1958). */
-export type DiagramProblem = 'syntaxError' | 'typeUnsupported' | 'styleIgnored' | 'unknownClass' | 'unknownTheme' | 'chartDataMissing' | 'scaled' | 'hairline' | 'textTooSmall';
+export type DiagramProblem = 'syntaxError' | 'typeUnsupported' | 'styleIgnored' | 'unknownClass' | 'unknownTheme' | 'chartDataMissing' | 'scaled' | 'hairline' | 'textTooSmall' | 'staleHint';

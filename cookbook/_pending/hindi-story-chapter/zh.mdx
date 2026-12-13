@@ -1,0 +1,79 @@
+---
+title: "用天城文排一篇印地语小说"
+summary: "普列姆昌德的《大户人家的女儿》，140 × 216 mm 页面：HarfBuzz 生成连字，印地语只在音节之间断词，PDF 复制出来仍是印地语。"
+plain: "普列姆昌德的一篇印地语短篇小说，排成一本小平装书：字母按印地语的写法连在一起，长词只在音节之间断开，PDF 里的文字可以复制和搜索。"
+description: "用 Postext 排普列姆昌德的印地语小说：locale 'hi'、Noto Serif Devanagari，版面与 PDF 都由 HarfBuzz 成形，按音节断词。"
+question: "怎样用天城文排印地语书，让连字正确成形，词只在音节之间断开？"
+aliases: ["印地语", "हिंदी", "天城文", "देवनागरी", "普列姆昌德", "प्रेमचंद", "Bade Ghar ki Beti", "连字", "shirorekha", "HarfBuzz", "ActualText", "locale hi", "印度系文字"]
+---
+
+## 成品一览
+
+普列姆昌德短篇小说《大户人家的女儿》（*Bade Ghar ki Beti*）的第 (२) 至 (४) 节，排在 140 × 216 mm 的 demy 八开页面上：Noto Serif Devanagari，11 pt 字号、18 pt 行距，每页 27 行，行长 102 mm，每行约十二个词。每个辅音连字、半形和元音符号都按浏览器的画法绘制，画布上和 PDF 里一样；长词需要断开时，只在两个音节之间断，绝不在音节内部断。从 PDF 复制一行，得到的就是原样输入的印地语。前面是一页深红色的书名页，以及一则用版本语言写的文本说明；各节保留原版的编号。
+
+## 做法
+
+### 1 · 指定语言
+
+代码就是上面的[简短回答](#简短回答)。自 postext 1.134 起，印度系文字的文档由 HarfBuzz 成形，也就是 Chrome 使用的字形成形引擎：版面按成形后的样子度量每个词，PDF 绘制这些字形，每个词都放在一个 `/ActualText` 段里。`locale: 'hi'` 选用 hyph-utf8 的印地语断词规则（Santhosh Thottingal 编写，MIT 许可），以及印地语的内置文字（*चित्र*、*तालिका*）。1.134 之前，天城文的 PDF 无法生成。参见[断词与语言](/zh/docs/configuration-language)。
+
+### 2 · 加载每款字体的 devanagari 文件
+
+<Excerpt region="fonts" />
+
+Fontsource 把 Noto Serif Devanagari 的每个字重分成三个文件：`latin`、`latin-ext` 和 `devanagari`。工具包的字体模块加载 `latin`，文本需要时再加载 `latin-ext`；字母、达恩达（।）和各种符号都在第三个文件里，由解析器为屏幕加上，由提供器为 PDF 加上。页面用到的每个字重都要列出：书名用的 600 也不例外。
+
+### 3 · 采用 demy 八开页面
+
+<Excerpt region="page" />
+
+11 pt 的字配 18 pt 行距：头线上方和字母下方的元音符号需要空间，行与行才不会相碰。102 mm 的行里空格不多，所以断词规则不时断开一个词，让空格保持均匀。
+
+### 4 · 排页眉
+
+<Excerpt region="heads" />
+
+左页页眉是作者，右页页眉是书名，用 Noto Sans Devanagari，不加字距，也不转大写：加字距会切断把一个词的字母连起来的头线（shirorekha）。`pages: 'body'` 让开篇页空出页眉，页码放到页脚。
+
+### 5 · 小说开篇并为各节编号
+
+<Excerpt region="opener" />
+
+`# बड़े घर की बेटी {style="story"}` 在右页开篇，作者名在书名上方。原版各节编号为 (२)、(३)、(४)，第一节没有编号；`## (२) {style="section"}` 把编号居中放在单独的一行。
+
+### 6 · 印书名页和说明
+
+<Excerpt region="front" />
+
+说明用版本的语言写：容器上的 `lang=en` 让它在印地语书里按英语规则断词，说明里的印地语名字也用同一款字体排出。
+
+## 变化
+
+### 不断词排版
+
+如果你的出版规范不断词，就关掉断词规则，并给空格更多余地：
+
+```diff
+-  minWordSpacing: 0.8, maxWordSpacing: 1.6,
++  minWordSpacing: 0.8, maxWordSpacing: 2,
++  hyphenation: { enabled: false }, // lines break at spaces only
+```
+
+### 排一本马拉地语或孟加拉语的书
+
+马拉地语也用天城文书写：把 locale 改成 `'mr'`，字体不变。马拉地语、阿萨姆语和奥里亚语可以断词，但内置文字是英语，所以图和表的名称要自己写。孟加拉语需要自己的字体：
+
+```diff
+-const LOCALE = 'hi';
++const LOCALE = 'bn'; // Bengali patterns and strings
+-const [SERIF, SANS] = ['Noto Serif Devanagari', 'Noto Sans Devanagari'];
++const [SERIF, SANS] = ['Noto Serif Bengali', 'Noto Sans Bengali'];
+```
+
+Fontsource 把那个文件叫做 `bengali`，有自己的码位范围：相应修改 `fonts` 区域里的 `DEVANAGARI` 和文件名。
+
+## 常见问题
+
+- 没有 `devanagari` 文件，字体里就没有天城文字母：屏幕上会用系统字体排它们，PDF 里也没有它们的字形。页面用到的每个字重都要加载这个文件。
+- 天城文页眉不要加字距，也不要转大写：`letterSpacing` 会在头线上开出缺口，`textTransform` 则毫无作用，因为这种文字没有大写。
+- Noto Serif Devanagari 没有斜体。书名用引号标出，就像说明里那样：斜体在屏幕上只是正体的倾斜副本，到了 PDF 里又是正体。

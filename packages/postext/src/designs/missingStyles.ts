@@ -33,7 +33,9 @@ function unknownStyles(chapters: readonly string[], config: PostextConfig, resou
     for (const w of collectContentWarnings(markdown, config, resources)) {
       const kind = KINDS[w.kind];
       if (!kind) continue;
-      const rec = w as { style?: string; type?: string };
+      const rec = w as { style?: string; type?: string; attribute?: string };
+      // `:::callout{style=…}` (#2020) is a misspelt attribute, no missing style.
+      if (rec.attribute !== undefined) continue;
       const id = rec.style ?? rec.type;
       if (typeof id === 'string' && id.length > 0) out.set(`${kind}:${id}`, { kind, id });
     }

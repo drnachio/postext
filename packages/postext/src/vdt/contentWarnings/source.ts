@@ -94,8 +94,10 @@ export type SourceWarning =
   | { kind: 'partStyleMidChapter'; style: string; source?: 'section' }
   /** `:::callout{type}` names none of the configured callout styles: the box
    *  takes the first one. Not raised while `calloutStyles` is unset or
-   *  empty (every type is then the built-in plain box). */
-  | { kind: 'unknownCalloutType'; type: string }
+   *  empty (every type is then the built-in plain box). `attribute:
+   *  'style'` (#2020): the fence names a style with `style="…"`, which a box
+   *  does not read (it reads `type`), and `type` is that value. */
+  | { kind: 'unknownCalloutType'; type: string; attribute?: 'style' }
   /** `:::exercise{type}` names no kind of exercise (#1225): the exercise
    *  takes the kind its content tells. */
   | { kind: 'exerciseUnknownType'; type: string }

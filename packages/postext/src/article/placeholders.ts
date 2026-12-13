@@ -57,6 +57,16 @@ export function pagesText(a: ArticleMetadata): string {
   return a.elocation ?? '';
 }
 
+/** The number the first page takes (#2021): the article's first page
+ *  (`article.fpage`, a whole number) while `pageNumbering.startAt` is 1 and
+ *  `fromArticle` is not `false`, else `startAt`. */
+export function firstPageNumber(numbering: { startAt: number; fromArticle?: boolean }, metadata: Readonly<Record<string, unknown>> | undefined): number {
+  if (numbering.startAt !== 1 || numbering.fromArticle === false || !metadata?.article) return numbering.startAt;
+  const fpage = articleOf(metadata)?.fpage?.trim();
+  const n = fpage && /^\d+$/.test(fpage) ? Number(fpage) : NaN;
+  return Number.isSafeInteger(n) && n >= 1 ? n : numbering.startAt;
+}
+
 /** The corresponding authors, each as name and e-mail address. */
 export function correspondenceText(a: ArticleMetadata): string {
   return a.authors.filter((x) => x.corresponding)
@@ -87,6 +97,45 @@ function valueOf(name: ArticlePlaceholderName, a: ArticleMetadata, locale: strin
     case 'keywords': return metadataText(a.keywords, locale) ?? '';
     case 'articleType': return a.type;
   }
+}
+
+/** The translated fields of an article a placeholder prints (#2021):
+ *  `{translatedTitle.pt}`, `{translatedAbstract.pt}` and
+ *  `{translatedKeywords.pt}` read `article.translations.pt`. */
+const TRANSLATION_PLACEHOLDERS = { translatedTitle: 'title', translatedAbstract: 'abstract', translatedKeywords: 'keywords' } as const;
+export type ArticleTranslationField = (typeof TRANSLATION_PLACEHOLDERS)[keyof typeof TRANSLATION_PLACEHOLDERS];
+
+/** The prefixes of the translation placeholders, for a picker. */
+export const ARTICLE_TRANSLATION_PLACEHOLDERS = Object.keys(TRANSLATION_PLACEHOLDERS) as (keyof typeof TRANSLATION_PLACEHOLDERS)[];
+
+/** The field and language a translation placeholder names
+ *  (`translatedTitle.pt` → title in `pt`); `undefined` for any other name. */
+export function articleTranslationPlaceholder(name: string): { field: ArticleTranslationField; lang: string } | undefined {
+  const dot = name.indexOf('.');
+  if (dot < 0) return undefined;
+  const field = (TRANSLATION_PLACEHOLDERS as Record<string, ArticleTranslationField | undefined>)[name.slice(0, dot)];
+  const lang = name.slice(dot + 1);
+  return field && lang ? { field, lang } : undefined;
+}
+
+/** What a translation placeholder prints: the field of
+ *  `article.translations[lang]` (a language tag matched without regard to
+ *  case, `pt` reading `pt-BR` when it is the only Portuguese one), its
+ *  keywords joined as `{keywords}` joins the article's; `''` when the
+ *  article gives no such translation. */
+export function articleTranslationText(name: string, metadata: Readonly<Record<string, unknown>> | undefined, locale?: string): string {
+  const ph = articleTranslationPlaceholder(name);
+  if (!ph || !metadata) return '';
+  const a = articleOf(metadata);
+  if (!a) return '';
+  const want = ph.lang.toLowerCase();
+  const langs = Object.keys(a.translations);
+  const key = langs.find((l) => l.toLowerCase() === want)
+    ?? (() => { const near = langs.filter((l) => l.toLowerCase().split('-')[0] === want.split('-')[0]); return near.length === 1 ? near[0] : undefined; })();
+  const t = key !== undefined ? a.translations[key] : undefined;
+  if (!t) return '';
+  if (ph.field === 'keywords') return t.keywords?.length ? metadataText(t.keywords, locale) ?? '' : '';
+  return t[ph.field] ?? '';
 }
 
 /** What an article placeholder prints for a document's metadata: `''`

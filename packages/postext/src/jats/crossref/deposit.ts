@@ -102,35 +102,75 @@ function citation(item: CslItem, i: number): string {
   return el('citation', { key: `ref${i + 1}` }, inner || textEl('unstructured_citation', s(item.title) ?? item.id));
 }
 
-/** The deposit XML of the article. */
-export function crossrefDeposit(article: ArticleMetadata, o: CrossrefDepositOptions): string {
-  const j = article.journal;
+/** One article of an issue's deposit (#2021): its metadata and what
+ *  differs from article to article. */
+export interface CrossrefDepositArticle {
+  article: ArticleMetadata;
+  /** The landing page the DOI resolves to. */
+  resourceUrl: string;
+  /** The works the article cites. */
+  references?: readonly CslItem[];
+  /** The abstract as plain paragraphs; default `article.abstract`. */
+  abstract?: string[];
+}
+
+/** The options of an issue's deposit: what all its articles share. */
+export type CrossrefIssueDepositOptions = Omit<CrossrefDepositOptions, 'resourceUrl' | 'references' | 'abstract'>;
+
+/** The `journal_article` of one article. */
+function journalArticle(item: CrossrefDepositArticle, timestamp: string): string {
+  const { article } = item;
   if (!article.doi) throw new Error('The article has no DOI to deposit (article.doi)');
-  if (!j) throw new Error('The article names no journal (article.journal)');
-  const timestamp = stamp(o.timestamp);
   const lang = article.lang?.split('-')[0];
+  const published = article.dates.published ?? article.dates.epub;
+  const paras = item.abstract ?? (article.abstract ? [article.abstract] : []);
+  const abstract = paras.length ? el('jats:abstract', undefined, paras.map((p) => el('jats:p', undefined, esc(p))).join('')) : '';
+  const pages = article.fpage ? el('pages', undefined, textEl('first_page', article.fpage) + textEl('last_page', article.lpage)) : '';
+  const publisherItem = !article.fpage && article.elocation ? el('publisher_item', undefined, el('item_number', { item_number_type: 'article_number' }, esc(article.elocation))) : '';
+  const titles = el('titles', undefined, textEl('title', article.title) + textEl('subtitle', article.subtitle));
+  const refs = item.references?.length ? el('citation_list', undefined, item.references.map(citation).join('')) : '';
+  return el('journal_article', { publication_type: 'full_text', language: lang },
+    titles + contributors(article) + abstract + (pubDate(published, 'online') || el('publication_date', { media_type: 'online' }, el('year', undefined, timestamp.slice(0, 4))))
+    + pubDate(article.dates.accepted, 'online', 'acceptance_date').replace(' media_type="online"', '')
+    + pages + publisherItem + funding(article) + licence(article)
+    + el('doi_data', undefined, textEl('doi', article.doi) + textEl('resource', item.resourceUrl)) + refs);
+}
+
+/** The deposit XML of an article, or of an issue (#2021): an array of
+ *  articles of one journal issue, written as one `journal_issue` with a
+ *  `journal_article` each, in the order given. The journal and the issue
+ *  are the first article's; an article that names another journal title,
+ *  volume or issue is an error. */
+export function crossrefDeposit(article: ArticleMetadata, o: CrossrefDepositOptions): string;
+export function crossrefDeposit(articles: readonly CrossrefDepositArticle[], o: CrossrefIssueDepositOptions): string;
+export function crossrefDeposit(input: ArticleMetadata | readonly CrossrefDepositArticle[], o: CrossrefDepositOptions | CrossrefIssueDepositOptions): string {
+  const items: readonly CrossrefDepositArticle[] = Array.isArray(input)
+    ? input
+    : [{ article: input as ArticleMetadata, resourceUrl: (o as CrossrefDepositOptions).resourceUrl, references: (o as CrossrefDepositOptions).references, abstract: (o as CrossrefDepositOptions).abstract }];
+  const first = items[0]?.article;
+  if (!first) throw new Error('The deposit holds no article');
+  const j = first.journal;
+  if (!first.doi) throw new Error('The article has no DOI to deposit (article.doi)');
+  if (!j) throw new Error('The article names no journal (article.journal)');
+  for (const { article: other } of items.slice(1)) {
+    const where = other.doi ?? other.title ?? 'an article';
+    if (other.journal && other.journal.title !== j.title) throw new Error(`${where} names another journal (${other.journal.title}) than the issue's (${j.title})`);
+    if ((other.volume ?? '') !== (first.volume ?? '') || (other.issue ?? '') !== (first.issue ?? '')) throw new Error(`${where} is in another volume or issue than the first article`);
+  }
+  const timestamp = stamp(o.timestamp);
+  const lang = first.lang?.split('-')[0];
   const head = el('head', undefined,
-    el('doi_batch_id', undefined, esc(o.batchId ?? `${article.doi.replace(/[^\w.-]+/g, '-')}-${timestamp}`))
+    el('doi_batch_id', undefined, esc(o.batchId ?? `${first.doi.replace(/[^\w.-]+/g, '-')}-${timestamp}`))
     + el('timestamp', undefined, timestamp)
     + el('depositor', undefined, textEl('depositor_name', o.depositor.name) + textEl('email_address', o.depositor.email))
     + textEl('registrant', o.registrant));
   const issns = (j.issn?.print ? el('issn', { media_type: 'print' }, esc(j.issn.print)) : '') + (j.issn?.electronic ? el('issn', { media_type: 'electronic' }, esc(j.issn.electronic)) : '');
   const journalMeta = el('journal_metadata', { language: lang }, textEl('full_title', j.title) + textEl('abbrev_title', j.abbrev) + issns);
-  const published = article.dates.published ?? article.dates.epub;
-  const issue = article.volume || article.issue
-    ? el('journal_issue', undefined, pubDate(published, 'online') + (article.volume ? el('journal_volume', undefined, textEl('volume', article.volume)) : '') + textEl('issue', article.issue))
+  // The issue's date: the earliest an article of it was published.
+  const dates = items.map(({ article: x }) => x.dates.published ?? x.dates.epub).filter((d): d is string => !!d).sort();
+  const issue = first.volume || first.issue
+    ? el('journal_issue', undefined, pubDate(dates[0], 'online') + (first.volume ? el('journal_volume', undefined, textEl('volume', first.volume)) : '') + textEl('issue', first.issue))
     : '';
-  const paras = o.abstract ?? (article.abstract ? [article.abstract] : []);
-  const abstract = paras.length ? el('jats:abstract', undefined, paras.map((p) => el('jats:p', undefined, esc(p))).join('')) : '';
-  const pages = article.fpage ? el('pages', undefined, textEl('first_page', article.fpage) + textEl('last_page', article.lpage)) : '';
-  const item = !article.fpage && article.elocation ? el('publisher_item', undefined, el('item_number', { item_number_type: 'article_number' }, esc(article.elocation))) : '';
-  const titles = el('titles', undefined, textEl('title', article.title) + textEl('subtitle', article.subtitle));
-  const refs = o.references?.length ? el('citation_list', undefined, o.references.map(citation).join('')) : '';
-  const art = el('journal_article', { publication_type: 'full_text', language: lang },
-    titles + contributors(article) + abstract + (pubDate(published, 'online') || el('publication_date', { media_type: 'online' }, el('year', undefined, timestamp.slice(0, 4))))
-    + pubDate(article.dates.accepted, 'online', 'acceptance_date').replace(' media_type="online"', '')
-    + pages + item + funding(article) + licence(article)
-    + el('doi_data', undefined, textEl('doi', article.doi) + textEl('resource', o.resourceUrl)) + refs);
-  const body = el('body', undefined, el('journal', undefined, journalMeta + issue + art));
+  const body = el('body', undefined, el('journal', undefined, journalMeta + issue + items.map((item) => journalArticle(item, timestamp)).join('')));
   return `<?xml version="1.0" encoding="UTF-8"?>\n${el('doi_batch', NS, head + body)}\n`;
 }

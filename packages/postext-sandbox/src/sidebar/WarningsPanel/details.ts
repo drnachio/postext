@@ -184,7 +184,7 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
       if (payload.source === 'section') return `${payload.style ? `::section{style="${payload.style}"}` : '::section'} — ${labels.warningsSectionLineDetail}`;
       return `:::part{style="${payload.style}"} — ${labels.warningsPartStyleMidChapterDetail}`;
     case 'unknownCalloutType':
-      return `:::callout{type="${payload.type}"} — ${labels.warningsUnknownCalloutTypeDetail}`;
+      return `:::callout{${payload.attribute ?? 'type'}="${payload.type}"} — ${labels.warningsUnknownCalloutTypeDetail}`;
     case 'exerciseUnknownType':
       return `:::exercise{type="${payload.type}"} — ${labels.warningsExerciseUnknownTypeDetail}`;
     case 'exerciseUnknownStyle':

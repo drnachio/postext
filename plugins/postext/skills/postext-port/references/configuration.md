@@ -212,7 +212,7 @@ page
 │               The grid is only defined here. Whether a block OPENS on a grid line is its style's
 │               snapTopToGrid (≥ 1.75, all default false): headings / levels[] / headingStyles[], bodyText
 │               (body paragraphs + blockquotes), paragraphStyles[], calloutStyles[], math, resourceTypes[], lists
-├─ pageNumbering { format='decimal'|'lower-roman'|'upper-roman'|'lower-alpha'|'upper-alpha'|<East Asian style, §10>, startAt=1 }
+├─ pageNumbering { format='decimal'|'lower-roman'|'upper-roman'|'lower-alpha'|'upper-alpha'|<East Asian style, §10>, startAt=1, fromArticle=true }   (≥ 1.134) fromArticle: while startAt is 1, start at the front matter's `article.fpage` (a whole number); false = startAt only
 └─ binding      'auto'|'left'|'right', default 'auto' (= 'right' when layout.writingMode is 'vertical-rl', the document is right to left, or its comics section reads right to left: a manga, a ja/zh-Hant edition, postext > 1.20.2)   postext ≥ 1.9
 ```
 Gotchas
@@ -352,13 +352,14 @@ bodyText
 ├─ hangingIndent     boolean         false           indent all lines but the first
 ├─ plusUnderline     boolean         false           (≥ 1.72) `++…++` underlines, as `:underline[…]` does; when on, EVERY pair does (`i++ … ++j` too), `\+\+` is a literal pair, code never underlines. Off: `++` is text
 ├─ indentAfterHeading boolean        true            false = first paragraph after a heading unindented (classic book style)
+├─ indentFirstInBox  boolean         =indentAfterHeading   (≥ 1.134) false = first paragraph of a `:::callout` box unindented, whatever precedes the box; true = indented unless a heading comes right before the box (1.133). A box names its style with `type=`, never `style=` (warns)
 ├─ sectionBreak      { design='space', lines=1, ornament='* * *' }   (≥ 1.119) what a thematic break (`---`, `***`, `___` on its own line) sets under markdown.compat 'gfm': 'space' = `lines` blank lines (1–10); 'ornament' = the `ornament` text on a centred line (no indent, no hyphenation; a rule is an ornament such as '———')
 ├─ blockquote        { color=#666666, italic=true (false in an Arabic-script document, ≥ 1.15), indent=0, firstLineIndent=<body's> }   how `> …` quotes are set (colour palette-linkable; indent = every line, first line counted from it)
 ├─ verse             { layout='auto', indentStep=0.5em, turnover='hang', hang=2em, turnoverMark='[', stanzaSpace=1, keepStanzas=0, tighten=true }   (≥ 1.23) defaults of `:::verse` poems set line by line; the fence's attributes of the same name win. layout 'bayt' = 1.22's centred single hemistichs for poems with no `||` (stored configs < 9 get it); stanzaSpace in lines of the poem's leading; tighten (≥ 1.24) = a line a little wider than the measure shrinks its word spaces down to minWordSpacing and stays on one line, only a line still too wide turns over (false = 1.23: every overlong line turns over; stored configs < 10 with a line-by-line poem get false)
 ├─ tabStops          TabStop[]       unset           (≥ 1.23, §4a) tab stops of every paragraph, list item and quotation; a paragraph style or a callout body that sets its own replaces them
 ├─ tabInterval       Dimension       unset           (≥ 1.23, §4a) default stops every interval past the last stop, from the start of the measure; unset = a tab past the last stop is a word space
 └─ hyphenation       { enabled=true, locale=<config.locale ?? 'en-us'>, ragged=false, zone=3em, compounds=true, exceptions=none, exceptionsByLanguage=none, capitalized=true }
-                      locale: any BCP 47 tag; patterns for 'en-us'|'en-gb'|'es'|'fr'|'de'|'it'|'pt'|'ca'|'nl'|'el'|'grc', 12 Cyrillic (§19d2), 20 Latin (§19d1)
+                      locale: any BCP 47 tag; patterns for 'en-us'|'en-gb'|'es'|'fr'|'de'|'it'|'pt'|'ca'|'nl'|'el'|'grc', 12 Cyrillic (§19d2), 20 Latin (§19d1), 11 Indic (§19d3, ≥ 1.134)
                       (region ignored but en-GB; other languages → en-us + hyphenationFallback content warning, ≥ 1.127; console before)
                       ragged: also hyphenate ragged text, only where the word does not fit and sending it down would leave a gap wider than zone (em = text size); line by line ≤ 2 hyphenated lines in a row, with optimalRagged two in a row are only discouraged
                       compounds: false = the dictionary leaves a word with a hyphen between two letters whole; it breaks only after that hyphen (TeX; after- | dinner, never af- | ter-dinner)
@@ -1876,6 +1877,7 @@ diagrams
 ├─ align = 'center'           'left'|'center'|'right'
 ├─ sourceStyles = 'classes'   'classes'|'ignore'|'honour' — colours written in the Mermaid source
 ├─ print { minStrokeWidth = 0.25pt, minTextSize = 6pt }   below: `hairline` / `textTooSmall`
+├─ stepReveal = false         ≥ 1.134 sequence diagrams one message at a time in the HTML output (buttons); fence reveal=steps|none decides per diagram; print/PDF/EPUB whole
 ├─ font { family ('body'|'mono'|family), size, labelSize, titleSize, weight, titleWeight }
 ├─ node { fill|'none', stroke, strokeWidth, radius, paddingX, paddingY, maxWidth, textColor, shadow, dash }
 ├─ edge { color, width, routing 'orthogonal'|'spline'|'straight', cornerRadius, arrowHead 'filled'|'open'|'line', capSize, labelBackground, textColor }
@@ -2381,6 +2383,17 @@ typography.quotes        'auto'   only when asked (§19a5); the composition conv
 Built-in strings in every one of them (Rysunek/Tabela, Obrázek/Tabulka, Figur/Tabell, Şekil/Tablo…; hu, et, lv, eu
 put the number first in references: 3. fejezet). Do not type no-break spaces after one-letter words in a Polish or
 Czech source: `wordTies` does it, and the source's own may go.
+
+## 19d3. Indic scripts (postext ≥ 1.134)
+
+Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam are shaped with HarfBuzz in the
+measure and in the PDF (conjuncts, reph, the pre-base i sign, marks); the PDF paints the glyph run with one `/ActualText`
+span per word, so copy and search give the text. Up to 1.133 such a PDF failed to build (fontkit's Indic shaper).
+Name a face for the script (Noto Serif/Sans Devanagari, Noto Sans Bengali/Tamil/…; the CLI downloads Google Fonts by
+name) and set `locale`. Patterns (hyph-utf8, Santhosh Thottingal, MIT): `hi` `mr` `bn` `as` `pa` `gu` `or` `ta` `te`
+`kn` `ml`, 2/2 letters, matched only in their own script (`pa-Arab`, `hi-Latn` get none). Breaks and emergency
+divisions never fall inside a syllable (`cutsBetweenGraphemes`). Built-in strings in hi bn pa gu ta te kn ml
+(चित्र/तालिका…); mr, as, or use English ones. The Sandbox picker groups them under *Indic scripts*.
 
 ## 19d2. Cyrillic books (postext ≥ 1.100)
 

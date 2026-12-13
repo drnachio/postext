@@ -2,7 +2,7 @@
 // shapes, chained edges, `&` fans, subgraphs, classes, styles and clicks,
 // read into the graph model.
 import type { EdgeEnd, EdgeLine, GraphDirection, GraphEdge, GraphGroup, GraphModel, GraphNode, NodeShape, SourceClassDefs, SourceStyle } from '../model.js';
-import { labelText, readClassDef, readStyleList, splitStatements, unquote, type SourceLine } from './common.js';
+import { labelText, readClassDef, readStyleList, safeDiagramLink, splitStatements, unquote, type SourceLine } from './common.js';
 
 export function readDirection(s: string | undefined): GraphDirection | undefined {
   const d = (s ?? '').trim().toUpperCase();
@@ -291,10 +291,7 @@ export function parseFlowchart(lines: SourceLine[], headerRest: string): Flowcha
     }
     if ((m = /^click\s+(\S+)\s+(.*)$/.exec(text))) {
       const n = touch({ id: m[1]!, classes: [] });
-      const args = m[2]!.replace(/^href\s+/, '');
-      const strings = [...args.matchAll(/"([^"]*)"/g)].map((x) => x[1]!);
-      if (strings[0] !== undefined) n.link = strings[0];
-      if (strings[1] !== undefined) n.tooltip = strings[1];
+      readClick(n, m[2]!);
       return;
     }
     // A chain: fan (edge fan)*.
@@ -352,4 +349,24 @@ export function memberOf(groups: readonly GraphGroup[], inner: string | undefine
     g = groups.find((x) => x.id === g)?.parent;
   }
   return false;
+}
+
+/** What a `click` line gives its node (#1971): `click A "url" "tip"`,
+ *  `click A href "url" "tip" _blank`; a callback (`click A fn "tip"`,
+ *  `click A call fn()`) gives its tooltip alone, as Postext runs no script. */
+function readClick(n: GraphNode, args: string): void {
+  const rest = args.trim();
+  const strings = [...rest.matchAll(/"([^"]*)"/g)].map((x) => x[1]!);
+  const target = /\b(_blank|_self|_parent|_top)\s*$/.exec(rest)?.[1];
+  if (/^(?:href\s+)?"/.test(rest)) {
+    const url = strings[0]?.trim();
+    if (url && safeDiagramLink(url)) {
+      n.link = url;
+      if (target) n.linkTarget = target;
+    }
+    if (strings[1] !== undefined) n.tooltip = strings[1];
+    return;
+  }
+  // A callback: its tooltip, if it has one.
+  if (strings[0] !== undefined) n.tooltip = strings[0];
 }

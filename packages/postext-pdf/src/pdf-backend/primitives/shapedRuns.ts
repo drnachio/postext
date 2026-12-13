@@ -5,7 +5,8 @@ import { type PDFFont, PDFHexString, PDFOperator, PDFArray, PDFNumber, PDFOperat
 import { graphemesOf } from 'postext';
 import { type FallbackFace, isDefaultIgnorable, isSpaceCharacter, type TextPiece, fallbackPieces } from '../text/fallbackSpaces.js';
 import { noteMissingGlyphs, wordRuns, inRun } from '../../faceFiles.js';
-import { needsComplexShaping } from '../../complexShaping.js';
+import { needsComplexShaping, hasIndicText, complexShaperReady } from '../../complexShaping.js';
+import { shapingOf, languageOf } from '../text/shapedText/shaping.js';
 import { shapingKey, shapesAsCanvas } from '../../shapingLanguage.js';
 import type { OperatorArg } from './actualText.js';
 import { type ShapingFace, type LaidGlyph, type ShowPart, tjNumber, type TextShow, ENCODE_CACHE_SLOTS } from './textShows.js';
@@ -354,6 +355,14 @@ export function textAdvancePx(font: PDFFont, text: string, sizePx: number, track
   const perLetter = trackingPx !== 0 && shapesAsCanvas();
   for (const word of wordRuns(font, text)) {
     const { font: file, text: part } = word;
+    // Indic text is measured as HarfBuzz paints it (#2014): fontkit would
+    // lay it out glyph by glyph (`indicFontkit.ts`).
+    const indic = hasIndicText(part) && complexShaperReady() ? inRun(word, () => shapingOf(file, part, 'ltr', languageOf(undefined))) : null;
+    if (indic) {
+      advance += (indic.pen[indic.pen.length - 1]! / 1000) * sizePx;
+      glyphs += indic.run.glyphs.length;
+      continue;
+    }
     const run = inRun(word, () => shownRun(file, part));
     if (!run) {
       advance += file.widthOfTextAtSize(part, sizePx);

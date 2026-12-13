@@ -175,6 +175,11 @@ export interface DiagramsConfig extends DiagramStyleLayer {
   /** Print limits: strokes and words smaller than these (after scaling)
    *  are reported (`diagram` warnings `hairline` and `textTooSmall`). */
   print?: { minStrokeWidth?: Dimension; minTextSize?: Dimension };
+  /** Show sequence diagrams one message at a time in the HTML output, with
+   *  buttons to step through (#1971). Default `false`; a fence's
+   *  `reveal=steps` or `reveal=none` decides for one diagram. Print, PDF
+   *  and EPUB show the whole diagram. */
+  stepReveal?: boolean;
 }
 
 /** `diagrams` with its defaults filled in. Style layers stay as written:
@@ -189,6 +194,7 @@ export interface ResolvedDiagramsConfig {
   align: 'left' | 'center' | 'right';
   sourceStyles?: 'classes' | 'ignore' | 'honour';
   print: { minStrokeWidth: Dimension; minTextSize: Dimension };
+  stepReveal: boolean;
   /** The book's own style layer (`font`, `node` … as written). */
   layer: DiagramStyleLayer;
   classes: DiagramClassConfig[];

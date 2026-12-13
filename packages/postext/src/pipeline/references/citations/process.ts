@@ -12,6 +12,7 @@ import { stringsFor, languageOf } from '../../../hyphenation/locale.js';
 import { affixRichText } from '../../../parse/citations.js';
 import { isCjkItem, narrativeName, markerSpans } from './markers.js';
 import { LATIN_BIBLIOGRAPHY_TITLES } from '../../../defaults/text/latinLanguageStrings.js';
+import { INDIC_BIBLIOGRAPHY_TITLES } from '../../../defaults/text/indicLanguageStrings.js';
 
 /** Id of the paragraph style the bibliography is set in. */
 export const BIBLIOGRAPHY_STYLE_ID = '__postext-bibliography';
@@ -33,6 +34,7 @@ const BIBLIOGRAPHY_TITLES: Readonly<Record<string, string>> = {
   ru: 'Литература', uk: 'Література', be: 'Літаратура', bg: 'Литература', sr: 'Литература', mk: 'Литература',
   kk: 'Әдебиет', ky: 'Адабият', tt: 'Әдәбият', ba: 'Әҙәбиәт', tg: 'Адабиёт', mn: 'Ном зүй',
   ...LATIN_BIBLIOGRAPHY_TITLES,
+  ...INDIC_BIBLIOGRAPHY_TITLES,
 };
 
 /** The title a bibliography takes in a document language. */

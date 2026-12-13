@@ -53,6 +53,14 @@ export interface BodyTextConfig {
    *  scientific publications and many book styles ("indent run-in" style).
    *  Default `true` — every paragraph receives the indent. */
   indentAfterHeading?: boolean;
+  /** When `false`, the first paragraph of a box (`:::callout`) is set
+   *  without first-line indent, as after a heading, whatever comes before
+   *  the box (#2020). Default: as {@link indentAfterHeading}, so a book that
+   *  sets its first paragraphs flush sets the head of its boxes flush too.
+   *  `true` indents it unless a heading comes right before the box, as
+   *  postext 1.133 did. A box style's `body.firstLineIndent` is the indent
+   *  its other paragraphs take. Since postext 1.134. */
+  indentFirstInBox?: boolean;
   /** Max word-spacing when justifying, as a multiplier of the normal space width.
    *  Knuth–Plass keeps every line within it that the paragraph allows,
    *  hyphenating or spreading the slack over neighbouring lines first; a

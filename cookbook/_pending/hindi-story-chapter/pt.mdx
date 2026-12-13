@@ -1,0 +1,79 @@
+---
+title: "Um conto híndi composto em devanágari"
+summary: "Bade Ghar ki Beti, de Premchand, em 140 × 216 mm: encontros consonantais formados pelo HarfBuzz, hifenização híndi entre sílabas e um PDF que se copia em híndi."
+plain: "Um conto de Premchand, em híndi, como um livro pequeno de capa mole: as letras unidas como se escreve o híndi, as palavras longas divididas só entre sílabas e um PDF cujo texto se pode copiar e pesquisar."
+description: "Bade Ghar ki Beti, de Premchand, em híndi com o Postext: locale 'hi', Noto Serif Devanagari, formas do HarfBuzz no layout e no PDF, hifenização índica."
+question: "Como componho um livro em híndi, em devanágari, com os encontros consonantais e cortes só entre sílabas?"
+aliases: ["híndi", "हिंदी", "devanágari", "देवनागरी", "Premchand", "प्रेमचंद", "Bade Ghar ki Beti", "encontros consonantais", "shirorekha", "HarfBuzz", "ActualText", "locale hi", "escritas índicas"]
+---
+
+## O que você vai compor
+
+As seções (२) a (४) do conto *Bade Ghar ki Beti* (*A filha de uma grande casa*), de Premchand, numa página em oitavo demy de 140 × 216 mm: Noto Serif Devanagari 11 sobre 18 pt, 27 linhas de 102 mm, umas doze palavras por linha. Cada encontro consonantal, cada meia forma e cada sinal vocálico é desenhado como um navegador o desenha, no canvas e no PDF, e uma palavra longa que precisa ser dividida quebra entre duas sílabas, nunca dentro de uma. Copie uma linha do PDF e você recebe o híndi como foi digitado. Antes vêm uma folha de rosto em vermelho-escuro e uma nota sobre o texto no idioma da edição; as seções mantêm os números da edição.
+
+## Preparo
+
+### 1 · Nomeie o idioma
+
+O código é [a resposta curta](#a-resposta-curta) acima. Desde o postext 1.134 um documento numa escrita índica é formado com o HarfBuzz, o motor de formas que o Chrome usa: o layout mede cada palavra já formada e o PDF desenha esses glifos, cada palavra num trecho `/ActualText`. `locale: 'hi'` escolhe os padrões híndis do hyph-utf8, de Santhosh Thottingal (MIT), e os textos embutidos em híndi (*चित्र*, *तालिका*). Antes da 1.134 um PDF em devanágari não chegava a ser gerado. Veja [Hifenização e idioma](/pt/docs/configuration-language).
+
+### 2 · Carregue o arquivo devanagari de cada fonte
+
+<Excerpt region="fonts" />
+
+O Fontsource serve a Noto Serif Devanagari em três arquivos por peso: `latin`, `latin-ext` e `devanagari`. O bloco de fontes do kit carrega `latin`, e `latin-ext` quando o texto pede; as letras, o danda (।) e os sinais estão no terceiro arquivo, que o resolvedor acrescenta para a tela e o provedor para o PDF. Liste cada peso que as páginas usam: também o 600 do título.
+
+### 3 · Pegue uma página em oitavo demy
+
+<Excerpt region="page" />
+
+18 pt de entrelinha para corpo 11: os sinais vocálicos acima da linha superior e abaixo das letras precisam de espaço, e assim as linhas não se tocam. Uma linha de 102 mm tem poucos espaços, por isso os padrões dividem uma palavra de vez em quando para igualá-los.
+
+### 4 · Ponha os cabeçalhos
+
+<Excerpt region="heads" />
+
+O autor fica sobre as páginas pares e o título sobre as ímpares, em Noto Sans Devanagari, sem espaçamento e sem maiúsculas: o espaçamento entre letras cortaria a linha superior (shirorekha) que une as letras de uma palavra. `pages: 'body'` deixa livre a abertura, que leva o fólio no pé.
+
+### 5 · Abra o conto e numere as seções
+
+<Excerpt region="opener" />
+
+`# बड़े घर की बेटी {style="story"}` abre numa página ímpar com o autor sobre o título. A edição numera as seções (२), (३), (४), e a primeira não tem número; `## (२) {style="section"}` centraliza o número numa linha própria.
+
+### 6 · Imprima a folha de rosto e a nota
+
+<Excerpt region="front" />
+
+A nota está no idioma da edição: `lang=en` no contêiner a divide pelos padrões ingleses dentro de um livro em híndi, e os nomes em híndi saem da mesma fonte.
+
+## Variações
+
+### Componha o livro sem hifenização
+
+Se a norma da sua casa não divide palavras, desligue os padrões e dê mais folga aos espaços:
+
+```diff
+-  minWordSpacing: 0.8, maxWordSpacing: 1.6,
++  minWordSpacing: 0.8, maxWordSpacing: 2,
++  hyphenation: { enabled: false }, // lines break at spaces only
+```
+
+### Componha um livro em marati ou em bengali
+
+O marati também se escreve em devanágari: mude o locale para `'mr'` e mantenha as fontes. Marati, assamês e oriá têm hifenização, mas usam os textos embutidos em inglês, então nomeie você as figuras e as tabelas. O bengali precisa de uma fonte própria:
+
+```diff
+-const LOCALE = 'hi';
++const LOCALE = 'bn'; // Bengali patterns and strings
+-const [SERIF, SANS] = ['Noto Serif Devanagari', 'Noto Sans Devanagari'];
++const [SERIF, SANS] = ['Noto Serif Bengali', 'Noto Sans Bengali'];
+```
+
+O Fontsource chama esse arquivo de `bengali`, com um intervalo próprio: mude `DEVANAGARI` e o nome do arquivo na região `fonts` para que combinem.
+
+## Erros comuns
+
+- Sem o arquivo `devanagari` uma fonte não tem letras devanágari: a tela as compõe numa fonte do sistema e o PDF não tem glifos para elas. Carregue o arquivo de cada peso que as páginas usam.
+- Não espace nem passe para maiúsculas um cabeçalho em devanágari: `letterSpacing` abre falhas na linha superior, e `textTransform` não muda nada, porque a escrita não tem maiúsculas.
+- A Noto Serif Devanagari não traz itálico. Marque o título de um livro com aspas, como faz a nota: um itálico seria na tela uma cópia inclinada do redondo, e no PDF sairia reto.

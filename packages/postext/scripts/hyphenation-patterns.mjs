@@ -1,7 +1,8 @@
 /**
- * Writes src/hyphenation/patterns/<id>.ts (the Cyrillic languages, #1747)
- * and src/hyphenation/patterns/latin/<id>.ts (the Latin-script languages,
- * #1965) from the TeX pattern files of the hyph-utf8 package
+ * Writes src/hyphenation/patterns/<id>.ts (the Cyrillic languages, #1747),
+ * src/hyphenation/patterns/latin/<id>.ts (the Latin-script languages,
+ * #1965) and src/hyphenation/patterns/indic/<id>.ts (the Indic languages,
+ * #2014) from the TeX pattern files of the hyph-utf8 package
  * (https://github.com/hyphenation/tex-hyphen), for the languages hypher's
  * own packages do not carry or carry under another licence:
  *
@@ -18,7 +19,8 @@
  *
  * The pattern file's own notice is kept at the head of the module, and the
  * least letters before and after a break are the file's own
- * (`hyphenmins: typesetting`). The patterns that hold a hyphen (TeX's way
+ * (`hyphenmins: typesetting`), two where it names none (the Indic files
+ * name only those their patterns were generated with). The patterns that hold a hyphen (TeX's way
  * to keep a compound from breaking after it) are left out: the engine
  * divides the parts of a compound one by one. A file that loads another
  * (`\input hyph-no.tex`, Bokmål and Nynorsk) imports that file's module and
@@ -37,6 +39,10 @@ const FILES = {
   lt: ['hyph-lt', 'latin'], no: ['hyph-no', 'latin'], nb: ['hyph-nb', 'latin'], nn: ['hyph-nn', 'latin'],
   pl: ['hyph-pl', 'latin'], sk: ['hyph-sk', 'latin'], sl: ['hyph-sl', 'latin'], srLatn: ['hyph-sh-latn', 'latin'],
   sv: ['hyph-sv', 'latin'], tr: ['hyph-tr', 'latin'],
+  // The Indic languages (#2014): Santhosh Thottingal's patterns, MIT.
+  hi: ['hyph-hi', 'indic'], mr: ['hyph-mr', 'indic'], bn: ['hyph-bn', 'indic'], as: ['hyph-as', 'indic'],
+  pa: ['hyph-pa', 'indic'], gu: ['hyph-gu', 'indic'], or: ['hyph-or', 'indic'], ta: ['hyph-ta', 'indic'],
+  te: ['hyph-te', 'indic'], kn: ['hyph-kn', 'indic'], ml: ['hyph-ml', 'indic'],
 };
 const from = process.argv[2];
 const root = path.resolve(import.meta.dirname, '../src/hyphenation/patterns');

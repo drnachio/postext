@@ -5,7 +5,7 @@ import { metadataText } from '../../parse/frontmatter.js';
 import { withDigits } from '../../numerals/arabicNumerals.js';
 import type { VDTPage, VDTBlock } from '../../vdt.js';
 import { plainTextOfBlock } from './placeholders/lineText.js';
-import { ARTICLE_PLACEHOLDER_NAMES, articlePlaceholderText, isArticlePlaceholder } from '../../article/placeholders.js';
+import { ARTICLE_PLACEHOLDER_NAMES, articlePlaceholderText, isArticlePlaceholder, articleTranslationPlaceholder, articleTranslationText } from '../../article/placeholders.js';
 
 export { computeChapterTitles, computeChapterNumbers, computeChapterNumbersByBlock, chapterNumberCounter, computeChapterAttrs, computeChapterTitlesAtTop, computeChapterNumbersAtTop, computePartValues } from './placeholders/chapterValues.js';
 export type { ChapterTitlePageInfo, ChapterNumberSource, PartPageInfo } from './placeholders/chapterValues.js';
@@ -286,6 +286,14 @@ export function resolvePlaceholders(
         i = end + 1;
         continue;
       }
+      if (articleTranslationPlaceholder(name) !== undefined) {
+        // An article's translation (#2021): missing metadata when unset.
+        const value = articleTranslationText(name, ctx.metadata, ctx.locale);
+        if (value === '') missing.push(name);
+        out += value;
+        i = end + 1;
+        continue;
+      }
       if (!PLACEHOLDER_NAMES.has(name)) {
         unknown.push(name);
         i = end + 1;
@@ -392,17 +400,18 @@ export function stripPlaceholders(template: string): string {
 }
 
 export function isKnownPlaceholder(name: string): boolean {
-  return PLACEHOLDER_NAMES.has(name) || attrPlaceholderKey(name) !== undefined || markPlaceholder(name) !== undefined || headingNumberPlaceholder(name) !== undefined;
+  return PLACEHOLDER_NAMES.has(name) || attrPlaceholderKey(name) !== undefined || markPlaceholder(name) !== undefined || headingNumberPlaceholder(name) !== undefined || articleTranslationPlaceholder(name) !== undefined;
 }
 
 export function isMetadataPlaceholder(name: string): boolean {
-  return METADATA_PLACEHOLDERS.has(name);
+  return METADATA_PLACEHOLDERS.has(name) || articleTranslationPlaceholder(name) !== undefined;
 }
 
 /** What a metadata placeholder (`{title}`, `{author}`, `{doi}`…) prints for
  *  `metadata`: `''` when the value is not set, which the hosts report as
  *  missing metadata; `undefined` for a name that is not one. */
 export function metadataPlaceholderText(name: string, metadata: Readonly<Record<string, unknown>> | undefined, locale?: string): string | undefined {
+  if (articleTranslationPlaceholder(name) !== undefined) return articleTranslationText(name, metadata, locale);
   if (!METADATA_PLACEHOLDERS.has(name)) return undefined;
   if (isArticlePlaceholder(name)) return articlePlaceholderText(name, metadata, locale);
   return metadataText(metadata?.[name], locale) ?? '';

@@ -33,7 +33,7 @@ const CODE_BOX_STYLE = '__postext-code';
  *  text (`postext` `FLOW_COLUMNS_STYLE_ID`, #634). */
 const FLOW_COLUMNS_STYLES: ReadonlySet<string> = new Set(['__postext-flow-columns', '__postext-flow-columns-page']);
 import type { BookModel, Loc } from './walk.js';
-import { cellImageXhtml, croppedImg, croppedVideo, scoreSystemSvg } from './figures.js';
+import { cellImageXhtml, croppedImg, croppedVideo, figureScoreXhtml, scoreSystemSvg } from './figures.js';
 
 /** What a content document needs from the rest of the book. */
 export interface SerializeContext {
@@ -639,7 +639,7 @@ class Writer {
       return to ? `<a class="pt-image-link" href="${xmlAttr(to)}">${body}</a>` : body;
     };
     const body = (node.score
-      ? `<div class="pt-score" role="img" aria-label="${xmlAttr(node.alt)}" style="color:${node.score.color}">${node.score.systems.map(scoreSystemSvg).join('')}</div>`
+      ? figureScoreXhtml(node.alt, node.score, (href) => (href.startsWith('#') && href.length > 1 ? this.target({ kind: 'anchor', id: decodeURIComponent(href.slice(1)) }) ?? this.target({ kind: 'resource', id: decodeURIComponent(href.slice(1)) }) ?? href : href))
       : node.video
       ? this.videoBody(node.video, href ? relativeHref(this.file.href, href) : undefined, node.alt, node.crop)
       : href

@@ -35880,5 +35880,170 @@
         "[\\uAC00-\\uD7A3]{2,}"
       ]
     }
+  },
+  "indic-text": {
+    "label": {
+      "en": "Indic text",
+      "es": "Texto índico",
+      "ca": "Text índic",
+      "zh": "印度系文字排版",
+      "ar": "النص بالكتابات الهندية",
+      "ja": "インド系文字の組版",
+      "pt": "Texto índico",
+      "fr": "Texte en écritures indiennes",
+      "de": "Text in indischen Schriften",
+      "it": "Testo in scritture indiane",
+      "el": "Κείμενο σε ινδικές γραφές",
+      "ru": "Индийские письменности"
+    },
+    "definition": {
+      "en": "Since postext 1.134 a document in Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada or Malayalam is shaped with HarfBuzz in the layout and in the PDF, each PDF word carrying its text (/ActualText); a word divides only between syllables, by the hyph-utf8 patterns of hi mr bn as pa gu or ta te kn ml.",
+      "es": "Desde postext 1.134 un documento en devanagari, bengalí, gurmukhi, guyaratí, oriya, tamil, telugu, canarés o malayalam se forma con HarfBuzz en la maquetación y en el PDF, y cada palabra del PDF lleva su texto (/ActualText); una palabra se divide solo entre sílabas, con los patrones hyph-utf8 de hi mr bn as pa gu or ta te kn ml.",
+      "ca": "Des de postext 1.134 un document en devanagari, bengalí, gurmukhi, gujarati, oriya, tàmil, telugu, kannada o malaiàlam es forma amb HarfBuzz a la maquetació i al PDF, i cada paraula del PDF porta el seu text (/ActualText); una paraula es parteix només entre síl·labes, amb els patrons hyph-utf8 de hi mr bn as pa gu or ta te kn ml.",
+      "zh": "自 postext 1.134 起，天城文、孟加拉文、古木基文、古吉拉特文、奥里亚文、泰米尔文、泰卢固文、卡纳达文和马拉雅拉姆文的文档在排版和 PDF 中都由 HarfBuzz 成形，PDF 中每个词都带有原文（/ActualText）；词只在音节之间断开，使用 hi mr bn as pa gu or ta te kn ml 的 hyph-utf8 规则。",
+      "ar": "منذ postext 1.134 يُشكَّل المستند المكتوب بالديفاناغاري أو البنغالية أو الغورموخية أو الغوجاراتية أو الأورية أو التاميلية أو التيلوغوية أو الكنادية أو المالايالامية بـ HarfBuzz في التخطيط وفي PDF، وتحمل كل كلمة في PDF نصّها (/ActualText)؛ ولا تُقسم الكلمة إلا بين المقاطع، وفق أنماط hyph-utf8 للغات hi mr bn as pa gu or ta te kn ml.",
+      "ja": "postext 1.134 から、デーヴァナーガリー、ベンガル、グルムキー、グジャラート、オリヤー、タミル、テルグ、カンナダ、マラヤーラム文字の文書は、レイアウトでも PDF でも HarfBuzz で字形が組まれ、PDF の各語は元のテキスト（/ActualText）を持ちます。語は音節のあいだでだけ分割され、hi mr bn as pa gu or ta te kn ml の hyph-utf8 パターンに従います。",
+      "pt": "Desde o postext 1.134 um documento em devanágari, bengali, gurmukhi, guzerate, oriá, tâmil, télugo, canarês ou malaiala é formado com HarfBuzz no layout e no PDF, e cada palavra do PDF leva o seu texto (/ActualText); uma palavra só se divide entre sílabas, pelos padrões hyph-utf8 de hi mr bn as pa gu or ta te kn ml.",
+      "fr": "Depuis postext 1.134, un document en devanagari, bengali, gurmukhi, gujarati, oriya, tamoul, télougou, kannada ou malayalam est mis en forme par HarfBuzz dans la mise en page et dans le PDF, chaque mot du PDF portant son texte (/ActualText) ; un mot ne se coupe qu’entre deux syllabes, selon les motifs hyph-utf8 de hi mr bn as pa gu or ta te kn ml.",
+      "de": "Seit postext 1.134 wird ein Dokument in Devanagari, Bengalisch, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada oder Malayalam im Layout und im PDF mit HarfBuzz geformt, und jedes Wort im PDF trägt seinen Text (/ActualText); ein Wort wird nur zwischen Silben getrennt, nach den hyph-utf8-Mustern für hi mr bn as pa gu or ta te kn ml.",
+      "it": "Da postext 1.134 un documento in devanagari, bengalese, gurmukhi, gujarati, oriya, tamil, telugu, kannada o malayalam è formato con HarfBuzz nell’impaginazione e nel PDF, e ogni parola del PDF porta il suo testo (/ActualText); una parola si divide solo tra sillabe, secondo i pattern hyph-utf8 di hi mr bn as pa gu or ta te kn ml.",
+      "el": "Από το postext 1.134 ένα έγγραφο σε ντεβαναγκάρι, βεγγαλική, γκουρμούκι, γκουτζαράτι, όντια, ταμιλική, τελούγκου, κανάντα ή μαλαγιαλάμ μορφοποιείται με το HarfBuzz στη σελιδοποίηση και στο PDF, και κάθε λέξη του PDF φέρει το κείμενό της (/ActualText)· μια λέξη χωρίζεται μόνο ανάμεσα σε συλλαβές, με τα μοτίβα hyph-utf8 των hi mr bn as pa gu or ta te kn ml.",
+      "ru": "С postext 1.134 документ на деванагари, бенгальском, гурмукхи, гуджарати, ория, тамильском, телугу, каннада или малаялам формируется HarfBuzz и в вёрстке, и в PDF, а каждое слово в PDF несёт свой текст (/ActualText); слово переносится только между слогами, по шаблонам hyph-utf8 для hi mr bn as pa gu or ta te kn ml."
+    },
+    "aliases": {
+      "en": [
+        "Hindi",
+        "Devanagari",
+        "Indic scripts",
+        "HarfBuzz",
+        "conjuncts",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "es": [
+        "hindi",
+        "devanagari",
+        "escrituras índicas",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "ca": [
+        "hindi",
+        "devanagari",
+        "escriptures índiques",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "zh": [
+        "印地语",
+        "天城文",
+        "印度系文字",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "ar": [
+        "الهندية",
+        "الديفاناغاري",
+        "الكتابات الهندية",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "ja": [
+        "ヒンディー語",
+        "デーヴァナーガリー",
+        "インド系文字",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "pt": [
+        "híndi",
+        "devanágari",
+        "escritas índicas",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "fr": [
+        "hindi",
+        "devanagari",
+        "écritures indiennes",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "de": [
+        "Hindi",
+        "Devanagari",
+        "indische Schriften",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "it": [
+        "hindi",
+        "devanagari",
+        "scritture indiane",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "el": [
+        "χίντι",
+        "ντεβαναγκάρι",
+        "ινδικές γραφές",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ],
+      "ru": [
+        "хинди",
+        "деванагари",
+        "индийские письменности",
+        "HarfBuzz",
+        "ActualText",
+        "हिंदी",
+        "देवनागरी"
+      ]
+    },
+    "group": "languages",
+    "docs": {
+      "slug": "configuration-language",
+      "heading": {
+        "en": "Indic text",
+        "es": "Texto índico",
+        "ca": "Text índic",
+        "zh": "印度系文字",
+        "ar": "النص بالكتابات الهندية",
+        "ja": "インド系文字のテキスト",
+        "pt": "Texto índico",
+        "fr": "Texte en écritures indiennes",
+        "de": "Text in indischen Schriften",
+        "it": "Testo in scritture indiane",
+        "el": "Κείμενο σε ινδικές γραφές",
+        "ru": "Индийские письменности"
+      }
+    },
+    "research": [],
+    "detect": {
+      "markdown": [
+        "[\\u0900-\\u0D7F]{3,}"
+      ]
+    }
   }
 }

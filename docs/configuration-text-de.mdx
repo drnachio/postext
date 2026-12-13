@@ -159,6 +159,12 @@ Der Abschnitt `bodyText` bildet das typografische Fundament Ihrer Publikation �
       <td>Mit <code>false</code> wird der erste Absatz unmittelbar nach einer Überschrift stumpf, also ohne Erstzeileneinzug, gesetzt – eine bewährte Konvention im Buch- und Wissenschaftssatz. Dasselbe gilt direkt nach einer Direktive <a href="/de/docs/document-format-directives#space"><code>:::space</code></a>. Dazwischenliegende Elemente außerhalb des Textflusses – Seitenspalten-Kästen (<code>span: 'side'</code>), gleitende oder fixierte Kästen sowie gleitende Abbildungen – werden übersprungen, sodass der Absatz weiterhin stumpf bleibt. Ein im Textfluss platzierter Kasten (<code>placement: 'here'</code>) unterbricht diese Nachbarschaft, wodurch der nachfolgende Absatz wieder eingezogen wird. Ohne Wirkung bei aktivem <code>hangingIndent</code>.</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>wie <code>indentAfterHeading</code></td>
+      <td>Mit <code>false</code> wird der erste Absatz eines Kastens (<code>:::callout</code>) stumpf gesetzt wie nach einer Überschrift, gleich was vor dem Kasten steht. Ohne Angabe folgt die Option <code>indentAfterHeading</code>: Ein Buch, das seine ersten Absätze stumpf setzt, setzt auch den Anfang seiner Kästen stumpf, und eines, das jeden Absatz einzieht, zieht auch ihn ein. <code>true</code> zieht ihn ein, außer wenn direkt vor dem Kasten eine Überschrift steht. <code>body.firstLineIndent</code> des Kastenstils ist der Einzug seiner übrigen Absätze. Bücher, die vor postext 1.134 gespeichert wurden und <code>indentAfterHeading: false</code> setzen, werden mit <code>true</code> gelesen, so wie sie gesetzt wurden. Seit postext 1.134.</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

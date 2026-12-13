@@ -10,13 +10,41 @@ export interface DiagramWarning {
     | 'diagramStyleIgnored'
     | 'diagramUnknownClass'
     | 'diagramUnknownTheme'
-    | 'chartDataMissing';
+    | 'chartDataMissing'
+    /** A layout hint names a node the diagram no longer has (#1972). */
+    | 'diagramStaleHint';
   /** The class, theme or type named. */
   name?: string;
   /** 1-based line of the source. */
   line?: number;
   /** The source text the parser could not read. */
   text?: string;
+}
+
+/** A node of a drawn graph diagram (#1971, #1972): its box in the
+ *  drawing's own px (top-left, before any scale), its words, and the link
+ *  and tooltip a `click` line gave it. */
+export interface DiagramNodeBox {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Its label, lines joined by a space. */
+  label: string;
+  /** Where it links (a safe URL or a `#fragment`). */
+  link?: string;
+  /** The words a pointer resting on it shows. */
+  tooltip?: string;
+  /** The window the link opens in (`_blank`), as the source wrote it. */
+  target?: string;
+}
+
+/** A layout hint (#1972): how far a node is moved from where the layout
+ *  put it, in em of the diagram's node labels (`DiagramRender.em`). */
+export interface DiagramNudge {
+  x: number;
+  y: number;
 }
 
 export interface DiagramRender {
@@ -35,4 +63,11 @@ export interface DiagramRender {
    *  (for the print limits). */
   minStroke: number;
   minText: number;
+  /** Graph diagrams (#1971, #1972): every node as drawn. */
+  nodes?: DiagramNodeBox[];
+  /** Sequence diagrams (#1971): the steps (messages and notes) the SVG
+   *  groups as `data-pt-step` (nested, so hiding one hides those after it). */
+  steps?: number;
+  /** The size of the node labels, px: the unit of the layout hints. */
+  em?: number;
 }

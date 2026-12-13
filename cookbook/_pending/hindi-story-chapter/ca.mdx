@@ -1,0 +1,79 @@
+---
+title: "Un conte hindi compost en devanagari"
+summary: "Bade Ghar ki Beti, de Premchand, en 140 × 216 mm: grups consonàntics formats amb HarfBuzz, partició hindi entre síl·labes i un PDF que es copia en hindi."
+plain: "Un conte de Premchand, en hindi, com un llibre petit de tapa tova: les lletres unides com s'escriu l'hindi, les paraules llargues partides només entre síl·labes i un PDF el text del qual es pot copiar i cercar."
+description: "Bade Ghar ki Beti, de Premchand, en hindi amb Postext: locale 'hi', Noto Serif Devanagari, formes de HarfBuzz a la maquetació i al PDF, partició índica."
+question: "Com componc un llibre en hindi, en devanagari, amb els grups consonàntics i talls només entre síl·labes?"
+aliases: ["hindi", "हिंदी", "devanagari", "देवनागरी", "Premchand", "प्रेमचंद", "Bade Ghar ki Beti", "grups consonàntics", "shirorekha", "HarfBuzz", "ActualText", "locale hi", "escriptures índiques"]
+---
+
+## Què compondràs
+
+Les seccions (२) a (४) del conte *Bade Ghar ki Beti* (*La filla d'una gran casa*), de Premchand, en una pàgina en octau demy de 140 × 216 mm: Noto Serif Devanagari d'11 sobre 18 pt, 27 línies de 102 mm, unes dotze paraules per línia. Cada grup consonàntic, cada mitja forma i cada signe vocàlic es dibuixa com el dibuixa un navegador, al llenç i al PDF, i una paraula llarga que s'ha de partir es talla entre dues síl·labes, mai dins d'una. Copia una línia del PDF i obtens l'hindi tal com es va escriure. Al davant hi ha una portada en vermell fosc i una nota sobre el text en la llengua de l'edició; les seccions conserven els números de l'edició.
+
+## Elaboració
+
+### 1 · Anomena la llengua
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. Des de postext 1.134 un document en una escriptura índica es forma amb HarfBuzz, el motor de formes que fa servir Chrome: la maquetació mesura cada paraula ja formada i el PDF dibuixa aquests glifs, cada paraula en un tram `/ActualText`. `locale: 'hi'` tria els patrons hindis de hyph-utf8, de Santhosh Thottingal (MIT), i els textos integrats en hindi (*चित्र*, *तालिका*). Abans de la 1.134 un PDF en devanagari no es podia generar. Consulta [Partició de mots i llengua](/ca/docs/configuration-language).
+
+### 2 · Carrega l'arxiu devanagari de cada font
+
+<Excerpt region="fonts" />
+
+Fontsource serveix Noto Serif Devanagari en tres arxius per pes: `latin`, `latin-ext` i `devanagari`. El bloc de fonts del kit carrega `latin`, i `latin-ext` quan el text ho demana; les lletres, el danda (।) i els signes són al tercer arxiu, que el resolutor afegeix per a la pantalla i el proveïdor per al PDF. Posa a la llista cada pes que fan servir les pàgines: també el 600 del títol.
+
+### 3 · Pren una pàgina en octau demy
+
+<Excerpt region="page" />
+
+18 pt d'interlineat per a un cos 11: els signes vocàlics per sobre de la línia superior i per sota de les lletres necessiten lloc, i així les línies no es toquen. Una línia de 102 mm té pocs espais, de manera que els patrons parteixen alguna paraula de tant en tant per igualar-los.
+
+### 4 · Posa les capçaleres
+
+<Excerpt region="heads" />
+
+L'autor va sobre les pàgines parells i el títol sobre les senars, en Noto Sans Devanagari, sense espaiar i sense majúscules: l'espaiat entre lletres tallaria la línia superior (shirorekha) que uneix les lletres d'una paraula. `pages: 'body'` deixa lliure l'obertura, que porta el foli al peu.
+
+### 5 · Obre el conte i numera'n les seccions
+
+<Excerpt region="opener" />
+
+`# बड़े घर की बेटी {style="story"}` obre en pàgina senar amb l'autor sobre el títol. L'edició numera les seccions (२), (३), (४), i la primera no porta número; `## (२) {style="section"}` centra el número en una línia pròpia.
+
+### 6 · Imprimeix la portada i la nota
+
+<Excerpt region="front" />
+
+La nota és en la llengua de l'edició: `lang=es` al contenidor la parteix amb els patrons castellans dins un llibre hindi, i els noms en hindi surten de la mateixa font.
+
+## Variants
+
+### Compon el llibre sense partició de mots
+
+Si la teva norma de casa no parteix paraules, apaga els patrons i dona més marge als espais:
+
+```diff
+-  minWordSpacing: 0.8, maxWordSpacing: 1.6,
++  minWordSpacing: 0.8, maxWordSpacing: 2,
++  hyphenation: { enabled: false }, // lines break at spaces only
+```
+
+### Compon un llibre en marathi o en bengalí
+
+El marathi també s'escriu en devanagari: canvia el locale a `'mr'` i deixa les fonts. El marathi, l'assamès i l'oriya es parteixen, però fan servir els textos integrats en anglès, així que anomena tu les figures i les taules. El bengalí necessita la seva pròpia font:
+
+```diff
+-const LOCALE = 'hi';
++const LOCALE = 'bn'; // Bengali patterns and strings
+-const [SERIF, SANS] = ['Noto Serif Devanagari', 'Noto Sans Devanagari'];
++const [SERIF, SANS] = ['Noto Serif Bengali', 'Noto Sans Bengali'];
+```
+
+Fontsource anomena `bengali` aquest arxiu, amb un rang propi: canvia `DEVANAGARI` i el nom de l'arxiu a la regió `fonts` perquè coincideixin.
+
+## Errors freqüents
+
+- Sense el seu arxiu `devanagari` una font no té lletres devanagari: la pantalla les compon amb una font del sistema i el PDF no hi té glifs. Carrega l'arxiu de cada pes que fan servir les pàgines.
+- No espaiïs ni passis a majúscules una capçalera en devanagari: `letterSpacing` obre buits a la línia superior, i `textTransform` no canvia res, perquè l'escriptura no té majúscules.
+- Noto Serif Devanagari no porta cursiva. Marca el títol d'un llibre amb cometes, com fa la nota: una cursiva seria en pantalla una còpia inclinada de la rodona, i al PDF sortiria dreta.

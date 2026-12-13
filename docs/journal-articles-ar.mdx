@@ -100,6 +100,10 @@ article:
   </tbody>
 </table>
 
+### أرقام الصفحات
+
+*ومنذ postext 1.134* تُرقَّم صفحات المقالة بدءًا من `fpage` الخاص بها: فالمذكّرة التي تبدأ في الصفحة 41 من عددها تطبع 41 على صفحتها الأولى، دون ضبط أي شيء في `page.pageNumbering`. وتبقى قيمة `startAt` غير 1 هي الغالبة، ومع `page.pageNumbering.fromArticle: false` يبدأ الترقيم من `startAt` أيًّا كان ما في البيانات التمهيدية (انظر [ترقيم الصفحات](/ar/docs/configuration-page-layout#ترقيم-الصفحات)). ولا يُعتدّ إلا بالعدد الصحيح: فقيمة مثل `e12` في `fpage` لا تغيّر الترقيم. وفي الكتاب تواصل الفصول التالية للفصل الأول الترقيم من الصفحة التي تسبقها.
+
 أدوار CRediT هي الأدوار الأربعة عشر في [تصنيف أدوار المساهمين](https://credit.niso.org)، مكتوبة بصيغة kebab case: `conceptualization` و`data-curation` و`formal-analysis` و`funding-acquisition` و`investigation` و`methodology` و`project-administration` و`resources` و`software` و`supervision` و`validation` و`visualization` و`writing-original-draft` و`writing-review-editing`. وتُقبل المسافات والشرطات السفلية والحروف الكبيرة (`Writing – review & editing` تُقرأ `writing-review-editing`).
 
 ### الفحوص والتحذير
@@ -140,13 +144,23 @@ article:
     <tr><td><code>&#123;doi&#125;</code>، <code>&#123;doiUrl&#125;</code></td><td>معرّف DOI، وعنوانه على <code>https://doi.org/</code>.</td></tr>
     <tr><td><code>&#123;journal&#125;</code>، <code>&#123;journalAbbrev&#125;</code></td><td>عنوان المجلة، واختصاره (أو العنوان إن لم يوجد اختصار).</td></tr>
     <tr><td><code>&#123;volume&#125;</code>، <code>&#123;issue&#125;</code>، <code>&#123;pages&#125;</code></td><td>المجلد، والعدد، ونطاق الصفحات (<em>181–190</em>) أو رقم المقالة.</td></tr>
-    <tr><td><code>&#123;citation&#125;</code></td><td>سطر الاستشهاد: <em>J Mediterr Field Ecol 12(3): 181–190</em>.</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>سطر الاستشهاد: <em>J Mediterr Field Ecol 12(3): 181–190</em>. والمقالة التي يساوي فيها <code>lpage</code> قيمةَ <code>fpage</code> تطبع الصفحة الواحدة (<em>41</em> لا <em>41–41</em>)، كما تفعل <code>&#123;pages&#125;</code> (منذ postext 1.134).</td></tr>
     <tr><td><code>&#123;received&#125;</code>، <code>&#123;accepted&#125;</code>، <code>&#123;published&#125;</code></td><td>التواريخ، مكتوبة بلغة المستند كما يُكتب <code>&#123;publishDate&#125;</code>.</td></tr>
     <tr><td><code>&#123;license&#125;</code></td><td>بيان الترخيص، وإلا فمعرّفه، وإلا فعنوانه.</td></tr>
     <tr><td><code>&#123;keywords&#125;</code></td><td>الكلمات المفتاحية، مفصولة بفواصل.</td></tr>
     <tr><td><code>&#123;articleType&#125;</code></td><td>نوع المقالة كما كُتب (<code>research-article</code>).</td></tr>
   </tbody>
 </table>
+
+*ومنذ postext 1.134* تطبع ثلاثة عناصر نائبة أخرى ترجمات المقالة في `translations`، لغةً لغة: يطبع `{translatedTitle.pt}` العنوان البرتغالي، و`{translatedAbstract.pt}` ملخّصه، و`{translatedKeywords.pt}` كلماته المفتاحية مفصولة بفواصل. تُكتب اللغة كما في البيانات التمهيدية، دون اعتبار لحالة الأحرف، ويقرأ `pt` أيضًا `pt-BR` إذا جاء وحده. والترجمة التي لا تعطيها المقالة لا تطبع شيئًا وتُعدّ بيانات وصفية ناقصة. وتطبع صفحة الافتتاح ثنائية اللغة تحت العنوان العنوانَ باللغة الأخرى، دون أي سمة على سطر العنوان:
+
+```json
+{
+  "kind": "text", "id": "trans", "content": "{translatedTitle.pt}", "italic": true, "overflow": "wrap",
+  "fontSize": { "value": 12.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
 
 أرقام الانتماءات أرقام مرفوعة من Unicode تحملها معظم خطوط النص؛ والخط الذي يخلو منها يستعيرها من خط الرموز في المستند. وفي المثال الآتي يفتتح العنوان H1 للمقالة شريطًا يطبع سطر المجلة، والعنوان، والمؤلفين، وانتماءاتهم، والتواريخ:
 
@@ -255,6 +269,8 @@ Hourly sensor readings for both seasons.
 
 يأخذ `journal-meta` معرّفات المجلة وعنوانها واختصاره وأرقام ISSN والناشر. ويأخذ `article-meta` معرّف DOI ومعرّف الناشر، والموضوعات، والعنوان وترجماته، والمؤلفين بوصفهم `contrib` مع `contrib-id contrib-id-type="orcid"`، وأدوارهم في CRediT بوصفها `role vocab="credit"` مع عنوان المصطلح، والبريد الإلكتروني للمؤلف المراسل وعلامة المساهمة المتساوية، والانتماءات بوصفها `aff` مع `institution-wrap` ومعرّف ROR، والتواريخ بوصفها `pub-date` و`history`، والمجلد والعدد والصفحات أو `elocation-id`، و`permissions` مع حقوق النشر والترخيص، والملخّصات، والكلمات المفتاحية، و`funding-group` مع كل منحة ومستفيديها.
 
+يُقرأ البلد المكتوب اسمًا بالإنجليزية، *ومنذ postext 1.134* بلغة المقالة أيضًا، فيحصل `Brasil` في مقالة برتغالية أو إسبانية على رمزه `BR`. ومع الملف التعريفي `scielo` يسمّي سطرُ الانتماء كما طُبع (`institution content-type="original"`) البلدَ بلغة المقالة حين لا تعطي البيانات التمهيدية سوى رمزه.
+
 ### الصيغ الرياضية
 
 مع `mathml+tex` تُكتب كل صيغة بوصفها `inline-formula` أو `disp-formula` تحمل `<alternatives>`: صيغة MathML ‏(`mml:math` بمعرّف) ومصدر TeX ‏(`tex-math`)، وهذا ما يطلبه PubMed Central. وتحتفظ الصيغة المعروضة المرقّمة بـ`label` الخاص بها، ويصبح `\eqref` عنصر `xref` يشير إليها. أما `mathml` فيكتب MathML وحدها، و`tex` يكتب TeX وحده. وتأتي MathML من محرّك الرياضيات؛ فإن تعذّر تشغيله كُتبت الصيغ بـTeX فقط وأصدر الكاتب التحذير `mathUnavailable`، والصيغة التي يعجز عن قراءتها تبقى بـTeX مع التحذير `mathTexOnly`.
@@ -308,7 +324,24 @@ Hourly sensor readings for both seasons.
 
 يحمل كل مدخل التاريخ الثابت نفسه، فتعطي المقالة نفسها البايتات نفسها.
 
-تكتب `crossrefDeposit(article, options)` ملف إيداع Crossref ‏(المخطط 5.3.1) لمعرّف DOI الخاص بالمقالة: المجلة، والعدد، والمقالة بعناوينها، والمؤلفين بمعرّفات ORCID، والانتماءات بمعرّفات ROR، والملخّص بوصفه `jats:abstract`، والتواريخ، والصفحات، والتمويل (`fr:program`)، والترخيص (`ai:program`)، ومعرّف DOI مع صفحة الهبوط، والمراجع. وتحتاج إلى اسم المودِع وبريده الإلكتروني، والجهة المسجِّلة، وعنوان صفحة الهبوط (`resourceUrl`). ولا يودِع Postext شيئًا: ارفع الملف إلى Crossref بنفسك، عبر نموذج الإيداع على الويب أو واجهة الإيداع البرمجية، ببيانات اعتمادك.
+تكتب `crossrefDeposit(article, options)` ملف إيداع Crossref ‏(المخطط 5.3.1) لمعرّف DOI الخاص بالمقالة: المجلة، والعدد، والمقالة بعناوينها، والمؤلفين بمعرّفات ORCID، والانتماءات بمعرّفات ROR، والملخّص بوصفه `jats:abstract`، والتواريخ، والصفحات، والتمويل (`fr:program`)، والترخيص (`ai:program`)، ومعرّف DOI مع صفحة الهبوط، والمراجع. وتحتاج إلى اسم المودِع وبريده الإلكتروني، والجهة المسجِّلة، وعنوان صفحة الهبوط (`resourceUrl`).
+
+*ومنذ postext 1.134* يمكن أن يحمل إيداع واحد عددًا كاملًا: أعطِ `crossrefDeposit` قائمة من `{ article, resourceUrl, references?, abstract? }` والخيارات التي تشترك فيها المقالات (المودِع، والجهة المسجِّلة، و`batchId`، و`timestamp`). يحمل الملف `journal_issue` واحدًا مؤرَّخًا بأول مقالاته صدورًا، و`journal_article` لكل مقالة بالترتيب المعطى. ويجب أن تسمّي كل مقالة مجلة العدد ومجلده وعدده؛ والمقالة التي تسمّي غيرها ترمي خطأ.
+
+```ts
+const issue = crossrefDeposit(results.map((r, i) => ({
+  article: r.article,
+  resourceUrl: `https://journal.example.org/article/view/${ids[i]}`,
+  references: r.references,
+  abstract: r.abstract,
+})), {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  batchId: 'jmfe-12-3',
+});
+```
+
+لا يودِع Postext شيئًا: ارفع الملف إلى Crossref بنفسك، عبر نموذج الإيداع على الويب أو واجهة الإيداع البرمجية، ببيانات اعتمادك.
 
 ## من الشيفرة
 

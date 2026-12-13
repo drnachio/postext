@@ -87,7 +87,7 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
         : `The part with the chapter style "${w.style}" stands after text of its chapter — the style starts with the next chapter; open a chapter with the fence to set it from there`;
       break;
     case 'unknownCalloutType':
-      text = `Unknown callout type "${w.type}" — the box takes the first callout style`;
+      text = w.attribute === 'style' ? `A box names its style with type, not style: :::callout{style="${w.type}"} takes the first callout style; write type="${w.type}"` : `Unknown callout type "${w.type}" — the box takes the first callout style`;
       break;
     case 'exerciseUnknownType':
       text = `Unknown exercise type "${w.type}" — the exercise takes the kind its content tells`;

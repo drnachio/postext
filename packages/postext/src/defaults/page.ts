@@ -81,6 +81,7 @@ function resolvePageNumbering(raw?: PageNumberingConfig, locale?: string): Resol
     // (`collectConfigWarnings` reports it).
     format: parseNumberFormat(raw.format, locale) ?? DEFAULT_PAGE_NUMBERING.format,
     startAt: raw.startAt ?? DEFAULT_PAGE_NUMBERING.startAt,
+    ...(raw.fromArticle === false ? { fromArticle: false as const } : {}),
   };
 }
 
@@ -217,10 +218,12 @@ export function stripPageDefaults(page?: PageConfig): PageConfig | undefined {
     const formatOverride = page.pageNumbering.format !== undefined
       && (parseNumberFormat(page.pageNumbering.format) ?? page.pageNumbering.format) !== DEFAULT_PAGE_NUMBERING.format;
     const startAtOverride = page.pageNumbering.startAt !== undefined && page.pageNumbering.startAt !== DEFAULT_PAGE_NUMBERING.startAt;
-    if (formatOverride || startAtOverride) {
+    const fromArticleOverride = page.pageNumbering.fromArticle === false;
+    if (formatOverride || startAtOverride || fromArticleOverride) {
       result.pageNumbering = {
         ...(formatOverride ? { format: page.pageNumbering.format } : {}),
         ...(startAtOverride ? { startAt: page.pageNumbering.startAt } : {}),
+        ...(fromArticleOverride ? { fromArticle: false } : {}),
       };
       hasOverride = true;
     }

@@ -159,6 +159,12 @@ La propriété `bodyText` définit le socle typographique de votre ouvrage : el
       <td>Réglez sur <code>false</code> pour supprimer le retrait de première ligne du paragraphe qui suit immédiatement un titre — une convention très répandue dans l’édition scientifique et les ouvrages littéraires. La même règle joue juste après une directive <a href="/fr/docs/document-format-directives#space"><code>:::space</code></a>. Les éléments placés hors du fil du texte entre les deux (encadrés en colonne latérale <code>span: 'side'</code>, encadrés flottants ou fixes, figures flottantes) sont ignorés, de sorte que le paragraphe reste au fer. Un encadré inséré dans le flux (<code>placement: 'here'</code>) rompt cette contiguïté et rétablit le retrait du paragraphe suivant. Sans effet si <code>hangingIndent</code> est activé.</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>comme <code>indentAfterHeading</code></td>
+      <td>Réglez sur <code>false</code> pour composer au fer le premier paragraphe d’un encadré (<code>:::callout</code>), comme après un titre, quoi qu’il y ait avant l’encadré. Non défini, il suit <code>indentAfterHeading</code> : un livre qui compose ses premiers paragraphes au fer compose aussi au fer le début de ses encadrés, et un livre qui renfonce chaque paragraphe les renfonce aussi. <code>true</code> applique le retrait sauf si un titre précède immédiatement l’encadré. Le <code>body.firstLineIndent</code> du style d’encadré donne le retrait de ses autres paragraphes. Les livres enregistrés avant postext 1.134 qui règlent <code>indentAfterHeading: false</code> sont lus avec <code>true</code>, tels qu’ils ont été mis en page. Depuis postext 1.134.</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

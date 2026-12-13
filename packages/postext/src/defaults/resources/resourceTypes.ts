@@ -1,6 +1,7 @@
 import type { CaptionStyleConfig, PostextConfig, ResourceType } from '../../types.js';
 import { cyrillicLanguageOf, presentTag, stringsFor } from '../../hyphenation/locale.js';
 import { LATIN_RESOURCE_TYPE_STRINGS } from '../text/latinLanguageStrings.js';
+import { INDIC_RESOURCE_TYPE_STRINGS } from '../text/indicLanguageStrings.js';
 import { documentNumberedTypes, numbersThroughDocument } from './numberingScope.js';
 
 /** Localised display strings for a built-in resource type. The numbering
@@ -191,6 +192,7 @@ const BUILTIN_TYPE_STRINGS: Record<string, { figure: ResourceTypeStrings; table:
     numberingTemplate: '{h1}-{n}',
   },
   ...LATIN_RESOURCE_TYPE_STRINGS,
+  ...INDIC_RESOURCE_TYPE_STRINGS,
 };
 
 /** Resolve a (possibly regional) locale tag like `es-ES` or `pt_BR` to a

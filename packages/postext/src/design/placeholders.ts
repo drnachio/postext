@@ -3,7 +3,7 @@ import { withDigits } from '../numerals/arabicNumerals.js';
 import type { VDTPage } from '../vdt.js';
 import { formatCounter, formatNumeral, hanInformalStyle } from '../numerals/numbering.js';
 import { metadataText } from '../parse/frontmatter.js';
-import { ARTICLE_PLACEHOLDER_NAMES, articlePlaceholderText, isArticlePlaceholder } from '../article/placeholders.js';
+import { ARTICLE_PLACEHOLDER_NAMES, articlePlaceholderText, isArticlePlaceholder, articleTranslationPlaceholder, articleTranslationText } from '../article/placeholders.js';
 import {
   resolvePlaceholders as legacyResolvePlaceholders,
   attrPlaceholderKey,
@@ -213,6 +213,8 @@ export function allowedPlaceholdersFor(kind: DesignContextKind): Set<string> {
  *  `lastMark.<key>` marks. */
 export function isAllowedPlaceholder(name: string, kind: DesignContextKind): boolean {
   if (allowedPlaceholdersFor(kind).has(name) || attrPlaceholderKey(name) !== undefined || name.startsWith('var.')) return true;
+  // An article's translations (#2021): `{translatedTitle.pt}`…
+  if (articleTranslationPlaceholder(name) !== undefined) return true;
   // A box style's content (#1014): laid out with the heading placeholders.
   if (kind === 'heading' && boxTextPlaceholderIndex(name) !== undefined) return true;
   if (kind === 'composed' && headingNumberPlaceholder(name) !== undefined) return true;
@@ -364,6 +366,11 @@ export function resolveDesignPlaceholders(
         // A contents part row's leader (#889): marked here, set by the
         // layout over the room the row leaves.
         if (ctx.leader) out += LEADER_MARK;
+        i = end + 1;
+        continue;
+      }
+      if (articleTranslationPlaceholder(name) !== undefined) {
+        out += articleTranslationText(name, ctx.metadata, ctx.locale ?? ctx.heading?.locale);
         i = end + 1;
         continue;
       }

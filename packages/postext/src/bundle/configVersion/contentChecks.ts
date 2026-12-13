@@ -521,3 +521,13 @@ export function mayHaveDiagramInputFences(content: string | readonly string[] | 
   if (content === undefined) return true;
   return typeof content === 'string' ? markdownHasDiagramInput(content) : content.some(markdownHasDiagramInput);
 }
+
+/** A front matter line that gives an article's first page (`fpage:`). */
+const ARTICLE_FPAGE_RE = /^[^\S\n]*fpage[^\S\n]*:/m;
+
+/** Whether markdown may give an article's first page, which page numbers
+ *  start at since rules 26 (#2021). Unknown content may. */
+export function mayHaveArticleFirstPage(content: string | readonly string[] | undefined): boolean {
+  if (content === undefined) return true;
+  return typeof content === 'string' ? ARTICLE_FPAGE_RE.test(content) : content.some((text) => ARTICLE_FPAGE_RE.test(text));
+}

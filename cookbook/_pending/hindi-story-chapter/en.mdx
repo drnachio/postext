@@ -1,0 +1,79 @@
+---
+title: "A Hindi story set in Devanagari"
+summary: "Premchand's Bade Ghar ki Beti on a 140 × 216 mm page: conjuncts shaped by HarfBuzz, Hindi hyphenation between syllables, and a PDF that copies back as Hindi."
+plain: "A short story by Premchand, in Hindi, as a small paperback: the letters joined as Hindi is written, long words divided only between syllables, and a PDF whose text you can copy and search."
+description: "Premchand's Bade Ghar ki Beti in Hindi with Postext: locale 'hi', Noto Serif Devanagari, HarfBuzz shaping in the layout and the PDF, Indic hyphenation."
+question: "How do I set a Hindi book in Devanagari, with shaped conjuncts and words divided only between syllables?"
+aliases: ["Hindi", "हिंदी", "Devanagari", "देवनागरी", "Premchand", "प्रेमचंद", "Bade Ghar ki Beti", "conjuncts", "shirorekha", "HarfBuzz", "ActualText", "locale hi", "Indic scripts"]
+---
+
+## What you'll build
+
+Sections (२) to (४) of Premchand's story *Bade Ghar ki Beti* (*The Daughter of a Great House*) on a demy octavo page of 140 × 216 mm: Noto Serif Devanagari at 11 on 18 pt, 27 lines of 102 mm, about twelve words to the line. Every conjunct, half form and vowel sign is drawn as a browser draws it, on the canvas and in the PDF, and a long word that must divide breaks between two syllables, never inside one. Copy a line from the PDF and you get the Hindi as it was typed. A title page in dark red and a note on the text in the edition's language come first; the sections keep the edition's numbers.
+
+## Method
+
+### 1 · Name the language
+
+The code is [the short answer](#the-short-answer) above. Since postext 1.134 a document in an Indic script is shaped with HarfBuzz, the shaper Chrome uses: the layout measures each word as shaped, and the PDF draws the shaped glyphs, each word in an `/ActualText` span. `locale: 'hi'` picks the Hindi patterns of hyph-utf8, by Santhosh Thottingal (MIT), and the Hindi built-in strings (*चित्र*, *तालिका*). Before 1.134 a Devanagari PDF failed to build. See [Hyphenation and language](/en/docs/configuration-language).
+
+### 2 · Load the Devanagari file of each face
+
+<Excerpt region="fonts" />
+
+Fontsource serves Noto Serif Devanagari in three files per weight: `latin`, `latin-ext` and `devanagari`. The fonts block of the kit loads `latin`, and `latin-ext` when the text needs it; the letters, the danda (।) and the signs are in the third file, which the resolver adds for the screen and the provider for the PDF. List every weight the pages set: the 600 of the title too.
+
+### 3 · Take a demy octavo page
+
+<Excerpt region="page" />
+
+18 pt of leading for 11 pt type: the vowel signs above the head line and below the letters need the room, and the lines do not touch. A line of 102 mm holds few spaces, so the patterns divide a word now and then to keep them even.
+
+### 4 · Run the heads
+
+<Excerpt region="heads" />
+
+The author stands over the versos and the title over the rectos, in Noto Sans Devanagari, neither tracked nor in capitals: letter spacing would cut the head line (shirorekha) that joins the letters of a word. `pages: 'body'` clears the opener, which takes a drop folio.
+
+### 5 · Open the story and number its sections
+
+<Excerpt region="opener" />
+
+`# बड़े घर की बेटी {style="story"}` opens on a recto with the author above the title. The edition numbers its sections (२), (३), (४), the first having none; `## (२) {style="section"}` centres the number on a line of its own.
+
+### 6 · Print the title page and the note
+
+<Excerpt region="front" />
+
+The note is in the edition's language: `lang=en` on its container divides it by the English patterns inside a Hindi book, and its Hindi names are set from the same face.
+
+## Variations
+
+### Set the book without hyphenation
+
+If your house style divides no words, switch the patterns off and give the spaces more room:
+
+```diff
+-  minWordSpacing: 0.8, maxWordSpacing: 1.6,
++  minWordSpacing: 0.8, maxWordSpacing: 2,
++  hyphenation: { enabled: false }, // lines break at spaces only
+```
+
+### Set a Marathi or a Bengali book
+
+Marathi is written in Devanagari too: change the locale to `'mr'` and keep the fonts. Marathi, Assamese and Odia hyphenate but use English built-in strings, so name a figure or a table yourself. Bengali needs its own face:
+
+```diff
+-const LOCALE = 'hi';
++const LOCALE = 'bn'; // Bengali patterns and strings
+-const [SERIF, SANS] = ['Noto Serif Devanagari', 'Noto Sans Devanagari'];
++const [SERIF, SANS] = ['Noto Serif Bengali', 'Noto Sans Bengali'];
+```
+
+Fontsource names that file `bengali`, with a range of its own: change `DEVANAGARI` and the file name in the `fonts` region to match.
+
+## Pitfalls
+
+- Without its `devanagari` file a face has no Devanagari letters: the screen sets them in a system face, and the PDF has no glyphs for them. Load the file for each weight the pages use.
+- Never track or capitalise a Devanagari head: `letterSpacing` opens gaps in the head line, and `textTransform` changes nothing, since the script has no capitals.
+- Noto Serif Devanagari ships no italic. Mark a book title with quotation marks, as the note does: an italic would be a slanted copy of the upright on screen and upright in the PDF.

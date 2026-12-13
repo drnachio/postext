@@ -7,6 +7,7 @@ import { symbolFaceCandidates } from './symbolRuns.js';
 import { registerFontFamily } from './fontFamilies.js';
 import { verticalTwinRefOf } from './verticalFonts.js';
 import { shapeInCurrentLanguage } from './shapingLanguage.js';
+import { keepIndicOutOfFontkit } from './indicFontkit.js';
 import { type FontFallback, type FontFileIssue, type LoadedFace, type PdfFontAnswer, type FaceSpec, type PdfFontProvider, CFF_WHOLE_WARN_BYTES, fontFilesOf, declarationOf, fallbackFaces, type FontMissingGlyphs } from './fontCache/fontFiles.js';
 import { isCffOpenType, coverAllGlyphWidths, coverAllGlyphUnicode, spaceGlyphForSpace } from './fontCache/glyphTables.js';
 import { declareCffProgram } from './fontCache/cffProgram.js';
@@ -120,7 +121,9 @@ export class FontCache {
         }
       }
       // Text is shaped in the language in force: the document's, a
-      // segment's own (#764).
+      // segment's own (#764); Indic text never reaches fontkit's Indic
+      // shaper (#2014).
+      keepIndicOutOfFontkit(embedded);
       shapeInCurrentLanguage(embedded);
       spaceGlyphForSpace(embedded);
       this.embedded.add(embedded);

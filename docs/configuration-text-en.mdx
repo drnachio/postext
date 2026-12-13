@@ -160,6 +160,12 @@ The `bodyText` section defines the typographic foundation of your publication �
       <td>Set to <code>false</code> to suppress the first-line indent on the opening paragraph immediately after a heading — a classic convention in books and scientific journals. The same rule applies right after a <a href="/en/docs/document-format-directives#space"><code>:::space</code></a> directive. Out-of-flow elements sitting between the heading and paragraph — side-column boxes (<code>span: 'side'</code>), floated or fixed boxes, and floated figures — are skipped over, so the paragraph still sets flush. An inline box (<code>placement: 'here'</code>) breaks that adjacency, so the paragraph after it indents normally. Has no effect when <code>hangingIndent</code> is enabled.</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td>as <code>indentAfterHeading</code></td>
+      <td>Set to <code>false</code> to set the first paragraph of a box (<code>:::callout</code>) flush, as after a heading, whatever comes before the box. Unset, it follows <code>indentAfterHeading</code>: a book that sets its first paragraphs flush sets the head of its boxes flush too, and one that indents every paragraph indents them. <code>true</code> indents it unless a heading comes right before the box. The box style's <code>body.firstLineIndent</code> is the indent of its other paragraphs. Books stored before postext 1.134 that set <code>indentAfterHeading: false</code> are read with <code>true</code>, as they were laid out. Since postext 1.134.</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

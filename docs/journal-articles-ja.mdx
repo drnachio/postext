@@ -100,6 +100,10 @@ article:
   </tbody>
 </table>
 
+### ノンブル
+
+<em>postext 1.134 以降</em>、論文のページは`fpage`から数えます。号の41ページから始まる短報は、`page.pageNumbering`に何も設定しなくても最初のページに41と印刷します。1以外の`startAt`は引き続き優先され、`page.pageNumbering.fromArticle: false`ではフロントマターの内容にかかわらず`startAt`から数えます（[ノンブル](/ja/docs/configuration-page-layout#ノンブル)を参照）。使われるのは整数だけで、`e12`のような`fpage`ではノンブルは変わりません。本では、最初の章より後の章は直前のページから続けて数えます。
+
 CRediTの役割は、[Contributor Roles Taxonomy](https://credit.niso.org)の14項目をケバブケースで書いたものです：`conceptualization`、`data-curation`、`formal-analysis`、`funding-acquisition`、`investigation`、`methodology`、`project-administration`、`resources`、`software`、`supervision`、`validation`、`visualization`、`writing-original-draft`、`writing-review-editing`。空白、アンダースコア、大文字は許容されます（`Writing – review & editing`は`writing-review-editing`として読まれます）。
 
 ### 検査と警告
@@ -140,13 +144,23 @@ CRediTの役割は、[Contributor Roles Taxonomy](https://credit.niso.org)の14�
     <tr><td><code>&#123;doi&#125;</code>、<code>&#123;doiUrl&#125;</code></td><td>DOIと、その<code>https://doi.org/</code>アドレス。</td></tr>
     <tr><td><code>&#123;journal&#125;</code>、<code>&#123;journalAbbrev&#125;</code></td><td>誌名と、その略記（略記がなければ誌名）。</td></tr>
     <tr><td><code>&#123;volume&#125;</code>、<code>&#123;issue&#125;</code>、<code>&#123;pages&#125;</code></td><td>巻、号、ページ範囲（<em>181–190</em>）または論文番号。</td></tr>
-    <tr><td><code>&#123;citation&#125;</code></td><td>書誌の1行：<em>J Mediterr Field Ecol 12(3): 181–190</em>。</td></tr>
+    <tr><td><code>&#123;citation&#125;</code></td><td>書誌の1行：<em>J Mediterr Field Ecol 12(3): 181–190</em>。<code>lpage</code>が<code>fpage</code>と同じ論文では、<code>&#123;pages&#125;</code>と同じく1ページだけを印刷します（<em>41–41</em>ではなく<em>41</em>。postext 1.140以降）。</td></tr>
     <tr><td><code>&#123;received&#125;</code>、<code>&#123;accepted&#125;</code>、<code>&#123;published&#125;</code></td><td>日付。<code>&#123;publishDate&#125;</code>と同じく文書の言語で書かれます。</td></tr>
     <tr><td><code>&#123;license&#125;</code></td><td>ライセンスの表示文。なければID、それもなければアドレス。</td></tr>
     <tr><td><code>&#123;keywords&#125;</code></td><td>カンマで区切ったキーワード。</td></tr>
     <tr><td><code>&#123;articleType&#125;</code></td><td>書かれたとおりの論文種別（<code>research-article</code>）。</td></tr>
   </tbody>
 </table>
+
+<em>postext 1.134 以降</em>、さらに3つのプレースホルダーが論文の`translations`を1言語ずつ印刷します。`{translatedTitle.pt}`はポルトガル語の表題、`{translatedAbstract.pt}`はその抄録、`{translatedKeywords.pt}`はカンマで区切ったそのキーワードを印刷します。言語はフロントマターと同じ書き方で、大文字と小文字は区別せず、`pt`は単独の`pt-BR`も読みます。論文にない翻訳は何も印刷せず、メタデータの欠落として数えます。二言語の章扉では、見出しの行に属性を付けずに、表題の下にもう一方の言語の表題を印刷できます。
+
+```json
+{
+  "kind": "text", "id": "trans", "content": "{translatedTitle.pt}", "italic": true, "overflow": "wrap",
+  "fontSize": { "value": 12.5, "unit": "pt" },
+  "placement": { "anchor": { "to": "#title", "edge": "below" }, "offset": { "y": { "value": 6, "unit": "pt" } }, "size": { "width": "fill" } }
+}
+```
 
 所属番号はUnicodeの上付き数字で、たいていの本文用書体が備えています。備えていない書体では、文書の記号用フォントから借ります。次の例では、論文のH1の冒頭に帯を置き、雑誌の行、表題、著者、所属機関、日付を印刷します。
 
@@ -255,6 +269,8 @@ JATS（Journal Article Tag Suite、ANSI/NISO Z39.96）は、学術雑誌が論�
 
 `journal-meta`には、雑誌のID、誌名、略記、ISSN、出版社が入ります。`article-meta`には、DOIと出版社のID、主題、表題とその翻訳、`contrib-id contrib-id-type="orcid"`を持つ`contrib`としての著者、用語のアドレスを伴う`role vocab="credit"`としてのCRediTの役割、責任著者のメールアドレスと同等貢献の印、`institution-wrap`とROR IDを持つ`aff`としての所属機関、`pub-date`と`history`としての日付、巻、号、ページまたは`elocation-id`、著作権とライセンスを収めた`permissions`、抄録、キーワード、各助成とその受給者を収めた`funding-group`が入ります。
 
+国名で書かれた国は英語で読み取られ、<em>postext 1.134 以降</em>は論文の言語でも読み取られます。そのため、ポルトガル語やスペイン語の論文の`Brasil`にはコード`BR`が付きます。`scielo`プロファイルでは、フロントマターが国のコードしか与えていない場合、印刷されたとおりの所属機関の行（`institution content-type="original"`）に論文の言語で国名を書きます。
+
 ### 数式
 
 `mathml+tex`では、各数式を`<alternatives>`を含む`inline-formula`または`disp-formula`として書き出します。中身はMathML（IDを持つ`mml:math`）とTeXのソース（`tex-math`）で、これがPubMed Centralの求める形です。番号付きの別行立て数式は`label`を保ち、`\eqref`はその数式への`xref`になります。`mathml`はMathMLだけを、`tex`はTeXだけを書き出します。MathMLは数式エンジンが生成します。エンジンを起動できない場合、数式はTeXだけで書き出され、書き出し側は`mathUnavailable`を警告します。読み取れない数式は`mathTexOnly`警告とともにTeXのまま残ります。
@@ -308,7 +324,24 @@ PMCとSciELOの規則は、これらのサービスが検査する項目の一�
 
 どのエントリーにも同じ固定の日付が入るので、同じ論文からは同じバイト列が得られます。
 
-`crossrefDeposit(article, options)`は、論文のDOIのCrossref登録ファイル（スキーマ5.3.1）を書き出します。雑誌、号、論文（表題、ORCID iD付きの著者、ROR ID付きの所属機関）、`jats:abstract`としての抄録、日付、ページ、研究助成（`fr:program`）、ライセンス（`ai:program`）、ランディングページを伴うDOI、参考文献が入ります。登録者の名前とメールアドレス、registrant、ランディングページのアドレス（`resourceUrl`）が必要です。Postextはどこにも登録しません。ファイルは、ご自身の認証情報でCrossrefのWeb登録フォームまたは登録APIからアップロードしてください。
+`crossrefDeposit(article, options)`は、論文のDOIのCrossref登録ファイル（スキーマ5.3.1）を書き出します。雑誌、号、論文（表題、ORCID iD付きの著者、ROR ID付きの所属機関）、`jats:abstract`としての抄録、日付、ページ、研究助成（`fr:program`）、ライセンス（`ai:program`）、ランディングページを伴うDOI、参考文献が入ります。登録者の名前とメールアドレス、registrant、ランディングページのアドレス（`resourceUrl`）が必要です。
+
+<em>postext 1.134 以降</em>、1つの登録ファイルに号全体を収められます。`crossrefDeposit`に`{ article, resourceUrl, references?, abstract? }`のリストと、論文に共通のオプション（登録者、registrant、`batchId`、`timestamp`）を渡します。ファイルには1つの`journal_issue`が入り、その日付は収めた論文のうち最初に出たものの日付になります。論文ごとの`journal_article`は、渡した順に入ります。どの論文も号の雑誌、巻、号を示す必要があり、別のものを示す論文があると例外を投げます。
+
+```ts
+const issue = crossrefDeposit(results.map((r, i) => ({
+  article: r.article,
+  resourceUrl: `https://journal.example.org/article/view/${ids[i]}`,
+  references: r.references,
+  abstract: r.abstract,
+})), {
+  depositor: { name: 'Example Field Press', email: 'doi@example.org' },
+  registrant: 'Example Field Press',
+  batchId: 'jmfe-12-3',
+});
+```
+
+Postextはどこにも登録しません。ファイルは、ご自身の認証情報でCrossrefのWeb登録フォームまたは登録APIからアップロードしてください。
 
 ## コードから
 

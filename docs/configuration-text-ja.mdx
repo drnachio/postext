@@ -160,6 +160,12 @@ export const metadata = {
       <td><code>false</code>にすると、見出しの直後に続く最初の段落を字下げなし（天付き）で組みます。欧文書籍や学術論文で広く使われる組版慣習で、<a href="/ja/docs/document-format-directives#space"><code>:::space</code></a>の直後の段落にも同様に適用されます。見出しと段落のあいだに本文の流れから外れた要素（サイド段<code>span: 'side'</code>の囲み、ページ上下へのフロートや固定配置の囲み、フロートの図版）が挟まっていても、それらを飛び越えて「見出し直後」と判定します。一方、本文中に置いた囲み（<code>placement: 'here'</code>）が挟まった場合は直後とみなされず、続く段落は通常どおり字下げされます。<code>hangingIndent</code>が有効なときは効果がありません。</td>
     </tr>
     <tr>
+      <td><code>indentFirstInBox</code></td>
+      <td><code>boolean</code></td>
+      <td><code>indentAfterHeading</code>と同じ</td>
+      <td><code>false</code>にすると、囲み（<code>:::callout</code>）の最初の段落を、囲みの前に何があっても、見出しの直後と同じく字下げなしで組みます。未設定のときは<code>indentAfterHeading</code>に従います。最初の段落を字下げなしで組む本では囲みの冒頭も字下げなしになり、すべての段落を字下げする本では囲みの冒頭も字下げされます。<code>true</code>では、囲みの直前が見出しでない限り字下げします。囲みのスタイルの<code>body.firstLineIndent</code>は、囲み内のほかの段落の字下げです。postext 1.140より前に保存され、<code>indentAfterHeading: false</code>を設定した本は、組まれたとおりになるよう<code>true</code>として読み込まれます。postext 1.140以降。</td>
+    </tr>
+    <tr>
       <td><code>maxWordSpacing</code></td>
       <td><code>number</code></td>
       <td><code>2</code></td>

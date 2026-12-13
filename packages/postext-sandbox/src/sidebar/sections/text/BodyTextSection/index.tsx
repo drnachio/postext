@@ -376,6 +376,14 @@ export const BodyTextSection = memo(function BodyTextSection() {
           onReset={() => resetField('indentAfterHeading')}
         />
         <ToggleSwitch
+          label={labels.bodyIndentFirstInBox}
+          checked={bodyText.indentFirstInBox}
+          onChange={(checked) => updateBodyText({ indentFirstInBox: checked })}
+          tooltip={labels.bodyIndentFirstInBoxTooltip}
+          isDefault={raw?.indentFirstInBox === undefined}
+          onReset={() => resetField('indentFirstInBox')}
+        />
+        <ToggleSwitch
           label={labels.bodyHangingIndent}
           checked={bodyText.hangingIndent}
           onChange={(checked) => updateBodyText({ hangingIndent: checked })}

@@ -44,6 +44,8 @@ export function sectionHasOverrides(config: PostextConfig, section: SettingsSect
     // The libraries edit in place; Box styles and Page templates carry the dot.
     case 'modules':
     case 'frameStyles':
+    // Formula reading only reads the maths settings (#1978).
+    case 'mathReading':
       return false;
     // The composition rules are their own section's (#1540).
     case 'bodyText':

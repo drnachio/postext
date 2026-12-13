@@ -271,7 +271,7 @@ def resource_types(lang: str) -> list[dict]:
 def body_text(lang: str) -> dict:
     return {
         "fontFamily": TEXT, "fontSize": pt(9.3), "lineHeight": pt(13.2), "textAlign": "left",
-        "firstLineIndent": mm(0), "indentAfterHeading": False, "paragraphSpacing": True,
+        "firstLineIndent": mm(0), "indentAfterHeading": False, "indentFirstInBox": True, "paragraphSpacing": True,
         "color": col("ink"), "boldColor": col("ink"), "italicColor": col("ink"),
         "referenceColor": col("band"), "referenceBold": False, "referenceItalic": True,
         "hyphenation": {"enabled": True, "locale": "es" if lang == "es" else "en-us"},

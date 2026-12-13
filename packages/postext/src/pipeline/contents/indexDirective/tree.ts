@@ -7,6 +7,7 @@ import type { ResolvedConfig, ContentWarning } from '../../../vdt.js';
 import { resolvedLocale } from '../../config.js';
 import { stringsFor } from '../../../hyphenation/locale.js';
 import { LATIN_INDEX_LABELS } from '../../../defaults/text/latinLanguageStrings.js';
+import { INDIC_INDEX_LABELS } from '../../../defaults/text/indicLanguageStrings.js';
 
 /** A page number's link target, carried as a Markdown link while the entry
  *  is measured and turned into `VDTLineSegment.pageLink` after. */
@@ -115,6 +116,7 @@ const LABELS: Record<string, IndexLabels> = {
   ko: { see: '→', seeAlso: '→', seeAlsoAfter: '도 참조', symbols: '기호', numbers: '숫자', refPunctuation: KOREAN_REF_PUNCTUATION },
   ar: { see: 'انظر', seeAlso: 'انظر أيضًا', symbols: 'رموز', numbers: 'أرقام', refPunctuation: ARABIC_REF_PUNCTUATION },
   ...LATIN_INDEX_LABELS,
+  ...INDIC_INDEX_LABELS,
 };
 
 export function labelsFor(locale: string): IndexLabels {

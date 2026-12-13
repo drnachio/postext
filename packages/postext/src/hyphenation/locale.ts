@@ -1,4 +1,5 @@
 import type { CjkRegion, DigitSystem, HyphenationLocale, LocaleTag, NumeralsSetting } from '../types.js';
+import { INDIC_SCRIPTS } from './patterns/indic/index.js';
 
 /** The languages whose hyphenation patterns ship with the engine. */
 export const HYPHENATION_LOCALES: readonly HyphenationLocale[] = Object.freeze([
@@ -9,6 +10,8 @@ export const HYPHENATION_LOCALES: readonly HyphenationLocale[] = Object.freeze([
   // scripts/hyphenation-patterns.mjs).
   'en-gb', 'pl', 'sk', 'sv', 'da', 'nb', 'nn', 'fi', 'is', 'et', 'lt', 'hr', 'sl', 'sr-latn', 'tr',
   'cy', 'ga', 'eu', 'gl', 'af', 'la',
+  // The Indic languages of #2014 (hyph-utf8, MIT).
+  'hi', 'mr', 'bn', 'as', 'pa', 'gu', 'or', 'ta', 'te', 'kn', 'ml',
 ] as const);
 
 const BUNDLED = new Set<string>(HYPHENATION_LOCALES);
@@ -332,6 +335,10 @@ export function matchHyphenationLocale(tag: string): HyphenationLocale | undefin
   // A language also written in another script (`kk-Latn`, `mn-Mong`) has
   // patterns for Cyrillic only.
   if (CYRILLIC_LOCALES.has(lang)) return localeScript(t) === 'Cyrl' ? (lang as HyphenationLocale) : undefined;
+  // An Indic language has patterns for its own script only (Punjabi in
+  // Gurmukhi, not in Shahmukhi; Hindi in Devanagari, not in Latin letters).
+  const indic = INDIC_SCRIPTS[lang as keyof typeof INDIC_SCRIPTS];
+  if (indic !== undefined) return localeScript(t) === indic ? (lang as HyphenationLocale) : undefined;
   return BUNDLED.has(lang) ? (lang as HyphenationLocale) : undefined;
 }
 

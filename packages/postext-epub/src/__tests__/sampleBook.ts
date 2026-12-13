@@ -464,3 +464,24 @@ export function boxIconsSampleBook(): VDTDocument[] {
     resources: [ring],
   });
 }
+
+/** A diagram whose nodes link (#1971): one to the web, one to a heading
+ *  of the book, a tooltip on each, and a sequence diagram shown whole. */
+export function diagramSampleBook(): VDTDocument[] {
+  const markdown = [
+    '# Diagrams', '', para, '',
+    '```mermaid {#fig-links caption="Where to read on"}',
+    'flowchart LR',
+    '  A[Guide] --> B[Search]',
+    '  click A "https://example.org/guide" "Open the guide"',
+    '  click B "#sec-search" "How search works"',
+    '```', '',
+    '```mermaid {reveal=steps}',
+    'sequenceDiagram',
+    '  Reader->>Book: Open',
+    '  Book-->>Reader: Page',
+    '```', '',
+    '## Search {#sec-search}', '', para,
+  ].join('\n');
+  return buildBundle({ chapters: [{ markdown }], config, resources });
+}

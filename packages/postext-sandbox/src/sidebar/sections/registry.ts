@@ -48,6 +48,7 @@ export type SettingsSectionId =
   | 'unordered-lists'
   | 'ordered-lists'
   | 'math'
+  | 'mathReading'
   | 'footnotes'
   | 'links'
   | 'lineNumbers'
@@ -182,6 +183,9 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionEntry[] = [
   { id: 'markStyles', group: 'text', labelKey: 'markStylesSection', configKeys: ['markStyles'] },
   { id: 'codeStyle', group: 'text', labelKey: 'codeStyleSection', configKeys: ['codeStyle'] },
   { id: 'math', group: 'text', labelKey: 'mathSection', configKeys: ['math'] },
+  // What a screen reader and a braille display get from a formula (#1978):
+  // read only, from `math` and `braille`.
+  { id: 'mathReading', group: 'text', labelKey: 'mathReadingSection', configKeys: ['math'] },
   { id: 'footnotes', group: 'text', labelKey: 'footnotesSection', configKeys: ['footnotes'] },
   // External links in print (#1302): the address, a note or a QR code.
   { id: 'links', group: 'text', labelKey: 'linksSection', configKeys: ['links'] },

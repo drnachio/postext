@@ -29,6 +29,8 @@ export interface ResolvedBodyTextConfig {
   firstLineIndent: Dimension;
   hangingIndent: boolean;
   indentAfterHeading: boolean;
+  /** `bodyText.indentFirstInBox`, `indentAfterHeading` when unset. */
+  indentFirstInBox: boolean;
   maxWordSpacing: number;
   minWordSpacing: number;
   maxJustifyTracking: number;

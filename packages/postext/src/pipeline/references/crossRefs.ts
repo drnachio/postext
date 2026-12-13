@@ -11,6 +11,7 @@ import type { OutlineEntry } from '../../types.js';
 import { stringsFor } from '../../hyphenation/locale.js';
 import { toCapitals } from '../text/greekCaps.js';
 import { LATIN_CROSS_REF_STRINGS } from '../../defaults/text/latinLanguageStrings.js';
+import { INDIC_CROSS_REF_STRINGS } from '../../defaults/text/indicLanguageStrings.js';
 
 const NBSP = ' ';
 
@@ -136,6 +137,7 @@ const CROSS_REF_STRINGS: Readonly<Record<string, CrossRefStrings>> = {
   // «انظر الفصل ٣», «القسم ٢-١», «ص ١٢» (ص for صفحة).
   ar: { chapter: `الفصل${NBSP}{n}`, section: `القسم${NBSP}{n}`, page: `ص${NBSP}{n}` },
   ...LATIN_CROSS_REF_STRINGS,
+  ...INDIC_CROSS_REF_STRINGS,
 };
 
 /** The built-in cross-reference words for a document language. */

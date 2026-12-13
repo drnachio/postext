@@ -181,3 +181,10 @@ export function splitStatements(text: string): string[] {
   out.push(text.slice(start));
   return out.map((s) => s.trim()).filter((s) => s !== '');
 }
+
+/** Whether a node's link is one Postext follows (#1971): http(s), mail, a
+ *  telephone number, a relative path or a `#fragment`; never a script. */
+export function safeDiagramLink(url: string): boolean {
+  const u = url.trim();
+  return u !== '' && /^(?:https?:|mailto:|tel:|#|\.{0,2}\/|[\w.-]+(?:[/?#]|$))/i.test(u) && !/^(?:javascript|data|vbscript):/i.test(u);
+}

@@ -8898,5 +8898,37 @@
       "ru": "Корейский текст по словам"
     },
     "theme": "type"
+  },
+  "Q282": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set a Hindi book in Devanagari, with shaped conjuncts and words divided only between syllables?",
+      "es": "¿Cómo compongo un libro en hindi, en devanagari, con los grupos consonánticos bien formados y las palabras divididas solo entre sílabas?",
+      "ca": "Com componc un llibre en hindi, en devanagari, amb els grups consonàntics ben formats i les paraules partides només entre síl·labes?",
+      "zh": "怎样用天城文排印地语书，让连字正确成形，词只在音节之间断开？",
+      "ar": "كيف أنضّد كتابًا بالهندية بخط الديفاناغاري، بحروف مركّبة مشكّلة صحيحًا وكلمات لا تُقسم إلا بين المقاطع؟",
+      "ja": "ヒンディー語の本をデーヴァナーガリーで組み、結合文字を正しく形づくり、語を音節のあいだでだけ分割するには？",
+      "pt": "Como componho um livro em híndi, em devanágari, com os encontros consonantais bem formados e as palavras divididas só entre sílabas?",
+      "fr": "Comment composer un livre en hindi, en devanagari, avec les ligatures bien formées et des mots coupés seulement entre deux syllabes ?",
+      "de": "Wie setze ich ein Hindi-Buch in Devanagari, mit richtig geformten Ligaturen und Wörtern, die nur zwischen Silben getrennt werden?",
+      "it": "Come compongo un libro in hindi, in devanagari, con le legature ben formate e le parole divise solo tra sillabe?",
+      "el": "Πώς στοιχειοθετώ ένα βιβλίο στα χίντι, σε ντεβαναγκάρι, με σωστά σχηματισμένα συμπλέγματα και λέξεις που χωρίζονται μόνο ανάμεσα σε συλλαβές;",
+      "ru": "Как набрать книгу на хинди деванагари, с правильно сформированными лигатурами и переносом только между слогами?"
+    },
+    "index": {
+      "en": "Hindi text in Devanagari",
+      "es": "Texto hindi en devanagari",
+      "ca": "Text hindi en devanagari",
+      "zh": "天城文印地语排版",
+      "ar": "النص الهندي بالديفاناغاري",
+      "ja": "デーヴァナーガリーのヒンディー語",
+      "pt": "Texto híndi em devanágari",
+      "fr": "Texte hindi en devanagari",
+      "de": "Hindi-Text in Devanagari",
+      "it": "Testo hindi in devanagari",
+      "el": "Κείμενο χίντι σε ντεβαναγκάρι",
+      "ru": "Текст на хинди деванагари"
+    },
+    "theme": "type"
   }
 }

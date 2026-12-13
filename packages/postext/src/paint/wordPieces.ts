@@ -72,6 +72,9 @@ const JOINED: readonly (keyof VDTLineSegment)[] = ['bold', 'italic', 'href', 'ca
  *  blocks on, whose characters the layout measures one by one. */
 const WORD_TEXT_RE = /^[\u0000-\u2E7F]+$/;
 
+/** A letter or mark of an Indic script (Devanagari to Sinhala). */
+const INDIC_RE = /[\u0900-\u0DFF]/;
+
 /** How far two widths of a word may be apart and still be the same, as a
  *  part of the wider: above the rounding of two sums of advances, below
  *  any kerned pair. */
@@ -104,7 +107,11 @@ function sameStyle(a: VDTLineSegment, b: VDTLineSegment): boolean {
  * stretch from it on is also one text when it is off by as much. The
  * longest stretch from each piece on wins; a piece in no stretch is set
  * alone. Empty when every piece is as wide alone as measured (a plain
- * paragraph's, a word with nothing across its cuts).
+ * paragraph's, a word with nothing across its cuts), unless the word is in
+ * an Indic script (#2014): its pieces are joined wherever the word set
+ * whole is as wide as measured, so it is shaped as one run and read back
+ * as one word (a PDF reader sets a space where a syllable's vowel sign,
+ * drawn over its consonant, ends the piece short of its advance).
  */
 export function joinedWordPieces(pieces: readonly WordPiece[], widthOf: (text: string) => number, opensLine = false): [from: number, to: number][] {
   const stretches: [number, number][] = [];
@@ -114,8 +121,9 @@ export function joinedWordPieces(pieces: readonly WordPiece[], widthOf: (text: s
   let lastOff = -1;
   // How much wider each piece is alone than its place.
   const over = pieces.map((piece) => widthOf(piece.text) - piece.width);
+  const indic = pieces.some((piece) => INDIC_RE.test(piece.text));
   const off = pieces.map((piece, i) => {
-    const differs = !sameWidth(piece.width + over[i]!, piece.width);
+    const differs = indic || !sameWidth(piece.width + over[i]!, piece.width);
     if (differs) lastOff = i;
     return differs;
   });

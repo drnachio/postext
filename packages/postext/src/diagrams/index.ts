@@ -5,7 +5,9 @@ export { parseDiagram, DIAGRAM_FORMATS, DIAGRAM_FORMAT_NAMES, type DiagramParse 
 export { BUILTIN_THEMES, BUILTIN_THEME_IDS, MERMAID_THEME_NAMES } from './themes.js';
 export { diagramPaintStyle, type DiagramBook, type DiagramPaintStyle } from './style.js';
 export { describeDiagram } from './alt.js';
-export type { DiagramRender, DiagramWarning } from './types.js';
+export type { DiagramRender, DiagramWarning, DiagramNodeBox, DiagramNudge } from './types.js';
+/** Layout hints as the `nudge` fence attribute writes them (#1972). */
+export { readNudgeAttr, writeNudgeAttr } from '../parse/diagramFence.js';
 export type * from './model.js';
 
 /** The fenced-block languages read as diagrams, with their format. */

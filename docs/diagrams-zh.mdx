@@ -139,6 +139,8 @@ digraph {
     <tr><td><code>align=…</code></td><td>比栏窄时的对齐方式：<code>left</code>、<code>center</code> 或 <code>right</code></td></tr>
     <tr><td><code>alt="…"</code></td><td>读屏软件朗读的文字。不写时，Postext 根据图表内容（框和箭头、扇区及其数值）自动生成描述</td></tr>
     <tr><td><code>theme=…</code></td><td>用另一个主题绘制这张图表</td></tr>
+    <tr><td><code>nudge="B:2.5,-1"</code></td><td>布局提示：节点 <code>B</code> 从排版放置的位置向右移 2.5 em、向上移 1 em（自 postext 1.134 起；见下文“手动移动方框”）</td></tr>
+    <tr><td><code>reveal=steps</code>、<code>reveal=none</code></td><td>不论 <code>diagrams.stepReveal</code> 如何设置，在 HTML 输出中逐条显示这张时序图，或保持完整（自 postext 1.134 起）</td></tr>
     <tr><td><code>listing</code></td><td>保持为代码：印成代码清单，而不是图</td></tr>
   </tbody>
 </table>
@@ -249,6 +251,36 @@ Mermaid 允许图表自带颜色：`style A fill:#f9f`、`classDef` 中的颜色
 - `ignore`：舍弃，不给警告。
 - `honour`：照写的颜色绘制。
 
+## 屏幕上的链接与步骤
+
+自 postext 1.134 起，由 `click` 行赋予链接的节点在 HTML 输出、两种 EPUB 版式和 Folio 中都是链接，指针停在上面时会显示它的提示文字：
+
+````markdown
+```mermaid
+flowchart LR
+  A[指南] --> B[搜索]
+  click A "https://example.org/guide" "打开指南"
+  click B "#sec-search" "搜索如何工作"
+```
+````
+
+以 `#…` 为目标的链接指向书中的锚点或资源；`click A href "…" "…" _blank` 在 HTML 输出中用新窗口打开链接。函数回调（`click A doSomething`）不会执行，因为 Postext 不运行脚本，但它的提示文字会保留。用 Graphviz（`URL`、`href`、`tooltip`）和 D2（`link`、`tooltip`）写的链接同样有效。印刷和 PDF 不变。
+
+`diagrams.stepReveal: true` 让 HTML 输出中的每张时序图逐条显示消息，图的上角有前进、后退按钮；打开时所有消息都可见。代码块上的 `reveal=steps` 为单张图开启此功能，`reveal=none` 让某张图保持完整。这些步骤不需要脚本，印刷、PDF 和 EPUB 中显示的是完整的图。
+
+## 手动移动方框
+
+每次构建都会重新计算布局，所以方框总是落在规则安排的位置。若想让某个方框放在别处，可以在 Sandbox 中移动它：在<strong>版面设计</strong>模式下，在 Canvas 或 HTML 预览中拖动流程图、状态图、类图或实体关系图（或 DOT、D2 图）里的方框。这次移动作为布局提示保存在图旁，绝不写进图的源代码：
+
+````markdown
+```mermaid {nudge="B:2.5,-1"}
+flowchart TD
+  A --> B --> C
+```
+````
+
+每条提示是一个节点 id 和它向右、向下移动的距离，单位是节点标签的 em，因此字号改变时比例不变。保存在书籍资源中的图把提示放在 `diagram.nudge` 中（`{ B: { x: 2.5, y: -1 } }`）。连线和节点所在的分组随之移动；只要节点 id 不变，提示在任何修改后都会保留，所有输出和导出都会用到它。双击移动过的方框可让它回到原位。节点已不存在的提示会被丢弃并给出 `staleHint` 警告，在 Sandbox 中下一次移动时写入的提示将不再包含它。
+
 ## 关闭此功能
 
 `diagrams.enabled: false` 会把所有图表代码块印成代码。在这项功能之前保存的书（配置规则 23 及更早）如果正文中有 `mermaid` 代码块，会以 `enabled: false` 打开，排版与原来一致；打开此项即可绘制其中的图表。同样，在 postext 1.138 之前保存的书（规则 24 及更早）如果正文中有 `dot`、`graphviz`、`d2`、`plantuml` 或 `puml` 代码块，会以 `diagrams.inputs: ['mermaid']` 打开，这些代码块保持为代码，直到你加入它们的语言。
@@ -273,20 +305,21 @@ Mermaid 允许图表自带颜色：`style A fill:#f9f`、`classDef` 中的颜色
     <tr><td><code>chartDataMissing</code></td><td>没有数值的统计图</td></tr>
     <tr><td><code>scaled</code></td><td>为适应栏宽而缩小到 <code>diagrams.minScale</code> 以下</td></tr>
     <tr><td><code>hairline</code>、<code>textTooSmall</code></td><td>缩放后线条或文字低于 <code>diagrams.print</code> 的规定</td></tr>
+    <tr><td><code>staleHint</code></td><td>布局提示（<code>nudge</code>）指向图中已不存在的节点；该提示被丢弃</td></tr>
   </tbody>
 </table>
 
 ## 在 Sandbox 中
 
-相关设置位于 **图与表 › 图表**、**图表类** 和 **图表主题**。“图表”部分中的 **图表语言** 用来逐一开启或关闭各种代码块语言。每个字段在你设定之前都显示主题给出的值；某种图表的外观，在“图表”部分底部选中该类型后设定。
+相关设置位于 **图与表 › 图表**、**图表类** 和 **图表主题**。“图表”部分中的 **图表语言** 用来逐一开启或关闭各种代码块语言。每个字段在你设定之前都显示主题给出的值；某种图表的外观，在“图表”部分底部选中该类型后设定。“图表”部分中的<strong>时序图逐步显示</strong>用来设置 `diagrams.stepReveal`。在<strong>版面设计</strong>模式下，可在 Canvas 和 HTML 预览中拖动图形类图表的方框，双击可让方框回到原位。
 
 ## 面向开发者
 
-`renderDiagram(source, format, options)` 把 `format`（`'mermaid'`、`'dot'`、`'d2'` 或 `'plantuml'`）格式的源码绘制成 SVG 以及 Postext 绘制的元素；`parseMermaid` 返回 Mermaid 源码的模型，`parseDiagram(source, format)` 返回四种格式中任一种的模型；`DIAGRAM_FORMATS` 列出这些格式，`DIAGRAM_FORMAT_NAMES` 列出它们的名称；`describeDiagram` 返回用作替代文本的文字描述；`diagramLookOf(config, type, theme)` 返回某个配置下图表的外观。`DIAGRAM_THEME_IDS` 列出内置主题，`MERMAID_TYPES` 列出能绘制的 Mermaid 类型。
+`renderDiagram(source, format, options)` 把 `format`（`'mermaid'`、`'dot'`、`'d2'` 或 `'plantuml'`）格式的源码绘制成 SVG 以及 Postext 绘制的元素；`parseMermaid` 返回 Mermaid 源码的模型，`parseDiagram(source, format)` 返回四种格式中任一种的模型；`DIAGRAM_FORMATS` 列出这些格式，`DIAGRAM_FORMAT_NAMES` 列出它们的名称；`describeDiagram` 返回用作替代文本的文字描述；`diagramLookOf(config, type, theme)` 返回某个配置下图表的外观。`DIAGRAM_THEME_IDS` 列出内置主题，`MERMAID_TYPES` 列出能绘制的 Mermaid 类型。自 postext 1.134 起，绘制好的图会给出它的 `nodes`（方框、标签、链接、提示文字）和 `em`，时序图会给出它的 `steps`；`renderDiagram` 接受 `nudge`，`readNudgeAttr` 和 `writeNudgeAttr` 读写 `nudge` 属性。
 
 ## 这一版的限制
 
 - 只能绘制上表列出的 Mermaid 类型；DOT、D2 和 PlantUML 只支持[其他图表语言](#其他图表语言)中列出的子集。
-- 图表只绘制一次，作为印刷用图：没有动画，不能点击跳转，也不能拖动编辑。
+- 在屏幕上，图表比印刷多做两件事：带链接的节点是链接（HTML、EPUB、Folio），时序图可以逐步显示（HTML）。没有别的动画。
 - 布局是 Postext 自己的。它遵循 Mermaid 的方向、顺序和分组，但框的位置与 Mermaid 网页渲染器不完全相同。
 - 图表从不跨栏或跨页拆分。较高的图表请控制在一页之内，或拆成两张。

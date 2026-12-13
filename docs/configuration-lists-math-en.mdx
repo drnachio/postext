@@ -672,4 +672,6 @@ In the browser the rules of each language are read from the esm.sh CDN, on the p
 
 The content warnings report formulas a reader will not get whole, once per TeX: `macroUnknown` (a command neither MathJax nor `math.macros` knows, printed in red), `mathmlUnsupported` (MathML outside MathML Core, such as `\enclose`, which some reading systems skip) and `speechUnavailable` (spoken alt text asked for in a language the engine does not speak).
 
+In the Sandbox, the **Formula reading** tab of the Design panel's Typography group (since postext 1.134) shows what a reader gets from the formula selected on a page or the one round the editor's caret: its MathML, the alt text the HTML and EPUB outputs name it by (`math.altText`), its spoken reading in the language and style of `math.speech`, with a **Play** button that says it through the browser's speech synthesis, and its braille cells, in Nemeth or as TeX in the text's code, as `braille.mathCode` asks. Below them it lists the book's formulas with `math` warnings: a row reads that formula in the tab, its button shows it in the text.
+
 For the Markdown syntax—inline `$...$`, display `$$...$$`, and escaping literal dollar signs—see [Document format](/en/docs/document-format-inline#mathematical-formulas).

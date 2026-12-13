@@ -71,10 +71,11 @@ export function affiliationsText(article: ArticleMetadata, separator = ' · '): 
     .filter((s) => s.trim()).join(separator);
 }
 
-/** "Journal Title 12(3): 181–190" */
+/** "Journal Title 12(3): 181–190", one page alone when the article ends
+ *  where it starts (#2021). */
 export function citationLine(article: ArticleMetadata): string {
   const j = article.journal?.abbrev ?? article.journal?.title ?? '';
   const vi = (article.volume ?? '') + (article.issue ? `(${article.issue})` : '');
-  const pages = article.fpage ? (article.lpage ? `${article.fpage}–${article.lpage}` : article.fpage) : article.elocation ?? '';
+  const pages = article.fpage ? (article.lpage && article.lpage !== article.fpage ? `${article.fpage}–${article.lpage}` : article.fpage) : article.elocation ?? '';
   return [j, [vi, pages].filter(Boolean).join(': ')].filter(Boolean).join(' ');
 }

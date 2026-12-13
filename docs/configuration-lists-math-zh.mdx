@@ -672,4 +672,6 @@ texToMathML('x^2', false)?.mathml;          // <math …><msup>…</msup>…</ma
 
 内容警告会列出读者无法完整获取的公式，每段 TeX 只报告一次：`macroUnknown`（MathJax 与 `math.macros` 都不认识的命令，以红色印出）、`mathmlUnsupported`（超出 MathML Core 的 MathML，例如 `\enclose`，部分阅读系统会跳过）以及 `speechUnavailable`（为引擎不支持朗读的语言请求了朗读式替代文本）。
 
+在 Sandbox 中，“版面设计”面板“字体排印”组里的<strong>公式朗读</strong>标签页（自 postext 1.134 起）显示读者从页面上选中的公式、或从编辑器光标所在的公式得到的内容：公式的 MathML，HTML 与 EPUB 输出用来命名它的替代文本（`math.altText`），按 `math.speech` 的语言和风格给出的朗读文本，以及<strong>播放</strong>按钮（用浏览器的语音合成读出），还有按 `braille.mathCode` 写成的盲文点字：Nemeth 码，或以正文盲文码书写的 TeX。下方列出书中带 `math` 警告的公式：点一行即在标签页中朗读该公式，行内按钮则在正文中显示它。
+
 关于文档正文中书写公式的 Markdown 语法（行内 `$...$`、独立 `$$...$$` 以及转义字面美元符号），参见[文档格式](/zh/docs/document-format-inline#数学公式)。
