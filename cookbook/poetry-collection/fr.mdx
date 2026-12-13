@@ -42,7 +42,7 @@ Un style de titre peut passer à une nouvelle page et y dessiner une maquette :
 
 <Excerpt region="contents" />
 
-`:::toc` liste chaque titre dont le style l’autorise, avec le chiffre tiré du même gabarit et l’étiquette de la page où tombe le titre. La composition remet le livre en page jusqu’à ce que ces étiquettes de page ne changent plus ([table des matières](/fr/docs/configuration-notes-references#table-des-matières)). Le titre de la page elle-même, Contents, a un style avec `numbered: false` ; sans lui, Contents serait le poème I. Les points de conduite `'. '` mettent une espace après chaque point. Les points sont alignés à droite : ils s’alignent donc d’une entrée à l’autre, et ils s’impriment dans le caractère et la couleur des numéros de page, parce que `toc.leader` n’a pas de réglage de couleur.
+`:::toc` liste chaque titre dont le style l’autorise, avec le chiffre tiré du même gabarit et l’étiquette de la page où tombe le titre. La composition remet le livre en page jusqu’à ce que ces étiquettes de page ne changent plus ([table des matières](/fr/docs/configuration-notes-references#table-des-matières)). Le titre de la page elle-même, Contents, a un style avec `numbered: false` ; sans lui, Contents serait le poème I. Les points de conduite `'. '` mettent une espace après chaque point. Les points sont alignés à droite : ils s’alignent donc d’une entrée à l’autre ; sans couleur propre sur `toc.leader`, ils prennent le caractère et la couleur des numéros de page (`toc.leader.color` permet de les teinter à part).
 
 ### 6 · Un ornement est un type de ressource sans étiquette
 

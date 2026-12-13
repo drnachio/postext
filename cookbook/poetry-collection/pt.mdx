@@ -42,7 +42,7 @@ Um estilo de título pode quebrar para uma página nova e desenhar um design nel
 
 <Excerpt region="contents" />
 
-`:::toc` lista cada título cujo estilo permite a entrada, com o numeral do mesmo modelo e o rótulo da página em que o título cai. A composição diagrama o livro de novo até que esses rótulos de página parem de mudar ([sumário](/pt/docs/configuration-notes-references#sumário)). O título da própria página, Contents, tem um estilo com `numbered: false`; sem ele, Contents seria o poema I. O preenchimento `'. '` põe um espaço depois de cada ponto. Os pontos ficam alinhados à direita, para coincidirem de uma entrada para a outra, e saem na fonte e na cor dos números de página, porque `toc.leader` não tem configuração de cor.
+`:::toc` lista cada título cujo estilo permite a entrada, com o numeral do mesmo modelo e o rótulo da página em que o título cai. A composição diagrama o livro de novo até que esses rótulos de página parem de mudar ([sumário](/pt/docs/configuration-notes-references#sumário)). O título da própria página, Contents, tem um estilo com `numbered: false`; sem ele, Contents seria o poema I. O preenchimento `'. '` põe um espaço depois de cada ponto. Os pontos ficam alinhados à direita, para coincidirem de uma entrada para a outra; sem cor própria em `toc.leader`, eles herdam a fonte e a cor dos números de página (`toc.leader.color` permite colori-los à parte).
 
 ### 6 · Um ornamento é um tipo de recurso sem rótulo
 

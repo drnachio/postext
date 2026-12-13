@@ -42,7 +42,7 @@ Uno stile di titolo può passare a una nuova pagina e disegnarvi una grafica, qu
 
 <Excerpt region="contents" />
 
-`:::toc` elenca ogni titolo che il suo stile lascia entrare, con il numero romano dallo stesso modello e l’etichetta della pagina su cui cade il titolo. La composizione reimpagina il libro finché quelle etichette di pagina smettono di cambiare ([indice](/it/docs/configuration-notes-references#indice-dei-contenuti)). Il titolo della pagina stessa, «Contents», ha uno stile con `numbered: false`; senza, «Contents» sarebbe la poesia I. Il riempitivo `'. '` mette uno spazio dopo ogni punto. I puntini sono allineati a destra, quindi si allineano da una voce all’altra, e si stampano nel carattere e nel colore dei numeri di pagina perché `toc.leader` non ha un’impostazione di colore.
+`:::toc` elenca ogni titolo che il suo stile lascia entrare, con il numero romano dallo stesso modello e l’etichetta della pagina su cui cade il titolo. La composizione reimpagina il libro finché quelle etichette di pagina smettono di cambiare ([indice](/it/docs/configuration-notes-references#indice-dei-contenuti)). Il titolo della pagina stessa, «Contents», ha uno stile con `numbered: false`; senza, «Contents» sarebbe la poesia I. Il riempitivo `'. '` mette uno spazio dopo ogni punto. I puntini sono allineati a destra, quindi si allineano da una voce all’altra; senza un colore proprio su `toc.leader`, prendono il carattere e il colore dei numeri di pagina (`toc.leader.color` li colora a parte).
 
 ### 6 · Un ornamento è un tipo di risorsa senza etichetta
 

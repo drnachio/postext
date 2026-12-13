@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 015 · Poems set line by line ═════════════════════════════
 // https://postext.dev/en/cookbook/poetry-collection
 // Code: MIT · Text: G. M. Hopkins, Poems, 1918 (PD) · Plate: diffusion models · Sprig: code
-// Fonts: Sorts Mill Goudy, Italiana, Marcellus SC (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Sorts Mill Goudy, Italiana, Marcellus SC (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -133,8 +133,22 @@ const folio = (pages) => ({ kind: 'text', id: `folio-${pages}`, content: '{pageN
   fontFamily: 'Marcellus SC', fontSize: pt(9), color: col('muted'), align: 'center',
   placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(10) } } });
 
-const config = () => ({ locale: 'en-us', // the sample is in English
-  colorPalette,
+const inCol = (y, w) => ({ anchor: { to: 'container', edge: 'top' }, offset: { y: mm(y) },
+  ...(w && { size: { width: mm(w) } }) });
+const screenLeaf = { ...leaf, span: 'column', breakBefore: { enabled: false } };
+const screenFront = [
+  { id: 'half-title', ...screenLeaf, hidden: true },
+  { id: 'plate', ...screenLeaf, marginTop: pt(0), marginBottom: pt(LEAD), advancedDesign: design(
+    image('plate', inCol(0, 92)), { ...front[1].advancedDesign.slot.elements[1],
+      placement: { anchor: { to: '#plate', edge: 'below' }, offset: { y: mm(-7) } } }) },
+  { id: 'title-page', ...screenLeaf, marginTop: pt(LEAD), marginBottom: pt(LEAD * 2),
+    advancedDesign: design(...front[2].advancedDesign.slot.elements.map((el, i) => ({
+      ...el, ...(i === 1 && { fontSize: pt(46) }),
+      placement: inCol([4, 13, 33, 45, 59][i], i === 3 ? 28 : undefined) }))) },
+  { ...front[3], breakBefore: { enabled: false }, marginTop: pt(LEAD * 1.5) },
+];
+
+const config = { locale: 'en-us', colorPalette,
   // The list replaces Figure and Table; a book with figures spreads defaultResourceTypes() in.
   resourceTypes: [ornament],
   page: { // mirror: left is the inner margin; 150 dpi is for the screen
@@ -153,12 +167,16 @@ const config = () => ({ locale: 'en-us', // the sample is in English
     levels: [poems, { level: 2, fontFamily: 'Marcellus SC', fontSize: pt(9), lineHeight: pt(LEAD),
       color: col('sage'), marginTop: pt(0), marginBottom: pt(0) }],
   },
-  headingStyles: front,
-  toc: contents,
+  headingStyles: front, toc: contents,
   paragraphStyles: [verse, ...lineStyles, ...proseStyles],
   header: { elements: [] }, // no running heads: each poem starts a page under its own title
   footer: { elements: [folio('opener'), folio('body')] }, // centred; never on a blank page
-});
+  htmlViewer: { overrides: {
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: pt(LEAD * 2.5),
+      marginBottom: pt(0), advancedDesign: { ...poemHead, minHeight: pt(LEAD * 4.5) } }] },
+    headingStyles: screenFront, header: { elements: [] }, footer: { elements: [] },
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -252,7 +270,7 @@ const FONTS = { 'Sorts Mill Goudy': ['400', '400i'], Italiana: ['400'], 'Marcell
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // :::toc lists the page each poem lands on: the build lays out again until those settle.
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'Pied Beauty · four poems by Gerard Manley Hopkins' });
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here

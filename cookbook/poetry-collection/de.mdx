@@ -42,7 +42,7 @@ Ein Überschriftenstil kann auf eine neue Seite umbrechen und dort eine Gestaltu
 
 <Excerpt region="contents" />
 
-`:::toc` listet jede Überschrift, die ihr Stil zulässt, mit der Ziffer aus derselben Vorlage und der Bezeichnung der Seite, auf der die Überschrift steht. Der Build setzt das Buch erneut, bis sich diese Seitenbezeichnungen nicht mehr ändern ([Inhaltsverzeichnis](/de/docs/configuration-notes-references#inhaltsverzeichnis)). Die eigene Überschrift der Seite, „Contents“, hat einen Stil mit `numbered: false`; ohne diese Angabe wäre „Contents“ Gedicht I. Die Füllzeichen `'. '` setzen nach jedem Punkt ein Leerzeichen. Die Punkte sind rechtsbündig ausgerichtet, sodass sie von einem Eintrag zum nächsten untereinanderstehen, und sie erscheinen in Schrift und Farbe der Seitenzahlen, weil `toc.leader` keine Farbeinstellung hat.
+`:::toc` listet jede Überschrift, die ihr Stil zulässt, mit der Ziffer aus derselben Vorlage und der Bezeichnung der Seite, auf der die Überschrift steht. Der Build setzt das Buch erneut, bis sich diese Seitenbezeichnungen nicht mehr ändern ([Inhaltsverzeichnis](/de/docs/configuration-notes-references#inhaltsverzeichnis)). Die eigene Überschrift der Seite, „Contents“, hat einen Stil mit `numbered: false`; ohne diese Angabe wäre „Contents“ Gedicht I. Die Füllzeichen `'. '` setzen nach jedem Punkt ein Leerzeichen. Die Punkte sind rechtsbündig ausgerichtet, sodass sie von einem Eintrag zum nächsten untereinanderstehen; ohne eigene Farbe in `toc.leader` übernehmen sie Schrift und Farbe der Seitenzahlen (`toc.leader.color` färbt sie gesondert).
 
 ### 6 · Ein Ornament ist ein Ressourcentyp ohne Bezeichnung
 
