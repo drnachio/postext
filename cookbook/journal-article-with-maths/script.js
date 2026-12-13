@@ -1,25 +1,21 @@
 // ═══ Postext Cookbook · Nº 002 · Two-column paper with numbered equations ══════════
 // https://postext.dev/en/cookbook/journal-article-with-maths
 // Code: MIT · Text: original (CC BY 4.0) · Figures: generated in code (CC BY 4.0)
-// Fonts: STIX Two Text, Schibsted Grotesk, Azeret Mono (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: STIX Two Text, Schibsted Grotesk, Azeret Mono (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // A research article in a fictional physics journal: a title block across the page, numbered
 // sections, MathJax formulas in the text and in the figures, a table computed from the data.
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
-  initMathEngine, renderMath,
-} from 'https://esm.sh/postext';
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
+  initMathEngine, renderMath } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'journal-article-with-maths';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
-const palette = {
-  ink: '#141a1f', journal: '#0f4d3f', // text; the journal's green: band, heads, labels
+const palette = { ink: '#141a1f', journal: '#0f4d3f', // text; journal green: band, heads, labels
   mist: '#b9d9cc', series: '#c8442a', // type on the band; data: measurements, the red bob
   tint: '#ecf3ef', rule: '#bcc9c3', // the abstract box; hairlines
-  muted: '#58625d', paper: '#ffffff', // running heads, affiliations, notes; white
-};
+  muted: '#58625d', paper: '#ffffff' }; // running heads, affiliations, notes; white
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [ // the defaults link to 'main-color': point it at the journal green
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
@@ -106,37 +102,13 @@ const header = { elements: [
   head('r-title', JOURNAL.recto, 'odd', 'right', -(M + 10)),
   head('r-folio', '{pageNumber}', 'odd', 'right', -M, folio),
   { kind: 'rule', id: 'head-rule', thickness: pt(0.5), color: col('rule'), pages: 'body',
-    placement: at('page', 'top-left', M, 16, MEASURE) },
-] };
+    placement: at('page', 'top-left', M, 16, MEASURE) }] };
 // The first page carries the citation line and its folio at the foot instead, 12 mm up.
 const footer = { elements: [
   text('cite', JOURNAL.cite, MONO, 6.4, 'muted',
     at('page', 'bottom-left', M, -12), { pages: 'opener', overflow: 'clip' }),
   text('drop-folio', '{pageNumber}', SANS, 7.5, 'journal', at('page', 'bottom-right', -M, -12),
-    { ...folio, align: 'right', pages: 'opener', overflow: 'clip' }),
-] };
-
-const config = () => ({ locale: 'en-us', // the sample is in English
-  resourceTypes, colorPalette, // resourceTypes below: Figure 1, Table 1 through the article
-  page: { width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150, pageNumbering: { startAt: 213 },
-    margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(M), right: mm(M), mirror: true } },
-  layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
-  // Justified, hyphenated, optimal breaks, no widows or runts: defaults; :ref follows boldColor.
-  bodyText: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), firstLineIndent: mm(3.5),
-    indentAfterHeading: false, minWordSpacing: 0.78, // no line's spaces below 0.78 of a space
-    maxRuntTracking: 4 }, // a runt fix tightens by 4/1000 em at most (default 10): no dark lines
-  math,
-  headings: { fontFamily: SANS, color: col('journal'), levels }, // bold by default; levels below
-  headingStyles, calloutStyles, chipStyles, paragraphStyles, // defined below
-  tableStyle: { rules: 'booktabs', borderColor: col('ink'), // journal rules: top, header, bottom
-    headerBackgroundEnabled: false, headerColor: col('journal'), headerFontFamily: SANS,
-    headerFontSize: pt(7.8), bodyFontSize: pt(8.6), cellPadding: mm(1) },
-  captionStyle: { fontFamily: SANS, fontSize: pt(8), labelColor: col('journal'), gap: mm(2),
-    note: { fontSize: pt(7), color: col('muted') } }, // in the text's ink; labels bold
-  header, footer,
-  checks: { contentInConfig: { allow: Object.values(JOURNAL) } },
-});
+    { ...folio, align: 'right', pages: 'opener', overflow: 'clip' })] };
 
 // #region numbering: numbered sections styled by level, an uncounted title, figures 1, 2, 3
 // Each level has its own template, {2} for a section and {2}.{3} for a subsection, and its own
@@ -184,6 +156,53 @@ const paragraphStyles = [keywords,
 ];
 // #endregion
 
+// Responsive single-column opener and screen defaults for reflowing HTML viewers.
+const [tBand, tSwing, tJour, , tIss, tRule, tKick, tTit, tAuth, tAff, , , tPub, tLic] =
+  titleBlock.slot.elements;
+const fill = (to, edge, y) => ({ ...at(to, edge, 0, y), size: { width: 'fill' } });
+const screenTitle = { enabled: true, minHeight: mm(92), slot: { elements: [
+  { ...tBand, placement: { ...tBand.placement, size: { width: 'fill', height: mm(78) } } },
+  { ...tSwing, placement: at('container', 'top-right', 0, 8, 58) },
+  { ...tJour, fontSize: pt(15), placement: at('container', 'top-left', 0, 0) },
+  { ...tIss, fontSize: pt(6.5), placement: at('container', 'top-right', 0, 1.8) },
+  { ...tRule, placement: fill('container', 'top-left', 8) },
+  { ...tKick, fontSize: pt(7), ...caps(7), placement: fill('container', 'top-left', 29) },
+  { ...tTit, fontSize: pt(26), lineHeight: 1.08, placement: fill('#kicker', 'below', 2.5) },
+  { ...tAuth, fontSize: pt(10.5), placement: fill('container', 'top-left', 71) },
+  { ...tAff, placement: fill('#authors', 'below', 1.5) },
+  { ...tPub, align: 'left', placement: at('#affiliations', 'below', 0, 1.8) },
+  { ...tLic, align: 'left', placement: at('#d2', 'right-of', 4, 0) }] } };
+
+const config = { locale: 'en-us', // the sample is in English
+  resourceTypes, colorPalette, // resourceTypes above: Figure 1, Table 1 through the article
+  page: { width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150, pageNumbering: { startAt: 213 },
+    margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(M), right: mm(M), mirror: true } },
+  layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
+  // Justified, hyphenated, optimal breaks, no widows or runts: defaults; :ref follows boldColor.
+  bodyText: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
+    boldColor: col('ink'), italicColor: col('ink'), firstLineIndent: mm(3.5),
+    indentAfterHeading: false, minWordSpacing: 0.78, // no line's spaces below 0.78 of a space
+    maxRuntTracking: 4 }, // a runt fix tightens by 4/1000 em at most (default 10): no dark lines
+  math,
+  headings: { fontFamily: SANS, color: col('journal'), levels }, // bold by default; levels above
+  headingStyles, calloutStyles, chipStyles, paragraphStyles, // defined above
+  tableStyle: { rules: 'booktabs', borderColor: col('ink'), // journal rules: top, header, bottom
+    headerBackgroundEnabled: false, headerColor: col('journal'), headerFontFamily: SANS,
+    headerFontSize: pt(7.8), bodyFontSize: pt(8.6), cellPadding: mm(1) },
+  captionStyle: { fontFamily: SANS, fontSize: pt(8), labelColor: col('journal'), gap: mm(2),
+    note: { fontSize: pt(7), color: col('muted') } }, // in the text's ink; labels bold
+  header, footer,
+  htmlViewer: { overrides: {
+    page: { margins: { top: mm(12), bottom: mm(16) } },
+    layout: { layoutType: 'single', fitFiguresToPage: true },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+    headingStyles: [{ ...headingStyles[0], advancedDesign: screenTitle }, headingStyles[1]],
+    calloutStyles: [{ ...calloutStyles[0], padding: { top: mm(4.2), right: mm(6), bottom: mm(4.2),
+      left: mm(6) } }], header: { elements: [] }, footer: { elements: [] },
+  } },
+  checks: { contentInConfig: { allow: Object.values(JOURNAL) } },
+};
+
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
@@ -215,15 +234,15 @@ const figure = (id, w, h, caption, altText, placement) => ({ id, typeId: 'figure
   placement, createdAt: 0, updatedAt: 0 });
 const resources = [ // each is placed where the text first cites it with :ref; sizes in mm
   figure('strobe', 136, 70, '', 'A swinging pendulum, lit by flashes.'), // uncited: the band's
-  figure('geometry', 84, 60, 'The pendulum and its symbols: the length *L* from the pivot to '
-    + 'the centre of the bob, the mass *m* and the amplitude, the angle between the vertical '
-    + 'and either turning point of the swing.', // the caption face has no Greek: no θ here
+  figure('geometry', 84, 60, 'The pendulum and its symbols: the length $L$ from the pivot to '
+    + 'the centre of the bob, the mass $m$ and the amplitude $\\theta_0$ between the vertical '
+    + 'and either turning point of the swing.',
   'A bob on a rod hanging from a pivot, pulled aside by an angle.', { position: 'top' }),
   { id: 'runs', typeId: 'table', kind: 'table', table: { model: table }, createdAt: 0,
     updatedAt: 0, caption: 'Measured and predicted periods of the one-metre pendulum, in seconds, '
     + 'and their excess and residual in per cent.',
     note: 'Amplitudes to ±0.5°. The measurements are simulated for this example.' },
-  figure('period', 84, 60, 'The period against the amplitude, as a ratio to *T*~0~: Eq. (6) '
+  figure('period', 84, 60, 'The period against the amplitude, as a ratio to $T_0$: Eq. (6) '
     + '(solid), the first two terms of Eq. (7) (dashed) and the measurements (dots).',
   'The period grows with the amplitude, slowly, then fast; the measured points sit on the curve.'),
   figure('phase', 176, 76, 'The phase plane of the pendulum: one orbit for each amplitude from '
@@ -249,22 +268,21 @@ const path = (points, color, width, extra = '') => `<path d="${points.map(([x, y
   + `stroke-width="${width}" ${extra}/>`;
 function strobe() { // 136 × 70 mm on the band: one half swing, lit at equal times
   const [px, len, amp] = [74, 60, rad(68)]; // pivot x, rod length (mm), amplitude
-  let out = arc(px, 0, len, -amp, amp, 'mist', 0.35, 'stroke-dasharray="1 1.6" '
-    + 'stroke-opacity="0.7"');
+  let out = arc(px, 0, len, -amp, amp, 'mist', 0.35, 'stroke-dasharray="1 1.6" opacity="0.7"');
   for (let i = 8; i >= 0; i--) { // nine flashes at equal times: the bob bunches up where it
     const th = amp * Math.cos((Math.PI * (i + 0.5)) / 9); // slows down; the red one last
     const [x, y, last] = [px + len * Math.sin(th), len * Math.cos(th), i === 0];
     out += line(px, 0, x, y, last ? 'paper' : 'mist', last ? 0.5 : 0.3,
-      `stroke-opacity="${last ? 0.9 : 0.4}"`)
-      + dot(x, y, 4, last ? 'series' : 'mist', `fill-opacity="${last ? 1 : 0.34}"`);
+      `stroke-opacity="${last ? 0.9 : 0.4}"`) + dot(x, y, 4, last ? 'series' : 'mist',
+      `fill-opacity="${last ? 1 : 0.34}"`);
   }
   return svg(136, 70, out + dot(px, 0, 1.1, 'paper'));
 }
 function geometry() { // 84 × 60 mm, one column
   const [px, py, len, a] = [42, 6, 44, rad(38)];
   const [bx, by] = [px + len * Math.sin(a), py + len * Math.cos(a)];
-  return svg(84, 60, `<rect x="${px - 14}" y="${py - 3}" width="28" height="3" `
-    + `fill="${palette.rule}"/>`
+  const bar = `<rect x="${px - 14}" y="${py - 3}" width="28" height="3" fill="${palette.rule}"/>`;
+  return svg(84, 60, bar
     + line(px, py, px, py + len + 6, 'muted', 0.3, 'stroke-dasharray="1.2 1"')
     + arc(px, py, len, -a, a, 'rule', 0.4, 'stroke-dasharray="1.2 1"')
     + arc(px, py, 12, 0, a, 'journal', 0.4)
@@ -280,10 +298,8 @@ function period() { // 84 × 60 mm: T/T0 against the amplitude
   const Y = (ratio) => y0 + h - ((ratio - 1) / 0.2) * h;
   const curve = (f) => Array.from({ length: 91 }, (_, d) => [X(d), Y(f(d))]);
   let out = '';
-  for (const r of [1, 1.05, 1.1, 1.15, 1.2]) {
-    out += line(x0, Y(r), x0 + w, Y(r), 'rule', 0.2)
-      + tex(r.toFixed(2), x0 - 1.8, Y(r) + 1.1, 3.1, 1, 'muted');
-  }
+  for (const r of [1, 1.05, 1.1, 1.15, 1.2]) out += line(x0, Y(r), x0 + w, Y(r), 'rule', 0.2)
+    + tex(r.toFixed(2), x0 - 1.8, Y(r) + 1.1, 3.1, 1, 'muted');
   for (const d of [0, 30, 60, 90]) out += tex(`${d}^\\circ`, X(d), y0 + h + 4.6, 3.1, 0.5, 'muted');
   return svg(84, 60, out + path(curve((d) => exact(d) / T0), 'journal', 0.6)
     + path(curve((d) => 1 + rad(d) ** 2 / 16), 'muted', 0.4, 'stroke-dasharray="1.4 1"')
@@ -294,13 +310,10 @@ function phase() { // 176 × 76 mm, across the page: the orbits of Eq. (3)
   const [cx, cy, sx, sy] = [88, 39, 24, 16]; // origin, and mm per radian and per unit of θ̇/ω0
   let out = line(cx - 84, cy, cx + 84, cy, 'rule', 0.3)
     + line(cx, cy - 37, cx, cy + 37, 'rule', 0.3);
-  for (const [x, label] of [[-Math.PI, '-\\pi'], [Math.PI, '\\pi']]) {
-    out += line(cx + sx * x, cy, cx + sx * x, cy + 1.2, 'muted', 0.3)
-      + tex(label, cx + sx * x, cy + 5, 3.1, 0.5, 'muted');
-  }
+  for (const [x, label] of [[-Math.PI, '-\\pi'], [Math.PI, '\\pi']]) out += line(cx + sx * x, cy,
+    cx + sx * x, cy + 1.2, 'muted', 0.3) + tex(label, cx + sx * x, cy + 5, 3.1, 0.5, 'muted');
   for (const deg of [30, 60, 90, 120, 150, 180]) {
-    const a = rad(deg);
-    const v = (th) => Math.sqrt(Math.max(0, 2 * (Math.cos(th) - Math.cos(a)))); // Eq. (3)
+    const [a, v] = [rad(deg), (th) => Math.sqrt(Math.max(0, 2 * (Math.cos(th) - Math.cos(a))))];
     const orbit = Array.from({ length: 241 }, (_, i) => { // over the top, then back under
       const [u, s] = i < 120 ? [i / 120, 1] : [(i - 120) / 120, -1];
       const th = a * Math.sin(Math.PI * (u - 0.5));
@@ -315,17 +328,13 @@ function phase() { // 176 × 76 mm, across the page: the orbits of Eq. (3)
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the pages paint, loaded before the first build
-  'STIX Two Text': ['400', '400i', '700'],
-  'Schibsted Grotesk': ['400', '400i', '500', '600', '700', '700i'],
-  'Azeret Mono': ['400', '600'],
-};
+const FONTS = { 'STIX Two Text': ['400', '400i', '700'], 'Azeret Mono': ['400', '600'],
+  'Schibsted Grotesk': ['400', '400i', '500', '600', '700', '700i'] }; // loaded before build
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-for (const [id, draw] of Object.entries({ strobe, geometry, period, phase })) {
+for (const [id, draw] of Object.entries({ strobe, geometry, period, phase }))
   await loadSvg(`${id}.svg`, draw()); // registered for the canvas, kept as bytes for the PDF
-}
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'Two-column paper with numbered equations' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`); // text in the Fontsource faces; formulas and figures as vector paths
