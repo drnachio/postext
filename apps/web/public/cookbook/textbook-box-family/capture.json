@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "textbook-box-family",
-  "sourceHash": "07c3930b5aec76bca995db25814c65b179aee8ebbc333fcfc178af2bebf35dca",
+  "sourceHash": "30c3654737c9175052ec82f58b279b95a74e37b8925988faa83b3834c134782d",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.009Z",
+  "capturedAt": "2026-12-13T19:22:23.129Z",
   "variants": {
     "en": {
-      "hash8": "54d12643",
+      "hash8": "9fddfc9e",
       "vdtHash": "96665aed9d6ae2e61b79783c61933c50eb3f4ea5",
       "timings": {
-        "importMs": 1792,
-        "fontsMs": 866,
-        "buildMs": 82,
-        "totalMs": 3378,
+        "importMs": 1149,
+        "fontsMs": 16,
+        "buildMs": 100,
+        "totalMs": 2205,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif"
         ],
         "pages": 3,
-        "ownLines": 179
+        "ownLines": 174
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 161960,
+          "bytes": 161958,
           "alt": "Opening page 27: Cells and Membranes."
         },
         {
@@ -100,7 +100,7 @@
       },
       "sandbox": {
         "file": "textbook-box-family.postext",
-        "bytes": 50794,
+        "bytes": 51284,
         "folio": "4d63ba9f",
         "chapters": [
           {
@@ -113,7 +113,6 @@
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
@@ -248,6 +247,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -288,6 +293,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -295,8 +301,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 434,
-        "designElements": 10,
+        "configLeaves": 504,
+        "designElements": 15,
         "directives": [
           ":::callout",
           ":::columns",
@@ -371,6 +377,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "span-boxes",
           "title-line-breaks"
         ],
@@ -388,16 +395,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -417,13 +414,13 @@
       }
     },
     "es": {
-      "hash8": "3395350a",
+      "hash8": "f8963408",
       "vdtHash": "d29a04d1248a90fe944e39c07fce57b89a33d6ce",
       "timings": {
-        "importMs": 1098,
-        "fontsMs": 267,
-        "buildMs": 70,
-        "totalMs": 3356,
+        "importMs": 1154,
+        "fontsMs": 16,
+        "buildMs": 85,
+        "totalMs": 2160,
         "builds": 1
       },
       "specimen": {
@@ -446,7 +443,7 @@
           "Noto Serif"
         ],
         "pages": 3,
-        "ownLines": 179
+        "ownLines": 174
       },
       "pages": [
         {
@@ -507,7 +504,7 @@
       },
       "sandbox": {
         "file": "textbook-box-family.postext",
-        "bytes": 49329,
+        "bytes": 49819,
         "folio": "4d63ba9f",
         "chapters": [
           {
@@ -520,7 +517,6 @@
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
@@ -655,6 +651,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -695,6 +697,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -702,8 +705,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 434,
-        "designElements": 10,
+        "configLeaves": 504,
+        "designElements": 15,
         "directives": [
           ":::callout",
           ":::columns",
@@ -778,6 +781,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "span-boxes",
           "title-line-breaks"
         ],
@@ -795,16 +799,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

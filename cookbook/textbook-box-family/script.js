@@ -1,9 +1,9 @@
 // ═══ Postext Cookbook · Nº 008 · A family of textbook boxes ═══════════════════════
 // https://postext.dev/en/cookbook/textbook-box-family
 // Code: MIT · Text: original (CC BY 4.0) · Drawings and icons: generated in code (CC BY 4.0)
-// Fonts: Noto Serif, Lexend, Barlow Semi Condensed (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Noto Serif, Lexend, Barlow Semi Condensed (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
+  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -59,7 +59,7 @@ const calloutStyles = [
     padding: { top: mm(2.8), right: mm(BADGE / 2 + GAP), bottom: mm(3.2),
       left: mm(BADGE / 2 + GAP) },
     icon: icon('caution', BADGE, { position: 'corner', cornerSide: 'outer' }) }),
-]; // straight into config(), followed by the 'more' styles
+]; // straight into config, followed by the 'more' styles
 // #endregion
 
 // #region more: a badge threaded on a thin rule, a strip of pictograms, a marker outside
@@ -117,9 +117,19 @@ const header = { elements: [ // folios on the fore-edge, never on the opener
 const footer = { elements: [{ ...head('drop', '{pageNumber}', 'all', 'bottom', 0, folio, -12),
   pages: 'opener' }] };
 
-const config = () => ({
-  locale: t({ en: 'en-us', es: 'es' }), // hyphenation, and "Figura" in the Spanish captions
-  colorPalette, header, footer,
+const [opCell, opNum, opKicker, opTitle, opLead] = opener.slot.elements;
+const screenAt = (x, y, w) => ({ anchor: { to: 'page', edge: 'top-right' },
+  offset: { x: mm(x), y: mm(y) }, ...(w && { size: { width: mm(w) } }) });
+const screenOpener = [ // single-column opener for reflowing HTML viewers
+  { ...opCell, reserve: false, placement: screenAt(42, -48, 108) },
+  { ...opNum, fontSize: pt(82), reserve: false, placement: screenAt(-10, 9) },
+  { ...opKicker, content: '{chapterNumber} · {attr.unit}' },
+  { ...opTitle, fontSize: pt(28), placement: below('kicker', 2, 78) },
+  { ...opLead, fontSize: pt(9.8), placement: below('title', 4, 78) },
+];
+
+const config = {
+  locale: t({ en: 'en-us', es: 'es' }), colorPalette, header, footer,
   page: { width: mm(210), height: mm(280), dpi: 150, margins: { top: mm(24), bottom: mm(22),
     left: mm(20), right: mm(OUTER), mirror: true } }, // left is the inner margin
   layout: { layoutType: 'double', gutterWidth: mm(8) },
@@ -127,58 +137,54 @@ const config = () => ({
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('band'),
     textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false }, // hyphens: default
   headings: { fontFamily: 'Lexend', color: col('band'), levels: [
-    // 'odd': a chapter opens on a recto, with a blank verso before it only when needed.
-    { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'odd' },
+    { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'odd' }, // recto opener
       marginTop: pt(0), marginBottom: pt(0), advancedDesign: opener },
     { level: 2, fontSize: pt(12.5), lineHeight: pt(LEAD), numberingTemplate: '{1}.{2}',
       marginTop: pt(LEAD * 1.4), marginBottom: pt(LEAD * 0.6) }, // 3 lines, close to its text
     { level: 3, fontSize: pt(10.5), lineHeight: pt(LEAD), color: col('tip'),
       marginTop: pt(LEAD), marginBottom: pt(0) }, // a line clear of the text, on its box
   ] },
-  // Every list here is in a box, whose lists.color sets its bullets and its numbers alike.
-  unorderedLists: { marginTop: pt(0), marginBottom: pt(0) },
+  unorderedLists: { marginTop: pt(0), marginBottom: pt(0) }, // boxes set lists.color
   orderedLists: { fontFamily: 'Lexend', color: col('tip'), marginTop: pt(0), marginBottom: pt(0) },
   calloutStyles: [...calloutStyles, ...moreStyles],
   captionStyle: { fontFamily: LABEL, fontSize: pt(8.8), color: col('ink'),
     labelColor: col('band'), gap: mm(1.8) },
   paragraphStyles: [{ id: 'colophon', fontFamily: LABEL, fontSize: pt(7.6), lineHeight: pt(10),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-});
+  htmlViewer: { overrides: { layout: { layoutType: 'single', fitFiguresToPage: true },
+    header: { elements: [] }, footer: { elements: [] }, headings: { levels: [{ level: 1,
+      breakBefore: { enabled: false }, marginBottom: pt(0),
+      advancedDesign: { minHeight: mm(54), slot: { elements: screenOpener } } }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
-// #region icons: icons are resources too: declared with the content, registered by file id
-const svgResource = (id, width, height, extra) => ({ id, typeId: 'figure', kind: 'svg',
-  svg: { fileId: `${id}.svg`, width, height }, createdAt: 0, updatedAt: 0, ...extra });
-const pageTop = { position: 'top', span: 'page' }; // a 'top' float opens the page after its :ref
-const resources = [
-  // Uncited, so never placed as figures: the box styles and the opener use them by id.
-  ...['target', 'bulb', 'caution', 'check'].map((id) => svgResource(id, 240, 240)),
-  svgResource('flask', 200, 240), svgResource('safety', 760, 240), svgResource('cell', 2000, 2000),
-  svgResource('mosaic', 3480, 1240, { placement: pageTop, caption: t({
-    en: 'The fluid mosaic: magenta phospholipids, green proteins, an amber carrier with its '
-      + 'glucose, grey cholesterol, amber sugars.', // one line: the page is wide
-    es: 'El mosaico fluido: fosfolípidos magenta, proteínas verdes, transportadora ámbar con su '
-      + 'glucosa, colesterol gris, azúcares ámbar.' }),
-    altText: t({ en: 'A cell membrane in section', es: 'Una membrana celular en sección' }) }),
-  svgResource('fusion', 1800, 500, { placement: { position: 'here' }, caption: t({
-    en: 'Mouse proteins in green, human proteins in magenta (the red dye): the two cells, the '
-      + 'hybrid just after fusion and the same hybrid 40 minutes later.',
-    es: 'En verde, las proteínas de ratón; en magenta, las humanas (el colorante rojo): las dos '
-      + 'células, el híbrido recién fusionado y el mismo híbrido 40 minutos después.' }),
-    altText: t({ en: 'Two cells fusing into a hybrid', es: 'Dos células que se fusionan' }) }),
-  svgResource('osmosis', 3480, 860, { placement: pageTop, caption: t({
-    en: 'Red blood cells in a hypertonic, an isotonic and a hypotonic solution. Arrows show the '
-      + 'net flow of water.',
-    es: 'Glóbulos rojos en una disolución hipertónica, una isotónica y una hipotónica. Las flechas '
-      + 'indican el flujo neto de agua.' }),
-    altText: t({ en: 'Blood cells in three solutions', es: 'Glóbulos rojos en tres medios' }) }),
-];
-// #endregion
-
 // #region art: the icons and the drawings, in the palette's colours (seeded)
 // No words in them: the captions name the colours, so one drawing serves both editions.
+const figText = {
+  mosaic: {
+    caption: t({
+      en: 'The fluid mosaic: magenta phospholipids, green proteins, an amber carrier with its '
+        + 'glucose, grey cholesterol, amber sugars.', // one line: the page is wide
+      es: 'El mosaico fluido: fosfolípidos magenta, proteínas verdes, transportadora ámbar con su '
+        + 'glucosa, colesterol gris, azúcares ámbar.' }),
+    altText: t({ en: 'A cell membrane in section', es: 'Una membrana celular en sección' }) },
+  fusion: {
+    caption: t({
+      en: 'Mouse proteins in green, human proteins in magenta (the red dye): the two cells, the '
+        + 'hybrid just after fusion and the same hybrid 40 minutes later.',
+      es: 'En verde, las proteínas de ratón; en magenta, las humanas (el colorante rojo): las dos '
+        + 'células, el híbrido recién fusionado y el mismo híbrido 40 minutos después.' }),
+    altText: t({ en: 'Two cells fusing into a hybrid', es: 'Dos células que se fusionan' }) },
+  osmosis: {
+    caption: t({
+      en: 'Red blood cells in a hypertonic, an isotonic and a hypotonic solution. Arrows show the '
+        + 'net flow of water.',
+      es: 'Glóbulos rojos en una disolución hipertónica, una isotónica y una hipotónica. Las '
+        + 'flechas indican el flujo neto de agua.' }),
+    altText: t({ en: 'Blood cells in three solutions', es: 'Glóbulos rojos en tres medios' }) },
+};
 function rng(seed) { // Mulberry32: the same drawing on every run
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -379,17 +385,30 @@ function osmosis() { // three solutions: water leaves, stays even, floods in
 const drawings = { target, bulb, flask, caution, safety, check, cell, mosaic, fusion, osmosis };
 // #endregion
 
+// #region icons: icons are resources too: declared with the content, registered by file id
+const svgResource = (id, width, height, extra) => ({ id, typeId: 'figure', kind: 'svg',
+  svg: { fileId: `${id}.svg`, width, height }, createdAt: 0, updatedAt: 0, ...extra });
+const pageTop = { position: 'top', span: 'page' }; // a 'top' float opens the page after its :ref
+const resources = [
+  // Uncited, so never placed as figures: the box styles and the opener use them by id.
+  ...['target', 'bulb', 'caution', 'check'].map((id) => svgResource(id, 240, 240)),
+  svgResource('flask', 200, 240), svgResource('safety', 760, 240), svgResource('cell', 2000, 2000),
+  svgResource('mosaic', 3480, 1240, { placement: pageTop, ...figText.mosaic }),
+  svgResource('fusion', 1800, 500, { placement: { position: 'here' }, ...figText.fusion }),
+  svgResource('osmosis', 3480, 860, { placement: pageTop, ...figText.osmosis }),
+];
+// #endregion
+
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { 'Noto Serif': ['400', '400i', '700'], Lexend: ['700', '800'], // text, display,
   'Barlow Semi Condensed': ['400', '600', '700'] }; // labels
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await Promise.all([prepareFonts(markdown, config(), kitFonts(FONTS)),
-  ...Object.entries(drawings).map(([id, draw]) => loadSvg(`${id}.svg`, draw()))]);
+await Promise.all(Object.entries(drawings).map(([id, draw]) => loadSvg(`${id}.svg`, draw())));
 // Folio 27 is odd like page 1, always a recto: parity follows the page (gotcha: parity-page1-recto)
 const continuation = { pageNumbering: { startAt: 27 },
   headings: { h1: 1, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 } }; // the next # is chapter 2
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Living Matter, chapter 2', es: 'Materia viva, capítulo 2' }) });
 
