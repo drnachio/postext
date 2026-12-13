@@ -28,7 +28,7 @@ En la Edad Media también se sabía dividir una línea sin medirla. El álbum de
 Rosarivo llegó a los novenos por la vía contraria. Con compás y regla estudió libros impresos en el siglo XV y concluyó que sus cajas salían de dividir la página en nueve partes en cada sentido, seis de ellas para el texto, y llamó «número secreto» a la proporción 2:3 de aquellas páginas. Especialistas del Museo Gutenberg de Maguncia examinaron sus hallazgos, y el *Gutenberg-Jahrbuch* los publicó de nuevo.
 
 :::paragraphs{style="note"}
-**Nota de taller.** En una página de 160 por 240 milímetros, el canon da márgenes de 17,8 milímetros en el lomo, 26,7 en la cabeza, 35,6 en el corte y 53,3 en el pie, y una caja de 106,7 por 160 milímetros, tan alta como ancha es la página. Divide el ancho y el alto en nueve partes y cuenta: una dentro, una arriba, dos fuera y dos abajo.
+**Nota de taller.** En una página de 160 por 240 milímetros, el canon da márgenes de 17,8 milímetros en el lomo, 26,7 en la cabeza, 35,6 en el corte y 53,3 en el pie, y una caja de 106,7 por 160 milímetros, exactamente tan alta como ancha es la página. Divide el ancho y el alto en nueve partes iguales y cuenta: una dentro, una arriba, dos fuera y dos abajo.
 :::
 
 ## Líneas en las que apoyarse

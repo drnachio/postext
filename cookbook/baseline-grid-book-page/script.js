@@ -1,13 +1,13 @@
 // ═══ Postext Cookbook · Nº 013 · A book page on a baseline grid ═════════════════════
 // https://postext.dev/en/cookbook/baseline-grid-book-page
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: drawn in code (CC BY 4.0)
-// Fonts: Vollkorn, Playfair Display, Vollkorn SC (SIL OFL 1.1) · Needs postext ≥ 1.88.1
+// Fonts: Vollkorn, Playfair Display, Vollkorn SC (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 // An essay on the canon of page proportions, on a page that shows its geometry and grid.
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
 
-const LANG = 'en'; // @lang: the sample document's language ('en' | 'es' | 'pt' | 'fr' | 'de' | 'it')
+const LANG = 'en'; // @lang: sample language ('en' | 'es' | 'pt' | 'fr' | 'de' | 'it')
 const RECIPE = 'baseline-grid-book-page';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
@@ -87,8 +87,9 @@ const continuation = { pageIndexOffset: 8, pageNumbering: { startAt: 9 } };
 const balancing = { enabled: true };
 // #endregion
 
+const LOCALES = { en: 'en-us', es: 'es', pt: 'pt', fr: 'fr', de: 'de', it: 'it' };
 const config = () => ({
-  locale: t({ en: 'en-us', es: 'es', pt: 'pt', fr: 'fr', de: 'de', it: 'it' }), // hyphenation, caption labels
+  locale: t(LOCALES), // hyphenation and caption labels
   colorPalette,
   page,
   layout,
@@ -186,70 +187,9 @@ function pagesSvg(w, h) {
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
-// Captions and alt text in every sample language: [caption, altText].
-const CAPTIONS = {
-  canon: {
-    en: ['The canon on an open spread of 2:3 pages. The diagonals fix the corners of both text '
-      + 'blocks; the circle, as wide as a page, is exactly as tall as its block.',
-    'Two facing pages crossed by red construction lines, a ruled text block where they cross '
-      + 'on each page, and a circle as wide as the left page.'],
-    es: ['El canon sobre un pliego abierto de páginas 2:3. Las diagonales fijan las esquinas de '
-      + 'las dos cajas; el círculo, tan ancho como la página, es tan alto como su caja.',
-    'Dos páginas enfrentadas cruzadas por líneas rojas de construcción, una caja pautada donde '
-      + 'se cortan en cada página y un círculo tan ancho como la página izquierda.'],
-    pt: ['O cânone sobre uma página dupla aberta de páginas 2:3. As diagonais fixam os cantos '
-      + 'das duas manchas; o círculo, da largura da página, tem exatamente a altura da mancha.',
-    'Duas páginas lado a lado cruzadas por linhas vermelhas de construção, uma mancha pautada '
-      + 'onde elas se cruzam em cada página e um círculo da largura da página esquerda.'],
-    fr: ['Le canon sur une double page ouverte de pages 2:3. Les diagonales fixent les angles '
-      + 'des deux blocs de texte ; le cercle, aussi large que la page, est exactement aussi haut '
-      + 'que son bloc.',
-    'Deux pages en regard traversées de lignes de construction rouges, un bloc de texte réglé '
-      + 'là où elles se croisent sur chaque page, et un cercle aussi large que la page de gauche.'],
-    de: ['Der Kanon auf einer aufgeschlagenen Doppelseite aus Seiten im Verhältnis 2:3. Die '
-      + 'Diagonalen legen die Ecken beider Satzspiegel fest; der Kreis, so breit wie die Seite, '
-      + 'ist genau so hoch wie ihr Satzspiegel.',
-    'Zwei gegenüberliegende Seiten mit roten Konstruktionslinien, auf jeder Seite ein linierter '
-      + 'Satzspiegel an ihren Schnittpunkten und ein Kreis so breit wie die linke Seite.'],
-    it: ['Il canone su una doppia pagina aperta di pagine 2:3. Le diagonali fissano gli angoli '
-      + 'delle due gabbie; il cerchio, largo quanto la pagina, è alto esattamente quanto la sua '
-      + 'gabbia.',
-    'Due pagine affiancate attraversate da linee di costruzione rosse, una gabbia rigata dove '
-      + 'le linee si incrociano su ogni pagina e un cerchio largo quanto la pagina di sinistra.'],
-  },
-  pages: {
-    en: ['This book’s 210 × 280 mm page twice. Left, divided by the canon into ninths, with a '
-      + 'text block of 140 × 187 mm. Right, as the book sets it: margins of 16, 24, 32 and 48 '
-      + 'mm and two columns of 44 lines.',
-    'Two identical pages: the left one divided into a nine-by-nine grid around its text block, '
-      + 'the right one holding two ruled columns.'],
-    es: ['La página de 210 × 280 mm de este libro, dos veces. A la izquierda, dividida en '
-      + 'novenos por el canon, con una caja de 140 × 187 mm. A la derecha, tal como la compone '
-      + 'el libro: márgenes de 16, 24, 32 y 48 mm y dos columnas de 44 líneas.',
-    'Dos páginas iguales: la izquierda, dividida en una cuadrícula de nueve por nueve alrededor '
-      + 'de su caja; la derecha, con dos columnas pautadas.'],
-    pt: ['A página de 210 × 280 mm deste livro, duas vezes. À esquerda, dividida em nonos pelo '
-      + 'cânone, com uma mancha de 140 × 187 mm. À direita, como o livro a compõe: margens de '
-      + '16, 24, 32 e 48 mm e duas colunas de 44 linhas.',
-    'Duas páginas iguais: a da esquerda dividida numa grade de nove por nove em volta da '
-      + 'mancha, a da direita com duas colunas pautadas.'],
-    fr: ['La page de 210 × 280 mm de ce livre, deux fois. À gauche, divisée en neuvièmes par le '
-      + 'canon, avec un bloc de texte de 140 × 187 mm. À droite, telle que le livre la compose : '
-      + 'marges de 16, 24, 32 et 48 mm et deux colonnes de 44 lignes.',
-    'Deux pages identiques : celle de gauche divisée en une grille de neuf sur neuf autour de '
-      + 'son bloc de texte, celle de droite avec deux colonnes réglées.'],
-    de: ['Die Seite dieses Buches, 210 × 280 mm, zweimal. Links vom Kanon in Neuntel geteilt, mit '
-      + 'einem Satzspiegel von 140 × 187 mm. Rechts so, wie das Buch sie setzt: Stege von 16, 24, '
-      + '32 und 48 mm und zwei Spalten zu 44 Zeilen.',
-    'Zwei gleiche Seiten: die linke um ihren Satzspiegel in ein Raster von neun mal neun Feldern '
-      + 'geteilt, die rechte mit zwei linierten Spalten.'],
-    it: ['La pagina di 210 × 280 mm di questo libro, due volte. A sinistra, divisa in noni dal '
-      + 'canone, con una gabbia di 140 × 187 mm. A destra, come la compone il libro: margini di '
-      + '16, 24, 32 e 48 mm e due colonne di 44 righe.',
-    'Due pagine uguali: quella di sinistra divisa in una griglia di nove per nove attorno alla '
-      + 'sua gabbia, quella di destra con due colonne rigate.'],
-  },
-};
+// Captions and alt text for this edition (content.captions.<lang>.md: two pairs of lines).
+const [canonText, pagesText] = (/* @content:captions */ '')
+  .trim().split(/\n\n+/).map((block) => block.split('\n'));
 
 // #region figures: one figure heads the next column, the other the next page
 // mm: a column wide and just short enough for a 17-lead band with its caption; a block wide
@@ -261,10 +201,10 @@ const figure = (id, [width, height], placement, [caption, altText]) => ({
 const resources = [
   // A float never lands above the paragraph that cites it. A column 'top' float cited in
   // the first column can still take the head of the second, on the same page.
-  figure('canon', CANON, { position: 'top' }, t(CAPTIONS.canon)),
+  figure('canon', CANON, { position: 'top' }, canonText),
   // A page-wide 'top' float cannot, so it waits for the next page (gotcha: top-float-next-page).
   // Each band is rounded up to whole leads, so the text under it stays on the grid.
-  figure('pages', PAGES, { position: 'top', span: 'page' }, t(CAPTIONS.pages)),
+  figure('pages', PAGES, { position: 'top', span: 'page' }, pagesText),
 ];
 // #endregion
 
