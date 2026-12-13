@@ -1,9 +1,9 @@
 // ═══ Postext Cookbook · Nº 011 · One source, print and screen editions ═══════════
 // https://postext.dev/en/cookbook/print-and-screen-editions
 // Code: MIT · Text: original (CC BY 4.0) · Drawings: code (CC BY 4.0) · Photo: diffusion models
-// Fonts: Newsreader, Gloock, Reddit Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Newsreader, Gloock, Reddit Sans (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 import {
-  buildDocument, prepareFonts, withLoadedFonts, renderPageToCanvas, renderToHtml,
+  buildDocument, buildDocumentWithFonts, renderPageToCanvas, renderToHtml,
   applyHtmlViewerOverrides, registerResourceImage, defaultResourceTypes,
 } from 'https://esm.sh/postext';
 
@@ -57,9 +57,13 @@ const screenOpener = [
 ];
 // #endregion
 
+const colophon = { id: 'colophon', fontFamily: 'Reddit Sans', fontSize: pt(7.5),
+  lineHeight: pt(11), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
+  marginTop: pt(14) };
+
 // #region answer: the screen edition lives in the same config, as overrides of the print one
-// config() stores it as htmlViewer: { overrides: screenOverrides() }; canvas and PDF ignore it.
-const screenOverrides = () => ({
+// config stores it as htmlViewer: { overrides: screenOverrides }; canvas and PDF ignore it.
+const screenOverrides = {
   colorPalette: paletteOf(night), // arrays are replaced whole: the night values
   parts: { page: false }, // no divider page; the part still names the notes after it
   // 96 dpi: the mm and pt inherited from print render at their CSS size.
@@ -74,13 +78,13 @@ const screenOverrides = () => ({
   footer: { elements: [] }, // a scrolling page runs no folios (print's header is empty already)
   captionStyle: { fontSize: px(13), gap: px(10) },
   paragraphStyles: [{ ...colophon, fontSize: px(13), lineHeight: px(20) }], // restated whole
-});
+};
 // The host owns the page size: the pane's, in CSS pixels (gotcha: viewer-settings-sandbox-only).
 // Wide panes get wider margins, so the measure stops at MEASURE.
 const MEASURE = 470; // px: about 65 characters of Newsreader at 17 px
 const MIN_SIDE = 34; // px: the side margins of a narrow pane
 function screenConfig({ width, height }) {
-  const merged = applyHtmlViewerOverrides(config()); // print + overrides, a fresh object
+  const merged = applyHtmlViewerOverrides(config); // print + overrides, a fresh object
   const side = px(Math.max(MIN_SIDE, (width - MEASURE) / 2));
   return { ...merged, page: { ...merged.page, width: px(width), height: px(height),
     margins: { ...merged.page.margins, left: side, right: side } } };
@@ -113,11 +117,8 @@ const foot = text('foot', '{pageNumber}   {title} · {partTitle}', 'Reddit Sans'
     size: { width: 'fill' } },
   pages: 'opener' }); // the notes, not the part page: each fits its opening page (a note that ran
 // on would need a copy of this element with pages: 'body')
-const colophon = { id: 'colophon', fontFamily: 'Reddit Sans', fontSize: pt(7.5),
-  lineHeight: pt(11), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
-  marginTop: pt(14) };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // hyphenation, and "Figura" in the Spanish captions
   // The built-in types, retuned: one count for the whole issue, and a lower-case "fig." in
   // Spanish running text.
@@ -140,8 +141,8 @@ const config = () => ({
   captionStyle: { fontFamily: 'Reddit Sans', fontSize: pt(8), color: col('muted'),
     labelColor: col('rain'), gap: mm(2.4) },
   parts, paragraphStyles: [colophon], header: { elements: [] }, footer: { elements: [foot] },
-  htmlViewer: { overrides: screenOverrides() }, // canvas and PDF ignore it; an HTML host applies it
-});
+  htmlViewer: { overrides: screenOverrides }, // canvas and PDF ignore it; an HTML host applies it
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -251,7 +252,7 @@ function rose(p) { // 300 × 300: where a year of morning winds came from, in si
 }
 
 async function drawFigures() { // the drawings in both palettes, the part page's rain, the photo
-  const words = [[20, 26, 80, 36], [20, 100, 112, 128], [20, 206, 140, 238]]; // mm: the type
+  const words = [[20, 26, 80, 36], [20, 42, 50, 98], [20, 100, 112, 128], [20, 206, 140, 238]];
   await loadSvg('rain-field.svg', svg(225, 297, streaks(mulberry(19), 320, { x: [-10, 245],
     y: [-14, 292], len: [6, 18], width: [0.3, 0.8], color: day.paper, alpha: [0.12, 0.45],
     clear: words })));
@@ -269,11 +270,9 @@ const FONTS = { // text, display and label faces, loaded before the build
   'Reddit Sans': ['400', '400i', '600', '700'] }; // 400: captions and the colophon
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await prepareFonts(markdown, config(), kitFonts(FONTS));
 await drawFigures();
-const doc = await withLoadedFonts( // print: every page on the kit's desk, and one beside the screen
-  () => buildDocument({ markdown, resources: figures('day') }, config()),
-  { ...kitFonts(FONTS), text: markdown });
+const doc = await buildDocumentWithFonts( // print: every page on the desk, and one beside screen
+  { markdown, resources: figures('day') }, config, { ...kitFonts(FONTS), text: markdown });
 showPages(doc, { title: t({ en: 'One source, print and screen editions',
   es: 'Un solo original, ediciones impresa y de pantalla' }) });
 
@@ -292,7 +291,7 @@ const holds = (page, id) => [...(page.floats ?? []), ...page.columns.flatMap((c)
 const note = doc.pages.find((page) => holds(page, 'gauge')) ?? doc.pages[0]; // Figure 1's page
 const density = Math.min(window.devicePixelRatio || 1, 2);
 renderPageToCanvas(note, doc, proof, { scale: (density * proof.clientWidth) / note.width });
-const { width: trimW, height: trimH } = config().page;
+const { width: trimW, height: trimH } = config.page;
 proofLabel.textContent = `${t({ en: 'Print', es: 'Impresa' })} · canvas · `
   + `${trimW.value} × ${trimH.value} mm`;
 proof.setAttribute('aria-label',

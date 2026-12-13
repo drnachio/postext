@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "print-and-screen-editions",
-  "sourceHash": "371a9a96ff970db0453be63419c23e003a54fcd6506683d39faac7823d12c270",
+  "sourceHash": "5bf99907416949ddfd1a202a33eea7c7482d625fb0c04bdd9fbd18b95c225065",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.796Z",
+  "capturedAt": "2026-12-13T20:06:20.002Z",
   "variants": {
     "en": {
-      "hash8": "b716b171",
-      "vdtHash": "cb20c652fd91a4a8cd3078a30d6cfb53b3e3ddd7",
+      "hash8": "74c1b00d",
+      "vdtHash": "c67fe4fb191bf9a1a89f80f020c16fe1c705035f",
       "timings": {
-        "importMs": 2560,
-        "fontsMs": 610,
-        "buildMs": 136,
-        "totalMs": 4258,
+        "importMs": 654,
+        "fontsMs": 33,
+        "buildMs": 72,
+        "totalMs": 1537,
         "builds": 2
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Reddit Sans"
         ],
         "pages": 4,
-        "ownLines": 238
+        "ownLines": 236
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1320,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38694,
+          "bytes": 38320,
           "alt": "Part title page 1: NOTES ON WEATHER I Autumn."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 109938,
+          "bytes": 113168,
           "alt": "Opening page 2: Rain. Figure 1. The rain gauge in section: the funnel feeds a tube with a tenth of its area."
         },
         {
@@ -115,13 +115,13 @@
       },
       "sandbox": {
         "file": "print-and-screen-editions.postext",
-        "bytes": 191109,
+        "bytes": 191285,
         "folio": "d9a24b31",
         "chapters": [
           {
             "pages": 4,
-            "hash": "75635cfa35911a56",
-            "lines": "e8bff3b8b972ee8a"
+            "hash": "f0b785500db5baea",
+            "lines": "bdf6438a61f9b630"
           }
         ]
       },
@@ -129,370 +129,11 @@
         "apis": [
           "applyHtmlViewerOverrides",
           "buildDocument",
+          "buildDocumentWithFonts",
           "defaultResourceTypes",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
-          "renderToHtml",
-          "withLoadedFonts"
-        ],
-        "configKeys": [
-          "bodyText",
-          "bodyText.boldColor",
-          "bodyText.color",
-          "bodyText.firstLineIndent",
-          "bodyText.fontFamily",
-          "bodyText.fontSize",
-          "bodyText.indentAfterHeading",
-          "bodyText.italicColor",
-          "bodyText.lineHeight",
-          "bodyText.referenceColor",
-          "bodyText.textAlign",
-          "captionStyle",
-          "captionStyle.color",
-          "captionStyle.fontFamily",
-          "captionStyle.fontSize",
-          "captionStyle.gap",
-          "captionStyle.labelColor",
-          "colorPalette",
-          "colorPalette[].id",
-          "colorPalette[].name",
-          "colorPalette[].value",
-          "footer",
-          "footer.elements",
-          "footer.elements[].align",
-          "footer.elements[].color",
-          "footer.elements[].content",
-          "footer.elements[].fontFamily",
-          "footer.elements[].fontSize",
-          "footer.elements[].fontWeight",
-          "footer.elements[].id",
-          "footer.elements[].kind",
-          "footer.elements[].letterSpacing",
-          "footer.elements[].overflow",
-          "footer.elements[].pages",
-          "footer.elements[].placement",
-          "footer.elements[].textTransform",
-          "header",
-          "header.elements",
-          "headings",
-          "headings.color",
-          "headings.fontFamily",
-          "headings.fontWeight",
-          "headings.levels",
-          "headings.levels[].advancedDesign",
-          "headings.levels[].breakBefore",
-          "headings.levels[].level",
-          "headings.levels[].marginBottom",
-          "headings.levels[].marginTop",
-          "headings.levels[].span",
-          "htmlViewer",
-          "htmlViewer.overrides",
-          "htmlViewer.overrides.bodyText",
-          "htmlViewer.overrides.captionStyle",
-          "htmlViewer.overrides.colorPalette",
-          "htmlViewer.overrides.footer",
-          "htmlViewer.overrides.headings",
-          "htmlViewer.overrides.layout",
-          "htmlViewer.overrides.page",
-          "htmlViewer.overrides.paragraphStyles",
-          "htmlViewer.overrides.parts",
-          "layout",
-          "layout.gutterWidth",
-          "layout.layoutType",
-          "locale",
-          "page",
-          "page.backgroundColor",
-          "page.dpi",
-          "page.height",
-          "page.margins",
-          "page.margins.bottom",
-          "page.margins.left",
-          "page.margins.mirror",
-          "page.margins.right",
-          "page.margins.top",
-          "page.width",
-          "paragraphStyles",
-          "paragraphStyles[].color",
-          "paragraphStyles[].firstLineIndent",
-          "paragraphStyles[].fontFamily",
-          "paragraphStyles[].fontSize",
-          "paragraphStyles[].id",
-          "paragraphStyles[].lineHeight",
-          "paragraphStyles[].marginTop",
-          "paragraphStyles[].textAlign",
-          "parts",
-          "parts.bodyStyle",
-          "parts.bodyStyle.color",
-          "parts.bodyStyle.fontSize",
-          "parts.bodyStyle.lineHeight",
-          "parts.bodyStyle.numberColor",
-          "parts.design",
-          "parts.design.elements",
-          "parts.margins",
-          "parts.margins.left",
-          "parts.margins.right",
-          "parts.margins.top",
-          "resourceTypes",
-          "resourceTypes[].captionPrefix",
-          "resourceTypes[].counterFormat",
-          "resourceTypes[].id",
-          "resourceTypes[].name",
-          "resourceTypes[].namePlural",
-          "resourceTypes[].numberingTemplate",
-          "resourceTypes[].resetOn",
-          "resourceTypes[].shortLabel"
-        ],
-        "configSections": [
-          "bodyText",
-          "captionStyle",
-          "colorPalette",
-          "footer",
-          "header",
-          "headings",
-          "htmlViewer",
-          "layout",
-          "locale",
-          "page",
-          "paragraphStyles",
-          "parts",
-          "resourceTypes"
-        ],
-        "configLeaves": 342,
-        "designElements": 14,
-        "directives": [
-          ":::part",
-          ":::paragraphs"
-        ],
-        "inline": [
-          "{attrs}",
-          ":ref"
-        ],
-        "resources": {
-          "svg": 3,
-          "bitmap": 1,
-          "table": 0
-        },
-        "fonts": [
-          {
-            "family": "Gloock",
-            "weight": 400,
-            "style": "normal"
-          },
-          {
-            "family": "Newsreader",
-            "weight": 400,
-            "style": "italic"
-          },
-          {
-            "family": "Newsreader",
-            "weight": 400,
-            "style": "normal"
-          },
-          {
-            "family": "Newsreader",
-            "weight": 700,
-            "style": "normal"
-          },
-          {
-            "family": "Reddit Sans",
-            "weight": 400,
-            "style": "italic"
-          },
-          {
-            "family": "Reddit Sans",
-            "weight": 400,
-            "style": "normal"
-          },
-          {
-            "family": "Reddit Sans",
-            "weight": 600,
-            "style": "normal"
-          },
-          {
-            "family": "Reddit Sans",
-            "weight": 700,
-            "style": "normal"
-          }
-        ],
-        "features": [
-          "figure-citations",
-          "heading-attributes",
-          "html-viewer",
-          "localised-labels",
-          "opener-band",
-          "opener-design",
-          "page-background",
-          "page-role-filters",
-          "paragraph-styles",
-          "part-dividers",
-          "resource-types",
-          "resources",
-          "screen-overrides"
-        ],
-        "suggestedLevel": 3
-      },
-      "diagnostics": {
-        "converged": true,
-        "iterationCount": 5,
-        "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 1.84
-        },
-        "raggedLines": {
-          "count": 0
-        },
-        "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: en, es"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: en, es"
-          }
-        ]
-      }
-    },
-    "es": {
-      "hash8": "ce6d4b56",
-      "vdtHash": "348b0df7ccc3ad1982a83fb073edaadc825e5152",
-      "timings": {
-        "importMs": 881,
-        "fontsMs": 142,
-        "buildMs": 105,
-        "totalMs": 2288,
-        "builds": 2
-      },
-      "specimen": {
-        "trimMm": [
-          225,
-          297
-        ],
-        "dpi": 150,
-        "layoutType": "double",
-        "gutterMm": 7,
-        "mirror": true,
-        "body": {
-          "family": "Newsreader",
-          "sizePt": 10,
-          "leadingPt": 14
-        },
-        "families": [
-          "Gloock",
-          "Newsreader",
-          "Reddit Sans"
-        ],
-        "pages": 4,
-        "ownLines": 238
-      },
-      "pages": [
-        {
-          "n": 1,
-          "label": "1",
-          "role": "part",
-          "w": 1000,
-          "h": 1320,
-          "file": "p01.webp",
-          "strip": "p01.s.webp",
-          "bytes": 37038,
-          "alt": "Portadilla de parte 1: APUNTES DEL TIEMPO I Otoño."
-        },
-        {
-          "n": 2,
-          "label": "2",
-          "role": "opener",
-          "w": 1000,
-          "h": 1320,
-          "file": "p02.webp",
-          "strip": "p02.s.webp",
-          "bytes": 114324,
-          "alt": "Página de apertura 2: Lluvia. Figura 1. El pluviómetro en sección: el embudo vierte en un tubo con la décima parte de su área."
-        },
-        {
-          "n": 3,
-          "label": "3",
-          "role": "opener",
-          "w": 1000,
-          "h": 1320,
-          "file": "p03.webp",
-          "strip": "p03.s.webp",
-          "bytes": 130446,
-          "alt": "Página de apertura 3: Niebla. Figura 2. Niebla de irradiación al amanecer: el aire frío baja de las lomas y llena el valle."
-        },
-        {
-          "n": 4,
-          "label": "4",
-          "role": "opener",
-          "w": 1000,
-          "h": 1320,
-          "file": "p04.webp",
-          "strip": "p04.s.webp",
-          "bytes": 121646,
-          "alt": "Página de apertura 4: Viento. Figura 3. De dónde vino el viento de un año de mañanas en el jardín: del oeste y del suroeste."
-        }
-      ],
-      "spreads": [
-        [
-          null,
-          0
-        ],
-        [
-          1,
-          2
-        ],
-        [
-          3,
-          null
-        ]
-      ],
-      "card": {
-        "file": "card.webp",
-        "file480": "card.480.webp",
-        "w": 960,
-        "h": 720,
-        "mode": "screenshot"
-      },
-      "og": {
-        "file": "og.jpg",
-        "w": 580,
-        "h": 622
-      },
-      "sandbox": {
-        "file": "print-and-screen-editions.postext",
-        "bytes": 191611,
-        "folio": "d9a24b31",
-        "chapters": [
-          {
-            "pages": 4,
-            "hash": "1542b292b4fbe3fa",
-            "lines": "0d9b489923ce3621"
-          }
-        ]
-      },
-      "detected": {
-        "apis": [
-          "applyHtmlViewerOverrides",
-          "buildDocument",
-          "defaultResourceTypes",
-          "prepareFonts",
-          "registerResourceImage",
-          "renderPageToCanvas",
-          "renderToHtml",
-          "withLoadedFonts"
+          "renderToHtml"
         ],
         "configKeys": [
           "bodyText",
@@ -696,17 +337,364 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.83
+          "worst": 1.84
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "5d757499",
+      "vdtHash": "91a904b1a817bdab14b62ebaf2477091d7c8d68e",
+      "timings": {
+        "importMs": 655,
+        "fontsMs": 39,
+        "buildMs": 88,
+        "totalMs": 1556,
+        "builds": 2
+      },
+      "specimen": {
+        "trimMm": [
+          225,
+          297
+        ],
+        "dpi": 150,
+        "layoutType": "double",
+        "gutterMm": 7,
+        "mirror": true,
+        "body": {
+          "family": "Newsreader",
+          "sizePt": 10,
+          "leadingPt": 14
+        },
+        "families": [
+          "Gloock",
+          "Newsreader",
+          "Reddit Sans"
+        ],
+        "pages": 4,
+        "ownLines": 236
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "part",
+          "w": 1000,
+          "h": 1320,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 36410,
+          "alt": "Portadilla de parte 1: APUNTES DEL TIEMPO I Otoño."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1320,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 114324,
+          "alt": "Página de apertura 2: Lluvia. Figura 1. El pluviómetro en sección: el embudo vierte en un tubo con la décima parte de su área."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1320,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 130446,
+          "alt": "Página de apertura 3: Niebla. Figura 2. Niebla de irradiación al amanecer: el aire frío baja de las lomas y llena el valle."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "opener",
+          "w": 1000,
+          "h": 1320,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 124952,
+          "alt": "Página de apertura 4: Viento. Figura 3. De dónde vino el viento de un año de mañanas en el jardín: del oeste y del suroeste."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "print-and-screen-editions.postext",
+        "bytes": 191580,
+        "folio": "d9a24b31",
+        "chapters": [
+          {
+            "pages": 4,
+            "hash": "120633330ea64b91",
+            "lines": "2c7531d172464e17"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "applyHtmlViewerOverrides",
+          "buildDocument",
+          "buildDocumentWithFonts",
+          "defaultResourceTypes",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToHtml"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.gap",
+          "captionStyle.labelColor",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
+          "footer.elements[].overflow",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
+          "footer.elements[].textTransform",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.captionStyle",
+          "htmlViewer.overrides.colorPalette",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.parts",
+          "layout",
+          "layout.gutterWidth",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "parts",
+          "parts.bodyStyle",
+          "parts.bodyStyle.color",
+          "parts.bodyStyle.fontSize",
+          "parts.bodyStyle.lineHeight",
+          "parts.bodyStyle.numberColor",
+          "parts.design",
+          "parts.design.elements",
+          "parts.margins",
+          "parts.margins.left",
+          "parts.margins.right",
+          "parts.margins.top",
+          "resourceTypes",
+          "resourceTypes[].captionPrefix",
+          "resourceTypes[].counterFormat",
+          "resourceTypes[].id",
+          "resourceTypes[].name",
+          "resourceTypes[].namePlural",
+          "resourceTypes[].numberingTemplate",
+          "resourceTypes[].resetOn",
+          "resourceTypes[].shortLabel"
+        ],
+        "configSections": [
+          "bodyText",
+          "captionStyle",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "htmlViewer",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "parts",
+          "resourceTypes"
+        ],
+        "configLeaves": 342,
+        "designElements": 14,
+        "directives": [
+          ":::part",
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}",
+          ":ref"
+        ],
+        "resources": {
+          "svg": 3,
+          "bitmap": 1,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Gloock",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Newsreader",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Newsreader",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Newsreader",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Reddit Sans",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Reddit Sans",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Reddit Sans",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Reddit Sans",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "figure-citations",
+          "heading-attributes",
+          "html-viewer",
+          "localised-labels",
+          "opener-band",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "part-dividers",
+          "resource-types",
+          "resources",
+          "screen-overrides"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 4,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 2
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
           {
             "check": "vdt",
             "severity": "info",
