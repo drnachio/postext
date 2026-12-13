@@ -42,7 +42,7 @@ Um `:ref` ou um `::resource` para um id que nenhum recurso tem imprime "?" e nã
 
 <Excerpt region="build" />
 
-Este é o capítulo 2 de um livro mais longo, de modo que a continuação registra um capítulo antes dele: as figuras numeradas `{h1}.{n}` começam em 2.1, e os fólios em 27. Na <PageRef page={2}>página 28</PageRef>, a Figura 2.3 fica acima da Figura 2.2, que tem o número menor porque o texto a cita primeiro. O `![]()` do Markdown é descartado, por isso cada figura é um recurso cujo SVG é registrado sob o `svg.fileId` antes da composição. Cada posição decorre de onde a figura é citada: `auto` para a 2.1, porque a placa ocupa o alto da abertura; `bottom` para o perfil, que ainda pode ocupar o pé da página que o cita; `top` para as figuras de coluna, que abrem os próximos altos de coluna livres; e `top` também para a 2.7, que acaba no pé da página 30 porque uma flutuante fica dentro do capítulo.
+Este é o capítulo 2 de um livro mais longo, de modo que a continuação registra um capítulo antes dele: as figuras numeradas `{h1}.{n}` começam em 2.1, e os fólios em 27. Na <PageRef page={2}>página 28</PageRef>, a Figura 2.3 fica acima da Figura 2.2, que tem o número menor porque o texto a cita primeiro. Cada figura é declarada como recurso para levar a própria posição flutuante, a linha de crédito e o SVG rotulado em código, registrado sob o seu `svg.fileId` antes da composição. Cada posição decorre de onde a figura é citada: `auto` para a 2.1, porque a placa ocupa o alto da abertura; `bottom` para o perfil, que ainda pode ocupar o pé da página que o cita; `top` para as figuras de coluna, que abrem os próximos altos de coluna livres; e `top` também para a 2.7, que acaba no pé da página 30 porque uma flutuante fica dentro do capítulo.
 
 ## Variações
 

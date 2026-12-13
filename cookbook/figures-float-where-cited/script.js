@@ -1,13 +1,13 @@
 // ═══ Postext Cookbook · Nº 009 · Figures that float to where you cite them ═════════
 // https://postext.dev/en/cookbook/figures-float-where-cited
 // Code: MIT · Text: original (CC BY 4.0) · Figures: diffusion models, labels in code
-// Fonts: Faustina, Montserrat, IBM Plex Sans Condensed (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Faustina, Montserrat, IBM Plex Sans Condensed (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 //
 // Chapter 2 of a geomorphology textbook. Six of its seven figures float, each to the first
 // free slot its placement allows, counting from the paragraph that first cites it. Figure 2.6
 // is set where ::resource embeds it. The figures are numbered in order of first mention.
 import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
+  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
   inlineSvgFonts, parseMarkdown,
 } from 'https://esm.sh/postext';
 
@@ -44,7 +44,7 @@ const MEASURE = PAGE_W - INNER - OUTER; // 168 mm: the text block, and a page-wi
 const COLUMN = (MEASURE - GUTTER) / 2; // 81 mm: a column, and a column figure
 
 // #region captions: the type name in the document's language; bold label, italic description
-const captions = () => ({
+const captions = {
   // The built-in types take their names from the locale: 'Figure 2.3' and 'fig. 2.3' with
   // 'en-us', 'Figura 2.3' with 'es', numbered {h1}.{n} per chapter. It sets hyphenation too.
   locale: t({ en: 'en-us', es: 'es' }),
@@ -53,7 +53,7 @@ const captions = () => ({
     labelColor: col('glacier'), descriptionItalic: true, // the label is bold by default
     note: { color: col('muted'), gap: mm(0.6) }, // the credit line
   },
-});
+};
 // #endregion
 
 // #region furniture: an ice slab off the fore-edge, a ribbon from the head, running heads
@@ -110,8 +110,27 @@ const footer = { elements: [ // the drop folio: on the opener only, centred 9 mm
     { fontWeight: 800, align: 'center', pages: 'opener' })] };
 // #endregion
 
-const config = () => ({
-  ...captions(),
+// Single-column ribbon-and-slab opener and clean screen defaults for reflowing HTML viewers.
+const [S_SLAB, S_RIB] = [58, 24]; // mm: screen slab height and ribbon width
+const screenOpener = [
+  { kind: 'box', id: 'slab', style: { backgroundColor: col('ice') },
+    placement: { anchor: { to: 'container', edge: 'top-left' },
+      size: { width: 'fill', height: mm(S_SLAB) } } },
+  { kind: 'box', id: 'ribbon', style: { backgroundColor: col('glacier') },
+    placement: at('container', 'top-left', 0, 0, S_RIB, S_SLAB + 4) },
+  text('numeral', '{chapterNumber}', DISPLAY, 64, 'paper',
+    at('container', 'top-left', 0, S_SLAB - 21, S_RIB),
+    { fontWeight: 800, lineHeight: 1, align: 'center' }),
+  text('kicker', '{chapterNumber} · {attr.topic}', LABEL, 8.5, 'glacier',
+    at('container', 'top-left', S_RIB + 7, 7), caps(8.5)),
+  text('title', '{titleText}', DISPLAY, 24, 'ink', at('#kicker', 'below', 0, 2.2, 102),
+    { fontWeight: 800, lineHeight: 1.06 }),
+  text('lead', '{attr.lead}', TEXT, 10, 'ink', at('#title', 'below', 0, 3.6, 100),
+    { italic: true, lineHeight: 1.38, hyphenate: true }),
+];
+
+const config = {
+  ...captions,
   colorPalette,
   page: { width: mm(PAGE_W), height: mm(PAGE_H), dpi: 150, // a compact textbook trim
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
@@ -137,7 +156,15 @@ const config = () => ({
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
   header,
   footer,
-});
+  htmlViewer: { overrides: {
+    layout: { layoutType: 'single', hugClosingFloats: false },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' },
+      marginBottom: pt(0),
+      advancedDesign: { enabled: true, minHeight: mm(S_SLAB + 9),
+        slot: { elements: screenOpener } } }] },
+    header: { elements: [] }, footer: { elements: [] },
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -266,7 +293,7 @@ const DRAWINGS = {
     + label(20, 37, L('striations', 'estrías'), { anchor: 'end', to: [24, 29.5, 18, 35.8] })
     + label(40.5, 37, L('rock flour', 'harina de roca'), { to: [32, 26, 40.5, 35.8] }),
   plucking: () => label(30, 9.3, L('ice moves', 'el hielo avanza'), { bold: true, color: C.flow })
-    + label(63.5, 18.5, L('plucked block', 'bloque arrancado'), { to: [60, 21, 63.3, 19.2] })
+    + label(61.5, 18.5, L('plucked block', 'bloque arrancado'), { to: [59.5, 21, 61.2, 19.2] })
     + label(4, 43, L('ice in the joints', 'hielo en las diaclasas'), { to: [25.2, 32, 14, 41.3] }),
   roche: () => label(4, 5, L('ice, long gone', 'el hielo, hoy fundido'), { bold: true,
     color: C.flow })
@@ -312,7 +339,6 @@ const FONTS = { // every face the layout uses, loaded before the build
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const words = `${markdown}\n${figureTexts}`; // captions too: their letters decide the subsets
-await prepareFonts(words, config(), kitFonts(FONTS));
 // #region build: register the drawings, then set chapter 2 of a longer book
 for (const { id, svg: { fileId, width, height } } of resources) { // each under its svg.fileId
   const art = await dataUrl(PAINTINGS[id]);
@@ -322,7 +348,7 @@ for (const { id, svg: { fileId, width, height } } of resources) { // each under 
 // One chapter came before: figures number 2.1, 2.2… and the folios start at 27.
 const continuation = { pageNumbering: { startAt: 27 }, // odd, to match the recto of page 1
   headings: { h1: 1, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 } }; // the next # is chapter 2
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   { ...kitFonts(FONTS), text: words });
 checkFigures(doc); // a wrong id stops here, and the viewer's bar says why
 showPages(doc, { title: t({ en: 'Figures that float to where you cite them',

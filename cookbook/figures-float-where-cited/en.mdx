@@ -42,7 +42,7 @@ A `:ref` or a `::resource` to an id no resource has prints "?" and places nothin
 
 <Excerpt region="build" />
 
-This is chapter 2 of a longer book, so the continuation records one chapter before it: figures numbered `{h1}.{n}` start at 2.1, and the folios at 27. On <PageRef page={2}>page 28</PageRef> Figure 2.3 stands above Figure 2.2, which has the lower number because the text cites it first. Markdown's `![]()` is stripped, so every figure is a resource whose SVG is registered under its `svg.fileId` before the build. Each placement follows from where the figure is cited: `auto` for 2.1, because the slab fills the head of the opener; `bottom` for the profile, which can still take the foot of the page that cites it; `top` for the column figures, which open the next free column heads; and `top` for 2.7 as well, which ends up at the foot of page 30 because a float stays inside its chapter.
+This is chapter 2 of a longer book, so the continuation records one chapter before it: figures numbered `{h1}.{n}` start at 2.1, and the folios at 27. On <PageRef page={2}>page 28</PageRef> Figure 2.3 stands above Figure 2.2, which has the lower number because the text cites it first. Each figure is declared as a resource so it can carry its own float placement, credit note and code-labelled SVG, registered under its `svg.fileId` before the build. Each placement follows from where the figure is cited: `auto` for 2.1, because the slab fills the head of the opener; `bottom` for the profile, which can still take the foot of the page that cites it; `top` for the column figures, which open the next free column heads; and `top` for 2.7 as well, which ends up at the foot of page 30 because a float stays inside its chapter.
 
 ## Variations
 
