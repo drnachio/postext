@@ -35,8 +35,21 @@ const READ = new Set(['label', 'shape', 'style', 'color', 'fillcolor', 'fontcolo
  *  `styleIgnored` warning, as colours are. */
 const LOOK = new Set(['fontname', 'fontsize', 'bgcolor', 'labelfontsize', 'labelfontcolor', 'labelfontname', 'arrowsize', 'fixedsize', 'width', 'height', 'margin', 'pad', 'peripheries', 'gradientangle', 'pencolor', 'fontpath', 'dpi', 'size', 'ratio', 'labelloc', 'labeljust', 'labelangle', 'labeldistance', 'charset', 'outputorder', 'center']);
 
+/** A record label without its port names (`<f0>`): everything from a `<`
+ *  to the next `>` goes, and a `<` or `>` left unpaired too. */
+function dropPorts(s: string): string {
+  let out = '';
+  let inPort = false;
+  for (const ch of s) {
+    if (ch === '<') inPort = true;
+    else if (ch === '>') inPort = false;
+    else if (!inPort) out += ch;
+  }
+  return out;
+}
+
 /** A record label (`{<f0> a | b}`) as lines. */
-const recordText = (s: string): string => s.replace(/<[^>]*>/g, '').replace(/[{}]/g, '').split('|').map((p) => p.trim()).filter(Boolean).join('\n');
+const recordText = (s: string): string => dropPorts(s).replace(/[{}]/g, '').split('|').map((p) => p.trim()).filter(Boolean).join('\n');
 
 export function parseDot(source: string): DotParse {
   const toks = dotTokens(source);

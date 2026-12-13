@@ -17,6 +17,13 @@ export interface PefOptions {
 }
 
 /** The braille result as a PEF document. */
+/** A row without its trailing blank cells (U+2800), read from the end. */
+function trimBlankCells(row: string): string {
+  let end = row.length;
+  while (end > 0 && row.charCodeAt(end - 1) === 0x2800) end--;
+  return row.slice(0, end);
+}
+
 export function brailleToPef(result: Pick<BrailleResult, 'pages' | 'settings' | 'title' | 'lang'>, options: PefOptions = {}): string {
   const { cellsPerLine, linesPerPage } = result.settings;
   const id = options.identifier ?? `postext-${result.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'book'}`;
@@ -28,7 +35,7 @@ export function brailleToPef(result: Pick<BrailleResult, 'pages' | 'settings' | 
     ...(options.date ? [`<dc:date>${esc(options.date)}</dc:date>`] : []),
   ].map((l) => `      ${l}`).join('\n');
   const pages = result.pages
-    .map((lines) => `        <page>\n${lines.map((l) => (l ? `          <row>${l.replace(/ /g, BLANK).replace(/\u2800+$/u, '')}</row>` : '          <row/>')).join('\n')}\n        </page>`)
+    .map((lines) => `        <page>\n${lines.map((l) => (l ? `          <row>${trimBlankCells(l.replace(/ /g, BLANK))}</row>` : '          <row/>')).join('\n')}\n        </page>`)
     .join('\n');
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
