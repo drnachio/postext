@@ -62,10 +62,6 @@ Pero nunca diremos bastantes injurias contra el desarreglo de nuestro espíritu.
 
 Quinto Marcio, legado de los romanos en la guerra contra Perseo, rey de Macedonia, queriendo ganar el tiempo que aún le faltaba para poner a punto su ejército, sembró propuestas de acuerdo con las que el rey, adormecido, concedió una tregua de algunos días, dando así a su enemigo ocasión y tiempo para armarse, de donde le vino al rey su ruina final. Sin embargo, los ancianos del Senado, que guardaban memoria de las costumbres de sus padres, condenaron aquella práctica como contraria a su antiguo estilo, que era, decían, combatir con valor y no con astucia, ni con sorpresas y encuentros nocturnos, ni con fugas fingidas y acometidas inesperadas, y no emprender una guerra sino después de haberla declarado, y a menudo tras haber fijado la hora y el lugar de la batalla.
 
-:::paragraphs{style="end"}
-————————
-:::
-
-:::paragraphs{style="colophon"}
+:::callout{type="colophon"}
 Libro primero, capítulos IV y V, de los ensayos de Montaigne, en traducción nueva del texto francés de 1595 (Project Gutenberg, libro electrónico n.º 48529). Compuesto en Baskervville, Libre Caslon Display y Alegreya SC (SIL Open Font License).
 :::

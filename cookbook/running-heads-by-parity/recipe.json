@@ -18,7 +18,7 @@
     ]
   },
   "answers": ["Q30", "Q31", "Q25"],
-  "gaps": ["markdown-extras"],
+  "gaps": [],
   "gotchas": [
     "negative-offsets",
     "header-paints-over-text",
@@ -27,7 +27,7 @@
   "explainsWarnings": ["designTextTruncated", "headerFooterUnknownPlaceholder", "headerFooterMetadataMissing"],
   "related": ["walking-guide-thumb-tabs", "book-from-chapters", "chapter-opener-bleed-band"],
   "workarounds": [],
-  "engine": { "postext": "1.57.0" },
+  "engine": { "postext": "1.134.3" },
   "kit": ["core", "fonts", "viewer"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -73,5 +73,5 @@
   },
   "license": { "code": "MIT", "content": "MIT" },
   "created": "2026-09-25",
-  "updated": "2026-10-22"
+  "updated": "2026-12-13"
 }
