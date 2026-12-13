@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 012 · From a Markdown string to a designed page ══════════
 // https://postext.dev/en/cookbook/first-page-from-markdown
 // Code: MIT · Text: original (CC BY 4.0) · Photo: diffusion models
-// Fonts: Newsreader, Young Serif, Inter Tight (SIL OFL 1.1) · Needs postext ≥ 1.88.1
+// Fonts: Newsreader, Young Serif, Inter Tight (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 //
 // This pen sets a Markdown string with a frontmatter block on two magazine pages and paints
 // them on canvases. The whole design is in config(); swap config() for {} in the build
@@ -10,7 +10,7 @@ import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
 
-const LANG = 'en'; // @lang: the sample document's language ('en' | 'es' | 'pt' | 'fr' | 'de' | 'it')
+const LANG = 'en'; // @lang: sample language ('en' | 'es' | 'pt' | 'fr' | 'de' | 'it')
 const RECIPE = 'first-page-from-markdown';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
@@ -72,7 +72,7 @@ const opener = () => ({
         placement: { anchor: { to: 'bleed', edge: 'top-left' }, size: { width: 'fill' } } },
       { kind: 'text', id: 'kicker', content: MAGAZINE, ...label, color: col('sand'),
         placement: { anchor: { to: 'page', edge: 'top-left' }, // recto: inner on the left
-          offset: { x: mm(MARGIN.inner), y: mm(20) } } },
+          offset: { x: mm(MARGIN.inner), y: mm(16) } } },
       // {titleText} is the H1; {subtitle}, {author} and {publishDate} are frontmatter. A bare
       // lineHeight multiplies the text's size: 1 sets the title solid. Both texts wrap.
       { kind: 'text', id: 'title', content: '{titleText}', fontFamily: 'Young Serif',
@@ -82,10 +82,12 @@ const opener = () => ({
         fontSize: pt(12), lineHeight: 1.3, italic: true, color: col('salt'), align: 'left',
         placement: below('title', 5, DECK_W) },
       { kind: 'text', id: 'byline', ...label, color: col('sand'),
-        content: t({ en: 'By {author} · {publishDate}',
-          es: 'Por {author} · {publishDate}', pt: 'Por {author} · {publishDate}',
-          fr: 'Par {author} · {publishDate}', de: 'Von {author} · {publishDate}', it: 'Di {author} · {publishDate}' }),
-        placement: below('deck', 4.5) },
+        content: t({
+          en: 'By {author} · {publishDate}', es: 'Por {author} · {publishDate}',
+          pt: 'Por {author} · {publishDate}', fr: 'Par {author} · {publishDate}',
+          de: 'Von {author} · {publishDate}', it: 'Di {author} · {publishDate}',
+        }),
+        placement: below('deck', 3.5) },
     ],
   },
 });

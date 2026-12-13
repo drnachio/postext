@@ -21,7 +21,7 @@
   "gotchas": [],
   "workarounds": [],
   "related": ["magazine-feature-opener", "running-heads-by-parity", "chapter-opener-bleed-band"],
-  "engine": { "postext": "1.88.1" },
+  "engine": { "postext": "1.134.3" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": { "locales": ["en", "es", "pt", "fr", "de", "it"] },
   "capture": { "hero": 1, "card": "page", "expect": { "pages": [2, 2] } },
@@ -57,5 +57,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-25",
-  "updated": "2026-10-16"
+  "updated": "2026-12-13"
 }

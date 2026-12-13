@@ -15,7 +15,7 @@ Ich bin ihn in diesem April mit Tomás Reis gegangen, dessen Großmutter als Mä
 
 Am zweiten Tag, in den Dünen, verschwindet der Pfad für Stunden, und dann zeigt sich im Sand eine helle Naht, ein paar Zentimeter breit, als hätte sie jemand mit Kreide gezogen. Es ist Salz, das in sechs Jahrhunderten aus den Körben gefallen ist, eine Kruste, die der Wind jedes Frühjahr freilegt. Tomás geht neben ihr her und tritt nie darauf.
 
-In jener Nacht schliefen wir in einer Mulde der Dünen, die die Träger die Küche nannten, weil kein Wind hineinfindet. Tomás zündete kein Feuer an. Er aß Brot und getrockneten Fisch und erzählte von seiner Großmutter, die ein einziges Korn schmecken und sagen konnte, ob es aus Arvela kam oder aus den Salzgärten des Südens, und die, so sagt er, nicht ein einziges Mal im Nebel den Pfad verloren hat.
+In jener Nacht schliefen wir in einer Mulde der Dünen, die die Träger die Küche nannten, weil kein Wind hineinfindet. Tomás zündete kein Feuer an. Er aß Brot mit Trockenfisch und erzählte von seiner Großmutter, die schon an einem Korn schmeckte, ob es aus Arvela kam oder aus den Salzgärten des Südens, und die, so sagt er, nicht ein einziges Mal im Nebel den Pfad verloren hat.
 
 ## Was zurückkam
 
@@ -36,7 +36,7 @@ Der letzte Eintrag, mitten auf einer Seite aus dem Herbst 1910, gilt einer Ladun
 
 Der dritte Tag ist der längste. Hinter Orsa steigt der Pfad acht Stunden lang durch Kiefernwälder, die nach Harz riechen, vorbei an verfallenen Rasthäusern, in denen die Träger auf Stroh schliefen und ihr Lager mit Salz bezahlten. Jedes Haus hat ein Steinmännchen neben der Tür, gekrönt von einem weißen Stein, den Tomás dorthin gelegt hat.
 
-Am besten erhalten ist das Haus an den Neun Brunnen, eine Stunde unterhalb des Passes. In seinen Türsturz sind Reihen kurzer Kerben geschnitten, eine für jede Nacht, die ein Träger darunter verbracht hat, und stellenweise stehen sie so dicht, dass sie zu einer einzigen Rille zusammengeschliffen sind. Tomás wollte sie einen Winter lang zählen und gab bei viertausend auf.
+Am besten erhalten ist das Haus an den Neun Brunnen, eine Stunde unter dem Pass. In seinen Türsturz sind Reihen kurzer Kerben geschnitten, eine für jede Nacht, die dort ein Träger schlief; stellenweise stehen sie so dicht, dass sie zu einer einzigen Rille verschliffen sind. Einen Winter lang wollte Tomás sie zählen und gab bei viertausend auf.
 
 Am vierten Nachmittag tritt der Pfad aus den Kiefern auf einen kahlen Kamm, und unten liegt Castrel: eine graue Stadt um einen Platz, der noch immer Salzmarkt heißt, obwohl dort seit hundert Jahren niemand mehr Salz verkauft. Wie die Träger legt Tomás eine Handvoll Salz auf den steinernen Rand des Brunnens, bevor er trinkt.
 
