@@ -23,12 +23,24 @@ const VARIANT_LABEL: Record<UseVariant, keyof SandboxLabels> = {
 
 const label = (labels: SandboxLabels, key: keyof SandboxLabels) => String(labels[key]);
 
+const GREEK = 'alpha α beta β gamma γ delta δ epsilon ε varepsilon ε zeta ζ eta η theta θ iota ι kappa κ lambda λ mu μ nu ν xi ξ pi π rho ρ sigma σ tau τ upsilon υ phi φ varphi φ chi χ psi ψ omega ω Gamma Γ Delta Δ Theta Θ Lambda Λ Xi Ξ Pi Π Sigma Σ Phi Φ Psi Ψ Omega Ω'.split(' ');
+const GREEK_MAP = new Map(GREEK.flatMap((w, i) => (i % 2 === 0 ? [[w, GREEK[i + 1]!] as const] : [])));
+
+/** A form as the list shows it: the Markdown emphasis and the `$…$` of a
+ *  symbol written in Markdown or TeX dropped (`*λ*`, `$\lambda$` → λ). */
+export function plainForm(form: string): string {
+  return form
+    .replace(/\$([^$]*)\$/g, '$1')
+    .replace(/\\([A-Za-z]+)/g, (m, name: string) => GREEK_MAP.get(name) ?? m)
+    .replace(/(\*\*|\*)([^*]+)\1/g, '$2')
+    .replace(/[{}]/g, '');
+}
+
 /** The forms an entry prints, in a few words: `PDF/UA — PDF for Universal Accessibility`. */
 function formsOf(item: BookGlossaryEntry): string {
   const e = item.entry;
-  if (item.kind === 'acronym') return [e.short, e.long].filter(Boolean).join(' — ');
-  if (item.kind === 'symbol') return [e.symbol, e.unit].filter(Boolean).join(' · ');
-  return [e.term ?? e.id, e.plural].filter(Boolean).join(' · ');
+  const forms = item.kind === 'acronym' ? [e.short, e.long] : item.kind === 'symbol' ? [e.symbol, e.unit] : [e.term ?? e.id, e.plural];
+  return forms.filter((f): f is string => !!f).map(plainForm).join(item.kind === 'acronym' ? ' — ' : ' · ');
 }
 
 export interface EntryListProps {

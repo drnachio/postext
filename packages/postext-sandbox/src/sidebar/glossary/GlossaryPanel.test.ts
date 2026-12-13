@@ -45,3 +45,14 @@ describe('the Glossary panel', () => {
     expect(view).toContain(DEFAULT_LABELS.glossaryPanelImportSummary.replace('__add__', '1').replace('__replace__', '0').replace('__skip__', '0'));
   });
 });
+
+describe('plainForm', () => {
+  it('drops Markdown emphasis and TeX delimiters from a symbol', async () => {
+    const { plainForm } = await import('./EntryList.js');
+    expect(plainForm('*λ*')).toBe('λ');
+    expect(plainForm('$\\lambda$')).toBe('λ');
+    expect(plainForm('**ε**')).toBe('ε');
+    expect(plainForm('L/(mol cm)')).toBe('L/(mol cm)');
+    expect(plainForm('snake_case_name')).toBe('snake_case_name');
+  });
+});
