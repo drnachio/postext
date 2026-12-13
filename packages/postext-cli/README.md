@@ -48,6 +48,7 @@ postext design book.postext -o house.postext      # the book's design, no chapte
 postext pdf other/ --design house.postext         # another book in that design
 postext info book.postext --pages
 postext check book.postext --json
+postext diagram book/ --id fig:login -o login.svg --json   # one diagram, cropped, with its check
 postext build book/ --pdf out/book.pdf --html out/book.html --watch
 ```
 
@@ -70,7 +71,8 @@ A family the book does not carry is looked up in the `--font-dir` folders, then 
 ### Scripts and agents
 
 - `--json` prints one JSON object on stdout: the outputs written, the page count, every warning (with the chapter file and line, and the page), and the time each step took. Messages go to stderr.
-- Exit codes: `0` done, `1` failed, `2` wrong usage, `3` `check` found errors (or any warning with `--strict`).
+- Exit codes: `0` done, `1` failed, `2` wrong usage, `3` `check` found errors (or any warning with `--strict`), or `diagram` met a diagram that does not draw (or a problem `--fail-on` names).
+- `postext diagram` draws one diagram written as code (a `.mmd`, `.dot`, `.d2` or `.puml` file, stdin, `chapter.md#fig:id`, or `book --id`) in the book's design at the width of its column, cropped, as SVG, PDF, PNG, WebP or JPEG, without laying the book out; `--json` adds a `diagrams` entry per diagram (scale, printed size, smallest stroke and word, alt text, nodes, warnings) whose JSON Schema is at https://postext.dev/schemas/postext-diagram.schema.json. `--all -o folder/` writes every diagram of a book, `--watch` draws again on every save.
 - `-o -` writes a single output to stdout (`postext image book.postext -p 1 -o - | …`).
 - `postext build` lays the book out once for several outputs, and `--watch` keeps the engine and the fonts loaded: a change is laid out again in a fraction of a second.
 

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: "Tot el que un agent d'IA pot fer dins del Sandbox amb les 71 eines WebMCP —inspeccionar pàgines, ajustar el disseny, editar text, gestionar recursos i exportar— explicat amb crides i respostes reals.",
   lang: 'ca',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '14 min',
   order: 59,
   plainSummary: "Aquesta guia explica com connectar un assistent d'intel·ligència artificial al Sandbox perquè treballi directament sobre el teu llibre. Mentre tens el Sandbox obert, el navegador posa a disposició de l'agent un conjunt d'eines per revisar pàgines, retocar el disseny, editar el text, afegir imatges o taules, comprovar avisos i exportar fitxers. N'hi ha prou de demanar-li les coses en llenguatge natural —per exemple, fer la lletra una mica més grossa sense passar de 40 pàgines— perquè faci els canvis i t'ensenyi el resultat, sempre dins del teu navegador. Al llarg de la pàgina veuràs com establir la connexió, quin cicle de treball segueix l'agent i com es crida cada eina.",
@@ -360,6 +360,12 @@ Per esborrar un capítol hi ha `sandbox_remove_chapter`, una acció irreversible
 
 La resposta retorna el registre desat juntament amb la directiva llesta per inserir (`::resource{id="prices"}`), que l'agent pot col·locar al manuscrit amb `sandbox_edit_text`. Si l'`id` ja existeix, només s'actualitzen els camps enviats (un peu, les cel·les d'una taula, la col·locació o la zona segura). Amb `newId` es reanomena el recurs i, per defecte, totes les referències al llarg del llibre. Per consultar el catàleg de recursos hi ha `sandbox_list_resources`, que amb un `id` concret retorna el detall complet (les cel·les amb format d'una taula o el codi font d'un SVG).
 
+`sandbox_render_diagram` dibuixa un sol diagrama escrit com a codi, sense compondre el llibre, i respon amb els mateixos camps que [`postext diagram --json`](/ca/docs/command-line#diagram): l'escala que pren a la seva columna, la mida impresa en mm, el traç més prim i la paraula més petita en pt, les seves caixes i els problemes que la revisió del document hi assenyalaria, a més d'un PNG del dibuix. El diagrama s'indica amb `id` (l'`#id` d'un bloc de codi o un recurs de diagrama); si passes `source` i `format`, el pots provar abans d'escriure'l al capítol, i `nudge` assaja indicacions de composició sense desar-les (des de postext 1.136).
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 **Retalls, ancoratges i marques d'imatge.** Les propietats visuals sobre una imatge es desen a `marks`:
 
 - `marks.crop` (`{ x, y, width, height }`, en fraccions de la imatge completa, igual que la zona segura; `null` restaura la imatge sencera) funciona tant en mapes de bits com en SVG i en la portada d'un vídeo, i avisa si la zona segura queda fora del retall.
@@ -548,7 +554,7 @@ Aquest és l'inventari complet, agrupat tal com el registra el Sandbox. Per cons
 - **Galeria de dissenys**: `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
 - **Historial**: `sandbox_undo`.
 - **Visualització**: `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`.
-- **Recursos i fonts**: `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
+- **Recursos i fonts**: `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Glossari**: `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
 - **Còmics**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Pàgines compostes**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.

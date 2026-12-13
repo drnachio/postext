@@ -6,7 +6,7 @@ export const metadata = {
   description: 'フローチャート、シーケンス図、状態遷移図、クラス図、ER 図、円グラフ・XY グラフ・四象限チャート、ガントチャート、タイムライン、マインドマップ、Git グラフ、ユーザージャーニーを Mermaid で、グラフを Graphviz DOT・D2・PlantUML で記述する方法。Postext は本の書体で描画し、段幅に合わせ、図として番号を振り、体裁を設定から決めます',
   lang: 'ja',
   lastUpdated: '2026-12-13',
-  readingTime: '13分',
+  readingTime: '14分',
   order: 40,
   plainSummary: "このページでは、Postext の本にダイアグラムやグラフをテキストで書いて入れる方法を説明します。コードフェンスの中に Mermaid という言語（または Graphviz DOT、D2、PlantUML）で図を書くと、Postext が本の書体と色で描きます。キャプションのある図は図版と同じく番号が付き、キャプションのない図は書いた位置にそのまま置かれます。すべての図の見た目は設定の一つのセクションで決まり、テーマ、クラス、図の種類ごとの設定を使えます。最後に、Postext が出す警告と、この最初の版でできないことをまとめています。",
 };
@@ -309,13 +309,22 @@ flowchart TD
   </tbody>
 </table>
 
+## コマンドラインから
+
+```bash
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram flow.mmd -o flow.svg --design book.postext
+```
+
+`postext diagram` は図を一つだけ、本のデザインで、印刷される段の幅に合わせて描き、図の部分を切り出して SVG、PDF、PNG、WebP、JPEG のいずれかで書き出します（postext 1.136）。読めるのは図のファイル（`.mmd`、`.dot`、`.d2`、`.puml`）、標準入力、章の中の1ブロック（`chapter.md#fig:login`）、本の中の図（`book/ --id fig:login`）で、ほかは何も組版しないので、1秒もかからずに結果が出ます。`--json` を付けると、段の中で図が受ける縮小率、印刷される大きさ、最も細い線と最も小さい文字、代替テキスト、ノードの枠、警告を、`postext check` と同じ問題とフィールドで報告します。`scaled` が 0.62 で返ってきたら、`flowchart LR` を `TD` に変えてもう一度描きます。検査を通れば、図は描いたとおりに本に組まれます。`--nudge B:2.5,-1` は配置ヒントを書き込まずに試し、`--watch` は保存のたびに描き直します。すべてのオプションは[コマンドライン › diagram](/ja/docs/command-line#diagram)にあります。
+
 ## Sandbox では
 
 設定は **図と表 › ダイアグラム**、**図のクラス**、**図のテーマ** にあります。ダイアグラムのセクションの **ダイアグラムの言語** で、フェンスの言語ごとにオンとオフを切り替えます。どの項目も、自分で指定するまではテーマの値を表示します。図の種類ごとの見た目は、ダイアグラムのセクションの下で種類を選んで設定します。ダイアグラムのセクションの<strong>シーケンス図を一手順ずつ表示</strong>で `diagrams.stepReveal` を設定します。<strong>デザイン</strong>モードでは、グラフ型の図の枠を Canvas と HTML プレビューでドラッグでき、ダブルクリックで元に戻せます。
 
 ## 開発者向け
 
-`renderDiagram(source, format, options)` は `format`（`'mermaid'`、`'dot'`、`'d2'`、`'plantuml'`）のソースを SVG と、Postext が描画する要素に変換します。`parseMermaid` は Mermaid のソースのモデルを、`parseDiagram(source, format)` は四つのどの形式のモデルも返します。`DIAGRAM_FORMATS` は形式の一覧、`DIAGRAM_FORMAT_NAMES` はその名前の一覧です。`describeDiagram` は代替テキストに使う説明文を、`diagramLookOf(config, type, theme)` はある設定のもとで図がとる見た目を返します。`DIAGRAM_THEME_IDS` は組み込みテーマの一覧、`MERMAID_TYPES` は描画できる Mermaid の種類の一覧です。postext 1.134 から、描いたグラフはその `nodes`（枠、ラベル、リンク、ツールチップ）と `em` を、シーケンス図はその `steps` を返します。`renderDiagram` は `nudge` を受け取り、`readNudgeAttr` と `writeNudgeAttr` は属性 `nudge` を読み書きします。
+`renderDiagram(source, format, options)` は `format`（`'mermaid'`、`'dot'`、`'d2'`、`'plantuml'`）のソースを SVG と、Postext が描画する要素に変換します。`parseMermaid` は Mermaid のソースのモデルを、`parseDiagram(source, format)` は四つのどの形式のモデルも返します。`DIAGRAM_FORMATS` は形式の一覧、`DIAGRAM_FORMAT_NAMES` はその名前の一覧です。`describeDiagram` は代替テキストに使う説明文を、`diagramLookOf(config, type, theme)` はある設定のもとで図がとる見た目を返します。`DIAGRAM_THEME_IDS` は組み込みテーマの一覧、`MERMAID_TYPES` は描画できる Mermaid の種類の一覧です。postext 1.134 から、描いたグラフはその `nodes`（枠、ラベル、リンク、ツールチップ）と `em` を、シーケンス図はその `steps` を返します。`renderDiagram` は `nudge` を受け取り、`readNudgeAttr` と `writeNudgeAttr` は属性 `nudge` を読み書きします。postext 1.136 からは、`renderDiagramFor(input, config, options)` がレイアウトを組まずに、本で組まれるとおりに図を一つ描きます。枠（`width: 'column' | 'page'`、割合、長さ）を選び、`diagrams.fit` を適用して、描画とその `scale`、組まれたときの大きさ、すべての問題を返します。問題には、レイアウトした本が報告するのと同じく、大きさの検査（`scaled`、`hairline`、`textTooSmall`）も含まれます。`diagramFencesOf(markdown, config)` はテキスト中の図のフェンスを id、属性、行とともに一覧にし、`standaloneInputOfResource` は図のリソースを読み込みます。`postext diagram` はこれらの関数の上に作られています。
 
 ## この版の制限
 

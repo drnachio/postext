@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Сборка книг в CI: официальные образы контейнеров (ghcr.io/drnachio/postext, -fonts, -verapdf), GitHub Action с аннотациями на строках Markdown и превью страниц в pull request, --report-format github|sarif|gitlab|junit, postext diff для сравнения по страницам, издания в матрице, публикация в Pages и релизы, шаблон GitLab CI, который публикует изменения страниц комментарием к merge request, Bitbucket Pipelines и Azure Pipelines с отчётами JUnit и комментариями в pull request, другие раннеры, воспроизводимые сборки с SOURCE_DATE_EPOCH и цепочка поставок (контрольные суммы, SBOM, происхождение сборки, подписи).',
   lang: 'ru',
   lastUpdated: '2026-12-13',
-  readingTime: '16 мин',
+  readingTime: '17 мин',
   order: 72,
   parent: 'integration',
   plainSummary: "Это руководство показывает, как собирать книгу Postext при каждом изменении её репозитория. В нём описаны готовые образы контейнеров и GitHub Action, который проверяет книгу, показывает найденные проблемы на тех строках Markdown, где они возникают, и публикует в pull request изображения изменённых страниц, а также то, как сделать то же самое в GitLab, Bitbucket, Azure DevOps и других сервисах. Здесь же объясняется, как собирать все языки книги параллельно, публиковать HTML-издание, прикладывать PDF к релизу и получать из одного коммита одни и те же байты файлов.",
@@ -139,6 +139,14 @@ postext check book/ --report-format junit --report-file postext.xml    # инс�
 Один запуск может выдать несколько форматов, каждый в свой файл; форматы и файлы сопоставляются по порядку: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 `--report-file FILE` записывает отчёт в файл и оставляет `stdout` для `--json`. Замечания называют файлы папки по тому пути, под которым передана книга (`book/02.md`), так что запуск из корня репозитория указывает на нужные файлы; `--path-prefix DIR` добавляет папку перед каждым из них — для файла `.postext`, главы которого названы по их именам внутри пакета. Поле `kind` каждого предупреждения не меняется от версии к версии и служит его кодом.
+
+## Снимки диаграмм
+
+```bash
+postext diagram book/ --all -o snapshots/ --svg-fonts none --json --fail-on syntaxError,textTooSmall,staleHint > diagrams.json
+```
+
+`postext diagram --all` рисует все диаграммы книги в папку, по SVG на каждую, с именем по её id, не верстая книгу (postext 1.136). Закоммитьте папку или сохраните её как артефакт, и diff в pull request покажет, какие рисунки изменились; каждая запись `diagrams.json` содержит `digest` рисунка, чтобы сравнивать и без самих файлов. `--fail-on` выбирает проблемы, на которых задание падает (код завершения 3), так что команда может пропускать `styleIgnored` и останавливаться на `textTooSmall`; с `--strict` задание падает на любой проблеме. Предупреждения принимают `--report-format`, как у `check`, и указывают строку главы, где записана каждая диаграмма. См. [Командная строка › diagram](/ru/docs/command-line#diagram).
 
 ## Образы контейнеров
 

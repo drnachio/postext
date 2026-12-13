@@ -270,8 +270,8 @@ export function createPassFinish(deps: PassFinishDeps) {
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Diagrams written as code (#1958): what reading and drawing them met.
-  const diagramNotes = diagramWarnings(doc, (idx) => {
-    const b = contentBlocks[idx];
+  const diagramNotes = diagramWarnings(doc, (idx, id) => {
+    const b = contentBlocks.find((c) => c.diagram?.id === id) ?? contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Formulas a screen reader will not get whole (#1959).

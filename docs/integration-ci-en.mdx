@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Building books in CI: the official container images (ghcr.io/drnachio/postext, -fonts, -verapdf), the GitHub Action with annotations on the Markdown lines and page previews on pull requests, --report-format github|sarif|gitlab|junit, postext diff for page-by-page comparisons, editions in a matrix, publishing to Pages and releases, a GitLab CI template with page changes as a merge request note, Bitbucket Pipelines and Azure Pipelines with JUnit reports and pull request comments, other runners, reproducible builds with SOURCE_DATE_EPOCH, and the supply chain (checksums, SBOM, provenance, signatures).',
   lang: 'en',
   lastUpdated: '2026-12-13',
-  readingTime: '16 min',
+  readingTime: '17 min',
   order: 72,
   parent: 'integration',
   plainSummary: "This guide shows how to build a Postext book every time its repository changes. It covers the ready-made container images, the GitHub Action that checks the book, shows its problems on the lines of the Markdown that cause them and posts pictures of the pages a pull request changes, and how to do the same on GitLab, Bitbucket, Azure DevOps and other services. It also explains how to build each language of a book in parallel, publish the HTML edition and attach the PDF to a release, and get the same file bytes from the same commit.",
@@ -139,6 +139,14 @@ postext check book/ --report-format junit --report-file postext.xml    # test re
 Several formats can come from one run, each to its file, paired in order: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 `--report-file FILE` writes the report to a file and leaves stdout to `--json`. Findings name a folder's files by the path the book was given (`book/02.md`), so a run from the repository root points at the right files; `--path-prefix DIR` puts a folder in front of each, for a `.postext` file whose chapters are named inside the bundle. Each warning's `kind` is stable across versions and serves as its code.
+
+## Diagram snapshots
+
+```bash
+postext diagram book/ --all -o snapshots/ --svg-fonts none --json --fail-on syntaxError,textTooSmall,staleHint > diagrams.json
+```
+
+`postext diagram --all` draws every diagram of the book into a folder, one SVG each named after its id, without laying the book out (postext 1.136). Commit the folder, or keep it as an artifact, and the diff of a pull request shows which figures changed; each entry of `diagrams.json` carries a `digest` of the drawing to compare without the files. `--fail-on` picks the problems that fail the job (exit code 3), so a team can let `styleIgnored` pass and stop on `textTooSmall`; `--strict` fails on any. The warnings take `--report-format` as `check` does, at the line of the chapter where each diagram is written. See [Command line › diagram](/en/docs/command-line#diagram).
 
 ## Container images
 

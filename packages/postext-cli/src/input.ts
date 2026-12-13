@@ -451,6 +451,18 @@ export async function loadBook(inputs: readonly string[], opts: Options, reporte
     // Loose Markdown: warnings name the files given, not the bundle's paths.
     if (kind === 'markdown') book.chapters = book.chapters.map((c, i) => ({ ...c, file: looseFiles[i] ?? c.file }));
   }
+  await applyBookOptions(book, opts, reporter, kind !== 'markdown');
+  if (book.chapters.length === 0) throw new CliError('The book has no chapters');
+  return book;
+}
+
+/** The options every book command reads over a book's own settings, in
+ *  order: --design (and --design-parts), --composition, --markdown,
+ *  --config (when `applyConfig`: loose Markdown read it already),
+ *  --hyphenation-exceptions, --set, then the version to build (--variant,
+ *  --when, --var). */
+export async function applyBookOptions(book: Book, opts: Options, reporter: Reporter, applyConfig: boolean): Promise<void> {
+  const warn = (message: string) => reporter.warn({ kind: 'bundle', severity: 'warning', message });
   // A design file over the book's settings (#1523), before --config and --set.
   const designPath = opts.string('design');
   const designParts = parseDesignParts(opts.string('design-parts'), 'design-parts');
@@ -470,7 +482,7 @@ export async function loadBook(inputs: readonly string[], opts: Options, reporte
   }
   // --config over a book's own settings (loose Markdown has it already).
   const configPath = opts.string('config');
-  if (configPath && kind !== 'markdown') book.config = deepMerge(book.config, readConfigFile(configPath));
+  if (configPath && applyConfig) book.config = deepMerge(book.config, readConfigFile(configPath));
   // Exception files (#1530) after --config, before --set.
   const exceptionFiles = opts.list('hyphenation-exceptions');
   if (exceptionFiles.length > 0) {
@@ -485,8 +497,6 @@ export async function loadBook(inputs: readonly string[], opts: Options, reporte
   // The version of the book to build (#1960). On `postext docx`, --variant
   // names the Word variant instead; the version comes from --when there.
   book.config = applyConditionOptions(book.config, bookVariant(opts.string('variant'), book.config), opts.list('when'), opts.list('var'));
-  if (book.chapters.length === 0) throw new CliError('The book has no chapters');
-  return book;
 }
 
 /** 1-based chapter list ("1,3-5") as 0-based indices. */

@@ -6,7 +6,7 @@ export const metadata = {
   description: 'اكتب مخططات التدفق والتسلسل والحالات والأصناف والكيانات والعلاقات، والرسوم الدائرية وXY والرباعية، ومخططات غانت والخطوط الزمنية والخرائط الذهنية ومخططات Git ورحلات المستخدم بلغة Mermaid، أو المخططات البيانية بلغات Graphviz DOT وD2 وPlantUML؛ ويرسمها Postext بخطوط الكتاب، ويلائمها مع العمود، ويرقّمها كالأشكال، ويستمدّ مظهرها من الإعدادات',
   lang: 'ar',
   lastUpdated: '2026-12-13',
-  readingTime: '13 دقيقة',
+  readingTime: '14 دقيقة',
   order: 40,
   plainSummary: "تشرح هذه الصفحة كيف تضع المخططات والرسوم البيانية في كتاب Postext بكتابتها نصًّا. تكتب المخطط بلغة Mermaid (أو بلغة Graphviz DOT أو D2 أو PlantUML) داخل كتلة محاطة، فيرسمه Postext بخطوط الكتاب وألوانه. المخطط الذي له تعليق يُرقَّم كالشكل، والذي لا تعليق له يبقى حيث كتبته. ويأتي مظهر كل المخططات من قسم واحد في الإعدادات، فيه سمات وأصناف وإعدادات لكل نوع من المخططات. وتنتهي الصفحة بالتحذيرات التي يُصدرها Postext وبحدود هذا الإصدار الأول.",
 };
@@ -309,13 +309,22 @@ flowchart TD
   </tbody>
 </table>
 
+## من سطر الأوامر
+
+```bash
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram flow.mmd -o flow.svg --design book.postext
+```
+
+يرسم `postext diagram` مخططًا واحدًا وحده، بتصميم الكتاب وبعرض العمود الذي يُطبع فيه، مقصوصًا على الرسم، بصيغة SVG أو PDF أو PNG أو WebP أو JPEG (postext 1.136). ويقرأ ملف مخطط (`.mmd` و`.dot` و`.d2` و`.puml`)، أو المُدخل القياسي، أو كتلة واحدة من فصل (`chapter.md#fig:login`)، أو مخططًا من كتاب (`book/ --id fig:login`)، ولا ينضّد شيئًا آخر، فيجيب في جزء من الثانية. ومع `--json` يبلّغ عن المقياس الذي يأخذه المخطط في عموده، وحجمه المطبوع، وأرفع خطوطه وأصغر كلماته، ونصه البديل، وصناديق عقده، وتحذيراته، بالمشكلات والحقول نفسها التي يعطيها `postext check`. فإذا عاد `scaled` بقيمة 0.62 فحوّل `flowchart LR` إلى `TD` واطلب الرسم مجددًا؛ وحين يجتاز الفحص يُنضَّد الشكل في الكتاب كما رُسم. ويجرّب `--nudge B:2.5,-1` تلميح موضع دون كتابته، ويعيد `--watch` الرسم عند كل حفظ. انظر [سطر الأوامر › diagram](/ar/docs/command-line#diagram) لكل الخيارات.
+
 ## في Sandbox
 
 توجد الإعدادات في **الأشكال والجداول › المخططات** و**أصناف المخططات** و**سمات المخططات**. ويشغّل **لغات المخططات** في قسم المخططات كل لغة من لغات الكتل أو يوقفها. يعرض كل حقل ما تمنحه السمة إلى أن تحدّد قيمته بنفسك، ويُضبط مظهر نوع واحد من المخططات باختيار النوع في أسفل قسم المخططات. ويضبط **مخططات التسلسل خطوة بخطوة** في قسم المخططات قيمة `diagrams.stepReveal`. وفي وضع التصميم تُسحَب صناديق مخططات الرسوم في Canvas وفي معاينة HTML، ويعيد النقر المزدوج صندوقًا إلى مكانه.
 
 ## للمطوّرين
 
-تحوّل `renderDiagram(source, format, options)` شيفرةً بصيغة `format` (`'mermaid'` أو `'dot'` أو `'d2'` أو `'plantuml'`) إلى SVG وإلى العناصر التي يرسمها Postext؛ وتُرجع `parseMermaid` نموذج شيفرة Mermaid، و`parseDiagram(source, format)` نموذج أيٍّ من الصيغ الأربع؛ ويسرد `DIAGRAM_FORMATS` الصيغ و`DIAGRAM_FORMAT_NAMES` أسماءها؛ و`describeDiagram` الوصف النصي المستخدم نصًّا بديلًا؛ و`diagramLookOf(config, type, theme)` المظهر الذي يأخذه المخطط في ظل إعدادات معيّنة. ويسرد `DIAGRAM_THEME_IDS` السمات المضمّنة، و`MERMAID_TYPES` أنواع Mermaid التي تُرسم. ومنذ postext 1.134 يعطي الرسم المرسوم عُقَده `nodes` (الصندوق والتسمية والرابط والتلميح) و`em`، ويعطي مخطط التسلسل خطواته `steps`؛ ويقبل `renderDiagram` الخيار `nudge`، ويقرأ `readNudgeAttr` و`writeNudgeAttr` السمة `nudge` ويكتبانها.
+تحوّل `renderDiagram(source, format, options)` شيفرةً بصيغة `format` (`'mermaid'` أو `'dot'` أو `'d2'` أو `'plantuml'`) إلى SVG وإلى العناصر التي يرسمها Postext؛ وتُرجع `parseMermaid` نموذج شيفرة Mermaid، و`parseDiagram(source, format)` نموذج أيٍّ من الصيغ الأربع؛ ويسرد `DIAGRAM_FORMATS` الصيغ و`DIAGRAM_FORMAT_NAMES` أسماءها؛ و`describeDiagram` الوصف النصي المستخدم نصًّا بديلًا؛ و`diagramLookOf(config, type, theme)` المظهر الذي يأخذه المخطط في ظل إعدادات معيّنة. ويسرد `DIAGRAM_THEME_IDS` السمات المضمّنة، و`MERMAID_TYPES` أنواع Mermaid التي تُرسم. ومنذ postext 1.134 يعطي الرسم المرسوم عُقَده `nodes` (الصندوق والتسمية والرابط والتلميح) و`em`، ويعطي مخطط التسلسل خطواته `steps`؛ ويقبل `renderDiagram` الخيار `nudge`، ويقرأ `readNudgeAttr` و`writeNudgeAttr` السمة `nudge` ويكتبانها. ومنذ postext 1.136 ترسم `renderDiagramFor(input, config, options)` مخططًا واحدًا كما ينضّده الكتاب، دون تخطيط: تختار الموضع (`width: 'column' | 'page'`، أو نسبة، أو طولًا)، وتطبّق `diagrams.fit`، وتُرجع الرسم مع مقياسه `scale` وحجمه كما نُضّد وكل مشكلة فيه، بما فيها فحوص الحجم (`scaled` و`hairline` و`textTooSmall`)، كما يبلّغ عنها كتاب منضَّد. وتسرد `diagramFencesOf(markdown, config)` كتل المخططات في نص مع معرّفاتها وسماتها وأسطرها، وتقرأ `standaloneInputOfResource` موردَ مخطط. وعلى هذه الدوال بُني `postext diagram`.
 
 ## حدود هذا الإصدار
 

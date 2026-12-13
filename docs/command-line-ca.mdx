@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: "Línia d'ordres",
   description: "Un únic executable autònom per a macOS, Linux i Windows que transforma fitxers .postext, carpetes de projecte o Markdown solt en PDF, HTML, EPUB, Word, IDML i imatges de pàgina. També empaqueta i revisa llibres, ofereix sortida JSON per a scripts i agents, i disposa de biblioteques oficials per a Python i Rust.",
   lang: 'ca',
-  lastUpdated: '2026-12-12',
-  readingTime: '14 min',
+  lastUpdated: '2026-12-13',
+  readingTime: '15 min',
   order: 58,
   plainSummary: "Aquesta guia explica com treballar amb Postext des del terminal en lloc d'utilitzar el navegador. Només cal descarregar un únic executable per al teu sistema operatiu, sense dependències ni configuracions prèvies. A partir d'un llibre o de fitxers Markdown solts, l'eina genera PDF llestos per a impremta, pàgines HTML, llibres EPUB, documents de Word, paquets d'InDesign o imatges de cada pàgina. També revisa la maquetació per detectar errors i empaqueta tots els recursos del projecte en un sol fitxer. A més, pot retornar tots els resultats en JSON perquè scripts i agents d'intel·ligència artificial hi puguin operar directament.",
 };
@@ -143,6 +143,7 @@ L'opció `--config` també es pot aplicar sobre un paquet `.postext` o una carpe
     <tr><td><code>cover</code></td><td>Genera la coberta d'impremta d'una versió del llibre: el plec complet en PDF o qualsevol de les seves zones en imatge.</td></tr>
     <tr><td><code>image</code></td><td>Renderitza una sola pàgina com a imatge PNG, JPEG o WebP.</td></tr>
     <tr><td><code>images</code></td><td>Renderitza totes les pàgines —o un interval concret— com a imatges dins d'una carpeta.</td></tr>
+    <tr><td><code>diagram</code></td><td>Dibuixa un diagrama escrit com a codi (un fitxer <code>.mmd</code>, <code>.dot</code>, <code>.d2</code> o <code>.puml</code>, l'entrada estàndard o un bloc d'un capítol) amb el disseny del llibre, retallat, en SVG, PDF o imatge, i el comprova en JSON: la seva escala a la columna, el traç i la paraula més petits, i els avisos.</td></tr>
     <tr><td><code>docx</code></td><td>Exporta els capítols a Word en tres variants: semàntica (només contingut amb estils senzills), maquetada (text editable amb el disseny del llibre) o facsímil de pàgines (cada línia en un quadre de text fix).</td></tr>
     <tr><td><code>idml</code></td><td>Exporta les pàgines en format InDesign Markup (IDML) per fer-hi els acabats finals a InDesign.</td></tr>
     <tr><td><code>jats</code></td><td>Escriu un article de revista en JATS XML amb les seves figures, empaquetat opcionalment per a PubMed Central o com a paquet MECA, i el seu dipòsit a Crossref.</td></tr>
@@ -254,6 +255,26 @@ Pots indicar les pàgines **pel seu número imprès** (`12`, `iv`, o un interval
 - `--pattern`: plantilla de nom per als fitxers d'`images`, amb `{n}` (posició física; `{n:03}` l'emplena a tres xifres), `{label}` (número imprès) i `{chapter}`; el valor per defecte és `page-{n:03}`.
 - `--print-preview`: simula la reproducció en impremta, aplicant el perfil ICC de sortida i dibuixant les marques de tall i la sang.
 - `--jobs N`: nombre d'imatges que es codifiquen en paral·lel (per defecte, tantes com nuclis té l'ordinador).
+
+### diagram
+
+```bash
+postext diagram flow.mmd -o flow.svg
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram book/ --id fig:login -f pdf -o login.pdf
+cat flow.dot | postext diagram - --lang dot -o - > flow.svg
+postext diagram book/ --all -o snapshots/ --json --fail-on syntaxError,textTooSmall,staleHint
+```
+
+`diagram` dibuixa un sol [diagrama escrit com a codi](/ca/docs/diagrams) tal com l'imprimeix el llibre, sense maquetar el llibre ni obrir cap navegador. Triga una fracció de segon, de manera que un agent o una persona que treballa en una figura veu cada canvi a l'instant (postext 1.136).
+
+- **Què dibuixa.** Un fitxer de diagrama, amb el llenguatge deduït de l'extensió (`.mmd` i `.mermaid` per a Mermaid, `.dot` i `.gv` per a Graphviz DOT, `.d2`, `.puml` i `.plantuml`; `--lang` el fixa a mà); `-` per a l'entrada estàndard (Mermaid, tret que `--lang` digui una altra cosa); un bloc d'un fitxer Markdown, `chapter.md#fig:login`, per l'id escrit al bloc, o `--index N` per a l'enèsim; un diagrama d'un llibre, `book/ --id fig:login`, sigui un bloc o un recurs de tipus `diagram`; o tots amb `--all`. Un bloc conserva els seus atributs: `theme`, `size=page`, `width`, `nudge` i `alt`.
+- **Amb quin disseny.** Els ajustos del llibre quan l'entrada en forma part i, si no, els valors per defecte; a sobre, `--design`, `--config` i `--set`, com en totes les ordres de llibre. Les paraules es componen amb les fonts del llibre, i la tinta, `diagrams` i `diagramThemes` són els del llibre.
+- **A quina amplada.** `--width column` (per defecte) el dibuixa per a una columna de text de la maqueta del llibre; `page`, per a la caixa de text, com fa `size=page`; una mida (`8cm`, `480px`) o una part de la columna (`60%`), per a qualsevol altre espai. `--fit natural` el deixa a la seva pròpia mida en lloc d'aplicar `diagrams.fit`. El fitxer s'escriu a l'escala que rep el diagrama en aquest espai, de manera que un PDF fet amb l'amplada per defecte té la mida a què s'imprimeix la figura.
+- **Què escriu.** `-f svg|pdf|png|webp|jpeg`, o el format que indiqui el nom de `-o` (SVG per defecte); `-o -` escriu a la sortida estàndard. El llenç és el dibuix i res més; `--pad` hi afegeix marge al voltant i `--background transparent|paper|COLOR` li dona un fons. Un SVG porta les fonts amb què es componen les seves paraules, i per això es veu igual en un ordinador que no les té (`--svg-fonts none` només les anomena, per a instantànies lleugeres), amb el text alternatiu com a títol. Un PDF és una pàgina pintada pel mateix generador de PDF del llibre, amb les fonts incrustades i la figura etiquetada, i admet `--color-space` i `--profile`. Una imatge té `--dpi` píxels per polzada (150 per defecte). `--theme` el dibuixa amb un altre tema, `--nudge ID:X,Y` prova una indicació de posició sense escriure-la enlloc i `--check-only` no escriu cap fitxer. La mateixa entrada, amb les mateixes fonts i la mateixa versió, dona els mateixos bytes.
+- **La comprovació.** Amb `--json`, l'informe afegeix una llista `diagrams`, amb una entrada per diagrama: el seu `id` i el seu `source` (fitxer i línia), `format`, `kind` i `theme`; `width` (la columna i l'espai per al qual s'ha dibuixat, en px i mm); `naturalPx`, la `scale` a què queda i `printedMm`; `minStrokePt` i `minTextPt`; `alt` i `description`; les caixes dels nodes (`nodes`), `steps` i `em` de les [indicacions de posició](/ca/docs/diagrams#moure-caixes-a-mà); un `digest` del dibuix, l'`output` escrit i els seus `warnings`. Cada avís és un avís `diagram` amb el seu `problem` i els seus camps (`name`, `line`, `text`, `scale`, `sizePt`, `format`), amb els problemes que enumera [la pàgina de diagrames](/ca/docs/diagrams#avisos), a la línia del capítol o del fitxer on hi ha escrit el diagrama. Els mateixos avisos van també als `warnings` del nivell superior, així que `--report-format` funciona com a `check`, i `postext check --json` dona als avisos de diagrama d'un llibre els mateixos camps. El JSON Schema de cada entrada és a [postext.dev/schemas/postext-diagram.schema.json](/schemas/postext-diagram.schema.json).
+- **Codis de sortida.** `0` si s'ha dibuixat; `2` per un error d'ús (un `--id` o un `--lang` desconeguts); `3` quan un diagrama no es pot dibuixar (s'escriu igualment, com la caixa grisa que imprimeix el llibre), davant de qualsevol avís amb `--strict` o davant dels problemes que anomeni `--fail-on` (`--fail-on scaled,textTooSmall`).
+- **En lot i en bucle.** `--all` i diverses entrades escriuen a la carpeta de `-o`, amb els noms que dona `--pattern` (`{id}`, `{n}`, `{chapter}`, `{ext}`; `{id}.{ext}` per defecte); les fonts es llegeixen un sol cop. `--watch` torna a dibuixar cada vegada que canvien el diagrama, el capítol, el disseny o la configuració, amb les fonts ja carregades; amb `--json` imprimeix una línia JSON per volta.
 
 ### docx i import-docx
 
@@ -558,9 +579,10 @@ La CLI està dissenyada des del primer moment per integrar-se en pipelines autom
 
 - **Informes per a sistemes de CI**: `--report-format github|sarif|gitlab|junit` imprimeix els avisos com a anotacions de GitHub Actions, SARIF 2.1.0 per al code scanning, un informe de Code Quality de GitLab o JUnit XML; `--report-file FILE` l'escriu en un fitxer i deixa la sortida estàndard per a `--json` (diversos formats en una execució s'indiquen amb llistes separades per comes: `--report-format gitlab,junit --report-file a.json,b.xml`), i `--path-prefix DIR` posa una carpeta davant de cada fitxer que anomenen els avisos. `check --json` inclou també un resum (*digest*) per pàgina (`layout.pageDigests`) per comparar compilacions. Consulta [Integració contínua](/ca/docs/integration-ci#informes-per-a-sistemes-de-ci).
 - **Fitxers reproduïbles**: amb `SOURCE_DATE_EPOCH` definida, les dates del PDF i el `dcterms:modified` de l'EPUB prenen aquesta data, de manera que els mateixos fitxers d'origen, fonts i versió donen els mateixos bytes.
-- **Codis de sortida clars**: `0` tot correcte; `1` error d'execució; `2` ús incorrecte (opció desconeguda o entrada absent); `3` `check` ha detectat errors (o avisos amb `--strict`), o bé `import-docx` ha deixat alguna correcció sense aplicar.
+- **Codis de sortida clars**: `0` tot correcte; `1` error d'execució; `2` ús incorrecte (opció desconeguda o entrada absent); `3` `check` ha detectat errors (o avisos amb `--strict`), `diagram` ha trobat un diagrama que no es pot dibuixar (o els problemes de `--fail-on`), o bé `import-docx` ha deixat alguna correcció sense aplicar.
 - **Execució no interactiva**: no s'atura mai a fer preguntes; si una carpeta de destí no és buida, avorta l'operació en lloc de demanar confirmació.
 - **Fluxos per canonada (`stdout`)**: `-o -` envia directament un PDF, una imatge o un paquet a la sortida estàndard per encadenar-lo amb altres eines.
+- **Una figura cada vegada**: `postext diagram chapter.md#fig:id --json --check-only` dibuixa un diagrama amb el disseny del llibre i informa de la seva escala i dels seus avisos en una fracció de segon. És el cicle més curt per treballar una figura abans de compilar el llibre.
 - **Ràpida des del primer segon**: l'executable arrenca en poques centèsimes de segon. Un llibre curt genera un PDF o una imatge en menys d'un segon; un de llarg depèn de la maquetació (una novel·la il·lustrada de 140 pàgines triga uns deu segons). Per inspeccionar ràpidament algunes pàgines d'una obra extensa, combina `--chapters` amb `image` o `images --pages`. Si estàs iterant sobre un projecte, mantén actiu `postext build --watch` i llegeix-ne els fitxers actualitzats.
 
 La [skill per a agents](/ca/docs/skill) utilitza aquesta mateixa línia d'ordres per renderitzar les pàgines que edita i validar cada migració.

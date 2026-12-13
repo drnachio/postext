@@ -134,6 +134,22 @@ in a longer language comes out smaller, so check `textTooSmall`.
 `textTooSmall` (under `diagrams.print`), `staleHint` (≥ 1.134, a `nudge`
 naming a node the diagram lost). A port ends with none of them.
 
+Iterate on each diagram by itself before building the book (postext ≥ 1.136):
+
+```bash
+postext diagram my-book --id fig:login --json --check-only   # scale in its column, printed mm, min stroke/text pt, warnings
+postext diagram my-book --id fig:login -o /tmp/login.png --dpi 150   # look at it; -f pdf for the print size
+postext diagram my-book --all --check-only --json --fail-on syntaxError,scaled,hairline,textTooSmall,staleHint
+```
+
+It draws in the book's fonts, `diagrams` and themes at the width of the
+column the figure prints in (`--width page` for `size=page`), fitted to the
+page with its caption as the book fits it, and reports the same `problem`s,
+fields and lines as `postext check` — in a fraction of a second. Turn `LR`
+into `TD` while `scaled` comes back; `--nudge B:1.5,-1` tries a layout hint
+without writing it; the entry's `nodes` (boxes in px) and `em` say where a
+hint would move a box. Exit 3 when a diagram does not draw.
+
 Books stored with config rules ≤ 23 whose text holds a `mermaid` fence are
 opened with `diagrams.enabled: false` (listings, as before); set it `true`
 to draw them. Books stored with rules ≤ 24 whose text holds a `dot`,

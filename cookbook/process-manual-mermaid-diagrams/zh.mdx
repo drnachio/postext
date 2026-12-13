@@ -50,6 +50,14 @@ Markdown里用的是普通的` ```mermaid `代码块，和在GitHub或Mermaid编
 
 标了`{listing}`的代码块会把其中的Mermaid当作代码印出来，适合讲解语法的页面。
 
+### 在终端里检查一张图
+
+```bash
+postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
+```
+
+`postext diagram`单独绘制书中的一张图，用书的字体、类和主题，按它所在栏的宽度，不构建全书，不到一秒就给出结果（postext 1.136）。这里它报告：借书流程图连同下方的图注比版心还高，因此按原尺寸的93 %排入，最细的线条随之只有0.28 pt，低于`diagrams.print.minStrokeWidth`。加粗`edge.width`或把图缩短，然后再检查一次。`--all -o snapshots/`把书中每张图都写成SVG，方便在Pull Request中比较。
+
 ## 常见问题
 
 - 一张图从不跨页拆开。比版心还高的图会缩小到连同图注一起放得下为止，所以在标签容易折行的语言里，长流程图会印得更小：把它拆开，或者用`node.maxWidth`让标签排得更宽。

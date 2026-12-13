@@ -50,6 +50,14 @@ Pour une édition tout en noir, le thème intégré `ink` dessine traits et text
 
 Un bloc marqué `{listing}` imprime son Mermaid comme du code, pour une page qui enseigne la syntaxe.
 
+### Contrôler un diagramme depuis le terminal
+
+```bash
+postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
+```
+
+`postext diagram` dessine une seule figure du livre, avec ses polices, ses classes et son thème, à la largeur de la colonne où elle s’imprime, et répond en une fraction de seconde sans compiler le livre (postext 1.136). Ici, il signale que l’organigramme du prêt, plus haut que le bloc de texte une fois sa légende placée dessous, est composé à 93 % de sa taille, et que ses traits les plus fins s’impriment alors à 0,28 pt, sous `diagrams.print.minStrokeWidth`. Épaississez `edge.width` ou raccourcissez l’organigramme, puis relancez. `--all -o snapshots/` écrit tous les diagrammes du livre en SVG, à comparer dans une pull request.
+
 ## Erreurs fréquentes
 
 - Un diagramme n’est jamais coupé entre deux pages. S’il est plus haut que le bloc de texte, il est réduit jusqu’à tenir avec sa légende : un long organigramme dans une langue dont les étiquettes passent à la ligne sort donc plus petit. Coupez-le, ou laissez les étiquettes s’élargir avec `node.maxWidth`.

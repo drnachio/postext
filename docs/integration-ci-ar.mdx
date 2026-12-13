@@ -6,7 +6,7 @@ export const metadata = {
   description: 'بناء الكتب في أنظمة CI: صور الحاويات الرسمية (ghcr.io/drnachio/postext و-fonts و-verapdf)، وإجراء GitHub الذي يضع الملاحظات على أسطر Markdown ويعرض معاينات الصفحات في طلبات السحب، و--report-format github|sarif|gitlab|junit، وpostext diff للمقارنة صفحةً صفحة، والطبعات في مصفوفة، والنشر على Pages وفي الإصدارات، وقالب GitLab CI الذي ينشر تغيّرات الصفحات تعليقًا على طلب الدمج، وBitbucket Pipelines وAzure Pipelines مع تقارير JUnit وتعليقات على طلبات السحب، والمشغّلات الأخرى، والبناء القابل للتكرار مع SOURCE_DATE_EPOCH، وسلسلة التوريد (المجاميع الاختبارية وSBOM وشهادات المنشأ والتواقيع).',
   lang: 'ar',
   lastUpdated: '2026-12-13',
-  readingTime: '16 دقيقة',
+  readingTime: '17 دقيقة',
   order: 72,
   parent: 'integration',
   plainSummary: "يشرح هذا الدليل كيف يُبنى كتاب Postext في كل مرة يتغيّر فيها مستودعه. ويعرض صور الحاويات الجاهزة، وإجراء GitHub الذي يفحص الكتاب ويُظهر مشكلاته على أسطر Markdown التي تسبّبها وينشر صور الصفحات التي يغيّرها طلب السحب، وكيف يُنجز الأمر نفسه على GitLab وBitbucket وAzure DevOps وخدمات أخرى. ويبيّن كذلك كيف تُبنى لغات الكتاب كلها بالتوازي، وكيف تُنشر طبعة HTML ويُرفق ملف PDF بإصدار، وكيف يعطي الـcommit الواحد البايتات نفسها في كل مرة.",
@@ -139,6 +139,14 @@ postext check book/ --report-format junit --report-file postext.xml    # أدو�
 ويمكن أن يخرج من تشغيل واحد أكثر من صيغة، كلٌّ إلى ملفها، وتتقابل الصيغ والملفات بترتيبها: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 يكتب `--report-file FILE` التقرير في ملف ويترك المخرج القياسي لـ`--json`. وتسمّي الملاحظات ملفات المجلد بالمسار الذي أُعطي به الكتاب (`book/02.md`)، فيشير التشغيل من جذر المستودع إلى الملفات الصحيحة؛ ويضع `--path-prefix DIR` مجلدًا قبل كل ملف منها، لملف `.postext` تُسمّى فصوله بأسمائها داخل الحزمة. ويبقى حقل `kind` لكل تحذير ثابتًا بين الإصدارات ويؤدي دور رمزه.
+
+## لقطات المخططات
+
+```bash
+postext diagram book/ --all -o snapshots/ --svg-fonts none --json --fail-on syntaxError,textTooSmall,staleHint > diagrams.json
+```
+
+يرسم `postext diagram --all` كل مخططات الكتاب في مجلد، ملف SVG لكل منها باسم معرّفه، دون تنضيد الكتاب (postext 1.136). أودِع المجلد في المستودع، أو احتفظ به أثرًا (artifact)، فيُظهر فرق طلب السحب الأشكال التي تغيّرت؛ ويحمل كل مدخل في `diagrams.json` بصمة الرسم `digest` للمقارنة دون الملفات. ويختار `--fail-on` المشكلات التي تُفشل المهمة (رمز الخروج 3)، فيمكن للفريق أن يمرّر `styleIgnored` ويتوقف عند `textTooSmall`؛ أما `--strict` فيُفشلها عند أي مشكلة. وتقبل التحذيرات `--report-format` كما في `check`، وتشير إلى سطر الفصل الذي كُتب فيه كل مخطط. انظر [سطر الأوامر › diagram](/ar/docs/command-line#diagram).
 
 ## صور الحاويات
 

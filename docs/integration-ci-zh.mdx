@@ -6,7 +6,7 @@ export const metadata = {
   description: '在 CI 中构建图书：官方容器镜像（ghcr.io/drnachio/postext、-fonts、-verapdf），在 Markdown 行上标注问题并在 Pull Request 中预览页面的 GitHub Action，--report-format github|sarif|gitlab|junit，逐页比较的 postext diff，矩阵中的多语言版本，发布到 Pages 与 Release，把页面变化作为合并请求评论发表的 GitLab CI 模板，带 JUnit 报告和 Pull Request 评论的 Bitbucket Pipelines 与 Azure Pipelines，其他运行器，借助 SOURCE_DATE_EPOCH 的可重现构建，以及供应链（校验和、SBOM、来源证明、签名）。',
   lang: 'zh',
   lastUpdated: '2026-12-13',
-  readingTime: '16分钟',
+  readingTime: '17分钟',
   order: 72,
   parent: 'integration',
   plainSummary: "本页介绍如何在仓库每次变更时自动构建 Postext 图书。内容包括现成的容器镜像，以及一个 GitHub Action：它会检查图书，把问题标注在引起问题的 Markdown 行上，并把 Pull Request 改动到的页面以图片形式贴出来；本页也说明如何在 GitLab、Bitbucket、Azure DevOps 等其他服务上做到同样的事。此外还讲解如何并行构建一本书的各个语言版本、发布 HTML 版并把 PDF 附到 Release 上，以及如何让同一次提交得到字节完全相同的文件。",
@@ -139,6 +139,14 @@ postext check book/ --report-format junit --report-file postext.xml    # 测试�
 一次运行可以生成多种格式，各自写入一个文件，按顺序一一对应：`--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml`（postext 1.133）。
 
 `--report-file FILE` 把报告写入文件，把标准输出留给 `--json`。问题中的文件名沿用传给命令的图书路径（`book/02.md`），因此从仓库根目录运行时能指向正确的文件；`--path-prefix DIR` 在每个文件名前加上一个文件夹，适用于章节以文件包内部名称命名的 `.postext` 文件。每条警告的 `kind` 在各版本间保持稳定，可作为它的代码。
+
+## 图表快照
+
+```bash
+postext diagram book/ --all -o snapshots/ --svg-fonts none --json --fail-on syntaxError,textTooSmall,staleHint > diagrams.json
+```
+
+`postext diagram --all` 把书中的每张图表绘制到一个文件夹里，每张一个以其 id 命名的 SVG，无需排版全书（postext 1.136）。把这个文件夹提交到仓库，或作为工件保存，Pull Request 的差异就会显示哪些图变了；`diagrams.json` 的每一项都带有绘图的摘要值 `digest`，不看文件也能比较。`--fail-on` 选定哪些问题让作业失败（退出码 3），团队可以放过 `styleIgnored`，而在出现 `textTooSmall` 时停下；`--strict` 遇到任何问题都会失败。这些警告与 `check` 一样接受 `--report-format`，位置指向各图表所在章节的那一行。见[命令行 › diagram](/zh/docs/command-line#diagram)。
 
 ## 容器镜像
 

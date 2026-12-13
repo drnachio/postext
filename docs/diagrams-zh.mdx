@@ -6,7 +6,7 @@ export const metadata = {
   description: '用 Mermaid 写流程图、时序图、状态图、类图、实体关系图，饼图、XY 图和象限图，以及甘特图、时间线、思维导图、Git 图和用户旅程图，也可以用 Graphviz DOT、D2 和 PlantUML 写图；Postext 用书中的字体绘制，按栏宽缩放，像插图一样编号，并由配置决定样式',
   lang: 'zh',
   lastUpdated: '2026-12-13',
-  readingTime: '13 分钟',
+  readingTime: '14 分钟',
   order: 40,
   plainSummary: "本页介绍如何在 Postext 书中以文本形式写入图表和统计图。你在代码块里用 Mermaid 语言（或 Graphviz DOT、D2、PlantUML）写出图表，Postext 会用书的字体和颜色把它画出来。带题注的图表像插图一样编号；不带题注的图表留在你写下它的位置。所有图表的外观都来自配置中的同一部分，可以设定主题、类和每种图表各自的设置。最后列出 Postext 给出的警告以及这一版的限制。",
 };
@@ -309,13 +309,22 @@ flowchart TD
   </tbody>
 </table>
 
+## 从命令行
+
+```bash
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram flow.mmd -o flow.svg --design book.postext
+```
+
+`postext diagram` 单独绘制一张图表，采用图书的设计，按它所在栏的宽度绘制，裁到图本身，输出为 SVG、PDF、PNG、WebP 或 JPEG（postext 1.136）。它读取图表文件（`.mmd`、`.dot`、`.d2`、`.puml`）、标准输入、章节中的一个代码块（`chapter.md#fig:login`）或图书中的一张图（`book/ --id fig:login`），其他内容一概不排，所以不到一秒就有结果。加上 `--json` 时，它报告图表在所在栏中得到的缩放比例、印出的尺寸、最细的线条和最小的文字、替代文本、节点方框和警告，问题种类和字段与 `postext check` 相同。如果 `scaled` 报回 0.62，就把 `flowchart LR` 改成 `TD` 再画一次；通过之后，这张图在书中就照绘出的样子排入。`--nudge B:2.5,-1` 试用一条布局提示而不写入，`--watch` 每次保存都重新绘制。全部选项见[命令行 › diagram](/zh/docs/command-line#diagram)。
+
 ## 在 Sandbox 中
 
 相关设置位于 **图与表 › 图表**、**图表类** 和 **图表主题**。“图表”部分中的 **图表语言** 用来逐一开启或关闭各种代码块语言。每个字段在你设定之前都显示主题给出的值；某种图表的外观，在“图表”部分底部选中该类型后设定。“图表”部分中的<strong>时序图逐步显示</strong>用来设置 `diagrams.stepReveal`。在<strong>版面设计</strong>模式下，可在 Canvas 和 HTML 预览中拖动图形类图表的方框，双击可让方框回到原位。
 
 ## 面向开发者
 
-`renderDiagram(source, format, options)` 把 `format`（`'mermaid'`、`'dot'`、`'d2'` 或 `'plantuml'`）格式的源码绘制成 SVG 以及 Postext 绘制的元素；`parseMermaid` 返回 Mermaid 源码的模型，`parseDiagram(source, format)` 返回四种格式中任一种的模型；`DIAGRAM_FORMATS` 列出这些格式，`DIAGRAM_FORMAT_NAMES` 列出它们的名称；`describeDiagram` 返回用作替代文本的文字描述；`diagramLookOf(config, type, theme)` 返回某个配置下图表的外观。`DIAGRAM_THEME_IDS` 列出内置主题，`MERMAID_TYPES` 列出能绘制的 Mermaid 类型。自 postext 1.134 起，绘制好的图会给出它的 `nodes`（方框、标签、链接、提示文字）和 `em`，时序图会给出它的 `steps`；`renderDiagram` 接受 `nudge`，`readNudgeAttr` 和 `writeNudgeAttr` 读写 `nudge` 属性。
+`renderDiagram(source, format, options)` 把 `format`（`'mermaid'`、`'dot'`、`'d2'` 或 `'plantuml'`）格式的源码绘制成 SVG 以及 Postext 绘制的元素；`parseMermaid` 返回 Mermaid 源码的模型，`parseDiagram(source, format)` 返回四种格式中任一种的模型；`DIAGRAM_FORMATS` 列出这些格式，`DIAGRAM_FORMAT_NAMES` 列出它们的名称；`describeDiagram` 返回用作替代文本的文字描述；`diagramLookOf(config, type, theme)` 返回某个配置下图表的外观。`DIAGRAM_THEME_IDS` 列出内置主题，`MERMAID_TYPES` 列出能绘制的 Mermaid 类型。自 postext 1.134 起，绘制好的图会给出它的 `nodes`（方框、标签、链接、提示文字）和 `em`，时序图会给出它的 `steps`；`renderDiagram` 接受 `nudge`，`readNudgeAttr` 和 `writeNudgeAttr` 读写 `nudge` 属性。自 postext 1.136 起，`renderDiagramFor(input, config, options)` 不经排版，按书中排入的样子绘制一张图表：它选定位置（`width: 'column' | 'page'`、百分比或长度），套用 `diagrams.fit`，返回绘图及其 `scale`、排入后的尺寸和全部问题，其中也包括尺寸检查（`scaled`、`hairline`、`textTooSmall`），与排好版的图书报告的一样。`diagramFencesOf(markdown, config)` 列出一段文本中的图表代码块及其 id、属性和行号，`standaloneInputOfResource` 读取一个图表资源。`postext diagram` 就建立在这些函数之上。
 
 ## 这一版的限制
 

@@ -50,6 +50,14 @@ For a black-only edition, the built-in `ink` theme draws lines and text in black
 
 A fence marked `{listing}` prints its Mermaid as code, for a page that teaches the syntax.
 
+### Check one diagram from the terminal
+
+```bash
+postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
+```
+
+`postext diagram` draws one figure of the book by itself, in its fonts, classes and theme, at the width of the column it prints in, and answers in a fraction of a second without building the book (postext 1.136). Here it reports that the loan flowchart, taller than the text block once its caption is under it, is set at 93 % of its size, and that its finest lines then print at 0.28 pt, under `diagrams.print.minStrokeWidth`: thicken `edge.width` or shorten the chart, and ask again. `--all -o snapshots/` writes every diagram of the book as an SVG, to compare in a pull request.
+
 ## Pitfalls
 
 - A diagram is never split across pages. One taller than the text block is scaled down until it fits with its caption, so a long flowchart in a language whose labels wrap comes out smaller: split it, or let the labels run wider with `node.maxWidth`.

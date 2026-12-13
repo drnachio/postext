@@ -25,3 +25,7 @@ export function markdownHasDiagramInput(markdown: string): boolean {
 }
 /** The book a diagram is drawn for and the look it takes (#1958). */
 export { diagramBookOf, diagramLookOf } from '../pipeline/resources/diagramResources.js';
+/** One diagram drawn by itself, as the book would set it (#2033). */
+export { renderDiagramFor, diagramSizeProblems, diagramSlotsOf, diagramFencesOf, standaloneInputOfAttrs, standaloneInputOfResource, type DiagramFenceFound, type DiagramWidthContext, type DiagramProblemReport, type StandaloneDiagram, type StandaloneDiagramInput, type StandaloneDiagramOptions } from '../pipeline/resources/diagramStandalone.js';
+/** What a `diagram` warning reports (#1958). */
+export type { DiagramProblem } from '../vdt/contentWarnings/layout.js';

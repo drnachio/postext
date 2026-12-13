@@ -11,7 +11,8 @@ import { diagramsOf } from '../../defaults/resources/diagrams.js';
 import { resolvedCodeStyle } from '../../defaults/text/codeStyle.js';
 import { resolveAllConfig, resolvedLocale } from '../config.js';
 
-const PROBLEM: Record<string, string> = {
+/** The `diagram` warning's problem for each renderer warning. */
+export const DIAGRAM_PROBLEM_OF: Readonly<Record<string, string>> = {
   diagramSyntaxError: 'syntaxError',
   diagramTypeUnsupported: 'typeUnsupported',
   diagramStyleIgnored: 'styleIgnored',
@@ -54,7 +55,7 @@ export function layoutDiagramResource(
     ...(spec.nudge && Object.keys(spec.nudge).length > 0 ? { nudge: spec.nudge } : {}),
   });
   const warnings: VDTResourceDiagram['warnings'] = render.warnings.map((w) => ({
-    problem: PROBLEM[w.kind] ?? w.kind,
+    problem: DIAGRAM_PROBLEM_OF[w.kind] ?? w.kind,
     ...(w.name ? { name: w.name } : {}),
     ...(w.line ? { line: w.line } : {}),
     ...(w.text ? { text: w.text } : {}),

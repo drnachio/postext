@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Scrivi in Mermaid diagrammi di flusso, di sequenza, di stato, di classe ed entità–relazione, grafici a torta, XY e a quadranti, diagrammi di Gantt, timeline, mappe mentali, grafi Git e percorsi utente, oppure grafi in Graphviz DOT, D2 e PlantUML; Postext li disegna con i caratteri del libro, li adatta alla colonna, li numera come figure e ne regola lo stile dalla configurazione',
   lang: 'it',
   lastUpdated: '2026-12-13',
-  readingTime: '13 min',
+  readingTime: '14 min',
   order: 40,
   plainSummary: "Questa pagina spiega come inserire diagrammi e grafici in un libro Postext scrivendoli come testo. Il diagramma si scrive nel linguaggio Mermaid (o in Graphviz DOT, D2 o PlantUML) dentro un blocco delimitato, e Postext lo disegna con i caratteri e i colori del libro. Un diagramma con didascalia viene numerato come una figura; uno senza didascalia resta dove l'hai scritto. L'aspetto di tutti i diagrammi viene da un'unica sezione della configurazione, con temi, classi e impostazioni per tipo di diagramma. La pagina si chiude con gli avvisi che Postext segnala e i limiti di questa prima versione.",
 };
@@ -309,13 +309,22 @@ Ogni problema è un avviso `diagram` con l'identificativo del diagramma e un `pr
   </tbody>
 </table>
 
+## Dalla riga di comando
+
+```bash
+postext diagram chapters/03-auth.md#fig:login --json --check-only
+postext diagram flow.mmd -o flow.svg --design book.postext
+```
+
+`postext diagram` disegna da solo un diagramma, con il design del libro e alla larghezza della colonna in cui va in stampa, ritagliato sul disegno, in SVG, PDF, PNG, WebP o JPEG (postext 1.136). Legge un file di diagramma (`.mmd`, `.dot`, `.d2`, `.puml`), lo standard input, un blocco di un capitolo (`chapter.md#fig:login`) o un diagramma di un libro (`book/ --id fig:login`), e non impagina nient’altro, quindi risponde in una frazione di secondo. Con `--json` riporta la scala che il diagramma riceve nella sua colonna, la dimensione stampata, il tratto più sottile e la parola più piccola, il testo alternativo, i riquadri dei nodi e gli avvisi, con gli stessi problemi e gli stessi campi di `postext check`. Se `scaled` torna con 0,62, trasforma `flowchart LR` in `TD` e chiedi di nuovo; quando la verifica passa, la figura entra nel libro così come è stata disegnata. `--nudge B:2.5,-1` prova un’indicazione di posizione senza scriverla, e `--watch` ridisegna a ogni salvataggio. Tutte le opzioni sono in [Riga di comando › diagram](/it/docs/command-line#diagram).
+
 ## Nella Sandbox
 
 Le impostazioni si trovano in **Figure e tabelle → Diagrammi**, **Classi di diagramma** e **Temi di diagramma**. **Linguaggi dei diagrammi**, nella sezione Diagrammi, attiva o disattiva ogni linguaggio di blocco. Ogni campo mostra ciò che dà il tema finché non lo imposti, e l'aspetto di un tipo di diagramma si regola scegliendo il tipo in fondo alla sezione Diagrammi. **Diagrammi di sequenza passo per passo**, nella sezione Diagrammi, imposta `diagrams.stepReveal`. In modalità Grafica i riquadri di un diagramma a grafo si trascinano nel Canvas e nell’anteprima HTML, e un doppio clic ne rimette uno a posto.
 
 ## Per gli sviluppatori
 
-`renderDiagram(source, format, options)` disegna un sorgente in `format` (`'mermaid'`, `'dot'`, `'d2'` o `'plantuml'`) come SVG e come gli elementi che Postext dipinge; `parseMermaid` restituisce il modello di un sorgente Mermaid e `parseDiagram(source, format)` quello di uno qualsiasi dei quattro; `DIAGRAM_FORMATS` elenca i formati e `DIAGRAM_FORMAT_NAMES` i loro nomi; `describeDiagram` la descrizione testuale usata come testo alternativo; `diagramLookOf(config, type, theme)` l'aspetto che un diagramma assume con una data configurazione. `DIAGRAM_THEME_IDS` elenca i temi inclusi e `MERMAID_TYPES` i tipi Mermaid che vengono disegnati. Da postext 1.134 un grafo disegnato fornisce i suoi `nodes` (riquadro, etichetta, link, suggerimento) e `em`, un diagramma di sequenza i suoi `steps`; `renderDiagram` accetta `nudge`, e `readNudgeAttr` e `writeNudgeAttr` leggono e scrivono l’attributo `nudge`.
+`renderDiagram(source, format, options)` disegna un sorgente in `format` (`'mermaid'`, `'dot'`, `'d2'` o `'plantuml'`) come SVG e come gli elementi che Postext dipinge; `parseMermaid` restituisce il modello di un sorgente Mermaid e `parseDiagram(source, format)` quello di uno qualsiasi dei quattro; `DIAGRAM_FORMATS` elenca i formati e `DIAGRAM_FORMAT_NAMES` i loro nomi; `describeDiagram` la descrizione testuale usata come testo alternativo; `diagramLookOf(config, type, theme)` l'aspetto che un diagramma assume con una data configurazione. `DIAGRAM_THEME_IDS` elenca i temi inclusi e `MERMAID_TYPES` i tipi Mermaid che vengono disegnati. Da postext 1.134 un grafo disegnato fornisce i suoi `nodes` (riquadro, etichetta, link, suggerimento) e `em`, un diagramma di sequenza i suoi `steps`; `renderDiagram` accetta `nudge`, e `readNudgeAttr` e `writeNudgeAttr` leggono e scrivono l’attributo `nudge`. Da postext 1.136 `renderDiagramFor(input, config, options)` disegna un solo diagramma come lo compone un libro, senza impaginare: sceglie lo spazio (`width: 'column' | 'page'`, una quota o una lunghezza), applica `diagrams.fit` e restituisce il disegno con la sua `scale`, la dimensione con cui è composto e ogni problema, compresi i controlli di dimensione (`scaled`, `hairline`, `textTooSmall`), come li riporta un libro impaginato. `diagramFencesOf(markdown, config)` elenca i blocchi di diagramma di un testo con id, attributi e righe, e `standaloneInputOfResource` legge una risorsa di diagramma. `postext diagram` è costruito su queste funzioni.
 
 ## Limiti di questa versione
 

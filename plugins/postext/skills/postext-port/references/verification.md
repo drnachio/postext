@@ -124,6 +124,7 @@ postext images my-book --locale es --pages 12-15 -f jpeg --dpi 100 -o /tmp/pages
 postext image my-book --locale es --page '#40' --dpi 150 -o /tmp/p40.png
 postext pdf my-book --locale es -o /tmp/my-book.pdf              # print checks; --pdfx x4 --profile fogra51 to try print settings
 postext info my-book --pages                                     # chapters, pages, where each font family comes from
+postext diagram my-book --id fig:flow --json --check-only       # one diagram written as code, no layout: scale, sizes, warnings (≥ 1.136, diagrams.md § 4)
 ```
 
 More of the command line (`postext help <command>` lists every option):

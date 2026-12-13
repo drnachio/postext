@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postext.dev/schemas/postext-diagram.schema.json",
+  "title": "postext diagram: one entry of the diagrams array",
+  "description": "What `postext diagram --json` reports for each diagram it draws (#2033): where it is written, the slot it is drawn for, the scale it is set at, its printed size, its thinnest stroke and smallest word, its alt text, its node boxes and its warnings, in the schema of the `diagram` warning of `postext check`.",
+  "type": "object",
+  "required": ["id", "source", "format", "theme", "width", "naturalPx", "scale", "printedMm", "minStrokePt", "minTextPt", "alt", "failed", "digest", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "description": "The fence's #id, a resource id, the file name without its extension, or `stdin`." },
+    "source": { "type": "string", "description": "FILE:LINE of the first line of the diagram's source." },
+    "format": { "enum": ["mermaid", "dot", "d2", "plantuml"] },
+    "kind": { "type": "string", "description": "The diagram type drawn: flowchart, sequence, class, state, er, pie, xychart, quadrant, gantt, timeline, mindmap, gitgraph, journey." },
+    "theme": { "type": "string" },
+    "caption": { "type": "string" },
+    "width": {
+      "type": "object",
+      "required": ["context", "columnPx", "columnMm", "slotPx", "slotMm"],
+      "additionalProperties": false,
+      "properties": {
+        "context": { "enum": ["column", "page", "share", "length"] },
+        "columnPx": { "type": "number" },
+        "columnMm": { "type": "number" },
+        "slotPx": { "type": "number" },
+        "slotMm": { "type": "number" }
+      }
+    },
+    "naturalPx": { "$ref": "#/$defs/size" },
+    "scale": { "type": "number", "description": "The scale it is set at in its slot: 1 at its own size." },
+    "printedMm": { "$ref": "#/$defs/size" },
+    "minStrokePt": { "type": "number" },
+    "minTextPt": { "type": "number" },
+    "alt": { "type": "string" },
+    "description": { "type": "string" },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "x", "y", "w", "h", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "w": { "type": "number" },
+          "h": { "type": "number" },
+          "label": { "type": "string" },
+          "link": { "type": "string" },
+          "tooltip": { "type": "string" },
+          "target": { "type": "string" }
+        }
+      }
+    },
+    "steps": { "type": "number" },
+    "em": { "type": "number", "description": "The size of the node labels, px: the unit of layout hints." },
+    "nudge": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["x", "y"],
+        "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+      }
+    },
+    "failed": { "type": "boolean", "description": "The source did not read as a diagram: it prints as an empty box." },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "output": { "type": "string" },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "severity", "problem"],
+        "properties": {
+          "kind": { "const": "diagram" },
+          "severity": { "enum": ["error", "warning", "info"] },
+          "problem": { "enum": ["syntaxError", "typeUnsupported", "styleIgnored", "unknownClass", "unknownTheme", "chartDataMissing", "scaled", "hairline", "textTooSmall", "staleHint"] },
+          "name": { "type": "string" },
+          "line": { "type": "number" },
+          "text": { "type": "string" },
+          "scale": { "type": "number" },
+          "sizePt": { "type": "number" },
+          "format": { "enum": ["dot", "d2", "plantuml"] },
+          "at": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "size": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": { "width": { "type": "number" }, "height": { "type": "number" } }
+    }
+  }
+}

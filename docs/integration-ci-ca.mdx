@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Compilar llibres en CI: les imatges de contenidor oficials (ghcr.io/drnachio/postext, -fonts, -verapdf), l\'acció de GitHub amb anotacions a les línies del Markdown i previsualitzacions de pàgina a les pull requests, --report-format github|sarif|gitlab|junit, postext diff per comparar pàgina per pàgina, edicions en una matriu, publicació a Pages i a les releases, una plantilla de GitLab CI amb els canvis de pàgina com a nota a la merge request, Bitbucket Pipelines i Azure Pipelines amb informes JUnit i comentaris a les pull requests, altres runners, compilacions reproduïbles amb SOURCE_DATE_EPOCH i la cadena de subministrament (sumes de verificació, SBOM, procedència i signatures).',
   lang: 'ca',
   lastUpdated: '2026-12-13',
-  readingTime: '16 min',
+  readingTime: '17 min',
   order: 72,
   parent: 'integration',
   plainSummary: "Aquesta guia explica com compilar un llibre de Postext cada vegada que canvia el seu repositori. Repassa les imatges de contenidor ja preparades i l'acció de GitHub que revisa el llibre, marca els problemes a les línies del Markdown que els causen i publica imatges de les pàgines que canvia una pull request, i com fer el mateix a GitLab, Bitbucket, Azure DevOps i altres serveis. També explica com compilar cada llengua d'un llibre en paral·lel, publicar l'edició HTML, adjuntar el PDF a una release i obtenir els mateixos bytes a partir del mateix commit.",
@@ -139,6 +139,14 @@ postext check book/ --report-format junit --report-file postext.xml    # visors 
 Una mateixa execució pot donar diversos formats, cadascun al seu fitxer, aparellats per ordre: `--report-format gitlab,junit --report-file gl-code-quality-report.json,postext.xml` (postext 1.133).
 
 `--report-file FILE` escriu l'informe en un fitxer i deixa la sortida estàndard per a `--json`. Les troballes anomenen els fitxers d'una carpeta pel camí amb què es va passar el llibre (`book/02.md`), així que una execució des de l'arrel del repositori apunta als fitxers correctes; `--path-prefix DIR` posa una carpeta davant de cadascun, per a un fitxer `.postext` els capítols del qual tenen noms interns del paquet. El `kind` de cada avís es manté estable entre versions i serveix com a codi.
+
+## Instantànies de diagrames
+
+```bash
+postext diagram book/ --all -o snapshots/ --svg-fonts none --json --fail-on syntaxError,textTooSmall,staleHint > diagrams.json
+```
+
+`postext diagram --all` dibuixa tots els diagrames del llibre en una carpeta, un SVG per diagrama amb el nom del seu id, sense maquetar el llibre (postext 1.136). Si afegeixes la carpeta al repositori, o la conserves com a artefacte, el diff d'una pull request mostra quines figures han canviat; cada entrada de `diagrams.json` porta un `digest` del dibuix per comparar sense els fitxers. `--fail-on` tria els problemes que fan fallar la feina (codi de sortida 3), de manera que un equip pot deixar passar `styleIgnored` i aturar-se amb `textTooSmall`; `--strict` falla amb qualsevol. Els avisos admeten `--report-format` com a `check`, a la línia del capítol on hi ha escrit cada diagrama. Consulta [Línia d'ordres › diagram](/ca/docs/command-line#diagram).
 
 ## Imatges de contenidor
 

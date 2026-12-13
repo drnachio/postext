@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'WebMCP',
   description: 'Conecte um agente de IA ao Sandbox do Postext por meio de suas 71 ferramentas WebMCP para inspecionar páginas, ajustar a tipografia, editar textos, gerenciar recursos e capas, rodar verificações e exportar arquivos.',
   lang: 'pt',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-13',
   readingTime: '14 min',
   order: 59,
   plainSummary: "Esta página explica como deixar um assistente de inteligência artificial trabalhar diretamente em um livro aberto no Sandbox do Postext. Enquanto o Sandbox está na tela, ele disponibiliza ao assistente um conjunto estruturado de ferramentas para inspecionar qualquer página, ajustar a diagramação, editar capítulos, incluir imagens e tabelas, rodar verificações e exportar arquivos. Basta pedir em linguagem natural, como aumentar um pouco o corpo do texto mantendo o livro abaixo de 40 páginas, e acompanhar cada ajuste ao vivo. Tudo roda localmente no seu navegador, sem enviar sua biblioteca para servidores externos. A seguir, você vê como conectar um agente, como funciona o fluxo de trabalho e como cada ferramenta é chamada.",
@@ -349,6 +349,12 @@ Para destacar uma passagem específica na sua tela, `sandbox_select_text` abre o
 
 A resposta devolve o registro salvo junto à linha de inserção (`::resource{id="prices"}`), que o agente pode gravar no capítulo com `sandbox_edit_text`. Passando um `id` já existente, a chamada atualiza apenas os campos informados — legenda, células da tabela, posicionamento, área segura —, e passar `newId` renomeia o recurso atualizando por padrão todas as citações no livro. `sandbox_list_resources` lista os recursos disponíveis ou, quando recebe um `id`, mostra um deles em detalhes (como células formatadas de tabela ou código-fonte SVG).
 
+`sandbox_render_diagram` desenha um único diagrama escrito como código, sem paginar o livro, e responde com os mesmos campos de [`postext diagram --json`](/pt/docs/command-line#diagram): a escala que ele assume na coluna, o tamanho impresso em mm, o traço mais fino e a menor palavra em pt, as caixas e os problemas que a verificação do documento apontaria nele, além de um PNG do desenho. Indique o diagrama com `id` (o `#id` de um bloco de código ou um recurso de diagrama) ou passe `source` e `format` para testá-lo antes de gravá-lo no capítulo; `nudge` testa dicas de layout sem salvá-las (disponível desde o postext 1.136).
+
+```jsonc
+{ "id": "fig:lend", "width": "column" }
+```
+
 Para recortar um bitmap, SVG ou pôster de vídeo, informe `marks.crop` (`{ x, y, width, height }` em frações de `0–1` da imagem inteira, no mesmo sistema da área segura; passe `null` para restaurar o quadro completo); a resposta avisa caso a área segura fique fora do recorte. `placement.pin` (`{ page, column?, slot }`, com `page` de `0` a `3`, ou `null` para voltar ao automático) fixa um flutuante manualmente, embora a própria ferramenta alerte por que *pins* são desencorajados em favor de `position`, `citingPage`, `keepTogether` e `shrink` (veja [Formato do documento › Posicionar flutuantes à mão não é recomendado](/pt/docs/document-format-resources#posicionar-flutuantes-à-mão-não-é-recomendado)).
 
 `marks` também armazena âncoras de mapas e diagramas (`marks.anchors`), isto é, os pontos nomeados (`id`, `x` e `y` em frações e os padrões herdados por linhas `::label` ali apoiadas: `style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). A resposta alerta caso falte algum estilo de rótulo no design, e alterações em marcas criam um passo no histórico (`sandbox_undo` responde com `kind: "resource"`). Em SVGs, `marks.svgSymbols` (`idPrefix`, `className`) cria zonas a evitar automáticas sobre cada elemento correspondente do desenho, somadas às zonas manuais já existentes (desde o postext 1.43).
@@ -538,7 +544,7 @@ Agrupadas conforme o Sandbox as registra. Para consultar descrições completas 
 - **Como é mostrado**: `sandbox_set_view`, `sandbox_go_to_page`,
   `sandbox_run_viewer`.
 - **Recursos e fontes**: `sandbox_list_resources`, `sandbox_save_resource`,
-  `sandbox_delete_resource`, `sandbox_list_fonts`, `sandbox_save_font`.
+  `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
 - **Glossário**: `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
 - **Quadrinhos**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
 - **Páginas compostas**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.
