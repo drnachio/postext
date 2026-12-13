@@ -1,0 +1,66 @@
+---
+title: "Definições de termos-chave na margem de um livro didático"
+summary: "Uma unidade de livro didático com os termos-chave definidos na margem externa, na altura da linha do primeiro uso, a partir das entradas de um bloco :::terms."
+plain: "Duas páginas de um livro de ciências do ensino médio. Na primeira vez que uma palavra-chave aparece, ela é impressa em cor, e o seu significado vai na margem larga, ao lado dessa linha."
+description: "glossary.margin põe cada description de :::terms ao lado do primeiro uso do termo, na mesma página, com estilo de parágrafo próprio e nota de rodapé reserva."
+question: "Como imprimo a definição de um termo-chave na margem, ao lado do primeiro uso?"
+aliases: ["glossário na margem", "termos-chave", "definições marginais", "margem do livro didático", "primeiro uso", "notas na margem"]
+---
+
+## O que você vai compor
+
+A dupla de abertura de uma unidade sobre o ciclo das rochas num livro de ciências da Terra do ensino médio, de 200 × 260 mm, composto em Literata com Fira Sans para os títulos e as notas. A margem externa mede 58 mm. Cada termo-chave sai em itálico azul-ardósia na primeira vez que o texto o usa, e a sua definição fica na margem ao lado dessa linha: onze termos em duas páginas, sem nenhuma nota posta à mão. Uma faixa cor de areia leva o número da unidade na abertura, e um fio fino ao longo da margem separa as notas do texto.
+
+## Preparo
+
+### 1 · Escreva cada termo e a sua definição uma vez
+
+As definições são conteúdo, por isso ficam no Markdown, num bloco `:::terms` com o id como chave. A `description` é o texto que a margem imprime; `plural` dá a forma que `:glspl` usa.
+
+```md
+:::terms
+weathering:
+  term: weathering
+  description: The breaking down of rock at or near the surface by water, ice, air, heat and living things, without moving it.
+:::
+
+This slow breaking down in place is called :gls{weathering}.
+```
+
+### 2 · Ative as notas na margem
+
+<Excerpt region="answer" />
+
+`use: 'first'` põe uma nota ao lado do primeiro uso no livro todo; os usos seguintes imprimem só o termo. `side: 'outer'` acompanha a página, então as notas ficam à esquerda da página 42 e à direita da 43. `firstUse.italic` marca no texto o uso que define, e o `italicColor` do corpo dá a ele o azul-ardósia dos verbetes.
+
+### 3 · Dê às notas um estilo de parágrafo
+
+<Excerpt region="gloss" />
+
+As notas usam um estilo de parágrafo do livro, não um boxe: Fira Sans de 7,5 pt com entrelinha de 10 pt, alinhadas à esquerda, com o verbete em negrito azul-ardósia por meio de `boldColor`. A hifenização está desligada porque a coluna tem só 44 mm.
+
+### 4 · Deixe a margem para as notas
+
+<Excerpt region="running-heads" />
+
+A margem comporta uma nota de quatro linhas em 44 mm, e os fólios e o cabeço ficam sobre a mancha de texto, não sobre as notas. O fio é um elemento do cabeço desenhado a 3 mm do texto; um boxe seria desenhado por cima das notas, por isso o único fundo colorido destas páginas é a faixa da abertura.
+
+## Variações
+
+### Definir de novo em cada capítulo
+
+Um livro cujos capítulos são lidos separadamente repete cada definição no primeiro uso de cada capítulo.
+
+```diff
+-    use: 'first', // only the first use in the book; later uses stay plain
++    use: 'firstPerChapter',
+```
+
+### Notas numa coluna lateral de flutuantes
+
+Uma diagramação com uma coluna lateral reservada a flutuantes (`layout.sideColumnRole: 'floats'`) põe as notas nessa coluna, ao lado das figuras, seja qual for o `side`. <RecipeLink slug="annotated-classic-glosses">Glosas na margem de um clássico</RecipeLink> compõe as suas glosas como boxes laterais numa coluna assim, uma a uma no texto.
+
+## Erros comuns
+
+- Um boxe do cabeço ou do rodapé desenhado sobre a margem cobre as notas: o cabeço é pintado depois delas. Dê cor à margem com um fio ou com uma faixa que termine acima da primeira nota.
+- Dois usos em linhas próximas empilham as notas para baixo; um grupo de termos novos perto do pé da página pode mandar o último para uma nota de rodapé. Espalhe os primeiros usos pelo texto.

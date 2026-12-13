@@ -1,0 +1,58 @@
+---
+title: "Un assaig coreà que només talla entre paraules"
+summary: "Un assaig coreà en una pàgina 신국판, etiquetat ko perquè les línies es tallin als espais entre eojeol i mai dins d'un, justificat als espais."
+plain: "Tres pàgines d'un assaig en coreà. El coreà posa espais entre les paraules, i aquí cada línia acaba en un d'aquests espais, de manera que cap paraula no es parteix entre dues línies."
+description: "locale 'ko' compon el coreà paraula a paraula: keep-all talla als espais entre eojeol, tancaments de KS X 1026-1, signes d'amplada completa i Noto Serif KR."
+question: "Com componc text coreà perquè les línies només es tallin entre paraules?"
+aliases: ["coreà", "hangul", "keep-all", "tall de paraules", "eojeol", "한국어", "띄어쓰기"]
+---
+
+## Què compondràs
+
+Tres pàgines d'un assaig coreà sobre la història de l'espai entre paraules, d'un llibre sobre el hangul i la composició. La pàgina és un 신국판, de 152 × 225 mm, el format de la majoria dels llibres coreans de llibreria, amb 30 línies de Noto Serif KR de 10 pt sobre 17 pt d'interlineat i títols en Noto Sans KR. El coreà s'escriu amb un espai després de cada eojeol, una paraula amb les seves partícules, i en aquestes pàgines cada línia acaba en un d'aquests espais: cap eojeol no es divideix, i les línies justificades reparteixen el sobrant als espais. L'assaig és en coreà a les dues edicions; la interfície segueix la llengua de la pàgina.
+
+## Elaboració
+
+### 1 · Etiqueta el document com a coreà
+
+<Excerpt region="answer" />
+
+`locale: 'ko'` és tot el que necessita un document coreà: els ajustos `cjk` que queden a `'auto'` prenen els valors coreans que aquí s'escriuen. `wordBreak` passa a `'keep-all'`, de manera que un paràgraf en hangul es talla als espais amb Knuth–Plass, com una pàgina europea (compara-la amb <RecipeLink slug="polish-novel-chapter">Una novel·la curta polonesa amb les regles poloneses</RecipeLink>), i `헌법(憲法)은` queda sencer. `lineBreak: 'basic'` impedeix que un punt, una coma o unes cometes de tancament obrin línia, i els signes conserven la seva amplada.
+
+### 2 · Justifica als espais entre paraules
+
+<Excerpt region="body" />
+
+Les síl·labes del hangul són quadrades i mantenen l'espaiat; una línia justificada eixampla o estreny els espais entre paraules. Un eojeol llarg pot deixar una línia que els espais no arriben a omplir, així que `maxJustifyTracking` deixa que aquesta línia prengui fins a 0,03 em entre síl·labes abans de quedar en bandera.
+
+### 3 · Dona a la pàgina línies senceres
+
+<Excerpt region="page" />
+
+El marge inferior és el que sobra del format després de 30 línies de 17 pt, així que la caixa de text conté línies senceres, i els títols de secció, una línia de blanc i una de text, mantenen totes les pàgines a la mateixa reixeta.
+
+### 4 · Carrega cada font coreana amb les síl·labes que compon
+
+<Excerpt region="fonts" />
+
+Fontsource talla Noto Serif KR i Noto Sans KR en uns cent fitxers per pes. `loadCjkFonts` descarrega els fitxers que necessiten les síl·labes de l'assaig, el títol en negreta i els títols de secció en sans cadascun amb el seu text, i `cjkPdfProvider` incrusta aquests mateixos fitxers al PDF.
+
+## Variants
+
+### Tallar també entre síl·labes
+
+Una columna estreta, un peu o una cel·la de taula poden tallar dins d'un eojeol, com fan els diaris. `'normal'` deixa que una línia acabi entre dues síl·labes qualssevol, amb les regles de `lineBreak` encara vigents.
+
+```diff
+-    wordBreak: 'keep-all', // 'auto' in 'ko': lines break at spaces, never inside an eojeol;
++    wordBreak: 'normal',
+```
+
+### El mateix assaig compost com el xinès
+
+El xinès i el japonès tallen entre caràcters i justifiquen espaiant-los; <RecipeLink slug="chinese-novel-horizontal">Una pàgina de novel·la xinesa en una retícula de 28 × 28</RecipeLink> compon així la seva pàgina sobre una retícula de caràcters.
+
+## Errors freqüents
+
+- Sense `locale: 'ko'` l'assaig queda etiquetat en anglès o en castellà segons l'edició: les línies es tallen entre síl·labes i les paraules llatines es parteixen amb guionet.
+- Un eojeol més ample que la mesura es divideix igualment, on ho permeten les regles de tall, així que una adreça web llarga en una columna estreta es talla per dins.

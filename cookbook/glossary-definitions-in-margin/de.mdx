@@ -1,0 +1,66 @@
+---
+title: "Definitionen von Schlüsselbegriffen am Rand eines Schulbuchs"
+summary: "Eine Schulbucheinheit erklärt ihre Schlüsselbegriffe im äußeren Rand, auf Höhe der Zeile ihrer ersten Verwendung, aus den Einträgen eines :::terms-Blocks."
+plain: "Zwei Seiten eines Erdkundebuchs für die Oberstufe. Wenn ein Schlüsselwort zum ersten Mal vorkommt, ist es farbig gedruckt, und seine Bedeutung steht im breiten Rand neben dieser Zeile."
+description: "glossary.margin setzt jede description aus :::terms neben die erste Verwendung des Begriffs, auf dieselbe Seite, in eigenem Absatzstil, sonst als Fußnote."
+question: "Wie drucke ich die Definition eines Schlüsselbegriffs neben seiner ersten Verwendung an den Rand?"
+aliases: ["Randglossar", "Schlüsselbegriffe", "Randdefinitionen", "Schulbuchrand", "Erstverwendung", "Marginalien"]
+---
+
+## Was Sie setzen
+
+Die Eröffnungsdoppelseite einer Einheit über den Kreislauf der Gesteine in einem Geografie- und Geologiebuch für die Oberstufe, 200 × 260 mm, gesetzt in Literata mit Fira Sans für Überschriften und Notizen. Der äußere Rand ist 58 mm breit. Jeder Schlüsselbegriff erscheint bei seiner ersten Verwendung kursiv in Schieferblau, und seine Definition steht im Rand neben dieser Zeile: elf Begriffe auf zwei Seiten, keine Notiz von Hand platziert. Ein sandfarbenes Band trägt auf der Eröffnungsseite die Nummer der Einheit, und eine Haarlinie entlang des Randes trennt die Notizen vom Text.
+
+## Zubereitung
+
+### 1 · Jeden Begriff und seine Definition einmal schreiben
+
+Die Definitionen sind Inhalt und stehen daher im Markdown, in einem `:::terms`-Block mit der ID als Schlüssel. Die `description` ist der Text, den der Rand druckt; `plural` liefert die Form für `:glspl`.
+
+```md
+:::terms
+weathering:
+  term: weathering
+  description: The breaking down of rock at or near the surface by water, ice, air, heat and living things, without moving it.
+:::
+
+This slow breaking down in place is called :gls{weathering}.
+```
+
+### 2 · Die Randnotizen einschalten
+
+<Excerpt region="answer" />
+
+`use: 'first'` setzt eine Notiz nur neben die erste Verwendung im ganzen Buch; spätere Verwendungen drucken den bloßen Begriff. `side: 'outer'` folgt der Seite, die Notizen stehen also links auf Seite 42 und rechts auf Seite 43. `firstUse.italic` hebt die definierende Verwendung im Text hervor, und die `italicColor` des Grundtexts gibt ihr das Schieferblau der Stichwörter.
+
+### 3 · Den Notizen einen Absatzstil geben
+
+<Excerpt region="gloss" />
+
+Die Notizen nehmen einen Absatzstil des Buchs, keinen Kasten: Fira Sans in 7,5 pt auf 10 pt Zeilenabstand, im Flattersatz, das Stichwort fett in Schieferblau über `boldColor`. Die Silbentrennung ist aus, weil die Spalte nur 44 mm breit ist.
+
+### 4 · Den Rand den Notizen überlassen
+
+<Excerpt region="running-heads" />
+
+Der Rand fasst eine vierzeilige Notiz in 44 mm, und Pagina und Kolumnentitel stehen über dem Satzspiegel, nicht über den Notizen. Die Haarlinie ist ein Element des Kolumnentitels, 3 mm vom Text entfernt gezogen; ein Kasten würde über die Notizen gezeichnet, deshalb ist die einzige Farbfläche dieser Seiten das Band der Eröffnung.
+
+## Varianten
+
+### In jedem Kapitel neu definieren
+
+Ein Buch, dessen Kapitel einzeln gelesen werden, wiederholt jede Definition bei der ersten Verwendung in jedem Kapitel.
+
+```diff
+-    use: 'first', // only the first use in the book; later uses stay plain
++    use: 'firstPerChapter',
+```
+
+### Notizen in einer Seitenspalte für Floats
+
+Ein Layout mit einer Seitenspalte für Floats (`layout.sideColumnRole: 'floats'`) setzt die Notizen in diese Spalte, neben ihre Abbildungen, gleich was `side` sagt. <RecipeLink slug="annotated-classic-glosses">Randglossen zu einem Klassiker</RecipeLink> setzt seine Glossen als Seitenkästen in eine solche Spalte, eine nach der anderen im Text.
+
+## Häufige Fehler
+
+- Ein Kasten in Kopf- oder Fußzeile über dem Rand verdeckt die Notizen: Kolumnentitel werden nach ihnen gemalt. Färben Sie den Rand mit einer Linie oder einem Band ein, das über der ersten Notiz endet.
+- Zwei Verwendungen auf nahen Zeilen stapeln ihre Notizen nach unten; eine Häufung neuer Begriffe am Fuß der Seite kann die letzte in eine Fußnote schieben. Verteilen Sie die ersten Verwendungen im Text.

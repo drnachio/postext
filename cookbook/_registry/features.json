@@ -35599,5 +35599,286 @@
         "crossrefDeposit"
       ]
     }
+  },
+  "glossary-margin": {
+    "label": {
+      "en": "Glossary definitions in the margin",
+      "es": "Definiciones del glosario al margen",
+      "ca": "Definicions del glossari al marge",
+      "zh": "页边术语释义",
+      "ar": "تعريفات المسرد في الهامش",
+      "ja": "欄外の用語定義",
+      "pt": "Definições do glossário na margem",
+      "fr": "Définitions du glossaire en marge",
+      "de": "Glossardefinitionen am Rand",
+      "it": "Definizioni del glossario a margine",
+      "el": "Ορισμοί του γλωσσαρίου στο περιθώριο",
+      "ru": "Определения глоссария на полях"
+    },
+    "definition": {
+      "en": "glossary.margin sets an entry's description as a note in the outer margin, level with the line of the term's first use (or of every first use per chapter, or of every use) and on the same page; notes on close lines stack, and one with no room falls back to a footnote with a glossaryMarginUnplaced warning.",
+      "es": "glossary.margin pone la descripción de una entrada como nota en el margen exterior, a la altura de la línea del primer uso del término (o del primero de cada capítulo, o de cada uso) y en la misma página; las notas de líneas cercanas se apilan, y la que no cabe pasa a nota al pie con un aviso glossaryMarginUnplaced.",
+      "ca": "glossary.margin posa la descripció d'una entrada com a nota al marge exterior, a l'altura de la línia del primer ús del terme (o del primer de cada capítol, o de cada ús) i a la mateixa pàgina; les notes de línies properes s'apilen, i la que no hi cap passa a nota a peu de pàgina amb un avís glossaryMarginUnplaced.",
+      "zh": "glossary.margin 把词条的 description 作为注释排在外侧页边，与术语首次出现的那一行（或每章的首次出现，或每次出现）齐平，并留在同一页；相邻行的注释依次叠放，放不下的改为脚注，并给出 glossaryMarginUnplaced 警告。",
+      "ar": "يضع glossary.margin وصف المدخل حاشيةً في الهامش الخارجي، بمحاذاة سطر أول استعمال للمصطلح (أو أول استعمال في كل فصل، أو كل استعمال) وفي الصفحة نفسها؛ وتتراصّ حواشي الأسطر المتقاربة، والحاشية التي لا تجد مكانًا تصير حاشية سفلية مع تحذير glossaryMarginUnplaced.",
+      "ja": "glossary.margin は項目の description を外側の余白に注として置き、用語の初出の行（章ごとの初出、またはすべての使用箇所も選べる）と高さをそろえ、同じページに収めます。近い行の注は下へ積まれ、入りきらない注は脚注になり、glossaryMarginUnplaced 警告が出ます。",
+      "pt": "glossary.margin coloca a descrição de uma entrada como nota na margem externa, na altura da linha do primeiro uso do termo (ou do primeiro de cada capítulo, ou de cada uso) e na mesma página; notas de linhas próximas se empilham, e a que não cabe vira nota de rodapé com um aviso glossaryMarginUnplaced.",
+      "fr": "glossary.margin place la description d’une entrée en note dans la marge extérieure, à la hauteur de la ligne du premier emploi du terme (ou du premier de chaque chapitre, ou de chaque emploi) et sur la même page ; les notes de lignes voisines s’empilent, et celle qui ne trouve pas de place devient une note de bas de page avec un avertissement glossaryMarginUnplaced.",
+      "de": "glossary.margin setzt die Beschreibung eines Eintrags als Notiz in den äußeren Rand, auf Höhe der Zeile, in der der Begriff zum ersten Mal vorkommt (oder zum ersten Mal je Kapitel, oder bei jeder Verwendung), und auf derselben Seite; Notizen naher Zeilen stapeln sich, und eine ohne Platz wird zur Fußnote mit einer Warnung glossaryMarginUnplaced.",
+      "it": "glossary.margin mette la descrizione di una voce come nota nel margine esterno, all'altezza della riga del primo uso del termine (o del primo di ogni capitolo, o di ogni uso) e sulla stessa pagina; le note di righe vicine si impilano, e quella senza spazio diventa una nota a piè di pagina con un avviso glossaryMarginUnplaced.",
+      "el": "Το glossary.margin βάζει την περιγραφή ενός λήμματος ως σημείωση στο εξωτερικό περιθώριο, στο ύψος της γραμμής της πρώτης χρήσης του όρου (ή της πρώτης σε κάθε κεφάλαιο, ή κάθε χρήσης) και στην ίδια σελίδα· οι σημειώσεις κοντινών γραμμών στοιβάζονται, και όποια δεν χωράει γίνεται υποσημείωση με προειδοποίηση glossaryMarginUnplaced.",
+      "ru": "glossary.margin ставит описание статьи заметкой на внешнем поле, на уровне строки первого употребления термина (или первого в каждой главе, или каждого) и на той же странице; заметки близких строк складываются стопкой, а заметка без места становится сноской с предупреждением glossaryMarginUnplaced."
+    },
+    "aliases": {
+      "en": [
+        "margin glossary",
+        "key terms in the margin",
+        "marginal definitions",
+        "definition in the margin",
+        "first use"
+      ],
+      "es": [
+        "glosario al margen",
+        "términos clave al margen",
+        "definiciones marginales",
+        "definición al margen",
+        "primer uso"
+      ],
+      "ca": [
+        "glossari al marge",
+        "termes clau al marge",
+        "definicions marginals",
+        "primer ús"
+      ],
+      "zh": [
+        "页边术语",
+        "边注释义",
+        "关键术语",
+        "首次出现"
+      ],
+      "ar": [
+        "مسرد في الهامش",
+        "المصطلحات الرئيسية في الهامش",
+        "أول استعمال"
+      ],
+      "ja": [
+        "欄外の用語",
+        "側注の定義",
+        "重要語",
+        "初出"
+      ],
+      "pt": [
+        "glossário na margem",
+        "termos-chave na margem",
+        "definições marginais",
+        "primeiro uso"
+      ],
+      "fr": [
+        "glossaire en marge",
+        "mots clés en marge",
+        "définitions marginales",
+        "premier emploi"
+      ],
+      "de": [
+        "Randglossar",
+        "Schlüsselbegriffe am Rand",
+        "Randdefinitionen",
+        "Erstverwendung"
+      ],
+      "it": [
+        "glossario a margine",
+        "termini chiave a margine",
+        "definizioni marginali",
+        "primo uso"
+      ],
+      "el": [
+        "γλωσσάριο στο περιθώριο",
+        "όροι-κλειδιά στο περιθώριο",
+        "πρώτη χρήση"
+      ],
+      "ru": [
+        "глоссарий на полях",
+        "ключевые термины на полях",
+        "определения на полях",
+        "первое употребление"
+      ]
+    },
+    "group": "boxes",
+    "docs": {
+      "slug": "document-format-glossary",
+      "heading": {
+        "en": "Definitions in the margin",
+        "es": "Definiciones al margen",
+        "ca": "Definicions al marge",
+        "zh": "页边释义",
+        "ar": "التعريفات في الهامش",
+        "ja": "欄外の定義",
+        "pt": "Definições na margem",
+        "fr": "Définitions en marge",
+        "de": "Definitionen am Rand",
+        "it": "Definizioni a margine",
+        "el": "Ορισμοί στο περιθώριο",
+        "ru": "Определения на полях"
+      }
+    },
+    "research": [],
+    "detect": {
+      "config": [
+        "glossary.margin"
+      ]
+    }
+  },
+  "korean-text": {
+    "label": {
+      "en": "Korean text",
+      "es": "Texto coreano",
+      "ca": "Text coreà",
+      "zh": "韩文排版",
+      "ar": "النص الكوري",
+      "ja": "韓国語の組版",
+      "pt": "Texto coreano",
+      "fr": "Texte coréen",
+      "de": "Koreanischer Text",
+      "it": "Testo coreano",
+      "el": "Κορεατικό κείμενο",
+      "ru": "Корейский текст"
+    },
+    "definition": {
+      "en": "A document with locale 'ko' is set word by word: its lines break at the spaces between eojeol (cjk.wordBreak 'auto' resolves to keep-all), no closing mark opens a line (KS X 1026-1), marks keep their full advance, and a justified line takes its slack in its word spaces.",
+      "es": "Un documento con locale 'ko' se compone palabra a palabra: sus líneas se cortan en los espacios entre eojeol (cjk.wordBreak 'auto' equivale a keep-all), ningún signo de cierre abre línea (KS X 1026-1), los signos conservan su ancho y una línea justificada reparte el sobrante en sus espacios.",
+      "ca": "Un document amb locale 'ko' es compon paraula a paraula: les línies es tallen als espais entre eojeol (cjk.wordBreak 'auto' equival a keep-all), cap signe de tancament obre línia (KS X 1026-1), els signes conserven l'amplada i una línia justificada reparteix el sobrant als espais.",
+      "zh": "locale 为 'ko' 的文档按词排版：行只在语节（어절）之间的空格处断开（cjk.wordBreak 的 'auto' 取 keep-all），闭合标点不出现在行首（KS X 1026-1），标点保持全宽，两端对齐的行把余量分到词间空格里。",
+      "ar": "يُنضَّد المستند ذو locale 'ko' كلمةً كلمة: تنقسم أسطره عند المسافات بين وحدات eojeol (تصير قيمة cjk.wordBreak 'auto' مساوية لـ keep-all)، ولا تبدأ علامة إغلاق سطرًا (KS X 1026-1)، وتحتفظ العلامات بعرضها الكامل، ويوزّع السطر المضبوط الفائض على مسافات كلماته.",
+      "ja": "locale が 'ko' の文書は語ごとに組まれます。行は語節（어절）のあいだの空白でだけ改行され（cjk.wordBreak の 'auto' は keep-all になる）、閉じる記号は行頭に来ず（KS X 1026-1）、記号は全角の幅のままで、両端そろえの行は余りを語間の空白に配ります。",
+      "pt": "Um documento com locale 'ko' é composto palavra a palavra: as linhas quebram nos espaços entre eojeol (cjk.wordBreak 'auto' vira keep-all), nenhum sinal de fechamento abre linha (KS X 1026-1), os sinais mantêm a largura e uma linha justificada reparte a sobra nos espaços.",
+      "fr": "Un document de locale 'ko' est composé mot à mot : ses lignes se coupent aux espaces entre eojeol (cjk.wordBreak 'auto' vaut keep-all), aucun signe fermant n’ouvre une ligne (KS X 1026-1), les signes gardent leur chasse et une ligne justifiée répartit le reste dans ses espaces.",
+      "de": "Ein Dokument mit locale 'ko' wird Wort für Wort gesetzt: Zeilen brechen an den Leerzeichen zwischen den Eojeol um (cjk.wordBreak 'auto' wird zu keep-all), kein schließendes Zeichen beginnt eine Zeile (KS X 1026-1), Zeichen behalten ihre volle Breite, und eine Blocksatzzeile verteilt den Rest auf ihre Wortabstände.",
+      "it": "Un documento con locale 'ko' si compone parola per parola: le righe si dividono negli spazi tra gli eojeol (cjk.wordBreak 'auto' vale keep-all), nessun segno di chiusura apre una riga (KS X 1026-1), i segni tengono la loro larghezza e una riga giustificata distribuisce l'avanzo negli spazi.",
+      "el": "Ένα έγγραφο με locale 'ko' στοιχειοθετείται λέξη προς λέξη: οι γραμμές σπάνε στα κενά ανάμεσα στα eojeol (το 'auto' του cjk.wordBreak γίνεται keep-all), κανένα σημείο κλεισίματος δεν ανοίγει γραμμή (KS X 1026-1), τα σημεία κρατούν το πλάτος τους και μια πλήρως στοιχισμένη γραμμή μοιράζει το περίσσευμα στα κενά της.",
+      "ru": "Документ с locale 'ko' набирается по словам: строки разрываются по пробелам между эджолями (cjk.wordBreak 'auto' даёт keep-all), закрывающий знак не начинает строку (KS X 1026-1), знаки сохраняют полную ширину, а выключенная строка раздаёт остаток пробелам между словами."
+    },
+    "aliases": {
+      "en": [
+        "Korean",
+        "hangul",
+        "eojeol",
+        "keep-all",
+        "word-break",
+        "한국어",
+        "한글"
+      ],
+      "es": [
+        "coreano",
+        "hangul",
+        "eojeol",
+        "keep-all",
+        "corte de palabras",
+        "한국어",
+        "한글"
+      ],
+      "ca": [
+        "coreà",
+        "hangul",
+        "eojeol",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "zh": [
+        "韩文",
+        "韩语",
+        "谚文",
+        "语节",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "ar": [
+        "الكورية",
+        "الهانغول",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "ja": [
+        "韓国語",
+        "ハングル",
+        "語節",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "pt": [
+        "coreano",
+        "hangul",
+        "eojeol",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "fr": [
+        "coréen",
+        "hangeul",
+        "eojeol",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "de": [
+        "Koreanisch",
+        "Hangul",
+        "Eojeol",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "it": [
+        "coreano",
+        "hangul",
+        "eojeol",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "el": [
+        "κορεατικά",
+        "χανγκούλ",
+        "keep-all",
+        "한국어",
+        "한글"
+      ],
+      "ru": [
+        "корейский",
+        "хангыль",
+        "эджоль",
+        "keep-all",
+        "한국어",
+        "한글"
+      ]
+    },
+    "group": "languages",
+    "docs": {
+      "slug": "configuration-language",
+      "heading": {
+        "en": "Korean text",
+        "es": "Texto coreano",
+        "ca": "Text coreà",
+        "zh": "韩文",
+        "ar": "النص الكوري",
+        "ja": "韓国語のテキスト",
+        "pt": "Texto coreano",
+        "fr": "Texte coréen",
+        "de": "Koreanischer Text",
+        "it": "Testo coreano",
+        "el": "Κορεατικό κείμενο",
+        "ru": "Корейский текст"
+      }
+    },
+    "research": [],
+    "detect": {
+      "markdown": [
+        "[\\uAC00-\\uD7A3]{2,}"
+      ]
+    }
   }
 }

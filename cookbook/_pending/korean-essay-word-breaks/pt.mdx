@@ -1,0 +1,58 @@
+---
+title: "Um ensaio coreano que só quebra entre palavras"
+summary: "Um ensaio coreano numa página 신국판, marcado ko para que as linhas quebrem nos espaços entre eojeol e nunca dentro de um, justificado nos espaços."
+plain: "Três páginas de um ensaio em coreano. O coreano põe espaços entre as palavras, e aqui cada linha termina num desses espaços, então nenhuma palavra é partida entre duas linhas."
+description: "locale 'ko' compõe o coreano palavra a palavra: keep-all quebra nos espaços entre eojeol, fechamentos de KS X 1026-1, sinais de largura cheia e Noto Serif KR."
+question: "Como componho texto coreano para que as linhas só quebrem entre palavras?"
+aliases: ["coreano", "hangul", "keep-all", "quebra de palavras", "eojeol", "한국어", "띄어쓰기"]
+---
+
+## O que você vai compor
+
+Três páginas de um ensaio coreano sobre a história do espaço entre palavras, de um livro sobre o hangul e a composição. A página é um 신국판, de 152 × 225 mm, o formato da maioria dos livros coreanos de livraria, com 30 linhas de Noto Serif KR de 10 pt em entrelinha de 17 pt e títulos em Noto Sans KR. O coreano se escreve com um espaço depois de cada eojeol, uma palavra com as suas partículas, e nestas páginas cada linha termina num desses espaços: nenhum eojeol é dividido, e as linhas justificadas repartem a sobra nos espaços. O ensaio está em coreano nas duas edições; a interface segue o idioma da página.
+
+## Preparo
+
+### 1 · Marque o documento como coreano
+
+<Excerpt region="answer" />
+
+`locale: 'ko'` é tudo de que um documento coreano precisa: as configurações `cjk` deixadas em `'auto'` assumem os valores coreanos escritos aqui. `wordBreak` vira `'keep-all'`, então um parágrafo em hangul quebra nos espaços com Knuth–Plass, como uma página europeia (compare com <RecipeLink slug="polish-novel-chapter">Uma novela polonesa composta pelas regras polonesas</RecipeLink>), e `헌법(憲法)은` fica inteiro. `lineBreak: 'basic'` impede que um ponto, uma vírgula ou aspas de fechamento abram linha, e os sinais mantêm a sua largura.
+
+### 2 · Justifique nos espaços entre palavras
+
+<Excerpt region="body" />
+
+As sílabas do hangul são quadradas e mantêm o espaçamento; uma linha justificada alarga ou estreita os espaços entre palavras. Um eojeol longo pode deixar uma linha que os espaços não conseguem encher, então `maxJustifyTracking` deixa essa linha tomar até 0,03 em entre sílabas antes de ficar alinhada à esquerda.
+
+### 3 · Dê à página linhas inteiras
+
+<Excerpt region="page" />
+
+A margem inferior é o que sobra do formato depois de 30 linhas de 17 pt, então a mancha contém linhas inteiras, e os intertítulos, uma linha de branco e uma de texto, mantêm todas as páginas na mesma grade.
+
+### 4 · Carregue cada fonte coreana com as sílabas que ela compõe
+
+<Excerpt region="fonts" />
+
+O Fontsource corta Noto Serif KR e Noto Sans KR em uns cem arquivos por peso. `loadCjkFonts` baixa os arquivos de que as sílabas do ensaio precisam, o título em negrito e os intertítulos em sans cada um com o seu texto, e `cjkPdfProvider` incorpora esses mesmos arquivos ao PDF.
+
+## Variações
+
+### Quebrar também entre sílabas
+
+Uma coluna estreita, uma legenda ou uma célula de tabela podem quebrar dentro de um eojeol, como fazem os jornais. `'normal'` deixa uma linha terminar entre duas sílabas quaisquer, com as regras de `lineBreak` ainda valendo.
+
+```diff
+-    wordBreak: 'keep-all', // 'auto' in 'ko': lines break at spaces, never inside an eojeol;
++    wordBreak: 'normal',
+```
+
+### O mesmo ensaio composto como o chinês
+
+O chinês e o japonês quebram entre caracteres e justificam espaçando-os; <RecipeLink slug="chinese-novel-horizontal">Uma página de romance chinês numa grade de 28 × 28</RecipeLink> compõe assim a sua página sobre uma grade de caracteres.
+
+## Erros comuns
+
+- Sem `locale: 'ko'` o ensaio fica marcado como inglês ou espanhol conforme a edição: as linhas quebram entre sílabas e as palavras latinas são hifenizadas.
+- Um eojeol mais largo que a medida é dividido mesmo assim, onde as regras de quebra permitem, então um endereço web longo numa coluna estreita quebra por dentro.
