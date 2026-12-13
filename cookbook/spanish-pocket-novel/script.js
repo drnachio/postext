@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 016 · Justified Spanish in a pocket novel ═════════════════
 // https://postext.dev/en/cookbook/spanish-pocket-novel
 // Code: MIT · Text: B. Pérez Galdós, Marianela, 1878 (PD, Gutenberg #17340) · Map: drawn in code
-// Fonts: Gentium Book Plus, Libre Bodoni, Marcellus SC (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Gentium Book Plus, Libre Bodoni, Marcellus SC (SIL OFL 1.1) · Needs postext ≥ 1.134.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, defaultResourceTypes, registerResourceImage,
   inlineSvgFonts,
@@ -44,8 +44,8 @@ const page = {
 // #endregion
 
 // #region answer: Spanish syllables, word spaces under 1.7×, captions that say Figura
-const LOCALE = 'es'; // config().locale: Spanish hyphenation, and Spanish caption labels
-const bodyText = { // config().bodyText
+const LOCALE = 'es'; // config.locale: Spanish hyphenation, and Spanish caption labels
+const bodyText = { // config.bodyText
   fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
   boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
   referenceBold: false, // '[fig. 1]' reads in roman, like the words around it
@@ -56,7 +56,7 @@ const bodyText = { // config().bodyText
   // A last line under 26 space widths is a runt; at 20, 'siem- / pre adelante.' got through.
   maxWordSpacing: 1.7, runtMinCharacters: 26,
 };
-// config().resourceTypes: the built-in types, 'Figura' and 'Fig.' in Spanish, renumbered
+// config.resourceTypes: the built-in types, 'Figura' and 'Fig.' in Spanish, renumbered
 // through the book (Figura 1) where the default counts by chapter (Figura 1.1).
 const resourceTypes = defaultResourceTypes(LOCALE)
   .map((type) => ({ ...type, numberingTemplate: '{n}', resetOn: 'never' }));
@@ -144,7 +144,7 @@ const captionStyle = { fontFamily: TEXT, fontSize: pt(8.3), gap: mm(2),
 // #region styles: the asterisks that close the excerpt, the edition's note, the colophon
 const paragraphStyles = [
   { id: 'asterismo', fontFamily: DISPLAY, fontSize: pt(11), color: col('oxblood'),
-    textAlign: 'center' },
+    textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD) },
   // In ink: a muted note would need italicColor too, for its italic Marianela.
   { id: 'nota', fontSize: pt(8.3), lineHeight: pt(LEAD * 0.8), firstLineIndent: pt(0),
     marginTop: pt(LEAD) },
@@ -153,23 +153,18 @@ const paragraphStyles = [
 ];
 // #endregion
 
-const config = () => ({
-  locale: LOCALE,
-  resourceTypes,
-  colorPalette,
-  page,
-  layout: { layoutType: 'single' },
+const config = {
+  locale: LOCALE, resourceTypes, colorPalette, page, layout: { layoutType: 'single' },
   bodyText,
-  headings: {
-    fontFamily: DISPLAY, // the designs paint the titles; this keeps Open Sans unloaded
-    levels: [chapter],
-  },
-  headingStyles: [frontispiece],
-  paragraphStyles,
-  captionStyle,
-  header,
-  footer,
-});
+  headings: { fontFamily: DISPLAY, levels: [chapter] }, // keeps Open Sans unloaded
+  headingStyles: [frontispiece], paragraphStyles, captionStyle, header, footer,
+  htmlViewer: { overrides: {
+    headings: { levels: [{ ...chapter, breakBefore: { enabled: false },
+      marginTop: pt(LEAD * 2.5) }] },
+    headingStyles: [{ ...frontispiece, breakBefore: { enabled: false } }],
+    header: { elements: [] }, footer: { elements: [] },
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.es.md, inlined by the Cookbook
@@ -291,7 +286,7 @@ const FONTS = { // every face the pages use, loaded before the build
 await loadSvg('plano.svg', drawMap(MEASURE, MAP_H));
 // The map is book page 8, a verso, facing chapter I: folios and parity follow the book.
 const continuation = { pageIndexOffset: 7, pageNumbering: { startAt: 8 } };
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: 'Español justificado en una novela de bolsillo' });
 

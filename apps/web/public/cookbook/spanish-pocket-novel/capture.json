@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "spanish-pocket-novel",
-  "sourceHash": "d132f8828e13339fc65f792b2c5956f222cad322426de82857f4e6779d90e547",
+  "sourceHash": "0bacbc9e5dbd6ea15a24dc1f5dc0b2b5a6b274908d36f6730ebce95e34e9ed2b",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.717Z",
+  "capturedAt": "2026-12-13T21:09:53.141Z",
   "variants": {
     "es": {
-      "hash8": "0b3c6b9f",
-      "vdtHash": "09dad4ce1700d328e73f03a2be300b38ad46eab0",
+      "hash8": "69c3f06d",
+      "vdtHash": "f31e96be79c0b3f9959917301a01b020bf408de3",
       "timings": {
-        "importMs": 853,
-        "fontsMs": 585,
-        "buildMs": 58,
-        "totalMs": 2681,
+        "importMs": 302,
+        "fontsMs": 27,
+        "buildMs": 51,
+        "totalMs": 1017,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Marcellus SC"
         ],
         "pages": 5,
-        "ownLines": 177
+        "ownLines": 172
       },
       "pages": [
         {
@@ -93,7 +93,7 @@
           "h": 1565,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 115806,
+          "bytes": 115366,
           "alt": "Página 12."
         }
       ],
@@ -125,12 +125,12 @@
       },
       "sandbox": {
         "file": "spanish-pocket-novel.postext",
-        "bytes": 43101,
+        "bytes": 43583,
         "folio": "bb7ddf9c",
         "chapters": [
           {
             "pages": 5,
-            "hash": "75a7ea1c25554324",
+            "hash": "885d6549a2ca0f73",
             "lines": "209f5b6f4480b2bb"
           }
         ]
@@ -212,6 +212,12 @@
           "headings.levels[].dropCap",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -253,14 +259,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 233,
-        "designElements": 10,
+        "configLeaves": 297,
+        "designElements": 14,
         "directives": [
           "::resource",
           ":::space",
@@ -320,6 +327,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "vertical-space"
         ],
@@ -337,16 +345,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
