@@ -2,13 +2,14 @@
 // into faces, file bytes fetched once, and the payloads of a
 // configuration, of faces and of families (#1276: split out of
 // fontLoader.ts).
-import { baseFontFamily, STANDARD_FONT_VARIANTS, type PostextConfig, type FontContentText, type FontVariantUse, featureFamilyParts, fontFeatureSettings } from 'postext';
+import { baseFontFamily, STANDARD_FONT_VARIANTS, type PostextConfig, type FontContentText, type FontVariantUse, featureFamilyParts, fontFeatureSettings, isFeatureFamily, familyFaceSettings } from 'postext';
 import type { FontPayload } from 'postext/worker';
 import type { FamilyFace } from './catalogue.js';
 import { getCustomFontFamily, fetchCustomFamilyPayloads } from './customFonts.js';
 import { FAMILY_FACES_RETRY_MS, familyCutFaces, familyFiles, sortedUses, facesForCodePoints, facesForUse } from './faces.js';
 import { configFontUses } from './loading.js';
 import { fetchWithin } from './requests.js';
+import { variableFacesOf } from './variableFaces.js';
 
 // ---------------------------------------------------------------------------
 // Worker font payload collection
@@ -109,6 +110,8 @@ async function fetchFamilyPayloads(name: string): Promise<FontPayload[]> {
   const family = baseFontFamily(name);
   const custom = getCustomFontFamily(family);
   if (custom) return asFeaturePayloads(name, await fetchCustomFamilyPayloads(custom));
+  const varied = await variationFaces(name, STANDARD_FONT_VARIANTS);
+  if (varied) return asFeaturePayloads(name, await fetchFacePayloads(varied));
   return asFeaturePayloads(name, await fetchFacePayloads(await familyCutFaces(family, STANDARD_FONT_VARIANTS)));
 }
 
@@ -151,7 +154,13 @@ export async function collectFontPayloadsForFaces(
   const cps = codePoints === undefined ? undefined : [...codePoints];
   // A feature family (#1237): its base family's files, under its name
   // with its features.
-  const byFamily = await Promise.all([...uses].map(async ([family, list]) => asFeaturePayloads(family, await familyPayloads(baseFontFamily(family), list, cps))));
+  // A variation family (#2015): its base family's variable file, at its
+  // axes.
+  const byFamily = await Promise.all([...uses].map(async ([family, list]) => {
+    const varied = await variationFaces(family, list);
+    const payloads = varied ? await fetchFacePayloads(cps ? facesForCodePoints(varied, cps) : varied) : await familyPayloads(baseFontFamily(family), list, cps);
+    return asFeaturePayloads(family, payloads);
+  }));
   return dedupePayloads(byFamily);
 }
 
@@ -188,10 +197,21 @@ async function familyPayloads(family: string, list: readonly FontVariantUse[], c
  * declares them with. Any other family's payloads as they are.
  */
 export function asFeaturePayloads(family: string, payloads: FontPayload[]): FontPayload[] {
+  if (!isFeatureFamily(family)) return payloads;
   const parts = featureFamilyParts(family);
-  if (parts.features.length === 0) return payloads;
-  const featureSettings = fontFeatureSettings(parts.features);
-  return payloads.map((p) => ({ ...p, family, featureSettings }));
+  // A variation family (#2015) is declared at its axes as well.
+  const settings = familyFaceSettings(family, parts.features.length > 0 ? fontFeatureSettings(parts.features) : undefined);
+  return payloads.map((p) => ({ ...p, family, ...settings }));
+}
+
+/** The faces of a variation family's variable file (#2015) for the cuts
+ *  `list` asks for; null for any other family, and for one whose base
+ *  family has no variable file (its static cuts are sent then). */
+async function variationFaces(family: string, list: readonly FontVariantUse[]): Promise<FamilyFace[] | null> {
+  const parts = featureFamilyParts(family);
+  if (parts.axes.length === 0 && parts.instance === undefined) return null;
+  const faces = await variableFacesOf(parts.family, list);
+  return faces ? faces.map((f) => ({ family: parts.family, weight: f.weight, style: f.style, url: f.source, ...(f.unicodeRange ? { unicodeRange: f.unicodeRange } : {}) })) : null;
 }
 
 function dedupePayloads(groups: readonly FontPayload[][]): FontPayload[] {

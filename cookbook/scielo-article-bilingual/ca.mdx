@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-El resum portuguès s'escriu al Markdown, com un resum amb `lang=pt`, i ocupa el lloc de `translations.pt.abstract`. El callout de dins de cada resum dibuixa el requadre, i l'estil de paràgraf de dins del callout en fixa la lletra:
+El resum portuguès s'escriu al Markdown, com un resum amb `lang=pt`, i ocupa el lloc de `translations.pt.abstract`. El callout de dins de cada resum dibuixa el requadre i en fixa la lletra:
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ Els camps d'`article` són a [El frontmatter de l'article](/ca/docs/journal-arti
 
 <Excerpt region="title" />
 
-Cap marcador no imprimeix `article.translations`, així que l'H1 porta també el títol portuguès com a atribut, i `{attr.pt}` l'imprimeix en cursiva sota `{titleText}`. La resta del bloc, de la revista a les dates, surt del frontmatter.
+`{translatedTitle.pt}` imprimeix en cursiva sota `{titleText}` el títol portuguès d'`article.translations`, així que el títol s'escriu una sola vegada, al frontmatter. La resta del bloc, de la revista a les dates, també surt del frontmatter, i els folis comencen pel `fpage` de l'article, 214.
 
 ### 3 · Emmarca els dos resums
 
 <Excerpt region="abstracts" />
 
-Cada estil de callout ocupa tota l'amplada i imprimeix el rètol com a títol del requadre: Resumen, de les paraules del disseny traduïdes amb `t()`, i Resumo al requadre portuguès. L'estil de paràgraf compon els resums en la sans, en bandera i sense sagnia a la primera línia.
+Cada estil de callout ocupa tota l'amplada i imprimeix el rètol com a títol del requadre: Resumen, de les paraules del disseny traduïdes amb `t()`, i Resumo al requadre portuguès. El `body` de l'estil compon els resums en la sans i en bandera. El text principal compon els primers paràgrafs sense sagnia (`indentAfterHeading: false`), i el primer paràgraf d'un requadre el segueix, així que cada resum comença sense sagnia.
 
 ### 4 · Escriu el JATS amb el perfil de SciELO
 
@@ -110,6 +106,6 @@ La recepta [Nº 240](/ca/cookbook/pmc-ready-article) prepara el paquet que rep P
 
 ## Errors freqüents
 
-- L'estil d'un callout es tria amb `type=`. Un atribut `style=` a `:::callout` s'ignora sense avís, i el requadre pren el primer estil.
-- El país és un codi ISO com `BR`. Un país escrit amb el nom en una altra llengua, com Brasil, arriba a l'XML sense el codi, i la comprovació de SciELO falla.
+- L'estil d'un callout es tria amb `type=`. Un atribut `style=` a `:::callout` no es llegeix: el requadre pren el primer estil, i un avís de contingut ho indica.
+- El país és un codi ISO com `BR`, o un nom en anglès o en la llengua de l'article (Brasil en un article en castellà o en portuguès). Un nom en una tercera llengua arriba a l'XML sense el codi, i la comprovació de SciELO falla.
 - Un encapçalament dins de `:::abstract` es converteix en una `sec` del resum al JATS. Escriu el resum com a paràgrafs simples.

@@ -40,13 +40,13 @@ Les champs sont détaillés dans [L’en-tête de l’article](/fr/docs/journal-
 
 <Excerpt region="answer" />
 
-`jatsDocument` lit l’en-tête de la note avant sa mise en page : la première page et les noms de fichier viennent donc de `result.article`. OJS liste les épreuves sous chaque article par leur libellé ; les fichiers portent le nom de la revue, le volume, le numéro et la première page, `sihn-7-2-042.xml` et `sihn-7-2-042.pdf`.
+Chaque note est numérotée à partir du `fpage` de son en-tête, sans rien fixer dans `page.pageNumbering`. `jatsDocument` lit le même en-tête : les noms de fichier viennent donc de `result.article`. OJS liste les épreuves sous chaque article par leur libellé ; les fichiers portent le nom de la revue, le volume, le numéro et la première page, `sihn-7-2-042.xml` et `sihn-7-2-042.pdf`.
 
 ### 4 · Écrire un dépôt pour le numéro
 
 <Excerpt region="deposit" />
 
-`crossrefDeposit` écrit le dépôt d’un article : un `doi_batch` avec la revue, le numéro et l’article. Crossref accepte plusieurs `journal_article` sous un même `journal_issue` : le fichier du numéro garde le premier dépôt et y ajoute les articles des deux autres. L’identifiant du lot et l’horodatage sont fixes, si bien que le même numéro donne le même fichier. Les options sont décrites dans [Paquets et dépôt Crossref](/fr/docs/journal-articles#paquets-et-dépôt-crossref).
+`crossrefDeposit` reçoit les articles du numéro sous forme de liste, chacun avec sa page d’accueil, ses références et son résumé, et écrit un seul `doi_batch` dont le `journal_issue` contient un `journal_article` par article. L’identifiant du lot et l’horodatage sont fixes, si bien que le même numéro donne le même fichier. Les options sont décrites dans [Paquets et dépôt Crossref](/fr/docs/journal-articles#paquets-et-dépôt-crossref).
 
 ### 5 · Lister les fichiers sur le bureau
 
@@ -76,5 +76,5 @@ resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
 ## Erreurs fréquentes
 
 - Le DOI doit mener à une page qui existe quand Crossref lit le dépôt. Enregistrez les DOI après la publication du numéro dans OJS, pas avant.
-- `page.pageNumbering.startAt` ne suit pas `article.fpage`. Lisez la première page dans le résultat JATS, comme ici, sinon les folios partent de 1.
-- Une note sans `lpage` n’imprime que sa première page dans la citation ; avec un `lpage` égal au `fpage`, elle imprime 41–41.
+- Un `page.pageNumbering.startAt` différent de 1 l’emporte sur `article.fpage`. Laissez-le non défini dans un design partagé par les notes d’un numéro.
+- Tous les articles d’un même dépôt doivent nommer la même revue, le même volume et le même numéro ; un article d’un autre numéro lève une erreur.

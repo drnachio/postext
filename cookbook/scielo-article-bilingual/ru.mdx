@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-Португальская аннотация пишется в Markdown, как аннотация с `lang=pt`, и заменяет `translations.pt.abstract`. Callout внутри каждой аннотации рисует плашку, а стиль абзаца внутри callout задаёт шрифт:
+Португальская аннотация пишется в Markdown, как аннотация с `lang=pt`, и заменяет `translations.pt.abstract`. Callout внутри каждой аннотации рисует плашку и задаёт шрифт:
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 <Excerpt region="title" />
 
-Ни один плейсхолдер не печатает `article.translations`, поэтому H1 несёт португальское заглавие ещё и как атрибут, а `{attr.pt}` печатает его курсивом под `{titleText}`. Всё остальное в блоке, от журнала до дат, берётся из frontmatter.
+`{translatedTitle.pt}` печатает португальское заглавие из `article.translations` курсивом под `{titleText}`, так что заглавие пишется один раз, во frontmatter. Всё остальное в блоке, от журнала до дат, тоже берётся из frontmatter, а нумерация страниц начинается с `fpage` статьи, 214.
 
 ### 3 · Поместите обе аннотации в плашки
 
 <Excerpt region="abstracts" />
 
-Каждый стиль callout занимает всю ширину и печатает свою подпись как заголовок плашки: Resumen — из слов дизайна, переведённых через `t()`, и Resumo в португальской плашке. Стиль абзаца набирает аннотации гротеском, флагом и без абзацного отступа в первой строке.
+Каждый стиль callout занимает всю ширину и печатает свою подпись как заголовок плашки: Resumen — из слов дизайна, переведённых через `t()`, и Resumo в португальской плашке. `body` стиля набирает аннотации гротеском и флагом. Основной текст набирает первые абзацы без отступа (`indentAfterHeading: false`), и первый абзац плашки набирается так же, поэтому каждая аннотация начинается без отступа.
 
 ### 4 · Запишите JATS по профилю SciELO
 
@@ -110,6 +106,6 @@ A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
 
 ## Частые ошибки
 
-- Стиль callout выбирается атрибутом `type=`. Атрибут `style=` у `:::callout` молча игнорируется, и плашка получает первый стиль.
-- Страна — это код ISO, например `BR`. Страна, записанная названием на другом языке, например Brasil, попадает в XML без кода, и проверка SciELO не проходит.
+- Стиль callout выбирается атрибутом `type=`. Атрибут `style=` у `:::callout` не читается: плашка получает первый стиль, и об этом сообщает предупреждение о содержимом.
+- Страна — это код ISO, например `BR`, или название на английском либо на языке статьи (Brasil в испанской или португальской статье). Название на третьем языке попадает в XML без кода, и проверка SciELO не проходит.
 - Заголовок внутри `:::abstract` превращается в JATS в `sec` аннотации. Пишите аннотацию простыми абзацами.

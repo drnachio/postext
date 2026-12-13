@@ -40,13 +40,13 @@ I campi sono in [Il front matter dell’articolo](/it/docs/journal-articles#il-f
 
 <Excerpt region="answer" />
 
-`jatsDocument` legge il front matter della nota prima di impaginarla, quindi la prima pagina e i nomi dei file vengono da `result.article`. OJS elenca le bozze sotto ogni articolo per etichetta; i file prendono il nome di rivista, volume, fascicolo e prima pagina, `sihn-7-2-042.xml` e `sihn-7-2-042.pdf`.
+Ogni nota è numerata a partire dal `fpage` del suo front matter, senza niente impostato in `page.pageNumbering`. `jatsDocument` legge lo stesso front matter, quindi i nomi dei file vengono da `result.article`. OJS elenca le bozze sotto ogni articolo per etichetta; i file prendono il nome di rivista, volume, fascicolo e prima pagina, `sihn-7-2-042.xml` e `sihn-7-2-042.pdf`.
 
 ### 4 · Scrivi un deposito per il fascicolo
 
 <Excerpt region="deposit" />
 
-`crossrefDeposit` scrive il deposito di un articolo: un `doi_batch` con la rivista, il fascicolo e l’articolo. Crossref accetta più `journal_article` sotto lo stesso `journal_issue`, quindi il file del fascicolo tiene il primo deposito e aggiunge gli articoli degli altri due. Identificativo del lotto e data sono fissi, così lo stesso fascicolo dà lo stesso file. Le opzioni sono in [Pacchetti e deposito Crossref](/it/docs/journal-articles#pacchetti-e-deposito-crossref).
+`crossrefDeposit` riceve gli articoli del fascicolo come elenco, ciascuno con la sua pagina di destinazione, i suoi riferimenti e il suo riassunto, e scrive un solo `doi_batch` il cui `journal_issue` contiene un `journal_article` per articolo. Identificativo del lotto e data sono fissi, così lo stesso fascicolo dà lo stesso file. Le opzioni sono in [Pacchetti e deposito Crossref](/it/docs/journal-articles#pacchetti-e-deposito-crossref).
 
 ### 5 · Elenca i file sulla scrivania
 
@@ -76,5 +76,5 @@ resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
 ## Errori frequenti
 
 - Il DOI deve portare a una pagina che esiste quando Crossref legge il deposito. Registra i DOI dopo aver pubblicato il fascicolo in OJS, non prima.
-- `page.pageNumbering.startAt` non segue `article.fpage`. Leggi la prima pagina dal risultato JATS, come qui, o la numerazione parte da 1.
-- Una nota senza `lpage` stampa solo la prima pagina nella citazione; con un `lpage` uguale al `fpage` stampa 41–41.
+- Un `page.pageNumbering.startAt` diverso da 1 prevale su `article.fpage`. Lascialo non impostato in un design condiviso dalle note di un fascicolo.
+- Tutti gli articoli di un deposito devono indicare la stessa rivista, lo stesso volume e lo stesso fascicolo; uno di un altro fascicolo lancia un errore.

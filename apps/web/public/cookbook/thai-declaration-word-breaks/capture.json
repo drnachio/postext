@@ -1,0 +1,794 @@
+{
+  "schemaVersion": 1,
+  "slug": "thai-declaration-word-breaks",
+  "sourceHash": "ee2656131d1ac90420a043345ebd9521379348bd872b41480708df06c28b8b02",
+  "engine": {
+    "postext": "1.134.0",
+    "postextPdf": "1.134.0",
+    "source": "npm"
+  },
+  "chrome": "159.0.8154.58",
+  "capturedAt": "2026-12-13T05:20:52.805Z",
+  "variants": {
+    "en": {
+      "hash8": "d2a3bfd4",
+      "vdtHash": "3e6a363669dcd8bf486c9d90063a2d004acaeb92",
+      "timings": {
+        "importMs": 732,
+        "fontsMs": 25,
+        "buildMs": 93,
+        "totalMs": 5425,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          148,
+          210
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Noto Serif Thai",
+          "sizePt": 11.5,
+          "leadingPt": 21
+        },
+        "families": [
+          "Noto Sans Myanmar",
+          "Noto Sans Thai",
+          "Noto Serif Khmer",
+          "Noto Serif Lao",
+          "Noto Serif Thai"
+        ],
+        "pages": 9,
+        "ownLines": 183
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1419,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 12302,
+          "alt": "Opening page 1: ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1419,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 59382,
+          "alt": "Opening page 2: A note on the text."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1419,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 86138,
+          "alt": "Opening page 3: ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 115572,
+          "alt": "Page 4: ข้อ 1."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 74200,
+          "alt": "Page 5: ข้อ 2."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 67988,
+          "alt": "Page 6: ข้อ 6."
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 86590,
+          "alt": "Page 7: ข้อ 11."
+        },
+        {
+          "n": 8,
+          "label": "8",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p08.webp",
+          "strip": "p08.s.webp",
+          "bytes": 13176,
+          "alt": "Page 8: ข้อ 14."
+        },
+        {
+          "n": 9,
+          "label": "9",
+          "role": "opener",
+          "w": 1000,
+          "h": 1419,
+          "file": "p09.webp",
+          "strip": "p09.s.webp",
+          "bytes": 73896,
+          "alt": "Opening page 9: ข้อ 1 ในภาษาลาว เขมร และพม่า."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "thai-declaration-word-breaks.pdf",
+        "bytes": 69857,
+        "pages": 9
+      },
+      "sandbox": {
+        "file": "thai-declaration-word-breaks.postext",
+        "bytes": 31971,
+        "folio": "45f985fc",
+        "chapters": [
+          {
+            "pages": 9,
+            "hash": "3aaca59169ab6a4b",
+            "lines": "edcd27c9a81873c3"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].marginTop",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 321,
+        "designElements": 17,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Noto Sans Myanmar",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans Thai",
+            "weight": 500,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans Thai",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif Khmer",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif Lao",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif Thai",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "section-running-heads",
+          "southeast-asian-text"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 6 −5‰ “บุคคลใดจะถูกจับกุม กักขัง หรือเนรเทศไปต่างถิ่นโด…”"
+          },
+          {
+            "check": "C25",
+            "severity": "warn",
+            "detail": "outside the latin subset: ส U+0E2A, ห U+0E2B, ป U+0E1B, ร U+0E23, ะ U+0E30, ช U+0E0A, า U+0E32, ต U+0E15, ิ U+0E34, ฏ U+0E0F, ญ U+0E0D, ก U+0E01, ล U+0E25, ว U+0E27, ่ U+0E48, ด U+0E14, ้ U+0E49, ย U+0E22, ท U+0E17, ธ U+0E18, ม U+0E21, น U+0E19, ุ U+0E38, ษ U+0E29, ค U+0E04, ำ U+0E33, ภ U+0E20, แ U+0E41, ข U+0E02, อ U+0E2D, ศ U+0E28, ซ U+0E0B, ี U+0E35, ง U+0E07, ใ U+0E43, เ U+0E40, ั U+0E31, ฎ U+0E0E, ณ U+0E13, โ U+0E42"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "bbff09db",
+      "vdtHash": "e787f39871f7728c0e24b510e6dfd20e3fd6d8ac",
+      "timings": {
+        "importMs": 395,
+        "fontsMs": 23,
+        "buildMs": 94,
+        "totalMs": 4658,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          148,
+          210
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Noto Serif Thai",
+          "sizePt": 11.5,
+          "leadingPt": 21
+        },
+        "families": [
+          "Noto Sans Myanmar",
+          "Noto Sans Thai",
+          "Noto Serif Khmer",
+          "Noto Serif Lao",
+          "Noto Serif Thai"
+        ],
+        "pages": 9,
+        "ownLines": 183
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1419,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 12302,
+          "alt": "Página de apertura 1: ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1419,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 62072,
+          "alt": "Página de apertura 2: Nota sobre el texto."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1419,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 86138,
+          "alt": "Página de apertura 3: ปฏิญญาสากลว่าด้วยสิทธิมนุษยชน."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 115572,
+          "alt": "Página 4: ข้อ 1."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 74200,
+          "alt": "Página 5: ข้อ 2."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 67988,
+          "alt": "Página 6: ข้อ 6."
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 86590,
+          "alt": "Página 7: ข้อ 11."
+        },
+        {
+          "n": 8,
+          "label": "8",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p08.webp",
+          "strip": "p08.s.webp",
+          "bytes": 13176,
+          "alt": "Página 8: ข้อ 14."
+        },
+        {
+          "n": 9,
+          "label": "9",
+          "role": "opener",
+          "w": 1000,
+          "h": 1419,
+          "file": "p09.webp",
+          "strip": "p09.s.webp",
+          "bytes": 73896,
+          "alt": "Página de apertura 9: ข้อ 1 ในภาษาลาว เขมร และพม่า."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "thai-declaration-word-breaks.pdf",
+        "bytes": 70341,
+        "pages": 9
+      },
+      "sandbox": {
+        "file": "thai-declaration-word-breaks.postext",
+        "bytes": 31970,
+        "folio": "45f985fc",
+        "chapters": [
+          {
+            "pages": 9,
+            "hash": "38a6b10dc4af0511",
+            "lines": "a46cad2de8c22e9b"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].marginTop",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 321,
+        "designElements": 17,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Noto Sans Myanmar",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans Thai",
+            "weight": 500,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans Thai",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif Khmer",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif Lao",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif Thai",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "section-running-heads",
+          "southeast-asian-text"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 6 −5‰ “บุคคลใดจะถูกจับกุม กักขัง หรือเนรเทศไปต่างถิ่นโด…”"
+          },
+          {
+            "check": "C25",
+            "severity": "warn",
+            "detail": "outside the latin subset: ส U+0E2A, ห U+0E2B, ป U+0E1B, ร U+0E23, ะ U+0E30, ช U+0E0A, า U+0E32, ต U+0E15, ิ U+0E34, ฏ U+0E0F, ญ U+0E0D, ก U+0E01, ล U+0E25, ว U+0E27, ่ U+0E48, ด U+0E14, ้ U+0E49, ย U+0E22, ท U+0E17, ธ U+0E18, ม U+0E21, น U+0E19, ุ U+0E38, ษ U+0E29, ค U+0E04, ำ U+0E33, ภ U+0E20, แ U+0E41, ข U+0E02, อ U+0E2D, ศ U+0E28, ซ U+0E0B, ี U+0E35, ง U+0E07, ใ U+0E43, เ U+0E40, ั U+0E31, ฎ U+0E0E, ณ U+0E13, โ U+0E42"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}

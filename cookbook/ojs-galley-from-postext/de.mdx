@@ -40,13 +40,13 @@ Die Felder stehen in [Das Artikel-Frontmatter](/de/docs/journal-articles#das-art
 
 <Excerpt region="answer" />
 
-`jatsDocument` liest das Frontmatter der Notiz, bevor sie gesetzt wird, sodass erste Seite und Dateinamen aus `result.article` kommen. OJS listet die Fahnen unter jedem Artikel nach ihrer Bezeichnung; die Dateien heißen nach Zeitschrift, Band, Heft und erster Seite, `sihn-7-2-042.xml` und `sihn-7-2-042.pdf`.
+Jede Notiz wird ab der `fpage` ihres Frontmatters nummeriert, ohne Angabe in `page.pageNumbering`. `jatsDocument` liest dasselbe Frontmatter, sodass die Dateinamen aus `result.article` kommen. OJS listet die Fahnen unter jedem Artikel nach ihrer Bezeichnung; die Dateien heißen nach Zeitschrift, Band, Heft und erster Seite, `sihn-7-2-042.xml` und `sihn-7-2-042.pdf`.
 
 ### 4 · Eine Hinterlegung für das Heft schreiben
 
 <Excerpt region="deposit" />
 
-`crossrefDeposit` schreibt die Hinterlegung eines Artikels: ein `doi_batch` mit Zeitschrift, Heft und Artikel. Crossref nimmt mehrere `journal_article` unter einem `journal_issue` an, also behält die Datei des Hefts die erste Hinterlegung und fügt die Artikel der beiden anderen hinzu. Batch-ID und Zeitstempel sind fest, sodass dasselbe Heft dieselbe Datei ergibt. Die Optionen stehen in [Pakete und die Crossref-Hinterlegung](/de/docs/journal-articles#pakete-und-die-crossref-hinterlegung).
+`crossrefDeposit` nimmt die Artikel des Hefts als Liste, jeden mit seiner Landingpage, seinen Literaturangaben und seinem Abstract, und schreibt ein einziges `doi_batch`, dessen `journal_issue` für jeden Artikel ein `journal_article` enthält. Batch-ID und Zeitstempel sind fest, sodass dasselbe Heft dieselbe Datei ergibt. Die Optionen stehen in [Pakete und die Crossref-Hinterlegung](/de/docs/journal-articles#pakete-und-die-crossref-hinterlegung).
 
 ### 5 · Die Dateien auf dem Arbeitsplatz auflisten
 
@@ -76,5 +76,5 @@ resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
 ## Häufige Fehler
 
 - Die DOI muss auf eine Seite führen, die existiert, wenn Crossref die Hinterlegung liest. Registrieren Sie die DOIs, nachdem das Heft in OJS erschienen ist, nicht vorher.
-- `page.pageNumbering.startAt` folgt nicht `article.fpage`. Lesen Sie die erste Seite wie hier aus dem JATS-Ergebnis, sonst beginnen die Seitenzahlen bei 1.
-- Eine Notiz ohne `lpage` druckt in der Zitierzeile nur ihre erste Seite; mit einer `lpage` gleich der `fpage` druckt sie 41–41.
+- Ein `page.pageNumbering.startAt` ungleich 1 hat Vorrang vor `article.fpage`. Lassen Sie es in einem Design, das die Notizen eines Hefts teilen, ungesetzt.
+- Alle Artikel einer Hinterlegung müssen dieselbe Zeitschrift, denselben Band und dasselbe Heft nennen; ein Artikel aus einem anderen Heft löst einen Fehler aus.

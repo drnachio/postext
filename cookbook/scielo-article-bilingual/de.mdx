@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-Das portugiesische Abstract steht im Markdown, als Abstract mit `lang=pt`; es tritt an die Stelle von `translations.pt.abstract`. Das Callout in jedem Abstract zeichnet den Kasten, und der Absatzstil im Callout bestimmt die Schrift:
+Das portugiesische Abstract steht im Markdown, als Abstract mit `lang=pt`; es tritt an die Stelle von `translations.pt.abstract`. Das Callout in jedem Abstract zeichnet den Kasten und bestimmt die Schrift:
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ Die Felder von `article` stehen in [Das Artikel-Frontmatter](/de/docs/journal-ar
 
 <Excerpt region="title" />
 
-Kein Platzhalter druckt `article.translations`, deshalb trägt die H1 den portugiesischen Titel zusätzlich als Attribut, und `{attr.pt}` druckt ihn kursiv unter `{titleText}`. Alles andere im Block, von der Zeitschrift bis zu den Daten, kommt aus dem Frontmatter.
+`{translatedTitle.pt}` druckt den portugiesischen Titel aus `article.translations` kursiv unter `{titleText}`, sodass der Titel nur einmal im Frontmatter steht. Alles andere im Block, von der Zeitschrift bis zu den Daten, kommt ebenfalls aus dem Frontmatter, und die Seitenzahlen beginnen bei der `fpage` des Artikels, 214.
 
 ### 3 · Die zwei Abstracts in Kästen setzen
 
 <Excerpt region="abstracts" />
 
-Jeder Callout-Stil reicht über die Seitenbreite und druckt seine Beschriftung als Kastentitel: Resumen aus den Wörtern des Designs, mit `t()` übersetzt, und Resumo im portugiesischen Kasten. Der Absatzstil setzt die Abstracts in der Grotesk, linksbündig und ohne Einzug in der ersten Zeile.
+Jeder Callout-Stil reicht über die Seitenbreite und druckt seine Beschriftung als Kastentitel: Resumen aus den Wörtern des Designs, mit `t()` übersetzt, und Resumo im portugiesischen Kasten. Der `body` des Stils setzt die Abstracts in der Grotesk und linksbündig. Der Grundtext setzt seine ersten Absätze ohne Einzug (`indentAfterHeading: false`), und der erste Absatz eines Kastens folgt ihm, sodass jedes Abstract ohne Einzug beginnt.
 
 ### 4 · Das JATS nach SciELOs Profil schreiben
 
@@ -110,6 +106,6 @@ Rezept [Nº 240](/de/cookbook/pmc-ready-article) baut das Paket, das PMC überni
 
 ## Häufige Fehler
 
-- Ein Callout-Stil wird mit `type=` gewählt. Ein Attribut `style=` an `:::callout` wird ohne Warnung übergangen, und der Kasten nimmt den ersten Stil.
-- Das Land ist ein ISO-Code wie `BR`. Ein Land, das mit seinem Namen in einer anderen Sprache geschrieben ist, etwa Brasil, kommt ohne Code im XML an, und die SciELO-Prüfung schlägt fehl.
+- Ein Callout-Stil wird mit `type=` gewählt. Ein Attribut `style=` an `:::callout` wird nicht gelesen: Der Kasten nimmt den ersten Stil, und eine Inhaltswarnung weist darauf hin.
+- Das Land ist ein ISO-Code wie `BR` oder ein Name auf Englisch oder in der Sprache des Artikels (Brasil in einem spanischen oder portugiesischen Artikel). Ein Name in einer dritten Sprache kommt ohne Code im XML an, und die SciELO-Prüfung schlägt fehl.
 - Eine Überschrift in `:::abstract` wird im JATS zu einer `sec` des Abstracts. Schreiben Sie das Abstract als einfache Absätze.

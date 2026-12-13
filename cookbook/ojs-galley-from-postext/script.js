@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 244 · JATS and PDF galleys for an OJS issue ═════════════════
 // https://postext.dev/en/cookbook/ojs-galley-from-postext
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Spectral, Public Sans (SIL OFL 1.1) · Needs postext ≥ 1.128.0
+// Fonts: Spectral, Public Sans (SIL OFL 1.1) · Needs postext ≥ 1.134.0
 // Three research notes of one journal issue, each written once in Markdown and laid out on
 // its own page: each becomes a JATS galley and a PDF galley for Open Journal Systems, and
 // the three DOIs go to Crossref in one deposit file.
@@ -83,15 +83,14 @@ const FONTS = { Spectral: ['400', '400i', '600'], 'Public Sans': ['400', '500', 
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // #region answer: each note becomes two galleys, the JATS XML and the PDF of its pages
-// jatsDocument reads the note's front matter first: its fpage starts the page numbers, its
-// journal id, volume and issue name the galley files as OJS lists them under the article.
+// The layout numbers each note from the fpage of its front matter; jatsDocument reads the
+// same front matter, whose journal id, volume and issue name the galley files as OJS lists them.
 const jats = { tagSet: 'publishing', version: '1.4', references: 'both' };
 const galleys = [];
 for (const markdown of notes) {
   const result = await jatsDocument({ chapters: [{ id: 'note', markdown }], config, jats });
   const { fpage, volume, issue, journal } = result.article;
-  const page = { ...config.page, pageNumbering: { startAt: Number(fpage) } };
-  const doc = await buildDocumentWithFonts({ markdown }, { ...config, page }, kitFonts(FONTS));
+  const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
   const pdf = await renderToPdf(doc, { fontProvider: fontsourceProvider });
   const name = `${journal.ids['publisher-id']}-${volume}-${issue}-${fpage.padStart(3, '0')}`;
   galleys.push({ doc, result, pdf, name, checks: jatsChecks(result.xml) });
@@ -101,19 +100,14 @@ showPages(galleys.map((g) => g.doc), { title: t({ en: 'An OJS issue in galleys',
 // #endregion
 
 // #region deposit: one Crossref file for the issue's three DOIs
-// crossrefDeposit writes one article's deposit. The issue's file keeps the head, the journal
-// and the issue of the first and adds the journal_article of the others to the same issue.
+// crossrefDeposit takes the issue's articles as a list: one journal_issue, a journal_article each
 const DEPOSIT = { depositor: { name: t({ en: 'Ribera Heritage Press', es: 'Ediciones Ribera' }),
   email: 'doi@example.org' }, registrant: t({ en: 'Ribera Heritage Press',
   es: 'Ediciones Ribera' }), batchId: 'sihn-7-2', timestamp: '20260630090000' };
-const deposits = galleys.map(({ result, name }) => crossrefDeposit(result.article, { ...DEPOSIT,
+const issueDeposit = crossrefDeposit(galleys.map(({ result, name }) => ({ article: result.article,
   // The landing page each DOI resolves to: in OJS, the article's page (…/article/view/41)
   resourceUrl: `https://postext.dev/${LANG}/cookbook/${RECIPE}#${name}`,
-  references: result.references, abstract: result.abstract }));
-const articleXml = (xml) => xml.slice(xml.indexOf('<journal_article'),
-  xml.indexOf('</journal_article>') + '</journal_article>'.length);
-const issueDeposit = deposits[0].replace('</journal_article>',
-  `</journal_article>${deposits.slice(1).map(articleXml).join('')}`);
+  references: result.references, abstract: result.abstract })), DEPOSIT);
 // #endregion
 
 // #region desk: the galley files with their sizes, a link for each, and the deposit

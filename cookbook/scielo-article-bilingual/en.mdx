@@ -30,24 +30,20 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos"]
 ```
 
-The Portuguese abstract is written in the Markdown, as an abstract with `lang=pt`; it takes the place of `translations.pt.abstract`. The callout inside each abstract draws its box, and the paragraph style inside the callout sets its type:
+The Portuguese abstract is written in the Markdown, as an abstract with `lang=pt`; it takes the place of `translations.pt.abstract`. The callout inside each abstract draws its box and sets its type:
 
 ```md
-# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germinación de dos ecotipos de quinua bajo salinidad creciente {style="article"}
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 La quinua se cultiva cada vez más en suelos regados con agua salobre…
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra…
-:::
 :::
 :::
 ```
@@ -58,13 +54,13 @@ The fields of `article` are listed in [The article front matter](/en/docs/journa
 
 <Excerpt region="title" />
 
-No placeholder prints `article.translations`, so the H1 carries the Portuguese title as an attribute too, and `{attr.pt}` prints it in italics under `{titleText}`. Everything else in the block, from the journal to the dates, comes from the front matter.
+`{translatedTitle.pt}` prints the Portuguese title of `article.translations` in italics under `{titleText}`, so the title is written once, in the front matter. Everything else in the block, from the journal to the dates, comes from the front matter too, and the folios start at the article's `fpage`, 214.
 
 ### 3 · Box the two abstracts
 
 <Excerpt region="abstracts" />
 
-Each callout style spans the page and prints its label as the box's title: Resumen from the design's words, translated with `t()`, and Resumo for the Portuguese box. The paragraph style sets the abstracts in the sans-serif, flush left and with no indent on their first line.
+Each callout style spans the page and prints its label as the box's title: Resumen from the design's words, translated with `t()`, and Resumo for the Portuguese box. The style's `body` sets the abstracts in the sans-serif and flush left. The body text sets its first paragraphs flush (`indentAfterHeading: false`), and the first paragraph of a box follows it, so each abstract starts without an indent.
 
 ### 4 · Write the JATS under SciELO's profile
 
@@ -110,6 +106,6 @@ Recipe [Nº 240](/en/cookbook/pmc-ready-article) builds the package PMC takes in
 
 ## Pitfalls
 
-- A callout style is picked with `type=`. A `style=` attribute on `:::callout` is ignored without a warning, and the box takes the first style.
-- The country is an ISO code such as `BR`. A country written as a name in another language, such as Brasil, reaches the XML without its code, and the SciELO check fails.
+- A callout style is picked with `type=`. A `style=` attribute on `:::callout` is not read: the box takes the first style, and a content warning says so.
+- The country is an ISO code such as `BR`, or a name in English or in the article's language (Brasil in a Spanish or Portuguese article). A name in a third language reaches the XML without its code, and the SciELO check fails.
 - A heading inside `:::abstract` becomes a `sec` of the abstract in the JATS. Write the abstract as plain paragraphs.

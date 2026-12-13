@@ -40,13 +40,13 @@ The fields are listed in [The article front matter](/en/docs/journal-articles#th
 
 <Excerpt region="answer" />
 
-`jatsDocument` reads the note's front matter before the note is laid out, so the first page and the file names come from `result.article`. OJS lists the galleys under each article by their label; the files are named after the journal, the volume, the issue and the first page, `sihn-7-2-042.xml` and `sihn-7-2-042.pdf`.
+Each note is numbered from the `fpage` of its front matter, with nothing set in `page.pageNumbering`. `jatsDocument` reads the same front matter, so the file names come from `result.article`. OJS lists the galleys under each article by their label; the files are named after the journal, the volume, the issue and the first page, `sihn-7-2-042.xml` and `sihn-7-2-042.pdf`.
 
 ### 4 · Write one deposit for the issue
 
 <Excerpt region="deposit" />
 
-`crossrefDeposit` writes the deposit of one article: a `doi_batch` with the journal, the issue and the article. Crossref takes several `journal_article` elements under one `journal_issue`, so the issue's file keeps the first deposit and adds the articles of the other two. The batch id and the timestamp are fixed, so the same issue gives the same file. The options are in [Packages and the Crossref deposit](/en/docs/journal-articles#packages-and-the-crossref-deposit).
+`crossrefDeposit` takes the issue's articles as a list, each with its landing page, its references and its abstract, and writes one `doi_batch` whose `journal_issue` holds a `journal_article` for each. The batch id and the timestamp are fixed, so the same issue gives the same file. The options are in [Packages and the Crossref deposit](/en/docs/journal-articles#packages-and-the-crossref-deposit).
 
 ### 5 · List the files on the desk
 
@@ -76,5 +76,5 @@ resourceUrl: `https://journal.example.org/index.php/sihn/article/view/${fpage}`,
 ## Pitfalls
 
 - The DOI must resolve to a page that exists when Crossref reads the deposit. Register the DOIs after the issue is published in OJS, not before.
-- `page.pageNumbering.startAt` does not follow `article.fpage`. Read the first page from the JATS result, as here, or the folios start at 1.
-- A note without `lpage` prints its first page alone in the citation; with an `lpage` equal to the `fpage`, it prints 41–41.
+- A `page.pageNumbering.startAt` other than 1 wins over `article.fpage`. Leave it unset in a design shared by the notes of an issue.
+- Every article of one deposit must name the same journal, volume and issue; one from another issue throws.

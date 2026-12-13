@@ -35,21 +35,17 @@ article:
       keywords: ["Chenopodium quinoa", "salinidade", "germinação", "ecótipos", "tempo médio de germinação"]
 ---
 
-# Germination of two quinoa ecotypes under rising salinity {style="article" pt="Germinação de dois ecótipos de quinoa sob salinidade crescente"}
+# Germination of two quinoa ecotypes under rising salinity {style="article"}
 
 :::abstract{title="Abstract"}
 :::callout{type="abstract"}
-:::paragraphs{style="abstract"}
 Quinoa is grown more and more on soils irrigated with brackish water, but germination is the stage most sensitive to salt, and ecotypes differ in how they respond. We sowed seeds of a coastal ecotype from the Coquimbo region and of an altiplano ecotype on plates with 0 to 400 mM NaCl and counted the germinated seeds every 12 hours for ten days. The coastal ecotype kept more than 90 % germination up to 200 mM and 58 % at 400 mM; the altiplano ecotype fell to 52 % at 300 mM. The concentration that halves germination was 437 mM for the coastal ecotype and 308 mM for the altiplano one. On soils irrigated with water above 20 dS/m, the coastal ecotype is the one to sow.
-:::
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-:::paragraphs{style="abstract"}
 A quinoa é cada vez mais cultivada em solos irrigados com água salobra, mas a germinação é a fase mais sensível ao sal e os ecótipos respondem de modo diferente. Semeamos sementes de um ecótipo costeiro da região de Coquimbo e de um do altiplano em placas com 0 a 400 mM de NaCl e contamos as sementes germinadas a cada 12 horas durante dez dias. O ecótipo costeiro manteve mais de 90 % de germinação até 200 mM e 58 % a 400 mM; o do altiplano caiu para 52 % a 300 mM. A concentração que reduz a germinação à metade foi de 437 mM no ecótipo costeiro e de 308 mM no do altiplano. Para solos irrigados com água de mais de 20 dS/m, recomenda-se semear o ecótipo costeiro.
-:::
 :::
 :::
 
