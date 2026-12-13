@@ -27,7 +27,7 @@
     {"followup": "EF-60", "package": "postext", "note": "the contents heading style restates breakBefore: { enabled: false }, or it inherits the H1's parity 'odd' and lands behind a blank page 2"}
   ],
   "related": ["front-matter-roman-to-arabic", "running-heads-by-parity", "chapter-opener-bleed-band", "figures-float-where-cited"],
-  "engine": { "postext": "1.25.0", "postextPdf": "1.25.0" },
+  "engine": { "postext": "1.134.3", "postextPdf": "1.134.3" },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -56,5 +56,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-25",
-  "updated": "2026-10-10"
+  "updated": "2026-12-13"
 }

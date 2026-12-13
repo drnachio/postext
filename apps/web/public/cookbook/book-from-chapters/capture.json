@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "book-from-chapters",
-  "sourceHash": "1d6a289cbfabdc560fcf66aec11a72eac1ae616e3a793eae91717477b8aad7da",
+  "sourceHash": "74b4f1a58f538a0bacfb13ab7d86f6c6122a5855641b0a6c32cc644a226a2866",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.135.0",
+    "postextPdf": "1.135.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.175Z",
+  "capturedAt": "2026-12-13T19:03:54.302Z",
   "variants": {
     "en": {
-      "hash8": "dde3aa29",
-      "vdtHash": "04b56697473ae6ff3f48c1e0c3a4484543de7ec2",
+      "hash8": "c9cfdd5e",
+      "vdtHash": "e3bde0c95d3f25baabd3ee71431c3e80fe3f63d4",
       "timings": {
-        "importMs": 759,
-        "fontsMs": 936,
-        "buildMs": 136,
-        "totalMs": 2622,
+        "importMs": 637,
+        "fontsMs": 131,
+        "buildMs": 106,
+        "totalMs": 1485,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Rozha One"
         ],
         "pages": 11,
-        "ownLines": 229
+        "ownLines": 249
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 44754,
+          "bytes": 43604,
           "alt": "Opening page 2: Contents."
         },
         {
@@ -149,7 +149,7 @@
           "h": 1333,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 126564,
+          "bytes": 126730,
           "alt": "Page 10: Swarm season."
         },
         {
@@ -160,8 +160,8 @@
           "h": 1333,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 76286,
-          "alt": "Page 11."
+          "bytes": 95436,
+          "alt": "Page 11: From comb to jar."
         }
       ],
       "spreads": [
@@ -204,18 +204,18 @@
       },
       "pdf": {
         "file": "book-from-chapters.pdf",
-        "bytes": 113815,
+        "bytes": 115590,
         "pages": 11
       },
       "sandbox": {
         "file": "book-from-chapters.postext",
-        "bytes": 52963,
+        "bytes": 54336,
         "folio": "0459f0ab",
         "chapters": [
           {
             "pages": 2,
-            "hash": "54fa19f380e728ab",
-            "lines": "f16b2adb8024f5f9"
+            "hash": "3056eb54d32ad976",
+            "lines": "247dd366dbd5b2e0"
           },
           {
             "pages": 2,
@@ -234,8 +234,8 @@
           },
           {
             "pages": 3,
-            "hash": "c1fdad01830e7043",
-            "lines": "0e814b858c4f7ca1"
+            "hash": "ff3897e708a25e57",
+            "lines": "a678c274f07dc3ee"
           }
         ]
       },
@@ -270,6 +270,11 @@
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
           "calloutStyles[].body.textAlign",
+          "calloutStyles[].border",
+          "calloutStyles[].border.color",
+          "calloutStyles[].border.enabled",
+          "calloutStyles[].border.sides",
+          "calloutStyles[].border.width",
           "calloutStyles[].id",
           "calloutStyles[].marginBottom",
           "calloutStyles[].padding",
@@ -346,6 +351,13 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -364,6 +376,7 @@
           "toc",
           "toc.leader",
           "toc.leader.char",
+          "toc.leader.color",
           "toc.leader.gap",
           "toc.levels",
           "toc.levels[].color",
@@ -400,13 +413,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "toc"
         ],
-        "configLeaves": 357,
-        "designElements": 18,
+        "configLeaves": 564,
+        "designElements": 31,
         "directives": [
           ":::toc",
           ":::callout"
@@ -472,6 +486,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks",
           "toc",
@@ -481,7 +496,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -491,11 +506,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -515,13 +525,13 @@
       }
     },
     "es": {
-      "hash8": "6fc58bd8",
-      "vdtHash": "46b84acdcbb4084c4cb8e28b7472b37ae7285741",
+      "hash8": "c2bf869a",
+      "vdtHash": "25f041a898f3fbe8fe40f20a2fd51e115c4a1d74",
       "timings": {
-        "importMs": 914,
-        "fontsMs": 292,
-        "buildMs": 115,
-        "totalMs": 2414,
+        "importMs": 637,
+        "fontsMs": 125,
+        "buildMs": 105,
+        "totalMs": 1470,
         "builds": 1
       },
       "specimen": {
@@ -543,7 +553,7 @@
           "Rozha One"
         ],
         "pages": 11,
-        "ownLines": 229
+        "ownLines": 249
       },
       "pages": [
         {
@@ -565,7 +575,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 43834,
+          "bytes": 42802,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -664,7 +674,7 @@
           "h": 1333,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 88976,
+          "bytes": 89094,
           "alt": "Página 11: Del panal al tarro."
         }
       ],
@@ -708,12 +718,12 @@
       },
       "pdf": {
         "file": "book-from-chapters.pdf",
-        "bytes": 119832,
+        "bytes": 119911,
         "pages": 11
       },
       "sandbox": {
         "file": "book-from-chapters.postext",
-        "bytes": 52651,
+        "bytes": 54012,
         "folio": "0459f0ab",
         "chapters": [
           {
@@ -738,8 +748,8 @@
           },
           {
             "pages": 3,
-            "hash": "44fafa69220ca4b1",
-            "lines": "fd89ef56d37e1f98"
+            "hash": "6f8dc0b9d59e4c27",
+            "lines": "003261f2f365fcb8"
           }
         ]
       },
@@ -774,6 +784,11 @@
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
           "calloutStyles[].body.textAlign",
+          "calloutStyles[].border",
+          "calloutStyles[].border.color",
+          "calloutStyles[].border.enabled",
+          "calloutStyles[].border.sides",
+          "calloutStyles[].border.width",
           "calloutStyles[].id",
           "calloutStyles[].marginBottom",
           "calloutStyles[].padding",
@@ -850,6 +865,13 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -868,6 +890,7 @@
           "toc",
           "toc.leader",
           "toc.leader.char",
+          "toc.leader.color",
           "toc.leader.gap",
           "toc.levels",
           "toc.levels[].color",
@@ -904,13 +927,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "toc"
         ],
-        "configLeaves": 357,
-        "designElements": 18,
+        "configLeaves": 564,
+        "designElements": 31,
         "directives": [
           ":::toc",
           ":::callout"
@@ -976,6 +1000,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks",
           "toc",
@@ -995,11 +1020,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
