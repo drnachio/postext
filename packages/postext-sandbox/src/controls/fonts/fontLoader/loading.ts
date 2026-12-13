@@ -1,13 +1,14 @@
 // Loading a configuration's faces into the document: the uses it asks for,
 // style sheets and feature families, loadFont, preloading, the missing
 // config fonts and the font gate (#1276: split out of fontLoader.ts).
-import { type PostextConfig, type FontVariantUse, resolveBodyTextConfig, resolveHeadingsConfig, resolveUnorderedListsConfig, resolveOrderedListsConfig, resolveHeaderFooterConfig, collectFontUsage, type FontContentText, configFontFaces, primaryFontFamily, comicFontFamilies, STANDARD_FONT_VARIANTS, addFeatureFaces, baseFontFamily, featureFamilyParts, localeScript, prepareFonts } from 'postext';
+import { type PostextConfig, type FontVariantUse, resolveBodyTextConfig, resolveHeadingsConfig, resolveUnorderedListsConfig, resolveOrderedListsConfig, resolveHeaderFooterConfig, collectFontUsage, type FontContentText, configFontFaces, primaryFontFamily, comicFontFamilies, STANDARD_FONT_VARIANTS, addFeatureFaces, baseFontFamily, featureFamilyParts, isFeatureFamily, localeScript, prepareFonts } from 'postext';
 import { isGenericFontFamily } from '../systemFonts.js';
 import { getConfigFontFamilies, verticalFacesOf } from '../fontLoader.js';
 import { type FontMetadata, buildFontUrl } from './catalogue.js';
 import { getCustomFontFamily, declareFallbackFaces, loadCustomFontFamily } from './customFonts.js';
 import { REGULAR_USE, sortedUses, familyFiles, facesForUse, isSlanted, SLICED_CUT_FILES } from './faces.js';
 import { facePayloadCache } from './payloads.js';
+import { variableFacesOf } from './variableFaces.js';
 import { FONT_LOAD_TIMEOUT_MS } from './requests.js';
 import { declareFaces, weightSpan, standInsSettled, declareStandIns } from './standIns.js';
 
@@ -167,7 +168,10 @@ function loadFeatureFamily(font: string, base: string, uses: readonly FontVarian
   if (known) return known;
   const promise = (async () => {
     await loadFont(base, asked);
-    const files = await verticalFacesOf(base, asked);
+    // A variation family (#2015) is set from the variable file, at its axes.
+    const parts = featureFamilyParts(font);
+    const varied = parts.axes.length > 0 || parts.instance !== undefined ? await variableFacesOf(base, asked) : null;
+    const files = varied ?? await verticalFacesOf(base, asked);
     const added = addFeatureFaces(document.fonts, font, files.map((f) => ({
       source: typeof f.source === 'string' ? `url(${JSON.stringify(f.source)})` : f.source,
       descriptors: {
@@ -214,7 +218,8 @@ export function forgetFeatureFamilies(families: readonly string[]): void {
  */
 export function loadFont(font: string, uses: readonly FontVariantUse[] = REGULAR_USE): Promise<void> {
   const parts = featureFamilyParts(font);
-  if (parts.features.length > 0) return loadFeatureFamily(font, parts.family, uses);
+  // A feature family (#1237) or a variation family (#2015).
+  if (isFeatureFamily(font)) return loadFeatureFamily(font, parts.family, uses);
   const custom = getCustomFontFamily(font);
   if (custom) {
     // The faces it has no file of come from its fallback family (#978);

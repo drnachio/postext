@@ -1,6 +1,7 @@
 // What Fontsource's catalogue says of a family: its record, subsets and
 // weights, whether it is uncatalogued, where its files come from and the
 // style sheet URL of a cut (#1276: split out of fontLoader.ts).
+import { baseFontFamily } from 'postext';
 import { fontsourceId } from '../../../viewport/pdf/fontsourceSlices.js';
 import { isSystemFontFamily } from '../systemFonts.js';
 import { isCustomFontFamily, isRemovedCustomFontFamily } from './customFonts.js';
@@ -130,7 +131,11 @@ const uncatalogued = new Set<string>();
 
 const toFontsourceId = fontsourceId;
 
-export async function fetchFontMetadata(family: string): Promise<FontMetadata | null> {
+export async function fetchFontMetadata(name: string): Promise<FontMetadata | null> {
+  // A feature or variation family (`Lora@onum`, `Roboto Flex@wdth=75`,
+  // #1237, #2015) is its base family's files declared again: the catalogue
+  // is asked for the base family.
+  const family = baseFontFamily(name);
   // A face of the reader's machine is not in the catalogue (#753).
   if (isSystemFontFamily(family)) return null;
   if (metadataCache.has(family)) return metadataCache.get(family)!;
@@ -188,7 +193,8 @@ export async function fontFamilyWeights(family: string): Promise<number[] | null
  * not worth a request per weight and style. False for a custom family, and
  * while the lookup has not answered or has failed.
  */
-export function isUncataloguedFontFamily(family: string): boolean {
+export function isUncataloguedFontFamily(name: string): boolean {
+  const family = baseFontFamily(name);
   if (isCustomFontFamily(family)) return false;
   return isSystemFontFamily(family) || uncatalogued.has(family);
 }
@@ -216,7 +222,8 @@ export function onFontSourceResolved(cb: (family: string) => void): () => void {
  * come: the request is in flight or was never made. A system font is
  * `missing` from the start, no request made for it (#753).
  */
-export function fontFamilySource(family: string): FontFamilySource | undefined {
+export function fontFamilySource(name: string): FontFamilySource | undefined {
+  const family = baseFontFamily(name);
   if (isCustomFontFamily(family)) return 'custom';
   if (isRemovedCustomFontFamily(family)) return 'missing';
   // Known without asking (#753).
@@ -241,7 +248,7 @@ export function fontFamilySource(family: string): FontFamilySource | undefined {
  *   regular/bold pair so the font still renders.
  */
 export function buildFontUrl(family: string, meta: FontMetadata | null): string {
-  const name = encodeURIComponent(family);
+  const name = encodeURIComponent(baseFontFamily(family));
   if (!meta) {
     return `https://fonts.googleapis.com/css2?family=${name}:ital,wght@0,400;0,700;1,400;1,700&display=swap`;
   }

@@ -12,6 +12,8 @@
  * draws from and nothing else (issue #196).
  */
 
+import { baseFontFamily } from 'postext';
+
 /**
  * The major version of the `@fontsource/<id>` packages every file is taken
  * from (#757): the one the Cookbook kit pins (`cookbook/_kit/fonts.js`), so
@@ -49,7 +51,9 @@ export function fontsourceUrlAt(url: string, version: string | null | undefined)
 
 /** Fontsource's id of a family: `Source Serif 4` is `source-serif-4`. */
 export function fontsourceId(family: string): string {
-  return family.toLowerCase().replace(/\s+/g, '-');
+  // A feature or variation family (`Roboto Flex@wdth=75`, #2015) takes its
+  // base family's files.
+  return baseFontFamily(family).toLowerCase().replace(/\s+/g, '-');
 }
 
 /** The folder of a family's package on jsDelivr. */
@@ -102,7 +106,7 @@ export function parseUnicodeRange(value: string): Array<[number, number]> {
 }
 
 const FACE_RE = /@font-face\s*\{([^}]*)\}/g;
-const WOFF2_RE = /url\(\s*['"]?([^'")]+\.woff2)['"]?\s*\)\s*format\(\s*['"]?woff2['"]?\s*\)/i;
+const WOFF2_RE = /url\(\s*['"]?([^'")]+\.woff2)['"]?\s*\)\s*format\(\s*['"]?woff2(?:-variations)?['"]?\s*\)/i;
 const RANGE_RE = /unicode-range:\s*([^;]+);/i;
 
 /** The `@font-face` rules of a Fontsource stylesheet, in the order it
