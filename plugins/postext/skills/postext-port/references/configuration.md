@@ -160,7 +160,7 @@ Conversion at `page.dpi` (default 300):
 | `numerals` | `'auto'`\|`'latn'`\|`'arab'`\|`'arabext'` | `'auto'` | digits of every engine-generated decimal number (pages, lists, notes, counters, `{h1}`/`{n}`, `{totalPages}`): `auto` = `arab` ٠–٩ for `ar` (Maghreb `ar-MA/DZ/TN/LY/MR/EH` → `latn`), `arabext` ۰–۹ for `fa`/`ps`/`ur-IN`, else `latn`; named formats print as named |
 | `customFonts` | CustomFontFamily[] | — | §20 **do not write in preset.json config** |
 | `symbolFont` | string | — | §20 (postext ≥ 1.73): the family that sets the characters the text's fonts lack (∪, ℵ, ∀, Greek in a Latin face, arrows) on the canvas, in the PDF, HTML, EPUB and the formatted Word file; `'Noto Sans Math'` for most mathematics |
-| `fontVariations` | FontVariationFamily[] | — | §20b (postext ≥ 1.135): named styles of a variable font at chosen axes (`{ name, family, instance?, axes? }`); also inline `'Family@wdth=75'` / `'Family@#Instance'` |
+| `fontVariations` | FontVariationFamily[] | — | §20b (postext ≥ 1.134): named styles of a variable font at chosen axes (`{ name, family, instance?, axes? }`); also inline `'Family@wdth=75'` / `'Family@#Instance'` |
 | `htmlViewer` | HtmlViewerConfig | §21 | screen-only; `overrides` = partial config merged for HTML |
 | `canvasViewer` | `{ pageGap?, rowGap? }` | `24` / `24` | §21 Sandbox Canvas page spacing (≥ 1.43); `pageGap: 0` for art across the spine |
 | `composedViewerLeaf` | `{ width, height, margins? }` | — | host only (≥ 1.47): the Sandbox's HTML viewer lays composed pages on this print leaf, as `comics.viewerLeaf` does comic pages; **do not write in preset.json config** |
@@ -360,7 +360,7 @@ bodyText
 ├─ tabStops          TabStop[]       unset           (≥ 1.23, §4a) tab stops of every paragraph, list item and quotation; a paragraph style or a callout body that sets its own replaces them
 ├─ tabInterval       Dimension       unset           (≥ 1.23, §4a) default stops every interval past the last stop, from the start of the measure; unset = a tab past the last stop is a word space
 └─ hyphenation       { enabled=true, locale=<config.locale ?? 'en-us'>, ragged=false, zone=3em, compounds=true, exceptions=none, exceptionsByLanguage=none, capitalized=true }
-                      locale: any BCP 47 tag; patterns for 'en-us'|'en-gb'|'es'|'fr'|'de'|'it'|'pt'|'ca'|'nl'|'el'|'grc', 12 Cyrillic (§19d2), 20 Latin (§19d1), 11 Indic (§19d3, ≥ 1.134); th lo km my break by word list, no hyphenation (§19d4, ≥ 1.135)
+                      locale: any BCP 47 tag; patterns for 'en-us'|'en-gb'|'es'|'fr'|'de'|'it'|'pt'|'ca'|'nl'|'el'|'grc', 12 Cyrillic (§19d2), 20 Latin (§19d1), 11 Indic (§19d3, ≥ 1.134); th lo km my break by word list, no hyphenation (§19d4, ≥ 1.134)
                       (region ignored but en-GB; other languages → en-us + hyphenationFallback content warning, ≥ 1.127; console before)
                       ragged: also hyphenate ragged text, only where the word does not fit and sending it down would leave a gap wider than zone (em = text size); line by line ≤ 2 hyphenated lines in a row, with optimalRagged two in a row are only discouraged
                       compounds: false = the dictionary leaves a word with a hyphen between two letters whole; it breaks only after that hyphen (TeX; after- | dinner, never af- | ter-dinner)
@@ -1870,7 +1870,7 @@ How every ```` ```mermaid ```` fence and `kind: 'diagram'` resource is drawn (di
 ```
 diagrams
 ├─ enabled = true             mermaid fences are diagrams (false: code listings; configVersion < 24 with a fence pins false)
-├─ inputs = ['mermaid','dot','d2','plantuml']   ≥ 1.138 fence languages drawn (dot|graphviz, d2, plantuml|puml); others print as code; configVersion < 25 with such a fence pins ['mermaid']
+├─ inputs = ['mermaid','dot','d2','plantuml']   ≥ 1.133 fence languages drawn (dot|graphviz, d2, plantuml|puml); others print as code; configVersion < 25 with such a fence pins ['mermaid']
 ├─ theme = 'book'             'book'|'classic'|'ink'|'blueprint'|'sketch'|'mermaid-default|neutral|dark|forest|base'|a diagramThemes id
 ├─ resourceType = 'figure'    type a captioned fence is numbered in
 ├─ fit = 'column'             'column' (scale down to the column, and to the page height with its caption: ≥ 1.120.1) | 'natural'
@@ -1942,7 +1942,7 @@ indentAfterDisplay = true, keepWithLeadIn = false, snapToGrid = true, snapTopToG
   lines left behind would be fewer than `bodyText.widowMinLines` (one line when `avoidWidows` is off).
   Default: the formula alone moves on.
 - Versions of a book (postext ≥ 1.122): `conditions` `{ axes: { audience: { values: ['student','teacher'], default?, labels?, color? } }, variants: { name: { axis: value } }, active: 'name' | { axis: value }, output? }` and `variables` `{ name: 'text' | { $by: 'axis', value: 'text', $default?: 'text' } }`. The Markdown marks content (document-format.md §12a); `{var.name}` fills config texts. Config problems come back as `unknownConfigValue` (`conditions.*`, `variables.*`).
-- Glossaries (postext ≥ 1.123): `glossary` `{ firstUse: { scope: 'book'|'chapter'|'none', form: 'long-short'|'short-long'|'long'|'short', italic }, link: 'first'|'all'|'none', onlyUsed, separator, pagesSeparator, paragraphStyle, boldHeadword, lists: { name: { sort: 'alphabetical'|'definition', pages } }, checks: { unmarkedUse } }` (`unmarkedUse`, postext ≥ 1.137: warn about entry words written out in plain text). Form only: the entries are Markdown `:::terms` (document-format.md §12b).
+- Glossaries (postext ≥ 1.123): `glossary` `{ firstUse: { scope: 'book'|'chapter'|'none', form: 'long-short'|'short-long'|'long'|'short', italic }, link: 'first'|'all'|'none', onlyUsed, separator, pagesSeparator, paragraphStyle, boldHeadword, lists: { name: { sort: 'alphabetical'|'definition', pages } }, checks: { unmarkedUse } }` (`unmarkedUse`, postext ≥ 1.132: warn about entry words written out in plain text). Form only: the entries are Markdown `:::terms` (document-format.md §12b).
 - Accessible maths (postext ≥ 1.121): `macros` `{ R: '\\mathbb{R}', norm: '\\left\\lVert #1\\right\\rVert' }` = the
   source's `\newcommand`s (port a LaTeX preamble's macros here instead of expanding them by hand in every
   formula; `#1`…`#9` arguments, braced or one token). `output { html, epub } = 'mathml+svg'` writes the
@@ -2396,7 +2396,7 @@ name) and set `locale`. Patterns (hyph-utf8, Santhosh Thottingal, MIT): `hi` `mr
 divisions never fall inside a syllable (`cutsBetweenGraphemes`). Built-in strings in hi bn pa gu ta te kn ml
 (चित्र/तालिका…); mr, as, or use English ones. The Sandbox picker groups them under *Indic scripts*.
 
-## 19d4. Thai, Lao, Khmer and Myanmar (postext ≥ 1.135)
+## 19d4. Thai, Lao, Khmer and Myanmar (postext ≥ 1.134)
 
 No space between words: a run breaks between the words of ICU's word lists (Unicode licence; Lao and Myanmar lists
 BSD-style), never before a mark, after a pre-base vowel (เ ແ), a Khmer coeng or a Myanmar virama, nor before ๆ ໆ ៗ.
@@ -3201,7 +3201,7 @@ Sandbox: the **Figures** field next to each style's typeface in the Design panel
   config says; when those are already old-style (some book faces), `'oldstyle'` changes nothing and the tables
   need `'lining-tabular'` to get lining figures. Nothing reports a missing feature, so check the files.
 
-### 20b. Variable fonts — `fontVariations` (≥ 1.135, #2015)
+### 20b. Variable fonts — `fontVariations` (≥ 1.134, #2015)
 
 ```
 fontVariations?: FontVariationFamily[]   book-wide list of named styles of a variable font
@@ -3224,7 +3224,7 @@ fontVariations?: FontVariationFamily[]   book-wide list of named styles of a var
   condensed or graded → one entry per distinct look; ship the variable file (`@fontsource-variable/<id>` has it),
   not the static cuts, which have no axes. Leave `wght`/`opsz` out unless the source pins them.
 
-### 20c. Colour fonts and emoji (≥ 1.135, #2015)
+### 20c. Colour fonts and emoji (≥ 1.134, #2015)
 
 - COLRv0, COLRv1 and SVG-in-OpenType glyphs print in the PDF as vectors (clips, fills, linear/radial/sweep
   gradients) over the same text in render mode 3, so it copies and is tagged; the font is embedded without its colour
@@ -3247,21 +3247,21 @@ attachments only in parts 3 and 4f (Markdown as `Source`, config JSON, table res
 Choosing a level: ask which repository or deposit rule applies. Thesis offices and repositories mostly take
 2b or 2u, some 3; accessibility law adds `pdfua-1` (pair it with 2a or 2u). An archive copy of a print job is
 `print.standard: 'pdfx4'` plus `'pdfa-2b'`. PDF/A-4 is PDF 2.0, so not with PDF/UA-1 or PDF/X. PDF/A drops
-form scripts (fields stay fillable). PDF/A-1 (`pdfa-1b`/`pdfa-1a`, ≥ 1.138, #1994) only when the deposit rule
+form scripts (fields stay fillable). PDF/A-1 (`pdfa-1b`/`pdfa-1a`, ≥ 1.132, #1994) only when the deposit rule
 names part 1: PDF 1.4, no attachments, no transparency (translucent colours, PNG alpha and SVG opacity set over
 the paper with a `pdfaTransparency` warning; `onConflict: 'error'` refuses instead), so prefer 2b/2u otherwise
 and check pages where translucent paint lies over a picture. Placed PDFs (a figure whose file is a PDF, an SVG's
-`svg.pdfFileId` master; ≥ 1.138, #1997) are checked against the PDF/A part: DeviceRGB under a CMYK intent gets a
+`svg.pdfFileId` master; ≥ 1.133, #1997) are checked against the PDF/A part: DeviceRGB under a CMYK intent gets a
 `DefaultRGB` (sRGB), LZW/transfer functions/OPI are fixed, part 1 transparency is flattened; fonts not embedded,
 DeviceCMYK under sRGB, part 1 JPEG 2000 or encryption cannot be fixed, so a master gives way to its SVG and a PDF
 figure is rasterised at 600 ppi by `RenderToPdfOptions.rasterizePdf` (the Sandbox has one, pdf.js; the CLI and bare
 postext-pdf have none, and the page then goes in as it is: give such figures an SVG or embed their fonts at source).
-`pdfaPlacedPdf` lists each picture by resource id; `onConflict: 'error'` stops naming it. `'pdfua-2'` (≥ 1.138, #1995) is PDF/UA-2, PDF 2.0:
+`pdfaPlacedPdf` lists each picture by resource id; `onConflict: 'error'` stops naming it. `'pdfua-2'` (≥ 1.133, #1995) is PDF/UA-2, PDF 2.0:
 alone or with `pdfa-4`/`pdfa-4f` (with parts 1-3 or PDF/X the file is tagged UA-1; with `pdfua-1` UA-2 wins). The tree
 gets PDF 2.0 namespaces (PDF 1.7 ones for BlockQuote/Code/TOC/TOCI/Reference/BibEntry), a `Title` for the first heading
 matching the front-matter title, footnotes as `FENote` + NoteType with `/Ref` to their markers, structure destinations
 (`/SD`) on links and bookmarks, and each Formula's MathML beside its `/Alt` as `pdfGeneration.formulaMathML` says
-(≥ 1.138, #1976): `'auto'` (default) an associated file (`application/mathml+xml`, `Supplement`), none with `pdfa-4`
+(≥ 1.133, #1976): `'auto'` (default) an associated file (`application/mathml+xml`, `Supplement`), none with `pdfa-4`
 (which takes no non-PDF/A embedded file; `pdfa-4f` carries it and lists the files in `EmbeddedFiles`); `'associated'`
 the same, but structure elements with `pdfa-4`; `'structure'` MathML-namespace structure elements under the Formula
 (`math`/`mrow`/`mfrac`/`mi`…, token text as `/ActualText`, attributes as `/O /NSO`, the content stays on the Formula),

@@ -15,7 +15,7 @@ The preamble and the first fourteen articles of the Universal Declaration of Hum
 
 ### 1 · Name the language
 
-The code is [the short answer](#the-short-answer) above. Since postext 1.135 a run of Thai, Lao, Khmer or Myanmar breaks between the words of ICU's word lists, the dictionaries Chrome's own segmenter reads. `buildDocumentWithFonts` loads the Thai list, about 100 KB, the first time a text needs it; outside it, call `loadContentWordLists({ markdown })` before `buildDocument`. `locale: 'th'` turns hyphenation off, since Thai divides no word, and names figures and tables in Thai (*ภาพที่*, *ตารางที่*). See [Hyphenation and language](/en/docs/configuration-language).
+The code is [the short answer](#the-short-answer) above. Since postext 1.134 a run of Thai, Lao, Khmer or Myanmar breaks between the words of ICU's word lists, the dictionaries Chrome's own segmenter reads. `buildDocumentWithFonts` loads the Thai list, about 100 KB, the first time a text needs it; outside it, call `loadContentWordLists({ markdown })` before `buildDocument`. `locale: 'th'` turns hyphenation off, since Thai divides no word, and names figures and tables in Thai (*ภาพที่*, *ตารางที่*). See [Hyphenation and language](/en/docs/configuration-language).
 
 ### 2 · Load the Thai file of each face
 

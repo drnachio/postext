@@ -47,7 +47,7 @@ export function pinLegacyDiagramFences<T extends Partial<PostextConfig>>(config:
 }
 
 /**
- * A configuration written for postext 1.137 or earlier whose text may hold
+ * A configuration written for postext 1.133 or earlier whose text may hold
  * a ```` ```dot ````, ```` ```graphviz ````, ```` ```d2 ````,
  * ```` ```plantuml ```` or ```` ```puml ```` fence, pinned to reading them
  * as code (#1969): `diagrams.inputs: ['mermaid']`, so those fences still

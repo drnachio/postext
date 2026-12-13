@@ -313,7 +313,7 @@ Sandbox ведёт общую историю действий для текст�
 - **Удалить** убирает статью из её блока; её употребления остаются в тексте и попадают в предупреждения.
 - **Импорт** читает файл CSV, первая строка которого называет столбцы (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… или *definition*, *abbreviation*, *expansion*), или файл LaTeX пакета `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`; LaTeX превращается во встроенный Markdown). Прежде чем что-либо изменится, предпросмотр показывает судьбу каждой статьи: добавляется, пропускается или, если выбрать **Заменить**, встаёт на место статьи книги с тем же id.
 
-Каждое изменение — один шаг истории отмены. Агенты делают то же через `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/ru/docs/webmcp)). Начиная с postext 1.137.
+Каждое изменение — один шаг истории отмены. Агенты делают то же через `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/ru/docs/webmcp)). Начиная с postext 1.132.
 
 #### Панель «Шрифты»
 

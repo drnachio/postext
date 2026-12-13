@@ -60,7 +60,7 @@ Un diagrama d'un altre tipus de Mermaid (Sankey, blocs, paquets i la resta) no e
 
 ### Plans, arbres i recorreguts
 
-Des de postext 1.138 es dibuixen cinc tipus més de Mermaid:
+Des de postext 1.133 es dibuixen cinc tipus més de Mermaid:
 
 - Un **diagrama de Gantt** ocupa l'amplada de la seva columna: els noms de les tasques a l'esquerra i un eix de dates a dalt. Les etiquetes de l'eix s'escriuen en la llengua del llibre (`5 ene` en castellà, `Jan 5` en anglès), amb el pas que hi càpiga, tret que `axisFormat` les fixi (`%d/%m`). Els dies que deixa fora `excludes` s'ombregen, i una tasca mesurada en dies s'hi estén per sobre. Les tasques `done` surten pàl·lides, les `active` amb contorn i les `crit` amb el color `critical` del tema; una fita és un rombe.
 - Una **cronologia** reparteix els seus períodes a l'amplada de la columna, cadascun amb els seus esdeveniments a sota. Quan no hi caben d'amplada, es posa en vertical, al llarg d'una sola línia.
@@ -84,7 +84,7 @@ gantt
 
 ## Altres llenguatges de diagrama
 
-Des de postext 1.138 es llegeixen tres llenguatges més, que es dibuixen amb el mateix motor, les mateixes fonts i els mateixos temes que Mermaid. El llenguatge del bloc tria el lector:
+Des de postext 1.133 es llegeixen tres llenguatges més, que es dibuixen amb el mateix motor, les mateixes fonts i els mateixos temes que Mermaid. El llenguatge del bloc tria el lector:
 
 <table>
   <thead>
@@ -283,7 +283,7 @@ Cada indicació és l'id d'un node i quant es mou, a la dreta i avall, en em de 
 
 ## Desactivar-ho
 
-`diagrams.enabled: false` imprimeix tots els blocs de diagrama com a codi. Un llibre desat abans d'aquesta funció (regles de configuració 23 o anteriors) el text del qual conté un bloc `mermaid` s'obre amb `enabled: false`, de manera que es compon igual que abans; activa-ho per dibuixar-ne els diagrames. Igualment, un llibre desat abans de postext 1.138 (regles 24 o anteriors) el text del qual conté un bloc `dot`, `graphviz`, `d2`, `plantuml` o `puml` s'obre amb `diagrams.inputs: ['mermaid']`, de manera que aquests blocs continuen sent codi fins que hi afegeixes el seu llenguatge.
+`diagrams.enabled: false` imprimeix tots els blocs de diagrama com a codi. Un llibre desat abans d'aquesta funció (regles de configuració 23 o anteriors) el text del qual conté un bloc `mermaid` s'obre amb `enabled: false`, de manera que es compon igual que abans; activa-ho per dibuixar-ne els diagrames. Igualment, un llibre desat abans de postext 1.133 (regles 24 o anteriors) el text del qual conté un bloc `dot`, `graphviz`, `d2`, `plantuml` o `puml` s'obre amb `diagrams.inputs: ['mermaid']`, de manera que aquests blocs continuen sent codi fins que hi afegeixes el seu llenguatge.
 
 ## Avisos
 

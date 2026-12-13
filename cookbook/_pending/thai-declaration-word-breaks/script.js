@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 251 · A Thai text broken between words ════════════════════
 // https://postext.dev/en/cookbook/thai-declaration-word-breaks
 // Code: MIT · Text: United Nations, Universal Declaration of Human Rights, 1948 (PD)
-// Fonts: Noto Serif/Sans Thai, Serif Lao, Serif Khmer, Sans Myanmar (OFL) · Needs postext ≥ 1.135.0
+// Fonts: Noto Serif/Sans Thai, Serif Lao, Serif Khmer, Sans Myanmar (OFL) · Needs postext ≥ 1.134.0
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -44,7 +44,7 @@ const page = {
 // #endregion
 
 // #region answer: locale 'th', a face that covers Thai, and the text ragged right
-// Since postext 1.135 a run of Thai, Lao, Khmer or Myanmar breaks between the words of
+// Since postext 1.134 a run of Thai, Lao, Khmer or Myanmar breaks between the words of
 // ICU's word lists, the dictionaries Chrome's own segmenter reads: never inside a word,
 // never before a vowel sign or a tone mark, nor after เ แ โ ใ ไ, written before their
 // consonant. buildDocumentWithFonts loads the Thai list (100 KB) the first time a text

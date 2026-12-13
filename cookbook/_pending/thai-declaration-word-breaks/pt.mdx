@@ -15,7 +15,7 @@ O preâmbulo e os catorze primeiros artigos da Declaração Universal dos Direit
 
 ### 1 · Nomeie o idioma
 
-O código é [a resposta curta](#a-resposta-curta) acima. Desde o postext 1.135 um trecho em tailandês, laosiano, khmer ou birmanês quebra entre as palavras das listas do ICU, os dicionários que o próprio segmentador do Chrome lê. `buildDocumentWithFonts` carrega a lista tailandesa, de uns 100 KB, na primeira vez que um texto precisa dela; fora dessa função, chame `loadContentWordLists({ markdown })` antes de `buildDocument`. `locale: 'th'` desliga a hifenização, porque o tailandês não divide palavras, e dá nomes em tailandês às figuras e às tabelas (*ภาพที่*, *ตารางที่*). Veja [Hifenização e idioma](/pt/docs/configuration-language).
+O código é [a resposta curta](#a-resposta-curta) acima. Desde o postext 1.134 um trecho em tailandês, laosiano, khmer ou birmanês quebra entre as palavras das listas do ICU, os dicionários que o próprio segmentador do Chrome lê. `buildDocumentWithFonts` carrega a lista tailandesa, de uns 100 KB, na primeira vez que um texto precisa dela; fora dessa função, chame `loadContentWordLists({ markdown })` antes de `buildDocument`. `locale: 'th'` desliga a hifenização, porque o tailandês não divide palavras, e dá nomes em tailandês às figuras e às tabelas (*ภาพที่*, *ตารางที่*). Veja [Hifenização e idioma](/pt/docs/configuration-language).
 
 ### 2 · Carregue o arquivo thai de cada fonte
 

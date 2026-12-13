@@ -42,8 +42,8 @@
     "symbol-font-for-logic"
   ],
   "engine": {
-    "postext": "1.135.0",
-    "postextPdf": "1.135.0"
+    "postext": "1.134.0",
+    "postextPdf": "1.134.0"
   },
   "kit": [
     "core",

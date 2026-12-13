@@ -15,7 +15,7 @@ El preámbulo y los catorce primeros artículos de la Declaración Universal de 
 
 ### 1 · Nombra el idioma
 
-El código es [la respuesta corta](#la-respuesta-corta) de arriba. Desde postext 1.135 un tramo en tailandés, lao, jemer o birmano se corta entre las palabras de las listas de ICU, los diccionarios que lee el propio segmentador de Chrome. `buildDocumentWithFonts` carga la lista tailandesa, unos 100 KB, la primera vez que un texto la necesita; fuera de él, llama a `loadContentWordLists({ markdown })` antes de `buildDocument`. `locale: 'th'` desactiva la separación silábica, porque el tailandés no divide palabras, y nombra en tailandés las figuras y las tablas (*ภาพที่*, *ตารางที่*). Consulta [Separación silábica e idioma](/es/docs/configuration-language).
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Desde postext 1.134 un tramo en tailandés, lao, jemer o birmano se corta entre las palabras de las listas de ICU, los diccionarios que lee el propio segmentador de Chrome. `buildDocumentWithFonts` carga la lista tailandesa, unos 100 KB, la primera vez que un texto la necesita; fuera de él, llama a `loadContentWordLists({ markdown })` antes de `buildDocument`. `locale: 'th'` desactiva la separación silábica, porque el tailandés no divide palabras, y nombra en tailandés las figuras y las tablas (*ภาพที่*, *ตารางที่*). Consulta [Separación silábica e idioma](/es/docs/configuration-language).
 
 ### 2 · Carga el archivo tailandés de cada fuente
 

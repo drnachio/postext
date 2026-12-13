@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 249 · One variable font, five styles from its axes ═════════
 // https://postext.dev/en/cookbook/variable-font-axes
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Roboto Flex (SIL OFL 1.1) · Needs postext ≥ 1.135.0
+// Fonts: Roboto Flex (SIL OFL 1.1) · Needs postext ≥ 1.134.0
 // A magazine feature set in one file: Roboto Flex, a variable font with axes for weight,
 // width, optical size, slant and grade. fontVariations names a style at chosen axes; the
 // layout measures it at those axes and the PDF embeds a static instance of each.

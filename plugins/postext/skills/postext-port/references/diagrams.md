@@ -3,7 +3,7 @@
 Postext draws flowcharts, sequence, state, class and entity–relationship
 diagrams, pie, XY and quadrant charts, Gantt charts, timelines, mind maps,
 Git graphs and user journeys from **Mermaid** source in the Markdown, and
-graphs from **Graphviz DOT**, **D2** and **PlantUML** (≥ 1.138, §1b). The drawing is Postext's own (no browser, no Mermaid runtime),
+graphs from **Graphviz DOT**, **D2** and **PlantUML** (≥ 1.133, §1b). The drawing is Postext's own (no browser, no Mermaid runtime),
 vector in every output, set in the book's fonts and styled by `diagrams`
 (configuration.md §18c), never by the Markdown.
 
@@ -26,17 +26,17 @@ illustrations (perspective, artwork, maps, photos with labels).
 | `pie` | slices with their share, percent in the book's language |
 | `xychart-beta` | bar and line series |
 | `quadrantChart` | quadrants, points, axis labels |
-| `gantt` (≥ 1.138) | sections, tasks with ids/`after`/durations/dates, `done` `active` `crit` `milestone`, `dateFormat`, `axisFormat` (strftime), `tickInterval`, `excludes weekends`/weekdays/dates, `weekend friday`; axis labels in the book's language; column width |
-| `timeline` (≥ 1.138) | `section`s, `period : event : event`, continuation lines `: event`; across, or down the page when narrow |
-| `mindmap` (≥ 1.138) | indent tree, shapes `[ ]` `( )` `(( ))` `)) ((` `) (` `{{ }}`, `:::class`; two-sided tree; `::icon()` warns `styleIgnored` |
-| `gitGraph` (≥ 1.138) | `commit` (id, tag, type), `branch` (order), `checkout`/`switch`, `merge`, `cherry-pick`; `LR`, `TB:`, `BT:` |
-| `journey` (≥ 1.138) | `section`s, `task: score: actor, actor` (1–5), actor key |
+| `gantt` (≥ 1.133) | sections, tasks with ids/`after`/durations/dates, `done` `active` `crit` `milestone`, `dateFormat`, `axisFormat` (strftime), `tickInterval`, `excludes weekends`/weekdays/dates, `weekend friday`; axis labels in the book's language; column width |
+| `timeline` (≥ 1.133) | `section`s, `period : event : event`, continuation lines `: event`; across, or down the page when narrow |
+| `mindmap` (≥ 1.133) | indent tree, shapes `[ ]` `( )` `(( ))` `)) ((` `) (` `{{ }}`, `:::class`; two-sided tree; `::icon()` warns `styleIgnored` |
+| `gitGraph` (≥ 1.133) | `commit` (id, tag, type), `branch` (order), `checkout`/`switch`, `merge`, `cherry-pick`; `LR`, `TB:`, `BT:` |
+| `journey` (≥ 1.133) | `section`s, `task: score: actor, actor` (1–5), actor key |
 
 Any other Mermaid type (`sankey-beta`, `block-beta`, `packet-beta` …)
 prints as an empty box with a `diagram` warning (`typeUnsupported`): keep
 those as pictures, or as code with `{listing}`.
 
-## 1b. Graphviz DOT, D2 and PlantUML (postext ≥ 1.138)
+## 1b. Graphviz DOT, D2 and PlantUML (postext ≥ 1.133)
 
 The fence language picks the reader; each draws with the same engine,
 fonts and themes as Mermaid.

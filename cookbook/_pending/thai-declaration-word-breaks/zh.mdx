@@ -15,7 +15,7 @@ aliases: ["泰语", "ภาษาไทย", "老挝语", "高棉语", "缅甸�
 
 ### 1 · 指定语言
 
-代码就是上面的[简短回答](#简短回答)。自 postext 1.135 起，泰语、老挝语、高棉语和缅甸语的文字按 ICU 词表在词与词之间断行，Chrome 自带的分词器读的也是这些词典。`buildDocumentWithFonts` 在文本第一次需要时加载泰语词表，约 100 KB；不用这个函数时，在 `buildDocument` 之前调用 `loadContentWordLists({ markdown })`。`locale: 'th'` 关闭断词，因为泰文不拆分任何词，同时用泰文为图和表命名（*ภาพที่*、*ตารางที่*）。参见[断词与语言](/zh/docs/configuration-language)。
+代码就是上面的[简短回答](#简短回答)。自 postext 1.134 起，泰语、老挝语、高棉语和缅甸语的文字按 ICU 词表在词与词之间断行，Chrome 自带的分词器读的也是这些词典。`buildDocumentWithFonts` 在文本第一次需要时加载泰语词表，约 100 KB；不用这个函数时，在 `buildDocument` 之前调用 `loadContentWordLists({ markdown })`。`locale: 'th'` 关闭断词，因为泰文不拆分任何词，同时用泰文为图和表命名（*ภาพที่*、*ตารางที่*）。参见[断词与语言](/zh/docs/configuration-language)。
 
 ### 2 · 加载每款字体的 thai 文件
 

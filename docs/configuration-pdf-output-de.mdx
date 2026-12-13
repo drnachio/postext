@@ -504,7 +504,7 @@ Kombinationen, die keine Datei erfüllen kann, lösen die Konfigurationswarnung 
 
 **Konflikte im Dokument.** PDF/A verbietet JavaScript, daher verlieren Formularfelder ihre Format- und Berechnungsskripte: Sie bleiben ausfüllbar, doch ihre Werte werden nicht mehr formatiert oder summiert. Der Writer meldet das als Warnung `pdfaFormScript`. Mit `archive.onConflict: 'error'` bricht der Export stattdessen ab und benennt jedes Problem.
 
-**PDF/A-1.** Seit postext 1.138 schreiben `pdfa-1b` und `pdfa-1a` Teil 1, für ältere Nationalbibliotheken, Gerichte und Behörden, deren Abgaberegeln ihn noch nennen. Teil 1 beruht auf PDF 1.4, und der Writer hält sich an das, was diese Version kennt:
+**PDF/A-1.** Seit postext 1.132 schreiben `pdfa-1b` und `pdfa-1a` Teil 1, für ältere Nationalbibliotheken, Gerichte und Behörden, deren Abgaberegeln ihn noch nennen. Teil 1 beruht auf PDF 1.4, und der Writer hält sich an das, was diese Version kennt:
 - Die Datei beginnt mit `%PDF-1.4` und hat eine klassische Querverweistabelle ohne Objektstreams. Eine Datei, die zugleich PDF/X-4 ist, behält den Header 1.6, den PDF/X-4 verlangt.
 - Es gibt keine Transparenz. Eine durchscheinende Farbe (Text, Linien, Kästen, Hervorhebungen, Flächen und Konturen einer SVG-Abbildung) wird so gesetzt, wie sie auf dem Papier der Seite erscheint. Ein Bild mit Alphakanal (ein PNG, ein gerastertes SVG) wird auf die Seitenfarbe des Buchs oder auf Weiß verrechnet. Füllmethoden, weiche Masken und Transparenzgruppen werden entfernt, auch die platzierter PDF-Seiten. Der Writer meldet die Änderungen als Warnung `pdfaTransparency`. Farbe, die über anderer liegt, etwa ein durchscheinendes Band über einem Bild, verdeckt, was durchschien; prüfen Sie diese Seiten.
 - Es gibt keine Anhänge: `archive.attach` löst den Konflikt `attachNotAllowed` aus, und nichts wird angehängt.
@@ -514,7 +514,7 @@ Kombinationen, die keine Datei erfüllen kann, lösen die Konfigurationswarnung 
 
 Mit `archive.onConflict: 'error'` wird nichts reduziert. Der Export bricht stattdessen ab und benennt, was die Datei enthält: durchscheinende Farbe, ein Bild mit weicher Maske, eine Füllmethode.
 
-**Platzierte PDFs.** Seit postext 1.138 wird ein PDF, das als Abbildung (eine Ressource, deren Datei ein PDF ist) oder als Druckvorlage eines SVG (`svg.pdfFileId`) platziert ist, gegen das PDF/A-Ziel geprüft, bevor seine erste Seite in die Datei kommt. Die Seite kommt als Formular-XObject mit allem, was ihre Ressourcen erreichen, und der Writer sucht dort nach:
+**Platzierte PDFs.** Seit postext 1.133 wird ein PDF, das als Abbildung (eine Ressource, deren Datei ein PDF ist) oder als Druckvorlage eines SVG (`svg.pdfFileId`) platziert ist, gegen das PDF/A-Ziel geprüft, bevor seine erste Seite in die Datei kommt. Die Seite kommt als Formular-XObject mit allem, was ihre Ressourcen erreichen, und der Writer sucht dort nach:
 - Schriften ohne ihr Schriftprogramm;
 - DeviceRGB unter einer CMYK-Ausgabebedingung oder DeviceCMYK unter der sRGB-Bedingung;
 - in Teil 1 Transparenz, optionalen Inhalten und JPEG-2000-Bildern;
@@ -523,7 +523,7 @@ Mit `archive.onConflict: 'error'` wird nichts reduziert. Der Export bricht statt
 
 Was sich an Ort und Stelle korrigieren lässt, wird korrigiert. DeviceRGB erhält einen Farbraum `DefaultRGB` (sRGB) und wird so unter der CMYK-Bedingung als sRGB gelesen. LZW-Datenströme werden mit Flate neu geschrieben, die Gerätesteuerungen entfernt, und die Transparenz in Teil 1 wird mit dem Rest der Seite reduziert. Ein Bild, das sich nicht korrigieren lässt (Schriften nicht eingebettet, eine Farbe ohne benennbares Profil, eine verschlüsselte Datei), wird anders gezeichnet. Eine Druckvorlage weicht ihrem SVG. Eine PDF-Abbildung wird mit 600 ppi gerastert, der Auflösung des SVG-Raster-Ersatzes, und zwar durch `RenderToPdfOptions.rasterizePdf`, das die Sandbox mit pdf.js beantwortet. postext-pdf hat keinen eigenen PDF-Rasterer, und die CLI liefert noch keinen: Ohne ihn wird die Vorschau der Abbildung verwendet, oder die Seite kommt unverändert in die Datei, und die Warnung sagt, dass die Datei nicht konform ist. Anmerkungen, Aktionen und JavaScript der platzierten Seite bleiben draußen, wie immer. Die Warnung `pdfaPlacedPdf` nennt jedes Bild mit seiner Ressourcen-ID, mit dem, was es enthielt, und dem, was getan wurde (im Prüfungen-Panel der Sandbox **Platzierte PDF-Seiten angepasst**). Mit `archive.onConflict: 'error'` hält der Export beim ersten solchen Bild an und nennt es.
 
-**PDF/UA-2.** Seit postext 1.138 schreibt `pdfua-2` die Form von PDF/UA für PDF 2.0 (ISO 14289-2), allein oder neben `pdfa-4` oder `pdfa-4f`:
+**PDF/UA-2.** Seit postext 1.132 schreibt `pdfua-2` die Form von PDF/UA für PDF 2.0 (ISO 14289-2), allein oder neben `pdfa-4` oder `pdfa-4f`:
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"] }
@@ -540,7 +540,7 @@ Die Datei beginnt mit `%PDF-2.0`, und ihr XMP nennt `pdfuaid:part 2`. Ihr Strukt
 
 Eine als `pdfua-1` angeforderte Datei wird wie bisher geschrieben.
 
-**MathML der Formeln.** Seit postext 1.138 legt `pdfGeneration.formulaMathML` fest, wo eine PDF/UA-2-Datei das MathML jeder Formel ablegt, das Screenreader Term für Term durchgehen können. Das `/Alt` bleibt in jedem Modus:
+**MathML der Formeln.** Seit postext 1.133 legt `pdfGeneration.formulaMathML` fest, wo eine PDF/UA-2-Datei das MathML jeder Formel ablegt, das Screenreader Term für Term durchgehen können. Das `/Alt` bleibt in jedem Modus:
 
 ```json
 "pdfGeneration": { "conformance": ["pdfa-4", "pdfua-2"], "formulaMathML": "structure" }
@@ -584,7 +584,7 @@ Der Schlüssel `article` eines Zeitschriftenartikels ergänzt diese Angaben (sie
 
 Die Sprache kommt aus `locale`.
 
-**Validierung.** veraPDF ist der Referenzvalidator. `postext pdf --validate` lässt ein lokales `verapdf` gegen jedes Ziel laufen und meldet jede verletzte Regel (siehe [Kommandozeile](/de/docs/command-line#pdf)). Die Tests von Postext prüfen jedes Ziel damit, in allen hier genannten Kombinationen. In der Sandbox zeigt der **Konformitätsbericht** des PDF-Tabs, was eine exportierte Datei erklärt und enthält, mit diesem Befehl für das Buch und einem Link zur [Online-Demo von veraPDF](https://demo.verapdf.org/) (siehe [Sandbox: die Vorschauen](/de/docs/sandbox-previews)). Seit postext 1.138.
+**Validierung.** veraPDF ist der Referenzvalidator. `postext pdf --validate` lässt ein lokales `verapdf` gegen jedes Ziel laufen und meldet jede verletzte Regel (siehe [Kommandozeile](/de/docs/command-line#pdf)). Die Tests von Postext prüfen jedes Ziel damit, in allen hier genannten Kombinationen. In der Sandbox zeigt der **Konformitätsbericht** des PDF-Tabs, was eine exportierte Datei erklärt und enthält, mit diesem Befehl für das Buch und einem Link zur [Online-Demo von veraPDF](https://demo.verapdf.org/) (siehe [Sandbox: die Vorschauen](/de/docs/sandbox-previews)). Seit postext 1.132.
 
 ### Sonderfarben
 

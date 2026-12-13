@@ -1162,17 +1162,17 @@ A file that meets :gls{pdfua} is tagged. :Gls{kerning}, :glspl{kerning}, :gls{pd
 - Config `glossary`: `firstUse { scope: book|chapter|none, form: long-short|short-long|long|short, italic }`,
   `link: first|all|none`, `onlyUsed` (default true), `separator`, `pagesSeparator`, `paragraphStyle`, `boldHeadword`,
   `lists: { name: { sort: alphabetical|definition, pages } }`.
-- Outputs (postext ≥ 1.136) know what the words are: an abbreviation's short form is a tagged-PDF `Span` with `/E`
+- Outputs (postext ≥ 1.132) know what the words are: an abbreviation's short form is a tagged-PDF `Span` with `/E`
   (the long form) and `<abbr title>` in HTML/EPUB; a term's first use and each list headword are `<dfn>`; the list is
   `L › LI › Lbl + LBody` in the PDF and `<dl>` in a `section epub:type="glossary" role="doc-glossary"` in the reflowable
   EPUB. No config: write uses with `:gls`, never the expansion by hand, or the outputs lose it.
-- Definitions in the margin (postext ≥ 1.137): `glossary.margin { enabled, use: first|firstPerChapter|every, side:
+- Definitions in the margin (postext ≥ 1.132): `glossary.margin { enabled, use: first|firstPerChapter|every, side:
   outer|inner|left|right, paragraphStyle, headword (bold term first, default true), gap (4mm), width, spacing (0.5em),
   maxLines (8), fallback: footnote|none }`. Port a textbook's marginal key-term definitions this way, never as hand-set
   boxes: the note stands level with the use's line on its page, stacks under a close one, and a `oneAndHalf` layout with
   `sideColumnRole: 'floats'` takes the notes in its side column. No room (narrow margin, past `maxLines`, page full,
   vertical text) → footnote of the use or left out, warning `glossaryMarginUnplaced`.
-- Unmarked uses (postext ≥ 1.137): `glossary.checks { unmarkedUse: true }` (off by default, source only, no layout
+- Unmarked uses (postext ≥ 1.132): `glossary.checks { unmarkedUse: true }` (off by default, source only, no layout
   change) reports each plain-text occurrence of an entry's short form (case as written) or term (any case on each
   word's first letter), plurals included, outside code, maths, headings, links, `:gls`, attributes, `:::terms` and
   directive lines: warning `glossaryUnmarkedUse` (words, entry id, place). Turn it on after a port to find the

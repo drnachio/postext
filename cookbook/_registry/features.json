@@ -36062,18 +36062,18 @@
       "ru": "Тайский, лаосский, кхмерский и бирманский текст"
     },
     "definition": {
-      "en": "Since postext 1.135 Thai, Lao, Khmer and Myanmar, written without spaces between words, break their lines between the words of ICU's word lists (loaded per language when a text needs them), never inside a word nor before a mark; HarfBuzz shapes them in the layout and the PDF, each PDF word carrying its text (/ActualText).",
-      "es": "Desde postext 1.135 el tailandés, el lao, el jemer y el birmano, que no ponen espacios entre palabras, cortan sus líneas entre las palabras de las listas de ICU (cargadas por idioma cuando un texto las pide), nunca dentro de una palabra ni antes de un signo; HarfBuzz los forma en la maquetación y en el PDF, y cada palabra del PDF lleva su texto (/ActualText).",
-      "ca": "Des de postext 1.135 el tai, el lao, el khmer i el birmà, que no posen espais entre paraules, tallen les línies entre les paraules de les llistes d'ICU (carregades per idioma quan un text les demana), mai dins d'una paraula ni abans d'un signe; HarfBuzz els conforma a la maquetació i al PDF, i cada paraula del PDF porta el seu text (/ActualText).",
-      "zh": "自 postext 1.135 起，词间不写空格的泰文、老挝文、高棉文和缅甸文在 ICU 词表的词与词之间断行（文本需要时按语言加载），绝不在词内或符号之前断开；HarfBuzz 在排版和 PDF 中为其成形，PDF 中每个词都带有自己的文本（/ActualText）。",
-      "ar": "منذ postext 1.135 تكسر التايلاندية واللاوية والخميرية والبورمية، المكتوبة بلا مسافات بين الكلمات، أسطرها بين كلمات قوائم ICU (تُحمَّل لكل لغة حين يحتاج إليها نص)، ولا تكسرها داخل كلمة ولا قبل علامة؛ ويشكّلها HarfBuzz في الإخراج وفي PDF، وتحمل كل كلمة في PDF نصها (/ActualText).",
-      "ja": "postext 1.135以降、単語の間に空白を書かないタイ語・ラオ語・クメール語・ビルマ語は、ICUの単語リスト（テキストが必要とするときに言語ごとに読み込み）の語と語の間で改行し、語の途中や記号の前では改行しません。HarfBuzzがレイアウトとPDFでシェーピングし、PDFの各語は自分のテキスト（/ActualText）を持ちます。",
-      "pt": "Desde o postext 1.135, tailandês, laosiano, khmer e birmanês, escritos sem espaço entre as palavras, quebram as linhas entre as palavras das listas do ICU (carregadas por idioma quando um texto precisa), nunca dentro de uma palavra nem antes de um sinal; o HarfBuzz faz o shaping na diagramação e no PDF, e cada palavra do PDF leva seu texto (/ActualText).",
-      "fr": "Depuis postext 1.135, le thaï, le lao, le khmer et le birman, écrits sans espace entre les mots, coupent leurs lignes entre les mots des listes d’ICU (chargées par langue quand un texte en a besoin), jamais à l’intérieur d’un mot ni avant un signe ; HarfBuzz les met en forme dans la mise en page et dans le PDF, chaque mot du PDF portant son texte (/ActualText).",
-      "de": "Seit postext 1.135 brechen Thai, Lao, Khmer und Birmanisch, die ohne Leerzeichen zwischen Wörtern geschrieben werden, ihre Zeilen zwischen den Wörtern der ICU-Wortlisten um (je Sprache geladen, wenn ein Text sie braucht), nie innerhalb eines Wortes oder vor einem Zeichen; HarfBuzz formt sie im Layout und im PDF, und jedes Wort im PDF trägt seinen Text (/ActualText).",
-      "it": "Da postext 1.135 thai, lao, khmer e birmano, scritti senza spazi tra le parole, vanno a capo tra le parole delle liste di ICU (caricate per lingua quando un testo ne ha bisogno), mai dentro una parola né prima di un segno; HarfBuzz ne fa lo shaping nell'impaginazione e nel PDF, e ogni parola del PDF porta il proprio testo (/ActualText).",
-      "el": "Από το postext 1.135 τα ταϊλανδικά, τα λαοτινά, τα χμερ και τα βιρμανικά, που γράφονται χωρίς κενά ανάμεσα στις λέξεις, αλλάζουν γραμμή ανάμεσα στις λέξεις των καταλόγων του ICU (φορτώνονται ανά γλώσσα όταν τους χρειάζεται ένα κείμενο), ποτέ μέσα σε λέξη ούτε πριν από σημείο· το HarfBuzz τα μορφοποιεί στη σελιδοποίηση και στο PDF, και κάθε λέξη του PDF φέρει το κείμενό της (/ActualText).",
-      "ru": "Начиная с postext 1.135 тайский, лаосский, кхмерский и бирманский, где слова пишутся без пробелов, разбивают строки между словами словарей ICU (загружаются по языку, когда они нужны тексту), никогда внутри слова и перед знаком; HarfBuzz выполняет их шейпинг при вёрстке и в PDF, и каждое слово в PDF несёт свой текст (/ActualText)."
+      "en": "Since postext 1.134 Thai, Lao, Khmer and Myanmar, written without spaces between words, break their lines between the words of ICU's word lists (loaded per language when a text needs them), never inside a word nor before a mark; HarfBuzz shapes them in the layout and the PDF, each PDF word carrying its text (/ActualText).",
+      "es": "Desde postext 1.134 el tailandés, el lao, el jemer y el birmano, que no ponen espacios entre palabras, cortan sus líneas entre las palabras de las listas de ICU (cargadas por idioma cuando un texto las pide), nunca dentro de una palabra ni antes de un signo; HarfBuzz los forma en la maquetación y en el PDF, y cada palabra del PDF lleva su texto (/ActualText).",
+      "ca": "Des de postext 1.134 el tai, el lao, el khmer i el birmà, que no posen espais entre paraules, tallen les línies entre les paraules de les llistes d'ICU (carregades per idioma quan un text les demana), mai dins d'una paraula ni abans d'un signe; HarfBuzz els conforma a la maquetació i al PDF, i cada paraula del PDF porta el seu text (/ActualText).",
+      "zh": "自 postext 1.134 起，词间不写空格的泰文、老挝文、高棉文和缅甸文在 ICU 词表的词与词之间断行（文本需要时按语言加载），绝不在词内或符号之前断开；HarfBuzz 在排版和 PDF 中为其成形，PDF 中每个词都带有自己的文本（/ActualText）。",
+      "ar": "منذ postext 1.134 تكسر التايلاندية واللاوية والخميرية والبورمية، المكتوبة بلا مسافات بين الكلمات، أسطرها بين كلمات قوائم ICU (تُحمَّل لكل لغة حين يحتاج إليها نص)، ولا تكسرها داخل كلمة ولا قبل علامة؛ ويشكّلها HarfBuzz في الإخراج وفي PDF، وتحمل كل كلمة في PDF نصها (/ActualText).",
+      "ja": "postext 1.134以降、単語の間に空白を書かないタイ語・ラオ語・クメール語・ビルマ語は、ICUの単語リスト（テキストが必要とするときに言語ごとに読み込み）の語と語の間で改行し、語の途中や記号の前では改行しません。HarfBuzzがレイアウトとPDFでシェーピングし、PDFの各語は自分のテキスト（/ActualText）を持ちます。",
+      "pt": "Desde o postext 1.134, tailandês, laosiano, khmer e birmanês, escritos sem espaço entre as palavras, quebram as linhas entre as palavras das listas do ICU (carregadas por idioma quando um texto precisa), nunca dentro de uma palavra nem antes de um sinal; o HarfBuzz faz o shaping na diagramação e no PDF, e cada palavra do PDF leva seu texto (/ActualText).",
+      "fr": "Depuis postext 1.134, le thaï, le lao, le khmer et le birman, écrits sans espace entre les mots, coupent leurs lignes entre les mots des listes d’ICU (chargées par langue quand un texte en a besoin), jamais à l’intérieur d’un mot ni avant un signe ; HarfBuzz les met en forme dans la mise en page et dans le PDF, chaque mot du PDF portant son texte (/ActualText).",
+      "de": "Seit postext 1.134 brechen Thai, Lao, Khmer und Birmanisch, die ohne Leerzeichen zwischen Wörtern geschrieben werden, ihre Zeilen zwischen den Wörtern der ICU-Wortlisten um (je Sprache geladen, wenn ein Text sie braucht), nie innerhalb eines Wortes oder vor einem Zeichen; HarfBuzz formt sie im Layout und im PDF, und jedes Wort im PDF trägt seinen Text (/ActualText).",
+      "it": "Da postext 1.134 thai, lao, khmer e birmano, scritti senza spazi tra le parole, vanno a capo tra le parole delle liste di ICU (caricate per lingua quando un testo ne ha bisogno), mai dentro una parola né prima di un segno; HarfBuzz ne fa lo shaping nell'impaginazione e nel PDF, e ogni parola del PDF porta il proprio testo (/ActualText).",
+      "el": "Από το postext 1.134 τα ταϊλανδικά, τα λαοτινά, τα χμερ και τα βιρμανικά, που γράφονται χωρίς κενά ανάμεσα στις λέξεις, αλλάζουν γραμμή ανάμεσα στις λέξεις των καταλόγων του ICU (φορτώνονται ανά γλώσσα όταν τους χρειάζεται ένα κείμενο), ποτέ μέσα σε λέξη ούτε πριν από σημείο· το HarfBuzz τα μορφοποιεί στη σελιδοποίηση και στο PDF, και κάθε λέξη του PDF φέρει το κείμενό της (/ActualText).",
+      "ru": "Начиная с postext 1.134 тайский, лаосский, кхмерский и бирманский, где слова пишутся без пробелов, разбивают строки между словами словарей ICU (загружаются по языку, когда они нужны тексту), никогда внутри слова и перед знаком; HarfBuzz выполняет их шейпинг при вёрстке и в PDF, и каждое слово в PDF несёт свой текст (/ActualText)."
     },
     "aliases": {
       "en": [
@@ -36240,18 +36240,18 @@
       "ru": "Вариативные шрифты"
     },
     "definition": {
-      "en": "Since postext 1.135 fontVariations names a variable font at chosen axes (width, grade, slant, a named instance); weight and optical size follow the text unless named. The layout measures each style at its axes, and the PDF embeds a static instance of each.",
-      "es": "Desde postext 1.135 fontVariations da nombre a una fuente variable en unos ejes elegidos (anchura, grado, inclinación, una instancia con nombre); el peso y el tamaño óptico siguen al texto si no se nombran. La maquetación mide cada estilo en sus ejes y el PDF incrusta una instancia estática de cada uno.",
-      "ca": "Des de postext 1.135 fontVariations dona nom a una font variable en uns eixos triats (amplada, grau, inclinació, una instància amb nom); el pes i la mida òptica segueixen el text si no s’anomenen. La maquetació mesura cada estil en els seus eixos i el PDF incrusta una instància estàtica de cadascun.",
-      "zh": "自 postext 1.135 起，fontVariations 为可变字体在选定的轴值上命名一个样式（宽度、等级、倾斜、命名实例）；未指定时，字重和视觉尺寸跟随文字。排版按各样式的轴值测量，PDF 为每个样式嵌入一个静态实例。",
-      "ar": "منذ postext 1.135 تسمّي fontVariations خطًّا متغيرًا عند محاور مختارة (العرض، الدرجة، الميل، نسخة مسمّاة)؛ ويتبع الوزن والحجم البصري النصَّ ما لم يُسمَّيا. ويقيس التخطيط كل نمط عند محاوره، ويضمّن ملف PDF نسخة ثابتة لكل نمط.",
-      "ja": "postext 1.135 から、fontVariations はバリアブルフォントを選んだ軸の値（幅、グレード、傾き、名前付きインスタンス）で名前を付けて使えます。ウェイトとオプティカルサイズは、指定しなければ本文に従います。レイアウトは各スタイルをその軸の値で計測し、PDF はスタイルごとに静的インスタンスを埋め込みます。",
-      "pt": "Desde o postext 1.135, fontVariations dá nome a uma fonte variável em eixos escolhidos (largura, grau, inclinação, uma instância nomeada); o peso e o tamanho óptico seguem o texto quando não são nomeados. O layout mede cada estilo nos seus eixos e o PDF incorpora uma instância estática de cada um.",
-      "fr": "Depuis postext 1.135, fontVariations nomme une police variable à des axes choisis (largeur, grade, inclinaison, une instance nommée) ; la graisse et la taille optique suivent le texte si elles ne sont pas nommées. La mise en page mesure chaque style à ses axes et le PDF incorpore une instance statique de chacun.",
-      "de": "Seit postext 1.135 benennt fontVariations eine variable Schrift an gewählten Achsen (Breite, Grad, Neigung, eine benannte Instanz); Stärke und optische Größe folgen dem Text, wenn sie nicht genannt sind. Das Layout misst jeden Stil an seinen Achsen, und das PDF bettet von jedem eine statische Instanz ein.",
-      "it": "Da postext 1.135 fontVariations dà un nome a un font variabile su assi scelti (larghezza, grado, inclinazione, un’istanza con nome); peso e dimensione ottica seguono il testo se non sono indicati. L’impaginazione misura ogni stile sui suoi assi e il PDF incorpora un’istanza statica di ciascuno.",
-      "el": "Από το postext 1.135 το fontVariations ονομάζει μια μεταβλητή γραμματοσειρά σε επιλεγμένους άξονες (πλάτος, βαθμό, κλίση, ονομασμένη παραλλαγή)· το βάρος και το οπτικό μέγεθος ακολουθούν το κείμενο αν δεν ορίζονται. Η σελιδοποίηση μετρά κάθε στιλ στους άξονές του και το PDF ενσωματώνει μια στατική παραλλαγή για το καθένα.",
-      "ru": "Начиная с postext 1.135 fontVariations даёт имя вариативному шрифту с выбранными значениями осей (ширина, градация, наклон, именованный экземпляр); насыщенность и оптический размер следуют за текстом, если не заданы. Вёрстка измеряет каждый стиль с его осями, а PDF встраивает для каждого статический экземпляр."
+      "en": "Since postext 1.134 fontVariations names a variable font at chosen axes (width, grade, slant, a named instance); weight and optical size follow the text unless named. The layout measures each style at its axes, and the PDF embeds a static instance of each.",
+      "es": "Desde postext 1.134 fontVariations da nombre a una fuente variable en unos ejes elegidos (anchura, grado, inclinación, una instancia con nombre); el peso y el tamaño óptico siguen al texto si no se nombran. La maquetación mide cada estilo en sus ejes y el PDF incrusta una instancia estática de cada uno.",
+      "ca": "Des de postext 1.134 fontVariations dona nom a una font variable en uns eixos triats (amplada, grau, inclinació, una instància amb nom); el pes i la mida òptica segueixen el text si no s’anomenen. La maquetació mesura cada estil en els seus eixos i el PDF incrusta una instància estàtica de cadascun.",
+      "zh": "自 postext 1.134 起，fontVariations 为可变字体在选定的轴值上命名一个样式（宽度、等级、倾斜、命名实例）；未指定时，字重和视觉尺寸跟随文字。排版按各样式的轴值测量，PDF 为每个样式嵌入一个静态实例。",
+      "ar": "منذ postext 1.134 تسمّي fontVariations خطًّا متغيرًا عند محاور مختارة (العرض، الدرجة، الميل، نسخة مسمّاة)؛ ويتبع الوزن والحجم البصري النصَّ ما لم يُسمَّيا. ويقيس التخطيط كل نمط عند محاوره، ويضمّن ملف PDF نسخة ثابتة لكل نمط.",
+      "ja": "postext 1.134 から、fontVariations はバリアブルフォントを選んだ軸の値（幅、グレード、傾き、名前付きインスタンス）で名前を付けて使えます。ウェイトとオプティカルサイズは、指定しなければ本文に従います。レイアウトは各スタイルをその軸の値で計測し、PDF はスタイルごとに静的インスタンスを埋め込みます。",
+      "pt": "Desde o postext 1.134, fontVariations dá nome a uma fonte variável em eixos escolhidos (largura, grau, inclinação, uma instância nomeada); o peso e o tamanho óptico seguem o texto quando não são nomeados. O layout mede cada estilo nos seus eixos e o PDF incorpora uma instância estática de cada um.",
+      "fr": "Depuis postext 1.134, fontVariations nomme une police variable à des axes choisis (largeur, grade, inclinaison, une instance nommée) ; la graisse et la taille optique suivent le texte si elles ne sont pas nommées. La mise en page mesure chaque style à ses axes et le PDF incorpore une instance statique de chacun.",
+      "de": "Seit postext 1.134 benennt fontVariations eine variable Schrift an gewählten Achsen (Breite, Grad, Neigung, eine benannte Instanz); Stärke und optische Größe folgen dem Text, wenn sie nicht genannt sind. Das Layout misst jeden Stil an seinen Achsen, und das PDF bettet von jedem eine statische Instanz ein.",
+      "it": "Da postext 1.134 fontVariations dà un nome a un font variabile su assi scelti (larghezza, grado, inclinazione, un’istanza con nome); peso e dimensione ottica seguono il testo se non sono indicati. L’impaginazione misura ogni stile sui suoi assi e il PDF incorpora un’istanza statica di ciascuno.",
+      "el": "Από το postext 1.134 το fontVariations ονομάζει μια μεταβλητή γραμματοσειρά σε επιλεγμένους άξονες (πλάτος, βαθμό, κλίση, ονομασμένη παραλλαγή)· το βάρος και το οπτικό μέγεθος ακολουθούν το κείμενο αν δεν ορίζονται. Η σελιδοποίηση μετρά κάθε στιλ στους άξονές του και το PDF ενσωματώνει μια στατική παραλλαγή για το καθένα.",
+      "ru": "Начиная с postext 1.134 fontVariations даёт имя вариативному шрифту с выбранными значениями осей (ширина, градация, наклон, именованный экземпляр); насыщенность и оптический размер следуют за текстом, если не заданы. Вёрстка измеряет каждый стиль с его осями, а PDF встраивает для каждого статический экземпляр."
     },
     "aliases": {
       "en": [
@@ -36378,7 +36378,7 @@
         "ru": "Вариативные шрифты"
       }
     },
-    "since": "1.135.0",
+    "since": "1.134.0",
     "research": [],
     "detect": {
       "config": [
@@ -36402,18 +36402,18 @@
       "ru": "Цветные шрифты"
     },
     "definition": {
-      "en": "Since postext 1.135 a colour font (COLRv0, COLRv1 or SVG-in-OpenType, emoji included) prints in the PDF as vectors: its layers, fills and gradients drawn over the text, which is written invisible so it still copies and searches.",
-      "es": "Desde postext 1.135 una fuente de color (COLRv0, COLRv1 o SVG-in-OpenType, emoji incluidos) se imprime en el PDF como vectores: sus capas, rellenos y degradados se dibujan sobre el texto, que se escribe invisible para que se pueda copiar y buscar.",
-      "ca": "Des de postext 1.135 una font de color (COLRv0, COLRv1 o SVG-in-OpenType, emoji inclosos) s’imprimeix al PDF com a vectors: les seves capes, emplenaments i degradats es dibuixen sobre el text, que s’escriu invisible perquè es pugui copiar i cercar.",
-      "zh": "自 postext 1.135 起，彩色字体（COLRv0、COLRv1 或 SVG-in-OpenType，包括表情符号）在 PDF 中以矢量输出：其图层、填色和渐变画在文字之上，文字本身以不可见方式写入，仍可复制和搜索。",
-      "ar": "منذ postext 1.135 يُطبع الخط الملوّن (COLRv0 أو COLRv1 أو SVG-in-OpenType، ومنه الرموز التعبيرية) في PDF رسومًا متجهية: تُرسم طبقاته وتعبئاته وتدرّجاته فوق النص، الذي يُكتب غير مرئي ليبقى قابلًا للنسخ والبحث.",
-      "ja": "postext 1.135 から、カラーフォント（COLRv0、COLRv1、SVG-in-OpenType、絵文字を含む）は PDF にベクターとして出力されます。レイヤー、塗り、グラデーションをテキストの上に描き、テキスト自体は不可視で書き込まれるので、コピーや検索ができます。",
-      "pt": "Desde o postext 1.135, uma fonte colorida (COLRv0, COLRv1 ou SVG-in-OpenType, emoji incluídos) sai no PDF como vetores: suas camadas, preenchimentos e degradês são desenhados sobre o texto, que é escrito invisível para continuar copiável e pesquisável.",
-      "fr": "Depuis postext 1.135, une police en couleur (COLRv0, COLRv1 ou SVG-in-OpenType, emoji compris) s’imprime dans le PDF en vectoriel : ses calques, aplats et dégradés sont dessinés sur le texte, écrit invisible pour rester copiable et cherchable.",
-      "de": "Seit postext 1.135 erscheint eine Farbschrift (COLRv0, COLRv1 oder SVG-in-OpenType, Emoji eingeschlossen) im PDF als Vektorgrafik: Ihre Ebenen, Flächen und Verläufe werden über den Text gezeichnet, der unsichtbar geschrieben wird und so kopier- und durchsuchbar bleibt.",
-      "it": "Da postext 1.135 un font a colori (COLRv0, COLRv1 o SVG-in-OpenType, emoji comprese) si stampa nel PDF come vettori: livelli, riempimenti e sfumature sono disegnati sopra il testo, scritto invisibile perché resti copiabile e ricercabile.",
-      "el": "Από το postext 1.135 μια έγχρωμη γραμματοσειρά (COLRv0, COLRv1 ή SVG-in-OpenType, μαζί με τα emoji) τυπώνεται στο PDF ως διανυσματικά σχήματα: τα επίπεδα, τα γεμίσματα και οι διαβαθμίσεις της σχεδιάζονται πάνω από το κείμενο, που γράφεται αόρατο ώστε να αντιγράφεται και να αναζητείται.",
-      "ru": "Начиная с postext 1.135 цветной шрифт (COLRv0, COLRv1 или SVG-in-OpenType, включая эмодзи) выводится в PDF векторами: его слои, заливки и градиенты рисуются поверх текста, который записывается невидимым, чтобы его можно было копировать и искать."
+      "en": "Since postext 1.134 a colour font (COLRv0, COLRv1 or SVG-in-OpenType, emoji included) prints in the PDF as vectors: its layers, fills and gradients drawn over the text, which is written invisible so it still copies and searches.",
+      "es": "Desde postext 1.134 una fuente de color (COLRv0, COLRv1 o SVG-in-OpenType, emoji incluidos) se imprime en el PDF como vectores: sus capas, rellenos y degradados se dibujan sobre el texto, que se escribe invisible para que se pueda copiar y buscar.",
+      "ca": "Des de postext 1.134 una font de color (COLRv0, COLRv1 o SVG-in-OpenType, emoji inclosos) s’imprimeix al PDF com a vectors: les seves capes, emplenaments i degradats es dibuixen sobre el text, que s’escriu invisible perquè es pugui copiar i cercar.",
+      "zh": "自 postext 1.134 起，彩色字体（COLRv0、COLRv1 或 SVG-in-OpenType，包括表情符号）在 PDF 中以矢量输出：其图层、填色和渐变画在文字之上，文字本身以不可见方式写入，仍可复制和搜索。",
+      "ar": "منذ postext 1.134 يُطبع الخط الملوّن (COLRv0 أو COLRv1 أو SVG-in-OpenType، ومنه الرموز التعبيرية) في PDF رسومًا متجهية: تُرسم طبقاته وتعبئاته وتدرّجاته فوق النص، الذي يُكتب غير مرئي ليبقى قابلًا للنسخ والبحث.",
+      "ja": "postext 1.134 から、カラーフォント（COLRv0、COLRv1、SVG-in-OpenType、絵文字を含む）は PDF にベクターとして出力されます。レイヤー、塗り、グラデーションをテキストの上に描き、テキスト自体は不可視で書き込まれるので、コピーや検索ができます。",
+      "pt": "Desde o postext 1.134, uma fonte colorida (COLRv0, COLRv1 ou SVG-in-OpenType, emoji incluídos) sai no PDF como vetores: suas camadas, preenchimentos e degradês são desenhados sobre o texto, que é escrito invisível para continuar copiável e pesquisável.",
+      "fr": "Depuis postext 1.134, une police en couleur (COLRv0, COLRv1 ou SVG-in-OpenType, emoji compris) s’imprime dans le PDF en vectoriel : ses calques, aplats et dégradés sont dessinés sur le texte, écrit invisible pour rester copiable et cherchable.",
+      "de": "Seit postext 1.134 erscheint eine Farbschrift (COLRv0, COLRv1 oder SVG-in-OpenType, Emoji eingeschlossen) im PDF als Vektorgrafik: Ihre Ebenen, Flächen und Verläufe werden über den Text gezeichnet, der unsichtbar geschrieben wird und so kopier- und durchsuchbar bleibt.",
+      "it": "Da postext 1.134 un font a colori (COLRv0, COLRv1 o SVG-in-OpenType, emoji comprese) si stampa nel PDF come vettori: livelli, riempimenti e sfumature sono disegnati sopra il testo, scritto invisibile perché resti copiabile e ricercabile.",
+      "el": "Από το postext 1.134 μια έγχρωμη γραμματοσειρά (COLRv0, COLRv1 ή SVG-in-OpenType, μαζί με τα emoji) τυπώνεται στο PDF ως διανυσματικά σχήματα: τα επίπεδα, τα γεμίσματα και οι διαβαθμίσεις της σχεδιάζονται πάνω από το κείμενο, που γράφεται αόρατο ώστε να αντιγράφεται και να αναζητείται.",
+      "ru": "Начиная с postext 1.134 цветной шрифт (COLRv0, COLRv1 или SVG-in-OpenType, включая эмодзи) выводится в PDF векторами: его слои, заливки и градиенты рисуются поверх текста, который записывается невидимым, чтобы его можно было копировать и искать."
     },
     "aliases": {
       "en": [
@@ -36545,7 +36545,7 @@
         "ru": "Цветные шрифты"
       }
     },
-    "since": "1.135.0",
+    "since": "1.134.0",
     "research": [],
     "detect": {
       "markdown": [

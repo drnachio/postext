@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 250 · Colour emoji printed as vectors ═══════════════════
 // https://postext.dev/en/cookbook/colour-emoji-in-print
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Fraunces, Nunito Sans, Noto Color Emoji (SIL OFL 1.1) · Needs postext ≥ 1.135.0
+// Fonts: Fraunces, Nunito Sans, Noto Color Emoji (SIL OFL 1.1) · Needs postext ≥ 1.134.0
 // An allotment society's monthly letter with emoji in its headings, lists and text.
 // symbolFont names Noto Color Emoji, a COLRv1 colour font: the canvas draws it in colour,
 // and the PDF paints each emoji as vector shapes and gradients over text that still reads.
@@ -30,7 +30,7 @@ const [BODY, LEAD, MARGIN] = [10, 15, 16]; // pt, pt, mm
 
 // #region answer: a colour emoji font as the symbol font
 // Neither Fraunces nor Nunito Sans has emoji. symbolFont lists Noto Color Emoji after every
-// family, so each emoji is set from it at the size of its text. Since postext 1.135 the PDF
+// family, so each emoji is set from it at the size of its text. Since postext 1.134 the PDF
 // draws a COLRv0 or COLRv1 glyph (and an SVG-in-OpenType one) as vectors: clips, fills and
 // gradients from HarfBuzz's paint calls, over the glyph written invisible so it copies.
 const EMOJI = 'Noto Color Emoji';

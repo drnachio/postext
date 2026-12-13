@@ -266,7 +266,7 @@
  * and gets the version-24 pin (which every older one gets too); one stored
  * as 24 was written by postext 1.120 to 1.137 and gets the version-25 pin
  * (which every older one gets too); one stored as 25 was written by
- * postext 1.138 or 1.133 and gets the version-26 pins (which every older
+ * postext 1.134 or 1.133 and gets the version-26 pins (which every older
  * one gets too).
  */
 export const CONFIG_VERSION = 26;

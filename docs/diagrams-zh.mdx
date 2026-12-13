@@ -60,7 +60,7 @@ flowchart TD
 
 ### 计划、树和旅程
 
-自 postext 1.138 起，又能绘制五种 Mermaid 类型：
+自 postext 1.133 起，又能绘制五种 Mermaid 类型：
 
 - <strong>甘特图</strong>占满所在栏的宽度：任务名在左，日期轴在上。轴上的标签按书的语言书写（西班牙语为 `5 ene`，英语为 `Jan 5`），间隔自动选取以便排下，除非 `axisFormat` 另行规定（`%d/%m`）。`excludes` 排除的日子加底纹，以天计工期的任务会延伸跨过这些日子。`done` 任务颜色浅，`active` 任务只画轮廓，`crit` 任务用主题的 `critical` 颜色，里程碑画成菱形。
 - <strong>时间线</strong>把各时期横排在栏中，每个时期的事件列在下方。横向排不下时，改为沿页面向下排成一列。
@@ -84,7 +84,7 @@ gantt
 
 ## 其他图表语言
 
-自 postext 1.138 起，又能读取三种语言，并用与 Mermaid 相同的引擎、字体和主题绘制。代码块的语言决定由哪个读取器处理：
+自 postext 1.133 起，又能读取三种语言，并用与 Mermaid 相同的引擎、字体和主题绘制。代码块的语言决定由哪个读取器处理：
 
 <table>
   <thead>
@@ -283,7 +283,7 @@ flowchart TD
 
 ## 关闭此功能
 
-`diagrams.enabled: false` 会把所有图表代码块印成代码。在这项功能之前保存的书（配置规则 23 及更早）如果正文中有 `mermaid` 代码块，会以 `enabled: false` 打开，排版与原来一致；打开此项即可绘制其中的图表。同样，在 postext 1.138 之前保存的书（规则 24 及更早）如果正文中有 `dot`、`graphviz`、`d2`、`plantuml` 或 `puml` 代码块，会以 `diagrams.inputs: ['mermaid']` 打开，这些代码块保持为代码，直到你加入它们的语言。
+`diagrams.enabled: false` 会把所有图表代码块印成代码。在这项功能之前保存的书（配置规则 23 及更早）如果正文中有 `mermaid` 代码块，会以 `enabled: false` 打开，排版与原来一致；打开此项即可绘制其中的图表。同样，在 postext 1.133 之前保存的书（规则 24 及更早）如果正文中有 `dot`、`graphviz`、`d2`、`plantuml` 或 `puml` 代码块，会以 `diagrams.inputs: ['mermaid']` 打开，这些代码块保持为代码，直到你加入它们的语言。
 
 ## 警告
 

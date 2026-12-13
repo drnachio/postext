@@ -15,7 +15,7 @@ Le préambule et les quatorze premiers articles de la Déclaration universelle d
 
 ### 1 · Nommez la langue
 
-Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Depuis postext 1.135, un passage en thaï, lao, khmer ou birman se coupe entre les mots des listes d’ICU, les dictionnaires que lit le segmenteur de Chrome lui-même. `buildDocumentWithFonts` charge la liste thaïe, environ 100 Ko, la première fois qu’un texte en a besoin ; en dehors de cette fonction, appelez `loadContentWordLists({ markdown })` avant `buildDocument`. `locale: 'th'` désactive la césure, puisque le thaï ne coupe aucun mot, et nomme en thaï les figures et les tableaux (*ภาพที่*, *ตารางที่*). Voir [Césure et langue](/fr/docs/configuration-language).
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Depuis postext 1.134, un passage en thaï, lao, khmer ou birman se coupe entre les mots des listes d’ICU, les dictionnaires que lit le segmenteur de Chrome lui-même. `buildDocumentWithFonts` charge la liste thaïe, environ 100 Ko, la première fois qu’un texte en a besoin ; en dehors de cette fonction, appelez `loadContentWordLists({ markdown })` avant `buildDocument`. `locale: 'th'` désactive la césure, puisque le thaï ne coupe aucun mot, et nomme en thaï les figures et les tableaux (*ภาพที่*, *ตารางที่*). Voir [Césure et langue](/fr/docs/configuration-language).
 
 ### 2 · Chargez le fichier thai de chaque police
 

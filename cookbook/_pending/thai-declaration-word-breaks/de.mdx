@@ -15,7 +15,7 @@ Die Präambel und die ersten vierzehn Artikel der Allgemeinen Erklärung der Men
 
 ### 1 · Die Sprache nennen
 
-Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. Seit postext 1.135 bricht ein Abschnitt auf Thai, Lao, Khmer oder Birmanisch zwischen den Wörtern der ICU-Wortlisten um, der Wörterbücher, die auch der Segmentierer von Chrome liest. `buildDocumentWithFonts` lädt die Thai-Liste, etwa 100 KB, sobald ein Text sie zum ersten Mal braucht; außerhalb dieser Funktion rufen Sie `loadContentWordLists({ markdown })` vor `buildDocument` auf. `locale: 'th'` schaltet die Silbentrennung ab, denn Thai trennt keine Wörter, und benennt Abbildungen und Tabellen auf Thai (*ภาพที่*, *ตารางที่*). Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. Seit postext 1.134 bricht ein Abschnitt auf Thai, Lao, Khmer oder Birmanisch zwischen den Wörtern der ICU-Wortlisten um, der Wörterbücher, die auch der Segmentierer von Chrome liest. `buildDocumentWithFonts` lädt die Thai-Liste, etwa 100 KB, sobald ein Text sie zum ersten Mal braucht; außerhalb dieser Funktion rufen Sie `loadContentWordLists({ markdown })` vor `buildDocument` auf. `locale: 'th'` schaltet die Silbentrennung ab, denn Thai trennt keine Wörter, und benennt Abbildungen und Tabellen auf Thai (*ภาพที่*, *ตารางที่*). Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
 
 ### 2 · Die Thai-Datei jeder Schrift laden
 

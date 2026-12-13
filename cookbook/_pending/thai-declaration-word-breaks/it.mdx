@@ -15,7 +15,7 @@ Il preambolo e i primi quattordici articoli della Dichiarazione universale dei d
 
 ### 1 · Indica la lingua
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Da postext 1.135 un tratto in thai, lao, khmer o birmano va a capo tra le parole degli elenchi di ICU, i dizionari che legge lo stesso segmentatore di Chrome. `buildDocumentWithFonts` carica l'elenco thai, circa 100 KB, la prima volta che un testo ne ha bisogno; fuori da questa funzione, chiama `loadContentWordLists({ markdown })` prima di `buildDocument`. `locale: 'th'` spegne la sillabazione, perché il thai non divide le parole, e nomina in thai figure e tabelle (*ภาพที่*, *ตารางที่*). Vedi [Sillabazione e lingua](/it/docs/configuration-language).
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Da postext 1.134 un tratto in thai, lao, khmer o birmano va a capo tra le parole degli elenchi di ICU, i dizionari che legge lo stesso segmentatore di Chrome. `buildDocumentWithFonts` carica l'elenco thai, circa 100 KB, la prima volta che un testo ne ha bisogno; fuori da questa funzione, chiama `loadContentWordLists({ markdown })` prima di `buildDocument`. `locale: 'th'` spegne la sillabazione, perché il thai non divide le parole, e nomina in thai figure e tabelle (*ภาพที่*, *ตารางที่*). Vedi [Sillabazione e lingua](/it/docs/configuration-language).
 
 ### 2 · Carica il file thai di ogni carattere
 

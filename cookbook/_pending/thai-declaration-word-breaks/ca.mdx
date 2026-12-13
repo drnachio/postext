@@ -15,7 +15,7 @@ El preàmbul i els catorze primers articles de la Declaració Universal dels Dre
 
 ### 1 · Anomena la llengua
 
-El codi és [la resposta curta](#la-resposta-curta) de dalt. Des de postext 1.135 un tram en tai, lao, khmer o birmà es talla entre les paraules de les llistes d'ICU, els diccionaris que llegeix el mateix segmentador de Chrome. `buildDocumentWithFonts` carrega la llista tai, d'uns 100 KB, la primera vegada que un text la necessita; fora d'aquesta funció, crida `loadContentWordLists({ markdown })` abans de `buildDocument`. `locale: 'th'` apaga la partició de mots, perquè el tai no divideix cap paraula, i anomena en tai les figures i les taules (*ภาพที่*, *ตารางที่*). Consulta [Partició de mots i llengua](/ca/docs/configuration-language).
+El codi és [la resposta curta](#la-resposta-curta) de dalt. Des de postext 1.134 un tram en tai, lao, khmer o birmà es talla entre les paraules de les llistes d'ICU, els diccionaris que llegeix el mateix segmentador de Chrome. `buildDocumentWithFonts` carrega la llista tai, d'uns 100 KB, la primera vegada que un text la necessita; fora d'aquesta funció, crida `loadContentWordLists({ markdown })` abans de `buildDocument`. `locale: 'th'` apaga la partició de mots, perquè el tai no divideix cap paraula, i anomena en tai les figures i les taules (*ภาพที่*, *ตารางที่*). Consulta [Partició de mots i llengua](/ca/docs/configuration-language).
 
 ### 2 · Carrega l'arxiu tai de cada font
 

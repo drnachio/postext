@@ -60,7 +60,7 @@ A diagram of another Mermaid type (Sankey, block, packet and the rest) is not dr
 
 ### Plans, trees and journeys
 
-Since postext 1.138 five more Mermaid types are drawn:
+Since postext 1.133 five more Mermaid types are drawn:
 
 - A **Gantt chart** takes the width of its column: task names on the left, a dated axis on top. The axis labels are written in the language of the book (`5 ene` in Spanish, `Jan 5` in English), with the step chosen to fit, unless `axisFormat` sets them (`%d/%m`). Days left out by `excludes` are shaded, and a task given in days runs over them. `done` tasks are pale, `active` ones outlined, `crit` ones take the theme's `critical` colour, and a milestone is a diamond.
 - A **timeline** sets its periods across the column, each with its events below. When they do not fit across, it stands down the page on one line.
@@ -84,7 +84,7 @@ gantt
 
 ## Other diagram languages
 
-Since postext 1.138 three more languages are read and drawn with the same engine, fonts and themes as Mermaid. The fence language picks the reader:
+Since postext 1.133 three more languages are read and drawn with the same engine, fonts and themes as Mermaid. The fence language picks the reader:
 
 <table>
   <thead>
@@ -283,7 +283,7 @@ Each hint is a node id and how far it moves, right and down, in em of the node l
 
 ## Turning it off
 
-`diagrams.enabled: false` prints every diagram block as code. A book stored before this feature (config rules 23 or older) whose text holds a `mermaid` block is opened with `enabled: false`, so it lays out as it did; turn it on to draw its diagrams. In the same way, a book stored before postext 1.138 (rules 24 or older) whose text holds a `dot`, `graphviz`, `d2`, `plantuml` or `puml` block is opened with `diagrams.inputs: ['mermaid']`, so those blocks stay code until you add their language.
+`diagrams.enabled: false` prints every diagram block as code. A book stored before this feature (config rules 23 or older) whose text holds a `mermaid` block is opened with `enabled: false`, so it lays out as it did; turn it on to draw its diagrams. In the same way, a book stored before postext 1.133 (rules 24 or older) whose text holds a `dot`, `graphviz`, `d2`, `plantuml` or `puml` block is opened with `diagrams.inputs: ['mermaid']`, so those blocks stay code until you add their language.
 
 ## Warnings
 
