@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "history-essay-chicago-notes",
-  "sourceHash": "97b6ec2ef24b3d419782a0860db1c7d91a85345bb1024aa63508d5d4e9ee637c",
+  "sourceHash": "df9f816aeaafd688644ab86b856cab0787fa28a419b2c0f2ccef6361d24fe8be",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.116Z",
+  "capturedAt": "2026-12-14T22:29:55.647Z",
   "variants": {
     "en": {
-      "hash8": "50828354",
-      "vdtHash": "39efd375c0d0518958323daa1d8de3b9d02cb45e",
+      "hash8": "67ca8d7f",
+      "vdtHash": "e39086278ed093d4d42f85c02d0918e4c77d944d",
       "timings": {
-        "importMs": 1407,
-        "fontsMs": 33,
-        "buildMs": 434,
-        "totalMs": 3555,
+        "importMs": 727,
+        "fontsMs": 29,
+        "buildMs": 421,
+        "totalMs": 1952,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "IBM Plex Sans Condensed"
         ],
         "pages": 4,
-        "ownLines": 131
+        "ownLines": 161
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 90222,
+          "bytes": 88812,
           "alt": "Opening page 1: Railway Time: How British Towns Came to Keep London’s Hour."
         },
         {
@@ -114,18 +114,18 @@
       },
       "pdf": {
         "file": "history-essay-chicago-notes.pdf",
-        "bytes": 81970,
+        "bytes": 82009,
         "pages": 4
       },
       "sandbox": {
         "file": "history-essay-chicago-notes.postext",
-        "bytes": 21854,
+        "bytes": 22460,
         "folio": "d7c0312b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "1c93064cbf21bb2c",
-            "lines": "24c9fe0d2e670d1f"
+            "hash": "95be7d16e4d025ac",
+            "lines": "a2b62bed9399a645"
           }
         ]
       },
@@ -146,6 +146,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -164,6 +165,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.notes",
           "citations.style",
@@ -216,6 +218,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -249,13 +257,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 221,
-        "designElements": 9,
+        "configLeaves": 328,
+        "designElements": 16,
         "directives": [
           ":::bibliography",
           ":::paragraphs",
@@ -313,7 +322,8 @@
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -329,11 +339,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -353,13 +358,13 @@
       }
     },
     "es": {
-      "hash8": "71f04718",
-      "vdtHash": "80ec02e0495123c0b72f8c615dee2a8708b52deb",
+      "hash8": "454c845a",
+      "vdtHash": "790a75ae7f5e35b452b19658fcfbc56eeb7b22cb",
       "timings": {
-        "importMs": 1304,
-        "fontsMs": 36,
-        "buildMs": 435,
-        "totalMs": 3522,
+        "importMs": 727,
+        "fontsMs": 29,
+        "buildMs": 427,
+        "totalMs": 1954,
         "builds": 1
       },
       "specimen": {
@@ -380,7 +385,7 @@
           "IBM Plex Sans Condensed"
         ],
         "pages": 4,
-        "ownLines": 131
+        "ownLines": 161
       },
       "pages": [
         {
@@ -391,7 +396,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 96492,
+          "bytes": 94864,
           "alt": "Página de apertura 1: La hora del ferrocarril: cómo las ciudades británicas adoptaron la hora de Londres."
         },
         {
@@ -456,18 +461,18 @@
       },
       "pdf": {
         "file": "history-essay-chicago-notes.pdf",
-        "bytes": 85873,
+        "bytes": 85939,
         "pages": 4
       },
       "sandbox": {
         "file": "history-essay-chicago-notes.postext",
-        "bytes": 22412,
+        "bytes": 23071,
         "folio": "d7c0312b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "dfea03f4adcd2e46",
-            "lines": "5a81e077101cba91"
+            "hash": "7217e7ae8cf0fe62",
+            "lines": "b383fa26afa7f436"
           }
         ]
       },
@@ -488,6 +493,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -506,6 +512,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.notes",
           "citations.style",
@@ -558,6 +565,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -591,13 +604,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 221,
-        "designElements": 9,
+        "configLeaves": 328,
+        "designElements": 16,
         "directives": [
           ":::bibliography",
           ":::paragraphs",
@@ -655,7 +669,8 @@
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -671,11 +686,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
