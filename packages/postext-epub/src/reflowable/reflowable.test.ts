@@ -1070,6 +1070,33 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(ch1).toContain('<table id="res-ans" class="pt-table-lines pt-table-cols">');
   });
 
+  it('honors narrower placement.width and align on tables with columnWidths (#2118)', async () => {
+    const res: Resource[] = [
+      {
+        id: 'grid', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+        placement: { position: 'here', width: 0.48, align: 'center' },
+        table: { model: { columnWidths: [1, 1, 1], rows: [[{ content: 'A' }, { content: 'B' }, { content: 'C' }]] } },
+      },
+      {
+        id: 'left', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+        placement: { position: 'here', width: 0.5, align: 'left' },
+        table: { model: { columnWidths: [1, 2], rows: [[{ content: 'X' }, { content: 'Y' }]] } },
+      },
+      {
+        id: 'auto', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+        placement: { position: 'here', width: 0.6, align: 'center' },
+        table: { model: { rows: [[{ content: 'A' }, { content: 'B' }]] } },
+      },
+    ];
+    const md = '# Puzzles\n\n::resource{id="grid"}\n\n::resource{id="left"}\n\n::resource{id="auto"}';
+    const { pub, files } = await render([layOut(md, baseConfig, res)]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<table id="res-grid" class="pt-table-cols" style="width:48%">');
+    expect(ch1).toContain('<table id="res-left" class="pt-table-cols" style="width:50%;margin-inline:0 auto">');
+    expect(ch1).toContain('<table id="res-auto">');
+  });
+
   it('skips body hyphenation on ragged alignment and applies paragraphStyle spaceBetween to consecutive paragraphs (#2093)', async () => {
     const pt = (value: number) => ({ value, unit: 'pt' as const });
     const cfg: typeof baseConfig = {

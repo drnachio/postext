@@ -3,7 +3,7 @@ title: "Summer Workbook"
 author: "Caracola Books"
 ---
 
-# Summer \\ Workbook {style="portada" kicker="Caracola Books · Book 4" subtitle="Puzzles from the sea" age="Ages 9 to 11" name="Name"}
+# Summer \\ Workbook {style="portada" kicker="Caracola Books · Book 4" subtitle="Puzzles from the sea" age="Ages 9 to 11"}
 
 # Crossword {style="crucigrama" kicker="Puzzle 1" theme="Sea creatures"}
 

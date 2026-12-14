@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "puzzle-book",
-  "sourceHash": "4ee4a8a9c2935d8fb0745ab623b6ce3d5b91c45bcd26681b9ad6407428e4b828",
+  "sourceHash": "a6dc0a45a2c5494e0a68fcf3415c923f10d47974c2c808f65c42ffc8f3af148a",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.192Z",
+  "capturedAt": "2026-12-14T15:47:32.195Z",
   "variants": {
     "en": {
-      "hash8": "ac064264",
-      "vdtHash": "d9108195a5a1ca68cdae485847fbe32ffdb29639",
+      "hash8": "2f986a88",
+      "vdtHash": "16520b079bff3e4b8f2a4c65be4f0e8190470c3e",
       "timings": {
-        "importMs": 2610,
-        "fontsMs": 152,
-        "buildMs": 59,
-        "totalMs": 4114,
+        "importMs": 845,
+        "fontsMs": 9,
+        "buildMs": 63,
+        "totalMs": 1726,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Lilita One"
         ],
         "pages": 5,
-        "ownLines": 249
+        "ownLines": 250
       },
       "pages": [
         {
@@ -82,7 +82,7 @@
           "h": 1000,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 31378,
+          "bytes": 31630,
           "alt": "Opening page 4: Maze."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1000,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 72616,
+          "bytes": 72458,
           "alt": "Opening page 5: Answers. Solution 1. Crossword · Solution 2. Word search · Solution 3. Maze."
         }
       ],
@@ -125,12 +125,12 @@
       },
       "sandbox": {
         "file": "puzzle-book.postext",
-        "bytes": 26767,
+        "bytes": 28513,
         "folio": "c8e0f46e",
         "chapters": [
           {
             "pages": 5,
-            "hash": "0db9a30ef375e5d8",
+            "hash": "3ba9334dac505bc3",
             "lines": "a1b420a360fabef9"
           }
         ]
@@ -138,7 +138,6 @@
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setCellBackground"
@@ -234,6 +233,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].span",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.captionStyle",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.tableStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -280,6 +287,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -288,8 +296,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 460,
-        "designElements": 21,
+        "configLeaves": 882,
+        "designElements": 49,
         "directives": [
           "::resource",
           ":::callout",
@@ -353,6 +361,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "super-subscripts",
           "table-styles",
@@ -373,16 +382,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -396,13 +395,13 @@
       }
     },
     "es": {
-      "hash8": "36360e64",
-      "vdtHash": "f611826b68c03cfb84230a8c574842d72af85c67",
+      "hash8": "06c2331d",
+      "vdtHash": "d19e238e30a6906951eb9e4eaf9416b9de089c3a",
       "timings": {
-        "importMs": 2743,
-        "fontsMs": 903,
-        "buildMs": 60,
-        "totalMs": 4767,
+        "importMs": 845,
+        "fontsMs": 8,
+        "buildMs": 61,
+        "totalMs": 1718,
         "builds": 1
       },
       "specimen": {
@@ -424,7 +423,7 @@
           "Lilita One"
         ],
         "pages": 5,
-        "ownLines": 249
+        "ownLines": 250
       },
       "pages": [
         {
@@ -468,7 +467,7 @@
           "h": 1000,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 33554,
+          "bytes": 34144,
           "alt": "Página de apertura 4: Laberinto."
         },
         {
@@ -479,7 +478,7 @@
           "h": 1000,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 74562,
+          "bytes": 75122,
           "alt": "Página de apertura 5: Soluciones. Solución 1. Crucigrama · Solución 2. Sopa de letras · Solución 3. Laberinto."
         }
       ],
@@ -511,12 +510,12 @@
       },
       "sandbox": {
         "file": "puzzle-book.postext",
-        "bytes": 27583,
+        "bytes": 29328,
         "folio": "c8e0f46e",
         "chapters": [
           {
             "pages": 5,
-            "hash": "a54c527a580c769c",
+            "hash": "4c431027a4381d5b",
             "lines": "66d5c23cd2c4e3d8"
           }
         ]
@@ -524,7 +523,6 @@
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setCellBackground"
@@ -620,6 +618,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].span",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.captionStyle",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.tableStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -666,6 +672,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -674,8 +681,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 460,
-        "designElements": 21,
+        "configLeaves": 882,
+        "designElements": 49,
         "directives": [
           "::resource",
           ":::callout",
@@ -739,6 +746,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "super-subscripts",
           "table-styles",
@@ -758,16 +766,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

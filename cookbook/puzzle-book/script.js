@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 069 · Puzzle book: crossword, word search and maze ═══════
 // https://postext.dev/en/cookbook/puzzle-book
 // Code: MIT · Text and puzzles: original (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Lexend, Lilita One, Chivo Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Lexend, Lilita One, Chivo Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.3
 import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
-  setCellBackground,
+  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, setCellBackground,
 } from 'https://esm.sh/postext';
 
 const LANG = 'es'; // @lang: the language of the sample document ('en' | 'es')
@@ -23,12 +22,9 @@ const palette = {
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = Object.entries({ ...palette, 'main-color': palette.ink })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
-const [TEXT, DISPLAY, LABEL] = ['Lexend', 'Lilita One', 'Chivo Mono'];
-const PAGE = 210, MARGIN = 16; // mm: a square booklet, the same margin on every side
-const MEASURE = PAGE - 2 * MARGIN; // 178 mm
-const BODY = 11.5, LEAD = 16; // pt: large, open text for young readers
-const PT_PER_MM = 72 / 25.4;
-const JOINER = '\u2060'; // a word joiner: a line with nothing on it that still counts
+const [TEXT, DISPLAY, LABEL, PAGE, MARGIN, BODY, LEAD, PT_PER_MM, JOINER] = [
+  'Lexend', 'Lilita One', 'Chivo Mono', 210, 16, 11.5, 16, 72 / 25.4, '\u2060'];
+const MEASURE = PAGE - 2 * MARGIN; // 178 mm on a 210 mm square page
 
 // #region answer: a named table style for each grid, picked by the table's styleId
 // Every grid shares tableStyle; a named style sets its size, padding, rules and fills.
@@ -74,7 +70,7 @@ function crossword(source, solved = false) {
     const number = starts ? `**^${++clue}^**` : JOINER; // a bold superscript, or nothing
     return { content: `${number}\n${JOINER}` }; // an empty second line would add no depth
   }));
-  return { rows, columnWidths: rows[0].map(() => 1) };
+  return solved ? { rows } : { rows, columnWidths: rows[0].map(() => 1) };
 }
 // #endregion
 
@@ -112,7 +108,7 @@ const CAPS = { fontWeight: 700, textTransform: 'uppercase', letterSpacing: em(1 
 const opener = { enabled: true, slot: { elements: [
   { kind: 'box', id: 'field', style: { backgroundColor: col('band') },
     placement: pin('page', 'top-left', 0, 0, { width: 'fill', height: mm(BAND) }) },
-  { kind: 'image', id: 'surf', resourceId: 'olas', // the field's foot, cut in waves
+  { kind: 'image', id: 'surf', resourceId: 'olas', decorative: true, // the field's foot, in waves
     placement: pin('page', 'top-left', 0, BAND - 3, { width: mm(PAGE), height: mm(3.2) }) },
   text('kicker', '{attr.kicker}', LABEL, 8.5, pin('page', 'top-left', MARGIN, 11), CAPS),
   text('title', '{titleText}', DISPLAY, 46, pin('#kicker', 'below', -0.6, 0.5),
@@ -133,41 +129,39 @@ const puzzleStyles = Object.entries(BANDS)
 // #endregion
 
 // The folio in a disc of the puzzle's colour; the book's title or the puzzle's beside it.
-const disc = (parity, edge, x) => text(`folio-${parity}`, '{pageNumber}', DISPLAY, 12,
-  pin('page', edge, x, PAGE - 14, { width: mm(8), height: mm(8) }), { parity, lineHeight: 1,
+const disc = (p, edge, x) => text(`folio-${p}`, '{pageNumber}', DISPLAY, 12,
+  pin('page', edge, x, PAGE - 14, { width: mm(8), height: mm(8) }), { parity: p, lineHeight: 1,
     align: 'center', verticalAlign: 'middle',
     box: { backgroundColor: col('band'), borderRadius: mm(4) } });
-const running = (parity, edge, x, content) => text(`title-${parity}`, content, LABEL, 7.5,
-  pin('page', edge, x, PAGE - 11.7), { ...CAPS, parity, color: col('muted') });
-const footer = { elements: [
-  disc('even', 'top-left', MARGIN), running('even', 'top-left', MARGIN + 11, '{title}'),
-  disc('odd', 'top-right', -MARGIN), running('odd', 'top-right', -MARGIN - 11, '{chapterTitle}'),
-] };
-// The answer page trades its running title for the colophon of '# Answers {colophon="…"}'.
-const colophon = (parity, edge, x) => text(`colophon-${parity}`, '{attr.colophon}', LABEL, 7,
-  pin('page', edge, x, PAGE - 11.5), { parity, color: col('muted') });
+const running = (p, edge, x, content, sz = 7.5, ex = CAPS) => text(`run-${p}`, content, LABEL,
+  sz, pin('page', edge, x, PAGE - 11.7), { ...ex, parity: p, color: col('muted') });
+const footer = { elements: [disc('even', 'top-left', MARGIN),
+  running('even', 'top-left', MARGIN + 11, '{title}'), disc('odd', 'top-right', -MARGIN),
+  running('odd', 'top-right', -MARGIN - 11, '{chapterTitle}')] };
 Object.assign(puzzleStyles.find(({ id }) => id === 'soluciones'), { footer: { elements: [
   ...footer.elements.filter(({ id }) => id.startsWith('folio')),
-  colophon('even', 'top-right', -MARGIN), colophon('odd', 'top-left', MARGIN)] } });
+  running('even', 'top-right', -MARGIN, '{attr.colophon}', 7, {}),
+  running('odd', 'top-left', MARGIN, '{attr.colophon}', 7, {})] } });
 
 // The cover: the drawing over the whole page, the title on its sky, a name line on the sea.
-const cover = { id: 'portada', header: { elements: [] },
-  footer: { elements: [] }, advancedDesign: { enabled: true, slot: { elements: [
+const NONE = { elements: [] };
+const cover = { id: 'portada', header: NONE, footer: NONE, advancedDesign: { enabled: true,
+  slot: { elements: [
     { kind: 'image', id: 'art', resourceId: 'portada',
       placement: pin('page', 'top-left', 0, 0, { width: mm(PAGE), height: mm(PAGE) }) },
     text('kicker', '{attr.kicker}', LABEL, 8.5, pin('page', 'top-left', MARGIN, 18), CAPS),
-    text('title', '{titleText}', DISPLAY, 58, pin('#kicker', 'below', -0.8, 3,
-      { width: mm(120) }), { lineHeight: 0.95 }),
+    text('title', '{titleText}', DISPLAY, 58, pin('#kicker', 'below', -0.8, 3, { width: mm(120) }),
+      { lineHeight: 0.95 }),
     text('subtitle', '{attr.subtitle}', TEXT, 15, pin('#title', 'below', 0.8, 3),
       { fontWeight: 600 }),
-    text('age', '{attr.age}', LABEL, 9.5, pin('#subtitle', 'below', 0, 5), { ...CAPS,
-      box: { backgroundColor: col('coral'), borderRadius: mm(3.6),
-        padding: { top: mm(1.8), right: mm(3.4), bottom: mm(1.8), left: mm(3.4) } } }),
+    text('age', '{attr.age}', LABEL, 9.5, pin('#subtitle', 'below', 0, 5), { ...CAPS, box: {
+      backgroundColor: col('coral'), borderRadius: mm(3.6),
+      padding: { top: mm(1.8), right: mm(3.4), bottom: mm(1.8), left: mm(3.4) } } }),
     // The field fills the calm band between the wave stripes at 173 and 190 mm.
-    { kind: 'box', id: 'name-field', style: { backgroundColor: col('paper'),
-      borderRadius: mm(3) }, placement: pin('page', 'top-left', MARGIN, 176.9,
-      { width: mm(104), height: mm(9) }) },
-    text('name', '{attr.name}', LABEL, 8.5, pin('page', 'top-left', MARGIN + 5, 180.2), CAPS),
+    { kind: 'box', id: 'name-field', style: { backgroundColor: col('paper'), borderRadius: mm(3) },
+      placement: pin('page', 'top-left', MARGIN, 176.9, { width: mm(104), height: mm(9) }) },
+    text('name', t({ en: 'Name', es: 'Nombre' }), LABEL, 8.5,
+      pin('page', 'top-left', MARGIN + 5, 180.2), CAPS),
     { kind: 'rule', id: 'name-line', direction: 'horizontal', thickness: pt(0.75),
       color: col('muted'), placement: pin('page', 'top-left', MARGIN + 27, 183.2,
         { width: mm(72) }) },
@@ -177,37 +171,66 @@ const chip = (id, fill) => ({ id, fontFamily: LABEL, fontSize: em(0.8), bold: tr
   background: col(fill), borderColor: col(fill === 'paper' ? 'ink' : fill),
   borderWidth: pt(0.75), borderRadius: em(1), paddingX: em(0.45) });
 
-// resourceTypes is declared with the answers below: config() runs later.
-const config = () => ({
-  colorPalette, resourceTypes, tableStyle, tableStyles, footer, header: { elements: [] },
-  locale: t({ en: 'en-us', es: 'es' }), // the language of each edition, and of its bundle
-  page: { width: mm(PAGE), height: mm(PAGE), dpi: 150, margins: { top: mm(MARGIN),
-    bottom: mm(MARGIN), left: mm(MARGIN), right: mm(MARGIN) } },
-  layout: { layoutType: 'single' },
+// #region answers: the answer page reuses the puzzles' data; a resource type numbers it
+const resourceTypes = [ // a plain resource prints no caption; an answer is numbered
+  { id: 'plain', name: 'Plain', shortLabel: '', captionPrefix: '' },
+  { id: 'solucion', ...t({ en: { name: 'Solution', captionPrefix: 'Solution' },
+    es: { name: 'Solución', captionPrefix: 'Solución' } }), shortLabel: 'Sol.' },
+].map((type) => ({ numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal',
+  ...type }));
+const ANSWER_GAP = 6; // mm between the three answers: gap=6mm on their :::columns fence
+const ANSWER_WIDTH = KEY / ((MEASURE - 2 * ANSWER_GAP) / 3); // 54 mm of a 55.3 mm column
+const makeAnswers = (cross, search, list, pic) => [
+  grid('sol-crucigrama', 'solucion', crossword(cross, true), 'solucion-9', ANSWER_WIDTH,
+    { caption: t({ en: 'Crossword', es: 'Crucigrama' }) }),
+  grid('sol-sopa', 'solucion', wordSearch(search, list.map((w) => [w, 'mint'])),
+    'solucion-12', ANSWER_WIDTH, { caption: t({ en: 'Word search', es: 'Sopa de letras' }) }),
+  pic('sol-laberinto', 'solucion', { placement: here(ANSWER_WIDTH), caption: t({
+    en: 'Maze', es: 'Laberinto' }), altText: t({ en: 'The maze and its way out to the sea',
+    es: 'El laberinto y su salida al mar' }) }),
+];
+// #endregion
+
+// Screen edition (htmlViewer.overrides): continuous flow, scaled cover, openers and grids.
+const [S_R, S_K] = [137 / PAGE, 137 / MEASURE];
+const CAP = { fontFamily: LABEL, fontSize: pt(8), gap: mm(2) };
+const sc = (v, k) => (v?.unit && v.unit !== 'em' ? { ...v, value: +(v.value * k).toFixed(2) }
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a,
+    a === 'width' && b?.value === PAGE ? 'fill' : a === 'to' && b === 'page' ? 'container'
+      : sc(b, k)])) : v);
+const sSlot = (s, k, h, bg) => ({ enabled: true, minHeight: mm(+(h * k).toFixed(1)),
+  slot: { elements: s.slot.elements.map((e) => sc(bg && e.id === 'field'
+    ? { ...e, style: { backgroundColor: bg } } : e, k)) } });
+const screen = { header: NONE, footer: NONE, tableStyles: tableStyles.map((s) => sc(s, S_K)),
+  captionStyle: sc(CAP, S_K), headings: { levels: [{ level: 1, span: 'column',
+    breakBefore: { enabled: false }, marginTop: mm(10) }] },
+  headingStyles: [{ id: 'portada', header: NONE, footer: NONE,
+    advancedDesign: sSlot(cover.advancedDesign, S_R, PAGE) },
+    ...Object.entries(BANDS).map(([id, b]) => ({ id, footer: NONE,
+      advancedDesign: sSlot(opener, S_K, BAND, col(b)) }))] };
+const box = (id, g, b, ex) => ({ id, background: col('tint'), borderRadius: mm(3), columnGap: mm(g),
+  padding: { top: mm(4), right: mm(5), bottom: mm(b), left: mm(5) }, ...ex });
+const config = {
+  colorPalette, resourceTypes, tableStyle, tableStyles, footer, header: NONE, captionStyle: CAP,
+  htmlViewer: { overrides: screen }, locale: t({ en: 'en-us', es: 'es' }),
+  layout: { layoutType: 'single' }, paragraphStyles: [{ id: 'banco', textAlign: 'center' }],
+  page: { width: mm(PAGE), height: mm(PAGE), dpi: 150,
+    margins: { top: mm(MARGIN), bottom: mm(MARGIN), left: mm(MARGIN), right: mm(MARGIN) } },
   bodyText: { fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     textAlign: 'left', firstLineIndent: mm(0), paragraphSpacing: true },
   // The H1 line under each design is still measured: in Lilita One, not in Open Sans 700.
-  headings: { fontFamily: DISPLAY, fontWeight: 400, levels: [
-    puzzleLevel,
-    { level: 3, fontFamily: LABEL, fontWeight: 700, fontSize: pt(8.5), lineHeight: pt(13),
-      textTransform: 'uppercase', marginBottom: pt(3) },
-  ] },
+  headings: { fontFamily: DISPLAY, fontWeight: 400, levels: [puzzleLevel, { level: 3,
+    fontFamily: LABEL, fontWeight: 700, fontSize: pt(8.5), lineHeight: pt(13),
+    textTransform: 'uppercase', marginBottom: pt(3) }] },
   headingStyles: [cover, ...puzzleStyles],
-  // The word bank: ink on paper and coral, colours no puzzle's palette changes.
   chipStyles: [chip('palabra', 'paper'), chip('hallada', 'coral')],
   calloutStyles: [
-    { id: 'pistas', background: col('tint'), borderRadius: mm(3), columnGap: mm(8),
-      padding: { top: mm(4), right: mm(5), bottom: mm(4), left: mm(5) },
-      marginTop: pt(0), // the grid above already leaves a line
-      body: { fontSize: pt(10), lineHeight: pt(13), paragraphSpacing: false } },
-    { id: 'dato', background: col('tint'), borderRadius: mm(3), columnGap: mm(6),
-      padding: { top: mm(4), right: mm(5), bottom: mm(4.5), left: mm(5) },
-      titleStyle: { fontFamily: DISPLAY, fontSize: pt(15), fontWeight: 400 },
-      body: { fontSize: pt(10), lineHeight: pt(14) } },
+    box('pistas', 8, 4, { marginTop: pt(0),
+      body: { fontSize: pt(10), lineHeight: pt(13), paragraphSpacing: false } }),
+    box('dato', 6, 4.5, { titleStyle: { fontFamily: DISPLAY, fontSize: pt(15), fontWeight: 400 },
+      body: { fontSize: pt(10), lineHeight: pt(14) } }),
   ],
-  captionStyle: { fontFamily: LABEL, fontSize: pt(8), gap: mm(2) },
-  paragraphStyles: [{ id: 'banco', textAlign: 'center' }], // the word bank's two rows
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // the booklet's text, clues and word bank
@@ -328,7 +351,7 @@ function mazeArt(m, unit, { solved = false } = {}) {
   // Sand above the maze for the nest and sea below it. The answer is square, as deep as
   // the answer grids beside it, so the three captions share a line: the rest of the
   // square goes to the sea, where the hatchling swims, with waves drawn k times larger.
-  const side = 1.5, W = m.cols * unit + 2 * side, top = (solved ? 2.4 : 1.6) * unit;
+  const side = 3, W = m.cols * unit + 2 * side, top = (solved ? 2.4 : 1.6) * unit;
   const foot = solved ? W - m.rows * unit - top : 1.6 * unit, k = solved ? 2 : 1;
   const H = m.rows * unit + top + foot;
   const X = (c) => n(side + c * unit), Y = (r) => n(top + r * unit);
@@ -377,54 +400,32 @@ const picture = (id, typeId, extra) => ({ id, typeId, kind: 'svg', createdAt: 0,
   ...extra });
 // #endregion
 
-const words = searchText.trim().split('\n')[0].split(' '); // the first one comes found
-const share = (count, size) => (count * size) / MEASURE; // a grid's share of the measure
-const puzzles = [
-  grid('crucigrama', 'plain', crossword(crosswordText), 'crucigrama',
-    share(9, CELL / PT_PER_MM), { altText: t({ en: 'An empty crossword, nine squares a side',
-      es: 'Un crucigrama vacío de nueve por nueve' }) }),
+const [words, share] = [searchText.trim().split('\n')[0].split(' '), (c, s) => (c * s) / MEASURE];
+const alt = (en, es) => ({ altText: t({ en, es }) });
+const resources = [
+  grid('crucigrama', 'plain', crossword(crosswordText), 'crucigrama', share(9, CELL / PT_PER_MM),
+    alt('An empty crossword, nine squares a side', 'Un crucigrama vacío de nueve por nueve')),
   grid('sopa', 'plain', wordSearch(searchText, [[words[0], 'coral']]), 'sopa',
-    share(12, CELL / PT_PER_MM), { altText: t({ en: 'A word search, twelve letters a side',
-      es: 'Una sopa de letras de doce por doce' }) }),
-  picture('laberinto', 'plain', { placement: here(1), altText: t({
-    en: 'A maze from a turtle nest to the sea', es: 'Un laberinto desde un nido hasta el mar' }) }),
-  picture('nido', 'plain', { placement: here(1), altText: t({
-    en: 'Eggs under the sand, two hatchlings on their way to the sea',
-    es: 'Huevos bajo la arena y dos crías camino del mar' }) }),
-  picture('portada', 'plain', { altText: t({ en: 'A low sun, a sailing boat and a turtle at sea',
-    es: 'Un sol bajo, un velero y una tortuga en el mar' }) }),
-  picture('olas', 'plain', { altText: '' }), // the field's wavy foot: decoration
+    share(12, CELL / PT_PER_MM),
+    alt('A word search, twelve letters a side', 'Una sopa de letras de doce por doce')),
+  picture('laberinto', 'plain', { placement: here(1),
+    ...alt('A maze from a turtle nest to the sea', 'Un laberinto desde un nido hasta el mar') }),
+  picture('nido', 'plain', { placement: here(1),
+    ...alt('Eggs under the sand, two hatchlings on their way to the sea',
+      'Huevos bajo la arena y dos crías camino del mar') }),
+  picture('portada', 'plain', alt('A low sun, a sailing boat and a turtle at sea',
+    'Un sol bajo, un velero y una tortuga en el mar')),
+  picture('olas', 'plain', { altText: '' }),
+  ...makeAnswers(crosswordText, searchText, words, picture),
 ];
-
-// #region answers: the answer page reuses the puzzles' data; a resource type numbers it
-const resourceTypes = [ // a plain resource prints no caption; an answer is numbered
-  { id: 'plain', name: 'Plain', shortLabel: '', captionPrefix: '' },
-  { id: 'solucion', ...t({ en: { name: 'Solution', captionPrefix: 'Solution' },
-    es: { name: 'Solución', captionPrefix: 'Solución' } }), shortLabel: 'Sol.' },
-].map((type) => ({ numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal',
-  ...type }));
-const ANSWER_GAP = 6; // mm between the three answers: gap=6mm on their :::columns fence
-const ANSWER_WIDTH = KEY / ((MEASURE - 2 * ANSWER_GAP) / 3); // 54 mm of a 55.3 mm column
-const answers = [
-  grid('sol-crucigrama', 'solucion', crossword(crosswordText, true), 'solucion-9', ANSWER_WIDTH,
-    { caption: t({ en: 'Crossword', es: 'Crucigrama' }) }),
-  grid('sol-sopa', 'solucion', wordSearch(searchText, words.map((w) => [w, 'mint'])),
-    'solucion-12', ANSWER_WIDTH, { caption: t({ en: 'Word search', es: 'Sopa de letras' }) }),
-  picture('sol-laberinto', 'solucion', { placement: here(ANSWER_WIDTH), caption: t({
-    en: 'Maze', es: 'Laberinto' }), altText: t({ en: 'The maze and its way out to the sea',
-    es: 'El laberinto y su salida al mar' }) }),
-];
-// #endregion
-const resources = [...puzzles, ...answers];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the pages use, loaded before the build
+const FONTS = {
   Lexend: ['400', '600', '700'], 'Lilita One': ['400'], 'Chivo Mono': ['400', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const allText = [markdown, crosswordText, searchText].join('\n');
-await prepareFonts(allText, config(), kitFonts(FONTS));
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources }, config,
   { ...kitFonts(FONTS), text: allText });
 showPages(doc, { title: t({ en: 'Summer Workbook · Puzzles from the sea',
   es: 'Cuaderno de verano · Pasatiempos del mar' }) });
