@@ -27,7 +27,7 @@
     {"followup": "EF-60", "package": "postext", "note": "the cover and contents styles inherit the level's breakBefore, parity 'any', which is what puts the contents on page 2 without a :::pagebreak; the 'Open every essay on a recto' Variation has to restate 'any' on both styles, or the contents inherit 'odd' and open on page 3 behind a blank verso"}
   ],
   "related": ["front-matter-roman-to-arabic", "letters-edition", "running-heads-by-parity", "magazine-cover-and-contents"],
-  "engine": {"postext": "1.25.0"},
+  "engine": {"postext": "1.136.0"},
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": {"locales": ["en"]},
   "capture": {
@@ -35,7 +35,7 @@
     "card": "crop",
     "focus": {"page": 1, "x": 0, "y": 0.06, "w": 1, "h": 0.5625},
     "pages": "all",
-    "expect": {"pages": [9, 9], "nearEmptyPages": [1]}
+    "expect": {"pages": [9, 9], "nearEmptyPages": [1], "imageMb": 0.95}
   },
   "folio": {
     "paper": {"type": "bookWove", "grammage": 80, "texture": "vellum", "shade": "#fcfaf6"},
@@ -115,5 +115,5 @@
   },
   "license": {"code": "MIT", "content": "CC-BY-4.0"},
   "created": "2026-09-25",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }
