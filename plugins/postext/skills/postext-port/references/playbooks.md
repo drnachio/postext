@@ -439,10 +439,12 @@ Director of the Observatory
 ```
 
 ### B5. Equations
-- A real math source (LaTeX, MathML, OMML) becomes `$…$` / `$$…$$`, with
-  `math.enabled` and the scale and margins set. MathML → LaTeX needs care:
-  add a space after commands, write the decimal comma as `{,}` and use
-  `\text{}` for words.
+- A real math source (LaTeX, OMML) becomes `$…$` / `$$…$$`, with
+  `math.enabled` and the scale and margins set. MathML goes in as it is
+  (postext ≥ 1.137): `<math>` inline, `<math display="block" id="eq:x">` on
+  lines of its own, read from its TeX annotation when it has one (sources.md,
+  XML). For an older postext convert it to LaTeX: add a space after
+  commands, write the decimal comma as `{,}` and use `\text{}` for words.
 - For chemistry and simple formulas use `^sup^`, `~sub~` and Unicode arrows
   (`H~2~O + H~2~O ⇌ H~3~O^+^ + OH^−^`), in an `equation` paragraph style
   (centred, no indent) when displayed. mhchem works too:

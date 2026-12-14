@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Inline-Formatierung und Formeln',
   description: 'Auszeichnungen innerhalb einer Textzeile: Hervorhebungen, Verlinkungen, Chips, Zeichenformate, Kapitälchen, Tabulatoren, Satzrichtungen, CJK-Annotationen und LaTeX-Formeln',
   lang: 'de',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-14',
   readingTime: '27 min',
   order: 28,
   parent: 'document-format',
@@ -471,3 +471,31 @@ Apply the projection of \eqref{eq:projection} to any member of the class.
 
 By :ref{id="thm:main"}, the objective is unchanged.
 ```
+
+### MathML im Text
+
+Eine Formel kann auch in MathML geschrieben sein, so wie Wikipedia, mit MathJax oder Pandoc gesetzte Seiten, der Formeleditor von Word und das XML von Zeitschriftenartikeln sie liefern. Seit postext 1.137 wird ein `<math>`-Element im Text (oder `<mml:math>`, mit beliebigem Namensraum-Präfix) als die Formel gelesen, die es darstellt, so als wäre sie in TeX geschrieben:
+
+- Ein Element innerhalb einer Textzeile ist eine Inline-Formel wie `$…$`.
+- Ein Element mit `display="block"` (oder `mode="display"`) allein auf seinen Zeilen ist eine abgesetzte Formel wie `$$…$$`. Seine `id` nummeriert sie wie ein `\label{…}`, sodass `\eqref{eq:x}` und `:ref{id="eq:x"}` sie finden. Ein `display="block"`-Element mitten im Satz wird in der Zeile gesetzt, im Stil einer abgesetzten Formel.
+- Ein `<semantics>`-Element, dessen `<annotation encoding="application/x-tex">` den TeX-Quelltext enthält, wie Wikipedia und MathJax es schreiben, wird aus dieser Annotation gelesen: Die Formel wird aus dem TeX ihres Autors gesetzt. Die Hülle `{\displaystyle …}` von Wikipedia entfällt.
+- Ohne Annotation wird Präsentations-MathML umgewandelt: Token (`mi`, `mn`, `mo`, `mtext`, `ms`, `mspace`), Indizes und Grenzen (`msub`, `msup`, `munderover`…), Brüche, Wurzeln, Akzente und geschweifte Klammern, dehnbare Begrenzer, Tabellen (eine Matrix zwischen Begrenzern, `cases` nach einer geschweiften Klammer, ausgerichtete Zeilen, `mlabeledtr`-Zeilen mit ihren Marken), `mstyle`, `mathvariant`, `mathcolor`, `menclose`, `mphantom` und `mmultiscripts`.
+- MathML in Inline-Code oder in einem Codeblock bleibt Code.
+
+Danach verhält sich die Formel wie jede andere. Sie übernimmt die `math`-Einstellungen, MathJax zeichnet sie, und die HTML- und EPUB-Ausgaben sowie das getaggte PDF schreiben sie wieder als MathML.
+
+```md
+Die Lösungen sind <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>.
+
+<math display="block" id="eq:euler"><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math>
+
+Die eulersche Identität \eqref{eq:euler} verbindet fünf Konstanten.
+```
+
+Im Bedienfeld **Prüfungen** benennen drei Meldungen der Kategorie `math`, was beim Lesen nicht gelang:
+
+- `mathmlInvalid`: Das Markup ist nicht wohlgeformt (ein Element wurde in falscher Reihenfolge oder nie geschlossen). Es erscheint als Text.
+- `mathmlContentOnly`: Content-MathML (`<apply>`, `<ci>`…) ohne Präsentationsform und ohne TeX-Annotation. Die Formel erscheint in Rot.
+- `mathmlElement`: Ein Element, das Postext nicht liest, wurde nur mit seinem Inhalt gesetzt (`<mlongdiv>` und `<mstack>` verlieren ihre Anordnung, `<mglyph>` sein Bild). Prüfen Sie die Formel.
+
+`markdown.mathml: false` gibt das Markup als Text aus, wie es postext 1.136 und früher taten (siehe [Konfiguration › Wie Markdown gelesen wird](/de/docs/configuration-text#wie-markdown-gelesen-wird)). Im Code liefert `mathMLToTex(xml)` aus `postext` das TeX eines Elements: `{ ok: true, tex, display, id, notes }` oder `{ ok: false, reason }` für Markup, das es nicht lesen kann.

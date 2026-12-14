@@ -216,8 +216,7 @@ function optionsKey(options: ParseOptions | undefined): string {
   const scores = options?.scores !== false, diagrams = options?.diagrams !== false; // #1958
   const plus = options?.plusUnderline === true;
   const editing = options?.editing === true;
-  const gfm = options?.gfm === true, mathml = options?.mathml === true; // #2105
-  const when = (options?.conditions?.key ?? '') + (options?.glossary?.key ?? '') + quotePairsKey(options?.quotes) + (options?.diagramInputs ? `[${options.diagramInputs.join(',')}]` : ''); // #1950, #1960, #1961, #1965, #1969
+  const gfm = options?.gfm === true, mathml = options?.mathml === true, when = (options?.conditions?.key ?? '') + (options?.glossary?.key ?? '') + quotePairsKey(options?.quotes) + (options?.diagramInputs ? `[${options.diagramInputs.join(',')}]` : ''); // #1950, #1960, #1961, #1965, #1969
   return fences && !indented && scores && diagrams && !plus && !editing && !gfm && !mathml && !when ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${diagrams ? '' : 'd'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}${mathml ? 'm' : ''}${when ? `w${when}` : ''}`;
 }
 

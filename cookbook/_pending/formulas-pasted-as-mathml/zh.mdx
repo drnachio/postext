@@ -1,0 +1,67 @@
+---
+title: "以MathML粘贴进来的公式"
+summary: "一章统计学内容，公式是从百科全书、期刊XML和手写文件粘贴来的MathML，排出来和用TeX书写的一样。"
+plain: "一本统计学书中的一章，公式是从网页和文章文件里复制来的，用的是浏览器显示数学的格式；Postext直接把它们排在页面上，不需要任何人重写。"
+description: "把维基百科、JATS和手写的MathML粘贴进Markdown：Postext把每个<math>元素读作一个公式，并按它的id编号。"
+question: "可以把维基百科或期刊文章里的 MathML 公式粘贴到 Postext 吗？"
+aliases: ["MathML", "粘贴公式", "维基百科公式", "JATS", "mml:math", "MathML转LaTeX", "mathMLToTex", "markdown.mathml"]
+---
+
+## 成品一览
+
+一本统计学入门书的两页，开本156 × 234 mm，正文用Crimson Pro，标题用砖红色的Fira Sans：正态分布、它的密度函数、标准分数、68–95–99.7法则，以及两个变量的协方差矩阵。Markdown里的公式全是MathML，没有一处是TeX。密度函数从一个百科页面粘贴而来，法则来自一篇期刊文章的XML，其余是手写的。页面上有三个编号的行间公式，正文按编号引用；行内公式像任何`$…$`一样排在行中。页面下方，本配方列出Postext从每个元素读出的TeX。
+
+## 做法
+
+### 1 · 把`<math>`元素粘贴在公式所在的位置
+
+<Excerpt region="answer" />
+
+Postext把正文中的`<math>`元素读作它要绘制的公式（自postext 1.137起）。在一行文字中间，它是行内公式；单独占据几行并带有`display="block"`时，它是行间公式。`markdown.mathml`默认开启，[简短回答](#简短回答)把它写出来，是为了让这个选择一目了然。行内代码和代码块里的MathML保持为代码，所以一章也可以展示它所讨论的标记。
+
+### 2 · 来源带有TeX时就用TeX
+
+用MathJax显示公式的百科页面，会把每个公式发布为一个`<semantics>`元素：表现树，以及旁边一个`<annotation encoding="application/x-tex">`，里面是作者写的TeX。Postext根据这条注释排出公式，并去掉页面加上的`{\displaystyle …}`外壳，因此这两页中的密度函数就是作者自己的TeX，连同其中的`\left(`和`\right)`。页面留在树里的注释和字符引用（`&#x03C3;<!-- σ -->`）不会造成问题。
+
+### 3 · 没有TeX时转换表现型MathML
+
+法则来自一篇JATS格式期刊文章的XML，其中的MathML带有`mml:`前缀，没有注释。Postext逐个元素转换这棵树：右对齐、左对齐的表格变成`aligned`块；协方差矩阵是括在圆括号里的表格，变成`pmatrix`。分数、根式、上下标、重音符号、可伸缩的括号和`mathvariant`（正态分布的花体N）也都按同样方式转换。
+
+### 4 · 用`id`给公式编号
+
+行间元素的`id`相当于`\label`：`<math display="block" id="eq:rule">`编号为(2)，正文中的`\eqref{eq:rule}`印出这个编号并链接到该公式。粘贴来的MathML如果没有`id`，可以自己加上。
+
+### 5 · 查看Postext读到了什么
+
+<Excerpt region="read" />
+
+`mathMLToTex(xml)`就是排版时所用的读取过程，已导出供你自己的代码使用。页面下方列出每个元素、其TeX的来源（注释还是表现树）以及TeX本身。
+
+## 变化
+
+### 改为原样印出标记
+
+讲MathML的章节如果在代码之外引用元素，就需要按原样印出它们。`markdown.mathml: false`会在整本书中关闭这种读取。
+
+```diff
+-const markdownReading = { mathml: true };
++const markdownReading = { mathml: false };
+```
+
+### 把TeX留在章节里
+
+要一次性转换一章并在其中保留TeX，把每个元素替换为`mathMLToTex`返回的结果，放在`$`或`$$`之间，并为它的`id`加上`\label{…}`。
+
+```js
+const tex = markdown.replace(/<math\b[\s\S]*?<\/math>/g, (xml) => {
+  const read = mathMLToTex(xml);
+  if (!read.ok) return xml;
+  return read.display ? `$$${read.tex}${read.id ? ` \\label{${read.id}}` : ''}$$` : `$${read.tex}$`;
+});
+```
+
+## 常见问题
+
+- 格式不正确的标记（元素关闭顺序错乱，或从未关闭）会作为文字印出，并给出指明该元素的`mathmlInvalid`警告。粘贴的片段最常缺的是结束标签。
+- Content MathML（`<apply>`、`<ci>`）描述的是含义而不是版式，没有可绘制的内容。没有TeX注释时，它会以红色印出，并给出`mathmlContentOnly`警告；大多数写Content MathML的来源也会同时给出表现树或TeX。
+- 小学算术的版式（`<mlongdiv>`、`<mstack>`）会被读作由其内容排成的一行，失去原有版式，并给出`mathmlElement`警告。长除法请写成表格或用TeX书写。

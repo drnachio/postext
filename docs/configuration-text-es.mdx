@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Texto base',
   description: 'Cómo configurar la tipografía del texto corrido: fuente, cuerpo, interlineado, colores, justificación, partición de líneas, citas, verso, saltos de sección, tabulaciones, letras capitulares y lectura del Markdown.',
   lang: 'es',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '29 min',
   order: 7,
   parent: 'configuration',
@@ -745,7 +745,7 @@ Asegúrate de cargar esa familia antes de componer (consulta [Fuentes personaliz
 
 ## Lectura del Markdown
 
-`markdown.compat` decide si el motor lee GitHub Flavored Markdown además de la sintaxis propia de Postext. Es un ajuste de todo el libro, fuera de `bodyText`. Desde postext 1.119.
+`markdown.compat` decide si el motor lee GitHub Flavored Markdown además de la sintaxis propia de Postext (desde postext 1.119), y `markdown.mathml`, si lee las fórmulas escritas en MathML (desde postext 1.137). Los dos son ajustes de todo el libro, fuera de `bodyText`; en el Sandbox son **Sintaxis** y **Leer MathML**, en Diseño › Tipografía › Markdown.
 
 <table>
   <thead>
@@ -763,6 +763,12 @@ Asegúrate de cargar esa familia antes de componer (consulta [Fuentes personaliz
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> lee las tablas con barras verticales como recursos de tabla, las imágenes solas en su línea como recursos de imagen, las líneas de separación como saltos de sección (<a href="#saltos-de-sección">Saltos de sección</a>) y los enlaces por referencia y automáticos como enlaces corrientes, y anota cada conversión como aviso de contenido <code>gfmConverted</code> (véase <a href="/es/docs/document-format#markdown-de-otras-herramientas">Formato del documento › Markdown de otras herramientas</a>). <code>'none'</code> lee solo la sintaxis de Postext, como hasta postext 1.118: esas construcciones se imprimen como texto y las imágenes se descartan.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Lee un elemento <code>&lt;math&gt;</code> del texto como la fórmula que dibuja, a partir de su anotación TeX si la tiene (véase <a href="/es/docs/document-format-inline#mathml-en-el-texto">Formato del documento › MathML en el texto</a>). <code>false</code> imprime su marcado como texto, como hasta postext 1.136.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -771,4 +777,4 @@ Asegúrate de cargar esa familia antes de componer (consulta [Fuentes personaliz
 markdown: { compat: 'none' },
 ```
 
-Las configuraciones guardadas con `configVersion` 22 o anterior se fijan en `markdown: { compat: 'none' }` al leerse (`pinLegacyMarkdown`), salvo que se sepa que sus capítulos no contienen ninguna de estas construcciones, de modo que ningún libro guardado cambia sus páginas (véase [Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior)). Una configuración guardada solo conserva `markdown` cuando vale `'none'`. La línea de comandos lo fija durante una ejecución con `--markdown gfm|none` (véase [Línea de comandos](/es/docs/command-line#opciones-para-cualquier-libro)).
+Las configuraciones guardadas con `configVersion` 22 o anterior se fijan en `markdown: { compat: 'none' }` al leerse (`pinLegacyMarkdown`), salvo que se sepa que sus capítulos no contienen ninguna de estas construcciones, de modo que ningún libro guardado cambia sus páginas (véase [Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior)). Las configuraciones guardadas con `configVersion` 26 o anterior se fijan del mismo modo en `markdown: { mathml: false }` (`pinLegacyMathML`) si algún capítulo puede contener `<math`, o si no se pasan los capítulos. Una configuración guardada solo conserva `markdown` cuando `compat` vale `'none'` o `mathml` vale `false`. La línea de comandos lo fija durante una ejecución con `--markdown gfm|none` (véase [Línea de comandos](/es/docs/command-line#opciones-para-cualquier-libro)).

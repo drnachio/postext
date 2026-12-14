@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Κυρίως κείμενο',
   description: 'Ρυθμίσεις τυπογραφίας και σύνθεσης για το κυρίως κείμενο: γραμματοσειρά, μέγεθος, διάστιχο, χρώματα, εσοχές, στοίχιση, παραθέματα, στίχοι, αλλαγές ενότητας, στάσεις στηλοθέτη, αρχιγράμματα και ανάγνωση του Markdown',
   lang: 'el',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '26 min',
   order: 7,
   parent: 'configuration',
@@ -732,7 +732,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 
 ## Ανάγνωση του Markdown
 
-Το `markdown.compat` ορίζει αν η μηχανή διαβάζει GitHub Flavored Markdown πέρα από τη σύνταξη του Postext. Είναι ρύθμιση για όλο το βιβλίο, έξω από το `bodyText`. Από το postext 1.119.
+Το `markdown.compat` ορίζει αν η μηχανή διαβάζει GitHub Flavored Markdown πέρα από τη σύνταξη του Postext (από το postext 1.119) και το `markdown.mathml` αν διαβάζει τύπους γραμμένους σε MathML (από το postext 1.137). Και οι δύο είναι ρυθμίσεις για όλο το βιβλίο, έξω από το `bodyText`. Στο Sandbox είναι τα **Σύνταξη** και **Ανάγνωση MathML**, στο Σχεδίαση › Τυπογραφία › Markdown.
 
 <table>
   <thead>
@@ -750,6 +750,12 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> διαβάζει τους πίνακες με κάθετες γραμμές ως πόρους πίνακα, τις εικόνες που στέκονται μόνες στη γραμμή τους ως πόρους εικόνας, τα θεματικά διαχωριστικά ως αλλαγές ενότητας (<a href="#αλλαγές-ενότητας">Αλλαγές ενότητας</a>) και τους συνδέσμους αναφοράς και τους αυτόματους συνδέσμους ως κανονικούς συνδέσμους, ενώ καταγράφει κάθε μετατροπή ως προειδοποίηση περιεχομένου <code>gfmConverted</code> (βλ. <a href="/el/docs/document-format#markdown-από-άλλα-εργαλεία">Μορφή εγγράφου › Markdown από άλλα εργαλεία</a>). <code>'none'</code> διαβάζει μόνο τη σύνταξη του Postext, όπως έως το postext 1.118: αυτές οι δομές τυπώνονται ως κείμενο και οι εικόνες παραλείπονται.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Διαβάζει ένα στοιχείο <code>&lt;math&gt;</code> του κειμένου ως τον τύπο που σχεδιάζει, από την επισημείωση TeX του όταν έχει (βλ. <a href="/el/docs/document-format-inline#mathml-μέσα-στο-κείμενο">Μορφή εγγράφου › MathML μέσα στο κείμενο</a>). Το <code>false</code> τυπώνει τη σήμανσή του ως κείμενο, όπως έως το postext 1.136.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -758,4 +764,4 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 markdown: { compat: 'none' },
 ```
 
-Οι διαμορφώσεις που αποθηκεύτηκαν με `configVersion` 22 ή παλαιότερο κλειδώνονται σε `markdown: { compat: 'none' }` όταν διαβάζονται (`pinLegacyMarkdown`), εκτός αν είναι γνωστό ότι τα κεφάλαιά τους δεν περιέχουν καμία από αυτές τις δομές, ώστε κανένα αποθηκευμένο βιβλίο να μην αλλάξει σελίδες (βλ. [Πακέτα γραμμένα από το postext 1.4 ή παλαιότερο](/el/docs/configuration-bundles#πακέτα-γραμμένα-από-το-postext-14-ή-παλαιότερο)). Μια αποθηκευμένη διαμόρφωση κρατά το `markdown` μόνο όταν είναι `'none'`. Η γραμμή εντολών το ορίζει για μία εκτέλεση με `--markdown gfm|none` (βλ. [Γραμμή εντολών](/el/docs/command-line#επιλογές-για-κάθε-βιβλίο)).
+Οι διαμορφώσεις που αποθηκεύτηκαν με `configVersion` 22 ή παλαιότερο κλειδώνονται σε `markdown: { compat: 'none' }` όταν διαβάζονται (`pinLegacyMarkdown`), εκτός αν είναι γνωστό ότι τα κεφάλαιά τους δεν περιέχουν καμία από αυτές τις δομές, ώστε κανένα αποθηκευμένο βιβλίο να μην αλλάξει σελίδες (βλ. [Πακέτα γραμμένα από το postext 1.4 ή παλαιότερο](/el/docs/configuration-bundles#πακέτα-γραμμένα-από-το-postext-14-ή-παλαιότερο)). Οι διαμορφώσεις που αποθηκεύτηκαν με `configVersion` 26 ή παλαιότερο κλειδώνονται με τον ίδιο τρόπο σε `markdown: { mathml: false }` (`pinLegacyMathML`) όταν κάποιο κεφάλαιο μπορεί να περιέχει `<math` ή όταν τα κεφάλαια δεν δίνονται. Μια αποθηκευμένη διαμόρφωση κρατά το `markdown` μόνο όταν το `compat` είναι `'none'` ή το `mathml` είναι `false`. Η γραμμή εντολών το ορίζει για μία εκτέλεση με `--markdown gfm|none` (βλ. [Γραμμή εντολών](/el/docs/command-line#επιλογές-για-κάθε-βιβλίο)).

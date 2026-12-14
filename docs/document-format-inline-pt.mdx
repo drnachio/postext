@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Formatação em linha e fórmulas',
   description: 'Marcações usadas dentro da linha: ênfase, links, chips, versaletes, tabulações, texto vertical, anotações chinesas e japonesas, direção do texto e fórmulas LaTeX',
   lang: 'pt',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-14',
   readingTime: '32 min',
   order: 28,
   parent: 'document-format',
@@ -483,3 +483,31 @@ Apply the projection of \eqref{eq:projection} to any member of the class.
 
 By :ref{id="thm:main"}, the objective is unchanged.
 ```
+
+### MathML no texto
+
+Uma fórmula também pode vir escrita em MathML, que é como a entregam a Wikipédia, as páginas compostas com MathJax ou Pandoc, o editor de equações do Word e o XML de artigos de periódicos. Desde o postext 1.137, um elemento `<math>` no texto (ou `<mml:math>`, com qualquer prefixo de namespace) é lido como a fórmula que ele desenha, como se tivesse sido escrito em TeX:
+
+- Um elemento dentro de uma linha de texto é uma fórmula em linha, como `$…$`.
+- Um elemento com `display="block"` (ou `mode="display"`) sozinho nas suas linhas é uma fórmula em destaque, como `$$…$$`. O `id` dele a numera como faria um `\label{…}`, de modo que `\eqref{eq:x}` e `:ref{id="eq:x"}` a encontram. Um elemento `display="block"` no meio de uma frase é composto na linha, no estilo das fórmulas em destaque.
+- Um elemento `<semantics>` cuja `<annotation encoding="application/x-tex">` contém o código TeX, como escrevem a Wikipédia e o MathJax, é lido a partir dessa anotação: a fórmula é composta com o TeX do próprio autor. O invólucro `{\displaystyle …}` da Wikipédia é descartado.
+- Sem anotação, o MathML de apresentação é convertido: tokens (`mi`, `mn`, `mo`, `mtext`, `ms`, `mspace`), índices e limites (`msub`, `msup`, `munderover`…), frações, radicais, acentos e chaves, delimitadores extensíveis, tabelas (uma matriz entre delimitadores, `cases` depois de uma chave, linhas alinhadas, linhas `mlabeledtr` com seus rótulos), `mstyle`, `mathvariant`, `mathcolor`, `menclose`, `mphantom` e `mmultiscripts`.
+- MathML dentro de um trecho de código ou de um bloco de código continua sendo código.
+
+Daí em diante a fórmula é como qualquer outra: recebe os ajustes de `math`, o MathJax a desenha, e as edições HTML e EPUB e o PDF marcado a escrevem de volta como MathML.
+
+```md
+As raízes são <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>.
+
+<math display="block" id="eq:euler"><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math>
+
+A identidade de Euler \eqref{eq:euler} reúne cinco constantes.
+```
+
+No painel Verificações, três avisos da categoria `math` apontam o que a leitura não conseguiu fazer:
+
+- `mathmlInvalid`: a marcação não está bem formada (um elemento fechado fora de ordem, ou nunca fechado). Ela é impressa como texto.
+- `mathmlContentOnly`: MathML de conteúdo (`<apply>`, `<ci>`…) sem forma de apresentação nem anotação TeX. A fórmula é impressa em vermelho.
+- `mathmlElement`: um elemento que o Postext não lê foi composto só com o seu conteúdo (`<mlongdiv>` e `<mstack>` perdem a disposição, `<mglyph>` a imagem). Confira a fórmula.
+
+`markdown.mathml: false` imprime a marcação como texto, como faziam o postext 1.136 e anteriores (veja [Configuração › Leitura do Markdown](/pt/docs/configuration-text#leitura-do-markdown)). No código, `mathMLToTex(xml)` de `postext` devolve o TeX de um elemento: `{ ok: true, tex, display, id, notes }`, ou `{ ok: false, reason }` para uma marcação que ele não consegue ler.

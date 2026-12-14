@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '正文',
   description: '正文排版与字体排印设置：字体、字号与行距、配色、缩进、两端对齐、引文、诗歌、分节符、制表位、首字下沉与 Markdown 读取方式',
   lang: 'zh',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '20分钟',
   order: 7,
   parent: 'configuration',
@@ -734,7 +734,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // 仅采用 EB Garamo
 
 ## Markdown 读取方式
 
-`markdown.compat` 决定引擎在 Postext 自身语法之外是否读取 GitHub Flavored Markdown。它是全书范围的设置，不属于 `bodyText`。自 postext 1.119 起。
+`markdown.compat` 决定引擎在 Postext 自身语法之外是否读取 GitHub Flavored Markdown（自 postext 1.119 起），`markdown.mathml` 决定是否读取用 MathML 写成的公式（自 postext 1.137 起）。两者都是全书范围的设置，不属于 `bodyText`；在沙盒中即**版面设计 › 字体排印 › Markdown**里的**语法**和**读取 MathML**。
 
 <table>
   <thead>
@@ -752,6 +752,12 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // 仅采用 EB Garamo
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> 将管道表格读作表格资源，将独占一行的图片读作图片资源，将分隔线读作分节符（<a href="#分节符">分节符</a>），将引用式链接和自动链接读作普通链接，并把每次转换记为一条 <code>gfmConverted</code> 内容警告（见<a href="/zh/docs/document-format#来自其他工具的-markdown">文档格式 › 来自其他工具的 Markdown</a>）。<code>'none'</code> 只读取 Postext 自身的语法，与 postext 1.118 及以前相同：这些结构按文字印出，图片被略去。</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>将正文中的 <code>&lt;math&gt;</code> 元素读作它所表示的公式；带有 TeX 注解时从注解读取（见<a href="/zh/docs/document-format-inline#正文中的-mathml">文档格式 › 正文中的 MathML</a>）。<code>false</code> 把其标记按文字印出，与 postext 1.136 及以前相同。</td>
+    </tr>
   </tbody>
 </table>
 
@@ -760,4 +766,4 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // 仅采用 EB Garamo
 markdown: { compat: 'none' },
 ```
 
-以 `configVersion` 22 或更早保存的配置，读取时会被锁定为 `markdown: { compat: 'none' }`（`pinLegacyMarkdown`），除非已知其章节不含这些结构，因此已保存的书页面不会改变（见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）。保存的配置只在值为 `'none'` 时才保留 `markdown`。命令行可用 `--markdown gfm|none` 在本次运行中设定它（见[命令行](/zh/docs/command-line#适用于所有图书的选项)）。
+以 `configVersion` 22 或更早保存的配置，读取时会被锁定为 `markdown: { compat: 'none' }`（`pinLegacyMarkdown`），除非已知其章节不含这些结构，因此已保存的书页面不会改变（见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）。以 `configVersion` 26 或更早保存的配置，只要章节可能含有 `<math`，或者未传入章节，读取时同样会被锁定为 `markdown: { mathml: false }`（`pinLegacyMathML`）。保存的配置只在 `compat` 为 `'none'` 或 `mathml` 为 `false` 时才保留 `markdown`。命令行可用 `--markdown gfm|none` 在本次运行中设定它（见[命令行](/zh/docs/command-line#适用于所有图书的选项)）。

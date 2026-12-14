@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Texto do corpo',
   description: 'Tipografia do texto corrido: fonte, corpo, entrelinha, cores, recuos, justificação, citações, verso, quebras de seção, tabulações, capitulares e leitura do Markdown',
   lang: 'pt',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '28 min',
   order: 7,
   parent: 'configuration',
@@ -736,7 +736,7 @@ Certifique-se de carregar a família antes de diagramar (veja [Fontes personaliz
 
 ## Leitura do Markdown
 
-`markdown.compat` decide se o motor lê GitHub Flavored Markdown além da sintaxe própria do Postext. É um ajuste do livro inteiro, fora de `bodyText`. Desde o postext 1.119.
+`markdown.compat` decide se o motor lê GitHub Flavored Markdown além da sintaxe própria do Postext (desde o postext 1.119), e `markdown.mathml`, se lê fórmulas escritas em MathML (desde o postext 1.137). Os dois são ajustes do livro inteiro, fora de `bodyText`; no Sandbox, são **Sintaxe** e **Ler MathML**, em Design › Tipografia › Markdown.
 
 <table>
   <thead>
@@ -754,6 +754,12 @@ Certifique-se de carregar a família antes de diagramar (veja [Fontes personaliz
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> lê tabelas com barras verticais como recursos de tabela, imagens sozinhas na linha como recursos de imagem, linhas de separação como quebras de seção (<a href="#quebras-de-seção">Quebras de seção</a>) e links por referência e autolinks como links comuns, registrando cada conversão como aviso de conteúdo <code>gfmConverted</code> (veja <a href="/pt/docs/document-format#markdown-de-outras-ferramentas">Formato do documento › Markdown de outras ferramentas</a>). <code>'none'</code> lê apenas a sintaxe do Postext, como até o postext 1.118: essas construções são impressas como texto e as imagens ficam de fora.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Lê um elemento <code>&lt;math&gt;</code> do texto como a fórmula que ele desenha, a partir da anotação TeX quando ele tem uma (veja <a href="/pt/docs/document-format-inline#mathml-no-texto">Formato do documento › MathML no texto</a>). <code>false</code> imprime a marcação como texto, como até o postext 1.136.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -762,4 +768,4 @@ Certifique-se de carregar a família antes de diagramar (veja [Fontes personaliz
 markdown: { compat: 'none' },
 ```
 
-Configurações salvas com `configVersion` 22 ou anterior são fixadas em `markdown: { compat: 'none' }` ao serem lidas (`pinLegacyMarkdown`), a menos que se saiba que os capítulos não têm nenhuma dessas construções, para que nenhum livro salvo mude de páginas (veja [Pacotes gravados pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)). Uma configuração salva só mantém `markdown` quando ele vale `'none'`. A linha de comando o define durante uma execução com `--markdown gfm|none` (veja [Linha de comando](/pt/docs/command-line#opções-para-qualquer-livro)).
+Configurações salvas com `configVersion` 22 ou anterior são fixadas em `markdown: { compat: 'none' }` ao serem lidas (`pinLegacyMarkdown`), a menos que se saiba que os capítulos não têm nenhuma dessas construções, para que nenhum livro salvo mude de páginas (veja [Pacotes gravados pelo postext 1.4 ou anterior](/pt/docs/configuration-bundles#pacotes-gravados-pelo-postext-14-ou-anterior)). Configurações salvas com `configVersion` 26 ou anterior são fixadas do mesmo modo em `markdown: { mathml: false }` (`pinLegacyMathML`) quando algum capítulo pode conter `<math`, ou quando os capítulos não são informados. Uma configuração salva só mantém `markdown` quando `compat` vale `'none'` ou `mathml` vale `false`. A linha de comando o define durante uma execução com `--markdown gfm|none` (veja [Linha de comando](/pt/docs/command-line#opções-para-qualquer-livro)).

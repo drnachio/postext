@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Inline formatting and formulas',
   description: 'Inline markup and LaTeX math: emphasis, links, chips, character styles, highlights, small capitals, tab stops, vertical and East Asian marks, text direction, and mathematical formulas',
   lang: 'en',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-14',
   readingTime: '29 min',
   order: 28,
   parent: 'document-format',
@@ -475,3 +475,32 @@ Apply the projection of \eqref{eq:projection} to any member of the class.
 
 By :ref{id="thm:main"}, the objective is unchanged.
 ```
+
+### MathML in the text
+
+A formula can also be written in MathML, as Wikipedia, pages typeset with MathJax or Pandoc, Word's equation editor, and the XML of journal articles give it. Since postext 1.137 a `<math>` element in the text (or `<mml:math>`, with any namespace prefix) is read as the formula it draws, as if it had been written in TeX:
+
+- An element inside a line of text is an inline formula, like `$…$`.
+- An element with `display="block"` (or `mode="display"`) alone on its lines is a display formula, like `$$…$$`. Its `id` numbers it as a `\label{…}` would, so `\eqref{eq:x}` and `:ref{id="eq:x"}` find it. A `display="block"` element inside a sentence is set in the line, in display style.
+- A `<semantics>` element whose `<annotation encoding="application/x-tex">` holds the TeX source, as Wikipedia and MathJax write it, is read from that annotation: the formula is set from its author's own TeX. Wikipedia's `{\displaystyle …}` wrapper is dropped.
+- Without an annotation, presentation MathML is converted: tokens (`mi`, `mn`, `mo`, `mtext`, `ms`, `mspace`), scripts and limits (`msub`, `msup`, `munderover`…), fractions, radicals, accents and braces, stretchy fences, tables (a matrix between fences, `cases` after a brace, aligned rows, `mlabeledtr` rows with their tags), `mstyle`, `mathvariant`, `mathcolor`, `menclose`, `mphantom`, and `mmultiscripts`.
+- MathML inside a code span or a code fence stays code.
+
+From then on the formula is like any other: it takes the `math` settings, MathJax draws it, and the HTML and EPUB editions and the tagged PDF write it back as MathML.
+
+```md
+The roots are <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>.
+
+<math display="block" id="eq:euler"><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math>
+
+Euler's identity \eqref{eq:euler} joins five constants.
+```
+
+Three problems of the `math` check in the Checks panel name what the reading could not do:
+
+- `mathmlInvalid`: the markup is not well formed (an element closed out of order, or never closed). It prints as text.
+- `mathmlContentOnly`: Content MathML (`<apply>`, `<ci>`…) with no presentation form and no TeX annotation. The formula prints in red.
+- `mathmlElement`: an element Postext does not read was set as its content alone (`<mlongdiv>` and `<mstack>` lose their layout, `<mglyph>` its picture). Check the formula.
+
+`markdown.mathml: false` prints the markup as text, as postext 1.136 and earlier did (see [Configuration › Markdown reading](/en/docs/configuration-text#markdown-reading)). In code, `mathMLToTex(xml)` from `postext` returns the TeX of one element: `{ ok: true, tex, display, id, notes }`, or `{ ok: false, reason }` for markup it cannot read.
+

@@ -1,0 +1,67 @@
+---
+title: "Des formules collées en MathML"
+summary: "Un chapitre de statistique dont les formules sont du MathML collé d’une encyclopédie, du XML d’une revue et d’un fichier écrit à la main."
+plain: "Un chapitre d’un manuel de statistique dont les formules ont été copiées de pages web et de fichiers d’articles, dans le format que les navigateurs utilisent pour les maths, et que Postext compose sur la page sans que personne les réécrive."
+description: "Du MathML de Wikipédia, de JATS ou écrit à la main, collé dans le Markdown : Postext lit chaque élément <math> comme une formule, numérotée par son id."
+question: "Puis-je coller dans Postext des formules MathML venues de Wikipédia ou d'un article de revue ?"
+aliases: ["MathML", "coller des formules", "formules de Wikipédia", "JATS", "mml:math", "MathML vers LaTeX", "mathMLToTex", "markdown.mathml"]
+---
+
+## Ce que vous allez composer
+
+Deux pages d’un manuel d’initiation à la statistique, au format 156 × 234 mm, en Crimson Pro avec des titres en Fira Sans rouge brique : la loi normale, sa densité, les scores centrés réduits, la règle 68-95-99,7 et la matrice de covariance de deux variables. Toutes les formules du Markdown sont en MathML, aucune en TeX. La densité a été collée depuis une page d’encyclopédie, la règle depuis le XML d’un article de revue, et le reste a été écrit à la main. Les pages montrent trois équations centrées numérotées, citées par leur numéro dans le texte, et des formules en ligne composées dans la ligne comme n’importe quel `$…$`. Sous les pages, la recette liste le TeX que Postext a lu dans chaque élément.
+
+## Préparation
+
+### 1 · Coller l’élément `<math>` à la place de la formule
+
+<Excerpt region="answer" />
+
+Postext lit un élément `<math>` dans le texte comme la formule qu’il dessine (depuis postext 1.137). Au milieu d’une ligne de texte, c’est une formule en ligne ; seul sur ses lignes avec `display="block"`, c’est une équation centrée. `markdown.mathml` est activé par défaut : la [réponse courte](#la-réponse-courte) l’écrit pour que le choix se voie. Les spans et les blocs de code gardent leur MathML comme du code ; un chapitre peut donc aussi montrer le balisage dont il parle.
+
+### 2 · Prendre le TeX quand la source le donne
+
+Une page d’encyclopédie qui affiche ses formules avec MathJax publie chacune sous la forme d’un élément `<semantics>` : l’arbre de présentation et, à côté, une `<annotation encoding="application/x-tex">` qui contient le TeX écrit par l’auteur. Postext compose la formule à partir de cette annotation et retire l’enveloppe `{\displaystyle …}` ajoutée par la page ; la densité de ces pages est donc le TeX de l’auteur, avec ses `\left(` et `\right)`. Les commentaires et les références de caractère que la page laisse dans l’arbre (`&#x03C3;<!-- σ -->`) ne gênent pas.
+
+### 3 · Convertir le MathML de présentation quand il n’y a pas de TeX
+
+La règle vient du XML JATS d’un article de revue, où le MathML porte le préfixe `mml:` et aucune annotation. Postext convertit l’arbre élément par élément : le tableau, aligné à droite et à gauche, devient un bloc `aligned` ; la matrice de covariance, un tableau entre parenthèses, devient une `pmatrix`. Les fractions, les racines, les indices et exposants, les accents, les délimiteurs extensibles et `mathvariant` (le N calligraphique de la loi normale) sont convertis de la même façon.
+
+### 4 · Numéroter une formule par son `id`
+
+L’`id` d’un élément centré joue le rôle d’un `\label` : `<math display="block" id="eq:rule">` reçoit le numéro (2), et `\eqref{eq:rule}` dans le texte imprime ce numéro avec un lien vers l’équation. On peut ajouter un `id` au MathML collé qui n’en a pas.
+
+### 5 · Voir ce que Postext a lu
+
+<Excerpt region="read" />
+
+`mathMLToTex(xml)` est la lecture qu’applique la composition, exportée pour votre propre code. Sous les pages, chaque élément figure avec l’origine de son TeX (l’annotation ou l’arbre de présentation) et le TeX lui-même.
+
+## Variantes
+
+### Imprimer le balisage tel quel
+
+Un chapitre sur MathML qui cite des éléments hors du code doit les imprimer tels qu’ils sont écrits. `markdown.mathml: false` désactive la lecture pour tout le livre.
+
+```diff
+-const markdownReading = { mathml: true };
++const markdownReading = { mathml: false };
+```
+
+### Garder le TeX dans le chapitre
+
+Pour convertir un chapitre une fois pour toutes et y garder du TeX, remplacez chaque élément par ce que renvoie `mathMLToTex`, entre `$` ou `$$`, et ajoutez `\label{…}` pour son `id`.
+
+```js
+const tex = markdown.replace(/<math\b[\s\S]*?<\/math>/g, (xml) => {
+  const read = mathMLToTex(xml);
+  if (!read.ok) return xml;
+  return read.display ? `$$${read.tex}${read.id ? ` \\label{${read.id}}` : ''}$$` : `$${read.tex}$`;
+});
+```
+
+## Erreurs fréquentes
+
+- Un balisage mal formé (un élément fermé dans le désordre, ou jamais fermé) s’imprime comme du texte, avec un avertissement `mathmlInvalid` qui nomme l’élément. Aux fragments collés, c’est le plus souvent la balise fermante qui manque.
+- Le Content MathML (`<apply>`, `<ci>`), qui décrit le sens et non la mise en page, n’a rien à dessiner. Sans annotation TeX, il s’imprime en rouge avec `mathmlContentOnly` ; la plupart des sources qui écrivent du Content MathML donnent aussi un arbre de présentation ou le TeX.
+- Les dispositions de l’arithmétique élémentaire (`<mlongdiv>`, `<mstack>`) sont lues comme une rangée de leur contenu et perdent leur disposition, avec un avertissement `mathmlElement`. Écrivez une division posée sous forme de tableau ou en TeX.

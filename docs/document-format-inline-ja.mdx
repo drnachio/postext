@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'インライン書式と数式',
   description: '行内に配置する記法と数式の解説：強調、リンク、チップ、スモールキャピタル、タブ位置、縦組みの文字向き、圏点・ルビ・割注・訓点、書字方向、LaTeX数式',
   lang: 'ja',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-14',
   readingTime: '30分',
   order: 28,
   parent: 'document-format',
@@ -471,3 +471,31 @@ Apply the projection of \eqref{eq:projection} to any member of the class.
 
 By :ref{id="thm:main"}, the objective is unchanged.
 ```
+
+### 本文中のMathML
+
+数式はMathMLでも書けます。Wikipedia、MathJaxやPandocで組まれたページ、Wordの数式エディター、学術誌論文のXMLは、数式をこの形で収めています。postext 1.137以降、本文中の`<math>`要素（任意の名前空間接頭辞を付けた`<mml:math>`なども含む）は、TeXで書いた場合と同じく、それが表す数式として読み取られます。
+
+- テキスト行の中にある要素はインライン数式になり、`$…$`と同じ扱いです。
+- `display="block"`（または`mode="display"`）を持ち、単独の行に置かれた要素は別行立て数式になり、`$$…$$`と同じ扱いです。`id`は`\label{…}`と同じように番号を付けるので、`\eqref{eq:x}`や`:ref{id="eq:x"}`から参照できます。文の途中にある`display="block"`の要素は、行内に別行立てのスタイルで組まれます。
+- WikipediaやMathJaxが書き出すように、`<semantics>`要素の`<annotation encoding="application/x-tex">`にTeXのソースがある場合は、その注釈から読み取ります。数式は著者自身のTeXから組まれます。Wikipediaの`{\displaystyle …}`という包みは取り除かれます。
+- 注釈がない場合は、表示用MathML（Presentation MathML）を変換します。対象は、トークン（`mi`、`mn`、`mo`、`mtext`、`ms`、`mspace`）、添字と上下限（`msub`、`msup`、`munderover`など）、分数、根号、アクセントと波括弧、伸縮する括弧、表（括弧で囲んだ行列、波括弧に続く`cases`、揃えた行、番号付きの`mlabeledtr`行）、`mstyle`、`mathvariant`、`mathcolor`、`menclose`、`mphantom`、`mmultiscripts`です。
+- インラインコードやコードブロックの中のMathMLは、コードのままです。
+
+その後は他の数式と変わりません。`math`の設定が適用され、MathJaxが描画し、HTML版、EPUB版、タグ付きPDFではMathMLとして書き戻されます。
+
+```md
+解は<math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>である。
+
+<math display="block" id="eq:euler"><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math>
+
+オイラーの等式\eqref{eq:euler}は5つの定数を結びつける。
+```
+
+Sandboxの**検査**パネルでは、読み取れなかった内容を`math`の次の3つの問題として報告します。
+
+- `mathmlInvalid`：マークアップが整形式ではありません（要素を閉じる順序が違う、または閉じていない）。文字として印字されます。
+- `mathmlContentOnly`：表示形式もTeXの注釈もない内容MathML（`<apply>`、`<ci>`など）です。数式は赤で印字されます。
+- `mathmlElement`：Postextが読み取らない要素を、その内容だけで組みました（`<mlongdiv>`と`<mstack>`はレイアウトを、`<mglyph>`は画像を失います）。数式を確認してください。
+
+`markdown.mathml: false`にすると、postext 1.136以前と同じくマークアップを文字として印字します（[設定 › Markdownの読み取り](/ja/docs/configuration-text#markdownの読み取り)を参照）。コードからは、`postext`の`mathMLToTex(xml)`が1つの要素のTeXを返します。結果は`{ ok: true, tex, display, id, notes }`で、読み取れないマークアップでは`{ ok: false, reason }`です。

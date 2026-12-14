@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Formato del documento',
   description: 'Qué dialecto de Markdown entiende Postext: frontmatter en YAML, encabezados, listas, bloques de código, Markdown de GitHub, de modelos de lenguaje y de Pandoc, lo que queda fuera y buenas prácticas para escribir sin sorpresas.',
   lang: 'es',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '20 min',
   order: 26,
   plainSummary: "Aquí aprenderás cómo escribir tus textos para que Postext los maquete con precisión editorial. Todo se apoya en Markdown, un formato ligero en el que unos pocos símbolos marcan títulos, listas, énfasis y enlaces sin distraerte de la escritura. En esta página verás el encabezado de metadatos del archivo, los bloques de texto habituales, los listados de código, cómo se lee el Markdown escrito para GitHub, por modelos de lenguaje o con Pandoc, y las construcciones que Postext deja como texto normal. El resto de la guía se reparte en cuatro páginas dedicadas a las directivas de bloque, el formato en línea, las notas y referencias, y los recursos como imágenes o tablas. Al final encontrarás consejos prácticos para redactar archivos limpios y previsibles.",
@@ -386,6 +386,10 @@ La [guía de estilo][guia] trata la ortografía; escribe a <editor@example.com> 
 
 [guia]: https://example.com/style "Normas de la casa"
 ```
+
+### Fórmulas en MathML
+
+Una página guardada desde Wikipedia, o la que escribe Pandoc con `--mathml`, lleva sus fórmulas como elementos `<math>`. Desde postext 1.137 se leen como fórmulas (`markdown.mathml`, activo por defecto), a partir de su anotación TeX cuando la tienen; véase [MathML en el texto](/es/docs/document-format-inline#mathml-en-el-texto).
 
 ### Libros anteriores a la 1.119
 

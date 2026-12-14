@@ -116,6 +116,9 @@ describe('mathMLToTex: layout', () => {
     const unknown = mathMLToTex('<math><mi>x</mi><mfoo><mi>y</mi></mfoo></math>');
     expect(unknown.ok && unknown.tex).toBe('xy');
     expect(unknown.ok && unknown.notes).toEqual([{ problem: 'element', name: 'mfoo' }]);
+    const division = mathMLToTex('<math><mlongdiv><mn>3</mn><mn>1</mn><mn>3</mn></mlongdiv><mglyph src="a.png" alt="a"/></math>');
+    expect(division.ok && division.tex).toBe('313');
+    expect(division.ok && division.notes).toEqual([{ problem: 'element', name: 'mlongdiv' }, { problem: 'element', name: 'mglyph' }]);
     const pres = mathMLToTex('<math><semantics><apply><plus/><ci>x</ci></apply><annotation-xml encoding="MathML-Presentation"><mi>x</mi><mo>+</mo></annotation-xml></semantics></math>');
     expect(pres.ok && pres.tex).toBe('x+');
   });
@@ -172,6 +175,15 @@ describe('MathML in a document', () => {
     const fromTex = build('$$e^{i\\pi}+1=0 \\label{eq:e}$$\n\nSee \\eqref{eq:e}.');
     const width = (d: VDTDocument) => d.pages[0]!.columns[0]!.blocks.find((b) => b.mathRender)!.mathRender!.widthPx;
     expect(width(fromMathML)).toBeCloseTo(width(fromTex), 3);
+  });
+
+  it('keeps the comma inside a number unspaced', () => {
+    expect(mathMLToTex('<math><mn>0,6827</mn><mo>,</mo><mn>1</mn></math>')).toMatchObject({ tex: '0{,}6827,1' });
+  });
+
+  it('numbers an aligned table by the id of its <math>', () => {
+    const md = '<mml:math display="block" id="eq:rule"><mml:mtable columnalign="right left"><mml:mtr><mml:mtd><mml:mi>a</mml:mi></mml:mtd><mml:mtd><mml:mo>=</mml:mo><mml:mn>1</mml:mn></mml:mtd></mml:mtr></mml:mtable></mml:math>';
+    expect(applyMathMLInput(md)!.text).toBe('$$\\begin{aligned} a & =1 \\end{aligned} \\label{eq:rule}$$');
   });
 
   it('reads the same text again when the option changes (parse cache)', () => {

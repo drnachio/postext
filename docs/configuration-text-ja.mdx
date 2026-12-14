@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '本文',
   description: '本文の文字組みと版面の基礎：書体、文字サイズと行送り、文字色、字下げと段落間隔、両端揃えと改行規則、引用ブロック、詩、セクション区切り、タブ位置、ドロップキャップ、Markdownの読み取り',
   lang: 'ja',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '28分',
   order: 7,
   parent: 'configuration',
@@ -732,7 +732,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // EB Garamond だけ�
 
 ## Markdownの読み取り
 
-`markdown.compat`は、Postext本来の記法に加えてGitHub Flavored Markdownを読み取るかどうかを決めます。`bodyText`の外にある、本全体の設定です。postext 1.119以降。
+`markdown.compat`は、Postext本来の記法に加えてGitHub Flavored Markdownを読み取るかどうかを決めます（postext 1.119以降）。`markdown.mathml`は、MathMLで書かれた数式を読み取るかどうかを決めます（postext 1.137以降）。どちらも`bodyText`の外にある、本全体の設定です。Sandboxでは、デザイン › 文字組み › Markdownの**記法**と**MathML を読む**がこれにあたります。
 
 <table>
   <thead>
@@ -750,6 +750,12 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // EB Garamond だけ�
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code>では、パイプ表を表リソースとして、単独行の画像を画像リソースとして、区切り線をセクション区切り（<a href="#セクション区切り">セクション区切り</a>）として、参照リンクと自動リンクを通常のリンクとして読み取り、変換のたびに<code>gfmConverted</code>のコンテンツ警告を記録します（<a href="/ja/docs/document-format#他のツールで書かれたmarkdown">文書形式 › 他のツールで書かれたMarkdown</a>を参照）。<code>'none'</code>ではpostext 1.118までと同じくPostext本来の記法だけを読み取り、これらの要素は文字として印字され、画像は省かれます。</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>本文中の<code>&lt;math&gt;</code>要素を、それが表す数式として読み取ります。TeXの注釈（annotation）があれば、そこから読み取ります（<a href="/ja/docs/document-format-inline#本文中のmathml">文書形式 › 本文中のMathML</a>を参照）。<code>false</code>ではpostext 1.136までと同じく、マークアップが文字として印字されます。</td>
+    </tr>
   </tbody>
 </table>
 
@@ -758,4 +764,4 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // EB Garamond だけ�
 markdown: { compat: 'none' },
 ```
 
-`configVersion` 22以前で保存された設定は、読み込み時に`markdown: { compat: 'none' }`に固定されます（`pinLegacyMarkdown`）。章にこれらの要素が含まれていないことがわかっている場合は固定されません。これにより、保存済みの本のページは変わりません（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。保存される設定に`markdown`が残るのは、値が`'none'`のときだけです。コマンドラインでは`--markdown gfm|none`でその実行に限り設定できます（[コマンドライン](/ja/docs/command-line#すべての本に共通するオプション)を参照）。
+`configVersion` 22以前で保存された設定は、読み込み時に`markdown: { compat: 'none' }`に固定されます（`pinLegacyMarkdown`）。章にこれらの要素が含まれていないことがわかっている場合は固定されません。これにより、保存済みの本のページは変わりません（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。`configVersion` 26以前で保存された設定も同じように、章に`<math`が含まれる可能性がある場合、または章が渡されない場合に`markdown: { mathml: false }`に固定されます（`pinLegacyMathML`）。保存される設定に`markdown`が残るのは、`compat`が`'none'`のとき、または`mathml`が`false`のときだけです。コマンドラインでは`--markdown gfm|none`でその実行に限り設定できます（[コマンドライン](/ja/docs/command-line#すべての本に共通するオプション)を参照）。

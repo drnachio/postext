@@ -1,0 +1,98 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 255,
+  "status": "draft",
+  "chapter": "type",
+  "order": 570,
+  "level": 2,
+  "genres": [
+    "textbook"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "mathml-input",
+      "math"
+    ],
+    "also": [
+      "opener-design",
+      "heading-attributes",
+      "running-heads",
+      "mirrored-margins",
+      "page-role-filters",
+      "paragraph-styles",
+      "color-palette",
+      "cross-references"
+    ]
+  },
+  "answers": [
+    "Q289"
+  ],
+  "gotchas": [],
+  "related": [
+    "journal-article-with-maths",
+    "course-notes-accessible-maths",
+    "lab-report-formulas"
+  ],
+  "engine": {
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
+    "math": true
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "page",
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "The primer chapter, written for this recipe",
+          "es": "El capítulo de introducción, escrito para esta receta"
+        },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Crimson Pro",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Fira Sans",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-14",
+  "updated": "2026-12-14"
+}

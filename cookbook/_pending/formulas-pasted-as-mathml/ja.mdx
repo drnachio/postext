@@ -1,0 +1,67 @@
+---
+title: "MathMLのまま貼り付けた数式"
+summary: "統計学の章。数式は百科事典、論文誌のXML、手書きのファイルから貼り付けたMathMLで、TeXで書いたときと同じように組まれます。"
+plain: "統計学の本の1章です。数式はWebページや論文のファイルから、ブラウザーが数式に使う形式のままコピーしたもので、誰も書き直さずにPostextがページに組みます。"
+description: "Wikipedia、JATS、手書きのMathMLをMarkdownに貼り付けます。Postextは<math>要素をそれぞれ数式として読み、idで番号を振ります。"
+question: "Wikipedia や論文の MathML の数式を Postext に貼り付けられますか？"
+aliases: ["MathML", "数式の貼り付け", "Wikipediaの数式", "JATS", "mml:math", "MathMLからLaTeX", "mathMLToTex", "markdown.mathml"]
+---
+
+## できあがり
+
+統計学入門書の2ページです。判型は156 × 234 mm、本文はCrimson Pro、見出しはれんが色のFira Sansで組みます。内容は正規分布、その密度関数、標準得点、68–95–99.7則、2変数の共分散行列です。Markdownの数式はすべてMathMLで、TeXは1つもありません。密度関数は百科事典のページから、68–95–99.7則は論文のXMLから貼り付け、残りは手で書きました。ページには番号付きの別行立ての数式が3つあり、本文から番号で参照します。行内数式はほかの`$…$`と同じように行の中に組まれます。ページの下には、Postextが各要素から読んだTeXを並べてあります。
+
+## 作り方
+
+### 1 · 数式を置く場所に`<math>`要素を貼り付ける
+
+<Excerpt region="answer" />
+
+Postextは本文中の`<math>`要素を、描画する数式として読みます（postext 1.137以降）。テキストの行の中にあれば行内数式、`display="block"`を付けて単独の行に置けば別行立ての数式です。`markdown.mathml`は既定で有効ですが、[手短な答え](#手短な答え)では選択が見えるように明記しています。コードスパンやコードブロックの中のMathMLはコードのまま残るので、章の中でMathMLのマークアップそのものを見せることもできます。
+
+### 2 · ソースにTeXがあればそれを使う
+
+MathJaxで数式を表示する百科事典のページは、各数式を`<semantics>`要素として公開しています。中身はプレゼンテーションの木と、その横の`<annotation encoding="application/x-tex">`で、後者には著者が書いたTeXが入っています。Postextはこの注釈から数式を組み、ページが付け足した`{\displaystyle …}`の囲みを外します。そのため、このページの密度関数は著者自身のTeXで、`\left(`と`\right)`もそのまま使われます。ページが木の中に残したコメントや文字参照（`&#x03C3;<!-- σ -->`）は問題になりません。
+
+### 3 · TeXがなければプレゼンテーションMathMLを変換する
+
+68–95–99.7則はJATS形式の論文のXMLから取りました。ここではMathMLに`mml:`接頭辞が付き、注釈はありません。Postextは木を要素ごとに変換します。右揃えと左揃えの表は`aligned`ブロックに、丸括弧で囲んだ表である共分散行列は`pmatrix`になります。分数、根号、添字、アクセント、伸縮する括弧、`mathvariant`（正規分布の筆記体のN）も同じように変換されます。
+
+### 4 · `id`で数式に番号を振る
+
+別行立ての要素の`id`は`\label`として働きます。`<math display="block" id="eq:rule">`には番号(2)が付き、本文の`\eqref{eq:rule}`はその番号を印字して数式にリンクします。`id`のない貼り付けたMathMLには、あとから`id`を書き足せます。
+
+### 5 · Postextが読んだものを確かめる
+
+<Excerpt region="read" />
+
+`mathMLToTex(xml)`は、組版時に行う読み取りを自分のコードから使えるように公開したものです。ページの下には要素ごとに、TeXの出どころ（注釈かプレゼンテーションの木か）とTeXそのものを並べています。
+
+## アレンジ
+
+### マークアップをそのまま印字する
+
+コードの外で要素を引用する、MathMLについての章では、要素を書かれたとおりに印字する必要があります。`markdown.mathml: false`で本全体の読み取りを止めます。
+
+```diff
+-const markdownReading = { mathml: true };
++const markdownReading = { mathml: false };
+```
+
+### 章にTeXを残す
+
+章を一度だけ変換してTeXで持っておくには、各要素を`mathMLToTex`の返す値で置き換えて`$`か`$$`で囲み、`id`には`\label{…}`を加えます。
+
+```js
+const tex = markdown.replace(/<math\b[\s\S]*?<\/math>/g, (xml) => {
+  const read = mathMLToTex(xml);
+  if (!read.ok) return xml;
+  return read.display ? `$$${read.tex}${read.id ? ` \\label{${read.id}}` : ''}$$` : `$${read.tex}$`;
+});
+```
+
+## よくあるつまずき
+
+- 整形式でないマークアップ（要素を閉じる順序が違う、または閉じていない）はテキストとして印字され、その要素を名指しする`mathmlInvalid`警告が出ます。貼り付けた断片でいちばん多いのは、終了タグの抜けです。
+- Content MathML（`<apply>`、`<ci>`）は意味を記述するもので、レイアウトは記述しないため、描くものがありません。TeXの注釈がなければ赤で印字され、`mathmlContentOnly`が出ます。Content MathMLを書くソースの多くは、プレゼンテーションの木かTeXも添えています。
+- 筆算のレイアウト（`<mlongdiv>`、`<mstack>`）は中身を1行に並べたものとして読まれ、レイアウトが失われます。そのとき`mathmlElement`警告が出ます。長除法は表かTeXで書いてください。

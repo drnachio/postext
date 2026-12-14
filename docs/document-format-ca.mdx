@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Format del document',
   description: 'El dialecte de Markdown que entén Postext: frontmatter, blocs de text, encapçalaments, llistes, codi, Markdown de GitHub, de models de llenguatge i de Pandoc, límits del format i consells de redacció.',
   lang: 'ca',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '20 min',
   order: 26,
   plainSummary: "Aquesta guia explica com escriure els textos font perquè Postext els pugui maquetar sense sorpreses. Els documents es redacten en un dialecte senzill de Markdown, on unes quantes marques defineixen títols, llistes, èmfasis i enllaços. Aquí trobaràs el funcionament del frontmatter, els blocs bàsics, els atributs d'encapçalament, les caplletres i els blocs de codi, com es llegeix el Markdown escrit per a GitHub, per models de llenguatge o amb Pandoc, i què queda fora del format. La resta de peces —directives de bloc, marques en línia, notes, referències, imatges i taules— tenen pàgines dedicades. Al final hi tens unes normes pràctiques i un exemple complet per començar amb bon peu.",
@@ -382,6 +382,10 @@ La [guia d'estil][guia] tracta l'ortografia; escriu a <editor@example.com> si te
 
 [guia]: https://example.com/style "Normes de la casa"
 ```
+
+### Fórmules en MathML
+
+Una pàgina desada des de la Viquipèdia, o la que escriu Pandoc amb `--mathml`, porta les fórmules com a elements `<math>`. Des de postext 1.137 es llegeixen com a fórmules (`markdown.mathml`, activat per defecte), a partir de la seva anotació TeX quan en porten; vegeu [MathML al text](/ca/docs/document-format-inline#mathml-al-text).
 
 ### Llibres anteriors a la 1.119
 

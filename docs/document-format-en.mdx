@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Document Format',
   description: 'The Markdown dialect Postext parses: YAML frontmatter, headings, lists, drop caps, code blocks, Markdown from GitHub, language models and Pandoc, unsupported features, and authoring guidelines',
   lang: 'en',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '18 min',
   order: 26,
   plainSummary: "This page explains how to write source documents that Postext can typeset. You write in a clean, focused dialect of Markdown where simple symbols mark headings, lists, emphasis, math, and links. Here you will learn how frontmatter, prose blocks, heading attributes, drop caps, and code blocks work, how Markdown written for GitHub, by language models, or with Pandoc is read, and which Markdown features Postext intentionally leaves out. Four companion pages cover directives, inline marks, notes and references, and figures and tables. The page finishes with practical authoring habits and a complete worked example.",
@@ -376,6 +376,10 @@ The [style guide][guide] covers spelling; write to <editor@example.com> with que
 
 [guide]: https://example.com/style "House style"
 ```
+
+### MathML formulas
+
+A page saved from Wikipedia, or written by Pandoc with `--mathml`, holds its formulas as `<math>` elements. Since postext 1.137 they are read as formulas (`markdown.mathml`, on by default), from their TeX annotation when they carry one; see [MathML in the text](/en/docs/document-format-inline#mathml-in-the-text).
 
 ### Books made before 1.119
 

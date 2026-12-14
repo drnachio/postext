@@ -133,7 +133,7 @@ export function applyMathMLInput(markdown: string): MathMLInputResult | undefine
     if (lineEnd < 0) lineEnd = markdown.length;
     const alone = markdown.slice(lineStart, start).trim() === '' && markdown.slice(end, lineEnd).trim() === '';
     if (read.display && alone) {
-      if (read.id && !tex.includes('\\label{') && !/\\begin\{align/.test(tex)) tex += ` \\label{${read.id}}`;
+      if (read.id && !tex.includes('\\label{') && !/\\begin\{align\*?\}/.test(tex)) tex += ` \\label{${read.id}}`;
       return `$$${tex}$$`;
     }
     // In a line of text a formula has no number, and an `align` is the

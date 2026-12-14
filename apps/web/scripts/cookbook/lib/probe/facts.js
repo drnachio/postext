@@ -74,13 +74,17 @@ export function facts({ select = 'last', hero = [] } = {}) {
   // GitHub-flavoured Markdown (postext >= 1.119, #1950): pipe tables and
   // block images are read as resources the build adds to the book's.
   const gfm = typeof engine.gfmContent === 'function' && resolved.markdown?.compat !== 'none';
+  // MathML in the text (postext >= 1.137, #2105): a <math> element is read
+  // as a formula, and a display one's id is an anchor.
+  const mathml = typeof engine.mathMLToTex === 'function' && resolved.markdown?.mathml !== false;
   const resourceIds = new Set(source.resources.map((r) => r.id));
   let partPalette = false;
   const parsed = source.markdowns.map((markdown, chapter) => {
     const body = engine.extractFrontmatter ? engine.extractFrontmatter(markdown).content : markdown;
     let result = { blocks: [], issues: [] };
     try {
-      result = engine.parseMarkdownWithIssues(body, gfm ? { gfm: true } : undefined);
+      const options = { ...(gfm ? { gfm: true } : {}), ...(mathml ? { mathml: true } : {}) };
+      result = engine.parseMarkdownWithIssues(body, Object.keys(options).length > 0 ? options : undefined);
       if (gfm) {
         for (const r of engine.gfmContent({ markdown, resources: source.resources }, source.config).resources ?? []) resourceIds.add(r.id);
       }

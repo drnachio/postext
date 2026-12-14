@@ -40,7 +40,11 @@ const CONTENT = new Set([
 
 /** Elements read as their content: rows and the ones whose drawing adds
  *  nothing TeX needs. */
-const ROWS = new Set(['math', 'mrow', 'mpadded', 'merror', 'mtd', 'msrow', 'mscarries', 'mstack', 'mlongdiv']);
+const ROWS = new Set(['math', 'mrow', 'mpadded', 'merror', 'mtd']);
+
+/** Elementary maths (stacked sums, long division): read as a row of their
+ *  content, which loses their layout, so each is noted. */
+const FLATTENED = new Set(['mstack', 'mlongdiv', 'msgroup', 'msrow', 'mscarries', 'mscarry', 'msline']);
 
 const LARGE_CHARS = new Set(['∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋃', '⋂', '⋁', '⋀', '⨁', '⨂', '⨀']);
 
@@ -55,6 +59,10 @@ export function convert(el: XmlElement, ctx: Ctx): string {
 function convertBare(el: XmlElement, ctx: Ctx): string {
   const name = localName(el.name);
   if (ROWS.has(name)) return row(elementsOf(el), ctx);
+  if (FLATTENED.has(name)) {
+    ctx.notes.push({ problem: 'element', name });
+    return name === 'msline' ? '' : row(elementsOf(el), ctx);
+  }
   switch (name) {
     case 'mi': return identifier(el, ctx);
     case 'mn': return number(el, ctx);
@@ -62,7 +70,11 @@ function convertBare(el: XmlElement, ctx: Ctx): string {
     case 'mtext': return text(el);
     case 'ms': return `\\text{${textArg(`${attrOf(el, 'lquote') ?? '"'}${rawText(el)}${attrOf(el, 'rquote') ?? '"'}`)}}`;
     case 'mspace': return mspace(el);
-    case 'mglyph': case 'none': case 'mprescripts': case 'annotation': case 'annotation-xml': case 'maligngroup': case 'malignmark': return '';
+    case 'mglyph':
+      // A picture standing for a character: there is nothing to set.
+      ctx.notes.push({ problem: 'element', name });
+      return '';
+    case 'none': case 'mprescripts': case 'annotation': case 'annotation-xml': case 'maligngroup': case 'malignmark': return '';
     case 'msub': return scripts(el, ctx, 1, 0);
     case 'msup': return scripts(el, ctx, 0, 1);
     case 'msubsup': return scripts(el, ctx, 1, 2);
@@ -142,7 +154,9 @@ function identifier(el: XmlElement, ctx: Ctx): string {
 function number(el: XmlElement, ctx: Ctx): string {
   const t = tokenText(el);
   const variant = attrOf(el, 'mathvariant') ?? ctx.variant;
-  const body = chars(t);
+  // One number: a comma in it separates digits (0,5 or 1,000), and TeX
+  // spaces a bare comma as punctuation.
+  const body = chars(t).replace(/,(?=\d)/g, '{,}');
   return variant && variant !== 'normal' ? withVariant(variant, body) : body;
 }
 

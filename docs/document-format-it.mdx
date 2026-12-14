@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Formato del documento',
   description: 'Il dialetto Markdown letto da Postext: front matter YAML, titoli, elenchi, capilettera, blocchi di codice, Markdown da GitHub, modelli linguistici e Pandoc, costrutti esclusi e buone pratiche di scrittura',
   lang: 'it',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '19 min',
   order: 26,
   plainSummary: "Questa pagina spiega come scrivere documenti sorgente che Postext sappia impaginare con precisione. Si usa un dialetto essenziale di Markdown in cui pochi simboli chiari indicano titoli, elenchi, enfasi, formule e rimandi. Qui trovi le regole per il front matter in cima al file, i blocchi di prosa, gli attributi dei titoli, i capilettera e i listati di codice, come si legge il Markdown scritto per GitHub, da un modello linguistico o con Pandoc, insieme a ciò che il motore sceglie di non interpretare. Altre quattro pagine approfondiscono direttive, segni in linea, note e rimandi, immagini e tabelle. La guida si chiude con alcune abitudini pratiche di scrittura e un esempio completo pronto da provare.",
@@ -376,6 +376,10 @@ La [guida di stile][guide] tratta l’ortografia; per domande scrivi a <editor@e
 
 [guide]: https://example.com/style "Norme redazionali"
 ```
+
+### Formule in MathML
+
+Una pagina salvata da Wikipedia, o scritta da Pandoc con `--mathml`, contiene le formule come elementi `<math>`. Da postext 1.137 vengono lette come formule (`markdown.mathml`, attivo per impostazione predefinita), partendo dalla loro annotazione TeX quando ne hanno una; vedi [MathML nel testo](/it/docs/document-format-inline#mathml-nel-testo).
 
 ### Libri creati prima della 1.119
 
