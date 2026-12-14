@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 078 · Red-ink commentary in the line and the head margin ═══
 // https://postext.dev/en/cookbook/red-ink-commentary
 // Code: MIT · Text: 脂硯齋重評石頭記, Jiaxu manuscript, Wikisource (CC BY-SA 4.0) · Pictures: none
-// Fonts: Noto Serif TC, LXGW WenKai TC, Noto Sans TC (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Noto Serif TC, LXGW WenKai TC, Noto Sans TC (SIL OFL 1.1) · Needs postext ≥ 1.137.0
 // The first chapter of the Stone as a commentary edition: the text set vertically, the
 // comments the manuscript writes beside the columns folded into two small red rows inside
 // the line, the head-margin comments in red Kai above the columns they gloss.
@@ -96,7 +96,41 @@ const header = { elements: [
 ] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): horizontal flow without print grid or fore-edge heads.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' },
+  cjk: { grid: { enabled: false } },
+  header: { elements: [] },
+  footer: { elements: [] },
+  headings: {
+    levels: [{ level: 1, fontSize: pt(26), breakBefore: { enabled: false },
+      advancedDesign: { enabled: true, minHeight: mm(32), slot: { elements: [
+        { kind: 'text', id: 'book', content: '{title}', fontFamily: HEI, fontWeight: 500,
+          fontSize: pt(9.5), letterSpacing: pt(2), color: col('vermilion'), align: 'left',
+          placement: { anchor: { to: 'container', edge: 'top-left' } } },
+        { kind: 'text', id: 'number', content: '{titleText}', fontFamily: SONG, fontWeight: 700,
+          fontSize: pt(26), letterSpacing: pt(4), color: col('ink'), align: 'left',
+          placement: { anchor: { to: '#book', edge: 'below' }, offset: { y: mm(2) } } },
+        { kind: 'text', id: 'couplet', content: '{attr.a}　{attr.b}', fontFamily: SONG,
+          fontSize: pt(12), letterSpacing: pt(1.5), color: col('ink'), align: 'left',
+          placement: { anchor: { to: '#number', edge: 'below' }, offset: { y: mm(2.5) } } },
+      ] } } }],
+  },
+  paragraphStyles: [
+    { id: 'verse', textAlign: 'left', firstLineIndent: em(4) },
+    { id: 'note', fontFamily: KAI, indent: em(2), firstLineIndent: pt(0), marginTop: pt(LEAD) },
+    { id: 'colophon', fontFamily: HEI, fontWeight: 500, fontSize: pt(8), lineHeight: pt(12),
+      color: col('muted'), textAlign: 'left', indent: em(2), firstLineIndent: pt(0),
+      marginTop: pt(10) },
+  ],
+  calloutStyles: [{ ...meipi, marginTop: pt(6), marginBottom: pt(6),
+    stripe: { enabled: true, side: 'left', width: pt(1.5), color: col('rule') },
+    padding: { top: pt(2), right: pt(0), bottom: pt(2), left: pt(8) },
+    body: { ...meipi.body, fontSize: pt(8.5), lineHeight: pt(13.5) } }],
+};
+
+const config = {
   locale: 'zh-Hant', // Taiwan conventions: centred full-width marks (gotcha: cjk-locale-tag)
   colorPalette, layout, cjk, header,
   footer: { elements: [] },
@@ -131,7 +165,8 @@ const config = () => ({
       firstLineIndent: pt(0) },
   ],
   calloutStyles: [meipi],
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -153,13 +188,15 @@ const blocks = (style) => [...markdown.matchAll(
   .map((m) => m[1]).join('');
 const numerals = '一二三四五六七八九十';
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [SONG]: ['400'] }, markdown, { vertical: true });
-await loadCjkFonts({ [SONG]: ['700'] }, '第一回'); // the bold weight sets three characters
-await loadCjkFonts({ [KAI]: FONTS[KAI] }, blocks('meipi') + blocks('note'), { vertical: true });
-await loadCjkFonts({ [HEI]: FONTS[HEI] }, `脂硯齋重評石頭記第一回${numerals}${blocks('colophon')}`,
-  { vertical: true });
+await Promise.all([
+  loadCjkFonts({ [SONG]: ['400'] }, markdown, { vertical: true }),
+  loadCjkFonts({ [SONG]: ['700'] }, '第一回'), // the bold weight sets three characters
+  loadCjkFonts({ [KAI]: FONTS[KAI] }, blocks('meipi') + blocks('note'), { vertical: true }),
+  loadCjkFonts({ [HEI]: FONTS[HEI] }, `脂硯齋重評石頭記第一回${numerals}${blocks('colophon')}`,
+    { vertical: true }),
+]);
 // #endregion
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A red-ink commentary edition',
   es: 'Una edición comentada en rojo' }) });

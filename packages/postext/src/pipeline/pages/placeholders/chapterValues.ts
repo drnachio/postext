@@ -158,6 +158,32 @@ export function computeChapterAttrs(
 }
 
 /**
+ * `{attr.<key>}` chapter attributes at each placed block: the attributes of
+ * the last level-1 heading at or before it in document order (`{}` before the
+ * first). Mirrors {@link computeChapterNumbersByBlock} so a heading design
+ * never inherits attributes from a later chapter on the same page (#2120).
+ */
+export function computeChapterAttrsByBlock(
+  blocks: readonly VDTBlock[],
+): Map<VDTBlock, Record<string, string>> {
+  const out = new Map<VDTBlock, Record<string, string>>();
+  let current: Record<string, string> = {};
+  for (const b of blocks) {
+    if (b.pageIndex < 0) continue;
+    if (b.headingLevel === 1) {
+      const value = b.attrs ?? {};
+      if (b.notRunningChapter) {
+        out.set(b, value);
+        continue;
+      }
+      current = value;
+    }
+    out.set(b, current);
+  }
+  return out;
+}
+
+/**
  * `{chapterTitleAtTop}`: per page, the title of the chapter in force at the
  * top of the page, the chapter whose text opens it. That is the chapter a
  * level-1 heading opens when the heading is the first block placed on the

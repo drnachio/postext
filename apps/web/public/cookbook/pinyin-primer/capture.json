@@ -1,22 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "pinyin-primer",
-  "sourceHash": "5115b5b1d3eb47b51929bfca32892ce49ec5746a4d0d2d89d44ebdbbda7c7343",
+  "sourceHash": "7ed4a37d97482d200f2d7b47079175668bb6f0a996589201ad662c20a0d96806",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.603Z",
+  "capturedAt": "2026-12-14T17:50:46.633Z",
   "variants": {
     "en": {
-      "hash8": "e25b11ee",
-      "vdtHash": "66a86d7d76cea428b5d236b07b84d67597e5ec69",
+      "hash8": "c33f7f0d",
+      "vdtHash": "37a343248f374e3874eae45edc95209bee635d45",
       "timings": {
-        "importMs": 2257,
-        "fontsMs": 1666,
-        "buildMs": 79,
-        "totalMs": 5142,
+        "importMs": 845,
+        "fontsMs": 444,
+        "buildMs": 83,
+        "totalMs": 1980,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +39,7 @@
           "Noto Sans TC"
         ],
         "pages": 4,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -49,7 +50,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 59526,
+          "bytes": 59146,
           "alt": "Opening page 36: 第一課."
         },
         {
@@ -60,7 +61,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 64764,
+          "bytes": 64918,
           "alt": "Opening page 37: 第二課."
         },
         {
@@ -71,7 +72,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 57658,
+          "bytes": 57492,
           "alt": "Opening page 38: 第三課."
         },
         {
@@ -82,7 +83,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 61562,
+          "bytes": 60448,
           "alt": "Opening page 39: 第四課."
         }
       ],
@@ -108,14 +109,19 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "pinyin-primer.pdf",
+        "bytes": 280525,
+        "pages": 4
+      },
       "sandbox": {
         "file": "pinyin-primer.postext",
-        "bytes": 205829,
+        "bytes": 206861,
         "folio": "4f4bf2f0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "88bc8d94e3e02508",
+            "hash": "062ca110045a7088",
             "lines": "262ec84c6a25e2b6"
           }
         ]
@@ -123,8 +129,10 @@
       "detected": {
         "apis": [
           "buildDocument",
+          "decompressWoff2",
           "registerResourceImage",
           "renderPageToCanvas",
+          "renderToPdf",
           "withLoadedFonts"
         ],
         "configKeys": [
@@ -205,7 +213,10 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
@@ -213,6 +224,13 @@
           "headings.levels[].span",
           "headings.snapToGrid",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -244,13 +262,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 318,
-        "designElements": 16,
+        "configLeaves": 495,
+        "designElements": 28,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -294,8 +313,11 @@
           "opener-band",
           "opener-design",
           "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
           "resources",
-          "ruby"
+          "ruby",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -311,11 +333,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -345,13 +362,13 @@
       }
     },
     "es": {
-      "hash8": "8dfae747",
-      "vdtHash": "ed501c248e7c591e239b1fa5f874cf54719aaae1",
+      "hash8": "90363bef",
+      "vdtHash": "654c5bc6cb68992b0eaf03b5e3b4681f93a6b5c8",
       "timings": {
-        "importMs": 1032,
-        "fontsMs": 1200,
-        "buildMs": 94,
-        "totalMs": 4799,
+        "importMs": 842,
+        "fontsMs": 452,
+        "buildMs": 79,
+        "totalMs": 1981,
         "builds": 1
       },
       "specimen": {
@@ -373,7 +390,7 @@
           "Noto Sans TC"
         ],
         "pages": 4,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -384,7 +401,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 61904,
+          "bytes": 61482,
           "alt": "Página de apertura 36: 第一課."
         },
         {
@@ -395,7 +412,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 66068,
+          "bytes": 66224,
           "alt": "Página de apertura 37: 第二課."
         },
         {
@@ -406,7 +423,7 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 57286,
+          "bytes": 57012,
           "alt": "Página de apertura 38: 第三課."
         },
         {
@@ -417,7 +434,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 60398,
+          "bytes": 60412,
           "alt": "Página de apertura 39: 第四課."
         }
       ],
@@ -443,14 +460,19 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "pinyin-primer.pdf",
+        "bytes": 280220,
+        "pages": 4
+      },
       "sandbox": {
         "file": "pinyin-primer.postext",
-        "bytes": 206333,
+        "bytes": 207194,
         "folio": "4f4bf2f0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "6a783b2d954ff177",
+            "hash": "130a3ac66fddf6fc",
             "lines": "5149b5c9c12e2b4f"
           }
         ]
@@ -458,8 +480,10 @@
       "detected": {
         "apis": [
           "buildDocument",
+          "decompressWoff2",
           "registerResourceImage",
           "renderPageToCanvas",
+          "renderToPdf",
           "withLoadedFonts"
         ],
         "configKeys": [
@@ -540,7 +564,10 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
@@ -548,6 +575,13 @@
           "headings.levels[].span",
           "headings.snapToGrid",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -579,13 +613,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 318,
-        "designElements": 16,
+        "configLeaves": 495,
+        "designElements": 28,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -629,8 +664,11 @@
           "opener-band",
           "opener-design",
           "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
           "resources",
-          "ruby"
+          "ruby",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -646,11 +684,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

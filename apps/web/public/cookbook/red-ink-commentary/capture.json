@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "red-ink-commentary",
-  "sourceHash": "9a7870fe5c8d368bf8f3a988c2628655f5547c2e5719a60f6c9b035f46739633",
+  "sourceHash": "7c10d25ead40fbeb3f6016cdfacefe3a5ecd407176244797f53afa13e4698c8f",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.381Z",
+  "capturedAt": "2026-12-14T18:17:50.984Z",
   "variants": {
     "en": {
-      "hash8": "c6fcf534",
+      "hash8": "980bf74f",
       "vdtHash": "6f6a611faf1a8ad0ea055d72ad8e37dc3b63ed17",
       "timings": {
-        "importMs": 2615,
-        "fontsMs": 3208,
-        "buildMs": 84,
-        "totalMs": 7086,
+        "importMs": 756,
+        "fontsMs": 1223,
+        "buildMs": 78,
+        "totalMs": 2654,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Noto Serif TC"
         ],
         "pages": 6,
-        "ownLines": 156
+        "ownLines": 192
       },
       "pages": [
         {
@@ -148,7 +148,7 @@
       },
       "sandbox": {
         "file": "red-ink-commentary.postext",
-        "bytes": 45387,
+        "bytes": 46052,
         "folio": "941f3254",
         "chapters": [
           {
@@ -237,6 +237,16 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -283,13 +293,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 189,
-        "designElements": 7,
+        "configLeaves": 276,
+        "designElements": 10,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -340,6 +351,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "vertical-writing",
@@ -365,16 +377,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -388,13 +390,13 @@
       }
     },
     "es": {
-      "hash8": "360a63f1",
+      "hash8": "2ae3fceb",
       "vdtHash": "cfe780efe70a07358783d8838a77a783afac2a11",
       "timings": {
-        "importMs": 1080,
-        "fontsMs": 4562,
-        "buildMs": 78,
-        "totalMs": 6345,
+        "importMs": 757,
+        "fontsMs": 1241,
+        "buildMs": 74,
+        "totalMs": 2656,
         "builds": 1
       },
       "specimen": {
@@ -417,7 +419,7 @@
           "Noto Serif TC"
         ],
         "pages": 6,
-        "ownLines": 156
+        "ownLines": 192
       },
       "pages": [
         {
@@ -525,7 +527,7 @@
       },
       "sandbox": {
         "file": "red-ink-commentary.postext",
-        "bytes": 45386,
+        "bytes": 46050,
         "folio": "941f3254",
         "chapters": [
           {
@@ -614,6 +616,16 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -660,13 +672,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 189,
-        "designElements": 7,
+        "configLeaves": 276,
+        "designElements": 10,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -717,6 +730,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "vertical-writing",
@@ -741,11 +755,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",

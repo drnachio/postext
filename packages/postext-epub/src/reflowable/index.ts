@@ -118,7 +118,7 @@ function coverDocument(imageHref: string, alt: string, title: string, lang: stri
   const l = xmlAttr(lang);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${l}" xml:lang="${l}"${dir ? ` dir="${dir}"` : ''}>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" class="pt-cover" lang="${l}" xml:lang="${l}"${dir ? ` dir="${dir}"` : ''}>
 <head>
 <meta charset="UTF-8"/>
 <title>${xmlText(title)}</title>

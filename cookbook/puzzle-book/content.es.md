@@ -3,7 +3,7 @@ title: "Cuaderno de verano"
 author: "Ediciones Caracola"
 ---
 
-# Cuaderno \\ de verano {style="portada" kicker="Ediciones Caracola · Cuaderno 4" subtitle="Pasatiempos del mar" age="De 9 a 11 años" name="Nombre"}
+# Cuaderno \\ de verano {style="portada" kicker="Ediciones Caracola · Cuaderno 4" subtitle="Pasatiempos del mar" age="De 9 a 11 años"}
 
 # Crucigrama {style="crucigrama" kicker="Pasatiempo 1" theme="Animales del mar"}
 

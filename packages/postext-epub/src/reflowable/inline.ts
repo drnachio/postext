@@ -127,8 +127,8 @@ function formatOf(seg: { bold?: boolean; italic?: boolean }, full?: VDTLineSegme
       for (const cls of classes.split(' ')) ctx?.dotsClass?.(cls);
     }
   }
-  if (full.cjkMarks?.properName !== undefined) fmt.proper = true;
-  if (full.cjkMarks?.bookTitle !== undefined) fmt.book = true;
+  if (full.cjkMarks?.properName !== undefined) fmt.proper = full.cjkMarks.properName;
+  if (full.cjkMarks?.bookTitle !== undefined) fmt.book = full.cjkMarks.bookTitle;
   if (full.cjkMarks?.sideline) fmt.side = { style: full.cjkMarks.sideline.style, position: full.cjkMarks.sideline.position };
   if (full.charStyle) fmt.charStyle = full.charStyle.style;
   if (full.gloss) fmt.gloss = { role: full.gloss.role, n: full.gloss.n, ...(full.gloss.expansion !== undefined ? { expansion: full.gloss.expansion } : {}) };
@@ -300,11 +300,10 @@ function tcyRuns(text: string, tcy: NonNullable<InlineContext['tcy']>): [string,
 
 /** A ruby base and its reading as a `<ruby>` of its own. */
 function rubyOf(seg: VDTLineSegment, ctx: InlineContext): string {
-  const ruby = seg.ruby!;
-  const pos = ruby.position === 'under' ? ' class="pt-ruby-under"' : ruby.position === 'right' ? ' class="pt-ruby-right"' : '';
-  // No <rp> fallback brackets: EPUB 3.3 discourages them (EPUBCheck
-  // HTM_055), every EPUB 3 reading system lays ruby out.
-  return `<ruby${pos}>${rubyPair(seg, ctx)}</ruby>`;
+  const { position, text } = seg.ruby!;
+  const cls = [position === 'under' ? 'pt-ruby-under' : position === 'right' ? 'pt-ruby-right' : '', /[㄀-ㄯㆠ-ㆿ]/.test(text) ? 'pt-ruby-zhuyin' : ''].filter(Boolean).join(' ');
+  // No <rp> fallback brackets: EPUB 3.3 discourages them (EPUBCheck HTM_055).
+  return `<ruby${cls ? ` class="${cls}"` : ''}>${rubyPair(seg, ctx)}</ruby>`;
 }
 
 /** The glossary use (#1988) a space at `i` lies inside: the one of the
@@ -323,8 +322,8 @@ export function wrapFormat(inner: string, fmt: Format): string {
     fmt.label && 'pt-label',
     fmt.dots && 'pt-dots',
     fmt.dots && fmt.dotsStyle,
-    fmt.proper && 'pt-proper',
-    fmt.book && 'pt-book',
+    fmt.proper !== undefined && fmt.proper !== false && 'pt-proper',
+    fmt.book !== undefined && fmt.book !== false && 'pt-book',
     fmt.side && 'pt-side',
     fmt.side && fmt.side.position === 'over' && 'pt-side-over',
     fmt.side && fmt.side.style !== 'solid' && `pt-side-${fmt.side.style}`,
@@ -387,9 +386,11 @@ export function lineItems(line: VDTLine, ctx: InlineContext, segments = line.seg
     // after it; the leader and the gap after it are print only.
     if (seg.tab) {
       const leader = segs[i + 1]?.leader;
+      const more = segs.some((s, j) => j > i && s.tab !== undefined);
+      const fill = leader !== undefined || (seg.tab.align !== 'start' && !more);
       let width = 0;
       for (let k = partFrom; k <= i; k++) if (!segs[k]!.leader) width += segs[k]!.width;
-      out.push({ t: 'tab', fill: seg.tab.align !== 'start' || leader !== undefined, ...(leader ? { leader } : {}), ...(ctx.basePx > 0 ? { minEm: width / ctx.basePx } : {}) });
+      out.push({ t: 'tab', fill, ...(leader ? { leader } : {}), ...(ctx.basePx > 0 ? { minEm: width / ctx.basePx, ...(!fill && seg.tab.align !== 'start' ? { align: seg.tab.align, atEm: seg.tab.at / ctx.basePx } : {}) } : {}) });
       partFrom = i + 1;
       continue;
     }
@@ -590,7 +591,7 @@ export function linkKey(link: LinkTarget | undefined): string {
 export function formatKey(fmt: Format): string {
   return [
     fmt.bold ? 'b' : '', fmt.italic ? 'i' : '', fmt.script ?? '', fmt.smallCaps ? 'c' : '', fmt.label ? 'l' : '',
-    fmt.dots ? `d${fmt.dotsStyle ?? ''}` : '', fmt.proper ? 'p' : '', fmt.book ? 'k' : '', fmt.side ? `s${fmt.side.style}${fmt.side.position}` : '', fmt.tcy ? 't' : '', fmt.orientation ?? '',
+    fmt.dots ? `d${fmt.dotsStyle ?? ''}` : '', fmt.proper !== undefined && fmt.proper !== false ? `p${typeof fmt.proper === 'number' ? fmt.proper : ''}` : '', fmt.book !== undefined && fmt.book !== false ? `k${typeof fmt.book === 'number' ? fmt.book : ''}` : '', fmt.side ? `s${fmt.side.style}${fmt.side.position}` : '', fmt.tcy ? 't' : '', fmt.orientation ?? '',
     fmt.warichu ? 'w' : '', fmt.done ? 'x' : '', fmt.lang ?? '', fmt.strike ? 's' : '', fmt.underline ? 'u' : '', fmt.charStyle ?? '',
     fmt.gloss ? `g${fmt.gloss.n}` : '',
   ].join('|');

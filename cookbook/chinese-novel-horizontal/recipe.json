@@ -24,6 +24,7 @@
       "page-role-filters",
       "mirrored-margins",
       "paragraph-styles",
+      "screen-overrides",
       "pdf-outlines"
     ]
   },
@@ -37,7 +38,7 @@
   ],
   "explainsWarnings": ["cjkGridClamped"],
   "related": ["spanish-pocket-novel", "justification-lab", "trade-paperback-novel", "baseline-grid-book-page"],
-  "engine": { "postext": "1.65.0", "postextPdf": "1.65.0" },
+  "engine": { "postext": "1.137.0", "postextPdf": "1.137.0" },
   "kit": ["core", "fonts", "viewer", "pdf", "images", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": [1, 2], "card": "spread", "pages": "all", "expect": { "imageMb": 1.2 } },
@@ -88,5 +89,5 @@
   },
   "license": { "code": "MIT", "content": "MIT" },
   "created": "2026-09-29",
-  "updated": "2026-10-31"
+  "updated": "2026-12-14"
 }

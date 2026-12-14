@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 079 · An index of Chinese names, by pinyin and by strokes ═══
 // https://postext.dev/en/cookbook/chinese-name-index
 // Code: MIT · Text: 紅樓夢 (1792), zh.wikisource revision 9685985 (CC BY-SA 4.0) · Pictures: none
-// Fonts: Noto Serif/Sans SC/TC, Ma Shan Zheng, LXGW WenKai TC (OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Noto Serif/Sans SC/TC, Ma Shan Zheng, LXGW WenKai TC (OFL 1.1) · Needs postext ≥ 1.137.0
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -10,13 +10,8 @@ const RECIPE = 'chinese-name-index';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: ink on a warm paper, one cinnabar for the heads and the index letters
-const palette = {
-  ink: '#1f1b18', // text
-  cinnabar: '#a3301f', // the one accent: 回 numbers, index heads
-  muted: '#6b635a', // running heads, folios, colophon
-  rule: '#d6cdbf', // the short rule under each title
-  paper: '#fbf8f1',
-};
+const palette = { ink: '#1f1b18', cinnabar: '#a3301f', muted: '#6b635a', // ink, accent, quiet
+  rule: '#d6cdbf', paper: '#fbf8f1' }; // hairline under each title, warm paper
 // Each colour carries its hex and the palette entry it follows.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -37,8 +32,9 @@ const EDITIONS = {
 };
 // #endregion
 const LEAD = 18; // body leading in pt: 1.7 × the 10.5 pt text (五号)
-const MEASURE = (26 * 10.5 * 25.4) / 72; // the grid's 26 characters of 10.5 pt, in mm
-const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
+const fill = { width: 'fill', height: 'auto' };
+const at = (to, edge, y = 0, p) => ({ anchor: { to, edge, ...(p && { at: p }) },
+  offset: { y: mm(y) } });
 
 // #region answer: the same marks, grouped by pinyin in zh-Hans and by strokes in zh-Hant
 // Marks in the Markdown, one per passage; main is the page where the character enters:
@@ -59,26 +55,23 @@ const indexHeading = { id: 'index', numbered: false, breakBefore: { enabled: tru
 
 // #region opener: 第一回 in Hei over the couplet in Kai; the index adds its note
 const opener = (e, sink, kicker, note = []) => ({
-  enabled: true,
-  minHeight: pt(LEAD * sink), // the text starts on the same line after every opener
+  enabled: true, minHeight: pt(LEAD * sink), // text starts on the same line after every opener
   slot: { elements: [
     { kind: 'text', id: 'kicker', content: kicker, fontFamily: e.sans, fontSize: pt(9),
       fontWeight: 700, letterSpacing: pt(2.7), color: col('cinnabar'), align: 'center',
-      placement: { ...at('container', 'top', 0, 8), size: { width: 'fill', height: 'auto' } } },
+      placement: { ...at('container', 'top', sink ? 8 : 0), size: fill } },
     { kind: 'text', id: 'title', content: '{titleText}', fontFamily: e.kai, fontSize: pt(16),
-      lineHeight: 1.45, color: col('ink'), align: 'center',
-      overflow: 'wrap', // design text ends in an ellipsis by default
-      placement: { ...at('#kicker', 'below', 0, 3), size: { width: 'fill', height: 'auto' } } },
+      lineHeight: 1.45, color: col('ink'), align: 'center', overflow: 'wrap',
+      placement: { ...at('#kicker', 'below', 3), size: fill } },
     { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.5), color: col('rule'),
-      placement: { ...at('#title', 'below', (MEASURE - 12) / 2, 4), size: { width: mm(12) } } },
+      placement: { ...at('#title', 'below', 4, 'center'), size: { width: mm(12) } } },
     ...note,
   ] },
 });
 // The note (note="…" on the heading) sits above the columns: no paragraph for balancing to loosen.
 const indexNote = (e) => [{ kind: 'text', id: 'note', content: '{attr.note}',
   fontFamily: e.serif, fontSize: pt(9), lineHeight: 1.6, color: col('muted'), align: 'center',
-  overflow: 'wrap', placement: { ...at('#rule', 'below', -(MEASURE - 12) / 2, 4),
-    size: { width: 'fill', height: 'auto' } } }];
+  overflow: 'wrap', placement: { ...at('#rule', 'below', 4, 'center'), size: fill } }];
 // #endregion
 
 // #region running-heads: book title on the verso, the chapter on the recto, folios outside
@@ -86,7 +79,7 @@ const indexNote = (e) => [{ kind: 'text', id: 'note', content: '{attr.note}',
 const head = (e, id, content, parity, edge, y, extra = {}) => ({
   kind: 'text', id, content, parity, fontFamily: e.sans, fontSize: pt(7.5), fontWeight: 700,
   letterSpacing: pt(0.8), color: col('muted'), align: edge.endsWith('left') ? 'left' : 'right',
-  placement: at('container', edge, 0, y), ...extra,
+  placement: at('container', edge, y), ...extra,
 });
 const song = (e) => ({ pages: 'body', fontFamily: e.serif, fontWeight: 400, fontSize: pt(8) });
 const header = (e) => ({ elements: [
@@ -99,10 +92,20 @@ const footer = (e) => ({ elements: [ // folios at the outer foot, openers includ
 ] });
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow without print grid, breaks or heads.
+const screen = (e) => ({
+  page: { margins: { top: mm(14), bottom: mm(16) } }, cjk: { grid: { enabled: false } },
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, fontSize: pt(16), breakBefore: { enabled: false },
+    marginTop: mm(10), marginBottom: mm(4), advancedDesign: opener(e, 0, '第{numberHan}回') }] },
+  headingStyles: [{ id: 'index', numbered: false, breakBefore: { enabled: false },
+    marginTop: mm(10), marginBottom: mm(4),
+    advancedDesign: opener(e, 0, '{attr.kicker}', indexNote(e)) }],
+});
+
 let e = EDITIONS.hans; // the edition config() lays out: the build loop below sets it
 const config = () => ({
-  locale: e.locale, // zh-Hans or zh-Hant, never LANG (gotcha: cjk-locale-tag)
-  colorPalette,
+  locale: e.locale, colorPalette, // zh-Hans or zh-Hant, never LANG (gotcha: cjk-locale-tag)
   page: { sizePreset: 'custom', width: mm(140), height: mm(203), dpi: 150, // 大32开
     backgroundColor: col('paper'),
     // Minimums: the character grid centres its type area in what they leave, 天头 over 地脚.
@@ -120,11 +123,9 @@ const config = () => ({
       breakBefore: { enabled: true, parity: 'any' } }] }, // each 回 on a new page
   headingStyles: [{ ...indexHeading, span: 'page', marginBottom: pt(0),
     advancedDesign: opener(e, 7, '{attr.kicker}', indexNote(e)) }],
-  index: index(e),
   paragraphStyles: [{ id: 'colophon', fontFamily: e.serif, fontSize: pt(7), lineHeight: pt(10.5),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-  header: header(e),
-  footer: footer(e),
+  index: index(e), header: header(e), footer: footer(e), htmlViewer: { overrides: screen(e) },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

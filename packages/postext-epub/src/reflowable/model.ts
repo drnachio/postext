@@ -33,8 +33,8 @@ export interface Format {
   /** The classes emphasis marks other than the filled dot on the default
    *  side add to `pt-dots` (`inline.ts` `dotsClasses`, #428). */
   dotsStyle?: string;
-  proper?: boolean;
-  book?: boolean;
+  proper?: number | boolean;
+  book?: number | boolean;
   /** A side line (傍線, `:sideline[…]`): how it is drawn and on which
    *  side of the text in its flow (over: right of vertical text). */
   side?: { style: 'solid' | 'double' | 'wavy' | 'dotted'; position: 'over' | 'under' };
@@ -95,6 +95,8 @@ export interface TabItem {
   fill: boolean;
   leader?: 'text' | 'rule';
   minEm?: number;
+  align?: 'start' | 'center' | 'end' | 'decimal';
+  atEm?: number;
 }
 
 export interface ParagraphNode {
@@ -283,6 +285,10 @@ export interface TableNode {
   /** The class of its resource type (`pt-type-<id>`) when the type sets
    *  its captions apart (#1550), on the box that holds caption and note. */
   typeClass?: string;
+  /** Explicit share of the column width (`0 < width < 1`) from `placement.width` (#2118). */
+  width?: number;
+  /** Horizontal alignment paired with an explicit `width` (`start` | `center` | `end`). */
+  align?: 'start' | 'center' | 'end';
 }
 
 /** One bayt of a `:::verse` poem (#378): its ṣadr and ʿajuz, or a lone

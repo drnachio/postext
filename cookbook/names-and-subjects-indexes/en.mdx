@@ -20,7 +20,7 @@ The code is [the short answer](#the-short-answer) above; the rest is in the Mark
 
 ### 2 · Invert the names, and sort by the letters the reader will look under
 
-Names are filed surname first: `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. The comma is part of the term, so the collator sorts *Didot, Firmin* before *Didot, François-Ambroise* as an indexer would. When the printed form would file under the wrong letter, `sort` gives the key: the English edition marks `term="42-line Bible" sort="Forty-two-line Bible"`, so the Bible stands under F instead of opening a 0–9 group. Sub-entries (`term="Foundries!Plantin-Moretus"`), bold principal pages (`main`), `range="start"` and `range="end"` around the Bodoni section, and cross-references (`see="Italic"`, `seealso="Matrices"`) do the rest; a `see` target with levels prints with a colon, as in *Humanist type. See Roman type: Venetian*.
+Names are filed surname first: `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. The comma is part of the term, so the collator sorts *Didot, Firmin* before *Didot, François-Ambroise* as an indexer would. When the printed form would file under the wrong letter, `sort` gives the key: the English edition marks `term="42-line Bible" sort="Forty-two-line Bible"`, so the Bible stands under F instead of opening a 0–9 group. Sub-entries (`term="Foundries!Plantin-Moretus"`), bold principal pages (`main`), `range="start"` and `range="end"` around the Spanish types section, and cross-references (`see="Italic"`, `seealso="Matrices"`) do the rest; a `see` target with levels prints with a colon, as in *Humanist type. See Roman type: Venetian*.
 
 ### 3 · Build once; the document settles its own numbers
 
@@ -32,7 +32,7 @@ The index prints page numbers that only exist after layout, and printing it take
 
 <Excerpt region="opener" />
 
-The heading style in the short answer does three things for `# Index of Names {style="index"}`: it opens a page (`parity: 'any'`, so the two indexes follow each other without a blank), it sets the section after it in two columns 7 mm apart, and with `numbered: false` it leaves the chapter count alone. The style reuses the chapter opener with a six-line sink and a 20 pt title, and the letter heads repeat its Bodoni in the accent, one index line high so the columns keep their pitch.
+The heading style in the short answer does three things for `# Index of Names {style="index"}`: it opens a page (`parity: 'any'`, so the two indexes follow each other without a blank), it sets the section after it in two columns 7 mm apart, and with `numbered: false` it leaves the chapter count alone. The style reuses the chapter opener with a seven-line sink and a 20 pt title, and the letter heads repeat its Bodoni in the accent, one index line high so the columns keep their pitch.
 
 ### 5 · Name the index on the recto
 

@@ -38,7 +38,7 @@ La grafica di un titolo ignora `parity`, quindi l’immagine ha un elemento per 
 
 <Excerpt region="voices" />
 
-Fontsource taglia ogni carattere cinese in circa cento file per intervallo di caratteri. Il carattere Kai compone tutto l’esempio e carica i file che contengono i suoi glifi. Il carattere Hei compone solo i distintivi, le etichette e il piè di pagina, quindi riceve quel testo e scarica pochi file. Andika viene da `loadFonts`, che aggiunge il file latin-ext quando il testo ha lettere oltre il Latin-1, come ǎ e ǐ.
+Fontsource taglia ogni carattere cinese in circa cento file per intervallo di caratteri. Il carattere Kai compone tutto l’esempio e carica i file che contengono i suoi glifi. Il carattere Hei compone solo i distintivi, le etichette e il piè di pagina, quindi riceve quel testo e scarica pochi file. Andika viene da `loadFonts`, che aggiunge il file latin-ext quando il testo ha lettere oltre il Latin-1, come ǎ e ǐ; nel PDF, `cjkPdfProvider` incorpora quel file accanto a latin così che si stampi ogni segno di tono.
 
 ### 5 · La punteggiatura di Hong Kong dal locale
 
@@ -62,7 +62,5 @@ Fontsource taglia ogni carattere cinese in circa cento file per intervallo di ca
 Le letture in bopomofo stanno in una colonna a destra di ogni carattere; <RecipeLink slug="zhuyin-vertical-reader">il libro di lettura in zhuyin</RecipeLink> le compone lungo una pagina verticale.
 
 ## Errori frequenti
-
-- Questa ricetta non offre un PDF. Il `fontsourceProvider` del kit incorpora solo il file latin di un carattere, e le lettere con i toni ā ǎ ǐ ǒ ǔ sono in latin-ext, quindi un PDF le perderebbe e postext-pdf le segnalerebbe ciascuna come `missingGlyph`. Se ne hai bisogno, componi le letture in un carattere cinese, i cui file `cjkPdfProvider` sceglie carattere per carattere.
 
 - Controlla ogni carattere dei quadretti rispetto alle forme standard della regione. LXGW WenKai TC disegna 為 con la parte superiore 爫 di 爲, una forma più antica che passa nel testo corrente, come qui in 老何為 e 為人子, ma non in un quadretto che un bambino di Hong Kong copia. La lezione tre fa invece esercitare 幼.

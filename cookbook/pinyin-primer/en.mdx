@@ -38,7 +38,7 @@ A heading design ignores `parity`, so the picture has an element on each side of
 
 <Excerpt region="voices" />
 
-Fontsource cuts each Chinese face into about a hundred files by character range. The Kai face sets the whole sample and loads the files that hold its characters. The Hei face sets only the badges, the labels and the footer, so it gets that text and fetches a few files. Andika comes from `loadFonts`, which adds the latin-ext file when the text has letters past Latin-1, as ǎ and ǐ are.
+Fontsource cuts each Chinese face into about a hundred files by character range. The Kai face sets the whole sample and loads the files that hold its characters. The Hei face sets only the badges, the labels and the footer, so it gets that text and fetches a few files. Andika comes from `loadFonts`, which adds the latin-ext file when the text has letters past Latin-1, as ǎ and ǐ are; `cjkPdfProvider` embeds that latin-ext file beside latin in the PDF so every tone mark prints.
 
 ### 5 · Hong Kong punctuation from the locale
 
@@ -62,7 +62,5 @@ Fontsource cuts each Chinese face into about a hundred files by character range.
 Bopomofo readings stand in a column right of each character; <RecipeLink slug="zhuyin-vertical-reader">the zhuyin reader</RecipeLink> sets them down a vertical page.
 
 ## Pitfalls
-
-- This recipe offers no PDF. The kit's `fontsourceProvider` embeds a face's latin file only, and the tone letters ā ǎ ǐ ǒ ǔ are in latin-ext, so a PDF would lose them and postext-pdf would report each as `missingGlyph`. If you need one, set the readings in a Chinese face, whose files `cjkPdfProvider` picks character by character.
 
 - Check each character of the squares against the region's standard forms. LXGW WenKai TC draws 為 with the 爫 top of 爲, an older form that passes in running text, as in 老何為 and 為人子 here, but not in a square a Hong Kong child copies. Lesson three practises 幼 instead.

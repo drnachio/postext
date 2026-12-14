@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 073 · An index of names and an index of subjects ═══════
 // https://postext.dev/en/cookbook/names-and-subjects-indexes
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Crimson Pro, Bodoni Moda, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Crimson Pro, Bodoni Moda, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.136.3
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -51,7 +51,9 @@ const indexHeading = {
 const index = {
   fontSize: pt(8.6), lineHeight: pt(11.2), // one leading for entries and letter heads
   indent: em(1), turnoverIndent: em(2),
-  rangeFormat: 'chicago', // 212–14, as a monograph prints it
+  // English: Chicago's short ranges (3–4, 212–14). Spanish writes both numbers in full
+  // and joins them with a hyphen (3-4).
+  rangeFormat: t({ en: 'chicago', es: 'full' }), rangeSeparator: t({ en: '–', es: '-' }),
   main: { bold: true }, // the page of the principal discussion
   groups: { fontFamily: 'Bodoni Moda', fontSize: pt(11), fontWeight: 600, color: col('brick') },
 };
@@ -92,11 +94,33 @@ const header = { elements: [
     { ...folio, align: 'right' }),
 ] };
 // Openers carry a drop folio instead, centred under the text block.
-const footer = { elements: [{ ...head('drop-folio', '{pageNumber}', 'all', 'bottom', 0,
-  { ...folio, align: 'center', placement: at('page', 'bottom', 0, -12) }), pages: 'opener' }] };
+const footer = { elements: [{ ...head('drop-folio', '{pageNumber}', 'all', 'top', 0,
+  { ...folio, align: 'center', placement: at('container', 'top', 0, 10) }), pages: 'opener' }] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, compact openers, no heads or folios.
+const screenOpener = (size) => ({
+  enabled: true, minHeight: pt(0),
+  slot: { elements: [
+    { kind: 'text', id: 'kicker', content: '{attr.kicker}', ...label, fontSize: pt(7.8),
+      letterSpacing: pt(1.6), color: col('brick'), align: 'left',
+      placement: at('container', 'top-left', 0, 0) },
+    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: 'Bodoni Moda', italic: true,
+      fontSize: pt(size), lineHeight: 1.08, color: col('ink'), align: 'left', overflow: 'wrap',
+      placement: { ...at('#kicker', 'below', 0, 2.5), size: { width: 'fill', height: 'auto' } } },
+    { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.75), color: col('brick'),
+      placement: { ...at('#title', 'below', 0, 3.5), size: { width: mm(16) } } },
+  ] },
+});
+const screen = {
+  layout: { layoutType: 'single' }, header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: pt(LEAD * 0.5),
+    marginBottom: pt(LEAD * 0.75), advancedDesign: screenOpener(24) }] },
+  headingStyles: [{ id: 'index', numbered: false, breakBefore: { enabled: false },
+    marginTop: pt(LEAD * 2), marginBottom: pt(LEAD * 0.75), advancedDesign: screenOpener(20) }],
+};
+
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // each edition's hyphenation patterns
   colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
@@ -107,7 +131,7 @@ const config = () => ({
   bodyText: { fontFamily: 'Crimson Pro', fontSize: pt(10.6), lineHeight: pt(LEAD),
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4.5), indentAfterHeading: false,
-    hyphenation: { enabled: true }, optimalLineBreaking: true,
+    hyphenation: { enabled: true }, hyphenateAcrossColumns: false, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'Bodoni Moda', fontWeight: 400, color: col('ink'), levels: [
     // A recto, with a blank verso only when the text before it ends on a recto.
@@ -128,7 +152,8 @@ const config = () => ({
   ],
   header,
   footer,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -146,7 +171,7 @@ const FONTS = {
 // A pass finds the page of every mark and prints both indexes with those numbers. When the
 // printed index moves a mark (an index set before the text would), the layout runs again,
 // until no page number changes (in a buildBundle book, the chapter with :::index gets them all).
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 // #endregion
 showPages(doc, { title: t({ en: 'Two indexes', es: 'Dos índices' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider }), `${RECIPE}.pdf`);

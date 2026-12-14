@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 080 · A vertical reader with zhuyin to the right ═════════
 // https://postext.dev/en/cookbook/zhuyin-vertical-reader
 // Code: MIT · Text: Han Feizi, zh.wikisource (CC BY-SA 4.0) · Pictures: diffusion models
-// Fonts: Iansui, LXGW WenKai TC, Noto Serif TC, Noto Sans TC (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Iansui, LXGW WenKai TC, Noto Serif TC, Noto Sans TC (OFL 1.1) · Needs postext ≥ 1.137.0
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
@@ -58,7 +58,8 @@ const bodyText = {
 
 // #region upper-tier: pictures without a caption line, boxes of notes set down the tier
 const resourceTypes = [{ id: 'plate', name: '插圖', shortLabel: '圖', numberingTemplate: '{n}',
-  resetOn: 'never', counterFormat: 'decimal', captionPrefix: '' }]; // no prefix, no caption
+  resetOn: 'never', counterFormat: 'decimal', captionPrefix: '',
+  defaultPlacement: { span: 'side' } }]; // no prefix, no caption; set in the upper tier
 const box = (id, title, body) => ({ id, title, background: col('tint'),
   padding: { top: mm(3), right: mm(3), bottom: mm(3), left: mm(3) },
   titleStyle: { fontFamily: HEI, fontSize: pt(11), fontWeight: 700, color: col('accent') },
@@ -103,7 +104,49 @@ const footer = {
 };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): horizontal flow without print grid or side tabs.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' },
+  cjk: { grid: { enabled: false } },
+  resourceTypes: [{ ...resourceTypes[0], defaultPlacement: { position: 'here', span: 'column' } }],
+  header: { elements: [] }, footer: { elements: [] },
+  bodyText: { fontSize: pt(14), lineHeight: pt(26) },
+  headings: {
+    levels: [
+      { level: 1, fontSize: pt(24), lineHeight: pt(34), color: col('accent'),
+        numberingTemplate: '第{1:一}課', numberSeparator: '　',
+        breakBefore: { enabled: false }, marginTop: pt(0), marginBottom: pt(10) },
+      { level: 2, fontSize: pt(18), lineHeight: pt(28), marginTop: pt(16), marginBottom: pt(6),
+        numberingTemplate: '{2:一}', numberSeparator: '　' },
+      { level: 3, fontFamily: HEI, fontWeight: 700, fontSize: pt(12), lineHeight: pt(20),
+        color: col('accent'), marginTop: pt(12), marginBottom: pt(4) },
+    ],
+  },
+  headingStyles: [{ id: 'drill', numbered: false, fontFamily: HEI, fontWeight: 700,
+    fontSize: pt(13), lineHeight: pt(22), color: col('accent'), marginTop: pt(16),
+    marginBottom: pt(6) }],
+  paragraphStyles: [
+    { id: 'lead', fontFamily: KAI, fontSize: pt(13), lineHeight: pt(24), color: col('muted'),
+      textAlign: 'justify', firstLineIndent: em(0), marginBottom: pt(10) },
+    { id: 'plain', fontFamily: KAI, fontSize: pt(13), lineHeight: pt(24), color: col('ink'),
+      textAlign: 'justify', firstLineIndent: em(2) },
+    { id: 'idiom', fontFamily: KAI, fontSize: pt(14), lineHeight: pt(26), color: col('ink'),
+      boldColor: col('accent'), boldFontWeight: 400, textAlign: 'justify', firstLineIndent: em(0),
+      marginTop: pt(6) },
+    { id: 'colophon', fontFamily: HEI, fontSize: pt(7.5), lineHeight: pt(12), color: col('muted'),
+      textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(16) },
+  ],
+  calloutStyles: [
+    box('notes', '注釋', { fontFamily: MING, fontSize: pt(11.5), lineHeight: pt(20) }),
+    box('author', '作者', { fontFamily: MING, fontSize: pt(11.5), lineHeight: pt(20),
+      textAlign: 'justify', firstLineIndent: em(2) }),
+    box('chars', '生字', { fontFamily: KAI, fontSize: pt(20), lineHeight: pt(34),
+      textAlign: 'center' }),
+  ].map((s) => ({ ...s, marginTop: pt(10), marginBottom: pt(10) })),
+};
+
+const config = {
   locale: 'zh-Hant', // Taiwan: full-width punctuation, centred in its cell (gotcha: cjk-locale-tag)
   colorPalette,
   resourceTypes,
@@ -147,7 +190,8 @@ const config = () => ({
   calloutStyles,
   header,
   footer,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -170,7 +214,7 @@ const altText = {
   'plate-2': '鄭人買履：鄭國人從鞋攤走回家，量好的尺碼還放在家門口的凳子上。',
 };
 const resources = Object.entries(plates).map(([id, fileId]) => ({ id, typeId: 'plate',
-  kind: 'bitmap', createdAt: 0, updatedAt: 0, altText: altText[id], placement: { span: 'side' },
+  kind: 'bitmap', createdAt: 0, updatedAt: 0, altText: altText[id],
   bitmap: { fileId, format: 'jpeg', width: 1500, height: 700 } })); // declared at their pixels
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
@@ -180,16 +224,18 @@ const BOXES = /^:::callout\{type="(?:notes|author)"[^}]*\}\n([\s\S]*?)^:::$/gm;
 const bases = (md) => md.replace(/\{([^|{}]+)((?:\|[^|{}]+)+)\}/g, '$1');
 const readings = [...markdown.matchAll(/\{[^|{}]+((?:\|[^|{}]+)+)\}/g)].map((m) => m[1]).join('');
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [KAI]: ['400'] }, bases(markdown.replace(BOXES, '')), { vertical: true });
 const notesText = [...markdown.matchAll(BOXES)].map((m) => m[1]).join('\n');
-await loadCjkFonts({ [MING]: ['400'] }, bases(notesText), { vertical: true });
-await loadCjkFonts({ [ZHUYIN]: ['400'] }, readings.replaceAll('|', ''), { vertical: true });
-await loadCjkFonts({ [HEI]: ['400', '700'] }, LABELS, { vertical: true });
-await Promise.all(Object.values(plates).map((fileId) => loadImage(fileId, asset(fileId))));
+await Promise.all([
+  loadCjkFonts({ [KAI]: ['400'] }, bases(markdown.replace(BOXES, '')), { vertical: true }),
+  loadCjkFonts({ [MING]: ['400'] }, bases(notesText), { vertical: true }),
+  loadCjkFonts({ [ZHUYIN]: ['400'] }, readings.replaceAll('|', ''), { vertical: true }),
+  loadCjkFonts({ [HEI]: ['400', '700'] }, LABELS, { vertical: true }),
+  ...Object.values(plates).map((fileId) => loadImage(fileId, asset(fileId))),
+]);
 // Lesson 12 of a reader: page 86 is a verso, so the lesson opens on a spread.
 const continuation = { pageIndexOffset: 1, pageNumbering: { startAt: 86 } };
 const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, resources, continuation }, config()),
+  () => buildDocument({ markdown, resources, continuation }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A vertical reader with zhuyin',
   es: 'Un libro de lectura vertical con zhuyin' }) });

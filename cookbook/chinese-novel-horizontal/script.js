@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 074 · A Chinese novel page on a 28 × 28 grid ════════════
 // https://postext.dev/en/cookbook/chinese-novel-horizontal
 // Code: MIT · Text: Lu Xun, 故乡 (1921), public domain, zh.wikisource · Plate: diffusion models
-// Fonts: Noto Serif SC, Noto Sans SC, Ma Shan Zheng (SIL OFL 1.1) · Needs postext ≥ 1.65.0
-import {
-  buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Noto Serif SC, Noto Sans SC, Ma Shan Zheng (SIL OFL 1.1) · Needs postext ≥ 1.137.0
+import { buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage }
+  from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -12,26 +11,16 @@ const RECIPE = 'chinese-novel-horizontal';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // The night of the story's memory, and ink on a cream paper.
-const palette = {
-  ink: '#1f1c19', // text: a warm near-black
-  night: '#1d3150', // the accent: the deep blue of the plate's sky, the opener's rule
-  rule: '#c9c1b2', // the hairline under the running heads
-  muted: '#6a645b', // running heads, folios, the colophon
-  paper: '#fbf8f1', // a cream book paper
-};
+const palette = { ink: '#1f1c19', night: '#1d3150', rule: '#c9c1b2', muted: '#6a645b',
+  paper: '#fbf8f1' }; // warm near-black, sky accent, head hairline, muted labels, cream paper
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-const colorPalette = [
-  ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
-  { id: 'main-color', name: 'night (defaults)', value: { hex: palette.night, model: 'hex' } },
-];
-const SONG = 'Noto Serif SC'; // 宋: the text, and the title in its black weight
-const HEI = 'Noto Sans SC'; // 黑: running heads, folios, the author, the colophon
-const KAI = 'Ma Shan Zheng'; // 楷: a brush regular script for the plate's quotation
-const [BODY, LEAD] = [10.5, 16.5]; // pt: 五号 on a 6 pt line gap, the grid's pitch
-const [CHARS, LINES] = [28, 28];
+const colorPalette = [...Object.entries(palette).map(([id, hex]) => ({ id, name: id,
+  value: { hex, model: 'hex' } })), { id: 'main-color', name: 'night', value: { hex: palette.night,
+  model: 'hex' } }];
+const [SONG, HEI, KAI] = ['Noto Serif SC', 'Noto Sans SC', 'Ma Shan Zheng']; // 宋, 黑, 楷
+const [BODY, LEAD, CHARS, LINES] = [10.5, 16.5, 28, 28]; // 五号 on 6 pt gap; 28 × 28 grid
 const TRIM = { width: 140, height: 203 }; // mm: 大32开
-const MEASURE = (CHARS * BODY * 25.4) / 72; // 103.7 mm: 28 ems of 五号
-const SIDE = (TRIM.width - MEASURE) / 2; // 18.1 mm: the grid centres the measure
+const [MEASURE, SIDE] = [(CHARS * BODY * 25.4) / 72, (TRIM.width - (CHARS * BODY * 25.4) / 72) / 2];
 
 // #region answer: 28 characters × 28 lines of 五号, mainland line breaks and Kaiming marks
 const cjk = {
@@ -153,39 +142,52 @@ const paragraphStyles = [
 ];
 // #endregion
 
-const config = () => ({
-  locale: 'zh-Hans', // written out, never LANG (gotcha: cjk-locale-tag)
-  colorPalette, page, layout: { layoutType: 'single' }, cjk, bodyText,
-  // The designs paint the titles; weight 400 keeps the heading blocks in the loaded face.
-  headings: { fontFamily: SONG, fontWeight: 400, levels: [chapter] },
-  headingStyles: [plate], paragraphStyles, header, footer,
-});
+// Screen edition (htmlViewer.overrides): continuous flow, inline plate, compact opener, no heads.
+const sSlot = (h, els, map) => ({ enabled: true, minHeight: mm(h),
+  slot: { elements: els.map((e) => ({ ...e, ...map[e.id] })) } });
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16) } }, cjk: { grid: { enabled: false } },
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ ...chapter, breakBefore: { enabled: false }, marginTop: mm(10),
+    marginBottom: mm(4), advancedDesign: sSlot(30, opener.slot.elements, {
+      title: { fontSize: pt(34), letterSpacing: pt(17), placement: centred(2) },
+      rule: { placement: { ...centred(18), size: { width: mm(8) } } },
+      author: { placement: centred(22) } }) }] },
+  headingStyles: [{ ...plate, span: 'column', breakBefore: { enabled: false }, marginBottom: mm(4),
+    advancedDesign: sSlot(142.1, plate.advancedDesign.slot.elements, {
+      picture: { placement: { anchor: { to: 'container', edge: 'top' },
+        size: { width: mm(98), height: mm(142.1) } } },
+      line1: { fontSize: pt(11.5), placement: { anchor: { to: '#picture', edge: 'top-left' },
+        offset: { x: mm(12), y: mm(16) } } },
+      line2: { fontSize: pt(11.5) }, line3: { fontSize: pt(11.5) } }) }] };
+
+const config = {
+  locale: 'zh-Hans', colorPalette, page, layout: { layoutType: 'single' }, cjk, bodyText,
+  headings: { fontFamily: SONG, fontWeight: 400, color: col('ink'), levels: [chapter] },
+  headingStyles: [plate], paragraphStyles, header, footer, htmlViewer: { overrides: screen },
+}; // locale written out, never LANG (gotcha: cjk-locale-tag); headings 400 stays in loaded face
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the pages use, loaded before the build
-  'Noto Serif SC': ['400', '900'], // SONG: the text; the title
-  'Noto Sans SC': ['400'], // HEI: running heads, folios, the author, the colophon
-  'Ma Shan Zheng': ['400'], // KAI: the plate's quotation
-};
+const FONTS = { 'Noto Serif SC': ['400', '900'], 'Noto Sans SC': ['400'],
+  'Ma Shan Zheng': ['400'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // Each voice loads the files of the characters it sets (gotcha: cjk-fonts-slices).
 const part = (re) => markdown.match(re)?.[0] ?? '';
-const colophon = part(/:::paragraphs\{style="colophon"\}[\s\S]*$/);
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [SONG]: ['400'] }, markdown);
-await loadCjkFonts({ [SONG]: ['900'] }, '故乡');
-await loadCjkFonts({ [HEI]: ['400'] }, `呐喊故乡鲁迅0123456789${colophon}`);
-await loadCjkFonts({ [KAI]: ['400'] }, part(/^# .*style="plate".*$/m));
-await loadImage(resources[0].bitmap.fileId, asset(resources[0].bitmap.fileId));
+await Promise.all([
+  loadCjkFonts({ [SONG]: ['400'] }, markdown), loadCjkFonts({ [SONG]: ['900'] }, '故乡'),
+  loadCjkFonts({ [HEI]: ['400'] },
+    `呐喊故乡鲁迅0123456789${part(/:::paragraphs\{style="colophon"\}[\s\S]*$/)}`),
+  loadCjkFonts({ [KAI]: ['400'] }, part(/^# .*style="plate".*$/m)),
+  loadImage(resources[0].bitmap.fileId, asset(resources[0].bitmap.fileId))]);
 // The plate is page 70 of the book, a verso: folios and parity follow the book.
-const continuation = { pageIndexOffset: 69, pageNumbering: { startAt: 70 } };
-const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, resources, continuation }, config()),
-  { ...kitFonts(FONTS), text: markdown });
+const doc = await withLoadedFonts(() => buildDocument({ markdown, resources,
+  continuation: { pageIndexOffset: 69, pageNumbering: { startAt: 70 } } }, config),
+{ ...kitFonts(FONTS), text: markdown });
 showPages(doc, { title: t({ en: 'A Chinese novel page on a 28 × 28 grid',
   es: 'Una página de novela china en una retícula de 28 × 28' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: cjkPdfProvider, resourceBytes: imageBytes }),

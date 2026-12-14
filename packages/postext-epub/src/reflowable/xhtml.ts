@@ -33,7 +33,7 @@ const CODE_BOX_STYLE = '__postext-code';
  *  text (`postext` `FLOW_COLUMNS_STYLE_ID`, #634). */
 const FLOW_COLUMNS_STYLES: ReadonlySet<string> = new Set(['__postext-flow-columns', '__postext-flow-columns-page']);
 import type { BookModel, Loc } from './walk.js';
-import { cellImageXhtml, croppedImg, croppedVideo, figurePictureXhtml, figureScoreXhtml, scoreSystemSvg } from './figures.js';
+import { cellImageXhtml, croppedImg, croppedVideo, figurePictureXhtml, figureScoreXhtml, scoreSystemSvg, tableStyleAttr } from './figures.js';
 import { conumSpans } from './conums.js';
 
 /** What a content document needs from the rest of the book. */
@@ -247,22 +247,20 @@ class Writer {
         out += this.inline(line);
         return;
       }
-      const parts: InlineItem[][] = [[]];
-      const tabs: TabItem[] = [];
+      const parts: InlineItem[][] = [[]], tabs: TabItem[] = [];
       for (const item of line) {
-        if (item.t === 'tab') {
-          tabs.push(item);
-          parts.push([]);
-        } else {
-          parts[parts.length - 1]!.push(item);
-        }
+        if (item.t === 'tab') { tabs.push(item); parts.push([]); }
+        else parts[parts.length - 1]!.push(item);
       }
-      out += '<span class="pt-tab-row">';
+      out += `<span class="${tabs.some((t) => t.fill) ? 'pt-tab-row' : 'pt-tab-row pt-tab-cols'}">`;
       parts.forEach((part, j) => {
-        const tab = tabs[j];
-        const min = tab && !tab.fill && tab.minEm !== undefined ? ` style="min-width:${Math.max(0, Math.round((tab.minEm - 0.5) * 100) / 100)}em"` : '';
-        const rest = j > 0 && !tabs[j - 1]!.fill ? ' pt-tab-rest' : '';
-        out += `<span class="pt-tab-part${rest}"${min}>${this.inline(part)}</span>`;
+        const tab = tabs[j], prev = j > 0 ? tabs[j - 1] : undefined;
+        if (j === 0 && part.length === 0 && tab && !tab.fill && tab.align === 'end' && tab.atEm !== undefined) return;
+        const endCol = prev && !prev.fill && prev.align === 'end' && prev.atEm !== undefined;
+        const emW = endCol ? prev.atEm! : tab && !tab.fill && tab.minEm !== undefined ? Math.max(0, tab.minEm - 0.5) : undefined;
+        const min = emW !== undefined ? ` style="min-width:${Math.round(emW * 100) / 100}em"` : '';
+        const extra = endCol ? ' pt-tab-end' : prev && !prev.fill ? ' pt-tab-rest' : '';
+        out += `<span class="pt-tab-part${extra}"${min}>${this.inline(part)}</span>`;
         if (tab) {
           const leader = tab.leader ? ` pt-leader-${tab.leader === 'rule' ? 'rule' : 'dots'}` : '';
           out += `<span class="${tab.fill ? 'pt-tab-fill' : 'pt-tab-gap'}${leader}" aria-hidden="true"></span>`;
@@ -717,7 +715,7 @@ class Writer {
     const tbody = body.length > 0 ? `<tbody>\n${body.map((r) => row(r, false)).join('\n')}\n</tbody>\n` : '';
     const note = node.note.length > 0 ? `\n<p class="pt-note">${this.inline(node.note)}</p>` : '';
     const pre = this.inline(node.pre);
-    return `<div${this.classAttr(['pt-table', node.typeClass])}>${pre}<table id="${node.id}"${this.classAttr([node.styleClass, widths && 'pt-table-cols'])}>\n${caption}${cols}${thead}${tbody}</table>${note}</div>`;
+    return `<div${this.classAttr(['pt-table', node.typeClass])}>${pre}<table id="${node.id}"${this.classAttr([node.styleClass, widths && 'pt-table-cols'])}${tableStyleAttr(node, !!widths)}>\n${caption}${cols}${thead}${tbody}</table>${note}</div>`;
   }
 
   private toc(node: TocNode): string {

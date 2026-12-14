@@ -1,13 +1,13 @@
 // ═══ Postext Cookbook · Nº 072 · A textbook index that follows the text ═══════════════
 // https://postext.dev/en/cookbook/back-of-book-index
 // Code: MIT · Text: original (CC BY 4.0) · Drawing: generated in code (CC BY 4.0)
-// Fonts: Literata, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Literata, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.136.3
 // Two chapters of a physiology textbook and the index that closes them, laid out by
 // buildBundle as one book: the terms are marked where the text discusses them, and the
 // index chapter prints them with the pages they land on.
 import {
   buildBundle, prepareFonts, withLoadedFonts, renderPageToCanvas, registerResourceImage,
-  defaultResourceTypes,
+  defaultResourceTypes, mergeCells,
 } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -64,7 +64,7 @@ const index = {
   rangeFormat: t({ en: 'chicago', es: 'full' }), rangeSeparator: t({ en: '–', es: '-' }),
   main: { bold: true }, // the defining page in bold
   see: { italic: true }, // See / See also, Véase / Véase también by the document's locale
-  groups: { ...label, fontSize: pt(9.5), letterSpacing: pt(0), color: col('accent') },
+  groups: { fontFamily: SANS, fontSize: pt(9.5), fontWeight: 700, color: col('accent') },
 };
 // #endregion
 
@@ -86,7 +86,7 @@ function opener(band = BAND, kicker = '') {
       fontSize: pt(10.5), lineHeight: 1.4, color: col('ink'), align: 'left', overflow: 'wrap',
       inlineMarks: true, // *See* in the index's lead
       placement: { ...at('container', 'top-left', 0, inBand + 15),
-        size: { width: mm(118) } } },
+        size: { width: mm(126) } } },
   ] } };
 }
 // #endregion
@@ -115,6 +115,48 @@ const footer = { elements: [{ kind: 'text', id: 'drop-folio', content: '{pageNum
 
 const note = { fontFamily: SANS, fontSize: pt(8), lineHeight: pt(11.3), color: col('ink'),
   boldColor: col('ink'), italicColor: col('ink'), textAlign: 'left', firstLineIndent: pt(0) };
+// Screen edition (htmlViewer.overrides): single-column flow, container-fitted openers, no folios.
+function screenOpener(kicker = '') {
+  const top = kicker ? 8 : 4;
+  return { enabled: true, minHeight: pt(0), slot: { elements: [
+    { kind: 'rule', id: 'bar', direction: 'horizontal', thickness: pt(3), color: col('accent'),
+      placement: { ...at('container', 'top-left', 0, 0), size: { width: 'fill' } } },
+    ...(kicker ? [{ kind: 'text', id: 'kicker', content: kicker, ...label, color: col('accent'),
+      align: 'left', placement: { ...at('container', 'top-left', 0, 3),
+        size: { width: 'fill' } } }] : []),
+    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: SANS, fontWeight: 800,
+      fontSize: pt(22), lineHeight: 1.1, color: col('ink'), align: 'left', overflow: 'wrap',
+      placement: { ...at('container', 'top-left', 0, top), size: { width: 'fill' } } },
+    { kind: 'text', id: 'lead', content: '{attr.lead}', fontFamily: SERIF, italic: true,
+      fontSize: pt(10), lineHeight: 1.4, color: col('ink'), align: 'left', overflow: 'wrap',
+      inlineMarks: true,
+      placement: { anchor: { to: '#title', edge: 'below' }, offset: { y: mm(3) },
+        size: { width: 'fill' } } },
+  ] } };
+}
+const chapterKicker = t({ en: 'Chapter {chapterNumber}', es: 'Capítulo {chapterNumber}' });
+const clinicalStyle = { id: 'clinical', span: 'side', backgroundEnabled: false,
+  padding: { top: mm(2.4), right: pt(0), bottom: pt(0), left: pt(0) },
+  stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('accent') },
+  titleStyle: { ...label, color: col('accent'), gap: mm(1.6) }, body: note,
+  marginTop: pt(0), marginBottom: pt(LEAD) };
+const colophonStyle = { id: 'colophon', span: 'page', placement: 'bottom', backgroundEnabled: false,
+  padding: { top: mm(2), right: pt(0), bottom: pt(0), left: pt(0) },
+  stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
+  body: { ...note, fontSize: pt(7), lineHeight: pt(9.5), color: col('muted') } };
+const screen = {
+  layout: { layoutType: 'single' },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' },
+    marginBottom: mm(4), advancedDesign: screenOpener(chapterKicker) }] },
+  headingStyles: [{ ...indexStyle, layout: { layoutType: 'double', gutterWidth: mm(5) },
+    advancedDesign: screenOpener(), header: { elements: [] } }],
+  calloutStyles: [
+    { ...clinicalStyle, span: 'column', marginTop: pt(LEAD * 0.5) },
+    { ...colophonStyle, span: 'column', placement: 'inline', marginTop: pt(LEAD) },
+  ],
+  header: { elements: [] }, footer: { elements: [] },
+};
+
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }), // hyphenation and the index's sort order
   // The built-in types in the edition's language; their captions stand in the channel.
@@ -134,31 +176,20 @@ const config = {
   headings: { fontFamily: SANS, color: col('ink'), fontWeight: 700, levels: [
     // parity 'odd': the next recto; the default 'always-odd' also leaves a blank page before it.
     { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'odd' }, marginBottom: pt(0),
-      numberingTemplate: '{1}', advancedDesign: opener(BAND,
-        t({ en: 'Chapter {chapterNumber}', es: 'Capítulo {chapterNumber}' })) },
+      numberingTemplate: '{1}', advancedDesign: opener(BAND, chapterKicker) },
     { level: 2, fontSize: pt(12), lineHeight: pt(LEAD * 1.5), numberingTemplate: '{1}.{2}',
       color: col('accent'), marginTop: pt(LEAD), marginBottom: pt(0) },
   ] },
   headingStyles: [indexStyle],
   index,
-  paragraphStyles: [{ id: 'formula', textAlign: 'center', firstLineIndent: pt(0), italic: true,
+  paragraphStyles: [{ id: 'formula', textAlign: 'center', firstLineIndent: pt(0),
     marginTop: pt(LEAD * 0.5), marginBottom: pt(LEAD * 0.5) }],
-  calloutStyles: [
-    { id: 'clinical', span: 'side', backgroundEnabled: false,
-      padding: { top: mm(2.4), right: pt(0), bottom: pt(0), left: pt(0) },
-      stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('accent') },
-      titleStyle: { ...label, color: col('accent'), gap: mm(1.6) }, body: note,
-      marginTop: pt(0), marginBottom: pt(LEAD) },
-    { id: 'colophon', span: 'page', placement: 'bottom', backgroundEnabled: false,
-      padding: { top: mm(2), right: pt(0), bottom: pt(0), left: pt(0) },
-      stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
-      body: { ...note, fontSize: pt(7), lineHeight: pt(9.5), color: col('muted') } },
-  ],
+  calloutStyles: [clinicalStyle, colophonStyle],
   captionStyle: { fontFamily: SANS, fontSize: pt(7.8), labelColor: col('accent'), gap: mm(2) },
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('ink'), headerColor: col('paper'), headerFontFamily: SANS,
     bodyFontFamily: SANS, bodyFontSize: pt(8.2), bodyColor: col('ink'), cellPadding: mm(1.4) },
-  header, footer,
+  header, footer, htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -207,11 +238,15 @@ const TABLE = t({
     ['Vénulas y venas', '64', '15 a 0'], ['Corazón', '7', '–'],
     ['Circulación pulmonar', '9', '15 a 8']],
 });
-// Arterioles and capillaries share one volume cell: the cell under a rowSpan stays in the row,
-// marked hiddenBy (gotcha: merged-cells-hiddenby).
-const rows = TABLE.map((row, r) => row.map((content, c) => ({ content,
-  ...(r === 0 && { isHeader: true }), ...(r === 2 && c === 1 && { rowSpan: 2 }),
-  ...(r === 3 && c === 1 && { hiddenBy: { row: 2, col: 1 } }) })));
+// Arterioles and capillaries share one volume cell: mergeCells keeps the covered cell with
+// hiddenBy so later columns stay aligned (gotcha: merged-cells-hiddenby).
+const baseRows = TABLE.map((row, r) => row.map((content, c) => ({ content,
+  ...(r === 0 && { isHeader: true }), ...(c === 1 && { align: 'center' }),
+  ...(r === 2 && c === 1 && { verticalAlign: 'middle' }) })));
+const tableModel = mergeCells(
+  { headerRowCount: 1, columnWidths: [2.05, 1.45, 1.85], rows: baseRows },
+  { start: { row: 2, col: 1 }, end: { row: 3, col: 1 } },
+);
 const resources = [
   { id: 'pv-loop', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
     svg: { fileId: 'pv-loop.svg', width: W * PX, height: H * PX },
@@ -231,7 +266,7 @@ const resources = [
     caption: t({ en: 'Blood volume and mean pressure along the circulation of a resting adult.',
       es: 'Volumen de sangre y presión media a lo largo de la circulación de un adulto en '
         + 'reposo.' }),
-    table: { model: { headerRowCount: 1, columnWidths: [2.2, 1.4, 1.6], rows } } },
+    table: { model: tableModel } },
 ];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────

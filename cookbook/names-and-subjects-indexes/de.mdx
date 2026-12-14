@@ -20,7 +20,7 @@ Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort); der Rest steht 
 
 ### 2 · Namen umstellen und nach den Buchstaben sortieren, unter denen der Leser sucht
 
-Namen werden mit dem Nachnamen zuerst eingeordnet: `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. Das Komma gehört zum Begriff, sodass die Sortierung *Didot, Firmin* vor *Didot, François-Ambroise* stellt, wie es ein Registermacher täte. Wenn die gedruckte Form unter dem falschen Buchstaben stünde, gibt `sort` den Schlüssel an: Die englische Ausgabe markiert `term="42-line Bible" sort="Forty-two-line Bible"`, sodass die Bibel unter F steht, statt eine Gruppe 0–9 zu eröffnen. Untereinträge (`term="Foundries!Plantin-Moretus"`), fette Hauptfundstellen (`main`), `range="start"` und `range="end"` um den Abschnitt über Bodoni und Querverweise (`see="Italic"`, `seealso="Matrices"`) erledigen den Rest; ein Ziel von `see` mit Ebenen wird mit Doppelpunkt ausgegeben, wie in *Humanist type. See Roman type: Venetian*.
+Namen werden mit dem Nachnamen zuerst eingeordnet: `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. Das Komma gehört zum Begriff, sodass die Sortierung *Didot, Firmin* vor *Didot, François-Ambroise* stellt, wie es ein Registermacher täte. Wenn die gedruckte Form unter dem falschen Buchstaben stünde, gibt `sort` den Schlüssel an: Die englische Ausgabe markiert `term="42-line Bible" sort="Forty-two-line Bible"`, sodass die Bibel unter F steht, statt eine Gruppe 0–9 zu eröffnen. Untereinträge (`term="Foundries!Plantin-Moretus"`), fette Hauptfundstellen (`main`), `range="start"` und `range="end"` um den Abschnitt über spanische Schriften und Querverweise (`see="Italic"`, `seealso="Matrices"`) erledigen den Rest; ein Ziel von `see` mit Ebenen wird mit Doppelpunkt ausgegeben, wie in *Humanist type. See Roman type: Venetian*.
 
 ### 3 · Einmal bauen; das Dokument legt seine Nummern selbst fest
 
@@ -32,7 +32,7 @@ Das Register gibt Seitenzahlen aus, die erst nach dem Layout feststehen, und bra
 
 <Excerpt region="opener" />
 
-Der Überschriftenstil in der kurzen Antwort leistet für `# Index of Names {style="index"}` dreierlei: Er beginnt eine Seite (`parity: 'any'`, sodass die beiden Register ohne Vakatseite aufeinanderfolgen), er setzt den folgenden Abschnitt in zwei Spalten mit 7 mm Abstand, und mit `numbered: false` lässt er die Kapitelzählung unberührt. Der Stil übernimmt den Kapitelauftakt mit einer Absenkung von sechs Zeilen und einem Titel in 20 pt, und die Buchstabenüberschriften wiederholen dessen Bodoni in der Akzentfarbe, eine Registerzeile hoch, damit die Spalten ihren Zeilenabstand halten.
+Der Überschriftenstil in der kurzen Antwort leistet für `# Index of Names {style="index"}` dreierlei: Er beginnt eine Seite (`parity: 'any'`, sodass die beiden Register ohne Vakatseite aufeinanderfolgen), er setzt den folgenden Abschnitt in zwei Spalten mit 7 mm Abstand, und mit `numbered: false` lässt er die Kapitelzählung unberührt. Der Stil übernimmt den Kapitelauftakt mit einer Absenkung von sieben Zeilen und einem Titel in 20 pt, und die Buchstabenüberschriften wiederholen dessen Bodoni in der Akzentfarbe, eine Registerzeile hoch, damit die Spalten ihren Zeilenabstand halten.
 
 ### 5 · Das Register auf der rechten Seite benennen
 

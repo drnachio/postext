@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "proper-name-marks",
-  "sourceHash": "366c317bc6aef5b521500d673b10eb85a622fe7eebcf82e3a935ba55eacb1dbd",
+  "sourceHash": "1ee451101a9f9fc8a57d5b6c3fa1b4e609bc6851db4797e6a92a7fd71df3f0af",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.926Z",
+  "capturedAt": "2026-12-14T18:06:11.087Z",
   "variants": {
     "en": {
-      "hash8": "872fcf40",
-      "vdtHash": "96fa1a2697312eb6bf9b91542bc662ecc99ff448",
+      "hash8": "675abb9c",
+      "vdtHash": "6eb26f6c484b077c74bcd51bb6cb892edaecb995",
       "timings": {
-        "importMs": 1477,
-        "fontsMs": 3571,
-        "buildMs": 80,
-        "totalMs": 7755,
+        "importMs": 1130,
+        "fontsMs": 1590,
+        "buildMs": 83,
+        "totalMs": 3454,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif TC"
         ],
         "pages": 3,
-        "ownLines": 168
+        "ownLines": 180
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 85526,
+          "bytes": 100638,
           "alt": "Opening page 二: 項羽本紀."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97186,
+          "bytes": 111740,
           "alt": "Opening page 三: 項羽本紀."
         }
       ],
@@ -101,18 +101,18 @@
       },
       "pdf": {
         "file": "proper-name-marks.pdf",
-        "bytes": 167772,
+        "bytes": 176777,
         "pages": 3
       },
       "sandbox": {
         "file": "proper-name-marks.postext",
-        "bytes": 25004,
+        "bytes": 28690,
         "folio": "dd71612a",
         "chapters": [
           {
             "pages": 3,
-            "hash": "61a9afde8973f742",
-            "lines": "af3e9bf20111c036"
+            "hash": "fe4f1edcdc8aa942",
+            "lines": "5b917dca9bf63bb0"
           }
         ]
       },
@@ -188,6 +188,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -232,14 +240,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 171,
-        "designElements": 7,
+        "configLeaves": 237,
+        "designElements": 11,
         "directives": [
           ":::space",
           ":::paragraphs"
@@ -292,11 +301,12 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-geometry",
           "vertical-space",
           "vertical-writing"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -316,16 +326,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -339,13 +339,13 @@
       }
     },
     "es": {
-      "hash8": "fa586c11",
-      "vdtHash": "59dd789b7db4cd6e14e4047135a6b3c18e9bea5f",
+      "hash8": "c69a9f0b",
+      "vdtHash": "61415df713fdf0cc16e949ffc2f110bee924a2ef",
       "timings": {
-        "importMs": 1411,
-        "fontsMs": 4731,
-        "buildMs": 84,
-        "totalMs": 7178,
+        "importMs": 1126,
+        "fontsMs": 1617,
+        "buildMs": 82,
+        "totalMs": 3473,
         "builds": 1
       },
       "specimen": {
@@ -367,7 +367,7 @@
           "Noto Serif TC"
         ],
         "pages": 3,
-        "ownLines": 168
+        "ownLines": 180
       },
       "pages": [
         {
@@ -389,7 +389,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 85468,
+          "bytes": 100586,
           "alt": "Página de apertura 二: 項羽本紀."
         },
         {
@@ -400,7 +400,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 98008,
+          "bytes": 112608,
           "alt": "Página de apertura 三: 項羽本紀."
         }
       ],
@@ -429,18 +429,18 @@
       },
       "pdf": {
         "file": "proper-name-marks.pdf",
-        "bytes": 168246,
+        "bytes": 177234,
         "pages": 3
       },
       "sandbox": {
         "file": "proper-name-marks.postext",
-        "bytes": 25041,
+        "bytes": 28704,
         "folio": "dd71612a",
         "chapters": [
           {
             "pages": 3,
-            "hash": "f00665392fac5ab5",
-            "lines": "d9dd22126b1356e6"
+            "hash": "eb7ea82bb2ff6835",
+            "lines": "4810abf6e7eb3510"
           }
         ]
       },
@@ -516,6 +516,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -560,14 +568,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 171,
-        "designElements": 7,
+        "configLeaves": 237,
+        "designElements": 11,
         "directives": [
           ":::space",
           ":::paragraphs"
@@ -620,11 +629,12 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-geometry",
           "vertical-space",
           "vertical-writing"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -643,16 +653,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

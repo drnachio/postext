@@ -1,7 +1,7 @@
 // A figure's picture in the reflowable book: its alternative text, the
 // author's crop of it (`Resource.crop`), and a music example's systems.
 import { type ResolvedCaptionStyleConfig, type ResolvedConfig, type Resource, type ResolvedResourceBlock, type VDTResourceTableCell, type VDTResourceTableCellImage, resourceCrop, sameConfig } from 'postext';
-import type { DiagramLinkNode, FigureNode, TableCellNode } from './model.js';
+import type { DiagramLinkNode, FigureNode, TableCellNode, TableNode } from './model.js';
 import { idOf, xmlAttr } from './inline.js';
 
 /** The caption style of a resource type that sets its own (#1550), when
@@ -217,4 +217,14 @@ export function figurePictureXhtml(src: string, node: FigureNode): string {
   return node.labelsSvg
     ? `<span class="pt-labelled"${wPct ? ` style="width:${wPct}"` : ''}>${img}${node.labelsSvg}</span>`
     : img;
+}
+
+/** Inline style overriding `table.pt-table-cols { width: 100% }` when a table
+ *  with explicit `columnWidths` also declares a narrower print `placement.width` (#2118). */
+export function tableStyleAttr(node: Pick<TableNode, 'width' | 'align'>, hasCols: boolean): string {
+  if (!hasCols || node.width === undefined || node.width <= 0 || node.width >= 1) return '';
+  const parts = [`width:${Math.round(node.width * 10000) / 100}%`];
+  if (node.align === 'start') parts.push('margin-inline:0 auto');
+  else if (node.align === 'end') parts.push('margin-inline:auto 0');
+  return ` style="${parts.join(';')}"`;
 }

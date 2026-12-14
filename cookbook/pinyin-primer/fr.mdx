@@ -38,7 +38,7 @@ Une maquette de titre ignore `parity` : l’image a donc un élément de chaque
 
 <Excerpt region="voices" />
 
-Fontsource découpe chaque caractère chinois en une centaine de fichiers par plage de caractères. Le Kai compose tout l’exemple et charge les fichiers qui contiennent ses caractères. Le Hei ne compose que les pastilles, les étiquettes et le pied de page : il reçoit ce texte-là et télécharge quelques fichiers. Andika vient de `loadFonts`, qui ajoute le fichier latin-ext quand le texte contient des lettres au-delà de Latin-1, comme ǎ et ǐ.
+Fontsource découpe chaque caractère chinois en une centaine de fichiers par plage de caractères. Le Kai compose tout l’exemple et charge les fichiers qui contiennent ses caractères. Le Hei ne compose que les pastilles, les étiquettes et le pied de page : il reçoit ce texte-là et télécharge quelques fichiers. Andika vient de `loadFonts`, qui ajoute le fichier latin-ext quand le texte contient des lettres au-delà de Latin-1, comme ǎ et ǐ ; dans le PDF, `cjkPdfProvider` incorpore ce fichier latin-ext à côté de latin pour que chaque marque de ton s’imprime.
 
 ### 5 · La ponctuation de Hong Kong par la locale
 
@@ -62,7 +62,5 @@ Fontsource découpe chaque caractère chinois en une centaine de fichiers par pl
 Les lectures en bopomofo se placent en colonne à droite de chaque caractère ; <RecipeLink slug="zhuyin-vertical-reader">le livre de lecture en zhuyin</RecipeLink> les compose sur une page verticale.
 
 ## Erreurs fréquentes
-
-- Cette recette ne propose pas de PDF. Le `fontsourceProvider` du kit n’incorpore que le fichier latin d’un caractère, et les lettres à ton ā ǎ ǐ ǒ ǔ sont dans latin-ext : un PDF les perdrait et postext-pdf signalerait chacune comme `missingGlyph`. S’il vous en faut un, composez les lectures dans un caractère chinois, dont `cjkPdfProvider` choisit les fichiers caractère par caractère.
 
 - Vérifiez chaque caractère des cases d’après les formes standard de la région. LXGW WenKai TC dessine 為 avec le haut 爫 de 爲, une forme plus ancienne qui passe dans le texte courant, comme dans 老何為 et 為人子 ici, mais pas dans une case qu’un enfant de Hong Kong recopie. La leçon trois fait plutôt pratiquer 幼.

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "vertical-novel-right-bound",
-  "sourceHash": "1ba9c796c2340e1643072e14f26a64ccf56158534f83965de321a8e27784a303",
+  "sourceHash": "c2e070a328540ecf43e2d04560bbed1de67b88a79abbe594b3bf14a6d9e4b42b",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.649Z",
+  "capturedAt": "2026-12-14T17:38:14.034Z",
   "variants": {
     "en": {
-      "hash8": "37c86be7",
+      "hash8": "064307ac",
       "vdtHash": "fc245764e090748c178c898acdf19d8f2cc6b592",
       "timings": {
-        "importMs": 885,
-        "fontsMs": 3666,
-        "buildMs": 78,
-        "totalMs": 6655,
+        "importMs": 748,
+        "fontsMs": 1282,
+        "buildMs": 68,
+        "totalMs": 2735,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Source Serif 4"
         ],
         "pages": 11,
-        "ownLines": 204
+        "ownLines": 236
       },
       "pages": [
         {
@@ -159,7 +159,7 @@
       },
       "sandbox": {
         "file": "vertical-novel-right-bound.postext",
-        "bytes": 279897,
+        "bytes": 280870,
         "folio": "02ddac55",
         "chapters": [
           {
@@ -242,6 +242,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -277,13 +285,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 288,
-        "designElements": 19,
+        "configLeaves": 476,
+        "designElements": 34,
         "directives": [
           ":::numbering",
           ":::paragraphs"
@@ -339,6 +348,7 @@
           "resources",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks",
           "unnumbered-headings",
@@ -364,11 +374,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "bundle locale zh-Hant, the document's language: en names its resource types otherwise"
@@ -387,13 +392,13 @@
       }
     },
     "es": {
-      "hash8": "5d73c402",
+      "hash8": "e239dc4a",
       "vdtHash": "324528048aa4e7301b6ded3c2185f9076c5aacb3",
       "timings": {
-        "importMs": 1321,
-        "fontsMs": 3948,
-        "buildMs": 71,
-        "totalMs": 6645,
+        "importMs": 750,
+        "fontsMs": 1302,
+        "buildMs": 68,
+        "totalMs": 2737,
         "builds": 1
       },
       "specimen": {
@@ -416,7 +421,7 @@
           "Source Serif 4"
         ],
         "pages": 11,
-        "ownLines": 204
+        "ownLines": 236
       },
       "pages": [
         {
@@ -535,7 +540,7 @@
       },
       "sandbox": {
         "file": "vertical-novel-right-bound.postext",
-        "bytes": 279919,
+        "bytes": 280893,
         "folio": "02ddac55",
         "chapters": [
           {
@@ -618,6 +623,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -653,13 +666,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 288,
-        "designElements": 19,
+        "configLeaves": 476,
+        "designElements": 34,
         "directives": [
           ":::numbering",
           ":::paragraphs"
@@ -715,6 +729,7 @@
           "resources",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks",
           "unnumbered-headings",
@@ -739,11 +754,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -7,7 +7,7 @@
   "order": 120,
   "level": 2,
   "genres": ["textbook", "workbook"],
-  "outputs": ["canvas"],
+  "outputs": ["canvas", "pdf"],
   "features": {
     "primary": ["ruby", "cjk-fonts"],
     "also": [
@@ -20,7 +20,9 @@
       "design-elements",
       "callout-styles",
       "color-palette",
-      "running-heads"
+      "running-heads",
+      "screen-overrides",
+      "pdf-export"
     ]
   },
   "answers": ["Q89"],
@@ -32,10 +34,11 @@
   ],
   "explainsWarnings": ["rubyExceedsLeading"],
   "related": ["reading-primer-syllables", "zhuyin-vertical-reader", "chinese-novel-horizontal"],
-  "engine": { "postext": "1.25.0" },
-  "kit": ["core", "fonts", "viewer", "images", "cjk"],
+  "engine": { "postext": "1.137.0", "postextPdf": "1.137.0" },
+  "kit": ["core", "fonts", "viewer", "pdf", "images", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": [1, 2], "card": "spread", "pages": "all", "expect": { "pages": [4, 4] } },
+  "downloads": { "pdf": true },
   "folio": {
     "paper": {"type": "uncoated", "grammage": 80},
     "binding": {"type": "paperback", "cover": "case", "coverMaterial": "paper", "coverColor": "#2f7a5e"},
@@ -117,5 +120,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-29",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

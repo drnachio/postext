@@ -25,6 +25,7 @@ export interface PageOpenerDeps {
   chapterNumberOf: (block: VDTBlock, pageIndex: number) => string;
   pageIndexOffset: number;
   chapterAttrsByPageIndex: Record<string, string>[];
+  chapterAttrsOf: (block: VDTBlock, pageIndex: number) => Record<string, string>;
   bookTotalPages: number;
   marksFor: (key: string) => PageMarks;
   partTitleByPageIndex: string[];
@@ -37,7 +38,7 @@ export interface PageOpenerDeps {
 export function createPageOpener(deps: PageOpenerDeps) {
   const {
     doc, resolved, dpi, chapterTitleByPageIndex, numerals, chapterNumberByPageIndex, chapterNumberOf,
-    pageIndexOffset, chapterAttrsByPageIndex, bookTotalPages, marksFor, partTitleByPageIndex,
+    pageIndexOffset, chapterAttrsByPageIndex, chapterAttrsOf, bookTotalPages, marksFor, partTitleByPageIndex,
     partNumberByPageIndex, headingLevels, locale, partPaletteByPageIndex
   } = deps;
   /** Sets the opener design of a page that opens a chapter. */
@@ -82,6 +83,7 @@ export function createPageOpener(deps: PageOpenerDeps) {
             locale,
             chapterNumber: chapterNumberOf(opener.block, pageTurn.page.index),
             attrs: opener.block.attrs,
+            chapterAttrs: chapterAttrsOf(opener.block, pageTurn.page.index),
           },
         };
         pageTurn.page.openerBand = layoutSlotToVdt(
@@ -163,6 +165,7 @@ export function createPageOpener(deps: PageOpenerDeps) {
           locale,
           chapterNumber: chapterNumberOf(block, pageTurn.page.index),
           attrs,
+          chapterAttrs: chapterAttrsOf(block, pageTurn.page.index),
         },
       };
       const overlay = layoutSlotToVdt(
@@ -223,6 +226,7 @@ export function createPageOpener(deps: PageOpenerDeps) {
           numericValue: parsePartNumber(tp.number),
           locale,
           chapterNumber: chapterNumberOf(block, pageTurn.page.index),
+          chapterAttrs: chapterAttrsOf(block, pageTurn.page.index),
         },
       };
       const overlay = layoutSlotToVdt(

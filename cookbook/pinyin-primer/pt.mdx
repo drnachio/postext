@@ -38,7 +38,7 @@ O design de um título ignora `parity`, por isso a ilustração tem um elemento 
 
 <Excerpt region="voices" />
 
-O Fontsource corta cada fonte chinesa em cerca de cem arquivos por intervalo de caracteres. A fonte Kai compõe a amostra inteira e carrega os arquivos que contêm os caracteres. A fonte Hei compõe só os selos, os rótulos e o rodapé, por isso recebe esse texto e baixa poucos arquivos. A Andika vem de `loadFonts`, que acrescenta o arquivo latin-ext quando o texto tem letras além do Latin-1, como ǎ e ǐ.
+O Fontsource corta cada fonte chinesa em cerca de cem arquivos por intervalo de caracteres. A fonte Kai compõe a amostra inteira e carrega os arquivos que contêm os caracteres. A fonte Hei compõe só os selos, os rótulos e o rodapé, por isso recebe esse texto e baixa poucos arquivos. A Andika vem de `loadFonts`, que acrescenta o arquivo latin-ext quando o texto tem letras além do Latin-1, como ǎ e ǐ; no PDF, `cjkPdfProvider` incorpora esse arquivo ao lado do latin para que todas as marcas de tom sejam impressas.
 
 ### 5 · A pontuação de Hong Kong vem do locale
 
@@ -62,7 +62,5 @@ O Fontsource corta cada fonte chinesa em cerca de cem arquivos por intervalo de 
 As leituras em bopomofo ficam numa coluna à direita de cada caractere; <RecipeLink slug="zhuyin-vertical-reader">a cartilha com zhuyin</RecipeLink> as compõe numa página vertical.
 
 ## Erros comuns
-
-- Esta receita não oferece PDF. O `fontsourceProvider` do kit incorpora só o arquivo latin de uma fonte, e as letras com tom ā ǎ ǐ ǒ ǔ estão no latin-ext, de modo que o PDF as perderia e o postext-pdf avisaria cada uma como `missingGlyph`. Se precisar de um, componha as leituras numa fonte chinesa, cujos arquivos o `cjkPdfProvider` escolhe caractere a caractere.
 
 - Confira cada caractere dos quadriculados com as formas padrão da região. A LXGW WenKai TC desenha 為 com a parte de cima 爫 de 爲, uma forma mais antiga que passa no texto corrido, como em 老何為 e 為人子 aqui, mas não num quadriculado que uma criança de Hong Kong copia. Por isso a lição três treina 幼.

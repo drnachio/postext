@@ -1358,7 +1358,7 @@ class DocWalker {
           headerRows: res.table?.model.headerRowCount ?? 0,
           ...(res.table?.model.columnWidths ? { columnWidths: res.table.model.columnWidths } : {}),
           cells: new Map(),
-          ...(typeClass ? { typeClass } : {}),
+          ...(typeClass ? { typeClass } : {}), ...figurePlacement(res, block.bbox.width, rb.bodyRect.width, false, rb.typePlacement),
         };
         // A named table style is a class the stylesheet styles (#625).
         const styleId = res.table?.styleId;

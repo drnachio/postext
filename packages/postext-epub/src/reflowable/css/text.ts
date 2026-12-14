@@ -27,8 +27,13 @@ export function createTextRules(deps: TextRulesDeps) {
   } = deps;
   // --- body text -----------------------------------------------------------
   const hyphens = body.hyphenation.enabled && (body.textAlign === 'justify' || body.hyphenation.ragged);
-  if (options.vertical) {
+  const v = Boolean(options.vertical);
+  const bm = (start: string, end?: string) => (v
+    ? (end === undefined || end === start ? `margin: 0 ${start}` : `margin: 0 ${start} 0 ${end}`)
+    : (end === undefined ? `margin: ${start} 0` : `margin: ${start} 0 ${end}`));
+  if (v) {
     out.push(rule('html', ['writing-mode: vertical-rl', '-epub-writing-mode: vertical-rl', '-webkit-writing-mode: vertical-rl']));
+    out.push(rule('html.pt-cover', ['writing-mode: horizontal-tb', '-epub-writing-mode: horizontal-tb', '-webkit-writing-mode: horizontal-tb']));
   }
   out.push(rule('body', [
     fam(body.fontFamily),
@@ -47,23 +52,34 @@ export function createTextRules(deps: TextRulesDeps) {
     `orphans: ${body.avoidWidows ? Math.max(1, body.widowMinLines) : 1}`,
     `widows: ${body.avoidOrphans ? Math.max(1, body.orphanMinLines) : 1}`,
     'margin: 0',
-    'padding: 0 1em',
+    v ? 'padding: 1em 0' : 'padding: 0 1em',
     ...japaneseDecls(config.cjk),
   ]));
+  out.push(rule('body.pt-cover', ['margin: 0', 'padding: 0', 'text-align: center']));
+  out.push(rule('body.pt-cover img', ['display: block', 'max-width: 100%', 'max-height: 100vh', 'width: auto', 'height: auto', 'margin: 0 auto']));
   const indent = px(body.firstLineIndent);
+  const bodyHang = body.hangingIndent && indent > 0 ? indent : 0;
   const ratio = round(dimensionToPx(body.lineHeight, dpi, bodyPx) / bodyPx);
   const spacing = spacingEm(body.paragraphSpacing, body.lineHeight);
   out.push(rule('p', [
     'margin: 0',
-    spacing === 0 && indent > 0 && `text-indent: ${round(indent / bodyPx)}em`,
+    bodyHang > 0 && `padding-inline-start: ${round(bodyHang / bodyPx)}em`,
+    bodyHang > 0
+      ? `text-indent: -${round(bodyHang / bodyPx)}em`
+      : spacing === 0 && indent > 0 && `text-indent: ${round(indent / bodyPx)}em`,
     spacing > 0 && `margin-block-end: ${spacing}em`,
   ]));
-  if (spacing === 0 && indent > 0) {
+  if (bodyHang === 0 && spacing === 0 && indent > 0) {
     // The first paragraph after a heading, a list, a figure… is not
-    // indented (unless the book indents after headings).
-    const after = ['ul', 'ol', 'blockquote', 'figure', 'div', 'aside', 'nav', 'section > p:first-child'];
-    if (!body.indentAfterHeading) after.unshift('h1', 'h2', 'h3', 'h4', 'h5', 'h6');
-    out.push(rule(after.map((s) => (s.includes(' ') ? s : `${s} + p`)).join(', '), ['text-indent: 0']));
+    // indented (unless the book indents after headings). In CJK prose
+    // (clreq §7.2, JLReq §3.1.5) `indentAfterHeading: true` indents every
+    // paragraph, including those after side callouts or figures (#2127).
+    const cjkAllIndent = body.indentAfterHeading && /^(zh|ja|ko)\b/i.test(config.locale ?? '');
+    if (!cjkAllIndent) {
+      const after = ['ul', 'ol', 'blockquote', 'figure', 'div', 'aside', 'nav', 'section > p:first-child'];
+      if (!body.indentAfterHeading) after.unshift('h1', 'h2', 'h3', 'h4', 'h5', 'h6');
+      out.push(rule(after.map((s) => (s.includes(' ') ? s : `${s} + p`)).join(', '), ['text-indent: 0']));
+    }
   }
   out.push(rule('strong, b', [`font-weight: ${body.boldFontWeight}`, color(body.boldColor)]));
   out.push(rule('em, i', [color(body.italicColor)]));
@@ -102,12 +118,14 @@ export function createTextRules(deps: TextRulesDeps) {
     const lineSpanMargin = level.lineSpan !== undefined
       ? Math.max(0, (level.lineSpan * bodyLinePx - (level.lineHeight.unit === 'em' || level.lineHeight.unit === 'rem' ? level.lineHeight.value * hPx : px(level.lineHeight, hPx))) / 2)
       : undefined;
-    // Reflowable EPUB drops print advancedDesign openers; when print zeroed both
-    // margins because the opener band supplied all vertical space, restore default
-    // heading breathing room so headings and opening text don't collide (#2098).
+    // Reflowable EPUB drops print advancedDesign openers; when print zeroed a
+    // heading margin because the opener band supplied that space, restore default
+    // heading breathing room so headings and opening text don't collide (#2098, #2124).
     const mt = px(level.marginTop, hPx);
     const mb = px(level.marginBottom, hPx);
-    const zeroedOpener = level.advancedDesign?.enabled && mt === 0 && mb === 0;
+    const adv = Boolean(level.advancedDesign?.enabled);
+    const topM = adv && mt === 0 ? '1.5em' : `${round(mt / hPx)}em`;
+    const botM = adv && mb === 0 ? '0.5em' : `${round(mb / hPx)}em`;
     const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
@@ -119,11 +137,7 @@ export function createTextRules(deps: TextRulesDeps) {
       level.letterSpacing.value !== 0 && `letter-spacing: ${em(level.letterSpacing, hPx)}`,
       level.letterSpacing.value !== 0 && TRACKED_LIGATURES,
       level.textTransform === 'uppercase' && 'text-transform: uppercase',
-      lineSpanMargin !== undefined
-        ? `margin: ${round(lineSpanMargin / hPx)}em 0`
-        : zeroedOpener
-          ? 'margin: 1.5em 0 0.5em'
-          : `margin: ${round(mt / hPx)}em 0 ${round(mb / hPx)}em`,
+      lineSpanMargin !== undefined ? bm(`${round(lineSpanMargin / hPx)}em`) : bm(topM, botM),
       // 字下げ: the indent counts body characters.
       level.indent && px(level.indent) > 0 && `margin-inline-start: ${round(px(level.indent) / hPx)}em`,
       'hyphens: manual',
@@ -157,8 +171,10 @@ export function createTextRules(deps: TextRulesDeps) {
   out.push(rule('.pt-part-number', ['display: block', 'font-size: 0.6em', 'margin-block-end: 0.5em']));
   out.push(rule('p.pt-heading-meta', [
     'font-size: 0.9em',
-    'margin: 0.15em 0 0.6em',
+    bm('0.15em', '0.6em'),
     'text-indent: 0',
+    bodyHang > 0 && 'padding-inline-start: 0',
+    headings.textAlign !== 'left' && `text-align: ${ALIGN[headings.textAlign] ?? 'start'}`,
     'page-break-after: avoid',
     'break-after: avoid',
   ]));
@@ -174,7 +190,7 @@ export function createTextRules(deps: TextRulesDeps) {
   // --- quotations, lists ---------------------------------------------------
   const bq = body.blockquote;
   out.push(rule('blockquote', [
-    `margin: ${ratio / 2}em 0`,
+    bm(`${ratio / 2}em`),
     `margin-inline-start: ${em(bq.indent)}`,
     color(bq.color),
     bq.italic && 'font-style: italic',
@@ -185,13 +201,13 @@ export function createTextRules(deps: TextRulesDeps) {
   const sameListMargin = em(ul.marginTop) === em(ol.marginTop) && em(ul.marginBottom) === em(ol.marginBottom);
   out.push(rule('ul, ol', [
     'list-style: none',
-    sameListMargin && `margin: ${em(ol.marginTop)} 0 ${em(ol.marginBottom)}`,
+    sameListMargin && bm(em(ol.marginTop), em(ol.marginBottom)),
     'padding-inline-start: 1.6em',
     'text-indent: 0',
   ]));
   if (!sameListMargin) {
-    out.push(rule('ul', [`margin: ${em(ul.marginTop)} 0 ${em(ul.marginBottom)}`]));
-    out.push(rule('ol', [`margin: ${em(ol.marginTop)} 0 ${em(ol.marginBottom)}`]));
+    out.push(rule('ul', [bm(em(ul.marginTop), em(ul.marginBottom))]));
+    out.push(rule('ol', [bm(em(ol.marginTop), em(ol.marginBottom))]));
   }
   const sameItemGap = em(ul.itemSpacing) === em(ol.itemSpacing);
   if (sameItemGap) {
@@ -207,8 +223,8 @@ export function createTextRules(deps: TextRulesDeps) {
     'margin-inline-start: -1.6em',
     'text-indent: 0',
   ]));
-  out.push(rule('ul > li > .pt-lbl:first-child', [color(ul.color), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
-  out.push(rule('ol > li > .pt-lbl:first-child', [color(ol.color), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
+  out.push(rule('ul > li > .pt-lbl:first-child', [ul.fontFamily !== body.fontFamily && fam(ul.fontFamily), color(ul.color), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
+  out.push(rule('ol > li > .pt-lbl:first-child', [ol.fontFamily !== body.fontFamily && fam(ol.fontFamily), color(ol.color), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
   out.push(rule('.pt-done', ['text-decoration: line-through']));
   if (options.spaceTiers?.length) {
     for (const tier of options.spaceTiers) {

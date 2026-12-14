@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-novel-horizontal",
-  "sourceHash": "4b917698b6c88d640d571e62b5420e98c681d322c3c50d4a708563b191a641c1",
+  "sourceHash": "cf6e35d86d87e8b971fc40c1489ec24cf0c8944c3d1b5d65b9f08616e490d094",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.292Z",
+  "capturedAt": "2026-12-14T17:23:33.396Z",
   "variants": {
     "en": {
-      "hash8": "38084a75",
+      "hash8": "2e03a024",
       "vdtHash": "43016337d3947ff52f173aa8a5dc5a6740813819",
       "timings": {
-        "importMs": 1637,
-        "fontsMs": 2811,
-        "buildMs": 96,
-        "totalMs": 5707,
+        "importMs": 2066,
+        "fontsMs": 1170,
+        "buildMs": 101,
+        "totalMs": 4058,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif SC"
         ],
         "pages": 7,
-        "ownLines": 179
+        "ownLines": 180
       },
       "pages": [
         {
@@ -157,7 +157,7 @@
       },
       "sandbox": {
         "file": "chinese-novel-horizontal.postext",
-        "bytes": 391310,
+        "bytes": 391922,
         "folio": "77b45883",
         "chapters": [
           {
@@ -243,6 +243,7 @@
           "headingStyles[].span",
           "headingStyles[].toc",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -251,6 +252,14 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -283,13 +292,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 223,
-        "designElements": 13,
+        "configLeaves": 317,
+        "designElements": 20,
         "directives": [
           ":::paragraphs"
         ],
@@ -337,6 +347,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -358,16 +369,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -392,13 +393,13 @@
       }
     },
     "es": {
-      "hash8": "639dda95",
+      "hash8": "0ab89787",
       "vdtHash": "63c5f3ad8488cd37406f27eaa75ce864dc6ff430",
       "timings": {
-        "importMs": 1116,
-        "fontsMs": 2995,
-        "buildMs": 83,
-        "totalMs": 6126,
+        "importMs": 2082,
+        "fontsMs": 1249,
+        "buildMs": 89,
+        "totalMs": 4149,
         "builds": 1
       },
       "specimen": {
@@ -420,7 +421,7 @@
           "Noto Serif SC"
         ],
         "pages": 7,
-        "ownLines": 179
+        "ownLines": 180
       },
       "pages": [
         {
@@ -538,7 +539,7 @@
       },
       "sandbox": {
         "file": "chinese-novel-horizontal.postext",
-        "bytes": 391379,
+        "bytes": 391990,
         "folio": "77b45883",
         "chapters": [
           {
@@ -624,6 +625,7 @@
           "headingStyles[].span",
           "headingStyles[].toc",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -632,6 +634,14 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -664,13 +674,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 223,
-        "designElements": 13,
+        "configLeaves": 317,
+        "designElements": 20,
         "directives": [
           ":::paragraphs"
         ],
@@ -718,6 +729,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -739,16 +751,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

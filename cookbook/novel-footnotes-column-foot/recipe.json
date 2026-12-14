@@ -13,7 +13,7 @@
     "also": [
       "super-subscripts", "column-layouts", "opener-design", "heading-attributes",
       "running-heads", "mirrored-margins", "page-role-filters", "paragraph-styles",
-      "color-palette", "page-background", "widows-orphans-runts", "pdf-export", "tagged-pdf"
+      "color-palette", "page-background", "widows-orphans-runts", "screen-overrides", "pdf-export", "tagged-pdf"
     ]
   },
   "answers": ["Q45"],
@@ -27,7 +27,7 @@
     "critical-edition-line-numbers",
     "book-from-chapters"
   ],
-  "engine": { "postext": "1.25.0", "postextPdf": "1.25.0" },
+  "engine": { "postext": "1.136.3", "postextPdf": "1.136.3" },
   "kit": ["core", "fonts", "viewer", "pdf"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -60,5 +60,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-28",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

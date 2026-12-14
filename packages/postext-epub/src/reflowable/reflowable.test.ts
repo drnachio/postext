@@ -178,7 +178,7 @@ describe('joining lines', () => {
     const sink: TextSink = { inl: [] };
     appendLine(sink, line([seg('漢', { ruby: { text: 'ㄏㄢˋ', position: 'right' } as VDTLineSegment['ruby'] })]), ctx('zh-Hant'));
     const xhtml = sink.inl.map((i) => (i.t === 'raw' ? i.xhtml : i.t === 'text' ? i.text : '')).join('');
-    expect(xhtml).toBe('<ruby class="pt-ruby-right">漢<rt>ㄏㄢˋ</rt></ruby>');
+    expect(xhtml).toBe('<ruby class="pt-ruby-right pt-ruby-zhuyin">漢<rt>ㄏㄢˋ</rt></ruby>');
   });
 
   it('leaves out the kashidas justification stretched a line with', () => {
@@ -406,6 +406,33 @@ describe('buildReflowablePublication', () => {
     const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
     expect(css).toMatch(/p\.pt-index-entry \{[^}]*padding-inline-start: 2em;\n {2}text-indent: -2em;/);
     expect(css).toContain('p.pt-index-l1 {\n  margin-inline-start: 1em;');
+  });
+
+  it('carries config.index and config.index.groups typography into the stylesheet (#2121)', async () => {
+    const config = {
+      ...baseConfig,
+      index: {
+        fontFamily: 'Georgia',
+        fontSize: pt(9),
+        lineHeight: pt(11.7),
+        color: { hex: '#2a2a2a', model: 'hex' as const },
+        entrySpacing: pt(2.25),
+        groups: {
+          fontFamily: 'Helvetica',
+          fontSize: pt(10),
+          fontWeight: 700,
+          italic: true,
+          color: { hex: '#9e1b32', model: 'hex' as const },
+          marginTop: pt(12),
+        },
+      },
+    };
+    const md = 'The :index[heart] pumps.\n\n# Index\n\n:::index';
+    const { pub } = await render([layOut(md, config)]);
+    const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
+    expect(css).toMatch(/p\.pt-index-group \{[^}]*font-family: "Helvetica",[^}]*font-weight: 700;[^}]*font-style: italic;[^}]*color: #9e1b32;[^}]*margin-block-start: 1\.2em;/);
+    expect(css).toMatch(/p\.pt-index-entry \{[^}]*line-height: 1\.3;[^}]*color: #2a2a2a;[^}]*margin-block-start: 0\.25em;/);
+    expect(css).toContain('p.pt-index-l1 {\n  margin-inline-start: 1em;\n  margin-block-start: 0;');
   });
 
   it('carries a heading\'s 行取り and 字下げ and a style\'s end indent into the stylesheet (#424)', async () => {
@@ -1070,6 +1097,33 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(ch1).toContain('<table id="res-ans" class="pt-table-lines pt-table-cols">');
   });
 
+  it('honors narrower placement.width and align on tables with columnWidths (#2118)', async () => {
+    const res: Resource[] = [
+      {
+        id: 'grid', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+        placement: { position: 'here', width: 0.48, align: 'center' },
+        table: { model: { columnWidths: [1, 1, 1], rows: [[{ content: 'A' }, { content: 'B' }, { content: 'C' }]] } },
+      },
+      {
+        id: 'left', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+        placement: { position: 'here', width: 0.5, align: 'left' },
+        table: { model: { columnWidths: [1, 2], rows: [[{ content: 'X' }, { content: 'Y' }]] } },
+      },
+      {
+        id: 'auto', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+        placement: { position: 'here', width: 0.6, align: 'center' },
+        table: { model: { rows: [[{ content: 'A' }, { content: 'B' }]] } },
+      },
+    ];
+    const md = '# Puzzles\n\n::resource{id="grid"}\n\n::resource{id="left"}\n\n::resource{id="auto"}';
+    const { pub, files } = await render([layOut(md, baseConfig, res)]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<table id="res-grid" class="pt-table-cols" style="width:48%">');
+    expect(ch1).toContain('<table id="res-left" class="pt-table-cols" style="width:50%;margin-inline:0 auto">');
+    expect(ch1).toContain('<table id="res-auto">');
+  });
+
   it('skips body hyphenation on ragged alignment and applies paragraphStyle spaceBetween to consecutive paragraphs (#2093)', async () => {
     const pt = (value: number) => ({ value, unit: 'pt' as const });
     const cfg: typeof baseConfig = {
@@ -1558,5 +1612,88 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     const stormHeadings = ch1.match(/>Storm<\/h1>/g) ?? [];
     expect(stormHeadings).toHaveLength(1);
     expect(ch1).not.toContain('deco');
+  });
+
+  it('hangs bodyText.hangingIndent, aligns non-final fixed end tab stops, and drops split-title heading meta (#2119)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, firstLineIndent: mm(5), hangingIndent: true },
+      headings: { textAlign: 'center', levels: [{ level: 1, breakBefore: { enabled: false } }] },
+      headingStyles: [{
+        id: 'playbill',
+        span: 'page',
+        advancedDesign: {
+          enabled: true,
+          slot: {
+            elements: [
+              { kind: 'text', id: 'a', content: '{attr.small}', fontSize: pt(14), italic: true, placement: { anchor: { to: 'page', edge: 'top' }, offset: { y: mm(20) } } },
+              { kind: 'text', id: 'b', content: '{attr.big}', fontSize: pt(30), placement: { anchor: { to: 'page', edge: 'top' }, offset: { y: mm(30) } } },
+              { kind: 'text', id: 't', content: '{attr.theatre}', fontSize: pt(9), placement: { anchor: { to: 'page', edge: 'top' }, offset: { y: mm(60) } } },
+            ],
+          },
+        },
+      }],
+      paragraphStyles: [
+        { id: 'dir', textAlign: 'center', firstLineIndent: pt(0) },
+        { id: 'scene', textAlign: 'left', firstLineIndent: pt(0), tabStops: [{ position: mm(15), align: 'end' }, { position: mm(17) }] },
+      ],
+    };
+    const md = [
+      '# The Tempest {style="playbill" small="The" big="Tempest" theatre="Globe Theatre"}',
+      '',
+      ':::paragraphs{style="scene"}',
+      ':tab Act I :tab A ship at sea.',
+      ':::',
+      '',
+      ':::paragraphs{style="dir"}',
+      '*[A tempestuous noise of thunder.]*',
+      ':::',
+      '',
+      '**MASTER.** Boatswain!',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/^p \{\n {2}margin: 0;\n {2}padding-inline-start: [\d.]+em;\n {2}text-indent: -[\d.]+em;\n\}/m);
+    expect(css).toMatch(/p\.ps-dir \{\n {2}padding-inline-start: 0;\n\}/);
+    expect(css).toMatch(/p\.pt-heading-meta \{[^}]*padding-inline-start: 0;[^}]*text-align: center;/);
+    expect(css).toContain('.pt-tab-end {');
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta">Globe Theatre</p>');
+    expect(ch1).not.toContain('Tempest · Globe');
+    expect(ch1).toMatch(/<span class="pt-tab-row pt-tab-cols"><span class="pt-tab-part pt-tab-end" style="min-width:[\d.]+em">Act I<\/span><span class="pt-tab-gap" aria-hidden="true"><\/span><span class="pt-tab-part pt-tab-rest">A ship at sea\.<\/span><\/span>/);
+  });
+
+  it('styles vertical-rl covers horizontally and uses block-axis margins and vertical figure bounds (#2124)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      locale: 'zh-Hant',
+      layout: { writingMode: 'vertical-rl' },
+      page: { ...baseConfig.page, binding: 'right' },
+      headings: {
+        levels: [{
+          level: 1,
+          marginBottom: pt(0),
+          advancedDesign: { enabled: true, minHeight: pt(95), slot: { elements: [] } },
+        }],
+      },
+    };
+    const { pub, files } = await render(
+      [layOut('# 第一回\n\n話說天下大勢，分久必合，合久必分。', cfg)],
+      { metadata: { title: '三國演義', language: 'zh-Hant' }, cover: { bytes: PNG, mediaType: 'image/png', alt: '三國演義' } },
+    );
+    expectSound(pub, files);
+    expect(files.get('text/cover.xhtml')).toContain('class="pt-cover"');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/html\.pt-cover \{[^}]*writing-mode: horizontal-tb;/);
+    expect(css).toMatch(/body\.pt-cover \{[^}]*margin: 0;[^}]*padding: 0;/);
+    expect(css).toMatch(/body\.pt-cover img \{[^}]*max-width: 100%;[^}]*max-height: 100vh;/);
+    expect(css).toMatch(/body \{[^}]*padding: 1em 0;/);
+    expect(css).toMatch(/h1 \{[^}]*margin: 0 1\.5em 0 0\.5em;/);
+    expect(css).toMatch(/figure \{[^}]*margin: 0 1em;/);
+    expect(css).toMatch(/figure img \{[^}]*max-height: calc\(100vh - 2em\);/);
   });
 });

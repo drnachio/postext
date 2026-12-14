@@ -38,7 +38,7 @@ Un disseny de títol no té en compte `parity`, així que la vinyeta té un elem
 
 <Excerpt region="voices" />
 
-Fontsource talla cada font xinesa en un centenar de fitxers per intervals de caràcters. La kai compon tota la mostra i carrega els fitxers que contenen els seus caràcters. La hei només compon les etiquetes, els rètols i el peu, així que rep aquest text i baixa uns pocs fitxers. Andika arriba amb `loadFonts`, que afegeix el fitxer latin-ext quan el text té lletres més enllà de Latin-1, com ǎ i ǐ.
+Fontsource talla cada font xinesa en un centenar de fitxers per intervals de caràcters. La kai compon tota la mostra i carrega els fitxers que contenen els seus caràcters. La hei només compon les etiquetes, els rètols i el peu, així que rep aquest text i baixa uns pocs fitxers. Andika arriba amb `loadFonts`, que afegeix el fitxer latin-ext quan el text té lletres més enllà de Latin-1, com ǎ i ǐ; al PDF, `cjkPdfProvider` incrusta aquest fitxer al costat del latin perquè s'imprimeixin totes les marques de to.
 
 ### 5 · L'etiqueta de llengua porta la puntuació de Hong Kong
 
@@ -62,7 +62,5 @@ Fontsource talla cada font xinesa en un centenar de fitxers per intervals de car
 Les lectures en bopomofo es col·loquen en una columna a la dreta de cada caràcter; <RecipeLink slug="zhuyin-vertical-reader">la cartilla de zhuyin</RecipeLink> les compon en una pàgina vertical.
 
 ## Errors freqüents
-
-- Aquesta recepta no ofereix PDF. El `fontsourceProvider` del kit incrusta només el fitxer latin d'una font, i les lletres amb to ā ǎ ǐ ǒ ǔ són a latin-ext, així que el PDF les perdria i postext-pdf avisaria de cadascuna amb `missingGlyph`. Si el necessites, compon les lectures amb una font xinesa: `cjkPdfProvider` en tria els fitxers caràcter a caràcter.
 
 - Comprova cada caràcter de les quadrícules amb les formes normalitzades de la regió. LXGW WenKai TC dibuixa 為 amb la part de dalt de 爲 (爫), una forma antiga que passa al text corrent, com a 老何為 i 為人子, però no en una quadrícula que copia un infant de Hong Kong. Per això la lliçó tercera practica 幼.

@@ -34,19 +34,25 @@ export function createBoxRules(deps: BoxRulesDeps) {
     config, options, dpi, body, bodyPx, fam, em, lh, color, px, spacingEm, rtl, out
   } = deps;
   // --- callouts ------------------------------------------------------------
-  out.push(rule('aside.pt-callout', ['margin: 1em 0', 'padding: 0.75em 1em', 'page-break-inside: avoid']));
+  const v = Boolean(options.vertical);
+  const bm = (start: string, end?: string) => (v
+    ? (end === undefined || end === start ? `margin: 0 ${start}` : `margin: 0 ${start} 0 ${end}`)
+    : (end === undefined ? `margin: ${start} 0` : `margin: ${start} 0 ${end}`));
+  const defPad = v ? 'padding: 1em 0.75em' : 'padding: 0.75em 1em';
+  out.push(rule('aside.pt-callout', [bm('1em'), defPad, 'page-break-inside: avoid']));
   out.push(rule('aside.pt-callout > aside.pt-callout:first-child', ['margin-block-start: 0']));
-  out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', 'margin-block-end: 0.4em']));
+  const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
+  out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin-block-end: 0.4em']));
   // A composed page's frames (#862): blocks of its section, in Markdown
   // order; a frame set in a callout style is drawn as its box.
   if (options.composed) {
     out.push(rule('section.pt-composed', ['margin-block: 1em']));
-    out.push(rule('div.pt-frame', ['margin: 0 0 1em']));
+    out.push(rule('div.pt-frame', [bm('0', '1em')]));
     // A frame set in a writing mode of its own (#960): its lines run along
     // the length written on the box (`height` for a vertical frame).
     out.push(rule('div.pt-frame-vertical', ['writing-mode: vertical-rl', '-epub-writing-mode: vertical-rl', '-webkit-writing-mode: vertical-rl']));
     out.push(rule('div.pt-frame-horizontal', ['writing-mode: horizontal-tb', '-epub-writing-mode: horizontal-tb', '-webkit-writing-mode: horizontal-tb']));
-    out.push(rule('div.pt-frame.pt-callout', ['padding: 0.75em 1em', 'page-break-inside: avoid']));
+    out.push(rule('div.pt-frame.pt-callout', [defPad, 'page-break-inside: avoid']));
   }
   const frameStyles = new Set(options.composed?.frameStyles ?? []);
   // The boxes an exercise is set in (#1244): its own frameless one, or the
@@ -95,8 +101,10 @@ export function createBoxRules(deps: BoxRulesDeps) {
       ...sideBorders,
       stripe && `${side}: ${stripe}`,
       radius,
-      `padding: ${em(pad.top)} ${em(padRight)} ${em(pad.bottom)} ${em(padLeft)}`,
-      `margin: ${em(s.marginTop)} 0 ${em(s.marginBottom)}`,
+      v
+        ? `padding: ${em(pad.left)} ${em(pad.top)} ${em(pad.right)} ${em(pad.bottom)}`
+        : `padding: ${em(pad.top)} ${em(padRight)} ${em(pad.bottom)} ${em(padLeft)}`,
+      bm(em(s.marginTop), em(s.marginBottom)),
       fam(s.body.fontFamily),
       `font-size: ${round(bPx / bodyPx)}em`,
       s.body.fontWeight !== body.fontWeight && `font-weight: ${s.body.fontWeight}`,
@@ -116,7 +124,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       : px(s.body.firstLineIndent, bPx);
     const calloutGap = spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx);
     out.push(rule(under('p'), [
-      hang > 0 && `padding-inline-start: ${round(hang / bPx)}em`,
+      hang > 0 ? `padding-inline-start: ${round(hang / bPx)}em` : bodyHang && 'padding-inline-start: 0',
       `text-indent: ${round(first / bPx)}em`,
       calloutGap > 0
         ? `margin-block-end: ${calloutGap}em`
@@ -148,6 +156,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       t.letterSpacing.value !== 0 && TRACKED_LIGATURES,
       tIndent > 0 && `padding-inline-start: ${round(tIndent / tPx)}em`,
       `margin-block-end: ${round(px(t.gap, tPx) / tPx)}em`,
+      s.body.textAlign !== 'left' && 'text-align: start',
       'text-indent: 0',
     ]));
     out.push(rule(under('li > .pt-lbl:first-child'), [color(s.lists.color)]));
@@ -308,6 +317,8 @@ export function createBoxRules(deps: BoxRulesDeps) {
     if (hang > 0) {
       const first = s.ownFirstLineIndent ? px(s.firstLineIndent, sPx) : 0;
       out.push(rule(`p.${cls}`, [`padding-inline-start: ${round(hang / sPx)}em`, `text-indent: ${round((first - hang) / sPx)}em`]));
+    } else if (bodyHang) {
+      out.push(rule(`p.${cls}`, ['padding-inline-start: 0']));
     }
     // Bold and italic colours/weights declared on a paragraph style (#2101).
     const pBoldCol = s.boldColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
@@ -338,7 +349,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       out.push(rule(`aside.${cCls} p.${cls}`, [
         cPx !== bodyPx && `font-size: ${round(sPx / cPx)}em`,
         lh(s.lineHeight, sPx),
-        hang > 0 ? `padding-inline-start: ${round(hang / sPx)}em` : cHang > 0 && 'padding-inline-start: 0',
+        hang > 0 ? `padding-inline-start: ${round(hang / sPx)}em` : (cHang > 0 || bodyHang) && 'padding-inline-start: 0',
         `text-indent: ${round(pFirst / sPx)}em`,
         `margin-block-end: ${mb > 0 ? `${round(mb / sPx)}em` : '0'}`,
       ]));

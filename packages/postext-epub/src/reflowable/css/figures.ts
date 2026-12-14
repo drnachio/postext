@@ -43,8 +43,8 @@ export function createFigureRules(deps: FigureRulesDeps) {
     config, options, dpi, bodyPx, fam, em, lh, color, px, out
   } = deps;
   // --- figures, tables, captions ------------------------------------------
-  out.push(rule('figure', ['margin: 1em 0', 'text-align: center', 'page-break-inside: avoid', 'break-inside: avoid']));
-  out.push(rule('figure img', ['max-width: 100%', 'height: auto']));
+  out.push(rule('figure', [options.vertical ? 'margin: 0 1em' : 'margin: 1em 0', 'text-align: center', 'page-break-inside: avoid', 'break-inside: avoid']));
+  out.push(rule('figure img', options.vertical ? ['max-height: calc(100vh - 2em)', 'max-width: calc(100vw - 2em)', 'width: auto', 'height: auto'] : ['max-width: 100%', 'height: auto']));
   // The labels drawn over a picture (#955): a box as wide as the image,
   // the SVG laid over all of it.
   if (options.labelLayers) {
@@ -57,7 +57,8 @@ export function createFigureRules(deps: FigureRulesDeps) {
   out.push(rule('.pt-comic', ['margin: 1em 0']));
   out.push(rule('.pt-comic-panel', ['margin: 1em 0 0.5em']));
   out.push(rule('.pt-comic-panel svg', ['display: block', 'max-width: 100%', 'height: auto', 'margin: 0 auto']));
-  out.push(rule('.pt-comic p', ['text-indent: 0', 'margin: 0.25em 0']));
+  const bodyHang = config.bodyText.hangingIndent && px(config.bodyText.firstLineIndent) > 0;
+  out.push(rule('.pt-comic p', ['text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin: 0.25em 0']));
   out.push(rule('a.pt-video-link', ['display: block']));
   const bodyHyphens = config.bodyText.hyphenation.enabled;
   /** What a caption style decides, by element (#1550: the document's on

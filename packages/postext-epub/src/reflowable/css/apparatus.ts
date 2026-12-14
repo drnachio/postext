@@ -35,7 +35,8 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
     fn.textAlign && `text-align: ${ALIGN[fn.textAlign] ?? 'start'}`,
     `margin-block-end: ${round(px(fn.spaceBetween, fnPx) / fnPx)}em`,
   ]));
-  out.push(rule('aside.pt-footnote p', ['text-indent: 0']));
+  const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
+  out.push(rule('aside.pt-footnote p', ['text-indent: 0', bodyHang && 'padding-inline-start: 0']));
   out.push(rule('a.pt-noteref', ['text-decoration: none', color(body.referenceColor)]));
   out.push(rule('a[role="doc-backlink"]', ['text-decoration: none']));
   out.push(rule('nav.pt-toc ol', ['list-style: none', 'padding-inline-start: 0']));
@@ -51,29 +52,53 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('dl.pt-gls dt, dl.pt-gls dd', ['display: inline', 'margin: 0']));
   out.push(rule('dfn', ['font-style: inherit']));
   out.push(rule('abbr[title]', ['text-decoration: none']));
-  out.push(rule('p.pt-index-group', ['font-weight: bold', 'text-indent: 0', 'margin-block-start: 1em', 'page-break-after: avoid', 'break-after: avoid']));
-  // Index entries hang their turnover lines, and a sub-entry sits one
-  // indent in per level, both in the index's own em.
+  // Index group heads and entries (#2121): honour config.index and
+  // config.index.groups typography, hang turnover lines, and indent each
+  // sub-entry level in the index's own em.
   const ix = config.index;
   const ixPx = px(ix.fontSize);
+  const g = ix.groups;
+  const gPx = px(g.fontSize);
+  const gMarginTop = round(px(g.marginTop, gPx) / gPx);
+  out.push(rule('p.pt-index-group', [
+    g.fontFamily !== body.fontFamily && fam(g.fontFamily),
+    gPx !== bodyPx && `font-size: ${round(gPx / bodyPx)}em`,
+    `font-weight: ${g.fontWeight}`,
+    g.italic && 'font-style: italic',
+    g.color.hex !== body.color.hex && color(g.color),
+    'text-indent: 0',
+    bodyHang && 'padding-inline-start: 0',
+    `margin-block-start: ${gMarginTop > 0 ? `${gMarginTop}em` : '0'}`,
+    'page-break-after: avoid',
+    'break-after: avoid',
+  ]));
   const turnover = round(px(ix.turnoverIndent, ixPx) / ixPx);
   const step = round(px(ix.indent, ixPx) / ixPx);
+  const entryGap = round(px(ix.entrySpacing, ixPx) / ixPx);
   out.push(rule('p.pt-index-entry', [
+    ix.fontFamily !== body.fontFamily && fam(ix.fontFamily),
     ixPx !== bodyPx && `font-size: ${round(ixPx / bodyPx)}em`,
+    lh(ix.lineHeight, ixPx),
+    ix.fontWeight !== body.fontWeight && `font-weight: ${ix.fontWeight}`,
+    ix.color.hex !== body.color.hex && color(ix.color),
     `padding-inline-start: ${turnover}em`,
     `text-indent: -${turnover}em`,
+    entryGap > 0 && `margin-block-start: ${entryGap}em`,
     'text-align: start',
     'hyphens: manual',
   ]));
   for (const level of [1, 2, 3]) {
-    out.push(rule(`p.pt-index-l${level}`, [`margin-inline-start: ${round(step * level)}em`]));
+    out.push(rule(`p.pt-index-l${level}`, [
+      `margin-inline-start: ${round(step * level)}em`,
+      entryGap > 0 && 'margin-block-start: 0',
+    ]));
   }
 
   // --- maths, chips, swatches, Chinese marks ------------------------------
-  out.push(rule('.pt-math-display', ['text-align: center', 'margin: 0.5em 0', 'text-indent: 0', 'overflow-x: auto']));
+  out.push(rule('.pt-math-display', ['text-align: center', 'margin: 0.5em 0', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'overflow-x: auto']));
   // Music scores (#1172): systems as wide as the column, a little air
   // between two.
-  out.push(rule('.pt-score', ['margin: 0.75em 0', 'text-indent: 0']));
+  out.push(rule('.pt-score', ['margin: 0.75em 0', 'text-indent: 0', bodyHang && 'padding-inline-start: 0']));
   out.push(rule('.pt-score-system', ['display: block', 'width: 100%', 'height: auto', 'margin: 0 0 0.4em']));
   out.push(rule('.pt-math svg', ['display: inline']));
   // A formula's MathML beside its drawing (#1959): read, not seen.
@@ -126,24 +151,69 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('.pt-ex-static', ['margin: 0.6em 0 0', 'font-size: 0.9em', 'text-indent: 0']));
   out.push(rule('.pt-ex-static > summary', ['cursor: pointer']));
   out.push(rule('.pt-sc', ['font-variant: small-caps']));
-  out.push(rule('.pt-dots', ['font-style: normal', 'text-emphasis: filled dot', '-epub-text-emphasis-style: filled dot', '-webkit-text-emphasis-style: filled dot', 'text-emphasis-position: under right', '-webkit-text-emphasis-position: under right']));
+  // Chinese/Japanese emphasis dots, proper-name lines, book-title wavy lines
+  // and side lines (#2126): honour cjk.annotationColor and place proper-name
+  // and book-title lines under horizontal text and left of vertical text.
+  const markColor = config.cjk.annotationColor;
+  out.push(rule('.pt-dots', [
+    'font-style: normal',
+    'text-emphasis: filled dot',
+    '-epub-text-emphasis-style: filled dot',
+    '-webkit-text-emphasis-style: filled dot',
+    'text-emphasis-position: under right',
+    '-webkit-text-emphasis-position: under right',
+    markColor && color(markColor, 'text-emphasis-color'),
+    markColor && color(markColor, '-epub-text-emphasis-color'),
+    markColor && color(markColor, '-webkit-text-emphasis-color'),
+  ]));
   // Other shapes and sides (the Japanese sesame over the text, #428),
   // sorted so the stylesheet is the same whatever order they were read in.
   for (const cls of [...(options.dots ?? [])].sort()) out.push(dotsRule(cls));
-  out.push(rule('.pt-proper', ['text-decoration: underline']));
-  out.push(rule('.pt-book', ['text-decoration: underline wavy']));
+  const underSide = ['text-underline-position: under left', '-epub-text-underline-position: under left', '-webkit-text-underline-position: under left'];
+  const markDecColor = markColor && color(markColor, 'text-decoration-color');
+  out.push(rule('.pt-proper', ['text-decoration: underline', 'text-decoration-skip-ink: none', ...underSide, markDecColor]));
+  out.push(rule('.pt-book', ['text-decoration: underline wavy', 'text-decoration-skip-ink: none', ...underSide, markDecColor]));
+  out.push(rule('.pt-proper + .pt-proper, .pt-book + .pt-book', ['margin-inline-start: 0.1em']));
   // Side lines (傍線): under horizontal text and left of vertical text, or
   // over and right of it; one unbroken line, descenders and all.
-  const underSide = ['text-underline-position: under left', '-epub-text-underline-position: under left', '-webkit-text-underline-position: under left'];
-  out.push(rule('.pt-side', ['text-decoration-line: underline', 'text-decoration-skip-ink: none', ...underSide]));
+  out.push(rule('.pt-side', ['text-decoration-line: underline', 'text-decoration-skip-ink: none', ...underSide, markDecColor]));
   out.push(rule('.pt-side.pt-side-over', ['text-decoration-line: overline']));
   for (const style of ['double', 'wavy', 'dotted']) out.push(rule(`.pt-side.pt-side-${style}`, [`text-decoration-style: ${style}`]));
   out.push(rule('.pt-tcy', ['text-combine-upright: all', '-epub-text-combine: horizontal', '-webkit-text-combine: horizontal']));
   out.push(rule('.pt-upright', ['text-orientation: upright', '-epub-text-orientation: upright', '-webkit-text-orientation: upright']));
   out.push(rule('.pt-sideways', ['text-orientation: sideways', '-epub-text-orientation: sideways', '-webkit-text-orientation: sideways']));
-  out.push(rule('.pt-warichu', ['font-size: 0.6em']));
+  // Warichu inline notes (#2127): honour cjk.warichu colour (falling back to
+  // cjk.annotationColor) and an explicit fontSize, keeping 0.6em for the
+  // print 0.5em default so the single-row reflowable note stays legible.
+  const warichu = config.cjk.warichu;
+  const warichuColor = warichu.color ?? config.cjk.annotationColor;
+  const warichuSize = warichu.fontSize.unit === 'em' || warichu.fontSize.unit === 'rem'
+    ? round(warichu.fontSize.value)
+    : round(px(warichu.fontSize) / bodyPx);
+  out.push(rule('.pt-warichu', [
+    `font-size: ${warichuSize !== 0.5 ? warichuSize : 0.6}em`,
+    warichuColor && color(warichuColor),
+  ]));
+  // Ruby readings (#2125): honour cjk.ruby face, size and colour in
+  // reflowable EPUB, keeping the face regular when a separate font is set.
+  const ruby = config.cjk.ruby;
+  const rubyColor = ruby.color ?? config.cjk.annotationColor;
+  const rubySize = ruby.fontSize.unit === 'em' || ruby.fontSize.unit === 'rem'
+    ? round(ruby.fontSize.value)
+    : round(px(ruby.fontSize) / bodyPx);
+  out.push(rule('rt', [
+    ruby.fontFamily && fam(ruby.fontFamily),
+    ruby.fontFamily && 'font-weight: 400',
+    ruby.fontFamily && 'font-style: normal',
+    `font-size: ${rubySize}em`,
+    rubyColor && color(rubyColor),
+  ]));
   out.push(rule('ruby.pt-ruby-under', ['ruby-position: under', '-epub-ruby-position: under', '-webkit-ruby-position: after']));
   out.push(rule('ruby.pt-ruby-right', ['ruby-position: inter-character']));
+  // Zhuyin (bopomofo) sets its symbols at 60 % of the ruby size (0.3 em for
+  // the 0.5 em default), matching canvas/PDF (ZHUYIN_SIZE_RATIO), so three
+  // stacked symbols fit beside one character without spreading Hanzi apart (#2129).
+  out.push(rule('ruby.pt-ruby-zhuyin rt', [`font-size: ${round(rubySize * 0.6)}em`, 'line-height: 1']));
   // Kanbun marks (訓点): half size, the 送り仮名 raised (right of vertical
   // text) and the 返り点 lowered (left of it), after their character.
   out.push(rule('.pt-okuri, .pt-kaeri', ['font-size: 0.5em', 'line-height: 0']));

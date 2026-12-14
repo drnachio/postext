@@ -4,6 +4,7 @@ import {
   collectPlaceholderNames,
   isKnownPlaceholder,
   computeChapterAttrs,
+  computeChapterAttrsByBlock,
   computeChapterNumbers,
   computePageMarks,
   leadingBoldText,
@@ -101,13 +102,55 @@ describe('{attr.*} placeholders — heading resolver', () => {
     heading: { titleText: 'T', formattedNumber: '', attrs: { author: 'Own author' } },
   };
 
-  it('prefers the heading own attrs, then falls back to the chapter attrs', () => {
+  it('prefers the heading own attrs, then heading chapterAttrs, then page chapter attrs', () => {
     expect(resolveDesignPlaceholders('{attr.author}', base).text).toBe('Own author');
     const noOwn = { ...base, heading: { titleText: 'T', formattedNumber: '' } };
     expect(resolveDesignPlaceholders('{attr.author}', noOwn).text).toBe('Chapter author');
+    const ownChapterEmpty = { ...base, heading: { titleText: 'T', formattedNumber: '', chapterAttrs: {} } };
+    expect(resolveDesignPlaceholders('{attr.author}', ownChapterEmpty).text).toBe('');
     const r = resolveDesignPlaceholders('{attr.nope}', base);
     expect(r.text).toBe('');
     expect(r.unknownPlaceholders).toEqual([]);
+  });
+});
+
+describe('computeChapterAttrsByBlock', () => {
+  it('isolates each chapter own attrs when two H1s share a page', () => {
+    const prologue = h1(0, 'Prologue');
+    const chapter1 = h1(0, 'Chapter I', { kicker: 'Chapter I' });
+    const map = computeChapterAttrsByBlock([prologue, chapter1]);
+    expect(map.get(prologue)).toEqual({});
+    expect(map.get(chapter1)).toEqual({ kicker: 'Chapter I' });
+  });
+
+  it('keeps an earlier H1 design from inheriting a later H1 attr on the same page', () => {
+    const doc = buildDocument(
+      { markdown: '# Prologue\n\nOpening text.\n\n# First chapter {kicker="Chapter I"}\n\nChapter text.' },
+      {
+        headings: {
+          levels: [{
+            level: 1,
+            span: 'column',
+            breakBefore: { enabled: false },
+            advancedDesign: {
+              enabled: true,
+              slot: {
+                elements: [
+                  { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontSize: { value: 9, unit: 'pt' }, placement: { anchor: { to: 'container', edge: 'top' } } },
+                  { kind: 'text', id: 'title', content: '{titleText}', fontSize: { value: 18, unit: 'pt' }, placement: { anchor: { to: 'container', edge: 'bottom' } } },
+                ],
+              },
+            },
+          }],
+        },
+      },
+    );
+    const headings = doc.blocks.filter((b) => b.type === 'heading' && b.headingLevel === 1);
+    expect(headings).toHaveLength(2);
+    const kickerText = (b: typeof headings[number]) =>
+      b.designOverlay?.blocks.find((d): d is VDTDesignTextBlock => d.kind === 'text' && d.elementId === 'kicker')?.lines.map((l) => l.text).join('') ?? '';
+    expect(kickerText(headings[0]!)).toBe('');
+    expect(kickerText(headings[1]!)).toBe('Chapter I');
   });
 });
 

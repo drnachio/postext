@@ -20,7 +20,7 @@ La configuració és [la resposta curta](#la-resposta-curta) de més amunt; la r
 
 ### 2 · Inverteix els noms i ordena per la lletra on el lector buscarà
 
-Els noms van amb el cognom al davant: `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. La coma forma part del terme, de manera que l'ordenació posa *Didot, Firmin* abans de *Didot, François-Ambroise*, com faria un indexador. Quan la forma impresa cauria a la lletra equivocada, `sort` dona la clau: l'edició anglesa marca `term="42-line Bible" sort="Forty-two-line Bible"` perquè la Bíblia quedi sota la F i no obri un grup 0–9. Les subentrades (`term="Fundiciones!Plantin-Moretus"`), les pàgines principals en negreta (`main`), `range="start"` i `range="end"` al voltant de l'apartat de Bodoni i les remissions (`see="Cursiva"`, `seealso="Matrices"`) fan la resta. Una destinació amb nivells s'imprimeix amb dos punts: *Humana, lletra. Vegeu Lletra romana: veneciana*.
+Els noms van amb el cognom al davant: `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. La coma forma part del terme, de manera que l'ordenació posa *Didot, Firmin* abans de *Didot, François-Ambroise*, com faria un indexador. Quan la forma impresa cauria a la lletra equivocada, `sort` dona la clau: l'edició anglesa marca `term="42-line Bible" sort="Forty-two-line Bible"` perquè la Bíblia quedi sota la F i no obri un grup 0–9. Les subentrades (`term="Fundiciones!Plantin-Moretus"`), les pàgines principals en negreta (`main`), `range="start"` i `range="end"` al voltant de l'apartat dels tipus espanyols i les remissions (`see="Cursiva"`, `seealso="Matrices"`) fan la resta. Una destinació amb nivells s'imprimeix amb dos punts: *Humana, lletra. Vegeu Lletra romana: veneciana*.
 
 ### 3 · Compon una sola vegada; el document fixa els seus propis números
 
@@ -32,7 +32,7 @@ L'índex imprimeix números de pàgina que només existeixen després de maqueta
 
 <Excerpt region="opener" />
 
-L'estil d'encapçalament de la resposta curta fa tres coses per `# Índice onomástico {style="index"}`: obre pàgina (`parity: 'any'`, perquè els dos índexs se segueixin sense una pàgina en blanc), compon a dues columnes separades 7 mm la secció que comença després i, amb `numbered: false`, no compta com a capítol. L'estil reutilitza l'obertura del capítol amb un enfonsament de sis línies i un títol de 20 pt, i les lletres de cada grup repeteixen la seva Bodoni en el color d'accent, amb l'alçada d'una línia de l'índex perquè les columnes no perdin el pas.
+L'estil d'encapçalament de la resposta curta fa tres coses per `# Índice onomástico {style="index"}`: obre pàgina (`parity: 'any'`, perquè els dos índexs se segueixin sense una pàgina en blanc), compon a dues columnes separades 7 mm la secció que comença després i, amb `numbered: false`, no compta com a capítol. L'estil reutilitza l'obertura del capítol amb un enfonsament de set línies i un títol de 20 pt, i les lletres de cada grup repeteixen la seva Bodoni en el color d'accent, amb l'alçada d'una línia de l'índex perquè les columnes no perdin el pas.
 
 ### 5 · Posa el nom de l'índex a la pàgina senar
 
