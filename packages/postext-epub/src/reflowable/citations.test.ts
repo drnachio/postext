@@ -7,7 +7,7 @@ import { checkXml } from './__tests__/xml.js';
 import { buildReflowablePublication } from './index.js';
 
 const authorDate: CitationEngine = {
-  styles: () => ['apa'],
+  styles: () => [{ id: 'apa', title: 'APA 7', short: 'APA 7', format: 'author-date' }],
   createProcessor: ({ items }) => {
     const byId = (id: string) => items.find((i) => i.id === id);
     let cited: string[] = [];
