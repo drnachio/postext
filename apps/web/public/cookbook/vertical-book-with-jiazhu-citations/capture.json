@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "vertical-book-with-jiazhu-citations",
-  "sourceHash": "03c0475d22bce6611b791ecae8cf96d46cd0a5952370d8906339cf943530a78f",
+  "sourceHash": "599685bb299bee3450f5d35cae6155602be1cf9b018235ead17a644f848e86d6",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.584Z",
+  "capturedAt": "2026-12-14T22:53:50.527Z",
   "variants": {
     "en": {
-      "hash8": "dcdb76f4",
+      "hash8": "557f71e5",
       "vdtHash": "ad9c68925b292bf2afac8450b0b433f823a35e0f",
       "timings": {
-        "importMs": 1060,
-        "fontsMs": 4714,
-        "buildMs": 116,
-        "totalMs": 6937,
+        "importMs": 703,
+        "fontsMs": 1302,
+        "buildMs": 110,
+        "totalMs": 2717,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif SC"
         ],
         "pages": 3,
-        "ownLines": 125
+        "ownLines": 155
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 84574,
+          "bytes": 84764,
           "alt": "Opening page 四十五: 第三章 宋刻本的版式."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 116804,
+          "bytes": 117426,
           "alt": "Page 四十六."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 47848,
+          "bytes": 47852,
           "alt": "Page 四十七."
         }
       ],
@@ -106,7 +106,7 @@
       },
       "sandbox": {
         "file": "vertical-book-with-jiazhu-citations.postext",
-        "bytes": 22616,
+        "bytes": 23148,
         "folio": "3a3c9a0c",
         "chapters": [
           {
@@ -186,6 +186,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -214,12 +223,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 168,
-        "designElements": 9,
+        "configLeaves": 248,
+        "designElements": 15,
         "directives": [
           ":::bibliography",
           ":::references"
@@ -274,10 +284,11 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "vertical-writing",
           "warichu"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -297,16 +308,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -320,13 +321,13 @@
       }
     },
     "es": {
-      "hash8": "ba7542fa",
+      "hash8": "652b778a",
       "vdtHash": "1c8597017cefcbdc7fd856ea082d6d574a32bc56",
       "timings": {
-        "importMs": 2571,
-        "fontsMs": 3013,
-        "buildMs": 122,
-        "totalMs": 6645,
+        "importMs": 703,
+        "fontsMs": 1315,
+        "buildMs": 111,
+        "totalMs": 2719,
         "builds": 1
       },
       "specimen": {
@@ -348,7 +349,7 @@
           "Noto Serif SC"
         ],
         "pages": 3,
-        "ownLines": 125
+        "ownLines": 155
       },
       "pages": [
         {
@@ -359,7 +360,7 @@
           "h": 1450,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 84772,
+          "bytes": 84948,
           "alt": "Página de apertura 四十五: 第三章 宋刻本的版式."
         },
         {
@@ -370,7 +371,7 @@
           "h": 1450,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 116804,
+          "bytes": 117426,
           "alt": "Página 四十六."
         },
         {
@@ -381,7 +382,7 @@
           "h": 1450,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 47848,
+          "bytes": 47852,
           "alt": "Página 四十七."
         }
       ],
@@ -415,7 +416,7 @@
       },
       "sandbox": {
         "file": "vertical-book-with-jiazhu-citations.postext",
-        "bytes": 22616,
+        "bytes": 23149,
         "folio": "3a3c9a0c",
         "chapters": [
           {
@@ -495,6 +496,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -523,12 +533,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 168,
-        "designElements": 9,
+        "configLeaves": 248,
+        "designElements": 15,
         "directives": [
           ":::bibliography",
           ":::references"
@@ -583,10 +594,11 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "vertical-writing",
           "warichu"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -605,16 +617,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

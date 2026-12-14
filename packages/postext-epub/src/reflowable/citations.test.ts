@@ -97,4 +97,18 @@ describe('reflowable EPUB: bibliography and citation links (#2141)', () => {
     expect(chapter).toContain('<a class="pt-cite" href="#a-ref-tinker1963">(Legibility of print)</a>');
     expect(chapter).toContain('<p id="a-ref-tinker1963" class="pt-bib">');
   });
+
+  it('styles titled bibliography headings with pt-bib-title instead of the internal style (#2146)', async () => {
+    const md = MD.replace(':::bibliography{title=""}', ':::bibliography{title="Works Cited"}');
+    const pub = await buildReflowablePublication([layOut(md, styledConfig)], {
+      layout: 'reflowable',
+      metadata: { title: 'Thesis', language: 'en', modified: new Date(Date.UTC(2026, 11, 14)) },
+    });
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')!.data);
+    const chapter = String(pub.items.find((i) => i.href === 'text/chapter-001.xhtml')!.data);
+    expect(checkXml(chapter).errors).toEqual([]);
+    expect(chapter).toContain('<p class="pt-bib-title"><strong>Works Cited</strong></p>');
+    expect(chapter).not.toContain('ps-__postext-bibliography');
+    expect(css).toMatch(/p\.pt-bib-title \{[\s\S]*?text-indent: 0;[\s\S]*?margin-block-start: 1em;[\s\S]*?break-after: avoid;[\s\S]*?\}/);
+  });
 });

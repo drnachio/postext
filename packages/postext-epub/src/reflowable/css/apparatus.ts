@@ -49,6 +49,17 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   const bibPx = px(bib.fontSize);
   const bibHang = round(px(bib.hangingIndent, bibPx) / bibPx);
   const bibGap = round(px(bib.entrySpacing, bibPx) / bibPx);
+  out.push(rule('p.pt-bib-title', [
+    bibPx !== bodyPx && `font-size: ${round(bibPx / bodyPx)}em`,
+    bib.lineHeight && lh(bib.lineHeight, bibPx),
+    'text-indent: 0',
+    bodyHang && 'padding-inline-start: 0',
+    'margin-block-start: 1em',
+    'margin-block-end: 0.4em',
+    'text-align: start',
+    'page-break-after: avoid',
+    'break-after: avoid',
+  ]));
   out.push(rule('p.pt-bib', [
     bibPx !== bodyPx && `font-size: ${round(bibPx / bodyPx)}em`,
     bib.lineHeight && lh(bib.lineHeight, bibPx),

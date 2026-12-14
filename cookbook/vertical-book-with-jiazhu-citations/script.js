@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 091 · Vertical Chinese with citations in inline notes ══════
 // https://postext.dev/en/cookbook/vertical-book-with-jiazhu-citations
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Noto Serif SC, Noto Sans SC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Noto Serif SC, Noto Sans SC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerCitationEngine,
   loadVerticalAlternates,
@@ -81,7 +81,38 @@ const header = { elements: [
       size: { width: mm(100) } } },
 ] };
 
-const config = () => ({
+const NONE = { elements: [] };
+// Screen edition (htmlViewer.overrides): fluid horizontal flow with matching vermilion rules.
+const sRule = (id, y, w) => ({ kind: 'rule', id, direction: 'horizontal', thickness: pt(w),
+  color: col('vermilion'), placement: { anchor: { to: 'container', edge: 'top-left' },
+    offset: { y: pt(y) }, size: { width: 'fill' } } });
+const screenOpener = { enabled: true, minHeight: pt(92), slot: { elements: [
+  sRule('sr-0', 0, 0.8), sRule('sr-1', 24, 0.4), sRule('sr-2', 58, 0.8),
+  { kind: 'text', id: 's-num', content: '{number}', fontFamily: HEI, fontWeight: 700,
+    fontSize: pt(10.5), color: col('ink'), letterSpacing: pt(2.6),
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: pt(6) } } },
+  { kind: 'text', id: 's-title', content: '{titleText}', fontFamily: KAI, fontWeight: 400,
+    fontSize: pt(17), color: col('ink'), letterSpacing: pt(3.4),
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: pt(31) } } },
+  { kind: 'text', id: 's-imprint', content: '{subtitle}', fontFamily: SONG, fontSize: pt(7.5),
+    lineHeight: 1.4, color: col('muted'), overflow: 'wrap',
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: pt(64) },
+      size: { width: 'fill' } } },
+] } };
+const chapter = { level: 1, numberingTemplate: '第{1:一}章', numberSeparator: '　',
+  breakBefore: { enabled: true, parity: 'odd' }, marginBottom: pt(0), advancedDesign: opener };
+const screen = {
+  page: { margins: { top: mm(16), bottom: mm(16), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' },
+  cjk: { grid: { enabled: false } },
+  bodyText: { fontSize: pt(11), lineHeight: pt(20) },
+  headings: { levels: [{ ...chapter, breakBefore: { enabled: false },
+    advancedDesign: screenOpener }] },
+  header: NONE,
+  footer: NONE,
+};
+
+const config = {
   // Traditional characters to the mainland's rules, as Beijing and Shanghai publishers set
   // classical scholarship (gotcha: cjk-locale-tag). The citations follow it: zh-TW terms.
   locale: 'zh-Hant-CN',
@@ -98,13 +129,11 @@ const config = () => ({
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: true,
   },
-  headings: { fontFamily: SONG, fontWeight: 700, color: col('ink'),
-    levels: [{ level: 1, numberingTemplate: '第{1:一}章', numberSeparator: '　',
-      breakBefore: { enabled: true, parity: 'odd' }, // a chapter opens on an odd page
-      marginBottom: pt(0), advancedDesign: opener }] },
+  headings: { fontFamily: SONG, fontWeight: 700, color: col('ink'), levels: [chapter] },
   header,
-  footer: { elements: [] },
-});
+  footer: NONE,
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Chinese text in both
@@ -120,15 +149,17 @@ const FONTS = { // every face the pages use, loaded before the build
 // Each voice loads the files of what it sets; the Song also what the style writes.
 const heading = markdown.match(/^# (.*?)(?: \{.*\})?$/m)[1]; // the title, no attributes
 const book = markdown.match(/^title: "(.*)"/m)[1]; // 版刻叢談, the head of the even pages
+const bibTitle = markdown.match(/bibliography\{title="([^"]*)"/)[1];
 const numerals = '第章一二三四五六七八九十';
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [SONG]: ['400'] }, `${markdown}卷等頁`, { vertical: true });
-await loadCjkFonts({ [HEI]: ['400'] }, `${heading}${book}${numerals}`, { vertical: true });
-await loadCjkFonts({ [SONG]: ['700'] }, markdown.match(/bibliography\{title="([^"]*)"/)[1],
-  { vertical: true });
-await loadCjkFonts({ [HEI]: ['700'] }, numerals);
-await loadCjkFonts({ [KAI]: ['400'] }, heading);
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+await Promise.all([
+  loadCjkFonts({ [SONG]: ['400'] }, `${markdown}卷等頁`, { vertical: true }),
+  loadCjkFonts({ [HEI]: ['400'] }, `${heading}${book}${numerals}`, { vertical: true }),
+  loadCjkFonts({ [SONG]: ['700'] }, bibTitle, { vertical: true }),
+  loadCjkFonts({ [HEI]: ['700'] }, numerals),
+  loadCjkFonts({ [KAI]: ['400'] }, heading),
+]);
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Vertical Chinese with citations in inline notes',
   es: 'Chino vertical con citas en notas dentro del renglón' }) });

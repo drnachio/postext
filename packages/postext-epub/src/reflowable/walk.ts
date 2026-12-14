@@ -907,8 +907,9 @@ class DocWalker {
         this.book.anchors.set(anchor, { file: this.file!, id: node.id });
       }
     } else {
-      paraStyle = this.paragraphStyle(block);
-      if (paraStyle) cls.push(idOf('ps-', paraStyle));
+      const style = this.paragraphStyle(block);
+      if (style === '__postext-bibliography') cls.push('pt-bib-title'); // internal bib title (#2146)
+      else if (style) { paraStyle = style; cls.push(idOf('ps-', paraStyle)); }
     }
     if (paraStyle) {
       const csid = enclosingCalloutStyle(block, this.calloutIds, this.callouts);
