@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "proof-sheet-diagnostics",
-  "sourceHash": "c069d0bbf4bb2c8ed874facaa3dd83514cf0963ff3b0a748d80803f171db0c6f",
+  "sourceHash": "013659f4558dcd22820ab696e1821124da8f4c2238b5fce5f5309ce2f493d705",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.892Z",
+  "capturedAt": "2026-12-14T09:07:20.596Z",
   "variants": {
     "en": {
-      "hash8": "78b57a9f",
-      "vdtHash": "3b170e22f8351fe6e9a453545f00c9884e4a5039",
+      "hash8": "d3994592",
+      "vdtHash": "2cf840344c48b22920b0a6db33bcdd6babd45f6d",
       "timings": {
-        "importMs": 1139,
-        "fontsMs": 314,
-        "buildMs": 15,
-        "totalMs": 4758,
+        "importMs": 1554,
+        "fontsMs": 208,
+        "buildMs": 12,
+        "totalMs": 2826,
         "builds": 2
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1332,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101186,
+          "bytes": 101128,
           "alt": "Opening page 1: The Night Ferry Returns. Map 1. Night route, north up. Solid: straight across on the flood, 12 minutes. Dashed red: on the ebb, when the current runs out to sea (arrow), bowed upstream of the Coffin Rock shoal (dotted), 15 minutes."
         },
         {
@@ -89,13 +89,13 @@
       },
       "sandbox": {
         "file": "proof-sheet-diagnostics.postext",
-        "bytes": 106292,
+        "bytes": 106674,
         "folio": "3db66766",
         "chapters": [
           {
             "pages": 2,
-            "hash": "61d08189d249f883",
-            "lines": "a6189bf291b2d296"
+            "hash": "285c0e6663173c82",
+            "lines": "e4711997e70654ed"
           }
         ]
       },
@@ -223,6 +223,9 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -260,13 +263,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 295,
-        "designElements": 8,
+        "configLeaves": 368,
+        "designElements": 13,
         "directives": [
           ":::callout",
           ":::columns"
@@ -337,6 +341,7 @@
           "page-role-filters",
           "resource-types",
           "resources",
+          "screen-overrides",
           "side-column-floats"
         ],
         "suggestedLevel": 3
@@ -353,11 +358,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -377,13 +377,13 @@
       }
     },
     "es": {
-      "hash8": "81e2f039",
-      "vdtHash": "66e28f30b8cc8d8370c3abc353f85722e261a946",
+      "hash8": "2beccecc",
+      "vdtHash": "23b37b0940c7df99c93a13135b59a89aa1398bdf",
       "timings": {
-        "importMs": 2483,
-        "fontsMs": 1800,
-        "buildMs": 15,
-        "totalMs": 6412,
+        "importMs": 1564,
+        "fontsMs": 188,
+        "buildMs": 23,
+        "totalMs": 2832,
         "builds": 2
       },
       "specimen": {
@@ -456,13 +456,13 @@
       },
       "sandbox": {
         "file": "proof-sheet-diagnostics.postext",
-        "bytes": 106981,
+        "bytes": 107395,
         "folio": "3db66766",
         "chapters": [
           {
             "pages": 2,
-            "hash": "604273fc1bfbb80e",
-            "lines": "36b7a32d735b476f"
+            "hash": "cb9a877cccacd48e",
+            "lines": "cc233dad5aa8a8ef"
           }
         ]
       },
@@ -590,6 +590,9 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -627,13 +630,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 295,
-        "designElements": 8,
+        "configLeaves": 368,
+        "designElements": 13,
         "directives": [
           ":::callout",
           ":::columns"
@@ -704,6 +708,7 @@
           "page-role-filters",
           "resource-types",
           "resources",
+          "screen-overrides",
           "side-column-floats"
         ],
         "suggestedLevel": 3
@@ -720,11 +725,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
