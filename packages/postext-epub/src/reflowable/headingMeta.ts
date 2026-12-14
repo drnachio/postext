@@ -3,7 +3,7 @@
 import type { ResolvedConfig, ResolvedDesignElement, VDTBlock, VDTDesignTextBlock } from 'postext';
 import { dimensionToPx, featureFamilyParts, parseFontString, primaryFontFamily } from 'postext';
 import type { CalloutNode, Format, InlineItem, Node, ParagraphNode } from './model.js';
-import { fontPx, idOf } from './inline.js';
+import { fontPx, idOf, tcyRuns } from './inline.js';
 
 export interface LastParaEntry {
   node: ParagraphNode;
@@ -126,7 +126,14 @@ export function headingDesignMeta(
     if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
     inl.push(...items);
   }
-  return inl.length > 0 ? { k: 'p', inl, cls: ['pt-heading-meta'], ...(block.direction ? { dir: block.direction } : {}) } : undefined;
+  const vertical = config.layout.writingMode === 'vertical-rl';
+  const cjk = config.cjk;
+  const tcy = vertical && cjk && (cjk.region === 'japan' || cjk.uprightDigits > 0)
+    ? { region: cjk.region, uprightDigits: cjk.uprightDigits } : undefined;
+  const out = tcy ? inl.flatMap((it): InlineItem[] => it.t === 'text' && !it.fmt.tcy && !it.fmt.orientation
+    ? tcyRuns(it.text, tcy).map(([text, cell]) => ({ t: 'text', text, fmt: cell ? { ...it.fmt, tcy: true } : it.fmt }))
+    : [it]) : inl;
+  return out.length > 0 ? { k: 'p', inl: out, cls: ['pt-heading-meta'], ...(block.direction ? { dir: block.direction } : {}) } : undefined;
 }
 
 /** True when a hidden heading is the continuation half of a print spread whose

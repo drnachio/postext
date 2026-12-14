@@ -26,8 +26,8 @@ export interface InlineContext {
   /** The document is set in vertical lines: emphasis marks on the right
    *  of the text are the default side (`under right`, see `.pt-dots`). */
   vertical?: boolean;
-  /** Vertical Japanese text (#428): the short numbers (`uprightDigits`)
-   *  and the !? pairs the print sets in one upright cell, which carry no
+  /** Vertical CJK text (#428, #2131): the short numbers (`uprightDigits`)
+   *  and Japanese !? pairs the print sets in one upright cell, which carry no
    *  `tcy` flag (the renderers find them with `verticalRuns`), are
    *  written as `.pt-tcy` too. */
   tcy?: { region: CjkRegion; uprightDigits: number };
@@ -284,9 +284,9 @@ function afterQuestion(segs: readonly VDTLineSegment[], i: number): boolean {
   return false;
 }
 
-/** `text` split at the runs vertical Japanese sets in one upright cell
+/** `text` split at the runs vertical CJK sets in one upright cell
  *  (see {@link InlineContext.tcy}): `[text, tcy][]`, in order. */
-function tcyRuns(text: string, tcy: NonNullable<InlineContext['tcy']>): [string, boolean][] {
+export function tcyRuns(text: string, tcy: NonNullable<InlineContext['tcy']>): [string, boolean][] {
   if (!/[0-9!?！？]/.test(text)) return [[text, false]];
   const out: [string, boolean][] = [];
   for (const run of verticalRuns(graphemesOf(text), tcy.region, tcy.uprightDigits)) {
