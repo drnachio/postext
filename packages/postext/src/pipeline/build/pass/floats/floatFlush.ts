@@ -558,21 +558,12 @@ export function createFloatFlush(deps: FloatFlushDeps) {
    *  (each force-places at least one float). The cursor is left on the last
    *  float page so the boundary's own page break opens AFTER them. */
   const drainPendingFloats = (beforeFreshPages?: () => void): void => {
-    // Nothing waits past a chapter's end for a later page its pin names:
-    // the floats set by hand still pending take the usual slots before it.
     releasePins(cursor.pageIndex, true);
     tryPlacePendingFloatsOnCurrentPage();
-    // A float that would otherwise take a page of its own before the
-    // boundary settles for a free slot of the current page — the foot of
-    // its closing columns — whatever position it asked for: a chapter's
-    // last page with room under its text beats a page holding one table.
+    // Settle remaining floats into any free slot on the closing page first.
     tryPlacePendingFloatsOnCurrentPage(false, undefined, true);
-    // So does a waiting side box, for room in a side column of the pages
-    // the flow opened after its fence.
     late.settlePendingSideBoxes();
-    // Hug the closing page's foot floats once every float that fits on it
-    // has landed (including those placed above with `anyPosition`), so
-    // `footStacks` is never laid out again from a stale pre-hug position.
+    // Hug the closing page's foot floats once all closing floats have landed.
     beforeFreshPages?.();
     let guard = 0;
     state.drainingAfterText = true;

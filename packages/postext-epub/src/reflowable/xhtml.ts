@@ -33,7 +33,7 @@ const CODE_BOX_STYLE = '__postext-code';
  *  text (`postext` `FLOW_COLUMNS_STYLE_ID`, #634). */
 const FLOW_COLUMNS_STYLES: ReadonlySet<string> = new Set(['__postext-flow-columns', '__postext-flow-columns-page']);
 import type { BookModel, Loc } from './walk.js';
-import { cellImageXhtml, croppedImg, croppedVideo, figureScoreXhtml, scoreSystemSvg } from './figures.js';
+import { cellImageXhtml, croppedImg, croppedVideo, figurePictureXhtml, figureScoreXhtml, scoreSystemSvg } from './figures.js';
 import { conumSpans } from './conums.js';
 
 /** What a content document needs from the rest of the book. */
@@ -634,25 +634,16 @@ class Writer {
     // the figure, in label order, out of sight (the picture this book shows
     // does not carry them) and read once, where it stands.
     const labels = node.labels ? `\n<ul class="pt-figure-labels pt-hidden">${node.labels.map((l) => `<li>${xmlText(l)}</li>`).join('')}</ul>` : '';
-    const share = !node.wrap && node.width !== undefined && node.width > 0 && node.width < 1 ? node.width : undefined;
     const picture = (src: string): string => {
-      const imgAttrs = `src="${xmlAttr(src)}" alt="${xmlAttr(node.alt)}"`;
-      const img = node.crop
-        ? croppedImg(imgAttrs, node.crop, share ?? 1)
-        : `<img ${imgAttrs}${share !== undefined && !node.labelsSvg ? ` style="width:${round2(share * 100)}%"` : ''}/>`;
-      const body = node.labelsSvg
-        ? `<span class="pt-labelled"${share !== undefined ? ` style="width:${round2(share * 100)}%"` : ''}>${img}${node.labelsSvg}</span>`
-        : img;
+      const body = figurePictureXhtml(src, node);
       const to = node.href ? (node.href.startsWith('#') && node.href.length > 1 ? this.target({ kind: 'anchor', id: decodeURIComponent(node.href.slice(1)) }) ?? this.target({ kind: 'resource', id: decodeURIComponent(node.href.slice(1)) }) : node.href) : undefined;
       return to ? `<a class="pt-image-link" href="${xmlAttr(to)}">${body}</a>` : body;
     };
     const body = (node.score
       ? figureScoreXhtml(node.alt, node.score, (href) => (href.startsWith('#') && href.length > 1 ? this.target({ kind: 'anchor', id: decodeURIComponent(href.slice(1)) }) ?? this.target({ kind: 'resource', id: decodeURIComponent(href.slice(1)) }) ?? href : href))
-      : node.video
-      ? this.videoBody(node.video, href ? relativeHref(this.file.href, href) : undefined, node.alt, node.crop)
-      : href
-        ? picture(relativeHref(this.file.href, href))
-        : `<div class="pt-missing" role="img" aria-label="${xmlAttr(node.alt || '?')}">${xmlText(node.alt)}</div>`) + labels;
+      : node.video ? this.videoBody(node.video, href ? relativeHref(this.file.href, href) : undefined, node.alt, node.crop)
+      : href ? picture(relativeHref(this.file.href, href))
+      : `<div class="pt-missing" role="img" aria-label="${xmlAttr(node.alt || '?')}">${xmlText(node.alt)}</div>`) + labels;
     const pre = this.inline(node.pre);
     const note = node.note.length > 0 ? this.inline(node.note) : '';
     // A figcaption is the figure's first or last child: page starts go

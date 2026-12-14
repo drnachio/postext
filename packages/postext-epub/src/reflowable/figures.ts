@@ -183,3 +183,36 @@ export function figureScoreXhtml(alt: string, score: NonNullable<FigureNode['sco
   }).join('');
   return `<div class="pt-diagram" style="position:relative;margin:0.75em 0">${drawing}${links}</div>`;
 }
+
+/** Explicit non-wrapped figure width share and alignment from print placement (#2100). */
+export function figurePlacement(
+  res: Resource,
+  blockWidth: number,
+  bodyWidth: number,
+  wrapped: boolean,
+): { width?: number; align?: 'start' | 'center' | 'end' } {
+  const pw = !wrapped ? res.placement?.width : undefined;
+  let width: number | undefined;
+  if (typeof pw === 'number' && pw > 0 && pw < 1) {
+    width = pw;
+  } else if (pw && typeof pw === 'object' && blockWidth > 0 && bodyWidth > 0) {
+    const share = bodyWidth / blockWidth;
+    if (share > 0 && share < 0.99) width = share;
+  }
+  const alignRaw = width !== undefined ? (res.placement?.align ?? 'left') : undefined;
+  const align = alignRaw === 'left' || alignRaw === 'start' ? 'start' : alignRaw === 'right' || alignRaw === 'end' ? 'end' : alignRaw === 'center' ? 'center' : undefined;
+  return { ...(width !== undefined ? { width } : {}), ...(align ? { align } : {}) };
+}
+
+/** Render a figure's `<img>` (cropped, width-scaled, and/or label-overlaid) (#2100). */
+export function figurePictureXhtml(src: string, node: FigureNode): string {
+  const share = !node.wrap && node.width !== undefined && node.width > 0 && node.width < 1 ? node.width : undefined;
+  const wPct = share !== undefined ? `${Math.round(share * 10000) / 100}%` : undefined;
+  const imgAttrs = `src="${xmlAttr(src)}" alt="${xmlAttr(node.alt)}"`;
+  const img = node.crop
+    ? croppedImg(imgAttrs, node.crop, share ?? 1)
+    : `<img ${imgAttrs}${wPct && !node.labelsSvg ? ` style="width:${wPct}"` : ''}/>`;
+  return node.labelsSvg
+    ? `<span class="pt-labelled"${wPct ? ` style="width:${wPct}"` : ''}>${img}${node.labelsSvg}</span>`
+    : img;
+}
