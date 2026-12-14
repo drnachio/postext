@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "brand-fonts-identity-manual",
-  "sourceHash": "6ff66f29bbeee1e936d6a6bd1d01f7798683965a1833e30ea8b5fb15245af504",
+  "sourceHash": "1d57fc23cc511ba829ad79090fc70dbcc169242b1f75347c7f3c4f1fc75378b9",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.0",
+    "postextPdf": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.197Z",
+  "capturedAt": "2026-12-14T04:01:34.649Z",
   "variants": {
     "en": {
-      "hash8": "94a39295",
-      "vdtHash": "8841670ff8d971c3ce93f1fe8944975942292148",
+      "hash8": "79a7add2",
+      "vdtHash": "182ba64823977461d30015c315380e51819848db",
       "timings": {
-        "importMs": 1177,
-        "fontsMs": 110,
-        "buildMs": 103,
-        "totalMs": 2230,
+        "importMs": 357,
+        "fontsMs": 36,
+        "buildMs": 57,
+        "totalMs": 1084,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Spline Sans Mono"
         ],
         "pages": 4,
-        "ownLines": 249
+        "ownLines": 250
       },
       "pages": [
         {
@@ -62,7 +62,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 95960,
+          "bytes": 96392,
           "alt": "Opening page 2: 01 Colour. Table 1.1. The colour system. Line colours are fills; only Ink and the two signals set text."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 107976,
+          "bytes": 107954,
           "alt": "Opening page 4: 03 Usage. Do 1. Lines at 0°, 45° and 90°, bent together at an even spacing; one capsule for the interchange. · Don’t 1. Free angles, mixed radii, uneven spacing and stations drawn in the line colour."
         }
       ],
@@ -116,28 +116,27 @@
       },
       "pdf": {
         "file": "brand-fonts-identity-manual.pdf",
-        "bytes": 48860,
+        "bytes": 48866,
         "pages": 4
       },
       "sandbox": {
         "file": "brand-fonts-identity-manual.postext",
-        "bytes": 106302,
+        "bytes": 107238,
         "folio": "17625bac",
         "chapters": [
           {
             "pages": 4,
-            "hash": "022cbfb07e3ed528",
+            "hash": "9ffdb968f5e5a480",
             "lines": "a69a2e7f1a2ea143"
           }
         ]
       },
       "detected": {
         "apis": [
-          "buildDocument",
+          "buildDocumentWithFonts",
           "createBundle",
           "decompressWoff2",
           "defaultResourceTypes",
-          "prepareFonts",
           "registerFontBytes",
           "registerResourceImage",
           "renderPageToCanvas",
@@ -233,6 +232,15 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -286,6 +294,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -293,8 +302,8 @@
           "resourceTypes",
           "tableStyles"
         ],
-        "configLeaves": 385,
-        "designElements": 15,
+        "configLeaves": 627,
+        "designElements": 29,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -359,6 +368,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "swatches",
           "table-styles",
@@ -378,11 +388,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

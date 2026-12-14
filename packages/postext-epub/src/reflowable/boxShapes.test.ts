@@ -41,4 +41,18 @@ describe('box shapes in the reflowable EPUB (#1059)', () => {
     expect(r).toMatch(/border: 2px solid #000000/);
     expect(r).toMatch(/border-radius: [\d.]+em;/);
   });
+
+  it('emits bold and italic body colors for dark-background callouts (#2080)', async () => {
+    const sheet = await css({
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, color: hex('#1f2124'), boldColor: hex('#1f2124'), italicColor: hex('#1f2124') },
+      calloutStyles: [{
+        id: 'card',
+        background: hex('#1f2124'),
+        body: { color: hex('#ffffff'), boldColor: hex('#ffffff'), italicColor: hex('#ffe066') },
+      }],
+    });
+    expect(sheet).toMatch(/aside\.pt-callout-card strong, aside\.pt-callout-card b \{\n {2}color: #ffffff;\n\}/);
+    expect(sheet).toMatch(/aside\.pt-callout-card em, aside\.pt-callout-card i \{\n {2}color: #ffe066;\n\}/);
+  });
 });
