@@ -57,7 +57,17 @@
   },
   "files": [
     "dist",
-    "THIRD_PARTY_LICENSES.md"
+    "THIRD_PARTY_LICENSES.md",
+    "!dist/**/*.map",
+    "!dist/**/*.test.*",
+    "!dist/**/*.test-helper.*",
+    "!dist/**/*.bench.*",
+    "!dist/**/*.harness.*",
+    "!dist/**/*.fixture.*",
+    "!dist/**/__tests__",
+    "!dist/**/__bench__",
+    "!dist/**/__fixtures__",
+    "!dist/**/fixtures"
   ],
   "exports": {
     ".": {
@@ -79,7 +89,7 @@
   ],
   "scripts": {
     "embed": "node scripts/embed-csl.mjs",
-    "build": "rm -rf dist && node scripts/embed-csl.mjs && tsc",
+    "build": "rm -rf dist && node scripts/embed-csl.mjs && tsc -p tsconfig.build.json",
     "dev": "node scripts/embed-csl.mjs && tsc --watch",
     "check-types": "node scripts/embed-csl.mjs && tsc --noEmit",
     "lint": "eslint .",

@@ -55,7 +55,19 @@
     "directory": "packages/postext-idml"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.map",
+    "!dist/**/*.test.*",
+    "!dist/**/*.test-helper.*",
+    "!dist/**/*.bench.*",
+    "!dist/**/*.harness.*",
+    "!dist/**/*.fixture.*",
+    "!dist/**/__tests__",
+    "!dist/**/__bench__",
+    "!dist/**/__fixtures__",
+    "!dist/**/fixtures",
+    "!dist/import/tests",
+    "!dist/testing"
   ],
   "sideEffects": false,
   "exports": {
@@ -78,7 +90,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "dev": "tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",

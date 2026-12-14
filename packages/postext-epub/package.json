@@ -55,7 +55,17 @@
     "directory": "packages/postext-epub"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.map",
+    "!dist/**/*.test.*",
+    "!dist/**/*.test-helper.*",
+    "!dist/**/*.bench.*",
+    "!dist/**/*.harness.*",
+    "!dist/**/*.fixture.*",
+    "!dist/**/__tests__",
+    "!dist/**/__bench__",
+    "!dist/**/__fixtures__",
+    "!dist/**/fixtures"
   ],
   "sideEffects": [
     "./dist/worker/epub.worker.js"
@@ -76,13 +86,13 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "dev": "tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "epubcheck": "EPUBCHECK=1 vitest run src/epubcheck.test.ts",
-    "validate": "tsc && node scripts/validate.mjs",
+    "validate": "tsc -p tsconfig.build.json && node scripts/validate.mjs",
     "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {

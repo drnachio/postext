@@ -49,8 +49,18 @@
     "theme.css",
     "!dist/**/*.map",
     "!dist/**/*.test.*",
+    "!dist/**/*.test-helper.*",
+    "!dist/**/*.bench.*",
     "!dist/**/*.harness.*",
-    "!dist/**/__tests__"
+    "!dist/**/*.fixture.*",
+    "!dist/**/__tests__",
+    "!dist/**/__bench__",
+    "!dist/**/__fixtures__",
+    "!dist/**/fixtures",
+    "!dist/controls/language/languageCanvasStub.*",
+    "!dist/webmcp/tools/settingsSweep.*",
+    "!dist/webmcp/tools/testHarness.*",
+    "!dist/webmcp/tools/testParts.*"
   ],
   "exports": {
     ".": {
@@ -127,7 +137,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node scripts/version.mjs && rm -rf dist && tsc && node scripts/styles.mjs",
+    "build": "node scripts/version.mjs && rm -rf dist && tsc -p tsconfig.build.json && node scripts/styles.mjs",
     "dev": "tsc --watch",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
