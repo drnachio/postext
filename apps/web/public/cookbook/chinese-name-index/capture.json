@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-name-index",
-  "sourceHash": "4b0e3ae1895106e705e60bdc55a8ac99edf7a9f3989b00fcba49e79dd5ed3be4",
+  "sourceHash": "80bf4f434632655ae4ad65326d5bc11e0b79d2e930e63dc11c9a44f3354a7319",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.269Z",
+  "capturedAt": "2026-12-14T18:31:08.974Z",
   "variants": {
     "en": {
-      "hash8": "184c0ebd",
+      "hash8": "5ddb5535",
       "vdtHash": "50dc599adbf39cb49452fb294ee30997f823a64e",
       "timings": {
-        "importMs": 2240,
-        "fontsMs": 5872,
-        "buildMs": 142,
-        "totalMs": 11157,
+        "importMs": 759,
+        "fontsMs": 2646,
+        "buildMs": 120,
+        "totalMs": 5317,
         "builds": 2
       },
       "specimen": {
@@ -226,13 +226,14 @@
       },
       "pdf": {
         "file": "chinese-name-index.pdf",
-        "bytes": 302460,
+        "bytes": 302459,
         "pages": 8
       },
       "sandbox": {
         "file": "chinese-name-index.postext",
-        "bytes": 28133,
+        "bytes": 28803,
         "folio": "8948df8d",
+        "keep": "first",
         "pages": 8,
         "chapters": [
           {
@@ -327,6 +328,14 @@
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "index",
           "index.fontFamily",
           "index.fontSize",
@@ -375,14 +384,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 239,
-        "designElements": 11,
+        "configLeaves": 341,
+        "designElements": 18,
         "directives": [
           ":::index",
           ":::paragraphs"
@@ -451,6 +461,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-geometry",
           "title-line-breaks",
           "unnumbered-headings"
@@ -475,14 +486,9 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "sandbox",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "capture.sandbox keeps build 1 of 2: the bundle is that document alone"
           },
           {
             "check": "sandbox",
@@ -498,13 +504,13 @@
       }
     },
     "es": {
-      "hash8": "dc30b4cb",
+      "hash8": "228bd207",
       "vdtHash": "86f27deae7faa0c4d8ca84bef467a8baee928693",
       "timings": {
-        "importMs": 1992,
-        "fontsMs": 6175,
-        "buildMs": 155,
-        "totalMs": 10421,
+        "importMs": 758,
+        "fontsMs": 2692,
+        "buildMs": 122,
+        "totalMs": 5504,
         "builds": 2
       },
       "specimen": {
@@ -713,13 +719,14 @@
       },
       "pdf": {
         "file": "chinese-name-index.pdf",
-        "bytes": 302728,
+        "bytes": 302729,
         "pages": 8
       },
       "sandbox": {
         "file": "chinese-name-index.postext",
-        "bytes": 28126,
+        "bytes": 28794,
         "folio": "8948df8d",
+        "keep": "first",
         "pages": 8,
         "chapters": [
           {
@@ -814,6 +821,14 @@
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "index",
           "index.fontFamily",
           "index.fontSize",
@@ -862,14 +877,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 239,
-        "designElements": 11,
+        "configLeaves": 341,
+        "designElements": 18,
         "directives": [
           ":::index",
           ":::paragraphs"
@@ -938,6 +954,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-geometry",
           "title-line-breaks",
           "unnumbered-headings"
@@ -962,14 +979,9 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "sandbox",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "capture.sandbox keeps build 1 of 2: the bundle is that document alone"
           },
           {
             "check": "sandbox",
