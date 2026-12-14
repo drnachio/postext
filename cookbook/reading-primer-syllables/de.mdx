@@ -36,7 +36,7 @@ Der vertikale Innenabstand und der Rand eines Chips werden außerhalb seiner Zei
 
 <Excerpt region="boxes" />
 
-Das Markdown setzt `:::space{lines=1}` zwischen den letzten Satz und den Ausmalkasten, eine Zeile von 15 pt (5,3 mm). Das `marginTop` des Kastens ist 0, also ist diese Zeile der ganze Abstand; ohne sie begänne der Kasten dort, wo die Zeile des letzten Satzes endet. Ein `:::space`, das einen Kasten eröffnet, wird verworfen, daher beginnt der Kasten mit seiner Aufforderungszeile und den Chips der Farblegende, und sein eigenes `:::space` folgt danach, zwischen Legende und Ausmalaufgabe.
+Das Markdown setzt `:::space{lines=1}` zwischen den letzten Satz und den Ausmalkasten, eine Zeile von 15 pt (5,3 mm). Das `marginTop` des Kastens ist 0, also ist diese Zeile der ganze Abstand; ohne sie begänne der Kasten dort, wo die Zeile des letzten Satzes endet. Im Inneren trennt ein zweites `:::space{lines=1}` die Farblegende von der Ausmalaufgabe.
 
 ### 5 · Der Auftakt des Buchstabens
 

@@ -36,7 +36,7 @@ La spaziatura interna verticale e il bordo di un chip si disegnano fuori dalla s
 
 <Excerpt region="boxes" />
 
-Il Markdown mette `:::space{lines=1}` tra l’ultima frase e il riquadro da colorare, una riga da 15 pt (5,3 mm). Il `marginTop` del riquadro è 0, quindi quella riga è l’intero distacco; senza di essa il riquadro comincerebbe dove finisce la riga dell’ultima frase. Un `:::space` che apre un riquadro viene scartato, quindi il riquadro comincia con la sua riga di consegna e i chip della legenda dei colori, e il suo `:::space` viene dopo di essi, tra la legenda e l’attività da colorare.
+Il Markdown mette `:::space{lines=1}` tra l’ultima frase e il riquadro da colorare, una riga da 15 pt (5,3 mm). Il `marginTop` del riquadro è 0, quindi quella riga è l’intero distacco; senza di essa il riquadro comincerebbe dove finisce la riga dell’ultima frase. All’interno del riquadro, un secondo `:::space{lines=1}` separa la legenda dei colori dall’attività da colorare.
 
 ### 5 · L’apertura della lettera
 
