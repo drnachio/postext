@@ -1124,4 +1124,28 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     appendLine(sink, wordLine, ctx('en'));
     expect(sink.inl.map((i) => (i.t === 'text' ? i.text : i.t === 'raw' ? '[raw]' : ''))).toEqual(['Color ', '[raw]', ' ', 'Amber']);
   });
+
+  it('restores default heading margins when print advancedDesign zeroes both margins (#2098)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      headings: {
+        levels: [
+          {
+            level: 1,
+            marginTop: pt(0),
+            marginBottom: pt(0),
+            advancedDesign: { enabled: true, minHeight: pt(96), slot: { elements: [] } },
+          },
+          { level: 2, marginTop: pt(0), marginBottom: pt(0) },
+        ],
+      },
+    };
+    const md = '# Chapter One\n\n## Subhead\n\nOpening paragraph.';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/h1 \{[^}]*margin: 1\.5em 0 0\.5em;/);
+    expect(css).toMatch(/h2 \{[^}]*margin: 0em 0 0em;/);
+  });
 });

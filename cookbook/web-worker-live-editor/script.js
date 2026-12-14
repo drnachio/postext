@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 056 · Live editor with layout in a Web Worker ═══════════
 // https://postext.dev/en/cookbook/web-worker-live-editor
 // Code: MIT · Text: H. G. Wells, The Time Machine, 1895 (PD, Gutenberg #35) · Dial: generated
-// Fonts: Baskervville, Baskervville SC, Cinzel (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocument, createMeasurementCache, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Baskervville, Baskervville SC, Cinzel (SIL OFL 1.1) · Needs postext ≥ 1.136.2
+import { buildDocument, createMeasurementCache, renderPageToCanvas, registerResourceImage }
+  from 'https://esm.sh/postext';
 import { createLayoutWorker } from 'https://esm.sh/postext/worker';
 
 const LANG = 'en'; // @lang: the language of the sample document (this recipe is English only)
@@ -36,12 +35,10 @@ const [TOP, INNER, OUTER] = [15, 11, 9]; // mm; mirrored, so INNER is the spine 
 const MM_PER_PT = 25.4 / 72;
 const MEASURE = TRIM.width - INNER - OUTER; // 90 mm: about 60 characters of Baskervville
 const line = (n) => pt(n * LEAD); // n grid lines
-const page = {
-  sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
-  backgroundColor: col('paper'),
-  margins: { top: mm(TOP), bottom: mm(TRIM.height - TOP - LINES * LEAD * MM_PER_PT),
-    left: mm(INNER), right: mm(OUTER), mirror: true },
-};
+const page = { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
+  backgroundColor: col('paper'), margins: { top: mm(TOP),
+    bottom: mm(TRIM.height - TOP - LINES * LEAD * MM_PER_PT),
+    left: mm(INNER), right: mm(OUTER), mirror: true } };
 
 const onPage = (y) => ({ anchor: { to: 'page', edge: 'top' }, offset: { y: mm(y) } }); // centred
 const inColumn = (y) => ({ anchor: { to: 'container', edge: 'top' }, offset: { y: mm(y) } });
@@ -112,24 +109,31 @@ const colophon = { id: 'colophon', fontSize: pt(7.5), lineHeight: pt(10.5), colo
   textAlign: 'center', firstLineIndent: pt(0) };
 // #endregion
 
-const config = () => ({ locale: 'en-us', // the sample is in English
-  colorPalette,
-  page,
+// Screen edition (htmlViewer.overrides): fixed-aspect plate centred in the column, flowing chapter.
+const inCol = { to: 'container', edge: 'top' };
+const screenTitle = { ...titlePage, span: 'column', marginBottom: pt(LEAD * 1.5),
+  advancedDesign: { enabled: true, minHeight: mm(PLATE + 56), slot: { elements:
+    titlePage.advancedDesign.slot.elements.map((e, i) => ({ ...e, placement: i === 0
+      ? { anchor: inCol, size: { width: mm(TRIM.width), height: mm(PLATE) } }
+      : i === 1 ? { anchor: inCol, offset: { y: mm(DIAL.y) },
+        size: { width: mm(DIAL.size), height: mm(DIAL.size) } }
+      : { ...e.placement, anchor: inCol } })) } } };
+
+const config = { locale: 'en-us', colorPalette, page, header, footer,
   layout: { layoutType: 'single' }, // one column: the default is two
-  bodyText: {
-    fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
+  bodyText: { fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), firstLineIndent: mm(4),
     indentAfterHeading: false,
     // Copy-fitted: at these spacings chapter I sets 25 lines on every full page, with no
     // hyphen inside a hyphenated word ('af-/ter-dinner') on the pages the Cookbook shows.
-    minWordSpacing: 0.66, maxWordSpacing: 1.9,
-  },
+    minWordSpacing: 0.66, maxWordSpacing: 1.9 },
   headings: { fontFamily: DISPLAY, fontWeight: 700, color: col('ink'), levels: [chapter] },
-  headingStyles: [titlePage],
-  paragraphStyles: [colophon],
-  header,
-  footer,
-});
+  headingStyles: [titlePage], paragraphStyles: [colophon],
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] },
+    headingStyles: [screenTitle],
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: pt(LEAD) }] },
+  } },
+};
 
 // #region answer: layout in a module worker, with its own fonts
 async function startLayoutWorker(faces) {
@@ -150,7 +154,7 @@ async function startLayoutWorker(faces) {
     inFlight?.abort(); // cancel the build that the previous keystroke asked for
     const build = (inFlight = new AbortController());
     try {
-      return await layout.build(content, config(), { signal: build.signal });
+      return await layout.build(content, config, { signal: build.signal });
     } catch (error) {
       if (error.name === 'AbortError') return null; // superseded: a newer build is on its way
       throw error;
@@ -243,7 +247,7 @@ async function refresh() {
   const [ticket, onMain, started] = [++builds, $('thread').value === 'main', performance.now()];
   frames.worst = 0;
   const content = { markdown: $('source').value, resources };
-  const next = onMain ? buildDocument(content, config(), mainCache) : await typeset(content);
+  const next = onMain ? buildDocument(content, config, mainCache) : await typeset(content);
   await new Promise(requestAnimationFrame); // the first frame after the build shows any stall
   if (!next || ticket !== builds) { cancelled++; return; } // a newer build has been asked for
   doc = next;

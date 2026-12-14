@@ -102,6 +102,12 @@ export function createTextRules(deps: TextRulesDeps) {
     const lineSpanMargin = level.lineSpan !== undefined
       ? Math.max(0, (level.lineSpan * bodyLinePx - (level.lineHeight.unit === 'em' || level.lineHeight.unit === 'rem' ? level.lineHeight.value * hPx : px(level.lineHeight, hPx))) / 2)
       : undefined;
+    // Reflowable EPUB drops print advancedDesign openers; when print zeroed both
+    // margins because the opener band supplied all vertical space, restore default
+    // heading breathing room so headings and opening text don't collide (#2098).
+    const mt = px(level.marginTop, hPx);
+    const mb = px(level.marginBottom, hPx);
+    const zeroedOpener = level.advancedDesign?.enabled && mt === 0 && mb === 0;
     const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
@@ -115,7 +121,9 @@ export function createTextRules(deps: TextRulesDeps) {
       level.textTransform === 'uppercase' && 'text-transform: uppercase',
       lineSpanMargin !== undefined
         ? `margin: ${round(lineSpanMargin / hPx)}em 0`
-        : `margin: ${round(px(level.marginTop, hPx) / hPx)}em 0 ${round(px(level.marginBottom, hPx) / hPx)}em`,
+        : zeroedOpener
+          ? 'margin: 1.5em 0 0.5em'
+          : `margin: ${round(mt / hPx)}em 0 ${round(mb / hPx)}em`,
       // 字下げ: the indent counts body characters.
       level.indent && px(level.indent) > 0 && `margin-inline-start: ${round(px(level.indent) / hPx)}em`,
       'hyphens: manual',
