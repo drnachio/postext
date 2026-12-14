@@ -8,7 +8,7 @@ author: "Irene Valcárcel, Tomás Brandt y Aiko Nwosu"
 :::callout{type="abstract"}
 ***Resumen***—Los navegadores cortan el texto justificado línea a línea, y las líneas flojas que eso deja son la principal queja contra el texto justificado en pantalla. El método de ajuste total que usa TeX elige a la vez los cortes de todo el párrafo y evita la mayoría, pero se lo considera demasiado lento para una página que se recompone cada vez que cambia de tamaño. Compusimos un corpus de 2400 párrafos en cuatro lenguas a seis anchos de columna con ambos métodos, con un programa que se ejecuta en el navegador, y medimos el tiempo por párrafo y el espaciado de cada línea. El ajuste total tardó 0,21 ms por párrafo en un portátil de gama media, 3,4 veces lo que tarda el primer ajuste, y redujo la proporción de líneas cuyos espacios se estiran más de una vez y media su ancho natural del 11,8 % al 1,9 %. La mejora es mayor en columnas estrechas y en alemán. Concluimos que el coste es asumible para un texto que se compone una vez por cambio de tamaño, y damos una regla para saber cuándo basta con el primer ajuste.
 
-***Palabras clave***—corte de líneas, justificación, división silábica, composición tipográfica, navegadores web, rendimiento
+***Palabras clave***—corte de líneas, justificación, división silábica, tipografía, navegadores, rendimiento
 :::
 
 ## Introducción {#sec:intro}

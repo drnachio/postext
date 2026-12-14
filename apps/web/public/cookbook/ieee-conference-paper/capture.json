@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "ieee-conference-paper",
-  "sourceHash": "7647d06777a545929edfcce468df1bac6c38e45ac8521fbe2a461551d1f4cfe5",
+  "sourceHash": "c8c6f0babfba78def8ab306140f93026ed36b6d1bcc05818c0fe65a96f5fe7c1",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.217Z",
+  "capturedAt": "2026-12-14T22:18:49.669Z",
   "variants": {
     "en": {
-      "hash8": "07e2a916",
-      "vdtHash": "970226308e76bebf8fd0f7b08ace317f754693ef",
+      "hash8": "ee5a1a9c",
+      "vdtHash": "8d47014899f21e3f946be9020a84e5de70c62b6d",
       "timings": {
-        "importMs": 923,
-        "fontsMs": 31,
-        "buildMs": 111,
-        "totalMs": 3077,
+        "importMs": 765,
+        "fontsMs": 29,
+        "buildMs": 115,
+        "totalMs": 1675,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Schibsted Grotesk"
         ],
         "pages": 2,
-        "ownLines": 127
+        "ownLines": 142
       },
       "pages": [
         {
@@ -89,17 +89,17 @@
       },
       "pdf": {
         "file": "ieee-conference-paper.pdf",
-        "bytes": 71547,
+        "bytes": 71535,
         "pages": 2
       },
       "sandbox": {
         "file": "ieee-conference-paper.postext",
-        "bytes": 35282,
+        "bytes": 36002,
         "folio": "9f7fbdf3",
         "chapters": [
           {
             "pages": 2,
-            "hash": "c4129a07e8452aa3",
+            "hash": "a6ca227b95e3a86f",
             "lines": "dda2391c65e2be9a"
           }
         ]
@@ -167,6 +167,7 @@
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
           "citations.customStyle",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -211,6 +212,12 @@
           "headings.levels[].numberingTemplate",
           "headings.levels[].textTransform",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -236,12 +243,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 207,
-        "designElements": 8,
+        "configLeaves": 332,
+        "designElements": 15,
         "directives": [
           ":::callout",
           ":::bibliography",
@@ -301,6 +309,7 @@
           "opener-design",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings"
         ],
@@ -318,11 +327,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -342,13 +346,13 @@
       }
     },
     "es": {
-      "hash8": "3aed86a1",
-      "vdtHash": "7a037159522f379dd5d33653c2f5fc77e31bc36e",
+      "hash8": "03b25fef",
+      "vdtHash": "b9fdad377995e05e18ba1738905d44d4bd01a879",
       "timings": {
-        "importMs": 1261,
+        "importMs": 764,
         "fontsMs": 30,
         "buildMs": 102,
-        "totalMs": 3004,
+        "totalMs": 1694,
         "builds": 1
       },
       "specimen": {
@@ -370,7 +374,7 @@
           "Schibsted Grotesk"
         ],
         "pages": 2,
-        "ownLines": 127
+        "ownLines": 142
       },
       "pages": [
         {
@@ -381,7 +385,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 183238,
+          "bytes": 187758,
           "alt": "Página de apertura 1: Corte óptimo de líneas en el navegador: cuánto cuesta y cuándo compensa."
         },
         {
@@ -392,7 +396,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 234682,
+          "bytes": 228522,
           "alt": "Página 2: III. MÉTODO."
         }
       ],
@@ -420,18 +424,18 @@
       },
       "pdf": {
         "file": "ieee-conference-paper.pdf",
-        "bytes": 79399,
+        "bytes": 79208,
         "pages": 2
       },
       "sandbox": {
         "file": "ieee-conference-paper.postext",
-        "bytes": 35325,
+        "bytes": 36309,
         "folio": "9f7fbdf3",
         "chapters": [
           {
             "pages": 2,
-            "hash": "0a10d8453d0c43d3",
-            "lines": "ac11d62a2e510734"
+            "hash": "68fde8b804d99aa8",
+            "lines": "b8a58392a974e44e"
           }
         ]
       },
@@ -498,6 +502,7 @@
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
           "citations.customStyle",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -542,6 +547,12 @@
           "headings.levels[].numberingTemplate",
           "headings.levels[].textTransform",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -567,12 +578,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 207,
-        "designElements": 8,
+        "configLeaves": 332,
+        "designElements": 15,
         "directives": [
           ":::callout",
           ":::bibliography",
@@ -632,6 +644,7 @@
           "opener-design",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings"
         ],
@@ -649,11 +662,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
