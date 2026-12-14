@@ -1,8 +1,8 @@
 // Helpers for heading metadata carried in advancedDesign / openerBand slots
-// (#2099, #2101) and paragraph-style group tracking (#2100, #2101).
-import type { ResolvedConfig, VDTBlock } from 'postext';
+// (#2099, #2101, #2112) and paragraph-style group tracking (#2100, #2101).
+import type { ResolvedConfig, ResolvedDesignElement, VDTBlock, VDTDesignTextBlock } from 'postext';
 import { dimensionToPx, featureFamilyParts, parseFontString, primaryFontFamily } from 'postext';
-import type { CalloutNode, InlineItem, Node, ParagraphNode } from './model.js';
+import type { CalloutNode, Format, InlineItem, Node, ParagraphNode } from './model.js';
 import { fontPx } from './inline.js';
 
 export interface LastParaEntry {
@@ -13,27 +13,87 @@ export interface LastParaEntry {
   bottom: number;
 }
 
+const ATTR_REF_RE = /\{attr\.([A-Za-z_][A-Za-z0-9_-]*)\}/g;
+
+function designBlockItems(b: VDTDesignTextBlock, italic: boolean): InlineItem[] {
+  const out: InlineItem[] = [];
+  const baseWeight = parseFontString(b.fontString)?.weight ?? 400;
+  b.lines.forEach((line, li) => {
+    if (li > 0 && out.length > 0) out.push({ t: 'text', text: ' ', fmt: {} });
+    if (line.runs && line.runs.length > 0) {
+      for (const run of line.runs) {
+        if (run.leader || !run.text) continue;
+        const parsed = parseFontString(run.fontString);
+        const fmt: Format = {};
+        if (parsed ? parsed.style === 'italic' : italic) fmt.italic = true;
+        if ((parsed?.weight ?? baseWeight) >= 600) fmt.bold = true;
+        if (run.baselineShift && run.baselineShift < 0) fmt.script = 'sup';
+        else if (run.baselineShift && run.baselineShift > 0) fmt.script = 'sub';
+        out.push({ t: 'text', text: run.text, fmt });
+      }
+    } else if (line.text) {
+      out.push({ t: 'text', text: line.text, fmt: italic ? { italic: true } : {} });
+    }
+  });
+  return out;
+}
+
+function isCompositeAttrElement(
+  el: ResolvedDesignElement | undefined,
+  attrs: Record<string, string> | undefined,
+): boolean {
+  if (!el || el.kind !== 'text' || /\{titleText\}/.test(el.content) || !attrs) return false;
+  let matched = false;
+  for (const m of el.content.matchAll(ATTR_REF_RE)) {
+    if (attrs[m[1]!]?.trim()) matched = true;
+  }
+  return matched;
+}
+
+function headingSlotElements(block: VDTBlock, config: ResolvedConfig): readonly ResolvedDesignElement[] | undefined {
+  const style = block.headingStyleId ? config.headingStyles.find((s) => s.id === block.headingStyleId) : undefined;
+  if (style?.overrides.advancedDesign?.enabled) return style.overrides.advancedDesign.slot.elements;
+  const level = config.headings.levels.find((l) => l.level === (block.headingLevel ?? 1));
+  return level?.advancedDesign?.enabled ? level.advancedDesign.slot.elements : undefined;
+}
+
 /** Non-artifact `{attr.*}` text from a heading's `designOverlay` or page-spanning
  *  `openerBand` as a metadata paragraph, or undefined when none differs from `label`. */
 export function headingDesignMeta(
   design: NonNullable<VDTBlock['designOverlay']>,
-  attrs: Record<string, string> | undefined,
+  block: VDTBlock,
+  config: ResolvedConfig,
   label: string,
-  dir: 'ltr' | 'rtl' | undefined,
 ): ParagraphNode | undefined {
+  const attrs = block.attrs;
+  const slotElements = headingSlotElements(block, config);
   const seen = new Set<string>([label.trim()]);
   const inl: InlineItem[] = [];
   for (const b of design.blocks) {
-    if (b.kind !== 'text' || b.artifact || !b.attr) continue;
-    const raw = (attrs?.[b.attr] ?? b.lines.map((l) => l.text).join(' ')).trim();
-    const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
-    if (!text || seen.has(text)) continue;
-    seen.add(text);
-    if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
+    if (b.kind !== 'text' || b.artifact) continue;
+    const composite = !b.attr && isCompositeAttrElement(
+      slotElements?.find((el) => el.id === b.elementId),
+      attrs,
+    );
+    if (!b.attr && !composite) continue;
     const italic = /\bitalic\b/i.test(b.fontString);
-    inl.push({ t: 'text', text, fmt: italic ? { italic: true } : {} });
+    const hasRuns = b.lines.some((l) => (l.runs?.length ?? 0) > 0);
+    if (composite || hasRuns) {
+      const text = b.lines.map((l) => l.text).join(' ').trim();
+      if (!text || seen.has(text)) continue;
+      seen.add(text);
+      if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
+      inl.push(...designBlockItems(b, italic));
+    } else {
+      const raw = (attrs?.[b.attr!] ?? b.lines.map((l) => l.text).join(' ')).trim();
+      const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
+      if (!text || seen.has(text)) continue;
+      seen.add(text);
+      if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
+      inl.push({ t: 'text', text, fmt: italic ? { italic: true } : {} });
+    }
   }
-  return inl.length > 0 ? { k: 'p', inl, cls: ['pt-heading-meta'], ...(dir ? { dir } : {}) } : undefined;
+  return inl.length > 0 ? { k: 'p', inl, cls: ['pt-heading-meta'], ...(block.direction ? { dir: block.direction } : {}) } : undefined;
 }
 
 /** Innermost enclosing callout style id for a styled paragraph inside a callout,

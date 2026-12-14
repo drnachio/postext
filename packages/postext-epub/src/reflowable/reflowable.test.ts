@@ -1425,3 +1425,45 @@ describe(':::space and :::pagebreak in reflowable EPUB (#2109)', () => {
     expect(css).toContain('.pt-chapter .pt-break-before {\n  page-break-before: always;\n  break-before: page;\n  margin-block-start: 3rem;\n}');
   });
 });
+
+describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () => {
+  it('emits composite attr templates and preserves superscript inline marks', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const at = (to: 'container' | `#${string}`, edge: 'top-left' | 'below') => ({ anchor: { to, edge } });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(10), lineHeight: pt(14) },
+      headings: {
+        levels: [{
+          level: 1,
+          numberingTemplate: '{1:I}',
+          breakBefore: { enabled: false },
+          advancedDesign: {
+            enabled: true,
+            slot: {
+              elements: [
+                { kind: 'text', id: 'number', content: 'Lettre {number}', fontSize: pt(9), placement: at('container', 'top-left') },
+                { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(15), italic: true, placement: at('#number', 'below') },
+                { kind: 'text', id: 'dateline', content: '{attr.place}, le {attr.date}.', fontSize: pt(10), italic: true, inlineMarks: true, placement: at('#title', 'below') },
+              ],
+            },
+          },
+        }],
+      },
+    };
+    const md = [
+      '# Frédéric à Voltaire {place="À Charlottembourg" date="6 juin 1740"}',
+      '',
+      'Mon cher ami,',
+      '',
+      '# Voltaire à Frédéric {place="À Paris" date="1^er^ avril 1778"}',
+      '',
+      'Sire,',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta"><em>À Charlottembourg, le 6 juin 1740.</em></p>');
+    expect(ch1).toContain('<p class="pt-heading-meta"><em>À Paris, le 1</em><em><sup>er</sup></em><em> avril 1778.</em></p>');
+  });
+});

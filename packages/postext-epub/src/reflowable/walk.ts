@@ -866,7 +866,7 @@ class DocWalker {
     const design = block.designOverlay ?? pageOpener;
     if (design && (block.sourceTitle !== undefined || block.lines.length > 0)) {
       if (design === pageOpener) this.consumedOpeners.add(block.pageIndex);
-      const meta = headingDesignMeta(design, block.attrs, label, block.direction);
+      const meta = headingDesignMeta(design, block, this.config, label);
       if (meta) state.nodes.push(meta);
     }
     file.title ??= label;
