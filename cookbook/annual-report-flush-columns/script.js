@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 037 · Annual report with flush columns ═══════════════════════
 // https://postext.dev/en/cookbook/annual-report-flush-columns
 // Code: MIT · Text: original (CC BY 4.0) · Art: drawn in code · Typefaces: SIL OFL 1.1
-// Fonts: Brygada 1918, Epilogue, Spline Sans Mono, Mrs Saint Delafield · Needs postext ≥ 1.28.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, mergeCells, inlineSvgFonts,
-} from 'https://esm.sh/postext';
+// Fonts: Brygada 1918, Epilogue, Spline Sans Mono, Mrs Saint Delafield · Needs postext ≥ 1.136.0
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, mergeCells,
+  inlineSvgFonts } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'annual-report-flush-columns';
@@ -12,26 +11,18 @@ const RECIPE = 'annual-report-flush-columns';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: 'band' is the first section's colour; each later :::part brings its own
 const palette = {
-  ink: '#14202b', // text: a blue-black
-  band: '#0b5d7a', // sea, overridden by palette="band=#…" on the :::part fences
+  ink: '#14202b', band: '#0b5d7a', // blue-black text; sea band, overridden per :::part
   wind: '#3aa6a0', sun: '#f2b134', coral: '#e2674b', // the data colours of the charts
-  tint: '#eef3f5', // subtotal rows
-  rule: '#c9d3d9', // hairlines
-  muted: '#566370', // captions' notes and the running feet
-  mist: '#9fb1bd', // small print on the ink cover
-  paper: '#ffffff',
+  tint: '#eef3f5', rule: '#c9d3d9', muted: '#566370', mist: '#9fb1bd', paper: '#ffffff',
 };
 // Every colour is linked to its palette entry, so a :::part recolours it by paletteId.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = Object.entries(palette)
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 // #endregion
-const TRIM = { width: 210, height: 280 };
-const LEAD = 13.4; // body leading in pt: one line of the baseline grid
-const LINES = 50; // grid lines in a full column
+const [TRIM, LEAD, LINES, GUTTER] = [{ width: 210, height: 280 }, 13.4, 50, 7]; // pt lead, mm
 const MARGIN = { top: 22, inner: 18, outer: 16 }; // mm, mirrored
 MARGIN.bottom = TRIM.height - MARGIN.top - (LINES * LEAD * 25.4) / 72; // 21.6 mm: 50 lines exactly
-const GUTTER = 7; // mm between the columns, and between the columns inside the boxes
 const mono = { fontFamily: 'Spline Sans Mono', fontWeight: 500, textTransform: 'uppercase' };
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 const text = (id, content, look, placement) => ({ kind: 'text', id, content, placement,
@@ -99,14 +90,14 @@ const boxText = { textAlign: 'left', firstLineIndent: pt(0) };
 const boxTitle = { ...mono, fontSize: pt(7.5), letterSpacing: pt(1.3), gap: mm(3) };
 // #region figures: a page-wide box of three key figures, one to a column
 // In the Markdown: :::callout{type="figures" span="page"} around :::columns{count=3 breaks="3,5"},
-// each number a :::paragraphs{style="figure"} of **8.47 GWh**, then its line of text.
+// each number a :::paragraphs{style="figure"} of 8.47 GWh, then its line of text.
 const figures = { id: 'figures', background: col('ink'), columnGap: mm(GUTTER),
   padding: { top: mm(5), right: mm(5), bottom: mm(5), left: mm(5) },
   marginTop: pt(LEAD), marginBottom: pt(LEAD), titleStyle: { ...boxTitle, color: col('sun') },
   body: { fontFamily: 'Epilogue', fontSize: pt(9), lineHeight: pt(12), color: col('paper'),
     ...boxText } };
-const bigNumber = { id: 'figure', fontFamily: 'Epilogue', fontSize: pt(26), lineHeight: pt(31),
-  color: col('paper'), boldColor: col('sun'), ...boxText };
+const bigNumber = { id: 'figure', fontFamily: 'Epilogue', fontWeight: 700, fontSize: pt(26),
+  lineHeight: pt(31), color: col('sun'), ...boxText };
 // #endregion
 
 // #region aside: a box that floats to the head of the next page while the text flows on
@@ -126,7 +117,7 @@ const aside = { id: 'aside', backgroundEnabled: false, columnGap: mm(GUTTER),
 const foot = (id, content, parity, x, look = {}) => text(id, content, { ...mono, fontSize: pt(7),
   letterSpacing: pt(1.1), color: col('muted'), parity, align: x < 0 ? 'right' : 'left', ...look },
 at('page', x < 0 ? 'bottom-right' : 'bottom-left', x, -11));
-const folio = { fontWeight: 700, color: col('ink') };
+const [folio, NONE] = [{ fontWeight: 700, color: col('ink') }, { elements: [] }];
 const footer = { elements: [
   foot('verso-folio', '{pageNumber}', 'even', MARGIN.outer, folio),
   foot('verso-title', '{title}  ·  {subtitle}', 'even', MARGIN.outer + 8),
@@ -134,27 +125,48 @@ const footer = { elements: [
   foot('recto-part', '{partTitle}', 'odd', -(MARGIN.outer + 8), { color: col('band') }),
 ] };
 
-const config = () => ({
+const signature = { id: 'signature', fontFamily: 'Mrs Saint Delafield', fontSize: pt(30),
+  lineHeight: pt(LEAD * 2), marginTop: pt(LEAD * 2), color: col('band'), ...boxText };
+const signoff = { id: 'signoff', fontFamily: 'Epilogue', fontSize: pt(8.5), ...boxText };
+const type = (id, name, extra) => ({ id, name, captionPrefix: name, numberingTemplate: '{n}',
+  resetOn: 'never', counterFormat: 'decimal', ...extra });
+const resourceTypes = [type('chart', 'Chart'), type('table', 'Table', { captionStyle:
+  { position: 'above' } }), type('mark', 'Mark', { captionPrefix: '', numberingTemplate: '' })];
+
+// Screen edition (htmlViewer.overrides): single-column flow, compact cover, no running feet.
+const sAt = (x, y, w, h) => ({ ...at('container', 'top-left', x, y),
+  size: { ...(w ? { width: w } : {}), ...(h ? { height: h } : {}) } });
+const sSlot = (src, map, h) => ({ enabled: true, minHeight: mm(h),
+  slot: { elements: src.slot.elements.map((e) => ({ ...e, ...map[e.id] })) } });
+const screen = { page: { margins: { top: mm(14), bottom: mm(14) } }, header: NONE, footer: NONE,
+  layout: { layoutType: 'single', fitFiguresToPage: true, hugClosingFloats: false },
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: true, parity: 'any' },
+    advancedDesign: sSlot(opener, { title: { fontSize: pt(22) }, standfirst: { placement:
+      { ...at('#title', 'below', 0, 3), size: { width: 'fill' } } } }, 44) }] },
+  headingStyles: [{ id: 'cover', footer: NONE, advancedDesign: sSlot(cover, {
+    field: { placement: sAt(0, 0, 'fill', mm(168)) }, ribbons: { placement: sAt(0, 68, 'fill') },
+    name: { fontSize: pt(15), placement: at('container', 'top-left', 8, 9) },
+    year: { fontSize: pt(96), letterSpacing: pt(-1.5), placement: at('#name', 'below', -1, 2) },
+    strap: { fontSize: pt(15), placement: at('#year', 'below', 1, 2) },
+    period: { fontSize: pt(7), letterSpacing: pt(1.1) }, note: { placement: sAt(8, 154, mm(121)) },
+  }, 168) }], calloutStyles: [{ ...figures, columnGap: mm(4.5) }, aside],
+  paragraphStyles: [{ ...bigNumber, fontSize: pt(20), lineHeight: pt(25) }, signature, signoff] };
+
+const config = {
   locale: 'en-us', colorPalette, resourceTypes, // the report is written in English
-  page: { width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
-    margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner),
-      right: mm(MARGIN.outer), mirror: true } },
-  layout: { gutterWidth: mm(GUTTER), inlineResourceGap: 'above' }, // no air under the signature
+  page: { width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150, margins: { top: mm(MARGIN.top),
+    bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner), right: mm(MARGIN.outer), mirror: true } },
+  layout: { gutterWidth: mm(GUTTER) }, parts: { page: false }, // :::part colours the section only
   // Bold, italic and references default to the engine's blue, so all three are restated in ink.
   bodyText: { ...flowText, color: col('ink'), boldColor: col('ink'), italicColor: col('ink'),
     referenceColor: col('ink'), referenceBold: false },
   headings: { fontFamily: 'Epilogue', color: col('band'), balancing, levels: [
     // 'any': a section opens on the next page, recto or verso, with no blank before it.
     { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' },
-      advancedDesign: opener },
-    { level: 2, fontSize: pt(11.5), fontWeight: 700, ...onGrid },
-  ] },
-  headingStyles: [{ id: 'cover', advancedDesign: cover, footer: { elements: [] } }], // no folio
-  parts: { page: false }, // a :::part sets the section's title and colour, with no page
+      advancedDesign: opener }, { level: 2, fontSize: pt(11.5), fontWeight: 700, ...onGrid }] },
+  headingStyles: [{ id: 'cover', advancedDesign: cover, footer: NONE }], // no folio on the cover
   unorderedLists: { bulletChar: '–', color: col('band'), marginTop: pt(0), marginBottom: pt(0) },
-  calloutStyles: [figures, aside],
-  paragraphStyles: [bigNumber, { id: 'signoff', fontFamily: 'Epilogue', fontSize: pt(8.5),
-    ...boxText }],
+  calloutStyles: [figures, aside], paragraphStyles: [bigNumber, signature, signoff],
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('ink'), headerColor: col('paper'), headerFontFamily: 'Spline Sans Mono',
     headerFontSize: pt(7.5), bodyFontFamily: 'Spline Sans Mono', bodyFontSize: pt(7.8),
@@ -162,8 +174,7 @@ const config = () => ({
   tableStyles: [{ id: 'statement', cellPadding: mm(0.9) }], // 17 rows, set closer
   captionStyle: { fontFamily: 'Epilogue', fontSize: pt(8), color: col('ink'), gap: mm(2.5),
     labelColor: col('band'), note: { fontSize: pt(7), color: col('muted') } },
-  header: { elements: [] }, footer,
-});
+  header: NONE, footer, htmlViewer: { overrides: screen } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // #region data: one object for the cover, both charts and the income statement
@@ -183,10 +194,9 @@ const DATA = {
     ['Operating costs'], ['Operation and maintenance', -231, -198],
     ['Rent, rates and insurance', -158, -151], ['Staff and administration', -121, -112],
     ['Depreciation', -286, -286], ['=Operating surplus'],
-    ['Interest on the Harrow Down loan', -54, -66], ['Interest on members’ shares at 3.5%', -113,
-      -107], ['Grants to the Tidewell Fund', -84, -70], ['Corporation tax', -5, -7],
-    ['=Surplus for the year']],
-};
+    ['Interest on the Harrow Down loan', -54, -66],
+    ['Interest on members’ shares at 3.5%', -113, -107], ['Grants to the Tidewell Fund', -84, -70],
+    ['Corporation tax', -5, -7], ['=Surplus for the year']] };
 const fill = { background: col('tint') }; // totals sit on a tint between two hairlines
 const right = (content, extra) => ({ content, align: 'right', ...extra });
 const figure = (n, digits = 0) => n.toLocaleString('en-GB', { minimumFractionDigits: digits });
@@ -219,11 +229,6 @@ function statement(rows) {
 }
 // #endregion
 
-// Charts and tables numbered through the report, tables captioned above; marks go unnumbered.
-const type = (id, name, extra) => ({ id, name, captionPrefix: name,
-  numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal', ...extra });
-const resourceTypes = [type('chart', 'Chart'), type('table', 'Table', { captionStyle:
-  { position: 'above' } }), type('mark', 'Mark', { captionPrefix: '', numberingTemplate: '' })];
 const svg = (id, typeId, fileId, [width, height], extra) => ({ id, typeId, kind: 'svg',
   createdAt: 0, updatedAt: 0, svg: { fileId, width, height }, ...extra });
 const table = (id, model, { styleId, ...extra }) => ({ id, typeId: 'table', kind: 'table',
@@ -240,23 +245,19 @@ const resources = [
   svg('hours', 'chart', 'hours.svg', [845, 470], { placement: { position: 'top' },
     caption: 'How the two turbines spent the 17,520 hours of their year.',
     altText: DATA.hours.map(([label, share]) => `${label} ${share.toFixed(1)}%`).join(', ') }),
-  svg('signature', 'mark', 'signature.svg', [420, 150], { placement: { position: 'here',
-    width: 0.42 }, altText: 'The chair’s signature.' }),
   table('sites', siteTable(DATA.sites), { placement: { position: 'top' }, // the house style
     caption: 'Output by site, in megawatt-hours.' }),
   table('accounts', statement(DATA.accounts), { placement: { position: 'bottom', span: 'page' },
     caption: 'Income statement for the year to 31 December.', styleId: 'statement',
-    note: 'Audited. Figures in brackets are costs; the full accounts are available on request.' }),
-];
+    note: 'Audited. Figures in brackets are costs; the full accounts are available on request.' })];
 
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
 // #region art: the cover's ribbons and the charts, drawn from DATA with the page's palette
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const n2 = (v) => +v.toFixed(2);
-// The faces of the drawings' labels, named on the root element: loadSvg embeds them.
+// The face of the drawings' labels, named on the root element: loadSvg embeds it.
 const LABELS = 'font-family="Spline Sans Mono" font-weight="500"';
-const HAND = 'font-family="Mrs Saint Delafield"';
 // A smooth path through points (Catmull–Rom turned into cubic Béziers).
 function smooth(pts) {
   let d = `M${n2(pts[0][0])} ${n2(pts[0][1])}`;
@@ -350,30 +351,19 @@ function hoursArt(face) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W * 10}" height="${H * 10}" `
     + `viewBox="0 0 ${W} ${H}" ${face}>${ring}${middle}${key}</svg>`;
 }
-// The chair's signature: her name in a script face, and the stroke she draws under it.
-function signatureArt(face) {
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="150" viewBox="0 0 42 15" '
-    + `${face}>`
-    + `<text x="1" y="10" font-size="10" fill="${palette.band}">Maren Coles</text>`
-    + '<path d="M3 13.2C14 12.1 27 12.6 40 11.3" fill="none" '
-    + `stroke="${palette.band}" stroke-width="0.35" stroke-linecap="round"/></svg>`;
-}
 async function drawArt() {
   await Promise.all([loadSvg('ribbons.svg', ribbonsArt(LABELS)), loadSvg('monthly.svg',
-    monthlyArt(LABELS)), loadSvg('hours.svg', hoursArt(LABELS)), loadSvg('signature.svg',
-    signatureArt(HAND))]);
+    monthlyArt(LABELS)), loadSvg('hours.svg', hoursArt(LABELS))]);
 }
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // text, display and label faces, loaded before the build
-  'Brygada 1918': ['400', '400i', '700'], // 700: the list dashes
-  Epilogue: ['400', '700', '800'], // 700: the crossheads; 800: the display
-  'Spline Sans Mono': ['400', '400i', '500', '700'], 'Mrs Saint Delafield': ['400'] }; // signature
+const FONTS = { 'Brygada 1918': ['400', '400i', '700'], Epilogue: ['400', '700', '800'],
+  'Spline Sans Mono': ['400', '400i', '500', '700'], 'Mrs Saint Delafield': ['400'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await drawArt();
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Annual report with flush columns',
   es: 'Memoria anual con columnas a ras' }) });
 
