@@ -1586,4 +1586,56 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(stormHeadings).toHaveLength(1);
     expect(ch1).not.toContain('deco');
   });
+
+  it('hangs bodyText.hangingIndent, aligns non-final fixed end tab stops, and drops split-title heading meta (#2119)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, firstLineIndent: mm(5), hangingIndent: true },
+      headings: { textAlign: 'center', levels: [{ level: 1, breakBefore: { enabled: false } }] },
+      headingStyles: [{
+        id: 'playbill',
+        span: 'page',
+        advancedDesign: {
+          enabled: true,
+          slot: {
+            elements: [
+              { kind: 'text', id: 'a', content: '{attr.small}', fontSize: pt(14), italic: true, placement: { anchor: { to: 'page', edge: 'top' }, offset: { y: mm(20) } } },
+              { kind: 'text', id: 'b', content: '{attr.big}', fontSize: pt(30), placement: { anchor: { to: 'page', edge: 'top' }, offset: { y: mm(30) } } },
+              { kind: 'text', id: 't', content: '{attr.theatre}', fontSize: pt(9), placement: { anchor: { to: 'page', edge: 'top' }, offset: { y: mm(60) } } },
+            ],
+          },
+        },
+      }],
+      paragraphStyles: [
+        { id: 'dir', textAlign: 'center', firstLineIndent: pt(0) },
+        { id: 'scene', textAlign: 'left', firstLineIndent: pt(0), tabStops: [{ position: mm(15), align: 'end' }, { position: mm(17) }] },
+      ],
+    };
+    const md = [
+      '# The Tempest {style="playbill" small="The" big="Tempest" theatre="Globe Theatre"}',
+      '',
+      ':::paragraphs{style="scene"}',
+      ':tab Act I :tab A ship at sea.',
+      ':::',
+      '',
+      ':::paragraphs{style="dir"}',
+      '*[A tempestuous noise of thunder.]*',
+      ':::',
+      '',
+      '**MASTER.** Boatswain!',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/^p \{\n {2}margin: 0;\n {2}padding-inline-start: [\d.]+em;\n {2}text-indent: -[\d.]+em;\n\}/m);
+    expect(css).toMatch(/p\.ps-dir \{\n {2}padding-inline-start: 0;\n\}/);
+    expect(css).toMatch(/p\.pt-heading-meta \{[^}]*padding-inline-start: 0;[^}]*text-align: center;/);
+    expect(css).toContain('.pt-tab-end {');
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta">Globe Theatre</p>');
+    expect(ch1).not.toContain('Tempest · Globe');
+    expect(ch1).toMatch(/<span class="pt-tab-row pt-tab-cols"><span class="pt-tab-part pt-tab-end" style="min-width:[\d.]+em">Act I<\/span><span class="pt-tab-gap" aria-hidden="true"><\/span><span class="pt-tab-part pt-tab-rest">A ship at sea\.<\/span><\/span>/);
+  });
 });

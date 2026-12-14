@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 070 · Play script: cast list, speakers and stage directions ═══
 // https://postext.dev/en/cookbook/stage-play
 // Code: MIT · Text: Oscar Wilde, 1895 (PD, Gutenberg #844), Spanish: the Cookbook · Art: in code
-// Fonts: Libre Baskerville, Abril Fatface, Playfair Display SC (OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Libre Baskerville, Abril Fatface, Playfair Display SC (OFL 1.1) · Needs postext ≥ 1.136.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -106,7 +106,7 @@ const playbill = {
   id: 'playbill', span: 'page', // kept in the column, its foot would cut the ground
   header: { elements: [] }, footer: { elements: [] }, // no heads on p. 2, no folio on p. 1
   advancedDesign: { enabled: true, slot: { elements: [
-    { kind: 'image', id: 'ground', resourceId: 'playbill',
+    { kind: 'image', id: 'ground', resourceId: 'playbill', decorative: true,
       placement: { anchor: { to: 'bleed', edge: 'top-left' }, size: { width: 'fill' } } },
     line('kicker', '{subtitle}', LABEL, 8.5, 36, 'gilt', tracked(1.7)),
     line('small', '{attr.small}', TEXT, 17, 51, 'paper', { italic: true }),
@@ -140,10 +140,30 @@ const footer = { elements: [{ ...head('drop-folio', '{pageNumber}', 'all', 'top'
   placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(8) } } }] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, compact playbill banner, no heads.
+const sAt = (y, w) => ({ anchor: { to: 'container', edge: 'top' }, offset: { y: mm(y) },
+  ...(w ? { size: { width: w } } : {}) });
+const sRule = (id, y, tPt, w = 'fill') => ({ kind: 'rule', id, direction: 'horizontal',
+  thickness: pt(tPt), color: col('gold'), placement: sAt(y, w) });
+const [S_PT, S_Y] = [[8, 13, 28, 13, 40, 11, 7.5, 8], [9, 19, 26, 39, 46, 69, 80, 85.5]];
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14) } },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [{ ...playbill, span: 'column', marginBottom: mm(8),
+    advancedDesign: { enabled: true, minHeight: mm(96), slot: { elements: [
+      { kind: 'box', id: 's-bg', style: { backgroundColor: col('plum'), borderColor: col('gold'),
+        borderWidth: pt(1.5) }, placement: { anchor: { to: 'container', edge: 'top-left' },
+        size: { width: 'fill', height: mm(96) } } },
+      sRule('s-top', 2.5, 0.5), sRule('s-bot', 93.5, 0.5), sRule('s-div', 63, 0.6, mm(28)),
+      ...playbill.advancedDesign.slot.elements.slice(1).map((el, i) => ({
+        ...el, fontSize: pt(S_PT[i]), placement: sAt(S_Y[i]) })),
+    ] } } }],
+  header: { elements: [] }, footer: { elements: [] },
+};
+
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // each edition's hyphenation patterns
-  colorPalette,
-  resourceTypes,
+  colorPalette, resourceTypes,
   page: {
     sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height),
     backgroundColor: col('paper'),
@@ -151,14 +171,11 @@ const config = () => ({
       left: mm(INNER), right: mm(OUTER), mirror: true },
   },
   layout: { layoutType: 'single' },
-  bodyText: dialogue,
-  headings,
-  headingStyles: [playbill],
+  bodyText: dialogue, headings, headingStyles: [playbill],
   paragraphStyles: [direction, person, billHead, scene, { id: 'colophon', fontSize: pt(7.5),
-    color: col('muted'), textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-  header,
-  footer,
-});
+    color: col('muted'), textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(2 * LEAD) }],
+  header, footer, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -286,9 +303,16 @@ await loadSvg('fleuron.svg', fleuron(30, 11, [mix('plum', 'ink', 0.4), mix('plum
 const svg = (id, w, h, altText) => ({ id, typeId: 'ornament', kind: 'svg', altText,
   svg: { fileId: `${id}.svg`, width: w * 10, height: h * 10 }, createdAt: 0, updatedAt: 0 });
 const art = [
-  svg('playbill', TRIM.width, TRIM.height, 'A plum title page in a double gold frame whose '
-    + 'rules cross at the corners, with a gold carnation between two scrolls.'),
-  svg('fleuron', 30, 11, 'Ornament: a plum carnation between two gold scrolls.'),
+  svg('playbill', TRIM.width, TRIM.height, t({
+    en: 'A plum title page in a double gold frame whose rules cross at the corners, '
+      + 'with a gold carnation between two scrolls.',
+    es: 'Portada color ciruela en un doble marco dorado cuyos filetes se cruzan en las esquinas, '
+      + 'con un clavel dorado entre dos volutas.',
+  })),
+  svg('fleuron', 30, 11, t({
+    en: 'Ornament: a plum carnation between two gold scrolls.',
+    es: 'Adorno: un clavel ciruela entre dos volutas doradas.',
+  })),
 ];
 // #endregion
 const resources = art;
@@ -298,7 +322,7 @@ const FONTS = { 'Libre Baskerville': ['400', '400i', '700'], 'Abril Fatface': ['
   'Playfair Display SC': ['400'] }; // all loaded before the first build
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: doc.metadata.title }); // the frontmatter's title
 
 // @kit core fonts viewer images

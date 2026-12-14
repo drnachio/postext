@@ -55,8 +55,10 @@ export function createVerseRules(deps: VerseRulesDeps) {
   // to the row's end, a start stop's part keeps its printed width.
   if (options.tabs) {
     out.push(rule('.pt-tab-row', ['display: flex', 'align-items: baseline', 'align-items: last baseline', 'text-indent: 0']));
+    out.push(rule('.pt-tab-row.pt-tab-cols', ['align-items: baseline']));
     out.push(rule('.pt-tab-part', ['flex: 0 1 auto']));
     out.push(rule('.pt-tab-fill + .pt-tab-part', ['flex-shrink: 0']));
+    out.push(rule('.pt-tab-end', ['flex-shrink: 0', 'text-align: end']));
     out.push(rule('.pt-tab-rest', ['flex: 1 1 0']));
     out.push(rule('.pt-tab-fill', ['flex: 1 1 auto', 'min-width: 1em', 'margin: 0 0.5em']));
     out.push(rule('.pt-tab-gap', ['flex: 0 0 0.5em']));
@@ -128,7 +130,8 @@ export function createVerseRules(deps: VerseRulesDeps) {
   // lines; a reading system without `initial-letter` floats the letter,
   // about as tall, on the start side.
   if (options.dropCaps && options.dropCaps.length > 0) {
-    out.push(rule('.pt-has-dropcap', ['text-indent: 0']));
+    const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
+    out.push(rule('.pt-has-dropcap', ['text-indent: 0', bodyHang && 'padding-inline-start: 0']));
     out.push(rule('.pt-dropcap', ['float: left', 'line-height: 0.85', 'margin: 0.05em 0.08em 0 0', 'text-indent: 0']));
     out.push(rule('[dir="rtl"] .pt-dropcap, p[dir="rtl"] .pt-dropcap', ['float: right', 'margin: 0.05em 0 0 0.08em']));
     for (const shape of options.dropCaps) {

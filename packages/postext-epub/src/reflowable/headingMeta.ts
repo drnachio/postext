@@ -82,8 +82,9 @@ export function headingDesignMeta(
 ): ParagraphNode | undefined {
   const attrs = block.attrs;
   const slotElements = headingSlotElements(block, config);
+  const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
   const seen = new Set<string>([label.trim()]);
-  const inl: InlineItem[] = [];
+  const entries: { text: string; items: InlineItem[] }[] = [];
   for (const b of design.blocks) {
     if (b.kind !== 'text' || b.artifact) continue;
     const composite = !b.attr && isCompositeAttrElement(
@@ -97,23 +98,33 @@ export function headingDesignMeta(
       const text = b.lines.map((l) => l.text).join(' ').trim();
       if (!text || seen.has(text)) continue;
       seen.add(text);
-      let items = designBlockItems(b, italic);
-      if (inl.length > 0) {
-        items = trimLeadingSep(items);
-        if (items.length === 0) continue;
-        inl.push({ t: 'text', text: ' · ', fmt: {} });
-      }
-      inl.push(...items);
+      const items = designBlockItems(b, italic);
+      if (items.length > 0) entries.push({ text, items });
     } else {
       const raw = (attrs?.[b.attr!] ?? b.lines.map((l) => l.text).join(' ')).trim();
       const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
       if (!text || seen.has(text)) continue;
       seen.add(text);
-      const cleaned = inl.length > 0 ? text.replace(LEADING_SEP_RE, '') : text;
-      if (!cleaned) continue;
-      if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
-      inl.push({ t: 'text', text: cleaned, fmt: italic ? { italic: true } : {} });
+      entries.push({ text, items: [{ t: 'text', text, fmt: italic ? { italic: true } : {} }] });
     }
+  }
+  // Drop any contiguous run of `{attr.*}` display lines whose space-joined text
+  // reproduces the heading's own title (e.g. a stacked playbill title, #2119).
+  const target = norm(label);
+  for (let i = 0; i < entries.length; i++) {
+    let joined = '';
+    for (let j = i; j < entries.length; j++) {
+      joined = joined ? `${joined} ${norm(entries[j]!.text)}` : norm(entries[j]!.text);
+      if (joined === target) { entries.splice(i, j - i + 1); i--; break; }
+      if (!target.startsWith(joined)) break;
+    }
+  }
+  const inl: InlineItem[] = [];
+  for (const entry of entries) {
+    const items = inl.length > 0 ? trimLeadingSep(entry.items) : entry.items;
+    if (items.length === 0) continue;
+    if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
+    inl.push(...items);
   }
   return inl.length > 0 ? { k: 'p', inl, cls: ['pt-heading-meta'], ...(block.direction ? { dir: block.direction } : {}) } : undefined;
 }

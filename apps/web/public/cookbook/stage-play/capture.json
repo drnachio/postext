@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "stage-play",
-  "sourceHash": "a2ab62c80d733ede00c4ed2ab2bf92829b88c1e73e5fcb5b7348fc0553d78e16",
+  "sourceHash": "8d4db6102d4396a704ef00267c231e6dcc0fae4145ec66b8d0a1ee8961cca5bb",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:07.894Z",
+  "capturedAt": "2026-12-14T16:03:02.976Z",
   "variants": {
     "en": {
-      "hash8": "1335787f",
-      "vdtHash": "1f7d0f9e999c69e4f4c0d7f9497cba85e32126ae",
+      "hash8": "f355b09d",
+      "vdtHash": "59a7fd479a6cfe309ff96678273ffc5ba8ec3429",
       "timings": {
-        "importMs": 1662,
-        "fontsMs": 6,
+        "importMs": 795,
+        "fontsMs": 3,
         "buildMs": 62,
-        "totalMs": 3263,
+        "totalMs": 1672,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Playfair Display SC"
         ],
         "pages": 5,
-        "ownLines": 160
+        "ownLines": 176
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 75486,
+          "bytes": 75458,
           "alt": "Page 2: The Persons of the Play."
         },
         {
@@ -125,12 +125,12 @@
       },
       "sandbox": {
         "file": "stage-play.postext",
-        "bytes": 25902,
+        "bytes": 26752,
         "folio": "059474f1",
         "chapters": [
           {
             "pages": 5,
-            "hash": "3fa95beeb0ddb954",
+            "hash": "45c28b48a2a7c3ea",
             "lines": "afb7c0cb83b79ad5"
           }
         ]
@@ -211,6 +211,13 @@
           "headings.marginBottom",
           "headings.marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -259,14 +266,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 287,
-        "designElements": 14,
+        "configLeaves": 436,
+        "designElements": 26,
         "directives": [
           ":::paragraphs",
           "::resource",
@@ -318,6 +326,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "tab-stops",
           "vertical-space"
@@ -337,16 +346,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -360,13 +359,13 @@
       }
     },
     "es": {
-      "hash8": "6495f010",
-      "vdtHash": "e942123f2b32dff0b51171ff31b30c7e21a7851f",
+      "hash8": "e8f96e95",
+      "vdtHash": "5bbc2a0320957044bd17d19149015d160aec25c2",
       "timings": {
-        "importMs": 904,
-        "fontsMs": 4,
-        "buildMs": 65,
-        "totalMs": 1888,
+        "importMs": 793,
+        "fontsMs": 3,
+        "buildMs": 61,
+        "totalMs": 1675,
         "builds": 1
       },
       "specimen": {
@@ -388,7 +387,7 @@
           "Playfair Display SC"
         ],
         "pages": 5,
-        "ownLines": 160
+        "ownLines": 176
       },
       "pages": [
         {
@@ -410,7 +409,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 80260,
+          "bytes": 79506,
           "alt": "Página 2: Personajes de la obra."
         },
         {
@@ -475,12 +474,12 @@
       },
       "sandbox": {
         "file": "stage-play.postext",
-        "bytes": 25929,
+        "bytes": 26777,
         "folio": "059474f1",
         "chapters": [
           {
             "pages": 5,
-            "hash": "9252c8bb7b262475",
+            "hash": "b788faa79b2ed4f3",
             "lines": "e8db10b2b70e77be"
           }
         ]
@@ -561,6 +560,13 @@
           "headings.marginBottom",
           "headings.marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -609,14 +615,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 287,
-        "designElements": 14,
+        "configLeaves": 436,
+        "designElements": 26,
         "directives": [
           ":::paragraphs",
           "::resource",
@@ -668,6 +675,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "tab-stops",
           "vertical-space"
@@ -686,16 +694,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

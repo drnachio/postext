@@ -57,7 +57,8 @@ export function createFigureRules(deps: FigureRulesDeps) {
   out.push(rule('.pt-comic', ['margin: 1em 0']));
   out.push(rule('.pt-comic-panel', ['margin: 1em 0 0.5em']));
   out.push(rule('.pt-comic-panel svg', ['display: block', 'max-width: 100%', 'height: auto', 'margin: 0 auto']));
-  out.push(rule('.pt-comic p', ['text-indent: 0', 'margin: 0.25em 0']));
+  const bodyHang = config.bodyText.hangingIndent && px(config.bodyText.firstLineIndent) > 0;
+  out.push(rule('.pt-comic p', ['text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin: 0.25em 0']));
   out.push(rule('a.pt-video-link', ['display: block']));
   const bodyHyphens = config.bodyText.hyphenation.enabled;
   /** What a caption style decides, by element (#1550: the document's on

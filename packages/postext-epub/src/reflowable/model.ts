@@ -95,6 +95,8 @@ export interface TabItem {
   fill: boolean;
   leader?: 'text' | 'rule';
   minEm?: number;
+  align?: 'start' | 'center' | 'end' | 'decimal';
+  atEm?: number;
 }
 
 export interface ParagraphNode {

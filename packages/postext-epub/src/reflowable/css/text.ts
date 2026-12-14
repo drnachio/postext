@@ -51,14 +51,18 @@ export function createTextRules(deps: TextRulesDeps) {
     ...japaneseDecls(config.cjk),
   ]));
   const indent = px(body.firstLineIndent);
+  const bodyHang = body.hangingIndent && indent > 0 ? indent : 0;
   const ratio = round(dimensionToPx(body.lineHeight, dpi, bodyPx) / bodyPx);
   const spacing = spacingEm(body.paragraphSpacing, body.lineHeight);
   out.push(rule('p', [
     'margin: 0',
-    spacing === 0 && indent > 0 && `text-indent: ${round(indent / bodyPx)}em`,
+    bodyHang > 0 && `padding-inline-start: ${round(bodyHang / bodyPx)}em`,
+    bodyHang > 0
+      ? `text-indent: -${round(bodyHang / bodyPx)}em`
+      : spacing === 0 && indent > 0 && `text-indent: ${round(indent / bodyPx)}em`,
     spacing > 0 && `margin-block-end: ${spacing}em`,
   ]));
-  if (spacing === 0 && indent > 0) {
+  if (bodyHang === 0 && spacing === 0 && indent > 0) {
     // The first paragraph after a heading, a list, a figure… is not
     // indented (unless the book indents after headings).
     const after = ['ul', 'ol', 'blockquote', 'figure', 'div', 'aside', 'nav', 'section > p:first-child'];
@@ -159,6 +163,8 @@ export function createTextRules(deps: TextRulesDeps) {
     'font-size: 0.9em',
     'margin: 0.15em 0 0.6em',
     'text-indent: 0',
+    bodyHang > 0 && 'padding-inline-start: 0',
+    headings.textAlign !== 'left' && `text-align: ${ALIGN[headings.textAlign] ?? 'start'}`,
     'page-break-after: avoid',
     'break-after: avoid',
   ]));

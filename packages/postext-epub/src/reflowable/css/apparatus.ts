@@ -35,7 +35,8 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
     fn.textAlign && `text-align: ${ALIGN[fn.textAlign] ?? 'start'}`,
     `margin-block-end: ${round(px(fn.spaceBetween, fnPx) / fnPx)}em`,
   ]));
-  out.push(rule('aside.pt-footnote p', ['text-indent: 0']));
+  const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
+  out.push(rule('aside.pt-footnote p', ['text-indent: 0', bodyHang && 'padding-inline-start: 0']));
   out.push(rule('a.pt-noteref', ['text-decoration: none', color(body.referenceColor)]));
   out.push(rule('a[role="doc-backlink"]', ['text-decoration: none']));
   out.push(rule('nav.pt-toc ol', ['list-style: none', 'padding-inline-start: 0']));
@@ -51,7 +52,7 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('dl.pt-gls dt, dl.pt-gls dd', ['display: inline', 'margin: 0']));
   out.push(rule('dfn', ['font-style: inherit']));
   out.push(rule('abbr[title]', ['text-decoration: none']));
-  out.push(rule('p.pt-index-group', ['font-weight: bold', 'text-indent: 0', 'margin-block-start: 1em', 'page-break-after: avoid', 'break-after: avoid']));
+  out.push(rule('p.pt-index-group', ['font-weight: bold', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin-block-start: 1em', 'page-break-after: avoid', 'break-after: avoid']));
   // Index entries hang their turnover lines, and a sub-entry sits one
   // indent in per level, both in the index's own em.
   const ix = config.index;
@@ -70,10 +71,10 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   }
 
   // --- maths, chips, swatches, Chinese marks ------------------------------
-  out.push(rule('.pt-math-display', ['text-align: center', 'margin: 0.5em 0', 'text-indent: 0', 'overflow-x: auto']));
+  out.push(rule('.pt-math-display', ['text-align: center', 'margin: 0.5em 0', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'overflow-x: auto']));
   // Music scores (#1172): systems as wide as the column, a little air
   // between two.
-  out.push(rule('.pt-score', ['margin: 0.75em 0', 'text-indent: 0']));
+  out.push(rule('.pt-score', ['margin: 0.75em 0', 'text-indent: 0', bodyHang && 'padding-inline-start: 0']));
   out.push(rule('.pt-score-system', ['display: block', 'width: 100%', 'height: auto', 'margin: 0 0 0.4em']));
   out.push(rule('.pt-math svg', ['display: inline']));
   // A formula's MathML beside its drawing (#1959): read, not seen.

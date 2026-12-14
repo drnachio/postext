@@ -387,9 +387,11 @@ export function lineItems(line: VDTLine, ctx: InlineContext, segments = line.seg
     // after it; the leader and the gap after it are print only.
     if (seg.tab) {
       const leader = segs[i + 1]?.leader;
+      const more = segs.some((s, j) => j > i && s.tab !== undefined);
+      const fill = leader !== undefined || (seg.tab.align !== 'start' && !more);
       let width = 0;
       for (let k = partFrom; k <= i; k++) if (!segs[k]!.leader) width += segs[k]!.width;
-      out.push({ t: 'tab', fill: seg.tab.align !== 'start' || leader !== undefined, ...(leader ? { leader } : {}), ...(ctx.basePx > 0 ? { minEm: width / ctx.basePx } : {}) });
+      out.push({ t: 'tab', fill, ...(leader ? { leader } : {}), ...(ctx.basePx > 0 ? { minEm: width / ctx.basePx, ...(!fill && seg.tab.align !== 'start' ? { align: seg.tab.align, atEm: seg.tab.at / ctx.basePx } : {}) } : {}) });
       partFrom = i + 1;
       continue;
     }

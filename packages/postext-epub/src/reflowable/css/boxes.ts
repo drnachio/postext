@@ -36,7 +36,8 @@ export function createBoxRules(deps: BoxRulesDeps) {
   // --- callouts ------------------------------------------------------------
   out.push(rule('aside.pt-callout', ['margin: 1em 0', 'padding: 0.75em 1em', 'page-break-inside: avoid']));
   out.push(rule('aside.pt-callout > aside.pt-callout:first-child', ['margin-block-start: 0']));
-  out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', 'margin-block-end: 0.4em']));
+  const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
+  out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin-block-end: 0.4em']));
   // A composed page's frames (#862): blocks of its section, in Markdown
   // order; a frame set in a callout style is drawn as its box.
   if (options.composed) {
@@ -116,7 +117,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       : px(s.body.firstLineIndent, bPx);
     const calloutGap = spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx);
     out.push(rule(under('p'), [
-      hang > 0 && `padding-inline-start: ${round(hang / bPx)}em`,
+      hang > 0 ? `padding-inline-start: ${round(hang / bPx)}em` : bodyHang && 'padding-inline-start: 0',
       `text-indent: ${round(first / bPx)}em`,
       calloutGap > 0
         ? `margin-block-end: ${calloutGap}em`
@@ -308,6 +309,8 @@ export function createBoxRules(deps: BoxRulesDeps) {
     if (hang > 0) {
       const first = s.ownFirstLineIndent ? px(s.firstLineIndent, sPx) : 0;
       out.push(rule(`p.${cls}`, [`padding-inline-start: ${round(hang / sPx)}em`, `text-indent: ${round((first - hang) / sPx)}em`]));
+    } else if (bodyHang) {
+      out.push(rule(`p.${cls}`, ['padding-inline-start: 0']));
     }
     // Bold and italic colours/weights declared on a paragraph style (#2101).
     const pBoldCol = s.boldColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
@@ -338,7 +341,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       out.push(rule(`aside.${cCls} p.${cls}`, [
         cPx !== bodyPx && `font-size: ${round(sPx / cPx)}em`,
         lh(s.lineHeight, sPx),
-        hang > 0 ? `padding-inline-start: ${round(hang / sPx)}em` : cHang > 0 && 'padding-inline-start: 0',
+        hang > 0 ? `padding-inline-start: ${round(hang / sPx)}em` : (cHang > 0 || bodyHang) && 'padding-inline-start: 0',
         `text-indent: ${round(pFirst / sPx)}em`,
         `margin-block-end: ${mb > 0 ? `${round(mb / sPx)}em` : '0'}`,
       ]));
