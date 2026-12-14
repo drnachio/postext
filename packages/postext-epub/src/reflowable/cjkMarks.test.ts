@@ -91,4 +91,30 @@ describe('CJK proper-name, book-title and emphasis marks in reflowable EPUB (#21
     expect(css).toMatch(/ol > li > \.pt-lbl:first-child \{[^}]*font-family: "Noto Sans TC", sans-serif;/);
     expect(css).toMatch(/figure img \{[^}]*max-height: calc\(100vh - 2em\);[^}]*max-width: calc\(100vw - 2em\);/);
   });
+
+  it('honours heading level and headingStyle firstLineIndent in body ems (#2132)', async () => {
+    const { css } = await buildSample(
+      '# 通知\n\n## 培训时间\n\n### 排版规范\n\n# 附件 {style="annex"}\n\n正文。\n',
+      {
+        locale: 'zh-Hans',
+        layout: { writingMode: 'horizontal-tb' },
+        bodyText: { fontFamily: 'Noto Serif SC', fontSize: pt(15.75), lineHeight: pt(29) },
+        headings: {
+          levels: [
+            { level: 1, fontSize: pt(22), fontWeight: 900 },
+            { level: 2, fontSize: pt(15.75), lineHeight: pt(29), firstLineIndent: { value: 2, unit: 'em' } },
+            { level: 3, fontSize: pt(31.5), lineHeight: pt(36), firstLineIndent: { value: 2, unit: 'em' } },
+          ],
+        },
+        headingStyles: [
+          { id: 'annex', firstLineIndent: pt(0) },
+          { id: 'indented', firstLineIndent: { value: 2, unit: 'em' } },
+        ],
+      },
+    );
+    expect(css).toMatch(/h2 \{[^}]*text-indent: 2em;/);
+    expect(css).toMatch(/h3 \{[^}]*text-indent: 1em;/);
+    expect(css).toMatch(/\.hs-annex \{[^}]*text-indent: 0;/);
+    expect(css).toMatch(/\.hs-indented \{[^}]*text-indent: 2rem;/);
+  });
 });

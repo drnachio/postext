@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-official-document",
-  "sourceHash": "4b7e72691b94b43c7bb801959dfe6881b9158055cb35dd546442a1b5697fa3a0",
+  "sourceHash": "29ffe1fc79b3a37d301fbb32ceb4e730a97df1945396f20a3a62df3b2acbf027",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.328Z",
+  "capturedAt": "2026-12-14T20:31:03.719Z",
   "variants": {
     "en": {
-      "hash8": "30a06a4e",
-      "vdtHash": "3a42b718a21b41702aac81640e19b67571f2e4b0",
+      "hash8": "f8dbc712",
+      "vdtHash": "b9edf81b2ca1aa84a471b8a3c635297ff95c1020",
       "timings": {
-        "importMs": 1566,
-        "fontsMs": 1787,
-        "buildMs": 78,
-        "totalMs": 4710,
+        "importMs": 817,
+        "fontsMs": 894,
+        "buildMs": 77,
+        "totalMs": 2427,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif SC"
         ],
         "pages": 4,
-        "ownLines": 179
+        "ownLines": 180
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "file": "p01.webp",
           "strip": "p01.s.webp",
           "bytes": 56410,
-          "alt": "Opening page 1: 示例市出版协会关于举办 2026年中文排版实务培训班的 通知."
+          "alt": "Opening page 1: 示例市出版协会关于举办 2026年中文排版实 务培训班的通知."
         },
         {
           "n": 2,
@@ -120,13 +120,13 @@
       },
       "sandbox": {
         "file": "chinese-official-document.postext",
-        "bytes": 22633,
+        "bytes": 24077,
         "folio": "f2e4b92d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "2d01336f0ab6df35",
-            "lines": "d961d53bdeef3869"
+            "hash": "bd005fd19bbb00ab",
+            "lines": "bf314a9f5c9fb0e1"
           }
         ]
       },
@@ -201,6 +201,8 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].id",
           "headingStyles[].marginBottom",
           "headingStyles[].marginTop",
@@ -225,6 +227,17 @@
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.tableStyle",
           "layout",
           "layout.layoutType",
           "locale",
@@ -273,6 +286,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -280,8 +294,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 390,
-        "designElements": 18,
+        "configLeaves": 692,
+        "designElements": 33,
         "directives": [
           ":::paragraphs",
           "::resource"
@@ -338,6 +352,7 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
+          "screen-overrides",
           "table-model",
           "title-line-breaks",
           "unnumbered-headings"
@@ -367,16 +382,6 @@
             "detail": "the hero is 15.1 % colour, pictures or display type (aim for 25 %+)"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -390,13 +395,13 @@
       }
     },
     "es": {
-      "hash8": "78460ce1",
-      "vdtHash": "327d6dde9628c1296c9dd4d48379969f00dda969",
+      "hash8": "f7274741",
+      "vdtHash": "bc8accc517611b50c9f256f2fafa871b540df924",
       "timings": {
-        "importMs": 1035,
-        "fontsMs": 2487,
-        "buildMs": 103,
-        "totalMs": 4919,
+        "importMs": 817,
+        "fontsMs": 902,
+        "buildMs": 79,
+        "totalMs": 2428,
         "builds": 1
       },
       "specimen": {
@@ -418,7 +423,7 @@
           "Noto Serif SC"
         ],
         "pages": 4,
-        "ownLines": 179
+        "ownLines": 180
       },
       "pages": [
         {
@@ -430,7 +435,7 @@
           "file": "p01.webp",
           "strip": "p01.s.webp",
           "bytes": 56582,
-          "alt": "Página de apertura 1: 示例市出版协会关于举办 2026年中文排版实务培训班的 通知."
+          "alt": "Página de apertura 1: 示例市出版协会关于举办 2026年中文排版实 务培训班的通知."
         },
         {
           "n": 2,
@@ -499,13 +504,13 @@
       },
       "sandbox": {
         "file": "chinese-official-document.postext",
-        "bytes": 22642,
+        "bytes": 24087,
         "folio": "f2e4b92d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "b484b82531a7378f",
-            "lines": "a1e32e15f2bbd2bb"
+            "hash": "b055c5abec706721",
+            "lines": "14e59b0909688533"
           }
         ]
       },
@@ -580,6 +585,8 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].id",
           "headingStyles[].marginBottom",
           "headingStyles[].marginTop",
@@ -604,6 +611,17 @@
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.tableStyle",
           "layout",
           "layout.layoutType",
           "locale",
@@ -652,6 +670,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -659,8 +678,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 390,
-        "designElements": 18,
+        "configLeaves": 692,
+        "designElements": 33,
         "directives": [
           ":::paragraphs",
           "::resource"
@@ -717,6 +736,7 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
+          "screen-overrides",
           "table-model",
           "title-line-breaks",
           "unnumbered-headings"
@@ -744,16 +764,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 15.1 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -20,7 +20,7 @@
       "mirrored-margins",
       "opener-design",
       "design-elements",
-      "design-anchoring",
+      "screen-overrides",
       "running-heads",
       "heading-styles",
       "heading-attributes",
@@ -45,7 +45,7 @@
     "running-heads-by-parity",
     "certificate-single-page"
   ],
-  "engine": { "postext": "1.25.0", "postextPdf": "1.25.0" },
+  "engine": { "postext": "1.137.1", "postextPdf": "1.137.1" },
   "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -85,5 +85,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-29",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }
