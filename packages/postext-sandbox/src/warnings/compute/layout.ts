@@ -140,7 +140,9 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
     if (w.kind === 'math') {
       // A formula a screen reader will not get whole, or speech in a
       // language the speech engine lacks (#1959) or where it could not
-      // start (#1979).
+      // start (#1979). MathML written in the text (#2105) is read from the
+      // source, with the other content warnings.
+      if (w.problem === 'mathmlInvalid' || w.problem === 'mathmlContentOnly' || w.problem === 'mathmlElement') return;
       const { sourceStart, sourceEnd, ...rest } = w;
       out.push({
         id: `layout-math-${w.problem}-${w.name ?? ''}-${i}`,

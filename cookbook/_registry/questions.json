@@ -9122,5 +9122,37 @@
       "ru": "Выноски AsciiDoc в Postext"
     },
     "theme": "type"
+  },
+  "Q289": {
+    "kind": "how",
+    "text": {
+      "en": "Can I paste MathML formulas from Wikipedia or a journal article into Postext?",
+      "es": "¿Puedo pegar en Postext fórmulas en MathML de Wikipedia o de un artículo de revista?",
+      "ca": "Puc enganxar a Postext fórmules en MathML de la Viquipèdia o d'un article de revista?",
+      "zh": "可以把维基百科或期刊文章里的 MathML 公式粘贴到 Postext 吗？",
+      "ar": "هل يمكنني لصق صيغ MathML من ويكيبيديا أو من مقالة مجلة في Postext؟",
+      "ja": "Wikipedia や論文の MathML の数式を Postext に貼り付けられますか？",
+      "pt": "Posso colar no Postext fórmulas em MathML da Wikipédia ou de um artigo de revista?",
+      "fr": "Puis-je coller dans Postext des formules MathML venues de Wikipédia ou d'un article de revue ?",
+      "de": "Kann ich MathML-Formeln aus Wikipedia oder einem Zeitschriftenartikel in Postext einfügen?",
+      "it": "Posso incollare in Postext formule MathML prese da Wikipedia o da un articolo di rivista?",
+      "el": "Μπορώ να επικολλήσω στο Postext τύπους MathML από τη Wikipedia ή από άρθρο περιοδικού;",
+      "ru": "Можно ли вставить в Postext формулы MathML из Википедии или из журнальной статьи?"
+    },
+    "index": {
+      "en": "MathML pasted into the text",
+      "es": "MathML pegado en el texto",
+      "ca": "MathML enganxat al text",
+      "zh": "粘贴到正文中的 MathML",
+      "ar": "MathML ملصوق في النص",
+      "ja": "本文に貼り付けた MathML",
+      "pt": "MathML colado no texto",
+      "fr": "MathML collé dans le texte",
+      "de": "In den Text eingefügtes MathML",
+      "it": "MathML incollato nel testo",
+      "el": "MathML επικολλημένη στο κείμενο",
+      "ru": "MathML, вставленный в текст"
+    },
+    "theme": "type"
   }
 }

@@ -3,7 +3,7 @@
 // loaded only when a book asks for it (`math.altText: 'speech'`, or a
 // caller wants braille): about 1 MB, plus the rules of one language.
 import { mathMLOf } from './mathml.js';
-import { fetchSpeechRules, SPEECH_CDN_MODULE, SPEECH_RULES_URL, speechRulesFailed, XMLDOM_CDN_MODULE, XPATH_CDN_MODULE } from './speechRules.js';
+import { fetchSpeechRules, resetSpeechRulesForTests, SPEECH_CDN_MODULE, SPEECH_RULES_URL, speechRulesFailed, XMLDOM_CDN_MODULE, XPATH_CDN_MODULE } from './speechRules.js';
 
 /** The languages the engine speaks. Another language falls back to the TeX,
  *  with a `math` warning. */
@@ -50,7 +50,9 @@ export function setSpeechRuntimeForTests(r: SpeechRuntime | undefined): void {
   loading = null;
   failure = null;
   current = '';
+  queue = Promise.resolve();
   spoken.clear();
+  resetSpeechRulesForTests();
 }
 
 /** The engine in a worker: bundled with the XML DOM and the XPath engine it
@@ -122,10 +124,27 @@ export function mathSpeechLocale(locale: string | undefined): string | null {
 /** The longest the engine may take to read a language's rules. */
 const SETUP_TIMEOUT_MS = 45_000;
 
-async function setup(locale: string, domain: string, modality: 'speech' | 'braille'): Promise<Sre> {
+/** The rules every language is read with: the engine's shared maps and its
+ *  default language, loaded before the language asked for. */
+const SHARED_RULES = ['base', 'en'];
+
+/** The settings asked for, one after another (#2108): the engine has one
+ *  language at a time, and two setups at once (speech and braille, two
+ *  books) would each wait on the other's rules and leave `current` naming
+ *  a setting the engine no longer has. */
+let queue: Promise<unknown> = Promise.resolve();
+
+function setup(locale: string, domain: string, modality: 'speech' | 'braille'): Promise<Sre> {
+  const run = queue.then(() => setupNow(locale, domain, modality));
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+async function setupNow(locale: string, domain: string, modality: 'speech' | 'braille'): Promise<Sre> {
   const engine = await load();
   const key = `${locale}|${domain}|${modality}`;
   if (current === key) return engine;
+  current = '';
   await engine.setupEngine({
     locale,
     domain,
@@ -139,7 +158,8 @@ async function setup(locale: string, domain: string, modality: 'speech' | 'brail
     engine.engineReady(),
     new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`the speech engine did not get ready for "${locale}"`)), SETUP_TIMEOUT_MS); }),
   ]).finally(() => clearTimeout(timer));
-  if (speechRulesFailed(locale)) throw new Error(`the speech rules for "${locale}" did not load`);
+  const missing = [...SHARED_RULES, locale].filter(speechRulesFailed);
+  if (missing.length) throw new Error(`the speech rules for ${missing.map((l) => `"${l}"`).join(', ')} did not load`);
   current = key;
   return engine;
 }

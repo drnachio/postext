@@ -423,7 +423,15 @@ the bundle).
 - Map note/box classes to callout types (learning objectives, worked example,
   check your understanding…). Skip teacher-only notes and problem sets unless
   wanted.
-- Convert MathML to LaTeX:
+- MathML can go into the chapter as it is (postext ≥ 1.137, `markdown.mathml`):
+  copy each `<math>` element (namespace prefix and all) where the formula
+  stands, inline or on lines of its own with `display="block"`; an `id` on a
+  display formula is its `\label`. Postext reads the TeX annotation when there
+  is one and converts presentation MathML otherwise. Check the `math`
+  warnings (`mathmlInvalid`, `mathmlContentOnly`, `mathmlElement`) after the
+  first build. Convert to LaTeX yourself only for an older postext, or when
+  you want the TeX in the chapter (`mathMLToTex(xml)` from `postext` gives
+  it):
   - use tables for operators, Greek letters, accents and functions;
   - add a space after commands so `\rho V` does not become `\rhoV`;
   - write a decimal comma as `{,}`;

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Dokumentformat',
   description: 'Welches Markdown Postext einliest – von Frontmatter über Überschriften und Listen bis zu Codeblöcken –, wie Markdown aus GitHub, Sprachmodellen und Pandoc gelesen wird, was die Engine bewusst übergeht und worauf Sie beim Schreiben achten sollten',
   lang: 'de',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '18 min',
   order: 26,
   plainSummary: "Diese Seite zeigt Ihnen, wie Sie Texte so aufbereiten, dass Postext sie sauber setzen kann. Die Grundlage ist ein überschaubares Markdown, bei dem wenige Zeichen für Überschriften, Listen, Hervorhebungen und Verweise genügen. Sie erfahren, wie der Vorspann am Dateianfang funktioniert, welche Textblöcke und Code-Listings unterstützt werden, wie Postext Markdown aus GitHub, von Sprachmodellen oder aus Pandoc liest und welche Syntax es bewusst ignoriert. Weitere Seiten der Reihe vertiefen Direktiven, Inline-Auszeichnungen, Anmerkungen sowie Bilder und Tabellen. Zum Schluss finden Sie praktische Schreibregeln für ein zuverlässiges Ergebnis.",
@@ -377,6 +377,10 @@ Der [Stilleitfaden][guide] regelt die Rechtschreibung; Fragen bitte an <editor@e
 
 [guide]: https://example.com/style "Hausregeln"
 ```
+
+### Formeln in MathML
+
+Eine aus Wikipedia gespeicherte Seite oder eine Datei, die Pandoc mit `--mathml` schreibt, enthält ihre Formeln als `<math>`-Elemente. Seit postext 1.137 werden sie als Formeln gelesen (`markdown.mathml`, standardmäßig an), aus ihrer TeX-Annotation, wenn sie eine mitbringen; siehe [MathML im Text](/de/docs/document-format-inline#mathml-im-text).
 
 ### Bücher aus Versionen vor 1.119
 

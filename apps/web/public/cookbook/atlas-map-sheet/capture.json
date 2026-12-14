@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "atlas-map-sheet",
-  "sourceHash": "f2037b400ebdc58c500cdd08912b100cd7a378164476faa91254186927270a31",
+  "sourceHash": "e2dfff5feef1b923ac77c3fd6d17dee6fecced389e1234fb5841ad4f2eb11d77",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:38.238Z",
+  "capturedAt": "2026-12-14T14:52:50.922Z",
   "variants": {
     "en": {
-      "hash8": "05df692b",
+      "hash8": "7691d7c5",
       "vdtHash": "c17cd8b963e659dfc5057ea93f65325737298071",
       "timings": {
-        "importMs": 529,
-        "fontsMs": 1023,
-        "buildMs": 94,
-        "totalMs": 4002,
+        "importMs": 780,
+        "fontsMs": 842,
+        "buildMs": 106,
+        "totalMs": 2631,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Marcellus"
         ],
         "pages": 4,
-        "ownLines": 243
+        "ownLines": 248
       },
       "pages": [
         {
@@ -115,7 +115,7 @@
       },
       "sandbox": {
         "file": "atlas-map-sheet.postext",
-        "bytes": 517338,
+        "bytes": 517818,
         "folio": "415ce2a3",
         "chapters": [
           {
@@ -215,6 +215,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -272,6 +279,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -279,8 +287,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 293,
-        "designElements": 12,
+        "configLeaves": 364,
+        "designElements": 17,
         "directives": [
           ":::paragraphs"
         ],
@@ -343,6 +351,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "swatches"
         ],
@@ -361,16 +370,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -384,13 +383,13 @@
       }
     },
     "es": {
-      "hash8": "47da3221",
+      "hash8": "8b6b739c",
       "vdtHash": "ac87a08137c13665594fc68b5473bdeee3584dc6",
       "timings": {
-        "importMs": 848,
-        "fontsMs": 951,
-        "buildMs": 102,
-        "totalMs": 3453,
+        "importMs": 777,
+        "fontsMs": 841,
+        "buildMs": 98,
+        "totalMs": 2621,
         "builds": 1
       },
       "specimen": {
@@ -413,7 +412,7 @@
           "Marcellus"
         ],
         "pages": 4,
-        "ownLines": 243
+        "ownLines": 248
       },
       "pages": [
         {
@@ -489,7 +488,7 @@
       },
       "sandbox": {
         "file": "atlas-map-sheet.postext",
-        "bytes": 517515,
+        "bytes": 517998,
         "folio": "415ce2a3",
         "chapters": [
           {
@@ -589,6 +588,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -646,6 +652,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -653,8 +660,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 293,
-        "designElements": 12,
+        "configLeaves": 364,
+        "designElements": 17,
         "directives": [
           ":::paragraphs"
         ],
@@ -717,6 +724,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "swatches"
         ],
@@ -734,16 +742,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

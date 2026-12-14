@@ -210,6 +210,18 @@ export function createTextRules(deps: TextRulesDeps) {
   out.push(rule('ul > li > .pt-lbl:first-child', [color(ul.color), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
   out.push(rule('ol > li > .pt-lbl:first-child', [color(ol.color), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
   out.push(rule('.pt-done', ['text-decoration: line-through']));
+  if (options.spaceTiers?.length) {
+    for (const tier of options.spaceTiers) {
+      out.push(rule(`.pt-chapter .pt-space-${tier}`, [`margin-block-start: ${round(tier * ratio)}rem`]));
+    }
+  }
+  if (options.pageBreaks) {
+    out.push(rule('.pt-chapter .pt-break-before', [
+      'page-break-before: always',
+      'break-before: page',
+      `margin-block-start: ${round(Math.max(2, 2 * ratio))}rem`,
+    ]));
+  }
   return {
   };
 }

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '文档格式',
   description: '全面了解 Postext 支持的精简版 Markdown 语法：YAML 前置元数据、正文块结构、标题属性与首字下沉、代码块、如何读取 GitHub、语言模型与 Pandoc 写出的 Markdown、暂不支持的 CommonMark 写法，以及日常撰稿的排版书写规范。',
   lang: 'zh',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '14分钟',
   order: 26,
   plainSummary: "本页为你介绍如何编写能被 Postext 顺利解析排版的源文档。Postext 采用一种有意保持精简的 Markdown 方言，让你用简洁直观的符号标出标题、列表、引用和代码块，同时还能在常见的 Markdown 编辑器里顺畅阅读和编辑。文中会详细讲解文件开头的 YAML 前置元数据、标题属性、首字下沉与代码块写法，说明为 GitHub 编写、由语言模型生成或用 Pandoc 撰写的 Markdown 如何读取，并列出引擎暂不支持或会忽略的语法，帮你避开常见误区。最后，我们还整理了几条实用的撰稿约定，让你的书稿结构清晰、排版结果稳定可靠。",
@@ -377,6 +377,10 @@ Table: 稀有气体的沸点 {#tbl:noble}
 
 [guide]: https://example.com/style "House style"
 ```
+
+### MathML 公式
+
+从维基百科保存的页面，或 Pandoc 用 `--mathml` 写出的文档，其中的公式都是 `<math>` 元素。自 postext 1.137 起，这些元素会被读作公式（`markdown.mathml`，默认开启）；带有 TeX 注解时从注解读取。见[正文中的 MathML](/zh/docs/document-format-inline#正文中的-mathml)。
 
 ### 1.119 之前制作的书
 

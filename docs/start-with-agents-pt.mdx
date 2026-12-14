@@ -1,0 +1,234 @@
+{/* docs/start-with-agents-pt.mdx */}
+
+export const metadata = {
+  title: 'Comece com um agente de IA',
+  sidebarTitle: 'Comece com um agente',
+  description: 'Use o Postext sem programar: abra o Claude Code, Antigravity, Codex ou qualquer agente de IA para criar publicações novas, replicar documentos existentes, guiar a estética e iterar visualmente',
+  lang: 'pt',
+  lastUpdated: '2026-12-14',
+  readingTime: '7 min',
+  order: 0,
+  plainSummary: "Você não precisa saber programar, aprender Markdown nem dominar softwares de diagramação para publicar com o Postext. Abra o agente de IA que preferir, como Claude Code, Antigravity ou Codex, e peça para ele usar o Postext no seu livro, relatório, revista ou curso. Este guia mostra como replicar um documento que você já tem ou criar um novo do zero. Ele também explica como passar suas referências estéticas em linguagem simples e iterar nas páginas prontas direto no navegador.",
+};
+
+# Comece com um agente de IA
+
+**Abra o seu agente de IA favorito e peça para ele usar o Postext. Só isso já basta.**
+
+Você não precisa entender como o Postext funciona por dentro, decorar sintaxes nem dominar programas complexos de diagramação para produzir livros, revistas, relatórios, apostilas ou manuais com qualidade gráfica. Se você já usa um agente de IA — **Claude Code**, **Antigravity**, **Codex**, Cursor, Gemini CLI ou qualquer ferramenta compatível —, basta delegar a parte técnica ao agente e focar nas suas ideias, no conteúdo e no visual desejado.
+
+## Por que combinar o Postext com um agente de IA
+
+Quando você pede diretamente a uma IA comum para gerar um PDF ou um arquivo do Word, ela costuma improvisar um layout frágil: quebras de página estranhas, colunas desalinhadas, margens irregulares, notas de rodapé fora do lugar e imagens caindo na página errada. Editar um único parágrafo frequentemente bagunça as dez páginas seguintes.
+
+**O Postext resolve esse problema pela raiz.** Ele é um motor editorial de verdade, construído sobre séculos de ofício tipográfico: colunas equilibradas, hifenização cuidadosa, controle de viúvas e órfãs, numeração e referências cruzadas automáticas, notas de rodapé na própria coluna, capas com lombada calculada automaticamente e tipografia nativa em 12 idiomas. Como o Postext separa o texto das regras visuais, um agente de IA pode criar, estilizar, traduzir e revisar uma obra inteira sem jamais quebrar a diagramação.
+
+A partir de um único projeto, você obtém exatamente as mesmas páginas prontas para:
+
+- **PDF pronto para gráfica** (incluindo capas, sangria e acessibilidade PDF/UA)
+- **Páginas web interativas** e visualização de livro **Fólio em 3D**
+- **E-books EPUB 3** e pacotes educacionais **SCORM**
+- **Pacotes portáteis `.postext`** que podem ser abertos no navegador sem instalar nada
+
+## Tudo o que você precisa para começar
+
+Não é preciso configurar nada antes. Abra seu agente na pasta onde estão suas anotações ou arquivos e mencione o **Postext** (`https://postext.dev`) logo na primeira mensagem.
+
+```text
+Use o Postext (https://postext.dev) para criar o design e diagramar esta publicação.
+Leia postext.dev/llms.txt (ou instale a skill oficial do Postext se ajudar), gere
+prévias visuais das páginas para revisarmos juntos e empacote um arquivo .postext
+que eu possa abrir no Sandbox do Postext.
+```
+
+Agentes modernos consultam automaticamente `https://postext.dev/llms.txt` ou instalam a skill oficial do Postext (`npx skills add drnachio/postext --skill postext-port`) quando precisam. Você permanece em conversa natural do começo ao fim.
+
+## Duas formas de começar
+
+Quase todo mundo chega ao Postext com um de dois objetivos: replicar uma publicação que já existe ou criar uma completamente nova do zero.
+
+### 1. Replicar trabalhos que você já tem
+
+Se você já tem um livro, apostila, relatório, catálogo, manual ou apresentação em **PDF**, **Word (`.docx`)**, **PowerPoint (`.pptx`)**, **InDesign (`.idml`)**, **EPUB**, **HTML** ou até páginas escaneadas, seu agente pode reconstruí-lo no Postext preservando fielmente as regras de layout — ou modernizando o que você pedir.
+
+1. **Reúna tudo em uma pasta:** coloque o documento original junto com as fotos em alta resolução, logotipos ou gráficos que tiver.
+2. **Diga o que manter e o que melhorar:** deixe claro se quer uma reprodução fiel página a página ou um visual renovado com o mesmo conteúdo.
+3. **Informe edições e idiomas:** se você detém os direitos da obra e quer uma versão traduzida, bilíngue ou edições separadas para aluno e professor, avise logo de início.
+
+```text
+Nesta pasta estão meu relatório em PDF (relatorio-anual.pdf) e os logotipos da
+marca em /recursos. Use o Postext (https://postext.dev) para recriá-lo como um
+projeto limpo do Postext respeitando as regras visuais originais (margens, texto
+em duas colunas, caixas de destaque e tabelas). Comece pelo primeiro capítulo para
+eu aprovar o visual antes de converter o resto e exporte um arquivo .postext para
+eu abrir no Sandbox.
+```
+
+Depois que a publicação está no Postext, futuras atualizações, novas edições e traduções levam minutos em vez de horas ajustando caixas manualmente.
+
+### 2. Criar uma publicação nova do zero
+
+Você não precisa ter um design pronto para começar. Pode trazer anotações soltas, transcrições, um rascunho no Word, um roteiro, planilhas ou só uma ideia — e pedir ao agente que proponha tanto a estrutura quanto o projeto gráfico.
+
+Conte quatro coisas simples ao agente:
+
+- **O que você está criando:** um romance de bolso, um relatório executivo A4, uma revista, um caderno de curso com exercícios, um catálogo de produtos ou um manual prático.
+- **Quem vai ler e onde:** livro impresso, PDF para download, leitor de e-books (EPUB) ou leitura interativa na web.
+- **Qual material base você tem:** aponte para suas notas, rascunhos, dados ou fotos (ou peça para definirem o sumário juntos primeiro).
+- **Qual atmosfera visual deseja:** explicada com palavras do dia a dia ou imagens de referência.
+
+```text
+Quero criar um manual de boas-vindas de cerca de 40 páginas para novos membros da
+equipe usando o Postext (https://postext.dev). Minhas notas brutas estão em
+notas.docx e as fotos do time e o logotipo em /imagens. Projete como um livro A5
+limpo e acolhedor, com aberturas de capítulo claras, caixas de dicas e sumário.
+Primeiro proponha a estrutura e gere uma amostra visual de 4 páginas do capítulo 1
+para alinharmos a estética antes de diagramar o livro inteiro.
+```
+
+## Como passar referências estéticas (sem jargão técnico)
+
+Você nunca precisa conhecer termos como *entrelinha*, *grade de linha de base* ou *justificação Knuth–Plass* para dirigir o visual da sua publicação. Uma boa direção de arte funciona melhor com linguagem cotidiana e exemplos reais.
+
+### Compartilhe referências visuais
+
+Uma única imagem comunica mais do que uma página de adjetivos. Coloque qualquer um destes arquivos na pasta do projeto e aponte o agente para eles:
+
+- Capturas de tela ou fotos de livros, revistas ou relatórios cujo visual você admira
+- O manual da sua marca, uma captura do site, o logotipo ou a paleta de cores
+- Uma edição anterior cujo estilo você deseja manter
+
+Diga ao agente **o que você gosta** em cada referência: *"Adoro as margens amplas e os números grandes de capítulo em referencia-1.png, mas use nosso azul-marinho e areia quente de marca.pdf."*
+
+### Descreva a sensação e o ritmo de leitura
+
+Use esta cola sempre que quiser traduzir sua intenção visual em palavras simples:
+
+<table>
+  <thead>
+    <tr>
+      <th>O que importa para você</th>
+      <th>Como dizer em palavras simples</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Tamanho e formato</strong></td>
+      <td>"Livro de bolso (13 × 20 cm)", "Relatório padrão A4", "Revista quadrada ilustrada", "Guia prático compacto".</td>
+    </tr>
+    <tr>
+      <td><strong>Clima e personalidade</strong></td>
+      <td>"Romance literário acolhedor", "Relatório anual suíço bem limpo", "Apostila ilustrada vibrante", "Monografia acadêmica serena", "Zine editorial ousado".</td>
+    </tr>
+    <tr>
+      <td><strong>Respiro e densidade</strong></td>
+      <td>"Margens generosas que convidam a ler com calma", "Referência compacta em duas colunas que organiza bastante informação sem poluir".</td>
+    </tr>
+    <tr>
+      <td><strong>Paleta de cores</strong></td>
+      <td>"Tinta preta sobre papel creme com um único destaque vermelhão", "Cada parte com sua própria cor de faixa", "Preto e branco puro para impressão econômica".</td>
+    </tr>
+    <tr>
+      <td><strong>Estilo tipográfico</strong></td>
+      <td>"Fonte clássica com serifa fácil de ler no texto e títulos modernos sem serifa", "Tipografia limpa sem serifa no documento todo", "Hierarquia clara para leitura rápida".</td>
+    </tr>
+    <tr>
+      <td><strong>Elementos editoriais</strong></td>
+      <td>"Caixas sombreadas com pontos-chave", "Notas laterais ao lado dos parágrafos principais", "Exercícios para alunos com edição separada de gabarito", "Capa completa para gráfica com lombada".</td>
+    </tr>
+  </tbody>
+</table>
+
+### Peça duas opções visuais em um capítulo primeiro
+
+Antes de o agente diagramar um livro inteiro de 150 páginas, peça que monte **apenas o primeiro capítulo** em duas direções visuais diferentes e mostre as páginas renderizadas (ou dois arquivos `.postext`). Comparar páginas reais lado a lado torna fácil escolher: *"Quero as margens e títulos da opção A, com as caixas de destaque e a cor mais quente da opção B."*
+
+## Como iterar em um documento com o Postext
+
+A maior vantagem de trabalhar com um agente e o Postext é a leveza com que a publicação evolui depois do primeiro rascunho.
+
+### 1. Inspecione as páginas no Sandbox do Postext
+
+Peça ao agente para salvar um **pacote `.postext`** — um arquivo completo com texto, design, fontes e imagens. Abra o [Sandbox do Postext](/pt/sandbox) em qualquer navegador (sem instalar nada nem criar conta) e carregue o arquivo em **Livros → Novo → Abrir um arquivo .postext…**.
+
+No Sandbox você pode:
+
+- Folhear cada página dupla no **Canvas** em nitidez de impressão
+- Conferir o **PDF** exatamente como sairá da gráfica
+- Virar as páginas em 3D na visualização **Fólio**, incluindo capas e lombada
+- Pré-visualizar as versões **HTML** e **EPUB** do mesmo layout
+- Corrigir um erro de digitação ou ajustar uma frase direto na página
+
+### 2. Dê feedback como um editor falando com um designer
+
+Quando algo não parecer ideal, fale com o agente em linguagem natural — do mesmo jeito que anotaria uma prova para um diagramador:
+
+- **Ajuste o visual:** *"Deixe as margens um pouco mais largas"*, *"Coloque uma faixa colorida cheia nas aberturas de capítulo"*, *"Deixe as legendas das figuras um pouco menores e em itálico"*, *"Passe o glossário para duas colunas."*
+- **Ajuste o conteúdo:** *"Transforme estes três estudos de caso em caixas destacadas"*, *"Adicione um quadro de resumo ao fim de cada capítulo"*, *"Mantenha a tabela comparativa inteira em uma única página."*
+- **Crie variações e idiomas:** *"Gere uma edição do professor exibindo todas as respostas dos exercícios"*, *"Traduza o livro inteiro para inglês e espanhol mantendo exatamente o mesmo design"*, *"Monte a capa de impressão com a largura de lombada calculada para 160 páginas."*
+
+Como o Postext recalcula o livro inteiro de forma limpa a cada revisão, toda numeração de página, entrada do sumário, nota de rodapé, referência cruzada e coluna equilibrada se atualiza sozinha.
+
+### 3. Deixe o agente inspecionar o próprio trabalho
+
+Agentes de IA modernos conseguem enxergar as imagens das páginas que geram. Peça para ele renderizar prévias das páginas principais e conferi-las visualmente antes de entregar cada rodada — pegando automaticamente títulos apertados, tabelas largas demais, quebras estranhas ou imagens cortadas.
+
+## Quatro prompts prontos para copiar
+
+Copie qualquer um destes modelos no Claude Code, Antigravity, Codex ou no agente da sua preferência e adapte para o seu projeto.
+
+### Replicar um documento existente
+
+```text
+Use o Postext (https://postext.dev) para replicar a publicação em ./original.pdf
+(as figuras em alta resolução estão em ./imagens). Preserve o tamanho da página,
+a estrutura de colunas, o estilo tipográfico e as caixas de destaque. Comece com
+uma amostra das primeiras 10 páginas, verifique você mesmo as imagens renderizadas
+para conferir a qualidade visual e exporte um pacote .postext para eu revisar no
+Sandbox do Postext.
+```
+
+### Criar um livro ou relatório novo do zero
+
+```text
+Use o Postext (https://postext.dev) para criar uma nova publicação a partir dos
+meus rascunhos em ./rascunhos. Público: executivos com pouco tempo que vão ler em
+PDF e impresso. Formato: A4, estilo editorial limpo com margens generosas, citações
+em destaque e tabelas bem legíveis. Proponha primeiro o sumário e depois gere o
+capítulo 1 como prova visual para refinarmos o design juntos.
+```
+
+### Guiar a estética com referências
+
+```text
+Observe ./referencias/pagina-dupla.png e ./marca/cores.pdf. Atualize nosso projeto
+no Postext para capturar aquele respiro editorial sereno e aberturas de capítulo
+marcantes usando nossas cores e logotipo. Gere duas variações visuais do capítulo 1
+(uma clássica com serifa e outra moderna sem serifa) para eu escolher a favorita.
+```
+
+### Iterar, traduzir e preparar para impressão
+
+```text
+Revise o projeto atual no Postext e aplique estes ajustes:
+1. Dê mais espaço acima e abaixo dos títulos de capítulo.
+2. Transforme as listas de "Lições principais" em caixas sombreadas.
+3. Adicione uma edição em inglês ao lado da versão em português usando exatamente o mesmo design.
+4. Exporte um PDF pronto para gráfica e um arquivo .postext atualizado para o Sandbox.
+```
+
+## Cinco dicas para ótimos resultados
+
+1. **Aprove o visual em um único capítulo primeiro.** Ajustar 8 páginas é rápido; depois que você amar o estilo, aplicá-lo a 200 páginas leva instantes.
+2. **Mantenha tudo na mesma pasta.** Coloque rascunhos, fotos, logotipos, cores da marca e referências visuais juntos para o agente enxergar o quadro completo.
+3. **Peça sempre PDF e `.postext`.** O PDF já fica pronto para compartilhar ou imprimir; o arquivo `.postext` permite abrir o livro em 3D, HTML, EPUB e capa no Sandbox quando quiser.
+4. **Separe edições de texto das edições de visual.** Ao iterar, deixe claro se quer mudar a redação ou apenas a apresentação — assim o agente mantém seu texto intocado enquanto ajusta o layout.
+5. **Guarde pontos de controle.** Cada pacote `.postext` é uma cópia completa e portátil da publicação que você pode arquivar, enviar para colegas ou entregar a qualquer agente meses depois.
+
+## Para onde ir depois (opcional)
+
+Você pode continuar para sempre no fluxo com agente sem nunca abrir os detalhes técnicos. Quando bater a curiosidade:
+
+- **[Sandbox](/pt/docs/sandbox)** — explore o ambiente no navegador para visualizar capas em 3D, PDF, HTML e EPUB, ou editar texto e design visualmente.
+- **[Introdução ao Postext](/pt/docs/introduction)** — conheça a história por trás do Postext e o que diferencia a diagramação editorial de verdade de páginas web comuns.
+- **[Skill para agentes](/pt/docs/skill)** — mergulhe nos detalhes técnicos da skill `postext-port` e nos scripts automáticos de migração de catálogos.

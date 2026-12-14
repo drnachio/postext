@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "short-chapters-run-on",
-  "sourceHash": "b3a2a2bb0626457bbb86b74fa59abe7531159d19cf125e2c09c146e0cb3dd026",
+  "sourceHash": "b1aef2fa105d97d5d2506fbe211392692dbcf781027fb9b946192871c1d76f17",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.516Z",
+  "capturedAt": "2026-12-14T14:05:35.245Z",
   "variants": {
     "en": {
-      "hash8": "75c2c58a",
-      "vdtHash": "3ac9e5acb25428643566e06e02b29c749d710fe3",
+      "hash8": "004aee3c",
+      "vdtHash": "727fd98a11a8042f53d6dbf47e0ba873c452deb6",
       "timings": {
-        "importMs": 1262,
-        "fontsMs": 51,
-        "buildMs": 68,
-        "totalMs": 2218,
+        "importMs": 619,
+        "fontsMs": 35,
+        "buildMs": 64,
+        "totalMs": 1417,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Tinos"
         ],
         "pages": 7,
-        "ownLines": 167
+        "ownLines": 179
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "file": "p02.webp",
           "strip": "p02.s.webp",
           "bytes": 161556,
-          "alt": "Opening page 212: Capítulo CXXIII."
+          "alt": "Opening page 212: CAPÍTULO CXXIII."
         },
         {
           "n": 3,
@@ -151,13 +151,13 @@
       },
       "sandbox": {
         "file": "short-chapters-run-on.postext",
-        "bytes": 322337,
+        "bytes": 323220,
         "folio": "badc8643",
         "chapters": [
           {
             "pages": 7,
-            "hash": "c197678f3b2b3eb1",
-            "lines": "5640bc246ae0a4aa"
+            "hash": "daa9127031f80340",
+            "lines": "69476d843117d2ca"
           }
         ]
       },
@@ -237,10 +237,16 @@
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.slot",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].id",
           "headingStyles[].numbered",
           "headingStyles[].span",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -248,8 +254,16 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -274,12 +288,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 288,
-        "designElements": 17,
+        "configLeaves": 455,
+        "designElements": 27,
         "directives": [
           ":::numbering",
           ":::callout"
@@ -326,6 +341,7 @@
           "page-role-filters",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings"
         ],
@@ -343,16 +359,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.98 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -382,13 +388,13 @@
       }
     },
     "es": {
-      "hash8": "f92db3a9",
-      "vdtHash": "3ac9e5acb25428643566e06e02b29c749d710fe3",
+      "hash8": "c85d9d6c",
+      "vdtHash": "727fd98a11a8042f53d6dbf47e0ba873c452deb6",
       "timings": {
-        "importMs": 1313,
-        "fontsMs": 63,
-        "buildMs": 85,
-        "totalMs": 2569,
+        "importMs": 620,
+        "fontsMs": 43,
+        "buildMs": 64,
+        "totalMs": 1420,
         "builds": 1
       },
       "specimen": {
@@ -410,7 +416,7 @@
           "Tinos"
         ],
         "pages": 7,
-        "ownLines": 167
+        "ownLines": 179
       },
       "pages": [
         {
@@ -433,7 +439,7 @@
           "file": "p02.webp",
           "strip": "p02.s.webp",
           "bytes": 161556,
-          "alt": "Página de apertura 212: Capítulo CXXIII."
+          "alt": "Página de apertura 212: CAPÍTULO CXXIII."
         },
         {
           "n": 3,
@@ -523,13 +529,13 @@
       },
       "sandbox": {
         "file": "short-chapters-run-on.postext",
-        "bytes": 322351,
+        "bytes": 323230,
         "folio": "badc8643",
         "chapters": [
           {
             "pages": 7,
-            "hash": "c197678f3b2b3eb1",
-            "lines": "5640bc246ae0a4aa"
+            "hash": "daa9127031f80340",
+            "lines": "69476d843117d2ca"
           }
         ]
       },
@@ -609,10 +615,16 @@
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.slot",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].id",
           "headingStyles[].numbered",
           "headingStyles[].span",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -620,8 +632,16 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -646,12 +666,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 288,
-        "designElements": 17,
+        "configLeaves": 455,
+        "designElements": 27,
         "directives": [
           ":::numbering",
           ":::callout"
@@ -698,6 +719,7 @@
           "page-role-filters",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings"
         ],
@@ -715,16 +737,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.98 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

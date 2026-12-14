@@ -46,7 +46,7 @@
     "attr-values"
   ],
   "engine": {
-    "postext": "1.25.0"
+    "postext": "1.136.3"
   },
   "kit": [
     "core",
@@ -155,7 +155,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-09-26",
-  "updated": "2026-10-10",
+  "updated": "2026-12-14",
   "gaps": [],
   "explainsWarnings": [],
   "workarounds": [],

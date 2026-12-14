@@ -3,6 +3,7 @@
 
 import { applyConditions } from '../conditions/apply.js';
 import { applyGlossaryUses } from '../glossary/uses.js';
+import { applyMathMLInput } from '../math/mathmlInput/pass.js';
 import type { ContentBlock, ParseIssue, ParseOptions } from './types.js';
 import { attachIndexMarks, remapParseOffsets, type IndexMarkExtraction } from './indexMarks.js';
 
@@ -11,13 +12,16 @@ import { attachIndexMarks, remapParseOffsets, type IndexMarkExtraction } from '.
 const NO_CONDITIONS = { axes: {}, values: { output: 'pdf' }, variables: {} };
 
 /** The text the parser reads, and its offsets back to `markdown` when the
- *  conditions (#1960) or the glossary uses (#1961) changed it. */
+ *  conditions (#1960), the glossary uses (#1961) or MathML (#2105) changed
+ *  it. */
 export function conditionsPass(markdown: string, options?: ParseOptions): { text: string; toOriginal?: (offset: number) => number } {
   const applied = applyConditions(markdown, options?.conditions ?? NO_CONDITIONS);
   const text = applied ? applied.text : markdown;
   const uses = applyGlossaryUses(text, options?.glossary ?? NO_GLOSSARY);
-  if (!uses) return applied ? { text, toOriginal: applied.toOriginal } : { text };
-  return { text: uses.text, toOriginal: composeOffsets(applied?.toOriginal, uses.toOriginal) };
+  const read = uses ? { text: uses.text, toOriginal: composeOffsets(applied?.toOriginal, uses.toOriginal) } : applied ? { text, toOriginal: applied.toOriginal } : { text };
+  const mathml = options?.mathml ? applyMathMLInput(read.text) : undefined;
+  if (!mathml) return read;
+  return { text: mathml.text, toOriginal: composeOffsets(read.toOriginal, mathml.toOriginal) };
 }
 
 /** Uses read with the defaults when the parse is given no glossary. */

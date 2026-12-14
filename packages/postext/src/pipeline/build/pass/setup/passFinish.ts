@@ -29,7 +29,7 @@ import { mathWarnings } from '../../../contentWarnings/mathWarnings.js';
 import type { PostextConfig, Resource, ResolvedCalloutStyleConfig } from '../../../../types.js';
 import type { VDTDocument } from '../../../../vdt/document.js';
 import type { LayoutContinuation } from '../../../../types/content.js';
-import type { ContentBlock } from '../../../../parse/index.js';
+import { type ContentBlock, spaceDirectiveLines } from '../../../../parse/index.js';
 import type { ImportedJumps } from '../../../../composed/carry.js';
 import type { ParagraphContainerPlan } from '../../../callouts/paragraphContainers.js';
 import type { PlannedCallout } from '../../../callouts/calloutLayout.js';
@@ -246,6 +246,8 @@ export function createPassFinish(deps: PassFinishDeps) {
   // Die-cuts (#1565): the holes and outline of each page's leaf, the cut
   // elements of the templates lifted out of their decoration.
   stampDieCuts(doc, contentBlocks);
+  // Explicit `:::space` and `:::pagebreak` directives before each block (#2109).
+  stampDirectives(doc, contentBlocks);
 
   // Vertical pages: the axis each font's upright characters turn about.
   if (doc.pages.some((p) => pageIsVertical(p) || p.composed?.frames.some((f) => f.writingMode === 'vertical-rl'))) stampCentralBaselines(doc);
@@ -317,4 +319,46 @@ export function createPassFinish(deps: PassFinishDeps) {
   return {
     citingPageProposals, citingPageRefused
   };
+}
+
+/** Record explicit `:::space` lines and `:::pagebreak` directives onto the first
+ *  fragment of the content block that follows them, for reflowable outputs (#2109). */
+function stampDirectives(doc: VDTDocument, contentBlocks: readonly ContentBlock[]): void {
+  const before = new Map<number, { spaceLines: number; pageBreak: boolean }>();
+  let spaceLines = 0;
+  let pageBreak = false;
+  let seenContent = false;
+  for (let i = 0; i < contentBlocks.length; i++) {
+    const raw = contentBlocks[i]!;
+    if (raw.type === 'directive') {
+      if (raw.directiveName === 'space') {
+        if (seenContent) spaceLines += spaceDirectiveLines(raw.directiveAttrs) ?? 1;
+      } else if (raw.directiveName === 'pagebreak') {
+        spaceLines = 0;
+        if (seenContent) pageBreak = true;
+      } else if (raw.directiveName === 'columnbreak') {
+        spaceLines = 0;
+      }
+      continue;
+    }
+    if (raw.type === 'containerStart' || raw.type === 'containerEnd') {
+      if (raw.containerName === 'part') { spaceLines = 0; pageBreak = false; }
+      continue;
+    }
+    seenContent = true;
+    if (spaceLines > 0 || pageBreak) {
+      before.set(i, { spaceLines, pageBreak });
+      spaceLines = 0;
+      pageBreak = false;
+    }
+  }
+  if (before.size === 0) return;
+  for (const blk of doc.blocks) {
+    if (blk.contentIndex === undefined || blk.footnoteNote !== undefined || blk.type === 'callout') continue;
+    if (/-cont-\d+$/.test(blk.id)) continue;
+    const entry = before.get(blk.contentIndex);
+    if (!entry) continue;
+    if (entry.spaceLines > 0) blk.spaceBefore = entry.spaceLines;
+    if (entry.pageBreak) blk.pageBreakBefore = true;
+  }
 }

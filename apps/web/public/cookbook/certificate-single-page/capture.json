@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "certificate-single-page",
-  "sourceHash": "074bdc261bdc9231cdcdd79abca149be1ae6fc01950a4f38757b9d2625a2c4e1",
+  "sourceHash": "af72172c009c6f771f573ccc75de9cea54b6b2ff21f223c8855240e6ac5c28e1",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.3",
+    "postextPdf": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.486Z",
+  "capturedAt": "2026-12-14T13:28:39.327Z",
   "variants": {
     "en": {
-      "hash8": "2d1c5975",
-      "vdtHash": "ab5ec138f8473e51eb6d167d60d21bdb01cd660b",
+      "hash8": "79a60894",
+      "vdtHash": "52be782c8093565222dc46af61c880009a4e45d8",
       "timings": {
-        "importMs": 1477,
-        "fontsMs": 39,
-        "buildMs": 41,
-        "totalMs": 3319,
+        "importMs": 787,
+        "fontsMs": 30,
+        "buildMs": 33,
+        "totalMs": 1587,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Rosarivo"
         ],
         "pages": 3,
-        "ownLines": 173
+        "ownLines": 179
       },
       "pages": [
         {
@@ -105,12 +105,12 @@
       },
       "sandbox": {
         "file": "certificate-single-page.postext",
-        "bytes": 40192,
+        "bytes": 40893,
         "folio": "a05bb7c0",
         "chapters": [
           {
             "pages": 3,
-            "hash": "45dab2ccc1197c04",
+            "hash": "455087a96c9b2193",
             "lines": "6a7f4811b369573b"
           }
         ]
@@ -159,11 +159,19 @@
           "headingStyles[].margins.left",
           "headingStyles[].margins.right",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontSize",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -185,12 +193,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 237,
-        "designElements": 16,
+        "configLeaves": 356,
+        "designElements": 26,
         "directives": [],
         "inline": [
           "{attrs}"
@@ -230,6 +239,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads"
         ],
@@ -248,16 +258,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -271,13 +271,13 @@
       }
     },
     "es": {
-      "hash8": "b203c38e",
-      "vdtHash": "bca8f4aa5da9ec2c18c2e253b5df3e9cf6adbd0a",
+      "hash8": "ce744f4c",
+      "vdtHash": "8d149e92b19bf13b6cd429e1664905684d80e7e6",
       "timings": {
-        "importMs": 1189,
-        "fontsMs": 35,
-        "buildMs": 34,
-        "totalMs": 2027,
+        "importMs": 787,
+        "fontsMs": 32,
+        "buildMs": 32,
+        "totalMs": 1590,
         "builds": 1
       },
       "specimen": {
@@ -299,7 +299,7 @@
           "Rosarivo"
         ],
         "pages": 3,
-        "ownLines": 173
+        "ownLines": 179
       },
       "pages": [
         {
@@ -310,7 +310,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 137384,
+          "bytes": 137340,
           "alt": "Página de apertura 1: Lucía Beltrán Ochoa."
         },
         {
@@ -321,7 +321,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 134402,
+          "bytes": 134438,
           "alt": "Página de apertura 2: Íñigo Sarasola."
         },
         {
@@ -332,7 +332,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 132376,
+          "bytes": 132432,
           "alt": "Página de apertura 3: Ana Rius."
         }
       ],
@@ -360,17 +360,17 @@
       },
       "pdf": {
         "file": "certificate-single-page.pdf",
-        "bytes": 249940,
+        "bytes": 249932,
         "pages": 3
       },
       "sandbox": {
         "file": "certificate-single-page.postext",
-        "bytes": 38595,
+        "bytes": 39293,
         "folio": "a05bb7c0",
         "chapters": [
           {
             "pages": 3,
-            "hash": "a2b15b6cfa02ba9c",
+            "hash": "778ba8fd8dee7ae5",
             "lines": "d1b82089d218cd05"
           }
         ]
@@ -419,11 +419,19 @@
           "headingStyles[].margins.left",
           "headingStyles[].margins.right",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontSize",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -445,12 +453,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 237,
-        "designElements": 16,
+        "configLeaves": 356,
+        "designElements": 26,
         "directives": [],
         "inline": [
           "{attrs}"
@@ -490,6 +499,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads"
         ],
@@ -507,16 +517,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

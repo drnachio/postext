@@ -27,12 +27,24 @@ import { type TableLayoutStyle, layoutTable } from './tableLayout.js';
 import { rulePx, MIN_BORDER_PX, tableSliceRows, tableHeaderRowCount } from './tableSlices.js';
 import { createCaptionNotes } from './resourceBlock/captionNotes.js';
 import type { ResourceBlockState } from './resourceBlock/state.js';
-import { layoutUprightResourceBlock } from './resourceBlock/upright.js';
+import { layoutUprightResourceBlock, narrowRotatedPicture } from './resourceBlock/upright.js';
 
 export { shiftResourceBlockX } from './resourceBlock/upright.js';
 
 export function layoutResourceBlock(input: ResourceLayoutInput): ResourceBlockLayout {
-  return withSnippetCache(input.cache, () => layoutResourceBlockIn(input));
+  return withSnippetCache(input.cache, () => {
+    // Captions, notes and table cells are set horizontally on every page: a
+    // resource of a vertical flow stands upright, its text read as on a
+    // horizontal page.
+    if (measuringVertically()) return withMeasureWritingMode('horizontal-tb', () => layoutResourceBlock(input));
+    if (input.upright) return layoutUprightResourceBlock(input, input.upright.maxLength, layoutResourceBlockIn);
+    if (input.rotate) {
+      return narrowRotatedPicture(input, input.rotatedLength ?? input.columnWidth, (length) =>
+        layoutResourceBlockIn({ ...input, rotatedLength: length }),
+      );
+    }
+    return layoutResourceBlockIn(input);
+  });
 }
 
 /** A resource block laid out (see {@link layoutResourceBlock}). */
@@ -49,11 +61,6 @@ export interface ResourceBlockLayout {
 
 function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout {
   const state = {} as ResourceBlockState;
-  // Captions, notes and table cells are set horizontally on every page: a
-  // resource of a vertical flow stands upright, its text read as on a
-  // horizontal page.
-  if (measuringVertically()) return withMeasureWritingMode('horizontal-tb', () => layoutResourceBlock(input));
-  if (input.upright) return layoutUprightResourceBlock(input, input.upright.maxLength);
   const {
     resource,
     resourceType,
@@ -474,6 +481,10 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
   const video = layoutVideo(resource, resolved, bodyWidth, bodyHeight);
   const rawLink = input.link ?? resource.link;
   const href = (resource.kind === 'bitmap' || resource.kind === 'svg') && rawLink !== undefined ? linkHref(rawLink) : undefined;
+  const defPl = resourceType?.defaultPlacement;
+  const typePlacement = defPl && (defPl.width !== undefined || defPl.align !== undefined)
+    ? { ...(defPl.width !== undefined ? { width: defPl.width } : {}), ...(defPl.align !== undefined ? { align: defPl.align } : {}) }
+    : undefined;
   const block: ResolvedResourceBlock = {
     resource,
     kind: resource.kind,
@@ -491,6 +502,7 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
     fileId,
     format,
     ...(href ? { href } : {}),
+    ...(typePlacement ? { typePlacement } : {}),
     captionLines,
     captionFontString,
     captionBoldFontString,

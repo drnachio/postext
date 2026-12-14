@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 064 · Letters edition: datelines and signatures ════════════
 // https://postext.dev/en/cookbook/letters-edition
 // Code: MIT · Text: Frederick II and Voltaire, 1740 and 1778 (PD) · Cover photo: diffusion models
-// Fonts: Crimson Pro, IM Fell French Canon, IM Fell DW Pica SC (SIL OFL) · Needs postext ≥ 1.25.0
+// Fonts: Crimson Pro, IM Fell French Canon, IM Fell DW Pica SC (SIL OFL) · Needs postext ≥ 1.136.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -135,7 +135,25 @@ const bodyText = { fontFamily: 'Crimson Pro', fontSize: pt(10), lineHeight: pt(L
   minWordSpacing: 0.75 };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, no running heads, compact cover card.
+const sTop = (y) => at('container', 'top', 0, y);
+const sCover = { id: 'cover', numbered: false, span: 'column', marginBottom: mm(8),
+  advancedDesign: { enabled: true, minHeight: mm(168), slot: { elements: [
+    { kind: 'box', id: 'card',
+      style: { backgroundColor: col('leather'), borderColor: col('gilt'), borderWidth: pt(1.6) },
+      placement: { ...at('container', 'top-left'), size: { width: 'fill', height: mm(168) } } },
+    { kind: 'text', id: 'names', content: '{author}', ...sc, fontSize: pt(9.5),
+      letterSpacing: pt(2), color: col('gilt'), align: 'center', placement: sTop(11) },
+    { kind: 'text', id: 'title', content: '{titleText}', ...fell, fontSize: pt(42), lineHeight: 1,
+      color: col('paper'), align: 'center', overflow: 'wrap', placement: sTop(18) },
+    { kind: 'text', id: 'subtitle', content: '{subtitle}', ...crimson, italic: true,
+      fontSize: pt(11.5), color: col('paper'), align: 'center', placement: sTop(52) },
+    { kind: 'image', id: 'letters', resourceId: 'letters',
+      placement: { ...sTop(62), size: { width: mm(92), height: mm(95) } } },
+  ] } } };
+const screen = { header: { elements: [] }, footer: { elements: [] }, headingStyles: [sCover] };
+
+const config = {
   locale: 'fr', // French hyphenation patterns
   colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
@@ -157,7 +175,8 @@ const config = () => ({
       firstLineIndent: pt(0), marginTop: pt(3 * LEAD) }],
   header,
   footer: { elements: [] }, // the folios ride in the header
-});
+  htmlViewer: { overrides: screen },
+};
 
 // #region art: the binding drawn in code, and the photograph of the letters laid on it
 const W = TRIM.width;
@@ -195,7 +214,7 @@ const FONTS = { // text, display and label faces
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('binding.svg', bindingSvg());
 await loadImage('letters-1160.jpg', asset('letters-1160.jpg'));
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Letters edition', es: 'Edición de cartas' }) });
 
 // @kit

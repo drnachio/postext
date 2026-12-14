@@ -45,10 +45,12 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean, ca
   const plus = resolved.bodyText?.plusUnderline ? { plusUnderline: true } : {};
   // GitHub-flavoured Markdown is read unless the config turns it off (#1950).
   const gfm = resolved.markdown?.compat === 'none' ? {} : { gfm: true };
+  // MathML is read unless the config turns it off (#2105).
+  const mathml = resolved.markdown?.mathml === false ? {} : { mathml: true };
   // Code callouts read in every listing (#2010), or without their comments.
   const co = cs?.callouts;
   const callouts = co && (co.enabled || !co.stripComment) ? { codeCallouts: { enabled: co.enabled, stripComment: co.stripComment } } : {};
-  const extra = { ...scores, ...diagrams, ...inputs, ...plus, ...gfm, ...callouts, ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}), ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}), ...glossaryParseOptions(resolved, carry) };
+  const extra = { ...scores, ...diagrams, ...inputs, ...plus, ...gfm, ...mathml, ...callouts, ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}), ...(editing ? { editing: true } : {}), ...(resolved.conditions ? { conditions: resolved.conditions } : {}), ...glossaryParseOptions(resolved, carry) };
   if (!cs || (cs.blocks && !cs.indentedCode)) return Object.keys(extra).length > 0 ? extra : undefined;
   return { fences: cs.blocks, indentedCode: cs.indentedCode, ...extra };
 }

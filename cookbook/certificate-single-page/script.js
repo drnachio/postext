@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 063 · Certificate with a guilloche border ═══════════════
 // https://postext.dev/en/cookbook/certificate-single-page
 // Code: MIT · Text: original (CC BY 4.0) · Guilloche and seal: generated in code (CC BY 4.0)
-// Fonts: Rosarivo, Pinyon Script, Aboreto (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Rosarivo, Pinyon Script, Aboreto (SIL OFL 1.1) · Needs postext ≥ 1.136.3
 // End-of-course certificates, one page per student, drawn by one heading style, in one PDF.
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, extractFrontmatter,
@@ -13,16 +13,13 @@ const RECIPE = 'certificate-single-page';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 const palette = {
-  ink: '#1f2a2e', // text and the student's name
+  ink: '#1f2a2e', paper: '#fbf8ef', // text and the student's name; the sheet
   teal: '#1f5f5b', // the frame, the title lines
-  gold: '#b08d57', // hairlines and the rule under the name; never text (2.9:1 on paper)
-  seal: '#8d2c2c', // the seal and the serial number
-  rule: '#8f8878', // signature lines
-  muted: '#6d6a60', // the lead-in, the signatories' roles, the imprint
-  paper: '#fbf8ef', // the sheet
+  gold: '#b08d57', seal: '#8d2c2c', // hairlines (never text, 2.9:1); the seal and serial number
+  rule: '#8f8878', muted: '#6d6a60', // signature lines; lead-in, roles and imprint
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-const colorPalette = Object.entries(palette)
+const colorPalette = Object.entries({ ...palette, 'main-color': palette.teal })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 const [W, H] = t({ en: [215.9, 279.4], es: [210, 297] }); // US Letter; A4 for the Spanish diploma
 const MARGIN = 32; // mm on every side, inside the frame's inner rule (26 mm in)
@@ -120,28 +117,40 @@ const signatures = [
 ];
 // #endregion
 
-const config = () => ({
-  locale: t({ en: 'en-us', es: 'es' }), // the PDF's /Lang; centred text is never hyphenated
-  colorPalette,
+// Screen edition (htmlViewer.overrides): continuous flow, container-anchored certificate header.
+const cAt = (edge, y, width) => ({ anchor: { to: 'container', edge }, offset: { y: mm(y) },
+  ...(width ? { size: { width } } : {}) });
+const sRule = (id, y, tPt, c) => ({ kind: 'rule', id, direction: 'horizontal', thickness: pt(tPt),
+  color: col(c), placement: cAt('top-left', y, 'fill') });
+const S_Y = [23.5, 29.5, 42.5, 51, 57], S_PT = [8.5, 30, 9.5, 11.5, 38];
+const screen = { page: { margins: { top: mm(14), bottom: mm(14) } },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [{ id: 'certificate', marginTop: mm(10), marginBottom: mm(4),
+    header: { elements: [] }, footer: { elements: [] }, advancedDesign: { enabled: true, slot: {
+      elements: [sRule('s-top', 0, 2, 'teal'), sRule('s-gold', 1.4, 0.6, 'gold'),
+        { ...serial, fontSize: pt(8), letterSpacing: pt(1.4), placement: cAt('top-right', 3.5) },
+        { kind: 'image', id: 's-seal', resourceId: 'seal', placement: cAt('top', 4, mm(15)) },
+        ...title.slice(0, 5).map((el, i) => ({ ...el, fontSize: pt(S_PT[i]),
+          placement: cAt('top', S_Y[i], i === 4 ? 'fill' : undefined) })),
+        { ...title[5], placement: { anchor: { to: '#name', edge: 'below' }, offset: { y: mm(4) },
+          size: { width: 'fill' } } }] } } }] };
+
+const config = {
+  locale: t({ en: 'en-us', es: 'es' }), colorPalette, layout: { layoutType: 'single' },
   page: { width: mm(W), height: mm(H), dpi: 150, backgroundColor: col('paper'),
     margins: { top: mm(MARGIN), bottom: mm(MARGIN), left: mm(MARGIN), right: mm(MARGIN) } },
-  layout: { layoutType: 'single' },
-  bodyText: {
-    fontFamily: 'Rosarivo', fontSize: pt(11.5), lineHeight: pt(17), color: col('ink'),
-    // Ink for the italic (the course title, the date line) and for any bold you add to the
-    // wording; referenceColor falls back to boldColor.
-    boldColor: col('ink'), italicColor: col('ink'),
-    textAlign: 'center', firstLineIndent: pt(0), paragraphSpacing: true,
-  },
-  // The design replaces the heading's own text, which the PDF still tags and bookmarks: set it
-  // in a face the pages load, regular, since Rosarivo has no bold.
-  headings: { fontFamily: 'Rosarivo', fontWeight: 400,
+  bodyText: { fontFamily: 'Rosarivo', fontSize: pt(11.5), lineHeight: pt(17), color: col('ink'),
+    // Ink for italic (course title, date) and bold; referenceColor falls back to boldColor.
+    boldColor: col('ink'), italicColor: col('ink'), textAlign: 'center',
+    firstLineIndent: pt(0), paragraphSpacing: true },
+  // The design replaces the heading's own text on the sheet, while PDF tags/bookmarks and
+  // reflowable EPUB read these defaults: set in a loaded regular face in the palette's teal.
+  headings: { fontFamily: 'Pinyon Script', fontWeight: 400, color: col('teal'), textAlign: 'center',
     // One page per student, no blank backs; the certificate style inherits it.
-    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] },
-  headingStyles: [certificate()],
-  header: { elements: [] }, // no page-wide furniture: the certificate style sets its own
-  footer: { elements: [] },
-});
+    levels: [{ level: 1, fontSize: pt(28), breakBefore: { enabled: true, parity: 'any' } }] },
+  headingStyles: [certificate()], header: { elements: [] }, footer: { elements: [] },
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the wording every certificate shares
@@ -234,16 +243,14 @@ function sealSvg() {
   // Two ribbon tails behind the seal, notched at the ends; the far one a shade darker.
   const tail = (s) => polyline([[cx + s * 3, cy], [cx + s * 12, cy + 24], [cx + s * 9, cy + 21.6],
     [cx + s * 6, cy + 25.5], [cx - s * 3, cy + 3]], true);
+  const ring = (r, w) => `<circle cx="${cx}" cy="${cy}" r="${r}" stroke-width="${w}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SEAL.w * PX}" height="${SEAL.h * PX}"`
     + ` viewBox="0 0 ${SEAL.w} ${SEAL.h}"><path d="${tail(-1)}" fill="#6f2323"/>`
-    + `<path d="${tail(1)}" fill="${palette.seal}"/>`
-    + `<path d="${polyline(teeth, true)}" fill="${palette.seal}"/>`
-    + `<g fill="none" stroke="${palette.paper}" stroke-linecap="round">`
-    + `<circle cx="${cx}" cy="${cy}" r="${R - 3}" stroke-width="0.35"/>`
-    + `<circle cx="${cx}" cy="${cy}" r="${R - 3.8}" stroke-width="0.15"/>`
-    + `<path transform="translate(${cx} ${cy})" d="${spiro(24, 11, 9, R - 5)}"`
-    + ' stroke-width="0.14"/>'
-    + `</g><circle cx="${cx}" cy="${cy}" r="1.3" fill="${palette.paper}"/></svg>`;
+    + `<path d="${tail(1)}" fill="${palette.seal}"/><path d="${polyline(teeth, true)}"`
+    + ` fill="${palette.seal}"/><g fill="none" stroke="${palette.paper}" stroke-linecap="round">`
+    + `${ring(R - 3, 0.35)}${ring(R - 3.8, 0.15)}<path transform="translate(${cx} ${cy})"`
+    + ` d="${spiro(24, 11, 9, R - 5)}" stroke-width="0.14"/></g>`
+    + `<circle cx="${cx}" cy="${cy}" r="1.3" fill="${palette.paper}"/></svg>`;
 }
 // #endregion
 
@@ -252,10 +259,8 @@ function sealSvg() {
 const FONTS = { Rosarivo: ['400', '400i'], 'Pinyon Script': ['400'], Aboreto: ['400'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await loadSvg('guilloche.svg', guillocheSvg());
-await loadSvg('seal.svg', sealSvg());
-const doc = await buildDocumentWithFonts({ markdown: merged, metadata, resources },
-  config(),
+await Promise.all([loadSvg('guilloche.svg', guillocheSvg()), loadSvg('seal.svg', sealSvg())]);
+const doc = await buildDocumentWithFonts({ markdown: merged, metadata, resources }, config,
   kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Certificate with a guilloche border',
   es: 'Diploma con orla de guilloché' }) });

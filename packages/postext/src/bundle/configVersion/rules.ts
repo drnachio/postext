@@ -229,6 +229,9 @@
  *   whose front matter gives `article.fpage` start there
  *   (`page.pageNumbering.fromArticle`), where up to 1.133 they started at
  *   `startAt` ({@link pinLegacyArticlePageNumbers}).
+ * - 27 (#2105): a `<math>` element in the text is the formula it draws
+ *   (`markdown.mathml`), where up to 1.136 its markup printed as text
+ *   ({@link pinLegacyMathML}).
  * - 22 (#1400): the HTML viewer breaks its lines with Knuth–Plass
  *   (`htmlViewer.optimalLineBreaking: true`), where up to 1.67 the screen
  *   edition replaced `bodyText.optimalLineBreaking` with a line-by-line
@@ -267,9 +270,10 @@
  * as 24 was written by postext 1.120 to 1.137 and gets the version-25 pin
  * (which every older one gets too); one stored as 25 was written by
  * postext 1.134 or 1.133 and gets the version-26 pins (which every older
- * one gets too).
+ * one gets too); one stored as 26 was written by postext 1.134 to 1.136
+ * and gets the version-27 pin (which every older one gets too).
  */
-export const CONFIG_VERSION = 26;
+export const CONFIG_VERSION = 27;
 
 /** The rules that merge a partial heading break onto its level's. */
 export const HEADING_BREAK_RULES = 3;
@@ -408,3 +412,5 @@ export const DIAGRAM_INPUT_RULES = 25;
  *  pages from its first page (#2020, #2021). */
 export const BOX_FIRST_INDENT_RULES = 26;
 export const ARTICLE_PAGE_NUMBER_RULES = 26;
+/** The rules that read MathML written in the text (#2105). */
+export const MATHML_INPUT_RULES = 27;

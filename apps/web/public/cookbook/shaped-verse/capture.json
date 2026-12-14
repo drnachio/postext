@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "shaped-verse",
-  "sourceHash": "1ad9ace5ac51c477245ea28839a93576e75b149de533f2ea85f6064bb61e0b55",
+  "sourceHash": "4d67846fd020be84aa5baeede0c850b5e3e44eb3066eda7ede5ecd2e3184fc1c",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.362Z",
+  "capturedAt": "2026-12-14T13:12:37.588Z",
   "variants": {
     "en": {
-      "hash8": "cbe3afc8",
+      "hash8": "a9d11f59",
       "vdtHash": "082848f2224dd50763aabc6d9e886c0a4cf7025f",
       "timings": {
-        "importMs": 828,
+        "importMs": 810,
         "fontsMs": 1,
-        "buildMs": 39,
-        "totalMs": 3470,
+        "buildMs": 40,
+        "totalMs": 1640,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "IM Fell Great Primer"
         ],
         "pages": 4,
-        "ownLines": 99
+        "ownLines": 107
       },
       "pages": [
         {
@@ -114,7 +114,7 @@
       },
       "sandbox": {
         "file": "shaped-verse.postext",
-        "bytes": 21279,
+        "bytes": 21354,
         "folio": "900eced1",
         "chapters": [
           {
@@ -159,6 +159,9 @@
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -181,11 +184,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 55,
+        "configLeaves": 60,
         "designElements": 0,
         "directives": [
           ":::space",
@@ -222,9 +226,10 @@
         "features": [
           "page-background",
           "page-breaks",
+          "screen-overrides",
           "vertical-space"
         ],
-        "suggestedLevel": 1
+        "suggestedLevel": 2
       },
       "diagnostics": {
         "converged": true,
@@ -239,16 +244,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -262,13 +257,13 @@
       }
     },
     "es": {
-      "hash8": "969819b2",
+      "hash8": "aea5b2ce",
       "vdtHash": "1e804c02163c4fb940ee74f4ee44862215295e65",
       "timings": {
-        "importMs": 1288,
+        "importMs": 809,
         "fontsMs": 0,
-        "buildMs": 38,
-        "totalMs": 3346,
+        "buildMs": 40,
+        "totalMs": 1626,
         "builds": 1
       },
       "specimen": {
@@ -290,7 +285,7 @@
           "IM Fell Great Primer"
         ],
         "pages": 4,
-        "ownLines": 99
+        "ownLines": 107
       },
       "pages": [
         {
@@ -366,7 +361,7 @@
       },
       "sandbox": {
         "file": "shaped-verse.postext",
-        "bytes": 21016,
+        "bytes": 21090,
         "folio": "900eced1",
         "chapters": [
           {
@@ -411,6 +406,9 @@
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -433,11 +431,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 55,
+        "configLeaves": 60,
         "designElements": 0,
         "directives": [
           ":::space",
@@ -474,9 +473,10 @@
         "features": [
           "page-background",
           "page-breaks",
+          "screen-overrides",
           "vertical-space"
         ],
-        "suggestedLevel": 1
+        "suggestedLevel": 2
       },
       "diagnostics": {
         "converged": true,
@@ -490,16 +490,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -5202,6 +5202,9 @@ export interface SandboxLabels {
   warningsMathMathmlDetail: string;
   warningsMathSpeechDetail: string;
   warningsMathSpeechFallbackDetail: string;
+  warningsMathMathmlInvalidDetail: string;
+  warningsMathMathmlContentDetail: string;
+  warningsMathMathmlElementDetail: string;
   scoreStylesResetConfirm: string;
   scoreStylesEmpty: string;
   scoreStyleAdd: string;
@@ -5448,6 +5451,8 @@ export interface SandboxLabels {
   markdownCompatGfm: string;
   markdownCompatNone: string;
   markdownCompatTooltip: string;
+  markdownMathml: string;
+  markdownMathmlTooltip: string;
   citationsPreview: string;
   citationsPreviewLoading: string;
   citationsPreviewUnavailable: string;

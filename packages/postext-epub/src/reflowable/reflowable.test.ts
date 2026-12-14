@@ -1359,3 +1359,204 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(css).toContain('aside.pt-callout-panel p.ps-refs.pt-ps-mid {\n  margin-block-end: 0.421em;\n}');
   });
 });
+
+describe('callout titleStyle indent and lineHeight in reflowable EPUB (#2107)', () => {
+  it('emits padding-inline-start and line-height for indented callout titles', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(12), lineHeight: pt(12) },
+      calloutStyles: [{
+        id: 'dialogue',
+        backgroundEnabled: false,
+        titleStyle: { fontWeight: 400, textTransform: 'uppercase', lineHeight: pt(12), indent: pt(86.4), gap: pt(0) },
+      }],
+    };
+    const md = [':::callout{type="dialogue" title="Dora"}', 'Which car?', ':::'].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/aside\.pt-callout-dialogue > \.pt-callout-title \{[^}]*line-height: 1;[^}]*padding-inline-start: 7\.2em;/);
+  });
+});
+
+describe(':::space and :::pagebreak in reflowable EPUB (#2109)', () => {
+  it('preserves explicit vertical space tiers and page breaks on headings and paragraphs', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(12), lineHeight: pt(18), textAlign: 'center', firstLineIndent: pt(0) },
+      headings: {
+        levels: [
+          { level: 1, fontSize: pt(24), lineHeight: pt(36) },
+          { level: 2, fontSize: pt(18), lineHeight: pt(27) },
+          { level: 3, fontSize: pt(12), lineHeight: pt(18), marginTop: pt(0), marginBottom: pt(0) },
+        ],
+      },
+    };
+    const md = [
+      '# The Temple',
+      '',
+      'First stanza.',
+      '',
+      ':::space',
+      '',
+      'Second stanza.',
+      '',
+      ':::space{lines=6}',
+      '',
+      '### Note',
+      '',
+      ':::pagebreak',
+      '',
+      '### Colophon',
+      '',
+      'Cambridge, 1633.',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const body = files.get('text/chapter-001.xhtml')!;
+    expect(body).toContain('<p class="pt-space-1">Second stanza.</p>');
+    expect(body).toMatch(/<h2[^>]*class="[^"]*pt-space-3"[^>]*>Note<\/h2>/);
+    expect(body).toMatch(/<h3[^>]*class="[^"]*pt-break-before"[^>]*>(?:<span epub:type="pagebreak"[^>]*><\/span>)?Colophon<\/h3>/);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('.pt-chapter .pt-space-1 {\n  margin-block-start: 1.5rem;\n}');
+    expect(css).toContain('.pt-chapter .pt-space-3 {\n  margin-block-start: 4.5rem;\n}');
+    expect(css).toContain('.pt-chapter .pt-break-before {\n  page-break-before: always;\n  break-before: page;\n  margin-block-start: 3rem;\n}');
+  });
+});
+
+describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () => {
+  it('emits composite attr templates and preserves superscript inline marks', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const at = (to: 'container' | `#${string}`, edge: 'top-left' | 'below') => ({ anchor: { to, edge } });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(10), lineHeight: pt(14) },
+      headings: {
+        levels: [{
+          level: 1,
+          numberingTemplate: '{1:I}',
+          breakBefore: { enabled: false },
+          advancedDesign: {
+            enabled: true,
+            slot: {
+              elements: [
+                { kind: 'text', id: 'number', content: 'Lettre {number}', fontSize: pt(9), placement: at('container', 'top-left') },
+                { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(15), italic: true, placement: at('#number', 'below') },
+                { kind: 'text', id: 'dateline', content: '{attr.place}, le {attr.date}.', fontSize: pt(10), italic: true, inlineMarks: true, placement: at('#title', 'below') },
+              ],
+            },
+          },
+        }],
+      },
+    };
+    const md = [
+      '# Frédéric à Voltaire {place="À Charlottembourg" date="6 juin 1740"}',
+      '',
+      'Mon cher ami,',
+      '',
+      '# Voltaire à Frédéric {place="À Paris" date="1^er^ avril 1778"}',
+      '',
+      'Sire,',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta"><em>À Charlottembourg, le 6 juin 1740.</em></p>');
+    expect(ch1).toContain('<p class="pt-heading-meta"><em>À Paris, le 1</em><em><sup>er</sup></em><em> avril 1778.</em></p>');
+  });
+
+  it('inherits resourceTypes[].defaultPlacement width and align for non-wrapped figures (#2114)', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#a00"/></svg>';
+    const resources: Resource[] = [
+      {
+        id: 'cherries', typeId: 'fregio', kind: 'svg', createdAt: 0, updatedAt: 0,
+        svg: { fileId: 'cherries.svg', width: 120, height: 120 }, altText: 'Two cherries',
+      },
+      {
+        id: 'wide', typeId: 'fregio', kind: 'svg', createdAt: 0, updatedAt: 0,
+        svg: { fileId: 'wide.svg', width: 120, height: 120 }, altText: 'Full-width ornament',
+        placement: { position: 'here', width: 1 },
+      },
+    ];
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      resourceTypes: [{
+        id: 'fregio', name: 'Fregio', namePlural: 'Fregi', shortLabel: 'Fregio',
+        captionPrefix: '', numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal',
+        defaultPlacement: { position: 'here', width: 0.16, align: 'center' },
+      }],
+    };
+    const md = '# Chapter I\n\nBody text.\n\n::resource{id="cherries"}\n\n::resource{id="wide"}';
+    const { pub, files } = await render([layOut(md, cfg, resources)], {
+      resourceBytes: (fileId) => (fileId === 'cherries.svg' || fileId === 'wide.svg'
+        ? { bytes: new TextEncoder().encode(svg), mediaType: 'image/svg+xml' }
+        : undefined),
+    });
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toMatch(/<figure id="res-cherries"><img src="\.\.\/images\/[^"]+" alt="Two cherries" style="width:16%"\/><\/figure>/);
+    expect(ch1).toMatch(/<figure id="res-wide"><img src="\.\.\/images\/[^"]+" alt="Full-width ornament"\/><\/figure>/);
+  });
+
+  it('emits non-decorative heading design images once and avoids doubling leading separators (#2117)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#234"/></svg>';
+    const resources: Resource[] = [
+      { id: 'dawn', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0, svg: { fileId: 'dawn.svg', width: 400, height: 300 }, altText: 'Ridges at dawn' },
+      { id: 'storm', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0, svg: { fileId: 'storm.svg', width: 800, height: 300 }, altText: 'Storm across the range' },
+      { id: 'deco', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0, svg: { fileId: 'deco.svg', width: 40, height: 40 } },
+    ];
+    const plate = (id: string, resourceId: string, withCaption: boolean) => ({
+      id,
+      span: 'page' as const,
+      advancedDesign: {
+        enabled: true,
+        slot: {
+          elements: [
+            { kind: 'image' as const, id: 'pic', resourceId, placement: { anchor: { to: 'page' as const, edge: 'top-left' as const }, size: { width: mm(200), height: mm(150) } } },
+            { kind: 'image' as const, id: 'mark', resourceId: 'deco', decorative: true, placement: { anchor: { to: 'page' as const, edge: 'top-right' as const }, size: { width: mm(10), height: mm(10) } } },
+            ...(withCaption
+              ? [
+                { kind: 'text' as const, id: 'num', content: '{attr.n}', fontSize: pt(13), placement: { anchor: { to: 'page' as const, edge: 'bottom-left' as const } } },
+                { kind: 'text' as const, id: 'hour', content: '· {attr.hora}', fontSize: pt(8), placement: { anchor: { to: '#num' as const, edge: 'right-of' as const } } },
+              ]
+              : []),
+          ],
+        },
+      },
+    });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+      headingStyles: [
+        plate('plate', '{attr.art}', true),
+        plate('spread-right', '{attr.art}', false),
+      ],
+    };
+    const md = [
+      '# Dawn {style="plate" art="dawn" n="I" hora="08:12"}',
+      '',
+      '# Storm {style="plate" art="storm" n="III" hora="16:40"}',
+      '',
+      '# Storm {style="spread-right" art="storm"}',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, resources)], {
+      resourceBytes: (fileId) => (['dawn.svg', 'storm.svg', 'deco.svg'].includes(fileId)
+        ? { bytes: new TextEncoder().encode(svg), mediaType: 'image/svg+xml' }
+        : undefined),
+    });
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta">I · 08:12</p>');
+    expect(ch1).not.toContain('· ·');
+    expect(ch1).toMatch(/<figure id="hd-[^"]+"><img src="\.\.\/images\/[^"]*dawn[^"]*" alt="Ridges at dawn"\/><\/figure>/);
+    const stormMatches = ch1.match(/alt="Storm across the range"/g) ?? [];
+    expect(stormMatches).toHaveLength(1);
+    const stormHeadings = ch1.match(/>Storm<\/h1>/g) ?? [];
+    expect(stormHeadings).toHaveLength(1);
+    expect(ch1).not.toContain('deco');
+  });
+});

@@ -1,0 +1,67 @@
+---
+title: "Formulas pasted as MathML"
+summary: "A statistics chapter whose formulas are MathML pasted from an encyclopedia, a journal's XML and a hand-written file, set as if they had been written in TeX."
+plain: "A chapter of a statistics book whose formulas were copied from web pages and article files in the format browsers use for maths, and that Postext sets on the page without anyone rewriting them."
+description: "MathML from Wikipedia, JATS and hand-written files pasted into the Markdown: Postext reads each <math> element as a formula, numbered by its id."
+question: "Can I paste MathML formulas from Wikipedia or a journal article into Postext?"
+aliases: ["MathML", "paste formulas", "Wikipedia formulas", "JATS", "mml:math", "MathML to LaTeX", "mathMLToTex", "markdown.mathml"]
+---
+
+## What you'll build
+
+Two pages of a statistics primer on a 156 × 234 mm trim, set in Crimson Pro with brick-red Fira Sans headings: the normal distribution, its density, standard scores, the 68–95–99.7 rule and the covariance matrix of two variables. Every formula in the Markdown is MathML, none of it TeX. The density was pasted from an encyclopedia page, the rule from a journal article's XML and the rest was written by hand. The pages show three numbered display equations, cited by number in the text, and inline formulas set on the line like any `$…$`. Under the pages, the recipe lists the TeX Postext read from each element.
+
+## Method
+
+### 1 · Paste the `<math>` element where the formula goes
+
+<Excerpt region="answer" />
+
+Postext reads a `<math>` element in the text as the formula it draws (since postext 1.137). Inside a line of text it is an inline formula; alone on its lines with `display="block"` it is a display formula. `markdown.mathml` is on by default: the [short answer](#the-short-answer) states it so the choice can be seen. Code spans and fences keep their MathML as code, so a chapter can also show the markup it talks about.
+
+### 2 · Take the TeX when the source gives it
+
+An encyclopedia page that renders formulas with MathJax publishes each one as a `<semantics>` element: the presentation tree and, beside it, an `<annotation encoding="application/x-tex">` holding the TeX the author wrote. Postext sets the formula from that annotation and drops the `{\displaystyle …}` wrapper the page adds, so the density in these pages is the author's own TeX, with its `\left(` and `\right)`. The comments and character references the page leaves inside the tree (`&#x03C3;<!-- σ -->`) do no harm.
+
+### 3 · Convert presentation MathML when there is no TeX
+
+The rule comes from the XML of a journal article in JATS, where MathML carries an `mml:` prefix and no annotation. Postext converts its tree element by element: the table, aligned right and left, becomes an `aligned` block; the covariance matrix, a table between parentheses, becomes a `pmatrix`. Fractions, roots, scripts, accents, stretchy fences and `mathvariant` (the script N of the normal) are converted the same way.
+
+### 4 · Number a formula by its `id`
+
+The `id` of a display element works as a `\label`: `<math display="block" id="eq:rule">` is numbered (2), and `\eqref{eq:rule}` in the text prints the number and links to it. The `id` can be added to pasted MathML that has none.
+
+### 5 · See what Postext read
+
+<Excerpt region="read" />
+
+`mathMLToTex(xml)` is the reading the build applies, exported for your own code. Under the pages, each element is listed with where its TeX came from (the annotation or the presentation tree) and the TeX itself.
+
+## Variations
+
+### Print the markup instead
+
+A chapter about MathML that quotes elements outside code needs them printed as written. `markdown.mathml: false` turns the reading off for the whole book.
+
+```diff
+-const markdownReading = { mathml: true };
++const markdownReading = { mathml: false };
+```
+
+### Keep the TeX in the chapter
+
+To convert a chapter once and keep TeX in it, replace each element with what `mathMLToTex` returns, between `$` or `$$`, and add `\label{…}` for its `id`.
+
+```js
+const tex = markdown.replace(/<math\b[\s\S]*?<\/math>/g, (xml) => {
+  const read = mathMLToTex(xml);
+  if (!read.ok) return xml;
+  return read.display ? `$$${read.tex}${read.id ? ` \\label{${read.id}}` : ''}$$` : `$${read.tex}$`;
+});
+```
+
+## Pitfalls
+
+- Markup that is not well formed (an element closed out of order, or never closed) prints as text, with a `mathmlInvalid` warning that names the element. Pasted fragments lose their closing tag more often than anything else.
+- Content MathML (`<apply>`, `<ci>`), which describes meaning rather than layout, has nothing to draw. Without a TeX annotation it prints in red with `mathmlContentOnly`; most sources that write Content MathML also give a presentation tree or the TeX.
+- Elementary-maths layouts (`<mlongdiv>`, `<mstack>`) are read as a row of their content and lose their layout, with a `mathmlElement` warning. Write a long division as a table or in TeX.

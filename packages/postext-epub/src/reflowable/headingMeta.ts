@@ -1,9 +1,9 @@
 // Helpers for heading metadata carried in advancedDesign / openerBand slots
-// (#2099, #2101) and paragraph-style group tracking (#2100, #2101).
-import type { ResolvedConfig, VDTBlock } from 'postext';
+// (#2099, #2101, #2112) and paragraph-style group tracking (#2100, #2101).
+import type { ResolvedConfig, ResolvedDesignElement, VDTBlock, VDTDesignTextBlock } from 'postext';
 import { dimensionToPx, featureFamilyParts, parseFontString, primaryFontFamily } from 'postext';
-import type { CalloutNode, InlineItem, Node, ParagraphNode } from './model.js';
-import { fontPx } from './inline.js';
+import type { CalloutNode, Format, InlineItem, Node, ParagraphNode } from './model.js';
+import { fontPx, idOf } from './inline.js';
 
 export interface LastParaEntry {
   node: ParagraphNode;
@@ -13,27 +13,162 @@ export interface LastParaEntry {
   bottom: number;
 }
 
+const ATTR_REF_RE = /\{attr\.([A-Za-z_][A-Za-z0-9_-]*)\}/g;
+const LEADING_SEP_RE = /^\s*[·•|]\s*/;
+
+function trimLeadingSep(items: InlineItem[]): InlineItem[] {
+  const out = items.map((item) => ({ ...item }));
+  for (let i = 0; i < out.length; i++) {
+    const it = out[i]!;
+    if (it.t !== 'text') break;
+    const stripped = it.text.replace(LEADING_SEP_RE, '');
+    if (stripped.length > 0) {
+      it.text = stripped;
+      return out.slice(i);
+    }
+  }
+  return [];
+}
+
+function designBlockItems(b: VDTDesignTextBlock, italic: boolean): InlineItem[] {
+  const out: InlineItem[] = [];
+  const baseWeight = parseFontString(b.fontString)?.weight ?? 400;
+  b.lines.forEach((line, li) => {
+    if (li > 0 && out.length > 0) out.push({ t: 'text', text: ' ', fmt: {} });
+    if (line.runs && line.runs.length > 0) {
+      for (const run of line.runs) {
+        if (run.leader || !run.text) continue;
+        const parsed = parseFontString(run.fontString);
+        const fmt: Format = {};
+        if (parsed ? parsed.style === 'italic' : italic) fmt.italic = true;
+        if ((parsed?.weight ?? baseWeight) >= 600) fmt.bold = true;
+        if (run.baselineShift && run.baselineShift < 0) fmt.script = 'sup';
+        else if (run.baselineShift && run.baselineShift > 0) fmt.script = 'sub';
+        out.push({ t: 'text', text: run.text, fmt });
+      }
+    } else if (line.text) {
+      out.push({ t: 'text', text: line.text, fmt: italic ? { italic: true } : {} });
+    }
+  });
+  return out;
+}
+
+function isCompositeAttrElement(
+  el: ResolvedDesignElement | undefined,
+  attrs: Record<string, string> | undefined,
+): boolean {
+  if (!el || el.kind !== 'text' || /\{titleText\}/.test(el.content) || !attrs) return false;
+  let matched = false;
+  for (const m of el.content.matchAll(ATTR_REF_RE)) {
+    if (attrs[m[1]!]?.trim()) matched = true;
+  }
+  return matched;
+}
+
+function headingSlotElements(block: VDTBlock, config: ResolvedConfig): readonly ResolvedDesignElement[] | undefined {
+  const style = block.headingStyleId ? config.headingStyles.find((s) => s.id === block.headingStyleId) : undefined;
+  if (style?.overrides.advancedDesign?.enabled) return style.overrides.advancedDesign.slot.elements;
+  const level = config.headings.levels.find((l) => l.level === (block.headingLevel ?? 1));
+  return level?.advancedDesign?.enabled ? level.advancedDesign.slot.elements : undefined;
+}
+
 /** Non-artifact `{attr.*}` text from a heading's `designOverlay` or page-spanning
  *  `openerBand` as a metadata paragraph, or undefined when none differs from `label`. */
 export function headingDesignMeta(
   design: NonNullable<VDTBlock['designOverlay']>,
-  attrs: Record<string, string> | undefined,
+  block: VDTBlock,
+  config: ResolvedConfig,
   label: string,
-  dir: 'ltr' | 'rtl' | undefined,
 ): ParagraphNode | undefined {
+  const attrs = block.attrs;
+  const slotElements = headingSlotElements(block, config);
   const seen = new Set<string>([label.trim()]);
   const inl: InlineItem[] = [];
   for (const b of design.blocks) {
-    if (b.kind !== 'text' || b.artifact || !b.attr) continue;
-    const raw = (attrs?.[b.attr] ?? b.lines.map((l) => l.text).join(' ')).trim();
-    const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
-    if (!text || seen.has(text)) continue;
-    seen.add(text);
-    if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
+    if (b.kind !== 'text' || b.artifact) continue;
+    const composite = !b.attr && isCompositeAttrElement(
+      slotElements?.find((el) => el.id === b.elementId),
+      attrs,
+    );
+    if (!b.attr && !composite) continue;
     const italic = /\bitalic\b/i.test(b.fontString);
-    inl.push({ t: 'text', text, fmt: italic ? { italic: true } : {} });
+    const hasRuns = b.lines.some((l) => (l.runs?.length ?? 0) > 0);
+    if (composite || hasRuns) {
+      const text = b.lines.map((l) => l.text).join(' ').trim();
+      if (!text || seen.has(text)) continue;
+      seen.add(text);
+      let items = designBlockItems(b, italic);
+      if (inl.length > 0) {
+        items = trimLeadingSep(items);
+        if (items.length === 0) continue;
+        inl.push({ t: 'text', text: ' · ', fmt: {} });
+      }
+      inl.push(...items);
+    } else {
+      const raw = (attrs?.[b.attr!] ?? b.lines.map((l) => l.text).join(' ')).trim();
+      const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
+      if (!text || seen.has(text)) continue;
+      seen.add(text);
+      const cleaned = inl.length > 0 ? text.replace(LEADING_SEP_RE, '') : text;
+      if (!cleaned) continue;
+      if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
+      inl.push({ t: 'text', text: cleaned, fmt: italic ? { italic: true } : {} });
+    }
   }
-  return inl.length > 0 ? { k: 'p', inl, cls: ['pt-heading-meta'], ...(dir ? { dir } : {}) } : undefined;
+  return inl.length > 0 ? { k: 'p', inl, cls: ['pt-heading-meta'], ...(block.direction ? { dir: block.direction } : {}) } : undefined;
+}
+
+/** True when a hidden heading is the continuation half of a print spread whose
+ *  title and full picture were just emitted by the preceding heading (#2117). */
+export function isSpreadContinuation(
+  design: VDTBlock['designOverlay'] | undefined,
+  block: VDTBlock,
+  book: { images: Set<string>; headings: readonly { label: string }[] },
+): boolean {
+  if (!block.hidden || !design) return false;
+  const prev = book.headings[book.headings.length - 1]?.label;
+  const title = (block.sourceTitle ?? block.lines.map((l) => l.text).join(' ')).trim();
+  if (!prev || !title || prev !== title) return false;
+  let repeatedImage = false;
+  for (const b of design.blocks) {
+    if (b.kind === 'text' && !b.artifact) return false;
+    if (b.kind === 'image' && b.fileId && b.altText) {
+      if (!book.images.has(b.fileId)) return false;
+      repeatedImage = true;
+    }
+  }
+  return repeatedImage;
+}
+
+/** Content nodes from a heading's `designOverlay` or page-spanning `openerBand`:
+ *  its metadata paragraph plus any non-decorative content pictures (`altText`),
+ *  deduplicated by `fileId` so spread halves emit the plate once (#2117). */
+export function headingDesignNodes(
+  design: NonNullable<VDTBlock['designOverlay']>,
+  block: VDTBlock,
+  config: ResolvedConfig,
+  label: string,
+  book: { images: Set<string>; altText: boolean },
+): Node[] {
+  const out: Node[] = [];
+  const meta = headingDesignMeta(design, block, config, label);
+  if (meta) out.push(meta);
+  for (const b of design.blocks) {
+    if (b.kind !== 'image' || !b.fileId || !b.altText || book.images.has(b.fileId)) continue;
+    book.images.add(b.fileId);
+    book.altText = true;
+    out.push({
+      k: 'figure',
+      id: idOf('hd-', `${block.pageIndex}-${b.fileId}`),
+      pre: [],
+      fileId: b.fileId,
+      alt: b.altText,
+      caption: [],
+      captionAbove: false,
+      note: [],
+    });
+  }
+  return out;
 }
 
 /** Innermost enclosing callout style id for a styled paragraph inside a callout,
@@ -83,4 +218,22 @@ export function paragraphStyleOf(block: VDTBlock, config: ResolvedConfig, bodyPx
     return Math.abs(size - px) < 0.01 && s.italic === italic && s.textAlign === block.textAlign && sameFamily(s.fontFamily);
   });
   return matches.length === 1 ? matches[0]!.id : undefined;
+}
+
+/** Apply `pt-space-<tier>` (from `:::space`) and `pt-break-before` (from `:::pagebreak`)
+ *  classes to a block's class list, recording used tiers on the book (#2109). */
+export function applyDirectiveClasses(
+  block: VDTBlock,
+  cls: string[],
+  book: { spaceTiers?: Set<number>; pageBreaks?: boolean },
+): void {
+  if (block.pageBreakBefore) {
+    cls.push('pt-break-before');
+    book.pageBreaks = true;
+  }
+  if (block.spaceBefore && block.spaceBefore > 0) {
+    const tier = Math.max(1, Math.min(3, Math.round(block.spaceBefore)));
+    cls.push(`pt-space-${tier}`);
+    (book.spaceTiers ??= new Set()).add(tier);
+  }
 }

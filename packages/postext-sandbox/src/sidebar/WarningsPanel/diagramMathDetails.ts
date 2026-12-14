@@ -45,6 +45,9 @@ export function mathDetail(payload: MathPayload, labels: SandboxLabels): string 
     mathmlUnsupported: labels.warningsMathMathmlDetail,
     speechUnavailable: labels.warningsMathSpeechDetail,
     speechFallback: labels.warningsMathSpeechFallbackDetail,
+    mathmlInvalid: labels.warningsMathMathmlInvalidDetail,
+    mathmlContentOnly: labels.warningsMathMathmlContentDetail,
+    mathmlElement: labels.warningsMathMathmlElementDetail,
   }[payload.problem];
   return text.replace('__tex__', quoted).replace('__name__', payload.name ?? '');
 }

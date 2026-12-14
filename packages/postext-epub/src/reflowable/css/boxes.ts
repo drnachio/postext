@@ -135,15 +135,18 @@ export function createBoxRules(deps: BoxRulesDeps) {
     }
     const t = s.titleStyle;
     const tPx = px(t.fontSize);
+    const tIndent = px(t.indent, tPx);
     out.push(rule(under('> .pt-callout-title'), [
       fam(t.fontFamily),
       `font-size: ${round(tPx / bPx)}em`,
       `font-weight: ${t.fontWeight}`,
       `font-style: ${t.italic ? 'italic' : 'normal'}`,
       color(t.color),
+      t.lineHeight && lh(t.lineHeight, tPx),
       t.textTransform === 'uppercase' && 'text-transform: uppercase',
       t.letterSpacing.value !== 0 && `letter-spacing: ${round(px(t.letterSpacing, tPx) / tPx)}em`,
       t.letterSpacing.value !== 0 && TRACKED_LIGATURES,
+      tIndent > 0 && `padding-inline-start: ${round(tIndent / tPx)}em`,
       `margin-block-end: ${round(px(t.gap, tPx) / tPx)}em`,
       'text-indent: 0',
     ]));

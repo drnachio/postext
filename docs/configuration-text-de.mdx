@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Fließtext',
   description: 'Typografie und Satzregeln für den Fließtext: Schrift, Schriftgrad, Durchschuss, Farben, Einzüge, Blocksatz, Zitate, Verse, Abschnittswechsel, Tabulatoren, Initialen und die Lesart von Markdown',
   lang: 'de',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '25 min',
   order: 7,
   parent: 'configuration',
@@ -731,7 +731,7 @@ Stellen Sie sicher, dass die gewählte Schriftfamilie vor dem Satz geladen ist (
 
 ## Wie Markdown gelesen wird
 
-`markdown.compat` bestimmt, ob die Engine neben der Syntax von Postext auch GitHub Flavored Markdown liest. Die Einstellung gilt für das ganze Buch und steht außerhalb von `bodyText`. Seit postext 1.119.
+`markdown.compat` bestimmt, ob die Engine neben der Syntax von Postext auch GitHub Flavored Markdown liest (seit postext 1.119), `markdown.mathml`, ob sie Formeln in MathML liest (seit postext 1.137). Beide Einstellungen gelten für das ganze Buch und stehen außerhalb von `bodyText`; in der Sandbox heißen sie **Syntax** und **MathML lesen** und stehen unter Gestaltung › Typografie › Markdown.
 
 <table>
   <thead>
@@ -749,6 +749,12 @@ Stellen Sie sicher, dass die gewählte Schriftfamilie vor dem Satz geladen ist (
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> liest Tabellen mit senkrechten Strichen als Tabellenressourcen, Bilder allein in ihrer Zeile als Bildressourcen, Trennlinien als Abschnittswechsel (<a href="#abschnittswechsel">Abschnittswechsel</a>) sowie Referenzlinks und Autolinks als gewöhnliche Links und meldet jede Umwandlung als Inhaltswarnung <code>gfmConverted</code> (siehe <a href="/de/docs/document-format#markdown-aus-anderen-werkzeugen">Dokumentformat › Markdown aus anderen Werkzeugen</a>). <code>'none'</code> liest nur die Syntax von Postext, wie bis postext 1.118: Diese Konstrukte erscheinen als Text, Bilder werden weggelassen.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Liest ein <code>&lt;math&gt;</code>-Element im Text als die Formel, die es darstellt, und zwar aus seiner TeX-Annotation, wenn es eine hat (siehe <a href="/de/docs/document-format-inline#mathml-im-text">Dokumentformat › MathML im Text</a>). <code>false</code> gibt sein Markup als Text aus, wie bis postext 1.136.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -757,4 +763,4 @@ Stellen Sie sicher, dass die gewählte Schriftfamilie vor dem Satz geladen ist (
 markdown: { compat: 'none' },
 ```
 
-Konfigurationen, die unter `configVersion` 22 oder älter gespeichert wurden, erhalten beim Lesen `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), es sei denn, ihre Kapitel enthalten nachweislich keines dieser Konstrukte; so ändert kein gespeichertes Buch seine Seiten (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)). Eine gespeicherte Konfiguration behält `markdown` nur, wenn der Wert `'none'` ist. Die Kommandozeile setzt ihn für einen Lauf mit `--markdown gfm|none` (siehe [Kommandozeile](/de/docs/command-line#optionen-für-jedes-buch)).
+Konfigurationen, die unter `configVersion` 22 oder älter gespeichert wurden, erhalten beim Lesen `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), es sei denn, ihre Kapitel enthalten nachweislich keines dieser Konstrukte; so ändert kein gespeichertes Buch seine Seiten (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)). Konfigurationen, die unter `configVersion` 26 oder älter gespeichert wurden, erhalten auf dieselbe Weise `markdown: { mathml: false }` (`pinLegacyMathML`), wenn ein Kapitel `<math` enthalten kann oder die Kapitel nicht übergeben werden. Eine gespeicherte Konfiguration behält `markdown` nur, wenn `compat` den Wert `'none'` oder `mathml` den Wert `false` hat. Die Kommandozeile setzt ihn für einen Lauf mit `--markdown gfm|none` (siehe [Kommandozeile](/de/docs/command-line#optionen-für-jedes-buch)).

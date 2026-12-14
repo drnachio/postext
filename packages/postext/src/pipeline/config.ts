@@ -234,9 +234,11 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     // Only a config that prints its links or styles them carries them: every
     // other one resolves (and hashes) as it did before #1302.
     ...(config?.links?.print === 'inline' || config?.links?.print === 'notes' || config?.links?.style ? { links: resolveLinksConfig(config.links) } : {}),
-    // Only a config that turns GitHub-flavoured Markdown off carries it
-    // (#1950).
-    ...(config?.markdown?.compat === 'none' ? { markdown: { compat: 'none' as const } } : {}),
+    // Only a config that turns GitHub-flavoured Markdown (#1950) or MathML
+    // (#2105) off carries it.
+    ...(config?.markdown?.compat === 'none' || config?.markdown?.mathml === false
+      ? { markdown: { ...(config.markdown.compat === 'none' ? { compat: 'none' as const } : {}), ...(config.markdown.mathml === false ? { mathml: false as const } : {}) } }
+      : {}),
     ...(config?.diagrams || config?.diagramThemes?.length ? { diagrams: resolveDiagramsConfig(config.diagrams, config.diagramThemes) } : {}),
     ...(hasConditions(config?.conditions, config?.variables) ? { conditions: resolveConditionsConfig(config?.conditions, config?.variables, config?.locale) } : {}),
     ...(config?.glossary ? { glossary: resolveGlossaryConfig(config.glossary) } : {}),

@@ -6084,6 +6084,149 @@
       }
     }
   },
+  "mathml-input": {
+    "label": {
+      "en": "MathML in the text",
+      "es": "MathML en el texto",
+      "ca": "MathML al text",
+      "zh": "正文中的 MathML",
+      "ar": "MathML داخل النص",
+      "ja": "本文中のMathML",
+      "pt": "MathML no texto",
+      "fr": "MathML dans le texte",
+      "de": "MathML im Text",
+      "it": "MathML nel testo",
+      "el": "MathML μέσα στο κείμενο",
+      "ru": "MathML в тексте"
+    },
+    "definition": {
+      "en": "A <math> element written in the Markdown, pasted from Wikipedia, a MathJax or Pandoc page, Word or a journal’s XML, is set as the formula it draws (markdown.mathml, on by default): from its TeX annotation when it has one, otherwise from its presentation MathML; a display element’s id numbers it. mathMLToTex gives the TeX of one element.",
+      "es": "Un elemento <math> escrito en el Markdown, pegado de Wikipedia, de una página con MathJax o Pandoc, de Word o del XML de una revista, se compone como la fórmula que dibuja (markdown.mathml, activado por defecto): a partir de su anotación TeX si la tiene y, si no, de su MathML de presentación; el id de un elemento destacado lo numera. mathMLToTex da el TeX de un elemento.",
+      "ca": "Un element <math> escrit al Markdown, enganxat de la Viquipèdia, d’una pàgina amb MathJax o Pandoc, del Word o de l’XML d’una revista, es compon com la fórmula que dibuixa (markdown.mathml, activat per defecte): a partir de la seva anotació TeX si en té i, si no, del seu MathML de presentació; l’id d’un element destacat el numera. mathMLToTex dona el TeX d’un element.",
+      "zh": "写在 Markdown 中的 <math> 元素（从维基百科、MathJax 或 Pandoc 页面、Word 或期刊 XML 粘贴而来）会排成它所描绘的公式（markdown.mathml，默认开启）：有 TeX 注释时据注释排出，否则据表现型 MathML 排出；行间元素的 id 为其编号。mathMLToTex 给出单个元素的 TeX。",
+      "ar": "عنصر <math> مكتوب في Markdown، منسوخ من ويكيبيديا أو من صفحة MathJax أو Pandoc أو من Word أو من XML مجلة، يُصفّ صيغةً كما يرسمها (markdown.mathml، مفعّل افتراضيًا): من تعليق TeX إن وُجد، وإلا من MathML العرضي؛ ومعرّف id العنصر المنفصل يرقّمه. وتعطي mathMLToTex نص TeX لعنصر واحد.",
+      "ja": "Markdown に書かれた <math> 要素（Wikipedia、MathJax や Pandoc のページ、Word、論文誌の XML から貼り付けたもの）は、それが描く数式として組まれます（markdown.mathml、既定でオン）。TeX の注釈があればそれから、なければ表示用 MathML から組み、別行立て要素の id で番号を付けます。mathMLToTex は要素ひとつの TeX を返します。",
+      "pt": "Um elemento <math> escrito no Markdown, colado da Wikipédia, de uma página com MathJax ou Pandoc, do Word ou do XML de uma revista, é composto como a fórmula que desenha (markdown.mathml, ativado por padrão): a partir da anotação TeX quando a tem, senão do MathML de apresentação; o id de um elemento destacado o numera. mathMLToTex dá o TeX de um elemento.",
+      "fr": "Un élément <math> écrit dans le Markdown, collé depuis Wikipédia, une page MathJax ou Pandoc, Word ou le XML d’une revue, est composé comme la formule qu’il dessine (markdown.mathml, actif par défaut) : depuis son annotation TeX quand il en a une, sinon depuis son MathML de présentation ; l’id d’un élément centré le numérote. mathMLToTex donne le TeX d’un élément.",
+      "de": "Ein im Markdown geschriebenes <math>-Element, eingefügt aus Wikipedia, einer MathJax- oder Pandoc-Seite, Word oder dem XML einer Zeitschrift, wird als die Formel gesetzt, die es zeichnet (markdown.mathml, standardmäßig an): aus seiner TeX-Annotation, wenn es eine hat, sonst aus seinem Presentation MathML; die id eines abgesetzten Elements nummeriert es. mathMLToTex liefert das TeX eines Elements.",
+      "it": "Un elemento <math> scritto nel Markdown, incollato da Wikipedia, da una pagina MathJax o Pandoc, da Word o dall’XML di una rivista, viene composto come la formula che disegna (markdown.mathml, attivo per impostazione predefinita): dalla sua annotazione TeX se ce l’ha, altrimenti dal suo MathML di presentazione; l’id di un elemento in display lo numera. mathMLToTex dà il TeX di un elemento.",
+      "el": "Ένα στοιχείο <math> γραμμένο στο Markdown, επικολλημένο από τη Wikipedia, από σελίδα MathJax ή Pandoc, από το Word ή από το XML περιοδικού, στοιχειοθετείται ως ο τύπος που σχεδιάζει (markdown.mathml, ενεργό από προεπιλογή): από τη σημείωση TeX όταν υπάρχει, αλλιώς από τη MathML παρουσίασης· το id ενός στοιχείου σε απομόνωση το αριθμεί. Η mathMLToTex δίνει το TeX ενός στοιχείου.",
+      "ru": "Элемент <math>, записанный в Markdown и вставленный из Википедии, со страницы с MathJax или Pandoc, из Word или из XML журнала, набирается как формула, которую он рисует (markdown.mathml, включено по умолчанию): по аннотации TeX, если она есть, иначе по Presentation MathML; id выключного элемента даёт ему номер. mathMLToTex возвращает TeX одного элемента."
+    },
+    "aliases": {
+      "en": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "paste formulas",
+        "Wikipedia formulas",
+        "JATS formulas",
+        "MathML to LaTeX",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "es": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "pegar fórmulas",
+        "fórmulas de Wikipedia",
+        "fórmulas de JATS",
+        "MathML a LaTeX",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "ca": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "zh": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "ar": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "ja": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "pt": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "fr": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "de": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "it": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "el": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ],
+      "ru": [
+        "MathML",
+        "<math>",
+        "mml:math",
+        "mathMLToTex",
+        "markdown.mathml"
+      ]
+    },
+    "group": "text",
+    "since": "1.137.0",
+    "docs": {
+      "slug": "document-format-inline",
+      "heading": {
+        "en": "MathML in the text",
+        "es": "MathML en el texto",
+        "ca": "MathML al text",
+        "zh": "正文中的 MathML",
+        "ar": "MathML داخل النص",
+        "ja": "本文中のMathML",
+        "pt": "MathML no texto",
+        "fr": "MathML dans le texte",
+        "de": "MathML im Text",
+        "it": "MathML nel testo",
+        "el": "MathML μέσα στο κείμενο",
+        "ru": "MathML в тексте"
+      }
+    }
+  },
   "escapes": {
     "label": {
       "en": "Escapes and literal characters",

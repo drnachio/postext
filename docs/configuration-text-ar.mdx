@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'نص المتن',
   description: 'تنضيد نص المتن: الخط والحجم وتباعد الأسطر، والألوان والإزاحات، وضبط الأسطر وأعراف التنضيد، والاقتباسات الكتلية، والشعر، وفواصل الأقسام، ومواضع الجدولة، والحروف الاستهلالية، وقراءة Markdown',
   lang: 'ar',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '27 دقيقة',
   order: 7,
   parent: 'configuration',
@@ -734,7 +734,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 
 ## قراءة Markdown
 
-يحدّد `markdown.compat` هل يقرأ المحرّك GitHub Flavored Markdown إلى جانب صيغة Postext. وهو إعداد للكتاب كله، خارج `bodyText`. منذ postext 1.119.
+يحدّد `markdown.compat` هل يقرأ المحرّك GitHub Flavored Markdown إلى جانب صيغة Postext (منذ postext 1.119)، ويحدّد `markdown.mathml` هل يقرأ الصيغ الرياضية المكتوبة بلغة MathML (منذ postext 1.137). وكلاهما إعداد للكتاب كله، خارج `bodyText`؛ وهما في Sandbox الخياران **الصياغة** و**قراءة MathML** في التصميم › الطباعة › Markdown.
 
 <table>
   <thead>
@@ -752,6 +752,12 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> يقرأ الجداول بالخطوط العمودية موارد جداول، والصور الواقفة وحدها في سطرها موارد صور، والفواصل الموضوعية فواصل أقسام (<a href="#فواصل-الأقسام">فواصل الأقسام</a>)، والروابط المرجعية والروابط التلقائية روابط عادية، ويسجّل كل تحويل تحذيرَ محتوى <code>gfmConverted</code> (انظر <a href="/ar/docs/document-format#markdown-من-أدوات-أخرى">صيغة المستند › Markdown من أدوات أخرى</a>). و<code>'none'</code> يقرأ صيغة Postext وحدها كما كانت حتى postext 1.118: تُطبع هذه البنى نصًّا وتُسقَط الصور.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>يقرأ عنصر <code>&lt;math&gt;</code> في النص صيغةً رياضية كما يرسمها، من نص TeX المرفق به إن وُجد (انظر <a href="/ar/docs/document-format-inline#mathml-داخل-النص">صيغة المستند › MathML داخل النص</a>). و<code>false</code> يطبع ترميزه نصًّا، كما كان حتى postext 1.136.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -760,4 +766,4 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 markdown: { compat: 'none' },
 ```
 
-تُثبَّت الإعدادات المحفوظة تحت `configVersion` 22 أو ما قبله على `markdown: { compat: 'none' }` عند قراءتها (`pinLegacyMarkdown`)، ما لم يُعرف أن فصولها خالية من هذه البنى كلها، فلا يتغيّر أي كتاب محفوظ في صفحاته (انظر [الحزم التي كتبها postext 1.4 أو ما قبله](/ar/docs/configuration-bundles#الحزم-التي-كتبها-postext-14-أو-ما-قبله)). ولا تحتفظ الإعدادات المحفوظة بالمفتاح `markdown` إلا إذا كانت قيمته `'none'`. ويضبطه سطر الأوامر لتشغيل واحد عبر `--markdown gfm|none` (انظر [سطر الأوامر](/ar/docs/command-line#خيارات-لكل-كتاب)).
+تُثبَّت الإعدادات المحفوظة تحت `configVersion` 22 أو ما قبله على `markdown: { compat: 'none' }` عند قراءتها (`pinLegacyMarkdown`)، ما لم يُعرف أن فصولها خالية من هذه البنى كلها، فلا يتغيّر أي كتاب محفوظ في صفحاته (انظر [الحزم التي كتبها postext 1.4 أو ما قبله](/ar/docs/configuration-bundles#الحزم-التي-كتبها-postext-14-أو-ما-قبله)). وتُثبَّت الإعدادات المحفوظة تحت `configVersion` 26 أو ما قبله بالطريقة نفسها على `markdown: { mathml: false }` (`pinLegacyMathML`) إذا أمكن أن يحوي أحد الفصول `<math`، أو إذا لم تُمرَّر الفصول. ولا تحتفظ الإعدادات المحفوظة بالمفتاح `markdown` إلا إذا كانت قيمة `compat` هي `'none'` أو قيمة `mathml` هي `false`. ويضبطه سطر الأوامر لتشغيل واحد عبر `--markdown gfm|none` (انظر [سطر الأوامر](/ar/docs/command-line#خيارات-لكل-كتاب)).

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Format du document',
   description: 'Le dialecte Markdown lu par Postext : en-tête YAML, blocs de prose, attributs de titre, lettrines, blocs de code, Markdown venu de GitHub, des modèles de langage et de Pandoc, fonctions volontairement exclues et bonnes pratiques de rédaction.',
   lang: 'fr',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '20 min',
   order: 26,
   plainSummary: "Cette page explique comment rédiger des manuscrits que Postext sait composer et mettre en page. Vous écrivez dans un dialecte Markdown épuré et prévisible, où quelques signes suffisent pour baliser titres, listes, emphase, formules mathématiques et liens. Vous y découvrirez le fonctionnement de l’en-tête YAML, des blocs de texte, des attributs de titre, des lettrines et des blocs de code, comment se lit le Markdown écrit pour GitHub, par un modèle de langage ou avec Pandoc, ainsi que les syntaxes volontairement écartées. Quatre pages complémentaires détaillent les directives, les marques en ligne, les notes et renvois, puis les figures et tableaux, avant de conclure sur des habitudes de rédaction éprouvées.",
@@ -376,6 +376,10 @@ Le [guide de style][guide] traite de l’orthographe ; écrivez à <editor@examp
 
 [guide]: https://example.com/style "Règles maison"
 ```
+
+### Formules en MathML
+
+Une page enregistrée depuis Wikipédia, ou produite par Pandoc avec `--mathml`, contient ses formules sous forme d’éléments `<math>`. Depuis postext 1.137, elles sont lues comme des formules (`markdown.mathml`, activé par défaut), à partir de leur annotation TeX quand elles en portent une ; voir [MathML dans le texte](/fr/docs/document-format-inline#mathml-dans-le-texte).
 
 ### Livres créés avant la 1.119
 

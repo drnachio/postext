@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 065 · Pocket classic: short chapters that run on ═══════════
 // https://postext.dev/en/cookbook/short-chapters-run-on
 // Code: MIT · Text: Machado de Assis, Dom Casmurro, 1899 (PD, Gutenberg #55752) · Plate: painted
-// Fonts: Tinos (Apache 2.0), Abril Fatface, League Spartan (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Tinos (Apache 2.0), Abril Fatface, League Spartan (SIL OFL 1.1) · Needs postext ≥ 1.136.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -50,7 +50,7 @@ const chapterHead = { enabled: true, slot: { elements: [ // no span: the head st
     placement: { ...at('container', 'top', 0, RULE_Y), size: { width: mm(8) } } },
 ] } }; // 11.7 mm deep: the head takes three lines, and the text under it stays on the grid
 const chapters = { level: 1, numberingTemplate: '{1:I}', // {number} prints CXIX, CXX…
-  fontSize: pt(TITLE), // the hidden heading line, measured in the headings' face
+  fontSize: pt(11.5), marginBottom: pt(3.5), // hidden under the design; 3 lines on the grid
   breakBefore: { enabled: false }, marginTop: pt(2 * LEAD), advancedDesign: chapterHead };
 // The keep rules are on by default. avoidWidows keeps widowMinLines (2) lines of a paragraph
 // at the foot of a page, and headings.keepWithNext takes the head along when the paragraph
@@ -92,7 +92,8 @@ const footer = { elements: [folio('verso-folio', 'even', 'top-left', OUTER),
 // the text column, and no running head or folio prints on it. Each design reaches the foot of
 // the page, so the heading reserves the whole page and the text starts on the next one.
 const onPage = (y, size) => ({ ...at('page', 'top', 0, y), ...(size && { size }) });
-const cover = { id: 'cover', numbered: false, span: 'page',
+const cover = { id: 'cover', numbered: false, span: 'page', fontFamily: DISPLAY, fontWeight: 400,
+  fontSize: pt(24), color: col('plum'),
   advancedDesign: { enabled: true, slot: { elements: [
     { kind: 'box', id: 'top-band', style: { backgroundColor: col('plum') },
       placement: { ...at('page', 'top-left'), size: { width: 'fill', height: mm(62) } } },
@@ -112,7 +113,8 @@ const cover = { id: 'cover', numbered: false, span: 'page',
   ] } } };
 // The plate faces the first page of text: the morning sea off Flamengo, captioned with the
 // line of chapter CXXIII it illustrates, which the heading carries in its quote attribute.
-const plate = { id: 'plate', numbered: false, span: 'page',
+const plate = { id: 'plate', numbered: false, span: 'page', fontSize: pt(10), color: col('plum'),
+  textTransform: 'uppercase',
   advancedDesign: { enabled: true, slot: { elements: [
     { kind: 'image', id: 'sea', resourceId: 'sea',
       placement: { ...at('page', 'top-left'), size: { width: 'fill', height: 'fill' } } },
@@ -141,19 +143,30 @@ const colophon = { id: 'colophon', placement: 'bottom', backgroundEnabled: false
   body: { fontFamily: TEXT, fontSize: pt(7.6), lineHeight: pt(LEAD * 0.8), color: col('muted'),
     italicColor: col('muted'), textAlign: 'left', firstLineIndent: pt(0) } };
 
-const config = () => ({
-  locale: LOCALE,
-  colorPalette,
-  page,
-  layout: { layoutType: 'single' },
-  bodyText,
-  // The heading's own line is hidden under its design but still measured, in this face.
-  headings: { fontFamily: LABEL, fontWeight: 600, levels: [chapters] },
-  headingStyles: [cover, plate],
-  calloutStyles: [colophon],
-  header,
-  footer,
-});
+// Screen edition (htmlViewer.overrides): continuous flow, compact cover & plate, inline colophon.
+const onCol = (y, size) => ({ ...at('container', 'top', 0, y), ...(size && { size }) });
+const band = (y, h) => ({ ...at('container', 'top-left', 0, y),
+  size: { width: 'fill', height: mm(h) } });
+const inCol = (s, h, p) => ({ ...s, span: 'column', marginBottom: mm(8),
+  advancedDesign: { enabled: true, minHeight: mm(h), slot: {
+    elements: s.advancedDesign.slot.elements.map((e, i) => ({ ...e, placement: p[i] })) } } });
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  calloutStyles: [{ ...colophon, placement: 'here', marginTop: pt(2 * LEAD) }],
+  headingStyles: [
+    inCol(cover, 148, [band(0, 44), onCol(27), onCol(52, { width: 'fill' }),
+      onCol(90, { width: mm(12) }), band(100, 48), onCol(108, { width: mm(20) }), onCol(134)]),
+    inCol(plate, 162, [onCol(0, { width: mm(100), height: mm(162) }), onCol(132),
+      onCol(138, { width: mm(78) })]),
+  ] };
+
+const config = {
+  locale: LOCALE, colorPalette, page, layout: { layoutType: 'single' }, bodyText,
+  // The heading's own line is hidden under its design in print; reflowable EPUB uses these traits.
+  headings: { fontFamily: LABEL, fontWeight: 600, color: col('plum'), textAlign: 'center',
+    levels: [chapters] },
+  headingStyles: [cover, plate], calloutStyles: [colophon], header, footer,
+  htmlViewer: { overrides: screen },
+};
 
 // #region art: the series roundel, drawn in code in the book's two inks
 let seed = 1871; // Mulberry32, seeded: never Math.random() in a recipe
@@ -215,7 +228,7 @@ await loadImage('plate-1100.jpg', asset('plate-1100.jpg'));
 // #region excerpt: these pages continue a book: chapter CXVIII is under way, the next is CXIX
 const continuation = { headings: { h1: 118, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 } };
 // #endregion
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Dom Casmurro, a pocket edition',
   es: 'Dom Casmurro, edición de bolsillo' }) });

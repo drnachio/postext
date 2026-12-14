@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Body text',
   description: 'Typography and composition settings for running text: fonts, sizing, leading, color, indents, justification, blockquotes, verse, section breaks, tab stops, drop caps, and how Markdown is read',
   lang: 'en',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '26 min',
   order: 7,
   parent: 'configuration',
@@ -732,7 +732,7 @@ Make sure that family is loaded before layout runs (see [Custom fonts](/en/docs/
 
 ## Markdown reading
 
-`markdown.compat` decides whether the engine reads GitHub Flavored Markdown besides Postext's own syntax. It is a book-wide setting, outside `bodyText`. Since postext 1.119.
+`markdown.compat` decides whether the engine reads GitHub Flavored Markdown besides Postext's own syntax (since postext 1.119), and `markdown.mathml` whether it reads MathML formulas (since postext 1.137). Both are book-wide settings, outside `bodyText`; in the Sandbox they are **Syntax** and **Read MathML** in Design › Typography › Markdown.
 
 <table>
   <thead>
@@ -750,6 +750,12 @@ Make sure that family is loaded before layout runs (see [Custom fonts](/en/docs/
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> reads pipe tables as table resources, images alone on their line as picture resources, thematic breaks as section breaks (<a href="#section-breaks">Section breaks</a>), and reference links and autolinks as ordinary links, listing each conversion as a <code>gfmConverted</code> content warning (see <a href="/en/docs/document-format#markdown-from-other-tools">Document format › Markdown from other tools</a>). <code>'none'</code> reads Postext's syntax alone, as up to postext 1.118: these constructs print as text and images are left out.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Reads a <code>&lt;math&gt;</code> element in the text as the formula it draws, from its TeX annotation when it has one (see <a href="/en/docs/document-format-inline#mathml-in-the-text">Document format › MathML in the text</a>). <code>false</code> prints its markup as text, as up to postext 1.136.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -758,4 +764,4 @@ Make sure that family is loaded before layout runs (see [Custom fonts](/en/docs/
 markdown: { compat: 'none' },
 ```
 
-Configurations stored under `configVersion` 22 or older are pinned to `markdown: { compat: 'none' }` when they are read (`pinLegacyMarkdown`), unless their chapters are known to hold none of these constructs, so no stored book changes its pages (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)). A stored configuration keeps `markdown` only when it is `'none'`. The command line sets it for one run with `--markdown gfm|none` (see [Command line](/en/docs/command-line#options-for-every-book)).
+Configurations stored under `configVersion` 22 or older are pinned to `markdown: { compat: 'none' }` when they are read (`pinLegacyMarkdown`), unless their chapters are known to hold none of these constructs, so no stored book changes its pages (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)). Configurations stored under `configVersion` 26 or older are pinned to `markdown: { mathml: false }` the same way (`pinLegacyMathML`) when a chapter may hold `<math`, or when the chapters are not passed. A stored configuration keeps `markdown` only when `compat` is `'none'` or `mathml` is `false`. The command line sets it for one run with `--markdown gfm|none` (see [Command line](/en/docs/command-line#options-for-every-book)).

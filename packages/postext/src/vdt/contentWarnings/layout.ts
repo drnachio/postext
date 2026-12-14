@@ -94,8 +94,8 @@ export type LayoutWarning =
   | { kind: 'diagram'; resourceId: string; problem: DiagramProblem; name?: string; line?: number; text?: string; scale?: number; sizePt?: number;
       /** The language the diagram is written in, when not Mermaid (#1969). */
       format?: 'dot' | 'd2' | 'plantuml' }
-  /** `math` (#1959): `macroUnknown`, `mathmlUnsupported`, `speechUnavailable` or `speechFallback` (#1979: the speech engine could not start, `name` says why); `text` the formula's TeX. */
-  | { kind: 'math'; problem: 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable' | 'speechFallback'; name?: string; text?: string }
+  /** `math` (#1959): `macroUnknown`, `mathmlUnsupported`, `speechUnavailable` or `speechFallback` (#1979: the speech engine could not start, `name` says why); `text` the formula's TeX. MathML written in the text (#2105, found in the source): `mathmlInvalid` (not well-formed, printed as text; `name` says why), `mathmlContentOnly` (Content MathML with no presentation form or TeX annotation, printed in red; `name` the element) and `mathmlElement` (an element the reader does not know, read as its content; `name` the element). */
+  | { kind: 'math'; problem: 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable' | 'speechFallback' | 'mathmlInvalid' | 'mathmlContentOnly' | 'mathmlElement'; name?: string; text?: string }
   /** `emptyCaption` (#1151): a resource of a type with a caption prefix
    *  whose own caption is empty, so its caption line prints the label and
    *  number alone ("Figure 1.2."). Often meant (a numbered plate), often a

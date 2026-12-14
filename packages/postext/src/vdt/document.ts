@@ -75,9 +75,10 @@ export interface ResolvedConfig {
    *  they change (`typography.quotes` other than `'keep'`). */
   typography?: import('../types/text/typography.js').ResolvedTypographyConfig;
   /** How the Markdown is read (#1950); present only when GitHub-flavoured
-   *  Markdown is off (`markdown.compat: 'none'`), so a document that reads
-   *  it, the default, resolves as before. */
-  markdown?: { compat: 'none' };
+   *  Markdown (`markdown.compat: 'none'`) or MathML (`markdown.mathml:
+   *  false`, #2105) is off, so a document that reads both, the default,
+   *  resolves as before. */
+  markdown?: { compat?: 'none'; mathml?: false };
   /** Diagrams as code (#1958); present only when the config sets
    *  `diagrams` or `diagramThemes`, so a config that does not resolves as
    *  before. Read it through `diagramsOf`. */

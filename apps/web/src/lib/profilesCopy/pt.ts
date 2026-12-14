@@ -4,11 +4,27 @@ export const PT_BUNDLE: LocaleProfilesBundle = {
   profiles: {
     eyebrow: "Um motor para cada perfil",
     title: "Como o Postext se encaixa no seu jeito de trabalhar",
-    lead: "Você não precisa saber programar para diagramar um livro, nem ser designer editorial para gerar um PDF impecável via código. Escolha o seu perfil e veja por onde começar.",
+    lead: "Você não precisa saber programar nem dominar softwares de diagramação para publicar um livro — basta pedir ao seu agente de IA — e equipes técnicas ainda contam com um motor tipado pronto para gráfica. Escolha o seu caminho.",
     cards: [
       {
-        id: "publishers",
+        id: "ai",
         color: "blue",
+        badge: "Sem código · Do zero",
+        title: "Qualquer pessoa com um agente de IA",
+        pitch: "Abra o Claude Code, Antigravity, Codex ou o agente que preferir e peça para ele usar o Postext. Replique um documento que já tem ou crie um novo do zero, passe referências estéticas em palavras simples e itere sem nunca quebrar o layout.",
+        highlights: [
+          "Funciona com seus PDF, Word, PowerPoint ou InDesign — ou anotações soltas",
+          "Guie o visual com capturas, cores da marca ou descrições do dia a dia",
+          "Confira livros em 3D, PDF, HTML e EPUB na hora no Sandbox",
+        ],
+        ctaLabel: "Comece com um agente de IA",
+        href: "/docs/start-with-agents",
+        secondaryLabel: "Testar no Sandbox",
+        secondaryHref: "/sandbox",
+      },
+      {
+        id: "publishers",
+        color: "night",
         badge: "Edição e gráfica",
         title: "Editoras e diagramadores",
         pitch: "Chega de reposicionar caixas à mão toda vez que entra uma revisão. Defina o projeto gráfico uma única vez e deixe o Postext ajustar colunas, rodapés, sangrias e capas na hora.",
@@ -27,7 +43,7 @@ export const PT_BUNDLE: LocaleProfilesBundle = {
         color: "gilt",
         badge: "Escrita e ensino",
         title: "Autores, professores e pesquisadores",
-        pitch: "Concentre-se em escrever em Markdown limpo. O Postext garante que notas de rodapé, fórmulas, exercícios e referências cruzadas fiquem sempre no lugar certo.",
+        pitch: "Concentre-se nas suas ideias. O Postext garante que notas de rodapé, fórmulas, exercícios e referências cruzadas fiquem sempre no lugar certo.",
         highlights: [
           "Livro do aluno e livro do professor a partir do mesmo arquivo",
           "Fórmulas em LaTeX, partituras musicais e citações bibliográficas",
@@ -54,33 +70,30 @@ export const PT_BUNDLE: LocaleProfilesBundle = {
         secondaryLabel: "Ver receitas com código",
         secondaryHref: "/cookbook",
       },
-      {
-        id: "ai",
-        color: "night",
-        badge: "Automação e IA",
-        title: "Fluxos com IA e publicação multilíngue",
-        pitch: "Como tudo vive em texto simples e JSON estruturado, agentes de IA podem criar, traduzir e revisar livros inteiros sem nunca quebrar o projeto gráfico.",
-        highlights: [
-          "Formato aberto .postext com fontes, recursos e vários idiomas",
-          "Ferramentas WebMCP e skill pronta para migrar publicações",
-          "Tipografia nativa em 12 idiomas: latino, árabe, CJK e cirílico",
-        ],
-        ctaLabel: "Skill para agentes",
-        href: "/docs/skill",
-        secondaryLabel: "Ferramentas WebMCP",
-        secondaryHref: "/docs/webmcp",
-      },
     ],
   },
   learning: {
     eyebrow: "Por onde começar?",
     title: "Trilhas guiadas para o seu perfil",
-    lead: "A documentação cobre todo o motor, mas você não precisa lê-la de ponta a ponta. Siga o caminho que mais combina com o que você quer fazer:",
+    lead: "Você não precisa ler documentação técnica para alcançar qualidade gráfica. Comece do zero com seu agente de IA ou siga diretamente a trilha que mais combina com o que está construindo:",
     paths: [
+      {
+        id: "agent-zero",
+        featured: true,
+        color: "blue",
+        audience: "Comece do zero · Sem programar",
+        title: "Abra seu agente de IA e peça para usar o Postext",
+        summary: "Abra o Claude Code, Antigravity, Codex ou o agente que preferir e diga o que deseja publicar com o Postext: replicar trabalhos existentes, criar do zero, orientar a estética e iterar visualmente.",
+        steps: [
+          { label: "Comece com um agente: criar, replicar, estilizar e iterar", href: "/docs/start-with-agents" },
+          { label: "Revise e refine suas páginas no Sandbox", href: "/docs/sandbox" },
+          { label: "O que o Postext faz e por que supera PDFs genéricos", href: "/docs/introduction" },
+        ],
+      },
       {
         id: "start",
         color: "blue",
-        audience: "Primeira vez",
+        audience: "Bases práticas",
         title: "Quero entender o Postext em 15 minutos",
         summary: "Descubra por que ele existe, explore um livro ao vivo e aprenda a sintaxe básica para escrever seu primeiro documento.",
         steps: [
@@ -116,8 +129,8 @@ export const PT_BUNDLE: LocaleProfilesBundle = {
       {
         id: "ai",
         color: "night",
-        audience: "IA e automação",
-        title: "Quero migrar catálogos ou usar agentes de IA",
+        audience: "IA avançada e migração",
+        title: "Quero migrar catálogos ou automatizar com agentes",
         summary: "Converta livros existentes em pacotes .postext reutilizáveis e conecte agentes diretamente ao motor.",
         steps: [
           { label: "Pacotes .postext e coleções", href: "/docs/configuration-bundles" },

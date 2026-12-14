@@ -1988,5 +1988,22 @@
       "el": "Μεταβλητές γραμματοσειρές",
       "ru": "Вариативные шрифты"
     }
+  },
+  "mathMLToTex": {
+    "slug": "document-format-inline",
+    "heading": {
+      "en": "MathML in the text",
+      "es": "MathML en el texto",
+      "ca": "MathML al text",
+      "zh": "正文中的 MathML",
+      "ar": "MathML داخل النص",
+      "ja": "本文中のMathML",
+      "pt": "MathML no texto",
+      "fr": "MathML dans le texte",
+      "de": "MathML im Text",
+      "it": "MathML nel testo",
+      "el": "MathML μέσα στο κείμενο",
+      "ru": "MathML в тексте"
+    }
   }
 }

@@ -117,7 +117,7 @@ describe('DOT, D2 and PlantUML fences (#1969)', () => {
 
 describe('pinLegacyDiagramInputs (#1969)', () => {
   it('reads DOT, D2 and PlantUML fences of a book stored under 25 as code', () => {
-    expect(CONFIG_VERSION).toBe(26);
+    expect(CONFIG_VERSION).toBe(27);
     const content = 'Text\n\n```dot\ndigraph { a -> b }\n```\n';
     const base: PostextConfig = {};
     expect(migrateConfig(base, 24, { content }).diagrams).toEqual({ inputs: ['mermaid'] });

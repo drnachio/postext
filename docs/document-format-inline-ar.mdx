@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'التنسيق داخل السطر والصيغ الرياضية',
   description: 'دليل علامات التنسيق السطري في Postext: التوكيد، والروابط، والشارات، والتظليل، والحروف الكبيرة المصغّرة، ومواضع الجدولة، والنص العمودي، والعلامات الصينية واليابانية، واتجاه النص، وصيغ LaTeX الرياضية',
   lang: 'ar',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-14',
   readingTime: '30 دقيقة',
   order: 28,
   parent: 'document-format',
@@ -472,3 +472,31 @@ Apply the projection of \eqref{eq:projection} to any member of the class.
 
 By :ref{id="thm:main"}, the objective is unchanged.
 ```
+
+### MathML داخل النص
+
+يمكن أن تُكتب الصيغة أيضًا بلغة MathML، وهي الصورة التي تقدّمها بها ويكيبيديا، والصفحات المنضّدة بـMathJax أو Pandoc، ومحرّر المعادلات في Word، وملفات XML لمقالات المجلات العلمية. ومنذ postext 1.137 يُقرأ العنصر `<math>` في النص (أو `<mml:math>`، بأي بادئة لفضاء الأسماء) صيغةً رياضية كما يرسمها، كأنه كُتب بلغة TeX:
+
+- العنصر الواقع داخل سطر من النص صيغة سطرية، مثل `$…$`.
+- العنصر ذو `display="block"` (أو `mode="display"`) القائم وحده في أسطره صيغة عرض، مثل `$$…$$`. ويرقّمها معرّفه `id` كما يفعل `\label{…}`، فيعثر عليها `\eqref{eq:x}` و`:ref{id="eq:x"}`. أما عنصر `display="block"` الواقع وسط جملة فيُنضَّد داخل السطر بأسلوب صيغ العرض.
+- العنصر `<semantics>` الذي يحمل في `<annotation encoding="application/x-tex">` مصدر TeX، كما تكتبه ويكيبيديا وMathJax، يُقرأ من هذا المرفق، فتُنضَّد الصيغة من TeX مؤلفها نفسه. ويُحذف غلاف `{\displaystyle …}` الذي تضيفه ويكيبيديا.
+- عند غياب المرفق يُحوَّل MathML العرضي: الوحدات (`mi`، `mn`، `mo`، `mtext`، `ms`، `mspace`)، والأدلة والحدود (`msub`، `msup`، `munderover`…)، والكسور، والجذور، والعلامات والأقواس المعقوفة، والأقواس القابلة للتمدد، والجداول (مصفوفة بين قوسين، و`cases` بعد قوس معقوف، وصفوف محاذاة، وصفوف `mlabeledtr` بوسومها)، و`mstyle`، و`mathvariant`، و`mathcolor`، و`menclose`، و`mphantom`، و`mmultiscripts`.
+- يبقى MathML المكتوب داخل مقطع شيفرة أو كتلة شيفرة شيفرةً.
+
+ومن هنا تصبح الصيغة كغيرها: تأخذ إعدادات `math`، ويرسمها MathJax، وتعيد طبعتا HTML وEPUB وملف PDF الموسوم كتابتها بلغة MathML.
+
+```md
+الجذران هما <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>.
+
+<math display="block" id="eq:euler"><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math>
+
+تجمع متطابقة أويلر \eqref{eq:euler} خمسة ثوابت.
+```
+
+في لوحة **الفحوص** ثلاث مشكلات من فئة `math` تذكر ما عجزت القراءة عنه:
+
+- `mathmlInvalid`: الترميز غير سليم البنية (عنصر أُغلق في غير ترتيبه، أو لم يُغلق قط)، فيُطبع نصًّا.
+- `mathmlContentOnly`: MathML دلالي (`<apply>`، `<ci>`…) بلا صورة عرضية ولا مرفق TeX، فتُطبع الصيغة بالأحمر.
+- `mathmlElement`: عنصر لا يقرؤه Postext نُضِّد بمحتواه وحده (يفقد `<mlongdiv>` و`<mstack>` ترتيبهما، ويفقد `<mglyph>` صورته). راجع الصيغة.
+
+يطبع `markdown.mathml: false` الترميز نصًّا، كما كان يفعل postext 1.136 وما قبله (انظر [الإعدادات › قراءة Markdown](/ar/docs/configuration-text#قراءة-markdown)). وفي الشيفرة تُعيد الدالة `mathMLToTex(xml)` من `postext` صيغة TeX لعنصر واحد: `{ ok: true, tex, display, id, notes }`، أو `{ ok: false, reason }` لترميز لا تستطيع قراءته.

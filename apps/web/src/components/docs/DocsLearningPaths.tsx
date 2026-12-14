@@ -27,22 +27,41 @@ export function DocsLearningPaths({ locale }: { locale: string }) {
           {copy.paths.map((path) => (
             <div
               key={path.id}
-              className={`flex flex-col overflow-hidden rounded-md border border-rule bg-background dark:bg-elevated ${partClass(path.color)}`}
+              className={`relative flex flex-col overflow-hidden rounded-md border bg-background dark:bg-elevated ${
+                path.featured
+                  ? "border-(--part)/45 shadow-[0_14px_30px_-22px_rgba(14,16,20,0.45)] md:col-span-2"
+                  : "border-rule"
+              } ${partClass(path.color)}`}
             >
+              {path.featured && (
+                <div aria-hidden="true" className="h-1 w-full bg-(--part)" />
+              )}
               <div className="flex flex-1 flex-col p-4 md:p-5">
                 <span className="kicker text-[0.64rem] text-(--part-ink)">{path.audience}</span>
-                <h3 className="mt-1.5 font-head text-base font-bold leading-snug text-foreground">
+                <h3
+                  className={`mt-1.5 font-head font-bold leading-snug text-foreground ${
+                    path.featured ? "text-lg md:text-xl" : "text-base"
+                  }`}
+                >
                   {path.title}
                 </h3>
-                <p className="mt-1.5 font-body text-[0.86rem] leading-relaxed text-slate">
+                <p className="mt-1.5 max-w-3xl font-body text-[0.86rem] leading-relaxed text-slate">
                   {path.summary}
                 </p>
-                <ol className="mt-4 space-y-1 border-t border-rule pt-3">
+                <ol
+                  className={`mt-4 border-t border-rule pt-3 ${
+                    path.featured
+                      ? "grid grid-cols-1 gap-2 md:grid-cols-3"
+                      : "space-y-1"
+                  }`}
+                >
                   {path.steps.map((step, i) => (
                     <li key={step.href}>
                       <Link
                         href={step.href}
-                        className="group flex min-h-10 items-center gap-2.5 rounded px-1.5 py-1 font-sans text-[0.82rem] font-medium text-foreground transition-colors hover:bg-surface hover:text-(--part-ink)"
+                        className={`group flex min-h-10 items-center gap-2.5 rounded px-2 py-1.5 font-sans text-[0.82rem] font-medium text-foreground transition-colors hover:bg-surface hover:text-(--part-ink) ${
+                          path.featured ? "border border-rule/80 bg-surface/40" : ""
+                        }`}
                       >
                         <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-(--part) font-mono text-[0.68rem] font-bold text-(--part-ink)">
                           {i + 1}

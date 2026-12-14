@@ -5,6 +5,7 @@
 
 import type { ArticleMetadata } from '../article/types.js';
 import { initMathEngine } from '../math/engine.js';
+import { hasMathMLInput } from '../math/mathmlInput/pass.js';
 import { texLabels } from '../parse/equationLabels.js';
 import { extractFrontmatter } from '../parse/frontmatter.js';
 import type { ContentBlock } from '../parse/types.js';
@@ -95,7 +96,7 @@ export async function prepareJats(input: PrepareInput): Promise<JatsContext> {
   });
 
   const citations = await prepareJatsCitations(parsed, book, resources, ids);
-  const needsMath = settings.math !== 'tex' && (options.chapters.some((c) => c.markdown.includes('$')) || resources.some((r) => r.caption?.includes('$') || r.table?.model.rows.some((row) => row.some((cell) => cell.content.includes('$')))));
+  const needsMath = settings.math !== 'tex' && (options.chapters.some((c) => c.markdown.includes('$') || hasMathMLInput(c.markdown)) || resources.some((r) => r.caption?.includes('$') || r.table?.model.rows.some((row) => row.some((cell) => cell.content.includes('$')))));
   if (needsMath) {
     try {
       await initMathEngine();

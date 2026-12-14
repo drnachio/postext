@@ -1,0 +1,233 @@
+{/* docs/start-with-agents-en.mdx */}
+
+export const metadata = {
+  title: 'Start with an AI agent',
+  sidebarTitle: 'Start with an agent',
+  description: 'Use Postext without writing code: open Claude Code, Antigravity, Codex, or any AI agent to create new publications, replicate existing documents, guide aesthetics, and iterate visually',
+  lang: 'en',
+  lastUpdated: '2026-12-14',
+  readingTime: '7 min',
+  order: 0,
+  plainSummary: "You do not need to learn code, Markdown, or page-layout software to publish with Postext. Open whichever AI agent you prefer, such as Claude Code, Antigravity, or Codex, and tell it to use Postext for your book, report, magazine, or course. This guide shows how to replicate a document you already have or create a new one from scratch. It also explains how to share your aesthetic preferences in plain language and iterate on the finished pages inside your browser.",
+};
+
+# Start with an AI agent
+
+**Open your favorite AI agent and tell it to use Postext. That is enough to begin.**
+
+You do not need to know how Postext works under the hood, learn a special syntax, or master desktop publishing software to produce print-grade books, magazines, reports, workbooks, or manuals. If you already use an AI agent — **Claude Code**, **Antigravity**, **Codex**, Cursor, Gemini CLI, or any compatible tool — you can hand the technical work to the agent and stay focused on your ideas, your content, and how you want the pages to look.
+
+## Why pair Postext with an AI agent
+
+When you ask a general AI tool to produce a PDF or Word document directly, it usually improvises a fragile layout: awkward page breaks, unbalanced columns, drifting margins, broken footnotes, and images landing on the wrong page. Fixing one paragraph often unravels the next ten pages.
+
+**Postext solves that problem at the root.** It is a true editorial typesetting engine built on centuries of bookmaking craft: balanced columns, disciplined hyphenation, orphan and widow control, automatic numbering and cross-references, local footnotes, print covers with calculated spines, and native typography across 12 languages. Because Postext cleanly separates your text from your design rules, an AI agent can build, restyle, translate, and revise an entire publication without ever breaking the layout.
+
+With one project, you get the exact same pages ready for:
+
+- **Print-ready PDF** (including covers, bleed, and accessible PDF/UA)
+- **Interactive web pages** and a **3D Folio** book preview
+- **EPUB 3** e-books and **SCORM** learning packages
+- **Portable `.postext` bundles** you can open and inspect in your browser with nothing to install
+
+## All you need to get started
+
+You do not have to configure anything beforehand. Open your agent in the folder where your notes or source files live and mention **Postext** (`https://postext.dev`) in your very first message.
+
+```text
+Use Postext (https://postext.dev) to design and typeset this publication.
+Read postext.dev/llms.txt (or install the official Postext skill if helpful),
+render preview pages so we can review them together, and package a .postext
+file I can open in the Postext Sandbox.
+```
+
+Modern agents automatically read `https://postext.dev/llms.txt` or install the official Postext skill (`npx skills add drnachio/postext --skill postext-port`) when they need it. You stay in plain conversation from start to finish.
+
+## Two ways to start
+
+Most people arrive at Postext with one of two goals: recreating a publication they already have, or crafting a brand-new one from scratch.
+
+### 1. Replicate work you already have
+
+If you already have a book, textbook, report, catalog, manual, or deck in **PDF**, **Word (`.docx`)**, **PowerPoint (`.pptx`)**, **InDesign (`.idml`)**, **EPUB**, **HTML**, or even scanned pages, your agent can rebuild it in Postext while faithfully preserving your layout rules — or refreshing them where you ask.
+
+1. **Gather your material in one folder:** place your source document alongside any original high-resolution photos, logos, or diagrams you have.
+2. **Tell the agent what to preserve and what to improve:** let it know whether you want a faithful page-by-page match or a cleaner modern redesign of the same content.
+3. **Mention editions and languages:** if you own the publication and want a translated edition, a bilingual spread, or both a student and teacher version, say so right away.
+
+```text
+In this folder you will find my PDF report (annual-report.pdf) and our brand
+logos in /assets. Please use Postext (https://postext.dev) to recreate it as
+a clean Postext project that matches the original layout rules (margins,
+two-column body, callout boxes, and tables). Start with the first chapter so
+I can inspect the look before you convert the rest, and export a .postext file
+I can open in the Sandbox.
+```
+
+Once your publication lives in Postext, future updates, new editions, and translations take minutes instead of hours of manual re-layout.
+
+### 2. Create a brand-new publication from scratch
+
+You do not need an existing design to start. You can bring rough notes, interview transcripts, a Word draft, an outline, spreadsheets, or just an idea — and ask the agent to propose both the structure and the visual design.
+
+Tell the agent four simple things:
+
+- **What you are making:** a paperback novel, an A4 executive report, a magazine issue, a course workbook with exercises, a product catalog, or a technical handbook.
+- **Who will read it and where:** printed book, downloadable PDF, tablet/e-reader (EPUB), or interactive web page.
+- **What raw content you have:** point to your notes, drafts, data, or images (or ask the agent to draft an outline with you first).
+- **The visual tone you want:** described in everyday words or reference images (more on this below).
+
+```text
+I want to create a 40-page onboarding handbook for new team members using
+Postext (https://postext.dev). My rough notes are in notes.docx and our team
+photos and logo are in /images. Design it as a clean, welcoming A5 book with
+clear chapter openers, tip boxes, and a table of contents. First propose the
+structure and render a 4-page visual sample of Chapter 1 so we can agree on
+the aesthetic before building the full book.
+```
+
+## How to give aesthetic input (without design jargon)
+
+You never need to know terms like *leading*, *baseline grid*, or *Knuth–Plass justification* to direct the look of your publication. Good art direction works best in everyday language and concrete examples.
+
+### Share visual references
+
+A single picture communicates more than a page of adjectives. Drop any of these into your project folder and point your agent to them:
+
+- Screenshots or photos of books, magazines, or reports whose look you admire
+- Your organization's brand guide, website screenshot, logo, or color palette
+- An earlier issue or edition whose feel you want to echo
+
+Tell the agent **what you like** about each reference: *"I love the airy margins and bold chapter numbers in reference-1.png, but use our deep navy and warm sand palette from brand.pdf."*
+
+### Describe the feeling and reading rhythm
+
+Use this cheat sheet whenever you are not sure what to tell the agent:
+
+<table>
+  <thead>
+    <tr>
+      <th>What you care about</th>
+      <th>How to say it in plain words</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Page size and format</strong></td>
+      <td>"Pocket paperback (13 × 20 cm)", "Standard A4 report", "Square coffee-table magazine", "Compact field guide".</td>
+    </tr>
+    <tr>
+      <td><strong>Mood and personality</strong></td>
+      <td>"Warm literary novel", "Crisp Swiss annual report", "Playful illustrated workbook", "Calm academic monograph", "Bold editorial zine".</td>
+    </tr>
+    <tr>
+      <td><strong>Density and whitespace</strong></td>
+      <td>"Generous, airy margins that feel unhurried", "Compact two-column reference that fits a lot cleanly on each page".</td>
+    </tr>
+    <tr>
+      <td><strong>Color palette</strong></td>
+      <td>"Black ink on cream paper with one vermilion accent", "Each part gets its own band color", "Strict black-and-white for economical printing".</td>
+    </tr>
+    <tr>
+      <td><strong>Typography feel</strong></td>
+      <td>"Classic readable book serif for body text with clean sans headings", "Modern geometric sans throughout", "Clear hierarchy for quick scanning".</td>
+    </tr>
+    <tr>
+      <td><strong>Special editorial elements</strong></td>
+      <td>"Shaded takeaway boxes", "Margin notes next to key paragraphs", "Student exercises with a separate teacher's answer key", "Full print cover with spine".</td>
+    </tr>
+  </tbody>
+</table>
+
+### Ask for two visual directions on one chapter first
+
+Before your agent lays out an entire 150-page book, ask it to compose **just the first chapter** in two slightly different visual styles and show you rendered page images (or two `.postext` files). Comparing real pages side by side makes it effortless to say *"Option A's margins and headings, with Option B's callout boxes and warmer accent color."*
+
+## How to iterate on your document
+
+The biggest advantage of working with an agent and Postext is how effortlessly a publication evolves once the first draft exists.
+
+### 1. Inspect the pages in the Postext Sandbox
+
+Ask your agent to save a **`.postext` bundle** — one self-contained file holding your text, design, fonts, and images. Open the [Postext Sandbox](/en/sandbox) in any browser (no installation, no account needed) and open your file via **Books → New → Open a .postext file…**.
+
+Inside the Sandbox you can:
+
+- Flip through every spread on **Canvas** at crisp print resolution
+- Inspect the **PDF** exactly as it will print
+- Turn the pages in 3D inside the **Folio** view — including covers and spine
+- Preview **HTML** and **EPUB** versions of the very same layout
+- Make quick wording tweaks directly on the page if you spot a typo
+
+### 2. Give feedback like an editor talking to a designer
+
+When something does not feel quite right, tell your agent in natural language — just as you would mark up a proof for a book designer:
+
+- **Adjust the look:** *"Make the margins slightly wider"*, *"Give chapter openers a full colored band"*, *"Make the figure captions a touch smaller and italicized"*, *"Switch the glossary to two columns."*
+- **Reshape the content:** *"Turn these three stories into highlighted case-study boxes"*, *"Add a summary box at the end of every chapter"*, *"Keep the comparison table together on one page."*
+- **Create new variants and languages:** *"Produce a teacher's edition that reveals all exercise solutions"*, *"Translate the whole book into Spanish and German while keeping the exact same design"*, *"Build the print cover wrap with spine width calculated for 160 pages."*
+
+Because Postext recalculates the entire book cleanly on every pass, every page number, table of contents entry, footnote, figure reference, and balanced column updates automatically.
+
+### 3. Let the agent inspect its own work
+
+Modern AI agents can look at rendered images of the pages they produce. Ask your agent to render previews of key pages and check them visually before showing you each round — catching cramped headings, oversized tables, awkward page breaks, or clipped artwork automatically.
+
+## Four ready-to-use prompts
+
+Copy any of these into Claude Code, Antigravity, Codex, or your preferred agent and adapt the details to your project.
+
+### Replicate an existing document
+
+```text
+Use Postext (https://postext.dev) to replicate the publication in ./source.pdf
+(high-res figures are in ./images). Preserve the page size, column structure,
+typography feel, and callout boxes. First build a sample of the first 10 pages,
+render page previews to check visual quality yourself, and export a .postext
+bundle I can review in the Postext Sandbox.
+```
+
+### Start a new book or report from scratch
+
+```text
+Use Postext (https://postext.dev) to create a new publication from my draft
+notes in ./drafts. Audience: busy executives who will read it both as a PDF
+and in print. Format: A4, crisp editorial style with generous margins, clear
+pull quotes, and clean data tables. Propose an outline first, then render
+Chapter 1 as a visual proof so we can refine the design together.
+```
+
+### Steer the aesthetics with references
+
+```text
+Look at ./references/sample-spread.png and ./brand/colors.pdf. Update our
+Postext project so it captures that calm editorial spacing and bold chapter
+openers while using our brand colors and logo. Render two visual variations of
+Chapter 1 (one classic serif, one modern sans) so I can pick my favorite.
+```
+
+### Iterate, translate, and prepare for print
+
+```text
+Review the current Postext project and apply these revisions:
+1. Give chapter titles more breathing room above and below.
+2. Turn the "Key lessons" lists into shaded callout boxes.
+3. Add a Spanish edition alongside the English one using the exact same design.
+4. Export both a press-ready PDF and an updated .postext bundle for the Sandbox.
+```
+
+## Five tips for great results
+
+1. **Lock in the look on one chapter first.** Refining 8 pages is fast; once you love the style, applying it to 200 pages takes moments.
+2. **Keep everything in one project folder.** Put drafts, photos, logos, brand colors, and visual references in the same folder so your agent sees the full picture.
+3. **Ask for both PDF and `.postext`.** The PDF is ready to share or print immediately; the `.postext` file lets you inspect the live 3D book, HTML, EPUB, and print cover in the Sandbox anytime.
+4. **Separate content edits from design edits.** When iterating, say clearly whether you want the wording changed or only the presentation — your agent will keep your text untouched when tuning the layout.
+5. **Save checkpoints as you go.** Every `.postext` bundle is a complete, portable archive of your publication you can keep, share with colleagues, or hand back to any agent months later.
+
+## Where to go next (optional)
+
+You can stay in the agent-first workflow forever and never look under the hood. Whenever you feel curious:
+
+- **[Sandbox](/en/docs/sandbox)** — explore the browser workspace where you can preview 3D covers, PDF, HTML, and EPUB, or edit text and design visually.
+- **[Introduction to Postext](/en/docs/introduction)** — read the story of why Postext exists and what makes true editorial typesetting different from ordinary web pages.
+- **[Agent skill](/en/docs/skill)** — dive into the technical details of the `postext-port` skill and automated catalog migration scripts.

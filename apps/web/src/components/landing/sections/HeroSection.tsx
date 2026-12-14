@@ -4,16 +4,18 @@ import { version } from "postext/package.json";
 import { Link } from "@/i18n/navigation";
 import { Kicker } from "@/components/brand/Kicker";
 import { NewTabNote } from "@/components/ui/NewTabNote";
+import { getAgentFlowCopy } from "@/lib/agentFlowCopy";
 import { guideSandboxHref } from "../guideHref";
 import { HERO_SPREAD_BLEED } from "../HeroArt";
 import { HeroArtClient } from "../HeroArtClient";
-import { InstallChip } from "../InstallChip";
+import { HeroStarter } from "../HeroStarter";
 
 /** The cover: night in the dark theme, like the guide's; a paper spread
  *  in the light one. */
 export async function HeroSection() {
   const t = await getTranslations("Hero");
   const locale = await getLocale();
+  const agentFlow = getAgentFlowCopy(locale);
 
   return (
     <section
@@ -59,20 +61,20 @@ export async function HeroSection() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/sandbox"
+              href="/docs/start-with-agents"
               className="group inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-5 py-2.5 font-sans text-sm font-semibold text-brand-contrast shadow-[0_12px_30px_-10px_var(--brand)] transition-all hover:-translate-y-0.5 hover:bg-brand-hover"
             >
-              {t("openSandbox")}
+              {agentFlow.hero.agentCta}
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5">→</span>
             </Link>
-            <a
-              href="#install"
+            <Link
+              href="/sandbox"
               className="inline-flex min-h-11 items-center rounded-md border border-rule-strong bg-background/70 px-5 py-2.5 font-sans text-sm font-semibold text-foreground transition-colors hover:border-foreground/60 hover:bg-surface"
             >
-              {t("getStarted")}
-            </a>
+              {t("openSandbox")}
+            </Link>
           </div>
-          <InstallChip className="mt-6" />
+          <HeroStarter copy={agentFlow.hero} />
         </div>
 
         {/* The column bleeds by the art's own margin so the spread's edges

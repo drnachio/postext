@@ -1,39 +1,37 @@
-// A resource set upright on a vertical page, its frame narrowed to the
-// picture's width, and moving a laid-out resource block along x
-// (#1278: split out of resourceBlock.ts).
+// Narrowing a rotated picture's upright frame to its scaled width (for both
+// upright resources on vertical pages and turned figures on horizontal pages),
+// and moving a laid-out resource block along x (#1278, #2116).
 import { type ResolvedResourceBlock, createBoundingBox } from '../../../../vdt.js';
 import type { ResourceLayoutInput } from '../input.js';
-import { type ResourceBlockLayout, layoutResourceBlock } from '../resourceBlock.js';
+import type { ResourceBlockLayout } from '../resourceBlock.js';
 
-/** The share of its first width an upright picture keeps when its frame
- *  narrows (see `layoutUprightResourceBlock`): it may give up a quarter,
- *  about two caption lines in a full tier. */
+/** The share of its first width a rotated picture keeps when its frame
+ *  narrows (see `narrowRotatedPicture`): it may give up a quarter, about
+ *  two caption lines in a full tier or band. */
 const UPRIGHT_MIN_PICTURE_SHARE = 0.75;
 
 /**
- * A resource set upright on a vertical page (see `ResourceLayoutInput.
- * upright`): a counter-clockwise rotated block whose upright frame is as
- * wide as its picture. The frame is first tried `maxLength` wide, which
- * gives the picture its largest size (the caption on the fewest lines). A
- * picture the tier's height shrinks (or a bitmap narrower than that) gives
- * its width back, and the block is laid out again at the picture's width
- * so the caption wraps under it, a few rounds until the width holds. A
- * narrower frame is taken only while it fits the tier and the picture
- * keeps `UPRIGHT_MIN_PICTURE_SHARE` of its first width: a caption that
- * wraps onto more lines at each narrowing would otherwise squeeze the
- * picture to nothing and run the frame past the tier. When the rounds stop
- * short of a frame as wide as the picture, the frame narrows by bisection
- * to the least width at which the picture still keeps that share, and the
- * caption runs wider than the picture. The origin is block-relative
- * (`originX` 0, `originY` the block's height in the flow), as
- * `offsetResourceBlockToAbsolute` expects.
+ * Narrow a rotated picture's upright frame to the width the picture actually
+ * took after fitting across the band (`input.columnWidth`). The frame is first
+ * tried `maxLength` wide, which gives the picture its largest size (the
+ * caption on the fewest lines). A picture shrunk by the band's cross-width (or
+ * a bitmap narrower than `maxLength`) gives its excess width back, and the
+ * block is laid out again at the picture's width so its caption bar, caption
+ * lines and note fit the picture rather than stretching across the rest of the
+ * page (or a continuous scroll surface). A narrower frame is taken only while
+ * it fits the band and the picture keeps `UPRIGHT_MIN_PICTURE_SHARE` of its
+ * first width; otherwise bisection finds the least width at which it still
+ * does.
  */
-export function layoutUprightResourceBlock(input: ResourceLayoutInput, maxLength: number): ResourceBlockLayout {
-  const base: ResourceLayoutInput = { ...input, upright: undefined, rotate: 'ccw' };
-  const at = (length: number) => layoutResourceBlock({ ...base, rotatedLength: length });
+export function narrowRotatedPicture(
+  input: ResourceLayoutInput,
+  maxLength: number,
+  at: (length: number) => ResourceBlockLayout,
+): ResourceBlockLayout {
   let length = Math.max(1, maxLength);
   let out = at(length);
-  if (input.resource.kind === 'bitmap' || input.resource.kind === 'svg' || input.resource.kind === 'video') {
+  const k = input.resource.kind;
+  if (k === 'bitmap' || k === 'svg' || k === 'video' || k === 'diagram') {
     const floor = out.block.bodyRect.width * UPRIGHT_MIN_PICTURE_SHARE;
     const holds = (o: ResourceBlockLayout) =>
       o.block.rotation!.height <= input.columnWidth + 0.5 && o.block.bodyRect.width >= floor;
@@ -64,6 +62,22 @@ export function layoutUprightResourceBlock(input: ResourceLayoutInput, maxLength
       }
     }
   }
+  return out;
+}
+
+/**
+ * A resource set upright on a vertical page (see `ResourceLayoutInput.
+ * upright`): a counter-clockwise rotated block whose upright frame is narrowed
+ * to its picture's width. The origin is block-relative (`originX` 0, `originY`
+ * the block's height in the flow), as `offsetResourceBlockToAbsolute` expects.
+ */
+export function layoutUprightResourceBlock(
+  input: ResourceLayoutInput,
+  maxLength: number,
+  layoutIn: (next: ResourceLayoutInput) => ResourceBlockLayout,
+): ResourceBlockLayout {
+  const base: ResourceLayoutInput = { ...input, upright: undefined, rotate: 'ccw' };
+  const out = narrowRotatedPicture(base, maxLength, (length) => layoutIn({ ...base, rotatedLength: length }));
   const rotation = out.block.rotation!;
   rotation.originX = 0;
   rotation.originY = out.totalHeight;

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "letters-edition",
-  "sourceHash": "16d96d1473c7b7527dc648aba3540f9d4ec9eca6855024f382163703225c79c8",
+  "sourceHash": "3718113929ff83c38947e6783de9a27bf1bb869d5c50cb6476a6bd7da02dda06",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.817Z",
+  "capturedAt": "2026-12-14T13:42:33.037Z",
   "variants": {
     "en": {
-      "hash8": "812b2515",
+      "hash8": "3748879a",
       "vdtHash": "94bbdec012236e004e6a1c07ba0012da12454ade",
       "timings": {
-        "importMs": 890,
-        "fontsMs": 38,
-        "buildMs": 89,
-        "totalMs": 1793,
+        "importMs": 647,
+        "fontsMs": 36,
+        "buildMs": 57,
+        "totalMs": 1491,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "IM Fell French Canon"
         ],
         "pages": 5,
-        "ownLines": 161
+        "ownLines": 179
       },
       "pages": [
         {
@@ -125,7 +125,7 @@
       },
       "sandbox": {
         "file": "letters-edition.postext",
-        "bytes": 212055,
+        "bytes": 212497,
         "folio": "a3ceaa8c",
         "chapters": [
           {
@@ -187,6 +187,11 @@
           "headings.levels[].level",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -220,13 +225,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 222,
-        "designElements": 12,
+        "configLeaves": 288,
+        "designElements": 17,
         "directives": [
           ":::paragraphs",
           ":::verse"
@@ -272,6 +278,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "title-line-breaks",
           "unnumbered-headings",
@@ -292,16 +299,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "bundle locale fr, the document's language: en names its resource types otherwise"
@@ -320,13 +317,13 @@
       }
     },
     "es": {
-      "hash8": "00d6677f",
+      "hash8": "5b1be9b4",
       "vdtHash": "94bbdec012236e004e6a1c07ba0012da12454ade",
       "timings": {
-        "importMs": 2249,
-        "fontsMs": 79,
-        "buildMs": 54,
-        "totalMs": 3951,
+        "importMs": 642,
+        "fontsMs": 28,
+        "buildMs": 58,
+        "totalMs": 1494,
         "builds": 1
       },
       "specimen": {
@@ -348,7 +345,7 @@
           "IM Fell French Canon"
         ],
         "pages": 5,
-        "ownLines": 161
+        "ownLines": 179
       },
       "pages": [
         {
@@ -435,7 +432,7 @@
       },
       "sandbox": {
         "file": "letters-edition.postext",
-        "bytes": 212090,
+        "bytes": 212530,
         "folio": "a3ceaa8c",
         "chapters": [
           {
@@ -497,6 +494,11 @@
           "headings.levels[].level",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -530,13 +532,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 222,
-        "designElements": 12,
+        "configLeaves": 288,
+        "designElements": 17,
         "directives": [
           ":::paragraphs",
           ":::verse"
@@ -582,6 +585,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "title-line-breaks",
           "unnumbered-headings",
@@ -601,16 +605,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

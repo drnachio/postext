@@ -184,14 +184,16 @@ export function figureScoreXhtml(alt: string, score: NonNullable<FigureNode['sco
   return `<div class="pt-diagram" style="position:relative;margin:0.75em 0">${drawing}${links}</div>`;
 }
 
-/** Explicit non-wrapped figure width share and alignment from print placement (#2100). */
+/** Explicit non-wrapped figure width share and alignment from print placement
+ *  (resource override falling back to `resourceTypes[].defaultPlacement`, #2100, #2114). */
 export function figurePlacement(
   res: Resource,
   blockWidth: number,
   bodyWidth: number,
   wrapped: boolean,
+  typePlacement?: ResolvedResourceBlock['typePlacement'],
 ): { width?: number; align?: 'start' | 'center' | 'end' } {
-  const pw = !wrapped ? res.placement?.width : undefined;
+  const pw = !wrapped ? (res.placement?.width ?? typePlacement?.width) : undefined;
   let width: number | undefined;
   if (typeof pw === 'number' && pw > 0 && pw < 1) {
     width = pw;
@@ -199,7 +201,7 @@ export function figurePlacement(
     const share = bodyWidth / blockWidth;
     if (share > 0 && share < 0.99) width = share;
   }
-  const alignRaw = width !== undefined ? (res.placement?.align ?? 'left') : undefined;
+  const alignRaw = width !== undefined ? (res.placement?.align ?? typePlacement?.align ?? 'left') : undefined;
   const align = alignRaw === 'left' || alignRaw === 'start' ? 'start' : alignRaw === 'right' || alignRaw === 'end' ? 'end' : alignRaw === 'center' ? 'center' : undefined;
   return { ...(width !== undefined ? { width } : {}), ...(align ? { align } : {}) };
 }

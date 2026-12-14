@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 066 · Storybook chapters with vignettes and summaries ═══
 // https://postext.dev/en/cookbook/storybook-chapter-vignettes
 // Code: MIT · Text: C. Collodi, 1883 (PD, Gutenberg #52484) · Pictures: diffusion models
-// Fonts: Averia Serif Libre, Fredericka the Great, Quicksand (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Averia Serif Libre, Fredericka the Great, Quicksand (OFL 1.1) · Needs postext ≥ 1.136.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -27,7 +27,6 @@ const colorPalette = [
 const [TEXT, DISPLAY, LABEL] = ['Averia Serif Libre', 'Fredericka the Great', 'Quicksand'];
 const TRIM = { width: 190, height: 240 }; // mm
 const [TOP, INNER, OUTER] = [22, 22, 20]; // mm; mirrored, so the spine margin swaps sides
-const MEASURE = TRIM.width - INNER - OUTER; // 148 mm
 const [BODY, LEAD, LINES] = [13, 19, 29]; // pt, pt, and whole lines in the text block
 const BOTTOM = TRIM.height - TOP - (LINES * LEAD * 25.4) / 72; // mm: 23.6
 // Design-slot shorthands: a placement from an anchor's edge (mm), and a design text.
@@ -55,10 +54,11 @@ const opener = { enabled: true,
       placement: at('container', 'top', 0, 0,
         { width: mm(VIGNETTE.width), height: mm(VIGNETTE.height) }) },
     // The chapter line 6 mm under the picture's foot, the summary 5 mm under the chapter line.
-    text('chapter', '{titleText}', DISPLAY, 24, at('container', 'top-left', 0,
-      VIGNETTE.height + 6, { width: mm(MEASURE) }), { ...caps(2.4), lineHeight: 1 }),
-    text('summary', '{attr.summary}', TEXT, 12.5, at('#chapter', 'below',
-      (MEASURE - SUMMARY) / 2, 5, { width: mm(SUMMARY) }), { italic: true, lineHeight: 1.38 }),
+    text('chapter', '{titleText}', DISPLAY, 24, at('container', 'top', 0,
+      VIGNETTE.height + 6, { width: 'fill' }), { ...caps(2.4), lineHeight: 1 }),
+    text('summary', '{attr.summary}', TEXT, 12.5, { anchor: { to: '#chapter', edge: 'below',
+      at: 'center' }, offset: { y: mm(5) }, size: { width: mm(SUMMARY) } },
+      { italic: true, lineHeight: 1.38 }),
   ] },
 };
 const chapter = { id: 'capitolo', advancedDesign: opener };
@@ -133,7 +133,23 @@ const resources = Object.entries(PICTURES).map(([id, [fileId, w, h, altText]]) =
   bitmap: { fileId, format: 'jpeg', width: w, height: h } }));
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, container-fitted frontispiece, no folios.
+const S_SKY = 108; // mm: 137 mm screen measure × 1105/1400
+const sPos = [at('container', 'top-left', 0, 0, { width: 'fill', height: mm(S_SKY) }),
+  ...[9, 15, 39, 52].map((dy) => at('container', 'top', 0, S_SKY + dy))];
+const sSz = [null, 10, 60, 14, 8.5];
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    { id: 'frontespizio', marginBottom: mm(10),
+      advancedDesign: { enabled: true, minHeight: mm(S_SKY + 62), slot: {
+        elements: frontispiece.advancedDesign.slot.elements.map((e, i) => ({
+          ...e, placement: sPos[i], ...(sSz[i] && { fontSize: pt(sSz[i]) }) })),
+      } } },
+    { id: 'capitolo', marginTop: pt(2 * LEAD), advancedDesign: opener },
+  ] };
+
+const config = {
   locale: 'it', // Italian hyphenation
   resourceTypes, colorPalette, header, footer, layout: { layoutType: 'single' },
   page: { width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150, backgroundColor: col('paper'),
@@ -150,18 +166,19 @@ const config = () => ({
     minWordSpacing: 0.8, maxWordSpacing: 1.45, maxJustifyTracking: 8,
   },
   headings: {
-    fontFamily: DISPLAY, fontWeight: 400, // the designs paint the titles: no Open Sans to load
+    // The designs paint the titles in print; reflowable EPUB uses these traits.
+    fontFamily: DISPLAY, fontWeight: 400, color: col('bark'), textAlign: 'center',
     // Every chapter on a new page, on either side, so chapter II opens on a verso.
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }],
   },
   headingStyles: [frontispiece, chapter],
   paragraphStyles: [{ id: 'colofon', fontFamily: LABEL, fontSize: pt(7.5), lineHeight: pt(11),
     color: col('bark'), textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: Collodi's Italian in both editions
-
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { 'Averia Serif Libre': ['400', '400i'], 'Fredericka the Great': ['400'],
@@ -170,7 +187,7 @@ const FONTS = { 'Averia Serif Libre': ['400', '400i'], 'Fredericka the Great': [
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // A design slot or ::resource names a resource, the resource a file id: load each file.
 await Promise.all(Object.values(PICTURES).map(([file]) => loadImage(file, asset(file))));
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: 'Le avventure di Pinocchio' });
 

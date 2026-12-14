@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '行内格式与数学公式',
   description: '行内排版标记与数学公式详解：强调、上下标、链接、标签、高亮、小型大写字母、制表位、竖排与中日文专有标注、双向文本隔离及 LaTeX 公式',
   lang: 'zh',
-  lastUpdated: '2026-12-11',
+  lastUpdated: '2026-12-14',
   readingTime: '21分钟',
   order: 28,
   parent: 'document-format',
@@ -471,3 +471,31 @@ Apply the projection of \eqref{eq:projection} to any member of the class.
 
 By :ref{id="thm:main"}, the objective is unchanged.
 ```
+
+### 正文中的 MathML
+
+公式也可以用 MathML 书写。维基百科、用 MathJax 或 Pandoc 排版的网页、Word 的公式编辑器以及期刊论文的 XML，给出的都是这种形式。自 postext 1.137 起，正文中的 `<math>` 元素（或带任意命名空间前缀的 `<mml:math>`）会被读作它所表示的公式，与用 TeX 书写的效果相同：
+
+- 位于文字行内的元素是行内公式，相当于 `$…$`。
+- 带 `display="block"`（或 `mode="display"`）且独占一行的元素是独立公式，相当于 `$$…$$`。它的 `id` 像 `\label{…}` 一样为公式编号，因此 `\eqref{eq:x}` 和 `:ref{id="eq:x"}` 都能找到它。句子中间的 `display="block"` 元素在行内排出，采用独立公式的样式。
+- 如果 `<semantics>` 元素的 `<annotation encoding="application/x-tex">` 中保存着 TeX 源码（维基百科和 MathJax 都这样写），就从这条注解读取，公式按作者本人的 TeX 排出。维基百科的 `{\displaystyle …}` 外壳会被去掉。
+- 没有注解时，转换表现形式 MathML：记号（`mi`、`mn`、`mo`、`mtext`、`ms`、`mspace`）、上下标与上下限（`msub`、`msup`、`munderover` 等）、分式、根式、重音符号与花括号、可伸缩的定界符、表格（定界符之间的矩阵、花括号后的 `cases`、对齐的多行、带编号的 `mlabeledtr` 行）、`mstyle`、`mathvariant`、`mathcolor`、`menclose`、`mphantom` 和 `mmultiscripts`。
+- 行内代码或代码块中的 MathML 仍然是代码。
+
+此后它与其他公式无异：采用 `math` 设置，由 MathJax 绘制，HTML 和 EPUB 版本以及带标签的 PDF 会把它重新写成 MathML。
+
+```md
+其根为 <math><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math>。
+
+<math display="block" id="eq:euler"><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math>
+
+欧拉恒等式 \eqref{eq:euler} 把五个常数联系在一起。
+```
+
+沙盒**检查**面板的 `math` 类别下有三个问题，指出读取时没能处理的情况：
+
+- `mathmlInvalid`：标记格式不正确（元素闭合顺序错乱，或者从未闭合）。按文字印出。
+- `mathmlContentOnly`：内容 MathML（`<apply>`、`<ci>` 等），既没有表现形式，也没有 TeX 注解。公式以红色印出。
+- `mathmlElement`：Postext 不读取的某个元素只按其内容排出（`<mlongdiv>` 和 `<mstack>` 失去原有的排列，`<mglyph>` 失去图像）。请检查该公式。
+
+`markdown.mathml: false` 把标记按文字印出，与 postext 1.136 及以前相同（见[配置 › Markdown 读取方式](/zh/docs/configuration-text#markdown-读取方式)）。在代码中，`postext` 导出的 `mathMLToTex(xml)` 返回单个元素的 TeX：`{ ok: true, tex, display, id, notes }`；遇到无法读取的标记时返回 `{ ok: false, reason }`。

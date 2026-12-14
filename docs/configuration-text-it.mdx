@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Testo corrente',
   description: 'Come si imposta la tipografia del testo corrente: carattere, corpo, interlinea, colori, rientri, giustificazione, citazioni, versi, stacchi di sezione, tabulatori, capilettera e lettura del Markdown',
   lang: 'it',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '28 min',
   order: 7,
   parent: 'configuration',
@@ -735,7 +735,7 @@ Assicurati di caricare la famiglia prima di avviare l’impaginazione (vedi [Fon
 
 ## Lettura del Markdown
 
-`markdown.compat` stabilisce se il motore legge il GitHub Flavored Markdown oltre alla sintassi di Postext. È un’impostazione di tutto il libro, fuori da `bodyText`. Da postext 1.119.
+`markdown.compat` stabilisce se il motore legge il GitHub Flavored Markdown oltre alla sintassi di Postext (da postext 1.119), e `markdown.mathml` se legge le formule scritte in MathML (da postext 1.137). Sono entrambe impostazioni di tutto il libro, fuori da `bodyText`; nel Sandbox si chiamano **Sintassi** e **Leggi MathML** e si trovano in Grafica › Tipografia › Markdown.
 
 <table>
   <thead>
@@ -753,6 +753,12 @@ Assicurati di caricare la famiglia prima di avviare l’impaginazione (vedi [Fon
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> legge le tabelle con barre verticali come risorse tabella, le immagini da sole sulla riga come risorse immagine, i separatori come stacchi di sezione (<a href="#stacchi-di-sezione">Stacchi di sezione</a>) e i link per riferimento e gli autolink come link normali, segnalando ogni conversione con un avviso sul contenuto <code>gfmConverted</code> (vedi <a href="/it/docs/document-format#markdown-da-altri-strumenti">Formato del documento › Markdown da altri strumenti</a>). <code>'none'</code> legge soltanto la sintassi di Postext, come fino a postext 1.118: questi costrutti si stampano come testo e le immagini restano escluse.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Legge un elemento <code>&lt;math&gt;</code> nel testo come la formula che disegna, partendo dalla sua annotazione TeX se ne ha una (vedi <a href="/it/docs/document-format-inline#mathml-nel-testo">Formato del documento › MathML nel testo</a>). <code>false</code> stampa il suo markup come testo, come fino a postext 1.136.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -761,4 +767,4 @@ Assicurati di caricare la famiglia prima di avviare l’impaginazione (vedi [Fon
 markdown: { compat: 'none' },
 ```
 
-Le configurazioni salvate con `configVersion` 22 o precedente ricevono `markdown: { compat: 'none' }` alla lettura (`pinLegacyMarkdown`), a meno che non si sappia che i loro capitoli non contengono nessuno di questi costrutti, così nessun libro salvato cambia le sue pagine (vedi [Pacchetti scritti da postext 1.4 o precedenti](/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti)). Una configurazione salvata conserva `markdown` solo quando vale `'none'`. La riga di comando lo imposta per una sola esecuzione con `--markdown gfm|none` (vedi [Riga di comando](/it/docs/command-line#opzioni-per-ogni-libro)).
+Le configurazioni salvate con `configVersion` 22 o precedente ricevono `markdown: { compat: 'none' }` alla lettura (`pinLegacyMarkdown`), a meno che non si sappia che i loro capitoli non contengono nessuno di questi costrutti, così nessun libro salvato cambia le sue pagine (vedi [Pacchetti scritti da postext 1.4 o precedenti](/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti)). Le configurazioni salvate con `configVersion` 26 o precedente ricevono allo stesso modo `markdown: { mathml: false }` (`pinLegacyMathML`) quando un capitolo può contenere `<math`, o quando i capitoli non vengono passati. Una configurazione salvata conserva `markdown` solo quando `compat` vale `'none'` o `mathml` vale `false`. La riga di comando lo imposta per una sola esecuzione con `--markdown gfm|none` (vedi [Riga di comando](/it/docs/command-line#opzioni-per-ogni-libro)).

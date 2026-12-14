@@ -1017,6 +1017,10 @@ describe("package exports", () => {
       "mathMLOf",
       "clearMathMLCache",
       "expandMathMacros",
+      // MathML written in the Markdown read as TeX (#2105).
+      "mathMLToTex",
+      "applyMathMLInput",
+      "hasMathMLInput",
       "initMathSpeech",
       "isMathSpeechReady",
       "mathSpeech",

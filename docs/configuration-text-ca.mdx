@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Text de cos',
   description: "Tipografia del text corregut a Postext: família, cos i interlineat, colors d'èmfasi, sagnats, justificació, regles de composició, cites, vers, salts de secció, tabulacions, caplletres i lectura del Markdown.",
   lang: 'ca',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '29 min',
   order: 7,
   parent: 'configuration',
@@ -745,7 +745,7 @@ Assegura't de carregar aquesta família abans de compondre (consulta [Fonts pers
 
 ## Lectura del Markdown
 
-`markdown.compat` decideix si el motor llegeix GitHub Flavored Markdown a més de la sintaxi pròpia de Postext. És un ajust de tot el llibre, fora de `bodyText`. Des de postext 1.119.
+`markdown.compat` decideix si el motor llegeix GitHub Flavored Markdown a més de la sintaxi pròpia de Postext (des de postext 1.119), i `markdown.mathml`, si llegeix les fórmules escrites en MathML (des de postext 1.137). Tots dos són ajustos de tot el llibre, fora de `bodyText`; al Sandbox són **Sintaxi** i **Llegir MathML**, a Disseny › Tipografia › Markdown.
 
 <table>
   <thead>
@@ -763,6 +763,12 @@ Assegura't de carregar aquesta família abans de compondre (consulta [Fonts pers
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> llegeix les taules amb barres verticals com a recursos de taula, les imatges soles en la seva línia com a recursos d'imatge, les línies de separació com a salts de secció (<a href="#salts-de-secció">Salts de secció</a>) i els enllaços per referència i automàtics com a enllaços normals, i anota cada conversió com a avís de contingut <code>gfmConverted</code> (vegeu <a href="/ca/docs/document-format#markdown-daltres-eines">Format del document › Markdown d'altres eines</a>). <code>'none'</code> llegeix només la sintaxi de Postext, com fins a postext 1.118: aquestes construccions s'imprimeixen com a text i les imatges es descarten.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Llegeix un element <code>&lt;math&gt;</code> del text com la fórmula que dibuixa, a partir de la seva anotació TeX si en té (vegeu <a href="/ca/docs/document-format-inline#mathml-al-text">Format del document › MathML al text</a>). <code>false</code> imprimeix el marcatge com a text, com fins a postext 1.136.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -771,4 +777,4 @@ Assegura't de carregar aquesta família abans de compondre (consulta [Fonts pers
 markdown: { compat: 'none' },
 ```
 
-Les configuracions desades amb `configVersion` 22 o anterior es fixen a `markdown: { compat: 'none' }` quan es llegeixen (`pinLegacyMarkdown`), llevat que se sàpiga que els seus capítols no contenen cap d'aquestes construccions, de manera que cap llibre desat no canvia les pàgines (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Una configuració desada només conserva `markdown` quan val `'none'`. La línia d'ordres el fixa durant una execució amb `--markdown gfm|none` (vegeu [Línia d'ordres](/ca/docs/command-line#opcions-per-a-qualsevol-llibre)).
+Les configuracions desades amb `configVersion` 22 o anterior es fixen a `markdown: { compat: 'none' }` quan es llegeixen (`pinLegacyMarkdown`), llevat que se sàpiga que els seus capítols no contenen cap d'aquestes construccions, de manera que cap llibre desat no canvia les pàgines (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Les configuracions desades amb `configVersion` 26 o anterior es fixen de la mateixa manera a `markdown: { mathml: false }` (`pinLegacyMathML`) quan algun capítol pot contenir `<math`, o quan no es passen els capítols. Una configuració desada només conserva `markdown` quan `compat` val `'none'` o `mathml` val `false`. La línia d'ordres el fixa durant una execució amb `--markdown gfm|none` (vegeu [Línia d'ordres](/ca/docs/command-line#opcions-per-a-qualsevol-llibre)).

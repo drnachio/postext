@@ -1,0 +1,67 @@
+---
+title: "Fórmules enganxades en MathML"
+summary: "Un capítol d'estadística amb fórmules en MathML enganxades d'una enciclopèdia, de l'XML d'una revista i d'un fitxer escrit a mà."
+plain: "Un capítol d'un llibre d'estadística amb fórmules copiades de pàgines web i de fitxers d'articles en el format que fan servir els navegadors per a les matemàtiques, i que Postext compon a la pàgina sense que ningú les reescrigui."
+description: "MathML de la Viquipèdia, de JATS i escrit a mà enganxat al Markdown: Postext llegeix cada element <math> com una fórmula, numerada pel seu id."
+question: "Puc enganxar a Postext fórmules en MathML de la Viquipèdia o d'un article de revista?"
+aliases: ["MathML", "enganxar fórmules", "fórmules de la Viquipèdia", "JATS", "mml:math", "MathML a LaTeX", "mathMLToTex", "markdown.mathml"]
+---
+
+## Què compondràs
+
+Dues pàgines d'una introducció a l'estadística en un format de 156 × 234 mm, compostes en Crimson Pro amb títols en Fira Sans de color maó: la distribució normal, la seva densitat, les puntuacions tipificades, la regla 68-95-99,7 i la matriu de covariàncies de dues variables. Totes les fórmules del Markdown són MathML; cap no és en TeX. La densitat es va enganxar d'una pàgina d'enciclopèdia, la regla de l'XML d'un article de revista i la resta es va escriure a mà. Les pàgines mostren tres fórmules destacades numerades, citades pel seu número al text, i fórmules en línia compostes a la línia com qualsevol `$…$`. Sota les pàgines, la recepta enumera el TeX que Postext va llegir de cada element.
+
+## Elaboració
+
+### 1 · Enganxa l'element `<math>` on va la fórmula
+
+<Excerpt region="answer" />
+
+Postext llegeix un element `<math>` del text com la fórmula que dibuixa (des de postext 1.137). Dins d'una línia de text és una fórmula en línia; sol a les seves línies i amb `display="block"`, una fórmula destacada. `markdown.mathml` està activat per defecte: la [resposta curta](#la-resposta-curta) ho escriu perquè l'elecció es vegi. Els fragments i blocs de codi conserven el seu MathML com a codi, així que un capítol també pot mostrar el marcatge del qual parla.
+
+### 2 · Fes servir el TeX quan la font el dona
+
+Una pàgina d'enciclopèdia que compon les fórmules amb MathJax publica cada una com un element `<semantics>`: l'arbre de presentació i, al costat, una `<annotation encoding="application/x-tex">` amb el TeX que va escriure l'autor. Postext compon la fórmula a partir d'aquesta anotació i treu l'embolcall `{\displaystyle …}` que hi afegeix la pàgina, de manera que la densitat d'aquestes pàgines és el TeX del seu autor, amb el seu `\left(` i el seu `\right)`. Els comentaris i les referències de caràcter que la pàgina deixa dins l'arbre (`&#x03C3;<!-- σ -->`) no fan nosa.
+
+### 3 · Converteix el MathML de presentació quan no hi ha TeX
+
+La regla ve de l'XML d'un article de revista en JATS, on el MathML porta el prefix `mml:` i cap anotació. Postext converteix l'arbre element a element: la taula, alineada a dreta i esquerra, passa a ser un bloc `aligned`; la matriu de covariàncies, una taula entre parèntesis, una `pmatrix`. Les fraccions, les arrels, els subíndexs i superíndexs, els accents, els delimitadors extensibles i `mathvariant` (la N cal·ligràfica de la normal) es converteixen de la mateixa manera.
+
+### 4 · Numera una fórmula pel seu `id`
+
+L'`id` d'un element destacat funciona com un `\label`: `<math display="block" id="eq:rule">` rep el número (2), i `\eqref{eq:rule}` al text imprimeix el número i enllaça amb la fórmula. Al MathML enganxat que no en té se li pot afegir l'`id`.
+
+### 5 · Mira què va llegir Postext
+
+<Excerpt region="read" />
+
+`mathMLToTex(xml)` és la lectura que aplica la composició, exportada per al teu propi codi. Sota les pàgines apareix cada element amb l'origen del seu TeX (l'anotació o l'arbre de presentació) i el TeX mateix.
+
+## Variants
+
+### Imprimeix el marcatge
+
+Un capítol sobre MathML que cita elements fora del codi necessita imprimir-los tal com estan escrits. `markdown.mathml: false` desactiva la lectura a tot el llibre.
+
+```diff
+-const markdownReading = { mathml: true };
++const markdownReading = { mathml: false };
+```
+
+### Deixa el TeX al capítol
+
+Per convertir un capítol una sola vegada i guardar-hi el TeX, substitueix cada element pel que retorna `mathMLToTex`, entre `$` o `$$`, i afegeix `\label{…}` per al seu `id`.
+
+```js
+const tex = markdown.replace(/<math\b[\s\S]*?<\/math>/g, (xml) => {
+  const read = mathMLToTex(xml);
+  if (!read.ok) return xml;
+  return read.display ? `$$${read.tex}${read.id ? ` \\label{${read.id}}` : ''}$$` : `$${read.tex}$`;
+});
+```
+
+## Errors freqüents
+
+- El marcatge mal format (un element tancat fora d'ordre o sense tancar) s'imprimeix com a text, amb un avís `mathmlInvalid` que anomena l'element. Als fragments enganxats, el que més sovint els falta és l'etiqueta de tancament.
+- El Content MathML (`<apply>`, `<ci>`), que descriu el significat i no la disposició, no té res a dibuixar. Sense anotació TeX s'imprimeix en vermell amb `mathmlContentOnly`; la majoria de les fonts que escriuen Content MathML donen també l'arbre de presentació o el TeX.
+- Les disposicions d'aritmètica escolar (`<mlongdiv>`, `<mstack>`) es llegeixen com una fila amb el seu contingut i perden la disposició, amb un avís `mathmlElement`. Escriu una divisió llarga com a taula o en TeX.

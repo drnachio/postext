@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Основной текст',
   description: 'Типографика и композиция основного текста: гарнитура, кегль, интерлиньяж, цвета, отступы, выключка, цитаты, стихи, разрывы разделов, табуляция, буквицы и чтение Markdown',
   lang: 'ru',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-14',
   readingTime: '26 мин',
   order: 7,
   parent: 'configuration',
@@ -732,7 +732,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // наберётся 
 
 ## Чтение Markdown
 
-`markdown.compat` определяет, читает ли движок GitHub Flavored Markdown наряду с собственным синтаксисом Postext. Это настройка всей книги, она лежит вне `bodyText`. Начиная с postext 1.119.
+`markdown.compat` определяет, читает ли движок GitHub Flavored Markdown наряду с собственным синтаксисом Postext (начиная с postext 1.119), а `markdown.mathml` — читает ли он формулы, записанные в MathML (начиная с postext 1.137). Обе настройки относятся ко всей книге и лежат вне `bodyText`; в Sandbox это **Синтаксис** и **Читать MathML** в разделе Дизайн › Типографика › Markdown.
 
 <table>
   <thead>
@@ -750,6 +750,12 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // наберётся 
       <td><code>'gfm'</code></td>
       <td><code>'gfm'</code> читает таблицы из вертикальных черт как ресурсы-таблицы, изображения, стоящие на строке одни, как ресурсы-изображения, тематические разрывы как разрывы разделов (<a href="#разрывы-разделов">Разрывы разделов</a>), а ссылки по метке и автоссылки как обычные ссылки; каждое преобразование попадает в предупреждения о содержимом как <code>gfmConverted</code> (см. <a href="/ru/docs/document-format#markdown-из-других-инструментов">Формат документа › Markdown из других инструментов</a>). <code>'none'</code> читает только синтаксис Postext, как до postext 1.118 включительно: эти конструкции печатаются как текст, а изображения пропускаются.</td>
     </tr>
+    <tr>
+      <td><code>mathml</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Читает элемент <code>&lt;math&gt;</code> в тексте как формулу, которую он изображает, — по его TeX-аннотации, если она есть (см. <a href="/ru/docs/document-format-inline#mathml-в-тексте">Формат документа › MathML в тексте</a>). <code>false</code> печатает его разметку как текст, как до postext 1.136 включительно.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -758,4 +764,4 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // наберётся 
 markdown: { compat: 'none' },
 ```
 
-Конфигурации, сохранённые с `configVersion` 22 и старше, при чтении закрепляются на `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), если только не известно, что в их главах нет ни одной из этих конструкций, — так ни одна сохранённая книга не меняет своих полос (см. [Пакеты, записанные postext 1.4 и старше](/ru/docs/configuration-bundles#пакеты-записанные-postext-14-и-старше)). Сохранённая конфигурация хранит `markdown`, только если там `'none'`. Командная строка задаёт значение на один запуск через `--markdown gfm|none` (см. [Командная строка](/ru/docs/command-line#параметры-для-любой-книги)).
+Конфигурации, сохранённые с `configVersion` 22 и старше, при чтении закрепляются на `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), если только не известно, что в их главах нет ни одной из этих конструкций, — так ни одна сохранённая книга не меняет своих полос (см. [Пакеты, записанные postext 1.4 и старше](/ru/docs/configuration-bundles#пакеты-записанные-postext-14-и-старше)). Конфигурации, сохранённые с `configVersion` 26 и старше, так же закрепляются на `markdown: { mathml: false }` (`pinLegacyMathML`), если в какой-либо главе может встретиться `<math` или если главы не переданы. Сохранённая конфигурация хранит `markdown`, только если `compat` равно `'none'` или `mathml` равно `false`. Командная строка задаёт значение на один запуск через `--markdown gfm|none` (см. [Командная строка](/ru/docs/command-line#параметры-для-любой-книги)).

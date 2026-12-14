@@ -148,7 +148,7 @@ Conversion at `page.dpi` (default 300):
 | `footnotes` | FootnotesConfig | §19a | `[^id]` notes: placement, numbering, type, rule |
 | `crossRefs` | CrossRefsConfig | §19a2 | words of heading/anchor references, default style, label breaking (≥ 1.12) |
 | `citations` | CitationsConfig | §19a3 | CSL style, locale, markers, note mode, numbering, bibliography (≥ 1.12; needs postext-citeproc) |
-| `markdown` | MarkdownConfig | §19a5 | `{ compat: 'gfm' \| 'none' }` (≥ 1.119): read GitHub-flavoured Markdown (pipe tables, images on their own line, `---`, reference links, autolinks); `'gfm'` default, configurations stored under 23 whose text may hold them are pinned to `'none'` |
+| `markdown` | MarkdownConfig | §19a5 | `{ compat: 'gfm' \| 'none' }` (≥ 1.119): read GitHub-flavoured Markdown (pipe tables, images on their own line, `---`, reference links, autolinks); `'gfm'` default, configurations stored under 23 whose text may hold them are pinned to `'none'`. `mathml` (≥ 1.137, default `true`): a `<math>` element is the formula it draws; pinned `false` under 27 when the text may hold `<math` |
 | `links` | LinksConfig | §19a4 | what paper shows of an external link's address: nothing, `(address)` inline, or a footnote with the address and/or a QR code (≥ 1.65); `style`: link colour and underline per output (≥ 1.68) |
 | `index` | IndexConfig | §19b | what `:::index` prints: type, indents, separators, ranges, letter heads |
 | `cjk` | CjkConfig | §19c | Chinese, Japanese and Korean composition: region, line breaking, punctuation widths, Han–Latin space, character grid, upright digits, marks, ruby, warichu (postext ≥ 1.9); Japanese summary §19c2 (≥ 1.16) |
@@ -1957,7 +1957,9 @@ indentAfterDisplay = true, keepWithLeadIn = false, snapToGrid = true, snapTopToG
   it; `'svg'` drawing only. `altText = 'tex' | 'speech' | 'none'` names the drawing (PDF `Formula` /Alt,
   aria-label); `'speech'` reads it aloud in the book's language (en es ca fr de it da nb nn sv af hi ko;
   `speech { style: 'clearspeak' | 'mathspeak', locale }`). Warnings `math`: `macroUnknown` (a command
-  printed in red: add it to `macros`), `mathmlUnsupported`, `speechUnavailable`, `speechFallback`
+  printed in red: add it to `macros`), `mathmlUnsupported`, `speechUnavailable`, `speechFallback`,
+  `mathmlInvalid` / `mathmlContentOnly` / `mathmlElement` (≥ 1.137, MathML written in the text: markup not well formed,
+  Content MathML with nothing to draw, an element read as its content alone)
   (postext ≥ 1.133: the speech engine could not start, its rules did not load; formulas keep their TeX,
   `mathSpeechError()` says why). Speech also works in a web worker (≥ 1.133: an XML DOM is lent to the
   engine), so a PDF/EPUB written in a worker is named by speech; `globalThis.SREfeature = { json: url }`
@@ -2150,12 +2152,15 @@ markdown: {
   compat?: 'gfm' | 'none'; // 'gfm' (default): pipe tables, images alone on their line, thematic breaks,
                            // reference links and autolinks are read (document-format.md §9.6);
                            // 'none': the reading before 1.119 (tables and rules are text, images removed)
+  mathml?: boolean;        // ≥ 1.137, default true: a <math> element (any prefix) is the formula it draws
+                           // (document-format.md §11); false: its markup prints as text, as up to 1.136
 }
 ```
 
 Book-wide. Configurations stored under rules 22 or older whose chapters may hold one of these constructs (or whose
 chapters are unknown) are pinned to `'none'` on reading, so no stored book changes; a preset written today needs
 nothing. The design of a thematic break is `bodyText.sectionBreak` (§4). CLI: `--markdown gfm|none`.
+`mathml` is pinned to `false` the same way for rules 26 or older whose text may hold `<math` (`pinLegacyMathML`).
 
 ## 19a5. `typography` — quotation marks (postext ≥ 1.127)
 
