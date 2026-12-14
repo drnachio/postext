@@ -1359,3 +1359,23 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(css).toContain('aside.pt-callout-panel p.ps-refs.pt-ps-mid {\n  margin-block-end: 0.421em;\n}');
   });
 });
+
+describe('callout titleStyle indent and lineHeight in reflowable EPUB (#2107)', () => {
+  it('emits padding-inline-start and line-height for indented callout titles', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(12), lineHeight: pt(12) },
+      calloutStyles: [{
+        id: 'dialogue',
+        backgroundEnabled: false,
+        titleStyle: { fontWeight: 400, textTransform: 'uppercase', lineHeight: pt(12), indent: pt(86.4), gap: pt(0) },
+      }],
+    };
+    const md = [':::callout{type="dialogue" title="Dora"}', 'Which car?', ':::'].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/aside\.pt-callout-dialogue > \.pt-callout-title \{[^}]*line-height: 1;[^}]*padding-inline-start: 7\.2em;/);
+  });
+});

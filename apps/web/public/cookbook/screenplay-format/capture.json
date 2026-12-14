@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "screenplay-format",
-  "sourceHash": "8105fecfac18c278b0ef2f54a6e282c6a9da06d72b106b033826468d5ccca173",
+  "sourceHash": "9dbf9ea962eff9b2f4825ccd154b8b935376f76b44a52c43e5d728b43df57479",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.214Z",
+  "capturedAt": "2026-12-14T12:57:07.942Z",
   "variants": {
     "en": {
-      "hash8": "4d2bd74b",
-      "vdtHash": "6bfb0c3f14c1e753ba023b6adcad451afd00112f",
+      "hash8": "495e0d74",
+      "vdtHash": "cdcb877b31c54247dba9056b6f73552efbfa840b",
       "timings": {
-        "importMs": 914,
-        "fontsMs": 0,
-        "buildMs": 51,
-        "totalMs": 2244,
+        "importMs": 941,
+        "fontsMs": 1,
+        "buildMs": 56,
+        "totalMs": 1771,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Special Elite"
         ],
         "pages": 5,
-        "ownLines": 149
+        "ownLines": 165
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 16702,
+          "bytes": 16672,
           "alt": "Opening page 2: Notice."
         },
         {
@@ -125,12 +125,12 @@
       },
       "sandbox": {
         "file": "screenplay-format.postext",
-        "bytes": 14338,
+        "bytes": 16284,
         "folio": "23a03f17",
         "chapters": [
           {
             "pages": 5,
-            "hash": "6b1a6ea1d9479833",
+            "hash": "9fe028bf3a350979",
             "lines": "7b8853864c0c1982"
           }
         ]
@@ -199,6 +199,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -225,13 +230,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 537,
-        "designElements": 38,
+        "configLeaves": 983,
+        "designElements": 72,
         "directives": [
           ":::numbering",
           ":::callout",
@@ -277,6 +283,7 @@
           "opener-design",
           "paragraph-styles",
           "roman-front-matter",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -294,9 +301,9 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -312,13 +319,13 @@
       }
     },
     "es": {
-      "hash8": "0fea76f7",
-      "vdtHash": "f2b5530f9eccb204df4aeaa752c7e1fe9b1c4390",
+      "hash8": "d1293ab0",
+      "vdtHash": "82f4271935e17f4f0fca1c643ccc682b9906233c",
       "timings": {
-        "importMs": 818,
-        "fontsMs": 0,
-        "buildMs": 51,
-        "totalMs": 2239,
+        "importMs": 942,
+        "fontsMs": 1,
+        "buildMs": 53,
+        "totalMs": 1788,
         "builds": 1
       },
       "specimen": {
@@ -340,7 +347,7 @@
           "Special Elite"
         ],
         "pages": 5,
-        "ownLines": 149
+        "ownLines": 165
       },
       "pages": [
         {
@@ -362,7 +369,7 @@
           "h": 1294,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 17766,
+          "bytes": 17736,
           "alt": "Página de apertura 2: Aviso."
         },
         {
@@ -427,12 +434,12 @@
       },
       "sandbox": {
         "file": "screenplay-format.postext",
-        "bytes": 14682,
+        "bytes": 16631,
         "folio": "23a03f17",
         "chapters": [
           {
             "pages": 5,
-            "hash": "3e2edd1fc71d57d3",
+            "hash": "dc1317edfe0245a9",
             "lines": "a08da61f754602d3"
           }
         ]
@@ -501,6 +508,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -527,13 +539,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 537,
-        "designElements": 38,
+        "configLeaves": 983,
+        "designElements": 72,
         "directives": [
           ":::numbering",
           ":::callout",
@@ -579,6 +592,7 @@
           "opener-design",
           "paragraph-styles",
           "roman-front-matter",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -596,9 +610,9 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

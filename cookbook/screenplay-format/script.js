@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 061 · Screenplay format ═══════════════════════════════
 // https://postext.dev/en/cookbook/screenplay-format
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Courier Prime, Oswald (SIL OFL 1.1), Special Elite (Apache 2.0) · Needs postext ≥ 1.25.0
+// Fonts: Courier Prime, Oswald (SIL OFL 1.1), Special Elite (Apache 2.0) · Needs postext ≥ 1.136.3
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -194,13 +194,83 @@ const flyleaf = { id: 'flyleaf', span: 'page', // the inside of the cover, facin
     line('notice', '{attr.notice}', IN, IN, 120, { ...typed(10), lineHeight: 1.3,
       color: col('cardInk'), align: 'left', overflow: 'wrap' }),
     ...stamp('copy-box', COPY.x, COPY.y, COPY.w, COPY.h),
-    caps('copy', '{attr.copy}', COPY.x, COPY.y + 6.2, COPY.w, 26, 3.5, 'stamp'),
+    caps('copy', '{attr.copy}', COPY.x, COPY.y + 7.2, COPY.w, 26, 3.5, 'stamp'),
     line('colophon', '{attr.colophon}', IN, 250, 150, small),
     line('fonts', '{attr.fonts}', IN, 254.5, 150, small),
   ] } } };
+// Screen-mode covers (htmlViewer.overrides): compact, container-anchored cards with no breaks.
+const cW = (w) => (w === 'fill' ? w : mm(w));
+const cBox = (id, edge, x, y, w, h, style) => ({ kind: 'box', id, style,
+  placement: { ...at('container', edge, x, y), size: { width: cW(w), height: mm(h) } } });
+const cDot = (id, edge, x, y, d, style) => cBox(id, edge, x, y, d, d,
+  { ...style, borderRadius: mm(d / 2) });
+const cLine = (id, content, edge, x, y, w, style) => ({ kind: 'text', id, content, lineHeight: 1,
+  ...style, placement: { ...at('container', edge, x, y), size: { width: cW(w) } } });
+const cCaps = (id, content, edge, x, y, w, size, track, color) => cLine(id, content, edge, x, y, w,
+  { align: 'center', fontFamily: 'Oswald', fontWeight: 500, fontSize: pt(size),
+    letterSpacing: pt(track), textTransform: 'uppercase', color: col(color) });
+const sCover = { id: 'cover', span: 'column', marginBottom: mm(6),
+  advancedDesign: { enabled: true, minHeight: mm(114), slot: { elements: [
+    cBox('card', 'top-left', 0, 0, 'fill', 114,
+      { backgroundColor: col('card'), borderRadius: mm(2) }),
+    ...[18, 96].flatMap((y, i) => [
+      cDot(`sh${i}`, 'top-left', 4.5, y - 4.3, 9.5, { backgroundColor: col('cardDark') }),
+      cDot(`hd${i}`, 'top-left', 4, y - 5, 9, { backgroundColor: col('brass') }),
+      cDot(`gl${i}`, 'top-left', 5.4, y - 3.6, 2.8, { backgroundColor: col('brassLight') })]),
+    cDot('hole', 'top-left', 5.5, 54, 6,
+      { backgroundColor: col('paper'), borderColor: col('cardDark'), borderWidth: pt(1) }),
+    cBox('shadow', 'top', 1.2, 19.4, 96, 52,
+      { backgroundColor: col('cardDark'), borderRadius: mm(2) }),
+    cBox('label', 'top', 0, 18, 96, 52, { backgroundColor: col('paper'), borderRadius: mm(2) }),
+    cLine('name', '{titleText}', 'top', 0, 30, 96, { ...center, fontFamily: 'Special Elite',
+      fontSize: pt(26), textTransform: 'uppercase', color: col('ink') }),
+    cLine('credit', '{attr.credit}', 'top', 0, 48, 96, { ...center, ...typed(11) }),
+    cLine('author', '{author}', 'top', 0, 54, 96, { ...center, ...typed(11) }),
+    cBox('draft-box', 'top', 21, 76, 54, 19,
+      { borderColor: col('stamp'), borderWidth: pt(1.6), borderRadius: mm(1.5) }),
+    cBox('draft-rim', 'top', 21, 77.4, 51.2, 16.2,
+      { borderColor: col('stamp'), borderWidth: pt(0.6), borderRadius: mm(1) }),
+    cCaps('draft', '{attr.draft}', 'top', 21, 79.4, 54, 14, 2, 'stamp'),
+    cCaps('date', '{attr.date}', 'top', 21, 88, 54, 8, 1.4, 'stamp'),
+    cCaps('company', '{attr.company}', 'top', 0, 102, 'fill', 9.5, 2.8, 'cardInk'),
+  ] } } };
+const sFlyleaf = { id: 'flyleaf', span: 'column', marginBottom: mm(10),
+  advancedDesign: { enabled: true, minHeight: mm(58), slot: { elements: [
+    cBox('card', 'top-left', 0, 0, 'fill', 58,
+      { backgroundColor: col('card'), borderRadius: mm(2) }),
+    ...[14, 29, 44].flatMap((y, i) => [
+      cDot(`h${i}`, 'top-right', -4.5, y - 3, 6, { backgroundColor: col('cardInk') }),
+      ...(i === 1 ? [] : [cBox(`p${i}`, 'top-right', -6.6, y - 3.6, 1.8, 7.2,
+        { backgroundColor: col('brassLight'), borderRadius: mm(0.9) })])]),
+    cLine('notice', '{attr.notice}', 'top-left', 9, 9, 64, { ...typed(8.5), lineHeight: 1.3,
+      color: col('cardInk'), align: 'left', overflow: 'wrap' }),
+    cBox('copy-box', 'top-right', -15, 10, 42, 18,
+      { borderColor: col('stamp'), borderWidth: pt(1.6), borderRadius: mm(1.5) }),
+    cBox('copy-rim', 'top-right', -16.3, 11.3, 39.4, 15.4,
+      { borderColor: col('stamp'), borderWidth: pt(0.6), borderRadius: mm(1) }),
+    cCaps('copy', '{attr.copy}', 'top-right', -15, 15.6, 42, 18, 2.5, 'stamp'),
+    cLine('colophon', '{attr.colophon}', 'top-left', 9, 43.5, 108, small),
+    cLine('fonts', '{attr.fonts}', 'top-left', 9, 48, 108, small),
+  ] } } };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, screen-fitted covers and scene numbers.
+const sNum = (id, edge, x) => ({ ...number(id, edge, 0),
+  placement: { ...at('container', edge, x), size: { width: mm(6) } } });
+const screen = {
+  headings: { levels: [
+    { level: 1, breakBefore: { enabled: false } },
+    { ...slugline, advancedDesign: { enabled: true, slot: { elements: [
+      slugline.advancedDesign.slot.elements[0],
+      sNum('left', 'top-left', -9), sNum('right', 'top-right', 9),
+    ] } } },
+  ] },
+  headingStyles: [sCover, sFlyleaf, { ...title, header: { elements: [] } }],
+  calloutStyles: [{ ...dialogue, padding: { top: pt(0), bottom: pt(0),
+    left: mm(20), right: mm(28) } }],
+};
+
+const config = {
   colorPalette,
   locale: t({ en: 'en-us', es: 'es' }), // the script's language, and its bundle's
   page,
@@ -214,7 +284,8 @@ const config = () => ({
   // and the footer a page number at the foot of every page.
   header: { elements: [] },
   footer: { elements: [] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -227,7 +298,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Lost Property · a short film',
   es: 'Objetos perdidos · un cortometraje' }) });
 
