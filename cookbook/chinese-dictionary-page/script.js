@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 086 · A Chinese dictionary page with guide words ═════════
 // https://postext.dev/en/cookbook/chinese-dictionary-page
 // Code: MIT · Text: 康熙字典 (1716), Wikisource transcription, CC BY-SA 4.0 · Pinyin: CC BY 4.0
-// Fonts: Noto Serif TC, Noto Sans TC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Noto Serif TC, Noto Sans TC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -108,7 +108,7 @@ const paragraphStyles = [
   { id: 'colophon', ...colophon, fontFamily: SONG, marginTop: pt(3) },
 ];
 
-const config = () => ({
+const config = {
   // Taiwan's rules: full-width punctuation, centred in Noto Serif TC, and the basic
   // line breaking. Written out, never LANG (gotcha: cjk-locale-tag).
   locale: 'zh-Hant',
@@ -134,7 +134,9 @@ const config = () => ({
   paragraphStyles,
   header: { elements: [...guideWords, ...tab('even'), ...tab('odd')] },
   footer: { elements: [] },
-});
+  // Reflowing HTML drops the fixed print character grid and fore-edge tabs.
+  htmlViewer: { overrides: { cjk: { grid: { enabled: false } }, header: { elements: [] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -162,7 +164,7 @@ await loadCjkFonts({ [KAI]: ['400'] }, all(/style="colophon-zh"\}\n(.+)\n/g));
 // Pages 634 to 637 of the dictionary: page 1 is a verso, so the four lie as two spreads.
 const continuation = { pageIndexOffset: 633, pageNumbering: { startAt: 634 } };
 const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, continuation }, config()),
+  () => buildDocument({ markdown, continuation }, config),
   { ...kitFonts(FONTS), text: markdown });
 showPages(doc, { title: t({ en: 'A Chinese dictionary page',
   es: 'Una página de diccionario chino' }) });

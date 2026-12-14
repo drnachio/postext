@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-dictionary-page",
-  "sourceHash": "5438bc1df9d919fe4a1cc7020d5da561e3f1d8c34f0a956c9774d5a214f037d4",
+  "sourceHash": "fde4d139e739541c91c35bed54ff65339b47a68f31445e93b7a9bc94df8d8714",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.127Z",
+  "capturedAt": "2026-12-14T21:24:50.353Z",
   "variants": {
     "en": {
-      "hash8": "84ac817a",
+      "hash8": "bfcbf2c9",
       "vdtHash": "14d4d8506ffa1837119ab89f2594c754da927bf0",
       "timings": {
-        "importMs": 983,
-        "fontsMs": 3543,
-        "buildMs": 91,
-        "totalMs": 7988,
+        "importMs": 3069,
+        "fontsMs": 2539,
+        "buildMs": 98,
+        "totalMs": 6409,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Noto Serif TC"
         ],
         "pages": 4,
-        "ownLines": 158
+        "ownLines": 160
       },
       "pages": [
         {
@@ -117,7 +117,7 @@
       },
       "sandbox": {
         "file": "chinese-dictionary-page.postext",
-        "bytes": 30537,
+        "bytes": 30580,
         "folio": "662b056b",
         "chapters": [
           {
@@ -192,6 +192,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -228,12 +232,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 196,
+        "configLeaves": 198,
         "designElements": 9,
         "directives": [
           ":::space",
@@ -282,6 +287,7 @@
           "pdf-export",
           "pdf-fonts",
           "ruby",
+          "screen-overrides",
           "vertical-space"
         ],
         "suggestedLevel": 2
@@ -304,11 +310,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
@@ -327,13 +328,13 @@
       }
     },
     "es": {
-      "hash8": "26428266",
+      "hash8": "cab72645",
       "vdtHash": "1aeac785e2d796b6da3f1c1e1584832851430942",
       "timings": {
-        "importMs": 2018,
-        "fontsMs": 3074,
-        "buildMs": 87,
-        "totalMs": 6976,
+        "importMs": 3090,
+        "fontsMs": 2904,
+        "buildMs": 104,
+        "totalMs": 6811,
         "builds": 1
       },
       "specimen": {
@@ -356,7 +357,7 @@
           "Noto Serif TC"
         ],
         "pages": 4,
-        "ownLines": 158
+        "ownLines": 160
       },
       "pages": [
         {
@@ -433,7 +434,7 @@
       },
       "sandbox": {
         "file": "chinese-dictionary-page.postext",
-        "bytes": 30549,
+        "bytes": 30586,
         "folio": "662b056b",
         "chapters": [
           {
@@ -508,6 +509,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -544,12 +549,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 196,
+        "configLeaves": 198,
         "designElements": 9,
         "directives": [
           ":::space",
@@ -598,6 +604,7 @@
           "pdf-export",
           "pdf-fonts",
           "ruby",
+          "screen-overrides",
           "vertical-space"
         ],
         "suggestedLevel": 2
@@ -619,11 +626,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
