@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "manual-see-page-references",
-  "sourceHash": "1c3c8c98ba4e3b35536a92cf76a0a406e87eaf084406847d39a896c2f624bb1e",
+  "sourceHash": "8fbd696fcce1be00bc9f122d9929b425672d2f214a82cfbcae6a09025709f024",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:58.273Z",
+  "capturedAt": "2026-12-14T23:13:01.031Z",
   "variants": {
     "en": {
-      "hash8": "7cc2734a",
-      "vdtHash": "d7fbfcb53a833027d06836728b486049bf035441",
+      "hash8": "639fa08f",
+      "vdtHash": "ce40f6f826f6954b7f4e4d3e96b0a91bc396bc44",
       "timings": {
-        "importMs": 2625,
-        "fontsMs": 26,
-        "buildMs": 64,
-        "totalMs": 3583,
+        "importMs": 673,
+        "fontsMs": 24,
+        "buildMs": 53,
+        "totalMs": 1486,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Archivo Narrow"
         ],
         "pages": 4,
-        "ownLines": 131
+        "ownLines": 169
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 46126,
+          "bytes": 46872,
           "alt": "Opening page 1: Ardena T3."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 99320,
+          "bytes": 101506,
           "alt": "Page 2: 1 Before your first ride."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 110026,
+          "bytes": 109536,
           "alt": "Page 3: 2.2 Removing and fitting the front wheel."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 105166,
+          "bytes": 104900,
           "alt": "Page 4: 3.3 Adjusting the cable."
         }
       ],
@@ -114,18 +114,18 @@
       },
       "pdf": {
         "file": "manual-see-page-references.pdf",
-        "bytes": 34367,
+        "bytes": 37578,
         "pages": 4
       },
       "sandbox": {
         "file": "manual-see-page-references.postext",
-        "bytes": 15724,
+        "bytes": 16355,
         "folio": "4335096f",
         "chapters": [
           {
             "pages": 4,
-            "hash": "7c196d28ad279010",
-            "lines": "94341f898c0feed3"
+            "hash": "d48bbe0476f4862e",
+            "lines": "4ade82a243b85932"
           }
         ]
       },
@@ -193,6 +193,7 @@
           "header.elements[].align",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -203,8 +204,12 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
+          "headings.balancing",
+          "headings.balancing.enabled",
           "headings.color",
+          "headings.columnHeadSpace",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -220,6 +225,11 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -246,6 +256,7 @@
           "page.width",
           "paragraphStyles",
           "paragraphStyles[].color",
+          "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
@@ -264,6 +275,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -271,8 +283,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 255,
-        "designElements": 10,
+        "configLeaves": 402,
+        "designElements": 20,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -287,6 +299,11 @@
           "table": 0
         },
         "fonts": [
+          {
+            "family": "Archivo Narrow",
+            "weight": 400,
+            "style": "normal"
+          },
           {
             "family": "Archivo Narrow",
             "weight": 700,
@@ -305,6 +322,7 @@
         ],
         "features": [
           "callout-styles",
+          "column-balancing",
           "cross-references",
           "figure-citations",
           "heading-attributes",
@@ -313,13 +331,14 @@
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -329,11 +348,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -353,13 +367,13 @@
       }
     },
     "es": {
-      "hash8": "d82fb60c",
-      "vdtHash": "06f178f4a880182629a4cc54e4cd9eb1016cc6ad",
+      "hash8": "0cd812a1",
+      "vdtHash": "ff173fe80f30d0222855d1372dd7dfb882e0a8f1",
       "timings": {
-        "importMs": 1594,
-        "fontsMs": 35,
-        "buildMs": 67,
-        "totalMs": 3098,
+        "importMs": 674,
+        "fontsMs": 23,
+        "buildMs": 53,
+        "totalMs": 1520,
         "builds": 1
       },
       "specimen": {
@@ -380,7 +394,7 @@
           "Archivo Narrow"
         ],
         "pages": 4,
-        "ownLines": 131
+        "ownLines": 169
       },
       "pages": [
         {
@@ -391,7 +405,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 50728,
+          "bytes": 51514,
           "alt": "Página de apertura 1: Ardena T3."
         },
         {
@@ -402,7 +416,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 107186,
+          "bytes": 107924,
           "alt": "Página 2: 1 Antes de la primera salida."
         },
         {
@@ -413,7 +427,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 111894,
+          "bytes": 112300,
           "alt": "Página 3: 2.2 Desmontar y montar la rueda delantera."
         },
         {
@@ -424,7 +438,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 112716,
+          "bytes": 111720,
           "alt": "Página 4: 3.3 Ajuste del cable."
         }
       ],
@@ -456,18 +470,18 @@
       },
       "pdf": {
         "file": "manual-see-page-references.pdf",
-        "bytes": 34242,
+        "bytes": 37194,
         "pages": 4
       },
       "sandbox": {
         "file": "manual-see-page-references.postext",
-        "bytes": 16233,
+        "bytes": 16777,
         "folio": "4335096f",
         "chapters": [
           {
             "pages": 4,
-            "hash": "59ec8c03bb95aa8f",
-            "lines": "9a0912dc38f0e854"
+            "hash": "64a5f36bfe93444f",
+            "lines": "13fe48c27849eed6"
           }
         ]
       },
@@ -535,6 +549,7 @@
           "header.elements[].align",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -545,8 +560,12 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
+          "headings.balancing",
+          "headings.balancing.enabled",
           "headings.color",
+          "headings.columnHeadSpace",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -562,6 +581,11 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -588,6 +612,7 @@
           "page.width",
           "paragraphStyles",
           "paragraphStyles[].color",
+          "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
@@ -606,6 +631,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -613,8 +639,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 255,
-        "designElements": 10,
+        "configLeaves": 402,
+        "designElements": 20,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -629,6 +655,11 @@
           "table": 0
         },
         "fonts": [
+          {
+            "family": "Archivo Narrow",
+            "weight": 400,
+            "style": "normal"
+          },
           {
             "family": "Archivo Narrow",
             "weight": 700,
@@ -647,6 +678,7 @@
         ],
         "features": [
           "callout-styles",
+          "column-balancing",
           "cross-references",
           "figure-citations",
           "heading-attributes",
@@ -655,13 +687,14 @@
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -671,11 +704,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

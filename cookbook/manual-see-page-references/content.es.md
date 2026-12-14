@@ -77,7 +77,7 @@ Cada 500 km, o después de una salida con lluvia, pasa un trapo seco por la cade
 - **Cada 1000 km:** desgaste de pastillas y recorrido del cable, :ref{id="sec-brakes"} desde la :ref{id="sec-pad-wear" style=page}; el tornillo de la tija, :ref{id="sec-saddle" style=page}.
 - **Cada 3000 km:** desgaste de la cadena y revisión completa en un distribuidor de Ardena.
 
-El aviso sobre la presión de la :ref{id="warn-pressure" style=page} vale también para las cubiertas de recambio.
+El aviso de presión de la :ref{id="warn-pressure" style=page} vale también para las cubiertas de recambio.
 
 :::paragraphs{style="colophon"}
 Bicicleta ficticia; texto de muestra para el Recetario de Postext (CC BY 4.0). Archivo y Archivo Narrow (SIL OFL).
