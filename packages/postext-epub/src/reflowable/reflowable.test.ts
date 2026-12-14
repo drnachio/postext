@@ -1287,4 +1287,75 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(css).toContain('p.ps-stack.pt-ps-mid {\n  margin-block-end: 0em;\n}');
     expect(css).toMatch(/p\.ps-colophon[^{]*\{[^}]*margin-block-end: 0;/);
   });
+
+  it('emits openerBand heading attrs and callout-scoped paragraph-style rules with boldColor (#2101)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const hex = (v: string) => ({ hex: v, model: 'hex' as const });
+    const at = (to: 'page' | `#${string}`, edge: 'top-left' | 'below') => ({ anchor: { to, edge } });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(28), lineHeight: pt(38), firstLineIndent: pt(0), paragraphSpacing: true, color: hex('#102a2c'), boldColor: hex('#102a2c') },
+      headings: {
+        levels: [{
+          level: 1,
+          span: 'page',
+          fontSize: pt(56),
+          lineHeight: pt(62),
+          fontWeight: 800,
+          color: hex('#2e7d4f'),
+          breakBefore: { enabled: true, parity: 'any' },
+          marginBottom: pt(0),
+          advancedDesign: {
+            enabled: true,
+            minHeight: pt(200),
+            slot: {
+              elements: [
+                { kind: 'text', id: 'meeting', content: '{attr.meeting}', fontSize: pt(20), placement: at('page', 'top-left') },
+                { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(60), placement: at('#meeting', 'below') },
+                { kind: 'text', id: 'authors', content: '{attr.authors}', fontSize: pt(24), placement: at('#title', 'below') },
+              ],
+            },
+          },
+        }],
+      },
+      calloutStyles: [
+        { id: 'results', body: { fontSize: pt(22), lineHeight: pt(30) } },
+        { id: 'panel', body: { fontSize: pt(22), lineHeight: pt(30) } },
+      ],
+      paragraphStyles: [
+        { id: 'stat', fontSize: pt(150), lineHeight: pt(130), boldColor: hex('#d9572b'), containerSpacing: 'add' },
+        { id: 'refs', fontSize: pt(19), lineHeight: pt(26), hangingIndent: pt(25), spaceBetween: pt(8), containerSpacing: 'add' },
+      ],
+    };
+    const md = [
+      '# Street trees {meeting="Climate 2026" authors="Amara Osei"}',
+      '',
+      'Summary paragraph.',
+      '',
+      ':::callout{type="results" title="Results"}',
+      ':::paragraphs{style="stat"}',
+      '**−4.2 °C**',
+      ':::',
+      '',
+      'Air at head height.',
+      ':::',
+      '',
+      ':::callout{type="panel" title="References"}',
+      ':::paragraphs{style="refs"}',
+      '[1] First paper.',
+      '',
+      '[2] Second paper.',
+      ':::',
+      ':::',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta">Climate 2026 · Amara Osei</p>');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('p.ps-stat strong, p.ps-stat b, aside.pt-callout p.ps-stat strong, aside.pt-callout p.ps-stat b {\n  color: #d9572b;\n}');
+    expect(css).toMatch(/aside\.pt-callout-results p\.ps-stat \{\n {2}font-size: 6\.818em;\n {2}line-height: 0\.867;\n {2}text-indent: 0em;\n {2}margin-block-end: 0;\n\}/);
+    expect(css).toMatch(/aside\.pt-callout-panel p\.ps-refs \{\n {2}font-size: 0\.864em;\n {2}line-height: 1\.368;\n {2}padding-inline-start: 1\.316em;\n {2}text-indent: -1\.316em;\n {2}margin-block-end: 0;\n\}/);
+    expect(css).toContain('aside.pt-callout-panel p.ps-refs.pt-ps-mid {\n  margin-block-end: 0.421em;\n}');
+  });
 });

@@ -254,6 +254,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
   // --- paragraph styles ----------------------------------------------------
   const bodyHyphens = body.hyphenation.enabled && (body.textAlign === 'justify' || body.hyphenation.ragged);
   const bodyParaGap = spacingEm(body.paragraphSpacing, body.lineHeight, bodyPx);
+  const calloutParaPairs = new Set(options.calloutParaStyles ?? []);
   for (const s of config.paragraphStyles) {
     const sPx = px(s.fontSize);
     const cls = idOf('ps-', s.id);
@@ -304,6 +305,43 @@ export function createBoxRules(deps: BoxRulesDeps) {
     if (hang > 0) {
       const first = s.ownFirstLineIndent ? px(s.firstLineIndent, sPx) : 0;
       out.push(rule(`p.${cls}`, [`padding-inline-start: ${round(hang / sPx)}em`, `text-indent: ${round((first - hang) / sPx)}em`]));
+    }
+    // Bold and italic colours/weights declared on a paragraph style (#2101).
+    const pBoldCol = s.boldColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
+    const pBoldDecls = [
+      pBoldCol && pBoldCol.hex !== body.boldColor?.hex && color(pBoldCol),
+      s.boldFontWeight !== body.boldFontWeight && `font-weight: ${s.boldFontWeight}`,
+    ];
+    if (pBoldDecls.some(Boolean)) {
+      out.push(rule(`p.${cls} strong, p.${cls} b, aside.pt-callout p.${cls} strong, aside.pt-callout p.${cls} b`, pBoldDecls));
+    }
+    const pItalicCol = s.italicColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
+    if (pItalicCol && pItalicCol.hex !== body.italicColor?.hex) {
+      out.push(rule(`p.${cls} em, p.${cls} i, aside.pt-callout p.${cls} em, aside.pt-callout p.${cls} i`, [color(pItalicCol)]));
+    }
+    // Paragraph styles placed inside callouts (#2101): beat `aside.pt-callout-<c> p`
+    // specificity (0,1,2) so the paragraph style's own font size (avoiding double
+    // `em` scaling), line-height, indents and bottom margin apply.
+    for (const c of config.calloutStyles) {
+      if (!calloutParaPairs.has(`${c.id}\u0000${s.id}`)) continue;
+      const cCls = idOf('pt-callout-', c.id);
+      const cPx = px(c.body.fontSize);
+      const cHang = c.body.hangingIndent === true
+        ? px(c.body.firstLineIndent, cPx)
+        : typeof c.body.hangingIndent === 'object' ? px(c.body.hangingIndent, cPx) : 0;
+      const pFirst = hang > 0
+        ? (s.ownFirstLineIndent ? px(s.firstLineIndent, sPx) : 0) - hang
+        : px(s.firstLineIndent, sPx);
+      out.push(rule(`aside.${cCls} p.${cls}`, [
+        cPx !== bodyPx && `font-size: ${round(sPx / cPx)}em`,
+        lh(s.lineHeight, sPx),
+        hang > 0 ? `padding-inline-start: ${round(hang / sPx)}em` : cHang > 0 && 'padding-inline-start: 0',
+        `text-indent: ${round(pFirst / sPx)}em`,
+        `margin-block-end: ${mb > 0 ? `${round(mb / sPx)}em` : '0'}`,
+      ]));
+      if (sb !== mb && (mb > 0 || sb > 0)) {
+        out.push(rule(`aside.${cCls} p.${cls}.pt-ps-mid`, [`margin-block-end: ${round(sb / sPx)}em`]));
+      }
     }
   }
   return {

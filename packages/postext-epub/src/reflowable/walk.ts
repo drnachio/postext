@@ -90,6 +90,8 @@ export interface BookModel {
   code?: boolean;
   /** Original heading levels clamped to keep an unbroken XHTML outline (#2083). */
   clampedHeadings?: Set<number>;
+  /** Paragraph styles used inside callouts (`calloutStyleId\0paraStyleId`, #2101). */
+  calloutParaStyles?: Set<string>;
   /** Whether a figure or a box text wraps round was read (#627). */
   wraps?: boolean;
   /** Whether a picture with its labels drawn over it was read (#955). */
@@ -247,6 +249,7 @@ class DocWalker {
   private readonly placedAfter = new Map<Node, Node>();
   private readonly notes = new Map<string, NoteModel & { sink: TextSink }>();
   private readonly seenNotes = new Set<string>();
+  private readonly consumedOpeners = new Set<number>();
   private pendingPages: number[] = [];
   private floating = false;
   private partKey?: string;
@@ -864,12 +867,17 @@ class DocWalker {
     this.record(block, top);
     const label = plainText(node.inl);
     // Emit non-artifact `{attr.*}` metadata from a heading's advancedDesign
-    // slot (e.g. a CV role, employer and dates, or a chapter subtitle) so
-    // reflowable readers don't lose content carried by heading attributes (#2099).
-    if (block.designOverlay && (block.sourceTitle !== undefined || block.lines.length > 0)) {
+    // slot (including page-spanning `openerBand` designs, #2099, #2101) so
+    // reflowable readers don't lose content carried by heading attributes.
+    const pageOpener = block.hidden && block.attrs && !this.consumedOpeners.has(block.pageIndex)
+      ? this.doc.pages[block.pageIndex]?.openerBand
+      : undefined;
+    const design = block.designOverlay ?? pageOpener;
+    if (design && (block.sourceTitle !== undefined || block.lines.length > 0)) {
+      if (design === pageOpener) this.consumedOpeners.add(block.pageIndex);
       const seen = new Set<string>([label.trim()]);
       const metaInl: InlineItem[] = [];
-      for (const b of block.designOverlay.blocks) {
+      for (const b of design.blocks) {
         if (b.kind !== 'text' || b.artifact || !b.attr) continue;
         const raw = (block.attrs?.[b.attr] ?? b.lines.map((l) => l.text).join(' ')).trim();
         const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
@@ -926,6 +934,16 @@ class DocWalker {
       if (paraStyle) cls.push(idOf('ps-', paraStyle));
     }
     if (paraStyle) {
+      if (block.containerId !== undefined && this.calloutIds.has(block.containerId)) {
+        const ids = [block.containerId, ...(block.calloutPath ?? [])];
+        for (let i = ids.length - 1; i >= 0; i--) {
+          const sid = this.callouts.get(ids[i]!)?.node.styleId;
+          if (sid) {
+            (this.book.calloutParaStyles ??= new Set()).add(`${sid}\u0000${paraStyle}`);
+            break;
+          }
+        }
+      }
       const prev = this.lastPara.get(state);
       if (prev && prev.style === paraStyle && state.nodes[state.nodes.length - 1] === prev.node) {
         const sameGroup = block.contentIndex !== undefined && prev.contentIndex !== undefined
