@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 071 · Footnotes at the foot of the column ══════════════
 // https://postext.dev/en/cookbook/novel-footnotes-column-foot
 // Code: MIT · Text: Lazarillo de Tormes (1554) and Markham's 1908 translation (PD)
-// Fonts: EB Garamond, Bodoni Moda, IBM Plex Sans Condensed (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: EB Garamond, Bodoni Moda, IBM Plex Sans Condensed (SIL OFL 1.1) · Needs postext ≥ 1.136.3
 import { buildDocument, buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -77,10 +77,11 @@ const opener = {
 // #endregion
 
 // #region running-heads: book title on the verso, chapter on the recto, folios outside
-const head = (id, content, parity, edge, x, extra = {}) => ({
+const head = (id, content, parity, edge, x, extra = {}, width) => ({
   kind: 'text', id, content, parity, pages: 'body', // never on openers
   ...label, fontSize: pt(7.5), letterSpacing: pt(1.3), color: col('muted'),
-  placement: at('page', edge, x, 13), ...extra,
+  placement: { ...at('page', edge, x, 13), ...(width ? { size: { width: mm(width) } } : {}) },
+  ...extra,
 });
 const folio = { color: col('oxblood') };
 const header = { elements: [
@@ -88,7 +89,7 @@ const header = { elements: [
     { ...folio, align: 'left' }),
   head('verso-title', '{title}', 'even', 'top-left', MARGIN.outer + 9, { align: 'left' }),
   head('recto-title', '{chapterTitle}', 'odd', 'top-right', -(MARGIN.outer + 9),
-    { align: 'right', overflow: 'ellipsis' }),
+    { align: 'right', overflow: 'ellipsis' }, 120),
   head('recto-folio', '{pageNumber}', 'odd', 'top-right', -MARGIN.outer,
     { ...folio, align: 'right' }),
 ] };
@@ -96,6 +97,23 @@ const header = { elements: [
 const footer = { elements: [{ ...head('drop-folio', '{pageNumber}', 'all', 'bottom', 0,
   { ...folio, align: 'center', placement: at('page', 'bottom', 0, -11) }), pages: 'opener' }] };
 // #endregion
+
+// Screen edition (htmlViewer.overrides): continuous flow, notes under each chapter, no heads.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14) } },
+  header: { elements: [] }, footer: { elements: [] },
+  footnotes: { placement: 'chapterEnd', chapterEndAlign: 'text' },
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+    marginTop: pt(LEAD * 1.5),
+    advancedDesign: { enabled: true, minHeight: pt(LEAD * 8), slot: { elements: [
+      opener.slot.elements[0],
+      { ...opener.slot.elements[1], fontSize: pt(22),
+        placement: { ...at('container', 'top-left', 0, 12),
+          size: { width: 'fill', height: 'auto' } } },
+      { ...opener.slot.elements[2],
+        placement: { ...at('container', 'bottom', 0, -3.5), size: { width: mm(14) } } },
+    ] } } }] },
+};
 
 const config = { // one object: the switches below change it in place
   locale: t({ en: 'en-us', es: 'es' }), // the language of the hyphenation patterns
@@ -112,30 +130,26 @@ const config = { // one object: the switches below change it in place
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'EB Garamond', color: col('ink'), levels: [
     // 'any': the treatise opens on the next page, recto or verso.
-    { level: 1, span: 'page', advancedDesign: opener, marginBottom: pt(0),
-      breakBefore: { enabled: true, parity: 'any' } },
+    { level: 1, span: 'page', fontFamily: 'Bodoni Moda', fontWeight: 400, italic: true,
+      fontSize: pt(20), lineHeight: pt(24), color: col('ink'), advancedDesign: opener,
+      marginTop: pt(0), marginBottom: pt(0), breakBefore: { enabled: true, parity: 'any' } },
     { level: 2, fontSize: pt(12.5), lineHeight: pt(LEAD), italic: true, fontWeight: 400,
       color: col('oxblood'), marginTop: pt(LEAD), marginBottom: pt(0) },
   ] },
   paragraphStyles: [
-    { id: 'colophon', ...label, textTransform: 'none', fontSize: pt(7.5), lineHeight: pt(10),
-      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
+    { id: 'colophon', ...label, fontWeight: 400, textTransform: 'none', fontSize: pt(7.2),
+      lineHeight: pt(10), color: col('muted'), italicColor: col('muted'), textAlign: 'left',
+      firstLineIndent: pt(0), marginTop: pt(LEAD) },
   ],
-  footnotes: footnotes(),
-  header,
-  footer,
+  footnotes: footnotes(), header, footer, htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face the design uses, loaded before the first build with the ones the config names.
-const FONTS = {
-  'EB Garamond': ['400', '400i', '600', '600i', '700'],
-  'Bodoni Moda': ['400i'],
-  'IBM Plex Sans Condensed': ['600'],
-};
+const FONTS = { 'EB Garamond': ['400', '400i'], 'Bodoni Moda': ['400i'],
+  'IBM Plex Sans Condensed': ['400', '400i', '600'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const TITLE = t({ en: 'Footnotes at the foot of the column', es: 'Notas al pie de columna' });

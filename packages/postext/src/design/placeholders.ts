@@ -67,6 +67,10 @@ export interface HeadingPlaceholderInfo {
   chapterTitle?: string;
   /** Heading attributes (`# Title {key="value"}`), for `{attr.<key>}`. */
   attrs?: Record<string, string>;
+  /** Chapter attributes of the chapter the heading belongs to (its own for a
+   *  level-1 heading, else the last level-1 heading's before it), so two
+   *  chapters sharing a page never leak `{attr.<key>}` backwards (#2120). */
+  chapterAttrs?: Record<string, string>;
   /** In a box style's design (#1014): the box's content as plain text, one
    *  entry per paragraph or list item, for `{boxText}` (all of them, one
    *  per line) and `{boxText.<n>}`. */
@@ -237,6 +241,7 @@ export function configUsesPlaceholder(config: PostextConfig | undefined, name: s
 function resolveAttrPlaceholder(key: string, ctx: DesignPlaceholderContext): string {
   const own = ctx.heading?.attrs?.[key];
   if (own !== undefined) return own;
+  if (ctx.heading?.chapterAttrs !== undefined) return ctx.heading.chapterAttrs[key] ?? '';
   return ctx.chapterAttrsByPageIndex?.[ctx.page.index]?.[key] ?? '';
 }
 

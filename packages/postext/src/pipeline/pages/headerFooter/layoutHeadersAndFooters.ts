@@ -2,7 +2,7 @@
 // contents designs laid out once body placement is done (#1276: split out of headerFooter.ts).
 import { resolvedComics } from '../../../defaults/comics.js';
 import { setMeasureWritingMode } from '../../../measure/vertical.js';
-import { computeChapterTitles, computeChapterNumbers, computeChapterTitlesAtTop, computeChapterNumbersAtTop, computeChapterNumbersByBlock, computeChapterAttrs, type PageMarks, computePageMarks, markSourceOf, computePartValues } from '../placeholders.js';
+import { computeChapterTitles, computeChapterNumbers, computeChapterTitlesAtTop, computeChapterNumbersAtTop, computeChapterNumbersByBlock, computeChapterAttrs, computeChapterAttrsByBlock, type PageMarks, computePageMarks, markSourceOf, computePartValues } from '../placeholders.js';
 import { applyPartPalettesToFlow, paperUnder } from '../../sections/partPalette.js';
 import { addPrintColors, overprintingOverrides } from '../../sections/partPalette/printColors.js';
 import { recolorLineNumbers } from '../../text/lineNumbers.js';
@@ -117,6 +117,9 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
   // Parity (odd/even elements) counts the pages before a continued document.
   const pageIndexOffset = doc.pageIndexOffset ?? 0;
   const chapterAttrsByPageIndex = computeChapterAttrs(doc.blocks, doc.pages.length, doc.pages);
+  const chapterAttrsByBlock = computeChapterAttrsByBlock(doc.blocks);
+  const chapterAttrsOf = (block: VDTBlock, pageIndex: number): Record<string, string> =>
+    chapterAttrsByBlock.get(block) ?? chapterAttrsByPageIndex[pageIndex] ?? {};
   /** Per composed page, the furniture its slots mean to draw (#1163). */
   const furnitureRecords: PageFurniture[] = [];
   pageFurnitureByDoc.set(doc, furnitureRecords);
@@ -194,7 +197,7 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
   });
   const { setPageOpener } = createPageOpener({
     doc, resolved, dpi, chapterTitleByPageIndex, numerals, chapterNumberByPageIndex, chapterNumberOf,
-    pageIndexOffset, chapterAttrsByPageIndex, bookTotalPages, marksFor, partTitleByPageIndex,
+    pageIndexOffset, chapterAttrsByPageIndex, chapterAttrsOf, bookTotalPages, marksFor, partTitleByPageIndex,
     partNumberByPageIndex, headingLevels, locale, partPaletteByPageIndex
   });
   const { setPageFooter } = createPageFooter({

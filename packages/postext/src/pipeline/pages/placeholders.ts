@@ -7,7 +7,7 @@ import type { VDTPage, VDTBlock } from '../../vdt.js';
 import { plainTextOfBlock } from './placeholders/lineText.js';
 import { ARTICLE_PLACEHOLDER_NAMES, articlePlaceholderText, isArticlePlaceholder, articleTranslationPlaceholder, articleTranslationText } from '../../article/placeholders.js';
 
-export { computeChapterTitles, computeChapterNumbers, computeChapterNumbersByBlock, chapterNumberCounter, computeChapterAttrs, computeChapterTitlesAtTop, computeChapterNumbersAtTop, computePartValues } from './placeholders/chapterValues.js';
+export { computeChapterTitles, computeChapterNumbers, computeChapterNumbersByBlock, chapterNumberCounter, computeChapterAttrs, computeChapterAttrsByBlock, computeChapterTitlesAtTop, computeChapterNumbersAtTop, computePartValues } from './placeholders/chapterValues.js';
 export type { ChapterTitlePageInfo, ChapterNumberSource, PartPageInfo } from './placeholders/chapterValues.js';
 export { lineJoin, blockLinesText, plainTitleText } from './placeholders/lineText.js';
 export type { JoinedLine, BlockLinesTextOptions } from './placeholders/lineText.js';
