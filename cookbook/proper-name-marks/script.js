@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 077 · Proper-name and book-title marks, across and down ═════
 // https://postext.dev/en/cookbook/proper-name-marks
 // Code: MIT · Text: Sima Qian, Shiji 7 (PD) · Punctuation, headnote, conventions: CC BY 4.0
-// Fonts: Noto Serif TC, Noto Sans TC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Noto Serif TC, Noto Sans TC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.137.0
 // Specimen pages for a classical reader: the opening of the Basic Annals of Xiang Yu with
 // its proper-name lines and wavy title lines, set down the page and then across it.
 import {
@@ -105,18 +105,35 @@ const footer = { elements: [
 // The front page sets the headnote and the conventions in the Kai face. A section's
 // bodyStyle sets its list numbers bold unless its orderedLists say otherwise.
 const front = { id: 'front', bodyStyle: { fontFamily: KAI, orderedLists: { fontWeight: 400 } } };
+// Screen edition (htmlViewer.overrides): one horizontal flow without print breaks or grid.
+const sPos = (y) => ({ anchor: { to: 'container', edge: 'top-left' },
+  offset: { x: mm(5), y: mm(y) } });
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' }, cjk: { grid: { enabled: false } },
+  footer: { elements: [] }, headingStyles: [front, { id: 'across' }],
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+    marginTop: mm(10), marginBottom: pt(0),
+    advancedDesign: { enabled: true, minHeight: mm(30), slot: { elements: [
+      { kind: 'box', id: 'band', style: { backgroundColor: col('band') },
+        placement: { anchor: { to: 'container', edge: 'top-left' },
+          size: { width: 'fill', height: mm(26) } } },
+      { ...opener.slot.elements[1], fontSize: pt(7.5), placement: sPos(3) },
+      { ...opener.slot.elements[2], fontSize: pt(24), letterSpacing: pt(2),
+        placement: next('kicker', 1.5) },
+      { ...opener.slot.elements[3], fontSize: pt(9), placement: next('title', 1.5) },
+    ] } } }] },
+};
 
-const config = () => ({
+const config = {
   locale: 'zh-Hant', // Taiwan: full-width centred punctuation (gotcha: cjk-locale-tag)
-  colorPalette,
+  colorPalette, layout, cjk,
   page: {
     sizePreset: 'custom', width: mm(W), height: mm(H), dpi: 150,
     // Minimums: the grid centres its 42 × 17 characters, 天頭 25.7 mm over 地腳 21.7 mm.
     margins: { top: mm(24), bottom: mm(20), left: mm(SIDE), right: mm(SIDE), mirror: true },
     pageNumbering: { format: 'trad-chinese-informal' }, // 一, 二, 三
   },
-  layout,
-  cjk,
   bodyText: {
     fontFamily: SONG, fontSize: pt(SIZE), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
@@ -138,13 +155,11 @@ const config = () => ({
   // No gap after 一、: the text starts two ems in, on the grid, like a paragraph's.
   orderedLists: { numberFormat: 'trad-chinese-informal', separator: '、', fontFamily: KAI,
     fontWeight: 400, color: col('ink'), gap: em(0), marginTop: pt(0), marginBottom: pt(0) },
-  paragraphStyles: [
-    { id: 'colophon', fontFamily: HEI, fontSize: pt(7), lineHeight: pt(10), color: col('muted'),
-      textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
-  ],
-  header: { elements: [] }, // every page opens a section: the band is its head
-  footer,
-});
+  paragraphStyles: [{ id: 'colophon', fontFamily: HEI, fontSize: pt(7), lineHeight: pt(10),
+    color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
+  header: { elements: [] }, footer, // every page opens a section: the band is its head
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The Chinese is the same in both editions; the slug lines and the colophon change.
@@ -153,11 +168,8 @@ const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookboo
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 // A Chinese face comes in slices: each voice loads the files of the text it sets
 // (gotcha: cjk-fonts-slices). Kai sets the front page and the bylines, Hei the small heads.
-const FONTS = {
-  'Noto Serif TC': ['400', '700'],
-  'Noto Sans TC': ['400', '700'],
-  'LXGW WenKai TC': ['400'],
-};
+const FONTS = { 'Noto Serif TC': ['400', '700'], 'Noto Sans TC': ['400', '700'],
+  'LXGW WenKai TC': ['400'] };
 const heads = markdown.match(/^#.*$/gm).join('\n'); // titles, kickers, bylines, slug lines
 const preface = markdown.slice(0, markdown.indexOf('\n# ', markdown.indexOf('# ') + 2));
 const colophon = markdown.slice(markdown.lastIndexOf(':::paragraphs'));
@@ -172,7 +184,7 @@ await loadCjkFonts({ [SONG]: ['400'] }, markdown + NUMERALS, { vertical: true })
 await loadCjkFonts({ [SONG]: ['700'] }, heads);
 await loadCjkFonts({ [HEI]: ['400', '700'] }, heads + colophon, { vertical: true });
 await loadCjkFonts({ [KAI]: ['400'] }, preface + heads + NUMERALS, { vertical: true });
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Name and title marks, down and across',
   es: 'Marcas de nombre y de título, en vertical y en horizontal' }) });

@@ -151,16 +151,32 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('.pt-ex-static', ['margin: 0.6em 0 0', 'font-size: 0.9em', 'text-indent: 0']));
   out.push(rule('.pt-ex-static > summary', ['cursor: pointer']));
   out.push(rule('.pt-sc', ['font-variant: small-caps']));
-  out.push(rule('.pt-dots', ['font-style: normal', 'text-emphasis: filled dot', '-epub-text-emphasis-style: filled dot', '-webkit-text-emphasis-style: filled dot', 'text-emphasis-position: under right', '-webkit-text-emphasis-position: under right']));
+  // Chinese/Japanese emphasis dots, proper-name lines, book-title wavy lines
+  // and side lines (#2126): honour cjk.annotationColor and place proper-name
+  // and book-title lines under horizontal text and left of vertical text.
+  const markColor = config.cjk.annotationColor;
+  out.push(rule('.pt-dots', [
+    'font-style: normal',
+    'text-emphasis: filled dot',
+    '-epub-text-emphasis-style: filled dot',
+    '-webkit-text-emphasis-style: filled dot',
+    'text-emphasis-position: under right',
+    '-webkit-text-emphasis-position: under right',
+    markColor && color(markColor, 'text-emphasis-color'),
+    markColor && color(markColor, '-epub-text-emphasis-color'),
+    markColor && color(markColor, '-webkit-text-emphasis-color'),
+  ]));
   // Other shapes and sides (the Japanese sesame over the text, #428),
   // sorted so the stylesheet is the same whatever order they were read in.
   for (const cls of [...(options.dots ?? [])].sort()) out.push(dotsRule(cls));
-  out.push(rule('.pt-proper', ['text-decoration: underline']));
-  out.push(rule('.pt-book', ['text-decoration: underline wavy']));
+  const underSide = ['text-underline-position: under left', '-epub-text-underline-position: under left', '-webkit-text-underline-position: under left'];
+  const markDecColor = markColor && color(markColor, 'text-decoration-color');
+  out.push(rule('.pt-proper', ['text-decoration: underline', 'text-decoration-skip-ink: none', ...underSide, markDecColor]));
+  out.push(rule('.pt-book', ['text-decoration: underline wavy', 'text-decoration-skip-ink: none', ...underSide, markDecColor]));
+  out.push(rule('.pt-proper + .pt-proper, .pt-book + .pt-book', ['margin-inline-start: 0.1em']));
   // Side lines (傍線): under horizontal text and left of vertical text, or
   // over and right of it; one unbroken line, descenders and all.
-  const underSide = ['text-underline-position: under left', '-epub-text-underline-position: under left', '-webkit-text-underline-position: under left'];
-  out.push(rule('.pt-side', ['text-decoration-line: underline', 'text-decoration-skip-ink: none', ...underSide]));
+  out.push(rule('.pt-side', ['text-decoration-line: underline', 'text-decoration-skip-ink: none', ...underSide, markDecColor]));
   out.push(rule('.pt-side.pt-side-over', ['text-decoration-line: overline']));
   for (const style of ['double', 'wavy', 'dotted']) out.push(rule(`.pt-side.pt-side-${style}`, [`text-decoration-style: ${style}`]));
   out.push(rule('.pt-tcy', ['text-combine-upright: all', '-epub-text-combine: horizontal', '-webkit-text-combine: horizontal']));

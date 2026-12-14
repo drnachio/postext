@@ -33,8 +33,8 @@ export interface Format {
   /** The classes emphasis marks other than the filled dot on the default
    *  side add to `pt-dots` (`inline.ts` `dotsClasses`, #428). */
   dotsStyle?: string;
-  proper?: boolean;
-  book?: boolean;
+  proper?: number | boolean;
+  book?: number | boolean;
   /** A side line (傍線, `:sideline[…]`): how it is drawn and on which
    *  side of the text in its flow (over: right of vertical text). */
   side?: { style: 'solid' | 'double' | 'wavy' | 'dotted'; position: 'over' | 'under' };

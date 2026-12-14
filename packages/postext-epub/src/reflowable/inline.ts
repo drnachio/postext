@@ -127,8 +127,8 @@ function formatOf(seg: { bold?: boolean; italic?: boolean }, full?: VDTLineSegme
       for (const cls of classes.split(' ')) ctx?.dotsClass?.(cls);
     }
   }
-  if (full.cjkMarks?.properName !== undefined) fmt.proper = true;
-  if (full.cjkMarks?.bookTitle !== undefined) fmt.book = true;
+  if (full.cjkMarks?.properName !== undefined) fmt.proper = full.cjkMarks.properName;
+  if (full.cjkMarks?.bookTitle !== undefined) fmt.book = full.cjkMarks.bookTitle;
   if (full.cjkMarks?.sideline) fmt.side = { style: full.cjkMarks.sideline.style, position: full.cjkMarks.sideline.position };
   if (full.charStyle) fmt.charStyle = full.charStyle.style;
   if (full.gloss) fmt.gloss = { role: full.gloss.role, n: full.gloss.n, ...(full.gloss.expansion !== undefined ? { expansion: full.gloss.expansion } : {}) };
@@ -323,8 +323,8 @@ export function wrapFormat(inner: string, fmt: Format): string {
     fmt.label && 'pt-label',
     fmt.dots && 'pt-dots',
     fmt.dots && fmt.dotsStyle,
-    fmt.proper && 'pt-proper',
-    fmt.book && 'pt-book',
+    fmt.proper !== undefined && fmt.proper !== false && 'pt-proper',
+    fmt.book !== undefined && fmt.book !== false && 'pt-book',
     fmt.side && 'pt-side',
     fmt.side && fmt.side.position === 'over' && 'pt-side-over',
     fmt.side && fmt.side.style !== 'solid' && `pt-side-${fmt.side.style}`,
@@ -592,7 +592,7 @@ export function linkKey(link: LinkTarget | undefined): string {
 export function formatKey(fmt: Format): string {
   return [
     fmt.bold ? 'b' : '', fmt.italic ? 'i' : '', fmt.script ?? '', fmt.smallCaps ? 'c' : '', fmt.label ? 'l' : '',
-    fmt.dots ? `d${fmt.dotsStyle ?? ''}` : '', fmt.proper ? 'p' : '', fmt.book ? 'k' : '', fmt.side ? `s${fmt.side.style}${fmt.side.position}` : '', fmt.tcy ? 't' : '', fmt.orientation ?? '',
+    fmt.dots ? `d${fmt.dotsStyle ?? ''}` : '', fmt.proper !== undefined && fmt.proper !== false ? `p${typeof fmt.proper === 'number' ? fmt.proper : ''}` : '', fmt.book !== undefined && fmt.book !== false ? `k${typeof fmt.book === 'number' ? fmt.book : ''}` : '', fmt.side ? `s${fmt.side.style}${fmt.side.position}` : '', fmt.tcy ? 't' : '', fmt.orientation ?? '',
     fmt.warichu ? 'w' : '', fmt.done ? 'x' : '', fmt.lang ?? '', fmt.strike ? 's' : '', fmt.underline ? 'u' : '', fmt.charStyle ?? '',
     fmt.gloss ? `g${fmt.gloss.n}` : '',
   ].join('|');
