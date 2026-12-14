@@ -59,4 +59,4 @@ Entfernen Sie die Platzierung, und Abbildung 1.1 gleitet an den Fuß der ersten 
 
 Der Pen kann sein eigenes PDF nicht validieren, weil veraPDF außerhalb des Browsers läuft. Laden Sie die Datei herunter und führen Sie `verapdf -f ua1 accessible-tagged-pdf.pdf` aus; die für diese Seite erfasste Kopie besteht die Prüfung. Ob ein Alternativtext sein Bild beschreibt, kann die Prüfung nicht erkennen, hören Sie sich den Ratgeber also auch mit einem Screenreader an.
 
-Im Impressum steht die Webadresse ausgeschrieben, weil der Ratgeber für postext 1.4.1 geschrieben wurde, wo ein Markdown-Link nur seine Wörter ausgab und dem PDF keinen Link hinzufügte. Seit postext 1.10 ist ein Link `[text](url)` im PDF aktiv, getaggt als Element `Link`, dessen Text die verlinkten Wörter sind.
+Im Impressum steht `[postext.dev](https://postext.dev)` als Markdown-Link: Er ist im PDF aktiv, als Element `Link` getaggt, und da der verlinkte Text die Adresse selbst ist, bleibt die URL auch im Ausdruck sichtbar.

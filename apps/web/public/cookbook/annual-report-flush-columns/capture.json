@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "annual-report-flush-columns",
-  "sourceHash": "2919acd7e0aed052c9887953ba5f465fb7fdaa6e7677f387c28c350a4bcbc582",
+  "sourceHash": "983264058eefadc25e1ce5a51747d4d2ed65ff82f0e1890c857c01fc5b36363b",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.350Z",
+  "capturedAt": "2026-12-14T03:13:11.006Z",
   "variants": {
     "en": {
-      "hash8": "89e8b36f",
-      "vdtHash": "6708f87343c69e8e404700be98a4261c43e803bb",
+      "hash8": "f13d8619",
+      "vdtHash": "3aba347f62cd598613c18be9bfae472ed2079033",
       "timings": {
-        "importMs": 916,
-        "fontsMs": 42,
-        "buildMs": 126,
-        "totalMs": 2003,
+        "importMs": 377,
+        "fontsMs": 31,
+        "buildMs": 111,
+        "totalMs": 1182,
         "builds": 1
       },
       "specimen": {
@@ -36,10 +36,11 @@
         "families": [
           "Brygada 1918",
           "Epilogue",
+          "Mrs Saint Delafield",
           "Spline Sans Mono"
         ],
         "pages": 5,
-        "ownLines": 250
+        "ownLines": 248
       },
       "pages": [
         {
@@ -61,7 +62,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 148650,
+          "bytes": 148998,
           "alt": "Opening page 2: The wind and the sun took turns."
         },
         {
@@ -126,13 +127,13 @@
       },
       "sandbox": {
         "file": "annual-report-flush-columns.postext",
-        "bytes": 88691,
+        "bytes": 70290,
         "folio": "8ef7de69",
         "chapters": [
           {
             "pages": 5,
-            "hash": "71b13cec1b706db0",
-            "lines": "a857ce82d16b953a"
+            "hash": "c3e61f25899d499b",
+            "lines": "e59bfbe9e26640ed"
           }
         ]
       },
@@ -241,9 +242,18 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.gutterWidth",
-          "layout.inlineResourceGap",
           "locale",
           "page",
           "page.dpi",
@@ -256,13 +266,14 @@
           "page.margins.top",
           "page.width",
           "paragraphStyles",
-          "paragraphStyles[].boldColor",
           "paragraphStyles[].color",
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
           "parts",
           "parts.page",
@@ -305,6 +316,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -315,14 +327,13 @@
           "tableStyles",
           "unorderedLists"
         ],
-        "configLeaves": 385,
-        "designElements": 16,
+        "configLeaves": 626,
+        "designElements": 28,
         "directives": [
           ":::part",
           ":::callout",
           ":::columns",
-          ":::paragraphs",
-          "::resource"
+          ":::paragraphs"
         ],
         "inline": [
           "{attrs}",
@@ -330,7 +341,7 @@
           ":ref"
         ],
         "resources": {
-          "svg": 4,
+          "svg": 3,
           "bitmap": 0,
           "table": 2
         },
@@ -366,6 +377,11 @@
             "style": "normal"
           },
           {
+            "family": "Mrs Saint Delafield",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
             "family": "Spline Sans Mono",
             "weight": 400,
             "style": "italic"
@@ -394,7 +410,6 @@
           "floated-callouts",
           "heading-attributes",
           "heading-styles",
-          "inline-embeds",
           "opener-band",
           "opener-design",
           "paragraph-styles",
@@ -402,6 +417,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes",
           "table-model",
@@ -421,18 +437,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.79: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

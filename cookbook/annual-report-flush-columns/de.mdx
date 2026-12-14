@@ -22,7 +22,7 @@ Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Der Satzspiegel
 
 <Excerpt region="figures" />
 
-Ein Kasten mit `span="page"` schneidet eine zweispaltige Seite in Spaltenbereiche. Auf <PageRef page={2}>Seite 2</PageRef> endet der Brief des Vorsitzes über dem Kasten nach acht Zeilen in jeder Spalte und läuft darunter in beiden Spalten weiter. Im Kasten öffnet `:::columns{count=3 breaks="3,5"}` die zweite und dritte Spalte bei der zweiten und dritten Zahl (dem dritten und fünften Block der Gruppe), statt den Lauf dort zu schneiden, wo sich die Spalten am besten ausgleichen. Das Absatzformat `figure` setzt diese Zahlen in 26 pt, und sein `boldColor` färbt sie gelb.
+Ein Kasten mit `span="page"` schneidet eine zweispaltige Seite in Spaltenbereiche. Auf <PageRef page={2}>Seite 2</PageRef> endet der Brief des Vorsitzes über dem Kasten nach acht Zeilen in jeder Spalte und läuft darunter in beiden Spalten weiter. Im Kasten öffnet `:::columns{count=3 breaks="3,5"}` die zweite und dritte Spalte bei der zweiten und dritten Zahl (dem dritten und fünften Block der Gruppe), statt den Lauf dort zu schneiden, wo sich die Spalten am besten ausgleichen. Das Absatzformat `figure` setzt diese Zahlen in 26 pt fett und gelb (`fontWeight: 700` und `color: col('sun')`).
 
 ### 3 · Einen Kasten an den Kopf der nächsten Seite gleiten lassen
 

@@ -59,4 +59,4 @@ Togli il posizionamento e la figura 1.1 flotta al piede della prima colonna di p
 
 Il pen non può validare il proprio PDF, perché veraPDF gira fuori dal browser. Scarica il file ed esegui `verapdf -f ua1 accessible-tagged-pdf.pdf`; la copia catturata per questa pagina lo supera. Il validatore non sa dire se un testo alternativo descrive davvero la sua immagine, quindi ascolta la guida anche con un lettore di schermo.
 
-Il colophon stampa l’indirizzo web per intero perché la guida è stata scritta per postext 1.4.1, dove un link Markdown stampava le sue parole senza aggiungere un collegamento al PDF. Da postext 1.10 un link `[text](url)` è attivo nel PDF, con il tag di elemento `Link` il cui testo sono le parole collegate.
+Il colophon imposta `[postext.dev](https://postext.dev)` come link Markdown: è attivo nel PDF, etichettato come elemento `Link` e, poiché il testo collegato è l’indirizzo stesso, resta utile anche su carta.

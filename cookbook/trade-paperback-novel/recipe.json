@@ -63,7 +63,7 @@
   ],
   "workarounds": [],
   "engine": {
-    "postext": "1.25.0"
+    "postext": "1.136.0"
   },
   "kit": [
     "core",
@@ -92,7 +92,8 @@
       "nearEmptyPages": [
         2,
         6
-      ]
+      ],
+      "imageMb": 1.3
     },
     "focus": {
       "page": 1,
@@ -161,7 +162,8 @@
           "es": "Beate und Mareile (Beate y Mareile, 1903), capítulos 1 y 2 (el segundo abreviado), el texto de la edición alemana, con la ortografía de la edición de S. Fischer",
           "pt": "Beate und Mareile (Beate e Mareile, 1903), capítulos 1 e 2 (o segundo abreviado), o texto da edição alemã, com a ortografia da edição de S. Fischer",
           "fr": "Beate und Mareile (Beate et Mareile, 1903), chapitres 1 et 2 (le second abrégé), dans l’édition allemande, avec l’orthographe de l’édition S. Fischer",
-          "de": "Beate und Mareile (1903), Kapitel 1 und 2 (das zweite gekürzt), in der Schreibung der Ausgabe bei S. Fischer"
+          "de": "Beate und Mareile (1903), Kapitel 1 und 2 (das zweite gekürzt), in der Schreibung der Ausgabe bei S. Fischer",
+          "it": "Beate und Mareile (1903), capitoli 1 e 2 (il secondo ridotto), il testo dell’edizione tedesca, nella grafia dell’edizione S. Fischer"
         },
         "who": "Eduard von Keyserling",
         "source": "https://de.wikisource.org/wiki/Beate_und_Mareile",
@@ -252,5 +254,5 @@
     "content": "MIT"
   },
   "created": "2026-09-25",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

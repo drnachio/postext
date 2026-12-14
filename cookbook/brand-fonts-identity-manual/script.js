@@ -1,9 +1,9 @@
 // ═══ Postext Cookbook · Nº 040 · Brand fonts in layout, PDF and bundle ════════════
 // https://postext.dev/en/cookbook/brand-fonts-identity-manual
 // Code: MIT · Text and drawings: original (CC BY 4.0) · Metro de Alba is a fictional network
-// Fonts: Public Sans, Big Shoulders Display, Spline Sans Mono (OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Public Sans, Big Shoulders Display, Spline Sans Mono (OFL 1.1) · Needs postext ≥ 1.136.0
 import {
-  buildDocument, prepareFonts, registerFontBytes, renderPageToCanvas, registerResourceImage,
+  buildDocumentWithFonts, registerFontBytes, renderPageToCanvas, registerResourceImage,
   defaultResourceTypes, setCellBackground, createBundle,
 } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
@@ -79,7 +79,7 @@ const colorPalette = [...Object.entries(palette), ['main-color', palette.ink]]
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ');
 const swatchTable = () => COLOURS.reduce( // an empty first cell, filled with the colour itself
   (model, [id], i) => setCellBackground(model, { row: i + 1, col: 0 }, col(id)),
-  { headerRowCount: 1, columnWidths: [22, 34, 14, 15, 15], rows: [
+  { headerRowCount: 1, columnWidths: [14, 34, 14, 18, 20], rows: [
     ['COLOUR', 'NAME', 'HEX', 'RGB', 'CMYK'].map((content) => ({ content, isHeader: true })),
     ...COLOURS.map(([, name, hex, cmyk]) =>
       ['', name, hex.toUpperCase(), rgb(hex), cmyk].map((content) => ({ content }))),
@@ -113,8 +113,7 @@ const section = (id) => ({ id, palette: { section: palette[id] } });
 // #endregion
 
 // Running heads: an ink band across the head of the page, as on the platform signs.
-const PT = 25.4 / 72; // mm in a point
-const HEAD = 7.5, SQUARE = 4.5, STEP = 8; // pt: head size; mm: the square, and the spacing
+const PT = 25.4 / 72, HEAD = 7.5, SQUARE = 4.5, STEP = 8; // mm/pt; head pt; square & step mm
 const label = (size, colour) => ({ fontFamily: TEXT, fontSize: pt(size), fontWeight: 600,
   letterSpacing: pt(size * 0.16), textTransform: 'uppercase', color: col(colour) });
 const inBand = (edge, x, height) => ({ anchor: { to: 'page', edge },
@@ -124,38 +123,34 @@ const head = (id, content, parity, edge, x) => ({ kind: 'text', id, content, par
 const square = (id, parity, edge, x) => ({ kind: 'box', id, parity,
   style: { backgroundColor: col('section') }, // the section's line, as on its signs
   placement: { ...inBand(edge, x, SQUARE), size: { width: mm(SQUARE), height: mm(SQUARE) } } });
-const header = { elements: [
+const NONE = { elements: [] }, header = { elements: [
   { kind: 'box', id: 'band', style: { backgroundColor: col('ink') },
-    placement: { anchor: { to: 'page', edge: 'top-left' },
-      size: { width: 'fill', height: mm(BAND) } } },
+    placement: { ...inBand('top-left', 0, BAND), size: { width: 'fill', height: mm(BAND) } } },
   square('verso-line', 'even', 'top-left', MARGIN.outer),
   head('verso-folio', '{pageNumber}', 'even', 'top-left', MARGIN.outer + STEP),
   head('verso-title', '{title} · {subtitle}', 'even', 'top-left', MARGIN.outer + 2 * STEP),
   square('recto-line', 'odd', 'top-right', -MARGIN.outer),
   head('recto-folio', '{pageNumber}', 'odd', 'top-right', -(MARGIN.outer + STEP)),
-  head('recto-title', '{chapterTitle}', 'odd', 'top-right', -(MARGIN.outer + 2 * STEP)),
-] };
+  head('recto-title', '{chapterTitle}', 'odd', 'top-right', -(MARGIN.outer + 2 * STEP))] };
 
 // The cover: the network drawing fills the page; the heading and frontmatter give the texts.
 const coverText = (id, content, placement, style) => ({ kind: 'text', id, content, placement,
   overflow: 'wrap', align: 'left', ...style });
-const under = (id, gap) => ({ anchor: { to: `#${id}`, edge: 'below' }, offset: { y: mm(gap) },
-  size: { width: mm(PAGE.width - 2 * MARGIN.outer) } });
-const cover = { id: 'cover', numbered: false, span: 'page',
-  header: { elements: [] }, footer: { elements: [] },
+const under = (id, gap, w = PAGE.width - 2 * MARGIN.outer) => ({
+  anchor: { to: `#${id}`, edge: 'below' }, offset: { y: mm(gap) }, size: { width: mm(w) } });
+const cover = { id: 'cover', numbered: false, span: 'page', header: NONE, footer: NONE,
   advancedDesign: { enabled: true, slot: { elements: [
     { kind: 'image', id: 'map', resourceId: 'network',
       placement: { anchor: { to: 'bleed', edge: 'top-left' }, size: { width: 'fill' } } },
     coverText('kicker', '{attr.kicker}', { anchor: { to: 'page', edge: 'top-left' },
       offset: { x: mm(MARGIN.outer), y: mm(MARGIN.top - 2) } }, label(8, 'ink')),
     // At lineHeight 0.86 the capitals rise about 3 mm above the title's box: hence 6.5 mm.
-    coverText('title', '{titleText}', under('kicker', 6.5), { fontFamily: DISPLAY,
-      fontWeight: 800, fontSize: pt(88), lineHeight: 0.86, color: col('ink') }),
+    coverText('title', '{titleText}', under('kicker', 6.5), { fontFamily: DISPLAY, fontWeight: 800,
+      fontSize: pt(88), lineHeight: 0.86, color: col('ink') }),
     coverText('subtitle', '{subtitle}', under('title', 3), { fontFamily: TEXT, fontWeight: 600,
       fontSize: pt(20), lineHeight: 1.2, color: col('ink') }),
     coverText('edition', '{attr.edition}', under('subtitle', 1.5), { fontFamily: MONO,
-      fontSize: pt(9), lineHeight: 1.3, color: col('ink') }),
-  ] } } };
+      fontSize: pt(9), lineHeight: 1.3, color: col('ink') })] } } };
 
 // #region do-dont: two figure types whose captions carry their own label colour
 const example = (id, name, colour) => ({ id, name, shortLabel: name, captionPrefix: name,
@@ -166,45 +161,56 @@ const resourceTypes = [...defaultResourceTypes(LANG),
 const FOOT = { position: 'bottom' }; // cited in one paragraph: its page's foot, one per column
 // #endregion
 
-const config = () => ({ locale: 'en-us', // the sample is in English
-  colorPalette, resourceTypes, customFonts: customFonts(),
-  page: { width: mm(PAGE.width), height: mm(PAGE.height), dpi: 150,
-    margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner),
-      right: mm(MARGIN.outer), mirror: true } },
+const toCol = (x, y, w) => ({ anchor: { to: 'container', edge: 'top-left' },
+  offset: { x: mm(x), y: mm(y) }, ...(w ? { size: { width: w === 'fill' ? w : mm(w) } } : {}) });
+const sSlot = (src, map, h) => ({ enabled: true, ...(h ? { minHeight: pt(h * LEAD) } : {}),
+  slot: { elements: src.slot.elements.map((e) => ({ ...e, ...map[e.id] })) } });
+const sign = { id: 'sign', span: 'page', placement: 'bottom', background: col('ink'),
+  padding: { top: mm(6), right: mm(8), bottom: mm(6), left: mm(8) },
+  titleStyle: { fontFamily: DISPLAY, fontWeight: 800, fontSize: pt(60), gap: mm(2),
+    color: col('paper') }, body: { fontSize: pt(16), lineHeight: pt(LEAD * 1.5),
+    color: col('paper'), boldColor: col('paper') } };
+const h2 = { level: 2, fontSize: pt(17), lineHeight: pt(2 * LEAD), marginTop: pt(0),
+  marginBottom: pt(0) }; // two lines, so a column that opens with one starts on the same line
+const sections = [section('line-1'), section('line-4'), section('line-5')];
+// Screen edition (htmlViewer.overrides): single-column flow, compact cover, inline sign.
+const screen = { page: { margins: { top: mm(14), bottom: mm(14) } }, header: NONE, footer: NONE,
+  layout: { layoutType: 'single' }, headings: { levels: [{ level: 1, span: 'column',
+    breakBefore: { enabled: false }, marginTop: pt(LEAD * 1.5), marginBottom: pt(0) }, h2] },
+  headingStyles: [{ ...cover, span: 'column', marginBottom: pt(LEAD * 1.5),
+    advancedDesign: sSlot(cover.advancedDesign, { map: { placement: toCol(0, 0, 'fill') },
+      kicker: { fontSize: pt(7.5), placement: toCol(0, 6) },
+      title: { fontSize: pt(64), placement: under('kicker', 4.5, 137) },
+      subtitle: { fontSize: pt(16), placement: under('title', 2.5, 137) },
+      edition: { fontSize: pt(8.5), placement: under('subtitle', 1.5, 137) } }) },
+    ...['line-1', 'line-4', 'line-5'].map((id) => ({ id, advancedDesign: sSlot(opener, {
+      number: { fontSize: pt(88), color: col(id), placement: toCol(-1, 1) },
+      title: { fontSize: pt(28), placement: toCol(44, 1, 93) },
+      lead: { fontSize: pt(11), placement: under('title', 2, 93) } }, 6.5) }))],
+  calloutStyles: [{ ...sign, span: 'column', placement: 'here', marginTop: pt(LEAD),
+    marginBottom: pt(LEAD), padding: { top: mm(5), right: mm(6), bottom: mm(5), left: mm(6) },
+    titleStyle: { ...sign.titleStyle, fontSize: pt(48) },
+    body: { ...sign.body, fontSize: pt(14) } }] };
+
+const config = () => ({ locale: 'en-us', colorPalette, resourceTypes, customFonts: customFonts(),
+  page: { width: mm(PAGE.width), height: mm(PAGE.height), dpi: 150, margins: { top: mm(MARGIN.top),
+    bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner), right: mm(MARGIN.outer), mirror: true } },
   layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
   bodyText: { fontFamily: TEXT, fontSize: pt(9.8), lineHeight: pt(LEAD), color: col('ink'),
-    referenceColor: col('ink'), // references in Ink, like the text around them
-    boldFontWeight: 600, // the brand has no Bold: its SemiBold sets **emphasis**
+    referenceColor: col('ink'), boldFontWeight: 600, // no Bold: SemiBold sets **emphasis**
     textAlign: 'left', firstLineIndent: mm(0), paragraphSpacing: true },
-  headings: { fontFamily: DISPLAY, fontWeight: 800, levels: [ // ink: main-color
-    // Each section opens a page, on either side.
-    { level: 1, span: 'page', numberingTemplate: '{1:01}', marginBottom: pt(0),
-      breakBefore: { enabled: true, parity: 'any' }, advancedDesign: opener },
-    { level: 2, fontSize: pt(17), lineHeight: pt(2 * LEAD), marginTop: pt(0), // two lines,
-      marginBottom: pt(0) }, // so a column that opens with one starts on the same line
-  ] },
-  headingStyles: [cover, section('line-1'), section('line-4'), section('line-5')],
+  headings: { fontFamily: DISPLAY, fontWeight: 800, levels: [{ level: 1, span: 'page',
+    numberingTemplate: '{1:01}', marginBottom: pt(0), breakBefore: { enabled: true, parity: 'any' },
+    advancedDesign: opener }, h2] },
+  headingStyles: [cover, ...sections], calloutStyles: [sign],
   paragraphStyles: [
     { id: 'specimen', fontSize: pt(15), lineHeight: pt(LEAD * 1.5), marginBottom: pt(LEAD) },
     { id: 'specimen-mono', fontFamily: MONO, fontSize: pt(11), lineHeight: pt(LEAD * 1.5),
-      marginBottom: pt(LEAD) },
-    { id: 'colophon', fontSize: pt(7.5), lineHeight: pt(10.5) },
-  ],
-  calloutStyles: [
-    { id: 'sign', span: 'page', placement: 'bottom', background: col('ink'),
-      padding: { top: mm(6), right: mm(8), bottom: mm(6), left: mm(8) },
-      titleStyle: { fontFamily: DISPLAY, fontWeight: 800, fontSize: pt(60), gap: mm(2),
-        color: col('paper') }, body: { fontSize: pt(16), lineHeight: pt(LEAD * 1.5),
-        color: col('paper'), boldColor: col('paper') } },
-  ],
-  tableStyles: [
-    { id: 'swatches', rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
-      headerBackground: col('ink'), headerColor: col('paper'), headerFontSize: pt(7.5),
-      bodyFontFamily: MONO, bodyFontSize: pt(8.5), cellPadding: mm(2) },
-  ],
-  captionStyle: { fontSize: pt(8.3) }, // face and ink from bodyText; the label in SemiBold
-  header, footer: { elements: [] }, // the folio sits in the band
-});
+      marginBottom: pt(LEAD) }, { id: 'colophon', fontSize: pt(7.5), lineHeight: pt(10.5) }],
+  tableStyles: [{ id: 'swatches', rules: 'horizontal', borderColor: col('rule'),
+    borderWidth: pt(0.5), headerBackground: col('ink'), headerColor: col('paper'),
+    headerFontSize: pt(7.5), bodyFontFamily: MONO, bodyFontSize: pt(8.5), cellPadding: mm(2) }],
+  captionStyle: { fontSize: pt(8.3) }, header, footer: NONE, htmlViewer: { overrides: screen } });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -348,18 +354,14 @@ ART['dont-grid.svg'] = gridArt(COL, 43.5, false);
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 // The brand's files and no others: no Bold (the SemiBold stands in), the display face in
 // ExtraBold only. The PDF shows Fontsource's names ('PublicSansThin-SemiBold'); yours show theirs.
-const FONTS = {
-  'Public Sans': ['400', '400i', '600', '600i'],
-  'Big Shoulders Display': ['800'],
-  'Spline Sans Mono': ['400'],
-};
+const FONTS = { 'Public Sans': ['400', '400i', '600', '600i'],
+  'Big Shoulders Display': ['800'], 'Spline Sans Mono': ['400'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // #region build: the brand's faces first, then the pages, then a PDF from the same bytes
 await loadBrandFonts(); // the answer, step 1
 for (const [fileId, markup] of Object.entries(ART)) await loadSvg(fileId, markup);
-await prepareFonts({ markdown, resources }, config()); // measure from the registered files
-const doc = buildDocument({ markdown, resources }, config());
+const doc = await buildDocumentWithFonts({ markdown, resources }, config());
 showPages(doc, { title: 'Metro de Alba · Identity manual' });
 offerPdf(() => renderToPdf(doc, { fontProvider: brandFontProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`); // step 2: the provider hands renderToPdf the same files

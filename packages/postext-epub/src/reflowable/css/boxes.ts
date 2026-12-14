@@ -96,6 +96,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       `margin: ${em(s.marginTop)} 0 ${em(s.marginBottom)}`,
       fam(s.body.fontFamily),
       `font-size: ${round(bPx / bodyPx)}em`,
+      s.body.fontWeight !== body.fontWeight && `font-weight: ${s.body.fontWeight}`,
       color(s.body.color),
       s.body.italic && 'font-style: italic',
       s.body.smallCaps && 'font-variant: small-caps',
@@ -116,6 +117,16 @@ export function createBoxRules(deps: BoxRulesDeps) {
       spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx) > 0 && `margin-block-end: ${spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx)}em`,
       lh(s.body.lineHeight, bPx),
     ]));
+    const boldCol = s.body.boldColor ?? (s.body.color.hex !== body.color.hex ? s.body.color : undefined);
+    const boldDecls = [
+      boldCol && boldCol.hex !== body.boldColor?.hex && color(boldCol),
+      s.body.boldFontWeight !== body.boldFontWeight && `font-weight: ${s.body.boldFontWeight}`,
+    ];
+    if (boldDecls.some(Boolean)) out.push(rule(`${under('strong')}, ${under('b')}`, boldDecls));
+    const italicCol = s.body.italicColor ?? (s.body.color.hex !== body.color.hex ? s.body.color : undefined);
+    if (italicCol && italicCol.hex !== body.italicColor?.hex) {
+      out.push(rule(`${under('em')}, ${under('i')}`, [color(italicCol)]));
+    }
     const t = s.titleStyle;
     const tPx = px(t.fontSize);
     out.push(rule(under('> .pt-callout-title'), [

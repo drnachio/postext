@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "accessible-tagged-pdf",
-  "sourceHash": "3304fa32187959ee74b2760c452668feb33e0cb0890259920d1f408e84b2a635",
+  "sourceHash": "6f309ca01a73276cb4a31886f2b877baf3bb4ccc04e80bb3443e294d5043cbef",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.0",
+    "postextPdf": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.031Z",
+  "capturedAt": "2026-12-14T03:44:54.127Z",
   "variants": {
     "es": {
-      "hash8": "1cf96881",
+      "hash8": "9a4493a8",
       "vdtHash": "51ee32bbb3ead5ad3c8a61deb9a3876ae74975c2",
       "timings": {
-        "importMs": 16307,
-        "fontsMs": 39,
-        "buildMs": 109,
-        "totalMs": 19589,
+        "importMs": 348,
+        "fontsMs": 24,
+        "buildMs": 68,
+        "totalMs": 1100,
         "builds": 1
       },
       "specimen": {
@@ -62,7 +62,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150910,
+          "bytes": 149384,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 148868,
+          "bytes": 148642,
           "alt": "Página de apertura 3: 1 Qué va en cada contenedor. Figura 1.1. Una isla del barrio: de izquierda a derecha, amarillo, azul, verde, marrón y gris. · Tabla 1.1. Los residuos que más dudas dan."
         },
         {
@@ -116,12 +116,12 @@
       },
       "pdf": {
         "file": "accessible-tagged-pdf.pdf",
-        "bytes": 55674,
+        "bytes": 55943,
         "pages": 4
       },
       "sandbox": {
         "file": "accessible-tagged-pdf.postext",
-        "bytes": 36344,
+        "bytes": 37236,
         "folio": "ccb10a06",
         "chapters": [
           {
@@ -149,6 +149,7 @@
           "bodyText.fontSize",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.linkColor",
           "bodyText.paragraphSpacing",
           "bodyText.textAlign",
           "calloutStyles",
@@ -220,6 +221,15 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.gutterWidth",
           "locale",
@@ -257,6 +267,8 @@
           "tableStyle.rules",
           "toc",
           "toc.leader",
+          "toc.leader.color",
+          "toc.leader.fontWeight",
           "toc.leader.gap",
           "toc.levels",
           "toc.levels[].fontFamily",
@@ -287,6 +299,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -296,8 +309,8 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 248,
-        "designElements": 9,
+        "configLeaves": 389,
+        "designElements": 16,
         "directives": [
           ":::paragraphs",
           ":::toc",
@@ -367,6 +380,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "table-model",
@@ -387,18 +401,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }
