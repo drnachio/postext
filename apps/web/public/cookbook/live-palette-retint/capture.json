@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "live-palette-retint",
-  "sourceHash": "ab9b0c55db935ad18bc7ce64de5223df92204dde467ac68e1116b244879c5937",
+  "sourceHash": "f1013d7b98c5b48ff4e3576a53b81c4bc58cea279c428dd79c621d088e1b4dbc",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.951Z",
+  "capturedAt": "2026-12-14T08:51:53.481Z",
   "variants": {
     "en": {
-      "hash8": "958e224c",
-      "vdtHash": "19867321d37c69b03c4a66f8f24a195763e450c0",
+      "hash8": "3c4a4b54",
+      "vdtHash": "a490eafcdee263aee26f5fa50524bf9eb3a75fe8",
       "timings": {
-        "importMs": 1040,
-        "fontsMs": 1,
-        "buildMs": 3,
-        "totalMs": 2526,
+        "importMs": 2909,
+        "fontsMs": 2,
+        "buildMs": 6,
+        "totalMs": 4029,
         "builds": 4
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Syne"
         ],
         "pages": 2,
-        "ownLines": 178
+        "ownLines": 180
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81136,
+          "bytes": 81124,
           "alt": "Page 2: Tuesday 15 June. Table 1. The week at a glance."
         }
       ],
@@ -88,13 +88,13 @@
       },
       "sandbox": {
         "file": "live-palette-retint.postext",
-        "bytes": 33655,
+        "bytes": 35524,
         "folio": "de4718c0",
         "chapters": [
           {
             "pages": 2,
-            "hash": "a7f3141f06fca75b",
-            "lines": "3421993879d0a1de"
+            "hash": "506c6db6d5b72b9a",
+            "lines": "726152672b6b4501"
           }
         ]
       },
@@ -203,6 +203,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -256,6 +262,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -264,8 +271,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 523,
-        "designElements": 35,
+        "configLeaves": 812,
+        "designElements": 62,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -319,6 +326,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
+          "screen-overrides",
           "title-line-breaks"
         ],
         "suggestedLevel": 3
@@ -335,11 +343,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -359,13 +362,13 @@
       }
     },
     "es": {
-      "hash8": "f83427e0",
-      "vdtHash": "2757b4a04e49c2e28b084f82001e0804ab36c80a",
+      "hash8": "06653908",
+      "vdtHash": "38b87bf1279641e9fc9428d1b28c17245da8825a",
       "timings": {
-        "importMs": 817,
-        "fontsMs": 0,
-        "buildMs": 4,
-        "totalMs": 3107,
+        "importMs": 2895,
+        "fontsMs": 2,
+        "buildMs": 5,
+        "totalMs": 3965,
         "builds": 4
       },
       "specimen": {
@@ -387,7 +390,7 @@
           "Syne"
         ],
         "pages": 2,
-        "ownLines": 178
+        "ownLines": 180
       },
       "pages": [
         {
@@ -409,7 +412,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88266,
+          "bytes": 88060,
           "alt": "Página 2: Martes 15 de junio. Tabla 1. La semana de un vistazo."
         }
       ],
@@ -437,13 +440,13 @@
       },
       "sandbox": {
         "file": "live-palette-retint.postext",
-        "bytes": 33948,
+        "bytes": 35820,
         "folio": "de4718c0",
         "chapters": [
           {
             "pages": 2,
-            "hash": "eaf6440c476533ea",
-            "lines": "45b475518a01b639"
+            "hash": "8cdc9e551981522b",
+            "lines": "5a317c74a4c8e54a"
           }
         ]
       },
@@ -552,6 +555,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -605,6 +614,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -613,8 +623,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 523,
-        "designElements": 35,
+        "configLeaves": 812,
+        "designElements": 62,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -668,6 +678,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
+          "screen-overrides",
           "title-line-breaks"
         ],
         "suggestedLevel": 3
@@ -684,11 +695,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
