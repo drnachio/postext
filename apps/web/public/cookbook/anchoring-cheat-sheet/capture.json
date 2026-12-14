@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "anchoring-cheat-sheet",
-  "sourceHash": "ddf775d13efafa9dced56e9166259cc96f0064c0e4ea833efd52a85ab852399a",
+  "sourceHash": "8e998a78bd0335c6f06b2740cfdf50f34f494c4b2ab3ef5b566d22d007dbd552",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.331Z",
+  "capturedAt": "2026-12-14T01:26:18.771Z",
   "variants": {
     "en": {
-      "hash8": "df3387cc",
+      "hash8": "7702b6c2",
       "vdtHash": "e00b2aaf8a7e4df9d6ac23722e1de87617974c02",
       "timings": {
-        "importMs": 1374,
-        "fontsMs": 5,
-        "buildMs": 75,
-        "totalMs": 3905,
+        "importMs": 541,
+        "fontsMs": 3,
+        "buildMs": 49,
+        "totalMs": 1297,
         "builds": 1
       },
       "specimen": {
@@ -85,7 +85,7 @@
       },
       "sandbox": {
         "file": "anchoring-cheat-sheet.postext",
-        "bytes": 44912,
+        "bytes": 47616,
         "folio": "061973f6",
         "chapters": [
           {
@@ -154,6 +154,14 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -185,13 +193,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 1054,
-        "designElements": 67,
+        "configLeaves": 1842,
+        "designElements": 118,
         "directives": [
           ":::paragraphs"
         ],
@@ -249,6 +258,7 @@
           "opener-design",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks"
         ],
@@ -266,16 +276,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -295,13 +295,13 @@
       }
     },
     "es": {
-      "hash8": "dbb9f731",
+      "hash8": "92e2cc68",
       "vdtHash": "e69840624fe301c0d38dd8e0c604385a661579dc",
       "timings": {
-        "importMs": 1232,
-        "fontsMs": 6,
+        "importMs": 541,
+        "fontsMs": 3,
         "buildMs": 50,
-        "totalMs": 4024,
+        "totalMs": 1300,
         "builds": 1
       },
       "specimen": {
@@ -370,7 +370,7 @@
       },
       "sandbox": {
         "file": "anchoring-cheat-sheet.postext",
-        "bytes": 44392,
+        "bytes": 47097,
         "folio": "061973f6",
         "chapters": [
           {
@@ -439,6 +439,14 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -470,13 +478,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 1054,
-        "designElements": 67,
+        "configLeaves": 1842,
+        "designElements": 118,
         "directives": [
           ":::paragraphs"
         ],
@@ -534,6 +543,7 @@
           "opener-design",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks"
         ],
@@ -551,16 +561,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

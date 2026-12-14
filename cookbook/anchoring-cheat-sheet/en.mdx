@@ -66,6 +66,5 @@ Taking 20 mm off `SKY` lifts the sky’s edge, and with it the standfirst, the t
 
 ## Pitfalls
 
-- A pen gets no report of a cyclic or a dangling anchor. The Sandbox’s Checks panel lists them in the header, the footer, part pages and heading levels, but not in heading styles such as `guides`. An element pinned to an `#id` that does not exist is placed against the container: an element edge such as `'below'` falls back to the container’s top-left corner, offset included, and a container edge such as `'top-right'` to that corner. In a loop, one element falls back the same way and the others chain off it.
+- A pen gets no report of a cyclic or a dangling anchor. The Sandbox’s Checks panel lists them in the header, the footer, part pages, heading levels, heading styles (such as `guides`) and box styles. An element pinned to an `#id` that does not exist is placed against the container: an element edge such as `'below'` falls back to the container’s top-left corner, offset included, and a container edge such as `'top-right'` to that corner. In a loop, one element falls back the same way and the others chain off it.
 - `'align-left'` and `'align-top'` land on the same point: both put the element’s top-left corner on its anchor’s top-left corner.
-- A border is painted centred on the box’s edge, so each 1 pt pink frame reaches 0.5 pt outside the box it traces, although the configuration docs say strokes are painted inside.
