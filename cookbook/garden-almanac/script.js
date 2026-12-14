@@ -1,9 +1,8 @@
 // ═══ Postext Cookbook · Nº 035 · Garden almanac: calendar grid and landscape chart ═════
 // https://postext.dev/en/cookbook/garden-almanac
 // Code: MIT · Text: original, Italian (CC BY 4.0) · Field: diffusion models · Icons: CC BY 4.0
-// Fonts: Piazzolla, Gilda Display, Commissioner (SIL OFL 1.1) · Needs postext ≥ 1.57.0
-import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage, parseTSV,
+// Fonts: Piazzolla, Gilda Display, Commissioner (SIL OFL 1.1) · Needs postext ≥ 1.136.0
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, parseTSV,
   mergeCells, setCellContent, setCellBackground, setCellImage, setAlignment,
 } from 'https://esm.sh/postext';
 
@@ -157,8 +156,8 @@ const caps = (s) => ({ fontWeight: 600, textTransform: 'uppercase', letterSpacin
 // minHeight: a floor under what the painting reserves, the first grid line AIR or more below it.
 const OPENER_H = pt(LEAD * Math.ceil((ART_H + AIR - PAGE.top) / (LEAD * 25.4 / 72)));
 const opener = { enabled: true, minHeight: OPENER_H, slot: { elements: [
-  { kind: 'image', id: 'art', resourceId: 'campo',
-    placement: pin('page', 'top-left', 0, 0, { width: mm(PAGE.w), height: mm(ART_H) }) },
+  { kind: 'image', id: 'art', resourceId: 'campo', fit: 'cover',
+    placement: pin('page', 'top-left', 0, 0, { width: 'fill', height: mm(ART_H) }) },
   text('kicker', '{attr.kicker}', LABEL, 8.5, 'red', pin('page', 'top-left', PAGE.inner, 12),
     caps(8.5)), // page 1 is a recto: its inner margin is on the left
   text('title', '{titleText}', DISPLAY, 84, 'ink', pin('#kicker', 'below', -BEARING, 1),
@@ -181,7 +180,7 @@ const header = { elements: [head('verso-folio', '{pageNumber}', 'even', PAGE.out
 const footer = { elements: [text('drop-folio', '{pageNumber}', DISPLAY, 11, 'red',
   pin('page', 'bottom', 0, -12), { pages: 'opener', align: 'center' })] }; // the opener's folio
 const bare = (id, extra) => ({ id, backgroundEnabled: false, borderWidth: pt(0),
-  paddingX: pt(0), ...extra }); // a chip that is only a change of face, size or colour
+  paddingX: pt(0), ...extra });
 const note = (color) => ({ fontFamily: TEXT, fontSize: em(0.5), italic: true, color: col(color) });
 
 const config = () => ({
@@ -198,8 +197,8 @@ const config = () => ({
     // parity 'odd': the month opens on a recto, after a blank verso only when one is needed.
     { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'odd' },
       advancedDesign: opener, marginBottom: pt(0) },
-    { level: 2, fontSize: pt(17), lineHeight: pt(2 * LEAD), marginTop: pt(LEAD),
-      marginBottom: pt(0) },
+    { level: 2, fontSize: pt(17), lineHeight: pt(2 * LEAD),
+      marginTop: pt(LEAD), marginBottom: pt(0) },
   ] },
   chipStyles: [bare('rosso', { color: col('red') }), bare('nota', note('muted')),
     bare('festa', note('red')), bare('segno', { fontFamily: LABEL, fontSize: em(1.4), bold: true }),
@@ -209,8 +208,8 @@ const config = () => ({
       padding: { top: mm(3.5), right: mm(5), bottom: mm(4), left: mm(5) }, columnGap: mm(7),
       titleStyle: { fontFamily: LABEL, fontSize: pt(8), ...caps(8), color: col('red') },
       body: { fontSize: pt(9.2), lineHeight: pt(13) } },
-    { id: 'colonna', backgroundEnabled: false, padding: { top: mm(0), right: mm(0), // no frame
-      bottom: mm(0), left: mm(0) }, lists: { gap: mm(2.2), itemSpacing: pt(2) },
+    { id: 'colonna', backgroundEnabled: false, lists: { gap: mm(2.2), itemSpacing: pt(2) },
+      padding: { top: mm(0), right: mm(0), bottom: mm(0), left: mm(0) },
       titleStyle: { fontFamily: TEXT, fontSize: pt(9.2), italic: true, fontWeight: 400,
         color: col('ink') } },
   ],
@@ -219,6 +218,8 @@ const config = () => ({
     note: { fontSize: pt(7.5), color: col('muted') } },
   paragraphStyles: [{ id: 'colophon', fontSize: pt(7.5), lineHeight: pt(10), textAlign: 'left',
     color: col('muted'), firstLineIndent: pt(0), marginTop: pt(LEAD) }],
+  htmlViewer: { overrides: { layout: { layoutType: 'single' },
+    header: { elements: [] }, footer: { elements: [] } } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -229,69 +230,61 @@ const companions = /* @content:consociazioni */ ''; // TSV: + good, − bad, bla
 // #region art: four moon phases and ten crops, drawn in the page's colours
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 10}" `
   + `height="${h * 10}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
-const ART = { carrot: '#df7a2e', garlic: '#f4ecdc', cabbage: '#7fa38c', potato: '#c9a066',
-  dark: '#3f6b22' };
+const P = { ...palette, carrot: '#df7a2e', garlic: '#f4ecdc', cabbage: '#7fa38c',
+  potato: '#c9a066', dark: '#3f6b22' };
 // The moon cell is 4.2 mm wide inside its padding, so a viewBox unit is 0.42 mm: the disc drops
 // 5.2 units (2.2 mm) to sit level with the day's figures in the next cell.
 const MOON_DROP = 5.2;
 function moon(phase) { // lit side in paper, the rest in ink: the northern hemisphere's view
   const [y, top, foot] = [5, 0.8, 9.2].map((v) => v + MOON_DROP);
   const disc = (fill, extra = '') => `<circle cx="5" cy="${y}" r="4.2" fill="${fill}"${extra}/>`;
-  const half = (sweep) => `<path d="M5 ${top}A4.2 4.2 0 0 ${sweep} 5 ${foot}Z" `
-    + `fill="${palette.paper}"/>`;
-  const lit = { 'luna-nuova': '', 'primo-quarto': half(1), 'luna-piena': disc(palette.paper),
+  const half = (s) => `<path d="M5 ${top}A4.2 4.2 0 0 ${s} 5 ${foot}Z" fill="${P.paper}"/>`;
+  const lit = { 'luna-nuova': '', 'primo-quarto': half(1), 'luna-piena': disc(P.paper),
     'ultimo-quarto': half(0) }[phase];
-  return svg(10, 10 + MOON_DROP, disc(palette.ink) + lit
-    + disc('none', ` stroke="${palette.ink}" stroke-width="0.6"`));
+  return svg(10, 10 + MOON_DROP, disc(P.ink) + lit
+    + disc('none', ` stroke="${P.ink}" stroke-width=".6"`));
 }
-const P = palette;
 const VEG = { // 20 × 20 drawings, in the order of the matrix's rows
-  pomodoro: `<circle cx="10" cy="11.5" r="7" fill="${P.red}"/><path d="M10 4.4l1.2 2.4 `
-    + '2.6-.8-1.6 2 2 1.6-2.6.2-.2 2.4-1.4-2-1.4 2-.2-2.4-2.6-.2 2-1.6-1.6-2 2.6.8Z" '
-    + `fill="${P.green}"/>`,
+  pomodoro: `<circle cx="10" cy="11.5" r="7" fill="${P.red}"/><path fill="${P.green}" d="M10 4.4`
+    + 'l1.2 2.4 2.6-.8-1.6 2 2 1.6-2.6.2-.2 2.4-1.4-2-1.4 2-.2-2.4-2.6-.2 2-1.6-1.6-2 2.6.8Z"/>',
   basilico: `<path d="M10 19V6" stroke="${P.green}" stroke-width="1"/><ellipse cx="6.5" cy="12" `
     + `rx="4.2" ry="2.4" transform="rotate(-30 6.5 12)" fill="${P.green}"/><ellipse cx="13.5" `
     + `cy="10" rx="4.2" ry="2.4" transform="rotate(30 13.5 10)" fill="${P.green}"/>`
-    + `<ellipse cx="10" cy="4.5" rx="2" ry="3.4" fill="${ART.dark}"/>`,
-  carota: `<path d="M6 6.5h8L10.6 19a.6.6 0 0 1-1.2 0Z" fill="${ART.carrot}"/><path d="M10 `
-    + `6.5 7 1.5M10 6.5V1M10 6.5l3-5" stroke="${P.green}" stroke-width="1.1" `
-    + 'stroke-linecap="round"/>',
+    + `<ellipse cx="10" cy="4.5" rx="2" ry="3.4" fill="${P.dark}"/>`,
+  carota: `<path d="M6 6.5h8L10.6 19a.6.6 0 0 1-1.2 0Z" fill="${P.carrot}"/><path d="M10 6.5 `
+    + `7 1.5M10 6.5V1M10 6.5l3-5" stroke="${P.green}" stroke-width="1.1" stroke-linecap="round"/>`,
   cipolla: '<path d="M10 3c1 3.5 6.5 5.5 6.5 10.2C16.5 17 13.4 18.6 10 18.6S3.5 17 3.5 13.2C3.5 '
     + `8.5 9 6.5 10 3Z" fill="${P.ochre}"/><path d="M10 5.5c-2 3-3 6-2.4 12.6M10 5.5c2 3 3 6 `
     + `2.4 12.6" fill="none" stroke="${P.brown}" stroke-width="0.5"/>`,
-  aglio: '<path d="M10 3.5c.8 3 6.2 5 6.2 9.5 0 3.8-3 5.5-6.2 5.5S3.8 16.8 3.8 13c0-4.5 5.4-6.5 '
-    + `6.2-9.5Z" fill="${ART.garlic}" stroke="${P.brown}" stroke-width="0.5"/><path d="M10 `
-    + '7v11.4M7 9.4c-1 3-1 6 0 8.6M13 9.4c1 3 1 6 0 8.6" fill="none" '
-    + `stroke="${P.rule}" stroke-width="0.5"/>`,
-  lattuga: `<circle cx="10" cy="11" r="7.4" fill="${P.green}"/><circle cx="7.2" cy="9.5" `
-    + `r="3.6" fill="${P.leaf}"/><circle cx="12.8" cy="9.5" r="3.6" fill="${P.leaf}"/>`
-    + `<circle cx="10" cy="12.6" r="3.8" fill="${P.leaf}"/><circle cx="10" cy="11" r="1.6" `
-    + `fill="${P.green}"/>`,
+  aglio: `<path fill="${P.garlic}" stroke="${P.brown}" stroke-width=".5" d="M10 3.5c.8 3 6.2 5 `
+    + '6.2 9.5 0 3.8-3 5.5-6.2 5.5S3.8 16.8 3.8 13c0-4.5 5.4-6.5 6.2-9.5Z"/><path fill="none" '
+    + `stroke="${P.rule}" stroke-width=".5" d="M10 7v11.4M7 9.4c-1 3-1 6 0 8.6`
+    + 'M13 9.4c1 3 1 6 0 8.6"/>',
+  lattuga: `<circle cx="10" cy="11" r="7.4" fill="${P.green}"/><circle cx="7.2" cy="9.5" r="3.6" `
+    + `fill="${P.leaf}"/><circle cx="12.8" cy="9.5" r="3.6" fill="${P.leaf}"/><circle cx="10" `
+    + `cy="12.6" r="3.8" fill="${P.leaf}"/><circle cx="10" cy="11" r="1.6" fill="${P.green}"/>`,
   fagiolo: '<path d="M3 5c4 1 6 4 8 8s4 5 6.5 5.5c-2 1.5-6 .8-8.8-2.6C6 12.8 4.4 9 3 5Z" '
     + `fill="${P.green}"/>` + [[7.4, 10], [10.4, 13.6], [13.6, 16.2]].map(([x, y]) =>
     `<circle cx="${x}" cy="${y}" r="1.2" fill="${P.leaf}"/>`).join(''),
   zucchina: '<rect x="2" y="8" width="16.5" height="5.4" rx="2.7" transform="rotate(-28 10 10.7)" '
-    + `fill="${ART.dark}"/><path d="M4.4 14.6 15.6 8.6" stroke="${P.leaf}" stroke-width="0.6"/>`
+    + `fill="${P.dark}"/><path d="M4.4 14.6 15.6 8.6" stroke="${P.leaf}" stroke-width="0.6"/>`
     + `<path d="M17.4 5.2l1.8-1.2" stroke="${P.brown}" stroke-width="1.4" stroke-linecap="round"/>`,
-  cavolo: `<circle cx="10" cy="11" r="7.6" fill="${ART.cabbage}"/><path d="M10 18.4V5.2M10 9 `
-    + '6 6.4M10 12 5 9.6M10 9l4-2.6M10 12l5-2.4M10 15l-4.4-2M10 15l4.4-2" fill="none" '
-    + `stroke="${P.leaf}" stroke-width="0.7"/>`,
-  patata: `<path d="M4 9c1-4 7-5 11-3s3.6 8.4-.4 10.6S2.8 14 4 9Z" fill="${ART.potato}"/>`
+  cavolo: `<circle cx="10" cy="11" r="7.6" fill="${P.cabbage}"/><path d="M10 18.4V5.2M10 9 6 6.4`
+    + `M10 12 5 9.6M10 9l4-2.6M10 12l5-2.4M10 15l-4.4-2M10 15l4.4-2" fill="none" stroke="${P.leaf}"`
+    + ' stroke-width="0.7"/>',
+  patata: `<path d="M4 9c1-4 7-5 11-3s3.6 8.4-.4 10.6S2.8 14 4 9Z" fill="${P.potato}"/>`
     + [[8, 9], [12.6, 11.4], [9.2, 14]].map(([x, y]) =>
       `<circle cx="${x}" cy="${y}" r=".6" fill="${P.brown}"/>`).join(''),
 };
-// Each drawing is an SVG resource, registered for the canvas under its fileId.
+const ts = { createdAt: 0, updatedAt: 0 };
 const drawings = [...PHASES.map((p) => [p, moon(p), [10, 10 + MOON_DROP], p.replace('-', ' ')]),
-  ...Object.entries(VEG).map(([name, body], i) => [`veg-${i + 1}`, svg(20, 20, body), [20, 20],
-    name])];
+  ...Object.entries(VEG).map(([n, b], i) => [`veg-${i + 1}`, svg(20, 20, b), [20, 20], n])];
 const pictures = drawings.map(([id, , [w, h], altText]) => ({ id, typeId: 'figure', kind: 'svg',
-  altText, createdAt: 0, updatedAt: 0, svg: { fileId: `${id}.svg`, width: w * 10,
-    height: h * 10 } })); // the size sets the aspect ratio: the cell or the design sets the width
+  altText, ...ts, svg: { fileId: `${id}.svg`, width: w * 10, height: h * 10 } }));
 for (const [id, markup] of drawings) await loadSvg(`${id}.svg`, markup);
-// The opener's field is a watercolour, a JPEG in assets/ cut to 210 × ART_H mm, at its pixels.
-pictures.push({ id: 'campo', typeId: 'figure', kind: 'bitmap', createdAt: 0, updatedAt: 0,
-  altText: 'Piantine appena nate in file sulla terra', bitmap: { fileId: 'campo-1680.jpg',
-    format: 'jpeg', width: 1680, height: 736 } });
+pictures.push({ id: 'campo', typeId: 'figure', kind: 'bitmap', ...ts,
+  altText: 'Piantine appena nate in file sulla terra',
+  bitmap: { fileId: 'campo-1680.jpg', format: 'jpeg', width: 1680, height: 736 } });
 await loadImage('campo-1680.jpg', asset('campo-1680.jpg'));
 // #endregion
 
@@ -305,34 +298,31 @@ const table = (id, typeId, caption, model, styleId, extra) => ({ id, typeId, kin
   caption, table: { model, styleId }, createdAt: 0, updatedAt: 0, ...extra });
 const foot = { position: 'bottom', span: 'page' }; // across both columns, at the page's foot
 const calendar = calendarTable(); // its key names the quarters the grid draws
+const sw = (c) => `:swatch{color="${c}" gap="0.25em"}`; // swatch with a quarter-em gap
 const resources = [...pictures, // never cited: the opener and the cells draw them by id
-  table('calendario', 'calendar', ':swatch{color="cream"} domeniche · :swatch{color="blush"} '
-    + `Pasqua e Pasquetta · ${calendar.moons}, sul mese sinodico medio: un giorno prima o dopo `
-    + 'è possibile. Per tradizione in crescente si semina ciò che fruttifica sopra terra, in '
-    + 'calante le radici.', calendar.model, 'calendario', { placement: foot }),
+  table('calendario', 'calendar', `${sw('cream')} domeniche · ${sw('blush')} Pasqua e Pasquetta · `
+    + `${calendar.moons}, sul mese sinodico medio: un giorno prima o dopo è possibile. Per `
+    + 'tradizione in crescente si semina ciò che fruttifica sopra terra, in calante le radici.',
+  calendar.model, 'calendario', { placement: foot }),
   table('consociazioni', 'table', 'Consociazioni tra dieci ortaggi', companionTable(companions),
-    'matrice', { placement: foot, note: ':swatch{color="leaf"} + favorevole · '
-      + ':swatch{color="blush"} − da evitare · :swatch{color="cream"} nessun effetto noto. '
-      + 'Indicazioni della tradizione orticola.' }),
+    'matrice', { placement: foot, note: `${sw('leaf')} + favorevole · ${sw('blush')} − da evitare `
+      + `· ${sw('cream')} nessun effetto noto. Indicazioni della tradizione orticola.` }),
   // Each part of a split table repeats its caption, so the key goes there; the note ends the last.
-  table('semine', 'table', 'Semine al Nord e al Centro, in pianura e collina: '
-    + ':swatch{color="ochre"} in semenzaio protetto · :swatch{color="green"} in piena terra · '
-    + ':swatch{color="brown"} trapianto o messa a dimora', sowingChart(sowing), 'semine', {
-    placement: chartPlacement, note: 'Al Sud e lungo le coste le date si anticipano di '
-      + 'due-quattro settimane; in montagna si ritardano.' }),
+  table('semine', 'table', `Semine al Nord e al Centro, in pianura e collina: ${sw('ochre')} `
+    + `in semenzaio protetto · ${sw('green')} in piena terra · ${sw('brown')} trapianto o messa `
+    + 'a dimora', sowingChart(sowing), 'semine', { placement: chartPlacement,
+    note: 'Al Sud e lungo le coste le date si anticipano di due-quattro settimane; in montagna '
+      + 'si ritardano.' }),
 ];
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the layout uses, loaded before the build
-  Piazzolla: ['400', '400i', '600'], // text, notes and proverb; 600 for caption labels
-  'Gilda Display': ['400'], Commissioner: ['600'] }; // display and days; labels and table heads
+const FONTS = { Piazzolla: ['400', '400i', '600'], 'Gilda Display': ['400'],
+  Commissioner: ['600'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const allText = [markdown, sowing, companions].join('\n');
-await prepareFonts(allText, config(), kitFonts(FONTS));
 const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
-  { ...kitFonts(FONTS), text: allText });
+  { ...kitFonts(FONTS), text: [markdown, sowing, companions].join('\n') });
 showPages(doc, { title: 'Almanacco dell’orto 2027 · Marzo' });
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here
