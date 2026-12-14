@@ -88,6 +88,8 @@ export interface BookModel {
   tabs?: boolean;
   /** Whether a code listing was read (#624). */
   code?: boolean;
+  /** Original heading levels clamped to keep an unbroken XHTML outline (#2083). */
+  clampedHeadings?: Set<number>;
   /** Whether a figure or a box text wraps round was read (#627). */
   wraps?: boolean;
   /** Whether a picture with its labels drawn over it was read (#955). */
@@ -817,7 +819,8 @@ class DocWalker {
     const state = this.enter(block, root);
     const file = this.file!;
     const last = this.lastLevel.get(file) ?? 0;
-    const level = Math.max(1, Math.min(6, block.headingLevel ?? 1, last + 1));
+    const origLevel = Math.max(1, Math.min(6, block.headingLevel ?? 1));
+    const level = Math.min(origLevel, last + 1);
     this.lastLevel.set(file, level);
     const anchor = block.attrs?.id;
     let id: string;
@@ -828,6 +831,10 @@ class DocWalker {
       id = `h-${++this.counters.heading}`;
     }
     const cls: string[] = [];
+    if (origLevel !== level) {
+      cls.push(`pt-hl-${origLevel}`);
+      (this.book.clampedHeadings ??= new Set()).add(origLevel);
+    }
     if (block.headingStyleId) cls.push(idOf('hs-', block.headingStyleId));
     // A structural heading (its level hidden) prints nothing but is part
     // of the outline: kept for navigation, out of sight.

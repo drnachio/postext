@@ -224,9 +224,9 @@ describe('buildReflowablePublication', () => {
     expect(pub.spine.map((s) => s.idref)).toEqual(['chapter-001', 'chapter-002']);
     expectSound(pub, files);
     const ch1 = files.get('text/chapter-001.xhtml')!;
-    // Headings never skip a level.
+    // Headings never skip a level, while preserving original visual level via .pt-hl-N.
     expect(ch1).toMatch(/<h1 id="a-intro">/);
-    expect(ch1).toMatch(/<h2 id="h-\d+">.*Skipped level<\/h2>/);
+    expect(ch1).toMatch(/<h2 id="h-\d+" class="pt-hl-3">.*Skipped level<\/h2>/);
     // One paragraph for the long one, its later pages starting inside it.
     const long = /<p>See [\s\S]*?<\/p>/.exec(ch1)![0];
     expect(long).toContain('epub:type="pagebreak"');
@@ -990,5 +990,34 @@ describe('a cropped picture (Resource.crop)', () => {
     const plain = (await render([layOut(md, baseConfig, withCell(false))])).all;
     expect(plain).toMatch(/<td[^>]*><img [^>]*f1\.png[^>]*\/>/);
     expect(plain).not.toContain('pt-crop');
+  });
+});
+
+describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
+  it('keeps chip colour on bold/italic chips and preserves visual level on clamped headings', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, color: { hex: '#1d211c', model: 'hex' }, boldColor: { hex: '#2f6b3a', model: 'hex' } },
+      chipStyles: [{ id: 'tag', background: { hex: '#c43f2a', model: 'hex' }, color: { hex: '#fbfaf5', model: 'hex' }, bold: true }],
+      headings: {
+        levels: [
+          { level: 1, fontSize: { value: 24, unit: 'pt' } },
+          { level: 2, fontSize: { value: 18, unit: 'pt' } },
+          { level: 3, fontSize: { value: 11, unit: 'pt' }, fontWeight: 700, color: { hex: '#1d211c', model: 'hex' } },
+          { level: 4, fontSize: { value: 8.5, unit: 'pt' }, fontWeight: 700, textTransform: 'uppercase', color: { hex: '#c43f2a', model: 'hex' } },
+        ],
+      },
+      headingStyles: [{ id: 'kicker', color: { hex: '#2f6b3a', model: 'hex' } }],
+    };
+    const md = '# Issue\n\n:chip[NEWS]{style="tag"}\n\n## Notices\n\n#### Rents\n\nDue in April.\n\n#### Gate bed {style="kicker"}\n\nPlanted in March.';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('.pt-chip strong, .pt-chip b, .pt-chip em, .pt-chip i {\n  color: inherit;\n}');
+    expect(css).toMatch(/\.pt-hl-4 \{[^}]*color: #c43f2a;[^}]*text-transform: uppercase;/);
+    expect(css.indexOf('.pt-hl-4 {')).toBeLessThan(css.indexOf('.hs-kicker {'));
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toMatch(/<h3 id="h-\d+" class="pt-hl-4">Rents<\/h3>/);
+    expect(ch1).toMatch(/<h4 id="h-\d+" class="hs-kicker">Gate bed<\/h4>/);
   });
 });

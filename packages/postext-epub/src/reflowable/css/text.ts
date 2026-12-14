@@ -102,7 +102,7 @@ export function createTextRules(deps: TextRulesDeps) {
     const lineSpanMargin = level.lineSpan !== undefined
       ? Math.max(0, (level.lineSpan * bodyLinePx - (level.lineHeight.unit === 'em' || level.lineHeight.unit === 'rem' ? level.lineHeight.value * hPx : px(level.lineHeight, hPx))) / 2)
       : undefined;
-    out.push(rule(`h${level.level}`, [
+    const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
       lh(level.lineHeight, hPx),
@@ -122,7 +122,16 @@ export function createTextRules(deps: TextRulesDeps) {
       '-epub-hyphens: manual',
       'page-break-after: avoid',
       'break-after: avoid',
-    ]));
+    ];
+    out.push(rule(`h${level.level}`, levelDecls));
+    if (options.clampedHeadings?.includes(level.level)) {
+      // Preserve the author's level typography when the element tag was clamped (#2083).
+      out.push(rule(`.pt-hl-${level.level}`, [
+        ...levelDecls,
+        level.letterSpacing.value === 0 && 'letter-spacing: normal',
+        level.textTransform !== 'uppercase' && 'text-transform: none',
+      ]));
+    }
   }
   for (const style of config.headingStyles) {
     const o = style.overrides;
