@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "newspaper-front-page",
-  "sourceHash": "188d80f10db9d311acf79e166f07341246b4d06d171158b9523971d73d031eaa",
+  "sourceHash": "0508d486aed10676ac546c168632b042bb7d5f49a945dd610aec82c61ef2acb5",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:00.642Z",
+  "capturedAt": "2026-12-14T00:59:58.474Z",
   "variants": {
     "en": {
-      "hash8": "6d919505",
-      "vdtHash": "7ec3f447f7b1463742eb49ef387e43371b9f964d",
+      "hash8": "9593c2c2",
+      "vdtHash": "67bfaa247f94706a85c392b0d9e31f25502f4ee4",
       "timings": {
-        "importMs": 1887,
-        "fontsMs": 131,
-        "buildMs": 105,
-        "totalMs": 3762,
+        "importMs": 372,
+        "fontsMs": 33,
+        "buildMs": 80,
+        "totalMs": 1149,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "PT Serif"
         ],
         "pages": 2,
-        "ownLines": 232
+        "ownLines": 247
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 185484,
+          "bytes": 184684,
           "alt": "Opening page 2: Town & Valley. The rebuilt pier. Its new concrete footing (red) goes six metres below the riverbed. Both arches were relaid with their own stones. · The next five days · How the wards voted."
         }
       ],
@@ -89,13 +89,13 @@
       },
       "sandbox": {
         "file": "newspaper-front-page.postext",
-        "bytes": 200624,
+        "bytes": 201654,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 2,
-            "hash": "39fbb9952d02d519",
-            "lines": "8ca7aab6bf920f98"
+            "hash": "4541d1bfdc892543",
+            "lines": "3c408e43f34f6391"
           }
         ]
       },
@@ -124,6 +124,7 @@
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
           "calloutStyles[].id",
@@ -191,6 +192,7 @@
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.slot",
+          "headingStyles[].fontFamily",
           "headingStyles[].fontSize",
           "headingStyles[].fontWeight",
           "headingStyles[].header",
@@ -211,6 +213,14 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -277,6 +287,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -285,8 +296,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 504,
-        "designElements": 22,
+        "configLeaves": 703,
+        "designElements": 30,
         "directives": [
           ":::callout",
           "::resource",
@@ -368,6 +379,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes",
           "table-styles"
@@ -379,34 +391,13 @@
         "iterationCount": 2,
         "looseLines": {
           "count": 1,
-          "share": 0.0147,
+          "share": 0.0145,
           "worst": 1.75
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
-        "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “The repair cost £1.9 million, most of it from th…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

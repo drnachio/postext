@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 027 · Newspaper front page ═══════════════════════════
 // https://postext.dev/en/cookbook/newspaper-front-page
 // Code: MIT · Text: original (CC BY 4.0) · Photo: Jason Blackeye (CC0)
-// Fonts: Grenze Gotisch, PT Serif, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Grenze Gotisch, PT Serif, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.136.0
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -96,7 +96,7 @@ const briefs = { id: 'briefs',
   columnGap: mm(GUTTER), // the inner columns keep the page's gutter
   titleStyle: { ...caps(9, 800, 'flag'), gap: mm(2) },
   body: { fontFamily: 'PT Serif', fontSize: pt(8.6), lineHeight: pt(11.4), textAlign: 'left',
-    firstLineIndent: pt(0) } }; // ragged and unindented, unlike the columns
+    firstLineIndent: pt(0), paragraphSpacing: pt(5) } }; // ragged, unindented, spaced in EPUB
 // #endregion
 
 // #region banner: a headline across both columns is a frameless page-span box
@@ -106,7 +106,8 @@ const banner = { id: 'banner', backgroundEnabled: false,
   titleStyle: { ...caps(8, 800, 'flag'), gap: mm(1.2) }, // a kicker, when the fence has a title
   marginTop: pt(0), // flush under the nameplate or the section flag
   marginBottom: pt(LEAD / 2), // half a line, then the columns start on the next grid line
-  body: { fontFamily: 'PT Serif', fontSize: pt(13), lineHeight: pt(16.5), textAlign: 'left' } };
+  body: { fontFamily: 'PT Serif', fontSize: pt(13), lineHeight: pt(16.5), textAlign: 'left',
+    firstLineIndent: pt(0) } };
 // A story that starts mid-page: the same box under a rule. The columns above it are cut level.
 const story = { ...banner, id: 'story', marginTop: pt(LEAD),
   stripe: { enabled: true, side: 'top', width: pt(1), color: col('ink') }, // its one device
@@ -138,6 +139,9 @@ const header = { elements: [...folio('even', 'left', 1), ...folio('odd', 'right'
       - 2 * MARGIN.side) } } }] };
 // #endregion
 
+const screenMast = { enabled: true, slot: { elements: [depth(5.5),
+  ...nameplate.slot.elements.slice(1, 8).map((e) => (e.id === 'name' ? { ...e, fontSize: pt(36) }
+    : e.id === 'date-right' ? { ...e, content: '{attr.since} · {attr.price}' } : e))] } };
 const label = { fontFamily: 'Libre Franklin', fontSize: pt(8), firstLineIndent: pt(0) };
 const config = () => ({
   locale: 'en-us', colorPalette, resourceTypes, // locale: the edition's language
@@ -161,7 +165,8 @@ const config = () => ({
       { level: 3, fontSize: pt(10), lineHeight: pt(LEAD), fontWeight: 700, marginTop: pt(LEAD) },
     ] },
   headingStyles: [
-    { id: 'front', advancedDesign: nameplate, header: { elements: [] } }, // no folio line
+    { id: 'front', fontFamily: 'Grenze Gotisch', fontSize: pt(30), fontWeight: 700,
+      advancedDesign: nameplate, header: { elements: [] } }, // no folio line
     headline('lead', 56, { fontWeight: 900 }), headline('wide', 30), headline('second', 22),
   ],
   calloutStyles: [banner, story, briefs],
@@ -184,6 +189,16 @@ const config = () => ({
     { id: 'forecast', headerBackground: col('flag'), bodyFontSize: pt(8), // the weather box
       cellPadding: mm(1.2) }],
   header, footer: { elements: [] }, // newspapers put the folio at the head, if anywhere
+  htmlViewer: { overrides: { layout: { layoutType: 'single', fitFiguresToPage: true },
+    headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+      fontSize: pt(12), color: col('flag'), marginTop: pt(LEAD * 1.5),
+      marginBottom: pt(LEAD * 0.5), advancedDesign: { enabled: false } }] },
+    headingStyles: [{ id: 'front', fontFamily: 'Grenze Gotisch', fontSize: pt(30), fontWeight: 700,
+      advancedDesign: screenMast, header: { elements: [] } },
+    headline('lead', 34, { fontWeight: 900 }), headline('wide', 23), headline('second', 18)],
+    calloutStyles: [banner, story].map((b) => ({ ...b, body: { ...b.body, fontSize: pt(11.5),
+      lineHeight: pt(15) } })).concat({ ...briefs, columnGap: mm(3.5) }),
+    header: { elements: [] }, footer: { elements: [] } } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
