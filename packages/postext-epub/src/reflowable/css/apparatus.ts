@@ -167,6 +167,20 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('.pt-upright', ['text-orientation: upright', '-epub-text-orientation: upright', '-webkit-text-orientation: upright']));
   out.push(rule('.pt-sideways', ['text-orientation: sideways', '-epub-text-orientation: sideways', '-webkit-text-orientation: sideways']));
   out.push(rule('.pt-warichu', ['font-size: 0.6em']));
+  // Ruby readings (#2125): honour cjk.ruby face, size and colour in
+  // reflowable EPUB, keeping the face regular when a separate font is set.
+  const ruby = config.cjk.ruby;
+  const rubyColor = ruby.color ?? config.cjk.annotationColor;
+  const rubySize = ruby.fontSize.unit === 'em' || ruby.fontSize.unit === 'rem'
+    ? round(ruby.fontSize.value)
+    : round(px(ruby.fontSize) / bodyPx);
+  out.push(rule('rt', [
+    ruby.fontFamily && fam(ruby.fontFamily),
+    ruby.fontFamily && 'font-weight: 400',
+    ruby.fontFamily && 'font-style: normal',
+    `font-size: ${rubySize}em`,
+    rubyColor && color(rubyColor),
+  ]));
   out.push(rule('ruby.pt-ruby-under', ['ruby-position: under', '-epub-ruby-position: under', '-webkit-ruby-position: after']));
   out.push(rule('ruby.pt-ruby-right', ['ruby-position: inter-character']));
   // Kanbun marks (訓点): half size, the 送り仮名 raised (right of vertical

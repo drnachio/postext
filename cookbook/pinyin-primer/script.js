@@ -1,10 +1,10 @@
 // ═══ Postext Cookbook · Nº 076 · A pinyin primer: readings over every character ═══
 // https://postext.dev/en/cookbook/pinyin-primer
 // Code: MIT · Text: 三字經 (PD); pinyin, notes: CC BY 4.0 · Vignettes: diffusion models
-// Fonts: LXGW WenKai TC, Noto Sans TC, Andika (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: LXGW WenKai TC, Noto Sans TC, Andika (SIL OFL 1.1) · Needs postext ≥ 1.137.0
+import { buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage }
+  from 'https://esm.sh/postext';
+import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'pinyin-primer';
@@ -27,9 +27,7 @@ const colorPalette = Object.entries({ ...palette, 'main-color': palette.red })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 // #endregion
 const [KAI, HEI, PINYIN] = ['LXGW WenKai TC', 'Noto Sans TC', 'Andika'];
-const TEXT = 26; // pt: 一号, the size of a first reader's text
-const LINE = 54; // pt: 2.1 × the size, so a reading fits between two lines
-const CHARS = 12; // characters per line: the measure is 12 × 26 pt = 110 mm
+const [TEXT, LINE, CHARS] = [26, 54, 12]; // 一号, 2.1× leading for ruby, 12 chars = 110 mm
 const MEASURE = CHARS * TEXT * 25.4 / 72; // mm
 
 // #region answer: one reading per character, in Andika, in a line gap wide enough to hold it
@@ -60,20 +58,20 @@ const text = {
 const BAND = 68; // mm from the top edge
 // Heading designs ignore parity: a place for the drawing on each side, 14 mm from the outer
 // edge, named {left="…"} on a verso and {right="…"} on a recto. A missing attribute draws nothing.
-const picture = (side, x) => ({ kind: 'image', id: `picture-${side}`,
+const picture = (side, x, to = 'page', y = 14, s = 42) => ({ kind: 'image', id: `picture-${side}`,
   resourceId: `{attr.${side}}`, decorative: true, reserve: false,
-  placement: { anchor: { to: 'page', edge: `top-${side}` }, offset: { x: mm(x), y: mm(14) },
-    size: { width: mm(42), height: mm(42) } } });
+  placement: { anchor: { to, edge: `top-${side}` }, offset: { x: mm(x), y: mm(y) },
+    size: { width: mm(s), height: mm(s) } } });
+const badge = { kind: 'text', id: 'lesson', content: '{titleText}', fontFamily: HEI,
+  fontSize: pt(11), fontWeight: 700, letterSpacing: pt(2), color: col('paper'), align: 'center',
+  overflow: 'wrap', placement: { anchor: { to: 'container', edge: 'top' } },
+  box: { backgroundColor: col('red'), borderRadius: mm(3.5),
+    padding: { top: mm(1.2), right: mm(3.6), bottom: mm(1.2), left: mm(3.6) } } };
 const opener = { enabled: true, slot: { elements: [
   { kind: 'box', id: 'band', reserve: false, style: { backgroundColor: col('tint') },
     placement: { anchor: { to: 'page', edge: 'top-left' },
       size: { width: mm(184), height: mm(BAND) } } },
-  picture('left', 14), picture('right', -14),
-  { kind: 'text', id: 'lesson', content: '{titleText}', fontFamily: HEI, fontSize: pt(11),
-    fontWeight: 700, letterSpacing: pt(2), color: col('paper'), align: 'center', overflow: 'wrap',
-    placement: { anchor: { to: 'container', edge: 'top' } },
-    box: { backgroundColor: col('red'), borderRadius: mm(3.5),
-      padding: { top: mm(1.2), right: mm(3.6), bottom: mm(1.2), left: mm(3.6) } } },
+  picture('left', 14), picture('right', -14), badge,
 ] } };
 // #endregion
 
@@ -81,24 +79,24 @@ const opener = { enabled: true, slot: { elements: [
 // Design text prints no readings, so the squares hold the characters alone. A Han character
 // is one em wide, so tracking of (pitch − em) sets one in the middle of each square.
 const [SQ, GAP, WRITE] = [15, 3.4, 30]; // mm, mm, pt
-const ROW = 6 * SQ + 5 * GAP; // mm
+const [ROW, EM] = [6 * SQ + 5 * GAP, WRITE * 25.4 / 72]; // mm: row width, 30 pt em (10.6 mm)
 const X0 = (MEASURE - ROW) / 2; // the row is centred on the measure
-const EM = WRITE * 25.4 / 72; // mm: one character at 30 pt, 10.6 mm wide
-const squares = { enabled: true, slot: { elements: [
+const squaresAt = (x0) => ({ enabled: true, slot: { elements: [
   { kind: 'text', id: 'label', content: '{titleText}', fontFamily: HEI, fontSize: pt(10),
     fontWeight: 700, letterSpacing: pt(1.5), color: col('red'), align: 'left', overflow: 'wrap',
-    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: mm(X0) } } },
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: mm(x0) } } },
   ...Array.from({ length: 6 }, (_, k) => ({ kind: 'image', id: `square${k}`, resourceId: 'tian',
     decorative: true, placement: { anchor: { to: 'container', edge: 'top-left' },
-      offset: { x: mm(X0 + k * (SQ + GAP)), y: mm(7) },
+      offset: { x: mm(x0 + k * (SQ + GAP)), y: mm(7) },
       size: { width: mm(SQ), height: mm(SQ) } } })),
   { kind: 'text', id: 'chars', content: '{attr.write}', fontFamily: KAI, fontSize: pt(WRITE),
     lineHeight: 1, letterSpacing: mm(SQ + GAP - EM), color: col('ink'), align: 'left',
     verticalAlign: 'middle', overflow: 'clip',
     placement: { anchor: { to: 'container', edge: 'top-left' },
-      offset: { x: mm(X0 + (SQ - EM) / 2), y: mm(7) },
+      offset: { x: mm(x0 + (SQ - EM) / 2), y: mm(7) },
       size: { width: mm(ROW + GAP), height: mm(SQ) } } },
-] } };
+] } });
+const squares = squaresAt(X0);
 // #endregion
 
 // The page number in a jade disc at the outer foot, the series beside it.
@@ -107,58 +105,65 @@ const at = (edge, x) => ({ anchor: { to: 'page', edge }, offset: { x: mm(x), y: 
 const folio = (parity, edge, x, sign) => [
   { kind: 'text', id: `n-${parity}`, parity, content: '{pageNumber}', fontFamily: PINYIN,
     fontSize: pt(10), fontWeight: 700, color: col('paper'), align: 'center',
-    verticalAlign: 'middle', overflow: 'clip',
-    placement: { ...at(edge, x), size: { width: mm(DISC), height: mm(DISC) } },
-    box: { backgroundColor: col('jade'), borderRadius: mm(DISC / 2) } },
+    verticalAlign: 'middle', overflow: 'clip', box: { backgroundColor: col('jade'),
+      borderRadius: mm(DISC / 2) }, placement: { ...at(edge, x),
+      size: { width: mm(DISC), height: mm(DISC) } } },
   { kind: 'text', id: `s-${parity}`, parity, content: '{title}　第一冊', fontFamily: HEI,
     fontSize: pt(8), fontWeight: 700, letterSpacing: pt(1), color: col('muted'),
     align: sign > 0 ? 'left' : 'right', verticalAlign: 'middle', overflow: 'clip',
     placement: { ...at(edge, x + sign * (DISC + 3)), size: { width: mm(60), height: mm(DISC) } } },
 ];
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous scroll, inline bands, centred squares.
+const sOpener = { enabled: true, minHeight: mm(13), slot: { elements: [
+  { kind: 'box', id: 'band', reserve: false, style: { backgroundColor: col('tint'),
+    borderRadius: mm(4) }, placement: { anchor: { to: 'container', edge: 'top-left' },
+    size: { width: mm(137), height: mm(50) } } },
+  picture('left', 8, 'container', 8, 34), picture('right', -8, 'container', 8, 34),
+  { ...badge, placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(6) } } },
+] } };
+const h1 = { level: 1, fontFamily: HEI, fontSize: pt(14), fontWeight: 700, color: col('red'),
+  span: 'page', breakBefore: { enabled: true, parity: 'any' }, marginBottom: mm(4),
+  advancedDesign: opener };
+const h2 = { level: 2, fontSize: pt(42), lineHeight: pt(76), marginTop: pt(0),
+  marginBottom: mm(6) };
+const h3 = { level: 3, fontFamily: HEI, fontSize: pt(11), fontWeight: 700, color: col('red'),
+  marginTop: mm(7), marginBottom: mm(6), advancedDesign: squares };
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16) } }, cjk: { grid: { enabled: false } },
+  header: { elements: [] }, footer: { elements: [] }, headings: { levels: [
+    { ...h1, span: 'column', breakBefore: { enabled: false }, marginTop: mm(12),
+      marginBottom: mm(3), advancedDesign: sOpener },
+    { ...h2, marginBottom: mm(12) }, { ...h3, advancedDesign: squaresAt((137 - ROW) / 2) },
+  ] },
+};
+
+const config = {
   // #region locale: Hong Kong's rules, the ones the Kai face is drawn for
   // Punctuation at full width, where LXGW WenKai TC centres it as Hong Kong and Taiwan print
   // it, and the basic line-breaking rules. Written out, never LANG (gotcha: cjk-locale-tag).
   locale: 'zh-HK',
   // #endregion
   colorPalette,
-  page: { sizePreset: 'custom', width: mm(184), height: mm(260), dpi: 150, // 16开
-    // Minimums, the head deeper than the foot (天头 over 地脚): cjk.grid adds what the
-    // 12 × 11 type area (110 × 210 mm) leaves, 3.2 mm to each, so 27.2 over 23.2 mm.
+  page: { sizePreset: 'custom', width: mm(184), height: mm(260), dpi: 150, // 16开; 天头 > 地脚
     margins: { top: mm(24), bottom: mm(20), left: mm(18), right: mm(18), mirror: true } },
-  layout: { layoutType: 'single' },
-  cjk,
+  layout: { layoutType: 'single' }, cjk,
   bodyText: { ...text, color: col('ink'), boldColor: col('ink'), italicColor: col('ink'),
     referenceColor: col('ink') }, // references in ink, not in the default accent
   headings: { fontFamily: KAI, color: col('ink'), fontWeight: 400, textAlign: 'center',
-    snapToGrid: false,
-    levels: [
-      // Every lesson opens a page, on either side; span 'page' paints the band under the text.
-      { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' },
-        marginBottom: mm(4), advancedDesign: opener },
-      // The lesson's title: a plain heading, so its readings print (初号, 42 pt).
-      { level: 2, fontSize: pt(42), lineHeight: pt(76), marginTop: pt(0), marginBottom: mm(6) },
-      { level: 3, marginTop: mm(7), marginBottom: mm(6), advancedDesign: squares },
-    ] },
-  paragraphStyles: [
-    { id: 'colophon', fontFamily: PINYIN, fontSize: pt(7), lineHeight: pt(9),
-      color: col('muted'), textAlign: 'center', marginTop: mm(3) },
-  ],
-  calloutStyles: [
-    { id: 'family', background: col('cream'), borderRadius: mm(3), snapToGrid: false,
-      marginTop: mm(0), marginBottom: mm(0),
-      padding: { top: mm(3), right: mm(5), bottom: mm(3.5), left: mm(5) },
-      titleStyle: { fontFamily: PINYIN, fontSize: pt(8), fontWeight: 700, letterSpacing: pt(1.2),
-        textTransform: 'uppercase', color: col('red') },
-      body: { fontFamily: PINYIN, fontSize: pt(9.5), lineHeight: pt(13), color: col('ink'),
-        boldColor: col('ink'), italicColor: col('ink'), textAlign: 'left',
-        firstLineIndent: pt(0), paragraphSpacing: true } },
-  ],
-  header: { elements: [] },
-  footer: { elements: [...folio('even', 'bottom-left', 20, 1),
-    ...folio('odd', 'bottom-right', -20, -1)] },
-});
+    snapToGrid: false, levels: [h1, h2, h3] },
+  paragraphStyles: [{ id: 'colophon', fontFamily: PINYIN, fontSize: pt(7), lineHeight: pt(9),
+    color: col('muted'), textAlign: 'center', marginTop: mm(3) }],
+  calloutStyles: [{ id: 'family', background: col('cream'), borderRadius: mm(3), snapToGrid: false,
+    marginTop: mm(0), marginBottom: mm(0), padding: { top: mm(3), right: mm(5), bottom: mm(3.5),
+      left: mm(5) }, titleStyle: { fontFamily: PINYIN, fontSize: pt(8), fontWeight: 700,
+      letterSpacing: pt(1.2), textTransform: 'uppercase', color: col('red') },
+    body: { fontFamily: PINYIN, fontSize: pt(9.5), lineHeight: pt(13), color: col('ink'),
+      boldColor: col('ink'), italicColor: col('ink'), textAlign: 'left',
+      firstLineIndent: pt(0), paragraphSpacing: true } }],
+  header: { elements: [] }, footer: { elements: [...folio('even', 'bottom-left', 20, 1),
+    ...folio('odd', 'bottom-right', -20, -1)] }, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -182,13 +187,7 @@ const artwork = [{ id: 'tian', typeId: 'figure', kind: 'svg', createdAt: 0, upda
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face the design uses. Layout measures with the browser's fonts, so the
-// kit loads them from Fontsource before the first build.
-const FONTS = {
-  'LXGW WenKai TC': ['400'], // 楷: the text and the titles
-  'Noto Sans TC': ['700'], // 黑: badges, labels, the series line
-  Andika: ['400', '700'], // the pinyin, the notes, the folios
-};
+const FONTS = { 'LXGW WenKai TC': ['400'], 'Noto Sans TC': ['700'], Andika: ['400', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // #region voices: each Chinese face loads the files of the characters it sets
@@ -202,10 +201,11 @@ await Promise.all([loadCjkFonts({ [KAI]: FONTS[KAI] }, markdown),
   loadSvg('tian.svg', tian), ...VIGNETTES.map((fileId) => loadImage(fileId, asset(fileId)))]);
 // #endregion
 // Page 1 is page 36 of the primer: a verso, so the four lessons lie as two spreads.
-const continuation = { pageIndexOffset: 35, pageNumbering: { startAt: 36 } };
 const doc = await withLoadedFonts(() => buildDocument({ markdown, resources: artwork,
-  continuation }, config()),
-  { ...kitFonts(FONTS), text: markdown });
+  continuation: { pageIndexOffset: 35, pageNumbering: { startAt: 36 } } }, config),
+{ ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A pinyin primer', es: 'Una cartilla con pinyin' }) });
+offerPdf(() => renderToPdf(doc, { fontProvider: cjkPdfProvider, resourceBytes: imageBytes }),
+  `${RECIPE}.pdf`);
 
-// @kit core fonts viewer images cjk
+// @kit core fonts viewer pdf images cjk

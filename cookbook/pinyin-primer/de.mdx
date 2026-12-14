@@ -38,7 +38,7 @@ Die Gestaltung einer Überschrift ignoriert `parity`, deshalb hat das Bild ein E
 
 <Excerpt region="voices" />
 
-Fontsource zerlegt jede chinesische Schrift nach Zeichenbereichen in etwa hundert Dateien. Die Kai setzt das ganze Beispiel und lädt die Dateien, die ihre Zeichen enthalten. Die Hei setzt nur die Abzeichen, die Bezeichnungen und die Fußzeile, bekommt also diesen Text und holt einige wenige Dateien. Die Andika kommt aus `loadFonts`, das die Datei latin-ext hinzufügt, wenn der Text Buchstaben jenseits von Latin-1 enthält, wie ǎ und ǐ.
+Fontsource zerlegt jede chinesische Schrift nach Zeichenbereichen in etwa hundert Dateien. Die Kai setzt das ganze Beispiel und lädt die Dateien, die ihre Zeichen enthalten. Die Hei setzt nur die Abzeichen, die Bezeichnungen und die Fußzeile, bekommt also diesen Text und holt einige wenige Dateien. Die Andika kommt aus `loadFonts`, das die Datei latin-ext hinzufügt, wenn der Text Buchstaben jenseits von Latin-1 enthält, wie ǎ und ǐ; im PDF bettet `cjkPdfProvider` diese Datei neben latin ein, sodass jedes Tonzeichen gedruckt wird.
 
 ### 5 · Hongkonger Satzzeichen aus der Locale
 
@@ -62,7 +62,5 @@ Fontsource zerlegt jede chinesische Schrift nach Zeichenbereichen in etwa hunder
 Bopomofo-Lesungen stehen in einer Spalte rechts von jedem Zeichen; <RecipeLink slug="zhuyin-vertical-reader">die Zhuyin-Fibel</RecipeLink> setzt sie auf einer senkrechten Seite.
 
 ## Häufige Fehler
-
-- Dieses Rezept bietet kein PDF an. Der `fontsourceProvider` des Kits bettet von einer Schrift nur die Datei latin ein, und die Tonbuchstaben ā ǎ ǐ ǒ ǔ liegen in latin-ext, sodass ein PDF sie verlöre und postext-pdf jeden als `missingGlyph` meldete. Brauchen Sie eines, setzen Sie die Lesungen in einer chinesischen Schrift, deren Dateien `cjkPdfProvider` Zeichen für Zeichen auswählt.
 
 - Prüfen Sie jedes Zeichen der Kästchen gegen die Standardformen der Region. Die LXGW WenKai TC zeichnet 為 mit dem 爫-Kopf von 爲, einer älteren Form, die im laufenden Text durchgeht, wie hier in 老何為 und 為人子, aber nicht in einem Kästchen, das ein Hongkonger Kind abschreibt. Lektion drei übt stattdessen 幼.

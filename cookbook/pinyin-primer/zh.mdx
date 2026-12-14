@@ -38,7 +38,7 @@ pageNotes: { "1": "第一课人之初：浅绿色色带上有红色课次标签�
 
 <Excerpt region="voices" />
 
-Fontsource把每款中文字体按字符范围切成大约一百个文件。楷体排整个示例，只加载包含所用汉字的文件。黑体只排标签、说明文字和页脚，所以只拿到这些文字，下载几个文件。Andika来自`loadFonts`，当文字里有Latin-1以外的字母（如ǎ和ǐ）时，它会加上latin-ext文件。
+Fontsource把每款中文字体按字符范围切成大约一百个文件。楷体排整个示例，只加载包含所用汉字的文件。黑体只排标签、说明文字和页脚，所以只拿到这些文字，下载几个文件。Andika来自`loadFonts`，当文字里有Latin-1以外的字母（如ǎ和ǐ）时，它会加上latin-ext文件；导出PDF时，`cjkPdfProvider`会把这份latin-ext文件连同latin文件一起嵌入，所有声调符号都能正确印出。
 
 ### 5 · 由语言区域决定香港标点
 
@@ -62,7 +62,5 @@ Fontsource把每款中文字体按字符范围切成大约一百个文件。楷�
 注音符号（ㄅㄆㄇㄈ）读音竖排在每个字的右侧；<RecipeLink slug="zhuyin-vertical-reader">注音符号读本</RecipeLink>把它们排在竖排页面上。
 
 ## 常见问题
-
-- 本食谱不提供PDF。工具包的`fontsourceProvider`只嵌入字体的latin文件，而声调字母ā ǎ ǐ ǒ ǔ在latin-ext里，所以PDF会丢失它们，postext-pdf会把每个都报告为`missingGlyph`。如果需要PDF，就用中文字体排读音，`cjkPdfProvider`会逐字挑选这类字体的文件。
 
 - 对照当地的标准字形检查田字格里的每个字。LXGW WenKai TC的為用的是爲的爫字头，这种旧字形在正文里可以接受，比如这里的老何為和為人子，但不能放进香港孩子临写的田字格。所以第三课练的是幼。
