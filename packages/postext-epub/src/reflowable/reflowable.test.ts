@@ -1216,4 +1216,75 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(css).toMatch(/ul \{[^}]*margin: 0em 0 0em;/);
     expect(css).toContain('aside.pt-callout > aside.pt-callout:first-child');
   });
+
+  it('normalizes heading attr newlines, sizes narrowed figures, and scopes paragraphStyle marginBottom to group tails (#2100)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const at = (to: 'container' | `#${string}`, edge: 'top-left' | 'below') => ({ anchor: { to, edge } });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80" viewBox="0 0 200 80"><path d="M0 40H200" stroke="#000"/></svg>';
+    const resources: Resource[] = [{
+      id: 'sig', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
+      svg: { fileId: 'sig.svg', width: 200, height: 80 }, altText: 'Signature',
+      placement: { position: 'here', width: 0.3 },
+    }];
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(10), lineHeight: pt(15), paragraphSpacing: true },
+      paragraphStyles: [
+        { id: 'stack', marginBottom: pt(15) },
+        { id: 'colophon', fontSize: pt(7) },
+      ],
+      headings: {
+        levels: [{
+          level: 1,
+          advancedDesign: {
+            enabled: true,
+            slot: {
+              elements: [
+                { kind: 'text', id: 'to', content: '{attr.to}', fontSize: pt(10), placement: at('container', 'top-left') },
+                { kind: 'text', id: 'sub', content: '{titleText}', fontSize: pt(12), placement: at('#to', 'below') },
+              ],
+            },
+          },
+        }],
+      },
+    };
+    const md = [
+      '# Quotation {to="Acme GmbH\\nBerlin"}',
+      '',
+      'Sincerely,',
+      '',
+      '::resource{id="sig"}',
+      '',
+      ':::paragraphs{style="stack"}',
+      'Martin Tessin',
+      '',
+      'Director',
+      ':::',
+      '',
+      ':::paragraphs{style="stack"}',
+      '**Enclosures**',
+      '',
+      'Schedule',
+      ':::',
+      '',
+      ':::paragraphs{style="colophon"}',
+      'Typeset in Postext.',
+      ':::',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, resources)], {
+      resourceBytes: (fileId) => (fileId === 'sig.svg' ? { bytes: new TextEncoder().encode(svg), mediaType: 'image/svg+xml' } : undefined),
+    });
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta">Acme GmbH, Berlin</p>');
+    expect(ch1).not.toContain('\\n');
+    expect(ch1).toContain('<figure id="res-sig" style="text-align:start"><img src="../images/sig.svg" alt="Signature" style="width:30%"/>');
+    expect(ch1).toContain('<p class="ps-stack pt-ps-mid">Martin Tessin</p>');
+    expect(ch1).toContain('<p class="ps-stack">Director</p>');
+    expect(ch1).toContain('<p class="ps-stack pt-ps-mid"><strong>Enclosures</strong></p>');
+    expect(ch1).toContain('<p class="ps-stack">Schedule</p>');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('p.ps-stack.pt-ps-mid {\n  margin-block-end: 0em;\n}');
+    expect(css).toMatch(/p\.ps-colophon[^{]*\{[^}]*margin-block-end: 0;/);
+  });
 });

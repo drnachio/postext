@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "din-business-letter",
-  "sourceHash": "e80a2710a77239dfc1b17f1ac025cf83390d10b0fe0a462f5cf579347167412c",
+  "sourceHash": "2c5024e9f9a154f1920ab5c4078a58098b76817151e9fb3befd13bbd4e9f5948",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.2",
+    "postextPdf": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:48.936Z",
+  "capturedAt": "2026-12-14T09:55:48.529Z",
   "variants": {
     "en": {
-      "hash8": "8b0153c6",
+      "hash8": "ec39ccc2",
       "vdtHash": "2cb3e248b6a783e221fee09fa2f4857e565cbe7e",
       "timings": {
-        "importMs": 1881,
-        "fontsMs": 32,
-        "buildMs": 69,
-        "totalMs": 4413,
+        "importMs": 943,
+        "fontsMs": 30,
+        "buildMs": 71,
+        "totalMs": 1868,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Reddit Mono"
         ],
         "pages": 2,
-        "ownLines": 180
+        "ownLines": 178
       },
       "pages": [
         {
@@ -94,7 +94,7 @@
       },
       "sandbox": {
         "file": "din-business-letter.postext",
-        "bytes": 25724,
+        "bytes": 27063,
         "folio": "2ea14ffd",
         "chapters": [
           {
@@ -167,6 +167,11 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -205,6 +210,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -212,8 +218,8 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 575,
-        "designElements": 41,
+        "configLeaves": 882,
+        "designElements": 64,
         "directives": [
           "::resource",
           ":::paragraphs"
@@ -262,7 +268,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -284,16 +291,6 @@
             "detail": "the hero is 14.9 % colour, pictures or display type (aim for 25 %+)"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -307,13 +304,13 @@
       }
     },
     "es": {
-      "hash8": "797d1674",
+      "hash8": "1106864b",
       "vdtHash": "2cb3e248b6a783e221fee09fa2f4857e565cbe7e",
       "timings": {
-        "importMs": 1528,
-        "fontsMs": 27,
-        "buildMs": 69,
-        "totalMs": 2422,
+        "importMs": 942,
+        "fontsMs": 30,
+        "buildMs": 71,
+        "totalMs": 1873,
         "builds": 1
       },
       "specimen": {
@@ -335,7 +332,7 @@
           "Reddit Mono"
         ],
         "pages": 2,
-        "ownLines": 180
+        "ownLines": 178
       },
       "pages": [
         {
@@ -390,7 +387,7 @@
       },
       "sandbox": {
         "file": "din-business-letter.postext",
-        "bytes": 25724,
+        "bytes": 27062,
         "folio": "2ea14ffd",
         "chapters": [
           {
@@ -463,6 +460,11 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -501,6 +503,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -508,8 +511,8 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 575,
-        "designElements": 41,
+        "configLeaves": 882,
+        "designElements": 64,
         "directives": [
           "::resource",
           ":::paragraphs"
@@ -558,7 +561,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -578,16 +582,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 14.9 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

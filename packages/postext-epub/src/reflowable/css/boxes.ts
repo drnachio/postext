@@ -253,6 +253,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
 
   // --- paragraph styles ----------------------------------------------------
   const bodyHyphens = body.hyphenation.enabled && (body.textAlign === 'justify' || body.hyphenation.ragged);
+  const bodyParaGap = spacingEm(body.paragraphSpacing, body.lineHeight, bodyPx);
   for (const s of config.paragraphStyles) {
     const sPx = px(s.fontSize);
     const cls = idOf('ps-', s.id);
@@ -284,12 +285,17 @@ export function createBoxRules(deps: BoxRulesDeps) {
       s.endIndent && px(s.endIndent, sPx) > 0 && `margin-inline-end: ${round(px(s.endIndent, sPx) / sPx)}em`,
       `text-indent: ${round(px(s.firstLineIndent, sPx) / sPx)}em`,
       mt > 0 && `margin-block-start: ${round(mt / sPx)}em`,
-      mb > 0 && `margin-block-end: ${round(mb / sPx)}em`,
+      mb > 0 ? `margin-block-end: ${round(mb / sPx)}em` : bodyParaGap > 0 && 'margin-block-end: 0',
     ]));
     // Consecutive paragraphs of the same style take `spaceBetween` rather than
     // repeating the group's `marginTop` (#2093).
     if (sb !== mt && (mt > 0 || sb > 0)) {
       out.push(rule(`p.${cls} + p.${cls}`, [`margin-block-start: ${round(sb / sPx)}em`]));
+    }
+    // Non-tail paragraphs of a `:::paragraphs` group take `spaceBetween` rather
+    // than repeating the group's `marginBottom` (#2100).
+    if (sb !== mb && (mb > 0 || sb > 0)) {
+      out.push(rule(`p.${cls}.pt-ps-mid`, [`margin-block-end: ${round(sb / sPx)}em`]));
     }
     // A hanging indent: the paragraph's turnovers padded in, its first line
     // taken back to its own indent (the style's, when it sets one, #620).

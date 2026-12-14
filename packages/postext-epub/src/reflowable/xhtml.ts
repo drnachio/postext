@@ -634,9 +634,15 @@ class Writer {
     // the figure, in label order, out of sight (the picture this book shows
     // does not carry them) and read once, where it stands.
     const labels = node.labels ? `\n<ul class="pt-figure-labels pt-hidden">${node.labels.map((l) => `<li>${xmlText(l)}</li>`).join('')}</ul>` : '';
+    const share = !node.wrap && node.width !== undefined && node.width > 0 && node.width < 1 ? node.width : undefined;
     const picture = (src: string): string => {
-      const img = croppedImg(`src="${xmlAttr(src)}" alt="${xmlAttr(node.alt)}"`, node.crop);
-      const body = node.labelsSvg ? `<span class="pt-labelled">${img}${node.labelsSvg}</span>` : img;
+      const imgAttrs = `src="${xmlAttr(src)}" alt="${xmlAttr(node.alt)}"`;
+      const img = node.crop
+        ? croppedImg(imgAttrs, node.crop, share ?? 1)
+        : `<img ${imgAttrs}${share !== undefined && !node.labelsSvg ? ` style="width:${round2(share * 100)}%"` : ''}/>`;
+      const body = node.labelsSvg
+        ? `<span class="pt-labelled"${share !== undefined ? ` style="width:${round2(share * 100)}%"` : ''}>${img}${node.labelsSvg}</span>`
+        : img;
       const to = node.href ? (node.href.startsWith('#') && node.href.length > 1 ? this.target({ kind: 'anchor', id: decodeURIComponent(node.href.slice(1)) }) ?? this.target({ kind: 'resource', id: decodeURIComponent(node.href.slice(1)) }) : node.href) : undefined;
       return to ? `<a class="pt-image-link" href="${xmlAttr(to)}">${body}</a>` : body;
     };
@@ -655,7 +661,8 @@ class Writer {
     // without the style sheet, or reading the text aloud, does not run the
     // caption's last word into the note's first.
     const wrap = this.wrapAttrs(node.wrap);
-    const open = `<figure id="${node.id}"${this.classAttr([wrap.cls, node.typeClass])}${wrap.style}>`;
+    const figStyle = wrap.style || (!node.wrap && node.align && node.align !== 'center' ? ` style="text-align:${node.align}"` : '');
+    const open = `<figure id="${node.id}"${this.classAttr([wrap.cls, node.typeClass])}${figStyle}>`;
     if (node.caption.length === 0) {
       return `${open}${pre}${body}${note ? `\n<p class="pt-note">${note}</p>` : ''}</figure>`;
     }

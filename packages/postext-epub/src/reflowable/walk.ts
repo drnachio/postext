@@ -239,6 +239,9 @@ class DocWalker {
   private readonly lineNumbers = new Map<string, string>();
   private readonly tables = new Map<string, TableNode>();
   private readonly figures = new Set<string>();
+  /** Last paragraph pushed in each container, to mark non-tail paragraphs of a
+   *  `:::paragraphs` group (#2100). */
+  private readonly lastPara = new WeakMap<Container, { node: ParagraphNode; style?: string; contentIndex?: number; pageIndex: number; bottom: number }>();
   /** Text blocks read so far, with their content index: where floats go. */
   private readonly flow: { index: number; top: Node; file: FileModel }[] = [];
   private readonly placedAfter = new Map<Node, Node>();
@@ -868,7 +871,8 @@ class DocWalker {
       const metaInl: InlineItem[] = [];
       for (const b of block.designOverlay.blocks) {
         if (b.kind !== 'text' || b.artifact || !b.attr) continue;
-        const text = (block.attrs?.[b.attr] ?? b.lines.map((l) => l.text).join(' ')).trim();
+        const raw = (block.attrs?.[b.attr] ?? b.lines.map((l) => l.text).join(' ')).trim();
+        const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
         if (!text || seen.has(text)) continue;
         seen.add(text);
         if (metaInl.length > 0) metaInl.push({ t: 'text', text: ' · ', fmt: {} });
@@ -908,6 +912,7 @@ class DocWalker {
     }
     const node: ParagraphNode = { k: 'p', inl: [], ...(block.direction ? { dir: block.direction } : {}) };
     const cls: string[] = [];
+    let paraStyle: string | undefined;
     if (block.bibEntry !== undefined || block.glossEntry !== undefined) {
       if (block.bibEntry !== undefined) cls.push('pt-bib'); // a work
       else node.gloss = true; // a glossary entry (#1961), written in a list (#1988)
@@ -917,13 +922,23 @@ class DocWalker {
         this.book.anchors.set(anchor, { file: this.file!, id: node.id });
       }
     } else {
-      const style = this.paragraphStyle(block);
-      if (style) cls.push(idOf('ps-', style));
+      paraStyle = this.paragraphStyle(block);
+      if (paraStyle) cls.push(idOf('ps-', paraStyle));
+    }
+    if (paraStyle) {
+      const prev = this.lastPara.get(state);
+      if (prev && prev.style === paraStyle && state.nodes[state.nodes.length - 1] === prev.node) {
+        const sameGroup = block.contentIndex !== undefined && prev.contentIndex !== undefined
+          ? block.contentIndex === prev.contentIndex + 1
+          : prev.pageIndex === block.pageIndex && block.bbox.y - prev.bottom <= 1;
+        if (sameGroup) (prev.node.cls ??= []).push('pt-ps-mid');
+      }
     }
     // A paragraph a drop cap opens sets no first-line indent.
     if (block.dropCap) cls.push('pt-has-dropcap');
     if (cls.length) node.cls = cls;
     state.nodes.push(node);
+    this.lastPara.set(state, { node, style: paraStyle, contentIndex: block.contentIndex, pageIndex: block.pageIndex, bottom: block.bbox.y + block.bbox.height });
     const top = this.topOf(state, node);
     const sink = this.newSink(key, node.inl, top);
     // A drop cap (#623): the initial (and a mark hung before it) in a span
@@ -1406,6 +1421,17 @@ class DocWalker {
     this.figures.add(res.id);
     const caption = lines(rb.captionLines);
     const alt = (res.altText?.trim() || rb.score?.alt || plainCaption(res.caption) || '').trim();
+    const wrap = this.wraps.get(block.id);
+    const pw = !wrap ? res.placement?.width : undefined;
+    let width: number | undefined;
+    if (typeof pw === 'number' && pw > 0 && pw < 1) {
+      width = pw;
+    } else if (pw && typeof pw === 'object' && block.bbox.width > 0 && rb.bodyRect.width > 0) {
+      const share = rb.bodyRect.width / block.bbox.width;
+      if (share > 0 && share < 0.99) width = share;
+    }
+    const alignRaw = width !== undefined ? (res.placement?.align ?? 'left') : undefined;
+    const align = alignRaw === 'left' || alignRaw === 'start' ? 'start' : alignRaw === 'right' || alignRaw === 'end' ? 'end' : alignRaw === 'center' ? 'center' : undefined;
     const node: FigureNode = {
       k: 'figure',
       id: idOf('res-', res.id),
@@ -1417,12 +1443,13 @@ class DocWalker {
       note: lines(rb.noteLines),
       ...(rb.video ? { video: rb.video } : {}),
       ...(rb.score && rb.score.systems.length > 0 ? { score: { systems: rb.score.systems.map((s) => s.system.svg), color: rb.score.color, ...diagramLinksOf(rb.score) } } : {}),
-      ...(this.wraps.has(block.id) ? { wrap: this.wraps.get(block.id)! } : {}),
+      ...(wrap ? { wrap } : {}),
       // A `:::figure`'s labels (#862): the picture's text, in label order.
       // A forced break in a label (`Pico Albar \\ 2565 m`) reads as a space.
       ...(rb.labels?.some((l) => labelPlainText(l.text, l.icons)) ? { labels: rb.labels.map((l) => labelPlainText(l.text, l.icons)).filter(Boolean) } : {}),
       ...cropOf(res),
       ...(typeClass ? { typeClass } : {}), ...(rb.href ? { href: rb.href } : {}),
+      ...(width !== undefined ? { width } : {}), ...(align ? { align } : {}),
     };
     // The labels the print draws as text, drawn over the picture (#955).
     // The pages of a right-to-left book are laid out mirrored: their
