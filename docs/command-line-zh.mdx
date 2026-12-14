@@ -622,4 +622,4 @@ pnpm --filter postext-cli build:bin --current
 - **HTML 布局模式**：`postext html` 导出的是按屏幕尺寸等比缩放的固定印刷版面；而沙盒的 HTML 预览标签页会根据浏览器窗口宽度动态重排正文。
 - **按章局部排版**（`--chapters`）：命令行仅渲染部分章节时，页码会从所选章节的第一页重新开始计算；沙盒则始终保持整本书的连续页码。
 - **字体来源完全隔离**：命令行只读取图书自带字体、`--font-dir` 目录、内置字体、Google Fonts 与 Fontsource，绝不读取操作系统本机安装的字体，以此确保同一本书在任何机器上排版结果完全一致。
-- **成形语言差异**（`shapingLanguage`）：命令行与沙盒和浏览器一样，按书稿指定的语言进行塑形（`bodyText.shapingLanguage: 'document'`，自 postext 1.30 起为默认值），因此断行位置和 PDF 都与沙盒一致。页面图像由 Skia 绘制，而 Skia 会忽略语言：若字体为某种语言备有专属字形（例如加泰罗尼亚语的 `l·l`、土耳其语的 `fi`，或英文书中混排中文字体的特定区域数字），图像会在按该语言字形测量的位置上绘制字体的默认字形。1.118 及以前的版本中，命令行对每本书都使用 `shapingLanguage: 'host'` 排版；设置 `POSTEXT_MEASURE=skia` 后仍是如此。
+- **成形语言差异**（`shapingLanguage`）：命令行与沙盒和浏览器一样，按书稿指定的语言进行塑形（`bodyText.shapingLanguage: 'document'`，自 postext 1.30 起为默认值），因此断行位置、PDF 和页面图像都与沙盒一致。1.137.1 及以前的版本中，绘制页面图像的 Skia 会忽略语言：若字体为某种语言备有专属字形（例如加泰罗尼亚语的 `l·l`、土耳其语的 `fi`，或英文书中混排中文字体的特定区域数字），图像会在按该语言字形测量的位置上绘制字体的默认字形。1.118 及以前的版本中，命令行对每本书都使用 `shapingLanguage: 'host'` 排版；设置 `POSTEXT_MEASURE=skia` 时，1.137.1 及以前也是如此。

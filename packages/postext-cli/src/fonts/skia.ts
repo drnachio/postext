@@ -1,7 +1,7 @@
 // Faces registered with Skia: the face a request matches, the font
 // shorthand, style flags of a file, restyled faces, feature families and
 // stand-ins (#1276: split out of fonts.ts).
-import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
+import { createCanvas, GlobalFonts, type FontFaceDescriptors } from '@napi-rs/canvas';
 import { cssWeightOrder, type FontVariantUse, parseFontString, registerFontCoverage, featureFamilyParts, freezeFontFeatures, familyFaceSettings, noteFontInstances } from 'postext';
 import { noteSvgFont } from '../svgImage';
 import type { Face } from '../fonts';
@@ -105,12 +105,21 @@ export function register(face: Face): void {
   // would answer for it. The face is registered with the declared weight
   // and slant (#940); the alias is the family the book names.
   const bytes = declaredFace(face);
-  GlobalFonts.register(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), face.family);
+  GlobalFonts.register(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), face.family, faceDescriptors(measuredWeight(face), face.style));
   noteMeasuredFace(face.family, measuredWeight(face), face.style, bytes);
   noteSvgFont(bytes, face.family);
   // What the face's `cmap` covers, for the characters it lacks that Skia
   // draws from another face (`glyphFallback`, #1105).
   registerFontCoverage(face.family, face.weight, face.style, bytes);
+}
+
+/** The `@font-face` descriptors a face is registered with. Since
+ *  @napi-rs/canvas 1.2 a face registered without them is `auto` for every
+ *  weight and slant, and the last one of a family would draw all of its
+ *  styles, as in the browser (#2135). A variable face keeps its `wght`
+ *  range, so the weight asked for is not pinned to one instance. */
+function faceDescriptors(weight: number | string, style: 'normal' | 'italic'): FontFaceDescriptors {
+  return { weight: String(weight), style };
 }
 
 /** The weights a face answers for as the measurer notes it: a variable
@@ -219,7 +228,7 @@ export function registerFeatureFamily(family: string, faces: readonly Face[]): F
     registered.add(key);
     installSkiaShorthand();
     noteSkiaFace(family, face.weight, face.style);
-    GlobalFonts.register(Buffer.from(frozen.buffer, frozen.byteOffset, frozen.byteLength), family);
+    GlobalFonts.register(Buffer.from(frozen.buffer, frozen.byteOffset, frozen.byteLength), family, faceDescriptors(measuredWeight(face), face.style));
     noteMeasuredFace(family, measuredWeight(face), face.style, frozen, familyFaceSettings(family, undefined));
     registerFontCoverage(family, face.weight, face.style, frozen);
   }
@@ -241,7 +250,7 @@ export function registerStandIns(family: string, faces: readonly Face[], variant
     if (!copy) continue;
     registered.add(key);
     noteSkiaFace(family, v.weight, v.style);
-    GlobalFonts.register(Buffer.from(copy.buffer, copy.byteOffset, copy.byteLength), family);
+    GlobalFonts.register(Buffer.from(copy.buffer, copy.byteOffset, copy.byteLength), family, faceDescriptors(v.weight, v.style));
     noteMeasuredFace(family, v.weight, v.style, copy);
     noteSvgFont(copy, family);
   }
