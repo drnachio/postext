@@ -7,6 +7,7 @@ import { extractInlineCitations, injectCitationSpans } from './citations.js';
 import { extractInlineMath, injectMathSpans } from './inlineMath.js';
 import { remapThrough, smartQuoteSpans } from './quotes/text.js';
 import { quotePairsKey } from './quotes/blocks.js';
+import { hasMathMLInput } from '../math/mathmlInput/pass.js';
 
 /**
  * Inline snippets — the self-contained rich-text runs held by a resource
@@ -139,5 +140,6 @@ export function resourceHasMath(resource: Pick<Resource, 'caption' | 'note' | 't
 /** Whether laying out `content` sets any formula: a `$` in its text or in
  *  one of its resources (#541). */
 export function contentHasMath(content: { markdown: string; resources?: readonly Pick<Resource, 'caption' | 'note' | 'table'>[] }): boolean {
-  return content.markdown.includes('$') || (content.resources ?? []).some(resourceHasMath);
+  // A <math> element is a formula too (#2105).
+  return content.markdown.includes('$') || hasMathMLInput(content.markdown) || (content.resources ?? []).some(resourceHasMath);
 }

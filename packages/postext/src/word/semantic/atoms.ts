@@ -70,7 +70,7 @@ const targetsOf = new WeakMap<readonly OutlineEntry[], AnchorTargets>();
 /** The anchor a reference names (a heading's `{#id}`, an anchor set in
  *  the text), from the book's outline, as the engine finds it: with or
  *  without a pandoc-crossref prefix. */
-function anchorTarget(ctx: WriterContext, id: string): AnchorTarget | undefined {
+export function anchorTarget(ctx: WriterContext, id: string): AnchorTarget | undefined {
   const outline = bookOutline(ctx);
   let targets = targetsOf.get(outline);
   if (!targets) targetsOf.set(outline, (targets = anchorTargetsOf(outline)));

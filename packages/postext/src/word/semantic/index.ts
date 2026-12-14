@@ -23,6 +23,7 @@ import { exportTrace, traceProps, type ExportTrace } from '../anchors/trace.js';
 import type { ExportMap } from '../anchors/types.js';
 import type { WordFontPlan } from '../fonts/types.js';
 import { initTexToOmml } from '../ommlWrite/index.js';
+import { hasMathMLInput } from '../../math/mathmlInput/pass.js';
 import { createDocxPackage } from '../ooxml/package.js';
 import type { DocxPackageInput } from '../ooxml/types.js';
 import { bookNumbers } from './engineNumbers.js';
@@ -133,8 +134,8 @@ async function writeSemantic(options: SemanticDocxOptions): Promise<SemanticExpo
     options.onWarning?.({ code, message, ...(chapterId ? { chapter: chapterId } : {}) });
   };
   const code = resolvedCodeStyle(resolved);
-  const parsed = options.chapters.map((c) => parseChapter(c, { fences: code.blocks, indentedCode: code.indentedCode, ...(resolved.bodyText.plusUnderline ? { plusUnderline: true } : {}), ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}) }));
-  const needsMath = options.chapters.some((c) => c.markdown.includes('$')) || (options.resources ?? []).some((r) => r.caption?.includes('$') || r.table?.model.rows.some((row) => row.some((cell) => cell.content.includes('$'))));
+  const parsed = options.chapters.map((c) => parseChapter(c, { fences: code.blocks, indentedCode: code.indentedCode, ...(resolved.bodyText.plusUnderline ? { plusUnderline: true } : {}), ...(resolved.typography ? { quotes: resolved.typography.quotes } : {}), ...(resolved.markdown?.mathml === false ? {} : { mathml: true }) }));
+  const needsMath = options.chapters.some((c) => c.markdown.includes('$') || hasMathMLInput(c.markdown)) || (options.resources ?? []).some((r) => r.caption?.includes('$') || r.table?.model.rows.some((row) => row.some((cell) => cell.content.includes('$'))));
   if (needsMath) {
     try {
       await initTexToOmml();
