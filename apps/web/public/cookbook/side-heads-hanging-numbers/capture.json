@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "side-heads-hanging-numbers",
-  "sourceHash": "adec82371c1ed0252bd9c5b332a65b9f9843eeb5c62d60f197db7f7317be2fef",
+  "sourceHash": "16065cf13c8fa3f35c957f5d70b2522863d2238d989e2cf3acf679af35745262",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.566Z",
+  "capturedAt": "2026-12-14T06:34:20.547Z",
   "variants": {
     "en": {
-      "hash8": "2f0fb0a2",
-      "vdtHash": "44dc5fa77952a95cb7b0cc800b982a6b446f7d58",
+      "hash8": "6ed08ad5",
+      "vdtHash": "b46b2188dd2fb465e8e68b90613080dfc0e802fe",
       "timings": {
-        "importMs": 1371,
+        "importMs": 623,
         "fontsMs": 3,
-        "buildMs": 68,
-        "totalMs": 2825,
+        "buildMs": 64,
+        "totalMs": 1471,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Noto Serif Display"
         ],
         "pages": 5,
-        "ownLines": 263
+        "ownLines": 247
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 88576,
+          "bytes": 88592,
           "alt": "Opening page 1: Competition brief."
         },
         {
@@ -127,12 +127,12 @@
       },
       "sandbox": {
         "file": "side-heads-hanging-numbers.postext",
-        "bytes": 31914,
+        "bytes": 32771,
         "folio": "2324bd6f",
         "chapters": [
           {
             "pages": 5,
-            "hash": "3e7c3575ea310f15",
+            "hash": "8e19abcf47f92a03",
             "lines": "7f576375078af4a3"
           }
         ]
@@ -212,18 +212,28 @@
           "headings",
           "headings.balancing",
           "headings.balancing.enabled",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -278,6 +288,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -286,8 +297,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 336,
-        "designElements": 15,
+        "configLeaves": 491,
+        "designElements": 25,
         "directives": [
           ":::callout",
           "::resource",
@@ -360,6 +371,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "table-styles"
@@ -379,16 +391,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -402,13 +404,13 @@
       }
     },
     "es": {
-      "hash8": "314d6a23",
-      "vdtHash": "94ccef0061ab634a08a1f2cb213bc3e79095fe04",
+      "hash8": "1937cea3",
+      "vdtHash": "9f7c6e4ab1ba142f7d86d34f7f4d40bad51b4eba",
       "timings": {
-        "importMs": 732,
-        "fontsMs": 3,
-        "buildMs": 85,
-        "totalMs": 2313,
+        "importMs": 619,
+        "fontsMs": 4,
+        "buildMs": 62,
+        "totalMs": 1456,
         "builds": 1
       },
       "specimen": {
@@ -432,7 +434,7 @@
           "Noto Serif Display"
         ],
         "pages": 5,
-        "ownLines": 263
+        "ownLines": 247
       },
       "pages": [
         {
@@ -443,7 +445,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93346,
+          "bytes": 93194,
           "alt": "Página de apertura 1: Bases del concurso."
         },
         {
@@ -519,12 +521,12 @@
       },
       "sandbox": {
         "file": "side-heads-hanging-numbers.postext",
-        "bytes": 32792,
+        "bytes": 33819,
         "folio": "2324bd6f",
         "chapters": [
           {
             "pages": 5,
-            "hash": "b9c69c186a147ec2",
+            "hash": "2ce1b3708d0066e2",
             "lines": "99bd51e4abbbf8c4"
           }
         ]
@@ -604,18 +606,28 @@
           "headings",
           "headings.balancing",
           "headings.balancing.enabled",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -670,6 +682,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -678,8 +691,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 336,
-        "designElements": 15,
+        "configLeaves": 491,
+        "designElements": 25,
         "directives": [
           ":::callout",
           "::resource",
@@ -752,6 +765,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "table-styles"
@@ -770,16 +784,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
