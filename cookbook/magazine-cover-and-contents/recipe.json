@@ -36,13 +36,7 @@
   ],
   "explainsWarnings": [],
   "related": ["magazine-feature-opener", "riso-zine-single-ink", "newspaper-front-page", "parts-in-colour"],
-  "workarounds": [
-    {
-      "package": "postext",
-      "note": "the stacked text boxes of the cover lines, the price box and barcode, and the opener panel overlap by SEAM (0.3 mm): on the canvas two design box fills (box.backgroundColor) that meet at a fractional pixel leave a hairline of the picture between them. The seam fix of postext 1.5 covers table-cell fills only; with SEAM 0 the seams show on pages 1, 3, 4 and 6"
-    }
-  ],
-  "engine": { "postext": "1.25.0" },
+  "engine": { "postext": "1.136.0" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": {
     "locales": ["en", "es"]
@@ -53,7 +47,8 @@
     "focus": { "page": 1, "x": 0, "y": 0, "w": 1, "h": 0.575},
     "expect": {
       "pages": [6, 6],
-      "nearEmptyPages": [1]
+      "nearEmptyPages": [1],
+      "imageMb": 1.4
     }
   },
   "folio": {
@@ -134,5 +129,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-25",
-  "updated": "2026-10-10"
+  "updated": "2026-12-13"
 }

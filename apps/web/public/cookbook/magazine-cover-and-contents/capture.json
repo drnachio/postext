@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "magazine-cover-and-contents",
-  "sourceHash": "f4d8f58cdf47e852edf1c56f9153567aa32aa076663293aa233f79858f71c8dd",
+  "sourceHash": "72a369907dee2b45398290ed540b976405718ca934d7732ee74589270fad14fe",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:56.124Z",
+  "capturedAt": "2026-12-14T00:11:32.297Z",
   "variants": {
     "en": {
-      "hash8": "59e76612",
-      "vdtHash": "471c26ebe2a3e501c09b44a892eed976a1a7f39f",
+      "hash8": "4ce5494c",
+      "vdtHash": "39024039d71ee03d21feeed43f952e6b08364b36",
       "timings": {
-        "importMs": 1636,
-        "fontsMs": 63,
-        "buildMs": 215,
-        "totalMs": 3666,
+        "importMs": 641,
+        "fontsMs": 62,
+        "buildMs": 211,
+        "totalMs": 1635,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Spectral"
         ],
         "pages": 6,
-        "ownLines": 249
+        "ownLines": 250
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 242702,
+          "bytes": 242622,
           "alt": "Opening page 1: Fallow."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1304,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 164428,
+          "bytes": 163798,
           "alt": "Opening page 3: The Grain Archive."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1304,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 279006,
+          "bytes": 278316,
           "alt": "Opening page 4: The Year of Rest."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1304,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 140602,
+          "bytes": 140178,
           "alt": "Opening page 6: Threshing-Day Bread."
         }
       ],
@@ -141,13 +141,13 @@
       },
       "sandbox": {
         "file": "magazine-cover-and-contents.postext",
-        "bytes": 2091036,
+        "bytes": 2093281,
         "folio": "c6787b35",
         "chapters": [
           {
             "pages": 6,
-            "hash": "87c7588118f6c73f",
-            "lines": "6456f420295e5c42"
+            "hash": "aadcc5c7f1785569",
+            "lines": "545ab9cd477bbee5"
           }
         ]
       },
@@ -253,6 +253,14 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "locale",
@@ -331,6 +339,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -341,8 +350,8 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 951,
-        "designElements": 49,
+        "configLeaves": 1593,
+        "designElements": 88,
         "directives": [
           ":::toc",
           "::resource",
@@ -426,6 +435,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings",
@@ -446,21 +456,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.31 MB (warning at 0.9 MB for 6 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -474,13 +469,13 @@
       }
     },
     "es": {
-      "hash8": "7b5acd24",
-      "vdtHash": "475e7518fa0ba300f3fbe9dba653d9781d722f84",
+      "hash8": "55c53d97",
+      "vdtHash": "2b108c848a8e5c3461e8b49a087895aaa8db920a",
       "timings": {
-        "importMs": 1283,
-        "fontsMs": 187,
-        "buildMs": 131,
-        "totalMs": 3525,
+        "importMs": 642,
+        "fontsMs": 84,
+        "buildMs": 117,
+        "totalMs": 1587,
         "builds": 1
       },
       "specimen": {
@@ -503,7 +498,7 @@
           "Spectral"
         ],
         "pages": 6,
-        "ownLines": 249
+        "ownLines": 250
       },
       "pages": [
         {
@@ -514,7 +509,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 244440,
+          "bytes": 243788,
           "alt": "Página de apertura 1: Fallow."
         },
         {
@@ -536,7 +531,7 @@
           "h": 1304,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 171314,
+          "bytes": 170934,
           "alt": "Página de apertura 3: El archivo del grano."
         },
         {
@@ -547,7 +542,7 @@
           "h": 1304,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 284680,
+          "bytes": 284232,
           "alt": "Página de apertura 4: El año del descanso."
         },
         {
@@ -569,7 +564,7 @@
           "h": 1304,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 148348,
+          "bytes": 147818,
           "alt": "Página de apertura 6: El pan de la trilla."
         }
       ],
@@ -605,13 +600,13 @@
       },
       "sandbox": {
         "file": "magazine-cover-and-contents.postext",
-        "bytes": 2091276,
+        "bytes": 2093372,
         "folio": "c6787b35",
         "chapters": [
           {
             "pages": 6,
-            "hash": "d6f65e6701b6638b",
-            "lines": "3d5072d321b7c1fd"
+            "hash": "0f97bed1db021b21",
+            "lines": "bb8992fd54356f2b"
           }
         ]
       },
@@ -717,6 +712,14 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "locale",
@@ -795,6 +798,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -805,8 +809,8 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 951,
-        "designElements": 49,
+        "configLeaves": 1593,
+        "designElements": 88,
         "directives": [
           ":::toc",
           "::resource",
@@ -890,6 +894,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings",
@@ -908,32 +913,7 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.35 MB (warning at 0.9 MB for 6 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 6 −5‰ “Si no encuentras trigo antiguo, sirve cualquier …”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

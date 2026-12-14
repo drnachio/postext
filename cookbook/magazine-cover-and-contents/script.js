@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 023 · Magazine cover and sectioned contents ═══════════════
 // https://postext.dev/en/cookbook/magazine-cover-and-contents
 // Code: MIT · Text: original (CC BY 4.0) · Photos: R. Heuvel, chuttersnap, m. tuna (CC0), diffusion
-// Fonts: Spectral, Bodoni Moda, Jost (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Spectral, Bodoni Moda, Jost (SIL OFL 1.1) · Needs postext ≥ 1.136.0
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'magazine-cover-and-contents';
@@ -12,10 +11,8 @@ const RECIPE = 'magazine-cover-and-contents';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: one house colour, 'band', that every section overrides
 const palette = {
-  ink: '#1c1a16', // text: a warm near-black
-  paper: '#fbf8f1', // the page, and type set on colour
-  band: '#8b6a3e', // the house earth; each :::part fence brings its own 'band'
-  muted: '#6b6358', // credits and the standfirsts in the contents
+  ink: '#1c1a16', paper: '#fbf8f1', // warm near-black text; paper ground and type on colour
+  band: '#8b6a3e', muted: '#6b6358', // house earth (overridden by :::part); credits & standfirsts
   olive: '#5d6a2b', terracotta: '#a3472a', wine: '#7a2c3a', // as in the :::part fences: edit both
 };
 // A part overrides by id: col() writes the id beside the hex, and the designs follow it.
@@ -23,34 +20,34 @@ const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
   // The engine's defaults link to 'main-color': point it at the ink, so nothing prints blue.
-  { id: 'main-color', name: 'ink (defaults)', value: { hex: palette.ink, model: 'hex' } },
-];
+  { id: 'main-color', name: 'ink (defaults)', value: { hex: palette.ink, model: 'hex' } }];
 // #endregion
-const TRIM = { width: 230, height: 300 }; // an independent-magazine trim, in mm
+const [TRIM, LEAD] = [{ width: 230, height: 300 }, 13.5]; // independent-magazine trim & lead
 const MARGIN = { top: 22, bottom: 20, inner: 16, outer: 14 }; // mirrored
-const LEAD = 13.5; // body leading in pt: the baseline grid
-const caps = { fontFamily: 'Jost', fontWeight: 600, textTransform: 'uppercase' }; // the label face
-const label = { ...caps, align: 'left' }; // design text is centred by default
-const bodoni = { fontFamily: 'Bodoni Moda', overflow: 'wrap', align: 'left' };
+const caps = { fontFamily: 'Jost', fontWeight: 600, textTransform: 'uppercase' };
+const [label, bodoni] = [{ ...caps, align: 'left' },
+  { fontFamily: 'Bodoni Moda', overflow: 'wrap', align: 'left' }];
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 const text = (id, content, look, placement) => ({ kind: 'text', id, content, placement, ...look });
+const pad = (t0, b, s = 5) => ({ padding: { top: mm(t0), right: mm(s), bottom: mm(b),
+  left: mm(s) } });
+const panelBox = (id, from, to, width, bg) => ({ kind: 'box', id,
+  style: { backgroundColor: col(bg) },
+  placement: { ...at(from, 'align-top'), size: { width, height: { to, edge: 'bottom' } } } });
 
 // #region answer: the cover, one design slot whose words hang from each other
 const MASTHEAD = TRIM.width - MARGIN.inner - MARGIN.outer; // the word spans the text block
 const PANEL = 84; // mm: the cover lines' panel, a column of paper over the photograph
-const SEAM = 0.3; // mm: each box overlaps the one above, so no hairline of photo shows
-// A cover line: a kicker in its section's colour over a line in Bodoni, on paper boxes of one
-// width. Chained with 'below' they read as one panel, and a longer line pushes the rest down.
-const sheet = (top, bottom) => ({ backgroundColor: col('paper'),
-  padding: { top: mm(top), right: mm(5), bottom: mm(bottom), left: mm(5) } });
+// A cover line: a kicker in its section's colour over a line in Bodoni, chained with 'below'
+// so a longer line pushes the rest down. One paper box behind them runs down to #line3's foot.
 const small = { ...label, fontSize: pt(8), letterSpacing: pt(1.6), color: col('ink') };
 const coverLine = (n, colour, above = n === 1 ? '#masthead' : `#line${n - 1}`) => [
   text(`kicker${n}`, `{attr.kicker${n}}`, { ...small, color: col(colour),
-    box: sheet(n === 1 ? 5 : 4, 1.5) },
-  { ...at(above, 'below', 0, n === 1 ? 8 : -SEAM), size: { width: mm(PANEL) } }),
+    box: pad(n === 1 ? 5 : 4, 1.5) },
+  { ...at(above, 'below', 0, n === 1 ? 8 : 0), size: { width: mm(PANEL) } }),
   text(`line${n}`, `{attr.line${n}}`, { ...bodoni, italic: true, fontSize: pt(15),
-    lineHeight: 1.12, color: col('ink'), box: sheet(0, n === 3 ? 5 : 0) }, // line 3 ends the panel
-  { ...at(`#kicker${n}`, 'below', 0, -SEAM), size: { width: mm(PANEL) } }),
+    lineHeight: 1.12, color: col('ink'), box: pad(0, n === 3 ? 5 : 0) }, // line 3 ends the panel
+  { ...at(`#kicker${n}`, 'below'), size: { width: mm(PANEL) } }),
 ];
 const cover = { enabled: true, slot: { elements: [
   { kind: 'image', id: 'photo', resourceId: 'cover', // the JPEG is cropped to the trim, 23 : 30
@@ -62,12 +59,14 @@ const cover = { enabled: true, slot: { elements: [
     lineHeight: 0.86, // set tight: the masthead is capitals, with no descenders
     letterSpacing: pt(1), textTransform: 'uppercase', align: 'center', color: col('ink') },
   { ...at('#strap', 'below', 0, 6), size: { width: mm(MASTHEAD) } }),
+  panelBox('panel', '#kicker1', '#line3', mm(PANEL), 'paper'),
   ...coverLine(1, 'olive'), ...coverLine(2, 'terracotta'), ...coverLine(3, 'wine'),
   // The price and a made-up barcode sit in the corner, anchored to the page, not the words.
-  text('price', '{attr.price}', { ...small, fontSize: pt(7), box: sheet(1, 1.5) },
+  panelBox('price-box', '#barcode', '#price', mm(32), 'paper'),
+  text('price', '{attr.price}', { ...small, fontSize: pt(7), box: pad(1, 1.5) },
     { ...at('page', 'bottom-right', -MARGIN.outer, -12), size: { width: mm(32) } }),
   { kind: 'image', id: 'barcode', resourceId: 'barcode',
-    placement: { ...at('#price', 'above', 0, SEAM), size: { width: mm(32) } } },
+    placement: { ...at('#price', 'above'), size: { width: mm(32) } } },
 ] } };
 // hook-up: headingStyles gets { id: 'cover', numbered: false, toc: false, advancedDesign: cover,
 // footer: { elements: [] } }, with no folio; the Markdown's first line is
@@ -92,24 +91,19 @@ const mid = at('container', 'left', 0, -1); // the row's middle, 1 mm up: air ab
 const contents = { // passed to the config as `toc`
   levels: [{ level: 1, fontFamily: 'Bodoni Moda', fontSize: pt(17), fontWeight: 600,
     marginBottom: pt(2 * LEAD) }], // in ink, on the body's 13.5 pt leading
-  pageNumber: { fontSize: pt(26), width: mm(14) }, // in the levels' Bodoni
-  leader: { enabled: false }, subtitle: { enabled: true, attr: 'standfirst', // in italic
-    fontFamily: 'Spectral', fontSize: pt(10), color: col('muted') },
-  // A part row is a design as wide as the column; its 'band' takes the part's palette. No
-  // {pageNumber} in it: each story under the tab prints its own page.
+  pageNumber: { fontSize: pt(26), width: mm(14) }, leader: { enabled: false },
+  subtitle: { enabled: true, attr: 'standfirst', fontFamily: 'Spectral',
+    fontSize: pt(10), color: col('muted') },
+  // A part row is a design as wide as the column; its 'band' takes the part's palette.
   parts: { height: pt(2 * LEAD), design: { elements: [ // two grid lines (the default: 2 em)
     { kind: 'rule', id: 'line', thickness: pt(0.75), color: col('band'), // behind the tab
       placement: { ...mid, size: { width: 'fill' } } },
     text('tab', '{titleText}', { ...label, fontSize: pt(8), letterSpacing: pt(1.6),
-      color: col('paper'), box: { backgroundColor: col('band'),
-        padding: { top: mm(1.2), right: mm(2.4), bottom: mm(1.2), left: mm(2.4) } } },
-    mid),
+      color: col('paper'), box: { backgroundColor: col('band'), ...pad(1.2, 1.2, 2.4) } }, mid),
   ] } },
 };
-// The colophon closes the contents page; the Markdown calls it with :::paragraphs.
 const colophon = { id: 'colophon', fontFamily: 'Jost', fontSize: pt(7), lineHeight: pt(10),
   color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) };
-const air = { padding: { bottom: mm(9) } }; // empty padding counts: the columns start lower
 const contentsOpener = { enabled: true, slot: { elements: [
   { kind: 'rule', id: 'rule', thickness: pt(1), color: col('ink'),
     placement: { ...at('container', 'top-left'), size: { width: 'fill' } } },
@@ -120,35 +114,30 @@ const contentsOpener = { enabled: true, slot: { elements: [
   text('strap', '{subtitle}', { fontFamily: 'Spectral', italic: true, fontSize: pt(11),
     color: col('muted'), align: 'left' }, at('#issue', 'below', 0, 1.5)),
   text('number', '{attr.number}', { ...bodoni, fontWeight: 900, fontSize: pt(160), lineHeight: 1,
-    align: 'right', color: col('band'), box: air }, at('container', 'top-right', 0, 4)),
+    align: 'right', color: col('band'), box: pad(0, 9, 0) }, at('container', 'top-right', 0, 4)),
 ] } };
 // #endregion
 
 // #region opener: one story opener; its colour comes from the part, not from the design
-const PHOTO = 150; // mm from the top edge to the foot of the picture
-const FOOT = PHOTO - MARGIN.top; // the same foot from the container, which starts at the margin
-const LIFT = 34; // mm: how far the panel rises into the picture
-const WIDE = 136; // mm: the panel's width
-const panel = (top, bottom) => ({ backgroundColor: col('band'),
-  padding: { top: mm(top), right: mm(6), bottom: mm(bottom), left: mm(6) } });
-const below = (id) => ({ ...at(`#${id}`, 'below', 0, -SEAM), size: { width: mm(WIDE) } });
+const [PHOTO, LIFT, WIDE] = [150, 34, 136]; // mm: photo height, panel rise into it, panel width
+const FOOT = PHOTO - MARGIN.top; // the picture's foot from the container (at the top margin)
+const below = (id) => ({ ...at(`#${id}`, 'below'), size: { width: mm(WIDE) } });
 const opener = (resourceId) => ({ enabled: true, slot: { elements: [
   { kind: 'image', id: 'picture', resourceId, // fitted, never cropped: each file is 230 : 150
     placement: { ...at('bleed', 'top-left'), size: { width: 'fill', height: mm(PHOTO) } } },
   text('credit', '{attr.credit}', { ...small, fontSize: pt(6.5), color: col('muted'),
     letterSpacing: pt(0.6), align: 'right' }, at('container', 'top-right', 0, FOOT + 2)),
+  panelBox('panel', '#section', '#standfirst', mm(WIDE), 'band'),
   text('section', '{partTitle}', { ...label, fontSize: pt(8.5), letterSpacing: pt(1.7),
-    color: col('paper'), box: panel(6, 2) }, { ...at('container', 'top-left', 0, FOOT - LIFT),
-    size: { width: mm(WIDE) } }),
+    color: col('paper'), box: pad(6, 2, 6) },
+  { ...at('container', 'top-left', 0, FOOT - LIFT), size: { width: mm(WIDE) } }),
   text('title', '{titleText}', { ...bodoni, fontWeight: 700, fontSize: pt(32), lineHeight: 1.02,
-    color: col('paper'), box: panel(0, 3) }, below('section')),
+    color: col('paper'), box: pad(0, 3, 6) }, below('section')),
   text('standfirst', '{attr.standfirst}', { fontFamily: 'Spectral', italic: true,
     fontSize: pt(11.5), lineHeight: 1.35, overflow: 'wrap', align: 'left',
-    color: col('paper'), box: panel(0, 6) }, below('title')),
-  // The panel and the byline reach below the picture's foot, so they set where the story
-  // starts; the byline's empty padding keeps the first line 5 mm under it.
+    color: col('paper'), box: pad(0, 6, 6) }, below('title')),
   text('byline', '{attr.byline}', { ...small, fontSize: pt(7.5), letterSpacing: pt(1.3),
-    box: { padding: { top: mm(4), bottom: mm(5) } } }, at('#standfirst', 'below')),
+    box: pad(4, 5, 0) }, at('#standfirst', 'below')),
 ] } });
 // #endregion
 
@@ -171,80 +160,94 @@ const folioLine = (first, second) => ({ elements: [['even', 'left', 1], ['odd', 
   }) });
 // #endregion
 
-const flush = { marginTop: pt(0), marginBottom: pt(0) }; // lists sit on the grid
-const marker = { fontFamily: 'Jost', fontWeight: 600, color: col('band'), ...flush }; // list marks
-const boxText = { textAlign: 'left', hyphenation: false, firstLineIndent: pt(0) };
-const boxStyle = { backgroundEnabled: false, ...flush, // one device: a stripe in 'band'
-  stripe: { enabled: true, side: 'top', width: pt(2), color: col('band') },
-  padding: { top: mm(3), right: pt(0), bottom: pt(0), left: pt(0) } };
-const config = () => ({
-  locale: t({ en: 'en-us', es: 'es' }), // each edition's hyphenation patterns
-  colorPalette, resourceTypes: [photoType],
-  page: { width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
-    backgroundColor: col('paper'), margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom),
-      left: mm(MARGIN.inner), right: mm(MARGIN.outer), mirror: true } }, // left = inner
-  layout: { gutterWidth: mm(6) }, // two columns, the default
-  bodyText: { fontFamily: 'Spectral', fontSize: pt(9.5), lineHeight: pt(LEAD), // justified
-    color: col('ink'), boldColor: col('band'), italicColor: col('ink'),
-    referenceColor: col('ink'), firstLineIndent: mm(3.5), indentAfterHeading: false,
-    minWordSpacing: 0.7, maxWordSpacing: 1.7, // tighter than the 0.6–2 defaults
-    runtMinCharacters: 40 }, // counted in word spaces: last lines under about 20 letters cost
+const [flush, NONE, boxText] = [{ marginTop: pt(0), marginBottom: pt(0) }, { elements: [] },
+  { textAlign: 'left', hyphenation: false, firstLineIndent: pt(0) }];
+const [leadGap, marker] = [{ marginTop: pt(LEAD), marginBottom: pt(LEAD) },
+  { fontFamily: 'Jost', fontWeight: 600, color: col('band'), ...flush }];
+const boxStyle = { backgroundEnabled: false, ...flush, ...pad(3, 0, 0),
+  stripe: { enabled: true, side: 'top', width: pt(2), color: col('band') } };
+const calloutStyles = [{ id: 'quote', ...boxStyle, ...leadGap, body: { ...boxText,
+  fontFamily: 'Bodoni Moda', fontSize: pt(16), lineHeight: pt(1.5 * LEAD),
+  italicColor: col('band') } },
+  { id: 'facts', ...boxStyle, placement: 'top', body: { fontFamily: 'Jost', fontSize: pt(8.5),
+    lineHeight: pt(12), ...boxText }, titleStyle: { ...caps, fontSize: pt(7.5),
+    letterSpacing: pt(1.5), color: col('band') } }];
+const photoType = { id: 'photo', captionPrefix: '', numberingTemplate: '', resetOn: 'never',
+  counterFormat: 'decimal', name: t({ en: 'Photograph', es: 'Fotografía' }),
+  shortLabel: t({ en: 'photo', es: 'foto' }) };
+const fill = (to, edge, y = 0, h) => ({
+  ...at(to, edge, 0, y), size: { width: 'fill', ...(h && { height: mm(h) }) } });
+const sHead = (id, slot, map, toc = true) => ({ id, numbered: false, ...(!toc && { toc: false }),
+  advancedDesign: { enabled: true, slot: { elements: slot.elements.flatMap((e) =>
+    (map[e.id] === null ? [] : [{ ...e, ...map[e.id] }])) } } });
+const screen = { // single-column reflow: responsive banners, no forced breaks, inline fact box
+  page: { margins: { top: mm(12), bottom: mm(12) } }, header: NONE, footer: NONE,
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: mm(10) }] },
+  calloutStyles: [calloutStyles[0], { ...calloutStyles[1], placement: 'here', ...leadGap }],
+  headingStyles: [sHead('cover', cover.slot, { 'price-box': null, price: null, barcode: null,
+    photo: { fit: 'cover', placement: fill('container', 'top-left', 0, 148) },
+    strap: { placement: at('container', 'top-left', 4, 4) },
+    issue: { placement: at('container', 'top-right', -4, 4) },
+    masthead: { fontSize: pt(76), placement: fill('container', 'top-left', 11) } }, false),
+  sHead('contents', contentsOpener.slot,
+    { issue: { fontSize: pt(34) }, number: { fontSize: pt(104) } }, false),
+  ...[['grain', 'flasks'], ['rest', 'fields'], ['bread', 'harvest']].map(([id, pic]) =>
+    sHead(id, opener(pic).slot, { credit: null,
+      picture: { fit: 'cover', placement: fill('container', 'top-left', 0, 86) },
+      panel: panelBox('panel', '#section', '#standfirst', 'fill', 'band'),
+      section: { placement: fill('container', 'top-left', 64) }, title: { fontSize: pt(26),
+        placement: fill('#section', 'below') }, standfirst: { fontSize: pt(10.5),
+        placement: fill('#title', 'below') } }))] };
+const config = { locale: t({ en: 'en-us', es: 'es' }), colorPalette, header: NONE, parts,
+  resourceTypes: [photoType], layout: { gutterWidth: mm(6) }, htmlViewer: { overrides: screen },
+  page: { width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150, backgroundColor: col('paper'),
+    margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner),
+      right: mm(MARGIN.outer), mirror: true } },
+  bodyText: { fontFamily: 'Spectral', fontSize: pt(9.5), lineHeight: pt(LEAD), color: col('ink'),
+    boldColor: col('band'), italicColor: col('ink'), referenceColor: col('ink'),
+    firstLineIndent: mm(3.5), indentAfterHeading: false, minWordSpacing: 0.7, maxWordSpacing: 1.7,
+    runtMinCharacters: 40 },
   headings: { fontFamily: 'Bodoni Moda', marginBottom: pt(0), levels: [
-    // 'any': a story opens on the very next page, left or right.
     { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' } },
     { level: 2, fontSize: pt(15), lineHeight: pt(LEAD), fontWeight: 400, italic: true,
-      color: col('band'), marginTop: pt(LEAD) },
-  ] },
-  headingStyles: headingStyles(), parts, toc: contents,
-  unorderedLists: { ...marker, bulletChar: '–' }, orderedLists: marker, // in the label face
-  // The quote keeps a line above and a line under it; the floated box has neither.
-  calloutStyles: [{ id: 'quote', ...boxStyle, marginTop: pt(LEAD), marginBottom: pt(LEAD),
-    body: { fontFamily: 'Bodoni Moda', fontSize: pt(16), lineHeight: pt(1.5 * LEAD),
-      italicColor: col('band'), ...boxText } },
-  { id: 'facts', ...boxStyle, placement: 'top', // floats to the next column head
-    titleStyle: { ...caps, fontSize: pt(7.5), letterSpacing: pt(1.5), color: col('band') },
-    body: { fontFamily: 'Jost', fontSize: pt(8.5), lineHeight: pt(12), ...boxText } }],
+      color: col('band'), marginTop: pt(LEAD) }] },
+  headingStyles: headingStyles(), toc: contents, calloutStyles,
+  orderedLists: marker, unorderedLists: { ...marker, bulletChar: '–' },
+  footer: folioLine('{partTitle}', '{chapterTitle}'),
   captionStyle: { fontFamily: 'Jost', fontSize: pt(7.5), gap: mm(2),
     note: { fontSize: pt(6.5), color: col('muted') } },
-  paragraphStyles: [{ id: 'bios', firstLineIndent: pt(0), spaceBetween: pt(LEAD / 2) }, colophon],
-  header: { elements: [] }, footer: folioLine('{partTitle}', '{chapterTitle}'), // at the foot
-});
+  paragraphStyles: [{ id: 'bios', firstLineIndent: pt(0), spaceBetween: pt(LEAD / 2) }, colophon] };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
-const photoType = { id: 'photo', // no figure number: an empty caption prefix and template
-  name: t({ en: 'Photograph', es: 'Fotografía' }), shortLabel: t({ en: 'photo', es: 'foto' }),
-  captionPrefix: '', numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal' };
-const picture = (id, fileId, [width, height], alt, extra = {}) => { // alt: { en, es }
-  const kind = fileId.endsWith('.svg') ? 'svg' : 'bitmap';
-  return { id, kind, typeId: 'photo', createdAt: 0, updatedAt: 0, altText: t(alt), ...extra,
-    [kind]: { fileId, width, height, ...(kind === 'bitmap' && { format: 'jpeg' }) } };
-};
-const resources = [ // alt texts and captions in both languages; t() picks the edition's
-  picture('cover', 'castellina-cover-1150.jpg', [1150, 1500], { en: 'Vines, cypresses and a '
-    + 'farmhouse below hazy hills.', es: 'Viñas, cipreses y una casa bajo colinas brumosas.' }),
-  picture('thumb', 'castellina-cover-1150.jpg', [1150, 1500], { en: 'The cover of this issue.',
-    es: 'La portada de este número.' }, { placement: { position: 'here', width: 0.45 },
-    caption: t({ en: 'On the cover: the hills below Castellina in Chianti, where our feature '
-      + 'is set.', es: 'En la portada: las colinas de Castellina in Chianti, escenario del '
-      + 'reportaje.' }),
-    note: t({ en: 'Photograph: Rowan Heuvel, CC0', es: 'Fotografía: Rowan Heuvel, CC0' }) }),
-  picture('flasks', 'flasks-1920.jpg', [1920, 1252], { en: 'Glass flasks holding green shoots '
-    + 'on a shelf.', es: 'Matraces de vidrio con brotes verdes en una balda.' }),
-  picture('fields', 'fields-1610.jpg', [1610, 1050], { en: 'Fields from above, one '
-    + 'unsown, and a farmhouse.', es: 'Campos desde arriba, uno sin sembrar, y una casa.' }),
-  picture('harvest', 'harvest-1840.jpg', [1840, 1200], { en: 'Ripe wheat, a combine harvester '
-    + 'blurred behind it.', es: 'Trigo maduro y, desenfocada detrás, una cosechadora.' }),
-  picture('barcode', 'barcode.svg', [320, 140], { en: 'A barcode.', es: 'Un código de barras.' }),
-  // 1530 px at 150 dpi would print 259 mm: it shrinks to the measure (gotcha: bitmap-print-size).
+const COPY = t({ en: { cover: 'Vines, cypresses and a farmhouse below hazy hills.',
+  thumb: 'The cover of this issue.', flasks: 'Glass flasks holding green shoots on a shelf.',
+  fields: 'Fields from above, one unsown, and a farmhouse.', barcode: 'A barcode.',
+  harvest: 'Ripe wheat, a combine harvester blurred behind it.',
+  vines: 'Rows of vines, cypresses and a farmhouse on a Tuscan slope.',
+  tCap: 'On the cover: the hills below Castellina in Chianti, where our feature is set.',
+  vCap: 'Vines and cypresses by a farmhouse near Castellina in Chianti, in summer.',
+  note: 'Photograph: Rowan Heuvel, CC0', via: ', via Wikimedia Commons' }, es: {
+  cover: 'Viñas, cipreses y una casa bajo colinas brumosas.', thumb: 'La portada de este número.',
+  flasks: 'Matraces de vidrio con brotes verdes en una balda.', barcode: 'Un código de barras.',
+  fields: 'Campos desde arriba, uno sin sembrar, y una casa.',
+  harvest: 'Trigo maduro y, desenfocada detrás, una cosechadora.',
+  vines: 'Hileras de viñas, cipreses y una casa de campo en una ladera toscana.',
+  tCap: 'En la portada: las colinas de Castellina in Chianti, escenario del reportaje.',
+  vCap: 'Viñas y cipreses junto a una casa de campo de Castellina in Chianti, en verano.',
+  note: 'Fotografía: Rowan Heuvel, CC0', via: ', vía Wikimedia Commons' } });
+const picture = (id, fileId, width, height, extra = {}, k = fileId.endsWith('.svg') ? 'svg'
+  : 'bitmap') => ({ id, kind: k, typeId: 'photo', createdAt: 0, updatedAt: 0, altText: COPY[id],
+  ...extra, [k]: { fileId, width, height, ...(k === 'bitmap' && { format: 'jpeg' }) } });
+const resources = [...[['cover', 'castellina-cover-1150.jpg', 1150, 1500],
+  ['flasks', 'flasks-1920.jpg', 1920, 1252], ['fields', 'fields-1610.jpg', 1610, 1050],
+  ['harvest', 'harvest-1840.jpg', 1840, 1200], ['barcode', 'barcode.svg', 320, 140]]
+  .map((p) => picture(...p)),
+  picture('thumb', 'castellina-cover-1150.jpg', 1150, 1500, { caption: COPY.tCap, note: COPY.note,
+    placement: { position: 'here', width: 0.45 } }),
+  // 1530 px at 150 dpi prints 259 mm: shrinks to the measure (gotcha: bitmap-print-size).
   // A top float opens the page after its ::resource line (gotcha: top-float-next-page).
-  picture('vines', 'castellina-farm-1530.jpg', [1530, 900], { en: 'Rows of vines, cypresses and '
-    + 'a farmhouse on a Tuscan slope.', es: 'Hileras de viñas, cipreses y una casa de campo en '
-    + 'una ladera toscana.' }, { placement: { position: 'top', span: 'page' },
-    caption: t({ en: 'Vines and cypresses by a farmhouse near Castellina in Chianti, in summer.',
-      es: 'Viñas y cipreses junto a una casa de campo de Castellina in Chianti, en verano.' }),
-    note: t({ en: 'Photograph: Rowan Heuvel, CC0, via Wikimedia Commons',
-      es: 'Fotografía: Rowan Heuvel, CC0, vía Wikimedia Commons' }) }),
-];
+  picture('vines', 'castellina-farm-1530.jpg', 1530, 900, { caption: COPY.vCap,
+    note: COPY.note + COPY.via, placement: { position: 'top', span: 'page' } })];
 
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
@@ -274,15 +277,12 @@ function barcodeArt() { // 32 × 14 mm on paper: bars and no digits, so it reads
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // text, display and label faces, loaded before the build
-  Spectral: ['400', '400i', '700'], 'Bodoni Moda': ['400', '400i', '600', '700', '900'],
-  Jost: ['400', '600'] }; // Spectral 700: the contributors' names; Jost 400: the captions
-
+const FONTS = { Spectral: ['400', '400i', '700'], Jost: ['400', '600'],
+  'Bodoni Moda': ['400', '400i', '600', '700', '900'] }; // Spectral 700: bios; Jost 400: captions
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const photos = [...new Set(resources.flatMap((r) => r.bitmap?.fileId ?? []))]; // each JPEG once
-await Promise.all([...photos.map((file) => loadImage(file, asset(file))),
-  loadSvg('barcode.svg', barcodeArt())]);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+await Promise.all([...new Set(resources.flatMap((r) => r.bitmap?.fileId ?? []))]
+  .map((f) => loadImage(f, asset(f))).concat(loadSvg('barcode.svg', barcodeArt())));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Magazine cover and sectioned contents',
   es: 'Portada de revista e índice por secciones' }) });
 
