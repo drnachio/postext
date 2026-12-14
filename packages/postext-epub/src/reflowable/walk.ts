@@ -53,7 +53,7 @@ import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
 import { echoes, letters } from './echoes.js';
 import { cellImageOf, cropOf, diagramLinksOf, figurePlacement, plainCaption, typeCaption } from './figures.js';
-import { applyDirectiveClasses, capFamily, enclosingCalloutStyle, headingDesignMeta, markPreviousInGroup, paragraphStyleOf, type LastParaEntry } from './headingMeta.js';
+import { applyDirectiveClasses, capFamily, enclosingCalloutStyle, headingDesignNodes, isSpreadContinuation, markPreviousInGroup, paragraphStyleOf, type LastParaEntry } from './headingMeta.js';
 
 /** Where an id landed: its content document and element id. */
 export interface Loc {
@@ -817,6 +817,9 @@ class DocWalker {
   }
 
   private heading(block: VDTBlock, root: Container, key: string): void {
+    const pageOpener = block.hidden && !this.consumedOpeners.has(block.pageIndex) ? this.doc.pages[block.pageIndex]?.openerBand : undefined;
+    const design = block.designOverlay ?? pageOpener;
+    if (isSpreadContinuation(design, block, this.book)) { if (design === pageOpener) this.consumedOpeners.add(block.pageIndex); return; }
     const state = this.enter(block, root);
     const file = this.file!;
     const last = this.lastLevel.get(file) ?? 0;
@@ -862,12 +865,9 @@ class DocWalker {
     }
     this.record(block, top);
     const label = plainText(node.inl);
-    const pageOpener = block.hidden && block.attrs && !this.consumedOpeners.has(block.pageIndex) ? this.doc.pages[block.pageIndex]?.openerBand : undefined;
-    const design = block.designOverlay ?? pageOpener;
     if (design && (block.sourceTitle !== undefined || block.lines.length > 0)) {
       if (design === pageOpener) this.consumedOpeners.add(block.pageIndex);
-      const meta = headingDesignMeta(design, block, this.config, label);
-      if (meta) state.nodes.push(meta);
+      state.nodes.push(...headingDesignNodes(design, block, this.config, label, this.book));
     }
     file.title ??= label;
     const style = block.headingStyleId ? this.config.headingStyles.find((s) => s.id === block.headingStyleId) : undefined;

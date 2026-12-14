@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "photo-essay-full-bleed",
-  "sourceHash": "6db1b80fae5906b1e2406eb230e55c5a9d9ac54d9115580a7a00c0a1ada43388",
+  "sourceHash": "4f66aceb293cd58b2c24fbcea984a1e8177cca30895f7ec53ccfe5f6fe3ddb46",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.3",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.371Z",
+  "capturedAt": "2026-12-14T15:24:30.273Z",
   "variants": {
     "en": {
-      "hash8": "0e2b594d",
-      "vdtHash": "75cc0324fee1decf1afdf3870acbc3e1c8be3fec",
+      "hash8": "f3b32b48",
+      "vdtHash": "c4a9b8f3845ea9a7cab59e8d3c367d5c5790b694",
       "timings": {
-        "importMs": 1795,
-        "fontsMs": 728,
-        "buildMs": 94,
-        "totalMs": 5623,
+        "importMs": 761,
+        "fontsMs": 109,
+        "buildMs": 60,
+        "totalMs": 1665,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Syne Mono"
         ],
         "pages": 9,
-        "ownLines": 177
+        "ownLines": 174
       },
       "pages": [
         {
@@ -104,7 +104,7 @@
           "h": 750,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 38408,
+          "bytes": 38490,
           "alt": "Page 6: Eleven seconds. IV · Dusk · 19:41."
         },
         {
@@ -177,13 +177,13 @@
       },
       "sandbox": {
         "file": "photo-essay-full-bleed.postext",
-        "bytes": 1721127,
+        "bytes": 1722072,
         "folio": "fb4fa41a",
         "chapters": [
           {
             "pages": 9,
-            "hash": "d7163534ace80bfe",
-            "lines": "b05a6a82f185852e"
+            "hash": "2e17b3af22a47b97",
+            "lines": "fb4c8f4fbed2e6ab"
           }
         ]
       },
@@ -195,14 +195,13 @@
         ],
         "configKeys": [
           "bodyText",
-          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
           "bodyText.indentAfterHeading",
-          "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
           "bodyText.referenceBold",
@@ -242,11 +241,19 @@
           "headingStyles[].id",
           "headingStyles[].span",
           "headings",
+          "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "locale",
@@ -279,13 +286,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 318,
-        "designElements": 21,
+        "configLeaves": 560,
+        "designElements": 38,
         "directives": [],
         "inline": [
           "{attrs}",
@@ -326,7 +334,8 @@
           "page-background",
           "page-role-filters",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -334,29 +343,14 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 1,
-          "share": 0.0217,
-          "worst": 1.76
+          "count": 0,
+          "share": 0,
+          "worst": 1.51
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "1 of 46 justified lines (2.2 %) stretch past 1.6× (worst 1.76×); loosest: p. 6 1.76× “the sun comes out below the cloud, low in the w…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -371,13 +365,13 @@
       }
     },
     "es": {
-      "hash8": "078e1150",
+      "hash8": "9a964efe",
       "vdtHash": "cc396ea1ae8900c03eaa2b4a2c773541eedfe35c",
       "timings": {
-        "importMs": 1148,
-        "fontsMs": 201,
-        "buildMs": 52,
-        "totalMs": 5108,
+        "importMs": 761,
+        "fontsMs": 72,
+        "buildMs": 56,
+        "totalMs": 1631,
         "builds": 1
       },
       "specimen": {
@@ -399,7 +393,7 @@
           "Syne Mono"
         ],
         "pages": 9,
-        "ownLines": 177
+        "ownLines": 174
       },
       "pages": [
         {
@@ -538,7 +532,7 @@
       },
       "sandbox": {
         "file": "photo-essay-full-bleed.postext",
-        "bytes": 1721188,
+        "bytes": 1722134,
         "folio": "fb4fa41a",
         "chapters": [
           {
@@ -556,14 +550,13 @@
         ],
         "configKeys": [
           "bodyText",
-          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
           "bodyText.indentAfterHeading",
-          "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
           "bodyText.referenceBold",
@@ -603,11 +596,19 @@
           "headingStyles[].id",
           "headingStyles[].span",
           "headings",
+          "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "locale",
@@ -640,13 +641,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 318,
-        "designElements": 21,
+        "configLeaves": 560,
+        "designElements": 38,
         "directives": [],
         "inline": [
           "{attrs}",
@@ -687,7 +689,8 @@
           "page-background",
           "page-role-filters",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -703,16 +706,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

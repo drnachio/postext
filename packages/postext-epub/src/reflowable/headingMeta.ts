@@ -3,7 +3,7 @@
 import type { ResolvedConfig, ResolvedDesignElement, VDTBlock, VDTDesignTextBlock } from 'postext';
 import { dimensionToPx, featureFamilyParts, parseFontString, primaryFontFamily } from 'postext';
 import type { CalloutNode, Format, InlineItem, Node, ParagraphNode } from './model.js';
-import { fontPx } from './inline.js';
+import { fontPx, idOf } from './inline.js';
 
 export interface LastParaEntry {
   node: ParagraphNode;
@@ -14,6 +14,21 @@ export interface LastParaEntry {
 }
 
 const ATTR_REF_RE = /\{attr\.([A-Za-z_][A-Za-z0-9_-]*)\}/g;
+const LEADING_SEP_RE = /^\s*[·•|]\s*/;
+
+function trimLeadingSep(items: InlineItem[]): InlineItem[] {
+  const out = items.map((item) => ({ ...item }));
+  for (let i = 0; i < out.length; i++) {
+    const it = out[i]!;
+    if (it.t !== 'text') break;
+    const stripped = it.text.replace(LEADING_SEP_RE, '');
+    if (stripped.length > 0) {
+      it.text = stripped;
+      return out.slice(i);
+    }
+  }
+  return [];
+}
 
 function designBlockItems(b: VDTDesignTextBlock, italic: boolean): InlineItem[] {
   const out: InlineItem[] = [];
@@ -82,18 +97,78 @@ export function headingDesignMeta(
       const text = b.lines.map((l) => l.text).join(' ').trim();
       if (!text || seen.has(text)) continue;
       seen.add(text);
-      if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
-      inl.push(...designBlockItems(b, italic));
+      let items = designBlockItems(b, italic);
+      if (inl.length > 0) {
+        items = trimLeadingSep(items);
+        if (items.length === 0) continue;
+        inl.push({ t: 'text', text: ' · ', fmt: {} });
+      }
+      inl.push(...items);
     } else {
       const raw = (attrs?.[b.attr!] ?? b.lines.map((l) => l.text).join(' ')).trim();
       const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
       if (!text || seen.has(text)) continue;
       seen.add(text);
+      const cleaned = inl.length > 0 ? text.replace(LEADING_SEP_RE, '') : text;
+      if (!cleaned) continue;
       if (inl.length > 0) inl.push({ t: 'text', text: ' · ', fmt: {} });
-      inl.push({ t: 'text', text, fmt: italic ? { italic: true } : {} });
+      inl.push({ t: 'text', text: cleaned, fmt: italic ? { italic: true } : {} });
     }
   }
   return inl.length > 0 ? { k: 'p', inl, cls: ['pt-heading-meta'], ...(block.direction ? { dir: block.direction } : {}) } : undefined;
+}
+
+/** True when a hidden heading is the continuation half of a print spread whose
+ *  title and full picture were just emitted by the preceding heading (#2117). */
+export function isSpreadContinuation(
+  design: VDTBlock['designOverlay'] | undefined,
+  block: VDTBlock,
+  book: { images: Set<string>; headings: readonly { label: string }[] },
+): boolean {
+  if (!block.hidden || !design) return false;
+  const prev = book.headings[book.headings.length - 1]?.label;
+  const title = (block.sourceTitle ?? block.lines.map((l) => l.text).join(' ')).trim();
+  if (!prev || !title || prev !== title) return false;
+  let repeatedImage = false;
+  for (const b of design.blocks) {
+    if (b.kind === 'text' && !b.artifact) return false;
+    if (b.kind === 'image' && b.fileId && b.altText) {
+      if (!book.images.has(b.fileId)) return false;
+      repeatedImage = true;
+    }
+  }
+  return repeatedImage;
+}
+
+/** Content nodes from a heading's `designOverlay` or page-spanning `openerBand`:
+ *  its metadata paragraph plus any non-decorative content pictures (`altText`),
+ *  deduplicated by `fileId` so spread halves emit the plate once (#2117). */
+export function headingDesignNodes(
+  design: NonNullable<VDTBlock['designOverlay']>,
+  block: VDTBlock,
+  config: ResolvedConfig,
+  label: string,
+  book: { images: Set<string>; altText: boolean },
+): Node[] {
+  const out: Node[] = [];
+  const meta = headingDesignMeta(design, block, config, label);
+  if (meta) out.push(meta);
+  for (const b of design.blocks) {
+    if (b.kind !== 'image' || !b.fileId || !b.altText || book.images.has(b.fileId)) continue;
+    book.images.add(b.fileId);
+    book.altText = true;
+    out.push({
+      k: 'figure',
+      id: idOf('hd-', `${block.pageIndex}-${b.fileId}`),
+      pre: [],
+      fileId: b.fileId,
+      alt: b.altText,
+      caption: [],
+      captionAbove: false,
+      note: [],
+    });
+  }
+  return out;
 }
 
 /** Innermost enclosing callout style id for a styled paragraph inside a callout,

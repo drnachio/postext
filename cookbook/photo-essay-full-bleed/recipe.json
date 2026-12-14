@@ -34,6 +34,7 @@
       "hyphenation-languages",
       "color-palette",
       "resources",
+      "screen-overrides",
       "canvas-rendering"
     ]
   },
@@ -44,8 +45,7 @@
     "Q73"
   ],
   "gotchas": [
-    "parity-page1-recto",
-    "svg-no-marker-filters"
+    "parity-page1-recto"
   ],
   "related": [
     "five-chapter-openers",
@@ -60,7 +60,7 @@
     }
   ],
   "engine": {
-    "postext": "1.42.1"
+    "postext": "1.136.3"
   },
   "kit": [
     "core",
@@ -119,8 +119,8 @@
     "text": [
       {
         "what": {
-          "en": "The three texts, the captions and the colophon, in Spanish and English, and the six plates, drawn in code",
-          "es": "Los tres textos, los pies y el colofón, en español y en inglés, y las seis láminas, dibujadas en código"
+          "en": "The three texts, the captions and the colophon, in Spanish and English",
+          "es": "Los tres textos, los pies y el colofón, en español y en inglés"
         },
         "who": "Postext Cookbook",
         "license": "CC-BY-4.0"
@@ -202,5 +202,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-09-26",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

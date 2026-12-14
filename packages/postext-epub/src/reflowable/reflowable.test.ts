@@ -1499,4 +1499,64 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(ch1).toMatch(/<figure id="res-cherries"><img src="\.\.\/images\/[^"]+" alt="Two cherries" style="width:16%"\/><\/figure>/);
     expect(ch1).toMatch(/<figure id="res-wide"><img src="\.\.\/images\/[^"]+" alt="Full-width ornament"\/><\/figure>/);
   });
+
+  it('emits non-decorative heading design images once and avoids doubling leading separators (#2117)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#234"/></svg>';
+    const resources: Resource[] = [
+      { id: 'dawn', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0, svg: { fileId: 'dawn.svg', width: 400, height: 300 }, altText: 'Ridges at dawn' },
+      { id: 'storm', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0, svg: { fileId: 'storm.svg', width: 800, height: 300 }, altText: 'Storm across the range' },
+      { id: 'deco', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0, svg: { fileId: 'deco.svg', width: 40, height: 40 } },
+    ];
+    const plate = (id: string, resourceId: string, withCaption: boolean) => ({
+      id,
+      span: 'page' as const,
+      advancedDesign: {
+        enabled: true,
+        slot: {
+          elements: [
+            { kind: 'image' as const, id: 'pic', resourceId, placement: { anchor: { to: 'page' as const, edge: 'top-left' as const }, size: { width: mm(200), height: mm(150) } } },
+            { kind: 'image' as const, id: 'mark', resourceId: 'deco', decorative: true, placement: { anchor: { to: 'page' as const, edge: 'top-right' as const }, size: { width: mm(10), height: mm(10) } } },
+            ...(withCaption
+              ? [
+                { kind: 'text' as const, id: 'num', content: '{attr.n}', fontSize: pt(13), placement: { anchor: { to: 'page' as const, edge: 'bottom-left' as const } } },
+                { kind: 'text' as const, id: 'hour', content: '· {attr.hora}', fontSize: pt(8), placement: { anchor: { to: '#num' as const, edge: 'right-of' as const } } },
+              ]
+              : []),
+          ],
+        },
+      },
+    });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+      headingStyles: [
+        plate('plate', '{attr.art}', true),
+        plate('spread-right', '{attr.art}', false),
+      ],
+    };
+    const md = [
+      '# Dawn {style="plate" art="dawn" n="I" hora="08:12"}',
+      '',
+      '# Storm {style="plate" art="storm" n="III" hora="16:40"}',
+      '',
+      '# Storm {style="spread-right" art="storm"}',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, resources)], {
+      resourceBytes: (fileId) => (['dawn.svg', 'storm.svg', 'deco.svg'].includes(fileId)
+        ? { bytes: new TextEncoder().encode(svg), mediaType: 'image/svg+xml' }
+        : undefined),
+    });
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta">I · 08:12</p>');
+    expect(ch1).not.toContain('· ·');
+    expect(ch1).toMatch(/<figure id="hd-[^"]+"><img src="\.\.\/images\/[^"]*dawn[^"]*" alt="Ridges at dawn"\/><\/figure>/);
+    const stormMatches = ch1.match(/alt="Storm across the range"/g) ?? [];
+    expect(stormMatches).toHaveLength(1);
+    const stormHeadings = ch1.match(/>Storm<\/h1>/g) ?? [];
+    expect(stormHeadings).toHaveLength(1);
+    expect(ch1).not.toContain('deco');
+  });
 });
