@@ -163,12 +163,11 @@ export interface VDTBlock {
   footnoteNote?: string;
   /** A bibliography entry (#269): the key of the work it lists. */
   bibEntry?: string; /** A glossary entry (#1961): its id, the anchor `gls-<id>`. */ glossEntry?: string;
-  /** The paragraph style (`paragraphStyles[].id`) the block's text is set
-   *  in: a paragraph of a `:::paragraphs{style=…}` container (the innermost
-   *  one), a poem whose `:::verse` fence names a style. Every fragment of a
-   *  split paragraph carries it. Metadata for other renditions (a
-   *  reflowable EPUB); the layout does not read it. */
+  /** The paragraph style (`paragraphStyles[].id`) for reflowable EPUB; layout ignores it. */
   paragraphStyleId?: string;
+  /** Explicit `:::space` lines and `:::pagebreak` before this block (#2109). */
+  spaceBefore?: number;
+  pageBreakBefore?: true;
   /** A block of a back-of-book index (`:::index`): the level of the entry
    *  it sets (0 a main entry). The page-less entries heading that entry
    *  are set in the same block, above it; each entry's first line carries

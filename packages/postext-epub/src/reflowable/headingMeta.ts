@@ -84,3 +84,21 @@ export function paragraphStyleOf(block: VDTBlock, config: ResolvedConfig, bodyPx
   });
   return matches.length === 1 ? matches[0]!.id : undefined;
 }
+
+/** Apply `pt-space-<tier>` (from `:::space`) and `pt-break-before` (from `:::pagebreak`)
+ *  classes to a block's class list, recording used tiers on the book (#2109). */
+export function applyDirectiveClasses(
+  block: VDTBlock,
+  cls: string[],
+  book: { spaceTiers?: Set<number>; pageBreaks?: boolean },
+): void {
+  if (block.pageBreakBefore) {
+    cls.push('pt-break-before');
+    book.pageBreaks = true;
+  }
+  if (block.spaceBefore && block.spaceBefore > 0) {
+    const tier = Math.max(1, Math.min(3, Math.round(block.spaceBefore)));
+    cls.push(`pt-space-${tier}`);
+    (book.spaceTiers ??= new Set()).add(tier);
+  }
+}

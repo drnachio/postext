@@ -33,7 +33,7 @@
     "first-page-from-markdown"
   ],
   "workarounds": [],
-  "engine": { "postext": "1.25.0" },
+  "engine": { "postext": "1.136.3" },
   "kit": ["core", "fonts", "viewer"],
   "sample": {
     "locales": ["en", "es"]
@@ -94,5 +94,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-26",
-  "updated": "2026-10-11"
+  "updated": "2026-12-14"
 }

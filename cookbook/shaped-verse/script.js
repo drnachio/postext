@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 062 · Shaped verse: Herbert's Easter Wings, centred line by line ═
 // https://postext.dev/en/cookbook/shaped-verse
 // Code: MIT · Text: G. Herbert, The Temple, 1633 (PD; EEBO-TCP, CC0) · Spanish version: CC BY 4.0
-// Fonts: IM Fell English, Great Primer and English SC (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: IM Fell English, Great Primer and English SC (SIL OFL 1.1) · Needs postext ≥ 1.136.3
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -71,11 +71,19 @@ const titles = {
 };
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow without forced page breaks on headings.
+const screen = {
+  headings: { levels: [
+    { level: 1, breakBefore: { enabled: false } },
+    { level: 2, breakBefore: { enabled: false }, marginTop: pt(LEAD * 2) },
+  ] },
+};
+
 // #region pages: four pages, spaced and broken from the Markdown
 // A blank line adds no space, so every gap on these pages is a :::space{lines=N}, which adds
 // N lines of the 17 pt grid (one without the attribute). ## opens a page for each poem, and
 // :::pagebreak opens the last page.
-const config = () => ({
+const config = {
   colorPalette,
   locale: t({ en: 'en-us', es: 'es' }), // the language of each edition, and of its bundle
   page: { // mirror: left is the inner margin; 150 dpi is for the screen
@@ -89,7 +97,8 @@ const config = () => ({
   headings: titles,
   header: { elements: [] }, // a folded keepsake of four pages: no running heads,
   footer: { elements: [] }, // and no folios
-});
+  htmlViewer: { overrides: screen },
+};
 // #endregion
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -105,7 +114,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Easter Wings and The Altar', es: 'Alas de Pascua y El altar' }) });
 
 // @kit

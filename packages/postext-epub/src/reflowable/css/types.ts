@@ -36,6 +36,9 @@ export interface StylesheetOptions {
   /** Paragraph styles used inside callouts (`calloutStyleId\0paraStyleId`) so
    *  callout-scoped CSS rules preserve their size, leading, margins and indents (#2101). */
   calloutParaStyles?: readonly string[];
+  /** Explicit `:::space` tiers (1..3 body line heights) and `:::pagebreak` markers (#2109). */
+  spaceTiers?: readonly number[];
+  pageBreaks?: boolean;
   /** The book sets composed pages (#862): the frame rules, and the
    *  callout styles their frames are set in (their boxes are styled on a
    *  frame's block too). */

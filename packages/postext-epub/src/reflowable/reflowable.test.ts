@@ -1379,3 +1379,49 @@ describe('callout titleStyle indent and lineHeight in reflowable EPUB (#2107)', 
     expect(css).toMatch(/aside\.pt-callout-dialogue > \.pt-callout-title \{[^}]*line-height: 1;[^}]*padding-inline-start: 7\.2em;/);
   });
 });
+
+describe(':::space and :::pagebreak in reflowable EPUB (#2109)', () => {
+  it('preserves explicit vertical space tiers and page breaks on headings and paragraphs', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(12), lineHeight: pt(18), textAlign: 'center', firstLineIndent: pt(0) },
+      headings: {
+        levels: [
+          { level: 1, fontSize: pt(24), lineHeight: pt(36) },
+          { level: 2, fontSize: pt(18), lineHeight: pt(27) },
+          { level: 3, fontSize: pt(12), lineHeight: pt(18), marginTop: pt(0), marginBottom: pt(0) },
+        ],
+      },
+    };
+    const md = [
+      '# The Temple',
+      '',
+      'First stanza.',
+      '',
+      ':::space',
+      '',
+      'Second stanza.',
+      '',
+      ':::space{lines=6}',
+      '',
+      '### Note',
+      '',
+      ':::pagebreak',
+      '',
+      '### Colophon',
+      '',
+      'Cambridge, 1633.',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const body = files.get('text/chapter-001.xhtml')!;
+    expect(body).toContain('<p class="pt-space-1">Second stanza.</p>');
+    expect(body).toMatch(/<h2[^>]*class="[^"]*pt-space-3"[^>]*>Note<\/h2>/);
+    expect(body).toMatch(/<h3[^>]*class="[^"]*pt-break-before"[^>]*>(?:<span epub:type="pagebreak"[^>]*><\/span>)?Colophon<\/h3>/);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('.pt-chapter .pt-space-1 {\n  margin-block-start: 1.5rem;\n}');
+    expect(css).toContain('.pt-chapter .pt-space-3 {\n  margin-block-start: 4.5rem;\n}');
+    expect(css).toContain('.pt-chapter .pt-break-before {\n  page-break-before: always;\n  break-before: page;\n  margin-block-start: 3rem;\n}');
+  });
+});

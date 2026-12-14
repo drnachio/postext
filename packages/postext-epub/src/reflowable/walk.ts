@@ -53,7 +53,7 @@ import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
 import { echoes, letters } from './echoes.js';
 import { cellImageOf, cropOf, diagramLinksOf, figurePlacement, plainCaption, typeCaption } from './figures.js';
-import { capFamily, enclosingCalloutStyle, headingDesignMeta, markPreviousInGroup, paragraphStyleOf, type LastParaEntry } from './headingMeta.js';
+import { applyDirectiveClasses, capFamily, enclosingCalloutStyle, headingDesignMeta, markPreviousInGroup, paragraphStyleOf, type LastParaEntry } from './headingMeta.js';
 
 /** Where an id landed: its content document and element id. */
 export interface Loc {
@@ -93,20 +93,16 @@ export interface BookModel {
   clampedHeadings?: Set<number>;
   /** Paragraph styles used inside callouts (`calloutStyleId\0paraStyleId`, #2101). */
   calloutParaStyles?: Set<string>;
+  /** Explicit `:::space` tiers (1..3) and `:::pagebreak` markers (#2109). */
+  spaceTiers?: Set<number>; pageBreaks?: boolean;
   /** Whether a figure or a box text wraps round was read (#627). */
   wraps?: boolean;
   /** Whether a picture with its labels drawn over it was read (#955). */
   labelLayers?: boolean;
-  /** Whether a composed page was read (#862), and the callout styles its
-   *  frames are set in: the stylesheet styles a frame's block with them. */
-  composed?: boolean;
-  frameStyles?: Set<string>;
-  /** The drop caps the paragraphs open with (#623), as `lines-sink`
-   *  pairs: one rule each. */
-  dropCaps?: Set<string>;
-  /** The classes of emphasis marks other than the filled dot on the
-   *  default side the text uses (`inline.ts` `dotsClasses`, #428). */
-  dots: Set<string>;
+  /** Composed page flag (#862) and callout styles used on its frames. */
+  composed?: boolean; frameStyles?: Set<string>;
+  /** Drop caps (`lines-sink` pairs, #623) and non-default emphasis dots (#428). */
+  dropCaps?: Set<string>; dots: Set<string>;
   /** First entry of a back-of-book index, of a bibliography, and the
    *  contents a `:::toc` prints. */
   index?: Loc;
@@ -844,6 +840,7 @@ class DocWalker {
     // A structural heading (its level hidden) prints nothing but is part
     // of the outline: kept for navigation, out of sight.
     if (block.hidden && block.lines.every((l) => l.bbox.height <= 0)) cls.push('pt-hidden');
+    applyDirectiveClasses(block, cls, this.book);
     const node: HeadingNode = { k: 'h', level, id, inl: [], ...(cls.length ? { cls } : {}), ...(block.direction ? { dir: block.direction } : {}) };
     state.nodes.push(node);
     const top = this.topOf(state, node);
@@ -921,6 +918,7 @@ class DocWalker {
     }
     // A paragraph a drop cap opens sets no first-line indent.
     if (block.dropCap) cls.push('pt-has-dropcap');
+    applyDirectiveClasses(block, cls, this.book);
     if (cls.length) node.cls = cls;
     state.nodes.push(node);
     this.lastPara.set(state, { node, style: paraStyle, contentIndex: block.contentIndex, pageIndex: block.pageIndex, bottom: block.bbox.y + block.bbox.height });
