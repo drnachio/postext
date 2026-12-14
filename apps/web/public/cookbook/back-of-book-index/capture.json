@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "back-of-book-index",
-  "sourceHash": "a4b448fa9517940f5a6eb608e200c3034641d7c51279792efa938bc6d670c0c9",
+  "sourceHash": "b172047756c0e051746d997900493de17434f548d77e96620dd94701b3e75212",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:38.335Z",
+  "capturedAt": "2026-12-14T16:53:41.312Z",
   "variants": {
     "en": {
-      "hash8": "39bec219",
-      "vdtHash": "c40dbdb7549fe4ac55a13f9c501be7b4e6f14ea0",
+      "hash8": "c5c2aa4d",
+      "vdtHash": "1c19ba23ec3a1b3272d742e336b4d62b724ac49f",
       "timings": {
-        "importMs": 1306,
-        "fontsMs": 403,
-        "buildMs": 47,
-        "totalMs": 2743,
+        "importMs": 1458,
+        "fontsMs": 197,
+        "buildMs": 62,
+        "totalMs": 2641,
         "builds": 2
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Literata"
         ],
         "pages": 10,
-        "ownLines": 213
+        "ownLines": 247
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1319,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 127734,
+          "bytes": 127956,
           "alt": "Opening page 297: 14 The heart as a pump."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1319,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 117678,
+          "bytes": 117672,
           "alt": "Page 298: 14.2 The pressure–volume loop. Figure 14.1. Pressure–volume loop of the left ventricle at rest: volume from 0 to 150 mL across, pressure from 0 to 140 mmHg up. The dots, anticlockwise from bottom right: mitral valve closes (120 mL), aortic valve opens (80 mmHg), aort…"
         },
         {
@@ -72,7 +72,7 @@
           "h": 1319,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 153492,
+          "bytes": 153878,
           "alt": "Page 299: 14.4 The sinoatrial node and the conduction system."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1319,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 136390,
+          "bytes": 136200,
           "alt": "Page 300: 14.6 Listening to the heart."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1319,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 96190,
+          "bytes": 99846,
           "alt": "Opening page 301: 15 Vessels and blood pressure. Table 15.1. Blood volume and mean pressure along the circulation of a resting adult."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1319,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 152248,
+          "bytes": 146674,
           "alt": "Page 302: 15.2 Flow, pressure and resistance."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1319,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 165072,
+          "bytes": 165054,
           "alt": "Page 303: 15.4 Capillary exchange."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1319,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 92226,
+          "bytes": 92298,
           "alt": "Page 304: 15.6 Venous return."
         },
         {
@@ -138,7 +138,7 @@
           "h": 1319,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 76874,
+          "bytes": 76820,
           "alt": "Opening page 305: Index."
         },
         {
@@ -193,28 +193,28 @@
       },
       "pdf": {
         "file": "back-of-book-index.pdf",
-        "bytes": 170996,
+        "bytes": 170438,
         "pages": 10
       },
       "sandbox": {
         "file": "back-of-book-index.postext",
-        "bytes": 41299,
+        "bytes": 43066,
         "folio": "8dec2b23",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ae364e60d25633fc",
-            "lines": "27b0c560cfe41374"
+            "hash": "370f8c6d102ddd6b",
+            "lines": "846b63bced7cd484"
           },
           {
             "pages": 4,
-            "hash": "3ae706a1456e431b",
-            "lines": "705c066c40e3f57a"
+            "hash": "42a7381b43bdaddf",
+            "lines": "24fb6e6f42360a95"
           },
           {
             "pages": 2,
-            "hash": "a2a1269bab109f77",
-            "lines": "2e4b84d9b2be86ed"
+            "hash": "c8accd3855d673e2",
+            "lines": "0eda5086efe45042"
           }
         ]
       },
@@ -223,6 +223,7 @@
           "buildBundle",
           "decompressWoff2",
           "defaultResourceTypes",
+          "mergeCells",
           "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
@@ -341,6 +342,14 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "index",
           "index.fontFamily",
           "index.fontSize",
@@ -349,8 +358,6 @@
           "index.groups.fontFamily",
           "index.groups.fontSize",
           "index.groups.fontWeight",
-          "index.groups.letterSpacing",
-          "index.groups.textTransform",
           "index.indent",
           "index.lineHeight",
           "index.main",
@@ -383,7 +390,6 @@
           "paragraphStyles",
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].id",
-          "paragraphStyles[].italic",
           "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
@@ -419,6 +425,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
@@ -427,8 +434,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 430,
-        "designElements": 17,
+        "configLeaves": 588,
+        "designElements": 24,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -506,10 +513,12 @@
           "resource-types",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "side-column-floats",
           "super-subscripts",
+          "table-model",
           "unnumbered-headings"
         ],
         "suggestedLevel": 3
@@ -518,8 +527,8 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 2,
-          "share": 0.0092,
+          "count": 1,
+          "share": 0.0046,
           "worst": 2.03
         },
         "raggedLines": {
@@ -527,24 +536,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.31 MB (warning at 1.0 MB for 10 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 10.3 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -560,13 +554,13 @@
       }
     },
     "es": {
-      "hash8": "ee0401f8",
-      "vdtHash": "aa58fc916be924e107d285a86fac90be780ce5f2",
+      "hash8": "e1a54d32",
+      "vdtHash": "f715c65ab1eaafb0947269e9a8360c5d79e4de88",
       "timings": {
-        "importMs": 1321,
-        "fontsMs": 421,
-        "buildMs": 66,
-        "totalMs": 2716,
+        "importMs": 1457,
+        "fontsMs": 186,
+        "buildMs": 62,
+        "totalMs": 2645,
         "builds": 2
       },
       "specimen": {
@@ -588,7 +582,7 @@
           "Literata"
         ],
         "pages": 10,
-        "ownLines": 213
+        "ownLines": 247
       },
       "pages": [
         {
@@ -599,7 +593,7 @@
           "h": 1319,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 125834,
+          "bytes": 125942,
           "alt": "Página de apertura 297: 14 El corazón como bomba."
         },
         {
@@ -643,7 +637,7 @@
           "h": 1319,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 96844,
+          "bytes": 96612,
           "alt": "Página de apertura 301: 15 Los vasos y la presión arterial. Tabla 15.1. Volumen de sangre y presión media a lo largo de la circulación de un adulto en reposo."
         },
         {
@@ -654,7 +648,7 @@
           "h": 1319,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 145304,
+          "bytes": 145340,
           "alt": "Página 302: 15.2 Flujo, presión y resistencia."
         },
         {
@@ -676,7 +670,7 @@
           "h": 1319,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 68834,
+          "bytes": 88754,
           "alt": "Página 304: 15.6 El retorno venoso."
         },
         {
@@ -687,7 +681,7 @@
           "h": 1319,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 84928,
+          "bytes": 85024,
           "alt": "Página de apertura 305: Índice analítico."
         },
         {
@@ -742,28 +736,28 @@
       },
       "pdf": {
         "file": "back-of-book-index.pdf",
-        "bytes": 173732,
+        "bytes": 174834,
         "pages": 10
       },
       "sandbox": {
         "file": "back-of-book-index.postext",
-        "bytes": 41789,
+        "bytes": 43157,
         "folio": "8dec2b23",
         "chapters": [
           {
             "pages": 4,
-            "hash": "a4254f385a3f227c",
-            "lines": "37715701989da2c5"
+            "hash": "d669e8676f501883",
+            "lines": "dd374589e5872675"
           },
           {
             "pages": 4,
-            "hash": "4b3973035a770337",
-            "lines": "9dbdd270915afdc4"
+            "hash": "24c18f60f3aef4f8",
+            "lines": "6b685c6ddd04715d"
           },
           {
             "pages": 2,
-            "hash": "7eee683df21ee0df",
-            "lines": "658634d012fb931c"
+            "hash": "6b475ab2ba93a638",
+            "lines": "7e3e0ab6d3fbb920"
           }
         ]
       },
@@ -772,6 +766,7 @@
           "buildBundle",
           "decompressWoff2",
           "defaultResourceTypes",
+          "mergeCells",
           "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
@@ -890,6 +885,14 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "index",
           "index.fontFamily",
           "index.fontSize",
@@ -898,8 +901,6 @@
           "index.groups.fontFamily",
           "index.groups.fontSize",
           "index.groups.fontWeight",
-          "index.groups.letterSpacing",
-          "index.groups.textTransform",
           "index.indent",
           "index.lineHeight",
           "index.main",
@@ -932,7 +933,6 @@
           "paragraphStyles",
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].id",
-          "paragraphStyles[].italic",
           "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
@@ -968,6 +968,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
@@ -976,8 +977,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 430,
-        "designElements": 17,
+        "configLeaves": 588,
+        "designElements": 24,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -1055,10 +1056,12 @@
           "resource-types",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "side-column-floats",
           "super-subscripts",
+          "table-model",
           "unnumbered-headings"
         ],
         "suggestedLevel": 3
@@ -1068,7 +1071,7 @@
         "iterationCount": 2,
         "looseLines": {
           "count": 1,
-          "share": 0.0046,
+          "share": 0.0045,
           "worst": 2
         },
         "raggedLines": {
@@ -1076,24 +1079,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.30 MB (warning at 1.0 MB for 10 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 10.3 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -52,22 +52,46 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('dl.pt-gls dt, dl.pt-gls dd', ['display: inline', 'margin: 0']));
   out.push(rule('dfn', ['font-style: inherit']));
   out.push(rule('abbr[title]', ['text-decoration: none']));
-  out.push(rule('p.pt-index-group', ['font-weight: bold', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin-block-start: 1em', 'page-break-after: avoid', 'break-after: avoid']));
-  // Index entries hang their turnover lines, and a sub-entry sits one
-  // indent in per level, both in the index's own em.
+  // Index group heads and entries (#2121): honour config.index and
+  // config.index.groups typography, hang turnover lines, and indent each
+  // sub-entry level in the index's own em.
   const ix = config.index;
   const ixPx = px(ix.fontSize);
+  const g = ix.groups;
+  const gPx = px(g.fontSize);
+  const gMarginTop = round(px(g.marginTop, gPx) / gPx);
+  out.push(rule('p.pt-index-group', [
+    g.fontFamily !== body.fontFamily && fam(g.fontFamily),
+    gPx !== bodyPx && `font-size: ${round(gPx / bodyPx)}em`,
+    `font-weight: ${g.fontWeight}`,
+    g.italic && 'font-style: italic',
+    g.color.hex !== body.color.hex && color(g.color),
+    'text-indent: 0',
+    bodyHang && 'padding-inline-start: 0',
+    `margin-block-start: ${gMarginTop > 0 ? `${gMarginTop}em` : '0'}`,
+    'page-break-after: avoid',
+    'break-after: avoid',
+  ]));
   const turnover = round(px(ix.turnoverIndent, ixPx) / ixPx);
   const step = round(px(ix.indent, ixPx) / ixPx);
+  const entryGap = round(px(ix.entrySpacing, ixPx) / ixPx);
   out.push(rule('p.pt-index-entry', [
+    ix.fontFamily !== body.fontFamily && fam(ix.fontFamily),
     ixPx !== bodyPx && `font-size: ${round(ixPx / bodyPx)}em`,
+    lh(ix.lineHeight, ixPx),
+    ix.fontWeight !== body.fontWeight && `font-weight: ${ix.fontWeight}`,
+    ix.color.hex !== body.color.hex && color(ix.color),
     `padding-inline-start: ${turnover}em`,
     `text-indent: -${turnover}em`,
+    entryGap > 0 && `margin-block-start: ${entryGap}em`,
     'text-align: start',
     'hyphens: manual',
   ]));
   for (const level of [1, 2, 3]) {
-    out.push(rule(`p.pt-index-l${level}`, [`margin-inline-start: ${round(step * level)}em`]));
+    out.push(rule(`p.pt-index-l${level}`, [
+      `margin-inline-start: ${round(step * level)}em`,
+      entryGap > 0 && 'margin-block-start: 0',
+    ]));
   }
 
   // --- maths, chips, swatches, Chinese marks ------------------------------

@@ -20,20 +20,21 @@
       "side-column-floats", "side-boxes", "side-captions", "unnumbered-headings", "floated-callouts",
       "callout-styles",
       "figure-numbering",
+      "screen-overrides",
       "pdf-export"
     ]
   },
   "answers": ["Q85"],
   "gotchas": ["merged-cells-hiddenby"],
-  "engine": { "postext": "1.28.0", "postextPdf": "1.28.0" },
+  "engine": { "postext": "1.136.3", "postextPdf": "1.136.3" },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
     "hero": [8, 9],
     "card": "crop",
-    "focus": { "page": 9, "x": 0, "y": 0, "w": 1, "h": 0.5625 },
+    "focus": { "page": 9, "x": 0, "y": 0, "w": 1, "h": 0.614 },
     "pages": "all",
-    "expect": { "pages": [10, 10] }
+    "expect": { "pages": [10, 10], "imageMb": 1.35 }
   },
   "downloads": { "pdf": true },
   "folio": {
@@ -53,5 +54,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-28",
-  "updated": "2026-10-11"
+  "updated": "2026-12-14"
 }

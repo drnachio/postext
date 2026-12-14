@@ -408,6 +408,33 @@ describe('buildReflowablePublication', () => {
     expect(css).toContain('p.pt-index-l1 {\n  margin-inline-start: 1em;');
   });
 
+  it('carries config.index and config.index.groups typography into the stylesheet (#2121)', async () => {
+    const config = {
+      ...baseConfig,
+      index: {
+        fontFamily: 'Georgia',
+        fontSize: pt(9),
+        lineHeight: pt(11.7),
+        color: { hex: '#2a2a2a', model: 'hex' as const },
+        entrySpacing: pt(2.25),
+        groups: {
+          fontFamily: 'Helvetica',
+          fontSize: pt(10),
+          fontWeight: 700,
+          italic: true,
+          color: { hex: '#9e1b32', model: 'hex' as const },
+          marginTop: pt(12),
+        },
+      },
+    };
+    const md = 'The :index[heart] pumps.\n\n# Index\n\n:::index';
+    const { pub } = await render([layOut(md, config)]);
+    const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
+    expect(css).toMatch(/p\.pt-index-group \{[^}]*font-family: "Helvetica",[^}]*font-weight: 700;[^}]*font-style: italic;[^}]*color: #9e1b32;[^}]*margin-block-start: 1\.2em;/);
+    expect(css).toMatch(/p\.pt-index-entry \{[^}]*line-height: 1\.3;[^}]*color: #2a2a2a;[^}]*margin-block-start: 0\.25em;/);
+    expect(css).toContain('p.pt-index-l1 {\n  margin-inline-start: 1em;\n  margin-block-start: 0;');
+  });
+
   it('carries a heading\'s 行取り and 字下げ and a style\'s end indent into the stylesheet (#424)', async () => {
     const config = {
       ...baseConfig,
