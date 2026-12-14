@@ -534,8 +534,10 @@ export type WarningPayload =
   | { kind: 'diagram'; resourceId: string; problem: 'syntaxError' | 'typeUnsupported' | 'styleIgnored' | 'unknownClass' | 'unknownTheme' | 'chartDataMissing' | 'scaled' | 'hairline' | 'textTooSmall' | 'staleHint'; name?: string; line?: number; text?: string; scale?: number; sizePt?: number; format?: 'dot' | 'd2' | 'plantuml' }
   /** A formula a screen reader or reading system will not get whole, or
    *  spoken alt text in a language the speech engine lacks (#1959): the
-   *  macro name, the MathML elements or the locale, and the formula's TeX. */
-  | { kind: 'math'; problem: 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable' | 'speechFallback'; name?: string; text?: string }
+   *  macro name, the MathML elements or the locale, and the formula's TeX.
+   *  MathML written in the text (#2105): markup that cannot be read, Content
+   *  MathML with nothing to draw, an element read as its content alone. */
+  | { kind: 'math'; problem: 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable' | 'speechFallback' | 'mathmlInvalid' | 'mathmlContentOnly' | 'mathmlElement'; name?: string; text?: string }
   /** Conditional content and variables (#1960): the axis, value, variant
    *  or variable at fault, and the condition as written. */
   | { kind: 'condition'; problem: 'unknownAxis' | 'unknownValue' | 'unknownVariant' | 'variableUndefined' | 'variableNoValue' | 'strayOtherwise' | 'neverShown' | 'refToExcluded'; axis?: string; value?: string; name?: string; text?: string }

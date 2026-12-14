@@ -5,12 +5,13 @@
 // links and autolinks turned into tables, pictures, section breaks and
 // links), or Postext's own alone, as books made before 1.119 read it.
 // What a thematic break prints is a body text setting (Body text ›
-// Section break).
+// Section break). MathML written in the text (#2105): a `<math>` element
+// is the formula it draws, or its markup printed as text.
 
 import { memo } from 'react';
 import type { PostextConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
-import { CollapsibleSection, SelectInput } from '../../../controls/index.js';
+import { CollapsibleSection, SelectInput, ToggleSwitch } from '../../../controls/index.js';
 
 type MarkdownConfig = NonNullable<PostextConfig['markdown']>;
 type MarkdownCompat = NonNullable<MarkdownConfig['compat']>;
@@ -20,6 +21,7 @@ export const MarkdownSection = memo(function MarkdownSection() {
   const labels = useSandboxLabels();
   const raw = useSandboxSelector((s) => s.config.markdown);
   const compat: MarkdownCompat = raw?.compat === 'none' ? 'none' : 'gfm';
+  const mathml = raw?.mathml !== false;
 
   const write = (next: MarkdownConfig | undefined) => {
     const empty = !next || Object.keys(next).length === 0;
@@ -29,6 +31,12 @@ export const MarkdownSection = memo(function MarkdownSection() {
     if (!raw) return;
     const next = { ...raw };
     delete next.compat;
+    write(next);
+  };
+  const resetMathml = () => {
+    if (!raw) return;
+    const next = { ...raw };
+    delete next.mathml;
     write(next);
   };
 
@@ -53,6 +61,14 @@ export const MarkdownSection = memo(function MarkdownSection() {
         variant="segmented"
         isDefault={compat === 'gfm'}
         onReset={resetCompat}
+      />
+      <ToggleSwitch
+        label={labels.markdownMathml}
+        checked={mathml}
+        onChange={(v) => (v ? resetMathml() : write({ ...raw, mathml: false }))}
+        tooltip={labels.markdownMathmlTooltip}
+        isDefault={mathml}
+        onReset={resetMathml}
       />
     </CollapsibleSection>
   );

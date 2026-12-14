@@ -41,8 +41,10 @@ export function attachEquationAnchors<T extends { blocks: ContentBlock[] }>(resu
     if (b.type !== 'mathDisplay' || !b.tex || !b.tex.includes('\\label')) continue;
     const marks: AnchorMark[] = [];
     const source = markdown.slice(b.sourceStart, b.sourceEnd);
+    const written = new Set<string>();
     for (const m of texLabelMatches(source)) {
       if (!m.label) continue;
+      written.add(m.label);
       marks.push({
         anchorId: m.label,
         sourceStart: b.sourceStart + m.start,
@@ -50,6 +52,13 @@ export function attachEquationAnchors<T extends { blocks: ContentBlock[] }>(resu
         anchor: b.sourceStart,
         attach: 'after',
       });
+    }
+    // A label the source does not write as TeX: the id of a MathML formula
+    // (#2105), whose TeX was made before parsing. Its range is the block.
+    for (const label of texLabels(b.tex)) {
+      if (written.has(label)) continue;
+      written.add(label);
+      marks.push({ anchorId: label, sourceStart: b.sourceStart, sourceEnd: b.sourceEnd, anchor: b.sourceStart, attach: 'after' });
     }
     if (marks.length > 0) b.anchorMarks = [...(b.anchorMarks ?? []), ...marks];
   }

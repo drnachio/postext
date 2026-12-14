@@ -174,6 +174,22 @@ describe('MathML in a document', () => {
     expect(width(fromMathML)).toBeCloseTo(width(fromTex), 3);
   });
 
+  it('reads the same text again when the option changes (parse cache)', () => {
+    const md = 'Cache <math><mi>z</mi></math> key.';
+    expect(parseMarkdownWithIssues(md).blocks[0]!.spans.some((s) => s.math)).toBe(false);
+    expect(parseMarkdownWithIssues(md, { mathml: true }).blocks[0]!.spans.some((s) => s.math)).toBe(true);
+    expect(parseMarkdownWithIssues(md).blocks[0]!.spans.some((s) => s.math)).toBe(false);
+  });
+
+  it('anchors the formula at its id, so a reference to it resolves', () => {
+    const md = 'Text.\n\n<math display="block" id="eq:e"><mi>e</mi></math>\n\nSee \\eqref{eq:e}.';
+    const { blocks } = parseMarkdownWithIssues(md, { mathml: true });
+    const display = blocks.find((b) => b.type === 'mathDisplay')!;
+    expect(display.anchorMarks?.map((m) => m.anchorId)).toEqual(['eq:e']);
+    expect(display.anchorMarks![0]!.sourceStart).toBe(md.indexOf('<math'));
+    expect(collectContentWarnings(md, {}).filter((w) => w.kind === 'unknownResourceId')).toEqual([]);
+  });
+
   it('is read by default and off with markdown.mathml: false', () => {
     expect(codeParseOptions(resolveAllConfig({}))?.mathml).toBe(true);
     expect(codeParseOptions(resolveAllConfig({ markdown: { mathml: false } }))?.mathml).toBeUndefined();
