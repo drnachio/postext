@@ -71,10 +71,15 @@ export function createTextRules(deps: TextRulesDeps) {
   ]));
   if (bodyHang === 0 && spacing === 0 && indent > 0) {
     // The first paragraph after a heading, a list, a figure… is not
-    // indented (unless the book indents after headings).
-    const after = ['ul', 'ol', 'blockquote', 'figure', 'div', 'aside', 'nav', 'section > p:first-child'];
-    if (!body.indentAfterHeading) after.unshift('h1', 'h2', 'h3', 'h4', 'h5', 'h6');
-    out.push(rule(after.map((s) => (s.includes(' ') ? s : `${s} + p`)).join(', '), ['text-indent: 0']));
+    // indented (unless the book indents after headings). In CJK prose
+    // (clreq §7.2, JLReq §3.1.5) `indentAfterHeading: true` indents every
+    // paragraph, including those after side callouts or figures (#2127).
+    const cjkAllIndent = body.indentAfterHeading && /^(zh|ja|ko)\b/i.test(config.locale ?? '');
+    if (!cjkAllIndent) {
+      const after = ['ul', 'ol', 'blockquote', 'figure', 'div', 'aside', 'nav', 'section > p:first-child'];
+      if (!body.indentAfterHeading) after.unshift('h1', 'h2', 'h3', 'h4', 'h5', 'h6');
+      out.push(rule(after.map((s) => (s.includes(' ') ? s : `${s} + p`)).join(', '), ['text-indent: 0']));
+    }
   }
   out.push(rule('strong, b', [`font-weight: ${body.boldFontWeight}`, color(body.boldColor)]));
   out.push(rule('em, i', [color(body.italicColor)]));

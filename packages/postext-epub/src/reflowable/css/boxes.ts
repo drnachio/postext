@@ -34,7 +34,12 @@ export function createBoxRules(deps: BoxRulesDeps) {
     config, options, dpi, body, bodyPx, fam, em, lh, color, px, spacingEm, rtl, out
   } = deps;
   // --- callouts ------------------------------------------------------------
-  out.push(rule('aside.pt-callout', ['margin: 1em 0', 'padding: 0.75em 1em', 'page-break-inside: avoid']));
+  const v = Boolean(options.vertical);
+  const bm = (start: string, end?: string) => (v
+    ? (end === undefined || end === start ? `margin: 0 ${start}` : `margin: 0 ${start} 0 ${end}`)
+    : (end === undefined ? `margin: ${start} 0` : `margin: ${start} 0 ${end}`));
+  const defPad = v ? 'padding: 1em 0.75em' : 'padding: 0.75em 1em';
+  out.push(rule('aside.pt-callout', [bm('1em'), defPad, 'page-break-inside: avoid']));
   out.push(rule('aside.pt-callout > aside.pt-callout:first-child', ['margin-block-start: 0']));
   const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
   out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin-block-end: 0.4em']));
@@ -42,12 +47,12 @@ export function createBoxRules(deps: BoxRulesDeps) {
   // order; a frame set in a callout style is drawn as its box.
   if (options.composed) {
     out.push(rule('section.pt-composed', ['margin-block: 1em']));
-    out.push(rule('div.pt-frame', ['margin: 0 0 1em']));
+    out.push(rule('div.pt-frame', [bm('0', '1em')]));
     // A frame set in a writing mode of its own (#960): its lines run along
     // the length written on the box (`height` for a vertical frame).
     out.push(rule('div.pt-frame-vertical', ['writing-mode: vertical-rl', '-epub-writing-mode: vertical-rl', '-webkit-writing-mode: vertical-rl']));
     out.push(rule('div.pt-frame-horizontal', ['writing-mode: horizontal-tb', '-epub-writing-mode: horizontal-tb', '-webkit-writing-mode: horizontal-tb']));
-    out.push(rule('div.pt-frame.pt-callout', ['padding: 0.75em 1em', 'page-break-inside: avoid']));
+    out.push(rule('div.pt-frame.pt-callout', [defPad, 'page-break-inside: avoid']));
   }
   const frameStyles = new Set(options.composed?.frameStyles ?? []);
   // The boxes an exercise is set in (#1244): its own frameless one, or the
@@ -96,8 +101,10 @@ export function createBoxRules(deps: BoxRulesDeps) {
       ...sideBorders,
       stripe && `${side}: ${stripe}`,
       radius,
-      `padding: ${em(pad.top)} ${em(padRight)} ${em(pad.bottom)} ${em(padLeft)}`,
-      `margin: ${em(s.marginTop)} 0 ${em(s.marginBottom)}`,
+      v
+        ? `padding: ${em(pad.left)} ${em(pad.top)} ${em(pad.right)} ${em(pad.bottom)}`
+        : `padding: ${em(pad.top)} ${em(padRight)} ${em(pad.bottom)} ${em(padLeft)}`,
+      bm(em(s.marginTop), em(s.marginBottom)),
       fam(s.body.fontFamily),
       `font-size: ${round(bPx / bodyPx)}em`,
       s.body.fontWeight !== body.fontWeight && `font-weight: ${s.body.fontWeight}`,

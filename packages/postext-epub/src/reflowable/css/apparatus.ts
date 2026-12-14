@@ -182,7 +182,18 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('.pt-tcy', ['text-combine-upright: all', '-epub-text-combine: horizontal', '-webkit-text-combine: horizontal']));
   out.push(rule('.pt-upright', ['text-orientation: upright', '-epub-text-orientation: upright', '-webkit-text-orientation: upright']));
   out.push(rule('.pt-sideways', ['text-orientation: sideways', '-epub-text-orientation: sideways', '-webkit-text-orientation: sideways']));
-  out.push(rule('.pt-warichu', ['font-size: 0.6em']));
+  // Warichu inline notes (#2127): honour cjk.warichu colour (falling back to
+  // cjk.annotationColor) and an explicit fontSize, keeping 0.6em for the
+  // print 0.5em default so the single-row reflowable note stays legible.
+  const warichu = config.cjk.warichu;
+  const warichuColor = warichu.color ?? config.cjk.annotationColor;
+  const warichuSize = warichu.fontSize.unit === 'em' || warichu.fontSize.unit === 'rem'
+    ? round(warichu.fontSize.value)
+    : round(px(warichu.fontSize) / bodyPx);
+  out.push(rule('.pt-warichu', [
+    `font-size: ${warichuSize !== 0.5 ? warichuSize : 0.6}em`,
+    warichuColor && color(warichuColor),
+  ]));
   // Ruby readings (#2125): honour cjk.ruby face, size and colour in
   // reflowable EPUB, keeping the face regular when a separate font is set.
   const ruby = config.cjk.ruby;

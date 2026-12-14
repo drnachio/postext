@@ -49,4 +49,25 @@ describe('CJK proper-name, book-title and emphasis marks in reflowable EPUB (#21
     expect(css).toMatch(/\.pt-proper \{[^}]*text-underline-position: under left;/);
     expect(css).toMatch(/\.pt-book \{[^}]*text-underline-position: under left;/);
   });
+
+  it('honours cjk.warichu colour, vertical callout block-axis margins, and CJK paragraph indents (#2127)', async () => {
+    const { css } = await buildSample(
+      '# 第一回\n\n:::callout{type="meipi" span="side"}\n妙！\n:::\n\n列位看官：:warichu[自占地步。]\n',
+      {
+        bodyText: { fontFamily: 'Noto Serif TC', fontSize: pt(12), lineHeight: pt(21), firstLineIndent: { value: 2, unit: 'em' }, indentAfterHeading: true },
+        cjk: { warichu: { color: { hex: '#b0362a', model: 'hex' } } },
+        calloutStyles: [{
+          id: 'meipi',
+          marginTop: pt(9),
+          marginBottom: pt(0),
+          padding: { top: pt(6), right: pt(0), bottom: pt(3), left: pt(12) },
+          body: { fontFamily: 'LXGW WenKai TC', fontSize: pt(7), lineHeight: pt(10), color: { hex: '#b0362a', model: 'hex' } },
+        }],
+      },
+    );
+    expect(css).toContain('.pt-warichu {\n  font-size: 0.6em;\n  color: #b0362a;\n}');
+    expect(css).toMatch(/aside\.pt-callout \{\n  margin: 0 1em;\n  padding: 1em 0\.75em;/);
+    expect(css).toMatch(/aside\.pt-callout-meipi \{[^}]*padding: 1em 0\.5em 0em 0\.25em;\n  margin: 0 0\.75em 0 0em;/);
+    expect(css).not.toContain('aside + p');
+  });
 });
