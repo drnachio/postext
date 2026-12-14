@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "lab-report-formulas",
-  "sourceHash": "51e6bd3125fdc146d1d8b32790f96c3b15978a3413a7065e74ced89ccf0e150d",
+  "sourceHash": "0ee2efe937e4da38070e892a36cc42b3b10b70a82c257de6a1c78b16104aef35",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.0",
+    "postextPdf": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.779Z",
+  "capturedAt": "2026-12-14T01:09:53.772Z",
   "variants": {
     "en": {
-      "hash8": "c96f42f3",
+      "hash8": "874ada98",
       "vdtHash": "4a6be52c997aaf402168aab5d7f250e1f8bc1b2a",
       "timings": {
-        "importMs": 1013,
-        "fontsMs": 161,
-        "buildMs": 80,
-        "totalMs": 3561,
+        "importMs": 732,
+        "fontsMs": 123,
+        "buildMs": 82,
+        "totalMs": 1656,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Sometype Mono"
         ],
         "pages": 4,
-        "ownLines": 237
+        "ownLines": 249
       },
       "pages": [
         {
@@ -83,7 +83,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 63696,
+          "bytes": 63586,
           "alt": "Page 4: 7 Conclusion. Figure 1. Titration curve of 25.0 cm3 of diluted vinegar with 0.100 mol·dm−3 NaOH: pH meter readings (dots) and the model with Ka = 1.75 × 10−5 (line). The pink band is the range over which phenolphthalein turns, pH 8.2 to 10.0."
         }
       ],
@@ -115,12 +115,12 @@
       },
       "pdf": {
         "file": "lab-report-formulas.pdf",
-        "bytes": 186417,
+        "bytes": 186518,
         "pages": 4
       },
       "sandbox": {
         "file": "lab-report-formulas.postext",
-        "bytes": 58489,
+        "bytes": 59460,
         "folio": "977c8d61",
         "chapters": [
           {
@@ -251,6 +251,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "locale",
@@ -272,7 +279,6 @@
           "page.margins.left",
           "page.margins.right",
           "page.margins.top",
-          "page.sizePreset",
           "page.width",
           "paragraphStyles",
           "paragraphStyles[].color",
@@ -323,6 +329,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -333,8 +340,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 520,
-        "designElements": 24,
+        "configLeaves": 758,
+        "designElements": 39,
         "directives": [
           ":::callout",
           "$$",
@@ -421,6 +428,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -440,16 +448,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -463,13 +461,13 @@
       }
     },
     "es": {
-      "hash8": "b1460334",
+      "hash8": "555797e6",
       "vdtHash": "4878d29af1cb9a062391612b8ae03221b49f7174",
       "timings": {
-        "importMs": 564,
-        "fontsMs": 155,
-        "buildMs": 81,
-        "totalMs": 2248,
+        "importMs": 733,
+        "fontsMs": 142,
+        "buildMs": 87,
+        "totalMs": 1692,
         "builds": 1
       },
       "specimen": {
@@ -491,7 +489,7 @@
           "Sometype Mono"
         ],
         "pages": 4,
-        "ownLines": 237
+        "ownLines": 249
       },
       "pages": [
         {
@@ -535,7 +533,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 76012,
+          "bytes": 76564,
           "alt": "Página 4: 7 Conclusiones. Figura 1. Curva de valoración de 25,0 cm3 de vinagre diluido con NaOH 0,100 mol·dm−3: lecturas del pH-metro (puntos) y el cálculo con Ka = 1,75 × 10−5 (línea). La banda rosa es el viraje de la fenolftaleína, de pH 8,2 a 10,0."
         }
       ],
@@ -567,12 +565,12 @@
       },
       "pdf": {
         "file": "lab-report-formulas.pdf",
-        "bytes": 195720,
+        "bytes": 195837,
         "pages": 4
       },
       "sandbox": {
         "file": "lab-report-formulas.postext",
-        "bytes": 59111,
+        "bytes": 60074,
         "folio": "977c8d61",
         "chapters": [
           {
@@ -703,6 +701,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "locale",
@@ -724,7 +729,6 @@
           "page.margins.left",
           "page.margins.right",
           "page.margins.top",
-          "page.sizePreset",
           "page.width",
           "paragraphStyles",
           "paragraphStyles[].color",
@@ -775,6 +779,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -785,8 +790,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 520,
-        "designElements": 24,
+        "configLeaves": 758,
+        "designElements": 39,
         "directives": [
           ":::callout",
           "$$",
@@ -873,6 +878,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -891,16 +897,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

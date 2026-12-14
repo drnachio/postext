@@ -76,8 +76,8 @@
     }
   ],
   "engine": {
-    "postext": "1.57.0",
-    "postextPdf": "1.57.0",
+    "postext": "1.136.0",
+    "postextPdf": "1.136.0",
     "math": true
   },
   "kit": [
@@ -148,5 +148,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-09-25",
-  "updated": "2026-10-22"
+  "updated": "2026-12-14"
 }

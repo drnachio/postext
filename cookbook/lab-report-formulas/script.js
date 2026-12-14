@@ -1,11 +1,9 @@
 // ═══ Postext Cookbook · Nº 028 · Lab report: formulas, subscripts and a titration curve ═══
 // https://postext.dev/en/cookbook/lab-report-formulas
 // Code: MIT · Text: original (CC BY 4.0) · Figures: drawn in code (CC BY 4.0)
-// Fonts: Inria Serif, Inria Sans, Sometype Mono (SIL OFL 1.1) · Needs postext ≥ 1.57.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
-  initMathEngine, renderMath, mergeCells,
-} from 'https://esm.sh/postext';
+// Fonts: Inria Serif, Inria Sans, Sometype Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.0
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
+  defaultResourceTypes, initMathEngine, renderMath, mergeCells } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'es'; // @lang: the language of the sample document ('es' | 'en')
@@ -124,10 +122,8 @@ const header = { elements: [folio('top-left', 13, 'body'),
     placement: at('page', 'top-left', LEFT, 13) },
   { kind: 'text', id: 'authors', content: '{attr.short}', ...small, align: 'right',
     placement: at('page', 'top-right', -RIGHT, 13) },
-  { kind: 'rule', id: 'rule', thickness: pt(0.5), color: col('rule'),
-    pages: 'body', placement: { ...at('page', 'top-left', LEFT, 17),
-      size: { width: mm(MEASURE) } } },
-] };
+  { kind: 'rule', id: 'rule', thickness: pt(0.5), color: col('rule'), pages: 'body',
+    placement: { ...at('page', 'top-left', LEFT, 17), size: { width: mm(MEASURE) } } }] };
 const footer = { elements: [folio('bottom-left', -12, 'opener')] };
 
 // #region labels: Tabla and Figura in the report's language, and how their captions look
@@ -167,10 +163,19 @@ const paragraphStyles = [
 ];
 // #endregion
 
-const config = () => ({
+// Screen layout (htmlViewer.overrides): no running heads, inline curve, byline inside the measure.
+const screenEl = (el) => (el.id === 'burette'
+  ? { ...el, placement: { ...at('page', 'top-right', -6), size: { width: mm(34) } } }
+  : el.id === 'title' ? { ...el, placement: { ...el.placement, size: { width: mm(104) } } }
+  : el.id.startsWith('value') ? { ...el, placement: { ...el.placement,
+    offset: { ...el.placement.offset, x: mm(23) } } }
+  : el.id.startsWith('label') ? { ...el, align: 'left', placement: {
+    ...at('#title', 'below', 0, 7.7 + 4.6 * +el.id.slice(5)), size: { width: mm(22) } } } : el);
+
+const config = {
   locale: t({ es: 'es', en: 'en-us' }), // the hyphenation patterns of each edition
   resourceTypes, colorPalette,
-  page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
+  page: { width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(LEFT), right: mm(RIGHT) } },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
@@ -185,10 +190,18 @@ const config = () => ({
   math: { fontSizeScale: MATH_SCALE, marginBottom: em(0.3), keepWithLeadIn: true },
   headingStyles: [report, back],
   unorderedLists: { bulletChar: '–', color: col('phenol'), marginTop: pt(0), marginBottom: pt(0) },
-  orderedLists: { fontFamily: SANS, fontWeight: 700, color: col('phenol'), marginTop: pt(0),
-    marginBottom: pt(0) },
+  orderedLists: { fontFamily: SANS, fontWeight: 700, color: col('phenol'),
+    marginTop: pt(0), marginBottom: pt(0) },
   calloutStyles, paragraphStyles, tableStyle, captionStyle, header, footer,
-});
+  htmlViewer: { overrides: {
+    layout: { layoutType: 'single', fitFiguresToPage: true },
+    header: { elements: [] }, footer: { elements: [] },
+    headingStyles: [{ ...report, advancedDesign: { ...report.advancedDesign,
+      slot: { elements: report.advancedDesign.slot.elements.map(screenEl) } } }, back],
+    resourceTypes: resourceTypes.map((type) => (type.id === 'figure'
+      ? { ...type, defaultPlacement: { position: 'paragraph' } } : type)),
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -289,7 +302,7 @@ const BURETTE = { id: 'burette', typeId: 'figure', kind: 'svg', createdAt: 0, up
   altText: t({ es: 'Una bureta gotea sobre un erlenmeyer de líquido rosa pálido.',
     en: 'A burette drips into a conical flask of pale pink liquid.' }) };
 function curve() { // MEASURE × 92 mm: pH 2–13 against 0–30 cm³
-  const [x0, y0, w, h] = [12, 4, MEASURE - 16, 74];
+  const [x0, y0, w, h] = [8.5, 4.5, MEASURE - 11.5, 73.5];
   const X = (v) => x0 + (v / 30) * w;
   const Y = (p) => y0 + h - ((p - 2) / 11) * h;
   const half = mean / 2;
@@ -299,7 +312,7 @@ function curve() { // MEASURE × 92 mm: pH 2–13 against 0–30 cm³
     + `fill="${palette.blush}"/>`;
   for (let p = 2; p <= 13; p += 1) {
     out += line(x0, Y(p), x0 + w, Y(p), 'rule', p % 2 ? 0.12 : 0.25);
-    if (p % 2 === 0) out += tex(String(p), x0 - 2, Y(p) + 1.2, 3.4, 1);
+    if (p % 2 === 0) out += tex(String(p), x0 - 1.8, Y(p) + 1.2, 3.4, 1);
   }
   for (let v = 0; v <= 30; v += 5) {
     out += line(X(v), y0 + h, X(v), y0 + h + 1.2, 'muted', 0.25)
@@ -316,7 +329,7 @@ function curve() { // MEASURE × 92 mm: pH 2–13 against 0–30 cm³
   out += dot(X(mean), Y(pH(mean)), 2.2, 'none', `stroke="${palette.phenol}" stroke-width="0.4"`)
     + tex(t({ es: '\\text{equivalencia}', en: '\\text{equivalence}' }), X(mean) + 3.2,
       Y(pH(mean)) + 1, 3.4, 0, 'phenol');
-  return svg(MEASURE, 92, out + tex('\\mathrm{pH}', x0 - 2, y0 - 1, 3.8, 1, 'ink')
+  return svg(MEASURE, 92, out + tex('\\mathrm{pH}', x0 - 1.8, y0 - 1.1, 3.8, 1, 'ink')
     + tex('V_\\mathrm{NaOH}\\,/\\,\\mathrm{cm^3}', x0 + w, y0 + h + 11, 3.8, 1, 'ink'));
 }
 // #endregion
@@ -353,7 +366,7 @@ const FONTS = { // every face the pages paint, loaded before the first build
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('burette.svg', burette()); // for the canvas, and kept as bytes for the PDF
 await loadSvg('curve.svg', curve());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ es: 'Informe de laboratorio', en: 'Lab report' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`); // text in the Fontsource faces; formulas and figures as vector paths
