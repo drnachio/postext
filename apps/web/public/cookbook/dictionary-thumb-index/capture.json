@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "dictionary-thumb-index",
-  "sourceHash": "e289a0cacba7d6aa640b202b2f3490ce6932ff9214408b5ed6e991a9f12b15a2",
+  "sourceHash": "bb77fae24d0eeac54c0c6684f3c4d8f43a5d0d7b0f01ddbd8d8023d315a271f5",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:48.821Z",
+  "capturedAt": "2026-12-14T06:46:48.753Z",
   "variants": {
     "en": {
-      "hash8": "ad2013e4",
+      "hash8": "0764f1a1",
       "vdtHash": "b01dd1a2b2ba7b9416fe6ba0fb690b02d12693ad",
       "timings": {
-        "importMs": 2279,
-        "fontsMs": 4,
-        "buildMs": 101,
-        "totalMs": 4074,
+        "importMs": 618,
+        "fontsMs": 2,
+        "buildMs": 92,
+        "totalMs": 1468,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Alegreya Sans SC"
         ],
         "pages": 4,
-        "ownLines": 180
+        "ownLines": 185
       },
       "pages": [
         {
@@ -115,7 +115,7 @@
       },
       "sandbox": {
         "file": "dictionary-thumb-index.postext",
-        "bytes": 38637,
+        "bytes": 39290,
         "folio": "444e4865",
         "chapters": [
           {
@@ -188,6 +188,7 @@
           "headingStyles[].id",
           "headingStyles[].span",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -196,6 +197,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -231,13 +238,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 3279,
-        "designElements": 231,
+        "configLeaves": 3380,
+        "designElements": 237,
         "directives": [
           ":::paragraphs"
         ],
@@ -291,6 +299,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -308,16 +317,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -331,13 +330,13 @@
       }
     },
     "es": {
-      "hash8": "07953a9d",
+      "hash8": "62f01418",
       "vdtHash": "96783ededb02cfa9ef39e10f0a15bed1c9cb43df",
       "timings": {
-        "importMs": 865,
-        "fontsMs": 3,
-        "buildMs": 120,
-        "totalMs": 2591,
+        "importMs": 618,
+        "fontsMs": 2,
+        "buildMs": 117,
+        "totalMs": 1488,
         "builds": 1
       },
       "specimen": {
@@ -360,7 +359,7 @@
           "Alegreya Sans SC"
         ],
         "pages": 4,
-        "ownLines": 180
+        "ownLines": 185
       },
       "pages": [
         {
@@ -436,7 +435,7 @@
       },
       "sandbox": {
         "file": "dictionary-thumb-index.postext",
-        "bytes": 39162,
+        "bytes": 39812,
         "folio": "444e4865",
         "chapters": [
           {
@@ -509,6 +508,7 @@
           "headingStyles[].id",
           "headingStyles[].span",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -517,6 +517,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -552,13 +558,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 3279,
-        "designElements": 231,
+        "configLeaves": 3380,
+        "designElements": 237,
         "directives": [
           ":::paragraphs"
         ],
@@ -612,6 +619,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -628,16 +636,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
