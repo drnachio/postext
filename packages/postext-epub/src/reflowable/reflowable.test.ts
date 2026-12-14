@@ -1665,4 +1665,35 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(ch1).not.toContain('Tempest · Globe');
     expect(ch1).toMatch(/<span class="pt-tab-row pt-tab-cols"><span class="pt-tab-part pt-tab-end" style="min-width:[\d.]+em">Act I<\/span><span class="pt-tab-gap" aria-hidden="true"><\/span><span class="pt-tab-part pt-tab-rest">A ship at sea\.<\/span><\/span>/);
   });
+
+  it('styles vertical-rl covers horizontally and uses block-axis margins and vertical figure bounds (#2124)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      locale: 'zh-Hant',
+      layout: { writingMode: 'vertical-rl' },
+      page: { ...baseConfig.page, binding: 'right' },
+      headings: {
+        levels: [{
+          level: 1,
+          marginBottom: pt(0),
+          advancedDesign: { enabled: true, minHeight: pt(95), slot: { elements: [] } },
+        }],
+      },
+    };
+    const { pub, files } = await render(
+      [layOut('# 第一回\n\n話說天下大勢，分久必合，合久必分。', cfg)],
+      { metadata: { title: '三國演義', language: 'zh-Hant' }, cover: { bytes: PNG, mediaType: 'image/png', alt: '三國演義' } },
+    );
+    expectSound(pub, files);
+    expect(files.get('text/cover.xhtml')).toContain('class="pt-cover"');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/html\.pt-cover \{[^}]*writing-mode: horizontal-tb;/);
+    expect(css).toMatch(/body\.pt-cover \{[^}]*margin: 0;[^}]*padding: 0;/);
+    expect(css).toMatch(/body\.pt-cover img \{[^}]*max-width: 100%;[^}]*max-height: 100vh;/);
+    expect(css).toMatch(/body \{[^}]*padding: 1em 0;/);
+    expect(css).toMatch(/h1 \{[^}]*margin: 0 1\.5em 0 0\.5em;/);
+    expect(css).toMatch(/figure \{[^}]*margin: 0 1em;/);
+    expect(css).toMatch(/figure img \{[^}]*max-height: calc\(100vh - 2em\);/);
+  });
 });

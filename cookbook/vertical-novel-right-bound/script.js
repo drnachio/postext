@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 075 · A vertical Chinese novel, bound on the right ════════
 // https://postext.dev/en/cookbook/vertical-novel-right-bound
 // Code: MIT · Text: 三國演義 ch. 1, zh.wikisource (CC BY-SA 4.0) · Plate: woodcut, 1592 (PD)
-// Fonts: Noto Serif TC, LXGW WenKai TC, Noto Sans TC, Source Serif 4 (OFL) · Needs postext ≥ 1.25.0
+// Fonts: Noto Serif TC, LXGW WenKai TC, Noto Sans TC, Source Serif 4 · Needs postext ≥ 1.137.0
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
@@ -156,7 +156,37 @@ const resources = [{
 }];
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): fluid columns without the print grid, compact front.
+const shift = (els, dy) => els.map((e) => (e.placement?.offset?.y
+  ? { ...e, placement: { ...e.placement, offset: { ...e.placement.offset,
+    y: mm(e.placement.offset.y.value - dy) } } } : e));
+const SP = { h: PLATE.h * 0.72, w: PLATE.w * 0.72, top: 5.1, right: 4 };
+const sFrame = (id, inset, thickness) => ({ kind: 'box', id,
+  placement: { ...at(SP.top - inset, SP.right - inset),
+    size: { width: mm(SP.h + 2 * inset), height: mm(SP.w + 2 * inset) } },
+  style: { borderColor: col('ink'), borderWidth: pt(thickness) } });
+const screen = {
+  page: { margins: { top: mm(16), bottom: mm(16), left: mm(16), right: mm(16), mirror: false } },
+  cjk: { grid: { enabled: false } }, header: none, footer: none,
+  headings: { levels: [{ ...chapter, breakBefore: { enabled: false }, advancedDesign: opener }] },
+  headingStyles: [
+    { ...titlePage, span: 'column', breakBefore: { enabled: false }, footer: none,
+      advancedDesign: { enabled: true, minHeight: cols(7),
+        slot: { elements: shift(titlePage.advancedDesign.slot.elements, SLIP.across - 4) } } },
+    { ...plate, span: 'column', breakBefore: { enabled: false },
+      advancedDesign: { enabled: true, minHeight: mm(SP.w + 20), slot: { elements: [
+        { kind: 'image', id: 'woodcut', resourceId: 'peach-garden',
+          placement: { ...at(SP.top, SP.right), size: { width: mm(SP.h), height: 'auto' } } },
+        sFrame('inner', 1.6, 0.4), sFrame('outer', 2.8, 1.4),
+        { kind: 'text', id: 'caption', content: '{titleText}', fontFamily: HEI, fontSize: pt(9),
+          color: col('ink'), placement: at(SP.top - 2.8, SP.right + SP.w + 6) },
+        { kind: 'text', id: 'note', content: '{attr.note}', fontFamily: KAI, fontSize: pt(8),
+          color: col('muted'), placement: at(SP.top - 2.8, SP.right + SP.w + 11) },
+      ] } } },
+  ],
+};
+
+const config = {
   locale: 'zh-Hant', // written out, never LANG (gotcha: cjk-locale-tag)
   colorPalette,
   page,
@@ -177,7 +207,8 @@ const config = () => ({
   ],
   header,
   footer: none,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Chinese text in both
@@ -199,15 +230,17 @@ const heads = markdown.match(/^# .*$/gm).join('').replace(/\{[^}]*\}/g, ''); // 
 const attr = (key) => markdown.match(new RegExp(`${key}="([^"]*)"`))?.[1] ?? '';
 const verse = markdown.match(/:::paragraphs\{style="verse"\}[\s\S]*?\n:::/g).join('');
 await loadFonts(FONTS, markdown); // the Latin files: the imprint
-await loadCjkFonts({ [SONG]: ['400'] }, markdown, { vertical: true });
-await loadCjkFonts({ [SONG]: ['700'] }, '三國演義第一回'); // no punctuation: no vertical twin
-await loadCjkFonts({ [KAI]: ['400'] }, `${heads}${verse}${attr('editor')}${attr('note')}羅貫中著`,
-  { vertical: true });
-await loadCjkFonts({ [HEI]: ['400'] }, `${heads}第回一二三四五六七八九十`, { vertical: true });
+await Promise.all([
+  loadCjkFonts({ [SONG]: ['400'] }, markdown, { vertical: true }),
+  loadCjkFonts({ [SONG]: ['700'] }, '三國演義第一回'), // no punctuation: no vertical twin
+  loadCjkFonts({ [KAI]: ['400'] }, `${heads}${verse}${attr('editor')}${attr('note')}羅貫中著`,
+    { vertical: true }),
+  loadCjkFonts({ [HEI]: ['400'] }, `${heads}第回一二三四五六七八九十`, { vertical: true }),
+]);
 // #endregion
 await loadImage('peach-garden.jpg', asset('peach-garden-oath-1592-v2.jpg'));
 const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, resources }, config()),
+  () => buildDocument({ markdown, resources }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A vertical Chinese novel, bound on the right',
   es: 'Una novela china vertical, encuadernada por la derecha' }) });
