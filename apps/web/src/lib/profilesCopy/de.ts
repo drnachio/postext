@@ -4,11 +4,27 @@ export const DE_BUNDLE: LocaleProfilesBundle = {
   profiles: {
     eyebrow: "Eine Engine für jede Rolle",
     title: "Wie Postext in Ihren Arbeitsalltag passt",
-    lead: "Sie müssen nicht programmieren können, um ein Buch zu setzen – und kein Buchgestalter sein, um aus Code ein makelloses PDF zu erzeugen. Wählen Sie Ihr Profil und finden Sie Ihren idealen Einstieg.",
+    lead: "Sie brauchen weder Programmierkenntnisse noch Satzsoftware, um ein Buch zu veröffentlichen – bitten Sie einfach Ihren KI-Agenten, Postext zu nutzen. Entwickler erhalten zugleich eine typisierte Engine für druckfertige PDFs. Wählen Sie Ihren Weg.",
     cards: [
       {
-        id: "publishers",
+        id: "ai",
         color: "blue",
+        badge: "Ohne Code · Von Grund auf",
+        title: "Alle, die einen KI-Agenten nutzen",
+        pitch: "Öffnen Sie Claude Code, Antigravity, Codex oder den Agenten Ihrer Wahl und bitten Sie ihn, Postext zu verwenden. Bauen Sie bestehende Dokumente nach oder erstellen Sie etwas völlig Neues, beschreiben Sie die Ästhetik in Alltagssprache und iterieren Sie ohne Layout-Brüche.",
+        highlights: [
+          "Funktioniert mit Ihren PDF-, Word-, PowerPoint- oder InDesign-Dateien – oder groben Notizen",
+          "Steuern Sie die Optik mit Screenshots, Markenfarben oder normalen Worten",
+          "Prüfen Sie 3D-Bücher, PDF, HTML und EPUB live in der Browser-Sandbox",
+        ],
+        ctaLabel: "Mit einem KI-Agenten starten",
+        href: "/docs/start-with-agents",
+        secondaryLabel: "Sandbox ausprobieren",
+        secondaryHref: "/sandbox",
+      },
+      {
+        id: "publishers",
+        color: "night",
         badge: "Verlag & Druck",
         title: "Verlage und Buchgestalter",
         pitch: "Schluss mit manuellem Verschieben von Textrahmen nach jeder Korrektur. Definieren Sie die Vorlage einmal – und Postext richtet Spalten, Bildunterschriften, Beschnitt und Umschläge sofort neu aus.",
@@ -27,7 +43,7 @@ export const DE_BUNDLE: LocaleProfilesBundle = {
         color: "gilt",
         badge: "Schreiben & Lehre",
         title: "Autoren, Lehrende und Forschende",
-        pitch: "Konzentrieren Sie sich ganz aufs Schreiben in sauberem Markdown. Postext sorgt dafür, dass Fußnoten, Formeln, Übungen und Querverweise immer an der richtigen Stelle stehen.",
+        pitch: "Konzentrieren Sie sich ganz auf Ihre Inhalte. Postext sorgt dafür, dass Fußnoten, Formeln, Übungen und Querverweise immer an der richtigen Stelle stehen.",
         highlights: [
           "Schüler- und Lehrerausgabe direkt aus derselben Datei",
           "LaTeX-Formeln, Musiknoten und automatische Literaturverzeichnisse",
@@ -54,33 +70,30 @@ export const DE_BUNDLE: LocaleProfilesBundle = {
         secondaryLabel: "Code-Rezepte ansehen",
         secondaryHref: "/cookbook",
       },
-      {
-        id: "ai",
-        color: "night",
-        badge: "Automatisierung & KI",
-        title: "KI-Workflows und mehrsprachiges Publizieren",
-        pitch: "Da alles in Klartext und strukturiertem JSON lebt, können KI-Agenten ganze Bücher erstellen, übersetzen und prüfen – ohne jemals das Layout zu zerbrechen.",
-        highlights: [
-          "Offenes .postext-Format mit Schriften, Ressourcen und mehreren Sprachen",
-          "WebMCP-Werkzeuge und fertiger Skill zum Portieren von Publikationen",
-          "Native Typografie in 12 Sprachen: Latein, Arabisch, CJK und Kyrillisch",
-        ],
-        ctaLabel: "Skill für KI-Agenten",
-        href: "/docs/skill",
-        secondaryLabel: "WebMCP-Werkzeuge",
-        secondaryHref: "/docs/webmcp",
-      },
     ],
   },
   learning: {
     eyebrow: "Wo fange ich an?",
     title: "Geführte Lernpfade nach Profil",
-    lead: "Die Dokumentation deckt die gesamte Engine ab, aber Sie müssen sie nicht von vorne bis hinten lesen. Folgen Sie einfach dem Pfad, der zu Ihrem Ziel passt:",
+    lead: "Sie müssen keine technische Dokumentation lesen, um Druckqualität zu erreichen. Starten Sie bei Null mit Ihrem KI-Agenten oder springen Sie direkt in den tiefergehenden Pfad für Ihre Rolle:",
     paths: [
+      {
+        id: "agent-zero",
+        featured: true,
+        color: "blue",
+        audience: "Von Grund auf · Ohne Code",
+        title: "Öffnen Sie Ihren KI-Agenten und bitten Sie ihn, Postext zu nutzen",
+        summary: "Öffnen Sie Claude Code, Antigravity, Codex oder einen anderen Agenten und sagen Sie ihm, was Sie mit Postext erstellen möchten – bestehende Arbeiten nachbauen, neu anfangen, die Gestaltung lenken und visuell iterieren.",
+        steps: [
+          { label: "Mit einem Agenten starten: erstellen, nachbauen, gestalten & iterieren", href: "/docs/start-with-agents" },
+          { label: "Seiten in der Sandbox prüfen und verfeinern", href: "/docs/sandbox" },
+          { label: "Was Postext leistet und warum es generische PDFs übertrifft", href: "/docs/introduction" },
+        ],
+      },
       {
         id: "start",
         color: "blue",
-        audience: "Erster Einstieg",
+        audience: "Praktische Grundlagen",
         title: "Postext in 15 Minuten verstehen",
         summary: "Erfahren Sie, warum es Postext gibt, testen Sie ein echtes Buch live im Browser und lernen Sie die Grundsyntax für Ihr erstes Dokument.",
         steps: [
@@ -116,8 +129,8 @@ export const DE_BUNDLE: LocaleProfilesBundle = {
       {
         id: "ai",
         color: "night",
-        audience: "KI & Automatisierung",
-        title: "Ich möchte Kataloge migrieren oder mit KI-Agenten arbeiten",
+        audience: "KI-Automatisierung & Migration",
+        title: "Ich möchte Kataloge migrieren oder Agenten-Pipelines automatisieren",
         summary: "Überführen Sie bestehende Bücher in wiederverwendbare .postext-Pakete und verbinden Sie Agenten direkt mit der Satz-Engine.",
         steps: [
           { label: ".postext-Pakete und Sammlungen", href: "/docs/configuration-bundles" },

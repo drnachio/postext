@@ -44,7 +44,7 @@
     "chapter": "Capítol",
     "contentsTitle": "Documentació",
     "contentsKicker": "Guia i referència de Postext",
-    "contentsLead": "Tot el que necessites per dominar Postext, organitzat en tres parts: com funciona per dins, com dissenyes pàgines d'impremta i com el portes al teu flux de treball.",
+    "contentsLead": "Comença des de zero amb el teu agent d’IA sense escriure cap línia de codi, o recorre les tres parts de la documentació: com funciona per dins, com dissenyes pàgines d’impremta i com el portes al teu flux de treball.",
     "readingTime": "Temps de lectura",
     "previousChapter": "Anterior",
     "nextChapter": "Següent",
@@ -329,7 +329,7 @@
   "Hero": {
     "kicker": "Motor editorial de codi obert",
     "title": "El <em>tipògraf</em> programable per al web",
-    "subtitle": "Escriu en Markdown net i deixa que Postext compongui pàgines amb qualitat d'impremta: justificació Knuth-Plass, columnes equilibrades i figures sempre al seu lloc. Publica en HTML, canvas, EPUB o PDF a punt per a impremta directament des del navegador.",
+    "subtitle": "Només cal demanar al teu agent d’IA preferit que utilitzi Postext —o escriure en text net— per obtenir pàgines amb qualitat d’impremta: columnes equilibrades, tipografia cuidada i figures sempre al seu lloc. Publica en HTML, canvas, EPUB o PDF a punt per a impremta directament des del navegador.",
     "getStarted": "Comença en 1 minut",
     "openSandbox": "Prova el Sandbox",
     "openGuide": "Obre la guia interactiva de Postext al Sandbox",
@@ -8432,7 +8432,7 @@
   },
   "PlainLanguage": {
     "heading": "En poques paraules",
-    "home": "Postext és una eina lliure i gratuïta per dissenyar i maquetar llibres, revistes, apunts i informes. Només has d'escriure el text amb unes marques molt senzilles i Postext s'encarrega de donar-li forma de pàgina impresa. Aplica les mateixes regles que fan servir les editorials des de fa segles perquè llegir resulti còmode i agradable. Després pots publicar aquestes pàgines al teu web, integrar-les en una aplicació o exportar-les a un PDF a punt per a impremta. Serveix tant si escrius o ensenyes com si dissenyes o programes.",
+    "home": "Postext és una eina lliure i gratuïta per dissenyar i maquetar llibres, revistes, apunts i informes. No cal saber programar ni dominar programes de maquetació: n’hi ha prou d’obrir el teu agent d’IA preferit, com Claude Code, Antigravity o Codex, i demanar-li que utilitzi Postext per al que vols. Pots replicar un document que ja tens, crear-ne un de nou des de zero, explicar l’estètica que busques amb paraules planes i revisar les pàgines acabades al navegador. Postext aplica les regles editorials de la impremta clàssica i exporta al web, llibres electrònics o PDF a punt per a imprimir.",
     "privacy": "Aquest web no recull les teves dades personals. Només desa un petit fitxer, anomenat galeta, al navegador per recordar la teva resposta a l'avís de galetes. Avui no fem servir galetes d'analítica ni de publicitat, i si algun dia això canvia t'ho preguntarem abans. Pots consultar o demanar l'esborrat de qualsevol dada des de la nostra pàgina a GitHub.",
     "cookies": "Una galeta és un petit fitxer que un web desa al navegador. Aquí només en fem servir una per recordar la teva tria a l'avís de galetes durant un any. És necessària perquè el web funcioni, però la pots esborrar quan vulguis des dels ajustos del navegador. No hi ha rastrejadors ni publicitat.",
     "license": "Pots fer servir Postext gratuïtament per a projectes personals o comercials. Pots copiar-lo, adaptar-lo, compartir-lo i vendre els llibres o productes que creïs amb ell. Només et demanem conservar l'avís d'autoria i de llicència quan redistribueixis el codi. El programari s'ofereix tal com és, sense garanties legals."

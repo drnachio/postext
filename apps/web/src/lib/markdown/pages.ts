@@ -8,6 +8,7 @@ import { type DocMeta, getDocSource, getAllDocs } from '@/lib/docs';
 import { localizedUrl, SITE_URL } from '@/lib/seo';
 import { FEATURE_KEYS, featureDocPath } from '@/lib/featureDocs';
 import { getProfilesCopy } from '@/lib/profilesCopy';
+import { getAgentFlowCopy } from '@/lib/agentFlowCopy';
 import { GUIDE_BUNDLE_FILE, GUIDE_BUNDLE_PATH } from '@/lib/guideBundle';
 import { type TranscriptVideo, TRANSCRIPTS } from '@/components/landing/transcripts';
 import { COOKBOOK_PATH } from './cookbook';
@@ -175,12 +176,26 @@ export function homeMarkdown(locale: string): string {
   const f = m.Features as Record<string, string>;
   const b = m.Bundle as Record<string, string>;
   const profiles = getProfilesCopy(locale);
+  const agentFlow = getAgentFlowCopy(locale);
   return [
     header({ title: m.Metadata.title, description: m.Metadata.description, locale, path: "" }),
     plainSummary(locale, m.PlainLanguage.home),
     `## ${stripTags(m.Hero.title)}`,
     "",
     m.Hero.subtitle,
+    "",
+    `## ${agentFlow.section.title}`,
+    "",
+    agentFlow.section.lead,
+    "",
+    ...agentFlow.section.pillars.flatMap((pillar) => [
+      `### ${pillar.title}`,
+      "",
+      pillar.description,
+      "",
+    ]),
+    `- [${agentFlow.section.ctaLabel}](${markdownUrl(locale, "/docs/start-with-agents")})`,
+    `- [${agentFlow.section.secondaryLabel}](${localizedUrl(locale, "/sandbox")})`,
     "",
     `## ${m.Showreel.title}`,
     "",

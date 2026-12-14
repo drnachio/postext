@@ -44,7 +44,7 @@
     "chapter": "Chapitre",
     "contentsTitle": "Documentation",
     "contentsKicker": "Guide et référence de Postext",
-    "contentsLead": "Tout ce qu’il faut pour maîtriser Postext, organisé en trois parties : comment le moteur fonctionne, comment concevoir des pages dignes de l’imprimerie et comment l’intégrer à votre quotidien.",
+    "contentsLead": "Démarrez de zéro avec votre agent d’IA sans écrire une ligne de code, ou explorez les trois parties de la documentation : le fonctionnement du moteur, l’art de concevoir des pages d’impression et l’intégration dans votre flux de travail.",
     "readingTime": "Temps de lecture",
     "previousChapter": "Précédent",
     "nextChapter": "Suivant",
@@ -329,7 +329,7 @@
   "Hero": {
     "kicker": "Moteur éditorial open source",
     "title": "Le <em>typographe</em> programmable pour le web",
-    "subtitle": "Écrivez en Markdown clair et laissez Postext composer des pages de qualité éditoriale : justification Knuth-Plass, colonnes équilibrées et figures toujours à leur place. Publiez en HTML, canvas, EPUB ou PDF prêt pour l’impression directement depuis votre navigateur.",
+    "subtitle": "Demandez simplement à votre agent d’IA préféré d’utiliser Postext — ou écrivez en texte clair — pour obtenir des pages de qualité éditoriale : colonnes équilibrées, typographie soignée et figures toujours à leur place. Publiez en HTML, canvas, EPUB ou PDF prêt pour l’impression directement depuis votre navigateur.",
     "getStarted": "Démarrer en 1 minute",
     "openSandbox": "Essayer le Sandbox",
     "openGuide": "Ouvrir le guide interactif de Postext dans le Sandbox",
@@ -8432,7 +8432,7 @@
   },
   "PlainLanguage": {
     "heading": "En quelques mots",
-    "home": "Postext est un outil libre et gratuit pour concevoir et mettre en page des livres, des magazines, des cours et des rapports. Vous écrivez votre texte avec quelques marques très simples, et Postext lui donne la forme d’une vraie page imprimée. Il applique les règles utilisées par les éditeurs depuis des siècles pour rendre la lecture agréable et fluide. Vous pouvez ensuite publier ces pages sur votre site web, les intégrer à une application ou les exporter en PDF prêt pour l’imprimeur. Il s’adresse aussi bien aux auteurs et enseignants qu’aux maquettistes et développeurs.",
+    "home": "Postext est un outil libre et gratuit pour concevoir et mettre en page des livres, des magazines, des cours et des rapports. Vous n’avez besoin ni de savoir coder ni de maîtriser un logiciel de PAO : ouvrez simplement votre agent d’IA préféré, comme Claude Code, Antigravity ou Codex, et demandez-lui d’utiliser Postext pour votre projet. Vous pouvez reproduire un document existant, en créer un nouveau de zéro, décrire le style voulu avec des mots simples et vérifier les pages dans votre navigateur. Postext applique les règles éditoriales classiques et exporte vers le web, les livres numériques ou un PDF prêt pour l’imprimeur.",
     "privacy": "Ce site ne collecte pas vos données personnelles. Il enregistre seulement un petit fichier, appelé cookie, dans votre navigateur pour retenir votre réponse au bandeau cookies. Nous n’utilisons aujourd’hui aucun cookie d’audience ni de publicité, et si cela change un jour, nous vous le demanderons avant. Vous pouvez consulter ou demander la suppression de toute donnée depuis notre page GitHub.",
     "cookies": "Un cookie est un petit fichier qu’un site web enregistre dans votre navigateur. Ici, nous n’en utilisons qu’un seul pour mémoriser votre choix dans le bandeau cookies pendant un an. Il est indispensable au bon fonctionnement du site, mais vous pouvez le supprimer à tout moment dans les réglages de votre navigateur. Il n’y a ni traceur ni publicité.",
     "license": "Vous pouvez utiliser Postext gratuitement pour vos projets personnels comme commerciaux. Vous avez le droit de le copier, l’adapter, le partager et vendre les livres ou produits créés avec. Nous vous demandons simplement de conserver l’avis de droit d’auteur et de licence si vous redistribuez le code. Le logiciel est fourni tel quel, sans garantie juridique."

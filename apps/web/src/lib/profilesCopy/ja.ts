@@ -4,11 +4,27 @@ export const JA_BUNDLE: LocaleProfilesBundle = {
   profiles: {
     eyebrow: "あらゆる現場にフィットする組版エンジン",
     title: "あなたの仕事に、Postextがどう役立つか",
-    lead: "本を組むのにプログラミングの知識は不要です。反対に、コードから印刷品質のPDFを作るためにDTPの専門家になる必要もありません。ご自身の立場に合わせて、最適な入口を見つけてください。",
+    lead: "本を作るのにプログラミングもDTPソフトの習得も不要です。お使いのAIエージェントに「Postextを使って」と伝えるだけで始められ、開発チームには型安全な組版エンジンも用意されています。最適な入口を選んでください。",
     cards: [
       {
-        id: "publishers",
+        id: "ai",
         color: "blue",
+        badge: "コード不要 · ゼロから始める",
+        title: "AIエージェントをお使いのすべての方へ",
+        pitch: "Claude Code、Antigravity、Codex などお好みのエージェントを開き、Postextを使うよう伝えるだけ。手元の資料の再現もゼロからの制作も、普段の言葉でデザインを指示しながら崩れず仕上げられます。",
+        highlights: [
+          "手元のPDF・Word・PowerPoint・InDesignファイルやメモからそのまま開始",
+          "参考画像・ブランドカラー・普段の言葉だけで見た目を自由に方向づけ",
+          "ブラウザーのSandboxで3Dブック・PDF・HTML・EPUBをすぐ確認",
+        ],
+        ctaLabel: "AIエージェントで始める",
+        href: "/docs/start-with-agents",
+        secondaryLabel: "Sandboxで試す",
+        secondaryHref: "/sandbox",
+      },
+      {
+        id: "publishers",
+        color: "night",
         badge: "出版・印刷",
         title: "出版社・ブックデザイナー・DTP担当者",
         pitch: "赤字や修正が入るたびにフレームを手作業で直し直す日々から解放されましょう。テンプレートを一度設計すれば、段組み、脚注、裁ち落とし、表紙の背幅までPostextが一瞬で整えます。",
@@ -27,7 +43,7 @@ export const JA_BUNDLE: LocaleProfilesBundle = {
         color: "gilt",
         badge: "執筆・教育・研究",
         title: "著者・教員・研究者",
-        pitch: "すっきりとしたMarkdownで書くことだけに集中できます。脚注や数式、練習問題、相互参照は、原稿を何度書き直しても常に正しい位置と番号に収まります。",
+        pitch: "内容と文章に集中できます。脚注や数式、練習問題、相互参照は、原稿を何度書き直しても常に正しい位置と番号に収まります。",
         highlights: [
           "1つの原稿から生徒用テキストと教師用指導書を同時に生成",
           "LaTeX数式、楽譜の浄書、学術引用・参考文献リストに標準対応",
@@ -54,33 +70,30 @@ export const JA_BUNDLE: LocaleProfilesBundle = {
         secondaryLabel: "コード付きレシピ集",
         secondaryHref: "/cookbook",
       },
-      {
-        id: "ai",
-        color: "night",
-        badge: "自動化・AI連携",
-        title: "AIワークフローと多言語出版",
-        pitch: "すべてがプレーンテキストと構造化JSONで管理されているため、AIエージェントがデザインを一切崩すことなく、本丸ごとの執筆・翻訳・校正をこなせます。",
-        highlights: [
-          "書体・画像・多言語原稿を1つにまとめるオープンな.postext形式",
-          "WebMCPツールと、既存出版物の移行用エージェントスキルを完備",
-          "日本語縦組み・ルビをはじめ、中国語・アラビア語・欧文など12言語に対応",
-        ],
-        ctaLabel: "エージェントスキルを見る",
-        href: "/docs/skill",
-        secondaryLabel: "WebMCPツール",
-        secondaryHref: "/docs/webmcp",
-      },
     ],
   },
   learning: {
     eyebrow: "どこから始める？",
     title: "目的別にたどる学習ルート",
-    lead: "ドキュメントはエンジンのすべてを網羅していますが、最初から最後まで通読する必要はありません。いま知りたいことに合わせて、次のルートから選んでみてください。",
+    lead: "技術ドキュメントを読み込まなくても印刷品質の出版物が作れます。まずはAIエージェントでゼロから始めるか、目的に合わせた専門ルートを選んでください。",
     paths: [
+      {
+        id: "agent-zero",
+        featured: true,
+        color: "blue",
+        audience: "ゼロから始める · コード不要",
+        title: "AIエージェントを開いて「Postextを使って」と伝える",
+        summary: "Claude Code、Antigravity、Codex などお好みのエージェントを開き、作りたいものを伝えるだけで十分です。既存資料の再現、新規作成、デザインの方向づけ、視覚的な反復改善までを解説します。",
+        steps: [
+          { label: "AIエージェントで始める：制作・再現・デザイン指示・反復改善", href: "/docs/start-with-agents" },
+          { label: "Sandboxでページを確認・微調整する", href: "/docs/sandbox" },
+          { label: "Postextができることと一般的なPDFとの違い", href: "/docs/introduction" },
+        ],
+      },
       {
         id: "start",
         color: "blue",
-        audience: "はじめての方へ",
+        audience: "実践の基本",
         title: "まずは15分でPostextの全体像をつかみたい",
         summary: "Postextが生まれた背景を知り、ブラウザー上で実際の本を触りながら、最初の文書を書くための基本構文を学びます。",
         steps: [
@@ -116,8 +129,8 @@ export const JA_BUNDLE: LocaleProfilesBundle = {
       {
         id: "ai",
         color: "night",
-        audience: "AI・自動化",
-        title: "既存の本を移行したり、AIエージェントと連携したい",
+        audience: "高度なAI連携・移行",
+        title: "既存の本を移行したり、エージェント自動化を組む",
         summary: "既存の出版物を再利用しやすい.postextパッケージに変換し、AIエージェントから組版エンジンを直接操作する手順を学びます。",
         steps: [
           { label: ".postextパッケージとコレクション構造", href: "/docs/configuration-bundles" },

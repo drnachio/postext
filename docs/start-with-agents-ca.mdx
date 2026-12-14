@@ -1,0 +1,235 @@
+{/* docs/start-with-agents-ca.mdx */}
+
+export const metadata = {
+  title: "Comença amb un agent d'IA",
+  sidebarTitle: "Comença amb un agent",
+  description: "Fes servir Postext sense programar: obre Claude Code, Antigravity, Codex o qualsevol agent d'IA per crear publicacions noves, replicar documents existents, guiar l'estètica i iterar visualment",
+  lang: 'ca',
+  lastUpdated: '2026-12-14',
+  readingTime: '7 min',
+  order: 0,
+  plainSummary: "No cal saber programar, aprendre Markdown ni dominar programes de maquetació per publicar amb Postext. Obre el sistema d'agents que prefereixis, com Claude Code, Antigravity o Codex, i demana-li que utilitzi Postext per al teu llibre, informe, revista o curs. Aquesta guia mostra com replicar un document que ja tens o crear-ne un de nou des de zero. També explica com compartir les teves preferències estètiques en llenguatge natural i iterar sobre les pàgines acabades des del navegador.",
+};
+
+# Comença amb un agent d'IA
+
+**Obre el teu sistema agèntic preferit i digues-li que utilitzi Postext per al que vols. Amb això n'hi ha prou.**
+
+No necessites saber com funciona Postext per dins, aprendre cap sintaxi especial ni barallar-te amb programes complexos de maquetació per produir llibres, revistes, informes, quaderns d'exercicis o manuals amb qualitat d'impremta. Si ja fas servir un agent d'IA —**Claude Code**, **Antigravity**, **Codex**, Cursor, Gemini CLI o qualsevol eina compatible—, pots deixar la part tècnica en mans de l'agent i centrar-te en les teves idees, el contingut i l'aspecte que vols aconseguir.
+
+## Per què combinar Postext amb un agent d'IA
+
+Quan demanes directament a una IA general un PDF o un document de Word, sol improvisar un disseny fràgil: salts de pàgina incòmodes, columnes desequilibrades, marges irregulars, notes a peu fora de lloc i imatges que cauen on no toca. Corregir un sol paràgraf sovint desmunta les deu pàgines següents.
+
+**Postext resol aquest problema d'arrel.** És un motor editorial real basat en cinc segles d'ofici tipogràfic: columnes equilibrades, partició sil·làbica acurada, control de vídues i òrfenes, numeració i referències creuades automàtiques, notes a peu a la seva columna, cobertes amb llom calculat automàticament i tipografia nativa en 12 idiomes. Com que Postext separa netament el text de les regles de disseny, un agent d'IA pot maquetar, redissenyar, traduir i revisar una publicació sencera sense trencar mai la composició.
+
+Amb un sol projecte obtens exactament les mateixes pàgines a punt per a:
+
+- **PDF a punt per a impremta** (amb cobertes, sangs i accessibilitat PDF/UA)
+- **Pàgines web interactives** i vista de llibre **Foli en 3D**
+- **Llibres electrònics EPUB 3** i paquets formatius **SCORM**
+- **Paquets portables `.postext`** que pots obrir i revisar al navegador sense instal·lar res
+
+## Tot el que necessites per començar
+
+No cal configurar res abans. Obre l'agent a la carpeta on tinguis les notes o els fitxers i esmenta **Postext** (`https://postext.dev`) des del primer missatge.
+
+```text
+Fes servir Postext (https://postext.dev) per dissenyar i maquetar aquesta publicació.
+Llegeix postext.dev/llms.txt (o instal·la la skill oficial de Postext si t'ajuda),
+genera imatges de vista prèvia perquè revisem junts el resultat i empaqueta un
+fitxer .postext que pugui obrir al Sandbox de Postext.
+```
+
+Els agents moderns llegeixen automàticament `https://postext.dev/llms.txt` o instal·len la skill oficial de Postext (`npx skills add drnachio/postext --skill postext-port`) quan la necessiten. Tu mantens una conversa natural de principi a fi.
+
+## Dues maneres de començar
+
+La majoria de persones arriben a Postext amb un d'aquests dos objectius: replicar una publicació que ja tenen o crear-ne una de nova des de zero.
+
+### 1. Replicar treballs que ja tens
+
+Si ja tens un llibre, manual, informe, catàleg, presentació o curs en **PDF**, **Word (`.docx`)**, **PowerPoint (`.pptx`)**, **InDesign (`.idml`)**, **EPUB**, **HTML** o fins i tot pàgines escanejades, el teu agent pot reconstruir-lo a Postext respectant fidelment les seves regles de disseny —o renovant-les allà on li demanis.
+
+1. **Reuneix el material en una carpeta:** posa el document original juntament amb les fotos d'alta resolució, logotips o gràfics que tinguis.
+2. **Digues a l'agent què conservar i què millorar:** aclareix si busques una còpia fidel pàgina per pàgina o un redisseny més net partint del mateix contingut.
+3. **Indica edicions i idiomes:** si ets titular de l'obra i vols una edició traduïda, bilingüe o una versió d'alumne i una altra de professor, digues-ho des del principi.
+
+```text
+En aquesta carpeta trobaràs el meu informe en PDF (informe-anual.pdf) i els nostres
+logotips a /recursos. Fes servir Postext (https://postext.dev) per recrear-lo com un
+projecte net de Postext que respecti les regles de disseny originals (marges, cos a
+dues columnes, requadres destacats i taules). Comença pel primer capítol perquè en
+pugui revisar l'aspecte abans de convertir la resta, i exporta un fitxer .postext
+per obrir-lo al Sandbox.
+```
+
+Un cop la publicació viu a Postext, futures actualitzacions, noves edicions i traduccions costen minuts en lloc d'hores recol·locant caixes a mà.
+
+### 2. Crear una publicació nova des de zero
+
+No necessites cap disseny previ per començar. Pots aportar notes soltes, transcripcions, un esborrany de Word, un guió, fulls de càlcul o simplement una idea, i demanar a l'agent que proposi tant l'estructura com el disseny visual.
+
+Explica-li quatre coses senzilles:
+
+- **Què vols crear:** una novel·la de butxaca, un informe executiu A4, una revista, un quadern de curs amb exercicis, un catàleg de productes o una guia pràctica.
+- **Qui ho llegirà i on:** llibre imprès, PDF descarregable, lector d'e-books (EPUB) o lectura interactiva al web.
+- **Quin material base tens:** assenyala-li les notes, esborranys, dades o imatges (o demana-li que primer definiu l'índex junts).
+- **Quin to visual busques:** descrit en paraules quotidianes o amb imatges de referència.
+
+```text
+Vull crear un manual de benvinguda d'unes 40 pàgines per a noves incorporacions
+fent servir Postext (https://postext.dev). Les meves notes en brut són a notes.docx
+i les fotos de l'equip i el logotip són a /imatges. Dissenya'l com un llibre A5 net
+i proper, amb obertures de capítol clares, requadres de consells i índex. Primer
+proposa l'estructura i genera una mostra visual de 4 pàgines del capítol 1 per
+acordar l'estètica abans de maquetar el llibre sencer.
+```
+
+## Com donar-li l'input estètic (sense argot tècnic)
+
+No cal conèixer termes com *interlineat*, *retícula base* o *justificació Knuth–Plass* per dirigir l'aspecte de la teva publicació. La millor direcció d'art funciona amb llenguatge quotidià i exemples concrets.
+
+### Comparteix referències visuals
+
+Una sola imatge comunica més que una pàgina d'adjectius. Deixa qualsevol d'aquests fitxers a la carpeta del projecte i indica'ls a l'agent:
+
+- Captures o fotos de llibres, revistes o informes l'estil dels quals t'agradi
+- La guia de marca de la teva organització, una captura del web, el logotip o la paleta de colors
+- Un número anterior o una edició prèvia el caràcter de la qual vulguis conservar
+
+Digues a l'agent **què t'agrada** de cada referència: *"M'encanten els marges amplis i els números grans de capítol de referencia-1.png, però fes servir el nostre blau marí i sorra càlida de marca.pdf."*
+
+### Descriu la sensació i el ritme de lectura
+
+Fes servir aquesta guia ràpida quan no sàpigues com expressar el que tens al cap:
+
+<table>
+  <thead>
+    <tr>
+      <th>Què t'importa</th>
+      <th>Com dir-ho en paraules planes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Mida i format</strong></td>
+      <td>"Llibre de butxaca (13 × 20 cm)", "Informe estàndard A4", "Revista quadrada visual", "Guia de camp compacta".</td>
+    </tr>
+    <tr>
+      <td><strong>Personalitat i to</strong></td>
+      <td>"Novel·la literària càlida", "Informe anual net d'estil suís", "Quadern educatiu dinàmic", "Monografia acadèmica serena", "Fanzín editorial atrevit".</td>
+    </tr>
+    <tr>
+      <td><strong>Aire i densitat</strong></td>
+      <td>"Marges generosos que convidin a llegir sense pressa", "Referència compacta a dues columnes que aprofiti bé cada pàgina".</td>
+    </tr>
+    <tr>
+      <td><strong>Paleta de color</strong></td>
+      <td>"Tinta negra sobre paper crema amb un únic accent vermelló", "Cada part amb el seu propi color de banda", "Blanc i negre pur per imprimir econòmicament".</td>
+    </tr>
+    <tr>
+      <td><strong>Sensació tipogràfica</strong></td>
+      <td>"Lletra clàssica amb serifa fàcil de llegir al text i títols moderns sense serifa", "Tipografia neta sense serifa a tot el document", "Jerarquia clara per escanejar ràpid".</td>
+    </tr>
+    <tr>
+      <td><strong>Elements editorials</strong></td>
+      <td>"Requadres ombrejats d'idees clau", "Notes al marge al costat dels paràgrafs importants", "Exercicis d'alumne amb edició a part de solucions", "Coberta completa d'impremta amb llom".</td>
+    </tr>
+  </tbody>
+</table>
+
+### Demana dues propostes visuals sobre un capítol primer
+
+Abans que l'agent maqueti un llibre sencer de 150 pàgines, demana-li que compongui **només el primer capítol** amb dues propostes estètiques diferents i t'ensenyi les pàgines renderitzades (o dos fitxers `.postext`). Comparar pàgines reals una al costat de l'altra fa molt fàcil decidir: *"Em quedo amb els marges i títols de l'opció A, però amb els requadres i el color més càlid de l'opció B."*
+
+## Com iterar amb un document a Postext
+
+El gran avantatge de treballar amb un agent i Postext és la facilitat amb què evoluciona un document un cop existeix el primer esborrany.
+
+### 1. Revisa les pàgines al Sandbox de Postext
+
+Demana a l'agent que desi un **paquet `.postext`**: un únic fitxer autocontingut amb el text, el disseny, les tipografies i les imatges. Obre el [Sandbox de Postext](/ca/sandbox) a qualsevol navegador (sense instal·lar res ni crear cap compte) i carrega el fitxer des de **Llibres → Nou → Obre un fitxer .postext…**.
+
+Dins el Sandbox pots:
+
+- Passar pàgina a pàgina al **Llenç** amb nitidesa d'impremta
+- Revisar el **PDF** exactament tal com sortirà imprès
+- Passar les fulles en 3D a la vista **Foli**, incloses coberta i llom
+- Comprovar a l'instant les versions **HTML** i **EPUB** de la mateixa maquetació
+- Corregir una errata o polir una frase directament sobre la pàgina
+
+### 2. Dona feedback com un editor parlant amb un dissenyador
+
+Quan alguna cosa no t'acabi de convèncer, digues-ho a l'agent en llenguatge natural, exactament com anotaries una prova per a un maquetador:
+
+- **Ajusta l'aspecte:** *"Obre una mica més els marges"*, *"Dona a les obertures de capítol una banda completa de color"*, *"Fes els peus de figura una mica més petits i en cursiva"*, *"Posa el glossari a dues columnes."*
+- **Reorganitza el contingut:** *"Converteix aquests tres casos reals en requadres destacats"*, *"Afegeix un resum amb punts clau al final de cada capítol"*, *"Mantingues la taula comparativa sencera a la mateixa pàgina."*
+- **Crea variants i idiomes:** *"Genera una edició de professor que mostri les solucions de tots els exercicis"*, *"Tradueix el llibre sencer a l'anglès i al francès mantenint exactament el mateix disseny"*, *"Prepara la coberta d'impremta amb l'amplada de llom calculada per a 160 pàgines."*
+
+Com que Postext recalcula tot el llibre de manera neta a cada canvi, cada número de pàgina, entrada de l'índex, nota a peu, referència de figura i columna equilibrada s'actualitza automàticament.
+
+### 3. Deixa que l'agent revisi la seva pròpia feina
+
+Els agents d'IA actuals poden mirar les imatges renderitzades de les pàgines que produeixen. Demana-li que renderitzi vistes prèvies de les pàgines clau i les inspeccioni visualment abans de lliurar-te cada ronda: detectarà automàticament títols massa ajustats, taules massa amples, salts de pàgina estranys o imatges tallades.
+
+## Quatre prompts a punt per copiar
+
+Copia qualsevol d'aquests missatges a Claude Code, Antigravity, Codex o l'agent que prefereixis i adapta els detalls al teu projecte.
+
+### Replicar un document que ja tens
+
+```text
+Fes servir Postext (https://postext.dev) per replicar la publicació de ./original.pdf
+(les imatges d'alta resolució són a ./imatges). Respecta la mida de pàgina,
+l'estructura de columnes, l'estil tipogràfic i els requadres. Comença amb una
+mostra de les primeres 10 pàgines, revisa tu mateix les imatges renderitzades per
+verificar-ne la qualitat visual i exporta un paquet .postext que pugui revisar al
+Sandbox de Postext.
+```
+
+### Crear un llibre o informe nou des de zero
+
+```text
+Fes servir Postext (https://postext.dev) per crear una publicació nova a partir dels
+meus esborranys a ./esborranys. Públic: directius amb poc temps que el llegiran tant
+en PDF com imprès. Format: A4, estil editorial net amb marges generosos, cites
+destacades i taules clares. Proposa primer l'índex i genera després el capítol 1 com
+a prova visual per ajustar el disseny junts.
+```
+
+### Guiar l'estètica amb referències
+
+```text
+Mira ./referencies/doble-pagina.png i ./marca/colors.pdf. Actualitza el nostre
+projecte de Postext perquè capturi aquell ritme editorial serè i aquelles obertures
+de capítol amb força fent servir els nostres colors i logotip. Genera dues variants
+visuals del capítol 1 (una de clàssica amb serifa i una de moderna sense serifa)
+perquè en triï la preferida.
+```
+
+### Iterar, traduir i preparar per a impremta
+
+```text
+Revisa el projecte actual de Postext i aplica aquests canvis:
+1. Dona més aire per dalt i per baix als títols de capítol.
+2. Converteix les llistes d'«Idees clau» en requadres ombrejats.
+3. Afegeix una edició en anglès al costat de la catalana amb exactament el mateix disseny.
+4. Exporta tant un PDF a punt per a impremta com un fitxer .postext actualitzat per al Sandbox.
+```
+
+## Cinc consells per obtenir grans resultats
+
+1. **Tanca primer l'estil amb un sol capítol.** Afinar 8 pàgines és rapidíssim; quan t'encanti l'estil, aplicar-lo a 200 pàgines costa un instant.
+2. **Guarda-ho tot en una mateixa carpeta.** Reuneix esborranys, fotos, logotips, colors de marca i referències visuals al mateix lloc perquè l'agent tingui tot el context.
+3. **Demana sempre PDF i `.postext`.** El PDF serveix per compartir o imprimir a l'instant; el fitxer `.postext` et permet obrir el llibre en 3D, l'HTML, l'EPUB i la coberta al Sandbox quan vulguis.
+4. **Distingeix canvis de text i canvis de disseny.** Quan iteris, deixa clar si vols tocar la redacció o només la presentació: així l'agent mantindrà intacte el text mentre ajusta l'estètica.
+5. **Desa punts de control.** Cada fitxer `.postext` és una còpia completa i portable de la publicació que pots arxivar, compartir amb l'equip o tornar a lliurar a qualsevol agent mesos després.
+
+## Per on seguir (opcional)
+
+Pots treballar per sempre amb el teu agent d'IA sense mirar mai sota el capó. Si algun dia et pica la curiositat:
+
+- **[Sandbox](/ca/docs/sandbox)** — descobreix l'espai visual al navegador on previsualitzar cobertes en 3D, PDF, HTML i EPUB, o retocar text i disseny directament.
+- **[Introducció a Postext](/ca/docs/introduction)** — coneix per què existeix Postext i en què es diferencia la tipografia editorial real d'una pàgina web convencional.
+- **[Skill per a agents](/ca/docs/skill)** — aprofundeix en els detalls tècnics de la skill `postext-port` i els scripts automàtics de migració de catàlegs.

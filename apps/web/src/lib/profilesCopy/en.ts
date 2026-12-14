@@ -4,11 +4,27 @@ export const EN_BUNDLE: LocaleProfilesBundle = {
   profiles: {
     eyebrow: "Built for how you publish",
     title: "How Postext fits into your workflow",
-    lead: "You don’t need to code to typeset a book, and you don’t need to be a book designer to ship press-ready PDFs from TypeScript. Pick your role to see where to start.",
+    lead: "You don’t need to know code or layout software to publish a book—just ask your AI agent to use Postext—and engineers still get a typed engine for press-ready PDFs. Pick your path to see where to start.",
     cards: [
       {
-        id: "publishers",
+        id: "ai",
         color: "blue",
+        badge: "No code · Start from zero",
+        title: "Anyone with an AI agent",
+        pitch: "Open Claude Code, Antigravity, Codex, or whichever agent you prefer and tell it to use Postext. Replicate an existing document or create a brand-new book, describe the aesthetic in plain words, and iterate without ever breaking the layout.",
+        highlights: [
+          "Works with your existing PDF, Word, PowerPoint, or InDesign files—or raw notes",
+          "Guide the look with screenshots, brand colors, or everyday descriptions",
+          "Inspect live 3D books, PDF, HTML, and EPUB in your browser Sandbox",
+        ],
+        ctaLabel: "Start with an AI agent",
+        href: "/docs/start-with-agents",
+        secondaryLabel: "Try the Sandbox",
+        secondaryHref: "/sandbox",
+      },
+      {
+        id: "publishers",
+        color: "night",
         badge: "Publishing & print",
         title: "Publishers & layout designers",
         pitch: "Stop nudging frames by hand every time an edit comes in. Define the template once and let Postext rebalance columns, footnotes, bleeds, and covers automatically.",
@@ -27,7 +43,7 @@ export const EN_BUNDLE: LocaleProfilesBundle = {
         color: "gilt",
         badge: "Writing & teaching",
         title: "Authors, educators & researchers",
-        pitch: "Stay focused on clean Markdown. Postext keeps your footnotes, equations, exercises, and cross-references right where readers expect them.",
+        pitch: "Stay focused on your ideas and prose. Postext keeps your footnotes, equations, exercises, and cross-references right where readers expect them.",
         highlights: [
           "Student and teacher’s editions from a single source file",
           "LaTeX math, engraved music scores, and automated citations",
@@ -54,33 +70,30 @@ export const EN_BUNDLE: LocaleProfilesBundle = {
         secondaryLabel: "Browse code recipes",
         secondaryHref: "/cookbook",
       },
-      {
-        id: "ai",
-        color: "night",
-        badge: "Automation & AI",
-        title: "AI workflows & multilingual publishing",
-        pitch: "Because everything lives in plain text and structured JSON, AI agents can draft, translate, and revise entire books without ever breaking the layout.",
-        highlights: [
-          "Open .postext bundles carrying fonts, assets, and multiple languages",
-          "WebMCP tools and an agent skill ready to port existing publications",
-          "Native typesetting in 12 languages: Latin, Arabic, CJK, and Cyrillic",
-        ],
-        ctaLabel: "Agent porting skill",
-        href: "/docs/skill",
-        secondaryLabel: "WebMCP tools",
-        secondaryHref: "/docs/webmcp",
-      },
     ],
   },
   learning: {
     eyebrow: "Where do I start?",
     title: "Guided paths for your role",
-    lead: "The documentation covers the entire engine, but you don’t have to read it cover to cover. Pick the track that matches what you’re building:",
+    lead: "You don’t have to read technical documentation to get print-grade results. Start from zero with your AI agent, or jump straight into the deeper track that matches what you’re building:",
     paths: [
+      {
+        id: "agent-zero",
+        featured: true,
+        color: "blue",
+        audience: "Start from zero · No code needed",
+        title: "Open your AI agent and tell it to use Postext",
+        summary: "Open Claude Code, Antigravity, Codex, or whichever agent you prefer and simply ask it to use Postext for what you want—replicating an existing document, creating one from scratch, sharing aesthetic references, and iterating visually.",
+        steps: [
+          { label: "Start with an AI agent: create, replicate, style, and iterate", href: "/docs/start-with-agents" },
+          { label: "Inspect and refine your pages in the Sandbox", href: "/docs/sandbox" },
+          { label: "What Postext does and why it beats generic PDFs", href: "/docs/introduction" },
+        ],
+      },
       {
         id: "start",
         color: "blue",
-        audience: "First time",
+        audience: "Hands-on basics",
         title: "Understand Postext in 15 minutes",
         summary: "See why Postext exists, experiment with a live book in the browser, and learn the essentials of enriched Markdown.",
         steps: [
@@ -116,9 +129,9 @@ export const EN_BUNDLE: LocaleProfilesBundle = {
       {
         id: "ai",
         color: "night",
-        audience: "AI & automation",
-        title: "Migrate catalogs or publish with AI agents",
-        summary: "Convert existing books into portable .postext bundles and connect AI agents directly to the layout engine.",
+        audience: "Advanced AI & migration",
+        title: "Migrate catalogs or automate agent pipelines",
+        summary: "Convert existing catalogs into portable .postext bundles and connect AI agents directly to the layout engine.",
         steps: [
           { label: ".postext bundles and collections", href: "/docs/configuration-bundles" },
           { label: "The editorial migration skill", href: "/docs/skill" },

@@ -4,11 +4,27 @@ export const ZH_BUNDLE: LocaleProfilesBundle = {
   profiles: {
     eyebrow: "一套引擎，适配每种工作流",
     title: "Postext 如何融入你的日常工作",
-    lead: "排一本好书不必懂代码，用代码生成印刷级 PDF 也不必精通版式设计。选一个最贴近你的角色，看看从哪里开始最顺手。",
+    lead: "排一本印刷级好书不必懂代码也不必学排版软件——只要让你的 AI 智能体调用 Postext——而工程团队依然拥有类型完备的排版引擎。选一条最适合你的入口。",
     cards: [
       {
-        id: "publishers",
+        id: "ai",
         color: "blue",
+        badge: "零代码 · 从零开始",
+        title: "任何使用 AI 智能体的创作者",
+        pitch: "打开 Claude Code、Antigravity、Codex 或你常用的任意智能体，直接让它使用 Postext。无论是复刻已有文档还是从零创作新书，用日常语言传达审美需求，就能轻松迭代而不破坏版式。",
+        highlights: [
+          "支持你手头的 PDF、Word、PowerPoint 或 InDesign——也可以只给零散笔记",
+          "用参考截图、品牌配色或大白话描述即可引导视觉风格",
+          "在浏览器沙盒中实时审阅 3D 书册、PDF、HTML 与 EPUB",
+        ],
+        ctaLabel: "用 AI 智能体开始",
+        href: "/docs/start-with-agents",
+        secondaryLabel: "在沙盒中体验",
+        secondaryHref: "/sandbox",
+      },
+      {
+        id: "publishers",
+        color: "night",
         badge: "出版与印前",
         title: "出版机构与排版设计师",
         pitch: "别再因为一处改稿就手动挪动满页文本框。只需定义一次版式模板，Postext 就能自动重排分栏、脚注、出血与封面。",
@@ -27,7 +43,7 @@ export const ZH_BUNDLE: LocaleProfilesBundle = {
         color: "gilt",
         badge: "写作与教学",
         title: "作者、教师与研究者",
-        pitch: "专心用清爽的 Markdown 写内容，其余交给 Postext——脚注、数学公式、随堂练习与交叉引用始终稳稳落在正确位置。",
+        pitch: "专心写好你的内容，其余交给 Postext——脚注、数学公式、随堂练习与交叉引用始终稳稳落在正确位置。",
         highlights: [
           "同一份源文件同时输出学生版与教师版",
           "原生支持 LaTeX 公式、乐谱刻谱与参考文献引用",
@@ -54,33 +70,30 @@ export const ZH_BUNDLE: LocaleProfilesBundle = {
         secondaryLabel: "浏览代码食谱",
         secondaryHref: "/cookbook",
       },
-      {
-        id: "ai",
-        color: "night",
-        badge: "自动化与 AI",
-        title: "AI 工作流与多语种出版",
-        pitch: "书稿与版式规则全部以纯文本和结构化 JSON 存放，AI 智能体可以放心编写、翻译和修订整本书，绝不会弄乱版面。",
-        highlights: [
-          "开放的 .postext 格式，一包收录字体、素材与多语种版本",
-          "内置 WebMCP 工具与开箱即用的出版物迁移技能",
-          "原生支持 12 种语言排版：拉丁文、中文、日文、阿拉伯文与西里尔文",
-        ],
-        ctaLabel: "智能体迁移技能",
-        href: "/docs/skill",
-        secondaryLabel: "WebMCP 工具",
-        secondaryHref: "/docs/webmcp",
-      },
     ],
   },
   learning: {
     eyebrow: "从哪里开始？",
     title: "按角色定制的学习路线",
-    lead: "文档覆盖了引擎的方方面面，但你不必从头读到尾。挑一条最契合当前目标的路线出发即可：",
+    lead: "不必啃完技术文档就能做出印刷级成品。你可以直接用 AI 智能体从零开始，也可以按自己的角色进入更深入的专题路线：",
     paths: [
+      {
+        id: "agent-zero",
+        featured: true,
+        color: "blue",
+        audience: "从零开始 · 无需编程",
+        title: "打开你的 AI 智能体，直接让它使用 Postext",
+        summary: "打开 Claude Code、Antigravity、Codex 或任意智能体，告诉它你想用 Postext 做什么——复刻已有作品、从零创作新书、传达审美参考，并可视化反复打磨。",
+        steps: [
+          { label: "用 AI 智能体开始：创作、复刻、定风格与迭代", href: "/docs/start-with-agents" },
+          { label: "在沙盒中审阅并微调页面", href: "/docs/sandbox" },
+          { label: "了解 Postext 的价值以及为何胜过普通 PDF", href: "/docs/introduction" },
+        ],
+      },
       {
         id: "start",
         color: "blue",
-        audience: "初次接触",
+        audience: "动手入门",
         title: "15 分钟快速上手 Postext",
         summary: "了解它为什么诞生，在浏览器里亲手试排一本书，掌握撰写第一份文档的基本语法。",
         steps: [
@@ -116,8 +129,8 @@ export const ZH_BUNDLE: LocaleProfilesBundle = {
       {
         id: "ai",
         color: "night",
-        audience: "AI 与自动化",
-        title: "迁移书目或接入 AI 智能体",
+        audience: "进阶 AI 与迁移",
+        title: "批量迁移书目或搭建智能体流水线",
         summary: "把现有出版物转换成可复用的 .postext 文件包，让 AI 智能体直接驱动排版引擎。",
         steps: [
           { label: ".postext 文件包与丛书管理", href: "/docs/configuration-bundles" },

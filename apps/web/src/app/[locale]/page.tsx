@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { Navbar } from "@/components/landing/Navbar";
 import { HeroSection } from "@/components/landing/sections/HeroSection";
 import { InShortSection } from "@/components/landing/sections/InShortSection";
+import { AgentStartSection } from "@/components/landing/sections/AgentStartSection";
 import { ShowreelSection } from "@/components/landing/sections/ShowreelSection";
 import { AboutSection } from "@/components/landing/sections/AboutSection";
 import { FiguresSection } from "@/components/landing/sections/FiguresSection";
@@ -32,6 +33,7 @@ export default async function Home({
         <HeroSection />
         {/* The page in plain words (WCAG 3.1.5), under the cover. */}
         <InShortSection />
+        <AgentStartSection />
         <ShowreelSection />
         <AboutSection />
         <FiguresSection />

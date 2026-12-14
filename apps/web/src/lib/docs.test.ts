@@ -79,6 +79,7 @@ describe("docs table of contents", () => {
 
   it("lists the docs in order, every language alike", () => {
     expect(docs.map((d) => d.slug)).toEqual([
+      "start-with-agents",
       "introduction",
       "architecture",
       ...CHAPTER_PAGES.architecture!,
@@ -142,8 +143,9 @@ describe("docs table of contents", () => {
     }
   });
 
-  it("numbers the pages 1 to 73 and gives Part II the Configuration reference, the craft pages, Comics, Music notation, Diagrams, Exercises, Composed pages, Special inks and die-cuts and Print covers, and Part III the Sandbox, the guides, Journal articles and JATS, the skill, the command line, WebMCP and Integration", () => {
-    expect(docs.map((d) => d.locales.en!.order)).toEqual(docs.map((_, i) => i + 1));
+  it("numbers the pages 0 to 73 and gives Part I Start with an agent, Introduction and Architecture, Part II the Configuration reference, the craft pages, Comics, Music notation, Diagrams, Exercises, Composed pages, Special inks and die-cuts and Print covers, and Part III the Sandbox, the guides, Journal articles and JATS, the skill, the command line, WebMCP and Integration", () => {
+    expect(docs.map((d) => d.locales.en!.order)).toEqual(docs.map((_, i) => i));
+    expect(order("start-with-agents")).toBe(0);
     expect(order("configuration")).toBe(4);
     expect(CONFIGURATION_PAGES.map((slug) => order(slug))).toEqual(CONFIGURATION_PAGES.map((_, i) => 5 + i));
     expect([order("justification"), order("document-format")]).toEqual([25, 26]);
@@ -154,7 +156,7 @@ describe("docs table of contents", () => {
     expect(order("composed-pages")).toBe(42);
     expect(order("special-inks-die-cuts")).toBe(44);
     expect(order("print-covers")).toBe(45);
-    for (const slug of ["introduction", "architecture", ...CHAPTER_PAGES.architecture!]) {
+    for (const slug of ["start-with-agents", "introduction", "architecture", ...CHAPTER_PAGES.architecture!]) {
       expect(docPart(order(slug)!).key, slug).toBe("foundations");
     }
     for (const slug of ["configuration", ...CONFIGURATION_PAGES, "justification", "document-format", ...CHAPTER_PAGES["document-format"]!, "chinese-layout", "arabic-layout", "japanese-layout", "cyrillic-layout", "comics", "music", "diagrams", "exercises", "composed-pages", ...CHAPTER_PAGES["composed-pages"]!, "special-inks-die-cuts", "print-covers"]) {

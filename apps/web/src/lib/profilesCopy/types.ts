@@ -23,6 +23,7 @@ export interface ProfilesSectionCopy {
 export interface LearningPathCopy {
   id: string;
   color: PartColor;
+  featured?: boolean;
   audience: string;
   title: string;
   summary: string;

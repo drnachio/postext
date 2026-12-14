@@ -44,7 +44,7 @@
     "chapter": "Capítulo",
     "contentsTitle": "Documentação",
     "contentsKicker": "Guia e referência do Postext",
-    "contentsLead": "Tudo o que você precisa para dominar o Postext, organizado em três partes: como o motor funciona por dentro, como criar páginas com rigor de gráfica e como levá-lo para o seu fluxo de trabalho.",
+    "contentsLead": "Comece do zero com o seu agente de IA sem escrever uma linha de código, ou explore as três partes da documentação: como o motor funciona por dentro, como criar páginas com rigor de gráfica e como levá-lo para o seu fluxo de trabalho.",
     "readingTime": "Tempo de leitura",
     "previousChapter": "Anterior",
     "nextChapter": "Próximo",
@@ -329,7 +329,7 @@
   "Hero": {
     "kicker": "Motor editorial de código aberto",
     "title": "O <em>tipógrafo</em> programável para a web",
-    "subtitle": "Escreva em Markdown limpo e deixe o Postext compor páginas com qualidade de gráfica: justificação Knuth-Plass, colunas equilibradas e figuras sempre no lugar certo. Publique em HTML, canvas, EPUB ou PDF pronto para impressão direto do navegador.",
+    "subtitle": "Basta pedir ao seu agente de IA favorito para usar o Postext — ou escrever em texto limpo — para obter páginas com qualidade de gráfica: colunas equilibradas, tipografia cuidada e figuras sempre no lugar certo. Publique em HTML, canvas, EPUB ou PDF pronto para impressão direto do navegador.",
     "getStarted": "Começar em 1 minuto",
     "openSandbox": "Testar no Sandbox",
     "openGuide": "Abrir o guia interativo do Postext no Sandbox",
@@ -8432,7 +8432,7 @@
   },
   "PlainLanguage": {
     "heading": "Em poucas palavras",
-    "home": "O Postext é uma ferramenta livre e gratuita para criar e diagramar livros, revistas, apostilas e relatórios. Você só precisa escrever o texto com marcações bem simples, e o Postext dá a ele forma de página impressa. Ele aplica as mesmas regras usadas pelas editoras há séculos para deixar a leitura confortável e agradável. Depois, você pode publicar essas páginas no seu site, integrá-las a um aplicativo ou exportar um PDF pronto para a gráfica. Serve tanto para quem escreve ou ensina quanto para quem projeta ou programa.",
+    "home": "O Postext é uma ferramenta livre e gratuita para criar e diagramar livros, revistas, apostilas e relatórios. Você não precisa saber programar nem dominar programas de diagramação: basta abrir seu agente de IA preferido, como Claude Code, Antigravity ou Codex, e pedir que ele use o Postext para o que você precisa. Você pode replicar um documento que já tem, criar um novo do zero, explicar o visual desejado em palavras simples e revisar as páginas prontas no navegador. O Postext aplica as regras editoriais da impressão clássica e exporta para a web, e-books ou PDF pronto para a gráfica.",
     "privacy": "Este site não coleta os seus dados pessoais. Ele guarda apenas um pequeno arquivo, chamado cookie, no seu navegador para lembrar a sua resposta ao aviso de cookies. Hoje não usamos cookies de análise nem de publicidade, e se um dia isso mudar vamos perguntar antes. Você pode consultar ou pedir a exclusão de qualquer dado pela nossa página no GitHub.",
     "cookies": "Um cookie é um pequeno arquivo que um site guarda no seu navegador. Aqui usamos apenas um para lembrar a sua escolha no aviso de cookies por um ano. Ele é necessário para o site funcionar, mas você pode apagá-lo quando quiser nas configurações do navegador. Não há rastreadores nem publicidade.",
     "license": "Você pode usar o Postext de graça em projetos pessoais ou comerciais. Pode copiar, adaptar, compartilhar e vender os livros ou produtos que criar com ele. Só pedimos que mantenha o aviso de autoria e licença ao redistribuir o código. O software é oferecido como está, sem garantias legais."
