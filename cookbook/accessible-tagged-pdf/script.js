@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 039 · Accessible tagged PDF (PDF/UA) ═════════════════════
 // https://postext.dev/en/cookbook/accessible-tagged-pdf
 // Code: MIT · Text: original (CC BY 4.0) · Pictograms: generated in code (CC BY 4.0)
-// Fonts: Atkinson Hyperlegible Next and Mono, Public Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, parseTSV,
-} from 'https://esm.sh/postext';
+// Fonts: Atkinson Hyperlegible Next and Mono, Public Sans (SIL OFL 1.1) · Needs postext ≥ 1.136.0
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, parseTSV }
+  from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'es'; // @lang: the language of the sample document (this recipe is Spanish only)
@@ -13,18 +12,12 @@ const RECIPE = 'accessible-tagged-pdf';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: text colours chosen for their contrast, and never a colour without its name
 const palette = {
-  ink: '#14243a', // text: 15.6:1 on white
-  navy: '#173556', // bands: white type on it 12.5:1
-  signal: '#f2b705', // yellow: only on navy (6.9:1) or as a fill, never as text on white
-  tint: '#e8eef5', // header cells and boxes: ink on it 13.4:1
-  rule: '#aebccb', // table rules
-  muted: '#4a5a6e', // footer and colophon: 7.0:1 on white
-  paper: '#ffffff',
+  ink: '#14243a', navy: '#173556', // text 15.6:1 on white; white on navy 12.5:1
+  signal: '#f2b705', tint: '#e8eef5', // yellow on navy 6.9:1 (never on white); ink on tint 13.4:1
+  rule: '#aebccb', muted: '#4a5a6e', paper: '#ffffff', // table rules; footer/leaders 7.0:1
 };
-// every colour is linked to its palette entry by id
-const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-// 'main-color' is the id the engine's default styles link to: any default left in them is navy
-const colorPalette = [...Object.entries(palette), ['main-color', palette.navy]]
+const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id }); // linked by paletteId
+const colorPalette = [...Object.entries(palette), ['main-color', palette.navy]] // defaults → navy
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 const BIN = { amarillo: '#f2b705', azul: '#1f6fc5', verde: '#2e8b4a', marron: '#8a5a2f',
   gris: '#6b7480' }; // the street bins' colours, for the pictograms and the swatches
@@ -34,14 +27,12 @@ const cell = (text) => (text in NAME // an unknown colour ('none') draws an empt
   ? `:swatch{color="${BIN[text] ?? 'none'}"} ${NAME[text]}` : text);
 // #endregion
 
-const TRIM = [210, 297]; // A4, the size residents print at home
-const [TOP, FOOT, SIDE, LEAD] = [20, 22, 18, 15.5]; // margins in mm, not mirrored; leading in pt
+const [TRIM, TOP, FOOT, SIDE, LEAD] = [[210, 297], 20, 22, 18, 15.5]; // A4, margins mm, lead pt
 const [PX, FIGURE, STREET] = [12, [83, 30], [174, 44]]; // drawings: px per mm, sizes in mm
-const face = (fontFamily, fontWeight, size, more) => ({ fontFamily, fontWeight, fontSize: pt(size),
-  ...more });
+const face = (fontFamily, fontWeight, s, m) => ({ fontFamily, fontWeight, fontSize: pt(s), ...m });
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
-const text = (id, content, style, placement) => ({ kind: 'text', id, content, align: 'left',
-  ...style, placement }); // a heading's design wraps its text; the footer clips its own
+const text = (id, content, s, placement) => ({ kind: 'text', id, content, align: 'left', ...s,
+  placement }); // a heading's design wraps its text; the footer clips its own
 
 // #region answer: the alt text and header cells the tags take from the resources
 // renderToPdf writes a tagged PDF by default: the tag tree follows the headings, paragraphs,
@@ -64,16 +55,16 @@ const resources = () => [
   table('horarios', horarios, [2.2, 4, 1.4], 'Días y horas de recogida.',
     'Qué días y desde qué hora se vacía cada contenedor.'),
   { id: 'calle', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0, // the cover's row:
-    svg: { fileId: 'calle.svg', width: STREET[0] * PX, height: STREET[1] * PX } }, // an artifact
-];
+    svg: { fileId: 'calle.svg', width: STREET[0] * PX, height: STREET[1] * PX } }]; // an artifact
 const exportPdf = (doc) => renderToPdf(doc, { fontProvider: fontsourceProvider,
   resourceBytes: imageBytes }); // accessible and outlines default to true
 // #endregion
 
 // #region headings: one outline: cover and contents unnumbered, then sections 1 and 2 with H2s
-const [BAND, COVER] = [54, 176]; // mm from the trim top to the foot of each band
-const band = (height) => ({ kind: 'box', id: 'band', style: { backgroundColor: col('navy') },
-  placement: { ...at('bleed', 'top-left'), size: { width: 'fill', height: mm(height) } } });
+const [BAND, COVER, NONE] = [54, 176, { elements: [] }]; // mm from trim top to each band's foot
+const band = (h, to = 'bleed', id = 'band', hue = 'navy', y = 0) => ({ kind: 'box', id,
+  style: { backgroundColor: col(hue) },
+  placement: { ...at(to, 'top-left', 0, y), size: { width: 'fill', height: mm(h) } } });
 const display = (size, hue) => face('Public Sans', 800, size, { lineHeight: 1, color: col(hue) });
 const section = { enabled: true, slot: { elements: [band(BAND),
   text('number', '{number}', display(64, 'signal'), at('container', 'top-left', 0, 4)),
@@ -81,8 +72,7 @@ const section = { enabled: true, slot: { elements: [band(BAND),
     { ...at('#number', 'right-of', 6, 3.5), size: { width: mm(130) } })] } };
 // A heading design's text is tagged as the heading, so the cover's band holds only the title.
 const cover = { enabled: true, minHeight: mm(COVER - TOP + 24), slot: { elements: [band(COVER),
-  { kind: 'box', id: 'kerb', style: { backgroundColor: col('signal') },
-    placement: { ...at('bleed', 'top-left', 0, COVER), size: { width: 'fill', height: mm(3) } } },
+  band(3, 'bleed', 'kerb', 'signal', COVER),
   { kind: 'image', id: 'bins', resourceId: 'calle', // the wheels stand on the kerb
     placement: { ...at('#kerb', 'align-bottom', SIDE), size: { width: mm(STREET[0]) } } },
   text('title', '{titleText}', display(66, 'paper'),
@@ -91,64 +81,76 @@ const plain = (id, more) => ({ id, numbered: false, span: 'column', ...more,
   advancedDesign: { enabled: false }, fontSize: pt(26), lineHeight: pt(2 * LEAD) });
 const headingStyles = [
   { id: 'portada', numbered: false, toc: false, span: 'page', advancedDesign: cover,
-    layout: { layoutType: 'single' }, footer: { elements: [] } },
+    layout: { layoutType: 'single' }, footer: NONE },
   plain('indice', { toc: false }), // the contents leave their own heading out
-  plain('presentacion', { breakBefore: { enabled: false } }), // gotcha: style-inherits-break
-];
-const headings = { fontFamily: 'Public Sans', fontWeight: 800, color: col('ink'),
-  levels: [ // parity 'any': a section opens the next page, whichever side it falls on
-    { level: 1, numberingTemplate: '{1}', breakBefore: { enabled: true, parity: 'any' },
-      span: 'page', advancedDesign: section, marginBottom: pt(LEAD) }, // 9.7 mm under the band
-    { level: 2, fontWeight: 700, fontSize: pt(13.5), lineHeight: pt(LEAD), marginTop: pt(0),
-      marginBottom: pt(0) }, // the line above an H2 is the paragraph's, or the resource's, gap
-  ] };
+  plain('presentacion', { breakBefore: { enabled: false } })]; // gotcha: style-inherits-break
+const headings = { fontFamily: 'Public Sans', fontWeight: 800, color: col('ink'), levels: [
+  { level: 1, numberingTemplate: '{1}', breakBefore: { enabled: true, parity: 'any' },
+    span: 'page', advancedDesign: section, marginBottom: pt(LEAD) }, // 9.7 mm under the band
+  { level: 2, fontWeight: 700, fontSize: pt(13.5), lineHeight: pt(LEAD), marginTop: pt(0),
+    marginBottom: pt(0) }] }; // the line above an H2 is the paragraph's, or the resource's, gap
 // #endregion
 
 // #region contents: the H1s and H2s with their page numbers; each row links in the PDF
 const [NUMBER, GAP] = [6, 2.5]; // mm: the number column and the gap before a title
 const toc = { levels: [{ level: 1, ...face('Public Sans', 700, 12), numberWidth: mm(NUMBER),
   numberGap: mm(GAP), marginTop: pt(LEAD / 2) }, { level: 2, indent: mm(NUMBER + GAP) }],
-  unnumbered: { indent: mm(NUMBER + GAP) }, leader: { gap: mm(1.5) }, // Presentación: no number
+  unnumbered: { indent: mm(NUMBER + GAP) }, // Presentación: no number
+  leader: { gap: mm(1.5), color: col('muted'), fontWeight: 400 },
   // The page numbers, and the leaders with them, in the text face
   pageNumber: { fontFamily: 'Atkinson Hyperlegible Next', fontWeight: 700, width: mm(8) } };
 // #endregion
 
-const label = (size, color, weight = 400) => face('Atkinson Hyperlegible Mono', weight, size,
-  { color: col(color) });
+const label = (s, hue, w = 400) => face('Atkinson Hyperlegible Mono', w, s, { color: col(hue) });
 const footer = { elements: [ // the PDF tags these as pagination artifacts
   text('where', '{title} · Castrovalle', { ...label(7.5, 'muted'), letterSpacing: pt(0.6),
     overflow: 'clip' }, at('container', 'bottom-left', 0, -11)),
   text('folio', '{pageNumber}', { ...label(9, 'ink', 700), align: 'right', overflow: 'clip' },
     at('container', 'bottom-right', 0, -10.6))] };
 
-const config = () => ({
+const pStyles = [{ id: 'entradilla', fontSize: pt(17), lineHeight: pt(24) },
+  { id: 'carta', fontSize: pt(12), lineHeight: pt(18), spaceBetween: pt(9) },
+  { id: 'sello', ...label(9, 'ink'), lineHeight: pt(LEAD), marginTop: pt(7 * LEAD) }, // cover foot
+  { id: 'colofon', ...label(7, 'muted'), lineHeight: pt(10), marginTop: pt(LEAD) }];
+
+// Screen edition (htmlViewer.overrides): single-column flow, compact cover, no running feet.
+const slot = (h, elements) => ({ enabled: true, minHeight: mm(h), slot: { elements } });
+const screen = { page: { margins: { top: mm(14), bottom: mm(14) } }, header: NONE, footer: NONE,
+  layout: { layoutType: 'single' }, headings: { levels: [{ level: 1, span: 'column',
+    breakBefore: { enabled: false }, marginTop: pt(LEAD * 1.5), marginBottom: pt(LEAD),
+    advancedDesign: slot(24, [band(24, 'container'),
+      text('number', '{number}', display(34, 'signal'), at('container', 'top-left', 5, 5.5)),
+      text('title', '{titleText}', display(20, 'paper'),
+        { ...at('#number', 'right-of', 4, 2.5), size: { width: mm(112) } })]) },
+  headings.levels[1]] }, headingStyles: [{ ...headingStyles[0], span: 'column',
+    advancedDesign: slot(112, [band(112), band(3, 'bleed', 'kerb', 'signal', 112),
+      { ...cover.slot.elements[2], placement: { ...at('#kerb', 'align-bottom'),
+        size: { width: 'fill' } } }, text('title', '{titleText}', display(48, 'paper'),
+        { ...at('container', 'top-left', 0, 10), size: { width: 'fill' } })]) },
+  plain('indice', { toc: false, marginTop: pt(LEAD * 1.5) }), headingStyles[2]],
+  paragraphStyles: pStyles.map((s) => (s.id === 'sello' ? { ...s, marginTop: pt(LEAD) } : s)) };
+
+const config = {
   // #region identity: the language the PDF declares, and captions in that language
   locale: LANG, // → /Lang es, and "Figura", "Tabla" in the captions and the citations
   // /Title and /Author come from the frontmatter's title and author
   // #endregion
-  colorPalette, headings, headingStyles, toc, footer,
-  header: { elements: [] }, // each page opens with an H1, so the folio goes in the footer
+  colorPalette, headings, headingStyles, toc, footer, paragraphStyles: pStyles, header: NONE,
   page: { width: mm(TRIM[0]), height: mm(TRIM[1]), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(FOOT), left: mm(SIDE), right: mm(SIDE) } },
   layout: { gutterWidth: mm(8) }, // two columns: the default layout
   bodyText: { fontFamily: 'Atkinson Hyperlegible Next', fontSize: pt(10.5), lineHeight: pt(LEAD),
-    color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), textAlign: 'left',
-    firstLineIndent: mm(0), paragraphSpacing: true }, // ragged right
+    color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), linkColor: col('navy'),
+    textAlign: 'left', firstLineIndent: mm(0), paragraphSpacing: true }, // ragged right
   unorderedLists: { color: col('ink'), marginTop: pt(0), marginBottom: pt(LEAD) },
   orderedLists: { color: col('ink'), fontWeight: 700, marginTop: pt(0), marginBottom: pt(LEAD) },
-  paragraphStyles: [{ id: 'entradilla', fontSize: pt(17), lineHeight: pt(24) },
-    { id: 'carta', fontSize: pt(12), lineHeight: pt(18), spaceBetween: pt(9) },
-    // the council's imprint drops seven lines below the lead, to the cover's last line
-    { id: 'sello', ...label(9, 'ink'), lineHeight: pt(LEAD), marginTop: pt(7 * LEAD) },
-    { id: 'colofon', ...label(7, 'muted'), lineHeight: pt(10), marginTop: pt(LEAD) }],
   calloutStyles: [{ id: 'formatos', background: col('tint'), padding: mm(4), snapToGrid: false,
     titleStyle: { ...label(8, 'navy', 700), letterSpacing: pt(0.6), textTransform: 'uppercase' },
     marginTop: mm(4.5), body: { fontSize: pt(10), lineHeight: pt(14.5) } }],
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('tint'), headerColor: col('ink'), headerFontSize: pt(9.5),
     bodyFontSize: pt(9.5), cellPadding: mm(1.35) }, // faces and colours follow the body text
-  captionStyle: { fontSize: pt(9) },
-});
+  captionStyle: { fontSize: pt(9) }, htmlViewer: { overrides: screen } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -237,9 +239,9 @@ function drawReadingOrder(ctx, page, scale) {
     ctx.font = `700 ${r * 0.95}px "Atkinson Hyperlegible Mono"`;
     const lw = ctx.measureText(label).width + r * 0.8;
     ctx.fillStyle = fill;
-    ctx.fillRect(x + w - lw, y - r * 0.55, lw, r * 1.1);
+    ctx.fillRect(x + w - lw, y - r * 0.8, lw, r * 1.1);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(label, x + w - lw / 2, y + r * 0.02);
+    ctx.fillText(label, x + w - lw / 2, y - r * 0.23);
   };
   const marks = readingOrder(page).map((m) => ({ ...m, ...boxOf(m.box) }));
   ctx.save();
@@ -301,7 +303,7 @@ const FONTS = { 'Atkinson Hyperlegible Next': ['400', '400i', '700', '700i'],
 await loadSvg('contenedores.svg', binsSvg(FIGURE, 23));
 await loadSvg('calle.svg', binsSvg(STREET, 36));
 const content = { markdown, resources: resources() };
-const doc = await buildDocumentWithFonts(content, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts(content, config, kitFonts(FONTS));
 showPages(doc, { title: 'Reciclar en el barrio · PDF accesible' });
 showReadingOrder(doc.pages[2]); // page 3: every tagged block numbered in reading order
 offerPdf(() => exportPdf(doc), `${RECIPE}.pdf`);

@@ -59,4 +59,4 @@ Treu la col·locació i la figura 1.1 flota al peu de la primera columna de la p
 
 El codi no pot validar el seu propi PDF, perquè veraPDF funciona fora del navegador. Baixa el fitxer i executa `verapdf -f ua1 accessible-tagged-pdf.pdf`; el PDF capturat per a aquesta pàgina passa la validació. El validador no sap si un text alternatiu descriu la seva imatge, així que escolta també la guia amb un lector de pantalla.
 
-El colofó imprimeix l'adreça web completa perquè la guia es va escriure per a postext 1.4.1, en què un enllaç de Markdown imprimia les seves paraules sense afegir cap enllaç al PDF. Des de postext 1.10 un enllaç `[texto](url)` funciona al PDF i s'etiqueta com a element `Link`, amb les paraules enllaçades com a text.
+El colofó compon `[postext.dev](https://postext.dev)` com a enllaç de Markdown: funciona al PDF, s'etiqueta com a element `Link` i, com que el text enllaçat és la mateixa adreça, continua sent útil en imprimir la guia.

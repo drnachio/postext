@@ -118,5 +118,5 @@ Un colchón, una silla o una lavadora no se dejan junto a los contenedores. Si c
 Si tienes una duda que esta guía no resuelve, llama al 010, de lunes a sábado de 8:00 a 20:00, o pregunta en el punto limpio. Las preguntas que más se repitan entrarán en la próxima edición.
 
 :::paragraphs{style="colofon"}
-Castrovalle es un municipio imaginario, y esta guía se escribió para el Recetario de Postext (postext.dev). Compuesta en Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono y Public Sans (SIL Open Font License). Texto e ilustraciones: CC BY 4.0.
+Castrovalle es un municipio imaginario, y esta guía se escribió para el Recetario de Postext ([postext.dev](https://postext.dev)). Compuesta en Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono y Public Sans (SIL Open Font License). Texto e ilustraciones: CC BY 4.0.
 :::
