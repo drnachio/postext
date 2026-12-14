@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "thesis-back-matter",
-  "sourceHash": "0ee3ebd78849c3e11a76b7118c6133aefa59d8f43a8152b3367bcc7afb98e8bd",
+  "sourceHash": "35425111e0f0d54182d38aa197a00f36cc7ce3ee7532eaca54e7a0182c96d996",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.0",
+    "postextPdf": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.046Z",
+  "capturedAt": "2026-12-14T01:50:22.299Z",
   "variants": {
     "en": {
-      "hash8": "6657cde0",
-      "vdtHash": "9ad8a024654ac4415f34781c1db7c6cb78be343d",
+      "hash8": "58725f18",
+      "vdtHash": "a04dcfa0f775849cca682a831fedfda0c1c2aa12",
       "timings": {
-        "importMs": 1870,
-        "fontsMs": 25,
-        "buildMs": 236,
-        "totalMs": 3825,
+        "importMs": 467,
+        "fontsMs": 23,
+        "buildMs": 107,
+        "totalMs": 1284,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Libertinus Serif Display"
         ],
         "pages": 7,
-        "ownLines": 183
+        "ownLines": 198
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 95106,
+          "bytes": 89706,
           "alt": "Opening page 171: 6 Conclusion. Table 6.1. Main results by medium."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 138656,
+          "bytes": 144974,
           "alt": "Page 172: 6.2 Implications for teaching and design."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 81952,
+          "bytes": 81786,
           "alt": "Opening page 173: A Interview guide. Table A.1. Timing of an interview session."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1420,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 56392,
+          "bytes": 56306,
           "alt": "Opening page 176: Index."
         },
         {
@@ -152,18 +152,18 @@
       },
       "pdf": {
         "file": "thesis-back-matter.pdf",
-        "bytes": 107168,
+        "bytes": 106415,
         "pages": 7
       },
       "sandbox": {
         "file": "thesis-back-matter.postext",
-        "bytes": 20545,
+        "bytes": 20872,
         "folio": "8d599631",
         "chapters": [
           {
             "pages": 7,
-            "hash": "62631774635f14fa",
-            "lines": "825fc229c6a31067"
+            "hash": "2c3f06b2a82d3aa2",
+            "lines": "06a30b38564aa742"
           }
         ]
       },
@@ -278,6 +278,14 @@
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
           "headings.snapToGrid",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
           "index",
           "index.color",
           "index.fontFamily",
@@ -328,10 +336,11 @@
           "tableStyle",
           "tableStyle.bodyFontSize",
           "tableStyle.borderColor",
-          "tableStyle.borderWidth",
           "tableStyle.cellPadding",
           "tableStyle.headerBackgroundEnabled",
           "tableStyle.headerFontSize",
+          "tableStyle.heavyRuleWidth",
+          "tableStyle.lightRuleWidth",
           "tableStyle.rules",
           "unorderedLists",
           "unorderedLists.bulletChar"
@@ -345,6 +354,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
@@ -355,7 +365,7 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 866,
+        "configLeaves": 931,
         "designElements": 51,
         "directives": [
           ":::paragraphs",
@@ -416,6 +426,7 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "unnumbered-headings"
@@ -434,16 +445,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
