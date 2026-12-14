@@ -32,7 +32,7 @@
     "react",
     "web-worker"
   ],
-  "version": "1.136.2",
+  "version": "1.136.3",
   "type": "module",
   "license": "MIT",
   "author": {
