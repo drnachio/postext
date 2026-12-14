@@ -126,5 +126,5 @@ Cada poema chino va a dos versos por renglón, de modo que cada renglón queda f
 :::
 
 :::paragraphs{style="colophon"}
-Compuesto en Noto Serif TC, LXGW WenKai TC y Noto Sans TC para el chino, y en Source Serif 4 y Source Sans 3 para el inglés, todas con la licencia SIL Open Font License · Texto chino: Wikisource · Versos ingleses: H. A. Giles, *A History of Chinese Literature*, 1901, libro electrónico 43711 del Proyecto Gutenberg
+Compuesto en Noto Serif TC, LXGW WenKai TC y Noto Sans TC para el chino, Source Serif 4 y Source Sans 3 para el inglés (SIL Open Font License) · Texto chino: Wikisource · Versos ingleses: H. A. Giles, *A History of Chinese Literature*, 1901, Proyecto Gutenberg n.º 43711
 :::

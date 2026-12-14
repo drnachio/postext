@@ -523,7 +523,8 @@ export function appendLine(sink: TextSink, line: VDTLine, ctx: InlineContext, be
       }
     } else if (tail && !/\s/.test(tail) && !HYPHENS.test(tail)) {
       const next = firstChar(items);
-      if (next && !/\s/.test(next) && !UNSPACED.test(tail) && !UNSPACED.test(next)) {
+      const brokeAtSpace = prev.plainEnd !== undefined && line.plainStart !== undefined && line.plainStart > prev.plainEnd;
+      if (next && !/\s/.test(next) && ((!UNSPACED.test(tail) && !UNSPACED.test(next)) || brokeAtSpace)) {
         sink.inl.push({ t: 'text', text: ' ', fmt: {} });
       } else if (next && ctx.spaceAfterQuestion && QUESTION.test(tail) && !NO_AKI_BEFORE.test(next)) {
         // A ？ or ！ that ended a printed line, where its space went (#418).

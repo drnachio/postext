@@ -157,9 +157,14 @@ export function createTextRules(deps: TextRulesDeps) {
       ]));
     }
   }
+  const zeroedLevelMargins = headings.levels.some((l) => !l.advancedDesign?.enabled && (px(l.marginTop, px(l.fontSize)) === 0 || px(l.marginBottom, px(l.fontSize)) === 0));
   for (const style of config.headingStyles) {
     const o = style.overrides;
     const sPx = o.fontSize ? px(o.fontSize) : undefined;
+    const adv = Boolean(o.advancedDesign?.enabled);
+    const mt = o.marginTop !== undefined ? px(o.marginTop, sPx ?? bodyPx) : undefined;
+    const mb = o.marginBottom !== undefined ? px(o.marginBottom, sPx ?? bodyPx) : undefined;
+    const restoreMargins = adv && ((mt === undefined && mb === undefined && zeroedLevelMargins) || mt === 0 || mb === 0);
     out.push(rule(`.${idOf('hs-', style.id)}`, [
       o.fontFamily && fam(o.fontFamily),
       sPx !== undefined && `font-size: ${round(sPx / bodyPx)}em`,
@@ -167,6 +172,7 @@ export function createTextRules(deps: TextRulesDeps) {
       o.italic !== undefined && `font-style: ${o.italic ? 'italic' : 'normal'}`,
       o.color && color(o.color),
       o.textTransform && `text-transform: ${o.textTransform === 'uppercase' ? 'uppercase' : 'none'}`,
+      restoreMargins && bm('1.5em', '0.5em'),
       'indent' in o && `margin-inline-start: ${o.indent ? `${round(px(o.indent) / (sPx ?? bodyPx))}${sPx !== undefined ? 'em' : 'rem'}` : '0'}`,
       'firstLineIndent' in o && `text-indent: ${o.firstLineIndent ? `${round(px(o.firstLineIndent) / (sPx ?? bodyPx))}${sPx !== undefined ? 'em' : 'rem'}` : '0'}`,
     ]));

@@ -24,7 +24,7 @@
       "section-running-heads",
       "mirrored-margins",
       "page-background",
-      "color-palette",
+      "screen-overrides",
       "vertical-space",
       "pdf-export",
       "pdf-fonts"
@@ -40,7 +40,7 @@
     "cjk-face-latin-quotes"
   ],
   "related": ["bilingual-facing-verse", "catalogue-facing-plates", "poetry-collection", "chinese-novel-horizontal"],
-  "engine": { "postext": "1.28.0", "postextPdf": "1.28.0" },
+  "engine": { "postext": "1.137.1", "postextPdf": "1.137.1" },
   "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": [2, 3], "card": "spread", "pages": "all" },
@@ -101,5 +101,5 @@
   },
   "license": { "code": "MIT", "content": "MIT" },
   "created": "2026-09-29",
-  "updated": "2026-10-11"
+  "updated": "2026-12-14"
 }

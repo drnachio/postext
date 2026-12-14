@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "tang-poems-facing-english",
-  "sourceHash": "f7a6f04dfbdf254de37b9ba884e0a2524ab9fccc3ff5151b526aa8c9c5797a52",
+  "sourceHash": "78c04c7acbc8bcd1466905e4f7b71a6e5bec75f1d0ad8e26f6db424d701fa8d8",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:08.072Z",
+  "capturedAt": "2026-12-14T20:48:30.800Z",
   "variants": {
     "en": {
-      "hash8": "c90ee044",
-      "vdtHash": "dc73f67b1bb34688ab278565fb2dd81e37618ad7",
+      "hash8": "a9d6b6f1",
+      "vdtHash": "8b82190e092da0a1942b440edef6dd3293ab405f",
       "timings": {
-        "importMs": 991,
-        "fontsMs": 2848,
-        "buildMs": 102,
-        "totalMs": 4935,
+        "importMs": 868,
+        "fontsMs": 1197,
+        "buildMs": 106,
+        "totalMs": 2839,
         "builds": 1
       },
       "specimen": {
@@ -200,12 +200,12 @@
       },
       "sandbox": {
         "file": "tang-poems-facing-english.postext",
-        "bytes": 18808,
+        "bytes": 19908,
         "folio": "e5860b68",
         "chapters": [
           {
             "pages": 10,
-            "hash": "b6246ca804266276",
+            "hash": "0206cfb232814d8a",
             "lines": "9fa575e72e8103d3"
           }
         ]
@@ -285,14 +285,18 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].italic",
           "headingStyles[].runningChapter",
           "headingStyles[].span",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -300,6 +304,16 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -335,13 +349,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 314,
-        "designElements": 16,
+        "configLeaves": 529,
+        "designElements": 28,
         "directives": [
           ":::verse",
           ":::paragraphs",
@@ -419,6 +434,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "verse",
           "vertical-space"
@@ -438,16 +454,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -461,13 +467,13 @@
       }
     },
     "es": {
-      "hash8": "646771a9",
-      "vdtHash": "b7fb673ef94e4eb6de37045bfd05e35bf5087119",
+      "hash8": "216ec4ad",
+      "vdtHash": "bb73c7c64b5048383e35607772d03069d9dabe49",
       "timings": {
-        "importMs": 1067,
-        "fontsMs": 2155,
-        "buildMs": 110,
-        "totalMs": 5233,
+        "importMs": 863,
+        "fontsMs": 1177,
+        "buildMs": 107,
+        "totalMs": 2823,
         "builds": 1
       },
       "specimen": {
@@ -601,7 +607,7 @@
           "h": 1419,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 101124,
+          "bytes": 99736,
           "alt": "Página de apertura 10: Nota sobre el texto."
         }
       ],
@@ -645,18 +651,18 @@
       },
       "pdf": {
         "file": "tang-poems-facing-english.pdf",
-        "bytes": 149600,
+        "bytes": 149826,
         "pages": 10
       },
       "sandbox": {
         "file": "tang-poems-facing-english.postext",
-        "bytes": 18841,
+        "bytes": 19937,
         "folio": "e5860b68",
         "chapters": [
           {
             "pages": 10,
-            "hash": "f40b9a9f70d9a5fd",
-            "lines": "8bb84554261eef08"
+            "hash": "e3c8b379ec831c0f",
+            "lines": "6b1d3b9b16a115d1"
           }
         ]
       },
@@ -735,14 +741,18 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].italic",
           "headingStyles[].runningChapter",
           "headingStyles[].span",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -750,6 +760,16 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -785,13 +805,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 314,
-        "designElements": 16,
+        "configLeaves": 529,
+        "designElements": 28,
         "directives": [
           ":::verse",
           ":::paragraphs",
@@ -869,6 +890,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "verse",
           "vertical-space"
@@ -887,16 +909,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
