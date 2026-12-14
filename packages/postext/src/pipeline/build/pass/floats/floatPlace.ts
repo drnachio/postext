@@ -447,8 +447,8 @@ export function createFloatPlace(deps: FloatPlaceDeps) {
       floatReserved.set(col, r);
     }
 
-    // A gallery page keeps no text room between its bands.
-    if (galleryFill) for (const col of targetCols) col.availableHeight = 0;
+    // A gallery page and a rotated float keep no text room under their band.
+    if (galleryFill || f.rotate) for (const col of targetCols) col.availableHeight = 0;
 
     if (wraps && f.wrap) {
       if (wrapRefused) {

@@ -120,10 +120,62 @@ describe('rotated resource layout', () => {
     expect(resourceBlockToPage({}, 3, 4)).toEqual({ x: 3, y: 4 });
     expect(resourceBlockRectToPage({}, { x: 1, y: 2, width: 3, height: 4 })).toEqual({ x: 1, y: 2, width: 3, height: 4 });
   });
+
+  it('narrows a rotated picture frame and caption bar to the scaled picture width on a tall scroll page', () => {
+    const chart: Resource = {
+      id: 'chart',
+      typeId: 'figure',
+      kind: 'svg',
+      caption: 'Sea chart.',
+      note: 'Squares of 8 km.',
+      createdAt: 0,
+      updatedAt: 0,
+      svg: { fileId: 'chart.svg', width: 2476, height: 1822 },
+      placement: { rotate: 'ccw' },
+    };
+    const cfg: PostextConfig = {
+      captionStyle: { backgroundEnabled: true, background: { hex: '#1f4a5c', model: 'hex' }, position: 'above' },
+    };
+    const { block, totalHeight } = layout(chart, cfg, { rotate: 'ccw', rotatedLength: 4000, columnWidth: 500 });
+    expect(block.rotation).toBeDefined();
+    expect(block.rotation!.height).toBeLessThanOrEqual(500 + 0.5);
+    expect(block.bodyRect.width).toBeLessThan(700);
+    // The rotated frame, page height, and caption bar match the scaled picture — never stretching to 4000 px.
+    expect(block.rotation!.width).toBeCloseTo(block.bodyRect.width, 1);
+    expect(totalHeight).toBeCloseTo(block.bodyRect.width, 1);
+    expect(block.captionBar).toBeDefined();
+    expect(block.captionBar!.rect.width).toBeCloseTo(block.bodyRect.width, 1);
+  });
 });
 
 describe('rotated floats', () => {
   const markdown = `Intro :ref{id="tab"} text.\n\n${filler(30)}`;
+
+  it('a narrowed rotated picture still owns its page exclusively with no text sharing it', () => {
+    const squareMap: Resource = {
+      id: 'sq',
+      typeId: 'figure',
+      kind: 'svg',
+      caption: 'Square chart.',
+      createdAt: 0,
+      updatedAt: 0,
+      svg: { fileId: 'sq.svg', width: 1000, height: 1000 },
+      placement: { rotate: 'ccw' },
+    };
+    const doc = build(`See :ref{id="sq"}.\n\n${filler(30)}`, [squareMap], {
+      ...PAGE,
+      captionStyle: { backgroundEnabled: true, background: { hex: '#1f4a5c', model: 'hex' }, position: 'above' },
+    });
+    const placed = floatsOf(doc, 'sq');
+    expect(placed).toHaveLength(1);
+    const { page, block } = placed[0]!;
+    const rb = rbOf(block);
+    // Scaled to the page measure, so shorter than the full page height, yet still owns its page.
+    expect(rb.rotation!.width).toBeLessThan(page.contentArea.height * 0.85);
+    expect(rb.captionBar!.rect.width).toBeCloseTo(rb.bodyRect.width, 1);
+    const textOnPage = doc.blocks.filter((b) => b.pageIndex === page.index && !b.hidden && b.lines.length > 0);
+    expect(textOnPage).toHaveLength(0);
+  });
 
   it('takes a whole page as a page-span float, flush left, turned counter-clockwise', () => {
     const doc = build(markdown, [table('tab', 6)]);

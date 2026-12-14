@@ -1,11 +1,9 @@
 // ═══ Postext Cookbook · Nº 067 · Atlas sheet: numbered maps and a rotated overview ═════
 // https://postext.dev/en/cookbook/atlas-map-sheet
 // Code: MIT · Text: original (CC BY 4.0) · Maps: generated in code from seed 1874 (CC BY 4.0)
-// Fonts: Marcellus, Alegreya Sans, Alegreya Sans SC (SIL OFL 1.1) · Needs postext ≥ 1.34.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
-  setAlignment,
-} from 'https://esm.sh/postext';
+// Fonts: Marcellus, Alegreya Sans, Alegreya Sans SC (SIL OFL 1.1) · Needs postext ≥ 1.136.3
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
+  setAlignment } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'atlas-map-sheet';
@@ -105,15 +103,13 @@ const header = { elements: [head('verso-folio', '{pageNumber}', 'even', PAGE.out
   head('recto-title', '{chapterTitle}', 'odd', -(PAGE.outer + 9)),
   head('recto-folio', '{pageNumber}', 'odd', -PAGE.outer, folio)] };
 const footer = { elements: [{ ...head('drop-folio', '{pageNumber}', 'all', 0, folio),
-  pages: 'opener', align: 'center', placement: { anchor: { to: 'container', edge: 'top' },
-    offset: { x: mm(0), y: mm(9) } } }] }; // the opener's folio, under the text block
-// A styled heading swaps its section's footer: About this sheet sets a hairline and the edition,
-// the H1's imprint attribute (a footer reads the attributes of its chapter's H1).
+  pages: 'opener', align: 'center', placement: pin('container', 'top', 0, 9) }] }; // opener folio
+// A styled heading swaps its section's footer (reads the chapter H1's imprint attribute).
 const imprint = { id: 'imprint', footer: { elements: [
   { kind: 'rule', id: 'rule', direction: 'horizontal', color: col('rule'), thickness: pt(0.5),
     placement: pin('container', 'top-left', 0, 5, { width: 'fill' }) },
   text('edition', '{attr.imprint}', LABEL, 8, 'muted', pin('#rule', 'below', 0, 2),
-  { letterSpacing: pt(0.6) })] } };
+    { letterSpacing: pt(0.6) })] } };
 
 // #region gazetteer: the places numbered north to south, in a table with zebra rows
 const CHART = { y0: -5, square: 8 }; // Map 4's grid: 8 km squares from its top-left corner
@@ -146,14 +142,24 @@ function gazetteer() {
   let m = { headerRowCount: 1, columnWidths: [8, 34, 42, 18, 12], rows: [cells(heads, true),
     ...PLACES.map((p) => cells([`:chip[${p.no}]{style="no"}`, `**${p.name}**`, p.kind, p.island,
       square(p)]))] };
-  for (let row = 0; row < m.rows.length; row++) {
-    for (const c of [0, 4]) m = setAlignment(m, { row, col: c }, 'center');
+  for (let row = 0; row < m.rows.length; row++) for (const c of [0, 4]) {
+    m = setAlignment(m, { row, col: c }, 'center');
   }
   return m; // the zebra rows are the table style's: tableStyle.bodyAlternateBackground
 }
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): single-column flow with a compact container-fit band.
+const [opBand, opRose, opKicker, opTitle, opLead] = opener.slot.elements;
+const [SB, SR, SW, C] = [54, 32, { width: mm(88) }, 'container']; // screen band, rose, measure
+const sEl = (el, size, to, edge, x, y, box = SW) => ({ ...el, ...(size && { fontSize: pt(size) }),
+  placement: pin(to, edge, x, y, box) });
+const screenOpener = [sEl(opBand, 0, C, 'top-left', 0, 0, { width: 'fill', height: mm(SB) }),
+  { ...sEl(opRose, 0, C, 'top-right', -6, (SB - SR) / 2, { width: mm(SR), height: mm(SR) }),
+    reserve: false }, sEl(opKicker, 8.5, C, 'top-left', 7, 7),
+  sEl(opTitle, 34, '#kicker', 'below', -0.5, 2), sEl(opLead, 9.2, '#title', 'below', 0.5, 2.5)];
+
+const config = {
   colorPalette, header, footer, captionStyle,
   locale: t({ en: 'en-us', es: 'es' }), // the sheet's language; the text is ragged, unhyphenated
   // The maps' own type, then the built-in table type in the sheet's language, counting 1, 2…
@@ -166,12 +172,10 @@ const config = () => ({
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('band'), // refs in blue
     textAlign: 'left', firstLineIndent: mm(0), paragraphSpacing: true }, // ragged, a line apart
   headings: { fontFamily: DISPLAY, fontWeight: 400, color: col('band'), levels: [
-    // 'odd': the sheet opens on a recto, with no blank page forced before it.
-    { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'odd' },
+    { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'odd' }, // recto, no blank
       advancedDesign: opener, marginBottom: pt(0) }, // else a grid line more under the band
     { level: 2, fontSize: pt(14), lineHeight: pt(LEAD * 1.5), marginTop: pt(LEAD / 2),
-      marginBottom: pt(0) },
-  ] },
+      marginBottom: pt(0) }] },
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('band'), headerColor: col('paper'), headerFontFamily: LABEL,
     headerFontSize: pt(8.5), bodyFontSize: pt(8.8), cellPadding: mm(1.2),
@@ -182,13 +186,18 @@ const config = () => ({
   headingStyles: [imprint], // ## About this sheet {style="imprint"}
   paragraphStyles: [{ id: 'colophon', fontSize: pt(7.8), lineHeight: pt(10.5),
     color: col('muted') }],
-});
+  htmlViewer: { overrides: { layout: { layoutType: 'single' },
+    header: { elements: [] }, footer: { elements: [] },
+    headingStyles: [{ id: 'imprint', footer: { elements: [] } }],
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+      advancedDesign: { minHeight: mm(SB + 6), slot: { elements: screenOpener } } }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
-const SEED = 1874; // the survey's year, and the seed every coast and depth is drawn from
 
 // #region art: one seeded height field, drawn as four maps and a compass rose
+const SEED = 1874; // the survey's year, and the seed every coast and depth is drawn from
 // Heights and depths come from a few hills and bays warped by value noise; marching squares
 // turn each band of RELIEF into closed paths. Numbers and letters are strokes, drawn by
 // label(), so the maps carry no font. No markers or filters.
@@ -573,35 +582,36 @@ const key = (names) => names.map((name, i) => `:chip[${i + 1} ${name}${names[i +
 const TEXTS = t({ // caption, the key under the drawing, and the alt text of each map
   en: {
     relief: ['The islands: relief and roads', `${legend} · roads in red, ferries dashed`,
-      'Relief map of Brannay, Orrin, Kellay and Skarra in sand and ochre on blue water, with '
-      + 'red roads.'],
-    north: ['The north end of Brannay', 'Contour interval 25 metres; heights in metres above the '
-      + 'sea. The red discs number the places of the gazetteer.', 'The Ward of Brannay, 234 m, in '
-      + 'contours, with the Hool Stacks off its north-west point and the road round it to Tofts.'],
+      'Relief map of Brannay, Orrin, Kellay and Skarra in sand and ochre on blue water, '
+      + 'with red roads.'],
+    north: ['The north end of Brannay', 'Contour interval 25 metres; heights in metres above '
+      + 'the sea. The red discs number the places of the gazetteer.', 'The Ward of Brannay, '
+      + '234 m, in contours, with the Hool Stacks off its north-west point and the road to Tofts.'],
     harbour: ['Kirkwick harbour', 'Soundings in metres at the lowest tide. '
       + key(['ferry pier and light', 'lifeboat station', 'harbour office', 'fish store', 'kirk']),
-      'Plan of Kirkwick: one street of houses on a narrow inlet, a pier into its mouth, depths '
-      + 'from 2 to 15 m.'],
-    chart: ['The islands and their approaches, with the gazetteer’s grid', 'Squares of 8 '
-      + 'kilometres, lettered west to east and numbered north to south.', 'Chart of the group '
-      + 'and the mainland coast on a lettered grid, with the seventeen places in red discs.'],
+      'Plan of Kirkwick: one street of houses on a narrow inlet, a pier into its mouth, '
+      + 'depths from 2 to 15 m.'],
+    chart: ['The islands and their approaches, with the gazetteer’s grid',
+      'Squares of 8 kilometres, lettered west to east and numbered north to south.',
+      'Chart of the group and the mainland coast on a lettered grid, with 17 places in red discs.'],
     table: ['Gazetteer of the numbered places', 'Squares are those of :ref{id="chart"}.'],
   },
   es: {
-    relief: ['Las islas: relieve y carreteras', `${legend} · carreteras en rojo, `
-      + 'transbordadores a trazos', 'Relieve de Brannay, Orrin, Kellay y Skarra en tintas de '
-      + 'arena y ocre sobre agua azul, con las carreteras en rojo.'],
+    relief: ['Las islas: relieve y carreteras',
+      `${legend} · carreteras en rojo, transbordadores a trazos`,
+      'Relieve de Brannay, Orrin, Kellay y Skarra en tintas de arena y ocre sobre agua azul, '
+      + 'con las carreteras en rojo.'],
     north: ['El extremo norte de Brannay', 'Equidistancia de las curvas: 25 metros; alturas en '
-      + 'metros sobre el mar. Los discos rojos numeran los lugares del nomenclátor.', 'El Ward '
-      + 'of Brannay, de 234 m, en curvas de nivel, con los Hool Stacks frente a su punta noroeste '
-      + 'y la carretera de Tofts.'],
+      + 'metros sobre el mar. Los discos rojos numeran los lugares del nomenclátor.',
+      'El Ward of Brannay, de 234 m, en curvas de nivel, con los Hool Stacks frente a su punta '
+      + 'noroeste y la carretera de Tofts.'],
     harbour: ['El puerto de Kirkwick', 'Sondas en metros con la marea más baja. '
       + key(['muelle y luz', 'estación de salvamento', 'oficina del puerto', 'almacén de pescado',
-        'iglesia']), 'Plano de Kirkwick: una calle de casas junto a una ensenada estrecha, un '
-      + 'muelle en su boca y fondos de 2 a 15 m.'],
-    chart: ['Las islas y sus accesos, con la cuadrícula del nomenclátor', 'Cuadros de 8 '
-      + 'kilómetros, con letras de oeste a este y números de norte a sur.', 'Carta del grupo y de '
-      + 'la costa de tierra firme en cuadros, con los diecisiete lugares en discos rojos.'],
+        'iglesia']), 'Plano de Kirkwick: una calle de casas junto a una ensenada estrecha, '
+      + 'un muelle en su boca y fondos de 2 a 15 m.'],
+    chart: ['Las islas y sus accesos, con la cuadrícula del nomenclátor',
+      'Cuadros de 8 kilómetros, con letras de oeste a este y números de norte a sur.',
+      'Carta del grupo y la costa de tierra firme en cuadros, con 17 lugares en discos rojos.'],
     table: ['Nomenclátor de los lugares numerados',
       'Los cuadros son los del :ref{id="chart" case="lower"}.'],
   },
@@ -615,22 +625,19 @@ const resources = [
     es: 'Rosa de los vientos' }) }),
   { id: 'gazetteer', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
     caption: TEXTS.table[0], note: TEXTS.table[1], placement: { position: 'top', span: 'page' },
-    table: { model: gazetteer() } },
-];
+    table: { model: gazetteer() } }];
 const drawings = { relief: reliefMap, north: northMap, harbour: harbourMap, chart: chartMap };
 for (const [id, draw] of Object.entries(drawings)) await loadSvg(`${id}.svg`, draw(MAP[id]));
 await loadSvg('rose.svg', rose(ROSE)); // drawn by the opener, never cited, so never numbered
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the layout uses, loaded before the build
-  'Alegreya Sans': ['400', '400i', '700'], // text, lead, place names and chips
+const FONTS = { 'Alegreya Sans': ['400', '400i', '700'], // text, lead, place names and chips
   'Alegreya Sans SC': ['400', '500', '700'], // captions, heads, kicker, table head, labels
-  Marcellus: ['400'], // the atlas's name, section heads and folios: one weight, no italic
-};
+  Marcellus: ['400'] }; // atlas name, section heads and folios: one weight, no italic
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'The Solan Isles · Sheet 1', es: 'Las islas Solan · Hoja 1' }) });
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here
