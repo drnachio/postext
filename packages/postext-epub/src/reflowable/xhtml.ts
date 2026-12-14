@@ -550,7 +550,8 @@ class Writer {
         : item.marker ? `<span class="pt-lbl${item.conum ? ' pt-conum' : ''}">${xmlText(item.marker)}</span> ` : '';
       const body = this.within(item.dir, () => this.inline(item.done ? item.inl.map((i) => (i.t === 'text' ? { ...i, fmt: { ...i.fmt, done: true } } : i)) : item.inl));
       const nested = item.children.length > 0 ? `\n${this.nodes(item.children)}\n` : '';
-      return `<li${this.dirAttr(item.dir)}>${marker}${body}${nested}</li>`;
+      const hasTab = Boolean(marker) && item.inl.some((i) => i.t === 'tab');
+      return `<li${this.classAttr([hasTab && 'pt-li-tab'])}${this.dirAttr(item.dir)}>${marker}${body}${nested}</li>`;
     });
     return `<${tag}${this.classAttr([node.task && 'pt-tasks'])}>\n${items.join('\n')}\n</${tag}>`;
   }
@@ -718,7 +719,7 @@ class Writer {
     const tbody = body.length > 0 ? `<tbody>\n${body.map((r) => row(r, false)).join('\n')}\n</tbody>\n` : '';
     const note = node.note.length > 0 ? `\n<p class="pt-note">${this.inline(node.note)}</p>` : '';
     const pre = this.inline(node.pre);
-    return `<div${this.classAttr(['pt-table', node.typeClass])}>${pre}<table id="${node.id}"${this.classAttr([node.styleClass])}>\n${caption}${cols}${thead}${tbody}</table>${note}</div>`;
+    return `<div${this.classAttr(['pt-table', node.typeClass])}>${pre}<table id="${node.id}"${this.classAttr([node.styleClass, widths && 'pt-table-cols'])}>\n${caption}${cols}${thead}${tbody}</table>${note}</div>`;
   }
 
   private toc(node: TocNode): string {

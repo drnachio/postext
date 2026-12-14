@@ -178,6 +178,7 @@ export function createFigureRules(deps: FigureRulesDeps) {
       cells: [
         reset && `padding: ${round(px(st.cellPadding, cellPx) / cellPx)}em`,
         border && st.rules === 'grid' ? `border: ${border}` : undefined,
+        border && st.rules === 'horizontal' && reset && 'border: none',
         border && st.rules === 'horizontal' ? `border-block: ${border}` : undefined,
         reset && !(border && (st.rules === 'grid' || st.rules === 'horizontal')) && 'border: none',
       ],
@@ -211,6 +212,7 @@ export function createFigureRules(deps: FigureRulesDeps) {
     !ts.hyphenation && 'hyphens: manual',
     ...table.table,
   ]));
+  out.push(rule('table.pt-table-cols', ['width: 100%']));
   out.push(rule('th, td', [
     `padding: ${round(px(ts.cellPadding, bodyCellPx) / bodyCellPx)}em`,
     'vertical-align: top',

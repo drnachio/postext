@@ -1043,4 +1043,30 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(css).toMatch(/\.pt-code-title \{[^}]*color: #3ddc84;/);
     expect(css).toContain('aside.pt-callout .pt-chip strong, aside.pt-callout .pt-chip b, aside.pt-callout .pt-chip em, aside.pt-callout .pt-chip i {\n  color: inherit;\n}');
   });
+
+  it('resets horizontal table borders, sizes colgroup tables, keeps chips nowrap, and hangs tabbed list labels (#2090)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, tabStops: [{ position: 'end', align: 'end' }] },
+      chipStyles: [{ id: 'marks', background: { hex: '#f3cdd4', model: 'hex' }, color: { hex: '#9b1c31', model: 'hex' }, bold: true }],
+      tableStyles: [{ id: 'lines', rules: 'horizontal', borderColor: { hex: '#b9aeb0', model: 'hex' }, borderWidth: { value: 0.5, unit: 'pt' } }],
+    };
+    const res: Resource[] = [{
+      id: 'ans', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+      placement: { position: 'here' },
+      table: { styleId: 'lines', model: { columnWidths: [1, 5], rows: [[{ content: '**1 a)**' }, { content: '' }]] } },
+    }];
+    const md = '# Exam\n\n1. Explain your answer. :tab :chip[4 marks]{style="marks"}\n\n::resource{id="ans"}';
+    const { pub, files } = await render([layOut(md, cfg, res)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-chip \{[^}]*white-space: nowrap;/);
+    expect(css).toMatch(/\.pt-tab-fill \+ \.pt-tab-part \{[^}]*flex-shrink: 0;/);
+    expect(css).toMatch(/li\.pt-li-tab > \.pt-lbl:first-child \{[^}]*position: absolute;/);
+    expect(css).toMatch(/table\.pt-table-cols \{[^}]*width: 100%;/);
+    expect(css).toMatch(/table\.pt-table-lines th, table\.pt-table-lines td \{[^}]*border: none;[^}]*border-block:/);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<li class="pt-li-tab"><span class="pt-lbl">1.</span> <span class="pt-tab-row">');
+    expect(ch1).toContain('<table id="res-ans" class="pt-table-lines pt-table-cols">');
+  });
 });

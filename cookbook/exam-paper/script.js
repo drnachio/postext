@@ -1,28 +1,25 @@
 // ═══ Postext Cookbook · Nº 049 · Exam paper with an answer sheet ═════════════════
 // https://postext.dev/en/cookbook/exam-paper
 // Code: MIT · Text: Lincoln (PD); questions, Spanish translation (CC BY 4.0) · Art: in code
-// Fonts: PT Serif, Inter Tight (SIL OFL 1.1) · Needs postext ≥ 1.34.0
-import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage, inlineSvgFonts,
-} from 'https://esm.sh/postext';
+// Fonts: PT Serif, Inter Tight (SIL OFL 1.1) · Needs postext ≥ 1.136.2
+import { buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
+  inlineSvgFonts } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'exam-paper';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
-const palette = { ink: '#1b1a1f', paper: '#ffffff', muted: '#6b6466', // heads, credits: 5.8:1
+const palette = { ink: '#1b1a1f', paper: '#ffffff', muted: '#6b6466', rule: '#b9aeb0',
   crimson: '#9b1c31', // the one accent: cover, numbering, bubbles, marks (8.1:1 on white)
-  blush: '#f3cdd4', tint: '#fbeff1', // type on the band, marks chips; the grid, the rubric box
-  rule: '#b9aeb0' }; // answer lines and hairlines
+  blush: '#f3cdd4', tint: '#fbeff1' }; // type on the band, marks chips; the grid, the rubric box
 // col(id): a colour linked to its palette entry, with the entry's hex beside the id.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 // The engine's defaults are linked to 'main-color': point it at the accent.
 const colorPalette = Object.entries({ ...palette, 'main-color': palette.crimson })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 const [TEXT, LABEL, PAGE] = ['PT Serif', 'Inter Tight', { w: 215.9, h: 279.4 }]; // US Letter
-const [TOP, BOTTOM, LEFT, MEASURE] = [22, 24, 24, 134]; // mm; 134 mm: about 75 characters
+const [TOP, BOTTOM, LEFT, MEASURE, BODY, LEAD] = [22, 24, 24, 134, 11, 15]; // mm; pt (grid)
 const RIGHT = PAGE.w - LEFT - MEASURE; // 57.9 mm: the examiner's margin, never mirrored
-const [BODY, LEAD] = [11, 15]; // pt: text size and leading, the grid every line keeps to
 const at = (x, y, size, edge = 'top-left') => ({ anchor: { to: 'page', edge },
   offset: { x: mm(x), y: mm(y) }, ...(size && { size }) });
 const text = (id, content, family, size, weight, color, placement, extra) => ({ kind: 'text',
@@ -108,10 +105,10 @@ const YEAR = { cap: 62, cut: 12, pad: 2 }; // mm: the digits' cap height; the ba
 const cover = { id: 'cover', span: 'page', margins: { right: mm(LEFT) }, // forms full width
   advancedDesign: { enabled: true, slot: { elements: [ // the date line sets the height
     { kind: 'box', id: 'band', style: { backgroundColor: col('crimson') },
-      placement: at(0, 0, { width: mm(PAGE.w), height: mm(BAND) }) },
+      placement: at(0, 0, { width: 'fill', height: mm(BAND) }) },
     // Design text has no outline, so the year is an image, cut off by the band's foot.
     { kind: 'image', id: 'year', resourceId: 'year', placement: at(0, BAND - YEAR.cap
-      + YEAR.cut - YEAR.pad, { width: mm(PAGE.w), height: mm(YEAR.cap - YEAR.cut + YEAR.pad) }) },
+      + YEAR.cut - YEAR.pad, { width: 'fill', height: 'auto' }) },
     text('session', '{attr.session}', LABEL, 8.5, 600, 'blush', at(LEFT, 14), tag),
     // 0.9 mm to the left: the H's side bearing at 64 pt (84 of 2048 units), so its stem aligns.
     text('title', '{titleText}', LABEL, 64, 800, 'paper', at(LEFT - 0.9, 19), { lineHeight: 1 }),
@@ -147,12 +144,18 @@ const section = { enabled: true, slot: { elements: [ // Section A, Section B: in
   text('title', '{titleText}', LABEL, 20, 800, 'ink', { anchor: { to: '#kicker',
     edge: 'below' }, offset: { y: mm(1.2) }, size: { width: 'fill' } }, { lineHeight: 1.05 })] } };
 
+const pad = (v, r, l = r) => ({ top: mm(v), right: mm(r), bottom: mm(v), left: mm(l) });
 const config = () => ({
   locale: t({ en: 'en-us', es: 'es' }), // the language of the hyphenation patterns
   resourceTypes: [{ id: 'form', name: 'Form', shortLabel: '', captionPrefix: '',
     numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal' }], // no label
   colorPalette, chipStyles, tableStyles, captionStyle, orderedLists, header, footer,
   checks: { contentInConfig: { allow: [NOTE, 'Pasa la página ›'] } }, // the rubric (#849)
+  htmlViewer: { overrides: { page: { margins: { top: mm(14), bottom: mm(14) } }, // screen edition
+    header: { elements: [] }, footer: { elements: [] }, headingStyles: [{ id: 'cover', span: 'page',
+    advancedDesign: { enabled: true, slot: { elements: cover.advancedDesign.slot.elements.map((e) =>
+      ({ band: { ...e, placement: at(0, 0, { width: 'fill', height: mm(103.7) }) },
+        date: { ...e, placement: at(LEFT, 110) } }[e.id] ?? e)) } } }] } },
   headingStyles: [cover], unorderedLists: unorderedLists(), // measured now that the fonts are in
   page: { width: mm(PAGE.w), height: mm(PAGE.h), dpi: 150, margins: { top: mm(TOP),
     bottom: mm(BOTTOM), left: mm(LEFT), right: mm(RIGHT) } }, layout: { layoutType: 'single' },
@@ -164,19 +167,17 @@ const config = () => ({
   headings: { fontFamily: LABEL, levels: [{ level: 1, breakBefore: { enabled: false },
     marginTop: pt(0), marginBottom: pt(0), advancedDesign: section }] },
   calloutStyles: [{ id: 'rubric', background: col('tint'), borderRadius: mm(2), columnGap: mm(8),
-    padding: { top: mm(4), right: mm(5), bottom: mm(4), left: mm(5) }, marginTop: pt(0),
-    marginBottom: pt(0), lists: { bulletChar: '–', color: col('crimson'), gap: mm(2), indent: pt(0),
-      itemSpacing: pt(3) }, body: { fontFamily: LABEL, fontSize: pt(9.4), lineHeight: pt(13),
-      boldColor: col('crimson'), paragraphSpacing: false } },
-  { id: 'source', backgroundEnabled: false, marginTop: pt(LEAD), stripe: { enabled: true,
-    side: 'left', width: pt(3), color: col('crimson') }, padding: { top: mm(1), right: mm(0),
-    bottom: mm(1), left: mm(6) }, titleStyle: { fontFamily: LABEL, fontSize: pt(8.5),
-      fontWeight: 700, color: col('crimson'), gap: mm(2), ...tag }, body: { fontSize: pt(10.5),
-      lineHeight: pt(LEAD), textAlign: 'justify', paragraphSpacing: false,
-      firstLineIndent: mm(4) } }],
-  paragraphStyles: [{ id: 'signature', textAlign: 'right' }, { id: 'credit', ...small },
-    { id: 'end', ...small, boldColor: col('crimson'), textAlign: 'center', spaceBetween: pt(8) }],
-});
+    padding: pad(4, 5), marginTop: pt(0), marginBottom: pt(0), lists: { bulletChar: '–',
+      color: col('crimson'), gap: mm(2), indent: pt(0), itemSpacing: pt(3) }, body: {
+      fontFamily: LABEL, fontSize: pt(9.4), lineHeight: pt(13), boldColor: col('crimson'),
+      paragraphSpacing: false } },
+  { id: 'source', backgroundEnabled: false, marginTop: pt(LEAD), padding: pad(1, 0, 6),
+    stripe: { enabled: true, side: 'left', width: pt(3), color: col('crimson') }, titleStyle: {
+      fontFamily: LABEL, fontSize: pt(8.5), fontWeight: 700, color: col('crimson'), gap: mm(2),
+      ...tag }, body: { fontSize: pt(10.5), lineHeight: pt(LEAD), textAlign: 'justify',
+      paragraphSpacing: false, firstLineIndent: mm(4) } }],
+  paragraphStyles: [{ id: 'signature', textAlign: 'right' }, { id: 'credit', ...small }, { ...small,
+    id: 'end', boldColor: col('crimson'), textAlign: 'center', spaceBetween: pt(8) }] });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -200,9 +201,8 @@ const picture = { id: 'year', typeId: 'form', kind: 'svg', altText: '1863', crea
     height: (YEAR.cap - YEAR.cut + YEAR.pad) * 10 } }; // in the drawing's own units
 // #endregion
 
-const resources = [picture, candidate, grid, answerLines('lines-ai', '11 a) i)', 1),
-  answerLines('lines-aii', '11 a) ii)', 2), answerLines('lines-b', '11 b)', 4),
-  answerLines('lines-c', '11 c)', 8)];
+const resources = [picture, candidate, grid, ...[['ai', '11 a) i)', 1], ['aii', '11 a) ii)', 2],
+  ['b', '11 b)', 4], ['c', '11 c)', 8]].map(([k, p, n]) => answerLines(`lines-${k}`, p, n))];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { 'PT Serif': ['400', '400i', '700', '700i'],

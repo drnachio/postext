@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "exam-paper",
-  "sourceHash": "d436e3f37649cb46169a9d5a57de207fd537dbd1b01e799ff807edf8f4feda24",
+  "sourceHash": "7adda1d5c0d802e0a04ef22120e92e0d2519532db799af29ad12b6f9eeca67e1",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:49.120Z",
+  "capturedAt": "2026-12-14T07:35:30.194Z",
   "variants": {
     "en": {
-      "hash8": "17496953",
+      "hash8": "7ad3192d",
       "vdtHash": "d81bc6241ce4d92aa74d5e193177096960910588",
       "timings": {
-        "importMs": 1477,
-        "fontsMs": 137,
-        "buildMs": 78,
-        "totalMs": 2705,
+        "importMs": 541,
+        "fontsMs": 96,
+        "buildMs": 63,
+        "totalMs": 1337,
         "builds": 1
       },
       "specimen": {
@@ -113,7 +113,7 @@
       },
       "sandbox": {
         "file": "exam-paper.postext",
-        "bytes": 48935,
+        "bytes": 49416,
         "folio": "059452bc",
         "chapters": [
           {
@@ -262,6 +262,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -339,6 +345,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -348,8 +355,8 @@
           "tableStyles",
           "unorderedLists"
         ],
-        "configLeaves": 426,
-        "designElements": 16,
+        "configLeaves": 520,
+        "designElements": 23,
         "directives": [
           "::resource",
           ":::callout",
@@ -418,6 +425,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "tab-stops",
           "table-styles",
@@ -438,16 +446,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -461,13 +459,13 @@
       }
     },
     "es": {
-      "hash8": "6d3afc02",
+      "hash8": "9194d768",
       "vdtHash": "bc904a4864ec4a36bcaaf6d17eafbd11f50a351a",
       "timings": {
-        "importMs": 1229,
-        "fontsMs": 882,
-        "buildMs": 67,
-        "totalMs": 4106,
+        "importMs": 541,
+        "fontsMs": 103,
+        "buildMs": 63,
+        "totalMs": 1356,
         "builds": 1
       },
       "specimen": {
@@ -564,7 +562,7 @@
       },
       "sandbox": {
         "file": "exam-paper.postext",
-        "bytes": 49414,
+        "bytes": 49898,
         "folio": "059452bc",
         "chapters": [
           {
@@ -713,6 +711,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -790,6 +794,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -799,8 +804,8 @@
           "tableStyles",
           "unorderedLists"
         ],
-        "configLeaves": 426,
-        "designElements": 16,
+        "configLeaves": 520,
+        "designElements": 23,
         "directives": [
           "::resource",
           ":::callout",
@@ -869,6 +874,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "tab-stops",
           "table-styles",
@@ -888,16 +894,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

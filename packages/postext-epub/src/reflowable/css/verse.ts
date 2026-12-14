@@ -54,11 +54,14 @@ export function createVerseRules(deps: VerseRulesDeps) {
   // (with its leader as a border on the baseline) pushes the part after it
   // to the row's end, a start stop's part keeps its printed width.
   if (options.tabs) {
-    out.push(rule('.pt-tab-row', ['display: flex', 'align-items: baseline', 'text-indent: 0']));
+    out.push(rule('.pt-tab-row', ['display: flex', 'align-items: baseline', 'align-items: last baseline', 'text-indent: 0']));
     out.push(rule('.pt-tab-part', ['flex: 0 1 auto']));
+    out.push(rule('.pt-tab-fill + .pt-tab-part', ['flex-shrink: 0']));
     out.push(rule('.pt-tab-rest', ['flex: 1 1 0']));
     out.push(rule('.pt-tab-fill', ['flex: 1 1 auto', 'min-width: 1em', 'margin: 0 0.5em']));
     out.push(rule('.pt-tab-gap', ['flex: 0 0 0.5em']));
+    out.push(rule('li.pt-li-tab', ['position: relative']));
+    out.push(rule('li.pt-li-tab > .pt-lbl:first-child', ['position: absolute', 'inset-inline-start: 0', 'top: 0']));
     out.push(rule('.pt-leader-dots', ['border-bottom: 0.12em dotted currentColor']));
     out.push(rule('.pt-leader-rule', ['border-bottom: 0.06em solid currentColor']));
   }
