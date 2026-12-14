@@ -5,8 +5,6 @@ author: "Arenal Estuary Trust"
 
 # The Tide Mill {style="cover" kicker="Arenal estuary · Visitor leaflet 3" lead="For 165 years the tide turned its four wheels. Walk the dam and look down into the wheel pit, where the pond empties twice a day." facts="Open all year · Free on Sundays" edition="EN"}
 
-:::pagebreak
-
 ::resource{id="mill"}
 
 ## Two tides a day
