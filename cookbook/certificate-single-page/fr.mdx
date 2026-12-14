@@ -62,7 +62,7 @@ Un bouton par élève compose ce certificat comme un document à part, avec `bui
 +for (const [name, serial] of CLASS) {
 +  const one = `${heading(name, serial)}\n\n${citation}`;
 +  offerPdf(async () => renderToPdf(await buildDocumentWithFonts({ markdown: one, metadata,
-+    resources }, config(), kitFonts(FONTS)), { fontProvider: fontsourceProvider,
++    resources }, config, kitFonts(FONTS)), { fontProvider: fontsourceProvider,
 +    resourceBytes: imageBytes }), `${serial}.pdf`);
 +  document.querySelector(`[data-postext-pdf="${serial}.pdf"]`).textContent = name;
 +}
