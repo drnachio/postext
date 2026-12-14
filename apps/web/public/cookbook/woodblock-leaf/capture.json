@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "woodblock-leaf",
-  "sourceHash": "cd28b69e07bed9ab0e01cadc7820c7b399557d041ef51a3884e78dcbd67d3438",
+  "sourceHash": "2d23fdb258d3789a0f5658aaaec7d2edba4ce1b6a431a1c2408020b2d4e5d3d8",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.919Z",
+  "capturedAt": "2026-12-14T21:14:09.384Z",
   "variants": {
     "en": {
-      "hash8": "89c69101",
+      "hash8": "ed2cb36e",
       "vdtHash": "91ea12b4e4b739496a275ae667b92b4fef3b7255",
       "timings": {
-        "importMs": 2759,
-        "fontsMs": 1369,
-        "buildMs": 86,
-        "totalMs": 5010,
+        "importMs": 1718,
+        "fontsMs": 770,
+        "buildMs": 80,
+        "totalMs": 3236,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Noto Serif TC"
         ],
         "pages": 7,
-        "ownLines": 178
+        "ownLines": 179
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1764,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 32968,
+          "bytes": 32958,
           "alt": "Opening page 1: 論語集註."
         },
         {
@@ -131,7 +131,7 @@
       },
       "sandbox": {
         "file": "woodblock-leaf.postext",
-        "bytes": 25762,
+        "bytes": 26554,
         "folio": "64761808",
         "chapters": [
           {
@@ -211,6 +211,17 @@
           "headings.levels[].hidden",
           "headings.levels[].level",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -241,13 +252,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 527,
-        "designElements": 38,
+        "configLeaves": 644,
+        "designElements": 46,
         "directives": [
           ":::paragraphs"
         ],
@@ -283,6 +295,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings",
           "vertical-writing",
@@ -308,11 +321,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "bundle locale zh-Hant, the document's language: en names its resource types otherwise"
@@ -331,13 +339,13 @@
       }
     },
     "es": {
-      "hash8": "7c1ad7ab",
+      "hash8": "6a4add56",
       "vdtHash": "644b1ce8232fdd9b1350f719fe85772a763d0d2d",
       "timings": {
-        "importMs": 3045,
-        "fontsMs": 1429,
-        "buildMs": 130,
-        "totalMs": 5261,
+        "importMs": 1727,
+        "fontsMs": 746,
+        "buildMs": 82,
+        "totalMs": 3225,
         "builds": 1
       },
       "specimen": {
@@ -358,7 +366,7 @@
           "Noto Serif TC"
         ],
         "pages": 7,
-        "ownLines": 178
+        "ownLines": 179
       },
       "pages": [
         {
@@ -369,7 +377,7 @@
           "h": 1764,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 33770,
+          "bytes": 33764,
           "alt": "Página de apertura 1: 論語集註."
         },
         {
@@ -451,7 +459,7 @@
       },
       "sandbox": {
         "file": "woodblock-leaf.postext",
-        "bytes": 25799,
+        "bytes": 26590,
         "folio": "64761808",
         "chapters": [
           {
@@ -531,6 +539,17 @@
           "headings.levels[].hidden",
           "headings.levels[].level",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -561,13 +580,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 527,
-        "designElements": 38,
+        "configLeaves": 644,
+        "designElements": 46,
         "directives": [
           ":::paragraphs"
         ],
@@ -603,6 +623,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings",
           "vertical-writing",
@@ -627,11 +648,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
