@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "riso-zine-single-ink",
-  "sourceHash": "ca006f63fac25f62c273d35d76e89dea2ad619355ae54e815573ab46908d1236",
+  "sourceHash": "d3cfa13bb2a5b69a0f456ed84fdfa12e6be95e338e31d02ded18a99f77077a18",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.2",
+    "postextPdf": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.439Z",
+  "capturedAt": "2026-12-14T08:03:24.762Z",
   "variants": {
     "en": {
-      "hash8": "4839e304",
-      "vdtHash": "ffa36d939a0247c1dea16a647a2e12b5b5814ac1",
+      "hash8": "0d9b170b",
+      "vdtHash": "feae1e4e4326597cd0d1a368a4b3f5e70caee07c",
       "timings": {
-        "importMs": 1367,
-        "fontsMs": 62,
-        "buildMs": 52,
-        "totalMs": 3591,
+        "importMs": 358,
+        "fontsMs": 46,
+        "buildMs": 46,
+        "totalMs": 1101,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Space Mono"
         ],
         "pages": 4,
-        "ownLines": 204
+        "ownLines": 238
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 58462,
+          "bytes": 58456,
           "alt": "Opening page 1: Night Buses."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 94012,
+          "bytes": 93866,
           "alt": "Opening page 4: Not in Service."
         }
       ],
@@ -115,17 +115,17 @@
       },
       "pdf": {
         "file": "riso-zine-single-ink.pdf",
-        "bytes": 198345,
+        "bytes": 198346,
         "pages": 4
       },
       "sandbox": {
         "file": "riso-zine-single-ink.postext",
-        "bytes": 73726,
-        "folio": "ead0b06f",
+        "bytes": 74954,
+        "folio": "51b35fcd",
         "chapters": [
           {
             "pages": 4,
-            "hash": "4e1a345ddd0e4d69",
+            "hash": "44d13c8a47497496",
             "lines": "1e493e887bee3ae0"
           }
         ]
@@ -246,6 +246,15 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "locale",
@@ -268,10 +277,15 @@
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
+          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.align",
+          "resourceTypes[].defaultPlacement.position",
+          "resourceTypes[].defaultPlacement.width",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -293,6 +307,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -300,8 +315,8 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 395,
-        "designElements": 22,
+        "configLeaves": 652,
+        "designElements": 39,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -356,6 +371,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "single-ink"
         ],
@@ -373,11 +389,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

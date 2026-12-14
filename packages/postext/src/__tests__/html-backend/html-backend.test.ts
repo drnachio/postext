@@ -109,3 +109,12 @@ describe('renderToHtmlIndexed nested callouts', () => {
     expect(html.indexOf(`data-block="${innerText.id}"`)).toBeGreaterThan(innerAt);
   });
 });
+
+describe('renderToHtmlIndexed page clipping', () => {
+  it('clips page-anchored elements extending past the page edge with overflow:hidden', () => {
+    const doc = buildDocument({ markdown: '# Cover\n\nBody.' }, config);
+    const rendered = renderToHtmlIndexed(doc, { mode: 'single' });
+    const openTag = rendered.html.slice(rendered.html.indexOf('<div class="pt-page"'), rendered.html.indexOf('>', rendered.html.indexOf('<div class="pt-page"')) + 1);
+    expect(openTag).toContain('overflow:hidden;');
+  });
+});

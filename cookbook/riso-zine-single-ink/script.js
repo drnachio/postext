@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 051 · Two-ink riso zine: art in one spot colour ═════════
 // https://postext.dev/en/cookbook/riso-zine-single-ink
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: drawn in code (CC BY 4.0)
-// Fonts: Epilogue, Anton, Space Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Epilogue, Anton, Space Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 // A four-page zine for a risograph with a blue drum and a fluorescent pink one. The drawings
 // are made in full colour and printed from the pink drum as tints of pink.
 import {
@@ -157,7 +157,46 @@ const back = { id: 'back', span: 'page', // the setting moon runs past the text 
       placement: at('page', 'bottom-right', 30, 34, { width: mm(76), height: mm(76) }) },
   ] } } };
 
-const config = () => ({
+// One unnumbered type for every picture: an empty prefix and template print no number.
+// Cited on page 2, the map heads page 3: a top float waits for the next page's head
+// (gotcha: top-float-next-page).
+const drawing = { id: 'drawing', name: 'Drawing', shortLabel: 'drawing', captionPrefix: '',
+  numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal',
+  defaultPlacement: { position: 'top', width: 0.74, align: 'center' } };
+
+// Screen edition (htmlViewer.overrides): continuous flow, compact cover, inline map, no folios.
+const sSlot = (src, map, h) => ({ enabled: true, ...(h ? { minHeight: mm(h) } : {}),
+  slot: { elements: src.slot.elements.filter((e) => map[e.id] !== null)
+    .map((e) => ({ ...e, ...map[e.id] })) } });
+const web = { page: { margins: { top: mm(12), bottom: mm(12) } }, header: { elements: [] },
+  footer: { elements: [] }, layout: { layoutType: 'single' },
+  resourceTypes: [{ ...drawing, defaultPlacement: { position: 'paragraph', width: 0.74,
+    align: 'center' } }],
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: pt(LEAD * 1.5),
+    advancedDesign: opener }, { level: 2, fontSize: pt(15), marginTop: pt(LEAD),
+    marginBottom: pt(2) }] },
+  headingStyles: [
+    { ...cover, span: 'column', advancedDesign: sSlot(cover.advancedDesign, {
+      moon: { placement: at('container', 'top-right', 0, 2, { width: mm(72), height: mm(72) }) },
+      'wire-1': { placement: at('container', 'top-left', 0, 20, { width: 'fill' }) },
+      'wire-2': { placement: at('container', 'top-left', 0, 24, { width: 'fill' }) },
+      pole: { placement: at('container', 'top-right', -12, 44, { height: mm(66) }) },
+      flag: { placement: at('container', 'top-right', -3, 44, { width: mm(18), height: mm(21) }) },
+      issue: { placement: at('container', 'top-left', 0, 2) },
+      line: { placement: at('container', 'top-left', 0, 7, { width: mm(56) }) },
+      'title-spot': { fontSize: pt(64),
+        placement: at('container', 'top-left', OFF.x, 60 + OFF.y, { width: mm(92) }) },
+      title: { fontSize: pt(64), placement: at('container', 'top-left', 0, 60, { width: mm(92) }) },
+    }, 110) },
+    { ...drawn, advancedDesign: sSlot(drawn.advancedDesign, {
+      note: { placement: at('#label', 'below', 0, 1.5, { width: mm(102) }) } }) },
+    { ...back, span: 'column', breakBefore: { enabled: false }, marginTop: pt(LEAD * 2),
+      advancedDesign: sSlot(back.advancedDesign, {
+        blind: { placement: at('container', 'top-left', 0, 0, { width: 'fill', height: 'auto' }) },
+        moonset: null }, 38) },
+  ] };
+
+const config = {
   colorPalette, diagramStyle, resourceTypes: [drawing],
   locale: 'en-us', // the zine is written in English
   page: { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
@@ -177,20 +216,17 @@ const config = () => ({
   chipStyles: [route], captionStyle, calloutStyles: [quote],
   unorderedLists: { color: col('spot'), marginTop: pt(2), marginBottom: pt(0) },
   paragraphStyles: [{ id: 'colophon', fontFamily: 'Space Mono', fontSize: pt(7.5),
-    lineHeight: pt(11), color: col('ink'), textAlign: 'left', marginTop: pt(LEAD) }],
+    lineHeight: pt(11), color: col('ink'), textAlign: 'left', marginTop: pt(LEAD),
+    spaceBetween: pt(5) }],
   header: { elements: [] }, footer: { elements: feet },
-});
+  htmlViewer: { overrides: web },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
-// One unnumbered type for every picture: an empty prefix and template print no number.
-const drawing = { id: 'drawing', name: 'Drawing', shortLabel: 'drawing', captionPrefix: '',
-  numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal' };
 const svgFile = (id, width, height, extra) => ({ id, typeId: 'drawing', kind: 'svg',
   svg: { fileId: `${id}.svg`, width, height }, createdAt: 0, updatedAt: 0, ...extra });
 const resources = [
-  // Cited on page 2, the map heads page 3: a top float waits for the next page's head
-  // (gotcha: top-float-next-page).
-  svgFile('network', 1000, 695, { placement: { position: 'top', width: 0.74, align: 'center' },
+  svgFile('network', 1000, 695, {
     caption: '**The network from the pink drum.** :chip[N50]{style="route"} loops round the '
       + 'rest. Terminals and changes only.',
     altText: 'Six night bus routes and a loop round the Corn Exchange, in tints of pink.' }),
@@ -387,7 +423,7 @@ const FONTS = { Epilogue: ['400', '700'], Anton: ['400'], 'Space Mono': ['400', 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const map = network();
 await Promise.all([loadArt(map), registerSnapshot('as-drawn.png', map, 600, 417)]);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'Night Buses: a two-ink riso zine' });
 offerPdf(() => renderToPdf(doc, pdfOptions), `${RECIPE}.pdf`);
 // A grey proof: the pages as a photocopier or a one-drum reprint would print them.
