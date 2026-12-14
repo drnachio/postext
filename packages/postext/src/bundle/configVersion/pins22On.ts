@@ -89,3 +89,15 @@ export function pinLegacyArticlePageNumbers<T extends Partial<PostextConfig>>(co
   if (numbering.fromArticle !== undefined) return config;
   return { ...config, page: { ...page, pageNumbering: { ...numbering, fromArticle: false } } };
 }
+
+/**
+ * A configuration written for postext 1.136 or earlier whose text may hold
+ * a `<math>` element, pinned to printing its markup as text (#2105):
+ * `markdown.mathml: false`, as it was laid out. A configuration that names
+ * the setting already is returned as it is (the same object).
+ */
+export function pinLegacyMathML<T extends Partial<PostextConfig>>(config: T): T {
+  const markdown: MarkdownConfig = isRecord(config.markdown) ? config.markdown : {};
+  if (markdown.mathml !== undefined) return config;
+  return { ...config, markdown: { ...markdown, mathml: false } };
+}

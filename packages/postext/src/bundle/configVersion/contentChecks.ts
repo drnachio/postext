@@ -10,6 +10,7 @@ import { isThematicBreak } from '../../parse/gfm/breaks.js';
 import { delimiterRow } from '../../parse/gfm/tables.js';
 import { linkDefinitionOf } from '../../parse/gfm/links.js';
 import { hasCJK } from '../../measure/cjk/cjk.js';
+import { hasMathMLInput } from '../../math/mathmlInput/pass.js';
 
 export function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -530,4 +531,11 @@ const ARTICLE_FPAGE_RE = /^[^\S\n]*fpage[^\S\n]*:/m;
 export function mayHaveArticleFirstPage(content: string | readonly string[] | undefined): boolean {
   if (content === undefined) return true;
   return typeof content === 'string' ? ARTICLE_FPAGE_RE.test(content) : content.some((text) => ARTICLE_FPAGE_RE.test(text));
+}
+
+/** Whether markdown may hold a `<math>` element, which is read as a
+ *  formula since rules 27 (#2105). Unknown content may. */
+export function mayHaveMathML(content: string | readonly string[] | undefined): boolean {
+  if (content === undefined) return true;
+  return typeof content === 'string' ? hasMathMLInput(content) : content.some(hasMathMLInput);
 }

@@ -163,6 +163,11 @@ export interface ParseOptions {
    *  thematic breaks section breaks, reference links and autolinks links.
    *  Default `false`: Postext Markdown alone. */
   gfm?: boolean;
+  /** Read MathML (`markdown.mathml`, #2105): each `<math>` element
+   *  outside code is rewritten as the TeX formula it draws before the text
+   *  is read — `$…$`, or `$$…$$` for a `display="block"` element alone on
+   *  its lines. Default `false`. */
+  mathml?: boolean;
   /** The pairs straight quotation marks become (`typography.quotes`,
    *  #1965): see `smartQuoteBlocks`. Absent: quotes print as typed. */
   quotes?: import('../../types/text/typography.js').ResolvedQuotePairs;

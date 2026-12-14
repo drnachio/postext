@@ -6,9 +6,20 @@ import type { ContentWarning, VDTBlock, VDTDocument } from '../../vdt.js';
 import { mathMLOf } from '../../math/mathml.js';
 import { mathSpeechError, mathSpeechLocale } from '../../math/speech.js';
 import { resolvedLocale } from '../config.js';
+import { applyMathMLInput } from '../../math/mathmlInput/pass.js';
 
 /** What a `math` warning reports. */
-export type MathProblem = 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable' | 'speechFallback';
+export type MathProblem = 'macroUnknown' | 'mathmlUnsupported' | 'speechUnavailable' | 'speechFallback' | 'mathmlInvalid' | 'mathmlContentOnly' | 'mathmlElement';
+
+/** The `math` warnings of the MathML written in a text (#2105): elements
+ *  that are not well-formed, Content MathML without a form to draw, and
+ *  elements read as their content alone. `offset`: where `body` begins in
+ *  the document. Once per element and problem. */
+export function mathMLInputWarnings(body: string, offset = 0): ContentWarning[] {
+  const read = applyMathMLInput(body);
+  if (!read) return [];
+  return read.issues.map((i) => ({ kind: 'math' as const, problem: i.problem, name: i.name, ...(i.tex !== undefined ? { text: i.tex } : {}), sourceStart: i.sourceStart + offset, sourceEnd: i.sourceEnd + offset }));
+}
 
 /** The `math` warnings of the formulas `doc` sets. */
 export function mathWarnings(
@@ -61,6 +72,12 @@ export function mathWarningText(w: Extract<ContentWarning, { kind: 'math' }>): s
       return `${what} writes MathML outside MathML Core (${w.name}), which browsers and EPUB reading systems may not read — its drawing is unaffected; rewrite it, or set math.output to 'svg' for that output`;
     case 'speechUnavailable':
       return `Formulas are to be named by speech (math.altText: 'speech'), but the speech engine does not speak "${w.name}" — they are named by their TeX; set math.speech.locale to one of en, es, ca, fr, de, it, da, nb, nn, sv, af, hi, ko`;
+    case 'mathmlInvalid':
+      return `A MathML formula cannot be read (${w.name}) — it prints as text; close every element it opens, in order`;
+    case 'mathmlContentOnly':
+      return `A MathML formula is written in Content MathML (<${w.name}>) with no presentation form and no TeX annotation — it prints in red; write it in presentation MathML or TeX, or add an <annotation encoding="application/x-tex">`;
+    case 'mathmlElement':
+      return `${what} comes from MathML with <${w.name}>, an element Postext does not read — its content is set without it; check the formula`;
     case 'speechFallback':
       return `Formulas are to be named by speech (math.altText: 'speech'), but the speech engine could not start here (${w.name}) — they are named by their TeX; let it fetch its rules (from esm.sh, or the address SREfeature.json gives)`;
   }

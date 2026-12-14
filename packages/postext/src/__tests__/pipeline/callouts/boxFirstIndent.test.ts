@@ -87,7 +87,7 @@ describe('the first paragraph of a box (#2020)', () => {
 
 describe('pinLegacyBoxFirstIndent (#2020)', () => {
   it('pins a book stored under 26 that sets its first paragraphs flush and holds a box', () => {
-    expect(CONFIG_VERSION).toBe(26);
+    expect(CONFIG_VERSION).toBe(27);
     const cfg = config();
     const pinned = migrateConfig(cfg, 25, { content: BOX });
     expect(pinned.bodyText?.indentFirstInBox).toBe(true);

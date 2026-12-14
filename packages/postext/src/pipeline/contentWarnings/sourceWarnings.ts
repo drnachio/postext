@@ -1,6 +1,7 @@
 import { conditionWarnings } from '../../conditions/warnings.js';
 import { reviewStyles } from '../../conditions/review.js';
 import { glossaryWarnings } from '../../glossary/warnings.js';
+import { mathMLInputWarnings } from './mathWarnings.js';
 import { articleMetadataWarnings } from '../../article/warnings.js';
 import type { GlossaryCarry } from '../../types/structure/glossary.js';
 // The warnings read from the source and the configuration alone: unknown
@@ -175,6 +176,8 @@ export function collectContentWarnings(
   else out.push(...articleMetadataWarnings(fm.metadata, markdown, offset));
   // Conditions and variables (#1960).
   out.push(...conditionWarnings(body, parseOptions?.conditions, offset), ...glossaryWarnings(body, parseOptions?.conditions, resolvedConfig.glossary, glossary, offset));
+  // MathML written in the text (#2105).
+  if (parseOptions?.mathml) out.push(...mathMLInputWarnings(body, offset));
   // The chapter styles it names (#1521).
   out.push(...chapterStyleWarnings(markdown, fm, blocks, config?.chapterStyles, chapters));
   // Code callouts (#2010): markers and their explanation lists.

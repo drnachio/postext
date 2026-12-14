@@ -23,6 +23,14 @@ export type MarkdownCompat = 'gfm' | 'none';
 export interface MarkdownConfig {
   /** Default `'gfm'` (see {@link MarkdownCompat}). */
   compat?: MarkdownCompat;
+  /** Read MathML written in the text (#2105). Default `true`: a `<math>`
+   *  element (also `mml:math`) outside code is the formula it draws, as if
+   *  written in TeX — inline as `$…$`, a `display="block"` element alone
+   *  on its lines as a display formula, its `id` the formula's `\label`.
+   *  Its TeX annotation is used when it has one. `false` prints the markup
+   *  as text, as up to postext 1.136; books stored before then whose text
+   *  holds `<math` are pinned to it when they are read. */
+  mathml?: boolean;
 }
 
 /** What a thematic break (`---`, `***`, `___` alone on a line) prints
