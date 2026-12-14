@@ -14,7 +14,7 @@
       "mirrored-margins", "callout-styles", "super-subscripts",
       "opener-design", "opener-band", "design-elements", "design-images", "design-anchoring",
       "drop-caps", "heading-attributes", "running-heads", "page-role-filters", "resources",
-      "color-palette", "knuth-plass", "chips"
+      "color-palette", "knuth-plass", "chips", "screen-overrides"
     ]
   },
   "answers": ["Q46", "Q45", "Q18", "Q28"],
@@ -22,17 +22,15 @@
   "gotchas": [
     "side-box-starts-at-fence"
   ],
-  "workarounds": [
-    { "package": "postext", "note": "the kicker prints Chapter {attr.num}, the numeral written on the heading line: the excerpt is a document of its own, so {chapterNumber} would count its one H1 and print 1" }
-  ],
+  "workarounds": [],
   "related": ["critical-edition-line-numbers", "textbook-margin-column", "endnotes-instead-of-footnotes", "spanish-pocket-novel"],
-  "engine": { "postext": "1.28.0" },
+  "engine": { "postext": "1.136.0" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": { "locales": ["en"] },
   "capture": {
     "hero": [2, 3],
     "card": "crop",
-    "focus": { "page": 1, "x": 0, "y": 0, "w": 1, "h": 0.498 },
+    "focus": { "page": 1, "x": 0, "y": 0, "w": 1, "h": 0.555 },
     "pages": "all",
     "expect": { "pages": [3, 3] }
   },
@@ -73,5 +71,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-25",
-  "updated": "2026-10-11"
+  "updated": "2026-12-14"
 }
