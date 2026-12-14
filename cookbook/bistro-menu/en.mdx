@@ -46,7 +46,7 @@ A chip draws a box round a run of text inside the line ([Chip styles](/en/docs/c
 
 <Excerpt region="centred" />
 
-`headings.textAlign` and `bodyText.textAlign` put everything but the dishes and the wine list on the card's centre line. `lineHeight: pt(3 * LEAD)` gives the 48 pt name three grid lines. Without it the name takes the default leading and four lines, the second line of notes moves onto a page of its own and the card runs to four pages. Level 1 turns the H1 break off, `breakBefore: { enabled: false }`, because the name and La Cave belong on the page of the drawing above them. Leave the default, `{ enabled: true, parity: 'always-odd' }`, and each drawing stands alone on a page, seven pages in all. The config sets no `locale`: nothing on this card is justified, and ragged text is hyphenated only with `bodyText.hyphenation.ragged` on.
+`headings.textAlign` and `bodyText.textAlign` put everything but the dishes and the wine list on the card's centre line. `lineHeight: pt(3 * LEAD)` gives the 48 pt name three grid lines. Without it the name takes the default leading and four lines, the second line of notes moves onto a page of its own and the card runs to four pages. Level 1 turns the H1 break off, `breakBefore: { enabled: false }`, because the name and La Cave belong on the page of the drawing above them. Leave the default, `{ enabled: true, parity: 'always-odd' }`, and each drawing stands alone on a page, seven pages in all. The config sets `locale` to each edition's language for the bundle, and no word on the card is divided: nothing here is justified, and ragged text is hyphenated only with `bodyText.hyphenation.ragged` on.
 
 ## Variations
 

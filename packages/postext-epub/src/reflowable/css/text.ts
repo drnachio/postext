@@ -26,7 +26,7 @@ export function createTextRules(deps: TextRulesDeps) {
     config, options, dpi, body, bodyPx, fam, em, lh, color, px, spacingEm, out
   } = deps;
   // --- body text -----------------------------------------------------------
-  const hyphens = body.hyphenation.enabled;
+  const hyphens = body.hyphenation.enabled && (body.textAlign === 'justify' || body.hyphenation.ragged);
   if (options.vertical) {
     out.push(rule('html', ['writing-mode: vertical-rl', '-epub-writing-mode: vertical-rl', '-webkit-writing-mode: vertical-rl']));
   }

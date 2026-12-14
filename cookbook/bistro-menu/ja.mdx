@@ -46,7 +46,7 @@ pageNotes: { "1": "クリーム色の用紙に刷った表面。真鍮の棒に�
 
 <Excerpt region="centred" />
 
-`headings.textAlign`と`bodyText.textAlign`は、料理とワインリスト以外のすべてをメニューの中心線に置きます。`lineHeight: pt(3 * LEAD)`は48ptの店名にグリッド3行分を与えます。これがないと店名は既定の行送りで4行分を取り、注記の2行目が別のページに送られて、メニューは4ページになります。レベル1は`breakBefore: { enabled: false }`でH1の改ページを切ります。店名とLa Caveは、その上の画像と同じページに属するからです。既定値の`{ enabled: true, parity: 'always-odd' }`のままにすると、画像がそれぞれ1ページを占め、全部で7ページになります。設定に`locale`は入れていません。このメニューには両端そろえの箇所がなく、ラグ組みのテキストがハイフネーションされるのは`bodyText.hyphenation.ragged`をオンにしたときだけだからです。
+`headings.textAlign`と`bodyText.textAlign`は、料理とワインリスト以外のすべてをメニューの中心線に置きます。`lineHeight: pt(3 * LEAD)`は48ptの店名にグリッド3行分を与えます。これがないと店名は既定の行送りで4行分を取り、注記の2行目が別のページに送られて、メニューは4ページになります。レベル1は`breakBefore: { enabled: false }`でH1の改ページを切ります。店名とLa Caveは、その上の画像と同じページに属するからです。既定値の`{ enabled: true, parity: 'always-odd' }`のままにすると、画像がそれぞれ1ページを占め、全部で7ページになります。設定の`locale`はバンドル用に各版の言語を指定しますが、このメニューでは単語が分割されません。両端そろえの箇所がなく、ラグ組みのテキストがハイフネーションされるのは`bodyText.hyphenation.ragged`をオンにしたときだけだからです。
 
 ## アレンジ
 

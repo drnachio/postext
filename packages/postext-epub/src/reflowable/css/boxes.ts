@@ -246,9 +246,14 @@ export function createBoxRules(deps: BoxRulesDeps) {
   }
 
   // --- paragraph styles ----------------------------------------------------
+  const bodyHyphens = body.hyphenation.enabled && (body.textAlign === 'justify' || body.hyphenation.ragged);
   for (const s of config.paragraphStyles) {
     const sPx = px(s.fontSize);
     const cls = idOf('ps-', s.id);
+    const styleHyphens = s.hyphenation && body.hyphenation.enabled && (s.textAlign === 'justify' || body.hyphenation.ragged);
+    const mt = px(s.marginTop, sPx);
+    const mb = px(s.marginBottom, sPx);
+    const sb = px(s.spaceBetween, sPx);
     out.push(rule(`p.${cls}, div.pt-verse.${cls}, div.pt-stanza.${cls}`, [
       fam(s.fontFamily),
       `font-size: ${round(sPx / bodyPx)}em`,
@@ -258,7 +263,10 @@ export function createBoxRules(deps: BoxRulesDeps) {
       s.fontWeight !== body.fontWeight && `font-weight: ${s.fontWeight}`,
       s.italic && 'font-style: italic',
       s.smallCaps && 'font-variant: small-caps',
-      !s.hyphenation && 'hyphens: manual',
+      (!s.hyphenation || (bodyHyphens && !styleHyphens)) && 'hyphens: manual',
+      styleHyphens && !bodyHyphens && 'hyphens: auto',
+      styleHyphens && !bodyHyphens && '-epub-hyphens: auto',
+      styleHyphens && !bodyHyphens && '-webkit-hyphens: auto',
       s.textTransform === 'uppercase' && 'text-transform: uppercase',
       // The style's own tracking (#907), in its own ems.
       s.letterSpacing && s.letterSpacing.value !== 0 && `letter-spacing: ${round(px(s.letterSpacing, sPx) / sPx)}em`,
@@ -269,9 +277,14 @@ export function createBoxRules(deps: BoxRulesDeps) {
       // 地からN字上げ (#424).
       s.endIndent && px(s.endIndent, sPx) > 0 && `margin-inline-end: ${round(px(s.endIndent, sPx) / sPx)}em`,
       `text-indent: ${round(px(s.firstLineIndent, sPx) / sPx)}em`,
-      px(s.marginTop, sPx) > 0 && `margin-block-start: ${round(px(s.marginTop, sPx) / sPx)}em`,
-      px(s.marginBottom, sPx) > 0 && `margin-block-end: ${round(px(s.marginBottom, sPx) / sPx)}em`,
+      mt > 0 && `margin-block-start: ${round(mt / sPx)}em`,
+      mb > 0 && `margin-block-end: ${round(mb / sPx)}em`,
     ]));
+    // Consecutive paragraphs of the same style take `spaceBetween` rather than
+    // repeating the group's `marginTop` (#2093).
+    if (sb !== mt && (mt > 0 || sb > 0)) {
+      out.push(rule(`p.${cls} + p.${cls}`, [`margin-block-start: ${round(sb / sPx)}em`]));
+    }
     // A hanging indent: the paragraph's turnovers padded in, its first line
     // taken back to its own indent (the style's, when it sets one, #620).
     // A poem's lines hang on their own (`.pt-verse-line`).

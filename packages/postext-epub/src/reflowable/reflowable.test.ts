@@ -1069,4 +1069,23 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(ch1).toContain('<li class="pt-li-tab"><span class="pt-lbl">1.</span> <span class="pt-tab-row">');
     expect(ch1).toContain('<table id="res-ans" class="pt-table-lines pt-table-cols">');
   });
+
+  it('skips body hyphenation on ragged alignment and applies paragraphStyle spaceBetween to consecutive paragraphs (#2093)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(10), lineHeight: pt(14), textAlign: 'center' },
+      paragraphStyles: [
+        { id: 'dish', textAlign: 'left', marginTop: pt(14), spaceBetween: pt(7) },
+        { id: 'notes', fontSize: pt(9), marginTop: pt(14) },
+      ],
+    };
+    const md = '# Menu\n\n:::paragraphs{style="dish"}\nFirst dish\n\nSecond dish\n:::\n\n:::paragraphs{style="notes"}\nLine one\n\nLine two\n:::';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).not.toMatch(/body \{[^}]*hyphens: auto;/);
+    expect(css).toContain('p.ps-dish + p.ps-dish {\n  margin-block-start: 0.7em;\n}');
+    expect(css).toContain('p.ps-notes + p.ps-notes {\n  margin-block-start: 0em;\n}');
+  });
 });

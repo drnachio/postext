@@ -1,12 +1,11 @@
 // ═══ Postext Cookbook · Nº 052 · Bistro menu: prices on a tab stop ═══════════════════
 // https://postext.dev/en/cookbook/bistro-menu
 // Code: MIT · Text: original, in French (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Limelight, Noticia Text, Josefin Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Limelight, Noticia Text, Josefin Sans (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 // The autumn menu of an imaginary Paris bistro: two sides of one card, each dish a paragraph
 // whose price a tab sends to the right margin, the wine list a table with no rules.
 import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage, parseTSV,
-  mergeCells,
+  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, parseTSV, mergeCells,
 } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -121,7 +120,8 @@ const headings = { fontFamily: DISPLAY, fontWeight: 400, color: col('wine'), tex
     // awning and La Cave from its bottles.
     { level: 1, fontSize: pt(48), lineHeight: pt(3 * LEAD), breakBefore: { enabled: false },
       marginTop: pt(LEAD), marginBottom: pt(0) }, // three grid lines, one of air above
-    { level: 2, lineHeight: pt(LEAD), advancedDesign: courseHead, // one line; #region heads
+    { level: 2, fontSize: pt(15), lineHeight: pt(LEAD), textTransform: 'uppercase',
+      advancedDesign: courseHead, // one line; #region heads
       marginTop: pt(LEAD), marginBottom: pt(0) }, // the dishes below add a line of their own
   ] };
 // #endregion
@@ -195,7 +195,7 @@ function bottles() { // 158 × 29 mm: glasses, bottles and a carafe on a brass s
 }
 // #endregion
 
-const config = () => ({
+const config = {
   colorPalette, tableStyle, resourceTypes,
   locale: t({ en: 'en-us', es: 'es' }), // the language of each edition, and of its bundle
   page: { sizePreset: 'custom', width: mm(230), height: mm(310), dpi: 150,
@@ -208,16 +208,18 @@ const config = () => ({
   headings, // the card's axis (#region centred)
   chipStyles, paragraphStyles, // the badges and the small print (#region badges)
   header: { elements: [] }, footer: { elements: [] }, // a menu has no running heads or folios
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // the two sides of the card, in French
 const wines = /* @content:cave */ ''; // TSV: head row, regions, wines; one file for both editions
 const resources = [
   piece('awning', 'svg', { svg: { fileId: 'awning.svg', width: 1660, height: 212 },
-    altText: 'A striped wine-red and straw awning on a brass rod.' }),
+    altText: t({ en: 'A striped wine-red and straw awning on a brass rod.',
+      es: 'Un toldo a rayas granate y paja en una barra de latón.' }) }),
   piece('bottles', 'svg', { svg: { fileId: 'bottles.svg', width: 1660, height: 300 },
-    altText: 'Two glasses of red wine, four bottles and a carafe on a brass shelf.' }),
+    altText: t({ en: 'Two glasses of red wine, four bottles and a carafe on a brass shelf.',
+      es: 'Dos copas de vino tinto, cuatro botellas y una jarra en un estante de latón.' }) }),
   wineList(wines),
 ];
 
@@ -227,12 +229,9 @@ const FONTS = { 'Noticia Text': ['400', '400i', '700'], Limelight: ['400'],
   'Josefin Sans': ['700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const allText = markdown + wines;
-await prepareFonts(allText, config(), kitFonts(FONTS));
-await loadSvg('awning.svg', awning());
-await loadSvg('bottles.svg', bottles());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
-  { ...kitFonts(FONTS), text: allText });
+await Promise.all([loadSvg('awning.svg', awning()), loadSvg('bottles.svg', bottles())]);
+const doc = await buildDocumentWithFonts({ markdown, resources }, config,
+  { ...kitFonts(FONTS), text: markdown + wines });
 showPages(doc, { title: t({ en: 'Les Tanneurs: autumn menu',
   es: 'Les Tanneurs: carta de otoño' }) });
 

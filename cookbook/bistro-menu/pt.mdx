@@ -46,7 +46,7 @@ Um chip desenha uma caixa em volta de um trecho de texto dentro da linha ([estil
 
 <Excerpt region="centred" />
 
-`headings.textAlign` e `bodyText.textAlign` põem na linha central do cardápio tudo menos os pratos e a carta de vinhos. `lineHeight: pt(3 * LEAD)` dá ao nome de 48 pt três linhas da grade. Sem isso, o nome usa a entrelinha padrão e ocupa quatro linhas, a segunda linha de notas vai para uma página só dela e o cardápio passa para quatro páginas. O nível 1 desativa a quebra do H1, `breakBefore: { enabled: false }`, porque o nome e La Cave pertencem à página do desenho acima deles. Deixe o padrão, `{ enabled: true, parity: 'always-odd' }`, e cada desenho fica sozinho numa página, sete páginas ao todo. A configuração não define `locale`: nada neste cardápio é justificado, e o texto em bandeira só é hifenizado com `bodyText.hyphenation.ragged` ativado.
+`headings.textAlign` e `bodyText.textAlign` põem na linha central do cardápio tudo menos os pratos e a carta de vinhos. `lineHeight: pt(3 * LEAD)` dá ao nome de 48 pt três linhas da grade. Sem isso, o nome usa a entrelinha padrão e ocupa quatro linhas, a segunda linha de notas vai para uma página só dela e o cardápio passa para quatro páginas. O nível 1 desativa a quebra do H1, `breakBefore: { enabled: false }`, porque o nome e La Cave pertencem à página do desenho acima deles. Deixe o padrão, `{ enabled: true, parity: 'always-odd' }`, e cada desenho fica sozinho numa página, sete páginas ao todo. A configuração define `locale` para o idioma de cada edição no pacote, e nenhuma palavra do cardápio é dividida: nada aqui é justificado, e o texto em bandeira só é hifenizado com `bodyText.hyphenation.ragged` ativado.
 
 ## Variações
 
