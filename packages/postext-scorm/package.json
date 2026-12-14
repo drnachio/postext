@@ -88,16 +88,16 @@
     "postext-epub": "workspace:~"
   },
   "dependencies": {
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",
-    "@types/node": "^26.6.5",
-    "eslint": "^10.13.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
     "postext": "workspace:*",
     "postext-epub": "workspace:*",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.0",
-    "vitest": "^5.0.5"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   }
 }

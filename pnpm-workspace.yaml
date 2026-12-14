@@ -5,13 +5,6 @@ patchedDependencies:
   '@chenglou/pretext@1.0.0': patches/@chenglou__pretext@1.0.0.patch
   wawoff2: patches/wawoff2.patch
 overrides:
-  # GHSA-qx2v-qp2m-jg93 — next pins a vulnerable postcss; 8.5.x is a
-  # compatible in-major upgrade. Drop once next ships postcss >=8.5.10.
-  "postcss@<8.5.10": ">=8.5.10"
-  # GHSA-6gmq-8vp8-gcm6 and 12 more (#1157): mathjax-full → speech-rule-engine
-  # 4.1.4 pins @xmldom/xmldom 0.9.10 exactly; 0.9.12 is the same-minor fix.
-  # Drop once speech-rule-engine ships xmldom >=0.9.12.
-  "@xmldom/xmldom@<0.9.12": "^0.9.12"
   # GHSA-g3hv-75wg-m249 (#1412), GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75 and
   # GHSA-c859-jr93-m5j4: eslint and typescript-eslint ask for ^10; 11.0.8 is
   # the fix. Drop once eslint moves to minimatch >=11.0.8.

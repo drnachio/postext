@@ -47,7 +47,7 @@ function escapeHtml(s: string): string {
  *  `et-al`); Chinese keeps 、 and 等. */
 function narrativeAuthors(item: CslItem | undefined, and: string, etAl: string, japanese = false): string {
   const listed: CslName[] = (item?.author ?? item?.editor ?? []) as CslName[];
-  const names = listed.filter((n) => n.literal !== ET_AL_MARK && !isEtAl(n));
+  const names = listed.filter((n) => !n.literal?.startsWith(ET_AL_MARK) && !isEtAl(n));
   if (names.length === 0) return '';
   const nameOf = (n: CslName): string => n.literal ?? [n['non-dropping-particle'], n.family].filter(Boolean).join(' ');
   const first = nameOf(names[0]!);
@@ -65,6 +65,16 @@ function narrativeAuthors(item: CslItem | undefined, and: string, etAl: string, 
  *  name with the separator before it becomes the locale's "et al." (#533). */
 const ET_AL_MARK = 'POSTEXTETALMARK';
 
+/** The letter after {@link ET_AL_MARK}: whether two or more names come
+ *  before it (`M`) or one (`O`). CSL puts the list's delimiter before "et
+ *  al." when two or more names are shown (`delimiter-precedes-et-al`,
+ *  contextual by default), whatever the style sets before its last name;
+ *  citeproc-js formats the mark as that last name, and from 2.5 honours
+ *  `delimiter-precedes-last="never"` there (Nature: "Smith, J., Doe, J. &
+ *  …"), so the comma is put back from this letter (#2135). */
+const ET_AL_MANY = 'M';
+const ET_AL_ONE = 'O';
+
 /** Whether a name is the `others` that ends a list cut short (`{literal:
  *  'others'}`, or a family name `others` alone). */
 function isEtAl(name: CslName | undefined): boolean {
@@ -80,7 +90,7 @@ function markEtAl(item: CslItem): CslItem {
     if (!Array.isArray(value) || !value.some((n) => isEtAl(n as CslName))) continue;
     const names = (value as CslName[]).filter((n) => !isEtAl(n));
     out ??= { ...item };
-    out[key] = names.length > 0 ? [...names, { literal: ET_AL_MARK }] : names;
+    out[key] = names.length > 0 ? [...names, { literal: `${ET_AL_MARK}${names.length >= 2 ? ET_AL_MANY : ET_AL_ONE}` }] : names;
   }
   return out ?? item;
 }
@@ -99,10 +109,11 @@ function keepEtAl(html: string, etAl: string): string {
 function writeEtAl(html: string, and: string, etAl: string, italic: boolean): string {
   if (!html.includes(ET_AL_MARK)) return html;
   const andWord = and.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`[ \u00a0]*([,，、])?[ \u00a0]*(?:&#38;|&amp;|&|${andWord})?[ \u00a0]*((?:<[^>/]+>)*)${ET_AL_MARK}((?:</[^>]+>)*)(\\.?)`, 'g');
+  const re = new RegExp(`[ \u00a0]*([,，、])?[ \u00a0]*(?:&#38;|&amp;|&|${andWord})?[ \u00a0]*((?:<[^>/]+>)*)${ET_AL_MARK}([${ET_AL_MANY}${ET_AL_ONE}])((?:</[^>]+>)*)(\\.?)`, 'g');
   const term = italic ? `<i>${escapeHtml(etAl)}</i>` : escapeHtml(etAl);
-  return html.replace(re, (_m, comma: string | undefined, open: string, close: string, stop: string, at: number) => {
+  return html.replace(re, (_m, given: string | undefined, open: string, count: string, close: string, stop: string, at: number) => {
     const before = html.slice(Math.max(0, at - 1), at);
+    const comma = given ?? (count === ET_AL_MANY ? ',' : undefined);
     const lead = comma ? `${comma}${CJK.test(comma) ? '' : ' '}` : CJK.test(etAl[0] ?? '') && CJK.test(before) ? '' : ' ';
     return `${lead}${open}${term}${close}${etAl.endsWith('.') ? '' : stop}`;
   });

@@ -96,14 +96,14 @@
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",
-    "@types/node": "^26.6.5",
-    "@types/three": "^0.186.0",
-    "eslint": "^10.13.0",
-    "hls.js": "^1.7.3",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.17.0",
+    "hls.js": "^1.7.5",
     "postext": "workspace:*",
-    "three": "^0.186.1",
+    "three": "^0.187.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.0",
-    "vitest": "^5.0.5"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   }
 }

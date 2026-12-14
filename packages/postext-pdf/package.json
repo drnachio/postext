@@ -104,13 +104,13 @@
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",
-    "@types/node": "^26.6.5",
-    "eslint": "^10.13.0",
-    "harfbuzzjs": "1.6.3",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "harfbuzzjs": "1.6.4",
     "postext": "workspace:*",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.0",
-    "vitest": "^5.0.5",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
     "wawoff2": "^2.0.1"
   }
 }

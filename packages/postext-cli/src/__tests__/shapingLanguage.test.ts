@@ -9,11 +9,9 @@ import { shapedAsMeasured } from '../layout';
 
 // #764: a browser shapes a document in its own language (`ctx.lang`), the
 // default of `bodyText.shapingLanguage` from postext 1.30 (#770). Measured
-// from the font files with HarfBuzz, the command line does too (#1945).
-// Skia's canvas has the attribute and shapes without it, so measured with
-// Skia (POSTEXT_MEASURE=skia) the command line measures the forms of each
-// font's default language, and lays its books out with
-// `bodyText.shapingLanguage: 'host'` so that its outputs follow.
+// from the font files with HarfBuzz, the command line does too (#1945), and
+// so it does measured with Skia (POSTEXT_MEASURE=skia): since
+// @napi-rs/canvas 1.1 Skia's canvas shapes by `ctx.lang` (#2135).
 
 function withMeasure<T>(measure: string | undefined, run: () => T): T {
   const before = process.env.POSTEXT_MEASURE;
@@ -38,25 +36,15 @@ describe('the language of the text on the command line (#764)', () => {
     });
   });
 
-  it('measured with Skia, a book is laid out with the host\'s language, whatever it asks for', () => withMeasure('skia', () => {
+  it('measured with Skia, a book is laid out in the language it asks for too (#2135)', () => withMeasure('skia', () => {
     const catalan: { locale: string; bodyText?: object } = { locale: 'ca' };
-    expect(shapedAsMeasured(catalan)).toEqual({ locale: 'ca', bodyText: { shapingLanguage: 'host' } });
-    const named: { bodyText?: object } = { bodyText: { fontFamily: 'Serif', shapingLanguage: 'document' } };
-    expect(shapedAsMeasured(named)).toEqual({ bodyText: { fontFamily: 'Serif', shapingLanguage: 'host' } });
-    // The engine would shape each of them in its own language: a book
-    // that names nothing (the default), and one that asks for it.
-    expect(shapingLanguageOf(catalan)).toBe('ca');
-    expect(shapingLanguageOf({ locale: 'ca', bodyText: { shapingLanguage: 'document' } })).toBe('ca');
-    // Laid out here, in none: the PDF writer and the painters follow.
-    expect(shapingLanguageOf(shapedAsMeasured(catalan))).toBeUndefined();
-    expect(shapingLanguageOf(shapedAsMeasured({ locale: 'ca', bodyText: { shapingLanguage: 'document' as const } }))).toBeUndefined();
-    // The book's own configuration is left as it was read.
-    const config: { bodyText?: object } = { bodyText: { fontFamily: 'Serif' } };
-    shapedAsMeasured(config);
-    expect(config).toEqual({ bodyText: { fontFamily: 'Serif' } });
+    expect(shapedAsMeasured(catalan)).toBe(catalan);
+    expect(shapingLanguageOf(shapedAsMeasured(catalan))).toBe('ca');
+    const named = { bodyText: { fontFamily: 'Serif', shapingLanguage: 'document' as const } };
+    expect(shapedAsMeasured(named)).toBe(named);
   }));
 
-  it('Skia takes a language and measures the same under every one', () => {
+  it('Skia shapes by the language it is given, as a browser does (#2135)', () => {
     expect(GlobalFonts.registerFromPath(SONG, 'Song Shaping Test')).toBeTruthy();
     const ctx = createCanvas(10, 10).getContext('2d');
     expect('lang' in ctx).toBe(true);
@@ -66,12 +54,11 @@ describe('the language of the text on the command line (#764)', () => {
       return ['1', '2026', '……'].map((text) => Math.round(ctx.measureText(text).width * 10) / 10);
     };
     // The forms a browser gives this face in Chinese: a digit 0.471 em
-    // wide. In any other language a browser sets it 0.55 em wide; when
-    // this fails Skia has started to shape by language, and the command
-    // line can lay out in the document's.
-    const chinese = widths('zh-Hans');
-    expect(chinese).toEqual([47.1, 223.1, 200]);
-    for (const lang of ['inherit', 'en', 'ja', 'ca', '']) expect(widths(lang)).toEqual(chinese);
+    // wide. In any other language a browser sets it 0.55 em wide, and so
+    // does Skia from @napi-rs/canvas 1.1 (up to 1.0 it gave every language
+    // the Chinese forms).
+    for (const lang of ['zh-Hans', 'zh']) expect(widths(lang)).toEqual([47.1, 223.1, 200]);
+    for (const lang of ['en', 'ja', 'ca', 'inherit', '']) expect(widths(lang)).toEqual([55, 220, 200]);
   });
 
   it('measured from the font files, the language picks the forms: no fi ligature in Turkish (#1945)', () => {
