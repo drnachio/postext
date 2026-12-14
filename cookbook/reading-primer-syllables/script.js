@@ -1,24 +1,20 @@
 // ═══ Postext Cookbook · Nº 060 · Early reader with syllable chips ════════════════
 // https://postext.dev/en/cookbook/reading-primer-syllables
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: diffusion models · Icons: drawn in code
-// Fonts: Andika, DynaPuff, Playpen Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage, setCellImage,
-} from 'https://esm.sh/postext';
+// Fonts: Andika, DynaPuff, Playpen Sans (SIL OFL 1.1) · Needs postext ≥ 1.136.2
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, setCellImage }
+  from 'https://esm.sh/postext';
 
 const LANG = 'es'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'reading-primer-syllables';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 const palette = { ink: '#242832', paper: '#ffffff', muted: '#5f6470', // text; instructions
-  cream: '#f6f0e3', rule: '#d3c9b6', // the band, the tiles and the pictures' ground; guides
-  // The vowel code: a syllable takes its vowel's colour. White on these fills measures
-  // 3.2–4.9:1, above WCAG's 3:1 for large text: the vowel chips are bold, 20 pt or more.
+  cream: '#f6f0e3', rule: '#d3c9b6', // the band, tiles and pictures' ground; guides
+  // Vowel code: white on these fills is 3.2–4.9:1 (> WCAG 3:1 large text: bold ≥ 20 pt).
   a: '#d9482b', e: '#dd740c', i: '#1f9a8f', o: '#3f6fd8', u: '#9152cf' };
-// Every colour is linked to its palette entry by id.
-const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-// The engine's defaults are linked to 'main-color': point it at the ink.
-const colorPalette = Object.entries({ ...palette, 'main-color': palette.ink })
+const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id }); // palette-linked
+const colorPalette = Object.entries({ ...palette, 'main-color': palette.ink }) // engine ink
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 const [TEXT, DISPLAY, LABEL] = ['Andika', 'DynaPuff', 'Playpen Sans']; // Andika: one-storey a
 const [TOP, SIDE, GRID] = [18, 20, 15]; // mm, mm, pt: every activity starts on the 15 pt grid
@@ -58,25 +54,21 @@ const tag = { textTransform: 'uppercase', letterSpacing: pt(1.5) };
 
 // #region opener: the letter's page: a cream band, a giant Mm and two things that start with m
 const THINGS = t({ en: ['monkey', 'moon'], es: ['mariposa', 'manzana'] }); // ids and labels
-const BAND = 104; // mm: the depth of the band's drawing; its wave dips to 101.9 mm
-// The opener reserves seventeen grid lines, the first grid line past the foot of the band's
-// image, so the first activity title stands on the grid like the others: two lines under
-// the band, its instruction right under it.
-const opener = { enabled: true, minHeight: pt(17 * GRID),
-  slot: { elements: [
-    picture('band', 'banda', at(0, 0, { width: mm(210), height: mm(BAND) })),
-    words('unit', '{attr.unit}', LABEL, 9, 700, 'paper', at(SIDE, 12.5), { ...tag,
-      box: { backgroundColor: col('ink'), borderRadius: mm(3),
-        padding: { top: mm(1.2), right: mm(2.8), bottom: mm(1.2), left: mm(2.8) } } }),
-    words('kicker', '{attr.kicker}', LABEL, 8.5, 600, 'muted', // level with the pill's text
-      { anchor: { to: '#unit', edge: 'right-of' }, offset: { x: mm(4), y: mm(1.4) } }, tag),
-    words('letter', '{titleText}', DISPLAY, 190, 700, 'ink', at(SIDE - 3, 19), { lineHeight: 1 }),
-    words('name', '{attr.name}', LABEL, 20, 600, 'ink', at(SIDE + 1, 76)),
-    picture('first', THINGS[0], at(146, 12, { width: mm(40) })),
-    picture('second', THINGS[1], at(151, 53, { width: mm(30) })),
-    ...[45.5, 84.5].map((y, k) => words(THINGS[k], THINGS[k], LABEL, 10, 600, 'muted',
-      at(146, y, { width: mm(40) }), { align: 'center' })), // its name under each picture
-  ] } };
+const BAND = 104; // mm: the band's wave dips to 101.9 mm; 17 grid lines clear it cleanly
+const opener = { enabled: true, minHeight: pt(17 * GRID), slot: { elements: [
+  picture('band', 'banda', at(0, 0, { width: mm(210), height: mm(BAND) })),
+  words('unit', '{attr.unit}', LABEL, 9, 700, 'paper', at(SIDE, 12.5), { ...tag,
+    box: { backgroundColor: col('ink'), borderRadius: mm(3),
+      padding: { top: mm(1.2), right: mm(2.8), bottom: mm(1.2), left: mm(2.8) } } }),
+  words('kicker', '{attr.kicker}', LABEL, 8.5, 600, 'muted', // level with the pill's text
+    { anchor: { to: '#unit', edge: 'right-of' }, offset: { x: mm(4), y: mm(1.4) } }, tag),
+  words('letter', '{titleText}', DISPLAY, 190, 700, 'ink', at(SIDE - 3, 19), { lineHeight: 1 }),
+  words('name', '{attr.name}', LABEL, 20, 600, 'ink', at(SIDE + 1, 76)),
+  picture('first', THINGS[0], at(146, 12, { width: mm(40) })),
+  picture('second', THINGS[1], at(151, 53, { width: mm(30) })),
+  ...[45.5, 84.5].map((y, k) => words(THINGS[k], THINGS[k], LABEL, 10, 600, 'muted',
+    at(146, y, { width: mm(40) }), { align: 'center' })), // its name under each picture
+] } };
 // #endregion
 
 // #region activities: each activity heading draws its icon beside the title
@@ -109,70 +101,80 @@ PICTURE_WORDS.forEach((word, k) => { // the picture above the word, 0.72 of the 
 });
 // #endregion
 
-// The type of every picture and the table: its empty captionPrefix prints no caption line.
 const sheet = { id: 'lamina', name: t({ en: 'Plate', es: 'Lámina' }), shortLabel: '',
   captionPrefix: '', numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal' };
 const here = (id, rest) => ({ id, typeId: 'lamina', createdAt: 0, updatedAt: 0,
   placement: { position: 'here' }, ...rest });
-
 const FOLIO = 9; // mm: the folio's disc
 const folio = (parity, edge, x, textEdge, textX) => [
   words(`n-${parity}`, '{pageNumber}', DISPLAY, 12, 700, 'paper',
-    at(x, -10, { width: mm(FOLIO), height: mm(FOLIO) }, edge),
-    { align: 'center', verticalAlign: 'middle', parity,
-      box: { backgroundColor: col('ink'), borderRadius: mm(FOLIO / 2) } }),
+    at(x, -10, { width: mm(FOLIO), height: mm(FOLIO) }, edge), { align: 'center', parity,
+      verticalAlign: 'middle', box: { backgroundColor: col('ink'), borderRadius: mm(FOLIO / 2) } }),
   words(`s-${parity}`, '{title} · {attr.unit}: {attr.name}', LABEL, 8, 600, 'muted',
     at(textX, -10, { width: mm(100), height: mm(FOLIO) }, textEdge),
     { parity, verticalAlign: 'middle', align: textEdge.endsWith('left') ? 'left' : 'right' }),
 ];
 
-const config = () => ({
-  colorPalette, chipStyles, tableStyles, resourceTypes: [sheet],
-  page: { width: mm(210), height: mm(260), dpi: 150, margins: { top: mm(TOP), bottom: mm(20),
-    left: mm(SIDE), right: mm(SIDE) } }, // equal sides: nothing to mirror
+// #region reading: the child's lines on multiples of the 15 pt grid, the instructions at 10 pt
+// A 24 pt chip is 10.4 mm tall: at 30 pt leading two lines would nearly touch (0.1 mm apart),
+// so every line the child reads gets 45 pt, and the 34 pt syllables 60 pt.
+const paragraphStyles = [
+  { id: 'consigna', fontFamily: LABEL, fontSize: pt(10), lineHeight: pt(GRID),
+    color: col('muted') },
+  { id: 'fila', fontSize: pt(34), lineHeight: pt(4 * GRID), textAlign: 'center' },
+  { id: 'palabras', fontSize: pt(24), lineHeight: pt(3 * GRID), textAlign: 'center' },
+  { id: 'lectura', fontSize: pt(24), lineHeight: pt(3 * GRID) },
+  { id: 'colofon', fontSize: pt(7.5), lineHeight: pt(10), color: col('muted'),
+    marginTop: pt(GRID) },
+];
+// #endregion
+// Screen edition (htmlViewer.overrides): edge-to-edge wave, right-anchored art, no footer.
+const S = { fila: [26, 48], palabras: [18.5, 36], lectura: [20, 38] };
+const tr = (x, y, w) => at(x, y, { width: mm(w) }, 'top-right');
+const [b0, u0, k0, l0, n0, f0, s0, ...t0] = opener.slot.elements;
+const screen = { footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { parity: 'any' }, advancedDesign: {
+    minHeight: pt(12 * GRID), slot: { elements: [
+      { ...b0, placement: at(0, 0, { width: 'fill', height: mm(78) }) },
+      { ...u0, fontSize: pt(8.5), placement: at(14, 9.5) }, { ...k0, fontSize: pt(8) },
+      { ...l0, fontSize: pt(128), placement: at(12, 16) },
+      { ...n0, fontSize: pt(16), placement: at(14, 56) },
+      { ...f0, placement: tr(-14, 8, 27) }, { ...s0, placement: tr(-16.5, 40, 22) },
+      ...t0.map((e, k) => ({ ...e, fontSize: pt(8.5), placement: tr(-14, k ? 63.5 : 32, 27) })),
+    ] } } }] },
+  tableStyles: [{ ...tableStyles[0], bodyFontSize: pt(16), cellPadding: mm(2.5) }],
+  paragraphStyles: paragraphStyles.map((s) => (S[s.id]
+    ? { ...s, fontSize: pt(S[s.id][0]), lineHeight: pt(S[s.id][1]) } : s)) };
+const config = {
+  colorPalette, chipStyles, tableStyles, paragraphStyles, resourceTypes: [sheet],
+  page: { width: mm(210), height: mm(260), dpi: 150,
+    margins: { top: mm(TOP), bottom: mm(20), left: mm(SIDE), right: mm(SIDE) } },
   locale: t({ en: 'en-gb', es: 'es' }), layout: { layoutType: 'single' },
   bodyText: { fontFamily: TEXT, fontSize: pt(11), lineHeight: pt(GRID), color: col('ink'),
     textAlign: 'left', firstLineIndent: pt(0) }, // ragged, so no word is hyphenated
-  headings: { fontFamily: LABEL, // the titles print through designs, but are measured in it
-    levels: [
-      // A unit opens on a recto; its band is anchored to the page and paints up to the trim.
-      { level: 1, breakBefore: { enabled: true, parity: 'odd' }, advancedDesign: opener },
-      H2] },
-  headingStyles: [activity('oye', 'oreja'), activity('lee', 'libro'), activity('mira', 'ojo'),
-    activity('repasa', 'lapiz')],
-  // #region reading: the child's lines on multiples of the 15 pt grid, the instructions at 10 pt
-  // A 24 pt chip is 10.4 mm tall: at 30 pt (10.6 mm) leading the chips of two sentences would
-  // stand 0.1 mm apart, so every line the child reads has 45 pt, and the syllables 60 pt.
-  paragraphStyles: [
-    { id: 'consigna', fontFamily: LABEL, fontSize: pt(10), lineHeight: pt(GRID),
-      color: col('muted') }, // the instruction under each activity
-    { id: 'fila', fontSize: pt(34), lineHeight: pt(4 * GRID), textAlign: 'center' },
-    { id: 'palabras', fontSize: pt(24), lineHeight: pt(3 * GRID), textAlign: 'center' },
-    { id: 'lectura', fontSize: pt(24), lineHeight: pt(3 * GRID) },
-    { id: 'colofon', fontSize: pt(7.5), lineHeight: pt(10), // Andika: Playpen has no italic
-      color: col('muted'), marginTop: pt(GRID) },
-  ],
-  // #endregion
+  headings: { fontFamily: LABEL, color: col('ink'), // titles print through designs; EPUB uses this
+    levels: [{ level: 1, fontFamily: DISPLAY, fontSize: pt(48),
+      breakBefore: { enabled: true, parity: 'odd' }, advancedDesign: opener }, H2] },
+  headingStyles: [['oye', 'oreja'], ['lee', 'libro'], ['mira', 'ojo'], ['repasa', 'lapiz']]
+    .map(([id, icon]) => activity(id, icon)),
   // #region boxes: an activity on cream, the note for the family under a rule
   calloutStyles: [
-    { id: 'colorea', background: col('cream'), borderRadius: mm(4),
-      marginTop: pt(0), // the :::space before the box is the whole gap above it
+    { id: 'colorea', background: col('cream'), borderRadius: mm(4), marginTop: pt(0),
       padding: { top: mm(4), right: mm(5), bottom: mm(5), left: mm(5) },
       titleStyle: { fontFamily: LABEL, fontSize: pt(15), fontWeight: 700, color: col('ink') },
       body: { fontFamily: LABEL, fontSize: pt(10), lineHeight: pt(GRID), color: col('muted') } },
     { id: 'familia', backgroundEnabled: false,
       stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('rule') },
       padding: { top: mm(3), right: mm(0), bottom: mm(0), left: mm(0) },
-      titleStyle: { fontFamily: LABEL, fontSize: pt(8.5), fontWeight: 700, color: col('ink'),
-        ...tag },
+      titleStyle: { ...tag, fontFamily: LABEL, fontSize: pt(8.5), fontWeight: 700,
+        color: col('ink') },
       body: { fontSize: pt(10.5), lineHeight: pt(GRID) } },
   ],
   // #endregion
-  header: { elements: [] },
-  footer: { elements: [ // the folio on the outer edge, the series beside it
-    ...folio('odd', 'bottom-right', -SIDE, 'bottom-right', -(SIDE + FOLIO + 3)),
+  header: { elements: [] }, htmlViewer: { overrides: screen },
+  footer: { elements: [...folio('odd', 'bottom-right', -SIDE, 'bottom-right', -(SIDE + FOLIO + 3)),
     ...folio('even', 'bottom-left', SIDE, 'bottom-left', SIDE + FOLIO + 3)] },
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -183,15 +185,16 @@ const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookboo
 // words in it: the tracing letters are strokes and every label is set by the page.
 const P = palette;
 const n = (v) => +v.toFixed(2);
-const svgDoc = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 10}" `
-  + `height="${h * 10}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+const svgDoc = (w, h, body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" `
+  + `width="${w * 10}" height="${h * 10}" viewBox="0 0 ${w} ${h}"${extra}>${body}</svg>`;
 const shape = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
 const line = (d, color, w, extra = '') => `<path d="${d}" fill="none" stroke="${color}" `
   + `stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
 const dot = (x, y, r, fill) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}"/>`;
 const drawings = {
   banda: () => svgDoc(210, BAND, shape(`M0 0H210V${BAND - 6}C190 ${BAND - 1} 172 ${BAND - 9} 150 `
-    + `${BAND - 6}S102 ${BAND + 1} 76 ${BAND - 5} 28 ${BAND - 12} 0 ${BAND - 6}Z`, P.cream)),
+    + `${BAND - 6}S102 ${BAND + 1} 76 ${BAND - 5} 28 ${BAND - 12} 0 ${BAND - 6}Z`, P.cream),
+  ' preserveAspectRatio="none"'),
 };
 // The activity icons: a white glyph on an ink disc.
 const icon = (glyph) => svgDoc(20, 20, dot(10, 10, 10, P.ink) + glyph);
@@ -292,21 +295,18 @@ const artwork = [...Object.entries(drawings).map(([id, draw]) => {
   kind: 'bitmap', bitmap: { fileId, format: 'jpeg', width: w, height: h } }))];
 // #endregion
 
-const resources = [...artwork, here('dibujos', { kind: 'table',
-  table: { styleId: 'dibujos', model: grid } })];
+const resources = [...artwork,
+  here('dibujos', { kind: 'table', table: { styleId: 'dibujos', model: grid } })];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { Andika: ['400', '700'], DynaPuff: ['700'], 'Playpen Sans': ['400', '600', '700'] };
+const FONTS = { Andika: ['400', '400i', '700'], DynaPuff: ['700'],
+  'Playpen Sans': ['400', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const text = syllables(markdown);
-await Promise.all([prepareFonts(text, config(), kitFonts(FONTS)), // every face before the build
-  ...Object.entries(drawings).map(([id, draw]) => loadSvg(`${id}.svg`, draw())),
+await Promise.all([...Object.entries(drawings).map(([id, draw]) => loadSvg(`${id}.svg`, draw())),
   ...Object.values(PAINTINGS).map(([file]) => loadImage(file, asset(file)))]);
-const continuation = { pageIndexOffset: 36, pageNumbering: { startAt: 37 } }; // 37: a recto
-const doc = await buildDocumentWithFonts({ markdown: text, resources, continuation },
-  config(),
-  kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown: syllables(markdown), resources,
+  continuation: { pageIndexOffset: 36, pageNumbering: { startAt: 37 } } }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Letter by Letter · The m', es: 'Letra a letra · La eme' }) });
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here

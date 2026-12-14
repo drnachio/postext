@@ -187,35 +187,41 @@ export function layoutCallout(input: CalloutLayoutInput): CalloutLayoutResult {
   const titleWidthOf = (t: string): number => flowTextWidth(t, titleFont) + titleTrackingPx * graphemeCount(t);
 
   // Box width: `fill` uses the given width less the marker column; `auto`
-  // shrink-wraps the title.
+  // shrink-wraps the title (measured without a line-width cap so subpixel
+  // drift between whole-string and per-token measurement never wraps it).
   let boxWidth = input.width - markerColumn;
-  let innerWidth: number;
-  if (isAuto) {
-    const titleW = hasTitle ? titleWidthOf(titleText) + titleIndentPx : 0;
-    innerWidth = Math.max(1, titleW);
+  let innerWidth = isAuto ? 1 : Math.max(1, boxWidth - innerX - padR - (stripeRight ? stripeW : 0));
+  if (isAuto && !hasTitle) {
     boxWidth = innerX + innerWidth + padR + (stripeRight ? stripeW : 0);
-  } else {
-    innerWidth = Math.max(1, boxWidth - innerX - padR - (stripeRight ? stripeW : 0));
   }
 
   let cursorY = innerTop;
   const overlayBlocks: VDTDesignBlock[] = [];
   let titleBlock: VDTDesignTextBlock | undefined;
   if (hasTitle) {
-    const titleW = Math.max(1, innerWidth - titleIndentPx);
+    const measureW = isAuto
+      ? Math.max(1e6, titleWidthOf(titleText) * 2)
+      : Math.max(1, innerWidth - titleIndentPx);
     // Tracking only changes line widths on the rich path: the plain breaker
     // would fit an untracked line and a tracked title would overrun the box
     // (or, tightened, break earlier than it needs to).
     const measured = titleTrackingPx !== 0
       ? measureRichBlock(
         [{ text: titleText, bold: false, italic: false }],
-        titleFont, titleFont, titleFont, titleFont, titleW, titleLineHeight,
+        titleFont, titleFont, titleFont, titleFont, measureW, titleLineHeight,
         { textAlign: 'left', letterSpacingPx: titleTrackingPx },
       )
-      : measureBlock(titleText, titleFont, titleW, titleLineHeight, { textAlign: 'left' });
+      : measureBlock(titleText, titleFont, measureW, titleLineHeight, { textAlign: 'left' });
     const lines = measured.lines.length > 0
       ? measured.lines
-      : [{ text: titleText, bbox: createBoundingBox(0, 0, titleW, titleLineHeight), baseline: lineBaselineOffset(titleLineHeight, titleFont), hyphenated: false }];
+      : [{ text: titleText, bbox: createBoundingBox(0, 0, Math.max(1, titleWidthOf(titleText)), titleLineHeight), baseline: lineBaselineOffset(titleLineHeight, titleFont), hyphenated: false }];
+    const titleW = isAuto
+      ? Math.max(1, ...lines.map((ln) => Math.max(ln.bbox.width, titleWidthOf(ln.text))))
+      : Math.max(1, innerWidth - titleIndentPx);
+    if (isAuto) {
+      innerWidth = Math.max(1, titleW + titleIndentPx);
+      boxWidth = innerX + innerWidth + padR + (stripeRight ? stripeW : 0);
+    }
     const titleHeight = lines.length * titleLineHeight;
     // A line the CJK composer set carries what it spaced in its segments:
     // a Han–Latin space, a mark that gave up blank. A design line with no

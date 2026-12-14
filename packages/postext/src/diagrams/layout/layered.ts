@@ -12,7 +12,7 @@ import type { Pt } from '../paint/drawing.js';
 import { orderRanks, type OrderItem } from './order.js';
 import { solveCross } from './cross.js';
 import { straighten } from './straighten.js';
-import { routeEdges, type RoutedEdge } from './route.js';
+import { gapForTracks, routeEdges, type RoutedEdge } from './route.js';
 
 export interface LayoutNodeIn {
   id: string;
@@ -287,6 +287,19 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     ys.push(y);
   }
   for (const it of items) it.y = ys[it.rank]!;
+  // A gap that holds horizontal legs deepens to fit them (#2097):
+  // where the legs run across does not depend on the ranks' depth.
+  const tracks = new Map<number, number>();
+  routeEdges({ edges, reversed, chains, byNode, nodesIn, ranks, ys, along, rankSep: opt.rankSep, nodeSep: opt.nodeSep, maxRank, dir: (e) => dir(e), tracks });
+  let push = 0;
+  for (let r = 0; r <= maxRank; r++) {
+    if (r > 0) {
+      const room = ys[r]! - ys[r - 1]! - along[r - 1]! / 2 - along[r]! / 2 + push;
+      push += Math.max(0, gapForTracks(tracks.get(r - 1) ?? 0, opt.rankSep) - room);
+    }
+    ys[r] = ys[r]! + push;
+  }
+  if (push) for (const it of items) it.y = ys[it.rank]!;
   // Layout hints (#1972): a node moved by hand, turned into the internal
   // frame (ranks down), before the group boxes and the edges are made.
   if (opt.nudge) {

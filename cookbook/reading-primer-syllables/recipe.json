@@ -43,14 +43,13 @@
     "Q80"
   ],
   "gotchas": [
-    "chip-overlap",
-    "space-dropped-box-top"
+    "chip-overlap"
   ],
   "explainsWarnings": [
     "chipOverlap"
   ],
   "engine": {
-    "postext": "1.25.0"
+    "postext": "1.136.2"
   },
   "kit": [
     "core",
@@ -72,7 +71,7 @@
       "x": 0,
       "y": 0,
       "w": 1,
-      "h": 0.592
+      "h": 0.61
     },
     "expect": {
       "pages": [
@@ -251,17 +250,10 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-09-26",
-  "updated": "2026-10-11",
+  "updated": "2026-12-14",
   "related": [
     "worksheet-answer-boxes",
     "exam-paper",
     "code-listings-and-keycaps"
-  ],
-  "workarounds": [
-    {
-      "followup": "EF-04",
-      "package": "postext",
-      "note": "a :::space at the top of a box is dropped, so the colouring box opens with its prompt line and the key's chips, and its :::space comes after them, between the key and the colouring task (5.3 mm)"
-    }
   ]
 }

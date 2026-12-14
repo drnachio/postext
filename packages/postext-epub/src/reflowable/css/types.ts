@@ -29,6 +29,13 @@ export interface StylesheetOptions {
    *  filled dot on the default side): their rules are written only then
    *  (`inline.ts` `dotsClasses`, #428). */
   dots?: readonly string[];
+  /** Original heading levels (1–6) that were clamped to avoid skipping a
+   *  level in the XHTML outline: `.pt-hl-<n>` rules preserve their visual
+   *  typography on the clamped tag (#2083). */
+  clampedHeadings?: readonly number[];
+  /** Paragraph styles used inside callouts (`calloutStyleId\0paraStyleId`) so
+   *  callout-scoped CSS rules preserve their size, leading, margins and indents (#2101). */
+  calloutParaStyles?: readonly string[];
   /** The book sets composed pages (#862): the frame rules, and the
    *  callout styles their frames are set in (their boxes are styled on a
    *  frame's block too). */

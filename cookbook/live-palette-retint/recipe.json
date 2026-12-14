@@ -24,7 +24,8 @@
       "page-role-filters",
       "heading-attributes",
       "resources",
-      "canvas-rendering"
+      "canvas-rendering",
+      "screen-overrides"
     ]
   },
   "answers": ["Q25", "Q50", "Q52"],
@@ -38,7 +39,7 @@
   ],
   "workarounds": [],
   "engine": {
-    "postext": "1.25.0"
+    "postext": "1.136.2"
   },
   "kit": ["core", "fonts", "viewer"],
   "sample": {
@@ -88,5 +89,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-09-26",
-  "updated": "2026-10-11"
+  "updated": "2026-12-14"
 }

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "bistro-menu",
-  "sourceHash": "3377376f826c6ddca66ab4121bb5be047b17797b1a15e56195772cd1473761ec",
+  "sourceHash": "d7de6fcd2e2bec6a1564765ffa82fe392277c43b08c06775a84227d44e90d751",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.135Z",
+  "capturedAt": "2026-12-14T08:16:24.076Z",
   "variants": {
     "en": {
-      "hash8": "54609d2f",
-      "vdtHash": "0c1d58f2bfb4a7f64d97f3d403019855aa3de39b",
+      "hash8": "d3ac3f51",
+      "vdtHash": "e2c9833acaa9b28a6c4a7748e1fe790d27406792",
       "timings": {
-        "importMs": 636,
-        "fontsMs": 1067,
-        "buildMs": 47,
-        "totalMs": 3381,
+        "importMs": 616,
+        "fontsMs": 3,
+        "buildMs": 45,
+        "totalMs": 1435,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Noticia Text"
         ],
         "pages": 2,
-        "ownLines": 154
+        "ownLines": 153
       },
       "pages": [
         {
@@ -88,13 +88,13 @@
       },
       "sandbox": {
         "file": "bistro-menu.postext",
-        "bytes": 27154,
+        "bytes": 27255,
         "folio": "bda6e41d",
         "chapters": [
           {
             "pages": 2,
-            "hash": "2f1a47564a7c7600",
-            "lines": "e43797bcdf66c5b0"
+            "hash": "2544f086d17bb1ce",
+            "lines": "f9f17e5c4ceaeb50"
           }
         ]
       },
@@ -103,7 +103,6 @@
           "buildDocumentWithFonts",
           "mergeCells",
           "parseTSV",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
@@ -152,6 +151,7 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "headings.levels[].textTransform",
           "headings.textAlign",
           "layout",
           "layout.layoutType",
@@ -215,7 +215,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 151,
+        "configLeaves": 153,
         "designElements": 3,
         "directives": [
           "::resource",
@@ -285,11 +285,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -308,13 +303,13 @@
       }
     },
     "es": {
-      "hash8": "6343ac93",
-      "vdtHash": "674e95da0d16acbc1f754c4460e1f5181c565137",
+      "hash8": "3ef66126",
+      "vdtHash": "868085f16f53a43bfa0546620326767db9548ca1",
       "timings": {
-        "importMs": 1478,
-        "fontsMs": 268,
-        "buildMs": 65,
-        "totalMs": 2483,
+        "importMs": 616,
+        "fontsMs": 3,
+        "buildMs": 43,
+        "totalMs": 1470,
         "builds": 1
       },
       "specimen": {
@@ -336,7 +331,7 @@
           "Noticia Text"
         ],
         "pages": 2,
-        "ownLines": 154
+        "ownLines": 153
       },
       "pages": [
         {
@@ -386,13 +381,13 @@
       },
       "sandbox": {
         "file": "bistro-menu.postext",
-        "bytes": 27680,
+        "bytes": 27791,
         "folio": "bda6e41d",
         "chapters": [
           {
             "pages": 2,
-            "hash": "4d022b30d73f87b4",
-            "lines": "45b58724d70680e6"
+            "hash": "5148940c4764d732",
+            "lines": "1a912b049a399a86"
           }
         ]
       },
@@ -401,7 +396,6 @@
           "buildDocumentWithFonts",
           "mergeCells",
           "parseTSV",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
@@ -450,6 +444,7 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "headings.levels[].textTransform",
           "headings.textAlign",
           "layout",
           "layout.layoutType",
@@ -513,7 +508,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 151,
+        "configLeaves": 153,
         "designElements": 3,
         "directives": [
           "::resource",
@@ -582,11 +577,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

@@ -349,4 +349,23 @@ describe('a page-span float on the closing page of a chapter', () => {
     const lines = (d: VDTDocument) => d.pages.flatMap((p) => p.columns.flatMap((c) => c.blocks.flatMap((b) => b.lines.map((l) => `${Math.round(l.bbox.y)}:${l.text}`))));
     expect(lines(doc)).toEqual(lines(build(md, resources)));
   });
+
+  it('hugs a drained top float under a bottom float without shifting the bottom float into text', () => {
+    const md = `Intro :ref{id="t1"} and :ref{id="t2"} text.\n\n${filler(4)}`;
+    const doc = build(md, [
+      { ...smallTable('t1'), placement: { position: 'bottom', span: 'page' } },
+      { ...smallTable('t2'), placement: { position: 'top', span: 'page' } },
+    ], { ...PAGE, page: { width: { value: 165, unit: 'mm' }, height: { value: 420, unit: 'mm' }, dpi: 150, margins: { top: { value: 15, unit: 'mm' }, bottom: { value: 15, unit: 'mm' }, left: { value: 15, unit: 'mm' }, right: { value: 15, unit: 'mm' } } }, layout: { layoutType: 'single' } });
+    const f1 = floatById(doc, 't1');
+    const f2 = floatById(doc, 't2');
+    expect(f1.page).toBe(0);
+    expect(f2.page).toBe(0);
+    const page = doc.pages[0]!;
+    const textBottom = Math.max(...page.columns.map((c) => c.bbox.y + (c.bbox.height - c.availableHeight)));
+    // t1 sits under the closing text (never shifted up into it), and t2 sits right under t1.
+    expect(f1.block.bbox.y).toBeGreaterThanOrEqual(textBottom - 1e-6);
+    expect(f1.block.bbox.y - textBottom).toBeLessThan(2 * doc.baselineGrid + 1e-6);
+    expect(f2.block.bbox.y).toBeGreaterThanOrEqual(bottomOf(f1.block) - 1e-6);
+    expect(f2.block.bbox.y - bottomOf(f1.block)).toBeLessThan(2 * doc.baselineGrid + 1e-6);
+  });
 });

@@ -1,9 +1,8 @@
 // ═══ Postext Cookbook · Nº 050 · Product manual with safety notices ════════════════
 // https://postext.dev/en/cookbook/product-manual-warnings
 // Code: MIT · Text: original, in German (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Red Hat Text, Red Hat Display, Red Hat Mono (SIL OFL 1.1) · Needs postext ≥ 1.65.0
-import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage, parseTSV,
+// Fonts: Red Hat Text, Red Hat Display, Red Hat Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.2
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, parseTSV,
   mergeCells, defaultResourceTypes, inlineSvgFonts } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -14,9 +13,8 @@ const palette = { ink: '#1a1f24', paper: '#ffffff', // a blue-black on white
   brand: '#10727b', tint: '#e4f0f1', // the house teal (5.7:1 on white) and its pale tint
   warning: '#d62e1f', caution: '#f2a900', // the signal colours of WARNUNG and VORSICHT
   rule: '#cfd5da', muted: '#5b6570' }; // hairlines; running heads and notes
-// Each colour carries its hex and the palette entry it follows.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-const colorPalette = Object.entries({ ...palette, 'main-color': palette.brand }) // the defaults
+const colorPalette = Object.entries({ ...palette, 'main-color': palette.brand })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 const [TEXT, DISPLAY, MONO] = ['Red Hat Text', 'Red Hat Display', 'Red Hat Mono'];
 const PAGE = { w: 148, h: 210, top: 19, bottom: 19.4, inner: 17, outer: 13 }; // mm: A5, mirrored
@@ -26,8 +24,7 @@ const pin = (to, edge, x = 0, y = 0, size) => ({ anchor: { to, edge },
 const pad = (y, x = 0) => ({ top: pt(y), bottom: pt(y), left: pt(x), right: pt(x) }); // pt
 
 // #region answer: signal-word boxes: a band in the hazard's colour carries its triangle
-const BAND = 8.5; // mm: a stripe on the side is the icon's column; the icon is centred on it
-const [TITLE, TITLE_GAP] = [8.6, 2.4]; // pt; a box title's line is 1.2 times its size
+const [BAND, TITLE, TITLE_GAP] = [8.5, 8.6, 2.4]; // mm stripe; pt title (1.2× line) & gap
 const PAD_Y = (2 * LEAD - 1.2 * TITLE - TITLE_GAP) / 2; // pt: title and padding fill two lines
 const notice = (id, hue, ink, icon) => ({ id, backgroundEnabled: false,
   stripe: { enabled: true, side: 'left', width: mm(BAND), color: col(hue) },
@@ -51,7 +48,8 @@ const calloutStyles = [
 const counted = { numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal' }; // 1, 2…
 // The built-in types in German, Abbildung and Tabelle; a table is captioned over its head.
 const resourceTypes = defaultResourceTypes('de').map((type) => ({ ...type, ...counted,
-  ...(type.id === 'table' && { captionStyle: { position: 'above' } }) }));
+  ...(type.id === 'table' && { captionStyle: { position: 'above' },
+    defaultPlacement: { position: 'top' } }) }));
 const tableStyle = { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
   headerBackground: col('ink'), headerColor: col('paper'), headerFontFamily: MONO,
   headerFontSize: pt(7.6), bodyFontSize: pt(8.2), cellPadding: mm(1.3),
@@ -97,51 +95,54 @@ const section = { level: 1, numberingTemplate: '{1}', // {number}: 1, 2, 3 …
 const words = (id, content, family, size, weight, color, placement, extra) => ({ kind: 'text',
   id, content, fontFamily: family, fontSize: pt(size), fontWeight: weight, color: col(color),
   align: 'left', overflow: 'wrap', placement, ...extra });
-const ART = { x: 36, y: 52, w: 73 }; // mm: the cover's white kettle, on a teal wall and a worktop
-const COUNTER = ART.y + (ART.w * 119.4) / 112; // mm: its base's foot (row 119.4 of 112 wide)
-const cover = { id: 'cover', numbered: false, breakBefore: { enabled: false },
-  span: 'page', // an 'opener' page: the running head and the folio keep to 'body' pages
-  advancedDesign: { enabled: true, minHeight: mm(PAGE.h - PAGE.top - PAGE.bottom),
-    slot: { elements: [
-      { kind: 'box', id: 'wall', style: { backgroundColor: col('brand') },
-        placement: pin('page', 'top-left', 0, 0, { width: 'fill', height: mm(COUNTER) }) },
-      { kind: 'image', id: 'art', resourceId: 'kettle',
-        placement: pin('page', 'top-left', ART.x, ART.y, { width: mm(ART.w) }) },
-      words('title', '{titleText}', DISPLAY, 48, 800, 'paper',
-        pin('page', 'top-left', PAGE.inner - 0.6, 24), { lineHeight: 1 }),
-      words('product', '{attr.product}', DISPLAY, 17, 500, 'tint', pin('#title', 'below', 0.4, 1)),
-      words('manual', 'Bedienungsanleitung', DISPLAY, 15, 800, 'ink',
-        pin('page', 'top-left', PAGE.inner, COUNTER + 12)),
-      words('keep', '{attr.keep}', TEXT, 8.6, 400, 'ink',
-        pin('#manual', 'below', 0, 1)),
-      words('lang', 'DE', DISPLAY, 11, 800, 'paper', pin('page', 'top-right', -PAGE.outer,
-        COUNTER + 12), { box: { backgroundColor: col('brand'), padding: pad(3, 5) } }),
-      words('model', '{attr.model}', MONO, 7.5, 500, 'muted',
-        pin('page', 'bottom-left', PAGE.inner, -PAGE.bottom)),
-    ] } } };
+const COUNTER = 52 + (73 * 119.4) / 112; // mm: kettle base's foot on the cover wall (y=52, w=73)
+const pTop = (x, y, size) => pin('page', 'top-left', x, y, size);
+const slot = (h, elements) => ({ enabled: true, minHeight: mm(h), slot: { elements } });
+const coverEls = [
+  { kind: 'box', id: 'wall', style: { backgroundColor: col('brand') },
+    placement: pTop(0, 0, { width: 'fill', height: mm(COUNTER) }) },
+  { kind: 'image', id: 'art', resourceId: 'kettle', placement: pTop(36, 52, { width: mm(73) }) },
+  words('title', '{titleText}', DISPLAY, 48, 800, 'paper', pTop(16.4, 24), { lineHeight: 1 }),
+  words('product', '{attr.product}', DISPLAY, 17, 500, 'tint', pin('#title', 'below', 0.4, 1)),
+  words('manual', 'Bedienungsanleitung', DISPLAY, 15, 800, 'ink', pTop(PAGE.inner, COUNTER + 12)),
+  words('keep', '{attr.keep}', TEXT, 8.6, 400, 'ink', pin('#manual', 'below', 0, 1)),
+  words('lang', 'DE', DISPLAY, 11, 800, 'paper', pin('page', 'top-right', -13, COUNTER + 12),
+    { box: { backgroundColor: col('brand'), padding: pad(3, 5) } }),
+  words('model', '{attr.model}', MONO, 7.5, 500, 'muted', pin('page', 'bottom-left', 17, -19.4)),
+];
+const cover = { id: 'cover', numbered: false, breakBefore: { enabled: false }, span: 'page',
+  advancedDesign: slot(PAGE.h - PAGE.top - PAGE.bottom, coverEls) };
 
 const head = (id, content, parity, edge, x) => words(id, content, MONO, 7.5, 500, 'muted',
   pin('page', edge, x, 10.5), { parity, pages: 'body', letterSpacing: pt(1.1),
     textTransform: 'uppercase', align: x > 0 ? 'left' : 'right' });
-const folio = (parity, edge) => words(`folio-${parity}`, '{pageNumber}', DISPLAY, 9, 800,
-  'paper', pin('page', edge, 0, -9, { width: mm(11) }), { parity, pages: 'body', align: 'center',
+const folio = (parity, edge) => words(`folio-${parity}`, '{pageNumber}', DISPLAY, 9, 800, 'paper',
+  pin('page', edge, 0, -9, { width: mm(11) }), { parity, pages: 'body', align: 'center',
     box: { backgroundColor: col('brand'), padding: pad(3.5) } });
 
-const config = () => ({
+const flowEl = (e) => (e.id === 'model' ? { ...e, placement: pin('#keep', 'below', 0, 4) } : e);
+const screen = { // reflowing HTML: compact cover, inline troubleshooting table, no print chrome
+  page: { margins: { top: mm(14), bottom: mm(14) } }, header: { elements: [] },
+  footer: { elements: [] }, headingStyles: [{ ...cover, span: 'column',
+    advancedDesign: slot(COUNTER + 24, coverEls.map(flowEl)) }],
+  resourceTypes: resourceTypes.map((r) => (r.id === 'table'
+    ? { ...r, defaultPlacement: { position: 'paragraph' } } : r)),
+};
+
+const config = {
   locale: 'de', resourceTypes, colorPalette, calloutStyles, chipStyles, tableStyle, orderedLists,
-  tableStyles: [{ id: 'bare', cellPadding: mm(1.1) }], // the legend and the data: no head row
-  unorderedLists, headingStyles: [cover], layout: { layoutType: 'single' },
+  tableStyles: [{ id: 'bare', cellPadding: mm(1.1) }], unorderedLists, headingStyles: [cover],
+  layout: { layoutType: 'single' }, htmlViewer: { overrides: screen },
   page: { width: mm(PAGE.w), height: mm(PAGE.h), dpi: 150, margins: { top: mm(PAGE.top),
     bottom: mm(PAGE.bottom), left: mm(PAGE.inner), right: mm(PAGE.outer), mirror: true } },
   bodyText: { fontFamily: TEXT, fontSize: pt(9.3), lineHeight: pt(LEAD), color: col('ink'),
-    boldFontWeight: 600, boldColor: col('ink'), italicColor: col('ink'),
-    referenceColor: col('ink'), referenceBold: false, firstLineIndent: pt(0),
-    paragraphSpacing: true, minWordSpacing: 0.8, maxWordSpacing: 1.8 }, // from 0.6 and 2
+    boldFontWeight: 600, boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    referenceBold: false, firstLineIndent: pt(0), paragraphSpacing: true,
+    minWordSpacing: 0.8, maxWordSpacing: 1.8 },
   headings: { fontFamily: DISPLAY, fontWeight: 800, color: col('ink'), lineHeight: pt(LEAD),
     levels: [section, { level: 2, fontSize: pt(10.4), color: col('brand'), marginTop: pt(LEAD),
       marginBottom: pt(0), numberingTemplate: '{1}.{2}' }] }, // 3.1, 3.2 …
   captionStyle: { fontFamily: TEXT, fontSize: pt(8.2), labelColor: col('brand'), gap: mm(1.6) },
-  // A web link prints its address in a foot note, with a code to scan beside it.
   links: { print: 'notes', show: 'both', urlDisplay: 'short', qr: { size: mm(12), side: 'start' } },
   footnotes: { fontSize: pt(7.4), lineHeight: pt(9.6), color: col('ink'), spaceAbove: pt(LEAD / 2),
     separator: { enabled: true, width: 0.25, lineWidth: pt(0.5), color: col('rule') } },
@@ -150,7 +151,7 @@ const config = () => ({
   header: { elements: [head('verso', '{title}', 'even', 'top-left', PAGE.outer),
     head('recto', 'Wasserkocher VW-170', 'odd', 'top-right', -PAGE.outer)] },
   footer: { elements: [folio('odd', 'bottom-right'), folio('even', 'bottom-left')] }, // thumb
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the manual, in German
@@ -176,18 +177,16 @@ const table = (id, caption, model, styleId = 'bare', where = HERE) => ({ id, typ
   kind: 'table', caption, table: { model, styleId }, createdAt: 0, updatedAt: 0, ...where });
 const tables = [table('legende', 'Teile des Verra W1', legend),
   table('daten', 'Kenndaten des VW-170', fold(parseTSV(data).rows, [20, 30, 20, 30])),
-  table('stoerungen', 'Störungen und ihre Behebung', faultTable(faults), null, // the house style,
-    { placement: { position: 'top' } })]; // a float: it heads the page after its citation
+  table('stoerungen', 'Störungen und ihre Behebung', faultTable(faults), null, {})]; // top float
 // #endregion
 
 const svgFile = (id, width = 240, height = 240) => ({ id, typeId: 'figure', kind: 'svg',
   svg: { fileId: `${id}.svg`, width, height }, createdAt: 0, updatedAt: 0 });
-const resources = [
-  { ...svgFile('teile', 1180, 560), ...HERE, caption: 'Der Verra W1 von links, mit Kanne und '
-    + 'Sockel', altText: 'Wasserkocher von der Seite; acht Linien zeigen auf seine Teile.' },
-  ...tables, svgFile('kettle', 1120, 1300), svgFile('triangle-white'), svgFile('triangle-ink'),
-  svgFile('info'), // never cited, so never placed: the cover and the boxes draw them by id
-];
+const resources = [{ ...svgFile('teile', 1180, 560), ...HERE,
+  caption: 'Der Verra W1 von links, mit Kanne und Sockel',
+  altText: 'Wasserkocher von der Seite; acht Linien zeigen auf seine Teile.' }, ...tables,
+  svgFile('kettle', 1120, 1300), svgFile('triangle-white'), svgFile('triangle-ink'),
+  svgFile('info')]; // never cited, so never placed: cover and boxes draw them by id
 
 // #region art: the kettle, its parts diagram with embedded digits, and the three notice icons
 const n = (v) => +v.toFixed(2);
@@ -266,16 +265,14 @@ const drawings = () => ({ 'kettle.svg': coverArt(), 'teile.svg': partsArt(),
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { 'Red Hat Text': ['400', '400i', '600'], // text, continuation notes, bold runs
+const FONTS = { 'Red Hat Text': ['400', '400i', '600', '700'], // text, notes, bold runs & captions
   'Red Hat Display': ['500', '600', '700', '800'], // heads, tabs and numbers; chips; the SVG
   'Red Hat Mono': ['500', '600'] }; // running heads, keys, table heads
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const allText = [markdown, parts, faults, data].join('\n');
-await Promise.all([prepareFonts(allText, config(), kitFonts(FONTS)),
-  ...Object.entries(drawings()).map(([id, markup]) => loadSvg(id, markup))]);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
-  { ...kitFonts(FONTS), text: allText });
+await Promise.all(Object.entries(drawings()).map(([id, markup]) => loadSvg(id, markup)));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config,
+  { ...kitFonts(FONTS), text: [markdown, parts, faults, data].join('\n') });
 showPages(doc, { title: 'Verra W1 · Bedienungsanleitung' }); // the sample is German in both
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "community-newsletter",
-  "sourceHash": "a708468c3318466545d97fc6f3f7b5cd693968ae9e620641677d68510d518d39",
+  "sourceHash": "7730090fd6fa0b5a719b7dc3233ebd44bc3511fae4d5f02ed1596db9918e442d",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:47.497Z",
+  "capturedAt": "2026-12-14T05:49:56.904Z",
   "variants": {
     "en": {
-      "hash8": "5947b5a9",
+      "hash8": "c2aed63b",
       "vdtHash": "d24894e8cd806debba580ef3111dda10c0de7379",
       "timings": {
-        "importMs": 1325,
-        "fontsMs": 649,
-        "buildMs": 58,
-        "totalMs": 3233,
+        "importMs": 537,
+        "fontsMs": 36,
+        "buildMs": 56,
+        "totalMs": 1319,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Work Sans"
         ],
         "pages": 2,
-        "ownLines": 168
+        "ownLines": 177
       },
       "pages": [
         {
@@ -89,7 +89,7 @@
       },
       "sandbox": {
         "file": "community-newsletter.postext",
-        "bytes": 129394,
+        "bytes": 130001,
         "folio": "0414c868",
         "chapters": [
           {
@@ -108,10 +108,12 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.paragraphSpacing",
           "bodyText.referenceColor",
@@ -187,6 +189,10 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -232,14 +238,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 276,
-        "designElements": 8,
+        "configLeaves": 360,
+        "designElements": 13,
         "directives": [
           ":::paragraphs",
           "::resource",
@@ -295,7 +302,8 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -312,16 +320,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -335,13 +333,13 @@
       }
     },
     "es": {
-      "hash8": "d7c601e6",
+      "hash8": "3c940b8f",
       "vdtHash": "5854ef87b306e364a44f47efa0a518aed44c6cad",
       "timings": {
-        "importMs": 1676,
-        "fontsMs": 320,
-        "buildMs": 56,
-        "totalMs": 3045,
+        "importMs": 538,
+        "fontsMs": 36,
+        "buildMs": 52,
+        "totalMs": 1320,
         "builds": 1
       },
       "specimen": {
@@ -364,7 +362,7 @@
           "Work Sans"
         ],
         "pages": 2,
-        "ownLines": 168
+        "ownLines": 177
       },
       "pages": [
         {
@@ -414,7 +412,7 @@
       },
       "sandbox": {
         "file": "community-newsletter.postext",
-        "bytes": 129841,
+        "bytes": 130446,
         "folio": "0414c868",
         "chapters": [
           {
@@ -433,10 +431,12 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.paragraphSpacing",
           "bodyText.referenceColor",
@@ -512,6 +512,10 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -557,14 +561,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 276,
-        "designElements": 8,
+        "configLeaves": 360,
+        "designElements": 13,
         "directives": [
           ":::paragraphs",
           "::resource",
@@ -620,7 +625,8 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -636,16 +642,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -54,11 +54,14 @@ export function createVerseRules(deps: VerseRulesDeps) {
   // (with its leader as a border on the baseline) pushes the part after it
   // to the row's end, a start stop's part keeps its printed width.
   if (options.tabs) {
-    out.push(rule('.pt-tab-row', ['display: flex', 'align-items: baseline', 'text-indent: 0']));
+    out.push(rule('.pt-tab-row', ['display: flex', 'align-items: baseline', 'align-items: last baseline', 'text-indent: 0']));
     out.push(rule('.pt-tab-part', ['flex: 0 1 auto']));
+    out.push(rule('.pt-tab-fill + .pt-tab-part', ['flex-shrink: 0']));
     out.push(rule('.pt-tab-rest', ['flex: 1 1 0']));
     out.push(rule('.pt-tab-fill', ['flex: 1 1 auto', 'min-width: 1em', 'margin: 0 0.5em']));
     out.push(rule('.pt-tab-gap', ['flex: 0 0 0.5em']));
+    out.push(rule('li.pt-li-tab', ['position: relative']));
+    out.push(rule('li.pt-li-tab > .pt-lbl:first-child', ['position: absolute', 'inset-inline-start: 0', 'top: 0']));
     out.push(rule('.pt-leader-dots', ['border-bottom: 0.12em dotted currentColor']));
     out.push(rule('.pt-leader-rule', ['border-bottom: 0.06em solid currentColor']));
   }
@@ -82,7 +85,20 @@ export function createVerseRules(deps: VerseRulesDeps) {
       `padding: ${len(cs.padding.top)} ${len(cs.padding.right)} ${len(cs.padding.bottom)} ${len(cs.padding.left)}`,
       'text-indent: 0',
     ]));
-    out.push(rule('.pt-code-title', [fam(cs.titleStyle?.fontFamily ?? cs.fontFamily), 'font-weight: bold', 'margin: 0 0 0.4em', 'text-indent: 0']));
+    const titleFace = cs.titleStyle?.fontFamily ?? cs.label?.fontFamily ?? cs.fontFamily;
+    const titleColor = cs.titleStyle?.color ?? cs.label?.color ?? cs.color;
+    const titleBg = !cs.titleStyle && cs.label?.background && cs.label.background.hex !== cs.background.hex
+      ? cs.label.background : undefined;
+    out.push(rule('.pt-code-title', [
+      fam(titleFace),
+      'font-weight: bold',
+      color(titleColor),
+      titleBg && 'display: inline-block',
+      titleBg && color(titleBg, 'background-color'),
+      titleBg && 'padding: 0.1em 0.45em',
+      'margin: 0 0 0.4em',
+      'text-indent: 0',
+    ]));
     out.push(rule('pre.pt-code', [
       fam(cs.fontFamily), 'font-size: 1em', codeLead, 'margin: 0', color(cs.color),
       'white-space: pre-wrap', 'overflow-wrap: anywhere', `tab-size: ${cs.tabSize}`, `-moz-tab-size: ${cs.tabSize}`,

@@ -26,7 +26,7 @@ export function createTextRules(deps: TextRulesDeps) {
     config, options, dpi, body, bodyPx, fam, em, lh, color, px, spacingEm, out
   } = deps;
   // --- body text -----------------------------------------------------------
-  const hyphens = body.hyphenation.enabled;
+  const hyphens = body.hyphenation.enabled && (body.textAlign === 'justify' || body.hyphenation.ragged);
   if (options.vertical) {
     out.push(rule('html', ['writing-mode: vertical-rl', '-epub-writing-mode: vertical-rl', '-webkit-writing-mode: vertical-rl']));
   }
@@ -102,7 +102,13 @@ export function createTextRules(deps: TextRulesDeps) {
     const lineSpanMargin = level.lineSpan !== undefined
       ? Math.max(0, (level.lineSpan * bodyLinePx - (level.lineHeight.unit === 'em' || level.lineHeight.unit === 'rem' ? level.lineHeight.value * hPx : px(level.lineHeight, hPx))) / 2)
       : undefined;
-    out.push(rule(`h${level.level}`, [
+    // Reflowable EPUB drops print advancedDesign openers; when print zeroed both
+    // margins because the opener band supplied all vertical space, restore default
+    // heading breathing room so headings and opening text don't collide (#2098).
+    const mt = px(level.marginTop, hPx);
+    const mb = px(level.marginBottom, hPx);
+    const zeroedOpener = level.advancedDesign?.enabled && mt === 0 && mb === 0;
+    const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
       lh(level.lineHeight, hPx),
@@ -115,14 +121,25 @@ export function createTextRules(deps: TextRulesDeps) {
       level.textTransform === 'uppercase' && 'text-transform: uppercase',
       lineSpanMargin !== undefined
         ? `margin: ${round(lineSpanMargin / hPx)}em 0`
-        : `margin: ${round(px(level.marginTop, hPx) / hPx)}em 0 ${round(px(level.marginBottom, hPx) / hPx)}em`,
+        : zeroedOpener
+          ? 'margin: 1.5em 0 0.5em'
+          : `margin: ${round(mt / hPx)}em 0 ${round(mb / hPx)}em`,
       // 字下げ: the indent counts body characters.
       level.indent && px(level.indent) > 0 && `margin-inline-start: ${round(px(level.indent) / hPx)}em`,
       'hyphens: manual',
       '-epub-hyphens: manual',
       'page-break-after: avoid',
       'break-after: avoid',
-    ]));
+    ];
+    out.push(rule(`h${level.level}`, levelDecls));
+    if (options.clampedHeadings?.includes(level.level)) {
+      // Preserve the author's level typography when the element tag was clamped (#2083).
+      out.push(rule(`.pt-hl-${level.level}`, [
+        ...levelDecls,
+        level.letterSpacing.value === 0 && 'letter-spacing: normal',
+        level.textTransform !== 'uppercase' && 'text-transform: none',
+      ]));
+    }
   }
   for (const style of config.headingStyles) {
     const o = style.overrides;
@@ -138,6 +155,13 @@ export function createTextRules(deps: TextRulesDeps) {
   }
   out.push(rule('.pt-part-title', ['text-align: center', 'margin-block-start: 3em']));
   out.push(rule('.pt-part-number', ['display: block', 'font-size: 0.6em', 'margin-block-end: 0.5em']));
+  out.push(rule('p.pt-heading-meta', [
+    'font-size: 0.9em',
+    'margin: 0.15em 0 0.6em',
+    'text-indent: 0',
+    'page-break-after: avoid',
+    'break-after: avoid',
+  ]));
   out.push(rule('.pt-hidden', [
     'position: absolute',
     'width: 1px',
@@ -158,13 +182,24 @@ export function createTextRules(deps: TextRulesDeps) {
   if (bq.italic) out.push(rule('blockquote em', ['font-style: normal']));
   const ul = config.unorderedLists;
   const ol = config.orderedLists;
+  const sameListMargin = em(ul.marginTop) === em(ol.marginTop) && em(ul.marginBottom) === em(ol.marginBottom);
   out.push(rule('ul, ol', [
     'list-style: none',
-    `margin: ${em(ol.marginTop)} 0 ${em(ol.marginBottom)}`,
+    sameListMargin && `margin: ${em(ol.marginTop)} 0 ${em(ol.marginBottom)}`,
     'padding-inline-start: 1.6em',
     'text-indent: 0',
   ]));
-  out.push(rule('li', [ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
+  if (!sameListMargin) {
+    out.push(rule('ul', [`margin: ${em(ul.marginTop)} 0 ${em(ul.marginBottom)}`]));
+    out.push(rule('ol', [`margin: ${em(ol.marginTop)} 0 ${em(ol.marginBottom)}`]));
+  }
+  const sameItemGap = em(ul.itemSpacing) === em(ol.itemSpacing);
+  if (sameItemGap) {
+    out.push(rule('li', [ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
+  } else {
+    out.push(rule('ul > li', [ul.itemSpacing.value > 0 && `margin-block-start: ${em(ul.itemSpacing)}`]));
+    out.push(rule('ol > li', [ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
+  }
   out.push(rule('li li', ['margin-block-start: 0']));
   out.push(rule('li > .pt-lbl:first-child', [
     'display: inline-block',

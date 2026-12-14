@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 054 · Retint a whole document from one palette ═══════════
 // https://postext.dev/en/cookbook/live-palette-retint
 // Code: MIT · Text: original (CC BY 4.0) · Artwork: design boxes generated in code (CC BY 4.0)
-// Fonts: Syne, Plus Jakarta Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocument, buildDocumentWithFonts, renderPageToCanvas, defaultResourceTypes,
-} from 'https://esm.sh/postext';
+// Fonts: Syne, Plus Jakarta Sans (SIL OFL 1.1) · Needs postext ≥ 1.136.2
+import { buildDocument, buildDocumentWithFonts, renderPageToCanvas, defaultResourceTypes }
+  from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'live-palette-retint';
@@ -39,8 +38,7 @@ function retint(way) {
 
 const [DISPLAY, SANS, BODY, LEAD] = ['Syne', 'Plus Jakarta Sans', 9.4, 13.4]; // pt: 33 lines
 const [TRIM, TOP, BOTTOM, INNER, OUTER, GUTTER] = [200, 22, 22, 17, 15, 6]; // mm: square, mirrored
-const BAND = 100; // mm, trim top to the colour field's foot ('bleed' is the trim: no cut lines)
-const lines = (n) => pt(n * LEAD);
+const BAND = 100, lines = (n) => pt(n * LEAD); // BAND: mm, trim top to colour field's foot
 const caps = (size) => ({ fontFamily: SANS, fontSize: pt(size), fontWeight: 700,
   letterSpacing: pt(size * 0.16), textTransform: 'uppercase' });
 
@@ -60,8 +58,7 @@ const opener = { enabled: true,
       fontSize: pt(46), fontWeight: 800, lineHeight: 0.92 }),
     text('standfirst', '{attr.standfirst}', INNER, 71, 92, { fontFamily: SANS, fontSize: pt(10),
       lineHeight: 1.36 }),
-  ] },
-};
+  ] } };
 // #endregion
 
 // #region links: every colour the engine would print in its blue, linked to a palette id
@@ -94,14 +91,20 @@ const footer = furniture('folio', '{pageNumber}', 'bottom-left', -12, { fontFami
       left: mm(2.4) } } });
 // #endregion
 
+const el = opener.slot.elements, at = (e, x, y, w, s) => ({ ...e, ...s, placement: { ...e.placement,
+  offset: { x: mm(x), y: mm(y) }, size: { width: mm(w) } } });
+const screenOpener = { enabled: true, minHeight: mm(69), slot: { elements: [
+  { ...el[0], placement: { ...el[0].placement, size: { width: 'fill', height: mm(84) } } },
+  ...waveform(151, 70, 23, 1.4, 0.85, 19), at(el.at(-3), 14, 11, 137, caps(7.5)),
+  at(el.at(-2), 14, 17, 137, { fontSize: pt(35), lineHeight: 0.94 }),
+  at(el.at(-1), 14, 54, 78, { fontSize: pt(9.4) })] } };
 const config = { // one object for every edition: retint() changes its palette in place
-  locale: t({ en: 'en-us', es: 'es' }), // the programme's language, and its bundle's
+  locale: t({ en: 'en-us', es: 'es' }), colorPalette: entries(HOUSE), // retint() replaces palette
   // The built-in types in the edition's language, renumbered: "Table 1", not "1.1"
   resourceTypes: defaultResourceTypes(LANG).map((r) => ({ ...r, numberingTemplate: '{n}' })),
-  colorPalette: entries(HOUSE), // the red edition; retint() replaces it
   page: { width: mm(TRIM), height: mm(TRIM), dpi: 150, margins: { top: mm(TOP),
     bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER), mirror: true } },
-  layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
+  layout: { layoutType: 'double', gutterWidth: mm(GUTTER) }, header, footer,
   bodyText, headings, unorderedLists, chipStyles,
   calloutStyles: [{ id: 'tickets', backgroundEnabled: false, // no fill, a stripe on top
     stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('band') },
@@ -114,8 +117,9 @@ const config = { // one object for every edition: retint() changes its palette i
     position: 'above', backgroundEnabled: true, background: col('band'), padding: mm(1.2),
     gap: mm(1.2), note: { fontSize: pt(7.5), color: col('muted') } },
   paragraphStyles: [{ id: 'colophon', fontSize: pt(7), lineHeight: pt(9.6), color: col('muted') }],
-  header, footer,
-};
+  htmlViewer: { overrides: { layout: { layoutType: 'single' }, header: { elements: [] },
+    footer: { elements: [] }, headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+      advancedDesign: screenOpener }] } } } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -135,8 +139,8 @@ const fill = { t: col('band'), f: col('tint') }; // cell fills are palette links
 const resources = [{ id: 'week', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
   placement: { position: 'top', span: 'page' }, // cited on page 1, it heads page 2
   caption: t({ en: 'The week at a glance', es: 'La semana de un vistazo' }),
-  note: t({ en: ':swatch{color="band"} ticketed concert   :swatch{color="tint"} free event',
-    es: ':swatch{color="band"} concierto con entrada   :swatch{color="tint"} acto gratuito' }),
+  note: t({ en: ':swatch{color="band"} ticketed concert · :swatch{color="tint"} free event',
+    es: ':swatch{color="band"} concierto con entrada · :swatch{color="tint"} acto gratuito' }),
   altText: t({ en: 'A grid of six venues by seven days; filled squares mark the events.',
     es: 'Una cuadrícula de seis escenarios por siete días; los cuadros rellenos son los actos.' }),
   table: { model: { headerRowCount: 1, columnWidths: [2.6, 1, 1, 1, 1, 1, 1, 1], rows: [
@@ -148,26 +152,16 @@ const resources = [{ id: 'week', typeId: 'table', kind: 'table', createdAt: 0, u
 // #endregion
 
 // #region art: a waveform over the river, 29 rounded bars from a seeded generator
-function waveform() {
-  let seed = 0x5eed; // Mulberry32: the same bars on every run
-  const random = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-  const [axis, n, width, gap] = [84, 29, 1.6, 0.95]; // mm; axis: the waterline
-  const x0 = TRIM - OUTER - (n - 1) * (width + gap) - width; // the last bar ends at the margin
+function waveform(right = TRIM - OUTER, axis = 84, n = 29, width = 1.6, gap = 0.95, amp = 26) {
+  let s = 0x5eed, x0 = right - (n - 1) * (width + gap) - width; // Mulberry32, right-aligned
+  const rnd = () => { s = (s + 0x6d2b79f5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 2 ** 32; };
   return Array.from({ length: n }, (_, i) => {
-    const envelope = Math.sin(((i + 0.5) / n) * Math.PI) ** 0.8;
-    const up = 3 + 26 * envelope * (0.35 + 0.65 * random()); // mm above the waterline
-    const down = up * 0.42; // and its reflection below it
+    const up = 3 + amp * Math.sin(((i + 0.5) / n) * Math.PI) ** 0.8 * (0.35 + 0.65 * rnd());
     return { kind: 'box', id: `bar-${i}`, style: { backgroundColor: col('tint'),
       borderRadius: mm(width / 2) }, placement: { anchor: { to: 'page', edge: 'top-left' },
       offset: { x: mm(x0 + i * (width + gap)), y: mm(axis - up) },
-      size: { width: mm(width), height: mm(up + down) } } };
-  });
-}
+      size: { width: mm(width), height: mm(up * 1.42) } } }; }); }
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
@@ -175,10 +169,9 @@ const FONTS = { 'Plus Jakarta Sans': ['400', '400i', '700'], Syne: ['700', '800'
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const TITLE = t({ en: 'One programme, four palettes', es: 'Un programa, cuatro paletas' });
-const build = (way) => buildDocumentWithFonts({ markdown, resources }, retint(way),
-  kitFonts(FONTS));
-const docs = {}; // red is built last: the capture shows the last build on its pages
-for (const way of ['sand', 'violet', 'teal', 'red']) docs[way] = await build(way);
+const docs = {}, fonts = kitFonts(FONTS); // red is built last: capture shows it on the pages
+for (const w of ['sand', 'violet', 'teal', 'red'])
+  docs[w] = await buildDocumentWithFonts({ markdown, resources }, retint(w), fonts);
 
 // #region live: four buttons, each a build of the whole programme in one colourway
 const NAMES = t({ en: { red: 'Red', teal: 'Teal', violet: 'Violet', sand: 'Sand' },
@@ -199,8 +192,7 @@ const buttons = Object.keys(COLOURWAYS).map((way) => {
   button.onclick = () => show(way, buildDocument({ markdown, resources }, retint(way)));
   return [way, button];
 });
-const live = document.getElementById('live');
-let shown; // the document on the live page
+const live = document.getElementById('live'); let shown; // the document on the live page
 function show(way, doc) {
   paint(live, (shown = doc));
   live.ariaLabel = `${NAMES[way]}, ${t({ en: 'page 1', es: 'página 1' })}`;

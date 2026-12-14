@@ -478,6 +478,18 @@ function lastText(inl: InlineItem[]): Extract<InlineItem, { t: 'text' }> | undef
   return undefined;
 }
 
+function lastChar(inl: InlineItem[]): string {
+  for (let i = inl.length - 1; i >= 0; i--) {
+    const item = inl[i]!;
+    if (item.t === 'text' && item.text.length > 0) return [...item.text].pop()!;
+    if (item.t === 'raw') {
+      if (item.xhtml === '<br/>' || item.xhtml.startsWith('<ruby') || item.xhtml.startsWith('<span class="pt-kunten"')) return '';
+      return 'x';
+    }
+  }
+  return '';
+}
+
 function firstChar(items: InlineItem[]): string {
   for (const item of items) {
     if (item.t === 'text' && item.text.length > 0) return [...item.text][0]!;
@@ -498,7 +510,7 @@ export function appendLine(sink: TextSink, line: VDTLine, ctx: InlineContext, be
     sink.inl.push({ t: 'raw', xhtml: '<br/>' });
   } else if (prev && sink.inl.length > 0) {
     const last = lastText(sink.inl);
-    const tail = last ? [...last.text].pop() ?? '' : '';
+    const tail = last ? [...last.text].pop() ?? '' : lastChar(sink.inl);
     if (prev.hyphenated) {
       // The break added the hyphen the line ends on, unless the text has
       // it (a compound) or the line ends at a dash or inside a URL.

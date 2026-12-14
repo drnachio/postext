@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 047 · Walking guide with thumb tabs ═══════════════════
 // https://postext.dev/en/cookbook/walking-guide-thumb-tabs
 // Code: MIT · Text: original (CC BY 4.0) · Map and tiles: drawn in code (CC BY 4.0)
-// Fonts: Albert Sans, DM Serif Display, Asap Condensed (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Albert Sans, DM Serif Display, Asap Condensed (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 // A pocket guide to Lisbon. Each walk is a heading style that sets four colours, and the tab,
 // the stop numbers, the box's tint and title and the blank page before the walk take them.
 import {
@@ -140,15 +140,15 @@ const stopLevel = { level: 3, numberingTemplate: '{3}', // restarts at every wal
 
 // The cover: a wall of tiles, the title on a plaque like a Lisbon street sign, the walks' keys.
 const plaque = size(mm(94), 'auto'); // the width of the texts on the plaque
-const rim = (id, x, y, w, h, style) => box(id, { borderColor: col('band'), ...style },
-  { ...at('page', 'top-left', x, y), ...size(mm(w), mm(h)) });
+const rim = (id, y, w, h, style) => box(id, { borderColor: col('band'), ...style },
+  { ...at('page', 'top', 0, y), ...size(mm(w), mm(h)) });
 const cover = { enabled: true, slot: { elements: [
   tileImage('wall', 'tiles-cover', 'top-left', 'fill', 'auto'),
-  rim('plaque', 13, 88, 94, 62, { backgroundColor: col('paper'), borderWidth: pt(1.6) }),
-  rim('frame', 15.2, 90.2, 89.6, 57.6, { borderWidth: pt(0.5) }), // the inner frame line
+  rim('plaque', 88, 94, 62, { backgroundColor: col('paper'), borderWidth: pt(1.6) }),
+  rim('frame', 90.2, 89.6, 57.6, { borderWidth: pt(0.5) }), // the inner frame line
   text('kicker', '{attr.kicker}', { ...label, align: 'center',
     fontSize: pt(8.5), letterSpacing: pt(2), color: col('bandInk') },
-  { ...at('page', 'top-left', 13, 96), ...plaque }), // as wide as the plaque, and centred on it
+  { ...at('page', 'top', 0, 96), ...plaque }), // as wide as the plaque, and centred on it
   text('title', '{titleText}', { ...display, fontSize: pt(46), lineHeight: 0.98, align: 'center',
     color: col('band') }, { ...at('#kicker', 'below', 0, 2), ...plaque }),
   text('subtitle', '{subtitle}', { fontFamily: 'Albert Sans', italic: true, fontSize: pt(10.5),
@@ -156,7 +156,7 @@ const cover = { enabled: true, slot: { elements: [
   ...Object.keys(WALKS).flatMap((id, i) => [text(`key-${id}`, String(i + 1), { ...label,
     fontSize: pt(10), fontWeight: 700, align: 'center', verticalAlign: 'middle', overflow: 'clip',
     color: col(WALKS[id].onBand === palette.ink ? 'ink' : 'onBand'),
-    box: { backgroundColor: col(id) } }, { ...at('page', 'top-left', 17 + i * 30, 166),
+    box: { backgroundColor: col(id) } }, { ...at('#plaque', 'below', 4 + i * 30, 16),
     ...size(mm(7), mm(7)) }),
   text(`name-${id}`, NAMES[id], { ...display, fontSize: pt(13), color: col('ink') },
     at(`#key-${id}`, 'right-of', 2.2, 0.4))]),
@@ -182,7 +182,10 @@ const chipStyles = [{ id: 'fact', background: col('paper'), borderColor: col('mu
 // #endregion
 
 const MAP_WORD = t({ en: 'Map', es: 'Plano' }); // the caption reads 'Map 1'
-const config = () => ({
+const NONE = { elements: [] };
+const coverStyle = { id: 'cover', numbered: false, advancedDesign: cover,
+  header: NONE, footer: NONE };
+const config = {
   colorPalette,
   locale: t({ en: 'en-us', es: 'es' }), // the language of each edition, and of its bundle
   page: { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
@@ -197,25 +200,22 @@ const config = () => ({
   // No lines added above the stops to fill a page: a guide's pages may end short.
   headings: { ...display, color: col('ink'), balancing: { enabled: false },
     levels: [walkLevel, stopLevel] },
-  headingStyles: [
-    { id: 'cover', numbered: false, advancedDesign: cover,
-      header: { elements: [] }, footer: { elements: [] } },
-    introStyle, ...walkStyles,
-  ],
+  headingStyles: [coverStyle, introStyle, ...walkStyles],
   resourceTypes: [{ id: 'map', name: MAP_WORD, shortLabel: MAP_WORD, captionPrefix: MAP_WORD,
     numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal' }],
   captionStyle: { fontFamily: 'Asap Condensed', fontSize: pt(8.6), color: col('ink'),
-    labelColor: col('bandInk'), gap: mm(2),
-    note: { fontSize: pt(8), color: col('muted') } },
-  calloutStyles,
-  chipStyles,
+    labelColor: col('bandInk'), gap: mm(2), note: { fontSize: pt(8), color: col('muted') } },
+  calloutStyles, chipStyles, header, footer,
   paragraphStyles: [{ id: 'colophon', fontFamily: 'Asap Condensed', fontSize: pt(7.8),
     lineHeight: pt(10.4), color: col('muted') }, // then the line that ends a walk, in its colour
   { id: 'onward', fontFamily: 'Asap Condensed', fontSize: pt(10), color: col('bandInk'),
     boldColor: col('bandInk'), marginTop: pt(2 * LEAD) }],
-  header,
-  footer,
-});
+  htmlViewer: { overrides: {
+    page: { margins: { top: mm(14), bottom: mm(14) } }, header: NONE, footer: NONE,
+    headings: { levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] },
+    headingStyles: [coverStyle, { ...introStyle, header: NONE }, ...walkStyles],
+  } },
+};
 
 // #region art: the tiles, the map and its pins, drawn in code and seeded: every run the same
 let seed = 1755; // Mulberry32, a tiny seeded PRNG: never Math.random() in a recipe
@@ -443,15 +443,17 @@ const svg = (id, w, h, more) => ({ id, typeId: 'map', kind: 'svg', createdAt: 0,
 // #region map: the map in the text, keyed by swatches of the walks' colours in its note
 const map = svg('routes', MAP.width, MAP.height, { placement: { position: 'here' }, ...t({ en: {
   caption: 'The three walks. The numbered pins are the stops in the text.',
-  note: ':swatch{color="alfama"} Walk 1, Alfama · :swatch{color="baixa"} Walk 2, Baixa · '
-    + ':swatch{color="belem"} Walk 3, Belém, 6 km west (inset)',
+  note: ':swatch{color="alfama" gap="0.2em"} Walk 1, Alfama · '
+    + ':swatch{color="baixa" gap="0.2em"} Walk 2, Baixa · '
+    + ':swatch{color="belem" gap="0.2em"} Walk 3, Belém, 6 km west (inset)',
   altText: 'Map of central Lisbon north of the river: the yellow route runs from the '
     + 'waterfront up the Baixa grid to Rossio; the terracotta route climbs east from the '
     + 'cathedral through Alfama. An inset shows the teal Belém route.',
 }, es: {
   caption: 'Los tres paseos. Los pines numerados son las paradas del texto.',
-  note: ':swatch{color="alfama"} Paseo 1, Alfama · :swatch{color="baixa"} Paseo 2, Baixa · '
-    + ':swatch{color="belem"} Paseo 3, Belém, 6 km al oeste (en el detalle)',
+  note: ':swatch{color="alfama" gap="0.2em"} Paseo 1, Alfama · '
+    + ':swatch{color="baixa" gap="0.2em"} Paseo 2, Baixa · '
+    + ':swatch{color="belem" gap="0.2em"} Paseo 3, Belém, 6 km al oeste (en el detalle)',
   altText: 'Plano del centro de Lisboa al norte del río: la ruta amarilla sube desde el '
     + 'muelle por la cuadrícula de la Baixa hasta el Rossio; la terracota sube hacia el este '
     + 'desde la catedral por Alfama. En un detalle, la ruta verde azulada de Belém.',
@@ -466,12 +468,12 @@ const resources = [map, svg('tiles-cover', TRIM.width, 112), svg('tiles-band', 3
 const FONTS = {
   'Albert Sans': ['400', '400i'], // text, the route under a walk's name
   'DM Serif Display': ['400'], // walk names, stops, the cover
-  'Asap Condensed': ['600', '700'], // labels, chips, tabs, folios, captions
+  'Asap Condensed': ['400', '600', '700'], // labels, chips, tabs, folios, captions
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 for (const [id, art] of Object.entries(drawings())) await loadSvg(`${id}.svg`, art);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Lisbon on Foot', es: 'Lisboa a pie' }) });
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here

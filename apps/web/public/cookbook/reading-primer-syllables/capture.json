@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "reading-primer-syllables",
-  "sourceHash": "5b1b2a483e7808a2966d65ebd44faeed5aad5dc04b4764ac0f1849ca9bf7f371",
+  "sourceHash": "bb8f17a331801e77eabc6b398a2d57d7e22addbf25c34976ddc73824116249a1",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.297Z",
+  "capturedAt": "2026-12-14T10:36:59.039Z",
   "variants": {
     "en": {
-      "hash8": "bf69c02a",
-      "vdtHash": "7174545976fe46cc344bf3214c8e07f98371f6d9",
+      "hash8": "71e44673",
+      "vdtHash": "93cf8742fd03df7a79bd7dd907ba8c9c68685a56",
       "timings": {
-        "importMs": 833,
-        "fontsMs": 244,
-        "buildMs": 64,
-        "totalMs": 2149,
+        "importMs": 718,
+        "fontsMs": 42,
+        "buildMs": 57,
+        "totalMs": 1612,
         "builds": 1
       },
       "specimen": {
@@ -99,12 +99,12 @@
       },
       "sandbox": {
         "file": "reading-primer-syllables.postext",
-        "bytes": 311494,
+        "bytes": 312580,
         "folio": "6010a127",
         "chapters": [
           {
             "pages": 3,
-            "hash": "4f0777d7f86f1c0b",
+            "hash": "95f9d3a533bdc5a7",
             "lines": "969288bff5b64449"
           }
         ]
@@ -112,7 +112,6 @@
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setCellImage"
@@ -191,14 +190,23 @@
           "headingStyles[].advancedDesign.slot",
           "headingStyles[].id",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.tableStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -248,6 +256,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -255,8 +264,8 @@
           "resourceTypes",
           "tableStyles"
         ],
-        "configLeaves": 625,
-        "designElements": 21,
+        "configLeaves": 779,
+        "designElements": 30,
         "directives": [
           ":::paragraphs",
           "::resource",
@@ -320,6 +329,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "table-styles",
           "vertical-space"
         ],
@@ -337,16 +347,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -366,13 +366,13 @@
       }
     },
     "es": {
-      "hash8": "4e3aabe5",
-      "vdtHash": "394f58972fb425f31a816868d0d6efce14a14ab2",
+      "hash8": "997c532f",
+      "vdtHash": "4a4e27f20b5eecabfe5a8b9415a2efc99ea33502",
       "timings": {
-        "importMs": 1101,
-        "fontsMs": 782,
+        "importMs": 715,
+        "fontsMs": 25,
         "buildMs": 57,
-        "totalMs": 4679,
+        "totalMs": 1600,
         "builds": 1
       },
       "specimen": {
@@ -455,12 +455,12 @@
       },
       "sandbox": {
         "file": "reading-primer-syllables.postext",
-        "bytes": 284654,
+        "bytes": 285431,
         "folio": "6010a127",
         "chapters": [
           {
             "pages": 3,
-            "hash": "1130fc23f870fe81",
+            "hash": "9ce151492314d7e5",
             "lines": "21dd4a16b5510f02"
           }
         ]
@@ -468,7 +468,6 @@
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setCellImage"
@@ -547,14 +546,23 @@
           "headingStyles[].advancedDesign.slot",
           "headingStyles[].id",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.tableStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -604,6 +612,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -611,8 +620,8 @@
           "resourceTypes",
           "tableStyles"
         ],
-        "configLeaves": 625,
-        "designElements": 21,
+        "configLeaves": 779,
+        "designElements": 30,
         "directives": [
           ":::paragraphs",
           "::resource",
@@ -676,6 +685,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "table-styles",
           "vertical-space"
         ],
@@ -693,16 +703,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

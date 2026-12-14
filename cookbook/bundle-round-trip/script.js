@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 041 · .postext round trip in two languages ════════════
 // https://postext.dev/en/cookbook/bundle-round-trip
 // Code: MIT · Text: original (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: DM Sans, DM Serif Display, Instrument Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: DM Sans, DM Serif Display, Instrument Sans (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 import { createBundle, openBundle, loadBundleFonts, registerBundleImages, buildBundle,
   bundleFontProvider, bundleResourceBytes, defaultResourceTypes, renderPageToCanvas }
   from 'https://esm.sh/postext';
@@ -14,11 +14,9 @@ const RECIPE = 'bundle-round-trip';
 const palette = { ink: '#172130', muted: '#56606c', // text; the colophon
   estuary: '#25476a', mud: '#8a6f4d', // the one accent; the wheel's wood in the drawings
   sand: '#e9dcc4', foam: '#eef2f3', rule: '#c4ced6', paper: '#ffffff' };
-// Each colour carries its hex and the palette entry it follows.
-const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-// The engine's defaults link to 'main-color': point it at the estuary blue.
+const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id }); // follows palette
 const colorPalette = Object.entries({ ...palette, 'main-color': palette.estuary })
-  .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
+  .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })); // main-color → blue
 const [TEXT, DISPLAY, LABEL] = ['DM Sans', 'DM Serif Display', 'Instrument Sans'];
 const PAGE = { w: 99, h: 210, top: 12, bottom: 13, side: 10 }; // mm: a DL leaflet, both sides
 const [BODY, LEAD] = [9.4, 13.4]; // pt
@@ -32,7 +30,8 @@ const text = (id, content, family, size, placement, look) => ({ kind: 'text', id
 const caps = { fontFamily: LABEL, fontWeight: 700, textTransform: 'uppercase',
   letterSpacing: pt(1.15) };
 const [MEASURE, EDGE] = [PAGE.w - 2 * PAGE.side, 17]; // mm; EDGE: trim to kicker and facts
-const cover = { id: 'cover', advancedDesign: { enabled: true, slot: { elements: [
+const cover = { id: 'cover', advancedDesign: { enabled: true, minHeight: mm(PAGE.h), slot: {
+  elements: [
   { kind: 'image', id: 'art', resourceId: 'cover', placement: { anchor: { to: 'page',
     edge: 'top-left' }, size: { width: mm(PAGE.w), height: mm(PAGE.h) } } },
   text('kicker', '{attr.kicker}', LABEL, 7.5, at(PAGE.side, EDGE, MEASURE), caps),
@@ -49,6 +48,16 @@ const cover = { id: 'cover', advancedDesign: { enabled: true, slot: { elements: 
     { ...caps, color: col('sand') }),
 ] } } };
 // #endregion
+
+// Screen edition (htmlViewer.overrides): cover anchored to its own artwork, no running foot.
+const toArt = { 'top-left': 'align-top', 'top-right': 'align-right',
+  'bottom-left': 'align-bottom' };
+const screenCover = { id: 'cover', span: 'column', marginBottom: pt(LEAD * 1.5),
+  advancedDesign: { enabled: true, minHeight: mm(PAGE.h), slot: { elements:
+    cover.advancedDesign.slot.elements.map((e, i) => ({ ...e, placement: i
+      ? { ...e.placement, anchor: { to: '#art', edge: toArt[e.placement.anchor.edge] } }
+      : { anchor: { to: 'container', edge: 'top' },
+        size: { width: mm(PAGE.w), height: mm(PAGE.h) } } })) } } };
 
 const config = () => ({
   // #region labels: the edition's language and its figure numbers, written into the file
@@ -67,29 +76,26 @@ const config = () => ({
     boldColor: col('ink'), italicColor: col('ink'), firstLineIndent: mm(4),
     indentAfterHeading: false, minWordSpacing: 0.75, maxWordSpacing: 1.6 },
   headings: { fontFamily: DISPLAY, fontWeight: 400, levels: [ // in main-color: the estuary
-    // In the column, the cover design is cut at the foot of the text block; span: 'page'
-    // paints it down to the trim.
+    // span: 'page' paints the cover down to the trim; in the column it stops at the text foot.
     { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' } },
     { level: 2, fontSize: pt(15), lineHeight: pt(LEAD * 1.25), marginTop: pt(LEAD * 0.5),
-      marginBottom: pt(LEAD * 0.25) },
-  ] },
-  headingStyles: [cover],
+      marginBottom: pt(LEAD * 0.25) }] },
+  headingStyles: [cover], header: { elements: [] },
   captionStyle: { fontFamily: LABEL, fontSize: pt(7.8), labelColor: col('estuary'), gap: mm(1.8) },
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('estuary'), headerColor: col('paper'), headerFontFamily: LABEL,
     headerFontSize: pt(7.6), bodyFontSize: pt(8.2), cellPadding: mm(1.3) },
   paragraphStyles: [{ id: 'colophon', fontSize: pt(6.6), lineHeight: pt(8.8),
     color: col('muted'), textAlign: 'left', firstLineIndent: mm(0), marginTop: pt(LEAD) }],
-  header: { elements: [] },
-  // The back's foot: a strip of estuary with the publisher, the frontmatter's author.
-  footer: { elements: [
+  footer: { elements: [ // back's foot: estuary strip with the publisher (frontmatter author)
     { kind: 'box', id: 'strip', pages: 'body', style: { backgroundColor: col('estuary') },
       placement: { anchor: { to: 'page', edge: 'bottom-left' },
         size: { width: 'fill', height: mm(7) } } },
     text('foot', '{author}', LABEL, 7.5, { anchor: { to: 'page', edge: 'bottom-left' },
       offset: { x: mm(PAGE.side), y: mm(-2.4) } }, { ...caps, color: col('foam'),
-      pages: 'body', overflow: 'clip' }),
-  ] },
+      pages: 'body', overflow: 'clip' })] },
+  htmlViewer: { overrides: { headingStyles: [screenCover], footer: { elements: [] },
+    headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false } }] } } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -219,15 +225,14 @@ const resources = [
       + 'right below a dashed high-water line',
     es: 'El molino en sección: el estanque a nivel alto a la izquierda, la casa del molino sobre '
       + 'la presa con sus muelas, el rodezno en el cárcavo abovedado y la ría a la derecha, bajo '
-      + 'una línea discontinua de pleamar' }), {
-    placement: { position: 'here' },
+      + 'una línea discontinua de pleamar' }), { placement: { position: 'here' },
     caption: t({ en: 'Two hours after high water: the pond turns the wheel, and the estuary '
       + 'has fallen below the dashed line.',
     es: 'Dos horas tras la pleamar: el estanque mueve el rodezno y la ría ha quedado por debajo '
       + 'de la línea discontinua.' }) }),
   { id: 'hours', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
-    placement: { position: 'here' },
-    caption: t({ en: 'Opening hours. Last entry 45 minutes before closing.',
+    placement: { position: 'here' }, caption: t({
+      en: 'Opening hours. Last entry 45 minutes before closing.',
       es: 'Horario. Última entrada 45 minutos antes del cierre.' }),
     table: { model: { headerRowCount: 1, columnWidths: [1.55, 0.9, 1.55], rows: t({
       en: [head('Season', 'Days', 'Hours'),
@@ -237,21 +242,18 @@ const resources = [
       es: [head('Temporada', 'Días', 'Horario'),
         row('Abril–junio', 'Mar.–dom.', '10:00–14:00 y 16:00–19:00'),
         row('Julio–agosto', 'Lun.–dom.', '10:00–20:00'),
-        row('Septiembre–marzo', 'Vie.–dom.', '10:30–14:30')] }) } } },
-];
+        row('Septiembre–marzo', 'Vie.–dom.', '10:30–14:30')] }) } } }];
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face the pages use. They travel inside the bundle, so the reader loads them from
-// there, before the layout.
+// Every face the pages use: they travel inside the bundle, so the reader loads them from there.
 const FONTS = { 'DM Sans': ['400', '400i', '700'], 'DM Serif Display': ['400', '400i'],
   'Instrument Sans': ['400', '700'] };
 
 // #region faces: FONTS as customFonts, each face a woff2 file named by its fileId
 const customFonts = Object.entries(FONTS).map(([name, specs]) => ({ name,
-  variants: specs.map((spec) => ({ weight: parseInt(spec, 10), format: 'woff2',
-    style: spec.endsWith('i') ? 'italic' : 'normal', fileId: `${fontsourceId(name)}-${spec}` })),
-}));
+  variants: specs.map((s) => ({ weight: parseInt(s, 10), format: 'woff2',
+    style: s.endsWith('i') ? 'italic' : 'normal', fileId: `${fontsourceId(name)}-${s}` })) }));
 // The bytes: Fontsource's static woff2 files, latin subset, which covers the Spanish text too.
 const faceFiles = Object.fromEntries(await Promise.all(customFonts.flatMap(({ name, variants }) =>
   variants.map(async ({ weight, style, fileId }) => {

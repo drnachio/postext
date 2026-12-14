@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "conference-programme",
-  "sourceHash": "135f6c325d3213f55f504217ec55d61681eea0ef78935dbca1aec8ad07039e15",
+  "sourceHash": "4cff7d7ce48be966a7ae77aec45c8e3be07c84dff59e30939a135b6fbc11e749",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:47.542Z",
+  "capturedAt": "2026-12-14T08:37:40.201Z",
   "variants": {
     "en": {
-      "hash8": "629df05c",
+      "hash8": "355a23bc",
       "vdtHash": "3d563a6149344fbb7ec5006e3b8e1dde63d8aea2",
       "timings": {
-        "importMs": 906,
-        "fontsMs": 144,
-        "buildMs": 87,
-        "totalMs": 2395,
+        "importMs": 2787,
+        "fontsMs": 7,
+        "buildMs": 91,
+        "totalMs": 3913,
         "builds": 1
       },
       "specimen": {
@@ -141,7 +141,7 @@
       },
       "sandbox": {
         "file": "conference-programme.postext",
-        "bytes": 36442,
+        "bytes": 36465,
         "folio": "1751ca77",
         "chapters": [
           {
@@ -156,7 +156,6 @@
           "buildDocumentWithFonts",
           "defaultResourceTypes",
           "mergeCells",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setAlignment",
@@ -250,6 +249,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -307,6 +311,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -314,7 +319,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 366,
+        "configLeaves": 369,
         "designElements": 16,
         "directives": [
           ":::paragraphs"
@@ -394,6 +399,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "swatches",
           "table-model",
@@ -415,16 +421,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -438,13 +434,13 @@
       }
     },
     "es": {
-      "hash8": "c2d33a48",
+      "hash8": "e4e200c2",
       "vdtHash": "3d563a6149344fbb7ec5006e3b8e1dde63d8aea2",
       "timings": {
-        "importMs": 1214,
-        "fontsMs": 1371,
-        "buildMs": 105,
-        "totalMs": 4173,
+        "importMs": 2799,
+        "fontsMs": 5,
+        "buildMs": 95,
+        "totalMs": 3957,
         "builds": 1
       },
       "specimen": {
@@ -569,7 +565,7 @@
       },
       "sandbox": {
         "file": "conference-programme.postext",
-        "bytes": 36447,
+        "bytes": 36467,
         "folio": "1751ca77",
         "chapters": [
           {
@@ -584,7 +580,6 @@
           "buildDocumentWithFonts",
           "defaultResourceTypes",
           "mergeCells",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setAlignment",
@@ -678,6 +673,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -735,6 +735,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -742,7 +743,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 366,
+        "configLeaves": 369,
         "designElements": 16,
         "directives": [
           ":::paragraphs"
@@ -822,6 +823,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "swatches",
           "table-model",
@@ -842,16 +844,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -34,7 +34,7 @@ export interface BreaksDeps {
   floatGapPx: number;
   offsetResourceBlockToAbsolute: (rb: ResolvedResourceBlock, ox: number, oy: number) => void;
   tryPlacePendingFloatsOnCurrentPage: (preferTop?: boolean, nextBlockIdx?: number, anyPosition?: boolean) => void;
-  drainPendingFloats: () => void;
+  drainPendingFloats: (beforeFreshPages?: () => void) => void;
   cursor: PlacementCursor;
   markForcedBreak: () => void;
   openerOwnColumn: Map<VDTColumn, VDTBlock>;
@@ -93,8 +93,7 @@ export function createBreaks(deps: BreaksDeps) {
     tryPlacePendingFloatsOnCurrentPage();
     proposeTrailingCap(boundaryIndex, undefined, true);
     markForcedBreak();
-    hugClosingText();
-    drainPendingFloats();
+    drainPendingFloats(hugClosingText);
     pendingFloats.push(...ownFloats);
   };
 

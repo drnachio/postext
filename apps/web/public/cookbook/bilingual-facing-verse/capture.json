@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "bilingual-facing-verse",
-  "sourceHash": "b2ce9508c1d1c250bd47f6f94b93c992b97342501581156954366c1ae75c26ef",
+  "sourceHash": "e9386fdde484f98ee9f3f78e3f211d588071f205ac4810627f075cd76f39da3e",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:39.965Z",
+  "capturedAt": "2026-12-14T06:02:53.453Z",
   "variants": {
     "en": {
-      "hash8": "7ca8f99e",
-      "vdtHash": "0ba33ab3c008e632d228ccaac6f58ff59c6f2e9c",
+      "hash8": "d2ff7a12",
+      "vdtHash": "669494416ac0c1f0635b2b9695c4fa945a68212d",
       "timings": {
-        "importMs": 623,
-        "fontsMs": 35,
-        "buildMs": 60,
-        "totalMs": 1929,
+        "importMs": 564,
+        "fontsMs": 33,
+        "buildMs": 56,
+        "totalMs": 1337,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Tenor Sans"
         ],
         "pages": 5,
-        "ownLines": 164
+        "ownLines": 170
       },
       "pages": [
         {
@@ -125,13 +125,13 @@
       },
       "sandbox": {
         "file": "bilingual-facing-verse.postext",
-        "bytes": 215729,
+        "bytes": 216526,
         "folio": "ee93f084",
         "chapters": [
           {
             "pages": 5,
-            "hash": "c390ee6316912341",
-            "lines": "9df7d951c1edb535"
+            "hash": "6a27dafc654016a6",
+            "lines": "e299cdcdb05536e5"
           }
         ]
       },
@@ -155,6 +155,9 @@
           "bodyText.minWordSpacing",
           "calloutStyles",
           "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
           "calloutStyles[].id",
           "calloutStyles[].keepTogether",
@@ -208,6 +211,8 @@
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.slot",
+          "headingStyles[].color",
+          "headingStyles[].fontSize",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
@@ -217,12 +222,20 @@
           "headings",
           "headings.balancing",
           "headings.balancing.closingBox",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -257,13 +270,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 277,
-        "designElements": 16,
+        "configLeaves": 436,
+        "designElements": 26,
         "directives": [
           ":::paragraphs",
           ":::callout",
@@ -313,6 +327,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "verse",
           "vertical-space"
@@ -332,16 +347,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -355,13 +360,13 @@
       }
     },
     "es": {
-      "hash8": "7f9a2f59",
-      "vdtHash": "a314d1afdbbb4aab30f1f87fac4991ba81c0e3b3",
+      "hash8": "bb481cfd",
+      "vdtHash": "172ae3f7a987bd20e3385a4dfa96b8bff4188de6",
       "timings": {
-        "importMs": 669,
-        "fontsMs": 76,
-        "buildMs": 62,
-        "totalMs": 1708,
+        "importMs": 561,
+        "fontsMs": 29,
+        "buildMs": 56,
+        "totalMs": 1337,
         "builds": 1
       },
       "specimen": {
@@ -383,7 +388,7 @@
           "Tenor Sans"
         ],
         "pages": 5,
-        "ownLines": 164
+        "ownLines": 170
       },
       "pages": [
         {
@@ -470,13 +475,13 @@
       },
       "sandbox": {
         "file": "bilingual-facing-verse.postext",
-        "bytes": 216145,
+        "bytes": 216928,
         "folio": "ee93f084",
         "chapters": [
           {
             "pages": 5,
-            "hash": "2ec6f63e6b9ef2c2",
-            "lines": "310d993d99b3c52d"
+            "hash": "0d4cecdf5b909d97",
+            "lines": "f1c240c9d5dfec35"
           }
         ]
       },
@@ -500,6 +505,9 @@
           "bodyText.minWordSpacing",
           "calloutStyles",
           "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
           "calloutStyles[].id",
           "calloutStyles[].keepTogether",
@@ -553,6 +561,8 @@
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.slot",
+          "headingStyles[].color",
+          "headingStyles[].fontSize",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
@@ -562,12 +572,20 @@
           "headings",
           "headings.balancing",
           "headings.balancing.closingBox",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -602,13 +620,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 277,
-        "designElements": 16,
+        "configLeaves": 436,
+        "designElements": 26,
         "directives": [
           ":::paragraphs",
           ":::callout",
@@ -658,6 +677,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "verse",
           "vertical-space"
@@ -676,16 +696,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

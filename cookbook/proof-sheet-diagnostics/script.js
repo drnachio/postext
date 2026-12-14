@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 055 · A galley proof with every fault marked in red ══════
 // https://postext.dev/en/cookbook/proof-sheet-diagnostics
 // Code: MIT · Text: original (CC BY 4.0) · Map: code (CC BY 4.0) · Photo: diffusion models
-// Fonts: Charis SIL, Chivo, Fragment Mono (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Charis SIL, Chivo, Fragment Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 import { buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
   parseMarkdownWithIssues, KNOWN_DIRECTIVES, KNOWN_CONTAINERS, lineWordSpacing,
 } from 'https://esm.sh/postext';
@@ -18,27 +18,26 @@ const colorPalette = [...Object.entries(palette), ['main-color', palette.proof]]
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })); // on main-color: red
 const [TEXT, DISPLAY, MONO] = ['Charis SIL', 'Chivo', 'Fragment Mono'];
 const [TRIM_W, TRIM_H, TOP, BOTTOM, INNER, OUTER] = [190, 253, 22, 20, 17, 14]; // mm, mirrored
-const MEASURE = TRIM_W - INNER - OUTER; // mm: 159, the text block the opener spans
-const [LEAD, ART_H, DPI] = [14, 50, 150]; // pt: leading; mm: the photograph; page px/inch
-const NONE = { top: mm(0), right: mm(0), bottom: mm(0), left: mm(0) };
+const [LEAD, DPI, NONE] = [14, 150, { top: mm(0), right: mm(0), bottom: mm(0), left: mm(0) }];
 const caps = (size) => ({ fontFamily: MONO, fontSize: pt(size), letterSpacing: pt(size * 0.12),
   textTransform: 'uppercase', fontWeight: 400 });
 
-const below = (id, gap, width = MEASURE) => ({ anchor: { to: id, edge: id === 'container'
-  ? 'top-left' : 'below' }, offset: { x: mm(0), y: mm(gap) }, size: { width: mm(width) } });
+const below = (id, gap, w = 'fill') => ({ anchor: { to: id, edge: id === 'container' ? 'top-left'
+  : 'below' }, offset: { x: mm(0), y: mm(gap) }, size: { width: w === 'fill' ? w : mm(w) } });
 const text = (id, content, family, size, color, placement, extra) => ({ kind: 'text', id,
   content, fontFamily: family, fontSize: pt(size), color: col(color), align: 'left',
   overflow: 'wrap', placement, ...extra });
 const opener = { enabled: true, slot: { elements: [ // the drawing, then the words under it
-  { kind: 'image', id: 'art', resourceId: 'crossing', placement: { ...below('container', 0),
-    size: { width: mm(MEASURE), height: mm(ART_H) } } },
+  { kind: 'image', id: 'art', resourceId: 'crossing', placement: below('container', 0) },
   // The words start 6 mm under the drawing, and the opener reserves down to the byline.
-  text('kicker', '{attr.kicker}', MONO, 8, 'proof', below('container', ART_H + 6), caps(8)),
+  text('kicker', '{attr.kicker}', MONO, 8, 'proof', below('#art', 6), caps(8)),
   text('title', '{titleText}', DISPLAY, 50, 'ink', below('#kicker', 1.4),
     { fontWeight: 900, lineHeight: 0.96 }), // a multiple of the size
   text('standfirst', '{attr.standfirst}', TEXT, 11.5, 'ink', below('#title', 4, 136),
     { italic: true, lineHeight: 1.3 }),
   text('byline', '{attr.byline}', MONO, 7.5, 'muted', below('#standfirst', 3), caps(7.5))] } };
+const screenOpener = { ...opener, slot: { elements: opener.slot.elements.map((e) =>
+  e.id === 'title' ? { ...e, fontSize: pt(40) } : e) } };
 const head = (id, content, parity, edge, x, y = 12) => text(id, content, MONO, 7.5, 'muted',
   { anchor: { to: 'page', edge }, offset: { x: mm(x), y: mm(y) } }, { ...caps(7.5), parity,
     pages: 'body', align: edge.split('-')[1] ?? 'center' }); // y: mm from the trim
@@ -60,7 +59,7 @@ const boxes = [
     lists: { bulletChar: '•', color: col('proof') } },
   // 'fixed': pinned to the page its fence falls on, out of the flow; 'auto': as wide as its title.
   { id: 'stamp', placement: 'fixed', width: 'auto', backgroundEnabled: false,
-    title: t({ en: 'Proof · 2nd pass', es: 'Segundas pruebas' }),
+    title: t({ en: 'Proof\u00a0·\u00a02nd\u00a0pass', es: 'Segundas\u00a0pruebas' }),
     fixed: { anchor: { to: 'page', edge: 'top-right' }, offset: { x: mm(-OUTER), y: mm(8) } },
     border: { enabled: true, color: col('proof'), width: pt(1.2) }, borderRadius: mm(1),
     padding: { top: mm(1.4), right: mm(2.4), bottom: mm(1.2), left: mm(2.4) },
@@ -74,7 +73,7 @@ const calloutStyles = [...boxes, side('quote', { fontSize: pt(12.5), lineHeight:
   side('dates', { fontSize: pt(9), lineHeight: pt(12), paragraphSpacing: true }),
   side('colophon', { fontSize: pt(6.5), lineHeight: pt(9.5), color: col('muted') }, MONO)];
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), colorPalette,
   resourceTypes: [{ id: 'figure', name: t({ en: 'Map', es: 'Mapa' }),
     captionPrefix: t({ en: 'Map', es: 'Mapa' }), shortLabel: t({ en: 'map', es: 'mapa' }),
@@ -88,14 +87,15 @@ const config = () => ({
     boldColor: col('ink'), italicColor: col('ink'), // a :ref (map 1) takes boldColor
     firstLineIndent: mm(4), indentAfterHeading: false, minWordSpacing: 0.8, maxWordSpacing: 1.6,
     maxRuntTracking: 0 }, // runts close by spaces alone: tracked, the first pass loses a fault
-  headings: { fontFamily: DISPLAY, color: col('ink'), levels: [
-    { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'odd' }, // a recto
-      advancedDesign: opener },
-  ] }, calloutStyles, header, footer,
+  headings: { fontFamily: DISPLAY, color: col('ink'), levels: [{ level: 1, span: 'page',
+    breakBefore: { enabled: true, parity: 'odd' }, advancedDesign: opener }] }, // a recto
+  calloutStyles, header, footer,
   checks: { contentInConfig: { allow: RUNNING } }, // the paper's running heads (#849)
   captionStyle: { fontFamily: DISPLAY, fontSize: pt(8), lineHeight: pt(11), color: col('ink'),
     labelBold: true, labelColor: col('proof') },
-});
+  htmlViewer: { overrides: { headings: { levels: [{ level: 1, span: 'page',
+    breakBefore: { enabled: false }, advancedDesign: screenOpener }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -168,7 +168,7 @@ function spotOf(page, f) { // where a fault shows on this page: its first line, 
 function paintMarks(canvas, page, faults, scale) {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(scale, 0, 0, scale, 0, 0); // page px from here on
-  Object.assign(ctx, { font: `${3 * MM}px "${MONO}"`, textAlign: 'center' });
+  Object.assign(ctx, { font: `${2.7 * MM}px "${MONO}"`, textAlign: 'center' });
   const taken = []; // the numbers set so far: two on one line sit side by side
   faults.forEach((f, n) => {
     const r = spotOf(page, f);
@@ -177,17 +177,17 @@ function paintMarks(canvas, page, faults, scale) {
     Object.assign(ctx, { fillStyle: palette.proof, globalAlpha: wash ? 0.2 : 1 });
     ctx.fillRect(r.x, wash ? r.y : r.y + r.height, r.width, wash ? r.height : 0.45 * MM);
     const [left, y] = [r.x + r.width / 2 < page.width / 2, r.y + r.height / 2]; // nearest margin
-    const shift = taken.filter((ty) => Math.abs(ty - y) < 4.5 * MM).length * 5.2 * MM;
-    const [x, edge] = [left ? 6.5 * MM + shift : page.width - 6.5 * MM - shift,
+    const shift = taken.filter((ty) => Math.abs(ty - y) < 4.2 * MM).length * 4.6 * MM;
+    const [x, edge] = [left ? 4.6 * MM + shift : page.width - 4.6 * MM - shift,
       left ? r.x : r.x + r.width]; // the number, and a leader from it to the text
     taken.push(y);
     ctx.globalAlpha = 1;
     ctx.fillRect(Math.min(x, edge), y - 0.12 * MM, Math.abs(x - edge), 0.24 * MM);
     ctx.beginPath();
-    ctx.arc(x, y, 2.4 * MM, 0, 2 * Math.PI);
+    ctx.arc(x, y, 2.1 * MM, 0, 2 * Math.PI);
     ctx.fill();
     ctx.fillStyle = palette.paper;
-    ctx.fillText(String(n + 1), x, y + 1.05 * MM);
+    ctx.fillText(String(n + 1), x, y + 0.95 * MM);
   });
 }
 // #endregion
@@ -294,12 +294,12 @@ const FONTS = { 'Charis SIL': ['400', '400i', '700', '700i'], Chivo: ['400', '70
   'Fragment Mono': ['400'] }; // every face, loaded before the first build
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await Promise.all([prepareFonts(markdown, config(), kitFonts(FONTS)),
+await Promise.all([prepareFonts(markdown, config, kitFonts(FONTS)),
   loadSvg('route.svg', routeMap()), loadImage('crossing-1590.jpg', asset('crossing-1590.jpg'))]);
 const $ = (id) => document.getElementById(id); // the proof desk of index.html
 const source = $('source');
 for (const el of document.querySelectorAll('#proof [data-en]')) el.textContent = el.dataset[LANG];
-const build = (m) => buildDocumentWithFonts({ markdown: m, resources }, config(), kitFonts(FONTS));
+const build = (m) => buildDocumentWithFonts({ markdown: m, resources }, config, kitFonts(FONTS));
 const proofAgain = async (md) => proofDesk(source.value = md, await build(md));
 const first = await proofAgain(firstPass(markdown)); // first: the galley as it came in
 const doc = await build(markdown); // last: the corrected galley, the pages below

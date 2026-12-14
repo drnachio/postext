@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bundle-round-trip",
-  "sourceHash": "1967bbae5fa7704d0b3b5d28e51994a9b1fba8878b22ef651b0d8058c0f52403",
+  "sourceHash": "29d67fe430bac5ca86fc2bca9054dfc2a9b9cde45266560e2674237359df0c38",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.2",
+    "postextPdf": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.252Z",
+  "capturedAt": "2026-12-14T05:34:41.514Z",
   "variants": {
     "en": {
-      "hash8": "f8641761",
+      "hash8": "d8805472",
       "vdtHash": "6e78c2c46606713c4db8410c0504779118fe69b7",
       "timings": {
-        "importMs": 1724,
-        "fontsMs": 305,
-        "buildMs": 64,
-        "totalMs": 2958,
+        "importMs": 639,
+        "fontsMs": 111,
+        "buildMs": 56,
+        "totalMs": 1397,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Instrument Sans"
         ],
         "pages": 2,
-        "ownLines": 178
+        "ownLines": 179
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 2121,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 75168,
+          "bytes": 75174,
           "alt": "Opening page 1: The Tide Mill."
         },
         {
@@ -94,7 +94,7 @@
       },
       "sandbox": {
         "file": "bundle-round-trip.postext",
-        "bytes": 149753,
+        "bytes": 150294,
         "folio": "c651b1f6",
         "chapters": [
           {
@@ -167,6 +167,7 @@
           "headingStyles",
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
           "headingStyles[].id",
           "headings",
@@ -179,6 +180,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.inlineResourceGap",
           "layout.layoutType",
@@ -230,6 +236,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -237,10 +244,9 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 244,
-        "designElements": 8,
+        "configLeaves": 332,
+        "designElements": 14,
         "directives": [
-          ":::pagebreak",
           "::resource",
           ":::space",
           ":::paragraphs"
@@ -302,12 +308,12 @@
           "multi-chapter-books",
           "opener-band",
           "opener-design",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resource-types",
+          "screen-overrides",
           "vertical-space"
         ],
         "suggestedLevel": 3
@@ -325,16 +331,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -348,13 +344,13 @@
       }
     },
     "es": {
-      "hash8": "91b31bc4",
+      "hash8": "473a3407",
       "vdtHash": "19bbc5d2bdd2bcd2c785084240676672b663e2d9",
       "timings": {
-        "importMs": 986,
-        "fontsMs": 1045,
-        "buildMs": 66,
-        "totalMs": 2918,
+        "importMs": 639,
+        "fontsMs": 115,
+        "buildMs": 54,
+        "totalMs": 1400,
         "builds": 1
       },
       "specimen": {
@@ -376,7 +372,7 @@
           "Instrument Sans"
         ],
         "pages": 2,
-        "ownLines": 178
+        "ownLines": 179
       },
       "pages": [
         {
@@ -387,7 +383,7 @@
           "h": 2121,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 85440,
+          "bytes": 85434,
           "alt": "Página de apertura 1: El molino de mareas."
         },
         {
@@ -431,7 +427,7 @@
       },
       "sandbox": {
         "file": "bundle-round-trip.postext",
-        "bytes": 151468,
+        "bytes": 152004,
         "folio": "c651b1f6",
         "chapters": [
           {
@@ -504,6 +500,7 @@
           "headingStyles",
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
           "headingStyles[].id",
           "headings",
@@ -516,6 +513,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.inlineResourceGap",
           "layout.layoutType",
@@ -567,6 +569,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -574,10 +577,9 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 244,
-        "designElements": 8,
+        "configLeaves": 332,
+        "designElements": 14,
         "directives": [
-          ":::pagebreak",
           "::resource",
           ":::space",
           ":::paragraphs"
@@ -639,12 +641,12 @@
           "multi-chapter-books",
           "opener-band",
           "opener-design",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resource-types",
+          "screen-overrides",
           "vertical-space"
         ],
         "suggestedLevel": 3
@@ -661,16 +663,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

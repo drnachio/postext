@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 059 · Research poster on one big page ══════════════════
 // https://postext.dev/en/cookbook/research-poster
 // Code: MIT · Text and data: original, synthetic (CC BY 4.0) · Figures: generated in code
-// Fonts: Rethink Sans, Bitter, Saira Condensed (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Rethink Sans, Bitter, Saira Condensed (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 import {
   buildDocumentWithFonts, renderPage, renderPageToCanvas, registerResourceImage,
   defaultResourceTypes, inlineSvgFonts,
@@ -128,30 +128,6 @@ const strip = { id: 'strip', background: col('tint'), // one device: a tint
   body: { fontSize: pt(18), lineHeight: pt(24) } };
 // #endregion
 
-const config = () => ({
-  colorPalette, page,
-  locale: t({ en: 'en-us', es: 'es' }), // the poster's language, and its bundle's
-  layout: { layoutType: 'double', gutterWidth: mm(GAP) },
-  // The summary's type; the boxes take the family, the rag and the paragraph spacing from it.
-  bodyText: { fontFamily: 'Rethink Sans', fontSize: pt(28), lineHeight: pt(LEAD),
-    color: col('ink'), textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: true,
-    // Bold, the :ref labels and the italics of the references in ink: left to their defaults
-    // they follow main-color, the canopy green.
-    boldColor: col('ink'), italicColor: col('ink') },
-  // The band draws the title, but the H1's own text is still measured: in Bitter, a face
-  // already loaded, instead of the default Open Sans 700.
-  headings: { fontFamily: 'Bitter', levels: [
-    // parity 'any': a second poster in the file would start the next page, either side.
-    { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' },
-      marginBottom: pt(0), advancedDesign: band }] },
-  calloutStyles: [panel, results, strip],
-  paragraphStyles, chipStyles, resourceTypes,
-  captionStyle: { fontSize: pt(19), labelColor: col('canopy'), gap: mm(3),
-    note: { fontSize: pt(17), color: col('muted') } },
-  header: { elements: [] }, footer: { elements: [] }, // a poster has no running heads
-});
-
-// ─── 2 · Content ────────────────────────────────────────────────────────────
 // #region figures: three drawings set inside their panels, numbered 1, 2, 3
 // "Figure 1", not "Figure 1.1": the poster has no chapters.
 const figureType = { ...defaultResourceTypes(LANG)[0], numberingTemplate: '{n}' };
@@ -162,6 +138,76 @@ const figure = (id, [width, height], caption, altText) => ({ id, typeId: figureT
   caption, altText, note: t({ en: 'Synthetic data, generated for this poster.',
     es: 'Datos sintéticos, generados para este póster.' }), createdAt: 0, updatedAt: 0 });
 // #endregion
+
+// Screen edition (htmlViewer.overrides): scales the 600 mm poster to a 165 mm screen sheet.
+const sPanel = { ...panel, stripe: { ...panel.stripe, width: pt(2) },
+  padding: { top: mm(2), right: pt(0), bottom: pt(0), left: pt(0) }, marginTop: mm(5),
+  titleStyle: { ...panel.titleStyle, fontSize: pt(11.5), letterSpacing: pt(1.1), gap: mm(1.5) },
+  body: { fontSize: pt(7.2), lineHeight: pt(10) } };
+const sBand = { enabled: true, minHeight: mm(36), slot: { elements: [
+  { kind: 'box', id: 'field', style: { backgroundColor: col('canopy') },
+    placement: { ...at('page', 'top-left'), size: { width: 'fill', height: mm(46) } } },
+  type('meeting', '{attr.meeting}', 'Saira Condensed', 7.2, { fontWeight: 600,
+    textTransform: 'uppercase', letterSpacing: pt(1), color: col('tint') },
+  { ...at('page', 'top-left', 14, 5.5), size: { width: mm(112) } }),
+  type('title', '{titleText}', 'Bitter', 28, { fontWeight: 800, lineHeight: 1 },
+    { ...at('#meeting', 'below', 0, 2), size: { width: mm(104) } }),
+  type('authors', '{attr.authors}', 'Rethink Sans', 8.5, { fontWeight: 700 },
+    { ...at('#title', 'below', 0, 2.5), size: { width: 'fill' } }),
+  type('affiliations', '{attr.affiliations}', 'Rethink Sans', 5.6, { color: col('tint') },
+    { ...at('#authors', 'below', 0, 0.8), size: { width: 'fill' } }),
+  type('number', '{attr.poster}', 'Saira Condensed', 8.5, { fontWeight: 700, color: col('canopy'),
+    box: { backgroundColor: col('paper'),
+      padding: { top: mm(0.5), right: mm(1.4), bottom: mm(0.4), left: mm(1.4) } } },
+  at('page', 'top-right', -14, 4.5)),
+  { kind: 'image', id: 'mark', resourceId: 'mark',
+    placement: { ...at('page', 'top-right', -14, 12.5), size: { width: mm(25) } } },
+] } };
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14) } },
+  layout: { layoutType: 'single', gutterWidth: mm(4.5) },
+  bodyText: { fontSize: pt(9.5), lineHeight: pt(13.5) },
+  headings: { levels: [{ level: 1, fontSize: pt(28), lineHeight: pt(30), span: 'page',
+    breakBefore: { enabled: true, parity: 'any' }, marginBottom: pt(0), advancedDesign: sBand }] },
+  calloutStyles: [sPanel, { ...sPanel, id: 'results', stripe: { ...sPanel.stripe,
+    color: col('heat') }, titleStyle: { ...sPanel.titleStyle, color: col('heat') } },
+  { ...strip, padding: { top: mm(2), right: mm(3), bottom: mm(2), left: mm(3) },
+    columnGap: mm(4.5), body: { fontSize: pt(6.5), lineHeight: pt(9) } }],
+  paragraphStyles: [
+    { id: 'stat', fontFamily: 'Bitter', fontSize: pt(36), lineHeight: pt(32),
+      boldColor: col('heat'), containerSpacing: 'add' },
+    { id: 'refs', fontSize: pt(6.2), lineHeight: pt(8.5), hangingIndent: mm(3.2),
+      spaceBetween: pt(2.5), containerSpacing: 'add' },
+    { id: 'key', fontSize: pt(6.2), lineHeight: pt(9) },
+  ],
+  captionStyle: { fontSize: pt(6.2), labelColor: col('canopy'), gap: mm(1.2),
+    note: { fontSize: pt(5.5), color: col('muted') } },
+};
+
+const config = {
+  colorPalette, page, htmlViewer: { overrides: screen },
+  locale: t({ en: 'en-us', es: 'es' }), // the poster's language, and its bundle's
+  layout: { layoutType: 'double', gutterWidth: mm(GAP) },
+  // The summary's type; the boxes take the family, the rag and the paragraph spacing from it.
+  bodyText: { fontFamily: 'Rethink Sans', fontSize: pt(28), lineHeight: pt(LEAD),
+    color: col('ink'), textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: true,
+    // Bold, the :ref labels and the italics of the references in ink: left to their defaults
+    // they follow main-color, the canopy green.
+    boldColor: col('ink'), italicColor: col('ink') },
+  // The band draws the title, while the level's own Bitter 700 scale styles reflowable EPUB.
+  headings: { fontFamily: 'Bitter', levels: [
+    // parity 'any': a second poster in the file would start the next page, either side.
+    { level: 1, fontSize: pt(52), lineHeight: pt(58), fontWeight: 700, color: col('canopy'),
+      span: 'page', breakBefore: { enabled: true, parity: 'any' },
+      marginBottom: pt(0), advancedDesign: band }] },
+  calloutStyles: [panel, results, strip],
+  paragraphStyles, chipStyles, resourceTypes,
+  captionStyle: { fontSize: pt(19), labelColor: col('canopy'), gap: mm(3),
+    note: { fontSize: pt(17), color: col('muted') } },
+  header: { elements: [] }, footer: { elements: [] }, // a poster has no running heads
+};
+
+// ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
 // #region art: the synthetic survey, the plan, the heat map, the bars and the mark
@@ -262,7 +308,7 @@ function planSvg() { // Figure 1: a schematic plan, west on the left
   });
   CANOPY.forEach((c, i) => { // the loggers, on the north kerb, one per block
     out += `<circle cx="${cx(i)}" cy="${NS[1]}" r="1.4" fill="${palette.heat}" `
-      + `stroke="${palette.ink}" stroke-width="0.35"/>` + label(cx(i), 55, i + 1, LABEL);
+      + `stroke="${palette.ink}" stroke-width="0.35"/>` + label(cx(i), 54.2, i + 1, LABEL);
   });
   const names = t({ en: ['ASHBY PARK', 'THE PARADE', 'BUS STATION'],
     es: ['PARQUE DE LA ALAMEDA', 'TRAMO COMERCIAL', 'ESTACIÓN DE AUTOBUSES'] });
@@ -274,8 +320,8 @@ function planSvg() { // Figure 1: a schematic plan, west on the left
   out += `<path d="M5 27V18" stroke="${palette.ink}" stroke-width="0.7"/>`
     + `<path d="M5 13l2.6 5.4h-5.2z" fill="${palette.ink}"/>` + label(5, 34, 'N', LABEL);
   const bar = 2 * CELL; // 100 m: two blocks
-  out += `<path d="M${X0} 60.6h${f(bar)}" stroke="${palette.ink}" stroke-width="0.9"/>`
-    + label(X0 + bar + 2, 61.8, '100 m', LABEL - 0.6, palette.ink, 'start');
+  out += `<path d="M${X0} 59.4h${f(bar)}" stroke="${palette.ink}" stroke-width="0.9"/>`
+    + label(X0 + bar + 2, 60.6, '100 m', LABEL - 0.6, palette.ink, 'start');
   return svg(W, H, out, LABELS);
 }
 
@@ -305,8 +351,8 @@ function heatSvg() { // Figure 2: canopy bars over an hour × block heat map
   const track = ' letter-spacing="0.4"';
   const [west, east, hour] = t({ en: ['WEST', 'EAST', 'HOUR'], es: ['OESTE', 'ESTE', 'HORA'] });
   const mid = f(TOP + (HOURS.length * ROW) / 2); // the hour axis's title runs up the gutter
-  out += label(X0, H - 0.5, west, LABEL - 1, palette.muted, 'start', track)
-    + label(W, H - 0.5, east, LABEL - 1, palette.muted, 'end', track)
+  out += label(X0, H - 1.5, west, LABEL - 1, palette.muted, 'start', track)
+    + label(W, H - 1.5, east, LABEL - 1, palette.muted, 'end', track)
     + label(0, 0, hour, LABEL - 1, palette.muted, 'middle',
       `${track} transform="translate(3.4 ${mid}) rotate(-90)"`);
   return svg(W, H, out, LABELS);
@@ -314,7 +360,7 @@ function heatSvg() { // Figure 2: canopy bars over an hour × block heat map
 
 function barsSvg() { // Figure 3: how much cooler the paving was, by canopy class
   const [W, H] = FIG.bars;
-  const [LEFT, ROW, SCALE] = [40, 13, 7.6]; // SCALE: mm per °C
+  const [LEFT, ROW, SCALE] = [40, 11.2, 7.6]; // SCALE: mm per °C
   const names = t({ en: ['under 10 %', '10–30 %', '30–50 %', '50–70 %', '70 % or more'],
     es: ['menos del 10 %', '10–30 %', '30–50 %', '50–70 %', '70 % o más'] });
   const base = surfaceOf(CLASSES[0]); // the paving under 10 % canopy: the zero of the scale
@@ -323,25 +369,25 @@ function barsSvg() { // Figure 3: how much cooler the paving was, by canopy clas
   let out = '';
   for (const step of [5, 10, 15]) {
     out += `<path d="M${LEFT + step * SCALE} 1V${foot}" stroke="${palette.rule}" `
-      + 'stroke-width="0.35"/>' + label(LEFT + step * SCALE, foot + 6.5, step, LABEL);
+      + 'stroke-width="0.35"/>' + label(LEFT + step * SCALE, foot + 6.2, step, LABEL);
   }
   CLASSES.forEach((cls, i) => {
     const cooler = base - surfaceOf(cls);
     const y = 1 + i * ROW;
     const fill = mix(palette.tint, palette.canopy, 0.3 + 0.7 * (i / 4));
-    out += label(LEFT - 3, y + 8.3, names[i], LABEL, palette.ink, 'end');
-    if (i === 0) out += label(LEFT + 2, y + 8.3, `${num(base)} °C`, LABEL, palette.muted, 'start');
+    out += label(LEFT - 3, y + 7.2, names[i], LABEL, palette.ink, 'end');
+    if (i === 0) out += label(LEFT + 2, y + 7.2, `${num(base)} °C`, LABEL, palette.muted, 'start');
     else {
       out += `<rect x="${LEFT}" y="${y + 1.2}" width="${f(cooler * SCALE)}" height="${ROW - 2.4}" `
-        + `fill="${fill}"/>` + label(LEFT + cooler * SCALE + 2, y + 8.3, num(cooler), LABEL,
+        + `fill="${fill}"/>` + label(LEFT + cooler * SCALE + 2, y + 7.2, num(cooler), LABEL,
         palette.ink, 'start');
     }
   });
   const axis = t({ en: '°C cooler than the blocks under 10 %',
     es: '°C por debajo de las manzanas de menos del 10 %' });
   out += `<path d="M${LEFT} 0V${foot + 1}" stroke="${palette.ink}" stroke-width="0.6"/>`
-    + label(LEFT, foot + 6.5, '0', LABEL)
-    + label(LEFT + 7.5 * SCALE, foot + 14, axis, LABEL, palette.muted, 'middle');
+    + label(LEFT, foot + 6.2, '0', LABEL)
+    + label(LEFT + 7.5 * SCALE, foot + 13.5, axis, LABEL - 0.4, palette.muted, 'middle');
   return svg(W, H, out, LABELS);
 }
 
@@ -401,7 +447,7 @@ const FONTS = { // text, display and label faces, loaded before the build
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await Promise.all([loadSvg('plan.svg', planSvg()), loadSvg('heat.svg', heatSvg()),
   loadSvg('bars.svg', barsSvg()), loadSvg('mark.svg', markSvg())]);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Research poster', es: 'Póster científico' }) });
 // The e-poster: renderPage paints the page at its own size, 1,701 × 2,268 px at 72 dpi.
 const png = Object.assign(document.createElement('a'), { download: `${RECIPE}.png`,

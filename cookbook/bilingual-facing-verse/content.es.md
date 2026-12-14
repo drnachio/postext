@@ -246,9 +246,7 @@ September
 :::
 
 :::paragraphs{style="colophon"}
-Poemas y nota escritos para el Recetario de Postext (CC BY 4.0); la autora es ficticia.
-
-Compuesto en Castoro, Castoro Titling y Tenor Sans (SIL OFL).
-
+Poemas y nota escritos para el Recetario de Postext (CC BY 4.0); la autora es ficticia.\
+Compuesto en Castoro, Castoro Titling y Tenor Sans (SIL OFL).\
 Acuarelas hechas con modelos de difusión.
 :::

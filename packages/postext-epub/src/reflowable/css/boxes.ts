@@ -35,6 +35,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
   } = deps;
   // --- callouts ------------------------------------------------------------
   out.push(rule('aside.pt-callout', ['margin: 1em 0', 'padding: 0.75em 1em', 'page-break-inside: avoid']));
+  out.push(rule('aside.pt-callout > aside.pt-callout:first-child', ['margin-block-start: 0']));
   out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', 'margin-block-end: 0.4em']));
   // A composed page's frames (#862): blocks of its section, in Markdown
   // order; a frame set in a callout style is drawn as its box.
@@ -86,8 +87,10 @@ export function createBoxRules(deps: BoxRulesDeps) {
           return b.enabled && px(b.width) > 0 ? `border-${k}: ${round(px(b.width) * (96 / dpi))}px solid ${b.color.hex}` : `border-${k}: none`;
         })
       : [];
+    const bodyGap = spacingEm(body.paragraphSpacing, body.lineHeight, bodyPx);
     out.push(rule(sel, [
       s.backgroundEnabled && color(s.background, 'background-color'),
+      s.backgroundEnabled && px(pad.bottom) === 0 && 'display: flow-root',
       !s.border.sides && s.border.enabled && px(s.border.width) > 0 && `border: ${round(px(s.border.width) * (96 / dpi))}px solid ${s.border.color.hex}`,
       ...sideBorders,
       stripe && `${side}: ${stripe}`,
@@ -111,10 +114,13 @@ export function createBoxRules(deps: BoxRulesDeps) {
     const first = hang > 0
       ? (typeof s.body.hangingIndent === 'object' && s.body.ownFirstLineIndent ? px(s.body.firstLineIndent, bPx) : 0) - hang
       : px(s.body.firstLineIndent, bPx);
+    const calloutGap = spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx);
     out.push(rule(under('p'), [
       hang > 0 && `padding-inline-start: ${round(hang / bPx)}em`,
       `text-indent: ${round(first / bPx)}em`,
-      spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx) > 0 && `margin-block-end: ${spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx)}em`,
+      calloutGap > 0
+        ? `margin-block-end: ${calloutGap}em`
+        : bodyGap > 0 && 'margin-block-end: 0',
       lh(s.body.lineHeight, bPx),
     ]));
     const boldCol = s.body.boldColor ?? (s.body.color.hex !== body.color.hex ? s.body.color : undefined);
@@ -246,9 +252,16 @@ export function createBoxRules(deps: BoxRulesDeps) {
   }
 
   // --- paragraph styles ----------------------------------------------------
+  const bodyHyphens = body.hyphenation.enabled && (body.textAlign === 'justify' || body.hyphenation.ragged);
+  const bodyParaGap = spacingEm(body.paragraphSpacing, body.lineHeight, bodyPx);
+  const calloutParaPairs = new Set(options.calloutParaStyles ?? []);
   for (const s of config.paragraphStyles) {
     const sPx = px(s.fontSize);
     const cls = idOf('ps-', s.id);
+    const styleHyphens = s.hyphenation && body.hyphenation.enabled && (s.textAlign === 'justify' || body.hyphenation.ragged);
+    const mt = px(s.marginTop, sPx);
+    const mb = px(s.marginBottom, sPx);
+    const sb = px(s.spaceBetween, sPx);
     out.push(rule(`p.${cls}, div.pt-verse.${cls}, div.pt-stanza.${cls}`, [
       fam(s.fontFamily),
       `font-size: ${round(sPx / bodyPx)}em`,
@@ -258,7 +271,10 @@ export function createBoxRules(deps: BoxRulesDeps) {
       s.fontWeight !== body.fontWeight && `font-weight: ${s.fontWeight}`,
       s.italic && 'font-style: italic',
       s.smallCaps && 'font-variant: small-caps',
-      !s.hyphenation && 'hyphens: manual',
+      (!s.hyphenation || (bodyHyphens && !styleHyphens)) && 'hyphens: manual',
+      styleHyphens && !bodyHyphens && 'hyphens: auto',
+      styleHyphens && !bodyHyphens && '-epub-hyphens: auto',
+      styleHyphens && !bodyHyphens && '-webkit-hyphens: auto',
       s.textTransform === 'uppercase' && 'text-transform: uppercase',
       // The style's own tracking (#907), in its own ems.
       s.letterSpacing && s.letterSpacing.value !== 0 && `letter-spacing: ${round(px(s.letterSpacing, sPx) / sPx)}em`,
@@ -269,9 +285,19 @@ export function createBoxRules(deps: BoxRulesDeps) {
       // 地からN字上げ (#424).
       s.endIndent && px(s.endIndent, sPx) > 0 && `margin-inline-end: ${round(px(s.endIndent, sPx) / sPx)}em`,
       `text-indent: ${round(px(s.firstLineIndent, sPx) / sPx)}em`,
-      px(s.marginTop, sPx) > 0 && `margin-block-start: ${round(px(s.marginTop, sPx) / sPx)}em`,
-      px(s.marginBottom, sPx) > 0 && `margin-block-end: ${round(px(s.marginBottom, sPx) / sPx)}em`,
+      mt > 0 && `margin-block-start: ${round(mt / sPx)}em`,
+      mb > 0 ? `margin-block-end: ${round(mb / sPx)}em` : bodyParaGap > 0 && 'margin-block-end: 0',
     ]));
+    // Consecutive paragraphs of the same style take `spaceBetween` rather than
+    // repeating the group's `marginTop` (#2093).
+    if (sb !== mt && (mt > 0 || sb > 0)) {
+      out.push(rule(`p.${cls} + p.${cls}`, [`margin-block-start: ${round(sb / sPx)}em`]));
+    }
+    // Non-tail paragraphs of a `:::paragraphs` group take `spaceBetween` rather
+    // than repeating the group's `marginBottom` (#2100).
+    if (sb !== mb && (mb > 0 || sb > 0)) {
+      out.push(rule(`p.${cls}.pt-ps-mid`, [`margin-block-end: ${round(sb / sPx)}em`]));
+    }
     // A hanging indent: the paragraph's turnovers padded in, its first line
     // taken back to its own indent (the style's, when it sets one, #620).
     // A poem's lines hang on their own (`.pt-verse-line`).
@@ -279,6 +305,43 @@ export function createBoxRules(deps: BoxRulesDeps) {
     if (hang > 0) {
       const first = s.ownFirstLineIndent ? px(s.firstLineIndent, sPx) : 0;
       out.push(rule(`p.${cls}`, [`padding-inline-start: ${round(hang / sPx)}em`, `text-indent: ${round((first - hang) / sPx)}em`]));
+    }
+    // Bold and italic colours/weights declared on a paragraph style (#2101).
+    const pBoldCol = s.boldColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
+    const pBoldDecls = [
+      pBoldCol && pBoldCol.hex !== body.boldColor?.hex && color(pBoldCol),
+      s.boldFontWeight !== body.boldFontWeight && `font-weight: ${s.boldFontWeight}`,
+    ];
+    if (pBoldDecls.some(Boolean)) {
+      out.push(rule(`p.${cls} strong, p.${cls} b, aside.pt-callout p.${cls} strong, aside.pt-callout p.${cls} b`, pBoldDecls));
+    }
+    const pItalicCol = s.italicColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
+    if (pItalicCol && pItalicCol.hex !== body.italicColor?.hex) {
+      out.push(rule(`p.${cls} em, p.${cls} i, aside.pt-callout p.${cls} em, aside.pt-callout p.${cls} i`, [color(pItalicCol)]));
+    }
+    // Paragraph styles placed inside callouts (#2101): beat `aside.pt-callout-<c> p`
+    // specificity (0,1,2) so the paragraph style's own font size (avoiding double
+    // `em` scaling), line-height, indents and bottom margin apply.
+    for (const c of config.calloutStyles) {
+      if (!calloutParaPairs.has(`${c.id}\u0000${s.id}`)) continue;
+      const cCls = idOf('pt-callout-', c.id);
+      const cPx = px(c.body.fontSize);
+      const cHang = c.body.hangingIndent === true
+        ? px(c.body.firstLineIndent, cPx)
+        : typeof c.body.hangingIndent === 'object' ? px(c.body.hangingIndent, cPx) : 0;
+      const pFirst = hang > 0
+        ? (s.ownFirstLineIndent ? px(s.firstLineIndent, sPx) : 0) - hang
+        : px(s.firstLineIndent, sPx);
+      out.push(rule(`aside.${cCls} p.${cls}`, [
+        cPx !== bodyPx && `font-size: ${round(sPx / cPx)}em`,
+        lh(s.lineHeight, sPx),
+        hang > 0 ? `padding-inline-start: ${round(hang / sPx)}em` : cHang > 0 && 'padding-inline-start: 0',
+        `text-indent: ${round(pFirst / sPx)}em`,
+        `margin-block-end: ${mb > 0 ? `${round(mb / sPx)}em` : '0'}`,
+      ]));
+      if (sb !== mb && (mb > 0 || sb > 0)) {
+        out.push(rule(`aside.${cCls} p.${cls}.pt-ps-mid`, [`margin-block-end: ${round(sb / sPx)}em`]));
+      }
     }
   }
   return {

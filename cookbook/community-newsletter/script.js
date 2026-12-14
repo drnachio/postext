@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 042 · Community newsletter: lead story and briefs ═════
 // https://postext.dev/en/cookbook/community-newsletter
 // Code: MIT · Text: original (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Work Sans, Titan One, Courier Prime (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, inlineSvgFonts,
-} from 'https://esm.sh/postext';
+// Fonts: Work Sans, Titan One, Courier Prime (SIL OFL 1.1) · Needs postext ≥ 1.136.2
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, inlineSvgFonts }
+  from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'community-newsletter';
@@ -125,13 +124,32 @@ const folio = { elements: [ // page 2's head: title and date over a hairline, th
 ] };
 
 const label = (size, look = {}) => ({ fontFamily: LABEL, fontSize: pt(size), ...look });
-const config = () => ({
-  colorPalette, resourceTypes, chipStyles, layout,
+const headingStyles = [
+  // marginBottom 0: the level's 0.5 em is added under minHeight and would drop the text a line
+  { id: 'masthead', marginBottom: pt(0), advancedDesign: masthead },
+  { id: 'rail', fontSize: pt(17), lineHeight: pt(2 * LEAD), color: col('tomato') },
+  { id: 'jump', fontSize: pt(19), lineHeight: pt(1.5 * LEAD), marginTop: pt(LEAD / 2) },
+  { id: 'kicker', color: col('leaf') }, // the level-4 caps in the leaf green: a box head
+];
+// Screen edition (htmlViewer.overrides): responsive masthead, no print running head.
+const sAt = (e, x, y, w, h) => ({ ...at('page', e, x, y),
+  size: { ...(w ? { width: w } : {}), ...(h ? { height: h } : {}) } });
+const sMap = { band: { placement: sAt('top-left', 0, 0, 'fill', mm(50)) },
+  drill: { fit: 'cover', placement: sAt('top-left', 0, 42, 'fill', mm(8)) },
+  society: { ...caps(7.5, 'leaf'), placement: sAt('top-left', 14, 9, 'fill') },
+  title: { fontSize: pt(44), placement: sAt('top-left', 13.6, 14, mm(137)) },
+  tab: { ...caps(8, 'paper'), placement: at('page', 'top-right', -14, 33) } };
+const screen = { header: { elements: [] }, headingStyles: headingStyles.map((s) => (
+  s.id === 'masthead' ? { ...s, advancedDesign: { enabled: true, minHeight: pt(8 * LEAD),
+    slot: { elements: masthead.slot.elements.map((e) => ({ ...e, ...sMap[e.id] })) } } } : s)) };
+
+const config = {
+  colorPalette, resourceTypes, chipStyles, layout, headingStyles,
   locale: t({ en: 'en-us', es: 'es' }), // the language of each edition, and of its bundle
   page: { width: mm(210), height: mm(297), dpi: 150, backgroundColor: col('paper'),
     margins: { top: mm(20), bottom: mm(18), left: mm(SIDE), right: mm(SIDE) } },
   bodyText: { fontFamily: TEXT, fontSize: pt(9.4), lineHeight: pt(LEAD), color: col('ink'),
-    referenceColor: col('leaf'), // a :ref label, if one is added, prints in the leaf green
+    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('leaf'),
     // Ragged, and so without hyphens: bodyText.hyphenation.ragged is off by default.
     textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: true },
   headings: { fontFamily: DISPLAY, fontWeight: 400, color: col('leaf'), levels: [
@@ -144,13 +162,6 @@ const config = () => ({
     { level: 4, ...caps(8.5, 'tomato'), lineHeight: pt(LEAD), marginTop: pt(LEAD),
       marginBottom: pt(0) }, // a notice's name
   ] },
-  headingStyles: [
-    // marginBottom 0: the level's 0.5 em is added under minHeight and would drop the text a line
-    { id: 'masthead', marginBottom: pt(0), advancedDesign: masthead },
-    { id: 'rail', fontSize: pt(17), lineHeight: pt(2 * LEAD), color: col('tomato') },
-    { id: 'jump', fontSize: pt(19), lineHeight: pt(1.5 * LEAD), marginTop: pt(LEAD / 2) },
-    { id: 'kicker', color: col('leaf') }, // the level-4 caps in the leaf green: a box head
-  ],
   paragraphStyles: [
     { id: 'standfirst', fontSize: pt(12), lineHeight: pt(16) },
     { id: 'byline', ...label(8, { color: col('muted'), marginBottom: pt(LEAD / 2) }) },
@@ -161,9 +172,8 @@ const config = () => ({
   ],
   captionStyle: { fontFamily: TEXT, fontSize: pt(8), color: col('ink'), gap: mm(1.6),
     note: { fontFamily: LABEL, fontSize: pt(6.8), color: col('muted') } },
-  header: folio,
-  footer: { elements: [] }, // the folio is at the head of page 2; page 1 has the masthead
-});
+  header: folio, footer: { elements: [] }, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -424,7 +434,7 @@ const FONTS = {
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await Promise.all([loadSvg('plan.svg', planSvg(FACE)), loadSvg('heat.svg', heatSvg(FACE)),
   loadSvg('bed.svg', bedSvg()), loadSvg('drill.svg', drillSvg())]);
-const doc = await buildDocumentWithFonts({ markdown, resources: resources() }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources: resources() }, config,
   kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Community newsletter', es: 'Boletín vecinal' }) });
 

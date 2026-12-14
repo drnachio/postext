@@ -246,9 +246,7 @@ September
 :::
 
 :::paragraphs{style="colophon"}
-Poems and note written for the Postext Cookbook (CC BY 4.0); the poet is fictional.
-
-Set in Castoro, Castoro Titling and Tenor Sans (SIL OFL).
-
+Poems and note written for the Postext Cookbook (CC BY 4.0); the poet is fictional.\
+Set in Castoro, Castoro Titling and Tenor Sans (SIL OFL).\
 Watercolours made with diffusion models.
 :::

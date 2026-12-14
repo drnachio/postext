@@ -224,9 +224,9 @@ describe('buildReflowablePublication', () => {
     expect(pub.spine.map((s) => s.idref)).toEqual(['chapter-001', 'chapter-002']);
     expectSound(pub, files);
     const ch1 = files.get('text/chapter-001.xhtml')!;
-    // Headings never skip a level.
+    // Headings never skip a level, while preserving original visual level via .pt-hl-N.
     expect(ch1).toMatch(/<h1 id="a-intro">/);
-    expect(ch1).toMatch(/<h2 id="h-\d+">.*Skipped level<\/h2>/);
+    expect(ch1).toMatch(/<h2 id="h-\d+" class="pt-hl-3">.*Skipped level<\/h2>/);
     // One paragraph for the long one, its later pages starting inside it.
     const long = /<p>See [\s\S]*?<\/p>/.exec(ch1)![0];
     expect(long).toContain('epub:type="pagebreak"');
@@ -990,5 +990,372 @@ describe('a cropped picture (Resource.crop)', () => {
     const plain = (await render([layOut(md, baseConfig, withCell(false))])).all;
     expect(plain).toMatch(/<td[^>]*><img [^>]*f1\.png[^>]*\/>/);
     expect(plain).not.toContain('pt-crop');
+  });
+});
+
+describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
+  it('keeps chip colour on bold/italic chips and preserves visual level on clamped headings', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, color: { hex: '#1d211c', model: 'hex' }, boldColor: { hex: '#2f6b3a', model: 'hex' } },
+      chipStyles: [{ id: 'tag', background: { hex: '#c43f2a', model: 'hex' }, color: { hex: '#fbfaf5', model: 'hex' }, bold: true }],
+      headings: {
+        levels: [
+          { level: 1, fontSize: { value: 24, unit: 'pt' } },
+          { level: 2, fontSize: { value: 18, unit: 'pt' } },
+          { level: 3, fontSize: { value: 11, unit: 'pt' }, fontWeight: 700, color: { hex: '#1d211c', model: 'hex' } },
+          { level: 4, fontSize: { value: 8.5, unit: 'pt' }, fontWeight: 700, textTransform: 'uppercase', color: { hex: '#c43f2a', model: 'hex' } },
+        ],
+      },
+      headingStyles: [{ id: 'kicker', color: { hex: '#2f6b3a', model: 'hex' } }],
+    };
+    const md = '# Issue\n\n:chip[NEWS]{style="tag"}\n\n## Notices\n\n#### Rents\n\nDue in April.\n\n#### Gate bed {style="kicker"}\n\nPlanted in March.';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('.pt-chip strong, .pt-chip b, .pt-chip em, .pt-chip i {\n  color: inherit;\n}');
+    expect(css).toMatch(/\.pt-hl-4 \{[^}]*color: #c43f2a;[^}]*text-transform: uppercase;/);
+    expect(css.indexOf('.pt-hl-4 {')).toBeLessThan(css.indexOf('.hs-kicker {'));
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toMatch(/<h3 id="h-\d+" class="pt-hl-4">Rents<\/h3>/);
+    expect(ch1).toMatch(/<h4 id="h-\d+" class="hs-kicker">Gate bed<\/h4>/);
+  });
+
+  it('colours .pt-code-title from label/codeStyle and keeps chip colour inside callouts (#2089)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      codeStyle: {
+        background: { hex: '#0e1116', model: 'hex' },
+        color: { hex: '#d3d9df', model: 'hex' },
+        label: { color: { hex: '#3ddc84', model: 'hex' }, background: { hex: '#0e1116', model: 'hex' } },
+      },
+      chipStyles: [{ id: 'key', background: { hex: '#d3d9df', model: 'hex' }, color: { hex: '#1b1f24', model: 'hex' }, bold: true }],
+      calloutStyles: [{
+        id: 'sheet',
+        background: { hex: '#0e1116', model: 'hex' },
+        body: { color: { hex: '#d3d9df', model: 'hex' }, boldColor: { hex: '#f2b134', model: 'hex' } },
+      }],
+    };
+    const md = '# Keys\n\n```bash backup.sh\necho ok\n```\n\n:::callout{type="sheet"}\n**Line**\n\n:chip[Ctrl]{style="key"} stop\n:::';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-code-title \{[^}]*color: #3ddc84;/);
+    expect(css).toContain('aside.pt-callout .pt-chip strong, aside.pt-callout .pt-chip b, aside.pt-callout .pt-chip em, aside.pt-callout .pt-chip i {\n  color: inherit;\n}');
+  });
+
+  it('resets horizontal table borders, sizes colgroup tables, keeps chips nowrap, and hangs tabbed list labels (#2090)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, tabStops: [{ position: 'end', align: 'end' }] },
+      chipStyles: [{ id: 'marks', background: { hex: '#f3cdd4', model: 'hex' }, color: { hex: '#9b1c31', model: 'hex' }, bold: true }],
+      tableStyles: [{ id: 'lines', rules: 'horizontal', borderColor: { hex: '#b9aeb0', model: 'hex' }, borderWidth: { value: 0.5, unit: 'pt' } }],
+    };
+    const res: Resource[] = [{
+      id: 'ans', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+      placement: { position: 'here' },
+      table: { styleId: 'lines', model: { columnWidths: [1, 5], rows: [[{ content: '**1 a)**' }, { content: '' }]] } },
+    }];
+    const md = '# Exam\n\n1. Explain your answer. :tab :chip[4 marks]{style="marks"}\n\n::resource{id="ans"}';
+    const { pub, files } = await render([layOut(md, cfg, res)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-chip \{[^}]*white-space: nowrap;/);
+    expect(css).toMatch(/\.pt-tab-fill \+ \.pt-tab-part \{[^}]*flex-shrink: 0;/);
+    expect(css).toMatch(/li\.pt-li-tab > \.pt-lbl:first-child \{[^}]*position: absolute;/);
+    expect(css).toMatch(/table\.pt-table-cols \{[^}]*width: 100%;/);
+    expect(css).toMatch(/table\.pt-table-lines th, table\.pt-table-lines td \{[^}]*border: none;[^}]*border-block:/);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<li class="pt-li-tab"><span class="pt-lbl">1.</span> <span class="pt-tab-row">');
+    expect(ch1).toContain('<table id="res-ans" class="pt-table-lines pt-table-cols">');
+  });
+
+  it('skips body hyphenation on ragged alignment and applies paragraphStyle spaceBetween to consecutive paragraphs (#2093)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(10), lineHeight: pt(14), textAlign: 'center' },
+      paragraphStyles: [
+        { id: 'dish', textAlign: 'left', marginTop: pt(14), spaceBetween: pt(7) },
+        { id: 'notes', fontSize: pt(9), marginTop: pt(14) },
+      ],
+    };
+    const md = '# Menu\n\n:::paragraphs{style="dish"}\nFirst dish\n\nSecond dish\n:::\n\n:::paragraphs{style="notes"}\nLine one\n\nLine two\n:::';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).not.toMatch(/body \{[^}]*hyphens: auto;/);
+    expect(css).toContain('p.ps-dish + p.ps-dish {\n  margin-block-start: 0.7em;\n}');
+    expect(css).toContain('p.ps-notes + p.ps-notes {\n  margin-block-start: 0em;\n}');
+  });
+
+  it('preserves table cell paragraph breaks as <br/> and keeps spaces after raw swatches across soft wraps (#2094)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      colorPalette: [{ id: 'amber', name: 'amber', value: { hex: '#f4b43a', model: 'hex' } }],
+      chipStyles: [{ id: 'blanc', backgroundEnabled: false, borderWidth: { value: 0, unit: 'pt' }, color: { hex: '#ffffff', model: 'hex' } }],
+    };
+    const res: Resource[] = [{
+      id: 'sched', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+      placement: { position: 'here' },
+      table: {
+        model: {
+          headerRowCount: 1,
+          rows: [
+            [{ content: 'ROOM', isHeader: true }],
+            [{ content: ':chip[**Opening**]{style="blanc"}\n:chip[Speaker Name]{style="blanc"}' }],
+            [{ content: '**Talk title**\nSecond line' }],
+          ],
+        },
+      },
+    }];
+    const md = '# Programme\n\n::resource{id="sched"}';
+    const { pub, files } = await render([layOut(md, cfg, res)]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<span class="pt-chip pt-chip-blanc"><strong>Opening</strong></span><br/><span class="pt-chip pt-chip-blanc">Speaker Name</span>');
+    expect(ch1).toContain('<strong>Talk title</strong><br/>Second line');
+
+    // Soft wrap right after a raw swatch still separates the swatch from the next line's first word.
+    const sink: TextSink = { inl: [] };
+    const swLine = line([seg('Color '), { kind: 'swatch', text: '', width: 8, swatch: { color: '#f4b43a' } }]);
+    const wordLine = line([seg('Amber')]);
+    appendLine(sink, swLine, ctx('en'));
+    appendLine(sink, wordLine, ctx('en'));
+    expect(sink.inl.map((i) => (i.t === 'text' ? i.text : i.t === 'raw' ? '[raw]' : ''))).toEqual(['Color ', '[raw]', ' ', 'Amber']);
+  });
+
+  it('restores default heading margins when print advancedDesign zeroes both margins (#2098)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      headings: {
+        levels: [
+          {
+            level: 1,
+            marginTop: pt(0),
+            marginBottom: pt(0),
+            advancedDesign: { enabled: true, minHeight: pt(96), slot: { elements: [] } },
+          },
+          { level: 2, marginTop: pt(0), marginBottom: pt(0) },
+        ],
+      },
+    };
+    const md = '# Chapter One\n\n## Subhead\n\nOpening paragraph.';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/h1 \{[^}]*margin: 1\.5em 0 0\.5em;/);
+    expect(css).toMatch(/h2 \{[^}]*margin: 0em 0 0em;/);
+  });
+
+  it('preserves advancedDesign heading {attr.*} metadata, callout paragraphSpacing: false, and unorderedLists margins (#2099)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const at = (to: 'container' | `#${string}`, edge: 'top-left' | 'top-right' | 'below') => ({ anchor: { to, edge } });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, paragraphSpacing: true },
+      unorderedLists: { marginTop: pt(0), marginBottom: pt(0), itemSpacing: pt(0) },
+      calloutStyles: [
+        { id: 'sidebar', padding: { top: mm(4), right: mm(4), bottom: pt(0), left: mm(4) }, body: { paragraphSpacing: false } },
+      ],
+      headings: {
+        levels: [
+          {
+            level: 1,
+            breakBefore: { enabled: false },
+            advancedDesign: {
+              enabled: true,
+              slot: {
+                elements: [
+                  { kind: 'text', id: 'name', content: '{titleText}', fontSize: pt(24), placement: at('container', 'top-left') },
+                  { kind: 'text', id: 'role', content: '{attr.role}', fontSize: pt(9), placement: at('#name', 'below') },
+                ],
+              },
+            },
+          },
+          {
+            level: 3,
+            advancedDesign: {
+              enabled: true,
+              slot: {
+                elements: [
+                  { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(10), placement: at('container', 'top-left') },
+                  { kind: 'text', id: 'dates', content: '{attr.dates}', fontSize: pt(10), placement: at('container', 'top-right') },
+                  { kind: 'text', id: 'org', content: '{attr.org}', fontSize: pt(10), italic: true, placement: at('#title', 'below') },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    };
+    const md = [
+      ':::callout{type="sidebar"}',
+      'Madrid',
+      '',
+      'irene@example.com',
+      ':::',
+      '',
+      '# Irene Salcedo {role="Book designer"}',
+      '',
+      '### Art director {org="Casa Albero" dates="2021 – present"}',
+      '',
+      '- Designed interiors and covers.',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<h1 id="h-1">Irene Salcedo</h1>');
+    expect(ch1).toContain('<p class="pt-heading-meta">Book designer</p>');
+    expect(ch1).toContain('<h2 id="h-2" class="pt-hl-3">Art director</h2>');
+    expect(ch1).toContain('<p class="pt-heading-meta">2021 – present · <em>Casa Albero</em></p>');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/aside\.pt-callout-sidebar p \{[^}]*margin-block-end: 0;/);
+    expect(css).toMatch(/ul \{[^}]*margin: 0em 0 0em;/);
+    expect(css).toContain('aside.pt-callout > aside.pt-callout:first-child');
+  });
+
+  it('normalizes heading attr newlines, sizes narrowed figures, and scopes paragraphStyle marginBottom to group tails (#2100)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const at = (to: 'container' | `#${string}`, edge: 'top-left' | 'below') => ({ anchor: { to, edge } });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80" viewBox="0 0 200 80"><path d="M0 40H200" stroke="#000"/></svg>';
+    const resources: Resource[] = [{
+      id: 'sig', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
+      svg: { fileId: 'sig.svg', width: 200, height: 80 }, altText: 'Signature',
+      placement: { position: 'here', width: 0.3 },
+    }];
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(10), lineHeight: pt(15), paragraphSpacing: true },
+      paragraphStyles: [
+        { id: 'stack', marginBottom: pt(15) },
+        { id: 'colophon', fontSize: pt(7) },
+      ],
+      headings: {
+        levels: [{
+          level: 1,
+          advancedDesign: {
+            enabled: true,
+            slot: {
+              elements: [
+                { kind: 'text', id: 'to', content: '{attr.to}', fontSize: pt(10), placement: at('container', 'top-left') },
+                { kind: 'text', id: 'sub', content: '{titleText}', fontSize: pt(12), placement: at('#to', 'below') },
+              ],
+            },
+          },
+        }],
+      },
+    };
+    const md = [
+      '# Quotation {to="Acme GmbH\\nBerlin"}',
+      '',
+      'Sincerely,',
+      '',
+      '::resource{id="sig"}',
+      '',
+      ':::paragraphs{style="stack"}',
+      'Martin Tessin',
+      '',
+      'Director',
+      ':::',
+      '',
+      ':::paragraphs{style="stack"}',
+      '**Enclosures**',
+      '',
+      'Schedule',
+      ':::',
+      '',
+      ':::paragraphs{style="colophon"}',
+      'Typeset in Postext.',
+      ':::',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, resources)], {
+      resourceBytes: (fileId) => (fileId === 'sig.svg' ? { bytes: new TextEncoder().encode(svg), mediaType: 'image/svg+xml' } : undefined),
+    });
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta">Acme GmbH, Berlin</p>');
+    expect(ch1).not.toContain('\\n');
+    expect(ch1).toContain('<figure id="res-sig" style="text-align:start"><img src="../images/sig.svg" alt="Signature" style="width:30%"/>');
+    expect(ch1).toContain('<p class="ps-stack pt-ps-mid">Martin Tessin</p>');
+    expect(ch1).toContain('<p class="ps-stack">Director</p>');
+    expect(ch1).toContain('<p class="ps-stack pt-ps-mid"><strong>Enclosures</strong></p>');
+    expect(ch1).toContain('<p class="ps-stack">Schedule</p>');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('p.ps-stack.pt-ps-mid {\n  margin-block-end: 0em;\n}');
+    expect(css).toMatch(/p\.ps-colophon[^{]*\{[^}]*margin-block-end: 0;/);
+  });
+
+  it('emits openerBand heading attrs and callout-scoped paragraph-style rules with boldColor (#2101)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const hex = (v: string) => ({ hex: v, model: 'hex' as const });
+    const at = (to: 'page' | `#${string}`, edge: 'top-left' | 'below') => ({ anchor: { to, edge } });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, fontSize: pt(28), lineHeight: pt(38), firstLineIndent: pt(0), paragraphSpacing: true, color: hex('#102a2c'), boldColor: hex('#102a2c') },
+      headings: {
+        levels: [{
+          level: 1,
+          span: 'page',
+          fontSize: pt(56),
+          lineHeight: pt(62),
+          fontWeight: 800,
+          color: hex('#2e7d4f'),
+          breakBefore: { enabled: true, parity: 'any' },
+          marginBottom: pt(0),
+          advancedDesign: {
+            enabled: true,
+            minHeight: pt(200),
+            slot: {
+              elements: [
+                { kind: 'text', id: 'meeting', content: '{attr.meeting}', fontSize: pt(20), placement: at('page', 'top-left') },
+                { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(60), placement: at('#meeting', 'below') },
+                { kind: 'text', id: 'authors', content: '{attr.authors}', fontSize: pt(24), placement: at('#title', 'below') },
+              ],
+            },
+          },
+        }],
+      },
+      calloutStyles: [
+        { id: 'results', body: { fontSize: pt(22), lineHeight: pt(30) } },
+        { id: 'panel', body: { fontSize: pt(22), lineHeight: pt(30) } },
+      ],
+      paragraphStyles: [
+        { id: 'stat', fontSize: pt(150), lineHeight: pt(130), boldColor: hex('#d9572b'), containerSpacing: 'add' },
+        { id: 'refs', fontSize: pt(19), lineHeight: pt(26), hangingIndent: pt(25), spaceBetween: pt(8), containerSpacing: 'add' },
+      ],
+    };
+    const md = [
+      '# Street trees {meeting="Climate 2026" authors="Amara Osei"}',
+      '',
+      'Summary paragraph.',
+      '',
+      ':::callout{type="results" title="Results"}',
+      ':::paragraphs{style="stat"}',
+      '**−4.2 °C**',
+      ':::',
+      '',
+      'Air at head height.',
+      ':::',
+      '',
+      ':::callout{type="panel" title="References"}',
+      ':::paragraphs{style="refs"}',
+      '[1] First paper.',
+      '',
+      '[2] Second paper.',
+      ':::',
+      ':::',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<p class="pt-heading-meta">Climate 2026 · Amara Osei</p>');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('p.ps-stat strong, p.ps-stat b, aside.pt-callout p.ps-stat strong, aside.pt-callout p.ps-stat b {\n  color: #d9572b;\n}');
+    expect(css).toMatch(/aside\.pt-callout-results p\.ps-stat \{\n {2}font-size: 6\.818em;\n {2}line-height: 0\.867;\n {2}text-indent: 0em;\n {2}margin-block-end: 0;\n\}/);
+    expect(css).toMatch(/aside\.pt-callout-panel p\.ps-refs \{\n {2}font-size: 0\.864em;\n {2}line-height: 1\.368;\n {2}padding-inline-start: 1\.316em;\n {2}text-indent: -1\.316em;\n {2}margin-block-end: 0;\n\}/);
+    expect(css).toContain('aside.pt-callout-panel p.ps-refs.pt-ps-mid {\n  margin-block-end: 0.421em;\n}');
   });
 });

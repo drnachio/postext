@@ -3,20 +3,20 @@
   "slug": "process-manual-mermaid-diagrams",
   "sourceHash": "7727122bfa71f0734fa4b55a73de1b2a570ee7b0a68390e1da476f6c5e210358",
   "engine": {
-    "postext": "1.120.1",
+    "postext": "1.136.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T22:58:23.601Z",
+  "capturedAt": "2026-12-14T04:28:17.433Z",
   "variants": {
     "en": {
-      "hash8": "31c26e95",
-      "vdtHash": "a87acf4ee68755c160c7a3db45d143738bd0d2ee",
+      "hash8": "859eecad",
+      "vdtHash": "71bd25f14ef48f536687f6643dd3d333bc66abe2",
       "timings": {
-        "importMs": 1346,
-        "fontsMs": 0,
-        "buildMs": 74,
-        "totalMs": 2515,
+        "importMs": 20696,
+        "fontsMs": 1,
+        "buildMs": 75,
+        "totalMs": 23523,
         "builds": 1
       },
       "specimen": {
@@ -59,7 +59,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 25344,
+          "bytes": 24168,
           "alt": "Page 2. Figure 1.1. Lending a book at the desk."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 71056,
+          "bytes": 71042,
           "alt": "Page 3: Renewing online. Figure 1.2. What happens when a reader renews from home."
         },
         {
@@ -81,7 +81,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 34926,
+          "bytes": 34268,
           "alt": "Page 4. Figure 1.3. The states of a copy and what moves it between them."
         },
         {
@@ -103,7 +103,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 62798,
+          "bytes": 62472,
           "alt": "Page 6: When the desk is busy. Figure 2.2. Loans by month, last year (bars) and the year before (line)."
         }
       ],
@@ -139,12 +139,12 @@
       },
       "sandbox": {
         "file": "process-manual-mermaid-diagrams.postext",
-        "bytes": 19137,
+        "bytes": 19141,
         "folio": "2b673f01",
         "chapters": [
           {
             "pages": 6,
-            "hash": "3c0bc71412b0ec3e",
+            "hash": "41770c89438cc0dd",
             "lines": "300e9f9d5c7ed029"
           }
         ],
@@ -414,6 +414,11 @@
             "detail": "the hero is 2.8 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "vdt",
+            "severity": "warn",
+            "detail": "the layout changed with the same sources (engine or font regression?)"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -427,13 +432,13 @@
       }
     },
     "es": {
-      "hash8": "657f0cd3",
-      "vdtHash": "0ef5fbbe42760c8b61dd62a30733207b9aec37fe",
+      "hash8": "36d1ad35",
+      "vdtHash": "34bcfafe23daa91225150a441e1b7bd9fff171c6",
       "timings": {
-        "importMs": 1361,
-        "fontsMs": 1,
-        "buildMs": 76,
-        "totalMs": 2538,
+        "importMs": 20695,
+        "fontsMs": 0,
+        "buildMs": 79,
+        "totalMs": 23507,
         "builds": 1
       },
       "specimen": {
@@ -476,7 +481,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 26808,
+          "bytes": 25574,
           "alt": "Página 2. Figura 1.1. Préstamo de un libro en el mostrador."
         },
         {
@@ -487,7 +492,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 71288,
+          "bytes": 71290,
           "alt": "Página 3: Renovar desde casa. Figura 1.2. Lo que ocurre cuando un lector renueva desde casa."
         },
         {
@@ -498,7 +503,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 57042,
+          "bytes": 56000,
           "alt": "Página 4: La vida de un ejemplar. Figura 1.3. Los estados de un ejemplar y lo que lo hace pasar de uno a otro."
         },
         {
@@ -520,7 +525,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 64824,
+          "bytes": 65378,
           "alt": "Página 6: Cuándo hay más trabajo. Figura 2.2. Préstamos por mes, el año pasado (barras) y el anterior (línea)."
         }
       ],
@@ -556,12 +561,12 @@
       },
       "sandbox": {
         "file": "process-manual-mermaid-diagrams.postext",
-        "bytes": 21688,
+        "bytes": 21636,
         "folio": "2b673f01",
         "chapters": [
           {
             "pages": 6,
-            "hash": "a01f2ab44ccc3dc8",
+            "hash": "ce891593e9161823",
             "lines": "244dbcca701e4258"
           }
         ],
@@ -830,6 +835,11 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 4.3 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "vdt",
+            "severity": "warn",
+            "detail": "the layout changed with the same sources (engine or font regression?)"
           },
           {
             "check": "sandbox",

@@ -33,7 +33,7 @@ const CODE_BOX_STYLE = '__postext-code';
  *  text (`postext` `FLOW_COLUMNS_STYLE_ID`, #634). */
 const FLOW_COLUMNS_STYLES: ReadonlySet<string> = new Set(['__postext-flow-columns', '__postext-flow-columns-page']);
 import type { BookModel, Loc } from './walk.js';
-import { cellImageXhtml, croppedImg, croppedVideo, figureScoreXhtml, scoreSystemSvg } from './figures.js';
+import { cellImageXhtml, croppedImg, croppedVideo, figurePictureXhtml, figureScoreXhtml, scoreSystemSvg } from './figures.js';
 import { conumSpans } from './conums.js';
 
 /** What a content document needs from the rest of the book. */
@@ -550,7 +550,8 @@ class Writer {
         : item.marker ? `<span class="pt-lbl${item.conum ? ' pt-conum' : ''}">${xmlText(item.marker)}</span> ` : '';
       const body = this.within(item.dir, () => this.inline(item.done ? item.inl.map((i) => (i.t === 'text' ? { ...i, fmt: { ...i.fmt, done: true } } : i)) : item.inl));
       const nested = item.children.length > 0 ? `\n${this.nodes(item.children)}\n` : '';
-      return `<li${this.dirAttr(item.dir)}>${marker}${body}${nested}</li>`;
+      const hasTab = Boolean(marker) && item.inl.some((i) => i.t === 'tab');
+      return `<li${this.classAttr([hasTab && 'pt-li-tab'])}${this.dirAttr(item.dir)}>${marker}${body}${nested}</li>`;
     });
     return `<${tag}${this.classAttr([node.task && 'pt-tasks'])}>\n${items.join('\n')}\n</${tag}>`;
   }
@@ -634,18 +635,15 @@ class Writer {
     // does not carry them) and read once, where it stands.
     const labels = node.labels ? `\n<ul class="pt-figure-labels pt-hidden">${node.labels.map((l) => `<li>${xmlText(l)}</li>`).join('')}</ul>` : '';
     const picture = (src: string): string => {
-      const img = croppedImg(`src="${xmlAttr(src)}" alt="${xmlAttr(node.alt)}"`, node.crop);
-      const body = node.labelsSvg ? `<span class="pt-labelled">${img}${node.labelsSvg}</span>` : img;
+      const body = figurePictureXhtml(src, node);
       const to = node.href ? (node.href.startsWith('#') && node.href.length > 1 ? this.target({ kind: 'anchor', id: decodeURIComponent(node.href.slice(1)) }) ?? this.target({ kind: 'resource', id: decodeURIComponent(node.href.slice(1)) }) : node.href) : undefined;
       return to ? `<a class="pt-image-link" href="${xmlAttr(to)}">${body}</a>` : body;
     };
     const body = (node.score
       ? figureScoreXhtml(node.alt, node.score, (href) => (href.startsWith('#') && href.length > 1 ? this.target({ kind: 'anchor', id: decodeURIComponent(href.slice(1)) }) ?? this.target({ kind: 'resource', id: decodeURIComponent(href.slice(1)) }) ?? href : href))
-      : node.video
-      ? this.videoBody(node.video, href ? relativeHref(this.file.href, href) : undefined, node.alt, node.crop)
-      : href
-        ? picture(relativeHref(this.file.href, href))
-        : `<div class="pt-missing" role="img" aria-label="${xmlAttr(node.alt || '?')}">${xmlText(node.alt)}</div>`) + labels;
+      : node.video ? this.videoBody(node.video, href ? relativeHref(this.file.href, href) : undefined, node.alt, node.crop)
+      : href ? picture(relativeHref(this.file.href, href))
+      : `<div class="pt-missing" role="img" aria-label="${xmlAttr(node.alt || '?')}">${xmlText(node.alt)}</div>`) + labels;
     const pre = this.inline(node.pre);
     const note = node.note.length > 0 ? this.inline(node.note) : '';
     // A figcaption is the figure's first or last child: page starts go
@@ -654,7 +652,8 @@ class Writer {
     // without the style sheet, or reading the text aloud, does not run the
     // caption's last word into the note's first.
     const wrap = this.wrapAttrs(node.wrap);
-    const open = `<figure id="${node.id}"${this.classAttr([wrap.cls, node.typeClass])}${wrap.style}>`;
+    const figStyle = wrap.style || (!node.wrap && node.align && node.align !== 'center' ? ` style="text-align:${node.align}"` : '');
+    const open = `<figure id="${node.id}"${this.classAttr([wrap.cls, node.typeClass])}${figStyle}>`;
     if (node.caption.length === 0) {
       return `${open}${pre}${body}${note ? `\n<p class="pt-note">${note}</p>` : ''}</figure>`;
     }
@@ -718,7 +717,7 @@ class Writer {
     const tbody = body.length > 0 ? `<tbody>\n${body.map((r) => row(r, false)).join('\n')}\n</tbody>\n` : '';
     const note = node.note.length > 0 ? `\n<p class="pt-note">${this.inline(node.note)}</p>` : '';
     const pre = this.inline(node.pre);
-    return `<div${this.classAttr(['pt-table', node.typeClass])}>${pre}<table id="${node.id}"${this.classAttr([node.styleClass])}>\n${caption}${cols}${thead}${tbody}</table>${note}</div>`;
+    return `<div${this.classAttr(['pt-table', node.typeClass])}>${pre}<table id="${node.id}"${this.classAttr([node.styleClass, widths && 'pt-table-cols'])}>\n${caption}${cols}${thead}${tbody}</table>${note}</div>`;
   }
 
   private toc(node: TocNode): string {

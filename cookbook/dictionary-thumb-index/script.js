@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 046 · Dictionary with a moving thumb index ═══════════════
 // https://postext.dev/en/cookbook/dictionary-thumb-index
 // Code: MIT · Text: W. H. Smyth, 1867 (PD); Spanish translation CC BY 4.0 · Pictures: code
-// Fonts: Alegreya, Alegreya SC, Alegreya Sans SC (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Alegreya, Alegreya SC, Alegreya Sans SC (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -54,7 +54,7 @@ const cell = (id, label, i, parity, width, fill, ink, size) => {
   ];
 };
 const sides = (make) => ['odd', 'even'].flatMap(make);
-// Every page prints the whole index, pale, in the book's header (hook-up in config()).
+// Every page prints the whole index, pale, in the book's header (hook-up in config).
 const ladder = sides((p) => TABS.flatMap((label, i) =>
   cell(`index-${i}-${p}`, label, i, p, 5.8, 'tint', 'slate', 7.5)));
 // The section's own tab goes in its footer, which paints after the header: it lies over
@@ -145,7 +145,7 @@ const titleBand = { enabled: true, slot: { elements: [
 const titleStyle = { id: 'title', span: 'page', advancedDesign: titleBand };
 // #endregion
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // the hyphenation patterns of each edition
   colorPalette, footer,
   header: { elements: [...runningHeads, ...ladder] }, // the same on every page
@@ -158,7 +158,7 @@ const config = () => ({
   bodyText, paragraphStyles,
   // The designs paint every heading; the hidden ones are still measured, and in the face
   // FONTS loads, or the kit would fetch Open Sans 700 for text nobody sees.
-  headings: { fontFamily: DISPLAY, fontWeight: 900, levels: [
+  headings: { fontFamily: DISPLAY, fontWeight: 900, color: col('navy'), levels: [
     // Letters run on in the column: the H1 page break is switched off here, and the letter
     // styles inherit that (gotcha: style-inherits-break).
     { level: 1, breakBefore: { enabled: false }, marginTop: pt(LEAD), marginBottom: pt(0),
@@ -168,7 +168,12 @@ const config = () => ({
     titleStyle,
     ...letterStyles(),
   ],
-});
+  htmlViewer: { overrides: {
+    layout: { layoutType: 'single' },
+    header: { elements: [] }, footer: { elements: [] },
+    headingStyles: [titleStyle, ...TABS.flatMap((label) => [...label].map((id) => ({ id })))],
+  } },
+};
 
 // #region art: a fouled anchor, the Admiralty's badge, for the title band
 // Drawn in the page's navy and brass; the rope's lay is a dashed navy stroke over it.
@@ -214,7 +219,7 @@ const FONTS = {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('anchor.svg', anchorSvg());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'The Sailor’s Word-Book', es: 'Vocabulario del marinero' }) });
 
 // @kit

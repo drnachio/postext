@@ -379,6 +379,7 @@ export function renderPageDetailed(
     `width:${page.width}px;` +
     `height:${page.height}px;` +
     `flex-shrink:0;` +
+    `overflow:hidden;` +
     bgDecl +
     clipDecl +
     `">${innerHtml}</div>`;

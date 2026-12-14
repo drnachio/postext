@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "walking-guide-thumb-tabs",
-  "sourceHash": "3c10c139c7a50a9be503fb19b37ce056cac5d28b4225dfef64dcf78527938373",
+  "sourceHash": "42eb330f673119f299d85cd7471f46ef1a9b4685d083a6112666bb99f51fd840",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.829Z",
+  "capturedAt": "2026-12-14T07:01:32.783Z",
   "variants": {
     "en": {
-      "hash8": "47e268fd",
-      "vdtHash": "b3ac9f927f44f541de284cc6241e0d04b6b5f339",
+      "hash8": "67b4c048",
+      "vdtHash": "b25a67422fd549da5bbaa93519c3ea30cb550811",
       "timings": {
-        "importMs": 1049,
-        "fontsMs": 22,
-        "buildMs": 58,
-        "totalMs": 3055,
+        "importMs": 561,
+        "fontsMs": 19,
+        "buildMs": 54,
+        "totalMs": 1353,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "DM Serif Display"
         ],
         "pages": 7,
-        "ownLines": 245
+        "ownLines": 247
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1667,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 95770,
+          "bytes": 95832,
           "alt": "Page 2: Before you set out. Map 1. The three walks. The numbered pins are the stops in the text."
         },
         {
@@ -151,12 +151,12 @@
       },
       "sandbox": {
         "file": "walking-guide-thumb-tabs.postext",
-        "bytes": 55879,
+        "bytes": 56940,
         "folio": "98b88fc8",
         "chapters": [
           {
             "pages": 7,
-            "hash": "a6e70fb85b61ffd6",
+            "hash": "bb48c50391215bd3",
             "lines": "a565593afd3feba6"
           }
         ]
@@ -300,6 +300,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -342,14 +349,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 652,
-        "designElements": 33,
+        "configLeaves": 858,
+        "designElements": 45,
         "directives": [
           ":::pagebreak",
           "::resource",
@@ -415,6 +423,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks",
           "unnumbered-headings"
@@ -434,14 +443,9 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "C20",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "capture.expect.imageMb states 0.95 MB, and the edition weighs 0.89 MB, inside the default budget of 0.9 MB: leave it out"
           },
           {
             "check": "sandbox",
@@ -457,13 +461,13 @@
       }
     },
     "es": {
-      "hash8": "6a5a9c4a",
-      "vdtHash": "9ca73e5396d3940e07190934bbdb632ab01906fc",
+      "hash8": "97805235",
+      "vdtHash": "1c2d0a5624cea744610c4fccb2c0e69c9c1b1d38",
       "timings": {
-        "importMs": 1024,
-        "fontsMs": 22,
-        "buildMs": 57,
-        "totalMs": 3040,
+        "importMs": 561,
+        "fontsMs": 19,
+        "buildMs": 52,
+        "totalMs": 1355,
         "builds": 1
       },
       "specimen": {
@@ -485,7 +489,7 @@
           "DM Serif Display"
         ],
         "pages": 7,
-        "ownLines": 245
+        "ownLines": 247
       },
       "pages": [
         {
@@ -507,7 +511,7 @@
           "h": 1667,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 98090,
+          "bytes": 98442,
           "alt": "Página 2: Antes de salir. Plano 1. Los tres paseos. Los pines numerados son las paradas del texto."
         },
         {
@@ -598,12 +602,12 @@
       },
       "sandbox": {
         "file": "walking-guide-thumb-tabs.postext",
-        "bytes": 56004,
+        "bytes": 57063,
         "folio": "98b88fc8",
         "chapters": [
           {
             "pages": 7,
-            "hash": "809632eec5edff22",
+            "hash": "e8cb4077329e69cb",
             "lines": "b67f761dac58c8b5"
           }
         ]
@@ -747,6 +751,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -789,14 +800,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 652,
-        "designElements": 33,
+        "configLeaves": 858,
+        "designElements": 45,
         "directives": [
           ":::pagebreak",
           "::resource",
@@ -862,6 +874,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks",
           "unnumbered-headings"
@@ -880,21 +893,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.90 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

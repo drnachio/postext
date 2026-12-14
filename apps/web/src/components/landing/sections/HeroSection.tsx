@@ -3,6 +3,7 @@ import { abbreviate } from "@/components/brand/abbreviate";
 import { version } from "postext/package.json";
 import { Link } from "@/i18n/navigation";
 import { Kicker } from "@/components/brand/Kicker";
+import { NewTabNote } from "@/components/ui/NewTabNote";
 import { guideSandboxHref } from "../guideHref";
 import { HERO_SPREAD_BLEED } from "../HeroArt";
 import { HeroArtClient } from "../HeroArtClient";
@@ -32,9 +33,16 @@ export async function HeroSection() {
         <div className="lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <Kicker className="text-brand">{t("kicker")}</Kicker>
-            <span className="inline-flex items-center rounded-full border border-rule-strong bg-surface px-2.5 py-0.5 font-mono text-[0.7rem] font-semibold text-foreground/90">
+            <a
+              href="https://www.npmjs.com/package/postext"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative inline-flex items-center rounded-full border border-rule-strong bg-surface px-2.5 py-0.5 font-mono text-[0.7rem] font-semibold text-foreground/90 transition-colors before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:border-brand hover:text-brand"
+            >
               v{version}
-            </span>
+              <span className="sr-only"> npm</span>
+              <NewTabNote />
+            </a>
           </div>
           <h1
             id="hero-heading"

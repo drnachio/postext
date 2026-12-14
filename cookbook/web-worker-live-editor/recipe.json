@@ -35,7 +35,8 @@
       "resources",
       "paragraph-styles",
       "page-background",
-      "vertical-space"
+      "vertical-space",
+      "screen-overrides"
     ]
   },
   "answers": [
@@ -57,7 +58,7 @@
   ],
   "workarounds": [],
   "engine": {
-    "postext": "1.25.0",
+    "postext": "1.136.2",
     "worker": true
   },
   "kit": [
@@ -156,5 +157,5 @@
     "content": "MIT"
   },
   "created": "2026-09-26",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

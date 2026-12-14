@@ -1,11 +1,10 @@
 // ═══ Postext Cookbook · Nº 058 · Business letter to DIN 5008 ═════════════════════
 // https://postext.dev/en/cookbook/din-business-letter
 // Code: MIT · Text: original, in German (CC BY 4.0) · Logo, signature: drawn in code (CC BY 4.0)
-// Fonts: Nunito Sans, Familjen Grotesk, Reddit Mono (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Nunito Sans, Familjen Grotesk, Reddit Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 // A German quotation on A4 whose H1 design pins the letterhead and the address to DIN 5008.
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -18,10 +17,8 @@ const palette = {
   muted: '#5b6670', pen: '#26408f', // labels, return line, company data; the signature's ink
   marks: '#98a3ad', rule: '#c9d1d8', // fold marks, window corners; the hairline in the footer
 };
-// col(id): a colour linked to its palette entry, with the entry's hex beside the id.
-const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-// main-color is the engine's default accent: the dashes of the list take it.
-const colorPalette = Object.entries({ ...palette, 'main-color': palette.brand })
+const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id }); // palette-linked colour
+const colorPalette = Object.entries({ ...palette, 'main-color': palette.brand }) // default accent
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 
 // DIN 5008, form B: every position in mm from the sheet's top-left corner.
@@ -32,10 +29,8 @@ const DIN = {
   info: { x: 125, y: 50, w: 75 }, // the information block
   folds: [105, 210], punch: 148.5, // fold marks for a DL envelope, and the punch mark
 };
-const TEXT = 210 - DIN.left - DIN.right; // 165 mm of text width
-const WINDOW = DIN.field.w - 2 * (DIN.left - DIN.field.x); // 75 mm: text inset 5 mm each side
-const PT = 25.4 / 72; // mm per point
-const [LEAD, ROW] = [15, 12]; // pt: the body's leading, a row of the information block
+const TEXT = 210 - DIN.left - DIN.right, WINDOW = DIN.field.w - 2 * (DIN.left - DIN.field.x);
+const [PT, LEAD, ROW] = [25.4 / 72, 15, 12]; // mm/pt, body leading (pt), info row (pt)
 
 // Design text is centred by default, and a header or footer line ends in '…': left, wrapped.
 const text = (id, content, face, placement, more) => ({ kind: 'text', id, content,
@@ -48,8 +43,7 @@ const FACE = { // lineHeight: a dimension is the line's depth, a number multipli
   label: face('Reddit Mono', 7, 400, 'muted', { lineHeight: pt(ROW) }),
   value: face('Nunito Sans', 9, 400, 'ink', { lineHeight: pt(ROW) }),
   from: face('Reddit Mono', 6.5, 400, 'muted', { lineHeight: 1.2 }),
-  address: face('Nunito Sans', 10, 400, 'ink', // six lines fill the address zone
-    { lineHeight: mm((DIN.field.h - DIN.notes) / 6) }),
+  address: face('Nunito Sans', 10, 400, 'ink', { lineHeight: mm((DIN.field.h - DIN.notes) / 6) }),
   subject: face('Familjen Grotesk', 11, 700, 'ink', { lineHeight: pt(LEAD) }),
   small: face('Reddit Mono', 7, 400, 'muted', { lineHeight: 1.45 }),
 };
@@ -83,13 +77,13 @@ const INFO = [['Ihr Zeichen', 'ihr-zeichen'], ['Ihre Nachricht vom', 'ihre-nachr
   ['Unser Zeichen', 'unser-zeichen'], ['Name', 'name'], ['Telefon', 'telefon'],
   ['E-Mail', 'email'], ['Datum', 'datum']]; // [label, heading attribute]
 const VALUE = 29; // mm from the labels to the values
-const infoBlock = () => INFO.flatMap(([label, key], i) => [
-  text(`label-${i}`, label, FACE.label, i === 0 ? at(DIN.info.x, DIN.info.y) : {
+const infoBlock = ({ x, y, w } = DIN.info, val = VALUE) => INFO.flatMap(([label, key], i) => [
+  text(`label-${i}`, label, FACE.label, i === 0 ? at(x, y) : {
     anchor: { to: `#label-${i - 1}`, edge: 'below' }, // each label under the last
     offset: { y: mm(key === 'datum' ? ROW * PT : 0) } }), // a blank row before the date
   text(`value-${i}`, `{attr.${key}}`, FACE.value, { // a 12 pt row as well, on the label's baseline
-    anchor: { to: `#label-${i}`, edge: 'align-top' }, offset: { x: mm(VALUE) },
-    size: { width: mm(DIN.info.w - VALUE) } }),
+    anchor: { to: `#label-${i}`, edge: 'align-top' }, offset: { x: mm(val) },
+    size: { width: mm(w - val) } }),
 ]);
 // #endregion
 
@@ -97,24 +91,24 @@ const infoBlock = () => INFO.flatMap(([label, key], i) => [
 const [BAND, TICK] = [32, 3]; // mm: the band's depth, each arm of the window's corner angles
 const LOGO = { y: 7, h: 18 }; // mm: the mark, centred in the band
 const CRAFTS = 3 * 7.5 * 1.45 * PT; // mm: three 7.5 pt lines at 1.45
-const letterhead = () => [
+const letterhead = (left = DIN.left, right = DIN.right, corners = true) => [
   { kind: 'box', id: 'band', style: { backgroundColor: col('brand') },
     placement: at(0, 0, { width: 'fill', height: mm(BAND) }) },
   { kind: 'image', id: 'logo', resourceId: 'logo',
-    placement: at(DIN.left, LOGO.y, { height: mm(LOGO.h) }) },
+    placement: at(left, LOGO.y, { height: mm(LOGO.h) }) },
   text('name', 'Tessin', face('Familjen Grotesk', 30, 700, 'paper', { lineHeight: 1 }),
     { anchor: { to: '#logo', edge: 'right-of' }, offset: { x: mm(5), y: mm(1.2) } }),
   text('trade', 'FENSTERWERKSTATT · BERLIN', face('Reddit Mono', 7.5, 500, 'sky',
     { letterSpacing: pt(1.2) }), { anchor: { to: '#name', edge: 'below' },
     offset: { x: mm(0.4), y: mm(1.5) } }),
   text('crafts', 'Kastenfenster\nHolzfenster\nDenkmalpflege', face('Reddit Mono', 7.5,
-    400, 'sky', { lineHeight: 1.45, align: 'right' }),
-    at(210 - DIN.right - 45, LOGO.y + (LOGO.h - CRAFTS) / 2, { width: mm(45) })),
-  ...[[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([right, low], i) => { // turned inwards
-    const [x, y] = [DIN.field.x + right * DIN.field.w, DIN.field.y + low * DIN.field.h];
-    return [rule(`across-${i}`, 'marks', at(x - right * TICK, y, { width: mm(TICK) })),
+    400, 'sky', { lineHeight: 1.45, align: 'right' }), { anchor: { to: 'page', edge: 'top-right' },
+    offset: { x: mm(-right), y: mm(LOGO.y + (LOGO.h - CRAFTS) / 2) }, size: { width: mm(45) } }),
+  ...(corners ? [[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([r, low], i) => { // turned inwards
+    const [x, y] = [DIN.field.x + r * DIN.field.w, DIN.field.y + low * DIN.field.h];
+    return [rule(`across-${i}`, 'marks', at(x - r * TICK, y, { width: mm(TICK) })),
       rule(`down-${i}`, 'marks', at(x, y - low * TICK, { height: mm(TICK) }), 'vertical')];
-  }),
+  }) : []),
 ];
 // #endregion
 
@@ -157,25 +151,29 @@ const resources = [ // an image element draws the logo; nothing cites it
 ];
 // #endregion
 
-const config = () => ({
-  locale: 'de', resourceTypes, colorPalette, // German hyphenation
+const screen = { header: { elements: [] }, footer: { elements: [] }, headings: { levels: [{
+  level: 1, marginBottom: pt(LEAD), advancedDesign: { enabled: true, slot: { elements: [
+    ...letterhead(14, 14, false), text('from', FROM, FACE.from, at(14, 39, { width: mm(67) })),
+    rule('from-rule', 'muted', { anchor: { to: '#from', edge: 'below' }, offset: { y: mm(0.6) },
+      size: { width: mm(67) } }),
+    text('to', '{attr.to}', FACE.address, { anchor: { to: '#from-rule', edge: 'below' },
+      offset: { y: mm(1) }, size: { width: mm(67) } }), ...infoBlock({ x: 85, y: 39, w: 66 }, 28),
+    text('subject', '{titleText}', FACE.subject, { anchor: { to: 'content-area', edge: 'top-left' },
+      offset: { y: mm(55) }, size: { width: 'fill' } }),
+  ] } } }] } };
+const config = {
+  locale: 'de', resourceTypes, colorPalette, headings: headings(), header, footer,
+  htmlViewer: { overrides: screen }, layout: { layoutType: 'single' },
   page: { sizePreset: 'custom', width: mm(210), height: mm(297), dpi: 150, margins: {
     top: mm(DIN.top), bottom: mm(DIN.bottom), left: mm(DIN.left), right: mm(DIN.right) } },
-  layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Nunito Sans', fontSize: pt(10.5), lineHeight: pt(LEAD), // justified
-    color: col('ink'), boldColor: col('ink'), firstLineIndent: pt(0), // and hyphenated by default
-    paragraphSpacing: true }, // DIN 5008: a blank line between paragraphs, no indent
-  headings: headings(), header, footer,
-  // The stationery's printed words: the firm, its trades, register and the labels (#849).
-  checks: { contentInConfig: { allow: [FROM, ...COMPANY, 'Fensterwerkstatt Tessin',
+    color: col('ink'), boldColor: col('ink'), firstLineIndent: pt(0), paragraphSpacing: true },
+  checks: { contentInConfig: { allow: [FROM, ...COMPANY, 'Fensterwerkstatt Tessin', // #849
     'Kastenfenster Holzfenster Denkmalpflege', ...INFO.map(([label]) => label)] } },
-  unorderedLists: { bulletChar: '–' }, // in main-color
-  paragraphStyles: [
-    { id: 'stack', marginBottom: pt(LEAD) }, // name and role, the enclosures: no blank lines
+  unorderedLists: { bulletChar: '–' }, paragraphStyles: [{ id: 'stack', marginBottom: pt(LEAD) },
     { id: 'colophon', fontFamily: 'Reddit Mono', fontSize: pt(6.5), lineHeight: pt(9),
-      color: col('muted') }, // a blank line under the enclosures, from the stack's margin
-  ],
-});
+      color: col('muted') }],
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -244,7 +242,7 @@ const FONTS = { 'Nunito Sans': ['400', '700'], 'Familjen Grotesk': ['700'],
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('logo.svg', logoSvg(palette.paper));
 await loadSvg('signature.svg', signatureSvg());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Business letter to DIN 5008', es: 'Carta comercial DIN 5008' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);

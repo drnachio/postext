@@ -5,8 +5,6 @@ author: "Fundación Ría de Arenal"
 
 # El molino de mareas {style="cover" kicker="Ría de Arenal · Folleto de visita 3" lead="Durante 165 años, la marea movió sus cuatro rodeznos. Recorre la presa y asómate al cárcavo, por donde se vacía el estanque dos veces al día." facts="Abierto todo el año · Gratis los domingos" edition="ES"}
 
-:::pagebreak
-
 ::resource{id="mill"}
 
 ## Dos mareas al día

@@ -5,8 +5,6 @@ author: "Verra Haushaltsgeräte"
 
 # Verra W1 {style="cover" product="Wasserkocher" keep="Vor dem ersten Gebrauch lesen und aufbewahren." model="Modell VW-170 · 1,7 l · 220–240 V · 2200 W"}
 
-:::pagebreak
-
 # Sicherheitshinweise
 
 Lesen Sie diese Anleitung vor dem ersten Gebrauch ganz durch und bewahren Sie sie auf; wer das Gerät nach Ihnen benutzt, braucht sie auch. Der Verra W1 ist nur zum Erhitzen von Trinkwasser bestimmt. Milch, Instantgetränke und Suppen brennen am Heizboden an und schäumen über.

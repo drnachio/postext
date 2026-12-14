@@ -245,6 +245,10 @@ export interface FigureNode {
   typeClass?: string;
   /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the figure clickable (#1948). */
   href?: string;
+  /** Explicit share of the column width (`0 < width < 1`) from `placement.width` on a non-wrapped figure (#2100). */
+  width?: number;
+  /** Horizontal alignment of a narrowed non-wrapped figure (#2100). */
+  align?: 'start' | 'center' | 'end';
 }
 
 export interface TableCellNode {

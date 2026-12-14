@@ -30,14 +30,14 @@
     {"followup": "EF-60", "package": "postext", "note": "the intro style sets breakBefore: { enabled: false }: it would inherit the walk level's odd-page break and leave page 2 blank"}
   ],
   "related": ["parts-in-colour", "running-heads-by-parity", "chapter-opener-bleed-band", "recipe-card"],
-  "engine": { "postext": "1.34.0" },
+  "engine": { "postext": "1.136.2" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
     "hero": [6, 7],
     "card": "spread",
     "pages": "all",
-    "expect": { "pages": [7, 7], "nearEmptyPages": [1, 6] }
+    "expect": { "pages": [7, 7], "nearEmptyPages": [1, 6], "imageMb": 0.95 }
   },
   "folio": {
     "paper": {"type": "coatedMatte", "grammage": 90, "shade": "#fffefc"},
@@ -66,5 +66,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-26",
-  "updated": "2026-10-16"
+  "updated": "2026-12-14"
 }

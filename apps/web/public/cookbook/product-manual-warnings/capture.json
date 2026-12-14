@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "product-manual-warnings",
-  "sourceHash": "972cc30a60bcb14ceed3d11476963487f602756ba25c640ad19062912f38b452",
+  "sourceHash": "377ecf67584dbfaba635904498f1029908531395a18bef321450bd2a68df8c94",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.853Z",
+  "capturedAt": "2026-12-14T07:51:15.465Z",
   "variants": {
     "en": {
-      "hash8": "e73f7707",
+      "hash8": "138cc10b",
       "vdtHash": "d690907667c3312d7de1a7406229d23bb0332164",
       "timings": {
-        "importMs": 2285,
-        "fontsMs": 696,
-        "buildMs": 100,
-        "totalMs": 4650,
+        "importMs": 641,
+        "fontsMs": 34,
+        "buildMs": 93,
+        "totalMs": 1500,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Red Hat Text"
         ],
         "pages": 7,
-        "ownLines": 184
+        "ownLines": 180
       },
       "pages": [
         {
@@ -151,7 +151,7 @@
       },
       "sandbox": {
         "file": "product-manual-warnings.postext",
-        "bytes": 39494,
+        "bytes": 40263,
         "folio": "6d89ead9",
         "chapters": [
           {
@@ -168,7 +168,6 @@
           "inlineSvgFonts",
           "mergeCells",
           "parseTSV",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
@@ -313,6 +312,13 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.lineHeight",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -357,6 +363,8 @@
           "resourceTypes[].captionStyle",
           "resourceTypes[].captionStyle.position",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].namePlural",
@@ -400,6 +408,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -411,10 +420,9 @@
           "tableStyles",
           "unorderedLists"
         ],
-        "configLeaves": 492,
-        "designElements": 14,
+        "configLeaves": 630,
+        "designElements": 22,
         "directives": [
-          ":::pagebreak",
           ":::callout",
           "::resource",
           ":::paragraphs"
@@ -488,12 +496,12 @@
           "inline-embeds",
           "localised-labels",
           "opener-design",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "print-links",
           "resource-types",
           "resources",
+          "screen-overrides",
           "table-model",
           "table-styles",
           "unnumbered-headings"
@@ -518,16 +526,6 @@
             "detail": "the hero is 14.2 % colour, pictures or display type (aim for 25 %+)"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -541,13 +539,13 @@
       }
     },
     "es": {
-      "hash8": "8c7d3b01",
+      "hash8": "37ace1da",
       "vdtHash": "d690907667c3312d7de1a7406229d23bb0332164",
       "timings": {
-        "importMs": 2859,
-        "fontsMs": 429,
-        "buildMs": 145,
-        "totalMs": 4477,
+        "importMs": 644,
+        "fontsMs": 35,
+        "buildMs": 94,
+        "totalMs": 1502,
         "builds": 1
       },
       "specimen": {
@@ -569,7 +567,7 @@
           "Red Hat Text"
         ],
         "pages": 7,
-        "ownLines": 184
+        "ownLines": 180
       },
       "pages": [
         {
@@ -682,7 +680,7 @@
       },
       "sandbox": {
         "file": "product-manual-warnings.postext",
-        "bytes": 39492,
+        "bytes": 40268,
         "folio": "6d89ead9",
         "chapters": [
           {
@@ -699,7 +697,6 @@
           "inlineSvgFonts",
           "mergeCells",
           "parseTSV",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
@@ -844,6 +841,13 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.lineHeight",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -888,6 +892,8 @@
           "resourceTypes[].captionStyle",
           "resourceTypes[].captionStyle.position",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].namePlural",
@@ -931,6 +937,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -942,10 +949,9 @@
           "tableStyles",
           "unorderedLists"
         ],
-        "configLeaves": 492,
-        "designElements": 14,
+        "configLeaves": 630,
+        "designElements": 22,
         "directives": [
-          ":::pagebreak",
           ":::callout",
           "::resource",
           ":::paragraphs"
@@ -1019,12 +1025,12 @@
           "inline-embeds",
           "localised-labels",
           "opener-design",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "print-links",
           "resource-types",
           "resources",
+          "screen-overrides",
           "table-model",
           "table-styles",
           "unnumbered-headings"
@@ -1047,16 +1053,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 14.2 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

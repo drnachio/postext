@@ -18,6 +18,7 @@ import {
 } from '../../../pipeline/callouts/calloutLayout.js';
 import { defaultResourceTypes } from '../../../defaults/resources/resourceTypes.js';
 import { dimensionToPx } from '../../../units.js';
+import { clearTextWidthCache } from '../../../measure/canvas.js';
 import type { CalloutStyleConfig, PostextConfig, Resource } from '../../../types.js';
 import type { VDTDesignBoxBlock, VDTDesignImageBlock, VDTDesignRuleBlock, VDTDesignTextBlock } from '../../../vdt.js';
 
@@ -429,6 +430,29 @@ describe('layoutCallout', () => {
     expect(r.width).toBeCloseTo(PAD + 'Badge'.length * 7 + PAD, 5);
     expect(r.totalHeight).toBeCloseTo(PAD + TITLE_LH + PAD, 5);
     expect(r.frame.designOverlay!.bbox.width).toBeCloseTo(r.width, 5);
+  });
+
+  it("width: 'auto' keeps a tracked multi-word title on one line under per-token width drift (#2096)", () => {
+    const origMeasure = StubCtx.prototype.measureText;
+    // Simulate Skia/Canvas subpixel drift where summing per-token widths slightly
+    // exceeds measuring the whole string at once (e.g. 'PROOF · 2ND PASS').
+    StubCtx.prototype.measureText = (s: string) => ({ width: Math.ceil(s.length * 7.1) });
+    clearTextWidthCache();
+    try {
+      const h = harness(withStyle({
+        width: 'auto',
+        title: 'Proof · 2nd pass',
+        titleStyle: { textTransform: 'uppercase', letterSpacing: { value: 1.08, unit: 'pt' } },
+      }));
+      const r = h.layout('', 800);
+      const title = r.frame.designOverlay!.blocks.find((b): b is VDTDesignTextBlock => b.kind === 'text')!;
+      expect(title.lines).toHaveLength(1);
+      expect(title.lines[0]!.text).toBe('PROOF · 2ND PASS');
+      expect(r.width).toBeGreaterThanOrEqual(PAD + title.lines[0]!.width + PAD - 0.01);
+    } finally {
+      StubCtx.prototype.measureText = origMeasure;
+      clearTextWidthCache();
+    }
   });
 
   it('body / lists overrides flow through the derived config', () => {

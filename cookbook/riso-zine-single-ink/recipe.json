@@ -19,7 +19,7 @@
   "answers": ["Q71"],
   "gotchas": ["top-float-next-page"],
   "related": ["print-ready-pdf", "live-palette-retint", "magazine-cover-and-contents", "figures-float-where-cited"],
-  "engine": { "postext": "1.25.0", "postextPdf": "1.25.0" },
+  "engine": { "postext": "1.136.2", "postextPdf": "1.136.2" },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": { "locales": ["en"] },
   "capture": {
@@ -31,7 +31,7 @@
   },
   "downloads": { "pdf": true },
   "folio": {
-    "paper": {"type": "uncoated", "grammage": 120, "texture": "felt", "textureStrength": 1.2, "shade": "#faf9f5"},
+    "paper": {"type": "uncoated", "grammage": 100, "texture": "felt", "textureStrength": 1.2, "shade": "#faf9f5"},
     "binding": {"type": "saddleStitch", "cover": "pages"},
     "surface": {"type": "plain", "color": "#e8e3d8"},
     "lighting": {"environment": "night", "intensity": 1.2}
@@ -48,5 +48,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-26",
-  "updated": "2026-10-11"
+  "updated": "2026-12-14"
 }

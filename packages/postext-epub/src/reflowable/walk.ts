@@ -18,7 +18,7 @@
 //     document of its own and the chapter goes on in a new one.
 
 import type { ExerciseData, ExerciseRecord, ResolvedConfig, VDTBlock, VDTComicPage, VDTDocument, VDTFrame, VDTLine, VDTLineSegment, VDTPage } from 'postext';
-import { exerciseDataOf, canonicalLocaleTag, comicBalloonKind, labelPlainText, comicBalloonText, comicSpeakerName, composedPaintOrder, composedReadingOrder, dimensionToPx, framePageRect, isComicSpreadPartner, joinComicSpread, pickTableStyle, primaryFontFamily, featureFamilyParts, parseFontString } from 'postext';
+import { exerciseDataOf, canonicalLocaleTag, comicBalloonKind, labelPlainText, comicBalloonText, comicSpeakerName, composedPaintOrder, composedReadingOrder, dimensionToPx, framePageRect, isComicSpreadPartner, joinComicSpread, pickTableStyle } from 'postext';
 import type {
   CalloutNode,
   ComicNode,
@@ -52,7 +52,8 @@ import { calloutIcon, calloutTitle } from './calloutHead.js';
 import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
 import { echoes, letters } from './echoes.js';
-import { cellImageOf, cropOf, diagramLinksOf, plainCaption, typeCaption } from './figures.js';
+import { cellImageOf, cropOf, diagramLinksOf, figurePlacement, plainCaption, typeCaption } from './figures.js';
+import { capFamily, enclosingCalloutStyle, headingDesignMeta, markPreviousInGroup, paragraphStyleOf, type LastParaEntry } from './headingMeta.js';
 
 /** Where an id landed: its content document and element id. */
 export interface Loc {
@@ -88,6 +89,10 @@ export interface BookModel {
   tabs?: boolean;
   /** Whether a code listing was read (#624). */
   code?: boolean;
+  /** Original heading levels clamped to keep an unbroken XHTML outline (#2083). */
+  clampedHeadings?: Set<number>;
+  /** Paragraph styles used inside callouts (`calloutStyleId\0paraStyleId`, #2101). */
+  calloutParaStyles?: Set<string>;
   /** Whether a figure or a box text wraps round was read (#627). */
   wraps?: boolean;
   /** Whether a picture with its labels drawn over it was read (#955). */
@@ -237,11 +242,13 @@ class DocWalker {
   private readonly lineNumbers = new Map<string, string>();
   private readonly tables = new Map<string, TableNode>();
   private readonly figures = new Set<string>();
+  private readonly lastPara = new WeakMap<Container, LastParaEntry>();
   /** Text blocks read so far, with their content index: where floats go. */
   private readonly flow: { index: number; top: Node; file: FileModel }[] = [];
   private readonly placedAfter = new Map<Node, Node>();
   private readonly notes = new Map<string, NoteModel & { sink: TextSink }>();
   private readonly seenNotes = new Set<string>();
+  private readonly consumedOpeners = new Set<number>();
   private pendingPages: number[] = [];
   private floating = false;
   private partKey?: string;
@@ -817,7 +824,8 @@ class DocWalker {
     const state = this.enter(block, root);
     const file = this.file!;
     const last = this.lastLevel.get(file) ?? 0;
-    const level = Math.max(1, Math.min(6, block.headingLevel ?? 1, last + 1));
+    const origLevel = Math.max(1, Math.min(6, block.headingLevel ?? 1));
+    const level = Math.min(origLevel, last + 1);
     this.lastLevel.set(file, level);
     const anchor = block.attrs?.id;
     let id: string;
@@ -828,6 +836,10 @@ class DocWalker {
       id = `h-${++this.counters.heading}`;
     }
     const cls: string[] = [];
+    if (origLevel !== level) {
+      cls.push(`pt-hl-${origLevel}`);
+      (this.book.clampedHeadings ??= new Set()).add(origLevel);
+    }
     if (block.headingStyleId) cls.push(idOf('hs-', block.headingStyleId));
     // A structural heading (its level hidden) prints nothing but is part
     // of the outline: kept for navigation, out of sight.
@@ -853,6 +865,13 @@ class DocWalker {
     }
     this.record(block, top);
     const label = plainText(node.inl);
+    const pageOpener = block.hidden && block.attrs && !this.consumedOpeners.has(block.pageIndex) ? this.doc.pages[block.pageIndex]?.openerBand : undefined;
+    const design = block.designOverlay ?? pageOpener;
+    if (design && (block.sourceTitle !== undefined || block.lines.length > 0)) {
+      if (design === pageOpener) this.consumedOpeners.add(block.pageIndex);
+      const meta = headingDesignMeta(design, block.attrs, label, block.direction);
+      if (meta) state.nodes.push(meta);
+    }
     file.title ??= label;
     const style = block.headingStyleId ? this.config.headingStyles.find((s) => s.id === block.headingStyleId) : undefined;
     const navDepth = Math.max(3, ...this.config.toc.levels.map((l) => l.level));
@@ -882,6 +901,7 @@ class DocWalker {
     }
     const node: ParagraphNode = { k: 'p', inl: [], ...(block.direction ? { dir: block.direction } : {}) };
     const cls: string[] = [];
+    let paraStyle: string | undefined;
     if (block.bibEntry !== undefined || block.glossEntry !== undefined) {
       if (block.bibEntry !== undefined) cls.push('pt-bib'); // a work
       else node.gloss = true; // a glossary entry (#1961), written in a list (#1988)
@@ -891,13 +911,19 @@ class DocWalker {
         this.book.anchors.set(anchor, { file: this.file!, id: node.id });
       }
     } else {
-      const style = this.paragraphStyle(block);
-      if (style) cls.push(idOf('ps-', style));
+      paraStyle = this.paragraphStyle(block);
+      if (paraStyle) cls.push(idOf('ps-', paraStyle));
+    }
+    if (paraStyle) {
+      const csid = enclosingCalloutStyle(block, this.calloutIds, this.callouts);
+      if (csid) (this.book.calloutParaStyles ??= new Set()).add(`${csid}\u0000${paraStyle}`);
+      markPreviousInGroup(this.lastPara.get(state), state.nodes, paraStyle, block);
     }
     // A paragraph a drop cap opens sets no first-line indent.
     if (block.dropCap) cls.push('pt-has-dropcap');
     if (cls.length) node.cls = cls;
     state.nodes.push(node);
+    this.lastPara.set(state, { node, style: paraStyle, contentIndex: block.contentIndex, pageIndex: block.pageIndex, bottom: block.bbox.y + block.bbox.height });
     const top = this.topOf(state, node);
     const sink = this.newSink(key, node.inl, top);
     // A drop cap (#623): the initial (and a mark hung before it) in a span
@@ -1352,7 +1378,7 @@ class DocWalker {
         const k = `${cell.row}:${cell.col}`;
         if (node.cells.has(k)) continue;
         const sink: TextSink = { inl: [] };
-        for (const l of cell.lines) appendLine(sink, l, cellCtx);
+        appendLines(sink, cell.lines, cellCtx);
         const c: TableCellNode = {
           row: cell.row,
           col: cell.col,
@@ -1380,6 +1406,8 @@ class DocWalker {
     this.figures.add(res.id);
     const caption = lines(rb.captionLines);
     const alt = (res.altText?.trim() || rb.score?.alt || plainCaption(res.caption) || '').trim();
+    const wrap = this.wraps.get(block.id);
+    const placement = figurePlacement(res, block.bbox.width, rb.bodyRect.width, !!wrap);
     const node: FigureNode = {
       k: 'figure',
       id: idOf('res-', res.id),
@@ -1391,12 +1419,13 @@ class DocWalker {
       note: lines(rb.noteLines),
       ...(rb.video ? { video: rb.video } : {}),
       ...(rb.score && rb.score.systems.length > 0 ? { score: { systems: rb.score.systems.map((s) => s.system.svg), color: rb.score.color, ...diagramLinksOf(rb.score) } } : {}),
-      ...(this.wraps.has(block.id) ? { wrap: this.wraps.get(block.id)! } : {}),
+      ...(wrap ? { wrap } : {}),
       // A `:::figure`'s labels (#862): the picture's text, in label order.
       // A forced break in a label (`Pico Albar \\ 2565 m`) reads as a space.
       ...(rb.labels?.some((l) => labelPlainText(l.text, l.icons)) ? { labels: rb.labels.map((l) => labelPlainText(l.text, l.icons)).filter(Boolean) } : {}),
       ...cropOf(res),
       ...(typeClass ? { typeClass } : {}), ...(rb.href ? { href: rb.href } : {}),
+      ...placement,
     };
     // The labels the print draws as text, drawn over the picture (#955).
     // The pages of a right-to-left book are laid out mirrored: their
@@ -1564,33 +1593,4 @@ class DocWalker {
 
 function escapeText(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-/** A drop cap's family as CSS names it: single-quoted, a feature family
- *  as its base family. */
-function capFamily(family: string): string {
-  const parts = featureFamilyParts(family);
-  return (parts.features.length > 0 || parts.axes.length > 0 || parts.instance ? `'${parts.family}'` : family).replace(/"/g, "'");
-}
-
-/** The paragraph style a block of a `:::paragraphs` container was set in,
- *  told by its type (the block keeps no style id): a block set otherwise
- *  than the body text whose family, size, slant and alignment match one
- *  style alone. */
-function paragraphStyleOf(block: VDTBlock, config: ResolvedConfig, bodyPx: number): string | undefined {
-  const px = fontPx(block.fontString);
-  const italic = /\bitalic\b/.test(block.fontString);
-  const familyOf = (f: string) => primaryFontFamily(f).replace(/^['"]|['"]$/g, '');
-  // The family as a whole: a style's figures (#1237) name another family
-  // (`Lora@lnum+tnum`) that holds the body's (`Lora`).
-  const blockFamily = parseFontString(block.fontString)?.family;
-  const sameFamily = (f: string) => (blockFamily !== undefined ? blockFamily === familyOf(f) : block.fontString.includes(familyOf(f)));
-  const body = config.bodyText;
-  const asBody = Math.abs(px - bodyPx) < 0.01 && !italic && block.textAlign === body.textAlign && sameFamily(body.fontFamily);
-  if (asBody) return undefined;
-  const matches = config.paragraphStyles.filter((s) => {
-    const size = dimensionToPx(s.fontSize, config.page.dpi, bodyPx);
-    return Math.abs(size - px) < 0.01 && s.italic === italic && s.textAlign === block.textAlign && sameFamily(s.fontFamily);
-  });
-  return matches.length === 1 ? matches[0]!.id : undefined;
 }
