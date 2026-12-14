@@ -20,7 +20,7 @@ La configuración es [la respuesta corta](#la-respuesta-corta) de arriba; lo dem
 
 ### 2 · Invierte los nombres y ordena por la letra donde buscará el lector
 
-Los nombres van con el apellido delante: `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. La coma forma parte del término, de modo que la ordenación pone *Didot, Firmin* antes de *Didot, François-Ambroise*, como haría un indizador. Cuando la forma impresa caería en la letra equivocada, `sort` da la clave: la edición inglesa marca `term="42-line Bible" sort="Forty-two-line Bible"` para que la Biblia quede bajo la F y no abra un grupo 0–9. Las subentradas (`term="Fundiciones!Plantin-Moretus"`), las páginas principales en negrita (`main`), `range="start"` y `range="end"` alrededor del apartado de Bodoni y las remisiones (`see="Cursiva"`, `seealso="Matrices"`) hacen el resto. Un destino con niveles se imprime con dos puntos: *Humana, letra. Véase Letra romana: veneciana*.
+Los nombres van con el apellido delante: `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. La coma forma parte del término, de modo que la ordenación pone *Didot, Firmin* antes de *Didot, François-Ambroise*, como haría un indizador. Cuando la forma impresa caería en la letra equivocada, `sort` da la clave: la edición inglesa marca `term="42-line Bible" sort="Forty-two-line Bible"` para que la Biblia quede bajo la F y no abra un grupo 0–9. Las subentradas (`term="Fundiciones!Plantin-Moretus"`), las páginas principales en negrita (`main`), `range="start"` y `range="end"` alrededor del apartado de los tipos españoles y las remisiones (`see="Cursiva"`, `seealso="Matrices"`) hacen el resto. Un destino con niveles se imprime con dos puntos: *Humana, letra. Véase Letra romana: veneciana*.
 
 ### 3 · Compón una sola vez; el documento fija sus propios números
 
@@ -32,7 +32,7 @@ El índice imprime números de página que solo existen después de maquetar, e 
 
 <Excerpt region="opener" />
 
-El estilo de encabezado de la respuesta corta hace tres cosas por `# Índice onomástico {style="index"}`: abre página (`parity: 'any'`, para que los dos índices se sigan sin una página en blanco), compone a dos columnas separadas 7 mm la sección que empieza tras él y, con `numbered: false`, no cuenta como capítulo. El estilo reutiliza la apertura del capítulo con un hundido de seis líneas y un título de 20 pt, y las letras de cada grupo repiten su Bodoni en el color de acento, con la altura de una línea del índice para que las columnas no pierdan el paso.
+El estilo de encabezado de la respuesta corta hace tres cosas por `# Índice onomástico {style="index"}`: abre página (`parity: 'any'`, para que los dos índices se sigan sin una página en blanco), compone a dos columnas separadas 7 mm la sección que empieza tras él y, con `numbered: false`, no cuenta como capítulo. El estilo reutiliza la apertura del capítulo con un hundido de siete líneas y un título de 20 pt, y las letras de cada grupo repiten su Bodoni en el color de acento, con la altura de una línea del índice para que las columnas no pierdan el paso.
 
 ### 5 · Pon el nombre del índice en la página impar
 

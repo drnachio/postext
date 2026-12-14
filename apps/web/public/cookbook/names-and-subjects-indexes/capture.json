@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "names-and-subjects-indexes",
-  "sourceHash": "0bc3cf7cc72a53664541c0c13bdc49fd8a12d3611c7a5c816d75d5f821ca4a72",
+  "sourceHash": "3d260d42ffab0646ae61f1da1dfce58b2814465c3b8871a8cb86940f1bf7931f",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:59.672Z",
+  "capturedAt": "2026-12-14T17:09:49.652Z",
   "variants": {
     "en": {
-      "hash8": "10560af3",
-      "vdtHash": "141a17b30e78baa6658bbe107164641cd14ff73b",
+      "hash8": "7e67f7b9",
+      "vdtHash": "48798b8e5a606c9f6530d6200d9f1bd2ee7b6682",
       "timings": {
-        "importMs": 1254,
-        "fontsMs": 26,
-        "buildMs": 136,
-        "totalMs": 3018,
+        "importMs": 797,
+        "fontsMs": 25,
+        "buildMs": 135,
+        "totalMs": 1743,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Libre Franklin"
         ],
         "pages": 7,
-        "ownLines": 142
+        "ownLines": 166
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1516,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 134606,
+          "bytes": 134632,
           "alt": "Opening page 1: From Textura to Bodoni."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1516,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 40698,
+          "bytes": 49758,
           "alt": "Opening page 6: Index of Names."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1516,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 41384,
+          "bytes": 49598,
           "alt": "Opening page 7: Index of Subjects."
         }
       ],
@@ -152,18 +152,18 @@
       },
       "pdf": {
         "file": "names-and-subjects-indexes.pdf",
-        "bytes": 112835,
+        "bytes": 118580,
         "pages": 7
       },
       "sandbox": {
         "file": "names-and-subjects-indexes.postext",
-        "bytes": 23718,
+        "bytes": 26301,
         "folio": "581a62c9",
         "chapters": [
           {
             "pages": 7,
-            "hash": "3eac929c66b16b88",
-            "lines": "d0b84e309446d996"
+            "hash": "301b5e5e7a267ecc",
+            "lines": "6c7871ae24d96416"
           }
         ]
       },
@@ -184,6 +184,7 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
@@ -256,6 +257,13 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "index",
           "index.fontSize",
           "index.groups",
@@ -268,6 +276,7 @@
           "index.main",
           "index.main.bold",
           "index.rangeFormat",
+          "index.rangeSeparator",
           "index.turnoverIndent",
           "layout",
           "layout.layoutType",
@@ -303,14 +312,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 252,
-        "designElements": 11,
+        "configLeaves": 350,
+        "designElements": 17,
         "directives": [
           ":::paragraphs",
           ":::index"
@@ -380,6 +390,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-geometry",
           "unnumbered-headings"
         ],
@@ -398,14 +409,9 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "C20",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "capture.expect.imageMb states 0.95 MB, and the edition weighs 0.89 MB, inside the default budget of 0.9 MB: leave it out"
           },
           {
             "check": "sandbox",
@@ -421,13 +427,13 @@
       }
     },
     "es": {
-      "hash8": "7d5df5e6",
-      "vdtHash": "67330e161a2c5f06110aca73ea02be3501286c35",
+      "hash8": "0a074627",
+      "vdtHash": "4aaeca0e3dc40b2898b8f4436d89ab4a1c6836d4",
       "timings": {
-        "importMs": 602,
-        "fontsMs": 26,
-        "buildMs": 138,
-        "totalMs": 2024,
+        "importMs": 798,
+        "fontsMs": 25,
+        "buildMs": 140,
+        "totalMs": 1745,
         "builds": 1
       },
       "specimen": {
@@ -449,7 +455,7 @@
           "Libre Franklin"
         ],
         "pages": 7,
-        "ownLines": 142
+        "ownLines": 166
       },
       "pages": [
         {
@@ -460,7 +466,7 @@
           "h": 1516,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 140950,
+          "bytes": 141038,
           "alt": "Página de apertura 1: De la textura a Bodoni."
         },
         {
@@ -515,7 +521,7 @@
           "h": 1516,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 42644,
+          "bytes": 51654,
           "alt": "Página de apertura 6: Índice onomástico."
         },
         {
@@ -526,7 +532,7 @@
           "h": 1516,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 44980,
+          "bytes": 53826,
           "alt": "Página de apertura 7: Índice de materias."
         }
       ],
@@ -562,18 +568,18 @@
       },
       "pdf": {
         "file": "names-and-subjects-indexes.pdf",
-        "bytes": 124734,
+        "bytes": 130420,
         "pages": 7
       },
       "sandbox": {
         "file": "names-and-subjects-indexes.postext",
-        "bytes": 24094,
+        "bytes": 26658,
         "folio": "581a62c9",
         "chapters": [
           {
             "pages": 7,
-            "hash": "a9974a785920ae5c",
-            "lines": "3d2f79b1d1aba429"
+            "hash": "d077395551628de1",
+            "lines": "895ae9423ee55fa2"
           }
         ]
       },
@@ -594,6 +600,7 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
@@ -666,6 +673,13 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "index",
           "index.fontSize",
           "index.groups",
@@ -678,6 +692,7 @@
           "index.main",
           "index.main.bold",
           "index.rangeFormat",
+          "index.rangeSeparator",
           "index.turnoverIndent",
           "layout",
           "layout.layoutType",
@@ -713,14 +728,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 252,
-        "designElements": 11,
+        "configLeaves": 350,
+        "designElements": 17,
         "directives": [
           ":::paragraphs",
           ":::index"
@@ -790,6 +806,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-geometry",
           "unnumbered-headings"
         ],
@@ -807,21 +824,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.91 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -20,7 +20,7 @@ pageNotes: { "6": "人名索引：姓氏在前的人名排在Bodoni字母标题�
 
 ### 2 · 人名倒装，并按读者会去查的字母排序
 
-人名按姓氏在前登记：`term="Garamond, Claude"`、`term="Dall’Aglio, Margherita"`。逗号是条目的一部分，所以排序器会像索引编制者那样把*Didot, Firmin*排在*Didot, François-Ambroise*之前。印出的形式会被归到错误字母下时，用`sort`指定排序键：英文版标记为`term="42-line Bible" sort="Forty-two-line Bible"`，这样这部圣经排在F下，而不是另开一个0–9组。子条目（`term="Foundries!Plantin-Moretus"`）、粗体的主要页码（`main`）、Bodoni一节首尾的`range="start"`和`range="end"`，以及互见（`see="Italic"`、`seealso="Matrices"`）完成其余工作；多级的`see`目标印出时用冒号连接，如*Humanist type. See Roman type: Venetian*。
+人名按姓氏在前登记：`term="Garamond, Claude"`、`term="Dall’Aglio, Margherita"`。逗号是条目的一部分，所以排序器会像索引编制者那样把*Didot, Firmin*排在*Didot, François-Ambroise*之前。印出的形式会被归到错误字母下时，用`sort`指定排序键：英文版标记为`term="42-line Bible" sort="Forty-two-line Bible"`，这样这部圣经排在F下，而不是另开一个0–9组。子条目（`term="Foundries!Plantin-Moretus"`）、粗体的主要页码（`main`）、西班牙字体一节首尾的`range="start"`和`range="end"`，以及互见（`see="Italic"`、`seealso="Matrices"`）完成其余工作；多级的`see`目标印出时用冒号连接，如*Humanist type. See Roman type: Venetian*。
 
 ### 3 · 构建一次，文档自己确定页码
 
@@ -32,7 +32,7 @@ pageNotes: { "6": "人名索引：姓氏在前的人名排在Bodoni字母标题�
 
 <Excerpt region="opener" />
 
-简短回答中的标题样式为`# Index of Names {style="index"}`做三件事：开新页（`parity: 'any'`，所以两个索引紧接着排，中间没有空白页），把它后面的部分排成两栏、栏间距7 mm，并且通过`numbered: false`不计入章的编号。这个样式沿用章首页的设计，下沉六行，标题20 pt；字母标题重复它的Bodoni字体，使用强调色，高度为一行索引，使各栏保持行距节奏。
+简短回答中的标题样式为`# Index of Names {style="index"}`做三件事：开新页（`parity: 'any'`，所以两个索引紧接着排，中间没有空白页），把它后面的部分排成两栏、栏间距7 mm，并且通过`numbered: false`不计入章的编号。这个样式沿用章首页的设计，下沉七行，标题20 pt；字母标题重复它的Bodoni字体，使用强调色，高度为一行索引，使各栏保持行距节奏。
 
 ### 5 · 在右页写出索引名
 

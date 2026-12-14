@@ -20,7 +20,7 @@ Le code se trouve dans [la réponse courte](#la-réponse-courte) plus haut ; l
 
 ### 2 · Inverser les noms, et trier selon les lettres où le lecteur cherchera
 
-Les noms sont rangés nom de famille en tête : `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. La virgule fait partie du terme : l’interclassement range donc *Didot, Firmin* avant *Didot, François-Ambroise*, comme le ferait un indexeur. Quand la forme imprimée se rangerait sous la mauvaise lettre, `sort` donne la clé : l’édition anglaise marque `term="42-line Bible" sort="Forty-two-line Bible"` : la Bible se place donc sous F au lieu d’ouvrir un groupe 0–9. Les sous-entrées (`term="Foundries!Plantin-Moretus"`), les pages principales en gras (`main`), `range="start"` et `range="end"` autour de la section sur Bodoni, et les renvois (`see="Italic"`, `seealso="Matrices"`) font le reste ; une cible `see` à plusieurs niveaux s’imprime avec deux-points, comme dans *Humanist type. See Roman type: Venetian*.
+Les noms sont rangés nom de famille en tête : `term="Garamond, Claude"`, `term="Dall’Aglio, Margherita"`. La virgule fait partie du terme : l’interclassement range donc *Didot, Firmin* avant *Didot, François-Ambroise*, comme le ferait un indexeur. Quand la forme imprimée se rangerait sous la mauvaise lettre, `sort` donne la clé : l’édition anglaise marque `term="42-line Bible" sort="Forty-two-line Bible"` : la Bible se place donc sous F au lieu d’ouvrir un groupe 0–9. Les sous-entrées (`term="Foundries!Plantin-Moretus"`), les pages principales en gras (`main`), `range="start"` et `range="end"` autour de la section sur les caractères espagnols, et les renvois (`see="Italic"`, `seealso="Matrices"`) font le reste ; une cible `see` à plusieurs niveaux s’imprime avec deux-points, comme dans *Humanist type. See Roman type: Venetian*.
 
 ### 3 · Construire une fois ; le document fixe ses propres numéros
 
@@ -32,7 +32,7 @@ L’index imprime des numéros de page qui n’existent qu’après la mise en p
 
 <Excerpt region="opener" />
 
-Le style de titre de la réponse courte fait trois choses pour `# Index of Names {style="index"}` : il ouvre une page (`parity: 'any'`, pour que les deux index se suivent sans page blanche), il compose la section qui suit en deux colonnes espacées de 7 mm, et avec `numbered: false` il laisse le compteur de chapitres tranquille. Le style reprend l’ouverture de chapitre avec un blanc de tête de six lignes et un titre de 20 pt, et les lettres de groupe répètent son Bodoni dans la couleur d’accent, sur la hauteur d’une ligne d’index pour que les colonnes gardent leur pas.
+Le style de titre de la réponse courte fait trois choses pour `# Index of Names {style="index"}` : il ouvre une page (`parity: 'any'`, pour que les deux index se suivent sans page blanche), il compose la section qui suit en deux colonnes espacées de 7 mm, et avec `numbered: false` il laisse le compteur de chapitres tranquille. Le style reprend l’ouverture de chapitre avec un blanc de tête de sept lignes et un titre de 20 pt, et les lettres de groupe répètent son Bodoni dans la couleur d’accent, sur la hauteur d’une ligne d’index pour que les colonnes gardent leur pas.
 
 ### 5 · Nommer l’index sur le recto
 
