@@ -349,6 +349,11 @@ describe("lintPen (fixture)", () => {
     ]);
     const fromBundle = (s: string) => s.replace("await loadFonts(FONTS, markdown);\n", "await loadBundleFonts(bundle); // the faces the bundle carries\n");
     expect(warning(lint(fromBundle).warns)).toEqual([]);
+    const directFaces = (s: string) => s.replace(
+      "await loadFonts(FONTS, markdown);\n",
+      "document.fonts.add(face); await buildDocumentWithFonts(content, config);\n",
+    );
+    expect(warning(lint(directFaces).warns)).toEqual([]);
     // A mention in a comment is not a call.
     expect(warning(lint((s) => none(s).replace("// ─── 4", "// loadBundleFonts(bundle) would load them\n// ─── 4")).warns)).toHaveLength(1);
   });

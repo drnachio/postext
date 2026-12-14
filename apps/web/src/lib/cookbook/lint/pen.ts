@@ -332,9 +332,13 @@ export function lintPen(
   }
   if (!/^const FONTS = \{/m.test(ownCode)) fails.push("script.js: declare every face in `const FONTS = { Family: ['400', '400i'] }`");
   // The faces reach the engine from the kit (`kitFonts(FONTS)`, or `loadFonts`
-  // under the cjk, arabic and comics blocks) or from a bundle's own files
-  // (`loadBundleFonts(bundle)`, the bundle API).
-  else if (!/\b(?:loadFonts|kitFonts|kitCyrillicFonts)\s*\(\s*FONTS\b|\bloadBundleFonts\s*\(/.test(ownBare)) {
+  // under the cjk, arabic and comics blocks), from a bundle's own files
+  // (`loadBundleFonts(bundle)`, the bundle API), or declared directly on
+  // `document.fonts` and loaded by `buildDocumentWithFonts`.
+  else if (
+    !/\b(?:loadFonts|kitFonts|kitCyrillicFonts)\s*\(\s*FONTS\b|\bloadBundleFonts\s*\(/.test(ownBare) &&
+    !(/\bdocument\.fonts\.add\s*\(/.test(ownBare) && /\bbuildDocumentWithFonts\s*\(/.test(ownBare))
+  ) {
     warns.push("script.js: load the faces before the build: `buildDocumentWithFonts(content, config, kitFonts(FONTS))`, or `loadBundleFonts(bundle)` for a bundle's own files");
   }
 
