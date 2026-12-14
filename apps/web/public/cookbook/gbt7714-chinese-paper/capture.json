@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "gbt7714-chinese-paper",
-  "sourceHash": "c874ec9cbcdb1248eaa25f173248651f2851ae0876bccd175fde492397e7c563",
+  "sourceHash": "04bb9af47cfbdc40398b15f7b5c9ce82235165825a5eafd9f7b16d1fd10e0faa",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:51.400Z",
+  "capturedAt": "2026-12-14T22:40:42.397Z",
   "variants": {
     "en": {
-      "hash8": "d0a9b1d2",
-      "vdtHash": "71c23c5a7a2c983eb8de42ccae32b32891f57180",
+      "hash8": "f15710d5",
+      "vdtHash": "6829fac520ccfd477b8c20b76fb7b32d09cd170a",
       "timings": {
-        "importMs": 2816,
-        "fontsMs": 1942,
-        "buildMs": 149,
-        "totalMs": 6101,
+        "importMs": 603,
+        "fontsMs": 741,
+        "buildMs": 115,
+        "totalMs": 2052,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Noto Serif SC"
         ],
         "pages": 2,
-        "ownLines": 149
+        "ownLines": 173
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 148320,
+          "bytes": 147908,
           "alt": "Opening page 41: 横排中文正文的行长与行距： 一项纸本与屏幕的对照 阅读实验."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 122452,
+          "bytes": 122758,
           "alt": "Page 42: 2 结果."
         }
       ],
@@ -90,18 +90,18 @@
       },
       "pdf": {
         "file": "gbt7714-chinese-paper.pdf",
-        "bytes": 162258,
+        "bytes": 162257,
         "pages": 2
       },
       "sandbox": {
         "file": "gbt7714-chinese-paper.postext",
-        "bytes": 25884,
+        "bytes": 26920,
         "folio": "1668ad62",
         "chapters": [
           {
             "pages": 2,
-            "hash": "2a222c0e7af2c7fe",
-            "lines": "5b4850b5b6dc33ab"
+            "hash": "337ad3a6630449e4",
+            "lines": "212e1f37f373581f"
           }
         ]
       },
@@ -130,6 +130,7 @@
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
+          "calloutStyles[].backgroundColor",
           "calloutStyles[].backgroundEnabled",
           "calloutStyles[].body",
           "calloutStyles[].body.firstLineIndent",
@@ -137,6 +138,8 @@
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
           "calloutStyles[].body.textAlign",
+          "calloutStyles[].border",
+          "calloutStyles[].border.enabled",
           "calloutStyles[].id",
           "calloutStyles[].marginBottom",
           "calloutStyles[].marginTop",
@@ -146,6 +149,11 @@
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
           "calloutStyles[].span",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
           "checks",
           "checks.contentInConfig",
           "checks.contentInConfig.allow",
@@ -164,6 +172,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.locale",
           "citations.style",
           "cjk",
@@ -215,11 +224,23 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.citations",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -253,13 +274,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 255,
-        "designElements": 11,
+        "configLeaves": 420,
+        "designElements": 19,
         "directives": [
           ":::callout",
           ":::bibliography",
@@ -310,11 +332,13 @@
           "heading-numbering",
           "heading-styles",
           "opener-design",
+          "page-background",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "roman-front-matter",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings"
         ],
@@ -322,7 +346,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 5,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -337,16 +361,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 19.1 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -366,13 +380,13 @@
       }
     },
     "es": {
-      "hash8": "f436e480",
-      "vdtHash": "445f7651e6f213017e7319e55f32a1299df933f5",
+      "hash8": "3e8c64c3",
+      "vdtHash": "a9d0c87e65070502ecc7e163001cc3a29cbe9836",
       "timings": {
-        "importMs": 2979,
-        "fontsMs": 2124,
-        "buildMs": 269,
-        "totalMs": 6885,
+        "importMs": 604,
+        "fontsMs": 730,
+        "buildMs": 116,
+        "totalMs": 2053,
         "builds": 1
       },
       "specimen": {
@@ -395,7 +409,7 @@
           "Noto Serif SC"
         ],
         "pages": 2,
-        "ownLines": 149
+        "ownLines": 173
       },
       "pages": [
         {
@@ -406,7 +420,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 148320,
+          "bytes": 147908,
           "alt": "Página de apertura 41: 横排中文正文的行长与行距： 一项纸本与屏幕的对照 阅读实验."
         },
         {
@@ -417,7 +431,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 122438,
+          "bytes": 122594,
           "alt": "Página 42: 2 结果."
         }
       ],
@@ -445,18 +459,18 @@
       },
       "pdf": {
         "file": "gbt7714-chinese-paper.pdf",
-        "bytes": 162347,
+        "bytes": 162330,
         "pages": 2
       },
       "sandbox": {
         "file": "gbt7714-chinese-paper.postext",
-        "bytes": 25892,
+        "bytes": 26918,
         "folio": "1668ad62",
         "chapters": [
           {
             "pages": 2,
-            "hash": "acd8c65c4b2d3412",
-            "lines": "698b21faf3253280"
+            "hash": "e34b405033666eb0",
+            "lines": "d4be46404ecd6d84"
           }
         ]
       },
@@ -485,6 +499,7 @@
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
+          "calloutStyles[].backgroundColor",
           "calloutStyles[].backgroundEnabled",
           "calloutStyles[].body",
           "calloutStyles[].body.firstLineIndent",
@@ -492,6 +507,8 @@
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
           "calloutStyles[].body.textAlign",
+          "calloutStyles[].border",
+          "calloutStyles[].border.enabled",
           "calloutStyles[].id",
           "calloutStyles[].marginBottom",
           "calloutStyles[].marginTop",
@@ -501,6 +518,11 @@
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
           "calloutStyles[].span",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
           "checks",
           "checks.contentInConfig",
           "checks.contentInConfig.allow",
@@ -519,6 +541,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.locale",
           "citations.style",
           "cjk",
@@ -570,11 +593,23 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.citations",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -608,13 +643,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 255,
-        "designElements": 11,
+        "configLeaves": 420,
+        "designElements": 19,
         "directives": [
           ":::callout",
           ":::bibliography",
@@ -665,11 +701,13 @@
           "heading-numbering",
           "heading-styles",
           "opener-design",
+          "page-background",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "roman-front-matter",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings"
         ],
@@ -677,7 +715,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 5,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -692,16 +730,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 19.1 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

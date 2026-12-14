@@ -15,7 +15,7 @@
     "cookbook": "pnpm --dir apps/web run cookbook"
   },
   "devDependencies": {
-    "turbo": "2.11.10"
+    "turbo": "2.11.14"
   },
   "dependencies": {
     "@chenglou/pretext": "^1.0.0",

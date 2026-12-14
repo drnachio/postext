@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 090 · A Chinese paper cited to GB/T 7714 ═════════════════
 // https://postext.dev/en/cookbook/gbt7714-chinese-paper
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Noto Serif SC, Noto Sans SC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Noto Serif SC, Noto Sans SC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerCitationEngine,
 } from 'https://esm.sh/postext';
@@ -14,18 +14,16 @@ const RECIPE = 'gbt7714-chinese-paper';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: black text, one indigo for the journal's name, its rules and its labels
 const palette = {
-  ink: '#1a1a1a', indigo: '#24427a', mist: '#b8c6e0', rule: '#9aa3b5', muted: '#5f6470',
-  paper: '#ffffff',
+  ink: '#1a1a1a', indigo: '#24427a', tint: '#eff3f9', mist: '#b8c6e0', rule: '#9aa3b5',
+  muted: '#5f6470', paper: '#ffffff',
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = Object.entries({ ...palette, 'main-color': palette.indigo })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 // #endregion
 const [SONG, HEI, KAI] = ['Noto Serif SC', 'Noto Sans SC', 'LXGW WenKai TC']; // 宋, 黑, 楷
-const [BODY, LEAD] = [9, 15]; // pt: 小五 on a 15 pt line, the grid both columns share
-const [CHARS, LINES] = [23, 40]; // characters to a column's line, lines to a column
-const PT = 25.4 / 72; // mm in a point
-const AREA = (2 * CHARS + 2) * BODY * PT; // mm: two columns and a 2-em gutter, 152.4
+const [BODY, LEAD, CHARS, LINES] = [9, 15, 23, 40]; // 小五 on 15 pt; 23 chars × 40 lines per col
+const AREA = (2 * CHARS + 2) * BODY * (25.4 / 72); // mm: two columns + 2-em gutter, 152.4
 
 // #region answer: GB/T 7714 numbered: [1] in citation order, [2–4], 等 or et al. by language
 // Register the engine once, before the first build. The GB/T 7714 numeric style writes
@@ -38,40 +36,48 @@ registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }
 const citations = {
   style: 'china-national-standard-gb-t-7714-2015-numeric',
   locale: 'zh-CN', // 等, 卷, 版 and the other terms of the list
-  bibliography: { fontSize: em(7.5 / BODY), lineHeight: pt(12), entrySpacing: pt(1.5),
+  hyphenateNames: false, // keep Western author surnames intact at line ends
+  bibliography: { fontSize: em(7.5 / BODY), lineHeight: pt(12), entrySpacing: pt(1.8),
     labelWidth: em(1.7) }, // turnovers under the text, not past it: [1] and a space
 };
 // #endregion
 
 // #region masthead: the journal's name on an indigo band, then title, authors, affiliations
 const BAND = 30; // mm from the trim's top
-const at = (id, edge, y) => ({ anchor: { to: id ? `#${id}` : 'container', edge },
-  offset: { y: mm(y) }, size: { width: mm(AREA) } });
-const line = (id, content, family, size, color, placement, extra) => ({ kind: 'text', id,
-  content, fontFamily: family, fontSize: pt(size), color: col(color), align: 'center',
-  overflow: 'wrap', placement, ...extra });
-const onBand = (x, y) => ({ anchor: { to: 'page', edge: 'top-left' },
-  offset: { x: mm(x), y: mm(y) }, size: { width: mm(AREA) } });
 const [JOURNAL, ISSUE] = ['示例出版研究', '第44卷　第3期　2026年9月']; // the journal's band
-const masthead = { enabled: true, minHeight: pt(9 * LEAD), slot: { elements: [
-  { kind: 'box', id: 'band', style: { backgroundColor: col('indigo') },
-    placement: { anchor: { to: 'page', edge: 'top-left' },
-      size: { width: 'fill', height: mm(BAND) } } },
-  line('journal', JOURNAL, HEI, 15, 'paper', onBand(15.8, 13),
-    { fontWeight: 700, align: 'left', letterSpacing: pt(3) }),
-  line('issue', ISSUE, HEI, 8, 'mist', onBand(15.8, 16),
-    { align: 'right' }),
-  line('title', '{titleText}', HEI, 17, 'ink', at('', 'top-left', 14),
-    { fontWeight: 700, lineHeight: 1.45 }),
-  line('authors', '{attr.authors}', KAI, 12, 'ink', at('title', 'below', 4)),
-  line('affiliations', '{attr.affiliations}', SONG, 7.5, 'muted', at('authors', 'below', 2)),
-] } };
+const makeMasthead = (w, bandH, bandX, titlePt, titleY, minH, bandY = 12) => {
+  const at = (id, edge, y) => ({ anchor: { to: id ? `#${id}` : 'container', edge },
+    offset: { y: mm(y) }, size: { width: mm(w) } });
+  const line = (id, content, family, size, color, placement, extra) => ({ kind: 'text', id,
+    content, fontFamily: family, fontSize: pt(size), color: col(color), align: 'center',
+    overflow: 'wrap', placement, ...extra });
+  const onBand = (y) => ({ anchor: { to: 'page', edge: 'top-left' },
+    offset: { x: mm(bandX), y: mm(y) }, size: { width: mm(w) } });
+  return { enabled: true, minHeight: minH, slot: { elements: [
+    { kind: 'box', id: 'band', style: { backgroundColor: col('indigo') },
+      placement: { anchor: { to: 'page', edge: 'top-left' },
+        size: { width: 'fill', height: mm(bandH) } } },
+    { kind: 'rule', id: 'band-rule', thickness: pt(1), color: col('mist'),
+      placement: { anchor: { to: 'page', edge: 'top-left' },
+        offset: { x: mm(0), y: mm(bandH) }, size: { width: 'fill' } } },
+    line('journal', JOURNAL, HEI, 15, 'paper', onBand(bandY),
+      { fontWeight: 700, align: 'left', letterSpacing: pt(3) }),
+    line('issue', ISSUE, HEI, 8, 'mist', onBand(bandY + 2.4), { align: 'right' }),
+    line('title', '{titleText}', HEI, titlePt, 'ink', at('', 'top-left', titleY),
+      { fontWeight: 700, lineHeight: 1.4 }),
+    line('authors', '{attr.authors}', KAI, 11.5, 'ink', at('title', 'below', 3.2)),
+    line('affiliations', '{attr.affiliations}', SONG, 7.5, 'muted', at('authors', 'below', 1.8)),
+  ] } };
+};
+const masthead = makeMasthead(AREA, BAND, 15.8, 17.5, 11, pt(8 * LEAD));
 // #endregion
 
-// #region abstract: across both columns, its labels in 黑 the colour of the journal
+// #region abstract: across both columns on a pale indigo panel with a left stripe
 // In 宋, not 楷: the one Kai on Fontsource is a Taiwan face (gotcha: cjk-face-region).
-const calloutStyles = [{ id: 'abstract', span: 'page', backgroundEnabled: false,
-  padding: { top: pt(0), bottom: pt(0), left: em(2), right: em(2) },
+const calloutStyles = [{ id: 'abstract', span: 'page',
+  backgroundEnabled: true, backgroundColor: col('tint'), border: { enabled: false },
+  stripe: { enabled: true, side: 'left', width: pt(2.5), color: col('indigo') },
+  padding: { top: pt(6), bottom: pt(6), left: em(1.6), right: em(1.8) },
   marginTop: pt(0), marginBottom: pt(LEAD),
   body: { fontFamily: SONG, fontSize: pt(BODY), lineHeight: pt(LEAD), firstLineIndent: pt(0),
     textAlign: 'justify' } }];
@@ -95,44 +101,63 @@ const header = { elements: [
       size: { width: mm(AREA) } } },
 ] };
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow without print grid or running heads.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14) } }, cjk: { grid: { enabled: false } },
+  header: { elements: [] }, bodyText: { fontSize: pt(10.5), lineHeight: pt(18) },
+  citations: { bibliography: { fontSize: em(8.5 / 10.5), lineHeight: pt(14.5),
+    entrySpacing: pt(2.5), labelWidth: em(2) } },
+  headings: { levels: [
+    { level: 1, breakBefore: { enabled: false } },
+    { level: 2, numberingTemplate: '{2}', numberSeparator: '　', fontSize: pt(12.5),
+      lineHeight: pt(20), marginTop: pt(16), marginBottom: pt(4) },
+    { level: 3, numberingTemplate: '{2}.{3}', numberSeparator: '　', fontSize: pt(10.5),
+      lineHeight: pt(18), marginTop: pt(10), marginBottom: pt(2) },
+  ] },
+  headingStyles: [
+    { id: 'article', numbered: false, span: 'page',
+      advancedDesign: makeMasthead(137, 22, 14, 17, 13, mm(47), 8) },
+    { id: 'intro', numbered: false }, { id: 'references', numbered: false },
+  ],
+  calloutStyles: [{ ...calloutStyles[0], marginBottom: pt(14),
+    padding: { top: pt(8), bottom: pt(8), left: em(1.2), right: em(1.2) },
+    body: { ...calloutStyles[0].body, fontSize: pt(10), lineHeight: pt(17) } }],
+  paragraphStyles: [{ id: 'colophon', fontFamily: SONG, fontSize: pt(8), lineHeight: pt(12.5),
+    color: col('muted'), firstLineIndent: pt(0), textAlign: 'left', marginTop: pt(14) }],
+};
+
+const config = {
   locale: 'zh-Hans', // written out, never LANG (gotcha: cjk-locale-tag)
-  colorPalette,
-  citations,
-  page: { width: mm(184), height: mm(260), dpi: 150, pageNumbering: { startAt: 41 },
-    // 16开; with the grid on the margins are minimums, grown to centre the 23 × 40 area
+  colorPalette, citations, calloutStyles, chipStyles, header, footer: { elements: [] },
+  page: { width: mm(184), height: mm(260), dpi: 150, backgroundColor: col('paper'),
+    pageNumbering: { startAt: 41 }, // 16开; margins are minimums grown to centre 23 × 40
     margins: { top: mm(22), bottom: mm(20), left: mm(15), right: mm(15), mirror: true } },
   layout: { layoutType: 'double', gutterWidth: pt(2 * BODY) },
   cjk: { grid: { enabled: true, charsPerLine: CHARS, linesPerPage: LINES } },
-  bodyText: {
-    fontFamily: SONG, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
+  bodyText: { fontFamily: SONG, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: true,
-  },
+    textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: true },
   headings: { fontFamily: HEI, fontWeight: 700, color: col('ink'),
     // Off by default on a character grid. On, a short column takes whole grid lines above
     // its heads, and the two columns of the last page end level.
     balancing: { enabled: true },
     levels: [
-      { level: 1, breakBefore: { enabled: true, parity: 'any' } }, // the next page, either side
+      { level: 1, breakBefore: { enabled: true, parity: 'any' } },
       { level: 2, numberingTemplate: '{2}', numberSeparator: '　', fontSize: pt(10.5),
-        lineHeight: pt(2 * LEAD), marginTop: pt(0), marginBottom: pt(0) }, // 1　实验方法
+        lineHeight: pt(2 * LEAD), marginTop: pt(LEAD), marginBottom: pt(0) }, // 1　实验方法
       { level: 3, numberingTemplate: '{2}.{3}', numberSeparator: '　', fontSize: pt(BODY),
-        lineHeight: pt(LEAD), marginTop: pt(0), marginBottom: pt(0) }, // 1.1　被试
+        lineHeight: pt(LEAD), marginTop: pt(LEAD), marginBottom: pt(0) }, // 1.1　被试
     ] },
   headingStyles: [
     { id: 'article', numbered: false, span: 'page', advancedDesign: masthead },
     { id: 'intro', numbered: false }, // 引言 goes before section 1, unnumbered
     { id: 'references', numbered: false },
   ],
-  calloutStyles,
-  chipStyles,
   paragraphStyles: [{ id: 'colophon', fontFamily: SONG, fontSize: pt(6.5), lineHeight: pt(9),
     color: col('muted'), firstLineIndent: pt(0), textAlign: 'left', marginTop: pt(LEAD) }],
-  header,
-  footer: { elements: [] },
+  htmlViewer: { overrides: screen },
   checks: { contentInConfig: { allow: [JOURNAL, ISSUE] } }, // the journal's furniture (#849)
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Chinese text in both
@@ -145,15 +170,15 @@ const FONTS = { // every face the pages use, loaded before the build
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-// Each voice loads the files of what it sets, and the Song the words the style adds.
-const all = (re) => (markdown.match(re) ?? []).join('');
-const labels = all(/:chip\[[^\]]*\]/g);
+const all = (re) => (markdown.match(re) ?? []).join(''); // gotcha: cjk-fonts-slices
 const heads = `${all(/^#+ .*$/gm)}示例出版研究第卷期年月赵一鸣等横排中文正文的行长与行距`;
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [SONG]: ['400'] }, `${markdown}等版卷期页`);
-await loadCjkFonts({ [HEI]: ['400', '700'] }, `${heads}${labels}0123456789`);
-await loadCjkFonts({ [KAI]: ['400'] }, all(/authors="[^"]*"/g));
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+await Promise.all([
+  loadCjkFonts({ [SONG]: ['400'] }, `${markdown}等版卷期页`),
+  loadCjkFonts({ [HEI]: ['400', '700'] }, `${heads}${all(/:chip\[[^\]]*\]/g)}0123456789`),
+  loadCjkFonts({ [KAI]: ['400'] }, all(/authors="[^"]*"/g)),
+]);
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showPages(doc, { title: t({ en: 'A Chinese paper cited to GB/T 7714',
   es: 'Un artículo chino citado según la GB/T 7714' }) });

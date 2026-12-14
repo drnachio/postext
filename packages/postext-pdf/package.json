@@ -56,7 +56,17 @@
     "directory": "packages/postext-pdf"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.map",
+    "!dist/**/*.test.*",
+    "!dist/**/*.test-helper.*",
+    "!dist/**/*.bench.*",
+    "!dist/**/*.harness.*",
+    "!dist/**/*.fixture.*",
+    "!dist/**/__tests__",
+    "!dist/**/__bench__",
+    "!dist/**/__fixtures__",
+    "!dist/**/fixtures"
   ],
   "exports": {
     ".": {
@@ -74,7 +84,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "dev": "tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
@@ -94,13 +104,13 @@
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",
-    "@types/node": "^26.6.5",
-    "eslint": "^10.13.0",
-    "harfbuzzjs": "1.6.3",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "harfbuzzjs": "1.6.4",
     "postext": "workspace:*",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.0",
-    "vitest": "^5.0.5",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
     "wawoff2": "^2.0.1"
   }
 }

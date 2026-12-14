@@ -59,7 +59,7 @@ describe('Japanese stylesheet', () => {
     expect((await render([layOut(PHRASES, ja())])).css).not.toContain('word-break');
   });
 
-  it('writes nothing new for a Chinese or a Latin book', async () => {
+  it('keeps Japanese-only rules off Chinese and Latin books', async () => {
     for (const config of [
       { ...baseConfig, locale: 'zh-Hans', layout: { writingMode: 'vertical-rl' as const } },
       { ...baseConfig, locale: 'zh-Hant-TW', cjk: { hangingPunctuation: 'allow' as const } },
@@ -67,7 +67,9 @@ describe('Japanese stylesheet', () => {
     ]) {
       const { css, all } = await render([layOut('天地玄黄，*宇宙*洪荒？日月12盈昃!?', config)], 'zh-Hans');
       expect(css).not.toMatch(/line-break|hanging-punctuation|word-break|\.pt-dots\.pt-dots-/);
-      expect(all).not.toContain('pt-tcy');
+      expect(all).not.toContain('<span class="pt-tcy">!?</span>');
+      if (config.layout?.writingMode === 'vertical-rl') expect(all).toContain('<span class="pt-tcy">12</span>');
+      else expect(all).not.toContain('pt-tcy');
       expect(all).not.toContain('　');
       expect(all).not.toMatch(/pt-dots-/);
     }
@@ -118,6 +120,39 @@ describe('Japanese vertical text', () => {
     expect((await render([layOut(TEXT, jaVertical({ cjk: { uprightDigits: 4 } }))])).all).toContain('<span class="pt-tcy">2026</span>');
     expect((await render([layOut(TEXT, jaVertical({ cjk: { uprightDigits: 0 } }))])).all).not.toContain('<span class="pt-tcy">12</span>');
     expect((await render([layOut(TEXT, ja())])).all).not.toContain('pt-tcy');
+  });
+
+  it('sets short numbers in vertical Chinese body and heading metadata as .pt-tcy (#2131)', async () => {
+    const zhVertical = (extra: Partial<PostextConfig> = {}): PostextConfig => ({
+      ...baseConfig,
+      locale: 'zh-Hant',
+      layout: { writingMode: 'vertical-rl' },
+      page: { ...baseConfig.page, binding: 'right' },
+      headings: {
+        levels: [{
+          level: 1,
+          advancedDesign: {
+            enabled: true,
+            slot: {
+              elements: [
+                { kind: 'text', id: 'title', content: '{titleText}', fontSize: { value: 18, unit: 'pt' }, placement: { anchor: { to: 'container', edge: 'top-left' } } },
+                { kind: 'text', id: 'date', content: '{attr.date}', fontSize: { value: 12, unit: 'pt' }, placement: { anchor: { to: 'container', edge: 'bottom-left' } } },
+              ],
+            },
+          },
+        }],
+      },
+      ...extra,
+    });
+    const md = '# 臨時約法 {date="1912年3月11日"}\n\n1912年10月10日第35號，民國:tcy[115]年!?';
+    const { all } = await render([layOut(md, zhVertical())], 'zh-Hant');
+    expect(all).toContain('1912年<span class="pt-tcy">3</span>月<span class="pt-tcy">11</span>日');
+    expect(all).toContain('1912年<span class="pt-tcy">10</span>月<span class="pt-tcy">10</span>日第<span class="pt-tcy">35</span>號');
+    expect(all).toContain('民國<span class="pt-tcy">115</span>年!?');
+    expect(all).not.toContain('pt-tcy"><span class="pt-tcy');
+    const none = (await render([layOut(md, zhVertical({ cjk: { uprightDigits: 0 } }))], 'zh-Hant')).all;
+    expect(none).not.toContain('<span class="pt-tcy">10</span>');
+    expect(none).toContain('民國<span class="pt-tcy">115</span>年');
   });
 
   it('names the writing mode in the package', async () => {

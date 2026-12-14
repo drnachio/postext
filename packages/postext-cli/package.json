@@ -69,19 +69,19 @@
     "start": "bun src/main.ts"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "1.0.13",
+    "@napi-rs/canvas": "1.2.1",
     "@pdf-lib/fontkit": "^1.1.1",
     "@postext/typescript-config": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
-    "@types/bun": "^1.4.4",
-    "bun": "1.4.4",
-    "eslint": "^10.13.0",
+    "@types/bun": "^1.4.5",
+    "bun": "1.4.5",
+    "eslint": "^10.17.0",
     "postext": "workspace:*",
     "postext-citeproc": "workspace:*",
     "postext-epub": "workspace:*",
     "postext-idml": "workspace:*",
     "postext-pdf": "workspace:*",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.0"
+    "typescript-eslint": "^8.75.0"
   }
 }

@@ -61,20 +61,16 @@ export function selectChapters(book: Book, opts: Options): BookChapter[] {
 }
 
 /**
- * `config` as the command line lays it out. Measured from the font files
- * with HarfBuzz (#1942, the default), the text is shaped in the language
- * the book asks for, as in a browser (#1945): `config` as it is. Measured
- * with Skia (`POSTEXT_MEASURE=skia`), in the host's language
- * (`bodyText.shapingLanguage: 'host'`, #764): Skia's canvas takes a
- * language and shapes without it (@napi-rs/canvas 1.0: the widths of Noto
- * Serif SC, of Noto Serif JP and of a face with Catalan and Turkish forms
- * are the same under every `lang`), so what it measures is the forms of
- * each font's default language, and the outputs are told so. Skia paints
- * the page images in those forms either way.
+ * `config` as the command line lays it out: as it is. The text is shaped
+ * in the language the book asks for, as in a browser (#1945), whether it
+ * is measured from the font files with HarfBuzz (#1942, the default) or
+ * with Skia (`POSTEXT_MEASURE=skia`): since @napi-rs/canvas 1.1 Skia's
+ * canvas shapes by `ctx.lang` (#2135). Up to 1.0 it took a language and
+ * shaped without it, and the command line laid its books out with
+ * `bodyText.shapingLanguage: 'host'` when measuring with it (#764).
  */
 export function shapedAsMeasured<T extends { bodyText?: object }>(config: T): T {
-  if (process.env.POSTEXT_MEASURE !== 'skia') return config;
-  return { ...config, bodyText: { ...config.bodyText, shapingLanguage: 'host' } };
+  return config;
 }
 
 /** Load the engines the text needs (maths, music, citations): each thread

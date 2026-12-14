@@ -10,8 +10,10 @@ export type LinkTarget =
   /** A URL as written (`https:`, `mailto:`…, or a relative one). */
   | { kind: 'url'; href: string }
   /** An anchor of the book: a heading's `{#id}`, an inline anchor, a
-   *  container, a bibliography entry (`ref-<key>`). */
+   *  container. */
   | { kind: 'anchor'; id: string }
+  /** A citation link to a bibliography entry (`ref-<key>`). */
+  | { kind: 'cite'; id: string }
   /** A numbered resource (figure, table). */
   | { kind: 'resource'; id: string }
   /** A footnote of the chapter document `doc`. */

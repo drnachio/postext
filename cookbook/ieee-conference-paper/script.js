@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 088 · A two-column conference paper in IEEE style ═══════
 // https://postext.dev/en/cookbook/ieee-conference-paper
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: STIX Two Text, Schibsted Grotesk (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: STIX Two Text, Schibsted Grotesk (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine,
 } from 'https://esm.sh/postext';
@@ -37,6 +37,7 @@ const ieee = STYLES.ieee.replace('<citation>', '<citation collapse="citation-num
 const citations = {
   style: 'custom', customStyle: ieee, // or style: 'ieee' for the file as it ships
   link: true,
+  hyphenateNames: false, // keep author surnames whole at line ends
   bibliography: {
     fontSize: em(0.8), lineHeight: pt(9.4), // 8 pt on 9.4 pt, two sizes under the text
     labelWidth: mm(6), // the [n] column: wide enough for [10], the turnovers align after it
@@ -51,28 +52,31 @@ const text = (id, content, size, extra) => ({ kind: 'text', id, content, fontFam
   fontSize: pt(size), color: col('ink'), align: 'center', overflow: 'wrap', ...extra });
 const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
   ...(width && { size: { width: mm(width), height: 'auto' } }) });
-const AUTHOR_W = MEASURE / 3;
-const titleBlock = {
-  enabled: true,
-  minHeight: mm(64), // venue line, two lines of title and five of author block
-  slot: { elements: [
-    { kind: 'box', id: 'band', style: { backgroundColor: col('tint') }, // from the trim's top
-      placement: { anchor: { to: 'page', edge: 'top-left' },
-        size: { width: 'fill', height: mm(TOP + 66) } } },
-    text('venue', '{attr.venue}', 7.5, { fontFamily: SANS, fontWeight: 600, color: col('accent'),
-      letterSpacing: pt(1.2), textTransform: 'uppercase',
-      placement: at('container', 'top-left', 0, 0, MEASURE) }),
-    { kind: 'rule', id: 'venue-rule', thickness: pt(0.5), color: col('rule'),
-      placement: at('#venue', 'below', 0, 2, MEASURE) },
-    text('title', '{titleText}', 23, { lineHeight: 1.1, placement: at('#venue', 'below', 0, 7,
-      MEASURE) }),
-    ...['a1', 'a2', 'a3'].map((id, i) => text(id, `{attr.${id}}`, 9.5, { lineHeight: 1.25,
-      placement: at('#title', 'below', i * AUTHOR_W, 6, AUTHOR_W) })),
-  ] },
+const makeTitleBlock = (measure, top, titleSize = 23, authorSize = 9.5, minH = 64) => {
+  const authorW = measure / 3;
+  return {
+    enabled: true,
+    minHeight: mm(minH), // venue line, two lines of title and five of author block
+    slot: { elements: [
+      { kind: 'box', id: 'band', style: { backgroundColor: col('tint') }, // from the trim's top
+        placement: { anchor: { to: 'page', edge: 'top-left' },
+          size: { width: 'fill', height: mm(top + minH + 2) } } },
+      text('venue', '{attr.venue}', 7.5, { fontFamily: SANS, fontWeight: 600, color: col('accent'),
+        letterSpacing: pt(1.2), textTransform: 'uppercase',
+        placement: at('container', 'top-left', 0, 0, measure) }),
+      { kind: 'rule', id: 'venue-rule', thickness: pt(0.5), color: col('rule'),
+        placement: at('#venue', 'below', 0, 2, measure) },
+      text('title', '{titleText}', titleSize, { lineHeight: 1.1,
+        placement: at('#venue', 'below', 0, 7, measure) }),
+      ...['a1', 'a2', 'a3'].map((id, i) => text(id, `{attr.${id}}`, authorSize, { lineHeight: 1.25,
+        placement: at('#title', 'below', i * authorW + 1.5, 6, authorW - 3) })),
+    ] },
+  };
 };
+const titleBlock = makeTitleBlock(MEASURE, TOP);
 // #endregion
 
-// #region abstract: abstract and index terms in bold 9 pt, between two hairlines
+// #region abstract: abstract and index terms in bold 9 pt, under a hairline
 const calloutStyles = [{ id: 'abstract', span: 'page', backgroundEnabled: false,
   border: { enabled: false }, stripe: { enabled: true, side: 'top', width: pt(0.5),
     color: col('rule') },
@@ -104,7 +108,7 @@ const footer = { elements: [
       size: { width: mm(MEASURE) } } },
 ] };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette, citations, crossRefs, calloutStyles, headingStyles,
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
@@ -121,7 +125,18 @@ const config = () => ({
   headings: { fontFamily: SERIF, color: col('ink'), textAlign: 'center', levels },
   header: { elements: [] },
   footer,
-});
+  htmlViewer: { overrides: {
+    page: { margins: { top: mm(14), bottom: mm(14) } },
+    footer: { elements: [] },
+    headingStyles: [
+      { id: 'paper', numbered: false, span: 'page',
+        advancedDesign: makeTitleBlock(137, 14, 19, 7.5, 56) },
+      headingStyles[1],
+    ],
+    calloutStyles: [{ ...calloutStyles[0],
+      padding: { top: mm(3), right: mm(6), bottom: mm(1), left: mm(6) } }],
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ '';
@@ -133,7 +148,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 const title = t({ en: 'An IEEE conference paper', es: 'Una ponencia en estilo IEEE' });
 showPages(doc, { title });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider }), `${RECIPE}.pdf`);

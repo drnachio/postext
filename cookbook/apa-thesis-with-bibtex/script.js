@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 087 · A thesis chapter cited in APA 7 ═══════════════════
 // https://postext.dev/en/cookbook/apa-thesis-with-bibtex
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Literata, Public Sans (SIL OFL 1.1) · Needs postext ≥ 1.57.0
+// Fonts: Literata, Public Sans (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine,
 } from 'https://esm.sh/postext';
@@ -31,6 +31,7 @@ registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }
 const citations = {
   style: 'apa', // 'chicago-author-date', 'ieee', 'vancouver'… change nothing else
   link: true, // each citation jumps to its entry in the PDF and on screen
+  hyphenateNames: false, // keep author surnames whole at line ends
   bibliography: {
     // APA asks for a half-inch hanging indent and keeps the list in the text size.
     fontSize: em(1), hangingIndent: mm(12.7), entrySpacing: pt(4),
@@ -48,6 +49,10 @@ const opener = {
     { kind: 'box', id: 'band', style: { backgroundColor: col('tint') },
       placement: { anchor: { to: 'page', edge: 'top-left' },
         size: { width: 'fill', height: mm(BAND) } } },
+    { kind: 'rule', id: 'band-rule', direction: 'horizontal', thickness: pt(0.5),
+      color: col('rule'),
+      placement: { anchor: { to: 'page', edge: 'top-left' },
+        offset: { x: mm(0), y: mm(BAND) }, size: { width: 'fill' } } },
     { kind: 'text', id: 'label', content: t({ en: 'Chapter', es: 'Capítulo' }),
       fontFamily: LABEL, fontSize: pt(9), fontWeight: 600, letterSpacing: pt(1.8),
       textTransform: 'uppercase',
@@ -68,25 +73,38 @@ const opener = {
 };
 // #endregion
 
-const head = (id, content, edge, x) => ({
-  kind: 'text', id, content, pages: 'body', fontFamily: LABEL, fontSize: pt(7.5),
+const [LEFT, RIGHT] = [34, 23]; // mm: one-sided A4 bound at the left
+const head = (id, content, edge, x, pages = 'body') => ({
+  kind: 'text', id, content, pages, fontFamily: LABEL, fontSize: pt(7.5),
   letterSpacing: pt(0.8), color: col('muted'),
   placement: { anchor: { to: 'page', edge }, offset: { x: mm(x), y: mm(14) } },
 });
+const headRule = (pages = 'body') => ({
+  kind: 'rule', id: 'head-rule', pages, direction: 'horizontal',
+  thickness: pt(0.4), color: col('rule'),
+  placement: { anchor: { to: 'page', edge: 'top-left' },
+    offset: { x: mm(LEFT), y: mm(19.5) }, size: { width: mm(210 - LEFT - RIGHT) } },
+});
+const runHead = (pages) => [
+  head('title', '{title}', 'top-left', LEFT, pages),
+  head('folio', '{pageNumber}', 'top-right', -RIGHT, pages),
+  headRule(pages),
+];
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette,
   citations,
   page: {
     sizePreset: 'custom', width: mm(210), height: mm(297), dpi: 150,
     // one-sided, bound at the left
-    margins: { top: mm(28), bottom: mm(28), left: mm(35), right: mm(25) },
+    margins: { top: mm(28), bottom: mm(28), left: mm(LEFT), right: mm(RIGHT) },
   },
   layout: { layoutType: 'single' },
   bodyText: {
     fontFamily: TEXT, fontSize: pt(11), lineHeight: pt(LEAD), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('accent'),
+    boldFontWeight: 600, boldColor: col('ink'), italicColor: col('ink'),
+    referenceColor: col('accent'),
     textAlign: 'justify', firstLineIndent: mm(6), indentAfterHeading: false,
     hyphenation: { enabled: true }, optimalLineBreaking: true,
     minWordSpacing: 0.8, // no word space closes to less than four fifths
@@ -102,15 +120,19 @@ const config = () => ({
         lineHeight: pt(LEAD), marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) },
     ],
   },
-  // #region refs: the references heading goes unnumbered; section references read in words
-  headingStyles: [{ id: 'references', numbered: false }],
+  // #region refs: references open a fresh page unnumbered; section references read in words
+  headingStyles: [
+    { id: 'references', numbered: false, breakBefore: { enabled: true, parity: 'any' },
+      header: { elements: runHead('all') } },
+  ],
   crossRefs: { section: t({ en: 'Section {n}', es: 'Sección {n}' }) },
   // #endregion
-  header: { elements: [
-    head('title', '{title}', 'top-left', 35), head('folio', '{pageNumber}', 'top-right', -25),
-  ] },
+  header: { elements: runHead('body') },
   footer: { elements: [] },
-});
+  htmlViewer: { overrides: {
+    headingStyles: [{ id: 'references', numbered: false }],
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ '';
@@ -122,7 +144,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 const title = t({ en: 'A thesis chapter in APA 7', es: 'Un capítulo de tesis en APA 7' });
 showPages(doc, { title });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider }), `${RECIPE}.pdf`);

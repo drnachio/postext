@@ -26,8 +26,8 @@ export interface InlineContext {
   /** The document is set in vertical lines: emphasis marks on the right
    *  of the text are the default side (`under right`, see `.pt-dots`). */
   vertical?: boolean;
-  /** Vertical Japanese text (#428): the short numbers (`uprightDigits`)
-   *  and the !? pairs the print sets in one upright cell, which carry no
+  /** Vertical CJK text (#428, #2131): the short numbers (`uprightDigits`)
+   *  and Japanese !? pairs the print sets in one upright cell, which carry no
    *  `tcy` flag (the renderers find them with `verticalRuns`), are
    *  written as `.pt-tcy` too. */
   tcy?: { region: CjkRegion; uprightDigits: number };
@@ -85,7 +85,7 @@ function linkOf(seg: VDTLineSegment, ctx: InlineContext): LinkTarget | undefined
       } catch {
         // Keep it as written.
       }
-      return { kind: 'anchor', id };
+      return id.startsWith('ref-') ? { kind: 'cite', id } : { kind: 'anchor', id };
     }
     return { kind: 'url', href: seg.href };
   }
@@ -284,9 +284,9 @@ function afterQuestion(segs: readonly VDTLineSegment[], i: number): boolean {
   return false;
 }
 
-/** `text` split at the runs vertical Japanese sets in one upright cell
+/** `text` split at the runs vertical CJK sets in one upright cell
  *  (see {@link InlineContext.tcy}): `[text, tcy][]`, in order. */
-function tcyRuns(text: string, tcy: NonNullable<InlineContext['tcy']>): [string, boolean][] {
+export function tcyRuns(text: string, tcy: NonNullable<InlineContext['tcy']>): [string, boolean][] {
   if (!/[0-9!?！？]/.test(text)) return [[text, false]];
   const out: [string, boolean][] = [];
   for (const run of verticalRuns(graphemesOf(text), tcy.region, tcy.uprightDigits)) {
@@ -523,7 +523,8 @@ export function appendLine(sink: TextSink, line: VDTLine, ctx: InlineContext, be
       }
     } else if (tail && !/\s/.test(tail) && !HYPHENS.test(tail)) {
       const next = firstChar(items);
-      if (next && !/\s/.test(next) && !UNSPACED.test(tail) && !UNSPACED.test(next)) {
+      const brokeAtSpace = prev.plainEnd !== undefined && line.plainStart !== undefined && line.plainStart > prev.plainEnd;
+      if (next && !/\s/.test(next) && ((!UNSPACED.test(tail) && !UNSPACED.test(next)) || brokeAtSpace)) {
         sink.inl.push({ t: 'text', text: ' ', fmt: {} });
       } else if (next && ctx.spaceAfterQuestion && QUESTION.test(tail) && !NO_AKI_BEFORE.test(next)) {
         // A ？ or ！ that ended a printed line, where its space went (#418).
@@ -582,6 +583,7 @@ export function linkKey(link: LinkTarget | undefined): string {
   switch (link.kind) {
     case 'url': return `u:${link.href}`;
     case 'anchor': return `a:${link.id}`;
+    case 'cite': return `c:${link.id}`;
     case 'resource': return `r:${link.id}`;
     case 'note': return `n:${link.doc}:${link.id}:${link.first ? 1 : 0}`;
     case 'page': return `p:${link.bookIndex}`;

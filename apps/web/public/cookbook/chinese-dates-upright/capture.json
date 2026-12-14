@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-dates-upright",
-  "sourceHash": "1bebe6eb7f2de2519beb0c9ebef5bc6b615a13395fd114ef7134bb7a5b92c776",
+  "sourceHash": "02ba6862b52cffea1e929a82f81a86b943b0a884d26d640f2cf046119b97d808",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.035Z",
+  "capturedAt": "2026-12-14T20:12:27.366Z",
   "variants": {
     "en": {
-      "hash8": "ca9a3260",
-      "vdtHash": "8c34e14bf77968bfbea2cfa93435463c5cb74744",
+      "hash8": "b8d56876",
+      "vdtHash": "8c73a61aaed94e48d2e02947b1852ffd79938e37",
       "timings": {
-        "importMs": 1656,
-        "fontsMs": 3573,
-        "buildMs": 80,
-        "totalMs": 7207,
+        "importMs": 765,
+        "fontsMs": 1383,
+        "buildMs": 74,
+        "totalMs": 2828,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif TC"
         ],
         "pages": 7,
-        "ownLines": 181
+        "ownLines": 177
       },
       "pages": [
         {
@@ -116,7 +116,7 @@
           "h": 1413,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 19836,
+          "bytes": 34542,
           "alt": "Page 七: 注釋."
         }
       ],
@@ -153,18 +153,18 @@
       },
       "pdf": {
         "file": "chinese-dates-upright.pdf",
-        "bytes": 307841,
+        "bytes": 316577,
         "pages": 7
       },
       "sandbox": {
         "file": "chinese-dates-upright.postext",
-        "bytes": 17543,
+        "bytes": 18814,
         "folio": "90be425d",
         "chapters": [
           {
             "pages": 7,
-            "hash": "b801b98bde04870d",
-            "lines": "d3d2773063908636"
+            "hash": "d1cd797ac2a17132",
+            "lines": "f613c2c921019e47"
           }
         ]
       },
@@ -239,6 +239,15 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -278,13 +287,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 301,
-        "designElements": 15,
+        "configLeaves": 449,
+        "designElements": 22,
         "directives": [
           ":::paragraphs"
         ],
@@ -337,6 +347,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-running-heads",
           "tate-chu-yoko",
           "unnumbered-headings",
@@ -362,16 +373,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -385,13 +386,13 @@
       }
     },
     "es": {
-      "hash8": "dc8dde9d",
-      "vdtHash": "19979957bde8252528dec86f3268d8e3a14ca098",
+      "hash8": "b79b11d6",
+      "vdtHash": "501130834effe6a3a1da2dbc765d5dc6ec3f3cf5",
       "timings": {
-        "importMs": 1684,
-        "fontsMs": 3405,
-        "buildMs": 82,
-        "totalMs": 6684,
+        "importMs": 768,
+        "fontsMs": 1410,
+        "buildMs": 75,
+        "totalMs": 2864,
         "builds": 1
       },
       "specimen": {
@@ -413,7 +414,7 @@
           "Noto Serif TC"
         ],
         "pages": 7,
-        "ownLines": 181
+        "ownLines": 177
       },
       "pages": [
         {
@@ -490,7 +491,7 @@
           "h": 1413,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 20088,
+          "bytes": 34828,
           "alt": "Página 七: 注釋."
         }
       ],
@@ -527,18 +528,18 @@
       },
       "pdf": {
         "file": "chinese-dates-upright.pdf",
-        "bytes": 307858,
+        "bytes": 316600,
         "pages": 7
       },
       "sandbox": {
         "file": "chinese-dates-upright.postext",
-        "bytes": 17570,
+        "bytes": 18846,
         "folio": "90be425d",
         "chapters": [
           {
             "pages": 7,
-            "hash": "657bc68940c84c83",
-            "lines": "b11ea994b3d001d6"
+            "hash": "ebbec51e1bf51e28",
+            "lines": "fb65395d0df5f087"
           }
         ]
       },
@@ -613,6 +614,15 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -652,13 +662,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 301,
-        "designElements": 15,
+        "configLeaves": 449,
+        "designElements": 22,
         "directives": [
           ":::paragraphs"
         ],
@@ -711,6 +722,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-running-heads",
           "tate-chu-yoko",
           "unnumbered-headings",
@@ -735,16 +747,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

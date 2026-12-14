@@ -14,7 +14,7 @@
       "warichu", "right-binding", "heading-styles", "section-running-heads",
       "unnumbered-headings", "design-anchoring", "design-images", "heading-numbering",
       "heading-attributes", "chinese-numerals", "cjk-fonts", "paragraph-styles",
-      "mirrored-margins", "page-size", "page-background", "color-palette", "pdf-export"
+      "mirrored-margins", "page-size", "page-background", "screen-overrides", "pdf-export"
     ]
   },
   "answers": ["Q104", "Q90", "Q87"],
@@ -26,7 +26,7 @@
     "cjk-source-script-mix"
   ],
   "related": ["red-ink-commentary", "vertical-novel-right-bound", "baseline-grid-book-page", "certificate-single-page"],
-  "engine": { "postext": "1.25.0", "postextPdf": "1.25.0" },
+  "engine": { "postext": "1.137.1", "postextPdf": "1.137.1" },
   "kit": ["core", "fonts", "viewer", "pdf", "images", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -68,5 +68,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-29",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

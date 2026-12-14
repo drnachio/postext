@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "vertical-newspaper-tiers",
-  "sourceHash": "32c1ce2765cd4187b791e7043af1db0f0801dca6cace19f263b0e205cac37a56",
+  "sourceHash": "c840abab6e218bb5d10e56c11316fe09ac9170ca599fb76d3164b08185ebc165",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.625Z",
+  "capturedAt": "2026-12-14T21:02:57.491Z",
   "variants": {
     "en": {
-      "hash8": "5a3192db",
-      "vdtHash": "cf2f7dea811908e83d27c17d45b0424dd5be5cca",
+      "hash8": "90dfbaa2",
+      "vdtHash": "c149663db10241bb575021194626cfcc3173b915",
       "timings": {
-        "importMs": 2563,
-        "fontsMs": 6033,
-        "buildMs": 131,
-        "totalMs": 9754,
+        "importMs": 814,
+        "fontsMs": 2133,
+        "buildMs": 110,
+        "totalMs": 3701,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Noto Serif TC"
         ],
         "pages": 2,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -96,12 +96,12 @@
       },
       "sandbox": {
         "file": "vertical-newspaper-tiers.postext",
-        "bytes": 26673,
+        "bytes": 27679,
         "folio": "e5cb273f",
         "chapters": [
           {
             "pages": 2,
-            "hash": "8f66eda5757c6ad7",
+            "hash": "0dff264d962dfeaf",
             "lines": "0ab335fd60b3f951"
           }
         ]
@@ -210,6 +210,16 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -251,13 +261,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 367,
-        "designElements": 20,
+        "configLeaves": 563,
+        "designElements": 32,
         "directives": [
           ":::callout",
           ":::columns",
@@ -326,6 +337,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "span-boxes",
           "vertical-writing"
         ],
@@ -349,11 +361,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -367,13 +374,13 @@
       }
     },
     "es": {
-      "hash8": "bcc74d03",
-      "vdtHash": "fc6d9ffa8989d4767d45e22f380aa76440036d76",
+      "hash8": "8521be73",
+      "vdtHash": "03412919333ed3440719d0272bc3719cf9668d87",
       "timings": {
-        "importMs": 2582,
-        "fontsMs": 4967,
-        "buildMs": 99,
-        "totalMs": 8749,
+        "importMs": 817,
+        "fontsMs": 2342,
+        "buildMs": 98,
+        "totalMs": 3888,
         "builds": 1
       },
       "specimen": {
@@ -396,7 +403,7 @@
           "Noto Serif TC"
         ],
         "pages": 2,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -452,12 +459,12 @@
       },
       "sandbox": {
         "file": "vertical-newspaper-tiers.postext",
-        "bytes": 26667,
+        "bytes": 27682,
         "folio": "e5cb273f",
         "chapters": [
           {
             "pages": 2,
-            "hash": "97780591b3fcc7f7",
+            "hash": "368e779953a84a9f",
             "lines": "55ff21a9162bfef9"
           }
         ]
@@ -566,6 +573,16 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -607,13 +624,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 367,
-        "designElements": 20,
+        "configLeaves": 563,
+        "designElements": 32,
         "directives": [
           ":::callout",
           ":::columns",
@@ -682,6 +700,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "span-boxes",
           "vertical-writing"
         ],
@@ -704,11 +723,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",

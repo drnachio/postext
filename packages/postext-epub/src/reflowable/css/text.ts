@@ -100,6 +100,8 @@ export function createTextRules(deps: TextRulesDeps) {
     body.referenceBold && `font-weight: ${body.boldFontWeight}`,
     body.referenceItalic && 'font-style: italic',
   ]));
+  out.push(rule('a.pt-ref strong, a.pt-ref b, a.pt-ref em, a.pt-ref i', ['color: inherit']));
+  out.push(rule('a.pt-cite', ['color: inherit', 'text-decoration: none']));
   out.push(rule('a.pt-pageref', ['text-decoration: none']));
   out.push(rule('sup, sub', ['line-height: 0', 'font-size: 0.7em']));
 
@@ -140,6 +142,8 @@ export function createTextRules(deps: TextRulesDeps) {
       lineSpanMargin !== undefined ? bm(`${round(lineSpanMargin / hPx)}em`) : bm(topM, botM),
       // 字下げ: the indent counts body characters.
       level.indent && px(level.indent) > 0 && `margin-inline-start: ${round(px(level.indent) / hPx)}em`,
+      // Heading first-line indent (e.g. GB/T 9704 空二字，回行顶格, #2132) counts body ems.
+      level.firstLineIndent && px(level.firstLineIndent) > 0 && `text-indent: ${round(px(level.firstLineIndent) / hPx)}em`,
       'hyphens: manual',
       '-epub-hyphens: manual',
       'page-break-after: avoid',
@@ -155,9 +159,14 @@ export function createTextRules(deps: TextRulesDeps) {
       ]));
     }
   }
+  const zeroedLevelMargins = headings.levels.some((l) => !l.advancedDesign?.enabled && (px(l.marginTop, px(l.fontSize)) === 0 || px(l.marginBottom, px(l.fontSize)) === 0));
   for (const style of config.headingStyles) {
     const o = style.overrides;
     const sPx = o.fontSize ? px(o.fontSize) : undefined;
+    const adv = Boolean(o.advancedDesign?.enabled);
+    const mt = o.marginTop !== undefined ? px(o.marginTop, sPx ?? bodyPx) : undefined;
+    const mb = o.marginBottom !== undefined ? px(o.marginBottom, sPx ?? bodyPx) : undefined;
+    const restoreMargins = adv && ((mt === undefined && mb === undefined && zeroedLevelMargins) || mt === 0 || mb === 0);
     out.push(rule(`.${idOf('hs-', style.id)}`, [
       o.fontFamily && fam(o.fontFamily),
       sPx !== undefined && `font-size: ${round(sPx / bodyPx)}em`,
@@ -165,6 +174,9 @@ export function createTextRules(deps: TextRulesDeps) {
       o.italic !== undefined && `font-style: ${o.italic ? 'italic' : 'normal'}`,
       o.color && color(o.color),
       o.textTransform && `text-transform: ${o.textTransform === 'uppercase' ? 'uppercase' : 'none'}`,
+      restoreMargins && bm('1.5em', '0.5em'),
+      'indent' in o && `margin-inline-start: ${o.indent ? `${round(px(o.indent) / (sPx ?? bodyPx))}${sPx !== undefined ? 'em' : 'rem'}` : '0'}`,
+      'firstLineIndent' in o && `text-indent: ${o.firstLineIndent ? `${round(px(o.firstLineIndent) / (sPx ?? bodyPx))}${sPx !== undefined ? 'em' : 'rem'}` : '0'}`,
     ]));
   }
   out.push(rule('.pt-part-title', ['text-align: center', 'margin-block-start: 3em']));

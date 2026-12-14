@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 081 · Dates and acronyms upright in vertical text ═══════
 // https://postext.dev/en/cookbook/chinese-dates-upright
 // Code: MIT · Text: 1912 documents, zh.wikisource (CC BY-SA 4.0); notes (CC BY 4.0)
-// Fonts: Noto Serif TC, Noto Sans TC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Noto Serif TC, Noto Sans TC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 // Two founding documents of the Republic of China, 1912, set vertically as a reader.
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates,
@@ -14,11 +14,7 @@ const RECIPE = 'chinese-dates-upright';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: ink, the vermilion of a seal, and the paper of a gazette
 const palette = {
-  ink: '#1e1a17', // text: a warm near-black
-  seal: '#b1291f', // the one accent: the bands, the seal notes, the chapter heads
-  tint: '#f6dccf', // the cover's double rule, a pale vermilion
-  muted: '#6d645b', // fore-edge heads, the colophon
-  paper: '#fffdf8',
+  ink: '#1e1a17', seal: '#b1291f', tint: '#f6dccf', muted: '#6d645b', paper: '#fffdf8',
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -26,17 +22,10 @@ const colorPalette = [
   { id: 'main-color', name: 'seal (defaults)', value: { hex: palette.seal, model: 'hex' } },
 ];
 // #endregion
-
-const SONG = 'Noto Serif TC'; // 宋/明: the documents
-const HEI = 'Noto Sans TC'; // 黑: titles, heads, labels
-const KAI = 'LXGW WenKai TC'; // 楷: the editor's headnotes and notes
-const BODY = 12; // pt, 小四
-const LEAD = 21; // pt: a line gap of 0.75 em
-const CHARS = 44; // characters to a line
-const LINE = (CHARS * BODY * 25.4) / 72; // mm: the length of a line, 186.3
-const TRIM = { w: 184, h: 260 }; // mm, 16开
-const MARGIN = { top: 30, bottom: 22, side: 20 }; // mm, minimums: 天头 deeper than 地脚
-
+const [SONG, HEI, KAI] = ['Noto Serif TC', 'Noto Sans TC', 'LXGW WenKai TC']; // 宋/明, 黑, 楷
+const [BODY, LEAD, CHARS] = [12, 21, 44]; // pt 小四, 0.75 em gap, 44 chars per line
+const LINE = (CHARS * BODY * 25.4) / 72; // mm: line length, 186.3
+const TRIM = { w: 184, h: 260 }, MARGIN = { top: 30, bottom: 22, side: 20 }; // 16开; 天头 > 地脚
 // #region answer: vertical text where numbers of one or two digits stand upright
 const layout = { layoutType: 'single', writingMode: 'vertical-rl' }; // binding 'auto': right
 const cjk = {
@@ -51,29 +40,26 @@ const cjk = {
 // #endregion
 
 // #region opener: a vermilion band down the right edge, where each document begins
-// The margins are minimums: the grid centres the 44 characters (186.3 mm) between them,
-// so the type area starts HEAD mm down the sheet. The band's title starts there too.
+// The grid centres 44 characters (186.3 mm) between margins; the band's title starts at HEAD.
 const HEAD = MARGIN.top + (TRIM.h - MARGIN.top - MARGIN.bottom - LINE) / 2;
 const BAND = 42; // mm from the right trim edge: where a reader of vertical text starts
-const onBand = { color: col('paper'), overflow: 'wrap' };
+const onBand = { fontFamily: HEI, color: col('paper'), align: 'left', overflow: 'wrap' };
 // In the flow of a vertical page x runs down the sheet and y leftward from its right edge.
 const at = (x, y, extra = {}) => ({ anchor: { to: 'page', edge: 'top-left' },
   offset: { x: mm(x), y: mm(y) }, ...extra });
+const bandText = (id, content, size, extra) => ({ kind: 'text', id, content, ...onBand,
+  fontSize: pt(size), ...extra });
 const opener = {
-  enabled: true,
-  minHeight: mm(BAND - 15), // past the side margin (21.6 mm), 6 mm of paper before the text
+  enabled: true, minHeight: mm(BAND - 15), // past side margin (21.6 mm), 6 mm before the text
   slot: { elements: [
     { kind: 'box', id: 'band', style: { backgroundColor: col('seal') },
       placement: { anchor: { to: 'bleed', edge: 'top-left' }, size: { height: mm(BAND) } } },
-    { kind: 'text', id: 'title', content: '{titleText}', ...onBand, fontFamily: HEI,
-      fontWeight: 700, fontSize: pt(34), lineHeight: 1.2, letterSpacing: pt(4), align: 'left',
-      placement: at(HEAD, 8) },
-    { kind: 'text', id: 'latin', content: '{attr.latin}', ...onBand, fontFamily: HEI,
-      fontSize: pt(9), lineHeight: 1.6, align: 'left', placement: at(HEAD, 25) },
+    bandText('title', '{titleText}', 34, { fontWeight: 700, lineHeight: 1.2,
+      letterSpacing: pt(4), placement: at(HEAD, 8) }),
+    bandText('latin', '{attr.latin}', 9, { lineHeight: 1.6, placement: at(HEAD, 25) }),
     // The date ends where the lines of text end: align 'right' is the foot of a vertical line.
-    { kind: 'text', id: 'date', content: '{attr.date}', ...onBand, fontFamily: HEI,
-      fontWeight: 500, fontSize: pt(13), lineHeight: 1.2, align: 'right',
-      placement: at(HEAD, 24, { size: { width: mm(LINE) } }) },
+    bandText('date', '{attr.date}', 13, { fontWeight: 500, lineHeight: 1.2, align: 'right',
+      placement: at(HEAD, 24, { size: { width: mm(LINE) } }) }),
   ] },
 };
 // #endregion
@@ -95,9 +81,8 @@ const frame = (id, inset, width) => ({ kind: 'box', id,
   style: { borderColor: col('tint'), borderWidth: pt(width) },
   placement: at(inset, inset, { size: { width: mm(TRIM.h - 2 * inset),
     height: mm(TRIM.w - 2 * inset) } }) });
-const coverLine = (id, content, y, align) => ({ kind: 'text', id, content, ...onBand,
-  fontFamily: HEI, fontWeight: 500, fontSize: pt(18), lineHeight: 1.2, align,
-  placement: at(HEAD, y, { size: { width: mm(LINE) } }) });
+const coverLine = (id, content, y, align) => bandText(id, content, 18, { fontWeight: 500,
+  lineHeight: 1.2, align, placement: at(HEAD, y, { size: { width: mm(LINE) } }) });
 const cover = {
   id: 'cover', numbered: false, toc: false, runningChapter: false,
   span: 'page', // a page-wide design is not cut at the foot of the column: the field bleeds
@@ -106,11 +91,9 @@ const cover = {
     { kind: 'box', id: 'field', style: { backgroundColor: col('seal') },
       placement: { anchor: { to: 'bleed', edge: 'top-left' }, size: { height: mm(TRIM.w) } } },
     frame('rule-outer', 11, 1.6), frame('rule-inner', 13, 0.5), // 文武線: thick, then thin
-    { kind: 'text', id: 'title', content: '{titleText}', ...onBand, fontFamily: HEI,
-      fontWeight: 700, fontSize: pt(56), lineHeight: 1.1, letterSpacing: pt(5.6), align: 'left',
-      placement: at(HEAD, 26) },
-    { kind: 'text', id: 'latin', content: '{attr.latin}', ...onBand, fontFamily: HEI,
-      fontSize: pt(11), lineHeight: 1.4, align: 'left', placement: at(HEAD, 51) },
+    bandText('title', '{titleText}', 56, { fontWeight: 700, lineHeight: 1.1,
+      letterSpacing: pt(5.6), placement: at(HEAD, 26) }),
+    bandText('latin', '{attr.latin}', 11, { lineHeight: 1.4, placement: at(HEAD, 51) }),
     coverLine('first', '臨時大總統宣言書', 104, 'left'),
     coverLine('first-date', '1912年1月1日', 104, 'right'),
     coverLine('second', '中華民國臨時約法', 118, 'left'),
@@ -119,56 +102,65 @@ const cover = {
 };
 // #endregion
 
-const config = () => ({
-  locale: 'zh-Hant', // Taiwan conventions: centred punctuation (gotcha: cjk-locale-tag)
-  colorPalette,
-  page: {
-    sizePreset: 'custom', width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150,
-    backgroundColor: col('paper'),
+const [ink, z] = [col('ink'), pt(0)];
+const kai = { fontFamily: KAI, fontSize: pt(10.5), lineHeight: pt(LEAD), color: ink };
+const paraStyles = [
+  // 低二格: the editor's Kai, two body cells lower (pt: the Kai's own em is off the grid).
+  { id: 'headnote', ...kai, indent: pt(2 * BODY), firstLineIndent: pt(2 * BODY),
+    marginBottom: pt(LEAD) },
+  { id: 'note', ...kai, firstLineIndent: z, hangingIndent: em(1) },
+  { id: 'order', firstLineIndent: em(2), marginTop: z },
+  { id: 'dateline', textAlign: 'left', indent: em(12), firstLineIndent: z },
+  // The seal notice starts 22 cells down, a cell past the end of 大中華民國元年元旦.
+  { id: 'seal', fontFamily: HEI, fontSize: pt(10.5), color: col('seal'), textAlign: 'left',
+    indent: pt(22 * BODY), firstLineIndent: z },
+  { id: 'article', firstLineIndent: z, hangingIndent: em(2) },
+  { id: 'item', indent: em(2), firstLineIndent: z, hangingIndent: em(2) },
+  { id: 'colophon', fontFamily: HEI, fontSize: pt(7.5), lineHeight: pt(LEAD), color: col('muted'),
+    textAlign: 'left', firstLineIndent: z, marginTop: pt(LEAD) },
+];
+// Screen edition (htmlViewer.overrides): horizontal flow with compact container-fitted bands.
+const sText = (id, content, size, x, y, extra, edge = 'top-left') => bandText(id, content, size,
+  { placement: { anchor: { to: 'container', edge }, offset: { x: mm(x), y: mm(y) } }, ...extra });
+const sBox = (h, els) => ({ enabled: true, minHeight: mm(h + 4), slot: { elements: [{ kind: 'box',
+  id: 'band', style: { backgroundColor: col('seal') }, placement: { anchor: { to: 'container',
+    edge: 'top-left' }, size: { width: 'fill', height: mm(h) } } }, ...els] } });
+const m14 = mm(14);
+const screen = {
+  page: { margins: { top: m14, bottom: m14, left: m14, right: m14, mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' }, cjk: { grid: { enabled: false } },
+  header: { elements: [] },
+  headingStyles: [{ ...cover, span: 'column', advancedDesign: sBox(28, [
+    sText('title', '{titleText}', 24, 6, 5, { fontWeight: 700, letterSpacing: pt(2.4) }),
+    sText('latin', '{attr.latin}', 9.5, 6, 17),
+  ]) }],
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+    marginTop: mm(8), marginBottom: z, advancedDesign: sBox(24, [
+      sText('title', '{titleText}', 20, 6, 4, { fontWeight: 700, letterSpacing: pt(2) }),
+      sText('latin', '{attr.latin}', 8.5, 6, 15),
+      sText('date', '{attr.date}', 10, -6, 14, { fontWeight: 500, align: 'right' }, 'top-right'),
+    ]) }] },
+  paragraphStyles: paraStyles.map((s) => (s.id === 'dateline' || s.id === 'seal'
+    ? { ...s, textAlign: 'right', indent: z } : s)),
+};
+const config = {
+  locale: 'zh-Hant', colorPalette, layout, cjk, header, footer: { elements: [] },
+  htmlViewer: { overrides: screen }, headingStyles: [cover], // gotcha: cjk-locale-tag
+  page: { sizePreset: 'custom', width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150,
+    backgroundColor: col('paper'), pageNumbering: { format: 'trad-chinese-informal' }, // 一, 二…
     margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.side),
-      right: mm(MARGIN.side), mirror: true },
-    pageNumbering: { format: 'trad-chinese-informal' }, // 一, 二, 三…
-  },
-  layout,
-  cjk,
-  bodyText: {
-    fontFamily: SONG, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify', firstLineIndent: em(2), indentAfterHeading: true,
-  },
-  headings: {
-    fontFamily: HEI, color: col('seal'), fontWeight: 700,
-    levels: [
-      // Each document opens on the next page, whichever side that is.
-      { level: 1, breakBefore: { enabled: true, parity: 'any' }, advancedDesign: opener },
-      { level: 2, fontSize: pt(BODY), lineHeight: pt(LEAD), marginTop: pt(LEAD),
-        marginBottom: pt(0) },
-    ],
-  },
-  headingStyles: [cover],
-  paragraphStyles: [
-    // 低二格: the editor's Kai, two body cells lower (pt: the Kai's own em is off the grid).
-    { id: 'headnote', fontFamily: KAI, fontSize: pt(10.5), lineHeight: pt(LEAD), color: col('ink'),
-      indent: pt(2 * BODY), firstLineIndent: pt(2 * BODY), marginBottom: pt(LEAD) },
-    { id: 'note', fontFamily: KAI, fontSize: pt(10.5), lineHeight: pt(LEAD),
-      color: col('ink'), firstLineIndent: pt(0), hangingIndent: em(1) },
-    { id: 'order', firstLineIndent: em(2), marginTop: pt(0) },
-    { id: 'dateline', textAlign: 'left', indent: em(12), firstLineIndent: pt(0) },
-    // The seal notice starts 22 cells down, a cell past the end of 大中華民國元年元旦.
-    { id: 'seal', fontFamily: HEI, fontSize: pt(10.5), color: col('seal'), textAlign: 'left',
-      indent: pt(22 * BODY), firstLineIndent: pt(0) },
-    { id: 'article', firstLineIndent: pt(0), hangingIndent: em(2) },
-    { id: 'item', indent: em(2), firstLineIndent: pt(0), hangingIndent: em(2) },
-    { id: 'colophon', fontFamily: HEI, fontSize: pt(7.5), lineHeight: pt(LEAD),
-      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
-  ],
-  header,
-  footer: { elements: [] },
-});
-
+      right: mm(MARGIN.side), mirror: true } },
+  bodyText: { fontFamily: SONG, fontSize: pt(BODY), lineHeight: pt(LEAD), color: ink,
+    boldColor: ink, italicColor: ink, referenceColor: ink, textAlign: 'justify',
+    firstLineIndent: em(2), indentAfterHeading: true },
+  headings: { fontFamily: HEI, color: col('seal'), fontWeight: 700, levels: [
+    { level: 1, breakBefore: { enabled: true, parity: 'any' }, advancedDesign: opener },
+    { level: 2, fontSize: pt(BODY), lineHeight: pt(LEAD), marginTop: pt(LEAD), marginBottom: z },
+  ] },
+  paragraphStyles: paraStyles,
+};
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
-
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 // Every face the pages paint; the Chinese ones by files (gotcha: cjk-fonts-slices).
 const FONTS = { 'Noto Serif TC': ['400'], 'Noto Sans TC': ['400', '500', '700'],
@@ -181,15 +173,13 @@ const kaiText = voice('headnote|note');
 const heiText = (markdown.match(/^#.*$/gm) ?? []).join('') + voice('seal|colophon')
   + '臨時大總統宣言書1912年1月1日中華民國臨時約法1912年3月11日一二三四五六七八九十';
 // #endregion
-
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [SONG]: FONTS[SONG] }, markdown, { vertical: true });
-await loadCjkFonts({ [HEI]: FONTS[HEI] }, heiText, { vertical: true });
-await loadCjkFonts({ [KAI]: FONTS[KAI] }, kaiText, { vertical: true });
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+for (const [f, tx] of [[SONG, markdown], [HEI, heiText], [KAI, kaiText]]) {
+  await loadCjkFonts({ [f]: FONTS[f] }, tx, { vertical: true });
+}
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Two documents of 1912', es: 'Dos documentos de 1912' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: cjkPdfProvider }), `${RECIPE}.pdf`);
-
 // @kit core fonts viewer pdf cjk

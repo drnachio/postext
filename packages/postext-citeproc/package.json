@@ -57,7 +57,17 @@
   },
   "files": [
     "dist",
-    "THIRD_PARTY_LICENSES.md"
+    "THIRD_PARTY_LICENSES.md",
+    "!dist/**/*.map",
+    "!dist/**/*.test.*",
+    "!dist/**/*.test-helper.*",
+    "!dist/**/*.bench.*",
+    "!dist/**/*.harness.*",
+    "!dist/**/*.fixture.*",
+    "!dist/**/__tests__",
+    "!dist/**/__bench__",
+    "!dist/**/__fixtures__",
+    "!dist/**/fixtures"
   ],
   "exports": {
     ".": {
@@ -79,7 +89,7 @@
   ],
   "scripts": {
     "embed": "node scripts/embed-csl.mjs",
-    "build": "rm -rf dist && node scripts/embed-csl.mjs && tsc",
+    "build": "rm -rf dist && node scripts/embed-csl.mjs && tsc -p tsconfig.build.json",
     "dev": "node scripts/embed-csl.mjs && tsc --watch",
     "check-types": "node scripts/embed-csl.mjs && tsc --noEmit",
     "lint": "eslint .",
@@ -91,15 +101,15 @@
     "postext": "workspace:~"
   },
   "dependencies": {
-    "citeproc": "^2.4.63"
+    "citeproc": "^2.5.0"
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",
-    "@types/node": "^26.6.5",
-    "eslint": "^10.13.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
     "postext": "workspace:*",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.0",
-    "vitest": "^5.0.5"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   }
 }

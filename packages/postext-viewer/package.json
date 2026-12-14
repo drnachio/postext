@@ -54,7 +54,17 @@
     "directory": "packages/postext-viewer"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.map",
+    "!dist/**/*.test.*",
+    "!dist/**/*.test-helper.*",
+    "!dist/**/*.bench.*",
+    "!dist/**/*.harness.*",
+    "!dist/**/*.fixture.*",
+    "!dist/**/__tests__",
+    "!dist/**/__bench__",
+    "!dist/**/__fixtures__",
+    "!dist/**/fixtures"
   ],
   "sideEffects": [
     "**/*.css"
@@ -84,7 +94,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc && node scripts/styles.mjs",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/styles.mjs",
     "dev": "tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
@@ -103,15 +113,15 @@
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.3.0",
-    "eslint": "^10.13.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "eslint": "^10.17.0",
     "postext": "workspace:*",
-    "puppeteer-core": "^25.15.0",
+    "puppeteer-core": "^26.1.0",
     "react": "^19.3.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.0",
-    "vite": "^8.3.4",
-    "vitest": "^5.0.5"
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

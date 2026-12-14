@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildReflowablePublication } from './index.js';
+import { appendLine, type InlineContext, type TextSink } from './inline.js';
 import { buildBundle } from 'postext';
-import type { PostextConfig } from 'postext';
+import type { PostextConfig, VDTLine } from 'postext';
 import '../__tests__/sampleBook.js';
 
 const pt = (value: number) => ({ value, unit: 'pt' as const });
@@ -90,5 +91,73 @@ describe('CJK proper-name, book-title and emphasis marks in reflowable EPUB (#21
     expect(css).toMatch(/aside\.pt-callout-chars > \.pt-callout-title \{[^}]*text-align: start;/);
     expect(css).toMatch(/ol > li > \.pt-lbl:first-child \{[^}]*font-family: "Noto Sans TC", sans-serif;/);
     expect(css).toMatch(/figure img \{[^}]*max-height: calc\(100vh - 2em\);[^}]*max-width: calc\(100vw - 2em\);/);
+  });
+
+  it('honours heading level and headingStyle firstLineIndent in body ems (#2132)', async () => {
+    const { css } = await buildSample(
+      '# 通知\n\n## 培训时间\n\n### 排版规范\n\n# 附件 {style="annex"}\n\n正文。\n',
+      {
+        locale: 'zh-Hans',
+        layout: { writingMode: 'horizontal-tb' },
+        bodyText: { fontFamily: 'Noto Serif SC', fontSize: pt(15.75), lineHeight: pt(29) },
+        headings: {
+          levels: [
+            { level: 1, fontSize: pt(22), fontWeight: 900 },
+            { level: 2, fontSize: pt(15.75), lineHeight: pt(29), firstLineIndent: { value: 2, unit: 'em' } },
+            { level: 3, fontSize: pt(31.5), lineHeight: pt(36), firstLineIndent: { value: 2, unit: 'em' } },
+          ],
+        },
+        headingStyles: [
+          { id: 'annex', firstLineIndent: pt(0) },
+          { id: 'indented', firstLineIndent: { value: 2, unit: 'em' } },
+        ],
+      },
+    );
+    expect(css).toMatch(/h2 \{[^}]*text-indent: 2em;/);
+    expect(css).toMatch(/h3 \{[^}]*text-indent: 1em;/);
+    expect(css).toMatch(/\.hs-annex \{[^}]*text-indent: 0;/);
+    expect(css).toMatch(/\.hs-indented \{[^}]*text-indent: 2rem;/);
+  });
+
+  it('preserves a source space consumed at a CJK/Latin line break without adding one to unspaced CJK (#2133)', () => {
+    const ctx: InlineContext = { doc: 0, lang: 'zh-Hant', basePx: 14, noteRef: () => true };
+    const mkLine = (text: string, plainStart: number, plainEnd: number): VDTLine => ({
+      text,
+      bbox: { x: 0, y: 0, width: 100, height: 12 },
+      baseline: 10,
+      hyphenated: false,
+      plainStart,
+      plainEnd,
+    });
+    const spaced: TextSink = { inl: [] };
+    appendLine(spaced, mkLine('read 山月', 0, 7), ctx);
+    appendLine(spaced, mkLine('here', 8, 12), ctx);
+    expect(spaced.inl.map((i) => (i.t === 'text' ? i.text : '')).join('')).toBe('read 山月 here');
+
+    const unspaced: TextSink = { inl: [] };
+    appendLine(unspaced, mkLine('明月光', 0, 3), ctx);
+    appendLine(unspaced, mkLine('疑是', 3, 5), ctx);
+    expect(unspaced.inl.map((i) => (i.t === 'text' ? i.text : '')).join('')).toBe('明月光疑是');
+  });
+
+  it('restores heading margins for headingStyles with advancedDesign when base level zeroed margins (#2133)', async () => {
+    const { css } = await buildSample(
+      '# Night Thoughts {style="en"}\n\nVerse.\n\n# 靜夜思 {style="zh"}\n\n牀前明月光。\n',
+      {
+        locale: 'zh-Hant',
+        layout: { writingMode: 'horizontal-tb' },
+        headings: {
+          fontFamily: 'Noto Serif TC',
+          fontWeight: 400,
+          levels: [{ level: 1, marginTop: pt(0), marginBottom: pt(0) }],
+        },
+        headingStyles: [
+          { id: 'en', fontFamily: 'Source Serif 4', italic: true, advancedDesign: { enabled: true, slot: { elements: [] } } },
+          { id: 'zh', fontWeight: 700, advancedDesign: { enabled: true, slot: { elements: [] } } },
+        ],
+      },
+    );
+    expect(css).toMatch(/\.hs-en \{[^}]*margin: 1\.5em 0 0\.5em;/);
+    expect(css).toMatch(/\.hs-zh \{[^}]*margin: 1\.5em 0 0\.5em;/);
   });
 });

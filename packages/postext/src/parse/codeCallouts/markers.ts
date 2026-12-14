@@ -40,12 +40,17 @@ export interface CodeCalloutReading {
 const COMMENTS_BY_LANG: Record<string, readonly string[]> = {};
 for (const [openers, langs] of [
   [['//'], 'js javascript jsx ts typescript tsx java c h cpp c++ cc hpp cs csharp go golang rust rs swift kotlin kt scala php dart groovy gradle objc objective-c fsharp f# zig v solidity proto protobuf jsonc json5 scss less'],
-  [['#'], 'python py sh bash zsh shell console shellsession fish ruby rb perl pl r yaml yml toml makefile make dockerfile powershell ps1 elixir ex exs nim julia jl crystal tcl nginx conf ini properties gdscript coffee graphql gql'],
+  [['#'], 'python py sh bash zsh shell console shellsession fish ruby rb perl pl r yaml yml toml makefile make dockerfile powershell ps1 elixir ex exs nim julia jl crystal tcl nginx conf properties gdscript coffee graphql gql'],
   [['--'], 'sql mysql postgresql psql plsql sqlite lua haskell hs elm ada vhdl purescript'],
   [[';;', ';'], 'lisp clojure clj cljs edn scheme racket elisp emacs-lisp asm nasm x86asm wat'],
-  [['%'], 'tex latex matlab octave erlang erl prolog'],
+  [['%'], 'tex latex matlab octave erlang erl prolog postscript'],
   [["'"], 'vb vba vbnet vbscript basic'],
+  [['!'], 'fortran f90 f95 f03 f08'],
+  [['"'], 'vim vimscript viml'],
+  [['NB.'], 'j'],
+  [['\\'], 'forth'],
   [['//', '#'], 'php'],
+  [[';', '#'], 'ini'],
 ] as const) {
   for (const lang of langs.split(' ')) COMMENTS_BY_LANG[lang] = openers;
 }
@@ -107,14 +112,21 @@ export function readLineMarkers(line: string, stripComment: boolean, extraCommen
   const comments = extraComment?.trim() ? [extraComment.trim()] : lineCommentsOf(lang);
   const commentBefore = (text: string): { at: number; empty: boolean } | undefined => {
     // The comment that ends `text`: the earliest opener after a space (or
-    // at the start), and whether anything but spaces follows it.
+    // at the start), and whether anything but spaces follows it. When that
+    // one holds more (a note, or an opener that was a string's quote, as
+    // `"` in Vimscript), a later opener with nothing after it is the
+    // comment that held only the markers.
     let best: { at: number; empty: boolean } | undefined;
+    let lastEmpty: number | undefined;
     for (const c of comments) {
       const m = new RegExp(`^([^]*?\\s|)${escapeRe(c)}([^]*)$`).exec(text);
       if (!m) continue;
       const at = m[1]!.length;
       if (!best || at < best.at) best = { at, empty: m[2]!.trim() === '' };
+      const e = new RegExp(`^([^]*\\s|)${escapeRe(c)}\\s*$`).exec(text);
+      if (e && (lastEmpty === undefined || e[1]!.length > lastEmpty)) lastEmpty = e[1]!.length;
     }
+    if (best && !best.empty && lastEmpty !== undefined) return { at: lastEmpty, empty: true };
     return best;
   };
   const markersOf = (run: string): string[] => [...run.matchAll(MARKER)].map((m) => m[1] ?? m[2]!);

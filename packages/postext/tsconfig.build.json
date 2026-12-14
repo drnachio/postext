@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "sourceMap": false,
+    "declarationMap": false
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.test-helper.ts",
+    "src/**/*.bench.ts",
+    "src/**/*.harness.ts",
+    "src/**/*.fixture.ts",
+    "src/**/__tests__/**",
+    "src/**/__bench__/**",
+    "src/**/__fixtures__/**",
+    "src/**/fixtures/**"
+  ]
+}

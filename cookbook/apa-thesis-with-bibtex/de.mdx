@@ -5,7 +5,7 @@ plain: "Ein Kapitel einer Doktorarbeit. Der Autor schreibt für jede Quelle eine
 description: "Ein Dissertationskapitel in Postext: Pandoc-Zitationen, von citeproc-js nach APA 7 formatiert, Verzeichnis aus BibTeX mit hängendem Einzug und Querverweisen."
 question: "Wie zitiere ich nach APA 7 und lasse das Literaturverzeichnis aus meiner BibTeX-Datei erzeugen?"
 aliases: ["APA", "APA 7", "Dissertation", "Doktorarbeit", "Abschlussarbeit", "BibTeX", "Zotero", "Literaturverzeichnis", "Autor-Jahr-Zitierweise", "citeproc"]
-pageNotes: { "1": "Seite 1: oben ein hellblaues Band mit dem Wort „CHAPTER“, dem Titel „Reading on Paper and on Screens: The State of the Evidence“ und rechts einer großen, hellen 2; darunter die ersten Absätze mit Autor-Jahr-Zitationen wie „(Tinker, 1963)“ und fetten blauen Verweisen auf „Section 2.1“, „2.2“ und „2.3“.", "2": "Seite 2: die Abschnitte 2.2 und 2.3 mit erzählenden Zitationen wie „Delgado et al. (2018)“, einer Zitation mit Seitenangabe „(Ibáñez Roca, 2023, pp. 12–15)“ und dem Beginn des unnummerierten Verzeichnisses „References“.", "3": "Seite 3: der Rest des Verzeichnisses „References“ nach APA 7, jeder Eintrag mit hängendem Einzug und vollständig ausgeschriebener DOI." }
+pageNotes: { "1": "Seite 1: oben ein hellblaues Band mit dem Wort „CHAPTER“, dem Titel „Reading on Paper and on Screens: The State of the Evidence“ und rechts einer großen, hellen 2; darunter die ersten Absätze mit Autor-Jahr-Zitationen wie „(Tinker, 1963)“ und fetten blauen Verweisen auf „Section 2.1“, „2.2“ und „2.3“.", "2": "Seite 2: die Abschnitte 2.2 und 2.3 unter einer linienunterlegten Kolumne, mit einer Seitenangabe „(Ibáñez Roca, 2023, pp. 12–15)“, erzählenden Zitationen wie „Dyson & Haselgrove (2001)“ und „Ackerman & Goldsmith (2011)“ sowie einem Verweis zurück auf „Section 2.1“.", "3": "Seite 3: das unnummerierte Verzeichnis „References“ auf einer eigenen Seite nach APA 7, zwölf alphabetisch geordnete Einträge mit hängendem Einzug und vollständig ausgeschriebener DOI." }
 ---
 
 ## Was Sie setzen
@@ -16,7 +16,7 @@ Das zweite Kapitel einer erziehungswissenschaftlichen Dissertation, den Forschun
 
 ### 1 · Eine Engine, ein Stil
 
-Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Postext erkennt die Zitationen und überlässt ihren Wortlaut einer Zitier-Engine, die einmal vor dem ersten Build registriert wird; `postext-citeproc` kapselt citeproc-js, die Engine von Zotero und Mendeley, mit sechzehn CSL-Stilen und deren Sprachdateien. `[@mangen2013]` ergibt „(Mangen et al., 2013)“, `@delgado2018` ohne eckige Klammern stellt die Autoren in den Satz, und `[@ibanez2023, pp. 12–15]` setzt den Seitenbereich in die Klammer. Ist das Dokument spanisch, nehmen dieselben Schlüssel ihre Bindewörter und Abkürzungen aus der spanischen Sprachdatei, denn die Engine folgt der Sprache des Dokuments.
+Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Postext erkennt die Zitationen und überlässt ihren Wortlaut einer Zitier-Engine, die einmal vor dem ersten Build registriert wird; `postext-citeproc` kapselt citeproc-js, die Engine von Zotero und Mendeley, mit sechzehn CSL-Stilen und deren Sprachdateien. `[@mangen2013]` ergibt „(Mangen et al., 2013)“, `@delgado2018` ohne eckige Klammern stellt die Autoren in den Satz, und `[@ibanez2023, pp. 12–15]` setzt den Seitenbereich in die Klammer. `hyphenateNames: false` verhindert, dass zitierte Nachnamen am Zeilenende getrennt werden, und im spanischen Dokument holen dieselben Schlüssel ihre Bindewörter und Abkürzungen aus der spanischen Sprachdatei.
 
 ### 2 · Die Quellen kommen aus einem BibTeX-Block
 
@@ -26,7 +26,7 @@ Der letzte Block des Kapitels ist `:::references{format=bibtex}` mit dem eingef�
 
 <Excerpt region="refs" />
 
-Die Überschrift des Verzeichnisses hat den Stil `references`, der sie im Inhaltsverzeichnis, aber außerhalb der Nummerierung hält, damit das Verzeichnis nicht zu Abschnitt 2.4 wird. `:ref{id="sec-speed"}` gibt „Section 2.2“ mit der Bezeichnung aus `crossRefs` aus und verlinkt auf die Überschrift; die Nummern stammen aus `startAt=2` am Kapiteltitel, demselben Zähler, den die Überschriften verwenden.
+Die Überschrift des Verzeichnisses hat den Stil `references`, der das Verzeichnis nach APA 7 auf einer neuen Seite samt Kolumnentitel beginnen lässt und es im Inhaltsverzeichnis, aber außerhalb der Nummerierung hält, damit es nicht zu Abschnitt 2.4 wird. `:ref{id="sec-speed"}` gibt „Section 2.2“ mit der Bezeichnung aus `crossRefs` aus und verlinkt auf die Überschrift; die Nummern stammen aus `startAt=2` am Kapiteltitel, demselben Zähler, den die Überschriften verwenden.
 
 ### 4 · Der Kapitelauftakt sitzt in einem Band
 

@@ -32,14 +32,15 @@ describe("style: machine-written phrasing", () => {
     expect(styleFindings("El título queda al nivel del número y el texto empieza en la misma línea.", "es")).toEqual([]);
   });
 
-  it("ignores code, excerpts, tags and maths", () => {
+  it("ignores code, excerpts, tags, maths and :::references blocks", () => {
     const mdx = [
       "```js\n// a seamless testament to delve\nconst x = 1;\n```",
       "Set `seamless: true` and <Excerpt region=\"answer\" />.",
       "{/* delve */}",
       "$$\\text{crucial}$$",
+      ":::references{format=csl-yaml}\n- id: schivelbusch1986\n  title: \"The Railway Journey\"\n:::",
     ].join("\n\n");
-    expect(proseOf(mdx)).not.toMatch(/seamless|delve|crucial/);
+    expect(proseOf(mdx)).not.toMatch(/seamless|delve|crucial|Journey/);
     expect(styleFindings(mdx, "en")).toEqual([]);
   });
 

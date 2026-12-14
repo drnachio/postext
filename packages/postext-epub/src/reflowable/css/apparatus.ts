@@ -45,7 +45,31 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('nav.pt-toc li > .pt-lbl:first-child', ['margin-inline-start: 0', 'min-width: 2em']));
   out.push(rule('.pt-toc-part', ['font-weight: bold', 'margin-block-start: 0.8em']));
   out.push(rule('.pt-toc-subtitle', ['font-style: italic', 'font-size: 0.9em']));
-  out.push(rule('p.pt-bib', ['padding-inline-start: 2em', 'text-indent: -2em', 'margin-block-end: 0.3em']));
+  const bib = config.citations.bibliography;
+  const bibPx = px(bib.fontSize);
+  const bibHang = round(px(bib.hangingIndent, bibPx) / bibPx);
+  const bibGap = round(px(bib.entrySpacing, bibPx) / bibPx);
+  out.push(rule('p.pt-bib-title', [
+    bibPx !== bodyPx && `font-size: ${round(bibPx / bodyPx)}em`,
+    bib.lineHeight && lh(bib.lineHeight, bibPx),
+    'text-indent: 0',
+    bodyHang && 'padding-inline-start: 0',
+    'margin-block-start: 1em',
+    'margin-block-end: 0.4em',
+    'text-align: start',
+    'page-break-after: avoid',
+    'break-after: avoid',
+  ]));
+  out.push(rule('p.pt-bib', [
+    bibPx !== bodyPx && `font-size: ${round(bibPx / bodyPx)}em`,
+    bib.lineHeight && lh(bib.lineHeight, bibPx),
+    `padding-inline-start: ${bibHang}em`,
+    `text-indent: -${bibHang}em`,
+    `margin-block-end: ${bibGap}em`,
+    'text-align: start',
+    'hyphens: manual',
+  ]));
+  out.push(rule('p.pt-bib a', ['overflow-wrap: anywhere']));
   // A glossary (#1988): term and definition on one line, turnovers hung.
   out.push(rule('dl.pt-gls', ['margin: 0']));
   out.push(rule('dl.pt-gls > div', ['padding-inline-start: 1.5em', 'text-indent: -1.5em', 'margin-block-end: 0.35em']));

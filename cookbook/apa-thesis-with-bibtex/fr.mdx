@@ -5,7 +5,7 @@ plain: "Un chapitre de thèse de doctorat. L’auteur écrit un code court pour 
 description: "Un chapitre de thèse dans Postext : citations Pandoc en APA 7 par citeproc-js, références BibTeX en retrait suspendu et renvois de section cliquables."
 question: "Comment citer mes sources en APA 7 et obtenir la liste des références à partir de mon fichier BibTeX ?"
 aliases: ["APA", "APA 7", "thèse", "mémoire", "thèse de doctorat", "BibTeX", "Zotero", "liste des références", "bibliographie", "auteur-date", "citeproc"]
-pageNotes: { "1": "Page 1 : un bandeau bleu pâle en haut de la page avec l’étiquette « CHAPTER », le titre « Reading on Paper and on Screens: The State of the Evidence » et un grand 2 clair à droite ; dessous, les premiers paragraphes avec des citations auteur-date comme « (Tinker, 1963) » et des liens bleus en gras vers « Section 2.1 », « 2.2 » et « 2.3 ».", "2": "Page 2 : les sections 2.2 et 2.3 avec des citations narratives comme « Delgado et al. (2018) », une citation avec localisation « (Ibáñez Roca, 2023, pp. 12–15) » et le début de la liste « References », non numérotée.", "3": "Page 3 : la suite de la liste « References » en APA 7, chaque entrée en retrait suspendu avec son DOI imprimé en entier." }
+pageNotes: { "1": "Page 1 : un bandeau bleu pâle en haut de la page avec l’étiquette « CHAPTER », le titre « Reading on Paper and on Screens: The State of the Evidence » et un grand 2 clair à droite ; dessous, les premiers paragraphes avec des citations auteur-date comme « (Tinker, 1963) » et des liens bleus en gras vers « Section 2.1 », « 2.2 » et « 2.3 ».", "2": "Page 2 : les sections 2.2 et 2.3 sous un titre courant souligné d’un filet, avec une citation localisée « (Ibáñez Roca, 2023, pp. 12–15) », des citations narratives comme « Dyson & Haselgrove (2001) » et « Ackerman & Goldsmith (2011) », et un renvoi vers « Section 2.1 ».", "3": "Page 3 : la liste « References », non numérotée, ouvrant une nouvelle page en APA 7, douze entrées triées par ordre alphabétique, chacune en retrait suspendu avec son DOI imprimé en entier." }
 ---
 
 ## Ce que vous allez composer
@@ -16,7 +16,7 @@ Le deuxième chapitre d’une thèse de doctorat en sciences de l’éducation, 
 
 ### 1 · Un moteur, un style
 
-Le code est dans [la réponse courte](#la-réponse-courte) plus haut. Postext repère les citations et laisse leur formulation à un moteur de citation, enregistré une fois avant la première composition ; `postext-citeproc` enveloppe citeproc-js, le moteur qu’utilisent Zotero et Mendeley, avec seize styles CSL et leurs fichiers de langue. `[@mangen2013]` donne « (Mangen et al., 2013) », `@delgado2018` sans crochets place les auteurs dans la phrase, et `[@ibanez2023, pp. 12–15]` reporte l’étendue de pages dans les parenthèses. Avec un document en espagnol, les mêmes clés prennent leurs mots de liaison et leurs abréviations dans le fichier de langue espagnol, car le moteur suit la langue du document.
+Le code est dans [la réponse courte](#la-réponse-courte) plus haut. Postext repère les citations et laisse leur formulation à un moteur de citation, enregistré une fois avant la première composition ; `postext-citeproc` enveloppe citeproc-js, le moteur qu’utilisent Zotero et Mendeley, avec seize styles CSL et leurs fichiers de langue. `[@mangen2013]` donne « (Mangen et al., 2013) », `@delgado2018` sans crochets place les auteurs dans la phrase, et `[@ibanez2023, pp. 12–15]` reporte l’étendue de pages dans les parenthèses. `hyphenateNames: false` évite de couper les noms d’auteurs en fin de ligne et, avec un document en espagnol, les mêmes clés prennent leurs mots de liaison et leurs abréviations dans le fichier de langue espagnol.
 
 ### 2 · Les références viennent d’un bloc BibTeX
 
@@ -26,7 +26,7 @@ Le dernier bloc du chapitre est `:::references{format=bibtex}`, avec l’export 
 
 <Excerpt region="refs" />
 
-Le titre des références prend le style `references`, qui le garde dans la table des matières mais hors de la numérotation : la liste ne devient pas la section 2.4. `:ref{id="sec-speed"}` imprime « Section 2.2 » à partir de l’étiquette de `crossRefs` et renvoie au titre ; les numéros viennent de `startAt=2` sur le titre du chapitre, le même compteur que celui des titres.
+Le titre des références prend le style `references`, qui ouvre la liste sur une nouvelle page avec son titre courant comme le demande l’APA 7 et la garde dans la table des matières hors de la numérotation : elle ne devient pas la section 2.4. `:ref{id="sec-speed"}` imprime « Section 2.2 » à partir de l’étiquette de `crossRefs` et renvoie au titre ; les numéros viennent de `startAt=2` sur le titre du chapitre, le même compteur que celui des titres.
 
 ### 4 · L’ouverture se loge dans un bandeau
 

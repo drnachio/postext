@@ -514,7 +514,8 @@ function splitJapanese(prose: string): { japanese: string; other: string } {
 }
 
 /** Prose only: drops fenced code, inline code, MDX/HTML tags, frontmatter
- *  delimiters and Postext directives, so identifiers never trigger a rule. */
+ *  delimiters, structured :::references blocks and Postext directives, so
+ *  identifiers and bibliographic records never trigger a rule. */
 export function proseOf(text: string): string {
   return text
     .replace(/^---\n[\s\S]*?\n---\n/, (fm) => fm.replace(/^[a-zA-Z]+:\s*/gm, "")) // keep frontmatter values
@@ -522,6 +523,7 @@ export function proseOf(text: string): string {
     .replace(/`[^`\n]*`/g, " ")
     .replace(/<[^>\n]*>/g, " ")
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, " ")
+    .replace(/^:::references\b[^\n]*\n[\s\S]*?\n:::[ \t]*$/gm, " ")
     .replace(/^:{2,3}.*$/gm, " ")
     .replace(/:(ref|chip|swatch)(\[[^\]]*\])?\{[^}]*\}/g, " ")
     .replace(/\$\$[\s\S]*?\$\$|\$[^$\n]*\$/g, " ");

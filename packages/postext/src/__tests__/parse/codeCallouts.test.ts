@@ -81,4 +81,22 @@ describe('code callouts (#2010)', () => {
     expect(readLineMarkers('x = 1 % <1>', true, '%')).toEqual({ keep: 5, marks: ['1'] });
     expect(readLineMarkers('echo hi <1>', true, undefined, 'bash')).toEqual({ keep: 7, marks: ['1'] });
   });
+
+  it('reads the end-of-line comments of more languages (#2140)', () => {
+    expect(readLineMarkers('x = 5 ! <1>', true, undefined, 'fortran')).toEqual({ keep: 5, marks: ['1'] });
+    expect(readLineMarkers('let x = 5 " <1>', true, undefined, 'vim')).toEqual({ keep: 9, marks: ['1'] });
+    expect(readLineMarkers('x =: 5 NB. <1>', true, undefined, 'j')).toEqual({ keep: 6, marks: ['1'] });
+    expect(readLineMarkers('5 CONSTANT x \\ <1>', true, undefined, 'forth')).toEqual({ keep: 12, marks: ['1'] });
+    expect(readLineMarkers('x 5 def % <1>', true, undefined, 'postscript')).toEqual({ keep: 7, marks: ['1'] });
+    expect(readLineMarkers('key = 1 ; <1>', true, undefined, 'ini')).toEqual({ keep: 7, marks: ['1'] });
+    expect(readLineMarkers('key = 1 # <1>', true, undefined, 'ini')).toEqual({ keep: 7, marks: ['1'] });
+  });
+
+  it('drops the comment that holds only the markers when the opener comes earlier too (#2140)', () => {
+    // `"` opens a Vimscript string as well as a comment.
+    expect(readLineMarkers('let s = "a b" " <1>', true, undefined, 'vim')).toEqual({ keep: 13, marks: ['1'] });
+    // A note in a comment stays; the empty comment after it goes.
+    expect(readLineMarkers('x = 1 // note // <1>', true, undefined, 'js')).toEqual({ keep: 13, marks: ['1'] });
+    expect(readLineMarkers('x = 1 // note <1>', true, undefined, 'js')).toEqual({ keep: 13, marks: ['1'] });
+  });
 });

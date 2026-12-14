@@ -34,7 +34,7 @@
   ],
   "workarounds": [],
   "related": ["apa-thesis-with-bibtex", "chinese-official-document", "journal-article-with-maths"],
-  "engine": { "postext": "1.34.0", "postextPdf": "1.34.0" },
+  "engine": { "postext": "1.137.1", "postextPdf": "1.137.1" },
   "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "page", "pages": "all" },
@@ -57,5 +57,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-01",
-  "updated": "2026-10-16"
+  "updated": "2026-12-14"
 }

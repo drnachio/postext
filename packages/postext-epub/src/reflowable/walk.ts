@@ -619,9 +619,8 @@ class DocWalker {
       lang: this.lang,
       basePx: fontPx(block.fontString),
       ...(vertical ? { vertical } : {}),
-      // Japanese only (#428): what Chinese vertical books export stays as
-      // it was.
-      ...(vertical && cjk?.region === 'japan' ? { tcy: { region: cjk.region, uprightDigits: cjk.uprightDigits } } : {}),
+      // Vertical CJK short numbers (`cjk.uprightDigits`) and Japanese !? pairs (#428, #2131).
+      ...(vertical && cjk && (cjk.region === 'japan' || cjk.uprightDigits > 0) ? { tcy: { region: cjk.region, uprightDigits: cjk.uprightDigits } } : {}),
       ...(cjk?.spaceAfterQuestion ? { spaceAfterQuestion: true } : {}),
       dotsClass: (cls) => this.book.dots.add(cls),
       noteRef: (id) => {
@@ -908,8 +907,9 @@ class DocWalker {
         this.book.anchors.set(anchor, { file: this.file!, id: node.id });
       }
     } else {
-      paraStyle = this.paragraphStyle(block);
-      if (paraStyle) cls.push(idOf('ps-', paraStyle));
+      const style = this.paragraphStyle(block);
+      if (style === '__postext-bibliography') cls.push('pt-bib-title'); // internal bib title (#2146)
+      else if (style) { paraStyle = style; cls.push(idOf('ps-', paraStyle)); }
     }
     if (paraStyle) {
       const csid = enclosingCalloutStyle(block, this.calloutIds, this.callouts);
