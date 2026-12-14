@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "code-listings-and-keycaps",
-  "sourceHash": "dbc531f8c13b525b7d45377cb5f82f0c4028aff9a207491d114661dcbbad75b6",
+  "sourceHash": "fd431f0b03b367c94df2b1351e2ea4e70dbe996b0af87d94ae7ac6b100c69186",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.467Z",
+  "capturedAt": "2026-12-14T07:14:09.969Z",
   "variants": {
     "en": {
-      "hash8": "91570fa5",
+      "hash8": "91602e8f",
       "vdtHash": "4491b138807290fe5a8ee229d41d98764ed46fd1",
       "timings": {
-        "importMs": 967,
-        "fontsMs": 621,
-        "buildMs": 107,
-        "totalMs": 3389,
+        "importMs": 637,
+        "fontsMs": 1,
+        "buildMs": 59,
+        "totalMs": 1452,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Sora"
         ],
         "pages": 3,
-        "ownLines": 147
+        "ownLines": 150
       },
       "pages": [
         {
@@ -100,7 +100,7 @@
       },
       "sandbox": {
         "file": "code-listings-and-keycaps.postext",
-        "bytes": 27837,
+        "bytes": 28350,
         "folio": "e7298095",
         "chapters": [
           {
@@ -112,10 +112,8 @@
       },
       "detected": {
         "apis": [
-          "buildDocument",
-          "prepareFonts",
-          "renderPageToCanvas",
-          "withLoadedFonts"
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
@@ -262,6 +260,13 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.codeStyle",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -304,13 +309,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 314,
+        "configLeaves": 396,
         "designElements": 8,
         "directives": [
           ":::callout",
@@ -380,6 +386,7 @@
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
+          "screen-overrides",
           "side-column-floats"
         ],
         "suggestedLevel": 3
@@ -396,16 +403,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -425,13 +422,13 @@
       }
     },
     "es": {
-      "hash8": "98f3274a",
+      "hash8": "3ac14af4",
       "vdtHash": "015e44a2238df53bbeeccfc7ee9cac95fc2acfab",
       "timings": {
-        "importMs": 1739,
-        "fontsMs": 461,
-        "buildMs": 100,
-        "totalMs": 3790,
+        "importMs": 638,
+        "fontsMs": 0,
+        "buildMs": 59,
+        "totalMs": 1452,
         "builds": 1
       },
       "specimen": {
@@ -454,7 +451,7 @@
           "Sora"
         ],
         "pages": 3,
-        "ownLines": 147
+        "ownLines": 150
       },
       "pages": [
         {
@@ -515,7 +512,7 @@
       },
       "sandbox": {
         "file": "code-listings-and-keycaps.postext",
-        "bytes": 27994,
+        "bytes": 28501,
         "folio": "e7298095",
         "chapters": [
           {
@@ -527,10 +524,8 @@
       },
       "detected": {
         "apis": [
-          "buildDocument",
-          "prepareFonts",
-          "renderPageToCanvas",
-          "withLoadedFonts"
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
@@ -677,6 +672,13 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.codeStyle",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -719,13 +721,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 314,
+        "configLeaves": 396,
         "designElements": 8,
         "directives": [
           ":::callout",
@@ -795,6 +798,7 @@
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
+          "screen-overrides",
           "side-column-floats"
         ],
         "suggestedLevel": 3
@@ -811,16 +815,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

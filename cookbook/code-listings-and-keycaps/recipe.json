@@ -26,7 +26,7 @@
     "worksheet-answer-boxes",
     "boxes-split-float-pin"
   ],
-  "engine": { "postext": "1.25.0" },
+  "engine": { "postext": "1.136.2" },
   "kit": ["core", "fonts", "viewer"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -53,5 +53,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-26",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

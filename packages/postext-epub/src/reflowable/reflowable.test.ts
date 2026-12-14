@@ -1020,4 +1020,27 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(ch1).toMatch(/<h3 id="h-\d+" class="pt-hl-4">Rents<\/h3>/);
     expect(ch1).toMatch(/<h4 id="h-\d+" class="hs-kicker">Gate bed<\/h4>/);
   });
+
+  it('colours .pt-code-title from label/codeStyle and keeps chip colour inside callouts (#2089)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      codeStyle: {
+        background: { hex: '#0e1116', model: 'hex' },
+        color: { hex: '#d3d9df', model: 'hex' },
+        label: { color: { hex: '#3ddc84', model: 'hex' }, background: { hex: '#0e1116', model: 'hex' } },
+      },
+      chipStyles: [{ id: 'key', background: { hex: '#d3d9df', model: 'hex' }, color: { hex: '#1b1f24', model: 'hex' }, bold: true }],
+      calloutStyles: [{
+        id: 'sheet',
+        background: { hex: '#0e1116', model: 'hex' },
+        body: { color: { hex: '#d3d9df', model: 'hex' }, boldColor: { hex: '#f2b134', model: 'hex' } },
+      }],
+    };
+    const md = '# Keys\n\n```bash backup.sh\necho ok\n```\n\n:::callout{type="sheet"}\n**Line**\n\n:chip[Ctrl]{style="key"} stop\n:::';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-code-title \{[^}]*color: #3ddc84;/);
+    expect(css).toContain('aside.pt-callout .pt-chip strong, aside.pt-callout .pt-chip b, aside.pt-callout .pt-chip em, aside.pt-callout .pt-chip i {\n  color: inherit;\n}');
+  });
 });

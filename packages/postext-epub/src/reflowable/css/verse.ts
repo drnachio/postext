@@ -82,7 +82,20 @@ export function createVerseRules(deps: VerseRulesDeps) {
       `padding: ${len(cs.padding.top)} ${len(cs.padding.right)} ${len(cs.padding.bottom)} ${len(cs.padding.left)}`,
       'text-indent: 0',
     ]));
-    out.push(rule('.pt-code-title', [fam(cs.titleStyle?.fontFamily ?? cs.fontFamily), 'font-weight: bold', 'margin: 0 0 0.4em', 'text-indent: 0']));
+    const titleFace = cs.titleStyle?.fontFamily ?? cs.label?.fontFamily ?? cs.fontFamily;
+    const titleColor = cs.titleStyle?.color ?? cs.label?.color ?? cs.color;
+    const titleBg = !cs.titleStyle && cs.label?.background && cs.label.background.hex !== cs.background.hex
+      ? cs.label.background : undefined;
+    out.push(rule('.pt-code-title', [
+      fam(titleFace),
+      'font-weight: bold',
+      color(titleColor),
+      titleBg && 'display: inline-block',
+      titleBg && color(titleBg, 'background-color'),
+      titleBg && 'padding: 0.1em 0.45em',
+      'margin: 0 0 0.4em',
+      'text-indent: 0',
+    ]));
     out.push(rule('pre.pt-code', [
       fam(cs.fontFamily), 'font-size: 1em', codeLead, 'margin: 0', color(cs.color),
       'white-space: pre-wrap', 'overflow-wrap: anywhere', `tab-size: ${cs.tabSize}`, `-moz-tab-size: ${cs.tabSize}`,

@@ -1,10 +1,8 @@
 // ═══ Postext Cookbook · Nº 048 · Code listings and keycaps ═══
 // https://postext.dev/en/cookbook/code-listings-and-keycaps
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Charis SIL, Sora, JetBrains Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocument, prepareFonts, withLoadedFonts, renderPageToCanvas,
-} from 'https://esm.sh/postext';
+// Fonts: Charis SIL, Sora, JetBrains Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.2
+import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'code-listings-and-keycaps';
@@ -116,10 +114,18 @@ const head = (id, content, parity, edge, x, extra = {}) => ({
 });
 const folio = { fontWeight: 700, color: col('ember') };
 
-const config = () => ({
+const NONE = { elements: [] };
+const screen = { // reflowing HTML: cheat sheet in the flow, no print folios, narrower code
+  page: { margins: { top: mm(14), bottom: mm(14) } }, header: NONE, footer: NONE,
+  calloutStyles: [{ ...sheet, placement: 'inline' }, aside, colophon],
+  codeStyle: { fontSize: pt(7.8), lineHeight: pt(11.4),
+    padding: { top: mm(3.5), right: mm(3.5), bottom: mm(3.5), left: mm(3.5) } },
+};
+
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // the hyphenation patterns of each edition
   colorPalette, chipStyles, orderedLists, paragraphStyles: [resume],
-  calloutStyles: [sheet, aside, colophon], codeStyle,
+  calloutStyles: [sheet, aside, colophon], codeStyle, htmlViewer: { overrides: screen },
   // #region page: a text column and a margin column that only listings and notes enter
   page: { sizePreset: 'custom', width: mm(178), height: mm(229), margins: {
     top: mm(22), bottom: mm(21), left: mm(20), right: mm(OUTER), mirror: true } },
@@ -144,7 +150,7 @@ const config = () => ({
   footer: { elements: [head('drop-folio', '{pageNumber}', 'all', 'top', 0, {
     ...folio, pages: 'opener', // the opener has no running head: its folio drops to the foot
     placement: { anchor: { to: 'container', edge: 'top' }, offset: { x: ZERO, y: mm(9) } } })] },
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -155,9 +161,7 @@ const FONTS = { 'Charis SIL': ['400', '400i'], Sora: ['400', '700', '800'],
   'JetBrains Mono': ['400', '400i', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await prepareFonts(markdown, config(), kitFonts(FONTS));
-const build = () => buildDocument({ markdown, continuation }, config());
-const doc = await withLoadedFonts(build, { ...kitFonts(FONTS), text: markdown });
+const doc = await buildDocumentWithFonts({ markdown, continuation }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'The Shell, Gently', es: 'La terminal, con calma' }) });
 
 // @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
