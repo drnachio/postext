@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "critical-edition-line-numbers",
-  "sourceHash": "8c76503ab54e78aa1ba56f1d123a44067ef1bb5ac25d4530f29160f7ea183fe7",
+  "sourceHash": "c78cef49d8fe3d218543ae2788bb94cc33da77bf10b5f5adbe2f351946997f01",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:47.910Z",
+  "capturedAt": "2026-12-14T06:16:14.683Z",
   "variants": {
     "en": {
-      "hash8": "32a2ce38",
-      "vdtHash": "0d0820b4dff4951dfa00c022aff1408045f6a9c5",
+      "hash8": "3dada5a8",
+      "vdtHash": "1ecafbafa638f3b03e2b7c99aa3c0cc114a08270",
       "timings": {
-        "importMs": 1075,
-        "fontsMs": 403,
-        "buildMs": 88,
-        "totalMs": 3262,
+        "importMs": 392,
+        "fontsMs": 14,
+        "buildMs": 66,
+        "totalMs": 1167,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Linden Hill"
         ],
         "pages": 9,
-        "ownLines": 168
+        "ownLines": 173
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "file": "p01.webp",
           "strip": "p01.s.webp",
           "bytes": 91674,
-          "alt": "Opening page 1: Lycidas."
+          "alt": "Opening page 1: LYCIDAS."
         },
         {
           "n": 2,
@@ -106,7 +106,7 @@
           "file": "p08.webp",
           "strip": "p08.s.webp",
           "bytes": 120590,
-          "alt": "Opening page 8: Notes."
+          "alt": "Opening page 8: NOTES."
         },
         {
           "n": 9,
@@ -152,13 +152,13 @@
       },
       "sandbox": {
         "file": "critical-edition-line-numbers.postext",
-        "bytes": 107966,
+        "bytes": 108187,
         "folio": "bc0e5eea",
         "chapters": [
           {
             "pages": 9,
-            "hash": "00d3da4c419b006c",
-            "lines": "53ff803f6b691153"
+            "hash": "18c73c16dc648e3a",
+            "lines": "cc07e7ff05931193"
           }
         ]
       },
@@ -230,13 +230,23 @@
           "headingStyles[].breakBefore.parity",
           "headingStyles[].id",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontSize",
+          "headings.levels[].letterSpacing",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -281,14 +291,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "lineNumbers",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 231,
-        "designElements": 11,
+        "configLeaves": 256,
+        "designElements": 12,
         "directives": [
           ":::verse",
           ":::paragraphs"
@@ -340,6 +351,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "side-column-floats",
           "verse"
         ],
@@ -357,11 +369,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

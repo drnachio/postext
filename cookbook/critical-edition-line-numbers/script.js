@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 044 · Critical edition: line numbers and line-keyed notes ═══
 // https://postext.dev/en/cookbook/critical-edition-line-numbers
 // Code: MIT · Text: Milton, Poems (1645) (PD) · Notes: CC BY 4.0 · Laurel: diffusion models
-// Fonts: Linden Hill, Imbue, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Linden Hill, Imbue, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 // Lycidas in the spelling of 1645, with a number beside every fifth line and two pages of
 // notes keyed to those numbers, so the verse carries no note markers.
 import {
@@ -98,6 +98,7 @@ const opener = { enabled: true, minHeight: pt(OPENER_LINES * LEAD), slot: { elem
 // page's corner, is painted above the text block all the same. With the default
 // marginBottom the verse would start on line 22 and send line 14 to page 2.
 const poem = { level: 1, breakBefore: { enabled: true, parity: 'odd' },
+  fontSize: pt(30), letterSpacing: pt(1), textTransform: 'uppercase',
   advancedDesign: opener, marginBottom: pt(0) };
 // #endregion
 
@@ -149,7 +150,7 @@ const footer = { elements: [drop('odd', 'bottom-right', -OUTER),
   drop('even', 'bottom-left', OUTER)] };
 // #endregion
 
-const config = () => ({ locale: 'en-us', // the sample is in English
+const config = { locale: 'en-us', // the sample is in English
   colorPalette, page, layout, header, footer,
   bodyText: { // every paragraph sits in a styled container and takes these as defaults
     fontFamily: TEXT, fontSize: pt(10.5), lineHeight: pt(LEAD), color: col('ink'),
@@ -158,14 +159,18 @@ const config = () => ({ locale: 'en-us', // the sample is in English
     // bodyText.hyphenation.ragged asks otherwise.
     textAlign: 'left', firstLineIndent: pt(0), verse,
   },
-  // The designs print the titles, but each heading's own text is still measured, in this face.
-  // Left at the default, the page would fetch Open Sans 700 for text it never paints.
-  headings: { fontFamily: DISPLAY, fontWeight: 300, levels: [poem] },
+  // The designs print the titles, but each heading's own text is still measured (and read by
+  // reflowable EPUB), in this face and ink. Left at the default, it would fetch Open Sans 700.
+  headings: { fontFamily: DISPLAY, fontWeight: 300, color: col('ink'), levels: [poem] },
   headingStyles: [notesHead],
   paragraphStyles: [...verseStyles, ...noteStyles],
   lineNumbers,
   chipStyles,
-});
+  // Screen edition (htmlViewer.overrides): single column, no running heads or drop folios.
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] },
+    layout: { layoutType: 'single' },
+    headingStyles: [{ ...notesHead, breakBefore: { enabled: false }, marginTop: pt(LEAD * 2) }] } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook: the poem
@@ -185,7 +190,7 @@ const FONTS = { 'Linden Hill': ['400', '400i'], Imbue: ['300'], 'Libre Franklin'
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const source = `${markdown}\n\n${notes}`;
-const doc = await buildDocumentWithFonts({ markdown: source, resources }, config(),
+const doc = await buildDocumentWithFonts({ markdown: source, resources }, config,
   kitFonts(FONTS));
 showPages(doc, { title: 'Lycidas · with line numbers and notes' });
 
