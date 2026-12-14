@@ -1466,4 +1466,37 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(ch1).toContain('<p class="pt-heading-meta"><em>À Charlottembourg, le 6 juin 1740.</em></p>');
     expect(ch1).toContain('<p class="pt-heading-meta"><em>À Paris, le 1</em><em><sup>er</sup></em><em> avril 1778.</em></p>');
   });
+
+  it('inherits resourceTypes[].defaultPlacement width and align for non-wrapped figures (#2114)', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#a00"/></svg>';
+    const resources: Resource[] = [
+      {
+        id: 'cherries', typeId: 'fregio', kind: 'svg', createdAt: 0, updatedAt: 0,
+        svg: { fileId: 'cherries.svg', width: 120, height: 120 }, altText: 'Two cherries',
+      },
+      {
+        id: 'wide', typeId: 'fregio', kind: 'svg', createdAt: 0, updatedAt: 0,
+        svg: { fileId: 'wide.svg', width: 120, height: 120 }, altText: 'Full-width ornament',
+        placement: { position: 'here', width: 1 },
+      },
+    ];
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      resourceTypes: [{
+        id: 'fregio', name: 'Fregio', namePlural: 'Fregi', shortLabel: 'Fregio',
+        captionPrefix: '', numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal',
+        defaultPlacement: { position: 'here', width: 0.16, align: 'center' },
+      }],
+    };
+    const md = '# Chapter I\n\nBody text.\n\n::resource{id="cherries"}\n\n::resource{id="wide"}';
+    const { pub, files } = await render([layOut(md, cfg, resources)], {
+      resourceBytes: (fileId) => (fileId === 'cherries.svg' || fileId === 'wide.svg'
+        ? { bytes: new TextEncoder().encode(svg), mediaType: 'image/svg+xml' }
+        : undefined),
+    });
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toMatch(/<figure id="res-cherries"><img src="\.\.\/images\/[^"]+" alt="Two cherries" style="width:16%"\/><\/figure>/);
+    expect(ch1).toMatch(/<figure id="res-wide"><img src="\.\.\/images\/[^"]+" alt="Full-width ornament"\/><\/figure>/);
+  });
 });

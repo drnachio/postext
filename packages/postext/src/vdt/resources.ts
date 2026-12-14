@@ -1,6 +1,6 @@
 // The resolved resource block (figure, table, video, score), its rotation
 // on the page, and the labels laid over a figure (#1276: split out of vdt.ts).
-import type { VideoSource, ResolvedVideoPlayerOptions, Resource, ResourceSafeArea } from '../types.js';
+import type { VideoSource, ResolvedVideoPlayerOptions, Resource, ResourcePlacement, ResourceSafeArea } from '../types.js';
 import type { ScoreSystem } from '../music/types.js';
 import type { DiagramNodeBox } from '../diagrams/types.js';
 import type { VDTVerticalText, VDTPathStroke } from './design.js';
@@ -230,6 +230,9 @@ export interface ResolvedResourceBlock {
   /** For bitmap/svg: validated external URL or internal anchor (`#toc`,
    *  `#sec-intro`) making the picture clickable (#1948). */
   href?: string;
+  /** Default width and alignment inherited from `resourceTypes[].defaultPlacement`
+   *  when set (#2114), so reflowable outputs honor type-level figure sizing. */
+  typePlacement?: Pick<ResourcePlacement, 'width' | 'align'>;
   /** Measured caption lines (bboxes relative to the block origin), already
    *  including the prefix + number. Empty when there is no caption. */
   captionLines: VDTLine[];

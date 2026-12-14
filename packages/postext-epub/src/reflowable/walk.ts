@@ -1405,7 +1405,7 @@ class DocWalker {
     const caption = lines(rb.captionLines);
     const alt = (res.altText?.trim() || rb.score?.alt || plainCaption(res.caption) || '').trim();
     const wrap = this.wraps.get(block.id);
-    const placement = figurePlacement(res, block.bbox.width, rb.bodyRect.width, !!wrap);
+    const placement = figurePlacement(res, block.bbox.width, rb.bodyRect.width, !!wrap, rb.typePlacement);
     const node: FigureNode = {
       k: 'figure',
       id: idOf('res-', res.id),

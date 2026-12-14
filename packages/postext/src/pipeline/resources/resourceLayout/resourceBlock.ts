@@ -474,6 +474,10 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
   const video = layoutVideo(resource, resolved, bodyWidth, bodyHeight);
   const rawLink = input.link ?? resource.link;
   const href = (resource.kind === 'bitmap' || resource.kind === 'svg') && rawLink !== undefined ? linkHref(rawLink) : undefined;
+  const defPl = resourceType?.defaultPlacement;
+  const typePlacement = defPl && (defPl.width !== undefined || defPl.align !== undefined)
+    ? { ...(defPl.width !== undefined ? { width: defPl.width } : {}), ...(defPl.align !== undefined ? { align: defPl.align } : {}) }
+    : undefined;
   const block: ResolvedResourceBlock = {
     resource,
     kind: resource.kind,
@@ -491,6 +495,7 @@ function layoutResourceBlockIn(input: ResourceLayoutInput): ResourceBlockLayout 
     fileId,
     format,
     ...(href ? { href } : {}),
+    ...(typePlacement ? { typePlacement } : {}),
     captionLines,
     captionFontString,
     captionBoldFontString,
