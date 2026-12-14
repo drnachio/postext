@@ -37,6 +37,19 @@ interface RouteInput {
   nodeSep: number;
   maxRank: number;
   dir: (e: LayoutEdgeIn) => { from: string; to: string };
+  /** Filled with how many tracks each gap between ranks holds. */
+  tracks?: Map<number, number>;
+}
+
+// The tracks of a gap keep off its rims, so an edge runs straight into its
+// node far enough for an arrowhead and its turn, and stand apart from each
+// other (#2097).
+const rimClear = (rankSep: number) => rankSep * 0.35;
+const trackStep = (rankSep: number) => rankSep * 0.2;
+
+/** How deep a gap must be to hold `n` tracks. */
+export function gapForTracks(n: number, rankSep: number): number {
+  return n < 1 ? 0 : 2 * rimClear(rankSep) + (n - 1) * trackStep(rankSep);
 }
 
 export function routeEdges(input: RouteInput): Map<number, RoutedEdge> {
@@ -181,9 +194,13 @@ export function routeEdges(input: RouteInput): Map<number, RoutedEdge> {
     const top = ys[gap]! + along[gap]! / 2;
     const bottom = ys[gap + 1]! - along[gap + 1]! / 2;
     const n = Math.max(0, ...track.values()) + 1;
+    input.tracks?.set(gap, n);
+    const lo = top + rimClear(input.rankSep);
+    const hi = bottom - rimClear(input.rankSep);
+    const fits = n > 1 && hi - lo >= (n - 1) * trackStep(input.rankSep) - 0.01;
     for (const leg of list) {
       const t = track.get(leg)!;
-      trackY.set(`${leg.edge}:${leg.i}`, top + ((bottom - top) * (t + 1)) / (n + 1));
+      trackY.set(`${leg.edge}:${leg.i}`, fits ? lo + ((hi - lo) * t) / (n - 1) : top + ((bottom - top) * (t + 1)) / (n + 1));
     }
   }
 
