@@ -24,4 +24,6 @@ Una lista hecha en octubre es una suposición sobre enero. En pleno invierno las
 
 Para una cabaña de fin de semana basta un margen del 15 %, y el ejemplo lo saca de los propios consumos en vez de sumarlo encima: apagar el inversor y el rúter por la noche ahorra 8 W y 8 W durante diez horas, 160 Wh al día, casi el 14 % del total. La instalación se calcula para los 1160 Wh completos, y la costumbre del interruptor junto a la puerta es el margen.
 
+Lo que un margen del 15 % no cubrirá nunca es una resistencia de calor. Un hervidor eléctrico de 1500 W encendido tres veces al día suma unos 250 Wh —casi tanto como el arcón—, y un pequeño calefactor de aire durante una sola tarde agota en cuarenta minutos todo el presupuesto de la @tbl:loads. Dejar la cocina, el agua caliente y la calefacción en manos de la leña y el butano es lo que hace viable una cabaña de 1160 Wh.
+
 Fijado el consumo, falta saber cuánto puede cubrir el sol en el mes más oscuro. De eso se ocupa el @sec:array, que parte de las horas de sol del lugar, en la :ref{id="sec:sun-hours" style=page}.

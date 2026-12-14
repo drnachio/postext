@@ -24,4 +24,6 @@ A list made in October is a guess about January. Lights run longer in midwinter,
 
 For a weekend cabin a margin of 15% is enough, and the example takes it from the loads themselves rather than adding it on top: switching the inverter and the router off at night saves 8 W and 8 W for ten hours, 160 Wh a day, close to 14% of the total. The system is sized for the full 1,160 Wh, and the habit of the switch by the door is the margin.
 
+What a margin of 15% will never cover is a resistive heating load. A 1,500 W electric kettle boiled three times a day adds about 250 Wh—nearly as much as the fridge—and a small fan heater left on for one evening uses up the entire budget of @tbl:loads in forty minutes. Keeping cooking, hot water and space heat on wood and bottled gas is what makes a 1,160 Wh cabin work in the first place.
+
 With the load fixed, the next question is how much of it the sun can supply in the darkest month. That is the work of @sec:array, which starts from the sun hours of the site on :ref{id="sec:sun-hours" style=page}.
