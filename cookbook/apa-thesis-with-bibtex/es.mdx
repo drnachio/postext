@@ -5,7 +5,7 @@ plain: "Un capítulo de una tesis doctoral. La autora escribe una clave corta pa
 description: "Un capítulo de tesis con Postext: citas al modo de Pandoc en APA 7 con citeproc-js, referencias desde BibTeX con sangría francesa y enlaces a secciones."
 question: "¿Cómo cito en APA 7 y saco la lista de referencias de mi archivo BibTeX?"
 aliases: ["APA", "APA 7", "tesis", "tesis doctoral", "TFG", "BibTeX", "Zotero", "lista de referencias", "autor-año", "citeproc"]
-pageNotes: { "1": "Página 1: una banda azul pálido en la cabeza con la etiqueta CAPÍTULO, el título Leer en papel y en pantalla: el estado de la cuestión y un gran 2 de trazo fino a la derecha; debajo, los primeros párrafos con citas autor-año como (Tinker, 1963) y enlaces en azul a la Sección 2.1, 2.2 y 2.3.", "2": "Página 2: las secciones 2.2 y 2.3 con citas narrativas como Delgado et al. (2018), una cita con páginas (Ibáñez Roca, 2023, pp. 12–15) y el comienzo de la lista de Referencias, sin número.", "3": "Página 3: el resto de la lista de Referencias en APA 7, cada entrada con sangría francesa y su DOI completo." }
+pageNotes: { "1": "Página 1: una banda azul pálido en la cabeza con la etiqueta CAPÍTULO, el título Leer en papel y en pantalla: el estado de la cuestión y un gran 2 de trazo fino a la derecha; debajo, los primeros párrafos con citas autor-año como (Tinker, 1963) y enlaces en azul a la Sección 2.1, 2.2 y 2.3.", "2": "Página 2: las secciones 2.2 y 2.3 bajo una cabecera con filete, con una cita con páginas (Ibáñez Roca, 2023, pp. 12–15), citas narrativas como Dyson & Haselgrove (2001) y Ackerman & Goldsmith (2011), y un enlace de vuelta a la Sección 2.1.", "3": "Página 3: la lista de Referencias sin número abriendo en página nueva según APA 7, doce entradas ordenadas alfabéticamente, cada una con sangría francesa y su DOI completo." }
 ---
 
 ## Lo que vas a componer
@@ -16,7 +16,7 @@ El segundo capítulo de una tesis doctoral en educación, el estado de la cuesti
 
 ### 1 · Un motor, un estilo
 
-El código es [la respuesta corta](#la-respuesta-corta) de arriba. Postext lee las citas y deja su redacción a un motor de citas que se registra una vez antes de la primera composición; `postext-citeproc` envuelve citeproc-js, el motor de Zotero y Mendeley, con dieciséis estilos CSL y sus archivos de idioma. `[@mangen2013]` da «(Mangen et al., 2013)», `@delgado2018` sin corchetes pone los autores dentro de la frase y `[@ibanez2023, pp. 12–15]` lleva el intervalo de páginas al paréntesis. Con el documento en español, las mismas claves toman los nexos y las abreviaturas del archivo de idioma español, porque el motor sigue el idioma del documento.
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Postext lee las citas y deja su redacción a un motor de citas que se registra una vez antes de la primera composición; `postext-citeproc` envuelve citeproc-js, el motor de Zotero y Mendeley, con dieciséis estilos CSL y sus archivos de idioma. `[@mangen2013]` da «(Mangen et al., 2013)», `@delgado2018` sin corchetes pone los autores dentro de la frase y `[@ibanez2023, pp. 12–15]` lleva el intervalo de páginas al paréntesis. `hyphenateNames: false` evita que los apellidos citados se partan al final de línea y, con el documento en español, las mismas claves toman sus nexos y abreviaturas del archivo de idioma español.
 
 ### 2 · Las referencias salen de un bloque BibTeX
 
@@ -26,7 +26,7 @@ El último bloque del capítulo es `:::references{format=bibtex}`, con la export
 
 <Excerpt region="refs" />
 
-El título de las referencias lleva el estilo `references`, que lo deja en el índice pero fuera de la numeración, así que la lista no se convierte en la sección 2.4. `:ref{id="sec-speed"}` imprime «Sección 2.2» con la etiqueta de `crossRefs` y enlaza con el título; los números salen de `startAt=2` en el título del capítulo, el mismo contador que usan los títulos.
+El título de las referencias lleva el estilo `references`, que abre la lista en página nueva con su cabecera como pide APA 7 y la deja en el índice fuera de la numeración, así que no se convierte en la sección 2.4. `:ref{id="sec-speed"}` imprime «Sección 2.2» con la etiqueta de `crossRefs` y enlaza con el título; los números salen de `startAt=2` en el título del capítulo, el mismo contador que usan los títulos.
 
 ### 4 · La apertura va en una banda
 

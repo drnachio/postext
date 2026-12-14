@@ -5,7 +5,7 @@ plain: "Un capitolo di una tesi di dottorato. L’autore scrive un codice breve 
 description: "Un capitolo di tesi in Postext: citazioni Pandoc in APA 7 con citeproc-js, bibliografia da BibTeX con rientro sporgente e rimandi cliccabili alle sezioni."
 question: "Come cito le fonti in APA 7 e ottengo la bibliografia costruita dal mio file BibTeX?"
 aliases: ["APA", "APA 7", "tesi", "tesi di dottorato", "tesi di laurea", "BibTeX", "Zotero", "bibliografia", "riferimenti bibliografici", "autore-data", "citeproc"]
-pageNotes: { "1": "Pagina 1: una fascia azzurro pallido in testa con l’etichetta «CHAPTER», il titolo «Reading on Paper and on Screens: The State of the Evidence» e un grande numero 2 chiaro a destra; sotto, i paragrafi d’apertura con citazioni autore-data come «(Tinker, 1963)» e link in grassetto blu a «Section 2.1», «2.2» e «2.3».", "2": "Pagina 2: le sezioni 2.2 e 2.3 con citazioni narrative come «Delgado et al. (2018)», una citazione con pagina «(Ibáñez Roca, 2023, pp. 12–15)» e l’inizio dell’elenco non numerato «References».", "3": "Pagina 3: il resto dell’elenco «References» in APA 7, ogni voce con rientro sporgente e il suo DOI stampato per intero." }
+pageNotes: { "1": "Pagina 1: una fascia azzurro pallido in testa con l’etichetta «CHAPTER», il titolo «Reading on Paper and on Screens: The State of the Evidence» e un grande numero 2 chiaro a destra; sotto, i paragrafi d’apertura con citazioni autore-data come «(Tinker, 1963)» e link in grassetto blu a «Section 2.1», «2.2» e «2.3».", "2": "Pagina 2: le sezioni 2.2 e 2.3 sotto una testatina con filetto, con una citazione con pagina «(Ibáñez Roca, 2023, pp. 12–15)», citazioni narrative come «Dyson & Haselgrove (2001)» e «Ackerman & Goldsmith (2011)» e un rimando a «Section 2.1».", "3": "Pagina 3: l’elenco non numerato «References» che si apre su una nuova pagina in APA 7, dodici voci in ordine alfabetico, ciascuna con rientro sporgente e il proprio DOI stampato per intero." }
 ---
 
 ## Che cosa comporrai
@@ -16,7 +16,7 @@ Il secondo capitolo di una tesi di dottorato in scienze dell’educazione, la ra
 
 ### 1 · Un motore, uno stile
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Postext legge le citazioni e lascia la loro forma a un motore di citazione, registrato una volta prima della prima composizione; `postext-citeproc` incapsula citeproc-js, il motore che usano Zotero e Mendeley, con sedici stili CSL e i loro file di localizzazione. `[@mangen2013]` dà «(Mangen et al., 2013)», `@delgado2018` senza parentesi quadre mette gli autori nella frase e `[@ibanez2023, pp. 12–15]` mette l’intervallo di pagine tra le parentesi. Con il documento in spagnolo, le stesse chiavi prendono congiunzioni e abbreviazioni dal file di localizzazione spagnolo, perché il motore segue la lingua del documento.
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Postext legge le citazioni e lascia la loro forma a un motore di citazione, registrato una volta prima della prima composizione; `postext-citeproc` incapsula citeproc-js, il motore che usano Zotero e Mendeley, con sedici stili CSL e i loro file di localizzazione. `[@mangen2013]` dà «(Mangen et al., 2013)», `@delgado2018` senza parentesi quadre mette gli autori nella frase e `[@ibanez2023, pp. 12–15]` mette l’intervallo di pagine tra le parentesi. `hyphenateNames: false` mantiene interi i cognomi citati a fine riga e, con il documento in spagnolo, le stesse chiavi prendono congiunzioni e abbreviazioni dal file di localizzazione spagnolo.
 
 ### 2 · La bibliografia viene da un blocco BibTeX
 
@@ -26,7 +26,7 @@ L’ultimo blocco del capitolo è `:::references{format=bibtex}`, che contiene l
 
 <Excerpt region="refs" />
 
-Il titolo della bibliografia prende lo stile `references`, che lo tiene nell’indice ma fuori dalla numerazione, così l’elenco non diventa la sezione 2.4. `:ref{id="sec-speed"}` stampa «Section 2.2» dall’etichetta di `crossRefs` e rimanda al titolo; i numeri vengono da `startAt=2` sul titolo del capitolo, lo stesso contatore che usano i titoli.
+Il titolo della bibliografia prende lo stile `references`, che apre l’elenco su una nuova pagina con la propria testatina come richiede APA 7 e lo tiene nell’indice fuori dalla numerazione, così non diventa la sezione 2.4. `:ref{id="sec-speed"}` stampa «Section 2.2» dall’etichetta di `crossRefs` e rimanda al titolo; i numeri vengono da `startAt=2` sul titolo del capitolo, lo stesso contatore che usano i titoli.
 
 ### 4 · L’apertura sta in una fascia
 

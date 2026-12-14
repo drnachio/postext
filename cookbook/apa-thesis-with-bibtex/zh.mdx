@@ -5,7 +5,7 @@ plain: "博士论文的一章。作者给每条文献起一个短代号写进正
 description: "用Postext排博士论文章节：Pandoc式引文经citeproc-js排成APA 7，BibTeX文献表悬挂缩进，节号引用可点击跳转。"
 question: "怎样按APA 7引用文献，并从BibTeX文件生成参考文献表？"
 aliases: ["APA", "APA 7", "学位论文", "博士论文", "BibTeX", "Zotero", "参考文献表", "著者-出版年制", "citeproc"]
-pageNotes: { "1": "第1页：页面顶部一条浅蓝色色带，上有CHAPTER字样、标题Reading on Paper and on Screens: The State of the Evidence，右侧是一个细笔画的大号2；下方是开头几段，带有(Tinker, 1963)这样的著者-出版年引文，以及指向Section 2.1、2.2、2.3的蓝色粗体链接。", "2": "第2页：2.2节和2.3节，有Delgado et al. (2018)这样的叙述式引文和带页码的(Ibáñez Roca, 2023, pp. 12–15)，以及不编号的References表的开头。", "3": "第3页：References表的其余部分，APA 7格式，每条悬挂缩进，DOI完整印出。" }
+pageNotes: { "1": "第1页：页面顶部一条浅蓝色色带，上有CHAPTER字样、标题Reading on Paper and on Screens: The State of the Evidence，右侧是一个细笔画的大号2；下方是开头几段，带有(Tinker, 1963)这样的著者-出版年引文，以及指向Section 2.1、2.2、2.3的蓝色粗体链接。", "2": "第2页：带细线书眉下的2.2节和2.3节，包含带页码的(Ibáñez Roca, 2023, pp. 12–15)、Dyson & Haselgrove (2001)和Ackerman & Goldsmith (2011)这样的叙述式引文，以及回指Section 2.1的交叉引用。", "3": "第3页：按APA 7另起一页的不编号References表，十二条文献按字母排序，每条悬挂缩进并完整印出DOI。" }
 ---
 
 ## 成品一览
@@ -16,7 +16,7 @@ pageNotes: { "1": "第1页：页面顶部一条浅蓝色色带，上有CHAPTER�
 
 ### 1 · 一个引擎，一种样式
 
-代码就是上面的[简短回答](#简短回答)。Postext识别引文，措辞交给引用引擎，在第一次排版前注册一次即可；`postext-citeproc`封装了Zotero和Mendeley所用的citeproc-js，自带十六种CSL样式及其语言文件。`[@mangen2013]`得到"(Mangen et al., 2013)"，不带方括号的`@delgado2018`把作者放进句子，`[@ibanez2023, pp. 12–15]`把页码范围带进括号。文档改成西班牙文时，同样的代号会改用西班牙文语言文件里的连接词和缩写，因为引擎跟随文档的语言。
+代码就是上面的[简短回答](#简短回答)。Postext识别引文，措辞交给引用引擎，在第一次排版前注册一次即可；`postext-citeproc`封装了Zotero和Mendeley所用的citeproc-js，自带十六种CSL样式及其语言文件。`[@mangen2013]`得到"(Mangen et al., 2013)"，不带方括号的`@delgado2018`把作者放进句子，`[@ibanez2023, pp. 12–15]`把页码范围带进括号。`hyphenateNames: false`避免被引作者的姓氏在行尾断开；文档改成西班牙文时，同样的代号也会改用西班牙文语言文件里的连接词和缩写。
 
 ### 2 · 文献来自BibTeX块
 
@@ -26,7 +26,7 @@ pageNotes: { "1": "第1页：页面顶部一条浅蓝色色带，上有CHAPTER�
 
 <Excerpt region="refs" />
 
-参考文献标题使用`references`样式，留在目录里但不参与编号，所以文献表不会变成第2.4节。`:ref{id="sec-speed"}`按`crossRefs`的标签印出"Section 2.2"并链接到该标题；节号来自章标题上的`startAt=2`，与各级标题共用同一个计数器。
+参考文献标题使用`references`样式，按APA 7要求带着书眉另起一页，并留在目录里但不参与编号，所以文献表不会变成第2.4节。`:ref{id="sec-speed"}`按`crossRefs`的标签印出"Section 2.2"并链接到该标题；节号来自章标题上的`startAt=2`，与各级标题共用同一个计数器。
 
 ### 4 · 章首放在色带里
 

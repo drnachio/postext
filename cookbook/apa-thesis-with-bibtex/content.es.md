@@ -23,13 +23,20 @@ La longitud de línea es la variable sobre la que más tiempo llevan discutiendo
 
 ## Atención y cerebro lector {#sec-attention}
 
-Los estudios empíricos dejan sitio para un argumento más amplio. @wolf2018 sostiene que los hábitos que forma la lectura en pantalla, rápida y en diagonal, se trasladan a la lectura de textos largos y debilitan los procesos lentos que exige comprender un argumento difícil. @baron2015 llega a una idea parecida a partir de encuestas a estudiantes, muchos de los cuales decían concentrarse mejor en papel aunque prefirieran la pantalla por comodidad. Son argumentos, no mediciones, y esta tesis los trata como hipótesis: el capítulo 3 comprueba si la ventaja del papel descrita en :ref{id="sec-comprehension"} se mantiene cuando la página en pantalla se compone con el cuidado que recibe una página impresa.
+Los estudios empíricos dejan sitio para un argumento más amplio. @wolf2018 sostiene que los hábitos que forma la lectura en pantalla, rápida y en diagonal, se trasladan a la lectura de textos largos y debilitan los procesos lentos que exige comprender un argumento difícil. @baron2015 llega a una idea parecida a partir de encuestas a estudiantes, muchos de los cuales decían concentrarse mejor en papel aunque prefirieran la pantalla por comodidad.
+
+La metacognición señala una causa más precisa: @ackerman2011 observaron que los estudiantes retenían igual un texto en pantalla y en papel con tiempo fijo, pero rendían peor en pantalla al regular su estudio y sobrestimar lo aprendido. En su revisión, @singer2017 hallaron un desajuste similar: los lectores creían comprender mejor en digital cuando los detalles favorecían al papel. Junto con los datos de mayor comprensión sin pérdida de velocidad [@kong2018], el capítulo 3 contrasta si la ventaja de :ref{id="sec-comprehension"} se mantiene con una composición cuidada en pantalla.
 
 ## Referencias {style="references"}
 
 :::bibliography{title=""}
 
 :::references{format=bibtex}
+@article{ackerman2011,
+  author = {Ackerman, Rakefet and Goldsmith, Morris},
+  title = {Metacognitive regulation of text learning: On screen versus on paper},
+  journal = {Journal of Experimental Psychology: Applied}, volume = 17, number = 1,
+  pages = {18--32}, year = 2011, doi = {10.1037/a0022086}}
 @book{tinker1963,
   author = {Tinker, Miles A.}, title = {Legibility of print},
   publisher = {Iowa State University Press}, address = {Ames, IA}, year = 1963}
@@ -56,14 +63,24 @@ Los estudios empíricos dejan sitio para un argumento más amplio. @wolf2018 sos
   title = {The influence of reading speed and line length on the effectiveness of reading from screen},
   journal = {International Journal of Human-Computer Studies}, volume = 54, number = 4,
   pages = {585--612}, year = 2001, doi = {10.1006/ijhc.2001.0458}}
+@article{kong2018,
+  author = {Kong, Yi-Ren and Seo, Young Sik and Zhai, Ling},
+  title = {Comparison of reading performance on screen and on paper: A meta-analysis},
+  journal = {Computers \& Education}, volume = 123, pages = {138--149}, year = 2018,
+  doi = {10.1016/j.compedu.2018.05.005}}
 @article{rayner2016,
   author = {Rayner, Keith and Schotter, Elizabeth R. and Masson, Michael E. J. and Potter, Mary C. and Treiman, Rebecca},
   title = {So much to read, so little time: How do we read, and can speed reading help?},
   journal = {Psychological Science in the Public Interest}, volume = 17, number = 1, pages = {4--34},
   year = 2016, doi = {10.1177/1529100615623267}}
+@article{singer2017,
+  author = {Singer, Lauren M. and Alexander, Patricia A.},
+  title = {Reading on paper and digitally: What the past decades of empirical research reveal},
+  journal = {Review of Educational Research}, volume = 87, number = 6, pages = {1007--1041},
+  year = 2017, doi = {10.3102/0034654317722961}}
 @techreport{ibanez2023,
-  author = {Ib{\'a}{\~n}ez Roca, Marta}, title = {Screen layouts and comprehension: A pilot study},
-  institution = {Reading Lab}, type = {Working paper}, number = 3, year = 2023}
+  author = {Ib{\'a}{\~n}ez Roca, Marta}, title = {Composici{\'o}n en pantalla y comprensi{\'o}n: un estudio piloto},
+  institution = {Reading Lab}, type = {Documento de trabajo}, number = 3, year = 2023}
 @book{wolf2018,
   author = {Wolf, Maryanne}, title = {Reader, come home: The reading brain in a digital world},
   publisher = {Harper}, address = {New York}, year = 2018}

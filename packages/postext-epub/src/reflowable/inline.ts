@@ -85,7 +85,7 @@ function linkOf(seg: VDTLineSegment, ctx: InlineContext): LinkTarget | undefined
       } catch {
         // Keep it as written.
       }
-      return { kind: 'anchor', id };
+      return id.startsWith('ref-') ? { kind: 'cite', id } : { kind: 'anchor', id };
     }
     return { kind: 'url', href: seg.href };
   }
@@ -583,6 +583,7 @@ export function linkKey(link: LinkTarget | undefined): string {
   switch (link.kind) {
     case 'url': return `u:${link.href}`;
     case 'anchor': return `a:${link.id}`;
+    case 'cite': return `c:${link.id}`;
     case 'resource': return `r:${link.id}`;
     case 'note': return `n:${link.doc}:${link.id}:${link.first ? 1 : 0}`;
     case 'page': return `p:${link.bookIndex}`;

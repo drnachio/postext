@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "apa-thesis-with-bibtex",
-  "sourceHash": "70d21d2ac447494a773d8175830a19df61cecdad9387e8de23fa639db85795b3",
+  "sourceHash": "ff136dd2fa8cd63717c337683624b2ab7df4825eba0bbedf24f13eb3e6b6d55a",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.1",
+    "postextPdf": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.387Z",
+  "capturedAt": "2026-12-14T22:07:34.119Z",
   "variants": {
     "en": {
-      "hash8": "6867ec19",
-      "vdtHash": "5d2cbdbc1a1b408a83942841916ec3b46dc9546d",
+      "hash8": "477f7641",
+      "vdtHash": "4d113ed712bb9c2d287ded22d4172c0db5a91d6b",
       "timings": {
-        "importMs": 1359,
-        "fontsMs": 32,
-        "buildMs": 307,
-        "totalMs": 5429,
+        "importMs": 851,
+        "fontsMs": 33,
+        "buildMs": 305,
+        "totalMs": 1997,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Public Sans"
         ],
         "pages": 3,
-        "ownLines": 118
+        "ownLines": 140
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 127992,
+          "bytes": 128812,
           "alt": "Opening page 1: 2 Reading on Paper and on Screens: The State of the Evidence."
         },
         {
@@ -60,19 +60,19 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 142176,
+          "bytes": 147346,
           "alt": "Page 2: 2.2 Speed and line length."
         },
         {
           "n": 3,
           "label": "3",
-          "role": "body",
+          "role": "opener",
           "w": 1000,
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 68666,
-          "alt": "Page 3."
+          "bytes": 131406,
+          "alt": "Opening page 3: References."
         }
       ],
       "spreads": [
@@ -99,18 +99,18 @@
       },
       "pdf": {
         "file": "apa-thesis-with-bibtex.pdf",
-        "bytes": 53559,
+        "bytes": 57480,
         "pages": 3
       },
       "sandbox": {
         "file": "apa-thesis-with-bibtex.postext",
-        "bytes": 22561,
+        "bytes": 24075,
         "folio": "2af3feac",
         "chapters": [
           {
             "pages": 3,
-            "hash": "811bb2ba358f456a",
-            "lines": "90a47ff552a9444d"
+            "hash": "8f45e8045079f9d4",
+            "lines": "6093dcd5bc6b6721"
           }
         ]
       },
@@ -131,6 +131,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -150,6 +151,7 @@
           "citations.bibliography.entrySpacing",
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -164,6 +166,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].id",
@@ -171,7 +174,13 @@
           "header.elements[].letterSpacing",
           "header.elements[].pages",
           "header.elements[].placement",
+          "header.elements[].thickness",
           "headingStyles",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
           "headingStyles[].id",
           "headingStyles[].numbered",
           "headings",
@@ -188,6 +197,9 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -211,12 +223,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 147,
-        "designElements": 6,
+        "configLeaves": 209,
+        "designElements": 11,
         "directives": [
           ":::bibliography",
           ":::references"
@@ -252,11 +265,6 @@
             "style": "normal"
           },
           {
-            "family": "Literata",
-            "weight": 700,
-            "style": "normal"
-          },
-          {
             "family": "Public Sans",
             "weight": 400,
             "style": "normal"
@@ -279,13 +287,15 @@
           "page-role-filters",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
+          "section-running-heads",
           "unnumbered-headings"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -294,11 +304,16 @@
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
+        },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Dyson, M. C., & Haselgrove, M. (2001). The influ…”"
           },
           {
             "check": "vdt",
@@ -319,13 +334,13 @@
       }
     },
     "es": {
-      "hash8": "b38c359f",
-      "vdtHash": "ca53ca891fe242e3dfb3a3d8e28f6396fe66a684",
+      "hash8": "0beaf5f9",
+      "vdtHash": "d4f365003bd611b639cca6884f8726bae7869d68",
       "timings": {
-        "importMs": 2184,
-        "fontsMs": 34,
-        "buildMs": 288,
-        "totalMs": 4733,
+        "importMs": 850,
+        "fontsMs": 33,
+        "buildMs": 304,
+        "totalMs": 1983,
         "builds": 1
       },
       "specimen": {
@@ -346,7 +361,7 @@
           "Public Sans"
         ],
         "pages": 3,
-        "ownLines": 118
+        "ownLines": 140
       },
       "pages": [
         {
@@ -357,7 +372,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 127002,
+          "bytes": 127216,
           "alt": "Página de apertura 1: 2 Leer en papel y en pantalla: el estado de la cuestión."
         },
         {
@@ -368,19 +383,19 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 149694,
+          "bytes": 151896,
           "alt": "Página 2: 2.2 Velocidad y longitud de línea."
         },
         {
           "n": 3,
           "label": "3",
-          "role": "body",
+          "role": "opener",
           "w": 1000,
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 77080,
-          "alt": "Página 3."
+          "bytes": 132530,
+          "alt": "Página de apertura 3: Referencias."
         }
       ],
       "spreads": [
@@ -407,18 +422,18 @@
       },
       "pdf": {
         "file": "apa-thesis-with-bibtex.pdf",
-        "bytes": 54709,
+        "bytes": 58044,
         "pages": 3
       },
       "sandbox": {
         "file": "apa-thesis-with-bibtex.postext",
-        "bytes": 22180,
+        "bytes": 23763,
         "folio": "2af3feac",
         "chapters": [
           {
             "pages": 3,
-            "hash": "75ba1a9bdfbc648b",
-            "lines": "996a7a6962aa7f79"
+            "hash": "94e8ec6d2975e41d",
+            "lines": "e1423454f79ac3e0"
           }
         ]
       },
@@ -439,6 +454,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -458,6 +474,7 @@
           "citations.bibliography.entrySpacing",
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -472,6 +489,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].id",
@@ -479,7 +497,13 @@
           "header.elements[].letterSpacing",
           "header.elements[].pages",
           "header.elements[].placement",
+          "header.elements[].thickness",
           "headingStyles",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
           "headingStyles[].id",
           "headingStyles[].numbered",
           "headings",
@@ -496,6 +520,9 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -519,12 +546,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 147,
-        "designElements": 6,
+        "configLeaves": 209,
+        "designElements": 11,
         "directives": [
           ":::bibliography",
           ":::references"
@@ -560,11 +588,6 @@
             "style": "normal"
           },
           {
-            "family": "Literata",
-            "weight": 700,
-            "style": "normal"
-          },
-          {
             "family": "Public Sans",
             "weight": 400,
             "style": "normal"
@@ -587,9 +610,11 @@
           "page-role-filters",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
+          "section-running-heads",
           "unnumbered-headings"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -597,16 +622,21 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.79
+          "worst": 1.89
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
+        },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Dyson, M. C., & Haselgrove, M. (2001). The influ…”"
           },
           {
             "check": "vdt",

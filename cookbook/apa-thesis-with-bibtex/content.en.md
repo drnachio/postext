@@ -23,13 +23,20 @@ Line length is the variable typographers have argued about longest. On screen, @
 
 ## Attention and the reading brain {#sec-attention}
 
-The empirical studies leave room for a wider argument. @wolf2018 holds that the habits formed by reading on screens, quick and skimming, carry over to the reading of long texts and weaken the slower processes that comprehension of a demanding argument needs. @baron2015 reaches a similar view from surveys of students, many of whom reported that they concentrated better on paper even when they preferred screens for convenience. These are arguments rather than measurements, and this thesis treats them as hypotheses: Chapter 3 tests whether the advantage for paper reported in :ref{id="sec-comprehension"} holds when the screen layout is set with the care a printed page receives.
+The empirical studies leave room for a wider argument. @wolf2018 holds that the habits formed by reading on screens, quick and skimming, carry over to the reading of long texts and weaken the slower processes that comprehension of a demanding argument needs. @baron2015 reaches a similar view from surveys of students, many of whom reported that they concentrated better on paper even when they preferred screens for convenience.
+
+Metacognitive studies point to a narrower mechanism. @ackerman2011 found that undergraduates recalled expository texts equally well on screen and on paper under a fixed schedule, yet fell behind on screen when they managed their own study time, overestimating how much they had mastered. Reviewing the empirical record, @singer2017 noted a similar mismatch: students predicted stronger comprehension on digital devices even when recall of key details favoured print. Alongside meta-analytic evidence that paper improves comprehension without changing reading speed [@kong2018], these findings turn page design into a testable hypothesis: Chapter 3 examines whether the advantage reported in :ref{id="sec-comprehension"} holds when a screen page is set with print care.
 
 ## References {style="references"}
 
 :::bibliography{title=""}
 
 :::references{format=bibtex}
+@article{ackerman2011,
+  author = {Ackerman, Rakefet and Goldsmith, Morris},
+  title = {Metacognitive regulation of text learning: On screen versus on paper},
+  journal = {Journal of Experimental Psychology: Applied}, volume = 17, number = 1,
+  pages = {18--32}, year = 2011, doi = {10.1037/a0022086}}
 @book{tinker1963,
   author = {Tinker, Miles A.}, title = {Legibility of print},
   publisher = {Iowa State University Press}, address = {Ames, IA}, year = 1963}
@@ -56,11 +63,21 @@ The empirical studies leave room for a wider argument. @wolf2018 holds that the 
   title = {The influence of reading speed and line length on the effectiveness of reading from screen},
   journal = {International Journal of Human-Computer Studies}, volume = 54, number = 4,
   pages = {585--612}, year = 2001, doi = {10.1006/ijhc.2001.0458}}
+@article{kong2018,
+  author = {Kong, Yi-Ren and Seo, Young Sik and Zhai, Ling},
+  title = {Comparison of reading performance on screen and on paper: A meta-analysis},
+  journal = {Computers \& Education}, volume = 123, pages = {138--149}, year = 2018,
+  doi = {10.1016/j.compedu.2018.05.005}}
 @article{rayner2016,
   author = {Rayner, Keith and Schotter, Elizabeth R. and Masson, Michael E. J. and Potter, Mary C. and Treiman, Rebecca},
   title = {So much to read, so little time: How do we read, and can speed reading help?},
   journal = {Psychological Science in the Public Interest}, volume = 17, number = 1, pages = {4--34},
   year = 2016, doi = {10.1177/1529100615623267}}
+@article{singer2017,
+  author = {Singer, Lauren M. and Alexander, Patricia A.},
+  title = {Reading on paper and digitally: What the past decades of empirical research reveal},
+  journal = {Review of Educational Research}, volume = 87, number = 6, pages = {1007--1041},
+  year = 2017, doi = {10.3102/0034654317722961}}
 @techreport{ibanez2023,
   author = {Ib{\'a}{\~n}ez Roca, Marta}, title = {Screen layouts and comprehension: A pilot study},
   institution = {Reading Lab}, type = {Working paper}, number = 3, year = 2023}

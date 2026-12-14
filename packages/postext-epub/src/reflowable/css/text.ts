@@ -100,6 +100,8 @@ export function createTextRules(deps: TextRulesDeps) {
     body.referenceBold && `font-weight: ${body.boldFontWeight}`,
     body.referenceItalic && 'font-style: italic',
   ]));
+  out.push(rule('a.pt-ref strong, a.pt-ref b, a.pt-ref em, a.pt-ref i', ['color: inherit']));
+  out.push(rule('a.pt-cite', ['color: inherit', 'text-decoration: none']));
   out.push(rule('a.pt-pageref', ['text-decoration: none']));
   out.push(rule('sup, sub', ['line-height: 0', 'font-size: 0.7em']));
 

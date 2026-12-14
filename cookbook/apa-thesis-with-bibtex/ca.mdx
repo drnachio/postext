@@ -5,7 +5,7 @@ plain: "Un capítol d'una tesi doctoral. L'autora escriu una clau curta per a ca
 description: "Un capítol de tesi amb Postext: citacions a la manera de Pandoc en APA 7 amb citeproc-js, referències des de BibTeX amb sagnat francès i enllaços a seccions."
 question: "Com cito en APA 7 i trec la llista de referències del meu fitxer BibTeX?"
 aliases: ["APA", "APA 7", "tesi", "tesi doctoral", "TFG", "BibTeX", "Zotero", "llista de referències", "autor-any", "citeproc"]
-pageNotes: { "1": "Pàgina 1: una banda blau pàl·lid al capdamunt amb l'etiqueta CAPÍTULO, el títol Leer en papel y en pantalla: el estado de la cuestión i un gran 2 de traç fi a la dreta; a sota, els primers paràgrafs amb citacions autor-any com (Tinker, 1963) i enllaços en blau a la Sección 2.1, 2.2 i 2.3.", "2": "Pàgina 2: les seccions 2.2 i 2.3 amb citacions narratives com Delgado et al. (2018), una citació amb pàgines (Ibáñez Roca, 2023, pp. 12–15) i el començament de la llista Referencias, sense número.", "3": "Pàgina 3: la resta de la llista Referencias en APA 7, cada entrada amb sagnat francès i el DOI complet." }
+pageNotes: { "1": "Pàgina 1: una banda blau pàl·lid al capdamunt amb l'etiqueta CAPÍTULO, el títol Leer en papel y en pantalla: el estado de la cuestión i un gran 2 de traç fi a la dreta; a sota, els primers paràgrafs amb citacions autor-any com (Tinker, 1963) i enllaços en blau a la Sección 2.1, 2.2 i 2.3.", "2": "Pàgina 2: les seccions 2.2 i 2.3 sota una capçalera amb filet, amb una citació amb pàgines (Ibáñez Roca, 2023, pp. 12–15), citacions narratives com Dyson & Haselgrove (2001) i Ackerman & Goldsmith (2011), i un enllaç de tornada a la Sección 2.1.", "3": "Pàgina 3: la llista Referencias sense número obrint en pàgina nova segons APA 7, dotze entrades ordenades alfabèticament, cadascuna amb sagnat francès i el DOI complet." }
 ---
 
 ## Què compondràs
@@ -16,7 +16,7 @@ El segon capítol d'una tesi doctoral en educació, l'estat de la qüestió: el 
 
 ### 1 · Un motor, un estil
 
-El codi és [la resposta curta](#la-resposta-curta) de més amunt. Postext llegeix les citacions i en deixa la redacció a un motor de citacions que es registra una vegada abans de la primera composició; `postext-citeproc` embolcalla citeproc-js, el motor de Zotero i Mendeley, amb setze estils CSL i els seus fitxers de llengua. `[@mangen2013]` dona «(Mangen et al., 2013)», `@delgado2018` sense claudàtors posa els autors dins de la frase i `[@ibanez2023, pp. 12–15]` porta l'interval de pàgines al parèntesi. Amb el document en castellà, les mateixes claus prenen els nexes i les abreviatures del fitxer de llengua castellana, perquè el motor segueix la llengua del document.
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. Postext llegeix les citacions i en deixa la redacció a un motor de citacions que es registra una vegada abans de la primera composició; `postext-citeproc` embolcalla citeproc-js, el motor de Zotero i Mendeley, amb setze estils CSL i els seus fitxers de llengua. `[@mangen2013]` dona «(Mangen et al., 2013)», `@delgado2018` sense claudàtors posa els autors dins de la frase i `[@ibanez2023, pp. 12–15]` porta l'interval de pàgines al parèntesi. `hyphenateNames: false` evita que els cognoms citats es parteixin a final de línia i, amb el document en castellà, les mateixes claus prenen els nexes i les abreviatures del fitxer de llengua castellana.
 
 ### 2 · Les referències surten d'un bloc BibTeX
 
@@ -26,7 +26,7 @@ L'últim bloc del capítol és `:::references{format=bibtex}`, amb l'exportació
 
 <Excerpt region="refs" />
 
-El títol de les referències porta l'estil `references`, que el deixa a l'índex però fora de la numeració, així que la llista no es converteix en la secció 2.4. `:ref{id="sec-speed"}` imprimeix «Sección 2.2» amb l'etiqueta de `crossRefs` i enllaça amb el títol; els números surten de `startAt=2` al títol del capítol, el mateix comptador que fan servir els títols.
+El títol de les referències porta l'estil `references`, que obre la llista en pàgina nova amb la seva capçalera com demana APA 7 i la deixa a l'índex fora de la numeració, així que no es converteix en la secció 2.4. `:ref{id="sec-speed"}` imprimeix «Sección 2.2» amb l'etiqueta de `crossRefs` i enllaça amb el títol; els números surten de `startAt=2` al títol del capítol, el mateix comptador que fan servir els títols.
 
 ### 4 · L'obertura va en una banda
 
