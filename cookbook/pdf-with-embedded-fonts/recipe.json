@@ -27,7 +27,7 @@
       "inline-embeds",
       "table-style",
       "paragraph-styles",
-      "canvas-rendering"
+      "verse"
     ]
   },
   "answers": ["Q02", "Q03"],
@@ -49,7 +49,7 @@
     "book-from-chapters",
     "front-matter-roman-to-arabic"
   ],
-  "engine": { "postext": "1.25.0", "postextPdf": "1.25.0" },
+  "engine": { "postext": "1.136.0", "postextPdf": "1.136.0" },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": {
     "locales": ["en"]
@@ -128,5 +128,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-25",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

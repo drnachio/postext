@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 025 · A real PDF with the same fonts embedded ═══════════
 // https://postext.dev/en/cookbook/pdf-with-embedded-fonts
 // Code: MIT · Text: notes original (CC BY 4.0), poems in the public domain · Cover: drawn in code
-// Fonts: Crimson Text, Fraunces, Tenor Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Crimson Text, Fraunces, Tenor Sans (SIL OFL 1.1) · Needs postext ≥ 1.136.0
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -61,10 +60,8 @@ const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [...Object.entries(palette), ['main-color', palette.band]] // the defaults'
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })); // id: teal, never blue
 
-const PAGE = { width: 148, height: 210 }; // mm: an A5 programme
-const MARGIN = { top: 22, bottom: 20, inner: 18, outer: 28 }; // mm, mirrored: a 102 mm measure
-const LEAD = 13.3; // pt: the leading of text and verse, 1.33 × the 10 pt body
-const LABEL = 7.5, TRACK = 0.2; // pt: kickers, feet, table head, date; em: capitals' tracking
+const PAGE = { width: 148, height: 210 }, MARGIN = { top: 22, bottom: 20, inner: 18, outer: 28 };
+const LEAD = 13.3, LABEL = 7.5, TRACK = 0.2; // pt: leading (1.33×10), labels; em: caps tracking
 const H2 = { italic: true, fontSize: pt(13.5), lineHeight: pt(2 * LEAD) }; // two lines of text
 
 const label = (size, ink) => ({ fontFamily: 'Tenor Sans', fontSize: pt(size),
@@ -77,8 +74,7 @@ const at = (to, edge, y, width) => ({ anchor: { to, edge }, offset: { y: mm(y) }
   ...(width && { size: { width: mm(width) } }) });
 
 // #region cover: the drawing fills the page; the frontmatter and the heading set the type
-const cover = {
-  id: 'cover', span: 'page', header: { elements: [] }, footer: { elements: [] },
+const cover = { id: 'cover', span: 'page', header: { elements: [] }, footer: { elements: [] },
   advancedDesign: { enabled: true, slot: { elements: [
     { kind: 'image', id: 'night', resourceId: 'cover',
       placement: { anchor: { to: 'bleed', edge: 'top-left' }, size: { width: 'fill' } } },
@@ -89,8 +85,7 @@ const cover = {
       italic: true, fontSize: pt(12.5), lineHeight: 1.25, color: col('foam') }),
     text('when', '{attr.when}', at('page', 'top', 91), label(LABEL, 'foam')),
     text('where', '{attr.where}', at('page', 'top', 96), label(LABEL, 'foam')),
-  ] } },
-};
+  ] } } };
 // #endregion
 
 const opener = { enabled: true, minHeight: pt(4 * LEAD), slot: { elements: [ // kicker, title, rule
@@ -101,49 +96,55 @@ const opener = { enabled: true, minHeight: pt(4 * LEAD), slot: { elements: [ // 
 ] } };
 
 const foot = (parity, edge, x, content) => ({ kind: 'text', id: parity, content, parity,
-  ...label(LABEL, 'muted'), placement: { anchor: { to: 'page', edge }, offset: { x: mm(x),
-    y: mm(-MARGIN.bottom / 2) } } });
+  ...label(LABEL, 'muted'), placement: { anchor: { to: 'page', edge },
+    offset: { x: mm(x), y: mm(-MARGIN.bottom / 2) } } });
 
 // #region headings: the heading tree is the bookmark tree
 const headings = { fontFamily: 'Fraunces', fontWeight: 300, color: col('band'),
   marginTop: pt(0), marginBottom: pt(0), // a two-line H2 carries its own space above
   levels: [ // a section opens on the next page, left or right: a programme has no blank pages
-    { level: 1, breakBefore: { enabled: true, parity: 'any' }, advancedDesign: opener },
-    { level: 2, ...H2 },
-  ] };
+    { level: 1, italic: true, breakBefore: { enabled: true, parity: 'any' },
+      advancedDesign: opener },
+    { level: 2, ...H2 }] };
 // The performers: a top-level bookmark, no break, no opener (gotcha: style-inherits-break).
 const aside = { id: 'aside', breakBefore: { enabled: false }, advancedDesign: { enabled: false },
   ...H2, marginTop: pt(LEAD) };
 // #endregion
 
-const config = () => ({ locale: 'en-us', // the sample is in English
-  colorPalette, resourceTypes: [plain], headings, headingStyles: [cover, aside],
+const plain = { id: 'plain', name: 'Programme', shortLabel: '', captionPrefix: '', // no "Table 1"
+  numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal' };
+const screenCover = { ...cover, span: 'column', marginBottom: pt(LEAD * 1.5),
+  advancedDesign: { enabled: true, slot: { elements: cover.advancedDesign.slot.elements.map(
+    (e, i) => ({ ...e, placement: i ? { ...e.placement, anchor: { to: 'container', edge: 'top' },
+      offset: { y: mm([16, 24, 70, 85, 90][i - 1]) } }
+      : { anchor: { to: 'container', edge: 'top-left' }, size: { width: 'fill' } } })) } } };
+
+const config = { locale: 'en-us', colorPalette, resourceTypes: [plain], headings,
+  headingStyles: [cover, aside],
   page: { width: mm(PAGE.width), height: mm(PAGE.height), backgroundColor: col('paper'),
     margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner),
       right: mm(MARGIN.outer), mirror: true } },
   bodyText: { fontFamily: 'Crimson Text', fontSize: pt(10), lineHeight: pt(LEAD),
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), boldFontWeight: 600,
-    firstLineIndent: mm(4.5), indentAfterHeading: false, minWordSpacing: 0.8, maxWordSpacing: 1.6 },
+    firstLineIndent: mm(4.5), indentAfterHeading: false, minWordSpacing: 0.8, maxWordSpacing: 1.6,
+    verse: { indentStep: mm(2.25) } }, // two spaces indent a line of verse 4.5 mm
   layout: { layoutType: 'single', inlineResourceGap: 'above' }, // no line under the table
-  paragraphStyles: [ // verse: a paragraph per line, never stretched if a line ever turns over
-    { id: 'verse', textAlign: 'left', firstLineIndent: pt(0) },
-    { id: 'verse-in', textAlign: 'left' }, // a line the poet indented: the body's 4.5 mm
-    { id: 'colophon', fontFamily: 'Tenor Sans', fontSize: pt(6.5), lineHeight: pt(9.3),
-      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
-  ],
+  paragraphStyles: [{ id: 'colophon', fontFamily: 'Tenor Sans', fontSize: pt(6.5),
+    lineHeight: pt(9.3), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
+    marginTop: pt(LEAD) }],
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('band'), headerColor: col('paper'), headerFontFamily: 'Tenor Sans',
     headerFontSize: pt(LABEL), headerBold: false, bodyFontSize: pt(9), cellPadding: mm(1.2) },
   header: { elements: [] }, footer: { elements: [ // no running heads: folios in the feet, 10 mm up
     foot('even', 'bottom-left', MARGIN.outer, '{pageNumber} · {title}'), // verso: the programme
     foot('odd', 'bottom-right', -MARGIN.outer, '{chapterTitle} · {pageNumber}')] }, // recto
-});
+  htmlViewer: { overrides: { headingStyles: [screenCover, aside], footer: { elements: [] },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: pt(LEAD * 1.5),
+      advancedDesign: opener }] } } }, };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
-const plain = { id: 'plain', name: 'Programme', shortLabel: '', captionPrefix: '', // no "Table 1"
-  numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal' };
 const row = (who, what, time, more) => [who, what, time].map((content, i) =>
   ({ content, align: i === 2 ? 'right' : 'left', ...more })); // durations flush right
 const resources = [
@@ -167,21 +168,17 @@ const resources = [
 // #region art: seigaiha, the blue-sea-wave pattern, as gilt rings on night teal
 const WAVES = 115; // mm from the top edge: where the waves begin, under the venue
 function coverArt(w, h, top) { // mm: the page, and where the waves begin
-  const R = 12.5; // mm: the radius of one scale
-  const f = (n) => +n.toFixed(2);
-  const rows = Math.ceil((h - top) / (R / 2)) + 1;
+  const R = 12.5, f = (n) => +n.toFixed(2), rows = Math.ceil((h - top) / (R / 2)) + 1;
   let out = `<rect width="${w}" height="${h}" fill="${palette.band}"/>`;
   for (let i = 0; i <= rows; i++) { // top row first: each row hides the lower half of the last
-    const y = top + (i * R) / 2;
-    const glow = f(0.5 + 0.5 * (i / rows) ** 1.3); // half-lit at the top, full gilt at the foot
+    const y = top + (i * R) / 2, glow = f(0.5 + 0.5 * (i / rows) ** 1.3); // brighter to the foot
     for (let x = (i % 2) * R; x <= w + R; x += 2 * R) {
-      out += `<circle cx="${f(x)}" cy="${f(y)}" r="${R}" fill="${palette.band}"/>`;
-      for (const k of [0.9, 0.64, 0.38]) {
-        out += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(k * R)}" fill="none" `
-          + `stroke="${palette.gilt}" stroke-width="${f(0.09 * R)}" stroke-opacity="${glow}"/>`;
-      }
-      out += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.12 * R)}" fill="${palette.gilt}" `
-        + `fill-opacity="${glow}"/>`;
+      const c = `<circle cx="${f(x)}" cy="${f(y)}"`;
+      out += `${c} r="${R}" fill="${palette.band}"/>`;
+      for (const k of [0.9, 0.64, 0.38])
+        out += `${c} r="${f(k * R)}" fill="none" stroke="${palette.gilt}" `
+          + `stroke-width="${f(0.09 * R)}" stroke-opacity="${glow}"/>`;
+      out += `${c} r="${f(0.12 * R)}" fill="${palette.gilt}" fill-opacity="${glow}"/>`;
     }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 10}" height="${h * 10}" `
@@ -192,15 +189,14 @@ function coverArt(w, h, top) { // mm: the page, and where the waves begin
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 // The faces the pages set, and no other. Tenor Sans has 400 only (gotcha: faked-font-styles).
-const FONTS = { 'Crimson Text': ['400', '400i', '600'], Fraunces: ['300i'],
-  'Tenor Sans': ['400'] };
+const FONTS = { 'Crimson Text': ['400', '400i', '600'], Fraunces: ['300i'], 'Tenor Sans': ['400'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // #region build: the faces first, then the layout, then a check that nothing was missed
 await registerFaces(); // the answer: every face in FONTS, from its own bytes
 await loadSvg('cover.svg', coverArt(PAGE.width, PAGE.height, WAVES));
 // Every face is declared by now; one FONTS forgot would come from Fontsource, for the screen only.
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'Home from Sea · a recital programme' });
 // #endregion
 

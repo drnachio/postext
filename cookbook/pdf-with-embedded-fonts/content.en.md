@@ -22,135 +22,66 @@ Debussy’s *La cathédrale engloutie*, a piano prelude that Lior Bensaid has ar
 
 ## The Tide Rises, the Tide Falls
 
-:::paragraphs{style="verse"}
+:::verse{align=start}
 The tide rises, the tide falls,
-
 The twilight darkens, the curlew calls;
-
 Along the sea-sands damp and brown
-
 The traveller hastens toward the town,
-
-:::paragraphs{style="verse-in"}
-And the tide rises, the tide falls.
-:::
-
-:::space
+  And the tide rises, the tide falls.
 
 Darkness settles on roofs and walls,
-
 But the sea in the darkness calls and calls;
-
 The little waves, with their soft, white hands,
-
 Efface the footprints in the sands,
-
-:::paragraphs{style="verse-in"}
-And the tide rises, the tide falls.
-:::
-
-:::space
+  And the tide rises, the tide falls.
 
 The morning breaks; the steeds in their stalls
-
 Stamp and neigh, as the hostler calls;
-
 The day returns, but nevermore
-
 Returns the traveller to the shore,
-
-:::paragraphs{style="verse-in"}
-And the tide rises, the tide falls.
-:::
+  And the tide rises, the tide falls.
 :::
 
 :::space
 
 ## Requiem
 
-:::paragraphs{style="verse"}
+:::verse{align=start}
 Under the wide and starry sky,
-
 Dig the grave and let me lie.
-
 Glad did I live and gladly die,
+  And I laid me down with a will.
 
-:::paragraphs{style="verse-in"}
-And I laid me down with a will.
+This be the verse you grave for me:
+*Here he lies where he longed to be*;
+*Home is the sailor*, *home from sea*,
+  *And the hunter home from the hill*.
 :::
 
 :::space
-
-This be the verse you grave for me:
-
-*Here he lies where he longed to be*;
-
-*Home is the sailor*, *home from sea*,
-
-:::paragraphs{style="verse-in"}
-*And the hunter home from the hill*.
-:::
-:::
-
-
-:::pagebreak
 
 ## Crossing the Bar
 
-:::paragraphs{style="verse"}
+:::verse{align=start}
 Sunset and evening star,
-
-:::paragraphs{style="verse-in"}
-And one clear call for me!
-:::
-
+  And one clear call for me!
 And may there be no moaning of the bar,
-
-:::paragraphs{style="verse-in"}
-When I put out to sea,
-:::
-
-:::space
+  When I put out to sea,
 
 But such a tide as moving seems asleep,
-
-:::paragraphs{style="verse-in"}
-Too full for sound and foam,
-:::
-
+  Too full for sound and foam,
 When that which drew from out the boundless deep
-
-:::paragraphs{style="verse-in"}
-Turns again home.
-:::
-
-:::space
+  Turns again home.
 
 Twilight and evening bell,
-
-:::paragraphs{style="verse-in"}
-And after that the dark!
-:::
-
+  And after that the dark!
 And may there be no sadness of farewell,
-
-:::paragraphs{style="verse-in"}
-When I embark;
-:::
-
-:::space
+  When I embark;
 
 For tho’ from out our bourne of Time and Place
-
-:::paragraphs{style="verse-in"}
-The flood may bear me far,
-:::
-
+  The flood may bear me far,
 I hope to see my Pilot face to face
-
-:::paragraphs{style="verse-in"}
-When I have crost the bar.
-:::
+  When I have crost the bar.
 :::
 
 
