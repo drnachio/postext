@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 022 · Worksheet with answer boxes and a word bank ══════
 // https://postext.dev/en/cookbook/worksheet-answer-boxes
 // Code: MIT · Text: original (CC BY 4.0) · Plant: diffusion models · Icons: drawn in code
-// Fonts: Andika, Baloo 2, Fredoka (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Andika, Baloo 2, Fredoka (SIL OFL 1.1) · Needs postext ≥ 1.136.0
+import { buildDocumentWithFonts, prepareFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'worksheet-answer-boxes';
@@ -13,7 +12,6 @@ const RECIPE = 'worksheet-answer-boxes';
 const palette = { ink: '#243040', muted: '#5d6975', paper: '#ffffff', // type; prompts; boxes
   leaf: '#2f7d4a', sun: '#f4b43a', soil: '#8a5a36', // the accent; words to pick; drawings
   tint: '#e5f1e7', rule: '#a9c9b1' }; // the activity cards; answer-box outlines
-// Each colour names its palette entry and carries its hex.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 // The engine's defaults link to 'main-color': point it at the leaf, so nothing prints blue.
 const colorPalette = Object.entries({ ...palette, 'main-color': palette.leaf })
@@ -22,14 +20,8 @@ const [TEXT, DISPLAY, LABEL] = ['Andika', 'Baloo 2', 'Fredoka']; // Andika: for 
 const [TOP, SIDE] = [18, 16]; // mm; a sheet printed one-sided, so the margins do not mirror
 
 // #region answer: cards that hold white answer boxes, stacked exactly, off the grid
-// In the Markdown a box inside a box is a fence inside a fence (each ::: closes one):
-//   :::callout{type="card"}
-//   What is inside the pea pods?
-//   :::callout{type="answer"}
-//   Write here               ← the prompt first: a :::space that opens a box is dropped
-//   :::space{lines=3}           (gotcha: space-dropped-box-top)
-//   :::
-//   :::
+// Nested boxes are fences inside fences (:::callout{type="card"} … :::callout{type="answer"}).
+// Every answer box opens with its prompt before :::space (gotcha: space-dropped-box-top).
 const [ASK, AFTER, HEAD, NEXT] = [2, 5, 3, 9]; // mm: question→box, box→next, heading→card
 const card = {
   id: 'card', background: col('tint'), borderRadius: mm(4),
@@ -54,7 +46,6 @@ const bank = nested('bank', { title: t({ en: 'Word bank', es: 'Banco de palabras
   padding: { top: mm(2.2), right: mm(3), bottom: mm(2.4), left: mm(3) },
   titleStyle: { fontFamily: LABEL, fontSize: pt(7.5), fontWeight: 600, color: col('leaf'),
     textTransform: 'uppercase', letterSpacing: pt(1.3), gap: mm(1.6) } });
-// config() plugs in all three: calloutStyles: [card, answer, bank].
 // #endregion
 
 // #region chips: words to pick, blanks to fill, dots to join, circles to colour
@@ -67,12 +58,13 @@ const [ROUND, OUTLINE] = [em(0.625), pt(0.9)];
 // the card's itemSpacing sets its items 24 pt apart (gotcha: chip-overlap).
 const blank = (id, width) => chip(id, 'paper', { borderWidth: OUTLINE, borderRadius: mm(1.4),
   paddingX: mm(width / 2), paddingY: em(0.12), fontSize: em(1.15) });
-const chipStyles = [
+const chips = (sentence, column) => [
   chip('word', 'sun', { bold: true, paddingX: em(0.6), paddingY: em(0.08), gap: em(0.45) }),
-  blank('blank', 34), blank('wide', 38), // mm: in a sentence; alone in a column
+  blank('blank', sentence), blank('wide', column), // mm: in a sentence; alone in a column
   chip('dot', 'leaf', { paddingX: ROUND, fontSize: em(0.6) }),
   chip('tick', 'paper', { borderWidth: OUTLINE, paddingX: ROUND, fontSize: em(1.1), gap: em(0.5) }),
 ];
+const chipStyles = chips(34, 38);
 // #endregion
 
 // #region activity: an in-column H2 design: the automatic number in a green disc
@@ -85,7 +77,7 @@ const numberDisc = { kind: 'text', id: 'num', content: '{number}', // numberingT
 const activityTitle = { kind: 'text', id: 'title', content: '{titleText}',
   fontFamily: DISPLAY, fontSize: pt(17), fontWeight: 700, color: col('ink'), align: 'left',
   overflow: 'wrap', placement: { anchor: { to: '#num', edge: 'right-of' },
-    offset: { x: mm(3) }, size: { width: mm(140), height: mm(DISC_H2) } } };
+    offset: { x: mm(3) }, size: { width: mm(125), height: mm(DISC_H2) } } };
 const activity = { enabled: true, slot: { elements: [numberDisc, activityTitle] } };
 // ## How did I do? {style="review"} is not an activity: it has no number and a star for a disc.
 const review = { id: 'review', numbered: false, advancedDesign: { ...activity, slot: {
@@ -93,39 +85,41 @@ const review = { id: 'review', numbered: false, advancedDesign: { ...activity, s
     activityTitle] } } };
 // #endregion
 
-const [BAND, AIR, DOT] = [76, 5, 6]; // mm: the opener's band, air under the disc, dot size
-const DISC = { x: 108, y: 5, d: 78 }; // mm: the plant's disc on the page
-const EDGE = BAND - DISC.y; // mm down the disc: the band's edge, where its two pictures meet
 const at = (x, y, size, edge = 'top-left') => ({ anchor: { to: 'page', edge },
   offset: { x: mm(x), y: mm(y) }, size });
 const words = (id, content, family, size, weight, placement, extra) => ({ kind: 'text', id,
   content, fontFamily: family, fontSize: pt(size), fontWeight: weight, color: col('paper'),
   align: 'left', overflow: 'wrap', placement, ...extra });
 const tag = { textTransform: 'uppercase', letterSpacing: pt(1.3) };
-const dot = ([n, x, y]) => words(`dot${n}`, String(n), DISPLAY, 10.5, 800, at(DISC.x + x - DOT / 2,
-  DISC.y + y - DOT / 2, { width: mm(DOT), height: mm(DOT) }), { color: col('ink'), align: 'center',
-  box: { backgroundColor: col('sun'), borderRadius: mm(DOT / 2) } }); // a yellow disc per number
-const field = (id, label, x, w) => [words(`${id}-label`, label, LABEL, 7.5, 600, at(x, 59), tag),
-  { kind: 'box', id, style: { backgroundColor: col('paper'), borderRadius: mm(1.6) },
-    placement: at(x, 63, { width: mm(w), height: mm(7.5) }) }]; // a label over a white field
-// The opener reserves down to the disc's foot; minHeight adds AIR, 5 mm, under it.
-const opener = () => ({ enabled: true, minHeight: mm(DISC.y + DISC.d + AIR - TOP),
-  slot: { elements: [
+// Opener: full 78 mm disc in print; htmlViewer.overrides scales it down for narrower screens.
+const opener = (s = 1) => {
+  const [d, y, r, x, dotD] = [78 * s, 5 * s, s < 1 ? 10 : 14, s < 1 ? 14 : SIDE, 6 * s];
+  const edge = d * (71 / 78), band = y + edge; // where plant and plant-foot meet
+  const dot = ([n, lx, ly]) => words(`dot${n}`, String(n), DISPLAY, 10.5 * s, 800,
+    at(-(r + d - lx * s - dotD / 2), y + ly * s - dotD / 2, { width: mm(dotD), height: mm(dotD) },
+      'top-right'), { color: col('ink'), align: 'center',
+      box: { backgroundColor: col('sun'), borderRadius: mm(dotD / 2) } });
+  const field = (id, label, fx, w) => [words(`${id}-label`, label, LABEL, 7.5, 600, at(fx, 59 * s),
+    tag), { kind: 'box', id, style: { backgroundColor: col('paper'), borderRadius: mm(1.6) },
+    placement: at(fx, 63 * s, { width: mm(w), height: mm(7.5 * s) }) }];
+  return { enabled: true, minHeight: mm(y + d + 5 - TOP), slot: { elements: [
     { kind: 'box', id: 'band', style: { backgroundColor: col('leaf') },
-      placement: at(0, 0, { height: mm(BAND) }) },
-    ...[['plant', 0, EDGE], ['plant-foot', EDGE, DISC.d - EDGE], ['leaders', 0, DISC.d]]
-      .map(([id, y, h]) => ({ kind: 'image', id, resourceId: id, // the leaders last, on top
-        placement: at(DISC.x, DISC.y + y, { width: mm(DISC.d), height: mm(h) }) })),
+      placement: at(0, 0, { height: mm(band) }) },
+    ...[['plant', 0, edge], ['plant-foot', edge, d - edge], ['leaders', 0, d]].map(([id, iy, h]) =>
+      ({ kind: 'image', id, resourceId: id, placement: at(-r, y + iy, { width: mm(d),
+        height: mm(h) }, 'top-right') })),
     ...LABELS.map(dot),
-    words('unit', '{attr.unit}', LABEL, 9, 600, at(SIDE, TOP - 4), { ...tag, color: col('ink'),
-      box: { backgroundColor: col('sun'), borderRadius: mm(3),
+    words('unit', '{attr.unit}', LABEL, 9 * (s < 1 ? 0.9 : 1), 600, at(x, (TOP - 4) * s),
+      { ...tag, color: col('ink'), box: { backgroundColor: col('sun'), borderRadius: mm(3),
         padding: { top: mm(1), right: mm(2.6), bottom: mm(1), left: mm(2.6) } } }),
-    words('title', '{titleText}', DISPLAY, 40, 800, at(SIDE, 23.5, { width: mm(88) }),
+    words('title', '{titleText}', DISPLAY, 40 * s, 800, at(x, 23.5 * s, { width: mm(88 * s) }),
       { lineHeight: 0.98 }), // two lines: the headings break with \\
-    words('series', '{title} · {subtitle} · {attr.sheet}', LABEL, 9.5, 500, at(SIDE, 53)),
-    ...field('name', t({ en: 'Name', es: 'Nombre' }), SIDE, 58),
-    ...field('date', t({ en: 'Date', es: 'Fecha' }), SIDE + 62, 22),
-  ] } });
+    words('series', '{title} · {subtitle} · {attr.sheet}', LABEL, s < 1 ? 8.4 : 9.5, 500,
+      at(x, 53 * s)),
+    ...field('name', t({ en: 'Name', es: 'Nombre' }), x, 58 * s),
+    ...field('date', t({ en: 'Date', es: 'Fecha' }), x + 62 * s, 22 * s),
+  ] } };
+};
 
 // #region tables: a rounded panel with a picture in each row and chips to join
 const tableStyles = [{ id: 'match', borderRadius: mm(3), // no header row, so no header fill
@@ -136,11 +130,10 @@ const cell = (content, extra) => ({ content, verticalAlign: 'middle', ...extra }
 const dotCell = () => cell(':chip[ ]{style="dot"}', { align: 'center' });
 const matchRow = (icon, food, part) => [cell('', { image: { resourceId: icon, width: 0.76 },
   align: 'center' }), cell(food), dotCell(), cell(''), dotCell(),
-cell(`:chip[${part}]{style="word"}`)];
+  cell(`:chip[${part}]{style="word"}`)];
 const sheetType = { id: 'sheet', name: 'Worksheet item', shortLabel: '', captionPrefix: '',
   numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal' }; // no caption, no number
-// Set 'here' in its card, built once FOODS exist. A box keeps a line of its text, 6 mm, over
-// an embedded table; with that off (see layout), a :::space{lines=0.33} sets ASK instead.
+// Set 'here' in its card; inlineResourceGapInBoxes is false, so :::space{lines=0.33} sets ASK.
 const foods = () => ({ id: 'foods', typeId: 'sheet', kind: 'table', createdAt: 0, updatedAt: 0,
   placement: { position: 'here' }, table: { styleId: 'match', model: {
     columnWidths: [0.14, 0.25, 0.06, 0.31, 0.06, 0.18], // the widest gap: room to draw a line
@@ -174,15 +167,17 @@ const config = () => ({
   headingStyles: [review], calloutStyles: [card, answer, bank],
   paragraphStyles: [{ id: 'lead', fontSize: pt(14), lineHeight: pt(20) }, { id: 'colophon',
     fontFamily: LABEL, fontSize: pt(7.5), lineHeight: pt(10), color: col('muted') }],
+  htmlViewer: { overrides: { footer: { elements: [] }, chipStyles: chips(26, 28),
+    calloutStyles: [{ ...card, columnGap: mm(3) }, answer, bank],
+    headings: { levels: [{ level: 1, advancedDesign: opener(0.79) }] } } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
-// The matching table's words. The parts are shuffled so that no food faces its own part.
 const FOODS = t({ en: 'carrot|asparagus|lettuce|broccoli|orange|kidney beans',
   es: 'zanahoria|espárrago|lechuga|brócoli|naranja|alubias' }).split('|');
-const PARTS = t({ en: 'leaf|seeds|root|fruit|stem|flower',
+const PARTS = t({ en: 'leaf|seeds|root|fruit|stem|flower', // shuffled: no food faces its part
   es: 'hoja|semillas|raíz|fruto|tallo|flor' }).split('|');
 
 // #region art: the plant's leader lines, the six foods and the star, in the palette's colours

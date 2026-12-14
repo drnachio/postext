@@ -136,4 +136,4 @@ En toda Europa, el final de la cosecha tenía sus ritos. La última gavilla se t
 
 :::space
 
-Si no encuentras trigo antiguo, sirve cualquier harina integral molida a la piedra; la hogaza sale algo más oscura y de miga más cerrada.
+Si no encuentras trigo antiguo, sirve cualquier harina integral molida a la piedra; la hogaza sale más oscura y de miga más cerrada.

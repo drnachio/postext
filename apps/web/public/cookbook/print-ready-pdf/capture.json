@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "print-ready-pdf",
-  "sourceHash": "0f9ec23ead4d54b039e93d432817bc58c52819a713c9858f1a1ea6af92b4a4a4",
+  "sourceHash": "d99ad88cc1125e28ce27706ab8d1f4a11433f0e3c85138faa46ccbc9b64dd5e9",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.136.0",
+    "postextPdf": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.806Z",
+  "capturedAt": "2026-12-14T00:24:04.731Z",
   "variants": {
     "es": {
-      "hash8": "e4655373",
+      "hash8": "be712337",
       "vdtHash": "bcb7b64d1049e90ac37b19aacb4208f2edf241c9",
       "timings": {
-        "importMs": 2373,
-        "fontsMs": 45,
-        "buildMs": 53,
-        "totalMs": 4668,
+        "importMs": 381,
+        "fontsMs": 31,
+        "buildMs": 44,
+        "totalMs": 1150,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Space Mono"
         ],
         "pages": 4,
-        "ownLines": 274
+        "ownLines": 246
       },
       "pages": [
         {
@@ -115,12 +115,12 @@
       },
       "pdf": {
         "file": "print-ready-pdf.pdf",
-        "bytes": 475625,
+        "bytes": 475627,
         "pages": 4
       },
       "sandbox": {
         "file": "print-ready-pdf.postext",
-        "bytes": 102277,
+        "bytes": 102939,
         "folio": "2465c19b",
         "chapters": [
           {
@@ -215,6 +215,12 @@
           "headings.levels[].level",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -258,6 +264,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -265,8 +272,8 @@
           "print",
           "resourceTypes"
         ],
-        "configLeaves": 382,
-        "designElements": 23,
+        "configLeaves": 504,
+        "designElements": 32,
         "directives": [
           ":::paragraphs"
         ],
@@ -335,6 +342,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "unnumbered-headings"
@@ -353,16 +361,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

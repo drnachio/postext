@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "catalogue-facing-plates",
-  "sourceHash": "e3da2366fa79f565b624519dd25f77d2f57e9770cb6120481ad290aa0b27d0fa",
+  "sourceHash": "be0e29a848489e4b58c69a68100ffd316047f9173345fc69851ad16e0580758c",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.435Z",
+  "capturedAt": "2026-12-14T02:26:02.515Z",
   "variants": {
     "en": {
-      "hash8": "5d9a3bb2",
+      "hash8": "faf0f1ce",
       "vdtHash": "5fd959d94ac5586a943291900c438ca7c997fad5",
       "timings": {
-        "importMs": 1220,
-        "fontsMs": 578,
-        "buildMs": 72,
-        "totalMs": 3033,
+        "importMs": 391,
+        "fontsMs": 94,
+        "buildMs": 68,
+        "totalMs": 1223,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Sofia Sans Condensed"
         ],
         "pages": 8,
-        "ownLines": 246
+        "ownLines": 248
       },
       "pages": [
         {
@@ -167,7 +167,7 @@
       },
       "sandbox": {
         "file": "catalogue-facing-plates.postext",
-        "bytes": 1603523,
+        "bytes": 1604801,
         "folio": "2f38e47f",
         "chapters": [
           {
@@ -256,6 +256,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -318,6 +327,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -325,8 +335,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 402,
-        "designElements": 20,
+        "configLeaves": 670,
+        "designElements": 37,
         "directives": [
           ":::paragraphs",
           ":::space",
@@ -393,6 +403,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "side-column-floats",
           "title-line-breaks",
@@ -412,23 +423,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.18 MB (warning at 0.9 MB for 8 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

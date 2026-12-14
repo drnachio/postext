@@ -1,56 +1,40 @@
 // ═══ Postext Cookbook · Nº 029 · Anchoring cheat sheet: a poster built from chained elements ═══
 // https://postext.dev/en/cookbook/anchoring-cheat-sheet
 // Code: MIT · Text: original (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Funnel Display, Funnel Sans, Martian Mono (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Funnel Display, Funnel Sans, Martian Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.0
 // An A3 poster whose elements hang from the bleed, the page, their slot or one another, never
 // from coordinates; the second sheet is the same poster with each element framed and tagged.
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'anchoring-cheat-sheet';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
-const palette = {
-  ink: '#0b0b0c', // text, and the Moon
-  sky: '#1b3bff', // the sky, the foot band and the dates
-  sun: '#ffe53b', // the Sun and the kicker
-  paper: '#ffffff', // type on the sky
-  muted: '#5c5f66', // speakers and the colophon
-  guide: '#ff2d9b', // frames and tags on the construction sheet
-};
-// col(id): a colour linked to its palette entry, so a swapped palette recolours the sheet.
+const palette = { ink: '#0b0b0c', sky: '#1b3bff', sun: '#ffe53b',
+  paper: '#ffffff', muted: '#5c5f66', guide: '#ff2d9b' };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-const colorPalette = [
-  ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
-  { id: 'main-color', name: 'sky (defaults)', value: { hex: palette.sky, model: 'hex' } },
-];
-
+const colorPalette = [...Object.entries(palette).map(([id, hex]) => ({ id, name: id,
+  value: { hex, model: 'hex' } })), { id: 'main-color', name: 'sky (defaults)',
+  value: { hex: palette.sky, model: 'hex' } }];
 const A3 = { width: 297, height: 420 }; // mm, the trim
-const MARGIN = 18; // mm at the top and sides: the body's edges, and the header container's
-const FOOT = 30; // mm, the bottom margin: the footer container and its band
+const [MARGIN, FOOT] = [18, 30]; // mm: top/sides margin, and bottom margin (footer band)
 const BLEED = 0; // mm; 3 for the printer, which switches on page.cutLines below
-// at(): a placement. Offsets are distances from the anchor point, never page coordinates.
 const at = (to, edge, x = 0, y = 0, size) => ({ anchor: { to, edge },
   offset: { x: mm(x), y: mm(y) }, ...(size && { size }) });
-const wide = (w) => ({ width: mm(w) }); // fixed, so a text is as wide as its column
-const square = (d) => ({ width: mm(d), height: mm(d) });
-// Design text is centred by default, and in a footer it is cut with '…': these wrap, set left.
-const text = (id, content, face, placement) => ({ kind: 'text', id, content, overflow: 'wrap',
-  align: 'left', ...face, placement });
+const [wide, square] = [(w) => ({ width: mm(w) }), (d) => ({ width: mm(d), height: mm(d) })];
+const text = (id, content, f, placement) => ({ kind: 'text', id, content, overflow: 'wrap',
+  align: 'left', ...f, placement });
 const face = (fontFamily, size, fontWeight, colour, more) => ({ fontFamily, fontSize: pt(size),
   fontWeight, color: col(colour), ...more });
 const caps = (tracking) => ({ letterSpacing: pt(tracking), textTransform: 'uppercase' });
-const FACE = { // lineHeight as a multiple of each size
-  kicker: face('Martian Mono', 12, 500, 'sun', caps(1.8)),
+const FACE = { kicker: face('Martian Mono', 12, 500, 'sun', caps(1.8)),
   title: face('Funnel Display', 120, 800, 'paper', { lineHeight: 0.86 }),
   deck: face('Funnel Sans', 22, 400, 'paper', { lineHeight: 1.22 }),
   day: face('Funnel Display', 84, 800, 'sky', { lineHeight: 0.9 }),
   talk: face('Funnel Sans', 19, 600, 'ink', { lineHeight: 1.14 }),
   who: face('Funnel Sans', 12.5, 400, 'muted', { lineHeight: 1.3, italic: true }),
-  foot: face('Martian Mono', 9, 500, 'paper', caps(0.9)),
-};
+  foot: face('Martian Mono', 9, 500, 'paper', caps(0.9)) };
 
 // #region answer: two elements pinned to frames of the sheet, every other one to an element
 const SKY = 272; // mm from the trim's top edge to the horizon, the sky's lower edge
@@ -146,32 +130,53 @@ const TAGS = { // where each tag sits against its element: [edge, x, y, text]
 };
 // #endregion
 
-const LEAD = 16; // body leading in pt
-const config = () => ({
-  colorPalette,
-  locale: t({ en: 'en-us', es: 'es' }), // the language of each edition, and of its bundle
-  page: { width: mm(A3.width), height: mm(A3.height), dpi: 150, // 150 dpi is for the screen
+// Screen edition (htmlViewer.overrides): scales poster() to fit a 137 mm single column.
+const sc = (d, k) => (d?.unit ? { ...d, value: +(d.value * k).toFixed(2) } : d);
+const slot = (elements) => ({ enabled: true, slot: { elements } });
+const screenEls = poster().slot.elements.map((el) => {
+  const [k, { anchor, offset: o = {}, size: s = {} }] = [0.52, el.placement];
+  const p = { anchor, offset: { x: sc(o.x, k), y: sc(o.y, k) }, size: { width: sc(s.width, k),
+    height: sc(s.height, k), maxWidth: sc(s.maxWidth, k) } };
+  const r = { ...el.style, borderRadius: mm(21) };
+  return { ...el, fontSize: sc(el.fontSize, el.id === 'title' ? 0.37 : el.id.startsWith('day')
+    ? 0.44 : k), letterSpacing: sc(el.letterSpacing, k), placement: p, ...({
+    sky: { placement: at('container', 'top-left', 0, 0, { width: 'fill', height: mm(118) }) },
+    sun: { style: r, placement: at('#sky', 'align-right', -21, 21, square(42)) },
+    moon: { style: r, placement: at('#sun', 'align-top', 0.8, 1, square(42)) },
+    corona: { placement: at('#sun', 'align-top', -21, -21, square(84)) },
+    deck: { placement: { ...p, offset: { x: mm(8), y: mm(-8) } } },
+    day1: { placement: { ...p, offset: { x: mm(0), y: mm(7) } } },
+  }[el.id]) };
+});
+const S_TAGS = { sky: ['align-bottom', 8, -1.5], corona: ['align-bottom', 26, -1.5],
+  sun: ['above', -12, -1.5], moon: ['below', 4, 1.5], kicker: ['above', 0, -1], title: ['above'],
+  deck: ['above'], day1: ['above', 0, -4.5], day2: ['above', 0, -0.5], who1: ['below', 0, 1] };
+const screenGuides = guides(screenEls, S_TAGS).map((e) => (e.id.endsWith('-tag')
+  ? { ...e, fontSize: pt(5.5) } : e));
+const [LEAD, NONE] = [16, { elements: [] }]; // body leading in pt; empty slot
+const config = {
+  colorPalette, locale: t({ en: 'en-us', es: 'es' }), header: NONE, footer,
+  page: { width: mm(A3.width), height: mm(A3.height), dpi: 150,
     cutLines: { enabled: BLEED > 0, bleed: mm(BLEED) },
     margins: { top: mm(MARGIN), bottom: mm(FOOT), left: mm(MARGIN), right: mm(MARGIN) } },
-  layout: { layoutType: 'double', gutterWidth: mm(GUT) }, // the text columns under the evenings
+  layout: { layoutType: 'double', gutterWidth: mm(GUT) },
   bodyText: { fontFamily: 'Funnel Sans', fontSize: pt(12), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), textAlign: 'left', firstLineIndent: pt(0),
     paragraphSpacing: true },
-  // The hidden title is still measured, so it needs a face FONTS loads.
-  headings: { fontFamily: 'Funnel Display', fontWeight: 800,
-    levels: [{ level: 1, span: 'page', advancedDesign: poster(),
-      breakBefore: { enabled: true, parity: 'any' } }] }, // each poster on a new sheet
-  // {style="guides"}: the same design framed and tagged, and a header and footer of its own.
-  headingStyles: [{ id: 'guides',
-    advancedDesign: { enabled: true, slot: { elements: guides(poster().slot.elements, TAGS) } },
+  headings: { fontFamily: 'Funnel Display', fontWeight: 800, levels: [{ level: 1, span: 'page',
+    advancedDesign: poster(), breakBefore: { enabled: true, parity: 'any' } }] },
+  headingStyles: [{ id: 'guides', advancedDesign: slot(guides(poster().slot.elements, TAGS)),
     header: { elements: guides([container('header')], TAGS) },
     footer: { elements: guides([...footer.elements, container('footer')], TAGS) } }],
   paragraphStyles: [{ id: 'colophon', fontFamily: 'Martian Mono', fontSize: pt(8),
     lineHeight: pt(LEAD * 0.75), color: col('muted') }],
-  header: { elements: [] }, // the poster has none; the guides page draws the empty container
-  footer,
+  htmlViewer: { overrides: { page: { margins: { top: mm(14), bottom: mm(14) } }, header: NONE,
+    footer: NONE, layout: { layoutType: 'single' }, headings: { levels: [{ level: 1, span: 'column',
+      breakBefore: { enabled: false }, marginTop: mm(12), advancedDesign: slot(screenEls) }] },
+    headingStyles: [{ id: 'guides', header: NONE, footer: NONE,
+      advancedDesign: slot(screenGuides) }] } },
   checks: { contentInConfig: { enabled: false } }, // the anchor labels are the subject (#849)
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -236,19 +241,13 @@ const resources = [
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face the pages paint, loaded before the first build.
-const FONTS = {
-  'Funnel Display': ['800'],
-  'Funnel Sans': ['400', '400i', '600', '700'],
-  'Martian Mono': ['400', '500'],
-};
+const FONTS = { 'Funnel Display': ['800'], 'Funnel Sans': ['400', '400i', '600', '700'],
+  'Martian Mono': ['400', '500'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await loadSvg('corona.svg', coronaSvg());
-await loadSvg('mark.svg', markSvg());
-// pageIndexOffset 1 makes the poster a verso, so the viewer sets the two sheets side by side.
-const content = { markdown, resources, continuation: { pageIndexOffset: 1 } };
-const doc = await buildDocumentWithFonts(content, config(), kitFonts(FONTS));
+await Promise.all([loadSvg('corona.svg', coronaSvg()), loadSvg('mark.svg', markSvg())]);
+const doc = await buildDocumentWithFonts({ markdown, resources,
+  continuation: { pageIndexOffset: 1 } }, config, kitFonts(FONTS)); // poster = verso
 showPages(doc, { title: t({ en: 'Anchoring cheat sheet', es: 'Chuleta de anclajes' }) });
 
 // @kit

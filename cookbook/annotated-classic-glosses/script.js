@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 032 · Annotated classic with margin glosses ════════════
 // https://postext.dev/en/cookbook/annotated-classic-glosses
 // Code: MIT · Text: Lewis Carroll (PD), glosses (CC BY 4.0) · Headpiece: diffusion models
-// Fonts: Unna, Rozha One, Cormorant SC (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Unna, Rozha One, Cormorant SC (SIL OFL 1.1) · Needs postext ≥ 1.136.0
 // The mad tea-party as an annotated edition: the text keeps to one column, and its glosses stand
 // in the outer margin beside the lines they explain, changing sides with the spread.
 import {
@@ -123,10 +123,9 @@ const opener = { enabled: true, slot: { elements: [
   { kind: 'image', id: 'headpiece', resourceId: 'tea-table',
     placement: { anchor: { to: 'page', edge: 'top-left' },
       size: { width: mm(TRIM_W) } } },
-  // The numeral comes from the heading line,
-  // # A Mad Tea-Party {num="VII" headnote="…" …}: the excerpt stands alone, so
-  // {chapterNumber} would count its one heading and print 1.
-  { kind: 'text', id: 'kicker', content: 'Chapter {attr.num}', fontFamily: LABEL,
+  // The chapter numeral comes from continuation.headings (h1: 6 → VII), formatted by
+  // {numberRoman}; the headnote and edition note come from heading attributes.
+  { kind: 'text', id: 'kicker', content: 'Chapter {numberRoman}', fontFamily: LABEL,
     fontWeight: 600, fontSize: pt(9), letterSpacing: pt(2), textTransform: 'uppercase',
     color: col('jam'), align: 'left',
     placement: { anchor: { to: 'container', edge: 'top-left' },
@@ -181,7 +180,19 @@ const footer = { elements: [{ ...head('drop-folio', 'odd', '{pageNumber}', -OUTE
   pages: 'opener', placement: { anchor: { to: 'page', edge: 'bottom-right' },
     offset: { x: mm(-OUTER), y: mm(-DROP) } } }] };
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): fluid single column, no folios, inline glosses.
+const screenPlace = {
+  headpiece: { anchor: { to: 'container', edge: 'top-left' }, size: { width: 'fill' } },
+  kicker: below('headpiece', 6, 'fill'), headnote: below('title', 4, 'fill'),
+  'edition-label': below('headnote', 3, 'fill'), edition: below('edition-label', 0.8, 'fill'),
+};
+const screenOpener = { enabled: true, slot: { elements: opener.slot.elements.map((e) => (
+  screenPlace[e.id] ? { ...e, placement: screenPlace[e.id] } : e)) } };
+const screenGloss = (id, hue) => ({ ...gloss(id, hue),
+  stripe: { enabled: true, side: 'left', width: pt(1.5), color: col(hue) },
+  padding: { top: mm(0.8), right: mm(2), bottom: mm(0.8), left: mm(3) } });
+
+const config = {
   locale: 'en-us', // the chapter is in English: its hyphenation patterns, and the bundle's language
   colorPalette, page, layout, bodyText, calloutStyles, chipStyles, header,
   footer,
@@ -193,7 +204,15 @@ const config = () => ({
         advancedDesign: opener },
     ],
   },
-});
+  htmlViewer: { overrides: {
+    page: { margins: { top: mm(14), bottom: mm(16) } },
+    layout: { layoutType: 'single' },
+    header: { elements: [] }, footer: { elements: [] },
+    calloutStyles: [screenGloss('note', 'lawn'), screenGloss('context', 'jam')],
+    headings: { levels: [{ level: 1, span: 'page', breakBefore: { enabled: false },
+      advancedDesign: screenOpener }] },
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -216,8 +235,9 @@ const FONTS = { // text, display and label faces, loaded before the build
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadImage('tea-table-1560.jpg', asset('tea-table-1560.jpg'));
-const continuation = { pageNumbering: { startAt: 81 } }; // chapter VII of a book: an odd folio
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const continuation = { pageNumbering: { startAt: 81 }, // chapter VII of a book: an odd folio
+  headings: { h1: 6, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 } };
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: 'Annotated classic with margin glosses' });
 

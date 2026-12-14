@@ -1,14 +1,14 @@
 // ═══ Postext Cookbook · Nº 036 · Mail-order catalogue with pictures in cells ═══════
 // https://postext.dev/en/cookbook/seed-catalogue
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: diffusion models
-// Fonts: Gelasio, Alfa Slab One, Cabin Condensed (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Gelasio, Alfa Slab One, Cabin Condensed (SIL OFL 1.1) · Needs postext ≥ 1.136.0
 // A fictional seed farm's spring list: a table read from TSV, a packet pictured in each row.
 import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage, parseTSV,
+  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, parseTSV,
   mergeCells, setAlignment, setCellBackground, setCellContent, setCellImage,
 } from 'https://esm.sh/postext';
 
-const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
+const LANG = 'en'; // @lang: the language of the sample document ('en')
 const RECIPE = 'seed-catalogue';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
@@ -20,8 +20,10 @@ const palette = { // eight named colours; every colour in the config links to on
 };
 // col() links a colour to its palette entry; the hex is the value the entry holds.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-const colorPalette = Object.entries(palette)
-  .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
+const colorPalette = [
+  ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
+  { id: 'main-color', name: 'tomato (defaults)', value: { hex: palette.tomato, model: 'hex' } },
+];
 
 const TRIM = { w: 190, h: 250 }; // mm: a stapled mail-order booklet
 const MARGIN = { top: 22, bottom: 20, inner: 18, outer: 15 }; // mm, mirrored: 157 mm wide
@@ -157,7 +159,29 @@ const order = { id: 'order', span: 'page', layout: { layoutType: 'single' }, // 
   ] } } };
 // #endregion
 
-const config = () => ({ locale: 'en-us', // the sample is in English
+const listType = { id: 'list', name: 'Price list', shortLabel: 'List', captionPrefix: '',
+  numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal' }; // no "Table 1" prefix
+const NONE = { elements: [] };
+const sTop = (y, size) => on('container', 'top', 0, y, size);
+const sCover = { publisher: { ...caps(9), placement: sTop(0) },
+  title: { fontSize: pt(48), placement: sTop(5.5) },
+  issue: { ...caps(8, 700), placement: sTop(27.5) },
+  art: { placement: sTop(37.5, { width: mm(130) }) } };
+const screen = { page: { margins: { top: mm(14), bottom: mm(14) } }, header: NONE, footer: NONE,
+  layout: { layoutType: 'single' },
+  resourceTypes: [{ ...listType, defaultPlacement: { position: 'paragraph' } }],
+  headings: { levels: [
+    { level: 1, span: 'column', breakBefore: { enabled: false }, marginTop: mm(14),
+      marginBottom: pt(0) }, { ...h2, marginTop: pt(LEAD) }] },
+  headingStyles: [
+    { id: 'cover', span: 'column', marginTop: mm(0), advancedDesign: { enabled: true,
+      minHeight: mm(136), slot: { elements: cover.advancedDesign.slot.elements
+        .filter((e) => e.id !== 'frame').map((e) => ({ ...e, ...sCover[e.id] })) } } },
+    { id: 'order', span: 'column', marginTop: mm(14), advancedDesign: { enabled: true,
+      slot: { elements: order.advancedDesign.slot.elements.map((e) => (e.id === 'how'
+        ? { ...e, placement: { ...e.placement, size: { width: 'fill' } } } : e)) } } }] };
+
+const config = { locale: 'en-us', // the sample is in English
   colorPalette,
   page: { width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150, backgroundColor: col('paper'),
     margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner),
@@ -167,7 +191,7 @@ const config = () => ({ locale: 'en-us', // the sample is in English
     boldColor: col('ink'), italicColor: col('ink'), referenceBold: false, referenceItalic: true,
     firstLineIndent: mm(4), indentAfterHeading: false, // ~48 characters to a 75 mm column, so
     maxWordSpacing: 1.6 }, // a cap under the default 2; Knuth–Plass can exceed it, so reword to fit
-  headings: { fontFamily: DISPLAY, fontWeight: 400, levels: [
+  headings: { fontFamily: DISPLAY, fontWeight: 400, color: col('tomato'), levels: [
     // parity 'any': an H1 opens on the next page, either side (the default waits for a recto).
     { level: 1, breakBefore: { enabled: true, parity: 'any' }, marginBottom: pt(0) }, h2] },
   headingStyles: [cover, order],
@@ -181,11 +205,9 @@ const config = () => ({ locale: 'en-us', // the sample is in English
     chip('new', 0.8, 'cream', { background: col('tomato'), borderWidth: pt(0) }),
     chip('organic', 0.8, 'basil', { backgroundEnabled: false, borderColor: col('basil'),
       borderWidth: pt(0.6) })],
-  resourceTypes: [{ id: 'list', name: 'Price list', shortLabel: 'List', captionPrefix: '',
-    numberingTemplate: '{n}', resetOn: 'never', counterFormat: 'decimal' }], // no prefix: the
-  // caption is the list's name alone, with no "Table 1".
-  tableStyle, tableStyles, captionStyle, header, footer,
-});
+  resourceTypes: [listType], tableStyle, tableStyles, captionStyle, header, footer,
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // the letter, the trial notes and the order sheet
@@ -233,11 +255,10 @@ const resources = [vegetableList(list), shipTo, orderForm,
     'A sunflower and a staked tomato plant in a ploughed field.'),
   ...varieties.map((name) => picture(slug(name), `${slug(name)}-360.jpg`, [360, 480], // 3 : 4
     `Seed packet of ${name}.`))];
-await prepareFonts(markdown + list, config(), kitFonts(FONTS));
 await Promise.all(resources.flatMap(({ bitmap }) => bitmap
   ? [loadImage(bitmap.fileId, asset(bitmap.fileId))] : []));
 // #endregion
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources }, config,
   { ...kitFonts(FONTS), text: markdown + list });
 showPages(doc, { title: 'Brindlewood Seed Co. · Spring 2027' });
 

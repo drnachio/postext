@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "garden-almanac",
-  "sourceHash": "8491964784b1d8c1b492bcd3ea88af17cc04e29efc4d288f16ccd8aa4f0ee347",
+  "sourceHash": "924236148e9a2eae4aa4d7b907ab5647f6ff749e6dd66179d3d8159c37feed96",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:51.380Z",
+  "capturedAt": "2026-12-14T02:44:54.639Z",
   "variants": {
     "en": {
-      "hash8": "f23c62e9",
-      "vdtHash": "0844692108906cfe0588fb71a3e1597e2402e1ac",
+      "hash8": "e6e07f85",
+      "vdtHash": "c840ca4f9e81ae6210cbcee6022ece053f74f658",
       "timings": {
-        "importMs": 2209,
-        "fontsMs": 620,
-        "buildMs": 75,
-        "totalMs": 3617,
+        "importMs": 569,
+        "fontsMs": 59,
+        "buildMs": 71,
+        "totalMs": 1384,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Piazzolla"
         ],
         "pages": 4,
-        "ownLines": 251
+        "ownLines": 249
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116610,
+          "bytes": 116622,
           "alt": "Opening page 27: Marzo. ⁤ domeniche · ⁤ Pasqua e Pasquetta · luna nuova l’8, primo quarto il 15, luna piena il 22, ultimo quarto il 30, sul mese sinodico medio: un giorno prima o dopo è possibile. Per tradizione in crescente si semina ciò che fruttifica sopra terra, in calante…"
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81050,
+          "bytes": 80988,
           "alt": "Page 28: Consociazioni. Tabella 1. Consociazioni tra dieci ortaggi."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34694,
+          "bytes": 34772,
           "alt": "Page 29. Tabella 2. Semine al Nord e al Centro, in pianura e collina: ⁤ in semenzaio protetto · ⁤ in piena terra · ⁤ trapianto o messa a dimora."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 36912,
+          "bytes": 37110,
           "alt": "Page 30. Tabella 2. Semine al Nord e al Centro, in pianura e collina: ⁤ in semenzaio protetto · ⁤ in piena terra · ⁤ trapianto o messa a dimora (segue)."
         }
       ],
@@ -115,13 +115,13 @@
       },
       "sandbox": {
         "file": "garden-almanac.postext",
-        "bytes": 191903,
+        "bytes": 191991,
         "folio": "49229ae8",
         "chapters": [
           {
             "pages": 4,
-            "hash": "e6fc0687a77a113f",
-            "lines": "86d23eff9b386645"
+            "hash": "b98b76a5f70416f7",
+            "lines": "0c32235b0d35525d"
           }
         ]
       },
@@ -130,7 +130,6 @@
           "buildDocumentWithFonts",
           "mergeCells",
           "parseTSV",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setAlignment",
@@ -241,6 +240,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -312,6 +316,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -321,7 +326,7 @@
           "tableStyles",
           "unorderedLists"
         ],
-        "configLeaves": 352,
+        "configLeaves": 356,
         "designElements": 10,
         "directives": [
           ":::callout",
@@ -382,6 +387,7 @@
           "resource-types",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "swatches",
           "table-model",
           "table-styles",
@@ -402,16 +408,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -425,13 +421,13 @@
       }
     },
     "es": {
-      "hash8": "586fa6e2",
-      "vdtHash": "0844692108906cfe0588fb71a3e1597e2402e1ac",
+      "hash8": "6cbea40b",
+      "vdtHash": "c840ca4f9e81ae6210cbcee6022ece053f74f658",
       "timings": {
-        "importMs": 2926,
-        "fontsMs": 260,
-        "buildMs": 83,
-        "totalMs": 4684,
+        "importMs": 569,
+        "fontsMs": 79,
+        "buildMs": 72,
+        "totalMs": 1405,
         "builds": 1
       },
       "specimen": {
@@ -454,7 +450,7 @@
           "Piazzolla"
         ],
         "pages": 4,
-        "ownLines": 251
+        "ownLines": 249
       },
       "pages": [
         {
@@ -465,7 +461,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116610,
+          "bytes": 116622,
           "alt": "Página de apertura 27: Marzo. ⁤ domeniche · ⁤ Pasqua e Pasquetta · luna nuova l’8, primo quarto il 15, luna piena il 22, ultimo quarto il 30, sul mese sinodico medio: un giorno prima o dopo è possibile. Per tradizione in crescente si semina ciò che fruttifica sopra terra, in c…"
         },
         {
@@ -476,7 +472,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 81050,
+          "bytes": 80988,
           "alt": "Página 28: Consociazioni. Tabella 1. Consociazioni tra dieci ortaggi."
         },
         {
@@ -487,7 +483,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34694,
+          "bytes": 34772,
           "alt": "Página 29. Tabella 2. Semine al Nord e al Centro, in pianura e collina: ⁤ in semenzaio protetto · ⁤ in piena terra · ⁤ trapianto o messa a dimora."
         },
         {
@@ -498,7 +494,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 36912,
+          "bytes": 37110,
           "alt": "Página 30. Tabella 2. Semine al Nord e al Centro, in pianura e collina: ⁤ in semenzaio protetto · ⁤ in piena terra · ⁤ trapianto o messa a dimora (segue)."
         }
       ],
@@ -530,13 +526,13 @@
       },
       "sandbox": {
         "file": "garden-almanac.postext",
-        "bytes": 191899,
+        "bytes": 191987,
         "folio": "49229ae8",
         "chapters": [
           {
             "pages": 4,
-            "hash": "e6fc0687a77a113f",
-            "lines": "86d23eff9b386645"
+            "hash": "b98b76a5f70416f7",
+            "lines": "0c32235b0d35525d"
           }
         ]
       },
@@ -545,7 +541,6 @@
           "buildDocumentWithFonts",
           "mergeCells",
           "parseTSV",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setAlignment",
@@ -656,6 +651,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -727,6 +727,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -736,7 +737,7 @@
           "tableStyles",
           "unorderedLists"
         ],
-        "configLeaves": 352,
+        "configLeaves": 356,
         "designElements": 10,
         "directives": [
           ":::callout",
@@ -797,6 +798,7 @@
           "resource-types",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "swatches",
           "table-model",
           "table-styles",
@@ -816,16 +818,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

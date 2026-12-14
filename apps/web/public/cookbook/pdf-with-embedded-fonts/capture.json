@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "pdf-with-embedded-fonts",
-  "sourceHash": "be05b5f45b39c6f9d56e299564f826f244b42e88a48c9686b181fa1e3bb86f9f",
+  "sourceHash": "7e09d46a78b58db6cd66c2ea8943088dcedd33986f600a07cd1629d8f5623882",
   "engine": {
-    "postext": "1.119.2",
-    "postextPdf": "1.119.2",
+    "postext": "1.136.0",
+    "postextPdf": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T14:04:54.182Z",
+  "capturedAt": "2026-12-14T00:36:28.055Z",
   "variants": {
     "en": {
-      "hash8": "43947217",
-      "vdtHash": "6614b01a37d0ff6a777bd67b097f1a4e32a7cf36",
+      "hash8": "13f91a89",
+      "vdtHash": "3c78dee8eb5a61a660e6aeb9c60eb4ad3a9f9022",
       "timings": {
-        "importMs": 14086,
-        "fontsMs": 89,
-        "buildMs": 87,
-        "totalMs": 15786,
+        "importMs": 376,
+        "fontsMs": 37,
+        "buildMs": 65,
+        "totalMs": 1117,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Tenor Sans"
         ],
         "pages": 4,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -115,18 +115,18 @@
       },
       "pdf": {
         "file": "pdf-with-embedded-fonts.pdf",
-        "bytes": 89352,
+        "bytes": 88580,
         "pages": 4
       },
       "sandbox": {
         "file": "pdf-with-embedded-fonts.postext",
-        "bytes": 30452,
+        "bytes": 31137,
         "folio": "885e614d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "01b7e254d7fb35f6",
-            "lines": "0000272fcfdc49db"
+            "hash": "9a3dc5ba4659690c",
+            "lines": "04874887016c6cbb"
           }
         ]
       },
@@ -151,6 +151,8 @@
           "bodyText.lineHeight",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
+          "bodyText.verse",
+          "bodyText.verse.indentStep",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -198,6 +200,11 @@
           "headings.levels[].lineHeight",
           "headings.marginBottom",
           "headings.marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.inlineResourceGap",
           "layout.layoutType",
@@ -248,6 +255,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -255,13 +263,13 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 228,
-        "designElements": 11,
+        "configLeaves": 340,
+        "designElements": 20,
         "directives": [
           "::resource",
-          ":::paragraphs",
+          ":::verse",
           ":::space",
-          ":::pagebreak"
+          ":::paragraphs"
         ],
         "inline": [
           "{attrs}",
@@ -305,14 +313,15 @@
           "inline-embeds",
           "opener-design",
           "page-background",
-          "page-breaks",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "title-line-breaks",
+          "verse",
           "vertical-space"
         ],
         "suggestedLevel": 3
@@ -328,13 +337,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
-          }
-        ]
+        "findings": []
       }
     }
   }

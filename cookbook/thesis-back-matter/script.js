@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 031 · Thesis back matter: appendix, glossary and index ═══
 // https://postext.dev/en/cookbook/thesis-back-matter
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Libertinus Serif, Serif Display and Sans (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Libertinus Serif, Serif Display and Sans (SIL OFL 1.1) · Needs postext ≥ 1.136.0
 import {
   buildDocumentWithFonts, renderPageToCanvas, defaultResourceTypes,
 } from 'https://esm.sh/postext';
@@ -29,7 +29,7 @@ const BAND = 62; // mm from the trim's top: the black band at the head of every 
 // 'odd': gotcha style-inherits-break), stays out of the chapter count (numbered: false, so
 // its band has no numeral) and brings its own running heads; the glossary and the index
 // set their pages in two columns until the next '#'. The appendix counts, in letters: its
-// template prints the level's counter as A, B… config() takes both lists below.
+// template prints the level's counter as A, B… config takes both lists below.
 const twoColumns = { layoutType: 'double', gutterWidth: mm(6) };
 const backMatter = (id, extra) => ({ id, numbered: false, breakBefore: { enabled: true,
   parity: 'any' }, advancedDesign: opener('Back matter'), header: sectionHeads, ...extra });
@@ -45,7 +45,7 @@ const headingStyles = () => [
 // with every word whole (hyphenation.ragged is off). The index has its own settings.
 const entries = (id, size, lead, hang, extra) => ({ id, fontSize: pt(size),
   lineHeight: pt(lead), textAlign: 'left', hangingIndent: em(hang), ...extra });
-const paragraphStyles = () => [
+const paragraphStyles = [
   entries('term', 9.3, 12.4, 1), // the glossary: a bold term, then its definition
   entries('reference', 9.3, 12.4, 1.5, { spaceBetween: pt(2.4) }),
 ];
@@ -112,7 +112,8 @@ const footer = { elements: [{ kind: 'text', id: 'drop-folio', content: '{pageNum
 // tables A.1, A.2… and B.1 in a second appendix, with one type for all of them.
 const appendixHeads = heads('Appendix {chapterNumber}. {chapterTitle}');
 const appendixTables = { ...defaultResourceTypes(LANG).find((type) => type.id === 'table'),
-  id: 'table-a', numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }; // a copy of 'table'
+  id: 'table-a', name: 'Appendix table', namePlural: 'Appendix tables', shortLabel: 'Table',
+  numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }; // distinct name, same 'Table' caption
 // #endregion
 
 // #region index: the pages of the :index marks, sorted under letters in the display face
@@ -125,7 +126,9 @@ const index = { fontFamily: TEXT, fontSize: pt(9), lineHeight: pt(11.6), color: 
     marginTop: pt(7.5) } };
 // #endregion
 
-const config = () => ({
+const styles = headingStyles();
+const types = [...defaultResourceTypes(LANG), appendixTables]; // tables 6.1… and A.1…
+const config = {
   locale: 'en-us', // the thesis is written in English
   colorPalette, header: chapterHeads, footer, layout: { layoutType: 'single' },
   page: { sizePreset: 'custom', width: mm(176), height: mm(250), dpi: 150, // B5
@@ -144,21 +147,33 @@ const config = () => ({
       { level: 2, numberingTemplate: '{1}.{2}', fontSize: pt(14), lineHeight: pt(LEAD),
         marginTop: pt(LEAD * 1.5), marginBottom: pt(LEAD / 2) }, // three lines in all
     ] },
-  headingStyles: headingStyles(), paragraphStyles: paragraphStyles(), index,
+  headingStyles: styles, paragraphStyles, index,
   orderedLists: { marginTop: pt(LEAD / 2), marginBottom: pt(LEAD / 2) },
   unorderedLists: { bulletChar: '–' },
-  resourceTypes: [...defaultResourceTypes(LANG), appendixTables], // tables 6.1… and A.1…
+  resourceTypes: types,
   // Captions in the text face, as APA sets a table's number and title.
   captionStyle: { fontSize: pt(9), position: 'above', gap: pt(4), note: { fontSize: pt(8) } },
-  // Rules only and a bold header on white: an APA table has no fills and no vertical rules.
-  tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
-    headerBackgroundEnabled: false, headerFontSize: pt(9.5),
-    bodyFontSize: pt(9.5), cellPadding: mm(1) },
+  // Booktabs rules and a bold header on white: an APA table has no fills and no inner rules.
+  tableStyle: { rules: 'booktabs', borderColor: col('rule'), heavyRuleWidth: pt(0.85),
+    lightRuleWidth: pt(0.45), headerBackgroundEnabled: false, headerFontSize: pt(9.5),
+    bodyFontSize: pt(9.5), cellPadding: mm(1.1) },
   calloutStyles: [{ id: 'colophon', span: 'page', marginTop: pt(LEAD), backgroundEnabled: false,
     stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
     padding: { top: mm(2.5), right: mm(0), bottom: mm(0), left: mm(0) },
     body: { fontSize: pt(8), lineHeight: pt(10.5), firstLineIndent: pt(0), textAlign: 'left' } }],
-});
+  // Screen reading: one column, inline tables and plain display heads, no print bands or folios.
+  htmlViewer: { overrides: {
+    layout: { layoutType: 'single' }, header: { elements: [] }, footer: { elements: [] },
+    resourceTypes: types.map((t) => ({ ...t, defaultPlacement: { position: 'paragraph' } })),
+    headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+      marginTop: pt(LEAD * 2), marginBottom: pt(LEAD * 0.75), fontSize: pt(24),
+      lineHeight: pt(28), advancedDesign: { enabled: false } }] },
+    headingStyles: styles.map(({ id, numbered, numberingTemplate }) => ({
+      id, numbered, ...(numberingTemplate ? { numberingTemplate } : {}),
+      breakBefore: { enabled: false }, advancedDesign: { enabled: false },
+    })),
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -190,7 +205,7 @@ const FONTS = { 'Libertinus Serif': ['400', '400i', '700'], 'Libertinus Serif Di
 // The thesis's sixth and last chapter opens on page 171, a recto.
 const continuation = { pageIndexOffset: 170, pageNumbering: { startAt: 171 }, headings: { h1: 5 } };
 // The index is laid out again until its page numbers settle, inside this one call.
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: 'Reading on Screens and Paper: the back matter' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider }), `${RECIPE}.pdf`);

@@ -26,7 +26,7 @@
   "explainsWarnings": [],
   "related": ["riso-zine-single-ink", "accessible-tagged-pdf", "chapter-opener-bleed-band", "book-from-chapters"],
   "workarounds": [],
-  "engine": { "postext": "1.25.0", "postextPdf": "1.25.0" },
+  "engine": { "postext": "1.136.0", "postextPdf": "1.136.0" },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": { "locales": ["es"] },
   "capture": {
@@ -54,5 +54,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-25",
-  "updated": "2026-10-10"
+  "updated": "2026-12-14"
 }

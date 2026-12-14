@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "anthology-with-bylines",
-  "sourceHash": "85a0dbd02b384c46ac526fc7412d5f68a6e0f317a084252f55268d315b5e0c15",
+  "sourceHash": "e64595b9c6d88793f4726a2eaaca6e828ca599a74378ea922adc41d24ab58270",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.358Z",
+  "capturedAt": "2026-12-14T01:36:29.735Z",
   "variants": {
     "en": {
-      "hash8": "482f3688",
+      "hash8": "bcbb0c66",
       "vdtHash": "0886100326c0fb6253d5f697bb29dd9d1cb81d71",
       "timings": {
-        "importMs": 863,
-        "fontsMs": 61,
-        "buildMs": 75,
-        "totalMs": 2130,
+        "importMs": 308,
+        "fontsMs": 28,
+        "buildMs": 64,
+        "totalMs": 1031,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Spectral"
         ],
         "pages": 9,
-        "ownLines": 175
+        "ownLines": 180
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 70062,
+          "bytes": 70058,
           "alt": "Opening page 2: Contents."
         },
         {
@@ -177,7 +177,7 @@
       },
       "sandbox": {
         "file": "anthology-with-bylines.postext",
-        "bytes": 243467,
+        "bytes": 244527,
         "folio": "6cdad6f3",
         "chapters": [
           {
@@ -287,6 +287,14 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -312,6 +320,7 @@
           "toc",
           "toc.leader",
           "toc.leader.char",
+          "toc.leader.color",
           "toc.leader.gap",
           "toc.levels",
           "toc.levels[].color",
@@ -344,14 +353,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "toc"
         ],
-        "configLeaves": 345,
-        "designElements": 17,
+        "configLeaves": 544,
+        "designElements": 29,
         "directives": [
           ":::toc",
           ":::callout",
@@ -399,6 +409,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings",
@@ -411,35 +422,14 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 3,
-          "share": 0.0254,
+          "count": 0,
+          "share": 0,
           "worst": 1.66
         },
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.94 MB (warning at 0.9 MB for 9 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "3 of 118 justified lines (2.5 %) stretch past 1.6× (worst 1.66×); loosest: p. 8 1.66× “turesque, but of certain jolly humours—of the h…”, p. 5 1.64× “tifully derived “from idle people who roved abo…”, p. 6 1.64× “to our desolate kingdoms. If you are ready to l…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

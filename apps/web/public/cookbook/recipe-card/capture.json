@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "recipe-card",
-  "sourceHash": "dab77476d16a446a4ca4c9c75ce6a3fe2536b275c1c0d333d56bd160e9f4d7c9",
+  "sourceHash": "632555a4ca82cfee263d57a9b8cef1c090d5a14c1688372ac1b9a304074b08ab",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.353Z",
+  "capturedAt": "2026-12-14T02:10:56.971Z",
   "variants": {
     "en": {
-      "hash8": "9f83e5dc",
+      "hash8": "4ef320b5",
       "vdtHash": "9c6434ddcaba7f13da44595a28fd1a86653b7198",
       "timings": {
-        "importMs": 2568,
-        "fontsMs": 73,
-        "buildMs": 48,
-        "totalMs": 3811,
+        "importMs": 735,
+        "fontsMs": 30,
+        "buildMs": 51,
+        "totalMs": 1555,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Young Serif"
         ],
         "pages": 2,
-        "ownLines": 187
+        "ownLines": 179
       },
       "pages": [
         {
@@ -84,7 +84,7 @@
       },
       "sandbox": {
         "file": "recipe-card.postext",
-        "bytes": 419178,
+        "bytes": 420209,
         "folio": "3a99731f",
         "chapters": [
           {
@@ -191,6 +191,12 @@
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -234,6 +240,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -241,8 +248,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 315,
-        "designElements": 13,
+        "configLeaves": 505,
+        "designElements": 22,
         "directives": [
           ":::callout",
           ":::columns",
@@ -303,6 +310,7 @@
           "page-background",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "title-line-breaks"
         ],
         "suggestedLevel": 3
@@ -319,16 +327,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -348,13 +346,13 @@
       }
     },
     "es": {
-      "hash8": "58e6ad58",
-      "vdtHash": "1ddb10a99d51a307e85e5c360eb142c33322530b",
+      "hash8": "22bca57f",
+      "vdtHash": "af9deb4e3a0bdc1040ea83529b8402f86dcd8683",
       "timings": {
-        "importMs": 2639,
-        "fontsMs": 24,
+        "importMs": 738,
+        "fontsMs": 43,
         "buildMs": 51,
-        "totalMs": 4735,
+        "totalMs": 1569,
         "builds": 1
       },
       "specimen": {
@@ -376,7 +374,7 @@
           "Young Serif"
         ],
         "pages": 2,
-        "ownLines": 187
+        "ownLines": 179
       },
       "pages": [
         {
@@ -387,7 +385,7 @@
           "h": 1316,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 144574,
+          "bytes": 145002,
           "alt": "Página de apertura 58: Tortilla de patatas."
         },
         {
@@ -422,13 +420,13 @@
       },
       "sandbox": {
         "file": "recipe-card.postext",
-        "bytes": 419135,
+        "bytes": 420225,
         "folio": "3a99731f",
         "chapters": [
           {
             "pages": 2,
-            "hash": "388985347c3a71c2",
-            "lines": "5b0c535a65d8c1fa"
+            "hash": "717cc30950c5834b",
+            "lines": "a344e17fdf305845"
           }
         ]
       },
@@ -529,6 +527,12 @@
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -572,6 +576,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -579,8 +584,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 315,
-        "designElements": 13,
+        "configLeaves": 505,
+        "designElements": 22,
         "directives": [
           ":::callout",
           ":::columns",
@@ -641,6 +646,7 @@
           "page-background",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "title-line-breaks"
         ],
         "suggestedLevel": 3
@@ -657,16 +663,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

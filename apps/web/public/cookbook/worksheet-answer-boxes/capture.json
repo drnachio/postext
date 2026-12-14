@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "worksheet-answer-boxes",
-  "sourceHash": "0b5025f8ba13fbf7ff5ee4cb5a2f9735d9d4d4b6ebbcaf4be463b19c7c1a7c2e",
+  "sourceHash": "793fb82c38e957dac696268fa74b8056762ad396789f324b6ee9ec3c95e6ed7e",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:10.014Z",
+  "capturedAt": "2026-12-13T23:26:34.252Z",
   "variants": {
     "en": {
-      "hash8": "5df3f13f",
-      "vdtHash": "1ee0d040488ce7f62730ac38b6a106f58804cbd9",
+      "hash8": "6b0ac59d",
+      "vdtHash": "aa18d9600573f9406c97f3eba53375bd5ad2749f",
       "timings": {
-        "importMs": 888,
-        "fontsMs": 1983,
-        "buildMs": 59,
-        "totalMs": 3891,
+        "importMs": 610,
+        "fontsMs": 119,
+        "buildMs": 51,
+        "totalMs": 1420,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Fredoka"
         ],
         "pages": 4,
-        "ownLines": 185
+        "ownLines": 180
       },
       "pages": [
         {
@@ -114,12 +114,12 @@
       },
       "sandbox": {
         "file": "worksheet-answer-boxes.postext",
-        "bytes": 213761,
+        "bytes": 215561,
         "folio": "8736fae7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "92f3a41550a25331",
+            "hash": "3b60da4c284c9ae8",
             "lines": "dacc53afe59c16e9"
           }
         ]
@@ -229,6 +229,12 @@
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
           "headings.snapToGrid",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.chipStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.inlineResourceGapInBoxes",
           "layout.layoutType",
@@ -282,6 +288,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -290,8 +297,8 @@
           "resourceTypes",
           "tableStyles"
         ],
-        "configLeaves": 487,
-        "designElements": 22,
+        "configLeaves": 819,
+        "designElements": 39,
         "directives": [
           ":::paragraphs",
           ":::callout",
@@ -367,6 +374,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "table-styles",
           "title-line-breaks",
           "unnumbered-headings",
@@ -387,11 +395,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -410,13 +413,13 @@
       }
     },
     "es": {
-      "hash8": "ff660da8",
-      "vdtHash": "1b249d3528dbe935cedc18232df04e30e378fb0a",
+      "hash8": "8ad40edb",
+      "vdtHash": "a4c2d07ebb2f927962f5c36db70a1f3bf01a7e5d",
       "timings": {
-        "importMs": 2556,
-        "fontsMs": 433,
-        "buildMs": 61,
-        "totalMs": 3827,
+        "importMs": 607,
+        "fontsMs": 112,
+        "buildMs": 50,
+        "totalMs": 1406,
         "builds": 1
       },
       "specimen": {
@@ -438,7 +441,7 @@
           "Fredoka"
         ],
         "pages": 4,
-        "ownLines": 185
+        "ownLines": 180
       },
       "pages": [
         {
@@ -514,12 +517,12 @@
       },
       "sandbox": {
         "file": "worksheet-answer-boxes.postext",
-        "bytes": 214453,
+        "bytes": 216264,
         "folio": "8736fae7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "545ac7c79ffcc51f",
+            "hash": "85e4ab12a65841de",
             "lines": "7209a7f31f72a815"
           }
         ]
@@ -629,6 +632,12 @@
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
           "headings.snapToGrid",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.chipStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.inlineResourceGapInBoxes",
           "layout.layoutType",
@@ -682,6 +691,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -690,8 +700,8 @@
           "resourceTypes",
           "tableStyles"
         ],
-        "configLeaves": 487,
-        "designElements": 22,
+        "configLeaves": 819,
+        "designElements": 39,
         "directives": [
           ":::paragraphs",
           ":::callout",
@@ -767,6 +777,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "table-styles",
           "title-line-breaks",
           "unnumbered-headings",
@@ -786,11 +797,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

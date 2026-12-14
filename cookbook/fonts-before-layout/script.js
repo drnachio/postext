@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 026 · Type specimen with every font loaded before layout ═════════
 // https://postext.dev/en/cookbook/fonts-before-layout
 // Code: MIT · Text: original (CC BY 4.0) · Picture: cut from the pen's own early and last builds
-// Fonts: Ysabeau Office, Noto Serif Display, IBM Plex Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Ysabeau Office, Noto Serif Display, IBM Plex Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.0
 import { buildDocument, buildDocumentWithFonts, renderPageToCanvas, defaultResourceTypes,
   registerResourceImage } from 'https://esm.sh/postext';
 
@@ -12,7 +12,7 @@ const RECIPE = 'fonts-before-layout';
 const PAGE = { width: 180, height: 240 }; // mm
 const MARGIN = { top: 22, bottom: 24, inner: 20, outer: 48 }; // mm: inner is the spine side
 const MEASURE = PAGE.width - MARGIN.inner - MARGIN.outer; // 112 mm: about 70 letters at 11 pt
-const FIELD = 122; // mm from the top edge: the ultramarine field of the opener
+const FIELD = 126; // mm from the top edge: the ultramarine field of the opener
 const LEAD = 15.5; // pt: the body leading and the step of every vertical space
 const DPI = 150; // the page's resolution: the proof on page 4 is cut at twice this
 const [TEXT, DISPLAY, MONO] = ['Ysabeau Office', 'Noto Serif Display', 'IBM Plex Mono'];
@@ -20,20 +20,19 @@ const palette = { ink: '#16161a', ultramarine: '#3246d3', mist: '#c9d0f6', // mi
   rule: '#cfc9bd', muted: '#6b6a70', paper: '#ffffff' }; // ultramarine, for labels on the field
 // Every colour is linked to its palette entry; main-color catches any default left unstated.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
-const colorPalette = () => Object.entries({ ...palette, 'main-color': palette.ultramarine })
+const colorPalette = Object.entries({ ...palette, 'main-color': palette.ultramarine })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 const label = { fontFamily: MONO, fontSize: pt(7.5), letterSpacing: pt(1.2),
   textTransform: 'uppercase' };
 const display = { fontFamily: DISPLAY, fontWeight: 900, italic: true };
 
 // #region type: the text face at 11 on 15.5 pt, and a waterfall of it on two leads a line
-const bodyText = () => ({
-  fontFamily: TEXT, fontSize: pt(11), lineHeight: pt(LEAD), color: col('ink'),
-  boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-  textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: true }); // ragged and spaced
+const bodyText = { fontFamily: TEXT, fontSize: pt(11), lineHeight: pt(LEAD), color: col('ink'),
+  boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'), textAlign: 'left',
+  firstLineIndent: pt(0), paragraphSpacing: true, paragraphContainerSpacing: 'add' };
 // Every waterfall size and pangram is two leads (31 pt) deep, on the text's 15.5 pt rhythm.
 const line = (size) => ({ fontSize: pt(size), lineHeight: pt(2 * LEAD) });
-const paragraphStyles = () => [
+const paragraphStyles = [
   ...[7, 8, 9, 10, 11, 12, 14].map((size) => ({ id: `s${size}`, ...line(size) })),
   { id: 'pangram', ...line(13) },
   { id: 'colophon', fontSize: pt(7), lineHeight: pt(10), fontFamily: MONO, color: col('muted') }];
@@ -41,20 +40,19 @@ const paragraphStyles = () => [
 // half a letter each side and the samples start on one edge.
 const tag = { fontFamily: MONO, fontSize: pt(7), color: col('ultramarine'),
   backgroundEnabled: false, borderWidth: pt(0), paddingX: pt(0), gap: mm(2.5) };
-const chipStyles = () => [{ id: 'size', ...tag }, { id: 'size-1', ...tag, paddingX: em(0.3) }];
+const chipStyles = [{ id: 'size', ...tag }, { id: 'size-1', ...tag, paddingX: em(0.3) }];
 // #endregion
 
 // #region opener: the H1 as a bleed field, the display face at 240 pt, labels naming the faces
-const Y = { kicker: 14, glyphs: 17, label: FIELD - 12, title: FIELD + 10, // mm from the top edge
+const Y = { kicker: 11, glyphs: 11, label: FIELD - 12, title: FIELD + 10, // mm from the top edge
   end: FIELD + 42 }; // where the opener ends: under the title, the lead and a line of air
 const ITALIC_FOOT = 5; // mm: the italic A's foot reaches this far left of the glyphs' origin
 const at = (x, y, width) => ({ anchor: { to: 'page', edge: 'top-left' },
   offset: { x: mm(x), y: mm(y) }, ...(width && { size: { width: mm(width) } }) });
 const text = (id, content, style, placement) => ({ kind: 'text', id, content, align: 'left',
   overflow: 'wrap', ...style, placement }); // a running head wraps too, never '…'
-const cover = () => ({ level: 1, fontSize: pt(30), italic: true, // headings.levels[0]
-  breakBefore: { enabled: true, parity: 'odd' }, // the cover is a recto
-  span: 'page', // the heading is set across the page; its field hangs from the bleed
+const cover = { level: 1, fontSize: pt(30), italic: true, // headings.levels[0]
+  breakBefore: { enabled: true, parity: 'odd' }, span: 'page', // recto cover; field from bleed
   advancedDesign: { enabled: true, minHeight: mm(Y.end - MARGIN.top), // from the top margin
     slot: { elements: [
       { kind: 'box', id: 'field', style: { backgroundColor: col('ultramarine') }, placement: {
@@ -71,7 +69,7 @@ const cover = () => ({ level: 1, fontSize: pt(30), italic: true, // headings.lev
       text('lead', '{attr.lead}', { fontFamily: TEXT, italic: true, fontSize: pt(12),
         lineHeight: 1.35, color: col('ink') }, { anchor: { to: '#title', edge: 'below' },
         offset: { y: mm(3) }, size: { width: mm(MEASURE) } }),
-    ] } } });
+    ] } } };
 // #endregion
 
 // Running heads at the outer edge of the text; a drop folio there too on the opener (a recto).
@@ -79,23 +77,22 @@ const HEADS = { top: 13, bottom: 12 }; // mm from the top and the bottom edge of
 const head = (id, content, parity, edge, x, pages = 'body') => text(id, content, { parity,
   pages, fontFamily: MONO, fontSize: pt(7.5), color: col('muted') }, { anchor: { to: 'page',
   edge }, offset: { x: mm(x), y: mm(edge.startsWith('top') ? HEADS.top : -HEADS.bottom) } });
-const header = () => ({ elements: [
+const header = { elements: [
   head('verso', '{pageNumber} · {title}', 'even', 'top-left', MARGIN.outer),
-  head('recto', '{chapterTitle} · {pageNumber}', 'odd', 'top-right', -MARGIN.outer)] });
-const footer = () => ({ elements: [
-  head('drop-folio', '{pageNumber}', 'all', 'bottom-right', -MARGIN.outer, 'opener')] });
+  head('recto', '{chapterTitle} · {pageNumber}', 'odd', 'top-right', -MARGIN.outer)] };
+const footer = { elements: [
+  head('drop-folio', '{pageNumber}', 'all', 'bottom-right', -MARGIN.outer, 'opener')] };
 
-const config = () => ({ locale: 'en-us', // the sample is in English
+const config = {
+  locale: 'en-us', colorPalette, layout: { layoutType: 'single' },
   // "Table 1", not "Table 1.1": the booklet has one chapter. Table captions sit above.
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, numberingTemplate: '{n}',
     ...(type.id === 'table' && { captionStyle: { position: 'above' } }) })),
-  colorPalette: colorPalette(), layout: { layoutType: 'single' },
   page: { width: mm(PAGE.width), height: mm(PAGE.height), dpi: DPI,
     margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner),
       right: mm(MARGIN.outer), mirror: true } },
-  bodyText: { ...bodyText(), paragraphContainerSpacing: 'add' }, // samples stay two leads apart
-  paragraphStyles: paragraphStyles(), chipStyles: chipStyles(),
-  headings: { fontFamily: DISPLAY, fontWeight: 900, color: col('ink'), levels: [cover(),
+  bodyText, paragraphStyles, chipStyles, header, footer,
+  headings: { fontFamily: DISPLAY, fontWeight: 900, color: col('ink'), levels: [cover,
     { level: 2, fontSize: pt(16), lineHeight: pt(2 * LEAD), marginTop: pt(LEAD),
       marginBottom: pt(0) }] },
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
@@ -103,24 +100,20 @@ const config = () => ({ locale: 'en-us', // the sample is in English
     headerFontSize: pt(7.5), bodyFontFamily: MONO, bodyFontSize: pt(7.5), cellPadding: mm(1) },
   captionStyle: { fontFamily: MONO, fontSize: pt(7.5), labelColor: col('ultramarine'),
     note: { color: col('muted') } },
-  header: header(), footer: footer(),
-});
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] } } } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The table and the picture come from the builds themselves (section 4).
 let audit = { rows: [], note: '' };
-const content = () => ({ markdown, resources: resources() }); // read again for each build
 const here = { position: 'here' }; // both sit where ::resource puts them
-const resources = () => [
+const HDR = ['Family', 'Face', 'In the pages', 'Files fetched']
+  .map((c) => ({ content: c, isHeader: true }));
+const content = () => ({ markdown, resources: [ // read again for each build
   { id: 'faces', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0, placement: here,
     caption: 'Every face this booklet declares: whether Postext found it set in the pages, and '
       + 'the files the browser fetched for it.', note: audit.note,
-    table: { model: { headerRowCount: 1, columnWidths: [31, 19, 28, 34], rows: [
-      ['Family', 'Face', 'In the pages', 'Files fetched']
-        .map((cell) => ({ content: cell, isHeader: true })),
-      ...audit.rows] } } },
-  proofFigure(), // drawn from the builds just below
-];
+    table: { model: { headerRowCount: 1, columnWidths: [33, 20, 25, 34],
+      rows: [HDR, ...audit.rows] } } }, proofFigure()] });
 
 // #region art-proof: page 1's first paragraph from the early build, over the same from the last
 const STRIP = { lines: 8, overrun: 10 }; // page 1's first paragraph; mm shown past the measure
@@ -141,35 +134,36 @@ const proofFigure = () => ({ id: 'proof', typeId: 'figure', kind: 'bitmap', crea
     + 'break in other places and some run past a vertical rule; in the lower one every line '
     + 'stops short of it.' });
 function drawProof(first, last) {
-  const linesOf = (doc) => doc.blocks.filter((b) => b.type === 'paragraph')
+  const linesOf = (d) => d.blocks.filter((b) => b.type === 'paragraph')
     .map((b) => b.lines.map((l) => l.text));
   const [before, after] = [first, last].map(linesOf);
-  proof.total = before.flat().length;
-  proof.faces = fallbacksIn(first);
-  proof.moved = before.flatMap((lines, i) => lines.filter((t, j) => t !== after[i]?.[j])).length;
+  proof.total = before.flat().length; proof.faces = fallbacksIn(first);
+  proof.moved = before.flatMap((ls, i) => ls.filter((t, j) => t !== after[i]?.[j])).length;
   const canvas = Object.assign(document.createElement('canvas'), PROOF);
   const ctx = canvas.getContext('2d');
+  ctx.fillStyle = palette.paper; ctx.fillRect(0, 0, PROOF.width, PROOF.height); // opaque sheet
   const strip = (PROOF.height * STRIP.lines) / (2 * STRIP.lines + 1);
   const edge = Math.round((PROOF.width * MEASURE) / (MEASURE + STRIP.overrun));
   // The renderer clips each column 2 pt past its edge, which would cut the early build's lines
   // at the measure: paint a copy of page 1 whose column reaches across the whole strip.
-  const wide = (column) => ({ ...column,
-    bbox: { ...column.bbox, width: column.bbox.width + (STRIP.overrun / 25.4) * DPI } });
+  const wide = (c) => ({ ...c,
+    bbox: { ...c.bbox, width: c.bbox.width + (STRIP.overrun / 25.4) * DPI } });
   [first, last].forEach((doc, i) => {
     const page = document.createElement('canvas');
     renderPageToCanvas({ ...doc.pages[0], columns: doc.pages[0].columns.map(wide) }, doc, page,
       { scale: 2 }); // 300 dpi
     const { x, y } = doc.pages[0].columns[0].blocks.find((b) => b.type === 'paragraph').bbox;
-    ctx.drawImage(page, 2 * x, 2 * y, PROOF.width, strip,
-      0, i * (PROOF.height - strip), PROOF.width, strip);
+    ctx.drawImage(page, 2 * x, 2 * y, PROOF.width, strip, 0, i * (PROOF.height - strip),
+      PROOF.width, strip);
   });
+  ctx.fillStyle = palette.rule; // a hairline separating the early strip from the last
+  ctx.fillRect(0, Math.round(PROOF.height / 2), PROOF.width, 2);
   ctx.fillStyle = `${palette.ultramarine}1f`; // a pale wash over the margin past the measure
   ctx.fillRect(edge, 0, PROOF.width - edge, PROOF.height);
   ctx.fillStyle = palette.ultramarine; // a hairline at the measure, and each strip's name
   ctx.fillRect(edge, 0, 2, PROOF.height);
   ctx.font = `700 ${(7 / 72) * 2 * DPI}px "IBM Plex Mono"`; // 7 pt, loaded by now
-  ['early', 'last'].forEach((name, i) => // on the last line of each strip
-    ctx.fillText(name, edge + 12, (i ? PROOF.height : strip) - 16));
+  ['early', 'last'].forEach((n, i) => ctx.fillText(n, edge + 12, (i ? PROOF.height : strip) - 16));
   registerResourceImage('proof.png', canvas);
 }
 // #endregion
@@ -213,10 +207,9 @@ function declareFaces(fonts) { // Fontsource's static files stand in for your ow
 const SET = { loaded: 'yes', synthesized: 'faked', missing: 'in a fallback' }; // the report
 const nameOf = (f) => `${f.family.replaceAll('"', '')} ${f.weight} ${f.style}`; // or a FontFace
 function auditOf(doc, report) {
-  const found = Object.keys(SET).flatMap((kind) => report[kind].map((f) => [nameOf(f), kind]));
-  const inPages = new Map(found);
+  const inPages = new Map(Object.keys(SET).flatMap((k) => report[k].map((f) => [nameOf(f), k])));
   const loaded = [...FILES].filter(([face]) => face.status === 'loaded');
-  const faces = new Map([...facesOf(FONTS), ...Object.keys(SET).flatMap((kind) => report[kind])]
+  const faces = new Map([...facesOf(FONTS), ...Object.keys(SET).flatMap((k) => report[k])]
     .map((f) => [nameOf(f), f])); // the declared faces, then any the pages set without a file
   const rows = [...faces].map(([name, f], i, all) => [
     i && all[i - 1][1].family === f.family ? '' : f.family, // each family named once
@@ -240,17 +233,15 @@ function auditOf(doc, report) {
 // asked of a resolve(family, weight, style) option. Then it builds, reads the faces the pages
 // are set in, loads any that the config did not name and builds again.
 let report; // { loaded, missing, synthesized }: lists of { family, weight, style }
-const build = () => buildDocumentWithFonts(content(), config(),
+const build = () => buildDocumentWithFonts(content(), config,
   { onFonts: (found) => { report = found; } }); // what the last look at the pages found
-
 kitStatus('Loading fonts…'); // the kit's bar: it also reports any error thrown below
-const early = buildDocument(content(), config()); // on purpose: the page has no font yet (page 4)
+const early = buildDocument(content(), config); // on purpose: the page has no font yet (page 4)
 declareFaces(FONTS);
 const fitted = await build(); // every face loaded before a line is measured
 audit = auditOf(fitted, report); // page 3's table
 drawProof(early, fitted); // page 4's picture
-const doc = await build(); // nothing left to load: the same pages, table and picture filled in
-showPages(doc, { title: 'Load every font before layout' });
+showPages(await build(), { title: 'Load every font before layout' }); // table & picture filled in
 // #endregion
 
 // @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here

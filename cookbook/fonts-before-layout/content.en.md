@@ -51,8 +51,6 @@ Spanish needs nothing beyond the latin file of each face. Polish and Czech need 
 :chip[cs]{style="size"} Příliš žluťoučký kůň úpěl ďábelské ódy.
 :::
 
-:::pagebreak
-
 ## The proof
 
 The table below is Postext’s own report. Before it measured a line of the second build, it read the design and the text for every face they ask for, in the text, headings, chips, table, captions, opener and running heads, and loaded each one for the letters these pages set. Once the pages were laid out it looked at the faces their lines were set in, and found none missing.
@@ -63,15 +61,13 @@ Some faces in the table set nothing in this booklet. Postext loads the regular, 
 
 A face with no file would not pass unnoticed. The browser sets a family nobody declared in a system face and fakes a missing bold by thickening the regular; Postext names both in its report and among the warnings of the finished document.
 
-:::pagebreak
-
 ## What the early build got wrong
 
 The early build ran before the browser had any of these files, so its words were measured in a fallback face. Drawn in the real faces, its lines no longer fit the measure.
 
 ::resource{id="proof"}
 
-When the faces arrived, Postext dropped every width it had measured in their families, and the next build measured each word again.
+Once the faces arrived, Postext dropped every width measured in their families, and the next build measured each word again.
 
 :::paragraphs{style="colophon"}
 Set in Ysabeau Office, Noto Serif Display and IBM Plex Mono (SIL OFL 1.1) · Text: original, CC BY 4.0 · Pellow Lane Press is imaginary.

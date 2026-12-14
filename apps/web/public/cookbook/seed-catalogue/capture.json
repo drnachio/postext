@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "seed-catalogue",
-  "sourceHash": "bf6fc2b1469afcfbce4c0bdf8b9fdf537c7600ca8002ec760e7eb98f33eb427a",
+  "sourceHash": "68e1d87afb1f4dde567cba99906d4cfcc76b53027846ef8361422af7264d6902",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.264Z",
+  "capturedAt": "2026-12-14T02:56:11.302Z",
   "variants": {
     "en": {
-      "hash8": "8ae0fe92",
+      "hash8": "bd32b2ec",
       "vdtHash": "4c4d8a6beac59f6e6a176c40d1f9b699b3301c25",
       "timings": {
-        "importMs": 1188,
-        "fontsMs": 561,
-        "buildMs": 63,
-        "totalMs": 2597,
+        "importMs": 326,
+        "fontsMs": 35,
+        "buildMs": 58,
+        "totalMs": 1066,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Gelasio"
         ],
         "pages": 4,
-        "ownLines": 227
+        "ownLines": 247
       },
       "pages": [
         {
@@ -115,7 +115,7 @@
       },
       "sandbox": {
         "file": "seed-catalogue.postext",
-        "bytes": 713536,
+        "bytes": 714569,
         "folio": "d45f6f65",
         "chapters": [
           {
@@ -130,7 +130,6 @@
           "buildDocumentWithFonts",
           "mergeCells",
           "parseTSV",
-          "prepareFonts",
           "registerResourceImage",
           "renderPageToCanvas",
           "setAlignment",
@@ -218,6 +217,7 @@
           "headingStyles[].layout.layoutType",
           "headingStyles[].span",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
@@ -226,6 +226,15 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -292,6 +301,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -300,8 +310,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 374,
-        "designElements": 18,
+        "configLeaves": 556,
+        "designElements": 30,
         "directives": [
           ":::paragraphs",
           "::resource"
@@ -367,6 +377,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "table-model",
@@ -386,18 +397,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

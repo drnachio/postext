@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 030 · Anthology with bylines ═══════════════════════════════
 // https://postext.dev/en/cookbook/anthology-with-bylines
 // Code: MIT · Text: Hazlitt, Thoreau, Stevenson (public domain) · Cover: diffusion models
-// Fonts: Spectral, Gloock, Hanken Grotesk (SIL OFL 1.1) · Needs postext ≥ 1.25.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Spectral, Gloock, Hanken Grotesk (SIL OFL 1.1) · Needs postext ≥ 1.136.0
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'anthology-with-bylines';
@@ -17,7 +16,7 @@ const palette = {
   heather: '#6b4468', // the bylines and the authors in the contents
   rust: '#a4502a', // the essay numbers
   rule: '#d5cabd', // hairlines
-  muted: '#6d6570', // running heads, datelines, page numbers in the contents
+  muted: '#6d6570', // running heads, datelines, leaders in the contents
 };
 // col() links a colour to its palette entry; the hex is the value the entry holds.
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
@@ -27,10 +26,8 @@ const colorPalette = [
   { id: 'main-color', name: 'ink (defaults)', value: { hex: palette.ink, model: 'hex' } },
 ];
 // #endregion
-const TRIM = { width: 135, height: 180 }; // a pocket book, 3 : 4
+const [TRIM, LEAD, SINK] = [{ width: 135, height: 180 }, 14, 12]; // 3:4 trim, 14 pt grid, sink
 const MARGIN = { top: 20, bottom: 22, inner: 19, outer: 15 }; // mirrored
-const LEAD = 14; // body leading in pt: the baseline grid
-const SINK = 12; // grid lines an essay opener reserves above its first line of text
 const HEAD = { y: 11, gap: 7 }; // running heads: mm from the top edge, folio to words
 const label = { fontFamily: 'Hanken Grotesk', fontWeight: 600, textTransform: 'uppercase',
   align: 'left' }; // design text is centred by default
@@ -93,8 +90,8 @@ const contents = { // passed to the config as `toc`
     numberFontWeight: 400, // Gloock has one weight
     numberColor: col('rust'), numberWidth: mm(8), numberGap: mm(3), marginBottom: pt(LEAD) }],
   pageNumber: { fontFamily: 'Hanken Grotesk', fontSize: pt(8.5), fontWeight: 600,
-    color: col('muted'), width: mm(6) }, // the leader dots take this face and colour too
-  leader: { char: '. ', gap: mm(2) }, // spaced dots, right-aligned so they line up
+    color: col('ink'), width: mm(6) },
+  leader: { char: '. ', gap: mm(2), color: col('muted') }, // spaced dots, right-aligned
   subtitle: authorLine,
 };
 // #endregion
@@ -146,33 +143,42 @@ const contentsOpener = { enabled: true, slot: { elements: [ // {title}, {subtitl
 ] } };
 // #endregion
 
-const config = () => ({ locale: 'en-us', // the sample is in English
-  colorPalette,
+const noteStyle = { id: 'note', placement: 'fixed', backgroundEnabled: false, // the page foot
+  stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
+  padding: { top: mm(3), right: pt(0), bottom: pt(0), left: pt(0) },
+  titleStyle: { ...label, fontSize: pt(7.5), letterSpacing: pt(1.5), color: col('heather') },
+  body: { fontSize: pt(9), lineHeight: pt(12.5), firstLineIndent: pt(0) } };
+const inBox = (x, y) => at('container', 'top-left', x, y);
+const screenCover = { enabled: true, slot: { elements: cover.slot.elements.map((el) => (
+  el.id === 'art' ? { ...el, fit: 'cover',
+    placement: { ...inBox(0, 0), size: { width: 'fill', height: mm(160) } } }
+    : el.id === 'title' ? { ...el, fontSize: pt(72), placement: inBox(14, 18) }
+    : el.id === 'imprint' ? { ...el, placement: inBox(14, 147) } : el)) } };
+const config = { locale: 'en-us', colorPalette, layout: { layoutType: 'single' }, toc: contents,
   page: { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
     backgroundColor: col('paper'), margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom),
       left: mm(MARGIN.inner), right: mm(MARGIN.outer), mirror: true } }, // left = inner
-  layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Spectral', fontSize: pt(10), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     firstLineIndent: mm(4), indentAfterHeading: false,
-    minWordSpacing: 0.7, maxWordSpacing: 1.6 }, // tighter than the 0.6–2 defaults
+    minWordSpacing: 0.7, maxWordSpacing: 1.7 }, // tighter than the 0.6–2 defaults
   // The hidden heading line is still measured, in this face; otherwise the build needs Open Sans.
   headings: { fontFamily: 'Gloock', fontWeight: 400, levels: [essays] },
   headingStyles: [coverStyle, { id: 'contents', ...bare, advancedDesign: contentsOpener }],
-  toc: contents,
-  // Quoted verse is a :::verse block, a line of verse a line, 8 mm in; 'runon' resumes the
-  // sentence after it.
-  paragraphStyles: [{ id: 'verse', indent: mm(8) },
-    { id: 'runon', firstLineIndent: pt(0) },
-    // In the note, under a :::space of one line. It takes the note body's indent, 0.
+  // Verse sits 8 mm in; 'runon' resumes a sentence flush; 'colophon' sits under :::space in note.
+  paragraphStyles: [{ id: 'verse', indent: mm(8) }, { id: 'runon', firstLineIndent: pt(0) },
     { id: 'colophon', fontSize: pt(7.5), lineHeight: pt(10.5), color: col('muted') }],
-  calloutStyles: [{ id: 'note', placement: 'fixed', backgroundEnabled: false, // the page foot
-    stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
-    padding: { top: mm(3), right: pt(0), bottom: pt(0), left: pt(0) },
-    titleStyle: { ...label, fontSize: pt(7.5), letterSpacing: pt(1.5), color: col('heather') },
-    body: { fontSize: pt(9), lineHeight: pt(12.5), firstLineIndent: pt(0) } }],
-  header, footer,
-});
+  calloutStyles: [noteStyle], header, footer,
+  htmlViewer: { overrides: { page: { margins: { top: mm(12), bottom: mm(16) } },
+    header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: pt(LEAD * 2),
+      marginBottom: pt(LEAD), advancedDesign: { ...opener, minHeight: pt(0) } }] },
+    headingStyles: [
+      { id: 'cover', ...bare, breakBefore: { enabled: false }, advancedDesign: screenCover },
+      { id: 'contents', ...bare, breakBefore: { enabled: false }, marginTop: pt(LEAD),
+        advancedDesign: contentsOpener }],
+    calloutStyles: [{ ...noteStyle, placement: 'here', marginTop: pt(LEAD * 1.5),
+      marginBottom: pt(LEAD) }] } } };
 
 // #region art: the cover, a painting: a JPEG in assets/ cut to the trim's 3 : 4
 // The design's image element names the resource by id; loadImage() below registers the file
@@ -188,12 +194,11 @@ const resources = [{ id: 'cover', typeId: 'figure', kind: 'bitmap', createdAt: 0
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // text, display and label faces
-  Spectral: ['400', '400i'], Gloock: ['400'], 'Hanken Grotesk': ['600'] };
+const FONTS = { Spectral: ['400', '400i'], Gloock: ['400'], 'Hanken Grotesk': ['600'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadImage('cover-1200.jpg', asset('cover-1200.jpg'));
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Anthology with bylines', es: 'Antología con firmas de autor' }) });
 
 // @kit

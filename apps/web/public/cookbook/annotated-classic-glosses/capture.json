@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "annotated-classic-glosses",
-  "sourceHash": "c8b75694fccf5805a70e00b8931fd2cea0450d4bf6bb25c5dadf3d6e9f29e249",
+  "sourceHash": "2e41f182463a0b6491b9f6bbd2477074deaf84d441351bcda4025f4e30a93e34",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.345Z",
+  "capturedAt": "2026-12-14T01:58:04.182Z",
   "variants": {
     "en": {
-      "hash8": "7cb6ba19",
+      "hash8": "136b2561",
       "vdtHash": "a179f419f622716ec3c67c01a7f64a77ead20738",
       "timings": {
-        "importMs": 1257,
-        "fontsMs": 42,
-        "buildMs": 80,
-        "totalMs": 3815,
+        "importMs": 477,
+        "fontsMs": 27,
+        "buildMs": 63,
+        "totalMs": 1223,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Unna"
         ],
         "pages": 3,
-        "ownLines": 207
+        "ownLines": 226
       },
       "pages": [
         {
@@ -100,7 +100,7 @@
       },
       "sandbox": {
         "file": "annotated-classic-glosses.postext",
-        "bytes": 319069,
+        "bytes": 314409,
         "folio": "923d57f4",
         "chapters": [
           {
@@ -203,6 +203,14 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -230,12 +238,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 254,
-        "designElements": 11,
+        "configLeaves": 378,
+        "designElements": 17,
         "directives": [
           ":::callout"
         ],
@@ -288,6 +297,7 @@
           "page-background",
           "page-role-filters",
           "resources",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats"
         ],
@@ -306,29 +316,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 93 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 36 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
-            "detail": "continuation carried as the bundle's start: pageNumbering"
+            "detail": "continuation carried as the bundle's start: pageNumbering, headings"
           }
         ]
       }

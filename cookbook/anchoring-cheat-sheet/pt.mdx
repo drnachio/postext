@@ -66,6 +66,5 @@ Tirar 20 mm de `SKY` levanta a borda do céu e, com ela, a linha fina, o título
 
 ## Erros comuns
 
-- Num pen, nada avisa de âncoras cíclicas nem de âncoras soltas. O painel Verificações do Sandbox as aponta no cabeçalho, no rodapé, nas páginas de parte e nos níveis de título, mas não em estilos de título como `guides`. Um elemento preso a um `#id` que não existe é posicionado em relação ao contêiner: uma borda de elemento como `'below'` volta ao canto superior esquerdo do contêiner, com o deslocamento, e uma borda de contêiner como `'top-right'`, a esse canto. Num laço, um elemento volta da mesma forma e os outros se encadeiam nele.
+- Num pen, nada avisa de âncoras cíclicas nem de âncoras soltas. O painel Verificações do Sandbox as aponta no cabeçalho, no rodapé, nas páginas de parte, nos níveis de título, nos estilos de título (como `guides`) e nos estilos de caixa. Um elemento preso a um `#id` que não existe é posicionado em relação ao contêiner: uma borda de elemento como `'below'` volta ao canto superior esquerdo do contêiner, com o deslocamento, e uma borda de contêiner como `'top-right'`, a esse canto. Num laço, um elemento volta da mesma forma e os outros se encadeiam nele.
 - `'align-left'` e `'align-top'` levam ao mesmo ponto: os dois põem o canto superior esquerdo do elemento sobre o canto superior esquerdo da âncora.
-- Uma borda é pintada centrada no contorno da caixa, por isso cada moldura rosa de 1 pt avança 0,5 pt para fora da caixa que contorna, embora a documentação de configuração diga que os traços são pintados por dentro.

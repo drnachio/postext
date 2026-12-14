@@ -1,14 +1,12 @@
 // ═══ Postext Cookbook · Nº 024 · Print-ready PDF: bleed, crop marks and CMYK ═══════════
 // https://postext.dev/en/cookbook/print-ready-pdf
 // Code: MIT · Text: original (CC BY 4.0) · Maps: generated in code (CC BY 4.0)
-// Fonts: Karla, Space Grotesk, Space Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Karla, Space Grotesk, Space Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.0
 // An exhibition leaflet set up for the press: bleed and crop marks on every page, and a
 // PDF/X-4 file separated for FOGRA51 that embeds its fonts and takes the maps and the floor
 // plan from print masters, checked by the preflight before it is offered.
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
-  preflightDocument, loadOutputProfile, outputTransform,
-} from 'https://esm.sh/postext';
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
+  preflightDocument, loadOutputProfile, outputTransform } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'es'; // @lang: the language of the sample document (this recipe is Spanish only)
@@ -17,97 +15,79 @@ const RECIPE = 'print-ready-pdf';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: screen colours, and for four of them the inks the press prints them in
 const palette = {
-  ink: '#161616', // text: a neutral grey prints on the black plate alone (K95 on FOGRA51)
-  muted: '#666666', // the running heads, on black alone for the same reason (K66)
-  forest: '#0b3d2e', // the sea, the kickers, the back band
-  signal: '#ff6626', // route, waypoints, tab
-  sage: '#9fb8a8', // high ground; small type on forest
-  paper: '#f4f1ea', // type on forest: reversed out, it prints no ink at all
+  ink: '#161616', muted: '#666666', // neutral greys: black plate alone (K95 / K66 on FOGRA51)
+  forest: '#0b3d2e', signal: '#ff6626', // sea, kickers, back band; route, waypoints, tab
+  sage: '#9fb8a8', paper: '#f4f1ea', // high ground & accents; reversed type (no ink at all)
 };
-// The colours authored in CMYK (%), the same builds as the print masters (section 2), so the
-// type, the tab and the drawings share their inks. Without them the profile would separate
-// the forest as C90 M43 Y71 K62 and the orange as C0 M70 Y90 K0, a shade off the route.
+// Authored CMYK builds (%) matching the print masters (section 2), so type, tab and art share
+// inks; the profile alone would shift forest to C90 M43 Y71 K62 and orange to C0 M70 Y90 K0.
 const AUTHORED = { forest: [100, 45, 80, 55], signal: [0, 60, 85, 0], sage: [40, 20, 35, 0],
   paper: [0, 0, 0, 0] };
 const cmyk = ([c, m, y, k]) => ({ c, m, y, k });
 const value = (id) => (AUTHORED[id]
   ? { hex: palette[id], model: 'cmyk', cmyk: cmyk(AUTHORED[id]) }
   : { hex: palette[id], model: 'hex' });
-// col(id): a palette-linked colour: the hex for the screen and, where authored, its build.
-const col = (id) => ({ ...value(id), paletteId: id });
-const colorPalette = [
-  ...Object.keys(palette).map((id) => ({ id, name: id, value: value(id) })),
-  // The engine's defaults link to 'main-color': point it at the forest, so nothing prints blue.
-  { id: 'main-color', name: 'forest (defaults)', value: { hex: palette.forest, model: 'hex' } },
-];
+const col = (id) => ({ ...value(id), paletteId: id }); // screen hex + authored CMYK where given
+const colorPalette = [...Object.keys(palette).map((id) => ({ id, name: id, value: value(id) })),
+  // Engine defaults link to 'main-color': point it at forest so nothing prints blue.
+  { id: 'main-color', name: 'forest (defaults)', value: { hex: palette.forest, model: 'hex' } }];
 // #endregion
 
 // #region answer: bleed and crop marks on every page; a CMYK PDF that swaps in print masters
 const BLEED = 3; // mm of artwork past the trim: the cover, the tab and the back band reach it
-// Hook-up: config().page.cutLines. A mark starts markOffset outside the trim (3 mm by default)
-// and never inside the bleed, and runs 5 mm (markLength). Each page grows by doc.trimOffset
-// a side, bleed + offset + mark: 11 mm here.
+// Hook-up: config.page.cutLines. Marks start 3 mm outside the trim (never inside the bleed) and
+// run 5 mm: each page grows by doc.trimOffset a side, bleed + offset + mark (11 mm here).
 const cutLines = { enabled: true, bleed: mm(BLEED) };
 
-// Hook-up: config().print. PDF/X-4 for the press on FOGRA51 (PSO Coated v3, the leaflet's
-// 150 g coated matte): every colour separated through the profile (the authored ones as
-// written), 100 % K text overprinting, the output intent, TrimBox and BleedBox on each page.
-// The 7.5 pt bold labels in forest hold in four inks on coated stock: the small-text check
-// starts at 7 pt instead of 9.
+// Hook-up: config.print. PDF/X-4 on FOGRA51 (PSO Coated v3, 150 g matte): profile separation
+// (authored builds as written), 100 % K overprint, output intent, TrimBox and BleedBox.
+// 7.5 pt bold forest labels hold on coated stock, so small-text preflight starts at 7 pt.
 const PRINT = { standard: 'pdfx4', outputProfile: 'fogra51', preflight: { smallTextSize: pt(7) } };
-// Where the profiles are fetched from: postext.dev serves postext's icc/ folder at /icc/ (any
-// copy of it works, and so does the npm CDN's postext/icc/).
+// postext.dev serves postext's icc/ folder at /icc/ (any copy or npm CDN postext/icc/ works).
 const PROFILES = 'https://postext.dev/icc/';
 
-// `masters` holds print-master bytes by fileId (section 2 writes them). The proof is an
-// ordinary greyscale PDF: no PDF/X, which would force CMYK.
+// `masters` holds print-master bytes by fileId (section 2). The proof is plain greyscale PDF.
 function pressPdf(doc, kind, masters) {
   const press = kind === 'press';
   return renderToPdf(doc, {
     fontProvider: fontsourceProvider, // Fontsource's files; TrueType faces are subset
-    // The press file takes config().print, its profile fetched from PROFILES
-    // (outputProfile: the .icc bytes, to hand it over yourself).
-    profileBaseUrl: PROFILES,
+    profileBaseUrl: PROFILES, // fetches config.print.outputProfile (or pass outputProfile bytes)
     ...(press ? {} : { print: { standard: 'none' }, colorSpace: 'grayscale' }),
-    // renderToPdf asks for a drawing's master (svg.pdfFileId) first, then for its SVG. The
-    // proof answers the SVG only, which its grey conversion can reach; a master stays in CMYK.
+    // renderToPdf asks for svg.pdfFileId first, then the SVG; the proof takes SVGs so grey runs.
     resourceBytes: (fileId) => (press && masters.get(fileId)) || imageBytes(fileId),
-  }); // bookmarks (from the headings) and /PageLabels (from the folios) come by default
+  }); // bookmarks (from headings) and /PageLabels (from folios) come by default
 }
 // #endregion
 
-const TRIM = [170, 227]; // mm: the leaflet as it leaves the guillotine
-const [TOP, FOOT, INNER, OUTER] = [20, 22, 18, 34]; // margins, mm, mirrored; the tab is outside
-const LEAD = 13.6; // body leading, pt
+const [TRIM, LEAD] = [[170, 227], 13.6]; // trim mm (as cut), body leading pt
+const [TOP, FOOT, INNER, OUTER] = [20, 22, 18, 34]; // mirrored margins mm; the tab sits outside
 const label = { fontFamily: 'Space Mono', fontWeight: 700, fontSize: pt(7.5),
   letterSpacing: pt(1.3), textTransform: 'uppercase', align: 'left' }; // default: centred
 
 // #region tab: a thumb tab off the fore-edge that carries the folio, on body pages only
-const TAB = { w: 10, h: 24 }; // the tab as it will be trimmed, mm; its foot is level with the text
+const TAB = { w: 10, h: 24 }; // trimmed tab mm; its foot aligns with the text block
 const tab = (parity) => {
   const edge = parity === 'even' ? 'bottom-left' : 'bottom-right'; // the fore-edge
   const from = (to, y) => ({ anchor: { to, edge }, offset: { y: mm(y) } });
   return [
-    // The box hangs from the bleed frame and BLEED of its width is trimmed off, so a cut that
-    // lands a millimetre outside the trim still leaves orange at the edge.
+    // Hangs from bleed and extends BLEED past trim, so a slightly wide cut still hits orange.
     { kind: 'box', id: `tab-${parity}`, style: { backgroundColor: col('signal') },
       placement: { ...from('bleed', -(FOOT + BLEED)), size: { width: mm(TAB.w + BLEED),
         height: mm(TAB.h) } } },
-    // The folio hangs from the trim frame ('page'), so it centres on the part left after the cut.
+    // Hangs from trim ('page'), so the folio centres on the 10 mm that remain after cutting.
     { kind: 'text', id: `folio-${parity}`, content: '{pageNumber}', ...label, align: 'center',
       fontSize: pt(11), letterSpacing: pt(0), color: col('ink'),
       placement: { ...from('page', -FOOT), size: { width: mm(TAB.w), height: mm(TAB.h) } } },
-  ].map((element) => ({ ...element, parity, pages: 'body' })); // never on the covers
+  ].map((el) => ({ ...el, parity, pages: 'body' })); // never on the covers
 };
 const head = (parity, content) => ({ kind: 'text', id: `head-${parity}`, content, ...label,
-  color: col('muted'), parity, pages: 'body',
-  placement: { anchor: { to: 'container', edge: parity === 'even' ? 'top-left' : 'top-right' },
-    offset: { y: mm(11) } } });
+  color: col('muted'), parity, pages: 'body', placement: { anchor: { to: 'container',
+    edge: parity === 'even' ? 'top-left' : 'top-right' }, offset: { y: mm(11) } } });
 const header = { elements: [head('even', '{title}'), head('odd', '{subtitle}')] };
 const footer = { elements: [...tab('even'), ...tab('odd')] };
 // #endregion
 
-const room = (kicker) => ({ enabled: true, slot: { elements: [ // a waypoint, kicker and title
+const room = (kicker) => ({ enabled: true, slot: { elements: [ // waypoint, kicker and title
   { kind: 'box', id: 'stop', style: { backgroundColor: col('paper'), borderColor: col('signal'),
     borderWidth: mm(0.9), borderRadius: mm(1.7) },
   placement: { anchor: { to: 'container', edge: 'top-left' }, size: { width: mm(3.4),
@@ -123,32 +103,31 @@ const room = (kicker) => ({ enabled: true, slot: { elements: [ // a waypoint, ki
 // #region covers: the front art runs bleed to bleed; the back band bleeds on three sides
 const BAND = 44; // mm from the trim foot to the top of the back band
 const onForest = { color: col('paper'), align: 'left', overflow: 'wrap' };
-const art = (resourceId, edge) => ({ kind: 'image', id: resourceId, resourceId,
-  placement: { anchor: { to: 'bleed', edge }, size: { width: 'fill' } } }); // height: its ratio
-// The map is as tall as the sheet and the cover reserves down to its foot, so the lead
-// starts on page 2. span: 'page' makes the cover an opener, so furniture set to
-// pages: 'body' skips it.
+const art = (resourceId, edge, to = 'bleed') => ({ kind: 'image', id: resourceId, resourceId,
+  placement: { anchor: { to, edge }, size: { width: 'fill' } } }); // height from aspect ratio
+// span: 'page' makes the cover an opener so body furniture skips it and lead starts on page 2.
+const coverText = (kickerAnchor, titleSize, titleW) => [
+  { kind: 'text', id: 'kicker', content: '{attr.kicker}', ...label, color: col('sage'),
+    placement: kickerAnchor },
+  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: 'Space Grotesk',
+    fontWeight: 700, fontSize: pt(titleSize), lineHeight: 0.98, ...onForest,
+    placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { y: mm(4) },
+      size: { width: mm(titleW) } } },
+  { kind: 'text', id: 'subtitle', content: '{subtitle}', fontFamily: 'Karla', fontSize: pt(13),
+    ...onForest, placement: { anchor: { to: '#title', edge: 'below' }, offset: { y: mm(5) } } }];
+const coverFoot = (datesPlacement) => [
+  { kind: 'text', id: 'dates', content: '{attr.fechas}', ...label, color: col('paper'),
+    placement: datesPlacement },
+  { kind: 'text', id: 'place', content: '{attr.lugar}', ...label, color: col('sage'),
+    placement: { anchor: { to: '#dates', edge: 'below' }, offset: { y: mm(1.6) } } }];
 const cover = { id: 'cover', numbered: false, span: 'page', advancedDesign: { enabled: true,
-  slot: { elements: [ // paint order: the map first, the type on top
-    art('cubierta', 'top-left'),
-    { kind: 'text', id: 'kicker', content: '{attr.kicker}', ...label, color: col('sage'),
-      placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(6) } } },
-    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: 'Space Grotesk',
-      fontWeight: 700, fontSize: pt(50), lineHeight: 0.98, ...onForest,
-      placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { y: mm(4) },
-        size: { width: mm(132) } } },
-    { kind: 'text', id: 'subtitle', content: '{subtitle}', fontFamily: 'Karla', fontSize: pt(13),
-      ...onForest, placement: { anchor: { to: '#title', edge: 'below' }, offset: { y: mm(5) } } },
-  ] } },
-  footer: { elements: [ // the cover's own foot: dates and place, over open sea
-    { kind: 'text', id: 'dates', content: '{attr.fechas}', ...label, color: col('paper'),
-      placement: { anchor: { to: 'container', edge: 'bottom-left' }, offset: { y: mm(-15) } } },
-    { kind: 'text', id: 'place', content: '{attr.lugar}', ...label, color: col('sage'),
-      placement: { anchor: { to: '#dates', edge: 'below' }, offset: { y: mm(1.6) } } },
-  ] } };
+  slot: { elements: [art('cubierta', 'top-left'), // paint order: map first, type on top
+    ...coverText({ anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(6) } },
+      50, 132)] } },
+  footer: { elements: coverFoot({ anchor: { to: 'container', edge: 'bottom-left' },
+    offset: { y: mm(-15) } }) } };
 const back = { id: 'back', numbered: false, breakBefore: { enabled: true, parity: 'any' },
-  advancedDesign: room('{attr.kicker}'),
-  margins: { bottom: mm(BAND + 8) }, // the text stops 8 mm above the band
+  advancedDesign: room('{attr.kicker}'), margins: { bottom: mm(BAND + 8) }, // 8 mm above band
   footer: { elements: [
     art('banda', 'bottom-left'),
     { kind: 'text', id: 'venue', content: '{attr.lugar}', fontFamily: 'Space Grotesk',
@@ -160,55 +139,56 @@ const back = { id: 'back', numbered: false, breakBefore: { enabled: true, parity
       placement: { anchor: { to: '#venue', edge: 'below' }, offset: { y: mm(1.5) } } },
     { kind: 'text', id: 'when', content: '{attr.fechas}', ...label, color: col('sage'),
       placement: { anchor: { to: '#address', edge: 'below' }, offset: { y: mm(4) } } },
+    // 6.3 pt reversed to paper prints no ink, so no plate shift triggers small-text preflight.
     { kind: 'text', id: 'colophon', content: '{attr.colofon}', ...label, fontWeight: 400,
-      // 6.3 pt in sage would be three inks on a four-ink band: reversed to paper, it prints
-      // no ink and no plate can shift it (the preflight's small-text check).
       fontSize: pt(6.3), letterSpacing: pt(0), textTransform: 'none', lineHeight: 1.4,
-      color: col('paper'), overflow: 'wrap',
-      placement: { anchor: { to: 'page', edge: 'bottom-left' }, offset: { x: mm(OUTER),
-        y: mm(-6) }, size: { width: mm(78) } } }, // 57 monospaced characters a line
+      color: col('paper'), overflow: 'wrap', placement: { anchor: { to: 'page',
+        edge: 'bottom-left' }, offset: { x: mm(OUTER), y: mm(-6) }, size: { width: mm(78) } } },
   ] } };
 // #endregion
 
-const config = () => ({
+// Reflowing HTML viewer: drop print marks, tabs and page breaks; keep cover art as a hero card.
+const screenStyles = [
+  { id: 'cover', numbered: false, marginBottom: pt(LEAD), advancedDesign: { enabled: true,
+    slot: { elements: [art('cubierta', 'top-left', 'container'),
+      ...coverText({ anchor: { to: '#cubierta', edge: 'align-top' }, offset: { x: mm(10),
+        y: mm(14) } }, 40, 114),
+      ...coverFoot({ anchor: { to: '#cubierta', edge: 'align-bottom' }, offset: { x: mm(10),
+        y: mm(-12) } })] } }, footer: { elements: [] } },
+  { id: 'back', numbered: false, breakBefore: { enabled: false }, marginTop: pt(LEAD),
+    advancedDesign: room('{attr.kicker}'), footer: { elements: [] } }];
+
+const config = {
   locale: LANG, // the PDF's /Lang, and "Figura" in the caption
-  // The built-in types in the leaflet's language, with one running count: "Figura 1".
-  resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, numberingTemplate: '{n}',
-    resetOn: 'never' })),
-  colorPalette,
-  print: PRINT,
-  headingStyles: [cover, back],
+  resourceTypes: defaultResourceTypes(LANG).map((t) => ({ ...t, numberingTemplate: '{n}',
+    resetOn: 'never' })), // one running count in the leaflet's language: "Figura 1"
+  colorPalette, print: PRINT, headingStyles: [cover, back],
   page: { width: mm(TRIM[0]), height: mm(TRIM[1]), cutLines,
     margins: { top: mm(TOP), bottom: mm(FOOT), left: mm(INNER), right: mm(OUTER), mirror: true } },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Karla', fontSize: pt(9.6), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('forest'),
-    // Ragged, like the labels, and so not hyphenated (ragged text keeps its words whole
-    // unless hyphenation.ragged asks); the 118 mm measure keeps the rag shallow.
-    textAlign: 'left', firstLineIndent: mm(0), paragraphSpacing: true },
+    textAlign: 'left', firstLineIndent: mm(0), paragraphSpacing: true }, // ragged, unhyphenated
   // #region levels: every room a numbered H1 with no page break, so each is a PDF bookmark
   headings: {
-    // A designed heading keeps its own text, hidden, for the bookmarks and the tags. Set it in
-    // a face the pages already load, or the PDF embeds Open Sans for that text alone.
+    // Hidden bookmark/tag text in designed headings: use a loaded face so Open Sans stays out.
     fontFamily: 'Space Grotesk',
     levels: [
-      // Rooms follow on: the H1's page break is off. The back cover breaks through its style,
-      // and the front one fills its page. The template numbers kicker and bookmark: "Sala 1
-      // Una isla en ninguna parte".
+      // Rooms follow on (no break); numberingTemplate feeds kicker and bookmark ("Sala 1 …").
       { level: 1, numberingTemplate: 'Sala {1}', breakBefore: { enabled: false },
         marginTop: pt(LEAD), advancedDesign: room('{number} · {attr.fecha}') },
     ],
   },
   // #endregion
   paragraphStyles: [
-    // Only size and face change: styles inherit the rest. 'ficha' sets each room's object label.
     { id: 'lead', fontFamily: 'Space Grotesk', fontSize: pt(12), lineHeight: pt(16.5) },
     { id: 'ficha', fontFamily: 'Space Mono', fontSize: pt(7), lineHeight: pt(10.5) },
   ],
-  // Captions in the label face, like the object labels; the label in forest (orange is 2.9:1).
   captionStyle: { fontFamily: 'Space Mono', fontSize: pt(7.5), labelColor: col('forest') },
   header, footer,
-});
+  htmlViewer: { overrides: { page: { cutLines: { enabled: false } }, header: { elements: [] },
+    footer: { elements: [] }, headingStyles: screenStyles } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -336,9 +316,7 @@ const DRAWINGS = { cubierta: [COVER, coverShapes], banda: [BANDART, bandShapes],
 // #endregion
 
 // #region master: print masters, one-page PDFs written in the inks the designer chose
-// C, M, Y, K in %, one build per colour of the drawings, matched to the screen colours on a
-// proof. The palette authors forest, signal, sage and paper with these same builds, so the
-// route matches the tab and the kickers match the sea.
+// C, M, Y, K in % matching the screen proof; palette shares forest, signal, sage and paper.
 const INKS = { forest: [100, 45, 80, 55], shallows: [100, 50, 85, 40], coast: [90, 50, 85, 20],
   lowland: [80, 40, 75, 5], upland: [50, 15, 45, 20], sage: [40, 20, 35, 0],
   summit: [10, 5, 10, 0], tint: [5, 0, 5, 5], signal: [0, 60, 85, 0], paper: [0, 0, 0, 0] };
@@ -356,10 +334,8 @@ function pdfPage(w, h, shapes) { // w, h in mm; the content stream flips y to ma
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(w * s)} ${n(h * s)}] /Contents 4 0 R >>`,
     `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`];
   let pdf = '%PDF-1.4\n';
-  const offsets = objects.map((object, i) => {
-    const offset = pdf.length;
-    pdf += `${i + 1} 0 obj\n${object}\nendobj\n`;
-    return offset;
+  const offsets = objects.map((obj, i) => {
+    const off = pdf.length; pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`; return off;
   });
   const xref = pdf.length;
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
@@ -367,7 +343,7 @@ function pdfPage(w, h, shapes) { // w, h in mm; the content stream flips y to ma
     + `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return new TextEncoder().encode(pdf); // ASCII only, so string length = byte length
 }
-const masters = new Map(Object.entries(DRAWINGS) // by fileId: cubierta.pdf, banda.pdf, plano.pdf
+const masters = new Map(Object.entries(DRAWINGS) // cubierta.pdf, banda.pdf, plano.pdf
   .map(([id, [size, shapes]]) => [`${id}.pdf`, pdfPage(...size, shapes)]));
 // #endregion
 
@@ -385,31 +361,27 @@ const resources = [
 ];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face the pages use. Layout measures with the browser's fonts, so the kit loads them
-// from Fontsource before the first build; the PDF embeds the same files,
-// Fontsource's latin subsets, which cover Spanish (gotcha: latin-subset).
+// Fontsource latin subsets cover Spanish on screen and in PDF (gotcha: latin-subset).
 const FONTS = { Karla: ['400', '400i', '700'], 'Space Grotesk': ['400', '700'],
   'Space Mono': ['400', '400i', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await Promise.all(Object.entries(DRAWINGS)
   .map(([id, [size, shapes]]) => loadSvg(`${id}.svg`, toSvg(...size, shapes))));
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'Cartografías imaginarias · PDF listo para imprenta' });
 offerPdf(() => pressPdf(doc, 'press', masters), `${RECIPE}.pdf`); // the file for the press
 offerPdf(() => pressPdf(doc, 'proof', masters), `${RECIPE}-proof.pdf`); // a proof to read
-// The kit names both buttons alike; once built, each download link carries its file name.
-const button = (file) => document.querySelector(`[data-postext-pdf="${file}"]`);
-button(`${RECIPE}.pdf`).textContent = 'Press PDF (PDF/X-4)';
-button(`${RECIPE}-proof.pdf`).textContent = 'Greyscale proof';
-
-// The preflight: what a printer would reject, checked with the same profile.
+const btn = (file) => document.querySelector(`[data-postext-pdf="${file}"]`);
+btn(`${RECIPE}.pdf`).textContent = 'Press PDF (PDF/X-4)';
+btn(`${RECIPE}-proof.pdf`).textContent = 'Greyscale proof';
+// Preflight: what a printer would reject, checked with the same FOGRA51 profile.
 const transform = outputTransform(await loadOutputProfile(PRINT.outputProfile, PROFILES));
 const findings = preflightDocument(doc, { resources, transform });
 const report = document.createElement('p');
 report.textContent = findings.length === 0
   ? `Preflight (${PRINT.standard}, ${PRINT.outputProfile}): no findings`
   : `Preflight: ${findings.map((f) => `${f.kind} on page ${f.pageIndex + 1}`).join('; ')}`;
-button(`${RECIPE}.pdf`).after(report);
+btn(`${RECIPE}.pdf`).after(report);
 
 // @kit
