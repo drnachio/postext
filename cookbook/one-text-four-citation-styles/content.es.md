@@ -9,6 +9,10 @@ La buena tipografía está hecha para pasar inadvertida. @warde1955 lo dijo con 
 
 La mitad práctica tiene pruebas a su favor. Los ensayos de legibilidad midieron cómo cambian la velocidad de lectura el tamaño de la letra, la longitud de la línea y el interlineado, y el estudio de los movimientos oculares explicó después por qué importa una textura uniforme: el ojo capta unas pocas letras en cada fijación y planea el salto siguiente según la forma de la línea que tiene delante [@tinker1963; @rayner1998]. Una página que llama la atención sobre sí misma le cuesta algo al lector, por poco que sea. Nada de esto reduce el diseño a una cuestión de gusto. El lector que nunca repara en una página bien hecha repara enseguida en una mal hecha, y la gramática de una buena se enseña [@lupton2010].
 
+## Referencias
+
+:::bibliography{title=""}
+
 :::references{format=bibtex}
 @book{warde1955,
   author = {Warde, Beatrice}, title = {The Crystal Goblet: Sixteen Essays on Typography},

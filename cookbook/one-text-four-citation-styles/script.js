@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 093 · One text in four citation styles ════════════════
 // https://postext.dev/en/cookbook/one-text-four-citation-styles
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine,
 } from 'https://esm.sh/postext';
@@ -42,8 +42,8 @@ const citations = (style) => ({
   // The authors' names stay whole in the citations, the text and the list: the APA build
   // set '(Lup-' | 'ton, 2010)'.
   hyphenateNames: false,
-  bibliography: { fontSize: em(0.85), lineHeight: pt(11.2), hangingIndent: mm(6),
-    entrySpacing: pt(2), labelWidth: mm(6), doi: 'hide' },
+  bibliography: { fontSize: em(0.85), lineHeight: pt(11.6), hangingIndent: mm(6),
+    entrySpacing: pt(2.6), labelWidth: mm(6.2), doi: 'hide' },
 });
 // #endregion
 
@@ -53,26 +53,40 @@ const kicker = (s, i) => `${t({ en: 'Citation style', es: 'Estilo de cita' })}`
   + ` · ${i + 1} / ${SHOWN.length} · ${s.system}`;
 const opener = (s, i) => ({
   enabled: true,
-  minHeight: mm(41), // from the top margin to under the title, 63 mm from the trim
+  minHeight: mm(39), // from the top margin to under the title, 61 mm from the trim
   slot: { elements: [
     { kind: 'box', id: 'band', style: { backgroundColor: col(s.band) },
       placement: { anchor: { to: 'page', edge: 'top-left' },
         size: { width: 'fill', height: mm(44) } } },
     { kind: 'text', id: 'kicker', content: kicker(s, i), fontFamily: SANS, fontSize: pt(8),
-    fontWeight: 600, letterSpacing: pt(1.4), textTransform: 'uppercase', color: col('paper'),
-    align: 'left',
-    placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: mm(18), y: mm(12) } } },
+      fontWeight: 600, letterSpacing: pt(1.4), textTransform: 'uppercase', color: col('paper'),
+      align: 'left',
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        offset: { x: mm(0), y: mm(-10) } } },
     { kind: 'text', id: 'name', content: s.name, fontFamily: SERIF, fontSize: pt(54),
       fontWeight: 600, lineHeight: 1, color: col('paper'), align: 'left', overflow: 'clip',
-      placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { x: mm(0), y: mm(5) },
-        size: { width: mm(119), height: 'auto' } } },
-    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: SERIF, fontSize: pt(20),
+      placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { x: mm(0), y: mm(4.5) },
+        size: { width: 'fill', height: 'auto' } } },
+    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: SERIF, fontSize: pt(20.5),
       fontWeight: 600, lineHeight: 1.15, color: col('ink'), align: 'left', overflow: 'wrap',
-      placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: mm(18), y: mm(52) },
-        size: { width: mm(119), height: 'auto' } } },
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        offset: { x: mm(0), y: mm(29) }, size: { width: 'fill', height: 'auto' } } },
   ] },
 });
 // #endregion
+
+const refsHead = (band) => ({
+  enabled: true, minHeight: mm(4.5),
+  slot: { elements: [
+    { kind: 'rule', id: 'refs-rule', color: col('rule'), thickness: pt(0.6),
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        size: { width: 'fill', height: pt(0.6) } } },
+    { kind: 'text', id: 'refs-title', content: '{titleText}', fontFamily: SANS, fontSize: pt(8),
+      fontWeight: 600, letterSpacing: pt(1.4), textTransform: 'uppercase', color: col(band),
+      align: 'left',
+      placement: { anchor: { to: '#refs-rule', edge: 'below' }, offset: { x: mm(0), y: mm(2) } } },
+  ] },
+});
 
 let at = 0; // the entry of SHOWN being built
 const config = () => ({
@@ -84,22 +98,30 @@ const config = () => ({
   layout: { layoutType: 'single' },
   bodyText: {
     fontFamily: SERIF, fontSize: pt(10), lineHeight: pt(LEAD), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    boldFontWeight: 600, boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4.5), indentAfterHeading: false,
     hyphenation: { enabled: true }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true,
   },
-  headings: { fontFamily: SERIF, color: col('ink'), levels: [
-    { level: 1, breakBefore: { enabled: true, parity: 'any' }, // the essay opens a page
+  headings: { fontFamily: SERIF, color: col(SHOWN[at].band), levels: [
+    { level: 1, breakBefore: { enabled: true, parity: 'any' }, marginBottom: pt(0),
       advancedDesign: opener(SHOWN[at], at) },
+    { level: 2, fontFamily: SANS, fontSize: pt(8.5), fontWeight: 600, letterSpacing: pt(1.4),
+      textTransform: 'uppercase', color: col(SHOWN[at].band),
+      marginTop: pt(12), marginBottom: pt(0), advancedDesign: refsHead(SHOWN[at].band) },
   ] },
   checks: { contentInConfig: { allow: [kicker(SHOWN[at], at)] } },
   header: { elements: [] },
-  footer: { elements: [ // the colophon is an attribute of the essay's H1
+  footer: { elements: [ // hairline and colophon; colophon is an attribute of the essay's H1
+    { kind: 'rule', id: 'foot-rule', color: col('rule'), thickness: pt(0.5),
+      placement: { anchor: { to: 'container', edge: 'bottom-left' },
+        offset: { x: mm(0), y: mm(-14.5) }, size: { width: 'fill', height: pt(0.5) } } },
     { kind: 'text', id: 'colophon', content: '{attr.colophon}',
-    fontFamily: SANS, fontSize: pt(7), color: col('muted'),
-    placement: { anchor: { to: 'page', edge: 'bottom-left' }, offset: { x: mm(18), y: mm(-11) } } },
+      fontFamily: SANS, fontSize: pt(7), color: col('muted'),
+      placement: { anchor: { to: 'container', edge: 'bottom-left' },
+        offset: { x: mm(0), y: mm(-10.5) } } },
   ] },
+  htmlViewer: { overrides: { footer: { elements: [] } } },
 });
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -107,7 +129,7 @@ const markdown = /* @content */ '';
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = {
-  'Source Serif 4': ['400', '400i', '600', '600i', '700', '700i'], // 700: the list's title
+  'Source Serif 4': ['400', '400i', '600', '600i'],
   'Source Sans 3': ['400', '600'],
 };
 

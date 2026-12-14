@@ -9,6 +9,10 @@ Good typography is meant to go unnoticed. @warde1955 put the idea in an image th
 
 The practical half has evidence behind it. Tests of legibility measured how the size of the type, the length of the line and the leading change the speed of reading, and the study of eye movements later explained why an even texture matters: the eye takes in a few letters at each fixation and plans its next jump from the shape of the line ahead [@tinker1963; @rayner1998]. A page that draws attention to itself costs the reader something, however little. None of this makes design a matter of taste alone. A reader who never notices a well-made page notices a badly made one at once, and the grammar of a good one can be taught [@lupton2010].
 
+## References
+
+:::bibliography{title=""}
+
 :::references{format=bibtex}
 @book{warde1955,
   author = {Warde, Beatrice}, title = {The Crystal Goblet: Sixteen Essays on Typography},
