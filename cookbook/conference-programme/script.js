@@ -1,10 +1,10 @@
 // ═══ Postext Cookbook · Nº 053 · Conference programme with a merged schedule grid ═══════
 // https://postext.dev/en/cookbook/conference-programme
 // Code: MIT · Text: original, in Catalan (CC BY 4.0) · Drawings: generated in code (CC BY 4.0)
-// Fonts: Schibsted Grotesk, Unbounded, Chivo Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Schibsted Grotesk, Unbounded, Chivo Mono (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 import {
-  buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
-  defaultResourceTypes, mergeCells, setCellContent, setCellBackground, setAlignment,
+  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
+  mergeCells, setCellContent, setCellBackground, setAlignment,
 } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -111,7 +111,7 @@ const opener = { enabled: true, minHeight: mm(BAND - PAGE.top + AIR), slot: { el
   { kind: 'box', id: 'band', style: { backgroundColor: col('ink') },
     placement: pin('bleed', 'top-left', 0, 0, { width: 'fill', height: mm(BAND) }) },
   { kind: 'image', id: 'strip', resourceId: 'strip', placement: pin('page', 'top-left', 0,
-    BAND - STRIP, { width: mm(PAGE.w), height: mm(STRIP) }) }, // on the band's foot
+    BAND - STRIP, { width: 'fill', height: mm(STRIP) }) }, // on the band's foot
   text('date', '{attr.date}', LABEL, 8, 'edicio', pin('container', 'top-left', 0, 0), caps(8)),
   text('numeral', '{attr.day}', DISPLAY, NUMERAL, 'paper', pin('#date', 'below', -BEARING, 1),
     { fontWeight: 800, lineHeight: 1 }), // a 144 pt line box
@@ -150,7 +150,7 @@ const coverStyle = { id: 'coberta', numbered: false,
       { kind: 'box', id: 'field', style: { backgroundColor: col('ink') },
         placement: pin('bleed', 'top-left', 0, 0, { width: 'fill', height: mm(PAGE.h) }) },
       { kind: 'image', id: 'modules', resourceId: 'modules',
-        placement: pin('page', 'top-left', 0, 0, { width: mm(PAGE.w), height: mm(142) }) },
+        placement: pin('page', 'top-left', 0, 0, { width: 'fill', height: mm(142) }) },
       text('kicker', '{attr.kicker}', LABEL, 8.5, 'edicio', pin('page', 'top-left', 17, 162),
         caps(8.5)),
       text('name', '{titleText}', DISPLAY, 31, 'paper', pin('#kicker', 'below', -0.8, 3,
@@ -161,10 +161,13 @@ const coverStyle = { id: 'coberta', numbered: false,
         caps(8.5)),
     ] } } };
 
-const config = () => ({
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  layout: { layoutType: 'single' } };
+
+const config = {
   locale: 'ca', // the programme is in Catalan in both editions: written out, never LANG
   resourceTypes, colorPalette, tableStyle, chipStyles, paragraphStyles,
-  header, footer, headingStyles: [coverStyle],
+  header, footer, headingStyles: [coverStyle], htmlViewer: { overrides: screen },
   page: { width: mm(PAGE.w), height: mm(PAGE.h), dpi: 150, // a 1,004 px canvas per page
     margins: { top: mm(PAGE.top), bottom: mm(PAGE.bottom), left: mm(PAGE.inner),
       right: mm(PAGE.outer), mirror: true } },
@@ -181,7 +184,7 @@ const config = () => ({
   ] },
   captionStyle: { fontFamily: LABEL, fontSize: pt(7.6), labelColor: col('accent'), gap: mm(2),
     note: { fontSize: pt(7.4), color: col('muted') } },
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // the programme's text, in Catalan
@@ -288,7 +291,7 @@ const resources = [...drawings.map(({ markup, ...r }) => r),
     + 'minuts, més cinc de preguntes; els tallers, noranta.'),
   table('divendres', 'Divendres 13 de novembre.', schedule(divendres)),
 ];
-for (const { svg: { fileId }, markup } of drawings) await loadSvg(fileId, markup);
+await Promise.all(drawings.map(({ svg: { fileId }, markup }) => loadSvg(fileId, markup)));
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
@@ -298,10 +301,8 @@ const FONTS = { // every face the layout uses, loaded before the build
   'Chivo Mono': ['400', '400i', '500', '700'] }; // labels, times, captions and the colophon
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const allText = [markdown, dijous, divendres].join('\n');
-await prepareFonts(allText, config(), kitFonts(FONTS));
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
-  { ...kitFonts(FONTS), text: allText });
+const doc = await buildDocumentWithFonts({ markdown, resources }, config,
+  { ...kitFonts(FONTS), text: [markdown, dijous, divendres].join('\n') });
 showPages(doc, { title: 'Jornades de Tipografia i Edició Digital · Programa' });
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here

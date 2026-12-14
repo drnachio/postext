@@ -28,7 +28,7 @@
     {"package": "postext", "note": "the table style spells out the continuation strings of a split table, (continuació) and Continua a la pàgina següent, where the engine's own Catalan strings are (cont.) and Continua"}
   ],
   "related": ["garden-almanac", "seed-catalogue", "technical-datasheet", "magazine-feature-opener"],
-  "engine": { "postext": "1.25.0" },
+  "engine": { "postext": "1.136.2" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -56,5 +56,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-26",
-  "updated": "2026-10-11"
+  "updated": "2026-12-14"
 }

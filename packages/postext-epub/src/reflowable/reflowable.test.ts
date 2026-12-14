@@ -1088,4 +1088,40 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(css).toContain('p.ps-dish + p.ps-dish {\n  margin-block-start: 0.7em;\n}');
     expect(css).toContain('p.ps-notes + p.ps-notes {\n  margin-block-start: 0em;\n}');
   });
+
+  it('preserves table cell paragraph breaks as <br/> and keeps spaces after raw swatches across soft wraps (#2094)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      colorPalette: [{ id: 'amber', name: 'amber', value: { hex: '#f4b43a', model: 'hex' } }],
+      chipStyles: [{ id: 'blanc', backgroundEnabled: false, borderWidth: { value: 0, unit: 'pt' }, color: { hex: '#ffffff', model: 'hex' } }],
+    };
+    const res: Resource[] = [{
+      id: 'sched', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+      placement: { position: 'here' },
+      table: {
+        model: {
+          headerRowCount: 1,
+          rows: [
+            [{ content: 'ROOM', isHeader: true }],
+            [{ content: ':chip[**Opening**]{style="blanc"}\n:chip[Speaker Name]{style="blanc"}' }],
+            [{ content: '**Talk title**\nSecond line' }],
+          ],
+        },
+      },
+    }];
+    const md = '# Programme\n\n::resource{id="sched"}';
+    const { pub, files } = await render([layOut(md, cfg, res)]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<span class="pt-chip pt-chip-blanc"><strong>Opening</strong></span><br/><span class="pt-chip pt-chip-blanc">Speaker Name</span>');
+    expect(ch1).toContain('<strong>Talk title</strong><br/>Second line');
+
+    // Soft wrap right after a raw swatch still separates the swatch from the next line's first word.
+    const sink: TextSink = { inl: [] };
+    const swLine = line([seg('Color '), { kind: 'swatch', text: '', width: 8, swatch: { color: '#f4b43a' } }]);
+    const wordLine = line([seg('Amber')]);
+    appendLine(sink, swLine, ctx('en'));
+    appendLine(sink, wordLine, ctx('en'));
+    expect(sink.inl.map((i) => (i.t === 'text' ? i.text : i.t === 'raw' ? '[raw]' : ''))).toEqual(['Color ', '[raw]', ' ', 'Amber']);
+  });
 });

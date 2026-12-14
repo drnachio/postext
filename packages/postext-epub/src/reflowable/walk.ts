@@ -1359,7 +1359,7 @@ class DocWalker {
         const k = `${cell.row}:${cell.col}`;
         if (node.cells.has(k)) continue;
         const sink: TextSink = { inl: [] };
-        for (const l of cell.lines) appendLine(sink, l, cellCtx);
+        appendLines(sink, cell.lines, cellCtx);
         const c: TableCellNode = {
           row: cell.row,
           col: cell.col,
