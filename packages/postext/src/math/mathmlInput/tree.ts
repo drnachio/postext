@@ -33,9 +33,12 @@ export function readMathTree(xml: string): MathTreeResult {
       stack.pop();
     } else if (m.open !== undefined) {
       const attrs: Record<string, string> = {};
-      const ar = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+      // Each name is read once, with or without a value, so the scan is
+      // linear: a name that had to be followed by `=` was retried from
+      // every character of a long run without one.
+      const ar = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g;
       let a: RegExpExecArray | null;
-      while ((a = ar.exec(m.attrs ?? ''))) attrs[a[1]!] = decodeEntities(a[2] ?? a[3] ?? '');
+      while ((a = ar.exec(m.attrs ?? ''))) if (a[2] !== undefined || a[3] !== undefined) attrs[a[1]!] = decodeEntities(a[2] ?? a[3] ?? '');
       const el: XmlElement = { name: m.open, attrs, children: [] };
       top().children.push(el);
       if (!m.selfClose) stack.push(el);

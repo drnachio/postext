@@ -229,3 +229,17 @@ describe('config rules 27', () => {
     expect(migrateConfig({}, 26, { content: 'plain text' })).toEqual({});
   });
 });
+
+describe('MathML reader: CodeQL findings (#2105)', () => {
+  it('reads many attributes in linear time', () => {
+    const many = Array.from({ length: 20_000 }, (_, i) => `a${i}="${'!'.repeat(3)}"`).join(' ');
+    const t0 = performance.now();
+    expect(tex(`<math ${many} display="block"><mi>x</mi></math>`)).toBe('x');
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it('escapes the text of mtext, a backslash as set minus', () => {
+    expect(tex('<math><mstyle mathcolor="red"><mi>x</mi></mstyle></math>')).toContain('red');
+    expect(tex('<math><mtext>a\\b {c} 5%</mtext></math>')).toBe('\\text{a∖b \\{c\\} 5\\%}');
+  });
+});

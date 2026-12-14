@@ -72,7 +72,7 @@ export function join(parts: readonly string[]): string {
 /** Words for `\text{…}`: braces and dollars escaped, a backslash as the
  *  set-minus sign it looks like. */
 export function textArg(text: string): string {
-  return text.replace(/\\/g, '∖').replace(/([{}$%#&_])/g, '\\$1');
+  return text.replace(/[\\{}$%#&_]/g, (c) => (c === '\\' ? '∖' : `\\${c}`));
 }
 
 /** A TeX delimiter for `\left`/`\right`: `(` as it is, `{` as `\{`,
