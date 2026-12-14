@@ -47,7 +47,7 @@
       "note": "the :::space that runs the band down to the foot is the last child of the sidebar box, after the sections: at the top of an untitled box that has other content a :::space is dropped (gotcha space-dropped-box-top)"
     }
   ],
-  "engine": { "postext": "1.25.0" },
+  "engine": { "postext": "1.136.2" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -82,5 +82,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-09-26",
-  "updated": "2026-10-11"
+  "updated": "2026-12-14"
 }

@@ -1148,4 +1148,72 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(css).toMatch(/h1 \{[^}]*margin: 1\.5em 0 0\.5em;/);
     expect(css).toMatch(/h2 \{[^}]*margin: 0em 0 0em;/);
   });
+
+  it('preserves advancedDesign heading {attr.*} metadata, callout paragraphSpacing: false, and unorderedLists margins (#2099)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const at = (to: 'container' | `#${string}`, edge: 'top-left' | 'top-right' | 'below') => ({ anchor: { to, edge } });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, paragraphSpacing: true },
+      unorderedLists: { marginTop: pt(0), marginBottom: pt(0), itemSpacing: pt(0) },
+      calloutStyles: [
+        { id: 'sidebar', padding: { top: mm(4), right: mm(4), bottom: pt(0), left: mm(4) }, body: { paragraphSpacing: false } },
+      ],
+      headings: {
+        levels: [
+          {
+            level: 1,
+            breakBefore: { enabled: false },
+            advancedDesign: {
+              enabled: true,
+              slot: {
+                elements: [
+                  { kind: 'text', id: 'name', content: '{titleText}', fontSize: pt(24), placement: at('container', 'top-left') },
+                  { kind: 'text', id: 'role', content: '{attr.role}', fontSize: pt(9), placement: at('#name', 'below') },
+                ],
+              },
+            },
+          },
+          {
+            level: 3,
+            advancedDesign: {
+              enabled: true,
+              slot: {
+                elements: [
+                  { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(10), placement: at('container', 'top-left') },
+                  { kind: 'text', id: 'dates', content: '{attr.dates}', fontSize: pt(10), placement: at('container', 'top-right') },
+                  { kind: 'text', id: 'org', content: '{attr.org}', fontSize: pt(10), italic: true, placement: at('#title', 'below') },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    };
+    const md = [
+      ':::callout{type="sidebar"}',
+      'Madrid',
+      '',
+      'irene@example.com',
+      ':::',
+      '',
+      '# Irene Salcedo {role="Book designer"}',
+      '',
+      '### Art director {org="Casa Albero" dates="2021 – present"}',
+      '',
+      '- Designed interiors and covers.',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<h1 id="h-1">Irene Salcedo</h1>');
+    expect(ch1).toContain('<p class="pt-heading-meta">Book designer</p>');
+    expect(ch1).toContain('<h2 id="h-2" class="pt-hl-3">Art director</h2>');
+    expect(ch1).toContain('<p class="pt-heading-meta">2021 – present · <em>Casa Albero</em></p>');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/aside\.pt-callout-sidebar p \{[^}]*margin-block-end: 0;/);
+    expect(css).toMatch(/ul \{[^}]*margin: 0em 0 0em;/);
+    expect(css).toContain('aside.pt-callout > aside.pt-callout:first-child');
+  });
 });

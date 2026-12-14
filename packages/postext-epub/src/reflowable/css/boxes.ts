@@ -35,6 +35,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
   } = deps;
   // --- callouts ------------------------------------------------------------
   out.push(rule('aside.pt-callout', ['margin: 1em 0', 'padding: 0.75em 1em', 'page-break-inside: avoid']));
+  out.push(rule('aside.pt-callout > aside.pt-callout:first-child', ['margin-block-start: 0']));
   out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', 'margin-block-end: 0.4em']));
   // A composed page's frames (#862): blocks of its section, in Markdown
   // order; a frame set in a callout style is drawn as its box.
@@ -86,8 +87,10 @@ export function createBoxRules(deps: BoxRulesDeps) {
           return b.enabled && px(b.width) > 0 ? `border-${k}: ${round(px(b.width) * (96 / dpi))}px solid ${b.color.hex}` : `border-${k}: none`;
         })
       : [];
+    const bodyGap = spacingEm(body.paragraphSpacing, body.lineHeight, bodyPx);
     out.push(rule(sel, [
       s.backgroundEnabled && color(s.background, 'background-color'),
+      s.backgroundEnabled && px(pad.bottom) === 0 && 'display: flow-root',
       !s.border.sides && s.border.enabled && px(s.border.width) > 0 && `border: ${round(px(s.border.width) * (96 / dpi))}px solid ${s.border.color.hex}`,
       ...sideBorders,
       stripe && `${side}: ${stripe}`,
@@ -111,10 +114,13 @@ export function createBoxRules(deps: BoxRulesDeps) {
     const first = hang > 0
       ? (typeof s.body.hangingIndent === 'object' && s.body.ownFirstLineIndent ? px(s.body.firstLineIndent, bPx) : 0) - hang
       : px(s.body.firstLineIndent, bPx);
+    const calloutGap = spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx);
     out.push(rule(under('p'), [
       hang > 0 && `padding-inline-start: ${round(hang / bPx)}em`,
       `text-indent: ${round(first / bPx)}em`,
-      spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx) > 0 && `margin-block-end: ${spacingEm(s.body.paragraphSpacing, s.body.lineHeight, bPx)}em`,
+      calloutGap > 0
+        ? `margin-block-end: ${calloutGap}em`
+        : bodyGap > 0 && 'margin-block-end: 0',
       lh(s.body.lineHeight, bPx),
     ]));
     const boldCol = s.body.boldColor ?? (s.body.color.hex !== body.color.hex ? s.body.color : undefined);

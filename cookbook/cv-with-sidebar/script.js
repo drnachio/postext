@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 057 · One-page CV with a sidebar ═══════════════════════
 // https://postext.dev/en/cookbook/cv-with-sidebar
 // Code: MIT · Text: original (CC BY 4.0) · Drawing: made in code (CC BY 4.0)
-// Fonts: Hedvig Letters Serif, Hanken Grotesk (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Hedvig Letters Serif, Hanken Grotesk (SIL OFL 1.1) · Needs postext ≥ 1.136.2
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -110,12 +110,11 @@ const nameplate = { enabled: true, slot: { elements: [
   { kind: 'text', id: 'role', content: '{attr.role}', ...caps('accent'),
     placement: at('#name', 'below', 0, NAME.gap) },
 ] } };
-const nameLevel = { level: 1, // span stays 'column': the name heads the text column only
+const nameLevel = { level: 1, fontFamily: SERIF, fontSize: pt(34), lineHeight: pt(38),
+  fontWeight: 400, color: col('ink'), // span stays 'column': the name heads the text column only
   // No break before the name: the sidebar box is already on the page, and a break would
   // move the name and the whole text column to page 2.
-  breakBefore: { enabled: false },
-  marginBottom: pt(LEAD), // one grid line of air under the role
-  advancedDesign: nameplate };
+  breakBefore: { enabled: false }, marginBottom: pt(LEAD), advancedDesign: nameplate };
 // #endregion
 
 const sectionHead = { enabled: true, slot: { elements: [
@@ -139,18 +138,25 @@ const job = { enabled: true, slot: { elements: [
   jobText('org', '{attr.org}', { italic: true, color: col('muted'),
     placement: at('#title', 'below') }),
 ] } };
-const jobLevel = { level: 3, fontSize: pt(JOB), lineHeight: pt(LEAD), marginTop: pt(9),
-  marginBottom: pt(0), advancedDesign: job };
+const jobLevel = { level: 3, fontSize: pt(JOB), lineHeight: pt(LEAD), fontWeight: 700,
+  color: col('ink'), marginTop: pt(9), marginBottom: pt(0), advancedDesign: job };
 // The section head takes 20 pt under 19.6 pt of space, three grid lines, so a job head
 // starts the same 9 pt under a grid line after a section head as after a list. The 9 pt
 // below it merge with a job head's 9 pt above. Under Selected books they push the list to
 // the next grid line, as the default 7 pt would; with 0 it would start one line higher.
-const sectionLevel = { level: 2, fontSize: pt(14), lineHeight: pt(20),
-  marginTop: pt(3 * LEAD - 20), marginBottom: pt(9), advancedDesign: sectionHead };
+const sectionLevel = { level: 2, fontFamily: SERIF, fontSize: pt(14), lineHeight: pt(20),
+  fontWeight: 400, color: col('accent'), marginTop: pt(3 * LEAD - 20), marginBottom: pt(9),
+  advancedDesign: sectionHead };
 // #endregion
 
-const config = () => ({
+const sections = [section('section', 12.4), section('chips', 16)];
+const screen = { header: { elements: [] }, layout: { layoutType: 'single' }, calloutStyles: [
+  { ...sidebar, padding: { top: mm(8), right: mm(8), bottom: mm(2), left: mm(8) } }, ...sections,
+] };
+
+const config = {
   colorPalette, layout, chipStyles, header, footer: { elements: [] },
+  htmlViewer: { overrides: screen },
   locale: t({ en: 'en-us', es: 'es' }), // the language of each edition, and of its bundle
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(LEFT), right: mm(RIGHT) } },
@@ -163,13 +169,10 @@ const config = () => ({
   headings: { fontFamily: SANS, levels: [nameLevel, sectionLevel, jobLevel] },
   unorderedLists: { bulletChar: '–', color: col('ink'), fontWeight: 400, itemSpacing: pt(0),
     marginTop: pt(0), marginBottom: pt(0) },
-  paragraphStyles: [
-    { id: 'lead', fontSize: pt(11), lineHeight: pt(16) },
-    { id: 'colophon', fontSize: pt(7), lineHeight: pt(9.6), color: col('muted'),
-      marginTop: pt(LEAD) },
-  ],
-  calloutStyles: [sidebar, section('section', 12.4), section('chips', 16)],
-});
+  paragraphStyles: [{ id: 'lead', fontSize: pt(11), lineHeight: pt(16) }, { id: 'colophon',
+    fontSize: pt(7), lineHeight: pt(9.6), color: col('muted'), marginTop: pt(LEAD) }],
+  calloutStyles: [sidebar, ...sections],
+};
 
 // #region art: a stack of cloth-bound books, drawn in the palette
 function books() { // BOOKS.w × BOOKS.h mm, in tenths of a millimetre; the bottom book first
@@ -216,8 +219,8 @@ const resources = [{ id: 'books', typeId: 'figure', kind: 'svg', createdAt: 0, u
   svg: { fileId: 'books.svg', width: BOOKS.w * 10, height: BOOKS.h * 10 },
   altText: t({ en: 'A stack of five cloth-bound books',
     es: 'Una pila de cinco libros encuadernados en tela' }) }];
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'One-page CV with a sidebar',
   es: 'Currículum de una página con barra lateral' }) });
 
-// @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
+// @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here

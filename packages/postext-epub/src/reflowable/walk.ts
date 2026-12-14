@@ -860,6 +860,25 @@ class DocWalker {
     }
     this.record(block, top);
     const label = plainText(node.inl);
+    // Emit non-artifact `{attr.*}` metadata from a heading's advancedDesign
+    // slot (e.g. a CV role, employer and dates, or a chapter subtitle) so
+    // reflowable readers don't lose content carried by heading attributes (#2099).
+    if (block.designOverlay && (block.sourceTitle !== undefined || block.lines.length > 0)) {
+      const seen = new Set<string>([label.trim()]);
+      const metaInl: InlineItem[] = [];
+      for (const b of block.designOverlay.blocks) {
+        if (b.kind !== 'text' || b.artifact || !b.attr) continue;
+        const text = (block.attrs?.[b.attr] ?? b.lines.map((l) => l.text).join(' ')).trim();
+        if (!text || seen.has(text)) continue;
+        seen.add(text);
+        if (metaInl.length > 0) metaInl.push({ t: 'text', text: ' · ', fmt: {} });
+        const italic = /\bitalic\b/i.test(b.fontString);
+        metaInl.push({ t: 'text', text, fmt: italic ? { italic: true } : {} });
+      }
+      if (metaInl.length > 0) {
+        state.nodes.push({ k: 'p', inl: metaInl, cls: ['pt-heading-meta'], ...(block.direction ? { dir: block.direction } : {}) });
+      }
+    }
     file.title ??= label;
     const style = block.headingStyleId ? this.config.headingStyles.find((s) => s.id === block.headingStyleId) : undefined;
     const navDepth = Math.max(3, ...this.config.toc.levels.map((l) => l.level));

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "cv-with-sidebar",
-  "sourceHash": "840355d1fa2643b17c2c4882537ca08336f20223a6c3a947cdbc3eefd6226899",
+  "sourceHash": "82d9728839f4cf69f01df535026d56996b6c0b77813c6425b5ebd25b071d0c14",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.136.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:47.928Z",
+  "capturedAt": "2026-12-14T09:39:21.746Z",
   "variants": {
     "en": {
-      "hash8": "14fbf0ba",
-      "vdtHash": "cf07f13f4241ea5b7e030e08cd660f927dda8a47",
+      "hash8": "aa2a5085",
+      "vdtHash": "456fce05ef10b8983169479c82dad275a86a4f8b",
       "timings": {
-        "importMs": 1539,
-        "fontsMs": 3,
-        "buildMs": 58,
-        "totalMs": 2979,
+        "importMs": 552,
+        "fontsMs": 2,
+        "buildMs": 49,
+        "totalMs": 1334,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Hedvig Letters Serif"
         ],
         "pages": 1,
-        "ownLines": 176
+        "ownLines": 178
       },
       "pages": [
         {
@@ -73,12 +73,12 @@
       },
       "sandbox": {
         "file": "cv-with-sidebar.postext",
-        "bytes": 31678,
+        "bytes": 32025,
         "folio": "4fd007fe",
         "chapters": [
           {
             "pages": 1,
-            "hash": "a51633f82cf651bc",
+            "hash": "59e588c82512ddc8",
             "lines": "cc514d884c282d1e"
           }
         ]
@@ -155,11 +155,19 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -199,13 +207,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 266,
+        "configLeaves": 330,
         "designElements": 11,
         "directives": [
           ":::callout",
@@ -252,6 +261,7 @@
           "opener-design",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "vertical-space"
@@ -271,16 +281,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -294,13 +294,13 @@
       }
     },
     "es": {
-      "hash8": "5cd5d95b",
-      "vdtHash": "320f0cbce3c97f3250ee4f6cfda4b90f4efd0713",
+      "hash8": "52899733",
+      "vdtHash": "e7637ee677f8694bc6aafeb9940e14677622febf",
       "timings": {
-        "importMs": 538,
-        "fontsMs": 5,
-        "buildMs": 57,
-        "totalMs": 2325,
+        "importMs": 551,
+        "fontsMs": 1,
+        "buildMs": 49,
+        "totalMs": 1336,
         "builds": 1
       },
       "specimen": {
@@ -322,7 +322,7 @@
           "Hedvig Letters Serif"
         ],
         "pages": 1,
-        "ownLines": 176
+        "ownLines": 178
       },
       "pages": [
         {
@@ -357,12 +357,12 @@
       },
       "sandbox": {
         "file": "cv-with-sidebar.postext",
-        "bytes": 33842,
+        "bytes": 34188,
         "folio": "4fd007fe",
         "chapters": [
           {
             "pages": 1,
-            "hash": "0061de65618118af",
+            "hash": "91236c087b9e9ecc",
             "lines": "516d2b0b53ce81fb"
           }
         ]
@@ -439,11 +439,19 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -483,13 +491,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 266,
+        "configLeaves": 330,
         "designElements": 11,
         "directives": [
           ":::callout",
@@ -536,6 +545,7 @@
           "opener-design",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "vertical-space"
@@ -554,16 +564,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

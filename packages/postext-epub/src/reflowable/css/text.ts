@@ -155,6 +155,13 @@ export function createTextRules(deps: TextRulesDeps) {
   }
   out.push(rule('.pt-part-title', ['text-align: center', 'margin-block-start: 3em']));
   out.push(rule('.pt-part-number', ['display: block', 'font-size: 0.6em', 'margin-block-end: 0.5em']));
+  out.push(rule('p.pt-heading-meta', [
+    'font-size: 0.9em',
+    'margin: 0.15em 0 0.6em',
+    'text-indent: 0',
+    'page-break-after: avoid',
+    'break-after: avoid',
+  ]));
   out.push(rule('.pt-hidden', [
     'position: absolute',
     'width: 1px',
@@ -175,13 +182,24 @@ export function createTextRules(deps: TextRulesDeps) {
   if (bq.italic) out.push(rule('blockquote em', ['font-style: normal']));
   const ul = config.unorderedLists;
   const ol = config.orderedLists;
+  const sameListMargin = em(ul.marginTop) === em(ol.marginTop) && em(ul.marginBottom) === em(ol.marginBottom);
   out.push(rule('ul, ol', [
     'list-style: none',
-    `margin: ${em(ol.marginTop)} 0 ${em(ol.marginBottom)}`,
+    sameListMargin && `margin: ${em(ol.marginTop)} 0 ${em(ol.marginBottom)}`,
     'padding-inline-start: 1.6em',
     'text-indent: 0',
   ]));
-  out.push(rule('li', [ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
+  if (!sameListMargin) {
+    out.push(rule('ul', [`margin: ${em(ul.marginTop)} 0 ${em(ul.marginBottom)}`]));
+    out.push(rule('ol', [`margin: ${em(ol.marginTop)} 0 ${em(ol.marginBottom)}`]));
+  }
+  const sameItemGap = em(ul.itemSpacing) === em(ol.itemSpacing);
+  if (sameItemGap) {
+    out.push(rule('li', [ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
+  } else {
+    out.push(rule('ul > li', [ul.itemSpacing.value > 0 && `margin-block-start: ${em(ul.itemSpacing)}`]));
+    out.push(rule('ol > li', [ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
+  }
   out.push(rule('li li', ['margin-block-start: 0']));
   out.push(rule('li > .pt-lbl:first-child', [
     'display: inline-block',
