@@ -223,8 +223,8 @@ export function createTextRules(deps: TextRulesDeps) {
     'margin-inline-start: -1.6em',
     'text-indent: 0',
   ]));
-  out.push(rule('ul > li > .pt-lbl:first-child', [color(ul.color), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
-  out.push(rule('ol > li > .pt-lbl:first-child', [color(ol.color), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
+  out.push(rule('ul > li > .pt-lbl:first-child', [ul.fontFamily !== body.fontFamily && fam(ul.fontFamily), color(ul.color), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
+  out.push(rule('ol > li > .pt-lbl:first-child', [ol.fontFamily !== body.fontFamily && fam(ol.fontFamily), color(ol.color), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
   out.push(rule('.pt-done', ['text-decoration: line-through']));
   if (options.spaceTiers?.length) {
     for (const tier of options.spaceTiers) {

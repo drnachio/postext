@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "zhuyin-vertical-reader",
-  "sourceHash": "dc8da7f59abb46f98322acab7d92e246141438f0cf1d39149451cb2c33f5ac48",
+  "sourceHash": "a4b94dd563bfc3e53a3b83d83987e905a32ba7e1659b15b50b8647e962e703bd",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.0",
+    "postextPdf": "1.137.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:11.188Z",
+  "capturedAt": "2026-12-14T18:46:55.630Z",
   "variants": {
     "en": {
-      "hash8": "6e5e090a",
+      "hash8": "98b7a243",
       "vdtHash": "c275fca98ba0db691e4f3cdd97403bd7c45af864",
       "timings": {
-        "importMs": 2480,
-        "fontsMs": 3749,
-        "buildMs": 79,
-        "totalMs": 7372,
+        "importMs": 788,
+        "fontsMs": 1105,
+        "buildMs": 76,
+        "totalMs": 2568,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Noto Serif TC"
         ],
         "pages": 4,
-        "ownLines": 184
+        "ownLines": 229
       },
       "pages": [
         {
@@ -118,7 +118,7 @@
       },
       "sandbox": {
         "file": "zhuyin-vertical-reader.postext",
-        "bytes": 511498,
+        "bytes": 512357,
         "folio": "351449da",
         "chapters": [
           {
@@ -239,6 +239,19 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -280,6 +293,8 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -295,6 +310,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -302,7 +318,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 289,
+        "configLeaves": 440,
         "designElements": 8,
         "directives": [
           ":::paragraphs",
@@ -356,6 +372,7 @@
           "resources",
           "right-binding",
           "ruby",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "tate-chu-yoko",
@@ -382,16 +399,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
@@ -410,13 +417,13 @@
       }
     },
     "es": {
-      "hash8": "4d6494ee",
+      "hash8": "da22bcf2",
       "vdtHash": "c723918c69d88221b112dc183d43bf47b0785186",
       "timings": {
-        "importMs": 1196,
-        "fontsMs": 2666,
-        "buildMs": 80,
-        "totalMs": 4816,
+        "importMs": 790,
+        "fontsMs": 1198,
+        "buildMs": 76,
+        "totalMs": 2686,
         "builds": 1
       },
       "specimen": {
@@ -439,7 +446,7 @@
           "Noto Serif TC"
         ],
         "pages": 4,
-        "ownLines": 184
+        "ownLines": 229
       },
       "pages": [
         {
@@ -517,7 +524,7 @@
       },
       "sandbox": {
         "file": "zhuyin-vertical-reader.postext",
-        "bytes": 511497,
+        "bytes": 512355,
         "folio": "351449da",
         "chapters": [
           {
@@ -638,6 +645,19 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -679,6 +699,8 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -694,6 +716,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -701,7 +724,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 289,
+        "configLeaves": 440,
         "designElements": 8,
         "directives": [
           ":::paragraphs",
@@ -755,6 +778,7 @@
           "resources",
           "right-binding",
           "ruby",
+          "screen-overrides",
           "side-boxes",
           "side-column-floats",
           "tate-chu-yoko",
@@ -780,16 +804,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

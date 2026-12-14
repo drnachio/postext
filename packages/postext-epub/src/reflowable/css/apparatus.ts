@@ -210,6 +210,10 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   ]));
   out.push(rule('ruby.pt-ruby-under', ['ruby-position: under', '-epub-ruby-position: under', '-webkit-ruby-position: after']));
   out.push(rule('ruby.pt-ruby-right', ['ruby-position: inter-character']));
+  // Zhuyin (bopomofo) sets its symbols at 60 % of the ruby size (0.3 em for
+  // the 0.5 em default), matching canvas/PDF (ZHUYIN_SIZE_RATIO), so three
+  // stacked symbols fit beside one character without spreading Hanzi apart (#2129).
+  out.push(rule('ruby.pt-ruby-zhuyin rt', [`font-size: ${round(rubySize * 0.6)}em`, 'line-height: 1']));
   // Kanbun marks (訓点): half size, the 送り仮名 raised (right of vertical
   // text) and the 返り点 lowered (left of it), after their character.
   out.push(rule('.pt-okuri, .pt-kaeri', ['font-size: 0.5em', 'line-height: 0']));

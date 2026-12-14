@@ -178,7 +178,7 @@ describe('joining lines', () => {
     const sink: TextSink = { inl: [] };
     appendLine(sink, line([seg('漢', { ruby: { text: 'ㄏㄢˋ', position: 'right' } as VDTLineSegment['ruby'] })]), ctx('zh-Hant'));
     const xhtml = sink.inl.map((i) => (i.t === 'raw' ? i.xhtml : i.t === 'text' ? i.text : '')).join('');
-    expect(xhtml).toBe('<ruby class="pt-ruby-right">漢<rt>ㄏㄢˋ</rt></ruby>');
+    expect(xhtml).toBe('<ruby class="pt-ruby-right pt-ruby-zhuyin">漢<rt>ㄏㄢˋ</rt></ruby>');
   });
 
   it('leaves out the kashidas justification stretched a line with', () => {

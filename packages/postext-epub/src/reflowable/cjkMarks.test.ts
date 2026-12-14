@@ -70,4 +70,25 @@ describe('CJK proper-name, book-title and emphasis marks in reflowable EPUB (#21
     expect(css).toMatch(/aside\.pt-callout-meipi \{[^}]*padding: 1em 0\.5em 0em 0\.25em;\n  margin: 0 0\.75em 0 0em;/);
     expect(css).not.toContain('aside + p');
   });
+
+  it('scales zhuyin ruby, aligns centred-callout titles to start, sets list label font, and bounds vertical figures (#2129)', async () => {
+    const { css, xhtml } = await buildSample(
+      '# {寓言兩則|ㄩˋ|ㄧㄢˊ|ㄌㄧㄤˇ|ㄗㄜˊ}\n\n1. {守株|ㄕㄡˇ|ㄓㄨ}\n\n:::callout{type="chars" span="side"}\n{株|ㄓㄨ}\n:::\n',
+      {
+        bodyText: { fontFamily: 'Iansui', fontSize: pt(16), lineHeight: pt(32) },
+        cjk: { ruby: { fontFamily: 'LXGW WenKai TC', fontSize: { value: 0.5, unit: 'em' } } },
+        orderedLists: { numberFormat: 'trad-chinese-informal', separator: '、', fontFamily: 'Noto Sans TC', fontWeight: 700, color: { hex: '#b83f28', model: 'hex' } },
+        calloutStyles: [{
+          id: 'chars',
+          title: '生字',
+          body: { fontFamily: 'Iansui', fontSize: pt(22), lineHeight: pt(40), textAlign: 'center' as never },
+        }],
+      },
+    );
+    expect(xhtml).toContain('<ruby class="pt-ruby-zhuyin">兩<rt>ㄌㄧㄤˇ</rt></ruby>');
+    expect(css).toContain('ruby.pt-ruby-zhuyin rt {\n  font-size: 0.3em;\n  line-height: 1;\n}');
+    expect(css).toMatch(/aside\.pt-callout-chars > \.pt-callout-title \{[^}]*text-align: start;/);
+    expect(css).toMatch(/ol > li > \.pt-lbl:first-child \{[^}]*font-family: "Noto Sans TC", sans-serif;/);
+    expect(css).toMatch(/figure img \{[^}]*max-height: calc\(100vh - 2em\);[^}]*max-width: calc\(100vw - 2em\);/);
+  });
 });

@@ -156,6 +156,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       t.letterSpacing.value !== 0 && TRACKED_LIGATURES,
       tIndent > 0 && `padding-inline-start: ${round(tIndent / tPx)}em`,
       `margin-block-end: ${round(px(t.gap, tPx) / tPx)}em`,
+      s.body.textAlign !== 'left' && 'text-align: start',
       'text-indent: 0',
     ]));
     out.push(rule(under('li > .pt-lbl:first-child'), [color(s.lists.color)]));

@@ -300,11 +300,10 @@ function tcyRuns(text: string, tcy: NonNullable<InlineContext['tcy']>): [string,
 
 /** A ruby base and its reading as a `<ruby>` of its own. */
 function rubyOf(seg: VDTLineSegment, ctx: InlineContext): string {
-  const ruby = seg.ruby!;
-  const pos = ruby.position === 'under' ? ' class="pt-ruby-under"' : ruby.position === 'right' ? ' class="pt-ruby-right"' : '';
-  // No <rp> fallback brackets: EPUB 3.3 discourages them (EPUBCheck
-  // HTM_055), every EPUB 3 reading system lays ruby out.
-  return `<ruby${pos}>${rubyPair(seg, ctx)}</ruby>`;
+  const { position, text } = seg.ruby!;
+  const cls = [position === 'under' ? 'pt-ruby-under' : position === 'right' ? 'pt-ruby-right' : '', /[㄀-ㄯㆠ-ㆿ]/.test(text) ? 'pt-ruby-zhuyin' : ''].filter(Boolean).join(' ');
+  // No <rp> fallback brackets: EPUB 3.3 discourages them (EPUBCheck HTM_055).
+  return `<ruby${cls ? ` class="${cls}"` : ''}>${rubyPair(seg, ctx)}</ruby>`;
 }
 
 /** The glossary use (#1988) a space at `i` lies inside: the one of the
