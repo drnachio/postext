@@ -147,10 +147,13 @@ export function paintXyChart(model: XyChartModel, ctx: ChartContext): Out {
   const catBand = horizontal ? tickW : rotateCats ? catW * 0.75 : labelFace.size * 1.4;
   const legendSeries = model.series.filter((s) => s.label);
   const legendH = legendSeries.length > 1 ? labelFace.size * 2 : 0;
-  const H = titleH + plotH + catBand + xTitleH + legendH + fs * 1.2;
+  // The value axis's title stands across the top of the plot: the box
+  // holds its ascent (#2047).
+  const topTitleH = (horizontal ? model.xTitle : model.yTitle) ? labelFace.size * 1.2 : 0;
+  const H = titleH + topTitleH + plotH + catBand + (horizontal ? 0 : xTitleH) + (horizontal && model.yTitle ? labelFace.size * 1.8 : 0) + legendH + fs * 1.2;
   paintGround(dr, st, W, H);
   const top = head(ctx, dr, model.title, W, fs * 0.3);
-  const plotY = top + fs * 0.3;
+  const plotY = top + fs * 0.3 + topTitleH;
   const valueToPx = (v: number) => (horizontal ? plotX + ((v - lo) / (hi - lo)) * plotW : plotY + plotH - ((v - lo) / (hi - lo)) * plotH);
   const grid = tintHex(st.text.startsWith('#') ? st.text : '#000000', 0.18);
   ticks.forEach((v, i) => {
@@ -257,7 +260,13 @@ export function paintQuadrant(model: QuadrantModel, ctx: ChartContext): Out {
     const py = y0 + (1 - Math.max(0, Math.min(1, p.y))) * S;
     const k = p.classes.map((c) => st.classes[c]?.node).find(Boolean);
     dr.path(ellipsePath(px, py, fs * 0.32, fs * 0.32), { fill: k?.fill ?? st.edge.color, stroke: k?.stroke ?? st.edge.labelBackground ?? '#ffffff', width: st.edge.width });
-    dr.text(px, py - fs * 0.55, p.label, { size: labelFace.size, color: st.text, anchor: 'middle', family: st.font.family });
+    // The label stays inside the box (#2047): beside an edge it moves in,
+    // and under a point at the top it is set below the point.
+    const lw = ctx.measure(p.label, labelFace);
+    const lx = Math.max(lw / 2, Math.min(W - lw / 2, px));
+    const above = py - fs * 0.55;
+    const ly = above - labelFace.size * 0.8 < 0 ? py + fs * 0.55 + labelFace.size * 0.8 : above;
+    dr.text(lx, ly, p.label, { size: labelFace.size, color: st.text, anchor: 'middle', family: st.font.family });
   }
   return { drawing: dr, width: W, height: H };
 }
