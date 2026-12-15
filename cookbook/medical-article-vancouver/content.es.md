@@ -8,7 +8,7 @@ author: "Lucía Ortega Ramos, Daniel Achterberg, Marta Quiroga Gil y Samuel Okaf
 :::callout{type="abstract" title="Resumen"}
 **Introducción** Los pacientes dados de alta en urgencias tras una visita por hipertensión grave suelen esperar semanas hasta la revisión, y muchos vuelven con las mismas cifras.
 
-**Métodos** En este ensayo piloto, 120 adultos atendidos con una presión sistólica de 180 mm Hg o más se asignaron al azar a telemonitorización domiciliaria con ajuste del tratamiento por un farmacéutico comunitario o a la atención habitual. La variable principal fue la presión sistólica en consulta a las 12 semanas.
+**Métodos** En este ensayo piloto, 120 adultos atendidos con una presión sistólica de 180 mm Hg o más se asignaron al azar a telemonitorización domiciliaria con ajuste del tratamiento por un farmacéutico comunitario o a atención habitual. La variable principal fue la presión sistólica en consulta a las 12 semanas.
 
 **Resultados** A las 12 semanas, la presión sistólica media fue de 136,2 mm Hg con telemonitorización y de 145,9 mm Hg con atención habitual (diferencia ajustada −9,4 mm Hg; IC del 95 %, −13,8 a −5,0). El 63 % y el 37 % de los pacientes, respectivamente, quedaron por debajo de 140/90 mm Hg.
 
@@ -59,13 +59,21 @@ En este ensayo piloto, la telemonitorización con ajuste del tratamiento por un 
 
 El resultado coincide con los ensayos de automedida en atención primaria, en los que el beneficio vino de actuar según las lecturas y no de tomarlas[@tucker2017; @margolis2013]. Los farmacéuticos estaban en buena posición para actuar: veían las lecturas cada semana, conocían a los pacientes porque recogían sus recetas, y el protocolo les permitía cambiar el tratamiento sin esperar a una cita, como hicieron los farmacéuticos del ensayo de @margolis2013 en Minnesota.
 
+Las semanas posteriores al alta en urgencias son una ventana en la que suele aparecer inercia terapéutica. Cuando el seguimiento depende solo de una cita diferida en atención primaria, las recetas se renuevan sin cambios durante meses. El protocolo pactado permitió a los farmacéuticos ajustar la dosis pronto, detectar enseguida el mareo ortostático y enviar un resumen semanal al médico de familia de cada paciente.
+
 El ensayo tiene limitaciones. Era pequeño y abierto, se hizo en una sola área de salud, y 12 semanas son pocas para mostrar un efecto sobre los episodios. Las lecturas en consulta las tomó una enfermera ciega a la asignación, lo que reduce el sesgo propio de un diseño abierto. Que hubiera menos visitas a urgencias en el grupo telemonitorizado es alentador, pero son cifras demasiado pequeñas como para sacar conclusiones.
 
 El paso siguiente es un ensayo multicéntrico con potencia para detectar diferencias en las visitas a urgencias y en los episodios cardiovasculares. Las tasas de reclutamiento y de permanencia observadas, tres de cada cuatro pacientes evaluados y un 95 % de seguimiento, indican que es factible.
 
 ## Información del artículo {style="back"}
 
-**Financiación** Ninguna. **Conflicto de intereses** Ninguno. **Nota** Compuesto en PT Serif, Fira Sans y Fira Sans Condensed (SIL OFL). Texto: original, CC BY 4.0. El estudio, sus autores, sus centros y sus resultados son inventados para este ejemplo; la bibliografía remite a obras publicadas reales.
+**Autoría** LOR y SO concibieron el ensayo y redactaron el protocolo. DA coordinó la red de farmacias comunitarias. MQG gestionó los datos y realizó el análisis estadístico. Todos los autores revisaron y aprobaron el manuscrito.
+
+**Ética** Aprobado por el Comité de Ética de la Investigación Clínica del Área de Salud de Almenara (ref. 2025/041). Todos los participantes firmaron el consentimiento informado.
+
+**Financiación** Ninguna. **Conflicto de intereses** Ninguno. **Disponibilidad de datos** Los datos anonimizados y el protocolo de ajuste pueden solicitarse de forma razonada.
+
+**Nota** Compuesto en PT Serif, Fira Sans y Fira Sans Condensed (SIL OFL). Texto: original, CC BY 4.0. El estudio, sus autores, sus centros y sus resultados son inventados para este ejemplo; la bibliografía remite a obras publicadas reales.
 
 ## Bibliografía {style="back"}
 
