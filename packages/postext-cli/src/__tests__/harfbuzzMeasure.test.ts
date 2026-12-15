@@ -214,4 +214,39 @@ describe('every script, both directions (#1943)', () => {
     ctx.font = '14px "Unknown Face"';
     expect(ctx.measureText('中文').width).toBe(2000);
   });
+
+  it('shapes each run once when ink is read before width, with identical metrics (#2221)', () => {
+    for (const sample of ['كِتَابٌ', 'الليلة!', 'كِتَاب ١٤٤٨!', 'Hxg']) {
+      const s = sample === 'Hxg' ? state({ textAlign: 'center' }) : ar();
+      const widthFirst = measureFromFontFile(s, sample)!;
+      const w1 = widthFirst.width;
+      const a1 = widthFirst.actualBoundingBoxAscent;
+      const d1 = widthFirst.actualBoundingBoxDescent;
+      const l1 = widthFirst.actualBoundingBoxLeft;
+      const r1 = widthFirst.actualBoundingBoxRight;
+
+      let calls = 0;
+      const orig = hb.measure.bind(hb);
+      hb.measure = ((...args: Parameters<typeof hb.measure>) => {
+        calls++;
+        return orig(...args);
+      }) as typeof hb.measure;
+      try {
+        const inkFirst = measureFromFontFile(s, sample)!;
+        const a2 = inkFirst.actualBoundingBoxAscent;
+        const d2 = inkFirst.actualBoundingBoxDescent;
+        const l2 = inkFirst.actualBoundingBoxLeft;
+        const r2 = inkFirst.actualBoundingBoxRight;
+        const w2 = inkFirst.width;
+        expect(w2).toBe(w1);
+        expect(a2).toBe(a1);
+        expect(d2).toBe(d1);
+        expect(l2).toBe(l1);
+        expect(r2).toBe(r1);
+        if (sample === 'كِتَابٌ' || sample === 'Hxg') expect(calls).toBe(1);
+      } finally {
+        hb.measure = orig;
+      }
+    }
+  });
 });

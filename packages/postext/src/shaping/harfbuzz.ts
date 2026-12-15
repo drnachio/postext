@@ -167,12 +167,27 @@ export class HarfBuzz {
   /** Frees a face's memory once the font file it was made from is
    *  collected (the caller keys faces by the file's bytes). */
   private readonly faces = new FinalizationRegistry<{ data: number; face: number; font: number }>((f) => {
+    this.glyphExtents.delete(f.font);
     this.hb.hb_font_destroy(f.font);
     this.hb.hb_face_destroy(f.face);
     this.hb.free(f.data);
   });
 
-  private readonly subFonts = new FinalizationRegistry<number>((font) => this.hb.hb_font_destroy(font));
+  private readonly subFonts = new FinalizationRegistry<number>((font) => {
+    this.glyphExtents.delete(font);
+    this.hb.hb_font_destroy(font);
+  });
+
+  /** Cached typed-array views over `hb.memory.buffer`, refreshed only when
+   *  `WebAssembly.Memory.grow()` replaces the backing `ArrayBuffer` (#2221). */
+  private heapBuf: ArrayBuffer | null = null;
+  private heapU8!: Uint8Array;
+  private heapU16!: Uint16Array;
+  private heapI32!: Int32Array;
+  private heapU32!: Uint32Array;
+  /** Per `hb_font_t` pointer → flat glyph-extents table (`seen`: 0 unknown,
+   *  1 outline in `data[gid*4..+3]`, 2 empty/missing). Cleared on destroy. */
+  private readonly glyphExtents = new Map<number, { seen: Uint8Array; data: Int32Array }>();
 
   constructor(hb: HbExports) {
     this.hb = hb;
@@ -185,10 +200,20 @@ export class HarfBuzz {
     return this.hb as unknown as WebAssembly.Exports;
   }
 
-  /** The heap as bytes. A fresh view each time: growing the memory
-   *  detaches the old one. */
+  private syncHeap(): void {
+    const buf = this.hb.memory.buffer;
+    if (buf === this.heapBuf) return;
+    this.heapBuf = buf;
+    this.heapU8 = new Uint8Array(buf);
+    this.heapU16 = new Uint16Array(buf);
+    this.heapI32 = new Int32Array(buf);
+    this.heapU32 = new Uint32Array(buf);
+  }
+
+  /** The heap as bytes. Cached across calls; refreshed after `memory.grow()`. */
   private get u8(): Uint8Array {
-    return new Uint8Array(this.hb.memory.buffer);
+    this.syncHeap();
+    return this.heapU8;
   }
 
   /** Copy `str` (ASCII: a script or language tag) into the heap, NUL
@@ -226,6 +251,7 @@ export class HarfBuzz {
     const face = hb.hb_face_create(blob, 0);
     hb.hb_blob_destroy(blob);
     const font = hb.hb_font_create(face);
+    this.glyphExtents.delete(font);
     const handle = { font, upem: hb.hb_face_get_upem(face) };
     this.faces.register(owner, { data, face, font });
     return handle;
@@ -243,6 +269,7 @@ export class HarfBuzz {
     // coordinates, so a weight or a width would shape but not advance
     // (#2015).
     const sub = hb.hb_font_create(hb.hb_font_get_face(font.font));
+    this.glyphExtents.delete(sub);
     // `hb_variation_t`: a tag and a 32-bit float.
     const ptr = hb.malloc(variations.length * 8);
     const view = new DataView(hb.memory.buffer);
@@ -256,6 +283,22 @@ export class HarfBuzz {
     return { font: sub, upem: font.upem };
   }
 
+  /** Encode `features` into a newly allocated heap array (`hb_feature_t[]`). */
+  private writeFeatures(features: readonly (readonly [tag: string, value: number])[]): number {
+    const ptr = this.hb.malloc(features.length * FEATURE_BYTES);
+    this.syncHeap();
+    const words = this.heapU32;
+    const off = ptr >>> 2;
+    for (let i = 0; i < features.length; i++) {
+      const [tag, value] = features[i]!;
+      words[off + i * 4] = hbTag(tag);
+      words[off + i * 4 + 1] = value >>> 0;
+      words[off + i * 4 + 2] = 0;
+      words[off + i * 4 + 3] = FEATURE_GLOBAL_END;
+    }
+    return ptr;
+  }
+
   /** Shape `text` (one bidi run) with `font`. Glyphs in visual order;
    *  clusters are UTF-16 offsets, a letter and its marks one cluster. */
   shape(font: HbFontHandle, text: string, request: HbShapeRequest): HbGlyph[] {
@@ -264,8 +307,10 @@ export class HarfBuzz {
     hb.hb_buffer_reset(buf);
     hb.hb_buffer_set_cluster_level(buf, HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES);
     const textPtr = hb.malloc(text.length * 2 || 2);
-    const u16 = new Uint16Array(hb.memory.buffer, textPtr, text.length);
-    for (let i = 0; i < text.length; i++) u16[i] = text.charCodeAt(i);
+    this.syncHeap();
+    const u16 = this.heapU16;
+    const textOff = textPtr >>> 1;
+    for (let i = 0; i < text.length; i++) u16[textOff + i] = text.charCodeAt(i);
     hb.hb_buffer_add_utf16(buf, textPtr, text.length, 0, text.length);
     hb.free(textPtr);
     hb.hb_buffer_guess_segment_properties(buf);
@@ -281,25 +326,16 @@ export class HarfBuzz {
       hb.free(s);
     }
     const features = request.features ?? [];
-    let featuresPtr = 0;
-    if (features.length > 0) {
-      featuresPtr = hb.malloc(features.length * FEATURE_BYTES);
-      const words = new Uint32Array(hb.memory.buffer, featuresPtr, features.length * 4);
-      features.forEach(([tag, value], i) => {
-        words[i * 4] = hbTag(tag);
-        words[i * 4 + 1] = value >>> 0;
-        words[i * 4 + 2] = 0;
-        words[i * 4 + 3] = FEATURE_GLOBAL_END;
-      });
-    }
+    const featuresPtr = features.length > 0 ? this.writeFeatures(features) : 0;
     hb.hb_shape(font.font, buf, featuresPtr, features.length);
     if (featuresPtr) hb.free(featuresPtr);
 
     const n = hb.hb_buffer_get_length(buf);
     const infos = hb.hb_buffer_get_glyph_infos(buf, 0) >>> 2;
     const positions = hb.hb_buffer_get_glyph_positions(buf, 0) >>> 2;
-    const u32 = new Uint32Array(hb.memory.buffer);
-    const i32 = new Int32Array(hb.memory.buffer);
+    this.syncHeap();
+    const u32 = this.heapU32;
+    const i32 = this.heapI32;
     const glyphs: HbGlyph[] = new Array(n);
     for (let i = 0; i < n; i++) {
       const info = infos + i * GLYPH_WORDS;
@@ -354,15 +390,7 @@ export class HarfBuzz {
    *  set it uses. */
   featureSet(features: readonly (readonly [tag: string, value: number])[]): HbFeatureSet {
     if (features.length === 0) return { ptr: 0, count: 0 };
-    const ptr = this.hb.malloc(features.length * FEATURE_BYTES);
-    const words = new Uint32Array(this.hb.memory.buffer, ptr, features.length * 4);
-    features.forEach(([tag, value], i) => {
-      words[i * 4] = hbTag(tag);
-      words[i * 4 + 1] = value >>> 0;
-      words[i * 4 + 2] = 0;
-      words[i * 4 + 3] = FEATURE_GLOBAL_END;
-    });
-    return { ptr, count: features.length };
+    return { ptr: this.writeFeatures(features), count: features.length };
   }
 
   /** Whether `font` maps the code point `cp` to a glyph of its own. */
@@ -399,10 +427,12 @@ export class HarfBuzz {
     // The text, then 16 bytes for one glyph's extents.
     const textPtr = this.scratchFor(n16 * 2 + 20);
     const extentsPtr = (textPtr + n16 * 2 + 3) & ~3;
-    const u16 = new Uint16Array(hb.memory.buffer, textPtr, n16);
+    this.syncHeap();
+    const u16 = this.heapU16;
+    const textOff = textPtr >>> 1;
     for (let i = 0; i < n16; i++) {
       const c = text.charCodeAt(i);
-      u16[i] = c < 0x20 ? 0x20 : c;
+      u16[textOff + i] = c < 0x20 ? 0x20 : c;
     }
     hb.hb_buffer_reset(buf);
     // One cluster a character: a mark of its own takes letter spacing, as
@@ -418,23 +448,19 @@ export class HarfBuzz {
     const n = hb.hb_buffer_get_length(buf);
     const positions = hb.hb_buffer_get_glyph_positions(buf, 0) >>> 2;
     const infos = hb.hb_buffer_get_glyph_infos(buf, 0) >>> 2;
-    // Ids and pens first: extents calls may grow the heap, detaching views.
-    const i32 = new Int32Array(hb.memory.buffer);
-    const u32 = new Uint32Array(hb.memory.buffer);
+    this.syncHeap();
+    let i32 = this.heapI32;
+    let u32 = this.heapU32;
     const letterSpacing = o.letterSpacing ?? 0;
     const wordSpacing = o.wordSpacing ?? 0;
     const classes = o.classes;
     const ink = o.ink === true;
     const pairKern = o.pairKern;
-    let lastGid = -1;
-    let pen = 0;
-    let spacing = 0;
-    let clusters = 0;
-    let spaces = 0;
-    let previous = -1;
-    const gids: number[] = ink ? new Array<number>(n) : [];
-    const pens: number[] = ink ? new Array<number>(n) : [];
-    const dys: number[] = ink ? new Array<number>(n) : [];
+    const extOff = extentsPtr >>> 2;
+    let ec = ink ? this.glyphExtents.get(font.font) : undefined;
+    if (ink && ec === undefined) this.glyphExtents.set(font.font, (ec = { seen: new Uint8Array(256), data: new Int32Array(256 * 4) }));
+    let lastGid = -1, pen = 0, spacing = 0, clusters = 0, spaces = 0, previous = -1;
+    let left = Infinity, right = -Infinity, top = -Infinity, bottom = Infinity;
     for (let i = 0; i < n; i++) {
       const pos = positions + i * GLYPH_WORDS;
       const cluster = u32[infos + i * GLYPH_WORDS + 2]!;
@@ -453,40 +479,50 @@ export class HarfBuzz {
         lastGid = gid;
       }
       if (ink) {
-        gids[i] = gid;
-        pens[i] = pen + spacing + i32[pos + 2]!;
-        dys[i] = i32[pos + 3]!;
+        const penI = pen + spacing + i32[pos + 2]!, dyI = i32[pos + 3]!;
+        let state = gid < ec!.seen.length ? ec!.seen[gid]! : 0;
+        if (state === 0) {
+          if (gid >= ec!.seen.length) {
+            let cap = ec!.seen.length;
+            while (cap <= gid) cap *= 2;
+            const seen = new Uint8Array(cap), data = new Int32Array(cap * 4);
+            seen.set(ec!.seen);
+            data.set(ec!.data);
+            ec!.seen = seen;
+            ec!.data = data;
+          }
+          if (hb.hb_font_get_glyph_extents(font.font, gid, extentsPtr)) {
+            this.syncHeap();
+            i32 = this.heapI32;
+            u32 = this.heapU32;
+            const w = i32[extOff + 2]!, h = i32[extOff + 3]!;
+            if (w === 0 && h === 0) state = 2;
+            else {
+              const base = gid * 4;
+              ec!.data[base] = i32[extOff]!;
+              ec!.data[base + 1] = i32[extOff + 1]!;
+              ec!.data[base + 2] = w;
+              ec!.data[base + 3] = h;
+              state = 1;
+            }
+          } else state = 2;
+          ec!.seen[gid] = state;
+        }
+        if (state === 1) {
+          // x_bearing, y_bearing (top), width, height (negative: downwards).
+          const base = gid * 4, d = ec!.data;
+          const xb = d[base]!, yb = d[base + 1]!;
+          left = Math.min(left, penI + xb);
+          right = Math.max(right, penI + xb + d[base + 2]!);
+          top = Math.max(top, dyI + yb);
+          bottom = Math.min(bottom, dyI + yb + d[base + 3]!);
+        }
       }
       pen += xAdvance;
     }
     const advance = pen + clusters * letterSpacing + spaces * wordSpacing;
-    const out: HbRunMeasure = { advance, inkLeft: NaN, inkRight: NaN, inkTop: NaN, inkBottom: NaN };
-    if (!ink) return out;
-    let left = Infinity;
-    let right = -Infinity;
-    let top = -Infinity;
-    let bottom = Infinity;
-    for (let i = 0; i < n; i++) {
-      if (!hb.hb_font_get_glyph_extents(font.font, gids[i]!, extentsPtr)) continue;
-      const e = new Int32Array(hb.memory.buffer, extentsPtr, 4);
-      // x_bearing, y_bearing (top), width, height (negative: downwards).
-      const xb = e[0]!;
-      const yb = e[1]!;
-      const w = e[2]!;
-      const h = e[3]!;
-      if (w === 0 && h === 0) continue;
-      left = Math.min(left, pens[i]! + xb);
-      right = Math.max(right, pens[i]! + xb + w);
-      top = Math.max(top, dys[i]! + yb);
-      bottom = Math.min(bottom, dys[i]! + yb + h);
-    }
-    if (left !== Infinity) {
-      out.inkLeft = left;
-      out.inkRight = right;
-      out.inkTop = top;
-      out.inkBottom = bottom;
-    }
-    return out;
+    if (!ink || left === Infinity) return { advance, inkLeft: NaN, inkRight: NaN, inkTop: NaN, inkBottom: NaN };
+    return { advance, inkLeft: left, inkRight: right, inkTop: top, inkBottom: bottom };
   }
 }
 

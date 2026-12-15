@@ -60,8 +60,13 @@ export function measureTextWidth(text: string, font: string): number {
   // is never cut (`markCuts`): one measure, with no cut to look for.
   let width = 0;
   let whole: TextMetrics | undefined;
+  let wantInk = false;
   if (!hasCJK(text)) {
     whole = metricsOf(text, font);
+    wantInk = INK_KEPT_RE.test(text);
+    // Probe ink before width so lazy HarfBuzz metrics (`FontFileMetrics`)
+    // shape the word once with ink instead of twice (#2221).
+    if (wantInk) void (whole as Partial<TextMetrics>).actualBoundingBoxAscent;
     width += whole.width;
   } else for (const piece of cjkMarkPieces(text, true)) width += metricsOf(piece, font).width;
 
@@ -72,7 +77,7 @@ export function measureTextWidth(text: string, font: string): number {
     byText = new Map();
     C.width.set(font, byText);
   }
-  if (whole !== undefined && INK_KEPT_RE.test(text)) keepInk(text, font, whole);
+  if (wantInk && whole !== undefined) keepInk(text, font, whole);
   byText.set(text, width);
   C.widthEntries++;
   return width;

@@ -170,7 +170,7 @@ Not every sector shared the gains. Retailers slipped after the September sales f
 
 On the foreign exchanges, sterling slipped 0.2% against the dollar to \$1.3218 after remarks by a central bank policymaker were read as signalling a rate cut before Christmas. Gold eased and crude oil rose 1.1% to \$71.40 a barrel.
 
-Turnover on the Marrowick Exchange was 412 million shares, about a fifth above the average for the past month. Corvane was the busiest stock, with 31 million traded.
+Daily volume on the exchange reached 412 million shares, well above the four-week average. Corvane was the busiest stock, with 31 million traded.
 
 :::callout{type="story" span="page" title="Sectors"}
 ## Ports and insurers led, the shops lagged {style="second"}

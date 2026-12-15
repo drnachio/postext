@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "business-section-on-salmon",
-  "sourceHash": "37da46f09178c416549148dfc3a560b9caeeb3b3bb7c66c599b759887cea2453",
+  "sourceHash": "036666af0895cf11008a064d8dd2d0dd94108b46f1f8a26f83c2d585706e163d",
   "engine": {
     "postext": "1.137.12",
     "source": "npm"
   },
   "chrome": "159.0.8154.59",
-  "capturedAt": "2026-12-15T14:22:07.333Z",
+  "capturedAt": "2026-12-15T16:20:52.632Z",
   "variants": {
     "en": {
-      "hash8": "76bdfac9",
-      "vdtHash": "8d6bfeaeb2869bc6663bdb153f919783ca5ac5a0",
+      "hash8": "00d90ef8",
+      "vdtHash": "b350332a2a5885feca9aa5e13acf5dd5502508fa",
       "timings": {
-        "importMs": 529,
-        "fontsMs": 83,
-        "buildMs": 489,
-        "totalMs": 1901,
+        "importMs": 347,
+        "fontsMs": 55,
+        "buildMs": 423,
+        "totalMs": 1534,
         "builds": 1
       },
       "specimen": {
@@ -106,7 +106,7 @@
           "h": 1492,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 110440,
+          "bytes": 109898,
           "alt": "Opening page 6: Markets. The MX 40 over the past year, daily closes. · Sectors on the Marrowick Exchange, change on the day. · Indices · Currencies · Commodities · Most traded."
         },
         {
@@ -153,13 +153,13 @@
       },
       "sandbox": {
         "file": "business-section-on-salmon.postext",
-        "bytes": 1222231,
+        "bytes": 1222236,
         "folio": "77d83e3b",
         "chapters": [
           {
             "pages": 8,
-            "hash": "77e662e7d53821b1",
-            "lines": "69ba330504e14d69"
+            "hash": "4325034b6bb84d67",
+            "lines": "e526e655e1021de3"
           }
         ]
       },
@@ -523,6 +523,11 @@
             "check": "C35",
             "severity": "info",
             "detail": "5 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Outerwear · Wool overcoats from £89, waxed jacke…”, p. 6 −10‰ “Corvane Group led the index with a rise of 6.2% …”, p. 6 −5‰ “On the foreign exchanges, sterling slipped 0.2% …”, p. 7 −5‰ “Flour costs, which rose by almost half in 2023, …”, p. 7 −5‰ “Ashby Stores posted a £2.3 million half-year los…”"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           }
         ]
       }
