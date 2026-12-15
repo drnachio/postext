@@ -24,7 +24,7 @@ The code is [the short answer](#the-short-answer) above. `ja-Latn` is BCP 47 for
 
 <Excerpt region="macrons" />
 
-Fontsource keeps ō ū ā in a `latin-ext` file of their own. The screen loads it (`loadFonts` sees the ō in the sample), and the kit's `cjkPdfProvider` does the same for the PDF. It serves Noto Serif JP from its Japanese slices, and when a Latin face sets a letter that only `latin-ext` holds, it answers with two files, `latin` and then `latin-ext`; postext-pdf takes each glyph from the first file that has it. The kit's plain `fontsourceProvider` hands the PDF the `latin` file only: with it, the PDF would have no glyph for ō.
+Fontsource keeps ō ū ā in a `latin-ext` file of their own. The screen loads it (`loadFonts` sees the ō in the sample), and the kit's `cjkPdfProvider` does the same for the PDF. It serves Noto Serif JP from its Japanese slices, and when a Latin face sets a letter that only `latin-ext` holds, it answers with two files, `latin` and then `latin-ext`; postext-pdf takes each glyph from the file matching the browser's order. A provider that hands the PDF only the `latin` subset would leave the PDF without a glyph for ō.
 
 ### 3 · Open on the diary's own lines
 

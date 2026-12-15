@@ -3,7 +3,7 @@ title: "ROMAZI NIKKI"
 author: "Isikawa Takuboku"
 ---
 
-# ROMAZI NIKKI {style="title" lines="NIKKI.\nI.\nMEIDI 42 NEN.\n1909.\nAPRIL.\nTOKYO." note="Ishikawa Takuboku, *Rōmaji nikki* (el Diario en rōmaji), la primera entrada, 7 de abril de 1909, con una transcripción en kana y kanji bajo cada párrafo"}
+# ROMAZI NIKKI {style="title" lines="NIKKI.\nI.\nMEIDI 42 NEN.\n1909.\nAPRIL.\nTOKYO." note="Ishikawa Takuboku, *Rōmaji nikki* (el Diario en rōmaji) · Primera entrada, 7 de abril de 1909, con lectura en kana y kanji bajo cada párrafo"}
 
 ## 7TH, WEDNESDAY. {place="HONGO-KU MORIKAWA-TYO 1 BANTI, SINSAKA 359 GO, GAIHEI-KAN-BESSO NITE."}
 
@@ -56,7 +56,9 @@ Kanasii koto da !
 :::
 
 :::paragraphs{style="note"}
-**Nota sobre el texto.** Takuboku llevó este diario en Tokio entre el 7 de abril y el 16 de junio de 1909, en letras latinas, para que su mujer, Setsuko, no pudiera leerlo. Lo escribe en el sistema Nippon-shiki de 1885, no en Hepburn: *si, ti, tu, hu* por shi, chi, tsu, fu, *dy* para los kana sonoros de la serie *t* (*Kyô-dyû*), un circunflejo en las vocales largas (*Tôkyô*) y, costumbre suya, mayúscula en casi todos los sustantivos. El texto sigue la edición de Iwanami Bunko de 1977; la transcripción bajo cada párrafo se hizo para esta receta, en kana moderno.
+**Nota sobre el texto.** Ishikawa Takuboku llevó este diario en Tokio entre el 7 de abril y el 16 de junio de 1909, escrito en letras latinas para que su esposa, Setsuko, no pudiera leerlo. Sigue la romanización Nippon-shiki de 1885 en lugar de Hepburn: *si*, *ti*, *tu*, *hu* por *shi*, *chi*, *tsu*, *fu*; *dy* para los kana sonoros de la serie *t* (*Kyô-dyû*); circunflejo sobre las vocales largas (*Tôkyô*) y —costumbre propia— mayúscula inicial en la mayoría de los sustantivos. El rōmaji sigue la edición de Iwanami Bunko de 1977; la lectura en kana y kanji modernos bajo cada párrafo se preparó para esta edición.
+:::
 
-Compuesto en Source Serif 4, Source Sans 3 y Noto Serif JP (SIL OFL) · Diario: dominio público · Transcripción y nota: CC BY 4.0
+:::paragraphs{style="colophon"}
+Compuesto en Source Serif 4, Source Sans 3 y Noto Serif JP (SIL OFL) · Diario: dominio público · Lectura y nota: CC BY 4.0
 :::

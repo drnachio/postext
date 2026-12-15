@@ -24,7 +24,7 @@ pageNotes: { "1": "扉页：日记本身的标题行NIKKI. I. MEIDI 42 NEN. 1909
 
 <Excerpt region="macrons" />
 
-Fontsource把ō ū ā放在单独的`latin-ext`文件里。屏幕会加载它（`loadFonts`看到样本中的ō），工具包的`cjkPdfProvider`在PDF里也这样做。它从日文分片提供Noto Serif JP；拉丁字体排到只有`latin-ext`才有的字母时，它返回两个文件，先`latin`后`latin-ext`，postext-pdf从第一个含有该字形的文件中取字。工具包普通的`fontsourceProvider`只把`latin`文件交给PDF，用它的话，PDF里就没有ō的字形。
+Fontsource把ō ū ā放在单独的`latin-ext`文件里。屏幕会加载它（`loadFonts`看到样本中的ō），工具包的`cjkPdfProvider`在PDF里也这样做。它从日文分片提供Noto Serif JP；拉丁字体排到只有`latin-ext`才有的字母时，它返回两个文件，先`latin`后`latin-ext`，postext-pdf按与浏览器一致的顺序从对应文件取字。若提供程序只把`latin`文件交给PDF，PDF里就会缺少ō的字形。
 
 ### 3 · 以日记自己的标题行开篇
 

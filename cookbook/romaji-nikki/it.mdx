@@ -24,7 +24,7 @@ Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `ja-Latn` è il 
 
 <Excerpt region="macrons" />
 
-Fontsource tiene ō ū ā in un file `latin-ext` a parte. Lo schermo lo carica (`loadFonts` vede la ō nell’esempio), e il `cjkPdfProvider` del kit fa lo stesso per il PDF. Serve Noto Serif JP dalle sue sezioni giapponesi, e quando un carattere latino compone una lettera che solo `latin-ext` contiene, risponde con due file, `latin` e poi `latin-ext`; postext-pdf prende ogni glifo dal primo file che lo contiene. Il semplice `fontsourceProvider` del kit passa al PDF solo il file `latin`: con quello, il PDF non avrebbe alcun glifo per la ō.
+Fontsource tiene ō ū ā in un file `latin-ext` a parte. Lo schermo lo carica (`loadFonts` vede la ō nell’esempio), e il `cjkPdfProvider` del kit fa lo stesso per il PDF. Serve Noto Serif JP dalle sue sezioni giapponesi, e quando un carattere latino compone una lettera che solo `latin-ext` contiene, risponde con due file, `latin` e poi `latin-ext`; postext-pdf prende ogni glifo dal file che corrisponde all’ordine del browser. Un provider che passasse al PDF solo il file `latin` lascerebbe il PDF privo del glifo per la ō.
 
 ### 3 · Apri con le righe del diario stesso
 

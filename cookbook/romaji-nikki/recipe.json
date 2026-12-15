@@ -22,7 +22,7 @@
   "gotchas": ["ja-locale-tag", "ja-fonts-kana", "cjk-fonts-slices"],
   "explainsWarnings": [],
   "related": ["tang-poems-facing-english", "catalan-pocket-novella", "pinyin-primer"],
-  "engine": { "postext": "1.25.0", "postextPdf": "1.25.0" },
+  "engine": { "postext": "1.137.11", "postextPdf": "1.137.11" },
   "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "page", "expect": { "pages": [4, 5] } },
@@ -63,5 +63,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-05",
-  "updated": "2026-10-10"
+  "updated": "2026-12-15"
 }

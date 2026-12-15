@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "romaji-nikki",
-  "sourceHash": "7854c8132c663a6ea0735802c06a1225a63db256a4f7aa3731c9d3f481167d9c",
+  "sourceHash": "1ee4129e7de2793f9f6682dc082c616d426688ce3e8db3847e2376ed776e912b",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.11",
+    "postextPdf": "1.137.11",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.463Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T12:49:26.670Z",
   "variants": {
     "en": {
-      "hash8": "b5ac2414",
-      "vdtHash": "b112ed48dc8442858449ae1d0be66158c39090ff",
+      "hash8": "044f87a3",
+      "vdtHash": "d0b711bd7a4023eaf8a82c180440286dfcf12faa",
       "timings": {
-        "importMs": 1819,
-        "fontsMs": 901,
-        "buildMs": 77,
-        "totalMs": 3473,
+        "importMs": 936,
+        "fontsMs": 338,
+        "buildMs": 100,
+        "totalMs": 2024,
         "builds": 1
       },
       "specimen": {
@@ -30,8 +30,8 @@
         "mirror": true,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 9.7,
+          "leadingPt": 13.8
         },
         "families": [
           "Noto Serif JP",
@@ -39,7 +39,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 131
+        "ownLines": 155
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 21300,
+          "bytes": 21460,
           "alt": "Opening page 1: ROMAZI NIKKI."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 133296,
+          "bytes": 141178,
           "alt": "Page 2: 7TH, WEDNESDAY."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 130590,
+          "bytes": 134094,
           "alt": "Page 3."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 93292,
+          "bytes": 54724,
           "alt": "Page 4."
         }
       ],
@@ -115,18 +115,18 @@
       },
       "pdf": {
         "file": "romaji-nikki.pdf",
-        "bytes": 120300,
+        "bytes": 121051,
         "pages": 4
       },
       "sandbox": {
         "file": "romaji-nikki.postext",
-        "bytes": 15225,
+        "bytes": 15730,
         "folio": "fe908f7a",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ce17fe7dcb7fe09f",
-            "lines": "49e696253edff453"
+            "hash": "887a91db0caed6af",
+            "lines": "2c80e24532d697fd"
           }
         ]
       },
@@ -140,6 +140,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -198,6 +201,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -234,13 +242,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 209,
-        "designElements": 10,
+        "configLeaves": 282,
+        "designElements": 15,
         "directives": [
           ":::paragraphs"
         ],
@@ -294,32 +303,28 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "unnumbered-headings"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.73
+          "worst": 1.8
         },
         "cjkLooseLines": {
           "count": 0,
           "share": 0,
-          "worst": 0.04
+          "worst": 0.11
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -339,13 +344,13 @@
       }
     },
     "es": {
-      "hash8": "dcf0a12b",
-      "vdtHash": "ef2666dece639922506d0ec6330fb07cd778a007",
+      "hash8": "643988e7",
+      "vdtHash": "d3569a5dbdfc1e0845cb4f178c4d66cc3436120a",
       "timings": {
-        "importMs": 1069,
-        "fontsMs": 557,
-        "buildMs": 82,
-        "totalMs": 2695,
+        "importMs": 918,
+        "fontsMs": 368,
+        "buildMs": 91,
+        "totalMs": 2032,
         "builds": 1
       },
       "specimen": {
@@ -358,8 +363,8 @@
         "mirror": true,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 9.7,
+          "leadingPt": 13.8
         },
         "families": [
           "Noto Serif JP",
@@ -367,7 +372,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 131
+        "ownLines": 155
       },
       "pages": [
         {
@@ -378,7 +383,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 21540,
+          "bytes": 21536,
           "alt": "Página de apertura 1: ROMAZI NIKKI."
         },
         {
@@ -389,7 +394,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 133296,
+          "bytes": 141178,
           "alt": "Página 2: 7TH, WEDNESDAY."
         },
         {
@@ -400,7 +405,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 130590,
+          "bytes": 134094,
           "alt": "Página 3."
         },
         {
@@ -411,7 +416,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 95996,
+          "bytes": 57004,
           "alt": "Página 4."
         }
       ],
@@ -443,18 +448,18 @@
       },
       "pdf": {
         "file": "romaji-nikki.pdf",
-        "bytes": 120914,
+        "bytes": 121567,
         "pages": 4
       },
       "sandbox": {
         "file": "romaji-nikki.postext",
-        "bytes": 15211,
+        "bytes": 15745,
         "folio": "fe908f7a",
         "chapters": [
           {
             "pages": 4,
-            "hash": "d27d80acf61819a6",
-            "lines": "403abeb36aec9651"
+            "hash": "36cfbd40ca0ddf1c",
+            "lines": "a7b885040e5e0f92"
           }
         ]
       },
@@ -468,6 +473,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -526,6 +534,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -562,13 +575,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 209,
-        "designElements": 10,
+        "configLeaves": 282,
+        "designElements": 15,
         "directives": [
           ":::paragraphs"
         ],
@@ -622,32 +636,28 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "unnumbered-headings"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.73
+          "worst": 1.8
         },
         "cjkLooseLines": {
           "count": 0,
           "share": 0,
-          "worst": 0.04
+          "worst": 0.11
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
