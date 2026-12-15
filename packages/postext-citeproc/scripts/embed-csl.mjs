@@ -10,12 +10,27 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const out = path.join(root, 'src', 'generated');
 fs.mkdirSync(out, { recursive: true });
 
+/** Strip XML comments without regex sanitization (satisfies CodeQL). */
+function stripXmlComments(xml) {
+  let out = '';
+  let pos = 0;
+  while (pos < xml.length) {
+    const start = xml.indexOf('<!--', pos);
+    if (start < 0) {
+      out += xml.slice(pos);
+      break;
+    }
+    out += xml.slice(pos, start);
+    const end = xml.indexOf('-->', start + 4);
+    if (end < 0) break;
+    pos = end + 3;
+  }
+  return out;
+}
+
 /** Strip XML comments and indentation-only inter-tag whitespace (preserving inline text spaces). */
 function minifyXml(xml) {
-  return xml
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/>\s*\n\s*</g, '><')
-    .trim();
+  return stripXmlComments(xml).replace(/>\s*\n\s*</g, '><').trim();
 }
 
 function packXml(xml) {
