@@ -132,30 +132,65 @@ export function replaceLinkSyntax(
   image: boolean,
   replace: (label: string, destination: string | undefined) => string,
 ): string {
-  if (!text.includes(image ? '![' : '[')) return text;
-  const start = image ? /!\[(.*?)\]\(/g : /\[([^\]]+)\]\(/g;
+  const opener = image ? '![' : '[';
+  if (!text.includes(opener)) return text;
   let out = '';
   let pos = 0;
-  let m: RegExpExecArray | null;
-  while ((m = start.exec(text)) !== null) {
-    const from = m.index + m[0].length;
+  let search = 0;
+  while (search < text.length) {
+    const at = text.indexOf(opener, search);
+    if (at < 0) break;
+    const labelStart = at + opener.length;
+    let close: number;
+    if (image) {
+      close = text.indexOf('](', labelStart);
+      if (close < 0) break;
+      const nl = text.indexOf('\n', labelStart);
+      if (nl >= 0 && nl < close) {
+        search = nl + 1;
+        continue;
+      }
+      const cr = text.indexOf('\r', labelStart);
+      if (cr >= 0 && cr < close) {
+        search = cr + 1;
+        continue;
+      }
+    } else {
+      close = text.indexOf(']', labelStart);
+      if (close < 0) break;
+      if (close === labelStart || text.charCodeAt(close + 1) !== 0x28 /* ( */) {
+        search = close + 1;
+        continue;
+      }
+    }
+    const from = close + 2;
     let end = destinationEnd(text, from);
     let destination: string | undefined;
     if (end > from + 1) {
       destination = text.slice(from, end - 1);
-    } else {
-      // Images never crossed a line end (`.*?`); links did (`[^)]+`).
-      const rest = text.slice(from);
-      const close = image ? rest.search(/[)\n]/) : rest.indexOf(')');
-      if (close < (image ? 0 : 1) || rest[close] !== ')') {
-        start.lastIndex = m.index + 1;
+    } else if (image) {
+      // Images never crossed a line end (`.*?`).
+      const endParen = text.indexOf(')', from);
+      const endNl = text.indexOf('\n', from);
+      if (endParen < 0 || (endNl >= 0 && endNl < endParen)) {
+        if (endNl < 0) break;
+        search = endNl + 1;
         continue;
       }
-      end = from + close + 1;
+      end = endParen + 1;
+    } else {
+      // Links may cross a line end (`[^)]+`), but empty `()` stays literal.
+      const endParen = text.indexOf(')', from);
+      if (endParen < 0) break;
+      if (endParen === from) {
+        search = close + 1;
+        continue;
+      }
+      end = endParen + 1;
     }
-    out += text.slice(pos, m.index) + replace(m[1]!, destination);
+    out += text.slice(pos, at) + replace(text.slice(labelStart, close), destination);
     pos = end;
-    start.lastIndex = end;
+    search = end;
   }
   return pos === 0 ? text : out + text.slice(pos);
 }

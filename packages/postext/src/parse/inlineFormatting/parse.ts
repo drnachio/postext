@@ -7,7 +7,7 @@ import { stripAnnotations, type QueuedAnnotation, markAnnotations, applyAnnotati
 import { dataRanges } from './breaks.js';
 import { replaceLinkSyntax, LINK_OPEN, LINK_CLOSE, stripNonEmphasisFormatting } from './links.js';
 import { readEscapes } from './escapes.js';
-import { MARKUP_BOUNDARY, restoreEscapes, replaceMarkSyntax, protectEscapes, INLINE_SMALLCAPS_RE, unescapeBrackets, UNDERSCORE_BOLD_RE, UNDERSCORE_ITALIC_RE, SUPERSCRIPT_RE, SUBSCRIPT_RE, ESCAPE_BASE, MARK_OPEN, MARK_CLOSE, splitScriptSpans, underscores, underscoresClose, markSmallCaps, ESCAPED_RE, applySmallCapsMarks, dropMarkupBoundaries, starsOpen, starsClose, STRIKE_OPEN, STRIKE_CLOSE, markStrikethrough, UNDERLINE_OPEN, UNDERLINE_CLOSE, markUnderline, markUnderlineDirective, type InlineFormatOptions } from './markup.js';
+import { MARKUP_BOUNDARY, restoreEscapes, replaceMarkSyntax, protectEscapes, replaceSmallCaps, UNDERSCORE_BOLD_RE, UNDERSCORE_ITALIC_RE, SUPERSCRIPT_RE, SUBSCRIPT_RE, ESCAPE_BASE, MARK_OPEN, MARK_CLOSE, splitScriptSpans, underscores, underscoresClose, markSmallCaps, ESCAPED_RE, applySmallCapsMarks, dropMarkupBoundaries, starsOpen, starsClose, STRIKE_OPEN, STRIKE_CLOSE, markStrikethrough, UNDERLINE_OPEN, UNDERLINE_CLOSE, markUnderline, markUnderlineDirective, type InlineFormatOptions } from './markup.js';
 
 const STAR_BOLD_RE = new RegExp(`${starsOpen(2)}(.+?)${starsClose(2)}`, 'gu');
 const STAR_ITALIC_RE = new RegExp(`${starsOpen(1)}(.+?)${starsClose(1)}`, 'gu');
@@ -52,8 +52,8 @@ export function stripInlineFormatting(text: string, options?: InlineFormatOption
   const wrap = (_: string, inner: string): string => b + inner + b;
   const around = (inner: string): string => b + inner + b;
   const struck = markStrikethrough(stripOrientationMarks(replaceLinkSyntax(replaceLinkSyntax(stripAnnotations(replaceMarkSyntax(markUnderlineDirective(protectEscapes(readEscapes(text)), around), around), b), true, () => b), false, (label) => b + label + b), b), around);
-  return restoreEscapes((options?.plusUnderline ? markUnderline(struck, around) : struck) // strikethrough (before the subscripts) and underline
-    .replace(INLINE_SMALLCAPS_RE, (_, inner: string) => b + unescapeBrackets(inner) + b) // small caps
+  const underlined = options?.plusUnderline ? markUnderline(struck, around) : struck;
+  return restoreEscapes(replaceSmallCaps(underlined, around) // strikethrough (before the subscripts), underline, and small caps
     .replace(/`(.+?)`/g, wrap)               // inline code
     .replace(STAR_BOLD_RE, wrap)              // bold
     .replace(UNDERSCORE_BOLD_RE, wrap)        // bold alt

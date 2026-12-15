@@ -294,10 +294,53 @@ export function underlineRanges(text: string, options?: InlineFormatOptions): Ar
   return out;
 }
 
+/** Linear-time replacement for `:smallcaps[…]` (one line, non-empty, `\]` for
+ *  a literal bracket): avoids regex backtracking on unclosed openers (#2160). */
+export function replaceSmallCaps(text: string, wrap: (inner: string) => string): string {
+  if (!text.includes(SMALLCAPS_OPENER)) return text;
+  let out = '';
+  let pos = 0;
+  let search = 0;
+  while (search < text.length) {
+    const at = text.indexOf(SMALLCAPS_OPENER, search);
+    if (at < 0) break;
+    const from = at + SMALLCAPS_OPENER.length;
+    let i = from;
+    let matched = false;
+    while (i < text.length) {
+      const c = text.charCodeAt(i);
+      if (c === 0x0a) {
+        search = i + 1;
+        break;
+      }
+      if (c === 0x5c) {
+        const next = text.charCodeAt(i + 1);
+        if (i + 1 >= text.length || next === 0x0a || next === 0x0d || next === 0x2028 || next === 0x2029) {
+          search = i + 1;
+          break;
+        }
+        i += 2;
+        continue;
+      }
+      if (c === 0x5d) {
+        if (i > from) {
+          out += text.slice(pos, at) + wrap(unescapeBrackets(text.slice(from, i)));
+          pos = i + 1;
+          matched = true;
+        }
+        search = i + 1;
+        break;
+      }
+      i++;
+    }
+    if (!matched && i >= text.length) break;
+  }
+  return pos === 0 ? text : out + text.slice(pos);
+}
+
 /** Replace every `:smallcaps[…]` by its text between the private-use marks. */
 export function markSmallCaps(text: string): string {
-  if (!text.includes(SMALLCAPS_OPENER)) return text;
-  return text.replace(INLINE_SMALLCAPS_RE, (_, inner: string) => `${SMALLCAPS_OPEN}${unescapeBrackets(inner)}${SMALLCAPS_CLOSE}`);
+  return replaceSmallCaps(text, (inner) => `${SMALLCAPS_OPEN}${inner}${SMALLCAPS_CLOSE}`);
 }
 
 /** Split the spans at the small-caps marks, flagging the text between them
