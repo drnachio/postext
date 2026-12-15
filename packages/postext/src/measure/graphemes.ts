@@ -14,10 +14,10 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
  *  Hangul jamo. Anything else counts its length. */
 const COMPLEX_RE = /[\p{M}\u200D\uFE00-\uFE0F\u1100-\u11FF\u{10000}-\u{10FFFF}\uD800-\uDFFF]|\r\n/u;
 
-/** True when `text` cannot match {@link COMPLEX_RE}: code units below U+0300
- *  (no CR LF) and CJK Unified Ideographs U+4E00–U+9FFF have no combining
- *  marks, joiners, variation selectors or surrogates (#2160). */
-function isSimpleGraphemes(text: string): boolean {
+/** True when `text` cannot match {@link COMPLEX_RE}: BMP code units with no
+ *  combining marks, joiners, variation selectors, Hangul jamo, surrogates,
+ *  or CR LF (#2160, #2176). */
+export function isSimpleGraphemes(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
     const c = text.charCodeAt(i);
     if (c < 0x0300) {
@@ -25,6 +25,9 @@ function isSimpleGraphemes(text: string): boolean {
       continue;
     }
     if (c >= 0x4e00 && c <= 0x9fff) continue;
+    if (c >= 0x3000 && c <= 0x4dbf && (c < 0x302a || c > 0x302f) && c !== 0x3099 && c !== 0x309a) continue;
+    if (c >= 0xff00 && c <= 0xffef) continue;
+    if (c >= 0x2000 && c <= 0x206f && c !== 0x200d) continue;
     return !COMPLEX_RE.test(text);
   }
   return true;

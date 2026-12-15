@@ -36,6 +36,7 @@ interface Measurer {
 const HOST_LANGUAGE = 'inherit';
 /** The language set by {@link setMeasureLanguage}; undefined: the host's. */
 export let _language: string | undefined;
+let _languageKey = '';
 
 /** Give `ctx` the language measured in, where the context has one. */
 export function applyLanguage(ctx: object, language: string | undefined): void {
@@ -222,6 +223,7 @@ _cachesByLanguage.set(HOST_LANGUAGE, C);
 export function setMeasureLanguage(language: string | undefined): void {
   if (language === _language) return;
   _language = language;
+  _languageKey = language === undefined ? '' : `lg${language}\x00`;
   const key = language ?? HOST_LANGUAGE;
   let caches = _cachesByLanguage.get(key);
   if (!caches) {
@@ -252,7 +254,7 @@ export function withMeasureLanguage<T>(language: string | undefined, fn: () => T
 /** The part of a measurement cache key the language decides: empty for
  *  the host's, so those keys are unchanged. */
 export function measureLanguageKey(): string {
-  return _language === undefined ? '' : `lg${_language}\x00`;
+  return _languageKey;
 }
 
 /** Drop all cached text widths. Must be called whenever font faces are

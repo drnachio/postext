@@ -195,35 +195,49 @@ interface PlacedWord extends Omit<WordInk, 'ascent' | 'descent'> {
   ink?: Ink;
 }
 
+/** Fast check matching `text.trim() !== ''` without allocating a trimmed string. */
+function hasNonSpace(text: string): boolean {
+  const len = text.length;
+  if (len === 0) return false;
+  const c0 = text.charCodeAt(0);
+  if (c0 > 0x20 && c0 !== 0xA0 && c0 < 0x1680) return true;
+  return text.trim() !== '';
+}
+
 /** The words of a line where the renderers paint them, without their ink
- *  (see {@link lineWordInks}). */
-function linePlacedWords(line: VDTLine, block: BlockLike): PlacedWord[] {
+ *  (see {@link lineWordInks}). `mayHaveMarks` may be false when the caller
+ *  already knows the line holds no Arabic vowel marks. */
+function linePlacedWords(line: VDTLine, block: BlockLike, mayHaveMarks = true): PlacedWord[] {
   const segments = line.segments;
   if (!segments || segments.length === 0) {
-    if (!line.text.trim()) return [];
-    return [{ x0: line.bbox.x, x1: line.bbox.x + line.bbox.width, marked: hasArabicMarks(line.text), text: line.text, font: block.fontString, shift: 0 }];
+    if (!hasNonSpace(line.text)) return [];
+    return [{ x0: line.bbox.x, x1: line.bbox.x + line.bbox.width, marked: mayHaveMarks && hasArabicMarks(line.text), text: line.text, font: block.fontString, shift: 0 }];
   }
   const { xs, widths } = segmentPositions(line, block);
-  const at = xs.slice();
-  if (line.order && line.order.length === segments.length) {
+  const len = segments.length;
+  const order = line.order;
+  if (order && order.length === len) {
     let x = xs[0] ?? line.bbox.x;
-    for (const i of line.order) {
-      at[i] = x;
+    for (let k = 0; k < len; k++) {
+      const i = order[k]!;
+      xs[i] = x;
       x += widths[i]!;
     }
   }
   const out: PlacedWord[] = [];
-  segments.forEach((seg, i) => {
-    if (seg.kind !== 'text' || !seg.text.trim()) return;
+  for (let i = 0; i < len; i++) {
+    const seg = segments[i]!;
+    if (seg.kind !== 'text' || !hasNonSpace(seg.text)) continue;
+    const x0 = xs[i]!;
     out.push({
-      x0: at[i]!,
-      x1: at[i]! + widths[i]!,
-      marked: hasArabicMarks(seg.text),
+      x0,
+      x1: x0 + widths[i]!,
+      marked: mayHaveMarks && hasArabicMarks(seg.text),
       text: seg.text,
       font: segmentFont(seg, block),
       shift: seg.baselineShift ?? 0,
     });
-  });
+  }
   return out;
 }
 
@@ -370,7 +384,7 @@ interface SortedWords {
 interface ColumnLine {
   line: VDTLine;
   block: VDTBlock;
-  words: PlacedWord[];
+  words: PlacedWord[] | undefined;
   em: number;
   hasMarked: boolean;
   allMarked: boolean;
@@ -383,7 +397,7 @@ interface ColumnLine {
  *  x-overlap sweep (fast-paths already ascending LTR and descending RTL lines). */
 function lineWordsByX(entry: ColumnLine): SortedWords {
   if (entry.byX) return entry.byX;
-  const words = entry.words;
+  const words = entry.words ?? (entry.words = linePlacedWords(entry.line, entry.block, entry.hasMarked));
   const n = words.length;
   let sorted: PlacedWord[];
   if (n <= 1) {
@@ -479,7 +493,7 @@ export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
       if (p) {
         column.push({ line, block, words: p.words, em, hasMarked: p.hasMarked, allMarked: p.allMarked, maxAbove: p.maxAbove, maxBelow: p.maxBelow });
       } else {
-        column.push({ line, block, words: linePlacedWords(line, block), em, hasMarked: false, allMarked: false, maxAbove: 0, maxBelow: 0 });
+        column.push({ line, block, words: undefined, em, hasMarked: false, allMarked: false, maxAbove: 0, maxBelow: 0 });
       }
     }
   }

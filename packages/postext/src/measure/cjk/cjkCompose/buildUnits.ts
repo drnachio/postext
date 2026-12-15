@@ -1,15 +1,15 @@
 // The units of a paragraph built from its spans, notes included
 // (#1276: split out of cjkCompose.ts).
 import type { InlineSpan, InlineWarichu } from '../../../parse/index.js';
-import { getMeasureLanguage, setMeasureLanguage, measureTextWidth } from '../../canvas.js';
+import { getMeasureLanguage, setMeasureLanguage, measureTextWidth, widthMapFor } from '../../canvas.js';
 import { spanShapingLanguage } from '../../spanLanguage.js';
 import { setsObject, refLabelTokens, atomicSpanToken, textWidth, URL_LIKE_RE, stackedScriptPairs, scriptMetrics, pickSpanFont } from '../../rich.js';
 import { cjkClassOf, isCjkGrapheme } from '../cjkClasses.js';
-import { graphemesOf, graphemeCount } from '../../graphemes.js';
-import { isBreakingSpace } from '../../spaces.js';
+import { graphemesOf, graphemeCount, isSimpleGraphemes } from '../../graphemes.js';
+import { isBreakingSpace, isBreakingSpaceCode } from '../../spaces.js';
 import { fontEm, cellAdvance, verticalTrackCount, getMeasureRegion } from '../../vertical.js';
 import { withFontSize } from '../cjkAnnotate.js';
-import { type MarkRouting, emOfFont, combineMarkPairs, routeSharedMarks } from './prepareUnits.js';
+import { type MarkRouting, emOfFont, combineMarkPairs, routeSharedMarks, isSharedMarkCode } from './prepareUnits.js';
 import { rubyBaseUnit, attachKunten } from './ruby.js';
 import { type Fonts, type Unit, type UnitStyle, orientedUnits, styleOf, numberCellEdges, isCjkHere, pairable } from './units.js';
 
@@ -87,42 +87,49 @@ function noteUnits(spans: readonly InlineSpan[], note: InlineWarichu, fonts: Fon
  */
 export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpacingPx: number, vertical = false, route: MarkRouting = false): Unit[] {
   const units: Unit[] = [];
-  const track = (n: number): number => (letterSpacingPx === 0 ? 0 : letterSpacingPx * n);
+  const track1 = letterSpacingPx;
   let zwsp = false;
   // A word joiner (U+2060) before the next unit: no break there, in one
   // span or across two (`**①**⁠文`). It takes no room and is left out.
   let wj = false;
-  const glue = (): { glueBefore?: true } => {
-    const g = wj;
-    wj = false;
-    return g ? { glueBefore: true } : {};
-  };
+  let hasKunten = false;
+  let hasAnyScript = false;
+  for (let i = 0; i < spans.length; i++) {
+    const s = spans[i]!;
+    if (s.kunten) hasKunten = true;
+    if (s.script) hasAnyScript = true;
+  }
   // Which units open a span and hold all of it (the candidates for stacked
   // scripts), by index.
-  const wholeSpan = new Set<number>();
+  const wholeSpan = hasAnyScript ? new Set<number>() : undefined;
   // Where each span's units start, for the kanbun marks (#430).
-  const spanStarts: number[] = [];
+  const spanStarts: number[] | undefined = hasKunten ? [] : undefined;
+  let hasSharedMark = false;
 
   for (let si = 0; si < spans.length; si++) {
     // A run that names its language is measured in it (#764).
-    const ownLanguage = spanShapingLanguage(spans[si]!);
-    const languageBefore = getMeasureLanguage();
+    const span = spans[si]!;
+    const ownLanguage = spanShapingLanguage(span);
+    const languageBefore = ownLanguage !== undefined ? getMeasureLanguage() : undefined;
     if (ownLanguage !== undefined) setMeasureLanguage(ownLanguage);
     try {
-    const span = spans[si]!;
-    spanStarts.push(units.length);
+    if (spanStarts !== undefined) spanStarts.push(units.length);
     // A ruby base: one unit, sized with its reading once its neighbours
     // are known (`sizeRubies`).
     if (span.ruby && span.text.length > 0) {
-      units.push({ ...rubyBaseUnit(span, fonts, letterSpacingPx, vertical), ...(zwsp ? { zwspBefore: true } : {}), ...glue() });
-      zwsp = false;
+      const u = rubyBaseUnit(span, fonts, letterSpacingPx, vertical);
+      if (zwsp) { u.zwspBefore = true; zwsp = false; }
+      if (wj) { u.glueBefore = true; wj = false; }
+      units.push(u);
       continue;
     }
     if (vertical && (span.combineUpright || span.orientation) && span.text.length > 0 && !setsObject(span)) {
       const first = units.length;
       orientedUnits(span, styleOf(span, fonts, vertical), letterSpacingPx, zwsp, units);
-      if (units.length > first) Object.assign(units[first]!, glue());
+      if (units.length > first && wj) units[first]!.glueBefore = true;
+      wj = false;
       zwsp = false;
+      hasSharedMark = true;
       continue;
     }
     // A reference whose label is words (#702): one unit per word and per
@@ -130,51 +137,58 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
     // text before it, so a line may break after a space of the label.
     const whole = refLabelTokens(span, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, letterSpacingPx)
       ?? atomicSpanToken(span, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, letterSpacingPx);
-    const atomics = whole === undefined ? [] : Array.isArray(whole) ? whole : [whole];
-    for (const [k, atomic] of atomics.entries()) {
-      const style = styleOf(span, fonts, vertical);
-      if (atomic.kind === 'space') {
-        units.push({
-          kind: 'space',
+    if (whole !== undefined) {
+      const atomics = Array.isArray(whole) ? whole : [whole];
+      for (let k = 0; k < atomics.length; k++) {
+        const atomic = atomics[k]!;
+        const style = styleOf(span, fonts, vertical);
+        if (atomic.kind === 'space') {
+          units.push({
+            kind: 'space',
+            text: atomic.text,
+            width: atomic.width,
+            graphemes: graphemeCount(atomic.text),
+            first: 'western',
+            last: 'western',
+            firstCjk: false,
+            lastCjk: false,
+            style,
+            at: 0,
+            token: atomic,
+          });
+          continue;
+        }
+        const graphemes = graphemesOf(atomic.text);
+        const object = atomic.chip !== undefined || atomic.mathRender !== undefined || atomic.swatch !== undefined;
+        const firstG = graphemes[0] ?? '';
+        const lastG = graphemes[graphemes.length - 1] ?? '';
+        const u: Unit = {
+          kind: 'atomic',
           text: atomic.text,
           width: atomic.width,
-          graphemes: graphemeCount(atomic.text),
-          first: 'western',
-          last: 'western',
-          firstCjk: false,
-          lastCjk: false,
+          graphemes: graphemes.length,
+          first: object ? 'ideograph' : cjkClassOf(firstG),
+          last: object ? 'ideograph' : cjkClassOf(lastG),
+          firstCjk: object || isCjkGrapheme(firstG),
+          lastCjk: object || isCjkGrapheme(lastG),
           style,
           at: 0,
           token: atomic,
-        });
-        continue;
+        };
+        if (zwsp) { u.zwspBefore = true; zwsp = false; }
+        if (wj || ((atomic.refResourceId !== undefined || atomic.footnoteId !== undefined) && k === 0)) u.glueBefore = true;
+        wj = false;
+        units.push(u);
       }
-      const graphemes = graphemesOf(atomic.text);
-      const object = atomic.chip !== undefined || atomic.mathRender !== undefined || atomic.swatch !== undefined;
-      const firstG = graphemes[0] ?? '';
-      const lastG = graphemes[graphemes.length - 1] ?? '';
-      units.push({
-        kind: 'atomic',
-        text: atomic.text,
-        width: atomic.width,
-        graphemes: graphemes.length,
-        first: object ? 'ideograph' : cjkClassOf(firstG),
-        last: object ? 'ideograph' : cjkClassOf(lastG),
-        firstCjk: object || isCjkGrapheme(firstG),
-        lastCjk: object || isCjkGrapheme(lastG),
-        style,
-        at: 0,
-        token: atomic,
-        ...((atomic.refResourceId !== undefined || atomic.footnoteId !== undefined) && k === 0 ? { glueBefore: true } : {}),
-        ...(zwsp ? { zwspBefore: true } : {}),
-        ...glue(),
-      });
-      zwsp = false;
+      if (atomics.length > 0) continue;
     }
-    if (atomics.length > 0) continue;
-    if (span.text.length === 0) continue;
+    const text = span.text;
+    const textLen = text.length;
+    if (textLen === 0) continue;
     const style = styleOf(span, fonts, vertical);
-    const graphemes = graphemesOf(span.text);
+    const hasScriptStyle = style.script !== undefined;
+    const font = style.font;
+    let widthMap = !vertical && !style.smallCaps ? widthMapFor(font) : undefined;
     const spanFirst = units.length;
     let run: string[] = [];
     let runAt = 0;
@@ -183,63 +197,59 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
     let spaceAt = 0;
     // A lone mark that may pair with the next one (—, …), by unit index.
     let pairOpen = -1;
-    let at = 0;
     // The link a character at `offset` of the span is part of: its span and
     // range, so two links to one target stay apart.
-    const links = span.links;
+    const links = span.links && span.links.length > 0 ? span.links : undefined;
     const linkAt = (offset: number): string | undefined => {
-      if (!links || links.length === 0) return undefined;
+      if (!links) return undefined;
       for (let li = 0; li < links.length; li++) {
         const l = links[li]!;
         if (offset >= l.start && offset < l.end) return `${si}:${li}`;
       }
       return undefined;
     };
-    const push = (u: Omit<Unit, 'style' | 'glueBefore' | 'zwspBefore'>): void => {
-      units.push({
-        ...u,
-        style,
-        ...(zwsp ? { zwspBefore: true } : {}),
-        ...(style.script && units.length === spanFirst ? { glueBefore: true } : {}),
-        ...glue(),
-      });
-      zwsp = false;
-    };
     const flushRun = (): void => {
       if (run.length === 0) return;
-      const text = run.join('');
+      const runText = run.join('');
       const firstG = run[0]!;
       const lastG = run[run.length - 1]!;
       // Vertical text: a short number at either end stands in one upright
       // cell (`cjk.uprightDigits`), and the run is Chinese on that side;
       // tracking follows the cell once.
       const cells = vertical ? numberCellEdges(run) : undefined;
-      push({
+      const trackW = letterSpacingPx === 0 ? 0 : letterSpacingPx * (vertical ? verticalTrackCount(runText) : run.length);
+      const u: Unit = {
         kind: 'text',
-        text,
-        width: textWidth(text, style.font, style.smallCaps) + track(vertical && letterSpacingPx !== 0 ? verticalTrackCount(text) : run.length),
+        text: runText,
+        width: textWidth(runText, font, style.smallCaps) + trackW,
         graphemes: run.length,
         first: cells?.start ? 'ideograph' : cjkClassOf(firstG),
         last: cells?.end ? 'ideograph' : cjkClassOf(lastG),
         firstCjk: cells?.start === true,
         lastCjk: cells?.end === true,
+        style,
         at: runAt,
         run: true,
-        ...(cells?.start ? { cellStart: true } : {}),
-        ...(cells?.end ? { cellEnd: true } : {}),
-        ...(URL_LIKE_RE.test(text) ? { url: true } : {}),
-        ...(runLink !== undefined ? { link: runLink } : {}),
-      });
+      };
+      if (cells?.start) u.cellStart = true;
+      if (cells?.end) u.cellEnd = true;
+      if (URL_LIKE_RE.test(runText)) u.url = true;
+      if (runLink !== undefined) u.link = runLink;
+      if (zwsp) { u.zwspBefore = true; zwsp = false; }
+      if (wj || (hasScriptStyle && units.length === spanFirst)) u.glueBefore = true;
+      wj = false;
+      units.push(u);
       run = [];
       pairOpen = -1;
     };
     const flushSpace = (): void => {
       if (space === '') return;
+      const gc = graphemeCount(space);
       units.push({
         kind: 'space',
         text: space,
-        width: measureTextWidth(space, style.font) + track(graphemeCount(space)),
-        graphemes: graphemeCount(space),
+        width: measureTextWidth(space, font) + (letterSpacingPx === 0 ? 0 : letterSpacingPx * gc),
+        graphemes: gc,
         first: 'western',
         last: 'western',
         firstCjk: false,
@@ -250,88 +260,165 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
       space = '';
       pairOpen = -1;
     };
-    for (let i = 0; i < graphemes.length; i++) {
-      const g = graphemes[i]!;
-      const gAt = at;
-      at += g.length;
-      if (isBreakingSpace(g[0])) {
-        flushRun();
-        wj = false;
-        if (space === '') spaceAt = gAt;
-        space += g;
-        continue;
+    const charAdvance = (g: string, cls: Unit['first']): number => {
+      if (widthMap !== undefined) {
+        const cached = widthMap.get(g);
+        if (cached !== undefined) return cached;
+        const measured = measureTextWidth(g, font);
+        widthMap = widthMapFor(font);
+        return measured;
       }
-      flushSpace();
-      if (g === '\u200B') {
-        flushRun();
-        zwsp = true;
-        pairOpen = -1;
-        continue;
-      }
-      if (g === '\u2060') {
-        flushRun();
-        wj = true;
-        pairOpen = -1;
-        continue;
-      }
-      // A soft hyphen: the composer breaks Western words only when they are
-      // wider than the line, so it is left out, and the word stays whole.
-      if (g === '\u00AD') continue;
-      const link = linkAt(gAt);
-      if (!isCjkHere(g, graphemes[i - 1], graphemes[i + 1])) {
-        // A link that starts or ends inside a run cuts it: the two parts
-        // still never part (neither is CJK) and take no space between them.
-        if (run.length > 0 && link !== runLink) flushRun();
-        if (run.length === 0) {
-          runAt = gAt;
-          runLink = link;
-        }
-        run.push(g);
-        continue;
-      }
-      flushRun();
-      // —— and …… are one unit of two ems; a third mark opens another.
-      if (pairOpen >= 0 && units[pairOpen]!.text === g && !zwsp && units[pairOpen]!.link === link) {
-        const u = units[pairOpen]!;
-        u.text += g;
-        u.width += cellAdvance(g, style.font, vertical, u.first) + track(1);
-        u.graphemes = 2;
-        u.first = u.last = g === '\u2026' || g === '\u22EF' ? 'ellipsis' : 'dash';
-        pairOpen = -1;
-        continue;
-      }
-      let cls = cjkClassOf(g);
-      // A single em dash (or horizontal bar) joins two words as a connector
-      // (clreq §6.1.1): never at a line start.
-      if (g === '\u2014' || g === '\u2015') cls = 'connector';
-      push({
+      return style.smallCaps && !vertical ? textWidth(g, font, true) : cellAdvance(g, font, vertical, cls);
+    };
+    const pushCjk = (g: string, cls: Unit['first'], gAt: number, link: string | undefined): void => {
+      const u: Unit = {
         kind: 'text',
         text: g,
-        width: (style.smallCaps && !vertical ? textWidth(g, style.font, true) : cellAdvance(g, style.font, vertical, cls)) + track(1),
+        width: charAdvance(g, cls) + track1,
         graphemes: 1,
         first: cls,
         last: cls,
         firstCjk: true,
         lastCjk: true,
+        style,
         at: gAt,
-        ...(link !== undefined ? { link } : {}),
-      });
-      pairOpen = pairable(g) ? units.length - 1 : -1;
+      };
+      if (link !== undefined) u.link = link;
+      if (zwsp) { u.zwspBefore = true; zwsp = false; }
+      if (wj || (hasScriptStyle && units.length === spanFirst)) u.glueBefore = true;
+      wj = false;
+      units.push(u);
+    };
+
+    if (isSimpleGraphemes(text)) {
+      for (let i = 0; i < textLen; i++) {
+        const c = text.charCodeAt(i);
+        if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) {
+          if (space !== '') flushSpace();
+          if (run.length > 0) flushRun();
+          const g = text[i]!;
+          const link = links !== undefined ? linkAt(i) : undefined;
+          pushCjk(g, 'ideograph', i, link);
+          pairOpen = -1;
+          continue;
+        }
+        if (isBreakingSpaceCode(c)) {
+          if (run.length > 0) flushRun();
+          wj = false;
+          if (space === '') spaceAt = i;
+          space += text[i]!;
+          continue;
+        }
+        if (space !== '') flushSpace();
+        if (c === 0x200B) {
+          if (run.length > 0) flushRun();
+          zwsp = true;
+          pairOpen = -1;
+          continue;
+        }
+        if (c === 0x2060) {
+          if (run.length > 0) flushRun();
+          wj = true;
+          pairOpen = -1;
+          continue;
+        }
+        if (c === 0x00AD) continue;
+        const g = text[i]!;
+        const link = links !== undefined ? linkAt(i) : undefined;
+        if (!isCjkHere(g, i > 0 ? text[i - 1] : undefined, i + 1 < textLen ? text[i + 1] : undefined)) {
+          if (run.length > 0 && link !== runLink) flushRun();
+          if (run.length === 0) {
+            runAt = i;
+            runLink = link;
+          }
+          run.push(g);
+          continue;
+        }
+        if (run.length > 0) flushRun();
+        if (isSharedMarkCode(c)) hasSharedMark = true;
+        if (pairOpen >= 0 && units[pairOpen]!.text === g && !zwsp && units[pairOpen]!.link === link) {
+          const u = units[pairOpen]!;
+          u.text += g;
+          u.width += charAdvance(g, u.first) + track1;
+          u.graphemes = 2;
+          u.first = u.last = c === 0x2026 || c === 0x22EF ? 'ellipsis' : 'dash';
+          pairOpen = -1;
+          continue;
+        }
+        let cls = cjkClassOf(g);
+        if (c === 0x2014 || c === 0x2015) cls = 'connector';
+        pushCjk(g, cls, i, link);
+        pairOpen = pairable(g) ? units.length - 1 : -1;
+      }
+    } else {
+      const graphemes = graphemesOf(text);
+      let at = 0;
+      for (let i = 0; i < graphemes.length; i++) {
+        const g = graphemes[i]!;
+        const gAt = at;
+        at += g.length;
+        if (isBreakingSpace(g[0])) {
+          if (run.length > 0) flushRun();
+          wj = false;
+          if (space === '') spaceAt = gAt;
+          space += g;
+          continue;
+        }
+        if (space !== '') flushSpace();
+        if (g === '\u200B') {
+          if (run.length > 0) flushRun();
+          zwsp = true;
+          pairOpen = -1;
+          continue;
+        }
+        if (g === '\u2060') {
+          if (run.length > 0) flushRun();
+          wj = true;
+          pairOpen = -1;
+          continue;
+        }
+        if (g === '\u00AD') continue;
+        const link = links !== undefined ? linkAt(gAt) : undefined;
+        if (!isCjkHere(g, graphemes[i - 1], graphemes[i + 1])) {
+          if (run.length > 0 && link !== runLink) flushRun();
+          if (run.length === 0) {
+            runAt = gAt;
+            runLink = link;
+          }
+          run.push(g);
+          continue;
+        }
+        if (run.length > 0) flushRun();
+        if (g.length === 1 && isSharedMarkCode(g.charCodeAt(0))) hasSharedMark = true;
+        if (pairOpen >= 0 && units[pairOpen]!.text === g && !zwsp && units[pairOpen]!.link === link) {
+          const u = units[pairOpen]!;
+          u.text += g;
+          u.width += cellAdvance(g, font, vertical, u.first) + track1;
+          u.graphemes = 2;
+          u.first = u.last = g === '\u2026' || g === '\u22EF' ? 'ellipsis' : 'dash';
+          pairOpen = -1;
+          continue;
+        }
+        let cls = cjkClassOf(g);
+        if (g === '\u2014' || g === '\u2015') cls = 'connector';
+        pushCjk(g, cls, gAt, link);
+        pairOpen = pairable(g) ? units.length - 1 : -1;
+      }
     }
-    flushRun();
-    flushSpace();
-    if (units.length === spanFirst + 1 && units[spanFirst]!.kind === 'text') wholeSpan.add(spanFirst);
+    if (run.length > 0) flushRun();
+    if (space !== '') flushSpace();
+    if (wholeSpan !== undefined && units.length === spanFirst + 1 && units[spanFirst]!.kind === 'text') wholeSpan.add(spanFirst);
     } finally {
       if (ownLanguage !== undefined) setMeasureLanguage(languageBefore);
     }
   }
 
-  if (spans.some((s) => s.kunten)) attachKunten(spans, spanStarts, units);
+  if (hasKunten) attachKunten(spans, spanStarts!, units);
 
   // A subscript and a superscript that touch are set one over the other
   // (EF-80): the first advances nothing, the second the pair's advance, and
   // the two never part.
-  if (units.some((u) => u.style.script)) {
+  if (wholeSpan !== undefined && units.some((u) => u.style.script)) {
     const scripts = units.map((u, i) => (wholeSpan.has(i) && u.style.script && !u.style.smallCaps ? u.style.script : undefined));
     for (const i of stackedScriptPairs(scripts)) {
       const a = units[i]!;
@@ -350,6 +437,6 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
     }
   }
   if (vertical && getMeasureRegion() === 'japan') combineMarkPairs(units, letterSpacingPx);
-  if (route) routeSharedMarks(units, letterSpacingPx, vertical, route === 'dashes');
+  if (route && hasSharedMark) routeSharedMarks(units, letterSpacingPx, vertical, route === 'dashes');
   return units;
 }

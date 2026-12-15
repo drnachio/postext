@@ -30,7 +30,40 @@ import { perfNow, perfTap } from '../util/perfTap.js';
  *  balancing asks for the paragraph's own optimum that way (#1842: it was
  *  broken again on every ask, though the cache held it). */
 function optionsKey(options: MeasureBlockOptions | undefined): string {
-  return `${(options?.direction ?? getMeasureDirection()) === 'rtl' ? 'rtl\x00' : ''}${getMeasureArabicNumbers() ? 'an\x00' : ''}${scriptContextKey()}${measureLanguageKey()}${options?.textAlign ?? ''}\x00${options?.hyphenate ?? ''}\x00${options?.firstLineIndentPx ?? ''}\x00${options?.hangingIndent ?? ''}\x00${options?.optimal ?? ''}\x00${options?.maxStretchRatio ?? ''}\x00${options?.minShrinkRatio ?? ''}\x00${options?.runtPenalty ?? ''}\x00${options?.runtMinCharacters ?? ''}\x00${options?.looseness || ''}\x00${options?.letterSpacingPx ?? ''}\x00${options?.hyphenationZonePx ?? ''}\x00${hyphenationDictionaryKey()}${hyphenationLimitsId() ? `\x00dl${hyphenationLimitsId()}` : ''}${options?.justifyTrackingPx ? `\x00${options.justifyTrackingPx}` : ''}${options?.runtGraded ? '\x00rg' : ''}${options?.justifyForcedBreaks ? '\x00jb' : ''}${options?.stacks ? `\x00st${options.stacks.minChars}:${options.stacks.demerits}` : ''}${options?.spaceBreaks ? `\x00sb${options.spaceBreaks.citations}:${options.spaceBreaks.operators}${options.spaceBreaks.ties ? `:${options.spaceBreaks.ties}${options.spaceBreaks.tieLanguage}` : ''}` : ''}${options?.ladders ? `\x00hl${options.ladders.maxRun}:${options.ladders.demerits}` : ''}${options?.lastWordDemerits ? `\x00lw${options.lastWordDemerits}` : ''}${options?.extraHyphenPenalty ? `\x00fh${options.extraHyphenPenalty}` : ''}${options?.labelColumnPx !== undefined ? `\x00lc${options.labelColumnPx}` : ''}${options?.labelLength ? `\x00ll${options.labelLength}` : ''}${options?.numberSeams?.length ? `\x00ns${options.numberSeams.join(',')}` : ''}${options?.avoidHyphenAtLines?.length ? `\x00ah${options.avoidHyphenAtLines.join(',')}` : ''}${options?.kashida ? `\x00k${options.kashida.patterns}:${options.kashida.perWord}:${options.kashida.maxLengthPx}` : ''}${options?.lineIndentsPx?.length ? `\x00li${options.lineIndentsPx.join(',')}` : ''}${options?.tabs ? `\x00tb${JSON.stringify(options.tabs)}` : ''}${hyphenationRulesKey()}${getSlashBreaks() ? '' : '\x00s/'}${stepsKey(options)}`;
+  const rtl = (options?.direction ?? getMeasureDirection()) === 'rtl';
+  const limitsId = hyphenationLimitsId();
+  let key = (rtl ? 'rtl\x00' : '')
+    + (getMeasureArabicNumbers() ? 'an\x00' : '')
+    + scriptContextKey()
+    + measureLanguageKey();
+  if (options === undefined) {
+    key += '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' + hyphenationDictionaryKey();
+    if (limitsId) key += `\x00dl${limitsId}`;
+    key += hyphenationRulesKey();
+    if (!getSlashBreaks()) key += '\x00s/';
+    return key;
+  }
+  key += `${options.textAlign ?? ''}\x00${options.hyphenate ?? ''}\x00${options.firstLineIndentPx ?? ''}\x00${options.hangingIndent ?? ''}\x00${options.optimal ?? ''}\x00${options.maxStretchRatio ?? ''}\x00${options.minShrinkRatio ?? ''}\x00${options.runtPenalty ?? ''}\x00${options.runtMinCharacters ?? ''}\x00${options.looseness || ''}\x00${options.letterSpacingPx ?? ''}\x00${options.hyphenationZonePx ?? ''}\x00${hyphenationDictionaryKey()}`;
+  if (limitsId) key += `\x00dl${limitsId}`;
+  if (options.justifyTrackingPx) key += `\x00${options.justifyTrackingPx}`;
+  if (options.runtGraded) key += '\x00rg';
+  if (options.justifyForcedBreaks) key += '\x00jb';
+  if (options.stacks) key += `\x00st${options.stacks.minChars}:${options.stacks.demerits}`;
+  if (options.spaceBreaks) key += `\x00sb${options.spaceBreaks.citations}:${options.spaceBreaks.operators}${options.spaceBreaks.ties ? `:${options.spaceBreaks.ties}${options.spaceBreaks.tieLanguage}` : ''}`;
+  if (options.ladders) key += `\x00hl${options.ladders.maxRun}:${options.ladders.demerits}`;
+  if (options.lastWordDemerits) key += `\x00lw${options.lastWordDemerits}`;
+  if (options.extraHyphenPenalty) key += `\x00fh${options.extraHyphenPenalty}`;
+  if (options.labelColumnPx !== undefined) key += `\x00lc${options.labelColumnPx}`;
+  if (options.labelLength) key += `\x00ll${options.labelLength}`;
+  if (options.numberSeams?.length) key += `\x00ns${options.numberSeams.join(',')}`;
+  if (options.avoidHyphenAtLines?.length) key += `\x00ah${options.avoidHyphenAtLines.join(',')}`;
+  if (options.kashida) key += `\x00k${options.kashida.patterns}:${options.kashida.perWord}:${options.kashida.maxLengthPx}`;
+  if (options.lineIndentsPx?.length) key += `\x00li${options.lineIndentsPx.join(',')}`;
+  if (options.tabs) key += `\x00tb${JSON.stringify(options.tabs)}`;
+  key += hyphenationRulesKey();
+  if (!getSlashBreaks()) key += '\x00s/';
+  if (options.restWidths?.length || options.lineInsets?.length) key += stepsKey(options);
+  return key;
 }
 
 /** The measures a paragraph changes to part of the way down
@@ -58,13 +91,13 @@ function hyphenationRulesKey(): string {
  *  so every other key is unchanged; and the vertical writing mode (with the
  *  region whose cells it measures), which gives every character that stands
  *  in a cell its cell (`verticalTextWidth`) — CJK or not. */
-function cjkKey(text: string, options: MeasureBlockOptions | undefined): string {
+function cjkKey(hasCjk: boolean, options: MeasureBlockOptions | undefined): string {
   const vertical = (options?.writingMode ?? getMeasureWritingMode()) === 'vertical-rl';
   // Short numbers set in one cell (`cjk.uprightDigits`) join the key only
   // when they are not the default two digits.
   const digits = getMeasureUprightDigits();
   const v = vertical ? `:v:${getMeasureRegion()}${digits !== 2 ? `:d${digits}` : ''}` : '';
-  if (!hasCJK(text)) return vertical ? `\x00${v}` : '';
+  if (!hasCjk) return vertical ? `\x00${v}` : '';
   // A paragraph's own word-break rule joins the key only when it sets one.
   const wb = options?.cjkWordBreak !== undefined ? `:w${options.cjkWordBreak}` : '';
   return `\x00cjk:${options?.cjkLineBreak ?? getCjkLineBreak()}:${cjkCompositionKey(options?.cjkComposition ?? getCjkComposition())}${wb}${v}`;
@@ -84,7 +117,7 @@ function buildPlainCacheKey(
   lineHeightPx: number,
   options: MeasureBlockOptions | undefined,
 ): string {
-  return `${text}\x00${font}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(text, options)}${wordListKey(text)}`;
+  return `${text}\x00${font}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(hasCJK(text), options)}${wordListKey(text)}`;
 }
 
 /** The struck-through ranges of a chip's word (`~~…~~`), which draw lines
@@ -142,6 +175,34 @@ function annotationCacheKey(s: InlineSpan): string {
   return key;
 }
 
+function singleSpanKey(s: InlineSpan): string {
+  let key = s.text + (s.bold ? (s.italic ? '|true|true|' : '|true|false|') : (s.italic ? '|false|true|' : '|false|false|'));
+  if (s.ref !== undefined) {
+    key += `${s.ref.resourceId ?? ''}${s.ref.anchor ? `@a${s.ref.pageIndex ?? ''}` : ''}${s.ref.breakable ? '@b' : ''}`;
+  }
+  if (s.footnote !== undefined) {
+    key += `|fn:${s.footnote.id}${s.footnote.scale !== undefined ? `@${s.footnote.scale}` : ''}${s.footnote.place ? `:${s.footnote.place}` : ''}`;
+  }
+  if (s.chip !== undefined) key += chipCacheKey(s.chip);
+  if (s.math !== undefined) key += mathCacheKey(s);
+  if (s.swatch !== undefined) {
+    key += `|sw:${s.swatch.color}${s.swatch.icon ? `:${JSON.stringify(s.swatch.icon)}` : ''}${s.swatch.box ? `:${JSON.stringify(s.swatch.box)}` : ''}`;
+  }
+  if (s.script) key += `|${s.script}`;
+  if (s.smallCaps) key += '|sc';
+  if (s.fixedSpace) key += '|fx';
+  if (s.url) key += '|url';
+  if (s.codeSpace) key += `|cs:${JSON.stringify(s.codeSpace)}`;
+  if (s.labelTab) key += `|lt:${s.labelTab}`;
+  if (s.tab) key += `|tab:${s.tab.px ? JSON.stringify(s.tab.px) : ''}`;
+  if (s.combineUpright) key += '|tcy';
+  if (s.orientation === 'upright') key += '|up';
+  else if (s.orientation === 'sideways') key += '|side';
+  const ann = annotationCacheKey(s);
+  if (ann !== '') key += ann;
+  return key;
+}
+
 function buildRichCacheKey(
   spans: InlineSpan[],
   fonts: [string, string, string, string],
@@ -149,18 +210,31 @@ function buildRichCacheKey(
   lineHeightPx: number,
   options: MeasureBlockOptions | undefined,
 ): string {
-  // Script and small-caps marks change the measure of the same text, and a
-  // formula or a swatch colour what a placeholder paints: they join the key
-  // only when set, so the common keys are unchanged.
-  const spanKey = spans.map((s) => `${s.text}|${s.bold}|${s.italic}|${s.ref?.resourceId ?? ''}${s.ref?.anchor ? `@a${s.ref.pageIndex ?? ''}` : ''}${s.ref?.breakable ? '@b' : ''}${s.footnote ? `|fn:${s.footnote.id}${s.footnote.scale !== undefined ? `@${s.footnote.scale}` : ''}${s.footnote.place ? `:${s.footnote.place}` : ''}` : ''}${s.chip ? chipCacheKey(s.chip) : ''}${s.math ? mathCacheKey(s) : ''}${s.swatch ? `|sw:${s.swatch.color}${s.swatch.icon ? `:${JSON.stringify(s.swatch.icon)}` : ''}${s.swatch.box ? `:${JSON.stringify(s.swatch.box)}` : ''}` : ''}${s.script ? `|${s.script}` : ''}${s.smallCaps ? '|sc' : ''}${s.fixedSpace ? '|fx' : ''}${s.url ? '|url' : ''}${s.codeSpace ? `|cs:${JSON.stringify(s.codeSpace)}` : ''}${s.labelTab ? `|lt:${s.labelTab}` : ''}${s.tab ? `|tab:${s.tab.px ? JSON.stringify(s.tab.px) : ''}` : ''}${s.combineUpright ? '|tcy' : ''}${s.orientation === 'upright' ? '|up' : s.orientation === 'sideways' ? '|side' : ''}${annotationCacheKey(s)}`).join('\x01');
-  return `R\x00${spanKey}\x00${fonts[0]}\x00${fonts[1]}\x00${fonts[2]}\x00${fonts[3]}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(spanKey, options)}${cjkLinkKey(spans, spanKey)}${wordListKey(spanKey)}`;
+  let spanKey: string;
+  if (spans.length === 1) {
+    spanKey = singleSpanKey(spans[0]!);
+  } else if (spans.length === 0) {
+    spanKey = '';
+  } else {
+    const parts = new Array<string>(spans.length);
+    for (let i = 0; i < spans.length; i++) parts[i] = singleSpanKey(spans[i]!);
+    spanKey = parts.join('\x01');
+  }
+  const cjk = hasCJK(spanKey);
+  return `R\x00${spanKey}\x00${fonts[0]}\x00${fonts[1]}\x00${fonts[2]}\x00${fonts[3]}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(cjk, options)}${cjkLinkKey(spans, cjk)}${wordListKey(spanKey)}`;
 }
 
 /** The ranges of the Markdown links of a text that holds CJK: the CJK
  *  composer gives linked characters segments of their own. Empty for any
  *  other text, so its key is unchanged. */
-function cjkLinkKey(spans: InlineSpan[], spanKey: string): string {
-  if (!spans.some((s) => s.links !== undefined && s.links.length > 0) || !hasCJK(spanKey)) return '';
+function cjkLinkKey(spans: InlineSpan[], hasCjk: boolean): string {
+  if (!hasCjk) return '';
+  let anyLinks = false;
+  for (let i = 0; i < spans.length; i++) {
+    const l = spans[i]!.links;
+    if (l !== undefined && l.length > 0) { anyLinks = true; break; }
+  }
+  if (!anyLinks) return '';
   return `\x00ln:${spans.map((s) => (s.links ?? []).map((l) => `${l.start}-${l.end}`).join(',')).join(';')}`;
 }
 
@@ -177,14 +251,19 @@ function cjkLinkKey(spans: InlineSpan[], spanKey: string): string {
  *  cached segments frozen ({@link freezeMeasured}), so a write to one
  *  throws there. */
 function cloneMeasuredBlock(block: MeasuredBlock): MeasuredBlock {
-  return {
-    ...block,
-    lines: block.lines.map((l) => ({
+  const src = block.lines;
+  const n = src.length;
+  const lines = new Array<MeasuredBlock['lines'][number]>(n);
+  for (let i = 0; i < n; i++) {
+    const l = src[i]!;
+    const b = l.bbox;
+    lines[i] = {
       ...l,
-      bbox: { ...l.bbox },
+      bbox: { x: b.x, y: b.y, width: b.width, height: b.height },
       segments: l.segments ? l.segments.slice() : undefined,
-    })),
-  };
+    };
+  }
+  return { ...block, lines };
 }
 
 /** Freeze the segments of a block about to be kept, when the host asks

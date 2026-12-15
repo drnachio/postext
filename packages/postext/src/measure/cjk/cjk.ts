@@ -10,9 +10,24 @@ import { lastGrapheme } from '../graphemes.js';
  */
 const CJK_RE = /[\u1100-\u11FF\u2E80-\u2FDF\u2FF0-\u2FFF\u3000-\u3370\u337B-\u337F\u33E0-\u33FE\u3400-\u4DBF\u4E00-\u9FFF\uA960-\uA97F\uAC00-\uD7FF\uF900-\uFAFF\uFE10-\uFE1F\uFE30-\uFE6F\uFF00-\uFFEF\u{16FE0}-\u{16FFF}\u{1B000}-\u{1B16F}\u{1F200}-\u{1F2FF}\u{20000}-\u{3FFFF}]/u;
 
-/** Whether the text holds any CJK character. */
+/** Whether the text holds any CJK character. Fast BMP code-unit scan
+ *  matching {@link CJK_RE} bit-for-bit (#2176). */
 export function hasCJK(text: string): boolean {
-  return CJK_RE.test(text);
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x1100) continue;
+    if (c >= 0x4E00 && c <= 0x9FFF) return true;
+    if (c <= 0x11FF) return true;
+    if (c < 0x2E80) continue;
+    if (c <= 0x4DBF) {
+      if (c <= 0x2FDF || (c >= 0x2FF0 && c <= 0x3370) || (c >= 0x337B && c <= 0x337F) || (c >= 0x33E0 && c <= 0x33FE) || c >= 0x3400) return true;
+      continue;
+    }
+    if (c < 0xA960) continue;
+    if (c <= 0xA97F || (c >= 0xAC00 && c <= 0xD7FF) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE10 && c <= 0xFE1F) || (c >= 0xFE30 && c <= 0xFE6F) || (c >= 0xFF00 && c <= 0xFFEF)) return true;
+    if (c >= 0xD800 && c <= 0xDBFF) return CJK_RE.test(text);
+  }
+  return false;
 }
 
 /**

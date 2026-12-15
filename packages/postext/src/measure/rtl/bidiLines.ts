@@ -64,36 +64,69 @@ export function getMeasureArabicNumbers(): boolean {
 
 /** Source characters a line may leave out of its segments: the space a
  *  break consumed, a soft hyphen or a zero-width space, the middle dot of a
- *  Catalan `l·l` broken as `l-` | `l`. */
-const UNPRINTED_RE = /[\s­​·]/;
+ *  Catalan `l·l` broken as `l-` | `l` (matches `/[\s\u00AD\u200B\u00B7]/`). */
+function isUnprintedCode(c: number): boolean {
+  if (c === 0x20) return true;
+  if (c > 0x20 && c < 0x00A0) return false;
+  if (c >= 0x0600 && c < 0x1680) return false;
+  return c === 0x00A0 || c === 0x00AD || c === 0x00B7 || (c >= 0x09 && c <= 0x0D)
+    || c === 0x1680 || (c >= 0x2000 && c <= 0x200B) || c === 0x2028 || c === 0x2029
+    || c === 0x202F || c === 0x205F || c === 0x3000 || c === 0xFEFF;
+}
 
-/** The paragraph-text index of each character of each segment of a line,
- *  -1 for a character the line added (the hyphen of a break, a repeated
- *  hyphen, a book title's brackets), read from `from` on; and where the
- *  next line starts reading. */
-function alignLine(segments: readonly VDTLineSegment[], text: string, from: number): { at: Int32Array[]; next: number } {
+/** Reusable scratch buffers for {@link alignLine} and {@link applyLineDirections}
+ *  (never retained across calls, #2176). */
+let alignBuf = new Int32Array(256);
+let alignStarts = new Int32Array(64);
+let ownBuf = new Int32Array(64);
+
+/** Align every segment of a line against `text` starting at `from`, writing
+ *  the paragraph-text indices (-1 for inserted chars) into {@link alignBuf}
+ *  starting at {@link alignStarts}`[s]` for segment `s`. */
+function alignLine(segments: readonly VDTLineSegment[], text: string, from: number): { next: number; start: number; end: number } {
+  const segCount = segments.length;
+  let total = 0;
+  for (let s = 0; s < segCount; s++) total += segments[s]!.text.length;
+  if (alignBuf.length < total) alignBuf = new Int32Array(Math.max(total, alignBuf.length * 2));
+  if (alignStarts.length < segCount) alignStarts = new Int32Array(Math.max(segCount, alignStarts.length * 2));
+  alignBuf.fill(-1, 0, total);
+  const textLen = text.length;
   let p = from;
-  const at: Int32Array[] = [];
-  for (const seg of segments) {
-    const idx = new Int32Array(seg.text.length).fill(-1);
-    at.push(idx);
-    if (seg.inserted || seg.leader) continue;
-    for (let k = 0; k < seg.text.length; k++) {
-      const c = seg.text[k]!;
+  let pos = 0;
+  let start = Infinity;
+  let end = -1;
+  for (let s = 0; s < segCount; s++) {
+    const seg = segments[s]!;
+    const segText = seg.text;
+    const segLen = segText.length;
+    alignStarts[s] = pos;
+    if (seg.inserted || seg.leader) {
+      pos += segLen;
+      continue;
+    }
+    for (let k = 0; k < segLen; k++) {
+      const cc = segText.charCodeAt(k);
       let q = p;
-      while (q < text.length && !sameChar(c, text[q]!) && UNPRINTED_RE.test(text[q]!)) q++;
+      while (q < textLen) {
+        const tc = text.charCodeAt(q);
+        if (tc === cc) break;
+        if (isUnprintedCode(tc)) {
+          q++;
+          continue;
+        }
+        break;
+      }
       // A character small capitals print as their capital is the same one.
-      if (q < text.length && sameChar(c, text[q]!)) {
-        idx[k] = q;
+      if (q < textLen && (text.charCodeAt(q) === cc || segText[k] === text[q]!.toUpperCase())) {
+        alignBuf[pos + k] = q;
+        if (q < start) start = q;
+        if (q > end) end = q;
         p = q + 1;
       }
     }
+    pos += segLen;
   }
-  return { at, next: p };
-}
-
-function sameChar(printed: string, source: string): boolean {
-  return printed === source || printed === source.toUpperCase();
+  return { next: p, start, end };
 }
 
 /** Whether a segment is set as a whole (a formula, a swatch, a chip, a
@@ -134,63 +167,71 @@ export function applyLineDirections(
 ): void {
   const text = par.text;
   let from = 0;
-  for (const line of lines) {
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li]!;
     const segments = line.segments;
     if (!segments || segments.length === 0) continue;
-    const { at, next } = alignLine(segments, text, from);
+    const { next, start, end } = alignLine(segments, text, from);
     from = next;
-    let start = Infinity;
-    let end = -1;
-    for (const idx of at) {
-      for (const q of idx) {
-        if (q < 0) continue;
-        if (q < start) start = q;
-        if (q > end) end = q;
-      }
-    }
     if (end < 0) continue;
     const lv = lineLevels(par, start, end + 1);
-    const levelAt = (q: number): number => lv[q - start]!;
     const out: VDTLineSegment[] = [];
     const levels: number[] = [];
     let previous = par.paragraphLevel;
-    segments.forEach((seg, s) => {
-      const idx = at[s]!;
+    let hasRtlOrNested = false;
+    for (let s = 0; s < segments.length; s++) {
+      const seg = segments[s]!;
+      const segLen = seg.text.length;
+      const base = alignStarts[s]!;
+      if (ownBuf.length < segLen) ownBuf = new Int32Array(Math.max(segLen, ownBuf.length * 2));
       // Each character's level; one the line added takes its neighbour's.
-      const own: number[] = [];
-      for (let k = 0; k < idx.length; k++) own.push(idx[k]! >= 0 ? levelAt(idx[k]!) : -1);
-      for (let k = 0; k < own.length; k++) if (own[k]! < 0 && k > 0) own[k] = own[k - 1]!;
-      for (let k = own.length - 1; k >= 0; k--) if (own[k]! < 0 && k + 1 < own.length) own[k] = own[k + 1]!;
-      if (own.length === 0 || own[0]! < 0) own.fill(previous);
-      previous = own[own.length - 1] ?? previous;
+      for (let k = 0; k < segLen; k++) {
+        const q = alignBuf[base + k]!;
+        ownBuf[k] = q >= 0 ? lv[q - start]! : -1;
+      }
+      for (let k = 1; k < segLen; k++) if (ownBuf[k]! < 0) ownBuf[k] = ownBuf[k - 1]!;
+      for (let k = segLen - 2; k >= 0; k--) if (ownBuf[k]! < 0) ownBuf[k] = ownBuf[k + 1]!;
+      if (segLen > 0 && ownBuf[0]! < 0) ownBuf.fill(previous, 0, segLen);
+      previous = segLen > 0 ? ownBuf[segLen - 1]! : previous;
       // Where the segment changes level: never inside a joining word.
-      const cuts: number[] = [];
+      let cuts: number[] | undefined;
       if (seg.kind === 'text' && !isAtomic(seg)) {
-        for (let k = 1; k < own.length; k++) {
-          if (own[k] === own[k - 1] || insideJoiningWord(seg.text, k)) continue;
+        for (let k = 1; k < segLen; k++) {
+          if (ownBuf[k] === ownBuf[k - 1] || insideJoiningWord(seg.text, k)) continue;
           const c = seg.text.charCodeAt(k);
           if (c >= 0xDC00 && c <= 0xDFFF) continue;
-          cuts.push(k);
+          (cuts ??= []).push(k);
         }
       }
-      if (cuts.length === 0) {
+      if (cuts === undefined) {
         out.push(seg);
-        levels.push(own.length > 0 ? Math.min(...own) : previous);
-        return;
+        let segLevel = previous;
+        if (segLen > 0) {
+          segLevel = ownBuf[0]!;
+          for (let k = 1; k < segLen; k++) if (ownBuf[k]! < segLevel) segLevel = ownBuf[k]!;
+        }
+        levels.push(segLevel);
+        if ((segLevel & 1) === 1 || (par.paragraphLevel === 1 && segLevel > 1)) hasRtlOrNested = true;
+        continue;
       }
-      const bounds = [0, ...cuts, seg.text.length];
+      const bounds = [0, ...cuts, segLen];
       const pieces: { text: string; from: number; to: number; level: number; width: number }[] = [];
+      let total = 0;
       for (let b = 0; b + 1 < bounds.length; b++) {
         const a = bounds[b]!;
         const z = bounds[b + 1]!;
         const piece = seg.text.slice(a, z);
-        pieces.push({ text: piece, from: a, to: z, level: Math.min(...own.slice(a, z)), width: widthOf(seg, piece) });
+        let minLv = ownBuf[a]!;
+        for (let k = a + 1; k < z; k++) if (ownBuf[k]! < minLv) minLv = ownBuf[k]!;
+        const pw = widthOf(seg, piece);
+        total += pw;
+        pieces.push({ text: piece, from: a, to: z, level: minLv, width: pw });
       }
       // The pieces share the segment's width in proportion to their own,
       // so the line keeps the width it was broken with.
-      const total = pieces.reduce((sum, p) => sum + p.width, 0);
-      for (const p of pieces) {
-        const width = total > 0 ? seg.width * (p.width / total) : seg.width * ((p.to - p.from) / seg.text.length);
+      for (let pi = 0; pi < pieces.length; pi++) {
+        const p = pieces[pi]!;
+        const width = total > 0 ? seg.width * (p.width / total) : seg.width * ((p.to - p.from) / segLen);
         const piece: VDTLineSegment = { ...seg, text: p.text, width };
         if (seg.runs) {
           const runs = sliceRuns(seg.runs, p.from, p.to);
@@ -199,21 +240,25 @@ export function applyLineDirections(
         }
         out.push(piece);
         levels.push(p.level);
+        if ((p.level & 1) === 1 || (par.paragraphLevel === 1 && p.level > 1)) hasRtlOrNested = true;
       }
-    });
+    }
     // A line with nothing right to left on it paints as it always did,
     // except that an all-LTR line of a right-to-left paragraph still
     // carries `level` so reflowable export keeps trailing digits and
     // punctuation inside the isolate (#2170).
-    if (!levels.some((l) => (l & 1) === 1 || (par.paragraphLevel === 1 && l > 1))) continue;
-    out.forEach((seg, i) => {
+    if (!hasRtlOrNested) continue;
+    for (let i = 0; i < out.length; i++) {
+      const seg = out[i]!;
       const level = levels[i]!;
       if (level & 1) seg.rtl = true;
       if (level > 1) seg.level = level;
-    });
+    }
     line.segments = out;
     const order = visualOrder(levels);
-    if (order.some((v, i) => v !== i)) line.order = order;
+    let reordered = false;
+    for (let i = 0; i < order.length; i++) if (order[i] !== i) { reordered = true; break; }
+    if (reordered) line.order = order;
   }
 }
 
@@ -290,21 +335,49 @@ export function spanLanguages(spans: readonly { text: string; direction?: { lang
 export function applySegmentLanguages(lines: VDTLine[], text: string, ranges: readonly LanguageRange[]): void {
   if (ranges.length === 0) return;
   let from = 0;
-  for (const line of lines) {
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li]!;
     const segments = line.segments;
     if (!segments || segments.length === 0) continue;
-    const { at, next } = alignLine(segments, text, from);
+    const { next } = alignLine(segments, text, from);
     from = next;
     let changed = false;
-    const out = segments.map((seg, s) => {
-      if (seg.kind === 'space') return seg;
-      const first = at[s]!.find((q) => q >= 0);
-      if (first === undefined) return seg;
-      const range = ranges.find((r) => first >= r.start && first < r.end);
-      if (!range || seg.lang === range.lang) return seg;
+    const out = new Array<VDTLineSegment>(segments.length);
+    for (let s = 0; s < segments.length; s++) {
+      const seg = segments[s]!;
+      if (seg.kind === 'space') {
+        out[s] = seg;
+        continue;
+      }
+      const base = alignStarts[s]!;
+      const segLen = seg.text.length;
+      let first = -1;
+      for (let k = 0; k < segLen; k++) {
+        const q = alignBuf[base + k]!;
+        if (q >= 0) {
+          first = q;
+          break;
+        }
+      }
+      if (first < 0) {
+        out[s] = seg;
+        continue;
+      }
+      let matchedLang: string | undefined;
+      for (let r = 0; r < ranges.length; r++) {
+        const rng = ranges[r]!;
+        if (first >= rng.start && first < rng.end) {
+          matchedLang = rng.lang;
+          break;
+        }
+      }
+      if (matchedLang === undefined || seg.lang === matchedLang) {
+        out[s] = seg;
+        continue;
+      }
       changed = true;
-      return { ...seg, lang: range.lang };
-    });
+      out[s] = { ...seg, lang: matchedLang };
+    }
     if (changed) line.segments = out;
   }
 }

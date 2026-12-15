@@ -35,6 +35,7 @@
 
 import { joiningTypeOf, type JoiningType } from '../../writing/bidi.js';
 import { JOINING_GROUP_NAMES, JOINING_GROUP_RANGES } from './joiningGroups.js';
+import { NASKH, SIMPLE, NASTALIQ } from './kashidaBuiltins.js';
 
 /** A place a kashida may go. */
 export interface KashidaPoint {
@@ -57,36 +58,35 @@ const ZWJ = 0x200D;
 // Graphemes and joining
 
 type Form = 'isolated' | 'initial' | 'medial' | 'final';
+const FORM_NAMES: readonly Form[] = ['isolated', 'initial', 'medial', 'final'];
+const GROUP_COUNT = JOINING_GROUP_NAMES.length;
+const NO_GROUP = 255;
 
 interface Grapheme {
   start: number;
   end: number;
   base: number;
-  group: string | undefined;
+  groupId: number;
   type: JoiningType;
   /** A tatweel carrying a mark: a seat, not an elongation; transparent to
    *  the runs, and a kashida after its letter goes after it. */
   seat: boolean;
 }
 
-function joiningGroupOf(cp: number): string | undefined {
-  if (cp < 0x0600 || cp > 0x08FF) return undefined;
+/** O(1) Joining_Group ID table for U+0600–U+08FF (768 bytes, #2176). */
+let joiningGroupLut: Uint8Array | null = null;
+
+function buildJoiningGroupLut(): Uint8Array {
+  const table = new Uint8Array(0x0300).fill(NO_GROUP);
   const r = JOINING_GROUP_RANGES;
-  let lo = 0;
-  let hi = r.length / 3 - 1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    if (cp < r[mid * 3]!) hi = mid - 1;
-    else if (cp > r[mid * 3 + 1]!) lo = mid + 1;
-    else return JOINING_GROUP_NAMES[r[mid * 3 + 2]!];
-  }
-  return undefined;
+  for (let i = 0; i < r.length; i += 3) table.fill(r[i + 2]!, r[i]! - 0x0600, r[i + 1]! - 0x0600 + 1);
+  joiningGroupLut = table;
+  return table;
 }
 
-/** A character that stays in the cluster of the one before it (UAX #29
- *  extenders as far as Arabic needs: the transparent marks, ZWJ, ZWNJ). */
-function extendsCluster(cp: number): boolean {
-  return cp === ZWJ || cp === ZWNJ || joiningTypeOf(cp) === 'T';
+function joiningGroupId(cp: number): number {
+  if (cp < 0x0600 || cp > 0x08FF) return NO_GROUP;
+  return (joiningGroupLut ?? buildJoiningGroupLut())[cp - 0x0600]!;
 }
 
 function isJoining(t: JoiningType): boolean {
@@ -95,18 +95,21 @@ function isJoining(t: JoiningType): boolean {
 
 function splitGraphemes(text: string): Grapheme[] {
   const out: Grapheme[] = [];
-  for (let i = 0; i < text.length;) {
-    const base = text.codePointAt(i)!;
+  const len = text.length;
+  for (let i = 0; i < len;) {
+    const c0 = text.charCodeAt(i);
+    const base = c0 >= 0xD800 && c0 <= 0xDBFF ? text.codePointAt(i)! : c0;
     const start = i;
     i += base > 0xFFFF ? 2 : 1;
     let type = joiningTypeOf(base);
     let nonJoiningAfter = false;
     let joinCausingAfter = false;
     let mark = false;
-    while (i < text.length) {
-      const cp = text.codePointAt(i)!;
-      if (!extendsCluster(cp)) break;
+    while (i < len) {
+      const c1 = text.charCodeAt(i);
+      const cp = c1 >= 0xD800 && c1 <= 0xDBFF ? text.codePointAt(i)! : c1;
       const t = joiningTypeOf(cp);
+      if (cp !== ZWJ && cp !== ZWNJ && t !== 'T') break;
       if (t === 'U') nonJoiningAfter = true;
       else if (t === 'C') joinCausingAfter = true;
       else if (t === 'T') mark = true;
@@ -120,7 +123,7 @@ function splitGraphemes(text: string): Grapheme[] {
     } else if (type === 'D' && joinCausingAfter) {
       type = 'C';
     }
-    out.push({ start, end: i, base, group: joiningGroupOf(base), type, seat: base === TATWEEL && mark });
+    out.push({ start, end: i, base, groupId: joiningGroupId(base), type, seat: base === TATWEEL && mark });
   }
   return out;
 }
@@ -139,10 +142,11 @@ function joinsRight(g: readonly Grapheme[], i: number): boolean {
   return prev !== undefined && isJoining(prev.type) && prev.type !== 'R';
 }
 
-function formOf(g: readonly Grapheme[], i: number): Form {
+/** 0=isolated, 1=initial, 2=medial, 3=final. */
+function formCodeOf(g: readonly Grapheme[], i: number): number {
   const right = joinsRight(g, i);
   const left = joinsLeft(g, i);
-  return right ? (left ? 'medial' : 'final') : (left ? 'initial' : 'isolated');
+  return right ? (left ? 2 : 3) : (left ? 1 : 0);
 }
 
 /** The joined runs: maximal rows of letters connected to each other
@@ -186,42 +190,60 @@ const RASM_CLASSES: readonly { groups: readonly string[]; forms: readonly Form[]
   { groups: ['Kaf', 'Gaf'], forms: ['initial', 'medial'] },
 ];
 
-/** What a pattern's group `token` matches in a form: the groups of its
- *  class when it is the first of one (`Set`), nothing when it is a later
- *  member (`false`), and only itself when no class holds it (`null`). */
-type RasmAnswer = ReadonlySet<string> | false | null;
+const GROUP_ID = new Map<string, number>();
+for (let i = 0; i < JOINING_GROUP_NAMES.length; i++) GROUP_ID.set(JOINING_GROUP_NAMES[i]!, i);
 
-/** {@link RASM_CLASSES} read once per token and form (#1632): the search
- *  ran for every letter of every pattern tried on every distinct word. */
-const rasmAnswers: Record<Form, Map<string, RasmAnswer>> = { isolated: new Map(), initial: new Map(), medial: new Map(), final: new Map() };
+/** Precomputed 4-form × 75-group match mask for a `@Group` token (#2176). */
+const rasmMaskCache = new Map<string, Uint8Array>();
 
-function rasmAnswerOf(token: string, form: Form): RasmAnswer {
-  for (const cls of RASM_CLASSES) {
-    if (!cls.forms.includes(form) || !cls.groups.includes(token)) continue;
-    return cls.groups[0] === token ? new Set(cls.groups) : false;
+function rasmMaskOf(token: string): Uint8Array {
+  let mask = rasmMaskCache.get(token);
+  if (mask) return mask;
+  mask = new Uint8Array(4 * GROUP_COUNT);
+  const selfId = GROUP_ID.get(token)!;
+  for (let f = 0; f < 4; f++) {
+    const form = FORM_NAMES[f]!;
+    let matchedClass: (typeof RASM_CLASSES)[number] | undefined;
+    for (const cls of RASM_CLASSES) {
+      if (cls.forms.includes(form) && cls.groups.includes(token)) {
+        matchedClass = cls;
+        break;
+      }
+    }
+    const base = f * GROUP_COUNT;
+    if (!matchedClass) {
+      mask[base + selfId] = 1;
+    } else if (matchedClass.groups[0] === token) {
+      for (const g of matchedClass.groups) mask[base + GROUP_ID.get(g)!] = 1;
+    }
   }
-  return null;
+  rasmMaskCache.set(token, mask);
+  return mask;
 }
 
-function rasmMatches(token: string, group: string | undefined, form: Form): boolean {
-  const known = rasmAnswers[form];
-  let answer = known.get(token);
-  if (answer === undefined) {
-    answer = rasmAnswerOf(token, form);
-    known.set(token, answer);
+/** Combine a set's members into one O(1) mask when all are group/exact. */
+function combinedMask(members: readonly Token[]): Uint8Array | undefined {
+  const mask = new Uint8Array(4 * GROUP_COUNT);
+  for (const m of members) {
+    if (m.kind === 'group') {
+      for (let i = 0; i < mask.length; i++) if (m.mask[i]) mask[i] = 1;
+    } else if (m.kind === 'exact') {
+      for (let f = 0; f < 4; f++) mask[f * GROUP_COUNT + m.groupId] = 1;
+    } else {
+      return undefined;
+    }
   }
-  if (answer === null) return token === group;
-  return answer !== false && group !== undefined && answer.has(group);
+  return mask;
 }
 
 // ---------------------------------------------------------------------------
 // Compiled patterns
 
 type Token =
-  | { kind: 'group'; group: string }
-  | { kind: 'exact'; group: string }
-  | { kind: 'set'; members: Token[] }
-  | { kind: 'notSet'; members: Token[] }
+  | { kind: 'group'; mask: Uint8Array }
+  | { kind: 'exact'; groupId: number }
+  | { kind: 'set'; mask?: Uint8Array; members: Token[] }
+  | { kind: 'notSet'; mask?: Uint8Array; members: Token[] }
   | { kind: 'literal'; cp: number }
   | { kind: 'any' };
 
@@ -256,13 +278,12 @@ export class KashidaPatternError extends Error {
   }
 }
 
-const KNOWN_GROUPS = new Set(JOINING_GROUP_NAMES);
-
 function referenceToken(name: string): Token {
   const bare = name.slice(1);
   if (bare === 'Tatweel') return { kind: 'literal', cp: TATWEEL };
-  if (!KNOWN_GROUPS.has(bare)) throw new Error(`Unknown Unicode Joining_Group name “${name}”`);
-  return name[0] === '@' ? { kind: 'group', group: bare } : { kind: 'exact', group: bare };
+  const groupId = GROUP_ID.get(bare);
+  if (groupId === undefined) throw new Error(`Unknown Unicode Joining_Group name “${name}”`);
+  return name[0] === '@' ? { kind: 'group', mask: rasmMaskOf(bare) } : { kind: 'exact', groupId };
 }
 
 function isLetter(cp: number): boolean {
@@ -365,13 +386,21 @@ function parsePattern(line: string): Pattern {
       pos++;
       tokens.push({ kind: 'any' });
     } else if (ch === '{') {
-      tokens.push({ kind: 'set', members: readSet() });
+      const members = readSet();
+      const mask = combinedMask(members);
+      tokens.push(mask ? { kind: 'set', mask, members } : { kind: 'set', members });
     } else if (ch === '^') {
       pos++;
       const n = peek();
-      if (n === '{') tokens.push({ kind: 'notSet', members: readSet() });
-      else if (n === '@' || n === '=') tokens.push({ kind: 'notSet', members: [readReference()] });
-      else throw new Error('“^” must be followed by “{”, “@”, or “=”');
+      if (n === '{') {
+        const members = readSet();
+        const mask = combinedMask(members);
+        tokens.push(mask ? { kind: 'notSet', mask, members } : { kind: 'notSet', members });
+      } else if (n === '@' || n === '=') {
+        const members = [readReference()];
+        const mask = combinedMask(members);
+        tokens.push(mask ? { kind: 'notSet', mask, members } : { kind: 'notSet', members });
+      } else throw new Error('“^” must be followed by “{”, “@”, or “=”');
     } else if (ch === '@' || ch === '=') {
       tokens.push(readReference());
     } else {
@@ -418,15 +447,21 @@ export function compileKashidaPatterns(text: string): KashidaPatternSet {
 // ---------------------------------------------------------------------------
 // Matching
 
-function matchToken(t: Token, g: readonly Grapheme[], i: number): boolean {
-  const x = g[i]!;
+function matchToken(t: Token, x: Grapheme, form: number): boolean {
   switch (t.kind) {
     case 'any': return isJoining(x.type);
     case 'literal': return x.base === t.cp;
-    case 'group': return rasmMatches(t.group, x.group, formOf(g, i));
-    case 'exact': return x.group === t.group;
-    case 'set': return t.members.some((m) => matchToken(m, g, i));
-    case 'notSet': return isJoining(x.type) && !t.members.some((m) => matchToken(m, g, i));
+    case 'group': return x.groupId < GROUP_COUNT && t.mask[form * GROUP_COUNT + x.groupId] === 1;
+    case 'exact': return x.groupId === t.groupId;
+    case 'set':
+      if (t.mask !== undefined) return x.groupId < GROUP_COUNT && t.mask[form * GROUP_COUNT + x.groupId] === 1;
+      for (let i = 0; i < t.members.length; i++) if (matchToken(t.members[i]!, x, form)) return true;
+      return false;
+    case 'notSet':
+      if (!isJoining(x.type)) return false;
+      if (t.mask !== undefined) return !(x.groupId < GROUP_COUNT && t.mask[form * GROUP_COUNT + x.groupId] === 1);
+      for (let i = 0; i < t.members.length; i++) if (matchToken(t.members[i]!, x, form)) return false;
+      return true;
   }
 }
 
@@ -448,19 +483,28 @@ function guardFloor(guard: Guard | undefined): number {
 function resolveRun(g: readonly Grapheme[], run: readonly number[], set: KashidaPatternSet, out: KashidaPoint[]): void {
   const len = run.length;
   if (len < 2) return;
+  const forms = new Uint8Array(len);
+  for (let r = 0; r < len; r++) forms[r] = formCodeOf(g, run[r]!);
+  const lastIsC = g[run[len - 1]!]!.type === 'C';
   const priorities: (number | undefined)[] = new Array(len - 1).fill(undefined);
-  for (const p of set.patterns) {
+  const patterns = set.patterns;
+  for (let pi = 0; pi < patterns.length; pi++) {
+    const p = patterns[pi]!;
     if (!guardMatches(p.guard, len)) continue;
-    const floor = guardFloor(p.guard);
     const m = p.tokens.length;
     if (m > len) continue;
-    for (let start = 0; start + m <= len; start++) {
-      if (p.leading && start !== 0) continue;
-      // A join-causing last member (a tatweel, a ZWJ tail) joins on, so
-      // nothing in that run is final.
-      if (p.trailing && (start + m !== len || g[run[len - 1]!]!.type === 'C')) continue;
+    const floor = guardFloor(p.guard);
+    const startLo = p.trailing ? len - m : 0;
+    const startHi = p.leading ? 0 : len - m;
+    if (p.trailing && (lastIsC || startLo > startHi)) continue;
+    for (let start = startLo; start <= startHi; start++) {
       let matched = true;
-      for (let k = 0; k < m && matched; k++) matched = matchToken(p.tokens[k]!, g, run[start + k]!);
+      for (let k = 0; k < m; k++) {
+        if (!matchToken(p.tokens[k]!, g[run[start + k]!]!, forms[start + k]!)) {
+          matched = false;
+          break;
+        }
+      }
       if (!matched) continue;
       for (let gap = 0; gap <= m; gap++) {
         const w = p.weights[gap];
@@ -480,76 +524,33 @@ function resolveRun(g: readonly Grapheme[], run: readonly number[], set: Kashida
   }
 }
 
+const pointsCache = new WeakMap<KashidaPatternSet, Map<string, readonly KashidaPoint[]>>();
+const POINTS_CACHE_MAX = 50_000;
+
 /** The kashida points of `word` under `set`, in logical order. Text that
  *  is not Arabic-like (no joining letter) has none. */
 export function findKashidaPoints(word: string, set: KashidaPatternSet): KashidaPoint[] {
+  if (word.length < 2) return [];
+  let byWord = pointsCache.get(set);
+  if (byWord === undefined) {
+    byWord = new Map();
+    pointsCache.set(set, byWord);
+  }
+  const hit = byWord.get(word);
+  if (hit !== undefined) return hit.length === 0 ? [] : hit.slice();
   const g = splitGraphemes(word);
   const out: KashidaPoint[] = [];
   for (const run of joinedRuns(g)) resolveRun(g, run, set, out);
-  return out;
+  if (byWord.size >= POINTS_CACHE_MAX) {
+    let drop = POINTS_CACHE_MAX >> 2;
+    for (const k of byWord.keys()) {
+      byWord.delete(k);
+      if (--drop <= 0) break;
+    }
+  }
+  byWord.set(word, out);
+  return out.length === 0 ? [] : out.slice();
 }
-
-// ---------------------------------------------------------------------------
-// Built-in sets (data/*.pat of raqim-kashida, verbatim but for comments
-// shortened)
-
-const NASKH = String.raw`
-# Classical Arabic Naskh, after Benatia, Elyaakoubi & Lazrek (2006),
-# TUGboat 27(2):137–146, fig. 25, overridden by Fawzi Salim Afifi,
-# "Learning Arabic Calligraphy", part 3. 9\6 recommended, 6\3 neutral,
-# 3\0 discouraged; [:4:] makes 4-letter runs best.
-[:4:] @Beh 9\6 @Tah
-[:4:] @Beh 6\3 {@Alef @Meem @Noon @Heh}
-[:4:] @Beh 3\0 {@Hah @Dal @Reh @Lam}
-[:4:] @Hah 9\6 @Tah
-[:4:] @Hah 3\0 {@Alef @Hah @Dal @Reh @Ain @Kaf @Lam @Meem @Noon @Heh @Waw}
-[:4:] @Ain 9\6 @Tah
-[:4:] @Ain 3\0 {@Alef @Hah @Dal @Reh @Ain @Lam @Meem @Noon @Heh}
-[:4:] {@Seen @Sad @Tah} 6\3 {@Alef @Beh @Reh @Seen @Sad @Tah @Kaf @Lam @Noon}
-[:4:] {@Seen @Sad @Tah} 3\0 {@Hah @Dal @Ain @Feh @Qaf @Meem @Heh @Waw}
-[:4:] @Feh 9\6 @Tah
-[:4:] @Feh 6\3 @Alef
-[:4:] @Feh 3\0 {@Hah @Dal @Reh @Ain @Lam @Meem @Waw}
-[:4:] @Meem 6\3 {@Tah @Dal @Reh}
-[:4:] @Meem 3\0 {@Alef @Hah @Ain @Kaf @Lam @Meem @Noon @Heh @Waw}
-[:4:] @Heh 6\3 @Beh
-[:4:] @Heh 3\0 {@Alef @Seen @Reh @Dal @Lam @Heh}
-# A word ending in a pronoun heh is best stretched just before it.
-* 9 @Heh .
-# Afifi: nothing before sad, ain, waw, heh or a final feh/qaf/yeh (hah
-# connects from the top), nothing after kaf or lam.
-! {@Hah @Sad @Ain @Waw}
-! {@Feh @Qaf @Yeh @Yeh_Barree} .
-{@Kaf @Lam} !
-# An initial beh before a high medial tooth, or before the ascending one.
-. @Beh 2 @Beh {@Beh @Seen}
-. @Beh 6 @Beh {@Noon @Reh} .
-. @Beh ! @Beh @Beh {@Reh @Noon} .
-`;
-
-const SIMPLE = String.raw`
-# The Microsoft rules, weakest first.
-3 * .
-4 {@Waw @Ain @Qaf @Feh} .
-5 @Beh {@Reh @Yeh @Yeh_Barree} .
-6 {@Alef @Tah @Lam @Kaf @Gaf} .
-7 {@Heh @Dal} .
-{@Seen @Sad} 8 *
-@Tatweel 9
-@Lam ! @Alef
-`;
-
-const NASTALIQ = String.raw`
-# Naskh tailored after Afifi's Silsilat taalim al-khatt al-arabi, part 9.
-use naskh
-* 6\3 @Heh .
-@Seen 9
-{@Kaf @Lam} !
-. @Beh !
-! {@Ain @Feh @Qaf @Tah @Hah @Sad @Waw}
-! @Heh *
-! {@Yeh @Yeh_Barree} .
-`;
 
 const compiled = new Map<KashidaPatternSetName, KashidaPatternSet>();
 

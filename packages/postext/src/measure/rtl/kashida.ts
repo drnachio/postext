@@ -83,8 +83,24 @@ interface ChosenPoint {
   priority: number;
 }
 
-const chosenCache = new Map<string, readonly ChosenPoint[]>();
+const chosenCaches = new Map<string, Map<string, readonly ChosenPoint[]>>();
+let chosenEntries = 0;
+let lastChosenScope: { patterns: KashidaPatternSetName; perWord: number; map: Map<string, readonly ChosenPoint[]> } | null = null;
 const CHOSEN_CACHE_LIMIT = 400_000;
+
+function chosenCacheFor(patterns: KashidaPatternSetName, perWord: number): Map<string, readonly ChosenPoint[]> {
+  if (lastChosenScope !== null && lastChosenScope.patterns === patterns && lastChosenScope.perWord === perWord) {
+    return lastChosenScope.map;
+  }
+  const key = `${patterns}:${perWord}`;
+  let map = chosenCaches.get(key);
+  if (map === undefined) {
+    map = new Map();
+    chosenCaches.set(key, map);
+  }
+  lastChosenScope = { patterns, perWord, map };
+  return map;
+}
 
 /** Whether `text[i]` is a tatweel the author typed as an elongation: one
  *  that carries no mark (a tatweel under a mark seats it). */
@@ -99,9 +115,9 @@ function bareTatweelAt(text: string, i: number): boolean {
  *  with a tatweel the author typed takes it alone (after the run it
  *  starts). */
 export function chosenKashidaPoints(word: string, patterns: KashidaPatternSetName, perWord: number): readonly ChosenPoint[] {
-  const key = `${patterns}${perWord}\x00${word}`;
-  const hit = chosenCache.get(key);
-  if (hit) return hit;
+  let byWord = chosenCacheFor(patterns, perWord);
+  const hit = byWord.get(word);
+  if (hit !== undefined) return hit;
   let out: ChosenPoint[];
   const typed = word.indexOf(TATWEEL);
   let bare = -1;
@@ -117,15 +133,37 @@ export function chosenKashidaPoints(word: string, patterns: KashidaPatternSetNam
     out = [{ offset: end, priority: 9 }];
   } else {
     const all = findKashidaPoints(word, kashidaPatternSet(patterns));
-    all.sort((a, b) => b.priority - a.priority || b.offset - a.offset);
-    out = [];
-    for (const p of all) {
-      if (out.length >= perWord) break;
-      if (!out.some((q) => q.offset === p.offset)) out.push({ offset: p.offset, priority: p.priority });
+    if (perWord === 1) {
+      let bestOffset = -1;
+      let bestPriority = -1;
+      for (let i = 0; i < all.length; i++) {
+        const p = all[i]!;
+        if (p.priority > bestPriority || (p.priority === bestPriority && p.offset > bestOffset)) {
+          bestPriority = p.priority;
+          bestOffset = p.offset;
+        }
+      }
+      out = bestOffset >= 0 ? [{ offset: bestOffset, priority: bestPriority }] : [];
+    } else {
+      all.sort((a, b) => b.priority - a.priority || b.offset - a.offset);
+      out = [];
+      for (let i = 0; i < all.length; i++) {
+        if (out.length >= perWord) break;
+        const p = all[i]!;
+        let dup = false;
+        for (let j = 0; j < out.length; j++) if (out[j]!.offset === p.offset) { dup = true; break; }
+        if (!dup) out.push({ offset: p.offset, priority: p.priority });
+      }
     }
   }
-  if (chosenCache.size >= CHOSEN_CACHE_LIMIT) chosenCache.clear();
-  chosenCache.set(key, out);
+  if (chosenEntries >= CHOSEN_CACHE_LIMIT) {
+    chosenCaches.clear();
+    chosenEntries = 0;
+    lastChosenScope = null;
+    byWord = chosenCacheFor(patterns, perWord);
+  }
+  byWord.set(word, out);
+  chosenEntries++;
   return out;
 }
 
@@ -194,6 +232,8 @@ interface Candidate {
   /** Offset in the segment's text as written. */
   offset: number;
   priority: number;
+  /** Width of one tatweel in this segment's font. */
+  unit: number;
   /** Tatweels inserted so far, and the most it may take. */
   count: number;
   max: number;
@@ -216,7 +256,6 @@ export function distributeKashida(
 ): { segments: VDTLineSegment[]; added: number; count: number } | null {
   if (width <= 0) return null;
   const cands: Candidate[] = [];
-  const tatweel = new Map<number, number>();
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
     if (!elongatable(seg)) continue;
@@ -225,8 +264,10 @@ export function distributeKashida(
     const unit = widthOf(seg, TATWEEL);
     const max = unit > 0 ? Math.floor(options.maxLengthPx / unit + 1e-6) : 0;
     if (max <= 0) continue;
-    tatweel.set(i, unit);
-    for (const p of pts) cands.push({ seg: i, offset: p.offset, priority: p.priority, count: 0, max, done: false });
+    for (let j = 0; j < pts.length; j++) {
+      const p = pts[j]!;
+      cands.push({ seg: i, offset: p.offset, priority: p.priority, unit, count: 0, max, done: false });
+    }
   }
   if (cands.length === 0) return null;
   // Best first; between equals, the one nearer the line's end.
@@ -238,14 +279,16 @@ export function distributeKashida(
   const EPS = 1e-6;
   for (let progressed = true; progressed;) {
     progressed = false;
-    for (const c of cands) {
+    for (let ci = 0; ci < cands.length; ci++) {
+      const c = cands[ci]!;
       if (c.done || c.count >= c.max) continue;
-      if (tatweel.get(c.seg)! > remaining + EPS) continue;
+      if (c.unit > remaining + EPS) continue;
       const seg = out[c.seg]!;
       // Where the point stands in the text now: past the tatweels already
       // inserted before it, and after this point's own.
       let at = c.offset;
-      for (const o of seg.kashida ?? []) if (o < at) at++;
+      const ks = seg.kashida;
+      if (ks !== undefined) for (let ki = 0; ki < ks.length; ki++) if (ks[ki]! < at) at++;
       const next = withTatweel(seg, at);
       const w = widthOf(next, next.text);
       const delta = w - seg.width;
@@ -290,12 +333,18 @@ export function justifyLinesWithKashida(
     const line = lines[i]!;
     if (line.isLastLine || line.ragged || !line.segments || line.wordOverflow) continue;
     const target = lineWidth(i);
-    const natural = line.segments.reduce((s, seg) => s + seg.width, 0);
+    const segs = line.segments;
+    let natural = 0;
+    let spaceCount = 0;
+    for (let s = 0; s < segs.length; s++) {
+      const seg = segs[s]!;
+      natural += seg.width;
+      if (seg.kind === 'space') spaceCount++;
+    }
     // The word spaces open up a little first (to `SPACE_SHARE` of their
     // width); the kashidas take what is beyond.
-    const spaceCount = line.segments.reduce((n, seg) => n + (seg.kind === 'space' ? 1 : 0), 0);
     const spaceShare = spaceCount * normalSpaceWidth * (SPACE_SHARE - 1);
-    const done = distributeKashida(line.segments, target - natural - spaceShare, options, widthOf);
+    const done = distributeKashida(segs, target - natural - spaceShare, options, widthOf);
     if (!done) continue;
     const ratios = justifiedSpaceRatios(done.segments, target, normalSpaceWidth);
     const ratio = ratios.justifiedSpaceRatio;

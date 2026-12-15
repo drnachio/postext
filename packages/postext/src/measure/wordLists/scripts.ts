@@ -34,7 +34,7 @@ export function wordListScriptOf(code: number): WordListScript | undefined {
 export function hasWordListScript(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
     const c = text.charCodeAt(i);
-    if (c >= 0x0e01 && wordListScriptOf(c) !== undefined) return true;
+    if (c >= 0x0e01 && (c <= 0x17dd || (c >= 0xa9e0 && c <= 0xaa7f)) && wordListScriptOf(c) !== undefined) return true;
   }
   return false;
 }

@@ -1,7 +1,7 @@
 // Where a line may break and how gaps stretch: Latin and question-mark
 // spaces, number glue, line-start and line-end prohibitions, title
 // brackets, note and keep-all breaks (#1276: split out of cjkCompose.ts).
-import { isCjkGrapheme, cjkClassOf, isFullwidthDigit, isFullwidthAlnum, type CjkLineBreakLevel, isJapaneseLineBreak, isLineStartProhibited, isLineEndProhibited, isLabelEndProhibited, cjkBreakAllowed, type CjkClass } from '../cjkClasses.js';
+import { isCjkGrapheme, cjkClassOf, isFullwidthDigit, isFullwidthAlnum, isEnclosedAlphanumeric, getCjkCircledNumbers, type CjkLineBreakLevel, isJapaneseLineBreak, isLineStartProhibited, isLineEndProhibited, isLabelEndProhibited, cjkBreakAllowed, type CjkClass } from '../cjkClasses.js';
 import { lastGrapheme } from '../../graphemes.js';
 import { type CjkComposition, isLatinSpacingLatin, isLatinSpacingHan, latinSpacingPx } from '../cjkPunctuation.js';
 import { emOfFont, charUnitIn, QUESTION_MARKS } from './prepareUnits.js';
@@ -192,10 +192,13 @@ const isFullwidthNumberJoin = (cp: number): boolean => cp === 0xFF0E || cp === 0
  *  like Han when the line is justified, but the line never breaks inside. */
 function fullwidthGlue(units: readonly Unit[], k: number): boolean {
   const a = units[k - 1];
+  if (a === undefined || a.kind !== 'text' || a.run || a.graphemes !== 1) return false;
+  const ac = a.text.charCodeAt(0);
+  if (ac < 0xFF0C || ac > 0xFF5A) return false;
   const b = units[k];
-  if (fullwidthUnit(a, isFullwidthAlnum) && fullwidthUnit(b, isFullwidthAlnum)) return true;
-  if (fullwidthUnit(a, isFullwidthDigit) && fullwidthUnit(b, isFullwidthNumberJoin) && fullwidthUnit(units[k + 1], isFullwidthDigit)) return true;
-  return fullwidthUnit(a, isFullwidthNumberJoin) && fullwidthUnit(b, isFullwidthDigit) && fullwidthUnit(units[k - 2], isFullwidthDigit);
+  if (isFullwidthAlnum(ac) && fullwidthUnit(b, isFullwidthAlnum)) return true;
+  if (isFullwidthDigit(ac) && fullwidthUnit(b, isFullwidthNumberJoin) && fullwidthUnit(units[k + 1], isFullwidthDigit)) return true;
+  return isFullwidthNumberJoin(ac) && fullwidthUnit(b, isFullwidthDigit) && fullwidthUnit(units[k - 2], isFullwidthDigit);
 }
 
 /** The grapheme a unit opens (`first`) or ends (`last`) with, which a
@@ -222,7 +225,12 @@ export function endProhibited(a: Unit, level: CjkLineBreakLevel): boolean {
 /** Whether unit `a` ends with a circled number set as a Chinese character
  *  (①, #637), which no line ends on at `level` (`isLabelEndProhibited`). */
 function labelEnd(a: Unit, level: CjkLineBreakLevel): boolean {
-  return a.kind === 'text' && a.lastCjk && a.text !== '' && isLabelEndProhibited(lastGrapheme(a.text), level);
+  if (a.kind !== 'text' || !a.lastCjk || level === 'none' || level === 'ja-loose' || !getCjkCircledNumbers()) return false;
+  const t = a.text;
+  const len = t.length;
+  if (len === 0) return false;
+  if (len === 1) return isEnclosedAlphanumeric(t.charCodeAt(0));
+  return isLabelEndProhibited(lastGrapheme(t), level);
 }
 
 /** Whether a line may break before each unit (index 0 is never a break).
@@ -232,6 +240,8 @@ function labelEnd(a: Unit, level: CjkLineBreakLevel): boolean {
  *  never breaks at the 、 or ・ set solid inside it (`Unit.solid`). */
 export function breakOpportunities(units: readonly Unit[], level: CjkLineBreakLevel): Uint8Array {
   const out = new Uint8Array(units.length);
+  const ja = isJapaneseLineBreak(level);
+  const checkLabel = level !== 'none' && level !== 'ja-loose' && getCjkCircledNumbers();
   // The last unit before `k` that is not a space.
   let ink = -1;
   for (let k = 1; k < units.length; k++) {
@@ -260,24 +270,32 @@ export function breakOpportunities(units: readonly Unit[], level: CjkLineBreakLe
     }
     if (b.glueBefore || a.solid || b.solid) continue;
     if (numberGlue(a, b) || fullwidthGlue(units, k)) continue;
-    if (cjkBreakAllowed(a.last, a.lastCjk, b.first, b.firstCjk, level, edgeGrapheme(a, 'last', level), edgeGrapheme(b, 'first', level)) && !labelEnd(a, level)) out[k] = 1;
+    const aG = ja ? edgeGrapheme(a, 'last', level) : undefined;
+    const bG = ja ? edgeGrapheme(b, 'first', level) : undefined;
+    if (cjkBreakAllowed(a.last, a.lastCjk, b.first, b.firstCjk, level, aG, bG) && (!checkLabel || !labelEnd(a, level))) out[k] = 1;
   }
   return out;
 }
 
-/** Opening and closing brackets of a book title: 《》 and 〈〉 and their
- *  vertical presentation forms. */
-const TITLE_OPEN = '《〈︽︿';
-const TITLE_CLOSE = '》〉︾﹀';
-
-/** The kind of title bracket unit `u` is, when it is one: the index of a
- *  typed 《〈 (or 》〉) in {@link TITLE_OPEN} ({@link TITLE_CLOSE}), or -1 for
- *  a bracket `cjk.bookTitleMark` added round a `:book[…]` title (『』 in
- *  Japan); undefined for any other unit. */
+/** The kind of title bracket unit `u` is, when it is one: 0–3 for typed
+ *  《 〈 ︽ ︿ (or 》 〉 ︾ ﹀), or -1 for a bracket `cjk.bookTitleMark` added
+ *  round a `:book[…]` title (『』 in Japan); undefined for any other unit. */
 function titleBracket(u: Unit, side: 'open' | 'close'): number | undefined {
   if (u.kind !== 'text' || u.graphemes !== 1 || u.note) return undefined;
-  const typed = (side === 'open' ? TITLE_OPEN : TITLE_CLOSE).indexOf(u.text);
-  if (typed >= 0) return typed;
+  if (u.text.length === 1) {
+    const c = u.text.charCodeAt(0);
+    if (side === 'open') {
+      if (c === 0x300A) return 0;
+      if (c === 0x3008) return 1;
+      if (c === 0xFE3D) return 2;
+      if (c === 0xFE3F) return 3;
+    } else {
+      if (c === 0x300B) return 0;
+      if (c === 0x3009) return 1;
+      if (c === 0xFE3E) return 2;
+      if (c === 0xFE40) return 3;
+    }
+  }
   return u.style.inserted && u.first === (side === 'open' ? 'opening' : 'closing') ? -1 : undefined;
 }
 

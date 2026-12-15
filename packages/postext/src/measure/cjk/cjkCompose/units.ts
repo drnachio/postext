@@ -9,7 +9,7 @@ import { type RichToken, spanScriptFields, pickSpanFont, charStyleFace } from '.
 import { type CjkClass, isCjkGrapheme, isWordInnerMark } from '../cjkClasses.js';
 import { hasCJK } from '../cjk.js';
 import { graphemesOf } from '../../graphemes.js';
-import { isBreakingSpace } from '../../spaces.js';
+import { isBreakingSpaceCode } from '../../spaces.js';
 import { getMeasureRegion, getMeasureUprightDigits, fontEm, measuringVertically } from '../../vertical.js';
 import { verticalRuns } from '../../../writing/writingMode.js';
 import type { RubyGeometry } from '../cjkAnnotate.js';
@@ -59,11 +59,58 @@ export function isCjkParagraph(text: string): boolean {
   // Whether the character before the run of spaces is CJK.
   let spaceAfterCjk = false;
   let lastCjk = false;
-  for (const ch of text) {
-    if (isBreakingSpace(ch)) {
-      if (!inSpace) spaceAfterCjk = lastCjk;
-      inSpace = true;
+  const len = text.length;
+  for (let i = 0; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) {
+      inSpace = false;
+      lastCjk = true;
+      letters++;
       continue;
+    }
+    if (c < 0x0300) {
+      if (c === 0x20 || (c >= 0x09 && c <= 0x0D)) {
+        if (!inSpace) spaceAfterCjk = lastCjk;
+        inSpace = true;
+      } else {
+        if (inSpace && !spaceAfterCjk) spaces++;
+        inSpace = false;
+        lastCjk = false;
+      }
+      continue;
+    }
+    if (c >= 0x3000 && c <= 0x30FF) {
+      if ((c >= 0x302A && c <= 0x302F) || c === 0x3099 || c === 0x309A) continue;
+      inSpace = false;
+      lastCjk = true;
+      if ((c >= 0x3040 && c <= 0x309F) || (c >= 0x30A1 && c <= 0x30FA) || c >= 0x30FC || (c >= 0x3005 && c <= 0x3007)) letters++;
+      continue;
+    }
+    if (c >= 0xFF00 && c <= 0xFFEF) {
+      const hangul = spacedHangul && c >= 0xFFA0 && c <= 0xFFDC;
+      const cjk = !hangul;
+      if (inSpace && !spaceAfterCjk && !cjk) spaces++;
+      inSpace = false;
+      lastCjk = cjk;
+      if (!hangul && c >= 0xFF66 && c <= 0xFF9F) letters++;
+      continue;
+    }
+    let ch: string;
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < len) {
+      const lo = text.charCodeAt(i + 1);
+      if (lo >= 0xDC00 && lo <= 0xDFFF) {
+        ch = text.slice(i, i + 2);
+        i++;
+      } else {
+        ch = text[i]!;
+      }
+    } else {
+      if (isBreakingSpaceCode(c)) {
+        if (!inSpace) spaceAfterCjk = lastCjk;
+        inSpace = true;
+        continue;
+      }
+      ch = text[i]!;
     }
     if (MARK_RE.test(ch)) continue;
     const hangul = spacedHangul && HANGUL_RE.test(ch);

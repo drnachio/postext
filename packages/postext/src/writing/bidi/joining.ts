@@ -16,9 +16,24 @@ const JOINING_TYPE_NAMES: readonly JoiningType[] = ['U', 'C', 'D', 'R', 'L', 'T'
 // The joining codes.
 const JT_U = 0, JT_C = 1, JT_D = 2, JT_R = 3, JT_L = 4, JT_T = 5;
 
+/** Flat O(1) Joining_Type lookup for U+0000–U+08FF (ASCII, Latin, Greek,
+ *  Cyrillic, Hebrew, and all Arabic blocks), built on first use (#2176). */
+let lowJoining: Uint8Array | null = null;
+
+function buildLowJoining(): Uint8Array {
+  const table = new Uint8Array(0x0900); // default JT_U = 0
+  for (let i = 0; i < JOINING_TYPE_RANGES.length; i += 3) {
+    const first = JOINING_TYPE_RANGES[i]!;
+    if (first > 0x08FF) break;
+    const last = Math.min(JOINING_TYPE_RANGES[i + 1]!, 0x08FF);
+    table.fill(JOINING_TYPE_RANGES[i + 2]!, first, last + 1);
+  }
+  lowJoining = table;
+  return table;
+}
+
 function joiningCode(cp: number): number {
-  // Below U+00AD every character is non-joining.
-  if (cp < 0xAD) return JT_U;
+  if (cp >= 0 && cp < 0x0900) return (lowJoining ?? buildLowJoining())[cp]!;
   return rangeLookup(JOINING_TYPE_RANGES, cp, JT_U);
 }
 

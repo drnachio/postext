@@ -322,18 +322,34 @@ export function isInseparablePair(a: string, b: string): boolean {
   return ca === cb && (ca === 0x2014 || ca === 0x2015 || ca === 0x2026 || ca === 0x2025);
 }
 
-const OPENING = new Set('（〔［｛【〖《〈「『〘〚〝“‘([{«‹︵︷︹︻︽︿﹁﹃﹇﹙﹛﹝︗｟｢⦅');
-const CLOSING = new Set('）〕］｝】〗》〉」』〙〛〞〟”’)]}»›︶︸︺︼︾﹀﹂﹄﹈﹚﹜﹞︘｠｣⦆');
-const PAUSE = new Set('、，；：,;:﹐﹑﹔﹕︐︑︓︔､');
-const STOP = new Set('。．！？.!?‼⁇⁈⁉﹒﹖﹗︒︕︖｡');
-const INTERPUNCT = new Set('·‧・･');
-const ITERATION = new Set('々〻ゝゞヽヾーｰ〱〲〳〴〵');
-const DASH = new Set('—―⸺⸻︱︲﹘');
-const ELLIPSIS = new Set('…‥⋯︙︰');
-const CONNECTOR = new Set('–～〜~〰゠');
-const SOLIDUS = new Set('/／');
-const PREFIX = new Set('¥$€£₩￥＄￡￦±−＋﹩₽₹');
-const POSTFIX = new Set('%‰‱°℃℉′″％￠﹪');
+/** Single code-point table folding the 12 punctuation/symbol sets plus U+3000
+ *  and U+200B into one O(1) lookup (precedence identical to the original
+ *  cascade, #2176). */
+const CHAR_CLASS = new Map<number, CjkClass>();
+{
+  const sets: readonly [CjkClass, string][] = [
+    ['opening', '（〔［｛【〖《〈「『〘〚〝“‘([{«‹︵︷︹︻︽︿﹁﹃﹇﹙﹛﹝︗｟｢⦅'],
+    ['closing', '）〕］｝】〗》〉」』〙〛〞〟”’)]}»›︶︸︺︼︾﹀﹂﹄﹈﹚﹜﹞︘｠｣⦆'],
+    ['pause', '、，；：,;:﹐﹑﹔﹕︐︑︓︔､'],
+    ['stop', '。．！？.!?‼⁇⁈⁉﹒﹖﹗︒︕︖｡'],
+    ['interpunct', '·‧・･'],
+    ['iteration', '々〻ゝゞヽヾーｰ〱〲〳〴〵'],
+    ['dash', '—―⸺⸻︱︲﹘'],
+    ['ellipsis', '…‥⋯︙︰'],
+    ['connector', '–～〜~〰゠'],
+    ['solidus', '/／'],
+    ['prefix', '¥$€£₩￥＄￡￦±−＋﹩₽₹'],
+    ['postfix', '%‰‱°℃℉′″％￠﹪'],
+  ];
+  CHAR_CLASS.set(0x3000, 'ideoSpace');
+  CHAR_CLASS.set(0x200B, 'zwsp');
+  for (const [cls, chars] of sets) {
+    for (const ch of chars) {
+      const cp = ch.codePointAt(0)!;
+      if (!CHAR_CLASS.has(cp)) CHAR_CLASS.set(cp, cls);
+    }
+  }
+}
 
 /** The squared Latin abbreviations of units in the CJK compatibility
  *  block: ㍱ hPa to ㍺ IU, ㎀ pA to ㏟ A∕m, ㏿ gal. They follow a number as
@@ -399,19 +415,12 @@ export function isLabelEndProhibited(grapheme: string | undefined, level: CjkLin
  *  numbers too, unless the document sets them as Western letters
  *  ({@link setCjkCircledNumbers}). */
 function isCjkCodePoint(cp: number): boolean {
-  if (cp >= 0x3371 && cp <= 0x33FF && isUnitSquare(cp)) return false;
+  if (cp >= 0x4E00 && cp <= 0x9FFF) return true; // unified ideographs
+  if (cp >= 0x3000 && cp <= 0x4DBF) return !(cp >= 0x3371 && cp <= 0x33FF && isUnitSquare(cp));
   if (cp >= 0x2460 && cp <= 0x2793 && isEnclosedAlphanumeric(cp)) return enclosedAsCjk;
   return (cp >= 0x1100 && cp <= 0x11FF) // Hangul Jamo
     || (cp >= 0x2E80 && cp <= 0x2FDF) // CJK and Kangxi radicals
     || (cp >= 0x2FF0 && cp <= 0x2FFF) // ideographic description characters
-    || (cp >= 0x3000 && cp <= 0x303F) // CJK symbols and punctuation
-    || (cp >= 0x3040 && cp <= 0x30FF) // kana
-    || (cp >= 0x3100 && cp <= 0x312F) // bopomofo
-    || (cp >= 0x3130 && cp <= 0x318F) // Hangul compatibility Jamo
-    || (cp >= 0x3190 && cp <= 0x31FF) // kanbun, bopomofo extended, CJK strokes, katakana extension
-    || (cp >= 0x3200 && cp <= 0x33FF) // enclosed CJK, CJK compatibility
-    || (cp >= 0x3400 && cp <= 0x4DBF) // Extension A
-    || (cp >= 0x4E00 && cp <= 0x9FFF) // unified ideographs
     || (cp >= 0xA960 && cp <= 0xA97F) // Hangul Jamo extended A
     || (cp >= 0xAC00 && cp <= 0xD7FF) // Hangul syllables, Jamo extended B
     || (cp >= 0xF900 && cp <= 0xFAFF) // compatibility ideographs
@@ -428,25 +437,16 @@ const PICTOGRAPHIC_RE = /\p{Extended_Pictographic}/u;
 
 /** The class of a grapheme, read from its first code point. */
 export function cjkClassOf(grapheme: string): CjkClass {
-  const ch = grapheme.length === 1 ? grapheme : String.fromCodePoint(grapheme.codePointAt(0)!);
-  if (ch === '\u3000') return 'ideoSpace';
-  if (ch === '\u200B') return 'zwsp';
-  if (OPENING.has(ch)) return 'opening';
-  if (CLOSING.has(ch)) return 'closing';
-  if (PAUSE.has(ch)) return 'pause';
-  if (STOP.has(ch)) return 'stop';
-  if (INTERPUNCT.has(ch)) return 'interpunct';
-  if (ITERATION.has(ch)) return 'iteration';
-  if (DASH.has(ch)) return 'dash';
-  if (ELLIPSIS.has(ch)) return 'ellipsis';
-  if (CONNECTOR.has(ch)) return 'connector';
-  if (SOLIDUS.has(ch)) return 'solidus';
-  if (PREFIX.has(ch)) return 'prefix';
-  if (POSTFIX.has(ch)) return 'postfix';
-  const cp = ch.codePointAt(0)!;
-  if (isUnitSquare(cp)) return 'postfix';
+  const c0 = grapheme.charCodeAt(0);
+  // Fast path: CJK Unified Ideographs & Extension A (never in CHAR_CLASS).
+  if (c0 >= 0x4E00 && c0 <= 0x9FFF) return 'ideograph';
+  if (c0 >= 0x3400 && c0 <= 0x4DBF) return 'ideograph';
+  const cp = c0 >= 0xD800 && c0 <= 0xDBFF ? grapheme.codePointAt(0)! : c0;
+  const mapped = CHAR_CLASS.get(cp);
+  if (mapped !== undefined) return mapped;
+  if (cp >= 0x3371 && cp <= 0x33FF && isUnitSquare(cp)) return 'postfix';
   if (isCjkCodePoint(cp)) return 'ideograph';
-  if (cp >= 0x2190 && PICTOGRAPHIC_RE.test(ch)) return 'ideograph';
+  if (cp >= 0x2190 && PICTOGRAPHIC_RE.test(grapheme.length === 1 ? grapheme : String.fromCodePoint(cp))) return 'ideograph';
   return 'western';
 }
 
@@ -457,16 +457,19 @@ export function cjkClassOf(grapheme: string): CjkClass {
  *  – ~) are Chinese marks, except the apostrophe or the interpunct of a
  *  Latin word, which the unit builder keeps in it. */
 export function isCjkGrapheme(grapheme: string): boolean {
-  const cp = grapheme.codePointAt(0)!;
-  if (cp < 0x80) return false;
+  const c0 = grapheme.charCodeAt(0);
+  if (c0 < 0x80) return false;
+  if (c0 >= 0x4E00 && c0 <= 0x9FFF) return true;
+  if (c0 >= 0x3400 && c0 <= 0x4DBF) return true;
+  const cp = c0 >= 0xD800 && c0 <= 0xDBFF ? grapheme.codePointAt(0)! : c0;
   if (isCjkCodePoint(cp)) return true;
-  switch (grapheme[0]) {
-    case '\u2014': case '\u2015': case '\u2E3A': case '\u2E3B': // — ― ⸺ ⸻
-    case '\u2026': case '\u2025': case '\u22EF': // … ‥ ⋯
-    case '\u00B7': case '\u2027': // · ‧
-    case '\u201C': case '\u201D': case '\u2018': case '\u2019': // “ ” ‘ ’
-    case '\u2013': // –
-    case '\u200B':
+  switch (c0) {
+    case 0x2014: case 0x2015: case 0x2E3A: case 0x2E3B: // — ― ⸺ ⸻
+    case 0x2026: case 0x2025: case 0x22EF: // … ‥ ⋯
+    case 0x00B7: case 0x2027: // · ‧
+    case 0x201C: case 0x201D: case 0x2018: case 0x2019: // “ ” ‘ ’
+    case 0x2013: // –
+    case 0x200B:
       return true;
   }
   return cp >= 0x2190 && PICTOGRAPHIC_RE.test(grapheme);
@@ -499,7 +502,7 @@ export function isWordInnerMark(grapheme: string, prev: string | undefined, next
 export function isTrimmableMark(cp: number, shared: boolean): boolean {
   if (cp < 0xAB) return false;
   if (cp < 0x2E80 && !shared) return false;
-  switch (cjkClassOf(String.fromCodePoint(cp))) {
+  switch (CHAR_CLASS.get(cp)) {
     case 'opening': case 'closing': case 'pause': case 'stop': case 'interpunct': case 'ideoSpace':
       return true;
     default:

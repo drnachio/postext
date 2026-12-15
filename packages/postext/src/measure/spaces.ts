@@ -28,9 +28,21 @@ export const WORDS_AND_SPACES_RE = /(?:[^\s]|[\u00A0\u2007\u202F\uFEFF\u3000])+|
  *  the separators). */
 export const BREAKING_SPACE_RUNS_SPLIT_RE = /([^\S\u00A0\u2007\u202F\uFEFF\u3000]+)/;
 
+/** Whether `cp` (a UTF-16 code unit / code point) is breaking whitespace. */
+export function isBreakingSpaceCode(cp: number): boolean {
+  if (cp === 0x20) return true;
+  if (cp > 0x20) {
+    if (cp < 0x1680 || cp >= 0x3000) return false;
+    return cp === 0x1680 || (cp >= 0x2000 && cp <= 0x200A && cp !== 0x2007) || cp === 0x2028 || cp === 0x2029 || cp === 0x205F;
+  }
+  return cp >= 0x09 && cp <= 0x0D;
+}
+
 /** Whether `ch` (one character) is whitespace a line may break at. */
 export function isBreakingSpace(ch: string | undefined): boolean {
-  return ch !== undefined && BREAKING_SPACE_RE.test(ch);
+  if (ch === undefined || ch.length === 0) return false;
+  if (ch.length === 1) return isBreakingSpaceCode(ch.charCodeAt(0));
+  return BREAKING_SPACE_RE.test(ch);
 }
 
 /** A word of a reference label that keeps to the word before it: one that

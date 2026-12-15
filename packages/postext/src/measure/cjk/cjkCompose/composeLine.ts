@@ -13,19 +13,7 @@ import { startProhibited, endProhibited, gapAfterStretches } from './breaks.js';
 import type { LineFit, LineRange } from './breakUnits.js';
 import { emOfFont } from './prepareUnits.js';
 import { relayJisEdges, alignEdgeRubies, clampReadings } from './ruby.js';
-import { type Fonts, type Unit, FIT_EPS } from './units.js';
-
-/** A segment being built: its texts, joined once it is done. */
-interface Piece {
-  seg: PendingSegment;
-  parts: string[];
-  /** Consecutive text units of this style, link and tracking may join it. */
-  key: string | undefined;
-  /** The advance of each character of a piece others may join: only
-   *  characters that advance alike share a segment, so the Sandbox's caret
-   *  can spread a segment's width evenly over its characters. */
-  cell?: number;
-}
+import { type Fonts, type Unit, type UnitStyle, FIT_EPS } from './units.js';
 
 export interface ComposeContext {
   fonts: Fonts;
@@ -252,8 +240,26 @@ function inkOffsetOf(u: Unit, grapheme = 0): number | undefined {
  *  the spreading). */
 export function composeLine(units: readonly Unit[], range: LineRange, li: number, isLast: boolean, ctx: ComposeContext): VDTLine {
   const us: Unit[] = [];
-  for (let k = range.start; k < range.end; k++) us.push(k === range.start && range.first ? range.first : units[k]!);
-  if (range.head) us.push(range.head);
+  let hasNote = false;
+  let hasRuby = false;
+  let hasJisRuby = false;
+  for (let k = range.start; k < range.end; k++) {
+    const u = k === range.start && range.first ? range.first : units[k]!;
+    if (u.note) hasNote = true;
+    if (u.ruby) {
+      hasRuby = true;
+      if (u.ruby.jis) hasJisRuby = true;
+    }
+    us.push(u);
+  }
+  if (range.head) {
+    if (range.head.note) hasNote = true;
+    if (range.head.ruby) {
+      hasRuby = true;
+      if (range.head.ruby.jis) hasJisRuby = true;
+    }
+    us.push(range.head);
+  }
   let lastK = range.end - 1;
   while (us.length > 0 && us[us.length - 1]!.kind === 'space') {
     us.pop();
@@ -262,11 +268,11 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
 
   const measure = ctx.measureOf(li);
   // A warichu note's characters fold into their two rows (#195).
-  if (us.some((u) => u.note)) foldNotes(us, ctx.level, ctx.em);
+  if (hasNote) foldNotes(us, ctx.level, ctx.em);
   // A ruby base at either edge aligns to it with its reading (#194); a
   // Japanese one is laid out again there (#422).
-  if (us.some((u) => u.ruby?.jis)) relayJisEdges(us);
-  alignEdgeRubies(us);
+  if (hasJisRuby) relayJisEdges(us);
+  if (hasRuby) alignEdgeRubies(us);
   const hang = ctx.fit ? fitLine(us, units, range, lastK, isLast, measure, ctx.fit) : undefined;
   const justify = ctx.textAlign === 'justify' && !isLast;
   let spaceWidth: number | undefined;
@@ -336,77 +342,85 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
           for (const j of autos) us[j] = { ...us[j]!, width: us[j]!.width + tracking };
         }
       } else if (spaces > 0 && us.some((u) => u.kind === 'text' && (u.firstCjk || u.lastCjk))) {
-        // CJK characters with no gap between them that may spread (phrases
-        // glued by word joiners, marks JLReq never spreads next to), and
-        // word spaces (#463): the spaces take it all and the line ends on
-        // the measure. Their final width is the segments', as every gap of
-        // a composed line is; a Latin word space's stretch limit
-        // (`justifiedSpaceRatio`, which sets a looser line ragged) is not
-        // the rule of a CJK line, so the line reports none.
         spaceWidth = (natural + slack) / spaces;
       } else if (spaces > 0) {
-        // Latin words only (an English sentence in a CJK paragraph): the
-        // spaces take it all, as in a Latin line (the renderers stretch
-        // them, and a line past the ratio is set ragged).
         ({ justifiedSpaceRatio: spaceRatio, justifiedSpaceLimitRatio: spaceLimitRatio } = ratiosOf(natural + slack, natural, spaces, ctx.normalSpace));
       } else if (us.some((u) => u.kind === 'text' && (u.firstCjk || u.lastCjk))) {
-        // A CJK character with nothing to spread against.
         loose = true;
       } else {
-        // Western text only (the head of a web address, a divided word): set
-        // ragged, as a Latin line of one word is, and not reported.
         ragged = true;
       }
     }
   }
 
-  const pieces: Piece[] = [];
-  const addText = (u: Unit, text: string, width: number, t: number | undefined): void => {
-    // Single characters (not Western runs, which keep a segment each) of
-    // one style, link and spacing that advance alike share a segment.
-    // A mark that gave up blank is a segment of its own: its glyph may be
-    // painted before its box (`inkOffset`), and the caret spreads a
-    // segment's width evenly over its characters.
-    const cut = u.punct ? boxCut(u.punct) : 0;
-    // Upright letters (`:upright[…]`) share a segment with each other only.
-    const key = u.stacked || u.run || u.graphemes !== 1 || cut > 0 || u.place || u.orient === 'tcy' ? undefined : `${u.style.key}|${u.link ?? ''}|${t ?? ''}${u.orient ? `|${u.orient}` : ''}`;
-    const last = pieces[pieces.length - 1];
-    if (key !== undefined && last && last.key === key && last.cell !== undefined && Math.abs(last.cell - width) < 1e-3) {
-      last.parts.push(text);
-      last.seg.width += width;
-      return;
-    }
-    pieces.push({ seg: segmentOf(u, width, t), parts: [text], key, ...(key !== undefined ? { cell: width } : {}) });
-  };
-  const segmentOf = (u: Unit, width: number, t: number | undefined, grapheme = 0): PendingSegment => {
+  const segmentOf = (u: Unit, text: string, width: number, t: number | undefined, grapheme = 0): PendingSegment => {
     const s = u.style;
     const ink = inkOffsetOf(u, grapheme);
-    return {
+    const seg: PendingSegment = {
       kind: 'text',
-      text: '',
+      text,
       width,
       bold: s.bold || undefined,
       italic: s.italic || undefined,
-      ...(s.captionLabel ? { captionLabel: true } : {}),
-      ...(s.script ? { script: s.script, fontString: s.scriptFont, baselineShift: s.baselineShift } : {}),
-      ...(u.stacked === 'first' ? { stacked: true } : {}),
-      ...(s.smallCaps ? { smallCaps: true } : {}),
-      ...(s.marks ? { cjkMarks: s.marks } : {}),
-      ...(s.charStyle ? { charStyle: s.charStyle } : {}),
-      ...(s.faceFont ? { fontString: s.faceFont } : {}),
-      ...(s.inserted ? { inserted: true } : {}),
-      ...(s.color ? { color: s.color } : {}),
-      ...(s.lang !== undefined ? { lang: s.lang } : {}),
-      ...(t !== undefined ? { tracking: t } : {}),
-      // Every mark that gave up blank carries its ink offset (0 when only
-      // the blank after its glyph went), and so does a shared mark set in
-      // a Chinese box, so no renderer paints its line in one run at the
-      // glyphs' own advances.
-      ...(ink !== undefined ? { inkOffset: ink } : {}),
-      ...(u.orient === 'tcy' ? { tcy: true as const } : u.orient ? { orientation: u.orient } : {}),
-      ...(u.scale !== undefined ? { inkScale: u.scale } : {}),
-      ...(u.shift !== undefined ? { baselineShift: u.shift } : {}),
     };
+    if (s.captionLabel) seg.captionLabel = true;
+    if (s.script) {
+      seg.script = s.script;
+      seg.fontString = s.scriptFont;
+      seg.baselineShift = s.baselineShift;
+    }
+    if (u.stacked === 'first') seg.stacked = true;
+    if (s.smallCaps) seg.smallCaps = true;
+    if (s.marks) seg.cjkMarks = s.marks;
+    if (s.charStyle) seg.charStyle = s.charStyle;
+    if (s.faceFont) seg.fontString = s.faceFont;
+    if (s.inserted) seg.inserted = true;
+    if (s.color) seg.color = s.color;
+    if (s.lang !== undefined) seg.lang = s.lang;
+    if (t !== undefined) seg.tracking = t;
+    if (ink !== undefined) seg.inkOffset = ink;
+    if (u.orient === 'tcy') seg.tcy = true;
+    else if (u.orient) seg.orientation = u.orient;
+    if (u.scale !== undefined) seg.inkScale = u.scale;
+    if (u.shift !== undefined) seg.baselineShift = u.shift;
+    return seg;
+  };
+  const segments: VDTLineSegment[] = [];
+  let lastSeg: PendingSegment | undefined;
+  let lastStyle: UnitStyle | undefined;
+  let lastLink: string | undefined;
+  let lastTrack: number | undefined;
+  let lastOrient: Unit['orient'];
+  let lastCell = 0;
+  const addText = (u: Unit, text: string, width: number, t: number | undefined): void => {
+    // Single characters (not Western runs, which keep a segment each) of
+    // one style, link and spacing that advance alike share a segment.
+    const mergeable = !u.stacked && !u.run && u.graphemes === 1 && !(u.punct && boxCut(u.punct) > 0) && !u.place && u.orient !== 'tcy';
+    if (
+      mergeable
+      && lastSeg !== undefined
+      && (lastStyle === u.style || lastStyle!.key === u.style.key)
+      && lastLink === u.link
+      && lastTrack === t
+      && lastOrient === u.orient
+      && Math.abs(lastCell - width) < 1e-3
+    ) {
+      lastSeg.text += text;
+      lastSeg.width += width;
+      return;
+    }
+    const seg = segmentOf(u, text, width, t);
+    segments.push(seg);
+    if (mergeable) {
+      lastSeg = seg;
+      lastStyle = u.style;
+      lastLink = u.link;
+      lastTrack = t;
+      lastOrient = u.orient;
+      lastCell = width;
+    } else {
+      lastSeg = undefined;
+    }
   };
   /** The segment of a ruby base `width` px wide, `t` its tracking. */
   const rubySegment = (u: Unit, width: number, t: number | undefined): PendingSegment => {
@@ -417,30 +431,29 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
     // A Japanese ruby (#422) names its annotation (`id`), so renderers
     // can set one `<ruby>` for a word.
     const jis = ruby.jis !== undefined;
-    return {
-      ...segmentOf(u, width, t),
-      text: u.text,
-      ...(g.inset > 1e-9 ? { inkOffset: g.inset } : {}),
-      // A base spread 1:2:1 under a longer Japanese reading.
-      ...(g.tracking ? { tracking: g.tracking } : {}),
-      ruby: {
-        text: ruby.span.text,
-        fontString: ruby.span.fontString ?? g.runs[0]?.fontString ?? u.style.font,
-        baseWidth: ruby.base ?? box - g.inset * 2 - (ruby.position === 'right' ? g.rtWidth : 0),
-        rtWidth: g.rtWidth,
-        position: ruby.position,
-        ...(ruby.span.group ? { group: true } : {}),
-        ...(ruby.span.color ? { color: ruby.span.color } : {}),
-        ...(jis ? { id: ruby.span.id } : {}),
-        ...(jis && ruby.span.jukugo ? { jukugo: true as const } : {}),
-        runs: g.runs,
-      },
+    const seg = segmentOf(u, u.text, width, t);
+    if (g.inset > 1e-9) seg.inkOffset = g.inset;
+    // A base spread 1:2:1 under a longer Japanese reading.
+    if (g.tracking) seg.tracking = g.tracking;
+    seg.ruby = {
+      text: ruby.span.text,
+      fontString: ruby.span.fontString ?? g.runs[0]?.fontString ?? u.style.font,
+      baseWidth: ruby.base ?? box - g.inset * 2 - (ruby.position === 'right' ? g.rtWidth : 0),
+      rtWidth: g.rtWidth,
+      position: ruby.position,
+      ...(ruby.span.group ? { group: true } : {}),
+      ...(ruby.span.color ? { color: ruby.span.color } : {}),
+      ...(jis ? { id: ruby.span.id } : {}),
+      ...(jis && ruby.span.jukugo ? { jukugo: true as const } : {}),
+      runs: g.runs,
     };
+    return seg;
   };
   for (let j = 0; j < us.length; j++) {
     const u = us[j]!;
     if (u.kind === 'space' && (u.auto || u.aki)) {
-      pieces.push({ seg: { kind: 'space', text: u.text, width: u.width, autospace: true }, parts: [u.text], key: undefined });
+      segments.push({ kind: 'space', text: u.text, width: u.width, autospace: true });
+      lastSeg = undefined;
       continue;
     }
     if (u.kind === 'space') {
@@ -448,62 +461,53 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
       const ref = u.token?.refResourceId !== undefined
         ? { refResourceId: u.token.refResourceId, ...(u.token.refAnchor ? { refAnchor: true as const } : {}), ...(u.token.refPageIndex !== undefined ? { refPageIndex: u.token.refPageIndex } : {}), refContinues: true }
         : {};
-      pieces.push({ seg: { kind: 'space', text: u.text, width: spaceWidth ?? u.width, ...ref }, parts: [u.text], key: undefined });
+      segments.push({ kind: 'space', text: u.text, width: spaceWidth ?? u.width, ...ref });
+      lastSeg = undefined;
       continue;
     }
     if (u.kind === 'atomic') {
       const seg = tokenSegment(u.token!);
       // A side marker carries the gap after the character it marks.
       if (seg.sideMarker && tracking > 0 && stretches[j]) seg.width += tracking;
-      pieces.push({ seg, parts: [seg.text], key: undefined });
+      segments.push(seg);
+      lastSeg = undefined;
       continue;
     }
     const gap = tracking > 0 && stretches[j] ? tracking : 0;
     if (u.warichu) {
       // A warichu note's part: the rows are painted, not the text.
-      pieces.push({ seg: { kind: 'text', text: u.text, width: u.width + gap, warichu: u.warichu }, parts: [u.text], key: undefined });
+      segments.push({ kind: 'text', text: u.text, width: u.width + gap, warichu: u.warichu });
+      lastSeg = undefined;
       continue;
     }
     if (u.kunten?.vdt) {
-      // A character with kanbun marks (#430): a segment of its own, the
-      // marks painted from its start; the room they take after it (inline
-      // 返り点, a 竪点, 送り仮名 that run past it) and the gap follow as a
-      // space of their own, so the character is painted at its natural
-      // spacing (a ruby base in it centred under its reading).
       const extra = u.kunten.extra ?? 0;
       const own = u.width - extra;
-      const seg: PendingSegment = u.ruby?.geometry ? rubySegment(u, own, undefined) : { ...segmentOf(u, own, undefined), text: u.text };
+      const seg: PendingSegment = u.ruby?.geometry ? rubySegment(u, own, undefined) : segmentOf(u, u.text, own, undefined);
       seg.kunten = u.kunten.vdt;
-      pieces.push({ seg, parts: [u.text], key: undefined });
-      if (extra + gap > 0) pieces.push({ seg: { kind: 'space', text: '', width: extra + gap, autospace: true }, parts: [''], key: undefined });
+      segments.push(seg);
+      if (extra + gap > 0) segments.push({ kind: 'space', text: '', width: extra + gap, autospace: true });
+      lastSeg = undefined;
       continue;
     }
     if (u.ruby?.geometry) {
-      // A ruby base: centred in its box, its reading placed from the box's
-      // start (#194). One character takes the gap after it as tracking; a
-      // base of several keeps its natural spacing, centred under its
-      // reading, and the gap follows the box as a space of its own (its
-      // width final, as a Han–Latin space's is): tracking would be added
-      // after each of its characters.
       const gapAfter = gap > 0 && u.graphemes > 1;
       const seg = rubySegment(u, gapAfter ? u.width : u.width + gap, gap > 0 && !gapAfter ? gap : undefined);
-      pieces.push({ seg, parts: [u.text], key: undefined });
-      if (gapAfter) pieces.push({ seg: { kind: 'space', text: '', width: gap, autospace: true }, parts: [''], key: undefined });
+      segments.push(seg);
+      if (gapAfter) segments.push({ kind: 'space', text: '', width: gap, autospace: true });
+      lastSeg = undefined;
       continue;
     }
     if (u.place && u.graphemes === 2) {
       // A pair (—— ……) set in Chinese boxes: one segment per grapheme,
       // each glyph placed in its own em.
       const cell = u.width / 2;
-      pieces.push({ seg: { ...segmentOf(u, cell, undefined, 0), text: u.text[0]! }, parts: [u.text[0]!], key: undefined });
-      pieces.push({ seg: { ...segmentOf(u, cell + gap, gap > 0 ? gap : undefined, 1), text: u.text[1]! }, parts: [u.text[1]!], key: undefined });
+      segments.push(segmentOf(u, u.text[0]!, cell, undefined, 0));
+      segments.push(segmentOf(u, u.text[1]!, cell + gap, gap > 0 ? gap : undefined, 1));
+      lastSeg = undefined;
     } else if (gap === 0) {
       addText(u, u.text, u.width, undefined);
     } else if (ctx.vertical && u.run) {
-      // In vertical text a run is painted whole, its cells and sideways
-      // letters as it was measured: the gap after it is advance only, and
-      // cutting its last letter off would lose the neighbour an apostrophe
-      // or an interpunct inside it is read with (`verticalRuns`).
       addText(u, u.text, u.width + gap, undefined);
     } else if (u.graphemes <= 1) {
       addText(u, u.text, u.width + gap, gap);
@@ -517,20 +521,23 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
       addText(u, lastG, u.width - headWidth + gap, gap);
     }
   }
-  const segments: VDTLineSegment[] = [];
-  for (const p of pieces) {
-    if (p.parts.length > 1 || p.seg.text === '') p.seg.text = p.parts.join('');
-    segments.push(p.seg);
-  }
   const trimmed = trimChipLineEdges(segments);
-  clampReadings(trimmed);
+  if (hasRuby) clampReadings(trimmed);
   let width = 0;
-  for (const s of trimmed) width += s.width;
+  for (let i = 0; i < trimmed.length; i++) width += trimmed[i]!.width;
   if (hang) {
     // The hung mark follows the line, outside its measure and its width.
-    trimmed.push({ ...segmentOf(hang, hang.width, undefined), text: hang.text, hangs: true });
+    const hangSeg = segmentOf(hang, hang.text, hang.width, undefined);
+    hangSeg.hangs = true;
+    trimmed.push(hangSeg);
   }
-  const text = trimmed.map((s) => s.text).join('');
+  let text: string;
+  if (trimmed.length === 1) {
+    text = trimmed[0]!.text;
+  } else {
+    text = '';
+    for (let i = 0; i < trimmed.length; i++) text += trimmed[i]!.text;
+  }
   const y = li * ctx.lineHeightPx;
   return {
     text,
