@@ -1,13 +1,11 @@
 // ═══ Postext Cookbook · Nº 128 · A Meiji proclamation in kanji and katakana ═════════
 // https://postext.dev/en/cookbook/katakana-majiri-proclamation
 // Code: MIT · Text: Kanpō 1889, ja.wikisource (CC BY-SA 4.0); notes (CC BY 4.0)
-// Fonts: Shippori Mincho B1, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Shippori Mincho B1, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.137.11
 // The Meiji Constitution as the Official Gazette printed it: kanji and katakana, vertical.
-import {
-  buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates,
-} from 'https://esm.sh/postext';
+import { buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates }
+  from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
-
 const LANG = 'en'; // @lang: the language of the frame; the text is Japanese in both editions
 const RECIPE = 'katakana-majiri-proclamation';
 
@@ -26,15 +24,11 @@ const colorPalette = [
 ];
 // #endregion
 
-const MINCHO = 'Shippori Mincho B1'; // 明朝 with Meiji type in its bones, old forms 國 條 權
-const GOTHIC = 'Noto Sans JP'; // the editor's voice: notes, folios, colophon
-const [BODY, LEAD] = [10, 18]; // pt: line pitch 1.8 em
-const [CHARS, LINES] = [40, 15]; // the type area: 40 characters down, 15 lines across
-const PT = 25.4 / 72; // mm in a point
+const [MINCHO, GOTHIC] = ['Shippori Mincho B1', 'Noto Sans JP']; // Meiji 明朝 + editor's gothic
+const [BODY, LEAD, CHARS, LINES, PT] = [10, 18, 40, 15, 25.4 / 72]; // 10/18 pt, 40 × 15 grid
 const TRIM = { w: 148, h: 210 }; // mm, A5
 const AREA = { down: CHARS * BODY * PT, across: LINES * LEAD * PT }; // 141.1 × 95.3 mm
-const HEAD = 37; // mm from the top edge to the head of the type area: 天 deeper than 地
-const SIDE = (TRIM.w - AREA.across) / 2; // the same margin on both sides of the frame
+const [HEAD, SIDE] = [37, (TRIM.w - AREA.across) / 2]; // mm: 天 deeper than 地, equal sides
 
 // #region answer: kanji with katakana, vertical, and articles numbered 第一條 in kanji
 const layout = { layoutType: 'single', writingMode: 'vertical-rl' }; // bound on the right
@@ -75,7 +69,7 @@ const header = { elements: [
 ] };
 // #endregion
 
-// #region cover: the title down the middle, the date and the source to its left
+// #region cover: the title down the middle, the source to its right and the date to its left
 // In the flow frame of a vertical page x runs down the column, y leftward across it.
 const at = (down, across) => ({ anchor: { to: 'container', edge: 'top-left' },
   offset: { x: mm(down), y: mm(across) } });
@@ -100,74 +94,94 @@ const cover = {
 };
 // #endregion
 
-const config = () => ({
-  locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
-  colorPalette,
-  page: {
-    sizePreset: 'custom', width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150,
-    backgroundColor: col('paper'),
-    margins: { top: mm(HEAD), bottom: mm(TRIM.h - HEAD - AREA.down), left: mm(SIDE),
-      right: mm(SIDE), mirror: true },
-    pageNumbering: { format: 'japanese-informal' }, // 一, 二, 三…
-  },
-  layout,
-  cjk,
-  bodyText: {
-    fontFamily: MINCHO, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    // A new clause of an article (項) starts one character down; the edict's paragraphs
-    // start flush, as the Gazette sets them.
-    textAlign: 'justify', firstLineIndent: em(1), indentAfterHeading: true,
-  },
-  headings: {
-    fontFamily: MINCHO, color: col('ink'), fontWeight: 800,
-    levels: [
-      { level: 1, breakBefore: { enabled: true, parity: 'any' } },
-      chapter,
-    ],
-  },
-  headingStyles: [
-    cover,
-    // 凡例 and 上諭: in the editor's gothic, one line, not counted as chapters.
-    { id: 'notes', numbered: false, fontFamily: GOTHIC, fontWeight: 700, fontSize: pt(9),
-      color: col('muted'), lineSpan: 1, indent: em(1) },
-    { id: 'edict', numbered: false, fontFamily: GOTHIC, fontWeight: 700, fontSize: pt(9),
-      color: col('muted'), lineSpan: 2, indent: em(1) },
-    { id: 'law', numbered: false, indent: em(1), lineSpan: 2 },
-  ],
-  unorderedLists: { bulletChar: '一', gap: em(1), indent: em(1), fontFamily: GOTHIC,
-    color: col('muted'), marginTop: pt(0), marginBottom: pt(0), itemSpacing: pt(0) },
-  orderedLists,
+const unorderedLists = { bulletChar: '一', gap: em(1), indent: em(1), fontFamily: GOTHIC,
+  color: col('muted'), marginTop: pt(0), marginBottom: pt(0), itemSpacing: pt(0) };
+const gHead = (id, lineSpan) => ({ id, numbered: false, fontFamily: GOTHIC, fontWeight: 700,
+  fontSize: pt(9), color: col('muted'), lineSpan, indent: em(1) });
+const [notesHead, edictHead, lawHead] = [gHead('notes', 1), gHead('edict', 2),
+  { id: 'law', numbered: false, indent: em(1), lineSpan: 2 }];
+const paragraphStyles = [
+  { id: 'flush', firstLineIndent: em(0) },
+  { id: 'seal', fontSize: pt(15), lineHeight: pt(2 * LEAD), color: col('seal'), indent: em(2),
+    marginTop: pt(LEAD) }, // 御名　御璽: where the Emperor signed and sealed
+  { id: 'countersign', textAlign: 'end', marginTop: pt(LEAD) }, // ministers' signatures (地付き)
+  { id: 'colophon', fontFamily: GOTHIC, fontSize: pt(7), lineHeight: pt(LEAD), color: col('muted'),
+    textAlign: 'left', firstLineIndent: em(0), marginTop: pt(2 * LEAD) },
+];
+
+// Screen edition (htmlViewer.overrides): horizontal flow, double-ruled masthead, no print frame.
+const sRule = (id, y, t) => ({ kind: 'rule', id, direction: 'horizontal', thickness: pt(t),
+  color: col('ink'), placement: { anchor: { to: 'container', edge: 'top-left' },
+    offset: { y: mm(y) }, size: { width: 'fill' } } });
+const sLine = (id, content, y, extra) => ({ kind: 'text', id, content, align: 'center',
+  overflow: 'wrap', ...extra, placement: { anchor: { to: 'container', edge: 'top-left' },
+    offset: { y: mm(y) }, size: { width: 'fill' } } });
+const screenCover = { id: 'cover', numbered: false, toc: false, span: 'column',
+  runningChapter: false, breakBefore: { enabled: false }, marginBottom: mm(8),
+  advancedDesign: { enabled: true, minHeight: mm(40), slot: { elements: [
+    sRule('top-outer', 0, 1.2), sRule('top-inner', 1.6, 0.4),
+    sLine('source', '{attr.source}', 5.5, { fontFamily: MINCHO, fontSize: pt(9.5),
+      letterSpacing: pt(4), color: col('ink') }),
+    sLine('title', '{titleText}', 12.5, { fontFamily: MINCHO, fontWeight: 800, fontSize: pt(22),
+      lineHeight: 1.1, letterSpacing: pt(6), color: col('ink') }),
+    sLine('date', '{attr.date}', 23.5, { fontFamily: MINCHO, fontSize: pt(9.5),
+      letterSpacing: pt(2), color: col('seal') }),
+    sLine('latin', '{attr.latin}', 30, { fontFamily: GOTHIC, fontSize: pt(7.5),
+      lineHeight: 1.4, color: col('muted') }),
+    sRule('bot-inner', 37.4, 0.4), sRule('bot-outer', 39, 1.2),
+  ] } } };
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' },
+  cjk: { grid: { enabled: false } }, header: { elements: [] },
+  bodyText: { fontSize: pt(10.5), lineHeight: pt(19) },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } },
+    { ...chapter, indent: em(0), marginTop: pt(18), marginBottom: pt(8) }] },
+  headingStyles: [screenCover,
+    { ...notesHead, indent: em(0), marginTop: pt(12), marginBottom: pt(6) },
+    { ...edictHead, indent: em(0), marginTop: pt(18), marginBottom: pt(8) },
+    { ...lawHead, indent: em(0), fontSize: pt(13), marginTop: pt(22), marginBottom: pt(10) }],
+  unorderedLists: { ...unorderedLists, indent: em(0), marginBottom: pt(10), itemSpacing: pt(4) },
+  orderedLists: { ...orderedLists, itemSpacing: pt(5) },
   paragraphStyles: [
-    { id: 'flush', firstLineIndent: em(0) },
-    // 御名　御璽, larger, three characters down: where the Emperor signed and sealed.
-    { id: 'seal', fontSize: pt(15), lineHeight: pt(2 * LEAD), color: col('seal'),
-      indent: em(2), marginTop: pt(LEAD) },
-    // The ministers' countersignatures end at the foot of the line (地付き).
-    { id: 'countersign', textAlign: 'end', marginTop: pt(LEAD) },
-    { id: 'colophon', fontFamily: GOTHIC, fontSize: pt(7), lineHeight: pt(LEAD),
-      color: col('muted'), textAlign: 'left', marginTop: pt(2 * LEAD) },
+    { id: 'flush', firstLineIndent: em(0), marginBottom: pt(7) },
+    { ...paragraphStyles[1], lineHeight: pt(24), firstLineIndent: em(0), marginBottom: pt(6) },
+    { id: 'countersign', textAlign: 'end', firstLineIndent: em(0), marginTop: pt(4) },
+    { ...paragraphStyles[3], fontSize: pt(7.5), lineHeight: pt(13), marginTop: pt(20) },
   ],
-  header,
-  footer: { elements: [] },
-});
+};
+
+const config = {
+  locale: 'ja', colorPalette, layout, cjk, // written out, never LANG (gotcha: ja-locale-tag)
+  page: { sizePreset: 'custom', width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150,
+    backgroundColor: col('paper'), pageNumbering: { format: 'japanese-informal' }, // 一, 二, 三…
+    margins: { top: mm(HEAD), bottom: mm(TRIM.h - HEAD - AREA.down), left: mm(SIDE),
+      right: mm(SIDE), mirror: true } },
+  bodyText: { fontFamily: MINCHO, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
+    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    textAlign: 'justify', firstLineIndent: em(1), indentAfterHeading: true }, // 項 1 char down
+  headings: { fontFamily: MINCHO, color: col('ink'), fontWeight: 800,
+    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }, chapter] },
+  headingStyles: [cover, notesHead, edictHead, lawHead], unorderedLists, orderedLists,
+  paragraphStyles, header, footer: { elements: [] }, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese text in both
-
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { 'Shippori Mincho B1': ['400', '800'], 'Noto Sans JP': ['400', '700'] };
 // #region voices: each face loads the files of the characters it sets
 const notes = (markdown.match(/^- .*$/gm) ?? []).join('');
-const gothicText = `${notes}凡例上諭一二三四五六七八九十${markdown.match(/latin="([^"]*)"/)[1]}`;
+const colophon = markdown.slice(markdown.lastIndexOf(':::paragraphs'));
+const gothicText = `${notes}${colophon}凡例上諭一二三四五六七八九十${markdown.match(/latin="([^"]*)"/)[1]}`;
 // #endregion
-
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [MINCHO]: FONTS[MINCHO] }, markdown.replace(/^- .*$/gm, ''),
-  { vertical: true });
-await loadCjkFonts({ [GOTHIC]: FONTS[GOTHIC] }, gothicText, { vertical: true });
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+await Promise.all([
+  loadCjkFonts({ [MINCHO]: FONTS[MINCHO] }, markdown.replace(/^- .*$/gm, ''), { vertical: true }),
+  loadCjkFonts({ [GOTHIC]: FONTS[GOTHIC] }, gothicText, { vertical: true }),
+]);
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'The Meiji Constitution, 1889',
   es: 'La Constitución Meiji, 1889' }) });

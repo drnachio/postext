@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "katakana-majiri-proclamation",
-  "sourceHash": "8d740d2feb15e8c4f9ce47a6cfe8ac817ff192f7cba7a36328fb4305998778e4",
+  "sourceHash": "ab7944ab34c0b0d217e1bfea17f9438a74e20bb843b24afa944753ec0faa5dd9",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.11",
+    "postextPdf": "1.137.11",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.612Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T12:20:31.452Z",
   "variants": {
     "en": {
-      "hash8": "a779af2c",
-      "vdtHash": "37b8f33daff8b0376c1b77cf25b87f45bc3eca1d",
+      "hash8": "85bd37f9",
+      "vdtHash": "53c939bafb749f6648b9f63da8de2947492cf6a7",
       "timings": {
-        "importMs": 1087,
-        "fontsMs": 2610,
-        "buildMs": 73,
-        "totalMs": 6014,
+        "importMs": 699,
+        "fontsMs": 1346,
+        "buildMs": 68,
+        "totalMs": 2768,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Shippori Mincho B1"
         ],
         "pages": 8,
-        "ownLines": 163
+        "ownLines": 178
       },
       "pages": [
         {
@@ -126,7 +126,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 49204,
+          "bytes": 49208,
           "alt": "Page 八."
         }
       ],
@@ -167,17 +167,17 @@
       },
       "pdf": {
         "file": "katakana-majiri-proclamation.pdf",
-        "bytes": 341122,
+        "bytes": 341135,
         "pages": 8
       },
       "sandbox": {
         "file": "katakana-majiri-proclamation.postext",
-        "bytes": 13695,
+        "bytes": 14746,
         "folio": "d5f2cfd5",
         "chapters": [
           {
             "pages": 8,
-            "hash": "3afbe812c2edffb6",
+            "hash": "6d7415b83d860f24",
             "lines": "1b34cb59af69a7f7"
           }
         ]
@@ -257,6 +257,18 @@
           "headings.levels[].lineSpan",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.orderedLists",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.unorderedLists",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -317,6 +329,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -324,8 +337,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 211,
-        "designElements": 7,
+        "configLeaves": 405,
+        "designElements": 15,
         "directives": [
           ":::paragraphs"
         ],
@@ -374,6 +387,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "unnumbered-headings",
           "vertical-writing"
         ],
@@ -399,7 +413,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -415,13 +434,13 @@
       }
     },
     "es": {
-      "hash8": "a944ccd5",
-      "vdtHash": "ebb959a8d0e102e65128db906e2567e0a01dd0b3",
+      "hash8": "bb442082",
+      "vdtHash": "76aef80310796cd1c95e98deaedb3b9226939f09",
       "timings": {
-        "importMs": 938,
-        "fontsMs": 4110,
-        "buildMs": 73,
-        "totalMs": 6062,
+        "importMs": 715,
+        "fontsMs": 1361,
+        "buildMs": 66,
+        "totalMs": 2869,
         "builds": 1
       },
       "specimen": {
@@ -442,7 +461,7 @@
           "Shippori Mincho B1"
         ],
         "pages": 8,
-        "ownLines": 163
+        "ownLines": 178
       },
       "pages": [
         {
@@ -530,7 +549,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 50830,
+          "bytes": 48694,
           "alt": "Página 八."
         }
       ],
@@ -571,18 +590,18 @@
       },
       "pdf": {
         "file": "katakana-majiri-proclamation.pdf",
-        "bytes": 341544,
+        "bytes": 341068,
         "pages": 8
       },
       "sandbox": {
         "file": "katakana-majiri-proclamation.postext",
-        "bytes": 13711,
+        "bytes": 14761,
         "folio": "d5f2cfd5",
         "chapters": [
           {
             "pages": 8,
-            "hash": "dba3a040e93a57f4",
-            "lines": "e6b0b4b58c033a2b"
+            "hash": "dfa625b46a1e02d6",
+            "lines": "dd22c9e2efcfe3ce"
           }
         ]
       },
@@ -661,6 +680,18 @@
           "headings.levels[].lineSpan",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.orderedLists",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.unorderedLists",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -721,6 +752,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -728,8 +760,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 211,
-        "designElements": 7,
+        "configLeaves": 405,
+        "designElements": 15,
         "directives": [
           ":::paragraphs"
         ],
@@ -778,6 +810,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "unnumbered-headings",
           "vertical-writing"
         ],
@@ -803,7 +836,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

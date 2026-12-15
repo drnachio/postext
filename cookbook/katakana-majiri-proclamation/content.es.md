@@ -137,5 +137,5 @@ author: "明治二十二年二月十一日發布"
 32. 本章ニ掲ケタル條規ハ陸海軍ノ法令又ハ紀律ニ牴觸セサルモノニ限リ軍人ニ準行ス
 
 :::paragraphs{style="colophon"}
-Compuesto en Shippori Mincho B1 y Noto Sans JP (SIL OFL) · Texto: número extraordinario del Boletín Oficial (官報) del 11 de febrero de 1889, según la transcripción de Wikisource en japonés (revisión 244180, CC BY-SA 4.0) · Notas del editor: CC BY 4.0
+Compuesto en Shippori Mincho B1 y Noto Sans JP (SIL OFL) · Texto: Boletín Oficial (官報) extra del 11 de febrero de 1889, Wikisource en japonés (rev. 244180, CC BY-SA 4.0) · Notas del editor: CC BY 4.0
 :::
