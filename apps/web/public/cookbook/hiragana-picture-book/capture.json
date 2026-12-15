@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "hiragana-picture-book",
-  "sourceHash": "480a1b0f26c663361d1421d700f7793964aca04e4ea500745ffb9ba068f6add8",
+  "sourceHash": "5fa971f4a9d958477bbc824d6441f664d22f48b79a0baf8e1e7fd2c93d88153b",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.9",
+    "postextPdf": "1.137.9",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.044Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T10:41:07.982Z",
   "variants": {
     "en": {
-      "hash8": "dd7a0f3f",
-      "vdtHash": "f12a72da144407fc087d5ca854afed6d3e408840",
+      "hash8": "ce70df8c",
+      "vdtHash": "e2a32ada0b735c62a1731e68f0b6a52842b1e91b",
       "timings": {
-        "importMs": 1286,
-        "fontsMs": 1483,
-        "buildMs": 67,
-        "totalMs": 4435,
+        "importMs": 787,
+        "fontsMs": 419,
+        "buildMs": 60,
+        "totalMs": 1939,
         "builds": 1
       },
       "specimen": {
@@ -28,7 +28,7 @@
         "dpi": 150,
         "layoutType": "oneAndHalf",
         "gutterMm": 14.1,
-        "mirror": true,
+        "mirror": false,
         "body": {
           "family": "Klee One",
           "sizePt": 20,
@@ -39,7 +39,7 @@
           "Zen Maru Gothic"
         ],
         "pages": 10,
-        "ownLines": 136
+        "ownLines": 174
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 769,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 121346,
+          "bytes": 121508,
           "alt": "Opening page 1: かみの ふね."
         },
         {
@@ -61,7 +61,7 @@
           "h": 769,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 66142,
+          "bytes": 66190,
           "alt": "Page 2."
         },
         {
@@ -72,7 +72,7 @@
           "h": 769,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 92166,
+          "bytes": 92936,
           "alt": "Page 3."
         },
         {
@@ -83,7 +83,7 @@
           "h": 769,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83704,
+          "bytes": 83496,
           "alt": "Page 4."
         },
         {
@@ -94,7 +94,7 @@
           "h": 769,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85630,
+          "bytes": 84252,
           "alt": "Page 5."
         },
         {
@@ -105,7 +105,7 @@
           "h": 769,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 77888,
+          "bytes": 77618,
           "alt": "Page 6."
         },
         {
@@ -116,7 +116,7 @@
           "h": 769,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 60304,
+          "bytes": 60112,
           "alt": "Page 7."
         },
         {
@@ -127,7 +127,7 @@
           "h": 769,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 69434,
+          "bytes": 69464,
           "alt": "Page 8."
         },
         {
@@ -138,7 +138,7 @@
           "h": 769,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 63346,
+          "bytes": 63288,
           "alt": "Page 9."
         },
         {
@@ -149,7 +149,7 @@
           "h": 769,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 74286,
+          "bytes": 73434,
           "alt": "Page 10."
         }
       ],
@@ -194,17 +194,17 @@
       },
       "pdf": {
         "file": "hiragana-picture-book.pdf",
-        "bytes": 1736799,
+        "bytes": 1736864,
         "pages": 10
       },
       "sandbox": {
         "file": "hiragana-picture-book.postext",
-        "bytes": 1738470,
+        "bytes": 1739230,
         "folio": "ada4348a",
         "chapters": [
           {
             "pages": 10,
-            "hash": "8644452fa81cfc65",
+            "hash": "7e2f3e3fae25308d",
             "lines": "b0fdad66eb3f4d88"
           }
         ]
@@ -264,6 +264,15 @@
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -296,6 +305,8 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -310,14 +321,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 120,
-        "designElements": 3,
+        "configLeaves": 197,
+        "designElements": 6,
         "directives": [
           "::resource",
           ":::pagebreak",
@@ -358,6 +370,7 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "side-column-floats",
           "unnumbered-headings",
@@ -380,7 +393,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -401,13 +414,13 @@
       }
     },
     "es": {
-      "hash8": "f357df3a",
-      "vdtHash": "47c93e86c7fcccfdee482c84f3bcf983153a804d",
+      "hash8": "acb11bbf",
+      "vdtHash": "15a1e5f493311ee1cd3f8b007d53286669207521",
       "timings": {
-        "importMs": 1807,
-        "fontsMs": 1639,
-        "buildMs": 68,
-        "totalMs": 4269,
+        "importMs": 780,
+        "fontsMs": 422,
+        "buildMs": 61,
+        "totalMs": 1926,
         "builds": 1
       },
       "specimen": {
@@ -418,7 +431,7 @@
         "dpi": 150,
         "layoutType": "oneAndHalf",
         "gutterMm": 14.1,
-        "mirror": true,
+        "mirror": false,
         "body": {
           "family": "Klee One",
           "sizePt": 20,
@@ -429,7 +442,7 @@
           "Zen Maru Gothic"
         ],
         "pages": 10,
-        "ownLines": 136
+        "ownLines": 174
       },
       "pages": [
         {
@@ -440,7 +453,7 @@
           "h": 769,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 121440,
+          "bytes": 121436,
           "alt": "Página de apertura 1: かみの ふね."
         },
         {
@@ -451,7 +464,7 @@
           "h": 769,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 66142,
+          "bytes": 66190,
           "alt": "Página 2."
         },
         {
@@ -462,7 +475,7 @@
           "h": 769,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 92166,
+          "bytes": 92936,
           "alt": "Página 3."
         },
         {
@@ -473,7 +486,7 @@
           "h": 769,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83704,
+          "bytes": 83496,
           "alt": "Página 4."
         },
         {
@@ -484,7 +497,7 @@
           "h": 769,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85630,
+          "bytes": 84252,
           "alt": "Página 5."
         },
         {
@@ -495,7 +508,7 @@
           "h": 769,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 77888,
+          "bytes": 77618,
           "alt": "Página 6."
         },
         {
@@ -506,7 +519,7 @@
           "h": 769,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 60304,
+          "bytes": 60112,
           "alt": "Página 7."
         },
         {
@@ -517,7 +530,7 @@
           "h": 769,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 69434,
+          "bytes": 69464,
           "alt": "Página 8."
         },
         {
@@ -528,7 +541,7 @@
           "h": 769,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 63346,
+          "bytes": 63288,
           "alt": "Página 9."
         },
         {
@@ -539,7 +552,7 @@
           "h": 769,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 74452,
+          "bytes": 73588,
           "alt": "Página 10."
         }
       ],
@@ -584,17 +597,17 @@
       },
       "pdf": {
         "file": "hiragana-picture-book.pdf",
-        "bytes": 1736322,
+        "bytes": 1736383,
         "pages": 10
       },
       "sandbox": {
         "file": "hiragana-picture-book.postext",
-        "bytes": 1738532,
+        "bytes": 1739246,
         "folio": "ada4348a",
         "chapters": [
           {
             "pages": 10,
-            "hash": "6b314516b4149c08",
+            "hash": "faf6706f7c34870d",
             "lines": "b7e07140bcc837be"
           }
         ]
@@ -654,6 +667,15 @@
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -686,6 +708,8 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -700,14 +724,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 120,
-        "designElements": 3,
+        "configLeaves": 197,
+        "designElements": 6,
         "directives": [
           "::resource",
           ":::pagebreak",
@@ -748,6 +773,7 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "side-column-floats",
           "unnumbered-headings",
@@ -770,7 +796,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

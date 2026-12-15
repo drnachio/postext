@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 127 · A hiragana picture book, spaced by phrase ══════════
 // https://postext.dev/en/cookbook/hiragana-picture-book
 // Code: MIT · Story: written for the recipe (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Klee One, Zen Maru Gothic (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Klee One, Zen Maru Gothic (SIL OFL 1.1) · Needs postext ≥ 1.137.9
 // A picture book for small readers: hiragana only, a space between phrases, vertical.
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, loadVerticalAlternates,
@@ -59,7 +59,8 @@ const layout = {
 };
 const cjk = { ...phrases, grid: { enabled: true, charsPerLine: CHARS, linesPerPage: LINES } };
 const resourceTypes = [{ id: 'picture', name: 'え', shortLabel: 'え', numberingTemplate: '{n}',
-  resetOn: 'never', counterFormat: 'decimal', captionPrefix: '' }]; // pictures, no captions
+  resetOn: 'never', counterFormat: 'decimal', captionPrefix: '',
+  defaultPlacement: { span: 'side' } }]; // pictures in the upper tier, no captions
 // #endregion
 
 // #region cover: the first picture across the page, the title down its sky
@@ -78,19 +79,54 @@ const cover = {
       fontSize: pt(60), lineHeight: 1, letterSpacing: pt(6), color: col('boat'),
       placement: at(22, 34) },
     { kind: 'text', id: 'latin', content: '{attr.latin}', fontFamily: ROUND, fontWeight: 700,
-      fontSize: pt(9), lineHeight: 1.4, color: col('ink'), placement: at(22, 62) },
+      fontSize: pt(8.5), lineHeight: 1.4, color: col('ink'), placement: at(22, 58) },
   ] } },
 };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): horizontal flow without print grid, container-fit cover.
+const screenCover = {
+  id: 'cover', numbered: false, toc: false, span: 'column', header: { elements: [] },
+  breakBefore: { enabled: false }, marginBottom: mm(6),
+  advancedDesign: { enabled: true, minHeight: mm(105), slot: { elements: [
+    { kind: 'image', id: 'art', resourceId: 'cover', decorative: true,
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        size: { width: 'fill', height: mm(105) } } },
+    { kind: 'text', id: 'title', content: '{titleText}', writingMode: 'vertical-rl',
+      fontFamily: ROUND, fontWeight: 700, fontSize: pt(32), lineHeight: 1, letterSpacing: pt(3),
+      color: col('boat'), placement: { anchor: { to: 'container', edge: 'top-right' },
+        offset: { x: mm(-18), y: mm(11) } } },
+    { kind: 'text', id: 'latin', content: '{attr.latin}', writingMode: 'vertical-rl',
+      fontFamily: ROUND, fontWeight: 700, fontSize: pt(5.5), lineHeight: 1.4, color: col('ink'),
+      placement: { anchor: { to: 'container', edge: 'top-right' },
+        offset: { x: mm(-31), y: mm(11) } } },
+  ] } },
+};
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' },
+  cjk: { grid: { enabled: false } },
+  resourceTypes: [{ ...resourceTypes[0], defaultPlacement: { position: 'here', span: 'column' } }],
+  bodyText: { fontSize: pt(15), lineHeight: pt(26) },
+  headingStyles: [screenCover],
+  paragraphStyles: [
+    { id: 'end', fontFamily: ROUND, fontWeight: 700, color: col('boat'), textAlign: 'right',
+      marginTop: pt(10) },
+    { id: 'colophon', fontFamily: HAND, fontSize: pt(8), lineHeight: pt(13),
+      color: col('muted'), textAlign: 'left', marginTop: pt(16) },
+  ],
+};
+
+const config = {
   locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
   colorPalette,
   resourceTypes,
   page: {
     sizePreset: 'custom', width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150,
     backgroundColor: col('paper'),
-    margins: { top: mm(14), bottom: mm(16), left: mm(22), right: mm(22), mirror: true },
+    // Upright floats reserve one grid line at the left end of the tier: 28 mm right and 16 mm
+    // left keep the 17-line grid while centring every painting optically across the sheet.
+    margins: { top: mm(14), bottom: mm(16), left: mm(16), right: mm(28), mirror: false },
   },
   layout,
   cjk,
@@ -106,7 +142,8 @@ const config = () => ({
   ],
   header: { elements: [] }, // a picture book has no running heads and no folios
   footer: { elements: [] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, a space after each phrase
@@ -130,17 +167,19 @@ const PICTURES = { // id: [file, width, height, alt text in the book's language]
 };
 const pictures = Object.entries(PICTURES).map(([id, [fileId, w, h, altText]]) => ({
   id, typeId: 'picture', kind: 'bitmap', createdAt: 0, updatedAt: 0, altText,
-  placement: { span: 'side' }, bitmap: { fileId, format: 'jpeg', width: w, height: h } }));
+  bitmap: { fileId, format: 'jpeg', width: w, height: h } }));
 // #endregion
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [HAND]: FONTS[HAND] }, markdown, { vertical: true });
-await loadCjkFonts({ [ROUND]: FONTS[ROUND] }, 'かみのふねおしまい', { vertical: true });
 // A design slot or ::resource names a resource, the resource a file id: load each file.
-await Promise.all(Object.values(PICTURES).map(([file]) => loadImage(file, asset(file))));
+await Promise.all([
+  loadCjkFonts({ [HAND]: FONTS[HAND] }, markdown, { vertical: true }),
+  loadCjkFonts({ [ROUND]: FONTS[ROUND] }, 'かみのふねおしまい', { vertical: true }),
+  ...Object.values(PICTURES).map(([file]) => loadImage(file, asset(file))),
+]);
 const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, resources: pictures }, config()),
+  () => buildDocument({ markdown, resources: pictures }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A hiragana picture book',
   es: 'Un libro ilustrado en hiragana' }) });
