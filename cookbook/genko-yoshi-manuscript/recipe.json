@@ -15,11 +15,17 @@
   "answers": ["Q90", "Q136"],
   "gotchas": ["ja-locale-tag", "cjk-fonts-slices", "vertical-two-frames"],
   "related": ["chinese-official-document", "bunko-novel-furigana", "woodblock-leaf", "chinese-novel-horizontal"],
-  "engine": { "postext": "1.28.0", "postextPdf": "1.28.0" },
+  "engine": { "postext": "1.137.7", "postextPdf": "1.137.7" },
   "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "page", "pages": "all" },
   "downloads": { "pdf": true },
+  "folio": {
+    "paper": { "type": "uncoated", "grammage": 64, "texture": "smooth", "shade": "#fefdf9" },
+    "binding": { "type": "paperback", "cover": "case", "coverMaterial": "paper", "coverColor": "#b0573f" },
+    "surface": { "type": "walnut" },
+    "lighting": { "environment": "daylight" }
+  },
   "credits": {
     "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
     "text": [
@@ -41,5 +47,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-05",
-  "updated": "2026-10-11"
+  "updated": "2026-12-15"
 }

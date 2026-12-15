@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "genko-yoshi-manuscript",
-  "sourceHash": "479e85cd5c9863edfadca2484740cbece0c2f77f32cc8a18860932df4b22f07f",
+  "sourceHash": "13382ece3716f952da2def6587b510cede735e87dc45b457ab309c7cb992b2ed",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.7",
+    "postextPdf": "1.137.7",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:51.413Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T07:37:43.734Z",
   "variants": {
     "en": {
-      "hash8": "97db9671",
-      "vdtHash": "977e4b60e9fcbebfb37f7d6a7c39b8680528436f",
+      "hash8": "97d0babc",
+      "vdtHash": "1042493e598c2e5c9750c43d323668f74c0551ca",
       "timings": {
-        "importMs": 3023,
-        "fontsMs": 915,
-        "buildMs": 72,
-        "totalMs": 5004,
+        "importMs": 575,
+        "fontsMs": 401,
+        "buildMs": 60,
+        "totalMs": 1653,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Noto Sans JP"
         ],
         "pages": 3,
-        "ownLines": 131
+        "ownLines": 152
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 870,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101152,
+          "bytes": 101150,
           "alt": "Opening page 1: 坊っちゃん."
         },
         {
@@ -71,7 +71,7 @@
           "h": 870,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62106,
+          "bytes": 62096,
           "alt": "Page 3."
         }
       ],
@@ -100,16 +100,17 @@
       },
       "pdf": {
         "file": "genko-yoshi-manuscript.pdf",
-        "bytes": 155818,
+        "bytes": 155796,
         "pages": 3
       },
       "sandbox": {
         "file": "genko-yoshi-manuscript.postext",
-        "bytes": 30819,
+        "bytes": 31245,
+        "folio": "ee1fc730",
         "chapters": [
           {
             "pages": 3,
-            "hash": "c6663a1b406ed5eb",
+            "hash": "89c0e34774fb3ea7",
             "lines": "429280d2ab70b7ce"
           }
         ]
@@ -165,6 +166,7 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].align",
           "header.elements[].color",
           "header.elements[].content",
           "header.elements[].fontFamily",
@@ -186,6 +188,16 @@
           "headings.levels[].indent",
           "headings.levels[].level",
           "headings.levels[].lineSpan",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -214,12 +226,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 119,
+        "configLeaves": 150,
         "designElements": 5,
         "directives": [
           ":::paragraphs"
@@ -256,6 +269,7 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "vertical-writing"
         ],
         "suggestedLevel": 2
@@ -275,7 +289,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -291,13 +310,13 @@
       }
     },
     "es": {
-      "hash8": "23aca311",
-      "vdtHash": "1c881126e65dfb8031b7b41f177cd6e2f889cde8",
+      "hash8": "a6ea2b08",
+      "vdtHash": "40523a2bd10e15cb826dd90a109341598f076337",
       "timings": {
-        "importMs": 850,
-        "fontsMs": 1084,
-        "buildMs": 77,
-        "totalMs": 2951,
+        "importMs": 574,
+        "fontsMs": 411,
+        "buildMs": 64,
+        "totalMs": 1654,
         "builds": 1
       },
       "specimen": {
@@ -318,7 +337,7 @@
           "Noto Sans JP"
         ],
         "pages": 3,
-        "ownLines": 131
+        "ownLines": 152
       },
       "pages": [
         {
@@ -329,7 +348,7 @@
           "h": 870,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101324,
+          "bytes": 101322,
           "alt": "Página de apertura 1: 坊っちゃん."
         },
         {
@@ -351,7 +370,7 @@
           "h": 870,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62106,
+          "bytes": 62096,
           "alt": "Página 3."
         }
       ],
@@ -380,16 +399,17 @@
       },
       "pdf": {
         "file": "genko-yoshi-manuscript.pdf",
-        "bytes": 155822,
+        "bytes": 155808,
         "pages": 3
       },
       "sandbox": {
         "file": "genko-yoshi-manuscript.postext",
-        "bytes": 30841,
+        "bytes": 31259,
+        "folio": "ee1fc730",
         "chapters": [
           {
             "pages": 3,
-            "hash": "b4f8c276ee7031c4",
+            "hash": "ff1b120680c29220",
             "lines": "b4f1b3c7cf6b9101"
           }
         ]
@@ -445,6 +465,7 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].align",
           "header.elements[].color",
           "header.elements[].content",
           "header.elements[].fontFamily",
@@ -466,6 +487,16 @@
           "headings.levels[].indent",
           "headings.levels[].level",
           "headings.levels[].lineSpan",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -494,12 +525,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 119,
+        "configLeaves": 150,
         "designElements": 5,
         "directives": [
           ":::paragraphs"
@@ -536,6 +568,7 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "vertical-writing"
         ],
         "suggestedLevel": 2
@@ -555,7 +588,12 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
