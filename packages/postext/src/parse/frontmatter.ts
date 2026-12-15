@@ -1,4 +1,4 @@
-import matter from 'gray-matter';
+import { parseYaml } from './yaml/parse.js';
 import type { DocumentMetadata } from '../types.js';
 import { languageOf, localeScript } from '../hyphenation/locale.js';
 
@@ -152,26 +152,49 @@ export function normalizeMetadata(metadata: DocumentMetadata, locale?: string, n
   return out ?? metadata;
 }
 
-/** gray-matter's split of a leading front-matter block, without parsing
- *  it: the block opens with `---` (a fourth `-` makes it no block), the rest
- *  of that line names its language, and it closes at the next line starting
- *  with `---`; the body is what follows, minus one line break. `undefined`
- *  when the text has no block. */
-function splitFrontmatter(markdown: string): { blockEnd: number; content: string } | undefined {
-  if (!markdown.startsWith('---') || markdown.charAt(3) === '-') return undefined;
-  let pos = 3;
-  // As gray-matter reads it: up to the first line break (all but the last
-  // character when there is none).
-  const rest = markdown.slice(pos);
-  pos += rest.slice(0, rest.search(/\r?\n/)).length;
-  const close = markdown.indexOf('\n---', pos);
-  if (close === -1) return { blockEnd: markdown.length, content: '' };
-  let start = close + 4;
-  const lineEnd = markdown.indexOf('\n', start);
-  const blockEnd = lineEnd === -1 ? markdown.length : lineEnd + 1;
-  if (markdown[start] === '\r') start++;
-  if (markdown[start] === '\n') start++;
-  return { blockEnd, content: markdown.slice(start) };
+interface FrontmatterSplit {
+  lang: string;
+  yaml: string;
+  blockEnd: number;
+  content: string;
+}
+
+function isClosingFence(line: string): boolean {
+  const prefix = line.slice(0, 3);
+  if (prefix !== '---' && prefix !== '...') return false;
+  for (let i = 3; i < line.length; i++) {
+    const c = line.charCodeAt(i);
+    if (c !== 32 && c !== 9) return false;
+  }
+  return true;
+}
+
+/** Split a leading front-matter block, without parsing it: the block opens
+ *  with `---` (a fourth `-` makes it no block), the rest of that line names
+ *  its language, and it closes at the next `---` or `...` line; the body is
+ *  what follows, minus one line break. `undefined` when there is no block. */
+function splitFrontmatter(text: string): FrontmatterSplit | undefined {
+  if (!text.startsWith('---') || text.charCodeAt(3) === 45) return undefined;
+  const firstNl = text.indexOf('\n');
+  if (firstNl === -1) {
+    return { lang: text.slice(3).trim(), yaml: '', blockEnd: text.length, content: '' };
+  }
+  const line1End = firstNl > 0 && text.charCodeAt(firstNl - 1) === 13 ? firstNl - 1 : firstNl;
+  const lang = text.slice(3, line1End).trim();
+  const yamlStart = firstNl + 1;
+  let pos = yamlStart;
+  while (pos <= text.length) {
+    const nl = text.indexOf('\n', pos);
+    const lineEnd = nl === -1 ? text.length : nl;
+    const rawLine = lineEnd > pos && text.charCodeAt(lineEnd - 1) === 13 ? text.slice(pos, lineEnd - 1) : text.slice(pos, lineEnd);
+    if (isClosingFence(rawLine)) {
+      const blockEnd = nl === -1 ? text.length : nl + 1;
+      return { lang, yaml: text.slice(yamlStart, pos), blockEnd, content: text.slice(blockEnd) };
+    }
+    if (nl === -1) break;
+    pos = nl + 1;
+  }
+  return { lang, yaml: text.slice(yamlStart), blockEnd: text.length, content: '' };
 }
 
 /** The YAML reason of a parse failure, with the line (in `markdown`) and
@@ -181,16 +204,7 @@ function frontmatterErrorMessage(error: unknown): string {
   const reason = typeof e?.reason === 'string' && e.reason ? e.reason : typeof e?.message === 'string' ? e.message.split('\n')[0]! : String(error);
   const line = e?.mark?.line;
   const column = e?.mark?.column;
-  // The YAML text begins with the line break that ends the opening `---`
-  // line, so its line k is the document's line k + 1.
   return typeof line === 'number' && typeof column === 'number' ? `${reason} (${line + 1}:${column + 1})` : reason;
-}
-
-/** gray-matter runs a block opened with `---js` or `---javascript` as
- *  code (`eval`). A document is data, never a program: such a block is
- *  refused, and reported, as one that does not parse. */
-function refuseCode(): never {
-  throw new Error('a JavaScript front-matter block is not run');
 }
 
 /**
@@ -200,37 +214,39 @@ function refuseCode(): never {
  * `error` — `collectContentWarnings` reports it as `invalidFrontmatter`.
  */
 export function extractFrontmatter(markdown: string): ParsedFrontmatter {
+  const bom = markdown.charCodeAt(0) === 0xfeff ? 1 : 0;
+  const text = bom ? markdown.slice(1) : markdown;
+  const split = splitFrontmatter(text);
+  if (!split) {
+    return { metadata: {}, content: text, contentOffset: bom };
+  }
+
   let data: unknown;
-  let content: string;
   let error: FrontmatterError | undefined;
-  // A text that opens with no block has none: gray-matter says so too, but
-  // only after copying the whole text to bytes and back, on every build of
-  // a chapter (#1623).
-  const text = markdown.charCodeAt(0) === 0xfeff ? markdown.slice(1) : markdown;
-  if (!text.startsWith('---')) {
-    data = {};
-    content = text;
-  } else try {
-    // With options gray-matter caches nothing either: a text whose block
-    // throws used to come back from its cache half-made (no error) when
-    // asked again.
-    ({ data, content } = matter(markdown, { engines: { js: refuseCode, javascript: refuseCode } }));
+  const lang = split.lang.toLowerCase();
+  try {
+    if (lang === 'js' || lang === 'javascript') {
+      throw new Error('a JavaScript front-matter block is not run');
+    }
+    if (lang === 'json') {
+      data = split.yaml.trim() ? JSON.parse(split.yaml) : {};
+    } else {
+      data = parseYaml(split.yaml, 1);
+    }
   } catch (e) {
-    const bom = markdown.startsWith('\uFEFF') ? 1 : 0;
-    const split = splitFrontmatter(markdown.slice(bom));
     data = {};
-    content = split ? split.content : markdown.slice(bom);
-    error = { message: frontmatterErrorMessage(e), sourceStart: bom, sourceEnd: bom + (split?.blockEnd ?? 0) };
+    error = { message: frontmatterErrorMessage(e), sourceStart: bom, sourceEnd: bom + split.blockEnd };
   }
-  // gray-matter strips the leading frontmatter block and one trailing newline.
-  // Recover the body offset by searching for the content's prefix — fall back
-  // to 0 when there is no frontmatter (content === markdown).
-  let contentOffset = 0;
-  if (content !== markdown) {
-    const idx = markdown.indexOf(content);
-    if (idx >= 0) contentOffset = idx;
+
+  const content = split.content;
+  const contentOffset = bom + split.blockEnd;
+  const fieldSources = !error ? frontmatterFieldSources(text) : undefined;
+  if (fieldSources && bom) {
+    for (const key of Object.keys(fieldSources)) {
+      fieldSources[key]!.start += bom;
+      fieldSources[key]!.end += bom;
+    }
   }
-  const fieldSources = content !== markdown && !error ? frontmatterFieldSources(markdown) : undefined;
   // A block of YAML that is not a mapping (a bare list or scalar) names no
   // fields.
   const metadata = data !== null && typeof data === 'object' && !Array.isArray(data) ? (data as DocumentMetadata) : {};

@@ -192,6 +192,9 @@ importers:
       '@vercel/analytics':
         specifier: ^2.0.1
         version: 2.0.1(next@16.5.1(@babel/core@7.29.19)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@xmldom/xmldom':
+        specifier: ^0.9.12
+        version: 0.9.12
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -246,6 +249,9 @@ importers:
       shiki:
         specifier: ^4.6.1
         version: 4.6.1
+      speech-rule-engine:
+        specifier: 4.1.6
+        version: 4.1.6
       tailwind-merge:
         specifier: ^3.7.3
         version: 3.7.3
@@ -255,6 +261,12 @@ importers:
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
+      verovio:
+        specifier: ^6.4.1
+        version: 6.4.1
+      wicked-good-xpath:
+        specifier: 1.3.0
+        version: 1.3.0
     devDependencies:
       '@postext/typescript-config':
         specifier: workspace:*
@@ -310,15 +322,9 @@ importers:
       '@chenglou/pretext':
         specifier: ^1.0.0
         version: 1.0.0(patch_hash=f95c303399fa38a6817a31c69364e111d83e8026d1dae6d0034609c94aa04ea4)
-      '@xmldom/xmldom':
-        specifier: ^0.9.12
-        version: 0.9.12
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
-      gray-matter:
-        specifier: ^4.0.3
-        version: 4.0.3
       hyphenation.ca:
         specifier: ^0.2.1
         version: 0.2.1
@@ -352,15 +358,6 @@ importers:
       hypher:
         specifier: ^0.2.5
         version: 0.2.5
-      speech-rule-engine:
-        specifier: 4.1.6
-        version: 4.1.6
-      verovio:
-        specifier: ^6.4.1
-        version: 6.4.1
-      wicked-good-xpath:
-        specifier: 1.3.0
-        version: 1.3.0
     devDependencies:
       '@postext/typescript-config':
         specifier: workspace:*
@@ -374,6 +371,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
         version: 6.3.1(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@xmldom/xmldom':
+        specifier: ^0.9.12
+        version: 0.9.12
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -392,18 +392,27 @@ importers:
       rolldown:
         specifier: 1.5.0
         version: 1.5.0
+      speech-rule-engine:
+        specifier: 4.1.6
+        version: 4.1.6
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
       typescript-eslint:
         specifier: ^8.75.0
         version: 8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      verovio:
+        specifier: ^6.4.1
+        version: 6.4.1
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0))
       wawoff2:
         specifier: ^2.0.1
         version: 2.0.1(patch_hash=4464a351270771a5804bde96859b403462c3a9ec2b1fcff9a200cb7c3fda6e0d)
+      wicked-good-xpath:
+        specifier: 1.3.0
+        version: 1.3.0
 
   packages/postext-citeproc:
     dependencies:
@@ -453,6 +462,9 @@ importers:
       '@types/bun':
         specifier: ^1.4.5
         version: 1.4.5
+      '@xmldom/xmldom':
+        specifier: ^0.9.12
+        version: 0.9.12
       bun:
         specifier: 1.4.5
         version: 1.4.5
@@ -474,12 +486,21 @@ importers:
       postext-pdf:
         specifier: workspace:*
         version: link:../postext-pdf
+      speech-rule-engine:
+        specifier: 4.1.6
+        version: 4.1.6
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
       typescript-eslint:
         specifier: ^8.75.0
         version: 8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      verovio:
+        specifier: ^6.4.1
+        version: 6.4.1
+      wicked-good-xpath:
+        specifier: 1.3.0
+        version: 1.3.0
 
   packages/postext-epub:
     dependencies:
@@ -645,12 +666,6 @@ importers:
       '@lezer/markdown':
         specifier: ^1.8.3
         version: 1.8.3
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      colorjs.io:
-        specifier: ^0.7.1
-        version: 0.7.1
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
@@ -2720,9 +2735,6 @@ packages:
 
   collapse-white-space@2.1.0:
     resolution: {integrity: sha512-loKTxY1zCOuG4j9f6EPnuyyYkf58RnhhWTvRoZEokgB+WbdXehfjFviyOVYkqzEWz1Q5kRiZdBYS5SwxbQYwzw==}
-
-  colorjs.io@0.7.1:
-    resolution: {integrity: sha512-LY7OHnJZxHwT5UlzNa9bbhHHDbzB6yE5+3MIPwJEQKRvSCt/T4G7epsj+9j2BExUIIfXFIJGsIXUKdfrK9Q5tA==}
 
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
@@ -6224,8 +6236,6 @@ snapshots:
   clsx@2.1.1: {}
 
   collapse-white-space@2.1.0: {}
-
-  colorjs.io@0.7.1: {}
 
   comma-separated-tokens@2.0.3: {}
 

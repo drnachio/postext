@@ -5,7 +5,7 @@
  * citing them (`nocite`).
  */
 
-import matter from 'gray-matter';
+import { parseYaml } from '../parse/yaml/parse.js';
 import type { ContentBlock } from '../parse/index.js';
 import type { CslDate, CslItem, CslName } from './types.js';
 import { ET_AL_NAME, parseBibtex, type BibtexIssue } from './bibtex.js';
@@ -131,9 +131,12 @@ export function referencesOfBlock(block: ContentBlock, issues: ReferenceIssue[])
       return list.map(normalizeCslItem).filter((i): i is CslItem => i !== undefined);
     }
     // CSL-YAML: a `references:` list, or the list itself.
-    const yaml = /^references\s*:/m.test(trimmed) ? trimmed : `references:\n${body.replace(/^/gm, '  ')}`;
-    const data = matter(`---\n${yaml}\n---\n`).data as { references?: unknown };
-    const list = Array.isArray(data.references) ? data.references : [];
+    const parsed = parseYaml(body);
+    const list = Array.isArray(parsed)
+      ? parsed
+      : parsed && typeof parsed === 'object' && Array.isArray((parsed as { references?: unknown }).references)
+        ? (parsed as { references: unknown[] }).references
+        : [];
     return list.map(normalizeCslItem).filter((i): i is CslItem => i !== undefined);
   } catch (e) {
     issues.push({ message: `unreadable ${format} references: ${(e as Error).message.split('\n')[0]}`, ...at });

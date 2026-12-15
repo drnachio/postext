@@ -160,8 +160,6 @@
     "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
-    "clsx": "^2.1.1",
-    "colorjs.io": "^0.7.1",
     "fflate": "^0.8.4",
     "hls.js": "^1.7.5",
     "lucide-react": "^1.91.0",
