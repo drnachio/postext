@@ -30,6 +30,7 @@
     "next": "16.5.1",
     "next-intl": "^4.17.2",
     "next-mdx-remote": "^6.0.0",
+    "pdfjs-dist": "6.5.438",
     "postext": "workspace:*",
     "postext-folio": "workspace:*",
     "postext-sandbox": "workspace:*",

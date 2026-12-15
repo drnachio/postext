@@ -52,9 +52,20 @@ export interface PdfPagePicture {
   pages: number;
 }
 
+async function loadPdfjs(): Promise<typeof import('pdfjs-dist') | null> {
+  try {
+    return await import('pdfjs-dist');
+  } catch {
+    return null;
+  }
+}
+
 /** The pages of a PDF as pictures, the first {@link MAX_PDF_PAGES}. */
 export async function readPdfPages(bytes: Uint8Array): Promise<PdfPagePicture[]> {
-  const pdfjs = await import('pdfjs-dist');
+  const pdfjs = await loadPdfjs();
+  if (!pdfjs) {
+    throw new Error('postext-sandbox: PDF import requires the optional peer dependency "pdfjs-dist"');
+  }
   const port = startSandboxWorker('pdfjs', () => new Worker(new URL('./pdfjs.worker.js', import.meta.url), { type: 'module' }));
   const worker = pdfjs.PDFWorker.create({ port: port as never });
   const task = pdfjs.getDocument({ data: bytes, worker, enableXfa: false, isOffscreenCanvasSupported: true });
@@ -96,7 +107,8 @@ export async function readPdfPages(bytes: Uint8Array): Promise<PdfPagePicture[]>
  */
 export async function rasterizePdfPage(bytes: Uint8Array, widthPx: number, heightPx: number): Promise<Uint8Array | null> {
   if (typeof document === 'undefined') return null;
-  const pdfjs = await import('pdfjs-dist');
+  const pdfjs = await loadPdfjs();
+  if (!pdfjs) return null;
   const port = startSandboxWorker('pdfjs', () => new Worker(new URL('./pdfjs.worker.js', import.meta.url), { type: 'module' }));
   const worker = pdfjs.PDFWorker.create({ port: port as never });
   // pdf.js takes the buffer over: it gets a copy.

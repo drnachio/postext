@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { downscaleRgba } from './downscale.js';
-import { fitScale, MAX_CANVAS_PIXELS, sniffPrintFile } from './printFiles.js';
+import { fitScale, MAX_CANVAS_PIXELS, rasterizePdfPage, readPdfPages, sniffPrintFile } from './printFiles.js';
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
@@ -24,5 +24,20 @@ describe('print files', () => {
     const out = downscaleRgba(src, 2, 2, 0.5);
     expect([out.width, out.height]).toEqual([1, 1]);
     expect(Array.from(out.rgba)).toEqual([100, 50, 25, 255]);
+  });
+
+  it('degrades gracefully when optional peer pdfjs-dist is absent', async () => {
+    vi.doMock('pdfjs-dist', () => {
+      throw new Error('Cannot find package "pdfjs-dist"');
+    });
+    const prevDoc = globalThis.document;
+    (globalThis as { document?: unknown }).document = {};
+    try {
+      await expect(rasterizePdfPage(bytes('%PDF-1.7\n'), 100, 100)).resolves.toBeNull();
+      await expect(readPdfPages(bytes('%PDF-1.7\n'))).rejects.toThrow(/pdfjs-dist/);
+    } finally {
+      (globalThis as { document?: unknown }).document = prevDoc;
+      vi.doUnmock('pdfjs-dist');
+    }
   });
 });
