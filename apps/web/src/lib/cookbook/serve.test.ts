@@ -110,9 +110,9 @@ describe("the local engine's files (#742)", () => {
         // Statements only: a comment or a message may quote an import.
         const code = res.body.replace(/\/\*[\s\S]*?\*\//g, "");
         const specifiers = [
-          ...code.matchAll(/^(?:import|export)\b[^'";]*?\bfrom\s*(['"])([^'"\n]+)\1/gm),
-          ...code.matchAll(/^import\s*(['"])([^'"\n]+)\1/gm),
-          ...code.matchAll(/\bimport\(\s*(['"])([^'"\n]+)\1/g),
+          ...code.matchAll(/(?:^|[;\n}])\s*(?:import|export)\b[^'"`;]*?\bfrom\s*(['"])([^'"\n]+)\1/g),
+          ...code.matchAll(/(?:^|[;\n}])\s*import\s*(['"])([^'"\n]+)\1/g),
+          ...code.matchAll(/\bimport\(\s*(['"`])([^'"`\n]+)\1/g),
         ];
         for (const [, , specifier] of specifiers) {
           if (/^https:\/\/esm\.sh\//.test(specifier!)) continue;

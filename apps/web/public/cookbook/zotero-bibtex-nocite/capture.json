@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "zotero-bibtex-nocite",
-  "sourceHash": "e3078a738ed1d0bbd64e1ee54a3434a1d7cf6a8b99646fddd914ca0ec76b0224",
+  "sourceHash": "0f336b887486669c00580897aff3a2df081f81514162edaf94ae82606ede328f",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:11.255Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T00:48:39.336Z",
   "variants": {
     "en": {
-      "hash8": "438a373d",
-      "vdtHash": "89897645ce20504231fc9cc7367a25c06c0d30bd",
+      "hash8": "0ce952cf",
+      "vdtHash": "8af28671f37ac243507f5f4fba926e39a6d832ad",
       "timings": {
-        "importMs": 745,
-        "fontsMs": 6,
-        "buildMs": 490,
-        "totalMs": 2681,
+        "importMs": 525,
+        "fontsMs": 5,
+        "buildMs": 120,
+        "totalMs": 1385,
         "builds": 1
       },
       "specimen": {
@@ -30,15 +30,15 @@
         "mirror": true,
         "body": {
           "family": "Spectral",
-          "sizePt": 9.6,
-          "leadingPt": 13.4
+          "sizePt": 10.1,
+          "leadingPt": 14
         },
         "families": [
           "IBM Plex Sans Condensed",
           "Spectral"
         ],
         "pages": 2,
-        "ownLines": 121
+        "ownLines": 148
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111440,
+          "bytes": 105230,
           "alt": "Opening page 1: Science as a Social Practice."
         },
         {
@@ -60,8 +60,8 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 126992,
-          "alt": "Page 2: Week 5 · Objectivity has a history."
+          "bytes": 149740,
+          "alt": "Page 2: Week 4 · Where science ends."
         }
       ],
       "spreads": [
@@ -88,13 +88,13 @@
       },
       "sandbox": {
         "file": "zotero-bibtex-nocite.postext",
-        "bytes": 23708,
+        "bytes": 23724,
         "folio": "059452bc",
         "chapters": [
           {
             "pages": 2,
-            "hash": "dd79bacdb5c4d00d",
-            "lines": "ff2d8a709a956286"
+            "hash": "424ab481eb220c6f",
+            "lines": "c64989e76c0cd81f"
           }
         ]
       },
@@ -113,6 +113,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -135,6 +136,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -164,7 +166,6 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
-          "headings.levels[].color",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
           "headings.levels[].fontWeight",
@@ -173,6 +174,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -206,13 +213,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
-        "designElements": 9,
+        "configLeaves": 287,
+        "designElements": 14,
         "directives": [
           ":::bibliography",
           ":::paragraphs",
@@ -260,7 +268,8 @@
           "opener-band",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -270,7 +279,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.98
+          "worst": 1.95
         },
         "raggedLines": {
           "count": 0
@@ -279,7 +288,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -300,13 +309,13 @@
       }
     },
     "es": {
-      "hash8": "6479a925",
-      "vdtHash": "0a3dea4997a4cff8f1f08f86ccd7f3a77afc4850",
+      "hash8": "9c5e9239",
+      "vdtHash": "4f7e60c4c250025c9157b1ce72cd9877142d97c6",
       "timings": {
-        "importMs": 841,
+        "importMs": 527,
         "fontsMs": 5,
-        "buildMs": 460,
-        "totalMs": 2138,
+        "buildMs": 124,
+        "totalMs": 1437,
         "builds": 1
       },
       "specimen": {
@@ -320,15 +329,15 @@
         "mirror": true,
         "body": {
           "family": "Spectral",
-          "sizePt": 9.6,
-          "leadingPt": 13.4
+          "sizePt": 10.1,
+          "leadingPt": 14
         },
         "families": [
           "IBM Plex Sans Condensed",
           "Spectral"
         ],
         "pages": 2,
-        "ownLines": 121
+        "ownLines": 148
       },
       "pages": [
         {
@@ -339,7 +348,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 114612,
+          "bytes": 113414,
           "alt": "Página de apertura 1: La ciencia como práctica social."
         },
         {
@@ -350,8 +359,8 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 130000,
-          "alt": "Página 2: Semana 5 · La objetividad tiene historia."
+          "bytes": 148664,
+          "alt": "Página 2: Semana 4 · Dónde acaba la ciencia."
         }
       ],
       "spreads": [
@@ -378,13 +387,13 @@
       },
       "sandbox": {
         "file": "zotero-bibtex-nocite.postext",
-        "bytes": 24121,
+        "bytes": 25069,
         "folio": "059452bc",
         "chapters": [
           {
             "pages": 2,
-            "hash": "1e9344956219cb8f",
-            "lines": "3a0d2767a4dba779"
+            "hash": "fefb9f6fbad30be5",
+            "lines": "870f4ea2253359b2"
           }
         ]
       },
@@ -403,6 +412,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -425,6 +435,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -454,7 +465,6 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
-          "headings.levels[].color",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
           "headings.levels[].fontWeight",
@@ -463,6 +473,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -496,13 +512,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
-        "designElements": 9,
+        "configLeaves": 287,
+        "designElements": 14,
         "directives": [
           ":::bibliography",
           ":::paragraphs",
@@ -550,17 +567,18 @@
           "opener-band",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.87
+          "worst": 1.97
         },
         "raggedLines": {
           "count": 0
@@ -569,7 +587,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

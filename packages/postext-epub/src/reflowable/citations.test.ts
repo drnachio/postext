@@ -111,4 +111,37 @@ describe('reflowable EPUB: bibliography and citation links (#2141)', () => {
     expect(chapter).not.toContain('ps-__postext-bibliography');
     expect(css).toMatch(/p\.pt-bib-title \{[\s\S]*?text-indent: 0;[\s\S]*?margin-block-start: 1em;[\s\S]*?break-after: avoid;[\s\S]*?\}/);
   });
+
+  it('honours citations.hyphenateNames: false on citation links and blockquote.firstLineIndent (#2153)', async () => {
+    const md = `${MD.replace('A paragraph.', 'A paragraph.\n\n> A block quotation without first-line indent.')}`;
+    const pub = await buildReflowablePublication([layOut(md, {
+      ...styledConfig,
+      bodyText: {
+        ...styledConfig.bodyText,
+        firstLineIndent: { value: 5, unit: 'mm' },
+        blockquote: {
+          italic: false,
+          indent: { value: 2, unit: 'em' },
+          firstLineIndent: { value: 0, unit: 'em' },
+        },
+      },
+      citations: { ...styledConfig.citations, hyphenateNames: false },
+    })], {
+      layout: 'reflowable',
+      metadata: { title: 'Essay', language: 'en', modified: new Date(Date.UTC(2026, 11, 14)) },
+    });
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')!.data);
+    expect(css).toContain('a.pt-cite {\n  color: inherit;\n  text-decoration: none;\n  hyphens: none;\n  -epub-hyphens: none;\n  -webkit-hyphens: none;\n}');
+    expect(css).toContain('blockquote p {\n  text-indent: 0;\n}');
+  });
+
+  it('separates an untitled bibliography from a preceding paragraph without inflating intra-list gaps (#2154)', async () => {
+    const pub = await buildReflowablePublication([layOut(MD, styledConfig)], {
+      layout: 'reflowable',
+      metadata: { title: 'Reading list', language: 'en', modified: new Date(Date.UTC(2026, 11, 14)) },
+    });
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')!.data);
+    expect(css).toMatch(/p\.pt-bib \{[\s\S]*?margin-block-start: 0\.6em;[\s\S]*?margin-block-end: 0\.364em;[\s\S]*?\}/);
+    expect(css).toContain('p.pt-bib + p.pt-bib, p.pt-bib-title + p.pt-bib {\n  margin-block-start: 0;\n}');
+  });
 });

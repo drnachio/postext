@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "mla-humanities-essay",
-  "sourceHash": "703d6a714ce0b4ff279162e8d8821fc5490d06a772b199bc7e0a6ea20811b77a",
+  "sourceHash": "5c76ea73e2122040c058fa22f1c903c278ac9f719c45b74e235b99ea075ab11d",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.2",
+    "postextPdf": "1.137.2",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:59.509Z",
+  "capturedAt": "2026-12-15T00:34:43.913Z",
   "variants": {
     "en": {
-      "hash8": "37f58089",
-      "vdtHash": "d22a0f3d2a4184c76835004fe3553239b90aa73f",
+      "hash8": "858e707a",
+      "vdtHash": "a29dbbc18b4916b272e95b004690f864dc2d0189",
       "timings": {
-        "importMs": 1393,
-        "fontsMs": 30,
-        "buildMs": 96,
-        "totalMs": 2911,
+        "importMs": 693,
+        "fontsMs": 28,
+        "buildMs": 93,
+        "totalMs": 2766,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Spectral SC"
         ],
         "pages": 4,
-        "ownLines": 141
+        "ownLines": 168
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1533,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93258,
+          "bytes": 93250,
           "alt": "Opening page 1: Cold Pastoral."
         },
         {
@@ -114,18 +114,18 @@
       },
       "pdf": {
         "file": "mla-humanities-essay.pdf",
-        "bytes": 80521,
+        "bytes": 80493,
         "pages": 4
       },
       "sandbox": {
         "file": "mla-humanities-essay.postext",
-        "bytes": 20890,
+        "bytes": 21498,
         "folio": "070584e0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "71cd7bba3cf92fd2",
-            "lines": "c6c2fb6f0a0f2a9b"
+            "hash": "8da882c64a3790f8",
+            "lines": "c31ccbe7b9f8f67d"
           }
         ]
       },
@@ -151,6 +151,7 @@
           "bodyText.blockquote.indent",
           "bodyText.blockquote.italic",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -169,6 +170,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -217,11 +219,20 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
+          "headings.levels[].italic",
           "headings.levels[].letterSpacing",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -255,13 +266,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 241,
-        "designElements": 11,
+        "configLeaves": 343,
+        "designElements": 17,
         "directives": [
           ":::space",
           ":::bibliography",
@@ -325,6 +337,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "vertical-space"
         ],
         "suggestedLevel": 3
@@ -341,11 +354,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -365,13 +373,13 @@
       }
     },
     "es": {
-      "hash8": "8918bd3b",
-      "vdtHash": "46c3ee02490fb84c4ddc35d49a9009c72bb13939",
+      "hash8": "53c1f39e",
+      "vdtHash": "3e26d856b70c0bca2bb08c1552e49b40a459b6d6",
       "timings": {
-        "importMs": 1825,
+        "importMs": 693,
         "fontsMs": 29,
-        "buildMs": 97,
-        "totalMs": 2840,
+        "buildMs": 91,
+        "totalMs": 2737,
         "builds": 1
       },
       "specimen": {
@@ -392,7 +400,7 @@
           "Spectral SC"
         ],
         "pages": 4,
-        "ownLines": 141
+        "ownLines": 168
       },
       "pages": [
         {
@@ -468,18 +476,18 @@
       },
       "pdf": {
         "file": "mla-humanities-essay.pdf",
-        "bytes": 84074,
+        "bytes": 84048,
         "pages": 4
       },
       "sandbox": {
         "file": "mla-humanities-essay.postext",
-        "bytes": 20823,
+        "bytes": 21428,
         "folio": "070584e0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "77e8102f43dc8ca9",
-            "lines": "005391be7678a47a"
+            "hash": "5b0290a70da5aa83",
+            "lines": "b8d79ab672c88d04"
           }
         ]
       },
@@ -505,6 +513,7 @@
           "bodyText.blockquote.indent",
           "bodyText.blockquote.italic",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -523,6 +532,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -571,11 +581,20 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
+          "headings.levels[].italic",
           "headings.levels[].letterSpacing",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -609,13 +628,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 241,
-        "designElements": 11,
+        "configLeaves": 343,
+        "designElements": 17,
         "directives": [
           ":::space",
           ":::bibliography",
@@ -679,6 +699,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "vertical-space"
         ],
         "suggestedLevel": 3
@@ -695,11 +716,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

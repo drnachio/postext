@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "one-text-four-citation-styles",
-  "sourceHash": "249a8cbf841f1da99fe2d689b2d4e104233c503b984522653c894ffba774e0ee",
+  "sourceHash": "161de6f739a11d4cb7c41f3105e73521ca03fc274e7caa85aedcdc261c8ea185",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.1",
     "source": "npm"
   },
   "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.490Z",
+  "capturedAt": "2026-12-14T23:31:08.236Z",
   "variants": {
     "en": {
-      "hash8": "a616d6a7",
-      "vdtHash": "19afce95cce237c4b63d6567876898d973c34e34",
+      "hash8": "b6ef9a6c",
+      "vdtHash": "02840d1f517b6bf3455690ea111ea27081117d20",
       "timings": {
-        "importMs": 1659,
-        "fontsMs": 9,
-        "buildMs": 258,
-        "totalMs": 3387,
+        "importMs": 533,
+        "fontsMs": 6,
+        "buildMs": 239,
+        "totalMs": 1935,
         "builds": 4
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 116
+        "ownLines": 137
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1516,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 141120,
+          "bytes": 139980,
           "alt": "Opening page 1: The page that is not seen."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 145314,
+          "bytes": 146124,
           "alt": "Opening page 1: The page that is not seen."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1516,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 138658,
+          "bytes": 139326,
           "alt": "Opening page 1: The page that is not seen."
         },
         {
@@ -81,7 +81,7 @@
           "h": 1516,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 143194,
+          "bytes": 145190,
           "alt": "Opening page 1: The page that is not seen."
         }
       ],
@@ -109,15 +109,15 @@
       },
       "sandbox": {
         "file": "one-text-four-citation-styles.postext",
-        "bytes": 19307,
+        "bytes": 19867,
         "folio": "973c2e27",
         "keep": "first",
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "ef02e3026649d006",
-            "lines": "338bdb6d6ba35125"
+            "hash": "49e50272d9e4205a",
+            "lines": "7c09638ab2b4e8fa"
           }
         ]
       },
@@ -136,6 +136,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -175,6 +176,7 @@
           "footer.elements[].id",
           "footer.elements[].kind",
           "footer.elements[].placement",
+          "footer.elements[].thickness",
           "header",
           "header.elements",
           "headings",
@@ -183,7 +185,18 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
+          "headings.levels[].letterSpacing",
           "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -206,13 +219,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 133,
-        "designElements": 5,
+        "configLeaves": 179,
+        "designElements": 8,
         "directives": [
+          ":::bibliography",
           ":::references"
         ],
         "inline": [
@@ -248,18 +263,14 @@
             "family": "Source Serif 4",
             "weight": 600,
             "style": "normal"
-          },
-          {
-            "family": "Source Serif 4",
-            "weight": 700,
-            "style": "normal"
           }
         ],
         "features": [
           "citation-styles",
           "generated-bibliography",
           "heading-attributes",
-          "opener-design"
+          "opener-design",
+          "screen-overrides"
         ],
         "suggestedLevel": 2
       },
@@ -284,11 +295,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 4 −5‰ “LUPTON, Ellen, 2010. Thinking with Type. 2. New …”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
           },
           {
             "check": "vdt",
@@ -319,13 +325,13 @@
       }
     },
     "es": {
-      "hash8": "3f1ffc30",
-      "vdtHash": "99fb2883c0d943fc60636aec4682c8dd7a04b7e3",
+      "hash8": "9e84d09b",
+      "vdtHash": "b179e7af736f95eae1e1456322341246d624c536",
       "timings": {
-        "importMs": 1112,
+        "importMs": 532,
         "fontsMs": 6,
-        "buildMs": 249,
-        "totalMs": 3099,
+        "buildMs": 244,
+        "totalMs": 1952,
         "builds": 4
       },
       "specimen": {
@@ -346,7 +352,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 116
+        "ownLines": 137
       },
       "pages": [
         {
@@ -357,7 +363,7 @@
           "h": 1516,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 146262,
+          "bytes": 147568,
           "alt": "Página de apertura 1: La página que no se ve."
         },
         {
@@ -368,7 +374,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150844,
+          "bytes": 151994,
           "alt": "Página de apertura 1: La página que no se ve."
         },
         {
@@ -379,7 +385,7 @@
           "h": 1516,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 144832,
+          "bytes": 145826,
           "alt": "Página de apertura 1: La página que no se ve."
         },
         {
@@ -390,7 +396,7 @@
           "h": 1516,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 149660,
+          "bytes": 149704,
           "alt": "Página de apertura 1: La página que no se ve."
         }
       ],
@@ -418,15 +424,15 @@
       },
       "sandbox": {
         "file": "one-text-four-citation-styles.postext",
-        "bytes": 19970,
+        "bytes": 20500,
         "folio": "973c2e27",
         "keep": "first",
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "7ed36f0b4be0d291",
-            "lines": "b58c2616975113ac"
+            "hash": "0fdfbfdc8029f2ca",
+            "lines": "8b7e92fc993abb0e"
           }
         ]
       },
@@ -445,6 +451,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -484,6 +491,7 @@
           "footer.elements[].id",
           "footer.elements[].kind",
           "footer.elements[].placement",
+          "footer.elements[].thickness",
           "header",
           "header.elements",
           "headings",
@@ -492,7 +500,18 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
+          "headings.levels[].letterSpacing",
           "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -515,13 +534,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 133,
-        "designElements": 5,
+        "configLeaves": 179,
+        "designElements": 8,
         "directives": [
+          ":::bibliography",
           ":::references"
         ],
         "inline": [
@@ -557,18 +578,14 @@
             "family": "Source Serif 4",
             "weight": 600,
             "style": "normal"
-          },
-          {
-            "family": "Source Serif 4",
-            "weight": 700,
-            "style": "normal"
           }
         ],
         "features": [
           "citation-styles",
           "generated-bibliography",
           "heading-attributes",
-          "opener-design"
+          "opener-design",
+          "screen-overrides"
         ],
         "suggestedLevel": 2
       },
@@ -584,11 +601,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
