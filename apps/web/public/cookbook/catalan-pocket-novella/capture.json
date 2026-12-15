@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "catalan-pocket-novella",
-  "sourceHash": "8539cf9c8970909624bd1e377d8e5671091ffe89b679fd1f71fe11ed48f590d7",
+  "sourceHash": "5ffae3633adc2048c29a45dcd39adca7b6738c65b832a456529e1afc93600c2d",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.4",
+    "postextPdf": "1.137.4",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.414Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T03:32:20.645Z",
   "variants": {
     "en": {
-      "hash8": "facf288d",
-      "vdtHash": "6e8ed0303625eb42e8f7a1a3f7844371ff9ae353",
+      "hash8": "8640f384",
+      "vdtHash": "c51028215ffa5d6df9338c497550ebe9389733b6",
       "timings": {
-        "importMs": 1186,
-        "fontsMs": 168,
-        "buildMs": 201,
-        "totalMs": 3772,
+        "importMs": 709,
+        "fontsMs": 99,
+        "buildMs": 168,
+        "totalMs": 1682,
         "builds": 1
       },
       "specimen": {
@@ -167,17 +167,17 @@
       },
       "pdf": {
         "file": "catalan-pocket-novella.pdf",
-        "bytes": 1770788,
+        "bytes": 1770784,
         "pages": 32
       },
       "sandbox": {
         "file": "catalan-pocket-novella.postext",
-        "bytes": 1511019,
+        "bytes": 1511887,
         "folio": "8e6f438d",
         "chapters": [
           {
             "pages": 32,
-            "hash": "0128a246d9a381a6",
+            "hash": "e46d4425174fbcef",
             "lines": "659b1e4771437da1"
           }
         ]
@@ -246,18 +246,32 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].italic",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -299,14 +313,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 332,
-        "designElements": 17,
+        "configLeaves": 536,
+        "designElements": 28,
         "directives": [
           ":::paragraphs"
         ],
@@ -361,6 +376,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -388,16 +404,6 @@
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 18 −5‰ “Els sorolls arribaven esmorteïts al cor d’en Dan…”"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -411,13 +417,13 @@
       }
     },
     "es": {
-      "hash8": "214e1142",
-      "vdtHash": "6e8ed0303625eb42e8f7a1a3f7844371ff9ae353",
+      "hash8": "d0f96876",
+      "vdtHash": "c51028215ffa5d6df9338c497550ebe9389733b6",
       "timings": {
-        "importMs": 1062,
-        "fontsMs": 137,
-        "buildMs": 240,
-        "totalMs": 3320,
+        "importMs": 709,
+        "fontsMs": 78,
+        "buildMs": 168,
+        "totalMs": 1667,
         "builds": 1
       },
       "specimen": {
@@ -567,17 +573,17 @@
       },
       "pdf": {
         "file": "catalan-pocket-novella.pdf",
-        "bytes": 1770788,
+        "bytes": 1770784,
         "pages": 32
       },
       "sandbox": {
         "file": "catalan-pocket-novella.postext",
-        "bytes": 1511016,
+        "bytes": 1511895,
         "folio": "8e6f438d",
         "chapters": [
           {
             "pages": 32,
-            "hash": "0128a246d9a381a6",
+            "hash": "e46d4425174fbcef",
             "lines": "659b1e4771437da1"
           }
         ]
@@ -646,18 +652,32 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].italic",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -699,14 +719,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 332,
-        "designElements": 17,
+        "configLeaves": 536,
+        "designElements": 28,
         "directives": [
           ":::paragraphs"
         ],
@@ -761,6 +782,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -786,16 +808,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 18 −5‰ “Els sorolls arribaven esmorteïts al cor d’en Dan…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

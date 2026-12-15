@@ -82,7 +82,13 @@ export function createTextRules(deps: TextRulesDeps) {
     }
   }
   out.push(rule('strong, b', [`font-weight: ${body.boldFontWeight}`, color(body.boldColor)]));
-  out.push(rule('em, i', [color(body.italicColor)]));
+  out.push(rule('em, i', body.emphasis === 'bold'
+    ? ['font-style: normal', `font-weight: ${body.boldFontWeight}`, color(body.boldColor)]
+    : body.emphasis === 'overline'
+      ? ['font-style: normal', 'text-decoration: overline', color(body.italicColor)]
+      : body.emphasis === 'color'
+        ? ['font-style: normal', color(body.italicColor)]
+        : [color(body.italicColor)]));
   // A book that styles its links here (#1402) sets their colour and line;
   // one that does not underlines them in the text's colour.
   const link = linkStyleFor(config.links, options.linkOutput ?? 'epub');

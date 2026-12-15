@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "saddle-stitched-card-cover",
-  "sourceHash": "5c5df4b88727fe000c575b4a960bde99ad791ea697085407e095421c7550b474",
+  "sourceHash": "8a24dda31ecfadb72ecba6b7da27efd0acf4a2864a39c29a1e8dc593016aba72",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.4",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.679Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T03:04:12.837Z",
   "variants": {
     "en": {
-      "hash8": "4bf89178",
-      "vdtHash": "aa1b2a6edda150f56bb93d8cd8a4419cd1392774",
+      "hash8": "484a52d9",
+      "vdtHash": "cb082154a096f8a41c25e105bfed3963cad02d57",
       "timings": {
-        "importMs": 1277,
-        "fontsMs": 8,
-        "buildMs": 114,
-        "totalMs": 3554,
+        "importMs": 304,
+        "fontsMs": 6,
+        "buildMs": 54,
+        "totalMs": 1048,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Newsreader"
         ],
         "pages": 8,
-        "ownLines": 159
+        "ownLines": 180
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1429,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 20282,
+          "bytes": 23020,
           "alt": "Opening page 1: Low Tide."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1429,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 56996,
+          "bytes": 75908,
           "alt": "Opening page 2: In this issue."
         },
         {
@@ -81,7 +81,7 @@
           "h": 1429,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 104058,
+          "bytes": 122882,
           "alt": "Page 4: How to see them."
         },
         {
@@ -92,7 +92,7 @@
           "h": 1429,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 88952,
+          "bytes": 114070,
           "alt": "Opening page 5: The last boatbuilder."
         },
         {
@@ -103,7 +103,7 @@
           "h": 1429,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 60326,
+          "bytes": 75956,
           "alt": "Opening page 6: Tide table."
         },
         {
@@ -114,7 +114,7 @@
           "h": 1429,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 45428,
+          "bytes": 76524,
           "alt": "Opening page 7: Join us."
         },
         {
@@ -125,7 +125,7 @@
           "h": 1429,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 7524,
+          "bytes": 10112,
           "alt": "Opening page 8: Low Tide."
         }
       ],
@@ -165,13 +165,13 @@
       },
       "sandbox": {
         "file": "saddle-stitched-card-cover.postext",
-        "bytes": 11526,
+        "bytes": 13936,
         "folio": "0753e69b",
         "chapters": [
           {
             "pages": 8,
-            "hash": "3fe83289ef2fe58f",
-            "lines": "c60f069180cf1ced"
+            "hash": "e78673b76365ebe7",
+            "lines": "529136117ae3798b"
           }
         ]
       },
@@ -252,6 +252,7 @@
           "headingStyles[].margins.top",
           "headingStyles[].numbered",
           "headingStyles[].span",
+          "headingStyles[].toc",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -265,6 +266,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -287,6 +293,7 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign"
         ],
@@ -298,13 +305,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 401,
-        "designElements": 23,
+        "configLeaves": 672,
+        "designElements": 42,
         "directives": [
           ":::paper",
           ":::paragraphs"
@@ -352,6 +360,7 @@
           "opener-design",
           "paper-runs",
           "paragraph-styles",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "unnumbered-headings"
@@ -370,16 +379,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 8.2 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

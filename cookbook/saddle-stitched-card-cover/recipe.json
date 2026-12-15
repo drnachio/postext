@@ -25,7 +25,8 @@
       "heading-attributes",
       "design-elements",
       "paragraph-styles",
-      "page-role-filters",
+      "section-running-heads",
+      "html-viewer",
       "color-palette",
       "mirrored-margins",
       "canvas-rendering"
@@ -46,7 +47,7 @@
     "riso-zine-single-ink"
   ],
   "engine": {
-    "postext": "1.25.0"
+    "postext": "1.137.4"
   },
   "kit": [
     "core",
@@ -121,5 +122,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-04",
-  "updated": "2026-10-10"
+  "updated": "2026-12-15"
 }

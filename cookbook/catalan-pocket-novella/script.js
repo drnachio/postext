@@ -1,36 +1,29 @@
 // ═══ Postext Cookbook · Nº 104 · A Catalan novella, hyphenated by the IEC rules ═══════
 // https://postext.dev/en/cookbook/catalan-pocket-novella
 // Code: MIT · Text: N. Oller, El transplantat, 1928 (PD, Viquitexts) · Pictures: diffusion models
-// Fonts: Gentium Book Plus, Cormorant Garamond, Cormorant SC (OFL) · Needs postext ≥ 1.57.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Gentium Book Plus, Cormorant Garamond, Cormorant SC (OFL) · Needs postext ≥ 1.137.4
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the sample document (the sample is Catalan in both)
 const RECIPE = 'catalan-pocket-novella';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
-const palette = {
-  ink: '#2a2320', // text: a warm near-black, the pictures' ink too
-  vermell: '#953222', // the one accent: chapter numerals, rules, the title page's title
-  muted: '#6e6359', // running heads, the edition's note, the colophon
-  paper: '#f5efe1', // a cream book paper, the pictures' white
-};
-// Each colour names its palette entry and carries its hex.
+// Warm near-black (text, engravings), red accent, muted heads/notes, cream book paper.
+const palette = { ink: '#2a2320', vermell: '#953222', muted: '#6e6359', paper: '#f5efe1' };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
   { id: 'main-color', name: 'vermell (defaults)', value: { hex: palette.vermell, model: 'hex' } },
 ];
 const [TEXT, DISPLAY, LABEL] = ['Gentium Book Plus', 'Cormorant Garamond', 'Cormorant SC'];
-const [BODY, LEAD] = [9.85, 14]; // pt: body and leading, the pitch of every vertical measure
-const LINE = (LEAD * 25.4) / 72; // mm: one line, 4.94
+const [BODY, LEAD, LINE] = [9.85, 14, (14 * 25.4) / 72]; // pt body/leading; one line = 4.94 mm
 const at = (to, edge, x = 0, y = 0, size) => ({ anchor: { to, edge },
   offset: { x: mm(x), y: mm(y) }, ...(size && { size }) });
 const text = (id, content, fontFamily, size, placement, extra = {}) => ({ kind: 'text', id,
-  content, fontFamily, fontSize: pt(size), color: col('ink'), align: 'center',
-  overflow: 'wrap', placement, ...extra }); // a long title takes a second line
+  content, fontFamily, fontSize: pt(size), color: col('ink'), align: 'center', overflow: 'wrap',
+  placement, ...extra });
 const caps = (size, tracking, color = 'vermell') => ({ fontFamily: LABEL, fontSize: pt(size),
   fontWeight: 600, letterSpacing: pt(tracking), color: col(color) });
 
@@ -47,18 +40,18 @@ const page = {
 
 // #region answer: Catalan by its own code: l·l breaks as il- | lusió, no word splits its hiatus
 const LOCALE = 'ca'; // the exact bundled code: 'ca-ES' resolves to it too (postext ≥ 1.14)
-const bodyText = { // config().bodyText
+const bodyText = { // config.bodyText
   fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
   boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
   firstLineIndent: mm(4.5), indentAfterHeading: false,
-  // The defaults justify, hyphenate in config().locale and break by Knuth–Plass. With 'ca'
+  // The defaults justify, hyphenate in config.locale and break by Knuth–Plass. With 'ca'
   // the dictionary follows the IEC: two letters on each side (ter-ra, cai-xa), no split in
   // a hiatus (cièn-cia) or after an apostrophe (s’ha-via), l·l broken with the hyphen for the
   // dot. From 1.30 the face is asked for its Catalan forms too: this one has a single dot.
   // compounds: false divides arrossegar-se only at its own hyphen (Llibre d’estil, VI 2.5).
   hyphenation: { compounds: false },
   // Spaces from 0.7× to 1.6×, then up to 10‰ of tracking; a last line under 22 characters is
-  // a runt. A line that must keep d’inaugurar-se whole still opens to 1.94× on page 7.
+  // a runt. A line that must keep d’inaugurar-se whole still opens to 1.88× on page 7.
   maxWordSpacing: 1.6, minWordSpacing: 0.7, maxJustifyTracking: 10, runtMinCharacters: 22,
   hyphenateAcrossColumns: false, // no page ends on a divided word
 };
@@ -91,14 +84,15 @@ const front = (id, elements, { minHeight, ...extra } = {}) => ({ id,
 const FRONTIS = { width: MEASURE, height: MEASURE * 1.5 }; // mm: the engraving is 2:3
 const headingStyles = [
   front('avantportada', [text('title', '{titleText}', DISPLAY, 19,
-    at('container', 'top', 0, 9 * LINE), { italic: true, fontWeight: 500, lineHeight: 1 })]),
+    at('container', 'top', 0, 9 * LINE), { italic: true, fontWeight: 500, lineHeight: 1 })],
+  { fontSize: pt(15), italic: true, fontWeight: 500, color: col('ink') }),
   front('frontis', [
     { kind: 'image', id: 'art', resourceId: '{attr.art}',
       placement: at('container', 'top', 0, 0,
         { width: mm(FRONTIS.width), height: mm(FRONTIS.height) }) },
     text('legend', '{titleText}', LABEL, 8.5, at('container', 'top', 0, FRONTIS.height + 5),
-      { ...caps(8.5, 1.4, 'muted') }),
-  ]),
+      caps(8.5, 1.4, 'muted')),
+  ], caps(9, 1.4, 'muted')),
   front('portada', [
     text('author', '{author}', LABEL, 10, at('container', 'top', 0, 5 * LINE),
       caps(10, 2.2, 'ink')),
@@ -108,10 +102,10 @@ const headingStyles = [
       { italic: true, fontWeight: 500 }),
     { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.5), color: col('vermell'),
       placement: { ...at('container', 'top', 0, 8 * LINE + 29), size: { width: mm(14) } } },
-  ]),
+  ], { fontSize: pt(24), italic: true, fontWeight: 500 }),
   // The note sits low on the verso behind the title, its label a line above it.
   front('nota', [text('label', '{titleText}', LABEL, 8.5, at('container', 'top', 0, 13 * LINE),
-    caps(8.5, 1.4))], { minHeight: pt(15 * LEAD) }),
+    caps(8.5, 1.4))], { minHeight: pt(15 * LEAD), ...caps(9, 1.4) }),
   chapter,
 ];
 // #endregion
@@ -154,42 +148,47 @@ const resources = Object.entries(PICTURES).map(([id, [fileId, w, h, altText]]) =
   bitmap: { fileId, format: 'jpeg', width: w, height: h } }));
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact front matter, no heads/folios.
+const sTop = (y, size) => at('container', 'top', 0, y, size);
+const sFit = (s, h, pos, mb = 6, mt = 0) => ({ ...s, breakBefore: { enabled: false },
+  marginBottom: mm(mb), ...(mt && { marginTop: mm(mt) }), advancedDesign: { enabled: true,
+    minHeight: mm(h), slot: { elements: s.advancedDesign.slot.elements.map((e, j) => ({ ...e,
+      placement: pos[j] })) } } });
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    { id: 'avantportada', breakBefore: { enabled: false }, marginBottom: pt(0), advancedDesign: {
+      enabled: true, minHeight: pt(0), slot: { elements: [text('skip', '', TEXT, 1, sTop(0))] } } },
+    sFit(headingStyles[1], 122, [sTop(0, { width: mm(76), height: mm(114) }), sTop(118)]),
+    sFit(headingStyles[2], 42, [sTop(0), sTop(10), sTop(26), sTop(37, { width: mm(14) })]),
+    sFit(headingStyles[3], 5, [sTop(0)], 1, 4),
+    { ...chapter, breakBefore: { enabled: false }, marginTop: pt(2.5 * LEAD) },
+  ] };
 const paragraphStyles = [
   { id: 'nota', fontSize: pt(8.5), lineHeight: pt(LEAD * 0.9), color: col('muted'),
     italicColor: col('muted'), firstLineIndent: mm(4.5) },
-  { id: 'fi', fontFamily: LABEL, fontSize: pt(9), color: col('vermell'),
-    textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD) },
-  { id: 'colofo', fontSize: pt(7), lineHeight: pt(10), color: col('muted'),
-    italicColor: col('muted'), textAlign: 'center', firstLineIndent: pt(0),
-    marginTop: pt(2 * LEAD) },
+  { id: 'fi', fontFamily: LABEL, fontSize: pt(9), color: col('vermell'), textAlign: 'center',
+    firstLineIndent: pt(0), marginTop: pt(LEAD) },
+  { id: 'colofo', fontSize: pt(7), lineHeight: pt(10), color: col('muted'), italicColor:
+    col('muted'), textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(2 * LEAD) },
 ];
-
-const config = () => ({
-  locale: LOCALE,
-  resourceTypes, colorPalette, page, bodyText, paragraphStyles, headingStyles, header, footer,
-  layout: { layoutType: 'single' },
-  headings: { // the designs paint every title; this keeps Open Sans unloaded
-    fontFamily: DISPLAY, fontWeight: 600,
-    // parity 'any': a level-one heading opens the next page, on either side.
-    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }],
-  },
-});
+const config = { locale: LOCALE, resourceTypes, colorPalette, page, bodyText, paragraphStyles,
+  headingStyles, header, footer, layout: { layoutType: 'single' },
+  htmlViewer: { overrides: screen },
+  headings: { fontFamily: DISPLAY, fontWeight: 600, color: col('vermell'), textAlign: 'center',
+    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
-// The front matter, then the four chapters; chapter I in two files (2,500 words each at most).
 const markdown = [/* @content */ '', /* @content:c1a */ '', /* @content:c1b */ '',
   /* @content:c2 */ '', /* @content:c3 */ '', /* @content:c4 */ ''].join('\n\n');
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the pages use, loaded before the build
-  'Gentium Book Plus': ['400', '400i'], // the text, the note, the colophon, the folios
-  'Cormorant Garamond': ['500i', '600'], // half-title and title; the chapter numerals
-  'Cormorant SC': ['400', '600'], // the closing Fi; author, labels, running heads
-};
+const FONTS = { 'Gentium Book Plus': ['400', '400i'], 'Cormorant Garamond': ['500i', '600'],
+  'Cormorant SC': ['400', '600'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await Promise.all(Object.values(PICTURES).map(([file]) => loadImage(file, asset(file))));
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'El transplantat' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);

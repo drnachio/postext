@@ -59,8 +59,8 @@
   ],
   "workarounds": [],
   "engine": {
-    "postext": "1.57.0",
-    "postextPdf": "1.57.0"
+    "postext": "1.137.4",
+    "postextPdf": "1.137.4"
   },
   "kit": [
     "core",
@@ -188,7 +188,7 @@
     "content": "MIT"
   },
   "created": "2026-10-04",
-  "updated": "2026-10-22",
+  "updated": "2026-12-15",
   "folio": {
     "paper": {
       "type": "bookWove",

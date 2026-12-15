@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "arabic-newspaper-two-columns",
-  "sourceHash": "7fbad7af91ec5d89157ace3dd0a6742852de3cd0c977d27788d2854cf13077e2",
+  "sourceHash": "bd22b3db756d2510f85e849da3435f87cff7d2c5bf07a650db78cf9f7b725b8d",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.5",
+    "postextPdf": "1.137.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.474Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T04:38:20.930Z",
   "variants": {
     "en": {
-      "hash8": "a2f7c446",
-      "vdtHash": "4a3f3fc9fdc9aed512631f15b53a398dc45e6364",
+      "hash8": "a5e83c64",
+      "vdtHash": "09cabd7ed48be1c178ac21bf3851054f2f05c3fa",
       "timings": {
-        "importMs": 1736,
-        "fontsMs": 1326,
-        "buildMs": 140,
-        "totalMs": 4005,
+        "importMs": 586,
+        "fontsMs": 170,
+        "buildMs": 131,
+        "totalMs": 1498,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Noto Naskh Arabic"
         ],
         "pages": 2,
-        "ownLines": 167
+        "ownLines": 179
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97964,
+          "bytes": 98916,
           "alt": "Opening page ١: الساحل. مسار الخط الأول: ثماني عشرة محطة بين الميناء شرقًا والجامعة غربًا."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161138,
+          "bytes": 161440,
           "alt": "Opening page ٢: محليات. مواقيت الصلاة في رأس المرجان، الخميس ١ أكتوبر."
         }
       ],
@@ -91,17 +91,17 @@
       },
       "pdf": {
         "file": "arabic-newspaper-two-columns.pdf",
-        "bytes": 100440,
+        "bytes": 100980,
         "pages": 2
       },
       "sandbox": {
         "file": "arabic-newspaper-two-columns.postext",
-        "bytes": 28365,
+        "bytes": 29588,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 2,
-            "hash": "f9e2570d271bafd1",
+            "hash": "1629975c2ff08a72",
             "lines": "308911a1ff872803"
           }
         ]
@@ -117,6 +117,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -125,6 +128,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
@@ -135,6 +139,7 @@
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
           "calloutStyles[].id",
@@ -184,6 +189,8 @@
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
           "headingStyles[].fontSize",
           "headingStyles[].fontWeight",
           "headingStyles[].header",
@@ -198,6 +205,7 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
           "headings.levels[].fontSize",
           "headings.levels[].fontWeight",
           "headings.levels[].level",
@@ -205,6 +213,14 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -236,6 +252,7 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].captionStyle",
+          "resourceTypes[].captionStyle.fontFamily",
           "resourceTypes[].captionStyle.fontSize",
           "resourceTypes[].captionStyle.position",
           "resourceTypes[].counterFormat",
@@ -266,6 +283,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -273,13 +291,13 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 325,
-        "designElements": 12,
+        "configLeaves": 496,
+        "designElements": 19,
         "directives": [
           ":::callout",
           "::resource",
-          ":::columns",
-          ":::paragraphs"
+          ":::paragraphs",
+          ":::columns"
         ],
         "inline": [
           "{attrs}"
@@ -350,6 +368,7 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes",
           "text-direction"
@@ -358,7 +377,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 4,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -371,7 +390,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -392,13 +411,13 @@
       }
     },
     "es": {
-      "hash8": "c7caa80a",
-      "vdtHash": "2665a542ac71614b550a17c3841bf5c894103192",
+      "hash8": "e0e6e090",
+      "vdtHash": "78db4ebd4f5ace54fec08838a3b3438b07b2f762",
       "timings": {
-        "importMs": 1068,
-        "fontsMs": 310,
-        "buildMs": 147,
-        "totalMs": 2688,
+        "importMs": 588,
+        "fontsMs": 153,
+        "buildMs": 132,
+        "totalMs": 1483,
         "builds": 1
       },
       "specimen": {
@@ -421,7 +440,7 @@
           "Noto Naskh Arabic"
         ],
         "pages": 2,
-        "ownLines": 167
+        "ownLines": 179
       },
       "pages": [
         {
@@ -432,7 +451,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 97964,
+          "bytes": 98916,
           "alt": "Página de apertura ١: الساحل. مسار الخط الأول: ثماني عشرة محطة بين الميناء شرقًا والجامعة غربًا."
         },
         {
@@ -443,7 +462,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161324,
+          "bytes": 161620,
           "alt": "Página de apertura ٢: محليات. مواقيت الصلاة في رأس المرجان، الخميس ١ أكتوبر."
         }
       ],
@@ -472,17 +491,17 @@
       },
       "pdf": {
         "file": "arabic-newspaper-two-columns.pdf",
-        "bytes": 100549,
+        "bytes": 101093,
         "pages": 2
       },
       "sandbox": {
         "file": "arabic-newspaper-two-columns.postext",
-        "bytes": 28362,
+        "bytes": 29589,
         "folio": "7d33b710",
         "chapters": [
           {
             "pages": 2,
-            "hash": "bd80e0018b8baac1",
+            "hash": "af3060789380244a",
             "lines": "f5921bb0a6fe4878"
           }
         ]
@@ -498,6 +517,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -506,6 +528,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
@@ -516,6 +539,7 @@
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
           "calloutStyles[].id",
@@ -565,6 +589,8 @@
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
           "headingStyles[].fontSize",
           "headingStyles[].fontWeight",
           "headingStyles[].header",
@@ -579,6 +605,7 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
           "headings.levels[].fontSize",
           "headings.levels[].fontWeight",
           "headings.levels[].level",
@@ -586,6 +613,14 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -617,6 +652,7 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].captionStyle",
+          "resourceTypes[].captionStyle.fontFamily",
           "resourceTypes[].captionStyle.fontSize",
           "resourceTypes[].captionStyle.position",
           "resourceTypes[].counterFormat",
@@ -647,6 +683,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -654,13 +691,13 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 325,
-        "designElements": 12,
+        "configLeaves": 496,
+        "designElements": 19,
         "directives": [
           ":::callout",
           "::resource",
-          ":::columns",
-          ":::paragraphs"
+          ":::paragraphs",
+          ":::columns"
         ],
         "inline": [
           "{attrs}"
@@ -731,6 +768,7 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes",
           "text-direction"
@@ -739,7 +777,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 4,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -752,7 +790,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

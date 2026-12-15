@@ -253,7 +253,7 @@ export function fullWidthCitation(html: string): string {
 /** A citation engine over citeproc-js and the given CSL sources. */
 export function createCiteprocEngine(sources: CslSources): CitationEngine {
   return {
-    styles: (): readonly CitationStyleInfo[] => STYLE_CATALOG.filter((s) => sources.styles[s.id] !== undefined),
+    styles: (): readonly CitationStyleInfo[] => STYLE_CATALOG.filter((s) => Object.hasOwn(sources.styles, s.id)),
     parseBibtex: (source: string) => parseBibtex(source),
     createProcessor(options: CitationProcessorOptions): CitationProcessor {
       const xml = adjustStyle(

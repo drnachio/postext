@@ -1,5 +1,7 @@
 ---
 title: "التقرير السنوي ٢٠٢٥"
+author: "مؤسسة دار الضاد للترجمة"
+subtitle: "Dar al-Dad · Memoria anual 2025"
 ---
 
 # التقرير السنوي ٢٠٢٥ {org="مؤسسة دار الضاد للترجمة" second="Fundación Dar al-Dad de Traducción · Memoria anual 2025"}
@@ -17,7 +19,13 @@ title: "التقرير السنوي ٢٠٢٥"
 وأكثر ما يسعدنا في هذه الأرقام أن الترجمة من العربية بدأت تلحق بالترجمة إليها. فقد كان الكتاب المترجم من العربية قبل خمس سنوات يقابله أكثر من ستة كتب مترجمة إليها، وصار اليوم يقابله كتابان ونصف. وقد صدرت روايتان من الكتب التي دعمناها في سلسلة :ltr[Harbour Modern Classics]{lang=en}، وهي المرة الأولى التي تدخل فيها روايات عربية معاصرة هذه السلسلة بدعم منا.
 
 :::paragraphs{style="second" dir=ltr}
-Lo que más nos alegra de estas cifras es que la traducción desde el árabe empieza a alcanzar a la traducción hacia el árabe. Hace cinco años, por cada libro que apoyábamos desde el árabe había más de seis hacia el árabe; hoy la proporción es de dos y medio a uno. Dos de las novelas que apoyamos han aparecido en Harbour Modern Classics.
+Lo que más nos alegra de estas cifras es que la traducción desde el árabe empieza a igualar a la traducción hacia el árabe. Hace cinco años, por cada libro apoyado desde el árabe había más de seis hacia el árabe; hoy la proporción es de dos y medio a uno. Dos de nuestras novelas salieron en Harbour Modern Classics.
+:::
+
+أطلقنا في خريف هذا العام فهرسنا المفتوح للترجمات الأدبية مع ثلاث جامعات ودار :ltr[Medina Press]{lang=en}، ليضمّ اليوم أكثر من مئتين وأربعين عنوانًا مع بيانات المترجمين والطبعات الأصلية. وبفضل هذا الجهد المشترك صارت الكتب الصادرة بدعمنا متاحة للمكتبات العامة ولطلبة الترجمة في المنطقة وخارجها.
+
+:::paragraphs{style="second" dir=ltr}
+En otoño abrimos también nuestro catálogo público de traducciones literarias, creado con tres editoriales universitarias y Medina Press. Reúne más de 240 títulos con los nombres de sus traductores y las ediciones originales, para facilitar la consulta en bibliotecas públicas y facultades de traducción.
 :::
 
 ## أرقام العام
@@ -33,6 +41,12 @@ La tabla siguiente da las mismas cifras en español. Las becas se cuentan en el 
 :::
 
 ::resource{id="figures-en"}
+
+خُصّصت نسبة ٦٢٪ من ميزانية البرامج في عام ٢٠٢٥ مباشرة لأجور المترجمين ولإعداد نماذج الترجمة التي يقرؤها الناشرون قبل توقيع العقود. وتوزّعت المنح الاثنتان والخمسون على مترجمين يعملون من تسعة بلدان، من عمّان والقاهرة وبيروت وتونس وطنجة إلى مدريد ولندن وبرلين وكوالالمبور.
+
+:::paragraphs{style="second" dir=ltr}
+El 62 % del presupuesto de programas de 2025 se destinó directamente a honorarios de traductores y muestras de lectura para editores. Las 52 becas apoyaron a traductores de nueve países, desde Amán, El Cairo, Beirut, Túnez y Tánger hasta Madrid, Londres, Berlín y Kuala Lumpur.
+:::
 
 ## البرامج
 
@@ -53,7 +67,17 @@ La tabla siguiente da las mismas cifras en español. Las becas se cuentan en el 
 **التدريب.** تستمر الورشة الواحدة خمسة أيام، ويعمل فيها المشاركون على نص واحد بإشراف مترجمَين اثنين، أحدهما ينقل إلى العربية والآخر ينقل منها. وقد أضفنا هذا العام ورشة للترجمة الأدبية للأطفال، وأخرى لترجمة الشعر.
 
 :::paragraphs{style="second" dir=ltr}
-**Formación.** Cada taller dura cinco días, y sus participantes trabajan sobre un único texto con dos tutores, uno que traduce al árabe y otro que traduce del árabe. Este año hemos añadido un taller de literatura infantil y otro de poesía.
+**Formación.** Cada taller dura cinco días, y sus participantes trabajan sobre un único texto con dos tutores, uno que traduce al árabe y otro que traduce del árabe. Este año sumamos dos talleres nuevos: literatura infantil y traducción de poesía.
+:::
+
+## آفاق ٢٠٢٦
+
+### Perspectivas para 2026 {style="second-head" dir=ltr}
+
+نفتح في مارس ٢٠٢٦ باب التقديم لإقامة خريفية جديدة لمترجمي الأدب بين العربية والإنجليزية والإسبانية والفرنسية، بالشراكة مع برنامج :ltr[Al-Qantara Literary House]{lang=en}. كما نُعدّ ستة مجلدات غير روائية في التاريخ والعمارة ودراسات البيئة، يُحرَّر كلّ منها بثنائية لغوية مع مسرد للمصطلحات.
+
+:::paragraphs{style="second" dir=ltr}
+En marzo de 2026 abrimos la convocatoria de una residencia de otoño para traductores literarios entre árabe, inglés, español y francés, junto con el programa Al-Qantara Literary House. Preparamos también seis volúmenes de ensayo sobre historia, arquitectura y medio ambiente, editados en formato bilingüe con glosario técnico.
 :::
 
 :::paragraphs{style="colophon" dir=ltr}

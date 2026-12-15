@@ -12,7 +12,7 @@ import { SVG } from 'mathjax-full/js/output/svg.js';
 import { liteAdaptor } from 'mathjax-full/js/adaptors/liteAdaptor.js';
 import { HTMLHandler } from 'mathjax-full/js/handlers/html/HTMLHandler.js';
 import { AllPackages } from 'mathjax-full/js/input/tex/AllPackages.js';
-import { CYRILLIC_GLYPHS } from './cyrillicGlyphs.js';
+import { cyrillicGlyphs } from './cyrillicGlyphs.js';
 
 /** What the engine needs from MathJax: a TeX → SVG converter over a
  *  DOM-free (lite) adaptor. */
@@ -43,9 +43,11 @@ interface GlyphFont {
   defineChars(variant: string, chars: Record<number, [number, number, number, { ic?: number; p: string }]>): void;
 }
 
+const CYRILLIC_RE = /[\u0400-\u04FF]/;
+
 /** Gives MathJax's TeX font the Cyrillic letters it lacks. */
 function addCyrillic(font: GlyphFont): void {
-  for (const [variant, lines] of Object.entries(CYRILLIC_GLYPHS)) {
+  for (const [variant, lines] of Object.entries(cyrillicGlyphs())) {
     const chars: Parameters<GlyphFont['defineChars']>[1] = {};
     for (const line of lines.trim().split('\n')) {
       const [letter, box, ...path] = line.split(' ');
@@ -64,8 +66,18 @@ export function createMathJaxConverter(): MathJaxConverter {
   const handler = new HTMLHandler(adaptor);
   const tex = new TeX({ packages: AllPackages, macros: RUSSIAN_FUNCTIONS });
   const svg = new SVG({ fontCache: 'local', exFactor: 0.5 });
-  addCyrillic((svg as unknown as { font: GlyphFont }).font);
   const document = handler.create('', { InputJax: tex, OutputJax: svg });
+  // Inflate and register Cyrillic outlines lazily on the first Cyrillic formula,
+  // avoiding startup parsing cost on non-Cyrillic documents.
+  let cyrillicLoaded = false;
+  const rawConvert = document.convert.bind(document);
+  document.convert = (math: string, options?: Parameters<typeof rawConvert>[1]) => {
+    if (!cyrillicLoaded && CYRILLIC_RE.test(math)) {
+      cyrillicLoaded = true;
+      addCyrillic((svg as unknown as { font: GlyphFont }).font);
+    }
+    return rawConvert(math, options);
+  };
   const xHeight = (svg as unknown as { font?: { params?: { x_height?: number } } }).font?.params?.x_height;
   return { document, adaptor, xHeight: typeof xHeight === 'number' && xHeight > 0 ? xHeight : 0.442 } as unknown as MathJaxConverter;
 }

@@ -9,8 +9,10 @@
         <option value="coatedGloss">Coated gloss</option><option value="bible">Bible</option>
         <option value="newsprint">Newsprint</option><option value="cardStock">Card</option>
       </select></label>
-      <label>Weight <output name="grammage-out">80 g/m²</output>
-        <input type="range" name="paper.grammage" min="30" max="300" step="5" value="80"></label>
+      <label>Finish <select name="paper.finish">
+        <option value="auto" selected>The stock’s</option><option value="uncoated">Uncoated</option>
+        <option value="matte">Matte</option><option value="silk">Silk</option><option value="gloss">Gloss</option>
+      </select></label>
       <label>Texture <select name="paper.texture">
         <option value="auto" selected>The stock’s</option><option value="smooth">Smooth</option>
         <option value="vellum">Vellum</option><option value="wove">Wove</option>
@@ -18,23 +20,25 @@
         <option value="felt">Felt</option>
       </select></label>
       <label class="check"><input type="checkbox" name="paper.showThrough" checked> Show-through</label>
+      <label class="wide">Weight <output name="grammage-out">80 g/m²</output>
+        <input type="range" name="paper.grammage" min="30" max="300" step="5" value="80"></label>
     </fieldset>
     <fieldset>
       <legend>Binding</legend>
       <label>Type <select name="binding.type">
         <option value="hardcover">Hardcover</option><option value="paperback" selected>Paperback</option>
         <option value="sewn">Sewn softcover</option><option value="layflat">Lay-flat</option>
-        <option value="saddleStitch">Saddle stitch</option>
+        <option value="saddleStitch">Saddle stitch</option><option value="folded">Folded</option>
       </select></label>
       <label>Covers <select name="binding.cover">
-        <option value="pages" selected>The first and last pages</option>
-        <option value="case">A case round the pages</option>
+        <option value="pages" selected>First &amp; last pages</option>
+        <option value="case">Case round pages</option>
       </select></label>
       <label>Material <select name="binding.coverMaterial">
         <option value="auto" selected>The binding’s</option><option value="cloth">Cloth</option>
         <option value="paper">Paper</option><option value="leather">Leather</option>
       </select></label>
-      <label>Colour <input type="color" name="binding.coverColor" value="#9a3b2e"></label>
+      <label class="swatch">Colour <input type="color" name="binding.coverColor" value="#9a3b2e"></label>
     </fieldset>
     <fieldset>
       <legend>Desk and light</legend>
@@ -49,12 +53,14 @@
         <option value="lamp">Lamp</option><option value="overcast">Overcast</option>
         <option value="night">Night</option>
       </select></label>
-      <label>Intensity <output name="intensity-out">1.0</output>
+      <label>Intensity <output name="intensity-out">1.00</output>
         <input type="range" name="lighting.intensity" min="0.25" max="2" step="0.05" value="1"></label>
       <label class="check"><input type="checkbox" name="lighting.shadows" checked> Shadows</label>
       <label>Tilt <output name="tilt-out">22°</output>
-        <input type="range" name="tilt" min="0" max="40" step="1" value="22"></label>
-      <button type="button" id="reset-view">Reset view</button>
+        <input type="range" name="tilt" min="0" max="70" step="1" value="22"></label>
+      <label>Yaw <output name="yaw-out">0°</output>
+        <input type="range" name="yaw" min="-180" max="180" step="5" value="0"></label>
+      <button type="button" id="reset-view" class="wide">Reset view</button>
     </fieldset>
     <pre id="folio-json" aria-label="The folio settings as code"></pre>
   </form>

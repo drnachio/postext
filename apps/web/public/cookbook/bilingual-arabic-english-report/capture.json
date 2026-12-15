@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bilingual-arabic-english-report",
-  "sourceHash": "ea21f96b5d579918e1b19c54157034d9d6b57ea2ebd504f4c0c48b4523673f24",
+  "sourceHash": "04180a6dc788990f9dbea864be717b42543117ddfa0f4f04320f7fc14f44e0de",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.5",
+    "postextPdf": "1.137.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:39.943Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T04:06:11.528Z",
   "variants": {
     "en": {
-      "hash8": "430ad62c",
-      "vdtHash": "9e6e8ed3bf7696948a229fc2d05691aa94c20fd6",
+      "hash8": "bd70357c",
+      "vdtHash": "47508b5d758e0f7964d7d37483320099233bc37f",
       "timings": {
-        "importMs": 1291,
-        "fontsMs": 433,
-        "buildMs": 97,
-        "totalMs": 2800,
+        "importMs": 3540,
+        "fontsMs": 487,
+        "buildMs": 96,
+        "totalMs": 5464,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "IBM Plex Sans Arabic"
         ],
         "pages": 3,
-        "ownLines": 143
+        "ownLines": 179
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 75200,
+          "bytes": 87852,
           "alt": "Opening page ١: التقرير السنوي ٢٠٢٥."
         },
         {
@@ -60,8 +60,8 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 59176,
-          "alt": "Page ٢: البرامج. جدول ١-١: أرقام البرامج في عامي ٢٠٢٤ و٢٠٢٥."
+          "bytes": 62344,
+          "alt": "Page ٢: أرقام العام. جدول ١-١: أرقام البرامج في عامي ٢٠٢٤ و٢٠٢٥."
         },
         {
           "n": 3,
@@ -71,8 +71,8 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 36948,
-          "alt": "Page ٣."
+          "bytes": 100260,
+          "alt": "Page ٣: البرامج."
         }
       ],
       "spreads": [
@@ -100,18 +100,18 @@
       },
       "pdf": {
         "file": "bilingual-arabic-english-report.pdf",
-        "bytes": 79536,
+        "bytes": 84913,
         "pages": 3
       },
       "sandbox": {
         "file": "bilingual-arabic-english-report.postext",
-        "bytes": 19115,
+        "bytes": 23153,
         "folio": "3c25eba8",
         "chapters": [
           {
             "pages": 3,
-            "hash": "830a19603857cbf4",
-            "lines": "8752328bd90fa51f"
+            "hash": "3d3fcb32fa435a5c",
+            "lines": "177dd20f0064d0c1"
           }
         ]
       },
@@ -163,6 +163,18 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].direction",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].placement",
+          "header.elements[].thickness",
           "headingStyles",
           "headingStyles[].color",
           "headingStyles[].fontFamily",
@@ -184,6 +196,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -204,6 +221,7 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
           "resourceTypes",
@@ -243,6 +261,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -251,8 +270,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 193,
-        "designElements": 5,
+        "configLeaves": 301,
+        "designElements": 14,
         "directives": [
           ":::paragraphs",
           "::resource"
@@ -279,11 +298,6 @@
           {
             "family": "IBM Plex Sans Arabic",
             "weight": 700,
-            "style": "normal"
-          },
-          {
-            "family": "IBM Plex Sans",
-            "weight": 300,
             "style": "normal"
           },
           {
@@ -322,10 +336,11 @@
           "pdf-fonts",
           "resource-types",
           "right-binding",
+          "screen-overrides",
           "table-styles",
           "text-direction"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -338,21 +353,11 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Training. Each workshop runs for five days, and …”"
-          },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.48: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -373,13 +378,13 @@
       }
     },
     "es": {
-      "hash8": "edbaddd6",
-      "vdtHash": "1e2d3eb3afc31889fe2df6ce10400ab90f2c16a8",
+      "hash8": "fb37141c",
+      "vdtHash": "f65cdffa517de793b8ca1e47bfe54ab587f24410",
       "timings": {
-        "importMs": 814,
-        "fontsMs": 718,
-        "buildMs": 111,
-        "totalMs": 2431,
+        "importMs": 3537,
+        "fontsMs": 422,
+        "buildMs": 96,
+        "totalMs": 5352,
         "builds": 1
       },
       "specimen": {
@@ -400,7 +405,7 @@
           "IBM Plex Sans Arabic"
         ],
         "pages": 3,
-        "ownLines": 143
+        "ownLines": 179
       },
       "pages": [
         {
@@ -411,7 +416,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 76984,
+          "bytes": 89316,
           "alt": "Página de apertura ١: التقرير السنوي ٢٠٢٥."
         },
         {
@@ -422,8 +427,8 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 59880,
-          "alt": "Página ٢: البرامج. جدول ١-١: أرقام البرامج في عامي ٢٠٢٤ و٢٠٢٥."
+          "bytes": 62394,
+          "alt": "Página ٢: أرقام العام. جدول ١-١: أرقام البرامج في عامي ٢٠٢٤ و٢٠٢٥."
         },
         {
           "n": 3,
@@ -433,8 +438,8 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 38330,
-          "alt": "Página ٣."
+          "bytes": 102134,
+          "alt": "Página ٣: البرامج."
         }
       ],
       "spreads": [
@@ -462,18 +467,18 @@
       },
       "pdf": {
         "file": "bilingual-arabic-english-report.pdf",
-        "bytes": 80248,
+        "bytes": 85567,
         "pages": 3
       },
       "sandbox": {
         "file": "bilingual-arabic-english-report.postext",
-        "bytes": 19404,
+        "bytes": 23199,
         "folio": "3c25eba8",
         "chapters": [
           {
             "pages": 3,
-            "hash": "bda11a2bb77badd9",
-            "lines": "a4b0aec5ce72c66b"
+            "hash": "b73aacccc3257bda",
+            "lines": "59b3a0569b2c2366"
           }
         ]
       },
@@ -525,6 +530,18 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].direction",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].placement",
+          "header.elements[].thickness",
           "headingStyles",
           "headingStyles[].color",
           "headingStyles[].fontFamily",
@@ -546,6 +563,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -566,6 +588,7 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
           "resourceTypes",
@@ -605,6 +628,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -613,8 +637,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 193,
-        "designElements": 5,
+        "configLeaves": 301,
+        "designElements": 14,
         "directives": [
           ":::paragraphs",
           "::resource"
@@ -641,11 +665,6 @@
           {
             "family": "IBM Plex Sans Arabic",
             "weight": 700,
-            "style": "normal"
-          },
-          {
-            "family": "IBM Plex Sans",
-            "weight": 300,
             "style": "normal"
           },
           {
@@ -684,10 +703,11 @@
           "pdf-fonts",
           "resource-types",
           "right-binding",
+          "screen-overrides",
           "table-styles",
           "text-direction"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -700,21 +720,11 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 1 −5‰ “Lo que más nos alegra de estas cifras es que la …”"
-          },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.48: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
