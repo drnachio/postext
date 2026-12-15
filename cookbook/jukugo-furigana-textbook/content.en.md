@@ -35,5 +35,5 @@ title: "よみもの　四年"
 :::
 
 :::paragraphs{style="colophon"}
-Text: Niimi Nankichi, “Gon gitsune” (1932), section 1, from Aozora Bunko card 628 (base text 新美南吉童話集, Iwanami Bunko, 1996; input 林裕司, proofing 浜野智), public domain; readings over every kanji added for the Postext Cookbook. Set in Klee One and Zen Maru Gothic (SIL OFL).
+Text: Niimi Nankichi, “Gon gitsune” (1932), section 1, Aozora Bunko 628 (base 新美南吉童話集, Iwanami Bunko, 1996; input 林裕司, proofing 浜野智), public domain; furigana added for the Postext Cookbook. Set in Klee One and Zen Maru Gothic (SIL OFL).
 :::
