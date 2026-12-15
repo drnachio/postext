@@ -44,7 +44,7 @@
     "arabicMarksExceedLeading"
   ],
   "engine": {
-    "postext": "1.28.0"
+    "postext": "1.137.5"
   },
   "kit": [
     "core",
@@ -67,10 +67,10 @@
     "card": "crop",
     "focus": {
       "page": 2,
-      "x": 0.08,
-      "y": 0.155,
-      "w": 0.84,
-      "h": 0.42
+      "x": 0.075,
+      "y": 0.159,
+      "w": 0.85,
+      "h": 0.425
     },
     "pages": "all",
     "expect": {
@@ -123,8 +123,27 @@
     "content": "MIT"
   },
   "created": "2026-10-04",
-  "updated": "2026-10-11",
+  "updated": "2026-12-15",
   "related": [
     "qasida-diwan-page"
-  ]
+  ],
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 80,
+      "shade": "#fdfaf3"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#94291d"
+    },
+    "surface": {
+      "type": "walnut"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
+  }
 }

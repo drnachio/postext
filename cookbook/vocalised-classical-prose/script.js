@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 111 · Fully vocalised classical prose with Qur'anic brackets ═══
 // https://postext.dev/en/cookbook/vocalised-classical-prose
 // Code: MIT · Text: al-Hamadhānī, Maqāmāt, ar.wikisource (PD) · Pictures: none
-// Fonts: Amiri, Aref Ruqaa (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Amiri, Aref Ruqaa (SIL OFL 1.1) · Needs postext ≥ 1.137.5
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -41,7 +41,7 @@ const bodyText = {
   // a line widens at its joins as well as at its spaces.
   textAlign: 'justify', kashida: 'auto', kashidaPatterns: 'naskh',
   firstLineIndent: em(1.5), indentAfterHeading: false, // on the start side, the right
-  optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true,
+  optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, avoidRunts: true,
 };
 // #endregion
 
@@ -75,25 +75,27 @@ const headings = {
 };
 // #endregion
 
-const config = () => ({
+const config = {
   locale: 'ar', // right to left, bound on the right, digits ٠–٩ (gotcha: arabic-locale-tag)
   colorPalette,
   page,
   layout: { layoutType: 'single' }, // the default is two columns
   bodyText,
   headings,
-  // The note on the text and the colophon: small Latin in the muted ink, two lines of the
-  // note to one line of the text's pitch.
+  // The closing bayts, the note on the text and the colophon: two lines of the note to one
+  // line of the text's pitch, with one grid line above the verse and above the note.
   paragraphStyles: [
+    { id: 'verse', marginTop: pt(LEAD), marginBottom: pt(0) },
     { id: 'note', fontFamily: NASKH, fontSize: pt(9.5), lineHeight: pt(LEAD / 2),
       color: col('muted'), boldColor: col('ink'), italicColor: col('muted'), textAlign: 'justify',
-      firstLineIndent: pt(0), hyphenation: { enabled: true, locale: LANG } },
+      firstLineIndent: pt(0), marginTop: pt(LEAD), spaceBetween: pt(LEAD / 2),
+      hyphenation: false },
     { id: 'colophon', fontFamily: NASKH, fontSize: pt(8), lineHeight: pt(11),
-      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(7) },
+      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
   ],
   header: { elements: [] }, // a single maqāma: no running heads
   footer: { elements: [] },
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -108,7 +110,7 @@ const FONTS = { // every face the pages use, loaded before the build
 await loadFonts(FONTS, markdown);
 // The arabic file of each face, which loadFonts leaves out (gotcha: arabic-fonts-subset).
 await loadArabicFonts(FONTS, markdown);
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Fully vocalised classical prose',
   es: 'Prosa clásica con todas sus vocales' }) });
