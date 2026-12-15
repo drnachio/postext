@@ -2,12 +2,10 @@
 // re-break when it differs) and the spacing above them.
 // Part of placeLines (placeLines.ts), split out of its loop in #1276.
 import type { LineIteration } from './lineIteration.js';
-import type { VDTDocument, VDTLine, VDTColumn, VDTBlockType } from '../../../../vdt.js';
+import type { VDTDocument, VDTLine, VDTColumn } from '../../../../vdt.js';
 import { type PlacementCursor, currentColumn } from '../../../blocks/placement.js';
 import type { BlockIteration } from '../blocks/blockIteration.js';
-import type { ContentBlock } from '../../../../parse/index.js';
-import { type BlockMeasureContext, measureContentBlock } from '../../../blocks/measureContentBlock.js';
-import type { BlockStyle } from '../../../styles.js';
+import { measureContentBlock } from '../../../blocks/measureContentBlock.js';
 import { raggedLooseLines } from '../../../text/raggedLines.js';
 import { insetsBefore } from '../../../floats/textWrap.js';
 
@@ -19,23 +17,15 @@ export interface LineColumnDeps {
   openFloatWraps: (col: VDTColumn) => void;
   openerHeadSpacing: (col: VDTColumn, level: boolean) => number | undefined;
   enterBand: (contentIndex: number, part: number) => void;
-  blockTurn: BlockIteration;
-  rawBlock: ContentBlock;
-  blockMeasureCtx: BlockMeasureContext;
-  styleOverride: BlockStyle | undefined;
-  vdtType: VDTBlockType;
-  style: BlockStyle;
-  wrapsBeside: boolean;
-  rebreaksForColumn: boolean;
 }
 
 export function createLineColumn(deps: LineColumnDeps) {
   const {
-    doc, cursor, regateCitedFloats, openFloatWraps, openerHeadSpacing, enterBand, blockTurn,
-    rawBlock, blockMeasureCtx, styleOverride, vdtType, style, wrapsBeside, rebreaksForColumn
+    doc, cursor, regateCitedFloats, openFloatWraps, openerHeadSpacing, enterBand
   } = deps;
   /** Finds the column the next lines go into and how much space opens them. */
-  const openLineColumn = (lineTurn: LineIteration): void => {
+  const openLineColumn = (blockTurn: BlockIteration, lineTurn: LineIteration): void => {
+    const { rawBlock, blockMeasureCtx, styleOverride, vdtType, style, wrapsBeside, rebreaksForColumn } = blockTurn;
     enterBand(blockTurn.blockIdx, blockTurn.partIndex);
     const curCol = currentColumn(doc, cursor);
     // A wrapped float at the head or foot of this column (#627): running
@@ -112,6 +102,7 @@ export function createLineColumn(deps: LineColumnDeps) {
     lineTurn.curCol = curCol;
     lineTurn.isFirstInColumn = isFirstInColumn;
     lineTurn.openerHead = openerHead;
+    lineTurn.shortColumn = false;
   };
   return { openLineColumn };
 }

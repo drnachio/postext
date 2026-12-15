@@ -142,6 +142,13 @@ function lastPartEnd(blocks: readonly ContentBlock[], partEnds: Iterable<number>
  *  prints a table of contents. Chain it chapter by chapter, like
  *  `continuationAfter`, to assemble a book's outline before any page is
  *  laid out. */
+/** The parse options `contentOutline` uses for `markdown` under `config`, so
+ *  sibling chapter scans hit the same `parseMarkdownMemo` entry (#2160). */
+export function chapterParseOptions(markdown: string, config?: PostextConfig) {
+  const cfg = config ? chapterConfigOf(numberingConfigOf(config, markdown), markdown) : undefined;
+  return codeParseOptions(resolveAllConfig(cfg));
+}
+
 export function contentOutline(
   content: Pick<PostextContent, 'markdown'> & Partial<Pick<PostextContent, 'resources' | 'editing' | 'metadata'>>,
   config?: PostextConfig,

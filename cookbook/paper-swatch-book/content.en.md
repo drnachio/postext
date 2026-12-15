@@ -52,6 +52,10 @@ The river at Hallam is four hundred yards wide and never still. It comes down fr
 
 On the evening of the last crossing the light was going early. October had turned cold all at once, and the willows on the south bank had dropped their leaves in a single night, so that the landing stage looked bare and new.
 
+Three passengers waited under the iron lamp by the boat shed: a surveyor from Taunton with a brass level in a canvas tube, a woman carrying two wicker baskets of damsons, and a boy sent across with a parcel of keys for the lock-keeper.
+
+Tobias cast off the bow line, set his oar against the timber piling and leaned into the current. Halfway out, where the tide met the river water, the hull turned three points towards the estuary before answering the rudder. None of them spoke until the bow nudged the gravel on the far side, and by then the lantern at the inn above the bank had already been lit.
+
 :::
 
 :::paper{type=uncoated grammage=100 texture=laid textureStrength=1.5 shade=#fbf8f1}
@@ -80,19 +84,27 @@ It is a paper for letters and announcements more than for books: firm enough to 
 
 ## Specimen
 
-*Harwell & Daughters, 14 Rope Walk, Bristol*
+:::paragraphs{style="letter"}
+*Harwell & Daughters, 14 Rope Walk, Bristol* · 12 October 2026
+:::
 
+:::paragraphs{style="letter"}
 Dear Mrs Okafor,
+:::
 
 Thank you for your letter and the proofs of the wedding stationery, which arrived this morning in perfect order. We agree that the laid sheet suits the invitation far better than the smooth one; the lines give the lettering something to rest on.
 
 We have set aside two reams from the same making, so that the reply cards and the order of service will match the invitation exactly. Papers from different makings can differ by a shade, and on a table set side by side the difference shows.
 
+Enclosed is a blank half-sheet from the reserved reams. Look at it first near a window and then under a table lamp: the unbleached white warms a degree by evening, which pairs well with the slate ink your printer mixed.
+
 The envelopes will follow on Thursday. If you would like the flaps lined, we keep a tissue in four colours and would be glad to send samples.
 
+:::paragraphs{style="letter"}
 With our best wishes for the day,
 
 *Ruth Harwell*
+:::
 
 :::
 
@@ -126,9 +138,11 @@ Because the coating is calendered hard, the sheet is thinner for its weight than
 
 *Plate 15.* A barge loaded with Norwegian timber passes under the suspension bridge in 1931. Glass negative, the Harwell family collection; printed here at the size of the original plate.
 
+*Plate 16.* Timber yards along the Floating Harbour after rain, October 1954. Silver gelatin print from a 4 × 5 inch negative; notice how the coated surface holds detail in the wet cobbles without plugging the shadows.
+
 On this paper the four process inks print as they will in the book: :swatch{color="cyan"} cyan, :swatch{color="magenta"} magenta, :swatch{color="yellow"} yellow and :swatch{color="key"} black, side by side and never muddied by the sheet.
 
-Ask for the plate section of a book to be printed on gloss and bound in among the uncoated pages of the text: the reader will feel the change of paper at every turn.
+A coated gloss takes a fine halftone screen (175 lines to the inch and finer) without the dots spreading into the fibres. Ask for the plate section of a book to be printed on gloss and bound in among the uncoated pages of the text: the reader will feel the change of paper at every turn.
 
 :::
 
@@ -159,6 +173,12 @@ It is strong for its weight, but it is not opaque. Hold this leaf up and you wil
 ## Specimen
 
 :::paragraphs{style="entry"}
+**basis weight** *n.* The mass of a sheet expressed in grams per square metre (g/m²), regardless of its trimmed size.
+
+**bulk** *n.* The ratio of a sheet’s thickness to its weight, in cubic centimetres per gram. A high bulk makes a light book thick in the hand.
+
+**calender** *n.* A stack of polished steel rollers through which a web of paper passes to smooth or glaze its surface.
+
 **caliper** *n.* The thickness of a single sheet of paper or board, measured in microns. From the instrument used to measure it.
 
 **chain lines** *n. pl.* The widely spaced lines of a laid paper, left by the wires that hold the laid wires of the mould in place.
@@ -167,9 +187,15 @@ It is strong for its weight, but it is not opaque. Hold this leaf up and you wil
 
 **grain** *n.* The direction in which most fibres in a sheet lie. A book folds and opens well when the grain runs parallel to its spine.
 
+**laid lines** *n. pl.* The closely spaced ribs crossing a laid sheet, pressed by the fine wires of the mould or dandy roll.
+
 **opacity** *n.* The degree to which a sheet hides what is printed on its reverse.
 
+**rag** *n.* Cotton or linen fibre used in place of wood pulp for sheets that must last centuries without yellowing.
+
 **ream** *n.* Five hundred sheets of paper, once four hundred and eighty.
+
+**wove** *adj.* Formed on a fine woven wire cloth, giving an even surface with no laid or chain lines.
 :::
 
 :::
@@ -181,6 +207,16 @@ It is strong for its weight, but it is not opaque. Hold this leaf up and you wil
 Every stock in this book is held in our warehouse in full reams and in the sizes most printers use. Samples of any paper are free; send us the job and we will send the sheets. Orders placed before noon leave the same day.
 
 When you write, give the weight and the name as they appear on the cards. If you are matching an earlier job, send us a sheet of it: we will find the making it came from.
+
+:::paragraphs{style="spec"}
+**Stock sizes** SRA2, B2, Royal, and cut sizes to order
+
+**Minimum** one full ream (500 sheets) per making
+
+**Despatch** same day on orders placed before noon
+
+**Sample room** 14 Rope Walk, Bristol · weekdays 9–5
+:::
 
 :::paragraphs{style="colophon"}
 Set in Crimson Pro, Libre Caslon Display and IBM Plex Sans Condensed (SIL Open Font License) · Text: original, CC BY 4.0 · Harwell & Daughters is a fictional merchant.

@@ -2,13 +2,11 @@
 // orphan and widow rules, or move it on to the next column.
 // Part of placeLines (placeLines.ts), split out of its loop in #1276.
 import type { LineIteration, StepJump } from './lineIteration.js';
-import { type ResolvedConfig, type VDTDocument, type VDTColumn, type VDTLine, type VDTBlock, type VDTPage, type VDTBlockType, createVDTBlock } from '../../../../vdt.js';
+import { type ResolvedConfig, type VDTDocument, type VDTColumn, type VDTLine, type VDTBlock, type VDTPage, createVDTBlock } from '../../../../vdt.js';
 import type { PassState } from '../state.js';
 import { type PlacementCursor, columnClosesPage, resetLinePositions, placeBlockInColumn, advanceToNextColumn, bandColumns, currentBand } from '../../../blocks/placement.js';
 import type { ContentBlock } from '../../../../parse/index.js';
 import type { BlockIteration } from '../blocks/blockIteration.js';
-import type { BlockMeasureContext, MeasureContentBlockOptions, MeasuredContentBlock } from '../../../blocks/measureContentBlock.js';
-import type { BlockStyle } from '../../../styles.js';
 import { chooseParagraphSplit } from '../../../blocks/orphanWidow.js';
 import { raggedLooseLines } from '../../../text/raggedLines.js';
 import { sameVerseLine, keepsStanzaWhole } from '../../passHelpers.js';
@@ -33,37 +31,22 @@ export interface LineSplitDeps {
   rollbackHeadings: (col: VDTColumn) => VDTBlock[];
   trailingHeadingRun: (col: VDTColumn) => number;
   headingRunMayLeave: (col: VDTColumn, run: number, shortColumn?: boolean) => boolean;
-  blockTurn: BlockIteration;
-  looseLines: number | undefined;
-  blockMeasureCtx: BlockMeasureContext;
-  rawBlock: ContentBlock;
-  id: string;
-  prefixLen: number;
-  vdtType: VDTBlockType;
-  headingLevel: number | undefined;
-  numberPrefix: string | undefined;
-  numberSeparator: string | undefined;
-  absoluteSourceMap: number[];
-  style: BlockStyle;
-  headingNumber: number | undefined;
-  finalizeListItem: (blk: VDTBlock, isFirstPart: boolean) => void;
-  canSplit: boolean;
-  guardedColumnEnds: (mode: false | "withinPage", splitAt: number, lineCount: number, fullColumn: number, page: VDTPage, columnIndex: number) => number[];
-  measureForColumns: (extra: MeasureContentBlockOptions) => MeasuredContentBlock | null;
 }
 
 export function createLineSplit(deps: LineSplitDeps) {
   const {
     resolved, state, doc, pageWidthPx, pageHeightPx, uncappedBottoms, cursor, gateCitedFloats,
     regateCitedFloats, citedLinesPlaced, onNewPage, reservedOf, balanceExtraInColumn,
-    stampBlockExtras, rollbackHeadings, trailingHeadingRun, headingRunMayLeave, blockTurn,
-    looseLines, blockMeasureCtx, rawBlock, id, prefixLen, vdtType, headingLevel, numberPrefix,
-    numberSeparator, absoluteSourceMap, style, headingNumber, finalizeListItem, canSplit,
-    guardedColumnEnds, measureForColumns
+    stampBlockExtras, rollbackHeadings, trailingHeadingRun, headingRunMayLeave
   } = deps;
   /** Splits the lines at the column foot or moves them on; `continue` when
    *  they move on. */
-  const splitOrMoveOn = (lineTurn: LineIteration): StepJump => {
+  const splitOrMoveOn = (blockTurn: BlockIteration, lineTurn: LineIteration): StepJump => {
+    const {
+      looseLines, blockMeasureCtx, rawBlock, id, prefixLen, vdtType, headingLevel, numberPrefix,
+      numberSeparator, absoluteSourceMap, style, headingNumber, finalizeListItem, canSplit,
+      guardedColumnEnds, measureForColumns
+    } = blockTurn;
     const {
       curCol, totalRemainHeight, shortColumn
     } = lineTurn;

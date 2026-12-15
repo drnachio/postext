@@ -21,10 +21,20 @@ const FIRST_JOINING_UNIT = 0x0600;
 
 /** Whether `text` holds a letter of a joining script (dual-, right- or
  *  left-joining, see `hasJoiningScript`): a word to keep whole and set
- *  without tracking. */
+ *  without tracking. Fast BMP range guard skips Latin, general punctuation,
+ *  math symbols, CJK and Hangul without range-table lookup, and returns
+ *  immediately on core Arabic letters (#2160). */
 export function joiningScriptIn(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
-    if (text.charCodeAt(i) >= FIRST_JOINING_UNIT) return hasJoiningScript(text);
+    const c = text.charCodeAt(i);
+    if (c < 0x0620) continue;
+    if (c <= 0x064a) {
+      if (c >= 0x0622 && c !== 0x0640) return true;
+      return hasJoiningScript(text);
+    }
+    if (c <= 0x08c8) return hasJoiningScript(text);
+    if (c < 0x1807) continue;
+    if (c <= 0x18aa || (c >= 0xa840 && c <= 0xa872) || (c >= 0xd800 && c <= 0xdbff)) return hasJoiningScript(text);
   }
   return false;
 }

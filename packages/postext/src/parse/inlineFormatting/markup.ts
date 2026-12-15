@@ -31,7 +31,7 @@ const READ_RE = /[\ue200-\ue27f]/g;
 const CARET_FACE_RE = /\^_\^|(?<![A-Za-z0-9.])\^[oO]\^/g;
 const protectChar = (c: string): string => String.fromCharCode(ESCAPE_BASE + c.charCodeAt(0));
 export function protectEscapes(text: string): string {
-  const escaped = text.replace(ESCAPE_RE, (_, c: string) => protectChar(c));
+  const escaped = text.includes('\\') ? text.replace(ESCAPE_RE, (_, c: string) => protectChar(c)) : text;
   return escaped.includes('^') ? escaped.replace(CARET_FACE_RE, (face) => face.replace(/./g, protectChar)) : escaped;
 }
 export function restoreEscapes(text: string): string {
@@ -294,10 +294,53 @@ export function underlineRanges(text: string, options?: InlineFormatOptions): Ar
   return out;
 }
 
+/** Linear-time replacement for `:smallcaps[…]` (one line, non-empty, `\]` for
+ *  a literal bracket): avoids regex backtracking on unclosed openers (#2160). */
+export function replaceSmallCaps(text: string, wrap: (inner: string) => string): string {
+  if (!text.includes(SMALLCAPS_OPENER)) return text;
+  let out = '';
+  let pos = 0;
+  let search = 0;
+  while (search < text.length) {
+    const at = text.indexOf(SMALLCAPS_OPENER, search);
+    if (at < 0) break;
+    const from = at + SMALLCAPS_OPENER.length;
+    let i = from;
+    let matched = false;
+    while (i < text.length) {
+      const c = text.charCodeAt(i);
+      if (c === 0x0a) {
+        search = i + 1;
+        break;
+      }
+      if (c === 0x5c) {
+        const next = text.charCodeAt(i + 1);
+        if (i + 1 >= text.length || next === 0x0a || next === 0x0d || next === 0x2028 || next === 0x2029) {
+          search = i + 1;
+          break;
+        }
+        i += 2;
+        continue;
+      }
+      if (c === 0x5d) {
+        if (i > from) {
+          out += text.slice(pos, at) + wrap(unescapeBrackets(text.slice(from, i)));
+          pos = i + 1;
+          matched = true;
+        }
+        search = i + 1;
+        break;
+      }
+      i++;
+    }
+    if (!matched && i >= text.length) break;
+  }
+  return pos === 0 ? text : out + text.slice(pos);
+}
+
 /** Replace every `:smallcaps[…]` by its text between the private-use marks. */
 export function markSmallCaps(text: string): string {
-  if (!text.includes(SMALLCAPS_OPENER)) return text;
-  return text.replace(INLINE_SMALLCAPS_RE, (_, inner: string) => `${SMALLCAPS_OPEN}${unescapeBrackets(inner)}${SMALLCAPS_CLOSE}`);
+  return replaceSmallCaps(text, (inner) => `${SMALLCAPS_OPEN}${inner}${SMALLCAPS_CLOSE}`);
 }
 
 /** Split the spans at the small-caps marks, flagging the text between them
@@ -468,10 +511,14 @@ const SCRIPT_RE = new RegExp(`${SUPERSCRIPT}|${SUBSCRIPT}`, 'g');
 /** Split a bold / italic run into plain and script spans: `^…^` becomes a
  *  superscript span, `~…~` a subscript one (the markers are dropped). */
 export function splitScriptSpans(text: string, bold: boolean, italic: boolean, out: InlineSpan[]): void {
-  const re = new RegExp(SCRIPT_RE.source, 'g');
+  if (!text.includes('^') && !text.includes('~')) {
+    out.push({ text, bold, italic });
+    return;
+  }
+  SCRIPT_RE.lastIndex = 0;
   let last = 0;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) {
+  while ((m = SCRIPT_RE.exec(text)) !== null) {
     if (m.index > last) out.push({ text: text.slice(last, m.index), bold, italic });
     if (m[1] !== undefined) out.push({ text: m[1], bold, italic, script: 'sup' });
     else out.push({ text: m[2]!, bold, italic, script: 'sub' });

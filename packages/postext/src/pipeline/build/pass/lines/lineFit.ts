@@ -3,7 +3,7 @@
 // Part of placeLines (placeLines.ts), split out of its loop in #1276.
 import type { LineIteration, StepJump } from './lineIteration.js';
 import type { PassState } from '../state.js';
-import { type ResolvedConfig, type VDTDocument, type VDTColumn, type VDTPage, type VDTBlock, type VDTBlockType, createVDTBlock } from '../../../../vdt.js';
+import { type ResolvedConfig, type VDTDocument, type VDTColumn, type VDTPage, type VDTBlock, createVDTBlock } from '../../../../vdt.js';
 import type { HeadingLevelResolver } from '../../../sections/headingStyles.js';
 import type { ContentBlock } from '../../../../parse/index.js';
 import { type PlacementCursor, FIT_EPS, advanceToNextColumn, resetLinePositions, placeBlockInColumn } from '../../../blocks/placement.js';
@@ -12,9 +12,6 @@ import type { ResolvedHeadingLevelConfig } from '../../../../types.js';
 import type { HeadingPlaceholderInfo } from '../../../../design/placeholders.js';
 import type { HeadingClaim } from '../../passTypes.js';
 import type { BlockIteration } from '../blocks/blockIteration.js';
-import type { BlockMeasureContext } from '../../../blocks/measureContentBlock.js';
-import type { MathRender } from '../../../../math/types.js';
-import type { ListBulletStyle } from '../../../text/lists.js';
 import { scoreKeepHeight } from '../../../resources/scoreBlocks.js';
 import { dropCapSinkAfter } from '../../../text/dropCap.js';
 import { spaceLinesAfter, applyStyleAttrs } from '../../../blocks/buildHelpers.js';
@@ -44,28 +41,6 @@ export interface LineFitDeps {
   noteHeadingClaim: (blk: VDTBlock, design: { claim?: HeadingClaim; }) => void;
   trailingHeadingRun: (col: VDTColumn) => number;
   rollbackIndexGroup: (col: VDTColumn, entry: ContentBlock, min: number) => VDTBlock[];
-  blockTurn: BlockIteration;
-  blockMeasureCtx: BlockMeasureContext;
-  id: string;
-  rawBlock: ContentBlock;
-  prefixLen: number;
-  collapseTail: boolean;
-  vdtType: VDTBlockType;
-  headingLevel: number | undefined;
-  numberPrefix: string | undefined;
-  numberSeparator: string | undefined;
-  mathDisplayRender: MathRender | undefined;
-  absoluteSourceMap: number[];
-  style: BlockStyle;
-  headingNumber: number | undefined;
-  hiddenHeading: boolean;
-  finalizeListItem: (blk: VDTBlock, isFirstPart: boolean) => void;
-  listBullet: ListBulletStyle | undefined;
-  nextIsHeading: boolean;
-  nextBlock: ContentBlock | null;
-  shouldSnapToGrid: boolean;
-  nextIsListItem: boolean;
-  itemGapPx: (bullet: NonNullable<ListBulletStyle | undefined>) => number;
 }
 
 export function createLineFit(deps: LineFitDeps) {
@@ -73,13 +48,16 @@ export function createLineFit(deps: LineFitDeps) {
     state, baselineGrid, resolved, doc, headingLevels, contentBlocks, pageWidthPx, pageHeightPx,
     bodyOffset, uncappedBottoms, cursor, bodyStyle, onNewPage, citedLinesPlaced, stampBlockExtras,
     reserveOpenerBand, headingMayCloseColumn, rollbackHeadings, markSideObstacles, noteHeadingClaim,
-    trailingHeadingRun, rollbackIndexGroup, blockTurn, blockMeasureCtx, id, rawBlock, prefixLen,
-    collapseTail, vdtType, headingLevel, numberPrefix, numberSeparator, mathDisplayRender,
-    absoluteSourceMap, style, headingNumber, hiddenHeading, finalizeListItem, listBullet,
-    nextIsHeading, nextBlock, shouldSnapToGrid, nextIsListItem, itemGapPx
+    trailingHeadingRun, rollbackIndexGroup
   } = deps;
   /** Sets the lines whole when they fit; `break` once they are set. */
-  const fitWholeBlock = (lineTurn: LineIteration): StepJump => {
+  const fitWholeBlock = (blockTurn: BlockIteration, lineTurn: LineIteration): StepJump => {
+    const {
+      blockMeasureCtx, id, rawBlock, prefixLen, collapseTail, vdtType, headingLevel, numberPrefix,
+      numberSeparator, mathDisplayRender, absoluteSourceMap, style, headingNumber, hiddenHeading,
+      finalizeListItem, listBullet, nextIsHeading, nextBlock, shouldSnapToGrid, nextIsListItem,
+      itemGapPx
+    } = blockTurn;
     const {
       curCol, totalRemainHeight
     } = lineTurn;

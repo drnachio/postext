@@ -5,11 +5,10 @@
 import type { LineIteration, StepJump } from './lineIteration.js';
 import type { PassState } from '../state.js';
 import type { HeadingLevelResolver } from '../../../sections/headingStyles.js';
-import type { ResolvedConfig, VDTLine, VDTColumn, VDTBlockType } from '../../../../vdt.js';
-import type { ContentBlock, ListKind } from '../../../../parse/index.js';
+import type { ResolvedConfig, VDTLine, VDTColumn } from '../../../../vdt.js';
+import type { ContentBlock } from '../../../../parse/index.js';
 import type { BlockIteration } from '../blocks/blockIteration.js';
-import { type BlockMeasureContext, measureContentBlock } from '../../../blocks/measureContentBlock.js';
-import type { BlockStyle } from '../../../styles.js';
+import { measureContentBlock } from '../../../blocks/measureContentBlock.js';
 import { prevNonMarkerBlock } from '../../../blocks/buildHelpers.js';
 import { balanceKey } from '../../../columns/columnBalancing.js';
 import { columnCursorY, wrapInsetSteps, sameInsetsFrom, insetsBefore, settleColumnWraps } from '../../../floats/textWrap.js';
@@ -34,28 +33,17 @@ export interface LineRoomDeps {
   addBalanceExtra: (col: VDTColumn, px: number) => void;
   balanceExtraInColumn: Map<VDTColumn, number>;
   underOpenerHeadFloat: (col: VDTColumn) => boolean;
-  blockTurn: BlockIteration;
-  rawBlock: ContentBlock;
-  blockMeasureCtx: BlockMeasureContext;
-  styleOverride: BlockStyle | undefined;
-  tryLoose: boolean;
-  looseLines: number | undefined;
-  vdtType: VDTBlockType;
-  style: BlockStyle;
-  lineSpan: number | undefined;
-  listKind: ListKind | undefined;
-  wrapsBeside: boolean;
 }
 
 export function createLineRoom(deps: LineRoomDeps) {
   const {
     state, headingLevels, resolved, baselineGrid, balanceExtraPx, looseOutcome, contentBlocks,
     regateCitedFloats, reservedOf, notesPrefixCost, pendingBeforeSelfSnapping, addBalanceExtra,
-    balanceExtraInColumn, underOpenerHeadFloat, blockTurn, rawBlock, blockMeasureCtx, styleOverride,
-    tryLoose, looseLines, vdtType, style, lineSpan, listKind, wrapsBeside
+    balanceExtraInColumn, underOpenerHeadFloat
   } = deps;
   /** Works out the room the next lines have and what they need. */
-  const measureLineRoom = (lineTurn: LineIteration): StepJump => {
+  const measureLineRoom = (blockTurn: BlockIteration, lineTurn: LineIteration): StepJump => {
+    const { rawBlock, blockMeasureCtx, styleOverride, tryLoose, looseLines, vdtType, style, lineSpan, listKind, wrapsBeside } = blockTurn;
     const {
       curCol, isFirstInColumn, openerHead
     } = lineTurn;

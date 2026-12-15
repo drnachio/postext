@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "paper-swatch-book",
-  "sourceHash": "91b7b6dfa2099ed52dd0754441c8ded6b3377723ee5171802add5efe727fe921",
+  "sourceHash": "861579860f8cb454d87e8c62f7bffadcfecda4aca383fdab810c83289e486957",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.4",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.590Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T02:48:06.806Z",
   "variants": {
     "en": {
-      "hash8": "66141eca",
-      "vdtHash": "c40a967272adfa099768beb2eeffd01b5aea06f5",
+      "hash8": "3807ff0a",
+      "vdtHash": "e2c6544dccbe2c722531b4d508b260fdfdc1b197",
       "timings": {
-        "importMs": 512,
+        "importMs": 418,
         "fontsMs": 8,
-        "buildMs": 58,
-        "totalMs": 1409,
+        "buildMs": 56,
+        "totalMs": 1168,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Libre Caslon Display"
         ],
         "pages": 12,
-        "ownLines": 161
+        "ownLines": 177
       },
       "pages": [
         {
@@ -71,7 +71,7 @@
           "h": 1467,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 59260,
+          "bytes": 59436,
           "alt": "Opening page 3: Book Wove, Natural."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1467,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 77666,
+          "bytes": 129404,
           "alt": "Page 4: SPECIMEN."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1467,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 64596,
+          "bytes": 64800,
           "alt": "Opening page 5: Laid Writing, White."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1467,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 68166,
+          "bytes": 88276,
           "alt": "Page 6: SPECIMEN."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1467,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 65804,
+          "bytes": 65820,
           "alt": "Opening page 7: Art Gloss, Bright White."
         },
         {
@@ -126,7 +126,7 @@
           "h": 1467,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 67302,
+          "bytes": 96800,
           "alt": "Page 8: SPECIMEN."
         },
         {
@@ -137,7 +137,7 @@
           "h": 1467,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 66380,
+          "bytes": 66500,
           "alt": "Opening page 9: India Bible, Opaque."
         },
         {
@@ -148,7 +148,7 @@
           "h": 1467,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 46176,
+          "bytes": 91444,
           "alt": "Page 10: SPECIMEN."
         },
         {
@@ -159,7 +159,7 @@
           "h": 1467,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 47988,
+          "bytes": 63196,
           "alt": "Opening page 11: Ordering."
         },
         {
@@ -218,13 +218,13 @@
       },
       "sandbox": {
         "file": "paper-swatch-book.postext",
-        "bytes": 30017,
+        "bytes": 31592,
         "folio": "c0edc776",
         "chapters": [
           {
             "pages": 12,
-            "hash": "4f1a41f6a5e190c6",
-            "lines": "f85c14f8c3fbfc98"
+            "hash": "971cbdc321eb9d91",
+            "lines": "a00585a0a0e8aed8"
           }
         ]
       },
@@ -320,6 +320,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -343,6 +348,7 @@
           "paragraphStyles[].hangingIndent",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign"
         ],
@@ -354,13 +360,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 293,
-        "designElements": 12,
+        "configLeaves": 424,
+        "designElements": 20,
         "directives": [
           ":::paper",
           ":::paragraphs",
@@ -423,6 +430,7 @@
           "page-role-filters",
           "paper-runs",
           "paragraph-styles",
+          "screen-overrides",
           "section-geometry",
           "swatches",
           "unnumbered-headings"
@@ -440,18 +448,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

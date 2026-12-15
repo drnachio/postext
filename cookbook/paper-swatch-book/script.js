@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 101 · A swatch book, every leaf on its own paper ═══════════
 // https://postext.dev/en/cookbook/paper-swatch-book
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Crimson Pro, Libre Caslon Display, IBM Plex Sans Cond. (OFL) · Needs postext ≥ 1.25.0
+// Fonts: Crimson Pro, Libre Caslon Display, IBM Plex Sans Cond. (OFL) · Needs postext ≥ 1.137.4
 //
 // A paper merchant's stock book: each leaf sits inside a :::paper fence that names its stock,
 // and postext-folio draws that leaf with the stock's shade, surface, stiffness and opacity.
@@ -73,7 +73,7 @@ const back = { enabled: true, minHeight: mm(TRIM_H), slot: { elements: [field,
   text('address', '{attr.address}', { ...label, fontSize: pt(6.8), color: col('cream'),
     align: 'center' }, { ...at('#name', 'below', 0, 4), size: { width: mm(90) } }),
 ] } };
-// The covers are the book's two openers; the folio skips them (pages: 'body', below).
+// Covers and stock cards are openers; the folio prints only on specimen pages (pages: 'body').
 // No margins: the design's column is the whole page, so the field reaches every edge, and the
 // style's margins last only as long as its section, the cover page.
 const flush = { span: 'page', margins: { top: mm(0), bottom: mm(0), left: mm(0), right: mm(0) } };
@@ -95,17 +95,32 @@ const card = { enabled: true, minHeight: mm(25), slot: { elements: [
     placement: { ...at('#name', 'below', 0, 3.5), size: { width: 'fill' } } },
 ] } };
 const spec = { id: 'spec', fontFamily: 'IBM Plex Sans Condensed', fontSize: pt(8),
-  lineHeight: pt(LEAD * 0.85), textAlign: 'left', firstLineIndent: pt(0), color: col('ink'),
-  boldColor: col('oxblood') };
+  lineHeight: pt(LEAD * 0.85), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(6),
+  color: col('ink'), boldColor: col('oxblood') };
 // #endregion
 
-const config = () => ({
-  locale: 'en-us',
-  colorPalette,
+// Screen edition (htmlViewer.overrides): container-fitted covers, no print breaks or folios.
+const sSlot = (src, map, h) => ({ enabled: true, minHeight: mm(h), slot: { elements:
+  src.slot.elements.map((e) => ({ ...e, ...(e.id === 'field' ? { placement: { ...at('container',
+    'top-left'), size: { width: 'fill', height: mm(h) } } } : map[e.id]) })) } });
+const screen = { footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    { id: 'cover', numbered: false, toc: false, span: 'column', marginBottom: mm(8),
+      advancedDesign: sSlot(front, { kicker: { placement: at('container', 'top-left', 10, 9) },
+        title: { fontSize: pt(38), placement: { ...at('#kicker', 'below', 0, 8),
+          size: { width: mm(115) } } },
+        subtitle: { placement: { ...at('#title', 'below', 0, 4), size: { width: mm(115) } } },
+        season: { placement: at('container', 'bottom-left', 10, -8) } }, 78) },
+    { id: 'back', numbered: false, toc: false, span: 'column', breakBefore: { enabled: false },
+      marginTop: mm(10), advancedDesign: sSlot(back, { name: { placement:
+        { ...at('container', 'top', 0, 11), size: { width: mm(90) } } } }, 38) }] };
+
+const config = {
+  locale: 'en-us', colorPalette, layout: { layoutType: 'single' },
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
       mirror: true } },
-  layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Crimson Pro', fontSize: pt(10.2), lineHeight: pt(LEAD),
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'),
     referenceColor: col('ink'), textAlign: 'justify', firstLineIndent: mm(4),
@@ -114,23 +129,25 @@ const config = () => ({
   headings: { fontFamily: 'Libre Caslon Display', color: col('ink'), fontWeight: 400, levels: [
     // A :::paper fence already starts a new page, so the stock name breaks to any side.
     { level: 1, fontSize: pt(24), breakBefore: { enabled: true, parity: 'any' },
-      marginTop: pt(0), marginBottom: pt(LEAD / 2), advancedDesign: card },
+      marginTop: pt(0), marginBottom: pt(3), advancedDesign: card },
     { level: 2, fontFamily: 'IBM Plex Sans Condensed', fontSize: pt(7.5), fontWeight: 600,
       letterSpacing: pt(1.2), textTransform: 'uppercase', color: col('muted'),
       lineHeight: pt(LEAD), marginTop: pt(0), marginBottom: pt(LEAD / 2) },
   ] },
   headingStyles,
   paragraphStyles: [spec,
+    { id: 'letter', textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD * 0.45),
+      marginBottom: pt(LEAD * 0.25) },
     { id: 'entry', fontSize: pt(8.4), lineHeight: pt(11.5), textAlign: 'left',
       firstLineIndent: pt(0), hangingIndent: mm(4), marginTop: pt(3) },
     { id: 'colophon', fontFamily: 'IBM Plex Sans Condensed', fontSize: pt(6.8),
       lineHeight: pt(9.4), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
-      marginTop: pt(2 * LEAD) }],
+      marginTop: pt(1.5 * LEAD) }],
   header: { elements: [] },
   footer: { elements: [text('folio', '{pageNumber} · {title}', { ...label, fontSize: pt(6.5),
     color: col('muted'), align: 'center', pages: 'body' }, at('page', 'bottom', 0, -10))] },
-  folio,
-});
+  folio, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // #region paper-runs: each leaf's stock is a :::paper fence around its two pages
@@ -151,7 +168,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 showPages(doc, { title: 'The Stock Book · four papers in Folio' });
 
 // #region answer: every page carries its stock; the viewer draws each leaf with it

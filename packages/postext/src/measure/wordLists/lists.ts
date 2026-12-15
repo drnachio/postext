@@ -24,23 +24,22 @@ interface PackedList {
 }
 
 /** The codes a packed list is written with: printable ASCII but the quote
- *  and the backslash (scripts/word-lists.mjs). */
-const CODES = (() => {
-  let s = '';
-  for (let c = 0x21; c <= 0x7e; c++) if (c !== 0x27 && c !== 0x5c) s += String.fromCharCode(c);
-  return s;
+ *  and the backslash (scripts/word-lists.mjs), indexed as a 128-entry LUT (#2160). */
+const CODE_LUT = (() => {
+  const lut = new Int8Array(128).fill(-1);
+  let idx = 0;
+  for (let c = 0x21; c <= 0x7e; c++) if (c !== 0x27 && c !== 0x5c) lut[c] = idx++;
+  return lut;
 })();
 
 /** The words of a packed list. */
 export function unpackWordList(packed: PackedList): WordList {
-  const index = new Map<string, number>();
-  for (let i = 0; i < CODES.length; i++) index.set(CODES[i]!, i);
   const words = new Set<string>();
   let word = '';
   let started = false;
   const { WORDS, ALPHABET, PREFIX } = packed;
   for (let i = 0; i < WORDS.length; i++) {
-    const code = index.get(WORDS[i]!)!;
+    const code = CODE_LUT[WORDS.charCodeAt(i)]!;
     if (code < PREFIX) {
       if (started) words.add(word);
       word = word.slice(0, code);

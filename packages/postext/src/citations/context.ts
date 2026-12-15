@@ -7,7 +7,7 @@
  * own; a document laid out alone is a book of one.
  */
 
-import type { ContentBlock } from '../parse/index.js';
+import type { ContentBlock, ParseOptions } from '../parse/index.js';
 import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseMarkdownMemo } from '../parse/index.js';
 import type { CitationClusterInput, CslItem } from './types.js';
@@ -111,9 +111,57 @@ export interface CitationSource {
 }
 
 /** The parsed form of a document's markdown, for {@link bookCitationContexts}. */
-export function citationSourceOf(markdown: string): CitationSource {
+export function citationSourceOf(markdown: string, options?: ParseOptions): CitationSource {
   const { metadata, content } = extractFrontmatter(markdown);
-  return { metadata: metadata as Record<string, unknown>, blocks: parseMarkdownMemo(content) };
+  return { metadata: metadata as Record<string, unknown>, blocks: parseMarkdownMemo(content, options) };
+}
+
+/** Whether `markdown` contains any marker that could make
+ *  {@link needsCitationContext} return true: an `@` citation, a
+ *  `:::references` or `:::bibliography` block, or a `references:`
+ *  front-matter field (#2160). */
+export function chapterMayHaveCitation(markdown: string): boolean {
+  return markdown.includes('@') || markdown.includes('references') || markdown.includes('bibliography');
+}
+
+/** Build per-chapter citation contexts for a bundle, skipping all parsing when
+ *  no chapter contains citation markers and reusing `parseMarkdownMemo` entries
+ *  populated by earlier chapter scans (#2160). */
+export function resolveBundleCitations(
+  chapters: readonly { markdown: string }[],
+  sources: readonly string[],
+  resources: readonly Pick<Resource, 'id' | 'caption' | 'note'>[],
+  derive: <T>(key: string | undefined, compute: () => T) => T,
+  parseOptionsOf?: (markdown: string) => ParseOptions | undefined,
+): CitationContext[] | undefined {
+  const candidates: number[] = [];
+  for (let i = 0; i < chapters.length; i++) {
+    if (chapterMayHaveCitation(chapters[i]!.markdown)) candidates.push(i);
+  }
+  if (candidates.length === 0) return undefined;
+  const loaded = new Map<number, CitationSource>();
+  const sourceOf = (index: number): CitationSource => {
+    let src = loaded.get(index);
+    if (src) return src;
+    const raw = chapters[index]!.markdown;
+    const blanked = sources[index]!;
+    src = derive(`cite\u0000${index === 0 ? 1 : 0}\u0000${raw}`, () => {
+      const opts = parseOptionsOf?.(blanked);
+      try {
+        const fm = extractFrontmatter(raw);
+        // Reuse the parse memo populated on `blanked` when no `:::references`
+        // block can emit body-relative issue offsets shifted by blanked lines.
+        const body = blanked !== raw && !raw.includes('references') ? extractFrontmatter(blanked).content : fm.content;
+        return { metadata: fm.metadata as Record<string, unknown>, blocks: parseMarkdownMemo(body, opts) };
+      } catch {
+        return citationSourceOf(blanked, opts);
+      }
+    });
+    loaded.set(index, src);
+    return src;
+  };
+  if (!candidates.some((i) => { const s = sourceOf(i); return needsCitationContext(s.blocks, s.metadata); })) return undefined;
+  return bookCitationContexts(chapters.map((_, i) => sourceOf(i)), resources);
 }
 
 /**
