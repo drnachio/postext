@@ -13,8 +13,8 @@
     "also": [
       "right-binding", "character-grid", "cjk-fonts", "japanese-kinsoku", "gyodori-headings",
       "numbered-lists", "bullet-lists", "opener-design", "heading-styles", "heading-attributes",
-      "paragraph-styles", "design-elements", "running-heads", "page-background", "color-palette",
-      "pdf-export", "pdf-fonts"
+      "paragraph-styles", "design-elements", "page-background", "color-palette",
+      "screen-overrides", "pdf-export", "pdf-fonts"
     ]
   },
   "answers": ["Q149", "Q139", "Q145"],
@@ -26,7 +26,7 @@
   ],
   "explainsWarnings": [],
   "related": ["chinese-dates-upright", "chinese-official-document", "vertical-novel-right-bound"],
-  "engine": { "postext": "1.28.0", "postextPdf": "1.28.0" },
+  "engine": { "postext": "1.137.11", "postextPdf": "1.137.11" },
   "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "page", "expect": { "pages": [5, 8] } },
@@ -66,5 +66,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-05",
-  "updated": "2026-10-11"
+  "updated": "2026-12-15"
 }

@@ -1,26 +1,19 @@
 // ═══ Postext Cookbook · Nº 129 · Kanji numerals, counters and dates in vertical text ═══
 // https://postext.dev/en/cookbook/kanji-numerals-and-dates
 // Code: MIT · Text: written for the recipe (CC BY 4.0)
-// Fonts: Noto Serif JP, Noto Sans JP, Zen Maru Gothic (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Noto Serif JP, Noto Sans JP, Zen Maru Gothic (SIL OFL 1.1) · Needs postext ≥ 1.137.11
 // A neighbourhood newsletter set vertically: every way Japanese writes a number.
-import {
-  buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates, formatNumeral,
-} from 'https://esm.sh/postext';
+import { buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates, formatNumeral }
+  from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
-
 const LANG = 'en'; // @lang: the language of the frame; the newsletter is Japanese in both
 const RECIPE = 'kanji-numerals-and-dates';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: ink, the green of young leaves, its tint, a festival red and its blush
 const palette = {
-  ink: '#1f2420', // the text
-  leaf: '#2f6b3f', // masthead band, section numbers (6.4:1 on the paper)
-  tint: '#e4efdf', // the calendar's marked days, the receipt
-  red: '#b4362b', // the receipt's amount
-  blush: '#f4d4cc', // the festival days in the calendar
-  muted: '#5f665f', // folios, the colophon
-  paper: '#fdfdf9',
+  ink: '#1f2420', leaf: '#2f6b3f', tint: '#e4efdf', // text, masthead (6.4:1), receipt & calendar
+  red: '#b4362b', blush: '#f4d4cc', muted: '#5f665f', paper: '#fdfdf9', // festival red & blush
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -28,16 +21,10 @@ const colorPalette = [
   { id: 'main-color', name: 'leaf (defaults)', value: { hex: palette.leaf, model: 'hex' } },
 ];
 // #endregion
-
-const MINCHO = 'Noto Serif JP'; // the text
-const GOTHIC = 'Noto Sans JP'; // section heads, labels, the calendar
-const ROUND = 'Zen Maru Gothic'; // the masthead's title
-const [BODY, LEAD] = [11, 20]; // pt: large print for every age on the street
-const [CHARS, LINES] = [44, 20];
-const PT = 25.4 / 72; // mm in a point
-const TRIM = { w: 182, h: 257 }; // mm, B5
-const LINE = CHARS * BODY * PT; // mm: 170.7, the length of a line
-const HEAD = 30 + (TRIM.h - 30 - 24 - LINE) / 2; // mm: the head of the type area
+const [MINCHO, GOTHIC, ROUND] = ['Noto Serif JP', 'Noto Sans JP', 'Zen Maru Gothic'];
+const [BODY, LEAD, CHARS, LINES] = [11, 20, 44, 20]; // pt, large print; 44 chars × 20 lines
+const TRIM = { w: 182, h: 257 }, LINE = CHARS * BODY * (25.4 / 72); // B5 mm; 170.7 mm line
+const HEAD = 30 + (TRIM.h - 30 - 24 - LINE) / 2; // mm: head of the type area
 
 // #region answer: one number, four spellings, chosen by where it stands
 // formatNumeral is the counter the engine numbers pages, lists and headings with.
@@ -114,56 +101,73 @@ const resourceTypes = [{ id: 'table', name: '表', shortLabel: '表', captionPre
   numberingTemplate: '{n}', counterFormat: '一', resetOn: 'never' }]; // 表一, 表二…
 // #endregion
 
-const config = () => ({
-  locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
-  colorPalette,
-  resourceTypes,
-  page: {
-    sizePreset: 'custom', width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150,
-    backgroundColor: col('paper'),
-    margins: { top: mm(30), bottom: mm(24), left: mm(16), right: mm(18), mirror: true },
-    pageNumbering: { format: 'japanese-informal' },
-  },
+const receipt = { id: 'receipt', title: '領収証（記入例）', background: col('tint'),
+  padding: { top: mm(4), right: mm(4), bottom: mm(4), left: mm(4) },
+  marginTop: pt(LEAD / 2), marginBottom: pt(0), // the next heading's 行取り gives it room
+  titleStyle: { fontFamily: GOTHIC, fontSize: pt(12), fontWeight: 700, color: col('leaf') },
+  body: { fontFamily: MINCHO, color: col('ink'), boldColor: col('red'), textAlign: 'left',
+    firstLineIndent: em(0) } };
+const paragraphStyles = [
+  { id: 'item', firstLineIndent: em(0), indent: em(1), hangingIndent: em(3) },
+  { id: 'chronicle', firstLineIndent: em(0), hangingIndent: em(14) },
+  { id: 'colophon', fontFamily: GOTHIC, fontSize: pt(7), color: col('muted'),
+    textAlign: 'left', firstLineIndent: em(0), marginTop: pt(LEAD) },
+];
+// Screen edition (htmlViewer.overrides): horizontal flow with a compact top masthead banner.
+const sText = (id, content, x, y, extra, edge = 'top-left') => ({ kind: 'text', id, content,
+  ...onBand, fontFamily: GOTHIC, ...extra,
+  placement: { anchor: { to: 'container', edge }, offset: { x: mm(x), y: mm(y) } } });
+const m14 = mm(14), screenMasthead = { id: 'masthead', numbered: false, toc: false, span: 'column',
+  runningChapter: false, breakBefore: { enabled: false }, marginBottom: mm(6),
+  advancedDesign: { enabled: true, minHeight: mm(38), slot: { elements: [
+    { kind: 'box', id: 'band', style: { backgroundColor: col('leaf') }, placement: {
+      anchor: { to: 'container', edge: 'top-left' }, size: { width: 'fill', height: mm(38) } } },
+    sText('title', '{titleText}', 7, 5, { fontFamily: ROUND, fontWeight: 700, fontSize: pt(24),
+      lineHeight: 1.1, letterSpacing: pt(2) }),
+    sText('issue', `第${kan(ISSUE)}号`, -7, 6, { fontWeight: 700, fontSize: pt(11),
+      letterSpacing: pt(1.5), align: 'right' }, 'top-right'),
+    sText('date', ISSUED, -7, 14, { fontSize: pt(9), align: 'right' }, 'top-right'),
+    sText('publisher', '{author}', -7, 20.5, { fontSize: pt(9), align: 'right' }, 'top-right'),
+    sText('latin', '{attr.latin}', 7, 29, { fontSize: pt(7.5) }),
+  ] } } };
+const screen = { header: { elements: [] }, headingStyles: [screenMasthead],
+  page: { margins: { top: m14, bottom: m14, left: m14, right: m14, mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' }, cjk: { grid: { enabled: false } },
+  bodyText: { fontSize: pt(10.5), lineHeight: pt(19) },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } },
+    { ...sectionLevel, marginTop: pt(18), marginBottom: pt(6) }] },
+  calloutStyles: [{ ...receipt, marginTop: pt(10), marginBottom: pt(10) }],
+  orderedLists: { ...orderedLists, marginTop: pt(6), marginBottom: pt(8), itemSpacing: pt(4) },
+  paragraphStyles: [{ ...paragraphStyles[0], marginBottom: pt(4) },
+    { ...paragraphStyles[1], marginBottom: pt(4) }, { ...paragraphStyles[2], fontSize: pt(7.5),
+      lineHeight: pt(13), marginTop: pt(16) }],
+};
+const config = {
+  locale: 'ja', colorPalette, resourceTypes, cjk, orderedLists, // gotcha: ja-locale-tag
+  paragraphStyles, headingStyles: [masthead], calloutStyles: [receipt], footer: { elements: [] },
+  page: { sizePreset: 'custom', width: mm(TRIM.w), height: mm(TRIM.h), dpi: 150,
+    backgroundColor: col('paper'), pageNumbering: { format: 'japanese-informal' },
+    margins: { top: mm(30), bottom: mm(24), left: mm(16), right: mm(18), mirror: true } },
   layout: { layoutType: 'single', writingMode: 'vertical-rl' },
-  cjk,
-  bodyText: {
-    fontFamily: MINCHO, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
+  bodyText: { fontFamily: MINCHO, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify', firstLineIndent: em(1), indentAfterHeading: true,
-  },
+    textAlign: 'justify', firstLineIndent: em(1), indentAfterHeading: true },
   headings: { fontFamily: GOTHIC, color: col('ink'),
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }, sectionLevel] },
-  headingStyles: [masthead],
-  checks: { contentInConfig: { allow: [ISSUED] } },
-  orderedLists,
-  paragraphStyles: [
-    { id: 'item', firstLineIndent: em(0), indent: em(1), hangingIndent: em(3) },
-    { id: 'chronicle', firstLineIndent: em(0), hangingIndent: em(14) },
-    { id: 'colophon', fontFamily: GOTHIC, fontSize: pt(7), color: col('muted'),
-      textAlign: 'left', firstLineIndent: em(0), marginTop: pt(LEAD) },
-  ],
-  calloutStyles: [{ id: 'receipt', title: '領収証（記入例）', background: col('tint'),
-    padding: { top: mm(4), right: mm(4), bottom: mm(4), left: mm(4) },
-    marginTop: pt(LEAD / 2), marginBottom: pt(0), // the next heading's 行取り gives it room
-    titleStyle: { fontFamily: GOTHIC, fontSize: pt(12), fontWeight: 700, color: col('leaf') },
-    body: { fontFamily: MINCHO, color: col('ink'), boldColor: col('red'), textAlign: 'left',
-      firstLineIndent: em(0) } }],
+  checks: { contentInConfig: { allow: [ISSUED] } }, htmlViewer: { overrides: screen },
   tableStyle: { rules: 'horizontal', borderColor: col('leaf'), borderWidth: pt(0.5),
     headerBackground: col('leaf'), headerColor: col('paper'), headerFontFamily: GOTHIC,
     headerFontSize: pt(12), bodyFontFamily: GOTHIC, bodyFontSize: pt(11), bodyColor: col('ink'),
     cellPadding: mm(3.2) },
-  // 表一　八月の行事: label and number solid, then U+3000 (the ja default)
   captionStyle: { fontFamily: GOTHIC, fontSize: pt(10), color: col('ink'),
     labelColor: col('leaf') },
   header: { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}', pages: 'body',
     fontFamily: GOTHIC, fontSize: pt(8), color: col('muted'), align: 'center',
     placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { y: mm(-12) } } }] },
-  footer: { elements: [] },
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = withDaiji(/* @content */ ''); // content.<lang>.md, amounts filled in
-
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { 'Noto Serif JP': ['400', '700'], 'Noto Sans JP': ['400', '700'],
   'Zen Maru Gothic': ['700'] };
@@ -172,14 +176,11 @@ const heads = (markdown.match(/^#+ .*$/gm) ?? []).join('');
 const gothicText = `${heads}${markdown}第号年月日発行令和${kan(ISSUE)}${pos(2026)}${
   calendar.caption}日月火水木金土${Object.values(DAYS).join('')}領収証（記入例）表一`;
 // #endregion
-
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [MINCHO]: FONTS[MINCHO] }, markdown, { vertical: true });
-await loadCjkFonts({ [GOTHIC]: FONTS[GOTHIC] }, gothicText, { vertical: true });
-await loadCjkFonts({ [ROUND]: FONTS[ROUND] }, heads, { vertical: true });
-const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, resources: [calendar] }, config()),
+await Promise.all([[MINCHO, markdown], [GOTHIC, gothicText], [ROUND, heads]]
+  .map(([f, tx]) => loadCjkFonts({ [f]: FONTS[f] }, tx, { vertical: true })));
+const doc = await withLoadedFonts(() => buildDocument({ markdown, resources: [calendar] }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A newsletter in kanji numerals',
   es: 'Un boletín con numerales kanji' }) });

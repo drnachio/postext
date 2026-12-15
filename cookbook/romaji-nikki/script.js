@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 130 · Japanese in Latin letters: Takuboku's Rōmaji Diary ════
 // https://postext.dev/en/cookbook/romaji-nikki
 // Code: MIT · Text: Ishikawa Takuboku, 1909 (public domain); transcription (CC BY 4.0)
-// Fonts: Source Serif 4, Source Sans 3, Noto Serif JP (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Source Serif 4, Source Sans 3, Noto Serif JP (SIL OFL 1.1) · Needs postext ≥ 1.137.11
 // A diary written in Japanese with Latin letters, and its reading in kana under each paragraph.
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
@@ -29,7 +29,7 @@ const colorPalette = [
 const SERIF = 'Source Serif 4'; // the rōmaji: ô û â ê in latin, ō ū in latin-ext
 const SANS = 'Source Sans 3'; // labels, running heads, folios, the note
 const MINCHO = 'Noto Serif JP'; // the kana: Noto Serif JP's Latin is Source Serif's
-const [BODY, LEAD] = [10.5, 15]; // pt
+const [BODY, LEAD, MARGIN_X] = [9.7, 13.8, 15.5]; // pt, pt, mm
 
 // #region answer: a Japanese text in Latin letters is tagged ja-Latn
 // ja-Latn is Japanese written in Latin script (BCP 47). Its language is ja, so the kana
@@ -43,11 +43,12 @@ const bodyText = {
   boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
   textAlign: 'justify', firstLineIndent: em(1.2), indentAfterHeading: false,
   optimalLineBreaking: true, maxWordSpacing: 1.8, // no hyphens: the spaces take the slack
+  avoidWidows: true, avoidOrphans: true, avoidRunts: true,
 };
 // The reading in kana, under its paragraph: smaller, a shade lighter, indented.
-const kana = { id: 'kana', fontFamily: MINCHO, fontSize: pt(8.6), lineHeight: pt(LEAD),
+const kana = { id: 'kana', fontFamily: MINCHO, fontSize: pt(8.2), lineHeight: pt(12.2),
   color: col('kana'), textAlign: 'justify', indent: em(1.5), firstLineIndent: em(1),
-  marginTop: pt(LEAD / 4), marginBottom: pt(LEAD * 0.75) };
+  marginTop: pt(2.8), marginBottom: pt(12) };
 // #endregion
 
 // #region title: the diary's own heading lines on an indigo field, like a cloth notebook
@@ -55,33 +56,36 @@ const onField = { color: col('paper'), align: 'center', overflow: 'wrap' };
 const title = {
   id: 'title', numbered: false, toc: false, span: 'page', runningChapter: false,
   breakBefore: { enabled: true, parity: 'any' }, // its page is an opener: no running heads
-  advancedDesign: { enabled: true, minHeight: mm(166), slot: { elements: [
+  advancedDesign: { enabled: true, minHeight: mm(169), slot: { elements: [
     { kind: 'box', id: 'field', style: { backgroundColor: col('indigo') },
       placement: { anchor: { to: 'bleed', edge: 'top-left' }, size: { width: 'fill',
         height: 'fill' } } },
     { kind: 'text', id: 'lines', content: '{attr.lines}', ...onField, fontFamily: SERIF,
-      fontWeight: 600, fontSize: pt(20), lineHeight: 1.9, letterSpacing: pt(5),
-      placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(18) } } },
+      fontWeight: 600, fontSize: pt(21), lineHeight: 1.85, letterSpacing: pt(4.8),
+      placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(16) } } },
     { kind: 'rule', id: 'rule', thickness: pt(0.5), color: col('paper'),
       placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(122) },
         size: { width: mm(24) } } },
     { kind: 'text', id: 'note', content: '{attr.note}', inlineMarks: true, ...onField,
       fontFamily: SANS, fontSize: pt(8.5), lineHeight: 1.5, placement: { anchor: { to:
-        'container', edge: 'top' }, offset: { y: mm(130) }, size: { width: mm(84) } } },
+        'container', edge: 'top' }, offset: { y: mm(130) }, size: { width: mm(100) } } },
   ] } },
 };
-// The entry: its day as a heading, the address under it from an attribute.
+// The entry: its day as a heading, the address under it from an attribute, and a hairline.
 const entry = {
   level: 2, fontFamily: SANS, fontWeight: 600, fontSize: pt(10), letterSpacing: pt(2.5),
-  color: col('indigo'), marginTop: pt(LEAD), marginBottom: pt(LEAD), advancedDesign: {
-    enabled: true, minHeight: pt(2 * LEAD), slot: { elements: [
+  color: col('indigo'), marginTop: pt(0), marginBottom: pt(LEAD * 0.4), advancedDesign: {
+    enabled: true, minHeight: pt(1.9 * LEAD), slot: { elements: [
       { kind: 'text', id: 'day', content: '{titleText}', fontFamily: SANS, fontWeight: 600,
         fontSize: pt(10), letterSpacing: pt(2.5), color: col('indigo'),
         placement: { anchor: { to: 'container', edge: 'top-left' } } },
       { kind: 'text', id: 'place', content: '{attr.place}', fontFamily: SANS, fontSize: pt(7.5),
         letterSpacing: pt(1), color: col('muted'), overflow: 'wrap', align: 'left',
-        placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: pt(LEAD) },
+        placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: pt(0.9 * LEAD) },
           size: { width: 'fill' } } },
+      { kind: 'rule', id: 'entry-rule', thickness: pt(0.5), color: col('rule'),
+        placement: { anchor: { to: 'container', edge: 'top-left' },
+          offset: { y: pt(1.75 * LEAD) }, size: { width: 'fill' } } },
     ] } },
 };
 // #endregion
@@ -89,8 +93,8 @@ const entry = {
 // #region heads: the diary's name on the verso, the place on the recto, folios outside
 const head = (id, content, parity, edge) => ({ kind: 'text', id, content, parity,
   pages: 'body', fontFamily: SANS, fontSize: pt(7.5), letterSpacing: pt(1.5), color: col('muted'),
-  placement: { anchor: { to: 'page', edge }, offset: { y: mm(13), // 'top' centres on the page
-    x: mm(edge.endsWith('left') ? 16 : edge.endsWith('right') ? -16 : 0) } } });
+  placement: { anchor: { to: 'page', edge }, offset: { y: mm(12.5), // 'top' centres on the page
+    x: mm(edge.endsWith('left') ? MARGIN_X : edge.endsWith('right') ? -MARGIN_X : 0) } } });
 const header = { elements: [
   head('folio-even', '{pageNumber}', 'even', 'top-left'),
   head('book', 'ROMAZI NIKKI · 1909', 'even', 'top'),
@@ -99,14 +103,32 @@ const header = { elements: [
 ] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, compact title banner, no running heads.
+const [tField, tLines, tRule, tNote] = title.advancedDesign.slot.elements;
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headingStyles: [{ ...title, span: 'column', breakBefore: { enabled: false },
+    marginBottom: mm(8), advancedDesign: { enabled: true, minHeight: mm(92), slot: { elements: [
+      { ...tField, placement: { anchor: { to: 'container', edge: 'top-left' },
+        size: { width: 'fill', height: mm(92) } } },
+      { ...tLines, fontSize: pt(16), lineHeight: 1.55, letterSpacing: pt(3.5),
+        placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(10) } } },
+      { ...tRule, placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(66) },
+        size: { width: mm(24) } } },
+      { ...tNote, placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(71) },
+        size: { width: mm(104) } } },
+    ] } } }],
+};
+
+const config = {
   ...language, // ja-Latn, written out (gotcha: ja-locale-tag)
   colorPalette,
   page: {
     sizePreset: 'custom', width: mm(148), height: mm(210), dpi: 150, // A5
     backgroundColor: col('paper'),
     // A measure of about 70 characters: with no hyphens, a narrower one sets loose lines.
-    margins: { top: mm(22), bottom: mm(22), left: mm(17), right: mm(17), mirror: true },
+    margins: { top: mm(21), bottom: mm(25), left: mm(MARGIN_X), right: mm(MARGIN_X),
+      mirror: true },
   },
   layout: { layoutType: 'single' },
   bodyText,
@@ -116,10 +138,13 @@ const config = () => ({
   paragraphStyles: [kana,
     { id: 'note', fontFamily: SANS, fontSize: pt(7.8), lineHeight: pt(11.5), color: col('muted'),
       boldColor: col('ink'), boldFontWeight: 600, textAlign: 'left', firstLineIndent: em(0),
-      marginTop: pt(2 * LEAD) }],
+      marginTop: pt(1.8 * LEAD) },
+    { id: 'colophon', fontFamily: SANS, fontSize: pt(6.6), lineHeight: pt(9.8),
+      color: col('muted'), textAlign: 'left', firstLineIndent: em(0), marginTop: pt(8) }],
   header,
   footer: { elements: [] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same diary in both
@@ -132,7 +157,7 @@ const kanaText = (markdown.match(/:::paragraphs\{style="kana"\}[\s\S]*?:::/g) ??
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadFonts(FONTS, markdown); // and the latin-ext files, for the ō of the note
 await loadCjkFonts({ [MINCHO]: FONTS[MINCHO] }, kanaText);
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showPages(doc, { title: t({ en: 'The Rōmaji Diary', es: 'El diario en rōmaji' }) });
 // #region macrons: the PDF gets each Latin face's latin-ext file too

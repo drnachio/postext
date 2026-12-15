@@ -24,7 +24,7 @@ Le code est dans [la réponse courte](#la-réponse-courte) plus haut. `ja-Latn` 
 
 <Excerpt region="macrons" />
 
-Fontsource range ō ū ā dans un fichier `latin-ext` à part. L’écran le charge (`loadFonts` voit le ō de l’exemple), et le `cjkPdfProvider` du kit fait de même pour le PDF. Il sert Noto Serif JP à partir de ses tranches japonaises et, quand un caractère latin compose une lettre que seul `latin-ext` contient, il répond avec deux fichiers, `latin` puis `latin-ext` ; postext-pdf prend chaque glyphe dans le premier fichier qui l’a. Le simple `fontsourceProvider` du kit ne donne au PDF que le fichier `latin` : avec lui, le PDF n’aurait aucun glyphe pour ō.
+Fontsource range ō ū ā dans un fichier `latin-ext` à part. L’écran le charge (`loadFonts` voit le ō de l’exemple), et le `cjkPdfProvider` du kit fait de même pour le PDF. Il sert Noto Serif JP à partir de ses tranches japonaises et, quand un caractère latin compose une lettre que seul `latin-ext` contient, il répond avec deux fichiers, `latin` puis `latin-ext` ; postext-pdf prend chaque glyphe dans le fichier correspondant à l’ordre du navigateur. Un fournisseur qui ne donnerait au PDF que le fichier `latin` laisserait le PDF sans glyphe pour ō.
 
 ### 3 · Ouvrir sur les lignes du journal lui-même
 

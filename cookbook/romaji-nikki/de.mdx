@@ -24,7 +24,7 @@ Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). `ja-Latn` ist B
 
 <Excerpt region="macrons" />
 
-Fontsource hält ō ū ā in einer eigenen Datei `latin-ext`. Der Bildschirm lädt sie (`loadFonts` sieht das ō im Beispiel), und der `cjkPdfProvider` des Kits tut dasselbe für das PDF. Er liefert die Noto Serif JP aus ihren japanischen Teilstücken, und wenn eine lateinische Schrift einen Buchstaben setzt, den nur `latin-ext` enthält, antwortet er mit zwei Dateien, erst `latin`, dann `latin-ext`; postext-pdf nimmt jede Glyphe aus der ersten Datei, die sie hat. Der schlichte `fontsourceProvider` des Kits gibt dem PDF nur die Datei `latin`: Damit hätte das PDF keine Glyphe für ō.
+Fontsource hält ō ū ā in einer eigenen Datei `latin-ext`. Der Bildschirm lädt sie (`loadFonts` sieht das ō im Beispiel), und der `cjkPdfProvider` des Kits tut dasselbe für das PDF. Er liefert die Noto Serif JP aus ihren japanischen Teilstücken, und wenn eine lateinische Schrift einen Buchstaben setzt, den nur `latin-ext` enthält, antwortet er mit zwei Dateien, erst `latin`, dann `latin-ext`; postext-pdf nimmt jede Glyphe aus der Datei, die der Reihenfolge des Browsers entspricht. Ein Provider, der dem PDF nur die Datei `latin` übergibt, ließe das PDF ohne Glyphe für ō.
 
 ### 3 · Mit den eigenen Zeilen des Tagebuchs beginnen
 

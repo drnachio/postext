@@ -69,7 +69,7 @@ author: "東若葉台二丁目町会　広報部"
 :::
 
 :::paragraphs{style="colophon"}
-Set in Noto Serif JP, Noto Sans JP and Zen Maru Gothic (SIL OFL) · The association, its people and its events are fiction written for this recipe, CC BY 4.0
+Set in Noto Serif JP, Noto Sans JP and Zen Maru Gothic (SIL OFL) · Fictional association and events written for this recipe, CC BY 4.0
 :::
 
 ::resource{id="calendar"}

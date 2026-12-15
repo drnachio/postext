@@ -24,7 +24,7 @@ pageNotes: { "1": "扉のページ。藍色の地に、字間を広げたキャ�
 
 <Excerpt region="macrons" />
 
-Fontsourceは、ō ū āを専用の`latin-ext`ファイルに分けています。画面はそれを読み込み（`loadFonts`がサンプルのōを見つけます）、キットの`cjkPdfProvider`もPDF用に同じことをします。このプロバイダーはNoto Serif JPを日本語用の分割ファイルから提供し、`latin-ext`にしかない文字をラテン文字の書体が組むときは、`latin`、次に`latin-ext`の2つのファイルを返します。postext-pdfは、各グリフをそのグリフを含む最初のファイルから取ります。キットの素の`fontsourceProvider`はPDFに`latin`ファイルしか渡さないので、それを使うとPDFにōのグリフがなくなります。
+Fontsourceは、ō ū āを専用の`latin-ext`ファイルに分けています。画面はそれを読み込み（`loadFonts`がサンプルのōを見つけます）、キットの`cjkPdfProvider`もPDF用に同じことをします。このプロバイダーはNoto Serif JPを日本語用の分割ファイルから提供し、`latin-ext`にしかない文字をラテン文字の書体が組むときは、`latin`、次に`latin-ext`の2つのファイルを返します。postext-pdfは、ブラウザーの読み込み順に一致するファイルから各グリフを取ります。`latin`ファイルだけをPDFに渡すプロバイダーでは、PDFにōのグリフがなくなってしまいます。
 
 ### 3 · 日記自身の行で始める
 

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "kanji-numerals-and-dates",
-  "sourceHash": "feb5bb21558621b80f029ba62709dd9333d8fdd5693420014897f76258e9ec47",
+  "sourceHash": "ff3f1180f89a73a2e6ab47f539ae1c4f6bc10f8c2fac27a0887225eac0f91b37",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.11",
+    "postextPdf": "1.137.11",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.575Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T12:35:23.775Z",
   "variants": {
     "en": {
-      "hash8": "3ee17974",
-      "vdtHash": "6039ce1e9df6fc8512714733907fedf80cd6fe8d",
+      "hash8": "1a831cc6",
+      "vdtHash": "69f6a306ff1fef9342208202b3486a0e5cf2c6ec",
       "timings": {
-        "importMs": 1786,
-        "fontsMs": 3922,
-        "buildMs": 84,
-        "totalMs": 7160,
+        "importMs": 807,
+        "fontsMs": 1144,
+        "buildMs": 73,
+        "totalMs": 2700,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Zen Maru Gothic"
         ],
         "pages": 4,
-        "ownLines": 175
+        "ownLines": 180
       },
       "pages": [
         {
@@ -72,7 +72,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50864,
+          "bytes": 50244,
           "alt": "Page 三: 四、町会の歩み."
         },
         {
@@ -116,18 +116,18 @@
       },
       "pdf": {
         "file": "kanji-numerals-and-dates.pdf",
-        "bytes": 172512,
+        "bytes": 172286,
         "pages": 4
       },
       "sandbox": {
         "file": "kanji-numerals-and-dates.postext",
-        "bytes": 16971,
+        "bytes": 17974,
         "folio": "5113964e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "6a971cf919c1565f",
-            "lines": "718fcfb8cf145398"
+            "hash": "0d383bfa73fe36f8",
+            "lines": "edc6997f0ec85431"
           }
         ]
       },
@@ -231,6 +231,18 @@
           "headings.levels[].lineSpan",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.orderedLists",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -304,6 +316,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -312,8 +325,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 232,
-        "designElements": 7,
+        "configLeaves": 390,
+        "designElements": 13,
         "directives": [
           ":::paragraphs",
           ":::callout",
@@ -373,6 +386,7 @@
           "resource-types",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "tate-chu-yoko",
           "unnumbered-headings",
           "vertical-writing"
@@ -395,21 +409,11 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 3 −5‰ “Set in Noto Serif JP, Noto Sans JP and Zen Maru …”"
-          },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -430,13 +434,13 @@
       }
     },
     "es": {
-      "hash8": "09656dad",
-      "vdtHash": "6a5df7aed96335c8673879d2e1d318b3787658bb",
+      "hash8": "5f34749f",
+      "vdtHash": "7b9323bc998726a1943cc54be43414140c62d36e",
       "timings": {
-        "importMs": 1568,
-        "fontsMs": 3037,
-        "buildMs": 80,
-        "totalMs": 7133,
+        "importMs": 816,
+        "fontsMs": 1122,
+        "buildMs": 77,
+        "totalMs": 2704,
         "builds": 1
       },
       "specimen": {
@@ -458,7 +462,7 @@
           "Zen Maru Gothic"
         ],
         "pages": 4,
-        "ownLines": 175
+        "ownLines": 180
       },
       "pages": [
         {
@@ -491,7 +495,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 51250,
+          "bytes": 50390,
           "alt": "Página 三: 四、町会の歩み."
         },
         {
@@ -535,18 +539,18 @@
       },
       "pdf": {
         "file": "kanji-numerals-and-dates.pdf",
-        "bytes": 172590,
+        "bytes": 172486,
         "pages": 4
       },
       "sandbox": {
         "file": "kanji-numerals-and-dates.postext",
-        "bytes": 16975,
+        "bytes": 17987,
         "folio": "5113964e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ba5638943b519922",
-            "lines": "eb93139fffdeea49"
+            "hash": "5ba3663723847def",
+            "lines": "f3181a546d53857c"
           }
         ]
       },
@@ -650,6 +654,18 @@
           "headings.levels[].lineSpan",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.orderedLists",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -723,6 +739,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -731,8 +748,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 232,
-        "designElements": 7,
+        "configLeaves": 390,
+        "designElements": 13,
         "directives": [
           ":::paragraphs",
           ":::callout",
@@ -792,6 +809,7 @@
           "resource-types",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "tate-chu-yoko",
           "unnumbered-headings",
           "vertical-writing"
@@ -818,7 +836,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

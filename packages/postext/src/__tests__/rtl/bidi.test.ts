@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { readFileSync, existsSync } from 'node:fs';
 import {
@@ -18,9 +18,12 @@ import {
   resolveParagraph,
   resolveSpans,
   spanIsolates,
+  useWasmBidi,
   visualOrder,
   type BidiClass,
 } from '../../writing/bidi.js';
+import { getBidiExports, lineLevelsWasm, visualOrderWasm } from '../../writing/bidi/wasm.js';
+import { readyWasmInstance } from '../../knuthPlass/wasm/engine.js';
 import { parseInlineFormatting } from '../../parse/inlineFormatting.js';
 
 // The conformance files of the Unicode Character Database. The fixtures are
@@ -320,5 +323,110 @@ describe('inline isolates', () => {
       { start: 0, end: 2, direction: 'ltr' },
       { start: 2, end: 4, direction: 'ltr' },
     ]);
+  });
+});
+
+describe('BiDi WASM ↔ TypeScript parity (#2201)', () => {
+  afterEach(() => {
+    useWasmBidi(true);
+  });
+
+  it('shares the single postext-wasm instance and exports all BiDi ABI functions', () => {
+    const inst = readyWasmInstance();
+    expect(inst).not.toBeNull();
+    const x = getBidiExports();
+    expect(x).not.toBeNull();
+  });
+
+  it('matches TS fallback bit-for-bit on every BidiCharacterTest.txt case (resolveParagraph, lineLevels, visualOrder)', () => {
+    const lines = conformanceFile('BidiCharacterTest.txt', 'BidiCharacterTest-subset.txt').split('\n');
+    const cases = lines.filter((l) => l.trim() !== '' && !l.startsWith('#'));
+    const x = getBidiExports()!;
+    for (const line of cases) {
+      const [cpsField, dirField] = line.split(';');
+      const cps = cpsField!.trim().split(/\s+/).map((h) => parseInt(h, 16));
+      const text = String.fromCodePoint(...cps);
+      const base = dirField!.trim() === '0' ? 'ltr' : dirField!.trim() === '1' ? 'rtl' : 'auto';
+
+      useWasmBidi(true);
+      const wPar = resolveParagraph(text, base);
+      useWasmBidi(false);
+      const tPar = resolveParagraph(text, base);
+
+      expect(wPar.paragraphLevel).toBe(tPar.paragraphLevel);
+      expect(wPar.levels).toEqual(tPar.levels);
+      expect(wPar.classes).toEqual(tPar.classes);
+
+      const wLine = lineLevelsWasm(x, wPar, 0, wPar.levels.length);
+      const tLine = lineLevels(tPar);
+      expect(wLine).toEqual(tLine);
+
+      const wOrder = visualOrderWasm(x, wLine, 0, wLine.length);
+      const tOrder = visualOrder(tLine);
+      expect(wOrder).toEqual(tOrder);
+    }
+  });
+
+  it('matches TS fallback bit-for-bit on every BidiTest.txt class sequence', () => {
+    const text = conformanceFile('BidiTest.txt', 'BidiTest-subset.txt');
+    for (const raw of text.split('\n')) {
+      const line = raw.trim();
+      if (line === '' || line.startsWith('#') || line.startsWith('@')) continue;
+      const [seqField, bitsField] = line.split(';');
+      const names = seqField!.trim().split(/\s+/) as BidiClass[];
+      const cls = new Uint8Array(names.map((n) => BIDI_CLASS_NAMES.indexOf(n)));
+      const bits = Number(bitsField!.trim());
+      for (const [bit, base] of [[1, -1], [2, 0], [4, 1]] as const) {
+        if (!(bits & bit)) continue;
+        useWasmBidi(true);
+        const w = resolveClasses(cls, base, null, null);
+        useWasmBidi(false);
+        const t = resolveClasses(cls, base, null, null);
+        expect(w.paragraphLevel).toBe(t.paragraphLevel);
+        expect(w.levels).toEqual(t.levels);
+      }
+    }
+  });
+
+  it('matches TS fallback on isolates, arabicNumbers, brackets, surrogates, and sliced lines', () => {
+    const x = getBidiExports()!;
+    const samples: Array<{
+      text: string;
+      base: 'ltr' | 'rtl' | 'auto';
+      isolates?: Array<{ start: number; end: number; direction: 'ltr' | 'rtl' }>;
+      arabicNumbers?: boolean;
+    }> = [
+      { text: '', base: 'auto' },
+      { text: 'كتاب (ABC) [123-456] كتاب', base: 'rtl', arabicNumbers: true },
+      { text: '3-1 الأبواب (شكل 3-1)', base: 'rtl', arabicNumbers: true },
+      { text: '3-1 الأبواب (شكل 3-1)', base: 'rtl', arabicNumbers: false },
+      { text: 'قرأت Moby Dick 2 مرتين', base: 'rtl', isolates: [{ start: 5, end: 14, direction: 'ltr' }] },
+      {
+        text: 'Read كتاب now and (ABC) 123',
+        base: 'ltr',
+        isolates: [
+          { start: 0, end: 13, direction: 'ltr' },
+          { start: 5, end: 9, direction: 'rtl' },
+        ],
+      },
+      { text: 'א\u{1F600}ב \u{10800} (test) \u2329x\u3009', base: 'auto' },
+      { text: 'ABC كتاب  ', base: 'ltr' },
+    ];
+
+    for (const s of samples) {
+      const opts = s.arabicNumbers ? { arabicNumbers: true } : undefined;
+      useWasmBidi(true);
+      const wPar = resolveParagraph(s.text, s.base, s.isolates, opts);
+      useWasmBidi(false);
+      const tPar = resolveParagraph(s.text, s.base, s.isolates, opts);
+      expect(wPar.paragraphLevel).toBe(tPar.paragraphLevel);
+      expect(wPar.levels).toEqual(tPar.levels);
+      expect(wPar.classes).toEqual(tPar.classes);
+
+      if (s.text.length >= 4) {
+        expect(lineLevelsWasm(x, wPar, 1, s.text.length - 1)).toEqual(lineLevels(tPar, 1, s.text.length - 1));
+        expect(visualOrderWasm(x, wPar.levels, 1, s.text.length - 1)).toEqual(visualOrder(tPar.levels, 1, s.text.length - 1));
+      }
+    }
   });
 });

@@ -5,6 +5,7 @@
 
 import { inflateSync } from 'fflate';
 import { WORD_LIST_SCRIPTS, wordListScriptsIn, type WordListScript } from './scripts.js';
+import { compileWasmWordList, getWordSegExports, type WordSegWasmExports } from './wasm.js';
 
 /** A list ready to look words up in. */
 export interface WordList {
@@ -35,21 +36,29 @@ const CODE_LUT = (() => {
   return lut;
 })();
 
-/** The words of a packed list. */
-export function unpackWordList(packed: PackedList): WordList {
-  const words = new Set<string>();
-  let word = '';
-  let started = false;
-  const { ALPHABET, PREFIX } = packed;
-  let raw = packed.WORDS;
+/** Inflate (when `DEFLATED`) or copy the ASCII front-coded byte stream of a packed list. */
+function packedWordsBytes(packed: PackedList): Uint8Array {
+  const raw = packed.WORDS;
   if (packed.DEFLATED) {
     const bin = atob(raw);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    raw = new TextDecoder().decode(inflateSync(bytes));
+    return inflateSync(bytes);
   }
-  for (let i = 0; i < raw.length; i++) {
-    const code = CODE_LUT[raw.charCodeAt(i)]!;
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+/** Materialise the JS `Set<string>` of a packed list (used when WASM is off or `.words` is read). */
+function unpackWordSet(packed: PackedList): ReadonlySet<string> {
+  const words = new Set<string>();
+  let word = '';
+  let started = false;
+  const { ALPHABET, PREFIX } = packed;
+  const bytes = packedWordsBytes(packed);
+  for (let i = 0; i < bytes.length; i++) {
+    const code = CODE_LUT[bytes[i]!]!;
     if (code < PREFIX) {
       if (started) words.add(word);
       word = word.slice(0, code);
@@ -59,7 +68,48 @@ export function unpackWordList(packed: PackedList): WordList {
     }
   }
   if (started) words.add(word);
-  return { words, longest: packed.LONGEST, notice: packed.NOTICE };
+  return words;
+}
+
+class CompiledWordList {
+  private wasmPtr = 0;
+  private cachedWords: ReadonlySet<string> | null = null;
+  constructor(private readonly packed: PackedList) {}
+
+  ensureWasm(x: WordSegWasmExports): number {
+    if (this.wasmPtr === 0) {
+      const bytes = packedWordsBytes(this.packed);
+      this.wasmPtr = compileWasmWordList(x, this.packed.ALPHABET, this.packed.PREFIX, bytes, this.packed.LONGEST);
+    }
+    return this.wasmPtr;
+  }
+
+  ensureWords(): ReadonlySet<string> {
+    return (this.cachedWords ??= unpackWordSet(this.packed));
+  }
+}
+
+const compiledLists = new WeakMap<WordList, CompiledWordList>();
+
+/** The compiled WASM dictionary pointer for `list`, or 0 for hand-crafted lists. */
+export function wordListWasmDict(list: WordList, x: WordSegWasmExports): number {
+  const entry = compiledLists.get(list);
+  return entry ? entry.ensureWasm(x) : 0;
+}
+
+/** The words of a packed list. `.words` unpacks lazily on first access so
+ *  WASM segmentation never allocates a multi-MB V8 `Set<string>` (#2201). */
+export function unpackWordList(packed: PackedList): WordList {
+  const entry = new CompiledWordList(packed);
+  const list: WordList = {
+    get words(): ReadonlySet<string> {
+      return entry.ensureWords();
+    },
+    longest: packed.LONGEST,
+    notice: packed.NOTICE,
+  };
+  compiledLists.set(list, entry);
+  return list;
 }
 
 const lists = new Map<WordListScript, WordList>();
@@ -101,6 +151,8 @@ export async function loadWordLists(scripts: Iterable<WordListScript> = WORD_LIS
     if (!pending) {
       pending = importList(script).then((packed) => {
         const list = unpackWordList(packed);
+        const x = getWordSegExports();
+        if (x) wordListWasmDict(list, x);
         lists.set(script, list);
         generation++;
         return list;

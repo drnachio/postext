@@ -24,7 +24,7 @@ El codi és [la resposta curta](#la-resposta-curta) de més amunt. `ja-Latn` és
 
 <Excerpt region="macrons" />
 
-Fontsource guarda ō ū ā en un fitxer `latin-ext` a part. La pantalla el carrega (`loadFonts` veu la ō de la mostra), i el `cjkPdfProvider` del kit fa el mateix amb el PDF. Serveix Noto Serif JP des dels seus fragments japonesos i, quan una font llatina compon una lletra que només és a `latin-ext`, respon amb dos fitxers, `latin` i després `latin-ext`; postext-pdf pren cada glif del primer fitxer que el té. El `fontsourceProvider` simple del kit només lliura al PDF el fitxer `latin`: amb ell, el PDF no tindria glif per a la ō.
+Fontsource guarda ō ū ā en un fitxer `latin-ext` a part. La pantalla el carrega (`loadFonts` veu la ō de la mostra), i el `cjkPdfProvider` del kit fa el mateix amb el PDF. Serveix Noto Serif JP des dels seus fragments japonesos i, quan una font llatina compon una lletra que només és a `latin-ext`, respon amb dos fitxers, `latin` i després `latin-ext`; postext-pdf pren cada glif del fitxer que coincideix amb l'ordre del navegador. Un proveïdor que només lliurés al PDF el fitxer `latin` deixaria el PDF sense glif per a la ō.
 
 ### 3 · Obre amb les línies del mateix diari
 

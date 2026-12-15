@@ -3,6 +3,7 @@
 import type { InlineDirection } from '../../parse/types.js';
 import { classCode, TAIL, LRI, RLI, PDI } from './chars.js';
 import { resolveClasses } from './resolve.js';
+import { getBidiExports, resolveParagraphWasm } from './wasm.js';
 
 /** A paragraph's base direction as configured: `auto` takes it from the
  *  first strong letter (rules P2–P3), left to right when there is none. */
@@ -86,9 +87,11 @@ export interface BidiOptions {
  * ({@link BidiOptions}); without them the result is UAX #9's.
  */
 export function resolveParagraph(text: string, base: BaseDirection = 'auto', isolates?: readonly BidiIsolate[], options?: BidiOptions): BidiParagraph {
-  const classes = classesOf(text);
   const baseLevel = base === 'rtl' ? 1 : base === 'ltr' ? 0 : -1;
   const arabicLead = options?.arabicNumbers === true;
+  const x = getBidiExports();
+  if (x) return resolveParagraphWasm(x, text, baseLevel, isolates, arabicLead);
+  const classes = classesOf(text);
   if (!isolates || isolates.length === 0) {
     const { levels, paragraphLevel } = resolveClasses(classes, baseLevel, text, null, arabicLead);
     return { text, paragraphLevel, levels, classes };

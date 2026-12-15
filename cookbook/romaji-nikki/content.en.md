@@ -3,7 +3,7 @@ title: "ROMAZI NIKKI"
 author: "Isikawa Takuboku"
 ---
 
-# ROMAZI NIKKI {style="title" lines="NIKKI.\nI.\nMEIDI 42 NEN.\n1909.\nAPRIL.\nTOKYO." note="Ishikawa Takuboku, *Rōmaji nikki* (the Rōmaji Diary), the first entry, 7 April 1909, with a transcription into kana and kanji under each paragraph"}
+# ROMAZI NIKKI {style="title" lines="NIKKI.\nI.\nMEIDI 42 NEN.\n1909.\nAPRIL.\nTOKYO." note="Ishikawa Takuboku, *Rōmaji nikki* (the Rōmaji Diary) · First entry, 7 April 1909, with a kana-and-kanji reading beneath each paragraph"}
 
 ## 7TH, WEDNESDAY. {place="HONGO-KU MORIKAWA-TYO 1 BANTI, SINSAKA 359 GO, GAIHEI-KAN-BESSO NITE."}
 
@@ -56,7 +56,9 @@ Kanasii koto da !
 :::
 
 :::paragraphs{style="note"}
-**A note on the text.** Takuboku kept this diary in Tokyo from 7 April to 16 June 1909, in Latin letters, so that his wife Setsuko could not read it. He spells it in the Nippon-shiki system of 1885, not in Hepburn: *si, ti, tu, hu* for shi, chi, tsu, fu, *dy* for the voiced *t*-row kana (*Kyô-dyû*), a circumflex on long vowels (*Tôkyô*) and, his own habit, a capital on most nouns. The text follows the Iwanami Bunko edition of 1977; the transcription under each paragraph was made for this recipe, in modern kana.
+**Note on the text.** Ishikawa Takuboku kept this diary in Tokyo from 7 April to 16 June 1909, writing in Latin letters so that his wife, Setsuko, could not read it. He follows the Nippon-shiki romanisation of 1885 rather than Hepburn: *si*, *ti*, *tu*, *hu* for *shi*, *chi*, *tsu*, *fu*; *dy* for the voiced *t*-row kana (*Kyô-dyû*); a circumflex over long vowels (*Tôkyô*); and—a habit of his own—an initial capital on most nouns. The rōmaji follows the 1977 Iwanami Bunko edition; the modern kana-and-kanji reading beneath each paragraph was prepared for this edition.
+:::
 
-Set in Source Serif 4, Source Sans 3 and Noto Serif JP (SIL OFL) · Diary: public domain · Transcription and note: CC BY 4.0
+:::paragraphs{style="colophon"}
+Set in Source Serif 4, Source Sans 3 and Noto Serif JP (SIL OFL) · Diary: public domain · Reading and note: CC BY 4.0
 :::

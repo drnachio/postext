@@ -24,6 +24,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "postext-bidi"
+version = "0.1.0"
+
+[[package]]
 name = "postext-hyphen"
 version = "0.1.0"
 
@@ -35,9 +39,15 @@ version = "0.1.0"
 name = "postext-wasm"
 version = "0.1.0"
 dependencies = [
+ "postext-bidi",
  "postext-hyphen",
  "postext-linebreak",
+ "postext-wordseg",
 ]
+
+[[package]]
+name = "postext-wordseg"
+version = "0.1.0"
 
 [[package]]
 name = "proc-macro2"

@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { buildDocument, defaultResourceTypes, hyphenationFallbackOf, isUnhyphenatedLanguage, stringsFor } from '../../index.js';
 import type { PostextConfig } from '../../types.js';
-import { loadWordLists, withWordListPieces, wordListBreaks, wordListReady, wordListNotices, unpackWordList, listBoundaries, hasWordListScript, wordListScriptsIn, contentNeedsWordLists } from '../../measure/wordLists/index.js';
+import { loadWordLists, withWordListPieces, wordListBreaks, wordListReady, wordListNotices, unpackWordList, listBoundaries, hasWordListScript, wordListScriptsIn, contentNeedsWordLists, useWasmWordSeg } from '../../measure/wordLists/index.js';
+import { readyWasmInstance } from '../../knuthPlass/wasm/engine.js';
 import { cutsBetweenGraphemes } from '../../measure/graphemes.js';
 import { installSizedStub } from '../vertical/stub.js';
 
@@ -160,5 +161,68 @@ describe('Thai lines (#2015)', () => {
     expect(defaultResourceTypes('km').find((t) => t.id === 'figure')!.name).toBe('រូបភាព');
     expect(defaultResourceTypes('my').find((t) => t.id === 'table')!.name).toBe('ဇယား');
     expect(stringsFor).toBeTypeOf('function');
+  });
+});
+
+describe('SEA wordseg WASM ↔ TypeScript parity (#2201)', () => {
+  afterEach(() => {
+    useWasmWordSeg(true);
+  });
+
+  it('shares the single postext-wasm instance with the line breaker', () => {
+    const inst = readyWasmInstance();
+    expect(inst).not.toBeNull();
+    expect(typeof (inst!.exports as Record<string, unknown>).ws_load).toBe('function');
+    expect(typeof (inst!.exports as Record<string, unknown>).ws_segment).toBe('function');
+  });
+
+  it('matches TS fallback bit-for-bit across Thai, Lao, Khmer, Myanmar, repeats, marks, unknowns and edge cases', () => {
+    const samples = [
+      '',
+      'ก',
+      'มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักดิ์และสิทธิ',
+      ARTICLE_1,
+      ARTICLE_1.replace(/ /g, ''),
+      // Repetition and abbreviation marks (REPEATS) + combining marks + leading vowels
+      'ทุกๆคน',
+      'กรุงเทพฯและปริมณฑล',
+      'เด็กๆวิ่งเล่นกันอย่างสนุกสนานฯลฯ',
+      'เกิดมาไม่มีใครรู้ๆกันอยู่แล้ว',
+      // Unknown / out-of-dictionary clusters mixed with known words
+      'กาขขกา',
+      'มนุษย์ฅฅฅอิสระ',
+      // Lao (including ໆ, ຯ, leading vowels, tone marks)
+      'ພາສາລາວ',
+      'ມະນຸດທຸກຄົນເກີດມາມີອິດສະຫຼະແລະສະເໝີພາບກັນໃນກຽດສັກສີແລະສິດທິຕ່າງໆມີເຫດຜົນແລະມະໂນທຳ',
+      'ຕ່າງໆນາໆແລະອື່ນຯ',
+      // Khmer (including coeng U+17D2, repetition mark U+17D7, khan U+17D4, ZWNJ/ZWJ)
+      'ការទទួលស្គាល់សេចក្ដីថ្លៃថ្នូរ',
+      'មនុស្សទាំងអស់កើតមកមានសេរីភាពនិងសមភាពក្នុងផ្នែកសេចក្ដីថ្លៃថ្នូរនិងសិទ្ធិមនុស្ស',
+      'ផ្សេងៗគ្នា។ខ្មែរ',
+      // Myanmar (including virama U+1039, section marks, stacking consonants)
+      'မြန်မာစာ',
+      'လူတိုင်းသည်တူညီလွတ်လပ်သောဂုဏ်သိက္ခာဖြင့်လည်းကောင်းတူညီလွတ်လပ်သောအခွင့်အရေးများဖြင့်လည်းကောင်းမွေးဖွားလာသူများဖြစ်သည်',
+      'မြန်မာစာ။မြန်မာနိုင်ငံ',
+      // Mixed scripts, Latin, digits, surrogate pairs
+      'Thai: มนุษย์ทั้งหลาย 123 🎉 ພາສາລາວ ខ្មែរ មនុស្ស မြန်မာစာ',
+    ];
+
+    for (const s of samples) {
+      useWasmWordSeg(true);
+      const wasmBreaks = wordListBreaks(s);
+      useWasmWordSeg(false);
+      const tsBreaks = wordListBreaks(s);
+      expect(wasmBreaks, `wordListBreaks(${JSON.stringify(s)})`).toEqual(tsBreaks);
+    }
+
+    // Also test custom packed list directly through listBoundaries (including surrogate pair inside run).
+    const custom = unpackWordList({ NOTICE: '', ALPHABET: 'abc', PREFIX: 2, WORDS: '!#$"%', LONGEST: 2 });
+    for (const s of ['abac', 'a\u{1F600}ab', 'ab\u0301ac', 'zzabzzaczz']) {
+      useWasmWordSeg(true);
+      const w = listBoundaries(s, 0, s.length, custom);
+      useWasmWordSeg(false);
+      const t = listBoundaries(s, 0, s.length, custom);
+      expect(w, `listBoundaries(${JSON.stringify(s)})`).toEqual(t);
+    }
   });
 });
