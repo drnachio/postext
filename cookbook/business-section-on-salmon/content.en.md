@@ -14,7 +14,7 @@ publishDate: "Tuesday 6 October 2026"
 ::resource{id="barrier"}
 :::
 
-:::callout{type="teaser" span="page" placement="bottom"}
+:::callout{type="teaser" span="page"}
 :::columns{count=3 breaks="2,3"}
 **Business** · The salmon pages, 5–8. The harbour board backs a £640 million deep-water terminal, and the MX 40 closes at a record.
 
@@ -118,16 +118,20 @@ To open, the gates turn on past the vertical and back down into the sills, washi
 **Fun run.** The Harbour 10K on Sunday raised £212,000 for the children’s ward at Marrowick Infirmary.
 :::
 
-:::callout{type="ad" span="page" placement="bottom" title="Advertisement"}
+:::callout{type="ad" span="page" title="Advertisement"}
 ## Pellow & Rae {style="ad-big"}
 
-**The autumn sale starts on Saturday**
+**The autumn sale starts Saturday at Castle Wynd**
 
-:::space{lines=7}
+:::space{lines=2}
 
-Wool coats from £89 · Cashmere knitwear from £59 · Leather boots from £75
+:::columns{count=3 breaks="2,3"}
+**Outerwear** · Wool overcoats from £89, waxed jackets from £115.
 
-Free alterations on every coat until Christmas · Castle Wynd, open 9 till 7, late on Thursdays
+**Knitwear & boots** · Cashmere from £59, leather boots from £75.
+
+**Tailoring** · Free coat alterations until Christmas. Open 9–7, late Thursdays.
+:::
 :::
 
 # Region
@@ -142,7 +146,7 @@ By **Priya Anand** · Local Government Correspondent
 :::
 :::
 
-:::callout{type="data" span="page" placement="bottom"}
+:::callout{type="data" span="page"}
 :::columns{count=3 breaks="2,3"}
 ::resource{id="budget"}
 
@@ -156,7 +160,7 @@ By **Priya Anand** · Local Government Correspondent
 Marrowick City Council will keep all eleven of its branch libraries open next year, abandoning a plan to close four of them, after finding £18.2 million of savings elsewhere in a budget of £1.04 billion.
 :::
 
-The draft budget, published yesterday, raises on-street parking charges by 40p an hour in the city centre and closes two of the council’s five highways depots. Council tax rises by 4.99%, the most allowed without a local vote, adding £1.38 a week to a Band D bill.
+The draft budget, published yesterday, raises city-centre street parking by 40p an hour and closes two of the council’s five highways depots. Council tax rises by 4.99%, the most allowed without a local vote, adding £1.38 a week to a Band D bill.
 
 The four libraries, at Holmside, Kelby Rise, Saltmarsh and Fenner’s Green, drew 3,100 signatures to a petition in the summer. “The libraries are where people go for the internet, for warmth and for help with forms,” said the council’s leader, Ann Fairlie. “We heard that.”
 
@@ -183,7 +187,7 @@ The new engines are quieter as well as cleaner, the company says, and on the wid
 The refit was done at Corran’s yard in Brackwater, the first time in twenty years that an island ferry has been repaired in the city rather than sent south. The yard finished a week before the date in its contract. Her crew of eleven spent the summer on the chartered boat, which Skerra Lines will keep on standby until the spring.
 
 
-:::callout{type="ad" span="page" placement="bottom" title="Advertisement"}
+:::callout{type="ad" span="page" title="Advertisement"}
 ## Skerra Lines {style="ad"}
 
 **Four sailings a day from 26 October · Car spaces on 01632 960 260**

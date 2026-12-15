@@ -8,11 +8,11 @@
 On Monday night the Marrow Barrier did what its critics said it never would. It closed on time, it held, and the Lower Town woke to wet pavements rather than flooded kitchens :ref{id="cartoon" text="(cartoon)"}. The engineers who built it, and the crew who ran it through the storm, have the city’s thanks.
 :::
 
-They have also earned a hearing. The barrier was designed to protect Marrowick until about 2070. Every forecast since it was planned has raised the sea a little higher and brought that date a little closer. The authority already says it will need to raise the flood walls downstream of the gates within fifteen years, at a cost it puts at £120 million.
+They have also earned a hearing. The barrier was designed to protect Marrowick until about 2070, yet every forecast since has nudged sea levels higher and brought that date closer. The authority already says downstream flood walls must be raised within fifteen years at an estimated cost of £120 million.
 
-Nor is the barrier the only wall the city leans on. The embankments at Saltmarsh and the pumping station at Fenner’s Green are older than the gates and were built for a lower sea. On Monday the pumps ran for eleven hours without a fault, and nobody at the authority will say how many more such nights they have in them.
+Nor is the barrier the city’s only defence. The Saltmarsh embankments and Fenner’s Green pumping station predate the gates and were built for a lower sea. On Monday the pumps ran eleven hours straight, and nobody at the authority will say how many more such nights they have left.
 
-That money is not in anybody’s budget. The city cannot ask the Lower Town to wait for the next 1986 before it starts saving. A small levy on the port’s cargo, which the barrier also protects, would raise £4 million a year. The board’s own figures put that at about 30p on each container, less than the port charges for a day’s storage. Ships that shelter behind the gates can help to pay for them. The harbour board should agree to the levy before the new terminal is built, not after.
+That money is in no budget. Marrowick cannot wait for another 1986 before saving. A small levy on port cargo—which the barrier also shields—would raise £4 million a year, roughly 30p per container, less than a day’s storage. Ships that shelter behind the gates can help pay for them; the harbour board should agree before the new terminal is built, not after.
 
 :::callout{type="story" span="page" title="Tom Ellery"}
 ## Sixty-four reasons to be cheerful {style="second"}
@@ -42,14 +42,14 @@ The apprentices I met were careful to say they had other offers. That is the poi
 
 **Libraries.** The petition worked. Next time the council should ask before it plans a closure, not after. *Elspeth Rae, Kelby Rise*
 
-:::callout{type="ad" span="page" placement="bottom" title="Advertisement"}
+:::callout{type="ad" span="page" title="Advertisement"}
 ## Marrowick Philharmonic {style="ad-big"}
 
-**The winter season opens on Saturday 17 October with Sibelius and Elgar**
+**Winter season opens Saturday 17 October · Sibelius and Elgar**
 
-:::space{lines=3}
+:::space{lines=1}
 
-Twelve concerts at the Corn Hall, from £9 · Under-26s £5 · Box office open daily from 10
+Twelve concerts at the Corn Hall, from £9 · Under-26s £5 · Box office open from 10am
 :::
 
 **Trams.** Two in the morning is welcome, but my shift at the Infirmary ends at three. *Daniel Okoro, Holmside*
@@ -72,7 +72,7 @@ Twelve concerts at the Corn Hall, from £9 · Under-26s £5 · Box office open d
 ::resource{id="cranes"}
 :::
 
-:::callout{type="ad" span="page" placement="bottom" title="Advertisement"}
+:::callout{type="ad" span="page" title="Advertisement"}
 ## Dunmore Bank {style="ad"}
 
 **A one-year fixed bond at 4.15% gross**
@@ -83,7 +83,7 @@ From £1,000, opened in any of our eleven branches or by telephone. Rates can ch
 :::callout{type="panel" placement="top" columns="2" title="The terminal in numbers"}
 **£640m** the cost, shared between the board and Corvane
 
-**16.5 m** depth of the dredged berth, against 11 m today
+**16.5 metres** depth of the dredged berth, against 11 metres today
 
 **2.6m** containers a year at full capacity, more than twice today’s 1.2 million
 
@@ -115,14 +115,20 @@ Shares in Corvane’s parent rose 6.2% on the news. Analysts at Holm & Partners 
 :::
 
 :::paragraphs{style="flush"}
-Savers with Marrow Mutual will earn 3.85% on its easy-access account from Monday, up from 3.6%, and has promised to hold the rate until the end of March whatever happens to the base rate in the meantime.
+Marrow Mutual will lift its easy-access savings rate to 3.85% from Monday, up from 3.6%, and has promised to hold the rate until the end of March whatever happens to the base rate in the meantime.
 :::
 
 The building society, which has 212,000 members and 14 branches between the city and the islands, said savers had put £96 million into the account since June. “We lend to first-time buyers in the valley, and their mortgages are paid for by local savings,” said its chief executive, Rhona Kelby. “We need both.”
 
 The rise puts the Mutual at the top of the easy-access tables, a few points below the best one-year fixed bonds (page 8).
 
+:::paragraphs{style="kicker"}
+Business in brief
+:::
+
+:::paragraphs{style="flush"}
 **Kelby Software** has won a £12 million contract to run the city’s new parking app for six years. **House prices** in Marrowick rose 0.7% in September, says the Northern Property Index, to an average of £214,300. **Unemployment** in the region fell to 4.1% in the three months to August, from 4.4%. **Corran’s yard** has ordered £9 million of steel for two island ferries, its largest purchase since 2011. **Brackwater Foods** opens a second smokehouse at Holm.
+:::
 
 # Markets {style="business"}
 
@@ -138,7 +144,7 @@ By **Nadia Brennan** · Markets Reporter
 :::
 :::
 
-:::callout{type="data" span="page" placement="bottom"}
+:::callout{type="data" span="page"}
 :::columns{count=4 breaks="2,3,4"}
 ::resource{id="indices"}
 
@@ -162,7 +168,7 @@ The index has risen 14% over the past year, against 6% for the Europe 350. Fund 
 
 Not every sector shared the gains. Retailers slipped after the September sales figures showed a third month of falling spending on clothing, and Ashby Stores lost 3.4%. Property shares were flat.
 
-In the currency market the pound fell 0.2% against the dollar to \$1.3218, after a speech by a central bank official was read as a hint that interest rates could be cut before Christmas. Gold slipped and crude oil rose 1.1% to \$71.40 a barrel.
+On the foreign exchanges, sterling slipped 0.2% against the dollar to \$1.3218 after remarks by a central bank policymaker were read as signalling a rate cut before Christmas. Gold eased and crude oil rose 1.1% to \$71.40 a barrel.
 
 Turnover on the Marrowick Exchange was 412 million shares, about a fifth above the average for the past month. Corvane was the busiest stock, with 31 million traded.
 
@@ -184,22 +190,20 @@ By **Callum Reid**
 :::
 :::
 
-:::callout{type="data" span="page" placement="bottom"}
-:::columns{count=2 breaks="2"}
-::resource{id="results"}
-
-::resource{id="diary"}
-:::
-:::
-
-:::callout{type="ad" span="page" placement="bottom" title="Advertisement"}
+:::callout{type="ad" span="page" title="Advertisement"}
 ## Corran Shipbuilders {style="ad"}
 
-**Apprenticeships 2027: welding, plating, pipework, electrical and design**
+**Apprenticeships 2027 · Four-year trades at Brackwater**
 
-:::space{lines=20}
+:::space{lines=2}
 
-Four years, paid from the first day, with a job at the end. Applications close on 30 November.
+:::columns{count=3 breaks="2,3"}
+**Trades** · Welding, plating, pipework, electrical and marine design.
+
+**Pay** · £16,400 in year one, rising to £27,900 in year four.
+
+**Apply** · Permanent job on completion. Closes 30 November.
+:::
 :::
 
 :::paragraphs{style="flush"}
@@ -214,7 +218,7 @@ Halden’s sales rose 11% to £214 million in the year to June, and its profit b
 
 Flour costs, which rose by almost half in 2023, have fallen back by a fifth, but wages and energy take a growing share of each loaf. The company says it will pay the new night staff a premium of 20%.
 
-The new shift will run from ten at night to six in the morning, five nights a week, and Halden is recruiting through the city college and the job centre on Dock Street. About a third of the 90 posts are for engineers to keep the ovens and the slicing lines running; the rest are on the line and in dispatch, where 14 lorries leave the yard each night.
+The new shift runs from 10pm to 6am, five nights a week, recruited via the city college and Dock Street job centre. A third of the 90 posts are for engineers tending the ovens and slicing lines; the rest work packing and dispatch, where 14 lorries leave each night.
 
 ## Skerra Lines profit halves with its ferry laid up
 
@@ -232,20 +236,44 @@ The shares rose 3.1% to 318p on the news. One of the two ferries Corran’s is b
 Tessary Insurance expects claims of about £9 million from Monday’s gales, mostly for roofs, fences and cars, a fraction of what it would have paid if the Lower Town had flooded.
 :::
 
-The company estimated that a repeat of the 1986 flood would have cost it £140 million. Its chief executive, Laura Dunmore, said the barrier was the reason Tessary had cut premiums in the Lower Town by 8% this year, and would cut them again if the gates kept working.
+Tessary estimates that a repeat of the 1986 flood would have triggered £140 million in claims. Its chief executive, Laura Dunmore, said the barrier was the reason Tessary had cut premiums in the Lower Town by 8% this year, and would cut them again if the gates kept working.
 
-Most of the claims came from the Outer Quay and the islands, outside the barrier’s shelter. The company has 40 assessors in the city this week and says it expects to settle nine in ten claims before the end of the month.
+Most claims came from the Outer Quay and the islands, outside the barrier’s shelter. Forty assessors are in the city this week, and Tessary expects to settle nine in ten claims before month-end.
+
+:::callout{type="data" span="page" placement="here"}
+:::columns{count=2 breaks="2"}
+::resource{id="results"}
+
+::resource{id="diary"}
+:::
+:::
+
+:::callout{type="story" span="page" title="Retail & technology"}
+## Ashby Stores warns on margins as Kelby lands £12m deal {style="second"}
+:::
+
+:::paragraphs{style="flush"}
+Ashby Stores posted a £2.3 million half-year loss after a mild September left autumn coats unsold across its 38 branches, halving its interim dividend to 1.0p as shares fell 3.4% to 97.4p. Sales slipped 4.8% to £142.5 million on heavier discounting, though homeware and food halls held up better.
+:::
+
+Kelby Software raised full-year guidance after winning a six-year, £12 million contract for Marrowick’s parking app. Half-year profit rose 14% to £4.9 million on sales of £31.7 million, and twelve engineers join Dock Street this winter. Calder Life lifted profit 9% to £41.6 million; Orvane Marine made £3.8 million.
 
 # Share prices {style="business"}
 
-:::callout{type="ad" span="page" placement="bottom" title="Advertisement"}
+:::callout{type="ad" span="page" title="Advertisement"}
 ## Marrow Mutual {style="ad-big"}
 
-**Easy access at 3.85%, held until March**
+**Easy access at 3.85% AER, held until 31 March**
 
-:::space{lines=15}
+:::space{lines=2}
 
-Owned by our 212,000 members since 1867 · 14 branches from Kingsquay to Skerra · Open an account with £1
+:::columns{count=3 breaks="2,3"}
+**Easy access** · 3.85% gross variable from £1. Withdraw without notice.
+
+**Local mortgages** · Every pound saved funds valley and island buyers.
+
+**Mutual since 1867** · 212,000 members, 14 branches, FSCS protected.
+:::
 :::
 
 :::paragraphs{style="kicker"}
@@ -260,7 +288,7 @@ Savers who want a fixed rate should not wait long. The best one-year bonds have 
 
 Easy-access accounts still pay almost as much, and leave the money free if rates rise again. Marrow Mutual pays 3.85% on balances from £1, and the rate is guaranteed until March.
 
-Anyone with more than the £85,000 the deposit scheme protects should spread it between banks that hold separate licences. Several of the best buys belong to one group.
+Any saver holding more than the £85,000 limit should split funds across banks with separate licences, since several brands share one permit.
 
 ::resource{id="savings"}
 

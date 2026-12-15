@@ -328,4 +328,18 @@ describe('fixed layout of a spread template (#861)', () => {
     const verso = String(pub.items.find((i) => i.id === 'page-0002')!.data);
     expect(verso).not.toContain('data-facing');
   });
+
+  it('honours per-page section background over the document page background (#2212)', async () => {
+    const docs = layOutBook(['# News\n\nNews copy.\n\n# Business {style="salmon"}\n\nBusiness copy.'], {
+      colorPalette: [{ id: 'paper', name: 'paper', value: { hex: '#f6f4ef', model: 'hex' } }],
+      page: { backgroundColor: { hex: '#f6f4ef', model: 'hex', paletteId: 'paper' } },
+      headings: { levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] },
+      headingStyles: [{ id: 'salmon', palette: { paper: '#f2d3c0' } }],
+    } as never);
+    const pub = await buildFixedPublication(docs, { layout: 'fixed', metadata: { title: 'Daily', language: 'en' } });
+    const p1 = String(pub.items.find((i) => i.id === 'page-0001')!.data);
+    const p2 = String(pub.items.find((i) => i.id === 'page-0002')!.data);
+    expect(p1).toContain('background:#f6f4ef;');
+    expect(p2).toContain('background:#f2d3c0;');
+  });
 });

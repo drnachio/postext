@@ -289,7 +289,7 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
       if (!/\srole="presentation"/.test(img[0]) && /\salt=""/.test(img[0])) describedImages = false;
     }
     uses.push(...fontUses(plan.html));
-    const background = doc.config.page.backgroundColor?.hex;
+    const background = page.background ?? doc.config.page.backgroundColor?.hex;
     const bg = background && background !== 'transparent' ? `background:${background};` : '';
     const pageStyle =
       `width:${num(page.width)}px;height:${num(page.height)}px;${bg}` +
