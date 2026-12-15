@@ -34,7 +34,7 @@ const STYLE_NAMES: Record<string, string> = { body: 'Body', heading: 'Heading', 
 function paragraphStyleName(w: Writer, item: TextItem, frame: VDTFrame | undefined): string {
   // A halo's copy of a text is stroked: a style of its own.
   if (w.halo) return `${paragraphStyleName({ ...w, halo: undefined }, item, frame)} (halo)`;
-  const names = { ...STYLE_NAMES, ...w.opts.styleNames };
+  const names = w.opts.styleNames ? { ...STYLE_NAMES, ...w.opts.styleNames } : STYLE_NAMES;
   if (item.role === 'heading') return `${names.heading ?? 'Heading'} ${item.level ?? 1}`;
   if (frame) return frame.styleId ?? frameName(frame.name);
   // A paragraph the author set in a paragraph style takes its name; one in
@@ -301,14 +301,28 @@ export function paragraphsXml(w: Writer, items: StoryItem[], frame: VDTFrame | u
     // The style takes the look most of the paragraph's text has (a bold
     // lead-in does not make the style bold).
     const weight = new Map<TextProps, number>();
+    let dominant = runs[0]!.props;
+    let dominantWeight = -1;
+    let chars = 0;
     for (const r of runs) {
-      const same = [...weight.keys()].find((p) => sameProps(p, r.props)) ?? r.props;
-      weight.set(same, (weight.get(same) ?? 0) + r.text.trim().length);
+      const len = r.text.trim().length;
+      chars += len;
+      let same = r.props;
+      for (const p of weight.keys()) {
+        if (sameProps(p, r.props)) {
+          same = p;
+          break;
+        }
+      }
+      const nextWeight = (weight.get(same) ?? 0) + len;
+      weight.set(same, nextWeight);
+      if (nextWeight > dominantWeight) {
+        dominantWeight = nextWeight;
+        dominant = same;
+      }
     }
-    const dominant = [...weight].sort((a, b) => b[1] - a[1])[0]![0];
     // The style is settled over all the paragraphs of its look
     // (`styles.ts`): it is counted with the format the paragraph has.
-    const chars = runs.reduce((n, r) => n + r.text.trim().length, 0);
     const style = paragraphStyle(w, paragraphStyleName(w, item, frame), dominant, leading, justification ?? 'LeftAlign', format, chars);
     // The styles chapter titles are set in, for the running-header
     // variable (`masters.ts`): a heading, or an opener's design, whose

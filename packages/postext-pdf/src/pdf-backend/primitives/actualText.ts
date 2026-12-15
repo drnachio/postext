@@ -25,6 +25,15 @@ import { colorShows, paintColorGlyphs, paintsColorGlyphs } from '../text/colorGl
  * edge and runs leftwards in the flow, which the page's mirror shows
  * left to right on the sheet.
  */
+const OP_PUSH_GS = pushGraphicsState();
+const OP_POP_GS = popGraphicsState();
+const OP_BEGIN_TEXT = beginText();
+const OP_END_TEXT = endText();
+const OP_END_MC = PDFOperator.of(PDFOperatorNames.EndMarkedContent);
+const OP_MODE_FILL = setTextRenderingMode(TextRenderingMode.Fill);
+const OP_MODE_INVISIBLE = setTextRenderingMode(TextRenderingMode.Invisible);
+const SPAN_NAME = PDFName.of('Span');
+
 export function pushTextObject(
   ctx: PageCtx,
   shows: readonly TextShow[],
@@ -39,12 +48,28 @@ export function pushTextObject(
 ): void {
   const { scale, pageHeightPt } = ctx;
   outline ??= ctx.textOutline;
+  const originX = ctx.mirror ? (xPx + (advancePx ?? ctx.runAdvancePx ?? 0)) * scale : xPx * scale;
+  const originY = pageHeightPt - baselinePx * scale;
   const textMatrix = ctx.mirror
-    ? setTextMatrix(-1, 0, 0, 1, (xPx + (advancePx ?? ctx.runAdvancePx ?? 0)) * scale, pageHeightPt - baselinePx * scale)
-    : setTextMatrix(1, 0, 0, 1, xPx * scale, pageHeightPt - baselinePx * scale);
+    ? setTextMatrix(-1, 0, 0, 1, originX, originY)
+    : setTextMatrix(1, 0, 0, 1, originX, originY);
+  const first = shows[0]?.font ?? font;
+  const colored = colorShows(shows);
+  // Fast path for the common case: single show, no outline, no colour font, no
+  // per-run /ActualText — avoids allocating intermediate operator arrays.
+  if (!outline && !colored && actualText === undefined && shows.length === 1) {
+    const alphaOp = alphaStateOp(ctx, alphaOf(color), 1);
+    const fontOp = setFontAndSize(fontKeyOn(ctx.page, first), sizePx * scale);
+    if (alphaOp) {
+      ctx.page.pushOperators(OP_PUSH_GS, alphaOp, OP_BEGIN_TEXT, setFillingColor(color), fontOp, textMatrix, shows[0]!.op, OP_END_TEXT, OP_POP_GS);
+    } else {
+      ctx.page.pushOperators(OP_PUSH_GS, OP_BEGIN_TEXT, setFillingColor(color), fontOp, textMatrix, shows[0]!.op, OP_END_TEXT, OP_POP_GS);
+    }
+    return;
+  }
   // Text render mode 2 fills then strokes the glyphs; mode 1 only strokes.
   const outlineOps = outline?.invisible
-    ? [setTextRenderingMode(TextRenderingMode.Invisible)]
+    ? [OP_MODE_INVISIBLE]
     : outline && outline.widthPx > 0
       ? [
           setStrokingColor(outline.color),
@@ -54,14 +79,12 @@ export function pushTextObject(
       : [];
   // The first show's font is set with the text matrix; each later show in
   // another file of the face switches to it.
-  const first = shows[0]?.font ?? font;
   const body: PDFOperator[] = [];
   let current = first;
   // A colour font's glyphs (#2015) are written invisible and painted as
   // vectors after the text object.
-  const colored = colorShows(shows);
   let hidden = false;
-  const restore = outlineOps.length > 0 ? outlineOps[outlineOps.length - 1]! : setTextRenderingMode(TextRenderingMode.Fill);
+  const restore = outlineOps.length > 0 ? outlineOps[outlineOps.length - 1]! : OP_MODE_FILL;
   for (const show of shows) {
     if (show.font !== current) {
       body.push(setFontAndSize(fontKeyOn(ctx.page, show.font), sizePx * scale));
@@ -70,28 +93,29 @@ export function pushTextObject(
     if (colored) {
       const paint = paintsColorGlyphs(show.font);
       if (paint !== hidden) {
-        body.push(paint ? setTextRenderingMode(TextRenderingMode.Invisible) : restore);
+        body.push(paint ? OP_MODE_INVISIBLE : restore);
         hidden = paint;
       }
     }
     body.push(show.op);
   }
-  const origin = { x: ctx.mirror ? (xPx + (advancePx ?? ctx.runAdvancePx ?? 0)) * scale : xPx * scale, y: pageHeightPt - baselinePx * scale, mirror: !!ctx.mirror };
-  const glyphs = colored ? paintColorGlyphs(ctx, shows, origin, sizePx * scale, color, (ctx.trackingPx ?? 0) * scale) : [];
+  const glyphs = colored
+    ? paintColorGlyphs(ctx, shows, { x: originX, y: originY, mirror: !!ctx.mirror }, sizePx * scale, color, (ctx.trackingPx ?? 0) * scale)
+    : [];
   // The operators pdf-lib's `drawText` emits, with the encoding cached.
   ctx.page.pushOperators(
-    pushGraphicsState(),
+    OP_PUSH_GS,
     // The outline's own alpha is the stroke alpha of the glyphs.
     ...opt(alphaStateOp(ctx, alphaOf(color), outlineOps.length > 0 ? alphaOf(outline!.color) : 1)),
     ...outlineOps,
-    beginText(),
+    OP_BEGIN_TEXT,
     setFillingColor(color),
     setFontAndSize(fontKeyOn(ctx.page, first), sizePx * scale),
     textMatrix,
     ...(actualText === undefined ? body : withActualText(ctx, actualText, body)),
-    endText(),
+    OP_END_TEXT,
     ...glyphs,
-    popGraphicsState(),
+    OP_POP_GS,
   );
 }
 
@@ -103,9 +127,9 @@ export function withActualText(ctx: PageCtx, text: string, shows: readonly PDFOp
   // of `BDC`; pdf-lib types operator arguments narrowly but serialises it.
   const props = ctx.page.doc.context.obj({ ActualText: PDFHexString.fromText(text) }) as unknown as OperatorArg;
   return [
-    PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [PDFName.of('Span'), props]),
+    PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [SPAN_NAME, props]),
     ...shows,
-    PDFOperator.of(PDFOperatorNames.EndMarkedContent),
+    OP_END_MC,
   ];
 }
 
@@ -125,7 +149,7 @@ export function beginActualTextSpan(ctx: PageCtx, text: string, state: LineTextS
   const props = ctx.page.doc.context.obj({ ActualText: PDFHexString.fromText(text) }) as unknown as OperatorArg;
   ctx.page.pushOperators(
     ...lineTextState(ctx, state),
-    PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [PDFName.of('Span'), props]),
+    PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [SPAN_NAME, props]),
   );
 }
 
@@ -151,10 +175,10 @@ function lineTextState(ctx: PageCtx, state: LineTextState): PDFOperator[] {
   const { scale, pageHeightPt } = ctx;
   const font = fileRuns(state.font, state.text)[0]?.font ?? state.font;
   return [
-    beginText(),
+    OP_BEGIN_TEXT,
     setFontAndSize(fontKeyOn(ctx.page, font), state.sizePx * scale),
     setTextMatrix(1, 0, 0, 1, state.xPx * scale, pageHeightPt - state.baselinePx * scale),
-    endText(),
+    OP_END_TEXT,
   ];
 }
 
@@ -216,6 +240,6 @@ export function endActualTextSpan(ctx: PageCtx, state: LineTextState): void {
   ctx.readSpans = Math.max(0, (ctx.readSpans ?? 0) - 1);
   ctx.page.pushOperators(
     ...lineTextState(ctx, state),
-    PDFOperator.of(PDFOperatorNames.EndMarkedContent),
+    OP_END_MC,
   );
 }

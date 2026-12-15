@@ -117,7 +117,13 @@ function cached<T>(byFont: WeakMap<PDFFont, Map<string, T>>, font: PDFFont, key:
   }
   if (cache.has(key)) return cache.get(key)!;
   const value = make();
-  if (cache.size >= SHOW_CACHE_SLOTS) cache.clear();
+  if (cache.size >= SHOW_CACHE_SLOTS) {
+    let drop = SHOW_CACHE_SLOTS >> 2;
+    for (const k of cache.keys()) {
+      cache.delete(k);
+      if (--drop <= 0) break;
+    }
+  }
   cache.set(key, value);
   return value;
 }

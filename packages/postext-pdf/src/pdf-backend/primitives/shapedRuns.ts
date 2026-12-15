@@ -11,11 +11,56 @@ import { shapingKey, shapesAsCanvas } from '../../shapingLanguage.js';
 import type { OperatorArg } from './actualText.js';
 import { type ShapingFace, type LaidGlyph, type ShowPart, tjNumber, type TextShow, ENCODE_CACHE_SLOTS } from './textShows.js';
 
-function shapingFace(font: PDFFont): { face: ShapingFace & FallbackFace; features: unknown } | undefined {
-  const embedder = (font as unknown as { embedder?: { font?: ShapingFace & FallbackFace; fontFeatures?: unknown } }).embedder;
+/** The pdf-lib custom-font embedder fields needed to shape and encode a run
+ *  in one pass (matching `CustomFontEmbedder` and `CustomFontSubsetEmbedder`). */
+interface FontEmbedder {
+  font?: ShapingFace & FallbackFace;
+  fontFeatures?: unknown;
+  subset?: { includeGlyph(glyph: LaidGlyph): number };
+  glyphs?: LaidGlyph[];
+  glyphIdMap?: Map<number, number>;
+  glyphCache?: { invalidate(): void };
+}
+
+interface ShapingInfo {
+  embedder: FontEmbedder;
+  face: ShapingFace & FallbackFace;
+  features: unknown;
+}
+
+function shapingFace(font: PDFFont): ShapingInfo | undefined {
+  const embedder = (font as unknown as { embedder?: FontEmbedder }).embedder;
   const face = embedder?.font;
   if (!face || typeof face.layout !== 'function' || !face.unitsPerEm) return undefined;
-  return { face, features: embedder!.fontFeatures };
+  return { embedder: embedder!, face, features: embedder!.fontFeatures };
+}
+
+const HEX_DIGITS = '0123456789ABCDEF';
+const HEX4_CACHE: string[] = new Array(512);
+for (let i = 0; i < 512; i++) {
+  HEX4_CACHE[i] = HEX_DIGITS[(i >> 12) & 0xf]! + HEX_DIGITS[(i >> 8) & 0xf]! + HEX_DIGITS[(i >> 4) & 0xf]! + HEX_DIGITS[i & 0xf]!;
+}
+
+/** 4-digit uppercase hex CID, matching pdf-lib's `toHexStringOfMinLength(id, 4)`. */
+function hex4(id: number): string {
+  if (id >= 0 && id < 512) return HEX4_CACHE[id]!;
+  if (id >= 0 && id <= 0xffff) {
+    return HEX_DIGITS[(id >> 12) & 0xf]! + HEX_DIGITS[(id >> 8) & 0xf]! + HEX_DIGITS[(id >> 4) & 0xf]! + HEX_DIGITS[id & 0xf]!;
+  }
+  return id.toString(16).toUpperCase().padStart(4, '0');
+}
+
+const SPAN_NAME = PDFName.of('Span');
+const OP_END_MC = PDFOperator.of(PDFOperatorNames.EndMarkedContent);
+const EMPTY_SHOW_OP = showText(PDFHexString.of(''));
+
+/** Evict the oldest 25% of entries from a bounded Map without cold-clearing it. */
+export function evictQuarter<K, V>(cache: Map<K, V>, limit: number): void {
+  let drop = limit >> 2;
+  for (const key of cache.keys()) {
+    cache.delete(key);
+    if (--drop <= 0) break;
+  }
 }
 
 /**
@@ -54,6 +99,26 @@ function shapingFace(font: PDFFont): { face: ShapingFace & FallbackFace; feature
  * it reads.
  */
 function glyphReads(face: ShapingFace, glyphs: readonly LaidGlyph[], text: string): Array<string | undefined> | undefined {
+  const count = glyphs.length;
+  // Fast path: plain Western/European 1-to-1 runs (< U+0590 cannot be
+  // surrogates or need complex shaping) where every glyph reads as its own
+  // character. Avoids `needsComplexShaping` and iterator allocations.
+  if (count === text.length) {
+    let simple = true;
+    for (let i = 0; i < count; i++) {
+      const c = text.charCodeAt(i);
+      if (c >= 0x0590) {
+        simple = false;
+        break;
+      }
+      const own = glyphs[i]!.codePoints;
+      if (!own || own.length !== 1 || own[0] !== c) {
+        simple = false;
+        break;
+      }
+    }
+    if (simple) return undefined;
+  }
   // fontkit hands a right-to-left run's glyphs over in visual order, and
   // an Indic run's reordered (a pre-base vowel sign before its consonant):
   // such text is HarfBuzz's whenever it is loaded, and is not walked here.
@@ -62,17 +127,20 @@ function glyphReads(face: ShapingFace, glyphs: readonly LaidGlyph[], text: strin
   let space: number | undefined;
   // UTF-16 offset in `text` of the next character to read.
   let at = 0;
-  for (let i = 0; i < glyphs.length; i++) {
+  for (let i = 0; i < count; i++) {
     const glyph = glyphs[i]!;
     const own = glyph.codePoints;
     if (glyph.id !== 0 && (!own || own.length === 0)) continue;
     let end = at;
-    for (const cp of own ?? []) {
-      if (text.codePointAt(end) !== cp) {
-        end = -1;
-        break;
+    if (own) {
+      for (let j = 0; j < own.length; j++) {
+        const cp = own[j]!;
+        if (text.codePointAt(end) !== cp) {
+          end = -1;
+          break;
+        }
+        end += cp > 0xffff ? 2 : 1;
       }
-      end += cp > 0xffff ? 2 : 1;
     }
     if (end > at) {
       at = end;
@@ -83,9 +151,9 @@ function glyphReads(face: ShapingFace, glyphs: readonly LaidGlyph[], text: strin
     at += cp > 0xffff ? 2 : 1;
     if (glyph.id === 0) continue;
     if (isDefaultIgnorable(cp) && glyph.id === (space ??= cmapGlyphId(face, 0x20))) continue;
-    if (own.length !== 1) return undefined;
+    if (!own || own.length !== 1) return undefined;
     if (own[0] === 0x20 && isSpaceCharacter(cp)) continue;
-    reads ??= new Array<string | undefined>(glyphs.length);
+    reads ??= new Array<string | undefined>(count);
     reads[i] = String.fromCodePoint(cp);
   }
   return at === text.length ? reads : undefined;
@@ -101,23 +169,31 @@ function cmapGlyphId(face: ShapingFace, cp: number): number {
 
 /** The `TJ` array (hex glyph runs and adjustments) of a shaped run, with
  *  the sum of the glyphs' own widths (their `W` entries), in thousandths
- *  of the font size; undefined when the shaper's positions cannot be
- *  matched to its glyphs. A glyph the font's map reads as other text is a
- *  part of its own ({@link glyphReads}). */
-function shapedRun(font: PDFFont, text: string, encoded: PDFHexString): { parts: ShowPart[]; widths: number; joined: Array<[number, number]> } | undefined {
-  const shaping = shapingFace(font);
-  if (!shaping) return undefined;
-  const { face } = shaping;
-  const run = face.layout(text, shaping.features);
-  const hex = encoded.asString();
-  const count = run.glyphs.length;
-  if (count === 0 || hex.length !== count * 4 || run.positions.length !== count) return undefined;
-  const reads = glyphReads(face, run.glyphs, text);
+ *  of the font size; encodes the laid-out glyphs directly into the font's
+ *  subset so `face.layout()` runs once instead of twice (#2213). A glyph
+ *  the font's map reads as other text is a part of its own ({@link glyphReads}). */
+function shapedRun(font: PDFFont, shaping: ShapingInfo, text: string): { parts: ShowPart[]; widths: number; joined: Array<[number, number]> } | undefined {
+  const { embedder, face, features } = shaping;
+  const subsetFont = !!embedder.subset;
+  // A custom mock with `subset` but without pdf-lib's subset tables falls back
+  // to `font.encodeText`.
+  if (subsetFont && (!embedder.glyphs || !embedder.glyphIdMap)) return undefined;
+  const run = face.layout(text, features);
+  (font as unknown as { modified: boolean }).modified = true;
+  const glyphs = run.glyphs;
+  const positions = run.positions;
+  const count = glyphs.length;
+  if (count === 0) return { parts: [], widths: 0, joined: [] };
+  if (positions.length !== count) return undefined;
+  const reads = glyphReads(face, glyphs, text);
   // TJ numbers are thousandths of text space, subtracted from the pen: a
   // glyph drawn at `pen + xOffset` then advancing by `xAdvance` (not its
   // W width `advanceWidth`) is `-xOffset, glyph, -(xAdvance - w - xOffset)`.
   const toText = 1000 / face.unitsPerEm;
-  const subsetFont = isSubsetFont(font);
+  const subset = subsetFont ? embedder.subset! : undefined;
+  const subsetGlyphs = subsetFont ? embedder.glyphs! : undefined;
+  const glyphIdMap = subsetFont ? embedder.glyphIdMap! : undefined;
+  let added = false;
   const parts: ShowPart[] = [];
   let pendingHex = '';
   let pendingAdjust = 0;
@@ -130,38 +206,48 @@ function shapedRun(font: PDFFont, text: string, encoded: PDFHexString): { parts:
   // with the letters each joins beyond its first.
   const joined: Array<[number, number]> = [];
   for (let i = 0; i < count; i++) {
-    const own = run.glyphs[i]!.codePoints;
+    const glyph = glyphs[i]!;
+    let id: number;
+    if (subset) {
+      const mapped = glyphIdMap!.get(glyph.id);
+      if (mapped !== undefined) {
+        id = mapped;
+      } else {
+        id = subset.includeGlyph(glyph);
+        if (id > 0) subsetGlyphs![id - 1] = glyph;
+        glyphIdMap!.set(glyph.id, id);
+        added = true;
+      }
+    } else {
+      id = glyph.id;
+    }
+    const own = glyph.codePoints;
     if (own && own.length > 1) {
       const letters = graphemesOf(String.fromCodePoint(...own)).length;
       if (letters > 1) joined.push([i, letters - 1]);
     }
-    const pos = run.positions[i]!;
+    const pos = positions[i]!;
     const lead = tjNumber(pendingAdjust - pos.xOffset * toText);
     if (lead !== 0) {
       flushHex();
       parts.push(lead);
     }
-    const cid = hex.slice(i * 4, i * 4 + 4);
+    const cid = hex4(id);
     const read = reads?.[i];
     if (read !== undefined) {
       flushHex();
       parts.push({ hex: cid, text: read });
     } else pendingHex += cid;
-    pendingAdjust = -(pos.xAdvance - run.glyphs[i]!.advanceWidth - pos.xOffset) * toText;
-    widths += cid === '0000' && subsetFont ? MISSING_WIDTH : run.glyphs[i]!.advanceWidth * toText;
+    pendingAdjust = -(pos.xAdvance - glyph.advanceWidth - pos.xOffset) * toText;
+    widths += id === 0 && subsetFont ? MISSING_WIDTH : glyph.advanceWidth * toText;
   }
+  if (added) embedder.glyphCache?.invalidate();
   flushHex();
   return { parts, widths, joined };
 }
 
 /** The width a viewer gives a glyph with no `W` entry (no `DW` is written). */
 const MISSING_WIDTH = 1000;
-
-/** Whether pdf-lib embeds `font` as a subset, whose `W` array never lists
- *  the notdef glyph (CID 0): a viewer advances it by {@link MISSING_WIDTH}. */
-function isSubsetFont(font: PDFFont): boolean {
-  return !!(font as unknown as { embedder?: { subset?: unknown } }).embedder?.subset;
-}
 
 function adjustedOperator(font: PDFFont, parts: Array<string | number>): PDFOperator {
   const array = PDFArray.withContext(font.doc.context);
@@ -173,7 +259,7 @@ function adjustedOperator(font: PDFFont, parts: Array<string | number>): PDFOper
 
 /** A plain `Tj` for a single glyph run (or none), else a `TJ`. */
 export function partsOperator(font: PDFFont, parts: Array<string | number>): PDFOperator {
-  if (parts.length === 0) return showText(PDFHexString.of(''));
+  if (parts.length === 0) return EMPTY_SHOW_OP;
   return parts.length === 1 && typeof parts[0] === 'string' ? showText(PDFHexString.of(parts[0])) : adjustedOperator(font, parts);
 }
 
@@ -257,9 +343,9 @@ export function partsShows(font: PDFFont, parts: readonly ShowPart[]): TextShow[
     flush();
     const props = font.doc.context.obj({ ActualText: PDFHexString.fromText(part.text) }) as unknown as OperatorArg;
     shows.push(
-      { font, op: PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [PDFName.of('Span'), props]) },
+      { font, op: PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [SPAN_NAME, props]) },
       { font, op: showText(PDFHexString.of(part.hex)) },
-      { font, op: PDFOperator.of(PDFOperatorNames.EndMarkedContent) },
+      { font, op: OP_END_MC },
     );
   }
   flush();
@@ -275,7 +361,8 @@ export function partsShows(font: PDFFont, parts: readonly ShowPart[]): TextShow[
  * extraction still finds a space there — moved to the browser's advance
  * for it; an invisible character is not drawn.
  */
-function fallbackRun(font: PDFFont, face: FallbackFace, pieces: TextPiece[]): ShownRun {
+function fallbackRun(font: PDFFont, shaping: ShapingInfo, pieces: TextPiece[]): ShownRun {
+  const { face } = shaping;
   const toText = 1000 / face.unitsPerEm;
   const spaceGlyph = face.hasGlyphForCodePoint(0x20) ? face.glyphForCodePoint(0x20) : undefined;
   const parts: ShowPart[] = [];
@@ -289,8 +376,7 @@ function fallbackRun(font: PDFFont, face: FallbackFace, pieces: TextPiece[]): Sh
       if (spaceGlyph) {
         // The face's space glyph, read as a space whatever the font's map
         // gives it (a no-break space set before any space, #755).
-        const space = font.encodeText(' ');
-        const shown = shapedRun(font, ' ', space)?.parts ?? [space.asString()];
+        const shown = shapedRun(font, shaping, ' ')?.parts ?? [font.encodeText(' ').asString()];
         for (const part of shown) pushPart(parts, part);
         glyphs += glyphsOf(shown);
         pushPart(parts, tjNumber((spaceGlyph.advanceWidth - piece.space) * toText));
@@ -300,9 +386,8 @@ function fallbackRun(font: PDFFont, face: FallbackFace, pieces: TextPiece[]): Sh
       }
       continue;
     }
-    const encoded = font.encodeText(piece.text);
-    const shaped = shapedRun(font, piece.text, encoded);
-    const shown = shaped?.parts ?? [encoded.asString()];
+    const shaped = shapedRun(font, shaping, piece.text);
+    const shown = shaped ? shaped.parts : [font.encodeText(piece.text).asString()];
     for (const part of shown) pushPart(parts, part);
     for (const [at, more] of shaped?.joined ?? []) joined.push([glyphs + at, more]);
     glyphs += glyphsOf(shown);
@@ -331,14 +416,17 @@ export function shownRun(font: PDFFont, text: string): ShownRun | undefined {
   const pieces = fallbackPieces(shaping.face, text);
   let run: ShownRun;
   if (pieces) {
-    run = fallbackRun(font, shaping.face, pieces);
+    run = fallbackRun(font, shaping, pieces);
   } else {
-    const encoded = font.encodeText(text);
-    const hex = encoded.asString();
-    const shaped = shapedRun(font, text, encoded);
-    run = shownRunOf(shaped?.parts ?? (hex ? [hex] : []), shaped?.widths ?? font.widthOfTextAtSize(text, 1000), shaped?.joined);
+    const shaped = shapedRun(font, shaping, text);
+    if (shaped) {
+      run = shownRunOf(shaped.parts, shaped.widths, shaped.joined);
+    } else {
+      const hex = font.encodeText(text).asString();
+      run = shownRunOf(hex ? [hex] : [], font.widthOfTextAtSize(text, 1000));
+    }
   }
-  if (cache.size >= ENCODE_CACHE_SLOTS) cache.clear();
+  if (cache.size >= ENCODE_CACHE_SLOTS) evictQuarter(cache, ENCODE_CACHE_SLOTS);
   cache.set(key, run);
   return run;
 }

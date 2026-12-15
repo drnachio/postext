@@ -3,7 +3,7 @@
 import { type PDFFont, PDFOperator, showText } from 'pdf-lib';
 import { noteMissingGlyphs, fileRuns, wordRuns, inRun, type FileRun } from '../../faceFiles.js';
 import { shapingKey, shapesAsCanvas } from '../../shapingLanguage.js';
-import { shownRun, partsOperator, plainParts, partsShows, type ShownRun, pushPart } from './shapedRuns.js';
+import { shownRun, partsOperator, plainParts, partsShows, type ShownRun, pushPart, evictQuarter } from './shapedRuns.js';
 
 // Text is drawn a word at a time (the layout engine positions every
 // word), and pdf-lib's `drawText` shapes each call afresh through fontkit —
@@ -82,7 +82,7 @@ export function showTextShaped(font: PDFFont, text: string, letterTj = 0): PDFOp
     noteMissingGlyphs(font, text);
     op = showText(font.encodeText(text));
   }
-  if (cache.size >= ENCODE_CACHE_SLOTS) cache.clear();
+  if (cache.size >= ENCODE_CACHE_SLOTS) evictQuarter(cache, ENCODE_CACHE_SLOTS);
   cache.set(key, op);
   return op;
 }

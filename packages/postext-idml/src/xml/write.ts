@@ -2,17 +2,43 @@
 
 /** Text escaped for an element body. */
 export function escapeXml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    // Characters XML 1.0 does not allow (C0 controls bar tab, LF, CR).
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '');
+  const len = s.length;
+  let out = '';
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const c = s.charCodeAt(i);
+    if ((c >= 32 && c !== 38 && c !== 60 && c !== 62 && c < 0xfffe) || c === 9 || c === 10 || c === 13) continue;
+    if (i > last) out += s.slice(last, i);
+    if (c === 38) out += '&amp;';
+    else if (c === 60) out += '&lt;';
+    else if (c === 62) out += '&gt;';
+    // Else: characters XML 1.0 does not allow (C0 controls bar tab, LF, CR, U+FFFE/U+FFFF) are dropped.
+    last = i + 1;
+  }
+  if (last === 0) return s;
+  return last < len ? out + s.slice(last) : out;
 }
 
 /** Text escaped for a double-quoted attribute value. */
 export function escapeAttr(s: string): string {
-  return escapeXml(s).replace(/"/g, '&quot;').replace(/\t/g, '&#x9;').replace(/\n/g, '&#xA;').replace(/\r/g, '&#xD;');
+  const len = s.length;
+  let out = '';
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 32 && c !== 34 && c !== 38 && c !== 60 && c !== 62 && c < 0xfffe) continue;
+    if (i > last) out += s.slice(last, i);
+    if (c === 38) out += '&amp;';
+    else if (c === 60) out += '&lt;';
+    else if (c === 62) out += '&gt;';
+    else if (c === 34) out += '&quot;';
+    else if (c === 9) out += '&#x9;';
+    else if (c === 10) out += '&#xA;';
+    else if (c === 13) out += '&#xD;';
+    last = i + 1;
+  }
+  if (last === 0) return s;
+  return last < len ? out + s.slice(last) : out;
 }
 
 /** A number as IDML writes it: up to four decimals, no trailing zeros. */
@@ -22,7 +48,11 @@ export function num(n: number): string {
   return Object.is(r, -0) ? '0' : String(r);
 }
 
-export const attr = (name: string, value: string | number | boolean | undefined): string =>
-  value === undefined ? '' : ` ${name}="${escapeAttr(typeof value === 'number' ? num(value) : String(value))}"`;
+export const attr = (name: string, value: string | number | boolean | undefined): string => {
+  if (value === undefined) return '';
+  if (typeof value === 'number') return ` ${name}="${num(value)}"`;
+  if (typeof value === 'boolean') return ` ${name}="${value ? 'true' : 'false'}"`;
+  return ` ${name}="${escapeAttr(value)}"`;
+};
 
 export const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';

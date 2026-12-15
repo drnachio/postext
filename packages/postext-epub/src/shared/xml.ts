@@ -3,18 +3,68 @@
 
 /** Escape text for an XML text node. */
 export function escapeXml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const len = text.length;
+  let out = '';
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const c = text.charCodeAt(i);
+    let rep: string;
+    if (c === 38) rep = '&amp;';
+    else if (c === 60) rep = '&lt;';
+    else if (c === 62) rep = '&gt;';
+    else continue;
+    if (i > last) out += text.slice(last, i);
+    out += rep;
+    last = i + 1;
+  }
+  if (last === 0) return text;
+  return last < len ? out + text.slice(last) : out;
 }
 
 /** Escape text for a double-quoted XML attribute value. */
 export function escapeAttr(text: string): string {
-  return escapeXml(text).replace(/"/g, '&quot;');
+  const len = text.length;
+  let out = '';
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const c = text.charCodeAt(i);
+    let rep: string;
+    if (c === 38) rep = '&amp;';
+    else if (c === 60) rep = '&lt;';
+    else if (c === 62) rep = '&gt;';
+    else if (c === 34) rep = '&quot;';
+    else continue;
+    if (i > last) out += text.slice(last, i);
+    out += rep;
+    last = i + 1;
+  }
+  if (last === 0) return text;
+  return last < len ? out + text.slice(last) : out;
 }
 
 /** Drop characters XML 1.0 forbids (C0 controls but tab, LF, CR; lone
  *  surrogates; U+FFFE/U+FFFF). */
 export function stripInvalidXmlChars(text: string): string {
-  return text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
+  const len = text.length;
+  let out = '';
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if (c >= 0x20 && c < 0xd800) continue;
+    if (c >= 0xe000 && c <= 0xfffd) continue;
+    if (c === 0x09 || c === 0x0a || c === 0x0d) continue;
+    if (c >= 0xd800 && c <= 0xdbff && i + 1 < len) {
+      const next = text.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        i++;
+        continue;
+      }
+    }
+    if (i > last) out += text.slice(last, i);
+    last = i + 1;
+  }
+  if (last === 0) return text;
+  return last < len ? out + text.slice(last) : out;
 }
 
 // ---------------------------------------------------------------------------
@@ -59,6 +109,8 @@ const NAME_START = 'A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-
 const NAME_CHAR = `${NAME_START}\\-.0-9\\u00B7\\u0300-\\u036F\\u203F-\\u2040`;
 const NCNAME = new RegExp(`^[${NAME_START}][${NAME_CHAR}]*$`);
 const ATTR_NAME = new RegExp(`^[${NAME_START}][${NAME_CHAR}]*(?::[${NAME_START}][${NAME_CHAR}]*)?$`);
+const NON_NAME_CHAR = new RegExp(`[^${NAME_CHAR}]`, 'g');
+const LEADING_NAME_START = new RegExp(`^[${NAME_START}]`);
 
 /** Whether `name` is an XML NCName (what an `id` must be). */
 export function isNcName(name: string): boolean {
@@ -70,9 +122,8 @@ export function isNcName(name: string): boolean {
  *  dash). Deterministic, so a link's fragment maps the same way. */
 export function xmlId(id: string): string {
   if (isNcName(id)) return id;
-  const chars = new RegExp(`[^${NAME_CHAR}]`, 'g');
-  const fixed = id.replace(chars, '_');
-  return new RegExp(`^[${NAME_START}]`).test(fixed) ? fixed : `_${fixed}`;
+  const fixed = id.replace(NON_NAME_CHAR, '_');
+  return LEADING_NAME_START.test(fixed) ? fixed : `_${fixed}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -110,13 +161,16 @@ interface Tag {
   foreign: boolean;
 }
 
+const ATTR_RE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
 /** Attributes of a start tag, in order (`value` undefined for a bare
  *  boolean attribute). */
 function parseAttributes(source: string): { name: string; value: string | undefined }[] {
   const out: { name: string; value: string | undefined }[] = [];
-  const re = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  if (!source) return out;
+  ATTR_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(source))) {
+  while ((m = ATTR_RE.exec(source))) {
     out.push({ name: m[1]!, value: m[2] ?? m[3] ?? m[4] });
   }
   return out;
@@ -153,7 +207,13 @@ export function htmlToXhtml(html: string, options: XhtmlOptions = {}): string {
     if (endName !== undefined) {
       const key = endName.toLowerCase();
       if (VOID_ELEMENTS.has(key) && !stack.some((t) => t.foreign)) continue;
-      const at = stack.map((t) => t.key).lastIndexOf(key);
+      let at = -1;
+      for (let i = stack.length - 1; i >= 0; i--) {
+        if (stack[i]!.key === key) {
+          at = i;
+          break;
+        }
+      }
       if (at < 0) continue; // a stray end tag
       while (stack.length > at) out.push(`</${stack.pop()!.name}>`);
       continue;
@@ -179,33 +239,35 @@ export function htmlToXhtml(html: string, options: XhtmlOptions = {}): string {
       continue;
     }
     const attrs: string[] = [];
-    const seen = new Set<string>();
     let hasXmlns = false;
     let usesXlink = false;
-    for (const a of parseAttributes(attrSource ?? '')) {
-      const attrName = foreign ? a.name : a.name.toLowerCase();
-      if (!ATTR_NAME.test(attrName) || seen.has(attrName)) continue;
-      seen.add(attrName);
-      let value = a.value === undefined ? attrName : stripInvalidXmlChars(decodeEntities(a.value));
-      if (attrName === 'xmlns') hasXmlns = true;
-      if (attrName.startsWith('xlink:')) usesXlink = true;
-      if (attrName === 'xmlns:xlink') usesXlink = false;
-      if (attrName === 'id') {
-        value = xmlId(value);
-        if (ids.has(value)) continue;
-        ids.add(value);
-      } else if (attrName === 'href' && !foreign && name === 'a') {
-        const hash = value.indexOf('#');
-        if (hash >= 0) value = value.slice(0, hash + 1) + xmlId(value.slice(hash + 1));
-        if (options.rewriteHref) {
-          const mapped = options.rewriteHref(value);
-          if (mapped === undefined) continue;
-          value = mapped;
+    if (attrSource) {
+      const seen = new Set<string>();
+      for (const a of parseAttributes(attrSource)) {
+        const attrName = foreign ? a.name : a.name.toLowerCase();
+        if (!ATTR_NAME.test(attrName) || seen.has(attrName)) continue;
+        seen.add(attrName);
+        let value = a.value === undefined ? attrName : stripInvalidXmlChars(decodeEntities(a.value));
+        if (attrName === 'xmlns') hasXmlns = true;
+        if (attrName.startsWith('xlink:')) usesXlink = true;
+        if (attrName === 'xmlns:xlink') usesXlink = false;
+        if (attrName === 'id') {
+          value = xmlId(value);
+          if (ids.has(value)) continue;
+          ids.add(value);
+        } else if (attrName === 'href' && !foreign && name === 'a') {
+          const hash = value.indexOf('#');
+          if (hash >= 0) value = value.slice(0, hash + 1) + xmlId(value.slice(hash + 1));
+          if (options.rewriteHref) {
+            const mapped = options.rewriteHref(value);
+            if (mapped === undefined) continue;
+            value = mapped;
+          }
+        } else if (attrName === 'src' && name === 'img' && options.rewriteSrc) {
+          value = options.rewriteSrc(value);
         }
-      } else if (attrName === 'src' && name === 'img' && options.rewriteSrc) {
-        value = options.rewriteSrc(value);
+        attrs.push(` ${attrName}="${escapeAttr(value)}"`);
       }
-      attrs.push(` ${attrName}="${escapeAttr(value)}"`);
     }
     if (!hasXmlns && (lower === 'svg' || lower === 'math') && parent?.foreign !== true) {
       attrs.unshift(` xmlns="${lower === 'svg' ? SVG_NS : MATHML_NS}"`);

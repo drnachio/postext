@@ -258,7 +258,13 @@ export function shapeRun(fontBytes: Uint8Array, text: string, options: ShapeOpti
     ...(options.features ? { features: featureList(options.features) } : {}),
   });
   const run: ShapedRun = { glyphs, upem: face.font.upem };
-  if (face.runs.size >= RUN_CACHE_SLOTS) face.runs.clear();
+  if (face.runs.size >= RUN_CACHE_SLOTS) {
+    let drop = RUN_CACHE_SLOTS >> 2;
+    for (const k of face.runs.keys()) {
+      face.runs.delete(k);
+      if (--drop <= 0) break;
+    }
+  }
   face.runs.set(key, run);
   return run;
 }
