@@ -49,7 +49,7 @@ export function createFigureRules(deps: FigureRulesDeps) {
   // the SVG laid over all of it.
   if (options.labelLayers) {
     out.push(rule('.pt-labelled', ['display: inline-block', 'position: relative', 'max-width: 100%', 'line-height: 0']));
-    out.push(rule('.pt-label-layer', ['position: absolute', 'left: 0', 'top: 0', 'width: 100%', 'height: 100%', 'pointer-events: none', 'direction: ltr']));
+    out.push(rule('.pt-label-layer', ['position: absolute', 'left: 0', 'top: 0', 'width: 100%', 'height: 100%', 'pointer-events: none']));
   }
   out.push(rule('figure video', ['width: 100%', 'height: auto', 'background-color: #000']));
   // Comic pages (#565): each panel's picture as wide as the text at most,
