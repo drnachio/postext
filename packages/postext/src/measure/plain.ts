@@ -3,7 +3,7 @@ import { type LayoutCursor, layoutNextLine } from '@chenglou/pretext';
 import { type VDTLine, createBoundingBox } from '../vdt.js';
 import { hyphenateTextKeepingCompounds, hyphenateText, withoutEdgeSoftHyphens } from '../hyphenation/hyphenate.js';
 import { ruledSpaces, spaceBreakRules } from '../knuthPlass/spaceBreaks.js';
-import { pretextSegmentsToItems, computeBreakpoints, reconstructPretextLines } from '../knuthPlass/index.js';
+import { pretextSegmentsToItems, computeBreakpoints, reconstructPretextLines, hasExtraPretextPenalty } from '../knuthPlass/index.js';
 import { type MeasureBlockOptions, type MeasuredBlock, lineStartAt, maxLineIndent, maxLineInset, SOFT_HYPHEN, lineWidthFunction, uniformMeasureFrom, markInsetLines, lineWidthAt } from './types.js';
 import { withLineEndHyphen, endsInsideGeminate, GEMINATE_DOT } from './geminate.js';
 import { normalSpaceWidthFor, cleanSoftHyphens, measureTextWidth } from './canvas.js';
@@ -17,7 +17,7 @@ import { composesAsCjk, composesDashRow } from './cjk/cjkCompose.js';
 import { markCuts } from './cjk/markCuts.js';
 import { getMeasureWritingMode, withMeasureWritingMode, measuringVertically, getMeasureUprightDigits, getMeasureRegion, lineBaselineOffset } from './vertical.js';
 import { holdsVerticalCell } from '../writing/writingMode.js';
-import { hasCompound, isDash, raggedStretchPx } from './breakRules.js';
+import { hasCompound, raggedStretchPx } from './breakRules.js';
 import { hasKpHooks } from './rich/singleLine.js';
 import { joiningScriptIn } from './rtl/joining.js';
 import { getMeasureDirection } from './rtl/bidiLines.js';
@@ -201,23 +201,25 @@ export function measureBlock(
       ? (options.runtMinCharacters ?? 0) * spaceWidth
       : 0;
     // Single-line KP bypass (#2228): when the entire prepared text fits on
-    // line 0 with looseness === 0 and no hard breaks, extra inter-text
-    // penalties, fixed breaks, runt conflict or research hooks.
+    // line 0 with looseness === 0 and no hard breaks, fixed breaks, runt
+    // conflict or research hooks.
+    const hardHyphenMinLetters = ragged || keepCompounds ? 1 : 2;
     if (!hasKpHooks() && (options.looseness ?? 0) === 0 && options.keepBreaks?.path !== 'plain') {
       const { segments: pSegs, widths: pWidths, kinds: pKinds } = prepared;
       const n = pSegs.length;
       const available = lineWidthAt(maxWidthPx, options, 0);
       const checkDash = options.breakAfterDashes === true;
       let totalWidth = 0;
+      let extraPenalties = 0;
       let canBypass = true;
       for (let i = 0; i < n; i++) {
         const k = pKinds[i]!;
         if (k === 'hard-break') { canBypass = false; break; }
         if (k !== 'soft-hyphen' && k !== 'zero-width-break') totalWidth += pWidths[i]!;
         if (k === 'text' && i + 1 < n && pKinds[i + 1] === 'text' && (checkDash || hardHyphens)) {
-          const seg = pSegs[i]!;
-          const last = seg[seg.length - 1];
-          if ((checkDash && isDash(last)) || (hardHyphens && last === '-')) { canBypass = false; break; }
+          if (hasExtraPretextPenalty(pSegs, pKinds, i, checkDash, hardHyphens, hardHyphenMinLetters)) {
+            extraPenalties++;
+          }
         }
       }
       if (canBypass && totalWidth <= available - 1e-6 && !(runtPenalty > 0 && totalWidth > 0 && totalWidth < runtMinWidth)) {
@@ -257,14 +259,14 @@ export function measureBlock(
           return {
             lines: kpLines,
             totalHeight: lineHeightPx,
-            breaks: { path: 'plain', at: [n + 1] },
+            breaks: { path: 'plain', at: [n + extraPenalties + 1] },
           };
         }
       }
     }
     const dotWidth = geminateDotWidth(text, font);
     const hyphenWidth = getHyphenWidth(font);
-    const items = pretextSegmentsToItems(prepared, hyphenWidth, spaceWidth, maxStretchRatio, minShrinkRatio, options.breakAfterDashes === true, hardHyphens, ragged || keepCompounds ? 1 : 2, dotWidth, options.stacks !== undefined, measuringVertically() ? undefined : options.spaceBreaks);
+    const items = pretextSegmentsToItems(prepared, hyphenWidth, spaceWidth, maxStretchRatio, minShrinkRatio, options.breakAfterDashes === true, hardHyphens, hardHyphenMinLetters, dotWidth, options.stacks !== undefined, measuringVertically() ? undefined : options.spaceBreaks);
     const lineWidthFn = lineWidthFunction(maxWidthPx, options);
     const lineIndentFn = indentOf;
     const trackingPerChar = ragged ? 0 : options.justifyTrackingPx ?? 0;

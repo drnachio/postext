@@ -9,7 +9,7 @@ import { cleanSoftHyphens, measureTextWidth } from '../canvas.js';
 import { graphemeCount } from '../graphemes.js';
 import { wordLetterSpacing, joiningScriptIn } from '../rtl/joining.js';
 import { getMeasureDirection, getMeasureArabicNumbers, applyLineDirections } from '../rtl/bidiLines.js';
-import { kashidaCapacity, TATWEEL } from '../rtl/kashida.js';
+import { chosenKashidaPoints, TATWEEL } from '../rtl/kashida.js';
 import { type BidiParagraph, needsBidi, resolveParagraph, spanIsolates } from '../../writing/bidi.js';
 import { type RichToken, tokenFont, textWidth, pickSpanFont } from './tokens.js';
 
@@ -124,7 +124,7 @@ export function markKashidaCapacity(
   boldItalicFont: string,
 ): void {
   let lastFont = '';
-  let lastTatweelPx = 0;
+  let lastUnitCap = 0;
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i]!;
     if (t.kind !== 'text' || t.inserted || t.mathRender || t.swatch || t.chip || t.refResourceId !== undefined || t.footnoteId !== undefined || t.script) continue;
@@ -132,10 +132,13 @@ export function markKashidaCapacity(
     const font = tokenFont(t, normalFont, boldFont, italicFont, boldItalicFont);
     if (font !== lastFont) {
       lastFont = font;
-      lastTatweelPx = measureTextWidth(TATWEEL, font);
+      const tatweelPx = measureTextWidth(TATWEEL, font);
+      const units = tatweelPx > 0 ? Math.floor(options.maxLengthPx / tatweelPx + 1e-6) : 0;
+      lastUnitCap = units > 0 ? units * tatweelPx : 0;
     }
-    const capacity = kashidaCapacity(t.text, options, lastTatweelPx);
-    if (capacity > 0) t.kashida = capacity;
+    if (lastUnitCap <= 0) continue;
+    const pts = chosenKashidaPoints(t.text, options.patterns, options.perWord);
+    if (pts.length > 0) t.kashida = pts.length * lastUnitCap;
   }
 }
 

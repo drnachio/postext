@@ -206,17 +206,16 @@ export function writtenText(seg: Pick<VDTLineSegment, 'text' | 'kashida'>): stri
   return out + text.slice(from);
 }
 
-/** Insert one tatweel at `offset` (in the text as it now stands) into a
- *  segment: its text, its styled runs and its inserted offsets. */
-function withTatweel(seg: VDTLineSegment, offset: number): VDTLineSegment {
-  const text = seg.text.slice(0, offset) + TATWEEL + seg.text.slice(offset);
-  const kashida = [...(seg.kashida ?? []).map((o) => (o >= offset ? o + 1 : o)), offset].sort((a, b) => a - b);
-  let runs = seg.runs;
-  if (runs) {
+/** Apply recorded tatweel insertion offsets (in insertion order) to a
+ *  segment's styled runs, once the winning tatweel count is final. */
+function applyRunsTatweels(runs: NonNullable<VDTLineSegment['runs']>, offsets: readonly number[]): NonNullable<VDTLineSegment['runs']> {
+  let out = runs;
+  for (let oi = 0; oi < offsets.length; oi++) {
+    const offset = offsets[oi]!;
     // The tatweel joins the run of the letter before it.
     let pos = 0;
     let placed = false;
-    runs = runs.map((r) => {
+    out = out.map((r) => {
       const start = pos;
       pos += r.text.length;
       if (placed || offset <= start || offset > pos) return r;
@@ -224,11 +223,22 @@ function withTatweel(seg: VDTLineSegment, offset: number): VDTLineSegment {
       return { ...r, text: r.text.slice(0, offset - start) + TATWEEL + r.text.slice(offset - start) };
     });
   }
-  return { ...seg, text, kashida, ...(runs ? { runs } : {}) };
+  return out;
+}
+
+interface SegTrial {
+  segIdx: number;
+  orig: VDTLineSegment;
+  text: string;
+  width: number;
+  kashida: number[];
+  runInserts: number[] | undefined;
+  changed: boolean;
 }
 
 interface Candidate {
   seg: number;
+  trial: SegTrial;
   /** Offset in the segment's text as written. */
   offset: number;
   priority: number;
@@ -255,55 +265,109 @@ export function distributeKashida(
   widthOf: (seg: VDTLineSegment, text: string) => number,
 ): { segments: VDTLineSegment[]; added: number; count: number } | null {
   if (width <= 0) return null;
+  const EPS = 1e-6;
   const cands: Candidate[] = [];
+  const trials: SegTrial[] = [];
+  let cachedFontStr: string | undefined;
+  let cachedBold = false;
+  let cachedItalic = false;
+  let hasCachedFont = false;
+  let cachedUnit = 0;
+  let cachedMax = 0;
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
     if (!elongatable(seg)) continue;
     const pts = chosenKashidaPoints(writtenText(seg), options.patterns, options.perWord);
     if (pts.length === 0) continue;
-    const unit = widthOf(seg, TATWEEL);
-    const max = unit > 0 ? Math.floor(options.maxLengthPx / unit + 1e-6) : 0;
-    if (max <= 0) continue;
+    const fs = seg.fontString;
+    const bold = !!seg.bold;
+    const italic = !!seg.italic;
+    let unit: number;
+    let max: number;
+    if (hasCachedFont && fs === cachedFontStr && bold === cachedBold && italic === cachedItalic) {
+      unit = cachedUnit;
+      max = cachedMax;
+    } else {
+      unit = widthOf(seg, TATWEEL);
+      max = unit > 0 ? Math.floor(options.maxLengthPx / unit + EPS) : 0;
+      cachedFontStr = fs;
+      cachedBold = bold;
+      cachedItalic = italic;
+      hasCachedFont = true;
+      cachedUnit = unit;
+      cachedMax = max;
+    }
+    if (max <= 0 || unit > width + EPS) continue;
+    const trial: SegTrial = {
+      segIdx: i,
+      orig: seg,
+      text: seg.text,
+      width: seg.width,
+      kashida: seg.kashida ? seg.kashida.slice().sort((a, b) => a - b) : [],
+      runInserts: seg.runs ? [] : undefined,
+      changed: false,
+    };
+    trials.push(trial);
     for (let j = 0; j < pts.length; j++) {
       const p = pts[j]!;
-      cands.push({ seg: i, offset: p.offset, priority: p.priority, unit, count: 0, max, done: false });
+      cands.push({ seg: i, trial, offset: p.offset, priority: p.priority, unit, count: 0, max, done: false });
     }
   }
   if (cands.length === 0) return null;
   // Best first; between equals, the one nearer the line's end.
   cands.sort((a, b) => b.priority - a.priority || b.seg - a.seg || b.offset - a.offset);
 
-  const out = segments.slice();
   let remaining = width;
   let count = 0;
-  const EPS = 1e-6;
   for (let progressed = true; progressed;) {
     progressed = false;
     for (let ci = 0; ci < cands.length; ci++) {
       const c = cands[ci]!;
       if (c.done || c.count >= c.max) continue;
       if (c.unit > remaining + EPS) continue;
-      const seg = out[c.seg]!;
+      const st = c.trial;
       // Where the point stands in the text now: past the tatweels already
       // inserted before it, and after this point's own.
       let at = c.offset;
-      const ks = seg.kashida;
-      if (ks !== undefined) for (let ki = 0; ki < ks.length; ki++) if (ks[ki]! < at) at++;
-      const next = withTatweel(seg, at);
-      const w = widthOf(next, next.text);
-      const delta = w - seg.width;
+      const ks = st.kashida;
+      for (let ki = 0; ki < ks.length; ki++) if (ks[ki]! < at) at++;
+      const nextText = st.text.slice(0, at) + TATWEEL + st.text.slice(at);
+      const w = widthOf(st.orig, nextText);
+      const delta = w - st.width;
       if (delta <= 0 || delta > remaining + EPS) {
         c.done = true;
         continue;
       }
-      out[c.seg] = { ...next, width: w };
+      st.text = nextText;
+      st.width = w;
+      st.changed = true;
+      // Shift existing offsets >= at by +1 and insert `at`, keeping `ks` sorted.
+      let ins = ks.length;
+      for (let ki = ks.length - 1; ki >= 0; ki--) {
+        if (ks[ki]! >= at) {
+          ks[ki + 1] = ks[ki]! + 1;
+          ins = ki;
+        } else {
+          break;
+        }
+      }
+      ks[ins] = at;
+      if (st.runInserts !== undefined) st.runInserts.push(at);
       remaining -= delta;
       c.count++;
       count++;
       progressed = true;
     }
   }
-  return count > 0 ? { segments: out, added: width - remaining, count } : null;
+  if (count === 0) return null;
+  const out = segments.slice();
+  for (let ti = 0; ti < trials.length; ti++) {
+    const st = trials[ti]!;
+    if (!st.changed) continue;
+    const runs = st.orig.runs && st.runInserts ? applyRunsTatweels(st.orig.runs, st.runInserts) : undefined;
+    out[st.segIdx] = { ...st.orig, text: st.text, width: st.width, kashida: st.kashida, ...(runs ? { runs } : {}) };
+  }
+  return { segments: out, added: width - remaining, count };
 }
 
 /** How far a line's word spaces widen before its kashidas take the rest

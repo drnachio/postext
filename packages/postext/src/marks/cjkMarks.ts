@@ -62,18 +62,36 @@ export function annotateDocument(doc: VDTDocument, cjk: ResolvedCjkConfig | unde
     ...(block.pageIndex >= 0 ? { pageIndex: block.pageIndex } : {}),
   });
   const groups: TextGroup[] = [];
-  for (const block of doc.blocks) {
+  for (let bi = 0; bi < doc.blocks.length; bi++) {
+    const block = doc.blocks[bi]!;
     if (block.type === 'resource' || block.designOverlay) continue;
+    const lines = block.lines;
+    let hasAny = false;
+    for (let li = 0; li < lines.length && !hasAny; li++) {
+      const line = lines[li]!;
+      const segs = line.segments;
+      if (!segs) continue;
+      const cjkLine = line.cjkComposed === true;
+      for (let si = 0; si < segs.length; si++) {
+        const s = segs[si]!;
+        if (s.cjkMarks || s.sideMarker || (cjkLine && ((s.ruby && s.ruby.position !== 'right') || s.kunten))) {
+          hasAny = true;
+          break;
+        }
+      }
+    }
+    if (!hasAny) continue;
     groups.push({
-      lines: block.lines,
+      lines,
       like: block,
       pageIndex: block.pageIndex,
       columnKey: `${block.pageIndex}:${block.columnIndex}`,
-      where: `${block.sourceStart ?? block.lines[0]?.sourceStart ?? block.id}`,
+      where: `${block.sourceStart ?? lines[0]?.sourceStart ?? block.id}`,
       at: atOf(block),
     });
   }
   for (const block of resourceBlocksOf(doc)) groups.push(...resourceTextGroups(block, atOf(block)));
+  if (groups.length === 0) return warnings;
 
   /** The lines of each column's annotated paragraphs (of each resource
    *  text), in order, with their reach. */

@@ -213,9 +213,19 @@ export function strikeDocument(doc: VDTDocument): void {
     // block's text never is.
     const block = 'lines' in like ? (like as VDTBlock) : undefined;
     const vertical = block !== undefined && doc.pages[block.pageIndex]?.flow?.writingMode === 'vertical-rl';
-    for (const line of lines) {
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li]!;
       const before = given.get(line);
-      if (!before && !line.segments?.some((s) => s.strike || s.underline)) continue;
+      if (!before) {
+        const segs = line.segments;
+        if (!segs) continue;
+        let has = false;
+        for (let si = 0; si < segs.length; si++) {
+          const s = segs[si]!;
+          if (s.strike || s.underline) { has = true; break; }
+        }
+        if (!has) continue;
+      }
       const kept = before ? (line.marks ?? []).filter((m) => !before.includes(m)) : line.marks ?? [];
       const marks = [...lineStrikes(line, like, vertical), ...lineStrikes(line, like, vertical, 'underline', links)];
       given.set(line, marks);

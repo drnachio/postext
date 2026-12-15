@@ -71,6 +71,30 @@ function twoLettersAround(segments: readonly string[], kinds: readonly string[],
   return after.length >= 2 && LETTER.test(after[1]!);
 }
 
+/** Whether `pretextSegmentsToItems` inserts an extra break penalty right after
+ *  text segment `i` (a closed dash or a compound's hard hyphen). Shared with
+ *  `measure/plain.ts`'s single-line bypass so item indices stay exact. */
+export function hasExtraPretextPenalty(
+  segments: readonly string[],
+  kinds: readonly string[],
+  i: number,
+  breakAfterDashes: boolean,
+  hardHyphens: boolean,
+  hardHyphenMinLetters: number,
+): boolean {
+  if (kinds[i + 1] !== 'text') return false;
+  const seg = segments[i]!;
+  const last = seg[seg.length - 1];
+  if (breakAfterDashes && isDash(last)) {
+    return breaksAfterDash(charBefore(segments, kinds, i, seg), last!, segments[i + 1]![0], charBefore(segments, kinds, i, seg, 2));
+  }
+  if (hardHyphens && last === '-') {
+    return breaksAfterHardHyphen(charBefore(segments, kinds, i, seg), segments[i + 1]![0])
+      && (hardHyphenMinLetters < 2 || twoLettersAround(segments, kinds, i, seg));
+  }
+  return false;
+}
+
 export function pretextSegmentsToItems(
   prepared: PreparedTextWithSegments,
   /** Width of the hyphen a soft-hyphen break prints, in the text's font

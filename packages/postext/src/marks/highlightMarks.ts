@@ -238,8 +238,16 @@ export function highlightDocument(doc: VDTDocument): void {
   const styles = doc.config?.markStyles ?? [];
   const dpi = doc.config?.page.dpi ?? 96;
   for (const { lines, like } of textLineGroups(doc)) {
-    for (const line of lines) {
-      if (!line.segments?.some((s) => s.mark)) {
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li]!;
+      const segments = line.segments;
+      let hasMark = false;
+      if (segments) {
+        for (let si = 0; si < segments.length; si++) {
+          if (segments[si]!.mark) { hasMark = true; break; }
+        }
+      }
+      if (!hasMark) {
         if (line.highlights) delete line.highlights;
         continue;
       }
@@ -248,12 +256,11 @@ export function highlightDocument(doc: VDTDocument): void {
       else delete line.highlights;
       // A coloured word is a copy: the measurement cache shares a line's
       // segments with every other copy of the paragraph (#1609).
-      const segments = line.segments;
-      for (let i = 0; i < segments.length; i++) {
-        const seg = segments[i]!;
+      for (let i = 0; i < segments!.length; i++) {
+        const seg = segments![i]!;
         if (!seg.mark || seg.kind !== 'text') continue;
         const color = pickMarkStyle(styles, seg.mark.style || undefined)?.color;
-        if (color && seg.color !== color.hex) segments[i] = { ...seg, color: color.hex };
+        if (color && seg.color !== color.hex) segments![i] = { ...seg, color: color.hex };
       }
     }
   }

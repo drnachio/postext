@@ -3,6 +3,7 @@
 
 use crate::adjust::{adjust_line, badness, fitness_class, ratio};
 use crate::constants::*;
+use crate::fast::{FastGroup, run_fast};
 use crate::items::{ItemKind, Items, flag};
 use crate::node::{Arena, MAX_RUN, NONE, Node};
 use crate::options::{Edge, Options, stack_weight};
@@ -34,6 +35,7 @@ pub(crate) struct Search {
     pub arena: Arena,
     /// The active nodes, in the order they were created.
     pub active: Vec<u32>,
+    fast_groups: Vec<FastGroup>,
     /// The candidates at the current break, by key, in first-offer order.
     candidates: Vec<Node>,
     slot_by_key: Vec<u32>,
@@ -133,6 +135,7 @@ impl Search {
             && !pass.exact_limits
             && !tracking
             && uniform_from == Some(1)
+            && (o.widths.len() <= 2 || o.widths[1..].iter().all(|&w| w == o.widths[1]))
             && o.hyphenation_zone.is_none()
             && fixed.is_empty()
             && o.avoid_hyphen_at_lines.is_empty()
@@ -154,6 +157,24 @@ impl Search {
         let loose_floor = loose_eff * loose_eff;
         if fast {
             self.short_cuts += 1;
+            let ok = run_fast(
+                items,
+                o,
+                &self.prefix,
+                &mut self.arena,
+                &mut self.active,
+                &mut self.fast_groups,
+                ladder_run,
+                last_word,
+                extra_hyphen,
+                last_word_space,
+                loose_floor,
+            );
+            if !ok {
+                self.gave_up_short_cut = true;
+                self.short_cuts_given_up += 1;
+            }
+            return ok;
         }
         let Search { prefix: p, arena, active, candidates, slot_by_key, keys, slot_by_exact, avoid, .. } = self;
         arena.clear();
@@ -226,31 +247,6 @@ impl Search {
                     active.copy_within(ai + 1.., keep);
                     keep += rest;
                     break;
-                }
-                if fast && r > 1.0 {
-                    // A loose line: its node, at no known cost.
-                    let node = Node {
-                        position: i as i32,
-                        line: a.line + 1,
-                        fitness: 3,
-                        total_width: p.width[i + 1] - post_width,
-                        total_stretch: p.stretch[i + 1],
-                        total_shrink: p.shrink[i + 1],
-                        total_demerits: f64::INFINITY,
-                        run: if is_flagged { (a.run + 1).min(MAX_RUN) } else { 0 },
-                        previous: id,
-                        ..Node::default()
-                    };
-                    offer(candidates, slot_by_key, keys, 3, node);
-                    // Past the paragraph's first line every measure is the
-                    // same: the nodes after this one are as loose or looser.
-                    if a.line >= 1 {
-                        let rest = active.len() - (ai + 1);
-                        active.copy_within(ai + 1.., keep);
-                        keep += rest;
-                        break;
-                    }
-                    continue;
                 }
                 if (a.line as usize) < fixed.len() && i != fixed[a.line as usize] as usize {
                     continue;
@@ -331,13 +327,6 @@ impl Search {
                     continue;
                 }
                 let total_demerits = a.total_demerits + d;
-                // A priced line as dear as a loose one: the short cut can
-                // no longer tell which the full search would keep.
-                if fast && total_demerits >= loose_floor && total_demerits < f64::INFINITY {
-                    self.gave_up_short_cut = true;
-                    self.short_cuts_given_up += 1;
-                    return false;
-                }
 
                 let mut loosest = a.loosest;
                 let mut ragged_lines = a.ragged;
@@ -430,18 +419,6 @@ impl Search {
                 let id = arena.push(node);
                 active.push(id);
             }
-        }
-        // The short cut answers only with a priced setting that ends the
-        // paragraph.
-        if fast
-            && !active.iter().any(|&id| {
-                let a = arena.get(id);
-                a.position == terminal as i32 && a.total_demerits < f64::INFINITY
-            })
-        {
-            self.gave_up_short_cut = true;
-            self.short_cuts_given_up += 1;
-            return false;
         }
         true
     }
