@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 145 · Every kind of balloon on a lighthouse page ═════════
 // https://postext.dev/en/cookbook/balloon-kinds
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Comic Neue, Bangers and the faces of five editions (OFL) · Needs postext ≥ 1.28.0
+// Fonts: Comic Neue, Bangers and the faces of ten editions (OFL) · Needs postext ≥ 1.137.14
 //
 // One comic page that uses every kind of balloon the engine draws, with a letterer's style
 // sheet in front of it. Each line of the script names its speaker and, when it is not plain
@@ -31,7 +31,7 @@ const colorPalette = [
 ];
 // #endregion
 
-// #region editions: six editions, each lettered in faces for its script
+// #region editions: ten editions, each lettered in faces for its script
 // The engine's default lettering and sound-effect faces, but for Chinese two ZCOOL faces drawn
 // for cartoons. content.<lang>.md holds the words under the same speaker ids.
 const [LETTERING, SFX] = t({
@@ -55,7 +55,7 @@ const balloonStyles = [
   { id: 'caption', fill: col('caption'), stroke: col('ink') }, // narration, butted to a corner
   { id: 'inner', fill: col('inner'), stroke: col('ink') }, // no tail, italic where it can be
   { id: 'note', fill: col('paper'), stroke: col('ink') }, // the editor's note, 0.8 × the type
-  { id: 'sfx', fontFamily: SFX, color: col('accent'), haloColor: col('paper') }, // no balloon
+  { id: 'sfx', fontFamily: SFX, bold: false, color: col('accent'), haloColor: col('paper') },
 ];
 const comics = {
   gutter: { horizontal: mm(4), vertical: mm(3) },
@@ -63,10 +63,17 @@ const comics = {
   lettering: { fontFamily: LETTERING, fontSize: pt(7.5), color: col('ink'), inset: mm(1) },
   balloonStyles,
   // A speaker's own style: every `skipper:` line comes through the radio unless it says not.
-  cast: [{ id: 'skipper', balloonStyle: 'radio', name: t({ en: 'The skipper', es: 'El patrón',
-    ca: 'El patró', zh: '船长', ar: 'الربّان', ja: '船長', pt: 'O capitão', fr: 'Le patron',
-    de: 'Der Kapitän',
-    it: 'Il capitano' }) }],
+  cast: [
+    { id: 'skipper', balloonStyle: 'radio', name: t({ en: 'The skipper', es: 'El patrón',
+      ca: 'El patró', zh: '船长', ar: 'الربّان', ja: '船長', pt: 'O capitão', fr: 'Le patron',
+      de: 'Der Kapitän', it: 'Il capitano' }) },
+    { id: 'tomas', name: t({ en: 'Tomás', es: 'Tomás', ca: 'Tomàs', zh: '托马斯', ar: 'توماس',
+      ja: 'トマス', pt: 'Tomás', fr: 'Tomás', de: 'Tomás', it: 'Tomás' }) },
+    { id: 'maya', name: t({ en: 'Maya', es: 'Maya', ca: 'Maya', zh: '玛雅', ar: 'مايا',
+      ja: 'マヤ', pt: 'Maya', fr: 'Maya', de: 'Maya', it: 'Maya' }) },
+    { id: 'biscuit', name: t({ en: 'Biscuit', es: 'Biscuit', ca: 'Biscuit', zh: '饼干',
+      ar: 'بسكويت', ja: 'ビスケット', pt: 'Biscuit', fr: 'Biscuit', de: 'Biscuit', it: 'Biscuit' }) },
+  ],
   runningHeads: true, // a comic page has no running head unless asked: here, its folio
 };
 // #endregion
@@ -76,7 +83,7 @@ const footer = { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}'
   align: 'center', placement: { anchor: { to: 'page', edge: 'bottom' },
     offset: { x: mm(0), y: mm(-8) } } }] };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es', ca: 'ca', ja: 'ja', zh: 'zh-Hans', ar: 'ar',
     pt: 'pt-BR', fr: 'fr', de: 'de', it: 'it' }),
   colorPalette, comics,
@@ -88,7 +95,7 @@ const config = () => ({
   // The style sheet is set in the lettering face of the edition.
   bodyText: { fontFamily: LETTERING, fontSize: pt(9.5), lineHeight: pt(13.5), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: true,
+    textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: true, avoidRunts: true,
     hyphenation: { enabled: false } },
   headings: { fontFamily: SFX, color: col('accent'), fontWeight: 400,
     levels: [
@@ -107,7 +114,8 @@ const config = () => ({
   paragraphStyles: [{ id: 'imprint', fontSize: pt(7.5), lineHeight: pt(10), color: col('muted'),
     marginTop: pt(27) }],
   header: { elements: [] }, footer,
-});
+  htmlViewer: { overrides: { headings: { levels: [{ level: 1, marginTop: mm(10) }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -250,7 +258,7 @@ const ART = {
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face of the six editions; each edition loads the latin files of all of them and the
+// Every face of the ten editions; each edition loads the latin files of all of them and the
 // Japanese, Chinese or Arabic files of its own two.
 const FONTS = {
   'Comic Neue': ['400', '400i', '700', '700i'],
@@ -265,26 +273,37 @@ const FONTS = {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const faces = { [LETTERING]: FONTS[LETTERING], [SFX]: FONTS[SFX] };
-await loadFonts(FONTS, markdown);
-await loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }); // ja balloons are vertical
-await loadArabicFonts(faces, markdown);
-await loadComicFonts(faces, markdown); // the bold and italic the faces do not ship
-const resources = await Promise.all([
-  comicPanel('bk-storm', asset('bk-storm.jpg'), ART['bk-storm']),
-  comicPanel('bk-whisper', asset('bk-whisper.jpg'), ART['bk-whisper']),
-  comicPanel('bk-shout', asset('bk-shout.jpg'), ART['bk-shout']),
-  comicPanel('bk-sea', asset('bk-sea.jpg'), ART['bk-sea']),
-  comicPanel('bk-window', asset('bk-window.jpg'), ART['bk-window']),
-  comicPanel('bk-morning', asset('bk-morning.jpg'), ART['bk-morning']),
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, markdown);
+  await Promise.all([
+    loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }), // ja balloons are vertical
+    loadArabicFonts(faces, markdown),
+  ]);
+  await loadComicFonts(faces, markdown); // the bold and italic the faces do not ship
+};
+const [, resources] = await Promise.all([
+  loadAllFonts(),
+  Promise.all([
+    comicPanel('bk-storm', asset('bk-storm.jpg'), ART['bk-storm']),
+    comicPanel('bk-whisper', asset('bk-whisper.jpg'), ART['bk-whisper']),
+    comicPanel('bk-shout', asset('bk-shout.jpg'), ART['bk-shout']),
+    comicPanel('bk-sea', asset('bk-sea.jpg'), ART['bk-sea']),
+    comicPanel('bk-window', asset('bk-window.jpg'), ART['bk-window']),
+    comicPanel('bk-morning', asset('bk-morning.jpg'), ART['bk-morning']),
+  ]),
 ]);
-const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Every kind of balloon on a lighthouse page',
   es: 'Todos los bocadillos en una página del faro',
+  ca: 'Totes les bafarades en una pàgina del far',
+  zh: '灯塔一页里的各种对话框',
+  ar: 'كل أنواع الفقاعات في صفحة واحدة من المنارة',
+  ja: '灯台の一ページに、すべての吹き出しを',
   pt: 'Todos os tipos de balão numa página do farol',
-  fr: 'Toutes les sortes de bulles sur une page du phare',
+  fr: 'Toutes les sortes de bulles sur une page de phare',
   de: 'Alle Arten von Sprechblasen auf einer Leuchtturmseite',
-  it: 'Tutti i tipi di nuvoletta in una pagina del faro' }) });
+  it: 'Ogni tipo di nuvoletta in una pagina col faro' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: comicPdfProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);
 

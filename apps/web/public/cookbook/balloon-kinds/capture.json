@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "balloon-kinds",
-  "sourceHash": "06ee97a9d8c080265b023fc59b657efb4946f7b65bb2aea26c84a336cc89b246",
+  "sourceHash": "ae5731bd5294c446be952511e0d557450077e2fc2407190ccbcb7a58fec60b25",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.14",
+    "postextPdf": "1.137.14",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:39.606Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T19:43:05.557Z",
   "variants": {
     "en": {
-      "hash8": "262395ca",
+      "hash8": "6e4dfd10",
       "vdtHash": "52a9bd69b8d933656c009e9d44066c66f9a456b7",
       "timings": {
-        "importMs": 841,
-        "fontsMs": 1069,
-        "buildMs": 809,
-        "totalMs": 3874,
+        "importMs": 997,
+        "fontsMs": 303,
+        "buildMs": 707,
+        "totalMs": 2664,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -93,7 +93,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975876,
+        "bytes": 976220,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -114,6 +115,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -142,6 +144,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -192,6 +195,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -228,13 +234,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -279,6 +286,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -308,12 +316,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -329,13 +332,13 @@
       }
     },
     "es": {
-      "hash8": "dc961533",
+      "hash8": "b4cc16f8",
       "vdtHash": "4a939bfe10520d92d8289985bf074af5b1b87dc5",
       "timings": {
-        "importMs": 795,
-        "fontsMs": 257,
-        "buildMs": 768,
-        "totalMs": 3109,
+        "importMs": 984,
+        "fontsMs": 308,
+        "buildMs": 664,
+        "totalMs": 2650,
         "builds": 1
       },
       "specimen": {
@@ -356,7 +359,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -411,7 +414,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975984,
+        "bytes": 976342,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -432,6 +436,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -460,6 +465,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -510,6 +516,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -546,13 +555,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -597,6 +607,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -616,12 +627,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -637,13 +643,13 @@
       }
     },
     "ca": {
-      "hash8": "6bcf7275",
+      "hash8": "640df254",
       "vdtHash": "ddb6f8416283788d690ef915d34b53c16f3b372b",
       "timings": {
-        "importMs": 1040,
-        "fontsMs": 573,
-        "buildMs": 750,
-        "totalMs": 3663,
+        "importMs": 987,
+        "fontsMs": 322,
+        "buildMs": 646,
+        "totalMs": 2637,
         "builds": 1
       },
       "specimen": {
@@ -664,7 +670,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -719,7 +725,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 976067,
+        "bytes": 976407,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -740,6 +747,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -768,6 +776,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -818,6 +827,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -854,13 +866,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -905,6 +918,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -924,12 +938,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -945,13 +954,13 @@
       }
     },
     "zh": {
-      "hash8": "dbb33de5",
+      "hash8": "be28532e",
       "vdtHash": "7ac08d4355e048974b9e0fdfccd6c02aeafca70d",
       "timings": {
-        "importMs": 917,
-        "fontsMs": 3542,
-        "buildMs": 642,
-        "totalMs": 6057,
+        "importMs": 822,
+        "fontsMs": 1820,
+        "buildMs": 538,
+        "totalMs": 3890,
         "builds": 1
       },
       "specimen": {
@@ -972,7 +981,7 @@
           "ZCOOL QingKe HuangYou"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -1022,12 +1031,13 @@
       },
       "pdf": {
         "file": "balloon-kinds.pdf",
-        "bytes": 1026685,
+        "bytes": 1026676,
         "pages": 2
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 976165,
+        "bytes": 976506,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -1048,6 +1058,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1076,6 +1087,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -1126,6 +1138,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1162,13 +1177,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1214,6 +1230,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1233,12 +1250,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1254,13 +1266,13 @@
       }
     },
     "ar": {
-      "hash8": "910ff3b8",
+      "hash8": "f12c7660",
       "vdtHash": "364c61ee0393cc30228804b2f0cfbb135660cebf",
       "timings": {
-        "importMs": 1341,
-        "fontsMs": 548,
-        "buildMs": 808,
-        "totalMs": 3510,
+        "importMs": 835,
+        "fontsMs": 301,
+        "buildMs": 664,
+        "totalMs": 2460,
         "builds": 1
       },
       "specimen": {
@@ -1281,7 +1293,7 @@
           "Playpen Sans Arabic"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -1337,7 +1349,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975899,
+        "bytes": 976245,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -1358,6 +1371,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1386,6 +1400,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -1436,6 +1451,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1472,13 +1490,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1525,6 +1544,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "text-direction"
         ],
@@ -1545,12 +1565,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1566,13 +1581,13 @@
       }
     },
     "ja": {
-      "hash8": "0cc83d01",
+      "hash8": "c3912f17",
       "vdtHash": "d1afbbda434f591abb2fc44e33fed5db85b832f7",
       "timings": {
-        "importMs": 1341,
-        "fontsMs": 3797,
-        "buildMs": 555,
-        "totalMs": 7242,
+        "importMs": 855,
+        "fontsMs": 2159,
+        "buildMs": 400,
+        "totalMs": 4040,
         "builds": 1
       },
       "specimen": {
@@ -1593,7 +1608,7 @@
           "Zen Antique"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -1649,7 +1664,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975955,
+        "bytes": 976296,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -1670,6 +1686,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1698,6 +1715,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -1748,6 +1766,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1784,13 +1805,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1837,6 +1859,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1856,12 +1879,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1877,13 +1895,13 @@
       }
     },
     "pt": {
-      "hash8": "3475c405",
+      "hash8": "4a3b375a",
       "vdtHash": "b126484422d4f263f95ba4b8b25c79c72513b3a9",
       "timings": {
-        "importMs": 790,
-        "fontsMs": 643,
-        "buildMs": 903,
-        "totalMs": 3977,
+        "importMs": 501,
+        "fontsMs": 140,
+        "buildMs": 684,
+        "totalMs": 2118,
         "builds": 1
       },
       "specimen": {
@@ -1904,7 +1922,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -1959,7 +1977,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975925,
+        "bytes": 976264,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -1980,6 +1999,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2008,6 +2028,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -2058,6 +2079,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2094,13 +2118,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2145,6 +2170,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2164,12 +2190,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2185,13 +2206,13 @@
       }
     },
     "fr": {
-      "hash8": "27bb22be",
+      "hash8": "44a2416a",
       "vdtHash": "93281b549333377ac121f7c38a1c8b3980aa3779",
       "timings": {
-        "importMs": 1245,
-        "fontsMs": 416,
-        "buildMs": 875,
-        "totalMs": 3702,
+        "importMs": 368,
+        "fontsMs": 544,
+        "buildMs": 661,
+        "totalMs": 2183,
         "builds": 1
       },
       "specimen": {
@@ -2212,7 +2233,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -2267,7 +2288,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975823,
+        "bytes": 976163,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -2288,6 +2310,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2316,6 +2339,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -2366,6 +2390,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2402,13 +2429,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2453,6 +2481,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2472,12 +2501,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2493,13 +2517,13 @@
       }
     },
     "de": {
-      "hash8": "ed81f15d",
+      "hash8": "c50e1b0f",
       "vdtHash": "e8a58adf88da64954daab4bb6a93f52d5ca389f3",
       "timings": {
-        "importMs": 1423,
-        "fontsMs": 248,
-        "buildMs": 771,
-        "totalMs": 3286,
+        "importMs": 379,
+        "fontsMs": 603,
+        "buildMs": 571,
+        "totalMs": 2217,
         "builds": 1
       },
       "specimen": {
@@ -2520,7 +2544,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -2575,7 +2599,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 976088,
+        "bytes": 976424,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -2596,6 +2621,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2624,6 +2650,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -2674,6 +2701,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2710,13 +2740,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2761,6 +2792,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2780,12 +2812,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2801,13 +2828,13 @@
       }
     },
     "it": {
-      "hash8": "8b059bf9",
+      "hash8": "20fa8648",
       "vdtHash": "dd9c9bf76075fd65405e5882d3c2ed020fa6763b",
       "timings": {
-        "importMs": 677,
-        "fontsMs": 1121,
-        "buildMs": 919,
-        "totalMs": 3641,
+        "importMs": 422,
+        "fontsMs": 188,
+        "buildMs": 797,
+        "totalMs": 1994,
         "builds": 1
       },
       "specimen": {
@@ -2828,7 +2855,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 142
+        "ownLines": 161
       },
       "pages": [
         {
@@ -2883,7 +2910,8 @@
       },
       "sandbox": {
         "file": "balloon-kinds.postext",
-        "bytes": 975909,
+        "bytes": 976249,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -2904,6 +2932,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2932,6 +2961,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -2982,6 +3012,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -3018,13 +3051,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 129,
+        "configLeaves": 139,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -3069,6 +3103,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -3088,12 +3123,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
