@@ -1,6 +1,6 @@
 // The book stylesheet's rules for callouts, composed pages' frames, exercise
 // boxes and paragraph styles (#1276: split out of css.ts).
-import { rule, ALIGN, TRACKED_LIGATURES } from './helpers.js';
+import { rule, ALIGN, TRACKED_LIGATURES, hexLuminance } from './helpers.js';
 import { idOf, round } from '../inline.js';
 import { isCornerRadii, type CornerRadius, type Dimension, uniformRadius, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -140,6 +140,15 @@ export function createBoxRules(deps: BoxRulesDeps) {
     const italicCol = s.body.italicColor ?? (s.body.color.hex !== body.color.hex ? s.body.color : undefined);
     if (italicCol && italicCol.hex !== body.italicColor?.hex) {
       out.push(rule(`${under('em')}, ${under('i')}`, [color(italicCol)]));
+    }
+    // Restore near-white heading colours inside dark-background callout boxes
+    // where they remain legible (#2245).
+    if (s.backgroundEnabled && (hexLuminance(s.background?.hex) ?? 1) < 0.45) {
+      for (const level of config.headings.levels) {
+        if (level.level >= 1 && level.level <= 6 && (hexLuminance(level.color?.hex) ?? 0) > 0.85) {
+          out.push(rule(under(`h${level.level}`), [color(level.color)]));
+        }
+      }
     }
     const t = s.titleStyle;
     const tPx = px(t.fontSize);

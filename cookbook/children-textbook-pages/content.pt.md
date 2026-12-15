@@ -64,7 +64,7 @@ Chove e neva nas montanhas. Parte da água desce pelas encostas e parte se infil
 
 ## Da nascente ao riacho
 
-Uma nascente dá só um fio de água. O fio desce pela encosta, encontra outros fios e, juntos, eles formam um **riacho**. Numa encosta íngreme, o riacho corre depressa. Ele arrasta pedrinhas e as deixa lisas de tanto rolar. Quando vários riachos se juntam, formam um riacho maior. O rio Aldara começa assim, na neve da Sierra Blanca, a 1.850 metros acima do nível do mar.
+Uma nascente dá só um fio de água. O fio desce pela encosta, encontra outros fios e, juntos, eles formam um **riacho**. Numa encosta íngreme, o riacho corre depressa. Ele arrasta pedrinhas e as deixa lisas de tanto rolar. Quando vários riachos se juntam, formam um ainda maior. O rio Aldara começa assim, na neve da Sierra Blanca, a 1.850 metros acima do nível do mar.
 
 :::figure{resource="nacimiento" slot="foto"}
 ::alt[Água limpa que brota entre rochas cobertas de musgo.]

@@ -1,6 +1,6 @@
 // The book stylesheet's rules for the body text, the headings, quotations and
 // lists (#1276: split out of css.ts).
-import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES } from './helpers.js';
+import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, hexLuminance } from './helpers.js';
 import { round, idOf } from '../inline.js';
 import { dimensionToPx, linkStyleFor, type ResolvedConfig, type Dimension, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -140,13 +140,25 @@ export function createTextRules(deps: TextRulesDeps) {
     const adv = Boolean(level.advancedDesign?.enabled);
     const topM = adv && mt === 0 ? '1.5em' : `${round(mt / hPx)}em`;
     const botM = adv && mb === 0 ? '0.5em' : `${round(mb / hPx)}em`;
+    // Reflowable EPUB drops print page decorations (title tabs, dark opener
+    // bands): a near-white heading colour meant for a dark print tab would
+    // become invisible on white pages and part openers (#2245). Fall back to a
+    // legible dark ink on bare pages; dark-background callouts restore the
+    // light heading colour in boxes.ts.
+    const headingColor = (hexLuminance(level.color?.hex) ?? 0) > 0.85
+      ? ((hexLuminance(headings.color?.hex) ?? 1) <= 0.5
+        ? headings.color
+        : (hexLuminance(body.color?.hex) ?? 1) <= 0.5
+          ? body.color
+          : { hex: '#111111', model: 'hex' as const })
+      : level.color;
     const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
       lh(level.lineHeight, hPx),
       `font-weight: ${level.fontWeight}`,
       `font-style: ${level.italic ? 'italic' : 'normal'}`,
-      color(level.color),
+      color(headingColor),
       `text-align: ${ALIGN[headings.textAlign] ?? 'start'}`,
       level.letterSpacing.value !== 0 && `letter-spacing: ${em(level.letterSpacing, hPx)}`,
       level.letterSpacing.value !== 0 && TRACKED_LIGATURES,

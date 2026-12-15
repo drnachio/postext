@@ -15,7 +15,7 @@ Tots els pobles que coneixes són a prop de l’aigua. Aquesta unitat segueix un
 :::
 
 :::frame{slot="colofon"}
-Composat en Nunito i Fredoka (SIL OFL) · Text original (CC BY 4.0) · Il·lustracions generades amb models de difusió
+Compost en Nunito i Fredoka (SIL OFL) · Text original (CC BY 4.0) · Il·lustracions generades amb models de difusió
 :::
 ::::
 

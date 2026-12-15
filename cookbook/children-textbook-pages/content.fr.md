@@ -6,7 +6,7 @@ subtitle: "Questionner le monde · CE2"
 ::::page{template="unidad" unidad="Unité 4 · Questionner le monde"}
 # Notre fleuve {style="portada"}
 
-Tous les villages que tu connais sont près de l’eau. Cette unité suit un fleuve, l’Aldara, depuis la neige où il naît jusqu’à la mer où il se termine. Tu vas découvrir où naît un cours d’eau, comment il change en descendant et comment vivent à côté de lui les habitants de Fontalba, Molinar et Aldamar.
+Tous les villages que tu connais sont près de l’eau. Cette unité suit un fleuve, l’Aldara, depuis la neige où il naît jusqu’à la mer où il finit sa course. Tu vas découvrir où naît un cours d’eau, comment il change en descendant et comment vivent à côté de lui les habitants de Fontalba, Molinar et Aldamar.
 
 :::frame{slot="aprenderas" label="Tu vas apprendre"}
 - Comment une source devient un ruisseau, et un ruisseau une rivière.

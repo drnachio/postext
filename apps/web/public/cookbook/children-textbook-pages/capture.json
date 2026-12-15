@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "children-textbook-pages",
-  "sourceHash": "d28a45f15425598f285b7ff44b29105223b90abba4f63f8dbfa710ca3915770c",
+  "sourceHash": "6c2153aa42758be55de58578f71556ce264bc1d331758d5cb22225bc67ce82ff",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.1",
+    "postextPdf": "1.138.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:43.902Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T23:03:58.857Z",
   "variants": {
     "en": {
-      "hash8": "bbb5ec43",
-      "vdtHash": "1092c6470566e5a9023602bec41e4a5dcf4fd98d",
+      "hash8": "9536fd61",
+      "vdtHash": "137f8223ed64d62d5e20420794d6302403815915",
       "timings": {
-        "importMs": 1041,
-        "fontsMs": 422,
-        "buildMs": 36,
-        "totalMs": 3469,
+        "importMs": 1140,
+        "fontsMs": 198,
+        "buildMs": 39,
+        "totalMs": 2180,
         "builds": 2
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Nunito"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 202996,
+          "bytes": 201514,
           "alt": "Page 1: Our river."
         },
         {
@@ -137,7 +137,7 @@
           "h": 1333,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 98014,
+          "bytes": 98210,
           "alt": "Page 9."
         }
       ],
@@ -177,18 +177,18 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1730399,
+        "bytes": 1730415,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122454,
+        "bytes": 2122512,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "850cb10b1377e435",
-            "lines": "14cb39e228779036"
+            "hash": "398139cb733b9941",
+            "lines": "42fba173a03de305"
           }
         ]
       },
@@ -325,6 +325,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -458,6 +461,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -469,7 +473,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 720,
+        "configLeaves": 723,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -534,6 +538,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "toc",
           "unnumbered-headings"
         ],
@@ -562,6 +567,11 @@
             "detail": "every element came back to its source: 61 block, 40 frame, 6 label, 104 line, 1 text"
           },
           {
+            "check": "C20",
+            "severity": "info",
+            "detail": "capture.expect.cardKb states 38 KB for card.480.webp, which weighs 35 KB, inside its aim of 35 KB: leave it out"
+          },
+          {
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 8 −10‰ “We keep to the paths and leave plants and animal…”"
@@ -569,7 +579,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -620,13 +630,13 @@
       }
     },
     "es": {
-      "hash8": "a880145e",
-      "vdtHash": "2ed1299f95f577a9bd8532f15c0334bf52d7caff",
+      "hash8": "33fa75f5",
+      "vdtHash": "e2c0c27abcc913f2eea27ac911bc5d5c6b8df0b2",
       "timings": {
-        "importMs": 2450,
-        "fontsMs": 925,
-        "buildMs": 94,
-        "totalMs": 4478,
+        "importMs": 1092,
+        "fontsMs": 220,
+        "buildMs": 38,
+        "totalMs": 2162,
         "builds": 2
       },
       "specimen": {
@@ -647,7 +657,7 @@
           "Nunito"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -658,7 +668,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 206028,
+          "bytes": 204574,
           "alt": "Página 1: Nuestro río."
         },
         {
@@ -786,17 +796,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1731325,
+        "bytes": 1731327,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122140,
+        "bytes": 2122197,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "2e8b1a2f79846e93",
+            "hash": "0296fee4b34d603c",
             "lines": "d82cb5dc7fcd35fa"
           }
         ]
@@ -934,6 +944,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -1067,6 +1080,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -1078,7 +1092,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 720,
+        "configLeaves": 723,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -1143,6 +1157,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "toc",
           "unnumbered-headings"
         ],
@@ -1171,6 +1186,11 @@
             "detail": "every element came back to its source: 62 block, 40 frame, 6 label, 106 line, 1 text"
           },
           {
+            "check": "C20",
+            "severity": "info",
+            "detail": "capture.expect.cardKb states 38 KB for card.480.webp, which weighs 34 KB, inside its aim of 35 KB: leave it out"
+          },
+          {
             "check": "C35",
             "severity": "info",
             "detail": "4 paragraphs set a line short with tracking (worst −10‰, the cap): p. 8 −10‰ “Ayudamos a limpiar la orilla cuando lo organiza …”, p. 9 −10‰ “Ahora el curso bajo, tranquilo, es un lugar para…”, p. 4 −5‰ “Llueve y nieva en las montañas. Parte del agua b…”, p. 6 −5‰ “El río Aldara mide 94 kilómetros. Nace en la sie…”"
@@ -1178,7 +1198,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -1229,13 +1249,13 @@
       }
     },
     "ca": {
-      "hash8": "4ae0f8da",
-      "vdtHash": "dee6cf7e02519dbabf89049b330f928274269621",
+      "hash8": "ee9640e6",
+      "vdtHash": "65d9890d3a1e0e9f11b8b1e02b5c02473285255d",
       "timings": {
-        "importMs": 1285,
-        "fontsMs": 721,
-        "buildMs": 46,
-        "totalMs": 3952,
+        "importMs": 1108,
+        "fontsMs": 213,
+        "buildMs": 37,
+        "totalMs": 2166,
         "builds": 2
       },
       "specimen": {
@@ -1256,7 +1276,7 @@
           "Nunito"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -1267,7 +1287,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 202442,
+          "bytes": 200952,
           "alt": "Pàgina 1: El nostre riu."
         },
         {
@@ -1395,18 +1415,18 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1731002,
+        "bytes": 1731004,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122214,
+        "bytes": 2122271,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "17ff3eb32a04ee83",
-            "lines": "a6f9f2ab4bd17dfd"
+            "hash": "4a5a3a33b255e921",
+            "lines": "ae2430f264844294"
           }
         ]
       },
@@ -1543,6 +1563,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -1676,6 +1699,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -1687,7 +1711,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 720,
+        "configLeaves": 723,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -1752,6 +1776,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "toc",
           "unnumbered-headings"
         ],
@@ -1775,9 +1800,14 @@
             "detail": "every element came back to its source: 62 block, 40 frame, 6 label, 105 line, 1 text"
           },
           {
+            "check": "C20",
+            "severity": "info",
+            "detail": "capture.expect.cardKb states 38 KB for card.480.webp, which weighs 35 KB, inside its aim of 35 KB: leave it out"
+          },
+          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -1828,13 +1858,13 @@
       }
     },
     "zh": {
-      "hash8": "345945a4",
-      "vdtHash": "1a08de9f174024b677f7988c1d9858db196e16db",
+      "hash8": "2a2f6b59",
+      "vdtHash": "c99bc2493b568a50b69aaa3515a5eb8a1d273099",
       "timings": {
-        "importMs": 920,
-        "fontsMs": 1315,
-        "buildMs": 133,
-        "totalMs": 3775,
+        "importMs": 906,
+        "fontsMs": 671,
+        "buildMs": 104,
+        "totalMs": 2284,
         "builds": 1
       },
       "specimen": {
@@ -1855,7 +1885,7 @@
           "ZCOOL KuaiLe"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -1866,7 +1896,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 216346,
+          "bytes": 216586,
           "alt": "第 1 页：我们的河流。"
         },
         {
@@ -1899,7 +1929,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 117496,
+          "bytes": 116600,
           "alt": "第 4 页：河流从哪里来。泉眼。这里的水在地下流了好几个月。 · 小溪，又陡又急，石子被磨得很光滑。 · 瀑布。小溪在这里从一级石头台阶上落 下去。"
         },
         {
@@ -2000,12 +2030,12 @@
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2112950,
+        "bytes": 2113011,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "9200f2c92a97503d",
+            "hash": "8c7831ab3e4b1835",
             "lines": "67d5816287ed9cd4"
           }
         ]
@@ -2143,6 +2173,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -2277,6 +2310,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -2288,7 +2322,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 748,
+        "configLeaves": 752,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -2340,6 +2374,7 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "toc",
           "unnumbered-headings",
           "vertical-writing"
@@ -2374,9 +2409,19 @@
             "detail": "capture.expect.imageMb states 1.4 MB, and the edition weighs 1.17 MB: state 1.2 MB"
           },
           {
+            "check": "C20",
+            "severity": "info",
+            "detail": "capture.expect.cardKb states 38 KB for card.480.webp, which weighs 33 KB, inside its aim of 35 KB: leave it out"
+          },
+          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -2472,13 +2517,13 @@
       }
     },
     "ar": {
-      "hash8": "93ba05b7",
-      "vdtHash": "1575f08aac87dfd9dd6dcabb975a992e3786d90f",
+      "hash8": "2223f4b3",
+      "vdtHash": "95fffdf5321a68902cced0f9d186846c8eb83e03",
       "timings": {
-        "importMs": 1846,
-        "fontsMs": 990,
-        "buildMs": 134,
-        "totalMs": 3871,
+        "importMs": 885,
+        "fontsMs": 276,
+        "buildMs": 127,
+        "totalMs": 1923,
         "builds": 1
       },
       "specimen": {
@@ -2499,7 +2544,7 @@
           "Noto Naskh Arabic"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -2510,7 +2555,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 193750,
+          "bytes": 190972,
           "alt": "الصفحة ١: نهرنا."
         },
         {
@@ -2521,7 +2566,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 112518,
+          "bytes": 112702,
           "alt": "الصفحة ٢: في هذه الوحدة. نهر ألدارا من منبعه إلى البحر. الخريطة في الصفحتين ٦ و٧."
         },
         {
@@ -2639,17 +2684,17 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1763800,
+        "bytes": 1763796,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2107929,
+        "bytes": 2107995,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "a4c5cfba4bd1dbbe",
+            "hash": "4fe864b473d80980",
             "lines": "4295a8bd8800a013"
           }
         ]
@@ -2787,6 +2832,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -2920,6 +2968,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -2931,7 +2980,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 720,
+        "configLeaves": 723,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -2993,6 +3042,7 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "text-direction",
           "toc",
           "unnumbered-headings"
@@ -3022,9 +3072,14 @@
             "detail": "capture.expect.imageMb states 1.4 MB, and the edition weighs 1.19 MB: state 1.2 MB"
           },
           {
+            "check": "C20",
+            "severity": "info",
+            "detail": "capture.expect.cardKb states 38 KB for card.480.webp, which weighs 33 KB, inside its aim of 35 KB: leave it out"
+          },
+          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -3125,13 +3180,13 @@
       }
     },
     "ja": {
-      "hash8": "18a02239",
-      "vdtHash": "1110d8168d79da7a6e445b60696bfe60891de700",
+      "hash8": "a7095c69",
+      "vdtHash": "ba34583f0334ccf6322ce37e84d4076337c340c0",
       "timings": {
-        "importMs": 1311,
-        "fontsMs": 3193,
-        "buildMs": 216,
-        "totalMs": 5464,
+        "importMs": 418,
+        "fontsMs": 786,
+        "buildMs": 112,
+        "totalMs": 1937,
         "builds": 1
       },
       "specimen": {
@@ -3152,7 +3207,7 @@
           "Zen Maru Gothic"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -3163,7 +3218,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 213404,
+          "bytes": 213022,
           "alt": "1ページ：わたしたちの川。"
         },
         {
@@ -3196,7 +3251,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 117692,
+          "bytes": 117726,
           "alt": "4ページ：川が生まれるところ。わき水。この水は、何か月も土の中を 通ってきました。 · 谷川。坂が急で流れが速く、小石はつ るつるです。 · たき。谷川が岩の段から落ちるところ です。"
         },
         {
@@ -3292,22 +3347,19 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1881274,
+        "bytes": 1881279,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2113357,
+        "bytes": 2113417,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "7b2ae6ec9ac89cba",
+            "hash": "182d59ec72e29cce",
             "lines": "26d74f75167cc22f"
           }
-        ],
-        "warnings": [
-          "rubyExceedsLeading 書体はKlee OneとZen Maru Gothic（SIL OFL）・文章はオリジナル（CC BY"
         ]
       },
       "detected": {
@@ -3443,6 +3495,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -3577,6 +3632,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -3588,7 +3644,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 748,
+        "configLeaves": 752,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -3647,6 +3703,7 @@
           "resources",
           "right-binding",
           "ruby",
+          "screen-overrides",
           "toc",
           "unnumbered-headings",
           "vertical-writing"
@@ -3681,9 +3738,19 @@
             "detail": "capture.expect.imageMb states 1.4 MB, and the edition weighs 1.19 MB: state 1.2 MB"
           },
           {
+            "check": "C20",
+            "severity": "info",
+            "detail": "capture.expect.cardKb states 38 KB for card.480.webp, which weighs 33 KB, inside its aim of 35 KB: leave it out"
+          },
+          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -3779,13 +3846,13 @@
       }
     },
     "pt": {
-      "hash8": "e7fc640b",
-      "vdtHash": "aa42654a69b9fdcf8e5b70e0dd9372a164f6b6e4",
+      "hash8": "aed6b44a",
+      "vdtHash": "5edcd5773276990b2ac0ecdd94c85ef715c7d366",
       "timings": {
-        "importMs": 1462,
-        "fontsMs": 541,
-        "buildMs": 47,
-        "totalMs": 3945,
+        "importMs": 937,
+        "fontsMs": 227,
+        "buildMs": 34,
+        "totalMs": 2034,
         "builds": 2
       },
       "specimen": {
@@ -3806,7 +3873,7 @@
           "Nunito"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -3817,7 +3884,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 205578,
+          "bytes": 204126,
           "alt": "Página 1: Nosso rio."
         },
         {
@@ -3850,7 +3917,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 121966,
+          "bytes": 121988,
           "alt": "Página 4: Onde nasce um rio. Uma nascente. A água passou meses debaixo da terra. · Um riacho, íngreme e rápido, com pedrinhas lisas. · Uma cachoeira, onde o riacho cai de um degrau de rocha."
         },
         {
@@ -3945,18 +4012,18 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1730727,
+        "bytes": 1730729,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122255,
+        "bytes": 2122310,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "fb1a5b340631ce6e",
-            "lines": "c73f0275402d129f"
+            "hash": "e6e64a3787ca14bf",
+            "lines": "dfe30060fcbfb25a"
           }
         ]
       },
@@ -4093,6 +4160,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -4226,6 +4296,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -4237,7 +4308,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 720,
+        "configLeaves": 723,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -4302,6 +4373,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "toc",
           "unnumbered-headings"
         ],
@@ -4330,6 +4402,11 @@
             "detail": "every element came back to its source: 62 block, 40 frame, 6 label, 108 line, 1 text"
           },
           {
+            "check": "C20",
+            "severity": "info",
+            "detail": "capture.expect.cardKb states 38 KB for card.480.webp, which weighs 35 KB, inside its aim of 35 KB: leave it out"
+          },
+          {
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 9 −5‰ “No médio curso, os agricultores abrem pequenos c…”"
@@ -4337,7 +4414,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -4388,13 +4465,13 @@
       }
     },
     "fr": {
-      "hash8": "c0ae1014",
-      "vdtHash": "38e8b7d7b28f37dbd10510f212121ba923f16ba8",
+      "hash8": "c2f0aafc",
+      "vdtHash": "0970519988424c7f7bbdf6df02c2b312028ab18f",
       "timings": {
-        "importMs": 999,
-        "fontsMs": 136,
-        "buildMs": 73,
-        "totalMs": 2191,
+        "importMs": 969,
+        "fontsMs": 183,
+        "buildMs": 40,
+        "totalMs": 1972,
         "builds": 2
       },
       "specimen": {
@@ -4415,7 +4492,7 @@
           "Nunito"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -4426,7 +4503,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 209710,
+          "bytes": 208472,
           "alt": "Page 1 : Notre fleuve."
         },
         {
@@ -4554,18 +4631,18 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1732058,
+        "bytes": 1732072,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122756,
+        "bytes": 2122812,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "2dfd51c5efa696eb",
-            "lines": "831115d175db7c93"
+            "hash": "ff6d89957f6f6aa3",
+            "lines": "b65efadcf4940682"
           }
         ]
       },
@@ -4702,6 +4779,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -4835,6 +4915,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -4846,7 +4927,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 720,
+        "configLeaves": 723,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -4911,6 +4992,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "toc",
           "unnumbered-headings"
         ],
@@ -4939,11 +5021,6 @@
             "detail": "every element came back to its source: 62 block, 40 frame, 6 label, 112 line, 1 text"
           },
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 35 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Tiens une éponge mouillée au-dessus d’un plateau…”, p. 8 −10‰ “Les gens se sont toujours installés près des riv…”"
@@ -4951,7 +5028,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -5002,13 +5079,13 @@
       }
     },
     "de": {
-      "hash8": "002cdac5",
-      "vdtHash": "886953aff879dbfa7ef6fc00d3f6e4b3091986af",
+      "hash8": "56b1d4be",
+      "vdtHash": "321ed3c8ea65161d4f8f1c393fabfc3e898d9b8f",
       "timings": {
-        "importMs": 1013,
-        "fontsMs": 679,
-        "buildMs": 44,
-        "totalMs": 4195,
+        "importMs": 971,
+        "fontsMs": 200,
+        "buildMs": 37,
+        "totalMs": 1958,
         "builds": 2
       },
       "specimen": {
@@ -5029,7 +5106,7 @@
           "Nunito"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -5040,7 +5117,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 210238,
+          "bytes": 208766,
           "alt": "Seite 1: Unser Fluss."
         },
         {
@@ -5117,7 +5194,7 @@
           "h": 1333,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 93272,
+          "bytes": 93418,
           "alt": "Seite 8: Die Menschen und der Fluss."
         },
         {
@@ -5168,18 +5245,18 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1732732,
+        "bytes": 1732736,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122674,
+        "bytes": 2122730,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "ac54bdcb78dcdf73",
-            "lines": "43261aa175b9abe5"
+            "hash": "21490eef9a9b6f67",
+            "lines": "e81847f1aed5c221"
           }
         ]
       },
@@ -5316,6 +5393,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -5449,6 +5529,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -5460,7 +5541,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 720,
+        "configLeaves": 723,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -5525,6 +5606,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "toc",
           "unnumbered-headings"
         ],
@@ -5553,11 +5635,6 @@
             "detail": "every element came back to its source: 61 block, 40 frame, 6 label, 117 line, 1 text"
           },
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 35 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 8 −5‰ “Menschen haben sich schon immer gern an Flüssen …”"
@@ -5565,7 +5642,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -5616,13 +5693,13 @@
       }
     },
     "it": {
-      "hash8": "932c9b8e",
-      "vdtHash": "2a7a2de5d1e928a7306991d944f92e3aab520520",
+      "hash8": "1e3d9095",
+      "vdtHash": "f806b4660d0ef634e9d8e308c41880e8a6f4f836",
       "timings": {
-        "importMs": 1847,
-        "fontsMs": 648,
-        "buildMs": 84,
-        "totalMs": 4096,
+        "importMs": 869,
+        "fontsMs": 222,
+        "buildMs": 41,
+        "totalMs": 2008,
         "builds": 2
       },
       "specimen": {
@@ -5643,7 +5720,7 @@
           "Nunito"
         ],
         "pages": 9,
-        "ownLines": 296
+        "ownLines": 289
       },
       "pages": [
         {
@@ -5654,7 +5731,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 207232,
+          "bytes": 206150,
           "alt": "Pagina 1: Il nostro fiume."
         },
         {
@@ -5782,18 +5859,18 @@
       },
       "pdf": {
         "file": "children-textbook-pages.pdf",
-        "bytes": 1730160,
+        "bytes": 1730142,
         "pages": 9
       },
       "sandbox": {
         "file": "children-textbook-pages.postext",
-        "bytes": 2122298,
+        "bytes": 2122354,
         "folio": "207b7a99",
         "chapters": [
           {
             "pages": 9,
-            "hash": "09c509d9f5b9954d",
-            "lines": "d4d95ec16c8b0bc9"
+            "hash": "c04b2f20f49bb5c4",
+            "lines": "bac59dc141c8175f"
           }
         ]
       },
@@ -5930,6 +6007,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].color",
@@ -6063,6 +6143,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -6074,7 +6155,7 @@
           "toc",
           "unorderedLists"
         ],
-        "configLeaves": 720,
+        "configLeaves": 723,
         "designElements": 15,
         "directives": [
           "::::page",
@@ -6139,6 +6220,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "toc",
           "unnumbered-headings"
         ],
@@ -6164,7 +6246,12 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 61 block, 40 frame, 6 label, 107 line, 1 text"
+            "detail": "every element came back to its source: 61 block, 40 frame, 6 label, 106 line, 1 text"
+          },
+          {
+            "check": "C20",
+            "severity": "info",
+            "detail": "capture.expect.cardKb states 38 KB for card.480.webp, which weighs 35 KB, inside its aim of 35 KB: leave it out"
           },
           {
             "check": "C35",
@@ -6174,7 +6261,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
