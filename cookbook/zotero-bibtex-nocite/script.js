@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 097 · A reading list from a Zotero BibTeX export ═══════
 // https://postext.dev/en/cookbook/zotero-bibtex-nocite
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Spectral, IBM Plex Sans Condensed (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Spectral, IBM Plex Sans Condensed (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine,
 } from 'https://esm.sh/postext';
@@ -21,7 +21,7 @@ const colorPalette = Object.entries({ ...palette, 'main-color': palette.accent }
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 // #endregion
 const [TEXT, LABEL] = ['Spectral', 'IBM Plex Sans Condensed'];
-const LEAD = 13.4; // pt
+const LEAD = 14; // pt
 const [TOP, OUTER] = [24, 18]; // mm
 
 // #region answer: Chicago author-date, and a list that holds more than the text cites
@@ -32,9 +32,10 @@ registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }
 const citations = {
   style: 'chicago-author-date', // '(Gieryn 1983)', 'Shapin and Schaffer (1985)'
   link: true, // a citation jumps to its entry
+  hyphenateNames: false, // keep cited authors' surnames whole at line ends
   bibliography: {
     // includeUncited: true is the same as nocite: "@*", set from the design side.
-    fontSize: em(0.94), lineHeight: pt(12.4), hangingIndent: mm(5), entrySpacing: pt(3.5),
+    fontSize: em(0.94), lineHeight: pt(13.6), hangingIndent: mm(5), entrySpacing: pt(4.8),
     doi: 'link', // Zotero's doi field prints as https://doi.org/…; its url field is dropped
   },
 };
@@ -75,8 +76,35 @@ const head = (id, content, parity, edge, x, extra = {}) => ({
 });
 const folio = { color: col('accent') };
 const listName = t({ en: 'HPS 214 · Reading list', es: 'HPS 214 · Lecturas' });
+const levels = [
+  // parity 'any': the H1 opens on the next page, either side (the default waits for a recto).
+  { level: 1, fontFamily: TEXT, fontWeight: 300, fontSize: pt(34), span: 'page',
+    breakBefore: { enabled: true, parity: 'any' }, marginBottom: pt(0), advancedDesign: opener },
+  { level: 2, fontFamily: LABEL, fontSize: pt(10.4), lineHeight: pt(LEAD), fontWeight: 600,
+    marginTop: pt(LEAD), marginBottom: pt(0) },
+];
+// Screen edition (htmlViewer.overrides): continuous flow, compact green band, no running heads.
+const SCREEN_BAND = 86;
+const [sBand, sKicker, sTitle, sRule, sLead] = opener.slot.elements;
+const screenOpener = {
+  enabled: true, minHeight: mm(SCREEN_BAND - 14 + 6),
+  slot: { elements: [
+    { ...sBand,
+      placement: { ...sBand.placement, size: { width: 'fill', height: mm(SCREEN_BAND) } } },
+    { ...sKicker,
+      placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(4) } } },
+    { ...sTitle, fontSize: pt(36),
+      placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { y: mm(5) },
+        size: { width: 'fill', height: 'auto' } } },
+    { ...sRule, placement: { anchor: { to: '#title', edge: 'below' }, offset: { y: mm(5) },
+      size: { width: mm(16) } } },
+    { ...sLead, fontSize: pt(11.5),
+      placement: { anchor: { to: '#rule', edge: 'below' }, offset: { y: mm(4.5) },
+        size: { width: 'fill', height: 'auto' } } },
+  ] },
+};
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette,
   citations,
@@ -87,25 +115,16 @@ const config = () => ({
   },
   layout: { layoutType: 'double', gutterWidth: mm(7) },
   bodyText: {
-    fontFamily: TEXT, fontSize: pt(9.6), lineHeight: pt(LEAD), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('accent'),
+    fontFamily: TEXT, fontSize: pt(10.1), lineHeight: pt(LEAD), color: col('ink'),
+    boldFontWeight: 600, boldColor: col('ink'), italicColor: col('ink'),
+    referenceColor: col('accent'),
     textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
     hyphenation: { enabled: true }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true,
   },
-  headings: {
-    fontFamily: TEXT, color: col('ink'), fontWeight: 600,
-    levels: [
-      // parity 'any': the H1 opens on the next page, either side (the default waits for a recto).
-      { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' },
-        marginBottom: pt(0), advancedDesign: opener },
-      { level: 2, fontFamily: LABEL, fontSize: pt(10), lineHeight: pt(LEAD), fontWeight: 600,
-        color: col('accent'), marginTop: pt(LEAD), marginBottom: pt(0),
-      },
-    ],
-  },
+  headings: { fontFamily: TEXT, color: col('accent'), fontWeight: 600, levels },
   paragraphStyles: [
-    { id: 'colophon', fontFamily: LABEL, fontSize: pt(7), lineHeight: pt(9.5),
+    { id: 'colophon', fontFamily: LABEL, fontSize: pt(7.5), lineHeight: pt(10.5),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
   ],
   header: { elements: [
@@ -115,7 +134,15 @@ const config = () => ({
     head('recto-folio', '{pageNumber}', 'odd', 'top-right', -OUTER, folio),
   ] },
   footer: { elements: [] },
-});
+  htmlViewer: { overrides: {
+    page: { margins: { top: mm(14), bottom: mm(14) } },
+    header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [
+      { ...levels[0], breakBefore: { enabled: false }, advancedDesign: screenOpener },
+      levels[1],
+    ] },
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ '';
@@ -127,7 +154,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'A reading list from Zotero', es: 'Lecturas desde Zotero' }) });
 
 // @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here

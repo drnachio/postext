@@ -65,10 +65,13 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
     bib.lineHeight && lh(bib.lineHeight, bibPx),
     `padding-inline-start: ${bibHang}em`,
     `text-indent: -${bibHang}em`,
+    'margin-block-start: 0.6em',
     `margin-block-end: ${bibGap}em`,
     'text-align: start',
     'hyphens: manual',
   ]));
+  // Keep the 0.6em lead-in only before the first entry of an untitled list (#2154).
+  out.push(rule('p.pt-bib + p.pt-bib, p.pt-bib-title + p.pt-bib', ['margin-block-start: 0']));
   out.push(rule('p.pt-bib a', ['overflow-wrap: anywhere']));
   // A glossary (#1988): term and definition on one line, turnovers hung.
   out.push(rule('dl.pt-gls', ['margin: 0']));

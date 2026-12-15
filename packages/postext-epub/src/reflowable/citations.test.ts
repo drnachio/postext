@@ -134,4 +134,14 @@ describe('reflowable EPUB: bibliography and citation links (#2141)', () => {
     expect(css).toContain('a.pt-cite {\n  color: inherit;\n  text-decoration: none;\n  hyphens: none;\n  -epub-hyphens: none;\n  -webkit-hyphens: none;\n}');
     expect(css).toContain('blockquote p {\n  text-indent: 0;\n}');
   });
+
+  it('separates an untitled bibliography from a preceding paragraph without inflating intra-list gaps (#2154)', async () => {
+    const pub = await buildReflowablePublication([layOut(MD, styledConfig)], {
+      layout: 'reflowable',
+      metadata: { title: 'Reading list', language: 'en', modified: new Date(Date.UTC(2026, 11, 14)) },
+    });
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')!.data);
+    expect(css).toMatch(/p\.pt-bib \{[\s\S]*?margin-block-start: 0\.6em;[\s\S]*?margin-block-end: 0\.364em;[\s\S]*?\}/);
+    expect(css).toContain('p.pt-bib + p.pt-bib, p.pt-bib-title + p.pt-bib {\n  margin-block-start: 0;\n}');
+  });
 });
