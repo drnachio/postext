@@ -46,8 +46,8 @@
     "arabic-fonts-subset"
   ],
   "engine": {
-    "postext": "1.25.0",
-    "postextPdf": "1.25.0"
+    "postext": "1.137.5",
+    "postextPdf": "1.137.5"
   },
   "kit": [
     "core",
@@ -69,7 +69,10 @@
       3
     ],
     "card": "spread",
-    "pages": "all"
+    "pages": "all",
+    "expect": {
+      "imageMb": 1.1
+    }
   },
   "credits": {
     "authors": [
@@ -118,12 +121,31 @@
     "content": "MIT"
   },
   "created": "2026-10-04",
-  "updated": "2026-10-10",
+  "updated": "2026-12-15",
   "related": [
     "qasida-diwan-page",
     "five-chapter-openers"
   ],
   "downloads": {
     "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 80,
+      "shade": "#fdfbf7"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#1f564c"
+    },
+    "surface": {
+      "type": "walnut"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   }
 }
