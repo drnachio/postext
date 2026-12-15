@@ -22,6 +22,50 @@ import { type RichToken, pickSpanFont, scriptMetrics, textWidth, type RichBreakP
 import { hasWordListScript, wordListBreaks } from '../wordLists/index.js';
 import { compoundMask, URL_LIKE_RE, urlBreakIndices, syllabify, dropZeroWidthSpaces, wordBreakPoints } from './wordBreaks.js';
 
+type WordScriptContext = { script: ScriptContext | undefined; rtl: boolean; pieces?: ScriptContext };
+
+interface ScriptMeasurement {
+  readonly whole?: (text: string) => number;
+  readonly upTo?: (text: string) => number;
+  readonly untracked: boolean;
+  readonly fields: Pick<RichToken, 'scriptContext' | 'scriptRtl' | 'wordScript'>;
+}
+
+const PLAIN_MEASURE: ScriptMeasurement = Object.freeze({ untracked: false, fields: Object.freeze({}) });
+
+/** How a word in the context `contextOf` gave it is measured: whole (`whole`,
+ *  undefined: as any text) and up to one of its breaks (`upTo`), the tracking
+ *  it takes, and the fields its token carries. Hoisted out of `tokenizeSpans`
+ *  so words without a script context share {@link PLAIN_MEASURE} (#2160). */
+function scriptMeasure(context: WordScriptContext | undefined, font: string, sc: boolean): ScriptMeasurement {
+  if (!context) return PLAIN_MEASURE;
+  const { script, rtl, pieces } = context;
+  const whole = script ? (text: string): number => (text === '' ? 0 : scriptTextWidth(text, font, script, rtl))
+    : rtl ? (text: string): number => (text === '' ? 0 : rtlTextWidth(text, font))
+    : undefined;
+  // What stands before the word's first letter is measured in its
+  // script; from that letter on, a shaper gives the text that script.
+  const upTo = pieces
+    ? (text: string): number => (text === '' ? 0 : isLetterless(text) ? scriptTextWidth(text, font, pieces, false) : textWidth(text, font, sc))
+    : whole;
+  return {
+    ...(whole ? { whole } : {}),
+    ...(upTo ? { upTo } : {}),
+    untracked: scriptContextUntracked(script),
+    fields: { ...(script ? { scriptContext: script } : {}), ...(rtl ? { scriptRtl: true as const } : {}), ...(pieces ? { wordScript: pieces } : {}) },
+  };
+}
+
+/** Fast first-character check for {@link URL_LIKE_RE} (`http(s)://`, `ftp://`,
+ *  `www.`, `10.xxxx/`): avoids stripping soft hyphens and testing the regex on
+ *  non-URL words (#2160). */
+function mayBeUrlLike(part: string): boolean {
+  if (part.length < 5) return false;
+  const c0 = part.charCodeAt(0);
+  if (c0 !== 0x68 && c0 !== 0x48 && c0 !== 0x66 && c0 !== 0x46 && c0 !== 0x77 && c0 !== 0x57 && c0 !== 0x31 && c0 !== 0xad) return false;
+  return URL_LIKE_RE.test(part.includes('\u00AD') ? part.replace(/\u00AD/g, '') : part);
+}
+
 /** Whether a character style's look sets its run in another face than
  *  the text's (a family, a size, a weight or the italic). */
 function charStyleChangesFace(look: CharStyleLook | undefined): boolean {
@@ -133,33 +177,6 @@ export function tokenizeSpans(
         return script ? { script, rtl } : rtl ? { script: undefined, rtl } : undefined;
       };
 
-  /** How a word in the context `contextOf` gave it is measured: whole
-   *  (`whole`, undefined: as any text) and up to one of its breaks
-   *  (`upTo`), the tracking it takes, and the fields its token carries. */
-  const scriptMeasure = (context: ReturnType<NonNullable<typeof contextOf>>, font: string, sc: boolean): {
-    whole?: (text: string) => number;
-    upTo?: (text: string) => number;
-    untracked: boolean;
-    fields: Pick<RichToken, 'scriptContext' | 'scriptRtl' | 'wordScript'>;
-  } => {
-    if (!context) return { untracked: false, fields: {} };
-    const { script, rtl, pieces } = context;
-    const whole = script ? (text: string): number => (text === '' ? 0 : scriptTextWidth(text, font, script, rtl))
-      : rtl ? (text: string): number => (text === '' ? 0 : rtlTextWidth(text, font))
-      : undefined;
-    // What stands before the word's first letter is measured in its
-    // script; from that letter on, a shaper gives the text that script.
-    const upTo = pieces
-      ? (text: string): number => (text === '' ? 0 : isLetterless(text) ? scriptTextWidth(text, font, pieces, false) : textWidth(text, font, sc))
-      : whole;
-    return {
-      ...(whole ? { whole } : {}),
-      ...(upTo ? { upTo } : {}),
-      untracked: scriptContextUntracked(script),
-      fields: { ...(script ? { scriptContext: script } : {}), ...(rtl ? { scriptRtl: true as const } : {}), ...(pieces ? { wordScript: pieces } : {}) },
-    };
-  };
-
   for (const span of spans) {
     // A run that names its language (`:ltr[…]{lang=en}`) is measured in it,
     // in a document shaped in its own (#764); its tokens say so, for what
@@ -248,8 +265,8 @@ export function tokenizeSpans(
       const partAt = partStart;
       partStart += part.length;
       const isSpace = isBreakingSpaceRun(part);
-      if (!isSpace && (span.url || URL_LIKE_RE.test(part.replace(/\u00AD/g, ''))) && !(letterSpacingPx !== 0 && joiningScriptIn(part))) {
-        const clean = part.replace(/\u00AD/g, '');
+      if (!isSpace && (span.url || mayBeUrlLike(part)) && !(letterSpacingPx !== 0 && joiningScriptIn(part))) {
+        const clean = part.includes('\u00AD') ? part.replace(/\u00AD/g, '') : part;
         // An address is one script run: its pieces with no letter
         // (`10.1006/`, `.2001`) are measured in the script they have in
         // it, and an address with no letter at all in its context's (#725).
@@ -299,7 +316,7 @@ export function tokenizeSpans(
       // tracking, as the Arabic words around it take none.
       // A word with a letter: its pieces with no letter (`COVID-` | `19`)
       // in the script they have inside it.
-      const measured = scriptMeasure(contextOf && !isSpace && !cjk ? contextOf(clean, partAt, part.length, font) : undefined, font, sc);
+      const measured = contextOf && !isSpace && !cjk ? scriptMeasure(contextOf(clean, partAt, part.length, font), font, sc) : PLAIN_MEASURE;
       const untracked = measured.untracked;
       const wordSpacing = isSpace ? letterSpacingPx : untracked ? 0 : wordLetterSpacing(clean, letterSpacingPx);
       const inScript = measured.whole;

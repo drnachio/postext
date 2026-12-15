@@ -261,42 +261,86 @@ export interface DocumentTexts {
   complete?: true;
 }
 
+const ASCII_CHARS: readonly string[] = Array.from({ length: 128 }, (_, i) => String.fromCharCode(i));
+
 export function readDocumentTexts(doc: VDTDocument): DocumentTexts {
-  const out = new Map<string, Set<string>>();
-  // The texts already read in each font: a word set again adds nothing.
-  const read = new Map<string, Set<string>>();
+  // Per-font BMP bitset (Uint32Array(2048) = 8 KB) + astral set (#2160):
+  // checks each code point at most once in exact first-appearance order
+  // without per-segment Set<string> hashing or JS string iterators.
+  interface FontScan {
+    chars: Set<string>;
+    bmp: Uint32Array;
+    astral?: Set<number>;
+  }
+  const scans = new Map<string, FontScan>();
   let font0: string | undefined;
-  let set0!: Set<string>;
-  let read0!: Set<string>;
+  let scan0!: FontScan;
   const add: Add = (font, text) => {
     if (!font || !text) return;
     if (font !== font0) {
-      let set = out.get(font);
-      if (!set) {
-        out.set(font, (set = new Set()));
-        read.set(font, new Set());
-      }
+      let scan = scans.get(font);
+      if (!scan) scans.set(font, (scan = { chars: new Set(), bmp: new Uint32Array(2048) }));
       font0 = font;
-      set0 = set;
-      read0 = read.get(font)!;
+      scan0 = scan;
     }
-    // One look-up for a text read before (#1635): adding tells.
-    const before = read0.size;
-    read0.add(text);
-    if (read0.size === before) return;
-    for (const ch of text) if (!set0.has(ch) && !skippedChar(ch)) set0.add(ch);
+    const bmp = scan0.bmp;
+    const set = scan0.chars;
+    const len = text.length;
+    for (let i = 0; i < len; i++) {
+      const c = text.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff) {
+        if (i + 1 < len) {
+          const lo = text.charCodeAt(i + 1);
+          if (lo >= 0xdc00 && lo <= 0xdfff) {
+            i++;
+            const cp = ((c - 0xd800) << 10) + (lo - 0xdc00) + 0x10000;
+            let astral = scan0.astral;
+            if (!astral) scan0.astral = astral = new Set();
+            if (!astral.has(cp)) {
+              astral.add(cp);
+              const ch = String.fromCodePoint(cp);
+              if (!SKIPPED.test(ch)) set.add(ch);
+            }
+          }
+        }
+        continue;
+      }
+      const wordIdx = c >>> 5;
+      const bit = 1 << (c & 31);
+      if ((bmp[wordIdx]! & bit) !== 0) continue;
+      bmp[wordIdx] = bmp[wordIdx]! | bit;
+      if (c < 0x80) {
+        if (c > 0x20 && c !== 0x7f) set.add(ASCII_CHARS[c]!);
+      } else if (c < 0xdc00 || c > 0xdfff) {
+        const ch = String.fromCharCode(c);
+        if (!SKIPPED.test(ch)) set.add(ch);
+      }
+    }
   };
   const blocks = new Set(doc.blocks);
-  for (const page of doc.pages) for (const b of [...(page.floats ?? []), ...(page.marginNotes ?? [])]) blocks.add(b);
+  for (const page of doc.pages) {
+    if (page.floats) for (const b of page.floats) blocks.add(b);
+    if (page.marginNotes) for (const b of page.marginNotes) blocks.add(b);
+  }
   for (const block of blocks) {
-    const texts = keptTexts(block, readBlockTexts);
-    for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
+    if (standsAsMade(block)) {
+      const texts = keptTexts(block, readBlockTexts);
+      for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
+    } else {
+      readBlockTexts(block, add);
+    }
   }
   for (const page of doc.pages) {
-    const texts = keptTexts(page, (p, a) => walkTexts(p, a));
-    for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
+    if (standsAsMade(page)) {
+      const texts = keptTexts(page, (p, a) => walkTexts(p, a));
+      for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
+    } else {
+      walkTexts(page, add);
+    }
   }
-  return { chars: out, texts: read, complete: true };
+  const out = new Map<string, Set<string>>();
+  for (const [font, scan] of scans) out.set(font, scan.chars);
+  return { chars: out, texts: new Map(), complete: true };
 }
 
 /** The texts of a block or a page that stands as the build before made

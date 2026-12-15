@@ -49,6 +49,9 @@ export function glyphFallbackPlaces(doc: VDTDocument, options: Pick<GlyphFallbac
     /** The texts the caller's reading found in this shorthand, when the
      *  face has every character of them: none lacks anything (#1635). */
     whole?: ReadonlySet<string>;
+    /** True when a complete reading confirmed this shorthand lacks no glyphs
+     *  anywhere in the document (#2160). */
+    allWhole?: boolean;
   }
   const NONE: readonly string[] = [];
   const fonts = new Map<string, Checked | null>();
@@ -73,8 +76,13 @@ export function glyphFallbackPlaces(doc: VDTDocument, options: Pick<GlyphFallbac
         if (!shared) faces.set(key, (shared = { lacks: new Map(), texts: new Map() }));
         c = { face, key, rest: fontStringFamilies(font).slice(1).filter((f) => f.toLowerCase() !== face.family.toLowerCase()), ...shared };
         const chars = options.reading?.chars.get(font);
-        const texts = options.reading?.texts.get(font);
-        if (chars && texts && !lacksAny(c, chars)) c.whole = texts;
+        if (chars && !lacksAny(c, chars)) {
+          if (options.reading?.complete) c.allWhole = true;
+          else {
+            const texts = options.reading?.texts.get(font);
+            if (texts) c.whole = texts;
+          }
+        }
       }
     }
     fonts.set(font, c);
@@ -111,7 +119,7 @@ export function glyphFallbackPlaces(doc: VDTDocument, options: Pick<GlyphFallbac
   // When the caller's whole reading found every face whole for every text
   // it set (most documents), no block can have a place: the document is
   // not read a second time (#1637).
-  if (options.reading?.complete && [...options.reading.chars.keys()].every((font) => checked(font)?.whole !== undefined || checked(font) === null)) return out;
+  if (options.reading?.complete && [...options.reading.chars.keys()].every((font) => { const c = checked(font); return c === null || c.allWhole === true || c.whole !== undefined; })) return out;
   for (let pageIndex = 0; pageIndex < doc.pages.length && out.length < GLYPH_FALLBACK_PLACES; pageIndex++) {
     const page = doc.pages[pageIndex]!;
     const blocks = [...page.columns.flatMap((c) => c.blocks), ...(page.floats ?? []), ...(page.marginNotes ?? [])];
@@ -121,7 +129,7 @@ export function glyphFallbackPlaces(doc: VDTDocument, options: Pick<GlyphFallbac
       const add: Add = (font, text) => {
         if (!font || !text) return;
         const c = checked(font);
-        if (!c || c.whole?.has(text)) return;
+        if (!c || c.allWhole || c.whole?.has(text)) return;
         const lacking = lackingIn(c, text);
         if (lacking.length === 0) return;
         let e = found.get(c.key);

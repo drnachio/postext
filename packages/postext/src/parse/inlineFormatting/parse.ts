@@ -11,6 +11,35 @@ import { MARKUP_BOUNDARY, restoreEscapes, replaceMarkSyntax, protectEscapes, INL
 
 const STAR_BOLD_RE = new RegExp(`${starsOpen(2)}(.+?)${starsClose(2)}`, 'gu');
 const STAR_ITALIC_RE = new RegExp(`${starsOpen(1)}(.+?)${starsClose(1)}`, 'gu');
+// Triple markers (bold+italic) first, then double (bold) — longest first.
+// Hoisted once at module load (#2160); callers reset `lastIndex = 0` before
+// each non-re-entrant exec loop.
+const BOLD_RE = new RegExp(
+  `${starsOpen(3)}(.+?)${starsClose(3)}|${underscores(3)}(.+?)${underscoresClose(3)}|${starsOpen(2)}(.+?)${starsClose(2)}|${underscores(2)}(.+?)${underscoresClose(2)}`,
+  'gu',
+);
+const ITALIC_RE = new RegExp(`${starsOpen(1)}(.+?)${starsClose(1)}|${underscores(1)}(.+?)${underscoresClose(1)}`, 'gu');
+
+/** Whether `text` contains any character that any pass of
+ *  {@link parseInlineFormatting} or {@link stripInlineFormatting} can react
+ *  to: emphasis/script/code/escape/link/directive/annotation delimiters or
+ *  private-use placeholders/marks (U+E100–U+E27F). When false, the text is
+ *  guaranteed to pass through every stage unchanged (#2160). */
+function hasInlineMarkupChars(text: string, plusUnderline: boolean): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (
+      c === 0x2a /* * */ || c === 0x5f /* _ */ || c === 0x5c /* \ */ ||
+      c === 0x7e /* ~ */ || c === 0x5e /* ^ */ || c === 0x60 /* ` */ ||
+      c === 0x5b /* [ */ || c === 0x7b /* { */ ||
+      (plusUnderline && c === 0x2b /* + */) ||
+      (c >= 0xe100 && c <= 0xe27f)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /** The text {@link parseInlineFormatting} sets, without its spans: each
  *  mark taken out leaves a {@link MARKUP_BOUNDARY}, as the parser's own
@@ -18,6 +47,7 @@ const STAR_ITALIC_RE = new RegExp(`${starsOpen(1)}(.+?)${starsClose(1)}`, 'gu');
  *  emphasis in a heading as it does in a paragraph. `options` as
  *  {@link parseInlineFormatting} takes them. */
 export function stripInlineFormatting(text: string, options?: InlineFormatOptions): string {
+  if (!hasInlineMarkupChars(text, options?.plusUnderline === true)) return text.trim();
   const b = MARKUP_BOUNDARY;
   const wrap = (_: string, inner: string): string => b + inner + b;
   const around = (inner: string): string => b + inner + b;
@@ -153,10 +183,14 @@ function splitItalicSpans(text: string, bold: boolean, forcedItalic: boolean, ou
     if (text.length > 0) splitScriptSpans(text, bold, true, out);
     return;
   }
-  const italicRe = new RegExp(`${starsOpen(1)}(.+?)${starsClose(1)}|${underscores(1)}(.+?)${underscoresClose(1)}`, 'gu');
+  if (!text.includes('*') && !text.includes('_')) {
+    if (text.length > 0) splitScriptSpans(text, bold, false, out);
+    return;
+  }
+  ITALIC_RE.lastIndex = 0;
   let last = 0;
   let m: RegExpExecArray | null;
-  while ((m = italicRe.exec(text)) !== null) {
+  while ((m = ITALIC_RE.exec(text)) !== null) {
     if (m.index > last) {
       const before = text.slice(last, m.index);
       if (before.length > 0) splitScriptSpans(before, bold, false, out);
@@ -179,6 +213,9 @@ function splitItalicSpans(text: string, bold: boolean, forcedItalic: boolean, ou
  * #1465).
  */
 export function parseInlineFormatting(text: string, options?: InlineFormatOptions): InlineSpan[] {
+  if (!hasInlineMarkupChars(text, options?.plusUnderline === true)) {
+    return text.length === 0 ? [] : [{ text, bold: false, italic: false }];
+  }
   // Links keep their text between two marks while the emphasis scanners
   // run — so a link inside, across or around emphasis never changes how
   // the text splits into spans — and become ranges once the spans exist.
@@ -214,30 +251,30 @@ export function parseInlineFormatting(text: string, options?: InlineFormatOption
   const cleaned = options?.plusUnderline ? markUnderline(strikes, underline) : strikes;
   const spans: InlineSpan[] = [];
 
-  // Triple markers (bold+italic) first, then double (bold) — longest first.
-  const boldRe = new RegExp(
-    `${starsOpen(3)}(.+?)${starsClose(3)}|${underscores(3)}(.+?)${underscoresClose(3)}|${starsOpen(2)}(.+?)${starsClose(2)}|${underscores(2)}(.+?)${underscoresClose(2)}`,
-    'gu',
-  );
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
+  if (!cleaned.includes('*') && !cleaned.includes('_')) {
+    if (cleaned.length > 0) splitScriptSpans(cleaned, false, false, spans);
+  } else {
+    BOLD_RE.lastIndex = 0;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
 
-  while ((match = boldRe.exec(cleaned)) !== null) {
-    if (match.index > lastIndex) {
-      splitItalicSpans(cleaned.slice(lastIndex, match.index), false, false, spans);
+    while ((match = BOLD_RE.exec(cleaned)) !== null) {
+      if (match.index > lastIndex) {
+        splitItalicSpans(cleaned.slice(lastIndex, match.index), false, false, spans);
+      }
+      const triple = match[1] ?? match[2];
+      if (triple !== undefined) {
+        splitItalicSpans(triple, true, true, spans);
+      } else {
+        const inner = match[3] ?? match[4]!;
+        splitItalicSpans(inner, true, false, spans);
+      }
+      lastIndex = match.index + match[0].length;
     }
-    const triple = match[1] ?? match[2];
-    if (triple !== undefined) {
-      splitItalicSpans(triple, true, true, spans);
-    } else {
-      const inner = match[3] ?? match[4]!;
-      splitItalicSpans(inner, true, false, spans);
-    }
-    lastIndex = match.index + match[0].length;
-  }
 
-  if (lastIndex < cleaned.length) {
-    splitItalicSpans(cleaned.slice(lastIndex), false, false, spans);
+    if (lastIndex < cleaned.length) {
+      splitItalicSpans(cleaned.slice(lastIndex), false, false, spans);
+    }
   }
 
   if (spans.length === 0) {

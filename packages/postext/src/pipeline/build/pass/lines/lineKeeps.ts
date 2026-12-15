@@ -4,7 +4,7 @@
 // Part of placeLines (placeLines.ts), split out of its loop in #1276.
 import type { LineIteration, StepJump } from './lineIteration.js';
 import type { HeadingLevelResolver } from '../../../sections/headingStyles.js';
-import { type VDTDocument, type ResolvedConfig, type VDTPage, type BoundingBox, type VDTColumn, type VDTBlock, type VDTLine, type VDTBlockType, createVDTBlock } from '../../../../vdt.js';
+import { type VDTDocument, type ResolvedConfig, type VDTPage, type BoundingBox, type VDTColumn, type VDTBlock, type VDTLine, createVDTBlock } from '../../../../vdt.js';
 import type { PassState } from '../state.js';
 import type { ContentBlock, ListKind } from '../../../../parse/index.js';
 import { type PlacementCursor, FIT_EPS, resetLinePositions, placeBlockInColumn, advanceToNextColumn } from '../../../blocks/placement.js';
@@ -55,24 +55,6 @@ export interface LineKeepsDeps {
   firstListItemStarts: (leadIdx: number, roomPx: number, width: number, ctx: BlockMeasureContext) => boolean;
   citedFootTake: (blockIdx: number, col: VDTColumn, roomAfter: number) => number;
   tocGroupNeed: (idx: number, width: number) => { whole: number; lead: number; } | undefined;
-  blockTurn: BlockIteration;
-  rawBlock: ContentBlock;
-  blockMeasureCtx: BlockMeasureContext;
-  id: string;
-  prefixLen: number;
-  vdtType: VDTBlockType;
-  headingLevel: number | undefined;
-  numberPrefix: string | undefined;
-  numberSeparator: string | undefined;
-  absoluteSourceMap: number[];
-  hiddenHeading: boolean;
-  headingNumber: number | undefined;
-  style: BlockStyle;
-  lineSpan: number | undefined;
-  shouldSnapToGrid: boolean;
-  nextBlock: ContentBlock | null;
-  endsWithColon: boolean;
-  nextIsVerse: boolean;
 }
 
 export function createLineKeeps(deps: LineKeepsDeps) {
@@ -82,12 +64,15 @@ export function createLineKeeps(deps: LineKeepsDeps) {
     citedLinesPlaced, onNewPage, notesPrefixCost, balanceExtraInColumn, stampBlockExtras,
     opensDefaultOpener, underOpenerHeadFloat, rollbackHeadings, shortListRule, shortListFrom,
     trailingHeadingRun, headingRunMayLeave, shortListNeed, firstListItemStarts, citedFootTake,
-    tocGroupNeed, blockTurn, rawBlock, blockMeasureCtx, id, prefixLen, vdtType, headingLevel,
-    numberPrefix, numberSeparator, absoluteSourceMap, hiddenHeading, headingNumber, style, lineSpan,
-    shouldSnapToGrid, nextBlock, endsWithColon, nextIsVerse
+    tocGroupNeed
   } = deps;
   /** Applies the keep rules; `continue` when they move the lines on. */
-  const keepLinesTogether = (lineTurn: LineIteration): StepJump => {
+  const keepLinesTogether = (blockTurn: BlockIteration, lineTurn: LineIteration): StepJump => {
+    const {
+      rawBlock, blockMeasureCtx, id, prefixLen, vdtType, headingLevel, numberPrefix, numberSeparator,
+      absoluteSourceMap, hiddenHeading, headingNumber, style, lineSpan, shouldSnapToGrid, nextBlock,
+      endsWithColon, nextIsVerse
+    } = blockTurn;
     const {
       curCol, isFirstInColumn, openerHead, totalRemainHeight
     } = lineTurn;

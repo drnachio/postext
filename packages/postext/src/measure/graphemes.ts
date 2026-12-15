@@ -14,9 +14,25 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
  *  Hangul jamo. Anything else counts its length. */
 const COMPLEX_RE = /[\p{M}\u200D\uFE00-\uFE0F\u1100-\u11FF\u{10000}-\u{10FFFF}\uD800-\uDFFF]|\r\n/u;
 
+/** True when `text` cannot match {@link COMPLEX_RE}: code units below U+0300
+ *  (no CR LF) and CJK Unified Ideographs U+4E00–U+9FFF have no combining
+ *  marks, joiners, variation selectors or surrogates (#2160). */
+function isSimpleGraphemes(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x0300) {
+      if (c === 0x0d && text.charCodeAt(i + 1) === 0x0a) return false;
+      continue;
+    }
+    if (c >= 0x4e00 && c <= 0x9fff) continue;
+    return !COMPLEX_RE.test(text);
+  }
+  return true;
+}
+
 /** How many graphemes `text` holds. */
 export function graphemeCount(text: string): number {
-  if (!COMPLEX_RE.test(text)) return text.length;
+  if (isSimpleGraphemes(text)) return text.length;
   let n = 0;
   const it = segmenter.segment(text)[Symbol.iterator]();
   while (!it.next().done) n++;
@@ -25,7 +41,7 @@ export function graphemeCount(text: string): number {
 
 /** The graphemes of `text`, in order. */
 export function graphemesOf(text: string): string[] {
-  if (!COMPLEX_RE.test(text)) return Array.from(text);
+  if (isSimpleGraphemes(text)) return Array.from(text);
   return Array.from(segmenter.segment(text), (g) => g.segment);
 }
 
@@ -33,7 +49,7 @@ export function graphemesOf(text: string): string[] {
 export function lastGrapheme(text: string): string {
   if (text.length === 0) return '';
   const tail = text.length > 24 ? text.slice(-24) : text;
-  if (!COMPLEX_RE.test(tail)) return text[text.length - 1]!;
+  if (isSimpleGraphemes(tail)) return text[text.length - 1]!;
   const all = graphemesOf(tail);
   return all[all.length - 1] ?? '';
 }

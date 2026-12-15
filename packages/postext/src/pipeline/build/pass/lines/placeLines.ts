@@ -85,77 +85,59 @@ export function createPlaceLines(deps: PlaceLinesDeps) {
     trailingHeadingRun, headingRunMayLeave, rollbackIndexGroup, shortListRule, shortListFrom,
     shortListNeed, firstListItemStarts, citedFootTake, tocGroupNeed
   } = deps;
+  // Hoist the 6 line-placement handlers once per pass instead of allocating
+  // new closures and ~183-property dep bags on every block (#2160).
+  const { openLineColumn } = createLineColumn({
+    doc, cursor, regateCitedFloats, openFloatWraps, openerHeadSpacing, enterBand,
+  });
+  const { measureLineRoom } = createLineRoom({
+    state, headingLevels, resolved, baselineGrid, balanceExtraPx, looseOutcome, contentBlocks,
+    regateCitedFloats, reservedOf, notesPrefixCost, pendingBeforeSelfSnapping, addBalanceExtra,
+    balanceExtraInColumn, underOpenerHeadFloat,
+  });
+  const { keepLinesTogether } = createLineKeeps({
+    headingLevels, doc, resolved, dpi, baselineGrid, state, chapterNumberByBlock, designFramesOn,
+    contentBlocks, pageWidthPx, pageHeightPx, cursor, resourceById, bodyStyle, columnHeadKept,
+    citedLinesPlaced, onNewPage, notesPrefixCost, balanceExtraInColumn, stampBlockExtras,
+    opensDefaultOpener, underOpenerHeadFloat, rollbackHeadings, shortListRule, shortListFrom,
+    trailingHeadingRun, headingRunMayLeave, shortListNeed, firstListItemStarts, citedFootTake,
+    tocGroupNeed,
+  });
+  const { fitWholeBlock } = createLineFit({
+    state, baselineGrid, resolved, doc, headingLevels, contentBlocks, pageWidthPx, pageHeightPx,
+    bodyOffset, uncappedBottoms, cursor, bodyStyle, onNewPage, citedLinesPlaced, stampBlockExtras,
+    reserveOpenerBand, headingMayCloseColumn, rollbackHeadings, markSideObstacles, noteHeadingClaim,
+    trailingHeadingRun, rollbackIndexGroup,
+  });
+  const { splitOrMoveOn } = createLineSplit({
+    resolved, state, doc, pageWidthPx, pageHeightPx, uncappedBottoms, cursor, gateCitedFloats,
+    regateCitedFloats, citedLinesPlaced, onNewPage, reservedOf, balanceExtraInColumn, stampBlockExtras,
+    rollbackHeadings, trailingHeadingRun, headingRunMayLeave,
+  });
+  const { setLinePart } = createLineSet({
+    doc, headingLevels, state, bodyOffset, cursor, citedLinesPlaced, stampBlockExtras,
+    reserveOpenerBand, markSideObstacles, noteHeadingClaim,
+  });
+
   /** Places the block's lines until none is left. */
   const placeLines = (blockTurn: BlockIteration): void => {
-    const {
-      rawBlock, id, blockMeasureCtx, collapseTail, styleOverride, looseLines, tryLoose, prefixLen,
-      absoluteSourceMap, mathDisplayRender, vdtType, headingLevel, numberPrefix, numberSeparator,
-      headingNumber, listBullet, listKind, hiddenHeading, lineSpan, style, finalizeListItem,
-      nextBlock, nextIsListItem, itemGapPx, nextIsHeading, shouldSnapToGrid, canSplit,
-      guardedColumnEnds, wrapsBeside, rebreaksForColumn, measureForColumns, endsWithColon,
-      nextIsVerse
-    } = blockTurn;
-
-    const { openLineColumn } = createLineColumn({
-      doc, cursor, regateCitedFloats, openFloatWraps, openerHeadSpacing, enterBand, blockTurn, rawBlock,
-      blockMeasureCtx, styleOverride, vdtType, style, wrapsBeside, rebreaksForColumn
-    });
-    const { measureLineRoom } = createLineRoom({
-      state, headingLevels, resolved, baselineGrid, balanceExtraPx, looseOutcome, contentBlocks,
-      regateCitedFloats, reservedOf, notesPrefixCost, pendingBeforeSelfSnapping, addBalanceExtra,
-      balanceExtraInColumn, underOpenerHeadFloat, blockTurn, rawBlock, blockMeasureCtx, styleOverride,
-      tryLoose, looseLines, vdtType, style, lineSpan, listKind, wrapsBeside
-    });
-    const { keepLinesTogether } = createLineKeeps({
-      headingLevels, doc, resolved, dpi, baselineGrid, state, chapterNumberByBlock, designFramesOn,
-      contentBlocks, pageWidthPx, pageHeightPx, cursor, resourceById, bodyStyle, columnHeadKept,
-      citedLinesPlaced, onNewPage, notesPrefixCost, balanceExtraInColumn, stampBlockExtras,
-      opensDefaultOpener, underOpenerHeadFloat, rollbackHeadings, shortListRule, shortListFrom,
-      trailingHeadingRun, headingRunMayLeave, shortListNeed, firstListItemStarts, citedFootTake,
-      tocGroupNeed, blockTurn, rawBlock, blockMeasureCtx, id, prefixLen, vdtType, headingLevel,
-      numberPrefix, numberSeparator, absoluteSourceMap, hiddenHeading, headingNumber, style, lineSpan,
-      shouldSnapToGrid, nextBlock, endsWithColon, nextIsVerse
-    });
-    const { fitWholeBlock } = createLineFit({
-      state, baselineGrid, resolved, doc, headingLevels, contentBlocks, pageWidthPx, pageHeightPx,
-      bodyOffset, uncappedBottoms, cursor, bodyStyle, onNewPage, citedLinesPlaced, stampBlockExtras,
-      reserveOpenerBand, headingMayCloseColumn, rollbackHeadings, markSideObstacles, noteHeadingClaim,
-      trailingHeadingRun, rollbackIndexGroup, blockTurn, blockMeasureCtx, id, rawBlock, prefixLen,
-      collapseTail, vdtType, headingLevel, numberPrefix, numberSeparator, mathDisplayRender,
-      absoluteSourceMap, style, headingNumber, hiddenHeading, finalizeListItem, listBullet,
-      nextIsHeading, nextBlock, shouldSnapToGrid, nextIsListItem, itemGapPx
-    });
-    const { splitOrMoveOn } = createLineSplit({
-      resolved, state, doc, pageWidthPx, pageHeightPx, uncappedBottoms, cursor, gateCitedFloats,
-      regateCitedFloats, citedLinesPlaced, onNewPage, reservedOf, balanceExtraInColumn, stampBlockExtras,
-      rollbackHeadings, trailingHeadingRun, headingRunMayLeave, blockTurn, looseLines, blockMeasureCtx,
-      rawBlock, id, prefixLen, vdtType, headingLevel, numberPrefix, numberSeparator, absoluteSourceMap,
-      style, headingNumber, finalizeListItem, canSplit, guardedColumnEnds, measureForColumns
-    });
-    const { setLinePart } = createLineSet({
-      doc, headingLevels, state, bodyOffset, cursor, citedLinesPlaced, stampBlockExtras,
-      reserveOpenerBand, markSideObstacles, noteHeadingClaim, blockTurn, id, rawBlock, prefixLen,
-      vdtType, headingLevel, numberPrefix, numberSeparator, absoluteSourceMap, style, headingNumber,
-      hiddenHeading, finalizeListItem, listBullet, nextIsListItem, itemGapPx
-    });
-
+    const lineTurn = {} as LineIteration;
     while (blockTurn.remainingLines.length > 0) {
-      const lineTurn = {} as LineIteration;
-      openLineColumn(lineTurn);
-      if (measureLineRoom(lineTurn) === 'continue') continue;
-      const jump = keepLinesTogether(lineTurn);
+      openLineColumn(blockTurn, lineTurn);
+      if (measureLineRoom(blockTurn, lineTurn) === 'continue') continue;
+      const jump = keepLinesTogether(blockTurn, lineTurn);
       if (jump === 'continue') continue;
       if (jump === 'break') break;
 
-      const jump1 = fitWholeBlock(lineTurn);
+      const jump1 = fitWholeBlock(blockTurn, lineTurn);
       if (jump1 === 'continue') continue;
       if (jump1 === 'break') break;
 
-      const jump2 = splitOrMoveOn(lineTurn);
+      const jump2 = splitOrMoveOn(blockTurn, lineTurn);
       if (jump2 === 'continue') continue;
       if (jump2 === 'break') break;
 
-      if (setLinePart(lineTurn) === 'break') break;
+      if (setLinePart(blockTurn, lineTurn) === 'break') break;
     }
   };
   return { placeLines };

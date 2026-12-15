@@ -59,9 +59,21 @@ const ARABIC_MARK_BELOW_RE = /[ٍِٕٖٜٟۣ۪ۭ࣏࣍-࣒ࣣࣦࣩ࣭-࣯ࣶ�
 /** Arabic-script letters (and marks): what is estimated as Arabic. */
 const ARABIC_SCRIPT_RE = /[؀-ۿݐ-ݿࡰ-ࣿﭐ-﷿ﹰ-﻿]/;
 
-/** Whether `text` holds an Arabic vowel or Qurʾānic mark. */
+/** Whether `text` holds an Arabic vowel or Qurʾānic mark. Fast BMP
+ *  code-point scan matching {@link ARABIC_MARK_RE} bit-for-bit (#2160). */
 export function hasArabicMarks(text: string): boolean {
-  return ARABIC_MARK_RE.test(text);
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x0610 || c > 0x08ff) continue;
+    if (
+      (c >= 0x064b && c <= 0x065f) ||
+      c === 0x0670 ||
+      (c >= 0x0610 && c <= 0x061a) ||
+      (c >= 0x06d6 && c <= 0x06ed && c !== 0x06dd && c !== 0x06de && c !== 0x06e5 && c !== 0x06e6 && c !== 0x06e9) ||
+      (c >= 0x08ca && c <= 0x08ff && c !== 0x08e2)
+    ) return true;
+  }
+  return false;
 }
 
 /**
@@ -110,7 +122,7 @@ function currentInkCaches(): void {
   if (generation === inkGeneration) return;
   inkGeneration = generation;
   dropInkBoxes();
-  profileCache = new Map();
+  dropProfiles();
 }
 
 function dropInkBoxes(): void {
@@ -235,17 +247,55 @@ export function lineWordInks(line: VDTLine, block: BlockLike): WordInk[] {
 const round = (v: number): number => Math.round(v * 1000) / 1000;
 
 /** Ink profiles painted, per measuring language, font and text (`null`:
- *  none could be), kept as the ink boxes are. */
-let profileCache = new Map<string, InkProfile | null>();
-const MAX_PROFILE_ENTRIES = 5_000;
+ *  none could be), kept as the ink boxes are, with a scoped map and
+ *  quarter-capacity FIFO eviction to avoid full-cache thrashing (#2160). */
+let profileCache = new Map<string, Map<string, InkProfile | null>>();
+let profileEntries = 0;
+let profileScope: { language: string; font: string; words: Map<string, InkProfile | null> } | null = null;
+const MAX_PROFILE_ENTRIES = 50_000;
+
+function dropProfiles(): void {
+  profileCache = new Map();
+  profileEntries = 0;
+  profileScope = null;
+}
+
+function evictProfileQuarter(): void {
+  let drop = MAX_PROFILE_ENTRIES >> 2;
+  for (const [scopeKey, words] of profileCache) {
+    if (drop <= 0) break;
+    if (words.size <= drop) {
+      drop -= words.size;
+      profileEntries -= words.size;
+      profileCache.delete(scopeKey);
+      if (profileScope?.words === words) profileScope = null;
+      continue;
+    }
+    for (const k of words.keys()) {
+      words.delete(k);
+      profileEntries--;
+      if (--drop <= 0) break;
+    }
+  }
+}
 
 function profileOf(word: PlacedWord): InkProfile | null {
-  const key = `${measureLanguageKey()}\u0000${word.font}\u0000${word.text}`;
-  let profile = profileCache.get(key);
+  const language = measureLanguageKey();
+  if (!profileScope || profileScope.font !== word.font || profileScope.language !== language) {
+    const key = `${language}\u0000${word.font}`;
+    let words = profileCache.get(key);
+    if (!words) profileCache.set(key, (words = new Map()));
+    profileScope = { language, font: word.font, words };
+  }
+  let profile = profileScope.words.get(word.text);
   if (profile === undefined) {
-    if (profileCache.size >= MAX_PROFILE_ENTRIES) profileCache = new Map();
+    if (profileEntries >= MAX_PROFILE_ENTRIES) {
+      evictProfileQuarter();
+      return profileOf(word);
+    }
     profile = measureInkProfile(word.text, word.font);
-    profileCache.set(key, profile);
+    profileScope.words.set(word.text, profile);
+    profileEntries++;
   }
   return profile;
 }
@@ -312,6 +362,60 @@ function keptAnswer(doc: VDTDocument, block: VDTBlock): Map<number, ContentWarni
   return page && standsAsMade(page) ? columnWarnings.get(page) : undefined;
 }
 
+interface SortedWords {
+  sorted: PlacedWord[];
+  maxX1: number[];
+}
+
+interface ColumnLine {
+  line: VDTLine;
+  block: VDTBlock;
+  words: PlacedWord[];
+  em: number;
+  hasMarked: boolean;
+  allMarked: boolean;
+  maxAbove: number;
+  maxBelow: number;
+  byX?: SortedWords;
+}
+
+/** `entry.words` sorted ascending by `x0` with prefix max `x1` for two-pointer
+ *  x-overlap sweep (fast-paths already ascending LTR and descending RTL lines). */
+function lineWordsByX(entry: ColumnLine): SortedWords {
+  if (entry.byX) return entry.byX;
+  const words = entry.words;
+  const n = words.length;
+  let sorted: PlacedWord[];
+  if (n <= 1) {
+    sorted = words;
+  } else {
+    let asc = true;
+    let desc = true;
+    for (let i = 1; i < n; i++) {
+      const prev = words[i - 1]!.x0;
+      const cur = words[i]!.x0;
+      if (cur < prev) asc = false;
+      if (cur > prev) desc = false;
+      if (!asc && !desc) break;
+    }
+    if (asc) sorted = words;
+    else if (desc) {
+      sorted = new Array<PlacedWord>(n);
+      for (let i = 0; i < n; i++) sorted[i] = words[n - 1 - i]!;
+    } else {
+      sorted = words.slice().sort((x, y) => x.x0 - y.x0);
+    }
+  }
+  const maxX1 = new Array<number>(n);
+  let hi = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const x1 = sorted[i]!.x1;
+    if (x1 > hi) hi = x1;
+    maxX1[i] = hi;
+  }
+  return (entry.byX = { sorted, maxX1 });
+}
+
 export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
   // The document's vowel marks: none, and nothing is done.
   let any = false;
@@ -325,24 +429,30 @@ export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
   if (!any) return [];
   currentInkCaches();
   /** Lines of the columns that hold a marked line, with their words. */
-  const columns = new Map<string, { line: VDTLine; block: VDTBlock; words: PlacedWord[]; em: number }[] | { kept: ContentWarning[] }>();
+  const columns = new Map<string, ColumnLine[] | { kept: ContentWarning[] }>();
   const marked = new Set<string>();
-  /** The words of the lines holding a mark, placed once for both rounds. */
-  const placed = new Map<VDTLine, PlacedWord[]>();
+  /** The words and vertical mark envelope of lines holding a mark, placed once. */
+  const placed = new Map<VDTLine, { words: PlacedWord[]; hasMarked: boolean; allMarked: boolean; maxAbove: number; maxBelow: number }>();
   for (const block of doc.blocks) {
     if (block.type === 'resource' || block.designOverlay || block.hidden || !block.lines) continue;
     if (keptAnswer(doc, block)) continue;
     for (const line of block.lines) {
       if (!hasArabicMarks(line.text)) continue;
       const words = linePlacedWords(line, block);
-      placed.set(line, words);
       let above = 0;
       let below = 0;
+      let hasMarked = false;
+      let allMarked = words.length > 0;
       for (const w of words) {
-        if (!w.marked) continue;
+        if (!w.marked) {
+          allMarked = false;
+          continue;
+        }
+        hasMarked = true;
         above = Math.max(above, ascentOf(w));
         below = Math.max(below, descentOf(w));
       }
+      placed.set(line, { words, hasMarked, allMarked, maxAbove: above, maxBelow: below });
       // A line of a page kept from the build before has its ink (#1639).
       if ((above > 0 || below > 0) && !standsAsMade(line)) line.markInk = { above: round(above), below: round(below) };
       if (block.pageIndex >= 0) marked.add(`${block.pageIndex}:${block.columnIndex}`);
@@ -364,7 +474,14 @@ export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
     if (!column) columns.set(key, (column = []));
     if (!Array.isArray(column)) continue;
     const em = fontEm(block.fontString);
-    for (const line of block.lines) column.push({ line, block, words: placed.get(line) ?? linePlacedWords(line, block), em });
+    for (const line of block.lines) {
+      const p = placed.get(line);
+      if (p) {
+        column.push({ line, block, words: p.words, em, hasMarked: p.hasMarked, allMarked: p.allMarked, maxAbove: p.maxAbove, maxBelow: p.maxBelow });
+      } else {
+        column.push({ line, block, words: linePlacedWords(line, block), em, hasMarked: false, allMarked: false, maxAbove: 0, maxBelow: 0 });
+      }
+    }
   }
 
   const warnings: ContentWarning[] = [];
@@ -383,22 +500,36 @@ export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
       const a = column[i - 1]!;
       const b = column[i]!;
       if (reported.has(b.block)) continue;
+      if (!a.hasMarked && !b.hasMarked) continue;
       const pitch = b.line.baseline - a.line.baseline;
       if (pitch <= 0) continue;
+      const threshold = pitch + TOUCH_PX;
+      // Line-level vertical envelope short-circuit when every word on both
+      // lines already has its ink measured in pass 1 (#2160).
+      if (a.allMarked && b.allMarked && b.maxAbove + a.maxBelow <= threshold) continue;
+      const upperOrder = lineWordsByX(a);
+      const lowerOrder = lineWordsByX(b);
+      const uWords = upperOrder.sorted;
+      const uMaxX1 = upperOrder.maxX1;
+      const lWords = lowerOrder.sorted;
       let need = 0;
-      for (const lower of b.words) {
-        for (const upper of a.words) {
+      let uStart = 0;
+      for (let l = 0; l < lWords.length; l++) {
+        const lower = lWords[l]!;
+        if (lower.x1 <= lower.x0) continue;
+        while (uStart < uWords.length && uMaxX1[uStart]! <= lower.x0) uStart++;
+        if (!a.hasMarked && !lower.marked) continue;
+        for (let u = uStart; u < uWords.length; u++) {
+          const upper = uWords[u]!;
+          if (upper.x0 >= lower.x1) break;
+          if (upper.x1 <= lower.x0 || upper.x1 <= upper.x0) continue;
           if (!lower.marked && !upper.marked) continue;
-          if (Math.min(lower.x1, upper.x1) - Math.max(lower.x0, upper.x0) <= 0) continue;
           const boxes = ascentOf(lower) + descentOf(upper);
-          if (boxes <= pitch + TOUCH_PX) {
-            need = Math.max(need, boxes);
-            continue;
-          }
+          if (boxes <= threshold) continue;
           need = Math.max(need, profileNeed(lower, upper) ?? boxes);
         }
       }
-      if (need <= pitch + TOUCH_PX) continue;
+      if (need <= threshold) continue;
       reported.add(b.block);
       const block = b.block;
       const sourceStart = block.sourceStart ?? block.lines[0]?.sourceStart;

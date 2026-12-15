@@ -59,7 +59,7 @@ export function stripNonEmphasisFormatting(text: string, hrefs: string[], glosse
     hrefs.push(href);
     return LINK_OPEN + label + LINK_CLOSE;
   });
-  return links.replace(/`(.+?)`/g, `${MARKUP_BOUNDARY}$1${MARKUP_BOUNDARY}`);   // inline code
+  return links.includes('`') ? links.replace(/`(.+?)`/g, `${MARKUP_BOUNDARY}$1${MARKUP_BOUNDARY}`) : links;   // inline code
 }
 
 /** Spaces and line ends around a link destination and its title. */
@@ -132,6 +132,7 @@ export function replaceLinkSyntax(
   image: boolean,
   replace: (label: string, destination: string | undefined) => string,
 ): string {
+  if (!text.includes(image ? '![' : '[')) return text;
   const start = image ? /!\[(.*?)\]\(/g : /\[([^\]]+)\]\(/g;
   let out = '';
   let pos = 0;

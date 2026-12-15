@@ -8,11 +8,12 @@
 // chapter laid out before with the same inputs is not laid out again.
 
 import { bookGlossarySeed } from '../glossary/carry.js';
-import { bookCitationContexts, citationSourceOf, needsCitationContext } from '../citations/context.js';
+import { resolveBundleCitations } from '../citations/context.js';
 import type { CitationContext } from '../citations/context.js';
 import type { DocumentMetadata, LayoutContinuation, OutlineEntry, PostextConfig, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
 import { buildDocument, resolveJumpMarks, continuationAfter, contentOutline, laterPageIdsOf, outlineFromDoc, outlineKey, pageFenceIds, carriedPlaces, mergeCarriedOutline } from '../pipeline/index.js';
+import { chapterParseOptions } from '../pipeline/continuation.js';
 import type { StoryJump } from '../composed/carry.js';
 import type { BuildDocumentOptions } from '../pipeline/index.js';
 import { createMeasurementCache } from '../measure/index.js';
@@ -387,19 +388,7 @@ function bundleLayout(bundle: BundleInput, options: BuildBundleOptions, speculat
   lap('bundle.pageIds');
   // Citations are numbered and listed across the book (#272): each chapter
   // is formatted against the book's references and citations.
-  // Every chapter's front matter counts here (its references), not only
-  // the first's.
-  const citationSources = chapters.map((c, index) => build.derive(`cite\u0000${index === 0 ? 1 : 0}\u0000${c.markdown}`, () => {
-    try {
-      return citationSourceOf(c.markdown);
-    } catch {
-      // Front matter the YAML reader rejects counts for nothing.
-      return citationSourceOf(sources[index]!);
-    }
-  }));
-  const citations = citationSources.some((s) => needsCitationContext(s.blocks, s.metadata))
-    ? bookCitationContexts(citationSources, resources)
-    : undefined;
+  const citations = resolveBundleCitations(chapters, sources, resources, build.derive, (md) => chapterParseOptions(md, config));
   build.bookInputs(jsonKey(sharedCitationKey(citations?.[0])));
   lap('bundle.citations');
   // `{bookTotalPages}` needs the page count of the whole book, known once

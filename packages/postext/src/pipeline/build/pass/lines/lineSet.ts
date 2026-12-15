@@ -2,7 +2,7 @@
 // stamps and its place in the column.
 // Part of placeLines (placeLines.ts), split out of its loop in #1276.
 import type { LineIteration, StepJump } from './lineIteration.js';
-import { type VDTDocument, type VDTBlock, type VDTColumn, type VDTBlockType, createVDTBlock } from '../../../../vdt.js';
+import { type VDTDocument, type VDTBlock, type VDTColumn, createVDTBlock } from '../../../../vdt.js';
 import type { HeadingLevelResolver } from '../../../sections/headingStyles.js';
 import type { PassState } from '../state.js';
 import { type PlacementCursor, resetLinePositions, placeBlockInColumn } from '../../../blocks/placement.js';
@@ -11,8 +11,6 @@ import type { ResolvedHeadingLevelConfig } from '../../../../types.js';
 import type { HeadingPlaceholderInfo } from '../../../../design/placeholders.js';
 import type { HeadingClaim } from '../../passTypes.js';
 import type { BlockIteration } from '../blocks/blockIteration.js';
-import type { BlockStyle } from '../../../styles.js';
-import type { ListBulletStyle } from '../../../text/lists.js';
 import { applyStyleAttrs } from '../../../blocks/buildHelpers.js';
 import { shiftLinesDown } from '../../passHelpers.js';
 
@@ -28,33 +26,20 @@ export interface LineSetDeps {
   reserveOpenerBand: (headingCol: VDTColumn, h: number, opener?: VDTBlock, pending?: number, gridText?: boolean) => void;
   markSideObstacles: (blk: VDTBlock, design: { lvl: ResolvedHeadingLevelConfig; info: HeadingPlaceholderInfo; }) => void;
   noteHeadingClaim: (blk: VDTBlock, design: { claim?: HeadingClaim; }) => void;
-  blockTurn: BlockIteration;
-  id: string;
-  rawBlock: ContentBlock;
-  prefixLen: number;
-  vdtType: VDTBlockType;
-  headingLevel: number | undefined;
-  numberPrefix: string | undefined;
-  numberSeparator: string | undefined;
-  absoluteSourceMap: number[];
-  style: BlockStyle;
-  headingNumber: number | undefined;
-  hiddenHeading: boolean;
-  finalizeListItem: (blk: VDTBlock, isFirstPart: boolean) => void;
-  listBullet: ListBulletStyle | undefined;
-  nextIsListItem: boolean;
-  itemGapPx: (bullet: NonNullable<ListBulletStyle | undefined>) => number;
 }
 
 export function createLineSet(deps: LineSetDeps) {
   const {
     doc, headingLevels, state, bodyOffset, cursor, citedLinesPlaced, stampBlockExtras,
-    reserveOpenerBand, markSideObstacles, noteHeadingClaim, blockTurn, id, rawBlock, prefixLen,
-    vdtType, headingLevel, numberPrefix, numberSeparator, absoluteSourceMap, style, headingNumber,
-    hiddenHeading, finalizeListItem, listBullet, nextIsListItem, itemGapPx
+    reserveOpenerBand, markSideObstacles, noteHeadingClaim
   } = deps;
   /** Sets the part of the block that goes into this column. */
-  const setLinePart = (lineTurn: LineIteration): StepJump => {
+  const setLinePart = (blockTurn: BlockIteration, lineTurn: LineIteration): StepJump => {
+    const {
+      id, rawBlock, prefixLen, vdtType, headingLevel, numberPrefix, numberSeparator,
+      absoluteSourceMap, style, headingNumber, hiddenHeading, finalizeListItem, listBullet,
+      nextIsListItem, itemGapPx
+    } = blockTurn;
     const {
       curCol, totalRemainHeight
     } = lineTurn;

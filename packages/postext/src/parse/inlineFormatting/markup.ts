@@ -31,7 +31,7 @@ const READ_RE = /[\ue200-\ue27f]/g;
 const CARET_FACE_RE = /\^_\^|(?<![A-Za-z0-9.])\^[oO]\^/g;
 const protectChar = (c: string): string => String.fromCharCode(ESCAPE_BASE + c.charCodeAt(0));
 export function protectEscapes(text: string): string {
-  const escaped = text.replace(ESCAPE_RE, (_, c: string) => protectChar(c));
+  const escaped = text.includes('\\') ? text.replace(ESCAPE_RE, (_, c: string) => protectChar(c)) : text;
   return escaped.includes('^') ? escaped.replace(CARET_FACE_RE, (face) => face.replace(/./g, protectChar)) : escaped;
 }
 export function restoreEscapes(text: string): string {
@@ -468,10 +468,14 @@ const SCRIPT_RE = new RegExp(`${SUPERSCRIPT}|${SUBSCRIPT}`, 'g');
 /** Split a bold / italic run into plain and script spans: `^…^` becomes a
  *  superscript span, `~…~` a subscript one (the markers are dropped). */
 export function splitScriptSpans(text: string, bold: boolean, italic: boolean, out: InlineSpan[]): void {
-  const re = new RegExp(SCRIPT_RE.source, 'g');
+  if (!text.includes('^') && !text.includes('~')) {
+    out.push({ text, bold, italic });
+    return;
+  }
+  SCRIPT_RE.lastIndex = 0;
   let last = 0;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) {
+  while ((m = SCRIPT_RE.exec(text)) !== null) {
     if (m.index > last) out.push({ text: text.slice(last, m.index), bold, italic });
     if (m[1] !== undefined) out.push({ text: m[1], bold, italic, script: 'sup' });
     else out.push({ text: m[2]!, bold, italic, script: 'sub' });
