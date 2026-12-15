@@ -296,6 +296,12 @@ In der PDF-Ausgabe (`postext-pdf`) bildet das gesamte erweiterte Blatt die `Medi
       <td><code>1</code></td>
       <td>Zahlenwert der ersten Seite unabhängig vom Format: <code>format: 'lower-roman', startAt: 1</code> ergibt <code>i, ii, iii, …</code>; <code>format: 'decimal', startAt: 17</code> ergibt <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Solange <code>startAt</code> 1 ist, beginnt die Zählung bei der ersten Seite, die das Frontmatter eines Zeitschriftenartikels angibt (<code>article.fpage</code>, eine ganze Zahl), sodass ein allein gesetzter Artikel ab seiner Stelle im Heft nummeriert wird (siehe <a href="/de/docs/journal-articles#seitenzahlen">Zeitschriftenartikel</a>). <code>false</code> beginnt bei <code>startAt</code>. Bücher, die vor postext 1.134 gespeichert wurden und deren Text eine <code>fpage</code> angibt, werden mit <code>false</code> gelesen, so wie sie gesetzt wurden. Seit postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

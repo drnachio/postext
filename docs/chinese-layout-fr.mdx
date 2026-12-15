@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Composition du chinois',
   description: 'Comment Postext compose le chinois, à l’horizontale comme à la verticale : choix régionaux, coupure des lignes, chasse de la ponctuation, justification, grille de caractères, reliure à droite, nombres debout, marques d’annotation, ruby, warichu et polices',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '37 min',
   order: 34,
   plainSummary: "Ce guide explique comment Postext met en page les textes chinois, que les lignes courent à l’horizontale ou descendent en colonnes lues de droite à gauche. Comme la Chine continentale, Taïwan et Hong Kong appliquent des usages distincts pour la ponctuation et les coupures de ligne, le moteur adapte automatiquement ses règles selon la région choisie. Vous y découvrirez également la gestion des nombres dans le texte vertical, les guides de prononciation (ruby), les notes en ligne (warichu) et le choix des polices. Enfin, deux configurations complètes prêtes à l’emploi et les limites actuelles du moteur complètent ce panorama.",
@@ -73,7 +73,7 @@ Le canvas, le HTML et l’EPUB respectent cette langue, et le PDF applique le sy
 
 Les deux dernières lignes du tableau dépendent de l’écriture, et non de la région. Un classique en caractères traditionnels imprimé à Pékin (`zh-Hant-CN`) adopte ainsi les coupures et la ponctuation de Chine continentale, tout en conservant 圖, （續）, 見 et le classement de l’index par nombre de traits. Symétriquement, un ouvrage en simplifié publié à Hong Kong (`zh-Hans-HK`) utilise 图 et les initiales pinyin.
 
-Le japonais possède sa propre région (`japan`) depuis postext 1.16 : consultez [Composition du japonais](/fr/docs/japanese-layout). Quant au coréen, il bénéficie de la règle sans césure et du compositeur CJK, mais ne dispose pas encore de règles spécifiques : il reprend les réglages par défaut du chinois continental, tout en laissant aux paragraphes en hangul les guillemets et tirets de leur police.
+Le japonais possède sa propre région (`japan`) depuis postext 1.16 : consultez [Composition du japonais](/fr/docs/japanese-layout). Le coréen, lui, se compose mot à mot depuis postext 1.133 : la ligne se coupe à ses espaces et non entre les caractères, avec les guillemets et tirets de la police (voir [Texte coréen](/fr/docs/configuration-language#texte-coréen)).
 
 ### Le Markdown d’un chapitre chinois
 
@@ -90,7 +90,7 @@ Les directives dédiées aux marques typographiques, au ruby, au warichu et à l
 
 ## Composition horizontale
 
-Dès qu’un paragraphe contient davantage de caractères chinois, japonais ou coréens que d’espaces entre mots, Postext le confie au **compositeur CJK**. Attention au décompte des espaces : seules comptent celles qui séparent deux mots latins, deux nombres ou des signes. Les espaces souvent saisies sur le web autour des mots latins ou des chiffres (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) sont ignorées dans ce calcul — la phrase se comporte comme si elles n’existaient pas.
+Dès qu’un paragraphe contient davantage de caractères chinois ou japonais (ou de hanja) que d’espaces entre mots, Postext le confie au **compositeur CJK** ; un paragraphe coréen en hangul se compose au contraire mot à mot. Attention au décompte des espaces : seules comptent celles qui séparent deux mots latins, deux nombres ou des signes. Les espaces souvent saisies sur le web autour des mots latins ou des chiffres (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) sont ignorées dans ce calcul — la phrase se comporte comme si elles n’existaient pas.
 
 Le compositeur découpe le texte en unités atomiques (un caractère Han, un mot latin, un nombre, un tiret double ou des points de suspension de deux `em`), mesure chaque unité une seule fois et remplit les lignes au fil de l’eau. Une optimisation globale à la Knuth–Plass serait ici superflue : presque chaque frontière entre deux caractères constitue un point de coupure valide, et les règles typographiques se bornent à interdire certaines positions.
 
@@ -478,7 +478,7 @@ La bibliothèque d’exemples présente *Le Rêve dans le pavillon rouge* (紅�
 
 ## Limites connues
 
-- **Coréen.** Il emprunte encore les valeurs par défaut du chinois continental ; ses règles propres (KLREQ) ne sont pas implémentées. Le japonais suit en revanche ses propres règles depuis postext 1.16 ([Composition du japonais](/fr/docs/japanese-layout)).
+- **Coréen.** Il se compose mot à mot depuis postext 1.133 ([Texte coréen](/fr/docs/configuration-language#texte-coréen)), sans guide de composition qui lui soit propre. Le japonais suit en revanche ses propres règles depuis postext 1.16 ([Composition du japonais](/fr/docs/japanese-layout)).
 - **Texte de maquette.** Titres courants, ouvertures, titres d’encadré et pages de partie appliquent bien les règles d’interdiction, la chasse de ponctuation et l’espace Han–latin du texte courant (`cjk.composeDesignText`, depuis postext 1.25), mais restent composés en drapeau sans justification entre caractères.
 - **Un seul mode d’écriture par page.** Il n’est pas encore possible de mêler un encadré horizontal dans une page verticale, de composer des tableaux verticaux natifs avec ligne d’en-tête à droite, ni de placer une légende le long d’une figure verticale. Formules en ligne, pastilles et vignettes de couleur pivotent sur le côté dans une colonne verticale.
 - **Numéros de ligne.** Ils ne sont pas pris en charge en écriture verticale (`lineNumbers` est ignoré avec l’avertissement `lineNumbersUnsupported`). En écriture horizontale, ils fonctionnent normalement ([Configuration › Numéros de ligne](/fr/docs/configuration-notes-references#numéros-de-ligne)).

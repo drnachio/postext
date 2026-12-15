@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Composició xinesa',
   description: 'Com compon Postext el xinès en horitzontal i en vertical: regions editorials, talls de línia, amplada de la puntuació, justificació, retícula de caràcters, enquadernació per la dreta, números verticals, marques, ruby, warichu, numerals i fonts.',
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '36 min',
   order: 34,
   plainSummary: "Aquesta guia explica com compon Postext el text en xinès, tant en línies horitzontals com en columnes verticals llegides de dreta a esquerra. El motor adapta automàticament la puntuació, els talls de línia i l'ordre de les pàgines segons la regió editorial: Xina continental, Taiwan o Hong Kong. També trobaràs com configurar la retícula de caràcters, la numeració, les notes a peu de pàgina, les marques tradicionals, el ruby, el warichu i les fonts més adequades. Al final s'inclouen dues configuracions completes a punt per fer servir i els límits actuals del motor.",
@@ -71,7 +71,7 @@ El canvas pinta amb aquesta llengua, l'HTML i l'EPUB la declaren, i el PDF aplic
 
 Les dues últimes files depenen de l'escriptura, no de la regió. Així, un clàssic en caràcters tradicionals imprès a Pequín (`zh-Hant-CN`) adopta el tall de línies i la puntuació de la Xina continental, però fa servir 圖, （續）, 見 i agrupa l'índex per nombre de traços; al seu torn, un llibre en caràcters simplificats editat per a Hong Kong (`zh-Hans-HK`) fa servir 图 i agrupa les entrades per pinyin.
 
-Els documents en japonès tenen la seva pròpia regió, `japan`, des de postext 1.16 (consulta [Composició japonesa](/ca/docs/japanese-layout)). Els documents en coreà apliquen la regla de no partir paraules i fan servir el compositor CJK, però encara no tenen normes específiques: es componen amb els valors per defecte de la Xina continental, tot i que els paràgrafs en hangul conserven les cometes i els guions llargs propis de la font.
+Els documents en japonès tenen la seva pròpia regió, `japan`, des de postext 1.16 (consulta [Composició japonesa](/ca/docs/japanese-layout)). Des de postext 1.133 el coreà es compon paraula per paraula: les línies es parteixen pels espais i no entre caràcters, amb les cometes i els guions propis de la font (consulta [Text coreà](/ca/docs/configuration-language#text-coreà)).
 
 ### El Markdown d'un capítol en xinès
 
@@ -88,7 +88,7 @@ Trobaràs les directives de marques xineses, ruby, warichu i orientació [més a
 
 ## Composició horitzontal
 
-Sempre que un paràgraf tingui més caràcters xinesos, japonesos o coreans que espais entre paraules, Postext el passa al compositor CJK. Només compten com a espais entre paraules els que separen dues paraules llatines, números o signes: els espais que sovint apareixen en textos web al voltant de mots llatins o xifres (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) no compten, així que la frase es compon exactament igual que si s'hagués escrit sense espais.
+Sempre que un paràgraf tingui més caràcters xinesos o japonesos (o hanja) que espais entre paraules, Postext el passa al compositor CJK; un paràgraf coreà en hangul, en canvi, es compon paraula per paraula. Només compten com a espais entre paraules els que separen dues paraules llatines, números o signes: els espais que sovint apareixen en textos web al voltant de mots llatins o xifres (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) no compten, així que la frase es compon exactament igual que si s'hagués escrit sense espais.
 
 El compositor divideix el text en unitats (una per caràcter, una per mot llatí o número, i una per cada guió doble o punts suspensius de dos quadratins), en mesura cadascuna un sol cop i omple les línies seqüencialment. Un algorisme global com el de Knuth–Plass aquí no aporta avantatges, ja que gairebé qualsevol límit entre dos caràcters admet un tall, i les regles següents només restringeixen les poques excepcions prohibides. Un paràgraf llatí que cita un títol en xinès continua fent servir Knuth–Plass i pot tallar al costat dels caràcters xinesos seguint les mateixes regles. Els peus, les cel·les de taula, les notes a peu de pàgina i els requadres hereten també el nivell de tall del document.
 
@@ -464,7 +464,7 @@ Als llibres d'exemple hi trobaràs *Somni del pavelló vermell* (紅樓夢, edic
 
 ## Límits coneguts
 
-- **Coreà**: es compon amb els valors per defecte de la Xina continental; les regles pròpies del coreà (KLREQ) encara no estan implementades. El japonès sí que té les seves pròpies regles des de postext 1.16 ([Composició japonesa](/ca/docs/japanese-layout)).
+- **Coreà**: es compon paraula per paraula des de postext 1.133 ([Text coreà](/ca/docs/configuration-language#text-coreà)), però no té una guia de composició pròpia. El japonès sí que té les seves pròpies regles des de postext 1.16 ([Composició japonesa](/ca/docs/japanese-layout)).
 - **Text de disseny**: capçaleres, obertures, títols de requadre i pàgines de part respecten les regles de principi i final de línia, l'amplada de la puntuació i l'espai xinès-llatí del cos (`cjk.composeDesignText`, des de postext 1.25), però es componen en bandera sense justificació entre caràcters.
 - **Un sol mode d'escriptura per pàgina**: no s'admeten requadres horitzontals dins d'una pàgina vertical, ni taules verticals amb capçalera a la dreta, ni peus laterals al costat d'una figura dreta. Les fórmules, les etiquetes i les mostres de color en línia giren amb la línia vertical.
 - **Números de línia**: no s'imprimeixen en escriptura vertical; activar `lineNumbers` en un llibre vertical no en mostra cap i emet l'avís de configuració `lineNumbersUnsupported`. Els llibres horitzontals sí que els numeren normalment ([Configuració › Numeració de línies](/ca/docs/configuration-notes-references#numeració-de-línies)).

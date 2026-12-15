@@ -296,6 +296,12 @@ page: {
       <td><code>1</code></td>
       <td>第一页的起始计数，与格式无关：<code>format: 'lower-roman', startAt: 1</code> 得到 <code>i, ii, iii, …</code>；<code>format: 'decimal', startAt: 17</code> 得到 <code>17, 18, 19, …</code>。</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>当<code>startAt</code>为 1 时，从前置元数据给期刊论文的第一页（<code>article.fpage</code>，须为整数）起算，使单独排版的论文按其在本期中的位置编页（见<a href="/zh/docs/journal-articles#页码">期刊论文</a>）。设为<code>false</code>时从<code>startAt</code>起算。postext 1.134 以前保存、正文给出了<code>fpage</code>的书按<code>false</code>读取，保持当时的排法。自 postext 1.134 起。</td>
+    </tr>
   </tbody>
 </table>
 

@@ -296,6 +296,12 @@ page: {
       <td><code>1</code></td>
       <td>Числовой номер первой страницы в любом формате: <code>format: 'lower-roman', startAt: 1</code> даст <code>i, ii, iii, …</code>, а <code>format: 'decimal', startAt: 17</code> — <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Пока <code>startAt</code> равен 1, нумерация начинается с первой страницы, которую front matter задаёт журнальной статье (<code>article.fpage</code>, целое число), так что статья, свёрстанная отдельно, нумеруется с её места в выпуске (см. <a href="/ru/docs/journal-articles#номера-страниц">Журнальные статьи</a>). <code>false</code> начинает с <code>startAt</code>. Книги, сохранённые до postext 1.134, в тексте которых указана <code>fpage</code>, читаются с <code>false</code>, как они были свёрстаны. Начиная с postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

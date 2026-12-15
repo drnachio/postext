@@ -298,6 +298,12 @@ El bloque `page.pageNumbering` define el formato de los folios y el número inic
       <td><code>1</code></td>
       <td>Valor numérico de la primera página, independientemente del formato elegido. Así, <code>format: 'lower-roman', startAt: 1</code> genera <code>i, ii, iii, …</code>, mientras que <code>format: 'decimal', startAt: 17</code> empieza en <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Mientras <code>startAt</code> valga 1, empieza en la primera página que el frontmatter da a un artículo de revista (<code>article.fpage</code>, un número entero), de modo que un artículo maquetado solo se numera desde su lugar en el número de la revista (consulta <a href="/es/docs/journal-articles#números-de-página">Artículos de revista</a>). Con <code>false</code>, empieza en <code>startAt</code>. Los libros guardados antes de postext 1.134 cuyo texto da un <code>fpage</code> se leen con <code>false</code>, tal como se maquetaron. Desde postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

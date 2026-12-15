@@ -296,6 +296,12 @@ La section `page.pageNumbering` fixe le format des folios et le numéro de dépa
       <td><code>1</code></td>
       <td>Valeur numérique attribuée à la première page, quel que soit le format. <code>format: 'lower-roman', startAt: 1</code> donne <code>i, ii, iii, …</code> ; <code>format: 'decimal', startAt: 17</code> donne <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Tant que <code>startAt</code> vaut 1, commence à la première page que l’en-tête donne à un article de revue (<code>article.fpage</code>, un nombre entier), de sorte qu’un article mis en page seul est numéroté à partir de sa place dans le numéro de la revue (voir <a href="/fr/docs/journal-articles#numéros-de-page">Articles de revue</a>). <code>false</code> commence à <code>startAt</code>. Les livres enregistrés avant postext 1.134 dont le texte donne un <code>fpage</code> sont lus avec <code>false</code>, tels qu’ils ont été mis en page. Depuis postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

@@ -298,6 +298,12 @@ En el PDF (`postext-pdf`), la `MediaBox` correspon al full complet, la `TrimBox`
       <td><code>1</code></td>
       <td>Número assignat a la primera pàgina, independentment de l'estil triat. Per exemple, <code>format: 'lower-roman', startAt: 1</code> genera <code>i, ii, iii, …</code>, i <code>format: 'decimal', startAt: 17</code> genera <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Mentre <code>startAt</code> valgui 1, comença a la primera pàgina que el frontmatter dona a un article de revista (<code>article.fpage</code>, un nombre enter), de manera que un article maquetat tot sol es numera des del seu lloc dins el número de la revista (consulta <a href="/ca/docs/journal-articles#números-de-pàgina">Articles de revista</a>). Amb <code>false</code>, comença a <code>startAt</code>. Els llibres desats abans de postext 1.134 el text dels quals dona un <code>fpage</code> es llegeixen amb <code>false</code>, tal com es van maquetar. Des de postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

@@ -300,6 +300,12 @@ page: {
       <td><code>1</code></td>
       <td>القيمة العددية للصفحة الأولى بصرف النظر عن التنسيق المختار: <code>format: 'lower-roman', startAt: 1</code> تنتج <code>i, ii, iii, …</code>؛ و<code>format: 'decimal', startAt: 17</code> تنتج <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>ما دامت <code>startAt</code> تساوي 1، يبدأ الترقيم من أول صفحة تعطيها البيانات التمهيدية لمقالة المجلة (<code>article.fpage</code>، عدد صحيح)، فتُرقَّم المقالة المنضَّدة وحدها بحسب موضعها في العدد (انظر <a href="/ar/docs/journal-articles#أرقام-الصفحات">مقالات المجلات العلمية</a>). ومع <code>false</code> يبدأ من <code>startAt</code>. وتُقرأ الكتب المحفوظة قبل postext 1.134 التي يعطي نصّها <code>fpage</code> بالقيمة <code>false</code>، كما نُضّدت. منذ postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

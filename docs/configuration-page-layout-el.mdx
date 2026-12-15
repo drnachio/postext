@@ -296,6 +296,12 @@ page: {
       <td><code>1</code></td>
       <td>Η αρχική αριθμητική τιμή που αποδίδεται στην πρώτη σελίδα, ανεξάρτητα από τη μορφή: <code>format: 'lower-roman', startAt: 1</code> δίνει <code>i, ii, iii, …</code>· <code>format: 'decimal', startAt: 17</code> δίνει <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Όσο το <code>startAt</code> είναι 1, η αρίθμηση ξεκινά από την πρώτη σελίδα που δίνουν τα μεταδεδομένα σε ένα άρθρο περιοδικού (<code>article.fpage</code>, ακέραιος αριθμός), ώστε ένα άρθρο που σελιδοποιείται μόνο του να αριθμείται από τη θέση του στο τεύχος (βλ. <a href="/el/docs/journal-articles#αριθμοί-σελίδων">Άρθρα επιστημονικών περιοδικών</a>). Με <code>false</code> ξεκινά από το <code>startAt</code>. Βιβλία αποθηκευμένα πριν από το postext 1.134 των οποίων το κείμενο δίνει <code>fpage</code> διαβάζονται με <code>false</code>, όπως είχαν σελιδοποιηθεί. Από το postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

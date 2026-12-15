@@ -296,6 +296,12 @@ PDF出力（`postext-pdf`）では、各ページの`MediaBox`が拡張後の用
       <td><code>1</code></td>
       <td>書式にかかわらず最初のページに割り当てる開始値です。<code>format: 'lower-roman', startAt: 1</code>なら<code>i, ii, iii, …</code>、<code>format: 'decimal', startAt: 17</code>なら<code>17, 18, 19, …</code>となります。</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td><code>startAt</code>が1のあいだは、フロントマターが学術論文に与える最初のページ（<code>article.fpage</code>、整数）から始めます。そのため、単独で組んだ論文には号の中での位置どおりのノンブルが付きます（<a href="/ja/docs/journal-articles#ノンブル">学術論文</a>を参照）。<code>false</code>では<code>startAt</code>から始めます。postext 1.134より前に保存され、本文に<code>fpage</code>がある本は、組まれたとおりになるよう<code>false</code>として読み込まれます。postext 1.134以降。</td>
+    </tr>
   </tbody>
 </table>
 
