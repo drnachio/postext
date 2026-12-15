@@ -239,19 +239,37 @@ export function paragraphStyleOf(block: VDTBlock, config: ResolvedConfig, bodyPx
 }
 
 /** Apply `pt-space-<tier>` (from `:::space`) and `pt-break-before` (from `:::pagebreak`)
- *  classes to a block's class list, recording used tiers on the book (#2109). */
+ *  classes to a block's class list, recording used tiers on the book (#2109).
+ *  When `host` is given (a callout whose first child carries the directive), hoist
+ *  onto the callout so a page break or space never splits title from body (#2180). */
 export function applyDirectiveClasses(
   block: VDTBlock,
   cls: string[],
   book: { spaceTiers?: Set<number>; pageBreaks?: boolean },
+  host?: { cls?: string[] },
 ): void {
+  const target = host ? (host.cls ??= []) : cls;
   if (block.pageBreakBefore) {
-    cls.push('pt-break-before');
+    if (!target.includes('pt-break-before')) target.push('pt-break-before');
     book.pageBreaks = true;
   }
   if (block.spaceBefore && block.spaceBefore > 0) {
     const tier = Math.max(1, Math.min(3, Math.round(block.spaceBefore)));
-    cls.push(`pt-space-${tier}`);
+    const name = `pt-space-${tier}`;
+    if (!target.includes(name)) target.push(name);
     (book.spaceTiers ??= new Set()).add(tier);
   }
+}
+
+/** Enclosing callout when `block` is its first child, so `:::pagebreak` / `:::space`
+ *  before the callout hoists onto `<aside>` rather than splitting title and body (#2180). */
+export function leadingCallout(
+  block: VDTBlock,
+  state: { nodes: readonly Node[] },
+  calloutIds: ReadonlySet<number>,
+  callouts: ReadonlyMap<number, { node: CalloutNode }>,
+): CalloutNode | undefined {
+  if (state.nodes.length > 0 || block.containerId === undefined || !calloutIds.has(block.containerId)) return undefined;
+  const path = block.calloutPath;
+  return callouts.get(path && path.length > 0 ? path[path.length - 1]! : block.containerId)?.node;
 }

@@ -156,6 +156,7 @@ export type CalloutIcon =
 export interface CalloutNode {
   k: 'callout';
   styleId?: string;
+  cls?: string[];
   title?: string;
   /** The icon the box's style draws beside its title (`icon`): a picture,
    *  painted in `tint` when the style paints it in one colour, a glyph, or

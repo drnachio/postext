@@ -58,4 +58,4 @@ Peignez la page de titre sur un canvas et passez-la comme couverture ; `showsF
 
 ## Erreurs fréquentes
 
-Le fichier recomposable garde le texte d’un titre mais pas sa maquette : le surtitre de chaque ouverture (*Book I*) est un élément de maquette, il ne figure donc pas dans le texte. Mettez les mots que le lecteur doit voir dans le titre lui-même ou dans le texte.
+Le fichier recomposable conserve le texte et les attributs de chaque titre (`{attr.kicker}` devient une ligne de métadonnées sous le titre), mais laisse de côté les éléments purement visuels : filets, blancs de tête, titres courants et variables du frontmatter telles que `{author}` ou `{subtitle}`, qui passent dans les métadonnées du paquet. Marquez tout texte purement décoratif avec `artifact: true` pour qu’il ne réapparaisse pas dans le flux, et placez dans le corps tout sous-titre ou crédit que le lecteur doit y lire.

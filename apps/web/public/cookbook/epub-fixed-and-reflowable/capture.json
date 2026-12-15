@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "epub-fixed-and-reflowable",
-  "sourceHash": "e5b467ab8d2ddb7e33a2d78534f43bb7ef6aac7edfcd46fc24d635eb58c987cb",
+  "sourceHash": "7986ca8379833748bdc4a9d64cddf6bbc972fa5a6d0f1f5b1fabcdd88dc1b426",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:49.028Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T06:18:51.807Z",
   "variants": {
     "en": {
-      "hash8": "6c200003",
-      "vdtHash": "6703bc716eece6d799ddf65ff8978af3fbdc67ea",
+      "hash8": "198e44fd",
+      "vdtHash": "a76185f98d86d00655e14612ca51823aa773e6ae",
       "timings": {
-        "importMs": 1807,
-        "fontsMs": 508,
-        "buildMs": 154,
-        "totalMs": 3542,
+        "importMs": 603,
+        "fontsMs": 125,
+        "buildMs": 99,
+        "totalMs": 1425,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Libre Caslon Text"
         ],
         "pages": 14,
-        "ownLines": 178
+        "ownLines": 200
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1583,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41350,
+          "bytes": 41250,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1583,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 79158,
+          "bytes": 79160,
           "alt": "Opening page 3: The Lion’s Court."
         },
         {
@@ -140,26 +140,26 @@
       },
       "sandbox": {
         "file": "epub-fixed-and-reflowable.postext",
-        "bytes": 33203,
+        "bytes": 34207,
         "chapters": [
           {
             "pages": 2,
-            "hash": "bddd29ec2719f0b4",
-            "lines": "f0127310c5cc9e00"
+            "hash": "dd81c5fca3767a22",
+            "lines": "551aa62cd4dd4838"
           },
           {
             "pages": 4,
-            "hash": "ff93a658dc6a2c30",
+            "hash": "c456c8e09e7d1b36",
             "lines": "9e2b0d56e506b402"
           },
           {
             "pages": 4,
-            "hash": "03d3022e03ec1338",
+            "hash": "7a14a2478361f2a7",
             "lines": "265e5f112f846173"
           },
           {
             "pages": 4,
-            "hash": "1b215ba0a4eafbde",
+            "hash": "46a9013034999f0c",
             "lines": "7d58b7c73d0eee83"
           }
         ]
@@ -191,6 +191,37 @@
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].placement",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.lineHeight",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -249,6 +280,13 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -267,33 +305,31 @@
           "paragraphStyles",
           "paragraphStyles[].color",
           "paragraphStyles[].firstLineIndent",
-          "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
-          "paragraphStyles[].italicColor",
-          "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
-          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign"
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "footer",
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 270,
-        "designElements": 12,
+        "configLeaves": 438,
+        "designElements": 20,
         "directives": [
           ":::pagebreak",
-          ":::paragraphs"
+          ":::callout"
         ],
         "inline": [
           "{attrs}"
@@ -331,6 +367,7 @@
           }
         ],
         "features": [
+          "callout-styles",
           "epub-export",
           "heading-attributes",
           "heading-styles",
@@ -339,7 +376,7 @@
           "page-background",
           "page-breaks",
           "page-role-filters",
-          "paragraph-styles",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -356,11 +393,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -380,13 +412,13 @@
       }
     },
     "es": {
-      "hash8": "dc6eaf38",
-      "vdtHash": "c0e312f6e376bf9a09ed2927c8a3b2b744ef4338",
+      "hash8": "efb30c61",
+      "vdtHash": "58f6c41c4b4d6b9d1510206648cc7d7e4c846543",
       "timings": {
-        "importMs": 827,
-        "fontsMs": 733,
-        "buildMs": 148,
-        "totalMs": 2872,
+        "importMs": 605,
+        "fontsMs": 123,
+        "buildMs": 128,
+        "totalMs": 1493,
         "builds": 1
       },
       "specimen": {
@@ -408,7 +440,7 @@
           "Libre Caslon Text"
         ],
         "pages": 17,
-        "ownLines": 178
+        "ownLines": 200
       },
       "pages": [
         {
@@ -430,7 +462,7 @@
           "h": 1583,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47054,
+          "bytes": 46670,
           "alt": "Página 2."
         },
         {
@@ -441,8 +473,8 @@
           "h": 1583,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 101430,
-          "alt": "Página de apertura 3: I."
+          "bytes": 103576,
+          "alt": "Página de apertura 3: Capítulo I."
         },
         {
           "n": 4,
@@ -463,7 +495,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 158936,
+          "bytes": 159548,
           "alt": "Página 5."
         },
         {
@@ -510,27 +542,27 @@
       },
       "sandbox": {
         "file": "epub-fixed-and-reflowable.postext",
-        "bytes": 34844,
+        "bytes": 36346,
         "chapters": [
           {
             "pages": 2,
-            "hash": "be7b8d282878c21e",
-            "lines": "48016339a3030447"
+            "hash": "2681f0ff044b3d21",
+            "lines": "792ee37d1f4f315f"
           },
           {
             "pages": 6,
-            "hash": "b49289d5b8178023",
-            "lines": "6a1d65d665d36912"
+            "hash": "4f3d01f48fe443e0",
+            "lines": "e4b73fb0f71c725e"
           },
           {
             "pages": 3,
-            "hash": "7b517ce0a37fb918",
-            "lines": "22eca2f22a03f85c"
+            "hash": "5fe68f04781c8e86",
+            "lines": "9dcecf111d690045"
           },
           {
             "pages": 6,
-            "hash": "22a7b525be25b917",
-            "lines": "ce99d7cf26779adb"
+            "hash": "e4e60284236138f6",
+            "lines": "a0ec6fdaf679a0be"
           }
         ]
       },
@@ -561,6 +593,37 @@
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].placement",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.lineHeight",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -619,6 +682,13 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -637,32 +707,31 @@
           "paragraphStyles",
           "paragraphStyles[].color",
           "paragraphStyles[].firstLineIndent",
-          "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
-          "paragraphStyles[].italicColor",
-          "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
-          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign"
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "footer",
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 270,
-        "designElements": 12,
+        "configLeaves": 438,
+        "designElements": 20,
         "directives": [
           ":::pagebreak",
+          ":::callout",
           ":::paragraphs"
         ],
         "inline": [
@@ -701,6 +770,7 @@
           }
         ],
         "features": [
+          "callout-styles",
           "epub-export",
           "heading-attributes",
           "heading-styles",
@@ -710,6 +780,7 @@
           "page-breaks",
           "page-role-filters",
           "paragraph-styles",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -735,11 +806,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 15 −10‰ “—¡Adiós, Cordera!—vociferó Pinín con la misma fe…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

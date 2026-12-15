@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 115 · One book, two EPUB 3 files: fixed and reflowable ════
 // https://postext.dev/en/cookbook/epub-fixed-and-reflowable
 // Code: MIT · Text: Aesop, tr. G. F. Townsend, 1867; L. Alas, Clarín, 1893 (PD) · Pictures: none
-// Fonts: Libre Caslon Text, Libre Caslon Display, Jost (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Libre Caslon Text, Libre Caslon Display, Jost (SIL OFL 1.1) · Needs postext ≥ 1.137.6
 //
 // A small book of three chapters, laid out once with buildBundle and written as two EPUB 3
 // files with postext-epub: a fixed layout that keeps every printed page, and reflowable text
@@ -20,7 +20,7 @@ const RECIPE = 'epub-fixed-and-reflowable';
 const palette = {
   ink: '#211e1b', // text: a warm near-black
   accent: '#2d5872', // Prussian blue: kickers, rules, folios
-  rule: '#c8c0b4', // the title page's hairline
+  rule: '#c8c0b4', // the imprint's hairline
   muted: '#6b645d', // running heads and the imprint
   paper: '#fbf8f1', // an off-white page, kept in the fixed-layout EPUB
 };
@@ -32,8 +32,8 @@ const colorPalette = [
 // #endregion
 const [TEXT, DISPLAY, LABEL] = ['Libre Caslon Text', 'Libre Caslon Display', 'Jost'];
 const [TRIM_W, TRIM_H, TOP, BOTTOM, INNER, OUTER] = [120, 190, 20, 22, 16, 15]; // mm
-const MEASURE = TRIM_W - INNER - OUTER; // 89 mm: about 62 characters of Libre Caslon Text
 const LEAD = 13.5; // pt: the body leading
+const SHIFT = (INNER - OUTER) / 2; // mm: text block centre off the trim's centre
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 const caps = (size, color = 'accent') => ({ fontFamily: LABEL, fontSize: pt(size),
   fontWeight: 600, letterSpacing: pt(size * 0.2), textTransform: 'uppercase', color: col(color) });
@@ -46,7 +46,8 @@ const text = (id, content, fontFamily, size, placement, extra = {}) => ({ kind: 
   placement: { ...placement, size: { width: 'fill', height: 'auto' } } });
 const rule = (id, below, y) => ({ kind: 'rule', id, direction: 'horizontal', thickness: pt(0.75),
   color: col('accent'),
-  placement: { ...at(below, 'below', (MEASURE - 10) / 2, y), size: { width: mm(10) } } });
+  placement: { anchor: { to: below, edge: 'below', at: 'center' },
+    offset: { x: mm(0), y: mm(y) }, size: { width: mm(10) } } });
 const titlePage = { id: 'title-page', header: { elements: [] }, footer: { elements: [] },
   marginBottom: pt(0), advancedDesign: { enabled: true, minHeight: mm(120), slot: { elements: [
     text('author', '{author}', LABEL, 9, at('container', 'top-left', 0, 30), caps(9)),
@@ -69,15 +70,43 @@ const folio = { fontFamily: TEXT, fontSize: pt(8.5), fontWeight: 400, letterSpac
   color: col('accent') };
 const header = { elements: [
   head('verso-folio', '{pageNumber}', 'even', 'top-left', OUTER, folio),
-  head('verso-title', '{title}', 'even', 'top', (OUTER - INNER) / 2),
-  head('recto-title', '{chapterTitle}', 'odd', 'top', (INNER - OUTER) / 2),
+  head('verso-title', '{title}', 'even', 'top', -SHIFT),
+  head('recto-title', '{chapterTitle}', 'odd', 'top', SHIFT),
   head('recto-folio', '{pageNumber}', 'odd', 'top-right', -OUTER, folio),
 ] };
-const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'bottom', 0,
-  { ...folio, pages: 'opener', placement: at('page', 'bottom', 0, -11) })] };
+const drop = (parity, x) => head(`drop-${parity}`, '{pageNumber}', parity, 'bottom', x,
+  { ...folio, pages: 'opener', placement: at('page', 'bottom', x, -11) });
+const footer = { elements: [drop('even', -SHIFT), drop('odd', SHIFT)] };
 // #endregion
 
-const config = () => ({
+// The imprint sits at the foot of the title's verso under a hairline; inline on screen.
+const imprint = { id: 'imprint', placement: 'bottom', backgroundEnabled: false,
+  stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
+  padding: { top: mm(3.5), right: pt(0), bottom: pt(0), left: pt(0) }, marginBottom: pt(0),
+  titleStyle: { fontFamily: TEXT, fontSize: pt(8), lineHeight: pt(11.5), fontWeight: 400,
+    color: col('ink'), gap: pt(6) },
+  body: { fontFamily: TEXT, fontSize: pt(8), lineHeight: pt(11.5), color: col('muted'),
+    italicColor: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
+    paragraphSpacing: pt(5) } };
+
+// Screen edition (htmlViewer.overrides): compact openers, inline imprint, no running heads.
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  calloutStyles: [{ ...imprint, placement: 'here', marginTop: pt(LEAD) }],
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+    advancedDesign: { enabled: true, minHeight: mm(30), slot: { elements: [
+      text('kicker', '{attr.kicker}', LABEL, 8, at('container', 'top-left', 0, 6), caps(8)),
+      text('title', '{titleText}', DISPLAY, 26, at('#kicker', 'below', 0, 3)),
+      rule('rule', '#title', 4),
+    ] } } }] },
+  headingStyles: [{ ...titlePage, marginBottom: mm(6),
+    advancedDesign: { enabled: true, minHeight: mm(44), slot: { elements: [
+      text('author', '{author}', LABEL, 9, at('container', 'top-left', 0, 8), caps(9)),
+      text('title', '{titleText}', DISPLAY, 30, at('#author', 'below', 0, 5)),
+      rule('rule', '#title', 4),
+      text('subtitle', '{subtitle}', TEXT, 11, at('#title', 'below', 0, 10), { italic: true }),
+    ] } } }] };
+
+const config = {
   locale: LANG,
   colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
@@ -97,20 +126,15 @@ const config = () => ({
       marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) }, // kept with its text by default
   ] },
   headingStyles: [titlePage],
+  calloutStyles: [imprint],
   paragraphStyles: [
-    // The imprint on the title's verso: the book's line in ink, then the notes in grey.
-    { id: 'imprint-head', fontFamily: TEXT, fontSize: pt(8), lineHeight: pt(11.5),
-      color: col('ink'), italicColor: col('ink'), textAlign: 'left', firstLineIndent: pt(0),
-      marginBottom: pt(8) },
-    { id: 'imprint', fontFamily: TEXT, fontSize: pt(8), lineHeight: pt(11.5),
-      color: col('muted'), italicColor: col('muted'), textAlign: 'left',
-      firstLineIndent: pt(0), spaceBetween: pt(5) },
     { id: 'asterism', fontSize: pt(9), color: col('accent'),
       textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD / 2),
       marginBottom: pt(LEAD / 2) },
   ],
   header, footer,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The title page and its imprint, then three chapters: one document each in the book.
@@ -141,8 +165,8 @@ const epubFonts = (faces) => Promise.all(Object.entries(faces).flatMap(([family,
 // #endregion
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await prepareFonts(markdown, config(), kitFonts(FONTS));
-const docs = await withLoadedFonts(() => buildBundle({ chapters, config: config() }),
+await prepareFonts(markdown, config, kitFonts(FONTS));
+const docs = await withLoadedFonts(() => buildBundle({ chapters, config }),
   { ...kitFonts(FONTS), text: markdown });
 showPages(docs, { title: `${docs[0].metadata.title} · EPUB 3` });
 
