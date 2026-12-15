@@ -1,6 +1,6 @@
 # Stage & Screen {style="section"}
 
-## A Lady of the Garden at the Pavilion {style="second"}
+## A Lady of the Garden at the Pavilion
 
 :::paragraphs{style="byline"}
 Reviewed by **Harold Vosper**
@@ -34,7 +34,7 @@ The Horticultural Society’s summer show filled the Drill Hall on Thursday with
 
 The Wexcombe Art Society’s summer exhibition opened at the Literary Institute on Wednesday, with a hundred and twelve pictures by forty-one members, the largest show in the society’s history. The harbour, as ever, is the favourite subject: there are nineteen views of it, at every hour and in every weather, and one, by Miss Phyllis Body, painted from the top of the Guildhall tower while the clockmakers were at work. The prize for the best picture in oils went to Mr Ernest Lugg, a retired pilot, for *Pilchard Boats, Evening*, and the prize for water-colours to Mrs Jane Treloar, whose *Quay Hill in Rain* shows the new tram lines glistening, two days before they were finished. Eleven pictures were sold on the first day, nine of them of the harbour. The exhibition is open daily from ten until six, until the 1st of July. Admission threepence; members free.
 
-## On the screen this week {style="second"}
+## On the screen this week
 
 ::resource{id="pictures"}
 
@@ -44,7 +44,7 @@ At the **Regal**, the picture of the week is a musical comedy of life aboard shi
 
 ::resource{id="wireless"}
 
-## Letters to the Editor {style="second"}
+## Letters to the Editor
 
 **Sir,** — Now that we have trams to the harbour, may I ask when we are to have a seat at the top of Quay Hill? Those of us who walk up it, as I have done every morning for forty years, would be glad of somewhere to recover. — *Yours, &c.,* **J. Trevenna**, Saltings Row.
 
@@ -62,7 +62,7 @@ At the **Regal**, the picture of the week is a musical comedy of life aboard shi
 
 **Sir,** — Your report of the Harbour line says the cars will run until half past eleven at night. Will somebody tell the Regal, whose second house does not come out until twenty to twelve? — *Yours, &c.,* **A Picturegoer**, Fennick Lane.
 
-:::callout{type="ads" span="page" placement="bottom" title="Small advertisements"}
+:::callout{type="ads" span="page" title="Small advertisements"}
 :::columns{count=4 breaks="4,7,10"}
 **TO LET.** Furnished rooms, sea view, use of piano. Suit quiet couple. Apply Mrs Jose, 3 Marine Terrace.
 

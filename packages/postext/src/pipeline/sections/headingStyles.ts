@@ -191,6 +191,16 @@ export interface HeadingSectionPlan {
   any: boolean;
 }
 
+/** Whether a heading style overrides any section-level setting (running heads,
+ *  geometry, body typography or palette); display-only sub-headings leave an
+ *  enclosing section active (#2216). */
+function opensSection(style: ResolvedHeadingStyleConfig): boolean {
+  return !!(
+    style.header || style.footer || style.margins || style.layout
+    || style.bodyStyle || Object.keys(style.palette).length > 0
+  );
+}
+
 /** Resolve the styled section of every content block: a styled heading
  *  opens one that runs until the next heading of the same or a higher
  *  level — of any level with `sectionEnd: 'heading'` (#1014) — (which
@@ -208,7 +218,7 @@ export function planHeadingSections(
     const b = contentBlocks[i]!;
     if (b.type === 'heading' && b.level) {
       const style = headingStyleOf(b, resolved);
-      if (style) open = { style, level: b.level };
+      if (style && opensSection(style)) open = { style, level: b.level };
       else if (open && (b.level <= open.level || open.style.sectionEnd === 'heading')) open = undefined;
     } else if (b.type === 'containerStart' && b.containerName === 'part') {
       open = undefined;
@@ -245,7 +255,7 @@ export function computeSectionStyles(
     if (b.type === 'heading' && b.headingLevel !== undefined) {
       const style = b.headingStyleId ? resolved.headingStyles.find((s) => s.id === b.headingStyleId) : undefined;
       let changed = false;
-      if (style) { current = { style, level: b.headingLevel }; changed = true; }
+      if (style && opensSection(style)) { current = { style, level: b.headingLevel }; changed = true; }
       else if (current && (b.headingLevel <= current.level || current.style.sectionEnd === 'heading')) { current = undefined; changed = true; }
       if (changed) {
         byPage.set(b.pageIndex, current?.style);

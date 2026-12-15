@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "living-newspaper-video-loops",
-  "sourceHash": "2a7606d6f936a36cff7640c6267a6870022ba426dbbb6c49e20689c4c64c2a2c",
+  "sourceHash": "22d83e7ba01eac3c7b9cac157acb445d92e2daa42d8ee279f47a61133c9d5c3e",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.12",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.971Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T14:53:12.679Z",
   "variants": {
     "en": {
-      "hash8": "4ef56860",
-      "vdtHash": "6ddc4a278a0fbaa7da50db869c38e86511933a6d",
+      "hash8": "86eff7b2",
+      "vdtHash": "a774195642a3d8883fd570326fb19664d04a0f66",
       "timings": {
-        "importMs": 1575,
-        "fontsMs": 86,
-        "buildMs": 239,
-        "totalMs": 3694,
+        "importMs": 398,
+        "fontsMs": 18,
+        "buildMs": 214,
+        "totalMs": 1337,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Oswald"
         ],
         "pages": 4,
-        "ownLines": 250
+        "ownLines": 227
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1536,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 200312,
+          "bytes": 200212,
           "alt": "Opening page 1: The Wexcombe Lantern. Mrs Edith Rowe speaks from the platform at the foot of Quay Hill before cutting the ribbon. · Miss Constance Lacey waves from the cockpit on Wexcombe Common."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1536,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 270220,
+          "bytes": 268934,
           "alt": "Opening page 2: Town & Harbour. High water at Wexcombe Quay · Twelve o’clock on the Guildhall tower, for the first time since 1924. · Skipper Jacob Hosking and the 82-pound cod on the quay."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1536,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 266264,
+          "bytes": 266042,
           "alt": "Opening page 3: Stage & Screen. This week at the picture houses · The Regional programme · Miss Rosalind Avery as Hester Lane, on the garden steps in Act III."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1536,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 270670,
+          "bytes": 270412,
           "alt": "Opening page 4: Sport. This week’s fixtures · Wexcombe v. St Austell · Fifty miles: the first five · Tom Rundle at Gannet Park, before the penalty he saved."
         }
       ],
@@ -116,13 +116,13 @@
       },
       "sandbox": {
         "file": "living-newspaper-video-loops.postext",
-        "bytes": 299304,
-        "folio": "0b15553b",
+        "bytes": 300121,
+        "folio": "dca9ec8b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "8db073e679fa16b2",
-            "lines": "e10236a2d7e34092"
+            "hash": "70f8d4221f38bbf6",
+            "lines": "3c32b85705d46fc1"
           }
         ]
       },
@@ -136,6 +136,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -145,11 +146,13 @@
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
           "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
           "calloutStyles[].background",
@@ -174,6 +177,7 @@
           "calloutStyles[].padding.left",
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
+          "calloutStyles[].placement",
           "calloutStyles[].stripe",
           "calloutStyles[].stripe.color",
           "calloutStyles[].stripe.enabled",
@@ -248,9 +252,19 @@
           "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.columnCount",
           "layout.columnRule",
@@ -281,6 +295,9 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -320,6 +337,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -328,8 +346,8 @@
           "tableStyle",
           "videoStyle"
         ],
-        "configLeaves": 440,
-        "designElements": 16,
+        "configLeaves": 721,
+        "designElements": 28,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -390,7 +408,6 @@
           "callout-columns",
           "callout-styles",
           "column-rule",
-          "floated-callouts",
           "folio-appearance",
           "folio-viewer",
           "heading-attributes",
@@ -403,6 +420,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes",
           "video-loops",
@@ -414,9 +432,9 @@
         "converged": true,
         "iterationCount": 6,
         "looseLines": {
-          "count": 8,
-          "share": 0.0142,
-          "worst": 1.95
+          "count": 11,
+          "share": 0.0195,
+          "worst": 2.84
         },
         "raggedLines": {
           "count": 0
@@ -428,24 +446,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.20 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “The fish was sold to Messrs Kitto of the Strand …”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
