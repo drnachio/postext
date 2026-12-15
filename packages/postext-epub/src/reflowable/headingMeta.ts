@@ -238,8 +238,10 @@ export function paragraphStyleOf(block: VDTBlock, config: ResolvedConfig, bodyPx
   return matches.length === 1 ? matches[0]!.id : undefined;
 }
 
-/** Apply `pt-space-<tier>` (from `:::space`) and `pt-break-before` (from `:::pagebreak`)
- *  classes to a block's class list, recording used tiers on the book (#2109).
+const BLOCK_ALIGN: Readonly<Record<string, string>> = { left: 'start', right: 'end', center: 'center', justify: 'justify' };
+
+/** Apply `pt-space-<tier>` (from `:::space`), `pt-break-before` (from `:::pagebreak`)
+ *  and inline `:::paragraphs` layout overrides (`align`, `indent`, `endIndent`, #2184).
  *  When `host` is given (a callout whose first child carries the directive), hoist
  *  onto the callout so a page break or space never splits title from body (#2180). */
 export function applyDirectiveClasses(
@@ -247,6 +249,7 @@ export function applyDirectiveClasses(
   cls: string[],
   book: { spaceTiers?: Set<number>; pageBreaks?: boolean },
   host?: { cls?: string[] },
+  para?: { style?: string },
 ): void {
   const target = host ? (host.cls ??= []) : cls;
   if (block.pageBreakBefore) {
@@ -258,6 +261,18 @@ export function applyDirectiveClasses(
     const name = `pt-space-${tier}`;
     if (!target.includes(name)) target.push(name);
     (book.spaceTiers ??= new Set()).add(tier);
+  }
+  const pl = para ? block.paragraphLayout : undefined;
+  if (pl && para) {
+    const decls: string[] = [];
+    const r = (n: number) => Math.round(n * 1000) / 1000;
+    if (pl.textAlign) {
+      decls.push(`text-align:${BLOCK_ALIGN[pl.textAlign] ?? 'start'}`);
+      if (pl.textAlign === 'right' || pl.textAlign === 'center') decls.push('text-indent:0');
+    }
+    if (pl.indentEm !== undefined) decls.push(`margin-inline-start:${r(pl.indentEm)}em`);
+    if (pl.endIndentEm !== undefined) decls.push(`margin-inline-end:${r(pl.endIndentEm)}em`);
+    if (decls.length > 0) para.style = decls.join(';');
   }
 }
 

@@ -14,7 +14,7 @@ import type { ContentBlock } from '../../../parse/index.js';
 import { plainTitleBreaks } from '../../../parse/inlineFormatting.js';
 import { withBookTitleBrackets } from '../../text/annotations.js';
 import { scoreInfoOf } from '../../resources/scoreBlocks.js';
-import { paragraphStyleIdOf, type ParagraphContainerPlan } from '../../callouts/paragraphContainers.js';
+import { paragraphLayoutOf, paragraphStyleIdOf, type ParagraphContainerPlan } from '../../callouts/paragraphContainers.js';
 import { resolvedDirection } from '../../config.js';
 import { tocBlockStamps } from '../../contents/toc.js';
 import type { PassState } from './state.js';
@@ -108,8 +108,11 @@ export function createSections(deps: SectionsDeps) {
     if (raw.score) blk.score = scoreInfoOf(raw.score);
     // Metadata for other renditions: the paragraph style the text is set
     // in, the level of an index entry.
-    const paragraphStyleId = paragraphStyleIdOf(raw, blk.contentIndex !== undefined ? paragraphContainers.byBlock[blk.contentIndex] : undefined, resolved);
+    const paraContainer = blk.contentIndex !== undefined ? paragraphContainers.byBlock[blk.contentIndex] : undefined;
+    const paragraphStyleId = paragraphStyleIdOf(raw, paraContainer, resolved);
     if (paragraphStyleId !== undefined) blk.paragraphStyleId = paragraphStyleId;
+    const paragraphLayout = paragraphLayoutOf(raw, paraContainer, resolved.page.dpi);
+    if (paragraphLayout !== undefined) blk.paragraphLayout = paragraphLayout;
     if (raw.index) blk.indexLevel = raw.index.level;
     // A text block whose direction opposes its page frame's, which runs in
     // the document's direction (a right-to-left document's pages are

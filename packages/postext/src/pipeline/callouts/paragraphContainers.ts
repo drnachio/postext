@@ -8,7 +8,7 @@
 import type { ContentBlock, DirectiveAttrs } from '../../parse/index.js';
 import type { ParagraphContainerSpacing, TextAlign } from '../../types.js';
 import { dimensionToPx } from '../../units.js';
-import type { ResolvedConfig } from '../../vdt.js';
+import type { ResolvedConfig, VDTBlock } from '../../vdt.js';
 import { resolveBodyStyle, resolveParagraphStyle, type BlockStyle } from '../styles.js';
 import { lengthAttr } from '../text/verse.js';
 
@@ -270,4 +270,24 @@ export function paragraphStyleIdOf(
   const verseStyle = raw.verse?.attrs.style?.trim();
   if (verseStyle && resolved.paragraphStyles.some((s) => s.id === verseStyle)) return verseStyle;
   return container?.styleId;
+}
+
+/** Explicit `:::paragraphs{align=… indent=… endIndent=…}` layout overrides
+ *  for reflowable EPUB (`VDTBlock.paragraphLayout`, #2184), in ems of the block's font. */
+export function paragraphLayoutOf(
+  raw: ContentBlock,
+  container: ParagraphContainer | undefined,
+  dpi: number,
+): VDTBlock['paragraphLayout'] {
+  if (raw.type !== 'paragraph' || !container) return undefined;
+  const attrs = container.layout ?? container.overBody;
+  if (!attrs) return undefined;
+  const em = container.style.fontSizePx;
+  const indentPx = lengthAttr(attrs.indent, dpi, em);
+  const endIndentPx = lengthAttr(attrs.endIndent, dpi, em);
+  const out: NonNullable<VDTBlock['paragraphLayout']> = {};
+  if (attrs.textAlign) out.textAlign = attrs.textAlign;
+  if (indentPx !== undefined && em > 0) out.indentEm = Math.max(0, indentPx / em);
+  if (endIndentPx !== undefined && em > 0) out.endIndentEm = Math.max(0, endIndentPx / em);
+  return Object.keys(out).length > 0 ? out : undefined;
 }

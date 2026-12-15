@@ -105,6 +105,7 @@ export interface ParagraphNode {
   k: 'p';
   inl: InlineItem[];
   cls?: string[];
+  style?: string;
   id?: string;
   dir?: 'ltr' | 'rtl';
   /** An entry of a printed glossary (#1988): the entries in a row are

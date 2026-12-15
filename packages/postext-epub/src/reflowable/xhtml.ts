@@ -367,7 +367,7 @@ class Writer {
   private node(node: Node): string {
     switch (node.k) {
       case 'p':
-        return `<p${node.id ? ` id="${node.id}"` : ''}${this.classAttr(node.cls)}${this.dirAttr(node.dir)}>${this.within(node.dir, () => this.inline(node.inl))}</p>`;
+        return `<p${node.id ? ` id="${node.id}"` : ''}${this.classAttr(node.cls)}${node.style ? ` style="${node.style}"` : ''}${this.dirAttr(node.dir)}>${this.within(node.dir, () => this.inline(node.inl))}</p>`;
       case 'h':
         return `<h${node.level} id="${node.id}"${this.classAttr(node.cls)}${this.dirAttr(node.dir)}>${this.within(node.dir, () => this.inline(node.inl))}</h${node.level}>`;
       case 'quote':

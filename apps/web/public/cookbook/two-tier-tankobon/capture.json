@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "two-tier-tankobon",
-  "sourceHash": "a070d9b7d10f7773cfdf5d9f06de1b50782a43ae891cc2332a77e37fed54df61",
+  "sourceHash": "54b0337298c66df881f8a761a2e76c1f4c22a9e8f4b94c9360b6151de07a2093",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.7",
+    "postextPdf": "1.137.7",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.504Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T07:13:27.898Z",
   "variants": {
     "en": {
-      "hash8": "631ee797",
+      "hash8": "e18bee23",
       "vdtHash": "67258c9bf6f5c0c1ade6528c963766933df61385",
       "timings": {
-        "importMs": 849,
-        "fontsMs": 2747,
-        "buildMs": 136,
-        "totalMs": 4471,
+        "importMs": 672,
+        "fontsMs": 759,
+        "buildMs": 93,
+        "totalMs": 2145,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif JP"
         ],
         "pages": 7,
-        "ownLines": 136
+        "ownLines": 173
       },
       "pages": [
         {
@@ -158,7 +158,7 @@
       },
       "sandbox": {
         "file": "two-tier-tankobon.postext",
-        "bytes": 30387,
+        "bytes": 31236,
         "folio": "95c7420e",
         "chapters": [
           {
@@ -233,6 +233,16 @@
           "headings.levels[].level",
           "headings.levels[].lineSpan",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -265,12 +275,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 145,
-        "designElements": 6,
+        "configLeaves": 255,
+        "designElements": 13,
         "directives": [
           ":::paragraphs",
           ":::space"
@@ -319,11 +330,12 @@
           "right-binding",
           "roman-front-matter",
           "ruby",
+          "screen-overrides",
           "section-running-heads",
           "vertical-space",
           "vertical-writing"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -345,7 +357,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -361,13 +373,13 @@
       }
     },
     "es": {
-      "hash8": "180ab85e",
+      "hash8": "533e5733",
       "vdtHash": "126571f4ba3eb720413355fd7c18821414d7f297",
       "timings": {
-        "importMs": 1321,
-        "fontsMs": 2171,
-        "buildMs": 171,
-        "totalMs": 4443,
+        "importMs": 670,
+        "fontsMs": 776,
+        "buildMs": 97,
+        "totalMs": 2164,
         "builds": 1
       },
       "specimen": {
@@ -389,7 +401,7 @@
           "Noto Serif JP"
         ],
         "pages": 7,
-        "ownLines": 136
+        "ownLines": 173
       },
       "pages": [
         {
@@ -508,7 +520,7 @@
       },
       "sandbox": {
         "file": "two-tier-tankobon.postext",
-        "bytes": 30391,
+        "bytes": 31239,
         "folio": "95c7420e",
         "chapters": [
           {
@@ -583,6 +595,16 @@
           "headings.levels[].level",
           "headings.levels[].lineSpan",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -615,12 +637,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 145,
-        "designElements": 6,
+        "configLeaves": 255,
+        "designElements": 13,
         "directives": [
           ":::paragraphs",
           ":::space"
@@ -669,11 +692,12 @@
           "right-binding",
           "roman-front-matter",
           "ruby",
+          "screen-overrides",
           "section-running-heads",
           "vertical-space",
           "vertical-writing"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -695,7 +719,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

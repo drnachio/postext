@@ -918,7 +918,7 @@ class DocWalker {
     }
     // A paragraph a drop cap opens sets no first-line indent.
     if (block.dropCap) cls.push('pt-has-dropcap');
-    applyDirectiveClasses(block, cls, this.book, leadingCallout(block, state, this.calloutIds, this.callouts));
+    applyDirectiveClasses(block, cls, this.book, leadingCallout(block, state, this.calloutIds, this.callouts), node);
     if (cls.length) node.cls = cls;
     state.nodes.push(node);
     this.lastPara.set(state, { node, style: paraStyle, contentIndex: block.contentIndex, pageIndex: block.pageIndex, bottom: block.bbox.y + block.bbox.height });
