@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "pepper-and-carrot-page",
-  "sourceHash": "44b60ed9426dfc78ddaadd9915f4a8da9274edc50f391cc86cca68ea55a05948",
+  "sourceHash": "031318a0ae317a8d9f8e02d6efef75780fec207dc12af6a222a0412021b54482",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.1",
+    "postextPdf": "1.138.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.075Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T22:34:33.191Z",
   "variants": {
     "en": {
-      "hash8": "abae8354",
+      "hash8": "8d61d137",
       "vdtHash": "16372b083df348e47570652195cc53ca27b851d3",
       "timings": {
-        "importMs": 1978,
-        "fontsMs": 6696,
-        "buildMs": 181,
-        "totalMs": 9898,
+        "importMs": 17959,
+        "fontsMs": 2671,
+        "buildMs": 165,
+        "totalMs": 21502,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -104,7 +104,8 @@
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 691869,
+        "bytes": 692128,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -125,6 +126,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -145,6 +147,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -210,6 +213,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -247,13 +253,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -293,6 +300,7 @@
           "pdf-fonts",
           "print-links",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -312,12 +320,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -333,13 +336,13 @@
       }
     },
     "es": {
-      "hash8": "2e04151b",
+      "hash8": "24094572",
       "vdtHash": "a32fd5ab600e0a6e28ecc1724f7c4d1498c25c7e",
       "timings": {
-        "importMs": 2711,
-        "fontsMs": 2008,
-        "buildMs": 257,
-        "totalMs": 6013,
+        "importMs": 17960,
+        "fontsMs": 2668,
+        "buildMs": 178,
+        "totalMs": 21506,
         "builds": 1
       },
       "specimen": {
@@ -360,7 +363,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -426,7 +429,8 @@
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 691845,
+        "bytes": 692105,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -447,6 +451,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -467,6 +472,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -532,6 +538,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -569,13 +578,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -615,6 +625,7 @@
           "pdf-fonts",
           "print-links",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -634,12 +645,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -655,13 +661,13 @@
       }
     },
     "ca": {
-      "hash8": "170cf460",
+      "hash8": "13a0075a",
       "vdtHash": "0dbdf8c2e4e2db09fd5a3f49d604eed4cbae5230",
       "timings": {
-        "importMs": 2704,
-        "fontsMs": 1803,
-        "buildMs": 219,
-        "totalMs": 5487,
+        "importMs": 17964,
+        "fontsMs": 2674,
+        "buildMs": 172,
+        "totalMs": 21509,
         "builds": 1
       },
       "specimen": {
@@ -682,7 +688,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -748,7 +754,8 @@
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 691606,
+        "bytes": 691873,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -769,6 +776,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -789,6 +797,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -854,6 +863,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -891,13 +903,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -937,6 +950,7 @@
           "pdf-fonts",
           "print-links",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -956,12 +970,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -977,13 +986,13 @@
       }
     },
     "zh": {
-      "hash8": "208dccb7",
-      "vdtHash": "899609d3d1830debf94a2086a786b0c8c018fa4c",
+      "hash8": "b2c30c23",
+      "vdtHash": "d377e19f9c0296bd92bc9dd93a5164713324c239",
       "timings": {
-        "importMs": 739,
-        "fontsMs": 7960,
-        "buildMs": 226,
-        "totalMs": 10155,
+        "importMs": 878,
+        "fontsMs": 2916,
+        "buildMs": 156,
+        "totalMs": 4773,
         "builds": 1
       },
       "specimen": {
@@ -1000,11 +1009,11 @@
           "leadingPt": 15
         },
         "families": [
-          "Noto Serif SC",
-          "ZCOOL KuaiLe"
+          "Noto Sans SC",
+          "Noto Serif SC"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -1015,7 +1024,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 39804,
+          "bytes": 39926,
           "alt": "章首页，第 1 页：第8集：小辣椒的生日。"
         },
         {
@@ -1026,7 +1035,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 167284,
+          "bytes": 167836,
           "alt": "第 2 页。"
         },
         {
@@ -1037,7 +1046,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 103736,
+          "bytes": 103760,
           "alt": "第 3 页。"
         }
       ],
@@ -1065,16 +1074,17 @@
       },
       "pdf": {
         "file": "pepper-and-carrot-page.pdf",
-        "bytes": 749954,
+        "bytes": 755545,
         "pages": 3
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 691725,
+        "bytes": 692010,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
-            "hash": "75b734816a6f129f",
+            "hash": "42505f8720c57245",
             "lines": "a56f15e183132a11"
           }
         ]
@@ -1091,6 +1101,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1111,6 +1122,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -1176,6 +1188,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -1213,13 +1228,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1233,13 +1249,13 @@
         },
         "fonts": [
           {
-            "family": "Noto Serif SC",
-            "weight": 400,
+            "family": "Noto Sans SC",
+            "weight": 700,
             "style": "normal"
           },
           {
-            "family": "ZCOOL KuaiLe",
-            "weight": 700,
+            "family": "Noto Serif SC",
+            "weight": 400,
             "style": "normal"
           }
         ],
@@ -1260,6 +1276,7 @@
           "pdf-fonts",
           "print-links",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1279,7 +1296,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -1300,13 +1317,13 @@
       }
     },
     "ar": {
-      "hash8": "d9bbff37",
+      "hash8": "d7d12315",
       "vdtHash": "b6483a3814d7fb859925d61a8a2e1d255bc9683c",
       "timings": {
-        "importMs": 2876,
-        "fontsMs": 4430,
-        "buildMs": 201,
-        "totalMs": 8793,
+        "importMs": 853,
+        "fontsMs": 360,
+        "buildMs": 167,
+        "totalMs": 2078,
         "builds": 1
       },
       "specimen": {
@@ -1327,7 +1344,7 @@
           "Playpen Sans Arabic"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -1394,7 +1411,8 @@
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 692162,
+        "bytes": 692418,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -1415,6 +1433,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1435,6 +1454,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -1500,6 +1520,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -1537,13 +1560,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1585,6 +1609,7 @@
           "print-links",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "text-direction"
         ],
@@ -1605,12 +1630,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1626,13 +1646,13 @@
       }
     },
     "ja": {
-      "hash8": "2a006e1a",
+      "hash8": "8b85fa65",
       "vdtHash": "20f45abdc29f9e9fca8b8267b3a351af4b599f41",
       "timings": {
-        "importMs": 3355,
-        "fontsMs": 9132,
-        "buildMs": 192,
-        "totalMs": 14885,
+        "importMs": 863,
+        "fontsMs": 3232,
+        "buildMs": 164,
+        "totalMs": 5265,
         "builds": 1
       },
       "specimen": {
@@ -1653,7 +1673,7 @@
           "Zen Antique"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -1675,7 +1695,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 165108,
+          "bytes": 165216,
           "alt": "2ページ。"
         },
         {
@@ -1715,12 +1735,13 @@
       },
       "pdf": {
         "file": "pepper-and-carrot-page.pdf",
-        "bytes": 735862,
+        "bytes": 735849,
         "pages": 3
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 692418,
+        "bytes": 692673,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -1741,6 +1762,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1761,6 +1783,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -1826,6 +1849,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -1863,13 +1889,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1889,7 +1916,7 @@
           },
           {
             "family": "Zen Antique",
-            "weight": 700,
+            "weight": 400,
             "style": "normal"
           }
         ],
@@ -1911,6 +1938,7 @@
           "print-links",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1930,12 +1958,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1951,13 +1974,13 @@
       }
     },
     "pt": {
-      "hash8": "d7ed76ac",
+      "hash8": "f8eebe51",
       "vdtHash": "b9cb499aaee96c0692a0a87b859770e98b7cc978",
       "timings": {
-        "importMs": 1804,
-        "fontsMs": 2481,
-        "buildMs": 210,
-        "totalMs": 5433,
+        "importMs": 373,
+        "fontsMs": 339,
+        "buildMs": 168,
+        "totalMs": 1481,
         "builds": 1
       },
       "specimen": {
@@ -1978,7 +2001,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -2044,7 +2067,8 @@
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 691746,
+        "bytes": 692013,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -2065,6 +2089,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2085,6 +2110,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -2150,6 +2176,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -2187,13 +2216,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2233,6 +2263,7 @@
           "pdf-fonts",
           "print-links",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2252,12 +2283,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2273,13 +2299,13 @@
       }
     },
     "fr": {
-      "hash8": "cb4759bd",
+      "hash8": "a46b8117",
       "vdtHash": "3f2f8e934a3b9505b53437fd12a7a9eab4154b74",
       "timings": {
-        "importMs": 3432,
-        "fontsMs": 3334,
-        "buildMs": 188,
-        "totalMs": 7968,
+        "importMs": 328,
+        "fontsMs": 340,
+        "buildMs": 159,
+        "totalMs": 1413,
         "builds": 1
       },
       "specimen": {
@@ -2300,7 +2326,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -2366,7 +2392,8 @@
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 691635,
+        "bytes": 691893,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -2387,6 +2414,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2407,6 +2435,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -2472,6 +2501,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -2509,13 +2541,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2555,6 +2588,7 @@
           "pdf-fonts",
           "print-links",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2574,12 +2608,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2595,13 +2624,13 @@
       }
     },
     "de": {
-      "hash8": "aafb05b6",
+      "hash8": "2710e263",
       "vdtHash": "36005060d727317c0d33c1dc1346be75b064a18d",
       "timings": {
-        "importMs": 3651,
-        "fontsMs": 2426,
-        "buildMs": 280,
-        "totalMs": 7610,
+        "importMs": 380,
+        "fontsMs": 730,
+        "buildMs": 175,
+        "totalMs": 1892,
         "builds": 1
       },
       "specimen": {
@@ -2622,7 +2651,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -2688,7 +2717,8 @@
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 692104,
+        "bytes": 692356,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -2709,6 +2739,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2729,6 +2760,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -2794,6 +2826,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -2831,13 +2866,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2877,6 +2913,7 @@
           "pdf-fonts",
           "print-links",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2896,12 +2933,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2917,13 +2949,13 @@
       }
     },
     "it": {
-      "hash8": "9fd7388f",
+      "hash8": "153e5902",
       "vdtHash": "18a123a1adbd6117d4b81092c81c8d3cc9586a14",
       "timings": {
-        "importMs": 1375,
-        "fontsMs": 1163,
-        "buildMs": 208,
-        "totalMs": 3469,
+        "importMs": 355,
+        "fontsMs": 342,
+        "buildMs": 165,
+        "totalMs": 1448,
         "builds": 1
       },
       "specimen": {
@@ -2944,7 +2976,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 182
+        "ownLines": 197
       },
       "pages": [
         {
@@ -3010,7 +3042,8 @@
       },
       "sandbox": {
         "file": "pepper-and-carrot-page.postext",
-        "bytes": 691808,
+        "bytes": 692065,
+        "folio": "5a144353",
         "chapters": [
           {
             "pages": 3,
@@ -3031,6 +3064,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -3051,6 +3085,7 @@
           "comics.balloonStyles",
           "comics.balloonStyles[].align",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -3116,6 +3151,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -3153,13 +3191,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 139,
+        "configLeaves": 144,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -3199,6 +3238,7 @@
           "pdf-fonts",
           "print-links",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -3218,12 +3258,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 155 · A Pepper&Carrot page re-lettered from its transcript ═══
 // https://postext.dev/en/cookbook/pepper-and-carrot-page
 // Code: MIT · Text and art: David Revoy and translators, Pepper&Carrot ep. 8 (CC BY 4.0)
-// Fonts: Comic Neue, Bangers, Grenze Gotisch and 11 more (OFL) · Needs postext ≥ 1.65.0
+// Fonts: Comic Neue, Bangers, Grenze Gotisch and 10 more (OFL) · Needs postext ≥ 1.138.0
 //
 // Two pages of an open-licensed webcomic, Pepper&Carrot episode 8 by David Revoy, set again
 // from his text-free artwork: the panels are cut from his pages, the speakers' anchors come
@@ -39,7 +39,7 @@ const [LETTERING, SFX, DEMON, TEXT, PLATE] = t({
   es: ['Comic Neue', 'Bangers', 'Grenze Gotisch', 'Source Serif 4', 'Zen Antique'],
   ca: ['Comic Neue', 'Bangers', 'Grenze Gotisch', 'Source Serif 4', 'Zen Antique'],
   ja: ['Zen Antique', 'Dela Gothic One', 'Dela Gothic One', 'Noto Serif JP', 'Zen Antique'],
-  zh: ['ZCOOL KuaiLe', 'ZCOOL QingKe HuangYou', 'ZCOOL QingKe HuangYou', 'Noto Serif SC',
+  zh: ['Noto Sans SC', 'ZCOOL QingKe HuangYou', 'ZCOOL QingKe HuangYou', 'Noto Serif SC',
     'Noto Sans SC'],
   ar: ['Playpen Sans Arabic', 'Lalezar', 'Lalezar', 'Noto Naskh Arabic', 'Lalezar'],
   pt: ['Comic Neue', 'Bangers', 'Grenze Gotisch', 'Source Serif 4', 'Zen Antique'],
@@ -67,18 +67,24 @@ const comics = {
   lettering: { fontFamily: LETTERING, fontSize: pt(10), color: col('ink'), inset: mm(2) },
   balloonStyles: [
     { id: 'speech', stroke: col('ink'), strokeWidth: pt(0.8) },
-    { id: 'shout', stroke: col('ink'), strokeWidth: pt(1) },
+    { id: 'shout', stroke: col('ink'), strokeWidth: pt(1), bold: LANG !== 'ja' },
     { id: 'caption', fill: col('paper'), stroke: col('ink') },
-    { id: 'sfx', fontFamily: SFX, color: col('accent'), haloColor: col('paper') },
+    { id: 'sfx', bold: false, fontFamily: SFX, color: col('accent'), haloColor: col('paper') },
     { id: 'plate', shape: 'none', tail: 'none', fontFamily: PLATE, fontScale: 0.88,
       align: 'center', aspect: 3, color: col('gilt'), halo: pt(0.5), haloColor: col('plate'),
       letterSpacing: pt(0.2) }, // text tooled on an object, here a book's cover
   ],
-  cast: [{ id: 'pepper', name: 'Pepper' }, { id: 'carrot', name: 'Carrot' },
+  cast: [
+    { id: 'pepper', name: t({ en: 'Pepper', es: 'Pimienta', ca: 'Pepper', zh: '小辣椒',
+      ar: 'فُلفُل', ja: 'ペッパー', pt: 'Pepper', fr: 'Pepper', de: 'Pepper', it: 'Pepper' }) },
+    { id: 'carrot', name: t({ en: 'Carrot', es: 'Zanahoria', ca: 'Carrot', zh: '胡萝卜',
+      ar: 'جزرة', ja: 'キャロット', pt: 'Carrot', fr: 'Carrot', de: 'Carrot', it: 'Carrot' }) },
     { id: 'monster', name: t({ en: 'Monsters of Chaosah', es: 'Demonios de Caosah',
       ca: 'Monstres del Chaosah', zh: '浑沌魔兽', ar: 'وحوش الفوضى', ja: 'ケイオサーの怪物',
-      pt: 'Monstros do Caosah', fr: 'Démons de Chaosah', de: 'Monster von Chaosah', it: 'Mostri di Chaosah' }),
-    fill: col('demon'), color: col('paper'), fontFamily: DEMON }],
+      pt: 'Monstros do Caosah', fr: 'Démons de Chaosah', de: 'Monster von Chaosah',
+      it: 'Mostri di Chaosah' }),
+    fill: col('demon'), color: col('paper'), fontFamily: DEMON },
+  ],
   runningHeads: true, // the folio on comic pages
 };
 // #endregion
@@ -87,7 +93,7 @@ const footer = { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}'
   fontFamily: TEXT, fontSize: pt(7.5), color: col('muted'), align: 'center',
   placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { x: mm(0), y: mm(-3) } } }] };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-gb', es: 'es', ca: 'ca', ja: 'ja', zh: 'zh-Hans', ar: 'ar', pt: 'pt-BR',
     fr: 'fr', de: 'de', it: 'it' }),
   colorPalette, comics,
@@ -98,8 +104,9 @@ const config = () => ({
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: TEXT, fontSize: pt(10), lineHeight: pt(15), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'), textAlign: 'left',
-    firstLineIndent: pt(0), paragraphSpacing: true, hyphenation: { enabled: false } },
-  headings: { fontFamily: LETTERING, color: col('ink'), fontWeight: 700,
+    firstLineIndent: pt(0), paragraphSpacing: true, hyphenation: { enabled: false },
+    avoidRunts: true },
+  headings: { fontFamily: LETTERING, color: col('ink'), fontWeight: LANG === 'ja' ? 400 : 700,
     levels: [
       // 'any': each title opens the next page, recto or verso.
       { level: 1, fontSize: pt(30), lineHeight: pt(36), color: col('accent'), marginTop: mm(70),
@@ -118,7 +125,8 @@ const config = () => ({
     separator: { enabled: true, width: 0.2, lineWidth: pt(0.5), color: col('muted') } },
   // #endregion
   header: { elements: [] }, footer,
-});
+  htmlViewer: { overrides: { page: { margins: { left: mm(8.5), right: mm(8.5) } } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -230,7 +238,7 @@ const ALT = {
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face of the six editions; each edition loads the latin files of all of them and the
+// Every face of the ten editions; each edition loads the latin files of all of them and the
 // Japanese, Chinese or Arabic files of its own.
 const FONTS = {
   'Comic Neue': ['400', '400i', '700', '700i'],
@@ -240,10 +248,9 @@ const FONTS = {
   'Zen Antique': ['400'],
   'Dela Gothic One': ['400'],
   'Noto Serif JP': ['400', '700'],
-  'ZCOOL KuaiLe': ['400'],
   'ZCOOL QingKe HuangYou': ['400'],
   'Noto Serif SC': ['400', '700'],
-  'Noto Sans SC': ['400'],
+  'Noto Sans SC': ['400', '700'],
   'Playpen Sans Arabic': ['400', '700'],
   Lalezar: ['400'],
   'Noto Naskh Arabic': ['400', '700'],
@@ -274,23 +281,31 @@ async function pdfFonts(family, weight, style, request) {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const faces = Object.fromEntries([LETTERING, SFX, DEMON, TEXT, PLATE].map((f) => [f, FONTS[f]]));
-await loadFonts(FONTS, markdown);
-await loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }); // ja balloons are vertical
-await loadArabicFonts(faces, markdown);
-await loadComicFonts({ [LETTERING]: FONTS[LETTERING], [SFX]: FONTS[SFX], [DEMON]: FONTS[DEMON] },
-  markdown); // the bold and italic the lettering faces do not ship
-await loadVietnamese(TEXT);
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, markdown);
+  await Promise.all([
+    loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }), // ja balloons are vertical
+    loadArabicFonts(faces, markdown),
+    loadVietnamese(TEXT),
+  ]);
+  await loadComicFonts({ [LETTERING]: FONTS[LETTERING], [SFX]: FONTS[SFX], [DEMON]: FONTS[DEMON] },
+    markdown); // the bold and italic the lettering faces do not ship
+};
 const panel = async (id, url) => ({ ...(await comicPanel(id, url, { ...ART[id], alt: ALT[id] })),
   note: 'David Revoy, www.peppercarrot.com (CC BY 4.0)' }); // the credit every picture carries
-const resources = await Promise.all([
+const [, resources] = await Promise.all([loadAllFonts(), Promise.all([
   panel('e08p05-1', asset('e08p05-1.jpg')), panel('e08p05-2', asset('e08p05-2.jpg')),
   panel('e08p05-3', asset('e08p05-3.jpg')), panel('e08p06-1', asset('e08p06-1.jpg')),
   panel('e08p06-2', asset('e08p06-2.jpg')), panel('e08p06-3', asset('e08p06-3.jpg')),
-]);
-const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config()),
+])]);
+const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A Pepper&Carrot page re-lettered from its transcript',
   es: 'Una página de Pepper&Carrot rotulada de nuevo a partir de su transcripción',
+  ca: 'Una pàgina de Pepper&Carrot retolada des de la transcripció',
+  zh: '根据台词稿重新嵌字的《小辣椒和胡萝卜》',
+  ar: 'صفحة من «فُلفُل وجزرة» بحوار جديد مكتوب من نصّها',
+  ja: '台本から写植し直した『ペッパー&キャロット』',
   pt: 'Uma página de Pepper&Carrot reletreirada pela transcrição',
   fr: 'Une page de Pepper&Carrot relettrée d’après sa transcription',
   de: 'Eine Pepper&Carrot-Seite, nach ihrem Transkript neu gelettert',
