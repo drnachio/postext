@@ -53,7 +53,7 @@ import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
 import { echoes, letters } from './echoes.js';
 import { cellImageOf, cropOf, diagramLinksOf, figurePlacement, plainCaption, typeCaption } from './figures.js';
-import { applyDirectiveClasses, capFamily, enclosingCalloutStyle, headingDesignNodes, isSpreadContinuation, markPreviousInGroup, paragraphStyleOf, type LastParaEntry } from './headingMeta.js';
+import { applyDirectiveClasses, capFamily, enclosingCalloutStyle, headingDesignNodes, isSpreadContinuation, leadingCallout, markPreviousInGroup, paragraphStyleOf, type LastParaEntry } from './headingMeta.js';
 
 /** Where an id landed: its content document and element id. */
 export interface Loc {
@@ -810,8 +810,8 @@ class DocWalker {
       own.icon ??= calloutIcon(this.config, block, own.styleId, this.book);
       const title = own.title === undefined ? calloutTitle(block, own.icon) : '';
       if (title) own.title = title;
+      if (block.pageBreakBefore || block.spaceBefore) applyDirectiveClasses(block, [], this.book, own);
     }
-    // The box's first content block starts its lists afresh.
     this.lastContainer = undefined;
   }
 
@@ -842,7 +842,7 @@ class DocWalker {
     // A structural heading (its level hidden) prints nothing but is part
     // of the outline: kept for navigation, out of sight.
     if (block.hidden && block.lines.every((l) => l.bbox.height <= 0)) cls.push('pt-hidden');
-    applyDirectiveClasses(block, cls, this.book);
+    applyDirectiveClasses(block, cls, this.book, leadingCallout(block, state, this.calloutIds, this.callouts));
     const node: HeadingNode = { k: 'h', level, id, inl: [], ...(cls.length ? { cls } : {}), ...(block.direction ? { dir: block.direction } : {}) };
     state.nodes.push(node);
     const top = this.topOf(state, node);
@@ -918,7 +918,7 @@ class DocWalker {
     }
     // A paragraph a drop cap opens sets no first-line indent.
     if (block.dropCap) cls.push('pt-has-dropcap');
-    applyDirectiveClasses(block, cls, this.book);
+    applyDirectiveClasses(block, cls, this.book, leadingCallout(block, state, this.calloutIds, this.callouts), node);
     if (cls.length) node.cls = cls;
     state.nodes.push(node);
     this.lastPara.set(state, { node, style: paraStyle, contentIndex: block.contentIndex, pageIndex: block.pageIndex, bottom: block.bbox.y + block.bbox.height });

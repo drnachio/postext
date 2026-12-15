@@ -58,4 +58,4 @@ Zeichnen Sie die Titelseite in ein Canvas und übergeben Sie sie als Umschlag; `
 
 ## Häufige Fehler
 
-Die umfließende Datei bewahrt den Text einer Überschrift, aber nicht ihre Gestaltung: Die Dachzeile jedes Auftakts (*Book I*) ist ein Gestaltungselement und steht daher nicht im Text. Setzen Sie Wörter, die der Leser sehen muss, in die Überschrift selbst oder in den Text.
+Die umfließende Datei bewahrt den Text und die Attribute jeder Überschrift (`{attr.kicker}` wird zu einer Metadatenzeile unter der Überschrift), lässt jedoch rein visuelle Gestaltungselemente weg: Linien, Kopfsteg, Kolumnentitel sowie Frontmatter-Platzhalter wie `{author}` oder `{subtitle}`, die stattdessen in den Paket-Metadaten stehen. Kennzeichnen Sie rein dekorativen Text mit `artifact: true`, damit er nicht im Textfluss erscheint, und setzen Sie Untertitel oder Angaben, die im Haupttext stehen sollen, direkt in den Text.

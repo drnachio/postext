@@ -58,4 +58,4 @@ Pinta la portada en un canvas i passa-la com a coberta; `showsFirstPage` diu a l
 
 ## Errors freqüents
 
-El fitxer fluid conserva el text d'un títol, però no el seu disseny: l'avanttítol de cada obertura és un element de disseny i no forma part del text. El que el lector hagi de veure va al mateix títol o al text.
+El fitxer fluid conserva el text i els atributs de cada títol (`{attr.kicker}` passa com a línia de metadades sota el títol), però prescindeix dels elements purament visuals: filets, blancs de caiguda, capçaleres i marcadors del frontmatter com `{author}` o `{subtitle}`, que van a les metadades del paquet. Marca amb `artifact: true` qualsevol text decoratiu del disseny perquè no es repeteixi al flux, i escriu al cos qualsevol subtítol o crèdit que el lector hi hagi de veure.

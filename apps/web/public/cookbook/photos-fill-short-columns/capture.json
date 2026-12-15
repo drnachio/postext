@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "photos-fill-short-columns",
-  "sourceHash": "1ee01a94e3dc753ae7233637fd60308f344ea213103051d8909c26ebdc98c491",
+  "sourceHash": "66bfb01144f9fd9927ab905f99831eac7ad666b3910087d29aa6f6e883610111",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.6",
+    "postextPdf": "1.137.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.486Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T06:50:17.075Z",
   "variants": {
     "en": {
-      "hash8": "bc005631",
-      "vdtHash": "45562408c109e976eac5f94d7e36cefd5a96ca2c",
+      "hash8": "66b8f322",
+      "vdtHash": "65241d9e8494f9e1a990ebb23c3132c646891d79",
       "timings": {
-        "importMs": 1419,
-        "fontsMs": 155,
-        "buildMs": 79,
-        "totalMs": 3933,
+        "importMs": 682,
+        "fontsMs": 83,
+        "buildMs": 76,
+        "totalMs": 1573,
         "builds": 2
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Newsreader"
         ],
         "pages": 6,
-        "ownLines": 178
+        "ownLines": 180
       },
       "pages": [
         {
@@ -62,7 +62,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 219900,
+          "bytes": 219902,
           "alt": "Page 2: The eleven o’clock auction. Figure 1. Carmen Lago sorts cockles on her plot of the estuary at low water. · Figure 2. Rosa Doval mends a purse-seine panel on the quay."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 185146,
+          "bytes": 185236,
           "alt": "Page 3: The lighthouse and the path. Figure 5. Lucía Fraga lifts an octopus out of the copper cauldron. · Figure 3. Manuel Barreiro planes the planking of the gamela. · Figure 4. Arnela point: the lighthouse and the coastal path."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1320,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 223340,
+          "bytes": 223050,
           "alt": "Page 2: The eleven o’clock auction. Figure 1. Carmen Lago sorts cockles on her plot of the estuary at low water. · Figure 2. Rosa Doval mends a purse-seine panel on the quay."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1320,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 185146,
+          "bytes": 185236,
           "alt": "Page 3: The lighthouse and the path. Figure 5. Lucía Fraga lifts an octopus out of the copper cauldron. · Figure 3. Manuel Barreiro planes the planking of the gamela. · Figure 4. Arnela point: the lighthouse and the coastal path."
         }
       ],
@@ -127,19 +127,20 @@
       },
       "pdf": {
         "file": "photos-fill-short-columns.pdf",
-        "bytes": 1964677,
+        "bytes": 1964464,
         "pages": 3
       },
       "sandbox": {
         "file": "photos-fill-short-columns.postext",
-        "bytes": 1924751,
+        "bytes": 1925340,
         "folio": "111a3296",
+        "keep": "last",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "73e611a99fe20343",
-            "lines": "723720371680a9b1"
+            "hash": "74b4b55365fe26f3",
+            "lines": "8eadddcc4c4278f8"
           }
         ]
       },
@@ -154,29 +155,20 @@
         ],
         "configKeys": [
           "bodyText",
-          "bodyText.avoidOrphans",
-          "bodyText.avoidRunts",
-          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
-          "bodyText.hyphenation",
-          "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
-          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
-          "bodyText.textAlign",
           "captionStyle",
           "captionStyle.color",
-          "captionStyle.descriptionItalic",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
           "captionStyle.gap",
-          "captionStyle.labelBold",
           "captionStyle.labelColor",
           "captionStyle.note",
           "captionStyle.note.color",
@@ -221,6 +213,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -261,14 +259,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 241,
-        "designElements": 9,
+        "configLeaves": 311,
+        "designElements": 14,
         "directives": [
           "::resource",
           ":::paragraphs"
@@ -332,7 +331,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -349,19 +349,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.17 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "sandbox",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "capture.sandbox keeps build 2 of 2: the bundle is that document alone"
           },
           {
             "check": "sandbox",
@@ -377,13 +367,13 @@
       }
     },
     "es": {
-      "hash8": "012bf010",
+      "hash8": "917062ce",
       "vdtHash": "bd6f90e9ca16e2eac6f5c946686d2912788d5e2f",
       "timings": {
-        "importMs": 3140,
-        "fontsMs": 360,
-        "buildMs": 86,
-        "totalMs": 6179,
+        "importMs": 682,
+        "fontsMs": 111,
+        "buildMs": 77,
+        "totalMs": 1607,
         "builds": 2
       },
       "specimen": {
@@ -406,7 +396,7 @@
           "Newsreader"
         ],
         "pages": 6,
-        "ownLines": 178
+        "ownLines": 180
       },
       "pages": [
         {
@@ -498,13 +488,14 @@
       },
       "sandbox": {
         "file": "photos-fill-short-columns.postext",
-        "bytes": 1924487,
+        "bytes": 1925071,
         "folio": "111a3296",
+        "keep": "last",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "b950be4393613155",
+            "hash": "7676027f5afb8b2d",
             "lines": "d2ded3e721125203"
           }
         ]
@@ -520,29 +511,20 @@
         ],
         "configKeys": [
           "bodyText",
-          "bodyText.avoidOrphans",
-          "bodyText.avoidRunts",
-          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
-          "bodyText.hyphenation",
-          "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
-          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
-          "bodyText.textAlign",
           "captionStyle",
           "captionStyle.color",
-          "captionStyle.descriptionItalic",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
           "captionStyle.gap",
-          "captionStyle.labelBold",
           "captionStyle.labelColor",
           "captionStyle.note",
           "captionStyle.note.color",
@@ -587,6 +569,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -627,14 +615,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 241,
-        "designElements": 9,
+        "configLeaves": 311,
+        "designElements": 14,
         "directives": [
           "::resource",
           ":::paragraphs"
@@ -698,7 +687,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -715,19 +705,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.17 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "sandbox",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "capture.sandbox keeps build 2 of 2: the bundle is that document alone"
           },
           {
             "check": "sandbox",

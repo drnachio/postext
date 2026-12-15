@@ -1,4 +1,4 @@
-# I {kicker="¡Adiós, Cordera!"}
+# Capítulo I {kicker="¡Adiós, Cordera!"}
 
 ¡Eran tres: siempre los tres! Rosa, Pinín y la *Cordera*.
 

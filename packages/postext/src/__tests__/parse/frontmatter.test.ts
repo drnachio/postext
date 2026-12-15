@@ -57,19 +57,71 @@ Body`;
   });
 });
 
-// #1623: a text that opens with no block is answered without gray-matter,
-// with what gray-matter answers.
+// #1623: a text that opens with no block returns empty metadata and the text
+// unchanged (stripping a leading UTF-8 BOM if present).
 describe("extractFrontmatter on a text without a block", () => {
-  it("answers as gray-matter does", async () => {
-    const matter = (await import("gray-matter")).default;
-    const texts = ["", "abc", "\uFEFFabc", "\uFEFF", "  ---\na: 1\n---\nx", "--\nx", "\n---\na: 1\n---\nx", "# One\n\n---\n\nTwo", " ---", "–––\nx"];
-    for (const text of texts) {
-      const theirs = matter(text, { engines: {} });
+  it("returns empty metadata and unchanged content for non-frontmatter openings", () => {
+    const texts: Array<[string, string]> = [
+      ["", ""],
+      ["abc", "abc"],
+      ["\uFEFFabc", "abc"],
+      ["\uFEFF", ""],
+      ["  ---\na: 1\n---\nx", "  ---\na: 1\n---\nx"],
+      ["--\nx", "--\nx"],
+      ["----\na: 1\n---\nx", "----\na: 1\n---\nx"],
+      ["\n---\na: 1\n---\nx", "\n---\na: 1\n---\nx"],
+      ["# One\n\n---\n\nTwo", "# One\n\n---\n\nTwo"],
+      [" ---", " ---"],
+      ["–––\nx", "–––\nx"],
+    ];
+    for (const [text, expectedContent] of texts) {
       const ours = extractFrontmatter(text);
-      expect(ours.metadata, JSON.stringify(text)).toEqual(theirs.data);
-      expect(ours.content, JSON.stringify(text)).toBe(theirs.content);
+      expect(ours.metadata, JSON.stringify(text)).toEqual({});
+      expect(ours.content, JSON.stringify(text)).toBe(expectedContent);
       expect(ours.error, JSON.stringify(text)).toBeUndefined();
     }
+  });
+
+  it("refuses ---js and ---javascript frontmatter blocks as errors", () => {
+    for (const lang of ["js", "javascript"]) {
+      const md = `---${lang}\n{ title: 1 + 1 }\n---\nBody`;
+      const fm = extractFrontmatter(md);
+      expect(fm.metadata).toEqual({});
+      expect(fm.content).toBe("Body");
+      expect(fm.error?.message).toContain("JavaScript");
+    }
+  });
+
+  it("supports ... closing fence, block scalars, nested maps/lists, and escapes", () => {
+    const md = [
+      "---",
+      "title: 'It''s a test'",
+      "desc: |-",
+      "  line 1",
+      "  line 2",
+      "folded: >-",
+      "  hello",
+      "  world",
+      "authors:",
+      "- Ana",
+      "- Luis",
+      "nested:",
+      "  count: 42",
+      "  flag: false",
+      "  empty: ~",
+      "...",
+      "Body text.",
+    ].join("\n");
+    const fm = extractFrontmatter(md);
+    expect(fm.error).toBeUndefined();
+    expect(fm.metadata).toEqual({
+      title: "It's a test",
+      desc: "line 1\nline 2",
+      folded: "hello world",
+      authors: ["Ana", "Luis"],
+      nested: { count: 42, flag: false, empty: null },
+    });
+    expect(fm.content).toBe("Body text.");
   });
 
   it("keeps where the text starts after a byte-order mark", () => {

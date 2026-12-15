@@ -58,4 +58,4 @@ Paint the title page to a canvas and pass it as the cover; `showsFirstPage` tell
 
 ## Pitfalls
 
-The reflowable file keeps a heading’s text but not its design: the kicker of each opener (*Book I*) is a design element, so it is not in the text. Put words the reader must see in the heading itself or in the text.
+The reflowable file keeps each heading’s text and attributes (`{attr.kicker}` becomes a metadata line beneath the heading), but drops visual-only design elements: rules, vertical sink, running heads and front-matter placeholders such as `{author}` or `{subtitle}`, which go to the package metadata instead. Mark purely decorative slot text with `artifact: true` so it is not repeated in the flow, and place any subtitle or credit that must appear in the body inside the text itself.

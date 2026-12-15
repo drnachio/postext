@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 119 · Haiku and tanka set vertically ═══════════════════
 // https://postext.dev/en/cookbook/haiku-and-tanka
 // Code: MIT · Text: 芭蕉『おくのほそ道』, 啄木『一握の砂』, Aozora Bunko (PD) · Pictures: none
-// Fonts: Shippori Mincho, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Shippori Mincho, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.137.7
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
@@ -12,12 +12,7 @@ const RECIPE = 'haiku-and-tanka';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: ink, one persimmon, a soft poetry stock
-const palette = {
-  ink: '#22201d', // the poems
-  persimmon: '#b5512c', // 柿: the part titles' rule and the ornaments
-  muted: '#6a645c', // the hashira, the folios, the colophon
-  paper: '#fbf8f1',
-};
+const palette = { ink: '#22201d', persimmon: '#b5512c', muted: '#6a645c', paper: '#fbf8f1' };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
@@ -66,10 +61,8 @@ const paragraphStyles = [
 // #region places: the place names take two lines, spaced to three characters
 // The place names over the prose take two lines (2行取り), four characters down, and a
 // two-character name is spaced out to three (字取り: 平泉 → 平　泉), so they all end level.
-const place = {
-  level: 2, fontFamily: MINCHO, fontWeight: 700, fontSize: pt(11),
-  lineSpan: 2, indent: em(4), jidori: 3,
-};
+const place = { level: 2, fontFamily: MINCHO, fontWeight: 700, fontSize: pt(11),
+  lineSpan: 2, indent: em(4), jidori: 3 };
 // #endregion
 
 // #region part: each part opens a page with its title, （抄） and the poet at the foot
@@ -104,11 +97,9 @@ const foreEdge = (id, content, parity, edge, y, extra = {}) => ({
   overflow: 'clip', placement: { anchor: { to: 'outer', edge }, offset: { y: em(y) } },
   ...extra,
 });
-const header = { elements: [
-  foreEdge('book', '{title}', 'even', 'top', 3),
+const header = { elements: [foreEdge('book', '{title}', 'even', 'top', 3),
   foreEdge('part', '{chapterTitle}', 'odd', 'top', 3),
-  foreEdge('folio', '{pageNumber}', 'all', 'bottom', -3, { pages: 'all' }),
-] };
+  foreEdge('folio', '{pageNumber}', 'all', 'bottom', -3, { pages: 'all' })] };
 const none = { elements: [] };
 // The first part's opening page carries the colophon across the foot.
 const first = { id: 'first', footer: { elements: [{ kind: 'text', id: 'colophon',
@@ -118,49 +109,75 @@ const first = { id: 'first', footer: { elements: [{ kind: 'text', id: 'colophon'
     size: { width: mm(100) } } }] } };
 // #endregion
 
-const config = () => ({
-  locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
-  colorPalette,
-  page: {
-    sizePreset: 'custom', width: mm(127), height: mm(188), dpi: 150, // 四六判
-    backgroundColor: col('paper'),
-    margins: { top: mm(32), bottom: mm(24), left: mm(15), right: mm(17), mirror: true },
-    pageNumbering: { format: 'japanese-informal' },
-  },
+// Screen edition (htmlViewer.overrides): horizontal flow without print grid, compact openers.
+const sAt = (edge, y = 0) => ({ anchor: { to: 'container', edge }, offset: { y: mm(y) } });
+const sHead = [
+  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: MINCHO, fontWeight: 700,
+    fontSize: pt(18), lineHeight: 1.15, letterSpacing: pt(3), color: col('ink'),
+    placement: sAt('top-left') },
+  { kind: 'text', id: 'abridged', content: '（抄）', fontFamily: MINCHO, fontSize: pt(9),
+    color: col('muted'), placement: { anchor: { to: '#title', edge: 'right-of' },
+      offset: { x: pt(4), y: pt(5) } } },
+  { kind: 'text', id: 'poet', content: '{attr.author}', fontFamily: MINCHO, fontSize: pt(10),
+    letterSpacing: pt(2.5), color: col('muted'), align: 'right',
+    placement: sAt('top-right', 2.5) },
+  { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.6),
+    color: col('persimmon'), placement: { ...sAt('top-left', 10.5), size: { width: 'fill' } } },
+];
+const sCol = { kind: 'text', id: 'colophon', content: '{attr.colophon}', fontFamily: GOTHIC,
+  fontSize: pt(6.5), lineHeight: 1.45, color: col('muted'), overflow: 'wrap',
+  placement: { ...sAt('top-left', 13), size: { width: 'fill' } } };
+const sPs = (i, o) => ({ ...paragraphStyles[i], ...o });
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' }, cjk: { grid: { enabled: false } },
+  bodyText: { fontSize: pt(10), lineHeight: pt(18) }, header: none, footer: none,
+  headings: { levels: [
+    { ...part, breakBefore: { enabled: false }, marginTop: mm(12),
+      advancedDesign: { enabled: true, minHeight: mm(15), slot: { elements: sHead } } },
+    { ...place, lineSpan: 0, indent: em(0), marginTop: pt(16), marginBottom: pt(6) },
+  ] },
+  headingStyles: [{ id: 'first', breakBefore: { enabled: false }, marginTop: mm(0), footer: none,
+    advancedDesign: { enabled: true, minHeight: mm(25), slot: { elements: [...sHead, sCol] } } }],
+  paragraphStyles: [sPs(0, { indent: em(2), marginTop: pt(6), marginBottom: pt(6) }),
+    sPs(1, { marginBottom: pt(14) }), sPs(2, { endIndent: em(2), marginBottom: pt(8) }),
+    sPs(3, { marginTop: pt(6), marginBottom: pt(14) })],
+};
+
+const config = {
+  locale: 'ja', colorPalette, // written out, never LANG (gotcha: ja-locale-tag)
+  page: { sizePreset: 'custom', width: mm(127), height: mm(188), dpi: 150, // 四六判
+    backgroundColor: col('paper'), pageNumbering: { format: 'japanese-informal' },
+    margins: { top: mm(32), bottom: mm(24), left: mm(15), right: mm(17), mirror: true } },
   layout: { layoutType: 'single', writingMode: 'vertical-rl' },
   cjk: { grid: { enabled: true, charsPerLine: CHARS, linesPerPage: LINES } },
-  bodyText: {
-    fontFamily: MINCHO, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
+  bodyText: { fontFamily: MINCHO, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify', firstLineIndent: em(1), indentAfterHeading: true,
-  },
+    textAlign: 'justify', firstLineIndent: em(1), indentAfterHeading: true },
   headings: { fontFamily: MINCHO, color: col('ink'), levels: [part, place] },
-  headingStyles: [first],
-  paragraphStyles,
-  header,
-  footer: none,
-});
+  headingStyles: [first], paragraphStyles, header, footer: none, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese text in both
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = {
-  'Shippori Mincho': ['400', '700'], // the poems and the prose; the titles
-  'Noto Sans JP': ['400'], // the hashira, the folios and the colophon
-};
+const FONTS = { 'Shippori Mincho': ['400', '700'], 'Noto Sans JP': ['400'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // #region voices: each face loads the files that hold the characters it sets
 const title = markdown.match(/^title: "(.*)"$/m)[1];
 const heads = markdown.match(/^#+ [^{\n]*/gm).join('');
+const colophon = markdown.match(/colophon="([^"]*)"/)[1];
 await loadFonts(FONTS, markdown); // the Latin files: the colophon
-await loadCjkFonts({ [MINCHO]: ['400'] }, markdown, { vertical: true });
-await loadCjkFonts({ [MINCHO]: ['700'] }, heads);
-await loadCjkFonts({ [GOTHIC]: ['400'] },
-  `${title}${heads}${markdown.match(/colophon="([^"]*)"/)[1]}一二三四五六七八九十`, { vertical: true });
+await Promise.all([
+  loadCjkFonts({ [MINCHO]: ['400'] }, `${markdown}（抄）`, { vertical: true }),
+  loadCjkFonts({ [MINCHO]: ['700'] }, heads),
+  loadCjkFonts({ [GOTHIC]: ['400'] },
+    `${title}${heads}${colophon}一二三四五六七八九十`, { vertical: true }),
+]);
 // #endregion
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Haiku and tanka set vertically',
   es: 'Haikus y tankas compuestos en vertical' }) });

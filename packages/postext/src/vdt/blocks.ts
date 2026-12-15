@@ -163,8 +163,9 @@ export interface VDTBlock {
   footnoteNote?: string;
   /** A bibliography entry (#269): the key of the work it lists. */
   bibEntry?: string; /** A glossary entry (#1961): its id, the anchor `gls-<id>`. */ glossEntry?: string;
-  /** The paragraph style (`paragraphStyles[].id`) for reflowable EPUB; layout ignores it. */
+  /** Paragraph style (`paragraphStyles[].id`) and `:::paragraphs` overrides for reflowable EPUB. */
   paragraphStyleId?: string;
+  paragraphLayout?: { textAlign?: TextAlign; indentEm?: number; endIndentEm?: number };
   /** Explicit `:::space` lines and `:::pagebreak` before this block (#2109). */
   spaceBefore?: number;
   pageBreakBefore?: true;

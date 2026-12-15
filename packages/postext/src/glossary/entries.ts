@@ -1,13 +1,9 @@
 // The entries of a glossary (#1961): read from the `:::terms` blocks of the
 // Markdown, a YAML map keyed by id (or a list of entries with an `id`).
 
-import matter from 'gray-matter';
+import { parseYaml } from '../parse/yaml/parse.js';
 import type { GlossaryEntry, GlossaryEntryKind } from '../types/structure/glossary.js';
 import { stripInlineFormatting } from '../parse/inlineFormatting.js';
-
-function refuseCode(): never {
-  throw new Error('a JavaScript block is not run');
-}
 
 /** A `:::terms` block of the text: its body and where it is. */
 export interface TermsBlock {
@@ -94,8 +90,8 @@ export function entriesOfTerms(block: TermsBlock, issues?: TermsIssue[]): Glossa
   const at = { sourceStart: block.sourceStart, sourceEnd: block.sourceEnd };
   let data: unknown;
   try {
-    // YAML only: a JavaScript engine is never run on the text.
-    data = matter(`---\nterms:\n${block.body.replace(/^/gm, '  ')}\n---\n`, { engines: { js: refuseCode, javascript: refuseCode } }).data.terms;
+    // Pure YAML only: code blocks are never evaluated.
+    data = parseYaml(block.body);
   } catch (e) {
     issues?.push({ problem: 'unreadable', message: (e as Error).message.split('\n')[0], ...at });
     return [];

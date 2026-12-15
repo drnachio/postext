@@ -1,4 +1,4 @@
-# II {kicker="¡Adiós, Cordera!"}
+# Capítulo II {kicker="¡Adiós, Cordera!"}
 
 Antón de Chinta comprendió que había nacido para pobre cuando palpó la imposibilidad de cumplir aquel sueño dorado suyo de tener un *corral* propio con dos yuntas por lo menos. Llegó, gracias a mil ahorros, que eran mares de sudor y purgatorios de privaciones, llegó a la primera vaca, la *Cordera*, y no pasó de ahí; antes de poder comprar la segunda se vió obligado, para pagar atrasos al *amo*, el dueño de la *casería* que llevaba en renta, a llevar al mercado a aquel pedazo de sus entrañas, la *Cordera*, el amor de sus hijos. Chinta había muerto a los dos años de tener la *Cordera* en casa. El establo y la cama del matrimonio estaban pared por medio, llamando pared a un tejido de ramas de castaño y de cañas de maíz. La Chinta, musa de la economía en aquel hogar miserable, había muerto mirando a la vaca por un boquete del destrozado tabique de ramaje, señalándola como salvación de la familia.
 

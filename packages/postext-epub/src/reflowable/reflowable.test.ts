@@ -1724,4 +1724,17 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(css).toMatch(/p\.pt-heading-meta \+ p[^{]*\{\n {2}text-indent: 0;\n\}/);
     expect(files.get('text/chapter-001.xhtml')).toContain('<p class="pt-heading-meta">Harriet Okafor</p>');
   });
+
+  it('hoists :::pagebreak before a titled callout onto <aside> instead of splitting title from body (#2180)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      calloutStyles: [{ id: 'imprint', placement: 'bottom', backgroundEnabled: false }],
+    };
+    const md = '# Title\n\n:::pagebreak\n\n:::callout{type="imprint" title="Imprint"}\nFirst line.\n\nSecond line.\n:::';
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<aside class="pt-callout pt-callout-imprint pt-break-before">');
+    expect(ch1).toContain('<p class="pt-callout-title">Imprint</p>\n<p>First line.</p>');
+  });
 });

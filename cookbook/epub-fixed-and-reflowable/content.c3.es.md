@@ -1,4 +1,4 @@
-# III {kicker="¡Adiós, Cordera!"}
+# Capítulo III {kicker="¡Adiós, Cordera!"}
 
 Desde aquel día en que adivinaron el peligro, Pinín y Rosa no sosegaron. A media semana se *personó* el mayordomo en el *corral* de Antón. Era otro aldeano de la misma parroquia, de malas pulgas, cruel con los *caseros* atrasados. Antón, que no admitía reprimendas, se puso lívido ante las amenazas de desahucio.
 
@@ -27,7 +27,7 @@ Caía la noche; por la calleja obscura que hacían casi negra los altos setos, f
 —Adiós—contestó por último, a su modo, la esquila, perdiéndose su lamento triste, resignado, entre los demás sonidos de la noche de julio en la aldea...
 
 :::paragraphs{style="asterism"}
-`*  *  *`
+\*  \*  \*
 :::
 
 Al día siguiente, muy temprano, a la hora de siempre, Pinín y Rosa fueron al *prao* Somonte. Aquella soledad no lo había sido nunca para ellos, triste; aquel día, el Somonte sin la *Cordera* parecía el desierto.
@@ -53,7 +53,7 @@ Y Rosa y Pinín miraban con rencor la vía, el telégrafo, los símbolos de aque
 —¡Adiós, *Cordera*!...
 
 :::paragraphs{style="asterism"}
-`*  *  *`
+\*  \*  \*
 :::
 
 Pasaron muchos años. Pinín se hizo mozo y se lo llevó el rey. Ardía la guerra carlista. Antón de Chinta era casero de un cacique de los vencidos; no hubo influencia para declarar inútil a Pinín, que, por ser, era como un roble.

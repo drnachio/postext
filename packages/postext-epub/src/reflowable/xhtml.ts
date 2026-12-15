@@ -367,7 +367,7 @@ class Writer {
   private node(node: Node): string {
     switch (node.k) {
       case 'p':
-        return `<p${node.id ? ` id="${node.id}"` : ''}${this.classAttr(node.cls)}${this.dirAttr(node.dir)}>${this.within(node.dir, () => this.inline(node.inl))}</p>`;
+        return `<p${node.id ? ` id="${node.id}"` : ''}${this.classAttr(node.cls)}${node.style ? ` style="${node.style}"` : ''}${this.dirAttr(node.dir)}>${this.within(node.dir, () => this.inline(node.inl))}</p>`;
       case 'h':
         return `<h${node.level} id="${node.id}"${this.classAttr(node.cls)}${this.dirAttr(node.dir)}>${this.within(node.dir, () => this.inline(node.inl))}</h${node.level}>`;
       case 'quote':
@@ -397,7 +397,7 @@ class Writer {
           // lines along the length it has on the page.
           const mode = node.frameMode;
           const modeAttr = mode ? ` style="${mode.mode === 'vertical-rl' ? 'height' : 'width'}:${mode.em}em"` : '';
-          return `<div${this.classAttr(['pt-frame', idOf('pt-frame-', node.frame), mode && (mode.mode === 'vertical-rl' ? 'pt-frame-vertical' : 'pt-frame-horizontal'), node.styleId && 'pt-callout', node.styleId && idOf('pt-callout-', node.styleId)])}${modeAttr}>\n${title}${this.nodes(node.children)}\n</div>`;
+          return `<div${this.classAttr(['pt-frame', idOf('pt-frame-', node.frame), mode && (mode.mode === 'vertical-rl' ? 'pt-frame-vertical' : 'pt-frame-horizontal'), node.styleId && 'pt-callout', node.styleId && idOf('pt-callout-', node.styleId), ...(node.cls ?? [])])}${modeAttr}>\n${title}${this.nodes(node.children)}\n</div>`;
         }
         // A pull quote keeps its box on the page; one that repeats the
         // text is hidden from assistive technology (`doc-pullquote`, a
@@ -406,7 +406,7 @@ class Writer {
           ? ` epub:type="pullquote"${node.pullQuote === 'echo' ? ' role="doc-pullquote" aria-hidden="true"' : ''}`
           : '';
         const wrap = this.wrapAttrs(node.wrap);
-        return `<aside${this.classAttr(['pt-callout', node.styleId && idOf('pt-callout-', node.styleId), node.pullQuote && 'pt-pullquote', wrap.cls])}${wrap.style}${pull}>\n${title}${this.nodes(node.children)}\n</aside>`;
+        return `<aside${this.classAttr(['pt-callout', node.styleId && idOf('pt-callout-', node.styleId), node.pullQuote && 'pt-pullquote', wrap.cls, ...(node.cls ?? [])])}${wrap.style}${pull}>\n${title}${this.nodes(node.children)}\n</aside>`;
       }
       case 'figure':
         return this.figure(node);

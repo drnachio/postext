@@ -58,4 +58,4 @@ Pinte a folha de rosto num canvas e passe-a como capa; `showsFirstPage` diz ao g
 
 ## Erros comuns
 
-O arquivo refluível mantém o texto de um título, mas não o design: o antetítulo de cada abertura (*Book I*) é um elemento de design, por isso não está no texto. Ponha as palavras que o leitor precisa ver no próprio título ou no texto.
+O arquivo refluível mantém o texto e os atributos de cada título (`{attr.kicker}` vira uma linha de metadados sob o título), mas descarta elementos puramente visuais: fios, recuos de abertura, cabeçalhos e marcadores do frontmatter como `{author}` ou `{subtitle}`, que vão para os metadados do pacote. Marque qualquer texto decorativo com `artifact: true` para que não se repita no fluxo, e coloque no corpo qualquer subtítulo ou crédito que o leitor precise ver ali.

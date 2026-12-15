@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 118 · A Japanese story in two tiers, its title across both ═══
 // https://postext.dev/en/cookbook/two-tier-tankobon
 // Code: MIT · Text: 芥川龍之介『蜘蛛の糸』『尾生の信』, Aozora Bunko 92, 24 (PD) · Pictures: none
-// Fonts: Noto Serif JP, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Noto Serif JP, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.137.6
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
@@ -96,7 +96,43 @@ const first = { id: 'first', footer: { elements: [{ kind: 'text', id: 'colophon'
     size: { width: mm(118) } } }] } };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): horizontal flow without print grid, compact openers.
+const sHead = [
+  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: MINCHO, fontWeight: 600,
+    fontSize: pt(19), lineHeight: 1.15, letterSpacing: pt(4), color: col('ink'), align: 'left',
+    placement: { anchor: { to: 'container', edge: 'top-left' } } },
+  { kind: 'text', id: 'author', content: '{author}', fontFamily: MINCHO, fontSize: pt(9.5),
+    letterSpacing: pt(2.5), color: col('muted'), align: 'right',
+    placement: { anchor: { to: 'container', edge: 'top-right' }, offset: { y: mm(3) } } },
+  { kind: 'rule', id: 'sep', direction: 'horizontal', thickness: pt(0.5), color: col('rule'),
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(11) },
+      size: { width: 'fill' } } },
+];
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb', columnRule: { enabled: false } },
+  cjk: { grid: { enabled: false } },
+  bodyText: { fontSize: pt(10), lineHeight: pt(18) },
+  header: none,
+  footer: none,
+  headings: { levels: [
+    { ...work, span: 'column', breakBefore: { enabled: false }, marginTop: mm(12),
+      advancedDesign: { enabled: true, minHeight: mm(16), slot: { elements: sHead } } },
+    { ...section, lineSpan: 0, indent: em(0), marginTop: pt(16), marginBottom: pt(6) },
+  ] },
+  headingStyles: [{
+    id: 'first', span: 'column', breakBefore: { enabled: false }, marginTop: mm(0), footer: none,
+    advancedDesign: { enabled: true, minHeight: mm(26), slot: { elements: [
+      ...sHead,
+      { kind: 'text', id: 'colophon', content: '{attr.colophon}', fontFamily: GOTHIC,
+        fontSize: pt(6.5), lineHeight: 1.45, color: col('muted'), overflow: 'wrap', align: 'left',
+        placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(13.5) },
+          size: { width: 'fill' } } },
+    ] } },
+  }],
+};
+
+const config = {
   locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
   colorPalette,
   page: {
@@ -117,7 +153,8 @@ const config = () => ({
   headingStyles: [first],
   header,
   footer: none,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese text in both
@@ -131,15 +168,16 @@ const FONTS = {
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // #region voices: each face loads the files that hold the characters it sets
 const title = markdown.match(/^title: "(.*)"$/m)[1];
-const author = markdown.match(/^author: "(.*)"$/m)[1];
 const heads = markdown.match(/^#+ [^{\n]*/gm).join('');
-await loadFonts(FONTS, markdown); // the Latin files: the colophon, with ū
-await loadCjkFonts({ [MINCHO]: ['400'] }, markdown, { vertical: true });
-await loadCjkFonts({ [MINCHO]: ['600'] }, `${heads}`, { vertical: true });
 const colophon = markdown.match(/colophon="([^"]*)"/)[1];
-await loadCjkFonts({ [GOTHIC]: ['400'] }, `${title}${heads}${colophon}`, { vertical: true });
+await loadFonts(FONTS, markdown); // the Latin files: the colophon, with ū
+await Promise.all([
+  loadCjkFonts({ [MINCHO]: ['400'] }, markdown, { vertical: true }),
+  loadCjkFonts({ [MINCHO]: ['600'] }, heads),
+  loadCjkFonts({ [GOTHIC]: ['400'] }, `${title}${heads}${colophon}`, { vertical: true }),
+]);
 // #endregion
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A Japanese story in two tiers, its title across both',
   es: 'Un cuento japonés en dos pisos, con el título sobre ambos' }) });

@@ -105,6 +105,7 @@ export interface ParagraphNode {
   k: 'p';
   inl: InlineItem[];
   cls?: string[];
+  style?: string;
   id?: string;
   dir?: 'ltr' | 'rtl';
   /** An entry of a printed glossary (#1988): the entries in a row are
@@ -156,6 +157,7 @@ export type CalloutIcon =
 export interface CalloutNode {
   k: 'callout';
   styleId?: string;
+  cls?: string[];
   title?: string;
   /** The icon the box's style draws beside its title (`icon`): a picture,
    *  painted in `tint` when the style paints it in one colour, a glyph, or

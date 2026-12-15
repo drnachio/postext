@@ -58,4 +58,4 @@ Dipingi il frontespizio su un canvas e passalo come copertina; `showsFirstPage` 
 
 ## Errori frequenti
 
-Il file fluido conserva il testo di un titolo ma non la sua grafica: l’occhiello di ogni apertura (*Book I*) è un elemento grafico, quindi non fa parte del testo. Metti le parole che il lettore deve vedere nel titolo stesso o nel testo.
+Il file fluido conserva il testo e gli attributi di ogni titolo (`{attr.kicker}` diventa una riga di metadati sotto il titolo), ma omette gli elementi puramente visivi: filetti, bianchi di testa, testatine e segnaposto del frontmatter come `{author}` o `{subtitle}`, che finiscono invece nei metadati del pacchetto. Contrassegna con `artifact: true` qualsiasi testo decorativo del blocco perché non compaia nel flusso, e inserisci nel corpo ogni sottotitolo o credito che il lettore deve vedere lì.

@@ -164,6 +164,23 @@ describe('Japanese vertical text', () => {
     expect(horizontal.writingMode).toBeUndefined();
     expect(buildOpf(horizontal)).not.toContain('primary-writing-mode');
   });
+
+  it('preserves inline :::paragraphs align, indent and endIndent overrides (#2184)', async () => {
+    const md = [
+      '本文。',
+      '',
+      ':::paragraphs{indent=6}',
+      '――――――――――――',
+      ':::',
+      '',
+      ':::paragraphs{align=end endIndent=1}',
+      '（大正七年四月十六日）',
+      ':::',
+    ].join('\n');
+    const { all } = await render([layOut(md, jaVertical())]);
+    expect(all).toContain('<p style="margin-inline-start:6em">――――――――――――</p>');
+    expect(all).toContain('<p style="text-align:end;text-indent:0;margin-inline-end:1em">（大正七年四月十六日）</p>');
+  });
 });
 
 describe('the space after ？ and ！', () => {

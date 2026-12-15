@@ -58,4 +58,4 @@ Pinta la portada en un canvas y pásala como cubierta; `showsFirstPage` le dice 
 
 ## Errores frecuentes
 
-El archivo de maquetación fluida conserva el texto de un título, pero no su diseño: el antetítulo de cada apertura es un elemento de diseño y no forma parte del texto. Lo que el lector tenga que ver va en el propio título o en el texto.
+El archivo de maquetación fluida conserva el texto y los atributos de cada título (`{attr.kicker}` pasa como línea de metadatos bajo el título), pero prescinde de los elementos puramente visuales: filetes, blancos de caída, cabeceras y marcadores del frontmatter como `{author}` o `{subtitle}`, que van a los metadatos del paquete. Marca con `artifact: true` cualquier texto decorativo del diseño para que no se repita en el flujo, y escribe en el cuerpo cualquier subtítulo o crédito que el lector deba ver allí.

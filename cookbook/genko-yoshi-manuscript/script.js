@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 120 · A story on genkō yōshi, one character to a square ═══
 // https://postext.dev/en/cookbook/genko-yoshi-manuscript
 // Code: MIT · Text: 夏目漱石『坊っちゃん』, Aozora Bunko 752 (public domain) · Pictures: none
-// Fonts: Klee One, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Klee One, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.137.7
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
@@ -66,24 +66,26 @@ const paragraphStyles = [
 
 // #region sheet: the printed frame round the squares, the sheet number and the paper's label
 // The header is drawn on the sheet itself, not in the turned frame of the text: x runs right
-// from the left edge, y down from the top. The frame stands 1.5 mm off the squares and 8 mm
-// below them, where a 、 or 。 that cannot head a line is written outside the last square.
+// from the left edge, y down from the top (gotcha: vertical-two-frames). The frame stands
+// 1.5 mm off the squares and 8 mm below them, where a 、 or 。 that cannot head a line is
+// written outside the last square.
 const box = (id, inset, foot, thickness) => ({ kind: 'box', id, pages: 'all',
   placement: { anchor: { to: 'page', edge: 'top-left' },
     offset: { x: mm(MARGIN.side - inset), y: mm(MARGIN.top - inset) },
     size: { width: mm(GRID.across + 2 * inset), height: mm(GRID.down + inset + foot) } },
   style: { borderColor: col('ruling'), borderWidth: pt(thickness) } });
 const FOOT = MARGIN.top + GRID.down + 8; // mm: the frame's foot
-const below = (id, content, x, extra) => ({ kind: 'text', id, content, pages: 'all',
-  placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: mm(x), y: mm(FOOT + 3) } },
+const below = (id, content, x, extra, width) => ({ kind: 'text', id, content, pages: 'all',
+  placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: mm(x), y: mm(FOOT + 3) },
+    ...(width ? { size: { width: mm(width) } } : {}) },
   ...extra });
 const header = { elements: [
   box('outer', 2.6, 9.1, 1.2), box('inner', 1.5, 8, 0.4),
   // The sheet number, as a writer numbers the sheets; the paper's printed label.
-  below('sheet', '（{pageNumber}）', MARGIN.side, { fontFamily: PEN, fontSize: pt(9),
+  below('sheet', '（{pageNumber}）', MARGIN.side - 1.5, { fontFamily: PEN, fontSize: pt(9),
     color: col('muted') }),
-  below('label', '20×20', MARGIN.side + GRID.across - 12, { fontFamily: 'Noto Sans JP',
-    fontSize: pt(7), letterSpacing: pt(0.5), color: col('ruling') }),
+  below('label', '20×20', MARGIN.side + GRID.across - 20, { fontFamily: 'Noto Sans JP',
+    fontSize: pt(7), letterSpacing: pt(0.5), color: col('ruling'), align: 'right' }, 20),
 ] };
 const footer = { elements: [{ kind: 'text', id: 'colophon', content: '{attr.colophon}',
   pages: 'opener', fontFamily: 'Noto Sans JP', fontSize: pt(6), lineHeight: 1.4,
@@ -92,7 +94,23 @@ const footer = { elements: [{ kind: 'text', id: 'colophon', content: '{attr.colo
     size: { width: mm(120) } } }] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): horizontal reading flow without print grid or frame.
+const none = { elements: [] };
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' },
+  cjk: { grid: { enabled: false }, compressAdjacent: true, trimLineStart: true,
+    hangingPunctuation: 'allow' },
+  bodyText: { fontSize: pt(12), lineHeight: pt(22), textAlign: 'justify' },
+  headings: { levels: [{ ...title, fontSize: pt(20), lineSpan: 0, indent: em(0),
+    breakBefore: { enabled: false }, marginBottom: pt(4) }] },
+  paragraphStyles: [{ id: 'name', textAlign: 'right', endIndent: em(0),
+    firstLineIndent: em(0), marginBottom: pt(12) }],
+  header: none,
+  footer: none,
+};
+
+const config = {
   locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
   colorPalette,
   page: {
@@ -112,7 +130,8 @@ const config = () => ({
   paragraphStyles,
   header,
   footer,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese text in both
@@ -127,12 +146,15 @@ const FONTS = {
 // #region pen: a pen-written face, loaded with the characters the sheets set
 // Klee One draws the strokes of a pen, with the Japanese forms of the kanji; its vertical
 // forms put 、。 in the upper right of their square and turn ー and the brackets.
+// loadCjkFonts fetches only the Fontsource slices the sheets set (gotcha: cjk-fonts-slices).
 const colophon = markdown.match(/colophon="([^"]*)"/)[1];
 await loadFonts(FONTS, markdown); // the Latin files: the colophon
-await loadCjkFonts({ [PEN]: ['400'] }, `${markdown}（）一二三四五六七八九十`, { vertical: true });
-await loadCjkFonts({ 'Noto Sans JP': ['400'] }, `20×20${colophon}`);
+await Promise.all([
+  loadCjkFonts({ [PEN]: ['400'] }, `${markdown}（）一二三四五六七八九十`, { vertical: true }),
+  loadCjkFonts({ 'Noto Sans JP': ['400'] }, `20×20${colophon}`),
+]);
 // #endregion
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A story on genkō yōshi, one character to a square',
   es: 'Un relato en genkō yōshi, un carácter por casilla' }) });

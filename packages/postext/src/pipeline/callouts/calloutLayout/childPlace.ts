@@ -6,7 +6,7 @@ import { type VDTBlock, createBoundingBox, createVDTBlock } from '../../../vdt.j
 import { type CalloutUnit, designedBoxHeadings, type CalloutLayoutInput, type KeptLines } from './inputs.js';
 import { shiftLineX, getMeasureDirection, getMeasureArabicNumbers } from '../../../measure/rtl/bidiLines.js';
 import type { CalloutLineWidth } from '../../columns/cutTypes.js';
-import { containerStyle, paragraphStyleIdOf, type ParagraphContainer } from '../paragraphContainers.js';
+import { containerStyle, paragraphLayoutOf, paragraphStyleIdOf, type ParagraphContainer } from '../paragraphContainers.js';
 import { measureContentBlock, type BlockMeasureContext, type MeasureContentBlockOptions, type MeasuredContentBlock } from '../../blocks/measureContentBlock.js';
 import { measureBlockMemo } from '../../composedPages/measureMemo.js';
 import { headingIsHidden, headingStyleOf } from '../../sections/headingStyles.js';
@@ -217,6 +217,8 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     blk.containerId = containerId;
     const paragraphStyleId = paragraphStyleIdOf(raw, container, derivedCtx.resolved);
     if (paragraphStyleId !== undefined) blk.paragraphStyleId = paragraphStyleId;
+    const paragraphLayout = paragraphLayoutOf(raw, container, derivedCtx.resolved.page.dpi);
+    if (paragraphLayout !== undefined) blk.paragraphLayout = paragraphLayout;
     blk.dirty = false;
     blk.snappedToGrid = false;
     blk.headingLevel = headingLevel;
