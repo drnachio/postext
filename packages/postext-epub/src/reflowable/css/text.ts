@@ -101,7 +101,13 @@ export function createTextRules(deps: TextRulesDeps) {
     body.referenceItalic && 'font-style: italic',
   ]));
   out.push(rule('a.pt-ref strong, a.pt-ref b, a.pt-ref em, a.pt-ref i', ['color: inherit']));
-  out.push(rule('a.pt-cite', ['color: inherit', 'text-decoration: none']));
+  out.push(rule('a.pt-cite', [
+    'color: inherit',
+    'text-decoration: none',
+    !config.citations.hyphenateNames && 'hyphens: none',
+    !config.citations.hyphenateNames && '-epub-hyphens: none',
+    !config.citations.hyphenateNames && '-webkit-hyphens: none',
+  ]));
   out.push(rule('a.pt-pageref', ['text-decoration: none']));
   out.push(rule('sup, sub', ['line-height: 0', 'font-size: 0.7em']));
 
@@ -207,6 +213,13 @@ export function createTextRules(deps: TextRulesDeps) {
     color(bq.color),
     bq.italic && 'font-style: italic',
   ]));
+  if (bq.firstLineIndent !== undefined) {
+    const bqIndentPx = px(bq.firstLineIndent);
+    const bqEm = bqIndentPx === 0 ? '0' : `${round(bqIndentPx / bodyPx)}em`;
+    out.push(rule('blockquote p', bodyHang > 0
+      ? [`padding-inline-start: ${bqEm}`, `text-indent: ${bqIndentPx === 0 ? '0' : `-${bqEm}`}`]
+      : [`text-indent: ${bqEm}`]));
+  }
   if (bq.italic) out.push(rule('blockquote em', ['font-style: normal']));
   const ul = config.unorderedLists;
   const ol = config.orderedLists;

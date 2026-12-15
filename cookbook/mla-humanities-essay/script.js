@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 096 · A humanities essay with MLA works cited ══════════
 // https://postext.dev/en/cookbook/mla-humanities-essay
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Spectral, Spectral SC (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Spectral, Spectral SC (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine,
 } from 'https://esm.sh/postext';
@@ -37,6 +37,7 @@ registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }
 const citations = {
   style: 'modern-language-association', // MLA 9th edition, author-page
   link: true, // a citation jumps to its entry in Works Cited
+  hyphenateNames: false, // keep cited authors’ surnames whole at line ends
   bibliography: {
     // MLA's half-inch hanging indent, scaled to a 108 mm measure.
     fontSize: em(0.94), lineHeight: pt(13.4), hangingIndent: em(2.2), entrySpacing: pt(3),
@@ -86,8 +87,34 @@ const head = (id, content, parity, edge, x, align) => ({
   fontSize: pt(8.5), letterSpacing: pt(1), color: col('muted'), align,
   placement: at('page', edge, x, 12),
 });
+const levels = [
+  // parity 'any': an essay starts on the next page, left or right.
+  { level: 1, fontFamily: TEXT, fontWeight: 300, italic: true, fontSize: pt(34),
+    marginBottom: pt(0), breakBefore: { enabled: true, parity: 'any' }, advancedDesign: opener },
+  { level: 2, fontSize: pt(11.5), letterSpacing: pt(0.9), lineHeight: pt(LEAD),
+    marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) },
+];
+// Screen edition (htmlViewer.overrides): continuous flow, compact band, no heads or page breaks.
+const SCREEN_BAND = 88;
+const screenOpener = {
+  enabled: true, minHeight: mm(SCREEN_BAND - 14 + 4),
+  slot: { elements: [
+    { ...opener.slot.elements[0], placement: { ...at('page', 'top-left'),
+      size: { width: 'fill', height: mm(SCREEN_BAND) } } },
+    { ...opener.slot.elements[1], placement: { ...at('page', 'top-left', 0, SCREEN_BAND - 3),
+      size: { width: 'fill', height: mm(3) } } },
+    { ...opener.slot.elements[2], placement: at('container', 'top-left', 0, 2) },
+    { ...opener.slot.elements[3], fontSize: pt(44),
+      placement: { ...at('container', 'top-left', -1, 17),
+        size: { width: 'fill', height: 'auto' } } },
+    { ...opener.slot.elements[4], fontSize: pt(12.5),
+      placement: { ...at('container', 'top-left', 0, 42),
+        size: { width: 'fill', height: 'auto' } } },
+    { ...opener.slot.elements[5], placement: at('container', 'top-left', 0, 60) },
+  ] },
+};
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // hyphenation patterns and the engine's own words
   colorPalette,
   citations,
@@ -100,21 +127,12 @@ const config = () => ({
   layout: { layoutType: 'single' },
   bodyText: {
     fontFamily: TEXT, fontSize: pt(10.6), lineHeight: pt(LEAD), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    boldFontWeight: 600, boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(5), indentAfterHeading: false,
     hyphenation: { enabled: true }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true, blockquote,
   },
-  headings: {
-    fontFamily: LABEL, fontWeight: 600, color: col('clay'),
-    levels: [
-      // parity 'any': an essay starts on the next page, left or right.
-      { level: 1, fontFamily: TEXT, fontSize: pt(56), marginBottom: pt(0),
-        breakBefore: { enabled: true, parity: 'any' }, advancedDesign: opener },
-      { level: 2, fontSize: pt(11.5), letterSpacing: pt(0.9), lineHeight: pt(LEAD),
-        marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) },
-    ],
-  },
+  headings: { fontFamily: LABEL, fontWeight: 600, color: col('clay'), levels },
   // #region works-cited: MLA starts the list on a page of its own
   headingStyles: [{ id: 'works-cited', breakBefore: { enabled: true, parity: 'any' } }],
   // #endregion
@@ -132,7 +150,16 @@ const config = () => ({
     { ...head('drop-folio', '{pageNumber}', 'all', 'top', 0, 'center'),
       pages: 'opener', placement: at('container', 'top', 0, 9) },
   ] },
-});
+  htmlViewer: { overrides: {
+    page: { margins: { top: mm(14), bottom: mm(14) } },
+    header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [
+      { ...levels[0], breakBefore: { enabled: false }, advancedDesign: screenOpener },
+      levels[1],
+    ] },
+    headingStyles: [{ id: 'works-cited', breakBefore: { enabled: false } }],
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ '';
@@ -145,7 +172,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 const title = t({ en: 'A humanities essay with MLA works cited',
   es: 'Un ensayo de humanidades con obras citadas en MLA' });
 showPages(doc, { title });
