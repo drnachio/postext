@@ -201,7 +201,11 @@ export function createFigureRules(deps: FigureRulesDeps) {
   };
   const bodyCellPx = px(ts.bodyFontSize);
   const table = tableStyleDecls(ts, undefined);
-  out.push(rule('.pt-table', ['margin: 1em 0', 'overflow-x: auto']));
+  // In vertical-rl books tables stand upright (horizontal-tb), as in print
+  // and fixed-layout output (#2203).
+  out.push(rule('.pt-table', options.vertical
+    ? ['writing-mode: horizontal-tb', '-epub-writing-mode: horizontal-tb', '-webkit-writing-mode: horizontal-tb', 'margin: 0 1em', 'overflow-x: auto']
+    : ['margin: 1em 0', 'overflow-x: auto']));
   out.push(rule('table', [
     'border-collapse: collapse',
     'margin: 0 auto',

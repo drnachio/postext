@@ -7,7 +7,7 @@ import { bookStylesheet, type CssRule } from '../css.js';
 // the reflowable stylesheet: hyphens as the body's when on, the leading as
 // a ratio of the text's own size.
 
-const rulesOf = (config: PostextConfig): CssRule[] => bookStylesheet(layOut('Text.', { ...baseConfig, ...config }).config, '', { vertical: false }).rules;
+const rulesOf = (config: PostextConfig, vertical = false): CssRule[] => bookStylesheet(layOut('Text.', { ...baseConfig, ...config }).config, '', { vertical }).rules;
 const decls = (rules: CssRule[], selector: string): readonly string[] => rules.find((r) => r.selector === selector)?.decls ?? [];
 
 describe('captions, notes and tables in the reflowable stylesheet', () => {
@@ -33,5 +33,18 @@ describe('captions, notes and tables in the reflowable stylesheet', () => {
     expect(decls(rules, '.pt-note')).toEqual(expect.arrayContaining(['line-height: 1.1', 'hyphens: manual']));
     expect(decls(rules, 'table')).not.toContain('hyphens: manual');
     expect(decls(rules, 'table.pt-table-plain')).toContain('hyphens: manual');
+  });
+
+  it('keeps tables upright (horizontal-tb) in vertical-rl books (#2203)', () => {
+    const h = decls(rulesOf({}, false), '.pt-table');
+    expect(h).not.toContain('writing-mode: horizontal-tb');
+    expect(h).toContain('margin: 1em 0');
+    const v = decls(rulesOf({}, true), '.pt-table');
+    expect(v).toEqual(expect.arrayContaining([
+      'writing-mode: horizontal-tb',
+      '-epub-writing-mode: horizontal-tb',
+      '-webkit-writing-mode: horizontal-tb',
+      'margin: 0 1em',
+    ]));
   });
 });
