@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "vertical-notes-and-sidenotes",
-  "sourceHash": "80dc25923ce7ff1daf0c10ea31b58e2eae21ca6426593ac5e36db0a4e2dabe4c",
+  "sourceHash": "e894b57862961dd8d5716ef9df5a2603b2fa81c2110ad230380078a4f53a83de",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.8",
+    "postextPdf": "1.137.8",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.639Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T09:08:14.609Z",
   "variants": {
     "en": {
-      "hash8": "7c6bafad",
+      "hash8": "83bd86dc",
       "vdtHash": "1282cfc1c7ae613ee99779b2fdda95956811d982",
       "timings": {
-        "importMs": 1576,
-        "fontsMs": 2377,
-        "buildMs": 93,
-        "totalMs": 5061,
+        "importMs": 1272,
+        "fontsMs": 1420,
+        "buildMs": 115,
+        "totalMs": 3466,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Shippori Mincho"
         ],
         "pages": 4,
-        "ownLines": 126
+        "ownLines": 160
       },
       "pages": [
         {
@@ -120,7 +120,7 @@
       },
       "sandbox": {
         "file": "vertical-notes-and-sidenotes.postext",
-        "bytes": 31177,
+        "bytes": 31794,
         "folio": "4a431240",
         "chapters": [
           {
@@ -215,6 +215,16 @@
           "headings.levels[].indent",
           "headings.levels[].level",
           "headings.levels[].lineSpan",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -242,12 +252,13 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 144,
-        "designElements": 6,
+        "configLeaves": 219,
+        "designElements": 10,
         "directives": [],
         "inline": [
           "{attrs}",
@@ -292,9 +303,10 @@
           "right-binding",
           "roman-front-matter",
           "ruby",
+          "screen-overrides",
           "vertical-writing"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -314,11 +326,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -332,13 +339,13 @@
       }
     },
     "es": {
-      "hash8": "48209cae",
+      "hash8": "2e016359",
       "vdtHash": "e929be3f379b1e3428183f5995c1b03e42b58874",
       "timings": {
-        "importMs": 1538,
-        "fontsMs": 2346,
-        "buildMs": 98,
-        "totalMs": 5030,
+        "importMs": 1283,
+        "fontsMs": 1377,
+        "buildMs": 136,
+        "totalMs": 3469,
         "builds": 1
       },
       "specimen": {
@@ -359,7 +366,7 @@
           "Shippori Mincho"
         ],
         "pages": 4,
-        "ownLines": 126
+        "ownLines": 160
       },
       "pages": [
         {
@@ -441,7 +448,7 @@
       },
       "sandbox": {
         "file": "vertical-notes-and-sidenotes.postext",
-        "bytes": 31164,
+        "bytes": 31783,
         "folio": "4a431240",
         "chapters": [
           {
@@ -536,6 +543,16 @@
           "headings.levels[].indent",
           "headings.levels[].level",
           "headings.levels[].lineSpan",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -563,12 +580,13 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 144,
-        "designElements": 6,
+        "configLeaves": 219,
+        "designElements": 10,
         "directives": [],
         "inline": [
           "{attrs}",
@@ -613,9 +631,10 @@
           "right-binding",
           "roman-front-matter",
           "ruby",
+          "screen-overrides",
           "vertical-writing"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -634,11 +653,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
