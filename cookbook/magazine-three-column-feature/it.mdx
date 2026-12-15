@@ -40,7 +40,7 @@ Gli elementi d’intestazione si dipingono sopra la pagina e non riservano spazi
 
 <Excerpt region="art" />
 
-La mappa è una risorsa SVG con `placement: 'here'`, citata nel blocco del riquadro, così sta sotto il titolo del riquadro alla sua giustezza. Non ha scritte: il testo in un SVG non può usare i web font della pagina, quindi è la didascalia a spiegare che cosa sono le forme. La punta di freccia sulla rotta del traghetto è un tracciato, perché un `<marker>` non sopravviverebbe a un’esportazione in PDF.
+La mappa è una risorsa SVG con `placement: 'here'`, citata nel blocco del riquadro, così sta sotto il titolo del riquadro alla sua giustezza. I toponimi, la freccia del nord e la scala grafica sono elementi `<text>` in Barlow Condensed: importando `inlineSvgFonts`, `loadSvg` incorpora il font dentro l’SVG in modo che le scritte vengano rese con lo stesso carattere su canvas, HTML, EPUB e PDF. La punta di freccia sulla rotta del traghetto è un tracciato, perché un `<marker>` non sopravviverebbe a un’esportazione in PDF.
 
 ## Varianti
 
@@ -61,4 +61,4 @@ Per un servizio con meno immagini e paragrafi più lunghi, vedi <RecipeLink slug
 
 - Una fotografia su due colonne va in testa a due colonne ancora vuote. Citata nella seconda colonna, non trova una coppia simile nella sua pagina, perché resta solo la terza colonna, e aspetta la pagina successiva.
 - L’articolo è adattato per finire alla stessa altezza nella sesta pagina sotto la fotografia del porto. Dopo una modifica, controlla che l’ultima pagina sia ancora piena: qualche riga in meno e la fotografia passa a una pagina tutta sua.
-- Con righe di 40 caratteri, un paragrafo giustificato ha pochi punti di divisione. `maxJustifyTracking: 15` permette a una riga che non si riesce a comporre entro il doppio dello spazio normale di prendere invece fino a 0,015 em di spaziatura tra lettere. Correggi un’ultima riga di una sola parola ritoccando il testo, come è stato fatto per queste pagine.
+- Con righe di 40 caratteri, un paragrafo giustificato ha pochi punti di divisione. `maxJustifyTracking: 15` permette a una riga che non si riesce a comporre entro il doppio dello spazio normale di prendere invece fino a 0,015 em di spaziatura tra lettere, e `avoidRunts: true` evita automaticamente le ultime righe di una sola parola nelle colonne strette.

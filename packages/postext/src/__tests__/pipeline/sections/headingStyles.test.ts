@@ -156,6 +156,36 @@ describe('heading styles', () => {
     expect(sections[one.pageIndex]).toBeUndefined();
   });
 
+  it('display-only sub-headings keep the enclosing section active while same-level ones close it (#2216)', () => {
+    const cfg: PostextConfig = {
+      ...base,
+      headingStyles: [
+        { ...frontStyle, header: { elements: [] } },
+        { id: 'section' },
+        { id: 'second', fontSize: pt(16), fontWeight: 700 },
+      ],
+    };
+    const md = '# Front {style="front"}\n\nLead paragraph.\n\n## Second story {style="second"}\n\nMore text.\n\n# Inside {style="section"}\n\nBody text.';
+    const resolved = resolveAllConfig(cfg);
+    const parsed = parseMarkdown(md);
+    const plan = planHeadingSections(parsed, resolved);
+    const secondIdx = parsed.findIndex((b) => b.type === 'heading' && b.text === 'Second story');
+    const insideIdx = parsed.findIndex((b) => b.type === 'heading' && b.text === 'Inside');
+    expect(plan.byBlock[0]?.id).toBe('front');
+    expect(plan.byBlock[secondIdx]?.id).toBe('front');
+    expect(plan.byBlock[secondIdx + 1]?.id).toBe('front');
+    expect(plan.byBlock[insideIdx]).toBeUndefined();
+
+    const built = buildDocument({ markdown: md }, cfg);
+    const sections = computeSectionStyles(built.blocks, built.pages.length, built.pages, built.config);
+    const frontPage = built.blocks.find((b) => b.type === 'heading' && b.lines[0]?.text.includes('Front'))!.pageIndex;
+    const insidePage = built.blocks.find((b) => b.type === 'heading' && b.lines[0]?.text.includes('Inside'))!.pageIndex;
+    expect(sections[frontPage]?.id).toBe('front');
+    expect(sections[insidePage]).toBeUndefined();
+    expect(headerText(built.pages[frontPage]!)).toBe('');
+    expect(headerText(built.pages[insidePage]!)).toContain('BODY Inside');
+  });
+
   it('strip drops the defaults and keeps what the style sets', () => {
     expect(stripHeadingStylesDefaults(undefined)).toBeUndefined();
     expect(stripHeadingStylesDefaults([])).toBeUndefined();

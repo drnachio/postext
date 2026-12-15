@@ -232,7 +232,10 @@ describe('collectFontUsage / missingUsedVariants', () => {
       calloutStyles: [{ id: 'aside', body: { fontFamily: 'Aside', italic: true } }],
     } as unknown as import('postext').PostextConfig;
     const usage = collectFontUsage(config);
-    expect(usage.get('Stage')).toEqual([{ weight: 300, style: 'italic' }]);
+    expect(usage.get('Stage')).toEqual([
+      { weight: 300, style: 'italic' },
+      { weight: 300, style: 'normal' },
+    ]);
     expect(usage.get('Aside')).toEqual([{ weight: 400, style: 'italic' }]);
   });
 

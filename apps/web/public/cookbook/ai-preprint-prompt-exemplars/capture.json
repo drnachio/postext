@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "ai-preprint-prompt-exemplars",
-  "sourceHash": "e7e3b9810b5b93067355d672facc44e1927de2466dff39aa1098c1760681377f",
+  "sourceHash": "c80ff0b5a22553d3d64617a89ca719b7f463ea20ae5beec28f4fdedc44b7a0ce",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.12",
+    "postextPdf": "1.137.12",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.233Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T15:10:11.420Z",
   "variants": {
     "en": {
-      "hash8": "c4aacf1e",
-      "vdtHash": "eb901ec46e24b2233a33e8b5abe9ebc45e65eed3",
+      "hash8": "3d182039",
+      "vdtHash": "5f69043e49c23c0cd2e0ec808a95b2b7bdf37bc9",
       "timings": {
-        "importMs": 5015,
-        "fontsMs": 91,
-        "buildMs": 702,
-        "totalMs": 7089,
+        "importMs": 316,
+        "fontsMs": 64,
+        "buildMs": 222,
+        "totalMs": 1283,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Newsreader"
         ],
         "pages": 7,
-        "ownLines": 247
+        "ownLines": 240
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98946,
+          "bytes": 98938,
           "alt": "Opening page 1: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models."
         },
         {
@@ -144,7 +144,7 @@
         "file480": "card.480.webp",
         "w": 960,
         "h": 720,
-        "mode": "page"
+        "mode": "loupe"
       },
       "og": {
         "file": "og.jpg",
@@ -153,17 +153,17 @@
       },
       "pdf": {
         "file": "ai-preprint-prompt-exemplars.pdf",
-        "bytes": 232830,
+        "bytes": 232689,
         "pages": 7
       },
       "sandbox": {
         "file": "ai-preprint-prompt-exemplars.postext",
-        "bytes": 153428,
+        "bytes": 152487,
         "folio": "055119a2",
         "chapters": [
           {
             "pages": 7,
-            "hash": "c69dc5fd33dcfec9",
+            "hash": "0a13370d1239c939",
             "lines": "111f4d31822b33cd"
           }
         ]
@@ -279,6 +279,7 @@
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
           "citations.customStyle",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -345,6 +346,15 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
+          "htmlViewer.overrides.tableStyle",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -355,6 +365,7 @@
           "orderedLists",
           "orderedLists.color",
           "orderedLists.fontFamily",
+          "orderedLists.fontSize",
           "orderedLists.fontWeight",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
@@ -384,6 +395,9 @@
           "resourceTypes[].captionStyle",
           "resourceTypes[].captionStyle.position",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -421,6 +435,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -431,11 +446,12 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 487,
-        "designElements": 11,
+        "configLeaves": 767,
+        "designElements": 17,
         "directives": [
           ":::callout",
           ":::columns",
+          "::resource",
           ":::bibliography",
           ":::paragraphs",
           ":::references"
@@ -520,6 +536,7 @@
           "heading-attributes",
           "heading-numbering",
           "heading-styles",
+          "inline-embeds",
           "nested-callouts",
           "opener-design",
           "page-role-filters",
@@ -529,6 +546,7 @@
           "print-links",
           "resource-types",
           "resources",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings"
         ],
@@ -549,12 +567,7 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 1.32 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "the edition's images weigh 1.36 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "vdt",

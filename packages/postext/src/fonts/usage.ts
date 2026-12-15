@@ -472,14 +472,33 @@ function addBoldWeights(
   bold(bodyFamily, bodyBold, italics ? ['normal', 'italic'] : ['normal']);
 
   // A text set slanted has its bold runs slanted, and `*…*` upright.
+  // A style that omits `fontFamily` inherits the body's family: collect its own
+  // `fontWeight` / `italic` too so hosts fetch that cut before layout (#2211).
+  // When inline italics are active, `*…*` inside a custom-weight paragraph or
+  // callout body toggles slant at that same weight (e.g. `*et al.*` in a 600
+  // byline, #2220): request the opposite slant too so hosts fetch it up front.
   const slant = (italic: unknown): FontVariantUse['style'][] => (italic === true ? ['italic', 'normal'] : ['normal', 'italic']);
+  const ownUse = (family: string, ownWeight: unknown, ownItalic: unknown, inherited: boolean) => {
+    const baseStyle: FontVariantUse['style'] = ownItalic === true ? 'italic' : 'normal';
+    if (inherited && (typeof ownWeight === 'number' || ownItalic === true)) {
+      add(family, { weight: weightOf(ownWeight, body.fontWeight), style: baseStyle });
+    }
+    if (italics && typeof ownWeight === 'number' && ownWeight !== 400 && ownWeight !== STANDARD_BOLD) {
+      add(family, { weight: ownWeight, style: baseStyle === 'italic' ? 'normal' : 'italic' });
+    }
+  };
   for (const style of config.paragraphStyles ?? []) {
-    bold(named(style.fontFamily) ?? bodyFamily, weightOf(style.boldFontWeight, bodyBold), slant(style.italic));
+    const family = named(style.fontFamily);
+    ownUse(family ?? bodyFamily, style.fontWeight, style.italic, !family);
+    bold(family ?? bodyFamily, weightOf(style.boldFontWeight, bodyBold), slant(style.italic));
   }
   for (const style of config.calloutStyles ?? []) {
     const box = style.body;
-    if (box?.fontFamily === undefined && box?.boldFontWeight === undefined) continue;
-    bold(named(box.fontFamily) ?? bodyFamily, weightOf(box.boldFontWeight, bodyBold), slant(box.italic));
+    if (!box) continue;
+    const family = named(box.fontFamily);
+    ownUse(family ?? bodyFamily, box.fontWeight, box.italic, !family);
+    if (box.fontFamily === undefined && box.boldFontWeight === undefined) continue;
+    bold(family ?? bodyFamily, weightOf(box.boldFontWeight, bodyBold), slant(box.italic));
   }
 
   // Families of their own whose bold runs take the body's weight.

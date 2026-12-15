@@ -40,7 +40,7 @@ Header elements paint over the page and reserve no room, so the folio and the la
 
 <Excerpt region="art" />
 
-The map is an SVG resource with `placement: 'here'`, cited inside the sidebar's fence, so it sits under the box title at the box's measure. It has no lettering: text inside an SVG cannot use the page's web fonts, so the caption names the shapes instead. The arrowhead on the ferry route is a path, because a `<marker>` would not survive a PDF export.
+The map is an SVG resource with `placement: 'here'`, cited inside the sidebar's fence, so it sits under the box title at the box's measure. Its place names, compass letter and scale bar are `<text>` elements set in Barlow Condensed: importing `inlineSvgFonts` lets the kit's `loadSvg` embed the font inside the SVG so the lettering renders in the same face on canvas, HTML, EPUB and PDF. The arrowhead on the ferry route is a path, because a `<marker>` would not survive a PDF export.
 
 ## Variations
 
@@ -61,4 +61,4 @@ For a feature with fewer pictures and longer paragraphs, see <RecipeLink slug="m
 
 - A photograph across two columns heads two columns that are still empty. Cited in the second column, it finds no such pair on its page, since only the third column is left, and waits for the next page.
 - The story is fitted to end level on the sixth page under the harbour photograph. After an edit, check that the last page still fills: a few lines fewer and the photograph moves to a page of its own.
-- With 40-character lines, a justified paragraph has few break points. `maxJustifyTracking: 15` lets a line that cannot be set within twice the normal space take up to 0.015 em of tracking instead. Fix a one-word last line by editing the copy, as the pages here were.
+- With 40-character lines, a justified paragraph has few break points. `maxJustifyTracking: 15` lets a line that cannot be set within twice the normal space take up to 0.015 em of tracking instead, and `avoidRunts: true` keeps one-word last lines off the narrow columns automatically.

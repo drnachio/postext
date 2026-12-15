@@ -40,7 +40,7 @@ Os elementos de cabeçalho são pintados sobre a página e não reservam espaço
 
 <Excerpt region="art" />
 
-O mapa é um recurso SVG com `placement: 'here'`, citado dentro do contêiner do boxe, e por isso fica sob o título do boxe, na medida dele. Não tem letreiros: o texto dentro de um SVG não pode usar as fontes web da página, de modo que a legenda nomeia as formas. A ponta de seta da rota da balsa é um traçado, porque um `<marker>` não sobreviveria à exportação para PDF.
+O mapa é um recurso SVG com `placement: 'here'`, citado dentro do contêiner do boxe, e por isso fica sob o título do boxe, na medida dele. Os topônimos, a seta do norte e a escala gráfica são elementos `<text>` em Barlow Condensed: importar `inlineSvgFonts` permite que `loadSvg` incorpore a fonte dentro do SVG para que os letreiros apareçam na mesma letra em canvas, HTML, EPUB e PDF. A ponta de seta da rota da balsa é um traçado, porque um `<marker>` não sobreviveria à exportação para PDF.
 
 ## Variações
 
@@ -61,4 +61,4 @@ Para uma reportagem com menos fotos e parágrafos mais longos, veja <RecipeLink 
 
 - Uma foto em duas colunas encabeça duas colunas que ainda estejam vazias. Citada na segunda coluna, ela não encontra esse par na página, porque só resta a terceira coluna, e espera a página seguinte.
 - A matéria está ajustada para terminar nivelada na sexta página, sob a foto do porto. Depois de editar, confira que a última página continua cheia: com umas linhas a menos, a foto vai para uma página só dela.
-- Com linhas de 40 caracteres, um parágrafo justificado tem poucos pontos de quebra. `maxJustifyTracking: 15` deixa uma linha que não cabe com o dobro do espaço normal receber até 0,015 em de tracking. Corrija uma última linha de uma palavra só editando o texto, como foi feito nestas páginas.
+- Com linhas de 40 caracteres, um parágrafo justificado tem poucos pontos de quebra. `maxJustifyTracking: 15` deixa uma linha que não cabe com o dobro do espaço normal receber até 0,015 em de tracking, e `avoidRunts: true` evita automaticamente últimas linhas de uma só palavra nas colunas estreitas.

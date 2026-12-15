@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 132 · A lab sheet whose clips play on screen and in the EPUB ════
 // https://postext.dev/en/cookbook/pendulum-lab-video-players
 // Code: MIT · Text: original (CC BY 4.0) · Clips: rendered in code (CC BY 4.0)
-// Fonts: Source Serif 4, Red Hat Display, Red Hat Mono (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Source Serif 4, Red Hat Display, Red Hat Mono (SIL OFL 1.1) · Needs postext ≥ 1.137.11
 import {
   buildDocument, buildDocumentWithFonts, prepareFonts, renderPageToCanvas, renderToHtml,
   applyHtmlViewerOverrides, registerResourceImage, defaultResourceTypes, resourceVideoLink,
@@ -81,7 +81,7 @@ const periods = table('periods', { en: 'Exact periods of a pendulum 1.00 m long.
 [1.2, 1, 1, 1.1]);
 const blank = cell(' \n '); // two empty lines: room to write
 const data = table('data', { en: 'Your measurements.', es: 'Tus medidas.' },
-  t({ en: ['Clip', 'Swings in 8 s', 'T (s)'], es: ['Vídeo', 'Oscilaciones en 8 s', 'T (s)'] }),
+  t({ en: ['Clip', 'Swings in 8 s', 'T (s)'], es: ['Vídeo', 'Oscilaciones en 8 s', 'T (s)'] }),
   [10, 80].map((d, i) => [cell(`${t({ en: 'Video', es: 'Vídeo' })} ${i + 1} · ${d}°`, 'left'),
     blank, blank]), [1.2, 1.5, 0.8]);
 // #endregion
@@ -122,7 +122,19 @@ const box = (id, extra) => ({ id, background: col('cream'), borderRadius: mm(1.5
   titleStyle: { ...label(7.5), gap: mm(1.2) }, body: { fontSize: pt(9.2), lineHeight: pt(LEAD),
     textAlign: 'left', firstLineIndent: pt(0) }, ...extra });
 
-const config = () => ({
+// #region screen: the screen edition: one column at the pane's width, the clips as players
+const [PANE_W, PANE_H] = [400, 640]; // px
+const screen = {
+  page: { width: px(PANE_W), height: px(PANE_H), dpi: 122, // so the 9.4 pt text is 16 px
+    margins: { top: px(28), bottom: px(28), left: px(22), right: px(22), mirror: false } },
+  layout: { layoutType: 'single' }, bodyText: { textAlign: 'left' }, // ragged in a narrow pane
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+    fontSize: px(28), lineHeight: px(32), fontWeight: 800, marginBottom: px(16),
+    advancedDesign: { enabled: false } }] }, // the title alone: the band and fields are print's
+  header: { elements: [] }, footer: { elements: [] } };
+// #endregion
+
+const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   // The built-in types, already in the sheet's language, counted 1, 2… through the sheet.
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, numberingTemplate: '{n}',
@@ -166,19 +178,7 @@ const config = () => ({
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
   ],
   header, footer, htmlViewer: { overrides: screen }, // canvas and PDF ignore the overrides
-});
-
-// #region screen: the screen edition: one column at the pane's width, the clips as players
-const [PANE_W, PANE_H] = [400, 640]; // px
-const screen = {
-  page: { width: px(PANE_W), height: px(PANE_H), dpi: 122, // so the 9.4 pt text is 16 px
-    margins: { top: px(28), bottom: px(28), left: px(22), right: px(22), mirror: false } },
-  layout: { layoutType: 'single' }, bodyText: { textAlign: 'left' }, // ragged in a narrow pane
-  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
-    fontSize: px(28), lineHeight: px(32), fontWeight: 800, marginBottom: px(16),
-    advancedDesign: { enabled: false } }] }, // the title alone: the band and fields are print's
-  header: { elements: [] }, footer: { elements: [] } };
-// #endregion
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -186,34 +186,39 @@ const resources = [...clips, data, periods];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { // every face the pages use, loaded before the build
-  'Source Serif 4': ['400', '400i', '700', '700i'], 'Red Hat Display': ['700', '800'],
+  'Source Serif 4': ['400', '400i', '700'], 'Red Hat Display': ['700', '800'],
   'Red Hat Mono': ['400', '500', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // θ and π: markdown has Greek letters, so the kit loads Source Serif 4's greek file too
 // and the PDF provider embeds it beside the latin one (gotcha: latin-subset).
-await Promise.all([prepareFonts(markdown, config(), kitFonts(FONTS)),
+await Promise.all([prepareFonts(markdown, config, kitFonts(FONTS)),
   ...clips.map(({ video }) => loadImage(video.poster.fileId, asset(video.poster.fileId)))]);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'The period of a pendulum', es: 'El periodo de un péndulo' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);
 
 // #region epub: a fixed-layout EPUB that carries both MP4 files and plays them on the page
 const bytesOf = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
-const media = new Map(await Promise.all(clips.map(async ({ video }) =>
-  [video.fileId, { bytes: await bytesOf(asset(video.fileId)), mediaType: 'video/mp4' }])));
 // Every face as bytes (gotcha: epub-embeds-given-fonts): the files loadFonts loaded, latin
 // for each face and greek for the text face, limited to the Greek block and listed after
 // latin, so a reading system tries it first for θ and π.
 const faces = Object.entries(FONTS).flatMap(([family, specs]) => specs.map((spec) =>
   ({ family, weight: parseInt(spec, 10), style: spec.endsWith('i') ? 'italic' : 'normal' })));
-const fonts = await Promise.all([...faces.map((face) => [face, 'latin']),
-  ...faces.filter(({ family }) => family === TEXT)
-    .map((face) => [{ ...face, unicodeRange: 'U+0370-03FF' }, 'greek'])]
-  .map(async ([face, subset]) => ({ ...face, format: 'woff2', bytes: await bytesOf(
-    `https://cdn.jsdelivr.net/npm/@fontsource/${fontsourceId(face.family)}@5/files/`
-    + `${fontsourceId(face.family)}-${subset}-${face.weight}-${face.style}.woff2`) })));
+const [mediaEntries, fonts] = await Promise.all([
+  Promise.all(clips.map(async ({ video }) =>
+    [video.fileId, { bytes: await bytesOf(asset(video.fileId)), mediaType: 'video/mp4' }])),
+  Promise.all([...faces.map((face) => [face, 'latin']),
+    ...faces.filter(({ family }) => family === TEXT)
+      .map((face) => [{ ...face, unicodeRange: 'U+0370-03FF' }, 'greek'])]
+    .map(async ([face, subset]) => {
+      const id = fontsourceId(face.family);
+      return { ...face, format: 'woff2', bytes: await bytesOf(
+        `${await fontsourceAt(id)}files/${id}-${subset}-${face.weight}-${face.style}.woff2`) };
+    })),
+]);
+const media = new Map(mediaEntries);
 const epub = await renderToEpub([doc], { layout: 'fixed', fonts,
   metadata: { title: doc.metadata.title, creators: ['Postext Cookbook'], language: LANG,
     rights: 'CC BY 4.0', modified: new Date('2026-10-05T00:00:00Z') }, // the same bytes each run
@@ -234,19 +239,22 @@ border-radius:8px;background:#15181d;overflow-wrap:anywhere}#editions a{color:#d
 <figure><div id="screen" role="region" tabindex="0"></div><figcaption>${t({ en: 'Screen'
   + ' edition', es: 'Edición de pantalla' })} · HTML · ${PANE_W} × ${PANE_H} px</figcaption>
 </figure><article><h3>EPUB 3 · ${read.layout}</h3>
-<p>${read.spine.length} pages · ${kb(epub)}. The book carries:</p>${list([...read.manifest
+<p>${read.spine.length} ${t({ en: 'pages', es: 'páginas' })} · ${kb(epub)}. ${t({
+  en: 'The book carries:', es: 'El libro incluye:' })}</p>${list([...read.manifest
   .values()].filter((item) => item.mediaType === 'video/mp4').map(({ path }) =>
   `${path.slice(read.root.length)} · ${kb(read.files.get(path))}`))}
-<p>The QR codes and the PDF links open:</p>${list(clips.map(resourceVideoLink))}
+<p>${t({ en: 'The QR codes and the PDF links open:',
+  es: 'Los códigos QR y los enlaces del PDF abren:' })}</p>${list(clips.map(resourceVideoLink))}
 <a download="${RECIPE}.epub" href="${URL.createObjectURL(new Blob([epub],
-  { type: 'application/epub+zip' }))}">Download ${RECIPE}.epub</a></article>` });
+  { type: 'application/epub+zip' }))}">${t({ en: 'Download', es: 'Descargar' })} ${RECIPE}.epub</a>
+</article>` });
 document.getElementById('pages').before(desk);
 
 // #region pane: the screen edition as HTML, each clip in the browser's own player
 // A shadow root keeps the page's styles out, so the pane shows the lines as they were measured.
 const pane = desk.querySelector('#screen').attachShadow({ mode: 'open' });
 pane.innerHTML = renderToHtml(buildDocument({ markdown, resources },
-  applyHtmlViewerOverrides(config())), { mode: 'single', padding: 0, background: '#ffffff',
+  applyHtmlViewerOverrides(config)), { mode: 'single', padding: 0, background: '#ffffff',
   resourceImageUrl: imageUrl, // the posters, until a clip plays
   resourceVideoUrl: (fileId) => asset(fileId) }); // the file each <video> plays: the asset here
 const top = (el) => el.getBoundingClientRect().top; // open the pane on the first player

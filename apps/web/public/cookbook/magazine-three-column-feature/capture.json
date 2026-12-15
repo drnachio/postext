@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "magazine-three-column-feature",
-  "sourceHash": "3837cc14ef893706e654ea98e21e63bb4ee858daaa4ed0a156ccbe8e67546bf5",
+  "sourceHash": "522eae77fbf063d064b24ff5c830eb6cf3827244c369197e5067fff20ff9980f",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.12",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:56.410Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T14:36:54.161Z",
   "variants": {
     "en": {
-      "hash8": "d2d8adb9",
-      "vdtHash": "1c88766f19f50f53763c9fe46b8138cac5d4f7cf",
+      "hash8": "3ee3d3df",
+      "vdtHash": "e69ed2ad25397544178518d6a4a7d191dfd54ca7",
       "timings": {
-        "importMs": 380,
-        "fontsMs": 73,
-        "buildMs": 108,
-        "totalMs": 1652,
+        "importMs": 407,
+        "fontsMs": 72,
+        "buildMs": 90,
+        "totalMs": 1295,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Source Serif 4"
         ],
         "pages": 6,
-        "ownLines": 210
+        "ownLines": 240
       },
       "pages": [
         {
@@ -62,7 +62,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 147964,
+          "bytes": 147384,
           "alt": "Opening page 85: On a flat island at the edge of the Atlantic, nine families still make salt by hand, with sun, wind and a wooden rake. Their season lasts eleven weeks, and every year it starts a little later."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 227734,
+          "bytes": 227918,
           "alt": "Page 86: Water, sun and wind. Raking the crystallisers at dawn. The salt rolls up in a ridge; a rake that digs in tears the clay floor and greys the harvest."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 177958,
+          "bytes": 177768,
           "alt": "Page 87: The flower of the salt. The Alvarra flats from the lighthouse hill. The pink basins are nearly ready: an alga colours the brine once it holds more than 200 grams of salt a litre."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1320,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 221484,
+          "bytes": 221920,
           "alt": "Page 88: The herons’ share. Skimming the flower: the sieve works the downwind edge of the pan, where the breeze has drifted the crust. · Amélia Sousa with an afternoon’s flor de sal, about four kilos from two pans."
         },
         {
@@ -106,8 +106,8 @@
           "h": 1320,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 151454,
-          "alt": "Page 89. The Alvarra pans (pink) lie on the eastern flats, 6 km from Porto Velho (the squares) by the coast road. The lighthouse hill is the triangle; the ferry, dashed. · Porto Velho, the last week of September: fifty-kilo sacks wait for the mainland boat."
+          "bytes": 154684,
+          "alt": "Page 89. The Alvarra pans lie on the eastern flats, 6 km from Porto Velho along the flat coast road. Pink basins are ripe brine; grey ones are resting. · Porto Velho, the last week of September: fifty-kilo sacks wait for the mainland boat."
         }
       ],
       "spreads": [
@@ -138,24 +138,26 @@
       },
       "sandbox": {
         "file": "magazine-three-column-feature.postext",
-        "bytes": 1847624,
+        "bytes": 1895106,
         "folio": "579e6f1a",
         "chapters": [
           {
             "pages": 6,
-            "hash": "a5d9f5c0739c8b32",
-            "lines": "122b94c2cb806182"
+            "hash": "c6c9ed8ae1587196",
+            "lines": "c08991f9e5dcbc15"
           }
         ]
       },
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
+          "inlineSvgFonts",
           "registerResourceImage",
           "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -278,6 +280,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.columnCount",
           "layout.gutterWidth",
@@ -306,6 +317,10 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.columns",
+          "resourceTypes[].defaultPlacement.position",
+          "resourceTypes[].defaultPlacement.span",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -323,14 +338,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 336,
-        "designElements": 13,
+        "configLeaves": 565,
+        "designElements": 21,
         "directives": [
           "::resource",
           ":::callout",
@@ -401,7 +417,8 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -417,16 +434,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.23 MB (warning at 0.9 MB for 6 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

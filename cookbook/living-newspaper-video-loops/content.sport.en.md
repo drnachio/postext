@@ -1,6 +1,6 @@
 # Sport {style="section"}
 
-## Rundle saves the Cup {style="second"}
+## Rundle saves the Cup
 
 :::paragraphs{style="byline"}
 By **Walter Jago** · at Gannet Park

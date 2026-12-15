@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "business-section-on-salmon",
-  "sourceHash": "1af45d0e0bd74e50ac78d3938760f56070c6cde006997a80e7e587b0921cb665",
+  "sourceHash": "37da46f09178c416549148dfc3a560b9caeeb3b3bb7c66c599b759887cea2453",
   "engine": {
-    "postext": "1.127.1",
+    "postext": "1.137.12",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T17:14:17.071Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T14:22:07.333Z",
   "variants": {
     "en": {
-      "hash8": "8cb31e3b",
-      "vdtHash": "050492b7269e58bf1e821a5a758a3c05de21d038",
+      "hash8": "76bdfac9",
+      "vdtHash": "8d6bfeaeb2869bc6663bdb153f919783ca5ac5a0",
       "timings": {
-        "importMs": 330,
-        "fontsMs": 51,
-        "buildMs": 398,
-        "totalMs": 1486,
+        "importMs": 529,
+        "fontsMs": 83,
+        "buildMs": 489,
+        "totalMs": 1901,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Source Serif 4"
         ],
         "pages": 8,
-        "ownLines": 244
+        "ownLines": 234
       },
       "pages": [
         {
@@ -51,8 +51,8 @@
           "h": 1492,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 195528,
-          "alt": "Opening page 1: The Marrowick Ledger. The Marrow Barrier at 9.30pm on Monday, its gates closed against the surge. The river behind them rose by 30 centimetres."
+          "bytes": 194734,
+          "alt": "Opening page 1: The Marrowick Ledger. The Marrow Barrier at 9.30pm on Monday, gates closed against the surge."
         },
         {
           "n": 2,
@@ -62,8 +62,8 @@
           "h": 1492,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150784,
-          "alt": "Opening page 2: City. First week: apprentices welding a hull section in the fabrication hall at Brackwater. · How a gate turns. Each segment turns on a pin in the pier, from its sill on the riverbed to stand against the sea."
+          "bytes": 149228,
+          "alt": "Opening page 2: City. First week: apprentices welding a hull section at Brackwater. · How a gate turns. Each segment pivots on a pier pin from its sill to meet the sea."
         },
         {
           "n": 3,
@@ -73,7 +73,7 @@
           "h": 1492,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 155790,
+          "bytes": 153442,
           "alt": "Opening page 3: Region. Where the money goes · Weather · Tides at Kingsquay · The Holm Maid leaves Skerra pier on her first crossing since May."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1492,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 201548,
+          "bytes": 195112,
           "alt": "Opening page 4: Opinion. Holding the line, by Kit Carrow."
         },
         {
@@ -95,8 +95,8 @@
           "h": 1492,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 182660,
-          "alt": "Opening page 5: Business. The Outer Quay at dawn. The new berth would take ships three times the size of those the port handles now. · Containers through Marrowick, thousands of twenty-foot units a year."
+          "bytes": 178460,
+          "alt": "Opening page 5: Business. The Outer Quay at dawn. The new berth would take ships three times today’s size. · Containers through Marrowick, thousands of TEU a year."
         },
         {
           "n": 6,
@@ -106,7 +106,7 @@
           "h": 1492,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 110572,
+          "bytes": 110440,
           "alt": "Opening page 6: Markets. The MX 40 over the past year, daily closes. · Sectors on the Marrowick Exchange, change on the day. · Indices · Currencies · Commodities · Most traded."
         },
         {
@@ -117,7 +117,7 @@
           "h": 1492,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 138388,
+          "bytes": 156640,
           "alt": "Opening page 7: Companies. Results · Company diary · Halden’s Quayside plant bakes 1.1 million loaves a week."
         }
       ],
@@ -153,17 +153,14 @@
       },
       "sandbox": {
         "file": "business-section-on-salmon.postext",
-        "bytes": 1218917,
+        "bytes": 1222231,
         "folio": "77d83e3b",
         "chapters": [
           {
             "pages": 8,
-            "hash": "0528b6b6c79302d0",
-            "lines": "a07fe32ccd656af2"
+            "hash": "77e662e7d53821b1",
+            "lines": "69ba330504e14d69"
           }
-        ],
-        "warnings": [
-          "raggedLine protects should spread it"
         ]
       },
       "detected": {
@@ -176,6 +173,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -217,6 +215,7 @@
           "calloutStyles[].padding.left",
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
+          "calloutStyles[].placement",
           "calloutStyles[].stripe",
           "calloutStyles[].stripe.color",
           "calloutStyles[].stripe.enabled",
@@ -311,6 +310,15 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.tableStyle",
           "layout",
           "layout.columnCount",
           "layout.columnRule",
@@ -380,6 +388,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -388,8 +397,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 992,
-        "designElements": 46,
+        "configLeaves": 1765,
+        "designElements": 85,
         "directives": [
           ":::callout",
           "::resource",
@@ -479,6 +488,7 @@
           "part-palettes",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "span-boxes",
@@ -489,40 +499,30 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 8,
+        "iterationCount": 9,
         "looseLines": {
           "count": 20,
-          "share": 0.0368,
-          "worst": 2.73
+          "share": 0.0362,
+          "worst": 2.53
         },
         "raggedLines": {
-          "count": 1
+          "count": 0
         },
         "runtFixes": {
-          "count": 2,
-          "tracked": 2,
+          "count": 5,
+          "tracked": 5,
           "worst": 10
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.33 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
             "check": "C24",
             "severity": "warn",
-            "detail": "20 of 544 justified lines (3.7 %) stretch past 2× (worst 2.73×); loosest: p. 7 2.73× “The company estimated”, p. 6 2.67× “In the currency market”, p. 3 2.66× “terday, raises on-street parking”"
+            "detail": "20 of 552 justified lines (3.6 %) stretch past 2× (worst 2.53×); loosest: p. 5 2.53× “already close to what the”, p. 6 2.52× “trading on fears of storm”, p. 7 2.43× “Tessary Insurance expects”"
           },
           {
             "check": "C35",
             "severity": "info",
-            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 6 −10‰ “Corvane Group led the index with a rise of 6.2% …”, p. 7 −5‰ “Flour costs, which rose by almost half in 2023, …”"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "5 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Outerwear · Wool overcoats from £89, waxed jacke…”, p. 6 −10‰ “Corvane Group led the index with a rise of 6.2% …”, p. 6 −5‰ “On the foreign exchanges, sterling slipped 0.2% …”, p. 7 −5‰ “Flour costs, which rose by almost half in 2023, …”, p. 7 −5‰ “Ashby Stores posted a £2.3 million half-year los…”"
           }
         ]
       }

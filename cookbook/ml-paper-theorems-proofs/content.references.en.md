@@ -89,11 +89,6 @@
   journal = {arXiv preprint arXiv:2010.05848},
   year = {2020}
 }
-@misc{schulman2017proximal,
-  author = {Schulman, J. and Wolski, F. and Dhariwal, P. and others},
-  title = {Proximal policy optimization algorithms},
-  year = {2017}
-}
 @inproceedings{peters2007reinforcement,
   author = {Peters, J. and Schaal, S.},
   title = {Reinforcement learning by reward-weighted regression for operational space control},

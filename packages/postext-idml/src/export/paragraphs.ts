@@ -7,10 +7,10 @@ import type { VDTFrame } from 'postext/writer';
 import { withPxSize } from 'postext/writer';
 import { CHIP_PLACEHOLDER } from 'postext/writer';
 import { swatch } from './colours.js';
-import { faceOf, parseCssFont } from './fonts.js';
+import { faceOf, parseCssFont, type CssFont } from './fonts.js';
 import { inlineObjectXml } from './inline.js';
 import { chipRect } from './geometry.js';
-import { textPropsAttrs, type TextProps } from './parts.js';
+import { attr, type TextProps } from './parts.js';
 import { verticalPieces, type VerticalPiece } from './vertical.js';
 import { isField, type TextItem, type Writer } from './writer.js';
 import type { CondMark } from './conditions.js';
@@ -114,9 +114,33 @@ export function alignedItem(item: TextItem): TextItem {
   return { ...item, lines: item.lines.map((l) => ({ ...l, x: box.x, width: box.width, align: align! })) };
 }
 
+interface CachedFontFace {
+  f: CssFont;
+  faces: Array<{ family: string; style: string } | undefined>;
+}
+
+const writerFontCache = new WeakMap<Writer, Map<string, CachedFontFace>>();
+
+function fontFaceForRun(w: Writer, fontString: string, bold: boolean, italic: boolean): { f: CssFont; face: { family: string; style: string } } {
+  let byStr = writerFontCache.get(w);
+  if (!byStr) writerFontCache.set(w, (byStr = new Map()));
+  let entry = byStr.get(fontString);
+  if (!entry) {
+    entry = { f: parseCssFont(fontString), faces: [undefined, undefined, undefined, undefined] };
+    byStr.set(fontString, entry);
+  }
+  const idx = (bold ? 2 : 0) | (italic ? 1 : 0);
+  let face = entry.faces[idx];
+  if (!face) {
+    const f = entry.f;
+    face = faceOf(w, f.family, bold && f.weight < 600 ? 700 : f.weight, italic || f.italic);
+    entry.faces[idx] = face;
+  }
+  return { f: entry.f, face };
+}
+
 export function runProps(w: Writer, run: DisplayRun): TextProps {
-  const f = parseCssFont(run.fontString);
-  const face = faceOf(w, f.family, run.bold && f.weight < 600 ? 700 : f.weight, run.italic || f.italic);
+  const { f, face } = fontFaceForRun(w, run.fontString, !!run.bold, !!run.italic);
   const sizePt = f.sizePx * w.k;
   const ink = swatch(w, run.color);
   const p: TextProps = {
@@ -150,19 +174,21 @@ export const sameProps = (a: TextProps, b: TextProps) =>
 
 /** What a range sets beyond its paragraph style. */
 export function overrides(p: TextProps, style: TextProps): string {
-  const d: Partial<TextProps> = {};
-  if (p.fontStyle !== style.fontStyle || p.font !== style.font) d.fontStyle = p.fontStyle;
-  if (Math.abs(p.size - style.size) >= 0.01) d.size = p.size;
-  if (p.color !== style.color) d.color = p.color;
-  if (!p.overprint !== !style.overprint) d.overprint = !!p.overprint;
-  if (p.tracking !== style.tracking) d.tracking = p.tracking;
-  if (p.capitalization !== style.capitalization) d.capitalization = p.capitalization;
-  if (p.position !== style.position) d.position = p.position;
-  if (p.baselineShift !== style.baselineShift) d.baselineShift = p.baselineShift;
-  if (!p.underline !== !style.underline) d.underline = !!p.underline;
-  if (!p.strike !== !style.strike) d.strike = !!p.strike;
-  if (p.stroke && (p.stroke.color !== style.stroke?.color || p.stroke.weight !== style.stroke?.weight)) d.stroke = p.stroke;
-  return textPropsAttrs(d);
+  let out = '';
+  if (p.fontStyle !== style.fontStyle || p.font !== style.font) out += attr('FontStyle', p.fontStyle);
+  if (Math.abs(p.size - style.size) >= 0.01) out += attr('PointSize', p.size);
+  if (p.color !== style.color) out += attr('FillColor', p.color);
+  if (p.tracking !== style.tracking) out += attr('Tracking', p.tracking);
+  if (p.capitalization !== style.capitalization) out += attr('Capitalization', p.capitalization);
+  if (p.position !== style.position) out += attr('Position', p.position);
+  if (p.baselineShift !== style.baselineShift) out += attr('BaselineShift', p.baselineShift);
+  if (!p.underline !== !style.underline) out += attr('Underline', !!p.underline);
+  if (!p.strike !== !style.strike) out += attr('StrikeThru', !!p.strike);
+  if (p.stroke && (p.stroke.color !== style.stroke?.color || p.stroke.weight !== style.stroke?.weight)) {
+    out += `${attr('StrokeColor', p.stroke.color)}${attr('StrokeWeight', p.stroke.weight)} EndJoin="RoundEndJoin"`;
+  }
+  if (!p.overprint !== !style.overprint) out += attr('OverprintFill', !!p.overprint);
+  return out;
 }
 
 const JUSTIFICATION: Record<string, string> = { left: 'LeftAlign', right: 'RightAlign', center: 'CenterAlign', justify: 'LeftJustified' };
@@ -408,7 +434,13 @@ export function paragraphRuns(w: Writer, item: TextItem, tabLeaders = false): Te
     // A forced break stays one: InDesign's forced line break (U+2028).
     if (line.hardBreak) push('\u2028', lastProps, undefined, lastNamed, cond);
     else if (!line.addedHyphen) {
-      const end = [...line.map].reverse().find((m) => m >= 0);
+      let end: number | undefined;
+      for (let i = line.map.length - 1; i >= 0; i--) {
+        if (line.map[i]! >= 0) {
+          end = line.map[i];
+          break;
+        }
+      }
       const start = next.map.find((m) => m >= 0);
       const tail = line.text.slice(-1);
       const gap = end !== undefined && start !== undefined ? start - end > 1 : !/[\s\-‐–—\/]$/.test(tail);

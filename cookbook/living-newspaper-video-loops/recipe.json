@@ -50,7 +50,7 @@
     "paper-swatch-book"
   ],
   "engine": {
-    "postext": "1.28.0"
+    "postext": "1.137.12"
   },
   "kit": [
     "core",
@@ -71,7 +71,10 @@
       "width": 1280,
       "height": 960
     },
-    "pages": "all"
+    "pages": "all",
+    "expect": {
+      "imageMb": 1.25
+    }
   },
   "folio": {
     "tilt": 24,
@@ -85,7 +88,7 @@
       "cover": "pages"
     },
     "surface": {
-      "type": "none"
+      "type": "oak"
     },
     "lighting": {
       "environment": "daylight"
@@ -229,5 +232,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-06",
-  "updated": "2026-10-11"
+  "updated": "2026-12-15"
 }

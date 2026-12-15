@@ -10,7 +10,7 @@ pageNotes: { "1": "页面顶部是一条梅紫色色带，上面有一束浅色�
 
 ## 成品一览
 
-Rafailov、Sharma、Mitchell、Ermon、Manning和Finn的论文*Direct Preference Optimization*（NeurIPS 2023），从arXiv源文件节选，排成7×10英寸、十页的预印本。梅紫色色带上印着标题，背景是一束逻辑斯谛曲线，即DPO梯度给每个样本加的权重的形状。下面是一栏宽松的Spectral正文：十三个编号公式，第5节的定义、引理和定理排在框里、标签与正文同行，一个证明概要和一个完整证明都以方块结尾，一幅用代码重画的流程图，以及按作者–年份引用的二十种文献。正文中对公式、命题和章节的每一处引用都是链接，每个编号都来自一个标签，和LaTeX一样。
+Rafailov、Sharma、Mitchell、Ermon、Manning和Finn的论文*Direct Preference Optimization*（NeurIPS 2023），从arXiv源文件节选，排成7×10英寸、十页的预印本。梅紫色色带上印着标题，背景是一束逻辑斯谛曲线，即DPO梯度给每个样本加的权重的形状。下面是一栏宽松的Spectral正文：十三个编号公式，第5节的定义、引理和定理排在框里、标签与正文同行，一个证明概要和一个完整证明都以方块结尾，一幅用代码重画的流程图，以及按作者–年份引用的十九种文献。正文中对公式、命题和章节的每一处引用都是链接，每个编号都来自一个标签，和LaTeX一样。
 
 ## 做法
 
@@ -28,7 +28,7 @@ Rafailov、Sharma、Mitchell、Ermon、Manning和Finn的论文*Direct Preference
 
 <Excerpt region="citations" />
 
-参考文献是`:::references{format=bibtex}`块里的BibTeX，根据论文的`.bbl`重建，只保留节选正文仍在引用的二十种文献。Cite Them Right Harvard在正文中排成“(Bong and Rinaldo, 2022)”，在文献表中排成“Ouyang, L. *et al.* (2022)”，四位及以上作者只列第一位。正文里写`@ziegler2020finetuning`得到叙述式引用Ziegler *et al.* (2020)。文献表放在`:::bibliography`所在的位置，即第7节之后、附录之前，与原论文相同。它前面的`:::pagebreak`让附录像会议论文那样另起一页；否则A.1那个四行的公式放不下，文献表最后一页的页脚会空出五行。
+参考文献是`:::references{format=bibtex}`块里的BibTeX，根据论文的`.bbl`重建，只保留节选正文仍在引用的十九种文献。Cite Them Right Harvard在正文中排成“(Bong and Rinaldo, 2022)”，在文献表中排成“Ouyang, L. *et al.* (2022)”，四位及以上作者只列第一位。正文里写`@ziegler2020finetuning`得到叙述式引用Ziegler *et al.* (2020)。文献表放在`:::bibliography`所在的位置，即第7节之后、附录之前，与原论文相同。它前面的`:::pagebreak`让附录像会议论文那样另起一页；否则A.1那个四行的公式放不下，文献表最后一页的页脚会空出五行。
 
 ### 4 · 标题放在色带上，来源放在页脚
 

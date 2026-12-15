@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "protein-paper-methods-section",
-  "sourceHash": "c0c53c23d25319fcaa5552e18f76966f0cf6d13200db2b6128c5673f8f403a82",
+  "sourceHash": "cb556fb13d243c7d02d71b17ed7ac3633b24179dbc824d131d613f7ddc0b0215",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.12",
+    "postextPdf": "1.137.12",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.999Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T15:31:59.568Z",
   "variants": {
     "en": {
-      "hash8": "652c9e36",
-      "vdtHash": "dfce783632ec4c9a1c8311f4f1c31fb4b06c313a",
+      "hash8": "0848553c",
+      "vdtHash": "23f6b431ba81459a1f9953115900f7c28a9f154e",
       "timings": {
-        "importMs": 1143,
-        "fontsMs": 156,
-        "buildMs": 614,
-        "totalMs": 5207,
+        "importMs": 477,
+        "fontsMs": 143,
+        "buildMs": 286,
+        "totalMs": 1938,
         "builds": 1
       },
       "specimen": {
@@ -36,10 +36,11 @@
         },
         "families": [
           "Noto Sans",
+          "Noto Sans@tnum",
           "Noto Serif"
         ],
         "pages": 5,
-        "ownLines": 175
+        "ownLines": 179
       },
       "pages": [
         {
@@ -50,7 +51,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 189036,
+          "bytes": 189186,
           "alt": "Opening page 1: Highly accurate protein structure prediction with AlphaFold. Fig. 1 | AlphaFold produces highly accurate structures. a, Median accuracy on the CASP14 domains of AlphaFold and of the next best method, as r.m.s.d.95 over Cα atoms (backbone) and over all atoms, wi…"
         },
         {
@@ -61,7 +62,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 272912,
+          "bytes": 272532,
           "alt": "Page 2: The AlphaFold network."
         },
         {
@@ -72,7 +73,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 266892,
+          "bytes": 270298,
           "alt": "Page 3: End-to-end structure prediction."
         },
         {
@@ -83,7 +84,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 264716,
+          "bytes": 262430,
           "alt": "Page 4: Methods. Table 1 | Inference times. One model on one V100 GPU, by protein length."
         },
         {
@@ -126,18 +127,18 @@
       },
       "pdf": {
         "file": "protein-paper-methods-section.pdf",
-        "bytes": 180165,
+        "bytes": 183055,
         "pages": 5
       },
       "sandbox": {
         "file": "protein-paper-methods-section.postext",
-        "bytes": 77981,
+        "bytes": 78580,
         "folio": "9eaee533",
         "chapters": [
           {
             "pages": 5,
-            "hash": "c8d93a3971d0f539",
-            "lines": "6b4c977afe55a50c"
+            "hash": "6bcd91c6fb904534",
+            "lines": "a158da3be684a407"
           }
         ]
       },
@@ -216,6 +217,8 @@
           "citations.bibliography.labelAlign",
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
+          "citations.link",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -281,6 +284,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].snapToGrid",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -321,6 +330,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerBold",
           "tableStyle.headerColor",
@@ -339,6 +349,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -346,8 +357,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 323,
-        "designElements": 11,
+        "configLeaves": 428,
+        "designElements": 17,
         "directives": [
           ":::callout",
           "::resource",
@@ -367,6 +378,16 @@
           "table": 1
         },
         "fonts": [
+          {
+            "family": "Noto Sans@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Sans@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Noto Sans",
             "weight": 400,
@@ -402,6 +423,7 @@
           "callout-styles",
           "citation-styles",
           "figure-citations",
+          "figure-styles",
           "generated-bibliography",
           "heading-attributes",
           "heading-styles",
@@ -414,6 +436,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "unnumbered-headings"
         ],
@@ -423,9 +446,9 @@
         "converged": true,
         "iterationCount": 5,
         "looseLines": {
-          "count": 4,
-          "share": 0.0153,
-          "worst": 2.32
+          "count": 6,
+          "share": 0.023,
+          "worst": 2.24
         },
         "raggedLines": {
           "count": 0
@@ -442,6 +465,11 @@
             "detail": "the edition's images weigh 1.33 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
+            "check": "C24",
+            "severity": "warn",
+            "detail": "6 of 261 justified lines (2.3 %) stretch past 2× (worst 2.24×); loosest: p. 4 2.24× “suite v.3.0-beta.3 (version 14/07/2017). For MS…”, p. 3 2.22× “is used to update an Nres set of neural activat…”, p. 4 2.1× “Uniref90 and clustered MGnify, we used jackhmme…”"
+          },
+          {
             "check": "C35",
             "severity": "info",
             "detail": "4 paragraphs set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Since CASP14, we have found that the accuracy of…”, p. 5 −10‰ “53. Lim, C. J. et al. The structure of human CST…”, p. 5 −10‰ “Acknowledgements We thank A. Rrustemi, A. Gu, A.…”, p. 5 −5‰ “All input data are freely available from public …”"
@@ -449,7 +477,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

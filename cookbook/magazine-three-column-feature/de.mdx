@@ -40,7 +40,7 @@ Kopfzeilenelemente werden über die Seite gezeichnet und reservieren keinen Plat
 
 <Excerpt region="art" />
 
-Die Karte ist eine SVG-Ressource mit `placement: 'here'`, innerhalb des Infokastens zitiert, sodass sie unter dem Kastentitel in der Satzbreite des Kastens steht. Sie hat keine Beschriftung: Text in einem SVG kann die Webschriften der Seite nicht verwenden, deshalb erklärt die Legende die Formen. Die Pfeilspitze auf der Fährroute ist ein Pfad, weil ein `<marker>` einen PDF-Export nicht überstehen würde.
+Die Karte ist eine SVG-Ressource mit `placement: 'here'`, innerhalb des Infokastens zitiert, sodass sie unter dem Kastentitel in der Satzbreite des Kastens steht. Ihre Ortsnamen, der Nordpfeil und der Maßstab sind `<text>`-Elemente in Barlow Condensed: Durch den Import von `inlineSvgFonts` bettet `loadSvg` die Schrift direkt in das SVG ein, sodass die Beschriftungen in Canvas, HTML, EPUB und PDF in derselben Schrift erscheinen. Die Pfeilspitze auf der Fährroute ist ein Pfad, weil ein `<marker>` einen PDF-Export nicht überstehen würde.
 
 ## Varianten
 
@@ -61,4 +61,4 @@ Für eine Reportage mit weniger Bildern und längeren Absätzen siehe <RecipeLin
 
 - Ein Foto über zwei Spalten steht über zwei Spalten, die noch leer sind. Wird es in der zweiten Spalte zitiert, findet es auf seiner Seite kein solches Paar mehr, da nur die dritte Spalte übrig ist, und wartet auf die nächste Seite.
 - Die Geschichte ist so eingepasst, dass sie auf der sechsten Seite unter dem Hafenfoto auf gleicher Höhe endet. Prüfen Sie nach einer Änderung, ob die letzte Seite noch voll wird: ein paar Zeilen weniger, und das Foto rückt auf eine eigene Seite.
-- Bei Zeilen von 40 Zeichen hat ein Absatz im Blocksatz wenige Umbruchstellen. `maxJustifyTracking: 15` lässt eine Zeile, die sich nicht innerhalb des doppelten normalen Wortabstands setzen lässt, stattdessen bis zu 0,015 em Sperrung aufnehmen. Beheben Sie eine einzelne Wortzeile am Absatzende, indem Sie den Text ändern, wie es bei diesen Seiten geschah.
+- Bei Zeilen von 40 Zeichen hat ein Absatz im Blocksatz wenige Umbruchstellen. `maxJustifyTracking: 15` lässt eine Zeile, die sich nicht innerhalb des doppelten normalen Wortabstands setzen lässt, stattdessen bis zu 0,015 em Sperrung aufnehmen, und `avoidRunts: true` verhindert in den schmalen Spalten automatisch letzte Zeilen aus nur einem Wort.

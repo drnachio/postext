@@ -54,8 +54,8 @@
     "lab-report-formulas"
   ],
   "engine": {
-    "postext": "1.25.0",
-    "postextPdf": "1.25.0"
+    "postext": "1.137.11",
+    "postextPdf": "1.137.11"
   },
   "kit": [
     "core",
@@ -72,11 +72,34 @@
   },
   "capture": {
     "hero": 1,
-    "card": "page",
+    "card": "loupe",
+    "focus": {
+      "page": 1,
+      "x": 0.515,
+      "y": 0.72,
+      "w": 0.415,
+      "h": 0.21
+    },
     "doc": "first"
   },
   "downloads": {
     "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 90
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "pages"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -144,5 +167,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-05",
-  "updated": "2026-10-10"
+  "updated": "2026-12-15"
 }

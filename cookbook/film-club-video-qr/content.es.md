@@ -3,55 +3,55 @@ title: "Cineclub Lumen · Películas abiertas"
 author: "Cineclub Lumen"
 ---
 
-# Películas abiertas {style="cover" kicker="Cineclub Lumen · Otoño de 2026" standfirst="Cuatro cortometrajes hechos a la vista de todos, uno por cada viernes de noviembre" dates="Viernes a las 20.30 · Sala 2, Centro Cultural del Puerto"}
+# Películas abiertas {style="cover" kicker="Cineclub Lumen · Otoño de 2026" standfirst="Cuatro cortometrajes de código abierto de la Blender Foundation, uno cada viernes de noviembre" dates="Viernes a las 20.30 · Sala 2, Centro Cultural del Puerto"}
 
-Todas las películas de este ciclo se hicieron a la vista de todos. La Blender Foundation, la fundación neerlandesa sin ánimo de lucro que desarrolla el programa libre de 3D Blender, produce cortometrajes desde 2006 para poner a prueba y mejorar sus propias herramientas, y publica cada uno con una licencia Creative Commons junto con los archivos con que se hizo. Hemos elegido cuatro: Elephants Dream, la primera, de 2006 (:ref{id="elephants-dream"}); Big Buck Bunny, de 2008 (:ref{id="big-buck-bunny"}); Tears of Steel, rodada con actores en Ámsterdam en 2012 (:ref{id="tears-of-steel"}), y Spring, de 2019 (:ref{id="spring"}).
+Desde 2006, la Blender Foundation —la entidad neerlandesa sin ánimo de lucro que impulsa el programa libre de 3D Blender— produce cortometrajes para poner a prueba sus herramientas bajo las exigencias de un estudio real. Cada obra se difunde con licencia Creative Commons junto con todos sus archivos de producción, de modo que el estreno funciona a la vez como cine y como taller abierto. Nuestro ciclo de otoño reúne cuatro hitos: *Elephants Dream*, de 2006 (:ref{id="elephants-dream"}); *Big Buck Bunny*, de 2008 (:ref{id="big-buck-bunny"}); *Tears of Steel*, rodada con actores en Ámsterdam en 2012 (:ref{id="tears-of-steel"}), y *Spring*, de 2019 (:ref{id="spring"}).
 
-Ninguna pasa de doce minutos, así que cada sesión junta una película con media hora de coloquio. Cada página lleva la cartela de su película con un código en la esquina. Apunta a él con la cámara del móvil y la película se abre en YouTube; en el PDF de este programa, la propia cartela es el enlace. Si te pierdes un viernes, mírala en casa y ven al siguiente.
+Ninguna supera los doce minutos, lo que deja margen para media hora de coloquio al encenderse las luces. Cada página empareja un cartel ilustrado con un código QR en la esquina inferior: apunta con la cámara del móvil para ver el corto en YouTube o pulsa la imagen en la edición digital. Si te pierdes un viernes, míralo en casa y acompáñanos la semana siguiente.
 
 # Elephants Dream {kicker="Sesión 1 · Viernes 6 de noviembre" credits="Dirigida por Bassam Kurdali · Países Bajos, 2006 · 11 min · En inglés"}
 
 ::resource{id="elephants-dream"}
 
-Emo, un muchacho, sigue al viejo Proog por una máquina que parece no tener fin: salas de centralitas y cables, una bandada de pájaros mecánicos, un ascensor lanzado hacia arriba a través de una hilera de compuertas. Proog cree en la máquina y quiere que Emo la admire. Emo no ve lo que ve Proog, y la película deja la pregunta abierta a propósito.
+El joven Emo sigue al veterano e inquieto Proog por una máquina laberíntica que parece carecer de exterior: pasarelas flanqueadas de centralitas y cables tensos, una bandada de pájaros mecánicos y un ascensor disparado entre compuertas metálicas. Proog venera el ingenio y exige a Emo que lo admire; el muchacho solo ve andamios vacíos, y la película deja esa fractura deliberadamente abierta.
 
-Elephants Dream se hizo en Ámsterdam a partir de septiembre de 2005, con el nombre en clave de Proyecto Orange, a cargo de un equipo de siete artistas y con el dinero de la preventa del DVD y del Instituto Neerlandés de Arte Mediático. Cuando se estrenó, en marzo de 2006, los archivos de producción se publicaron con ella, de modo que cualquiera podía estudiar cómo se había construido cada plano. Las voces son de Cas Jansen y Tygo Gernandt, y la música, de Jan Morgenstern.
+Realizada en Ámsterdam desde septiembre de 2005 por un equipo de siete artistas bajo el nombre en clave de Proyecto Orange, *Elephants Dream* se financió con la preventa del DVD y el apoyo del Instituto Neerlandés de Arte Mediático. Con su estreno en marzo de 2006 se publicaron todos los modelos, texturas y escenas para que cualquiera pudiera estudiar cómo se armó cada plano. Cas Jansen y Tygo Gernandt ponen las voces, envueltas en la partitura inquietante de Jan Morgenstern.
 
 # Big Buck Bunny {kicker="Sesión 2 · Viernes 13 de noviembre" credits="Dirigida por Sacha Goedegebure · Países Bajos, 2008 · 10 min · Sin diálogos"}
 
 ::resource{id="big-buck-bunny"}
 
-Un conejo enorme y bonachón pasa la mañana mirando mariposas hasta que tres roedores, con una ardilla voladora a la cabeza, empiezan a tirarle fruta y matan a dos de las mariposas. Él responde con una serie de trampas. Nadie habla: la historia se cuenta con el ritmo y el gesto, como en los cortos de dibujos animados que recuerda.
+Un conejo corpulento y apacible disfruta de una mañana dorada observando mariposas hasta que tres roedores traviesos —capitaneados por una ardilla voladora— empiezan a lanzarle fruta y aplastan a dos de ellas. Su respuesta calculada adopta la forma de una cadena de trampas ingeniosas. No se pronuncia una sola palabra: cada gag descansa en el ritmo, la silueta y la pantomima heredada de los cortos clásicos de animación.
 
-Entre octubre de 2007 y abril de 2008, el Proyecto Peach reunió a siete artistas en el Blender Institute de Ámsterdam, y la película se estrenó allí el 10 de abril de 2008. El pelaje de los animales y la hierba del bosque obligaron a mejorar el programa, y esas novedades llegaron a todos con Blender 2.46. Como es luminosa, variada y de uso libre, Big Buck Bunny es además un clip de prueba habitual para los reproductores de vídeo: puede que ya la hayas visto sin saber cómo se llamaba.
+Entre octubre de 2007 y abril de 2008, el Proyecto Peach reunió a siete artistas en el Blender Institute de Ámsterdam, donde el corto se estrenó el 10 de abril de 2008. Simular con soltura el pelaje y la hierba bañada por el sol impulsó mejoras decisivas que llegaron al público en Blender 2.46. Luminosa, nítida y de libre distribución, *Big Buck Bunny* se ha convertido además en clip de referencia para códecs de vídeo: es muy probable que ya hayas visto su pradera sin saber cómo se titulaba.
 
 # Tears of Steel {kicker="Sesión 3 · Viernes 20 de noviembre" credits="Escrita y dirigida por Ian Hubert · Países Bajos, 2012 · 12 min · En inglés"}
 
 ::resource{id="tears-of-steel"}
 
-Cuarenta años después de que una pareja joven rompa en un puente de Ámsterdam, los robots que construyó uno de los dos se han adueñado de la ciudad. Un grupo de científicos se reúne en la Oude Kerk para representar de nuevo aquel momento y cambiar su final. Es la única película de imagen real del ciclo: los actores se filmaron en Ámsterdam, y los decorados, los robots y la batalla se añadieron después con Blender.
+Cuarenta años después de una ruptura amarga en un puente de Ámsterdam, los robots autónomos creados por uno de los antiguos amantes tienen la ciudad sitiada. Bajo las bóvedas góticas de la Oude Kerk, un grupo de científicos escenifica aquel adiós con la esperanza de torcer su desenlace. Única entrega de imagen real del ciclo, funde rodaje en exteriores neerlandeses con decorados digitales, autómatas y batallas compuestos íntegramente en Blender.
 
-El Proyecto Mango ocupó todo 2012 y sirvió para mejorar las herramientas de efectos visuales de Blender, como el seguimiento de cámara y la composición; parte del dinero llegó del Fondo Neerlandés de Cine. La película se publicó en internet el 26 de septiembre de 2012. Derek de Lint interpreta a Thom de mayor, y la fotografía es de Joris Kerbosch. Quédate a los créditos: sus autores piden que ninguna proyección los corte.
+El Proyecto Mango se extendió a lo largo de 2012 con respaldo del Fondo Neerlandés de Cine para madurar las herramientas de efectos visuales del programa, en especial el seguimiento de cámara y la composición. Estrenada en internet el 26 de septiembre de 2012, cuenta con Derek de Lint como el Thom maduro y fotografía de Joris Kerbosch. Permanece en la butaca hasta el último crédito: sus autores piden que ninguna proyección los recorte.
 
 # Spring {kicker="Sesión 4 · Viernes 27 de noviembre" credits="Escrita y dirigida por Andy Goralczyk · Países Bajos, 2019 · 8 min · Sin diálogos"}
 
 ::resource{id="spring"}
 
-Una pastora y su perro bajan de las cumbres soleadas a un bosque helado, donde unos espíritus gigantes retienen el cambio de estación. Con su cayado y una campanilla, ella tiene que sacarlos del valle para que el hielo se derrita. Nadie habla; la música de Torin Borrowdale lleva la historia del primer plano al último.
+Una joven pastora y su perro descienden desde unas cumbres soleadas hacia un valle envuelto en bruma, donde unos espíritus colosales retienen el invierno entre los abetos. Armada únicamente con su cayado y una campanilla, debe guiar a los gigantes fuera del bosque para que empiece el deshielo. Sin una línea de diálogo, la partitura orquestal de Torin Borrowdale conduce la fábula desde la niebla inicial hasta la luz final.
 
-Andy Goralczyk, que había sido animador en Elephants Dream trece años antes, escribió y dirigió la película a partir de su infancia en las montañas de Alemania. El equipo empezó con Blender 2.79 y pasó muy pronto a la versión 2.80, todavía en beta, de modo que Spring sirvió de banco de pruebas para esa versión. Se estrenó en YouTube el 4 de abril de 2019, y sus personajes y archivos se publican con licencia CC BY 4.0.
+Andy Goralczyk —que trece años atrás había sido animador en *Elephants Dream*— escribió y dirigió *Spring* a partir de los recuerdos de su infancia en las montañas de Alemania. El equipo arrancó en Blender 2.79 y dio pronto el salto a la versión beta 2.80 para afianzar en rodaje el nuevo motor. Tras su estreno en YouTube el 4 de abril de 2019, sus personajes, luces y escenarios quedaron publicados bajo licencia CC BY 4.0.
 
 # En el cineclub {kicker="Información práctica" credits="Sala 2, Centro Cultural del Puerto · Apertura de puertas a las 20.00"}
 
-Las proyecciones empiezan a las 20.30. La entrada es gratuita para los socios y cuesta 3 € para los invitados; la cuota anual es de 15 € y se puede pagar en la puerta. La sala tiene sesenta butacas, y el coloquio posterior a cada película dura una media hora.
+Las proyecciones comienzan puntualmente a las 20.30. La entrada es gratuita para socios y cuesta 3 € para invitados; la cuota anual es de 15 € y puede abonarse en taquilla antes de cada sesión. La Sala 2 dispone de sesenta butacas y cada corto va seguido de media hora de coloquio abierto.
 
 ## Por qué podemos proyectarlas
 
-Cada película se publica con una licencia Creative Commons de reconocimiento, que permite a cualquiera copiar, compartir y proyectar la obra, también en público y cobrando entrada, siempre que se nombre a sus autores. La fundación pide que los créditos finales se mantengan, y los mantenemos.
+Todas las obras del ciclo cuentan con licencia Creative Commons de reconocimiento, que autoriza su exhibición pública —incluso con taquilla— siempre que se cite a los autores. La Blender Foundation pide que los títulos de crédito finales se proyecten íntegros, una cortesía que respetamos en cada sesión.
 
 ## Verlas en casa
 
-Los códigos de las cartelas abren las películas en YouTube, en los canales de Blender. Si tu móvil no lee un código, escribe la dirección corta impresa bajo la imagen. En el PDF de este programa, que está en la web del cineclub, cada cartela enlaza con su película.
+Escanea el código QR de cualquier ficha para abrir el corto en los canales oficiales de Blender en YouTube. Si la cámara falla con poca luz, teclea la dirección abreviada bajo el pie de imagen. En la edición digital disponible en la web del cineclub, cada cartel enlaza directamente con la proyección.
 
 ## Créditos
 
@@ -66,5 +66,5 @@ Los códigos de las cartelas abren las películas en YouTube, en los canales de 
 :::
 
 :::paragraphs{style="colophon"}
-Compuesto en Literata, Big Shoulders Display y Barlow Semi Condensed (SIL Open Font License) · Textos y cartelas: originales, CC BY 4.0 · Películas: Blender Foundation, CC BY.
+Compuesto en Literata, Big Shoulders Display y Barlow Semi Condensed (SIL Open Font License) · Textos y carteles ilustrados: originales, CC BY 4.0 · Películas: Blender Foundation, CC BY.
 :::

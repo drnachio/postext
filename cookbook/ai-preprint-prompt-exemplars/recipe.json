@@ -49,8 +49,8 @@
     "merged-cells-hiddenby"
   ],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.137.12",
+    "postextPdf": "1.137.12"
   },
   "kit": [
     "core",
@@ -66,7 +66,14 @@
   },
   "capture": {
     "hero": 1,
-    "card": "page",
+    "card": "loupe",
+    "focus": {
+      "page": 1,
+      "x": 0.503,
+      "y": 0.495,
+      "w": 0.432,
+      "h": 0.326
+    },
     "pages": "all"
   },
   "folio": {
@@ -136,5 +143,5 @@
     "code-listings-and-keycaps"
   ],
   "created": "2026-10-06",
-  "updated": "2026-10-31"
+  "updated": "2026-12-15"
 }

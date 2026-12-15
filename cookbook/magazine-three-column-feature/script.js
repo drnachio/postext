@@ -1,13 +1,13 @@
 // ═══ Postext Cookbook · Nº 135 · Magazine feature on a three-column grid ═════════
 // https://postext.dev/en/cookbook/magazine-three-column-feature
 // Code: MIT · Text: original (CC BY 4.0) · Photographs: generated with diffusion models
-// Fonts: Source Serif 4, Fraunces, Barlow Condensed (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Source Serif 4, Fraunces, Barlow Condensed (SIL OFL 1.1) · Needs postext ≥ 1.137.11
 // A travel feature from a monthly magazine, pages 84–89 of the issue. The story opens on a
 // spread, a photograph bled across both pages, then runs on in three columns: pictures across
 // two of them, one across the page and one in a single column, a pull quote floated across
 // two columns, a sidebar in one, running heads, folios and an end mark.
 import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
+  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, inlineSvgFonts,
 } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -34,7 +34,7 @@ const colorPalette = [
 const TRIM = { width: 225, height: 297 }; // a magazine trim, in mm
 const MARGIN = { top: 22, bottom: 20, inner: 16, outer: 14 }; // mirrored
 const LEAD = 14; // body leading in pt: the baseline grid
-const MAP = { width: 54, height: 50 }; // mm: the sidebar's map, as wide as its measure
+const MAP = { width: 54, height: 53 }; // mm: the sidebar's map, as wide as its measure
 const label = { fontFamily: 'Barlow Condensed', fontWeight: 600, textTransform: 'uppercase',
   align: 'left' }; // design text is centred by default
 const at = (to, edge, x = 0, y = 0, width) => ({ anchor: { to, edge },
@@ -48,13 +48,14 @@ const layout = { layoutType: 'multiple', columnCount: 3, gutterWidth: mm(GUTTER)
 // A float takes `columns` adjacent columns and the gutters between them: the head (or foot)
 // of the first run of columns that are still empty, on its page or the next. As many columns
 // as the page has is a page-wide float, like span: 'page'.
-const across = {
-  raker: { position: 'top', columns: 2 }, // 128.3 mm wide, at the head of two columns
-  pans: { position: 'top', span: 'page' }, // 195 mm, the whole text block
-  flor: { position: 'bottom' }, // 61.7 mm: one column, the default
-  sieve: { position: 'top', columns: 2 }, // cited in the first column: heads the other two
-  quay: { position: 'top', columns: 2 }, // two columns again, on the closing page
-};
+const photoType = (id, name, defaultPlacement) => ({ id, name, shortLabel: 'photo',
+  captionPrefix: '', numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal',
+  defaultPlacement });
+const resourceTypes = [
+  photoType('photo', 'Two-column photo', { position: 'top', columns: 2 }), // 128.3 mm
+  photoType('photo-wide', 'Page-wide photo', { position: 'top', span: 'page' }), // 195 mm
+  photoType('photo-foot', 'One-column photo', { position: 'bottom' }), // 61.7 mm, default
+];
 // A floated box takes `columns` the same way: the style sets it, a fence may override it
 // with :::callout{type="pull" columns="3"}. A box set in the flow ('here') keeps to its column.
 const pull = { id: 'pull', placement: 'top', columns: 2, backgroundEnabled: false,
@@ -133,10 +134,42 @@ const footer = { elements: [{ kind: 'text', id: 'drop-folio', content: '{pageNum
   placement: pin('bottom-right', -MARGIN.outer, -12) }] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): single-column flow, fitted openers, inline floats.
+const screenSpread = { id: 'spread', span: 'column', breakBefore: { enabled: false },
+  marginBottom: mm(3), advancedDesign: { enabled: true, minHeight: mm(112), slot: { elements:
+    spread.advancedDesign.slot.elements.map((e) => (e.id === 'photo'
+      ? { ...e, reserve: true, fit: 'cover', focus: { x: 0.5, y: 0.72 },
+        placement: { ...at('container', 'top-left'), size: { width: 'fill', height: mm(112) } } }
+      : e.id === 'kicker' ? { ...e, fontSize: pt(9), placement: at('container', 'top-left', 8, 60) }
+        : { ...e, fontSize: pt(38), placement: at('#kicker', 'below', 0, 2.5, 118) })) } } };
+const screenDeck = { id: 'deck', span: 'column', breakBefore: { enabled: false },
+  marginBottom: mm(2), advancedDesign: { enabled: true, slot: { elements: [
+    { ...deck.advancedDesign.slot.elements[0], fit: 'cover',
+      placement: { ...at('container', 'top-left'), size: { width: 'fill', height: mm(92) } } },
+    { ...deck.advancedDesign.slot.elements[1], placement: at('container', 'top-right', 0, 94) },
+    { ...deck.advancedDesign.slot.elements[3], fontSize: pt(15),
+      placement: { ...at('container', 'top-left', 0, 101), size: { width: 'fill' } } },
+    { ...deck.advancedDesign.slot.elements[4], box: undefined,
+      placement: at('#standfirst', 'below', 0, 3.5) },
+    { ...deck.advancedDesign.slot.elements[2],
+      dropCap: { ...deck.advancedDesign.slot.elements[2].dropCap, lines: 3 },
+      placement: { ...at('#byline', 'below', 0, 5), size: { width: 'fill' } } },
+  ] } } };
+const inline = { placement: 'here', columns: undefined,
+  marginTop: pt(LEAD), marginBottom: pt(LEAD) };
+const screen = {
+  layout: { layoutType: 'single', fitFiguresToPage: true },
+  resourceTypes: resourceTypes.map((r) => ({ ...r, defaultPlacement: { position: 'here' } })),
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false } }] },
+  headingStyles: [screenSpread, screenDeck],
+  calloutStyles: [{ ...pull, ...inline }, { ...visit, ...inline }],
+  header: { elements: [] }, footer: { elements: [] },
+};
+
+const config = {
   canvasViewer: { pageGap: 0 }, // the Canvas joins the two pages of a spread
-  locale: 'en-us', // American English hyphenation
-  colorPalette, resourceTypes: [photoType],
+  locale: 'en-gb', // British English hyphenation to match the copy
+  colorPalette, resourceTypes,
   page: { width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
     margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.inner),
       right: mm(MARGIN.outer), mirror: true } }, // left is the inner side
@@ -146,7 +179,7 @@ const config = () => ({
     textAlign: 'justify', firstLineIndent: mm(3), indentAfterHeading: false,
     // A 40-character measure: a line no break can set within twice the normal space takes up
     // to 0.015 em of tracking for the rest instead of spreading its spaces wider still.
-    minWordSpacing: 0.7, maxJustifyTracking: 15,
+    minWordSpacing: 0.7, maxJustifyTracking: 15, avoidRunts: true,
     hyphenateAcrossColumns: 'withinPage' }, // no word is divided over a page
   headings: { fontFamily: 'Fraunces', fontWeight: 600, color: col('sea'), levels: [
     // parity 'any': the spread opens on the next page (the default waits for a recto).
@@ -164,20 +197,17 @@ const config = () => ({
   paragraphStyles: [{ id: 'colophon', fontFamily: 'Barlow Condensed', fontWeight: 500,
     fontSize: pt(7.4), lineHeight: pt(9.6), color: col('muted'), textAlign: 'left',
     firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-  header, footer,
-});
+  header, footer, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // #region resources: the photographs, declared once by their real pixels
-// No figure numbers: the pictures get a type with an empty caption prefix and template.
-const photoType = { id: 'photo', name: 'Photograph', shortLabel: 'photo', captionPrefix: '',
-  numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal' };
 const CREDIT = 'Photograph generated with diffusion models';
 // Pixels at the page's 150 dpi (gotcha: bitmap-print-size): each shrinks to its frame.
-const photo = (id, [w, h], altText, caption) => ({ id, typeId: 'photo',
+const photo = (id, [w, h], altText, caption, typeId = 'photo') => ({ id, typeId,
   kind: 'bitmap', createdAt: 0, updatedAt: 0, altText,
   bitmap: { fileId: `${id}-${w}.jpg`, format: 'jpeg', width: w, height: h },
-  note: CREDIT, ...(caption && { caption, placement: across[id] }) });
+  note: CREDIT, ...(caption && { caption }) });
 const resources = [ // the two halves of the spread are drawn by the headings, never cited
   photo('spread-left', [1200, 1584], 'Salt pans at sunrise, the sky mirrored in still brine.'),
   photo('spread-right', [1200, 880], 'A salt raker at work below a row of white salt heaps.'),
@@ -186,9 +216,9 @@ const resources = [ // the two halves of the spread are drawn by the headings, n
     + 'tears the clay floor and greys the harvest.'),
   photo('pans', [1840, 1150], 'Rectangular salt pans in pink, ochre and grey by the sea.',
     'The Alvarra flats from the lighthouse hill. The pink basins are nearly ready: an alga '
-    + 'colours the brine once it holds more than 200 grams of salt a litre.'),
+    + 'colours the brine once it holds more than 200 grams of salt a litre.', 'photo-wide'),
   photo('flor', [1200, 1488], 'An older woman in a straw hat holding a basket of salt.',
-    'Amélia Sousa with an afternoon’s flor de sal, about four kilos from two pans.'),
+    'Amélia Sousa with an afternoon’s flor de sal, about four kilos from two pans.', 'photo-foot'),
   photo('sieve', [1500, 1125], 'Hands skimming a crust of salt crystals with a round sieve.',
     'Skimming the flower: the sieve works the downwind edge of the pan, where the breeze has '
     + 'drifted the crust.'),
@@ -197,60 +227,72 @@ const resources = [ // the two halves of the spread are drawn by the headings, n
   { id: 'map', typeId: 'photo', kind: 'svg', createdAt: 0, updatedAt: 0, // drawn below
     svg: { fileId: 'map.svg', width: MAP.width * 10, height: MAP.height * 10 },
     placement: { position: 'here' }, // in the sidebar, under its title
-    caption: 'The Alvarra pans (pink) lie on the eastern flats, 6 km from Porto Velho (the '
-      + 'squares) by the coast road. The lighthouse hill is the triangle; the ferry, dashed.',
-    altText: 'A map of a long, low island with salt pans at its eastern end and a harbour '
-      + 'town at the west.' },
+    caption: 'The Alvarra pans lie on the eastern flats, 6 km from Porto Velho along the flat '
+      + 'coast road. Pink basins are ripe brine; grey ones are resting.',
+    altText: 'A labelled map of Marisal showing the Alvarra salt pans at its eastern end, '
+      + 'Lighthouse Hill on the north shore, Porto Velho at the south-west, the coast road and '
+      + 'the ferry route.' },
 ];
 // #endregion
 
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
-// #region art: the sidebar's map of Marisal, drawn in code with a seeded PRNG
-function mulberry32(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
-}
+// #region art: the sidebar's locator map of Marisal, labelled in Barlow Condensed
 function islandMap() { // in mm: a long, low island lying south-west to north-east
-  const rand = mulberry32(135);
   const f = (id, a = 1) => `fill="${palette[id]}"${a < 1 ? ` fill-opacity="${a}"` : ''}`;
-  const [cx, cy, rx, ry, turn] = [28, 27, 23, 9.5, -0.5]; // centre, half-axes, radians
-  const place = (u, v) => [cx + u * Math.cos(turn) - v * Math.sin(turn),
-    cy + u * Math.sin(turn) + v * Math.cos(turn)]; // island frame to map
-  const coast = Array.from({ length: 48 }, (_, i) => {
-    const a = (i / 48) * 2 * Math.PI;
-    const k = 0.9 + rand() * 0.16; // a ragged shore
-    return place(rx * k * Math.cos(a), ry * k * Math.sin(a)).map((n) => n.toFixed(2)).join(' ');
-  });
-  const pans = []; // a grid of basins on the eastern flats, inside the shore
-  for (let u = 6; u < 19; u += 2.4) {
-    for (let v = -5; v < 5; v += 1.9) {
-      if ((u / rx) ** 2 + (v / ry) ** 2 > 0.62) continue;
-      const [x, y] = place(u, v);
-      pans.push(`<rect x="${(x - 1).toFixed(2)}" y="${(y - 0.7).toFixed(2)}" width="2" `
-        + `height="1.4" transform="rotate(${(turn * 180) / Math.PI} ${x.toFixed(2)} `
-        + `${y.toFixed(2)})" ${f(rand() < 0.7 ? 'salt' : 'rule')}/>`);
+  const lbl = (x, y, size, text, extra = '') => `<text x="${x}" y="${y}" `
+    + `font-family="Barlow Condensed" font-size="${size}" ${extra}>${text}</text>`;
+  const island = 'M9.8 33.4C10.6 29.8 14.4 25.4 19.6 21.8C23.4 19.2 27.6 17.6 32.5 16.0'
+    + 'C37.8 14.3 43.2 12.2 46.8 13.0C49.4 13.6 49.8 16.4 48.0 19.2C46.2 22.0 42.6 24.4 '
+    + '37.8 26.8C32.2 29.6 26.2 33.2 20.4 35.4C15.6 37.2 9.2 36.2 9.8 33.4Z';
+  const resting = new Set(['0,2', '2,0', '4,1', '3,2']);
+  const pans = []; // a grid of salt basins on the eastern flats, tilted with the shore
+  for (let c = 0; c < 5; c++) {
+    for (let r = 0; r < 3; r++) {
+      if ((c === 0 && r === 0) || (c === 4 && r === 2)) continue;
+      const [u, v] = [(c - 2) * 2.15, (r - 1) * 1.55];
+      const [rad, cx, cy] = [(-27 * Math.PI) / 180, 40.3, 18.8];
+      const x = cx + u * Math.cos(rad) - v * Math.sin(rad);
+      const y = cy + u * Math.sin(rad) + v * Math.cos(rad);
+      pans.push(`<rect x="${(x - 0.9).toFixed(2)}" y="${(y - 0.6).toFixed(2)}" width="1.8" `
+        + `height="1.2" transform="rotate(-27 ${x.toFixed(2)} ${y.toFixed(2)})" `
+        + `${f(resting.has(`${c},${r}`) ? 'rule' : 'salt')}/>`);
     }
   }
-  const [tx, ty] = place(-18, 3); // Porto Velho, on the south-west shore
-  const town = [[0, 0], [1.3, 0.2], [0.4, 1.2], [1.7, 1.3], [-0.9, 0.9]].map(([dx, dy]) =>
-    `<rect x="${(tx + dx).toFixed(2)}" y="${(ty + dy).toFixed(2)}" width="0.9" height="0.9" `
-    + `${f('ink')}/>`).join('');
-  const [lx, ly] = place(2, -6.5); // the lighthouse hill, on the north shore
-  const ferry = `M${tx} ${ty + 1.5}C${tx - 6} ${ty + 6} 6 46 1.5 48`; // to the mainland, south-west
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP.width * 10}" `
     + `height="${MAP.height * 10}" viewBox="0 0 ${MAP.width} ${MAP.height}">`
-    + `<rect width="${MAP.width}" height="${MAP.height}" ${f('sea', 0.16)}/>`
-    + `<path d="M${coast.join('L')}Z" ${f('paper')} stroke="${palette.muted}" `
-    + 'stroke-width="0.25"/>' + pans.join('') + town
-    + `<path d="M${lx - 1.4} ${ly + 1.1}L${lx} ${ly - 1.3}L${lx + 1.4} ${ly + 1.1}Z" ${f('ink')}/>`
-    + `<path d="${ferry}" fill="none" stroke="${palette.ink}" stroke-width="0.3" `
-    + 'stroke-dasharray="1 0.8"/>'
-    + `<path d="M0.4 46.4L1.5 48L2.9 47Z" ${f('ink')}/>` // the arrowhead, a path (no marker)
+    + `<rect width="${MAP.width}" height="${MAP.height}" ${f('sea', 0.14)}/>`
+    + `<path d="${island}" fill="none" stroke="${palette.sea}" stroke-opacity="0.16" `
+    + 'stroke-width="2.2"/>'
+    + `<path d="${island}" ${f('paper')} stroke="${palette.muted}" stroke-width="0.32"/>`
+    + pans.join('')
+    + `<path d="M15.4 34.2C21.8 32.5 28.4 28.2 35.4 22.8" fill="none" `
+    + `stroke="${palette.muted}" stroke-width="0.4"/>` // coast road, 6 km
+    + `<circle cx="14.8" cy="34.5" r="1.05" ${f('ink')} stroke="${palette.paper}" `
+    + 'stroke-width="0.35"/>' // Porto Velho
+    + `<path d="M25.6 19.8L26.8 17.5L28.0 19.8Z" ${f('ink')}/>` // Lighthouse Hill
+    + `<path d="M14.0 35.6C10.8 39.8 7.0 44.2 3.0 47.4" fill="none" stroke="${palette.sea}" `
+    + 'stroke-width="0.45" stroke-dasharray="1.1 0.8"/>' // ferry route
+    + `<path d="M2.2 46.1L3.0 47.4L4.4 46.9Z" ${f('sea')}/>` // arrowhead (no <marker>)
+    + `<path d="M5.2 10.6V6.2M4.3 7.5L5.2 6.0L6.1 7.5" fill="none" stroke="${palette.sea}" `
+    + 'stroke-width="0.35"/>' // north arrow
+    + lbl(5.2, 5.1, 2.4, 'N', `font-weight="700" text-anchor="middle" ${f('sea')}`)
+    + lbl(25.2, 13.7, 2.3, 'LIGHTHOUSE HILL', `font-weight="600" letter-spacing="0.15" `
+      + `text-anchor="middle" ${f('ink')}`)
+    + `<path d="M26.2 14.5L26.7 17.0" stroke="${palette.muted}" stroke-width="0.25"/>`
+    + lbl(24.8, 27.6, 2.8, 'MARISAL', `font-weight="600" letter-spacing="1" text-anchor="middle" `
+      + `transform="rotate(-28 24.8 27.6)" ${f('muted', 0.6)}`)
+    + lbl(43.2, 31.3, 2.5, 'ALVARRA PANS', `font-weight="700" letter-spacing="0.18" `
+      + `text-anchor="middle" ${f('sea')}`)
+    + `<path d="M43.2 28.8L41.8 22.8" stroke="${palette.sea}" stroke-width="0.25"/>`
+    + lbl(16.8, 39.8, 2.5, 'PORTO VELHO', `font-weight="700" letter-spacing="0.18" ${f('ink')}`)
+    + lbl(9.2, 48.2, 2.1, 'FERRY · 2h 40m', `font-weight="600" letter-spacing="0.15" ${f('sea')}`)
+    + `<rect x="37.2" y="47.8" width="6.2" height="0.9" ${f('sea')}/>`
+    + `<rect x="43.4" y="47.8" width="6.2" height="0.9" ${f('paper')} stroke="${palette.sea}" `
+    + 'stroke-width="0.25"/>'
+    + lbl(37.2, 46.8, 2.0, '0', `font-weight="600" text-anchor="middle" ${f('muted')}`)
+    + lbl(43.4, 46.8, 2.0, '2', `font-weight="600" text-anchor="middle" ${f('muted')}`)
+    + lbl(49.6, 46.8, 2.0, '4 km', `font-weight="600" text-anchor="middle" ${f('muted')}`)
     + '</svg>';
 }
 // #endregion
@@ -265,7 +307,7 @@ await Promise.all([...resources.filter((r) => r.bitmap).map(({ bitmap }) =>
   loadImage(bitmap.fileId, asset(bitmap.fileId))), loadSvg('map.svg', islandMap())]);
 // Pages 84–89 of the issue: page 84 is a verso, so the opener lies open as a spread.
 const continuation = { pageIndexOffset: 83, pageNumbering: { startAt: 84 } };
-const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources, continuation }, config,
   kitFonts(FONTS));
 showPages(doc, { title: 'Magazine feature on a three-column grid' });
 

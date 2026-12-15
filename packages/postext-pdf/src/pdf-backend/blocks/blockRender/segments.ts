@@ -110,16 +110,16 @@ function paintComposedText(
   // A dash of a 破折号 is stretched over its em (`inkScale`); down a
   // vertical line it is shown turned with the frame (sideways), so the
   // stretch runs down the column.
-  const stretch = inkScaleOperators(seg.inkScale);
+  const stretch = seg.inkScale !== undefined ? inkScaleOperators(seg.inkScale) : undefined;
   const orient = ctx.vertical && seg.inkScale !== undefined ? 'sideways' : segmentOrientation(seg);
-  ctx.page.pushOperators(...stretch.before);
+  if (stretch) ctx.page.pushOperators(...stretch.before);
   // Characters the composer measured one by one are painted one by one,
   // each in its place (#770): a face may kern them in one string.
   const cells = ctx.vertical || markSpacing !== undefined || seg.inkScale !== undefined ? undefined : cellPieces(font, seg.text, seg.width, size, ctx.trackingPx ?? 0);
   if (!cells || !drawMeasuredTextPx(ctx, cells, x + (seg.inkOffset ?? 0), baseline + (seg.baselineShift ?? 0), font, size, color, ctx.trackingPx ?? 0, actualText)) {
     drawTextPx(ctx, seg.text, x + (seg.inkOffset ?? 0), baseline + (seg.baselineShift ?? 0), font, size, color, undefined, actualText, orient);
   }
-  ctx.page.pushOperators(...stretch.after);
+  if (stretch) ctx.page.pushOperators(...stretch.after);
   if (markSpacing !== undefined || seg.tracking !== undefined) setTrackingPx(ctx, tracking);
   if (seg.ruby) {
     if (tracking !== 0) setTrackingPx(ctx, 0);

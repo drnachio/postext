@@ -20,13 +20,21 @@ export interface CssFont {
   sizePx: number;
 }
 
+const cssFontCache = new Map<string, CssFont>();
+const CSS_FONT_CACHE_MAX = 512;
+
 /** `italic 700 16px "EB Garamond", serif` → its parts, as the measurer
  *  reads them (`parseFontString`, `findPxSize`); a string with no `px`
- *  size is 16px Times. */
+ *  size is 16px Times. Memoized per unique CSS font string. */
 export function parseCssFont(s: string): CssFont {
+  const hit = cssFontCache.get(s);
+  if (hit) return hit;
   const face = parseFontString(s);
   const size = findPxSize(s);
-  return { family: face?.family ?? 'Times', weight: face?.weight ?? 400, italic: face?.style === 'italic', sizePx: size ? Number(size.value) : 16 };
+  const parsed: CssFont = { family: face?.family ?? 'Times', weight: face?.weight ?? 400, italic: face?.style === 'italic', sizePx: size ? Number(size.value) : 16 };
+  if (cssFontCache.size >= CSS_FONT_CACHE_MAX) cssFontCache.clear();
+  cssFontCache.set(s, parsed);
+  return parsed;
 }
 
 /** A CSS face as InDesign names it: the names of its font file when the

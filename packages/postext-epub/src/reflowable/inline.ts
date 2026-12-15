@@ -317,23 +317,19 @@ function glossSpace(segs: readonly VDTLineSegment[], i: number): Format['gloss']
 
 /** `inner` inside the elements and classes of `fmt`. */
 export function wrapFormat(inner: string, fmt: Format): string {
-  const classes = [
-    fmt.smallCaps && 'pt-sc',
-    fmt.label && 'pt-label',
-    fmt.dots && 'pt-dots',
-    fmt.dots && fmt.dotsStyle,
-    fmt.proper !== undefined && fmt.proper !== false && 'pt-proper',
-    fmt.book !== undefined && fmt.book !== false && 'pt-book',
-    fmt.side && 'pt-side',
-    fmt.side && fmt.side.position === 'over' && 'pt-side-over',
-    fmt.side && fmt.side.style !== 'solid' && `pt-side-${fmt.side.style}`,
-    fmt.tcy && 'pt-tcy',
-    fmt.orientation && `pt-${fmt.orientation}`,
-    fmt.warichu && 'pt-warichu',
-    fmt.done && 'pt-done',
-    fmt.charStyle !== undefined && idOf('pt-cs-', fmt.charStyle),
-  ].filter(Boolean);
-  let out = classes.length > 0 ? `<span class="${classes.join(' ')}">${inner}</span>` : inner;
+  let cls = '';
+  if (fmt.smallCaps) cls += ' pt-sc';
+  if (fmt.label) cls += ' pt-label';
+  if (fmt.dots) cls += fmt.dotsStyle ? ` pt-dots ${fmt.dotsStyle}` : ' pt-dots';
+  if (fmt.proper !== undefined && fmt.proper !== false) cls += ' pt-proper';
+  if (fmt.book !== undefined && fmt.book !== false) cls += ' pt-book';
+  if (fmt.side) cls += ` pt-side${fmt.side.position === 'over' ? ' pt-side-over' : ''}${fmt.side.style !== 'solid' ? ` pt-side-${fmt.side.style}` : ''}`;
+  if (fmt.tcy) cls += ' pt-tcy';
+  if (fmt.orientation) cls += ` pt-${fmt.orientation}`;
+  if (fmt.warichu) cls += ' pt-warichu';
+  if (fmt.done) cls += ' pt-done';
+  if (fmt.charStyle !== undefined) cls += ` ${idOf('pt-cs-', fmt.charStyle)}`;
+  let out = cls ? `<span class="${cls.slice(1)}">${inner}</span>` : inner;
   // A marker in the line gap: a box of no advance from which it runs back
   // over the character it marks (see `.pt-note-side`).
   if (fmt.note === 'side') out = `<span class="pt-note-side"><span>${out}</span></span>`;
@@ -479,10 +475,13 @@ function lastText(inl: InlineItem[]): Extract<InlineItem, { t: 'text' }> | undef
   return undefined;
 }
 
+const firstCp = (s: string): string => (s.charCodeAt(0) >= 0xd800 && s.charCodeAt(0) <= 0xdbff && s.length > 1 && s.charCodeAt(1) >= 0xdc00 && s.charCodeAt(1) <= 0xdfff ? s.slice(0, 2) : s[0]!);
+const lastCp = (s: string): string => (s.length === 0 ? '' : s.charCodeAt(s.length - 1) >= 0xdc00 && s.charCodeAt(s.length - 1) <= 0xdfff && s.length > 1 && s.charCodeAt(s.length - 2) >= 0xd800 && s.charCodeAt(s.length - 2) <= 0xdbff ? s.slice(-2) : s[s.length - 1]!);
+
 function lastChar(inl: InlineItem[]): string {
   for (let i = inl.length - 1; i >= 0; i--) {
     const item = inl[i]!;
-    if (item.t === 'text' && item.text.length > 0) return [...item.text].pop()!;
+    if (item.t === 'text' && item.text.length > 0) return lastCp(item.text);
     if (item.t === 'raw') {
       if (item.xhtml === '<br/>' || item.xhtml.startsWith('<ruby') || item.xhtml.startsWith('<span class="pt-kunten"')) return '';
       return 'x';
@@ -493,7 +492,7 @@ function lastChar(inl: InlineItem[]): string {
 
 function firstChar(items: InlineItem[]): string {
   for (const item of items) {
-    if (item.t === 'text' && item.text.length > 0) return [...item.text][0]!;
+    if (item.t === 'text' && item.text.length > 0) return firstCp(item.text);
     if (item.t === 'raw') return 'x';
   }
   return '';
@@ -511,7 +510,7 @@ export function appendLine(sink: TextSink, line: VDTLine, ctx: InlineContext, be
     sink.inl.push({ t: 'raw', xhtml: '<br/>' });
   } else if (prev && sink.inl.length > 0) {
     const last = lastText(sink.inl);
-    const tail = last ? [...last.text].pop() ?? '' : lastChar(sink.inl);
+    const tail = last ? lastCp(last.text) : lastChar(sink.inl);
     if (prev.hyphenated) {
       // The break added the hyphen the line ends on, unless the text has
       // it (a compound) or the line ends at a dash or inside a URL.
@@ -568,7 +567,7 @@ export function bridgeLinks(inl: InlineItem[]): InlineItem[] {
   // takes their format, so they make one element.
   for (let i = 1; i < inl.length - 1; i++) {
     const item = inl[i]!;
-    if (item.t !== 'text' || /\S/.test(item.text) || formatKey(item.fmt) !== formatKey({})) continue;
+    if (item.t !== 'text' || /\S/.test(item.text) || formatKey(item.fmt) !== EMPTY_FORMAT_KEY) continue;
     const a = inl[i - 1]!;
     const b = inl[i + 1]!;
     if (a.t === 'text' && b.t === 'text' && linkKey(a.link) === linkKey(b.link) && linkKey(item.link) === linkKey(a.link) && formatKey(a.fmt) === formatKey(b.fmt)) {
@@ -591,10 +590,6 @@ export function linkKey(link: LinkTarget | undefined): string {
 }
 
 export function formatKey(fmt: Format): string {
-  return [
-    fmt.bold ? 'b' : '', fmt.italic ? 'i' : '', fmt.script ?? '', fmt.smallCaps ? 'c' : '', fmt.label ? 'l' : '',
-    fmt.dots ? `d${fmt.dotsStyle ?? ''}` : '', fmt.proper !== undefined && fmt.proper !== false ? `p${typeof fmt.proper === 'number' ? fmt.proper : ''}` : '', fmt.book !== undefined && fmt.book !== false ? `k${typeof fmt.book === 'number' ? fmt.book : ''}` : '', fmt.side ? `s${fmt.side.style}${fmt.side.position}` : '', fmt.tcy ? 't' : '', fmt.orientation ?? '',
-    fmt.warichu ? 'w' : '', fmt.done ? 'x' : '', fmt.lang ?? '', fmt.strike ? 's' : '', fmt.underline ? 'u' : '', fmt.charStyle ?? '',
-    fmt.gloss ? `g${fmt.gloss.n}` : '',
-  ].join('|');
+  return `${fmt.bold ? 'b' : ''}|${fmt.italic ? 'i' : ''}|${fmt.script ?? ''}|${fmt.smallCaps ? 'c' : ''}|${fmt.label ? 'l' : ''}|${fmt.dots ? `d${fmt.dotsStyle ?? ''}` : ''}|${fmt.proper !== undefined && fmt.proper !== false ? `p${typeof fmt.proper === 'number' ? fmt.proper : ''}` : ''}|${fmt.book !== undefined && fmt.book !== false ? `k${typeof fmt.book === 'number' ? fmt.book : ''}` : ''}|${fmt.side ? `s${fmt.side.style}${fmt.side.position}` : ''}|${fmt.tcy ? 't' : ''}|${fmt.orientation ?? ''}|${fmt.warichu ? 'w' : ''}|${fmt.done ? 'x' : ''}|${fmt.lang ?? ''}|${fmt.strike ? 's' : ''}|${fmt.underline ? 'u' : ''}|${fmt.charStyle ?? ''}|${fmt.gloss ? `g${fmt.gloss.n}` : ''}`;
 }
+const EMPTY_FORMAT_KEY = formatKey({});

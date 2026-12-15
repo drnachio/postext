@@ -209,6 +209,7 @@ const roundAlpha = (n: number): number => Math.round(Math.max(0, Math.min(1, n))
 /** The `gs` operator setting constant fill (`ca`) and stroke (`CA`) alpha,
  *  one shared ExtGState per pair and page; null when both are opaque. */
 export function alphaStateOp(ctx: PageCtx, fillAlpha: number, strokeAlpha = 1): PDFOperator | null {
+  if (fillAlpha >= 1 && strokeAlpha >= 1) return null;
   const ca = roundAlpha(fillAlpha);
   const CA = roundAlpha(strokeAlpha);
   if (ca >= 1 && CA >= 1) return null;

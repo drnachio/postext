@@ -40,7 +40,7 @@ Els elements de capçalera es pinten sobre la pàgina i no reserven lloc, així 
 
 <Excerpt region="art" />
 
-El mapa és un recurs SVG amb `placement: 'here'`, citat dins del requadre, així que queda sota el títol del requadre, a la seva mida. No porta rètols: el text d'un SVG no pot fer servir les fonts web de la pàgina, i el peu anomena les formes en lloc seu. La punta de fletxa de la ruta del ferri és un traçat, perquè un `<marker>` no sobreviuria a l'exportació a PDF.
+El mapa és un recurs SVG amb `placement: 'here'`, citat dins del requadre, així que queda sota el títol del requadre, a la seva mida. Els topònims, la fletxa del nord i l'escala gràfica són elements `<text>` en Barlow Condensed: importar `inlineSvgFonts` permet que `loadSvg` incrusti la font dins de l'SVG perquè els rètols es dibuixin amb la mateixa lletra a canvas, HTML, EPUB i PDF. La punta de fletxa de la ruta del ferri és un traçat, perquè un `<marker>` no sobreviuria a l'exportació a PDF.
 
 ## Variants
 
@@ -61,4 +61,4 @@ Per a un reportatge amb menys fotos i paràgrafs més llargs, mira <RecipeLink s
 
 - Una foto a dues columnes encapçala dues columnes que encara són buides. Si es cita a la segona columna, no troba aquest parell a la seva pàgina, perquè només queda la tercera, i espera a la següent.
 - El reportatge està ajustat per acabar a la mateixa altura a la sisena pàgina, sota la foto del port. Després d'editar, comprova que l'última pàgina continua plena: amb unes quantes línies menys, la foto se'n va a una pàgina per a ella sola.
-- Amb línies de 40 caràcters, un paràgraf justificat té pocs punts de tall. `maxJustifyTracking: 15` deixa que una línia que no cap amb el doble de l'espai normal prengui fins a 0,015 em d'espaiat entre lletres. Les línies finals d'una sola paraula s'arreglen retocant el text, com en aquestes pàgines.
+- Amb línies de 40 caràcters, un paràgraf justificat té pocs punts de tall. `maxJustifyTracking: 15` deixa que una línia que no cap amb el doble de l'espai normal prengui fins a 0,015 em d'espaiat entre lletres, i `avoidRunts: true` evita automàticament les línies finals d'una sola paraula en aquestes columnes estretes.

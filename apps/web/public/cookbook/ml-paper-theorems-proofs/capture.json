@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "ml-paper-theorems-proofs",
-  "sourceHash": "0dfd83998892f07632a4d03395956308427afbca2d6b01067730d5599013216f",
+  "sourceHash": "eb6466afa7243fb148fcfce0d0684a5dae0901452267482a14b93985200bc3c5",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.12",
+    "postextPdf": "1.137.12",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:59.492Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T15:22:33.902Z",
   "variants": {
     "en": {
-      "hash8": "3a44d708",
-      "vdtHash": "6ce9d42a29fe830a2ed81eaa77832eae4b8aeeca",
+      "hash8": "3330932c",
+      "vdtHash": "c0537908ff4d4088293e00f8296976935364a901",
       "timings": {
-        "importMs": 882,
-        "fontsMs": 172,
-        "buildMs": 259,
-        "totalMs": 2203,
+        "importMs": 475,
+        "fontsMs": 2588,
+        "buildMs": 266,
+        "totalMs": 4374,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Work Sans"
         ],
         "pages": 10,
-        "ownLines": 220
+        "ownLines": 226
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1427,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 167236,
+          "bytes": 167142,
           "alt": "Page 2: 1 Introduction."
         },
         {
@@ -193,18 +193,18 @@
       },
       "pdf": {
         "file": "ml-paper-theorems-proofs.pdf",
-        "bytes": 956468,
+        "bytes": 956273,
         "pages": 10
       },
       "sandbox": {
         "file": "ml-paper-theorems-proofs.postext",
-        "bytes": 86711,
+        "bytes": 87004,
         "folio": "70aa8698",
         "chapters": [
           {
             "pages": 10,
-            "hash": "59d17b477c78e3ab",
-            "lines": "771549b8bab2fa2c"
+            "hash": "81056016b5345a76",
+            "lines": "bccf590bc6375d25"
           }
         ]
       },
@@ -304,6 +304,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -367,6 +368,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "locale",
@@ -401,6 +408,8 @@
           "resourceTypes[].captionStyle",
           "resourceTypes[].captionStyle.position",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].namePlural",
@@ -432,6 +441,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -440,7 +450,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 464,
+        "configLeaves": 496,
         "designElements": 13,
         "directives": [
           ":::callout",
@@ -539,6 +549,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "title-line-breaks",
           "unnumbered-headings"
@@ -549,9 +560,9 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 1.94
+          "count": 1,
+          "share": 0.006,
+          "worst": 2.03
         },
         "raggedLines": {
           "count": 0
@@ -575,7 +586,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

@@ -45,7 +45,7 @@
     "bitmap-print-size"
   ],
   "engine": {
-    "postext": "1.65.0"
+    "postext": "1.137.11"
   },
   "kit": [
     "core",
@@ -72,7 +72,8 @@
       "pages": [
         4,
         4
-      ]
+      ],
+      "imageMb": 1.05
     }
   },
   "credits": {
@@ -150,7 +151,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-06",
-  "updated": "2026-10-31",
+  "updated": "2026-12-15",
   "folio": {
     "paper": {
       "type": "newsprint",

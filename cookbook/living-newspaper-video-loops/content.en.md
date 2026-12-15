@@ -29,12 +29,12 @@ The Harbour line leaves the main route at Market Cross and runs down Quay Hill, 
 The line cost £41,300, of which £12,000 came from the government’s grant for public works. Some two hundred Wexcombe men were taken on to lay it, most of them off the register at the Labour Exchange, and the Borough Engineer, Mr Lionel Cardew, said that not one day had been lost to accident since the first sett was lifted in October. The rails were rolled at Workington, and the setts are granite from Penhallow.
 
 :::paragraphs{style="jump"}
-A hill too steep, and the fares: **page 2**
+Quay Hill and the fares: **page 2**
 :::
 
 ::resource{id="aviator"}
 
-## Miss Lacey lands on the Common {style="second"}
+## Miss Lacey lands on the Common
 
 :::paragraphs{style="flush"}
 The aviator Miss Constance Lacey brought her biplane down on Wexcombe Common at twenty past six on Wednesday evening, at the end of a flight from Croydon of three hours and fifty minutes. She came in low over the cricket pavilion, scattering a game of the Wednesday Eleven, and rolled to a stop forty yards from the bandstand, where the Silver Band was at practice and did not miss a bar.
@@ -55,7 +55,7 @@ Fair at first, with a fresh breeze from the west; cloud later and a little rain 
 
 *Tomorrow:* bright, with a light northerly air and good drying weather. Bathers are reminded that the red flag on West Sands means what it says, however the sea may look from the promenade.
 
-:::callout{type="briefs" span="page" placement="bottom" title="In brief"}
+:::callout{type="briefs" span="page" title="In brief"}
 :::columns{count=4 breaks="2,3,4"}
 **Lighthouse dark for a night.** The Gannet Point light will be shut down on Tuesday from dusk to midnight while its new lamp is fitted. Ships are warned by the Harbour Master.
 
@@ -69,7 +69,7 @@ Fair at first, with a fresh breeze from the west; cloud later and a little rain 
 
 # Town & Harbour {style="section"}
 
-## Trams: a hill too steep, they said {style="second"}
+## Trams: a hill too steep, they said
 
 :::paragraphs{style="byline"}
 Continued from page 1
@@ -79,7 +79,7 @@ Many doubted that a tram could manage Quay Hill at all. The gradient is one in e
 
 Mrs Rowe silenced the doubters in the simplest way. After the ribbon was cut she climbed to the front platform of car No. 9, took the controller from the motorman and drove the first car down the hill herself, at a steady walking pace and to a roar from the pavements. She is believed to be the first Mayor of Wexcombe to drive anything at all.
 
-## The clock that stopped for nine years strikes again {style="second"}
+## The clock that stopped for nine years strikes again
 
 :::paragraphs{style="byline"}
 By **Mary Tregarthen**
@@ -97,7 +97,7 @@ A small crowd had gathered in Guildhall Square by a quarter to twelve, many of t
 
 The Town Clerk said that the old joke, that Wexcombe was the only town in England where it was always teatime, would now have to be retired. The pigeons, he added, would have to get used to the bell.
 
-## A cod the size of a boy {style="second"}
+## A cod the size of a boy
 
 :::paragraphs{style="flush"}
 The largest cod landed at Wexcombe in living memory came ashore on Thursday in the hold of the *Morning Star*, skipper Jacob Hosking, 71. It weighed 82 pounds on the Fish Market scales and measured five feet and an inch from its nose to the fork of its tail.
@@ -109,7 +109,7 @@ The largest cod landed at Wexcombe in living memory came ashore on Thursday in t
 
 The fish was sold to Messrs Kitto of the Strand for a guinea and is to be shown in their window, packed in ice, until Monday. A photograph has been sent to the Natural History Museum, which has asked whether the skipper might part with the head. Mr Hosking says he will think about it.
 
-## Council votes for an open-air bathing pool {style="second"}
+## Council votes for an open-air bathing pool
 
 The Town Council on Tuesday voted by eighteen votes to seven to build an open-air bathing pool at Gannet Point, in the hollow of the old quarry below the coastguard cottages. The pool will be filled by the tide through a sluice, and measure fifty yards by twenty, with diving stages and a café.
 
@@ -117,7 +117,7 @@ The Borough Engineer puts the cost at £9,600. Councillor Bastian, who led the o
 
 Work is to begin in October, so that the pool may open for the summer of 1934. Seventy men will be employed, and the stone for the terraces is to come out of the quarry itself. Admission will be twopence.
 
-## Lifeboat out twice in one night {style="second"}
+## Lifeboat out twice in one night
 
 The Wexcombe lifeboat *Sarah Jolly* was launched twice on Tuesday night, the first time at a quarter to eleven to the yacht *Petrel*, whose engine had failed off Gannet Point with a crew of three aboard, and the second at half past two to a fishing boat reported overdue from the mackerel grounds.
 
@@ -125,7 +125,7 @@ The *Petrel* came into harbour on the tow shortly after midnight, and her owner,
 
 The crew of twelve were back in their beds by five, and four of them were at the Fish Market by seven. It was the boat’s fourteenth service this year, and her third since Whitsun. The collecting box at the Lifeboat House, the coxswain added, has been lighter this summer than the boat has been busy, and he would be glad to see it the other way about.
 
-## Fire at the rope works {style="second"}
+## Fire at the rope works
 
 A fire broke out in the tarring shed of Messrs Pengelly’s rope works on Fennick Lane shortly after four on Thursday afternoon, and for an hour threatened the whole of the long rope walk beside it. The alarm was given by a boy delivering newspapers, who saw smoke coming from under the door and ran to the fire station in Market Street, a distance of three hundred yards, in what the Chief Officer called the best time he had ever seen.
 
