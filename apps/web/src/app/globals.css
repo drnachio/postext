@@ -1609,7 +1609,7 @@ html {
   font-style: normal;
 }
 :root :is(.kicker, .display, .uppercase, [class*="tracking-"]):lang(ar),
-.docs-content :is(h1, h2, h3, th):lang(ar) {
+.docs-content :is(h1, h2, h3, th, .docs-code-lang):lang(ar) {
   letter-spacing: normal;
   text-transform: none;
   font-variant-caps: normal;

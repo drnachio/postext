@@ -307,7 +307,10 @@
     "next": "Weiter",
     "chapterBoundary": "{direction} · Kapitel {number} · {chapter}",
     "recipeNumber": "Nr. {number}",
-    "aboutRecipe": "Steckbrief dieses Rezepts"
+    "aboutRecipe": "Steckbrief dieses Rezepts",
+    "pageMark": "S. {page}",
+    "carouselRole": "Karussell",
+    "slideRole": "Folie"
   },
   "DocsSearch": {
     "triggerPlaceholder": "Doku suchen …",
@@ -324,7 +327,8 @@
     "groupDocs": "Dokumentation",
     "groupCookbook": "Rezepte",
     "recipeKicker": "Rezept",
-    "warningKicker": "Layoutwarnung"
+    "warningKicker": "Layoutwarnung",
+    "closeAriaLabel": "Suche schließen"
   },
   "Hero": {
     "kicker": "Quelloffene Editorial-Engine",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// Ihr erstes Dokument mit Postext",
     "lead": "Ein schlankes TypeScript-Paket ohne Server und ohne native Abhängigkeiten. Ergänzen Sie postext-pdf, sobald Sie druckfertige PDFs erzeugen möchten.",
     "commentCanvas": "// Erste Seite auf ein Canvas zeichnen",
-    "commentPdf": "// Oder das ganze Buch als PDF exportieren"
+    "commentPdf": "// Oder das ganze Buch als PDF exportieren",
+    "sampleMarkdown": "# Hallo Welt\\n\\nDein Text hier."
   },
   "CodeBlock": {
     "copy": "Kopieren",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "Code in die Zwischenablage kopiert",
     "codeAriaLabel": "Codebeispiel",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "Dieses Beispiel bearbeitbar in CodePen öffnen (neues Fenster)"
+    "openInCodePenAriaLabel": "Dieses Beispiel bearbeitbar in CodePen öffnen (neues Fenster)",
+    "plainText": "Text"
   },
   "Footer": {
     "footerNav": "Fußzeilennavigation",
@@ -8514,5 +8520,19 @@
     "reportTitle": "Ein Problem melden",
     "reportText": "Wenn Sie auf eine Barriere stoßen oder etwas nicht reibungslos bedienen können, eröffnen Sie bitte ein Issue auf <issuesLink>GitHub</issuesLink> – nennen Sie uns kurz die Seite, was Sie tun wollten sowie Ihren Browser und eventuelle Hilfsmittel.",
     "aaaTitle": "die höchste der drei WCAG-Konformitätsstufen (A, AA und AAA)"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "thema",
+    "composedHeading": "Thementitel",
+    "composedFlow": "Haupttext (flow)…",
+    "composedFeatured": "Hervorgehoben…",
+    "exerciseGapLine": "Hauptstadt: :gap[Berlin].",
+    "exerciseSolutionNote": "Lehrkommentar…",
+    "marksChapter": "Kapitel 1",
+    "marksHighlighted": "markierter Text",
+    "marksNextParagraph": "Nächster Absatz…",
+    "calloutChipWord": "kern",
+    "calloutSpanWord": "zitat",
+    "pageMark": "S. {page}"
   }
 }

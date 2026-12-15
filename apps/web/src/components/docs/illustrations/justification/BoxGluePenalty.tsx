@@ -31,10 +31,11 @@ const STRIP_H = 34;
 
 const boxW = (text: string) => text.length * CHAR_W + 12;
 
-/** The example sentence is quoted inside exampleLabel in both locales. */
-function parseSentence(exampleLabel: string): string[] {
-  const m = exampleLabel.match(/[“"]([^”"]+)[”"]/);
-  const sentence = m ? m[1] : "The art of typography is old.";
+/** The example sentence is quoted inside exampleLabel across all locales
+ *  (“…”, "…", «…», or „…“). */
+export function parseBoxGlueSentence(exampleLabel: string): string[] {
+  const m = exampleLabel.match(/“([^”]+)”|"([^"]+)"|«([^»]+)»|„([^“]+)“/);
+  const sentence = (m ? (m[1] ?? m[2] ?? m[3] ?? m[4]) : "The art of typography is old.").trim();
   return sentence.split(/\s+/).filter(Boolean);
 }
 
@@ -126,7 +127,7 @@ function LegendCard({
 }
 
 export function BoxGluePenalty({ labels }: { labels: BoxGluePenaltyLabels }) {
-  const items = buildItems(parseSentence(labels.exampleLabel));
+  const items = buildItems(parseBoxGlueSentence(labels.exampleLabel));
   const blue = colorTokens.blue;
   const yellow = colorTokens.yellow;
   const pink = colorTokens.pink;

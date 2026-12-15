@@ -18,10 +18,11 @@ export default async function OgImage({
   const { locale } = await params;
   const textLocale = ogTextLocale(locale);
   const t = await getTranslations({ locale: textLocale, namespace: "Sandbox" });
+  const nav = await getTranslations({ locale: textLocale, namespace: "Navbar" });
   const hero = await getTranslations({ locale: textLocale, namespace: "Hero" });
 
   return generateOgImage({
-    title: "Sandbox",
+    title: nav("sandbox"),
     description: t("metaDescription"),
     kicker: hero("kicker"),
   });

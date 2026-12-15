@@ -6,11 +6,14 @@ import { Check, Copy } from "lucide-react";
 
 const LANG_LABELS: Record<string, string> = {
   ts: "TypeScript",
+  typescript: "TypeScript",
   tsx: "TSX",
   js: "JavaScript",
+  javascript: "JavaScript",
   jsx: "JSX",
   json: "JSON",
   md: "Markdown",
+  markdown: "Markdown",
   mdx: "MDX",
   html: "HTML",
   css: "CSS",
@@ -24,9 +27,16 @@ const LANG_LABELS: Record<string, string> = {
   abc: "ABC",
   tex: "LaTeX",
   latex: "LaTeX",
-  txt: "Texto",
-  text: "Texto",
 };
+
+const PLAIN_TEXT_LANGS = new Set(["txt", "text", "plaintext"]);
+
+export function resolveCodeLangLabel(rawLang: string, plainTextLabel: string): string {
+  const normalized = rawLang.trim().toLowerCase();
+  if (!normalized) return "";
+  if (PLAIN_TEXT_LANGS.has(normalized)) return plainTextLabel;
+  return LANG_LABELS[normalized] ?? normalized.toUpperCase();
+}
 
 type PreProps = React.HTMLAttributes<HTMLPreElement> & {
   "data-language"?: string;
@@ -40,8 +50,7 @@ export function DocsPre({ children, ...props }: PreProps) {
   const [copied, setCopied] = useState(false);
   const t = useTranslations("CodeBlock");
 
-  const rawLang = (props["data-language"] ?? "").toLowerCase();
-  const langLabel = rawLang ? (LANG_LABELS[rawLang] ?? rawLang.toUpperCase()) : "";
+  const langLabel = resolveCodeLangLabel(props["data-language"] ?? "", t("plainText"));
 
   const handleCopy = async () => {
     const text = preRef.current?.textContent ?? "";

@@ -307,7 +307,10 @@
     "next": "Suivante",
     "chapterBoundary": "{direction} · Chapitre {number} · {chapter}",
     "recipeNumber": "Nº {number}",
-    "aboutRecipe": "Fiche de cette recette"
+    "aboutRecipe": "Fiche de cette recette",
+    "pageMark": "p. {page}",
+    "carouselRole": "carrousel",
+    "slideRole": "diapositive"
   },
   "DocsSearch": {
     "triggerPlaceholder": "Chercher docs…",
@@ -324,7 +327,8 @@
     "groupDocs": "Documentation",
     "groupCookbook": "Recettes",
     "recipeKicker": "Recette",
-    "warningKicker": "Avertissement de mise en page"
+    "warningKicker": "Avertissement de mise en page",
+    "closeAriaLabel": "Fermer la recherche"
   },
   "Hero": {
     "kicker": "Moteur éditorial open source",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// Votre premier document avec Postext",
     "lead": "Un paquet TypeScript léger, sans serveur ni binaire natif. Ajoutez postext-pdf dès que vous souhaitez exporter pour l’impression.",
     "commentCanvas": "// Dessinez la première page sur un canvas",
-    "commentPdf": "// Ou exportez le livre complet en PDF"
+    "commentPdf": "// Ou exportez le livre complet en PDF",
+    "sampleMarkdown": "# Bonjour le monde\\n\\nVotre texte ici."
   },
   "CodeBlock": {
     "copy": "Copier",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "Code copié dans le presse-papiers",
     "codeAriaLabel": "Exemple de code",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "Ouvrir cet exemple modifiable sur CodePen (nouvelle fenêtre)"
+    "openInCodePenAriaLabel": "Ouvrir cet exemple modifiable sur CodePen (nouvelle fenêtre)",
+    "plainText": "Texte"
   },
   "Footer": {
     "footerNav": "Navigation du pied de page",
@@ -8514,5 +8520,19 @@
     "reportTitle": "Signaler un problème",
     "reportText": "Si vous rencontrez un obstacle ou quoi que ce soit qui complique l’usage du site, ouvrez un ticket sur <issuesLink>GitHub</issuesLink> en précisant la page concernée, l’action tentée ainsi que votre navigateur ou technologie d’assistance.",
     "aaaTitle": "le niveau de conformité le plus exigeant des règles WCAG (A, AA et AAA)"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "unite",
+    "composedHeading": "Titre du chapitre",
+    "composedFlow": "Texte principal (flow)…",
+    "composedFeatured": "Contenu mis en avant…",
+    "exerciseGapLine": "La capitale est :gap[Paris].",
+    "exerciseSolutionNote": "Explication enseignant…",
+    "marksChapter": "Chapitre 1",
+    "marksHighlighted": "texte surligné",
+    "marksNextParagraph": "Paragraphe suivant…",
+    "calloutChipWord": "clé",
+    "calloutSpanWord": "citation",
+    "pageMark": "p. {page}"
   }
 }

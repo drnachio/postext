@@ -345,8 +345,11 @@ export function DocsSearchPalette() {
               style={{ outline: "none" }}
               aria-label={t("inputAriaLabel")}
             />
-            <Dialog.Close className="inline-flex min-h-10 min-w-10 items-center justify-center rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] text-slate hover:text-foreground">
-              Esc
+            <Dialog.Close
+              aria-label={t("closeAriaLabel")}
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] text-slate hover:text-foreground"
+            >
+              <span aria-hidden="true">Esc</span>
             </Dialog.Close>
           </div>
 

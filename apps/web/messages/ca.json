@@ -307,7 +307,10 @@
     "next": "Següent",
     "chapterBoundary": "{direction} · Capítol {number} · {chapter}",
     "recipeNumber": "Núm. {number}",
-    "aboutRecipe": "Fitxa d'aquesta recepta"
+    "aboutRecipe": "Fitxa d'aquesta recepta",
+    "pageMark": "p. {page}",
+    "carouselRole": "carrusel",
+    "slideRole": "diapositiva"
   },
   "DocsSearch": {
     "triggerPlaceholder": "Cerca a docs…",
@@ -324,7 +327,8 @@
     "groupDocs": "Documentació",
     "groupCookbook": "Receptari",
     "recipeKicker": "Recepta",
-    "warningKicker": "Avís de maquetació"
+    "warningKicker": "Avís de maquetació",
+    "closeAriaLabel": "Tancar la cerca"
   },
   "Hero": {
     "kicker": "Motor editorial de codi obert",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// El teu primer document amb Postext",
     "lead": "Un paquet lleuger en TypeScript, sense servidor ni binaris natius. Afegeix postext-pdf quan vulguis exportar a impremta.",
     "commentCanvas": "// Pinta la primera pàgina en un canvas",
-    "commentPdf": "// O exporta el llibre sencer a PDF"
+    "commentPdf": "// O exporta el llibre sencer a PDF",
+    "sampleMarkdown": "# Hola món\\n\\nEl teu text aquí."
   },
   "CodeBlock": {
     "copy": "Copiar",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "Codi copiat al porta-retalls",
     "codeAriaLabel": "Exemple de codi",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "Obrir aquest exemple editable a CodePen (finestra nova)"
+    "openInCodePenAriaLabel": "Obrir aquest exemple editable a CodePen (finestra nova)",
+    "plainText": "Text"
   },
   "Footer": {
     "footerNav": "Navegació del peu de pàgina",
@@ -8514,5 +8520,19 @@
     "reportTitle": "Comunicar un problema",
     "reportText": "Si trobes qualsevol barrera o alguna cosa que t'impedeixi fer servir el web amb comoditat, obre una incidència a <issuesLink>GitHub</issuesLink> indicant-nos la pàgina, què estaves fent i quin navegador o tecnologia de suport fas servir.",
     "aaaTitle": "el nivell de conformitat més exigent de les pautes WCAG (A, AA i AAA)"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "tema",
+    "composedHeading": "Títol del tema",
+    "composedFlow": "Text principal (flow)…",
+    "composedFeatured": "Contingut destacat…",
+    "exerciseGapLine": "La capital és :gap[Madrid].",
+    "exerciseSolutionNote": "Explicació docent…",
+    "marksChapter": "Capítol 1",
+    "marksHighlighted": "text ressaltat",
+    "marksNextParagraph": "Paràgraf següent…",
+    "calloutChipWord": "clau",
+    "calloutSpanWord": "cita",
+    "pageMark": "p. {page}"
   }
 }

@@ -307,7 +307,10 @@
     "next": "下一道",
     "chapterBoundary": "{direction} · 第 {number} 章 · {chapter}",
     "recipeNumber": "Nº {number}",
-    "aboutRecipe": "关于这道食谱"
+    "aboutRecipe": "关于这道食谱",
+    "pageMark": "第{page}页",
+    "carouselRole": "轮播",
+    "slideRole": "幻灯片"
   },
   "DocsSearch": {
     "triggerPlaceholder": "搜索文档…",
@@ -324,7 +327,8 @@
     "groupDocs": "文档",
     "groupCookbook": "排版食谱",
     "recipeKicker": "食谱",
-    "warningKicker": "版面警告"
+    "warningKicker": "版面警告",
+    "closeAriaLabel": "关闭搜索"
   },
   "Hero": {
     "kicker": "开源书刊排版引擎",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// 用 Postext 排出你的第一份文档",
     "lead": "轻量 TypeScript 包，无需服务器，无原生二进制依赖。需要导出印刷文件时，再按需加上 postext-pdf 即可。",
     "commentCanvas": "// 把第一页绘制到 Canvas 上",
-    "commentPdf": "// 或将整本书导出为 PDF"
+    "commentPdf": "// 或将整本书导出为 PDF",
+    "sampleMarkdown": "# 你好，世界\\n\\n在这里写下正文。"
   },
   "CodeBlock": {
     "copy": "复制",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "代码已复制到剪贴板",
     "codeAriaLabel": "代码示例",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "在 CodePen 中打开这个可编辑示例（新窗口）"
+    "openInCodePenAriaLabel": "在 CodePen 中打开这个可编辑示例（新窗口）",
+    "plainText": "文本"
   },
   "Footer": {
     "footerNav": "页脚导航",
@@ -8514,5 +8520,19 @@
     "reportTitle": "反馈无障碍问题",
     "reportText": "如果你在使用过程中遇到任何障碍或不便，欢迎在 <issuesLink>GitHub</issuesLink> 提交 issue，并告知我们所在页面、你的操作步骤，以及使用的浏览器或辅助技术。",
     "aaaTitle": "WCAG 三个合规级别（A、AA、AAA）中的最高标准"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "单元",
+    "composedHeading": "单元标题",
+    "composedFlow": "正文内容（flow）…",
+    "composedFeatured": "重点内容…",
+    "exerciseGapLine": "首都是 :gap[北京]。",
+    "exerciseSolutionNote": "教师解析…",
+    "marksChapter": "第 1 章",
+    "marksHighlighted": "高亮文本",
+    "marksNextParagraph": "下一段…",
+    "calloutChipWord": "重点",
+    "calloutSpanWord": "引文",
+    "pageMark": "第{page}页"
   }
 }

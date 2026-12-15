@@ -33,6 +33,21 @@ export interface SiteToolDeps {
 /** The sections of the site a path may start with. */
 const SECTIONS = ["docs", "cookbook", "glossary", "sandbox", "license", "privacy-policy", "cookie-policy", "accessibility"] as const;
 
+const COOKBOOK_LABEL: Record<SiteLocale, string> = {
+  en: "Cookbook",
+  es: "Recetario",
+  ca: "Receptari",
+  de: "Rezepte",
+  el: "Συνταγολόγιο",
+  fr: "Recettes",
+  it: "Ricettario",
+  pt: "Receitas",
+  ru: "Рецепты",
+  zh: "排版食谱",
+  ja: "レシピ集",
+  ar: "دليل الوصفات",
+};
+
 const LANGUAGE_PARAM = {
   type: "string",
   enum: Object.keys(LOCALE_INFO),
@@ -150,7 +165,7 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
       if (!index) {
         const { sections, catalog } = await load(locale);
         if (sections.length === 0 && !catalog) throw new ToolError("The search index could not be loaded; try again.");
-        const recipes = catalog ? cookbookPaletteEntries(catalog, { cookbook: "Cookbook" }) : [];
+        const recipes = catalog ? cookbookPaletteEntries(catalog, { cookbook: COOKBOOK_LABEL[locale] }) : [];
         index = {
           docs: sections.length ? docsIndex(sections, locale) : null,
           cookbook: recipes.length ? cookbookIndex(recipes, locale) : null,

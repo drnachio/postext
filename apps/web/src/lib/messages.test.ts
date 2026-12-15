@@ -13,9 +13,9 @@ import itMessages from "../../messages/it.json";
 import el from "../../messages/el.json";
 import ru from "../../messages/ru.json";
 
-/** Namespaces that must say the same things in both languages. Keys that
+/** Namespaces that must say the same things in all locales. Keys that
  *  start with "_" are notes for translators, not UI strings. */
-const NAMESPACES = ["Cookbook", "CookbookRecipe", "Navbar", "Footer", "DocsSearch"] as const;
+const NAMESPACES = ["CodeBlock", "Cookbook", "CookbookRecipe", "DocsIllustrations", "DocsSearch", "Footer", "Install", "Navbar"] as const;
 
 type Tree = { [key: string]: string | Tree };
 
@@ -46,11 +46,9 @@ describe("messages", () => {
     }
   }
 
-  // ca.json, zh.json, ar.json, ja.json, pt.json, fr.json, de.json, it.json,
-  // el.json and ru.json are translated whole: every string has a Catalan, a Chinese, an Arabic, a
-  // Japanese, a Brazilian Portuguese, a French, a German, an Italian, a Greek and a Russian counterpart,
-  // so a missing key is a translation that never landed.
-  for (const [locale, messages] of Object.entries({ ca, zh, ar, ja, pt, fr, de, it: itMessages, el, ru })) {
+  // Every translation file is translated whole: every key of en has a
+  // counterpart in all 11 other locales, so a missing key is caught early.
+  for (const [locale, messages] of Object.entries(TRANSLATIONS)) {
     it(`${locale} has every key of en`, () => {
       const enKeys = leafKeys(en as unknown as Tree);
       const keys = new Set(leafKeys(messages as unknown as Tree));

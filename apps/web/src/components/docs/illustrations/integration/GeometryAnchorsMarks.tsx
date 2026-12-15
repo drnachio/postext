@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Figure } from "../Figure";
 import { ArrowMarker, Box, DropShadowDef, Label, colorTokens } from "../primitives";
 
@@ -12,7 +13,8 @@ export interface GeometryAnchorsMarksLabels {
   markLayerLabel: string;
 }
 
-export function GeometryAnchorsMarks({ labels }: { labels: GeometryAnchorsMarksLabels }) {
+export async function GeometryAnchorsMarks({ labels }: { labels: GeometryAnchorsMarksLabels }) {
+  const t = await getTranslations("DocsIllustrations");
   const blue = colorTokens.blue;
   const orange = colorTokens.orange;
   const green = colorTokens.green;
@@ -30,10 +32,10 @@ export function GeometryAnchorsMarks({ labels }: { labels: GeometryAnchorsMarksL
       <Box x={24} y={24} width={264} height={208} color="blue" rx={8} filter="url(#gam-shadow)" />
       <Label x={156} y={50} anchor="middle" size={11.5} bold color="blue">{labels.sourceTitle}</Label>
       <rect x={42} y={66} width={228} height={144} rx={5} fill="var(--svg-legend-fill)" stroke="var(--svg-legend-stroke)" />
-      <Label x={54} y={90} size={9} mono color="mid">{"00: # Capítulo 1"}</Label>
+      <Label x={54} y={90} size={9} mono color="mid">{`00: # ${t("marksChapter")}`}</Label>
       <rect x={50} y={102} width={212} height={26} rx={4} fill={orange.fill} stroke={orange.stroke} strokeWidth={1.3} />
-      <Label x={58} y={119} size={9} mono bold color="orange">{"24..68  texto resaltado"}</Label>
-      <Label x={54} y={150} size={9} mono color="mid">{"70: Párrafo siguiente…"}</Label>
+      <Label x={58} y={119} size={9} mono bold color="orange">{`24..68  ${t("marksHighlighted")}`}</Label>
+      <Label x={54} y={150} size={9} mono color="mid">{`70: ${t("marksNextParagraph")}`}</Label>
       <rect x={54} y={170} width={204} height={24} rx={4} fill={purple.fill} stroke={purple.stroke} strokeWidth={1.1} />
       <Label x={156} y={186} anchor="middle" size={8.8} mono bold color="purple">{labels.anchorLabel}</Label>
 

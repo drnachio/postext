@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Figure } from "../Figure";
 import { ArrowMarker, Box, DropShadowDef, Label, colorTokens } from "../primitives";
 
@@ -13,7 +14,8 @@ export interface ExercisesVariantsLabels {
   teacherLines: [string, string, string];
 }
 
-export function ExercisesVariants({ labels }: { labels: ExercisesVariantsLabels }) {
+export async function ExercisesVariants({ labels }: { labels: ExercisesVariantsLabels }) {
+  const t = await getTranslations("DocsIllustrations");
   const blue = colorTokens.blue;
   const green = colorTokens.green;
 
@@ -31,9 +33,9 @@ export function ExercisesVariants({ labels }: { labels: ExercisesVariantsLabels 
       <Label x={138} y={92} anchor="middle" size={9} mono color="mid">{labels.sourceSub}</Label>
       <rect x={36} y={104} width={204} height={98} rx={5} fill="var(--svg-legend-fill)" stroke="var(--svg-legend-stroke)" />
       <Label x={46} y={124} size={9} mono bold color="orange">{":::exercise{type=\"gap\"}"}</Label>
-      <Label x={46} y={144} size={8.8} mono color="dark">{"La capital es :gap[Madrid]."}</Label>
+      <Label x={46} y={144} size={8.8} mono color="dark">{t("exerciseGapLine")}</Label>
       <Label x={46} y={164} size={8.8} mono color="green">{":::solution"}</Label>
-      <Label x={46} y={180} size={8.5} mono color="mid">{"Explicación docente…"}</Label>
+      <Label x={46} y={180} size={8.5} mono color="mid">{t("exerciseSolutionNote")}</Label>
       <Label x={46} y={194} size={8.8} mono color="orange">{":::"}</Label>
 
       {/* Branching arrows */}

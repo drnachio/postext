@@ -307,7 +307,10 @@
     "next": "Next",
     "chapterBoundary": "{direction} · Chapter {number} · {chapter}",
     "recipeNumber": "No. {number}",
-    "aboutRecipe": "About this recipe"
+    "aboutRecipe": "About this recipe",
+    "pageMark": "p. {page}",
+    "carouselRole": "carousel",
+    "slideRole": "slide"
   },
   "DocsSearch": {
     "triggerPlaceholder": "Search docs…",
@@ -324,7 +327,8 @@
     "groupDocs": "Docs",
     "groupCookbook": "Cookbook",
     "recipeKicker": "Recipe",
-    "warningKicker": "Layout warning"
+    "warningKicker": "Layout warning",
+    "closeAriaLabel": "Close search"
   },
   "Hero": {
     "kicker": "Open-source editorial engine",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// Your first document with Postext",
     "lead": "One lightweight TypeScript package — no server, no native binaries. Add postext-pdf whenever you’re ready for print.",
     "commentCanvas": "// Render the first page onto a canvas",
-    "commentPdf": "// Or export the whole book to PDF"
+    "commentPdf": "// Or export the whole book to PDF",
+    "sampleMarkdown": "# Hello World\\n\\nYour content here."
   },
   "CodeBlock": {
     "copy": "Copy",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "Code copied to clipboard",
     "codeAriaLabel": "Code example",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "Open this editable example on CodePen (new window)"
+    "openInCodePenAriaLabel": "Open this editable example on CodePen (new window)",
+    "plainText": "Text"
   },
   "Footer": {
     "footerNav": "Footer navigation",
@@ -8514,5 +8520,19 @@
     "reportTitle": "Report an issue",
     "reportText": "If you run into any barrier or anything that makes the site hard to use, please open an issue on <issuesLink>GitHub</issuesLink> telling us the page, what you were trying to do, and which browser or assistive technology you use.",
     "aaaTitle": "the highest of the three WCAG conformance levels (A, AA, and AAA)"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "unit",
+    "composedHeading": "Unit title",
+    "composedFlow": "Main text (flow)…",
+    "composedFeatured": "Featured content…",
+    "exerciseGapLine": "The capital is :gap[Madrid].",
+    "exerciseSolutionNote": "Teacher explanation…",
+    "marksChapter": "Chapter 1",
+    "marksHighlighted": "highlighted text",
+    "marksNextParagraph": "Next paragraph…",
+    "calloutChipWord": "key",
+    "calloutSpanWord": "quote",
+    "pageMark": "p. {page}"
   }
 }

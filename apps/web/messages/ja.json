@@ -307,7 +307,10 @@
     "next": "次へ",
     "chapterBoundary": "{direction} · 第{number}章 · {chapter}",
     "recipeNumber": "No. {number}",
-    "aboutRecipe": "このレシピの情報"
+    "aboutRecipe": "このレシピの情報",
+    "pageMark": "{page}ページ",
+    "carouselRole": "カルーセル",
+    "slideRole": "スライド"
   },
   "DocsSearch": {
     "triggerPlaceholder": "ドキュメントを検索…",
@@ -324,7 +327,8 @@
     "groupDocs": "ドキュメント",
     "groupCookbook": "レシピ集",
     "recipeKicker": "レシピ",
-    "warningKicker": "組版警告"
+    "warningKicker": "組版警告",
+    "closeAriaLabel": "検索を閉じる"
   },
   "Hero": {
     "kicker": "オープンソースの出版組版エンジン",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// Postextで最初の文書を組む",
     "lead": "サーバーもネイティブ依存も不要な、軽量なTypeScriptパッケージです。印刷用PDFが必要になったらpostext-pdfを追加するだけで使えます。",
     "commentCanvas": "// 1ページ目をCanvasに描画する",
-    "commentPdf": "// もしくは本全体をPDFとして書き出す"
+    "commentPdf": "// もしくは本全体をPDFとして書き出す",
+    "sampleMarkdown": "# こんにちは世界\\n\\nここに本文を書きます。"
   },
   "CodeBlock": {
     "copy": "コピー",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "コードをクリップボードにコピーしました",
     "codeAriaLabel": "コードサンプル",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "このコード例を編集可能なサンプルとしてCodePenで開く（新しいウィンドウ）"
+    "openInCodePenAriaLabel": "このコード例を編集可能なサンプルとしてCodePenで開く（新しいウィンドウ）",
+    "plainText": "テキスト"
   },
   "Footer": {
     "footerNav": "フッターナビゲーション",
@@ -8514,5 +8520,19 @@
     "reportTitle": "問題の報告",
     "reportText": "利用しづらい箇所やアクセシビリティ上の障壁にお気づきの際は、<issuesLink>GitHub</issuesLink>にてissueを作成し、該当ページ・操作内容・お使いのブラウザーや支援技術をお知らせください。",
     "aaaTitle": "WCAGの3つの適合レベル（A、AA、AAA）の中で最も高いレベル"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "単元",
+    "composedHeading": "単元の見出し",
+    "composedFlow": "本文（flow）…",
+    "composedFeatured": "注目コンテンツ…",
+    "exerciseGapLine": "首都は :gap[東京] です。",
+    "exerciseSolutionNote": "指導者向け解説…",
+    "marksChapter": "第1章",
+    "marksHighlighted": "ハイライト本文",
+    "marksNextParagraph": "次の段落…",
+    "calloutChipWord": "重要",
+    "calloutSpanWord": "引用",
+    "pageMark": "p. {page}"
   }
 }

@@ -288,7 +288,7 @@ export function LightTable({
           className="cb-lt-stage"
           role="group"
           tabIndex={0}
-          aria-roledescription="carousel"
+          aria-roledescription={t("carouselRole")}
           aria-label={t("lightTableLabel")}
           onPointerEnter={() => setEngaged(true)}
           onFocus={() => setEngaged(true)}

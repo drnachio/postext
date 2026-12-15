@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Figure } from "../Figure";
 import { Box, DropShadowDef, Label, colorTokens } from "../primitives";
 
@@ -15,7 +16,8 @@ export interface CalloutAnatomyLabels {
   paraStyleLabel: string;
 }
 
-export function CalloutAnatomy({ labels }: { labels: CalloutAnatomyLabels }) {
+export async function CalloutAnatomy({ labels }: { labels: CalloutAnatomyLabels }) {
+  const t = await getTranslations("DocsIllustrations");
   const blue = colorTokens.blue;
   const orange = colorTokens.orange;
   const purple = colorTokens.purple;
@@ -55,13 +57,13 @@ export function CalloutAnatomy({ labels }: { labels: CalloutAnatomyLabels }) {
       {/* Chip example */}
       <rect x={446} y={64} width={310} height={46} rx={6} fill="var(--svg-legend-fill)" stroke="var(--svg-legend-stroke)" />
       <rect x={460} y={76} width={88} height={22} rx={11} fill={orange.fill} stroke={orange.stroke} strokeWidth={1.4} />
-      <Label x={504} y={91} anchor="middle" size={9} mono bold color="orange">{":chip[clave]"}</Label>
+      <Label x={504} y={91} anchor="middle" size={9} mono bold color="orange">{`:chip[${t("calloutChipWord")}]`}</Label>
       <Label x={562} y={91} size={9.5} color="dark">{labels.chipLabel}</Label>
 
       {/* Span example */}
       <rect x={446} y={122} width={310} height={46} rx={6} fill="var(--svg-legend-fill)" stroke="var(--svg-legend-stroke)" />
       <rect x={460} y={134} width={96} height={22} rx={4} fill={purple.fill} stroke={purple.stroke} strokeWidth={1.4} />
-      <Label x={508} y={149} anchor="middle" size={9} mono bold color="purple">{":span[cita]"}</Label>
+      <Label x={508} y={149} anchor="middle" size={9} mono bold color="purple">{`:span[${t("calloutSpanWord")}]`}</Label>
       <Label x={570} y={149} size={9.5} color="dark">{labels.spanLabel}</Label>
 
       {/* Paragraph style example */}

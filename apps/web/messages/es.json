@@ -307,7 +307,10 @@
     "next": "Siguiente",
     "chapterBoundary": "{direction} · Capítulo {number} · {chapter}",
     "recipeNumber": "N.º {number}",
-    "aboutRecipe": "Ficha de esta receta"
+    "aboutRecipe": "Ficha de esta receta",
+    "pageMark": "p. {page}",
+    "carouselRole": "carrusel",
+    "slideRole": "diapositiva"
   },
   "DocsSearch": {
     "triggerPlaceholder": "Buscar en docs…",
@@ -324,7 +327,8 @@
     "groupDocs": "Documentación",
     "groupCookbook": "Recetario",
     "recipeKicker": "Receta",
-    "warningKicker": "Aviso de maquetación"
+    "warningKicker": "Aviso de maquetación",
+    "closeAriaLabel": "Cerrar búsqueda"
   },
   "Hero": {
     "kicker": "Motor editorial de código abierto",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// Tu primer documento con Postext",
     "lead": "Un paquete ligero en TypeScript, sin servidor ni binarios nativos. Suma postext-pdf cuando quieras exportar a imprenta.",
     "commentCanvas": "// Pinta la primera página en un canvas",
-    "commentPdf": "// O exporta el libro completo a PDF"
+    "commentPdf": "// O exporta el libro completo a PDF",
+    "sampleMarkdown": "# Hola mundo\\n\\nTu texto aquí."
   },
   "CodeBlock": {
     "copy": "Copiar",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "Código copiado al portapapeles",
     "codeAriaLabel": "Ejemplo de código",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "Abrir este ejemplo editable en CodePen (nueva ventana)"
+    "openInCodePenAriaLabel": "Abrir este ejemplo editable en CodePen (nueva ventana)",
+    "plainText": "Texto"
   },
   "Footer": {
     "footerNav": "Navegación del pie de página",
@@ -8514,5 +8520,19 @@
     "reportTitle": "Comunicar un problema",
     "reportText": "Si encuentras cualquier barrera o algo que te impida usar la web con comodidad, abre una incidencia en <issuesLink>GitHub</issuesLink> indicándonos la página, qué estabas haciendo y qué navegador o tecnología de apoyo utilizas.",
     "aaaTitle": "el nivel de conformidad más exigente de las pautas WCAG (A, AA y AAA)"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "tema",
+    "composedHeading": "Título del tema",
+    "composedFlow": "Texto principal (flow)…",
+    "composedFeatured": "Contenido destacado…",
+    "exerciseGapLine": "La capital es :gap[Madrid].",
+    "exerciseSolutionNote": "Explicación docente…",
+    "marksChapter": "Capítulo 1",
+    "marksHighlighted": "texto resaltado",
+    "marksNextParagraph": "Párrafo siguiente…",
+    "calloutChipWord": "clave",
+    "calloutSpanWord": "cita",
+    "pageMark": "p. {page}"
   }
 }

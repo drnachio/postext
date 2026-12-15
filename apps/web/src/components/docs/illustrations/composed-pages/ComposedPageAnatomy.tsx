@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Figure } from "../Figure";
 import { ArrowMarker, Box, DropShadowDef, Label, colorTokens } from "../primitives";
 
@@ -19,11 +20,14 @@ export interface ComposedPageAnatomyLabels {
   equals: string;
 }
 
-export function ComposedPageAnatomy({ labels }: { labels: ComposedPageAnatomyLabels }) {
+export async function ComposedPageAnatomy({ labels }: { labels: ComposedPageAnatomyLabels }) {
+  const t = await getTranslations("DocsIllustrations");
   const blue = colorTokens.blue;
   const orange = colorTokens.orange;
   const green = colorTokens.green;
   const pink = colorTokens.pink;
+  const cardSlot = labels.slotCard.replace(/^slot:\s*/i, "").trim();
+  const photoSlot = labels.slotPhoto.replace(/^slot:\s*/i, "").trim();
 
   return (
     <Figure title={labels.title} desc={labels.desc} caption={labels.caption} viewBox="0 0 820 310" maxWidth={820}>
@@ -60,13 +64,13 @@ export function ComposedPageAnatomy({ labels }: { labels: ComposedPageAnatomyLab
       <Label x={404} y={64} anchor="middle" size={9.5} mono color="mid">{labels.markdownSub}</Label>
 
       <rect x={308} y={80} width={192} height={188} rx={5} fill="var(--svg-legend-fill)" stroke="var(--svg-legend-stroke)" strokeWidth={1} />
-      <Label x={318} y={100} size={9} mono bold color="blue">{"::::page{template=\"tema\"}"}</Label>
-      <Label x={318} y={120} size={9} mono color="dark">{"# Título del tema"}</Label>
-      <Label x={318} y={142} size={9} mono bold color="green">{"Texto principal (flow)…"}</Label>
-      <Label x={318} y={164} size={9} mono bold color="orange">{":::frame{slot=\"caja\"}"}</Label>
-      <Label x={328} y={180} size={8.5} mono color="mid">{"Contenido destacado…"}</Label>
+      <Label x={318} y={100} size={9} mono bold color="blue">{`::::page{template="${t("composedTemplate")}"}`}</Label>
+      <Label x={318} y={120} size={9} mono color="dark">{`# ${t("composedHeading")}`}</Label>
+      <Label x={318} y={142} size={9} mono bold color="green">{t("composedFlow")}</Label>
+      <Label x={318} y={164} size={9} mono bold color="orange">{`:::frame{slot="${cardSlot}"}`}</Label>
+      <Label x={328} y={180} size={8.5} mono color="mid">{t("composedFeatured")}</Label>
       <Label x={318} y={196} size={9} mono bold color="orange">{":::"}</Label>
-      <Label x={318} y={218} size={9} mono bold color="pink">{"::resource{slot=\"foto\"}"}</Label>
+      <Label x={318} y={218} size={9} mono bold color="pink">{`::resource{slot="${photoSlot}"}`}</Label>
       <Label x={318} y={248} size={9} mono bold color="blue">{"::::"}</Label>
 
       {/* Arrow to result */}
