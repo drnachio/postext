@@ -713,12 +713,12 @@ class Writer {
     const widths = node.columnWidths && node.columnWidths.every((w) => w > 0) ? node.columnWidths : undefined;
     const total = widths?.reduce((a, b) => a + b, 0) ?? 0;
     const cols = widths ? `<colgroup>${widths.map((w) => `<col style="width:${Math.round((w / total) * 1000) / 10}%"/>`).join('')}</colgroup>\n` : '';
-    const caption = node.caption.length > 0 ? `<caption${node.captionAbove ? '' : ' class="pt-caption-below"'}>${this.caption(node.caption)}</caption>\n` : '';
-    const thead = head.length > 0 ? `<thead>\n${head.map((r) => row(r, true)).join('\n')}\n</thead>\n` : '';
-    const tbody = body.length > 0 ? `<tbody>\n${body.map((r) => row(r, false)).join('\n')}\n</tbody>\n` : '';
+    const dirAttr = node.dir && node.dir !== this.dir ? ` dir="${node.dir}"` : '';
+    const caption = node.caption.length > 0 ? `<caption${dirAttr ? ` dir="${this.dir}"` : ''}${node.captionAbove ? '' : ' class="pt-caption-below"'}>${this.caption(node.caption)}</caption>\n` : '';
+    const [thead, tbody] = this.within(node.dir, () => [head.length > 0 ? `<thead>\n${head.map((r) => row(r, true)).join('\n')}\n</thead>\n` : '', body.length > 0 ? `<tbody>\n${body.map((r) => row(r, false)).join('\n')}\n</tbody>\n` : ''] as const);
     const note = node.note.length > 0 ? `\n<p class="pt-note">${this.inline(node.note)}</p>` : '';
     const pre = this.inline(node.pre);
-    return `<div${this.classAttr(['pt-table', node.typeClass])}>${pre}<table id="${node.id}"${this.classAttr([node.styleClass, widths && 'pt-table-cols'])}${tableStyleAttr(node, !!widths)}>\n${caption}${cols}${thead}${tbody}</table>${note}</div>`;
+    return `<div${this.classAttr(['pt-table', node.typeClass])}>${pre}<table id="${node.id}"${dirAttr}${this.classAttr([node.styleClass, widths && 'pt-table-cols'])}${tableStyleAttr(node, !!widths)}>\n${caption}${cols}${thead}${tbody}</table>${note}</div>`;
   }
 
   private toc(node: TocNode): string {

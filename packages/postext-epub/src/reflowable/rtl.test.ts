@@ -246,4 +246,48 @@ describe('an Arabic book', () => {
     const ltrRule = /aside\.pt-callout-note \{[^}]*padding: ([^;]+);/.exec(ltr.css)![1]!.split(' ');
     expect(Number.parseFloat(ltrRule[3]!)).toBeGreaterThan(Number.parseFloat(ltrRule[1]!));
   });
+
+  it('preserves direction and logical cell alignment on an LTR table inside an RTL book (#2168)', async () => {
+    const resources = [{
+      id: 'en-tab', typeId: 'table', kind: 'table' as const, createdAt: 0, updatedAt: 0,
+      table: {
+        direction: 'ltr' as const,
+        model: {
+          headerRowCount: 1,
+          rows: [
+            [{ content: 'Programme', isHeader: true, align: 'start' as const }, { content: 'Change', isHeader: true, align: 'end' as const }],
+            [{ content: 'Grants', align: 'start' as const }, { content: '+27%', align: 'end' as const }],
+          ],
+        },
+      },
+      placement: { position: 'here' as const },
+    }];
+    const doc = layOut('نص.\n\n::resource{id="en-tab"}', arabic, resources);
+    const { chapter } = await render([doc]);
+    expect(chapter).toContain('<table id="res-en-tab" dir="ltr">');
+    expect(chapter).toContain('<th scope="col">Programme</th><th scope="col" style="text-align:right">Change</th>');
+    expect(chapter).toContain('<td>Grants</td><td style="text-align:right">+27%</td>');
+  });
+
+  it('preserves direction and logical cell alignment on an RTL table inside an LTR book (#2168)', async () => {
+    const resources = [{
+      id: 'ar-tab', typeId: 'table', kind: 'table' as const, createdAt: 0, updatedAt: 0,
+      table: {
+        direction: 'rtl' as const,
+        model: {
+          headerRowCount: 1,
+          rows: [
+            [{ content: 'البرنامج', isHeader: true, align: 'start' as const }, { content: '٢٠٢٥', isHeader: true, align: 'end' as const }],
+            [{ content: 'منح', align: 'start' as const }, { content: '٥٢', align: 'end' as const }],
+          ],
+        },
+      },
+      placement: { position: 'here' as const },
+    }];
+    const doc = layOut('Text.\n\n::resource{id="ar-tab"}', { ...baseConfig, locale: 'en' }, resources);
+    const { chapter } = await render([doc], { metadata: { title: 'Book', language: 'en' } });
+    expect(chapter).toContain('<table id="res-ar-tab" dir="rtl">');
+    expect(chapter).toContain('<th scope="col">البرنامج</th><th scope="col" style="text-align:end">٢٠٢٥</th>');
+    expect(chapter).toContain('<td>منح</td><td style="text-align:end">٥٢</td>');
+  });
 });

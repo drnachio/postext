@@ -291,6 +291,8 @@ export interface TableNode {
   width?: number;
   /** Horizontal alignment paired with an explicit `width` (`start` | `center` | `end`). */
   align?: 'start' | 'center' | 'end';
+  /** The table's own direction (`Resource.table.direction`), when set (#2168). */
+  dir?: 'ltr' | 'rtl';
 }
 
 /** One bayt of a `:::verse` poem (#378): its ṣadr and ʿajuz, or a lone

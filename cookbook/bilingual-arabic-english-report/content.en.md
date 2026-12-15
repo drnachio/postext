@@ -1,5 +1,7 @@
 ---
 title: "التقرير السنوي ٢٠٢٥"
+author: "مؤسسة دار الضاد للترجمة"
+subtitle: "Dar al-Dad · Annual Report 2025"
 ---
 
 # التقرير السنوي ٢٠٢٥ {org="مؤسسة دار الضاد للترجمة" second="Dar al-Dad Translation Foundation · Annual Report 2025"}
@@ -20,6 +22,12 @@ title: "التقرير السنوي ٢٠٢٥"
 What pleases us most in these figures is that translation from Arabic has begun to catch up with translation into it. Five years ago, every book we supported out of Arabic was matched by more than six into it; today the ratio is two and a half to one. Two of the novels we supported appeared in Harbour Modern Classics.
 :::
 
+أطلقنا في خريف هذا العام فهرسنا المفتوح للترجمات الأدبية مع ثلاث جامعات ودار :ltr[Medina Press]{lang=en}، ليضمّ اليوم أكثر من مئتين وأربعين عنوانًا مع بيانات المترجمين والطبعات الأصلية. وبفضل هذا الجهد المشترك صارت الكتب الصادرة بدعمنا متاحة للمكتبات العامة ولطلبة الترجمة في المنطقة وخارجها.
+
+:::paragraphs{style="second" dir=ltr}
+In the autumn we also opened our public catalogue of literary translations, built with three university presses and Medina Press. It now lists more than 240 editions with translator credits and source bibliographies, making our supported titles easy to trace for public libraries and translation students.
+:::
+
 ## أرقام العام
 
 ### The year in figures {style="second-head" dir=ltr}
@@ -33,6 +41,12 @@ The table below gives the same figures in English. Grants are counted in the yea
 :::
 
 ::resource{id="figures-en"}
+
+خُصّصت نسبة ٦٢٪ من ميزانية البرامج في عام ٢٠٢٥ مباشرة لأجور المترجمين ولإعداد نماذج الترجمة التي يقرؤها الناشرون قبل توقيع العقود. وتوزّعت المنح الاثنتان والخمسون على مترجمين يعملون من تسعة بلدان، من عمّان والقاهرة وبيروت وتونس وطنجة إلى مدريد ولندن وبرلين وكوالالمبور.
+
+:::paragraphs{style="second" dir=ltr}
+62% of the 2025 programme budget went directly to translator fees and sample translations prepared for acquiring editors. The 52 grants supported translators working across nine countries, from Amman, Cairo, Beirut, Tunis and Tangier to Madrid, London, Berlin and Kuala Lumpur.
+:::
 
 ## البرامج
 
@@ -53,7 +67,17 @@ The table below gives the same figures in English. Grants are counted in the yea
 **التدريب.** تستمر الورشة الواحدة خمسة أيام، ويعمل فيها المشاركون على نص واحد بإشراف مترجمَين اثنين، أحدهما ينقل إلى العربية والآخر ينقل منها. وقد أضفنا هذا العام ورشة للترجمة الأدبية للأطفال، وأخرى لترجمة الشعر.
 
 :::paragraphs{style="second" dir=ltr}
-**Training.** Each workshop runs for five days, and its participants work on a single text with two tutors, one translating into Arabic and one out of it. This year we added a workshop on children’s literature and another on poetry.
+**Training.** Each workshop runs for five days, and participants work on one text with two tutors, one translating into Arabic and one out of it. This year we added a workshop on children’s literature and another on poetry.
+:::
+
+## آفاق ٢٠٢٦
+
+### Looking ahead to 2026 {style="second-head" dir=ltr}
+
+نفتح في مارس ٢٠٢٦ باب التقديم لإقامة خريفية جديدة لمترجمي الأدب بين العربية والإنجليزية والإسبانية والفرنسية، بالشراكة مع برنامج :ltr[Al-Qantara Literary House]{lang=en}. كما نُعدّ ستة مجلدات غير روائية في التاريخ والعمارة ودراسات البيئة، يُحرَّر كلّ منها بثنائية لغوية مع مسرد للمصطلحات.
+
+:::paragraphs{style="second" dir=ltr}
+Applications open in March 2026 for a new autumn residency for literary translators working between Arabic, English, Spanish and French, hosted with the Al-Qantara Literary House programme. We are also commissioning six non-fiction volumes in history, architecture and environmental studies, each edited bilingually with a glossary of technical terms.
 :::
 
 :::paragraphs{style="colophon" dir=ltr}

@@ -1346,18 +1346,16 @@ class DocWalker {
     // Its type's caption style (#1550): the side, and the class it hangs on.
     const { above: captionAbove, cls: typeClass } = typeCaption(this.config, res.typeId);
     if (rb.kind === 'table' && rb.table) {
+      const tableDir = res.table?.direction ?? block.direction;
+      const opposite = tableDir !== undefined && tableDir !== (this.dir ?? 'ltr');
       let node = this.tables.get(res.id);
       if (!node) {
         node = {
-          k: 'table',
-          id: idOf('res-', res.id),
-          pre: this.takePages(),
-          caption: lines(rb.captionLines),
-          captionAbove,
-          note: [],
+          k: 'table', id: idOf('res-', res.id), pre: this.takePages(),
+          caption: lines(rb.captionLines), captionAbove, note: [],
           headerRows: res.table?.model.headerRowCount ?? 0,
           ...(res.table?.model.columnWidths ? { columnWidths: res.table.model.columnWidths } : {}),
-          cells: new Map(),
+          cells: new Map(), ...(tableDir ? { dir: tableDir } : {}),
           ...(typeClass ? { typeClass } : {}), ...figurePlacement(res, block.bbox.width, rb.bodyRect.width, false, rb.typePlacement),
         };
         // A named table style is a class the stylesheet styles (#625).
@@ -1377,15 +1375,10 @@ class DocWalker {
         if (node.cells.has(k)) continue;
         const sink: TextSink = { inl: [] };
         appendLines(sink, cell.lines, cellCtx);
+        const align = opposite ? (cell.align === 'left' ? 'right' : cell.align === 'right' ? 'left' : cell.align) : cell.align;
         const c: TableCellNode = {
-          row: cell.row,
-          col: cell.col,
-          colSpan: cell.colSpan,
-          rowSpan: cell.rowSpan,
-          header: cell.isHeader,
-          align: cell.align,
-          verticalAlign: cell.verticalAlign,
-          inl: sink.inl,
+          row: cell.row, col: cell.col, colSpan: cell.colSpan, rowSpan: cell.rowSpan,
+          header: cell.isHeader, align, verticalAlign: cell.verticalAlign, inl: sink.inl,
           ...(cell.background ? { background: cell.background } : {}),
           ...(cell.alternate ? { alternate: true } : {}),
         };
