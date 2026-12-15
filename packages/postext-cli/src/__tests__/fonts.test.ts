@@ -34,6 +34,29 @@ describe('matchedVariants', () => {
     const of = (weight: number) => matchedVariants([{ weight, style: 'normal' }], five)[0]!.weight;
     expect([350, 420, 450, 600, 950].map(of)).toEqual([300, 500, 500, 900, 900]);
   });
+  // #2155: a family such as Libre Caslon Text ships 400 normal, 400 italic and
+  // 700 normal, but no 700 italic. Once recorded in meta.absent, 700 italic
+  // resolves to 400 italic instead of re-requesting a nonexistent Google Fonts face.
+  it('skips variants recorded in meta.absent and falls back to available weights or upright (#2155)', () => {
+    const partialItalic: FamilyMeta = {
+      available: true, weights: [400, 700], styles: ['normal', 'italic'], absent: ['700-italic'], checkedAt: 0,
+    };
+    const asked = [
+      { weight: 400, style: 'normal' }, { weight: 700, style: 'normal' },
+      { weight: 400, style: 'italic' }, { weight: 700, style: 'italic' },
+    ] as const;
+    expect(matchedVariants(asked, partialItalic)).toEqual([
+      { weight: 400, style: 'normal' },
+      { weight: 700, style: 'normal' },
+      { weight: 400, style: 'italic' },
+    ]);
+    const noItalicAtAll: FamilyMeta = {
+      available: true, weights: [400], styles: ['normal', 'italic'], absent: ['400-italic'], checkedAt: 0,
+    };
+    expect(matchedVariants([{ weight: 400, style: 'italic' }], noItalicAtAll)).toEqual([
+      { weight: 400, style: 'normal' },
+    ]);
+  });
 });
 
 describe('matchedFace (#757)', () => {

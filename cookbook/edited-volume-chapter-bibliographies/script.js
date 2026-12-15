@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 098 · An edited volume with a bibliography per chapter ═════
 // https://postext.dev/en/cookbook/edited-volume-chapter-bibliographies
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Libre Caslon Text & Display, IBM Plex Sans Condensed (OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Libre Caslon Text & Display, IBM Plex Sans Condensed (OFL 1.1) · Needs postext ≥ 1.137.1
 // Three essays by three contributors, each a Markdown document of its own with its own
 // BibTeX block, laid out by buildBundle as one volume: every chapter closes on its own list.
 import {
@@ -41,6 +41,7 @@ const text = (id, content, look, placement) => ({ kind: 'text', id, content, ...
 registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }));
 const citations = {
   style: 'chicago-author-date', // the humanities' author-date: (Eisenstein 1979)
+  hyphenateNames: false, // keep cited authors' surnames whole at line ends
   bibliography: {
     // 'chapter': a :::bibliography lists the works its own document cites, so a work two
     // contributors cite appears in both lists. 'book' (the default) would print one list,
@@ -123,17 +124,67 @@ const contentsOpener = { enabled: true, minHeight: mm(40), slot: { elements: [
     align: 'left' }, below('kicker', 3)),
 ] } };
 const contents = {
-  levels: [{ level: 1, fontFamily: TEXT, fontSize: pt(12.5), lineHeight: pt(LEAD),
+  levels: [{ level: 1, fontFamily: TEXT, fontSize: pt(12), lineHeight: pt(LEAD),
     numberFontFamily: LABEL, numberFontSize: pt(10), numberFontWeight: 600,
     numberColor: col('accent'), numberWidth: mm(6), numberGap: mm(3), marginBottom: pt(LEAD) }],
   pageNumber: { fontFamily: LABEL, fontSize: pt(9), fontWeight: 600, color: col('ink'),
     width: mm(7) },
-  leader: { char: '. ', gap: mm(2) },
+  leader: { char: '. ', gap: mm(1.5) },
   subtitle: tocAuthor,
 };
 // #endregion
 
-const config = () => ({
+// The references heading: the label face in red, out of the contents.
+const references = { id: 'references', toc: false, fontFamily: LABEL, fontWeight: 600,
+  italic: false, fontSize: pt(8.5), letterSpacing: pt(1.7), textTransform: 'uppercase',
+  color: col('accent'), lineHeight: pt(LEAD * 2), marginTop: pt(LEAD), marginBottom: pt(0) };
+const colophon = { id: 'colophon', placement: 'bottom', backgroundEnabled: false,
+  stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
+  padding: { top: mm(2.5), right: pt(0), bottom: pt(0), left: pt(0) }, marginBottom: pt(0),
+  body: { fontFamily: LABEL, fontSize: pt(7.5), lineHeight: pt(10.5), color: col('muted'),
+    textAlign: 'left', firstLineIndent: pt(0) } };
+const levels = [
+  // 'any': an essay opens on the next page, recto or verso, as in most edited volumes.
+  { level: 1, numberingTemplate: '{1}', marginBottom: pt(LEAD),
+    breakBefore: { enabled: true, parity: 'any' }, advancedDesign: opener },
+  { level: 2, fontFamily: TEXT, italic: true, fontSize: pt(11), lineHeight: pt(LEAD * 1.5),
+    numberingTemplate: '', marginTop: pt(LEAD * 0.5), marginBottom: pt(0) },
+];
+// Screen edition (htmlViewer.overrides): compact red title band, inline colophon, continuous flow.
+const screenCover = { enabled: true, slot: { elements: [
+  { kind: 'box', id: 'field', style: { backgroundColor: col('accent') },
+    placement: { ...at('bleed', 'top-left'), size: { width: 'fill', height: mm(62) } } },
+  text('title', '{titleText}', { fontFamily: DISPLAY, fontSize: pt(44), lineHeight: 1.02,
+    color: col('paper'), align: 'left', overflow: 'wrap' },
+  { ...at('container', 'top-left', 0, 10), size: { width: 'fill' } }),
+  text('subtitle', '{subtitle}', { fontFamily: TEXT, italic: true, fontSize: pt(14),
+    color: col('paper'), align: 'left' }, below('title', 4)),
+  text('editors', '{attr.editors}', { ...label, fontSize: pt(9), letterSpacing: pt(1.8),
+    color: col('accent') }, at('container', 'top-left', 0, 56)),
+  text('contributors', '{attr.contributors}', { fontFamily: TEXT, italic: true, fontSize: pt(12),
+    color: col('ink'), align: 'left' }, below('editors', 2.5)),
+  text('imprint', '{attr.imprint}', { ...label, fontWeight: 500, fontSize: pt(7.5),
+    letterSpacing: pt(1.5), color: col('muted') }, below('contributors', 3.5)),
+] } };
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14) } },
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [
+    { ...levels[0], breakBefore: { enabled: false }, marginTop: pt(LEAD * 2),
+      advancedDesign: { ...opener, minHeight: pt(0) } },
+    levels[1],
+  ] },
+  headingStyles: [
+    { id: 'cover', ...bare, breakBefore: { enabled: false }, advancedDesign: screenCover,
+      marginBottom: pt(LEAD) },
+    { id: 'contents', ...bare, breakBefore: { enabled: false }, marginTop: pt(LEAD * 0.5),
+      advancedDesign: { ...contentsOpener, minHeight: mm(20) }, marginBottom: pt(0) },
+    references,
+  ],
+  calloutStyles: [{ ...colophon, placement: 'here', marginTop: pt(LEAD), marginBottom: pt(LEAD) }],
+};
+
+const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette,
   citations,
@@ -149,30 +200,17 @@ const config = () => ({
   // 'remainder': a subhead that opens a page keeps the half line above it and stands as
   // close to its text as the subheads set in mid-page.
   headings: { fontFamily: DISPLAY, fontWeight: 400, color: col('ink'),
-    columnHeadSpace: 'remainder', levels: [
-    // 'any': an essay opens on the next page, recto or verso, as in most edited volumes.
-    { level: 1, numberingTemplate: '{1}', marginBottom: pt(LEAD),
-      breakBefore: { enabled: true, parity: 'any' }, advancedDesign: opener },
-    { level: 2, fontFamily: TEXT, italic: true, fontSize: pt(11), lineHeight: pt(LEAD * 1.5),
-      numberingTemplate: '', marginTop: pt(LEAD * 0.5), marginBottom: pt(0) },
-  ] },
+    columnHeadSpace: 'remainder', levels },
   headingStyles: [
     { id: 'cover', ...bare, span: 'page', advancedDesign: cover, marginBottom: pt(0) },
     { id: 'contents', ...bare, advancedDesign: contentsOpener, marginBottom: pt(0) },
-    // The references heading: the label face in red, out of the contents.
-    { id: 'references', toc: false, fontFamily: LABEL, fontWeight: 600, italic: false,
-      fontSize: pt(8.5),
-      letterSpacing: pt(1.7), textTransform: 'uppercase', color: col('accent'),
-      lineHeight: pt(LEAD * 2), marginTop: pt(LEAD), marginBottom: pt(0) },
+    references,
   ],
   toc: contents,
-  calloutStyles: [{ id: 'colophon', placement: 'bottom', backgroundEnabled: false,
-    stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
-    padding: { top: mm(2.5), right: pt(0), bottom: pt(0), left: pt(0) }, marginBottom: pt(0),
-    body: { fontFamily: LABEL, fontSize: pt(7.5), lineHeight: pt(10.5), color: col('muted'),
-      textAlign: 'left', firstLineIndent: pt(0) } }],
+  calloutStyles: [colophon],
   header, footer,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const front = /* @content */ ''; // title page and contents (content.<lang>.md)
@@ -183,7 +221,7 @@ const ferrer = /* @content:ferrer */ '';
 // A chapter's :::bibliography lists what that document cites; one Markdown file holding all
 // three essays would make every list repeat the works of the chapters before it.
 const chapters = [front, lowe, okafor, ferrer].map((markdown) => ({ markdown }));
-const book = () => buildBundle({ chapters, config: config(), resources: [] });
+const book = () => buildBundle({ chapters, config, resources: [] });
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
@@ -195,7 +233,7 @@ const FONTS = { // text, display and label faces
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const all = chapters.map((chapter) => chapter.markdown).join('\n');
-await prepareFonts(all, config(), kitFonts(FONTS));
+await prepareFonts(all, config, kitFonts(FONTS));
 const docs = await withLoadedFonts(book,
   { ...kitFonts(FONTS), text: all }); // one VDTDocument per Markdown document
 showPages(docs, { title: t({ en: 'The Working Page', es: 'La página en obra' }) });

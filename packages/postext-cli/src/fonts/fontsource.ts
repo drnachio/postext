@@ -18,7 +18,8 @@ export function defaultCacheDir(): string {
 }
 
 export const slug = (family: string) => family.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const variantFile = (v: FontVariantUse) => `${v.weight}-${v.style}.ttf`;
+export const variantKey = (v: FontVariantUse) => `${v.weight}-${v.style}`;
+export const variantFile = (v: FontVariantUse) => `${variantKey(v)}.ttf`;
 
 export interface FamilyMeta {
   /** False when neither Google Fonts nor Fontsource has the family. */
@@ -30,6 +31,10 @@ export interface FamilyMeta {
    *  Fontsource carries that Google Fonts does not (Commit Mono, FiraGO):
    *  downloaded from there (#689). */
   files?: Record<string, string>;
+  /** Variant keys (`700-italic`) the remote service declined to supply
+   *  (Google Fonts omitted them or answered 400; Fontsource answered 404),
+   *  so subsequent runs do not retry them (#2155). */
+  absent?: string[];
   /** The shape of this record: one written before Fontsource's own
    *  families were read (no `v`) is asked again when it says unavailable. */
   v?: number;
@@ -103,9 +108,32 @@ export async function familyMeta(family: string, dir: string, offline: boolean):
   return meta;
 }
 
+export function recordAbsent(dir: string, meta: FamilyMeta, variants: readonly FontVariantUse[]): void {
+  if (variants.length === 0) return;
+  const set = new Set(meta.absent ?? []);
+  let changed = false;
+  for (const v of variants) {
+    const k = variantKey(v);
+    if (!set.has(k)) { set.add(k); changed = true; }
+  }
+  if (!changed) return;
+  meta.absent = [...set].sort();
+  ensureDir(dir);
+  writeFileSync(join(dir, 'meta.json'), JSON.stringify(meta));
+}
+
 function matchedAvailable(v: FontVariantUse, meta: FamilyMeta): FontVariantUse {
-  const style = meta.styles.includes(v.style) ? v.style : 'normal';
-  const weights = meta.weights.length > 0 ? meta.weights : [400];
+  const absent = meta.absent?.length ? new Set(meta.absent) : undefined;
+  const allWeights = meta.weights.length > 0 ? meta.weights : [400];
+  const forStyle = (s: 'normal' | 'italic') =>
+    absent ? allWeights.filter((w) => !absent.has(`${w}-${s}`)) : allWeights;
+  let style: 'normal' | 'italic' = meta.styles.includes(v.style) ? v.style : 'normal';
+  let weights = forStyle(style);
+  if (weights.length === 0 && style === 'italic') {
+    style = 'normal';
+    weights = forStyle('normal');
+  }
+  if (weights.length === 0) weights = allWeights;
   return { weight: cssWeightOrder(v.weight, weights)[0]!, style };
 }
 
@@ -125,20 +153,24 @@ export function matchedVariants(variants: readonly FontVariantUse[], meta: Famil
 
 /** Download the variants of a Google family into `dir` (static TrueType
  *  files: the Google Fonts CSS API answers a client that is not a browser
- *  with whole `.ttf` instances, one per weight and style). */
-export async function download(family: string, variants: FontVariantUse[], dir: string, files?: Record<string, string>): Promise<void> {
+ *  with whole `.ttf` instances, one per weight and style). Returns any
+ *  requested variants the remote service does not ship (#2155). */
+export async function download(family: string, variants: FontVariantUse[], dir: string, files?: Record<string, string>): Promise<FontVariantUse[]> {
   // A family Google Fonts does not have: Fontsource's own files.
   if (files) {
     ensureDir(dir);
+    const unshipped: FontVariantUse[] = [];
     await Promise.all(variants.map(async (v) => {
-      const src = files[`${v.weight}-${v.style}`];
+      const src = files[variantKey(v)];
       const file = join(dir, variantFile(v));
-      if (!src || existsSync(file)) return;
+      if (existsSync(file)) return;
+      if (!src) { unshipped.push(v); return; }
       const font = await fetch(src);
+      if (font.status === 404) { unshipped.push(v); return; }
       if (!font.ok) throw new Error(`Could not download ${src}: ${font.status}`);
       writeFileSync(file, new Uint8Array(await font.arrayBuffer()));
     }));
-    return;
+    return unshipped;
   }
   const tuples = [...new Set(variants.map((v) => `${v.style === 'italic' ? 1 : 0},${v.weight}`))].sort((a, b) => {
     const [ia, wa] = a.split(',').map(Number);
@@ -147,17 +179,24 @@ export async function download(family: string, variants: FontVariantUse[], dir: 
   });
   const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}:ital,wght@${tuples.join(';')}`;
   const res = await fetch(url);
+  // Google Fonts answers 400 when none of the requested weight/style tuples
+  // exist in the family (e.g. 700 italic of Libre Caslon Text, #2155).
+  if (res.status === 400) return [...variants];
   if (!res.ok) throw new Error(`Google Fonts answered ${res.status} for "${family}"`);
   const css = await res.text();
   ensureDir(dir);
   const faces = [...css.matchAll(/font-style:\s*(\w+);\s*font-weight:\s*(\d+);[^}]*?url\(([^)]+)\)/g)];
+  const received = new Set<string>();
   await Promise.all(faces.map(async ([, style, weight, src]) => {
-    const file = join(dir, variantFile({ weight: Number(weight), style: style === 'italic' ? 'italic' : 'normal' }));
+    const v: FontVariantUse = { weight: Number(weight), style: style === 'italic' ? 'italic' : 'normal' };
+    received.add(variantKey(v));
+    const file = join(dir, variantFile(v));
     if (existsSync(file)) return;
     const font = await fetch(src!);
     if (!font.ok) throw new Error(`Could not download ${src}: ${font.status}`);
     writeFileSync(file, new Uint8Array(await font.arrayBuffer()));
   }));
+  return variants.filter((v) => !received.has(variantKey(v)));
 }
 
 // ---------------------------------------------------------------------------

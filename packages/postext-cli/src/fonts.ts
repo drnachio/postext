@@ -28,7 +28,7 @@ import { FALLBACK_FAMILY, EMBEDDED_FACES, readEmbedded } from './assets';
 import type { Book } from './input';
 import type { Reporter, Warning } from './log';
 import { fontBytes, scanFontDir } from './fonts/fontFiles';
-import { defaultCacheDir, wantedVariants, type FamilyMeta, slug, familyMeta, matchedVariants, variantFile, download } from './fonts/fontsource';
+import { defaultCacheDir, wantedVariants, type FamilyMeta, slug, familyMeta, matchedVariants, variantFile, variantKey, recordAbsent, download } from './fonts/fontsource';
 import { matchedFace, register, registerStandIns, registerFeatureFamily } from './fonts/skia';
 
 export { matchedFace, skiaFontShorthand, fileStyleFlags, restyleFace } from './fonts/skia';
@@ -148,7 +148,12 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
   const ships = (family: string, meta: FamilyMeta | undefined) => {
     if (!meta?.available) return;
     const styles = meta.styles.length > 0 ? meta.styles : ['normal' as const];
-    shipped.set(family.toLowerCase(), meta.weights.flatMap((weight) => styles.map((style) => ({ weight, style }))));
+    const absent = meta.absent?.length ? new Set(meta.absent) : undefined;
+    shipped.set(
+      family.toLowerCase(),
+      meta.weights.flatMap((weight) => styles.map((style) => ({ weight, style })))
+        .filter((v) => !absent?.has(variantKey(v))),
+    );
   };
   // The faces of one family the book does not carry: --font-dir, the
   // embedded faces, the cache and Google Fonts or Fontsource, variant by
@@ -166,13 +171,19 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
       const meta = await familyMeta(family, dir, options.offline);
       ships(family, meta);
       if (meta?.available) {
-        const targets = matchedVariants(missing, meta)
+        let targets = matchedVariants(missing, meta)
           .filter((v) => !found.some((f) => f.weight === v.weight && f.style === v.style));
         const absent = targets.filter((v) => !existsSync(join(dir, variantFile(v))));
         if (absent.length > 0 && !options.offline) {
           reporter.info(`downloading ${family} (${absent.map((v) => `${v.weight}${v.style === 'italic' ? ' italic' : ''}`).join(', ')}) from ${meta.files ? 'Fontsource' : 'Google Fonts'}`);
           try {
-            await download(family, absent, dir, meta.files);
+            const unshipped = await download(family, absent, dir, meta.files);
+            if (unshipped.length > 0) {
+              recordAbsent(dir, meta, unshipped);
+              ships(family, meta);
+              targets = matchedVariants(missing, meta)
+                .filter((v) => !found.some((f) => f.weight === v.weight && f.style === v.style));
+            }
           } catch (err) {
             reporter.warn({ kind: 'fontDownload', severity: 'warning', message: `${family}: ${(err as Error).message}` });
           }
