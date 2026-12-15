@@ -52,8 +52,16 @@ const nextConfig: NextConfig = {
   // them would carry public/'s fonts, presets and captures in its server
   // function, growing with each recipe. Those routes are prerendered and
   // public/ is served statically, so no server code reads these at runtime.
+  // The same goes for the recipes' own pictures and videos in the repo's
+  // cookbook/ (#2225): they tipped [locale]/cookbook/[slug] past Vercel's
+  // 250 MB function limit.
   outputFileTracingExcludes: {
-    "/*": ["public/fonts/**", "public/presets/**", "public/cookbook/**"],
+    "/*": [
+      "public/fonts/**",
+      "public/presets/**",
+      "public/cookbook/**",
+      "../../cookbook/*/assets/**/*.{jpg,jpeg,png,webp,avif,gif,mp4,webm,mov}",
+    ],
   },
   // Cookbook media carry a content hash (`?v=<hash8>`, lib/cookbook/images):
   // a versioned URL never changes. Unversioned ones (JSON-LD) revalidate.
