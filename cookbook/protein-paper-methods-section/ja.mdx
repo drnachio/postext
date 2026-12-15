@@ -16,7 +16,7 @@ A4に組んだ生命科学の学術誌論文5ページ。Jumperらの*Highly acc
 
 ### 1 · 二つの参考文献リストと一つの番号
 
-コードは上の[手短な答え](#手短な答え)です。引用は初出順に番号が振られるので、番号を続けるための設定は要りません。Methodsで初めて引用されるjackhmmerは36、本文ですでに引用されたAmber力場は30のままです。リストは`:::bibliography{scope=new}`で組みます。これは、それより前のリストが載せていない文献だけを並べます。スクリプトは同じブロックをDiscussionの後とMethodsの後に置くので、一つ目は1–35、二つ目は36–55を組み、Amberは繰り返されません。Methodsの見出しは独自のスタイルを付けた第1レベルの見出しです。その`bodyStyle`がセクションを8.2 pt、行送り10.8 ptで組み、`breakBefore: { enabled: false }`で段の中にとどめ、`runningChapter: false`で柱を論文の表題のままにします。自分の論文では、`.bib`の書き出しを`:::references{format=bibtex}`ブロックに貼り付け、語の直後に`[@key]`で引用し、`nature`を投稿先のスタイルに替えます。
+コードは上の[手短な答え](#手短な答え)です。引用は初出順に番号が振られるので、番号を続けるための設定は要りません。Methodsで初めて引用されるjackhmmerは36、本文ですでに引用されたAmber力場は30のままです。リストは`:::bibliography{scope=new}`で組みます。これは、それより前のリストが載せていない文献だけを並べます。スクリプトは同じブロックをDiscussionの後とMethodsの後に置くので、一つ目は1–35、二つ目は36–55を組み、Amberは繰り返されません。`link: true`は各上付き番号をPDFと画面上で対応する文献へのリンクにし、`hyphenateNames: false`は引用した著者の姓が行末で分断されないようにします。Methodsの見出しは独自のスタイルを付けた第1レベルの見出しです。その`bodyStyle`がセクションを8.2 pt、行送り10.8 ptで組み、`breakBefore: { enabled: false }`で段の中にとどめ、`runningChapter: false`で柱を論文の表題のままにします。自分の論文では、`.bib`の書き出しを`:::references{format=bibtex}`ブロックに貼り付け、語の直後に`[@key]`で引用し、`nature`を投稿先のスタイルに替えます。
 
 ### 2 · 34名の著者を収める表題ブロック
 

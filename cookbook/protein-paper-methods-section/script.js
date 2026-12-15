@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 139 · A protein paper with a Methods section ════════════
 // https://postext.dev/en/cookbook/protein-paper-methods-section
 // Code: MIT · Text: Jumper et al. 2021, abridged (CC BY 4.0) · Figures: drawn in code
-// Fonts: Noto Serif, Noto Sans (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Noto Serif, Noto Sans (SIL OFL 1.1) · Needs postext ≥ 1.137.12
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine, registerResourceImage,
   defaultResourceTypes, inlineSvgFonts,
@@ -35,6 +35,8 @@ const SMALL = 10.8; // pt: the Methods, at 8.2 pt
 registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }));
 const citations = {
   style: 'nature', // raised 1–4, "Nature 577, 706–710 (2020)." entries
+  link: true, // each raised number jumps to its reference, in the PDF and on screen
+  hyphenateNames: false, // keep cited authors' surnames whole at line ends
   bibliography: { fontSize: em(0.8), lineHeight: pt(9.6), entrySpacing: pt(0.8),
     labelWidth: mm(5), labelAlign: 'right' }, // 9. and 10. end together
 };
@@ -51,27 +53,28 @@ const methods = { id: 'methods', numbered: false, runningChapter: false,
 const text = (id, content, family, size, extra) => ({ kind: 'text', id, content, align: 'left',
   fontFamily: family, fontSize: pt(size), color: col('ink'), overflow: 'wrap', ...extra });
 const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
-  ...(width && { size: { width: mm(width), height: 'auto' } }) });
+  ...(width && { size: { width: width === 'fill' ? 'fill' : mm(width), height: 'auto' } }) });
 const caps = { fontFamily: SANS, fontWeight: 600, letterSpacing: pt(1.4),
   textTransform: 'uppercase' };
-const titleBlock = { enabled: true,
-  minHeight: mm(50),
+const makeTitleBlock = (side, titleWidth, titleSize = 23, minH = 50) => ({ enabled: true,
+  minHeight: mm(minH),
   slot: { elements: [
     { kind: 'box', id: 'band', style: { backgroundColor: col('accent') },
       placement: { anchor: { to: 'page', edge: 'top-left' },
         size: { width: 'fill', height: mm(14) } } },
     text('kicker', '{attr.kicker}', SANS, 8.5, { ...caps, color: col('paper'),
-      placement: at('page', 'top-left', INNER, 5.6, 120) }),
-    text('title', '{titleText}', SANS, 23, { fontWeight: 700, lineHeight: 1.12,
-      placement: at('container', 'top-left', 0, 1, MEASURE - 30) }),
+      placement: at('page', 'top-left', side, 5.6, 120) }),
+    text('title', '{titleText}', SANS, titleSize, { fontWeight: 700, lineHeight: 1.12,
+      placement: at('container', 'top-left', 0, 1, titleWidth) }),
     text('authors', '{attr.authors}', SANS, 7.4, { inlineMarks: true, lineHeight: 1.42,
-      placement: at('#title', 'below', 0, 4, MEASURE) }),
+      placement: at('#title', 'below', 0, 4, 'fill') }),
     { kind: 'rule', id: 'rule', thickness: pt(0.5), color: col('rule'),
-      placement: at('#authors', 'below', 0, 3, MEASURE) },
+      placement: at('#authors', 'below', 0, 3, 'fill') },
     text('source', '{attr.source}', SANS, 7, { color: col('muted'),
-      placement: at('#rule', 'below', 0, 1.6, MEASURE) }),
+      placement: at('#rule', 'below', 0, 1.6, 'fill') }),
   ] },
-};
+});
+const titleBlock = makeTitleBlock(INNER, MEASURE - 30);
 // #endregion
 
 const flat = { border: { enabled: false }, backgroundEnabled: false, marginTop: pt(0),
@@ -100,17 +103,15 @@ const header = { elements: [
 const footer = { elements: [text('licence', FURNITURE[1], SANS, 7, { pages: 'opener',
   color: col('muted'), placement: at('page', 'bottom-left', INNER, -12, 150) })] };
 
-const config = () => ({
+const art = (advancedDesign) => ({ id: 'article', numbered: false, span: 'page', advancedDesign });
+const config = {
   locale: 'en-gb',
   // Nature's labels: "Fig. 1 | Title." and "Table 1 | Title.", numbered 1, 2… not 1.1
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type,
     numberingTemplate: '{n}', captionPrefix: type.id === 'figure' ? 'Fig.' : type.name })),
   colorPalette, citations, header, footer, calloutStyles,
   checks: { contentInConfig: { allow: FURNITURE } },
-  headingStyles: [
-    { id: 'article', numbered: false, span: 'page', advancedDesign: titleBlock },
-    methods,
-  ],
+  headingStyles: [art(titleBlock), methods],
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
       mirror: true } },
@@ -132,18 +133,24 @@ const config = () => ({
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('accent'), headerColor: col('paper'), headerBold: true,
     headerFontFamily: SANS, headerFontSize: pt(7.4), bodyFontFamily: SANS,
-    bodyFontSize: pt(7.4), bodyColor: col('ink'), cellPadding: mm(1.2) },
+    bodyFontSize: pt(7.4), bodyColor: col('ink'), cellPadding: mm(1.2),
+    figureStyle: 'tabular' }, // tnum aligns digits in Table 1
   captionStyle: { fontFamily: SANS, fontSize: pt(7.6), color: col('ink'), labelBold: true,
     labelColor: col('accent'), labelSeparator: ' | ', gap: mm(2),
     note: { fontSize: pt(6.6), color: col('muted') } },
-});
+  htmlViewer: { overrides: {
+    page: { margins: { top: mm(20), bottom: mm(14) } },
+    header: { elements: [] }, footer: { elements: [] },
+    headingStyles: [art(makeTitleBlock(14, 'fill', 19, 48)), methods],
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = [/* @content */ '', references, /* @content:methods */ '', references,
   /* @content:back */ '', /* @content:refs */ '', /* @content:mrefs */ ''].join('\n\n');
 
 // #region resources: Fig. 1 across the page under the summary, the timings table in Methods
-const resources = () => [
+const resources = [
   { id: 'fig1', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
     placement: { position: 'here', span: 'page' },
     svg: { fileId: 'fig1.svg', width: 1780, height: 640 },
@@ -314,16 +321,13 @@ const figure1 = () => '<svg xmlns="http://www.w3.org/2000/svg" width="1780" heig
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { 'Noto Serif': ['400', '400i', '700', '700i'],
-  'Noto Sans': ['400', '400i', '600', '700'] };
+const FONTS = { 'Noto Serif': ['400', '400i', '700'], 'Noto Sans': ['400', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // Cα, χ, Žídek and Šali: the kit adds the greek and latin-ext files the text needs, on screen
 // and in the PDF (gotcha: latin-subset); markdown carries every content slot
 await loadSvg('fig1.svg', figure1());
-const doc = await buildDocumentWithFonts({ markdown, resources: resources() },
-  config(),
-  kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'A protein paper with a Methods section' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);
