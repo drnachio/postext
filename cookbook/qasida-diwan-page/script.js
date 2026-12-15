@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 110 · A qasida on a diwan page, in two hemistichs ═══════════
 // https://postext.dev/en/cookbook/qasida-diwan-page
 // Code: MIT · Text: al-Mutanabbī, Dīwān, ar.wikisource (PD) · Pictures: none
-// Fonts: Amiri, Aref Ruqaa, Noto Kufi Arabic (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Amiri, Aref Ruqaa, Noto Kufi Arabic (SIL OFL 1.1) · Needs postext ≥ 1.137.5
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -109,7 +109,26 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'bottom', 
   placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { y: mm(-12) } } })] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous scroll, compact half-title, no heads or folios.
+const poemHead = { level: 1, fontSize: pt(34), breakBefore: { enabled: true, parity: 'any' },
+  advancedDesign: opener };
+const [tDiwan, tPoet, tRule, tRhyme, tLatin] = titlePage.advancedDesign.slot.elements;
+const inBox = (y, size) => ({ anchor: { to: 'container', edge: 'top' },
+  offset: { y: mm(y) }, ...(size && { size }) });
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ ...poemHead, breakBefore: { enabled: false } }] },
+  headingStyles: [{ ...titlePage, span: 'column', breakBefore: { enabled: false },
+    marginBottom: mm(4), advancedDesign: { enabled: true, minHeight: mm(76), slot: { elements: [
+      { ...tDiwan, fontSize: pt(52), placement: inBox(6) },
+      { ...tPoet, placement: inBox(33) },
+      { ...tRule, placement: inBox(47, { width: mm(24) }) },
+      { ...tRhyme, placement: inBox(52) },
+      { ...tLatin, placement: inBox(63) },
+    ] } } }],
+};
+
+const config = {
   locale: 'ar', // right to left, bound on the right, digits ٠–٩ (gotcha: arabic-locale-tag)
   colorPalette,
   page: { width: mm(170), height: mm(240), dpi: 150, backgroundColor: col('paper'),
@@ -118,11 +137,11 @@ const config = () => ({
   bodyText: { fontFamily: NASKH, fontSize: pt(SIZE), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: em(1.5), indentAfterHeading: false,
-    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, ...bodyKashida },
-  // Each poem opens a page, on either side of the spine.
-  headings: { fontFamily: RUQAA, fontWeight: 700, color: col('rubric'),
-    levels: [{ level: 1, fontSize: pt(34), breakBefore: { enabled: true, parity: 'any' },
-      advancedDesign: opener }] },
+    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, avoidRunts: true,
+    ...bodyKashida },
+  // Each poem opens a page, on either side of the spine. Reflowable EPUB uses textAlign.
+  headings: { fontFamily: RUQAA, fontWeight: 700, color: col('rubric'), textAlign: 'center',
+    levels: [poemHead] },
   headingStyles: [titlePage],
   paragraphStyles: [bayt,
     { id: 'note', fontFamily: NASKH, fontSize: pt(9.5), lineHeight: pt(14), color: col('muted'),
@@ -131,8 +150,8 @@ const config = () => ({
     { id: 'colophon', fontFamily: NASKH, fontSize: pt(8), lineHeight: pt(11),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(7) },
   ],
-  header, footer,
-});
+  header, footer, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -148,7 +167,7 @@ const FONTS = { // every face the pages use, loaded before the build
 await loadFonts(FONTS, markdown);
 // The arabic file of each face, which loadFonts leaves out (gotcha: arabic-fonts-subset).
 await loadArabicFonts(FONTS, markdown);
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A qasida on a diwan page',
   es: 'Una casida en una página de diván' }) });

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "qasida-diwan-page",
-  "sourceHash": "64f201853ac0282a7d994934da8e47ab1122cbcc2645ef28a35e16fdccbc165d",
+  "sourceHash": "2ded40e24b402fc153bc37bb374a497f2668dac077113bec84eb7aefa529ebd2",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.5",
+    "postextPdf": "1.137.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.242Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T05:05:01.557Z",
   "variants": {
     "en": {
-      "hash8": "a7a83ad0",
+      "hash8": "42de377b",
       "vdtHash": "12d76e38d5446cec7b04393e1400c8f8198182fe",
       "timings": {
-        "importMs": 2121,
-        "fontsMs": 779,
-        "buildMs": 113,
-        "totalMs": 4533,
+        "importMs": 634,
+        "fontsMs": 174,
+        "buildMs": 107,
+        "totalMs": 1536,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Kufi Arabic"
         ],
         "pages": 4,
-        "ownLines": 144
+        "ownLines": 162
       },
       "pages": [
         {
@@ -121,7 +121,8 @@
       },
       "sandbox": {
         "file": "qasida-diwan-page.postext",
-        "bytes": 33920,
+        "bytes": 34754,
+        "folio": "8921750a",
         "chapters": [
           {
             "pages": 4,
@@ -141,6 +142,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -207,6 +209,13 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -244,13 +253,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 264,
-        "designElements": 15,
+        "configLeaves": 390,
+        "designElements": 25,
         "directives": [
           ":::verse",
           ":::paragraphs"
@@ -304,6 +314,7 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "text-direction"
         ],
@@ -324,12 +335,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -345,13 +351,13 @@
       }
     },
     "es": {
-      "hash8": "6c746d84",
-      "vdtHash": "016d5c98d7d22b5eb2d9be0c7b231b9e6b4d61a7",
+      "hash8": "a2e5e5a5",
+      "vdtHash": "efb1ca2d92d988457c99b2424d42cea0026bc94b",
       "timings": {
-        "importMs": 1192,
-        "fontsMs": 642,
-        "buildMs": 117,
-        "totalMs": 2928,
+        "importMs": 632,
+        "fontsMs": 179,
+        "buildMs": 107,
+        "totalMs": 1539,
         "builds": 1
       },
       "specimen": {
@@ -373,7 +379,7 @@
           "Noto Kufi Arabic"
         ],
         "pages": 4,
-        "ownLines": 144
+        "ownLines": 162
       },
       "pages": [
         {
@@ -417,7 +423,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 100990,
+          "bytes": 100642,
           "alt": "Página ٤."
         }
       ],
@@ -450,17 +456,18 @@
       },
       "pdf": {
         "file": "qasida-diwan-page.pdf",
-        "bytes": 77583,
+        "bytes": 77591,
         "pages": 4
       },
       "sandbox": {
         "file": "qasida-diwan-page.postext",
-        "bytes": 33919,
+        "bytes": 34752,
+        "folio": "8921750a",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ac5d5aba7adec2d0",
-            "lines": "6c19630ca919bd40"
+            "hash": "387670fb10b04731",
+            "lines": "cde0f03b2a262d91"
           }
         ]
       },
@@ -475,6 +482,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -541,6 +549,13 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -578,13 +593,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 264,
-        "designElements": 15,
+        "configLeaves": 390,
+        "designElements": 25,
         "directives": [
           ":::verse",
           ":::paragraphs"
@@ -638,6 +654,7 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "text-direction"
         ],
@@ -658,7 +675,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
