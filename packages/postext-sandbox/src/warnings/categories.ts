@@ -134,6 +134,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'glossaryMarginUnplaced':
     case 'dropCap':
     case 'codeOverflow':
+    case 'exerciseOverflow':
     case 'columnsTooNarrow':
     case 'afterText':
     case 'unplaced':

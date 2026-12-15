@@ -3100,6 +3100,9 @@ export interface SandboxLabels {
   warningsDropCapVertical: string;
   warningsDropCapNoLetter: string;
   warningsDropCapInBox: string;
+  warningsExerciseOverflowTitle: string;
+  warningsExerciseOverflowGrid: string;
+  warningsExerciseOverflowArea: string;
   warningsCodeOverflowTitle: string;
   warningsCodeOverflowWrap: string;
   warningsCodeOverflowShrink: string;

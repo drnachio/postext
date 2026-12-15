@@ -156,6 +156,7 @@ export type WarningKind =
   | 'openerFloat'
   | 'tocGroupSplit'
   | 'codeOverflow'
+  | 'exerciseOverflow'
   | 'floatShrunk'
   | 'floatCropped'
   | 'pictureBelowPrintSize'

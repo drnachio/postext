@@ -41,6 +41,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'glossaryMarginUnplaced':
     case 'dropCap':
     case 'codeOverflow':
+    case 'exerciseOverflow':
     case 'columnsTooNarrow':
     case 'afterText':
     case 'unplaced':
