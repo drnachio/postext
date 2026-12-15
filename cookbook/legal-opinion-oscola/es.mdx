@@ -2,7 +2,7 @@
 title: "Un dictamen jurídico citado en OSCOLA"
 summary: "Un comentario de sentencia de cuatro páginas cuyas citas [@robinson2018, para 21] salen como notas OSCOLA: casos en cursiva, cita neutra, ibid y (n 1)."
 plain: "Un comentario breve sobre una sentencia inglesa acerca de la policía. Cada sentencia, ley o artículo en que se apoya se cita en una nota numerada al pie, con el estilo de las facultades de derecho británicas."
-description: "Un comentario de sentencia con Postext: sentencias, leyes y artículos citados en notas OSCOLA, con localizadores, ibid, remisiones (n 1) y un CSL retocado."
+description: "Comentario de sentencia con Postext: casos, leyes y artículos citados en notas OSCOLA, con localizadores, ibid, remisiones (n 1) y banda burdeos."
 question: "¿Cómo cito sentencias y leyes en notas al pie con el estilo OSCOLA?"
 aliases: ["OSCOLA", "cita jurídica", "revista jurídica", "comentario de sentencia", "jurisprudencia", "tabla de sentencias", "cita neutra", "repertorios", "ibid", "derecho inglés", "common law"]
 pageNotes: { "1": "Página 1: una banda burdeos sobre la mitad superior con la línea de la revista, el nombre del caso Robinson en cursiva grande, v Chief Constable of West Yorkshire Police y la cita [2018] UKSC 4, [2018] AC 736, y el título Acción, omisión y policía; debajo, los hechos del caso y las notas 1 y 2, la segunda ibid [21].", "2": "Página 2: la sección No existe un «test de Caparo», con las notas 3 a 9: Donoghue v Stevenson, Anns, Murphy y Caparo completas, un repertorio australiano entre paréntesis y Robinson (n 1) [26–27].", "3": "Página 3: Actos y omisiones, con notas a Smith v Littlewoods, Stovin v Wise, Hill, Michael y dos artículos de revista.", "4": "Página 4: La vía legal, con la Human Rights Act 1998 citada por artículos e ibid s 7, la Compensation Act 2006, el comentario final, un colofón pequeño y las notas 17 a 23." }
@@ -22,13 +22,7 @@ El código es [la respuesta corta](#la-respuesta-corta) de arriba. OSCOLA es un 
 
 Un caso es un elemento CSL de `type: legal_case`: el nombre en `title`, el tribunal en `authority`, la serie del repertorio en `container-title` y la primera página en `page`. OSCOLA pone el año de un repertorio entre corchetes cuando el año identifica el tomo, como en los Appeal Cases, así que la receta escribe ese año en `volume`, seguido del número de tomo: `volume: "[1990] 2"` da *[1990] 2 AC 605 (HL)*. Un caso posterior a 2001 tiene además cita neutra: `authority: UKSC`, `number: "4"` e `issued: 2018` dan *[2018] UKSC 4*, y detrás va el repertorio. Una ley es `type: legislation`, con el año en el título y sin `issued`, para que el año no salga dos veces, y `[@hra1998, § 6]` cita un artículo como *s 6*.
 
-### 3 · Dos retoques al estilo incluido
-
-<Excerpt region="oscola" />
-
-El `oscola.csl` incluido pone entre corchetes el párrafo citado solo en la primera nota de un caso. Las siguientes imprimían *para 55* e *ibid 27*, y una segunda nota a la misma ley perdía su *s*. El retoque cambia una macro y una línea del XML del estilo antes de componer y lo pasa como estilo propio, sin tocar el texto ni las referencias.
-
-### 4 · El nombre del caso en la banda
+### 3 · El nombre del caso en la banda
 
 <Excerpt region="opener" />
 
@@ -36,15 +30,21 @@ La banda baja 124 mm desde el corte. El nombre del caso, las partes y la cita so
 
 <Excerpt region="palette" />
 
+### 4 · Lectura continua en pantalla
+
+<Excerpt region="screen" />
+
+En la edición web continua, `htmlViewer.overrides` compacta la banda burdeos, retira los encabezados y el folio de pie de imprenta, y lleva las notas al final (`placement: 'chapterEnd'`) para que sigan al colofón sin dejar espacio vacío.
+
 ## Variantes
 
-### Usa el estilo tal como viene
+### Pon los números de las notas en la línea
 
-Para comparar con la salida sin retocar, usa el identificador incluido. Los párrafos de las notas siguientes saldrán como *para 55*.
+Muchos repertorios jurídicos británicos mantienen la llamada volada en el texto, pero componen el número de cada nota en su tamaño normal sobre la línea de base.
 
 ```diff
--  style: 'custom', customStyle: OSCOLA, // the bundled 'oscola', patched above
-+  style: 'oscola',
+-  placement: 'column', numbering: 'chapter',
++  placement: 'column', numbering: 'chapter', noteNumberPosition: 'inline',
 ```
 
 ### Reúne las notas al final

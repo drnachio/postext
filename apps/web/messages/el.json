@@ -307,7 +307,10 @@
     "next": "Επόμενη",
     "chapterBoundary": "{direction} · Κεφάλαιο {number} · {chapter}",
     "recipeNumber": "Αρ. {number}",
-    "aboutRecipe": "Στοιχεία αυτής της συνταγής"
+    "aboutRecipe": "Στοιχεία αυτής της συνταγής",
+    "pageMark": "σ. {page}",
+    "carouselRole": "καρουζέλ",
+    "slideRole": "διαφάνεια"
   },
   "DocsSearch": {
     "triggerPlaceholder": "Αναζήτηση οδηγών…",
@@ -324,7 +327,8 @@
     "groupDocs": "Τεκμηρίωση",
     "groupCookbook": "Συνταγολόγιο",
     "recipeKicker": "Συνταγή",
-    "warningKicker": "Προειδοποίηση σελιδοποίησης"
+    "warningKicker": "Προειδοποίηση σελιδοποίησης",
+    "closeAriaLabel": "Κλείσιμο αναζήτησης"
   },
   "Hero": {
     "kicker": "Εκδοτική μηχανή ανοιχτού κώδικα",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// Το πρώτο σας έγγραφο με το Postext",
     "lead": "Ένα ελαφρύ πακέτο TypeScript, χωρίς διακομιστή και χωρίς εγγενή δυαδικά αρχεία. Προσθέστε το postext-pdf όταν θέλετε εξαγωγή για το τυπογραφείο.",
     "commentCanvas": "// Σχεδιάστε την πρώτη σελίδα σε έναν καμβά",
-    "commentPdf": "// Ή εξαγάγετε ολόκληρο το βιβλίο σε PDF"
+    "commentPdf": "// Ή εξαγάγετε ολόκληρο το βιβλίο σε PDF",
+    "sampleMarkdown": "# Γεια σου κόσμε\\n\\nΤο κείμενό σου εδώ."
   },
   "CodeBlock": {
     "copy": "Αντιγραφή",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "Ο κώδικας αντιγράφηκε στο πρόχειρο",
     "codeAriaLabel": "Παράδειγμα κώδικα",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "Άνοιγμα αυτού του επεξεργάσιμου παραδείγματος στο CodePen (νέο παράθυρο)"
+    "openInCodePenAriaLabel": "Άνοιγμα αυτού του επεξεργάσιμου παραδείγματος στο CodePen (νέο παράθυρο)",
+    "plainText": "Κείμενο"
   },
   "Footer": {
     "footerNav": "Πλοήγηση υποσέλιδου",
@@ -8514,5 +8520,19 @@
     "reportTitle": "Αναφορά προβλήματος",
     "reportText": "Αν συναντήσετε οποιοδήποτε εμπόδιο ή κάτι που δυσκολεύει τη χρήση του ιστότοπου, ανοίξτε ένα issue στο <issuesLink>GitHub</issuesLink> αναφέροντας τη σελίδα, τι προσπαθούσατε να κάνετε και ποιον περιηγητή ή υποστηρικτική τεχνολογία χρησιμοποιείτε.",
     "aaaTitle": "το πιο απαιτητικό επίπεδο συμμόρφωσης των οδηγιών WCAG (A, AA και AAA)"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "ενότητα",
+    "composedHeading": "Τίτλος ενότητας",
+    "composedFlow": "Κύριο κείμενο (flow)…",
+    "composedFeatured": "Ξεχωριστό πλαίσιο…",
+    "exerciseGapLine": "Πρωτεύουσα: :gap[Αθήνα].",
+    "exerciseSolutionNote": "Σημείωση διδάσκοντα…",
+    "marksChapter": "Κεφάλαιο 1",
+    "marksHighlighted": "επισημασμένο κείμενο",
+    "marksNextParagraph": "Επόμενη παράγραφος…",
+    "calloutChipWord": "κλειδί",
+    "calloutSpanWord": "παράθεση",
+    "pageMark": "σ. {page}"
   }
 }

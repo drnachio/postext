@@ -205,13 +205,30 @@ Postext — **движок вёрстки
 :::`,
 };
 
+const SOURCE_FILE: Record<SiteLocale, string> = {
+  en: "chapter-1.md",
+  es: "capitulo-1.md",
+  ca: "capitol-1.md",
+  de: "kapitel-1.md",
+  el: "chapter-1.md",
+  fr: "chapitre-1.md",
+  it: "capitolo-1.md",
+  pt: "capitulo-1.md",
+  ru: "chapter-1.md",
+  zh: "chapter-1.md",
+  ja: "chapter-1.md",
+  ar: "chapter-1.md",
+};
+
 export async function AboutSection() {
   const t = await getTranslations("About");
   const tl = await getTranslations("Landing");
   const pm = await getTranslations("PageMock");
   const body = [1, 2, 3, 4, 5, 6].map((i) => pm(`body${i}`));
   const locale = await getLocale();
-  const source = SOURCE[siteLocale(locale)];
+  const site = siteLocale(locale);
+  const source = SOURCE[site];
+  const sourceFile = SOURCE_FILE[site];
 
   return (
     <section aria-labelledby="about-heading" className="relative">
@@ -258,7 +275,7 @@ export async function AboutSection() {
                     <span className="size-2 rounded-full bg-gold" />
                     <span className="size-2 rounded-full bg-red" />
                   </span>
-                  <span className="ms-1 font-mono text-[0.72rem] text-slate">capitulo-1.md</span>
+                  <span dir="ltr" className="ms-1 font-mono text-[0.72rem] text-slate">{sourceFile}</span>
                 </div>
                 <pre
                   className="overflow-x-auto p-5 font-mono text-[0.78rem] leading-6 text-foreground/90 2xl:text-sm 2xl:leading-7"

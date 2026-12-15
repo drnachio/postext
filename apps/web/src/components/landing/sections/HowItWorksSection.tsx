@@ -4,7 +4,13 @@ import { ChapterOpener } from "@/components/brand/ChapterOpener";
 import { Kicker } from "@/components/brand/Kicker";
 import { CodeBlock } from "../CodeBlock";
 
-const codeRaw = `import { buildDocument, renderPage } from "postext";
+export async function HowItWorksSection() {
+  const t = await getTranslations("HowItWorks");
+  const tl = await getTranslations("Landing");
+  const api = await getTranslations("ApiPreview");
+  const locale = await getLocale();
+
+  const codeRaw = `import { buildDocument, renderPage } from "postext";
 import { renderToPdf } from "postext-pdf";
 
 const doc = buildDocument(
@@ -20,18 +26,13 @@ const doc = buildDocument(
   }
 );
 
-// Every page as an image…
+${api("commentImages")}
 const cover = renderPage(doc.pages[0], doc);
 cover.toBlob((png) => save(png, "cover.png"));
 
-// …or the whole book as a print-ready PDF
+${api("commentPdf")}
+${api("commentFonts")}
 const pdf = await renderToPdf(doc, { fontProvider });`;
-
-export async function HowItWorksSection() {
-  const t = await getTranslations("HowItWorks");
-  const tl = await getTranslations("Landing");
-  const api = await getTranslations("ApiPreview");
-  const locale = await getLocale();
 
   const steps = [1, 2, 3].map((n) => ({
     number: `3.${n}`,

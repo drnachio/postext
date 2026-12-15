@@ -307,7 +307,10 @@
     "next": "التالية",
     "chapterBoundary": "{direction} · الفصل {number} · {chapter}",
     "recipeNumber": "رقم {number}",
-    "aboutRecipe": "بطاقة هذه الوصفة"
+    "aboutRecipe": "بطاقة هذه الوصفة",
+    "pageMark": "ص {page}",
+    "carouselRole": "عرض شرائح",
+    "slideRole": "شريحة"
   },
   "DocsSearch": {
     "triggerPlaceholder": "ابحث في التوثيق…",
@@ -324,7 +327,8 @@
     "groupDocs": "التوثيق",
     "groupCookbook": "دليل الوصفات",
     "recipeKicker": "وصفة",
-    "warningKicker": "تحذير إخراج"
+    "warningKicker": "تحذير إخراج",
+    "closeAriaLabel": "إغلاق البحث"
   },
   "Hero": {
     "kicker": "محرّك إخراج تحريري مفتوح المصدر",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// أول مستند لك مع Postext",
     "lead": "حزمة TypeScript خفيفة، بلا خادم وبلا ثنائيات أصلية. أضف postext-pdf عندما تحتاج إلى التصدير للمطبعة.",
     "commentCanvas": "// ارسم الصفحة الأولى في عنصر canvas",
-    "commentPdf": "// أو صدّر الكتاب كاملًا إلى PDF"
+    "commentPdf": "// أو صدّر الكتاب كاملًا إلى PDF",
+    "sampleMarkdown": "# مرحبًا بالعالم\\n\\nاكتب نصك هنا."
   },
   "CodeBlock": {
     "copy": "نسخ",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "نُسخت الشيفرة إلى الحافظة",
     "codeAriaLabel": "مثال شيفرة",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "افتح هذا المثال القابل للتعديل في CodePen (نافذة جديدة)"
+    "openInCodePenAriaLabel": "افتح هذا المثال القابل للتعديل في CodePen (نافذة جديدة)",
+    "plainText": "نص"
   },
   "Footer": {
     "footerNav": "تنقل التذييل",
@@ -8514,5 +8520,19 @@
     "reportTitle": "الإبلاغ عن مشكلة",
     "reportText": "إذا واجهت أي عائق أو صعوبة في استخدام الموقع، يُرجى فتح مسألة (issue) على <issuesLink>GitHub</issuesLink> مع ذكر الصفحة، وما كنت تحاول القيام به، والمتصفح أو التقنية المساعدة التي تستخدمها.",
     "aaaTitle": "أعلى مستويات المطابقة في إرشادات WCAG ‏(A وAA وAAA)"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "وحدة",
+    "composedHeading": "عنوان الوحدة",
+    "composedFlow": "النص الرئيسي (flow)…",
+    "composedFeatured": "محتوى مميز…",
+    "exerciseGapLine": "العاصمة هي :gap[الرياض].",
+    "exerciseSolutionNote": "شرح المعلم…",
+    "marksChapter": "الفصل 1",
+    "marksHighlighted": "نص مميز",
+    "marksNextParagraph": "الفقرة التالية…",
+    "calloutChipWord": "مهم",
+    "calloutSpanWord": "اقتباس",
+    "pageMark": "ص {page}"
   }
 }

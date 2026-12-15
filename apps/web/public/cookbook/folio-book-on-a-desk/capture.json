@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "folio-book-on-a-desk",
-  "sourceHash": "86881b1827da59b29182a70c2c6bfe6f89fc5a18f37cf534b19d6640b9c7076a",
+  "sourceHash": "ad88616f9c01e4cac1956dd54121f6d1cafd5113371bffb8db06f9fbd9df4aa8",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:50.725Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T01:38:36.259Z",
   "variants": {
     "en": {
-      "hash8": "0194815b",
-      "vdtHash": "8b7a6324f8ac6e1659fa7db2e85ba916e6d0ae3a",
+      "hash8": "6e95741c",
+      "vdtHash": "c52e122d4b898b5c1704a7e0101ecff8a56a87d1",
       "timings": {
-        "importMs": 1841,
+        "importMs": 463,
         "fontsMs": 8,
-        "buildMs": 63,
-        "totalMs": 5066,
+        "buildMs": 50,
+        "totalMs": 1278,
         "builds": 1
       },
       "specimen": {
@@ -82,7 +82,7 @@
           "h": 1535,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 140372,
+          "bytes": 139726,
           "alt": "Page 4: After."
         }
       ],
@@ -114,13 +114,13 @@
       },
       "sandbox": {
         "file": "folio-book-on-a-desk.postext",
-        "bytes": 23834,
+        "bytes": 23812,
         "folio": "ae4134af",
         "chapters": [
           {
             "pages": 4,
-            "hash": "4fc3f05820dc8868",
-            "lines": "b23cfee616a4f0a6"
+            "hash": "00c2b15a1f613d9e",
+            "lines": "57757487fdff6cd9"
           }
         ]
       },
@@ -212,6 +212,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -243,12 +247,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 191,
+        "configLeaves": 190,
         "designElements": 8,
         "directives": [
           ":::paragraphs"
@@ -309,7 +314,8 @@
           "heading-attributes",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -333,7 +339,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

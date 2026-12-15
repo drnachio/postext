@@ -15,7 +15,7 @@ type Children = { children?: React.ReactNode };
 export function recipeMdxComponents(view: RecipeView, t: RecipeT) {
   return {
     Excerpt: (props: ExcerptProps) => <Excerpt view={view} t={t} {...props} />,
-    PageRef: (props: { page: number | string } & Children) => <PageRef view={view} {...props} />,
+    PageRef: (props: { page: number | string } & Children) => <PageRef view={view} t={t} {...props} />,
     PageShot: (props: PageShotProps) => <PageShot view={view} t={t} {...props} />,
     Gotcha: ({ id }: { id: string }) => <Gotcha view={view} t={t} id={id} />,
     Feature: ({ id, children }: { id: string } & Children) => (

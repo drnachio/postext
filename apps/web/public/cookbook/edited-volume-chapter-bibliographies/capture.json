@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "edited-volume-chapter-bibliographies",
-  "sourceHash": "efb3b008159898aea487eb682a9c19581ccb53cc0c2d90a69eebf823db0f3076",
+  "sourceHash": "8352a0c3c6638fc4fb37b8b6ca66a5cfe93345642dc321c6874d375d3805818c",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.2",
+    "postextPdf": "1.137.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:48.981Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T01:10:58.549Z",
   "variants": {
     "en": {
-      "hash8": "504ed859",
+      "hash8": "4983fa87",
       "vdtHash": "16186e5996ac2bf2f73f6eac62f2aadc7a087e0e",
       "timings": {
-        "importMs": 1036,
-        "fontsMs": 1643,
-        "buildMs": 573,
-        "totalMs": 4772,
+        "importMs": 703,
+        "fontsMs": 156,
+        "buildMs": 179,
+        "totalMs": 1654,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Libre Caslon Text"
         ],
         "pages": 10,
-        "ownLines": 187
+        "ownLines": 224
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 28626,
+          "bytes": 28910,
           "alt": "Opening page 2: Contents."
         },
         {
@@ -193,12 +193,12 @@
       },
       "pdf": {
         "file": "edited-volume-chapter-bibliographies.pdf",
-        "bytes": 130768,
+        "bytes": 130441,
         "pages": 10
       },
       "sandbox": {
         "file": "edited-volume-chapter-bibliographies.postext",
-        "bytes": 27076,
+        "bytes": 28366,
         "folio": "3594c3d3",
         "chapters": [
           {
@@ -285,6 +285,7 @@
           "citations.bibliography.lineHeight",
           "citations.bibliography.scope",
           "citations.bibliography.title",
+          "citations.hyphenateNames",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -359,6 +360,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -412,13 +421,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "toc"
         ],
-        "configLeaves": 371,
-        "designElements": 17,
+        "configLeaves": 590,
+        "designElements": 29,
         "directives": [
           ":::toc",
           ":::callout",
@@ -478,6 +488,7 @@
           "page-role-filters",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings"
@@ -497,21 +508,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.18 MB (warning at 1.0 MB for 10 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -525,13 +521,13 @@
       }
     },
     "es": {
-      "hash8": "ded79fe4",
-      "vdtHash": "27536558bfa32f0d9832c2ddb4ce59a925174179",
+      "hash8": "bcff1be3",
+      "vdtHash": "9c45586ccbd0018b10f334e50e62126e4dd62612",
       "timings": {
-        "importMs": 1285,
-        "fontsMs": 428,
-        "buildMs": 580,
-        "totalMs": 4630,
+        "importMs": 703,
+        "fontsMs": 149,
+        "buildMs": 183,
+        "totalMs": 1655,
         "builds": 1
       },
       "specimen": {
@@ -553,7 +549,7 @@
           "Libre Caslon Text"
         ],
         "pages": 10,
-        "ownLines": 187
+        "ownLines": 224
       },
       "pages": [
         {
@@ -575,7 +571,7 @@
           "h": 1516,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 28732,
+          "bytes": 28696,
           "alt": "Página de apertura 2: Índice."
         },
         {
@@ -630,7 +626,7 @@
           "h": 1516,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 177644,
+          "bytes": 177664,
           "alt": "Página 7: Circuitos y modelos."
         },
         {
@@ -707,12 +703,12 @@
       },
       "pdf": {
         "file": "edited-volume-chapter-bibliographies.pdf",
-        "bytes": 140303,
+        "bytes": 139816,
         "pages": 10
       },
       "sandbox": {
         "file": "edited-volume-chapter-bibliographies.postext",
-        "bytes": 26791,
+        "bytes": 28091,
         "folio": "3594c3d3",
         "chapters": [
           {
@@ -727,8 +723,8 @@
           },
           {
             "pages": 3,
-            "hash": "28e1e4f62e9e662a",
-            "lines": "c06d9ebb0dd76f53"
+            "hash": "4074b09e59f2d9d8",
+            "lines": "fb5805b648283a06"
           },
           {
             "pages": 2,
@@ -799,6 +795,7 @@
           "citations.bibliography.lineHeight",
           "citations.bibliography.scope",
           "citations.bibliography.title",
+          "citations.hyphenateNames",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -873,6 +870,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -926,13 +931,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "toc"
         ],
-        "configLeaves": 371,
-        "designElements": 17,
+        "configLeaves": 590,
+        "designElements": 29,
         "directives": [
           ":::toc",
           ":::callout",
@@ -992,6 +998,7 @@
           "page-role-filters",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings"
@@ -1010,21 +1017,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.21 MB (warning at 1.0 MB for 10 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

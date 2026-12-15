@@ -2,7 +2,7 @@
 title: "Un commento giuridico citato secondo OSCOLA"
 summary: "Un commento a sentenza di quattro pagine in cui le citazioni [@robinson2018, para 21] diventano note OSCOLA: casi in corsivo, citazioni neutre, ibid e (n 1)."
 plain: "Un breve commento a una sentenza inglese sulla polizia. Ogni caso, legge e articolo su cui si basa è citato in una nota numerata a piè di pagina, nello stile che usano le facoltà di giurisprudenza britanniche."
-description: "Un commento a sentenza composto con Postext: casi, leggi e articoli citati in note OSCOLA, con pinpoint, ibid, rimandi (n 1) e uno stile CSL corretto."
+description: "Un commento a sentenza composto con Postext: casi, leggi e articoli citati in note OSCOLA, con pinpoint, ibid, rimandi (n 1) e fascia bordeaux di apertura."
 question: "Come cito casi e leggi in nota a piè di pagina, in stile OSCOLA?"
 aliases: ["OSCOLA", "citazione giuridica", "rivista giuridica", "nota a sentenza", "commento a sentenza", "tavola dei casi", "citazione neutra", "law reports", "ibid", "Bluebook", "diritto inglese", "pinpoint"]
 pageNotes: { "1": "Pagina 1: una fascia bordeaux sulla metà superiore con la riga della collana, il nome del caso «Robinson» in grande corsivo, «v Chief Constable of West Yorkshire Police» e la citazione «[2018] UKSC 4, [2018] AC 736», poi il titolo «Acts, Omissions and the Police»; sotto, i fatti del caso e le note 1 e 2, la seconda delle quali dice «ibid [21]».", "2": "Pagina 2: la sezione «There is no Caparo test» e l’inizio di «Acts and omissions», con le note dalla 3 alla 10: «Donoghue v Stevenson», «Anns», «Murphy» e «Caparo» per esteso, una raccolta australiana tra parentesi tonde e «Robinson (n 1) [26–27]».", "3": "Pagina 3: «Acts and omissions», con note su «Stovin v Wise», «Hill», «Michael», due articoli del «Cambridge Law Journal» e della «Law Quarterly Review», e l’inizio di «The statutory route».", "4": "Pagina 4: lo «Human Rights Act 1998» citato per sezione, «ibid s 7», il «Compensation Act 2006», il «Comment» finale, un piccolo colophon e le note dalla 18 alla 23." }
@@ -22,13 +22,7 @@ Il codice è nella [risposta breve](#la-risposta-breve) qui sopra. OSCOLA è uno
 
 Un caso è un elemento CSL di `type: legal_case`: il suo nome in `title`, la corte in `authority`, la serie della raccolta in `container-title` e la prima pagina in `page`. OSCOLA mette tra parentesi quadre l’anno di una raccolta quando l’anno identifica il volume, come per gli Appeal Cases, quindi la ricetta scrive quell’anno in `volume`, seguito dal numero del volume: `volume: "[1990] 2"` dà *[1990] 2 AC 605 (HL)*. Un caso deciso dopo il 2001 ha anche una citazione neutra: `authority: UKSC`, `number: "4"` e `issued: 2018` danno *[2018] UKSC 4*, seguita dalla raccolta. Una legge è `type: legislation` con l’anno nel titolo e senza `issued`, così l’anno non si stampa due volte, e `[@hra1998, § 6]` cita una sezione come *s 6*.
 
-### 3 · Due correzioni allo stile incluso
-
-<Excerpt region="oscola" />
-
-L’`oscola.csl` incluso mette tra parentesi quadre il pinpoint di un paragrafo solo nella prima nota di un caso. Le note successive stampavano *para 55* e *ibid 27*, e una seconda nota alla stessa legge perdeva la sua *s*. La correzione sostituisce una macro e una riga dell’XML dello stile prima della costruzione e passa il risultato come stile personalizzato, così il testo e i riferimenti non cambiano.
-
-### 4 · Il nome del caso sulla fascia
+### 3 · Il nome del caso sulla fascia
 
 <Excerpt region="opener" />
 
@@ -36,15 +30,21 @@ La fascia scende per 124 mm dal taglio. Il nome del caso, le parti e la citazion
 
 <Excerpt region="palette" />
 
+### 4 · Lettura continua su schermo
+
+<Excerpt region="screen" />
+
+Nell’edizione web continua, `htmlViewer.overrides` rende più compatta la fascia bordeaux, toglie testatine e numero di pagina da stampa e raccoglie le note alla fine (`placement: 'chapterEnd'`), così che seguano il colophon senza lasciare spazi vuoti.
+
 ## Varianti
 
-### Stampa lo stile così come viene distribuito
+### Componi i numeri delle note in linea
 
-Per confrontare con l’output non corretto, usa l’id incluso. I pinpoint di paragrafo nelle note successive diventano allora *para 55*.
+Molte raccolte giuridiche britanniche mantengono i richiami in apice nel testo, ma compongono il numero di ogni nota a grandezza normale sulla linea di base.
 
 ```diff
--  style: 'custom', customStyle: OSCOLA, // the bundled 'oscola', patched above
-+  style: 'oscola',
+-  placement: 'column', numbering: 'chapter',
++  placement: 'column', numbering: 'chapter', noteNumberPosition: 'inline',
 ```
 
 ### Raccogli le note alla fine

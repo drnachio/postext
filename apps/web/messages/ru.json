@@ -307,7 +307,10 @@
     "next": "Далее",
     "chapterBoundary": "{direction} · Глава {number} · {chapter}",
     "recipeNumber": "№ {number}",
-    "aboutRecipe": "О рецепте"
+    "aboutRecipe": "О рецепте",
+    "pageMark": "с. {page}",
+    "carouselRole": "карусель",
+    "slideRole": "слайд"
   },
   "DocsSearch": {
     "triggerPlaceholder": "Быстрый поиск…",
@@ -324,7 +327,8 @@
     "groupDocs": "Документация",
     "groupCookbook": "Рецепты",
     "recipeKicker": "Рецепт",
-    "warningKicker": "Предупреждение вёрстки"
+    "warningKicker": "Предупреждение вёрстки",
+    "closeAriaLabel": "Закрыть поиск"
   },
   "Hero": {
     "kicker": "Открытый движок издательской вёрстки",
@@ -538,7 +542,8 @@
     "commentQuickStart": "// Ваш первый документ на Postext",
     "lead": "Лёгкий TypeScript-пакет без сервера и нативных бинарников. Когда понадобится печатный PDF, просто добавьте postext-pdf.",
     "commentCanvas": "// Отрисуйте первую страницу на холсте",
-    "commentPdf": "// Или соберите всю книгу в PDF"
+    "commentPdf": "// Или соберите всю книгу в PDF",
+    "sampleMarkdown": "# Привет, мир\\n\\nВаш текст здесь."
   },
   "CodeBlock": {
     "copy": "Скопировать",
@@ -547,7 +552,8 @@
     "copiedAriaLabel": "Код скопирован в буфер обмена",
     "codeAriaLabel": "Пример кода",
     "openInCodePen": "CodePen",
-    "openInCodePenAriaLabel": "Открыть этот редактируемый пример на CodePen (в новом окне)"
+    "openInCodePenAriaLabel": "Открыть этот редактируемый пример на CodePen (в новом окне)",
+    "plainText": "Текст"
   },
   "Footer": {
     "footerNav": "Навигация в подвале сайта",
@@ -8514,5 +8520,19 @@
     "reportTitle": "Сообщить о проблеме",
     "reportText": "Если вы столкнулись с любым барьером или неудобством на сайте, создайте обращение (issue) на <issuesLink>GitHub</issuesLink> и укажите страницу, что вы пытались сделать, а также ваш браузер и вспомогательные технологии.",
     "aaaTitle": "высший из трёх уровней соответствия WCAG (A, AA и AAA)"
+  },
+  "DocsIllustrations": {
+    "composedTemplate": "тема",
+    "composedHeading": "Заголовок темы",
+    "composedFlow": "Основной текст (flow)…",
+    "composedFeatured": "Выделенный блок…",
+    "exerciseGapLine": "Столица — :gap[Москва].",
+    "exerciseSolutionNote": "Пояснение учителя…",
+    "marksChapter": "Глава 1",
+    "marksHighlighted": "выделенный текст",
+    "marksNextParagraph": "Следующий абзац…",
+    "calloutChipWord": "ключ",
+    "calloutSpanWord": "цитата",
+    "pageMark": "с. {page}"
   }
 }

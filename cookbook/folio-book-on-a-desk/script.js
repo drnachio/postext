@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 100 · A laid-out book on the desk, in 3D ═══════════════════
 // https://postext.dev/en/cookbook/folio-book-on-a-desk
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Literata, Fraunces, Work Sans (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Literata, Fraunces, Work Sans (SIL OFL 1.1) · Needs postext ≥ 1.137.1
 //
 // A chapter of a short novel, laid out on a trade-book page and opened with postext-folio as a
 // cloth-bound book lying on a walnut desk. Take the right-hand page by its edge and drag it
@@ -17,7 +17,6 @@ const RECIPE = 'folio-book-on-a-desk';
 const palette = {
   ink: '#211d1a', // text: a warm near-black
   accent: '#2f5d50', // bottle green: kicker, rule, folios, and the cloth of the case
-  rule: '#c9bfae', // the colophon's hairline
   muted: '#6d655c', // running heads and the colophon
   cream: '#f7f0e1', // the book wove the pages are printed on (the 3D paper only)
 };
@@ -74,7 +73,7 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'bottom', 
     offset: { y: mm(-11) } } })] };
 // #endregion
 
-const config = () => ({
+const config = {
   locale: 'en-us',
   colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
@@ -98,7 +97,8 @@ const config = () => ({
     marginTop: pt(LEAD) }],
   header, footer,
   folio, // the 3D book's materials, carried in the document as doc.config.folio
-});
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -111,7 +111,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 showPages(doc, { title: 'The Ferryman’s Ledger · in Folio' });
 
 // #region answer: the document opened as a book; the container gives it its size
@@ -125,7 +125,7 @@ createFolioFromDocument(stage, doc, {
   // desk is the host's choice: without textureBaseUrl the walnut is drawn procedurally.
   appearance: { textureBaseUrl: 'https://postext.dev/folio/textures' },
   onChange: ({ pages }) => kitStatus(`${doc.pages.length} pages · open at `
-    + pages.map((i) => doc.pages[i].pageLabel || i + 1).join('–')),
+    + pages.map((i) => doc.pages[i]?.pageLabel || i + 1).join('–')),
 });
 // #endregion
 

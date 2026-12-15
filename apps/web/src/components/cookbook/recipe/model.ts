@@ -7,6 +7,7 @@
  */
 import GithubSlugger from "github-slugger";
 import type { getTranslations } from "next-intl/server";
+import { htmlLang } from "@/i18n/locales";
 import { detectPen } from "@/lib/cookbook/detect";
 import { highlightLines, type HighlightedLine } from "@/lib/cookbook/highlight";
 import { captureVariantFor, pageImages, pdfDownload, shotImages, spreadBinding, type PageImage, type ShotImage } from "@/lib/cookbook/images";
@@ -192,10 +193,13 @@ export function formatDate(iso: string, locale: Locale): string {
   }).format(date);
 }
 
-/** Bytes as whole kilobytes ("212 KB", French "212 Ko"). */
+/** Bytes as whole kilobytes, formatted for the page's locale ("212 kB", "212 ko", "212 кБ"…). */
 export function formatKb(bytes: number, locale: Locale): string {
-  const n = new Intl.NumberFormat(locale).format(Math.max(1, Math.round(bytes / 1024)));
-  return locale === "fr" ? `${n}\u00a0Ko` : `${n} KB`;
+  return new Intl.NumberFormat(htmlLang(locale), {
+    style: "unit",
+    unit: "kilobyte",
+    unitDisplay: "short",
+  }).format(Math.max(1, Math.round(bytes / 1024)));
 }
 
 /** Licences by id: name and deed. */

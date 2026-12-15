@@ -52,5 +52,5 @@ He did not go back across that night. The ferry stayed tied to the south landing
 They let him keep the boat. It sits on the bank now below the willows, and children climb in it and steer it across rivers that are not there. The ledgers went to the library in Hallam, where they are kept side by side in a glass case, open at the same Saturday in March: on the left page a name and an hour, and on the right a few lines that say everything the left page leaves out.
 
 :::paragraphs{style="colophon"}
-Set in Literata, Fraunces and Work Sans (SIL Open Font License) · Text: original, CC BY 4.0.
+Set in Literata, Fraunces and Work Sans (SIL OFL) · Text: original, CC BY 4.0.
 :::

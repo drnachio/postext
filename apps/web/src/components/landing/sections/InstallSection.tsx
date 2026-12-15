@@ -16,6 +16,9 @@ export async function InstallSection() {
   const locale = await getLocale();
   const agentFlow = getAgentFlowCopy(locale);
 
+  const sampleMarkdown = t("sampleMarkdown");
+  const quickStartCode = `${t("commentQuickStart")}\nimport { buildDocument, renderPage } from "postext";\nimport { renderToPdf } from "postext-pdf";\n\nconst doc = buildDocument({\n  markdown: "${sampleMarkdown}",\n});\n\n${t("commentCanvas")}\nconst page = renderPage(doc.pages[0], doc);\ndocument.body.append(page);\n\n${t("commentPdf")}\nconst pdf = await renderToPdf(doc, {\n  fontProvider,\n});`;
+
   const devPanel = (
     <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-10">
       <div className="md:col-span-5">
@@ -58,7 +61,7 @@ export async function InstallSection() {
           title="quick-start.ts"
           codepen={{ name: "home-quick-start", title: `Postext · ${t("title")}`, description: t("lead") }}
           className="bg-elevated shadow-[0_24px_48px_-28px_rgba(14,16,20,0.35)]"
-          code={`import { buildDocument, renderPage } from "postext";\nimport { renderToPdf } from "postext-pdf";\n\nconst doc = buildDocument({\n  markdown: "# Hola\\n\\nTu texto aquí.",\n});\n\nconst canvas = renderPage(doc.pages[0], doc);\ndocument.body.append(canvas);\n\nconst pdf = await renderToPdf(doc, {\n  fontProvider,\n});`}
+          code={quickStartCode}
         >
           <span className="syntax-comment">{t("commentQuickStart")}</span>
           {"\n"}
@@ -68,7 +71,7 @@ export async function InstallSection() {
           <span className="syntax-keyword">from</span> <span className="syntax-string">{'"postext-pdf"'}</span>;{"\n"}
           {"\n"}
           <span className="syntax-keyword">const</span> doc = buildDocument({"{"}{"\n"}
-          {"  "}markdown: <span className="syntax-string">{'"# Hello World\\n\\nYour content."'}</span>,{"\n"}
+          {"  "}markdown: <span className="syntax-string">{`"${sampleMarkdown}"`}</span>,{"\n"}
           {"}"});{"\n"}
           {"\n"}
           <span className="syntax-comment">{t("commentCanvas")}</span>{"\n"}

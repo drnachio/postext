@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Figure } from "../Figure";
 import { ArrowMarker, DropShadowDef, Label, colorTokens } from "../primitives";
 
@@ -14,7 +15,8 @@ export interface NotesReferencesMapLabels {
   tocIndex: string;
 }
 
-export function NotesReferencesMap({ labels }: { labels: NotesReferencesMapLabels }) {
+export async function NotesReferencesMap({ labels }: { labels: NotesReferencesMapLabels }) {
+  const t = await getTranslations("DocsIllustrations");
   const blue = colorTokens.blue;
   const orange = colorTokens.orange;
   const green = colorTokens.green;
@@ -69,7 +71,7 @@ export function NotesReferencesMap({ labels }: { labels: NotesReferencesMapLabel
       {[102, 128, 154, 180, 206].map((y, idx) => (
         <g key={y}>
           <rect x={568} y={y} width={110} height={5} rx={1.5} fill="var(--svg-dark-text)" opacity={0.65} />
-          <Label x={724} y={y + 6} anchor="end" size={9} mono bold color="green">{`p. ${12 + idx * 7}`}</Label>
+          <Label x={724} y={y + 6} anchor="end" size={9} mono bold color="green">{t("pageMark", { page: 12 + idx * 7 })}</Label>
         </g>
       ))}
       <path d="M186 114 H544" fill="none" stroke={purple.stroke} strokeWidth={1.8} strokeDasharray="5 3" markerEnd="url(#nrm-purple)" />

@@ -46,7 +46,7 @@ export function ShotDesk({
           className="cb-shot-stage"
           role="group"
           tabIndex={0}
-          aria-roledescription="carousel"
+          aria-roledescription={t("carouselRole")}
           aria-label={t("shotsLabel")}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget) return;
@@ -61,7 +61,7 @@ export function ShotDesk({
               {rtl ? <ChevronRight aria-hidden="true" className="size-5" /> : <ChevronLeft aria-hidden="true" className="size-5" />}
             </button>
           )}
-          <figure className="cb-shot" aria-roledescription="slide" aria-label={t("shotOf", { n: current + 1, count: shots.length })}>
+          <figure className="cb-shot" aria-roledescription={t("slideRole")} aria-label={t("shotOf", { n: current + 1, count: shots.length })}>
             <div className="cb-shot-window" style={{ "--ar": shot.w / shot.h } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

@@ -27,6 +27,11 @@ export async function BundleSection() {
   // The edition the example opens: the bundle carries all twelve languages.
   const locale = htmlLang(siteLocale(pageLocale));
   const stats = guideBundleStats();
+  const sizeLabel = new Intl.NumberFormat(htmlLang(pageLocale), {
+    style: "unit",
+    unit: "kilobyte",
+    unitDisplay: "short",
+  }).format(stats.kb);
   const families = new Intl.ListFormat(htmlLang(pageLocale), { type: "conjunction" }).format(stats.families);
 
   const partText = {
@@ -113,8 +118,8 @@ for (const doc of buildBundle(book))
               <Download className="size-4 shrink-0" aria-hidden="true" />
               <span className="flex flex-col">
                 <span className="text-sm font-semibold">{t("download")}</span>
-                <span dir="ltr" className="font-mono text-xs text-slate">
-                  {GUIDE_BUNDLE_FILE} · {stats.kb} {pageLocale.startsWith("fr") ? "Ko" : "KB"}
+                <span className="font-mono text-xs text-slate">
+                  <bdi dir="ltr">{GUIDE_BUNDLE_FILE}</bdi> · {sizeLabel}
                 </span>
               </span>
             </a>

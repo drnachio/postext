@@ -2,7 +2,7 @@
 title: "Un commentaire juridique cité selon OSCOLA"
 summary: "Commentaire d’arrêt de quatre pages dont les citations [@robinson2018, para 21] deviennent des notes OSCOLA : arrêts en italique, citation neutre, ibid, (n 1)."
 plain: "Un court commentaire d’une décision de justice anglaise sur la police. Chaque arrêt, loi ou article invoqué est cité dans une note numérotée en bas de page, dans le style des facultés de droit britanniques."
-description: "Un commentaire d’arrêt composé avec Postext : arrêts, lois et articles cités en notes OSCOLA, avec renvois précis, ibid, renvois (n 1) et un style CSL corrigé."
+description: "Un commentaire d’arrêt composé avec Postext : arrêts, lois et articles cités en notes OSCOLA, avec renvois précis, ibid, renvois (n 1) et bandeau bordeaux."
 question: "Comment citer arrêts et textes de loi en notes de bas de page, selon le style OSCOLA ?"
 aliases: ["OSCOLA", "citation juridique", "revue de droit", "note d’arrêt", "commentaire d’arrêt", "table des arrêts", "citation neutre", "recueils de jurisprudence", "ibid", "Bluebook", "droit britannique", "renvoi précis"]
 pageNotes: { "1": "Page 1 : une bande bordeaux sur la moitié haute avec la ligne de collection, le nom de l’affaire « Robinson » en grande italique, « v Chief Constable of West Yorkshire Police » et la citation « [2018] UKSC 4, [2018] AC 736 », puis le titre « Acts, Omissions and the Police » ; dessous, les faits de l’affaire et les notes 1 et 2, la seconde portant « ibid [21] ».", "2": "Page 2 : la section « There is no Caparo test » et le début de « Acts and omissions », avec les notes 3 à 10 : Donoghue v Stevenson, Anns, Murphy et Caparo en entier, un recueil australien entre parenthèses et « Robinson (n 1) [26–27] ».", "3": "Page 3 : « Acts and omissions », avec des notes sur Stovin v Wise, Hill, Michael, deux articles du Cambridge Law Journal et de la Law Quarterly Review, et le début de « The statutory route ».", "4": "Page 4 : le Human Rights Act 1998 cité par section, « ibid s 7 », le Compensation Act 2006, le « Comment » final, un petit colophon et les notes 18 à 23." }
@@ -22,13 +22,7 @@ Le code est dans [la réponse courte](#la-réponse-courte) plus haut. OSCOLA est
 
 Une affaire est un élément CSL de `type: legal_case` : son nom dans `title`, la juridiction dans `authority`, la série du recueil dans `container-title` et la première page dans `page`. OSCOLA met l’année d’un recueil entre crochets quand l’année identifie le volume, comme pour les Appeal Cases : la recette écrit donc cette année dans `volume`, suivie du numéro de volume. `volume: "[1990] 2"` donne *[1990] 2 AC 605 (HL)*. Une affaire jugée après 2001 a aussi une citation neutre : `authority: UKSC`, `number: "4"` et `issued: 2018` donnent *[2018] UKSC 4*, suivi du recueil. Une loi est un `type: legislation` avec l’année dans son titre et sans `issued`, pour que l’année ne s’imprime pas deux fois, et `[@hra1998, § 6]` cite une section sous la forme *s 6*.
 
-### 3 · Deux correctifs au style fourni
-
-<Excerpt region="oscola" />
-
-Le fichier `oscola.csl` fourni ne met entre crochets un renvoi à un paragraphe que dans la première note d’une affaire. Les notes suivantes imprimaient *para 55* et *ibid 27*, et une seconde note renvoyant à la même loi perdait son *s*. Le correctif remplace une macro et une ligne du XML du style avant la composition et passe le résultat comme style personnalisé : le texte et les références ne changent pas.
-
-### 4 · Le nom de l’affaire sur la bande
+### 3 · Le nom de l’affaire sur la bande
 
 <Excerpt region="opener" />
 
@@ -36,15 +30,21 @@ La bande descend de 124 mm depuis la coupe. Le nom de l’affaire, les parties e
 
 <Excerpt region="palette" />
 
+### 4 · Lecture continue à l’écran
+
+<Excerpt region="screen" />
+
+Dans l’édition web continue, `htmlViewer.overrides` resserre la bande bordeaux, supprime les titres courants et le folio d’impression, et rassemble les notes à la fin (`placement: 'chapterEnd'`) pour qu’elles suivent le colophon sans vide.
+
 ## Variantes
 
-### Imprimer le style tel qu’il est livré
+### Composer les numéros de note sur la ligne
 
-Pour comparer avec la sortie non corrigée, utilisez l’identifiant du style fourni. Les renvois à un paragraphe dans les notes suivantes se lisent alors *para 55*.
+De nombreux recueils britanniques gardent l’appel en exposant dans le texte, mais composent le numéro de chaque note au corps normal sur la ligne de base.
 
 ```diff
--  style: 'custom', customStyle: OSCOLA, // the bundled 'oscola', patched above
-+  style: 'oscola',
+-  placement: 'column', numbering: 'chapter',
++  placement: 'column', numbering: 'chapter', noteNumberPosition: 'inline',
 ```
 
 ### Regrouper les notes à la fin

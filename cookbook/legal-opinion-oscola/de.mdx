@@ -2,7 +2,7 @@
 title: "Ein juristisches Gutachten mit Zitaten nach OSCOLA"
 summary: "Eine vierseitige Urteilsanmerkung: Zitationen wie [@robinson2018, para 21] werden OSCOLA-Fußnoten, mit Fällen kursiv, neutralen Zitationen, ibid und (n 1)."
 plain: "Ein kurzer Kommentar zu einer englischen Gerichtsentscheidung über die Polizei. Jeder Fall, jedes Gesetz und jeder Aufsatz, auf die er sich stützt, wird in einer nummerierten Fußnote zitiert, im Stil britischer Law Schools."
-description: "Eine Urteilsanmerkung in Postext: Fälle, Gesetze und Aufsätze als OSCOLA-Fußnoten, mit Pinpoints, ibid, Rückverweisen (n 1) und einem angepassten CSL-Stil."
+description: "Eine Urteilsanmerkung in Postext: Fälle, Gesetze und Aufsätze als OSCOLA-Fußnoten, mit Pinpoints, ibid, Rückverweisen (n 1) und bordeauxrotem Kopfband."
 question: "Wie zitiere ich Fälle und Gesetze in Fußnoten nach OSCOLA?"
 aliases: ["OSCOLA", "juristische Zitierweise", "Rechtszeitschrift", "Urteilsanmerkung", "Entscheidungsbesprechung", "Fallverzeichnis", "neutrale Zitation", "Law Reports", "ibid", "ebenda", "Bluebook", "britisches Recht", "Fundstelle", "pinpoint"]
 pageNotes: { "1": "Seite 1: ein bordeauxrotes Band über der oberen Hälfte mit der Reihenzeile, dem Fallnamen „Robinson“ in großer Kursive, „v Chief Constable of West Yorkshire Police“ und der Zitation „[2018] UKSC 4, [2018] AC 736“, dann der Titel „Acts, Omissions and the Police“; darunter der Sachverhalt und die Fußnoten 1 und 2, deren zweite „ibid [21]“ lautet.", "2": "Seite 2: der Abschnitt „There is no Caparo test“ und der Beginn von „Acts and omissions“, mit den Fußnoten 3 bis 10: „Donoghue v Stevenson“, „Anns“, „Murphy“ und „Caparo“ vollständig, ein australischer Report in runden Klammern und „Robinson (n 1) [26–27]“.", "3": "Seite 3: „Acts and omissions“, mit Fußnoten zu „Stovin v Wise“, „Hill“, „Michael“, zwei Aufsätzen im Cambridge Law Journal und in der Law Quarterly Review und dem Beginn von „The statutory route“.", "4": "Seite 4: der Human Rights Act 1998 nach Section zitiert, „ibid s 7“, der Compensation Act 2006, der abschließende „Comment“, ein kleines Impressum und die Fußnoten 18 bis 23." }
@@ -22,13 +22,7 @@ Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). OSCOLA ist ein 
 
 Ein Fall ist ein CSL-Eintrag vom `type: legal_case`: sein Name in `title`, das Gericht in `authority`, die Report-Reihe in `container-title` und die erste Seite in `page`. OSCOLA setzt das Jahr eines Reports in eckige Klammern, wenn das Jahr den Band bezeichnet, wie bei den Appeal Cases; das Rezept schreibt dieses Jahr daher in `volume`, mit der Bandnummer danach: `volume: "[1990] 2"` ergibt *[1990] 2 AC 605 (HL)*. Ein nach 2001 entschiedener Fall hat außerdem eine neutrale Zitation: `authority: UKSC`, `number: "4"` und `issued: 2018` ergeben *[2018] UKSC 4*, gefolgt vom Report. Ein Gesetz ist `type: legislation` mit dem Jahr im Titel und ohne `issued`, damit das Jahr nicht zweimal erscheint, und `[@hra1998, § 6]` zitiert eine Section als *s 6*.
 
-### 3 · Zwei Korrekturen am mitgelieferten Stil
-
-<Excerpt region="oscola" />
-
-Das mitgelieferte `oscola.csl` setzt einen Pinpoint auf einen Absatz nur in der ersten Fußnote eines Falls in Klammern. In späteren Fußnoten standen *para 55* und *ibid 27*, und eine zweite Fußnote zum selben Gesetz verlor ihr *s*. Die Korrektur ersetzt vor dem Build ein Makro und eine Zeile im XML des Stils und übergibt das Ergebnis als eigenen Stil, sodass sich Text und Referenzen nicht ändern.
-
-### 4 · Der Fallname auf dem Band
+### 3 · Der Fallname auf dem Band
 
 <Excerpt region="opener" />
 
@@ -36,15 +30,21 @@ Das Band reicht 124 mm von der Beschnittkante abwärts. Fallname, Parteien und Z
 
 <Excerpt region="palette" />
 
+### 4 · Durchgehendes Lesen am Bildschirm
+
+<Excerpt region="screen" />
+
+In der fortlaufenden Webansicht verkürzt `htmlViewer.overrides` das bordeauxrote Band, entfernt Kolumnentitel und Seitenzahl und sammelt die Anmerkungen am Schluss (`placement: 'chapterEnd'`), sodass sie ohne Leerraum direkt unter dem Impressum folgen.
+
 ## Varianten
 
-### Den Stil drucken, wie er ausgeliefert wird
+### Fußnotenziffern auf der Grundlinie setzen
 
-Zum Vergleich mit dem unveränderten Stil verwenden Sie die mitgelieferte ID. Pinpoints auf Absätze lauten in späteren Fußnoten dann *para 55*.
+Viele britische Entscheidungssammlungen behalten hochgestellte Ziffern im Text bei, setzen die Ziffer vor der Fußnote aber in voller Größe auf der Grundlinie.
 
 ```diff
--  style: 'custom', customStyle: OSCOLA, // the bundled 'oscola', patched above
-+  style: 'oscola',
+-  placement: 'column', numbering: 'chapter',
++  placement: 'column', numbering: 'chapter', noteNumberPosition: 'inline',
 ```
 
 ### Die Fußnoten am Ende sammeln
