@@ -23,7 +23,7 @@
  *
  * Converted from hyph-nb.tex by scripts/hyphenation-patterns.mjs; not to be edited by hand.
  */
-import type { HyphenationLanguage } from 'hypher';
+import type { HyphenationLanguage } from '../../liang.js';
 import patterns from './no.js';
 
 const language: HyphenationLanguage = {

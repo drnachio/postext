@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import Hypher from 'hypher';
-import es from 'hyphenation.es';
+import { LiangHyphenator } from '../../hyphenation/liang.js';
+import { PATTERNS } from '../../hyphenation/patterns/index.js';
 import { hyphenateText } from '../../hyphenation/hyphenate.js';
 
 describe('hyphenateText', () => {
   it('matches the dictionary applied to the whole text', () => {
-    const reference = new Hypher(es);
+    const reference = new LiangHyphenator(PATTERNS.es);
     const texts = [
       'La composición tipográfica editorial exige columnas alineadas y márgenes consistentes.',
       'Reevaluación   periódica\tdel plan; intervención (geriátrica) — enseñanza-aprendizaje.',

@@ -1,4 +1,4 @@
-import Hypher from 'hypher';
+import { LiangHyphenator, type Hyphenator } from './liang.js';
 import { PATTERNS } from './patterns/index.js';
 import { hyphenateCyrillic } from './cyrillic.js';
 import { hyphenateLetterRuns } from './letterRuns.js';
@@ -23,12 +23,12 @@ export { setHyphenationLocale, getHyphenationLocale, dictionaryInForce, hyphenat
 const POLYTONIC_RE = /[\u1F00-\u1FFF]/;
 
 /** The patterns of `locale` under the limits in force. */
-function getHyphenator(locale: HyphenationLocale): Hypher {
+function getHyphenator(locale: HyphenationLocale): Hyphenator {
   const { hyphenators, limits } = activeLimits();
   let h = hyphenators.get(locale);
   if (!h) {
     const base = PATTERNS[locale];
-    h = new Hypher({ ...base, leftmin: limits.leftMin ?? base.leftmin, rightmin: limits.rightMin ?? base.rightmin });
+    h = new LiangHyphenator({ ...base, leftmin: limits.leftMin ?? base.leftmin, rightmin: limits.rightMin ?? base.rightmin });
     hyphenators.set(locale, h);
   }
   return h;
@@ -446,7 +446,7 @@ const DEFAULT_MIN_WORD_LENGTH = 5;
  *  `u` is a consonant and opens its syllable (`fe-ia`, `ve-ient`). No
  *  break follows an apostrophe (`s'ha-via`). The
  *  break inside `l·l` is kept: the line breakers print it `l-` | `l`. */
-function hyphenateCatalan(hyphenator: Hypher, word: string, minWordLength: number): string {
+function hyphenateCatalan(hyphenator: Hyphenator, word: string, minWordLength: number): string {
   return word.replace(CATALAN_WORD_RE, (run) => {
     // A word with a soft hyphen its author typed gets no other point, as
     // under every other dictionary (#700).

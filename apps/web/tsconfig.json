@@ -25,7 +25,6 @@
   },
   "include": [
     "next-env.d.ts",
-    "../../packages/postext/src/hypher.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",

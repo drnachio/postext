@@ -24,6 +24,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "postext-hyphen"
+version = "0.1.0"
+
+[[package]]
 name = "postext-linebreak"
 version = "0.1.0"
 
@@ -31,6 +35,7 @@ version = "0.1.0"
 name = "postext-wasm"
 version = "0.1.0"
 dependencies = [
+ "postext-hyphen",
  "postext-linebreak",
 ]
 

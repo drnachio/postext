@@ -55,16 +55,12 @@
  *
  * Converted from hyph-ml.tex by scripts/hyphenation-patterns.mjs; not to be edited by hand.
  */
-import type { HyphenationLanguage } from 'hypher';
+import type { HyphenationLanguage } from '../../liang.js';
 
 const language: HyphenationLanguage = {
   leftmin: 2,
   rightmin: 2,
-  patterns: {
-    2: "ാ1ി1ീ1ു1ൂ1ൃ1െ1േ1ൈ1ൊ1ോ1ൌ1ൗ11ക1ഖ1ഗ1ഘ1ങ1ച1ഛ1ജ1ഝ1ഞ1ട1ഠ1ഡ1ഢ1ണ1ത1ഥ1ദ1ധ1ന1പ1ഫ1ബ1ഭ1മ1യ1ര1റ1ല1ള1ഴ1വ1ശ1ഷ1സ1ഹ2ൺ2ൻ2ർ2ൽ2ൾ2ൿ",
-    3: "2‍21‌11അ11ആ11ഇ11ഈ11ഉ11ഊ11ഋ11ൠ11ഌ11ൡ11എ11ഏ11ഐ11ഒ11ഓ11ഔ12ഃ12ം12്2ന്2ര്2ള്2ല്2ക്2ണ്2",
-    4: "2ന്‍2ല്‍2ള്‍2ണ്‍2ര്‍2ക്‍",
-  },
+  compressed: "LdBHUgMxEIXhvW6jOeEARY4FGJOxMamIxpacw1VUPonf39Wbr99CPRq9khYxlLQUuYYN2IQt2IFd2IMDOIQjaMYQS2rAFTThGm7gFu7gHh7gEZ6gBW14hg68wCu8wTt8wCd8wTf8wC/8QRf+oQd9SJBhAEMYwThUJU9gCjOYwwKWoVrVx1WIq1pP1PFtUz1IFSHVhNw3VYhUI7HklmXbym3LJ+apeWaemxfmZdSFSTVLNa7Lda/e67Prs++z57Phs2NTuyzon4mc8ciaR0565KMe+Y7iGg==",
 };
 
 export default language;

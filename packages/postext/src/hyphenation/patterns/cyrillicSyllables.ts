@@ -12,26 +12,30 @@
  * Macedonian word can start with (сес-тра, ја-бла-ко): an obstruent before
  * р, л or в.
  */
-import type { HyphenationLanguage } from 'hypher';
+import type { HyphenationLanguage } from '../liang.js';
 
 const MARKS = 'ьъ';
 
-/** The patterns of a language with these vowels and consonants. */
+/** The patterns of a language with these vowels and consonants, built lazily on first use. */
 function bySyllable(vowels: string, consonants: string, extra: readonly string[] = []): HyphenationLanguage {
-  const all: string[] = [];
-  for (const c of consonants) for (const v of vowels) all.push(`1${c}${v}`);
-  for (const a of vowels) for (const b of vowels) all.push(`${a}1${b}`);
-  // Nothing divides before a sign.
-  for (const m of MARKS) all.push(`8${m}`);
-  // A consonant followed by a sign and a vowel opens the next syllable with
-  // it (Kyrgyz and Tatar loans: ком-пью-тер).
-  for (const c of consonants) for (const m of MARKS) for (const v of vowels) all.push(`1${c}${m}${v}`, `${c}${m}8${v}`);
-  // A word starts with no break before its first vowel: the consonants in
-  // front of it go together (план, страна).
-  all.push(...extra);
-  const bySize: Record<string, string> = {};
-  for (const p of all) bySize[p.length] = (bySize[p.length] ?? '') + p;
-  return { leftmin: 2, rightmin: 2, patterns: bySize };
+  return {
+    leftmin: 2,
+    rightmin: 2,
+    build: () => {
+      const all: string[] = [];
+      for (const c of consonants) for (const v of vowels) all.push(`1${c}${v}`);
+      for (const a of vowels) for (const b of vowels) all.push(`${a}1${b}`);
+      // Nothing divides before a sign.
+      for (const m of MARKS) all.push(`8${m}`);
+      // A consonant followed by a sign and a vowel opens the next syllable with
+      // it (Kyrgyz and Tatar loans: ком-пью-тер).
+      for (const c of consonants) for (const m of MARKS) for (const v of vowels) all.push(`1${c}${m}${v}`, `${c}${m}8${v}`);
+      // A word starts with no break before its first vowel: the consonants in
+      // front of it go together (план, страна).
+      all.push(...extra);
+      return all.join('\n');
+    },
+  };
 }
 
 /** `у` between two vowels is a consonant in Kazakh (та-уы, дә-уір): the

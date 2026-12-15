@@ -3,7 +3,7 @@
 // has its own dictionaries and word memo, kept for the last few sets used,
 // so two books that alternate in one session (or a Sandbox edit undone)
 // do not rebuild every language's patterns on each switch.
-import type Hypher from 'hypher';
+import type { Hyphenator } from './liang.js';
 import type { HyphenationLimits, HyphenationLocale } from '../types.js';
 
 /** The dictionaries and word memo of one set of limits. */
@@ -13,7 +13,7 @@ export interface LimitSet {
   readonly id: number;
   readonly limits: Readonly<HyphenationLimits>;
   /** The patterns of each language, built with these limits. */
-  readonly hyphenators: Map<HyphenationLocale, Hypher>;
+  readonly hyphenators: Map<HyphenationLocale, Hyphenator>;
   /** The dictionary's division of each token, per language. */
   readonly memo: Map<HyphenationLocale, Map<string, string>>;
 }

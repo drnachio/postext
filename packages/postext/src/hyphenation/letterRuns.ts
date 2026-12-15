@@ -1,6 +1,6 @@
 // Dividing a word of the Latin-script languages of #1965 (Polish,
 // Icelandic, Welsh, Slovak…).
-import type Hypher from 'hypher';
+import type { Hyphenator } from './liang.js';
 
 const SOFT_HYPHEN = '\u{00AD}';
 const ZWSP = '\u{200B}';
@@ -38,7 +38,7 @@ function lowerLetters(run: string, language: string): string {
  * read them. A run of `minWordLength` characters or more is divided; a
  * slash between two runs gets the zero-width space hypher gives it.
  */
-export function hyphenateLetterRuns(hyphenator: Hypher, word: string, minWordLength: number, language: string): string {
+export function hyphenateLetterRuns(hyphenator: Hyphenator, word: string, minWordLength: number, language: string): string {
   const parts = word.split(RUN_RE);
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i]!;

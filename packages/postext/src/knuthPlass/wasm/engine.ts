@@ -12,6 +12,7 @@
 import { wasmBreaker, type Breaker } from './abi.js';
 import { LINEBREAK_WASM_BASE64 } from './bytes.generated.js';
 
+let instance: WebAssembly.Instance | null = null;
 let breaker: Breaker | null = null;
 let pending: Promise<boolean> | null = null;
 /** The module could not be compiled here: never tried again. */
@@ -27,17 +28,18 @@ function moduleBytes(): Uint8Array<ArrayBuffer> {
 }
 
 /**
- * Compiles the WebAssembly line breaker, in the background. Resolves true
+ * Compiles the WebAssembly engine module, in the background. Resolves true
  * when it answers from then on, false where WebAssembly is unavailable.
  * The engine starts it on its own; a host may call it early so that the
  * first layout of a page already uses it.
  */
 export function initLineBreaker(): Promise<boolean> {
-  if (breaker) return Promise.resolve(true);
+  if (instance) return Promise.resolve(true);
   if (unavailable || typeof WebAssembly === 'undefined') return Promise.resolve(false);
   pending ??= WebAssembly.instantiate(moduleBytes(), {}).then(
-    ({ instance }) => {
-      breaker = wasmBreaker(instance);
+    ({ instance: inst }) => {
+      instance = inst;
+      breaker = wasmBreaker(inst);
       return true;
     },
     () => {
@@ -48,23 +50,36 @@ export function initLineBreaker(): Promise<boolean> {
   return pending;
 }
 
-/** The WebAssembly breaker when it can answer now, else null (and the
- *  module compiles in the background when it cannot be compiled at once). */
-export function readyWasmBreaker(): Breaker | null {
-  if (breaker || !enabled || unavailable) return enabled ? breaker : null;
+/**
+ * The shared `postext-wasm` instance when it can answer now, else null (and
+ * the module compiles in the background when it cannot be compiled at once).
+ * Shared by the line breaker and the TeX/Liang hyphenator (#2190) so only
+ * one `WebAssembly.Module` / `WebAssembly.Instance` exists per runtime.
+ */
+export function readyWasmInstance(): WebAssembly.Instance | null {
+  if (instance || unavailable) return instance;
   if (pending) return null;
   if (typeof WebAssembly === 'undefined') {
     unavailable = true;
     return null;
   }
   try {
-    breaker = wasmBreaker(new WebAssembly.Instance(new WebAssembly.Module(moduleBytes()), {}));
+    instance = new WebAssembly.Instance(new WebAssembly.Module(moduleBytes()), {});
+    breaker = wasmBreaker(instance);
   } catch {
     // A page's main thread compiles a module this size only
     // asynchronously; a policy (CSP) may refuse it altogether.
     void initLineBreaker();
   }
-  return breaker;
+  return instance;
+}
+
+/** The WebAssembly breaker when it can answer now, else null (and the
+ *  module compiles in the background when it cannot be compiled at once). */
+export function readyWasmBreaker(): Breaker | null {
+  if (!enabled) return null;
+  if (breaker) return breaker;
+  return readyWasmInstance() ? breaker : null;
 }
 
 /**

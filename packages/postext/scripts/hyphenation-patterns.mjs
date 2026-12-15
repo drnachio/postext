@@ -25,10 +25,12 @@
  * divides the parts of a compound one by one. A file that loads another
  * (`\input hyph-no.tex`, Bokmål and Nynorsk) imports that file's module and
  * adds its own exceptions. Nothing else changes: the modules hold the same
- * patterns, packed as hypher reads them (by length, `_` for a word's edge).
+ * patterns, deflate-compressed (fflate level 9) as newline-separated UTF-8
+ * TeX patterns (`_` for a word's edge), inflated on first use (#2190).
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { deflateSync } from 'fflate';
 
 /** Module id → [TeX file, folder under patterns/]. */
 const FILES = {
@@ -81,10 +83,13 @@ for (const [id, [file, dir]] of Object.entries(FILES)) {
     ` * Converted from ${file}.tex by scripts/hyphenation-patterns.mjs; not to be edited by hand.`,
     ' */',
   ];
+  const liangImport = dir === '.' ? '../liang.js' : '../../liang.js';
+  const sortedPatterns = [...sizes.keys()].sort((a, b) => a - b).flatMap((n) => [...sizes.get(n)]);
+  const compressed = Buffer.from(deflateSync(Buffer.from(sortedPatterns.join('\n'), 'utf8'), { level: 9 })).toString('base64');
   const lines = base
     ? [
       ...head,
-      "import type { HyphenationLanguage } from 'hypher';",
+      `import type { HyphenationLanguage } from '${liangImport}';`,
       `import patterns from './${base}.js';`,
       '',
       'const language: HyphenationLanguage = {',
@@ -99,14 +104,12 @@ for (const [id, [file, dir]] of Object.entries(FILES)) {
     ]
     : [
       ...head,
-      "import type { HyphenationLanguage } from 'hypher';",
+      `import type { HyphenationLanguage } from '${liangImport}';`,
       '',
       'const language: HyphenationLanguage = {',
       `  leftmin: ${leftmin},`,
       `  rightmin: ${rightmin},`,
-      '  patterns: {',
-      ...[...sizes.keys()].sort((a, b) => a - b).map((n) => `    ${n}: ${JSON.stringify([...sizes.get(n)].join(''))},`),
-      '  },',
+      `  compressed: ${JSON.stringify(compressed)},`,
       ...(exceptions.length ? [`  exceptions: ${JSON.stringify(exceptions.join(', '))},`] : []),
       '};',
       '',
