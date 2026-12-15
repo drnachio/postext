@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 117 · A bunko novel set vertically, with furigana ════════
 // https://postext.dev/en/cookbook/bunko-novel-furigana
 // Code: MIT · Text: 夏目漱石『夢十夜』, Aozora Bunko 799 (public domain) · Pictures: none
-// Fonts: Shippori Mincho B1, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Shippori Mincho B1, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.137.6
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
@@ -110,7 +110,38 @@ const titlePage = {
 };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): horizontal reading flow without print grid, compact title.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' },
+  cjk: { grid: { enabled: false } },
+  bodyText: { fontSize: pt(10), lineHeight: pt(18) },
+  header: none,
+  footer: none,
+  headings: { levels: [{ ...night, lineSpan: 0, indent: em(0),
+    marginTop: pt(20), marginBottom: pt(8) }] },
+  headingStyles: [{
+    ...titlePage, span: 'column', breakBefore: { enabled: false }, footer: none,
+    advancedDesign: { enabled: true, minHeight: mm(38), slot: { elements: [
+      { kind: 'box', id: 'frame', placement: { anchor: { to: 'container', edge: 'top-left' },
+        size: { width: 'fill', height: mm(24) } },
+        style: { borderColor: col('vermilion'), borderWidth: pt(0.75) } },
+      { kind: 'text', id: 'book', content: '{titleText}', fontFamily: MINCHO, fontWeight: 800,
+        fontSize: pt(20), lineHeight: 1.1, letterSpacing: pt(6), color: col('ink'),
+        align: 'center', placement: { anchor: { to: 'container', edge: 'top' },
+          offset: { y: mm(4.5) } } },
+      { kind: 'text', id: 'author', content: '{author}', fontFamily: MINCHO, fontSize: pt(9.5),
+        letterSpacing: pt(3), color: col('muted'), align: 'center',
+        placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(15.5) } } },
+      { kind: 'text', id: 'colophon', content: '{attr.colophon}', fontFamily: GOTHIC,
+        fontSize: pt(6), lineHeight: 1.45, color: col('muted'), overflow: 'wrap', align: 'center',
+        placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(27) },
+          size: { width: 'fill' } } },
+    ] } },
+  }],
+};
+
+const config = {
   locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
   colorPalette,
   page,
@@ -125,7 +156,8 @@ const config = () => ({
   headingStyles: [titlePage],
   header,
   footer: none,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese text in both
@@ -145,11 +177,13 @@ const title = markdown.match(/^title: "(.*)"$/m)[1];
 const author = markdown.match(/^author: "(.*)"$/m)[1];
 const heads = markdown.match(/^# [^{\n]*/gm).join('');
 await loadFonts(FONTS, markdown); // the Latin files: the colophon, with ō and ū
-await loadCjkFonts({ [MINCHO]: ['400'] }, markdown, { vertical: true });
-await loadCjkFonts({ [MINCHO]: ['600', '800'] }, `${heads}${title}${author}`);
-await loadCjkFonts({ [GOTHIC]: ['400'] }, `${title}一二三四五六七八九十`, { vertical: true });
+await Promise.all([
+  loadCjkFonts({ [MINCHO]: ['400'] }, markdown, { vertical: true }),
+  loadCjkFonts({ [MINCHO]: ['600', '800'] }, `${heads}${title}${author}`),
+  loadCjkFonts({ [GOTHIC]: ['400'] }, `${title}一二三四五六七八九十`, { vertical: true }),
+]);
 // #endregion
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A bunko novel set vertically, with furigana',
   es: 'Una novela en formato bunko, en vertical y con furigana' }) });

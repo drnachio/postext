@@ -15,7 +15,7 @@
   "answers": ["Q147", "Q135", "Q144", "Q140"],
   "gotchas": ["ja-locale-tag", "cjk-fonts-slices", "cjk-spread-order", "aozora-cp932", "font-range-holes", "vertical-two-frames"],
   "related": ["vertical-novel-right-bound", "trade-paperback-novel", "catalan-pocket-novella", "arabic-novel-right-bound"],
-  "engine": { "postext": "1.28.0", "postextPdf": "1.28.0" },
+  "engine": { "postext": "1.137.6", "postextPdf": "1.137.6" },
   "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -35,11 +35,11 @@
     "text": [
       {
         "what": {
-          "en": "夏目漱石『坊っちゃん』 (Botchan, 1906), the opening of chapter one; Aozora Bunko card 752, from 「ちくま日本文学全集　夏目漱石」 (Chikuma Shobō, 1992), input 真先芳秋, proofreading 柳沢成雄, converted with aozora.py",
-          "es": "夏目漱石『坊っちゃん』 (Botchan, 1906), comienzo del capítulo primero; ficha 752 de Aozora Bunko, según 「ちくま日本文学全集　夏目漱石」 (Chikuma Shobō, 1992), transcripción de 真先芳秋, corrección de 柳沢成雄, convertida con aozora.py"
+          "en": "夏目漱石『夢十夜』 (Ten Nights of Dreams, 1908), nights one and two; Aozora Bunko card 799, from 『夏目漱石全集10』 (Chikuma Bunko, Chikuma Shobō, 1988), input 野口英司, converted with aozora.py",
+          "es": "夏目漱石『夢十夜』 (Diez noches de sueños, 1908), noches primera y segunda; ficha 799 de Aozora Bunko, según 『夏目漱石全集10』 (Chikuma Bunko, Chikuma Shobō, 1988), transcripción de 野口英司, convertida con aozora.py"
         },
         "who": "Natsume Sōseki; Aozora Bunko volunteers",
-        "source": "https://www.aozora.gr.jp/cards/000148/card752.html",
+        "source": "https://www.aozora.gr.jp/cards/000148/card799.html",
         "license": "PD"
       }
     ],
@@ -51,5 +51,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-05",
-  "updated": "2026-10-11"
+  "updated": "2026-12-15"
 }
