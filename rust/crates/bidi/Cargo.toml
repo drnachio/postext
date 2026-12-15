@@ -1,0 +1,9 @@
+[package]
+name = "postext-bidi"
+description = "Unicode 18 UAX #9 bidirectional algorithm for postext."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

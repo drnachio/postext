@@ -7,8 +7,12 @@
 //!
 //! See `js/linebreak.mjs` for the JavaScript side.
 
+mod bidi;
 mod hyphen;
 mod linebreak;
+mod wordseg;
 
+pub use bidi::*;
 pub use hyphen::*;
 pub use linebreak::*;
+pub use wordseg::*;

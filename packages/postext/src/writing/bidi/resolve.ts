@@ -1,6 +1,7 @@
 // Rules X1–X10, W1–W7, N0–N2 and I1–I2: the embedding levels of a
 // paragraph's classes, one isolating run sequence at a time.
 import { isIsolateInitiator, LRE, LRO, RLE, RLO, PDF, LRI, RLI, FSI, PDI, L, R, AL, BN, B, MAX_DEPTH, TAIL, isRemoved, EN, AN, S, WS, ON, ES, ET, CS, NSM, bracketOpen, bracketTables, canonicalBracket, bracketClose } from './chars.js';
+import { getBidiExports, resolveClassesWasm } from './wasm.js';
 
 /**
  * The algorithm proper, on class codes. `text` (with `map` from class
@@ -17,6 +18,10 @@ export function resolveClasses(
   /** {@link BidiOptions.arabicNumbers}. */
   arabicLead = false,
 ): { levels: Uint8Array; paragraphLevel: number } {
+  if (text === null && map === null) {
+    const x = getBidiExports();
+    if (x) return resolveClassesWasm(x, cls, baseLevel, arabicLead);
+  }
   const n = cls.length;
   const types = new Uint8Array(cls);
   const levels = new Uint8Array(n);

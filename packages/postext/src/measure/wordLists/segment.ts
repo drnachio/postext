@@ -3,7 +3,8 @@
 // its word list finds them, and after the punctuation that ends a clause.
 
 import { hasWordListScript, wordListScriptOf, clingsToBefore, clingsToAfter, breaksAfterMark, type WordListScript } from './scripts.js';
-import { wordListOf, requestWordList, type WordList } from './lists.js';
+import { wordListOf, wordListWasmDict, requestWordList, type WordList } from './lists.js';
+import { getWordSegExports, segmentWasm } from './wasm.js';
 
 /** The marks that repeat or shorten the word before them: Thai ๆ and ฯ,
  *  Lao ໆ and ຯ, Khmer ៗ. */
@@ -43,6 +44,11 @@ function boundaryAt(text: string, at: number, from: number, to: number): boolean
 export function listBoundaries(text: string, from: number, to: number, list: WordList): number[] {
   const n = to - from;
   if (n <= 1) return [];
+  const x = getWordSegExports();
+  if (x) {
+    const dictPtr = wordListWasmDict(list, x);
+    if (dictPtr !== 0) return segmentWasm(x, dictPtr, text, from, to);
+  }
   // Read from the end: for each offset, the best reading of the rest when
   // it opens with a word (`word`) and when it opens with letters no word
   // takes (`loose`), and where that first piece ends.

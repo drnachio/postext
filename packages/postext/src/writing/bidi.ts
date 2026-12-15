@@ -35,6 +35,7 @@ export type { BaseDirection, BidiParagraph, BidiIsolate, BidiOptions } from './b
 export { joiningTypeOf, hasJoiningScript, joinsWithNext, joinsLetters } from './bidi/joining.js';
 export type { JoiningType } from './bidi/joining.js';
 export { resolveClasses } from './bidi/resolve.js';
+export { useWasmBidi } from './bidi/wasm.js';
 
 // ---------------------------------------------------------------------------
 // Lines

@@ -13,3 +13,5 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 postext-linebreak = { path = "../linebreak" }
 postext-hyphen = { path = "../hyphen" }
+postext-wordseg = { path = "../wordseg" }
+postext-bidi = { path = "../bidi" }
