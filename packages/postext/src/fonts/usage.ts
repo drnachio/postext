@@ -472,14 +472,25 @@ function addBoldWeights(
   bold(bodyFamily, bodyBold, italics ? ['normal', 'italic'] : ['normal']);
 
   // A text set slanted has its bold runs slanted, and `*…*` upright.
+  // A style that omits `fontFamily` inherits the body's family: collect its own
+  // `fontWeight` / `italic` too so hosts fetch that cut before layout (#2211).
   const slant = (italic: unknown): FontVariantUse['style'][] => (italic === true ? ['italic', 'normal'] : ['normal', 'italic']);
   for (const style of config.paragraphStyles ?? []) {
-    bold(named(style.fontFamily) ?? bodyFamily, weightOf(style.boldFontWeight, bodyBold), slant(style.italic));
+    const family = named(style.fontFamily);
+    if (!family && (typeof style.fontWeight === 'number' || style.italic === true)) {
+      add(bodyFamily, { weight: weightOf(style.fontWeight, body.fontWeight), style: style.italic === true ? 'italic' : 'normal' });
+    }
+    bold(family ?? bodyFamily, weightOf(style.boldFontWeight, bodyBold), slant(style.italic));
   }
   for (const style of config.calloutStyles ?? []) {
     const box = style.body;
-    if (box?.fontFamily === undefined && box?.boldFontWeight === undefined) continue;
-    bold(named(box.fontFamily) ?? bodyFamily, weightOf(box.boldFontWeight, bodyBold), slant(box.italic));
+    if (!box) continue;
+    const family = named(box.fontFamily);
+    if (!family && (typeof box.fontWeight === 'number' || box.italic === true)) {
+      add(bodyFamily, { weight: weightOf(box.fontWeight, body.fontWeight), style: box.italic === true ? 'italic' : 'normal' });
+    }
+    if (box.fontFamily === undefined && box.boldFontWeight === undefined) continue;
+    bold(family ?? bodyFamily, weightOf(box.boldFontWeight, bodyBold), slant(box.italic));
   }
 
   // Families of their own whose bold runs take the body's weight.

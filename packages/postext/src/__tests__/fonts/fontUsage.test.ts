@@ -220,3 +220,33 @@ describe('collectFontUsage: resolved heading and comic weights (#1047)', () => {
     expect(has(usage, 'Hand', 400)).toBe(true);
   });
 });
+
+// #2211: paragraph styles and callout bodies that omit `fontFamily` inherit
+// `bodyText.fontFamily`, so their own `fontWeight` / `italic` must be requested
+// on the body family too.
+describe('collectFontUsage: inherited paragraphStyle and callout body weights (#2211)', () => {
+  it('asks the body family for a paragraphStyle fontWeight when fontFamily is omitted', () => {
+    const usage = collectFontUsage({
+      bodyText: { fontFamily: 'Newsreader' },
+      paragraphStyles: [
+        { id: 'intro', name: 'Intro', fontWeight: 600 },
+        { id: 'kicker', name: 'Kicker', fontWeight: 500, italic: true },
+      ],
+    });
+    expect(has(usage, 'Newsreader', 600, 'normal')).toBe(true);
+    expect(has(usage, 'Newsreader', 500, 'italic')).toBe(true);
+  });
+
+  it('asks the body family for a callout body fontWeight/italic when fontFamily is omitted', () => {
+    const usage = collectFontUsage({
+      locale: 'ar',
+      bodyText: { fontFamily: 'Amiri' },
+      calloutStyles: [
+        { id: 'summary', name: 'Summary', body: { fontWeight: 600 } },
+        { id: 'aside', name: 'Aside', body: { italic: true } },
+      ],
+    } as PostextConfig);
+    expect(has(usage, 'Amiri', 600, 'normal')).toBe(true);
+    expect(has(usage, 'Amiri', 400, 'italic')).toBe(true);
+  });
+});

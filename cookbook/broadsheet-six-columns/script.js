@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 133 · A broadsheet on six columns ════════════════════
 // https://postext.dev/en/cookbook/broadsheet-six-columns
 // Code: MIT · Text: original (CC BY 4.0) · Photos: generated (CC BY 4.0)
-// Fonts: Newsreader, Playfair Display, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Newsreader, Playfair Display, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.137.11
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -144,54 +144,63 @@ const opinion = { id: 'opinion', advancedDesign: flag, // its section runs in fi
   layout: { layoutType: 'multiple', columnCount: 5 } }; // 67 mm: a 47-character measure
 // #endregion
 
-const config = () => ({
-  locale: 'en-us', colorPalette, resourceTypes, // locale: the edition's language
+const unnumbered = (id, name, captionStyle) => ({ id, name, shortLabel: name, captionPrefix: '',
+  numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal', captionStyle });
+const resourceTypes = [unnumbered('photo', 'Photo'),
+  unnumbered('panel', 'Panel', { position: 'above', fontSize: pt(9.5) })];
+const headingStyles = [
+  { id: 'front', advancedDesign: nameplate, header: { elements: [] } }, opinion,
+  headline('lead', 50, { fontWeight: 800 }), headline('second', 25), headline('third', 30),
+  headline('ad-title', 40, { fontWeight: 900 }), headline('ad-big', 60, { fontWeight: 900 }),
+  headline('ad-huge', 88, { fontWeight: 900, lineHeight: pt(84) }), headline('ad-date', 32),
+  headline('stat', 26, { marginTop: pt(LEAD * 0.5), marginBottom: pt(0) }),
+];
+// Screen overrides: compact nameplate, single-column Opinion and scaled heads for flow reading.
+const screenNameplate = { enabled: true, slot: { elements: [depth(7),
+  text('ears', '{attr.outlook} ({attr.temps}) · {attr.tides} ({attr.height})', { fontFamily:
+    'Newsreader', fontSize: pt(8), italic: true, color: col('muted'), align: 'center' },
+  { ...at('#depth', 'align-bottom', 0, -1), size: { width: 'fill' } }),
+  rule('foot', '#ears', 0.5, 1.5), ...nameplate.slot.elements.slice(2, 7),
+  text('name', '{titleText}', { fontFamily: 'Playfair Display', fontSize: pt(30), fontWeight: 900,
+    lineHeight: 1, align: 'center' }, { ...at('#heavy', 'above', 0, -2), size: { width: 'fill' } }),
+] } };
+const screenHeads = { lead: 32, second: 22, third: 24, 'ad-title': 26, 'ad-big': 34, 'ad-huge': 40,
+  'ad-date': 20 };
+const screenStyle = (s) => (s.id === 'front' ? { ...s, advancedDesign: screenNameplate }
+  : s.id === 'opinion' ? { ...s, layout: { layoutType: 'single' } }
+  : screenHeads[s.id] ? headline(s.id, screenHeads[s.id], { fontWeight: s.fontWeight }) : s);
+const pStyle = (id, look = {}) => ({ id, firstLineIndent: pt(0), textAlign: 'left', ...look });
+const config = {
+  locale: 'en-us', colorPalette, resourceTypes, layout, header, footer: { elements: [] },
   page: { sizePreset: 'broadsheet', dpi: 150, backgroundColor: col('paper'), // 375 × 597 mm
     margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom), left: mm(MARGIN.side),
       right: mm(MARGIN.side) } },
-  layout,
   bodyText: { fontFamily: 'Newsreader', fontSize: pt(9), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(3), indentAfterHeading: false,
-    minWordSpacing: 0.8, // a 38-character measure: spaces never close up,
-    maxJustifyTracking: 15, // and a little tracking comes before a wide one
-    hyphenation: { enabled: true }, optimalLineBreaking: true,
-    avoidWidows: true, avoidOrphans: true, avoidRunts: true },
+    minWordSpacing: 0.8, maxJustifyTracking: 15, hyphenation: { enabled: true },
+    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'Playfair Display', fontWeight: 700, color: col('ink'),
-    // every page closes a section: fill each column to the foot, and give a column the widow
-    // and orphan rules leave a line short a line of its own paragraphs
-    balancing: { trailing: false, fillShortColumns: true },
-    levels: [
-    // Each section opens a page of its own, recto or verso.
-    { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' }, advancedDesign: flag },
-    { level: 2, fontSize: pt(17), lineHeight: pt(19), marginTop: pt(LEAD), marginBottom: pt(3) },
-    { level: 3, fontFamily: 'Archivo Narrow', fontSize: pt(9.5), lineHeight: pt(LEAD),
-      marginTop: pt(LEAD * 0.5), marginBottom: pt(0) },
-  ] },
-  headingStyles: [
-    { id: 'front', advancedDesign: nameplate, header: { elements: [] } }, // no folio line
-    opinion,
-    headline('lead', 50, { fontWeight: 800 }), headline('second', 25), headline('third', 30),
-    headline('ad-title', 40, { fontWeight: 900 }), headline('ad-big', 60, { fontWeight: 900 }),
-    headline('ad-huge', 88, { fontWeight: 900, lineHeight: pt(84) }), headline('ad-date', 32),
-    headline('stat', 26, { marginTop: pt(LEAD * 0.5), marginBottom: pt(0) }), // a fact box's figure
-  ],
-  calloutStyles: [head, jump, facts, weather, ad, sky],
+    // every page closes a section: fill each column to the foot, and level widow-short columns
+    balancing: { trailing: false, fillShortColumns: true }, levels: [
+      { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' },
+        advancedDesign: flag },
+      { level: 2, fontSize: pt(17), lineHeight: pt(19), marginTop: pt(LEAD), marginBottom: pt(3) },
+      { level: 3, fontFamily: 'Archivo Narrow', fontSize: pt(9.5), lineHeight: pt(LEAD),
+        marginTop: pt(LEAD * 0.5), marginBottom: pt(0) },
+    ] },
+  headingStyles, calloutStyles: [head, jump, facts, weather, ad, sky],
   paragraphStyles: [
-    { id: 'byline', ...sans(8.5, 600), textAlign: 'left', firstLineIndent: pt(0),
-      textTransform: 'uppercase' },
-    { id: 'intro', fontSize: pt(11), lineHeight: pt(LEAD * 1.25), firstLineIndent: pt(0),
-      fontWeight: 600, textAlign: 'left' }, // the drop intro: larger, bold and ragged
-    { id: 'brief', firstLineIndent: pt(0), spaceBetween: pt(LEAD) }, // the digest's items
-    { id: 'label', ...sans(10, 700, { color: col('accent'), textTransform: 'uppercase' }),
-      lineHeight: pt(LEAD), firstLineIndent: pt(0),
-      textAlign: 'left', marginBottom: pt(LEAD * 0.5) }, // In brief, Letters, What's on
+    pStyle('byline', { ...sans(8.5, 600), textTransform: 'uppercase' }),
+    pStyle('intro', { fontSize: pt(11), lineHeight: pt(LEAD * 1.25), fontWeight: 600 }),
+    { id: 'brief', firstLineIndent: pt(0), spaceBetween: pt(LEAD) },
+    pStyle('label', { ...sans(10, 700, { color: col('accent'), textTransform: 'uppercase' }),
+      lineHeight: pt(LEAD), marginBottom: pt(LEAD * 0.5) }),
     { id: 'flush', firstLineIndent: pt(0) },
-    { id: 'turn', ...sans(8.5, 700), textAlign: 'right', firstLineIndent: pt(0) },
-    { id: 'ad-deck', fontFamily: 'Newsreader', fontSize: pt(16), lineHeight: pt(20),
-      italic: true, firstLineIndent: pt(0), textAlign: 'left' },
-    { id: 'imprint', ...sans(7, 400), color: col('muted'), textAlign: 'left',
-      firstLineIndent: pt(0), marginTop: pt(LEAD) },
+    pStyle('turn', { ...sans(8.5, 700), textAlign: 'right' }),
+    pStyle('ad-deck', { fontFamily: 'Newsreader', fontSize: pt(16), lineHeight: pt(20),
+      italic: true }), pStyle('imprint', { ...sans(7, 400), color: col('muted'),
+      marginTop: pt(LEAD) }),
   ],
   captionStyle: { fontFamily: 'Archivo Narrow', fontSize: pt(8.5), gap: mm(1.5),
     labelBold: true, color: col('ink'), note: { fontSize: pt(7), color: col('muted') } },
@@ -199,14 +208,11 @@ const config = () => ({
     headerBackground: col('ink'), headerColor: col('paper'), headerFontFamily: 'Archivo Narrow',
     headerFontSize: pt(8), bodyFontFamily: 'Archivo Narrow', bodyFontSize: pt(8.5),
     bodyColor: col('ink'), cellPadding: mm(1.2) },
-  header, footer: { elements: [] }, // the folio line sits at the head of inside pages
-});
+  htmlViewer: { overrides: { header: { elements: [] },
+    headingStyles: headingStyles.map(screenStyle) } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
-const unnumbered = (id, name, captionStyle) => ({ id, name, shortLabel: name, captionPrefix: '',
-  numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal', captionStyle });
-const resourceTypes = [unnumbered('photo', 'Photo'),
-  unnumbered('panel', 'Panel', { position: 'above', fontSize: pt(9.5) })];
 // #region art: the two tables as data, and the forecast's sky icons drawn in code
 const cell = (content, extra = {}) => ({ content, ...extra });
 const th = (content, align = 'left') => cell(content, { isHeader: true, align });
@@ -285,25 +291,19 @@ const resources = [
     updatedAt: 0, svg: { fileId: `${id}.svg`, width: 240, height: 120 }, altText: id.slice(4) })),
 ];
 // #endregion
-const front = /* @content */ ''; // content.en.md: the front page
-const city = /* @content:city */ ''; // content.city.en.md: page 2
-const views = /* @content:opinion */ ''; // content.opinion.en.md: page 3
-const back = /* @content:back */ ''; // content.back.en.md: page 4
-const markdown = [front, city, views, back].join('\n\n');
+const markdown = [/* @content */ '', /* @content:city */ '', /* @content:opinion */ '',
+  /* @content:back */ ''].join('\n\n');
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // text, display and label faces, loaded before the build
-  Newsreader: ['400', '400i', '600', '700', '700i'], 'Playfair Display': ['700', '800', '900'],
-  'Archivo Narrow': ['400', '600', '700'] };
+const FONTS = { Newsreader: ['400', '400i', '600', '700', '700i'],
+  'Playfair Display': ['700', '800', '900'], 'Archivo Narrow': ['400', '400i', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await Promise.all([loadImage('quays-1440.jpg', asset('quays-1440.jpg')),
-  loadImage('barrier-1152.jpg', asset('barrier-1152.jpg')),
-  loadImage('terrace-1440.jpg', asset('terrace-1440.jpg')),
-  loadImage('baths-1536x768.jpg', asset('baths-1536x768.jpg')),
-  loadImage('stage-1800.jpg', asset('stage-1800.jpg')),
+const img = (f) => loadImage(f, asset(f));
+await Promise.all([img('quays-1440.jpg'), img('barrier-1152.jpg'), img('terrace-1440.jpg'),
+  img('baths-1536x768.jpg'), img('stage-1800.jpg'),
   ...Object.entries(SKY).map(([id, svg]) => loadSvg(`${id}.svg`, svg))]);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'The Corrington Despatch' });
 
 // @kit
