@@ -5,9 +5,9 @@ title: "A School Atlas of Varenia"
 ::::page{template="locator" unit="Plate 1 · Location"}
 # Varenia on the map
 
-Varenia is a country in the south of the continent, with Ostelia to the north and Brunavia to the east. The Lira Sea washes its west coast and the Misty Ocean its south coast, which the Gulf of Sora cuts into. It covers about 40,000 km² and has nearly four million people.
+Varenia is a country in the south of the continent, with Ostelia to the north and Brunavia to the east. The Lira Sea washes its west coast and the Misty Ocean its south coast, indented by the Gulf of Sora. It covers about 40,000 km² and has nearly four million people.
 
-The capital, Almaren, stands on the River Merel a few kilometres from Lake Ormo. Almost half the people live on the coast, in port towns such as Calvera, Tessa and Port Sora. This map shows where Varenia is; the next two pages show its relief and its rivers.
+The capital, Almaren, stands on the River Merel a few kilometres from Lake Ormo. Almost half the population lives on the coast, in port towns such as Calvera, Tessa and Port Sora. This map shows where Varenia is; the next two pages show its relief and its rivers.
 
 :::figure{resource="locator" slot="map"}
 ::alt[Locator map painted as a physical map: Varenia, washed in gold, on the south coast of a continent between Ostelia to the north, Brunavia to the east, the Lira Sea to the west and the Misty Ocean to the south.]
@@ -74,12 +74,12 @@ The rivers rise in the mountains and run down to the sea. The Sela flows west an
 :::
 
 :::frame{slot="key" title="Height"}
-:swatch{color="peak"} Over 1,800 m \\
-:swatch{color="mount"} 1,000 to 1,800 m \\
-:swatch{color="upland"} 500 to 1,000 m \\
-:swatch{color="hill"} 200 to 500 m \\
-:swatch{color="low"} 0 to 200 m \\
-:swatch{color="sea"} Sea
+:swatch{color="peak" gap=4pt} Over 1,800 m \\
+:swatch{color="mount" gap=4pt} 1,000 to 1,800 m \\
+:swatch{color="upland" gap=4pt} 500 to 1,000 m \\
+:swatch{color="hill" gap=4pt} 200 to 500 m \\
+:swatch{color="low" gap=4pt} 0 to 200 m \\
+:swatch{color="sea" gap=4pt} Sea
 :::
 
 :::frame{slot="tasks" title="Activities"}
@@ -108,6 +108,7 @@ Varenia was invented for this atlas. Text and maps: CC BY 4.0. The maps are pain
 ::label[1,000 m]{at="m1000"}
 ::label[1,500 m]{at="m1500"}
 ::label[2,000 m]{at="m2000"}
+::label[2,500 m]{at="m2500"}
 ::label[Sela valley]{at="sela"}
 ::label[Albar Range]{at="crest"}
 ::label[Coastal plain]{at="plain"}

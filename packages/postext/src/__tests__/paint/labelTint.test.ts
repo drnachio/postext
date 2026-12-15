@@ -137,4 +137,23 @@ describe('label.icon.tint in HTML (#995)', () => {
     expect(out).not.toContain('pt-tint-');
     expect(out).not.toContain('feFlood');
   });
+
+  it('tints an inline :icon{resource color} with the page filter rather than CSS mask (#2247)', () => {
+    const map: Resource = {
+      id: 'm', typeId: 'figure', kind: 'svg', altText: 'Map', createdAt: 0, updatedAt: 0,
+      svg: { fileId: 'm.svg', width: 200, height: 150 },
+      anchors: [{ id: 'k', x: 0.2, y: 0.5, style: 'legend' }],
+    };
+    const cfg: PostextConfig = {
+      ...config(false),
+      labelStyles: [{ id: 'legend', kind: 'legend', background: { hex: '#ffffff', model: 'hex' } }],
+    };
+    const md = ':::figure{resource="m"}\n:::label{at="k" style="legend"}\n:icon[]{resource="ring" color="#ebcb73"} Varenia\n:::\n:::';
+    const doc = buildDocument({ markdown: md, resources: [map, RING] }, cfg);
+    const out = renderToHtml(doc, { resourceImageUrl: (fileId) => `../images/${fileId}` });
+    expect(out).toContain('src="../images/ring.svg"');
+    expect(out).toContain('filter:url(#pt-tint-ebcb73-0)');
+    expect(out).toContain('<filter id="pt-tint-ebcb73-0"');
+    expect(out).not.toContain('mask:url');
+  });
 });

@@ -93,6 +93,7 @@ describe('labels on the pages of a right-to-left book (#969)', () => {
     const ltr = overlay(figure('::label[Atlantic]{at="f"}', '::label[Sea]{at="a"}'))!;
     const rtl = arOverlay(figure('::label[Atlantic]{at="f"}', '::label[Sea]{at="a"}'))!;
     expect(groups(rtl)).toEqual(groups(ltr));
+    expect(rtl).toContain('direction="ltr"');
     expect(rtl).toContain('>Atlantic</tspan>');
     expect(rtl).toContain('>Sea</tspan>');
     expect(rtl).not.toContain('direction="rtl"');
