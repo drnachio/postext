@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 116 · Photos that grow to fill a short column ═══════════
 // https://postext.dev/en/cookbook/photos-fill-short-columns
 // Code: MIT · Text: original (CC BY 4.0) · Photos: diffusion models
-// Fonts: Newsreader, Archivo, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Newsreader, Archivo, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.137.6
 //
 // A magazine feature set twice. Without safe areas some columns end short; with them the
 // engine crops each photo outside its area to set it taller, and the photos fill those lines.
@@ -19,9 +19,7 @@ const palette = {
   ink: '#1d2326', // text: a cold near-black
   sea: '#2f5d73', // the accent: kicker, caption labels, folios, references
   net: '#3f6b55', // the second colour: the opener's rule
-  rule: '#c9d1d3', // hairlines
-  muted: '#5f6a6e', // running heads, credits, the colophon
-  paper: '#ffffff',
+  rule: '#c9d1d3', muted: '#5f6a6e', paper: '#ffffff', // hairlines, running heads, paper
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -96,30 +94,32 @@ const header = { elements: [
   head('recto-title', '{chapterTitle}', 'odd', 'top-right', -(OUTER + 8), { align: 'right' }),
   folio('recto-folio', 'odd', 'top-right', -OUTER, { align: 'right' }),
 ] };
-const footer = { elements: [] }; // the opener carries no folio: its photo bleeds off the head
+const footer = { elements: [] }; // opener carries no folio: its photo bleeds off the head
 // #endregion
+// Screen edition (htmlViewer.overrides): container-fitted opener, single column, no print heads.
+const [opPhoto, opKicker, opTitle, opRule, opLead] = opener.slot.elements;
+const fill = { width: 'fill', height: 'auto' };
+const screenOpener = { enabled: true, minHeight: mm(0), slot: { elements: [
+  { ...opPhoto, placement: at('container', 'top-left', 0, 0, { width: 'fill', height: mm(54) }) },
+  { ...opKicker, placement: at('#photo', 'below', 0, 5, fill) },
+  { ...opTitle, fontSize: pt(28), placement: at('#kicker', 'below', 0, 2, fill) },
+  { ...opRule, placement: at('#title', 'below', 0, 3, { width: mm(16) }) },
+  { ...opLead, fontSize: pt(10.5), box: { padding: { bottom: mm(4) } },
+    placement: at('#rule', 'below', 0, 3, fill) },
+] } };
 
-const types = () => defaultResourceTypes(LANG).map((type) => ({ ...type,
-  numberingTemplate: '{n}', resetOn: 'never' })); // 'Figura 3', not '1.3', in a one-article issue
-
-const config = () => ({
-  locale: t({ en: 'en-gb', es: 'es' }), // the hyphenation patterns of each edition
-  resourceTypes: types(), // the built-in types of the edition's language, renumbered
-  colorPalette,
-  page: { width: mm(PAGE_W), height: mm(PAGE_H), dpi: 150,
-    margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
-      mirror: true } },
+const config = {
+  locale: t({ en: 'en-gb', es: 'es' }), colorPalette,
+  resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type,
+    numberingTemplate: '{n}', resetOn: 'never' })), // 'Figura 3', not '1.3', in one article
+  page: { width: mm(PAGE_W), height: mm(PAGE_H), dpi: 150, margins: { top: mm(TOP),
+    bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER), mirror: true } },
   layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
-  bodyText: {
-    fontFamily: TEXT, fontSize: pt(9.8), lineHeight: pt(LEAD), color: col('ink'),
+  bodyText: { fontFamily: TEXT, fontSize: pt(9.8), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('sea'),
-    textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
-    hyphenation: { enabled: true }, optimalLineBreaking: true,
-    avoidWidows: true, avoidOrphans: true, avoidRunts: true,
-  },
+    firstLineIndent: mm(4), indentAfterHeading: false },
   headings: {
-    fontFamily: DISPLAY, fontWeight: 800, color: col('ink'),
-    balancing,
+    fontFamily: DISPLAY, fontWeight: 800, color: col('ink'), balancing,
     levels: [
       // parity 'odd': the feature opens on a recto, after a blank verso only when needed.
       { level: 1, fontSize: pt(34), span: 'page', breakBefore: { enabled: true, parity: 'odd' },
@@ -129,13 +129,15 @@ const config = () => ({
     ],
   },
   captionStyle: { fontFamily: LABEL, fontSize: pt(8), color: col('ink'), gap: mm(2),
-    labelBold: true, labelColor: col('sea'), descriptionItalic: false,
-    note: { color: col('muted') } },
+    labelColor: col('sea'), note: { color: col('muted') } },
   paragraphStyles: [{ id: 'colophon', fontFamily: LABEL, fontSize: pt(7.2), lineHeight: pt(10),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-  header,
-  footer,
-});
+  header, footer, htmlViewer: { overrides: {
+    layout: { layoutType: 'single' }, header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' },
+      advancedDesign: screenOpener }] },
+  } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -161,33 +163,32 @@ const resources = (safe) => ['estuario', ...Object.keys(CAPTIONS)].map((id) => p
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { // text, display and label faces, loaded before the build
-  Newsreader: ['400', '400i', '600'], Archivo: ['800'], 'Archivo Narrow': ['600', '700'] };
+  Newsreader: ['400', '400i', '700'], Archivo: ['800'], 'Archivo Narrow': ['400', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await Promise.all(resources(false).map((r) => loadImage(r.bitmap.fileId, asset(r.bitmap.fileId))));
 // #region builds: the same text, config and photos, without and then with the safe areas
-const build = (safe) => buildDocumentWithFonts({ markdown, resources: resources(safe) }, config(),
+const build = (safe) => buildDocumentWithFonts({ markdown, resources: resources(safe) }, config,
   kitFonts(FONTS));
 const docs = { plain: await build(false), safe: await build(true) };
 // #endregion
 const title = t({ en: 'Photos that grow to fill a short column',
   es: 'Fotos que crecen hasta llenar la columna' });
-// Two buttons put either build on the desk; the PDF follows the one shown.
 const LABELS = { plain: t({ en: 'Without safe areas', es: 'Sin zona segura' }),
-  safe: t({ en: 'With safe areas', es: 'Con zona segura' }) };
+  safe: t({ en: 'With safe areas', es: 'Con zona segura' }) }; // two buttons swap builds & PDF
 const switches = Object.keys(docs).map((key) => Object.assign(document.createElement('button'),
   { type: 'button', value: key, textContent: LABELS[key] }));
 const show = (key) => {
   showPages(docs[key], { title });
-  for (const b of switches) b.ariaPressed = String(b.value === key);
+  switches.forEach((b) => { b.ariaPressed = String(b.value === key); });
   document.querySelectorAll('#pt-actions a, [data-postext-pdf]').forEach((old) => old.remove());
   offerPdf(() => renderToPdf(docs[key], { fontProvider: fontsourceProvider,
     resourceBytes: imageBytes }), `${RECIPE}-${key}.pdf`);
 };
-for (const b of switches) b.addEventListener('click', () => show(b.value));
+switches.forEach((b) => b.addEventListener('click', () => show(b.value)));
 show('safe');
 document.getElementById('pt-actions').prepend(...switches);
 document.head.insertAdjacentHTML('beforeend',
-  '<style>#pt-actions [aria-pressed=true] { text-decoration: underline }</style>');
+  '<style>#pt-actions [aria-pressed=true]{text-decoration:underline}</style>');
 
 // @kit core fonts viewer pdf images · the Cookbook inlines cookbook/_kit/*.js here
