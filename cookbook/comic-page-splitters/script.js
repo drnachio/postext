@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 144 · One set of panels, three page splits ═══════════════
 // https://postext.dev/en/cookbook/comic-page-splitters
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Comic Neue, Bangers and the faces of five editions (OFL) · Needs postext ≥ 1.25.0
+// Fonts: Comic Neue, Bangers and the faces of ten editions (OFL) · Needs postext ≥ 1.137.14
 //
 // A layout proof for one page of a comic: the same five pictures and the same lines of
 // dialogue laid out under three `split` trees. Each picture carries a safe area, so its subject
@@ -31,7 +31,7 @@ const colorPalette = [
 ];
 // #endregion
 
-// #region editions: one comic, six editions, each lettered in faces for its script
+// #region editions: one comic, ten editions, each lettered in faces for its script
 // The lettering and sound-effect faces of each edition: the engine's defaults, but for Chinese
 // two ZCOOL faces drawn for cartoons instead of Noto Sans SC. content.<lang>.md holds the words
 // of each edition under the same speaker ids; Japanese balloons are set vertically, and the
@@ -59,7 +59,13 @@ const comics = {
   balloonStyles: [
     { id: 'speech', stroke: col('ink') },
     { id: 'caption', fill: col('caption'), stroke: col('ink') },
-    { id: 'sfx', fontFamily: SFX, color: col('accent'), haloColor: col('paper') },
+    { id: 'sfx', fontFamily: SFX, bold: false, color: col('accent'), haloColor: col('paper') },
+  ],
+  cast: [
+    { id: 'maya', name: t({ en: 'Maya', es: 'Maya', ca: 'Maya', zh: '玛雅', ar: 'مايا',
+      ja: 'マヤ', pt: 'Maya', fr: 'Maya', de: 'Maya', it: 'Maya' }) },
+    { id: 'tomas', name: t({ en: 'Tomás', es: 'Tomás', ca: 'Tomàs', zh: '托马斯', ar: 'توماس',
+      ja: 'トマス', pt: 'Tomás', fr: 'Tomás', de: 'Tomás', it: 'Tomás' }) },
   ],
   runningHeads: true, // a comic page has no running head unless asked: here, its folio
 };
@@ -70,7 +76,7 @@ const footer = { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}'
   align: 'center', placement: { anchor: { to: 'page', edge: 'bottom' },
     offset: { x: mm(0), y: mm(-8) } } }] };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es', ca: 'ca', ja: 'ja', zh: 'zh-Hans', ar: 'ar',
     pt: 'pt-BR', fr: 'fr', de: 'de', it: 'it' }),
   colorPalette, comics,
@@ -82,7 +88,7 @@ const config = () => ({
   // The proof's cover sheet is set in the lettering face of the edition.
   bodyText: { fontFamily: LETTERING, fontSize: pt(10.5), lineHeight: pt(15), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: true,
+    textAlign: 'left', firstLineIndent: pt(0), paragraphSpacing: true, avoidRunts: true,
     hyphenation: { enabled: false } },
   headings: { fontFamily: SFX, color: col('accent'), fontWeight: 400,
     levels: [
@@ -98,7 +104,8 @@ const config = () => ({
       marginTop: pt(30) },
   ],
   header: { elements: [] }, footer,
-});
+  htmlViewer: { overrides: { headings: { levels: [{ level: 1, marginTop: mm(10) }] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -219,7 +226,7 @@ const ART = {
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face of the six editions; each edition loads the latin files of all of them and the
+// Every face of the ten editions; each edition loads the latin files of all of them and the
 // Japanese, Chinese or Arabic files of its own two.
 const FONTS = {
   'Comic Neue': ['400', '400i', '700', '700i'],
@@ -234,25 +241,36 @@ const FONTS = {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const faces = { [LETTERING]: FONTS[LETTERING], [SFX]: FONTS[SFX] };
-await loadFonts(FONTS, markdown);
-await loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }); // ja balloons are vertical
-await loadArabicFonts(faces, markdown);
-await loadComicFonts(faces, markdown); // the bold and italic the faces do not ship
-const resources = await Promise.all([
-  comicPanel('lh-arrive', asset('lh-arrive.jpg'), ART['lh-arrive']),
-  comicPanel('lh-radio', asset('lh-radio.jpg'), ART['lh-radio']),
-  comicPanel('lh-maya', asset('lh-maya.jpg'), ART['lh-maya']),
-  comicPanel('lh-biscuit', asset('lh-biscuit.jpg'), ART['lh-biscuit']),
-  comicPanel('lh-beam', asset('lh-beam.jpg'), ART['lh-beam']),
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, markdown);
+  await Promise.all([
+    loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }), // ja balloons are vertical
+    loadArabicFonts(faces, markdown),
+  ]);
+  await loadComicFonts(faces, markdown); // the bold and italic the faces do not ship
+};
+const [, resources] = await Promise.all([
+  loadAllFonts(),
+  Promise.all([
+    comicPanel('lh-arrive', asset('lh-arrive.jpg'), ART['lh-arrive']),
+    comicPanel('lh-radio', asset('lh-radio.jpg'), ART['lh-radio']),
+    comicPanel('lh-maya', asset('lh-maya.jpg'), ART['lh-maya']),
+    comicPanel('lh-biscuit', asset('lh-biscuit.jpg'), ART['lh-biscuit']),
+    comicPanel('lh-beam', asset('lh-beam.jpg'), ART['lh-beam']),
+  ]),
 ]);
-const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'One set of panels, three page splits',
   es: 'Las mismas viñetas en tres divisiones de página',
+  ca: 'Les mateixes vinyetes en tres divisions de pàgina',
+  zh: '同一组分格，三种页面分割',
+  ar: 'الإطارات نفسها في ثلاثة تقسيمات للصفحة',
+  ja: '同じコマを三通りのページ割りで',
   pt: 'Os mesmos quadros em três divisões de página',
-  fr: 'Les mêmes cases en trois découpages de page',
-  de: 'Dieselben Panels in drei Seitenaufteilungen',
-  it: 'Le stesse vignette in tre suddivisioni della pagina' }) });
+  fr: 'Les mêmes cases, trois découpages de planche',
+  de: 'Ein Satz Panels, drei Seitenaufteilungen',
+  it: 'Le stesse vignette, tre suddivisioni della pagina' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: comicPdfProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);
 

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "comic-page-splitters",
-  "sourceHash": "4a285d34be24a98b8f40972fd9b6118ffc49e386b84ea9b089388e7c7b997a11",
+  "sourceHash": "8af30a1044b9b6c741320eda048bea7a455e89d723993a62108d23d6c787bc10",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.14",
+    "postextPdf": "1.137.14",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:47.289Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T19:25:04.413Z",
   "variants": {
     "en": {
-      "hash8": "bc64ecc3",
+      "hash8": "fc6a8a15",
       "vdtHash": "c19c522f35f5c79ae5fc1e8f8a59300020b9ffe3",
       "timings": {
-        "importMs": 982,
-        "fontsMs": 2879,
-        "buildMs": 445,
-        "totalMs": 5067,
+        "importMs": 1037,
+        "fontsMs": 263,
+        "buildMs": 501,
+        "totalMs": 2461,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Comic Neue"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -119,7 +119,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824023,
+        "bytes": 824305,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -140,6 +141,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -158,12 +160,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -203,6 +209,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -233,12 +242,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -276,11 +286,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -298,21 +310,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.91 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ca, zh, ar, ja, pt, fr, de, it"
@@ -326,13 +323,13 @@
       }
     },
     "es": {
-      "hash8": "59e8dad9",
+      "hash8": "0e11750f",
       "vdtHash": "093498b6bf6de954390934055c575405986816fc",
       "timings": {
-        "importMs": 1780,
-        "fontsMs": 1209,
-        "buildMs": 496,
-        "totalMs": 4663,
+        "importMs": 1042,
+        "fontsMs": 265,
+        "buildMs": 534,
+        "totalMs": 2533,
         "builds": 1
       },
       "specimen": {
@@ -353,7 +350,7 @@
           "Comic Neue"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -434,7 +431,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824134,
+        "bytes": 824414,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -455,6 +453,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -473,12 +472,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -518,6 +521,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -548,12 +554,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -591,11 +598,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -613,21 +622,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.92 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ca, zh, ar, ja, pt, fr, de, it"
@@ -641,13 +635,13 @@
       }
     },
     "ca": {
-      "hash8": "3c817239",
+      "hash8": "2bd4e9b5",
       "vdtHash": "feac0375c2873e8a702e141af8daa2147f933dda",
       "timings": {
-        "importMs": 1625,
-        "fontsMs": 1079,
-        "buildMs": 552,
-        "totalMs": 4612,
+        "importMs": 1060,
+        "fontsMs": 258,
+        "buildMs": 509,
+        "totalMs": 2516,
         "builds": 1
       },
       "specimen": {
@@ -668,7 +662,7 @@
           "Comic Neue"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -749,7 +743,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824013,
+        "bytes": 824289,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -770,6 +765,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -788,12 +784,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -833,6 +833,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -863,12 +866,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -906,11 +910,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -928,21 +934,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.92 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ca, en, es, zh, ar, ja, pt, fr, de, it"
@@ -956,13 +947,13 @@
       }
     },
     "zh": {
-      "hash8": "3e566da8",
+      "hash8": "9289eb57",
       "vdtHash": "91a612ebe7311db1b1a74285fc315959c080b9e4",
       "timings": {
-        "importMs": 2242,
-        "fontsMs": 2597,
-        "buildMs": 424,
-        "totalMs": 6631,
+        "importMs": 836,
+        "fontsMs": 1737,
+        "buildMs": 383,
+        "totalMs": 3640,
         "builds": 1
       },
       "specimen": {
@@ -983,7 +974,7 @@
           "ZCOOL QingKe HuangYou"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -1059,12 +1050,13 @@
       },
       "pdf": {
         "file": "comic-page-splitters.pdf",
-        "bytes": 874644,
+        "bytes": 874595,
         "pages": 4
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824236,
+        "bytes": 824523,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -1085,6 +1077,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1103,12 +1096,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1148,6 +1145,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1178,12 +1178,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1222,11 +1223,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1244,21 +1247,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.91 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: zh, en, es, ca, ar, ja, pt, fr, de, it"
@@ -1272,13 +1260,13 @@
       }
     },
     "ar": {
-      "hash8": "43666205",
+      "hash8": "a6113ff6",
       "vdtHash": "11c0e7e6207d8486c9f6746755a9b2c9699a0207",
       "timings": {
-        "importMs": 2020,
-        "fontsMs": 2576,
-        "buildMs": 474,
-        "totalMs": 5833,
+        "importMs": 825,
+        "fontsMs": 277,
+        "buildMs": 468,
+        "totalMs": 2280,
         "builds": 1
       },
       "specimen": {
@@ -1299,7 +1287,7 @@
           "Playpen Sans Arabic"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -1381,7 +1369,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824475,
+        "bytes": 824752,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -1402,6 +1391,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1420,12 +1410,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1465,6 +1459,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1495,12 +1492,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1538,6 +1536,7 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "document-digits",
           "page-background",
           "paragraph-styles",
@@ -1545,6 +1544,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "text-direction"
         ],
@@ -1563,21 +1563,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.92 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ar, en, es, ca, zh, ja, pt, fr, de, it"
@@ -1591,13 +1576,13 @@
       }
     },
     "ja": {
-      "hash8": "37bc130f",
+      "hash8": "2e6b6c8e",
       "vdtHash": "f7e36f4a90a44cac1b6725bd1a96b6efc294e436",
       "timings": {
-        "importMs": 1894,
-        "fontsMs": 4200,
-        "buildMs": 492,
-        "totalMs": 8361,
+        "importMs": 854,
+        "fontsMs": 2045,
+        "buildMs": 396,
+        "totalMs": 3994,
         "builds": 1
       },
       "specimen": {
@@ -1618,7 +1603,7 @@
           "Zen Antique"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -1700,7 +1685,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824306,
+        "bytes": 824590,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -1721,6 +1707,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1739,12 +1726,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1784,6 +1775,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1814,12 +1808,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -1858,12 +1853,14 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1881,21 +1878,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.91 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ja, en, es, ca, zh, ar, pt, fr, de, it"
@@ -1909,13 +1891,13 @@
       }
     },
     "pt": {
-      "hash8": "32e988ef",
+      "hash8": "696f7df5",
       "vdtHash": "064cf3ad6ce24f54939c9474bfbb4f5ce8be731c",
       "timings": {
-        "importMs": 2065,
-        "fontsMs": 693,
-        "buildMs": 491,
-        "totalMs": 4247,
+        "importMs": 461,
+        "fontsMs": 171,
+        "buildMs": 415,
+        "totalMs": 1723,
         "builds": 1
       },
       "specimen": {
@@ -1936,7 +1918,7 @@
           "Comic Neue"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -2017,7 +1999,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824031,
+        "bytes": 824311,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -2038,6 +2021,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2056,12 +2040,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2101,6 +2089,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2131,12 +2122,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2174,11 +2166,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2196,21 +2190,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.92 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: pt, en, es, ca, zh, ar, ja, fr, de, it"
@@ -2224,13 +2203,13 @@
       }
     },
     "fr": {
-      "hash8": "d86cd657",
+      "hash8": "518bb48f",
       "vdtHash": "3df40fd7f946f8e521bb18476b809093d2d47b5f",
       "timings": {
-        "importMs": 1618,
-        "fontsMs": 1838,
-        "buildMs": 514,
-        "totalMs": 5438,
+        "importMs": 543,
+        "fontsMs": 545,
+        "buildMs": 487,
+        "totalMs": 2193,
         "builds": 1
       },
       "specimen": {
@@ -2251,7 +2230,7 @@
           "Comic Neue"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -2332,7 +2311,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824255,
+        "bytes": 824532,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -2353,6 +2333,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2371,12 +2352,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2416,6 +2401,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2446,12 +2434,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2489,11 +2478,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2511,21 +2502,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.93 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: fr, en, es, ca, zh, ar, ja, pt, de, it"
@@ -2539,13 +2515,13 @@
       }
     },
     "de": {
-      "hash8": "f5eb5f30",
+      "hash8": "206145e7",
       "vdtHash": "f7de8980af4006c0174967194992fc9eeb31b048",
       "timings": {
-        "importMs": 1773,
-        "fontsMs": 1694,
-        "buildMs": 525,
-        "totalMs": 4766,
+        "importMs": 414,
+        "fontsMs": 290,
+        "buildMs": 499,
+        "totalMs": 1872,
         "builds": 1
       },
       "specimen": {
@@ -2566,7 +2542,7 @@
           "Comic Neue"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -2647,7 +2623,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824195,
+        "bytes": 824478,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -2668,6 +2645,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -2686,12 +2664,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2731,6 +2713,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2761,12 +2746,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -2804,11 +2790,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2826,21 +2814,6 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.93 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: de, en, es, ca, zh, ar, ja, pt, fr, it"
@@ -2854,13 +2827,13 @@
       }
     },
     "it": {
-      "hash8": "88423060",
+      "hash8": "efe2651c",
       "vdtHash": "b1c4606ba65611dfc652f7bcfd9f56b70719f076",
       "timings": {
-        "importMs": 1349,
-        "fontsMs": 412,
-        "buildMs": 515,
-        "totalMs": 3332,
+        "importMs": 637,
+        "fontsMs": 138,
+        "buildMs": 428,
+        "totalMs": 1837,
         "builds": 1
       },
       "specimen": {
@@ -2881,7 +2854,7 @@
           "Comic Neue"
         ],
         "pages": 4,
-        "ownLines": 132
+        "ownLines": 150
       },
       "pages": [
         {
@@ -2962,7 +2935,8 @@
       },
       "sandbox": {
         "file": "comic-page-splitters.postext",
-        "bytes": 824213,
+        "bytes": 824497,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 4,
@@ -2983,6 +2957,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -3001,12 +2976,16 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -3046,6 +3025,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -3076,12 +3058,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 98,
+        "configLeaves": 106,
         "designElements": 1,
         "directives": [
           ":::paragraphs",
@@ -3119,11 +3102,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -3140,21 +3125,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.93 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

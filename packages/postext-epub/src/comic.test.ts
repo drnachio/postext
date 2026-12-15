@@ -153,6 +153,15 @@ describe('reflowable comic pages', () => {
   it('links a panel anchor', () => {
     expect(chapter).toContain('<figure class="pt-comic-panel" id="a-first">');
   });
+
+  it('does not set dir="rtl" on reflowable dialogue when only panel progression is rtl (e.g. manga)', async () => {
+    const rtl = comicSampleBook('rtl');
+    const book = readEpub(await renderToEpub(rtl, options('reflowable')));
+    const path = book.spine.find((s) => s.path.includes('chapter'))!.path;
+    const rtlChapter = text(book, path);
+    expect(rtlChapter).toContain('<section class="pt-comic">');
+    expect(rtlChapter).not.toContain('<section class="pt-comic" dir="rtl">');
+  });
 });
 
 describe('strips and spreads in both renditions', () => {
