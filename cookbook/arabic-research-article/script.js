@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 107 · An Arabic research article with notes, citations and an index ═══
 // https://postext.dev/en/cookbook/arabic-research-article
 // Code: MIT · Text: original Arabic prose (CC BY 4.0) · Pictures: none
-// Fonts: Amiri, Noto Kufi Arabic (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Amiri, Noto Kufi Arabic (SIL OFL 1.1) · Needs postext ≥ 1.137.5
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerCitationEngine,
 } from 'https://esm.sh/postext';
@@ -88,9 +88,15 @@ const header = { elements: [
   head('l-head', SHORT_TITLE, 'odd', 'left', SIDE.outer + 9),
   folio('l-folio', 'odd', 'left', SIDE.outer),
 ] };
+const footer = { elements: [
+  { kind: 'text', id: 'drop-folio', content: '{pageNumber}', pages: 'opener',
+    fontFamily: LABEL, fontSize: pt(7.5), fontWeight: 700, color: col('red'), align: 'center',
+    placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { x: mm(0), y: mm(-11) },
+      size: { width: mm(20) } } },
+] };
 // #endregion
 
-const config = () => ({
+const config = {
   locale: 'ar', // written out, never LANG (gotcha: arabic-locale-tag)
   colorPalette, citations, footnotes, index,
   // The journal's name and the running heads are its furniture (#849).
@@ -132,8 +138,22 @@ const config = () => ({
     body: { fontSize: pt(10.5), lineHeight: pt(17), firstLineIndent: pt(0) } }],
   paragraphStyles: [{ id: 'colophon', fontFamily: TEXT, fontSize: pt(9), lineHeight: pt(13),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-  header, footer: { elements: [] },
-});
+  header, footer,
+  // Screen edition (htmlViewer.overrides): endnotes after text, no heads or forced break.
+  htmlViewer: {
+    overrides: {
+      footnotes: { placement: 'chapterEnd', chapterEndAlign: 'text', numbering: 'chapter' },
+      header: { elements: [] },
+      footer: { elements: [] },
+      headingStyles: [
+        { id: 'unnumbered', numbered: false },
+        { id: 'index', numbered: false, breakBefore: { enabled: false },
+          advancedDesign: { enabled: false }, fontSize: pt(18), lineHeight: pt(30),
+          marginTop: pt(LEAD), marginBottom: pt(LEAD) },
+      ],
+    },
+  },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Arabic article in both
@@ -148,7 +168,7 @@ const FONTS = { // every face the pages use, loaded before the build
 await loadFonts(FONTS, markdown);
 // Each Arabic face's letters live in a file of their own (gotcha: arabic-fonts-subset).
 await loadArabicFonts(FONTS, markdown);
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'An Arabic research article',
   es: 'Un artículo académico árabe' }) });

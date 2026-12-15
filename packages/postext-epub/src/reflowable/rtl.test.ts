@@ -290,4 +290,18 @@ describe('an Arabic book', () => {
     expect(chapter).toContain('<th scope="col">البرنامج</th><th scope="col" style="text-align:end">٢٠٢٥</th>');
     expect(chapter).toContain('<td>منح</td><td style="text-align:end">٥٢</td>');
   });
+
+  it('keeps trailing year and period inside the LTR isolate of an Arabic paragraph (#2170)', async () => {
+    const { chapter } = await render([layOut(':ltr[Ayalon, Ami. Cambridge University Press, 2016.]', arabic)]);
+    expect(bodyOf(chapter)).toContain('<span dir="ltr">Ayalon, Ami. Cambridge University Press, 2016.</span></p>');
+  });
+
+  it('sets Arabic emphasis upright bold instead of slanted italic in reflowable CSS (#2170)', async () => {
+    const { css } = await render([layOut('كتاب *المقروئية* العربي.', arabic)]);
+    expect(css).toMatch(/em, i \{\n  font-style: normal;\n  font-weight: 700;/);
+    const overline = await render([layOut('كتاب *المقروئية* العربي.', { ...arabic, bodyText: { ...arabic.bodyText, emphasis: 'overline' } })]);
+    expect(overline.css).toMatch(/em, i \{\n  font-style: normal;\n  text-decoration: overline;/);
+    const ltr = await render([layOut('A *book* title.')], { metadata: { title: 'Book', language: 'en' } });
+    expect(ltr.css).not.toMatch(/em, i \{[^}]*font-style: normal/);
+  });
 });

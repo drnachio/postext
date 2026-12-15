@@ -201,9 +201,11 @@ export function applyLineDirections(
         levels.push(p.level);
       }
     });
-    // A line with nothing right to left on it (an English line of an
-    // Arabic paragraph, all at level 2) paints as it always did.
-    if (!levels.some((l) => (l & 1) === 1)) continue;
+    // A line with nothing right to left on it paints as it always did,
+    // except that an all-LTR line of a right-to-left paragraph still
+    // carries `level` so reflowable export keeps trailing digits and
+    // punctuation inside the isolate (#2170).
+    if (!levels.some((l) => (l & 1) === 1 || (par.paragraphLevel === 1 && l > 1))) continue;
     out.forEach((seg, i) => {
       const level = levels[i]!;
       if (level & 1) seg.rtl = true;

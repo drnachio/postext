@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "arabic-research-article",
-  "sourceHash": "532d700ec17cde8af492afe30ea8815eeb054641ab3f017626a3b40589baa5a8",
+  "sourceHash": "851cf9d263dbe08c71edb6cec58dc11342fcf7db7170628e8b88056be93d23c0",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.5",
+    "postextPdf": "1.137.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.533Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T04:25:13.502Z",
   "variants": {
     "en": {
-      "hash8": "0909a78c",
-      "vdtHash": "c4374faddcc6c1396310f235461ddbac73d507cd",
+      "hash8": "7ac58508",
+      "vdtHash": "06d18a39325153fe915837fa5d43a1eb7adafa96",
       "timings": {
-        "importMs": 2090,
-        "fontsMs": 887,
-        "buildMs": 595,
-        "totalMs": 4203,
+        "importMs": 679,
+        "fontsMs": 151,
+        "buildMs": 253,
+        "totalMs": 1669,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Noto Kufi Arabic"
         ],
         "pages": 5,
-        "ownLines": 145
+        "ownLines": 165
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 69504,
+          "bytes": 69664,
           "alt": "Opening page ٨٧: أثر الكشيدة في سرعة قراءة النص العربي المطبوع: تجربة على قرّاء جامعيين."
         },
         {
@@ -82,8 +82,8 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 43180,
-          "alt": "Page ٩٠: المراجع."
+          "bytes": 79176,
+          "alt": "Page ٩٠: ٥- الخاتمة."
         },
         {
           "n": 5,
@@ -93,7 +93,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 27388,
+          "bytes": 31312,
           "alt": "Opening page ٩١: فهرس الأعلام والموضوعات."
         }
       ],
@@ -126,18 +126,18 @@
       },
       "pdf": {
         "file": "arabic-research-article.pdf",
-        "bytes": 96413,
+        "bytes": 104100,
         "pages": 5
       },
       "sandbox": {
         "file": "arabic-research-article.postext",
-        "bytes": 21701,
+        "bytes": 22670,
         "folio": "baed3d35",
         "chapters": [
           {
             "pages": 5,
-            "hash": "af8856dedefa3bf8",
-            "lines": "b4d98a5cdd594c34"
+            "hash": "dba9b08088bf8550",
+            "lines": "481a5002529949b4"
           }
         ]
       },
@@ -205,6 +205,16 @@
           "colorPalette[].value",
           "footer",
           "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
           "footnotes",
           "footnotes.fontSize",
           "footnotes.lineHeight",
@@ -266,6 +276,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "index",
           "index.fontFamily",
           "index.fontSize",
@@ -316,14 +332,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 259,
-        "designElements": 10,
+        "configLeaves": 287,
+        "designElements": 11,
         "directives": [
           ":::callout",
           ":::bibliography",
@@ -383,6 +400,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-geometry",
           "text-direction",
           "unnumbered-headings"
@@ -391,7 +409,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -401,16 +419,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -425,13 +433,13 @@
       }
     },
     "es": {
-      "hash8": "238c838d",
-      "vdtHash": "67cc88a512c2d30bdce429d99383250eccd5a7b8",
+      "hash8": "08d9303e",
+      "vdtHash": "7f914083e6b08689b08052904224345dc4153e30",
       "timings": {
-        "importMs": 1373,
-        "fontsMs": 158,
-        "buildMs": 645,
-        "totalMs": 2997,
+        "importMs": 680,
+        "fontsMs": 152,
+        "buildMs": 250,
+        "totalMs": 1670,
         "builds": 1
       },
       "specimen": {
@@ -452,7 +460,7 @@
           "Noto Kufi Arabic"
         ],
         "pages": 5,
-        "ownLines": 145
+        "ownLines": 165
       },
       "pages": [
         {
@@ -463,7 +471,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 69504,
+          "bytes": 69664,
           "alt": "Página de apertura ٨٧: أثر الكشيدة في سرعة قراءة النص العربي المطبوع: تجربة على قرّاء جامعيين."
         },
         {
@@ -496,8 +504,8 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 42992,
-          "alt": "Página ٩٠: المراجع."
+          "bytes": 79370,
+          "alt": "Página ٩٠: ٥- الخاتمة."
         },
         {
           "n": 5,
@@ -507,7 +515,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 27388,
+          "bytes": 31312,
           "alt": "Página de apertura ٩١: فهرس الأعلام والموضوعات."
         }
       ],
@@ -540,18 +548,18 @@
       },
       "pdf": {
         "file": "arabic-research-article.pdf",
-        "bytes": 96235,
+        "bytes": 103904,
         "pages": 5
       },
       "sandbox": {
         "file": "arabic-research-article.postext",
-        "bytes": 21709,
+        "bytes": 22675,
         "folio": "baed3d35",
         "chapters": [
           {
             "pages": 5,
-            "hash": "8e2ab5d58c2362f3",
-            "lines": "3fefa47a201df602"
+            "hash": "b398a93b42e9dc4d",
+            "lines": "64b9d7382fbcc8b2"
           }
         ]
       },
@@ -619,6 +627,16 @@
           "colorPalette[].value",
           "footer",
           "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
           "footnotes",
           "footnotes.fontSize",
           "footnotes.lineHeight",
@@ -680,6 +698,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "index",
           "index.fontFamily",
           "index.fontSize",
@@ -730,14 +754,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 259,
-        "designElements": 10,
+        "configLeaves": 287,
+        "designElements": 11,
         "directives": [
           ":::callout",
           ":::bibliography",
@@ -797,6 +822,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-geometry",
           "text-direction",
           "unnumbered-headings"
@@ -805,7 +831,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -815,16 +841,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

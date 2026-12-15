@@ -116,10 +116,18 @@ describe('segment directions and order', () => {
     expect(line!.segments!.find((s) => s.text === '.')!.rtl).toBe(true);
   });
 
-  it('an English paragraph set right to left keeps its order', () => {
+  it('an English paragraph set right to left keeps its order and records level 2 (#2170)', () => {
     const [line] = measureBlock('All Latin words', FONT, 1000, 20, { direction: 'rtl' }).lines;
     expect(line!.order).toBeUndefined();
     expect(line!.segments!.some((s) => s.rtl)).toBe(false);
+    expect(line!.segments!.every((s) => s.level === 2)).toBe(true);
+  });
+
+  it('an isolated Latin sentence in an RTL paragraph keeps trailing year and period at level 2 (#2170)', () => {
+    const iso = { dir: 'ltr' as const, id: 1 };
+    const [line] = measureRichBlock([{ ...span('Cambridge University Press, 2016.'), direction: iso }], FONT, FONT, FONT, FONT, 1000, 20, { direction: 'rtl' }).lines;
+    expect(line!.order).toBeUndefined();
+    expect(line!.segments!.every((s) => s.level === 2)).toBe(true);
   });
 });
 

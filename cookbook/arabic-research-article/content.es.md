@@ -38,12 +38,18 @@ title: "أثر الكشيدة في سرعة قراءة النص العربي ا�
 
 ولهذه النتائج حدود واضحة: فالنصوص قصيرة، والقرّاء من فئة عمرية واحدة، والخط واحد. ويحتاج الأمر إلى تجارب على :index[خطوط أخرى]{term="الخطوط الطباعية"}، وعلى :index[القراءة على الشاشة]، حيث يتغير عرض السطر بتغير الجهاز. ومن المفيد أيضًا أن يُقاس أثرها في النصوص المشكولة، لأن الحركات فوق الحروف الممدودة قد تبتعد عن مواضعها فتُربك القارئ المبتدئ، وأن تُعاد التجربة على تلاميذ المدارس، فهم أقل ألفة بالكلمات الممدودة.
 
+## الخاتمة
+
+تُظهر هذه التجربة أن :index[الضبط المختلط]، الذي يوزّع الفراغ بين المسافات والمدّ معًا، يحافظ على سرعة القراءة دون أن يرفع أخطاء الفهم، ويحظى بتفضيل أغلب القرّاء. أما الاعتماد على الكشيدة وحدها فيحوّل وسيلةً جماليةً دقيقةً إلى عائقٍ يبطئ التعرّف على صورة الكلمة، كما نبّه باحثون في :index[المقروئية] العربية.[@salim2022, ١١٤]
+
+وتوصي الدراسة مطوّري برامج :index[النشر الإلكتروني] بأن يحدّوا المدّ في السطر الواحد بكلمتين على الأكثر، مع مراعاة قواعد :index[الخطاطين]{term="الخطاطون"} ومواضع :index[التشكيل] في النصوص التعليمية، لتجمع الصفحة العربية بين الوضوح والهدوء.
+
 ## المراجع {style="unnumbered"}
 
 :::bibliography{title=""}
 
 :::paragraphs{style="colophon" dir=ltr}
-Artículo de muestra escrito en árabe para el Recetario de Postext. La revista, su autora, su experimento y las obras árabes de al-Hashimi y al-Attar son inventados; los libros de Ayalon y Nemeth y el documento del W3C son reales.
+Artículo de muestra escrito en árabe para el Recetario de Postext. La revista, su autora, su experimento y las obras árabes de al-Hashimi, al-Attar y Salim son inventados; los libros de Ayalon y Nemeth y el documento del W3C son reales.
 :::
 
 # فهرس الأعلام والموضوعات {style="index"}
@@ -91,4 +97,12 @@ Artículo de muestra escrito en árabe para el Recetario de Postext. La revista,
   issue: "٢"
   page: "٤٥-٦٨"
   issued: {literal: "٢٠٢١"}
+- id: salim2022
+  type: book
+  language: ar
+  author: [{literal: طارق سليم}]
+  title: "هندسة الصفحة العربية من بولاق إلى النشر الرقمي"
+  publisher: دار المثال
+  publisher-place: القاهرة
+  issued: {literal: "٢٠٢٢"}
 :::
