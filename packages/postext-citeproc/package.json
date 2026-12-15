@@ -89,7 +89,7 @@
   ],
   "scripts": {
     "embed": "node scripts/embed-csl.mjs",
-    "build": "rm -rf dist && node scripts/embed-csl.mjs && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && node scripts/embed-csl.mjs && tsc -p tsconfig.build.json && node ../../scripts/minify-dist.mjs dist",
     "dev": "node scripts/embed-csl.mjs && tsc --watch",
     "check-types": "node scripts/embed-csl.mjs && tsc --noEmit",
     "lint": "eslint .",

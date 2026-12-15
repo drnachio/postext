@@ -5,6 +5,10 @@
       "dependsOn": [
         "^build"
       ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/minify-dist.mjs"
+      ],
       "outputs": [
         "dist/**",
         ".next/**",

@@ -213,7 +213,7 @@ export function resolveBare(specifier: string, imports: Record<string, string>):
 // and no semicolon), `import 'x'`, and `import('x')` with a literal.
 const FROM_CLAUSE = /(\b(?:import|export)\b[^'"`;]*?\bfrom\s*)(['"])([^'"\n]+)\2/g;
 const SIDE_EFFECT = /(^|[;\n}])(\s*import\s*)(['"])([^'"\n]+)\3/g;
-const DYNAMIC = /(\bimport\s*\(\s*)(['"])([^'"\n]+)\2(\s*[,)])/g;
+const DYNAMIC = /(\bimport\s*\(\s*)(['"`])([^'"`\n]+)\2(\s*[,)])/g;
 
 /**
  * A module of the local engine with its bare imports written as the URLs

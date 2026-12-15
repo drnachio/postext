@@ -288,6 +288,7 @@ describe("the local engine's bare imports (#742)", () => {
       "import { known } from 'not-in-the-map';",
       "const hook = () => import('postext-citeproc/register').catch(() => null);",
       'const lazy = await import("fflate");',
+      "const minified = () => import(`postext-citeproc/register`);",
       "const other = import(name);",
       "const from = Array.from('abc');",
     ].join("\n");
@@ -307,6 +308,7 @@ describe("the local engine's bare imports (#742)", () => {
       "import { known } from 'not-in-the-map';",
       "const hook = () => import('/__local/postext-citeproc/register.js').catch(() => null);",
       'const lazy = await import("https://esm.sh/fflate@0.8.3");',
+      "const minified = () => import(`/__local/postext-citeproc/register.js`);",
       "const other = import(name);",
       "const from = Array.from('abc');",
     ]);

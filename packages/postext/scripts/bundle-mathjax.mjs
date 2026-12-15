@@ -198,6 +198,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     await writeFile(out, code);
     // tsc's source map describes the unbundled module.
     await rm(`${out}.map`, { force: true });
+    // src/math/cyrillicGlyphs.ts is only imported by src/math/mathjax.ts and is
+    // already bundled into dist/math/mathjax.js; drop tsc's dead duplicate emit.
+    await rm(join(root, 'dist/math/cyrillicGlyphs.js'), { force: true });
+    await rm(join(root, 'dist/math/cyrillicGlyphs.d.ts'), { force: true });
+    await rm(join(root, 'dist/math/cyrillicGlyphs.js.map'), { force: true });
+    await rm(join(root, 'dist/math/cyrillicGlyphs.d.ts.map'), { force: true });
     await writeFile(join(root, 'dist/math', LICENSES_FILE), await thirdPartyLicenses());
     console.log(`bundle-mathjax: dist/math/mathjax.js ${(code.length / 1024).toFixed(0)} KB, with dist/math/${LICENSES_FILE}`);
   }
