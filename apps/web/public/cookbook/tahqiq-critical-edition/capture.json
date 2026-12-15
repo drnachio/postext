@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "tahqiq-critical-edition",
-  "sourceHash": "b4df9c9ab79610f9065cc27e1e223e9271c7a475e492bf42fa16c481bfb86834",
+  "sourceHash": "61b9ad9fa782f81e0dc10035b5ac250280308e0b3087e27f1f509217d33c3f86",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.6",
+    "postextPdf": "1.137.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:08.041Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T05:44:26.592Z",
   "variants": {
     "en": {
-      "hash8": "66db46c2",
-      "vdtHash": "beaa9ee0f644bcd76f93084cf7759709eb5c1705",
+      "hash8": "1ff8b881",
+      "vdtHash": "839f70ca4bada645bdf64b824cf51cd671ca9be1",
       "timings": {
-        "importMs": 1118,
-        "fontsMs": 506,
-        "buildMs": 344,
-        "totalMs": 2831,
+        "importMs": 673,
+        "fontsMs": 156,
+        "buildMs": 319,
+        "totalMs": 1785,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Aref Ruqaa"
         ],
         "pages": 11,
-        "ownLines": 165
+        "ownLines": 195
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 22294,
+          "bytes": 22282,
           "alt": "Opening page أ: مقدمة ابن خلدون."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 27518,
+          "bytes": 58290,
           "alt": "Page د."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 90128,
+          "bytes": 102892,
           "alt": "Opening page ١: القسم الأول من المقدمة."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 104916,
+          "bytes": 112448,
           "alt": "Page ٢."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1412,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 119370,
+          "bytes": 120436,
           "alt": "Page ٣."
         },
         {
@@ -126,7 +126,7 @@
           "h": 1412,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 118280,
+          "bytes": 112148,
           "alt": "Page ٤."
         },
         {
@@ -137,7 +137,7 @@
           "h": 1412,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 118414,
+          "bytes": 118984,
           "alt": "Page ٥."
         },
         {
@@ -148,7 +148,7 @@
           "h": 1412,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 110884,
+          "bytes": 94580,
           "alt": "Page ٦."
         },
         {
@@ -159,7 +159,7 @@
           "h": 1412,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 22396,
+          "bytes": 22252,
           "alt": "Opening page ٧: فهرس الأعلام."
         }
       ],
@@ -204,17 +204,18 @@
       },
       "pdf": {
         "file": "tahqiq-critical-edition.pdf",
-        "bytes": 142339,
+        "bytes": 144843,
         "pages": 11
       },
       "sandbox": {
         "file": "tahqiq-critical-edition.postext",
-        "bytes": 36253,
+        "bytes": 42895,
+        "folio": "96dc6cab",
         "chapters": [
           {
             "pages": 11,
-            "hash": "91c4e0ec953af644",
-            "lines": "1da51885664a65db"
+            "hash": "e14353d7cde29dd5",
+            "lines": "a95ab36343cb2577"
           }
         ]
       },
@@ -229,6 +230,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -317,6 +319,12 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "index",
           "index.color",
           "index.fontFamily",
@@ -364,6 +372,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
@@ -371,8 +380,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 466,
-        "designElements": 26,
+        "configLeaves": 744,
+        "designElements": 44,
         "directives": [
           ":::paragraphs",
           ":::pagebreak",
@@ -421,6 +430,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "text-direction",
@@ -441,16 +451,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -464,13 +464,13 @@
       }
     },
     "es": {
-      "hash8": "961e6dd8",
-      "vdtHash": "1afc32437204f885a14fb7baa0d765fd83537c38",
+      "hash8": "8b5431d9",
+      "vdtHash": "64873f003849eadcc96662618354299460d1bd21",
       "timings": {
-        "importMs": 1101,
-        "fontsMs": 235,
-        "buildMs": 458,
-        "totalMs": 2918,
+        "importMs": 673,
+        "fontsMs": 157,
+        "buildMs": 317,
+        "totalMs": 1788,
         "builds": 1
       },
       "specimen": {
@@ -491,7 +491,7 @@
           "Aref Ruqaa"
         ],
         "pages": 11,
-        "ownLines": 165
+        "ownLines": 195
       },
       "pages": [
         {
@@ -502,7 +502,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 22160,
+          "bytes": 22218,
           "alt": "Página de apertura أ: مقدمة ابن خلدون."
         },
         {
@@ -535,7 +535,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 27518,
+          "bytes": 58290,
           "alt": "Página د."
         },
         {
@@ -546,7 +546,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 90128,
+          "bytes": 102892,
           "alt": "Página de apertura ١: القسم الأول من المقدمة."
         },
         {
@@ -557,7 +557,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 104916,
+          "bytes": 112448,
           "alt": "Página ٢."
         },
         {
@@ -568,7 +568,7 @@
           "h": 1412,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 119370,
+          "bytes": 120436,
           "alt": "Página ٣."
         },
         {
@@ -579,7 +579,7 @@
           "h": 1412,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 118280,
+          "bytes": 112148,
           "alt": "Página ٤."
         },
         {
@@ -590,7 +590,7 @@
           "h": 1412,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 118414,
+          "bytes": 118984,
           "alt": "Página ٥."
         },
         {
@@ -601,7 +601,7 @@
           "h": 1412,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 110884,
+          "bytes": 94580,
           "alt": "Página ٦."
         },
         {
@@ -612,7 +612,7 @@
           "h": 1412,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 22396,
+          "bytes": 22252,
           "alt": "Página de apertura ٧: فهرس الأعلام."
         }
       ],
@@ -657,17 +657,18 @@
       },
       "pdf": {
         "file": "tahqiq-critical-edition.pdf",
-        "bytes": 140590,
+        "bytes": 143124,
         "pages": 11
       },
       "sandbox": {
         "file": "tahqiq-critical-edition.postext",
-        "bytes": 36250,
+        "bytes": 42895,
+        "folio": "96dc6cab",
         "chapters": [
           {
             "pages": 11,
-            "hash": "fdd33ebc9b5019e2",
-            "lines": "44d027119153d645"
+            "hash": "ad20994f3569e9a3",
+            "lines": "66a9d91722427239"
           }
         ]
       },
@@ -682,6 +683,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -770,6 +772,12 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "index",
           "index.color",
           "index.fontFamily",
@@ -817,6 +825,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "index",
           "layout",
           "locale",
@@ -824,8 +833,8 @@
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 466,
-        "designElements": 26,
+        "configLeaves": 744,
+        "designElements": 44,
         "directives": [
           ":::paragraphs",
           ":::pagebreak",
@@ -874,6 +883,7 @@
           "pdf-fonts",
           "right-binding",
           "roman-front-matter",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "text-direction",
@@ -893,16 +903,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

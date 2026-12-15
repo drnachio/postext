@@ -47,8 +47,8 @@
     "arabic-fonts-subset"
   ],
   "engine": {
-    "postext": "1.28.0",
-    "postextPdf": "1.28.0"
+    "postext": "1.137.6",
+    "postextPdf": "1.137.6"
   },
   "kit": [
     "core",
@@ -115,7 +115,7 @@
     "content": "MIT"
   },
   "created": "2026-10-04",
-  "updated": "2026-10-11",
+  "updated": "2026-12-15",
   "gaps": [
     "surrounding-commentary"
   ],
@@ -126,5 +126,24 @@
   ],
   "downloads": {
     "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 80,
+      "shade": "#fbf8f2"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#8e3020"
+    },
+    "surface": {
+      "type": "walnut"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   }
 }

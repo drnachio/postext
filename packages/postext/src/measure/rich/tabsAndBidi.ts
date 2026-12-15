@@ -123,11 +123,18 @@ export function markKashidaCapacity(
   italicFont: string,
   boldItalicFont: string,
 ): void {
-  for (const t of tokens) {
+  let lastFont = '';
+  let lastTatweelPx = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i]!;
     if (t.kind !== 'text' || t.inserted || t.mathRender || t.swatch || t.chip || t.refResourceId !== undefined || t.footnoteId !== undefined || t.script) continue;
     if (!joiningScriptIn(t.text)) continue;
     const font = tokenFont(t, normalFont, boldFont, italicFont, boldItalicFont);
-    const capacity = kashidaCapacity(t.text, options, measureTextWidth(TATWEEL, font));
+    if (font !== lastFont) {
+      lastFont = font;
+      lastTatweelPx = measureTextWidth(TATWEEL, font);
+    }
+    const capacity = kashidaCapacity(t.text, options, lastTatweelPx);
     if (capacity > 0) t.kashida = capacity;
   }
 }

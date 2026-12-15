@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "vocalised-classical-prose",
-  "sourceHash": "3cc133306c10157c03771675f887d66ba70580a1434d2a4610013bf00366108f",
+  "sourceHash": "2a4c83b6e3e9f99755b05a6817e6e529525133fa58dc8d6bf946b109d34ff43a",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.137.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.665Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T05:19:08.162Z",
   "variants": {
     "en": {
-      "hash8": "2f3cbdf1",
-      "vdtHash": "5c7071a89a9ea0d4522e13e3959b81788d3d4a30",
+      "hash8": "cfc949e2",
+      "vdtHash": "365a11b699a768be216a99737c233a3766981109",
       "timings": {
-        "importMs": 1590,
-        "fontsMs": 555,
-        "buildMs": 99,
-        "totalMs": 3370,
+        "importMs": 539,
+        "fontsMs": 104,
+        "buildMs": 86,
+        "totalMs": 1353,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Aref Ruqaa"
         ],
         "pages": 4,
-        "ownLines": 104
+        "ownLines": 106
       },
       "pages": [
         {
@@ -70,7 +70,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 92742,
+          "bytes": 92818,
           "alt": "Page ٣."
         },
         {
@@ -81,7 +81,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 38274,
+          "bytes": 50054,
           "alt": "Page ٤."
         }
       ],
@@ -114,12 +114,13 @@
       },
       "sandbox": {
         "file": "vocalised-classical-prose.postext",
-        "bytes": 40032,
+        "bytes": 40703,
+        "folio": "2760c2ce",
         "chapters": [
           {
             "pages": 4,
-            "hash": "4503987007c0d54a",
-            "lines": "98e01bc65e911a16"
+            "hash": "766e5e54bd32f5ba",
+            "lines": "df42fc5fcc225f0f"
           }
         ]
       },
@@ -132,6 +133,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -190,12 +192,12 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
+          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign"
         ],
         "configSections": [
@@ -209,11 +211,10 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 90,
+        "configLeaves": 95,
         "designElements": 0,
         "directives": [
           ":::verse",
-          ":::pagebreak",
           ":::paragraphs"
         ],
         "inline": [
@@ -248,7 +249,6 @@
           "heading-attributes",
           "kashida",
           "page-background",
-          "page-breaks",
           "paragraph-styles",
           "right-binding",
           "text-direction"
@@ -261,27 +261,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.33
+          "worst": 1.66
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Set in Amiri and Aref Ruqaa (SIL OFL) · Text: al…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -301,13 +286,13 @@
       }
     },
     "es": {
-      "hash8": "edd3439d",
-      "vdtHash": "893a2feda2ca3028f4dffdf209e4f964d8b1bc6c",
+      "hash8": "0bbe49db",
+      "vdtHash": "52605702142ab2449fe97904029309fc6d47a0df",
       "timings": {
-        "importMs": 1605,
-        "fontsMs": 556,
-        "buildMs": 95,
-        "totalMs": 3283,
+        "importMs": 542,
+        "fontsMs": 112,
+        "buildMs": 84,
+        "totalMs": 1353,
         "builds": 1
       },
       "specimen": {
@@ -328,7 +313,7 @@
           "Aref Ruqaa"
         ],
         "pages": 4,
-        "ownLines": 104
+        "ownLines": 106
       },
       "pages": [
         {
@@ -361,7 +346,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 92742,
+          "bytes": 92818,
           "alt": "Página ٣."
         },
         {
@@ -372,7 +357,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 39800,
+          "bytes": 53434,
           "alt": "Página ٤."
         }
       ],
@@ -405,12 +390,13 @@
       },
       "sandbox": {
         "file": "vocalised-classical-prose.postext",
-        "bytes": 40034,
+        "bytes": 40705,
+        "folio": "2760c2ce",
         "chapters": [
           {
             "pages": 4,
-            "hash": "1df4ba8ddf28ce7d",
-            "lines": "0c5a14130117be21"
+            "hash": "1a7e2ae680d14f20",
+            "lines": "96d860a04c9fd510"
           }
         ]
       },
@@ -423,6 +409,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -481,12 +468,12 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
+          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign"
         ],
         "configSections": [
@@ -500,11 +487,10 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 90,
+        "configLeaves": 95,
         "designElements": 0,
         "directives": [
           ":::verse",
-          ":::pagebreak",
           ":::paragraphs"
         ],
         "inline": [
@@ -539,7 +525,6 @@
           "heading-attributes",
           "kashida",
           "page-background",
-          "page-breaks",
           "paragraph-styles",
           "right-binding",
           "text-direction"
@@ -558,11 +543,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

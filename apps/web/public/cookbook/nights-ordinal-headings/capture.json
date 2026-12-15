@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "nights-ordinal-headings",
-  "sourceHash": "f7fd4f3e8e287b78d48095a14d172a72a8d4a497b57647a2dfe7bf57cb459865",
+  "sourceHash": "e53c1e8ff0a27dc36783e52ebea0a73609e56b839f8014a38d35037370902868",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.5",
+    "postextPdf": "1.137.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:00.885Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T05:29:21.608Z",
   "variants": {
     "en": {
-      "hash8": "4d1856e0",
-      "vdtHash": "37dc019ee8903e7da98a904a4d7f443b6526bf42",
+      "hash8": "91ae1a3d",
+      "vdtHash": "4e1902107313e2a21b5e284af877873c04891977",
       "timings": {
-        "importMs": 1277,
-        "fontsMs": 443,
-        "buildMs": 132,
-        "totalMs": 2822,
+        "importMs": 682,
+        "fontsMs": 196,
+        "buildMs": 118,
+        "totalMs": 1649,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Kufi Arabic"
         ],
         "pages": 10,
-        "ownLines": 158
+        "ownLines": 177
       },
       "pages": [
         {
@@ -149,7 +149,7 @@
           "h": 1412,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 86982,
+          "bytes": 87958,
           "alt": "Page ١٠."
         }
       ],
@@ -194,17 +194,18 @@
       },
       "pdf": {
         "file": "nights-ordinal-headings.pdf",
-        "bytes": 146557,
+        "bytes": 146748,
         "pages": 10
       },
       "sandbox": {
         "file": "nights-ordinal-headings.postext",
-        "bytes": 41358,
+        "bytes": 42290,
+        "folio": "885c50c4",
         "chapters": [
           {
             "pages": 10,
-            "hash": "8c9236eda808e8ed",
-            "lines": "e32f6509743b30ab"
+            "hash": "5bc9105c2975c742",
+            "lines": "80bfbbd898b39a42"
           }
         ]
       },
@@ -219,6 +220,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -271,6 +273,7 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
@@ -279,6 +282,12 @@
           "headings.levels[].numberPosition",
           "headings.levels[].numberingTemplate",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -315,13 +324,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 312,
-        "designElements": 19,
+        "configLeaves": 452,
+        "designElements": 30,
         "directives": [
           ":::paragraphs"
         ],
@@ -373,6 +383,7 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "text-direction",
           "unnumbered-headings"
@@ -385,21 +396,16 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.3
+          "worst": 1.32
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.06 MB (warning at 1.0 MB for 10 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -420,13 +426,13 @@
       }
     },
     "es": {
-      "hash8": "22ecc571",
-      "vdtHash": "13433228b7f9468a0a158221996947c8d46a65c4",
+      "hash8": "99edeba6",
+      "vdtHash": "6048e63cd97207713e1c1fc7591b8ada9307d158",
       "timings": {
-        "importMs": 1613,
-        "fontsMs": 404,
-        "buildMs": 131,
-        "totalMs": 3074,
+        "importMs": 685,
+        "fontsMs": 193,
+        "buildMs": 122,
+        "totalMs": 1652,
         "builds": 1
       },
       "specimen": {
@@ -448,7 +454,7 @@
           "Noto Kufi Arabic"
         ],
         "pages": 10,
-        "ownLines": 158
+        "ownLines": 177
       },
       "pages": [
         {
@@ -558,7 +564,7 @@
           "h": 1412,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 88540,
+          "bytes": 88852,
           "alt": "Página ١٠."
         }
       ],
@@ -603,17 +609,18 @@
       },
       "pdf": {
         "file": "nights-ordinal-headings.pdf",
-        "bytes": 147317,
+        "bytes": 147338,
         "pages": 10
       },
       "sandbox": {
         "file": "nights-ordinal-headings.postext",
-        "bytes": 41327,
+        "bytes": 42257,
+        "folio": "885c50c4",
         "chapters": [
           {
             "pages": 10,
-            "hash": "586f8a4ab69e0a92",
-            "lines": "886931f9763e2a71"
+            "hash": "ead893b52533a1bf",
+            "lines": "e404265d864493e9"
           }
         ]
       },
@@ -628,6 +635,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -680,6 +688,7 @@
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
@@ -688,6 +697,12 @@
           "headings.levels[].numberPosition",
           "headings.levels[].numberingTemplate",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -724,13 +739,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 312,
-        "designElements": 19,
+        "configLeaves": 452,
+        "designElements": 30,
         "directives": [
           ":::paragraphs"
         ],
@@ -782,6 +798,7 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "text-direction",
           "unnumbered-headings"
@@ -801,14 +818,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 1.06 MB (warning at 1.0 MB for 10 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

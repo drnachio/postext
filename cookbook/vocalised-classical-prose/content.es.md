@@ -16,19 +16,19 @@ title: "مقامات بديع الزمان الهمذاني"
 
 قَالَ عِيسَى بْنُ هِشَامٍ: فَبَقِيتُ وَبَقِي أَبُو دَاوُدَ لا نُحِيرُ جَوَاباً، وَرَجَعْنَا عَنْهُ بِشَرٍّ وإِنِّي لأَعْرِفُ فِي أَبي دَاوُدَ انْكِسَاراً، حَتَّى إِذَا أَرَدْنَا الافْتِراقَ قَالَ: يا عِيسَى هَذا وَأَبِيكَ الحَدِيثُ، فَمَا الَّذي أَرَادَ بِالشَّيْطَانَةِ؟ قُلْتُ: لاَ واللهِ مَا أَدْرِي، غَيْرَ أَنِّي هَمَمْتُ أَنْ أَخْطُبَ إِلَى أَحَدِهِمْ وَلَمْ أُحَدِّثْ بِما هَمَمْتُ بِهِ أَحَداً، وَاللهِ لا أَفْعَلُ ذَلِكَ أَبَداً، فَقَالَ: مَا هَذا وَاللهِ إِلاَّ شَيْطَانٌ فِي أَشْطَانٍ، فَرَجَعْنَا إِلَيْهِ، وَوَقَفْنَا عَلَيْهِ، فَابْتَدَرَ بِالْمَقَالِ، وَبَدَأَنَا بِالسُّؤَالِ، فَقالَ: لَعَلَّكُمَا آثَرْتُمَا، أَنْ تَعْرِفَا مِنْ أَمْرِي ما أَنْكَرْتُمَا، فَقُلْنَا: كُنْتَ مِنْ قَبْلُ مُطَّلِعَاً على أُمُورِنَا، وَلَمْ تَعْدُ الآنَ مَا في صُدُورِنَا، فَفَسِّرْ لَنَا أَمْرَكَ، وَاكْشِفْ لَنَا سِرَّكَ، فَقالَ:
 
-:::verse
+:::verse{style="verse"}
 أَنَا يَنْبُوعُ العَجَائِبْ || فِي احْتِيَالِي ذُو مَرَاتِبْ
 أَنَا فِي الحَقِّ سَنَامٌ || أَنَا في البَاطِلِ غَارِبْ
 أَنَا إِسكَنْدَرُ دَارِي || فِي بِلادِ اللهِ سَارِبْ
 أَغْتَدِي فِي الدَّيْرِ قِسِّيساً || وَفي المَسْجِدِ رَاهِبْ
 :::
 
-:::pagebreak
-
 :::paragraphs{style="note" dir=ltr}
-**Nota sobre el texto.** Badīʿ al-Zamān al-Hamadhānī (968-1008) escribió las primeras maqāmāt, relatos en prosa rimada en los que el narrador ʿĪsā ibn Hishām se encuentra con el pícaro Abū al-Fatḥ al-Iskandarī bajo un disfraz distinto cada vez. Aquí, un loco del manicomio de Basora deja sin respuesta a un teólogo que sostiene que el hombre elige sus actos. El texto es el de ar.wikisource, con todas sus vocales; se corrigen veinte erratas y la división en párrafos es nuestra. Las tres citas del Corán (3:154, 15:39, 7:186) van entre paréntesis ornamentales; los dichos del Profeta, entre « ».
+**Nota sobre el texto.** Badīʿ al-Zamān al-Hamadhānī (968-1008) escribió las primeras maqāmāt, relatos en prosa rimada (saŷʿ) en los que el narrador ʿĪsā ibn Hishām se encuentra con el pícaro Abū al-Fatḥ al-Iskandarī bajo un disfraz distinto cada vez. Aquí, un loco del manicomio de Basora deja sin respuesta al teólogo Abū Dāwūd al-ʿAskarī sobre la predestinación y el libre albedrío, y luego se descubre en cuatro bayts.
+
+**Sobre esta edición.** El texto árabe sigue el de ar.wikisource (revisión 601165), con veinte erratas corregidas y la división en párrafos nuestra. Cada letra lleva sus signos vocálicos; las tres citas del Corán (Āl ʿImrān 3:154, al-Ḥiŷr 15:39, al-Aʿrāf 7:186) van entre paréntesis ornamentales, y los dichos del Profeta, entre « ». Compuesto a 14 pt sobre 28 pt de interlineado para que cada kasra libre la šadda de la línea siguiente.
 :::
 
 :::paragraphs{style="colophon" dir=ltr}
-Compuesto en Amiri y Aref Ruqaa (SIL OFL) · Texto: al-Hamadhānī, dominio público, de ar.wikisource
+Compuesto en Amiri y Aref Ruqaa (SIL OFL) · Texto: al-Hamadhānī (DP), ar.wikisource
 :::

@@ -42,13 +42,15 @@ export function segmentPositions(line: VDTLine, block: BlockLike): { xs: number[
     const slack = Math.max(0, effectiveWidth - (lineInkExtent(line, 0).width - trailing));
     start += block.textAlign === 'center' ? slack / 2 : slack;
   }
-  const xs: number[] = [];
-  const widths: number[] = [];
+  const n = segments.length;
+  const xs = new Array<number>(n);
+  const widths = new Array<number>(n);
   let x = start;
-  for (const seg of segments) {
-    xs.push(x);
+  for (let i = 0; i < n; i++) {
+    const seg = segments[i]!;
+    xs[i] = x;
     const w = seg.kind === 'space' && !seg.autospace && justified !== undefined ? justified : seg.width;
-    widths.push(w);
+    widths[i] = w;
     x += w;
   }
   return { xs, widths };

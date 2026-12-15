@@ -79,15 +79,21 @@ export function combineMarkPairs(units: Unit[], letterSpacingPx: number): void {
  *  the font sets them (`false`). */
 export type MarkRouting = boolean | 'dashes';
 
-/** The marks Latin text shares with Chinese (East Asian Width ambiguous):
- *  quotes, the ellipsis, the em dash and horizontal bar, interpuncts. */
-const SHARED_MARKS = new Set(['\u201C', '\u201D', '\u2018', '\u2019', '\u2026', '\u22EF', '\u2014', '\u2015', '\u00B7', '\u2027']);
+/** Whether `cp` is one of the marks Latin text shares with Chinese
+ *  (East Asian Width ambiguous): quotes, ellipsis, em dash, horizontal bar,
+ *  interpuncts. */
+export function isSharedMarkCode(cp: number): boolean {
+  return cp === 0x201C || cp === 0x201D || cp === 0x2018 || cp === 0x2019
+    || cp === 0x2026 || cp === 0x22EF || cp === 0x2014 || cp === 0x2015
+    || cp === 0x00B7 || cp === 0x2027;
+}
 
 /** Whether a unit is one shared mark, or a pair of them (—— ……). */
 function isSharedMarkUnit(u: Unit): boolean {
   if (u.kind !== 'text' || u.run || u.stacked || u.style.script || u.style.smallCaps) return false;
-  if (u.graphemes === 1) return SHARED_MARKS.has(u.text);
-  return u.graphemes === 2 && SHARED_MARKS.has(u.text[0]!) && u.text[0] === u.text[1];
+  const t = u.text;
+  if (u.graphemes === 1) return t.length === 1 && isSharedMarkCode(t.charCodeAt(0));
+  return u.graphemes === 2 && t.length === 2 && isSharedMarkCode(t.charCodeAt(0)) && t.charCodeAt(0) === t.charCodeAt(1);
 }
 
 /** The script a unit sets for the shared marks next to it: Chinese (a CJK
@@ -344,18 +350,29 @@ export function prepareUnits(units: Unit[], c: CjkComposition, letterSpacingPx: 
   const plain = isPlainComposition(c);
   // Down the line the mainland interpunct's cell is half an em already.
   if (plain && (c.region !== 'mainland' || c.vertical)) return units;
-  const full = new Map<Unit, number>();
-  for (const u of units) {
+  let full: Map<Unit, number> | undefined;
+  let lastFont = '';
+  let lastEm = 16;
+  for (let i = 0; i < units.length; i++) {
+    const u = units[i]!;
+    const cls = u.first;
+    // Fast-path: ideographs and non-mark classes never produce a PunctuationBox.
+    if (cls !== 'opening' && cls !== 'closing' && cls !== 'pause' && cls !== 'stop' && cls !== 'interpunct') continue;
+    if (plain && cls !== 'interpunct') continue;
     if (u.kind !== 'text' || u.run || u.graphemes !== 1 || !u.firstCjk || u.style.script || u.stacked || u.orient || u.ruby || u.kunten || u.note) continue;
-    if (plain && u.first !== 'interpunct') continue;
-    const box = punctuationBox(u.text, u.first, u.width - letterSpacingPx, emOfFont(u.style.font), c);
+    const font = u.style.font;
+    if (font !== lastFont) {
+      lastFont = font;
+      lastEm = emOfFont(font);
+    }
+    const box = punctuationBox(u.text, cls, u.width - letterSpacingPx, lastEm, c);
     if (!box) continue;
-    full.set(u, u.width);
+    if (!plain) (full ??= new Map()).set(u, u.width);
     u.punct = box;
     u.width -= boxCut(box);
   }
   if (plain) return units;
-  if (c.region === 'japan') {
+  if (c.region === 'japan' && full !== undefined) {
     // 二、三日, 三・一四: the mark between two kanji numerals is its glyph
     // alone (JLReq §3.1.3), and the number is not broken there.
     // A heading's number is not half of a number with its title (#679):
@@ -377,7 +394,7 @@ export function prepareUnits(units: Unit[], c: CjkComposition, letterSpacingPx: 
   // Kaiming sets a stop's blank after the closing mark that follows it (。”␣).
   const carry = c.punctuationWidth === 'kaiming';
   const jlreq = isJlreqSpacing(c);
-  if ((c.compressAdjacent || carry) && full.size > 1) {
+  if ((c.compressAdjacent || carry) && full !== undefined && full.size > 1) {
     for (let k = 1; k < units.length; k++) {
       const a = units[k - 1]!;
       const b = units[k]!;

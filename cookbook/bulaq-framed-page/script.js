@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 114 · A Bulaq page: the text framed by its commentary ════════
 // https://postext.dev/en/cookbook/bulaq-framed-page
 // Code: MIT · Text: Ibn ʿAqīl, Sharḥ; Ibn Mālik, Alfiyya, ar.wikisource (PD) · Pictures: none
-// Fonts: Amiri, Aref Ruqaa (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Amiri, Aref Ruqaa (SIL OFL 1.1) · Needs postext ≥ 1.137.6
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -97,11 +97,33 @@ const titlePage = { id: 'title', span: 'page', runningChapter: false,
         size: { width: mm(30) } } },
     line('margin', '{attr.margin}', 112, { fontFamily: NASKH, fontSize: pt(13) }),
     line('latin', '{attr.latin}', 196, { fontFamily: NASKH, fontSize: pt(9), italic: true,
-      color: col('muted') }),
+      color: col('muted'), direction: 'ltr' }),
   ] } } };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): compact title, no fixed page frame or page breaks.
+const [, , tBook, tOn, tRule, tMargin, tLatin] = titlePage.advancedDesign.slot.elements;
+const inBox = (y, w = 110) => ({ anchor: { to: 'container', edge: 'top' },
+  offset: { x: mm(0), y: mm(y) }, size: { width: mm(w) } });
+const mainHead = { level: 1, fontSize: pt(22), lineHeight: pt(32), marginTop: pt(0),
+  marginBottom: pt(8), breakBefore: { enabled: true, parity: 'any' } };
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ ...mainHead, breakBefore: { enabled: false } }] },
+  headingStyles: [{ ...titlePage, span: 'column', breakBefore: { enabled: false },
+    marginBottom: mm(4), advancedDesign: { enabled: true, minHeight: mm(74), slot: { elements: [
+      { ...tBook, placement: inBox(4) },
+      { ...tOn, placement: inBox(25) },
+      { ...tRule, placement: inBox(39, 30) },
+      { ...tMargin, placement: inBox(45) },
+      { ...tLatin, placement: inBox(62) },
+    ] } } }],
+  calloutStyles: [{ ...hashiya, span: 'column',
+    padding: { top: pt(3), right: pt(8), bottom: pt(3), left: pt(8) },
+    stripe: { enabled: true, side: 'left', width: pt(1.5), color: col('rule') } }],
+};
+
+const config = {
   locale: 'ar', // right to left, bound on the right, digits ٠–٩ (gotcha: arabic-locale-tag)
   colorPalette,
   page: { width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
@@ -111,10 +133,9 @@ const config = () => ({
   bodyText: { fontFamily: NASKH, fontSize: pt(12.5), lineHeight: pt(22), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: em(1.2), indentAfterHeading: false,
-    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true },
+    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: RUQAA, fontWeight: 700, color: col('rubric'), textAlign: 'center',
-    levels: [{ level: 1, fontSize: pt(22), lineHeight: pt(32), marginTop: pt(0),
-      marginBottom: pt(8), breakBefore: { enabled: true, parity: 'any' } }] },
+    levels: [mainHead] },
   headingStyles: [titlePage],
   calloutStyles: [hashiya],
   paragraphStyles: [
@@ -127,8 +148,8 @@ const config = () => ({
     { id: 'colophon', fontFamily: NASKH, fontSize: pt(7.5), lineHeight: pt(10),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(6) },
   ],
-  header, footer: { elements: [] },
-});
+  header, footer: { elements: [] }, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -143,7 +164,7 @@ const FONTS = { // every face the pages use, loaded before the build
 await loadFonts(FONTS, markdown);
 // The arabic file of each face, which loadFonts leaves out (gotcha: arabic-fonts-subset).
 await loadArabicFonts(FONTS, markdown);
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A Bulaq page', es: 'Una página de Bulaq' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: arabicPdfProvider }), `${RECIPE}.pdf`);

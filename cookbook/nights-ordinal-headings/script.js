@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 112 · Night headings in Arabic ordinal words ═══════════
 // https://postext.dev/en/cookbook/nights-ordinal-headings
 // Code: MIT · Text: Alf layla wa-layla, Hindawi Foundation 2022 (CC BY 4.0) · Pictures: none
-// Fonts: Amiri, Aref Ruqaa, Noto Kufi Arabic (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Amiri, Aref Ruqaa, Noto Kufi Arabic (SIL OFL 1.1) · Needs postext ≥ 1.137.5
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -38,7 +38,7 @@ const top = (y) => ({ anchor: { to: 'container', edge: 'top' }, offset: { y: mm(
 // bookmarks and the alt text read الليلة الثانية. Hindawi's formula is a fixed design text.
 const nights = {
   level: 2, numberingTemplate: 'الليلة {2:ordinal-feminine}', numberPosition: 'replace',
-  marginTop: pt(LEAD), marginBottom: pt(LEAD / 2),
+  fontSize: pt(21), marginTop: pt(LEAD), marginBottom: pt(LEAD / 2),
   advancedDesign: { enabled: true, minHeight: mm(18), slot: { elements: [
     { kind: 'text', id: 'formula', content: 'فلما كانت', fontFamily: KUFI, fontWeight: 500,
       fontSize: pt(8), align: 'center', color: col('muted'), placement: top(0) },
@@ -115,7 +115,28 @@ const titlePage = {
 };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous scroll, compact half-title, no heads or folios.
+const taleHead = { level: 1, fontSize: pt(30), breakBefore: { enabled: true, parity: 'any' },
+  advancedDesign: opener };
+const [tOver, tBook, tUnder, tVol, tLatin] = titlePage.advancedDesign.slot.elements;
+const inBox = (y, size) => ({ ...top(y), ...(size && { size }) });
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ ...taleHead, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    { ...titlePage, span: 'column', breakBefore: { enabled: false }, marginBottom: mm(4),
+      advancedDesign: { enabled: true, minHeight: mm(66), slot: { elements: [
+        { ...tOver, placement: inBox(4, { width: mm(40) }) },
+        { ...tBook, fontSize: pt(44), placement: inBox(10) },
+        { ...tUnder, placement: inBox(34, { width: mm(40) }) },
+        { ...tVol, placement: inBox(40) },
+        { ...tLatin, placement: inBox(54) },
+      ] } } },
+    { id: 'tale', ...tale, header: { elements: [] } },
+  ],
+};
+
+const config = {
   locale: 'ar', // right to left, bound on the right, digits ٠–٩ (gotcha: arabic-locale-tag)
   colorPalette,
   page: { width: mm(170), height: mm(240), dpi: 150, backgroundColor: col('paper'),
@@ -124,17 +145,16 @@ const config = () => ({
   bodyText: { fontFamily: NASKH, fontSize: pt(SIZE), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: em(1.5), indentAfterHeading: false,
-    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true },
+    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   // parity 'any': a level-1 heading opens the next page, whichever side it falls on.
-  headings: { fontFamily: NASKH, fontWeight: 700, color: col('accent'), textAlign: 'center',
+  headings: { fontFamily: RUQAA, fontWeight: 700, color: col('accent'), textAlign: 'center',
     levels: [
-      { level: 1, fontSize: pt(30), breakBefore: { enabled: true, parity: 'any' },
-        advancedDesign: opener },
+      taleHead,
       nights,
       // A sub-tale title takes one line of the grid and half a line above it, so it can
       // still close a page with the opening lines of its tale under it.
-      { level: 3, fontSize: pt(14), lineHeight: pt(LEAD), marginTop: pt(LEAD / 2),
-        marginBottom: pt(0) },
+      { level: 3, fontFamily: NASKH, fontSize: pt(14), lineHeight: pt(LEAD),
+        marginTop: pt(LEAD / 2), marginBottom: pt(0) },
     ] },
   headingStyles: [titlePage, { id: 'tale', ...tale, header: taleHeads }],
   paragraphStyles: [
@@ -145,8 +165,8 @@ const config = () => ({
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(7) },
   ],
   header: { elements: [] }, // the tale style brings the running heads (see heads)
-  footer,
-});
+  footer, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -162,7 +182,7 @@ const FONTS = { // every face the pages use, loaded before the build
 await loadFonts(FONTS, markdown);
 // The arabic file of each face, which loadFonts leaves out (gotcha: arabic-fonts-subset).
 await loadArabicFonts(FONTS, markdown);
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Night headings in Arabic ordinal words',
   es: 'Noches numeradas con ordinales árabes' }) });

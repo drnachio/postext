@@ -38,12 +38,19 @@ export function keptInkBox(text: string, font: string): InkBox | undefined {
   return C.ink.get(font)?.get(text);
 }
 
-export function measureTextWidth(text: string, font: string): number {
+/** Per-font width map in the active language cache: allows tight per-char
+ *  loops to hoist the outer `C.width.get(font)` lookup once per span. */
+export function widthMapFor(font: string): Map<string, number> {
   let byText = C.width.get(font);
   if (byText === undefined) {
     byText = new Map();
     C.width.set(font, byText);
   }
+  return byText;
+}
+
+export function measureTextWidth(text: string, font: string): number {
+  let byText = widthMapFor(font);
   const cached = byText.get(text);
   if (cached !== undefined) return cached;
 

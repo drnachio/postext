@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 113 · A critical edition (taḥqīq) with notes per page ═══════
 // https://postext.dev/en/cookbook/tahqiq-critical-edition
 // Code: MIT · Text: Ibn Khaldūn, al-Muqaddima, ar.wikisource (PD) · Pictures: none
-// Fonts: Amiri, Aref Ruqaa (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Amiri, Aref Ruqaa (SIL OFL 1.1) · Needs postext ≥ 1.137.5
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -52,7 +52,7 @@ const footnotes = {
 // Marks in the text, `:index[المسعودي]`, `:index[الطّبريّ]{term="الطبري"}`. With
 // ignoreArticle, المسعودي files under م and الطبري under ط; ابن الكلبي stays under ا.
 // It is the default when the index sorts in Arabic: written out here to say so.
-const index = { ignoreArticle: true, fontFamily: NASKH, fontSize: pt(11), lineHeight: pt(17),
+const index = { ignoreArticle: true, fontFamily: NASKH, fontSize: pt(11), lineHeight: pt(20),
   color: col('ink'), groups: { fontFamily: NASKH, fontWeight: 700, fontSize: pt(13),
     color: col('accent'), marginTop: pt(8) } };
 const indexStyle = { id: 'index', numbered: false, toc: false, span: 'page',
@@ -72,12 +72,12 @@ const rule = (id, y, width, edge = 'top', to = 'container', x = 0) => ({ kind: '
 const design = (elements, minHeight) => ({ enabled: true, minHeight: mm(minHeight),
   slot: { elements } });
 const opener = design([
-  text('title', '{titleText}', NASKH, 24, at('top', 0, 6),
+  text('title', '{titleText}', NASKH, 24, at('top', 0, 2),
     { fontWeight: 700, color: col('accent') }),
-  rule('rule', 22, 30),
-  text('sub', '{attr.sub}', NASKH, 15, { ...at('top', 0, 26), size: { width: mm(110) } },
+  rule('rule', 18, 30),
+  text('sub', '{attr.sub}', NASKH, 15, { ...at('top', 0, 22), size: { width: mm(110) } },
     { fontWeight: 700 }),
-], 44);
+], 39);
 // The index and the introduction take the title alone.
 const titleOnly = (minHeight) => design([text('title', '{titleText}', NASKH, 20,
   at('top', 0, 4), { fontWeight: 700, color: col('accent') }), rule('rule', 17, 22)],
@@ -125,7 +125,7 @@ const titlePage = { id: 'title', ...blind, advancedDesign: design([
   text('years', '{attr.years}', NASKH, 12, onPage(110)),
   text('part', '{attr.part}: {subtitle}', NASKH, 13, onPage(132)),
   text('editor', '{attr.editor}', NASKH, 12, onPage(178), { color: col('accent') }),
-  text('latin', '{attr.latin}', NASKH, 9.5, { ...onPage(196), size: { width: mm(110) } },
+  text('latin', '{attr.latin}', NASKH, 9.5, { ...onPage(196), size: { width: mm(92) } },
     { color: col('muted'), direction: 'ltr' }), // a Latin line: its own direction
 ], 0) };
 const imprintPage = { id: 'imprint', ...blind, advancedDesign: design([
@@ -135,7 +135,40 @@ const imprintPage = { id: 'imprint', ...blind, advancedDesign: design([
 ], 0) };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): compact title & imprint, no running heads or blank pages.
+const [tBook, tTop, tTitle, tFoot, tAuthor, tYears, tPart, tEditor, tLatin] =
+  titlePage.advancedDesign.slot.elements;
+const [iEdition, iImprint] = imprintPage.advancedDesign.slot.elements;
+const inBox = (y, width) => ({ ...at('top', 0, y), ...(width && { size: { width: mm(width) } }) });
+const mainHead = { level: 1, fontSize: pt(24), breakBefore: { enabled: true, parity: 'any' },
+  advancedDesign: opener };
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ ...mainHead, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    { ...titlePage, span: 'column', breakBefore: { enabled: false }, marginBottom: mm(4),
+      advancedDesign: design([
+        { ...tBook, placement: inBox(4) },
+        { ...tTop, placement: inBox(16, 40) },
+        { ...tTitle, placement: inBox(22) },
+        { ...tFoot, placement: inBox(48, 40) },
+        { ...tAuthor, placement: inBox(54) },
+        { ...tYears, placement: inBox(63) },
+        { ...tPart, placement: inBox(74) },
+        { ...tEditor, placement: inBox(86) },
+        { ...tLatin, placement: inBox(96, 110) },
+      ], 112) },
+    { ...imprintPage, span: 'column', breakBefore: { enabled: false }, marginBottom: mm(6),
+      advancedDesign: design([
+        { ...iEdition, placement: inBox(2) },
+        { ...iImprint, placement: inBox(11, 115) },
+      ], 30) },
+    { ...front, footer: { elements: [] } }, // page 2 so :::pagebreak{parity="odd"} lands on 3
+    { ...indexStyle, breakBefore: { enabled: false }, advancedDesign: titleOnly(24) },
+  ],
+};
+
+const config = {
   locale: 'ar', // right to left, bound on the right, digits ٠–٩ (gotcha: arabic-locale-tag)
   colorPalette,
   page: { width: mm(W), height: mm(H), dpi: 150, backgroundColor: col('paper'), pageNumbering,
@@ -144,18 +177,16 @@ const config = () => ({
   bodyText: { fontFamily: NASKH, fontSize: pt(SIZE), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: em(1.5), indentAfterHeading: false,
-    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true },
+    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   // parity 'any': a level-one heading opens the next page, on either side.
-  headings: { fontFamily: NASKH, fontWeight: 700, color: col('accent'),
-    levels: [{ level: 1, fontSize: pt(24), breakBefore: { enabled: true, parity: 'any' },
-      advancedDesign: opener }] },
+  headings: { fontFamily: NASKH, fontWeight: 700, color: col('accent'), levels: [mainHead] },
   headingStyles: [titlePage, imprintPage, front,
     { ...indexStyle, advancedDesign: titleOnly(26) }],
   paragraphStyles: [{ id: 'signature', textAlign: 'right', firstLineIndent: pt(0),
     fontWeight: 700, marginTop: pt(LEAD / 2) }], // 'right' is the end of an Arabic line
   unorderedLists: { bulletChar: '•', color: col('accent') }, // the bullets
-  footnotes, index, header, footer,
-});
+  footnotes, index, header, footer, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -170,7 +201,7 @@ const FONTS = { // every face the pages use, loaded before the build
 await loadFonts(FONTS, markdown);
 // The arabic file of each face, which loadFonts leaves out (gotcha: arabic-fonts-subset).
 await loadArabicFonts(FONTS, markdown);
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A critical edition with notes per page',
   es: 'Una edición crítica con notas por página' }) });

@@ -360,12 +360,20 @@ export interface MeasureScriptContext {
 
 const OUTSIDE_A_BUILD: MeasureScriptContext = { enabled: true, script: 'Latn' };
 let measureScriptContext: MeasureScriptContext = OUTSIDE_A_BUILD;
+let cachedScriptContextKey = '';
+
+function computeScriptContextKey(s: MeasureScriptContext): string {
+  if (!s.enabled) return 'sc0\x00';
+  if (s.hanMarks) return `sc${s.script ?? '-'}H\x00`;
+  return s.script === 'Latn' ? '' : `sc${s.script ?? '-'}\x00`;
+}
 
 /** Set how words with no letter are measured: the build does, from
  *  `bodyText.scriptContext` and the document's language, and puts back
  *  what it found when it is done. Outside a build: on, Latin. */
 export function setMeasureScriptContext(state: MeasureScriptContext): void {
   measureScriptContext = state;
+  cachedScriptContextKey = computeScriptContextKey(state);
 }
 
 /** See {@link setMeasureScriptContext}. */
@@ -377,8 +385,5 @@ export function getMeasureScriptContext(): MeasureScriptContext {
  *  for a document in a Latin-script language with the rule on, so those
  *  keys are unchanged. */
 export function scriptContextKey(): string {
-  const s = measureScriptContext;
-  if (!s.enabled) return 'sc0\x00';
-  if (s.hanMarks) return `sc${s.script ?? '-'}H\x00`;
-  return s.script === 'Latn' ? '' : `sc${s.script ?? '-'}\x00`;
+  return cachedScriptContextKey;
 }
