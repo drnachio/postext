@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 140 · A physics letter with a data figure across the top ═══
 // https://postext.dev/en/cookbook/physics-letter-two-columns
 // Code: MIT · Text: Abbott et al., PRL 116, 061102 (CC BY 3.0) · Data: GWOSC (CC BY 4.0)
-// Fonts: Gelasio, Albert Sans (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Gelasio, Albert Sans (SIL OFL 1.1) · Needs postext ≥ 1.137.12
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, registerCitationEngine,
   defaultResourceTypes, initMathEngine, renderMath,
@@ -56,6 +56,7 @@ const aps = STYLES.ieee
     + '"URL"/><text variable="note"/></else></choose></group></else></choose></layout>'
     + '</bibliography>');
 const citations = { style: 'custom', customStyle: aps, link: true,
+  hyphenateNames: false, // keep cited author surnames whole at line ends
   bibliography: { fontSize: em(0.84), lineHeight: pt(9.5), entrySpacing: pt(0.4),
     labelWidth: mm(6.2) } }; // the [64] column: turnovers line up after the widest label
 // #endregion
@@ -64,15 +65,15 @@ const citations = { style: 'custom', customStyle: aps, link: true,
 const text = (id, content, family, size, extra) => ({ kind: 'text', id, content, align: 'left',
   fontFamily: family, fontSize: pt(size), color: col('ink'), overflow: 'wrap', ...extra });
 const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
-  ...(width && { size: { width: mm(width), height: 'auto' } }) });
+  ...(width && { size: { width: width === 'fill' ? 'fill' : mm(width), height: 'auto' } }) });
 const caps = (size) => ({ fontWeight: 700, letterSpacing: pt(size * 0.2),
   textTransform: 'uppercase', color: col('accent') });
 const letter = { id: 'letter', numbered: false, span: 'page', marginBottom: pt(0),
   advancedDesign: { enabled: true, minHeight: mm(21), slot: { elements: [
     text('kicker', '{attr.kicker}', SANS, 7.5, { ...caps(7.5),
-      placement: at('container', 'top-left', 0, 2, MEASURE) }),
+      placement: at('container', 'top-left', 0, 2, 'fill') }),
     text('title', '{titleText}', SANS, 23, { fontWeight: 700, lineHeight: 1.08,
-      placement: at('#kicker', 'below', 0, 2.2, MEASURE) }),
+      placement: at('#kicker', 'below', 0, 2.2, 'fill') }),
   ] } } };
 const box = { padding: { top: mm(2.6), right: mm(12), bottom: mm(2.4), left: mm(12) },
   background: col('tint'), marginTop: pt(0), marginBottom: pt(LEAD), span: 'page',
@@ -112,14 +113,29 @@ const footer = { elements: [
 ] };
 
 const sans = (size, weight) => ({ fontFamily: SANS, fontSize: pt(size), fontWeight: weight });
-const config = () => ({
-  locale: 'en-us', colorPalette, citations, header, footer, paragraphStyles,
+// FIG. 1 and TABLE I in the captions, Fig. 1 and Table I in the text: the APS convention
+const resourceTypes = defaultResourceTypes(LANG).map((type) => ({ ...type,
+  numberingTemplate: '{n}', resetOn: 'never', ...(type.id === 'figure'
+    ? { captionPrefix: 'FIG.', defaultPlacement: { position: 'top' } }
+    : type.id === 'table'
+      ? { captionPrefix: 'TABLE', counterFormat: 'upper-roman', shortLabel: 'Table',
+        captionStyle: { position: 'above' }, defaultPlacement: { position: 'auto' } }
+      : {}) }));
+const NO_HF = { elements: [] };
+// Screen edition (htmlViewer.overrides): single-column flow, auto floats, no running heads.
+const screen = {
+  header: NO_HF, footer: NO_HF,
+  page: { margins: { top: mm(14), bottom: mm(14) } },
+  layout: { layoutType: 'single', fitFiguresToPage: true },
+  resourceTypes: resourceTypes.map((type) => ({ ...type,
+    defaultPlacement: { position: 'auto' } })),
+  calloutStyles: [{ id: 'front', ...box,
+    padding: { top: mm(2.6), right: mm(6), bottom: mm(2.4), left: mm(6) } }],
+};
+const config = {
+  locale: 'en-us', colorPalette, citations, header, footer, paragraphStyles, resourceTypes,
+  htmlViewer: { overrides: screen },
   checks: { contentInConfig: { allow: RUNNING } },
-  // FIG. 1 and TABLE I in the captions, Fig. 1 and Table I in the text: the APS convention
-  resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, numberingTemplate: '{n}',
-    resetOn: 'never', ...(type.id === 'figure' ? { captionPrefix: 'FIG.' }
-      : { captionPrefix: 'TABLE', counterFormat: 'upper-roman', shortLabel: 'Table',
-        captionStyle: { position: 'above' } }) })),
   calloutStyles: [{ id: 'front', ...box }],
   headingStyles: [letter, { id: 'back', numbered: false, ...sans(8, 700),
     textTransform: 'uppercase', color: col('ink') }],
@@ -131,7 +147,8 @@ const config = () => ({
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     referenceBold: false, textAlign: 'justify', firstLineIndent: mm(3.5),
     indentAfterHeading: false, hyphenation: { enabled: true }, optimalLineBreaking: true,
-    avoidWidows: true, avoidOrphans: true, avoidRunts: true },
+    hyphenateAcrossColumns: 'withinPage', avoidWidows: true, avoidOrphans: true,
+    avoidRunts: true },
   math: { marginTop: pt(LEAD / 2), marginBottom: pt(LEAD / 2) },
   // Notes lettered a, b: the numbers in brackets belong to the references.
   footnotes: { numberFormat: 'lower-alpha', fontSize: pt(7.8), lineHeight: pt(10),
@@ -149,7 +166,7 @@ const config = () => ({
   captionStyle: { fontFamily: SANS, fontSize: pt(7.6), lineHeight: pt(10), color: col('ink'),
     labelBold: true, labelColor: col('accent'), gap: mm(2),
     note: { fontSize: pt(6.8), color: col('muted') } },
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // title, abstract, sections I–III
@@ -425,23 +442,25 @@ const FONTS = { // every face the pages paint
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await initMathEngine(); // gotcha: math-bundle. Unawaited, every formula is a grey box
-const figures = { // width, drawing, placement, alt text
+const figures = { // width, drawing, placement (else resourceType default), alt text
   fig1: [MEASURE, figure1, { position: 'here', span: 'page' }, 'One chirp in both detectors.'],
-  fig2: [COLUMN, figure2, { position: 'top' }, 'Strain; separation falls, speed rises.'],
-  fig3: [COLUMN, figure3, { position: 'auto' }, 'A Michelson interferometer with arm cavities.'],
-  fig4: [MEASURE, figure4, { position: 'top', span: 'page' }, 'GW150914 far beyond the noise.'] };
-const resources = [];
-for (const [id, [width, draw, placement, altText]] of Object.entries(figures)) {
-  const markup = draw(width);
-  const height = Number(/height="([\d.]+)"/.exec(markup)[1]) / PX_PER_MM;
-  await loadSvg(`${id}.svg`, markup);
-  resources.push({ id, typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0, placement,
-    svg: { fileId: `${id}.svg`, width: width * PX_PER_MM, height: height * PX_PER_MM },
-    caption: caption[id], note: caption[`${id}.note`], altText });
-}
+  fig2: [COLUMN, figure2, null, 'Strain; separation falls, speed rises.'],
+  fig3: [COLUMN, figure3, null, 'A Michelson interferometer with arm cavities.'],
+  fig4: [MEASURE, figure4, { span: 'page' }, 'GW150914 far beyond the noise.'] };
+const resources = await Promise.all(
+  Object.entries(figures).map(async ([id, [width, draw, placement, altText]]) => {
+    const markup = draw(width);
+    const height = Number(/height="([\d.]+)"/.exec(markup)[1]) / PX_PER_MM;
+    await loadSvg(`${id}.svg`, markup);
+    return { id, typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
+      ...(placement && { placement }),
+      svg: { fileId: `${id}.svg`, width: width * PX_PER_MM, height: height * PX_PER_MM },
+      caption: caption[id], note: caption[`${id}.note`], altText };
+  }),
+);
 resources.push({ id: 'tab1', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
-  placement: { position: 'auto' }, caption: caption.tab1, note: caption['tab1.note'], table });
-const doc = await buildDocumentWithFonts({ markdown: source, resources }, config(),
+  caption: caption.tab1, note: caption['tab1.note'], table });
+const doc = await buildDocumentWithFonts({ markdown: source, resources }, config,
   kitFonts(FONTS));
 showPages(doc, { title: 'A physics letter with its figure across both columns' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),

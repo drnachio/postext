@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "physics-letter-two-columns",
-  "sourceHash": "4f6d1fed5463defd05140041749f3b442e26e73cead38c2ef685738e38a740e9",
+  "sourceHash": "83ae96eb770bb7d4ccf187414125ff54866dc414d3d9b4b56d9cbcb5b2369725",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.12",
+    "postextPdf": "1.137.12",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.541Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T15:43:20.779Z",
   "variants": {
     "en": {
-      "hash8": "54980528",
-      "vdtHash": "fb023b20c9b0930aa9264bff36213542e376f0db",
+      "hash8": "3e48256f",
+      "vdtHash": "971fa72ca1793118653e1bb9f06ce95a4b83b321",
       "timings": {
-        "importMs": 1136,
-        "fontsMs": 240,
-        "buildMs": 195,
-        "totalMs": 3737,
+        "importMs": 416,
+        "fontsMs": 134,
+        "buildMs": 169,
+        "totalMs": 1383,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Gelasio"
         ],
         "pages": 5,
-        "ownLines": 189
+        "ownLines": 208
       },
       "pages": [
         {
@@ -83,7 +83,7 @@
           "h": 1294,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 188184,
+          "bytes": 190084,
           "alt": "Page 4: V. Source discussion. FIG. 4. Search results from the generic transient search (left) and the binary coalescence search (right). These histograms show the number of candidate events (orange markers) and the mean number of background events (black lines) in the search c…"
         },
         {
@@ -94,7 +94,7 @@
           "h": 1294,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 218588,
+          "bytes": 218920,
           "alt": "Page 5: VI. Conclusion. TABLE I. Source parameters for GW150914. We report median values with 90% credible intervals that include statistical errors, and systematic errors from averaging the results of different waveform models. Masses are given in the source frame; to convert…"
         }
       ],
@@ -126,18 +126,18 @@
       },
       "pdf": {
         "file": "physics-letter-two-columns.pdf",
-        "bytes": 566123,
+        "bytes": 566080,
         "pages": 5
       },
       "sandbox": {
         "file": "physics-letter-two-columns.postext",
-        "bytes": 151178,
+        "bytes": 152609,
         "folio": "72637274",
         "chapters": [
           {
             "pages": 5,
-            "hash": "70dbb1d6a46a5f08",
-            "lines": "91362d82894a7440"
+            "hash": "f8a8ac387aa4fe5c",
+            "lines": "1c810f2b9b5f95d5"
           }
         ]
       },
@@ -166,6 +166,7 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
@@ -211,6 +212,7 @@
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
           "citations.customStyle",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -280,6 +282,14 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -313,6 +323,8 @@
           "resourceTypes[].captionStyle",
           "resourceTypes[].captionStyle.position",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].namePlural",
@@ -341,6 +353,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -349,7 +362,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 311,
+        "configLeaves": 360,
         "designElements": 8,
         "directives": [
           "::resource",
@@ -433,6 +446,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "title-line-breaks",
           "unnumbered-headings",
@@ -460,22 +474,12 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 1.13 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
+            "detail": "the edition's images weigh 1.14 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 5 −5‰ “[15] R. W. P. Drever, The Detection of Gravitati…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           }
         ]
       }

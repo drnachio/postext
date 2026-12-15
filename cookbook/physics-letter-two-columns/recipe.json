@@ -56,8 +56,8 @@
     "figures-float-where-cited"
   ],
   "engine": {
-    "postext": "1.34.0",
-    "postextPdf": "1.34.0",
+    "postext": "1.137.12",
+    "postextPdf": "1.137.12",
     "math": true
   },
   "kit": [
@@ -77,10 +77,10 @@
     "card": "crop",
     "focus": {
       "page": 1,
-      "x": 0.01,
-      "y": 0,
-      "w": 0.98,
-      "h": 0.5
+      "x": 0.02,
+      "y": 0.04,
+      "w": 0.96,
+      "h": 0.495
     },
     "pages": "all"
   },
@@ -152,5 +152,5 @@
   },
   "workarounds": [],
   "created": "2026-10-06",
-  "updated": "2026-10-16"
+  "updated": "2026-12-15"
 }

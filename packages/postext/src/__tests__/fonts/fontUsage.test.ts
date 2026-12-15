@@ -250,3 +250,39 @@ describe('collectFontUsage: inherited paragraphStyle and callout body weights (#
     expect(has(usage, 'Amiri', 400, 'italic')).toBe(true);
   });
 });
+
+// #2220: inline `*…*` inside a paragraph style or callout body with a custom
+// `fontWeight` toggles slant at that weight (e.g. `*et al.*` in a 600 byline).
+describe('collectFontUsage: emphasis slant for custom-weight paragraph/callout styles (#2220)', () => {
+  it('requests the opposite slant for custom-weight paragraphStyles and callout bodies', () => {
+    const usage = collectFontUsage({
+      locale: 'en-us',
+      bodyText: { fontFamily: 'Gelasio' },
+      paragraphStyles: [
+        { id: 'byline', name: 'Byline', fontFamily: 'Albert Sans', fontWeight: 600 },
+        { id: 'epigraph', name: 'Epigraph', fontFamily: 'Lora', fontWeight: 500, italic: true },
+      ],
+      calloutStyles: [
+        { id: 'box', name: 'Box', body: { fontFamily: 'Inter', fontWeight: 600 } },
+      ],
+    } as PostextConfig);
+    expect(has(usage, 'Albert Sans', 600, 'normal')).toBe(true);
+    expect(has(usage, 'Albert Sans', 600, 'italic')).toBe(true);
+    expect(has(usage, 'Lora', 500, 'italic')).toBe(true);
+    expect(has(usage, 'Lora', 500, 'normal')).toBe(true);
+    expect(has(usage, 'Inter', 600, 'normal')).toBe(true);
+    expect(has(usage, 'Inter', 600, 'italic')).toBe(true);
+  });
+
+  it('skips the opposite slant when the locale does not italicize emphasis', () => {
+    const usage = collectFontUsage({
+      locale: 'ar',
+      bodyText: { fontFamily: 'Amiri' },
+      paragraphStyles: [
+        { id: 'byline', name: 'Byline', fontFamily: 'Noto Kufi Arabic', fontWeight: 600 },
+      ],
+    });
+    expect(has(usage, 'Noto Kufi Arabic', 600, 'normal')).toBe(true);
+    expect(has(usage, 'Noto Kufi Arabic', 600, 'italic')).toBe(false);
+  });
+});
