@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 105 · An Arabic novel set right to left, bound on the right ═══
 // https://postext.dev/en/cookbook/arabic-novel-right-bound
 // Code: MIT · Text: original Arabic prose (CC BY 4.0) · Pattern: drawn in code
-// Fonts: Markazi Text, Reem Kufi, Noto Kufi Arabic (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Markazi Text, Reem Kufi, Noto Kufi Arabic (SIL OFL 1.1) · Needs postext ≥ 1.137.4
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -57,7 +57,8 @@ const centred = (y, size) => ({ anchor: { to: 'container', edge: 'top' },
 const opener = {
   enabled: true, minHeight: mm(SINK),
   slot: { elements: [
-    { kind: 'image', id: 'star', resourceId: 'star', placement: centred(8, { width: mm(9) }) },
+    { kind: 'image', id: 'star', resourceId: 'star', decorative: true,
+      placement: centred(8, { width: mm(9) }) },
     // {number} is the level's numbering template below: الفصل الأول, الفصل الثاني…
     { kind: 'text', id: 'kicker', content: '{number}', fontFamily: LABEL, fontSize: pt(10),
       fontWeight: 600, color: col('door'), align: 'center', placement: centred(22) },
@@ -106,7 +107,7 @@ const plate = {
   advancedDesign: { enabled: true, slot: { elements: [
     // The drawing carries 3 mm of bleed a side: a box of the trim would fit it by its width
     // and leave a strip of paper at the head and the foot.
-    { kind: 'image', id: 'field', resourceId: 'lattice', placement: {
+    { kind: 'image', id: 'field', resourceId: 'lattice', decorative: true, placement: {
       anchor: { to: 'page', edge: 'top-left' }, offset: { x: mm(-3), y: mm(-3) },
       size: { width: mm(TRIM.width + 6), height: mm(TRIM.height + 6) } } },
     { kind: 'text', id: 'part', content: '{attr.kicker}', fontFamily: LABEL, fontSize: pt(11),
@@ -120,18 +121,34 @@ const plate = {
 };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, compact part card, no heads or folios.
+const [pBg, pPart, pName, pLine] = plate.advancedDesign.slot.elements;
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ ...chapter, breakBefore: { enabled: false }, marginTop: pt(2 * LEAD) }] },
+  headingStyles: [{ ...plate, span: 'column', breakBefore: { enabled: false }, marginBottom: mm(8),
+    advancedDesign: { enabled: true, minHeight: mm(136), slot: { elements: [
+      { ...pBg, fit: 'cover', placement: { anchor: { to: 'container', edge: 'top-left' },
+        size: { width: 'fill', height: mm(136) } } },
+      { ...pPart, placement: centred(40) }, { ...pName, fontSize: pt(56), placement: centred(49) },
+      { ...pLine, placement: centred(84) },
+    ] } } }],
+};
+
+const config = {
   locale: 'ar', // written out, never LANG (gotcha: arabic-locale-tag)
   colorPalette, page, bodyText, layout: { layoutType: 'single' },
-  headings: { fontFamily: DISPLAY, fontWeight: 600, color: col('ink'), levels: [chapter] },
+  // Print openers draw their own titles; reflowable EPUB uses these traits.
+  headings: { fontFamily: DISPLAY, fontWeight: 600, color: col('door'), textAlign: 'center',
+    levels: [chapter] },
   headingStyles: [plate],
   paragraphStyles: [
     // The colophon is in the reader's language, set left to right ({dir=ltr} on its block).
     { id: 'colophon', fontFamily: TEXT, fontSize: pt(8.5), lineHeight: pt(11),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
   ],
-  header, footer,
-});
+  header, footer, htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Arabic text in both
@@ -199,7 +216,7 @@ await loadSvg('star.svg', brassStar());
 // The excerpt opens on page 10 of the book, a right-hand page: folios and parity follow it.
 const continuation = { pageIndexOffset: 9, pageNumbering: { startAt: 10 } };
 const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, resources, continuation }, config()),
+  () => buildDocument({ markdown, resources, continuation }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'An Arabic novel, bound on the right',
   es: 'Una novela árabe encuadernada por la derecha' }) });

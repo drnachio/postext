@@ -322,8 +322,12 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
     const id = file.replace(/\.xhtml$/, '');
     pageItems.push({ id, href: `${PAGES_DIR}${file}`, mediaType: 'application/xhtml+xml', data: xhtml });
     // A left-bound book's first page is a recto on the right; a right-bound
-    // book's, on the left.
-    const recto = plan.bookIndex % 2 === 0;
+    // book's, on the left. An excerpt starting on a verso (`pageIndexOffset`
+    // odd) keeps each page on the side its mirrored margins were laid out for.
+    const physicalIndex = (plan.doc.pageIndexOffset ?? 0) > 0
+      ? (plan.doc.pageIndexOffset ?? 0) + page.index
+      : plan.bookIndex;
+    const recto = physicalIndex % 2 === 0;
     const right = progression === 'rtl' ? !recto : recto;
     // The two pages of a spread template (#861) are shown side by side
     // whatever the device's orientation (`rendition:spread-both`).

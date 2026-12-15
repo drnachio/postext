@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "arabic-novel-right-bound",
-  "sourceHash": "6a4a2aee60f30385d5c20b3ab929e812bd7f47d3e584119b76e17b21aa6580e5",
+  "sourceHash": "a8dfa0033f8c0a81afb2f6ce6ac68622a53403dcb2a72b78ee30a62fe605a39c",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.4",
+    "postextPdf": "1.137.4",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.492Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T03:44:20.010Z",
   "variants": {
     "en": {
-      "hash8": "ac0dd64b",
+      "hash8": "b5d3b0bd",
       "vdtHash": "7eafa8acf668d094fbdc051d36637d6d57be4702",
       "timings": {
-        "importMs": 1357,
-        "fontsMs": 2159,
-        "buildMs": 97,
-        "totalMs": 5215,
+        "importMs": 748,
+        "fontsMs": 165,
+        "buildMs": 103,
+        "totalMs": 1658,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Reem Kufi"
         ],
         "pages": 7,
-        "ownLines": 161
+        "ownLines": 177
       },
       "pages": [
         {
@@ -153,12 +153,12 @@
       },
       "pdf": {
         "file": "arabic-novel-right-bound.pdf",
-        "bytes": 86185,
+        "bytes": 85745,
         "pages": 7
       },
       "sandbox": {
         "file": "arabic-novel-right-bound.postext",
-        "bytes": 34598,
+        "bytes": 35231,
         "folio": "217e1225",
         "chapters": [
           {
@@ -251,6 +251,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -282,13 +289,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 221,
-        "designElements": 12,
+        "configLeaves": 321,
+        "designElements": 19,
         "directives": [
           ":::paragraphs"
         ],
@@ -336,6 +344,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "text-direction",
           "unnumbered-headings"
@@ -357,12 +366,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -388,13 +392,13 @@
       }
     },
     "es": {
-      "hash8": "a96f9d4c",
+      "hash8": "77bbc49a",
       "vdtHash": "400792cb7433df5725bd234c733d9391ce96ad89",
       "timings": {
-        "importMs": 1493,
-        "fontsMs": 1066,
-        "buildMs": 99,
-        "totalMs": 4423,
+        "importMs": 750,
+        "fontsMs": 168,
+        "buildMs": 100,
+        "totalMs": 1662,
         "builds": 1
       },
       "specimen": {
@@ -416,7 +420,7 @@
           "Reem Kufi"
         ],
         "pages": 7,
-        "ownLines": 161
+        "ownLines": 177
       },
       "pages": [
         {
@@ -530,12 +534,12 @@
       },
       "pdf": {
         "file": "arabic-novel-right-bound.pdf",
-        "bytes": 86114,
+        "bytes": 85653,
         "pages": 7
       },
       "sandbox": {
         "file": "arabic-novel-right-bound.postext",
-        "bytes": 34656,
+        "bytes": 35294,
         "folio": "217e1225",
         "chapters": [
           {
@@ -628,6 +632,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -659,13 +670,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 221,
-        "designElements": 12,
+        "configLeaves": 321,
+        "designElements": 19,
         "directives": [
           ":::paragraphs"
         ],
@@ -713,6 +725,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "text-direction",
           "unnumbered-headings"
@@ -734,12 +747,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

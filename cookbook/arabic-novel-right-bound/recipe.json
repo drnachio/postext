@@ -47,8 +47,8 @@
     "style-inherits-break"
   ],
   "engine": {
-    "postext": "1.25.0",
-    "postextPdf": "1.25.0"
+    "postext": "1.137.4",
+    "postextPdf": "1.137.4"
   },
   "kit": [
     "core",
@@ -111,7 +111,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-04",
-  "updated": "2026-10-10",
+  "updated": "2026-12-15",
   "related": [
     "trade-paperback-novel",
     "vertical-novel-right-bound",

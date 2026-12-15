@@ -265,6 +265,20 @@ describe('fixed layout of a right-to-left book', () => {
     expect(first).toContain('جمـيل.');
     expect(first).toMatch(/<span dir="ltr" style="[^"]*">AAA<\/span>/);
   });
+
+  it('keeps spread parity aligned with continuation.pageIndexOffset in RTL and LTR excerpts (#2166)', async () => {
+    const rtlDoc = layOutBook(['# الفصل الأول\n\n' + 'هذا نص عربي يملأ السطر ويستمر في الفقرة. '.repeat(20)], { locale: 'ar' })[0]!;
+    const rtlOffset = { ...rtlDoc, pageIndexOffset: 9 };
+    const rtlPub = await buildFixedPublication([rtlOffset], { layout: 'fixed', metadata: { title: 'كتاب', language: 'ar' } });
+    expect(rtlPub.spine[0]!.properties).toEqual(['page-spread-right']);
+    if (rtlPub.spine[1]) expect(rtlPub.spine[1].properties).toEqual(['page-spread-left']);
+
+    const ltrDoc = layOutBook(['# Chapter One\n\n' + 'A paragraph of prose for an excerpt starting on an even page. '.repeat(20)])[0]!;
+    const ltrOffset = { ...ltrDoc, pageIndexOffset: 9 };
+    const ltrPub = await buildFixedPublication([ltrOffset], { layout: 'fixed', metadata: { title: 'Book', language: 'en' } });
+    expect(ltrPub.spine[0]!.properties).toEqual(['page-spread-left']);
+    if (ltrPub.spine[1]) expect(ltrPub.spine[1].properties).toEqual(['page-spread-right']);
+  });
 });
 
 describe('fixed layout of a spread template (#861)', () => {
