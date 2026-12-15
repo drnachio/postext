@@ -25,6 +25,7 @@
       "design-elements",
       "page-background",
       "color-palette",
+      "screen-overrides",
       "pdf-export"
     ]
   },
@@ -35,14 +36,14 @@
   ],
   "explainsWarnings": ["videoWithoutPoster"],
   "related": ["figures-float-where-cited", "photo-essay-full-bleed"],
-  "engine": { "postext": "1.28.0", "postextPdf": "1.28.0" },
+  "engine": { "postext": "1.137.11", "postextPdf": "1.137.11" },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": [2, 3], "card": "spread", "pages": "all", "expect": { "pages": [6, 6] } },
   "downloads": { "pdf": true },
   "folio": {
     "paper": { "type": "uncoated", "grammage": 120, "shade": "#fbf8f3" },
-    "binding": { "type": "paperback", "cover": "case", "coverMaterial": "paper", "coverColor": "#1d1b20" },
+    "binding": { "type": "saddleStitch", "cover": "pages" },
     "surface": { "type": "plain", "color": "#dcd6cc" },
     "lighting": { "environment": "night" }
   },
@@ -51,36 +52,40 @@
     "text": [],
     "images": [
       {
+        "file": "elephants-dream.jpg",
         "what": {
-          "en": "Title card for Elephants Dream, drawn in code. The film, © 2006 Blender Foundation and Netherlands Media Art Institute, CC BY 2.5, is linked from the page, not reproduced",
-          "es": "Cartela de Elephants Dream, dibujada en código. La película, © 2006 Blender Foundation e Instituto Neerlandés de Arte Mediático, CC BY 2.5, se enlaza desde la página, no se reproduce"
+          "en": "Illustrated cinema poster for Elephants Dream. The film, © 2006 Blender Foundation and Netherlands Media Art Institute, CC BY 2.5, is linked from the page, not reproduced",
+          "es": "Cartel ilustrado de Elephants Dream. La película, © 2006 Blender Foundation e Instituto Neerlandés de Arte Mediático, CC BY 2.5, se enlaza desde la página, no se reproduce"
         },
         "who": "Ignacio Ferro",
         "source": "https://studio.blender.org/films/elephants-dream/",
         "license": "original"
       },
       {
+        "file": "big-buck-bunny.jpg",
         "what": {
-          "en": "Title card for Big Buck Bunny, drawn in code. The film, © 2008 Blender Foundation, CC BY 3.0, is linked from the page, not reproduced",
-          "es": "Cartela de Big Buck Bunny, dibujada en código. La película, © 2008 Blender Foundation, CC BY 3.0, se enlaza desde la página, no se reproduce"
+          "en": "Illustrated cinema poster for Big Buck Bunny. The film, © 2008 Blender Foundation, CC BY 3.0, is linked from the page, not reproduced",
+          "es": "Cartel ilustrado de Big Buck Bunny. La película, © 2008 Blender Foundation, CC BY 3.0, se enlaza desde la página, no se reproduce"
         },
         "who": "Ignacio Ferro",
         "source": "https://studio.blender.org/films/big-buck-bunny/",
         "license": "original"
       },
       {
+        "file": "tears-of-steel.jpg",
         "what": {
-          "en": "Title card for Tears of Steel, drawn in code. The film, © 2012 Blender Foundation, CC BY 3.0, is linked from the page, not reproduced",
-          "es": "Cartela de Tears of Steel, dibujada en código. La película, © 2012 Blender Foundation, CC BY 3.0, se enlaza desde la página, no se reproduce"
+          "en": "Illustrated cinema poster for Tears of Steel. The film, © 2012 Blender Foundation, CC BY 3.0, is linked from the page, not reproduced",
+          "es": "Cartel ilustrado de Tears of Steel. La película, © 2012 Blender Foundation, CC BY 3.0, se enlaza desde la página, no se reproduce"
         },
         "who": "Ignacio Ferro",
         "source": "https://studio.blender.org/films/tears-of-steel/",
         "license": "original"
       },
       {
+        "file": "spring.jpg",
         "what": {
-          "en": "Title card for Spring, drawn in code. The film, © 2019 Blender Foundation (Blender Studio), CC BY 4.0, is linked from the page, not reproduced",
-          "es": "Cartela de Spring, dibujada en código. La película, © 2019 Blender Foundation (Blender Studio), CC BY 4.0, se enlaza desde la página, no se reproduce"
+          "en": "Illustrated cinema poster for Spring. The film, © 2019 Blender Foundation (Blender Studio), CC BY 4.0, is linked from the page, not reproduced",
+          "es": "Cartel ilustrado de Spring. La película, © 2019 Blender Foundation (Blender Studio), CC BY 4.0, se enlaza desde la página, no se reproduce"
         },
         "who": "Ignacio Ferro",
         "source": "https://studio.blender.org/films/spring/",
@@ -95,5 +100,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-05",
-  "updated": "2026-10-11"
+  "updated": "2026-12-15"
 }
