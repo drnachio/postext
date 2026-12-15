@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Chinesischer Satz',
   description: 'Wie Postext Chinesisch waagerecht und senkrecht setzt: regionale Regeln, Zeilenumbruch, Satzzeichenbreiten, Blocksatz, Zeichenraster, Rechtsbindung, aufrechte Zahlen, Auszeichnungen, Ruby, Warichu, Zahlzeichen und Schriften',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '31 min',
   order: 34,
   plainSummary: "Diese Seite zeigt, wie Postext chinesische Publikationen waagerecht und senkrecht nach klassischen Satzregeln gestaltet. Chinesischer Text kann quer über die Seite laufen oder in Spalten von oben nach unten stehen, die von rechts nach links fortschreiten. Festlandchina, Taiwan und Hongkong unterscheiden sich bei Satzzeichen, Abständen und Zeilenumbrüchen – Postext richtet sich nach dem jeweiligen Regelwerk. Darüber hinaus erfahren Sie, wie die Engine Zahlen im Senkrechtsatz aufrichtet, Aussprachehilfen und zweizeilige Einschübe setzt und welche Schriften sich eignen. Am Ende helfen zwei vollständige Beispielkonfigurationen und eine Übersicht bekannter Grenzen beim direkten Einstieg.",
@@ -69,7 +69,7 @@ Geben Sie die Sprachkennung möglichst vollständig an: `zh-Hans` oder `zh-Hant`
 
 Die letzten beiden Zeilen folgen der Schreibweise, nicht der Region. Ein Klassiker in Langzeichen, der in Peking gedruckt wird (`zh-Hant-CN`), erhält Zeilenumbruch und Satzzeichen des Festlands sowie 圖, （續）, 見 und Gruppen nach Strichzahl; ein Buch in Kurzzeichen mit der Sprachkennung für Hongkong (`zh-Hans-HK`) erhält 图 und Pinyin-Gruppen.
 
-Japanische Dokumente haben seit postext 1.16 eine eigene Region, `japan`: siehe [Japanischer Satz](/de/docs/japanese-layout). Koreanische Dokumente erhalten die Regel ohne Silbentrennung und den CJK-Umbruch, aber noch keine eigenen Regeln: Sie werden mit den Standardwerten des chinesischen Festlands gesetzt, und ein Absatz in Hangul behält die Anführungszeichen und Striche der Schrift.
+Japanische Dokumente haben seit postext 1.16 eine eigene Region, `japan`: siehe [Japanischer Satz](/de/docs/japanese-layout). Koreanisch wird seit postext 1.133 Wort für Wort gesetzt: Die Zeile bricht an seinen Leerzeichen um, nicht zwischen den Zeichen, und die Anführungszeichen und Striche kommen aus der Schrift (siehe [Koreanischer Text](/de/docs/configuration-language#koreanischer-text)).
 
 ### Das Markdown eines chinesischen Kapitels
 
@@ -86,7 +86,7 @@ Die Direktiven für chinesische Auszeichnungen, Ruby, Warichu und Ausrichtung we
 
 ## Waagerechter Satz
 
-Ein Absatz, der mehr chinesische, japanische oder koreanische Zeichen als Wortzwischenräume enthält, wird vom CJK-Umbruch gesetzt. Als Wortzwischenraum zählt nur ein Leerzeichen zwischen zwei lateinischen Wörtern, Zahlen oder Zeichen: Die Leerzeichen, die Webtexte um lateinische Wörter und Zahlen tippen (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`), zählen nicht, ein solcher Satz wird also so umbrochen, als wäre er ohne sie geschrieben. Der Umbruch zerlegt den Text in Einheiten (eine pro Zeichen, eine pro lateinischem Wort oder Zahl, eine pro Zwei-Geviert-Strich oder Auslassungszeichen), misst jede einmal und füllt die Zeilen nacheinander. Für eine optimierende Suche wie Knuth-Plass gibt es nichts abzuwägen: Fast jeder Abstand zwischen zwei Zeichen ist eine Umbruchstelle, und die folgenden Regeln streichen die wenigen, die keine sind. Ein lateinischer Absatz, der einen chinesischen Titel zitiert, behält Knuth-Plass und darf neben seinen chinesischen Zeichen nach denselben Regeln umbrechen. Legenden, Tabellenzellen, Fußnoten und Kästen brechen ebenfalls auf der Stufe des Dokuments um.
+Ein Absatz, der mehr chinesische oder japanische Zeichen (oder Hanja) als Wortzwischenräume enthält, wird vom CJK-Umbruch gesetzt; ein koreanischer Absatz in Hangul wird dagegen Wort für Wort gesetzt. Als Wortzwischenraum zählt nur ein Leerzeichen zwischen zwei lateinischen Wörtern, Zahlen oder Zeichen: Die Leerzeichen, die Webtexte um lateinische Wörter und Zahlen tippen (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`), zählen nicht, ein solcher Satz wird also so umbrochen, als wäre er ohne sie geschrieben. Der Umbruch zerlegt den Text in Einheiten (eine pro Zeichen, eine pro lateinischem Wort oder Zahl, eine pro Zwei-Geviert-Strich oder Auslassungszeichen), misst jede einmal und füllt die Zeilen nacheinander. Für eine optimierende Suche wie Knuth-Plass gibt es nichts abzuwägen: Fast jeder Abstand zwischen zwei Zeichen ist eine Umbruchstelle, und die folgenden Regeln streichen die wenigen, die keine sind. Ein lateinischer Absatz, der einen chinesischen Titel zitiert, behält Knuth-Plass und darf neben seinen chinesischen Zeichen nach denselben Regeln umbrechen. Legenden, Tabellenzellen, Fußnoten und Kästen brechen ebenfalls auf der Stufe des Dokuments um.
 
 ### Zeilenumbruch
 
@@ -458,7 +458,7 @@ Im Schaufenster erwartet Sie *Der Traum der Roten Kammer* (紅樓夢, 程乙本 
 
 ## Bekannte Grenzen
 
-- **Koreanisch** wird vorerst mit den Standardwerten des chinesischen Festlands gesetzt; eigene Regeln nach KLREQ sind noch nicht umgesetzt. Japanisch folgt seit postext 1.16 seinem eigenen Regelwerk ([Japanischer Satz](/de/docs/japanese-layout)).
+- **Koreanisch** wird seit postext 1.133 Wort für Wort gesetzt ([Koreanischer Text](/de/docs/configuration-language#koreanischer-text)), hat aber keinen eigenen Leitfaden. Japanisch folgt seit postext 1.16 seinem eigenen Regelwerk ([Japanischer Satz](/de/docs/japanese-layout)).
 - **Gestaltungstext** (Kolumnentitel, Kapitelauftakte, Kastentitel, Teilseiten) übernimmt Zeilenumbruchregeln, Satzzeichenbreiten und Han-Latein-Abstand des Grundtexts (`cjk.composeDesignText`, seit postext 1.25), bleibt aber stets im Flattersatz – ein Ausgleich zwischen den Zeichen findet dort nicht statt.
 - **Eine Schreibrichtung pro Seite.** Waagerechte Kästen auf senkrechten Seiten, echte senkrechte Tabellen mit rechts stehender Kopfzeile oder Legenden seitlich neben einer aufrechten Abbildung stehen nicht zur Verfügung. Eingebettete Formeln, Chips und Farbfelder drehen sich in senkrechten Zeilen auf die Seite.
 - **Zeilennummern** entfallen im Senkrechtsatz: Aktiviert ein senkrechtes Buch `lineNumbers`, unterbleibt die Nummerierung mit der Konfigurationswarnung `lineNumbersUnsupported`. Waagerechte Bücher nummerieren ihre Zeilen wie gewohnt ([Konfiguration › Zeilennummern](/de/docs/configuration-notes-references#zeilennummern)).

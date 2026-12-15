@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Übungen',
   description: 'Schulbuch- und Arbeitsheftübungen mit :::exercise setzen – von zwölf Aufgabentypen und Lösungen im Markdown bis zu Lehrerausgabe, interaktivem HTML/EPUB, Testlimits und SCORM-Anbindung',
   lang: 'de',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-15',
   readingTime: '16 min',
   order: 41,
   plainSummary: "Diese Seite zeigt, wie Sie Aufgaben und Übungen für Schulbücher und Arbeitshefte direkt in Postext anlegen – von Multiple-Choice-Fragen und Lückentexten über Zuordnungen und Rätsel bis zum schriftlichen Rechnen. Sie schreiben jede Aufgabe mitsamt ihrer Lösung direkt ins Kapitel-Markdown, und Postext setzt Nummerierung, Antwortoptionen und Schreiblinien automatisch. Aus derselben Quelle entstehen sowohl die leere Schülerausgabe als auch der Lösungsschlüssel oder eine vollständige Lehrerausgabe mit eingetragenen Antworten. Im HTML-Betrachter und in EPUB-Büchern lassen sich alle Aufgaben zudem direkt am Bildschirm lösen, prüfen und über SCORM an eine Lernplattform melden.",
@@ -177,6 +177,8 @@ Verbinde jedes Tier mit seinem Zuhause.
 ```
 
 Die linke Spalte behält ihre geschriebene Reihenfolge, die rechte wird gemischt; neben jedem Eintrag steht ein kleiner Punkt zum Verbinden mit dem Stift. Eine Zeile ohne linkes Element (`- -> Stall`) ergänzt die rechte Spalte um einen überzähligen Ablenker. Mit `match.look: 'letters'` erhalten die rechten Einträge Kennbuchstaben und die linken Einträge Klammern zum Eintragen; `shuffle=false` belässt auch die rechte Spalte in der ursprünglichen Reihenfolge.
+
+Jeder Eintrag bricht innerhalb seiner Hälfte des Rasters um, und jede Zeile ist so hoch wie die Zeilen ihrer längeren Seite. Ein Wort, das breiter als die Spalte ist, wird an einer Silbe getrennt, mit Trennstrich, in der Sprache des Dokuments und nach den Trennregeln des Buchs, wie im Fließtext und in Tabellenzellen. Das gilt unabhängig davon, ob `bodyText.hyphenation.enabled` eingeschaltet ist.
 
 #### Sortieren
 
@@ -373,6 +375,8 @@ Das Bedienfeld **Prüfungen** in der Sandbox und `collectContentWarnings` melden
 - `exerciseNested`: Eine Übung wurde innerhalb einer anderen Übung verschachtelt.
 - `solutionOutside`: Ein Block `:::solution` oder `:::hint` steht außerhalb einer Übung und erzeugt daher keine Ausgabe.
 
+Der Umbruch meldet außerdem `exerciseOverflow` in `doc.contentWarnings` und im Prüfungen-Bereich. Die Meldung erscheint, wenn ein Raster oder ein Antwortbereich über den Kasten hinausragt, der ihn enthält, etwa in einem Rahmen einer komponierten Seite, der schmaler als die Spalte ist. Sie nennt Art, Ordinalzahl und Nummer der Übung, den gezeichneten Teil (`grid` oder `area`), die Blockkennung (`blockId`) und den Überstand in Punkt (`overflowPt`). `collectContentWarnings` liest nur den Quelltext und kann sie daher nicht melden.
+
 ## Übungen in HTML und EPUB
 
 Im HTML-Betrachter und in EPUB-Büchern werden alle Übungen automatisch interaktiv. Lernende tippen in Lücken, klicken Optionen und R/F-Kästchen an, ziehen Verbindungslinien zwischen Punkten und füllen Rätselgitter aus – anschließend lassen sich die Eingaben prüfen, Lösungen einblenden oder Aufgaben zurücksetzen. Richtige und falsche Antworten werden über deutliche Farben und Symbole gekennzeichnet (`digital.correctColor`, `digital.wrongColor`) und barrierefrei für Screenreader angesagt.
@@ -420,3 +424,5 @@ const config: PostextConfig = {
 ```
 
 Sämtliche Stilfelder mit ihren Typen und Standardwerten finden Sie unter [Konfiguration › Übungen](/de/docs/configuration-exercises). Ihren äußeren Rahmen kann jede Übung über `box` von einem beliebigen [Kastenstil](/de/docs/configuration-callouts#kastenstile) erben – so sitzen Übungen auf Wunsch in dezent getönten Kästen oder mit Akzentbalken genauso wie alle anderen Kästen im Buch. Auch der [postext-port-Skill](/de/docs/skill) nutzt genau diese Konventionen, wenn er Übungen aus bestehenden Schulbüchern und Arbeitsheften überträgt.
+
+Raster, Zuordnungsspalten und Antwortbereiche richten sich nach dem Platz, den die Übung an ihrer Stelle hat: die Textspalte, abzüglich Innenabstand, seitlichem Streifen, Symbol- und Markierungsspalte und Rahmenlinie jedes Kastens um den Block (`:::callout{type=…}`, auch ineinander), geteilt auf eine Unterspalte durch jede umgebende `:::columns`-Gruppe, und abzüglich des eigenen Kastens (`box`) des Übungsstils.

@@ -355,6 +355,11 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
               : `"${w.text}": the paragraph opens with no letter to set as a drop cap — it is set without one`;
       break;
     case 'codeOverflow': text = codeOverflowWarningText(w); break;
+    case 'exerciseOverflow': {
+      const which = w.number ? `Exercise ${w.number}` : w.ordinal !== undefined ? `The exercise #${w.ordinal + 1}` : 'An exercise';
+      text = `${which}${w.exerciseKind ? ` (${w.exerciseKind})` : ''}: its ${w.part === 'area' ? 'answer area' : 'grid'} runs ${w.overflowPt} pt past the box that holds it — give it more room, fewer or shorter items, or a narrower part (\`area\`, a grid's cell size)`;
+      break;
+    }
     case 'columnsTooNarrow':
       text = `The ${w.columns} columns of a :::columns group are ${Math.round(w.widthPx)} px wide, narrower than six ems of their text — few words fit a line; set fewer columns or a smaller gap`;
       break;

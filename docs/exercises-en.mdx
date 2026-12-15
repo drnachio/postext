@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Exercises',
   description: 'Author textbook and workbook exercises in Postext using :::exercise fences—covering twelve exercise types from multiple choice to long division, inline answers, flexible solution placement, teacher editions, validation checks, interactive HTML and EPUB playback, assessment limits, and SCORM LMS reporting',
   lang: 'en',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-15',
   readingTime: '16 min',
   order: 41,
   plainSummary: "This guide shows how to author textbook and workbook exercises in Postext—from multiple choice, true or false, and fill-in-the-blanks to matching, word searches, crosswords, and column arithmetic. You write each question together with its answers right inside the chapter Markdown, and Postext formats the numbering, options, and writing lines automatically. The same source can print a clean student workbook, an answer key at the end of a chapter or book, or a teacher's edition with every answer filled in. In HTML and EPUB editions, readers can answer and check exercises interactively on screen, and SCORM packages report scores straight to a learning management system.",
@@ -176,6 +176,8 @@ Match each animal with its home.
 ```
 
 The left column preserves your authored order while the right column is shuffled, with connecting dots beside each entry for drawing lines. A line with nothing before the arrow (`- -> Den`) adds an unmatched distractor to the right column. Set `match.look: 'letters'` to label the right column with letters and place matching brackets beside the left items, or pass `shuffle=false` to keep the right column in its written order.
+
+Each item wraps inside its half of the grid, and every row is as tall as the lines of its longer side. A word wider than the column is divided at a syllable, with its hyphen, in the document's language and by the book's hyphenation rules, as in the running text and in table cells. This happens whether or not `bodyText.hyphenation.enabled` is on.
 
 #### Sort
 
@@ -372,6 +374,8 @@ The Sandbox's **Checks** panel and `collectContentWarnings` flag malformed exerc
 - `exerciseNested`: an exercise placed inside another exercise.
 - `solutionOutside`: a `:::solution` or `:::hint` block written outside an exercise (it produces no output).
 
+The layout also reports `exerciseOverflow` in `doc.contentWarnings` and in the Checks panel. It fires when a grid or answer area runs past the box that holds it, for instance in a frame of a composed page narrower than the column. The warning gives the exercise's kind, ordinal and number, the drawn part (`grid` or `area`), its block id (`blockId`) and the overhang in points (`overflowPt`). `collectContentWarnings` reads only the source, so it cannot raise it.
+
 ## Exercises in HTML and EPUB
 
 In the HTML viewer and EPUB exports, exercises become interactive automatically. Learners type into blanks, click options, toggle true/false boxes, connect matching dots, or fill grid cells—then check their work, reveal solutions, or reset and try again. Correct and incorrect responses display distinct colours and icons (`digital.correctColor`, `digital.wrongColor`) and are announced cleanly to screen readers.
@@ -419,3 +423,5 @@ const config: PostextConfig = {
 ```
 
 For every style property, type, and default value, see [Configuration › Exercises](/en/docs/configuration-exercises). Each exercise style can also inherit its container chrome from any [callout style](/en/docs/configuration-callouts) via `box`, allowing exercises to sit inside tinted frames or accented borders just like other callouts in your book. The [postext-port skill](/en/docs/skill) follows these same conventions whenever it migrates exercises from an existing textbook or workbook.
+
+Grids, matching columns and answer areas are sized to the room the exercise has where it stands. That room is the text column, less the padding, side stripe, icon and marker columns and frame line of every box written around the fence (`:::callout{type=…}`, inside one another), split into one sub-column by any `:::columns` group around it, and less the exercise style's own `box`.

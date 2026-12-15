@@ -4,7 +4,7 @@ subtitle: "皮普和奥托十周年 · 浮冰来信"
 publishDate: "2026年10月17日 星期六"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: 皮普和奥托 · 浮冰上的星期天
 pip: 奥托，你开着面包店，干吗还钓鱼？

@@ -311,6 +311,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsDropCapTitle;
     case 'codeOverflow':
       return labels.warningsCodeOverflowTitle;
+    case 'exerciseOverflow':
+      return labels.warningsExerciseOverflowTitle;
     case 'columnsTooNarrow':
       return labels.warningsColumnsTooNarrowTitle;
     case 'afterText':

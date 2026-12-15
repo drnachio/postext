@@ -225,8 +225,15 @@ function keptFonts<T extends object>(value: T, read: (value: T, add: (font: stri
 }
 
 /** The fonts of a block: its lines, its resource's, and what it sets
- *  beside them. */
+ *  beside them. Hidden blocks paint nothing (e.g. a heading whose design
+ *  sits in `page.openerBand`); a block with a `designOverlay` paints only
+ *  that overlay, matching `blockItems` (#2229). */
 function blockFonts(block: VDTBlock, add: (font: string | undefined) => void): void {
+  if (block.hidden) return;
+  if (block.designOverlay) {
+    walkFonts(block.designOverlay, add);
+    return;
+  }
   addLines(block.lines, block.fontString, block.boldFontString, block.italicFontString, block.boldItalicFontString, add);
   const rb = block.resourceBlock;
   if (rb) {

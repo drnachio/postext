@@ -63,7 +63,7 @@ const LAYOUT_CONTENT_KINDS: ReadonlySet<string> = new Set([
   'indexSeeUnknown', 'indexRangeUnclosed', 'indexReadingMissing', 'listCaptionMissing', 'listCaptionLonger', 'cjkLooseLine', 'raggedLine',
   'cjkMarksExceedLeading', 'rubyExceedsLeading', 'kuntenExceedsLeading', 'arabicMarksExceedLeading',
   'unbreakableWordOverflow', 'wordDividedByCharacter', 'wordDividedBySyllable', 'joiningScriptLetterSpacing',
-  'comicPanelLetterbox', 'comicBalloonOverflow', 'lineNumberOverlap', 'glossaryMarginUnplaced', 'dropCap', 'codeOverflow', 'textWrap',
+  'comicPanelLetterbox', 'comicBalloonOverflow', 'lineNumberOverlap', 'glossaryMarginUnplaced', 'dropCap', 'codeOverflow', 'exerciseOverflow', 'textWrap',
   'columnsTooNarrow', 'hereNotEmbedded', 'paragraphCitedInNote', 'floatCropped', 'floatPinMissed',
 ]);
 

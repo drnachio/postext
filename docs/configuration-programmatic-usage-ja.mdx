@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'プログラムからの利用',
   description: 'JavaScriptやTypeScriptからPostextを呼び出すガイド。buildDocumentの実行と警告の読み方、既定値の解決、フォント管理、計測キャッシュ、Web Workerでの非同期組版まで解説します。',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '32分',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td><code>codeOverflow</code></td>
       <td><a href="/ja/docs/configuration-styles#コードリスト">コードリスト</a>内に枠幅を超える長い行がある場合。<code>mode</code> に <code>codeStyle.overflow</code> の挙動（<code>'wrap'</code>・<code>'shrink'</code>・<code>'clip'</code>）、<code>lines</code> にあふれた元の行数、<code>scale</code> に縮小時の倍率（<code>fontSize</code> 比）、<code>lang</code> にフェンスの言語が入ります。コードリスト自体を指します。</td>
       <td><code>mode</code> の指定に従い、行の折り返し・文字縮小・はみ出し部分の切り落としが行われます。</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td><a href="/ja/docs/exercises">練習問題</a>の描画部分が枠からはみ出しています。</td>
+      <td>描画どおりに印刷されます。</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

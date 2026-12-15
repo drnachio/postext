@@ -17,7 +17,8 @@ import { composesAsCjk, composesDashRow } from './cjk/cjkCompose.js';
 import { markCuts } from './cjk/markCuts.js';
 import { getMeasureWritingMode, withMeasureWritingMode, measuringVertically, getMeasureUprightDigits, getMeasureRegion, lineBaselineOffset } from './vertical.js';
 import { holdsVerticalCell } from '../writing/writingMode.js';
-import { hasCompound, raggedStretchPx } from './breakRules.js';
+import { hasCompound, isDash, raggedStretchPx } from './breakRules.js';
+import { hasKpHooks } from './rich/singleLine.js';
 import { joiningScriptIn } from './rtl/joining.js';
 import { getMeasureDirection } from './rtl/bidiLines.js';
 import { needsBidi } from '../writing/bidi.js';
@@ -195,15 +196,77 @@ export function measureBlock(
     // on each side, so no line ends on "e-"), and wherever the dictionary
     // leaves compounds whole, whose one break it is.
     const hardHyphens = ragged || options.breakAfterHyphens === true || keepCompounds;
+    const runtPenalty = options.runtPenalty ?? 0;
+    const runtMinWidth = runtPenalty > 0
+      ? (options.runtMinCharacters ?? 0) * spaceWidth
+      : 0;
+    // Single-line KP bypass (#2228): when the entire prepared text fits on
+    // line 0 with looseness === 0 and no hard breaks, extra inter-text
+    // penalties, fixed breaks, runt conflict or research hooks.
+    if (!hasKpHooks() && (options.looseness ?? 0) === 0 && options.keepBreaks?.path !== 'plain') {
+      const { segments: pSegs, widths: pWidths, kinds: pKinds } = prepared;
+      const n = pSegs.length;
+      const available = lineWidthAt(maxWidthPx, options, 0);
+      const checkDash = options.breakAfterDashes === true;
+      let totalWidth = 0;
+      let canBypass = true;
+      for (let i = 0; i < n; i++) {
+        const k = pKinds[i]!;
+        if (k === 'hard-break') { canBypass = false; break; }
+        if (k !== 'soft-hyphen' && k !== 'zero-width-break') totalWidth += pWidths[i]!;
+        if (k === 'text' && i + 1 < n && pKinds[i + 1] === 'text' && (checkDash || hardHyphens)) {
+          const seg = pSegs[i]!;
+          const last = seg[seg.length - 1];
+          if ((checkDash && isDash(last)) || (hardHyphens && last === '-')) { canBypass = false; break; }
+        }
+      }
+      if (canBypass && totalWidth <= available - 1e-6 && !(runtPenalty > 0 && totalWidth > 0 && totalWidth < runtMinWidth)) {
+        const lineSegments: import('../vdt.js').VDTLineSegment[] = [];
+        const textParts: string[] = [];
+        for (let i = 0; i < n; i++) {
+          const k = pKinds[i]!;
+          if (k === 'soft-hyphen' || k === 'zero-width-break') continue;
+          const seg = pSegs[i]!;
+          const w = pWidths[i]!;
+          if (k === 'space') {
+            lineSegments.push({ kind: 'space', text: seg, width: w });
+            textParts.push(seg);
+          } else {
+            if (seg === SOFT_HYPHEN) continue;
+            const cleanText = cleanSoftHyphens(seg);
+            lineSegments.push({ kind: 'text', text: cleanText, width: w });
+            textParts.push(cleanText);
+          }
+        }
+        while (lineSegments.length > 0 && lineSegments[lineSegments.length - 1]!.kind === 'space') {
+          lineSegments.pop();
+          textParts.pop();
+        }
+        let contentWidth = 0;
+        for (let i = 0; i < lineSegments.length; i++) contentWidth += lineSegments[i]!.width;
+        if (contentWidth <= available + 1e-6) {
+          const kpLines: VDTLine[] = [{
+            text: textParts.join(''),
+            bbox: createBoundingBox(indentOf(0), 0, contentWidth, lineHeightPx),
+            baseline: lineBaselineOffset(lineHeightPx, font),
+            hyphenated: false,
+            segments: lineSegments,
+            isLastLine: true,
+          }];
+          markInsetLines(kpLines, maxWidthPx, options);
+          return {
+            lines: kpLines,
+            totalHeight: lineHeightPx,
+            breaks: { path: 'plain', at: [n + 1] },
+          };
+        }
+      }
+    }
     const dotWidth = geminateDotWidth(text, font);
     const hyphenWidth = getHyphenWidth(font);
     const items = pretextSegmentsToItems(prepared, hyphenWidth, spaceWidth, maxStretchRatio, minShrinkRatio, options.breakAfterDashes === true, hardHyphens, ragged || keepCompounds ? 1 : 2, dotWidth, options.stacks !== undefined, measuringVertically() ? undefined : options.spaceBreaks);
     const lineWidthFn = lineWidthFunction(maxWidthPx, options);
     const lineIndentFn = indentOf;
-    const runtPenalty = options.runtPenalty ?? 0;
-    const runtMinWidth = runtPenalty > 0
-      ? (options.runtMinCharacters ?? 0) * spaceWidth
-      : 0;
     const trackingPerChar = ragged ? 0 : options.justifyTrackingPx ?? 0;
     const breaks = computeBreakpoints(items, {
       lineWidth: lineWidthFn,

@@ -37,6 +37,9 @@ export interface GridBoxInput {
   rtl?: boolean;
   /** The text's font family, for the letters drawn. */
   font?: string;
+  /** The page's dots per inch: a match cell's lines are counted at it, as
+   *  the layout sets them (#2208). */
+  dpi?: number;
   /** The editing layout (`PostextContent.editing`): a forced break in a
    *  text drawn starts a row of its own (#1867). */
   editing?: boolean;

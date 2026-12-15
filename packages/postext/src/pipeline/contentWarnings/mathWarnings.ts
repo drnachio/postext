@@ -21,10 +21,13 @@ export function mathMLInputWarnings(body: string, offset = 0): ContentWarning[] 
   return read.issues.map((i) => ({ kind: 'math' as const, problem: i.problem, name: i.name, ...(i.tex !== undefined ? { text: i.tex } : {}), sourceStart: i.sourceStart + offset, sourceEnd: i.sourceEnd + offset }));
 }
 
-/** The `math` warnings of the formulas `doc` sets. */
+/** The `math` warnings of the formulas `doc` sets. `hasMath` may be passed
+ *  as `false` by the pass when the chapter contains no math blocks or
+ *  inline formulas, skipping the page/segment walk altogether (#2228). */
 export function mathWarnings(
   doc: VDTDocument,
   sourceRangeOf?: (contentIndex: number) => { start: number; end: number } | undefined,
+  hasMath = true,
 ): ContentWarning[] {
   const math = doc.config.math;
   if (!math?.enabled) return [];
@@ -35,30 +38,43 @@ export function mathWarnings(
   } else if (math.altText === 'speech' && mathSpeechError() !== null) {
     out.push({ kind: 'math', problem: 'speechFallback', name: mathSpeechError()!, pageIndex: 0 });
   }
+  if (!hasMath) return out;
   const mathml = math.output?.html !== 'svg' || math.output?.epub !== 'svg';
   const seen = new Set<string>();
-  doc.pages.forEach((page, pageIndex) => {
-    const blocks: VDTBlock[] = [...page.columns.flatMap((c) => c.blocks), ...(page.floats ?? [])];
-    for (const block of blocks) {
-      const formulas: { tex: string; display: boolean }[] = [];
-      if (block.mathRender && !block.mathRender.error) formulas.push({ tex: block.mathRender.tex, display: true });
-      for (const line of block.lines ?? []) {
-        for (const seg of line.segments ?? []) {
-          if (seg.kind === 'math' && seg.mathRender && !seg.mathRender.error) formulas.push({ tex: seg.mathRender.tex, display: false });
-        }
-      }
-      for (const f of formulas) {
-        if (seen.has(f.tex)) continue;
-        seen.add(f.tex);
-        const ml = mathMLOf(f.tex, f.display);
-        if (!ml) continue;
-        const range = block.contentIndex !== undefined ? sourceRangeOf?.(block.contentIndex) : undefined;
-        const at = { pageIndex, text: f.tex, ...(range ? { sourceStart: range.start, sourceEnd: range.end } : {}) };
-        for (const name of ml.unknownMacros) out.push({ kind: 'math', problem: 'macroUnknown', name, ...at });
-        if (mathml && ml.unsupported.length > 0) out.push({ kind: 'math', problem: 'mathmlUnsupported', name: ml.unsupported.join(', '), ...at });
+  const record = (tex: string, display: boolean, block: VDTBlock, pageIndex: number): void => {
+    if (seen.has(tex)) return;
+    seen.add(tex);
+    const ml = mathMLOf(tex, display);
+    if (!ml) return;
+    const range = block.contentIndex !== undefined ? sourceRangeOf?.(block.contentIndex) : undefined;
+    const at = { pageIndex, text: tex, ...(range ? { sourceStart: range.start, sourceEnd: range.end } : {}) };
+    for (const name of ml.unknownMacros) out.push({ kind: 'math', problem: 'macroUnknown', name, ...at });
+    if (mathml && ml.unsupported.length > 0) out.push({ kind: 'math', problem: 'mathmlUnsupported', name: ml.unsupported.join(', '), ...at });
+  };
+  const scanBlock = (block: VDTBlock, pageIndex: number): void => {
+    if (block.mathRender && !block.mathRender.error) record(block.mathRender.tex, true, block, pageIndex);
+    const lines = block.lines;
+    if (!lines) return;
+    for (let li = 0; li < lines.length; li++) {
+      const segs = lines[li]!.segments;
+      if (!segs) continue;
+      for (let si = 0; si < segs.length; si++) {
+        const seg = segs[si]!;
+        if (seg.kind === 'math' && seg.mathRender && !seg.mathRender.error) record(seg.mathRender.tex, false, block, pageIndex);
       }
     }
-  });
+  };
+  for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
+    const page = doc.pages[pageIndex]!;
+    for (let ci = 0; ci < page.columns.length; ci++) {
+      const blocks = page.columns[ci]!.blocks;
+      for (let bi = 0; bi < blocks.length; bi++) scanBlock(blocks[bi]!, pageIndex);
+    }
+    const floats = page.floats;
+    if (floats) {
+      for (let bi = 0; bi < floats.length; bi++) scanBlock(floats[bi]!, pageIndex);
+    }
+  }
   return out;
 }
 

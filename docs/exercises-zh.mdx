@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '练习',
   description: '使用 :::exercise 块在 Postext 中编写教材与练习册习题：涵盖从选择题到竖式计算的十二种题型、Markdown 内嵌答案、题号体系、多种答案排版位置、教师用书、校验检查，以及 HTML/EPUB 交互作答、测验限制与 SCORM 成绩回传',
   lang: 'zh',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-15',
   readingTime: '16分钟',
   order: 41,
   plainSummary: "本页介绍如何在 Postext 书籍中编写与排版练习题，涵盖选择题、判断题、填空题、连线题、找词游戏、竖式计算等十二种题型。每道题目及其参考答案都直接写在章节 Markdown 中，Postext 会自动生成题号、选项标签与供学生书写的横线或格线。同一份书稿既能印出空白的学生练习册、在题后或章末书末集中排出参考答案，也能一键生成自动填入全部答案的教师用书。在 HTML 阅读器与 EPUB 电子书中，读者可以直接在屏幕上作答并即时核对；打包为 SCORM 课件后，还能将作答结果与成绩回传至学习管理系统。",
@@ -177,6 +177,8 @@ export const metadata = {
 ```
 
 左栏按书稿书写顺序排出，右栏则打乱顺序，并在每项旁印出圆点供学生连线。写成 `- -> 鱼缸` 这样箭头前留空的一行，会在右栏加入一个不配对的干扰项。在样式中设置 `match.look: 'letters'` 时，右栏各项会标上字母，左栏旁则留出填字母的空；在块起始行写 `shuffle=false` 则可让右栏保持原顺序不打乱。
+
+每个条目在网格的一半宽度内换行，每一行的高度取较长一侧的行数。比栏宽更宽的单词按文档语言和本书的断词规则在音节处断开并加连字符，与正文和表格单元格的做法相同。无论是否开启 `bodyText.hyphenation.enabled`，都会这样断开。
 
 #### 分类题
 
@@ -373,6 +375,8 @@ export const metadata = {
 - `exerciseNested`：练习块内部又嵌套了另一道练习。
 - `solutionOutside`：`:::solution` 或 `:::hint` 写在了练习块外面（不会输出任何内容）。
 
+排版还会在 `doc.contentWarnings` 和检查面板中报告 `exerciseOverflow`：当网格或作答区超出所在的框时触发，例如在比栏窄的组版页面框中。警告给出练习的类型、序号和编号、绘制部分（`grid` 或 `area`）、所在块的 id（`blockId`）以及超出的点数（`overflowPt`）。`collectContentWarnings` 只读取源文本，因此无法报告它。
+
 ## HTML与EPUB中的练习
 
 导出为 HTML 阅读器与 EPUB 电子书后，练习会自动具备交互作答能力。读者可以在空里输入文字、点选选项与判断框、连接配对圆点或填涂方格，随后即时检查正误、查看解答或重置重做。答对与答错会以醒目的颜色和图标区分（`digital.correctColor`、`digital.wrongColor`），读屏软件也能清晰朗读反馈结果。
@@ -422,3 +426,5 @@ const config: PostextConfig = {
 ```
 
 上面这段配置将题号设为中文习惯的“一、二、”，题目要求使用黑体，选择题在题干末尾保留括号，判断题在句末留一个填答空位，填空处画成点线，书写区则排成汉字田字格。关于样式的每一个字段、类型与默认值，参见[配置 › 练习](/zh/docs/configuration-exercises)。此外，练习样式还可以通过 `box` 继承任意[标注框样式](/zh/docs/configuration-callouts)的外框装饰，让练习像书中其他框一样拥有底色与边栏。使用[智能体技能](/zh/docs/skill)从既有教材或练习册迁移习题时，同样遵循这一整套规范。
+
+网格、连线栏和作答区按练习所在位置的可用宽度排布：正文栏宽，减去围绕该块的每个框（`:::callout{type=…}`，包括嵌套的框）的内边距、侧边色条、图标栏、标记栏和边框线，被外围的每个 `:::columns` 组分成一个子栏，再减去练习样式自身的 `box`。

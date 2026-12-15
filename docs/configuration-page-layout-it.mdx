@@ -294,6 +294,12 @@ Il blocco `page.pageNumbering` stabilisce come vengono scritte le etichette di p
       <td><code>1</code></td>
       <td>Valore iniziale assegnato alla prima pagina, indipendentemente dal formato scelto: <code>format: 'lower-roman', startAt: 1</code> genera <code>i, ii, iii, …</code>; <code>format: 'decimal', startAt: 17</code> genera <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Finché <code>startAt</code> vale 1, parte dalla prima pagina che il front matter assegna a un articolo di rivista (<code>article.fpage</code>, un numero intero), così un articolo impaginato da solo è numerato a partire dalla sua posizione nel fascicolo (vedi <a href="/it/docs/journal-articles#numeri-di-pagina">Articoli di rivista</a>). <code>false</code> parte da <code>startAt</code>. I libri salvati prima di postext 1.134 il cui testo indica una <code>fpage</code> vengono letti con <code>false</code>, come erano stati impaginati. Da postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

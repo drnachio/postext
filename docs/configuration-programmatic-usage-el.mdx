@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Προγραμματική χρήση',
   description: 'Κλήση του Postext από JavaScript ή TypeScript: το buildDocument, οι προειδοποιήσεις, οι προεπιλογές, η φόρτωση γραμματοσειρών, οι κρυφές μνήμες και το Web Worker',
   lang: 'el',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '28 min',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td><code>codeOverflow</code></td>
       <td>Ένας <a href="/el/docs/configuration-styles#κατάλογοι-κώδικα">κατάλογος κώδικα</a> έχει γραμμές πλατύτερες από το πλαίσιό του. Το <code>mode</code> δείχνει τη συμπεριφορά του <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>), το <code>lines</code> πόσες γραμμές υπερέβαιναν το πλάτος, το <code>scale</code> την κλίμακα σμίκρυνσης (ποσοστό του <code>fontSize</code>) και το <code>lang</code> τη γλώσσα του μπλοκ. Δείχνει τον κατάλογο κώδικα.</td>
       <td>Οι γραμμές αναδιπλώνονται, στοιχειοθετούνται μικρότερες ή κόβονται, σύμφωνα με το <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>Ένα σχεδιασμένο <a href="/el/docs/exercises">τμήμα άσκησης</a> εξέχει από το πλαίσιό του.</td>
+      <td>Τυπώνεται όπως σχεδιάστηκε.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

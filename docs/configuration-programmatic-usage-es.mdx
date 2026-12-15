@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Uso programático',
   description: 'Guía para integrar Postext desde código: instalación, buildDocument y sus avisos, gestión de fuentes y cachés, exportación a Word e InDesign y composición en un Web Worker.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '32 min',
   order: 21,
   parent: 'configuration',
@@ -332,6 +332,11 @@ Los avisos se reparten en dos listas (ambas se omiten cuando no hay nada que se�
       <td><code>codeOverflow</code></td>
       <td>Un <a href="/es/docs/configuration-styles#listados-de-código">listado de código</a> tiene líneas más anchas que su caja. Incluye la acción tomada por <code>codeStyle.overflow</code> en <code>mode</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>), cuántas líneas se pasaron (<code>lines</code>), el factor de escala aplicado si se redujo (<code>scale</code>) y el lenguaje declarado (<code>lang</code>).</td>
       <td>Según <code>mode</code>, las líneas se envuelven, se reducen de cuerpo o se recortan.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>Una <a href="/es/docs/exercises#avisos">parte dibujada de un ejercicio</a> sobresale de su caja.</td>
+      <td>Se imprime tal como se dibujó.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

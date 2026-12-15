@@ -4,7 +4,7 @@ subtitle: "ピップとオットー連載10年・流氷への手紙"
 publishDate: "2026年10月17日（土）"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: ピップとオットー・流氷の日曜日
 pip: オットー、パン屋なのにどうして釣りをするの？

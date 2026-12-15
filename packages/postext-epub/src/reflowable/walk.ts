@@ -468,8 +468,8 @@ class DocWalker {
    *  (`block`) goes where it stands in the text. */
   private comic(comic: VDTComicPage, root: Container, block?: VDTBlock): void {
     const cast = this.config.comics?.cast;
-    const pageDir = comic.direction === (this.dir ?? 'ltr') ? undefined : comic.direction;
-    const node: ComicNode = { k: 'comic', pre: this.takePages(), ...(pageDir ? { dir: pageDir } : {}), panels: [] };
+    // Panels are already in reading order; dialogue inherits document text `this.dir`, not panel `comic.direction`.
+    const node: ComicNode = { k: 'comic', pre: this.takePages(), panels: [] };
     for (const panel of comic.panels) {
       for (const art of [panel.art, panel.pop]) if (art) this.book.images.add(art.fileId);
       if (panel.art) {

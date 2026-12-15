@@ -4,7 +4,7 @@ subtitle: "Pip y Otto cumplen diez años · Cartas al témpano"
 publishDate: "Sábado, 17 de octubre de 2026"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: PIP Y OTTO · Domingo en el témpano
 pip: Otto, tienes una panadería. ¿Para qué pescas?

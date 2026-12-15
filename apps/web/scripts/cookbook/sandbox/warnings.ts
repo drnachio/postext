@@ -82,6 +82,7 @@ export const WARNING_SINCE: Readonly<Record<string, string>> = {
   glossaryMarginUnplaced: "1.137.0",
   glossaryUnmarkedUse: "1.137.0",
   "pdfArchive placedPdf": "1.138.0",
+  exerciseOverflow: "1.138.0",
   "math speechFallback": "1.133.0",
   "diagram staleHint": "1.134.0",
 };

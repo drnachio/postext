@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Composição chinesa',
   description: 'Como o Postext diagrama textos em chinês na horizontal e na vertical: regras regionais, quebra de linha, largura da pontuação, justificação entre caracteres, grade tipográfica, encadernação pela direita, números em pé, marcas de ênfase, rubi, warichu, numerais e fontes.',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '36 min',
   order: 34,
   plainSummary: "Esta página mostra como o Postext diagrama livros e documentos em chinês. O texto pode correr em linhas horizontais, da esquerda para a direita, ou em colunas verticais lidas de cima para baixo e da direita para a esquerda. Como a China continental, Taiwan e Hong Kong seguem regras próprias de pontuação e quebra de linha, o Postext aplica automaticamente as convenções de cada região a partir do idioma do documento. Você também vai conhecer o funcionamento dos números em pé no texto vertical, das guias de pronúncia, das notas em linha dupla e da escolha das fontes adequadas. Para fechar, a página traz dois exemplos completos de configuração e resume os limites atuais do motor.",
@@ -73,7 +73,7 @@ O canvas pinta nesse idioma, o HTML e o EPUB o declaram, e o PDF aplica a marca�
 
 Observe que as duas últimas linhas seguem a **escrita**, e não a região. Um clássico em caracteres tradicionais publicado em Pequim (`zh-Hant-CN`) recebe a quebra de linha e a pontuação da China continental, mas usa 圖, （續）, 見 e agrupamento por número de traços. Da mesma forma, uma edição em chinês simplificado marcada para Hong Kong (`zh-Hans-HK`) usa 图 e agrupamento por pinyin.
 
-Desde o postext 1.16, o japonês conta com uma região própria, `japan` — confira os detalhes em [Composição japonesa](/pt/docs/japanese-layout). Já o coreano utiliza o compositor CJK sem hifenização e adota por ora os padrões da China continental, preservando as aspas e os travessões nativos da fonte em parágrafos em hangul.
+Desde o postext 1.16, o japonês conta com uma região própria, `japan` — confira os detalhes em [Composição japonesa](/pt/docs/japanese-layout). Já o coreano é composto palavra por palavra desde o postext 1.133: quebra nos seus espaços, não entre caracteres, com as aspas e os travessões da própria fonte (veja [Texto coreano](/pt/docs/configuration-language#texto-coreano)).
 
 ### O Markdown de um capítulo em chinês
 
@@ -90,7 +90,7 @@ As diretivas para marcas chinesas, rubi, warichu e orientação de texto estão 
 
 ## Composição horizontal
 
-Todo parágrafo que tem mais caracteres chineses, japoneses ou coreanos do que espaços entre palavras passa pelo **compositor CJK**. Apenas espaços que separam palavras latinas, números ou sinais contam como espaços entre palavras — os espaços que autores de texto web costumam digitar ao redor de trechos latinos ou datas (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) são ignorados nessa conta, garantindo que a frase seja composta como prosa chinesa autêntica.
+Todo parágrafo que tem mais caracteres chineses ou japoneses (ou hanja) do que espaços entre palavras passa pelo **compositor CJK**; um parágrafo coreano em hangul é composto palavra por palavra. Apenas espaços que separam palavras latinas, números ou sinais contam como espaços entre palavras — os espaços que autores de texto web costumam digitar ao redor de trechos latinos ou datas (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) são ignorados nessa conta, garantindo que a frase seja composta como prosa chinesa autêntica.
 
 O compositor divide o parágrafo em unidades indivisíveis (uma por caractere han, uma por palavra latina ou número, uma por travessão duplo ou reticências), mede cada unidade uma única vez e preenche as linhas sequencialmente. Como quase toda fronteira entre caracteres admite quebra, uma busca global como Knuth–Plass não se faz necessária: basta filtrar os poucos pontos proibidos pelas regras a seguir.
 
@@ -489,7 +489,7 @@ Para exemplos pontuais acompanhados do código que os gera, explore a coleção 
 
 ## Limites conhecidos
 
-- **Coreano:** usa por enquanto os padrões da China continental; as regras específicas do padrão coreano (KLREQ) ainda não foram implementadas. O japonês conta com regras próprias desde o postext 1.16 ([Composição japonesa](/pt/docs/japanese-layout)).
+- **Coreano:** composto palavra por palavra desde o postext 1.133 ([Texto coreano](/pt/docs/configuration-language#texto-coreano)), sem um guia de composição próprio. O japonês conta com regras próprias desde o postext 1.16 ([Composição japonesa](/pt/docs/japanese-layout)).
 - **Texto de design:** cabeços, aberturas, títulos de boxes e páginas de parte aplicam quebra de linha, largura da pontuação e espaço han–latim do corpo (`cjk.composeDesignText`, desde o postext 1.25), mas permanecem alinhados sem justificação entre caracteres.
 - **Um modo de escrita por página:** ainda não há suporte para boxes horizontais dentro de páginas verticais, tabelas verticais nativas com cabeçalho à direita ou legendas laterais junto a figuras em pé. Fórmulas em linha, chips e amostras de cor giram de lado em linhas verticais.
 - **Números de linha:** funcionam normalmente em livros horizontais ([Configuração › Numeração de linhas](/pt/docs/configuration-notes-references#numeração-de-linhas)), mas são ignorados no texto vertical com o aviso `lineNumbersUnsupported`.

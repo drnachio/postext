@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Painéis Design e Verificações',
   description: 'Conheça a visão geral, os grupos de configuração e a busca do painel Design, além dos diagnósticos ao vivo agrupados por tipo no painel Verificações.',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '43 min',
   order: 48,
   parent: 'sandbox',
@@ -288,6 +288,7 @@ O painel exibe diagnósticos ao vivo, recalculados automaticamente a partir do t
   - *Número de linha sobre um boxe lateral*: número de linha na coluna lateral (`lineNumbers.position: 'side'`) sobreposto a um boxe, legenda ou figura da mesma coluna (ambos permanecem impressos onde estão);
   - *Capitular não composta como configurado*: parágrafo mais curto que a altura da capitular (informando se o espaço foi reservado, se a inicial foi reduzida ou omitida), quebra antes da última linha da capitular em uma coluna curta demais, letra inicial ligada à seguinte (árabe), uso em texto vertical ou parágrafo que não abre com uma letra (`dropCap`);
   - *Linha de código mais larga que a caixa*: listagem com linhas excedendo a caixa — quebradas, reduzidas (informando o tamanho aplicado) ou cortadas conforme **Código → Linhas longas** (`codeOverflow`);
+  - *Parte de exercício mais larga que a caixa* (`exerciseOverflow`): uma grade, colunas de associação ou uma área de resposta que ultrapassa a caixa que a contém, com o número do exercício e quanto ultrapassa em pontos.
   - *Colunas estreitas demais*: grupo `:::columns` com colunas mais estreitas que seis emes do texto (`columnsTooNarrow`);
   - *O texto não cabe no bloco*: conteúdo de um bloco em página composta que excede a base do bloco após toda a escada de ajuste e não tem `next` para continuar, tendo o excedente cortado na saída paginada. O aviso informa bloco, idioma, modelo, página, altura cortada em mm, passos já tentados (como *texto reduzido a 90 %*) e sugestões concretas para resolver (*suba maxHeight para 68 mm*, *corte cerca de 180 caracteres*) (`frameOverflow`; veja [Páginas compostas](/pt/docs/composed-pages#o-aviso-e-suas-propostas)); blocos com continuação automática (`overflow.continueIn`) só geram esse aviso quando uma página acrescentada não consegue comportar nada do conteúdo;
   - *O texto ainda não cabe depois das páginas acrescentadas*: o conteúdo esgotou o limite de 16 páginas extras que uma página composta pode gerar e ainda transborda; o aviso informa o bloco, o modelo da última página adicionada, a página, a quantidade de páginas geradas e a altura cortada (`frameContinuationLimit`; veja [Páginas compostas](/pt/docs/composed-pages#framecontinuationlimit));

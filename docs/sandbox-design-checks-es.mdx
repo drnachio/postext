@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Paneles de diseño y de revisión',
   description: 'Explora el panel Diseño (resumen, grupos, búsqueda y libros multilingües) y el panel Revisión, con avisos tipográficos y de preflight en vivo agrupados por prioridad.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '45 min',
   order: 48,
   parent: 'sandbox',
@@ -304,6 +304,7 @@ El panel **Revisión** analiza en tiempo real tu texto, tu diseño, tus recursos
   - *Número de línea sobre un recuadro lateral*: colisión en la columna lateral (`lineNumbers.position: 'side'`) con un recuadro, pie o figura;
   - *Capitular no compuesta como se pidió* (`dropCap`): párrafos demasiado cortos para su capitular (indicando si reservó espacio, encogió o se omitió), columnas demasiado bajas, letras árabes enlazadas, texto vertical o párrafos que no arrancan con letra;
   - *Línea de código más ancha que su caja* (`codeOverflow`): líneas largas partidas, reducidas (indicando el cuerpo) o recortadas según **Código → Líneas largas**;
+  - *Parte de un ejercicio más ancha que su caja* (`exerciseOverflow`): una cuadrícula, unas columnas de relacionar o una zona de respuesta que sobresale de la caja que la contiene, con el número del ejercicio y cuánto sobresale en puntos.
   - *Columnas demasiado estrechas* (`columnsTooNarrow`): bloques `:::columns` con columnas más estrechas que seis emes;
   - desbordamientos en páginas compuestas: *El texto no cabe en su marco* (`frameOverflow`, detallando marco, idioma, plantilla, página, milímetros cortados, pasos de reajuste probados y soluciones concretas como *sube maxHeight a 68 mm* o *recorta unos 180 caracteres*; véase [Páginas compuestas](/es/docs/composed-pages#el-aviso-y-sus-propuestas); si usa `overflow.continueIn`, solo avisa cuando una página añadida no admite más contenido), *El texto sigue sin caber tras las páginas añadidas* (`frameContinuationLimit`, tras agotar las 16 páginas extra posibles; véase [Páginas compuestas](/es/docs/composed-pages#framecontinuationlimit)) y *Un texto continúa en una página que no viene después* (`continueTargetMissing`, cuando `page:<id>` no existe más adelante; véase [Páginas compuestas](/es/docs/composed-pages#continuetargetmissing));
   - *Recuadro o figura lateral tras el final del texto* (`afterText`, elementos laterales que acabaron en una página ya sin texto) y *No está en ninguna página* (`unplaced`, flotantes o recuadros que nunca encontraron hueco);

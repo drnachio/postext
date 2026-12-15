@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Programmatische Nutzung',
   description: 'Postext aus JavaScript und TypeScript aufrufen: buildDocument, Warnungen und Diagnose, Standardwerte, Schriften, Mess-Caches und der Web Worker',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '28 min',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ Beide Felder fehlen im Ergebnis, sobald keine Meldungen vorliegen. Jeder Eintrag
       <td><code>codeOverflow</code></td>
       <td>Ein <a href="/de/docs/configuration-styles#code-listings">Code-Listing</a> enthält Zeilen, die breiter sind als sein Kasten. <code>mode</code> nennt die Reaktion von <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code> oder <code>'clip'</code>), <code>lines</code> die Zahl zu breiter Quellzeilen, <code>scale</code> den Skalierungsfaktor bei verkleinerter Schrift (als Anteil von <code>fontSize</code>) und <code>lang</code> die Sprache des Blocks. Zeigt auf das Listing.</td>
       <td>Die Zeilen werden umbrochen, kleiner gesetzt oder abgeschnitten – je nach <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>Ein gezeichneter <a href="/de/docs/exercises">Übungsteil</a> ragt über seinen Kasten hinaus.</td>
+      <td>Wird so gedruckt, wie er gezeichnet ist.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

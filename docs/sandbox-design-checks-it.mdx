@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Pannelli Grafica e Verifiche',
   description: 'Il pannello Grafica della Sandbox — gruppi di impostazioni, anteprima dal vivo, ricerca e varianti per lingua — insieme al pannello Verifiche con i controlli in tempo reale su tipografia, impaginazione e preflight di stampa.',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '43 min',
   order: 48,
   parent: 'sandbox',
@@ -310,6 +310,7 @@ Il pannello Verifiche esegue una diagnostica continua sul testo, sul progetto gr
   - *Numero di riga sopra un riquadro laterale*: un numero di riga nella colonna laterale (`lineNumbers.position: 'side'`) che si sovrappone a un riquadro, una didascalia o una figura (entrambi vengono comunque stampati);
   - *Capolettera non composto come configurato* (`dropCap`): paragrafi più corti del capolettera (indicando se lo spazio è stato conservato, l’iniziale ridotta o omessa), capilettera spezzati in una colonna troppo bassa, iniziali arabe che si legano alla lettera seguente, testo verticale o paragrafi che non iniziano con una lettera;
   - *Riga di codice più larga del riquadro* (`codeOverflow`): listati le cui righe superano la larghezza del riquadro e vengono mandati a capo, rimpiccioliti (indicando il corpo risultante) o tagliati secondo **Codice → Righe lunghe**;
+  - *Parte di un esercizio più larga del riquadro* (`exerciseOverflow`): una griglia, colonne da collegare o un'area di risposta che sporge dal riquadro che la contiene, con il numero dell'esercizio e la sporgenza in punti.
   - *Colonne troppo strette* (`columnsTooNarrow`): blocchi `:::columns` le cui colonne misurano meno di sei em del rispettivo testo;
   - *Il testo non entra nella cornice* (`frameOverflow`): il contenuto di una cornice in una pagina composta continua a traboccare anche dopo i tentativi di riadattamento e non ha una cornice `next` in cui proseguire, perciò l’uscita paginata taglia la parte in eccesso. La voce riporta cornice, lingua, modello, pagina, altezza tagliata in mm, tentativi eseguiti (per esempio *testo ridotto al 90 %*) e interventi consigliati con valori concreti (*porta maxHeight a 68 mm*, *taglia circa 180 caratteri*; vedi [Pagine composte](/it/docs/composed-pages#lavviso-e-le-sue-proposte)). Per cornici con `overflow.continueIn`, l’avviso compare solo se una cornice aggiunta non riesce ad accogliere alcun contenuto;
   - *Il testo non entra nemmeno dopo le pagine aggiunte* (`frameContinuationLimit`): una cornice in prosecuzione ha già generato tutte le 16 pagine aggiuntive consentite e continua a traboccare (indica modello e cornice finali, pagina, pagine aggiunte e altezza tagliata; vedi [Pagine composte](/it/docs/composed-pages#framecontinuationlimit));

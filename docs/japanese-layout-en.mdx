@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Japanese layout',
   description: 'Typesetting vertical and horizontal Japanese in Postext: the Japan region, kinsoku line breaking, yakumono punctuation spacing, paragraph-start brackets, vertical glyph forms, furigana, emphasis marks, kanbun, kanji counters, gyōdori headings, notes, gojūon indexing, citations, fonts, and Aozora Bunko conversion',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '35 min',
   order: 36,
   plainSummary: "This guide explains how Postext typesets Japanese books in both vertical right-to-left columns and horizontal lines. Setting a document's language to Japanese automatically applies Japanese line-breaking rules, punctuation spacing, furigana reading guides, and sesame emphasis dots. You will also find how to configure kanji counters, grid-aligned headings, vertical notes, sound-sorted indexes, and imports from Aozora Bunko. The guide concludes with two ready-to-use book configurations and a summary of current limits.",
@@ -117,7 +117,7 @@ Circled numbers (`①`–`⑳`, `⑴`, `❶`, and similar forms) behave as Japan
 
 When the next character is prohibited from starting a new line, the composer tries *oikomi* (push-in) first—reclaiming punctuation space in the priority order below—and falls back to *oidashi* (push-out), carrying the previous character down, only when push-in isn't enough. Postext never replaces a line-initial `々` with the kanji it repeats: while JLReq notes that older convention, it alters the underlying text.
 
-For picture books and early readers set with spaces between phrases (*wakachigaki*, <span lang="ja" className="font-body">分かち書き</span>, as in <span lang="ja" className="font-body">むかし むかし、 ある ところに</span>), set `cjk.wordBreak: 'keep-all'`. Lines then break only at spaces (U+0020 or U+3000) and at permitted punctuation boundaries (after <span lang="ja" className="font-body">、。」</span>, before <span lang="ja" className="font-body">「</span>)—never mid-word or between adjacent kana, kanji, or Latin letters—unless a single phrase exceeds the entire line width. You can also set `wordBreak` on an individual paragraph style (useful when quoting a primer inside ordinary prose). Justified lines absorb slack in their word spaces first (up to half an em each) before spreading characters, and reflowable EPUBs emit `word-break: keep-all`. Korean, which separates phrases (*eojeol*, 어절) with spaces, uses the same setting.
+For picture books and early readers set with spaces between phrases (*wakachigaki*, <span lang="ja" className="font-body">分かち書き</span>, as in <span lang="ja" className="font-body">むかし むかし、 ある ところに</span>), set `cjk.wordBreak: 'keep-all'`. Lines then break only at spaces (U+0020 or U+3000) and at permitted punctuation boundaries (after <span lang="ja" className="font-body">、。」</span>, before <span lang="ja" className="font-body">「</span>)—never mid-word or between adjacent kana, kanji, or Latin letters—unless a single phrase exceeds the entire line width. You can also set `wordBreak` on an individual paragraph style (useful when quoting a primer inside ordinary prose). Justified lines absorb slack in their word spaces first (up to half an em each) before spreading characters, and reflowable EPUBs emit `word-break: keep-all`. Korean, which separates phrases (*eojeol*, 어절) with spaces, uses the same rule, the default of a Korean document since postext 1.133.
 
 ### Yakumono: punctuation spacing
 

@@ -12370,5 +12370,67 @@
         "ru": "Выноски в коде"
       }
     }
+  },
+  "exerciseOverflow": {
+    "source": "engine",
+    "label": {
+      "en": "Exercise part wider than its box",
+      "es": "Parte de un ejercicio más ancha que su caja",
+      "ca": "Part d'un exercici més ampla que la caixa",
+      "zh": "练习部件超出其框",
+      "ar": "جزء من تمرين أعرض من إطاره",
+      "ja": "枠からはみ出す練習問題の部分",
+      "pt": "Parte de exercício mais larga que a caixa",
+      "fr": "Partie d'exercice plus large que sa boîte",
+      "de": "Übungsteil breiter als sein Kasten",
+      "it": "Parte di un esercizio più larga del riquadro",
+      "el": "Τμήμα άσκησης πλατύτερο από το πλαίσιό του",
+      "ru": "Часть упражнения шире своего блока"
+    },
+    "cause": {
+      "en": "A drawn part of an exercise (a grid or an answer area) runs past the box that holds it, for instance in a frame of a composed page narrower than the column. The layout records it in doc.contentWarnings with the part, the block id and the overhang in points, and prints the part as drawn.",
+      "es": "Una parte dibujada de un ejercicio (una cuadrícula o un área de respuesta) sobresale de la caja que la contiene, por ejemplo en un marco de una página compuesta más estrecho que la columna. La maquetación lo anota en doc.contentWarnings con la parte, el id del bloque y el exceso en puntos, e imprime la parte tal como se dibujó.",
+      "ca": "Una part dibuixada d'un exercici (una quadrícula o una àrea de resposta) sobresurt de la caixa que la conté, per exemple en un marc d'una pàgina composta més estret que la columna. La maquetació ho anota a doc.contentWarnings amb la part, l'id del bloc i l'excés en punts, i imprimeix la part tal com es va dibuixar.",
+      "zh": "练习中绘制的部件（方格或作答区）超出了容纳它的框，例如在比栏更窄的组合页框中。排版会把它连同部件、块id和超出的点数记入doc.contentWarnings，并按绘制原样印出该部件。",
+      "ar": "جزء مرسوم من تمرين (شبكة أو مساحة إجابة) يتجاوز الإطار الذي يحتويه، مثلًا في إطار صفحة مركّبة أضيق من العمود. يسجّله التخطيط في doc.contentWarnings مع الجزء ومعرّف الكتلة ومقدار التجاوز بالنقاط، ويطبع الجزء كما رُسم.",
+      "ja": "練習問題の描画部分（グリッドまたは解答欄）が、それを収める枠からはみ出しています。たとえば段より狭い組版ページのフレームの中です。レイアウトは部分、ブロックid、はみ出し量（ポイント）とともにdoc.contentWarningsに記録し、その部分は描画したとおりに印刷されます。",
+      "pt": "Uma parte desenhada de um exercício (uma grade ou uma área de resposta) passa da caixa que a contém, por exemplo num quadro de uma página composta mais estreito que a coluna. O layout registra isso em doc.contentWarnings com a parte, o id do bloco e o excesso em pontos, e imprime a parte como foi desenhada.",
+      "fr": "Une partie dessinée d'un exercice (une grille ou une zone de réponse) dépasse de la boîte qui la contient, par exemple dans un cadre de page composée plus étroit que la colonne. La mise en page le note dans doc.contentWarnings avec la partie, l'id du bloc et le débord en points, et imprime la partie telle qu'elle est dessinée.",
+      "de": "Ein gezeichneter Übungsteil (ein Raster oder ein Antwortbereich) ragt über den Kasten hinaus, der ihn enthält, etwa in einem Rahmen einer komponierten Seite, der schmaler als die Spalte ist. Der Umbruch vermerkt das in doc.contentWarnings mit dem Teil, der Block-ID und dem Überstand in Punkt und druckt den Teil so, wie er gezeichnet ist.",
+      "it": "Una parte disegnata di un esercizio (una griglia o un'area di risposta) sporge dal riquadro che la contiene, per esempio in una cornice di una pagina composta più stretta della colonna. L'impaginazione lo annota in doc.contentWarnings con la parte, l'id del blocco e la sporgenza in punti, e stampa la parte come è disegnata.",
+      "el": "Ένα σχεδιασμένο τμήμα άσκησης (ένα πλέγμα ή ένας χώρος απάντησης) εξέχει από το πλαίσιο που το περιέχει, για παράδειγμα σε πλαίσιο σύνθετης σελίδας στενότερο από τη στήλη. Η σελιδοποίηση το καταγράφει στο doc.contentWarnings με το τμήμα, το id του μπλοκ και την υπέρβαση σε στιγμές, και τυπώνει το τμήμα όπως σχεδιάστηκε.",
+      "ru": "Нарисованная часть упражнения (сетка или поле для ответа) выходит за блок, в котором стоит, например в рамке составной страницы, более узкой, чем колонка. Вёрстка записывает это в doc.contentWarnings с частью, id блока и выступом в пунктах и печатает часть как нарисовано."
+    },
+    "fix": {
+      "en": "Give the exercise more room (a wider frame or column), use fewer or shorter items in the grid, or make the answer area narrower.",
+      "es": "Da más sitio al ejercicio (un marco o una columna más anchos), pon menos elementos o más cortos en la cuadrícula, o estrecha el área de respuesta.",
+      "ca": "Dona més espai a l'exercici (un marc o una columna més amples), posa-hi menys elements o més curts a la quadrícula, o estreny l'àrea de resposta.",
+      "zh": "给练习更多空间（更宽的框或栏），减少方格中的项目或缩短它们，或把作答区改窄。",
+      "ar": "امنح التمرين مساحة أكبر (إطارًا أو عمودًا أعرض)، أو قلّل عناصر الشبكة أو قصّرها، أو اجعل مساحة الإجابة أضيق.",
+      "ja": "練習問題に余裕を与える（フレームや段を広くする）、グリッドの項目を減らすか短くする、または解答欄を狭くします。",
+      "pt": "Dê mais espaço ao exercício (um quadro ou uma coluna mais largos), use menos itens ou itens mais curtos na grade, ou estreite a área de resposta.",
+      "fr": "Donnez plus de place à l'exercice (un cadre ou une colonne plus larges), mettez moins d'éléments ou des éléments plus courts dans la grille, ou rétrécissez la zone de réponse.",
+      "de": "Geben Sie der Übung mehr Platz (einen breiteren Rahmen oder eine breitere Spalte), setzen Sie weniger oder kürzere Einträge ins Raster oder machen Sie den Antwortbereich schmaler.",
+      "it": "Dai più spazio all'esercizio (una cornice o una colonna più larghe), metti meno elementi o elementi più corti nella griglia, o restringi l'area di risposta.",
+      "el": "Δώστε περισσότερο χώρο στην άσκηση (φαρδύτερο πλαίσιο ή στήλη), βάλτε λιγότερα ή συντομότερα στοιχεία στο πλέγμα ή στενέψτε τον χώρο απάντησης.",
+      "ru": "Дайте упражнению больше места (более широкую рамку или колонку), сократите число или длину элементов сетки или сузьте поле для ответа."
+    },
+    "docs": {
+      "slug": "exercises",
+      "heading": {
+        "en": "Checks",
+        "es": "Avisos",
+        "ca": "Comprovacions",
+        "zh": "检查",
+        "ar": "الفحوص",
+        "ja": "検査",
+        "pt": "Verificações",
+        "fr": "Vérifications",
+        "de": "Prüfungen",
+        "it": "Verifiche",
+        "el": "Έλεγχοι",
+        "ru": "Проверки"
+      }
+    }
   }
 }

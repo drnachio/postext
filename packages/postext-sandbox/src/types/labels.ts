@@ -3100,6 +3100,9 @@ export interface SandboxLabels {
   warningsDropCapVertical: string;
   warningsDropCapNoLetter: string;
   warningsDropCapInBox: string;
+  warningsExerciseOverflowTitle: string;
+  warningsExerciseOverflowGrid: string;
+  warningsExerciseOverflowArea: string;
   warningsCodeOverflowTitle: string;
   warningsCodeOverflowWrap: string;
   warningsCodeOverflowShrink: string;
@@ -6976,6 +6979,8 @@ export interface SandboxLabels {
   wordExportDoneNotes: string;
   wordExportDoneNotesOne: string;
   idmlExport: string;
+  /** Name of the Markdown panel header menu holding the less used actions (#2224). */
+  markdownMoreActions: string;
   idmlExportTitle: string;
   idmlExportIntro: string;
   idmlExportAction: string;

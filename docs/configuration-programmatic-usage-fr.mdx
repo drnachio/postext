@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Utilisation programmatique',
   description: 'Intégrer Postext par programmation : installation, buildDocument et ses avertissements, valeurs par défaut, gestion des polices et des caches, échanges Word et InDesign et composition en Web Worker.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '33 min',
   order: 21,
   parent: 'configuration',
@@ -332,6 +332,11 @@ Ces diagnostics se répartissent en deux listes (omises du document lorsqu’il 
       <td><code>codeOverflow</code></td>
       <td>Des lignes d’un <a href="/fr/docs/configuration-styles#listings-de-code">listing de code</a> excèdent la justification de leur boîte. <code>mode</code> précise la stratégie choisie via <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>), <code>lines</code> le nombre de lignes trop longues, <code>scale</code> le facteur de corps appliqué en cas de réduction (fraction de <code>fontSize</code>) et <code>lang</code> le langage du bloc. Pointe sur le listing.</td>
       <td>Selon <code>mode</code>, les lignes sont repliées à la ligne, composées dans un corps réduit ou rognées au bord de la boîte.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>Une <a href="/fr/docs/exercises">partie dessinée d'un exercice</a> dépasse de sa boîte.</td>
+      <td>Imprimée telle qu'elle est dessinée.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

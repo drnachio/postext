@@ -16,7 +16,7 @@ Le supplément BD d’un journal du week-end, *La Dépêche de Corrington*, pli�
 
 ### 1 · Écrire le strip là où le journal le veut
 
-Le code se trouve dans [la réponse courte](#la-réponse-courte) plus haut. Un `:::strip` a le contenu d’une planche de bande dessinée (son `split`, ses lignes `::panel` et leur script), mais c’est un bloc du texte ([strips](/fr/docs/comics#strips)). Sur la une à une colonne, le strip du dimanche est composé là où il est écrit, sur 210 mm de haut, et le sommaire le suit. Son découpage, `55 / * [40 | *]`, donne à la grande scène de pêche une bande à elle et aux deux gags une autre bande en dessous. Un strip ne se coupe jamais : s’il ne tient pas, il passe entier à la page suivante.
+Le code se trouve dans [la réponse courte](#la-réponse-courte) plus haut. Un `:::strip` a le contenu d’une planche de bande dessinée (son `split`, ses lignes `::panel` et leur script), mais c’est un bloc du texte ([strips](/fr/docs/comics#strips)). Sur la une à une colonne, le strip du dimanche est composé là où il est écrit, avec `aspect=0.98` (environ 210 mm de haut sur la feuille tabloïd, afin que ses cases gardent leurs proportions sur un écran plus étroit), et le sommaire le suit. Son découpage, `55 / * [40 | *]`, donne à la grande scène de pêche une bande à elle et aux deux gags une autre bande en dessous. Un strip ne se coupe jamais : s’il ne tient pas, il passe entier à la page suivante.
 
 <PageShot page={1} crop="0,0,1,0.8" caption="La une : la demi-page du dimanche composée dans le texte, le sommaire en dessous." />
 

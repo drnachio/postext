@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 143 · A weekly bulletin report: the first AIDS reports ═══
 // https://postext.dev/en/cookbook/outbreak-report-bulletin
 // Code: MIT · Text: CDC, MMWR 1981;30:250–252 and 305–308 (public domain) · Chart: original
-// Fonts: IBM Plex Serif, Libre Franklin, Plex Sans Condensed (OFL) · Needs postext ≥ 1.34.0
+// Fonts: IBM Plex Serif, Libre Franklin, Plex Sans Condensed (OFL) · Needs postext ≥ 1.137.14
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine, registerResourceImage,
   defaultResourceTypes, parseTSV, mergeCells, inlineSvgFonts,
@@ -22,28 +22,27 @@ const colorPalette = Object.entries({ ...palette, 'main-color': palette.accent }
 // #endregion
 const [TEXT, DISPLAY, LABEL] = ['IBM Plex Serif', 'Libre Franklin', 'IBM Plex Sans Condensed'];
 const [TRIM_W, TRIM_H, TOP, BOTTOM, SIDE, GUTTER] = [215.9, 279.4, 22, 20, 19, 6.35];
-const MEASURE = TRIM_W - 2 * SIDE; // US Letter, two columns of 86 mm
 const LEAD = 13; // pt: 9.5 pt Plex Serif, as a bulletin sets two columns of Letter
 
 const text = (id, content, family, size, extra) => ({ kind: 'text', id, content, align: 'left',
   fontFamily: family, fontSize: pt(size), color: col('ink'), overflow: 'wrap', ...extra });
 const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
-  ...(width && { size: { width: mm(width), height: 'auto' } }) });
+  ...(width && { size: { width: width === 'fill' ? 'fill' : mm(width), height: 'auto' } }) });
 const caps = (size, extra) => ({ fontFamily: LABEL, fontSize: pt(size), fontWeight: 600,
   letterSpacing: pt(size * 0.18), textTransform: 'uppercase', ...extra });
-const rule = (id, y, thickness) => ({ kind: 'rule', id, color: col('accent'),
-  thickness: pt(thickness), placement: at('container', 'top-left', 0, y, MEASURE) });
+const rule = (id, y, thickness, to = 'container', edge = 'top-left') => ({ kind: 'rule', id,
+  color: col('accent'), thickness: pt(thickness), placement: at(to, edge, 0, y, 'fill') });
 
 // #region masthead: the bulletin's band, issue strip and contents over the first report
 // Kicker and dateline are attributes of each report's H1; {titleText} read with inlineMarks
 // keeps the italic genus. The July report opens where June ends, under a double rule.
-const reportHead = (y, size) => [
+const reportHead = (y, size, to = 'container', edge = 'top-left') => [
   text('kicker', '{attr.kicker}', LABEL, 8.5, { ...caps(8.5), color: col('accent'),
-    placement: at('container', 'top-left', 0, y, MEASURE) }),
+    placement: at(to, edge, 0, y, 'fill') }),
   text('title', '{titleText}', DISPLAY, size, { fontWeight: 800, lineHeight: 1.08,
-    inlineMarks: true, placement: at('#kicker', 'below', 0, 2.2, MEASURE) }),
+    inlineMarks: true, placement: at('#kicker', 'below', 0, 2.2, 'fill') }),
   text('dateline', '{attr.dateline}', LABEL, 9, { color: col('muted'),
-    placement: at('#title', 'below', 0, 2, MEASURE) }),
+    placement: at('#title', 'below', 0, 2, 'fill') }),
 ];
 const masthead = { enabled: true, minHeight: mm(72), slot: { elements: [
   { kind: 'box', id: 'band', style: { backgroundColor: col('accent') }, placement: {
@@ -100,11 +99,37 @@ const paragraphStyles = [
 // MMWR cited (1) in citation order, and each report (its H1 is a chapter) counted from 1.
 registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }));
 const citations = { style: 'american-medical-association', marker: 'parentheses',
-  numbering: 'chapter', bibliography: { scope: 'chapter', fontSize: em(0.86),
-    lineHeight: pt(10.6), entrySpacing: pt(1.5), labelAlign: 'right' } };
+  numbering: 'chapter', hyphenateNames: false, bibliography: { scope: 'chapter',
+    fontSize: em(0.86), lineHeight: pt(10.6), entrySpacing: pt(1.5), labelAlign: 'right' } };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): responsive full-width masthead, continuous flow, no heads.
+const screenMasthead = { enabled: true, minHeight: mm(82), slot: { elements: [
+  { kind: 'box', id: 'band', style: { backgroundColor: col('accent') }, placement: {
+    anchor: { to: 'page', edge: 'top-left' }, size: { width: 'fill', height: mm(34) } } },
+  text('series', '{attr.series}', LABEL, 7.5, { ...caps(7.5), color: col('paper'),
+    placement: at('container', 'top-left', 0, -7, 'fill') }),
+  text('number', '{attr.reprint}', LABEL, 7.5, { ...caps(7.5), color: col('paper'), align: 'right',
+    placement: at('container', 'top-right', 0, -7, 44) }),
+  text('wordmark', 'Surveillance Notes', DISPLAY, 36, { fontWeight: 800, color: col('paper'),
+    letterSpacing: pt(-0.7), lineHeight: 1, placement: at('container', 'top-left', -0.5, -0.5) }),
+  text('issue', '{attr.issue}', TEXT, 9.5, { lineHeight: 1.35,
+    placement: at('container', 'top-left', 0, 24, 'fill') }),
+  text('contents', '{attr.contents}', LABEL, 8.2, { inlineMarks: true, lineHeight: 1.35,
+    placement: at('#issue', 'below', 0, 3, 'fill') }),
+  rule('rule-a', 4, 2, '#contents', 'below'), rule('rule-b', 1.2, 0.5, '#rule-a', 'below'),
+  ...reportHead(4, 20, '#rule-b', 'below'),
+] } };
+const screen = { page: { margins: { top: mm(14), bottom: mm(16) } },
+  layout: { layoutType: 'single', fitFiguresToPage: true },
+  header: { elements: [] }, footer: { elements: [] }, headingStyles: [
+    { id: 'lead', span: 'page', advancedDesign: screenMasthead },
+    { id: 'report', span: 'page', spanBreak: false, advancedDesign: opener },
+    { id: 'back', span: 'page', spanBreak: false, breakBefore: { enabled: false },
+      advancedDesign: opener },
+  ] };
+
+const config = {
   locale: 'en-us', colorPalette, citations, paragraphStyles, header, footer,
   checks: { contentInConfig: { allow: [RUNNING] } },
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, shortLabel: type.name,
@@ -121,7 +146,7 @@ const config = () => ({
   layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
   bodyText: { fontFamily: TEXT, fontSize: pt(9.5), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    referenceBold: false, firstLineIndent: mm(4), indentAfterHeading: false,
+    referenceBold: false, firstLineIndent: mm(4), indentAfterHeading: false, avoidRunts: true,
     minWordSpacing: 0.75, maxJustifyTracking: 10 }, // spaces from 0.75×, then 1 % of tracking
   headings: { fontFamily: LABEL, color: col('accent'), fontWeight: 600, levels: [
     { level: 1, breakBefore: { enabled: false } }, // a report runs on under the one before
@@ -132,12 +157,13 @@ const config = () => ({
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('accent'), headerColor: col('paper'), headerBold: true,
     headerFontFamily: LABEL, headerFontSize: pt(7.8), bodyFontFamily: LABEL,
-    bodyFontSize: pt(7.8), bodyColor: col('ink'), cellPadding: mm(1.3) },
+    bodyFontSize: pt(7.8), bodyColor: col('ink'), cellPadding: mm(1.3), figureStyle: 'tabular' },
   tableStyles: [{ id: 'weekly', bodyFontSize: pt(7.4), headerFontSize: pt(7.2), // set solid
     cellPadding: mm(0.75) }],
   captionStyle: { fontFamily: LABEL, fontSize: pt(8.2), color: col('ink'), labelBold: true,
     labelColor: col('accent'), gap: mm(2), note: { fontSize: pt(7), color: col('muted') } },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const june = /* @content */ ''; // MMWR 1981;30(21):250–252
@@ -247,12 +273,12 @@ function timeline() { // 178 × 47 mm: the width of the page's two columns
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { 'IBM Plex Serif': ['400', '400i', '600', '600i'], 'Libre Franklin': ['800', '800i'],
+const FONTS = { 'IBM Plex Serif': ['400', '400i', '600'], 'Libre Franklin': ['800', '800i'],
   'IBM Plex Sans Condensed': ['400', '400i', '500', '600', '600i', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('timeline.svg', timeline());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'Surveillance Notes · Reprint No. 1' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider,
   resourceBytes: imageBytes }), `${RECIPE}.pdf`);

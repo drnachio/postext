@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Exercices',
   description: 'Composer les exercices d’un manuel ou d’un cahier d’activités dans Postext : le bloc :::exercise, douze types du QCM à la division posée, réponses saisies en Markdown, numérotation, corrigés, livre du professeur, interactivité HTML/EPUB et suivi SCORM.',
   lang: 'fr',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-15',
   readingTime: '17 min',
   order: 41,
   plainSummary: "Cette page vous explique comment concevoir des exercices dans un livre Postext : QCM, vrai ou faux, textes à trous, associations, mots mêlés ou croisés, opérations posées et questions ouvertes. Vous rédigez chaque exercice avec ses réponses directement dans le texte du chapitre, et Postext se charge de le composer selon sa forme propre, avec son numéro, ses propositions et ses zones d’écriture. Les corrigés peuvent s’imprimer aussitôt après l’énoncé, tête-bêche, en fin de chapitre ou en fin d’ouvrage, ou être réservés au livre du professeur. Sur écran, dans la visionneuse HTML et dans les livres EPUB, vos lecteurs répondent de manière interactive et peuvent exporter leurs résultats vers un LMS grâce aux paquets SCORM.",
@@ -170,6 +170,8 @@ Relie chaque animal à son abri.
 ```
 
 La colonne de gauche conserve l’ordre du Markdown tandis que celle de droite est brassée aléatoirement, chacune munie de pastilles de liaison pour tracer les traits. Une ligne telle que `- -> Tanière` ajoute un intrus dans la colonne de droite. Avec `match.look: 'letters'`, la colonne de droite est lettrée et chaque entrée de gauche reçoit une paire de crochets où reporter la lettre correspondante. Enfin, `shuffle=false` désactive le mélange de la colonne de droite.
+
+Chaque élément passe à la ligne dans sa moitié de la grille, et chaque rangée est aussi haute que les lignes de son côté le plus long. Un mot plus large que la colonne est coupé à une syllabe, avec son trait d'union, dans la langue du document et selon les règles de césure du livre, comme dans le texte courant et dans les cellules des tableaux. C'est le cas que `bodyText.hyphenation.enabled` soit activé ou non.
 
 #### Classer
 
@@ -360,6 +362,8 @@ Le panneau **Vérifications** du Sandbox et la fonction `collectContentWarnings`
 - `exerciseNested` : un bloc `:::exercise` est imbriqué dans un autre.
 - `solutionOutside` : une `:::solution` ou un `:::hint` figure en dehors d’un exercice et ne produit aucun rendu.
 
+La mise en page signale aussi `exerciseOverflow` dans `doc.contentWarnings` et dans le panneau des vérifications. L'avertissement apparaît quand une grille ou une zone de réponse dépasse de la boîte qui la contient, par exemple dans un cadre de page composée plus étroit que la colonne. Il donne le type, le rang et le numéro de l'exercice, la partie dessinée (`grid` ou `area`), l'identifiant de son bloc (`blockId`) et le dépassement en points (`overflowPt`). `collectContentWarnings` ne lit que la source et ne peut donc pas le relever.
+
 ## Exercices en HTML et EPUB
 
 Dans la visionneuse HTML comme dans les livres EPUB, vos exercices deviennent directement interactifs. Le lecteur saisit ses mots dans les trous, clique sur les propositions, les affirmations, les pastilles à relier ou les cases de grille, puis vérifie son travail, affiche un indice ou la solution, ou efface tout pour recommencer. Chaque correction visuelle (`digital.correctColor`, `digital.wrongColor`) s’accompagne d’une annonce vocale pour les lecteurs d’écran. L’avancement est mémorisé localement par ouvrage dans le navigateur (`exercises.digital.persist`). Vous pouvez aussi valider chaque saisie à la volée avec `exercises.digital.check: 'instant'`, ou figer une édition non interactive avec `exercises.digital.interactive: false`. Quel que soit le placement retenu pour l’imprimé, les corrigés sont toujours inclus dans l’EPUB afin qu’une liseuse sans JavaScript y donne accès. En EPUB recomposable, grilles et zones d’écriture suivent le corps choisi par le lecteur et s’inversent proprement dans les langues de droite à gauche. L’interface s’adapte à la tâche : clic ou glisser-déposer pour relier deux points, menu ou glisser-déposer pour classer les mots, et barre d’actions allégée de tout bouton inutile (pas de « Vérifier » sans correction possible, pas de « Voir la solution » sans solution, ni aucune barre sur un exercice purement oral).
@@ -403,3 +407,5 @@ const config: PostextConfig = {
 ```
 
 Vous trouverez l’inventaire complet des champs d’un style d’exercice, avec leurs types et valeurs par défaut, dans [Configuration › Exercices](/fr/docs/configuration-exercises). Chaque style hérite en outre d’un cadre via `box`, issu des [styles d’encadré](/fr/docs/configuration-callouts), ce qui vous permet d’habiller un exercice d’un fond teinté, d’un filet latéral ou d’un onglet comme n’importe quel autre encadré du livre. Le [skill postext-port](/fr/docs/skill) s’appuie sur ces mêmes mécanismes pour transposer fidèlement les exercices d’un manuel ou d’un cahier d’activités existant.
+
+Les grilles, les colonnes d'appariement et les zones de réponse prennent la largeur dont l'exercice dispose là où il est écrit : la colonne de texte, moins la marge intérieure, la bande latérale, les colonnes d'icône et de marqueur et le filet du cadre de chaque boîte écrite autour du bloc (`:::callout{type=…}`, les unes dans les autres), réduite à une sous-colonne par chaque groupe `:::columns` qui l'entoure, et moins la boîte (`box`) du style d'exercice lui-même.

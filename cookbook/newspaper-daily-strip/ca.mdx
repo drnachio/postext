@@ -16,7 +16,7 @@ El suplement de còmics d’un diari de cap de setmana, *El Despatx de Corringto
 
 ### 1 · Escriu la tira on la vol el diari
 
-El codi és [la resposta curta](#la-resposta-curta) de dalt. Un `:::strip` té el cos d’una pàgina de còmic (el seu `split`, les línies `::panel` i el guió), però és un bloc del text ([tires](/ca/docs/comics#tires)). A la portada, a una columna, la tira de diumenge es compon on és escrita, amb 210 mm d’alt, i el sumari va al darrere. La seva divisió, `55 / * [40 | *]`, dona a l’escena ampla de la pesca una tira pròpia i deixa a baix una fila per als dos acudits. Una tira no es parteix mai: si no hi cap, passa sencera a la pàgina següent.
+El codi és [la resposta curta](#la-resposta-curta) de dalt. Un `:::strip` té el cos d’una pàgina de còmic (el seu `split`, les línies `::panel` i el guió), però és un bloc del text ([tires](/ca/docs/comics#tires)). A la portada, a una columna, la tira de diumenge es compon on és escrita, amb `aspect=0.98` (uns 210 mm d’alt al full tabloide, perquè les vinyetes mantinguin les proporcions en vistes de pantalla més estretes), i el sumari va al darrere. La seva divisió, `55 / * [40 | *]`, dona a l’escena ampla de la pesca una tira pròpia i deixa a baix una fila per als dos acudits. Una tira no es parteix mai: si no hi cap, passa sencera a la pàgina següent.
 
 <PageShot page={1} crop="0,0,1,0.8" caption="La portada: la mitja pàgina de diumenge composta al text i el sumari a sota." />
 

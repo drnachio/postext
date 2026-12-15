@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Composizione del cinese',
   description: 'Come Postext impagina il cinese in orizzontale e in verticale: regole regionali, a capo, larghezza della punteggiatura, giustificazione tra caratteri, griglia dei caratteri, rilegatura a destra, numeri in piedi, segni di enfasi, ruby, warichu, numerali cinesi e font',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '35 min',
   order: 34,
   plainSummary: "Questa guida spiega come Postext impagina i testi in cinese. Puoi comporre il libro con righe orizzontali tradizionali per il web, oppure in colonne verticali che scendono dall’alto in basso e scorrono da destra a sinistra. Cina continentale, Taiwan e Hong Kong seguono convenzioni diverse per la punteggiatura e per gli a capo, e Postext applica automaticamente quelle della regione scelta. Troverai anche come gestire i numeri in piedi nel testo verticale, le annotazioni fonetiche, le note a doppio rigo in linea e la scelta dei font. Alla fine ti aspettano due configurazioni complete e l’elenco dei limiti attuali.",
@@ -71,7 +71,7 @@ Il canvas disegna in quella lingua, l’HTML e l’EPUB la dichiarano, e il PDF 
 
 Le ultime due righe dipendono dalla scrittura, non dalla regione. Così un classico in caratteri tradizionali stampato a Pechino (`zh-Hant-CN`) applica gli a capo e la punteggiatura della Cina continentale, ma usa 圖, （續）, 見 e l’ordinamento per numero di tratti; viceversa, un volume in caratteri semplificati impostato su Hong Kong (`zh-Hans-HK`) adotta 图 e le iniziali pinyin.
 
-I documenti giapponesi dispongono di una regione dedicata, `japan`, a partire da postext 1.16: trovi tutti i dettagli in [Composizione giapponese](/it/docs/japanese-layout). Per il coreano valgono l’esclusione della sillabazione e il compositore CJK, ma non sono ancora implementate regole specifiche: il testo in hangul viene composto con i valori predefiniti della Cina continentale, conservando le virgolette e le lineette proprie del font.
+I documenti giapponesi dispongono di una regione dedicata, `japan`, a partire da postext 1.16: trovi tutti i dettagli in [Composizione giapponese](/it/docs/japanese-layout). Da postext 1.133 il coreano viene composto parola per parola: le righe si spezzano agli spazi e non tra i caratteri, con le virgolette e le lineette proprie del font (vedi [Testo coreano](/it/docs/configuration-language#testo-coreano)).
 
 ### Il Markdown di un capitolo cinese
 
@@ -88,7 +88,7 @@ Le direttive per i segni tipografici cinesi, il ruby, il warichu e l’orientame
 
 ## Composizione orizzontale
 
-Un paragrafo che contiene più caratteri cinesi, giapponesi o coreani che spazi tra parole viene affidato al compositore CJK. Nel conteggio contano solo gli spazi tra due parole latine, numeri o simboli: gli spazi usati spesso sul web attorno a parole latine e cifre (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) non vengono contati, così la frase viene composta come se fosse scritta senza spazi manuali.
+Un paragrafo che contiene più caratteri cinesi o giapponesi (o hanja) che spazi tra parole viene affidato al compositore CJK; un paragrafo coreano in hangul viene invece composto parola per parola. Nel conteggio contano solo gli spazi tra due parole latine, numeri o simboli: gli spazi usati spesso sul web attorno a parole latine e cifre (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) non vengono contati, così la frase viene composta come se fosse scritta senza spazi manuali.
 
 Il compositore suddivide il testo in unità — una per carattere, una per parola latina o numero, una per lineetta o ellissi di due em — le misura una sola volta e riempie le righe in sequenza. A differenza del latino, qui un algoritmo globale come Knuth–Plass non avrebbe variabili da bilanciare: quasi ogni confine tra due caratteri è un punto valido per andare a capo, e le regole di impaginazione si limitano a vietare quei pochi punti non ammessi. Un paragrafo latino che cita un titolo cinese resta invece sotto Knuth–Plass, potendo comunque spezzare accanto ai caratteri cinesi secondo le stesse regole. Didascalie, celle di tabella, note e riquadri seguono tutti il livello di divisione in righe scelto per il documento.
 
@@ -436,7 +436,7 @@ Nella Sandbox, **Grafica › Sistema di scrittura** raccoglie la lingua del docu
 
 ## Limiti noti
 
-- **Il coreano** viene composto con i valori predefiniti della Cina continentale; le sue regole (KLREQ) non sono implementate. Il giapponese segue regole proprie da postext 1.16 ([Composizione del giapponese](/it/docs/japanese-layout)).
+- **Il coreano** viene composto parola per parola da postext 1.133 ([Testo coreano](/it/docs/configuration-language#testo-coreano)), senza una guida di composizione propria. Il giapponese segue regole proprie da postext 1.16 ([Composizione del giapponese](/it/docs/japanese-layout)).
 - **Il testo grafico** (testatine, aperture, titoli dei riquadri, pagine di parte) segue le regole di inizio e fine riga, la larghezza della punteggiatura e lo spazio Han–latino del testo corrente (`cjk.composeDesignText`, da postext 1.25), ma le sue righe sono in bandiera: lo spazio non si distribuisce tra i caratteri.
 - **Un solo modo di scrittura per pagina.** Un riquadro orizzontale dentro una pagina verticale, tabelle verticali native con la riga di intestazione a destra e didascalie accanto a una figura in piedi non sono disponibili. Le formule in linea, i chip e i campioni di colore vengono ruotati su un fianco in una riga verticale.
 - **I numeri di riga** non vengono stampati nel testo verticale: un libro verticale che attiva `lineNumbers` non ne riceve nessuno, con un avviso di configurazione `lineNumbersUnsupported`. I libri orizzontali numerano le righe come qualsiasi altro ([Configurazione › Numeri di riga](/it/docs/configuration-notes-references#numeri-di-riga)).

@@ -94,7 +94,7 @@ describe('exercises in other scripts (#1234)', () => {
     const settings = exerciseSettingsOf({ exerciseStyles: [{ id: 'card', box: 'card' }] }, 'en');
     const ctx = { settings, bodySizePt: 10, lineHeightPt: 14, measurePt: 200, boxIds: new Set(['card']) };
     const widthOf = (insets?: Map<string, number>): number => {
-      const area = expandExercises(blocks, { ...ctx, ...(insets ? { boxInsets: insets } : {}) }).boxes.find((b) => b.id.includes('-area-'))!;
+      const area = expandExercises(blocks, { ...ctx, ...(insets ? { rooms: { boxInsets: insets, boxColumnGaps: new Map(), boxEms: new Map(), textColumnGapPt: 14, textEmPt: 10, flowColumns: true } } : {}) }).boxes.find((b) => b.id.includes('-area-'))!;
       const el = area.design!.slot!.elements[0] as DesignPathElement;
       return (el.placement!.size!.width as { value: number }).value;
     };

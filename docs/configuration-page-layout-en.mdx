@@ -296,6 +296,12 @@ In PDF output (`postext-pdf`), each page's `MediaBox` equals the full expanded s
       <td><code>1</code></td>
       <td>Starting numeric value assigned to the first page regardless of format: <code>format: 'lower-roman', startAt: 1</code> produces <code>i, ii, iii, …</code>; <code>format: 'decimal', startAt: 17</code> produces <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>While <code>startAt</code> is 1, start at the first page the front matter gives a journal article (<code>article.fpage</code>, a whole number), so an article laid out alone is numbered from its place in the issue (see <a href="/en/docs/journal-articles#page-numbers">Journal articles</a>). <code>false</code> starts at <code>startAt</code>. Books stored before postext 1.134 whose text gives an <code>fpage</code> are read with <code>false</code>, as they were laid out. Since postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

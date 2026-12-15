@@ -4,7 +4,7 @@ subtitle: "Pip et Otto ont dix ans · Courrier de la banquise"
 publishDate: "Samedi 17 octobre 2026"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: PIP ET OTTO · Dimanche sur la banquise
 pip: Otto, tu as une boulangerie. Pourquoi tu pêches ?

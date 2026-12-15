@@ -30,8 +30,7 @@ export type WarningPayload =
    *  family in `customFonts`. Silently falls back to a system font at
    *  render time; this warning makes the fall-through visible. */
   | { kind: 'missingFontFamily'; family: string }
-  /** Custom family exists but at least one required weight/style variant
-   *  has no uploaded file. Names the specific missing combinations. */
+  /** A custom family lacks a file for the weight/style variants it names. */
   | {
       kind: 'missingFontVariant';
       family: string;
@@ -47,8 +46,7 @@ export type WarningPayload =
     }
   | { kind: 'looseLine'; ratio: number; threshold: number }
   | { kind: 'cjkLooseLine'; text: string }
-  /** A justified line set ragged: its word spaces would have stretched to
-   *  `ratio` times their width (#732). */
+  /** A justified line set ragged: word spaces would stretch `ratio` times (#732). */
   | { kind: 'raggedLine'; text: string; ratio: number }
   | { kind: 'unbreakableWordOverflow'; text: string }
   /** The engine's `numberOverflow` (#1549): `text`, a number wider than
@@ -515,6 +513,8 @@ export type WarningPayload =
   | { kind: 'lineNumberOverlap'; number: string }
   /** A paragraph's drop cap could not be set as configured (#623). */
   | { kind: 'codeOverflow'; mode: 'wrap' | 'shrink' | 'clip'; lines: number; scale?: number; lang?: string }
+  /** A drawn exercise part runs `overflowPt` points past its box (#2207). */
+  | { kind: 'exerciseOverflow'; part: 'grid' | 'area'; overflowPt: number; blockId: string; exerciseKind?: string; ordinal?: number; number?: string }
   /** A floated picture set smaller to fit the room of its slot
    *  (`placement.shrink`, #626), at `scale` of its width; `overflowMm`:
    *  at its smallest scale it still runs that far past the text block. */

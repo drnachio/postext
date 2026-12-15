@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Использование из кода',
   description: 'Вызов Postext из JavaScript и TypeScript: buildDocument, предупреждения вёрстки, значения по умолчанию, предзагрузка шрифтов, кеши и Web Worker',
   lang: 'ru',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '28 мин',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td><code>codeOverflow</code></td>
       <td>В <a href="/ru/docs/configuration-styles#листинги-кода">листинге кода</a> встретились строки шире его контейнера. <code>mode</code> указывает, что применил <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code> или <code>'clip'</code>), <code>lines</code> — число переполнивших строк исходника, <code>scale</code> — коэффициент уменьшения кегля (доля от <code>fontSize</code>), а <code>lang</code> — язык блока кода. Указывает на листинг.</td>
       <td>Длинные строки переносятся, набираются мельче или обрезаются согласно <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>Нарисованная часть <a href="/ru/docs/exercises">упражнения</a> выходит за пределы своего блока.</td>
+      <td>Печатается так, как нарисована.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

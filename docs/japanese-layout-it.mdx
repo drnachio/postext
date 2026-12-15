@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Composizione giapponese',
   description: 'Come Postext impagina il giapponese in verticale e in orizzontale: regione Giappone e kinsoku, spaziatura degli yakumono e parentesi a inizio paragrafo, forme verticali, furigana, segni di enfasi e linee laterali, kanbun e numerali, titoli in gyōdori, note e indice in ordine gojūon, citazioni, font e testi dell’Aozora Bunko',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '37 min',
   order: 36,
   plainSummary: "Questa guida spiega come Postext impagina i testi in giapponese, sia in verticale — dall’alto in basso in colonne che scorrono da destra a sinistra — sia in orizzontale. Quando imposti la lingua giapponese, il motore applica automaticamente le regole del kinsoku per gli a capo, dosa il bianco della punteggiatura, compone le forme verticali, posiziona i furigana sopra o accanto ai kanji e traccia i segni di enfasi. Trovi anche come gestire note, numeri in kanji, titoli su un numero fisso di righe, indici ordinati per lettura e testi importati dall’Aozora Bunko. La pagina si chiude con due configurazioni complete pronte da usare e con i limiti attuali del motore.",
@@ -113,7 +113,7 @@ Quando il carattere successivo non può aprire la riga successiva, il compositor
 
 I libri illustrati e le prime letture in kana separano i gruppi di parole con uno spazio (<span lang="ja" className="font-body">分かち書き</span>, <span lang="ja" className="font-body">むかし むかし、 ある ところに</span>) e vanno a capo soltanto lì. `cjk.wordBreak: 'keep-all'` attiva questo comportamento: spezza solo sugli spazi (U+0020 o U+3000) e accanto alla punteggiatura dove il livello lo consente (dopo <span lang="ja" className="font-body">、。」</span>, prima di <span lang="ja" className="font-body">「</span>), mai tra due lettere, kana, kanji o caratteri latini. Sugli spazi restano comunque attive le regole del kinsoku, e un gruppo più lungo della giustezza si divide al suo interno secondo il livello scelto.
 
-Puoi applicare `wordBreak` anche a un singolo stile di paragrafo — utile, per esempio, per citare un sillabario dentro un saggio di prosa ordinaria. In una riga giustificata il gioco viene assorbito prima dagli spazi, fino a mezzo em ciascuno, e poi tra i caratteri; l’EPUB a layout fluido emette `word-break: keep-all`. Anche il coreano, che separa le parole (어절) con spazi, usa la stessa impostazione.
+Puoi applicare `wordBreak` anche a un singolo stile di paragrafo — utile, per esempio, per citare un sillabario dentro un saggio di prosa ordinaria. In una riga giustificata il gioco viene assorbito prima dagli spazi, fino a mezzo em ciascuno, e poi tra i caratteri; l’EPUB a layout fluido emette `word-break: keep-all`. Anche il coreano, che separa le parole (어절) con spazi, segue la stessa regola, che da postext 1.133 è quella predefinita di un documento coreano.
 
 ### Yakumono: la spaziatura della punteggiatura
 

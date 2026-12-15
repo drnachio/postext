@@ -202,10 +202,10 @@ export function createFigureRules(deps: FigureRulesDeps) {
   const bodyCellPx = px(ts.bodyFontSize);
   const table = tableStyleDecls(ts, undefined);
   // In vertical-rl books tables stand upright (horizontal-tb), as in print
-  // and fixed-layout output (#2203).
+  // and fixed-layout output (#2203); position: relative contains .pt-sr (#2222).
   out.push(rule('.pt-table', options.vertical
-    ? ['writing-mode: horizontal-tb', '-epub-writing-mode: horizontal-tb', '-webkit-writing-mode: horizontal-tb', 'margin: 0 1em', 'overflow-x: auto']
-    : ['margin: 1em 0', 'overflow-x: auto']));
+    ? ['writing-mode: horizontal-tb', '-epub-writing-mode: horizontal-tb', '-webkit-writing-mode: horizontal-tb', 'margin: 0 1em', 'position: relative', 'overflow-x: auto']
+    : ['margin: 1em 0', 'position: relative', 'overflow-x: auto']));
   out.push(rule('table', [
     'border-collapse: collapse',
     'margin: 0 auto',
@@ -240,6 +240,15 @@ export function createFigureRules(deps: FigureRulesDeps) {
     for (const [sel, decls] of d.extra) out.push(rule(sub(sel), decls));
   }
   out.push(rule('td img, th img', ['max-width: 100%', 'height: auto', 'display: block', 'margin: 0 auto']));
+  // Inline emphasis inside table cells, captions and notes inherits the
+  // container's colour instead of bodyText boldColor/italicColor (#2227),
+  // matching display-list painting (e.g. italic symbols in dark table headers).
+  out.push(rule(
+    ['th', 'td', 'figcaption', 'caption', '.pt-note']
+      .flatMap((p) => ['strong', 'b', 'em', 'i'].map((t) => `${p} ${t}`))
+      .join(', '),
+    ['color: inherit'],
+  ));
   return {
   };
 }

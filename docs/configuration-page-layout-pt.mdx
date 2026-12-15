@@ -296,6 +296,12 @@ O bloco `page.pageNumbering` define o estilo de formatação dos fólios (rótul
       <td><code>1</code></td>
       <td>Valor numérico atribuído à primeira página, qualquer que seja o formato escolhido. Por exemplo, <code>format: 'lower-roman', startAt: 1</code> gera <code>i, ii, iii, …</code>; já <code>format: 'decimal', startAt: 17</code> gera <code>17, 18, 19, …</code>.</td>
     </tr>
+    <tr>
+      <td><code>fromArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Enquanto <code>startAt</code> for 1, começa na primeira página que o front matter dá a um artigo de periódico (<code>article.fpage</code>, um número inteiro), de modo que um artigo diagramado sozinho é numerado a partir da posição que ocupa no número do periódico (veja <a href="/pt/docs/journal-articles#números-de-página">Artigos de periódico</a>). Com <code>false</code>, começa em <code>startAt</code>. Livros salvos antes do postext 1.134 cujo texto dá um <code>fpage</code> são lidos com <code>false</code>, como foram diagramados. Desde o postext 1.134.</td>
+    </tr>
   </tbody>
 </table>
 

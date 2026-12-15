@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Uso programmatico',
   description: 'Usare Postext da JavaScript o TypeScript: buildDocument, avvisi di impaginazione, valori predefiniti, caricamento dei font, cache e Web Worker',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '31 min',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ Entrambi i campi vengono omessi quando non c’è nulla da segnalare. Ogni avvis
       <td><code>codeOverflow</code></td>
       <td>Un <a href="/it/docs/configuration-styles#listati-di-codice">listato di codice</a> contiene righe più larghe del proprio contenitore. <code>mode</code> registra l’azione di <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code> o <code>'clip'</code>), <code>lines</code> conta le righe eccedenti, <code>scale</code> indica il fattore di riduzione del corpo (frazione di <code>fontSize</code>) e <code>lang</code> il linguaggio del blocco. Punta al listato.</td>
       <td>Le righe vanno a capo, vengono rimpicciolite o tagliate in base a <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>Una <a href="/it/docs/exercises">parte disegnata di un esercizio</a> sporge dal suo riquadro.</td>
+      <td>Si stampa come è disegnata.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

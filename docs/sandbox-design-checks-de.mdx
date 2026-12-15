@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Bedienfelder Gestaltung und Prüfungen',
   description: 'Das Bedienfeld Gestaltung mit seinen Einstellungsgruppen, Live-Vorschauen, Suchfunktion und Sprachabweichungen sowie die laufenden Diagnosen des Bedienfelds Prüfungen',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '37 min',
   order: 48,
   parent: 'sandbox',
@@ -307,6 +307,7 @@ Das Bedienfeld Prüfungen wertet fortlaufend Ihr Manuskript, die Gestaltung, all
   - *Zeilennummer über einem seitlichen Kasten*: eine Zeilennummer in der Nebenspalte (`lineNumbers.position: 'side'`), die auf einen Kasten, eine Legende oder eine Abbildung trifft (beide bleiben unverändert an ihrem Platz);
   - *Initiale nicht wie eingestellt gesetzt* (`dropCap`): Absätze, die kürzer als ihre Initiale sind (mit Hinweis, ob der Platz freigehalten, die Initiale verkleinert oder weggelassen wurde), Umbrüche vor der letzten Initialenzeile in zu kurzen Spalten, arabische Anfangsbuchstaben mit Verbindung zum Folgebuchstaben, Vertikalsatz oder Absätze, die nicht mit einem Buchstaben beginnen;
   - *Codezeile breiter als ihr Kasten* (`codeOverflow`): Code-Listings mit Zeilen jenseits der Kastenbreite – umbrochen, verkleinert (samt resultierendem Schriftgrad) oder abgeschnitten gemäß **Code → Lange Zeilen**;
+  - *Übungsteil breiter als sein Kasten* (`exerciseOverflow`): ein Raster, Zuordnungsspalten oder ein Antwortbereich, der über den umgebenden Kasten hinausragt, mit der Nummer der Übung und dem Überstand in Punkt.
   - *Spalten zu schmal* (`columnsTooNarrow`): eine Gruppe `:::columns`, deren Spalten schmaler als sechs Geviert ihres Textes ausfallen;
   - *Text passt nicht in seinen Rahmen* (`frameOverflow`): Rahmeninhalt einer zusammengesetzten Seite, der selbst nach allen Einpassstufen über den Rahmenfuß hinausragt und keinen `next`-Rahmen mehr hat, sodass die paginierte Ausgabe den Rest abschneidet. Gemeldet werden Rahmen, Dokumentsprache, Vorlage, Seite, abgeschnittene Höhe in mm, getestete Schritte (wie *Text auf 90 % verkleinert*) sowie konkrete Abhilfen samt Zielwerten (*maxHeight auf 68 mm anheben*, *etwa 180 Zeichen kürzen*; siehe [Zusammengesetzte Seiten](/de/docs/composed-pages#die-warnung-und-ihre-vorschläge)). Rahmen mit `overflow.continueIn` lösen dies erst aus, wenn ein Folgerahmen gar keinen Inhalt mehr fassen kann;
   - *Text reicht über die letzte hinzugefügte Seite hinaus* (`frameContinuationLimit`): ein fortlaufender Rahmen, der selbst nach den maximal 16 ergänzbaren Seiten noch überläuft – unter Angabe von letztem Rahmen, Vorlage, Seite, Anzahl angefügter Seiten und abgeschnittener Höhe (siehe [Zusammengesetzte Seiten](/de/docs/composed-pages#framecontinuationlimit));

@@ -34,6 +34,9 @@ export interface ComposeContext {
   fit?: LineFit;
   /** The line-break level (the rows of a warichu note split under it). */
   level: CjkLineBreakLevel;
+  /** Whether the paragraph's spans include any warichu note or ruby (#2228). */
+  hasNote?: boolean;
+  hasRuby?: boolean;
 }
 
 /** Whether a note's unit may not open its lower row: a mark that may not
@@ -236,34 +239,57 @@ function inkOffsetOf(u: Unit, grapheme = 0): number | undefined {
   return undefined;
 }
 
+/** Reusable scratch buffers for `composeLine` (cleared before return). */
+const lineUnitsScratch: Unit[] = [];
+let stretchesScratch = new Uint8Array(128);
+
 /** The segments, text and flags of one line (see the module comment for
  *  the spreading). */
 export function composeLine(units: readonly Unit[], range: LineRange, li: number, isLast: boolean, ctx: ComposeContext): VDTLine {
-  const us: Unit[] = [];
+  const us = lineUnitsScratch;
+  let stretches = stretchesScratch;
   let hasNote = false;
   let hasRuby = false;
   let hasJisRuby = false;
-  for (let k = range.start; k < range.end; k++) {
-    const u = k === range.start && range.first ? range.first : units[k]!;
-    if (u.note) hasNote = true;
-    if (u.ruby) {
-      hasRuby = true;
-      if (u.ruby.jis) hasJisRuby = true;
-    }
-    us.push(u);
+  const checkNote = ctx.hasNote !== false;
+  const checkRuby = ctx.hasRuby !== false;
+  const start = range.start;
+  let end = range.end;
+  if (!range.head) {
+    while (end > start && units[end - 1]!.kind === 'space') end--;
   }
+  const baseCount = end - start;
+  us.length = baseCount + (range.head ? 1 : 0);
+  if (checkNote || checkRuby) {
+    for (let k = start, idx = 0; k < end; k++, idx++) {
+      const u = k === start && range.first ? range.first : units[k]!;
+      if (checkNote && u.note) hasNote = true;
+      if (checkRuby && u.ruby) {
+        hasRuby = true;
+        if (u.ruby.jis) hasJisRuby = true;
+      }
+      us[idx] = u;
+    }
+    if (range.head) {
+      if (checkNote && range.head.note) hasNote = true;
+      if (checkRuby && range.head.ruby) {
+        hasRuby = true;
+        if (range.head.ruby.jis) hasJisRuby = true;
+      }
+      us[baseCount] = range.head;
+    }
+  } else {
+    for (let k = start, idx = 0; k < end; k++, idx++) {
+      us[idx] = k === start && range.first ? range.first : units[k]!;
+    }
+    if (range.head) us[baseCount] = range.head;
+  }
+  let lastK = end - 1;
   if (range.head) {
-    if (range.head.note) hasNote = true;
-    if (range.head.ruby) {
-      hasRuby = true;
-      if (range.head.ruby.jis) hasJisRuby = true;
+    while (us.length > 0 && us[us.length - 1]!.kind === 'space') {
+      us.pop();
+      lastK--;
     }
-    us.push(range.head);
-  }
-  let lastK = range.end - 1;
-  while (us.length > 0 && us[us.length - 1]!.kind === 'space') {
-    us.pop();
-    lastK--;
   }
 
   const measure = ctx.measureOf(li);
@@ -283,7 +309,10 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
   // are not regular ones (#704, `justifiedSpaceRatios`).
   let spaceLimitRatio: number | undefined;
   let ragged = false;
-  const stretches: boolean[] = [];
+  if (stretches.length < us.length) {
+    stretches = new Uint8Array(Math.max(128, us.length));
+    stretchesScratch = stretches;
+  }
   if (justify) {
     let content = 0;
     let spaces = 0;
@@ -292,54 +321,58 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
     let gaps = 0;
     // Han–Latin spaces (`cjk.latinSpacing`): they flex apart from word
     // spaces, and the renderers leave them as set.
-    const autos: number[] = [];
+    let autos: number[] | undefined;
     const jlreq = ctx.fit?.jlreq === true;
-    for (let j = 0; j < us.length; j++) {
+    const uLen = us.length;
+    for (let j = 0; j < uLen; j++) {
       const u = us[j]!;
       content += u.width;
       // The space after ？！ keeps its em (JLReq §3.1.6).
       if (u.kind === 'space' && u.aki) {
-        stretches.push(false);
+        stretches[j] = 0;
         continue;
       }
-      if (u.kind === 'space' && u.auto) autos.push(j);
+      if (u.kind === 'space' && u.auto) (autos ??= []).push(j);
       else if (u.kind === 'space') {
         spaces++;
         natural += u.width;
-        widest = Math.max(widest, u.width);
+        if (u.width > widest) widest = u.width;
       }
-      const s = j < us.length - 1 && gapAfterStretches(us, j, jlreq);
-      stretches.push(s);
+      const s = j < uLen - 1 && gapAfterStretches(us, j, jlreq);
+      stretches[j] = s ? 1 : 0;
       if (s) gaps++;
     }
     let slack = measure - content;
     if (slack > FIT_EPS) {
-      if (gaps > 0 || autos.length > 0) {
+      const autoLen = autos ? autos.length : 0;
+      if (gaps > 0 || autoLen > 0) {
         if (spaces > 0) {
           // Word spaces first, up to half an em each, all set alike.
           spaceWidth = Math.max(widest, Math.min((natural + slack) / spaces, Math.max(ctx.em / 2, widest)));
           slack -= spaceWidth * spaces - natural;
           ({ justifiedSpaceRatio: spaceRatio, justifiedSpaceLimitRatio: spaceLimitRatio } = ratiosOf(spaceWidth * spaces, natural, spaces, ctx.normalSpace));
         }
-        if (autos.length > 0 && slack > FIT_EPS) {
+        if (autos && slack > FIT_EPS) {
           // Then the Han–Latin spaces, up to half an em each (clreq
           // §6.2.2.4).
           const caps = autos.map((j) => Math.max(0, emOfFont(us[j]!.style.font) / 2 - us[j]!.width));
           const takes = spread(slack, caps);
-          autos.forEach((j, m) => {
-            if (takes[m]! <= 0) return;
-            us[j] = { ...us[j]!, width: us[j]!.width + takes[m]! };
-            slack -= takes[m]!;
-          });
+          for (let m = 0; m < autos.length; m++) {
+            const take = takes[m]!;
+            if (take <= 0) continue;
+            const j = autos[m]!;
+            us[j] = { ...us[j]!, width: us[j]!.width + take };
+            slack -= take;
+          }
         }
         if (slack > FIT_EPS) {
           // Then every gap between characters, the Han–Latin spaces too.
-          tracking = slack / (gaps + autos.length);
+          tracking = slack / (gaps + autoLen);
           if (tracking > ctx.cap + 1e-9) {
             tracking = ctx.cap;
             loose = true;
           }
-          for (const j of autos) us[j] = { ...us[j]!, width: us[j]!.width + tracking };
+          if (autos) for (let m = 0; m < autos.length; m++) { const j = autos[m]!; us[j] = { ...us[j]!, width: us[j]!.width + tracking }; }
         }
       } else if (spaces > 0 && us.some((u) => u.kind === 'text' && (u.firstCjk || u.lastCjk))) {
         spaceWidth = (natural + slack) / spaces;
@@ -539,6 +572,7 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
     for (let i = 0; i < trimmed.length; i++) text += trimmed[i]!.text;
   }
   const y = li * ctx.lineHeightPx;
+  us.length = 0;
   return {
     text,
     bbox: createBoundingBox(ctx.indentOf(li), y, width, ctx.lineHeightPx),

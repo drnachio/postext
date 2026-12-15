@@ -47,4 +47,16 @@ describe('captions, notes and tables in the reflowable stylesheet', () => {
       'margin: 0 1em',
     ]));
   });
+
+  it('inherits container colour for inline emphasis inside table cells, captions and notes (#2227)', () => {
+    const rules = rulesOf({
+      bodyText: { boldColor: { hex: '#111111', model: 'hex' }, italicColor: { hex: '#222222', model: 'hex' } },
+      tableStyle: { headerColor: { hex: '#ffffff', model: 'hex' }, headerBackground: { hex: '#333366', model: 'hex' } },
+    });
+    const rule = rules.find((r) => r.selector.includes('th em') && r.selector.includes('.pt-note strong'));
+    expect(rule?.decls).toContain('color: inherit');
+    for (const sel of ['th em', 'th strong', 'td em', 'figcaption em', 'caption strong', '.pt-note em']) {
+      expect(rule?.selector).toContain(sel);
+    }
+  });
 });

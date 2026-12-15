@@ -4,7 +4,7 @@ subtitle: "بيب وأوتو في عامهما العاشر · رسائل إلى
 publishDate: "السبت ١٧ أكتوبر ٢٠٢٦"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: بيب وأوتو · يوم أحد على الجليد
 pip: يا أوتو، عندك مخبز. لماذا تصطاد؟

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Composición china',
   description: 'Guía completa de la composición china en Postext, en horizontal y en vertical: regiones editoriales, corte de líneas, ancho de la puntuación, justificación y retícula de caracteres, encuadernación por la derecha, tate-chu-yoko, marcas chinas, ruby, warichu, numerales y fuentes.',
   lang: 'es',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '37 min',
   order: 34,
   plainSummary: "Esta guía explica cómo maqueta Postext los libros en chino, tanto en líneas horizontales como en columnas verticales leídas de derecha a izquierda. Verás cómo el motor adapta automáticamente la puntuación y el corte de líneas a las convenciones de China continental, Taiwán o Hong Kong. También aprenderás a trabajar con la retícula de caracteres, los números verticales, las lecturas en pinyin o zhuyin, las notas warichu y las fuentes adecuadas para cada región. Al final encontrarás dos configuraciones completas listas para usar y los límites actuales del motor.",
@@ -78,7 +78,7 @@ Para evitar sorpresas, Postext mide siempre en el idioma del documento en cualqu
 
 Fíjate en que las dos últimas filas dependen de la escritura y no de la región. Así, un clásico en caracteres tradicionales impreso en Pekín (`zh-Hant-CN`) aplica el corte de líneas y la puntuación de China continental, pero muestra 圖, （續）, 見 y agrupa el índice por número de trazos. A la inversa, un libro en simplificado etiquetado para Hong Kong (`zh-Hans-HK`) usa 图 y agrupa el índice por pinyin.
 
-El japonés cuenta con su propia región (`japan`) desde postext 1.16; puedes consultarla en [Composición japonesa](/es/docs/japanese-layout). El coreano aprovecha el compositor CJK y la regla de no dividir palabras, aunque todavía no tiene reglas regionales propias: de momento usa los valores de China continental, y los párrafos en hangul conservan las comillas y rayas originales de su fuente.
+El japonés cuenta con su propia región (`japan`) desde postext 1.16; puedes consultarla en [Composición japonesa](/es/docs/japanese-layout). Desde postext 1.133, el coreano se compone palabra a palabra, cortado en sus espacios y no entre caracteres, con las comillas y rayas propias de su fuente (consulta [Texto coreano](/es/docs/configuration-language#texto-coreano)).
 
 ### El Markdown de un capítulo en chino
 
@@ -95,7 +95,7 @@ Veremos las directivas específicas para marcas chinas, ruby, warichu y orientac
 
 ## Composición horizontal
 
-Cuando un párrafo contiene más caracteres chinos, japoneses o coreanos que espacios entre palabras, Postext activa automáticamente el motor de composición CJK. Para este recuento solo valen los espacios que separan dos palabras latinas, números o signos: los espacios que suelen verse en la web alrededor de palabras inglesas o cifras (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) no cuentan, así que esas frases se componen exactamente igual que si las escribieras sin espacios.
+Cuando un párrafo contiene más caracteres chinos o japoneses (o hanja) que espacios entre palabras, Postext activa automáticamente el motor de composición CJK; un párrafo coreano en hangul se compone, en cambio, palabra a palabra. Para este recuento solo valen los espacios que separan dos palabras latinas, números o signos: los espacios que suelen verse en la web alrededor de palabras inglesas o cifras (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) no cuentan, así que esas frases se componen exactamente igual que si las escribieras sin espacios.
 
 ¿Por qué no usa aquí el algoritmo global de Knuth–Plass? Porque en texto chino casi cualquier hueco entre dos caracteres es un punto de corte válido, así que no hay grandes diferencias de espaciado que equilibrar entre líneas. El motor divide el párrafo en unidades (cada carácter, cada palabra latina o número, y cada signo doble de dos cuadratines), las mide una sola vez y va llenando las líneas de forma directa respetando las reglas de corte. En cambio, un párrafo occidental que cita un título chino mantiene Knuth–Plass y aplica las reglas chinas solo al cortar junto a esos caracteres. Los pies, las celdas de tabla, las notas al pie y los recuadros heredan siempre el nivel de corte del documento.
 
@@ -510,7 +510,7 @@ En la estantería de ejemplos puedes abrir *Sueño en el pabellón rojo* (紅樓
 
 ## Límites conocidos
 
-- **Coreano:** se compone con los valores por defecto de China continental; las reglas específicas de KLREQ aún no están implementadas. El japonés sí tiene su propia implementación completa desde postext 1.16 ([Composición japonesa](/es/docs/japanese-layout)).
+- **Coreano:** se compone palabra a palabra desde postext 1.133 ([Texto coreano](/es/docs/configuration-language#texto-coreano)), sin una guía de composición propia. El japonés sí tiene su propia implementación completa desde postext 1.16 ([Composición japonesa](/es/docs/japanese-layout)).
 - **Textos de diseño:** cabeceras, aperturas, títulos de recuadro y páginas de parte aplican las reglas de corte de línea, el ancho de la puntuación y el espacio chino-latín del cuerpo (`cjk.composeDesignText`, desde postext 1.25), pero se componen en bandera sin justificación entre caracteres.
 - **Un único modo de escritura por página:** no es posible incrustar recuadros horizontales dentro de una página vertical, ni crear tablas verticales con cabecera a la derecha, ni colocar pies al costado de una figura derecha. En escritura vertical, las fórmulas, etiquetas y muestras de color en línea se tumban siguiendo la columna.
 - **Números de línea:** no están disponibles en texto vertical; si activas `lineNumbers` en un libro vertical, no se imprimirán y recibirás el aviso `lineNumbersUnsupported`. En libros horizontales funcionan con normalidad ([Configuración › Numeración de líneas](/es/docs/configuration-notes-references#numeración-de-líneas)).

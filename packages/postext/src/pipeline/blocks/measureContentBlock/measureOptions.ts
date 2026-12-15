@@ -1,7 +1,8 @@
 // The options a block's text is measured with: indents (a drop cap's
 // lines among them), breaking, runts, tracking and hyphenation
 // (#1278: split out of measureContentBlock.ts).
-import { lineIndentAt } from '../../../measure/types.js';
+import { lineIndentAt, type MeasureBlockOptions } from '../../../measure/types.js';
+import { memoizeMeasureOptions } from '../../../measure/cache.js';
 import { computeMeasureViewport } from '../buildHelpers.js';
 import { justifyTrackingPx } from './helpers.js';
 import { kashidaMeasureOptions } from '../../../measure/rtl/kashida.js';
@@ -37,15 +38,100 @@ export interface MeasureOptionsDeps {
   letterSpacingPx: number;
 }
 
-export function createMeasureOptions(deps: MeasureOptionsDeps) {
+interface BodyBreaking {
+  spaceBreaks: ReturnType<typeof spaceBreaking>;
+  stacks: ReturnType<typeof stackBreaking>;
+  hyphen: ReturnType<typeof hyphenBreaking>;
+  optimalRaggedBase: boolean;
+}
+
+const bodyBreakingCache = new WeakMap<ResolvedConfig['bodyText'], BodyBreaking>();
+const commonOptionsCache = new WeakMap<BlockStyle, WeakMap<ResolvedConfig['bodyText'], Map<string, MeasureBlockOptions>>>();
+
+function bodyBreakingFor(body: ResolvedConfig['bodyText']): BodyBreaking {
+  let cached = bodyBreakingCache.get(body);
+  if (!cached) {
+    const spaceBreaks = spaceBreaking(body);
+    const stacks = stackBreaking(body);
+    cached = {
+      spaceBreaks,
+      stacks,
+      hyphen: hyphenBreaking(body.hyphenation),
+      optimalRaggedBase: body.optimalRagged || spaceBreaks !== undefined || stacks !== undefined,
+    };
+    bodyBreakingCache.set(body, cached);
+  }
+  return cached;
+}
+
+export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions: MeasureBlockOptions } {
   const {
     opts, resolved, kind, style, vdtType, listBullet, contentBlock, prepared, dropCap,
     measureFirstLineIndent, measureHangingIndent, measureLineIndents, effectiveFirstLineIndent,
     runtActive, letterSpacingPx
   } = deps;
-  // The paragraph's base direction: its own (`{dir=…}`), else the
-  // document's (`setMeasureDirection`). Passed only when the block sets
-  // one, so the measurements of every other block keep their cache keys.
+  const body = resolved.bodyText;
+  const hasLabelTab = measureHangingIndent && !measureLineIndents && !dropCap && contentBlock.spans.some((s) => s.labelTab);
+  const canCache = dropCap === undefined
+    && measureLineIndents === undefined
+    && !hasLabelTab
+    && !kind.numberLabelLength
+    && prepared.tabs === undefined
+    && opts?.avoidHyphenAtLines === undefined
+    && opts?.keepBreaks === undefined
+    && !(opts?.restColumnWidths && opts.restColumnWidths.length > 0)
+    && !(opts?.lineInsets && opts.lineInsets.length > 0)
+    && opts?.looseness === undefined
+    && opts?.gridTrackingEm === undefined;
+
+  if (canCache) {
+    let byBody = commonOptionsCache.get(style);
+    if (!byBody) commonOptionsCache.set(style, (byBody = new WeakMap()));
+    let byKey = byBody.get(body);
+    if (!byKey) byBody.set(body, (byKey = new Map()));
+    const key = `${vdtType}|${contentBlock.direction ?? ''}|${effectiveFirstLineIndent}|${measureHangingIndent ? 1 : 0}|${runtActive ? 1 : 0}|${letterSpacingPx}`;
+    const hit = byKey.get(key);
+    if (hit !== undefined) return { measureOptions: hit };
+    const br = bodyBreakingFor(body);
+    const opt: MeasureBlockOptions = {
+      textAlign: style.textAlign,
+      hyphenate: style.hyphenate,
+      firstLineIndentPx: effectiveFirstLineIndent,
+      hangingIndent: measureHangingIndent,
+      optimal: body.optimalLineBreaking,
+      maxStretchRatio: body.maxWordSpacing,
+      minShrinkRatio: body.minWordSpacing,
+      runtPenalty: runtActive ? body.runtPenalty : 0,
+      runtMinCharacters: runtActive ? body.runtMinCharacters : 0,
+      runtGraded: runtActive && body.gradedRuntPenalty ? true : undefined,
+      stacks: br.stacks,
+      spaceBreaks: br.spaceBreaks,
+      ...br.hyphen,
+      avoidHyphenAtLines: undefined,
+      looseness: undefined,
+      letterSpacingPx: letterSpacingPx !== 0 ? letterSpacingPx : undefined,
+      hyphenationZonePx: style.hyphenationZonePx,
+      justifyTrackingPx: justifyTrackingPx(resolved, style, vdtType, contentBlock.text, undefined),
+      kashida: style.textAlign === 'justify' && vdtType !== 'heading'
+        ? kashidaMeasureOptions(body, style.fontString, style.fontSizePx)
+        : undefined,
+      breakAfterDashes: body.breakAfterDashes ? true : undefined,
+      justifyForcedBreaks: body.justifyHardBreaks && style.textAlign === 'justify' ? true : undefined,
+      breakAfterHyphens: body.breakAfterHyphens ? true : undefined,
+      hyphenateCompounds: body.hyphenation.compounds ? undefined : false,
+      repeatHyphen: body.repeatHyphen ? true : undefined,
+      optimalRagged: br.optimalRaggedBase && style.textAlign !== 'justify'
+        && (vdtType === 'paragraph' || vdtType === 'blockquote' || vdtType === 'listItem')
+        ? true
+        : undefined,
+    };
+    if (contentBlock.direction !== undefined) opt.direction = contentBlock.direction;
+    if (style.cjkWordBreak !== undefined) opt.cjkWordBreak = style.cjkWordBreak;
+    memoizeMeasureOptions(opt);
+    byKey.set(key, opt);
+    return { measureOptions: opt };
+  }
+
   // The drop cap's lines (#623): its width and gap on each line it sinks,
   // the paragraph's own indents after them (its first-line indent dropped).
   const capIndents = dropCap
@@ -55,44 +141,27 @@ export function createMeasureOptions(deps: MeasureOptionsDeps) {
       return [...dropCap.indents, measureHangingIndent || measureLineIndents ? after : 0];
     })()
     : undefined;
-  const spaceBreaks = spaceBreaking(resolved.bodyText);
-  const stacks = stackBreaking(resolved.bodyText);
-  const measureOptions = {
+  const br = bodyBreakingFor(body);
+  const measureOptions: MeasureBlockOptions = {
     ...(contentBlock.direction !== undefined ? { direction: contentBlock.direction } : {}),
     textAlign: style.textAlign,
     hyphenate: style.hyphenate,
-    // A paragraph style's own `wordBreak`: passed only when set, so the
-    // measurements of every other block keep their cache keys.
     ...(style.cjkWordBreak !== undefined ? { cjkWordBreak: style.cjkWordBreak } : {}),
     firstLineIndentPx: capIndents ? 0 : effectiveFirstLineIndent,
     hangingIndent: capIndents ? false : measureHangingIndent,
-    // A first-line indent paired with a hanging one (#620), or the lines a
-    // drop cap shortens (#623): passed only then, so every other block
-    // keeps its cache key.
     ...(capIndents ? { lineIndentsPx: capIndents } : measureLineIndents ? { lineIndentsPx: measureLineIndents } : {}),
-    // A numbered bibliography entry (#290): its label in a column as wide
-    // as the turnover lines' indent.
-    ...(measureHangingIndent && !measureLineIndents && !capIndents && contentBlock.spans.some((s) => s.labelTab) ? { labelColumnPx: measureFirstLineIndent } : {}),
-    // A heading's number that ends in 、 or ・ (#679): the composer does
-    // not read it as half of a number with the title.
+    ...(hasLabelTab ? { labelColumnPx: measureFirstLineIndent } : {}),
     ...(kind.numberLabelLength ? { labelLength: kind.numberLabelLength } : {}),
-    // Tab stops (#622): passed only to a block that holds a tab.
     ...(prepared.tabs ? { tabs: prepared.tabs } : {}),
-    optimal: resolved.bodyText.optimalLineBreaking,
-    maxStretchRatio: resolved.bodyText.maxWordSpacing,
-    minShrinkRatio: resolved.bodyText.minWordSpacing,
-    runtPenalty: runtActive ? resolved.bodyText.runtPenalty : 0,
-    runtMinCharacters: runtActive ? resolved.bodyText.runtMinCharacters : 0,
-    // Left undefined when off, so the common-case cache keys stay unchanged.
-    runtGraded: runtActive && resolved.bodyText.gradedRuntPenalty ? true : undefined,
-    // Stacks avoided (#1463): left undefined otherwise (`'warn'` reads
-    // them off the finished lines), so the cache keys stay unchanged.
-    stacks,
-    // Breaks before a citation or beside a lone operator avoided (#1519):
-    // left undefined otherwise, as stacks.
-    spaceBreaks,
-    // The hyphen rules (#1466): each only when it costs something.
-    ...hyphenBreaking(resolved.bodyText.hyphenation),
+    optimal: body.optimalLineBreaking,
+    maxStretchRatio: body.maxWordSpacing,
+    minShrinkRatio: body.minWordSpacing,
+    runtPenalty: runtActive ? body.runtPenalty : 0,
+    runtMinCharacters: runtActive ? body.runtMinCharacters : 0,
+    runtGraded: runtActive && body.gradedRuntPenalty ? true : undefined,
+    stacks: br.stacks,
+    spaceBreaks: br.spaceBreaks,
+    ...br.hyphen,
     avoidHyphenAtLines: opts?.avoidHyphenAtLines,
     ...(opts?.keepBreaks ? { keepBreaks: opts.keepBreaks } : {}),
     ...(opts?.restColumnWidths && opts.restColumnWidths.length > 0
@@ -107,30 +176,16 @@ export function createMeasureOptions(deps: MeasureOptionsDeps) {
     looseness: opts?.looseness,
     letterSpacingPx: letterSpacingPx !== 0 ? letterSpacingPx : undefined,
     hyphenationZonePx: style.hyphenationZonePx,
-    // Justification tracking (EF-65): left undefined when off, so the
-    // common-case cache keys stay unchanged.
     justifyTrackingPx: justifyTrackingPx(resolved, style, vdtType, contentBlock.text, opts?.gridTrackingEm),
-    // Kashida justification (#375): undefined when off (every document
-    // not in an Arabic-script language), so those cache keys are unchanged.
     kashida: style.textAlign === 'justify' && vdtType !== 'heading'
-      ? kashidaMeasureOptions(resolved.bodyText, style.fontString, style.fontSizePx)
+      ? kashidaMeasureOptions(body, style.fontString, style.fontSizePx)
       : undefined,
-    // Breaks after a closed dash (EF-141) and Knuth–Plass on ragged running
-    // text (EF-147): left undefined when off, the 1.4 breaks.
-    breakAfterDashes: resolved.bodyText.breakAfterDashes ? true : undefined,
-    // The line before a forced break justified (#1502): undefined when
-    // off or on ragged text, so those cache keys are unchanged.
-    justifyForcedBreaks: resolved.bodyText.justifyHardBreaks && style.textAlign === 'justify' ? true : undefined,
-    // A compound's hyphen on every path (EF-186), compounds the dictionary
-    // leaves whole (EF-169) and the repeated hyphen: left undefined when
-    // they keep the 1.4 breaks.
-    breakAfterHyphens: resolved.bodyText.breakAfterHyphens ? true : undefined,
-    hyphenateCompounds: resolved.bodyText.hyphenation.compounds ? undefined : false,
-    repeatHyphen: resolved.bodyText.repeatHyphen ? true : undefined,
-    // Ragged running text is broken whole on Knuth–Plass while a stack, a
-    // citation or an operator break is avoided (#1519, #1542), as captions,
-    // notes and cells are: the line-by-line breaker cannot weigh one.
-    optimalRagged: (resolved.bodyText.optimalRagged || spaceBreaks !== undefined || stacks !== undefined) && style.textAlign !== 'justify'
+    breakAfterDashes: body.breakAfterDashes ? true : undefined,
+    justifyForcedBreaks: body.justifyHardBreaks && style.textAlign === 'justify' ? true : undefined,
+    breakAfterHyphens: body.breakAfterHyphens ? true : undefined,
+    hyphenateCompounds: body.hyphenation.compounds ? undefined : false,
+    repeatHyphen: body.repeatHyphen ? true : undefined,
+    optimalRagged: br.optimalRaggedBase && style.textAlign !== 'justify'
       && (vdtType === 'paragraph' || vdtType === 'blockquote' || vdtType === 'listItem')
       ? true
       : undefined,

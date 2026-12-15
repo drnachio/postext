@@ -16,7 +16,7 @@ El suplemento de tebeos de un periódico de fin de semana, *El Despacho de Corri
 
 ### 1 · Escribe la tira donde la quiere el periódico
 
-El código es [la respuesta corta](#la-respuesta-corta) de arriba. Un `:::strip` tiene el cuerpo de una página de cómic (su `split`, sus líneas `::panel` y su guion), pero es un bloque del texto ([tiras](/es/docs/comics#tiras)). En la portada, a una columna, la tira dominical se compone donde está escrita, con 210 mm de alto, y el sumario va detrás. Su división, `55 / * [40 | *]`, da a la escena ancha de la pesca una tira propia y deja abajo una fila para los dos chistes. Una tira nunca se parte: si no cabe, pasa entera a la página siguiente.
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Un `:::strip` tiene el cuerpo de una página de cómic (su `split`, sus líneas `::panel` y su guion), pero es un bloque del texto ([tiras](/es/docs/comics#tiras)). En la portada, a una columna, la tira dominical se compone donde está escrita, con `aspect=0.98` (unos 210 mm de alto en la hoja tabloide, para que las viñetas mantengan sus proporciones en vistas de pantalla más estrechas), y el sumario va detrás. Su división, `55 / * [40 | *]`, da a la escena ancha de la pesca una tira propia y deja abajo una fila para los dos chistes. Una tira nunca se parte: si no cabe, pasa entera a la página siguiente.
 
 <PageShot page={1} crop="0,0,1,0.8" caption="La portada: la media página dominical compuesta en el texto y el sumario debajo." />
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { BookDown, BookPlus, Download, FileInput, FileOutput, Upload, RotateCcw, Search, Newspaper } from 'lucide-react';
+import { BookDown, BookPlus, Download, FileInput, FileOutput, MoreHorizontal, Upload, RotateCcw, Search, Newspaper } from 'lucide-react';
 import { MarkdownEditor } from '../editor/MarkdownEditor.js';
 import { FindBar } from '../editor/find/FindBar.js';
 import { closeFind, openFind, searchableSelection, useFindState } from '../editor/find/findStore.js';
@@ -9,7 +9,7 @@ import { ChapterSwitcher } from '../editor/ChapterSwitcher.js';
 import { useSandbox, useSandboxPresets, useSandboxProjects } from '../context/SandboxContext.js';
 import { exportMarkdownFile, importMarkdownFile } from '../storage/persistence.js';
 import { slugify } from '../panels/resources/slugify.js';
-import { ConfirmPopover, IconButton, PanelHeader, announce } from '../ui/index.js';
+import { ConfirmPopover, IconButton, Menu, MenuItem, MenuSeparator, PanelHeader, announce } from '../ui/index.js';
 import { DocxReadError, readDocx } from 'postext/word';
 import { WordImportDialog, isolate, type WordImportFile } from '../word/WordImportDialog.js';
 import { WordExportDialog } from '../word/WordExportDialog.js';
@@ -153,9 +153,21 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
               className="hidden"
               aria-hidden="true"
             />
-            <IconButton label={state.labels.wordImport} icon={<FileInput size={14} />} onClick={() => wordRef.current?.click()} />
-            <IconButton label={state.labels.wordExport} icon={<FileOutput size={14} />} onClick={() => setWordExportOpen(true)} />
-            <IconButton label={state.labels.partImport} icon={<BookPlus size={14} />} onClick={() => partRef.current?.click()} />
+            {/* The less used actions sit in a menu, so the header leaves the
+                chapter switcher its room in a narrow panel (#2224). */}
+            <Menu
+              trigger={<IconButton label={state.labels.markdownMoreActions} icon={<MoreHorizontal size={14} />} tooltip={false} />}
+            >
+              <MenuItem icon={<FileInput size={14} />} onClick={() => wordRef.current?.click()}>{state.labels.wordImport}</MenuItem>
+              <MenuItem icon={<FileOutput size={14} />} onClick={() => setWordExportOpen(true)}>{state.labels.wordExport}</MenuItem>
+              <MenuSeparator />
+              <MenuItem icon={<BookPlus size={14} />} onClick={() => partRef.current?.click()}>{state.labels.partImport}</MenuItem>
+              {/* The chapter's `article` front matter as a form (#1964). */}
+              <MenuItem icon={<Newspaper size={14} />} onClick={() => setArticleOpen(true)}>{state.labels.articleMetaOpen}</MenuItem>
+              <MenuSeparator />
+              {/* The whole book for InDesign (#1491), laid out as the PDF is. */}
+              <MenuItem icon={<BookDown size={14} />} onClick={() => setIdmlExportOpen(true)}>{state.labels.idmlExport}</MenuItem>
+            </Menu>
             <input
               ref={partRef}
               type="file"
@@ -165,10 +177,6 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
               className="hidden"
               aria-hidden="true"
             />
-            {/* The chapter's `article` front matter as a form (#1964). */}
-            <IconButton label={state.labels.articleMetaOpen} icon={<Newspaper size={14} />} onClick={() => setArticleOpen(true)} />
-            {/* The whole book for InDesign (#1491), laid out as the PDF is. */}
-            <IconButton label={state.labels.idmlExport} icon={<BookDown size={14} />} onClick={() => setIdmlExportOpen(true)} />
             <input
               ref={wordRef}
               type="file"

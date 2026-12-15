@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Chinese layout',
   description: 'Typesetting Chinese horizontally and vertically in Postext: regional defaults, line breaking, punctuation widths, inter-character justification, character grids, right-edge binding, tate-chu-yoko, ruby, warichu, numerals, and fonts',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-13',
   readingTime: '32 min',
   order: 34,
   plainSummary: "This page explains how Postext typesets Chinese books horizontally and vertically. You can set text across the page in rows or down the page in right-to-left columns bound on the right edge. Because Mainland China, Taiwan, and Hong Kong follow distinct punctuation and line-breaking conventions, Postext applies each region's rules automatically from your document locale. The guide also covers upright numbers in vertical text, ruby readings, warichu commentary, Chinese numerals, and font setup. Two complete book configurations and a summary of current limits round out the page.",
@@ -69,7 +69,7 @@ Always write the full BCP 47 tag when you know it—`zh-Hans` or `zh-Hant`, plus
 
 Notice that the last two rows follow the **script**, not the region. A Traditional-character edition published in Beijing (`zh-Hant-CN`) uses mainland line breaking and punctuation alongside 圖, （續）, 見 and stroke-count index groups; a Simplified edition tagged for Hong Kong (`zh-Hans-HK`) uses 图 and pinyin index groups.
 
-Since postext 1.16, Japanese has its own dedicated region (`japan`)—see [Japanese layout](/en/docs/japanese-layout). Korean documents currently use the CJK composer with hyphenation disabled and mainland Chinese defaults, while keeping the font's native quotes and dashes inside Hangul paragraphs.
+Since postext 1.16, Japanese has its own dedicated region (`japan`)—see [Japanese layout](/en/docs/japanese-layout). Korean is set word by word since postext 1.133, broken at its spaces rather than between characters, with the font's own quotes and dashes (see [Korean text](/en/docs/configuration-language#korean-text)).
 
 ### The Markdown of a Chinese chapter
 
@@ -86,7 +86,7 @@ Directives for Chinese marks, ruby, warichu, and text orientation are covered [b
 
 ## Horizontal composition
 
-Any paragraph containing more Chinese, Japanese, or Korean characters than word spaces routes through the **CJK composer**. Only spaces separating Latin words, numbers, or signs count as word spaces—the spacing web writers often type around embedded Latin words or dates (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) does not, so those sentences compose cleanly as Chinese prose.
+Any paragraph containing more Chinese or Japanese characters (or hanja) than word spaces routes through the **CJK composer**; a Korean paragraph of hangul is set word by word instead. Only spaces separating Latin words, numbers, or signs count as word spaces—the spacing web writers often type around embedded Latin words or dates (`2026 年 9 月 28 日`, `安装 Node.js 和 Git`) does not, so those sentences compose cleanly as Chinese prose.
 
 The composer breaks the paragraph into indivisible units (one per Han character, one per Latin word or number, one per two-em dash or ellipsis), measures each distinct unit once, and packs lines sequentially. Because almost every inter-character boundary is a legal break point, global Knuth–Plass optimization is unnecessary—the prohibited-break rules below simply filter out the few positions that must stay together. Conversely, a Latin paragraph quoting a Chinese title stays on Knuth–Plass while respecting the same CJK break rules beside its Chinese characters. Captions, table cells, footnotes, and callout boxes all obey the document's line-breaking level.
 
@@ -467,7 +467,7 @@ To explore live examples, open the showcase shelf's *Dream of the Red Chamber* (
 
 ## Known limits
 
-- **Korean:** currently uses mainland Chinese defaults rather than dedicated KLREQ rules. Japanese has its own dedicated rule set since postext 1.16 ([Japanese layout](/en/docs/japanese-layout)).
+- **Korean:** set word by word since postext 1.133 ([Korean text](/en/docs/configuration-language#korean-text)), without a layout guide of its own. Japanese has its own dedicated rule set since postext 1.16 ([Japanese layout](/en/docs/japanese-layout)).
 - **Design text:** running heads, chapter openers, callout titles, and part pages apply body line breaking, punctuation widths, and Han–Latin spacing (`cjk.composeDesignText`, since postext 1.25), but stay ragged rather than justifying between characters.
 - **One writing mode per page:** horizontal boxes inside vertical pages, native vertical tables with right-hand headers, and side captions beside upright figures are not yet supported. Inline math, chips, and swatches rotate sideways inside vertical lines.
 - **Line numbers:** supported in horizontal Chinese books as usual ([Configuration › Line numbers](/en/docs/configuration-notes-references#line-numbers)), but unavailable in vertical text (enabling `lineNumbers` logs `lineNumbersUnsupported`).

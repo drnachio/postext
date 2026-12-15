@@ -492,10 +492,10 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'tocGroupSplit':
       return labels.warningsTocGroupSplitDetail.replace('__page__', String(payload.page))
         .replace('__title__', payload.title).replace('__columns__', String(payload.columns));
+    case 'exerciseOverflow':
+      return (payload.part === 'area' ? labels.warningsExerciseOverflowArea : labels.warningsExerciseOverflowGrid).replace('__exercise__', payload.number ?? (payload.ordinal !== undefined ? String(payload.ordinal + 1) : '')).replace('__pt__', String(payload.overflowPt));
     case 'codeOverflow': {
-      const detail = payload.mode === 'wrap' ? labels.warningsCodeOverflowWrap
-        : payload.mode === 'clip' ? labels.warningsCodeOverflowClip
-          : labels.warningsCodeOverflowShrink;
+      const detail = payload.mode === 'wrap' ? labels.warningsCodeOverflowWrap : payload.mode === 'clip' ? labels.warningsCodeOverflowClip : labels.warningsCodeOverflowShrink;
       return detail.replace('__lines__', String(payload.lines)).replace('__scale__', String(Math.round((payload.scale ?? 1) * 100)));
     }
     case 'dropCap': {
