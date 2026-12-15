@@ -37,7 +37,7 @@ import type { VDTLine, VDTLineSegment } from '../../vdt.js';
 import { createBoundingBox } from '../../vdt.js';
 import type { MeasuredBlock, MeasurementCache, MeasureBlockOptions } from '../../measure/index.js';
 import { measureRichBlock } from '../../measure/index.js';
-import { cachedMeasureRichBlock } from '../../measure/cache.js';
+import { cachedMeasureRichBlock, memoizeMeasureOptions } from '../../measure/cache.js';
 import { pickSpanFont, textWidth } from '../../measure/rich.js';
 import { measureLanguageKey, measurementGeneration, normalSpaceWidthFor } from '../../measure/canvas.js';
 import { lineBaselineOffset } from '../../measure/vertical.js';
@@ -184,7 +184,7 @@ function layOutVerse(input: VerseLayoutInput): MeasuredBlock {
   const fontOf = (seg: VDTLineSegment) => seg.fontString ?? pickSpanFont(!!seg.bold, !!seg.italic, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic);
   const widthOf = (seg: VDTLineSegment, text: string) => textWidth(text, fontOf(seg), false);
   const lineHeight = style.lineHeightPx;
-  const options: MeasureBlockOptions = { textAlign: 'left', direction };
+  const options: MeasureBlockOptions = memoizeMeasureOptions({ textAlign: 'left', direction });
   const measureSpans = (spans: InlineSpan[], width: number, opts: MeasureBlockOptions = options): VDTLine[] => (input.cache
     ? cachedMeasureRichBlock(spans, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, width, lineHeight, opts, input.cache)
     : measureRichBlock(spans, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, width, lineHeight, opts)).lines;

@@ -29,6 +29,7 @@ import { tokenizeSpans } from './tokenize.js';
 import { type RichToken, tokenFont, pickSpanFont, rtlWordWidth, expandSmallCaps, type RichBreakPoint } from './tokens.js';
 import { greedyRules, ruleBackoff, noteLineEnd } from './greedyRules.js';
 import { ownRest, markRestShifts, withLeadingHyphen, MAX_RAGGED_HYPHEN_RUN, trailingSpaceWidth, splitToken, isDivisible, emergencySplit, gluedTailLength, lastPlainBreakInGroup, lastSyllableInGroup } from './wordBreaks.js';
+import { trySingleLineRich } from './singleLine.js';
 
 /**
  * Measure a rich text block with mixed font weights.
@@ -197,58 +198,53 @@ function measureRichText(
   if (options?.optimal && (!ragged || options.optimalRagged) && !hasTabs) {
     const maxStretchRatio = ragged ? 1 : options.maxStretchRatio ?? 1.5;
     const minShrinkRatio = ragged ? 1 : options.minShrinkRatio ?? 0.8;
-    // The runt threshold counts word spaces on ragged text too.
     const spaceWidth = ragged ? normalSpaceWidthFor(normalFont) + letterSpacingPx : normalSpaceWidth;
-    // The rest of a word broken at a line end, as the text painted (#770).
-    if (ownTokens) markRestShifts(tokens, fontOfToken, repeatHyphen);
-    const items = richTokensToItems(tokens, spaceWidth, maxStretchRatio, minShrinkRatio, repeatHyphen, options.stacks !== undefined, measuringVertically() ? undefined : options.spaceBreaks);
-    const lineWidthFn = lineWidthFunction(maxWidthPx, options);
-    const lineIndentFn = indentOf;
     const runtPenalty = options.runtPenalty ?? 0;
-    const runtMinWidth = runtPenalty > 0
-      ? (options.runtMinCharacters ?? 0) * spaceWidth
-      : 0;
-    const trackingPerChar = ragged ? 0 : options.justifyTrackingPx ?? 0;
-    const breaks = computeBreakpoints(items, {
-      lineWidth: lineWidthFn,
-      normalSpaceWidth: spaceWidth,
-      maxStretchRatio,
-      minShrinkRatio,
-      runtPenalty,
-      runtMinWidth,
-      runtGraded: options.runtGraded === true,
-      ...(options.stacks ? { stacks: options.stacks } : {}),
-      ...(options.ladders ? { ladders: options.ladders } : {}),
-      ...(options.lastWordDemerits ? { lastWordDemerits: options.lastWordDemerits } : {}),
-      ...(options.extraHyphenPenalty ? { extraHyphenPenalty: options.extraHyphenPenalty } : {}),
-      ...(options.avoidHyphenAtLines ? { avoidHyphenAtLines: options.avoidHyphenAtLines } : {}),
-      ...(options.keepBreaks?.path === 'rich' ? { fixedBreaks: options.keepBreaks.at } : {}),
-      looseness: options.looseness ?? 0,
-      lineWidthUniformFrom: uniformMeasureFrom(options.restWidths, options.lineIndentsPx, options.lineInsets),
-      trackingPerChar,
-      ...(ragged ? { raggedStretch: raggedStretchPx(normalFont) } : {}),
-      ...(ragged && hyphenationZonePx !== undefined ? { hyphenationZone: hyphenationZonePx } : {}),
-    });
-    if (breaks.length > 0) {
-      const kpLines = reconstructRichLines(
-        items, breaks, tokens, lineHeightPx,
-        lineWidthFn, lineIndentFn, normalSpaceWidth, textAlign,
-        trackingPerChar, lineBaselineOffset(lineHeightPx, normalFont),
-        ownTokens ? restPieces : undefined,
-      );
-      if (!hasOverfullLine(kpLines, lineWidthFn, ragged)) {
-        if (hasSmallCaps) expandSmallCaps(kpLines, normalFont, boldFont, italicFont, boldItalicFont, letterSpacingPx);
-        if (bidi) withDirections(kpLines, bidi, normalFont, boldFont, italicFont, boldItalicFont);
-        if (languages.length > 0) applySegmentLanguages(kpLines, plainText, languages);
-        withKashida(kpLines);
-        markInsetLines(kpLines, maxWidthPx, options);
-        return {
-          lines: kpLines,
-          totalHeight: kpLines.length * lineHeightPx,
-          ...(isRuntLastLine(kpLines, runtMinWidth) ? { lastLineRunt: true } : {}),
-          breaks: { path: 'rich', at: breaks },
-        };
+    const runtMinWidth = runtPenalty > 0 ? (options.runtMinCharacters ?? 0) * spaceWidth : 0;
+    const baseline = lineBaselineOffset(lineHeightPx, normalFont);
+    const single = trySingleLineRich(tokens, lineWidthAt(maxWidthPx, options, 0), indentOf(0), lineHeightPx, baseline, runtPenalty, runtMinWidth, options);
+    let kpLines: VDTLine[] | undefined = single?.lines;
+    let kpBreaks: number[] | undefined = single?.breaks;
+    if (!single) {
+      if (ownTokens) markRestShifts(tokens, fontOfToken, repeatHyphen);
+      const items = richTokensToItems(tokens, spaceWidth, maxStretchRatio, minShrinkRatio, repeatHyphen, options.stacks !== undefined, measuringVertically() ? undefined : options.spaceBreaks);
+      const lineWidthFn = lineWidthFunction(maxWidthPx, options);
+      const trackingPerChar = ragged ? 0 : options.justifyTrackingPx ?? 0;
+      const breaks = computeBreakpoints(items, {
+        lineWidth: lineWidthFn, normalSpaceWidth: spaceWidth, maxStretchRatio, minShrinkRatio,
+        runtPenalty, runtMinWidth, runtGraded: options.runtGraded === true,
+        ...(options.stacks ? { stacks: options.stacks } : {}),
+        ...(options.ladders ? { ladders: options.ladders } : {}),
+        ...(options.lastWordDemerits ? { lastWordDemerits: options.lastWordDemerits } : {}),
+        ...(options.extraHyphenPenalty ? { extraHyphenPenalty: options.extraHyphenPenalty } : {}),
+        ...(options.avoidHyphenAtLines ? { avoidHyphenAtLines: options.avoidHyphenAtLines } : {}),
+        ...(options.keepBreaks?.path === 'rich' ? { fixedBreaks: options.keepBreaks.at } : {}),
+        looseness: options.looseness ?? 0,
+        lineWidthUniformFrom: uniformMeasureFrom(options.restWidths, options.lineIndentsPx, options.lineInsets),
+        trackingPerChar,
+        ...(ragged ? { raggedStretch: raggedStretchPx(normalFont) } : {}),
+        ...(ragged && hyphenationZonePx !== undefined ? { hyphenationZone: hyphenationZonePx } : {}),
+      });
+      if (breaks.length > 0) {
+        const built = reconstructRichLines(items, breaks, tokens, lineHeightPx, lineWidthFn, indentOf, normalSpaceWidth, textAlign, trackingPerChar, baseline, ownTokens ? restPieces : undefined);
+        if (!hasOverfullLine(built, lineWidthFn, ragged)) {
+          kpLines = built;
+          kpBreaks = breaks;
+        }
       }
+    }
+    if (kpLines && kpBreaks) {
+      if (hasSmallCaps) expandSmallCaps(kpLines, normalFont, boldFont, italicFont, boldItalicFont, letterSpacingPx);
+      if (bidi) withDirections(kpLines, bidi, normalFont, boldFont, italicFont, boldItalicFont);
+      if (languages.length > 0) applySegmentLanguages(kpLines, plainText, languages);
+      withKashida(kpLines);
+      markInsetLines(kpLines, maxWidthPx, options);
+      return {
+        lines: kpLines,
+        totalHeight: kpLines.length * lineHeightPx,
+        ...(isRuntLastLine(kpLines, runtMinWidth) ? { lastLineRunt: true } : {}),
+        breaks: { path: 'rich', at: kpBreaks },
+      };
     }
     // Fallback to greedy if K-P produced no breaks, or a line past the
     // measure (a word wider than it: the greedy breaker divides it)

@@ -94,7 +94,22 @@ export function composeCjkParagraph(
   const composition = compositionFor(options?.cjkComposition ?? getCjkComposition(), vertical);
   // The marks Latin text shares with Chinese take Chinese boxes in Chinese
   // text only (`routesSharedMarks`).
-  const plainText = spans.map((s) => s.text).join('');
+  const plainText = spans.length === 1 ? spans[0]!.text : spans.map((s) => s.text).join('');
+  let hasRuby = false;
+  let hasKunten = false;
+  let hasSmallCaps = false;
+  let hasWarichu = false;
+  let hasBookTitle = false;
+  let hasInserted = false;
+  for (let i = 0; i < spans.length; i++) {
+    const s = spans[i]!;
+    if (s.ruby) hasRuby = true;
+    if (s.kunten) hasKunten = true;
+    if (s.smallCaps) hasSmallCaps = true;
+    if (s.warichu) hasWarichu = true;
+    if (s.bookTitle) hasBookTitle = true;
+    if (s.inserted) hasInserted = true;
+  }
   // Japanese text: only its two-em dashes, drawn as one stroke (#680).
   const route: MarkRouting = routesSharedMarks(composition, plainText) || (joinsDashPairs(composition, plainText) ? 'dashes' : false);
   const units = prepareUnits(buildAllUnits(spans, fonts, letterSpacingPx, vertical, route), composition, letterSpacingPx, options?.labelLength, options?.numberSeams);
@@ -106,10 +121,14 @@ export function composeCjkParagraph(
     });
   }
   // Ruby readings (#194), laid out once their neighbours are known.
-  if (units.some((u) => u.ruby)) sizeRubies(units);
+  if (hasRuby) sizeRubies(units);
   // Kanbun marks (#430), beside the readings.
-  if (units.some((u) => u.kunten)) sizeKunten(units, letterSpacingPx);
-  if (!units.some((u) => u.kind !== 'space')) return { lines: [], totalHeight: 0 };
+  if (hasKunten) sizeKunten(units, letterSpacingPx);
+  let hasNonSpace = false;
+  for (let i = 0; i < units.length; i++) {
+    if (units[i]!.kind !== 'space') { hasNonSpace = true; break; }
+  }
+  if (!hasNonSpace) return { lines: [], totalHeight: 0 };
   const fit = lineFitOf(composition);
   const level = options?.cjkLineBreak ?? getCjkLineBreak();
   // `keep-all` (the paragraph's own, else the document's): lines break
@@ -118,20 +137,41 @@ export function composeCjkParagraph(
   const levelBreaks = breakOpportunities(units, level);
   // Book titles keep `cjk.titleMinChars` characters on either side of a
   // break (#637); a line with no other break falls back on the level's.
-  const titled = titleBreaks(units, levelBreaks, composition.titleMinChars ?? DEFAULT_TITLE_MIN_CHARS);
+  const mayHaveTitle = hasBookTitle || hasInserted
+    || plainText.indexOf('《') >= 0 || plainText.indexOf('〈') >= 0
+    || plainText.indexOf('︽') >= 0 || plainText.indexOf('︿') >= 0;
+  const titled = mayHaveTitle ? titleBreaks(units, levelBreaks, composition.titleMinChars ?? DEFAULT_TITLE_MIN_CHARS) : levelBreaks;
   // A warichu note keeps `cjk.warichu.minChars` of its characters on
   // either side of a break too (#720), with the same fallback.
-  const noted = noteBreaks(units, titled, composition.noteMinChars ?? DEFAULT_NOTE_MIN_CHARS);
+  const noted = hasWarichu ? noteBreaks(units, titled, composition.noteMinChars ?? DEFAULT_NOTE_MIN_CHARS) : titled;
   const breaks = keepAll ? keepAllBreaks(units, noted) : noted;
   const emergency = keepAll || noted !== levelBreaks ? levelBreaks : undefined;
   // The first line's indent gives way to an opening bracket that starts it
   // (`paragraphStartIndent`); the others are as asked (`lineIndentAt`).
   const firstIndent = paragraphStartIndent(units, lineIndentAt(options, 0), composition);
   // A line beside a picture text wraps round (#627) starts past its start
-  // inset and ends short of its end inset.
-  const insetOf = (li: number) => lineInsetsAt(options?.lineInsets, li);
-  const indentOf = (li: number): number => (li === 0 ? firstIndent : lineIndentAt(options, li)) + insetOf(li).start;
-  const measureOf = (li: number): number => lineMeasure(maxWidthPx, options?.restWidths, li) - insetOf(li).end - indentOf(li);
+  // inset and ends short of its end inset. Specialize the common uniform
+  // case (no lineInsets, restWidths, or lineIndentsPx) to avoid allocating
+  // `{ start, end }` on every line.
+  let indentOf: (li: number) => number;
+  let measureOf: (li: number) => number;
+  if (!options?.lineInsets?.length && !options?.restWidths?.length && !options?.lineIndentsPx?.length) {
+    const restIndent = lineIndentAt(options, 1);
+    if (firstIndent === restIndent) {
+      const fixedMeasure = maxWidthPx - firstIndent;
+      indentOf = () => firstIndent;
+      measureOf = () => fixedMeasure;
+    } else {
+      const firstMeasure = maxWidthPx - firstIndent;
+      const restMeasure = maxWidthPx - restIndent;
+      indentOf = (li: number) => (li === 0 ? firstIndent : restIndent);
+      measureOf = (li: number) => (li === 0 ? firstMeasure : restMeasure);
+    }
+  } else {
+    const insetOf = (li: number) => lineInsetsAt(options?.lineInsets, li);
+    indentOf = (li: number): number => (li === 0 ? firstIndent : lineIndentAt(options, li)) + insetOf(li).start;
+    measureOf = (li: number): number => lineMeasure(maxWidthPx, options?.restWidths, li) - insetOf(li).end - indentOf(li);
+  }
   const sizeMatch = findPxSize(normalFont);
   const em = sizeMatch ? parseFloat(sizeMatch.value) : 16;
   const trackingCap = options?.justifyTrackingPx && options.justifyTrackingPx > 0 ? Math.min(em / 2, options.justifyTrackingPx) : em / 2;
@@ -150,6 +190,8 @@ export function composeCjkParagraph(
     ...(vertical ? { vertical: true } : {}),
     ...(fit ? { fit } : {}),
     level,
+    hasNote: hasWarichu,
+    hasRuby,
   };
   const compose = (ranges: LineRange[]): VDTLine[] => ranges.map((r, li) => composeLine(units, r, li, li === ranges.length - 1, ctx));
 
@@ -206,7 +248,7 @@ export function composeCjkParagraph(
       }
     }
   }
-  if (lines.some((l) => l.segments?.some((s) => (s as PendingSegment).smallCaps))) {
+  if (hasSmallCaps && lines.some((l) => l.segments?.some((s) => (s as PendingSegment).smallCaps))) {
     expandSmallCaps(lines, normalFont, boldFont, italicFont, boldItalicFont, letterSpacingPx);
   }
   markInsetLines(lines, maxWidthPx, options);

@@ -29,22 +29,29 @@ import { perfNow, perfTap } from '../util/perfTap.js';
  *  keyed as none: every breaker reads an unset one as 0, and column
  *  balancing asks for the paragraph's own optimum that way (#1842: it was
  *  broken again on every ask, though the cache held it). */
-function optionsKey(options: MeasureBlockOptions | undefined): string {
-  const rtl = (options?.direction ?? getMeasureDirection()) === 'rtl';
-  const limitsId = hyphenationLimitsId();
-  let key = (rtl ? 'rtl\x00' : '')
-    + (getMeasureArabicNumbers() ? 'an\x00' : '')
-    + scriptContextKey()
-    + measureLanguageKey();
-  if (options === undefined) {
-    key += '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' + hyphenationDictionaryKey();
-    if (limitsId) key += `\x00dl${limitsId}`;
-    key += hyphenationRulesKey();
-    if (!getSlashBreaks()) key += '\x00s/';
-    return key;
-  }
-  key += `${options.textAlign ?? ''}\x00${options.hyphenate ?? ''}\x00${options.firstLineIndentPx ?? ''}\x00${options.hangingIndent ?? ''}\x00${options.optimal ?? ''}\x00${options.maxStretchRatio ?? ''}\x00${options.minShrinkRatio ?? ''}\x00${options.runtPenalty ?? ''}\x00${options.runtMinCharacters ?? ''}\x00${options.looseness || ''}\x00${options.letterSpacingPx ?? ''}\x00${options.hyphenationZonePx ?? ''}\x00${hyphenationDictionaryKey()}`;
-  if (limitsId) key += `\x00dl${limitsId}`;
+interface MemoizedOptions {
+  mid: string;
+  extra: string;
+  steps: string;
+  rtl: boolean;
+  arabicNums: boolean;
+  scriptCtx: string;
+  langKey: string;
+  dictKey: string;
+  limitsId: number;
+  rulesKey: string;
+  slashBreaks: boolean;
+  fullKey: string;
+}
+
+const memoizedOptions = new WeakMap<MeasureBlockOptions, MemoizedOptions>();
+
+function optionsMidPart(options: MeasureBlockOptions): string {
+  return `${options.textAlign ?? ''}\x00${options.hyphenate ?? ''}\x00${options.firstLineIndentPx ?? ''}\x00${options.hangingIndent ?? ''}\x00${options.optimal ?? ''}\x00${options.maxStretchRatio ?? ''}\x00${options.minShrinkRatio ?? ''}\x00${options.runtPenalty ?? ''}\x00${options.runtMinCharacters ?? ''}\x00${options.looseness || ''}\x00${options.letterSpacingPx ?? ''}\x00${options.hyphenationZonePx ?? ''}\x00`;
+}
+
+function optionsExtraPart(options: MeasureBlockOptions): string {
+  let key = '';
   if (options.justifyTrackingPx) key += `\x00${options.justifyTrackingPx}`;
   if (options.runtGraded) key += '\x00rg';
   if (options.justifyForcedBreaks) key += '\x00jb';
@@ -60,8 +67,94 @@ function optionsKey(options: MeasureBlockOptions | undefined): string {
   if (options.kashida) key += `\x00k${options.kashida.patterns}:${options.kashida.perWord}:${options.kashida.maxLengthPx}`;
   if (options.lineIndentsPx?.length) key += `\x00li${options.lineIndentsPx.join(',')}`;
   if (options.tabs) key += `\x00tb${JSON.stringify(options.tabs)}`;
-  key += hyphenationRulesKey();
-  if (!getSlashBreaks()) key += '\x00s/';
+  return key;
+}
+
+/** Precompute the option-only parts of `optionsKey` for an immutable
+ *  `MeasureBlockOptions` object reused across many blocks (#2228). */
+export function memoizeMeasureOptions<T extends MeasureBlockOptions>(options: T): T {
+  if (!memoizedOptions.has(options)) {
+    memoizedOptions.set(options, {
+      mid: optionsMidPart(options),
+      extra: optionsExtraPart(options),
+      steps: options.restWidths?.length || options.lineInsets?.length ? stepsKey(options) : '',
+      rtl: false,
+      arabicNums: false,
+      scriptCtx: '',
+      langKey: '',
+      dictKey: '',
+      limitsId: 0,
+      rulesKey: '',
+      slashBreaks: true,
+      fullKey: '',
+    });
+  }
+  return options;
+}
+
+function optionsKey(options: MeasureBlockOptions | undefined): string {
+  const rtl = (options?.direction ?? getMeasureDirection()) === 'rtl';
+  const arabicNums = getMeasureArabicNumbers();
+  const scriptCtx = scriptContextKey();
+  const langKey = measureLanguageKey();
+  const dictKey = hyphenationDictionaryKey();
+  const limitsId = hyphenationLimitsId();
+  const rulesKey = hyphenationRulesKey();
+  const slashBreaks = getSlashBreaks();
+  if (options !== undefined) {
+    const memo = memoizedOptions.get(options);
+    if (memo !== undefined) {
+      if (
+        memo.fullKey !== ''
+        && memo.rtl === rtl
+        && memo.arabicNums === arabicNums
+        && memo.scriptCtx === scriptCtx
+        && memo.langKey === langKey
+        && memo.dictKey === dictKey
+        && memo.limitsId === limitsId
+        && memo.rulesKey === rulesKey
+        && memo.slashBreaks === slashBreaks
+      ) {
+        return memo.fullKey;
+      }
+      const full = (rtl ? 'rtl\x00' : '')
+        + (arabicNums ? 'an\x00' : '')
+        + scriptCtx
+        + langKey
+        + memo.mid
+        + dictKey
+        + (limitsId ? `\x00dl${limitsId}` : '')
+        + memo.extra
+        + rulesKey
+        + (!slashBreaks ? '\x00s/' : '')
+        + memo.steps;
+      memo.rtl = rtl;
+      memo.arabicNums = arabicNums;
+      memo.scriptCtx = scriptCtx;
+      memo.langKey = langKey;
+      memo.dictKey = dictKey;
+      memo.limitsId = limitsId;
+      memo.rulesKey = rulesKey;
+      memo.slashBreaks = slashBreaks;
+      memo.fullKey = full;
+      return full;
+    }
+  }
+  let key = (rtl ? 'rtl\x00' : '')
+    + (arabicNums ? 'an\x00' : '')
+    + scriptCtx
+    + langKey;
+  if (options === undefined) {
+    key += '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' + dictKey;
+    if (limitsId) key += `\x00dl${limitsId}`;
+    key += rulesKey;
+    if (!slashBreaks) key += '\x00s/';
+    return key;
+  }
+  key += optionsMidPart(options) + dictKey;
+  if (limitsId) key += `\x00dl${limitsId}`;
+  key += optionsExtraPart(options) + rulesKey;
+  if (!slashBreaks) key += '\x00s/';
   if (options.restWidths?.length || options.lineInsets?.length) key += stepsKey(options);
   return key;
 }

@@ -45,7 +45,7 @@ import type { ResolvedConfig, VDTLine, VDTLineSegment } from '../../vdt.js';
 import { createBoundingBox } from '../../vdt.js';
 import type { MeasuredBlock, MeasurementCache, MeasureBlockOptions } from '../../measure/index.js';
 import { measureRichBlock } from '../../measure/index.js';
-import { cachedMeasureRichBlock } from '../../measure/cache.js';
+import { cachedMeasureRichBlock, memoizeMeasureOptions } from '../../measure/cache.js';
 import { pickSpanFont, textWidth } from '../../measure/rich.js';
 import { normalSpaceWidthFor } from '../../measure/canvas.js';
 import { lineBaselineOffset } from '../../measure/vertical.js';
@@ -221,12 +221,12 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
     boldItalic: style.boldItalicFontString ?? style.fontString,
   };
   const lineHeight = style.lineHeightPx;
-  const base: MeasureBlockOptions = {
+  const base: MeasureBlockOptions = memoizeMeasureOptions({
     textAlign: 'left',
     direction,
     hyphenate: style.hyphenate,
     ...(style.hyphenationZonePx !== undefined ? { hyphenationZonePx: style.hyphenationZonePx } : {}),
-  };
+  });
   const measureSpans = (spans: InlineSpan[], width: number, options: MeasureBlockOptions): VDTLine[] => (input.cache
     ? cachedMeasureRichBlock(spans, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, width, lineHeight, options, input.cache)
     : measureRichBlock(spans, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, width, lineHeight, options)).lines;

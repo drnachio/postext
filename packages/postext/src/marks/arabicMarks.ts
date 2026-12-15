@@ -59,12 +59,17 @@ const ARABIC_MARK_BELOW_RE = /[ٍِٕٖٜٟۣ۪ۭ࣏࣍-࣒ࣣࣦࣩ࣭-࣯ࣶ�
 /** Arabic-script letters (and marks): what is estimated as Arabic. */
 const ARABIC_SCRIPT_RE = /[؀-ۿݐ-ݿࡰ-ࣿﭐ-﷿ﹰ-﻿]/;
 
+/** Fast bounding range for {@link ARABIC_MARK_RE}: native JIT regex scan
+ *  that rejects non-Arabic lines in one pass (#2228). */
+const ARABIC_MARK_RANGE_RE = /[\u0610-\u08FF]/;
+
 /** Whether `text` holds an Arabic vowel or Qurʾānic mark. Fast BMP
  *  code-point scan matching {@link ARABIC_MARK_RE} bit-for-bit (#2160). */
 export function hasArabicMarks(text: string): boolean {
-  for (let i = 0; i < text.length; i++) {
+  const n = text.length;
+  for (let i = 0; i < n; i++) {
     const c = text.charCodeAt(i);
-    if (c < 0x0610 || c > 0x08ff) continue;
+    if (((c - 0x0610) >>> 0) > 0x02ef) continue;
     if (
       (c >= 0x064b && c <= 0x065f) ||
       c === 0x0670 ||
@@ -433,11 +438,15 @@ function lineWordsByX(entry: ColumnLine): SortedWords {
 export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
   // The document's vowel marks: none, and nothing is done.
   let any = false;
-  for (const block of doc.blocks) {
+  for (let bi = 0; bi < doc.blocks.length && !any; bi++) {
+    const block = doc.blocks[bi]!;
     if (block.type === 'resource' || !block.lines) continue;
-    if (block.lines.some((l) => hasArabicMarks(l.text))) {
-      any = true;
-      break;
+    for (let li = 0; li < block.lines.length; li++) {
+      const t = block.lines[li]!.text;
+      if (ARABIC_MARK_RANGE_RE.test(t) && hasArabicMarks(t)) {
+        any = true;
+        break;
+      }
     }
   }
   if (!any) return [];

@@ -30,6 +30,7 @@ import type { PostextConfig, Resource, ResolvedCalloutStyleConfig } from '../../
 import type { VDTDocument } from '../../../../vdt/document.js';
 import type { LayoutContinuation } from '../../../../types/content.js';
 import { type ContentBlock, spaceDirectiveLines } from '../../../../parse/index.js';
+import { MATH_PLACEHOLDER } from '../../../../parse/inlineMath.js';
 import type { ImportedJumps } from '../../../../composed/carry.js';
 import type { ParagraphContainerPlan } from '../../../callouts/paragraphContainers.js';
 import type { PlannedCallout } from '../../../callouts/calloutLayout.js';
@@ -91,6 +92,19 @@ export interface PassFinishDeps {
   pendingJumps: StoryJump[];
   placeStripTexts: () => void;
   setup: PassSetupState;
+}
+
+/** Whether a chapter's content blocks or footnotes may contain any math
+ *  formula (`mathDisplay`, inline math placeholder, or TOC/index entries). */
+function hasMathBlocks(contentBlocks: readonly ContentBlock[], footnoteDefs: ReadonlyMap<string, ContentBlock>): boolean {
+  for (let i = 0; i < contentBlocks.length; i++) {
+    const b = contentBlocks[i]!;
+    if (b.type === 'mathDisplay' || b.toc !== undefined || b.index !== undefined || b.text.includes(MATH_PLACEHOLDER)) return true;
+  }
+  for (const b of footnoteDefs.values()) {
+    if (b.type === 'mathDisplay' || b.text.includes(MATH_PLACEHOLDER)) return true;
+  }
+  return false;
 }
 
 export function createPassFinish(deps: PassFinishDeps) {
@@ -277,10 +291,11 @@ export function createPassFinish(deps: PassFinishDeps) {
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Formulas a screen reader will not get whole (#1959).
+  const hasMath = carried !== undefined || hasMathBlocks(contentBlocks, footnoteDefs);
   const mathNotes = mathWarnings(doc, (idx) => {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
-  });
+  }, hasMath);
   // Resources whose caption prints the label alone (#1151).
   const lonely = emptyCaptionWarnings(doc, (idx) => {
     const b = contentBlocks[idx];

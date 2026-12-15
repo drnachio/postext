@@ -10,6 +10,7 @@ import { orientationOpenerAt } from './orientationMarks.js';
 import { annotationSourceSkips } from './annotations.js';
 import { typedStart } from './edges.js';
 import { CITATION_PLACEHOLDER, extractInlineCitations } from './citations.js';
+import { HAS_BACKTICK, HAS_BRACE, HAS_COLON, HAS_LINK_CLOSE, scanSkipDelimiters, tryPlainBlockMapping } from './inlineFormatting/plainBlockMapping.js';
 
 /** A `:smallcaps[` at `r` that the parser took as markup: its closing `]`
  *  comes later on the same line (an unclosed one stays literal text). */
@@ -93,18 +94,15 @@ export function computeSourceMap(
 ): number[] {
   const map = new Array<number>(plainText.length);
   let r = blockSrcStart;
-  // The markup of Chinese annotations (`:ruby[`, `]{rt="…"}`, a compact
-  // ruby's `|hóng|lóu}`) prints nothing: plain characters never match
-  // inside it (#193–#195).
-  // Inline code spans, which the parser protects: a mark written inside
-  // one (`` `:smallcaps[…]` ``, `` `:tcy[…]` ``) is text, its opener
-  // printed (#1215).
-  const code = roleCodeSpans(markdown, blockSrcStart, blockSrcEnd);
+  const delimFlags = scanSkipDelimiters(markdown, blockSrcStart, blockSrcEnd);
+  const code = (delimFlags & (HAS_BACKTICK | HAS_COLON)) === (HAS_BACKTICK | HAS_COLON) ? roleCodeSpans(markdown, blockSrcStart, blockSrcEnd) : [];
   let ci = 0;
-  const annotationSkips = annotationSourceSkips(markdown, blockSrcStart, blockSrcEnd);
-  // Looked for in the block only: a search of the whole document made
-  // every block cost the document's length (#1395).
-  const markSkips: Array<readonly [number, number]> = [...markSourceSkips(markdown, blockSrcStart, blockSrcEnd, code), ...linkDestinationSkips(markdown, blockSrcStart, blockSrcEnd), ...(extraSkips ?? [])];
+  const annotationSkips = (delimFlags & (HAS_COLON | HAS_BRACE)) !== 0 ? annotationSourceSkips(markdown, blockSrcStart, blockSrcEnd) : [];
+  const markSkips: Array<readonly [number, number]> = [
+    ...((delimFlags & HAS_COLON) !== 0 ? markSourceSkips(markdown, blockSrcStart, blockSrcEnd, code) : []),
+    ...((delimFlags & HAS_LINK_CLOSE) !== 0 ? linkDestinationSkips(markdown, blockSrcStart, blockSrcEnd) : []),
+    ...(extraSkips ?? []),
+  ];
   const skips = markSkips.length > 0 ? [...annotationSkips, ...markSkips].sort((a, b) => a[0] - b[0]) : annotationSkips;
   let si = 0;
   // The citations of the block (#1215), read as the parser reads them:
@@ -553,6 +551,8 @@ export function buildBlockMapping(
   /** Source ranges that print nothing: see `computeSourceMap`. */
   extraSkips?: ReadonlyArray<readonly [number, number]>,
 ): { text: string; spans: InlineSpan[]; sourceMap: number[] } {
+  const fast = tryPlainBlockMapping(markdown, blockSrcStart, blockSrcEnd, rawSpans, keep, quoted, extraSkips, FIRST_PLACEHOLDER, PLACEHOLDERS);
+  if (fast !== null) return fast;
   const rawText = rawSpans.map((s) => s.text).join('');
   const rawSourceMap = computeSourceMap(markdown, blockSrcStart, blockSrcEnd, rawText, keep, quoted, extraSkips);
 
