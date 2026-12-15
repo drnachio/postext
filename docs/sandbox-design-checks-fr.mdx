@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Panneaux Maquette et Vérifications',
   description: 'Découvrez le panneau Maquette du Sandbox — groupes de réglages, aperçus en direct, recherche et surcharges par langue — ainsi que les diagnostics typographiques, de mise en page et de contrôle en amont du panneau Vérifications.',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '45 min',
   order: 48,
   parent: 'sandbox',
@@ -307,6 +307,7 @@ Le panneau Vérifications exécute en continu des diagnostics en direct sur votr
   - *Numéro de ligne sur un encadré latéral* : numéro de ligne en colonne latérale (`lineNumbers.position: 'side'`) entrant en collision avec un encadré, une légende ou une figure de cette colonne (tous deux s’impriment tels quels).
   - *Lettrine non composée selon la configuration* (`dropCap`) : paragraphe plus court que la descente de sa lettrine (en précisant si l’espace est conservé, la lettrine réduite ou omise), lettrine coupée dans une colonne trop courte, initiale arabe liée à la lettre suivante, texte vertical ou paragraphe ne commençant pas par une lettre.
   - *Ligne de code plus large que sa boîte* (`codeOverflow`) : listing dont des lignes dépassent la largeur de la boîte — renvoyées à la ligne, réduites (avec indication du corps obtenu) ou coupées selon **Code → Lignes longues**.
+  - *Partie d'exercice plus large que sa boîte* (`exerciseOverflow`) : une grille, des colonnes d'appariement ou une zone de réponse qui dépasse de la boîte qui la contient, avec le numéro de l'exercice et le dépassement en points.
   - *Colonnes trop étroites* (`columnsTooNarrow`) : bloc `:::columns` dont les colonnes mesurent moins de six em de leur texte.
   - *Le texte déborde de son bloc* (`frameOverflow`) : contenu d’un bloc de page composée dépassant encore son pied après épuisement des étapes d’ajustement et sans bloc `next` de relais, si bien que la sortie paginée tronque le surplus. L’entrée précise le bloc, la langue, le gabarit, la page, la hauteur coupée en mm, les étapes tentées (par exemple *texte réduit à 90 %*) et des pistes chiffrées (*portez maxHeight à 68 mm*, *coupez environ 180 caractères* ; voir [Pages composées](/fr/docs/composed-pages#lavertissement-et-ses-propositions)). Un bloc usant de `overflow.continueIn` ne déclenche cet avis que lorsqu’une page ajoutée ne peut accueillir aucun contenu.
   - *Le texte déborde encore après les pages ajoutées* (`frameContinuationLimit`) : bloc ayant atteint la limite de 16 pages ajoutées sans parvenir à tout contenir, avec indication du gabarit final, du bloc, de la page, du nombre de pages ajoutées et de la hauteur coupée (voir [Pages composées](/fr/docs/composed-pages#framecontinuationlimit)).

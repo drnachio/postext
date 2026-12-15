@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Exercícios',
   description: 'Como o Postext diagrama exercícios de livros didáticos e cadernos de atividades: o delimitador :::exercise e seus doze tipos — da múltipla escolha às contas armadas —, respostas direto no Markdown, numeração, gabaritos e soluções, edição do professor, verificações, interatividade em HTML e EPUB, regras de avaliação e pacotes SCORM para LMS',
   lang: 'pt',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-15',
   readingTime: '16 min',
   order: 41,
   plainSummary: "Este guia mostra como escrever e diagramar exercícios em um livro do Postext — incluindo múltipla escolha, verdadeiro ou falso, preenchimento de lacunas, ligar colunas, caça-palavras e contas armadas. Você escreve cada atividade junto às respectivas respostas diretamente no Markdown do capítulo, e o Postext compõe o exercício na forma adequada, com numeração, alternativas e espaço para responder. As soluções podem aparecer logo após a atividade, de cabeça para baixo, no fim do capítulo, em uma seção dedicada ou ficar ocultas no impresso. A partir do mesmo arquivo, você também gera automaticamente a edição do professor com o gabarito preenchido na página. Nas saídas digitais em HTML e EPUB, o leitor responde na tela com correção imediata, e pacotes SCORM enviam notas e progresso diretamente para o LMS da escola ou empresa.",
@@ -172,6 +172,8 @@ Ligue cada animal à sua casa.
 ```
 
 A coluna da esquerda preserva a ordem escrita, enquanto a da direita sai embaralhada, cada item com um ponto de ligação para o aluno traçar a linha. Um par com o lado esquerdo vazio, como `- -> Formigueiro`, acrescenta um distrator na coluna da direita sem par correspondente. Com `match.look: 'letters'`, a coluna da direita ganha letras e a da esquerda exibe parênteses para o aluno anotar a correspondência. Já `shuffle=false` mantém a coluna da direita na ordem original.
+
+Cada item quebra linha dentro da sua metade da grade, e cada linha da grade é tão alta quanto as linhas do seu lado mais longo. Uma palavra mais larga que a coluna é dividida em uma sílaba, com hífen, no idioma do documento e pelas regras de hifenização do livro, como no texto corrido e nas células das tabelas. Isso acontece com `bodyText.hyphenation.enabled` ativado ou não.
 
 #### Classificar
 
@@ -364,6 +366,8 @@ O painel **Verificações** do Sandbox e a função `collectContentWarnings` rep
 - `exerciseNested`: tentativa de aninhar um exercício dentro de outro.
 - `solutionOutside`: bloco `:::solution` ou `:::hint` escrito fora de um exercício (não é impresso).
 
+A diagramação também informa `exerciseOverflow` em `doc.contentWarnings` e no painel de verificações. O aviso aparece quando uma grade ou área de resposta ultrapassa a caixa que a contém, por exemplo em um quadro de página composta mais estreito que a coluna. Ele traz o tipo, o ordinal e o número do exercício, a parte desenhada (`grid` ou `area`), o id do seu bloco (`blockId`) e quanto ultrapassa em pontos (`overflowPt`). `collectContentWarnings` lê apenas o código-fonte e por isso não consegue detectá-lo.
+
 ## Exercícios em HTML e EPUB
 
 No visualizador HTML e nos livros EPUB, os exercícios ganham interatividade completa. O leitor digita diretamente nas lacunas e clica para marcar alternativas, opções de verdadeiro ou falso, pontos de ligação ou células de grade; ao terminar, pode conferir as respostas, revelar a solução ou tentar novamente. Os acertos e erros recebem cores e ícones distintos (`digital.correctColor`, `digital.wrongColor`) e são anunciados adequadamente para leitores de tela.
@@ -411,3 +415,5 @@ const config: PostextConfig = {
 ```
 
 Todas as propriedades de um estilo, com seus tipos e valores padrão, estão detalhadas em [Configuração › Exercícios](/pt/docs/configuration-exercises). Como um estilo de exercício herda a moldura de um [estilo de boxe](/pt/docs/configuration-callouts) (`box`), você pode envolver atividades com fundos coloridos, filetes ou faixas como qualquer outro boxe da publicação. A [skill postext-port](/pt/docs/skill) segue exatamente essas mesmas convenções ao migrar atividades de livros didáticos e cadernos de exercícios.
+
+Grades, colunas de associação e áreas de resposta ocupam a largura que o exercício tem onde está escrito: a coluna de texto, menos o preenchimento, a faixa lateral, as colunas de ícone e de marcador e a linha da moldura de cada caixa escrita em volta do bloco (`:::callout{type=…}`, umas dentro das outras), reduzida a uma subcoluna por cada grupo `:::columns` em volta dele, e menos a caixa (`box`) do próprio estilo de exercício.

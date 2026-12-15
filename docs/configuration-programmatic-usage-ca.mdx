@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Ús programàtic',
   description: 'Guia per integrar Postext des del codi: buildDocument i els seus avisos, resolució i neteja de valors per defecte, càrrega de fonts, memòries cau, Word, InDesign i execució en un Web Worker.',
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '32 min',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ Cada avís s'identifica pel camp `kind`. Els avisos de contingut inclouen la pos
       <td><code>codeOverflow</code></td>
       <td>Un <a href="/ca/docs/configuration-styles#llistats-de-codi">llistat de codi</a> conté línies més amples que la seva caixa. <code>mode</code> reflecteix <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code> o <code>'clip'</code>), <code>lines</code> quantes línies desbordaven, <code>scale</code> l'escala aplicada si s'ha reduït (fracció de <code>fontSize</code>) i <code>lang</code> el llenguatge declarat. Assenyala el bloc de codi.</td>
       <td>Les línies es parteixen, s'encongeixen o es retallen segons <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>Una <a href="/ca/docs/exercises">part dibuixada d'un exercici</a> sobresurt de la seva caixa.</td>
+      <td>S'imprimeix tal com es va dibuixar.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

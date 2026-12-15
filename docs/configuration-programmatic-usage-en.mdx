@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Programmatic usage',
   description: 'Call Postext from JavaScript or TypeScript: buildDocument, diagnostics and warnings, defaults, font loading, caches, and the Web Worker',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '28 min',
   order: 21,
   parent: 'configuration',
@@ -92,9 +92,9 @@ console.log(`Document has ${vdt.pages.length} pages`);
 
 ### Warnings in the document
 
-`buildDocument` never aborts over a broken reference, an unknown style, or a tight column. Instead, it falls back gracefully and records what happened in `doc.contentWarnings` so your editor, CI check, or preflight report can surface the issue. Forced box overflows live separately in `doc.warnings` to preserve the shape introduced in postext 1.4: every entry there is a `calloutOverflow` carrying `pageIndex`, `columnIndex`, and `overflowPx`.
+`buildDocument` never aborts over a broken reference, an unknown style, or a tight column. It falls back and records what happened in `doc.contentWarnings` for an editor or CI check to show. Forced box overflows go to `doc.warnings`, in their postext 1.4 shape: every entry there is a `calloutOverflow` carrying `pageIndex`, `columnIndex`, and `overflowPx`.
 
-Both arrays are omitted when empty. Every warning has a `kind` discriminator, and content warnings also include the Markdown source range (`sourceStart` and `sourceEnd`, measured as character offsets in the input string including frontmatter) plus `pageIndex` whenever the construct landed on a page.
+Both arrays are omitted when empty. Every warning has a `kind` discriminator, and content warnings also include the Markdown source range (`sourceStart` and `sourceEnd`, character offsets in the input, frontmatter included) plus `pageIndex` whenever the construct landed on a page.
 
 <table>
   <thead>
@@ -329,6 +329,11 @@ Both arrays are omitted when empty. Every warning has a `kind` discriminator, an
       <td><code>codeOverflow</code></td>
       <td>A <a href="/en/docs/configuration-styles#code-listings">code listing</a> contains lines wider than its container. <code>mode</code> records what <code>codeStyle.overflow</code> did (<code>'wrap'</code>, <code>'shrink'</code>, or <code>'clip'</code>), <code>lines</code> counts the overflowing source lines, <code>scale</code> gives the shrunk font multiplier (as a share of <code>fontSize</code>), and <code>lang</code> names the fence's language. Points at the listing.</td>
       <td>Overflowing lines wrap, scale down, or clip according to <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>A drawn <a href="/en/docs/exercises#checks">exercise part</a> runs past its box.</td>
+      <td>Printed as drawn.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

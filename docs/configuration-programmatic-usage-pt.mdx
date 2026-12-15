@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Uso programático',
   description: 'Guia para integrar o Postext via código: instalação, buildDocument e avisos de diagramação, fontes, caches, exportação para Word e InDesign e execução em Web Worker.',
   lang: 'pt',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '31 min',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ Em todos os avisos, os campos opcionais são omitidos quando não há informaç�
       <td><code>codeOverflow</code></td>
       <td>Uma <a href="/pt/docs/configuration-styles#listagens-de-código">listagem de código</a> contém linhas mais largas do que a caixa. <code>mode</code> informa a estratégia aplicada por <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>), <code>lines</code> quantas linhas excederam a largura, <code>scale</code> o fator de redução usado (fração de <code>fontSize</code>) e <code>lang</code> a linguagem da cerca. Aponta para a listagem.</td>
       <td>As linhas são quebradas, reduzidas ou aparadas, de acordo com <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>Uma <a href="/pt/docs/exercises">parte desenhada de um exercício</a> ultrapassa a sua caixa.</td>
+      <td>É impressa como foi desenhada.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

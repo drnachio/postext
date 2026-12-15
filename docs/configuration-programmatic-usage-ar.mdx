@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'الاستخدام البرمجي',
   description: 'تضمين Postext في الشيفرة البرمجية: التثبيت، وبناء المستند عبر buildDocument وقراءة تحذيراته، واستكمال القيم الافتراضية وحذفها، وتحميل الخطوط، وذاكرات القياس المؤقتة، والتشغيل في Web Worker',
   lang: 'ar',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '31 دقيقة',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td><code>codeOverflow</code></td>
       <td><a href="/ar/docs/configuration-styles#قوائم-الشيفرة">قائمة شيفرة</a> تحتوي على أسطر أعرض من إطارها. يحدّد <code>mode</code> الإجراء الذي نفّذه <code>codeStyle.overflow</code> (<code>'wrap'</code> أو <code>'shrink'</code> أو <code>'clip'</code>)، و<code>lines</code> عدد أسطر المصدر الفائضة، و<code>scale</code> المقياس النهائي للقائمة المصغَّرة (كنسبة من <code>fontSize</code>)، و<code>lang</code> لغة الكتلة. يشير التحذير إلى القائمة.</td>
       <td>تُلفّ الأسطر أو تُصغَّر القائمة أو تُقصّ الزيادة، تبعًا لقيمة <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td>جزء مرسوم من <a href="/ar/docs/exercises">تمرين</a> يتجاوز إطاره.</td>
+      <td>يُطبع كما رُسم.</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

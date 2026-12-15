@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Design and Checks panels',
   description: "Explore the Sandbox's Design panel—settings groups, live previews, search, and per-language overrides—and the Checks panel's real-time typography, layout, and print preflight diagnostics.",
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '39 min',
   order: 48,
   parent: 'sandbox',
@@ -307,6 +307,7 @@ The Checks panel runs live diagnostics continuously against your manuscript, con
   - *Line number over a side box*: a line number in the side column (`lineNumbers.position: 'side'`) colliding with a side box, caption, or figure (both still print as placed).
   - *Drop cap not set as configured* (`dropCap`): paragraphs shorter than their drop cap (stating whether space was kept, the initial shrunk, or the drop cap omitted), drop caps split across a short column, Arabic opening letters that join to the next letter, vertical text, or paragraphs starting without a letter.
   - *Code line wider than its box* (`codeOverflow`): listings whose lines exceed their frame width—wrapped, scaled down (showing the resulting size), or clipped according to **Code → Long lines**.
+  - *Exercise part wider than its box* (`exerciseOverflow`): a grid, matching columns or answer area that runs past the box holding it, with the exercise's number and the overhang in points.
   - *Columns too narrow* (`columnsTooNarrow`): a `:::columns` block whose columns measure narrower than six ems of its text.
   - *Text does not fit its frame* (`frameOverflow`): composed-page frame content still overflowing after climbing the reflow ladder with no `next` frame remaining, causing paged output to clip the excess. Lists the frame, language, template, page, clipped height in mm, ladder steps tried (such as *text down to 90 %*), and concrete fixes (*raise maxHeight to 68 mm*, *cut about 180 characters*; see [Composed pages](/en/docs/composed-pages#the-warning-and-its-proposals)). Frames using `overflow.continueIn` trigger this only if a continuation frame cannot fit any content at all.
   - *Text still runs past its last added page* (`frameContinuationLimit`): a continuing frame hit the 16-page continuation cap and still overflows, reporting the final template, frame, page, added page count, and clipped height (see [Composed pages](/en/docs/composed-pages#framecontinuationlimit)).

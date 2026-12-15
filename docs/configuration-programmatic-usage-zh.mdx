@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '以编程方式使用',
   description: '用代码驱动 Postext 排版：buildDocument、警告处理、默认值、字体预加载、测量缓存、Word/IDML 互转及 Web Worker 集成',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '22分钟',
   order: 21,
   parent: 'configuration',
@@ -329,6 +329,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td><code>codeOverflow</code></td>
       <td><a href="/zh/docs/configuration-styles#代码清单">代码清单</a>中存在比代码块更宽的代码行。<code>mode</code> 为 <code>codeStyle.overflow</code> 采纳的策略（<code>'wrap'</code>、<code>'shrink'</code>、<code>'clip'</code>），<code>lines</code> 为超宽的源码行数，<code>scale</code> 为缩小后的字号比例（相对于 <code>fontSize</code>），<code>lang</code> 为代码围栏声明的语言。定位指向该代码块。</td>
       <td>按照 <code>mode</code> 的设定，分别执行折行、整体缩小或边缘裁切。</td>
+    </tr>
+    <tr>
+      <td><code>exerciseOverflow</code></td>
+      <td><a href="/zh/docs/exercises">练习</a>的绘制部件超出其框。</td>
+      <td>按绘制结果印出。</td>
     </tr>
     <tr>
       <td><code>floatShrunk</code></td>

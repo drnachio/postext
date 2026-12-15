@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '版面设计与检查面板',
   description: '深入了解沙盒中的版面设计面板（设置分组、实时示意图、搜索与多语言覆盖）与检查面板（按处理优先级归类的实时排版、版式与印前诊断）',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-15',
   readingTime: '27分钟',
   order: 48,
   parent: 'sandbox',
@@ -312,6 +312,7 @@ export const metadata = {
   - *行号压在侧栏框上*：侧栏中的行号（`lineNumbers.position: 'side'`）与该栏内的框、题注或插图重叠（两者仍按原位印出）；
   - *首字下沉未按设置排出*（`dropCap`）：段落行数少于首字下沉跨越行数（说明是保留了空间、缩小了首字还是去掉了首字）、段落在过短的栏中在首字结束前断开、首字母与下一字母连写（阿拉伯文）、位于竖排模式中，或段落并非以字母开头；
   - *代码行宽于其框*（`codeOverflow`）：代码清单存在宽于外框的行，按**代码 › 过长的行**规则折行、缩小（标出实际字号）或截断；
+  - *练习部件超出其框*（`exerciseOverflow`）：网格、连线栏或作答区超出所在的框，给出练习编号和超出的点数。
   - *分栏过窄*（`columnsTooNarrow`）：`:::columns` 分栏组的单栏宽度窄于自身文字的 6 em；
   - *框内放不下文字*（`frameOverflow`）：模板页的框经逐级重排后依然超出框底且没有可用的 `next` 接续框，分页输出将裁掉溢出部分。条目会标出框名、文档语言、模板、页码、被裁高度（mm）、尝试过的重排步骤（如*文字缩到90%*）以及可解决溢出的修改建议（*把maxHeight调到68 mm*、*删掉约180个字符*；见[模板页](/zh/docs/composed-pages#警告及其建议)）。若框设置了 `overflow.continueIn`，仅当追加页的框连一点内容都接不下时才触发此条；
   - *追加页之后文字仍放不下*（`frameContinuationLimit`）：接续框写满了模板页最多可追加的 16 页后仍未排完，条目给出末页的框、模板、页码、追加页数及被裁高度（见[模板页](/zh/docs/composed-pages#framecontinuationlimit)）；

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Esercizi',
   description: 'Come Postext impagina gli esercizi di un libro di testo o di un quaderno operativo: il blocco :::exercise, i dodici tipi dalla scelta multipla alla divisione in colonna, le risposte nel Markdown, la numerazione, le soluzioni dopo l’esercizio, capovolte, a fine capitolo o a fine libro, la guida per l’insegnante, le verifiche, gli esercizi interattivi in HTML ed EPUB, i limiti per i test e il tracciamento in un pacchetto SCORM',
   lang: 'it',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-15',
   readingTime: '16 min',
   order: 41,
   plainSummary: "Questa guida spiega come inserire e impaginare gli esercizi in un libro Postext: scelta multipla, vero o falso, completamenti, collegamenti, ricerca di parole, operazioni in colonna e molto altro. Scrivi ciascun esercizio con le relative risposte una sola volta nel Markdown del capitolo, e Postext lo compone automaticamente con il numero, le opzioni e gli spazi pronti per chi studia. Puoi stampare le soluzioni subito dopo l’esercizio, capovolte, a fine capitolo, oppure ometterle del tutto, e dallo stesso sorgente generare la guida per l’insegnante con tutte le risposte già compilate. Nel visualizzatore HTML e negli EPUB gli esercizi diventano interattivi con verifica immediata, mentre un pacchetto SCORM invia punteggi e progressi alla piattaforma didattica della scuola o dell’azienda.",
@@ -172,6 +172,8 @@ Collega ogni animale alla sua casa.
 ```
 
 La colonna di sinistra mantiene l’ordine scritto mentre quella di destra viene mescolata, ciascuna voce affiancata da un pallino da unire con una linea. Una riga come `- -> Cuccia` inserisce a destra un distrattore privo di corrispondenza. Impostando `match.look: 'letters'`, la colonna di destra riceve le lettere e quella di sinistra mostra una parentesi in cui trascriverle; `shuffle=false` conserva l’ordine originale a destra.
+
+Ogni elemento va a capo nella propria metà della griglia, e ogni riga è alta quanto le righe del suo lato più lungo. Una parola più larga della colonna viene divisa in sillabe, con il trattino, nella lingua del documento e con le regole di sillabazione del libro, come nel testo corrente e nelle celle delle tabelle. Succede sia con `bodyText.hyphenation.enabled` attivo sia senza.
 
 #### Classificazione
 
@@ -366,6 +368,8 @@ Il pannello **Verifiche** della Sandbox e `collectContentWarnings` segnalano sub
 - `exerciseNested`: un blocco esercizio annidato dentro un altro.
 - `solutionOutside`: un blocco `:::solution` o `:::hint` scritto fuori da un esercizio (non produce nulla in stampa).
 
+L'impaginazione segnala inoltre `exerciseOverflow` in `doc.contentWarnings` e nel pannello dei controlli. L'avviso compare quando una griglia o un'area di risposta sporge dal riquadro che la contiene, per esempio in una cornice di pagina composta più stretta della colonna. Riporta il tipo, l'ordinale e il numero dell'esercizio, la parte disegnata (`grid` o `area`), l'id del suo blocco (`blockId`) e la sporgenza in punti (`overflowPt`). `collectContentWarnings` legge solo il sorgente e quindi non può rilevarlo.
+
 ## Esercizi in HTML ed EPUB
 
 Nel visualizzatore HTML e negli EPUB gli esercizi diventano interattivi: chi legge può digitare negli spazi, selezionare opzioni e vero/falso, unire i pallini con un clic o trascinando, ordinare e classificare (per trascinamento o tramite menu a tendina) e infine controllare i risultati con **Verifica**, mostrare la soluzione o ricominciare. Le risposte giuste e sbagliate sono distinte per colore e simbolo (`digital.correctColor`, `digital.wrongColor`) e annunciate agli screen reader.
@@ -413,3 +417,5 @@ const config: PostextConfig = {
 ```
 
 Tutti i campi di configurazione, con i tipi e i valori predefiniti, sono raccolti in [Configurazione › Esercizi](/it/docs/configuration-exercises). Ogni stile può appoggiarsi a uno [stile di riquadro](/it/docs/configuration-callouts) tramite `box`, per incorniciare gli esercizi con sfondi colorati o bande laterali esattamente come gli altri riquadri del libro. La [skill postext-port](/it/docs/skill) segue queste stesse convenzioni quando converte in Postext gli esercizi di un libro di testo o di un quaderno operativo esistenti.
+
+Griglie, colonne da collegare e aree di risposta prendono la larghezza che l'esercizio ha nel punto in cui è scritto: la colonna di testo, meno il margine interno, la fascia laterale, le colonne di icona e di contrassegno e il filetto della cornice di ogni riquadro scritto attorno al blocco (`:::callout{type=…}`, anche uno dentro l'altro), ridotta a una sottocolonna da ogni gruppo `:::columns` che lo circonda, e meno il riquadro (`box`) dello stile dell'esercizio.

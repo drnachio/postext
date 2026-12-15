@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Ejercicios',
   description: 'Cómo crear ejercicios didácticos en Postext: el bloque :::exercise y sus doce formatos, respuestas integradas en el Markdown, numeración y dificultad, solucionarios flexibles, edición del profesor, actividades interactivas en HTML y EPUB, controles de examen y envío de notas a LMS mediante SCORM',
   lang: 'es',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-15',
   readingTime: '17 min',
   order: 41,
   plainSummary: "Esta guía explica cómo crear ejercicios didácticos en Postext, desde preguntas de opción múltiple, verdadero o falso y huecos hasta sopas de letras, crucigramas y operaciones en vertical. Escribes cada actividad y sus respuestas una sola vez en el Markdown, y Postext se encarga de maquetar casillas, líneas pautadas, numeración y desordenado de elementos. A partir de ese mismo archivo puedes generar el cuaderno del alumno, el solucionario en el lugar que prefieras y la edición del profesor ya resuelta. En el visor HTML y en los libros EPUB, los lectores pueden responder y autocorregirse en pantalla. Si exportas un paquete SCORM, las puntuaciones y el progreso se envían directamente a tu plataforma educativa.",
@@ -179,6 +179,8 @@ Une cada animal con su casa.
 ```
 
 Postext imprime la columna izquierda en el orden escrito y desordena la derecha, colocando un punto junto a cada elemento para trazar líneas de unión. Una línea sin elemento izquierdo (`- -> Guarida`) añade un distractor a la columna derecha. Con `match.look: 'letters'`, en lugar de puntos la columna derecha lleva letras y la izquierda muestra un hueco para anotar la letra correspondiente. Si añades `shuffle=false`, la columna derecha conserva su orden original.
+
+Cada elemento se ajusta a su mitad de la cuadrícula, y cada fila es tan alta como las líneas de su lado más largo. Una palabra más ancha que la columna se divide por una sílaba, con su guion, en el idioma del documento y con las reglas de partición del libro, igual que en el texto corrido y en las celdas de las tablas. Ocurre tanto si `bodyText.hyphenation.enabled` está activado como si no.
 
 #### Clasificar
 
@@ -373,6 +375,8 @@ Cuando algo no encaja en la sintaxis de un ejercicio, tanto el panel **Revisión
 - `exerciseNested`: un bloque `:::exercise` anidado dentro de otro.
 - `solutionOutside`: un bloque `:::solution` o `:::hint` escrito fuera de un ejercicio (se omite en la salida).
 
+La maquetación informa además de `exerciseOverflow` en `doc.contentWarnings` y en el panel de comprobaciones. Salta cuando una cuadrícula o una zona de respuesta sobresale de la caja que la contiene, por ejemplo en un marco de una página compuesta más estrecho que la columna. El aviso da el tipo, el ordinal y el número del ejercicio, la parte dibujada (`grid` o `area`), el id de su bloque (`blockId`) y cuánto sobresale en puntos (`overflowPt`). `collectContentWarnings` solo lee el texto fuente, así que no puede detectarlo.
+
 ## Ejercicios en HTML y EPUB
 
 En el visor HTML y en los libros EPUB, todos estos ejercicios se vuelven interactivos sin escribir una línea de JavaScript. El estudiante teclea directamente en los huecos, marca opciones y afirmaciones, enlaza puntos pulsando o arrastrando, arrastra o elige categorías en ejercicios de clasificación y rellena cuadrículas; luego puede comprobar sus aciertos, consultar la solución o reiniciar.
@@ -418,3 +422,5 @@ const config: PostextConfig = {
 ```
 
 Tienes la referencia completa de cada opción, con sus tipos y valores predeterminados, en [Configuración › Ejercicios](/es/docs/configuration-exercises). Cada estilo puede heredar su contenedor visual de un [estilo de recuadro](/es/docs/configuration-callouts) (`box`), de modo que tus actividades pueden llevar fondo tintado, bordes o franjas laterales igual que cualquier otro recuadro del libro. Cuando migras libros de texto o cuadernos existentes, la [skill postext-port](/es/docs/skill) aplica automáticamente estas mismas convenciones.
+
+Las cuadrículas, las columnas de relacionar y las zonas de respuesta se miden con el espacio que el ejercicio tiene donde está escrito: la columna de texto, menos el relleno, la franja lateral, las columnas de icono y de marcador y la línea del marco de cada caja escrita alrededor del bloque (`:::callout{type=…}`, unas dentro de otras), reducida a una subcolumna por cada grupo `:::columns` que lo rodee, y menos la caja (`box`) del propio estilo de ejercicio.

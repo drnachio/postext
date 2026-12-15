@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Exercicis',
   description: "Com compon Postext els exercicis de llibres de text i quaderns d'activitats: el bloc :::exercise i els seus dotze tipus, respostes al Markdown, numeració, solucions, edició del professorat, exercicis interactius en HTML i EPUB, modes d'examen i paquets SCORM",
   lang: 'ca',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-15',
   readingTime: '16 min',
   order: 41,
   plainSummary: "Aquesta guia explica com escriure exercicis en un llibre de Postext, des de preguntes d'opció múltiple, vertader o fals i frases amb buits fins a sopes de lletres, mots encreuats i operacions en vertical. Només cal escriure cada activitat i les seves respostes dins del Markdown, i Postext s'encarrega de compondre la numeració, les opcions, les caselles i les pautes per escriure. A partir del mateix text pots situar les solucions després de cada exercici, capgirades o al final del capítol, i generar una edició del professorat amb totes les respostes ja resoltes. A les edicions digitals —HTML i EPUB— els lectors poden respondre i corregir-se en pantalla, mentre que un paquet SCORM envia les puntuacions directament a la plataforma educativa del centre.",
@@ -172,6 +172,8 @@ Relaciona cada animal amb el lloc on viu.
 ```
 
 La columna esquerra manté l'ordre escrit i la dreta surt barrejada, amb un punt a cada element per unir-los amb un traç. Una línia sense element esquerre (`- -> Estable`) afegeix un distractor a la columna dreta. Amb `match.look: 'letters'`, la columna dreta es retola amb lletres i cada element de l'esquerra porta un parèntesi per apuntar-hi la lletra corresponent. Si no vols barrejar la columna dreta, afegeix `shuffle=false`.
+
+Cada element s'ajusta a la seva meitat de la graella, i cada fila és tan alta com les línies del seu costat més llarg. Una paraula més ampla que la columna es divideix per una síl·laba, amb el seu guionet, en la llengua del document i amb les regles de partició del llibre, igual que al text corregut i a les cel·les de les taules. Passa tant si `bodyText.hyphenation.enabled` està activat com si no.
 
 #### Classificar
 
@@ -364,6 +366,8 @@ El tauler **Revisió** del Sandbox i la funció `collectContentWarnings` t'avise
 - `exerciseNested`: un exercici niat dins d'un altre.
 - `solutionOutside`: un bloc `:::solution` o `:::hint` escrit fora d'un exercici (no s'imprimeix).
 
+La maquetació informa a més d'`exerciseOverflow` a `doc.contentWarnings` i al tauler de comprovacions. Salta quan una graella o una zona de resposta sobresurt de la caixa que la conté, per exemple en un marc d'una pàgina composta més estret que la columna. L'avís dona el tipus, l'ordinal i el número de l'exercici, la part dibuixada (`grid` o `area`), l'id del seu bloc (`blockId`) i quant sobresurt en punts (`overflowPt`). `collectContentWarnings` només llegeix el text font, de manera que no el pot detectar.
+
 ## Exercicis en HTML i EPUB
 
 Al visor HTML i als llibres EPUB, cada exercici cobra vida: el lector omple buits, clica opcions, marca afirmacions, uneix parelles (clicant un punt i l'altre o arrossegant), arrossega paraules a la seva columna o les tria en un menú, i omple caselles de graella. Després pot comprovar els encerts, consultar la solució o reiniciar l'activitat. La barra d'accions mostra només els botons útils en cada cas —no apareix «Comprova» si no hi ha res corregible, ni «Mostra la solució» si no n'hi ha cap, ni cap barra si no hi ha res a respondre.
@@ -413,3 +417,5 @@ const config: PostextConfig = {
 ```
 
 Tens la llista completa de propietats, tipus i valors per defecte a [Configuració › Exercicis](/ca/docs/configuration-exercises). A més, qualsevol estil d'exercici pot heretar el marc d'un [estil de requadre](/ca/docs/configuration-callouts) (`box`) per vestir-lo amb fons de color, vores o franges com la resta de caixes del llibre. La [skill postext-port](/ca/docs/skill) aplica exactament aquesta mateixa arquitectura quan migra a Postext els exercicis d'un llibre de text o d'un quadern existent.
+
+Les graelles, les columnes de relacionar i les zones de resposta es mesuren amb l'espai que té l'exercici on està escrit: la columna de text, menys el farciment, la franja lateral, les columnes d'icona i de marcador i la línia del marc de cada caixa escrita al voltant del bloc (`:::callout{type=…}`, unes dins d'altres), reduïda a una subcolumna per cada grup `:::columns` que l'envolti, i menys la caixa (`box`) del mateix estil d'exercici.
