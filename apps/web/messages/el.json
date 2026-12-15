@@ -7327,6 +7327,7 @@
     "wordExportDoneNotes": "Λήφθηκε το __file__, με __count__ σημειώσεις για όσα δείχνει διαφορετικά το Word.",
     "wordExportDoneNotesOne": "Λήφθηκε το __file__, με μία σημείωση για όσα δείχνει διαφορετικά το Word.",
     "idmlExport": "Εξαγωγή σε InDesign (IDML)",
+    "markdownMoreActions": "Περισσότερες ενέργειες",
     "idmlExportTitle": "Εξαγωγή σε InDesign",
     "idmlExportIntro": "Όλο το βιβλίο, σελιδοποιημένο όπως στο PDF, ως πακέτο IDML για άνοιγμα στο InDesign. Μεταφέρονται τα πλαίσια, τα στιλ, το κείμενο και οι εικόνες.",
     "idmlExportAction": "Λήψη .idml",

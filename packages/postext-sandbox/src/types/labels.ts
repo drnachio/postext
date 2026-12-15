@@ -6976,6 +6976,8 @@ export interface SandboxLabels {
   wordExportDoneNotes: string;
   wordExportDoneNotesOne: string;
   idmlExport: string;
+  /** Name of the Markdown panel header menu holding the less used actions (#2224). */
+  markdownMoreActions: string;
   idmlExportTitle: string;
   idmlExportIntro: string;
   idmlExportAction: string;

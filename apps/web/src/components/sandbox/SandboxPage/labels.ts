@@ -6718,6 +6718,7 @@ export function buildSandboxLabels(t: SandboxTranslator): SandboxLabels {
     wordExportDoneNotes: t("wordExportDoneNotes"),
     wordExportDoneNotesOne: t("wordExportDoneNotesOne"),
     idmlExport: t("idmlExport"),
+    markdownMoreActions: t("markdownMoreActions"),
     idmlExportTitle: t("idmlExportTitle"),
     idmlExportIntro: t("idmlExportIntro"),
     idmlExportAction: t("idmlExportAction"),

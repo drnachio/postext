@@ -7327,6 +7327,7 @@
     "wordExportDoneNotes": "__file__ heruntergeladen, mit __count__ Hinweisen darauf, was Word anders zeigt.",
     "wordExportDoneNotesOne": "__file__ heruntergeladen, mit einem Hinweis darauf, was Word anders zeigt.",
     "idmlExport": "Nach InDesign exportieren (IDML)",
+    "markdownMoreActions": "Weitere Aktionen",
     "idmlExportTitle": "Nach InDesign exportieren",
     "idmlExportIntro": "Das ganze Buch, gesetzt wie im PDF, als IDML-Paket zum Öffnen in InDesign. Rahmen, Formate, Text und Bilder kommen mit.",
     "idmlExportAction": ".idml herunterladen",

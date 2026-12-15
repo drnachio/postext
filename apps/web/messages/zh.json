@@ -7327,6 +7327,7 @@
     "wordExportDoneNotes": "已下载__file__，另有__count__条关于Word显示差异的说明。",
     "wordExportDoneNotesOne": "已下载__file__，另有1条关于Word显示差异的说明。",
     "idmlExport": "导出到 InDesign（IDML）",
+    "markdownMoreActions": "更多操作",
     "idmlExportTitle": "导出到 InDesign",
     "idmlExportIntro": "整本书按 PDF 的排版，生成可在 InDesign 中打开的 IDML 包。框架、样式、文字和图片都会带过去。",
     "idmlExportAction": "下载 .idml",

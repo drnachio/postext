@@ -7327,6 +7327,7 @@
     "wordExportDoneNotes": "S'ha baixat __file__, amb __count__ avisos sobre el que el Word mostra d'una altra manera.",
     "wordExportDoneNotesOne": "S'ha baixat __file__, amb un avís sobre el que el Word mostra d'una altra manera.",
     "idmlExport": "Exporta a InDesign (IDML)",
+    "markdownMoreActions": "Més accions",
     "idmlExportTitle": "Exporta a InDesign",
     "idmlExportIntro": "El llibre sencer, compost com al PDF, en un paquet IDML per obrir amb InDesign. Hi passen els marcs, els estils, el text i les imatges.",
     "idmlExportAction": "Baixa el .idml",

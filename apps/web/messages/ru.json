@@ -7327,6 +7327,7 @@
     "wordExportDoneNotes": "Файл __file__ скачан. Замечаний о том, что Word покажет иначе: __count__.",
     "wordExportDoneNotesOne": "Файл __file__ скачан. Одно замечание о том, что Word покажет иначе.",
     "idmlExport": "Экспортировать в InDesign (IDML)",
+    "markdownMoreActions": "Другие действия",
     "idmlExportTitle": "Экспорт в InDesign",
     "idmlExportIntro": "Вся книга, свёрстанная как в PDF, в пакете IDML для InDesign. Переносятся фреймы, стили, текст и иллюстрации.",
     "idmlExportAction": "Скачать .idml",

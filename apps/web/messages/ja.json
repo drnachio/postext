@@ -7327,6 +7327,7 @@
     "wordExportDoneNotes": "__file__をダウンロードしました。Wordでの表示が異なる点が__count__件あります。",
     "wordExportDoneNotesOne": "__file__をダウンロードしました。Wordでの表示が異なる点が1件あります。",
     "idmlExport": "InDesign に書き出す（IDML）",
+    "markdownMoreActions": "その他の操作",
     "idmlExportTitle": "InDesign に書き出す",
     "idmlExportIntro": "本全体を PDF と同じ組版で、InDesign で開く IDML パッケージにします。フレーム、スタイル、テキスト、画像が引き継がれます。",
     "idmlExportAction": ".idml をダウンロード",
