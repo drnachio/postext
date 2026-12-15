@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 149 · Manga read right to left, lettered vertically ══════
 // https://postext.dev/en/cookbook/manga-right-to-left
 // Code: MIT · Story: written for the recipe (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Zen Antique, Comic Neue and six more (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Zen Antique, Comic Neue and six more (SIL OFL 1.1) · Needs postext ≥ 1.137.14
 // Two pages of a kendo manga: the Japanese original, then the same pages lettered again.
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, loadVerticalAlternates,
@@ -30,17 +30,29 @@ const colorPalette = [
 // The engine's lettering and sound-effect faces per language (defaultComicFont and
 // defaultComicSfxFont), written out so FONTS and the PDF know them.
 const EDITIONS = {
-  ja: { locale: 'ja', faces: ['Zen Antique', 'Dela Gothic One'] },
-  en: { locale: 'en-us', faces: ['Comic Neue', 'Bangers'] },
-  es: { locale: 'es', faces: ['Comic Neue', 'Bangers'] },
-  ca: { locale: 'ca', faces: ['Comic Neue', 'Bangers'] },
-  pt: { locale: 'pt-BR', faces: ['Comic Neue', 'Bangers'] },
-  fr: { locale: 'fr', faces: ['Comic Neue', 'Bangers'] },
-  de: { locale: 'de', faces: ['Comic Neue', 'Bangers'] },
-  it: { locale: 'it', faces: ['Comic Neue', 'Bangers'] },
-  zh: { locale: 'zh-Hans', faces: ['Noto Sans SC', 'ZCOOL KuaiLe'] },
-  ar: { locale: 'ar', faces: ['Playpen Sans Arabic', 'Lalezar'] },
+  ja: { locale: 'ja', faces: ['Zen Antique', 'Dela Gothic One'],
+    cast: ['道場', '花', '空', '森先生'] },
+  en: { locale: 'en-us', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Dojo', 'Hana', 'Sora', 'Coach Mori'] },
+  es: { locale: 'es', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Dojo', 'Hana', 'Sora', 'Entrenador Mori'] },
+  ca: { locale: 'ca', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Dojo', 'Hana', 'Sora', 'Entrenador Mori'] },
+  pt: { locale: 'pt-BR', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Dojô', 'Hana', 'Sora', 'Treinador Mori'] },
+  fr: { locale: 'fr', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Dojo', 'Hana', 'Sora', 'Entraîneur Mori'] },
+  de: { locale: 'de', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Dojo', 'Hana', 'Sora', 'Trainer Mori'] },
+  it: { locale: 'it', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Dojo', 'Hana', 'Sora', 'Allenatore Mori'] },
+  zh: { locale: 'zh-Hans', faces: ['Noto Sans SC', 'ZCOOL KuaiLe'],
+    cast: ['道场', '花', '空', '森老师'] },
+  ar: { locale: 'ar', faces: ['Playpen Sans Arabic', 'Lalezar'],
+    cast: ['القاعة', 'هانا', 'سورا', 'المدرّب موري'] },
 };
+const SPEAKERS = ['dojo', 'hana', 'sora', 'mori'];
+const castFor = (lang) => SPEAKERS.map((id, i) => ({ id, name: EDITIONS[lang].cast[i] }));
 
 // #region answer: the art reads right to left, so every edition does
 const comics = (lang) => ({
@@ -59,6 +71,7 @@ const comics = (lang) => ({
     writingMode: lang === 'zh' ? 'vertical' : 'auto',
   },
   balloonStyles: balloons(),
+  cast: castFor(lang),
 });
 // #endregion
 
@@ -69,11 +82,11 @@ const balloons = () => [
   { id: 'thought', fill: col('paper'), stroke: col('ink') },
   { id: 'inner', fill: col('tone'), stroke: col('tone'), strokeWidth: pt(0), italic: false },
   { id: 'caption', fill: col('paper'), stroke: col('ink'), strokeWidth: pt(0.5) },
-  { id: 'sfx', color: col('ink'), haloColor: col('paper') },
+  { id: 'sfx', bold: false, color: col('ink'), haloColor: col('paper') },
 ];
 // #endregion
 
-const config = () => ({
+const config = {
   // Each edition's language, written out (gotcha: ja-locale-tag); the original is built
   // with 'ja' in every edition (edition('ja') below).
   locale: t({ ja: 'ja', en: 'en-us', es: 'es', ca: 'ca', zh: 'zh-Hans', ar: 'ar', pt: 'pt-BR',
@@ -85,18 +98,26 @@ const config = () => ({
     margins: { top: mm(13), bottom: mm(15), left: mm(11), right: mm(11), mirror: true },
   },
   bodyText: {
-    fontFamily: 'Zen Antique', fontSize: pt(9), lineHeight: pt(15), color: col('ink'),
+    fontFamily: EDITIONS[LANG].faces[0], fontSize: pt(9), lineHeight: pt(15), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    avoidRunts: true,
   },
-  headings: { fontFamily: 'Zen Antique', color: col('ink'),
+  headings: { fontFamily: EDITIONS[LANG].faces[0], fontWeight: 400, color: col('ink'),
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] }, // the H1 break
   header: { elements: [] }, // comic pages are all panels: no running heads, no folios
   footer: { elements: [] },
   comics: comics(LANG),
-});
+  htmlViewer: { overrides: { page: { margins: { mirror: false } } } },
+};
 // Another edition changes the language, and with it the faces, the writing mode and the
 // house rules of the lettering. Nothing else: not the page, not the panels.
-const edition = (lang) => ({ ...config(), locale: EDITIONS[lang].locale, comics: comics(lang) });
+const edition = (lang) => ({
+  ...config,
+  locale: EDITIONS[lang].locale,
+  bodyText: { ...config.bodyText, fontFamily: EDITIONS[lang].faces[0] },
+  headings: { ...config.headings, fontFamily: EDITIONS[lang].faces[0] },
+  comics: comics(lang),
+});
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: this edition's lettering
@@ -270,8 +291,10 @@ async function loadEdition(lang) {
   const faces = { [face]: FONTS[face], [sfx]: FONTS[sfx] };
   if (['ja', 'zh'].includes(lang)) { // CJK: only the files that hold these characters
     const effects = [...text.matchAll(SFX)].map((m) => m[1]).join('');
-    await loadCjkFonts({ [face]: FONTS[face] }, text.replace(SFX, ''), { vertical: true });
-    await loadCjkFonts({ [sfx]: FONTS[sfx] }, effects, { vertical: true });
+    await Promise.all([
+      loadCjkFonts({ [face]: FONTS[face] }, text.replace(SFX, ''), { vertical: true }),
+      loadCjkFonts({ [sfx]: FONTS[sfx] }, effects, { vertical: true }),
+    ]);
   }
   if (lang === 'ar') await loadArabicFonts(faces, text);
   await loadComicFonts(faces, text); // the bold and italic the faces do not ship
@@ -282,8 +305,10 @@ async function loadEdition(lang) {
 // #region editions: the original on the right-hand page, this edition's lettering facing it
 const FACING = LANG === 'ja' ? 'en' : LANG; // Japanese readers see the English edition
 const TEXT = { ja: original, [FACING]: LANG === 'ja' ? english : markdown };
-await loadFonts(FONTS, Object.values(TEXT).join('\n'));
-const resources = await panels();
+const [, resources] = await Promise.all([
+  loadFonts(FONTS, Object.values(TEXT).join('\n')),
+  panels(),
+]);
 const build = async (lang) => { // the same pictures and page; this language's lettering
   await loadEdition(lang);
   return withLoadedFonts(() => buildDocument({ markdown: TEXT[lang], resources,
