@@ -538,6 +538,39 @@ describe('a weight or slant the family has no face for (#650)', () => {
     expect(report.synthesized.map(key)).not.toContain('Body Serif 700 normal');
     expect(report.loaded.map(key)).toContain('Body Serif 400 normal');
   });
+
+  it('skips unrendered block lines on hidden and designOverlay headings (#2229)', () => {
+    const slot = {
+      enabled: true,
+      minHeight: { value: 24, unit: 'mm' as const },
+      slot: {
+        elements: [{
+          kind: 'text' as const,
+          id: 'title',
+          content: '{titleText}',
+          fontFamily: 'Display Sans',
+          fontSize: pt(20),
+          fontWeight: 800,
+          inlineMarks: true,
+          placement: { anchor: { to: 'container' as const, edge: 'top-left' as const }, offset: { x: pt(0), y: pt(0) } },
+        }],
+      },
+    };
+    const cfg: PostextConfig = {
+      bodyText: { fontFamily: 'Body Serif' },
+      headings: { fontFamily: 'Label Sans', fontWeight: 600, levels: [{ level: 1, breakBefore: { enabled: false } }] },
+      headingStyles: [
+        { id: 'lead', span: 'page', advancedDesign: slot },
+        { id: 'mid', span: 'page', spanBreak: false, advancedDesign: slot },
+      ],
+    };
+    const md = '# *Pneumocystis* One {style="lead"}\n\nParagraph one.\n\n# *Pneumocystis* Two {style="mid"}\n\nParagraph two.';
+    const doc = buildDocument({ markdown: md }, cfg, undefined, { fontSet: null });
+    const faces = documentFontFaces(doc).map(key);
+    expect(faces).toEqual(expect.arrayContaining(['Display Sans 800 normal', 'Display Sans 800 italic', 'Body Serif 400 normal']));
+    expect(faces).not.toContain('Label Sans 600 italic');
+    expect(faces).not.toContain('Label Sans 600 normal');
+  });
 });
 
 describe('a config changed in place', () => {

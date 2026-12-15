@@ -112,7 +112,7 @@ Although it is not certain that the increase in KS and PC pneumonia is restricte
 # Notifiable Diseases — United States {style="back" kicker="From the issue of July 3, 1981" dateline="25th week ending June 27, 1981 · Vol. 30, No. 25 · p. 308"}
 
 :::paragraphs{style="editor"}
-Each weekly issue carried the counts of notifiable diseases that the states reported to CDC. The summary table of the July 3 issue is reprinted as it was printed (:ref{id="tbl-notifiable"}).
+Each weekly issue carried the counts of notifiable diseases that the states reported to CDC. The summary table from the July 3 issue is reproduced as originally printed (:ref{id="tbl-notifiable"}).
 :::
 
 ::resource{id="tbl-notifiable"}

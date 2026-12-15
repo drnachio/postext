@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "outbreak-report-bulletin",
-  "sourceHash": "ee598bb8d880432a5a2a75e4f05d0013f63a8e6dba29c33da44024e22a41717a",
+  "sourceHash": "d7f25f3529ac35350048831974b7e6a43c647f70859095d1eea535374b22e260",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.14",
+    "postextPdf": "1.137.14",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.578Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T19:02:23.459Z",
   "variants": {
     "en": {
-      "hash8": "443046b0",
-      "vdtHash": "49368a728f46d7d24af625df89c8396c43e30bca",
+      "hash8": "9ea8e23c",
+      "vdtHash": "15c42603e93b612f85378490db05d50203a9cadb",
       "timings": {
-        "importMs": 843,
-        "fontsMs": 343,
-        "buildMs": 201,
-        "totalMs": 2919,
+        "importMs": 516,
+        "fontsMs": 70,
+        "buildMs": 199,
+        "totalMs": 1532,
         "builds": 1
       },
       "specimen": {
@@ -36,11 +36,12 @@
         },
         "families": [
           "IBM Plex Sans Condensed",
+          "IBM Plex Sans Condensed@tnum",
           "IBM Plex Serif",
           "Libre Franklin"
         ],
         "pages": 6,
-        "ownLines": 180
+        "ownLines": 205
       },
       "pages": [
         {
@@ -106,7 +107,7 @@
           "h": 1294,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 80334,
+          "bytes": 80830,
           "alt": "Opening page 6: Notifiable Diseases — United States. Table 1. Summary — cases of specified notifiable diseases, United States."
         }
       ],
@@ -142,18 +143,18 @@
       },
       "pdf": {
         "file": "outbreak-report-bulletin.pdf",
-        "bytes": 172908,
+        "bytes": 186010,
         "pages": 6
       },
       "sandbox": {
         "file": "outbreak-report-bulletin.postext",
-        "bytes": 95641,
+        "bytes": 96607,
         "folio": "0cf5d184",
         "chapters": [
           {
             "pages": 6,
-            "hash": "760ea2e9cda6f7c5",
-            "lines": "f9f2eeb4804c0cf6"
+            "hash": "f4a547986a51e888",
+            "lines": "ec36e3f72b2a6acf"
           }
         ]
       },
@@ -175,6 +176,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -207,6 +209,7 @@
           "citations.bibliography.labelAlign",
           "citations.bibliography.lineHeight",
           "citations.bibliography.scope",
+          "citations.hyphenateNames",
           "citations.marker",
           "citations.numbering",
           "citations.style",
@@ -277,6 +280,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -325,6 +335,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerBold",
           "tableStyle.headerColor",
@@ -348,6 +359,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -356,8 +368,8 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 567,
-        "designElements": 26,
+        "configLeaves": 882,
+        "designElements": 47,
         "directives": [
           ":::paragraphs",
           ":::bibliography",
@@ -374,6 +386,21 @@
           "table": 3
         },
         "fonts": [
+          {
+            "family": "IBM Plex Sans Condensed@tnum",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "IBM Plex Sans Condensed@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "IBM Plex Sans Condensed@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "IBM Plex Sans Condensed",
             "weight": 400,
@@ -423,6 +450,7 @@
         "features": [
           "citation-styles",
           "figure-citations",
+          "figure-styles",
           "footnotes",
           "generated-bibliography",
           "heading-attributes",
@@ -436,6 +464,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "table-model",
           "table-styles"
@@ -458,16 +487,6 @@
             "check": "C20",
             "severity": "warn",
             "detail": "the edition's images weigh 1.07 MB (warning at 0.9 MB for 6 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           }
         ]
       }
