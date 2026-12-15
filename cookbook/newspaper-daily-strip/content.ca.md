@@ -4,7 +4,7 @@ subtitle: "En Pip i l’Otto fan deu anys · Cartes al glaç"
 publishDate: "Dissabte, 17 d’octubre de 2026"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: EN PIP I L’OTTO · Diumenge al glaç
 pip: Otto, tens una fleca. Per què pesques?

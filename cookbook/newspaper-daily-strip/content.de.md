@@ -4,7 +4,7 @@ subtitle: "Zehn Jahre Pip & Otto · Post an die Scholle"
 publishDate: "Samstag, 17. Oktober 2026"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: PIP & OTTO · Sonntag auf der Scholle
 pip: Otto, du hast eine Bäckerei. Warum angelst du?
@@ -38,13 +38,13 @@ Ines Barlow zeichnet seit zehn Jahren an jedem Werktagmorgen einen Pinguin und e
 
 Barlow wuchs über der Bäckerei ihrer Eltern in der Harrow Road auf – daher die Croissants. Der Pinguin kam erst später, mit einer Postkarte, die ihre Großmutter aus Kapstadt geschickt hatte. „Mit neun habe ich Pip auf die Rückseite eines Bestellblocks gezeichnet. Den Schal hatte er schon. Für Otto habe ich noch zwanzig Jahre gebraucht.“
 
-Im Sommer 2016 schickte sie dem Kurier ihre ersten sechs Strips, mit einem Begleitschreiben von einer Zeile. Der damalige Comicredakteur Martin Fry druckte sie einen Monat lang zur Probe. Die Probezeit ist bis heute nicht zu Ende. Fry, inzwischen im Ruhestand, bekommt den Strip noch immer einen Tag früher mit der Post. „Er sagt mir, wenn ein Witz schwach ist“, sagt Barlow. „Meistens hat er recht.“
+Im Sommer 2016 schickte sie dem Kurier ihre ersten sechs Strips, begleitet von nur einer Zeile. Comicredakteur Martin Fry druckte sie einen Monat lang zur Probe. Die Probezeit ist bis heute nicht zu Ende. Fry, inzwischen im Ruhestand, bekommt den Strip noch immer einen Tag früher mit der Post. „Er sagt mir, wenn ein Witz schwach ist“, sagt Barlow. „Meistens hat er recht.“
 
 Die Arbeit beginnt am Montag mit fünf Bleistiftskizzen auf A4-Bögen, vier Kästen pro Bogen. Bis Mittwoch sind sie getuscht und koloriert. Die Bilder gehen ohne ein einziges Wort an die Zeitung; der Text kommt getrennt, als kurzes Skript: wer spricht, in welchem Bild und was. Ein Geräusch bekommt eine eigene Zeile.
 
 Damit fing sie 2019 bei der französischen Ausgabe an. „Einen Strip zweimal von Hand zu lettern kostete mich eine Woche“, sagt sie. „Heute setzt jede Zeitung den Text in ihrer eigenen Sprache, und die Sprechblasen werden um ihn herum gezeichnet.“ Die deutschen Zeitungen drucken *Frisch aus dem Ofen!*; die japanische Ausgabe stellt ihre Sprechblasen in senkrechte Spalten und liest die Bilder von rechts nach links, wie die arabische. Die Zeichnungen ändern sich nie.
 
-Die Vier-Bilder-Regel gilt sonntags nicht. Er nimmt eine halbe Seite ein, in Farbe, und Barlow behandelt ihn wie eine Kurzgeschichte: drei Bilder, ein langsamerer Witz und meistens ein Fisch. Der dieser Woche steht auf der Titelseite.
+Der Strip am Sonntag bricht mit der Regel der vier Bilder. Er nimmt eine halbe Seite ein, in Farbe, und Barlow behandelt ihn wie eine Kurzgeschichte: drei Bilder, ein langsamerer Witz und meistens ein Fisch. Der dieser Woche steht auf der Titelseite.
 
 Wie geht es weiter mit den beiden? „Otto wird Schlittschuhlaufen lernen“, sagt Barlow. „Es wird ihm keinen Spaß machen.“
 

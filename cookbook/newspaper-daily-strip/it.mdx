@@ -16,7 +16,7 @@ L’inserto fumetti di un giornale del fine settimana, *La Gazzetta di Corringto
 
 ### 1 · Scrivi la striscia dove la vuole il giornale
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Un `:::strip` ha il contenuto di una tavola (il suo `split`, le sue righe `::panel` e il loro copione), ma è un blocco nel testo ([strisce](/it/docs/comics#strisce)). Sulla copertina a una colonna la striscia domenicale è composta dove è scritta, alta 210 mm, e il sommario la segue. La sua suddivisione, `55 / * [40 | *]`, dà alla scena larga della pesca una striscia tutta sua e alle due gag una riga sotto. Una striscia non si divide mai: una che non ci sta passa intera alla pagina successiva.
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Un `:::strip` ha il contenuto di una tavola (il suo `split`, le sue righe `::panel` e il loro copione), ma è un blocco nel testo ([strisce](/it/docs/comics#strisce)). Sulla copertina a una colonna la striscia domenicale è composta dove è scritta, con `aspect=0.98` (circa 210 mm di altezza sul foglio tabloid, così le vignette mantengono le proporzioni sugli schermi più stretti), e il sommario la segue. La sua suddivisione, `55 / * [40 | *]`, dà alla scena larga della pesca una striscia tutta sua e alle due gag una riga sotto. Una striscia non si divide mai: una che non ci sta passa intera alla pagina successiva.
 
 <PageShot page={1} crop="0,0,1,0.8" caption="La copertina: la mezza pagina domenicale composta nel testo, con il sommario sotto." />
 

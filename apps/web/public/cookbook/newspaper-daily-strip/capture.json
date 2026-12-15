@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "newspaper-daily-strip",
-  "sourceHash": "cccaec5a1cfcafe3a4d3e1f7923aebd72939b7c219118f700f6f597dee1a418e",
+  "sourceHash": "f9c168d72086602d37c636cbed0957a137c48fb01f43e4183670fe87a1dba3bf",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.14",
+    "postextPdf": "1.137.14",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:00.610Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T20:04:18.875Z",
   "variants": {
     "en": {
-      "hash8": "148162b1",
-      "vdtHash": "d9c682beeac52135ee3e4c9c36073f95d284710d",
+      "hash8": "cfb42bc6",
+      "vdtHash": "fd57afcf889e66c80381d3dea6ce6983cc08ab06",
       "timings": {
-        "importMs": 684,
-        "fontsMs": 1695,
-        "buildMs": 356,
-        "totalMs": 3560,
+        "importMs": 923,
+        "fontsMs": 406,
+        "buildMs": 410,
+        "totalMs": 2402,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 110964,
+          "bytes": 110790,
           "alt": "Page 1."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 163992,
+          "bytes": 163906,
           "alt": "Opening page 2: Ten winters on the floe."
         }
       ],
@@ -88,18 +88,18 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 876939,
+        "bytes": 876930,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844122,
+        "bytes": 844497,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "2d0eb08f70fefd37",
-            "lines": "933cea0d09ff2e5f"
+            "hash": "0f291f11fac175a3",
+            "lines": "59fbf2ac3d030fba"
           }
         ]
       },
@@ -107,6 +107,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -170,6 +171,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -217,6 +221,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -253,12 +264,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 226,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -307,6 +319,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -317,6 +330,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -335,11 +349,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ca, zh, ar, ja, pt, fr, de, it"
@@ -353,13 +362,13 @@
       }
     },
     "es": {
-      "hash8": "0a010136",
-      "vdtHash": "f6983f5ca80140f967fbf06a3d7bd8ae8b3b184b",
+      "hash8": "7daf6d12",
+      "vdtHash": "88602e087524a9c9db08b278eee704077be8f1c5",
       "timings": {
-        "importMs": 1158,
-        "fontsMs": 766,
-        "buildMs": 452,
-        "totalMs": 3266,
+        "importMs": 909,
+        "fontsMs": 345,
+        "buildMs": 424,
+        "totalMs": 2372,
         "builds": 1
       },
       "specimen": {
@@ -380,7 +389,7 @@
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -391,7 +400,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 114372,
+          "bytes": 114432,
           "alt": "Página 1."
         },
         {
@@ -430,17 +439,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 880292,
+        "bytes": 880301,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844526,
+        "bytes": 844977,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "2cfe157140079a71",
+            "hash": "8d51e165d82db6d1",
             "lines": "60b54e3e22c0f496"
           }
         ]
@@ -449,6 +458,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -512,6 +522,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -559,6 +572,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -595,12 +615,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 226,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -649,6 +670,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -659,6 +681,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -677,16 +700,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ca, zh, ar, ja, pt, fr, de, it"
@@ -700,13 +713,13 @@
       }
     },
     "ca": {
-      "hash8": "fb8ee129",
-      "vdtHash": "77078fc8b1f22112a0feab59596e377ffa630a17",
+      "hash8": "c8505740",
+      "vdtHash": "28acf751fc9d961b53c4273c1024b878d99b4abd",
       "timings": {
-        "importMs": 1135,
-        "fontsMs": 719,
-        "buildMs": 342,
-        "totalMs": 3118,
+        "importMs": 905,
+        "fontsMs": 382,
+        "buildMs": 369,
+        "totalMs": 2346,
         "builds": 1
       },
       "specimen": {
@@ -727,7 +740,7 @@
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -738,7 +751,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113830,
+          "bytes": 113858,
           "alt": "Pàgina 1."
         },
         {
@@ -777,17 +790,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 879958,
+        "bytes": 879866,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844476,
+        "bytes": 845013,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "9810bbca10d34f2a",
+            "hash": "82c6c49ed5feee4a",
             "lines": "34ab206ad0669aba"
           }
         ]
@@ -796,6 +809,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -859,6 +873,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -906,6 +923,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -942,12 +966,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 226,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -996,6 +1021,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -1006,6 +1032,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -1024,16 +1051,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ca, en, es, zh, ar, ja, pt, fr, de, it"
@@ -1047,13 +1064,13 @@
       }
     },
     "zh": {
-      "hash8": "482b5436",
-      "vdtHash": "26dc742aaf33f95e1ec83442235fc4d2269214b2",
+      "hash8": "f55965e5",
+      "vdtHash": "785aa6dcad8b73603f1fbab99e954e8354e3af4a",
       "timings": {
-        "importMs": 588,
-        "fontsMs": 7455,
-        "buildMs": 336,
-        "totalMs": 10206,
+        "importMs": 912,
+        "fontsMs": 4151,
+        "buildMs": 324,
+        "totalMs": 6663,
         "builds": 1
       },
       "specimen": {
@@ -1074,7 +1091,7 @@
           "Noto Serif SC"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -1085,7 +1102,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 110658,
+          "bytes": 110582,
           "alt": "第 1 页。"
         },
         {
@@ -1124,17 +1141,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 1012134,
+        "bytes": 1012111,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844170,
+        "bytes": 844617,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "1d992ab493a07a86",
+            "hash": "d870a6c8b3450626",
             "lines": "2d51b6d063afa93c"
           }
         ]
@@ -1143,6 +1160,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -1206,6 +1224,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1253,6 +1274,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1289,12 +1317,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 227,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -1339,6 +1368,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -1349,6 +1379,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -1372,16 +1403,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: zh, en, es, ca, ar, ja, pt, fr, de, it"
@@ -1395,13 +1416,13 @@
       }
     },
     "ar": {
-      "hash8": "9fd79964",
-      "vdtHash": "1821f463af8bd97167ad92f01c8c6fbbed9cd1dd",
+      "hash8": "99513525",
+      "vdtHash": "d82c4f20c9a3e6ca4ba75e307054daa55ae03eec",
       "timings": {
-        "importMs": 1574,
-        "fontsMs": 873,
-        "buildMs": 424,
-        "totalMs": 3784,
+        "importMs": 910,
+        "fontsMs": 474,
+        "buildMs": 364,
+        "totalMs": 2468,
         "builds": 1
       },
       "specimen": {
@@ -1422,7 +1443,7 @@
           "Noto Naskh Arabic"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -1433,7 +1454,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113766,
+          "bytes": 113912,
           "alt": "الصفحة ١."
         },
         {
@@ -1473,17 +1494,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 892047,
+        "bytes": 892009,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 845206,
+        "bytes": 845660,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "2bec0f9d856f0ffd",
+            "hash": "427bf3e9df2070dd",
             "lines": "24dfd0f9488d77ff"
           }
         ]
@@ -1492,6 +1513,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -1555,6 +1577,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1602,6 +1627,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1638,12 +1670,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 226,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -1687,6 +1720,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "document-digits",
           "heading-attributes",
@@ -1700,6 +1734,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-geometry",
           "sound-effects",
           "text-direction"
@@ -1719,16 +1754,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ar, en, es, ca, zh, ja, pt, fr, de, it"
@@ -1742,13 +1767,13 @@
       }
     },
     "ja": {
-      "hash8": "128b30e2",
-      "vdtHash": "9cb44de90df0b6950a23fef233e7554708c65d85",
+      "hash8": "eb2d5f38",
+      "vdtHash": "05e3af2e780f681f8ed3acbaff9627abd7cfe12b",
       "timings": {
-        "importMs": 1604,
-        "fontsMs": 7885,
-        "buildMs": 339,
-        "totalMs": 10591,
+        "importMs": 930,
+        "fontsMs": 5356,
+        "buildMs": 357,
+        "totalMs": 7893,
         "builds": 1
       },
       "specimen": {
@@ -1769,7 +1794,7 @@
           "Noto Serif JP"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -1780,7 +1805,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116040,
+          "bytes": 116106,
           "alt": "1ページ。"
         },
         {
@@ -1791,7 +1816,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 170652,
+          "bytes": 170670,
           "alt": "章扉、2ページ：流氷の上の十の冬。"
         }
       ],
@@ -1820,17 +1845,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 1003532,
+        "bytes": 1003547,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 845375,
+        "bytes": 845879,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "55b5c38f5cb1ac41",
+            "hash": "4be024fbc62e6861",
             "lines": "2745efbca182e070"
           }
         ]
@@ -1839,6 +1864,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -1902,6 +1928,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1949,6 +1978,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1985,12 +2021,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 227,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -2035,6 +2072,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -2046,6 +2084,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -2069,16 +2108,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ja, en, es, ca, zh, ar, pt, fr, de, it"
@@ -2092,13 +2121,13 @@
       }
     },
     "pt": {
-      "hash8": "3f271f92",
-      "vdtHash": "ca5d35a92423076af3ded24708caeb1f1b39e71c",
+      "hash8": "4b72ad76",
+      "vdtHash": "955e9681d37f99c6fdd9b9631c869d027b0fb51f",
       "timings": {
-        "importMs": 1673,
-        "fontsMs": 673,
+        "importMs": 483,
+        "fontsMs": 334,
         "buildMs": 345,
-        "totalMs": 3355,
+        "totalMs": 1879,
         "builds": 1
       },
       "specimen": {
@@ -2119,7 +2148,7 @@
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -2130,7 +2159,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 114918,
+          "bytes": 114950,
           "alt": "Página 1."
         },
         {
@@ -2169,17 +2198,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 879414,
+        "bytes": 879388,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844639,
+        "bytes": 845111,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "692b48c2bf509f7a",
+            "hash": "327729a6d9ec17da",
             "lines": "413a2f9715920d99"
           }
         ]
@@ -2188,6 +2217,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -2251,6 +2281,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2298,6 +2331,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2334,12 +2374,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 226,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -2388,6 +2429,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -2398,6 +2440,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -2426,16 +2469,6 @@
             "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 2 −5‰ ““A regra é que a piada tem que cair no quarto qu…”, p. 2 −5‰ “Pip responde: Uma vez. Levei dois dias, e o Otto…”"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: pt, en, es, ca, zh, ar, ja, fr, de, it"
@@ -2449,13 +2482,13 @@
       }
     },
     "fr": {
-      "hash8": "3dfc15bd",
-      "vdtHash": "483fecb195d29f67692013e75019abd036ed7357",
+      "hash8": "119ec10b",
+      "vdtHash": "d787bece126a1b635d76dd23702e3f68337e6456",
       "timings": {
-        "importMs": 1983,
-        "fontsMs": 2212,
-        "buildMs": 405,
-        "totalMs": 5326,
+        "importMs": 671,
+        "fontsMs": 420,
+        "buildMs": 376,
+        "totalMs": 2098,
         "builds": 1
       },
       "specimen": {
@@ -2476,7 +2509,7 @@
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -2487,7 +2520,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116694,
+          "bytes": 116936,
           "alt": "Page 1."
         },
         {
@@ -2526,17 +2559,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 878332,
+        "bytes": 878275,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 845094,
+        "bytes": 845556,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "839e939ae529f498",
+            "hash": "46377f3edc1dedf8",
             "lines": "b795a46073ff3a74"
           }
         ]
@@ -2545,6 +2578,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -2608,6 +2642,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2655,6 +2692,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2691,12 +2735,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 226,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -2745,6 +2790,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -2755,6 +2801,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -2783,16 +2830,6 @@
             "detail": "3 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “À l’été 2016, elle a posté ses six premiers stri…”, p. 2 −5‰ “Enfant, Barlow vivait au-dessus de la boulangeri…”, p. 2 −5‰ “Le strip du dimanche fait exception à la règle d…”"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: fr, en, es, ca, zh, ar, ja, pt, de, it"
@@ -2806,13 +2843,13 @@
       }
     },
     "de": {
-      "hash8": "99a89d07",
-      "vdtHash": "e818b9eddfe75799b39f8ef92219931e12bb6256",
+      "hash8": "365b8db1",
+      "vdtHash": "1335d34e3222ff65bede9450cccb73d4bd8bc3dd",
       "timings": {
-        "importMs": 1135,
-        "fontsMs": 965,
-        "buildMs": 449,
-        "totalMs": 3656,
+        "importMs": 614,
+        "fontsMs": 613,
+        "buildMs": 346,
+        "totalMs": 2178,
         "builds": 1
       },
       "specimen": {
@@ -2833,7 +2870,7 @@
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -2844,7 +2881,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111980,
+          "bytes": 112080,
           "alt": "Seite 1."
         },
         {
@@ -2855,7 +2892,7 @@
           "h": 1348,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 185060,
+          "bytes": 185246,
           "alt": "Kapitelauftakt, Seite 2: Zehn Winter auf der Scholle."
         }
       ],
@@ -2883,18 +2920,18 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 879616,
+        "bytes": 879836,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844407,
+        "bytes": 844901,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "ff0827528dbca27e",
-            "lines": "0c08e21b4d28715f"
+            "hash": "0ab7293d09e70137",
+            "lines": "65b6959b3054ab59"
           }
         ]
       },
@@ -2902,6 +2939,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -2965,6 +3003,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -3012,6 +3053,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -3048,12 +3096,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 226,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -3102,6 +3151,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -3112,6 +3162,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -3121,9 +3172,9 @@
         "converged": true,
         "iterationCount": 3,
         "looseLines": {
-          "count": 1,
-          "share": 0.0132,
-          "worst": 2.72
+          "count": 0,
+          "share": 0,
+          "worst": 1.89
         },
         "raggedLines": {
           "count": 0
@@ -3138,11 +3189,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 2 −5‰ “Ines Barlow zeichnet seit zehn Jahren an jedem W…”, p. 2 −5‰ “„Die Regel ist, dass die Pointe im vierten Bild …”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -3163,13 +3209,13 @@
       }
     },
     "it": {
-      "hash8": "b7dc84ca",
-      "vdtHash": "de1c99f2f80ff6d7f89b842e72fe8380437f2f4d",
+      "hash8": "1e1c0b37",
+      "vdtHash": "2a93432336f7c6262e27e09f5b5362a8e3d293db",
       "timings": {
-        "importMs": 1657,
-        "fontsMs": 2079,
-        "buildMs": 418,
-        "totalMs": 6007,
+        "importMs": 436,
+        "fontsMs": 264,
+        "buildMs": 346,
+        "totalMs": 1687,
         "builds": 1
       },
       "specimen": {
@@ -3190,7 +3236,7 @@
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 183
+        "ownLines": 214
       },
       "pages": [
         {
@@ -3201,7 +3247,7 @@
           "h": 1348,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 115292,
+          "bytes": 115068,
           "alt": "Pagina 1."
         },
         {
@@ -3240,17 +3286,17 @@
       },
       "pdf": {
         "file": "newspaper-daily-strip.pdf",
-        "bytes": 879768,
+        "bytes": 879779,
         "pages": 2
       },
       "sandbox": {
         "file": "newspaper-daily-strip.postext",
-        "bytes": 844851,
+        "bytes": 845329,
         "folio": "bebc74ee",
         "chapters": [
           {
             "pages": 2,
-            "hash": "caaccafb81abcda3",
+            "hash": "a050e08fef7aca03",
             "lines": "6d54110b07eae759"
           }
         ]
@@ -3259,6 +3305,7 @@
         "apis": [
           "buildDocument",
           "decompressWoff2",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -3322,6 +3369,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -3369,6 +3419,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -3405,12 +3462,13 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 203,
+        "configLeaves": 226,
         "designElements": 4,
         "directives": [
           ":::strip",
@@ -3459,6 +3517,7 @@
           "comic-lettering",
           "comic-panel-art",
           "comic-panel-styles",
+          "comic-speakers",
           "comic-strips",
           "heading-attributes",
           "heading-styles",
@@ -3469,6 +3528,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "sound-effects"
         ],
@@ -3495,16 +3555,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “L’abitudine è nata nel 2019, con l’edizione fran…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

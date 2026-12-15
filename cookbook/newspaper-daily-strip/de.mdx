@@ -16,7 +16,7 @@ Die Comicbeilage einer Wochenendzeitung, *Corringtoner Kurier*, auf 230 × 310 m
 
 ### 1 · Den Strip dort schreiben, wo die Zeitung ihn haben will
 
-Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Ein `:::strip` hat den Inhalt einer Comicseite (sein `split`, seine Zeilen `::panel` und deren Skript), ist aber ein Block im Text ([Strips](/de/docs/comics#strips)). Auf dem einspaltigen Titelblatt steht der Sonntagsstrip dort, wo er geschrieben ist, 210 mm hoch, und der Inhalt folgt ihm. Seine Aufteilung, `55 / * [40 | *]`, gibt der breiten Angelszene eine eigene Reihe und den beiden Pointen eine Reihe darunter. Ein Strip teilt sich nie: Einer, der nicht passt, wandert ganz auf die nächste Seite.
+Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Ein `:::strip` hat den Inhalt einer Comicseite (sein `split`, seine Zeilen `::panel` und deren Skript), ist aber ein Block im Text ([Strips](/de/docs/comics#strips)). Auf dem einspaltigen Titelblatt steht der Sonntagsstrip dort, wo er geschrieben ist, mit `aspect=0.98` (rund 210 mm hoch auf dem Tabloidbogen, sodass die Panels auch auf schmaleren Bildschirmen ihre Proportionen behalten), und der Inhalt folgt ihm. Seine Aufteilung, `55 / * [40 | *]`, gibt der breiten Angelszene eine eigene Reihe und den beiden Pointen eine Reihe darunter. Ein Strip teilt sich nie: Einer, der nicht passt, wandert ganz auf die nächste Seite.
 
 <PageShot page={1} crop="0,0,1,0.8" caption="Das Titelblatt: die halbe Sonntagsseite im Text, der Inhalt darunter." />
 

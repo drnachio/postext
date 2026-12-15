@@ -1,13 +1,13 @@
 // ═══ Postext Cookbook · Nº 146 · A daily strip and a Sunday half page in the newspaper ═══
 // https://postext.dev/en/cookbook/newspaper-daily-strip
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Newsreader, Archivo Narrow, Comic Neue, Bangers and 12 more (OFL) · Needs postext ≥ 1.30.0
+// Fonts: Newsreader, Archivo Narrow, Comic Neue, Bangers + 12 more (OFL) · Needs postext ≥ 1.137.14
 //
 // Two pages of a newspaper's pull-out comics section: a four-panel daily strip across a
 // four-column page, under its article, and a Sunday half page with its own panel grid. Both
 // are :::strip blocks in the text: the columns end level over one as over a page-wide figure.
 import {
-  buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
+  buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -57,12 +57,12 @@ const label = (size, look = {}) => ({ fontFamily: LABEL, fontSize: pt(size), fon
 
 // #region answer: a page-wide daily strip and a Sunday half page, set in the columns
 // In the Markdown each strip is a fenced block, where the paper wants it:
-//   :::strip{split="55 / * [40 | *]" height=210mm}   the Sunday half page, on the cover
-//   :::strip{split="* | * | * | *" span=page}   the daily: four square panels
-// On the one-column cover the Sunday strip is set in the text, 210 mm deep. Inside, the daily
-// follows the article, as wide as its four columns, and the columns of the article end
-// level above it (placement=bottom would float it to the page's foot). A strip never
-// splits; one that does not fit moves to the next page.
+//   :::strip{split="55 / * [40 | *]" aspect=0.98}   the Sunday half page, on the cover
+//   :::strip{split="* | * | * | *" span=page}       the daily: four square panels
+// On the one-column cover the Sunday strip is set in the text at a near-square ratio (~210 mm
+// deep on the tabloid sheet). Inside, the daily follows the article, as wide as its four
+// columns, and the columns of the article end level above it (placement=bottom would float it
+// to the page's foot). A strip never splits; one that does not fit moves to the next page.
 // The panels, gutters and balloons come from the comics settings, as on a comic page.
 const comics = {
   gutter: { horizontal: mm(3), vertical: mm(3) },
@@ -71,10 +71,18 @@ const comics = {
   balloonStyles: [
     { id: 'speech', fill: col('paper'), stroke: col('ink') },
     { id: 'whisper', fill: col('paper'), stroke: col('ink') },
-    { id: 'shout', fill: col('paper'), stroke: col('ink') },
+    { id: 'shout', fill: col('paper'), stroke: col('ink'), ...(CJK && { bold: false }) },
     { id: 'caption', fill: col('accent'), stroke: col('accent'), color: col('paper'),
       fontFamily: LABEL, bold: true },
-    { id: 'sfx', fontFamily: SFX, color: col('accent'), haloColor: col('paper') },
+    { id: 'sfx', fontFamily: SFX, bold: false, color: col('accent'), haloColor: col('paper') },
+  ],
+  cast: [
+    { id: 'pip', name: t({ en: 'Pip', es: 'Pip', ca: 'Pip', zh: '皮普', ar: 'بيب', ja: 'ピップ',
+      pt: 'Pip', fr: 'Pip', de: 'Pip', it: 'Pip' }) },
+    { id: 'otto', name: t({ en: 'Otto', es: 'Otto', ca: 'Otto', zh: '奥托', ar: 'أوتو',
+      ja: 'オットー', pt: 'Otto', fr: 'Otto', de: 'Otto', it: 'Otto' }) },
+    { id: 'fish', name: t({ en: 'Fish', es: 'Pez', ca: 'Peix', zh: '小鱼', ar: 'السمكة',
+      ja: '魚', pt: 'Peixe', fr: 'Poisson', de: 'Fisch', it: 'Pesce' }) },
   ],
 };
 const layout = { layoutType: 'multiple', columnCount: 4, gutterWidth: mm(GUTTER),
@@ -98,7 +106,18 @@ const header = { elements: [
   { kind: 'rule', id: 'bar', thickness: pt(3), color: col('ink'), placement: across(24.5) },
 ] };
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): single-column flow, no print flag, scaled strip lettering.
+const screen = {
+  page: { margins: { top: mm(12), bottom: mm(12) } },
+  header: { elements: [] },
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false },
+    fontSize: pt(24), lineHeight: pt(28), marginTop: pt(LEAD * 1.5) }] },
+  headingStyles: [{ id: 'inside', layout: { layoutType: 'single' } }],
+  comics: { gutter: { horizontal: mm(2), vertical: mm(2) },
+    lettering: { fontSize: pt(5.5), inset: mm(0.8) } },
+};
+
+const config = {
   locale: t({ en: 'en-gb', es: 'es', ca: 'ca', ja: 'ja', zh: 'zh-Hans', ar: 'ar',
     pt: 'pt-BR', fr: 'fr', de: 'de', it: 'it' }),
   colorPalette, comics,
@@ -111,7 +130,7 @@ const config = () => ({
   bodyText: { fontFamily: TEXT, fontSize: pt(CJK ? 8.5 : 9), lineHeight: pt(LEAD),
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: CJK ? em(1) : mm(3), indentAfterHeading: false,
-    hyphenation: { enabled: true }, optimalLineBreaking: true,
+    hyphenation: { enabled: !CJK && LANG !== 'ar' }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: TEXT, fontWeight: 700, color: col('ink'),
     levels: [
@@ -127,7 +146,8 @@ const config = () => ({
   headingStyles: [{ id: 'inside', layout }],
   paragraphStyles: [
     { id: 'contents', fontFamily: LABEL, fontSize: pt(14), lineHeight: pt(LEAD * 1.5),
-      textAlign: 'left', firstLineIndent: pt(0), spaceBetween: pt(LEAD * 0.5) },
+      textAlign: 'left', firstLineIndent: pt(0), spaceBetween: pt(LEAD * 0.5),
+      marginBottom: pt(LEAD * 1.5) },
     { id: 'byline', ...label(8.5, { color: col('muted') }), textAlign: 'left',
       firstLineIndent: pt(0), marginBottom: pt(LEAD * 0.5) },
     { id: 'flush', firstLineIndent: pt(0), textAlign: 'left' }, // letters, ragged
@@ -142,7 +162,8 @@ const config = () => ({
       firstLineIndent: pt(0), paragraphSpacing: true } }],
   header,
   footer: { elements: [] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -256,7 +277,7 @@ const ALT = {
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face of the six editions; each edition loads the latin files of all of them and the
+// Every face of the ten editions; each edition loads the latin files of all of them and the
 // Chinese, Japanese or Arabic files of its own.
 const FONTS = {
   Newsreader: ['400', '400i', '700'],
@@ -279,24 +300,35 @@ const FONTS = {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const faces = Object.fromEntries([TEXT, LABEL, LETTERING, SFX].map((f) => [f, FONTS[f]]));
-await loadFonts(FONTS, markdown);
-await loadCjkFonts(faces, markdown);
-await loadArabicFonts(faces, markdown);
-await loadComicFonts({ [LETTERING]: FONTS[LETTERING], [SFX]: FONTS[SFX] }, markdown);
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, markdown);
+  await Promise.all([
+    loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }), // ja balloons are vertical
+    loadArabicFonts(faces, markdown),
+  ]);
+  await loadComicFonts({ [LETTERING]: FONTS[LETTERING], [SFX]: FONTS[SFX] }, markdown);
+};
 const panel = (id, url) => comicPanel(id, url, { ...ART[id], alt: ALT[id] });
-const resources = await Promise.all([
-  panel('po1', asset('po1.jpg')), panel('po2', asset('po2.jpg')), panel('po3', asset('po3.jpg')),
-  panel('po4', asset('po4.jpg')), panel('po5', asset('po5.jpg')), panel('po6', asset('po6.jpg')),
-  panel('po7', asset('po7.jpg')),
+const [, resources] = await Promise.all([
+  loadAllFonts(),
+  Promise.all([
+    panel('po1', asset('po1.jpg')), panel('po2', asset('po2.jpg')), panel('po3', asset('po3.jpg')),
+    panel('po4', asset('po4.jpg')), panel('po5', asset('po5.jpg')), panel('po6', asset('po6.jpg')),
+    panel('po7', asset('po7.jpg')),
+  ]),
 ]);
-const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A daily strip and a Sunday half page in the newspaper',
   es: 'Una tira diaria y media página dominical en el periódico',
-  pt: 'Uma tirinha diária e meia página de domingo no jornal',
-  fr: 'Un strip quotidien et une demi-page du dimanche dans le journal',
+  ca: 'Una tira diària i mitja pàgina de diumenge al diari',
+  zh: '报纸上的日更四格和周日半版',
+  ar: 'شريط يومي ونصف صفحة الأحد في الصحيفة',
+  ja: '新聞の4コマ漫画と日曜版の半ページ',
+  pt: 'Uma tira diária e meia página de domingo no jornal',
+  fr: 'Strip quotidien et demi-page du dimanche dans le journal',
   de: 'Ein Tagesstrip und eine halbe Sonntagsseite in der Zeitung',
-  it: 'Una striscia quotidiana e mezza pagina della domenica sul giornale' }) });
+  it: 'Una striscia quotidiana e una mezza pagina domenicale' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: comicPdfProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);
 

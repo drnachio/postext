@@ -16,7 +16,7 @@ O suplemento de quadrinhos de um jornal de fim de semana, *A Gazeta de Corringto
 
 ### 1 · Escrever a tira onde o jornal a quer
 
-O código é [a resposta curta](#a-resposta-curta) acima. Um `:::strip` tem o corpo de uma página de quadrinhos (o `split`, as linhas `::panel` e o roteiro delas), mas é um bloco do texto ([tiras](/pt/docs/comics#tiras)). Na capa, de uma coluna, a tira de domingo é composta onde está escrita, com 210 mm de altura, e o sumário vem depois dela. A divisão dela, `55 / * [40 | *]`, dá à cena larga da pescaria uma fileira própria e às duas piadas uma fileira embaixo. Uma tira nunca se divide: se não cabe, passa inteira para a página seguinte.
+O código é [a resposta curta](#a-resposta-curta) acima. Um `:::strip` tem o corpo de uma página de quadrinhos (o `split`, as linhas `::panel` e o roteiro delas), mas é um bloco do texto ([tiras](/pt/docs/comics#tiras)). Na capa, de uma coluna, a tira de domingo é composta onde está escrita, com `aspect=0.98` (cerca de 210 mm de altura na folha tabloide, mantendo as proporções dos quadros em telas mais estreitas), e o sumário vem depois dela. A divisão dela, `55 / * [40 | *]`, dá à cena larga da pescaria uma fileira própria e às duas piadas uma fileira embaixo. Uma tira nunca se divide: se não cabe, passa inteira para a página seguinte.
 
 <PageShot page={1} crop="0,0,1,0.8" caption="A capa: a meia página de domingo composta no texto, com o sumário embaixo." />
 

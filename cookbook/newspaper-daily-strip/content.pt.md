@@ -4,7 +4,7 @@ subtitle: "Pip e Otto fazem dez anos · Correio do gelo"
 publishDate: "Sábado, 17 de outubro de 2026"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: PIP E OTTO · Domingo no gelo
 pip: Otto, você tem uma padaria. Pra que pescar?

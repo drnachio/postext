@@ -4,7 +4,7 @@ subtitle: "Pip & Otto at ten · Letters to the floe"
 publishDate: "Saturday 17 October 2026"
 ---
 
-:::strip{split="55 / * [40 | *]" height=210mm}
+:::strip{split="55 / * [40 | *]" aspect=0.98}
 ::panel{art=po5}
 caption{at=top-start}: PIP & OTTO · Sunday on the floe
 pip: Otto, you own a bakery. Why do you fish?
