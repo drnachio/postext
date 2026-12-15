@@ -40,7 +40,7 @@ Los elementos de cabecera se pintan sobre la página y no reservan sitio, así q
 
 <Excerpt region="art" />
 
-El mapa es un recurso SVG con `placement: 'here'`, citado dentro del bloque del recuadro, así que queda bajo el título del recuadro, a su medida. No lleva rótulos: el texto de un SVG no puede usar las fuentes web de la página, y el pie dice qué es cada forma. La punta de flecha de la ruta del ferri es un trazado, porque un `<marker>` no sobreviviría a la exportación a PDF.
+El mapa es un recurso SVG con `placement: 'here'`, citado dentro del bloque del recuadro, así que queda bajo el título del recuadro, a su medida. Sus topónimos, la rosa de los vientos y la escala gráfica son elementos `<text>` en Barlow Condensed: importar `inlineSvgFonts` permite que `loadSvg` incruste la fuente dentro del SVG para que los rótulos se dibujen con la misma letra en canvas, HTML, EPUB y PDF. La punta de flecha de la ruta del ferri es un trazado, porque un `<marker>` no sobreviviría a la exportación a PDF.
 
 ## Variantes
 
@@ -61,4 +61,4 @@ Para un reportaje con menos fotos y párrafos más largos, mira <RecipeLink slug
 
 - Una foto a dos columnas encabeza dos columnas que siguen vacías. Si se cita en la segunda columna, no encuentra ese par en su página, porque solo queda la tercera, y espera a la siguiente.
 - El reportaje está ajustado para terminar a la misma altura en la sexta página, bajo la foto del puerto. Después de editar, comprueba que la última página sigue llena: con unas líneas menos, la foto se va a una página para ella sola.
-- Con líneas de 40 caracteres, un párrafo justificado tiene pocos puntos de corte. `maxJustifyTracking: 15` deja que una línea que no cabe con el doble del espacio normal tome hasta 0,015 em de espaciado entre letras. Las líneas finales de una sola palabra se arreglan retocando el texto, como en estas páginas.
+- Con líneas de 40 caracteres, un párrafo justificado tiene pocos puntos de corte. `maxJustifyTracking: 15` deja que una línea que no cabe con el doble del espacio normal tome hasta 0,015 em de espaciado entre letras, y `avoidRunts: true` evita automáticamente las líneas finales de una sola palabra en estas columnas estrechas.

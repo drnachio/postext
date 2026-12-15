@@ -40,7 +40,7 @@ Les éléments d’en-tête se peignent par-dessus la page et ne réservent aucu
 
 <Excerpt region="art" />
 
-La carte est une ressource SVG avec `placement: 'here'`, citée dans le bloc de l’encadré : elle se place donc sous le titre de l’encadré, à sa justification. Elle ne contient aucun texte : le texte d’un SVG ne peut pas utiliser les polices web de la page, et c’est la légende qui désigne les formes. La pointe de flèche sur la route du ferry est un tracé, car un `<marker>` ne survivrait pas à un export PDF.
+La carte est une ressource SVG avec `placement: 'here'`, citée dans le bloc de l’encadré : elle se place donc sous le titre de l’encadré, à sa justification. Ses toponymes, la flèche du nord et l’échelle sont des éléments `<text>` en Barlow Condensed : l’import d’`inlineSvgFonts` permet à `loadSvg` d’incorporer la police dans le SVG afin que les libellés s’affichent dans le même caractère sur canvas, HTML, EPUB et PDF. La pointe de flèche sur la route du ferry est un tracé, car un `<marker>` ne survivrait pas à un export PDF.
 
 ## Variantes
 
@@ -61,4 +61,4 @@ Pour un reportage avec moins d’images et des paragraphes plus longs, voir <Rec
 
 - Une photo sur deux colonnes coiffe deux colonnes encore vides. Citée dans la deuxième colonne, elle ne trouve pas une telle paire sur sa page, puisqu’il ne reste que la troisième colonne, et attend la page suivante.
 - L’article est calibré pour finir à hauteur égale sur la sixième page, sous la photo du port. Après une modification, vérifiez que la dernière page se remplit toujours : quelques lignes de moins, et la photo passe sur une page à elle.
-- Avec des lignes de 40 caractères, un paragraphe justifié a peu de points de coupure. `maxJustifyTracking: 15` permet à une ligne qui ne tient pas dans deux fois l’espace normale de prendre à la place jusqu’à 0,015 em d’approche. Corrigez une dernière ligne d’un seul mot en retouchant le texte, comme on l’a fait pour ces pages.
+- Avec des lignes de 40 caractères, un paragraphe justifié a peu de points de coupure. `maxJustifyTracking: 15` permet à une ligne qui ne tient pas dans deux fois l’espace normale de prendre à la place jusqu’à 0,015 em d’approche, et `avoidRunts: true` évite automatiquement les dernières lignes d’un seul mot dans ces colonnes étroites.

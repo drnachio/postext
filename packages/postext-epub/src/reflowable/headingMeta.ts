@@ -53,6 +53,17 @@ function designBlockItems(b: VDTDesignTextBlock, italic: boolean): InlineItem[] 
   return out;
 }
 
+function hasStyledRuns(b: VDTDesignTextBlock, italic: boolean): boolean {
+  const baseWeight = parseFontString(b.fontString)?.weight ?? 400;
+  return b.lines.some((l) => l.runs?.some((r) => {
+    if (r.leader || !r.text) return false;
+    if (r.baselineShift) return true;
+    const p = parseFontString(r.fontString);
+    return (p ? p.style === 'italic' : italic) !== italic
+      || ((p?.weight ?? baseWeight) >= 600) !== (baseWeight >= 600);
+  }) ?? false);
+}
+
 function isCompositeAttrElement(
   el: ResolvedDesignElement | undefined,
   attrs: Record<string, string> | undefined,
@@ -93,15 +104,26 @@ export function headingDesignMeta(
     );
     if (!b.attr && !composite) continue;
     const italic = /\bitalic\b/i.test(b.fontString);
-    const hasRuns = b.lines.some((l) => (l.runs?.length ?? 0) > 0);
-    if (composite || hasRuns) {
-      const text = b.lines.map((l) => l.text).join(' ').trim();
+    const cap = b.elementId
+      ? design.blocks.find((d): d is VDTDesignTextBlock => d.kind === 'text' && d.elementId === `${b.elementId}-dropcap`)
+      : undefined;
+    const capText = cap ? cap.lines.map((l) => l.text).join('') : '';
+    if (composite || hasStyledRuns(b, italic)) {
+      const text = (capText + b.lines.map((l) => l.text).join(' ')).trim();
       if (!text || seen.has(text)) continue;
       seen.add(text);
       const items = designBlockItems(b, italic);
+      if (capText && items.length > 0) {
+        const first = items[0]!;
+        if (first.t === 'text' && !first.fmt.bold && !first.fmt.script && Boolean(first.fmt.italic) === italic) {
+          items[0] = { ...first, text: capText + first.text };
+        } else {
+          items.unshift({ t: 'text', text: capText, fmt: italic ? { italic: true } : {} });
+        }
+      }
       if (items.length > 0) entries.push({ text, items });
     } else {
-      const raw = (attrs?.[b.attr!] ?? b.lines.map((l) => l.text).join(' ')).trim();
+      const raw = (attrs?.[b.attr!] ?? (capText + b.lines.map((l) => l.text).join(' '))).trim();
       const text = raw.split(/(?:\\n|\r?\n)+/).map((s) => s.trim()).filter(Boolean).join(', ');
       if (!text || seen.has(text)) continue;
       seen.add(text);

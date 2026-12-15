@@ -1785,4 +1785,33 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(ch1).toContain('<aside class="pt-callout pt-callout-imprint pt-break-before">');
     expect(ch1).toContain('<p class="pt-callout-title">Imprint</p>\n<p>First line.</p>');
   });
+
+  it('preserves drop-cap initials on justified and inline-marked {attr.*} heading design blocks (#2215)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      headings: {
+        levels: [{
+          level: 1,
+          advancedDesign: {
+            enabled: true,
+            minHeight: pt(160),
+            slot: {
+              elements: [
+                { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(20), placement: { anchor: { to: 'container', edge: 'top-left' } } },
+                { kind: 'text', id: 'lead', content: '{attr.lead}', fontSize: pt(10), align: 'justify', dropCap: { lines: 3 }, placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: pt(0), y: pt(28) }, size: { width: pt(180) } } },
+                { kind: 'text', id: 'note', content: '{attr.note}', fontSize: pt(10), inlineMarks: true, dropCap: { lines: 2 }, placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: pt(0), y: pt(96) }, size: { width: pt(180) } } },
+              ],
+            },
+          },
+        }],
+      },
+    };
+    const md = '# Salt Rakers {lead="At five in the morning the brine in the pans has the colour of pewter and stays cool until sunrise." note="By *dawn* the salt rolls into a ridge along the eastern edge of the basin."}\n\nBody paragraph.';
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('At five in the morning the brine');
+    expect(ch1).toContain('By <em>dawn</em> the salt rolls');
+  });
 });
