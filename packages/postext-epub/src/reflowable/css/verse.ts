@@ -93,7 +93,8 @@ export function createVerseRules(deps: VerseRulesDeps) {
       ? cs.label.background : undefined;
     out.push(rule('.pt-code-title', [
       fam(titleFace),
-      'font-weight: bold',
+      cs.titleStyle?.fontSize && `font-size: ${round(dimensionToPx(cs.titleStyle.fontSize, dpi, codePx) / codePx)}em`,
+      `font-weight: ${cs.titleStyle?.fontWeight ?? 'bold'}`,
       color(titleColor),
       titleBg && 'display: inline-block',
       titleBg && color(titleBg, 'background-color'),

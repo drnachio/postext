@@ -1100,6 +1100,25 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(css).toContain('aside.pt-callout .pt-chip strong, aside.pt-callout .pt-chip b, aside.pt-callout .pt-chip em, aside.pt-callout .pt-chip i {\n  color: inherit;\n}');
   });
 
+  it('styles inline code chips (.pt-chip-__postext-code) and honours codeStyle.titleStyle weight and size (#2194)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      codeStyle: {
+        fontFamily: 'BIZ UDGothic',
+        fontSize: { value: 8, unit: 'pt' },
+        titleStyle: { fontFamily: 'BIZ UDGothic', fontSize: { value: 7, unit: 'pt' }, fontWeight: 400, color: { hex: '#0e5a6e', model: 'hex' } },
+        inline: { fontSize: { value: 8.5, unit: 'pt' }, color: { hex: '#0e5a6e', model: 'hex' } },
+      },
+    };
+    const md = '# Normalization\n\nCall `normalize()` to normalize.\n\n```python demo.py\nprint(1)\n```';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-chip-__postext-code \{[^}]*font-family: "BIZ UDGothic"[^}]*color: #0e5a6e;[^}]*\}/);
+    expect(css).toMatch(/\.pt-chip-__postext-code \{[^}]*padding: 0\.1em 0em;/);
+    expect(css).toMatch(/\.pt-code-title \{[^}]*font-size: 0\.875em;[^}]*font-weight: 400;/);
+  });
+
   it('resets horizontal table borders, sizes colgroup tables, keeps chips nowrap, and hangs tabbed list labels (#2090)', async () => {
     const cfg: typeof baseConfig = {
       ...baseConfig,

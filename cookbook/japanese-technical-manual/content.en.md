@@ -72,6 +72,8 @@ def search_key(s):
 
 こうすれば、「10〜20」と「10～20」は、どちらも「10~20」という同じキーになる。
 
+文字数を数えるときも正規化が欠かせない。Pythonの`len()`は符号位置の数を返すので、NFCの「が」は1文字、NFDの「か」と結合用の濁点は2文字と数えられる。入力欄の字数制限やデータベースの列幅を検査する前にNFCへそろえておけば、同じ文字列が環境によって弾かれる事故を防げる。
+
 [^hfs]: HFS+が使うのは、Unicodeの規格のNFDに近い独自の分解形である。2017年に導入されたAPFSは、ファイル名を書かれたとおりに保存する。
 
 [^uax15]: Unicodeの版ごとに改訂される標準附属書、[Unicode Standard Annex #15「Unicode Normalization Forms」](https://www.unicode.org/reports/tr15/)。

@@ -149,6 +149,24 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
       c.italic && 'font-style: italic',
     ]));
   }
+  // Inline code chips (`codeStyle.inline`, #2194): the engine sets them with
+  // the synthetic `__postext-code` chip style id.
+  const ic = config.codeStyle?.inline;
+  if (ic) {
+    const cPx = px(ic.fontSize);
+    const rad = round(px(ic.borderRadius, cPx) / cPx);
+    out.push(rule('.pt-chip-__postext-code', [
+      ic.background && color(ic.background, 'background-color'),
+      ic.borderColor && px(ic.borderWidth) > 0 && `border: ${round(px(ic.borderWidth) * (96 / dpi))}px solid ${ic.borderColor.hex}`,
+      `border-radius: ${rad > 0 ? `${rad}em` : '0'}`,
+      `padding: ${round(px(ic.paddingY, cPx) / cPx)}em ${round(px(ic.paddingX, cPx) / cPx)}em`,
+      fam(ic.fontFamily),
+      `font-size: ${round(cPx / bodyPx)}em`,
+      ic.color && color(ic.color),
+      ic.bold && 'font-weight: bold',
+      ic.italic && 'font-style: italic',
+    ]));
+  }
   // Character styles (`:span[…]{style="id"}`, #1488): the face, size,
   // weight, slant, colour and tracking of the run (its capitals are in
   // its text, set by the engine in the book's language). Every value was
