@@ -4,7 +4,7 @@ import { createMeasurementCache } from '../../../measure/index.js';
 import { parseMarkdown } from '../../../parse/index.js';
 import { initMathEngine } from '../../../math/index.js';
 import { resolveAllConfig } from '../../../pipeline/config.js';
-import { applyStatementNumbering, numberStatements } from '../../../pipeline/text/statementNumbering.js';
+import { applyStatementNumbering, numberStatements, resolveMathRefs } from '../../../pipeline/text/statementNumbering.js';
 import { continuationAfter, contentOutline } from '../../../pipeline/continuation.js';
 import { resolveMathConfig, stripMathDefaults } from '../../../defaults/index.js';
 import type { CalloutStyleConfig, PostextConfig, VDTBlock, VDTDocument } from '../../../index.js';
@@ -249,5 +249,27 @@ describe('equation numbering config (#530)', () => {
     expect(resolveMathConfig({ equationNumbering: { format: '[{n}]' } }).equationNumbering.format).toBe('[{n}]');
     expect(stripMathDefaults({ equationNumbering: { format: '({n})', resetOn: 'h1' } })).toEqual({ equationNumbering: { resetOn: 'h1' } });
     expect(stripMathDefaults({ equationNumbering: { enabled: true } })).toBeUndefined();
+  });
+});
+
+describe('resolveMathRefs (#2188)', () => {
+  const lookup = (id: string) => (id === 'eq:a' ? { number: '1', label: '(1)' } : undefined);
+
+  it('resolves spaced, adjacent, unknown, and nested-brace references', () => {
+    expect(resolveMathRefs('\\ref { eq:a } + \\eqref{\teq:a\t} + \\ref{missing} + \\eqref{missing}', lookup)).toBe(
+      '\\text{1} + \\text{(1)} + \\text{?} + \\text{(?)}',
+    );
+    expect(resolveMathRefs('\\ref{ \\ref{eq:a} } + \\ref\\eqref{eq:a} + xref{eq:a}', lookup)).toBe(
+      '\\ref{ \\text{1} } + \\ref\\text{(1)} + xref{eq:a}',
+    );
+  });
+
+  it('handles unclosed groups with repeated whitespace in linear time', () => {
+    const nested = `\\ref{{${'\t'.repeat(50_000)}`;
+    const unclosed = `\\ref{${' '.repeat(50_000)}`;
+    const start = performance.now();
+    expect(resolveMathRefs(nested, lookup)).toBe(nested);
+    expect(resolveMathRefs(unclosed, lookup)).toBe(unclosed);
+    expect(performance.now() - start).toBeLessThan(200);
   });
 });
