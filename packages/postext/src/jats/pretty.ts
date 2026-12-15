@@ -16,30 +16,58 @@ const ELEMENT_ONLY = new Set([
   'toc-entry', 'index', 'index-title-group', 'index-entry', 'glossary', 'def-list', 'def-item', 'def',
 ]);
 
+const isLetter = (c: number) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+/** `[\w:.-]`: letters, digits, `_`, `:`, `.`, `-`. */
+const isNameChar = (c: number) => isLetter(c) || (c >= 48 && c <= 58) || c === 95 || c === 46 || c === 45;
+
 /** `xml` (one line, no prolog) laid out with one element per line where
- *  that changes nothing. */
+ *  that changes nothing. One forward pass with `indexOf`, no regular
+ *  expression, so an unclosed `<A----…` costs linear time (#2199). */
 export function prettyXml(xml: string): string {
-  const re = /<(\/?)([A-Za-z][\w:.-]*)([^>]*?)(\/?)>|[^<]+/g;
   let out = '';
   const stack: string[] = [];
   /** The open element holds elements only. */
   const elementOnly = () => stack.length > 0 && ELEMENT_ONLY.has(stack[stack.length - 1]!);
   const indent = () => `\n${'  '.repeat(stack.length)}`;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(xml))) {
-    if (m[2] === undefined) { out += m[0]; continue; }
-    const closing = m[1] === '/';
-    const selfClosing = m[4] === '/';
-    const name = m[2];
+  /** Next `>` at or after the last search, kept so runs of `<` without one
+   *  do not rescan the tail. */
+  let gt = -2;
+  let i = 0;
+  while (i < xml.length) {
+    const lt = xml.indexOf('<', i);
+    if (lt !== i) {
+      const end = lt < 0 ? xml.length : lt;
+      out += xml.slice(i, end);
+      i = end;
+      continue;
+    }
+    const closing = xml.charCodeAt(i + 1) === 47;
+    const start = i + (closing ? 2 : 1);
+    let k = start;
+    if (isLetter(xml.charCodeAt(k))) {
+      k++;
+      while (k < xml.length && isNameChar(xml.charCodeAt(k))) k++;
+      if (gt !== -1 && gt < k) gt = xml.indexOf('>', k);
+    }
+    if (k === start || gt < 0) {
+      // Not a tag: the `<` stays as text.
+      out += '<';
+      i++;
+      continue;
+    }
+    const tag = xml.slice(i, gt + 1);
+    const name = xml.slice(start, k);
+    const selfClosing = xml.charCodeAt(gt - 1) === 47;
+    i = gt + 1;
     if (closing) {
       const wasElementOnly = elementOnly();
       stack.pop();
       if (wasElementOnly && out.endsWith('>')) out += indent();
-      out += m[0];
+      out += tag;
       continue;
     }
     if (elementOnly()) out += indent();
-    out += m[0];
+    out += tag;
     if (!selfClosing) stack.push(name);
   }
   return out;
