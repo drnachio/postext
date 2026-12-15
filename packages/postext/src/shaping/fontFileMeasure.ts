@@ -149,14 +149,15 @@ export function noteMeasuredFace(family: string, weight: number | string, style:
   if (!SFNT_VERSIONS.has(bytes.byteLength >= 4 ? new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0) : 0) || !tables.has('cmap') || !tables.has('hmtx')) return false;
   const key = family.toLowerCase();
   const list = faces.get(key) ?? [];
+  const axes = variationAxes(bytes, tables);
   const face: MeasuredFace = {
     weight: weightRange(weight),
     style: /italic|oblique/i.test(style) ? 'italic' : 'normal',
     bytes,
     ranges: parseUnicodeRange(options.unicodeRange),
     features: featureSettings(options.featureSettings),
-    axes: variationAxes(bytes, tables),
-    variations: variationSettings(options.variationSettings).filter(([tag]) => variationAxes(bytes, tables).has(tag)),
+    axes,
+    variations: variationSettings(options.variationSettings).filter(([tag]) => axes.has(tag)),
     ...(hheaMetrics(bytes, tables) ?? { ascender: 0, descender: 0 }),
   };
   const same = list.findIndex((f) => f.weight[0] === face.weight[0] && f.weight[1] === face.weight[1] && f.style === face.style && String(f.ranges) === String(face.ranges) && String(f.features) === String(face.features) && String(f.variations) === String(face.variations));
@@ -400,40 +401,50 @@ function alignShare(align: string, rtl: boolean): number | undefined {
   }
 }
 
-/** TextMetrics of a text measured here; the ink box is shaped again only
- *  when someone reads it. */
+/** TextMetrics of a text measured here; width and ink are shaped lazily
+ *  so reading ink first computes both in a single HarfBuzz pass (#2221). */
 class FontFileMetrics {
+  private w?: number;
   private ink?: { left: number; right: number; ascent: number; descent: number };
 
-  constructor(
-    readonly width: number,
-    private readonly text: string,
-    private readonly runs: TextRuns,
-    private readonly resolved: Resolved,
-    private readonly align: number,
-    private readonly shift: number,
-  ) {}
+  constructor(private readonly text: string, private readonly runs: TextRuns, private readonly resolved: Resolved, private readonly align: number, private readonly shift: number) {}
+
+  get width(): number {
+    if (this.w === undefined) {
+      let width = 0;
+      const { resolved, runs, text } = this;
+      for (const run of runs.runs) width += (shapeRun(resolved, text, runs, run, false).advance * resolved.px) / resolved.stack[run.face]!.font.upem;
+      this.w = width;
+    }
+    return this.w;
+  }
 
   private inkBox(): { left: number; right: number; ascent: number; descent: number } {
     if (!this.ink) {
-      const r = this.resolved;
-      let x = 0;
-      let left = Infinity;
-      let right = -Infinity;
-      let top = -Infinity;
-      let bottom = Infinity;
-      for (const run of visualOrder(this.runs.runs)) {
+      const r = this.resolved, list = this.runs.runs;
+      let x = 0, left = Infinity, right = -Infinity, top = -Infinity, bottom = Infinity, width = 0;
+      const shaped = list.length > 1 ? new Map<TextRun, HbRunMeasure>() : null;
+      for (const run of list) {
         const m = shapeRun(r, this.text, this.runs, run, true);
-        const k = r.px / r.stack[run.face]!.font.upem;
-        if (!Number.isNaN(m.inkLeft)) {
-          left = Math.min(left, x + m.inkLeft * k);
-          right = Math.max(right, x + m.inkRight * k);
-          top = Math.max(top, m.inkTop * k);
-          bottom = Math.min(bottom, m.inkBottom * k);
+        width += (m.advance * r.px) / r.stack[run.face]!.font.upem;
+        if (shaped) shaped.set(run, m);
+        else if (!Number.isNaN(m.inkLeft)) {
+          const k = r.px / r.stack[run.face]!.font.upem;
+          left = 0 + m.inkLeft * k; right = 0 + m.inkRight * k; top = m.inkTop * k; bottom = m.inkBottom * k;
         }
-        x += m.advance * k;
       }
-      const origin = this.align * this.width;
+      if (this.w === undefined) this.w = width;
+      if (shaped) {
+        for (const run of visualOrder(list)) {
+          const m = shaped.get(run)!, k = r.px / r.stack[run.face]!.font.upem;
+          if (!Number.isNaN(m.inkLeft)) {
+            left = Math.min(left, x + m.inkLeft * k); right = Math.max(right, x + m.inkRight * k);
+            top = Math.max(top, m.inkTop * k); bottom = Math.min(bottom, m.inkBottom * k);
+          }
+          x += m.advance * k;
+        }
+      }
+      const origin = this.align === 0 ? 0 : this.align * this.width;
       this.ink = left === Infinity
         ? { left: origin, right: -origin, ascent: -this.shift, descent: this.shift }
         : { left: origin - left, right: right - origin, ascent: top - this.shift, descent: -bottom + this.shift };
@@ -445,14 +456,8 @@ class FontFileMetrics {
   get actualBoundingBoxRight(): number { return this.inkBox().right; }
   get actualBoundingBoxAscent(): number { return this.inkBox().ascent; }
   get actualBoundingBoxDescent(): number { return this.inkBox().descent; }
-  get fontBoundingBoxAscent(): number {
-    const { face, font } = this.resolved.stack[0]!;
-    return Math.round((face.ascender * this.resolved.px) / font.upem) - this.shift;
-  }
-  get fontBoundingBoxDescent(): number {
-    const { face, font } = this.resolved.stack[0]!;
-    return Math.round((face.descender * this.resolved.px) / font.upem) + this.shift;
-  }
+  get fontBoundingBoxAscent(): number { const { face, font } = this.resolved.stack[0]!; return Math.round((face.ascender * this.resolved.px) / font.upem) - this.shift; }
+  get fontBoundingBoxDescent(): number { const { face, font } = this.resolved.stack[0]!; return Math.round((face.descender * this.resolved.px) / font.upem) + this.shift; }
 }
 
 function shapeRun(r: Resolved, text: string, p: TextRuns, run: TextRun, ink: boolean): HbRunMeasure {
@@ -499,9 +504,7 @@ function tryMeasure(state: ContextState, given: string): FontFileMetrics | strin
   }, rtl);
   if (typeof runs === 'string') return runs;
   if (missing && resolved.elsewhere) return 'fallback';
-  let width = 0;
-  for (const run of runs.runs) width += (shapeRun(resolved, text, runs, run, false).advance * resolved.px) / stack[run.face]!.font.upem;
-  return new FontFileMetrics(width, text, runs, resolved, align, shift);
+  return new FontFileMetrics(text, runs, resolved, align, shift);
 }
 
 /**
