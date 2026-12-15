@@ -388,9 +388,12 @@ describe("WOFF2 for a postext-pdf before 1.50 (#1093)", () => {
     expect(compareSemVer(releasedVersion("postext-pdf"), OWN_WOFF2_SINCE)).toBeGreaterThanOrEqual(0);
   });
 
-  it("is needed: recipes pin or were captured with postext-pdf before 1.50", () => {
-    const older = postextPdfVersionsInUse().filter((v) => compareSemVer(v, OWN_WOFF2_SINCE) < 0);
-    expect(older.length).toBeGreaterThan(0);
+  it("tracks postext-pdf versions in use against the own-WOFF2 cutoff (1.50)", () => {
+    const all = postextPdfVersionsInUse();
+    expect(all.length).toBeGreaterThan(0);
+    // Every recipe now pins and captures with postext-pdf >= 1.50 (#2248);
+    // the shim stays available for historical `--engine npm@1.49.0` runs.
+    expect(all.every((v) => compareSemVer(v, OWN_WOFF2_SINCE) >= 0)).toBe(true);
   });
 
   // The shim's module, run as postext-pdf up to 1.49 calls wawoff2, over the

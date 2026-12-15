@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 158 · An illustrated timeline across a double page ═══════
 // https://postext.dev/en/cookbook/illustrated-timeline-spread
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Literata, Archivo, Noto Serif JP, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.49.0
+// Fonts: Literata, Archivo, Noto Serif JP, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.138.0
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -142,7 +142,7 @@ const config = {
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'),
     referenceColor: col('ink'), textAlign: JA ? 'justify' : 'left',
     firstLineIndent: JA ? em(1) : pt(0), // Japanese paragraphs open with a one-character indent
-    hyphenation: { enabled: !JA },
+    hyphenation: { enabled: !JA }, avoidWidows: true, avoidOrphans: true, avoidRunts: true,
   },
   headings: {
     fontFamily: SANS, color: col('ink'), fontWeight: 800,
@@ -219,7 +219,7 @@ const ART = {
     ja: '両手ですき枠を引き上げる。網の上に繊維の薄い層ができている。' }),
 };
 const SIZE = { forma: [800, 800, 363] }; // pixels and ppi: 56 mm wide; the cards' are 46 mm
-const resources = await Promise.all(Object.entries(ART).map(async ([id, altText]) => {
+const loadArt = () => Promise.all(Object.entries(ART).map(async ([id, altText]) => {
   const px = SIZE[id] ?? [1000, 667, 550];
   const fileId = `${id}-${px[0]}.jpg`;
   await loadImage(fileId, asset(fileId));
@@ -234,10 +234,14 @@ const FONTS = {
   Literata: ['400', '400i', '700'], Archivo: ['400', '600', '700', '800'], // es, en
   'Noto Serif JP': ['400', '700'], 'Noto Sans JP': ['400', '600', '700', '800'], // ja
 };
+for (const face of Object.keys(FONTS)) if (![SERIF, SANS].includes(face)) delete FONTS[face];
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, markdown);
+  if (JA) await loadCjkFonts(FONTS, markdown);
+};
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await loadFonts(FONTS, markdown); // the latin files of every face
-await loadCjkFonts({ [SERIF]: FONTS[SERIF], [SANS]: FONTS[SANS] }, markdown); // ja only
+const [resources] = await Promise.all([loadArt(), loadAllFonts()]);
 const doc = await withLoadedFonts(
   () => buildDocument({ markdown, resources, continuation }, config),
   { ...kitFonts(FONTS), text: markdown });
