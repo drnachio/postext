@@ -1,12 +1,12 @@
 // ═══ Postext Cookbook · Nº 153 · One page lettered in six languages ═══════════════════
 // https://postext.dev/en/cookbook/one-page-six-languages
 // Code: MIT · Story: written for the recipe (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Comic Neue, Bangers, the comic faces of each script (OFL) · Needs postext ≥ 1.34.0
+// Fonts: Comic Neue, Bangers, the comic faces of each script (OFL) · Needs postext ≥ 1.138.0
 // One comic page, its split and its five pictures fixed, lettered from a script per
 // language: each edition sets its own page, and the French one beside it.
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, defaultComicFont,
-  defaultComicSfxFont,
+  defaultComicSfxFont, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -31,6 +31,11 @@ const colorPalette = [
 
 // #region answer: one config for every language; the locale picks face, direction and columns
 const LOCALE = t({ en: 'en-gb', es: 'es', ja: 'ja', zh: 'zh-Hans', ar: 'ar' });
+const CAST = {
+  en: ['Maya', 'Tomás'], es: ['Maya', 'Tomás'], fr: ['Maya', 'Tomás'],
+  ja: ['マヤ', 'トマス'], zh: ['玛雅', '托马斯'], ar: ['مايا', 'توماس'],
+};
+const castFor = (lang) => ['maya', 'tomas'].map((id, i) => ({ id, name: CAST[lang][i] }));
 const comics = {
   // No fontFamily: each language is lettered in its own comic face (defaultComicFont):
   // Comic Neue, Zen Antique for Japanese, Noto Sans SC, Playpen Sans Arabic. The size is
@@ -44,10 +49,11 @@ const comics = {
   gutter: { horizontal: mm(4), vertical: mm(3) },
   balloonStyles: [
     { id: 'caption', fill: col('caption'), stroke: col('ink'), strokeWidth: pt(0.6) },
-    { id: 'sfx', color: col('red'), halo: pt(1.4), haloColor: col('paper'), rotate: -8 },
+    { id: 'sfx', bold: false, color: col('red'), halo: pt(1.4), haloColor: col('paper'),
+      rotate: -8 },
   ],
   readingDirection: 'auto', // the default, written out: it is what an edition flips
-  cast: [{ id: 'maya', name: 'Maya' }, { id: 'tomas', name: 'Tomás' }],
+  cast: castFor(LANG),
   runningHeads: true, // the footer prints on the comic page
 };
 // #endregion
@@ -61,7 +67,8 @@ const footerFor = (lang, locale) => ({ elements: [{ kind: 'text', id: 'edition',
   fontSize: pt(8), color: col('muted'), align: 'center', pages: 'comic',
   placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { y: mm(-8) } } }] });
 
-const config = () => ({
+const FACE = defaultComicFont(LOCALE);
+const config = {
   locale: LOCALE,
   colorPalette,
   page: {
@@ -69,15 +76,17 @@ const config = () => ({
     margins: { top: mm(14), bottom: mm(18), left: mm(12), right: mm(12), mirror: true },
   },
   layout: { layoutType: 'single' },
-  bodyText: { fontFamily: defaultComicFont(LOCALE), fontSize: pt(10), lineHeight: pt(14),
-    color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink') },
-  headings: { color: col('ink'),
+  bodyText: { fontFamily: FACE, fontSize: pt(10), lineHeight: pt(14),
+    color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    avoidRunts: true },
+  headings: { fontFamily: FACE, fontWeight: 400, color: col('ink'),
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] }, // the H1 break
   comics,
   header: { elements: [] },
   footer: footerFor(LANG, LOCALE),
   checks: { contentInConfig: { allow: [edition(LANG, LOCALE), edition('fr', 'fr')] } },
-});
+  htmlViewer: { overrides: { page: { margins: { mirror: false } } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the page in the edition's language
@@ -156,7 +165,7 @@ const ART = {
         + 'stand on the lantern gallery, and far out a fishing boat shows its lights.',
       es: 'De noche, el haz del faro barre un mar oscuro; Maya y su abuelo están en la '
         + 'galería de la linterna y a lo lejos se ven las luces de un pesquero.',
-      zh: '夜里，灯塔的光束扫过漆黑的海面；玛雅和外公站在灯室外的回廊上，远处一艘渔船亮着灯。',
+      zh: '夜里，灯塔的光束扫过漆黑的海面；玛雅和爷爷站在灯室外的回廊上，远处一艘渔船亮着灯。',
       ar: 'ليلًا يمسح شعاع المنارة بحرًا مظلمًا، ومايا وجدّها واقفان على شرفة الفانوس، '
         + 'وفي البعيد قارب صيد بأضوائه.',
       ja: '夜。灯台の光の帯が暗い海をなでる。マヤと祖父は灯室の回廊に立ち、沖には漁船の明かりが見える。' }),
@@ -171,28 +180,46 @@ const ART = {
 // #endregion
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const text = markdown + french + Object.values(NAMES).join(' ');
+const footerText = `${edition(LANG, LOCALE)} ${edition('fr', 'fr')}`;
+const text = markdown + french + footerText;
 const faces = Object.fromEntries([LOCALE, 'fr'].flatMap((l) => [defaultComicFont(l),
   defaultComicSfxFont(l)]).map((family) => [family, FONTS[family]]));
-await loadFonts(FONTS, text); // the Latin files of every face
-await loadCjkFonts(faces, markdown + NAMES[LANG]);
-await loadArabicFonts(faces, markdown + NAMES[LANG]);
-await loadComicFonts(faces, text);
-const resources = await Promise.all([
+const SFX = /^\s*sfx(?:\{[^}]*\})?:\s*(.+)$/gm;
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, text); // the Latin files of every face
+  const sfxText = [...markdown.matchAll(SFX)].map((m) => m[1]).join('');
+  const letterText = markdown.replace(SFX, '') + edition(LANG, LOCALE);
+  const [letterFace, sfxFace] = [defaultComicFont(LOCALE), defaultComicSfxFont(LOCALE)];
+  await Promise.all([
+    loadCjkFonts({ [letterFace]: FONTS[letterFace] }, letterText, { vertical: LANG === 'ja' }),
+    loadCjkFonts({ [sfxFace]: FONTS[sfxFace] }, sfxText, { vertical: LANG === 'ja' }),
+    loadArabicFonts(faces, markdown + NAMES[LANG]),
+  ]);
+  await loadComicFonts(faces, text);
+};
+const [, resources] = await Promise.all([loadAllFonts(), Promise.all([
   comicPanel('lh-arrive', asset('lh-arrive.jpg'), ART['lh-arrive']),
   comicPanel('lh-radio', asset('lh-radio.jpg'), ART['lh-radio']),
   comicPanel('lh-maya', asset('lh-maya.jpg'), ART['lh-maya']),
   comicPanel('lh-biscuit', asset('lh-biscuit.jpg'), ART['lh-biscuit']),
   comicPanel('lh-beam', asset('lh-beam.jpg'), ART['lh-beam']),
-]);
+])]);
 // #region editions: the edition's page, then the French one from the same config and art
 const build = (md, cfg) =>
   withLoadedFonts(() => buildDocument({ markdown: md, resources }, cfg),
     { ...kitFonts(FONTS), text: md });
-const docs = [await build(markdown, config())];
+const docs = [await build(markdown, config)];
 // French is not a site language, so every edition carries its page: the same config
 // with another locale.
-docs.push(await build(french, { ...config(), locale: 'fr', footer: footerFor('fr', 'fr') }));
+const frFace = defaultComicFont('fr');
+docs.push(await build(french, {
+  ...config,
+  locale: 'fr',
+  bodyText: { ...config.bodyText, fontFamily: frFace },
+  headings: { ...config.headings, fontFamily: frFace },
+  comics: { ...comics, cast: castFor('fr') },
+  footer: footerFor('fr', 'fr'),
+}));
 // #endregion
 showBook(docs, { title: t({ en: 'One page in six languages', es: 'Una página en seis idiomas',
   ja: '六つの言語で写植した一ページ', zh: '用六种语言嵌字的一页漫画', ar: 'صفحة واحدة بست لغات' }) });

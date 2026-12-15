@@ -42,8 +42,8 @@
   "gotchas": [
   ],
   "engine": {
-    "postext": "1.34.0",
-    "postextPdf": "1.34.0"
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0"
   },
   "kit": [
     "core",
@@ -77,6 +77,27 @@
         2,
         2
       ]
+    }
+  },
+  "folio": {
+    "paper": {
+      "type": "coatedMatte",
+      "grammage": 135,
+      "texture": "smooth",
+      "textureStrength": 0.2,
+      "shade": "#fdfcf9"
+    },
+    "binding": {
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#c23a2b"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
     }
   },
   "credits": {
@@ -183,7 +204,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-07",
-  "updated": "2026-10-16",
+  "updated": "2026-12-15",
   "related": [
     "tebeo-album-page",
     "comic-double-spread"
