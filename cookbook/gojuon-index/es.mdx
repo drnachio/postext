@@ -5,7 +5,7 @@ plain: "Un capítulo breve sobre las palabras de los cajistas japoneses, con un 
 description: "Un índice analítico japonés en Postext: marcas :index con lecturas yomi o furigana, cabezas de fila con groupBy 'gojuon', orden JIS X 4061 y remisiones → y も見よ."
 question: "¿Cómo ordeno un índice japonés en orden gojūon según sus lecturas?"
 aliases: ["índice japonés", "索引", "五十音順", "gojūon", "gojuon", "あ行 か行", "yomi", "読み", "lectura", "lectura en furigana", "JIS X 4061", "orden del kana", "見よ", "も見よ", "véase también", "indexReadingMissing", "組版用語", "glosario de composición"]
-pageNotes: { "1": "Página 9, la apertura del capítulo: 第1章 en gótica bermellón pequeña, el título 紙面を呼ぶ言葉 en negrita, un filete corto bermellón, un párrafo de entrada y el apartado 1.1 bajo un título de tres líneas. Los términos 版面, 天, 地, 小口 y 柱 llevan lecturas en kana pequeño la primera vez que aparecen.", "3": "Página 11, el índice: sobre una banda pálida, 五十音順 en bermellón y el título 索引; debajo, dos columnas de entradas bajo las cabezas bermellón D, J, か行, さ行, た行, な行, は行, ま行, や行, ら行 y わ行, cada entrada con su página tras un espacio ideográfico, la página principal en negrita, y remisiones como 級　10　→歯も見よ y 振り仮名　→ルビ." }
+pageNotes: { "1": "Página 9, la apertura del capítulo: 第1章 en gótica bermellón pequeña, el título 紙面を呼ぶ言葉 en negrita, un filete corto bermellón, un párrafo de entrada y el apartado 1.1 bajo un título de tres líneas. Los términos 版面, 天, 地, 小口 y 柱 llevan lecturas en kana pequeño la primera vez que aparecen.", "3": "Página 11, el índice: sobre una banda pálida, 五十音順 en bermellón y el título 索引; debajo, dos columnas de entradas bajo las cabezas bermellón D, J, あ行, か行, さ行, た行, な行, は行, ま行, や行, ら行 y わ行, cada entrada con su página tras un espacio ideográfico, la página principal en negrita, y remisiones como 級　10　→歯も見よ y 振り仮名　→ルビ." }
 ---
 
 ## Lo que vas a componer
@@ -22,7 +22,7 @@ El código es [la respuesta corta](#la-respuesta-corta) de arriba. En el texto, 
 
 `groupBy: 'gojuon'` es lo que `'auto'` elige con `locale: 'ja'`. Las entradas se ordenan según JIS X 4061: el katakana como el hiragana, el kana pequeño como el grande, un kana sonoro justo después del sordo, ー como la vocal que lo precede. Así, 級 (きゅう) va antes que 行取り (ぎょうどり), y ゴシック体 (ごしっくたい) después de 小口 (こぐち). Los términos latinos van primero, bajo sus letras, como ordena JIS; los símbolos y las cifras irían antes que ellos ([Índice analítico](/es/docs/configuration-notes-references#índice-analítico)).
 
-<PageShot page={3} crop="0.08,0.29,0.84,0.6" caption="Página 11: los términos latinos bajo D y J, y después las filas de kana de か行 a わ行, cada entrada por su lectura." />
+<PageShot page={3} crop="0.08,0.26,0.84,0.58" caption="Página 11: los términos latinos bajo D y J, y después las filas de kana de あ行 a わ行, cada entrada por su lectura." />
 
 ### 3 · → y も見よ
 
@@ -32,7 +32,7 @@ Una remisión es una marca con `see`, `:index{term="振り仮名" yomi="ふり�
 
 <Excerpt region="opener" />
 
-El título del índice es un estilo de encabezado con `span: 'page'` y un `layout` de dos columnas: su diseño, una banda pálida con el título, cruza la página, y `:::index` fluye en dos columnas debajo. Las cabezas de fila van en la gótica bermellón; las entradas, en la mincho del texto a 8,5 pt sobre una línea de 14 pt.
+El título del índice es un estilo de encabezado con `span: 'page'` y un `layout` de dos columnas: su diseño, una banda pálida con el título, cruza la página, y `:::index` fluye en dos columnas debajo. Las cabezas de fila van en la gótica bermellón; las entradas, en la mincho del texto a 8,5 pt sobre una línea de 13 pt.
 
 ## Variantes
 

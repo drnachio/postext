@@ -5,7 +5,7 @@ plain: "Ein kurzes Kapitel, das die Wörter japanischer Setzer erklärt, mit ein
 description: "Ein japanisches Register in Postext: :index-Marken mit Lesungen per yomi oder Furigana, Zeilenköpfe mit groupBy 'gojuon', Folge nach JIS X 4061, → und も見よ."
 question: "Wie sortiere ich ein japanisches Register nach den Lesungen in Gojūon-Reihenfolge?"
 aliases: ["japanisches Register", "索引", "五十音順", "gojūon", "gojuon", "あ行 か行", "yomi", "読み", "Lesung", "Lesung per Furigana", "JIS X 4061", "Kana-Reihenfolge", "見よ", "も見よ", "siehe auch", "indexReadingMissing", "組版用語", "Glossar des Schriftsatzes", "Japanese index"]
-pageNotes: { "1": "Seite 9, der Kapitelauftakt: 第1章 in kleiner zinnoberroter Gothic, der Titel 紙面を呼ぶ言葉 fett, eine kurze zinnoberrote Linie, ein einleitender Absatz und Abschnitt 1.1 unter einer dreizeiligen Überschrift. Über den Begriffen 版面, 天, 地, 小口 und 柱 stehen bei ihrer ersten Nennung kleine Kana-Lesungen.", "3": "Seite 11, das Register: auf einem blassen Band 五十音順 in Zinnoberrot und der Titel 索引; darunter zwei Spalten mit Einträgen unter zinnoberroten Köpfen D, J, か行, さ行, た行, な行, は行, ま行, や行, ら行 und わ行, jeder Eintrag mit seiner Seite nach einem ideografischen Leerzeichen, die Hauptstelle fett, und Verweise wie 級　10　→歯も見よ und 振り仮名　→ルビ." }
+pageNotes: { "1": "Seite 9, der Kapitelauftakt: 第1章 in kleiner zinnoberroter Gothic, der Titel 紙面を呼ぶ言葉 fett, eine kurze zinnoberrote Linie, ein einleitender Absatz und Abschnitt 1.1 unter einer dreizeiligen Überschrift. Über den Begriffen 版面, 天, 地, 小口 und 柱 stehen bei ihrer ersten Nennung kleine Kana-Lesungen.", "3": "Seite 11, das Register: auf einem blassen Band 五十音順 in Zinnoberrot und der Titel 索引; darunter zwei Spalten mit Einträgen unter zinnoberroten Köpfen D, J, あ行, か行, さ行, た行, な行, は行, ま行, や行, ら行 und わ行, jeder Eintrag mit seiner Seite nach einem ideografischen Leerzeichen, die Hauptstelle fett, und Verweise wie 級　10　→歯も見よ und 振り仮名　→ルビ." }
 ---
 
 ## Was Sie setzen
@@ -22,7 +22,7 @@ Den Code finden Sie oben unter [Die kurze Antwort](#die-kurze-antwort). Im Text 
 
 `groupBy: 'gojuon'` ist das, was `'auto'` für `locale: 'ja'` wählt. Die Einträge werden nach JIS X 4061 sortiert: Katakana wie Hiragana, kleine Kana wie große, ein stimmhaftes Kana direkt nach seinem stimmlosen, ー wie der Vokal davor. So steht 級 (きゅう) vor 行取り (ぎょうどり) und ゴシック体 (ごしっくたい) nach 小口 (こぐち). Lateinische Begriffe kommen zuerst, unter ihren Buchstaben, wie JIS sie ordnet; Symbole und Ziffern kämen davor ([Register](/de/docs/configuration-notes-references#register)).
 
-<PageShot page={3} crop="0.08,0.29,0.84,0.6" caption="Seite 11: lateinische Begriffe unter D und J, dann die Kana-Zeilen か行 bis わ行, jeder Eintrag nach seiner Lesung." />
+<PageShot page={3} crop="0.08,0.26,0.84,0.58" caption="Seite 11: lateinische Begriffe unter D und J, dann die Kana-Zeilen あ行 bis わ行, jeder Eintrag nach seiner Lesung." />
 
 ### 3 · → und も見よ
 
@@ -32,7 +32,7 @@ Ein Siehe-Verweis ist eine Marke mit `see`, `:index{term="振り仮名" yomi="�
 
 <Excerpt region="opener" />
 
-Die Überschrift des Registers ist ein Überschriftenstil mit `span: 'page'` und einem zweispaltigen `layout`: Seine Gestaltung, ein blasses Band mit dem Titel, läuft über die ganze Seitenbreite, und `:::index` fließt darunter in zwei Spalten. Die Zeilenköpfe stehen in der zinnoberroten Gothic, die Einträge in der Mincho des Textes zu 8,5 pt auf einer Zeile von 14 pt.
+Die Überschrift des Registers ist ein Überschriftenstil mit `span: 'page'` und einem zweispaltigen `layout`: Seine Gestaltung, ein blasses Band mit dem Titel, läuft über die ganze Seitenbreite, und `:::index` fließt darunter in zwei Spalten. Die Zeilenköpfe stehen in der zinnoberroten Gothic, die Einträge in der Mincho des Textes zu 8,5 pt auf einer Zeile von 13 pt.
 
 ## Varianten
 

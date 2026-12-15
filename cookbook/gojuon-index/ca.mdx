@@ -5,7 +5,7 @@ plain: "Un capítol breu sobre les paraules dels caixistes japonesos, amb un ín
 description: "Un índex japonès amb Postext: marques :index amb lectures yomi o furigana, encapçalaments de fila amb groupBy 'gojuon', ordre JIS X 4061 i remissions → i も見よ."
 question: "Com ordeno un índex japonès en ordre gojūon segons les lectures?"
 aliases: ["índex japonès", "索引", "五十音順", "gojūon", "gojuon", "あ行 か行", "yomi", "読み", "lectura", "lectura en furigana", "JIS X 4061", "ordre del kana", "見よ", "も見よ", "vegeu també", "indexReadingMissing", "組版用語", "glossari de composició"]
-pageNotes: { "1": "Pàgina 9, l'obertura del capítol: 第1章 en gòtica vermelló petita, el títol 紙面を呼ぶ言葉 en negreta, un filet curt vermelló, un paràgraf d'entrada i l'apartat 1.1 sota un títol de tres línies. Els termes 版面, 天, 地, 小口 i 柱 porten lectures en kana petit la primera vegada que apareixen.", "3": "Pàgina 11, l'índex: sobre una banda pàl·lida, 五十音順 en vermelló i el títol 索引; a sota, dues columnes d'entrades sota els encapçalaments vermelló D, J, か行, さ行, た行, な行, は行, ま行, や行, ら行 i わ行, cada entrada amb la seva pàgina després d'un espai ideogràfic, la pàgina principal en negreta, i remissions com 級　10　→歯も見よ i 振り仮名　→ルビ." }
+pageNotes: { "1": "Pàgina 9, l'obertura del capítol: 第1章 en gòtica vermelló petita, el títol 紙面を呼ぶ言葉 en negreta, un filet curt vermelló, un paràgraf d'entrada i l'apartat 1.1 sota un títol de tres línies. Els termes 版面, 天, 地, 小口 i 柱 porten lectures en kana petit la primera vegada que apareixen.", "3": "Pàgina 11, l'índex: sobre una banda pàl·lida, 五十音順 en vermelló i el títol 索引; a sota, dues columnes d'entrades sota els encapçalaments vermelló D, J, あ行, か行, さ行, た行, な行, は行, ま行, や行, ら行 i わ行, cada entrada amb la seva pàgina després d'un espai ideogràfic, la pàgina principal en negreta, i remissions com 級　10　→歯も見よ i 振り仮名　→ルビ." }
 ---
 
 ## Què compondràs
@@ -22,7 +22,7 @@ El codi és [la resposta curta](#la-resposta-curta) de més amunt. Al text, `:in
 
 `groupBy: 'gojuon'` és el que `'auto'` tria amb `locale: 'ja'`. Les entrades s'ordenen segons la JIS X 4061: el katakana com l'hiragana, el kana petit com el gran, un kana sonor just després del sord, i ー com la vocal que el precedeix. Per això 級 (きゅう) va abans de 行取り (ぎょうどり), i ゴシック体 (ごしっくたい) després de 小口 (こぐち). Els termes llatins van primer, sota les seves lletres, com ordena la JIS; els símbols i les xifres anirien abans que ells ([Índex analític](/ca/docs/configuration-notes-references#índex-analític)).
 
-<PageShot page={3} crop="0.08,0.29,0.84,0.6" caption="Pàgina 11: els termes llatins sota D i J, i després les files de kana de か行 a わ行, cada entrada per la seva lectura." />
+<PageShot page={3} crop="0.08,0.26,0.84,0.58" caption="Pàgina 11: els termes llatins sota D i J, i després les files de kana d'あ行 a わ行, cada entrada per la seva lectura." />
 
 ### 3 · → i も見よ
 
@@ -32,7 +32,7 @@ Una remissió és una marca amb `see`, `:index{term="振り仮名" yomi="ふり�
 
 <Excerpt region="opener" />
 
-El títol de l'índex és un estil d'encapçalament amb `span: 'page'` i un `layout` de dues columnes. El seu disseny, una banda pàl·lida amb el títol, travessa la pàgina, i `:::index` flueix en dues columnes a sota. Els encapçalaments de fila van en la gòtica vermelló, i les entrades, en la mincho del text de 8,5 pt sobre una línia de 14 pt.
+El títol de l'índex és un estil d'encapçalament amb `span: 'page'` i un `layout` de dues columnes. El seu disseny, una banda pàl·lida amb el títol, travessa la pàgina, i `:::index` flueix en dues columnes a sota. Els encapçalaments de fila van en la gòtica vermelló, i les entrades, en la mincho del text de 8,5 pt sobre una línia de 13 pt.
 
 ## Variants
 
