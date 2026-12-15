@@ -38,6 +38,13 @@ export type LayoutWarning =
    *  lines wrap too) or cut at the box's edge (`'clip'`). `lines` counts
    *  the source lines too wide. Found by the layout. */
   | { kind: 'codeOverflow'; mode: 'wrap' | 'shrink' | 'clip'; lines: number; scale?: number; lang?: string }
+  /** `exerciseOverflow` (#2207): a drawn part of an exercise (`part`: a
+   *  match's columns, a word search, crossword or operation grid; a writing
+   *  area) runs `overflowPt` points past the content box the layout gave it
+   *  (a frame of a composed page narrower than the column, say). `blockId`
+   *  is the part's block; the exercise's kind, ordinal and printed number
+   *  come from `VDTDocument.exercises`. Found by the layout. */
+  | { kind: 'exerciseOverflow'; part: 'grid' | 'area'; overflowPt: number; blockId: string; exerciseKind?: string; ordinal?: number; number?: string }
   /** `floatShrunk` (#626): a floated picture was set smaller than its size
    *  to fit the room of its slot (`placement.shrink`), at `scale` of its
    *  width. `overflowPx`: at its smallest scale (`placement.minScale`) it

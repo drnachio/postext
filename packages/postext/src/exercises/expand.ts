@@ -21,6 +21,7 @@ import { exerciseBoxStyles, exerciseChipStyles, exerciseParagraphStyles, exercis
 import { areaElements, drawnBox, type AreaKind } from './designs.js';
 import { seededRandom, shuffledOrder } from './shuffle.js';
 import { gridBox, type GridBox } from './grids.js';
+import { roomsAcross, type ContainerRooms } from './containers.js';
 import type { ExerciseGridInfo, ExerciseRecord, ExerciseSlot } from './record.js';
 
 /** Container ids of the synthetic boxes and groups (clear of the parser's
@@ -39,10 +40,12 @@ export interface ExpandContext {
   headings?: HeadingCounters;
   /** Exercise counters carried from earlier chapters, by counter name. */
   counters?: Record<string, number>;
-  /** The size of the text, points, and the room across a column. */
+  /** The size of the text, points, the room across a column, and the page's
+   *  dots per inch, at which a drawn text is measured (#2208). */
   bodySizePt: number;
   lineHeightPt: number;
   measurePt: number;
+  dpi?: number;
   /** A right-to-left document (its designs are mirrored). */
   rtl?: boolean;
   /** A vertical page (縦組み): items are numbered ①, ②. */
@@ -51,9 +54,8 @@ export interface ExpandContext {
   bodyFont?: string;
   /** Ids of the configured box styles (a style's `box` must name one). */
   boxIds: ReadonlySet<string>;
-  /** The room a box style takes across (its side padding and border),
-   *  points, by id: what an exercise set on that box has less to draw on. */
-  boxInsets?: ReadonlyMap<string, number>;
+  /** What the boxes and groups around a fence take from its room (#2206). */
+  rooms?: ContainerRooms;
   /** The book's outline, whose `exercise` entries a
    *  `:::solutions{scope="book"}` prints (#1229). */
   outline?: readonly OutlineEntry[];
@@ -97,8 +99,7 @@ function optionLabel(style: ResolvedExerciseStyle, k: number, locale?: string, d
   return `${style.options.prefix}${formatCounter(k + 1, counterStyleOf(style.options.labels, locale), locale, digits)}${style.options.suffix}`;
 }
 
-/** The exercise numbers of a document, each exercise's own counter reset
- *  by the heading level its style names. */
+/** The exercise numbers of a document, each counter reset by the heading level its style names. */
 export function numberExercises(blocks: readonly ContentBlock[], exercises: ExerciseModel[], ctx: ExpandContext): { numbers: Map<number, string>; counters: Record<string, number> } {
   const counters: Record<string, number> = { ...(ctx.counters ?? {}) };
   const heads = [0, ctx.headings?.h1 ?? 0, ctx.headings?.h2 ?? 0];
@@ -153,8 +154,9 @@ export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandCont
   /** Solutions waiting for the end of their chapter (or a `:::solutions`). */
   let pending: { ex: ExerciseModel; style: ResolvedExerciseStyle; number: string; e: Emitter }[] = [];
 
+  const across = roomsAcross(blocks, ctx.measurePt, ctx.rooms);
   const emitter = (ex: ExerciseModel, style: ResolvedExerciseStyle, number: string): Emitter =>
-    new Emitter(blocks, ex, style, book, number, ctx, newId, extraBoxes);
+    new Emitter(blocks, ex, style, book, number, { ...ctx, measurePt: across[ex.start] ?? ctx.measurePt }, newId, extraBoxes);
 
   const flushPending = (at: number, heading: string | undefined, sink: ContentBlock[]): void => {
     if (pending.length === 0) return;
@@ -201,7 +203,7 @@ export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandCont
       if (entries.length > 0) {
         const style = ctx.settings.styles[0]!;
         usedStyles.add(style.id);
-        out.blocks.push(...bookSolutions(entries, style, book, heading || undefined, b.sourceStart, newId, ctx));
+        out.blocks.push(...bookSolutions(entries, style, book, heading || undefined, b.sourceStart, newId, { ...ctx, measurePt: across[i] ?? ctx.measurePt }));
         pending = [];
       } else {
         flushPending(b.sourceStart, heading || undefined, out.blocks);
@@ -392,12 +394,10 @@ class Emitter {
     return blocks;
   }
 
-  /** The room across inside the exercise's box: the column, less the
-   *  padding and border of the style's `box` (a card's areas and grids
-   *  stay inside it). */
+  /** The room across inside the exercise's box: where it stands, less its style's `box` (#2206). */
   private get measure(): number {
     const box = this.style.box && this.ctx.boxIds.has(this.style.box) ? this.style.box : undefined;
-    return Math.max(1, this.ctx.measurePt - (box ? this.ctx.boxInsets?.get(box) ?? 0 : 0));
+    return Math.max(1, this.ctx.measurePt - (box ? this.ctx.rooms?.boxInsets.get(box) ?? 0 : 0));
   }
 
   /** The band of the shaped number in ems of the instruction, whose size
@@ -988,7 +988,7 @@ class Emitter {
         left: openRows(lefts.map((p) => this.sideText(this.gapsOf(p.left), true)), rows, open.map((p) => this.sideText(this.gapsOf(p.left), true))), right: order.map((k) => right(k, true)),
         links: this.teacher ? lefts.map((p) => posOf.get(pairs.indexOf(p))!) : this.example && lefts[0] ? [posOf.get(pairs.indexOf(lefts[0]))!] : undefined,
         bodySizePt: this.ctx.bodySizePt, lineHeightPt: this.ctx.lineHeightPt, measurePt: this.measure, labels: order.map((_, pos) => this.label(pos)),
-        ...(this.style.grid.fontFamily ?? this.ctx.bodyFont ? { font: this.style.grid.fontFamily ?? this.ctx.bodyFont } : {}), ...(this.ctx.editing ? { editing: true } : {}),
+        ...(this.style.grid.fontFamily ?? this.ctx.bodyFont ? { font: this.style.grid.fontFamily ?? this.ctx.bodyFont } : {}), ...(this.ctx.editing ? { editing: true } : {}), ...(this.ctx.dpi ? { dpi: this.ctx.dpi } : {}),
       }));
     }
     const runs: Run[] = [];

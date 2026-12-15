@@ -17,6 +17,10 @@ import { exerciseChipStyles, exerciseParagraphStyles } from './styles.js';
 import { expandExercises, numberExercises, type ExerciseExpansion } from './expand.js';
 import type { ExerciseRecord } from './record.js';
 import { hasExercises, readExercises } from './model.js';
+import type { ContainerRooms } from './containers.js';
+import { calloutAcrossInsetPx } from '../pipeline/callouts/calloutLayout/acrossInset.js';
+import { deriveCalloutResolvedConfig, pickCalloutStyle } from '../pipeline/callouts/calloutLayout/plan.js';
+import { resolveBodyStyle } from '../pipeline/styles.js';
 
 const withStyles = new WeakMap<ResolvedConfig, ResolvedConfig>();
 
@@ -96,17 +100,32 @@ export function expandDocumentExercises(
     bodySizePt: toPt(bodyPx),
     lineHeightPt: toPt(computeBaselineGrid(resolved)),
     measurePt: toPt(measurePx),
+    dpi,
     bodyFont: resolved.bodyText.fontFamily,
     ...(resolvedDirection(resolved) === 'rtl' ? { rtl: true } : {}),
     ...(resolved.layout.writingMode === 'vertical-rl' ? { vertical: true } : {}),
     boxIds: new Set(resolved.calloutStyles.map((s) => s.id)),
-    boxInsets: new Map(resolved.calloutStyles.map((s) => {
-      const px = (d: Parameters<typeof dimensionToPx>[0]): number => dimensionToPx(d, dpi, bodyPx);
-      const border = s.border.enabled ? 2 * px(s.border.width) : 0;
-      const stripe = s.stripe?.enabled && (s.stripe.side === 'left' || s.stripe.side === 'right') ? px(s.stripe.width) : 0;
-      return [s.id, toPt(px(s.padding.left) + px(s.padding.right) + border + stripe)];
-    })),
+    rooms: containerRoomsOf(resolved, toPt(bodyPx), toPt(computeBaselineGrid(resolved))),
   });
+}
+
+/** What the boxes and groups around an exercise take from its room across
+ *  (#2206), points: each box style's insets as the layout counts them (the
+ *  frame's line kept clear), read in the box's own text size. */
+export function containerRoomsOf(resolved: ResolvedConfig, textEmPt: number, lineHeightPt: number): ContainerRooms {
+  const dpi = resolved.page.dpi;
+  const toPt = (px: number): number => (px * 72) / dpi;
+  const boxInsets = new Map<string, number>();
+  const boxColumnGaps = new Map<string, number>();
+  const boxEms = new Map<string, number>();
+  for (const s of resolved.calloutStyles) {
+    const em = resolveBodyStyle(deriveCalloutResolvedConfig(resolved, s)).fontSizePx;
+    boxInsets.set(s.id, toPt(calloutAcrossInsetPx(s, dpi, em, true)));
+    boxColumnGaps.set(s.id, toPt(dimensionToPx(s.columnGap, dpi, em)));
+    boxEms.set(s.id, toPt(em));
+  }
+  const fallback = pickCalloutStyle(resolved.calloutStyles, undefined)?.id;
+  return { boxInsets, boxColumnGaps, boxEms, ...(fallback !== undefined ? { defaultBox: fallback } : {}), textColumnGapPt: lineHeightPt, textEmPt, flowColumns: resolved.layout.flowColumns };
 }
 
 /** Stamp `turn` on the frame and the content of every box printed upside
