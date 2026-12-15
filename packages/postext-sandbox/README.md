@@ -8,7 +8,7 @@ Interactive sandbox UI for experimenting with the [Postext](https://postext.dev/
 npm install postext-sandbox postext react react-dom
 ```
 
-It is also on JSR as `@postext/sandbox` (`deno add jsr:@postext/sandbox`, `npx jsr add @postext/sandbox`). Its peer dependencies are React and React DOM (>= 18) and `postext` at the Sandbox's own version: every Postext package is released at the engine's version.
+It is also on JSR as `@postext/sandbox` (`deno add jsr:@postext/sandbox`, `npx jsr add @postext/sandbox`). Its peer dependencies are React and React DOM (>= 18) and `postext` at the Sandbox's own version: every Postext package is released at the engine's version. Optional peer dependencies unlock extra features when installed: `three` (3D Folio preview), `pdfjs-dist` (PDF resource import and PDF/A rasterization), and `hls.js` (HLS video streams in browsers without native HLS).
 
 ## Usage
 

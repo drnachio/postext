@@ -19,7 +19,7 @@ mugi: 你们刚吃过了吧！
 ::panel{art=guest}
 caption{title}: 治愈
 kyaku: 我是来被治愈的……
-mugi: 欢迎光临～
+mugi: 欢迎光临！
 ::panel{art=nap}
 sfx: 呼噜
 kyaku{tail=top}: ……全都睡着了

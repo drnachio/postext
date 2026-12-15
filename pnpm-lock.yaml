@@ -225,6 +225,9 @@ importers:
       next-mdx-remote:
         specifier: ^6.0.0
         version: 6.0.0(@types/react@19.3.3)(react@19.3.1)
+      pdfjs-dist:
+        specifier: 6.5.438
+        version: 6.5.438
       postext:
         specifier: workspace:*
         version: link:../../packages/postext
@@ -636,15 +639,9 @@ importers:
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
-      hls.js:
-        specifier: ^1.7.5
-        version: 1.7.5
       lucide-react:
         specifier: ^1.91.0
         version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
-      pdfjs-dist:
-        specifier: 6.5.438
-        version: 6.5.438
       postext-citeproc:
         specifier: workspace:*
         version: link:../postext-citeproc
@@ -666,9 +663,6 @@ importers:
       tailwind-merge:
         specifier: ^3.7.3
         version: 3.7.3
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
     devDependencies:
       '@postext/typescript-config':
         specifier: workspace:*
@@ -691,6 +685,12 @@ importers:
       eslint-plugin-react-hooks:
         specifier: ^7.1.1
         version: 7.1.1(eslint@10.17.0(jiti@2.7.0))
+      hls.js:
+        specifier: ^1.7.5
+        version: 1.7.5
+      pdfjs-dist:
+        specifier: 6.5.438
+        version: 6.5.438
       postcss:
         specifier: ^8.5.35
         version: 8.5.35
@@ -706,6 +706,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

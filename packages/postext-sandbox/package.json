@@ -145,9 +145,23 @@
     "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {
+    "hls.js": ">=1.5.0",
+    "pdfjs-dist": ">=6.0.0",
     "postext": "workspace:~",
     "react": ">=18",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "three": ">=0.160.0"
+  },
+  "peerDependenciesMeta": {
+    "hls.js": {
+      "optional": true
+    },
+    "pdfjs-dist": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -161,17 +175,14 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
     "fflate": "^0.8.4",
-    "hls.js": "^1.7.5",
     "lucide-react": "^1.91.0",
-    "pdfjs-dist": "6.5.438",
     "postext-citeproc": "workspace:*",
     "postext-epub": "workspace:*",
     "postext-folio": "workspace:*",
     "postext-idml": "workspace:*",
     "postext-pdf": "workspace:*",
     "postext-scorm": "workspace:*",
-    "tailwind-merge": "^3.7.3",
-    "three": "^0.187.0"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",
@@ -181,11 +192,14 @@
     "@types/three": "^0.187.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "hls.js": "^1.7.5",
+    "pdfjs-dist": "6.5.438",
     "postcss": "^8.5.35",
     "postext": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"

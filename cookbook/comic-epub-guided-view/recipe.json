@@ -38,8 +38,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.137.14",
+    "postextPdf": "1.137.14"
   },
   "kit": [
     "core",
@@ -71,6 +71,25 @@
       3
     ],
     "card": "spread"
+  },
+  "folio": {
+    "paper": {
+      "type": "coatedSilk",
+      "grammage": 100,
+      "texture": "smooth",
+      "textureStrength": 0.25,
+      "shade": "#fefdfb"
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "pages"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -167,7 +186,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-07",
-  "updated": "2026-10-31",
+  "updated": "2026-12-15",
   "downloads": {
     "pdf": true
   }

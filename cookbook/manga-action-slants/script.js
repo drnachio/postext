@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 150 · An action page with slanted gutters ═════════════════
 // https://postext.dev/en/cookbook/manga-action-slants
 // Code: MIT · Story: written for the recipe (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Zen Antique, Comic Neue and six more (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Zen Antique, Comic Neue and six more (SIL OFL 1.1) · Needs postext ≥ 1.138.0
 // The last page of a kendo final: slanted panels, a borderless strike, ドン kept in every edition.
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, loadVerticalAlternates,
@@ -30,17 +30,29 @@ const colorPalette = [
 // The engine's lettering and sound-effect faces per language (defaultComicFont and
 // defaultComicSfxFont), written out so FONTS and the PDF know them.
 const EDITIONS = {
-  ja: { locale: 'ja', faces: ['Zen Antique', 'Dela Gothic One'] },
-  en: { locale: 'en-us', faces: ['Comic Neue', 'Bangers'] },
-  es: { locale: 'es', faces: ['Comic Neue', 'Bangers'] },
-  ca: { locale: 'ca', faces: ['Comic Neue', 'Bangers'] },
-  pt: { locale: 'pt-BR', faces: ['Comic Neue', 'Bangers'] },
-  fr: { locale: 'fr', faces: ['Comic Neue', 'Bangers'] },
-  de: { locale: 'de', faces: ['Comic Neue', 'Bangers'] },
-  it: { locale: 'it', faces: ['Comic Neue', 'Bangers'] },
-  zh: { locale: 'zh-Hans', faces: ['Noto Sans SC', 'ZCOOL KuaiLe'] },
-  ar: { locale: 'ar', faces: ['Playpen Sans Arabic', 'Lalezar'] },
+  ja: { locale: 'ja', faces: ['Zen Antique', 'Dela Gothic One'],
+    cast: ['審判', '花', '相手', '森先生', '空'] },
+  en: { locale: 'en-us', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Referee', 'Hana', 'Opponent', 'Coach Mori', 'Sora'] },
+  es: { locale: 'es', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Árbitro', 'Hana', 'Rival', 'Entrenador Mori', 'Sora'] },
+  ca: { locale: 'ca', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Àrbitre', 'Hana', 'Rival', 'Entrenador Mori', 'Sora'] },
+  pt: { locale: 'pt-BR', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Árbitro', 'Hana', 'Adversário', 'Treinador Mori', 'Sora'] },
+  fr: { locale: 'fr', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Arbitre', 'Hana', 'Adversaire', 'Entraîneur Mori', 'Sora'] },
+  de: { locale: 'de', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Kampfrichter', 'Hana', 'Gegnerin', 'Trainer Mori', 'Sora'] },
+  it: { locale: 'it', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Arbitro', 'Hana', 'Avversaria', 'Allenatore Mori', 'Sora'] },
+  zh: { locale: 'zh-Hans', faces: ['Noto Sans SC', 'ZCOOL KuaiLe'],
+    cast: ['裁判', '花', '对手', '森老师', '空'] },
+  ar: { locale: 'ar', faces: ['Playpen Sans Arabic', 'Lalezar'],
+    cast: ['الحكم', 'هانا', 'الخصم', 'المدرّب موري', 'سورا'] },
 };
+const SPEAKERS = ['shinpan', 'hana', 'rival', 'mori', 'sora'];
+const castFor = (lang) => SPEAKERS.map((id, i) => ({ id, name: EDITIONS[lang].cast[i] }));
 
 // #region answer: the slant is in the split; the impact is in the panel and the effect
 // The page is split in content.<lang>.md: `* [40~55 | *]` runs the gutter of the third
@@ -60,23 +72,25 @@ const comics = (lang) => ({
     fontSize: pt(['ja', 'zh'].includes(lang) ? 8.5 : 7.5),
     writingMode: lang === 'zh' ? 'vertical' : 'auto',
   },
-  balloonStyles: balloons(),
+  balloonStyles: balloons(lang),
+  cast: castFor(lang),
 });
 // #endregion
 
 // #region balloons: oval speech, a spiky shout, a grey box for the inner voice
-const balloons = () => [
+const balloons = (lang) => [
   { id: 'speech', fill: col('paper'), stroke: col('ink'), strokeWidth: pt(0.6), roundness: 2 },
-  { id: 'shout', fill: col('paper'), stroke: col('ink'), burstPoints: 18, burstDepth: 0.3 },
+  { id: 'shout', fill: col('paper'), stroke: col('ink'), burstPoints: 18, burstDepth: 0.3,
+    bold: lang !== 'ja' },
   { id: 'thought', fill: col('paper'), stroke: col('ink') },
   { id: 'inner', fill: col('tone'), stroke: col('tone'), strokeWidth: pt(0), italic: false },
   { id: 'caption', fill: col('paper'), stroke: col('ink'), strokeWidth: pt(0.5) },
   // white-edged on the art
-  { id: 'sfx', color: col('ink'), haloColor: col('paper'), halo: pt(2.2) },
+  { id: 'sfx', bold: false, color: col('ink'), haloColor: col('paper'), halo: pt(2.2) },
 ];
 // #endregion
 
-const config = () => ({
+const config = {
   // Each edition's language, written out (gotcha: ja-locale-tag); the original is built
   // with 'ja' in every edition (edition('ja') below).
   locale: t({ ja: 'ja', en: 'en-us', es: 'es', ca: 'ca', zh: 'zh-Hans', ar: 'ar', pt: 'pt-BR',
@@ -88,17 +102,25 @@ const config = () => ({
     margins: { top: mm(13), bottom: mm(15), left: mm(11), right: mm(11), mirror: true },
   },
   bodyText: {
-    fontFamily: 'Zen Antique', fontSize: pt(9), lineHeight: pt(15), color: col('ink'),
+    fontFamily: EDITIONS[LANG].faces[0], fontSize: pt(9), lineHeight: pt(15), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    avoidRunts: true,
   },
-  headings: { fontFamily: 'Zen Antique', color: col('ink'),
+  headings: { fontFamily: EDITIONS[LANG].faces[0], fontWeight: 400, color: col('ink'),
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] }, // the H1 break
   header: { elements: [] }, // comic pages are all panels: no running heads, no folios
   footer: { elements: [] },
   comics: comics(LANG),
-});
+  htmlViewer: { overrides: { page: { margins: { mirror: false } } } },
+};
 // Another edition changes the language and the faces; the page and its slants stay.
-const edition = (lang) => ({ ...config(), locale: EDITIONS[lang].locale, comics: comics(lang) });
+const edition = (lang) => ({
+  ...config,
+  locale: EDITIONS[lang].locale,
+  bodyText: { ...config.bodyText, fontFamily: EDITIONS[lang].faces[0] },
+  headings: { ...config.headings, fontFamily: EDITIONS[lang].faces[0] },
+  comics: comics(lang),
+});
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: this edition's lettering
@@ -233,17 +255,21 @@ async function loadEdition(lang) {
   const [face, sfx] = EDITIONS[lang].faces;
   const faces = { [face]: FONTS[face], [sfx]: FONTS[sfx] };
   const effects = [...text.matchAll(SFX)];
+  const cjk = [];
   for (const [, attrs = '', words] of effects) { // ドン keeps its face in every language
     const family = /font="([^"]+)"/.exec(attrs)?.[1];
     if (!family) continue;
     faces[family] = FONTS[family];
-    await loadCjkFonts({ [family]: FONTS[family] }, words, { vertical: true });
+    cjk.push(loadCjkFonts({ [family]: FONTS[family] }, words, { vertical: true }));
   }
   if (['ja', 'zh'].includes(lang)) { // CJK: only the files that hold these characters
     const own = effects.filter(([, attrs = '']) => !attrs.includes('font=')).map((m) => m[2]);
-    await loadCjkFonts({ [face]: FONTS[face] }, text.replace(SFX, ''), { vertical: true });
-    await loadCjkFonts({ [sfx]: FONTS[sfx] }, own.join(''), { vertical: true });
+    cjk.push(
+      loadCjkFonts({ [face]: FONTS[face] }, text.replace(SFX, ''), { vertical: true }),
+      loadCjkFonts({ [sfx]: FONTS[sfx] }, own.join(''), { vertical: true }),
+    );
   }
+  await Promise.all(cjk);
   if (lang === 'ar') await loadArabicFonts(faces, text);
   await loadComicFonts(faces, text); // the bold and italic the faces do not ship
 }
@@ -253,8 +279,10 @@ async function loadEdition(lang) {
 // #region editions: the original on the right-hand page, this edition's lettering facing it
 const FACING = LANG === 'ja' ? 'en' : LANG; // Japanese readers see the English edition
 const TEXT = { ja: original, [FACING]: LANG === 'ja' ? english : markdown };
-await loadFonts(FONTS, Object.values(TEXT).join('\n'));
-const resources = await panels();
+const [, resources] = await Promise.all([
+  loadFonts(FONTS, Object.values(TEXT).join('\n')),
+  panels(),
+]);
 const build = async (lang) => { // the same pictures and page; this language's lettering
   await loadEdition(lang);
   return withLoadedFonts(() => buildDocument({ markdown: TEXT[lang], resources,

@@ -1,31 +1,46 @@
 #!/usr/bin/env node
-// Minifies every emitted `.js` file under a package's `dist/` directory using
-// Oxc/Rolldown's native minifier (`rolldown/experimental` `minifySync`), leaving
-// sibling `.d.ts` declarations and relative ESM import/export specifiers intact.
+// Minifies emitted `.js` files and slims internal `.d.ts` declaration files
+// under a package's `dist/` directory.
 //
-// Preserves:
-//   - `/** ... @module ... */` doc comments (needed by `.github/scripts/jsr-publish.mjs`
-//     for side-effect modules whose `.d.ts` only contains `export {}`).
-//   - `/*! ... */`, `@license`, and `@preserve` banners (`codegen.legalComments: 'inline'`).
+// JavaScript (`.js`):
+//   Uses Oxc/Rolldown's native minifier (`rolldown/experimental` `minifySync`),
+//   leaving relative ESM import/export specifiers intact.
+//   Preserves:
+//     - `/** ... @module ... */` doc comments (needed by `.github/scripts/jsr-publish.mjs`
+//       for side-effect modules whose `.d.ts` only contains `export {}`).
+//     - `/*! ... */`, `@license`, and `@preserve` banners (`codegen.legalComments: 'inline'`).
+//   Skips:
+//     - Relative paths passed via `--skip <relpath>` (e.g. pre-minified bundles or
+//       Emscripten glue).
+//     - Files containing bundler ignore comments (`webpackIgnore`, `turbopackIgnore`,
+//       `@vite-ignore`), because minification strips comments and constant-folds
+//       dynamic `import(...)` specifiers (such as `node:fs/promises`) that browser
+//       bundlers must leave alone.
 //
-// Skips:
-//   - Relative paths passed via `--skip <relpath>` (e.g. pre-minified bundles or
-//     Emscripten glue).
-//   - Files containing bundler ignore comments (`webpackIgnore`, `turbopackIgnore`,
-//     `@vite-ignore`), because minification strips comments and constant-folds
-//     dynamic `import(...)` specifiers (such as `node:fs/promises`) that browser
-//     bundlers must leave alone.
+// Declarations (`.d.ts`):
+//   Preserves 100% of JSDoc comments in:
+//     - Every `.d.ts` entrypoint listed in the sibling `package.json` `exports`.
+//     - Public type definition trees (`types.d.ts` and `types/**`).
+//     - Any file passed via `--skip <relpath>`.
+//   For all other internal `.d.ts` files, strips non-essential comments and
+//   redundant blank lines using TypeScript's own scanner (`ts.createScanner`)
+//   while preserving `/// <...>` directives, `/** ... @module ... */`,
+//   `/*! ... */`, `@license`, `@preserve`, and `//# sourceMappingURL=`.
 //
 //   node ../../scripts/minify-dist.mjs dist [--skip math/mathjax.js ...]
 
+import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const require = createRequire(new URL('../packages/postext/package.json', import.meta.url));
 const { minifySync } = require('rolldown/experimental');
+const ts = require('typescript');
 
 const MODULE_DOC_RE = /\/\*\*(?:(?!\*\/)[\s\S])*@module\b(?:(?!\*\/)[\s\S])*\*\//;
+const LEGAL_COMMENT_RE = /^\/\*!|@(?:license|preserve)\b/;
+const TRIPLE_SLASH_RE = /^\/\/\/\s*</;
 const BUNDLER_IGNORE_RE = /\/\*\s*(?:webpackIgnore|turbopackIgnore|@vite-ignore)\b/;
 
 function parseArgs(argv) {
@@ -49,8 +64,9 @@ function parseArgs(argv) {
   return { dir: resolve(dir), skip };
 }
 
-async function collectJsFiles(dir) {
-  const files = [];
+async function collectFiles(dir) {
+  const jsFiles = [];
+  const dtsFiles = [];
   const stack = [dir];
   while (stack.length > 0) {
     const current = stack.pop();
@@ -59,33 +75,152 @@ async function collectJsFiles(dir) {
       const fullPath = join(current, entry.name);
       if (entry.isDirectory()) {
         stack.push(fullPath);
-      } else if (entry.isFile() && entry.name.endsWith('.js')) {
-        files.push(fullPath);
+      } else if (entry.isFile()) {
+        if (entry.name.endsWith('.js')) jsFiles.push(fullPath);
+        else if (entry.name.endsWith('.d.ts')) dtsFiles.push(fullPath);
       }
     }
   }
-  files.sort();
-  return files;
+  jsFiles.sort();
+  dtsFiles.sort();
+  return { jsFiles, dtsFiles };
+}
+
+function collectExportDtsPaths(value, pkgDir, out) {
+  if (typeof value === 'string') {
+    if (value.endsWith('.d.ts')) out.add(resolve(pkgDir, value));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) {
+      collectExportDtsPaths(child, pkgDir, out);
+    }
+  }
+}
+
+async function loadPublicDtsSet(dir) {
+  const pkgJsonPath = resolve(dir, '..', 'package.json');
+  if (!existsSync(pkgJsonPath)) return null;
+  const pkg = JSON.parse(await readFile(pkgJsonPath, 'utf8'));
+  const publicDts = new Set();
+  if (pkg.exports) collectExportDtsPaths(pkg.exports, dirname(pkgJsonPath), publicDts);
+  if (typeof pkg.types === 'string' && pkg.types.endsWith('.d.ts')) {
+    publicDts.add(resolve(dirname(pkgJsonPath), pkg.types));
+  }
+  return publicDts;
+}
+
+function isPublicDts(filePath, rel, publicDts) {
+  if (rel === 'types.d.ts' || rel.startsWith('types/')) return true;
+  if (publicDts) return publicDts.has(filePath);
+  return rel === 'index.d.ts' || rel.endsWith('/index.d.ts');
+}
+
+function stripDtsComments(source) {
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, source);
+  const out = [];
+  const braceStack = [];
+  let pendingWs = '';
+  let hasContentOnLine = false;
+  let lastEmittedChar = '';
+  let strippedInlineComment = false;
+
+  const emit = (text) => {
+    if (!text) return;
+    if (pendingWs) {
+      out.push(pendingWs);
+      pendingWs = '';
+    } else if (
+      strippedInlineComment &&
+      lastEmittedChar &&
+      !/[\s([{,;:]$/.test(lastEmittedChar) &&
+      !/^[\s)\]},;:]/.test(text[0])
+    ) {
+      out.push(' ');
+    }
+    strippedInlineComment = false;
+    out.push(text);
+    hasContentOnLine = true;
+    lastEmittedChar = text[text.length - 1];
+  };
+
+  let token = scanner.scan();
+  while (token !== ts.SyntaxKind.EndOfFileToken) {
+    const start = scanner.getTokenPos();
+    const end = scanner.getTextPos();
+
+    if (token === ts.SyntaxKind.WhitespaceTrivia) {
+      pendingWs += source.slice(start, end);
+    } else if (token === ts.SyntaxKind.NewLineTrivia) {
+      pendingWs = '';
+      strippedInlineComment = false;
+      if (hasContentOnLine) {
+        out.push('\n');
+        hasContentOnLine = false;
+        lastEmittedChar = '\n';
+      }
+    } else if (token === ts.SyntaxKind.SingleLineCommentTrivia) {
+      const text = source.slice(start, end);
+      if (TRIPLE_SLASH_RE.test(text) || text.startsWith('//# sourceMappingURL=')) {
+        emit(text);
+      }
+    } else if (token === ts.SyntaxKind.MultiLineCommentTrivia) {
+      const text = source.slice(start, end);
+      if (LEGAL_COMMENT_RE.test(text) || MODULE_DOC_RE.test(text)) {
+        emit(text);
+      } else if (hasContentOnLine) {
+        strippedInlineComment = true;
+      }
+    } else if (token === ts.SyntaxKind.TemplateHead) {
+      braceStack.push(0);
+      emit(source.slice(start, end));
+    } else if (token === ts.SyntaxKind.OpenBraceToken) {
+      if (braceStack.length > 0) braceStack[braceStack.length - 1]++;
+      emit(source.slice(start, end));
+    } else if (token === ts.SyntaxKind.CloseBraceToken) {
+      if (braceStack.length > 0) {
+        if (braceStack[braceStack.length - 1] === 0) {
+          token = scanner.reScanTemplateToken(false);
+          const tEnd = scanner.getTextPos();
+          emit(source.slice(start, tEnd));
+          if (token === ts.SyntaxKind.TemplateTail) braceStack.pop();
+          token = scanner.scan();
+          continue;
+        }
+        braceStack[braceStack.length - 1]--;
+      }
+      emit(source.slice(start, end));
+    } else {
+      emit(source.slice(start, end));
+    }
+
+    token = scanner.scan();
+  }
+
+  if (out.length === 0) return '';
+  if (out[out.length - 1] !== '\n') out.push('\n');
+  return out.join('');
 }
 
 const { dir, skip } = parseArgs(process.argv.slice(2));
-const files = await collectJsFiles(dir);
+const { jsFiles, dtsFiles } = await collectFiles(dir);
+const publicDts = await loadPublicDtsSet(dir);
 
-let minified = 0;
-let skipped = 0;
-let beforeBytes = 0;
-let afterBytes = 0;
+let jsMinified = 0;
+let jsSkipped = 0;
+let jsBeforeBytes = 0;
+let jsAfterBytes = 0;
 
-for (const filePath of files) {
+for (const filePath of jsFiles) {
   const rel = relative(dir, filePath).split(sep).join('/');
   if (skip.has(rel)) {
-    skipped++;
+    jsSkipped++;
     continue;
   }
 
   const source = await readFile(filePath, 'utf8');
   if (BUNDLER_IGNORE_RE.test(source)) {
-    skipped++;
+    jsSkipped++;
     continue;
   }
 
@@ -106,13 +241,39 @@ for (const filePath of files) {
     ? `${moduleDoc}\n${result.code}`
     : result.code;
 
-  beforeBytes += Buffer.byteLength(source, 'utf8');
-  afterBytes += Buffer.byteLength(out, 'utf8');
+  jsBeforeBytes += Buffer.byteLength(source, 'utf8');
+  jsAfterBytes += Buffer.byteLength(out, 'utf8');
   await writeFile(filePath, out, 'utf8');
-  minified++;
+  jsMinified++;
 }
 
-const pct = beforeBytes > 0 ? (((beforeBytes - afterBytes) / beforeBytes) * 100).toFixed(1) : '0.0';
+let dtsSlimmed = 0;
+let dtsKept = 0;
+let dtsBeforeBytes = 0;
+let dtsAfterBytes = 0;
+
+for (const filePath of dtsFiles) {
+  const rel = relative(dir, filePath).split(sep).join('/');
+  if (skip.has(rel) || isPublicDts(filePath, rel, publicDts)) {
+    dtsKept++;
+    continue;
+  }
+
+  const source = await readFile(filePath, 'utf8');
+  const out = stripDtsComments(source);
+  const before = Buffer.byteLength(source, 'utf8');
+  const after = Buffer.byteLength(out, 'utf8');
+  dtsBeforeBytes += before;
+  dtsAfterBytes += after;
+  if (out !== source) {
+    await writeFile(filePath, out, 'utf8');
+  }
+  dtsSlimmed++;
+}
+
+const jsPct = jsBeforeBytes > 0 ? (((jsBeforeBytes - jsAfterBytes) / jsBeforeBytes) * 100).toFixed(1) : '0.0';
+const dtsPct = dtsBeforeBytes > 0 ? (((dtsBeforeBytes - dtsAfterBytes) / dtsBeforeBytes) * 100).toFixed(1) : '0.0';
 console.log(
-  `minify-dist: ${minified} minified, ${skipped} skipped, ${(beforeBytes / 1024).toFixed(0)} KB -> ${(afterBytes / 1024).toFixed(0)} KB (-${pct}%)`,
+  `minify-dist: ${jsMinified} js minified (${jsSkipped} skipped, ${(jsBeforeBytes / 1024).toFixed(0)} KB -> ${(jsAfterBytes / 1024).toFixed(0)} KB, -${jsPct}%), ` +
+  `${dtsSlimmed} d.ts slimmed (${dtsKept} public kept, ${(dtsBeforeBytes / 1024).toFixed(0)} KB -> ${(dtsAfterBytes / 1024).toFixed(0)} KB, -${dtsPct}%)`,
 );

@@ -50,8 +50,8 @@
     "hiragana-picture-book"
   ],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0"
   },
   "kit": [
     "core",
@@ -133,8 +133,8 @@
     "text": [
       {
         "what": {
-          "en": "ねこ喫茶まどろみ (Café Doze), two yonkoma strips written for this recipe, with their English, Spanish, Catalan, Chinese and Arabic letterings",
-          "es": "ねこ喫茶まどろみ (Café Modorra), dos tiras yonkoma escritas para esta receta, con sus rotulaciones en inglés, español, catalán, chino y árabe"
+          "en": "ねこ喫茶まどろみ (Café Doze), two yonkoma strips written for this recipe, with their English, Spanish, Catalan, Portuguese, French, German, Italian, Chinese and Arabic letterings",
+          "es": "ねこ喫茶まどろみ (Café Modorra), dos tiras yonkoma escritas para esta receta, con sus rotulaciones en inglés, español, catalán, portugués, francés, alemán, italiano, chino y árabe"
         },
         "who": "Postext Cookbook",
         "license": "CC-BY-4.0"
@@ -254,5 +254,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-07",
-  "updated": "2026-10-31"
+  "updated": "2026-12-15"
 }

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "splash-inset-broken-border",
-  "sourceHash": "e085223aa77b00a0c7ea2faeebc97e074012e47e638106c458101c6a4283a790",
+  "sourceHash": "30c3132292239d99b372a2071e52ab1fbbfa640522704251638ed2cc0ea215bb",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.14",
+    "postextPdf": "1.137.14",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:07.679Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T20:22:06.818Z",
   "variants": {
     "en": {
-      "hash8": "2bce7ff7",
+      "hash8": "d69a0c6f",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 1331,
-        "fontsMs": 536,
-        "buildMs": 172,
-        "totalMs": 2861,
+        "importMs": 980,
+        "fontsMs": 261,
+        "buildMs": 119,
+        "totalMs": 2040,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -92,7 +92,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 777988,
+        "bytes": 778283,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -113,6 +114,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -126,6 +128,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -133,6 +136,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -161,10 +167,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -189,11 +200,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -219,10 +231,12 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -242,7 +256,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -258,13 +272,13 @@
       }
     },
     "es": {
-      "hash8": "5647f5ed",
+      "hash8": "4c7ed693",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 903,
-        "fontsMs": 1098,
-        "buildMs": 124,
-        "totalMs": 2872,
+        "importMs": 987,
+        "fontsMs": 228,
+        "buildMs": 127,
+        "totalMs": 2011,
         "builds": 1
       },
       "specimen": {
@@ -284,7 +298,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -339,7 +353,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778071,
+        "bytes": 778364,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -360,6 +375,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -373,6 +389,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -380,6 +397,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -408,10 +428,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -436,11 +461,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -466,10 +492,12 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -489,7 +517,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -505,13 +533,13 @@
       }
     },
     "ca": {
-      "hash8": "61417781",
+      "hash8": "8421e603",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 762,
-        "fontsMs": 884,
-        "buildMs": 129,
-        "totalMs": 2787,
+        "importMs": 975,
+        "fontsMs": 242,
+        "buildMs": 119,
+        "totalMs": 2012,
         "builds": 1
       },
       "specimen": {
@@ -531,7 +559,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -586,7 +614,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778090,
+        "bytes": 778380,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -607,6 +636,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -620,6 +650,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -627,6 +658,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -655,10 +689,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -683,11 +722,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -713,10 +753,12 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -736,7 +778,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -752,13 +794,13 @@
       }
     },
     "zh": {
-      "hash8": "10aec0eb",
+      "hash8": "6f39b5e8",
       "vdtHash": "69a714d811223c07ee4617800fe1b6c4129a8924",
       "timings": {
-        "importMs": 681,
-        "fontsMs": 3104,
-        "buildMs": 144,
-        "totalMs": 4857,
+        "importMs": 842,
+        "fontsMs": 1648,
+        "buildMs": 148,
+        "totalMs": 3314,
         "builds": 1
       },
       "specimen": {
@@ -778,7 +820,7 @@
           "ZCOOL KuaiLe"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -833,7 +875,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 777880,
+        "bytes": 778178,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -854,6 +897,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -867,6 +911,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -874,6 +919,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -902,10 +950,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -930,11 +983,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -961,10 +1015,12 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -984,7 +1040,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1000,13 +1056,13 @@
       }
     },
     "ar": {
-      "hash8": "a4dae1b3",
+      "hash8": "79022593",
       "vdtHash": "7a907b581ba76903673d89d9523d7dd4926f3c7c",
       "timings": {
-        "importMs": 837,
-        "fontsMs": 1498,
-        "buildMs": 131,
-        "totalMs": 3594,
+        "importMs": 841,
+        "fontsMs": 269,
+        "buildMs": 125,
+        "totalMs": 1908,
         "builds": 1
       },
       "specimen": {
@@ -1026,7 +1082,7 @@
           "Playpen Sans Arabic"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -1082,7 +1138,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 777912,
+        "bytes": 778207,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -1103,6 +1160,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1116,6 +1174,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -1123,6 +1182,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1151,10 +1213,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1179,11 +1246,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -1209,12 +1277,14 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "document-digits",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "text-direction"
         ],
@@ -1235,7 +1305,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1251,13 +1321,13 @@
       }
     },
     "ja": {
-      "hash8": "cbf1023b",
+      "hash8": "59f38ca4",
       "vdtHash": "a6e280cef897624f349f209d33e1f87e3bbbca57",
       "timings": {
-        "importMs": 891,
-        "fontsMs": 4757,
+        "importMs": 840,
+        "fontsMs": 2139,
         "buildMs": 107,
-        "totalMs": 7010,
+        "totalMs": 3750,
         "builds": 1
       },
       "specimen": {
@@ -1277,7 +1347,7 @@
           "Zen Antique"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -1333,7 +1403,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778055,
+        "bytes": 778352,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -1354,6 +1425,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1367,6 +1439,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -1374,6 +1447,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1402,10 +1478,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1430,11 +1511,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -1461,11 +1543,13 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1485,7 +1569,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1501,13 +1585,13 @@
       }
     },
     "pt": {
-      "hash8": "e6bd2291",
+      "hash8": "d92d25a8",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 1310,
-        "fontsMs": 209,
-        "buildMs": 121,
-        "totalMs": 2323,
+        "importMs": 443,
+        "fontsMs": 152,
+        "buildMs": 103,
+        "totalMs": 1288,
         "builds": 1
       },
       "specimen": {
@@ -1527,7 +1611,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -1582,7 +1666,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778036,
+        "bytes": 778337,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -1603,6 +1688,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1616,6 +1702,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -1623,6 +1710,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1651,10 +1741,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1679,11 +1774,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -1709,10 +1805,12 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1732,7 +1830,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1748,13 +1846,13 @@
       }
     },
     "fr": {
-      "hash8": "481bb4d9",
+      "hash8": "ef76e726",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 1383,
-        "fontsMs": 1374,
-        "buildMs": 106,
-        "totalMs": 3684,
+        "importMs": 358,
+        "fontsMs": 794,
+        "buildMs": 103,
+        "totalMs": 1857,
         "builds": 1
       },
       "specimen": {
@@ -1774,7 +1872,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -1829,7 +1927,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 777978,
+        "bytes": 778267,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -1850,6 +1949,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1863,6 +1963,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -1870,6 +1971,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1898,10 +2002,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1926,11 +2035,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -1956,10 +2066,12 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1979,7 +2091,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1995,13 +2107,13 @@
       }
     },
     "de": {
-      "hash8": "26610dac",
+      "hash8": "c741f8fb",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 1410,
-        "fontsMs": 1347,
-        "buildMs": 101,
-        "totalMs": 3570,
+        "importMs": 525,
+        "fontsMs": 245,
+        "buildMs": 98,
+        "totalMs": 1528,
         "builds": 1
       },
       "specimen": {
@@ -2021,7 +2133,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -2076,7 +2188,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778077,
+        "bytes": 778374,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -2097,6 +2210,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -2110,6 +2224,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -2117,6 +2232,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2145,10 +2263,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2173,11 +2296,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -2203,10 +2327,12 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2226,7 +2352,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2242,13 +2368,13 @@
       }
     },
     "it": {
-      "hash8": "9cee88f8",
+      "hash8": "b1d1a454",
       "vdtHash": "d39988f948629b14665e1d027a6153b51f287a63",
       "timings": {
-        "importMs": 870,
-        "fontsMs": 312,
-        "buildMs": 100,
-        "totalMs": 2187,
+        "importMs": 660,
+        "fontsMs": 178,
+        "buildMs": 96,
+        "totalMs": 1514,
         "builds": 1
       },
       "specimen": {
@@ -2268,7 +2394,7 @@
           "Comic Neue"
         ],
         "pages": 2,
-        "ownLines": 116
+        "ownLines": 138
       },
       "pages": [
         {
@@ -2323,7 +2449,8 @@
       },
       "sandbox": {
         "file": "splash-inset-broken-border.postext",
-        "bytes": 778046,
+        "bytes": 778345,
+        "folio": "2ab2d418",
         "chapters": [
           {
             "pages": 2,
@@ -2344,6 +2471,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -2357,6 +2485,7 @@
           "colorPalette[].value",
           "comics",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
           "comics.balloonStyles[].fontFamily",
@@ -2364,6 +2493,9 @@
           "comics.balloonStyles[].haloColor",
           "comics.balloonStyles[].id",
           "comics.balloonStyles[].stroke",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2392,10 +2524,15 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.comics",
+          "htmlViewer.overrides.footer",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2420,11 +2557,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 82,
+        "configLeaves": 91,
         "designElements": 1,
         "directives": [
           ":::page"
@@ -2450,10 +2588,12 @@
           "comic-panel-art",
           "comic-panel-split",
           "comic-panel-styles",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2473,7 +2613,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

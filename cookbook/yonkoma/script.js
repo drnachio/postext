@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 151 · Two yonkoma strips on a page ═════════════════════════
 // https://postext.dev/en/cookbook/yonkoma
 // Code: MIT · Story: written for the recipe (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Zen Antique, Comic Neue and six more (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Zen Antique, Comic Neue and six more (SIL OFL 1.1) · Needs postext ≥ 1.138.0
 // A page of a cat-café yonkoma: two four-panel strips side by side, the right one first.
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, loadVerticalAlternates,
@@ -30,17 +30,29 @@ const colorPalette = [
 // The engine's lettering and sound-effect faces per language (defaultComicFont and
 // defaultComicSfxFont), written out so FONTS and the PDF know them.
 const EDITIONS = {
-  ja: { locale: 'ja', faces: ['Zen Antique', 'Dela Gothic One'] },
-  en: { locale: 'en-us', faces: ['Comic Neue', 'Bangers'] },
-  es: { locale: 'es', faces: ['Comic Neue', 'Bangers'] },
-  ca: { locale: 'ca', faces: ['Comic Neue', 'Bangers'] },
-  zh: { locale: 'zh-Hans', faces: ['Noto Sans SC', 'ZCOOL KuaiLe'] },
-  ar: { locale: 'ar', faces: ['Playpen Sans Arabic', 'Lalezar'] },
-  pt: { locale: 'pt-BR', faces: ['Comic Neue', 'Bangers'] },
-  fr: { locale: 'fr', faces: ['Comic Neue', 'Bangers'] },
-  de: { locale: 'de', faces: ['Comic Neue', 'Bangers'] },
-  it: { locale: 'it', faces: ['Comic Neue', 'Bangers'] },
+  ja: { locale: 'ja', faces: ['Zen Antique', 'Dela Gothic One'],
+    cast: ['むぎ', 'くろ', 'お客さん'] },
+  en: { locale: 'en-us', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Mugi', 'Kuro', 'Customer'] },
+  es: { locale: 'es', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Mugi', 'Kuro', 'Cliente'] },
+  ca: { locale: 'ca', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Mugi', 'Kuro', 'Client'] },
+  zh: { locale: 'zh-Hans', faces: ['Noto Sans SC', 'ZCOOL KuaiLe'],
+    cast: ['麦', '小黑', '客人'] },
+  ar: { locale: 'ar', faces: ['Playpen Sans Arabic', 'Lalezar'],
+    cast: ['موغي', 'كورو', 'الزبون'] },
+  pt: { locale: 'pt-BR', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Mugi', 'Kuro', 'Cliente'] },
+  fr: { locale: 'fr', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Mugi', 'Kuro', 'Client'] },
+  de: { locale: 'de', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Mugi', 'Kuro', 'Gast'] },
+  it: { locale: 'it', faces: ['Comic Neue', 'Bangers'],
+    cast: ['Mugi', 'Kuro', 'Cliente'] },
 };
+const SPEAKERS = ['mugi', 'kuro', 'kyaku'];
+const castFor = (lang) => SPEAKERS.map((id, i) => ({ id, name: EDITIONS[lang].cast[i] }));
 
 // #region answer: two columns of four, read from the right
 // content.<lang>.md splits the page `* [* / * / * / *] | * [* / * / * / *]`: two equal
@@ -60,22 +72,24 @@ const comics = (lang) => ({
     writingMode: lang === 'zh' ? 'vertical' : 'auto',
     maxColumnChars: 6, // short columns: a yonkoma panel is wider than it is tall
   },
-  balloonStyles: balloons(),
+  balloonStyles: balloons(lang),
+  cast: castFor(lang),
 });
 // #endregion
 
 // #region balloons: round speech, and a black box for each strip's title
-const balloons = () => [
+const balloons = (lang) => [
   { id: 'speech', fill: col('paper'), stroke: col('ink'), strokeWidth: pt(0.6), roundness: 2.4 },
-  { id: 'shout', fill: col('paper'), stroke: col('ink'), burstPoints: 16 },
+  { id: 'shout', fill: col('paper'), stroke: col('ink'), burstPoints: 16, bold: lang !== 'ja' },
   // caption{title}: the strip's title, white on black in the first panel's corner
   { id: 'title', shape: 'rectangle', fill: col('ink'), stroke: col('ink'), color: col('paper'),
-    bold: true, tail: 'none', position: 'top-start', butt: true, align: 'center' },
-  { id: 'sfx', color: col('ink'), haloColor: col('paper'), fontScale: 1.8 }, // chibi: small effects
+    bold: lang !== 'ja', tail: 'none', position: 'top-start', butt: true, align: 'center' },
+  // chibi: small effects
+  { id: 'sfx', bold: false, color: col('ink'), haloColor: col('paper'), fontScale: 1.8 },
 ];
 // #endregion
 
-const config = () => ({
+const config = {
   // Each edition's language, written out (gotcha: ja-locale-tag); the original is built
   // with 'ja' in every edition (edition('ja') below).
   locale: t({ ja: 'ja', en: 'en-us', es: 'es', ca: 'ca', zh: 'zh-Hans', ar: 'ar', pt: 'pt-BR',
@@ -87,17 +101,25 @@ const config = () => ({
     margins: { top: mm(15), bottom: mm(15), left: mm(14), right: mm(14), mirror: true },
   },
   bodyText: {
-    fontFamily: 'Zen Antique', fontSize: pt(9), lineHeight: pt(15), color: col('ink'),
+    fontFamily: EDITIONS[LANG].faces[0], fontSize: pt(9), lineHeight: pt(15), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    avoidRunts: true,
   },
-  headings: { fontFamily: 'Zen Antique', color: col('ink'),
+  headings: { fontFamily: EDITIONS[LANG].faces[0], fontWeight: 400, color: col('ink'),
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] }, // the H1 break
   header: { elements: [] }, // comic pages are all panels: no running heads, no folios
   footer: { elements: [] },
   comics: comics(LANG),
-});
+  htmlViewer: { overrides: { page: { margins: { mirror: false } } } },
+};
 // Another edition changes the language and the faces; the strips and their order stay.
-const edition = (lang) => ({ ...config(), locale: EDITIONS[lang].locale, comics: comics(lang) });
+const edition = (lang) => ({
+  ...config,
+  locale: EDITIONS[lang].locale,
+  bodyText: { ...config.bodyText, fontFamily: EDITIONS[lang].faces[0] },
+  headings: { ...config.headings, fontFamily: EDITIONS[lang].faces[0] },
+  comics: comics(lang),
+});
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: this edition's lettering
@@ -265,8 +287,10 @@ async function loadEdition(lang) {
   const faces = { [face]: FONTS[face], [sfx]: FONTS[sfx] };
   if (['ja', 'zh'].includes(lang)) { // CJK: only the files that hold these characters
     const effects = [...text.matchAll(SFX)].map((m) => m[1]).join('');
-    await loadCjkFonts({ [face]: FONTS[face] }, text.replace(SFX, ''), { vertical: true });
-    await loadCjkFonts({ [sfx]: FONTS[sfx] }, effects, { vertical: true });
+    await Promise.all([
+      loadCjkFonts({ [face]: FONTS[face] }, text.replace(SFX, ''), { vertical: true }),
+      loadCjkFonts({ [sfx]: FONTS[sfx] }, effects, { vertical: true }),
+    ]);
   }
   if (lang === 'ar') await loadArabicFonts(faces, text);
   await loadComicFonts(faces, text); // the bold and italic the faces do not ship
@@ -277,8 +301,10 @@ async function loadEdition(lang) {
 // #region editions: the original on the right-hand page, this edition's lettering facing it
 const FACING = LANG === 'ja' ? 'en' : LANG; // Japanese readers see the English edition
 const TEXT = { ja: original, [FACING]: LANG === 'ja' ? english : markdown };
-await loadFonts(FONTS, Object.values(TEXT).join('\n'));
-const resources = await panels();
+const [, resources] = await Promise.all([
+  loadFonts(FONTS, Object.values(TEXT).join('\n')),
+  panels(),
+]);
 const build = async (lang) => { // the same pictures and page; this language's lettering
   await loadEdition(lang);
   return withLoadedFonts(() => buildDocument({ markdown: TEXT[lang], resources,
