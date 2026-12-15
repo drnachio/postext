@@ -3,6 +3,7 @@
 // is a module of its own (`data/<script>.ts`, ICU's lists, packed), which a
 // bundler splits off, so a book in Latin letters never fetches one.
 
+import { inflateSync } from 'fflate';
 import { WORD_LIST_SCRIPTS, wordListScriptsIn, type WordListScript } from './scripts.js';
 
 /** A list ready to look words up in. */
@@ -20,6 +21,8 @@ interface PackedList {
   ALPHABET: string;
   PREFIX: number;
   WORDS: string;
+  /** When true, `WORDS` is raw-DEFLATE + base64 of the front-coded string. */
+  DEFLATED?: boolean;
   LONGEST: number;
 }
 
@@ -37,9 +40,16 @@ export function unpackWordList(packed: PackedList): WordList {
   const words = new Set<string>();
   let word = '';
   let started = false;
-  const { WORDS, ALPHABET, PREFIX } = packed;
-  for (let i = 0; i < WORDS.length; i++) {
-    const code = CODE_LUT[WORDS.charCodeAt(i)]!;
+  const { ALPHABET, PREFIX } = packed;
+  let raw = packed.WORDS;
+  if (packed.DEFLATED) {
+    const bin = atob(raw);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    raw = new TextDecoder().decode(inflateSync(bytes));
+  }
+  for (let i = 0; i < raw.length; i++) {
+    const code = CODE_LUT[raw.charCodeAt(i)]!;
     if (code < PREFIX) {
       if (started) words.add(word);
       word = word.slice(0, code);

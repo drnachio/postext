@@ -7,7 +7,7 @@ import { cutDocument, exerciseKey, ownedExercises } from './fragments.js';
 import { manifestXml, ncName, type ManifestSco } from './manifest.js';
 import { scormLeaves } from './outline.js';
 import { PLAYER_CSS, PLAYER_SCRIPT, scoPage, scormWords } from './player.js';
-import schemas from './schemas.json' with { type: 'json' };
+import { scormSchemas } from './schemas.js';
 import type { RenderToScormOptions, ScoData, ScoExercise, ScormItem } from './types.js';
 
 /** Where the content documents and their files go in the package. */
@@ -198,8 +198,8 @@ export async function renderToScorm(docs: readonly VDTDocument[], options: Rende
     if (!scoOfHref.has(item.href)) shared.push(CONTENT_DIR + item.href);
   }
   // The schemas the manifest names, at the package's root.
-  for (const name of Object.keys((schemas as Record<string, Record<string, string>>)[version] ?? {})) {
-    put(name, (schemas as Record<string, Record<string, string>>)[version]![name]!);
+  for (const [name, body] of Object.entries(scormSchemas(version))) {
+    put(name, body);
   }
   put('imsmanifest.xml', manifestXml({
     version,

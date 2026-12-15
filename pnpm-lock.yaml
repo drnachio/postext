@@ -283,6 +283,9 @@ importers:
       eslint-plugin-import:
         specifier: ^2.32.0
         version: 2.32.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-import-resolver-typescript@3.10.1)(eslint@10.17.0(jiti@2.7.0))
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       harfbuzzjs:
         specifier: 1.6.4
         version: 1.6.4
@@ -407,6 +410,9 @@ importers:
       citeproc:
         specifier: ^2.5.0
         version: 2.5.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
     devDependencies:
       '@postext/typescript-config':
         specifier: workspace:*

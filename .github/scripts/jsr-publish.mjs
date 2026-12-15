@@ -102,17 +102,25 @@ function shipped(path) {
 
 /** The engine's JavaScript without its comments: the documentation ships in
  *  the `.d.ts` files, and the comments alone would take a package past JSR's
- *  20 MB. TypeScript reprints the module with `removeComments` (ESNext in,
- *  ESNext out, nothing lowered); a `@module` doc comment is kept, since a
- *  `.d.ts` that only says `export {}` takes its documentation from it. */
+ *  20 MB. Most emitted `.js` files are already minified by `minify-dist.mjs`
+ *  (leaving only `@module` and `/*!` legal banners); skip reprinting them
+ *  through TypeScript, which would undo minification and add ~2 MB back.
+ *  Non-minified files (e.g. those skipped for bundler-ignore comments) still
+ *  have their comments stripped when doing so shrinks the file. */
 const ts = createRequire(join(ROOT, 'packages/postext/package.json'))('typescript');
+const MODULE_DOC_RE = /\/\*\*(?:(?!\*\/)[\s\S])*@module\s*\*\//;
+const COMMENT_LINE_RE = /^\s*(?:\/\/|\/\*(?!!))/m;
 function withoutComments(text, file) {
-  const moduleDoc = text.match(/\/\*\*(?:(?!\*\/)[\s\S])*@module\s*\*\//)?.[0];
-  const out = ts.transpileModule(text, {
+  const cleaned = text.replace(/^\/\/# sourceMappingURL=.*$/m, '');
+  const moduleDoc = cleaned.match(MODULE_DOC_RE)?.[0];
+  const probe = moduleDoc ? cleaned.replace(moduleDoc, '') : cleaned;
+  if (!COMMENT_LINE_RE.test(probe)) return cleaned;
+  const out = ts.transpileModule(cleaned, {
     fileName: basename(file),
     compilerOptions: { allowJs: true, removeComments: true, target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, sourceMap: false },
   }).outputText.replace(/^\/\/# sourceMappingURL=.*$/m, '');
-  return moduleDoc ? `${moduleDoc}\n${out}` : out;
+  const candidate = moduleDoc ? `${moduleDoc}\n${out}` : out;
+  return candidate.length < cleaned.length ? candidate : cleaned;
 }
 
 /** Ready one file for JSR, in place. JSR refuses a package whose types
