@@ -35,5 +35,5 @@ title: "よみもの　四年"
 :::
 
 :::paragraphs{style="colophon"}
-Texto: Niimi Nankichi, «Gon gitsune» (1932), sección 1, de la ficha 628 de Aozora Bunko (texto base 新美南吉童話集, Iwanami Bunko, 1996; transcripción 林裕司, corrección 浜野智), dominio público; lecturas sobre cada kanji añadidas para el Recetario de Postext. Compuesto en Klee One y Zen Maru Gothic (SIL OFL).
+Texto: Niimi Nankichi, «Gon gitsune» (1932), sección 1, ficha 628 de Aozora Bunko (texto base 新美南吉童話集, Iwanami Bunko, 1996; transcripción 林裕司, corrección 浜野智), dominio público; furigana añadido para el Recetario de Postext. Compuesto en Klee One y Zen Maru Gothic (SIL OFL).
 :::

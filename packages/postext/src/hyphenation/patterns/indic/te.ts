@@ -55,15 +55,12 @@
  *
  * Converted from hyph-te.tex by scripts/hyphenation-patterns.mjs; not to be edited by hand.
  */
-import type { HyphenationLanguage } from 'hypher';
+import type { HyphenationLanguage } from '../../liang.js';
 
 const language: HyphenationLanguage = {
   leftmin: 2,
   rightmin: 2,
-  patterns: {
-    2: "అ1ఆ1ఇ1ఈ1ఉ1ఊ1ఋ1ౠ1ఌ1ౡ1ఎ1ఏ1ఐ1ఒ1ఓ1ఔ1ా1ి1ీ1ు1ూ1ృ1ౄ1ె1ే1ై1ొ1ో1ౌ11క1ఖ1గ1ఘ1ఙ1చ1ఛ1జ1ఝ1ఞ1ట1ఠ1డ1ఢ1ణ1త1థ1ద1ధ1న1ప1ఫ1బ1భ1మ1య1ర1ఱ1ల1ళ1వ1శ1ష1స1హ",
-    3: "2‍21‌12ఁ12ం12ః12ౕ12ౖ12్2",
-  },
+  compressed: "Hc9HDsIwFEXReXYTrzD0GkBAQoeELqoNok1gK1ZWwr+eHP2Bpetndcn3rC5DBapQgzo0BJNwNblSrha0oQNd6EEfvvDjcQA5yEMBikDNUDPUDCHjQtLwrY4ghgEMYQRjmMAUZjCHBSSQwhJWsIYNbGEHezjAEU5whgtcQYOBG9zhAU94wRs+nsqCUHl+FsjXldWyVpS5ouxV1kTO2BmqPw==",
 };
 
 export default language;

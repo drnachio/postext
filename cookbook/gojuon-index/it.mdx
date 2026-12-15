@@ -5,7 +5,7 @@ plain: "Un breve capitolo che spiega le parole dei compositori giapponesi, con u
 description: "Un indice analitico giapponese in Postext: segni :index con letture yomi o furigana, righe groupBy 'gojuon', ordine JIS X 4061, rimandi → e も見よ."
 question: "Come ordino un indice giapponese in ordine gojūon secondo le letture?"
 aliases: ["indice giapponese", "索引", "五十音順", "gojūon", "gojuon", "あ行 か行", "yomi", "読み", "lettura", "lettura furigana", "JIS X 4061", "ordine dei kana", "見よ", "も見よ", "vedi anche", "indexReadingMissing", "組版用語", "glossario di composizione", "Japanese index"]
-pageNotes: { "1": "Pagina 9, l’apertura del capitolo: 第1章 in un piccolo gotico vermiglio, il titolo 紙面を呼ぶ言葉 in grassetto, un breve filetto vermiglio, un paragrafo introduttivo e la sezione 1.1 sotto un titolo di tre righe. I termini 版面, 天, 地, 小口 e 柱 hanno piccole letture in kana alla prima occorrenza.", "3": "Pagina 11, l’indice: su una fascia chiara, 五十音順 in vermiglio e il titolo 索引; sotto, due colonne di voci sotto le intestazioni vermiglie D, J, か行, さ行, た行, な行, は行, ま行, や行, ら行 e わ行, ogni voce con la sua pagina dopo uno spazio ideografico, la pagina principale in grassetto, e rimandi come 級　10　→歯も見よ e 振り仮名　→ルビ." }
+pageNotes: { "1": "Pagina 9, l’apertura del capitolo: 第1章 in un piccolo gotico vermiglio, il titolo 紙面を呼ぶ言葉 in grassetto, un breve filetto vermiglio, un paragrafo introduttivo e la sezione 1.1 sotto un titolo di tre righe. I termini 版面, 天, 地, 小口 e 柱 hanno piccole letture in kana alla prima occorrenza.", "3": "Pagina 11, l’indice: su una fascia chiara, 五十音順 in vermiglio e il titolo 索引; sotto, due colonne di voci sotto le intestazioni vermiglie D, J, あ行, か行, さ行, た行, な行, は行, ま行, や行, ら行 e わ行, ogni voce con la sua pagina dopo uno spazio ideografico, la pagina principale in grassetto, e rimandi come 級　10　→歯も見よ e 振り仮名　→ルビ." }
 ---
 
 ## Che cosa comporrai
@@ -22,7 +22,7 @@ Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Nel testo, `:ind
 
 `groupBy: 'gojuon'` è ciò che `'auto'` sceglie per `locale: 'ja'`. Le voci si ordinano secondo JIS X 4061: katakana come hiragana, kana piccoli come grandi, un kana sonoro subito dopo quello semplice, ー come la vocale che lo precede. Così 級 (きゅう) viene prima di 行取り (ぎょうどり), e ゴシック体 (ごしっくたい) dopo 小口 (こぐち). I termini latini vengono per primi, sotto le loro lettere, come li ordina JIS; simboli e cifre verrebbero prima di loro ([indice analitico](/it/docs/configuration-notes-references#indice-analitico)).
 
-<PageShot page={3} crop="0.08,0.29,0.84,0.6" caption="Pagina 11: termini latini sotto D e J, poi le righe di kana da か行 a わ行, ogni voce secondo la sua lettura." />
+<PageShot page={3} crop="0.08,0.26,0.84,0.58" caption="Pagina 11: termini latini sotto D e J, poi le righe di kana da あ行 a わ行, ogni voce secondo la sua lettura." />
 
 ### 3 · → e も見よ
 
@@ -32,7 +32,7 @@ Un rimando «vedi» è un segno con `see`, `:index{term="振り仮名" yomi="ふ
 
 <Excerpt region="opener" />
 
-Il titolo dell’indice è uno stile di titolo con `span: 'page'` e un `layout` a due colonne: il suo progetto grafico, una fascia chiara con il titolo, occupa tutta la pagina, e `:::index` scorre su due colonne sotto di esso. Le intestazioni di riga sono composte nel gotico vermiglio, le voci nel mincho del testo a 8,5 pt su un’interlinea di 14 pt.
+Il titolo dell’indice è uno stile di titolo con `span: 'page'` e un `layout` a due colonne: il suo progetto grafico, una fascia chiara con il titolo, occupa tutta la pagina, e `:::index` scorre su due colonne sotto di esso. Le intestazioni di riga sono composte nel gotico vermiglio, le voci nel mincho del testo a 8,5 pt su un’interlinea di 13 pt.
 
 ## Varianti
 

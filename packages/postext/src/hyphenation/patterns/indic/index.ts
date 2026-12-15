@@ -3,7 +3,7 @@
 // between syllables, never next to a virama or a zero-width joiner, never
 // before a vowel sign, an anusvara or a visarga; two characters at least
 // stay on either side (the files name no typesetting limits).
-import type { HyphenationLanguage } from 'hypher';
+import type { HyphenationLanguage } from '../../liang.js';
 import as from './as.js';
 import bn from './bn.js';
 import gu from './gu.js';

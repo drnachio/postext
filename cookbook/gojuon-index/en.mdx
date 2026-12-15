@@ -5,7 +5,7 @@ plain: "A short chapter that explains the words Japanese typesetters use, with a
 description: "A Japanese back-of-book index in Postext: :index marks with yomi or furigana readings, groupBy 'gojuon' row heads, JIS X 4061 order, → and も見よ cross-references."
 question: "How do I sort a Japanese index in gojūon order by its readings?"
 aliases: ["Japanese index", "索引", "五十音順", "gojūon", "gojuon", "あ行 か行", "yomi", "読み", "reading", "furigana reading", "JIS X 4061", "kana order", "見よ", "も見よ", "see also", "indexReadingMissing", "組版用語", "typesetting glossary"]
-pageNotes: { "1": "Page 9, the chapter opener: 第1章 in small vermilion gothic, the title 紙面を呼ぶ言葉 in bold, a short vermilion rule, an introductory paragraph and section 1.1 under a three-line heading. The terms 版面, 天, 地, 小口 and 柱 carry small kana readings on their first mention.", "3": "Page 11, the index: on a pale band, 五十音順 in vermilion and the title 索引; below, two columns of entries under vermilion heads D, J, か行, さ行, た行, な行, は行, ま行, や行, ら行 and わ行, each entry with its page in an ideographic space after it, the principal page bold, and cross-references such as 級　10　→歯も見よ and 振り仮名　→ルビ." }
+pageNotes: { "1": "Page 9, the chapter opener: 第1章 in small vermilion gothic, the title 紙面を呼ぶ言葉 in bold, a short vermilion rule, an introductory paragraph and section 1.1 under a three-line heading. The terms 版面, 天, 地, 小口 and 柱 carry small kana readings on their first mention.", "3": "Page 11, the index: on a pale band, 五十音順 in vermilion and the title 索引; below, two columns of entries under vermilion heads D, J, あ行, か行, さ行, た行, な行, は行, ま行, や行, ら行 and わ行, each entry with its page in an ideographic space after it, the principal page bold, and cross-references such as 級　10　→歯も見よ and 振り仮名　→ルビ." }
 ---
 
 ## What you'll build
@@ -22,7 +22,7 @@ The code is [the short answer](#the-short-answer) above. In the text, `:index[{�
 
 `groupBy: 'gojuon'` is what `'auto'` picks for `locale: 'ja'`. The entries sort in the order of JIS X 4061: katakana as hiragana, small kana as large, a voiced kana right after its plain one, ー as the vowel before it. So 級 (きゅう) comes before 行取り (ぎょうどり), and ゴシック体 (ごしっくたい) after 小口 (こぐち). Latin terms come first, under their letters, as JIS orders them; symbols and digits would come before them ([Back-of-book index](/en/docs/configuration-notes-references#back-of-book-index)).
 
-<PageShot page={3} crop="0.08,0.29,0.84,0.6" caption="Page 11: Latin terms under D and J, then the kana rows か行 to わ行, each entry by its reading." />
+<PageShot page={3} crop="0.08,0.26,0.84,0.58" caption="Page 11: Latin terms under D and J, then the kana rows あ行 to わ行, each entry by its reading." />
 
 ### 3 · → and も見よ
 
@@ -32,7 +32,7 @@ A see reference is a mark with `see`, `:index{term="振り仮名" yomi="ふり�
 
 <Excerpt region="opener" />
 
-The index heading is a heading style with `span: 'page'` and a two-column `layout`: its design, a pale band with the title, spans the page, and `:::index` flows in two columns under it. The row heads are set in the vermilion gothic, the entries in the text’s mincho at 8.5 pt on a 14 pt line.
+The index heading is a heading style with `span: 'page'` and a two-column `layout`: its design, a pale band with the title, spans the page, and `:::index` flows in two columns under it. The row heads are set in the vermilion gothic, the entries in the text’s mincho at 8.5 pt on a 13 pt line.
 
 ## Variations
 

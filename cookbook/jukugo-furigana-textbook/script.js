@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 124 · A school reader with furigana: per character, per word ═══
 // https://postext.dev/en/cookbook/jukugo-furigana-textbook
 // Code: MIT · Text: 新美南吉「ごん狐」(1932), Aozora Bunko 628 (PD); readings: CC BY 4.0
-// Fonts: Klee One, Zen Maru Gothic (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Klee One, Zen Maru Gothic (SIL OFL 1.1) · Needs postext ≥ 1.137.9
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -87,7 +87,36 @@ const foot = (id, content, parity, edge, x, extra) => ({ kind: 'text', id, conte
     y: mm(-12) } }, ...extra });
 const folio = { fontWeight: 700, color: col('red') };
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, no grid clamp, container-anchored opener.
+const sEl = opener.slot.elements;
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16), left: mm(14), right: mm(14), mirror: false } },
+  cjk: { grid: { enabled: false } },
+  bodyText: { fontSize: pt(13), lineHeight: pt(26) },
+  footer: { elements: [] },
+  headings: { levels: [
+    { level: 1, breakBefore: { enabled: false }, marginBottom: mm(2),
+      advancedDesign: { enabled: true, minHeight: mm(46), slot: { elements: [
+        { kind: 'box', id: 'band', reserve: false,
+          style: { backgroundColor: col('straw'), borderRadius: mm(3) },
+          placement: { anchor: { to: 'container', edge: 'top-left' },
+            size: { width: 'fill', height: mm(46) } } },
+        { ...sEl[1], fontSize: pt(13), box: { backgroundColor: col('red'), borderRadius: mm(5) },
+          placement: { anchor: { to: 'container', edge: 'top-left' },
+            offset: { x: mm(6), y: mm(5) }, size: { width: mm(10), height: mm(10) } } },
+        { ...sEl[2], placement: { anchor: { to: 'container', edge: 'top-left' },
+          offset: { x: mm(19), y: mm(5) }, size: { width: mm(80), height: mm(10) } } },
+        { ...sEl[3], fontSize: pt(34), placement: { anchor: { to: '#unit', edge: 'below' },
+          offset: { y: mm(4) } } },
+        { ...sEl[4], placement: { anchor: { to: '#title', edge: 'below' }, offset: { y: mm(3) } } },
+        { ...sEl[5], fontSize: pt(11.5), placement: { anchor: { to: '#kana', edge: 'below' },
+          offset: { y: mm(1) } } },
+      ] } } },
+    { level: 2, fontSize: pt(15), marginTop: mm(0), marginBottom: mm(4) },
+  ] },
+};
+
+const config = {
   locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
   colorPalette,
   page: { sizePreset: 'custom', width: mm(182), height: mm(257), dpi: 150, // B5
@@ -106,7 +135,7 @@ const config = () => ({
     ] },
   calloutStyles: [{ id: 'words', background: col('straw'), borderRadius: mm(3),
     snapToGrid: false, marginTop: pt(PITCH), marginBottom: pt(0),
-    padding: { top: mm(4), right: mm(6), bottom: mm(3), left: mm(6) },
+    padding: { top: mm(5), right: mm(6), bottom: mm(5), left: mm(6) },
     titleStyle: { fontFamily: ROUND, fontSize: pt(11), fontWeight: 700, color: col('red') },
     body: { fontFamily: TEXT, fontSize: pt(13), lineHeight: pt(28), color: col('ink'),
       firstLineIndent: pt(0), textAlign: 'left' } }],
@@ -119,7 +148,8 @@ const config = () => ({
     foot('r-series', '{chapterTitle}', 'odd', 'bottom-right', -9),
     foot('r-folio', '{pageNumber}', 'odd', 'bottom-right', 0, folio),
   ] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese page in both
@@ -139,7 +169,7 @@ await loadCjkFonts({ [ROUND]: FONTS[ROUND] },
   `${all(/^#.*$/gm)}${all(/title="[^"]*"/g)}${all(/colophon"\}\n[^\n]*/g)}よみもの四年作0123456789`);
 // Page 1 is page 24 of the reader, a verso: the lesson opens on a spread.
 const continuation = { pageIndexOffset: 23, pageNumbering: { startAt: 24 } };
-const doc = await withLoadedFonts(() => buildDocument({ markdown, continuation }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown, continuation }, config),
   { ...kitFonts(FONTS), text: markdown });
 showPages(doc, { title: t({ en: 'A school reader with furigana',
   es: 'Un libro de lectura con furigana' }) });

@@ -154,19 +154,14 @@ if (stages) {
   proto.measureText = timed('host.measureText', proto.measureText as (text: string) => unknown);
   const font = Object.getOwnPropertyDescriptor(proto, 'font')!;
   Object.defineProperty(proto, 'font', { ...font, set: timed('host.font', font.set as (v: string) => void) });
-  const { createRequire } = await import('node:module');
-  const Hypher = createRequire(import.meta.resolve('postext'))('hypher') as { prototype: Record<string, unknown> };
-  for (const m of ['hyphenate', 'hyphenateText']) {
-    // `hyphenateText` calls `hyphenate` per word: only the outermost counts.
-    const inner = Hypher.prototype[m] as (...a: unknown[]) => unknown;
-    let depth = 0;
-    const outer = timed('hyphenate', inner);
-    Hypher.prototype[m] = function (this: unknown, ...a: unknown[]) {
-      if (depth > 0) return inner.apply(this, a);
-      depth++;
-      try { return outer.apply(this, a); } finally { depth--; }
-    };
-  }
+  const hyphenHooks = globalThis as { __postextHyphenTap?: (ms: number) => void };
+  hyphenHooks.__postextHyphenTap = (ms) => {
+    if (!probe.on) return;
+    const row = probe.acc.get('hyphenate') ?? { ms: 0, n: 0 };
+    row.ms += ms;
+    row.n++;
+    probe.acc.set('hyphenate', row);
+  };
   const empty = timed('pair', () => undefined);
   probe.on = true;
   for (let i = 0; i < 2_000_000; i++) empty();

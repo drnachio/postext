@@ -7,6 +7,8 @@
 //!
 //! See `js/linebreak.mjs` for the JavaScript side.
 
+mod hyphen;
 mod linebreak;
 
+pub use hyphen::*;
 pub use linebreak::*;

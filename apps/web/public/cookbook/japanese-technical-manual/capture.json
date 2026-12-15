@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "japanese-technical-manual",
-  "sourceHash": "97d79bd229a4c80f083305815fd935e8b518428c9a2017ba0e36fe58ad6913c9",
+  "sourceHash": "43b7680288600c602239ba7ab52b553aab6a7ce1a99dc73235e1c15e2f802e30",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.9",
+    "postextPdf": "1.137.9",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.398Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T09:44:56.144Z",
   "variants": {
     "en": {
-      "hash8": "707b7766",
-      "vdtHash": "797cbacb6408007339348043c584af818240ab8f",
+      "hash8": "5a5b2ce6",
+      "vdtHash": "e0acad8db8963eb7bf035d3e07391b798452cf53",
       "timings": {
-        "importMs": 1190,
-        "fontsMs": 2629,
-        "buildMs": 105,
-        "totalMs": 6060,
+        "importMs": 1210,
+        "fontsMs": 982,
+        "buildMs": 125,
+        "totalMs": 3125,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif JP"
         ],
         "pages": 5,
-        "ownLines": 202
+        "ownLines": 180
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 78910,
+          "bytes": 73476,
           "alt": "Opening page 41: 第3章 文字列の正規化."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86976,
+          "bytes": 92050,
           "alt": "Page 42: 3.2 四つの正規化形式. 図3-1 「が」の二つの表し方。上段が符号位置、下段がUTF-8のバイト列."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 57330,
+          "bytes": 78698,
           "alt": "Page 45."
         }
       ],
@@ -126,18 +126,18 @@
       },
       "pdf": {
         "file": "japanese-technical-manual.pdf",
-        "bytes": 305978,
+        "bytes": 313501,
         "pages": 5
       },
       "sandbox": {
         "file": "japanese-technical-manual.postext",
-        "bytes": 45182,
+        "bytes": 45541,
         "folio": "90d2b4f0",
         "chapters": [
           {
             "pages": 5,
-            "hash": "db2b9e666bb26d2e",
-            "lines": "8b8ad3b69b28d684"
+            "hash": "247dfe312153c01b",
+            "lines": "028c58f83886fce0"
           }
         ]
       },
@@ -286,6 +286,13 @@
           "headings.levels[].lineSpan",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -343,6 +350,7 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -352,8 +360,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 264,
-        "designElements": 9,
+        "configLeaves": 311,
+        "designElements": 12,
         "directives": [
           ":::paragraphs",
           "::resource",
@@ -410,6 +418,7 @@
           "print-links",
           "resource-types",
           "resources",
+          "screen-overrides",
           "table-model"
         ],
         "suggestedLevel": 3
@@ -434,7 +443,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -460,13 +469,13 @@
       }
     },
     "es": {
-      "hash8": "59ed1003",
-      "vdtHash": "999dff6fe2fbfd602fd1f3982982c1e9622febf8",
+      "hash8": "acb630e0",
+      "vdtHash": "de7ae76e2b722b208ad4945872406c8566dd521e",
       "timings": {
-        "importMs": 1391,
-        "fontsMs": 2390,
-        "buildMs": 104,
-        "totalMs": 4972,
+        "importMs": 1191,
+        "fontsMs": 972,
+        "buildMs": 135,
+        "totalMs": 3031,
         "builds": 1
       },
       "specimen": {
@@ -488,7 +497,7 @@
           "Noto Serif JP"
         ],
         "pages": 5,
-        "ownLines": 202
+        "ownLines": 180
       },
       "pages": [
         {
@@ -499,7 +508,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 78910,
+          "bytes": 73476,
           "alt": "Página de apertura 41: 第3章 文字列の正規化."
         },
         {
@@ -510,7 +519,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86976,
+          "bytes": 92050,
           "alt": "Página 42: 3.2 四つの正規化形式. 図3-1 「が」の二つの表し方。上段が符号位置、下段がUTF-8のバイト列."
         },
         {
@@ -543,7 +552,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 57572,
+          "bytes": 78850,
           "alt": "Página 45."
         }
       ],
@@ -575,18 +584,18 @@
       },
       "pdf": {
         "file": "japanese-technical-manual.pdf",
-        "bytes": 306042,
+        "bytes": 313575,
         "pages": 5
       },
       "sandbox": {
         "file": "japanese-technical-manual.postext",
-        "bytes": 45183,
+        "bytes": 45539,
         "folio": "90d2b4f0",
         "chapters": [
           {
             "pages": 5,
-            "hash": "d397a74968b57ec5",
-            "lines": "7e19d0271502f00f"
+            "hash": "79c1cfe20e6c0070",
+            "lines": "7af681fd3c437523"
           }
         ]
       },
@@ -735,6 +744,13 @@
           "headings.levels[].lineSpan",
           "headings.levels[].numberSeparator",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "links",
@@ -792,6 +808,7 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -801,8 +818,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 264,
-        "designElements": 9,
+        "configLeaves": 311,
+        "designElements": 12,
         "directives": [
           ":::paragraphs",
           "::resource",
@@ -859,6 +876,7 @@
           "print-links",
           "resource-types",
           "resources",
+          "screen-overrides",
           "table-model"
         ],
         "suggestedLevel": 3
@@ -883,7 +901,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

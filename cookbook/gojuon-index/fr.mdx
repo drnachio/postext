@@ -5,7 +5,7 @@ plain: "Un court chapitre qui explique les mots des compositeurs japonais, avec 
 description: "Un index japonais avec Postext : marques :index avec lectures yomi ou furigana, rangées groupBy 'gojuon', ordre JIS X 4061, renvois → et も見よ."
 question: "Comment trier un index japonais dans l’ordre gojūon d’après ses lectures ?"
 aliases: ["index japonais", "索引", "五十音順", "gojūon", "gojuon", "あ行 か行", "yomi", "読み", "lecture", "lecture en furigana", "JIS X 4061", "ordre des kanas", "見よ", "も見よ", "voir aussi", "indexReadingMissing", "組版用語", "glossaire de composition", "Japanese index"]
-pageNotes: { "1": "Page 9, l’ouverture du chapitre : 第1章 en petite gothique vermillon, le titre 紙面を呼ぶ言葉 en gras, un court filet vermillon, un paragraphe d’introduction et la section 1.1 sous un titre sur trois lignes. Les termes 版面, 天, 地, 小口 et 柱 portent de petites lectures en kana à leur première mention.", "3": "Page 11, l’index : sur un bandeau pâle, 五十音順 en vermillon et le titre 索引 ; dessous, deux colonnes d’entrées sous les rubriques vermillon D, J, か行, さ行, た行, な行, は行, ま行, や行, ら行 et わ行, chaque entrée suivie de sa page après une espace idéographique, la page principale en gras, et des renvois comme 級　10　→歯も見よ et 振り仮名　→ルビ." }
+pageNotes: { "1": "Page 9, l’ouverture du chapitre : 第1章 en petite gothique vermillon, le titre 紙面を呼ぶ言葉 en gras, un court filet vermillon, un paragraphe d’introduction et la section 1.1 sous un titre sur trois lignes. Les termes 版面, 天, 地, 小口 et 柱 portent de petites lectures en kana à leur première mention.", "3": "Page 11, l’index : sur un bandeau pâle, 五十音順 en vermillon et le titre 索引 ; dessous, deux colonnes d’entrées sous les rubriques vermillon D, J, あ行, か行, さ行, た行, な行, は行, ま行, や行, ら行 et わ行, chaque entrée suivie de sa page après une espace idéographique, la page principale en gras, et des renvois comme 級　10　→歯も見よ et 振り仮名　→ルビ." }
 ---
 
 ## Ce que vous allez composer
@@ -22,7 +22,7 @@ Le code est [la réponse courte](#la-réponse-courte) plus haut. Dans le texte, 
 
 `groupBy: 'gojuon'` est ce que `'auto'` choisit pour `locale: 'ja'`. Les entrées se trient dans l’ordre de JIS X 4061 : les katakanas comme des hiraganas, les petits kanas comme des grands, un kana voisé juste après sa forme simple, ー comme la voyelle qui le précède. Ainsi, 級 (きゅう) vient avant 行取り (ぎょうどり), et ゴシック体 (ごしっくたい) après 小口 (こぐち). Les termes latins viennent en premier, sous leurs lettres, comme les ordonne JIS ; les symboles et les chiffres viendraient avant eux ([Index](/fr/docs/configuration-notes-references#index)).
 
-<PageShot page={3} crop="0.08,0.29,0.84,0.6" caption="Page 11 : les termes latins sous D et J, puis les rangées de kanas か行 à わ行, chaque entrée rangée d’après sa lecture." />
+<PageShot page={3} crop="0.08,0.26,0.84,0.58" caption="Page 11 : les termes latins sous D et J, puis les rangées de kanas あ行 à わ行, chaque entrée rangée d’après sa lecture." />
 
 ### 3 · → et も見よ
 
@@ -32,7 +32,7 @@ Un renvoi « voir » est une marque avec `see`, `:index{term="振り仮名" yo
 
 <Excerpt region="opener" />
 
-Le titre de l’index est un style de titre avec `span: 'page'` et une `layout` à deux colonnes : sa maquette, un bandeau pâle avec le titre, s’étend sur toute la page, et `:::index` s’écoule en deux colonnes dessous. Les rubriques de rangée sont composées dans la gothique vermillon, les entrées dans le mincho du texte en 8,5 pt sur une ligne de 14 pt.
+Le titre de l’index est un style de titre avec `span: 'page'` et une `layout` à deux colonnes : sa maquette, un bandeau pâle avec le titre, s’étend sur toute la page, et `:::index` s’écoule en deux colonnes dessous. Les rubriques de rangée sont composées dans la gothique vermillon, les entrées dans le mincho du texte en 8,5 pt sur une ligne de 13 pt.
 
 ## Variantes
 

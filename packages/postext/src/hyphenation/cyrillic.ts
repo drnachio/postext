@@ -1,5 +1,5 @@
 // Dividing a word of a Cyrillic language (#1747).
-import type Hypher from 'hypher';
+import type { Hyphenator } from './liang.js';
 
 const SOFT_HYPHEN = '­';
 
@@ -22,7 +22,7 @@ const CLOSING_LETTERS = new Set('ьъйЬЪЙ');
  *  straight apostrophe; the breaks go back into the text as written, never
  *  between a letter and its mark, never beside an apostrophe, and never
  *  before ь, ъ or й. The apostrophe counts for no letter of the limits. */
-export function hyphenateCyrillic(hyphenator: Hypher, word: string, minWordLength: number, leftMin: number, rightMin: number): string {
+export function hyphenateCyrillic(hyphenator: Hyphenator, word: string, minWordLength: number, leftMin: number, rightMin: number): string {
   return word.replace(CYRILLIC_RUN_RE, (run) => {
     if (run.length < minWordLength || run.includes(SOFT_HYPHEN)) return run;
     let bare = '';

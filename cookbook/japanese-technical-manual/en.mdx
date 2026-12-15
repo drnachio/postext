@@ -32,7 +32,7 @@ The fence is a [code block](/en/docs/document-format#code-blocks): Postext sets 
 
 <Excerpt region="resources" />
 
-`defaultResourceTypes('ja')` names the types 図 and 表 and numbers them by chapter with a hyphen, and `continuation.headings` makes this chapter 3, so the first figure is 図3-1. A `ja` document sets the label and the number solid and puts an ideographic space after the number, as Japanese books print 図3-1　「が」の二つの表し方, so the caption style only picks the face and the colours. The table is placed `'here'`, under the paragraph that cites it. The figure’s labels are Latin only, U+304C and E3 81 8C: the SVG names the code face in its style, and `loadSvg` embeds the font file before the picture is drawn.
+`defaultResourceTypes('ja')` names the types 図 and 表 and numbers them by chapter with a hyphen, and `continuation.headings` makes this chapter 3, so the first figure is 図3-1. A `ja` document sets the label and the number solid and puts an ideographic space after the number, as Japanese books print 図3-1　「が」の二つの表し方, so the caption style only picks the face and the colours. Both the figure and the table are placed `'here'`, under the paragraphs that cite them. The figure’s labels are Latin only, U+304C and E3 81 8C: the SVG names the code face in its style, and `loadSvg` embeds the font file before the picture is drawn.
 
 ### 4 · Notes per page, the Japanese way
 
@@ -73,4 +73,4 @@ Some publishers set Latin words solid against the kana, with no quarter em.
 - A Latin word cannot be broken inside a Japanese line, so a long one at the end of a line leaves the line before it spread between its characters. The first draft of this chapter glossed its terms in English, 正準等価（canonical equivalence）, and two lines came out loose; the English terms were dropped where they did not help the reader.
 - Choose the code face by the characters the code holds. M PLUS 1 Code, the first face tried here, has no half-width katakana: the screen fell back to a system face for ｶﾞｲﾄﾞ and the PDF lacked the glyphs.
 - A listing splits between its lines across pages, with at least two lines on each side (`codeStyle.splitMinLines`). On page 43 the room left under 3.3 is too shallow for the title and two lines, so the whole listing opens page 44; `keepTogether: true` keeps every listing in one piece.
-- On a character grid a page takes its 29 lines whatever a paragraph or a list does at the turn, so the list of the four forms would leave its first item, NFC, alone at the foot of page 42. `shortListSplit: 'avoid'` with `shortListMaxItems: 4` moves the whole list to page 43, and page 42 ends a line short above its notes.
+- On a character grid a page takes its 29 lines whatever a paragraph or a list does at the turn, so a four-item list near the foot of a page can split off its first item. `shortListSplit: 'avoid'` with `shortListMaxItems: 4` keeps the four forms together at the top of page 43.

@@ -4,7 +4,7 @@
 // (`hyphenmins: typesetting`). Czech (GPL), Hungarian (MPL/GPL/LGPL),
 // Latvian (LGPL/GPL) and Romanian (no licence) are not among them: see
 // scripts/hyphenation-patterns.mjs.
-import type { HyphenationLanguage } from 'hypher';
+import type { HyphenationLanguage } from '../../liang.js';
 import af from './af.js';
 import cy from './cy.js';
 import da from './da.js';

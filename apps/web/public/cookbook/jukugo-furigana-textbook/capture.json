@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "jukugo-furigana-textbook",
-  "sourceHash": "d6049a4471b4f3baa7469491719b9f9eddb3b973c0c71a74910dbbd6ff6cae3a",
+  "sourceHash": "bdd8c46742aa91809e21c264f69f6f7e511227a23baf675a6693db025748c14a",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.9",
+    "postextPdf": "1.137.9",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.422Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T09:55:49.174Z",
   "variants": {
     "en": {
-      "hash8": "9dacb31d",
-      "vdtHash": "6e5e8dd18321bc7f21cc4b6bcaf3aaca338a7d18",
+      "hash8": "0581a909",
+      "vdtHash": "d28bca3364083a4a3a1978e6edba78914a23a497",
       "timings": {
-        "importMs": 1641,
-        "fontsMs": 2606,
-        "buildMs": 77,
-        "totalMs": 5143,
+        "importMs": 822,
+        "fontsMs": 921,
+        "buildMs": 67,
+        "totalMs": 2452,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Zen Maru Gothic"
         ],
         "pages": 3,
-        "ownLines": 136
+        "ownLines": 165
       },
       "pages": [
         {
@@ -71,7 +71,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 58332,
+          "bytes": 57418,
           "alt": "Page 26."
         }
       ],
@@ -99,18 +99,18 @@
       },
       "pdf": {
         "file": "jukugo-furigana-textbook.pdf",
-        "bytes": 122721,
+        "bytes": 122425,
         "pages": 3
       },
       "sandbox": {
         "file": "jukugo-furigana-textbook.postext",
-        "bytes": 25836,
+        "bytes": 26431,
         "folio": "2b1033e5",
         "chapters": [
           {
             "pages": 3,
-            "hash": "227c422a808505d8",
-            "lines": "b7ecb7c5fc030d25"
+            "hash": "95b9bfb38d325bd9",
+            "lines": "023bcd124e132198"
           }
         ]
       },
@@ -200,6 +200,13 @@
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineSpan",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -233,13 +240,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 218,
-        "designElements": 10,
+        "configLeaves": 313,
+        "designElements": 16,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -289,7 +297,8 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
-          "ruby"
+          "ruby",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -311,9 +320,9 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -334,13 +343,13 @@
       }
     },
     "es": {
-      "hash8": "b99faa37",
-      "vdtHash": "d3004bd578b580c86a76da9efb73bb7bbab62326",
+      "hash8": "eb3f24d9",
+      "vdtHash": "89266733c438ccd8babeee4eeb56b3ad948ef7f0",
       "timings": {
-        "importMs": 2168,
-        "fontsMs": 2340,
-        "buildMs": 71,
-        "totalMs": 5681,
+        "importMs": 826,
+        "fontsMs": 899,
+        "buildMs": 72,
+        "totalMs": 2455,
         "builds": 1
       },
       "specimen": {
@@ -361,7 +370,7 @@
           "Zen Maru Gothic"
         ],
         "pages": 3,
-        "ownLines": 136
+        "ownLines": 165
       },
       "pages": [
         {
@@ -394,7 +403,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 59036,
+          "bytes": 58406,
           "alt": "Página 26."
         }
       ],
@@ -422,18 +431,18 @@
       },
       "pdf": {
         "file": "jukugo-furigana-textbook.pdf",
-        "bytes": 122850,
+        "bytes": 122733,
         "pages": 3
       },
       "sandbox": {
         "file": "jukugo-furigana-textbook.postext",
-        "bytes": 25828,
+        "bytes": 26423,
         "folio": "2b1033e5",
         "chapters": [
           {
             "pages": 3,
-            "hash": "fc86c3cf241c18cf",
-            "lines": "2c34cddb42095055"
+            "hash": "40b731aab9c0e038",
+            "lines": "78db97ebab485443"
           }
         ]
       },
@@ -523,6 +532,13 @@
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineSpan",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -556,13 +572,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 218,
-        "designElements": 10,
+        "configLeaves": 313,
+        "designElements": 16,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -612,7 +629,8 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
-          "ruby"
+          "ruby",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -633,11 +651,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",

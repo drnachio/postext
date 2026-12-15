@@ -325,39 +325,6 @@ importers:
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
-      hyphenation.ca:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.de:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.el-monoton:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.el-polyton:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.en-us:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.es:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.fr:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.it:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.nl:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hyphenation.pt:
-        specifier: ^0.2.1
-        version: 0.2.1
-      hypher:
-        specifier: ^0.2.5
-        version: 0.2.5
     devDependencies:
       '@postext/typescript-config':
         specifier: workspace:*
@@ -3256,39 +3223,6 @@ packages:
 
   html-void-elements@3.0.0:
     resolution: {integrity: sha512-bEqo66MRXsUGxWHV5IP0PUiAWwoEjba4VCzg0LjFJBpchPaTfyfCKTG6bc5F8ucKec3q5y6qOdGyYTSBEvhCrg==}
-
-  hyphenation.ca@0.2.1:
-    resolution: {integrity: sha512-cUsAstclykTzi0spFtWgcM3H2P4Xc7ORxObtP74d4AwtxHoYzjakMZjQzG7Vh/p3fSjo6IwWM4x2OFevKDzF/g==}
-
-  hyphenation.de@0.2.1:
-    resolution: {integrity: sha512-s6Y4TFA8xWjRLneOPI6HV/+wzfm2c2yurTvFaXlznmsbeI6waZhMpxu94fSXGNGsrPxrzI1zTtYDEWeEeaANnw==}
-
-  hyphenation.el-monoton@0.2.1:
-    resolution: {integrity: sha512-42ax4QMs2SuFOHm3dV3qLfkWZ1rm3Z+iNw+Dp7Ql6H8YCIusT55+ncmaoEl2qQ9OR1sbuUbG8KpKhKfVENGqWw==}
-
-  hyphenation.el-polyton@0.2.1:
-    resolution: {integrity: sha512-Y3/T2J6z02EqYcb7mYV8nVHAgqTr6GuUn8ROVSaSt3/pdotrsOcyAlvPEX1cd3V4Q3KE8EwirYFx1eN0Ali2Sw==}
-
-  hyphenation.en-us@0.2.1:
-    resolution: {integrity: sha512-ItXYgvIpfN8rfXl/GTBQC7DsSb5PPsKh9gGzViK/iWzCS5mvjDebFJ6xCcIYo8dal+nSp2rUzvTT7BosrKlL8A==}
-
-  hyphenation.es@0.2.1:
-    resolution: {integrity: sha512-SPk6Hc2cdwp1yj5XAax2LCZvpkkl/BPomTlM1SOJj4hcKTefyFhoPLX4AQmjg425WndbXF4j2Pey42OGxDwmMA==}
-
-  hyphenation.fr@0.2.1:
-    resolution: {integrity: sha512-gDaS5KKrk+8aagkHvUxvbG3N/0rSC4Pw7PSK08XG24/1OM2McpkKKMdASc4mF8CJ0dTNAhJBQyrI0u13nO7aWA==}
-
-  hyphenation.it@0.2.1:
-    resolution: {integrity: sha512-rwBqlv+5rlt9pq8qm9GuLEv474FpQ6dYdZCyURkt6xd0cgbx2grgp3WenhWnHVqqAFQtBnq5mxRPMSv4H6Rryg==}
-
-  hyphenation.nl@0.2.1:
-    resolution: {integrity: sha512-/FYDVOuP6rT7QgJmOCAO1e2w5m1n98cuGS50TirFV/8E1+/iBdodqRp8U1CNUM5/80E8/U8enmxd31uke1EkrA==}
-
-  hyphenation.pt@0.2.1:
-    resolution: {integrity: sha512-s1+QlsKuD11q0BQ7/kCuw0/JevC/oktQEqYABUKVv7NN7ORzFeYU2SU+HxyLfz6pP8JvGrWaz9DxzKKzTY8tHA==}
-
-  hypher@0.2.5:
-    resolution: {integrity: sha512-kUTpuyzBWWDO2VakmjHC/cxesg4lKQP+Fdc+7lrK4yvjNjkV9vm5UTZMDAwOyyHTOpbkYrAMlNZHG61NnE9vYQ==}
 
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
@@ -6978,48 +6912,6 @@ snapshots:
   hookified@2.2.0: {}
 
   html-void-elements@3.0.0: {}
-
-  hyphenation.ca@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.de@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.el-monoton@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.el-polyton@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.en-us@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.es@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.fr@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.it@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.nl@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hyphenation.pt@0.2.1:
-    dependencies:
-      hypher: 0.2.5
-
-  hypher@0.2.5: {}
 
   ignore@5.3.2: {}
 

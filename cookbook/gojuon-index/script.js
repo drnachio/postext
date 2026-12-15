@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 126 · A Japanese index in gojūon order, read from its readings ═══
 // https://postext.dev/en/cookbook/gojuon-index
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Noto Serif JP, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.28.0
+// Fonts: Noto Serif JP, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.137.9
 import { buildDocument, withLoadedFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -34,23 +34,23 @@ const [CHARS, LINES] = [36, 28]; // the type area in characters
 // voiced after plain, ー as the vowel before it); Latin terms come first, under A to Z.
 const index = {
   groupBy: 'gojuon', // what 'auto' picks in a 'ja' document: heads あ行 か行 さ行 …
-  fontFamily: MINCHO, fontSize: pt(8.5), lineHeight: pt(14),
+  fontFamily: MINCHO, fontSize: pt(8.5), lineHeight: pt(13),
   separator: '　', locatorSeparator: '、', // 版面　3、5: an ideographic space, then 、
   see: { italic: false }, // → ルビ, → 柱も見よ: upright, no italic in Japanese
   groups: { fontFamily: GOTHIC, fontSize: pt(9), fontWeight: 700, color: col('vermilion'),
-    marginTop: pt(7) },
+    marginTop: pt(6) },
 };
 // #endregion
 
 // #region opener: the chapter label, the title and a short rule; the index's on a band
 const band = { kind: 'box', id: 'band', reserve: false, style: { backgroundColor: col('tint') },
   placement: { anchor: { to: 'page', edge: 'top-left' },
-    size: { width: 'fill', height: mm(56) } } };
-const opener = (sink, ground = []) => ({ enabled: true, minHeight: pt(PITCH * sink),
+    size: { width: 'fill', height: mm(54) } } };
+const opener = (sink, ground = [], top = 10) => ({ enabled: true, minHeight: pt(PITCH * sink),
   slot: { elements: [...ground,
   { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontFamily: GOTHIC, fontSize: pt(9),
     fontWeight: 700, letterSpacing: pt(2), color: col('vermilion'), align: 'left',
-    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(10) } } },
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(top) } } },
   { kind: 'text', id: 'title', content: '{titleText}', fontFamily: GOTHIC, fontSize: pt(22),
     fontWeight: 700, color: col('ink'), align: 'left', overflow: 'wrap',
     placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { y: mm(3) } } },
@@ -67,7 +67,34 @@ const head = (id, content, parity, edge, x, extra) => ({ kind: 'text', id, conte
     edge }, offset: { x: mm(x), y: mm(12) } }, ...extra });
 const folio = { fontWeight: 700, color: col('vermilion') };
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow without print grid, breaks or heads.
+const sBand = { kind: 'box', id: 'band', reserve: false, style: { backgroundColor: col('tint') },
+  placement: { anchor: { to: 'container', edge: 'top-left' },
+    size: { width: 'fill', height: mm(27) } } };
+const sOpener = (ground = [], x = 0, y = 0, min = 0) => ({ enabled: true, minHeight: mm(min),
+  slot: { elements: [...ground,
+    { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontFamily: GOTHIC, fontSize: pt(8.5),
+      fontWeight: 700, letterSpacing: pt(2), color: col('vermilion'), align: 'left',
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        offset: { x: mm(x), y: mm(y) } } },
+    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: GOTHIC, fontSize: pt(20),
+      fontWeight: 700, color: col('ink'), align: 'left', overflow: 'wrap',
+      placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { y: mm(2.5) } } },
+    { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.5),
+      color: col('vermilion'), placement: { anchor: { to: '#title', edge: 'below' },
+        offset: { y: mm(3) }, size: { width: mm(12) } } },
+  ] } });
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16) } }, cjk: { grid: { enabled: false } },
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+    marginTop: mm(2), marginBottom: mm(5), advancedDesign: sOpener() }] },
+  headingStyles: [{ id: 'index', numbered: false, breakBefore: { enabled: false },
+    marginTop: mm(10), marginBottom: mm(4), advancedDesign: sOpener([sBand], 5, 4, 29),
+    layout: { layoutType: 'single' } }],
+};
+
+const config = {
   locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
   colorPalette,
   index,
@@ -78,7 +105,8 @@ const config = () => ({
     ruby: { fontSize: em(0.5) } }, // furigana on a term's first mention, in the 7 pt gap
   bodyText: { fontFamily: MINCHO, fontSize: pt(BODY), lineHeight: pt(PITCH), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify', firstLineIndent: em(1), indentAfterHeading: true, avoidRunts: true },
+    textAlign: 'justify', firstLineIndent: em(1), indentAfterHeading: true,
+    avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: GOTHIC, fontWeight: 700, color: col('ink'),
     balancing: { enabled: false }, // heads stay on the grid
     levels: [
@@ -88,11 +116,11 @@ const config = () => ({
         lineSpan: 3 }, // 3行取り
     ] },
   headingStyles: [{ id: 'index', numbered: false, span: 'page', // the title over both columns
-    breakBefore: { enabled: true, parity: 'any' },
-    advancedDesign: opener(5, [band]), // two columns, two characters apart
+    breakBefore: { enabled: true, parity: 'any' }, marginBottom: pt(0),
+    advancedDesign: opener(5, [band], 0), // two columns, two characters apart
     layout: { layoutType: 'double', gutterWidth: pt(2 * BODY) } }],
   paragraphStyles: [{ id: 'colophon', fontFamily: GOTHIC, fontSize: pt(6.5), lineHeight: pt(9),
-    color: col('muted'), firstLineIndent: pt(0), textAlign: 'left', marginTop: pt(PITCH) }],
+    color: col('muted'), firstLineIndent: pt(0), textAlign: 'left', marginTop: pt(12) }],
   header: { elements: [
     head('v-folio', '{pageNumber}', 'even', 'top-left', 0, folio),
     head('v-title', '{title}', 'even', 'top-left', 8),
@@ -103,7 +131,8 @@ const config = () => ({
     pages: 'opener', fontFamily: GOTHIC, fontSize: pt(7.5), fontWeight: 700,
     color: col('vermilion'), align: 'center', placement: { anchor: { to: 'container',
       edge: 'bottom' }, offset: { y: mm(-10) } } }] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese chapter in both
@@ -125,7 +154,7 @@ await loadCjkFonts({ [GOTHIC]: FONTS[GOTHIC] },
   `${all(/^#+ .*$/gm)}${all(/colophon"\}\n[^\n]*/g)}組版の言葉${ROWS}`);
 // Page 1 is page 9 of the book, a recto; the index follows the chapter.
 const continuation = { pageIndexOffset: 8, pageNumbering: { startAt: 9 } };
-const doc = await withLoadedFonts(() => buildDocument({ markdown, continuation }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown, continuation }, config),
   { ...kitFonts(FONTS), text: markdown });
 showPages(doc, { title: t({ en: 'A Japanese index in gojūon order',
   es: 'Un índice japonés en orden gojūon' }) });

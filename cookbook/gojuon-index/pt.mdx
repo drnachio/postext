@@ -5,7 +5,7 @@ plain: "Um capítulo curto que explica as palavras usadas pelos tipógrafos japo
 description: "Um índice remissivo japonês no Postext: marcas :index com leituras yomi ou furigana, grupos com groupBy 'gojuon', ordem JIS X 4061 e remissões → e も見よ."
 question: "Como ordeno um índice japonês em ordem gojūon pelas leituras?"
 aliases: ["índice japonês", "índice remissivo japonês", "索引", "五十音順", "gojūon", "gojuon", "あ行 か行", "yomi", "読み", "leitura", "leitura em furigana", "JIS X 4061", "ordem dos kana", "見よ", "も見よ", "ver também", "indexReadingMissing", "組版用語", "glossário de composição"]
-pageNotes: { "1": "Página 9, a abertura do capítulo: 第1章 numa gótica vermelhão pequena, o título 紙面を呼ぶ言葉 em negrito, um fio curto vermelhão, um parágrafo de introdução e a seção 1.1 sob um título de três linhas. Os termos 版面, 天, 地, 小口 e 柱 trazem pequenas leituras em kana na primeira vez que aparecem.", "3": "Página 11, o índice: sobre uma faixa clara, 五十音順 em vermelhão e o título 索引; abaixo, duas colunas de entradas sob os cabeços vermelhão D, J, か行, さ行, た行, な行, は行, ま行, や行, ら行 e わ行, cada entrada com a página depois de um espaço ideográfico, a página principal em negrito, e remissões como 級　10　→歯も見よ e 振り仮名　→ルビ." }
+pageNotes: { "1": "Página 9, a abertura do capítulo: 第1章 numa gótica vermelhão pequena, o título 紙面を呼ぶ言葉 em negrito, um fio curto vermelhão, um parágrafo de introdução e a seção 1.1 sob um título de três linhas. Os termos 版面, 天, 地, 小口 e 柱 trazem pequenas leituras em kana na primeira vez que aparecem.", "3": "Página 11, o índice: sobre uma faixa clara, 五十音順 em vermelhão e o título 索引; abaixo, duas colunas de entradas sob os cabeços vermelhão D, J, あ行, か行, さ行, た行, な行, は行, ま行, や行, ら行 e わ行, cada entrada com a página depois de um espaço ideográfico, a página principal em negrito, e remissões como 級　10　→歯も見よ e 振り仮名　→ルビ." }
 ---
 
 ## O que você vai compor
@@ -22,7 +22,7 @@ O código está na [resposta curta](#a-resposta-curta), mais acima. No texto, `:
 
 `groupBy: 'gojuon'` é o que `'auto'` escolhe para `locale: 'ja'`. As entradas são ordenadas pela JIS X 4061: katakana como hiragana, kana pequeno como grande, um kana sonoro logo depois do surdo, ー como a vogal que vem antes dele. Assim, 級 (きゅう) vem antes de 行取り (ぎょうどり), e ゴシック体 (ごしっくたい) depois de 小口 (こぐち). Os termos latinos vêm primeiro, sob as letras, como a JIS os ordena; símbolos e algarismos viriam antes deles ([Índice remissivo](/pt/docs/configuration-notes-references#índice-remissivo)).
 
-<PageShot page={3} crop="0.08,0.29,0.84,0.6" caption="Página 11: termos latinos sob D e J, depois as linhas de kana de か行 a わ行, cada entrada pela leitura." />
+<PageShot page={3} crop="0.08,0.26,0.84,0.58" caption="Página 11: termos latinos sob D e J, depois as linhas de kana de あ行 a わ行, cada entrada pela leitura." />
 
 ### 3 · → e も見よ
 
@@ -32,7 +32,7 @@ Uma remissão é uma marca com `see`, `:index{term="振り仮名" yomi="ふり�
 
 <Excerpt region="opener" />
 
-O título do índice é um estilo de título com `span: 'page'` e um `layout` de duas colunas: o design dele, uma faixa clara com o título, ocupa a largura da página, e `:::index` corre em duas colunas embaixo. Os cabeços de linha são compostos na gótica vermelhão, e as entradas no mincho do texto a 8,5 pt numa linha de 14 pt.
+O título do índice é um estilo de título com `span: 'page'` e um `layout` de duas colunas: o design dele, uma faixa clara com o título, ocupa a largura da página, e `:::index` corre em duas colunas embaixo. Os cabeços de linha são compostos na gótica vermelhão, e as entradas no mincho do texto a 8,5 pt numa linha de 13 pt.
 
 ## Variações
 

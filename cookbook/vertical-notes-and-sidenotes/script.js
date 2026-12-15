@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 121 · Notes beside a vertical Japanese text, across the spread ══
 // https://postext.dev/en/cookbook/vertical-notes-and-sidenotes
 // Code: MIT · Text: 樋口一葉『たけくらべ』, Aozora Bunko 389 (PD); notes CC BY 4.0 · Pictures: none
-// Fonts: Shippori Mincho, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Shippori Mincho, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.137.8
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
@@ -89,7 +89,39 @@ const footer = { elements: [{ kind: 'text', id: 'colophon', content: '{attr.colo
     size: { width: mm(100) } } }] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): horizontal flow without print grid, compact opener.
+const none = { elements: [] };
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' },
+  cjk: { grid: { enabled: false } },
+  footnotes: { placement: 'chapterEnd', chapterEndAlign: 'text', numbering: 'chapter',
+    markerPosition: 'superscript', noteNumberPosition: 'inline' },
+  bodyText: { fontSize: pt(10), lineHeight: pt(18) },
+  header: none,
+  footer: none,
+  headings: { levels: [
+    { level: 1, breakBefore: { enabled: false }, marginTop: mm(0),
+      advancedDesign: { enabled: true, minHeight: mm(26), slot: { elements: [
+        { kind: 'text', id: 'title', content: '{titleText}', fontFamily: MINCHO, fontWeight: 700,
+          fontSize: pt(20), lineHeight: 1.15, letterSpacing: pt(4), color: col('ink'),
+          align: 'left', placement: { anchor: { to: 'container', edge: 'top-left' } } },
+        { kind: 'text', id: 'author', content: '{author}', fontFamily: MINCHO, fontSize: pt(10),
+          letterSpacing: pt(2.5), color: col('muted'), align: 'right',
+          placement: { anchor: { to: 'container', edge: 'top-right' }, offset: { y: mm(3) } } },
+        { kind: 'rule', id: 'sep', direction: 'horizontal', thickness: pt(0.6), color: col('plum'),
+          placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(11) },
+            size: { width: 'fill' } } },
+        { kind: 'text', id: 'colophon', content: '{attr.colophon}', fontFamily: GOTHIC,
+          fontSize: pt(6.5), lineHeight: 1.45, color: col('muted'), overflow: 'wrap',
+          align: 'left', placement: { anchor: { to: 'container', edge: 'top-left' },
+            offset: { y: mm(13.5) }, size: { width: 'fill' } } },
+      ] } } },
+    { ...section, lineSpan: 0, indent: em(0), marginTop: pt(16), marginBottom: pt(6) },
+  ] },
+};
+
+const config = {
   locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
   colorPalette,
   page: {
@@ -109,7 +141,8 @@ const config = () => ({
   headings: { fontFamily: MINCHO, color: col('ink'), levels: [story, section] },
   header,
   footer,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese text in both
@@ -123,13 +156,15 @@ const FONTS = {
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const title = markdown.match(/^title: "(.*)"$/m)[1];
 const author = markdown.match(/^author: "(.*)"$/m)[1];
+const colophon = markdown.match(/colophon="([^"]*)"/)[1];
 await loadFonts(FONTS, markdown); // the Latin files: the colophon
-// The notes' （1） and their upright digits come from the text face too.
-await loadCjkFonts({ [MINCHO]: ['400'] }, `${markdown}（）0123456789`, { vertical: true });
-await loadCjkFonts({ [MINCHO]: ['700'] }, `${title}${author}一`);
-await loadCjkFonts({ [GOTHIC]: ['400'] },
-  `${title}${markdown.match(/colophon="([^"]*)"/)[1]}一二三四五六七八九十`, { vertical: true });
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+// The notes' （1） and upright digits come from the text face too (gotcha: cjk-fonts-slices).
+await Promise.all([
+  loadCjkFonts({ [MINCHO]: ['400'] }, `${markdown}（）0123456789`, { vertical: true }),
+  loadCjkFonts({ [MINCHO]: ['700'] }, `${title}${author}一`),
+  loadCjkFonts({ [GOTHIC]: ['400'] }, `${title}${colophon}一二三四五六七八九十`, { vertical: true }),
+]);
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Notes beside a vertical Japanese text, across the spread',
   es: 'Notas junto a un texto japonés vertical, en la doble página' }) });

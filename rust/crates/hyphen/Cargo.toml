@@ -1,0 +1,9 @@
+[package]
+name = "postext-hyphen"
+description = "TeX/Liang hyphenation for postext: compact flat CSR trie over UTF-16 words."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

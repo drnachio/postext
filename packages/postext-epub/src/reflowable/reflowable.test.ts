@@ -207,9 +207,38 @@ describe('kanbun marks (訓点, #430)', () => {
     expect(all).toContain('<span class="pt-kunten">敬<span class="pt-kaeri" aria-hidden="true">二</span><span class="pt-tate" aria-hidden="true">‐</span></span>');
     expect(all).toContain('<span class="pt-kunten"><ruby>未<rt>いま</rt></ruby><span class="pt-okuri">ダ</span><span class="pt-kaeri" aria-hidden="true">レ</span></span>');
     const css = pub.items.filter((i) => i.mediaType === 'text/css').map((i) => String(i.data)).join('\n');
+    expect(css).toMatch(/\.pt-kunten \{[^}]*white-space: nowrap/);
     expect(css).toMatch(/\.pt-okuri, \.pt-kaeri \{[^}]*font-size: 0\.5em/);
     expect(css).toMatch(/\.pt-okuri \{[^}]*vertical-align: super/);
     expect(css).toMatch(/\.pt-kaeri \{[^}]*vertical-align: sub/);
+    expect(css).toMatch(/\.pt-tate \{[^}]*font-size: 0\.5em/);
+  });
+
+  it('honours cjk.kunten colour (or cjk.annotationColor) and fontSize (#2192)', async () => {
+    const cfg = {
+      ...baseConfig,
+      locale: 'ja',
+      cjk: {
+        kunten: {
+          fontSize: { value: 0.45, unit: 'em' as const },
+          color: { hex: '#c0392b', model: 'hex' as const },
+        },
+      },
+    };
+    const docs = [layOut(':kunten[習]{kaeri="レ" okuri="フ"}:kunten[敬]{tate kaeri="二"}', cfg)];
+    const { pub } = await render(docs);
+    const css = pub.items.filter((i) => i.mediaType === 'text/css').map((i) => String(i.data)).join('\n');
+    expect(css).toMatch(/\.pt-okuri, \.pt-kaeri \{[^}]*font-size: 0\.45em;[^}]*color: #c0392b/);
+    expect(css).toMatch(/\.pt-tate \{[^}]*font-size: 0\.45em;[^}]*color: #c0392b/);
+
+    const fallbackCfg = {
+      ...baseConfig,
+      locale: 'ja',
+      cjk: { annotationColor: { hex: '#a03020', model: 'hex' as const } },
+    };
+    const { pub: fallbackPub } = await render([layOut(':kunten[習]{kaeri="レ"}', fallbackCfg)]);
+    const fallbackCss = fallbackPub.items.filter((i) => i.mediaType === 'text/css').map((i) => String(i.data)).join('\n');
+    expect(fallbackCss).toMatch(/\.pt-okuri, \.pt-kaeri \{[^}]*font-size: 0\.5em;[^}]*color: #a03020/);
   });
 });
 
@@ -1069,6 +1098,25 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
     expect(css).toMatch(/\.pt-code-title \{[^}]*color: #3ddc84;/);
     expect(css).toContain('aside.pt-callout .pt-chip strong, aside.pt-callout .pt-chip b, aside.pt-callout .pt-chip em, aside.pt-callout .pt-chip i {\n  color: inherit;\n}');
+  });
+
+  it('styles inline code chips (.pt-chip-__postext-code) and honours codeStyle.titleStyle weight and size (#2194)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      codeStyle: {
+        fontFamily: 'BIZ UDGothic',
+        fontSize: { value: 8, unit: 'pt' },
+        titleStyle: { fontFamily: 'BIZ UDGothic', fontSize: { value: 7, unit: 'pt' }, fontWeight: 400, color: { hex: '#0e5a6e', model: 'hex' } },
+        inline: { fontSize: { value: 8.5, unit: 'pt' }, color: { hex: '#0e5a6e', model: 'hex' } },
+      },
+    };
+    const md = '# Normalization\n\nCall `normalize()` to normalize.\n\n```python demo.py\nprint(1)\n```';
+    const { pub, files } = await render([layOut(md, cfg, [])]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-chip-__postext-code \{[^}]*font-family: "BIZ UDGothic"[^}]*color: #0e5a6e;[^}]*\}/);
+    expect(css).toMatch(/\.pt-chip-__postext-code \{[^}]*padding: 0\.1em 0em;/);
+    expect(css).toMatch(/\.pt-code-title \{[^}]*font-size: 0\.875em;[^}]*font-weight: 400;/);
   });
 
   it('resets horizontal table borders, sizes colgroup tables, keeps chips nowrap, and hangs tabbed list labels (#2090)', async () => {
