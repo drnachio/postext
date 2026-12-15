@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 147 · A splash page, an inset and a broken border ═══════
 // https://postext.dev/en/cookbook/splash-inset-broken-border
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Comic Neue, Bangers and the faces of five editions (OFL) · Needs postext ≥ 1.25.0
+// Fonts: Comic Neue, Bangers and the faces of ten editions (OFL) · Needs postext ≥ 1.137.14
 //
 // Two pages of a storm: a splash page that bleeds off all four edges with a small inset panel
 // laid over it, then a page whose top tier bleeds off three edges, whose second panel lets a
@@ -31,7 +31,7 @@ const colorPalette = [
 ];
 // #endregion
 
-// #region editions: six editions, each lettered in faces for its script
+// #region editions: ten editions, each lettered in faces for its script
 const [LETTERING, SFX] = t({
   en: ['Comic Neue', 'Bangers'], es: ['Comic Neue', 'Bangers'], ca: ['Comic Neue', 'Bangers'],
   ja: ['Zen Antique', 'Dela Gothic One'], zh: ['ZCOOL KuaiLe', 'ZCOOL QingKe HuangYou'],
@@ -58,7 +58,14 @@ const comics = {
     { id: 'speech', stroke: col('ink') },
     { id: 'caption', fill: col('lamp'), stroke: col('ink') },
     { id: 'inner', fill: col('paper'), stroke: col('ink') },
-    { id: 'sfx', fontFamily: SFX, color: col('accent'), haloColor: col('ink'), halo: pt(2) },
+    { id: 'sfx', fontFamily: SFX, bold: false, color: col('accent'),
+      haloColor: col('ink'), halo: pt(2) },
+  ],
+  cast: [
+    { id: 'maya', name: t({ en: 'Maya', es: 'Maya', ca: 'Maya', zh: '玛雅', ar: 'مايا',
+      ja: 'マヤ', pt: 'Maya', fr: 'Maya', de: 'Maya', it: 'Maya' }) },
+    { id: 'tomas', name: t({ en: 'Tomás', es: 'Tomás', ca: 'Tomàs', zh: '托马斯', ar: 'توماس',
+      ja: 'トマス', pt: 'Tomás', fr: 'Tomás', de: 'Tomás', it: 'Tomás' }) },
   ],
   runningHeads: true, // a comic page has no running head unless asked: here, its folio
 };
@@ -68,7 +75,7 @@ const footer = { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}'
   fontFamily: LETTERING, fontSize: pt(7.5), color: col('muted'), align: 'center',
   placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { x: mm(0), y: mm(-7) } } }] };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-gb', es: 'es', ca: 'ca', ja: 'ja', zh: 'zh-Hans', ar: 'ar',
     pt: 'pt-BR', fr: 'fr', de: 'de', it: 'it' }),
   colorPalette, comics,
@@ -78,12 +85,14 @@ const config = () => ({
     margins: { top: mm(14), bottom: mm(16), left: mm(13), right: mm(11), mirror: true } },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: LETTERING, fontSize: pt(10), lineHeight: pt(14), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink') },
-  headings: { fontFamily: SFX, color: col('ink'),
+    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    avoidRunts: true },
+  headings: { fontFamily: SFX, fontWeight: 400, color: col('ink'),
     // The story opens on the next page, recto or verso.
     levels: [{ level: 1, fontSize: pt(30), breakBefore: { enabled: true, parity: 'any' } }] },
   header: { elements: [] }, footer,
-});
+  htmlViewer: { overrides: { comics: { runningHeads: false }, footer: { elements: [] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -179,7 +188,7 @@ const ALT = {
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-// Every face of the six editions; each edition loads the latin files of all of them and the
+// Every face of the ten editions; each edition loads the latin files of all of them and the
 // Japanese, Chinese or Arabic files of its own two.
 const FONTS = {
   'Comic Neue': ['400', '400i', '700', '700i'],
@@ -194,24 +203,37 @@ const FONTS = {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const faces = { [LETTERING]: FONTS[LETTERING], [SFX]: FONTS[SFX] };
-await loadFonts(FONTS, markdown);
-await loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }); // ja balloons are vertical
-await loadArabicFonts(faces, markdown);
-await loadComicFonts(faces, markdown); // the bold and italic the faces do not ship
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, markdown);
+  await Promise.all([
+    loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }), // ja balloons are vertical
+    loadArabicFonts(faces, markdown),
+  ]);
+  await loadComicFonts(faces, markdown); // the bold and italic the faces do not ship
+};
 const panel = (id, url) => comicPanel(id, url, { ...ART[id], alt: ALT[id] });
-const resources = await Promise.all([
-  panel('sp-splash', asset('sp-splash.jpg')), panel('sp-maya-face', asset('sp-maya-face.jpg')),
-  panel('sp-wave', asset('sp-wave.jpg')), panel('sp-tomas', asset('sp-tomas.jpg')),
-  panel('sp-tomas-pop', asset('sp-tomas-pop.png')),
+const [, resources] = await Promise.all([
+  loadAllFonts(),
+  Promise.all([
+    panel('sp-splash', asset('sp-splash.jpg')),
+    panel('sp-maya-face', asset('sp-maya-face.jpg')),
+    panel('sp-wave', asset('sp-wave.jpg')),
+    panel('sp-tomas', asset('sp-tomas.jpg')),
+    panel('sp-tomas-pop', asset('sp-tomas-pop.png')),
+  ]),
 ]);
-const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'A splash page, an inset and a broken border',
   es: 'Una página splash, una viñeta insertada y un borde roto',
-  pt: 'Uma página splash, um quadro inserido e uma borda quebrada',
-  fr: 'Une pleine page, une case incrustée et un bord franchi',
-  de: 'Eine Splash-Seite, ein eingesetztes Panel und ein durchbrochener Rahmen',
-  it: 'Una splash page, una vignetta inserita e un bordo infranto' }) });
+  ca: 'Una pàgina splash, una vinyeta inserida i una vora trencada',
+  zh: '跨页大图、插格和破格',
+  ar: 'صفحة كاملة، وإطار مُدرج، وحافة مكسورة',
+  ja: 'スプラッシュページ、小ゴマ、枠破り',
+  pt: 'Página splash, quadro sobreposto e requadro quebrado',
+  fr: 'Une pleine page, une incrustation et un cadre brisé',
+  de: 'Splash-Seite, Einschub und durchbrochener Rahmen',
+  it: 'Una splash page, un riquadro inserito e un bordo spezzato' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: comicPdfProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);
 
