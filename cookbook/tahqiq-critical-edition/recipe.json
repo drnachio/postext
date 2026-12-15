@@ -48,8 +48,8 @@
     "numbering-next-page"
   ],
   "engine": {
-    "postext": "1.25.0",
-    "postextPdf": "1.25.0"
+    "postext": "1.137.5",
+    "postextPdf": "1.137.5"
   },
   "kit": [
     "core",
@@ -116,12 +116,31 @@
     "content": "MIT"
   },
   "created": "2026-10-04",
-  "updated": "2026-10-10",
+  "updated": "2026-12-15",
   "related": [
     "front-matter-roman-to-arabic",
     "qasida-diwan-page"
   ],
   "downloads": {
     "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 80,
+      "shade": "#fdfbf6"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#8a2a1d"
+    },
+    "surface": {
+      "type": "walnut"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   }
 }
