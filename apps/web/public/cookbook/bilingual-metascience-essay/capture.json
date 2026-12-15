@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bilingual-metascience-essay",
-  "sourceHash": "75d7995b770474cd2cda900654f5a3b56e406a80f5a20d905957013abf2926a2",
+  "sourceHash": "07c3693c299d5b46b622f1d6f55c731cba36def6615a29c2844fb2b5e0b11848",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.13",
+    "postextPdf": "1.137.13",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.101Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T18:23:54.476Z",
   "variants": {
     "en": {
-      "hash8": "fa617ee1",
-      "vdtHash": "c92054cd0cd0da72742d517ab0efe8607fa793a5",
+      "hash8": "00c3e34a",
+      "vdtHash": "26a35f0b91d82e575c3c02b970b9dfe69f8dbd1e",
       "timings": {
-        "importMs": 703,
-        "fontsMs": 2942,
-        "buildMs": 457,
-        "totalMs": 4847,
+        "importMs": 1237,
+        "fontsMs": 248,
+        "buildMs": 484,
+        "totalMs": 2687,
         "builds": 1
       },
       "specimen": {
@@ -36,10 +36,11 @@
         },
         "families": [
           "Gelasio",
-          "Sofia Sans Semi Condensed"
+          "Sofia Sans Semi Condensed",
+          "Sofia Sans Semi Condensed@tnum"
         ],
         "pages": 7,
-        "ownLines": 232
+        "ownLines": 245
       },
       "pages": [
         {
@@ -72,7 +73,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 113870,
+          "bytes": 113992,
           "alt": "Page 3: Corollaries. Table 2. Research Findings and True Relationships in the Presence of Bias · Figure 1. PPV (Probability That a Research Finding Is True) as a Function of the Pre-Study Odds for Various Levels of Bias, ￼ · Table 3. Research Findings and True Relationships in…"
         },
         {
@@ -83,7 +84,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 201988,
+          "bytes": 202176,
           "alt": "Page 5: Most Research Findings Are False for Most Research Designs and for Most Fields. Table 4. PPV of Research Findings for Various Combinations of Power (￼), Ratio of True to Not-True Relationships (￼), and Bias (￼)."
         },
         {
@@ -141,18 +142,18 @@
       },
       "pdf": {
         "file": "bilingual-metascience-essay.pdf",
-        "bytes": 385310,
+        "bytes": 393206,
         "pages": 7
       },
       "sandbox": {
         "file": "bilingual-metascience-essay.postext",
-        "bytes": 222132,
+        "bytes": 287396,
         "folio": "a418809e",
         "chapters": [
           {
             "pages": 7,
-            "hash": "ba58613c7de8ed02",
-            "lines": "eb57073195638e99"
+            "hash": "1e478ff2a32152ce",
+            "lines": "ee7efdaff43170bd"
           }
         ]
       },
@@ -177,9 +178,7 @@
         ],
         "configKeys": [
           "bodyText",
-          "bodyText.avoidOrphans",
           "bodyText.avoidRunts",
-          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -190,10 +189,8 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
-          "bodyText.optimalLineBreaking",
           "bodyText.referenceBold",
           "bodyText.referenceColor",
-          "bodyText.textAlign",
           "calloutStyles",
           "calloutStyles[].background",
           "calloutStyles[].backgroundEnabled",
@@ -262,6 +259,8 @@
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
           "citations.collapseRanges",
+          "citations.hyphenateNames",
+          "citations.link",
           "citations.locale",
           "citations.marker",
           "citations.style",
@@ -326,6 +325,15 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -373,6 +381,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerBold",
           "tableStyle.headerColor",
@@ -392,6 +401,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -400,8 +410,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 396,
-        "designElements": 12,
+        "configLeaves": 573,
+        "designElements": 19,
         "directives": [
           ":::callout",
           "$$",
@@ -439,6 +449,16 @@
             "style": "normal"
           },
           {
+            "family": "Sofia Sans Semi Condensed@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Sofia Sans Semi Condensed@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
             "family": "Sofia Sans Semi Condensed",
             "weight": 400,
             "style": "italic"
@@ -471,6 +491,7 @@
           "citation-styles",
           "column-balancing",
           "figure-citations",
+          "figure-styles",
           "fill-short-columns",
           "generated-bibliography",
           "heading-attributes",
@@ -484,6 +505,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -494,9 +516,9 @@
         "converged": true,
         "iterationCount": 7,
         "looseLines": {
-          "count": 5,
-          "share": 0.0156,
-          "worst": 2.34
+          "count": 6,
+          "share": 0.0187,
+          "worst": 2.21
         },
         "raggedLines": {
           "count": 0
@@ -510,22 +532,12 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 1.16 MB (warning at 0.9 MB for 6 pages; capture.expect.imageMb states the figure of a book of paintings)"
+            "detail": "the edition's images weigh 1.15 MB (warning at 0.9 MB for 6 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “Several independent teams may be addressing the …”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 24.7 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -546,13 +558,13 @@
       }
     },
     "es": {
-      "hash8": "89950a7b",
-      "vdtHash": "d3ecac323b6f2c50adc8af6931d18b945b273950",
+      "hash8": "b8fa1af9",
+      "vdtHash": "233756bbb94211dac83c08512c820262d462feff",
       "timings": {
-        "importMs": 1164,
-        "fontsMs": 1848,
-        "buildMs": 266,
-        "totalMs": 4123,
+        "importMs": 1256,
+        "fontsMs": 260,
+        "buildMs": 252,
+        "totalMs": 2513,
         "builds": 1
       },
       "specimen": {
@@ -571,10 +583,11 @@
         },
         "families": [
           "Gelasio",
-          "Sofia Sans Semi Condensed"
+          "Sofia Sans Semi Condensed",
+          "Sofia Sans Semi Condensed@tnum"
         ],
         "pages": 7,
-        "ownLines": 232
+        "ownLines": 245
       },
       "pages": [
         {
@@ -607,7 +620,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 110544,
+          "bytes": 110580,
           "alt": "Página 3: Corolarios. Tabla 2. Resultados de la investigación y relaciones verdaderas en presencia de sesgo · Figura 1. VPP (probabilidad de que un resultado de la investigación sea verdadero) en función de la razón de probabilidades previa al estudio para varios niveles de se…"
         },
         {
@@ -618,7 +631,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 241138,
+          "bytes": 241116,
           "alt": "Página 5: En la mayoría de los diseños y de los campos, la mayoría de los resultados son falsos."
         },
         {
@@ -629,7 +642,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 205458,
+          "bytes": 206036,
           "alt": "Página 6: ¿Cómo podemos mejorar la situación? Tabla 4. VPP de los resultados de la investigación para varias combinaciones de potencia (￼), razón entre relaciones verdaderas y no verdaderas (￼) y sesgo (￼)."
         },
         {
@@ -676,18 +689,18 @@
       },
       "pdf": {
         "file": "bilingual-metascience-essay.pdf",
-        "bytes": 413577,
+        "bytes": 421323,
         "pages": 7
       },
       "sandbox": {
         "file": "bilingual-metascience-essay.postext",
-        "bytes": 223059,
+        "bytes": 289348,
         "folio": "a418809e",
         "chapters": [
           {
             "pages": 7,
-            "hash": "246530923bec8e9e",
-            "lines": "bef4550d648f5e35"
+            "hash": "cd8b46dc4e374f36",
+            "lines": "0967e3eb9ed97631"
           }
         ]
       },
@@ -712,9 +725,7 @@
         ],
         "configKeys": [
           "bodyText",
-          "bodyText.avoidOrphans",
           "bodyText.avoidRunts",
-          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -725,10 +736,8 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
-          "bodyText.optimalLineBreaking",
           "bodyText.referenceBold",
           "bodyText.referenceColor",
-          "bodyText.textAlign",
           "calloutStyles",
           "calloutStyles[].background",
           "calloutStyles[].backgroundEnabled",
@@ -797,6 +806,8 @@
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
           "citations.collapseRanges",
+          "citations.hyphenateNames",
+          "citations.link",
           "citations.locale",
           "citations.marker",
           "citations.style",
@@ -861,6 +872,15 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -908,6 +928,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerBold",
           "tableStyle.headerColor",
@@ -927,6 +948,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -935,8 +957,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 396,
-        "designElements": 12,
+        "configLeaves": 573,
+        "designElements": 19,
         "directives": [
           ":::callout",
           "$$",
@@ -974,6 +996,16 @@
             "style": "normal"
           },
           {
+            "family": "Sofia Sans Semi Condensed@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Sofia Sans Semi Condensed@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
             "family": "Sofia Sans Semi Condensed",
             "weight": 400,
             "style": "italic"
@@ -1006,6 +1038,7 @@
           "citation-styles",
           "column-balancing",
           "figure-citations",
+          "figure-styles",
           "fill-short-columns",
           "generated-bibliography",
           "heading-attributes",
@@ -1019,6 +1052,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -1040,17 +1074,7 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 1.26 MB (warning at 0.9 MB for 6 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 24.7 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "the edition's images weigh 1.25 MB (warning at 0.9 MB for 6 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "vdt",

@@ -330,9 +330,13 @@ describe('buildReflowablePublication', () => {
     expect(all).not.toContain('data-mml-node');
     expect(pub.accessibility.features).toEqual(expect.arrayContaining(['MathML', 'latex']));
     expect(pub.accessibility.features).not.toContain('describedMath');
-    // Wide display formulas (such as numbered equations) scale to the reader viewport (#2218).
+    // Wide display formulas (such as numbered equations) scale to the reader viewport (#2218),
+    // and scrolling math/table boxes contain the hidden .pt-sr MathML (#2222).
     const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
     expect(css).toMatch(/\.pt-math-display svg\s*\{[^}]*max-width:\s*100%[^}]*height:\s*auto/);
+    expect(css).toMatch(/\.pt-table\s*\{[^}]*position:\s*relative[^}]*overflow-x:\s*auto/);
+    expect(css).toMatch(/\.pt-math\s*\{[^}]*position:\s*relative/);
+    expect(css).toMatch(/\.pt-sr\s*\{[^}]*position:\s*absolute[^}]*left:\s*0/);
   });
 
   it('sets formulas as labelled SVG alone with math.output.epub svg (#1959)', async () => {

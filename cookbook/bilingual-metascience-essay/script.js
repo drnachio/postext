@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 141 · A metascience essay in English and Spanish ═══════
 // https://postext.dev/en/cookbook/bilingual-metascience-essay
 // Code: MIT · Text: J. P. A. Ioannidis, PLoS Med 2005 (CC BY) · Figures: drawn in code (CC BY 4.0)
-// Fonts: Gelasio, Sofia Sans Semi Condensed (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Gelasio, Sofia Sans Semi Condensed (SIL OFL 1.1) · Needs postext ≥ 1.137.13
 import {
   buildDocumentWithFonts, prepareFonts, renderPageToCanvas, registerResourceImage,
   registerCitationEngine, defaultResourceTypes, initMathEngine, parseTSV, mergeCells, setAlignment,
@@ -42,6 +42,7 @@ const edition = {
   // 2.ª ed.). The titles of the works stay in English in both editions.
   citations: { style: 'elsevier-vancouver', locale: t({ en: 'en-US', es: 'es-ES' }),
     marker: 'brackets', collapseRanges: true,
+    link: true, hyphenateNames: false,
     bibliography: { fontSize: em(0.78), lineHeight: pt(9.4), entrySpacing: pt(0.8),
       labelWidth: mm(6.4), doi: 'hide' } },
 };
@@ -58,8 +59,8 @@ await initMathEngine(); // before the tables are built (gotcha: math-bundle)
 const text = (id, content, family, size, color, placement, extra) => ({ kind: 'text', id,
   content, fontFamily: family, fontSize: pt(size), color: col(color), align: 'left',
   overflow: 'wrap', placement, ...extra });
-const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
-  ...(width && { size: { width: mm(width), height: 'auto' } }) });
+const at = (to, edge, x, y, w) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
+  ...(w && { size: { width: w === 'fill' ? 'fill' : mm(w), height: 'auto' } }) });
 const caps = (size, fontWeight = 700) => ({ fontWeight, letterSpacing: pt(size * 0.18),
   textTransform: 'uppercase' });
 const BAND = 100; // mm from the top of the trim to the foot of the band
@@ -98,55 +99,24 @@ const footer = { elements: [text('drop-folio', '{pageNumber}', SANS, 7.5, 'accen
   at('page', 'bottom-right', -OUTER, -12), { ...folio, align: 'right', pages: 'opener',
     overflow: 'clip' })] };
 
-const config = () => ({
-  ...edition, colorPalette, header, footer,
-  // The running heads are the journal's short forms of the paper's name (#849).
-  checks: { contentInConfig: { allow: RUNNING } },
-  page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
-    margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
-      mirror: true } },
-  layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
-  bodyText: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    referenceBold: false, textAlign: 'justify', firstLineIndent: mm(4),
-    indentAfterHeading: false, hyphenation: { enabled: true }, optimalLineBreaking: true,
-    avoidWidows: true, avoidOrphans: true, avoidRunts: true },
-  math: { marginTop: pt(LEAD / 2), marginBottom: pt(LEAD / 2), keepWithLeadIn: true },
-  // fillShortColumns: a paragraph may run a line long so that the references close level.
-  headings: { fontFamily: SANS, color: col('navy'), fontWeight: 700,
-    balancing: { fillShortColumns: true }, levels: [
-    { level: 1, breakBefore: { enabled: true, parity: 'any' } }, // the next page, either side
-    { level: 2, fontSize: pt(12), lineHeight: pt(LEAD), marginTop: pt(LEAD),
-      marginBottom: pt(LEAD / 2) },
-  ] },
-  headingStyles: [
-    { id: 'essay', numbered: false, span: 'page', advancedDesign: titleBlock },
-    { id: 'back', fontSize: pt(8), ...caps(8), color: col('accent'), marginBottom: pt(4) },
-  ],
-  calloutStyles, chipStyles, paragraphStyles, tableStyle, captionStyle,
-});
-
 // #region boxes: the summary across the page, Box 1 under a stripe, run-in corollary labels
+const flat = { backgroundEnabled: false, border: { enabled: false }, marginTop: pt(LEAD) };
 const calloutStyles = [
   { id: 'summary', span: 'page', background: col('tint'), marginTop: pt(0),
     marginBottom: pt(LEAD), padding: { top: mm(4), right: mm(6), bottom: mm(4), left: mm(6) },
     titleStyle: { fontFamily: SANS, fontSize: pt(8), ...caps(8), color: col('accent'),
       gap: mm(1.5) },
     body: { fontSize: pt(9.4), lineHeight: pt(13), firstLineIndent: pt(0) } },
-  { id: 'box', span: 'page', placement: 'bottom', columnGap: mm(GUTTER),
-    backgroundEnabled: false, border: { enabled: false },
+  { ...flat, id: 'box', span: 'page', placement: 'bottom', columnGap: mm(GUTTER),
     stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('navy') },
-    padding: { top: mm(2.5), right: mm(0), bottom: mm(1), left: mm(0) },
-    marginTop: pt(LEAD), marginBottom: pt(LEAD),
+    padding: { top: mm(2.5), right: mm(0), bottom: mm(1), left: mm(0) }, marginBottom: pt(LEAD),
     titleStyle: { fontFamily: SANS, fontSize: pt(9), fontWeight: 700, color: col('navy'),
       gap: mm(1.2) },
     body: { fontFamily: SANS, fontSize: pt(8.4), lineHeight: pt(11.2), firstLineIndent: mm(3) } },
-  // The journal's first-page note (competing interests, abbreviation) floated to the foot of
-  // the first column under a hairline, as PLoS Medicine sets it.
-  { id: 'note', placement: 'bottom', backgroundEnabled: false, border: { enabled: false },
+  // The journal's first-page note floated to the foot of the first column under a hairline.
+  { ...flat, id: 'note', placement: 'bottom', marginBottom: pt(0),
     stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
     padding: { top: mm(1.6), right: mm(0), bottom: mm(0), left: mm(0) },
-    marginTop: pt(LEAD), marginBottom: pt(0),
     body: { fontFamily: SANS, fontSize: pt(7.6), lineHeight: pt(10.4), color: col('muted'),
       boldColor: col('ink'), textAlign: 'left', firstLineIndent: pt(0) } },
 ];
@@ -159,21 +129,67 @@ const paragraphStyles = [{ id: 'colophon', fontFamily: SANS, fontSize: pt(7.6),
   firstLineIndent: pt(0), spaceBetween: pt(3) }];
 // #endregion
 
+// Screen edition (htmlViewer.overrides): single-column flow, container-fitted opener, inline boxes.
+const [tBand, tCurves, tKick, tTit, tAuth, tAff, tSrc] = titleBlock.slot.elements;
+const screenTitle = { enabled: true, minHeight: mm(84), slot: { elements: [
+  { ...tBand, placement: { ...tBand.placement, size: { width: 'fill', height: mm(84) } } },
+  { ...tCurves, placement: at('container', 'top-right', 0, 32, 52) },
+  { ...tKick, placement: at('container', 'top-left', 0, 0, 'fill') },
+  { ...tTit, fontSize: pt(26), lineHeight: 1.06, placement: at('#kicker', 'below', 0, 4, 'fill') },
+  { ...tAuth, fontSize: pt(12), placement: at('#title', 'below', 0, 5, 'fill') },
+  { ...tAff, placement: at('#author', 'below', 0, 1.6, 'fill') },
+  { ...tSrc, placement: at('container', 'top-left', 0, 73, 'fill') },
+] } };
+const essayHead = (d) => ({ id: 'essay', numbered: false, span: 'page', advancedDesign: d });
+const backHead = { id: 'back', fontSize: pt(8), ...caps(8), color: col('accent'),
+  marginBottom: pt(4) };
+const tableStyle = { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
+  headerBackground: col('navy'), headerColor: col('paper'), headerBold: true,
+  headerFontFamily: SANS, headerFontSize: pt(8), bodyFontFamily: SANS, bodyFontSize: pt(8),
+  bodyColor: col('ink'), cellPadding: mm(1), figureStyle: 'tabular' };
+const captionStyle = { fontFamily: SANS, fontSize: pt(8.2), color: col('ink'), labelBold: true,
+  labelColor: col('accent'), gap: mm(2), note: { fontSize: pt(7), color: col('muted') } };
+
+const config = {
+  ...edition, colorPalette, header, footer,
+  checks: { contentInConfig: { allow: RUNNING } }, // journal short forms in running heads (#849)
+  page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
+    margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
+      mirror: true } },
+  layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
+  bodyText: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
+    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    referenceBold: false, firstLineIndent: mm(4), indentAfterHeading: false,
+    hyphenation: { enabled: true }, avoidRunts: true },
+  math: { marginTop: pt(LEAD / 2), marginBottom: pt(LEAD / 2), keepWithLeadIn: true },
+  // fillShortColumns: a paragraph may run a line long so that the references close level.
+  headings: { fontFamily: SANS, color: col('navy'), fontWeight: 700,
+    balancing: { fillShortColumns: true }, levels: [
+    { level: 1, breakBefore: { enabled: true, parity: 'any' } },
+    { level: 2, fontSize: pt(12), lineHeight: pt(LEAD), marginTop: pt(LEAD),
+      marginBottom: pt(LEAD / 2) },
+  ] },
+  headingStyles: [essayHead(titleBlock), backHead],
+  calloutStyles, chipStyles, paragraphStyles, tableStyle, captionStyle,
+  htmlViewer: { overrides: {
+    page: { margins: { top: mm(12), bottom: mm(16) } },
+    layout: { layoutType: 'single', fitFiguresToPage: true },
+    header: { elements: [] }, footer: { elements: [] },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+    headingStyles: [essayHead(screenTitle), backHead],
+    calloutStyles: calloutStyles.map((c) => (c.id === 'summary' ? c : { ...c, placement: 'here' })),
+  } },
+};
+
 // ─── 2 · Content ────────────────────────────────────────────────────────────
-const markdown = [
-  /* @content */ '', // title, summary, the model, bias, several teams
-  /* @content:corollaries */ '', // Box 1 and the six corollaries
-  /* @content:close */ '', // the last three sections and the back matter
-  /* @content:refs */ '', // the references as BibTeX, shared by both editions
-].join('\n\n');
-// Captions, notes and the tables as tab-separated text with TeX in the cells, one block each.
+const markdown = [/* @content */ '', /* @content:corollaries */ '', /* @content:close */ '',
+  /* @content:refs */ ''].join('\n\n');
 const blocks = /* @content:resources */ '';
 
 // #region tables: TSV in, a merged header, and the $…$ cells set as formulas by the engine
 // A cell, a caption or a note sets $…$ as the text does (postext ≥ 1.19): MathJax paths at
 // the cell's 8 pt, on the baseline of its line and aligned with the cell, vector in the PDF.
 // The faces' latin files have no α or β (gotcha: latin-subset); the formulas need none.
-const [CELL_PT, PAD] = [8, 1]; // cell type (pt), cell padding (mm)
 function tableModel(tsv, widths, headerRows, merges = [], right = []) {
   let model = { ...parseTSV(tsv, { headerRows }), columnWidths: widths };
   model.rows.forEach((_, row) => right.forEach((c) => {
@@ -210,7 +226,7 @@ const parsed = blocks.trim().split(/\n\s*\n/).map((block) => {
 });
 const tables = parsed.filter((b) => b.tsv).map(({ id, caption, note, tsv }) => {
   const model = id === 'tbl-ppv'
-    ? tableModel(ppvRows(tsv), [0.8, 0.95, 0.75, 3.8, 1.05], 1, [], [0, 1, 2, 4])
+    ? tableModel(ppvRows(tsv), [0.7, 1.08, 0.7, 3.87, 1.1], 1, [], [0, 1, 2, 4])
     : twoByTwo(tsv);
   return { id, typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0, caption, note,
     table: { model }, placement: { position: 'auto', ...(id !== 'tbl-ppv' && { span: 'page' }) } };
@@ -222,12 +238,6 @@ const figures = parsed.filter((b) => !b.tsv).map(({ id, caption, note, alt }) =>
 const resources = [...tables, ...figures,
   { id: 'band-art', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
     svg: { fileId: 'band-art.svg', width: 1400, height: BAND * 10 } }];
-const tableStyle = { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
-  headerBackground: col('navy'), headerColor: col('paper'), headerBold: true,
-  headerFontFamily: SANS, headerFontSize: pt(CELL_PT), bodyFontFamily: SANS,
-  bodyFontSize: pt(CELL_PT), bodyColor: col('ink'), cellPadding: mm(PAD) };
-const captionStyle = { fontFamily: SANS, fontSize: pt(8.2), color: col('ink'), labelBold: true,
-  labelColor: col('accent'), gap: mm(2), note: { fontSize: pt(7), color: col('muted') } };
 // #endregion
 
 // #region art: Figures 1 and 2 drawn from Eqs. (2) and (3), the band's curves from Eq. (2)
@@ -251,8 +261,8 @@ function panels(curve, values, name, digits, dashed) {
     const X = (R) => x0 + R * (pw - left - 2);
     const Y = (v) => top + plotH * (1 - v);
     const trace = (f) => Array.from({ length: 101 }, (_, k) => [X(k / 100), Y(f(k / 100))]);
-    out += label(x0 - left, 4, `${'ABC'[p]}  <tspan font-weight="400">${t({ en: 'Power',
-      es: 'Potencia' })} ${number(power)}</tspan>`, 3.4, '', palette.navy);
+    out += label(x0 - left, 4, `${'ABC'[p]}<tspan font-weight="400" dx="1.4">${t({ en: 'Power',
+      es: 'Potencia' })} ${number(power)}</tspan>`, 3.4, 'font-weight="700"', palette.navy);
     if (!p) out += label(x0 - left, top - 4, t({ en: 'PPV (%)', es: 'VPP (%)' }), 2.8);
     for (const v of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
       out += line([[X(0), Y(v)], [X(1), Y(v)]], palette.rule, v ? 0.15 : 0.3)
@@ -285,17 +295,19 @@ const bandArt = () => `<svg xmlns="http://www.w3.org/2000/svg" width="1400" heig
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { // every face the pages paint, loaded before the first build
-  Gelasio: ['400', '400i', '600', '700', '700i'],
-  'Sofia Sans Semi Condensed': ['400', '400i', '600', '700', '700i', '800'],
+  Gelasio: ['400', '400i', '700'],
+  'Sofia Sans Semi Condensed': ['400', '400i', '600', '700', '800'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await prepareFonts(markdown + blocks, config(), kitFonts(FONTS));
-await loadSvg('fig-bias.svg', panels(ppv, [0.05, 0.2, 0.5, 0.8], 'u', 2,
-  (power, R) => ppv(power, R, 0)));
-await loadSvg('fig-teams.svg', panels(teams, [1, 5, 10, 50], 'n', 0));
-await loadSvg('band-art.svg', bandArt());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+await prepareFonts(markdown + blocks, config, kitFonts(FONTS));
+await Promise.all([
+  loadSvg('fig-bias.svg', panels(ppv, [0.05, 0.2, 0.5, 0.8], 'u', 2,
+    (power, R) => ppv(power, R, 0))),
+  loadSvg('fig-teams.svg', panels(teams, [1, 5, 10, 50], 'n', 0)),
+  loadSvg('band-art.svg', bandArt()),
+]);
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'A metascience essay in English and Spanish',
   es: 'Un ensayo de metaciencia en inglés y en español' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
