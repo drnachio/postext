@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "manga-action-slants",
-  "sourceHash": "77ee38ae32dd3bac4280d86bec7dd15fcb7ef29f12aada02deca540ac8c2562f",
+  "sourceHash": "b699c100dd96d33780c8074c6e4d8e5de21e19c86ac12cb8bf62c5011dc83e6b",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:56.893Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T21:20:37.519Z",
   "variants": {
     "en": {
-      "hash8": "c93b375a",
+      "hash8": "2153d89e",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 1134,
-        "fontsMs": 3345,
-        "buildMs": 218,
-        "totalMs": 6379,
+        "importMs": 790,
+        "fontsMs": 2286,
+        "buildMs": 154,
+        "totalMs": 5083,
         "builds": 2
       },
       "specimen": {
@@ -36,7 +36,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -47,7 +47,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "Page 1."
         },
         {
@@ -83,12 +83,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972501,
+        "bytes": 972509,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966915,
+        "bytes": 967382,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -112,6 +112,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -126,6 +127,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -137,6 +139,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -157,9 +162,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -182,10 +191,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -206,11 +216,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -228,11 +240,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -267,13 +274,13 @@
       }
     },
     "es": {
-      "hash8": "a0d3ea84",
+      "hash8": "ec010c12",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 950,
-        "fontsMs": 3501,
-        "buildMs": 167,
-        "totalMs": 7406,
+        "importMs": 777,
+        "fontsMs": 2231,
+        "buildMs": 151,
+        "totalMs": 5019,
         "builds": 2
       },
       "specimen": {
@@ -292,7 +299,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -303,7 +310,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "Página 1."
         },
         {
@@ -339,12 +346,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972928,
+        "bytes": 972930,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 967122,
+        "bytes": 967583,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -368,6 +375,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -382,6 +390,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -393,6 +402,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -413,9 +425,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -438,10 +454,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -462,11 +479,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -484,11 +503,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -523,13 +537,13 @@
       }
     },
     "ca": {
-      "hash8": "4bcf5915",
+      "hash8": "731f26e0",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 672,
-        "fontsMs": 3199,
-        "buildMs": 159,
-        "totalMs": 7921,
+        "importMs": 683,
+        "fontsMs": 2358,
+        "buildMs": 153,
+        "totalMs": 5135,
         "builds": 2
       },
       "specimen": {
@@ -548,7 +562,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -559,7 +573,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "Pàgina 1."
         },
         {
@@ -595,12 +609,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972826,
+        "bytes": 972840,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966925,
+        "bytes": 967371,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -624,6 +638,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -638,6 +653,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -649,6 +665,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -669,9 +688,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -694,10 +717,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -718,11 +742,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -740,11 +766,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -779,13 +800,13 @@
       }
     },
     "zh": {
-      "hash8": "94157851",
+      "hash8": "5dbf072d",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 2036,
-        "fontsMs": 3776,
-        "buildMs": 162,
-        "totalMs": 14362,
+        "importMs": 882,
+        "fontsMs": 2208,
+        "buildMs": 152,
+        "totalMs": 9806,
         "builds": 2
       },
       "specimen": {
@@ -804,7 +825,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -815,7 +836,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "第 1 页。"
         },
         {
@@ -851,12 +872,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972036,
+        "bytes": 972019,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966639,
+        "bytes": 967086,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -880,6 +901,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -894,6 +916,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -905,6 +928,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -925,9 +951,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -950,10 +980,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -974,11 +1005,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -996,11 +1029,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -1035,13 +1063,13 @@
       }
     },
     "ar": {
-      "hash8": "3891bd33",
+      "hash8": "9807b5a7",
       "vdtHash": "08247c9074426635127f197675bbff6d2e99ae28",
       "timings": {
-        "importMs": 2036,
-        "fontsMs": 3694,
-        "buildMs": 157,
-        "totalMs": 7969,
+        "importMs": 894,
+        "fontsMs": 2215,
+        "buildMs": 154,
+        "totalMs": 5246,
         "builds": 2
       },
       "specimen": {
@@ -1060,7 +1088,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -1071,7 +1099,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "الصفحة 1."
         },
         {
@@ -1107,12 +1135,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 973085,
+        "bytes": 973097,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966780,
+        "bytes": 967276,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1136,6 +1164,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1150,6 +1179,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -1161,6 +1191,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1181,9 +1214,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -1206,10 +1243,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -1230,11 +1268,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -1252,11 +1292,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -1291,13 +1326,13 @@
       }
     },
     "ja": {
-      "hash8": "08d96fd1",
+      "hash8": "2d0e1178",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 780,
-        "fontsMs": 3790,
-        "buildMs": 267,
-        "totalMs": 7387,
+        "importMs": 790,
+        "fontsMs": 2296,
+        "buildMs": 150,
+        "totalMs": 5079,
         "builds": 2
       },
       "specimen": {
@@ -1316,7 +1351,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -1327,7 +1362,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "1ページ。"
         },
         {
@@ -1363,12 +1398,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972208,
+        "bytes": 972232,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 967069,
+        "bytes": 967531,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1392,6 +1427,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1406,6 +1442,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -1417,6 +1454,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1437,9 +1477,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -1462,10 +1506,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -1486,11 +1531,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -1508,11 +1555,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -1552,13 +1594,13 @@
       }
     },
     "pt": {
-      "hash8": "2aa75aac",
+      "hash8": "d263964b",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 1022,
-        "fontsMs": 4757,
-        "buildMs": 163,
-        "totalMs": 8893,
+        "importMs": 441,
+        "fontsMs": 2482,
+        "buildMs": 151,
+        "totalMs": 4892,
         "builds": 2
       },
       "specimen": {
@@ -1577,7 +1619,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -1588,7 +1630,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "Página 1."
         },
         {
@@ -1624,12 +1666,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972511,
+        "bytes": 972520,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966877,
+        "bytes": 967343,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1653,6 +1695,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1667,6 +1710,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -1678,6 +1722,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1698,9 +1745,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -1723,10 +1774,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -1747,11 +1799,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -1769,11 +1823,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -1808,13 +1857,13 @@
       }
     },
     "fr": {
-      "hash8": "079dd0f7",
+      "hash8": "55c2f45a",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 1411,
-        "fontsMs": 4137,
-        "buildMs": 159,
-        "totalMs": 7727,
+        "importMs": 452,
+        "fontsMs": 2151,
+        "buildMs": 151,
+        "totalMs": 4597,
         "builds": 2
       },
       "specimen": {
@@ -1833,7 +1882,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -1844,7 +1893,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "Page 1."
         },
         {
@@ -1880,12 +1929,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 971889,
+        "bytes": 971898,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966917,
+        "bytes": 967372,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -1909,6 +1958,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1923,6 +1973,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -1934,6 +1985,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -1954,9 +2008,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -1979,10 +2037,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -2003,11 +2062,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -2025,11 +2086,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -2064,13 +2120,13 @@
       }
     },
     "de": {
-      "hash8": "51a3c8e4",
+      "hash8": "9c44f360",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 1315,
-        "fontsMs": 3926,
-        "buildMs": 201,
-        "totalMs": 8169,
+        "importMs": 387,
+        "fontsMs": 2286,
+        "buildMs": 147,
+        "totalMs": 4590,
         "builds": 2
       },
       "specimen": {
@@ -2089,7 +2145,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -2100,7 +2156,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "Seite 1."
         },
         {
@@ -2136,12 +2192,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972709,
+        "bytes": 972710,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966881,
+        "bytes": 967354,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -2165,6 +2221,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -2179,6 +2236,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -2190,6 +2248,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2210,9 +2271,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -2235,10 +2300,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -2259,11 +2325,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -2281,11 +2349,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -2320,13 +2383,13 @@
       }
     },
     "it": {
-      "hash8": "624ae049",
+      "hash8": "587ac16f",
       "vdtHash": "edf7e181b770ebe984a92cac22158327d3bcec4c",
       "timings": {
-        "importMs": 1795,
-        "fontsMs": 4924,
-        "buildMs": 168,
-        "totalMs": 9300,
+        "importMs": 402,
+        "fontsMs": 2168,
+        "buildMs": 149,
+        "totalMs": 4535,
         "builds": 2
       },
       "specimen": {
@@ -2345,7 +2408,7 @@
         },
         "families": [],
         "pages": 2,
-        "ownLines": 150
+        "ownLines": 178
       },
       "pages": [
         {
@@ -2356,7 +2419,7 @@
           "h": 1422,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 199398,
+          "bytes": 199444,
           "alt": "Pagina 1."
         },
         {
@@ -2392,12 +2455,12 @@
       },
       "pdf": {
         "file": "manga-action-slants.pdf",
-        "bytes": 972599,
+        "bytes": 972606,
         "pages": 2
       },
       "sandbox": {
         "file": "manga-action-slants.postext",
-        "bytes": 966969,
+        "bytes": 967427,
         "folio": "80b0969c",
         "keep": "last",
         "pages": 1,
@@ -2421,6 +2484,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -2435,6 +2499,7 @@
           "comics",
           "comics.artDirection",
           "comics.balloonStyles",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstDepth",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
@@ -2446,6 +2511,9 @@
           "comics.balloonStyles[].roundness",
           "comics.balloonStyles[].stroke",
           "comics.balloonStyles[].strokeWidth",
+          "comics.cast",
+          "comics.cast[].id",
+          "comics.cast[].name",
           "comics.gutter",
           "comics.gutter.horizontal",
           "comics.gutter.vertical",
@@ -2466,9 +2534,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "locale",
           "page",
           "page.backgroundColor",
@@ -2491,10 +2563,11 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "locale",
           "page"
         ],
-        "configLeaves": 81,
+        "configLeaves": 96,
         "designElements": 0,
         "directives": [
           ":::page"
@@ -2515,11 +2588,13 @@
           "comic-panel-split",
           "comic-panel-styles",
           "comic-reading-direction",
+          "comic-speakers",
           "page-background",
           "pdf-export",
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "super-subscripts"
         ],
@@ -2537,11 +2612,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -51,8 +51,8 @@
     "two-tier-tankobon"
   ],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0"
   },
   "kit": [
     "core",
@@ -134,8 +134,8 @@
     "text": [
       {
         "what": {
-          "en": "決勝 (The Final), a one-page kendo manga written for this recipe, with its English, Spanish, Catalan, Chinese and Arabic letterings",
-          "es": "決勝 (La final), un manga de kendo de una página escrito para esta receta, con sus rotulaciones en inglés, español, catalán, chino y árabe"
+          "en": "決勝 (The Final), a one-page kendo manga written for this recipe, with its English, Spanish, Catalan, Portuguese, French, German, Italian, Chinese and Arabic letterings",
+          "es": "決勝 (La final), un manga de kendo de una página escrito para esta receta, con sus rotulaciones en inglés, español, catalán, portugués, francés, alemán, italiano, chino y árabe"
         },
         "who": "Postext Cookbook",
         "license": "CC-BY-4.0"
@@ -237,5 +237,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-07",
-  "updated": "2026-10-31"
+  "updated": "2026-12-15"
 }
