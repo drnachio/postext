@@ -6,7 +6,8 @@ import { restoreHtmlMathAccess, setHtmlMathAccess } from './mathAccess.js';
 import { featureFontCss as featureFontCssOf } from '../fonts/figureStyle.js';
 import { varnishHexes } from '../color/finishInks.js';
 import { clearVarnishPaints } from './varnish.js';
-import type { RenderWarning, VDTAnchor, VDTDocument } from '../vdt.js';
+import type { RenderWarning, VDTAnchor, VDTColumnRule, VDTDocument } from '../vdt.js';
+import { pageColumnRule } from '../paint/columnRule.js';
 import { dimensionToPx } from '../units.js';
 import { documentInkHex, singleInkColorMatrix } from '../svg/singleInk.js';
 import type { SvgFontSyncProvider } from '../svg/fonts.js';
@@ -190,6 +191,8 @@ export interface HtmlPaint extends RenderHtmlOptions {
    *  id: the exercise each belongs to, and whether it is the exercise's
    *  outer box (else a drawn area or grid). */
   exerciseBoxes?: ReadonlyMap<number, { ex: number; outer: boolean }>;
+  /** Resolved column rule for the current page, when enabled and multi-column. */
+  columnRule?: VDTColumnRule;
 }
 
 /**
@@ -368,10 +371,13 @@ function renderIndexed(doc: VDTDocument, options: RenderHtmlOptions): HtmlRender
   // the tracking of each of its letters, as the layout counted it (#770).
   ownShaping = shapedIn !== undefined && shapedText !== null;
   const renderOne = (p: VDTDocument['pages'][number], throughHtml = '') => {
+    const colRule = pageColumnRule(p, doc);
+    const columnRule = colRule.enabled && p.columns.length > 1 ? colRule : undefined;
     const pageOptions: HtmlPaint = onWarning
       ? {
           ...options,
           ...(svgUrl ? { svgUrl } : {}),
+          ...(columnRule ? { columnRule } : {}),
           linkTargets,
           ...anchorPaint,
           missingImage: (fileId: string, resourceId?: string) => {
@@ -380,7 +386,7 @@ function renderIndexed(doc: VDTDocument, options: RenderHtmlOptions): HtmlRender
             onWarning({ kind: 'missingImage', fileId, ...(resourceId !== undefined ? { resourceId } : {}), pageIndex: p.index });
           },
         }
-      : { ...options, ...(svgUrl ? { svgUrl } : {}), linkTargets, ...anchorPaint };
+      : { ...options, ...(svgUrl ? { svgUrl } : {}), ...(columnRule ? { columnRule } : {}), linkTargets, ...anchorPaint };
     const gridCells = doc.config.cjk?.grid?.show && !p.comic ? cjkGridCells(doc.config, p.contentArea, doc.baselineGrid, p.columns, p.flow) : undefined;
     return renderPageDetailed(p, p.background ?? background, pageOptions, ink, bleedInset, gridCells, doc.config.cjk?.region, doc.config.cjk?.uprightDigits, throughHtml);
   };

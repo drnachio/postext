@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bulaq-framed-page",
-  "sourceHash": "e5c4f1225d7a1dea0e117d6b43081db10f0bcb2d7dfc064278f1ee744ce7b8b6",
+  "sourceHash": "51123788f79fac92ac5335671e8c6be6575b56505f10c96bcd8e729335456605",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.6",
+    "postextPdf": "1.137.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.230Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T05:57:55.267Z",
   "variants": {
     "en": {
-      "hash8": "09330b9e",
-      "vdtHash": "b2cb094839190bb3944e1f03b0883269a4cad6a6",
+      "hash8": "e9b4fc33",
+      "vdtHash": "bd7687a926254dfd08116e90fb5c416f6d65b58c",
       "timings": {
-        "importMs": 1132,
-        "fontsMs": 535,
-        "buildMs": 136,
-        "totalMs": 3517,
+        "importMs": 598,
+        "fontsMs": 155,
+        "buildMs": 115,
+        "totalMs": 1485,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Aref Ruqaa"
         ],
         "pages": 6,
-        "ownLines": 139
+        "ownLines": 159
       },
       "pages": [
         {
@@ -72,7 +72,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 73246,
+          "bytes": 87286,
           "alt": "Page ٣."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85546,
+          "bytes": 84072,
           "alt": "Page ٥."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 34216,
+          "bytes": 89660,
           "alt": "Page ٦."
         }
       ],
@@ -142,17 +142,18 @@
       },
       "pdf": {
         "file": "bulaq-framed-page.pdf",
-        "bytes": 104090,
+        "bytes": 112744,
         "pages": 6
       },
       "sandbox": {
         "file": "bulaq-framed-page.postext",
-        "bytes": 30993,
+        "bytes": 34681,
+        "folio": "f0e8d544",
         "chapters": [
           {
             "pages": 6,
-            "hash": "7a7074aad25f6bf4",
-            "lines": "b199ceb00161b7c2"
+            "hash": "0df5fa1e45dedf34",
+            "lines": "a8337dfedc1d20f6"
           }
         ]
       },
@@ -167,6 +168,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -250,6 +252,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -296,13 +305,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 321,
-        "designElements": 17,
+        "configLeaves": 429,
+        "designElements": 22,
         "directives": [
           ":::callout",
           ":::verse",
@@ -354,6 +364,7 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "side-boxes",
           "side-column-floats",
@@ -374,11 +385,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -397,13 +403,13 @@
       }
     },
     "es": {
-      "hash8": "e3a8f520",
-      "vdtHash": "e3f9e4cc07ff2a2043681711ad66e704b1c9bc35",
+      "hash8": "4addf2a6",
+      "vdtHash": "ef61347826d570a49e5a29dc6dd8fa13fba0c5bd",
       "timings": {
-        "importMs": 1398,
-        "fontsMs": 731,
-        "buildMs": 129,
-        "totalMs": 3222,
+        "importMs": 599,
+        "fontsMs": 143,
+        "buildMs": 115,
+        "totalMs": 1487,
         "builds": 1
       },
       "specimen": {
@@ -425,7 +431,7 @@
           "Aref Ruqaa"
         ],
         "pages": 6,
-        "ownLines": 139
+        "ownLines": 159
       },
       "pages": [
         {
@@ -458,7 +464,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 73246,
+          "bytes": 87286,
           "alt": "Página ٣."
         },
         {
@@ -480,7 +486,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85546,
+          "bytes": 84072,
           "alt": "Página ٥."
         },
         {
@@ -491,7 +497,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 34806,
+          "bytes": 90570,
           "alt": "Página ٦."
         }
       ],
@@ -528,17 +534,18 @@
       },
       "pdf": {
         "file": "bulaq-framed-page.pdf",
-        "bytes": 104844,
+        "bytes": 113501,
         "pages": 6
       },
       "sandbox": {
         "file": "bulaq-framed-page.postext",
-        "bytes": 30980,
+        "bytes": 34678,
+        "folio": "f0e8d544",
         "chapters": [
           {
             "pages": 6,
-            "hash": "55dcf26bb68fe9a5",
-            "lines": "490f427fc024524f"
+            "hash": "16782370cd78f372",
+            "lines": "527caaa751c63ef7"
           }
         ]
       },
@@ -553,6 +560,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -636,6 +644,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -682,13 +697,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 321,
-        "designElements": 17,
+        "configLeaves": 429,
+        "designElements": 22,
         "directives": [
           ":::callout",
           ":::verse",
@@ -740,6 +756,7 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "side-boxes",
           "side-column-floats",
@@ -759,11 +776,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

@@ -1,7 +1,7 @@
 // A page as markup: its blocks, strip captions, exercise boxes, composed
 // frames, comic pages, the mirrored-flow style and character grids
 // (#1276: split out of html-backend.ts).
-import { footnoteRuleSegments } from '../paint/columnRule.js';
+import { columnRuleSegments, footnoteRuleSegments } from '../paint/columnRule.js';
 import { dieCutClipDecl } from './dieCut.js';
 import { type VDTBlock, type VDTPage, verticalFlowOf, type VDTComicPage, type VDTFrame, type VDTComicPanel } from '../vdt.js';
 import { type CjkGridCells, CHARACTER_GRID_COLOR } from '../pipeline/text/cjkGrid.js';
@@ -341,6 +341,13 @@ export function renderPageDetailed(
   // Whether or not a picture on the page uses it: a host patching blocks
   // one by one may bring in an SVG image the first render did not have.
   const defsHtml = inkFilterDefs(options.ink, options.tints?.filters);
+  // The column rules separating adjacent columns of each band (matching canvas and PDF).
+  const columnRule = options.columnRule;
+  const columnRulesHtml = columnRule?.enabled && page.columns.length > 1
+    ? columnRuleSegments(page.columns, page.footnoteAreas).map((r) =>
+        `<div class="pt-column-rule" aria-hidden="true" style="position:absolute;left:${r.x - columnRule.lineWidthPx / 2}px;top:${r.top}px;width:${columnRule.lineWidthPx}px;height:${r.bottom - r.top}px;background:${columnRule.color};"></div>`,
+      ).join('')
+    : '';
   // The separators above the footnotes of the columns.
   const footnoteRulesHtml = footnoteRuleSegments(page).map((r) =>
     `<div class="pt-footnote-rule" style="position:absolute;left:${r.x}px;top:${r.y - r.lineWidthPx / 2}px;width:${r.width}px;height:${r.lineWidthPx}px;background:${r.color};"></div>`,
@@ -351,14 +358,14 @@ export function renderPageDetailed(
   const comicHtml = page.comic ? comicMarkup(page.comic) : '';
   const sheetComicsHtml = comicHtml + (plainFlow ? '' : comics.filter((c) => c !== page.comic).map(comicMarkup).join(''));
   const sheetComposedHtml = composedFlow ? composedDecorationHtml + composedOverHtml : '';
-  const decorationHtml = defsHtml + gridHtml + openerHtml + footnoteRulesHtml + sheetComicsHtml + composedShape.join('') + composedDecorationHtml + composedOverHtml + slotParts.join('') + throughHtml;
+  const decorationHtml = defsHtml + gridHtml + columnRulesHtml + openerHtml + footnoteRulesHtml + sheetComicsHtml + composedShape.join('') + composedDecorationHtml + composedOverHtml + slotParts.join('') + throughHtml;
   // A vertical page's flow: one box turned a quarter turn clockwise, its
   // text lines turned back and set vertically (see `renderVerticalLine`).
   const anchorsHtml = (options.anchors ?? [])
     .filter((a) => a.pageIndex === page.index)
     .map((a) => zeroSizeAnchor(anchorElementId(a.id), a.x, a.y))
     .join('');
-  const flowHtml = gridHtml + openerHtml + anchorsHtml + blocksHtml + footnoteRulesHtml;
+  const flowHtml = gridHtml + columnRulesHtml + openerHtml + anchorsHtml + blocksHtml + footnoteRulesHtml;
   // A right-to-left page's flow: one box turned over the sheet's vertical
   // axis, every text run and picture in it turned back about its own box
   // (`MIRRORED_FLOW_STYLE`), so the layout lands mirrored and reads as

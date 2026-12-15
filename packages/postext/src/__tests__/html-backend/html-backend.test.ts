@@ -118,3 +118,35 @@ describe('renderToHtmlIndexed page clipping', () => {
     expect(openTag).toContain('overflow:hidden;');
   });
 });
+
+describe('renderToHtmlIndexed column rules', () => {
+  it('emits column rules inside the flow container for multi-column and RTL one-and-a-half layouts', () => {
+    const doc = buildDocument({ markdown: 'Paragraph one.\n\nParagraph two.' }, {
+      locale: 'ar',
+      page: { width: pt(360), height: pt(240), margins: { top: pt(18), bottom: pt(18), left: pt(18), right: pt(18) } },
+      layout: {
+        layoutType: 'oneAndHalf',
+        sideColumnRole: 'floats',
+        sideColumnSide: 'outer',
+        sideColumnPercent: 30,
+        gutterWidth: pt(12),
+        columnRule: { enabled: true, color: { hex: '#3a312a', model: 'hex' }, lineWidth: pt(0.6) },
+      },
+    });
+    const page = renderToHtmlIndexed(doc, { mode: 'single' }).pages[0]!;
+    expect(page.innerHtml).toContain('class="pt-column-rule"');
+    expect(page.innerHtml).toContain('background:#3a312a;');
+    expect(page.decorationHtml).toContain('class="pt-column-rule"');
+    // Inside the mirrored flow wrapper so RTL mirroring applies automatically.
+    expect(page.innerHtml.indexOf('pt-flow-mirrored')).toBeLessThan(page.innerHtml.indexOf('class="pt-column-rule"'));
+  });
+
+  it('omits column rules when disabled', () => {
+    const doc = buildDocument({ markdown: 'Paragraph one.' }, {
+      page: { width: pt(360), height: pt(240), margins: { top: pt(18), bottom: pt(18), left: pt(18), right: pt(18) } },
+      layout: { layoutType: 'double', gutterWidth: pt(12), columnRule: { enabled: false } },
+    });
+    const page = renderToHtmlIndexed(doc, { mode: 'single' }).pages[0]!;
+    expect(page.innerHtml).not.toContain('pt-column-rule');
+  });
+});
