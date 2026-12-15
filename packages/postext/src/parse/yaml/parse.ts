@@ -2,48 +2,28 @@
 // (`:::references`) and glossary definitions (`:::terms`) (#2183).
 
 import { parseDoubleQuoted, parsePlainScalar, parseSingleQuoted, YamlSyntaxError } from './scalars.js';
+import { isLineBreak, isWsOrBreak, parseFlowMapping, parseFlowSequence, setKey, type YamlCursor } from './flow.js';
 
 export { YamlSyntaxError } from './scalars.js';
 
-function isLineBreak(ch: string): boolean {
-  return ch === '\n' || ch === '\r';
-}
+class YamlParser implements YamlCursor {
+  pos = 0;
+  line: number;
+  col = 0;
 
-function isWsOrBreak(ch: string): boolean {
-  return ch === '' || ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r';
-}
-
-function isFlowDelim(ch: string): boolean {
-  return ch === ',' || ch === '[' || ch === ']' || ch === '{' || ch === '}';
-}
-
-function isSafeKey(key: string): boolean {
-  return key !== '__proto__' && key !== 'constructor' && key !== 'prototype';
-}
-
-function setKey(obj: Record<string, unknown>, key: string, value: unknown): void {
-  if (isSafeKey(key)) obj[key] = value;
-  else Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
-}
-
-class YamlParser {
-  private pos = 0;
-  private line: number;
-  private col = 0;
-
-  constructor(private readonly src: string, lineOffset = 0) {
+  constructor(readonly src: string, lineOffset = 0) {
     this.line = lineOffset;
   }
 
-  private eof(): boolean {
+  eof(): boolean {
     return this.pos >= this.src.length;
   }
 
-  private peek(offset = 0): string {
+  peek(offset = 0): string {
     return this.src[this.pos + offset] ?? '';
   }
 
-  private advance(): string {
+  advance(): string {
     const ch = this.src[this.pos++] ?? '';
     if (ch === '\r') {
       if (this.src[this.pos] === '\n') this.pos++;
@@ -68,7 +48,7 @@ class YamlParser {
     }
   }
 
-  private skipComment(): void {
+  skipComment(): void {
     if (this.peek() !== '#') return;
     while (this.pos < this.src.length && !isLineBreak(this.src[this.pos]!)) {
       this.pos++;
@@ -214,12 +194,12 @@ class YamlParser {
   private parseBlockNode(indent: number, parentIndent: number): unknown {
     const ch = this.peek();
     if (ch === '[') {
-      const arr = this.parseFlowSequence();
+      const arr = parseFlowSequence(this);
       this.assertEndOfLine();
       return arr;
     }
     if (ch === '{') {
-      const obj = this.parseFlowMapping();
+      const obj = parseFlowMapping(this);
       this.assertEndOfLine();
       return obj;
     }
@@ -234,7 +214,7 @@ class YamlParser {
     return this.parseBlockPlainScalar(parentIndent);
   }
 
-  private readQuoted(): string {
+  readQuoted(): string {
     const ch = this.peek();
     const res = ch === '"'
       ? parseDoubleQuoted(this.src, this.pos, this.line, this.col)
@@ -275,11 +255,11 @@ class YamlParser {
       }
 
       if (ch === '[') {
-        const val = this.parseFlowSequence();
+        const val = parseFlowSequence(this);
         this.assertEndOfLine();
         setKey(out, key, val);
       } else if (ch === '{') {
-        const val = this.parseFlowMapping();
+        const val = parseFlowMapping(this);
         this.assertEndOfLine();
         setKey(out, key, val);
       } else if (this.isBlockScalarStart()) {
@@ -344,11 +324,11 @@ class YamlParser {
 
       const itemCol = this.col;
       if (ch === '[') {
-        const val = this.parseFlowSequence();
+        const val = parseFlowSequence(this);
         this.assertEndOfLine();
         out.push(val);
       } else if (ch === '{') {
-        const val = this.parseFlowMapping();
+        const val = parseFlowMapping(this);
         this.assertEndOfLine();
         out.push(val);
       } else if (this.isBlockScalarStart()) {
@@ -501,123 +481,6 @@ class YamlParser {
     if (chomp === 'strip') return body;
     if (chomp === 'keep') return body + '\n'.repeat(trailingEmpty + 1);
     return body + '\n';
-  }
-
-  // --- Flow collections (sequences & mappings) ---
-
-  private skipFlowWs(): void {
-    while (!this.eof()) {
-      const ch = this.peek();
-      if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') {
-        this.advance();
-      } else if (ch === '#') {
-        this.skipComment();
-      } else {
-        break;
-      }
-    }
-  }
-
-  private parseFlowSequence(): unknown[] {
-    this.advance(); // '['
-    const out: unknown[] = [];
-    this.skipFlowWs();
-    if (this.peek() === ']') { this.advance(); return out; }
-
-    while (!this.eof()) {
-      this.skipFlowWs();
-      if (this.peek() === ']') { this.advance(); return out; }
-      const item = this.parseFlowValue(true);
-      this.skipFlowWs();
-      if (this.peek() === ':' && (isWsOrBreak(this.peek(1)) || isFlowDelim(this.peek(1)))) {
-        this.advance();
-        this.skipFlowWs();
-        const val = this.peek() === ',' || this.peek() === ']' ? null : this.parseFlowValue(true);
-        const pair: Record<string, unknown> = {};
-        setKey(pair, String(item ?? ''), val);
-        out.push(pair);
-        this.skipFlowWs();
-      } else {
-        out.push(item);
-      }
-      if (this.peek() === ',') {
-        this.advance();
-        this.skipFlowWs();
-        if (this.peek() === ']') { this.advance(); return out; }
-        continue;
-      }
-      if (this.peek() === ']') { this.advance(); return out; }
-      throw new YamlSyntaxError('expected "," or "]" in flow sequence', this.line, this.col);
-    }
-    throw new YamlSyntaxError('unexpected end of the stream within a flow collection', this.line, this.col);
-  }
-
-  private parseFlowMapping(): Record<string, unknown> {
-    this.advance(); // '{'
-    const out: Record<string, unknown> = {};
-    this.skipFlowWs();
-    if (this.peek() === '}') { this.advance(); return out; }
-
-    while (!this.eof()) {
-      this.skipFlowWs();
-      if (this.peek() === '}') { this.advance(); return out; }
-      const rawKey = this.parseFlowKey();
-      this.skipFlowWs();
-      let val: unknown = null;
-      if (this.peek() === ':') {
-        this.advance();
-        this.skipFlowWs();
-        if (this.peek() !== ',' && this.peek() !== '}') {
-          val = this.parseFlowValue(false);
-        }
-      } else if (this.peek() !== ',' && this.peek() !== '}') {
-        throw new YamlSyntaxError('expected ":" in flow mapping', this.line, this.col);
-      }
-      setKey(out, rawKey, val);
-      this.skipFlowWs();
-      if (this.peek() === ',') {
-        this.advance();
-        this.skipFlowWs();
-        if (this.peek() === '}') { this.advance(); return out; }
-        continue;
-      }
-      if (this.peek() === '}') { this.advance(); return out; }
-      throw new YamlSyntaxError('expected "," or "}" in flow mapping', this.line, this.col);
-    }
-    throw new YamlSyntaxError('unexpected end of the stream within a flow collection', this.line, this.col);
-  }
-
-  private parseFlowKey(): string {
-    const ch = this.peek();
-    if (ch === '"' || ch === '\'') return this.readQuoted();
-    const start = this.pos;
-    while (!this.eof()) {
-      const c = this.peek();
-      if (isFlowDelim(c) || isLineBreak(c)) break;
-      if (c === ':' && (isWsOrBreak(this.peek(1)) || isFlowDelim(this.peek(1)))) break;
-      if (c === '#' && this.pos > start && (this.src[this.pos - 1] === ' ' || this.src[this.pos - 1] === '\t')) break;
-      this.advance();
-    }
-    const text = this.src.slice(start, this.pos).trim();
-    if (!text) throw new YamlSyntaxError('expected mapping key in flow mapping', this.line, this.col);
-    return text;
-  }
-
-  private parseFlowValue(stopOnColon: boolean): unknown {
-    const ch = this.peek();
-    if (ch === '[') return this.parseFlowSequence();
-    if (ch === '{') return this.parseFlowMapping();
-    if (ch === '"' || ch === '\'') return this.readQuoted();
-    const start = this.pos;
-    while (!this.eof()) {
-      const c = this.peek();
-      if (isFlowDelim(c)) break;
-      if (stopOnColon && c === ':' && (isWsOrBreak(this.peek(1)) || isFlowDelim(this.peek(1)))) break;
-      if (c === '#' && this.pos > start && (this.src[this.pos - 1] === ' ' || this.src[this.pos - 1] === '\t')) break;
-      if (isLineBreak(c)) break;
-      this.advance();
-    }
-    return parsePlainScalar(this.src.slice(start, this.pos).trim());
   }
 }
 
