@@ -330,6 +330,9 @@ describe('buildReflowablePublication', () => {
     expect(all).not.toContain('data-mml-node');
     expect(pub.accessibility.features).toEqual(expect.arrayContaining(['MathML', 'latex']));
     expect(pub.accessibility.features).not.toContain('describedMath');
+    // Wide display formulas (such as numbered equations) scale to the reader viewport (#2218).
+    const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
+    expect(css).toMatch(/\.pt-math-display svg\s*\{[^}]*max-width:\s*100%[^}]*height:\s*auto/);
   });
 
   it('sets formulas as labelled SVG alone with math.output.epub svg (#1959)', async () => {

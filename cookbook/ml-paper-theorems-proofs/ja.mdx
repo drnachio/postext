@@ -10,7 +10,7 @@ pageNotes: { "1": "ページ上部にプラム色の帯があり、淡いロジ�
 
 ## できあがり
 
-Rafailov、Sharma、Mitchell、Ermon、Manning、Finnの論文*Direct Preference Optimization*（NeurIPS 2023）をarXivの原稿から抄録し、7×10インチ判で10ページのプレプリントとして組みました。プラム色の帯には表題と、ロジスティック曲線の束を置いています。DPOの勾配が各事例に掛ける重みの形です。その下はゆったりしたSpectralの1段組みで、番号付きの数式が13本、5節の定義・補題・定理は見出しを行頭に置いた囲み、四角で終わる証明の概略と完全な証明、コードで描き直した流れ図、著者–年形式で引いた20件の文献が並びます。本文中の数式・命題・節への参照はすべてリンクで、番号はすべてラベルから決まります。LaTeXと同じ考え方です。
+Rafailov、Sharma、Mitchell、Ermon、Manning、Finnの論文*Direct Preference Optimization*（NeurIPS 2023）をarXivの原稿から抄録し、7×10インチ判で10ページのプレプリントとして組みました。プラム色の帯には表題と、ロジスティック曲線の束を置いています。DPOの勾配が各事例に掛ける重みの形です。その下はゆったりしたSpectralの1段組みで、番号付きの数式が13本、5節の定義・補題・定理は見出しを行頭に置いた囲み、四角で終わる証明の概略と完全な証明、コードで描き直した流れ図、著者–年形式で引いた19件の文献が並びます。本文中の数式・命題・節への参照はすべてリンクで、番号はすべてラベルから決まります。LaTeXと同じ考え方です。
 
 ## 作り方
 
@@ -28,7 +28,7 @@ Rafailov、Sharma、Mitchell、Ermon、Manning、Finnの論文*Direct Preference
 
 <Excerpt region="citations" />
 
-参考文献は`:::references{format=bibtex}`ブロックのBibTeXで、論文の`.bbl`から、抄録した本文がなお引いている20件だけを組み直しました。Cite Them Right Harvardは本文では「(Bong and Rinaldo, 2022)」、文献リストでは「Ouyang, L. *et al.* (2022)」とし、著者が4人以上なら筆頭著者だけを残します。本文に`@ziegler2020finetuning`と書くと、Ziegler *et al.* (2020)という叙述形になります。リストは`:::bibliography`の位置、つまり7節の後、付録の前に置かれ、論文と同じ並びです。その前の`:::pagebreak`で、学会論文と同じく付録を新しいページから始めます。こうしないと、A.1の4行の式が収まらず、文献リスト最後のページの下に5行の空きが残ります。
+参考文献は`:::references{format=bibtex}`ブロックのBibTeXで、論文の`.bbl`から、抄録した本文がなお引いている19件だけを組み直しました。Cite Them Right Harvardは本文では「(Bong and Rinaldo, 2022)」、文献リストでは「Ouyang, L. *et al.* (2022)」とし、著者が4人以上なら筆頭著者だけを残します。本文に`@ziegler2020finetuning`と書くと、Ziegler *et al.* (2020)という叙述形になります。リストは`:::bibliography`の位置、つまり7節の後、付録の前に置かれ、論文と同じ並びです。その前の`:::pagebreak`で、学会論文と同じく付録を新しいページから始めます。こうしないと、A.1の4行の式が収まらず、文献リスト最後のページの下に5行の空きが残ります。
 
 ### 4 · 表題は帯の上に、出典はページ下端に
 

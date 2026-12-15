@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 138 · Machine-learning paper with theorems and proofs ═══
 // https://postext.dev/en/cookbook/ml-paper-theorems-proofs
 // Code: MIT · Text: Rafailov et al. 2023, arXiv:2305.18290 (CC BY 4.0), abridged · Art: code
-// Fonts: Spectral, Work Sans, JetBrains Mono (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Spectral, Work Sans, JetBrains Mono (SIL OFL 1.1) · Needs postext ≥ 1.137.12
 // DPO (NeurIPS 2023) re-set as a preprint: numbered equations with labels and references,
 // definition, lemma and theorem boxes, proofs that end in a square, author–year citations.
 import {
@@ -71,7 +71,7 @@ const text = (id, content, family, size, color, placement, extra) => ({ kind: 't
   content, fontFamily: family, fontSize: pt(size), color: col(color), align: 'left',
   overflow: 'wrap', placement, ...extra });
 const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
-  ...(width && { size: { width: mm(width), height: 'auto' } }) });
+  ...(width && { size: { width: width === 'fill' ? 'fill' : mm(width), height: 'auto' } }) });
 const caps = (size, fontWeight = 600) => ({ fontWeight, letterSpacing: pt(size * 0.18),
   textTransform: 'uppercase' });
 const BAND = 80; // mm from the trim's top to the foot of the band
@@ -83,17 +83,17 @@ const titleBlock = {
       placement: { anchor: { to: 'bleed', edge: 'top-left' },
         size: { width: 'fill', height: mm(BAND + 3) } } }, // + 3 mm of bleed
     { kind: 'image', id: 'curves', resourceId: 'sigmoids', // drawn in code: σ(βu)
-      placement: at('page', 'top-left', 70, 3, 108) },
+      placement: at('page', 'top-right', 0, 3, 108) },
     text('kicker', '{attr.kicker}', SANS, 7.5, 'mist',
-      at('page', 'top-left', INNER, 30, 120), caps(7.5)),
-    text('title', '{titleText}', SERIF, 25, 'paper', at('#kicker', 'below', 0, 3.5, MEASURE),
+      at('content', 'top-left', 0, 30 - TOP, 120), caps(7.5)),
+    text('title', '{titleText}', SERIF, 25, 'paper', at('#kicker', 'below', 0, 3.5, 'fill'),
       { fontWeight: 600, lineHeight: 1.08 }),
     text('venue', '{attr.venue}', MONO, 7, 'mist',
-      at('page', 'top-left', INNER, BAND - 7, 120), { overflow: 'clip' }),
-    text('authors', '{attr.authors}', SANS, 9.5, 'ink', at('page', 'top-left', INNER, BAND + 6,
-      MEASURE), { fontWeight: 500, lineHeight: 1.45 }),
+      at('content', 'top-left', 0, BAND - TOP - 7, 120), { overflow: 'clip' }),
+    text('authors', '{attr.authors}', SANS, 9.5, 'ink',
+      at('content', 'top-left', 0, BAND - TOP + 6, 'fill'), { fontWeight: 500, lineHeight: 1.45 }),
     text('affiliations', '{attr.affiliations}', SANS, 7.5, 'muted',
-      at('#authors', 'below', 0, 1.4, MEASURE)),
+      at('#authors', 'below', 0, 1.4, 'fill')),
   ] },
 };
 const head = (id, content, parity, edge, x, extra) => text(id, content, SANS, 7.5, 'muted',
@@ -120,11 +120,24 @@ const footer = { elements: [ // the first page: where the text comes from, and i
 // #region citations: author–year from BibTeX, in Cite Them Right Harvard
 registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }));
 const citations = { style: 'harvard-cite-them-right', link: true,
+  hyphenateNames: false, // keep cited author surnames unbroken (e.g. Touvron)
   bibliography: { fontSize: pt(8.2), lineHeight: pt(10.8), hangingIndent: mm(5),
     entrySpacing: pt(1.6), doi: 'link' } };
 // #endregion
 
-const config = () => ({
+// Figure 1, Table 1: numbered through the paper ("{n}"), figures at top, tables captioned above.
+const resourceTypes = defaultResourceTypes(LANG).map((type) => ({ ...type,
+  numberingTemplate: '{n}', resetOn: 'never',
+  ...(type.id === 'figure' && { defaultPlacement: { position: 'top' } }),
+  ...(type.id === 'table' && { captionStyle: { position: 'above' } }) }));
+// Screen flow (htmlViewer.overrides): no print heads/feet, figures placed inline where cited.
+const NO_HF = { elements: [] };
+const screen = { header: NO_HF, footer: NO_HF,
+  layout: { layoutType: 'single', fitFiguresToPage: true },
+  resourceTypes: resourceTypes.map((type) => (type.id === 'figure'
+    ? { ...type, defaultPlacement: { position: 'here' } } : type)) };
+
+const config = {
   locale: 'en-us', colorPalette, resourceTypes, citations,
   crossRefs: { section: 'Section {n}' }, // "Section 5", as the paper writes it
   page: { width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
@@ -172,13 +185,9 @@ const config = () => ({
     cellPadding: mm(1.3) },
   captionStyle: { fontFamily: SANS, fontSize: pt(8), color: col('ink'), labelBold: true,
     labelColor: col('accent'), gap: mm(2.2), note: { fontSize: pt(7), color: col('muted') } },
-  header, footer,
+  header, footer, htmlViewer: { overrides: screen },
   checks: { contentInConfig: { allow: RUNNING } },
-});
-// Figure 1, Table 1: numbered through the paper ("{n}"), the table captioned above.
-const resourceTypes = defaultResourceTypes(LANG).map((type) => ({ ...type,
-  numberingTemplate: '{n}', resetOn: 'never',
-  ...(type.id === 'table' && { captionStyle: { position: 'above' } }) }));
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // title, abstract, sections 1, 3 and 4
@@ -193,13 +202,12 @@ const ood = { headerRowCount: 2, columnWidths: [1, 1, 1], rows: [
 ].map((row) => row.map((c) => ({ align: 'center',
   ...(typeof c === 'string' ? { content: c } : c) }))) };
 const PX_PER_MM = 10;
-const resources = () => [
+const resources = [
   { id: 'sigmoids', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
     svg: { fileId: 'sigmoids.svg', width: 108 * PX_PER_MM, height: 24 * PX_PER_MM },
     caption: '', altText: 'Logistic curves of growing steepness.' },
   { id: 'pipeline', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
     svg: { fileId: 'pipeline.svg', width: MEASURE * PX_PER_MM, height: 64 * PX_PER_MM },
-    placement: { position: 'top' },
     caption: '**DPO optimizes for human preferences while avoiding reinforcement learning.** '
       + 'Existing methods for fine-tuning language models with human feedback first fit a '
       + 'reward model to a dataset of prompts and human preferences over pairs of responses, '
@@ -299,10 +307,9 @@ const FONTS = { // every face the pages paint, loaded before the first build
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await initMathEngine(); // gotcha: math-bundle. Unawaited, formulas paint as grey boxes
-await loadSvg('sigmoids.svg', sigmoids());
-await loadSvg('pipeline.svg', pipeline());
-const content = () => ({ markdown: source, resources: resources() });
-const doc = await buildDocumentWithFonts(content(), config(), kitFonts(FONTS));
+await Promise.all([loadSvg('sigmoids.svg', sigmoids()), loadSvg('pipeline.svg', pipeline())]);
+const content = { markdown: source, resources };
+const doc = await buildDocumentWithFonts(content, config, kitFonts(FONTS));
 showPages(doc, { title: 'Machine-learning paper with theorems and proofs' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`); // text in the Fontsource faces; formulas and figures as vector paths

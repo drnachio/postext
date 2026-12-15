@@ -123,6 +123,7 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
 
   // --- maths, chips, swatches, Chinese marks ------------------------------
   out.push(rule('.pt-math-display', ['text-align: center', 'margin: 0.5em 0', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'overflow-x: auto']));
+  out.push(rule('.pt-math-display svg', ['max-width: 100%', 'height: auto']));
   // Music scores (#1172): systems as wide as the column, a little air
   // between two.
   out.push(rule('.pt-score', ['margin: 0.75em 0', 'text-indent: 0', bodyHang && 'padding-inline-start: 0']));

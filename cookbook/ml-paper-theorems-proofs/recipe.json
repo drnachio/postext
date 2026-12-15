@@ -48,8 +48,8 @@
     "dollar-math"
   ],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0",
+    "postext": "1.137.12",
+    "postextPdf": "1.137.12",
     "math": true
   },
   "kit": [
@@ -72,7 +72,7 @@
       "x": 0,
       "y": 0,
       "w": 1,
-      "h": 0.56
+      "h": 0.551
     },
     "pages": "all",
     "expect": {
@@ -121,7 +121,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-06",
-  "updated": "2026-10-31",
+  "updated": "2026-12-15",
   "downloads": {
     "pdf": true
   },
