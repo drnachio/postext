@@ -13,7 +13,7 @@ const rulesOf = (config: PostextConfig, composedFrameStyles: string[] = []): Css
   bookStylesheet(
     layOut('# Heading\n\nBody.', { ...baseConfig, ...config }).config,
     '',
-    composedFrameStyles.length > 0 ? { composed: { frameStyles: composedFrameStyles } } : {},
+    { vertical: false, ...(composedFrameStyles.length > 0 ? { composed: { frameStyles: composedFrameStyles } } : {}) },
   ).rules;
 
 const decls = (rules: CssRule[], selector: string): readonly string[] =>
