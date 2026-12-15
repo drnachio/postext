@@ -216,17 +216,60 @@ export function numberStatements(
  *  number, `\ref` the bare one; `?` for a label nothing numbers. */
 export type CountedLookup = (id: string) => { number: string; label: string } | undefined;
 
-const MATH_REF_RE = /\\(eq)?ref\s*\{\s*([^{}]*?)\s*\}/g;
+function isSpace(tex: string, index: number): boolean {
+  const c = tex.charCodeAt(index);
+  return c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d || c === 0x0c || c === 0x0b || (c >= 0xa0 && tex[index]!.trim().length === 0);
+}
 
 /** `\eqref{x}` / `\ref{x}` in a formula's TeX replaced by the number they
- *  name, as text. */
+ *  name, as text. Scanned in one pass so unclosed groups with spaces do not
+ *  backtrack (#2188). */
 export function resolveMathRefs(tex: string, lookup: CountedLookup): string {
   if (!tex.includes('ref')) return tex;
-  return tex.replace(MATH_REF_RE, (_, eq: string | undefined, id: string) => {
+  let out = '';
+  let pos = 0;
+  let search = 0;
+  while (search < tex.length) {
+    const r = tex.indexOf('ref', search);
+    if (r < 0) break;
+    let start: number;
+    let eq: boolean;
+    if (r >= pos + 3 && tex.startsWith('\\eq', r - 3)) {
+      start = r - 3;
+      eq = true;
+    } else if (r >= pos + 1 && tex.charCodeAt(r - 1) === 0x5c) {
+      start = r - 1;
+      eq = false;
+    } else {
+      search = r + 3;
+      continue;
+    }
+    let p = r + 3;
+    while (p < tex.length && isSpace(tex, p)) p++;
+    if (p >= tex.length) break;
+    if (tex.charCodeAt(p) !== 0x7b /* { */) {
+      search = p;
+      continue;
+    }
+    let j = p + 1;
+    while (j < tex.length) {
+      const c = tex.charCodeAt(j);
+      if (c === 0x7b || c === 0x7d) break;
+      j++;
+    }
+    if (j >= tex.length) break;
+    if (tex.charCodeAt(j) !== 0x7d /* } */) {
+      search = p + 1;
+      continue;
+    }
+    const id = tex.slice(p + 1, j).trim();
     const t = lookup(id);
     const text = t ? (eq ? t.label : t.number) : eq ? '(?)' : '?';
-    return `\\text{${texText(text)}}`;
-  });
+    out += tex.slice(pos, start) + `\\text{${texText(text)}}`;
+    pos = j + 1;
+    search = j + 1;
+  }
+  return pos === 0 ? tex : out + tex.slice(pos);
 }
 
 /** The TeX of an end mark set as a formula's tag. */

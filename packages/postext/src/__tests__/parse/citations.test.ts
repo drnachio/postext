@@ -178,6 +178,18 @@ describe('citeproc HTML (#269)', () => {
       { text: 'doi', bold: false, italic: false, links: [{ start: 0, end: 3, href: 'https://doi.org/x' }] },
     ]);
   });
+
+  it('keeps non-tag angle brackets and scans unclosed tag sequences in linear time (#2188)', () => {
+    expect(htmlToSpans('a < b </> <I>hi</I><br>end')).toEqual([
+      { text: 'a < b </> ', bold: false, italic: false },
+      { text: 'hi', bold: false, italic: true },
+      { text: 'end', bold: false, italic: false },
+    ]);
+    const unclosed = '<a='.repeat(50_000);
+    const start = performance.now();
+    expect(htmlToSpans(unclosed)).toEqual([{ text: unclosed, bold: false, italic: false }]);
+    expect(performance.now() - start).toBeLessThan(200);
+  });
 });
 
 describe('citation keys next to Chinese text', () => {

@@ -43,6 +43,10 @@ export function stripTags(html: string): string {
   }
 }
 
+function isAsciiLetter(code: number): boolean {
+  return (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a);
+}
+
 /** The spans of a formatted citation or bibliography entry. `base` is
  *  the emphasis of the text around it (a citation in an italic sentence). */
 export function htmlToSpans(html: string, base: { bold: boolean; italic: boolean } = { bold: false, italic: false }): InlineSpan[] {
@@ -69,16 +73,28 @@ export function htmlToSpans(html: string, base: { bold: boolean; italic: boolean
       ...(s.href ? { links: [{ start: 0, end: text.length, href: s.href }] } : {}),
     });
   };
-  // The attributes start past the name's last letter, so no two parts of the
-  // pattern compete for the same letters.
-  const TAG = /<(\/?)([a-z]+)((?:[^>a-z][^>]*)?)>/gi;
+  // Scan `<…>` tags in one pass so unclosed `<a=` sequences cannot backtrack (#2188).
   let last = 0;
-  for (let m = TAG.exec(html); m; m = TAG.exec(html)) {
-    push(decodeEntities(html.slice(last, m.index)));
-    last = m.index + m[0].length;
-    const closing = m[1] === '/';
-    const name = m[2]!.toLowerCase();
-    const attrs = m[3] ?? '';
+  let search = 0;
+  while (search < html.length) {
+    const open = html.indexOf('<', search);
+    if (open < 0) break;
+    let p = open + 1;
+    const closing = p < html.length && html.charCodeAt(p) === 0x2f; // '/'
+    if (closing) p++;
+    const nameStart = p;
+    while (p < html.length && isAsciiLetter(html.charCodeAt(p))) p++;
+    if (p === nameStart) {
+      search = open + 1;
+      continue;
+    }
+    const close = html.indexOf('>', p);
+    if (close < 0) break;
+    push(decodeEntities(html.slice(last, open)));
+    last = close + 1;
+    search = close + 1;
+    const name = html.slice(nameStart, p).toLowerCase();
+    const attrs = html.slice(p, close);
     if (name === 'br') continue;
     if (closing) {
       const at = tagStack.lastIndexOf(name);
