@@ -77,7 +77,7 @@ export function createTextRules(deps: TextRulesDeps) {
     const cjkAllIndent = body.indentAfterHeading && /^(zh|ja|ko)\b/i.test(config.locale ?? '');
     if (!cjkAllIndent) {
       const after = ['ul', 'ol', 'blockquote', 'figure', 'div', 'aside', 'nav', 'section > p:first-child'];
-      if (!body.indentAfterHeading) after.unshift('h1', 'h2', 'h3', 'h4', 'h5', 'h6');
+      if (!body.indentAfterHeading) after.unshift('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p.pt-heading-meta');
       out.push(rule(after.map((s) => (s.includes(' ') ? s : `${s} + p`)).join(', '), ['text-indent: 0']));
     }
   }

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "legal-opinion-oscola",
-  "sourceHash": "8d1588d8ab1c085d3d5880efaba7a1a16968c76c80c57a6e800c4c05cfcd8aab",
+  "sourceHash": "1d1fc9a733567fd068db63427a280f822ee476abe26f5fddd3576c1a1c5908b5",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.2",
+    "postextPdf": "1.137.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.807Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T01:29:36.887Z",
   "variants": {
     "en": {
-      "hash8": "576abc1d",
-      "vdtHash": "991c3f17c6d89ac1c5b28b1b39b79b0f73c05be7",
+      "hash8": "7d160d13",
+      "vdtHash": "79944e5b30da703054be386a4a183b0fa7fca9c6",
       "timings": {
-        "importMs": 1570,
-        "fontsMs": 30,
-        "buildMs": 110,
-        "totalMs": 3162,
+        "importMs": 762,
+        "fontsMs": 31,
+        "buildMs": 119,
+        "totalMs": 1768,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Libre Franklin"
         ],
         "pages": 4,
-        "ownLines": 163
+        "ownLines": 180
       },
       "pages": [
         {
@@ -120,13 +120,13 @@
       },
       "sandbox": {
         "file": "legal-opinion-oscola.postext",
-        "bytes": 28443,
+        "bytes": 25394,
         "folio": "223edec1",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ac50e3f0829556a0",
-            "lines": "c9f99d4bb3947b01"
+            "hash": "d286256789dc428b",
+            "lines": "2854a70ba922684f"
           }
         ]
       },
@@ -165,7 +165,7 @@
           "citations",
           "citations.bibliography",
           "citations.bibliography.auto",
-          "citations.customStyle",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.locale",
           "citations.notes",
@@ -222,12 +222,20 @@
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
           "headings.levels[].color",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
           "headings.levels[].italic",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -262,13 +270,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 281,
-        "designElements": 13,
+        "configLeaves": 424,
+        "designElements": 21,
         "directives": [
           ":::paragraphs",
           ":::references"
@@ -326,7 +335,8 @@
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -343,16 +353,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -366,13 +366,13 @@
       }
     },
     "es": {
-      "hash8": "6bb50209",
-      "vdtHash": "ecbb2950cf8368d984ad79a5712d6466231ff325",
+      "hash8": "e0a90beb",
+      "vdtHash": "c22072ffc9d66324cee024e51fca151a42d629a0",
       "timings": {
-        "importMs": 1372,
-        "fontsMs": 29,
-        "buildMs": 124,
-        "totalMs": 2778,
+        "importMs": 760,
+        "fontsMs": 31,
+        "buildMs": 126,
+        "totalMs": 1775,
         "builds": 1
       },
       "specimen": {
@@ -394,7 +394,7 @@
           "Libre Franklin"
         ],
         "pages": 4,
-        "ownLines": 163
+        "ownLines": 180
       },
       "pages": [
         {
@@ -475,13 +475,13 @@
       },
       "sandbox": {
         "file": "legal-opinion-oscola.postext",
-        "bytes": 28481,
+        "bytes": 25437,
         "folio": "223edec1",
         "chapters": [
           {
             "pages": 4,
-            "hash": "d1ed64194f2354cb",
-            "lines": "397032499cea7813"
+            "hash": "ff1bef879e3dd62f",
+            "lines": "c2055e07a79d9809"
           }
         ]
       },
@@ -520,7 +520,7 @@
           "citations",
           "citations.bibliography",
           "citations.bibliography.auto",
-          "citations.customStyle",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.locale",
           "citations.notes",
@@ -577,12 +577,20 @@
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
           "headings.levels[].color",
+          "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
           "headings.levels[].italic",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -617,13 +625,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 281,
-        "designElements": 13,
+        "configLeaves": 424,
+        "designElements": 21,
         "directives": [
           ":::paragraphs",
           ":::references"
@@ -681,7 +690,8 @@
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -706,16 +716,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “7 Lord Bridge hizo suyas las palabras del juez B…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

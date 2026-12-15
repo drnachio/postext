@@ -2,7 +2,7 @@
 title: "Um parecer jurídico citado em OSCOLA"
 summary: "Um comentário de decisão de quatro páginas cujas citações [@robinson2018, para 21] viram notas OSCOLA: casos em itálico, citação neutra, ibid e (n 1)."
 plain: "Um comentário curto sobre uma decisão de um tribunal inglês a respeito da polícia. Cada caso, lei e artigo em que ele se apoia é citado numa nota numerada no pé da página, no estilo das faculdades de direito britânicas."
-description: "Um comentário de decisão composto com o Postext: casos, leis e artigos citados em notas OSCOLA, com localizadores, ibid, remissões (n 1) e um CSL corrigido."
+description: "Comentário de decisão com o Postext: casos, leis e artigos citados em notas OSCOLA, com localizadores, ibid, remissões (n 1) e faixa bordô."
 question: "Como faço para citar casos e leis em notas de rodapé no estilo OSCOLA?"
 aliases: ["OSCOLA", "citação jurídica", "revista jurídica", "comentário de decisão", "comentário de jurisprudência", "jurisprudência", "tabela de casos", "citação neutra", "repertórios de jurisprudência", "law reports", "ibid", "Bluebook", "direito inglês", "common law", "localizador"]
 pageNotes: { "1": "Página 1: uma faixa bordô sobre a metade superior com a linha da série, o nome do caso Robinson em itálico grande, v Chief Constable of West Yorkshire Police e a citação [2018] UKSC 4, [2018] AC 736, depois o título Acts, Omissions and the Police; abaixo, os fatos do caso e as notas 1 e 2, a segunda com ibid [21].", "2": "Página 2: a seção There is no Caparo test e o começo de Acts and omissions, com as notas 3 a 10: Donoghue v Stevenson, Anns, Murphy e Caparo por extenso, um repertório australiano entre parênteses e Robinson (n 1) [26–27].", "3": "Página 3: Acts and omissions, com notas sobre Stovin v Wise, Hill, Michael, dois artigos do Cambridge Law Journal e da Law Quarterly Review, e o começo de The statutory route.", "4": "Página 4: o Human Rights Act 1998 citado por seção, ibid s 7, o Compensation Act 2006, o Comment final, um pequeno colofão e as notas 18 a 23." }
@@ -22,13 +22,7 @@ O código é [a resposta curta](#a-resposta-curta) logo acima. OSCOLA é um esti
 
 Um caso é um item CSL de `type: legal_case`: o nome em `title`, o tribunal em `authority`, a série do repertório em `container-title` e a primeira página em `page`. O OSCOLA põe o ano de um repertório entre colchetes quando o ano identifica o volume, como nos Appeal Cases, por isso a receita escreve esse ano em `volume`, seguido do número do volume: `volume: "[1990] 2"` dá *[1990] 2 AC 605 (HL)*. Um caso decidido depois de 2001 também tem citação neutra: `authority: UKSC`, `number: "4"` e `issued: 2018` dão *[2018] UKSC 4*, seguido do repertório. Uma lei é `type: legislation`, com o ano no título e sem `issued`, para que o ano não saia duas vezes, e `[@hra1998, § 6]` cita uma seção como *s 6*.
 
-### 3 · Duas correções no estilo que acompanha o motor
-
-<Excerpt region="oscola" />
-
-O `oscola.csl` que acompanha o motor só põe entre colchetes o parágrafo citado na primeira nota de um caso. As notas seguintes imprimiam *para 55* e *ibid 27*, e uma segunda nota para a mesma lei perdia o *s*. A correção troca uma macro e uma linha do XML do estilo antes da composição e passa o resultado como estilo próprio, sem mexer no texto nem nas referências.
-
-### 4 · O nome do caso na faixa
+### 3 · O nome do caso na faixa
 
 <Excerpt region="opener" />
 
@@ -36,15 +30,21 @@ A faixa desce 124 mm a partir do refile. O nome do caso, as partes e a citação
 
 <Excerpt region="palette" />
 
+### 4 · Leitura contínua na tela
+
+<Excerpt region="screen" />
+
+Na edição web contínua, `htmlViewer.overrides` deixa a faixa bordô mais compacta, retira os cabeçalhos correntes e o fólio de impressão e reúne as notas ao final (`placement: 'chapterEnd'`) para seguirem o colofão sem espaço vazio.
+
 ## Variações
 
-### Use o estilo como ele vem
+### Componha os números das notas na linha
 
-Para comparar com a saída sem correção, use o id que acompanha o motor. Os parágrafos citados nas notas seguintes passam a sair como *para 55*.
+Muitos repertórios jurídicos britânicos mantêm a chamada sobrescrita no texto, mas compõem o número de cada nota em tamanho normal sobre a linha de base.
 
 ```diff
--  style: 'custom', customStyle: OSCOLA, // the bundled 'oscola', patched above
-+  style: 'oscola',
+-  placement: 'column', numbering: 'chapter',
++  placement: 'column', numbering: 'chapter', noteNumberPosition: 'inline',
 ```
 
 ### Reúna as notas no fim

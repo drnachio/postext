@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 099 · A legal opinion cited in OSCOLA ══════════════════
 // https://postext.dev/en/cookbook/legal-opinion-oscola
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Libre Baskerville, Libre Caslon Display, Libre Franklin (OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Libre Baskerville, Libre Caslon Display & Libre Franklin (OFL) · Needs postext ≥ 1.137.1
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine,
 } from 'https://esm.sh/postext';
@@ -28,24 +28,6 @@ const MARGIN = { top: 23, bottom: 22, inner: 19, outer: 21 };
 const LEAD = 13.6; // pt
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 
-// #region oscola: two patches to the bundled OSCOLA style, applied before the build
-// The bundled oscola.csl writes a paragraph pinpoint in brackets only in a case's first
-// note: a later note printed "Robinson (n 1) para 55" and "ibid 27", and a repeated
-// statute "ibid 7". These two replacements give "Robinson (n 1) [55]", "ibid [27]" and
-// "ibid s 7", as OSCOLA prints them.
-const LOCATOR = `<macro name="label-locator"><choose>
-  <if type="legal_case" locator="paragraph">
-    <text variable="locator" prefix="[" suffix="]"/></if>
-  <else-if locator="page"><text variable="locator"/></else-if>
-  <else><group delimiter=" "><label form="short" strip-periods="true" variable="locator"/>
-    <text variable="locator"/></group></else>
-</choose></macro>`;
-const OSCOLA = STYLES.oscola
-  .replace(/<macro name="label-locator">[\s\S]*?<\/macro>/, LOCATOR)
-  .replace(/(<if position="ibid-with-locator">[\s\S]*?)<text variable="locator"\/>/,
-    '$1<text macro="label-locator"/>');
-// #endregion
-
 // #region answer: OSCOLA footnotes for cases, statutes and articles
 // The text cites with [@robinson2018, para 21]; OSCOLA is a note style, so each citation
 // becomes a footnote: the case in full the first time, "ibid" when the note before cites
@@ -53,10 +35,11 @@ const OSCOLA = STYLES.oscola
 // statutes roman, and no abbreviation takes a full stop (AC, HL, UKSC, edn, n, s).
 registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }));
 const citations = {
-  style: 'custom', customStyle: OSCOLA, // the bundled 'oscola', patched above
+  style: 'oscola',
   locale: 'en-GB', // OSCOLA's words stay English in the Spanish edition too
   notes: 'footnote',
   link: false, // a case comment has no bibliography to link to
+  hyphenateNames: false, // keep cited authors' surnames whole at line ends
   bibliography: { auto: false }, // OSCOLA articles cite in the notes only
 };
 // The citation notes share the numbering and the look of the author's own [^notes].
@@ -102,8 +85,47 @@ const head = (id, content, parity, edge, x, align) => ({
   align, placement: at('page', edge, x, 13),
 });
 const journal = t({ en: 'Notes on Obligations', es: 'Cuadernos de Obligaciones' });
+const levels = [
+  // A new page on either side: the default would wait for a recto.
+  { level: 1, fontFamily: DISPLAY, fontSize: pt(27), breakBefore: { enabled: true, parity: 'any' },
+    advancedDesign: opener },
+  { level: 2, italic: true, fontSize: pt(12), color: col('claret'),
+    lineHeight: pt(LEAD), marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) },
+];
 
-const config = () => ({
+// #region screen: continuous web view drops running heads and gathers notes at the end
+const SCREEN_BAND = 104;
+const screenOpener = {
+  enabled: true,
+  minHeight: mm(SCREEN_BAND - 14 + 8),
+  slot: { elements: [
+    { kind: 'box', id: 'band', style: { backgroundColor: col('claret') },
+      placement: { ...at('page', 'top-left'), size: { width: 'fill', height: mm(SCREEN_BAND) } } },
+    big('kicker', '{attr.kicker}', LABEL, 7.4, col('tint'), 0,
+      { fontWeight: 600, letterSpacing: pt(1.4), textTransform: 'uppercase' }),
+    big('case', '{attr.case}', TEXT, 54, col('paper'), 7, { italic: true }),
+    big('parties', '{attr.parties}', TEXT, 12, col('tint'), 28, { italic: true }),
+    big('citation', '{attr.citation}', TEXT, 10, col('tint'), 35),
+    { kind: 'box', id: 'hairline', style: { backgroundColor: col('tint') },
+      placement: { ...at('container', 'top-left', 0, 45),
+        size: { width: mm(30), height: pt(0.6) } } },
+    big('title', '{titleText}', DISPLAY, 25, col('paper'), 50),
+    big('byline', '{attr.byline}', LABEL, 8.5, col('tint'), 72,
+      { fontWeight: 500, letterSpacing: pt(0.5) }),
+  ] },
+};
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14) } },
+  header: { elements: [] }, footer: { elements: [] },
+  footnotes: { ...footnotes, placement: 'chapterEnd', chapterEndAlign: 'text' },
+  headings: { levels: [
+    { ...levels[0], breakBefore: { enabled: false }, advancedDesign: screenOpener },
+    levels[1],
+  ] },
+};
+// #endregion
+
+const config = {
   locale: t({ en: 'en-us', es: 'es' }), // picks the hyphenation patterns
   colorPalette,
   citations,
@@ -124,19 +146,13 @@ const config = () => ({
     avoidWidows: true, avoidOrphans: true, avoidRunts: true,
   },
   headings: {
-    fontFamily: TEXT, fontWeight: 400, color: col('ink'),
+    fontFamily: TEXT, fontWeight: 400, color: col('claret'),
     // A page that ends short gives each heading two lines, tries the other levers, and
     // then lets a heading take up to four. With one heading on the page and nothing else
     // to stretch, that is a hole; two lines are the most here, and the rest of a short
     // page stays over the notes.
     balancing: { maxLinesPerHeading: 2 },
-    levels: [
-      // A new page on either side: the default would wait for a recto.
-      { level: 1, fontSize: pt(27), breakBefore: { enabled: true, parity: 'any' },
-        advancedDesign: opener },
-      { level: 2, italic: true, fontSize: pt(12), color: col('claret'),
-        lineHeight: pt(LEAD), marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) },
-    ],
+    levels,
   },
   paragraphStyles: [
     { id: 'colophon', fontFamily: LABEL, fontSize: pt(6.8), lineHeight: pt(9.2),
@@ -153,7 +169,8 @@ const config = () => ({
       fontFamily: LABEL, fontWeight: 500, fontSize: pt(7.2), color: col('muted'),
       align: 'center', placement: at('page', 'bottom', 0, -11) },
   ] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ '';
@@ -161,13 +178,13 @@ const markdown = /* @content */ '';
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 // Every face the design uses.
 const FONTS = {
-  'Libre Baskerville': ['400', '400i', '700'],
+  'Libre Baskerville': ['400', '400i'],
   'Libre Caslon Display': ['400'],
   'Libre Franklin': ['400', '500', '600'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 const title = t({ en: 'A legal opinion cited in OSCOLA',
   es: 'Un dictamen jurídico citado en OSCOLA' });
 showPages(doc, { title });

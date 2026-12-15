@@ -1696,4 +1696,32 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(css).toMatch(/figure \{[^}]*margin: 0 1em;/);
     expect(css).toMatch(/figure img \{[^}]*max-height: calc\(100vh - 2em\);/);
   });
+
+  it('suppresses first-line indent after p.pt-heading-meta when indentAfterHeading is false (#2156)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, firstLineIndent: pt(14), indentAfterHeading: false },
+      headings: {
+        levels: [{
+          level: 1,
+          advancedDesign: {
+            enabled: true,
+            minHeight: pt(80),
+            slot: {
+              elements: [
+                { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(20), placement: { anchor: { to: 'container', edge: 'top-left' } } },
+                { kind: 'text', id: 'byline', content: '{attr.byline}', fontSize: pt(10), placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: pt(0), y: pt(28) } } },
+              ],
+            },
+          },
+        }],
+      },
+    };
+    const { pub, files } = await render([layOut('# Acts and Omissions {byline="Harriet Okafor"}\n\nFirst paragraph.\n\nSecond paragraph.', cfg)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/p\.pt-heading-meta \+ p[^{]*\{\n {2}text-indent: 0;\n\}/);
+    expect(files.get('text/chapter-001.xhtml')).toContain('<p class="pt-heading-meta">Harriet Okafor</p>');
+  });
 });
