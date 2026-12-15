@@ -241,11 +241,27 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   // the 0.5 em default), matching canvas/PDF (ZHUYIN_SIZE_RATIO), so three
   // stacked symbols fit beside one character without spreading Hanzi apart (#2129).
   out.push(rule('ruby.pt-ruby-zhuyin rt', [`font-size: ${round(rubySize * 0.6)}em`, 'line-height: 1']));
-  // Kanbun marks (訓点): half size, the 送り仮名 raised (right of vertical
-  // text) and the 返り点 lowered (left of it), after their character.
-  out.push(rule('.pt-okuri, .pt-kaeri', ['font-size: 0.5em', 'line-height: 0']));
+  // Kanbun marks (訓点, #2192): honour cjk.kunten size and colour (falling back
+  // to cjk.annotationColor), keep base + marks together without mid-mark breaks,
+  // and raise 送り仮名 (right of vertical text) / lower 返り点 (left).
+  const kunten = config.cjk.kunten;
+  const kuntenColor = kunten.color ?? config.cjk.annotationColor;
+  const kuntenSize = kunten.fontSize.unit === 'em' || kunten.fontSize.unit === 'rem'
+    ? round(kunten.fontSize.value)
+    : round(px(kunten.fontSize) / bodyPx);
+  out.push(rule('.pt-kunten', ['white-space: nowrap']));
+  out.push(rule('.pt-okuri, .pt-kaeri', [
+    `font-size: ${kuntenSize}em`,
+    'line-height: 0',
+    kuntenColor && color(kuntenColor),
+  ]));
   out.push(rule('.pt-okuri', ['vertical-align: super']));
   out.push(rule('.pt-kaeri', ['vertical-align: sub']));
+  out.push(rule('.pt-tate', [
+    `font-size: ${kuntenSize}em`,
+    'line-height: 0',
+    kuntenColor && color(kuntenColor),
+  ]));
   out.push(rule('.pt-marker', ['height: 0']));
   // Japanese note markers (JLReq §4.2.3), only in a book that sets them.
   // In the line gap: a box of no advance, its text running back from it

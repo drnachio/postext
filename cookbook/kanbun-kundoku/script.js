@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 122 · Kanbun with its reading marks, and the Japanese reading ═══
 // https://postext.dev/en/cookbook/kanbun-kundoku
 // Code: MIT · Text: 論語, 孟浩然「春暁」 (public domain); kunten and readings CC BY 4.0
-// Fonts: Zen Old Mincho, Klee One, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.25.0
+// Fonts: Zen Old Mincho, Klee One, Noto Sans JP (SIL OFL 1.1) · Needs postext ≥ 1.137.8
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
@@ -84,7 +84,42 @@ const first = { id: 'first', footer: { elements: [{ kind: 'text', id: 'colophon'
   placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { y: mm(-7) },
     size: { width: mm(118) } } }] } };
 
-const config = () => ({
+const none = { elements: [] };
+// Screen edition (htmlViewer.overrides): horizontal flow without print grid, compact openers.
+const sAt = (edge, y = 0) => ({ anchor: { to: 'container', edge }, offset: { y: mm(y) } });
+const sHead = [
+  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: MINCHO, fontWeight: 700,
+    fontSize: pt(20), lineHeight: 1.15, letterSpacing: pt(4), color: col('ink'),
+    placement: sAt('top-left') },
+  { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontFamily: GOTHIC, fontSize: pt(8.5),
+    letterSpacing: pt(1.5), color: col('vermilion'), align: 'right',
+    placement: sAt('top-right', 3.5) },
+  { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.6),
+    color: col('vermilion'), placement: { ...sAt('top-left', 11), size: { width: 'fill' } } },
+];
+const sCol = { kind: 'text', id: 'colophon', content: '{attr.colophon}', fontFamily: GOTHIC,
+  fontSize: pt(6), lineHeight: 1.45, color: col('muted'), overflow: 'wrap', align: 'left',
+  placement: { ...sAt('top-left', 13.5), size: { width: 'fill' } } };
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(14), right: mm(14), mirror: false } },
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' }, cjk: { grid: { enabled: false } },
+  bodyText: { fontSize: pt(10.5), lineHeight: pt(21) }, header: none, footer: none,
+  headings: { levels: [
+    { ...part, breakBefore: { enabled: false }, marginTop: mm(12),
+      advancedDesign: { enabled: true, minHeight: mm(15), slot: { elements: sHead } } },
+    { ...passage, lineSpan: 0, indent: em(0), marginTop: pt(16), marginBottom: pt(6) },
+  ] },
+  headingStyles: [{ id: 'first', breakBefore: { enabled: false }, marginTop: mm(0), footer: none,
+    advancedDesign: { enabled: true, minHeight: mm(25), slot: { elements: [...sHead, sCol] } } }],
+  paragraphStyles: [
+    { ...paragraphStyles[0], lineHeight: pt(36), marginBottom: pt(4) },
+    { ...paragraphStyles[1], indent: em(1), lineHeight: pt(36), marginBottom: pt(2) },
+    { ...paragraphStyles[2], indent: em(1), marginTop: pt(8), marginBottom: pt(6) },
+    { ...paragraphStyles[3], indent: em(2), marginTop: pt(0), marginBottom: pt(2) },
+  ],
+};
+
+const config = {
   locale: 'ja', // written out, never LANG (gotcha: ja-locale-tag)
   colorPalette,
   page: {
@@ -104,8 +139,9 @@ const config = () => ({
   headingStyles: [first],
   paragraphStyles,
   header,
-  footer: { elements: [] },
-});
+  footer: none,
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the same Japanese text in both
@@ -126,15 +162,17 @@ const kanbun = `${fence('kanbun')}${fence('shi')}`; // the text and its marks' k
 const reading = `${fence('kudashi')}${fence('kudashi-shi')}`;
 const heads = markdown.match(/^#+ [^{\n]*/gm).join('');
 const colophon = markdown.match(/colophon="([^"]*)"/)[1];
+const kickers = [...markdown.matchAll(/kicker="([^"]*)"/g)].map((m) => m[1]).join('');
 await loadFonts(FONTS, markdown); // the Latin files: the colophon
-await loadCjkFonts({ [MINCHO]: ['400'] }, kanbun, { vertical: true });
-await loadCjkFonts({ [MINCHO]: ['700'] }, heads);
-await loadCjkFonts({ [KYOKASHO]: ['400'] }, reading, { vertical: true });
-await loadCjkFonts({ [GOTHIC]: ['400', '700'] },
-  `${heads}${colophon}${markdown.match(/kicker="([^"]*)"/)[1]}漢文訓読一二三四五六七八九十`,
-  { vertical: true });
+await Promise.all([
+  loadCjkFonts({ [MINCHO]: ['400'] }, kanbun, { vertical: true }),
+  loadCjkFonts({ [MINCHO]: ['700'] }, heads),
+  loadCjkFonts({ [KYOKASHO]: ['400'] }, reading, { vertical: true }),
+  loadCjkFonts({ [GOTHIC]: ['400', '700'] },
+    `${heads}${colophon}${kickers}漢文訓読一二三四五六七八九十`, { vertical: true }),
+]);
 // #endregion
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Kanbun with its reading marks, and the Japanese reading',
   es: 'Kanbun con sus marcas de lectura y la lectura japonesa' }) });

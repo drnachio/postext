@@ -207,9 +207,38 @@ describe('kanbun marks (訓点, #430)', () => {
     expect(all).toContain('<span class="pt-kunten">敬<span class="pt-kaeri" aria-hidden="true">二</span><span class="pt-tate" aria-hidden="true">‐</span></span>');
     expect(all).toContain('<span class="pt-kunten"><ruby>未<rt>いま</rt></ruby><span class="pt-okuri">ダ</span><span class="pt-kaeri" aria-hidden="true">レ</span></span>');
     const css = pub.items.filter((i) => i.mediaType === 'text/css').map((i) => String(i.data)).join('\n');
+    expect(css).toMatch(/\.pt-kunten \{[^}]*white-space: nowrap/);
     expect(css).toMatch(/\.pt-okuri, \.pt-kaeri \{[^}]*font-size: 0\.5em/);
     expect(css).toMatch(/\.pt-okuri \{[^}]*vertical-align: super/);
     expect(css).toMatch(/\.pt-kaeri \{[^}]*vertical-align: sub/);
+    expect(css).toMatch(/\.pt-tate \{[^}]*font-size: 0\.5em/);
+  });
+
+  it('honours cjk.kunten colour (or cjk.annotationColor) and fontSize (#2192)', async () => {
+    const cfg = {
+      ...baseConfig,
+      locale: 'ja',
+      cjk: {
+        kunten: {
+          fontSize: { value: 0.45, unit: 'em' as const },
+          color: { hex: '#c0392b', model: 'hex' as const },
+        },
+      },
+    };
+    const docs = [layOut(':kunten[習]{kaeri="レ" okuri="フ"}:kunten[敬]{tate kaeri="二"}', cfg)];
+    const { pub } = await render(docs);
+    const css = pub.items.filter((i) => i.mediaType === 'text/css').map((i) => String(i.data)).join('\n');
+    expect(css).toMatch(/\.pt-okuri, \.pt-kaeri \{[^}]*font-size: 0\.45em;[^}]*color: #c0392b/);
+    expect(css).toMatch(/\.pt-tate \{[^}]*font-size: 0\.45em;[^}]*color: #c0392b/);
+
+    const fallbackCfg = {
+      ...baseConfig,
+      locale: 'ja',
+      cjk: { annotationColor: { hex: '#a03020', model: 'hex' as const } },
+    };
+    const { pub: fallbackPub } = await render([layOut(':kunten[習]{kaeri="レ"}', fallbackCfg)]);
+    const fallbackCss = fallbackPub.items.filter((i) => i.mediaType === 'text/css').map((i) => String(i.data)).join('\n');
+    expect(fallbackCss).toMatch(/\.pt-okuri, \.pt-kaeri \{[^}]*font-size: 0\.5em;[^}]*color: #a03020/);
   });
 });
 

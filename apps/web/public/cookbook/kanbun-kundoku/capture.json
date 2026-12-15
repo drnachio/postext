@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "kanbun-kundoku",
-  "sourceHash": "d3b6aabe97281bed66b383237ce42cb656fffd87e80ea27f32e865e513045cda",
+  "sourceHash": "9d0e9625cf04367c022efdeb2f299ae5b4cc8124c0033e7defd36b7505dd7041",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.8",
+    "postextPdf": "1.137.8",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.540Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T09:24:09.804Z",
   "variants": {
     "en": {
-      "hash8": "4fe8a3f6",
-      "vdtHash": "cea294344d4ba3029b117bd33687c965b41d48c7",
+      "hash8": "93451802",
+      "vdtHash": "bdc11ba89224d69379e2f3184c538c2a423f98f0",
       "timings": {
-        "importMs": 1132,
-        "fontsMs": 5152,
-        "buildMs": 107,
-        "totalMs": 7532,
+        "importMs": 1829,
+        "fontsMs": 2778,
+        "buildMs": 116,
+        "totalMs": 5626,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Zen Old Mincho"
         ],
         "pages": 3,
-        "ownLines": 131
+        "ownLines": 168
       },
       "pages": [
         {
@@ -72,7 +72,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 22790,
+          "bytes": 23892,
           "alt": "Opening page 三: 唐詩."
         }
       ],
@@ -101,18 +101,18 @@
       },
       "pdf": {
         "file": "kanbun-kundoku.pdf",
-        "bytes": 138291,
+        "bytes": 141679,
         "pages": 3
       },
       "sandbox": {
         "file": "kanbun-kundoku.postext",
-        "bytes": 17469,
+        "bytes": 18217,
         "folio": "bdf12d3d",
         "chapters": [
           {
             "pages": 3,
-            "hash": "39c44a88d76310ac",
-            "lines": "11cd5855341fc16f"
+            "hash": "a1078f8759f336e9",
+            "lines": "b6f71ba6e4e69cee"
           }
         ]
       },
@@ -181,6 +181,17 @@
           "headings.levels[].indent",
           "headings.levels[].level",
           "headings.levels[].lineSpan",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -218,15 +229,17 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 146,
-        "designElements": 5,
+        "configLeaves": 280,
+        "designElements": 12,
         "directives": [
-          ":::paragraphs"
+          ":::paragraphs",
+          ":::space"
         ],
         "inline": [
           "{attrs}"
@@ -280,10 +293,12 @@
           "right-binding",
           "roman-front-matter",
           "ruby",
+          "screen-overrides",
           "section-running-heads",
+          "vertical-space",
           "vertical-writing"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -303,11 +318,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -321,13 +331,13 @@
       }
     },
     "es": {
-      "hash8": "321d1c19",
-      "vdtHash": "eeffa96ae9ff865139c37006dc7fc4599bc7e1e1",
+      "hash8": "f1db768a",
+      "vdtHash": "003ae7f0488ef52dfb45f7b06ad488919803171a",
       "timings": {
-        "importMs": 891,
-        "fontsMs": 5167,
-        "buildMs": 93,
-        "totalMs": 7137,
+        "importMs": 1828,
+        "fontsMs": 2433,
+        "buildMs": 102,
+        "totalMs": 5281,
         "builds": 1
       },
       "specimen": {
@@ -349,7 +359,7 @@
           "Zen Old Mincho"
         ],
         "pages": 3,
-        "ownLines": 131
+        "ownLines": 168
       },
       "pages": [
         {
@@ -382,7 +392,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 22790,
+          "bytes": 23892,
           "alt": "Página de apertura 三: 唐詩."
         }
       ],
@@ -411,18 +421,18 @@
       },
       "pdf": {
         "file": "kanbun-kundoku.pdf",
-        "bytes": 138227,
+        "bytes": 141611,
         "pages": 3
       },
       "sandbox": {
         "file": "kanbun-kundoku.postext",
-        "bytes": 17513,
+        "bytes": 18253,
         "folio": "bdf12d3d",
         "chapters": [
           {
             "pages": 3,
-            "hash": "2e8e8e62760e21f2",
-            "lines": "ab2671efb7901a41"
+            "hash": "44ca2a2186ddb4bf",
+            "lines": "ed744ba8fa900b38"
           }
         ]
       },
@@ -491,6 +501,17 @@
           "headings.levels[].indent",
           "headings.levels[].level",
           "headings.levels[].lineSpan",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "layout.writingMode",
@@ -528,15 +549,17 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 146,
-        "designElements": 5,
+        "configLeaves": 280,
+        "designElements": 12,
         "directives": [
-          ":::paragraphs"
+          ":::paragraphs",
+          ":::space"
         ],
         "inline": [
           "{attrs}"
@@ -590,10 +613,12 @@
           "right-binding",
           "roman-front-matter",
           "ruby",
+          "screen-overrides",
           "section-running-heads",
+          "vertical-space",
           "vertical-writing"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -612,11 +637,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "sandbox",
             "severity": "info",
