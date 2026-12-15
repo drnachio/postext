@@ -240,6 +240,15 @@ export function createFigureRules(deps: FigureRulesDeps) {
     for (const [sel, decls] of d.extra) out.push(rule(sub(sel), decls));
   }
   out.push(rule('td img, th img', ['max-width: 100%', 'height: auto', 'display: block', 'margin: 0 auto']));
+  // Inline emphasis inside table cells, captions and notes inherits the
+  // container's colour instead of bodyText boldColor/italicColor (#2227),
+  // matching display-list painting (e.g. italic symbols in dark table headers).
+  out.push(rule(
+    ['th', 'td', 'figcaption', 'caption', '.pt-note']
+      .flatMap((p) => ['strong', 'b', 'em', 'i'].map((t) => `${p} ${t}`))
+      .join(', '),
+    ['color: inherit'],
+  ));
   return {
   };
 }

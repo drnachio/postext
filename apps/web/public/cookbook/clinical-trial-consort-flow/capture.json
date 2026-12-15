@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "clinical-trial-consort-flow",
-  "sourceHash": "eb91db3c2d68dfb843741d40a9c86c85cb018d5ebf81dd73dd6974aaa2b0733d",
+  "sourceHash": "10fe66942f0ed2477e1ea5d96a873956eb96f34700300ee7b9f4832e1372ddd4",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.137.13",
+    "postextPdf": "1.137.13",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.428Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T18:41:19.924Z",
   "variants": {
     "en": {
-      "hash8": "e5722499",
-      "vdtHash": "ae58d92c6281df10caf54fa658242f1dd875af7b",
+      "hash8": "e0b9d168",
+      "vdtHash": "2bd6381aaea2940be52f687f3c04677a80255a5b",
       "timings": {
-        "importMs": 1014,
-        "fontsMs": 321,
-        "buildMs": 558,
-        "totalMs": 4330,
+        "importMs": 585,
+        "fontsMs": 230,
+        "buildMs": 280,
+        "totalMs": 2457,
         "builds": 1
       },
       "specimen": {
@@ -36,7 +36,8 @@
         },
         "families": [
           "Lora",
-          "Nunito Sans"
+          "Nunito Sans",
+          "Nunito Sans@tnum"
         ],
         "pages": 8,
         "ownLines": 229
@@ -50,7 +51,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 157208,
+          "bytes": 156176,
           "alt": "Opening page 1: Delivering Cognitive Behavior Therapy to Young Adults With Symptoms of Depression and Anxiety Using a Fully Automated Conversational Agent (Woebot): A Randomized Controlled Trial."
         },
         {
@@ -94,7 +95,7 @@
           "h": 1333,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 210628,
+          "bytes": 210270,
           "alt": "Page 7: Conclusions."
         }
       ],
@@ -130,18 +131,18 @@
       },
       "pdf": {
         "file": "clinical-trial-consort-flow.pdf",
-        "bytes": 204651,
+        "bytes": 210699,
         "pages": 8
       },
       "sandbox": {
         "file": "clinical-trial-consort-flow.postext",
-        "bytes": 121951,
+        "bytes": 122235,
         "folio": "a7ebcb67",
         "chapters": [
           {
             "pages": 8,
-            "hash": "ca0cce6716ad85ff",
-            "lines": "a9f21e35b6602a3f"
+            "hash": "87e90bda854094e2",
+            "lines": "5ec2eba1005e4533"
           }
         ]
       },
@@ -171,6 +172,7 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
@@ -237,6 +239,7 @@
           "citations.bibliography.fontSize",
           "citations.bibliography.hangingIndent",
           "citations.bibliography.lineHeight",
+          "citations.hyphenateNames",
           "citations.link",
           "citations.style",
           "colorPalette",
@@ -305,6 +308,13 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -336,6 +346,8 @@
           "resourceTypes[].captionStyle",
           "resourceTypes[].captionStyle.position",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].namePlural",
@@ -349,6 +361,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerBold",
           "tableStyle.headerColor",
@@ -371,6 +384,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -379,7 +393,7 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 443,
+        "configLeaves": 482,
         "designElements": 13,
         "directives": [
           ":::callout",
@@ -423,6 +437,21 @@
             "style": "normal"
           },
           {
+            "family": "Nunito Sans@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Nunito Sans@tnum",
+            "weight": 700,
+            "style": "italic"
+          },
+          {
+            "family": "Nunito Sans@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
             "family": "Nunito Sans",
             "weight": 400,
             "style": "italic"
@@ -440,11 +469,6 @@
           {
             "family": "Nunito Sans",
             "weight": 700,
-            "style": "italic"
-          },
-          {
-            "family": "Nunito Sans",
-            "weight": 700,
             "style": "normal"
           },
           {
@@ -458,6 +482,7 @@
           "callout-styles",
           "citation-styles",
           "figure-citations",
+          "figure-styles",
           "generated-bibliography",
           "heading-attributes",
           "heading-styles",
@@ -471,6 +496,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "span-boxes",
           "super-subscripts",
           "table-model",
@@ -499,7 +525,7 @@
           {
             "check": "C20",
             "severity": "warn",
-            "detail": "the edition's images weigh 0.93 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
+            "detail": "the edition's images weigh 0.92 MB (warning at 0.9 MB for 5 pages; capture.expect.imageMb states the figure of a book of paintings)"
           },
           {
             "check": "C35",
@@ -509,7 +535,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

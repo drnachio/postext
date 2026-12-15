@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 142 · A clinical trial report with a CONSORT diagram ══════
 // https://postext.dev/en/cookbook/clinical-trial-consort-flow
 // Code: MIT · Text: Fitzpatrick, Darcy & Vierhile 2017 (CC BY 4.0), abridged · Figures: code
-// Fonts: Lora, Nunito Sans (SIL OFL 1.1) · Needs postext ≥ 1.34.0
+// Fonts: Lora, Nunito Sans (SIL OFL 1.1) · Needs postext ≥ 1.137.13
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine, registerResourceImage,
   defaultResourceTypes, mergeCells, initMathEngine, inlineSvgFonts,
@@ -22,59 +22,58 @@ const colorPalette = Object.entries({ ...palette, 'main-color': palette.accent }
 // #endregion
 const [SERIF, SANS] = ['Lora', 'Nunito Sans'];
 const [TRIM_W, TRIM_H, TOP, BOTTOM, INNER, OUTER, GUTTER] = [210, 280, 22, 22, 18, 16, 7];
-const MEASURE = TRIM_W - INNER - OUTER; // 176 mm
 const LEAD = 13; // pt: 9.4 pt Lora in two columns of 84.5 mm
-const CONSORT_H = 107; // mm: the height of the CONSORT drawing (its resource is × 10 px)
+const CONSORT_H = 107; // mm: height of the CONSORT drawing (resource is × 10 px)
+const pad = (t, r, b, l) => ({ top: mm(t), right: mm(r), bottom: mm(b), left: mm(l) });
+const res = (id, typeId, kind, extra) => ({ id, typeId, kind, createdAt: 0, updatedAt: 0,
+  ...extra });
 
 // #region answer: a structured abstract across both columns, and a figure drawn from numbers
-// The abstract is a box whose span is 'page': the columns close above it and open again
-// under it. Inside, :::columns sets Background to Results in two columns; the keywords and
-// the registration line run across the box under them.
+// span: 'page' closes the two columns above the box and opens them under it. Inside,
+// :::columns sets Background–Conclusions in two columns; keywords and registration span below.
 const abstractBox = { id: 'abstract', span: 'page', background: col('tint'),
-  padding: { top: mm(3.5), right: mm(4.5), bottom: mm(3), left: mm(4.5) },
-  marginTop: pt(0), marginBottom: pt(LEAD), columnGap: mm(7),
+  padding: pad(3.5, 4.5, 3, 4.5), marginTop: pt(0), marginBottom: pt(LEAD), columnGap: mm(7),
   titleStyle: { fontFamily: SANS, fontSize: pt(8.5), fontWeight: 800, letterSpacing: pt(1.6),
     textTransform: 'uppercase', color: col('accent'), gap: mm(2) },
   body: { fontFamily: SANS, fontSize: pt(8.4), lineHeight: pt(11.4), textAlign: 'left',
     firstLineIndent: pt(0), paragraphSpacing: true, boldColor: col('accent'),
     boldFontWeight: 800, italicColor: col('ink') } };
-// The CONSORT diagram is an SVG drawn in code from the trial's numbers (see #region art),
-// declared as a resource and placed by its first :ref, at the head of the next page.
-const consort = { id: 'fig-consort', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
-  placement: { position: 'top', span: 'page' },
+// The CONSORT diagram is an SVG drawn from the trial's numbers (#region art), placed by :ref.
+const consort = res('fig-consort', 'figure', 'svg', {
+  placement: { span: 'page' },
   svg: { fileId: 'consort.svg', width: 1760, height: CONSORT_H * 10 },
   caption: 'Participant flow through the trial (CONSORT diagram).',
   note: 'Redrawn from Figure 1 of the original; the Analysis row follows the Statistical '
     + 'Analysis section. The text reports 58 participants with T2 data.',
   altText: 'Flow chart: 204 registrations, 115 confirmed, 45 excluded as bot-generated, 70 '
     + 'randomized; 34 to Woebot (3 lost, 31 with T2 data) and 36 to the information-only '
-    + 'control (11 lost, 25 with T2 data); 34 and 36 analysed.' };
+    + 'control (11 lost, 25 with T2 data); 34 and 36 analysed.' });
 // #endregion
 
 // #region title: the article head across the page: kind, title, authors, history, source
 const text = (id, content, family, size, extra) => ({ kind: 'text', id, content, align: 'left',
   fontFamily: family, fontSize: pt(size), color: col('ink'), overflow: 'wrap', ...extra });
-const at = (to, edge, x, y, width) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
-  ...(width && { size: { width: mm(width), height: 'auto' } }) });
+const at = (to, edge, x, y, w) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
+  ...(w && { size: { width: w === 'fill' ? 'fill' : mm(w), height: 'auto' } }) });
 const caps = { fontFamily: SANS, fontWeight: 800, letterSpacing: pt(1.5),
   textTransform: 'uppercase' };
 const titleBlock = { enabled: true, minHeight: mm(70), slot: { elements: [
   { kind: 'rule', id: 'bar', thickness: pt(2.5), color: col('accent'),
-    placement: at('container', 'top-left', 0, 0, MEASURE) },
+    placement: at('container', 'top-left', 0, 0, 'fill') },
   text('kind', '{attr.kind}', SANS, 8, { ...caps, color: col('accent'),
-    placement: at('#bar', 'below', 0, 3, MEASURE) }),
+    placement: at('#bar', 'below', 0, 3, 'fill') }),
   text('title', '{titleText}', SERIF, 18.5, { fontWeight: 700, lineHeight: 1.17,
-    placement: at('#kind', 'below', 0, 3.5, MEASURE - 8) }),
+    placement: at('#kind', 'below', 0, 3.5, 'fill') }),
   text('authors', '{attr.authors}', SANS, 10, { fontWeight: 700, inlineMarks: true,
-    placement: at('#title', 'below', 0, 4.5, MEASURE) }),
+    placement: at('#title', 'below', 0, 4.5, 'fill') }),
   text('affiliations', '{attr.affiliations}', SANS, 7.4, { inlineMarks: true, lineHeight: 1.4,
-    color: col('muted'), placement: at('#authors', 'below', 0, 1.8, MEASURE) }),
+    color: col('muted'), placement: at('#authors', 'below', 0, 1.8, 'fill') }),
   { kind: 'rule', id: 'hair', thickness: pt(0.5), color: col('rule'),
-    placement: at('#affiliations', 'below', 0, 2.6, MEASURE) },
+    placement: at('#affiliations', 'below', 0, 2.6, 'fill') },
   text('history', '{attr.history}', SANS, 7.2, { color: col('muted'),
-    placement: at('#hair', 'below', 0, 1.6, MEASURE) }),
+    placement: at('#hair', 'below', 0, 1.6, 'fill') }),
   text('source', '{attr.source}', SANS, 7.2, { fontWeight: 700, color: col('accent'),
-    placement: at('#history', 'below', 0, 0.8, MEASURE) }),
+    placement: at('#history', 'below', 0, 0.8, 'fill') }),
 ] } };
 // #endregion
 
@@ -84,12 +83,11 @@ const bubbleTitle = { fontFamily: SANS, fontSize: pt(6.6), fontWeight: 800, lett
 const calloutStyles = [
   abstractBox,
   { id: 'chat', backgroundEnabled: false, marginTop: pt(LEAD), marginBottom: pt(0),
-    padding: { top: mm(2.5), right: mm(0), bottom: mm(0.5), left: mm(0) },
+    padding: pad(2.5, 0, 0.5, 0),
     stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('accent') },
     titleStyle: { ...bubbleTitle, fontSize: pt(7.6), color: col('accent'), gap: mm(2) } },
   { id: 'bubble', background: col('tint'), borderRadius: mm(2.4), marginTop: mm(1.6),
-    marginBottom: mm(0), padding: { top: mm(1.6), right: mm(3), bottom: mm(1.8), left: mm(3) },
-    titleStyle: bubbleTitle,
+    marginBottom: mm(0), padding: pad(1.6, 3, 1.8, 3), titleStyle: bubbleTitle,
     body: { fontFamily: SANS, fontSize: pt(8.8), lineHeight: pt(11.4), textAlign: 'left',
       firstLineIndent: pt(0), color: col('ink') } },
 ];
@@ -114,14 +112,21 @@ registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }
 const sans = (size, weight) => ({ fontFamily: SANS, fontSize: pt(size), fontWeight: weight });
 const small = (id, size, lead, extra) => ({ id, fontFamily: SANS, fontSize: pt(size),
   lineHeight: pt(lead), textAlign: 'left', firstLineIndent: pt(0), ...extra });
-const config = () => ({
-  locale: 'en-us',
-  // "Table 1" over its table, "Figure 1" under its figure; one count, not 1.1 (title unnumbered)
-  resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type,
-    ...(type.id === 'table' && { captionStyle: { position: 'above' } }) })),
-  colorPalette, calloutStyles, header, footer,
-  // Psychology reports cite in APA 7: (Kessler et al., 2007), Bickmore et al. (2005).
-  citations: { style: 'apa', link: true,
+const resourceTypes = defaultResourceTypes(LANG).map((type) => ({ ...type,
+  ...(type.id === 'table' && { captionStyle: { position: 'above' },
+    defaultPlacement: { position: 'top' } }),
+  ...(type.id === 'figure' && { defaultPlacement: { position: 'top' } }) }));
+const NO_HF = { elements: [] };
+// Screen edition (htmlViewer.overrides): single column, auto floats, no running heads.
+const screen = {
+  header: NO_HF, footer: NO_HF, page: { margins: { top: mm(14), bottom: mm(14) } },
+  layout: { layoutType: 'single', fitFiguresToPage: true },
+  resourceTypes: resourceTypes.map((t) => ({ ...t, defaultPlacement: { position: 'auto' } })),
+};
+const config = {
+  locale: 'en-us', resourceTypes, colorPalette, calloutStyles, header, footer,
+  htmlViewer: { overrides: screen },
+  citations: { style: 'apa', link: true, hyphenateNames: false,
     bibliography: { fontSize: em(0.86), lineHeight: pt(10.6), hangingIndent: mm(4),
       entrySpacing: pt(2.4), doi: 'link' } },
   headingStyles: [
@@ -130,24 +135,18 @@ const config = () => ({
       color: col('accent'), lineHeight: pt(LEAD), marginTop: pt(LEAD), marginBottom: pt(0) },
   ],
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
-    margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
-      mirror: true } },
+    margins: { ...pad(TOP, OUTER, BOTTOM, INNER), mirror: true } },
   layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
   bodyText: { fontFamily: SERIF, fontSize: pt(9.4), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
     hyphenation: { enabled: true }, optimalLineBreaking: true,
-    avoidWidows: true, avoidOrphans: true, avoidRunts: true,
-    // A column of Lora at this size holds about 50 characters, and the paper's long terms left
-    // lines at 0.6 of the word space beside others at 2.3. A line past either limit takes
-    // up to 12 ‰ of tracking.
-    minWordSpacing: 0.75, maxWordSpacing: 1.9, maxJustifyTracking: 12 },
+    hyphenateAcrossColumns: 'withinPage', avoidWidows: true, avoidOrphans: true,
+    avoidRunts: true, minWordSpacing: 0.75, maxWordSpacing: 1.9, maxJustifyTracking: 12 },
   headings: { fontFamily: SANS, color: col('accent'), fontWeight: 800, levels: [
-    { level: 1, breakBefore: { enabled: true, parity: 'any' } }, // any page: no forced recto
+    { level: 1, breakBefore: { enabled: true, parity: 'any' } },
     { level: 2, ...sans(11.5, 800), lineHeight: pt(LEAD), marginTop: pt(LEAD),
       marginBottom: pt(0) },
-    // A whole line above a sub-head and none under it: half a line above left the head off
-    // the grid, close to its text or half a line clear of it by where it fell.
     { level: 3, ...sans(9.4, 700), color: col('ink'), lineHeight: pt(LEAD),
       marginTop: pt(LEAD), marginBottom: pt(0) },
     { level: 4, fontFamily: SERIF, fontSize: pt(9.4), fontWeight: 700, italic: true,
@@ -162,10 +161,11 @@ const config = () => ({
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('accent'), headerColor: col('paper'), headerBold: true,
     headerFontFamily: SANS, headerFontSize: pt(7.4), bodyFontFamily: SANS,
-    bodyFontSize: pt(7.5), bodyColor: col('ink'), cellPadding: mm(0.45) },
+    bodyFontSize: pt(7.5), bodyColor: col('ink'), cellPadding: mm(0.45),
+    figureStyle: 'tabular' },
   captionStyle: { fontFamily: SANS, fontSize: pt(7.8), color: col('ink'), labelBold: true,
     labelColor: col('accent'), gap: mm(2), note: { fontSize: pt(6.9), color: col('muted') } },
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // title, abstract, Introduction, Methods
@@ -201,9 +201,8 @@ const ITT = [['PHQ-9', '13.67 (.81)', '12.07-15.27', '11.14 (0.71)', '9.74-12.32
   '.581', '0.14'], ['PANAS positive affect', '26.02 (1.45)', '23.17-28.86', '26.88 (1.29)',
   '24.35-29.41', '0.17', '.707', '0.02'], ['PANAS negative affect', '27.53 (1.42)',
   '24.73-30.32', '25.98 (1.24)', '23.54-28.42', '0.91', '.912', '0.344']];
-const table = (id, model, span, caption, note) => ({ id, typeId: 'table', kind: 'table',
-  createdAt: 0, updatedAt: 0, placement: { position: 'top', span }, caption, note,
-  table: { model } });
+const table = (id, model, span, caption, note) => res(id, 'table', 'table', {
+  placement: { span }, caption, note, table: { model } });
 const baseline = grid([['', 'Information control', '', 'Woebot', ''],
   ['**Scale, mean (SD)**'], ...BASE.map(([k, a, b]) => (a ? [k, ...pair(a), ...pair(b)] : [k]))],
 [26, 13, 10, 13, 10], 'lrlrl', 1, [[0, 1, 0, 2], [0, 3, 0, 4], [1, 0, 1, 4], [7, 0, 7, 4],
@@ -213,7 +212,7 @@ const itt = grid([['', 'Information-only control', '', '', 'Woebot', '', '', '*F
 ...ITT.map(([k, a, ca, b, cb, ...s]) => [k, ...pair(a), ca, ...pair(b), cb, ...s])],
 [30, 10, 9, 18, 10, 9, 18, 8, 8, 8], 'lrlrrlrrrr', 2, [[0, 0, 1, 0], [0, 1, 0, 3],
   [0, 4, 0, 6], [1, 1, 1, 2], [1, 4, 1, 5], [0, 7, 1, 7], [0, 8, 1, 8], [0, 9, 1, 9]]);
-const resources = () => [consort,
+const tables = [
   table('tbl-baseline', baseline, 'column', 'Demographic and clinical variables of '
     + 'participants at baseline.', 'Participants with data at T2 (N=58), as printed in the '
     + 'original Table 1.'),
@@ -221,9 +220,6 @@ const resources = () => [consort,
     + 'in the study at T2.', '^a^Baseline=pooled mean (standard error). ^b^95% confidence '
     + 'interval. ^c^Cohen *d* shown for between-subjects effects using means and standard '
     + 'errors at Time 2.'),
-  ...THEMES.map(({ id, file, caption, note, alt }) => ({ id, typeId: 'figure', kind: 'svg',
-    createdAt: 0, updatedAt: 0, placement: { position: 'auto' }, caption, note, altText: alt,
-    svg: { fileId: file, width: 845, height: Math.round(themeHeight(id) * 10) } })),
 ];
 // #endregion
 
@@ -296,6 +292,8 @@ function consortSvg(face) { // 176 mm wide, the full measure; one unit is a mill
     + `viewBox="0 0 ${W} ${CONSORT_H}" ${face}>${parts.join('')}</svg>`;
 }
 // The thematic maps (Figs 3, 4) as bars.
+const barNote = (n) => `Number of participants per theme. Redrawn as bars from the thematic map `
+  + `in Figure ${n} of the original; numbers as printed there.`;
 const THEMES = [
   { id: 'fig-best', file: 'best.svg', themes: [['Process', 31, [['Checking in / accountability', 9],
     ['Empathy / personality', 7], ['Learning', 12, [['Emotions', 5], ['General insight', 5],
@@ -303,8 +301,7 @@ const THEMES = [
     ['Suggestions', 2], ['Weekly graphs', 1]]]],
   caption: 'Best features of the Woebot experience: themes of the answers to “What was the best '
     + 'thing about your experience using Woebot?”',
-  note: 'Number of participants per theme. Redrawn as bars from the thematic map in Figure 3 of '
-    + 'the original; numbers as printed there.',
+  note: barNote(3),
   alt: 'Bars for Process (31): checking in 9, empathy 7, learning 12 (emotions 5, general '
     + 'insight 5, cognitions 2), conversation 3; Content (16): videos 7, games 3, suggestions 2, '
     + 'weekly graphs 1.' },
@@ -314,8 +311,7 @@ const THEMES = [
     [['Emoticons', 2], ['Interactions too short', 2], ['Videos too long', 2], ['Other', 2]]]],
   caption: 'Least favored experiences: themes of the answers to “What was the worst thing about '
     + 'your experience of using Woebot?”',
-  note: 'Number of participants per theme. Redrawn as bars from the thematic map in Figure 4 of '
-    + 'the original; numbers as printed there.',
+  note: barNote(4),
   alt: 'Bars for Process violations (15): not conversing naturally 10, repetitive 2, '
     + 'miscellaneous 3; Technical problems (8): glitches 4, looping 4; Content (8): emoticons, '
     + 'short interactions, long videos and other, 2 each.' },
@@ -349,15 +345,19 @@ function themeSvg({ id, themes }, face) { // 84.5 mm wide: one column
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { Lora: ['400', '400i', '700', '700i'],
-  'Nunito Sans': ['400', '400i', '600', '700', '800'] };
+  'Nunito Sans': ['400', '400i', '600', '700', '700i', '800'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const paper = `${markdown}\n\n${results}\n\n${references}`;
-await loadSvg('consort.svg', consortSvg(LABELS));
-for (const fig of THEMES) await loadSvg(fig.file, themeSvg(fig, LABELS));
+const resources = [consort, ...tables, ...THEMES.map(({ id, file, caption, note, alt }) => res(
+  id, 'figure', 'svg', { placement: { position: 'auto' }, caption, note, altText: alt,
+    svg: { fileId: file, width: 845, height: Math.round(themeHeight(id) * 10) } }))];
 await initMathEngine(); // χ² is maths: no Lora file has χ, not even its math file
-const content = { markdown: paper, resources: resources() };
-const doc = await buildDocumentWithFonts(content, config(), kitFonts(FONTS));
+await Promise.all([
+  loadSvg('consort.svg', consortSvg(LABELS)),
+  ...THEMES.map((fig) => loadSvg(fig.file, themeSvg(fig, LABELS))),
+]);
+const doc = await buildDocumentWithFonts({ markdown: paper, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'A clinical trial report with a CONSORT diagram' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);
