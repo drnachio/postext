@@ -104,6 +104,7 @@ export function locateAnchors(
       for (const b of jump.blocks) for (const m of b.anchorMarks ?? []) sent.add(m.sourceStart);
     }
     for (const mark of marks) {
+      if (seenPageId.has(mark.anchorId)) continue;
       if (mark.anchor < 0 || lines.length === 0) continue;
       const at = mark.anchor + bodyOffset;
       const i = lastAtOrBefore(at);
