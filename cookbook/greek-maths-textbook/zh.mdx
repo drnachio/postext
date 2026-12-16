@@ -27,13 +27,13 @@ aliases: ["希腊语", "课本", "数学", "勾股定理", "毕达哥拉斯定�
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')`交出内置的希腊语类型，按章编号（[资源](/zh/docs/configuration-resources)）。只把表格的图注移到表格上方。正文里`Η :ref{id="tetragona" style="full"}`印成«Η Εικόνα 3.1»，`Ο :ref{id="triades" style="full"}`印成«Ο Πίνακας 3.1»：冠词要写在Markdown里，因为εικόνα是阴性，πίνακας是阳性。
+`defaultResourceTypes('el')`交出内置的希腊语类型，按章编号（[资源](/zh/docs/configuration-resources)）。插图设`defaultPlacement: { position: 'top', width: 0.5, align: 'center' }`，在纸面上放第2页顶端（而`htmlViewer.overrides`在屏幕流式版里改为`'here'`）；表格图注移到表格上方，`figureStyle: 'tabular'`让数字对齐。正文里`Η :ref{id="tetragona" style="full"}`印成«Η Εικόνα 3.1»，`Ο :ref{id="triades" style="full"}`印成«Ο Πίνακας 3.1»：冠词要写在Markdown里，因为εικόνα是阴性，πίνακας是阳性。
 
 ### 4 · 用MathJax标注的插图
 
 <Excerpt region="figure" />
 
-作为图片绘制的SVG不能用页面字体，所以标签是`renderMath`给出的MathJax路径：`\mathrm{A}`、`\mathrm{B}`和`\Gamma`就是大写的Α、Β、Γ，因为Alpha和Beta与A、B同形。插图用`placement: { position: 'top' }`和一半行宽，放在第2页顶端，第1页的正文接着排在定理下面。
+作为图片绘制的SVG不能用页面字体，所以标签是`renderMath`给出的MathJax路径：`\mathrm{A}`、`\mathrm{B}`和`\Gamma`就是大写的Α、Β、Γ，因为Alpha和Beta与A、B同形。边长标签背后衬有半透明底板，压在网格线上依然清晰。
 
 ## 常见问题
 

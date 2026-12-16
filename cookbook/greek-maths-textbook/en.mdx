@@ -5,7 +5,7 @@ plain: "Three pages of a Greek school maths book about the right-angled triangle
 description: "A Greek textbook chapter set with Postext: locale 'el' labels, section heads 3.1 in capitals, a theorem box, worked examples, a table of triples and a figure."
 question: "How do I set a maths textbook in Greek, with Greek figure labels, numbered sections and formulas?"
 aliases: ["Greek", "textbook", "σχολικό βιβλίο", "maths", "Μαθηματικά", "Pythagorean theorem", "Πυθαγόρειο θεώρημα", "Εικόνα", "Πίνακας", "figure label", "theorem box", "worked example", "MathJax", "Greek capitals", "tonos"]
-pageNotes: { "1": "A deep teal band across the top with ΚΕΦΑΛΑΙΟ 3 and the title «Το Πυθαγόρειο θεώρημα» in white, an opening paragraph, section 3.1 in teal capitals, the theorem in a pale teal box with α² = β² + γ² displayed, the start of the converse and section 3.2.", "2": "Figure 3.1 at the head of the page: a right triangle ΑΒΓ with gridded squares of 9, 16 and 25 cells on its sides; then two worked examples with an ochre stripe, and section 3.3.", "3": "Table 3.1 of five Pythagorean triples under its caption, a framed history note, the unnumbered exercises with four teal numbers, and the colophon." }
+pageNotes: { "1": "A deep teal band across the top with ΚΕΦΑΛΑΙΟ 3 and the title «Το Πυθαγόρειο θεώρημα» in white, an opening paragraph, section 3.1 in teal capitals, the theorem in a pale teal box with α² = β² + γ² displayed, the converse and the start of section 3.2.", "2": "Figure 3.1 at the head of the page: a right triangle ΑΒΓ with gridded squares of 9, 16 and 25 cells on its sides; then two worked examples with an ochre stripe, a note on irrational roots and section 3.3.", "3": "Table 3.1 of five Pythagorean triples under its caption, a framed history note, the unnumbered exercises with five teal numbers, and the colophon." }
 ---
 
 ## What you'll build
@@ -28,13 +28,13 @@ The code is [the short answer](#the-short-answer) above. `locale: 'el'` hyphenat
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')` hands over the built-in Greek types numbered by chapter ([resources](/en/docs/configuration-resources)). Only the table's caption moves, above its table. In the text, `Η :ref{id="tetragona" style="full"}` prints «Η Εικόνα 3.1» and `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: write the article in the Markdown, since εικόνα is feminine and πίνακας masculine.
+`defaultResourceTypes('el')` hands over the built-in Greek types numbered by chapter ([resources](/en/docs/configuration-resources)). Figures take `defaultPlacement: { position: 'top', width: 0.5, align: 'center' }` so Figure 3.1 heads page 2 in print (while `htmlViewer.overrides` switches it to `'here'` for continuous screen flow); the table caption moves above its table, and `figureStyle: 'tabular'` aligns the digits. In the text, `Η :ref{id="tetragona" style="full"}` prints «Η Εικόνα 3.1» and `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: write the article in the Markdown, since εικόνα is feminine and πίνακας masculine.
 
 ### 4 · A figure labelled by MathJax
 
 <Excerpt region="figure" />
 
-An SVG drawn as an image cannot use the page's fonts, so its labels are MathJax paths from `renderMath`: `\mathrm{A}`, `\mathrm{B}` and `\Gamma` are the capitals Α, Β, Γ, since Alpha and Beta share their shapes with A and B. The figure takes `placement: { position: 'top' }` and half the measure, so it heads page 2 and the text of page 1 runs on beneath the theorem.
+An SVG drawn as an image cannot use the page's fonts, so its labels are MathJax paths from `renderMath`: `\mathrm{A}`, `\mathrm{B}` and `\Gamma` are the capitals Α, Β, Γ, since Alpha and Beta share their shapes with A and B. Translucent paper plates sit behind the side-length labels so they stay legible over the grid lines.
 
 ## Pitfalls
 

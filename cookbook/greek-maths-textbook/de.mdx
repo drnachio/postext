@@ -27,13 +27,13 @@ Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `locale: 'el'` 
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')` übergibt die eingebauten griechischen Typen, nach Kapitel gezählt ([Ressourcen](/de/docs/configuration-resources)). Nur die Legende der Tabelle wandert, über die Tabelle. Im Text druckt `Η :ref{id="tetragona" style="full"}` «Η Εικόνα 3.1» und `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: Schreiben Sie den Artikel ins Markdown, denn εικόνα ist weiblich und πίνακας männlich.
+`defaultResourceTypes('el')` übergibt die eingebauten griechischen Typen, nach Kapitel gezählt ([Ressourcen](/de/docs/configuration-resources)). Abbildungen erhalten `defaultPlacement: { position: 'top', width: 0.5, align: 'center' }`, damit Abbildung 3.1 im Druck oben auf Seite 2 steht (während `htmlViewer.overrides` sie im Fließtext auf `'here'` setzt); die Legende der Tabelle wandert über sie und `figureStyle: 'tabular'` richtet die Ziffern aus. Im Text druckt `Η :ref{id="tetragona" style="full"}` «Η Εικόνα 3.1» und `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: Schreiben Sie den Artikel ins Markdown, denn εικόνα ist weiblich und πίνακας männlich.
 
 ### 4 · Eine Abbildung mit MathJax-Beschriftung
 
 <Excerpt region="figure" />
 
-Ein als Bild gezeichnetes SVG kann die Schriften der Seite nicht nutzen; seine Beschriftungen sind daher MathJax-Pfade aus `renderMath`: `\mathrm{A}`, `\mathrm{B}` und `\Gamma` sind die Großbuchstaben Α, Β, Γ, da Alpha und Beta die Form von A und B teilen. Die Abbildung bekommt `placement: { position: 'top' }` und die halbe Satzbreite, so steht sie oben auf Seite 2, und der Text von Seite 1 läuft unter dem Lehrsatz weiter.
+Ein als Bild gezeichnetes SVG kann die Schriften der Seite nicht nutzen; seine Beschriftungen sind daher MathJax-Pfade aus `renderMath`: `\mathrm{A}`, `\mathrm{B}` und `\Gamma` sind die Großbuchstaben Α, Β, Γ, da Alpha und Beta die Form von A und B teilen. Durchscheinende weiße Felder hinter den Seitenlängen halten sie über dem Raster klar lesbar.
 
 ## Häufige Fehler
 

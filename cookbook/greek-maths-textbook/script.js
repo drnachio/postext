@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 203 · A Greek maths textbook page with formulas ═══════════════
 // https://postext.dev/en/cookbook/greek-maths-textbook
 // Code: MIT · Text: original (CC BY 4.0) · Figure: drawn in code (CC BY 4.0)
-// Fonts: Source Serif 4, Fira Sans (SIL OFL 1.1) · Needs postext ≥ 1.99.1
+// Fonts: Source Serif 4, Fira Sans (SIL OFL 1.1) · Needs postext ≥ 1.139.1
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, initMathEngine, renderMath,
   defaultResourceTypes,
@@ -90,16 +90,20 @@ const calloutStyles = [
 
 // #region labels: Εικόνα and Πίνακας from the locale, captions in the sans
 // defaultResourceTypes('el') hands over the built-in Greek types, Εικόνα and Πίνακας, numbered
-// 3.1 after the chapter; :ref{id="…"} writes «Εικόνα 3.1» in the text. Only the table's
-// caption moves, over its table, as school books set them.
-const resourceTypes = defaultResourceTypes(LOCALE).map((type) => (type.id === 'table'
-  ? { ...type, captionStyle: { position: 'above' } } : type));
+// 3.1 after the chapter; :ref{id="…"} writes «Εικόνα 3.1» in the text. Figures head a page at
+// half the measure; the table caption moves above its table, as school books set them.
+const resourceTypes = defaultResourceTypes(LOCALE).map((type) => {
+  if (type.id === 'figure') {
+    return { ...type, defaultPlacement: { position: 'top', width: 0.5, align: 'center' } };
+  }
+  return type.id === 'table' ? { ...type, captionStyle: { position: 'above' } } : type;
+});
 const captionStyle = { ...sans(9, 400, 'ink'), gap: mm(2.5), labelColor: col('teal'),
   note: { fontFamily: SANS, fontSize: pt(7.8), color: col('muted') } };
 const tableStyle = { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
   headerBackground: col('mist'), headerColor: col('teal'), headerFontFamily: SANS,
   headerFontSize: pt(9), bodyFontFamily: SANS, bodyFontSize: pt(9.5), bodyColor: col('ink'),
-  cellPadding: mm(1.6) };
+  figureStyle: 'tabular', cellPadding: mm(1.6) };
 // #endregion
 
 // Running heads: the book on the verso, the chapter on the recto, both in capitals.
@@ -116,24 +120,46 @@ const folio = (parity, edge, x) => ({ kind: 'text', id: `folio-${parity}`, parit
 const footer = { elements: [folio('even', 'bottom-left', OUTER),
   folio('odd', 'bottom-right', -OUTER)] };
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, inline figure, no print heads/folios.
+const screenOpener = [
+  { kind: 'box', id: 'band', style: { backgroundColor: col('teal') },
+    placement: { ...at('page', 'top-left'), size: { width: 'fill', height: mm(42) } } },
+  { kind: 'text', id: 'kicker', content: '{attr.kicker} {number}', align: 'left',
+    ...sans(10, 600, 'paper', { letterSpacing: pt(2.4), textTransform: 'uppercase' }),
+    placement: at('container', 'top-left', 0, 2) },
+  { kind: 'text', id: 'title', content: '{titleText}', align: 'left', overflow: 'wrap',
+    ...sans(26, 700, 'paper', { lineHeight: 1.1 }),
+    placement: { ...at('#kicker', 'below', 0, 2.5), size: { width: 'fill' } } },
+];
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16) } },
+  layout: { layoutType: 'single', fitFiguresToPage: true },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+    advancedDesign: { enabled: true, minHeight: mm(32), slot: { elements: screenOpener } } }] },
+  resourceTypes: resourceTypes.map((type) => (type.id === 'figure'
+    ? { ...type, defaultPlacement: { position: 'here', width: 0.55, align: 'center' } } : type)),
+  header: { elements: [] }, footer: { elements: [] },
+};
+
+const config = {
   locale: LOCALE, // written out, never LANG: the page is Greek in every edition
   resourceTypes, colorPalette, math, headingStyles, calloutStyles, captionStyle, tableStyle,
-  header, footer,
+  header, footer, htmlViewer: { overrides: screen },
   page: { width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
       mirror: true } },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('teal'),
-    referenceBold: false, firstLineIndent: mm(5), indentAfterHeading: false,
+    referenceBold: false, firstLineIndent: mm(5), indentAfterHeading: false, avoidRunts: true,
     minWordSpacing: 0.8, maxWordSpacing: 1.5, maxJustifyTracking: 10 }, // Greek words run long
-  headings: { fontFamily: SANS, color: col('ink'), levels: [chapter, section] },
+  headings: { fontFamily: SANS, color: col('ink'), levels: [chapter, section],
+    balancing: { maxLinesPerHeading: 1 } },
   orderedLists: { fontFamily: SANS, fontWeight: 700, color: col('teal'), marginTop: pt(0) },
   paragraphStyles: [{ id: 'colophon', ...sans(7.5, 400, 'muted'), lineHeight: pt(10),
     textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD),
     hyphenation: { enabled: false } }],
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The chapter (content.text.<lang>.md), then the colophon in the edition's language.
@@ -146,10 +172,15 @@ const markdown = [/* @content:text */ '', /* @content */ ''].join('\n\n');
 const U = 7; // mm to a unit of the grid
 const [FIG_W, FIG_H] = [12 * U, 13 * U]; // mm
 const R = (x) => Math.round(x * 100) / 100;
-function tex(markup, x, y, size, color = 'ink') { // centred on (x, y)
+function tex(markup, x, y, size, color = 'ink', pill = false) { // centred on (x, y)
   const r = renderMath(markup, false, 100);
   const k = size / 1000;
-  return `<g transform="translate(${R(x - (r.viewBox.width * k) / 2)} ${R(y + size * 0.35)}) `
+  const w = r.viewBox.width * k;
+  const badge = pill
+    ? `<rect x="${R(x - w / 2 - 1.5)}" y="${R(y - size * 0.56)}" width="${R(w + 3)}" `
+      + `height="${R(size * 1.38)}" rx="1.2" fill="${palette.paper}" fill-opacity="0.88"/>`
+    : '';
+  return badge + `<g transform="translate(${R(x - w / 2)} ${R(y + size * 0.35)}) `
     + `scale(${k})" fill="${palette[color]}">`
     + `${r.paths.map((p) => `<path d="${p.d}"/>`).join('')}</g>`;
 }
@@ -177,11 +208,12 @@ function squares() {
     + sq(B, unitBG, out, 5, '#7fb3ba') + poly([A, B, G], palette.paper, palette.ink);
   s += `<path d="M${A[0] + 2} ${A[1]}v-2h-2" fill="none" stroke="${palette.ink}" `
     + 'stroke-width="0.3"/>'; // the right angle
-  s += tex('\\mathrm{A}', A[0] - 2.2, A[1] + 2.4, 4) + tex('\\mathrm{B}', B[0] - 2.2, B[1] - 2.2, 4)
+  s += tex('\\mathrm{A}', A[0] - 2.2, A[1] + 2.4, 4) + tex('\\mathrm{B}', B[0] - 2.6, B[1] - 2.2, 4)
     + tex('\\Gamma', G[0] + 2.4, G[1] + 2.2, 4)
-    + tex('\\gamma = 3', A[0] - 1.5 * U, A[1] - 1.5 * U, 4)
-    + tex('\\beta = 4', A[0] + 2 * U, A[1] + 2 * U, 4)
-    + tex('\\alpha = 5', (B[0] + G[0]) / 2 + 2.5 * out[0], (B[1] + G[1]) / 2 + 2.5 * out[1], 4);
+    + tex('\\gamma = 3', A[0] - 1.5 * U, A[1] - 1.5 * U, 4, 'ink', true)
+    + tex('\\beta = 4', A[0] + 2 * U, A[1] + 2 * U, 4, 'ink', true)
+    + tex('\\alpha = 5', (B[0] + G[0]) / 2 + 2.5 * out[0],
+      (B[1] + G[1]) / 2 + 2.5 * out[1], 4, 'ink', true);
   // The three squares reach from 2 to 12 units across and from 1 to 12 down: a unit of
   // paper round them.
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${FIG_W * 10}" height="${FIG_H * 10}" `
@@ -203,8 +235,6 @@ const triples = { headerRowCount: 1, rows: [
 const resources = [
   { id: 'tetragona', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
     svg: { fileId: 'squares.svg', width: FIG_W * 10, height: FIG_H * 10 },
-    // At the head of a page, half the measure wide.
-    placement: { position: 'top', width: 0.5, align: 'center' },
     caption: 'Τα τετράγωνα στις πλευρές του ορθογώνιου τριγώνου ΑΒΓ με $\\beta = 4$ και '
       + '$\\gamma = 3$: τα 16 και τα 9 τετραγωνάκια μαζί είναι όσα τα 25 του τετραγώνου της '
       + 'υποτείνουσας.',
@@ -224,7 +254,7 @@ const FONTS = { // every face the pages paint, loaded before the first build
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('squares.svg', squares());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: 'Το Πυθαγόρειο θεώρημα' });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`); // text in the Fontsource faces; formulas and the figure as vector paths

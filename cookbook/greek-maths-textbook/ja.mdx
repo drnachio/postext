@@ -27,13 +27,13 @@ aliases: ["ギリシャ語", "教科書", "数学", "三平方の定理", "ピ�
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')`が章ごとに番号を振る組み込みのギリシャ語の種類を渡します（[リソース](/ja/docs/configuration-resources)）。変えるのは表のキャプションの位置だけで、表の上に置きます。本文の`Η :ref{id="tetragona" style="full"}`は«Η Εικόνα 3.1»、`Ο :ref{id="triades" style="full"}`は«Ο Πίνακας 3.1»と印刷されます。εικόναは女性名詞、πίνακαςは男性名詞なので、冠詞はMarkdownに書きます。
+`defaultResourceTypes('el')`が章ごとに番号を振る組み込みのギリシャ語の種類を渡します（[リソース](/ja/docs/configuration-resources)）。図には`defaultPlacement: { position: 'top', width: 0.5, align: 'center' }`を与え、印刷では2ページ目の頭に置きます（画面の連続表示では`htmlViewer.overrides`で`'here'`に切り替えます）。表のキャプションは表の上に移し、`figureStyle: 'tabular'`で数字を揃えます。本文の`Η :ref{id="tetragona" style="full"}`は«Η Εικόνα 3.1»、`Ο :ref{id="triades" style="full"}`は«Ο Πίνακας 3.1»と印刷されます。εικόναは女性名詞、πίνακαςは男性名詞なので、冠詞はMarkdownに書きます。
 
 ### 4 · MathJaxでラベルを付けた図
 
 <Excerpt region="figure" />
 
-画像として描くSVGはページの書体を使えないので、ラベルは`renderMath`が返すMathJaxのパスです。`\mathrm{A}`、`\mathrm{B}`、`\Gamma`が大文字のΑ、Β、Γになります。アルファとベータはAとBと同じ形だからです。図は`placement: { position: 'top' }`で行長の半分の幅にし、2ページ目の頭に置くので、1ページ目の本文は定理の下に続きます。
+画像として描くSVGはページの書体を使えないので、ラベルは`renderMath`が返すMathJaxのパスです。`\mathrm{A}`、`\mathrm{B}`、`\Gamma`が大文字のΑ、Β、Γになります。アルファとベータはAとBと同じ形だからです。各辺のラベルの背後に半透明の白地を敷き、格子線の上でも読みやすくしています。
 
 ## よくあるつまずき
 

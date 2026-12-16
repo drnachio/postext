@@ -27,13 +27,13 @@ O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'el'` hifeniz
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')` entrega os tipos gregos embutidos, numerados por capítulo ([recursos](/pt/docs/configuration-resources)). Só a legenda da tabela muda de lugar, acima dela. No texto, `Η :ref{id="tetragona" style="full"}` imprime «Η Εικόνα 3.1» e `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: escreva o artigo no Markdown, porque εικόνα é feminino e πίνακας masculino.
+`defaultResourceTypes('el')` entrega os tipos gregos embutidos, numerados por capítulo ([recursos](/pt/docs/configuration-resources)). As figuras recebem `defaultPlacement: { position: 'top', width: 0.5, align: 'center' }` para abrir a página 2 no papel (enquanto `htmlViewer.overrides` muda para `'here'` na tela); a legenda da tabela sobe acima dela e `figureStyle: 'tabular'` alinha os algarismos. No texto, `Η :ref{id="tetragona" style="full"}` imprime «Η Εικόνα 3.1» e `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: escreva o artigo no Markdown, porque εικόνα é feminino e πίνακας masculino.
 
 ### 4 · Uma figura rotulada pelo MathJax
 
 <Excerpt region="figure" />
 
-Um SVG desenhado como imagem não pode usar as fontes da página, então os rótulos são traçados do MathJax obtidos com `renderMath`: `\mathrm{A}`, `\mathrm{B}` e `\Gamma` são as maiúsculas Α, Β, Γ, já que alfa e beta têm a forma de A e B. A figura leva `placement: { position: 'top' }` e meia mancha, então abre a página 2 e o texto da página 1 continua sob o teorema.
+Um SVG desenhado como imagem não pode usar as fontes da página, então os rótulos são traçados do MathJax obtidos com `renderMath`: `\mathrm{A}`, `\mathrm{B}` e `\Gamma` são as maiúsculas Α, Β, Γ, já que alfa e beta têm a forma de A e B. Placas translúcidas de papel sob os rótulos dos lados mantêm a leitura nítida sobre a grade.
 
 ## Erros comuns
 

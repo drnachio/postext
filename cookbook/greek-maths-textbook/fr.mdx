@@ -27,13 +27,13 @@ Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'el'` 
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')` livre les types grecs intégrés, numérotés par chapitre ([ressources](/fr/docs/configuration-resources)). Seule la légende du tableau change de place, au-dessus de lui. Dans le texte, `Η :ref{id="tetragona" style="full"}` imprime « Η Εικόνα 3.1 » et `Ο :ref{id="triades" style="full"}` « Ο Πίνακας 3.1 » : écrivez l’article dans le Markdown, car εικόνα est féminin et πίνακας masculin.
+`defaultResourceTypes('el')` livre les types grecs intégrés, numérotés par chapitre ([ressources](/fr/docs/configuration-resources)). Les figures prennent `defaultPlacement: { position: 'top', width: 0.5, align: 'center' }` pour ouvrir la page 2 en papier (tandis que `htmlViewer.overrides` les passe à `'here'` à l’écran) ; la légende du tableau monte au-dessus et `figureStyle: 'tabular'` aligne les chiffres. Dans le texte, `Η :ref{id="tetragona" style="full"}` imprime « Η Εικόνα 3.1 » et `Ο :ref{id="triades" style="full"}` « Ο Πίνακας 3.1 » : écrivez l’article dans le Markdown, car εικόνα est féminin et πίνακας masculin.
 
 ### 4 · Une figure étiquetée par MathJax
 
 <Excerpt region="figure" />
 
-Un SVG dessiné comme image ne peut pas employer les fontes de la page ; ses étiquettes sont donc des tracés MathJax obtenus par `renderMath` : `\mathrm{A}`, `\mathrm{B}` et `\Gamma` sont les capitales Α, Β, Γ, puisque alpha et bêta ont la forme de A et B. La figure prend `placement: { position: 'top' }` et la moitié de la justification ; elle ouvre la page 2 et le texte de la page 1 continue sous le théorème.
+Un SVG dessiné comme image ne peut pas employer les fontes de la page ; ses étiquettes sont donc des tracés MathJax obtenus par `renderMath` : `\mathrm{A}`, `\mathrm{B}` et `\Gamma` sont les capitales Α, Β, Γ, puisque alpha et bêta ont la forme de A et B. Des cartouches translucides derrière les longueurs des côtés les gardent lisibles sur le quadrillage.
 
 ## Erreurs fréquentes
 

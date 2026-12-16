@@ -27,13 +27,13 @@ El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'el'
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')` entrega los tipos griegos incorporados, numerados por capítulo ([recursos](/es/docs/configuration-resources)). Solo el pie de la tabla cambia de sitio, encima de ella. En el texto, `Η :ref{id="tetragona" style="full"}` imprime «Η Εικόνα 3.1» y `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: escribe el artículo en el Markdown, porque εικόνα es femenino y πίνακας masculino.
+`defaultResourceTypes('el')` entrega los tipos griegos incorporados, numerados por capítulo ([recursos](/es/docs/configuration-resources)). Las figuras llevan `defaultPlacement: { position: 'top', width: 0.5, align: 'center' }` para encabezar la página 2 en imprenta (y `htmlViewer.overrides` las pasa a `'here'` en pantalla); el pie de la tabla sube encima de ella y `figureStyle: 'tabular'` alinea las cifras. En el texto, `Η :ref{id="tetragona" style="full"}` imprime «Η Εικόνα 3.1» y `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: escribe el artículo en el Markdown, porque εικόνα es femenino y πίνακας masculino.
 
 ### 4 · Una figura rotulada por MathJax
 
 <Excerpt region="figure" />
 
-Un SVG dibujado como imagen no puede usar las fuentes de la página, así que sus rótulos son trazados de MathJax que da `renderMath`: `\mathrm{A}`, `\mathrm{B}` y `\Gamma` son las mayúsculas Α, Β, Γ, porque alfa y beta comparten forma con A y B. La figura lleva `placement: { position: 'top' }` y media caja, así que encabeza la página 2 y el texto de la página 1 sigue bajo el teorema.
+Un SVG dibujado como imagen no puede usar las fuentes de la página, así que sus rótulos son trazados de MathJax que da `renderMath`: `\mathrm{A}`, `\mathrm{B}` y `\Gamma` son las mayúsculas Α, Β, Γ, porque alfa y beta comparten forma con A y B. Detrás de los rótulos de los lados hay placas translúcidas de papel para que no choquen con la cuadrícula.
 
 ## Errores frecuentes
 
