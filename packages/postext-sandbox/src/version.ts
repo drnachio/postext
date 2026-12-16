@@ -1,2 +1,2 @@
 /** The version of postext-sandbox, written by scripts/version.mjs. */
-export const SANDBOX_VERSION = '1.138.2';
+export const SANDBOX_VERSION = '1.138.3';
