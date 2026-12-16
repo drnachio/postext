@@ -107,6 +107,7 @@ import re
 import shutil
 import statistics
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -477,11 +478,35 @@ def open_pdf(path: str | Path) -> fitz.Document:
     return fitz.open(str(path))
 
 
+def derotate_page(page: fitz.Page) -> None:
+    """Bake a nonzero /Rotate into the page's content stream and MediaBox
+    so rawdict, drawings, bboxlog, texttrace and get_pixmap share one
+    visual coordinate space, while preserving rotated CropBox and TrimBox."""
+    if not page.rotation:
+        return
+    mb, cb, tb = page.mediabox, page.cropbox, page.trimbox
+    has_cb = cb != mb
+    has_tb = tb != cb
+    rm = page.rotation_matrix
+    new_cb = cb * rm
+    new_tb = tb * rm
+    page.remove_rotation()
+    dx, dy = page.cropbox.x0, page.cropbox.y0
+    if has_cb:
+        rcb = fitz.Rect(new_cb.x0 + dx, new_cb.y0 + dy, new_cb.x1 + dx, new_cb.y1 + dy) & page.mediabox
+        if rcb.width > 10 and rcb.height > 10:
+            page.set_cropbox(rcb)
+    if has_tb:
+        rtb = fitz.Rect(new_tb.x0 + dx, new_tb.y0 + dy, new_tb.x1 + dx, new_tb.y1 + dy) & page.cropbox
+        if rtb.width > 10 and rtb.height > 10:
+            page.set_trimbox(rtb)
+
+
 def trim_origin(page: fitz.Page) -> tuple[float, float, float, float]:
     """(x0, y0) of the trim box in page points, and its width and height in mm."""
     r = page.rect
     try:
-        tb = page.trimbox
+        tb = page.trimbox * page.rotation_matrix if page.rotation else page.trimbox
         if tb.width > 10 and tb.height > 10 and r.contains(tb):
             r = tb
     except Exception:
@@ -543,16 +568,19 @@ class Renders:
         self.k = CHECK_DPI / 72
         doc = fitz.open(str(pdf_path))
         page = doc[pno]
+        derotate_page(page)
         self.rect = page.rect
         self.rgb = self._pix(page, rgb=True)
         doc2 = fitz.open(str(pdf_path))
         p2 = doc2[pno]
+        derotate_page(p2)
         p2.add_redact_annot(p2.rect, fill=False)
         p2.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE, graphics=fitz.PDF_REDACT_LINE_ART_NONE,
                             text=fitz.PDF_REDACT_TEXT_REMOVE)
         self.bare = self._pix(p2, rgb=True)
         doc3 = fitz.open(str(pdf_path))
         p3 = doc3[pno]
+        derotate_page(p3)
         p3.add_redact_annot(p3.rect, fill=False)
         p3.apply_redactions(images=fitz.PDF_REDACT_IMAGE_REMOVE, graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
                             text=fitz.PDF_REDACT_TEXT_NONE)
@@ -880,7 +908,8 @@ def read_lines(pdf_path: str | Path, page: fitz.Page, fonts: Fonts, origin: tupl
     trim = (0.0, 0.0, w_mm, h_mm)
     pieces: list[Line] = []
     hidden: list[str] = []
-    raw = page.get_text("rawdict", flags=FLAGS)
+    src_page = renders._pages[0] if page.rotation else page
+    raw = src_page.get_text("rawdict", flags=FLAGS)
     inked = [tuple(s["bbox"]) for b in raw["blocks"] if b.get("type", 0) == 0 for l in b["lines"] for s in l["spans"]
              if any(ch["c"].strip() for ch in s["chars"])]
 
@@ -5899,7 +5928,7 @@ def parse_pages(spec: str, n: int) -> list[int]:
 
 
 def name_frames_by_role(args: argparse.Namespace, doc: fitz.Document, built: list[dict], library: dict,
-                        figures: list[dict]) -> list[dict]:
+                        figures: list[dict], source_path: str | Path | None = None) -> list[dict]:
     """Rename every frame of the draft from its position on its page
     (`box-4`) to its role (#998), with `template_dedupe.name_frames`: in the
     templates, the page Markdown, the figure list, the regions and the
@@ -5922,7 +5951,7 @@ def name_frames_by_role(args: argparse.Namespace, doc: fitz.Document, built: lis
                 fr["parent"] = names.get(fr["parent"], fr["parent"])
         if args.overlay:
             pno = page["regions"]["page"] - 1
-            write_overlay(args.source, pno, trim_origin(doc[pno]), page["frames"],
+            write_overlay(source_path or args.source, pno, trim_origin(doc[pno]), page["frames"],
                           Path(args.out) / "overlay" / f"p{pno + 1:02d}.png")
     for fig in figures:
         fig["slot"] = slots.get(fig["resource"], fig["slot"])
@@ -5939,14 +5968,34 @@ def cmd_extract(args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     doc = open_pdf(args.source)
     pages = parse_pages(args.pages or f"1-{doc.page_count}", doc.page_count)
+    rot_tmp: tempfile.TemporaryDirectory | None = None
+    work_source: str | Path = args.source
+    if any(doc[p - 1].rotation for p in pages):
+        rot_tmp = tempfile.TemporaryDirectory()
+        for p in pages:
+            derotate_page(doc[p - 1])
+        work_source = Path(rot_tmp.name) / "derotated.pdf"
+        doc.save(str(work_source))
+        doc.close()
+        doc = open_pdf(work_source)
+    try:
+        return _cmd_extract_with_doc(args, fonts, out, doc, pages, work_source)
+    finally:
+        doc.close()
+        if rot_tmp is not None:
+            rot_tmp.cleanup()
+
+
+def _cmd_extract_with_doc(args: argparse.Namespace, fonts: Fonts, out: Path, doc: fitz.Document,
+                          pages: list[int], work_source: str | Path) -> int:
     # pass 1: the printed text of every page, the body size and the heading sizes
     caches = {}
     sizes: dict[float, int] = {}
     for p in pages:
         page = doc[p - 1]
         origin = trim_origin(page)
-        renders = Renders(args.source, p - 1)
-        lines, hidden = read_lines(args.source, page, fonts, origin, renders)
+        renders = Renders(work_source, p - 1)
+        lines, hidden = read_lines(work_source, page, fonts, origin, renders)
         # ruled grids with text are tables: their words, rules and fills are the table's
         tables = grid_tables(page, origin, lines, args)
         if tables:
@@ -5994,7 +6043,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
         ctx["mark_ids"][col] = sid
         mark_styles.append({"id": sid, "_hex": col})
     for p in pages:
-        built.append(build_page(args.source, doc, p - 1, fonts, args, ctx, caches[p]))
+        built.append(build_page(work_source, doc, p - 1, fonts, args, ctx, caches[p]))
         print(f"p. {p}: " + ", ".join(f"{v} {k}" for k, v in built[-1]["report"]["frames"].items() if v), file=sys.stderr)
 
     # the library: styles deduplicated exactly, ids by role
@@ -6089,7 +6138,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
     # frame names by role: by request, and for a run of one page, which dedupe has nothing to merge in
     frame_names: list[dict] = []
     if args.name_frames == "always" or (args.name_frames == "auto" and len(built) == 1):
-        frame_names = name_frames_by_role(args, doc, built, library, figures)
+        frame_names = name_frames_by_role(args, doc, built, library, figures, source_path=work_source)
 
     (out / "library.json").write_text(json.dumps(library, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (out / "resources.json").write_text(json.dumps(resources, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
