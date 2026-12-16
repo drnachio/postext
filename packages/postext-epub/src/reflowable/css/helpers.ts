@@ -88,13 +88,18 @@ export function hexLuminance(hex: string | undefined): number | undefined {
   return 0.2126 * ch(0) + 0.7152 * ch(2) + 0.0722 * ch(4);
 }
 
-/** Fall back from a near-white ink meant for a dropped dark print background
- *  to a legible dark ink on bare reflowable pages (#2245, #2304). */
+/** Relative luminance above which an ink has < 2.1:1 contrast on white and
+ *  was meant for a dark print cover/plate (gold, moss, cream, white; #2305). */
+export const LIGHT_INK_LUMINANCE = 0.45;
+
+/** Fall back from a light ink meant for a dropped dark print background
+ *  to a legible dark ink on bare reflowable pages (#2245, #2304, #2305). */
 export function legibleOnLight(
   c: ColorValue | undefined,
-  ...fallbacks: (ColorValue | undefined)[]
+  fallbacks: readonly (ColorValue | undefined)[],
+  maxLuminance = 0.85,
 ): ColorValue | undefined {
-  if ((hexLuminance(c?.hex) ?? 0) <= 0.85) return c;
+  if ((hexLuminance(c?.hex) ?? 0) <= maxLuminance) return c;
   for (const fb of fallbacks) {
     if ((hexLuminance(fb?.hex) ?? 1) <= 0.5) return fb;
   }

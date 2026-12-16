@@ -9,9 +9,13 @@ author: "Edgar Allan Poe"
 
 # Note on the text {style="colophon"}
 
+:::paragraphs{style="note"}
 Edgar Allan Poe’s tale first appeared as “Life in Death” in *Graham’s Magazine* in April 1842. This shorter text is the one he printed in the *Broadway Journal* in 1845, under the title it has kept since.
 
 The cover is a damask with an oval window cut through it, and the window is the frame of the portrait beneath.
+
+Set in EB Garamond and Cormorant Garamond (SIL OFL).
+:::
 
 # The Oval Portrait {style="tale"}
 

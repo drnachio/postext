@@ -62,4 +62,22 @@ describe('near-white heading contrast guard in reflowable EPUB (#2245)', () => {
     expect(decls(rules, 'p.ps-colophon, div.pt-verse.ps-colophon, div.pt-stanza.ps-colophon')).toContain('color: #2a2420');
     expect(decls(rules, 'aside.pt-callout-dusk p.ps-colophon')).toContain('color: #fff9ec');
   });
+
+  it('guards low-contrast gold inks meant for dark covers while restoring them in dark callouts (#2305)', () => {
+    const doc = layOut(
+      '# About {style="back"}\n\n:::paragraphs{style="blurb"}\nBlurb.\n:::\n\n:::box{style="velvet"}\n:::paragraphs{style="blurb"}\nInside velvet.\n:::\n:::',
+      {
+        ...baseConfig,
+        bodyText: { color: hex('#2b2320') },
+        headings: { color: hex('#2b2320') },
+        headingStyles: [{ id: 'back', palette: { paper: '#2a0d10' } }],
+        paragraphStyles: [{ id: 'blurb', color: hex('#d9b36c') }],
+        calloutStyles: [{ id: 'velvet', backgroundEnabled: true, background: hex('#160c0b') }],
+      },
+    );
+    const rules = bookStylesheet(doc.config, '', { vertical: false, calloutParaStyles: ['velvet\u0000blurb'] }).rules;
+
+    expect(decls(rules, 'p.ps-blurb, div.pt-verse.ps-blurb, div.pt-stanza.ps-blurb')).toContain('color: #2b2320');
+    expect(decls(rules, 'aside.pt-callout-velvet p.ps-blurb')).toContain('color: #d9b36c');
+  });
 });

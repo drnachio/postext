@@ -46,8 +46,8 @@
     "print-ready-pdf"
   ],
   "engine": {
-    "postext": "1.84.0",
-    "postextPdf": "1.84.0"
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5"
   },
   "kit": [
     "core",
@@ -70,7 +70,7 @@
       "width": 1280,
       "height": 900
     },
-    "pages": [1, 2, 3, 4, 5, 7, 8, 9, 10],
+    "pages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     "expect": {
       "pages": [
         10,
@@ -164,5 +164,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-13",
-  "updated": "2026-11-13"
+  "updated": "2026-12-16"
 }

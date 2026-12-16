@@ -1,6 +1,6 @@
 // The book stylesheet's rules for the body text, the headings, quotations and
 // lists (#1276: split out of css.ts).
-import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, legibleOnLight } from './helpers.js';
+import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, hexLuminance, legibleOnLight, LIGHT_INK_LUMINANCE } from './helpers.js';
 import { round, idOf } from '../inline.js';
 import { dimensionToPx, linkStyleFor, type ResolvedConfig, type Dimension, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -145,7 +145,7 @@ export function createTextRules(deps: TextRulesDeps) {
     // become invisible on white pages and part openers (#2245). Fall back to a
     // legible dark ink on bare pages; dark-background callouts restore the
     // light heading colour in boxes.ts.
-    const headingColor = legibleOnLight(level.color, headings.color, body.color);
+    const headingColor = legibleOnLight(level.color, [headings.color, body.color]);
     const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
@@ -190,7 +190,11 @@ export function createTextRules(deps: TextRulesDeps) {
       sPx !== undefined && `font-size: ${round(sPx / bodyPx)}em`,
       o.fontWeight !== undefined && `font-weight: ${o.fontWeight}`,
       o.italic !== undefined && `font-style: ${o.italic ? 'italic' : 'normal'}`,
-      o.color && color(legibleOnLight(o.color, headings.color, body.color)),
+      o.color && color(legibleOnLight(
+        o.color,
+        [headings.color, body.color],
+        (hexLuminance(style.palette.paper) ?? 1) < 0.45 ? LIGHT_INK_LUMINANCE : 0.85,
+      )),
       o.textTransform && `text-transform: ${o.textTransform === 'uppercase' ? 'uppercase' : 'none'}`,
       restoreMargins && bm('1.5em', '0.5em'),
       'indent' in o && `margin-inline-start: ${o.indent ? `${round(px(o.indent) / (sPx ?? bodyPx))}${sPx !== undefined ? 'em' : 'rem'}` : '0'}`,
