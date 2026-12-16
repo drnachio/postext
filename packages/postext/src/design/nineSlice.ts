@@ -3,7 +3,7 @@
 // into normalized `(src, dst)` patches shared identically by Canvas, HTML/EPUB
 // and PDF backends.
 
-import { createBoundingBox, type BoundingBox, type VDTImageSlicePatch } from '../vdt.js';
+import { createBoundingBox, type VDTImageSlicePatch } from '../vdt.js';
 
 export interface NineSliceInsetsPx {
   top: number;
