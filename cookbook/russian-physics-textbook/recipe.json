@@ -56,8 +56,8 @@
     "exam-paper"
   ],
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "math": true
   },
   "kit": [
@@ -80,10 +80,10 @@
     "card": "crop",
     "focus": {
       "page": 1,
-      "x": 0.1,
+      "x": 0,
       "y": 0,
-      "w": 0.8,
-      "h": 0.75
+      "w": 1,
+      "h": 0.855
     },
     "pages": "all"
   },
@@ -115,7 +115,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-02",
-  "updated": "2026-12-02",
+  "updated": "2026-12-16",
   "folio": {
     "paper": {
       "type": "uncoated",

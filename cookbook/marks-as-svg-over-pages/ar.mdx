@@ -49,6 +49,6 @@ shots: ["تقرير بروفة مصنوع من صور صفحات PNG والعل�
 تذهب راية الملاحظة افتراضيًا إلى الهامش الأقرب؛ أما `noteSide: 'end'` فترسلها كلها إلى الهامش الأيمن لهذه الصفحة التي تُقرأ من اليسار إلى اليمين.
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```

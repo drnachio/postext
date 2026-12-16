@@ -4,7 +4,7 @@ summary: "Les correccions d'un editor sobre una pàgina de conte a postext-viewe
 plain: "La primera pàgina d'un conte amb les correccions de l'editor, com les mostra una eina de proves: paraules ratllades, paraules noves escrites a sobre i una marca on falta una paraula. Una llista al costat les anomena."
 description: "Supressions, substitucions i insercions sobre pàgines de postext-viewer: cada correcció és un rang del Markdown amb el seu text; annotationclick l'enllaça."
 aliases: ["correcció de proves", "correccions", "ratllar", "substituir", "inserir", "marca de supressió", "signe d'inserció", "annotationclick", "marques de l'editor"]
-shots: ["La primera prova amb cinc correccions dibuixades a la pàgina: paraules ratllades, substitucions escrites damunt la línia i un signe d'inserció, cadascuna anomenada a la llista del costat.", "L'última correcció triada a la llista: la paraula «in», que va davant de «the dark», marcada amb un signe d'inserció entre les línies."]
+shots: ["La primera prova amb cinc correccions dibuixades a la pàgina: paraules ratllades, substitucions escrites damunt la línia i un signe d'inserció, cadascuna anomenada a la llista del costat.", "L'última correcció triada a la llista: l'«arriba» sobrer de l'últim paràgraf, ratllat en vermell, que el visor porta a la vista en desplaçar la pàgina."]
 ---
 
 ## Què compondràs
@@ -17,7 +17,7 @@ La pàgina inicial d'un conte, *Andén dos*, amb les correccions de primeres pro
 
 <Excerpt region="page" />
 
-Les etiquetes de substitució i d'inserció van a 0,62 del cos del text i s'aguanten just damunt la línia que corregeixen, a l'interlineat. Un cos 10 sobre 16 els deixa lloc, així que l'etiqueta tapa poc de la línia de dalt; amb l'interlineat just, les etiquetes porten un fons del color del paper que manté llegibles totes dues.
+Les etiquetes de substitució i d'inserció van a 0,62 del cos del text i s'aguanten just damunt la línia que corregeixen, a l'interlineat. Un cos 10 sobre 17 els deixa lloc per salvar la línia de dalt; en passar `marks: { paper: palette.paper }`, el fons de cada etiqueta iguala el to càlid del paper de proves.
 
 ### 2 · Desa cada correcció com un rang
 
@@ -48,5 +48,6 @@ Les marques componen el seu propi text en `system-ui` si no se'ls diu una altra 
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```

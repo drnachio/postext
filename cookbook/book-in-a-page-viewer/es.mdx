@@ -10,7 +10,7 @@ shots: ["El visor al abrirse: una página entera de Harina, agua y sal a la vist
 
 ## Lo que vas a componer
 
-El tercer capítulo de *Harina, agua y sal*, un manual de panadería en página de 140 × 210 mm, mostrado dentro de una web como un sistema de edición muestra las pruebas. Las páginas bajan por una columna oscura, cada una en su hoja blanca, y encima va una barra con los mandos que busca quien corrige: atrás y adelante, alejar y acercar, ajustar al ancho, ver la página entera y un contador que dice «Página 2 de 3». La barra es del sitio. El visor pinta las páginas, sigue el desplazamiento y avisa de cada cambio de página y de zoom; el sitio dibuja sus botones a partir de esos avisos.
+El tercer capítulo de *Harina, agua y sal*, un manual de panadería en página de 140 × 210 mm, mostrado dentro de una web como un sistema de edición muestra las pruebas. Las páginas bajan por una columna oscura, cada una en su hoja de tono crema cálido, y encima va una barra con los mandos que busca quien corrige: atrás y adelante, alejar y acercar, ajustar al ancho, ver la página entera y un contador que dice «Página 2 de 3». La barra es del sitio. El visor pinta las páginas, sigue el desplazamiento y avisa de cada cambio de página y de zoom; el sitio dibuja sus botones y su estado activo a partir de esos avisos.
 
 ## Elaboración
 
@@ -22,13 +22,13 @@ El visor llega al 300 %, así que la página tiene que resistirlo: una apertura 
 
 ### 2 · Abre el visor y escúchalo
 
-El código es [la respuesta corta](#la-respuesta-corta) de arriba. `createViewer` llena su contenedor, así que el contenedor necesita una altura, aquí la de la ventana menos la barra. En su primer fotograma el visor comunica el zoom y la página con que abre, así que la barra solo escucha `zoomchange` y `pagechange`. Los botones de zoom multiplican el zoom actual; el visor lo limita a `minZoom` y `maxZoom` y conserva el punto que estaba a la vista.
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `createViewer` llena su contenedor, así que el contenedor necesita una altura, aquí la de la ventana menos la barra. En su primer fotograma el visor comunica el zoom y la página con que abre, así que la barra solo escucha `zoomchange` y `pagechange`. Los botones de zoom multiplican el zoom actual y se desactivan al llegar a `minZoom` y `maxZoom`, mientras los de ajuste marcan su estado activo (`aria-pressed`) y lo borran si cambia el zoom a mano, por teclado o con la rueda.
 
 ### 3 · Nómbralo todo en la lengua del lector
 
 <Excerpt region="labels" />
 
-El visor nombra su región y cada página para los lectores de pantalla («Página 3 de 41») y anuncia el tamaño de una selección. En inglés no necesita nada; la edición española le pasa sus propias `labels`, y los botones de la barra llevan nombre porque dos de ellos solo muestran una flecha o un signo. La documentación del [visor de páginas](/es/docs/integration-viewer) recoge todas las etiquetas y opciones.
+El visor nombra su región y cada página para los lectores de pantalla («Página 3 de 41») y anuncia el tamaño de una selección. En inglés no necesita nada; la edición española le pasa sus propias `labels`, y los botones de la barra llevan nombre porque cuatro de ellos solo muestran una flecha o un signo. La documentación del [visor de páginas](/es/docs/integration-viewer) recoge todas las etiquetas y opciones.
 
 ## Variantes
 

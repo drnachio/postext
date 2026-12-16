@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 210 · A Kazakh anthology of six languages of the steppe ═══
 // https://postext.dev/en/cookbook/abai-kazakh-anthology
 // Code: MIT · Text: Abai, Toktogul, Tukay, Akmulla, Natsagdorj, Rudaki (PD) · Ornament: code
-// Fonts: Alegreya, Alegreya Sans, Piazzolla (SIL OFL 1.1) · Needs postext ≥ 1.100.0
+// Fonts: Alegreya, Alegreya Sans, Piazzolla (SIL OFL 1.1) · Needs postext ≥ 1.139.1
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -50,7 +50,7 @@ const bodyText = {
   fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
   boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('red'),
   textAlign: 'justify', firstLineIndent: em(1.5), minWordSpacing: 0.75, maxWordSpacing: 1.7,
-  maxJustifyTracking: 15,
+  maxJustifyTracking: 15, avoidRunts: true,
   hyphenation: { leftMin: 2, rightMin: 2 }, verse,
 };
 // The glosses are Kazakh, whatever the language of the word: жеме — сөгіс, кінә.
@@ -154,7 +154,39 @@ const footer = { elements: [ // the title on the verso, the poet on the recto
   folio('odd-author', '{attr.author}', 'odd', 'bottom-right', -OUTER - 9, right),
   folio('odd-folio', '{pageNumber}', 'odd', 'bottom-right', -OUTER, { ...right, ...bold }),
 ] };
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, container-fitted panels, no folios.
+const openerScreen = { enabled: true, minHeight: mm(59), slot: { elements: [
+  image('panel', 'panel-{attr.tone}', { ...at('container', 'top-left'), ...fill }),
+  text('number', '{number}', DISPLAY, 16, 700, 'cream', at('container', 'top-left', 8, 4)),
+  text('title', '{titleText}', DISPLAY, 20, 800, 'cream', at('container', 'top-left', 8, 10.5)),
+  text('author', '{attr.author}', SANS, 11.5, 700, 'cream', at('container', 'top-left', 8, 23)),
+  text('when', '{attr.when} · {attr.tongue}', SANS, 10.5, 400, 'cream',
+    at('container', 'top-right', -8, 23.3), { align: 'right' }),
+] } };
+const coverScreen = { ...cover, marginBottom: mm(4), advancedDesign: { enabled: true,
+  minHeight: mm(95), slot: { elements: [
+    image('rug', 'rug', { ...at('container', 'top-left'), ...fill }),
+    text('title', '{titleText}', DISPLAY, 38, 800, 'red', at('#rug', 'below', 0, 7)),
+    text('subtitle', '{subtitle}', SANS, 12.5, 400, 'ink', at('#title', 'below', 0, 0.5)),
+  ] } } };
+const runOnScreen = { ...runOn, marginTop: mm(10), advancedDesign: { enabled: true,
+  minHeight: mm(21), slot: { elements: [
+    image('strip', 'strip', { ...at('container', 'top-left'), ...fill }),
+    text('number', '{number}', DISPLAY, 13, 700, 'red', at('#strip', 'below', 0, 3.2)),
+    text('title', '{titleText}', DISPLAY, 17, 800, 'red', at('#strip', 'below', 9, 2)),
+    text('tongue', '{attr.tongue}', SANS, 10, 400, 'muted',
+      { ...at('#strip', 'below', 0, 4.2), ...fill }, { align: 'right' }),
+  ] } } };
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16) } },
+  header: { elements: [] }, footer: { elements: [] },
+  footnotes: { placement: 'chapterEnd', chapterEndAlign: 'text', numbering: 'chapter' },
+  headings: { levels: [{ level: 1, numberingTemplate: '{1:I}', marginTop: mm(12),
+    marginBottom: pt(0), breakBefore: { enabled: false }, advancedDesign: openerScreen }] },
+  headingStyles: [coverScreen, runOnScreen],
+};
+
+const config = {
   locale: LOCALE, // written out, never LANG: the book is Kazakh in every edition
   colorPalette, bodyText, footnotes, toc, footer, header: { elements: [] },
   page: { sizePreset: '60x90/16', dpi: 150, backgroundColor: col('cream'), margins: {
@@ -163,11 +195,11 @@ const config = () => ({
   headings: { fontFamily: DISPLAY, fontWeight: 800, color: col('red'), levels: [
     { level: 1, numberingTemplate: '{1:I}', advancedDesign: opener, marginBottom: pt(0),
       breakBefore: { enabled: true, parity: 'any' } }] },
-  headingStyles: [cover, runOn],
+  headingStyles: [cover, runOn], htmlViewer: { overrides: screen },
   paragraphStyles: [{ id: 'colophon', fontFamily: SANS, fontSize: pt(8.2), lineHeight: pt(11),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD),
     hyphenation: { locale: LANG, enabled: false } }],
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The anthology (content.text.<lang>.md), then its colophon in the edition's language.
@@ -179,12 +211,12 @@ const resources = Object.entries(ART).map(([id, { width, height }]) => ({ id, ty
 const FONTS = { // every face the pages use, with the cyrillic-ext files its letters need
   Alegreya: ['400'],
   'Alegreya Sans': ['400', '700'],
-  Piazzolla: ['700', '800'],
+  Piazzolla: ['400', '700', '800'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-for (const [id, { markup }] of Object.entries(ART)) await loadSvg(`${id}.svg`, markup);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
+await Promise.all(Object.entries(ART).map(([id, { markup }]) => loadSvg(`${id}.svg`, markup)));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config,
   kitCyrillicFonts(FONTS));
 showPages(doc, { title: 'Дала үні' });
 offerPdf(() => renderToPdf(doc, { fontProvider: cyrillicPdfProvider, resourceBytes: imageBytes }),

@@ -1,16 +1,16 @@
 ---
 title: "Resaltados a partir de una lista de rangos"
 summary: "Los registros de una herramienta de revisión, cada uno un rango del Markdown y un veredicto, pintados como resaltados de tres colores con setAnnotations."
-plain: "Un artículo sobre los plátanos de Londres tal como lo ve quien comprueba los datos: las afirmaciones revisadas salen sombreadas en amarillo, azul o rosa según el veredicto, y una lista al lado las nombra. Al pulsar una, la página va a ella."
-description: "Rangos del Markdown guardados, pintados como resaltados en postext-viewer con setAnnotations, un color por veredicto, y una lista que lleva a cada uno."
+plain: "Un artículo sobre los plátanos de Londres tal como lo ve la verificación de datos: las afirmaciones revisadas salen en amarillo, azul o rosa según el veredicto, y una lista con filtros las nombra al lado. Al pulsar una, la página va a ella."
+description: "Rangos del Markdown guardados, pintados como resaltados en postext-viewer con setAnnotations, filtrables por veredicto, y una lista que lleva a cada uno."
 question: "¿Cómo dibujo resaltados sobre las páginas a partir de una lista de rangos del Markdown?"
 aliases: ["setAnnotations", "resaltado", "anotaciones", "revealAnnotation", "verificación de datos", "resaltados de colores", "rangos del Markdown"]
-shots: ["Cinco afirmaciones de un boletín teñidas según el veredicto: Comprobado en amarillo, Falta la fuente en azul, Preguntar al autor en rosa, y cada una también en la lista junto a las páginas."]
+shots: ["Seis afirmaciones de un boletín de dos páginas teñidas según el veredicto: Comprobado en amarillo, Falta la fuente en azul y Preguntar al autor en rosa, con filtros por veredicto y número de página junto a la página 1.", "Al pulsar una afirmación de la página 2, su ficha queda activa y revealAnnotation desplaza su resaltado hasta la vista."]
 ---
 
 ## Lo que vas a componer
 
-Un artículo de boletín sobre el plátano de Londres, tal como lo ve la mesa de verificación en una herramienta de revisión. Cinco afirmaciones llevan veredicto: amarillo si está comprobada, azul si el autor aún debe la fuente, rosa para una pregunta al autor. Los resaltados están sobre la página compuesta, partidos donde la frase cambia de línea, y la lista de la derecha guarda los mismos cinco registros en orden de lectura. Pulsa uno y el visor desplaza sus palabras hasta la vista.
+Un artículo de boletín en dos páginas sobre el plátano de Londres, tal como lo ve la mesa de verificación en una herramienta de revisión. Seis afirmaciones llevan veredicto: amarillo si está comprobada, azul si el autor aún debe la fuente, rosa para una pregunta al autor. Los resaltados se posan sobre las páginas compuestas, partidos donde la frase cambia de línea, y el panel de la derecha permite filtrar esos registros por veredicto y muestra la página de cada uno. Pulsa una ficha, o una marca en la página, y el visor destaca el registro activo y desplaza sus palabras hasta la vista.
 
 ## Elaboración
 
@@ -20,9 +20,9 @@ Un artículo de boletín sobre el plátano de Londres, tal como lo ve la mesa de
 
 Un registro es lo que la herramienta ya guarda: un rango `{ start, end }` en el Markdown del capítulo y el veredicto de quien revisa. Las marcas no saben nada de veredictos; el sitio convierte cada uno en un color. Aquí los desplazamientos salen de citar el texto, para que funcionen la edición inglesa y la española; un sistema de contenidos los leería de su base de datos.
 
-### 2 · Píntalos como resaltados
+### 2 · Pinta, filtra y desplaza los resaltados
 
-El código es [la respuesta corta](#la-respuesta-corta) de arriba. `setAnnotations` sustituye las marcas que muestra el visor; cada resaltado es un relleno translúcido sobre cada trozo de su rango, al 35 % de su `color`, así que el texto de debajo sigue negro. Vuelve a llamarlo con la lista nueva cuando cambien los registros, y el visor repinta solo las páginas a la vista. La lista de la derecha son los mismos registros: `revealAnnotation` lleva una marca a la vista por el id que le dio el sitio.
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `setAnnotations` sustituye las marcas que muestra el visor; cada resaltado es un relleno translúcido sobre cada trozo de su rango, al 35 % de su `color`, así que el texto de debajo sigue oscuro. Pulsar un filtro de veredicto vuelve a llamar a `setAnnotations` con el subconjunto elegido, y el visor repinta solo las páginas a la vista. Al pulsar una ficha, `revealAnnotation` salta hasta su página por el id, y `annotationclick` mantiene sincronizado el panel cuando se pulsa una marca sobre el papel.
 
 ### 3 · Nombra las marcas en la lengua del lector
 
@@ -34,11 +34,11 @@ El visor convierte cada marca en un botón para el teclado, con un nombre sacado
 
 ### Haz los rellenos más intensos
 
-En una página crema o teñida, un relleno del 35 % puede quedarse corto.
+En un papel crema más cargado o teñido, un relleno del 35 % puede quedarse corto.
 
 ```diff
--  document: doc, markdown, zoom: 'fit-page', labels,
-+  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+-  document: doc, markdown, zoom: 'fit-page', gap: 32, labels,
++  document: doc, markdown, zoom: 'fit-page', gap: 32, labels, marks: { highlightOpacity: 0.5 },
 ```
 
 ### Subraya en lugar de rellenar
@@ -46,6 +46,6 @@ En una página crema o teñida, un relleno del 35 % puede quedarse corto.
 Para una prueba más discreta, subraya las afirmaciones en el color del veredicto.
 
 ```diff
--  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
-+  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+-    id, kind: 'highlight', range, color: VERDICTS[v].color, // 35 % over the text
++    id, kind: 'underline', range, color: VERDICTS[v].color, // under the baseline
 ```

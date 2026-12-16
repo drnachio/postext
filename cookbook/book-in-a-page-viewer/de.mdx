@@ -9,7 +9,7 @@ shots: ["Der Betrachter beim Öffnen: eine ganze Seite von Flour, Water, Salt, u
 
 ## Was Sie setzen
 
-Das dritte Kapitel von *Flour, Water, Salt*, einem Backbuch im Format 140 × 210 mm, gezeigt in einer Website, so wie ein Redaktionssystem Korrekturabzüge zeigt. Die Seiten laufen eine dunkle Spalte hinab, jede auf ihrem weißen Blatt, und darüber liegt eine Leiste mit dem, was ein Korrektor braucht: zurück und vor, verkleinern und vergrößern, auf Breite einpassen, ganze Seite zeigen und ein Zähler mit aktueller Seite und Gesamtzahl. Die Leiste gehört der Website. Der Betrachter malt die Seiten, folgt dem Scrollen und meldet jeden Wechsel von Seite und Zoom; die Website zeichnet ihre Schaltflächen nach diesen Meldungen.
+Das dritte Kapitel von *Flour, Water, Salt*, einem Backbuch im Format 140 × 210 mm, gezeigt in einer Website, so wie ein Redaktionssystem Korrekturabzüge zeigt. Die Seiten laufen eine dunkle Spalte hinab, jede auf ihrem warmen cremefarbenen Blatt, und darüber liegt eine Leiste mit dem, was ein Korrektor braucht: zurück und vor, verkleinern und vergrößern, auf Breite einpassen, ganze Seite zeigen und ein Zähler mit aktueller Seite und Gesamtzahl. Die Leiste gehört der Website. Der Betrachter malt die Seiten, folgt dem Scrollen und meldet jeden Wechsel von Seite und Zoom; die Website zeichnet ihre Schaltflächen und deren aktiven Zustand nach diesen Meldungen.
 
 ## Zubereitung
 
@@ -21,13 +21,13 @@ Der Betrachter zoomt bis 300 %, also muss die Seite das aushalten: eine tief ang
 
 ### 2 · Den Betrachter öffnen und ihm zuhören
 
-Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `createViewer` füllt seinen Container, der Container braucht also eine Höhe, hier die des Fensters abzüglich der Leiste. Im ersten Frame meldet der Betrachter den Zoom und die Seite, mit der er öffnet, die Leiste hört also nur auf `zoomchange` und `pagechange`. Die Zoomknöpfe multiplizieren den aktuellen Zoom; der Betrachter begrenzt ihn auf `minZoom` und `maxZoom` und behält die sichtbare Stelle.
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `createViewer` füllt seinen Container, der Container braucht also eine Höhe, hier die des Fensters abzüglich der Leiste. Im ersten Frame meldet der Betrachter den Zoom und die Seite, mit der er öffnet, die Leiste hört also nur auf `zoomchange` und `pagechange`. Die Zoomknöpfe multiplizieren den aktuellen Zoom und sperren an `minZoom` und `maxZoom`, während die Einpassknöpfe ihren aktiven Zustand (`aria-pressed`) führen und ihn bei manuellem Zoom, per Tastatur oder Mausrad zurücksetzen.
 
 ### 3 · Alles in der Sprache des Lesers benennen
 
 <Excerpt region="labels" />
 
-Der Betrachter benennt seinen Bereich und jede Seite für Screenreader und sagt die Größe einer Auswahl an. Auf Englisch braucht er nichts; die spanische Ausgabe übergibt eigene `labels`, und die Knöpfe der Leiste bekommen Namen, weil zwei von ihnen nur einen Pfeil oder ein Zeichen zeigen. Die Dokumentation zum [Seitenbetrachter](/de/docs/integration-viewer) führt alle Beschriftungen und Optionen auf.
+Der Betrachter benennt seinen Bereich und jede Seite für Screenreader und sagt die Größe einer Auswahl an. Auf Englisch braucht er nichts; die spanische Ausgabe übergibt eigene `labels`, und die Knöpfe der Leiste bekommen Namen, weil vier von ihnen nur einen Pfeil oder ein Zeichen zeigen. Die Dokumentation zum [Seitenbetrachter](/de/docs/integration-viewer) führt alle Beschriftungen und Optionen auf.
 
 ## Varianten
 

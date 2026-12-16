@@ -1,15 +1,15 @@
 ---
 title: "Hervorhebungen aus einer Liste von Bereichen"
 summary: "Die Einträge eines Prüfwerkzeugs, je ein Markdown-Bereich und ein Urteil, mit setAnnotations als Hervorhebungen in drei Farben auf die Seiten gemalt."
-plain: "Ein Newsletter-Artikel über Londons Platanen, wie ihn die Faktenprüfung sieht: geprüfte Aussagen sind je nach Urteil gelb, blau oder rosa unterlegt, und eine Liste daneben nennt sie. Ein Klick auf einen Eintrag führt zu seinen Wörtern."
-description: "Gespeicherte Markdown-Bereiche als farbige Hervorhebungen in postext-viewer mit setAnnotations, eine Farbe je Urteil, und eine Liste, die zu jeder Marke führt."
+plain: "Ein Newsletter-Artikel über Londons Platanen, wie ihn die Faktenprüfung sieht: geprüfte Aussagen sind je nach Urteil gelb, blau oder rosa unterlegt, und eine filterbare Liste daneben nennt sie. Ein Klick führt zu den jeweiligen Wörtern."
+description: "Gespeicherte Markdown-Bereiche als farbige Hervorhebungen in postext-viewer mit setAnnotations, nach Urteil filterbar, mit einer Liste zu jeder Marke."
 aliases: ["setAnnotations", "Hervorhebung", "Anmerkungen", "revealAnnotation", "Faktenprüfung", "farbige Hervorhebungen", "Markdown-Bereiche"]
-shots: ["Fünf Behauptungen in einem Newsletter, nach Befund getönt: geprüft in Gelb, Quelle fehlt in Blau, Rückfrage an den Autor in Rosa, jede auch in der Liste neben den Seiten."]
+shots: ["Sechs Aussagen in einem zweiseitigen Newsletter, nach Befund getönt: geprüft in Gelb, Quelle fehlt in Blau, Rückfrage an den Autor in Rosa, mit Filtern und Seitenzahlen neben Seite 1.", "Ein Klick auf eine Aussage auf Seite 2 hebt ihre Karte hervor und holt die Markierung mit revealAnnotation ins Bild."]
 ---
 
 ## Was Sie setzen
 
-Ein Newsletter-Artikel über die Londoner Platane, so wie die Faktenprüfung ihn in einem Prüfwerkzeug sieht. Fünf Aussagen tragen ein Urteil: Gelb heißt geprüft, Blau heißt, die Quelle fehlt noch, Rosa ist eine Frage an den Autor. Die Hervorhebungen liegen auf der gesetzten Seite, geteilt, wo die Aussage die Zeile wechselt, und die Liste rechts hält dieselben fünf Einträge in Lesereihenfolge. Ein Klick auf einen Eintrag, und der Betrachter holt seine Wörter ins Bild.
+Ein zweiseitiger Newsletter-Artikel über die Londoner Platane, so wie die Faktenprüfung ihn in einem Prüfwerkzeug sieht. Sechs Aussagen tragen ein Urteil: Gelb heißt geprüft, Blau heißt, die Quelle fehlt noch, Rosa ist eine Frage an den Autor. Die Hervorhebungen liegen auf den gesetzten Seiten, geteilt, wo die Aussage die Zeile wechselt, während die Leiste rechts die Einträge nach Urteil filtert und jeweils die Seitenzahl nennt. Ein Klick auf eine Karte oder auf eine Marke auf der Seite aktiviert den Eintrag und holt seine Wörter ins Bild.
 
 ## Zubereitung
 
@@ -19,9 +19,9 @@ Ein Newsletter-Artikel über die Londoner Platane, so wie die Faktenprüfung ihn
 
 Ein Eintrag ist, was das Werkzeug ohnehin speichert: einen Bereich `{ start, end }` im Markdown des Kapitels und das Urteil der Prüferin. Die Marken wissen nichts von Urteilen; die Website macht aus jedem eine Farbe. Hier kommen die Offsets aus einem Zitat des Textes, damit die englische und die spanische Ausgabe laufen; ein Redaktionssystem läse sie aus seiner Datenbank.
 
-### 2 · Als Hervorhebungen malen
+### 2 · Malen, filtern und ins Bild holen
 
-Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `setAnnotations` ersetzt die Marken, die der Betrachter zeigt; jede Hervorhebung ist eine durchscheinende Fläche über jedem Stück ihres Bereichs, mit 35 % ihrer `color`, sodass der Text darunter schwarz bleibt. Rufen Sie sie mit der neuen Liste auf, wenn sich die Einträge ändern, und der Betrachter malt nur die sichtbaren Seiten neu. Die Liste rechts sind dieselben Einträge: `revealAnnotation` holt eine Marke über die ID, die ihr die Website gab, ins Bild.
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `setAnnotations` ersetzt die Marken, die der Betrachter zeigt; jede Hervorhebung ist eine durchscheinende Fläche über jedem Stück ihres Bereichs, mit 35 % ihrer `color`, sodass der Text darunter dunkel bleibt. Ein Klick auf einen Urteilsfilter ruft `setAnnotations` erneut mit der Auswahl auf, und der Betrachter malt nur die sichtbaren Seiten neu. Ein Klick auf eine Karte ruft `revealAnnotation` über die ID auf, und `annotationclick` hält die Seitenleiste synchron, wenn eine Marke auf der Seite angeklickt wird.
 
 ### 3 · Die Marken in der Sprache des Lesers benennen
 
@@ -33,11 +33,11 @@ Der Betrachter macht jede Marke zu einer Schaltfläche für die Tastatur, benann
 
 ### Kräftigere Flächen
 
-Auf einer cremefarbenen oder getönten Seite wirkt eine Fläche mit 35 % zu blass.
+Auf kräftigerem cremefarbenem oder getöntem Papier wirkt eine Fläche mit 35 % zu blass.
 
 ```diff
--  document: doc, markdown, zoom: 'fit-page', labels,
-+  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+-  document: doc, markdown, zoom: 'fit-page', gap: 32, labels,
++  document: doc, markdown, zoom: 'fit-page', gap: 32, labels, marks: { highlightOpacity: 0.5 },
 ```
 
 ### Unterstreichen statt hinterlegen
@@ -45,6 +45,6 @@ Auf einer cremefarbenen oder getönten Seite wirkt eine Fläche mit 35 % zu blas
 Für einen ruhigeren Abzug unterstreichen Sie die Aussagen in der Farbe des Urteils.
 
 ```diff
--  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
-+  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+-    id, kind: 'highlight', range, color: VERDICTS[v].color, // 35 % over the text
++    id, kind: 'underline', range, color: VERDICTS[v].color, // under the baseline
 ```

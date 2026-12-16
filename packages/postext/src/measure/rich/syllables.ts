@@ -47,12 +47,17 @@ export interface SoftBreak {
  * not break there, and it must not reach the line text. `byDictionary`
  * leaves the document's rules out (#699): every point of the patterns.
  */
+const EMPTY_SOFT: SoftBreak[] = [];
+
 export function syllabify(word: string, hyphenate: boolean, byDictionary = false): { clean: string; soft: SoftBreak[] } {
+  // Fast exit when hyphenation is off and there is no soft hyphen: neither
+  // joining nor non-joining words have any soft breaks to extract.
+  if (!hyphenate && !word.includes(SOFT_HYPHEN)) return { clean: word, soft: EMPTY_SOFT };
   // A word of a joining script is never divided, not even at a soft hyphen
   // its author typed: its letters connect (`measure/rtl/joining.ts`).
-  if (joiningScriptIn(word)) return { clean: word.includes(SOFT_HYPHEN) ? word.split(SOFT_HYPHEN).join('') : word, soft: [] };
+  if (joiningScriptIn(word)) return { clean: word.includes(SOFT_HYPHEN) ? word.split(SOFT_HYPHEN).join('') : word, soft: EMPTY_SOFT };
   const hyphenated = hyphenate ? withoutSlashJoints(word, byDictionary ? hyphenateByDictionary(word) : hyphenateText(word)) : word;
-  if (!hyphenated.includes(SOFT_HYPHEN)) return { clean: hyphenated, soft: [] };
+  if (!hyphenated.includes(SOFT_HYPHEN)) return { clean: hyphenated, soft: EMPTY_SOFT };
   let clean = '';
   const soft: SoftBreak[] = [];
   let j = 0;

@@ -103,13 +103,32 @@ function ownRestBreaks(token: RichToken, at: number, width: (to: number) => numb
  * {@link REST_WINDOW} characters.
  */
 export function markRestShifts(tokens: readonly RichToken[], fontOf: (token: RichToken) => string, repeatHyphen: boolean): void {
-  for (const token of tokens) {
-    if (token.ownPieces === undefined || !token.breakPoints) continue;
+  const isVertical = measuringVertically();
+  for (let ti = 0; ti < tokens.length; ti++) {
+    const token = tokens[ti]!;
+    const bps = token.breakPoints;
+    if (token.ownPieces === undefined || !bps) continue;
     const font = fontOf(token);
-    for (const bp of token.breakPoints) {
+    const text = token.text;
+    const textLen = text.length;
+    const spacing = token.ownPieces;
+    const fastPlain = !isVertical
+      && token.lang === undefined
+      && token.scriptContext === undefined
+      && !token.scriptRtl
+      && token.wordScript === undefined
+      && !token.smallCaps;
+    for (let bi = 0; bi < bps.length; bi++) {
+      const bp = bps[bi]!;
       if (bp.greedyOnly) continue;
       const repeated = repeatHyphen && bp.bare === true && !token.bareBreaks;
-      const own = ownRest(token, bp.charIndex, font, repeated ? '-' : '')(token.text.length);
+      let own: number;
+      if (fastPlain && textLen - bp.charIndex <= REST_WINDOW) {
+        const piece = repeated ? `-${text.slice(bp.charIndex)}` : text.slice(bp.charIndex);
+        own = measureTextWidth(piece, font) + (spacing === 0 ? 0 : spacing * graphemeCount(piece));
+      } else {
+        own = ownRest(token, bp.charIndex, font, repeated ? '-' : '')(textLen);
+      }
       bp.restShift = own - (repeated ? token.hyphenWidth ?? 0 : 0) - (token.width - bp.widthBefore);
     }
   }
@@ -135,6 +154,8 @@ export function markRestShifts(tokens: readonly RichToken[], fontOf: (token: Ric
  *    typed a zero-width space (`zeroWidthBreaks`, offsets into `clean`,
  *    which no longer holds the character), #1164: the line ends as it is
  *    and nothing is added. */
+const EMPTY_BREAK_POINTS: RichBreakPoint[] = [];
+
 export function wordBreakPoints(
   clean: string,
   soft: SoftBreak[],
@@ -156,6 +177,49 @@ export function wordBreakPoints(
   ownHeads = false,
   zeroWidthBreaks: readonly number[] = [],
 ): RichBreakPoint[] {
+  // Fast scan for inline punctuation break chars (`-`, `/`, `–`, `—`).
+  let hasBreakChar = false;
+  if (cjk === undefined && zeroWidthBreaks.length === 0) {
+    for (let i = 0, n = clean.length; i < n; i++) {
+      const c = clean.charCodeAt(i);
+      if (c === 0x2D || c === 0x2F || c === 0x2013 || c === 0x2014) {
+        hasBreakChar = true;
+        break;
+      }
+    }
+    if (!hasBreakChar) {
+      if (soft.length === 0) return EMPTY_BREAK_POINTS;
+      // Soft-hyphen-only fast path (common case for hyphenated Latin words):
+      // avoids Map, closure, and sort allocations.
+      const out: RichBreakPoint[] = [];
+      let prevIdx = 0;
+      const cleanLen = clean.length;
+      for (let i = 0; i < soft.length; i++) {
+        const s = soft[i]!;
+        const idx = s.index;
+        if (idx <= prevIdx || idx >= cleanLen) continue;
+        prevIdx = idx;
+        const head = clean.slice(0, idx);
+        const wb = (measure ? measure(head) : textWidth(head, font, smallCaps))
+          + (letterSpacingPx === 0 ? 0 : letterSpacingPx * graphemeCount(head));
+        const isGem = idx >= 2 && clean.charCodeAt(idx - 1) === 0x00B7 && (clean.charCodeAt(idx - 2) === 0x6C || clean.charCodeAt(idx - 2) === 0x4C);
+        const bp: RichBreakPoint = { charIndex: idx, widthBefore: wb };
+        if (s.author) bp.author = true;
+        if (isGem) {
+          if (ownHeads) {
+            const prevHead = clean.slice(0, idx - 1);
+            const prevWb = (measure ? measure(prevHead) : textWidth(prevHead, font, smallCaps))
+              + (letterSpacingPx === 0 ? 0 : letterSpacingPx * graphemeCount(prevHead));
+            bp.replacesWidth = wb - prevWb;
+          } else {
+            bp.replacesWidth = textWidth(GEMINATE_DOT, font, smallCaps) + letterSpacingPx;
+          }
+        }
+        out.push(bp);
+      }
+      return out.length === 0 ? EMPTY_BREAK_POINTS : out;
+    }
+  }
   const widthBefore = cjk
     ? cjk.widthBefore
     : (idx: number): number => (measure ? measure(clean.slice(0, idx)) : textWidth(clean.slice(0, idx), font, smallCaps)) + (letterSpacingPx === 0 ? 0 : letterSpacingPx * graphemeCount(clean.slice(0, idx)));
@@ -190,6 +254,8 @@ export function wordBreakPoints(
     for (const idx of slashBreakIndices(clean)) add({ charIndex: idx, free: true });
     for (const idx of zeroWidthBreaks) add({ charIndex: idx, free: true, zeroWidth: true });
   }
+  if (byIndex.size === 0) return EMPTY_BREAK_POINTS;
+  if (byIndex.size === 1) return [byIndex.values().next().value!];
   return [...byIndex.values()].sort((a, b) => a.charIndex - b.charIndex);
 }
 

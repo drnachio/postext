@@ -178,8 +178,8 @@ function wordRun(text: string, from: number, step: 1 | -1, limit: number): numbe
  * {@link getSlashBreaks} is off.
  */
 export function slashBreakIndices(text: string): number[] {
+  if (!slashBreaks || text.length < SLASH_SIDE_MIN * 2 + 1 || !text.includes('/')) return [];
   const out: number[] = [];
-  if (!slashBreaks) return out;
   for (let i = SLASH_SIDE_MIN; i < text.length - SLASH_SIDE_MIN; i++) {
     if (text[i] !== '/') continue;
     if (wordRun(text, i - 1, -1, SLASH_SIDE_MIN) < SLASH_SIDE_MIN || wordRun(text, i + 1, 1, SLASH_SIDE_MIN) < SLASH_SIDE_MIN) continue;

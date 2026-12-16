@@ -1,22 +1,56 @@
-/* The host's frame: the viewer on the left, the list of records on the right.
+/* The host's frame: the viewer on the left, the review panel on the right.
    The viewer fills its container, so the container gets a height. */
 main#pages {
-  display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: max(560px, 100vh);
+  display: grid; grid-template-columns: minmax(0, 1fr) 370px; height: max(560px, 100vh);
   justify-items: stretch; gap: 0; padding: 0;
 }
 #viewer { min-height: 0; }
-#viewer .postext-viewer { --pv-background: #e4e2dc; --pv-focus: #3d6b35; }
-#panel {
-  overflow: auto; padding: 20px 18px; background: #faf9f6; border-left: 1px solid #cfccc4;
-  font: 15px/1.4 system-ui, sans-serif; color: #22201c;
+#viewer .postext-viewer {
+  --pv-background: #dde1dc;
+  --pv-page-background: #f9f7f1;
+  --pv-page-shadow: 0 1px 2px rgb(24 32 22 / .14), 0 14px 32px -12px rgb(24 32 22 / .24);
+  --pv-focus: #2f5d34;
 }
-#panel h2 { margin: 0 0 12px; font-size: 18px; }
+#panel {
+  overflow: auto; padding: 20px 20px 24px; background: #faf9f5; border-left: 1px solid #cdd3ca;
+  font: 14.5px/1.42 system-ui, sans-serif; color: #1f231e;
+}
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid #dce1d9;
+}
+.panel-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+#summary { font-size: 12.5px; color: #555e53; font-variant-numeric: tabular-nums; }
+#filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+#filters button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px;
+  background: #fff; border: 1px solid #cfd5cc; border-radius: 999px; font: 600 12px/1.1 inherit;
+  color: #3b433a; cursor: pointer; transition: border-color .12s, background-color .12s;
+}
+#filters button:hover { border-color: #8a9487; }
+#filters button[aria-pressed="true"] {
+  background: #2f5d34; border-color: #2f5d34; color: #f9f7f1;
+}
+#filters button:focus-visible { outline: 2px solid #2f5d34; outline-offset: 2px; }
+#filters .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tag); flex: none; }
+#filters button[aria-pressed="true"] .dot { box-shadow: 0 0 0 1.5px rgb(255 255 255 / .85); }
 #claims { display: grid; gap: 8px; }
 #claims button {
-  display: grid; gap: 2px; min-height: 44px; padding: 8px 12px 9px 14px; text-align: left;
-  background: #fff; border: 1px solid #d6d3cb; border-left: 6px solid var(--tag);
+  display: grid; gap: 4px; min-height: 44px; padding: 9px 12px 10px 14px; text-align: left;
+  background: #fff; border: 1px solid #d4d9d1; border-left: 5px solid var(--tag);
   border-radius: 6px; font: inherit; color: inherit; cursor: pointer;
+  transition: border-color .12s, background-color .12s, box-shadow .12s;
 }
 #claims button:hover { border-color: var(--tag); }
-#claims button:focus-visible { outline: 2px solid #3d6b35; outline-offset: 2px; }
-#claims b { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: #55524b; }
+#claims button.active {
+  border-color: var(--tag); background: color-mix(in srgb, var(--tag) 10%, #fff);
+  box-shadow: 0 1px 4px rgb(24 32 22 / .08);
+}
+#claims button:focus-visible { outline: 2px solid #2f5d34; outline-offset: 2px; }
+#claims .meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#claims b {
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: #4f574d;
+}
+#claims small { font-size: 11.5px; color: #5e665c; font-variant-numeric: tabular-nums; }
+#claims .quote { font-size: 14px; line-height: 1.38; color: #1f231e; }

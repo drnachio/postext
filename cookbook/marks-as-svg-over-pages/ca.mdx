@@ -49,6 +49,6 @@ Molts clients de correu no dibuixen SVG en línia; pinta les marques al canvas d
 La banderola d'una nota va per defecte al marge més proper; `noteSide: 'end'` les envia totes al marge dret d'aquesta pàgina, que es llegeix d'esquerra a dreta.
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```

@@ -17,7 +17,7 @@ La page d'ouverture d'une nouvelle, *Platform Two*, avec les corrections de prem
 
 <Excerpt region="page" />
 
-Les étiquettes de remplacement et d'insertion sont composées à 0,62 du corps du texte et se posent juste au-dessus de la ligne qu'elles corrigent, dans l'interlignage. Un corps 10 sur 16 leur laisse la place, donc l'étiquette couvre peu de la ligne du dessus ; avec un interlignage serré, les étiquettes ont un fond couleur papier qui garde les deux lisibles.
+Les étiquettes de remplacement et d'insertion sont composées à 0,62 du corps du texte et se posent juste au-dessus de la ligne qu'elles corrigent, dans l'interlignage. Un corps 10 sur 17 leur laisse la place pour dégager la ligne du dessus ; en passant `marks: { paper: palette.paper }`, le fond de chaque étiquette reprend la teinte chaude du papier d'épreuve.
 
 ### 2 · Enregistrer chaque correction comme une plage
 
@@ -48,5 +48,6 @@ Les marques composent leur propre texte en `system-ui` sauf indication contraire
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```

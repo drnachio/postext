@@ -9,7 +9,7 @@ shots: ["Il visualizzatore appena aperto: una pagina intera di Flour, Water, Sal
 
 ## Che cosa comporrai
 
-Il terzo capitolo di *Flour, Water, Salt*, un manuale di panificazione in pagina 140 × 210 mm, mostrato in un sito come un sistema editoriale mostra le bozze. Le pagine scendono lungo una colonna scura, ognuna sul suo foglio bianco, e sopra c'è una barra con i comandi che cerca chi corregge: indietro e avanti, riduci e ingrandisci, adatta alla larghezza, pagina intera e un contatore con la pagina corrente e il totale. La barra è del sito. Il visualizzatore dipinge le pagine, segue lo scorrimento e segnala ogni cambio di pagina e di zoom; il sito disegna i suoi pulsanti a partire da quei segnali.
+Il terzo capitolo di *Flour, Water, Salt*, un manuale di panificazione in pagina 140 × 210 mm, mostrato in un sito come un sistema editoriale mostra le bozze. Le pagine scendono lungo una colonna scura, ognuna sul suo foglio color crema caldo, e sopra c'è una barra con i comandi che cerca chi corregge: indietro e avanti, riduci e ingrandisci, adatta alla larghezza, pagina intera e un contatore con la pagina corrente e il totale. La barra è del sito. Il visualizzatore dipinge le pagine, segue lo scorrimento e segnala ogni cambio di pagina e di zoom; il sito disegna i suoi pulsanti e il loro stato attivo a partire da quei segnali.
 
 ## Preparazione
 
@@ -21,13 +21,13 @@ Il visualizzatore arriva al 300 %, quindi la pagina deve reggere: un'apertura ab
 
 ### 2 · Apri il visualizzatore e ascoltalo
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `createViewer` riempie il suo contenitore, che quindi ha bisogno di un'altezza, qui quella della finestra meno la barra. Al primo fotogramma il visualizzatore comunica lo zoom e la pagina di apertura, quindi la barra ascolta solo `zoomchange` e `pagechange`. I pulsanti di zoom moltiplicano lo zoom corrente; il visualizzatore lo limita a `minZoom` e `maxZoom` e mantiene in vista il punto.
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `createViewer` riempie il suo contenitore, che quindi ha bisogno di un'altezza, qui quella della finestra meno la barra. Al primo fotogramma il visualizzatore comunica lo zoom e la pagina di apertura, quindi la barra ascolta solo `zoomchange` e `pagechange`. I pulsanti di zoom moltiplicano lo zoom corrente e si disattivano ai limiti `minZoom` e `maxZoom`, mentre i pulsanti di adattamento tengono traccia dello stato attivo (`aria-pressed`) e lo azzerano con uno zoom manuale, da tastiera o rotella.
 
 ### 3 · Dai un nome a tutto nella lingua del lettore
 
 <Excerpt region="labels" />
 
-Il visualizzatore dà un nome alla sua regione e a ogni pagina per i lettori di schermo e annuncia la dimensione di una selezione. In inglese non serve nulla; l'edizione spagnola passa le sue `labels`, e i pulsanti della barra hanno un nome perché due mostrano solo una freccia o un segno. La documentazione del [visualizzatore di pagine](/it/docs/integration-viewer) elenca tutte le etichette e le opzioni.
+Il visualizzatore dà un nome alla sua regione e a ogni pagina per i lettori di schermo e annuncia la dimensione di una selezione. In inglese non serve nulla; l'edizione spagnola passa le sue `labels`, e i pulsanti della barra hanno un nome perché quattro mostrano solo una freccia o un segno. La documentazione del [visualizzatore di pagine](/it/docs/integration-viewer) elenca tutte le etichette e le opzioni.
 
 ## Varianti
 

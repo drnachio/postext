@@ -2,23 +2,43 @@
    The viewer fills its container, so the container gets a height. */
 main#pages { display: block; height: max(560px, 100vh); padding: 0; }
 #viewer { width: 100%; height: 100%; }
-#viewer .postext-viewer { --pv-background: #e9e5df; --pv-focus: #9a4b16; }
+#viewer .postext-viewer {
+  --pv-background: #e5e0d7;
+  --pv-page-background: #faf6ef;
+  --pv-page-shadow: 0 1px 2px rgb(33 25 18 / .14), 0 14px 32px -12px rgb(33 25 18 / .24);
+  --pv-focus: #9a4b16;
+}
 /* Placed in window px from pageToClient, so fixed, not absolute. */
 #popover {
-  position: fixed; z-index: 2; width: 300px; margin-left: -12px; padding: 14px 16px 12px;
-  background: #fff; border: 1px solid #cfc7bc; border-radius: 8px;
-  box-shadow: 0 10px 30px -8px rgb(0 0 0 / .35); font: 15px/1.45 system-ui, sans-serif;
-  color: #211f1c;
+  position: fixed; z-index: 2; width: 296px; padding: 12px 14px 13px;
+  background: #fffdf9; border: 1px solid #d4ccc0; border-top: 3px solid #6d3fbf;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px -10px rgb(33 25 18 / .28), 0 2px 6px rgb(33 25 18 / .08);
+  font: 14px/1.46 system-ui, sans-serif; color: #211f1c;
 }
 #popover::before {
-  content: ''; position: absolute; top: -7px; left: 20px; width: 12px; height: 12px;
-  background: #fff; border: solid #cfc7bc; border-width: 1px 0 0 1px; transform: rotate(45deg);
+  content: ''; position: absolute; top: -7.5px; left: calc(var(--arrow-x, 20px) - 5px);
+  width: 10px; height: 10px; background: #fffdf9; border: solid #6d3fbf;
+  border-width: 2.5px 0 0 2.5px; transform: rotate(45deg);
 }
-#popover h3 { margin: 0; font-size: 15px; color: #6d3fbf; }
-#popover .by { margin: 0 0 8px; font-size: 13px; color: #5d5850; }
-#popover .body { margin: 0 0 10px; }
-#popover button {
-  min-height: 44px; padding: 0 14px; border: 1px solid #cfc7bc; border-radius: 6px;
-  background: #f6f3ee; font: inherit; color: inherit; cursor: pointer;
+.pop-head {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 8px;
+  padding-bottom: 8px; border-bottom: 1px solid #ece6dc;
 }
-#popover button:focus-visible { outline: 2px solid #9a4b16; outline-offset: 2px; }
+#popover .badge {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px;
+  border-radius: 5px; background: #6d3fbf; color: #fff;
+  font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+#popover .meta { min-width: 0; }
+#popover h3 { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.2; color: #4e2a8e; }
+#popover .by { margin: 2px 0 0; font-size: 12px; line-height: 1.2; color: #645c53; }
+#popover .body { margin: 0; }
+#popover .close {
+  display: grid; place-items: center; flex: none; width: 30px; height: 30px;
+  margin: -4px -4px 0 auto; padding: 0; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: #645c53; cursor: pointer;
+  transition: background-color .12s, color .12s, border-color .12s;
+}
+#popover .close:hover { background: #f2ede6; border-color: #ddd5c9; color: #211f1c; }
+#popover .close:focus-visible { outline: 2px solid #9a4b16; outline-offset: 2px; }

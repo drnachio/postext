@@ -5,7 +5,7 @@ author: "Elena Marsh"
 
 # Keeping a levain {kicker="Chapter three"}
 
-A levain is a paste of flour and water in which wild yeasts and lactic acid bacteria live together. It raises the dough, as baker’s yeast does, and it also sours it: the bacteria turn some of the flour’s sugars into lactic and acetic acid, and those acids give a naturally leavened loaf much of its taste and keep it from going stale for days. A levain is not difficult to keep. It asks for the same few things every day, at about the same hour.
+A *levain* is a paste of flour and water in which wild yeasts and lactic acid bacteria live together. It raises the dough, as baker’s yeast does, and it also sours it: the bacteria turn some of the flour’s sugars into lactic and acetic acid, and those acids give a naturally leavened loaf much of its taste and keep it from going stale for days. A levain is not difficult to keep. It asks for the same few things every day, at about the same hour.
 
 ## Starting from nothing
 
@@ -19,15 +19,21 @@ Once established, a levain is fed in proportions written as three numbers: levai
 
 1. At 1:1:1 and 24 °C, a levain peaks in about four hours.
 2. At 1:5:5, it peaks in eight to ten hours: fed at ten at night, it is ready at breakfast.
-3. At 1:10:10 and a cool 20 °C, it can stand for fourteen hours or more.
+3. At 1:10:10 and 20 °C, it holds for fourteen hours or more.
 
-A ripe levain has a domed top, a web of bubbles against the glass and a smell that is sour but clean. A spoonful dropped into water floats. If the dome has fallen and a grey liquid sits on top, the levain has gone past its peak; it will still raise bread, but the loaf will be more sour and its crumb closer.
+A ripe levain has a domed top, a web of bubbles against the glass and a smell that is sour but clean. A spoonful dropped into water floats. If the dome has fallen and a grey liquid (*hooch*) sits on top, the levain has gone past its peak; it will still raise bread, but the loaf will be more sour and its crumb closer.
 
 ## Flour and water
 
 Feed the levain with the flour you bake with, and keep a little rye in the mix if it seems slow: one part rye to four parts white flour is enough to wake it. Tap water is fine in most towns. Chlorine at the levels found in drinking water does not kill a healthy culture, though some bakers leave a jug standing overnight. Water from a domestic softener is another matter: the sodium it adds slows fermentation, so draw from a tap before the softener.
 
 Hydration changes the character of the culture. A stiff levain, at 50 or 60 % water, ferments slowly, favours acetic acid and gives a sharper loaf. A liquid one, at 100 % or more, ferments quickly and gives a milder, more lactic taste. Neither is better than the other; they make two different breads.
+
+## Temperature and timing
+
+Room temperature governs the clock more than any change of flour. Every 5 °C shift roughly doubles or halves the time a levain takes to peak. A 1:5:5 feed that takes ten hours in a cool winter kitchen at 19 °C can crest in five on a warm July afternoon at 27 °C.
+
+Rather than chasing a fixed schedule, match the feed to the season. In winter, use warmer water (up to 32 °C) and a tighter 1:3:3 ratio so the culture stays lively overnight. In summer, draw cold tap water, widen the ratio to 1:8:8 and keep the jar away from ovens and sunny sills.
 
 ## Holidays and the refrigerator
 
@@ -37,4 +43,4 @@ For longer absences, dry some. Spread a thin layer of ripe levain on baking pape
 
 ## When something goes wrong
 
-A pink or orange tint, or fuzzy patches on the surface, mean that moulds or other organisms have taken hold. Throw the whole jar away and start again from a dried reserve. A levain that smells of nail-polish remover is only hungry: the yeasts make ethyl acetate when their food runs out. Feed it more often, or with a larger share of flour, and the smell goes within a day or two.
+Pink or orange streaks, or fuzzy patches on the surface, mean that moulds or unwanted organisms have taken hold. Throw the whole jar away and start again from a dried reserve. A levain that smells of nail-polish remover is only hungry: the yeasts make ethyl acetate when their food runs out. Feed it more often, or with a larger share of flour, and the smell clears within a day or two.

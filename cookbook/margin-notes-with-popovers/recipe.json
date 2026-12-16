@@ -10,12 +10,12 @@
   "outputs": ["canvas"],
   "features": {
     "primary": ["annotation-marks", "text-geometry"],
-    "also": ["page-viewer", "font-loading"]
+    "also": ["page-viewer", "font-loading", "opener-design", "page-background", "color-palette"]
   },
   "answers": ["Q249"],
   "gotchas": [],
   "related": ["highlights-from-ranges", "proofreading-marks-on-pages", "anchors-through-a-revision", "marks-on-rtl-and-vertical-pages"],
-  "engine": { "postext": "1.103.0" },
+  "engine": { "postext": "1.139.2" },
   "kit": ["core", "fonts", "viewer", "shots"],
   "sample": {
     "locales": ["en", "es"]
@@ -44,5 +44,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-04",
-  "updated": "2026-12-04"
+  "updated": "2026-12-16"
 }

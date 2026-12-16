@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "cyrillic-specimen-twelve-languages",
-  "sourceHash": "912242d572cdb078868b4dab5fc9575f3598ce6e72f4c4e521524ab52dbf8575",
+  "sourceHash": "b71a8050e863679a7d034fb07b64fbea5d61855fc68e1178cccbe26fda274a56",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:48.427Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T20:59:08.222Z",
   "variants": {
     "en": {
-      "hash8": "1d46ccea",
-      "vdtHash": "17ba2e1f29f5357e667ae88fbca2d68619909404",
+      "hash8": "92fb2d29",
+      "vdtHash": "801e90f27c508e1dc56bfd526e248c815d2ab87e",
       "timings": {
-        "importMs": 770,
-        "fontsMs": 26,
-        "buildMs": 121,
-        "totalMs": 4434,
+        "importMs": 1985,
+        "fontsMs": 48,
+        "buildMs": 210,
+        "totalMs": 3542,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 153
+        "ownLines": 178
       },
       "pages": [
         {
@@ -82,7 +82,7 @@
           "h": 1268,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 82966,
+          "bytes": 83190,
           "alt": "Opening page 4: Местные формы."
         }
       ],
@@ -112,15 +112,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "cyrillic-specimen-twelve-languages.pdf",
+        "bytes": 100613,
+        "pages": 4
+      },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 27213,
+        "bytes": 29302,
         "folio": "61011ee0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "5372d0fe9bdab62a",
-            "lines": "c4f16ac1059e53dd"
+            "hash": "ddf9407b14bd878b",
+            "lines": "00a923e1fddd8c53"
           }
         ]
       },
@@ -133,6 +138,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -146,6 +154,7 @@
           "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.shapingLanguage",
           "bodyText.textAlign",
@@ -202,6 +211,15 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.characterStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -247,13 +265,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 609,
-        "designElements": 35,
+        "configLeaves": 1141,
+        "designElements": 68,
         "directives": [
           ":::columns",
           ":::paragraphs"
@@ -309,6 +328,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "tab-stops"
         ],
@@ -339,7 +359,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -360,13 +380,13 @@
       }
     },
     "es": {
-      "hash8": "46229b7a",
-      "vdtHash": "90e6a3a2ee37d0fc7f285a657e87ec0846ab3d0c",
+      "hash8": "bd8ee295",
+      "vdtHash": "74ad631ea05183cc939e173940a8d81d003821f6",
       "timings": {
-        "importMs": 1315,
-        "fontsMs": 26,
-        "buildMs": 116,
-        "totalMs": 4090,
+        "importMs": 1987,
+        "fontsMs": 51,
+        "buildMs": 234,
+        "totalMs": 3581,
         "builds": 1
       },
       "specimen": {
@@ -387,7 +407,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 153
+        "ownLines": 178
       },
       "pages": [
         {
@@ -398,7 +418,7 @@
           "h": 1268,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 29532,
+          "bytes": 29530,
           "alt": "Página de apertura 1: Двенадцать кириллиц."
         },
         {
@@ -431,7 +451,7 @@
           "h": 1268,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83362,
+          "bytes": 83638,
           "alt": "Página de apertura 4: Местные формы."
         }
       ],
@@ -461,15 +481,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "cyrillic-specimen-twelve-languages.pdf",
+        "bytes": 100732,
+        "pages": 4
+      },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 27217,
+        "bytes": 29307,
         "folio": "61011ee0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "31924318ddd58060",
-            "lines": "2e9eea65540f2d9d"
+            "hash": "98a29abd9fb49649",
+            "lines": "7780b085eb3945c3"
           }
         ]
       },
@@ -482,6 +507,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -495,6 +523,7 @@
           "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.shapingLanguage",
           "bodyText.textAlign",
@@ -551,6 +580,15 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.characterStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -596,13 +634,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 609,
-        "designElements": 35,
+        "configLeaves": 1141,
+        "designElements": 68,
         "directives": [
           ":::columns",
           ":::paragraphs"
@@ -658,6 +697,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "tab-stops"
         ],
@@ -688,7 +728,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -709,13 +749,13 @@
       }
     },
     "ru": {
-      "hash8": "ba8bc6d7",
-      "vdtHash": "735ccb8193a2a7633c1dc768630ce3b0dc745ae4",
+      "hash8": "8693fd2c",
+      "vdtHash": "ae075494463969675b09f3cba2bc30477512e048",
       "timings": {
-        "importMs": 1731,
-        "fontsMs": 28,
-        "buildMs": 124,
-        "totalMs": 3685,
+        "importMs": 1998,
+        "fontsMs": 60,
+        "buildMs": 193,
+        "totalMs": 3578,
         "builds": 1
       },
       "specimen": {
@@ -736,7 +776,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 153
+        "ownLines": 178
       },
       "pages": [
         {
@@ -780,7 +820,7 @@
           "h": 1268,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83930,
+          "bytes": 83854,
           "alt": "Начальная полоса 4: Местные формы."
         }
       ],
@@ -810,15 +850,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "cyrillic-specimen-twelve-languages.pdf",
+        "bytes": 99775,
+        "pages": 4
+      },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 27194,
+        "bytes": 29287,
         "folio": "61011ee0",
         "chapters": [
           {
             "pages": 4,
-            "hash": "7dd909c13959050b",
-            "lines": "2b2ddd746bd9e866"
+            "hash": "559e2e1c3b871fa2",
+            "lines": "7c705b14865d7c00"
           }
         ]
       },
@@ -831,6 +876,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -844,6 +892,7 @@
           "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.shapingLanguage",
           "bodyText.textAlign",
@@ -900,6 +949,15 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.characterStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.columnRule",
           "layout.columnRule.color",
@@ -945,13 +1003,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 609,
-        "designElements": 35,
+        "configLeaves": 1141,
+        "designElements": 68,
         "directives": [
           ":::columns",
           ":::paragraphs"
@@ -1007,6 +1066,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "tab-stops"
         ],
@@ -1037,7 +1097,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 208 · Shevchenko's poems in a gift edition of the Kobzar ══════
 // https://postext.dev/en/cookbook/kobzar-ukrainian-poems
 // Code: MIT · Text: T. Shevchenko, 1837–1847 (PD, litopys.org.ua) · Embroidery: drawn in code
-// Fonts: Vollkorn, Yeseva One (SIL OFL 1.1) · Needs postext ≥ 1.100.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+// Fonts: Vollkorn, Yeseva One (SIL OFL 1.1) · Needs postext ≥ 1.139.1
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage }
+  from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the note on the text ('en' | 'es' | 'ru')
@@ -13,12 +12,7 @@ const RECIPE = 'kobzar-ukrainian-poems';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // The red and black thread of a Dnipro embroidery on linen-coloured paper, and the round, dark
 // capitals of the Kyiv book art of the 1910s and 1920s.
-const palette = {
-  ink: '#231b18', // the poems, the black thread
-  cherry: '#a3221f', // the title page, the titles, the red thread
-  muted: '#6f5e52', // notes, dates, running heads
-  paper: '#fbf5e8', // the page, the linen thread on the red
-};
+const palette = { ink: '#231b18', cherry: '#a3221f', muted: '#6f5e52', paper: '#fbf5e8' };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = Object.entries({ ...palette, 'main-color': palette.cherry })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
@@ -66,8 +60,7 @@ const SHIFT = (INNER - OUTER) / 2; // mm: the text block's centre is off the pag
 // #region openers: a red title page, and a stitched band over the title of each poem
 const none = { header: { elements: [] }, footer: { elements: [] } };
 // No margins on that page: the ground and the bands reach the trim on all four sides.
-const flush = { span: 'page',
-  margins: { top: mm(0), bottom: mm(0), left: mm(0), right: mm(0) } };
+const flush = { span: 'page', margins: { top: mm(0), bottom: mm(0), left: mm(0), right: mm(0) } };
 const titlePage = { id: 'title-page', ...none, ...flush, marginBottom: pt(0),
   breakBefore: { enabled: true, parity: 'odd' },
   advancedDesign: { enabled: true, minHeight: mm(TRIM_H), slot: { elements: [
@@ -81,21 +74,20 @@ const titlePage = { id: 'title-page', ...none, ...flush, marginBottom: pt(0),
     image('star', 'star', { ...at('page', 'top', 0, 116), size: { width: mm(22) } }),
     text('place', '{attr.place}', DISPLAY, 10, 'paper', at('page', 'bottom', 0, -32), wide),
   ] } } };
-const poem = { id: 'poem', breakBefore: { enabled: true, parity: 'any' }, marginBottom: pt(0),
-  numbered: false, advancedDesign: { enabled: true, minHeight: pt(7 * LEAD), slot: { elements: [
+const anyBreak = { breakBefore: { enabled: true, parity: 'any' }, marginBottom: pt(0) };
+const poem = { id: 'poem', ...anyBreak, numbered: false,
+  advancedDesign: { enabled: true, minHeight: pt(7 * LEAD), slot: { elements: [
     image('band', 'band', { ...at('container', 'top', 0, -TOP + 14),
       size: { width: mm(MEASURE) } }),
     text('title', '{titleText}', DISPLAY, 16, 'cherry', at('container', 'top', 0, 14)),
     text('kicker', '{attr.kicker}', TEXT, 9.5, 'muted', at('#title', 'below', 0, 1.5), italic),
   ] } } };
 // The note stands low on the verso behind the title page, under a star.
-const notePage = { id: 'note-page', ...none, breakBefore: { enabled: true, parity: 'any' },
-  marginBottom: pt(0), advancedDesign: { enabled: true, minHeight: pt(15 * LEAD), slot: {
-    elements: [
-      image('star', 'redstar', { ...at('container', 'top', 0, 10 * LINE),
-        size: { width: mm(13) } }),
-      text('label', '{titleText}', DISPLAY, 10, 'cherry', at('container', 'top', 0, 13.2 * LINE)),
-    ] } } };
+const notePage = { id: 'note-page', ...none, ...anyBreak,
+  advancedDesign: { enabled: true, minHeight: pt(15 * LEAD), slot: { elements: [
+    image('star', 'redstar', { ...at('container', 'top', 0, 10 * LINE), size: { width: mm(13) } }),
+    text('label', '{titleText}', DISPLAY, 10, 'cherry', at('container', 'top', 0, 13.2 * LINE)),
+  ] } } };
 // #endregion
 
 // #region embroidery: an eight-petalled rose and a lozenge, counted on a grid of crosses
@@ -119,11 +111,9 @@ function thread(x, y) { // 'A' the main thread, 'B' the second, '' bare cloth
 }
 function stitches(x0, x1, y0, y1, colours, cellAt = thread) { // one path per thread, 1 unit a cell
   const d = { A: '', B: '' };
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const t = cellAt(x, y);
-      if (t) d[t] += `M${x - x0 + 0.14} ${y - y0 + 0.14}l.72 .72m0 -.72l-.72 .72`;
-    }
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const t = cellAt(x, y);
+    if (t) d[t] += `M${x - x0 + 0.14} ${y - y0 + 0.14}l.72 .72m0 -.72l-.72 .72`;
   }
   const [w, h] = [x1 - x0 + 1, y1 - y0 + 1];
   return { width: w * 10, height: h * 10,
@@ -151,42 +141,52 @@ const folio = (parity) => ({ kind: 'text', id: `folio-${parity}`, parity, conten
   placement: at('page', 'bottom', parity === 'odd' ? SHIFT : -SHIFT, -10) });
 const footer = { elements: [folio('even'), folio('odd')] };
 
-const config = () => ({
-  locale: LOCALE, // written out, never LANG: the poems are Ukrainian in every edition
-  colorPalette, page, footnotes, header, footer,
-  layout: { layoutType: 'single' }, // the default is two columns
+// Screen edition (htmlViewer.overrides): continuous flow, container-fitted banners, no folios.
+const sAt = (edge, y, size = { width: 'fill' }) => ({ ...at('container', edge, 0, y), size });
+const sFit = (s, h, pos, extra) => ({ ...s, breakBefore: { enabled: false }, ...extra,
+  advancedDesign: { enabled: true, minHeight: mm(h), slot: { elements: s.advancedDesign.slot
+    .elements.map((e, i) => ({ ...e, ...(pos[i][0] && { fontSize: pt(pos[i][0]) }),
+      placement: pos[i][1] })) } } });
+const screen = { page: { margins: { top: mm(14), bottom: mm(16) } }, ...none,
+  footnotes: { placement: 'chapterEnd', chapterEndAlign: 'text', numbering: 'chapter' },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    sFit(titlePage, 124, [[0, sAt('top-left', 0, { width: 'fill', height: mm(124) })],
+      [0, sAt('top-left', 0)], [0, sAt('bottom-left', 0)], [11.5, sAt('top', 31)],
+      [48, sAt('top', 39)], [13, sAt('top', 62)], [0, sAt('top', 72, { width: mm(16) })],
+      [9.5, sAt('top', 93)]], { span: 'column', margins: undefined, marginBottom: mm(8) }),
+    sFit(notePage, 22, [[0, sAt('top', 0, { width: mm(12) })], [0, sAt('top', 15)]],
+      { marginTop: mm(4), marginBottom: mm(2) }),
+    sFit(poem, 36, [[0, sAt('top', 0, { width: mm(MEASURE) })], [0, sAt('top', 21)],
+      [0, { ...at('#title', 'below', 0, 1.5), size: { width: 'fill' } }]], { marginTop: mm(14) }),
+  ] };
+
+const config = {
+  locale: LOCALE, colorPalette, page, footnotes, header, footer, layout: { layoutType: 'single' },
   bodyText: { fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    firstLineIndent: em(1.5), minWordSpacing: 0.8, maxWordSpacing: 1.6, verse },
+    firstLineIndent: em(1.5), minWordSpacing: 0.8, maxWordSpacing: 1.6, avoidRunts: true, verse },
   headings: { fontFamily: DISPLAY, fontWeight: 400,
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] },
-  headingStyles: [titlePage, notePage, poem],
+  headingStyles: [titlePage, notePage, poem], htmlViewer: { overrides: screen },
   paragraphStyles: [date,
-    // The note is in the edition's language: :::paragraphs{lang=…} divides it by its patterns.
     { id: 'note', fontSize: pt(9.2), lineHeight: pt(13), color: col('ink'),
-      italicColor: col('ink'), firstLineIndent: em(1.5) },
+      italicColor: col('ink'), firstLineIndent: em(1.5) }, // :::paragraphs{lang=…} picks patterns
     { id: 'colophon', fontSize: pt(7.6), lineHeight: pt(10.4), color: col('muted'),
-      textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD),
-      hyphenation: false },
-  ],
-});
+      textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD), hyphenation: false }],
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
-// The title page and the note (content.<lang>.md), then the poems (content.text.<lang>.md).
 const markdown = [/* @content */ '', /* @content:text */ ''].join('\n\n');
 const resources = Object.entries(ART).map(([id, { width, height }]) => ({ id, typeId: 'figure',
   kind: 'svg', createdAt: 0, updatedAt: 0, svg: { fileId: `${id}.svg`, width, height } }));
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the pages paint, loaded before the first build
-  Vollkorn: ['400', '400i'], // TEXT: the poems, the notes, the note on the text, the heads
-  'Yeseva One': ['400'], // DISPLAY: titles and folios
-};
+const FONTS = { Vollkorn: ['400', '400i'], 'Yeseva One': ['400'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-for (const [id, { markup }] of Object.entries(ART)) await loadSvg(`${id}.svg`, markup);
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
-  kitCyrillicFonts(FONTS));
+await Promise.all(Object.entries(ART).map(([id, { markup }]) => loadSvg(`${id}.svg`, markup)));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitCyrillicFonts(FONTS));
 showPages(doc, { title: 'Кобзар' });
 offerPdf(() => renderToPdf(doc, { fontProvider: cyrillicPdfProvider, resourceBytes: imageBytes }),
   `${RECIPE}.pdf`);

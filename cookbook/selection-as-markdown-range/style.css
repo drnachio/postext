@@ -1,30 +1,43 @@
 /* The host's frame: the viewer on the left, the selection panel on the right.
    The viewer fills its container, so the container gets a height. */
 main#pages {
-  display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: max(560px, 100vh);
+  display: grid; grid-template-columns: minmax(0, 1fr) 390px; height: max(560px, 100vh);
   justify-items: stretch; gap: 0; padding: 0;
 }
 #viewer { min-height: 0; }
 #viewer .postext-viewer {
-  --pv-background: #dfe3e6;
-  --pv-selection: rgb(29 92 115 / .28);
+  --pv-background: #d7dde2;
+  --pv-page-background: #f9f7f2;
+  --pv-page-shadow: 0 1px 2px rgb(20 30 38 / .14), 0 14px 32px -12px rgb(20 30 38 / .24);
+  --pv-selection: rgb(29 92 115 / .26);
   --pv-focus: #1d5c73;
 }
 #panel {
-  overflow: auto; padding: 20px 22px; background: #fbfbf9; border-left: 1px solid #c9cfd4;
-  font: 15px/1.45 system-ui, sans-serif; color: #1b1f24;
+  overflow: auto; padding: 22px 24px; background: #fafaf7; border-left: 1px solid #cbd3d9;
+  font: 14.5px/1.48 system-ui, sans-serif; color: #1a2026;
 }
-#panel h2 { margin: 0 0 14px; font-size: 18px; }
+#panel h2 {
+  margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid #dce2e7;
+  font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: #1a2026;
+}
 #panel .label {
-  margin: 18px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
-  text-transform: uppercase; color: #4d5861;
+  margin: 18px 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: #1d5c73;
 }
-#panel .value { margin: 0; font: 600 16px/1.4 ui-monospace, Menlo, monospace; }
-#panel .note { margin: 2px 0 0; color: #4d5861; font-size: 14px; }
+#panel .value {
+  margin: 0; font: 600 15.5px/1.4 ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums; color: #1a2026;
+}
+#panel .note {
+  margin: 4px 0 0; color: #525d67; font-size: 13.5px; font-variant-numeric: tabular-nums;
+}
 #panel pre {
-  margin: 0; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere;
-  background: #fff; border: 1px solid #d5dadf; border-radius: 6px;
-  font: 13.5px/1.5 ui-monospace, Menlo, monospace;
+  margin: 0; padding: 11px 13px; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: #fff; border: 1px solid #d3dae0; border-radius: 6px;
+  font: 13px/1.55 ui-monospace, Menlo, monospace; color: #1a2026;
 }
-#panel mark { background: rgb(29 92 115 / .2); color: inherit; border-radius: 2px; }
+#panel mark {
+  background: rgb(29 92 115 / .20); color: inherit; border-radius: 2px;
+  padding: 1px 2px; box-decoration-break: clone;
+}
 #panel.empty #details { display: none; }

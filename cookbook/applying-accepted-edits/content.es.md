@@ -5,22 +5,22 @@ author: "Ingrid Solberg"
 
 # Cómo se mueve un glaciar
 
-Un glaciar parece tan quieto como la roca que lo rodea, pero está siempre en movimiento. La nieve que cae en su cuenca alta queda enterrada por la del invierno siguiente, se aprieta en granos que se llaman neviza y al cabo de unas décadas se convierte en hielo azul y denso. Ese hielo fluye cuesta abajo, demasiado despacio para que nadie lo vea, pero lo bastante rápido para que una estaca clavada en la superficie esté en otro sitio un mes después.
+Un glaciar parece tan quieto como la roca que lo rodea, pero está siempre en movimiento. La nieve caída en su cuenca alta queda enterrada por la del invierno siguiente, se compacta en granos llamados neviza y al cabo de unas décadas se transforma en hielo azul y denso. Ese hielo fluye ladera abajo, demasiado despacio para advertirlo a simple vista, pero lo bastante rápido para que una estaca clavada en la superficie aparezca varios pasos más abajo un mes después.
 
 ## El hielo que se dobla
 
-El hielo es quebradizo en la cubitera y en la capa de arriba de un glaciar, donde se raja en grietas. Más abajo, bajo el peso del hielo que tiene encima, se comporta de otro modo. Cuando un glaciar alcanza unos 50 metros de espesor, los cristales cercanos al lecho empiezan a deslizarse por sus propias capas internas, y el hielo se deforma como un líquido muy rígido. La superficie avanza más deprisa y el lecho más despacio, y el centro del glaciar va más rápido que los bordes, donde las paredes del valle lo frenan.
+El hielo es quebradizo en una cubitera y en la costra superior de un glaciar, donde la tensión lo abre en grietas. Más hondo, bajo el peso del hielo que tiene encima, cede. Cuando el espesor ronda los 50 metros, los cristales cercanos al lecho empiezan a deslizarse por sus propios planos internos y el hielo se deforma como un líquido muy rígido. La superficie avanza más deprisa y el lecho más despacio, mientras el centro adelanta a los bordes, frenados por las paredes del valle.
 
 ## El hielo que resbala
 
-En el lecho hay un segundo movimiento. Donde la base del glaciar está en el punto de fusión, una película fina de agua separa el hielo de la roca, y el glaciar entero resbala sobre ella. En verano, el agua de deshielo de la superficie baja por grietas y por pozos que se llaman molinos, y sube la presión del agua en el lecho. En algunos glaciares alpinos la velocidad se duplica durante unos días después de un periodo de calor, y luego baja cuando los canales bajo el hielo se abren y se llevan el agua.
+En el lecho se produce un segundo movimiento. Allí donde la base alcanza el punto de fusión, una fina película de agua separa el hielo de la roca, y el glaciar entero resbala sobre ella. En verano, el agua superficial desciende por grietas y pozos llamados molinos, elevando la presión en la base. En algunos glaciares alpinos la velocidad se duplica durante unos días tras una ola de calor y luego remite cuando los canales subglaciares se ensanchan y evacuan el caudal.
 
 ## Medir el flujo
 
-Las primeras mediciones se hicieron con filas de estacas a través del hielo, medidas año tras año desde puntos fijos en las laderas del valle. Hoy los satélites comparan dos imágenes de radar tomadas con pocos días de diferencia y trazan el movimiento de toda la superficie a la vez. Un glaciar de valle típico de los Alpes avanza entre 30 y 200 metros al año. Los glaciares de desagüe más rápidos de Groenlandia han llegado a más de 40 metros al día.
+Los primeros glaciólogos clavaban filas de estacas a lo ancho del hielo y las medían año tras año desde puntos fijos en las laderas del valle. Hoy los satélites comparan pares de imágenes de radar tomadas con pocos días de diferencia para trazar el movimiento de toda la superficie a la vez. Un glaciar de valle típico de los Alpes avanza entre 30 y 200 metros al año, mientras que los glaciares de descarga más rápidos de Groenlandia superan los 40 metros diarios.
 
 ## Por qué retrocede el frente
 
-El hielo sigue fluyendo aunque el glaciar mengüe. Su frente retrocede cuando cada verano se funde allí más hielo del que el flujo trae desde arriba. Un glaciar puede, por tanto, avanzar y perder terreno a la vez, como quien baja por una escalera mecánica que sube un poco más deprisa.
+El hielo sigue fluyendo aunque el glaciar mengüe. Su frente retrocede cuando el deshielo estival retira más hielo del que el flujo aporta desde arriba. Un glaciar puede, por tanto, avanzar y perder terreno a la vez, como alguien que baja por una escalera mecánica que sube un poco más deprisa.
 
-El agua de deshielo cuenta lo mismo. Un torrente que sale de un glaciar en retroceso lleva más agua en un agosto caluroso que hace un siglo, porque desagua hielo que no se repone. Su caudal crece durante décadas mientras el glaciar adelgaza, toca techo y luego decae a medida que se acaba el hielo que lo alimenta. Varios valles de los Alpes ya han pasado ese techo.
+El agua de deshielo cuenta la misma historia. El torrente que nace de un glaciar en retroceso lleva más agua en un agosto caluroso que hace un siglo, porque gasta hielo que el invierno ya no repone. Su caudal crece durante décadas mientras el hielo adelgaza, alcanza un máximo y luego decae a medida que la reserva se agota. Varios valles alpinos ya han dejado atrás ese umbral.

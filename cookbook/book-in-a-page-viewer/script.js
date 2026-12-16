@@ -1,12 +1,12 @@
 // ═══ Postext Cookbook · Nº 211 · A book in a page viewer ══════════════════════════════
 // https://postext.dev/en/cookbook/book-in-a-page-viewer
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Literata, Fraunces, Work Sans (SIL OFL 1.1) · Needs postext ≥ 1.103.0
+// Fonts: Literata, Fraunces, Work Sans (SIL OFL 1.1) · Needs postext ≥ 1.139.2
 //
 // A chapter of a baking manual, laid out once and shown in postext-viewer as a CMS would show
 // it: a scrolling column of pages, zoom buttons, fit to the width or to the page, and a page
 // counter. The toolbar is the host's own; the viewer only reports what changed.
-import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
+import { buildDocumentWithFonts } from 'https://esm.sh/postext';
 import { createViewer } from 'https://esm.sh/postext-viewer';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -18,6 +18,7 @@ const palette = {
   ink: '#1f1c19', // text: a warm near-black
   accent: '#8a4b1f', // crust brown: kicker, rule, list numbers, folios
   muted: '#6f675e', // running heads
+  paper: '#faf7f1', // warm uncoated book paper
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -28,18 +29,18 @@ const colorPalette = [
 const [OUTER, LEAD] = [15, 14]; // mm from the outer edge to the folios; pt of body leading
 
 // #region book: a manual's page, a sunk chapter opener and running heads by parity
-const opener = { enabled: true, minHeight: mm(46), slot: { elements: [
+const opener = { enabled: true, minHeight: mm(38), slot: { elements: [
   { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontFamily: 'Work Sans',
     fontSize: pt(7.5), fontWeight: 600, letterSpacing: pt(1.5), textTransform: 'uppercase',
     color: col('accent'), align: 'left', placement: { anchor: { to: 'container', edge: 'top-left' },
-      offset: { y: mm(8) } } },
+      offset: { y: mm(6) } } },
   { kind: 'text', id: 'title', content: '{titleText}', fontFamily: 'Fraunces', fontSize: pt(26),
     lineHeight: 1.05, fontWeight: 600, color: col('ink'), align: 'left', overflow: 'wrap',
     placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { y: mm(3) },
-      size: { width: mm(90) } } },
+      size: { width: mm(107) } } },
   { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.25), color: col('accent'),
-    placement: { anchor: { to: '#title', edge: 'below' }, offset: { y: mm(4) },
-      size: { width: mm(12) } } },
+    placement: { anchor: { to: '#title', edge: 'below' }, offset: { y: mm(4.5) },
+      size: { width: mm(16) } } },
 ] } };
 const head = (id, content, parity, edge, x, extra = {}) => ({ kind: 'text', id, content, parity,
   pages: 'body', fontFamily: 'Work Sans', fontSize: pt(7), fontWeight: 500,
@@ -58,6 +59,7 @@ const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette,
   page: { sizePreset: 'custom', width: mm(140), height: mm(210), dpi: 150,
+    backgroundColor: col('paper'),
     margins: { top: mm(20), bottom: mm(22), left: mm(18), right: mm(OUTER), mirror: true } },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Literata', fontSize: pt(9.8), lineHeight: pt(LEAD),
@@ -65,13 +67,15 @@ const config = {
     textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
     hyphenation: { enabled: true }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
-  headings: { fontFamily: 'Work Sans', color: col('ink'), fontWeight: 600, levels: [
+  headings: { fontFamily: 'Work Sans', color: col('ink'), fontWeight: 600,
+    balancing: { enabled: false },
+    levels: [
     { level: 1, fontFamily: 'Fraunces', fontSize: pt(26), advancedDesign: opener },
     { level: 2, fontSize: pt(9.5), lineHeight: pt(LEAD), letterSpacing: pt(0.3),
       marginTop: pt(LEAD), marginBottom: pt(0) },
   ] },
   orderedLists: { numberFormat: 'arabic', color: col('accent'), fontWeight: 600,
-    marginTop: pt(0), marginBottom: pt(0) },
+    marginTop: pt(LEAD / 2), marginBottom: pt(LEAD / 2) },
   header,
   footer: { elements: [] },
 };
@@ -81,7 +85,7 @@ const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookboo
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = {
-  Literata: ['400', '400i'],
+  Literata: ['400', '400i', '600'],
   Fraunces: ['600'],
   'Work Sans': ['500', '600'],
 };
@@ -114,6 +118,10 @@ const view = createViewer(document.getElementById('viewer'), {
   labels: labels.viewer, // what a screen reader hears: "Page 3 of 41", the selection's size
 });
 const $ = (id) => document.getElementById(id);
+const setFit = (mode) => {
+  $('fit-width').setAttribute('aria-pressed', String(mode === 'fit-width'));
+  $('fit-page').setAttribute('aria-pressed', String(mode === 'fit-page'));
+};
 // The viewer says what changed; the host draws its own controls from that.
 const showPage = (i) => {
   const folio = doc.pages[i].pageLabel || String(i + 1);
@@ -123,17 +131,22 @@ const showPage = (i) => {
   $('next').disabled = i === doc.pages.length - 1;
 };
 view.on('pagechange', ({ pageIndex }) => showPage(pageIndex));
-const showZoom = (zoom) => { $('percent').textContent = `${Math.round(zoom * 100)} %`; };
-view.on('zoomchange', ({ zoom }) => showZoom(zoom));
+view.on('zoomchange', ({ zoom, source }) => {
+  $('percent').textContent = `${Math.round(zoom * 100)} %`;
+  $('zoom-out').disabled = zoom <= 0.401;
+  $('zoom-in').disabled = zoom >= 2.999;
+  if (source === 'keyboard' || source === 'wheel') setFit(null);
+});
 const clicks = {
   prev: () => view.goToPage(view.pageIndex - 1),
   next: () => view.goToPage(view.pageIndex + 1),
-  'zoom-out': () => view.setZoom(view.zoom / 1.25), // clamped to minZoom by the viewer
-  'zoom-in': () => view.setZoom(view.zoom * 1.25),
-  'fit-width': () => view.setZoom('fit-width'), // a fitted mode follows the container
-  'fit-page': () => view.setZoom('fit-page'),
+  'zoom-out': () => { setFit(null); view.setZoom(view.zoom / 1.25); }, // clamped to minZoom
+  'zoom-in': () => { setFit(null); view.setZoom(view.zoom * 1.25); },
+  'fit-width': () => { setFit('fit-width'); view.setZoom('fit-width'); }, // follows container
+  'fit-page': () => { setFit('fit-page'); view.setZoom('fit-page'); },
 };
 for (const [id, run] of Object.entries(clicks)) $(id).addEventListener('click', run);
+setFit('fit-page');
 // #endregion
 
 // The buttons are named for screen readers, and the two word buttons say it on screen.
@@ -144,7 +157,7 @@ $('tools').setAttribute('aria-label', labels.tools);
 
 // The states the Cookbook photographs: the second page, fitted to the width.
 kitShots({ reading: async () => {
-  view.setZoom('fit-width');
+  clicks['fit-width']();
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   view.goToPage(1);
 } });

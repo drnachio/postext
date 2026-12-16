@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "applying-accepted-edits",
-  "sourceHash": "e3ac75afd4a0755fdfc7541fb909e8d4c4463ed3276c9db0e93df7316c8a456c",
+  "sourceHash": "ac71b77b04230786844226811caf7fd8807424251958605473f2e0eda5b40052",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.430Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T23:01:07.916Z",
   "variants": {
     "en": {
-      "hash8": "7e4f659f",
-      "vdtHash": "5473544b9f0565254dc32072a93a76889549a330",
+      "hash8": "8d69da5d",
+      "vdtHash": "1358218a6d4e501a32c61264572ec620bb458483",
       "timings": {
-        "importMs": 1217,
-        "fontsMs": 1,
-        "buildMs": 4,
-        "totalMs": 3572,
+        "importMs": 551,
+        "fontsMs": 0,
+        "buildMs": 7,
+        "totalMs": 1352,
         "builds": 2
       },
       "specimen": {
@@ -29,15 +29,15 @@
         "mirror": true,
         "body": {
           "family": "Spectral",
-          "sizePt": 9.4,
-          "leadingPt": 13.4
+          "sizePt": 8.9,
+          "leadingPt": 15.5
         },
         "families": [
           "Karla",
           "Spectral"
         ],
         "pages": 2,
-        "ownLines": 153
+        "ownLines": 231
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1462,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 121962,
+          "bytes": 101896,
           "alt": "Opening page 1: How a glacier moves."
         },
         {
@@ -59,8 +59,8 @@
           "h": 1462,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 74032,
-          "alt": "Page 2: WHY THE FRONT RETREATS."
+          "bytes": 82714,
+          "alt": "Page 2: MEASURING THE FLOW."
         }
       ],
       "spreads": [
@@ -86,7 +86,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 188380
+          "bytes": 158808
         }
       ],
       "og": {
@@ -98,10 +98,11 @@
         "apis": [
           "annotations",
           "applyEdits",
+          "buildDocument",
           "buildDocumentWithFonts",
           "createViewer",
           "mapOffset",
-          "renderPageToCanvas",
+          "setAnnotations",
           "textAnchor"
         ],
         "configKeys": [
@@ -132,6 +133,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -142,11 +144,13 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
           "headings.levels[].fontWeight",
@@ -160,6 +164,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -181,8 +186,8 @@
           "locale",
           "page"
         ],
-        "configLeaves": 116,
-        "designElements": 4,
+        "configLeaves": 166,
+        "designElements": 8,
         "directives": [],
         "inline": [],
         "resources": {
@@ -214,6 +219,8 @@
         ],
         "features": [
           "annotation-marks",
+          "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer",
           "text-anchors"
@@ -222,42 +229,26 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.73
+          "worst": 1.7
         },
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 2.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     },
     "es": {
-      "hash8": "a064b98e",
-      "vdtHash": "355b16845fcb6c748dd830d032ebe733117078cd",
+      "hash8": "d9d20103",
+      "vdtHash": "5f1cc75f95f3279725c5129e56888ab2f5cccd02",
       "timings": {
-        "importMs": 1960,
-        "fontsMs": 1,
-        "buildMs": 8,
-        "totalMs": 3499,
+        "importMs": 565,
+        "fontsMs": 0,
+        "buildMs": 5,
+        "totalMs": 1402,
         "builds": 2
       },
       "specimen": {
@@ -270,15 +261,15 @@
         "mirror": true,
         "body": {
           "family": "Spectral",
-          "sizePt": 9.4,
-          "leadingPt": 13.4
+          "sizePt": 8.9,
+          "leadingPt": 15.5
         },
         "families": [
           "Karla",
           "Spectral"
         ],
         "pages": 2,
-        "ownLines": 153
+        "ownLines": 231
       },
       "pages": [
         {
@@ -289,7 +280,7 @@
           "h": 1462,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 126868,
+          "bytes": 114822,
           "alt": "Página de apertura 1: Cómo se mueve un glaciar."
         },
         {
@@ -300,7 +291,7 @@
           "h": 1462,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 90328,
+          "bytes": 86964,
           "alt": "Página 2: MEDIR EL FLUJO."
         }
       ],
@@ -327,7 +318,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 190426
+          "bytes": 177840
         }
       ],
       "og": {
@@ -339,10 +330,11 @@
         "apis": [
           "annotations",
           "applyEdits",
+          "buildDocument",
           "buildDocumentWithFonts",
           "createViewer",
           "mapOffset",
-          "renderPageToCanvas",
+          "setAnnotations",
           "textAnchor"
         ],
         "configKeys": [
@@ -373,6 +365,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -383,11 +376,13 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
           "headings.levels[].fontWeight",
@@ -401,6 +396,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -422,8 +418,8 @@
           "locale",
           "page"
         ],
-        "configLeaves": 116,
-        "designElements": 4,
+        "configLeaves": 166,
+        "designElements": 8,
         "directives": [],
         "inline": [],
         "resources": {
@@ -455,6 +451,8 @@
         ],
         "features": [
           "annotation-marks",
+          "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer",
           "text-anchors"
@@ -463,32 +461,16 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.73
+          "worst": 1.72
         },
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 3.1 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

@@ -49,6 +49,6 @@ Viele E-Mail-Programme zeichnen kein eingebettetes SVG; malen Sie die Zeichen mi
 Die Fahne einer Notiz geht standardmäßig auf den näheren Rand; `noteSide: 'end'` schickt alle auf den rechten Rand dieser Seite, die von links nach rechts gelesen wird.
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```

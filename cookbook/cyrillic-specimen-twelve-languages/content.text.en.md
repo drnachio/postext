@@ -253,7 +253,7 @@ subtitle: "Образцы шрифта для набора на двенадца
 
 :span[Тоҷикӣ]{style="tag"}	:ltr[ки·тоб·хо·на]{lang=tg}
 
-:span[Монгол]{style="tag"}	:ltr[хэв·лэл]{lang=mn}
+:span[Монгол]{style="tag"}	:ltr[но·мын сан]{lang=mn}
 :::
 :::
 

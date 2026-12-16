@@ -4,12 +4,12 @@ summary: "createViewer, de postext-viewer, mostra un capítol compost com una co
 plain: "Un capítol d'un manual de fleca mostrat pàgina a pàgina dins d'un web, com en un sistema d'edició. Uns botons acosten i allunyen, ajusten la pàgina a la finestra i passen a la següent o a l'anterior."
 description: "Un capítol compost amb postext i mostrat a postext-viewer: una columna de pàgines, zoom, modes ajustats i un comptador mogut pels esdeveniments del visor."
 aliases: ["postext-viewer", "createViewer", "visor de pàgines", "visor tipus PDF", "proves en un CMS", "zoom", "comptador de pàgines"]
-shots: ["El visor tal com s'obre: una pàgina sencera de Flour, Water, Salt a la vista, sota la barra d'eines del mateix lloc, amb el comptador de pàgines i els botons de zoom.", "Després d'ajustar a l'amplada i passar a la pàgina següent: la barra marca Page 2 of 3 i 139 %, i el text queda a mida de lectura."]
+shots: ["El visor tal com s'obre: una pàgina sencera de Harina, agua y sal a la vista, sota la barra d'eines del mateix lloc, amb el comptador de pàgines i els botons de zoom.", "Després d'ajustar a l'amplada i passar a la pàgina següent: la barra marca Página 2 de 3 i 139 %, i el text queda a mida de lectura."]
 ---
 
 ## Què compondràs
 
-El tercer capítol de *Flour, Water, Salt*, un manual de fleca en pàgina de 140 × 210 mm, mostrat dins d'un web com un sistema d'edició mostra les proves. Les pàgines baixen per una columna fosca, cadascuna en el seu full blanc, i a sobre hi ha una barra amb els comandaments que busca qui corregeix: enrere i endavant, allunyar i acostar, ajustar a l'amplada, veure la pàgina sencera i un comptador amb la pàgina actual i el total. La barra és del lloc. El visor pinta les pàgines, segueix el desplaçament i avisa de cada canvi de pàgina i de zoom; el lloc dibuixa els seus botons a partir d'aquests avisos.
+El tercer capítol de *Harina, agua y sal*, un manual de fleca en pàgina de 140 × 210 mm, mostrat dins d'un web com un sistema d'edició mostra les proves. Les pàgines baixen per una columna fosca, cadascuna en el seu full de to crema càlid, i a sobre hi ha una barra amb els comandaments que busca qui corregeix: enrere i endavant, allunyar i acostar, ajustar a l'amplada, veure la pàgina sencera i un comptador amb la pàgina actual i el total. La barra és del lloc. El visor pinta les pàgines, segueix el desplaçament i avisa de cada canvi de pàgina i de zoom; el lloc dibuixa els seus botons i el seu estat actiu a partir d'aquests avisos.
 
 ## Elaboració
 
@@ -21,13 +21,13 @@ El visor arriba al 300 %, així que la pàgina ho ha de resistir: una obertura e
 
 ### 2 · Obre el visor i escolta'l
 
-El codi és [la resposta curta](#la-resposta-curta) de més amunt. `createViewer` omple el seu contenidor, així que el contenidor necessita una alçada, aquí la de la finestra menys la barra. En el primer fotograma el visor comunica el zoom i la pàgina amb què obre, així que la barra només escolta `zoomchange` i `pagechange`. Els botons de zoom multipliquen el zoom actual; el visor el limita a `minZoom` i `maxZoom` i conserva el punt que era a la vista.
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `createViewer` omple el seu contenidor, així que el contenidor necessita una alçada, aquí la de la finestra menys la barra. En el primer fotograma el visor comunica el zoom i la pàgina amb què obre, així que la barra només escolta `zoomchange` i `pagechange`. Els botons de zoom multipliquen el zoom actual i es desactiven a `minZoom` i `maxZoom`, mentre els d'ajust marquen l'estat actiu (`aria-pressed`) i l'esborren si el zoom canvia a mà, per teclat o amb la roda.
 
 ### 3 · Anomena-ho tot en la llengua del lector
 
 <Excerpt region="labels" />
 
-El visor anomena la seva regió i cada pàgina per als lectors de pantalla i anuncia la mida d'una selecció. En anglès no necessita res; l'edició castellana li passa les seves `labels`, i els botons de la barra porten nom perquè dos només mostren una fletxa o un signe. La documentació del [visor de pàgines](/ca/docs/integration-viewer) recull totes les etiquetes i opcions.
+El visor anomena la seva regió i cada pàgina per als lectors de pantalla i anuncia la mida d'una selecció. En anglès no necessita res; l'edició castellana li passa les seves `labels`, i els botons de la barra porten nom perquè quatre només mostren una fletxa o un signe. La documentació del [visor de pàgines](/ca/docs/integration-viewer) recull totes les etiquetes i opcions.
 
 ## Variants
 

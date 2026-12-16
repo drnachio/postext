@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "selection-as-markdown-range",
-  "sourceHash": "e9d5a852e2a84ecfe71872c8cdacf1bfd6307ef35d2f85ebca61e5d8d7b5c36c",
+  "sourceHash": "510931aa19914fc23079bf65281c4dc5b88ff9c6ed0a94fb0d293d2dba0e1a80",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.281Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T21:37:21.778Z",
   "variants": {
     "en": {
-      "hash8": "4482ba91",
-      "vdtHash": "75f3df90548dd177f6699b0e47a000f8bf12a835",
+      "hash8": "2d2fe596",
+      "vdtHash": "a760293dce392846c80be63834bc9cb55dbbcd10",
       "timings": {
-        "importMs": 1307,
+        "importMs": 469,
         "fontsMs": 0,
-        "buildMs": 40,
-        "totalMs": 3264,
+        "buildMs": 43,
+        "totalMs": 1220,
         "builds": 1
       },
       "specimen": {
@@ -26,18 +26,19 @@
         ],
         "dpi": 150,
         "layoutType": "single",
-        "mirror": false,
+        "mirror": true,
         "body": {
           "family": "Newsreader",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 9.8,
+          "leadingPt": 14
         },
         "families": [
           "Archivo",
+          "Chivo",
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 104
+        "ownLines": 145
       },
       "pages": [
         {
@@ -48,7 +49,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 124944,
+          "bytes": 120668,
           "alt": "Opening page 1: The lens that lit the coast."
         },
         {
@@ -59,8 +60,8 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 31058,
-          "alt": "Page 2."
+          "bytes": 86558,
+          "alt": "Page 2: Turning on mercury."
         }
       ],
       "spreads": [
@@ -86,14 +87,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 125438
+          "bytes": 123730
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 143894
+          "bytes": 143772
         }
       ],
       "og": {
@@ -105,8 +106,7 @@
         "apis": [
           "buildDocumentWithFonts",
           "createViewer",
-          "rangeRects",
-          "renderPageToCanvas"
+          "rangeRects"
         ],
         "configKeys": [
           "bodyText",
@@ -143,11 +143,28 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].direction",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
+          "headings.balancing",
+          "headings.balancing.enabled",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
@@ -157,11 +174,13 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
           "page.margins.bottom",
           "page.margins.left",
+          "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
           "page.sizePreset",
@@ -177,10 +196,12 @@
           "locale",
           "page"
         ],
-        "configLeaves": 59,
-        "designElements": 1,
+        "configLeaves": 145,
+        "designElements": 7,
         "directives": [],
-        "inline": [],
+        "inline": [
+          "{attrs}"
+        ],
         "resources": {
           "svg": 0,
           "bitmap": 0,
@@ -189,6 +210,16 @@
         "fonts": [
           {
             "family": "Archivo",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Archivo",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Chivo",
             "weight": 600,
             "style": "normal"
           },
@@ -204,6 +235,11 @@
           }
         ],
         "features": [
+          "column-balancing",
+          "heading-attributes",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
           "page-viewer",
           "text-geometry"
         ],
@@ -215,22 +251,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.68
+          "worst": 1.83
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 2.7 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -240,13 +266,13 @@
       }
     },
     "es": {
-      "hash8": "22f95b73",
-      "vdtHash": "51b95fdbd0251a08cb05c16d802784d1a416ee75",
+      "hash8": "93992be4",
+      "vdtHash": "6c80d76eccc884c2c32c1e2cac567ccbee40d2df",
       "timings": {
-        "importMs": 1099,
-        "fontsMs": 0,
-        "buildMs": 47,
-        "totalMs": 2758,
+        "importMs": 478,
+        "fontsMs": 1,
+        "buildMs": 43,
+        "totalMs": 1270,
         "builds": 1
       },
       "specimen": {
@@ -256,18 +282,19 @@
         ],
         "dpi": 150,
         "layoutType": "single",
-        "mirror": false,
+        "mirror": true,
         "body": {
           "family": "Newsreader",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 9.8,
+          "leadingPt": 14
         },
         "families": [
           "Archivo",
+          "Chivo",
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 104
+        "ownLines": 145
       },
       "pages": [
         {
@@ -278,7 +305,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 110432,
+          "bytes": 129632,
           "alt": "Página de apertura 1: La lente que iluminó la costa."
         },
         {
@@ -289,8 +316,8 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 58114,
-          "alt": "Página 2: Los órdenes de lente."
+          "bytes": 97380,
+          "alt": "Página 2: Girar sobre mercurio."
         }
       ],
       "spreads": [
@@ -316,14 +343,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 118386
+          "bytes": 132856
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 138736
+          "bytes": 153908
         }
       ],
       "og": {
@@ -335,8 +362,7 @@
         "apis": [
           "buildDocumentWithFonts",
           "createViewer",
-          "rangeRects",
-          "renderPageToCanvas"
+          "rangeRects"
         ],
         "configKeys": [
           "bodyText",
@@ -373,11 +399,28 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].direction",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
+          "headings.balancing",
+          "headings.balancing.enabled",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
@@ -387,11 +430,13 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
           "page.margins.bottom",
           "page.margins.left",
+          "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
           "page.sizePreset",
@@ -407,10 +452,12 @@
           "locale",
           "page"
         ],
-        "configLeaves": 59,
-        "designElements": 1,
+        "configLeaves": 145,
+        "designElements": 7,
         "directives": [],
-        "inline": [],
+        "inline": [
+          "{attrs}"
+        ],
         "resources": {
           "svg": 0,
           "bitmap": 0,
@@ -419,6 +466,16 @@
         "fonts": [
           {
             "family": "Archivo",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Archivo",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Chivo",
             "weight": 600,
             "style": "normal"
           },
@@ -434,6 +491,11 @@
           }
         ],
         "features": [
+          "column-balancing",
+          "heading-attributes",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
           "page-viewer",
           "text-geometry"
         ],
@@ -441,26 +503,16 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.53
+          "worst": 1.63
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 3.1 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

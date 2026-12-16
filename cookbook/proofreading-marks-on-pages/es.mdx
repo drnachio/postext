@@ -5,7 +5,7 @@ plain: "La primera página de un cuento con las correcciones del editor, como la
 description: "Supresiones, sustituciones e inserciones sobre páginas de postext-viewer: cada corrección es un rango del Markdown con su texto; annotationclick la enlaza."
 question: "¿Cómo muestro marcas de corrección (supresiones, sustituciones, inserciones) sobre las páginas compuestas?"
 aliases: ["corrección de pruebas", "correcciones", "tachar", "sustituir", "insertar", "marca de supresión", "signo de inserción", "annotationclick", "marcas del editor"]
-shots: ["La primera prueba con cinco correcciones dibujadas en la página: palabras tachadas, sustituciones escritas encima de la línea y un signo de inserción, cada una nombrada en la lista de al lado.", "La última corrección elegida en la lista: la palabra «de», que va delante de «que», marcada con un signo de inserción entre las líneas."]
+shots: ["La primera prueba con cinco correcciones dibujadas en la página: palabras tachadas, sustituciones escritas encima de la línea y un signo de inserción, cada una nombrada en la lista de al lado.", "La última corrección elegida en la lista: el «arriba» sobrante en el último párrafo, tachado en rojo, que el visor trae a la vista al desplazar la página."]
 ---
 
 ## Lo que vas a componer
@@ -18,7 +18,7 @@ La página inicial de un cuento, *Andén dos*, con las correcciones de primeras 
 
 <Excerpt region="page" />
 
-Las etiquetas de sustitución e inserción van a 0,62 del cuerpo del texto y se apoyan justo encima de la línea que corrigen, en la interlínea. Un cuerpo 10 sobre 16 les deja sitio, así que la etiqueta tapa poco de la línea de arriba; con la interlínea justa, las etiquetas llevan un fondo del color del papel que mantiene legibles las dos.
+Las etiquetas de sustitución e inserción van a 0,62 del cuerpo del texto y se apoyan justo encima de la línea que corrigen, en la interlínea. Un cuerpo 10 sobre 17 les deja sitio para librar la línea de arriba; al pasar `marks: { paper: palette.paper }`, el fondo de cada etiqueta iguala el tono cálido del papel de pruebas.
 
 ### 2 · Guarda cada corrección como un rango
 
@@ -49,5 +49,6 @@ Las marcas componen su propio texto en `system-ui` si no se les dice otra cosa.
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```

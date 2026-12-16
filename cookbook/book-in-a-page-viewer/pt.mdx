@@ -9,7 +9,7 @@ shots: ["O visualizador ao abrir: uma página inteira de Flour, Water, Salt à v
 
 ## O que você vai compor
 
-O terceiro capítulo de *Flour, Water, Salt*, um manual de panificação em página de 140 × 210 mm, mostrado num site como um sistema editorial mostra as provas. As páginas descem por uma coluna escura, cada uma em sua folha branca, e acima delas há uma barra com os comandos de quem revisa: voltar e avançar, afastar e aproximar, ajustar à largura, ver a página inteira e um contador com a página atual e o total. A barra é do site. O visualizador pinta as páginas, acompanha a rolagem e avisa cada mudança de página e de zoom; o site desenha seus botões a partir desses avisos.
+O terceiro capítulo de *Flour, Water, Salt*, um manual de panificação em página de 140 × 210 mm, mostrado num site como um sistema editorial mostra as provas. As páginas descem por uma coluna escura, cada uma em sua folha creme cálida, e acima delas há uma barra com os comandos de quem revisa: voltar e avançar, afastar e aproximar, ajustar à largura, ver a página inteira e um contador com a página atual e o total. A barra é do site. O visualizador pinta as páginas, acompanha a rolagem e avisa cada mudança de página e de zoom; o site desenha seus botões e o estado ativo deles a partir desses avisos.
 
 ## Preparo
 
@@ -21,13 +21,13 @@ O visualizador chega a 300 %, então a página precisa aguentar: uma abertura re
 
 ### 2 · Abra o visualizador e escute-o
 
-O código é [a resposta curta](#a-resposta-curta) acima. `createViewer` preenche o seu contêiner, que portanto precisa de uma altura, aqui a da janela menos a barra. No primeiro quadro o visualizador informa o zoom e a página em que abre, então a barra só escuta `zoomchange` e `pagechange`. Os botões de zoom multiplicam o zoom atual; o visualizador o limita a `minZoom` e `maxZoom` e mantém à vista o ponto onde se estava.
+O código é [a resposta curta](#a-resposta-curta) acima. `createViewer` preenche o seu contêiner, que portanto precisa de uma altura, aqui a da janela menos a barra. No primeiro quadro o visualizador informa o zoom e a página em que abre, então a barra só escuta `zoomchange` e `pagechange`. Os botões de zoom multiplicam o zoom atual e se desativam nos limites `minZoom` e `maxZoom`, enquanto os de ajuste acompanham o estado ativo (`aria-pressed`) e o limpam quando entra um zoom manual, por teclado ou roda do mouse.
 
 ### 3 · Dê nome a tudo na língua do leitor
 
 <Excerpt region="labels" />
 
-O visualizador nomeia a sua região e cada página para leitores de tela e anuncia o tamanho de uma seleção. Em inglês não precisa de nada; a edição espanhola passa as suas `labels`, e os botões da barra têm nome porque dois deles só mostram uma seta ou um sinal. A documentação do [visualizador de páginas](/pt/docs/integration-viewer) lista todos os rótulos e opções.
+O visualizador nomeia a sua região e cada página para leitores de tela e anuncia o tamanho de uma seleção. Em inglês não precisa de nada; a edição espanhola passa as suas `labels`, e os botões da barra têm nome porque quatro deles só mostram uma seta ou um sinal. A documentação do [visualizador de páginas](/pt/docs/integration-viewer) lista todos os rótulos e opções.
 
 ## Variações
 

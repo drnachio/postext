@@ -24,6 +24,22 @@ export const BREAKING_SPACE_RE = /[^\S\u00A0\u2007\u202F\uFEFF\u3000]/;
  *  spaces. */
 export const WORDS_AND_SPACES_RE = /(?:[^\s]|[\u00A0\u2007\u202F\uFEFF\u3000])+|[^\S\u00A0\u2007\u202F\uFEFF\u3000]+/g;
 
+/** Fast char-code splitter equivalent to `text.match(WORDS_AND_SPACES_RE)`. */
+export function splitWordsAndSpaces(text: string): string[] | null {
+  const n = text.length;
+  if (n === 0) return null;
+  const out: string[] = [];
+  let i = 0;
+  while (i < n) {
+    const start = i;
+    const sp = isBreakingSpaceCode(text.charCodeAt(i));
+    i++;
+    while (i < n && isBreakingSpaceCode(text.charCodeAt(i)) === sp) i++;
+    out.push(text.slice(start, i));
+  }
+  return out;
+}
+
 /** Runs of breaking whitespace, captured, for `split` (design text keeps
  *  the separators). */
 export const BREAKING_SPACE_RUNS_SPLIT_RE = /([^\S\u00A0\u2007\u202F\uFEFF\u3000]+)/;
@@ -82,7 +98,13 @@ export function refLabelPieces(text: string): string[] | undefined {
 
 /** Whether `text` is nothing but breaking whitespace (and not empty). */
 export function isBreakingSpaceRun(text: string): boolean {
-  return /^[^\S\u00A0\u2007\u202F\uFEFF\u3000]+$/.test(text);
+  const len = text.length;
+  if (len === 0) return false;
+  if (len === 1) return isBreakingSpaceCode(text.charCodeAt(0));
+  for (let i = 0; i < len; i++) {
+    if (!isBreakingSpaceCode(text.charCodeAt(i))) return false;
+  }
+  return true;
 }
 
 /** Whether a run of whitespace holds none of what Markdown indents and
@@ -99,7 +121,12 @@ export function isCharacterSpaceRun(text: string): boolean {
  *  byte-order mark left by a pasted file, so a text of it alone is blank,
  *  as `trim` has it. */
 export function isBlankText(text: string): boolean {
-  return /^[^\S\u00A0\u2007\u202F]*$/.test(text);
+  for (let i = 0, len = text.length; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if (c === 0xFEFF || c === 0x3000 || isBreakingSpaceCode(c)) continue;
+    return false;
+  }
+  return true;
 }
 
 /** Whether a text of the body sets nothing: empty, or nothing but what
@@ -107,7 +134,12 @@ export function isBlankText(text: string): boolean {
  *  the line ends and a lone U+FEFF: `parse/edges.ts`, #1805). Every other
  *  space is a character, and a paragraph of one sets a line. */
 export function isBlankBody(text: string): boolean {
-  return /^[ \t\n\v\f\r\ufeff\u2028\u2029]*$/.test(text);
+  for (let i = 0, len = text.length; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if (c === 0x20 || (c >= 0x09 && c <= 0x0D) || c === 0xFEFF || c === 0x2028 || c === 0x2029) continue;
+    return false;
+  }
+  return true;
 }
 
 /** `text` with every run of breaking whitespace set as one space and the

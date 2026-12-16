@@ -35,7 +35,8 @@
       "page-background",
       "color-palette",
       "pdf-export",
-      "pdf-fonts"
+      "pdf-fonts",
+      "screen-overrides"
     ]
   },
   "answers": [
@@ -51,8 +52,8 @@
     "old-style-and-tabular-figures"
   ],
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0"
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1"
   },
   "kit": [
     "core",
@@ -72,6 +73,9 @@
     "hero": 1,
     "card": "page",
     "pages": "all"
+  },
+  "downloads": {
+    "pdf": true
   },
   "folio": {
     "paper": {
@@ -144,5 +148,5 @@
     "content": "MIT"
   },
   "created": "2026-12-02",
-  "updated": "2026-12-02"
+  "updated": "2026-12-16"
 }

@@ -49,6 +49,6 @@ Harwick 郷土史会報の校正報告書です。ビューアーは使いませ
 メモの旗は初期設定では近いほうの余白に置かれます。`noteSide: 'end'` にすると、左から右へ読むこのページでは、すべて右の余白に置かれます。
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```

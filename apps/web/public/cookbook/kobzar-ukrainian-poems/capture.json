@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "kobzar-ukrainian-poems",
-  "sourceHash": "0dc4423392df40d45ff717b0911153bb4fbdd6b51d9d4588707b4dd5879e0beb",
+  "sourceHash": "bd7321751b9264b94a09fda2ea50e9ab3e40440c47c6f2c2737aa504b23579a7",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.717Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T20:48:07.086Z",
   "variants": {
     "en": {
-      "hash8": "96f7d711",
-      "vdtHash": "9f1b98950aced9ff6f8d99d46d099bfff49a9fc1",
+      "hash8": "13d8a69b",
+      "vdtHash": "6a51682cade880708c75b4c78a7f89292bc0ff8d",
       "timings": {
-        "importMs": 1630,
+        "importMs": 834,
         "fontsMs": 31,
-        "buildMs": 61,
-        "totalMs": 3401,
+        "buildMs": 53,
+        "totalMs": 1693,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Yeseva One"
         ],
         "pages": 6,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 46872,
+          "bytes": 46858,
           "alt": "Opening page 2: A note on the text."
         },
         {
@@ -140,18 +140,18 @@
       },
       "pdf": {
         "file": "kobzar-ukrainian-poems.pdf",
-        "bytes": 79713,
+        "bytes": 79731,
         "pages": 6
       },
       "sandbox": {
         "file": "kobzar-ukrainian-poems.postext",
-        "bytes": 26882,
+        "bytes": 27661,
         "folio": "aa932168",
         "chapters": [
           {
             "pages": 6,
-            "hash": "8326de4a70d9a78e",
-            "lines": "908e4729a31983c5"
+            "hash": "18eaa6f181eb060f",
+            "lines": "8c543cd0ea4f7dbe"
           }
         ]
       },
@@ -165,6 +165,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -244,6 +245,14 @@
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -278,13 +287,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 305,
-        "designElements": 17,
+        "configLeaves": 489,
+        "designElements": 30,
         "directives": [
           ":::paragraphs",
           ":::verse"
@@ -325,6 +335,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "unnumbered-headings",
@@ -338,22 +349,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.4
+          "worst": 1.45
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -383,13 +384,13 @@
       }
     },
     "es": {
-      "hash8": "a9f95623",
-      "vdtHash": "47d3766aeba80bf489ed8d2711b5bc798774484b",
+      "hash8": "48d431e9",
+      "vdtHash": "1a75fe02c9b8d56e92c69b4844283a762fdbeef3",
       "timings": {
-        "importMs": 2191,
-        "fontsMs": 30,
-        "buildMs": 67,
-        "totalMs": 3361,
+        "importMs": 805,
+        "fontsMs": 31,
+        "buildMs": 51,
+        "totalMs": 1680,
         "builds": 1
       },
       "specimen": {
@@ -410,7 +411,7 @@
           "Yeseva One"
         ],
         "pages": 6,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -432,7 +433,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 50084,
+          "bytes": 50764,
           "alt": "Página de apertura 2: Nota sobre el texto."
         },
         {
@@ -512,18 +513,18 @@
       },
       "pdf": {
         "file": "kobzar-ukrainian-poems.pdf",
-        "bytes": 80766,
+        "bytes": 80816,
         "pages": 6
       },
       "sandbox": {
         "file": "kobzar-ukrainian-poems.postext",
-        "bytes": 26937,
+        "bytes": 27713,
         "folio": "aa932168",
         "chapters": [
           {
             "pages": 6,
-            "hash": "3d7a9e01e54cd3d7",
-            "lines": "fe37f62569ae2e79"
+            "hash": "4a6dec6b5e523c79",
+            "lines": "67a6696d03f15997"
           }
         ]
       },
@@ -537,6 +538,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -616,6 +618,14 @@
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -650,13 +660,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 305,
-        "designElements": 17,
+        "configLeaves": 489,
+        "designElements": 30,
         "directives": [
           ":::paragraphs",
           ":::verse"
@@ -697,6 +708,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "unnumbered-headings",
@@ -710,22 +722,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.49
+          "worst": 1.51
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -755,13 +757,13 @@
       }
     },
     "ru": {
-      "hash8": "28f64d54",
-      "vdtHash": "2a48cc84318af6c811720fce8757f5e7fde7cf8b",
+      "hash8": "04e6bb27",
+      "vdtHash": "348ff10452a514effe30a164442142924c73036c",
       "timings": {
-        "importMs": 2241,
-        "fontsMs": 32,
-        "buildMs": 59,
-        "totalMs": 3336,
+        "importMs": 815,
+        "fontsMs": 33,
+        "buildMs": 53,
+        "totalMs": 1682,
         "builds": 1
       },
       "specimen": {
@@ -782,7 +784,7 @@
           "Yeseva One"
         ],
         "pages": 6,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -804,7 +806,7 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47836,
+          "bytes": 48484,
           "alt": "Начальная полоса 2: О тексте."
         },
         {
@@ -884,18 +886,18 @@
       },
       "pdf": {
         "file": "kobzar-ukrainian-poems.pdf",
-        "bytes": 75078,
+        "bytes": 75132,
         "pages": 6
       },
       "sandbox": {
         "file": "kobzar-ukrainian-poems.postext",
-        "bytes": 26986,
+        "bytes": 27774,
         "folio": "aa932168",
         "chapters": [
           {
             "pages": 6,
-            "hash": "b4dbe6fce8e6b412",
-            "lines": "62e4edd6e1695954"
+            "hash": "6b84565f94c05c77",
+            "lines": "bb0bf9255b755573"
           }
         ]
       },
@@ -909,6 +911,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -988,6 +991,14 @@
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1022,13 +1033,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 305,
-        "designElements": 17,
+        "configLeaves": 489,
+        "designElements": 30,
         "directives": [
           ":::paragraphs",
           ":::verse"
@@ -1069,6 +1081,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "unnumbered-headings",
@@ -1080,24 +1093,14 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 1,
-          "share": 0.1429,
-          "worst": 1.62
+          "count": 0,
+          "share": 0,
+          "worst": 1.37
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "1 of 7 justified lines (14.3 %) stretch past 1.6× (worst 1.62×); loosest: p. 2 1.62× “чало баллады и два стихотворения целиком печата…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

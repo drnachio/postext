@@ -50,6 +50,6 @@ Many mail clients do not draw inline SVG; paint the marks on the page's canvas w
 A note's flag goes to the nearer margin by default; `noteSide: 'end'` sends every flag to the right-hand margin of this left-to-right page.
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```

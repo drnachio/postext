@@ -49,6 +49,6 @@ shots: ["Отчёт о корректуре из PNG-изображений ст
 Флажок заметки по умолчанию встаёт на ближайшее поле; `noteSide: 'end'` отправляет все флажки на правое поле этой страницы, которая читается слева направо.
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```

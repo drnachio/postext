@@ -9,7 +9,7 @@ Una rueda está centrada cuando la llanta gira recta, sin bailar a los lados ni 
 
 ## Lo que hace falta
 
-Un centrador facilita el trabajo, pero sirve la bicicleta puesta del revés: las zapatas del freno, o una brida sujeta al cuadro, hacen de galga junto a la llanta. Hace falta además una llave de radios que encaje justa en tus cabecillas. Casi todas miden 3,2 mm entre caras; una llave un poco grande las redondea, y una cabecilla redondeada solo se puede cambiar.
+Un centrador facilita el trabajo, pero sirve la bicicleta puesta del revés: las zapatas del freno, o una brida sujeta al cuadro, hacen de galga junto a la llanta. Hace falta además una llave de radios que encaje justa en las cabecillas. Casi todas miden 3,2 mm entre caras; una llave un poco grande las redondea, y una cabecilla redondeada solo se puede cambiar.
 
 Antes de empezar, aprieta los radios por parejas en toda la vuelta. Un radio que se nota flojo al lado de sus vecinos es el sospechoso del baile, y conviene mirar si la llanta tiene un golpe o una grieta. Ningún centrado endereza una llanta doblada.
 

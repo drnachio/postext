@@ -1,15 +1,15 @@
 ---
 title: "Destaques a partir de uma lista de intervalos"
 summary: "Os registros de uma ferramenta de revisão, cada um um intervalo do Markdown e um veredito, pintados nas páginas como destaques em três cores com setAnnotations."
-plain: "Um artigo de boletim sobre os plátanos de Londres como a checagem o vê: as afirmações examinadas aparecem em amarelo, azul ou rosa conforme o veredito, e uma lista ao lado as nomeia. Um clique numa entrada leva às suas palavras."
-description: "Intervalos do Markdown salvos, pintados como destaques coloridos no postext-viewer com setAnnotations, uma cor por veredito, e uma lista que leva a cada um."
+plain: "Um artigo de boletim sobre os plátanos de Londres como a checagem o vê: as afirmações examinadas aparecem em amarelo, azul ou rosa conforme o veredito, e uma lista filtrável ao lado as nomeia. Um clique leva às suas palavras."
+description: "Intervalos do Markdown salvos, pintados como destaques coloridos no postext-viewer com setAnnotations, filtráveis por veredito, e uma lista que leva a cada um."
 aliases: ["setAnnotations", "destaque", "anotações", "revealAnnotation", "checagem de fatos", "destaques coloridos", "intervalos do Markdown"]
-shots: ["Cinco afirmações de um boletim tingidas conforme o veredito: verificada em amarelo, falta a fonte em azul, perguntar ao autor em rosa, cada uma também na lista ao lado das páginas."]
+shots: ["Seis afirmações de um boletim de duas páginas tingidas conforme o veredito: verificada em amarelo, falta a fonte em azul e perguntar ao autor em rosa, com filtros por veredito e números de página ao lado da página 1.", "Um clique numa afirmação da página 2 destaca seu cartão e chama revealAnnotation para trazer seu destaque à vista."]
 ---
 
 ## O que você vai compor
 
-Um artigo de boletim sobre o plátano de Londres, como a equipe de checagem o vê numa ferramenta de revisão. Cinco afirmações têm veredito: amarelo se foi checada, azul se o autor ainda deve a fonte, rosa para uma pergunta ao autor. Os destaques ficam sobre a página diagramada, partidos onde a frase muda de linha, e a lista à direita guarda os mesmos cinco registros na ordem de leitura. Clique numa entrada e o visualizador traz suas palavras à vista.
+Um artigo de boletim em duas páginas sobre o plátano de Londres, como a equipe de checagem o vê numa ferramenta de revisão. Seis afirmações têm veredito: amarelo se foi checada, azul se o autor ainda deve a fonte, rosa para uma pergunta ao autor. Os destaques ficam sobre as páginas diagramadas, partidos onde a frase muda de linha, enquanto o painel à direita filtra os registros por veredito e mostra o número da página de cada um. Clique num cartão, ou numa marca na página, e o visualizador sincroniza o item ativo e traz suas palavras à vista.
 
 ## Preparo
 
@@ -19,9 +19,9 @@ Um artigo de boletim sobre o plátano de Londres, como a equipe de checagem o v�
 
 Um registro é o que a ferramenta já salva: um intervalo `{ start, end }` no Markdown do capítulo e o veredito de quem revisa. As marcas não sabem nada de vereditos; o site transforma cada um numa cor. Aqui os offsets vêm de citar o texto, para que as edições inglesa e espanhola funcionem; um sistema de conteúdo os leria do seu banco de dados.
 
-### 2 · Pinte-os como destaques
+### 2 · Pinte, filtre e revele os destaques
 
-O código é [a resposta curta](#a-resposta-curta) acima. `setAnnotations` substitui as marcas que o visualizador mostra; cada destaque é um preenchimento translúcido sobre cada pedaço do seu intervalo, a 35 % da sua `color`, então o texto embaixo continua preto. Chame de novo com a lista nova quando os registros mudarem, e o visualizador repinta só as páginas à vista. A lista à direita são os mesmos registros: `revealAnnotation` traz uma marca à vista pelo id que o site lhe deu.
+O código é [a resposta curta](#a-resposta-curta) acima. `setAnnotations` substitui as marcas que o visualizador mostra; cada destaque é um preenchimento translúcido sobre cada pedaço do seu intervalo, a 35 % da sua `color`, então o texto embaixo continua escuro. Clicar num filtro de veredito chama `setAnnotations` de novo com o subconjunto escolhido, e o visualizador repinta só as páginas à vista. Clicar num cartão chama `revealAnnotation` para rolar até a sua página pelo id, e `annotationclick` mantém o painel sincronizado quando o leitor clica numa marca sobre a página.
 
 ### 3 · Dê nome às marcas na língua do leitor
 
@@ -33,11 +33,11 @@ O visualizador transforma cada marca num botão para o teclado, com um nome tira
 
 ### Preenchimentos mais fortes
 
-Numa página creme ou tingida, um preenchimento de 35 % pode ficar fraco demais.
+Num papel creme mais carregado ou tingido, um preenchimento de 35 % pode ficar fraco demais.
 
 ```diff
--  document: doc, markdown, zoom: 'fit-page', labels,
-+  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+-  document: doc, markdown, zoom: 'fit-page', gap: 32, labels,
++  document: doc, markdown, zoom: 'fit-page', gap: 32, labels, marks: { highlightOpacity: 0.5 },
 ```
 
 ### Sublinhe em vez de preencher
@@ -45,6 +45,6 @@ Numa página creme ou tingida, um preenchimento de 35 % pode ficar fraco demais.
 Para uma prova mais discreta, sublinhe as afirmações na cor do veredito.
 
 ```diff
--  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
-+  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+-    id, kind: 'highlight', range, color: VERDICTS[v].color, // 35 % over the text
++    id, kind: 'underline', range, color: VERDICTS[v].color, // under the baseline
 ```

@@ -11,7 +11,7 @@ import { getMeasureArabicNumbers, getMeasureDirection } from './rtl/bidiLines.js
 import { evictionsSince, measurementGeneration, measureLanguageKey } from './canvas.js';
 import { scriptContextKey } from './script.js';
 import { getSlashBreaks } from './breakRules.js';
-import { hasWordListScript, wordListGeneration } from './wordLists/index.js';
+import { wordListGeneration, wordListScriptOf } from './wordLists/index.js';
 import { perfNow, perfTap } from '../util/perfTap.js';
 
 /** Options that change a block's lines, joined into its cache key. The
@@ -45,6 +45,20 @@ interface MemoizedOptions {
 }
 
 const memoizedOptions = new WeakMap<MeasureBlockOptions, MemoizedOptions>();
+const defaultOptionsMemo: MemoizedOptions = {
+  mid: '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00',
+  extra: '',
+  steps: '',
+  rtl: false,
+  arabicNums: false,
+  scriptCtx: '',
+  langKey: '',
+  dictKey: '',
+  limitsId: 0,
+  rulesKey: '',
+  slashBreaks: true,
+  fullKey: '',
+};
 
 function optionsMidPart(options: MeasureBlockOptions): string {
   return `${options.textAlign ?? ''}\x00${options.hyphenate ?? ''}\x00${options.firstLineIndentPx ?? ''}\x00${options.hangingIndent ?? ''}\x00${options.optimal ?? ''}\x00${options.maxStretchRatio ?? ''}\x00${options.minShrinkRatio ?? ''}\x00${options.runtPenalty ?? ''}\x00${options.runtMinCharacters ?? ''}\x00${options.looseness || ''}\x00${options.letterSpacingPx ?? ''}\x00${options.hyphenationZonePx ?? ''}\x00`;
@@ -141,17 +155,44 @@ function optionsKey(options: MeasureBlockOptions | undefined): string {
       return full;
     }
   }
+  if (options === undefined) {
+    if (
+      defaultOptionsMemo.fullKey !== ''
+      && defaultOptionsMemo.rtl === rtl
+      && defaultOptionsMemo.arabicNums === arabicNums
+      && defaultOptionsMemo.scriptCtx === scriptCtx
+      && defaultOptionsMemo.langKey === langKey
+      && defaultOptionsMemo.dictKey === dictKey
+      && defaultOptionsMemo.limitsId === limitsId
+      && defaultOptionsMemo.rulesKey === rulesKey
+      && defaultOptionsMemo.slashBreaks === slashBreaks
+    ) {
+      return defaultOptionsMemo.fullKey;
+    }
+    const full = (rtl ? 'rtl\x00' : '')
+      + (arabicNums ? 'an\x00' : '')
+      + scriptCtx
+      + langKey
+      + defaultOptionsMemo.mid
+      + dictKey
+      + (limitsId ? `\x00dl${limitsId}` : '')
+      + rulesKey
+      + (!slashBreaks ? '\x00s/' : '');
+    defaultOptionsMemo.rtl = rtl;
+    defaultOptionsMemo.arabicNums = arabicNums;
+    defaultOptionsMemo.scriptCtx = scriptCtx;
+    defaultOptionsMemo.langKey = langKey;
+    defaultOptionsMemo.dictKey = dictKey;
+    defaultOptionsMemo.limitsId = limitsId;
+    defaultOptionsMemo.rulesKey = rulesKey;
+    defaultOptionsMemo.slashBreaks = slashBreaks;
+    defaultOptionsMemo.fullKey = full;
+    return full;
+  }
   let key = (rtl ? 'rtl\x00' : '')
     + (arabicNums ? 'an\x00' : '')
     + scriptCtx
     + langKey;
-  if (options === undefined) {
-    key += '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' + dictKey;
-    if (limitsId) key += `\x00dl${limitsId}`;
-    key += rulesKey;
-    if (!slashBreaks) key += '\x00s/';
-    return key;
-  }
   key += optionsMidPart(options) + dictKey;
   if (limitsId) key += `\x00dl${limitsId}`;
   key += optionsExtraPart(options) + rulesKey;
@@ -180,6 +221,40 @@ function hyphenationRulesKey(): string {
   return key === '' ? '' : `\x00hr${key}`;
 }
 
+/** Single-pass scan for both CJK (`bit 1`) and word-list scripts (`bit 2`),
+ *  matching `(hasCJK(text) ? 1 : 0) | (hasWordListScript(text) ? 2 : 0)`
+ *  bit-for-bit without scanning the text twice. */
+function scanCjkAndWordList(text: string): number {
+  let mask = 0;
+  let checkedSurrogateCjk = false;
+  for (let i = 0, len = text.length; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x0E01) continue;
+    if ((mask & 1) === 0 && c >= 0x1100) {
+      if (
+        (c >= 0x4E00 && c <= 0x9FFF)
+        || c <= 0x11FF
+        || (c >= 0x2E80 && c <= 0x4DBF && (c <= 0x2FDF || (c >= 0x2FF0 && c <= 0x3370) || (c >= 0x337B && c <= 0x337F) || (c >= 0x33E0 && c <= 0x33FE) || c >= 0x3400))
+        || (c >= 0xA960 && (c <= 0xA97F || (c >= 0xAC00 && c <= 0xD7FF) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE10 && c <= 0xFE1F) || (c >= 0xFE30 && c <= 0xFE6F) || (c >= 0xFF00 && c <= 0xFFEF)))
+      ) {
+        mask |= 1;
+        if (mask === 3) return 3;
+      } else if (c >= 0xD800 && c <= 0xDBFF && !checkedSurrogateCjk) {
+        checkedSurrogateCjk = true;
+        if (hasCJK(text)) {
+          mask |= 1;
+          if (mask === 3) return 3;
+        }
+      }
+    }
+    if ((mask & 2) === 0 && (c <= 0x17DD || (c >= 0xA9E0 && c <= 0xAA7F)) && wordListScriptOf(c) !== undefined) {
+      mask |= 2;
+      if (mask === 3) return 3;
+    }
+  }
+  return mask;
+}
+
 /** The CJK line-break level and composition (punctuation widths, hanging,
  *  the Han–Latin space), joined to the key of a text that holds CJK only,
  *  so every other key is unchanged; and the vertical writing mode (with the
@@ -187,21 +262,18 @@ function hyphenationRulesKey(): string {
  *  in a cell its cell (`verticalTextWidth`) — CJK or not. */
 function cjkKey(hasCjk: boolean, options: MeasureBlockOptions | undefined): string {
   const vertical = (options?.writingMode ?? getMeasureWritingMode()) === 'vertical-rl';
-  // Short numbers set in one cell (`cjk.uprightDigits`) join the key only
-  // when they are not the default two digits.
+  if (!hasCjk) {
+    if (!vertical) return '';
+    // Short numbers set in one cell (`cjk.uprightDigits`) join the key only
+    // when they are not the default two digits.
+    const digits = getMeasureUprightDigits();
+    return `\x00:v:${getMeasureRegion()}${digits !== 2 ? `:d${digits}` : ''}`;
+  }
   const digits = getMeasureUprightDigits();
   const v = vertical ? `:v:${getMeasureRegion()}${digits !== 2 ? `:d${digits}` : ''}` : '';
-  if (!hasCjk) return vertical ? `\x00${v}` : '';
   // A paragraph's own word-break rule joins the key only when it sets one.
   const wb = options?.cjkWordBreak !== undefined ? `:w${options.cjkWordBreak}` : '';
   return `\x00cjk:${options?.cjkLineBreak ?? getCjkLineBreak()}:${cjkCompositionKey(options?.cjkComposition ?? getCjkComposition())}${wb}${v}`;
-}
-
-/** The word lists loaded, joined to the key of a text in a script broken
- *  with one (#2015): a text measured before its list arrived is measured
- *  again after. Empty for any other text, so its key is unchanged. */
-function wordListKey(text: string): string {
-  return hasWordListScript(text) ? `\x00wl${wordListGeneration()}` : '';
 }
 
 function buildPlainCacheKey(
@@ -211,7 +283,8 @@ function buildPlainCacheKey(
   lineHeightPx: number,
   options: MeasureBlockOptions | undefined,
 ): string {
-  return `${text}\x00${font}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(hasCJK(text), options)}${wordListKey(text)}`;
+  const flags = scanCjkAndWordList(text);
+  return `${text}\x00${font}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey((flags & 1) !== 0, options)}${(flags & 2) !== 0 ? `\x00wl${wordListGeneration()}` : ''}`;
 }
 
 /** The struck-through ranges of a chip's word (`~~…~~`), which draw lines
@@ -299,7 +372,10 @@ function singleSpanKey(s: InlineSpan): string {
 
 function buildRichCacheKey(
   spans: InlineSpan[],
-  fonts: [string, string, string, string],
+  normalFont: string,
+  boldFont: string,
+  italicFont: string,
+  boldItalicFont: string,
   maxWidthPx: number,
   lineHeightPx: number,
   options: MeasureBlockOptions | undefined,
@@ -314,8 +390,9 @@ function buildRichCacheKey(
     for (let i = 0; i < spans.length; i++) parts[i] = singleSpanKey(spans[i]!);
     spanKey = parts.join('\x01');
   }
-  const cjk = hasCJK(spanKey);
-  return `R\x00${spanKey}\x00${fonts[0]}\x00${fonts[1]}\x00${fonts[2]}\x00${fonts[3]}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(cjk, options)}${cjkLinkKey(spans, cjk)}${wordListKey(spanKey)}`;
+  const flags = scanCjkAndWordList(spanKey);
+  const cjk = (flags & 1) !== 0;
+  return `R\x00${spanKey}\x00${normalFont}\x00${boldFont}\x00${italicFont}\x00${boldItalicFont}\x00${maxWidthPx}\x00${lineHeightPx}\x00${optionsKey(options)}${cjkKey(cjk, options)}${cjkLinkKey(spans, cjk)}${(flags & 2) !== 0 ? `\x00wl${wordListGeneration()}` : ''}`;
 }
 
 /** The ranges of the Markdown links of a text that holds CJK: the CJK
@@ -441,7 +518,7 @@ export function cachedMeasureRichSnippet(
   cache: MeasurementCache,
 ): MeasuredBlock {
   const started = perfTap() ? perfNow() : 0;
-  const key = `S${buildRichCacheKey(spans, [normalFont, boldFont, italicFont, boldItalicFont], maxWidthPx, lineHeightPx, options)}`;
+  const key = `S${buildRichCacheKey(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options)}`;
   return throughCache(cache, key, started, () => measureRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options));
 }
 
@@ -457,6 +534,6 @@ export function cachedMeasureRichBlock(
   cache: MeasurementCache,
 ): MeasuredBlock {
   const started = perfTap() ? perfNow() : 0;
-  const key = buildRichCacheKey(spans, [normalFont, boldFont, italicFont, boldItalicFont], maxWidthPx, lineHeightPx, options);
+  const key = buildRichCacheKey(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options);
   return throughCache(cache, key, started, () => measureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options));
 }

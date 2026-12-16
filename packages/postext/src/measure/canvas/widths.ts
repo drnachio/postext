@@ -1,7 +1,7 @@
 // Cached text widths: plain, run, marked, and the script-sensitivity probe.
 import { cjkMarkPieces } from '../cjk/cjkClasses.js';
 import { hasCJK } from '../cjk/cjk.js';
-import { C, metricsOf, type InkBox } from './state.js';
+import { C, measurementGeneration, metricsOf, type InkBox } from './state.js';
 
 // Word-level width cache. Text measurement is the engine's hottest call:
 // tokenizers measure every word (plus hyphenation prefixes), and natural
@@ -17,7 +17,21 @@ const MAX_WIDTH_CACHE_ENTRIES = 600_000;
 // shaped it twice, 94,000 times on a long vocalised book (a seventh of its
 // first layout). Kept for words in Arabic script only, the ones whose ink
 // is asked for, so that other books hold nothing more.
-const INK_KEPT_RE = /[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+/** Fast char-code scan matching `/[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/`. */
+function hasArabicInk(text: string): boolean {
+  for (let i = 0, len = text.length; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x0600) continue;
+    if (
+      c <= 0x06FF
+      || (c >= 0x0750 && c <= 0x077F)
+      || (c >= 0x0870 && c <= 0x08FF)
+      || (c >= 0xFB50 && c <= 0xFDFF)
+      || (c >= 0xFE70 && c <= 0xFEFF)
+    ) return true;
+  }
+  return false;
+}
 
 function keepInk(text: string, font: string, metrics: TextMetrics): void {
   const ascent = (metrics as Partial<TextMetrics>).actualBoundingBoxAscent;
@@ -38,14 +52,49 @@ export function keptInkBox(text: string, font: string): InkBox | undefined {
   return C.ink.get(font)?.get(text);
 }
 
+let _lastWidthGen = -1;
+let _lastWidthC: typeof C | null = null;
+let _lastWidthFont = '';
+let _lastWidthMap: Map<string, number> | null = null;
+
 /** Per-font width map in the active language cache: allows tight per-char
  *  loops to hoist the outer `C.width.get(font)` lookup once per span. */
 export function widthMapFor(font: string): Map<string, number> {
+  const gen = measurementGeneration();
+  if (_lastWidthGen === gen && _lastWidthC === C && _lastWidthFont === font && _lastWidthMap !== null) {
+    return _lastWidthMap;
+  }
   let byText = C.width.get(font);
   if (byText === undefined) {
     byText = new Map();
     C.width.set(font, byText);
   }
+  _lastWidthGen = gen;
+  _lastWidthC = C;
+  _lastWidthFont = font;
+  _lastWidthMap = byText;
+  return byText;
+}
+
+let _lastRtlGen = -1;
+let _lastRtlC: typeof C | null = null;
+let _lastRtlFont = '';
+let _lastRtlMap: Map<string, number> | null = null;
+
+function rtlWidthMapFor(font: string): Map<string, number> {
+  const gen = measurementGeneration();
+  if (_lastRtlGen === gen && _lastRtlC === C && _lastRtlFont === font && _lastRtlMap !== null) {
+    return _lastRtlMap;
+  }
+  let byText = C.rtl.get(font);
+  if (byText === undefined) {
+    byText = new Map();
+    C.rtl.set(font, byText);
+  }
+  _lastRtlGen = gen;
+  _lastRtlC = C;
+  _lastRtlFont = font;
+  _lastRtlMap = byText;
   return byText;
 }
 
@@ -63,7 +112,7 @@ export function measureTextWidth(text: string, font: string): number {
   let wantInk = false;
   if (!hasCJK(text)) {
     whole = metricsOf(text, font);
-    wantInk = INK_KEPT_RE.test(text);
+    wantInk = hasArabicInk(text);
     // Probe ink before width so lazy HarfBuzz metrics (`FontFileMetrics`)
     // shape the word once with ink instead of twice (#2221).
     if (wantInk) void (whole as Partial<TextMetrics>).actualBoundingBoxAscent;
@@ -76,6 +125,10 @@ export function measureTextWidth(text: string, font: string): number {
     C.ink = new Map();
     byText = new Map();
     C.width.set(font, byText);
+    _lastWidthGen = measurementGeneration();
+    _lastWidthC = C;
+    _lastWidthFont = font;
+    _lastWidthMap = byText;
   }
   if (wantInk && whole !== undefined) keepInk(text, font, whole);
   byText.set(text, width);
@@ -122,6 +175,33 @@ export function measureRunWidth(text: string, font: string): number {
  * across. For text with no CJK character (it is measured in one run).
  */
 export function measureMarkedWidth(text: string, font: string, lead: string, trail: string, rtl: boolean): number {
+  if (rtl && lead === '' && trail === '') {
+    let byText = rtlWidthMapFor(font);
+    const cached = byText.get(text);
+    if (cached !== undefined) return cached;
+    let mark = C.rtlMark.get(font);
+    if (mark === undefined) {
+      mark = metricsOf('', font, true).width;
+      C.rtlMark.set(font, mark);
+    }
+    const width = Math.max(0, metricsOf(text, font, true).width - mark);
+    if (C.markedEntries >= MAX_WIDTH_CACHE_ENTRIES) {
+      C.marked = new Map();
+      C.rtl = new Map();
+      C.rtlMark = new Map();
+      C.markedEntries = 0;
+      byText = new Map();
+      C.rtl.set(font, byText);
+      C.rtlMark.set(font, mark);
+      _lastRtlGen = measurementGeneration();
+      _lastRtlC = C;
+      _lastRtlFont = font;
+      _lastRtlMap = byText;
+    }
+    byText.set(text, width);
+    C.markedEntries++;
+    return width;
+  }
   let byText = C.marked.get(font);
   if (byText === undefined) {
     byText = new Map();
@@ -141,9 +221,12 @@ export function measureMarkedWidth(text: string, font: string, lead: string, tra
   const width = Math.max(0, metricsOf(lead + text + trail, font, rtl).width - mark);
   if (C.markedEntries >= MAX_WIDTH_CACHE_ENTRIES) {
     C.marked = new Map();
+    C.rtl = new Map();
+    C.rtlMark = new Map();
     C.markedEntries = 0;
     byText = new Map();
     C.marked.set(font, byText);
+    _lastRtlMap = null;
   }
   byText.set(key, width);
   C.markedEntries++;

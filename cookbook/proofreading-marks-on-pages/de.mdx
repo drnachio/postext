@@ -17,7 +17,7 @@ Die Anfangsseite einer Erzählung, *Platform Two*, mit den Korrekturen des Lekto
 
 <Excerpt region="page" />
 
-Ersetzungs- und Einfügeetiketten stehen in 0,62 des Schriftgrads und sitzen direkt über der Zeile, die sie korrigieren, im Zeilenabstand. 10 pt auf 16 pt lassen ihnen Platz, das Etikett verdeckt also wenig von der Zeile darüber; bei engem Zeilenabstand haben die Etiketten einen papierfarbenen Grund, der beide lesbar hält.
+Ersetzungs- und Einfügeetiketten stehen in 0,62 des Schriftgrads und sitzen direkt über der Zeile, die sie korrigieren, im Zeilenabstand. 10 pt auf 17 pt lassen ihnen Platz, sodass jedes Etikett die Zeile darüber freihält; mit `marks: { paper: palette.paper }` passt der Grund jedes Etiketts zum warmen Korrekturpapier.
 
 ### 2 · Jede Korrektur als Bereich speichern
 
@@ -48,5 +48,6 @@ Die Zeichen setzen ihren eigenen Text in `system-ui`, wenn man ihnen nichts ande
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```

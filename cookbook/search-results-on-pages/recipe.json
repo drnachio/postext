@@ -10,12 +10,12 @@
   "outputs": ["canvas", "live"],
   "features": {
     "primary": ["annotation-marks", "text-geometry"],
-    "also": ["page-viewer", "canvas-rendering", "font-loading", "running-heads", "mirrored-margins", "color-palette"]
+    "also": ["page-viewer", "canvas-rendering", "font-loading", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "mirrored-margins", "page-background", "color-palette"]
   },
   "answers": ["Q253"],
   "gotchas": [],
   "related": ["highlights-from-ranges", "selection-as-markdown-range", "click-to-markdown-source"],
-  "engine": { "postext": "1.103.0" },
+  "engine": { "postext": "1.139.2" },
   "kit": ["core", "fonts", "viewer", "shots"],
   "sample": {
     "locales": ["en", "es"]
@@ -44,5 +44,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-04",
-  "updated": "2026-12-04"
+  "updated": "2026-12-17"
 }

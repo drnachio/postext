@@ -14,6 +14,7 @@ import { hasOverfullLine } from '../plain.js';
 import { justifiedSpaceRatios } from '../spaceRatios.js';
 import { trimChipLineEdges } from '../chipEdges.js';
 import { hasCJK, cjkJoinBreaks } from '../cjk/cjk.js';
+import { hasWordListScript } from '../wordLists/index.js';
 import { composesDashRow, composesAsCjk, composeCjkParagraph } from '../cjk/cjkCompose.js';
 import { getCjkComposition } from '../cjk/cjkPunctuation.js';
 import { graphemeCount } from '../graphemes.js';
@@ -47,7 +48,7 @@ export function measureRichBlock(
   lineHeightPx: number,
   options?: MeasureBlockOptions,
 ): MeasuredBlock {
-  const plainText = spans.map((s) => s.text).join('');
+  const plainText = spans.length === 1 ? spans[0]!.text : spans.map((s) => s.text).join('');
   if (isBlankBody(plainText)) {
     return { lines: [], totalHeight: 0 };
   }
@@ -72,7 +73,7 @@ export function measureRichSnippet(
   lineHeightPx: number,
   options?: MeasureBlockOptions,
 ): MeasuredBlock {
-  const plainText = spans.map((s) => s.text).join('');
+  const plainText = spans.length === 1 ? spans[0]!.text : spans.map((s) => s.text).join('');
   if (isBlankText(plainText)) {
     return { lines: [], totalHeight: 0 };
   }
@@ -157,7 +158,8 @@ function measureRichText(
   // `keep-all` holds in a Latin paragraph that quotes CJK characters as it
   // does in one the composer sets (#705).
   const keepAll = cjkText && (options?.cjkWordBreak !== undefined ? options.cjkWordBreak === 'keep-all' : (options?.cjkComposition ?? getCjkComposition()).keepAll === true);
-  const tokens = tokenizeSpans(spans, normalFont, boldFont, italicFont, boldItalicFont, shouldHyphenate, letterSpacingPx, options?.breakAfterDashes === true, options?.hyphenateCompounds === false, cjkText, bidi, keepAll, wordSpacingPx);
+  const wordListText = hasWordListScript(plainText);
+  const tokens = tokenizeSpans(spans, normalFont, boldFont, italicFont, boldItalicFont, shouldHyphenate, letterSpacingPx, options?.breakAfterDashes === true, options?.hyphenateCompounds === false, cjkText, bidi, keepAll, wordSpacingPx, wordListText);
   if (options?.labelColumnPx !== undefined) setLabelTabs(tokens, (t) => t.labelTab, options.labelColumnPx, (t, w) => { t.width = w; });
   const repeatHyphen = options?.repeatHyphen === true;
   // Words whose halves at a line end are measured as the texts painted, in
