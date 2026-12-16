@@ -5,7 +5,7 @@ title: "Valdeloma Town Hall: A Guide to Council Services"
 ::::page{template="organigrama"}
 # How your town hall is run
 
-Valdeloma has 8,400 residents and a town hall with four departments. Each department answers to a councillor and gathers the services it runs: if you do not know whom to ask, find the service here and call its department.
+Valdeloma has 8,400 residents and a town hall with four departments. Each department answers to a councillor and brings together the services it runs: if you are not sure who to ask, find the service here and call its department.
 
 :::frame{slot="alcaldia"}
 **Mayor and Town Council** \\
@@ -20,7 +20,7 @@ Arts Centre, first floor
 :::
 :::frame{slot="servicio"}
 **Public library** \\
-Loans, wifi and study rooms
+Loans, Wi-Fi and study rooms
 :::
 :::frame{slot="servicio"}
 **Music school** \\
@@ -28,7 +28,7 @@ Music theory and an instrument from age six
 :::
 :::frame{slot="servicio"}
 **Arts Centre** \\
-Exhibitions, workshops and a hall
+Gallery, workshops and events
 :::
 :::
 
@@ -38,7 +38,7 @@ Exhibitions, workshops and a hall
 Municipal sports centre
 :::
 :::frame{slot="servicio"}
-**Covered pool** \\
+**Indoor pool** \\
 Lessons and open swimming
 :::
 :::frame{slot="servicio"}
@@ -58,7 +58,7 @@ Football, basketball and athletics from October to June
 :::
 :::frame{slot="servicio"}
 **Day centre** \\
-Lunches, workshops and a minibus
+Meals, workshops and transport
 :::
 :::frame{slot="servicio"}
 **Home help** \\
@@ -89,7 +89,7 @@ Watering, pruning and repairs
 ::::page{template="centros"}
 # Where to find us
 
-The council's services fill six buildings, all less than ten minutes' walk from the Plaza Mayor. Every building is free to enter; courses and court hire are paid at the residents' office on the ground floor of the town hall.
+The council's services occupy six buildings, all less than ten minutes' walk from the Plaza Mayor. Every building is free to enter; courses and court hire are paid for at the residents' office on the ground floor of the town hall.
 
 :::module{template="galeria"}
 ## Culture and older people
@@ -132,7 +132,7 @@ Every day, 9 am to 6 pm
 ::resource{id="piscina"}
 
 :::frame{slot="pie"}
-**Covered pool** \\
+**Indoor pool** \\
 Avenida del Río \\
 Monday to Saturday, 8 am to 10 pm
 :::
@@ -161,7 +161,7 @@ Saturdays, 8 am to 2 pm
 
 :::module{template="aviso"}
 :::frame{slot="texto" label="Residents' office"}
-Ground floor of the town hall, 1 Plaza Mayor. Monday to Friday, 8.30 am to 2.30 pm, and on Thursdays also 5 pm to 7 pm. This is where you ask for certificates, pay for courses and courts, and hand in a complaint or a suggestion about any service. **Phone 010**, from any landline or mobile in the town.
+Ground floor of the town hall, 1 Plaza Mayor. Monday to Friday, 8.30 am to 2.30 pm, plus Thursdays 5 pm to 7 pm. Here you can request certificates, pay for courses and court bookings, and submit complaints or suggestions about any service. **Phone 010**, from any landline or mobile in town.
 :::
 :::
 

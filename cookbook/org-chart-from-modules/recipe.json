@@ -38,8 +38,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -115,7 +115,7 @@
       },
       {
         "what": {
-          "en": "A covered pool under a timber roof, in watercolour.",
+          "en": "An indoor pool under a timber roof, in watercolour.",
           "es": "Una piscina cubierta bajo un techo de madera, en acuarela."
         },
         "who": "Generated With Diffusion Models",
@@ -157,7 +157,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-20",
-  "updated": "2026-10-31",
+  "updated": "2026-12-16",
   "downloads": {
     "pdf": true
   },
