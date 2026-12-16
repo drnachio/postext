@@ -10,7 +10,7 @@ import type { SandboxLabels } from '../../types/index.js';
 import { preflightDetail } from '../../print/preflightText.js';
 import { contrastDetail } from '../../contrast/contrastText.js';
 import { frameOverflowDetail } from '../../warnings/frameOverflowText.js';
-import { frameCoveredDetail, frameOutsideDetail, repeatOverflowDetail } from '../../warnings/frameOverlapText.js';
+import { frameCoveredDetail, frameOutsideDetail, repeatOverflowDetail, decorationOverlapDetail } from '../../warnings/frameOverlapText.js';
 import { localNumber } from '../../viewport/composed/reflowText.js';
 import { pdfFontDetail } from './fontDetails.js';
 import { pictureDetail } from './pictureDetails.js';
@@ -219,11 +219,11 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
       return `${payload.frame}${payload.locale ? ` (${payload.locale})` : ''} — ${frameCoveredDetail(payload, labels, locale)}`;
     case 'frameOutsideArea':
       return `${payload.frame}${payload.locale ? ` (${payload.locale})` : ''} — ${frameOutsideDetail(payload, labels, locale)}`;
+    case 'decorationOverlap': return `${payload.element}${payload.locale ? ` (${payload.locale})` : ''} — ${decorationOverlapDetail(payload, labels, locale)}`; // #2276
     case 'folioMissing':
       // A folio or running head a page lost that its siblings draw (#1163).
       return `${payload.elementId} (${payload.slot}) — ${labels.warningsFolioMissingDetail
-        .replace('__page__', String(payload.page))
-        .replace('__template__', payload.template)
+        .replace('__page__', String(payload.page)).replace('__template__', payload.template)
         .replace('__drawn__', String(payload.drawnOn))
         .replace('__siblings__', String(payload.siblings))}`;
     case 'repeatOverflow':

@@ -1,6 +1,6 @@
 // The ink of a composed page's elements and frames, in page mm, and the
 // geometry the overlap check measures it with.
-import type { VDTDesignBlock, VDTBlock } from '../../vdt.js';
+import type { VDTDesignBlock, VDTDesignTextBlock, VDTBlock } from '../../vdt.js';
 import { contourOnPage } from '../../contour/index.js';
 import type { Rect } from '../geometry.js';
 
@@ -116,18 +116,25 @@ function designInk(blocks: readonly VDTDesignBlock[], out: Ink[]): void {
     } else if (b.kind === 'rule') {
       out.push({ box: { ...b.bbox }, kind: 'fill' });
     } else if (b.kind === 'text') {
-      if (b.vertical) {
-        const words = b.lines.map((l) => l.text).join(' ').trim();
-        if (words) out.push({ box: { ...b.bbox }, kind: 'text', flow: 'fixed', text: words });
-        continue;
-      }
-      const size = fontPx(b.fontString);
-      for (const l of b.lines) {
-        if (l.text.trim() === '' || l.width <= 0) continue;
-        out.push({ box: { x: b.bbox.x + l.xOffset, y: l.baselineY - 0.8 * size, width: l.width, height: size }, kind: 'text', flow: 'fixed', text: l.text });
-      }
+      out.push(...designTextInk(b));
     }
   }
+}
+
+/** The ink of a design text block: a box per line (its em, from the
+ *  baseline up), or the whole box of a vertical one. */
+export function designTextInk(b: VDTDesignTextBlock): Ink[] {
+  if (b.vertical) {
+    const words = b.lines.map((l) => l.text).join(' ').trim();
+    return words ? [{ box: { ...b.bbox }, kind: 'text', flow: 'fixed', text: words }] : [];
+  }
+  const size = fontPx(b.fontString);
+  const out: Ink[] = [];
+  for (const l of b.lines) {
+    if (l.text.trim() === '' || l.width <= 0) continue;
+    out.push({ box: { x: b.bbox.x + l.xOffset, y: l.baselineY - 0.8 * size, width: l.width, height: size }, kind: 'text', flow: 'fixed', text: l.text });
+  }
+  return out;
 }
 
 /** A box's border alone does not hide what is under its middle: the fill

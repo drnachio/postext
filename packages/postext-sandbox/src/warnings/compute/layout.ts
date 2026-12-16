@@ -336,6 +336,21 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
       });
       return;
     }
+    if (w.kind === 'decorationOverlap') {
+      // A decoration text a frame's content meets (#2276), at the frame's
+      // content, by its book page.
+      out.push({
+        id: `layout-decorationOverlap-${w.fenceIndex}-${w.frame}-${w.element}-${w.pageIndex ?? 'x'}-${i}`,
+        payload: {
+          kind: 'decorationOverlap', template: w.template, frame: w.frame, fenceIndex: w.fenceIndex, page: (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0), configPath: w.configPath,
+          element: w.element, ...(w.elementPath !== undefined ? { elementPath: w.elementPath } : {}), decorationText: w.decorationText, ...(w.text !== undefined ? { text: w.text } : {}), overlapMm2: w.overlapMm2, ...(w.locale ? { locale: w.locale } : {}),
+        },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
     if (w.kind === 'folioMissing') {
       // A composed page that draws no folio or running head its siblings
       // of the template draw (#1163), pointed at its page fence.

@@ -85,6 +85,16 @@ export function pageFurnitureWarnings(doc: VDTDocument): ContentWarning[] {
   return records && records.length > 0 ? folioMissingWarnings(doc.pages, records) : [];
 }
 
+/** Per document, the `decorationOverlap` warnings (#2276) its composed
+ *  pages' decorations met when last laid. */
+export const decorationOverlapsByDoc = new WeakMap<VDTDocument, ContentWarning[]>();
+
+/** The `decorationOverlap` warnings of `doc` (#2276): a decoration text
+ *  that a frame's content meets, or a frame's fill or picture hides. */
+export function decorationOverlapWarnings(doc: VDTDocument): ContentWarning[] {
+  return decorationOverlapsByDoc.get(doc) ?? [];
+}
+
 /** The `labelAnchorUnknown` warnings of the connectors of `doc`'s composed
  *  pages (#1057): an end set at an anchor no picture of its frame has. */
 export function connectorAnchorUnknownWarnings(doc: VDTDocument): ContentWarning[] {

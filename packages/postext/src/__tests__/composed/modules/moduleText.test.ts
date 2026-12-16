@@ -39,7 +39,9 @@ const textModule = (extra: Record<string, unknown> = {}): PageTemplate => ({
   decoration: {
     elements: [
       ...TREE_ELEMENTS,
-      text('rotulo', 'Literal', '#raiz', 'top-left', extra),
+      // A label set on the node's own words on purpose: left out of the
+      // decorationOverlap check (#2276).
+      text('rotulo', 'Literal', '#raiz', 'top-left', { overlap: 'allow', ...extra }),
       text('num', '{attr.num}', 'container', 'top-right'),
       text('extra', 'Extra', 'container', 'bottom-right', { when: 'extra' }),
       { kind: 'text', content: 'NoId', fontSize: pt(9), placement: { anchor: { to: 'container', edge: 'bottom-left' } } },

@@ -65,6 +65,7 @@ export type WarningKind =
   | 'continueTargetMissing'
   | 'frameCovered'
   | 'frameOutsideArea'
+  | 'decorationOverlap'
   | 'folioMissing'
   | 'repeatOverflow'
   | 'lookUnknown'

@@ -7,7 +7,7 @@ import { applyPartPalettesToFlow, paperUnder } from '../../sections/partPalette.
 import { addPrintColors, overprintingOverrides } from '../../sections/partPalette/printColors.js';
 import { recolorLineNumbers } from '../../text/lineNumbers.js';
 import type { Resource, PageRole, DesignSlot, ResolvedDesignSlot } from '../../../types.js';
-import { type ResolvedConfig, type VDTDocument, type VDTBlock, type VDTPage, pageIsVertical, pageIsMirrored, flowRectToPage } from '../../../vdt.js';
+import { type ResolvedConfig, type VDTDocument, type VDTBlock, type VDTPage, type ContentWarning, pageIsVertical, pageIsMirrored, flowRectToPage } from '../../../vdt.js';
 import { parsePartPalette } from '../../sections/parts.js';
 import { computePageMetrics, sheetRectToFlow, composedLeafConfig, onComposedLeaf } from '../../blocks/buildHelpers.js';
 import { resolvedLocale, arabicNumbersOf } from '../../config.js';
@@ -18,7 +18,7 @@ import { resolvePageTemplate } from '../../../composed/templates.js';
 import { type PageFurniture } from '../../../composed/furniture.js';
 import type { DesignFrames } from '../../../design/layout.js';
 import type { DesignLeader } from '../../../design/placeholders.js';
-import { type HeaderFooterInputs, withComposedHeadings, pageFurnitureByDoc, pagesWithPartMarks, stampPageBackgrounds } from './pass.js';
+import { type HeaderFooterInputs, withComposedHeadings, pageFurnitureByDoc, decorationOverlapsByDoc, pagesWithPartMarks, stampPageBackgrounds } from './pass.js';
 import { type SlotLayoutExtras } from './slotLayout.js';
 import type { PageFurnitureTurn } from './pageFurnitureTurn.js';
 import { createPageHeads } from './pageHeads.js';
@@ -123,6 +123,9 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
   /** Per composed page, the furniture its slots mean to draw (#1163). */
   const furnitureRecords: PageFurniture[] = [];
   pageFurnitureByDoc.set(doc, furnitureRecords);
+  /** The decoration texts the frames' content meets (#2276). */
+  const decorationOverlaps: ContentWarning[] = [];
+  decorationOverlapsByDoc.set(doc, decorationOverlaps);
   // `{bookTotalPages}`: the host's count of the whole book, else the pages
   // up to the end of this document.
   const bookTotalPages = doc.bookPageCount ?? pageIndexOffset + doc.pages.length;
@@ -210,7 +213,7 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
     doc, dpi, chapterTitleByPageIndex, numerals, chapterNumberByPageIndex,
     chapterTitleAtTopByPageIndex, chapterNumberAtTopByPageIndex, pageIndexOffset,
     chapterAttrsByPageIndex, bookTotalPages, marksFor, partTitleByPageIndex, partNumberByPageIndex,
-    partPaletteByPageIndex, spreadDecorated, locale
+    partPaletteByPageIndex, spreadDecorated, locale, decorationOverlaps
   });
 
   // The paper a plate's caption band is painted in (#1461).

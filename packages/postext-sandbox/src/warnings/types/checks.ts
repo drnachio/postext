@@ -41,6 +41,26 @@ export type ConformanceWarningPayload =
 
 /** A code listing's callout markers and the ordered list after it do not
  *  match (#2010): `number` names the marker or item, `line` a fence line. */
+/** A text of a composed page's decoration that a frame's content meets
+ *  (#2276): the frame's text on it, or its fill or picture over it.
+ *  `page` is the book page; `element` the decoration text element
+ *  (`elementPath` its JSON pointer); `decorationText` and `text` the first
+ *  words of each. */
+export interface DecorationOverlapPayload {
+  kind: 'decorationOverlap';
+  template: string;
+  frame: string;
+  fenceIndex: number;
+  page: number;
+  configPath: string;
+  element: string;
+  elementPath?: string;
+  decorationText: string;
+  text?: string;
+  overlapMm2: number;
+  locale?: string;
+}
+
 export interface CodeCalloutPayload {
   kind: 'codeCallout';
   problem: 'missingItem' | 'orphanItem' | 'noList' | 'outOfOrder' | 'mixedNumbering' | 'lineOutOfRange';

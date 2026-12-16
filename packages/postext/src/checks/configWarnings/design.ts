@@ -38,7 +38,8 @@ export function collectFenceConditionWarnings(config: PostextConfig): ConfigWarn
 
 /** A decoration text's `over` (#1189) that is not a boolean
  *  (`unknownConfigValue`, read as unset: over the frames in a module
- *  template, under them in a page template). */
+ *  template, under them in a page template), and an `overlap` (#2276)
+ *  that is neither `'check'` nor `'allow'` (read as `'check'`). */
 export function collectTextOverWarnings(config: PostextConfig): ConfigWarning[] {
   const out: ConfigWarning[] = [];
   const templates = (config as { pageTemplates?: unknown }).pageTemplates;
@@ -46,7 +47,12 @@ export function collectTextOverWarnings(config: PostextConfig): ConfigWarning[] 
     if (slot.kind !== 'decoration') continue;
     slot.slot.elements.forEach((el, i) => {
       const e = el as unknown as Record<string, unknown> | null;
-      if (!e || typeof e !== 'object' || e.kind !== 'text' || e.over === undefined || typeof e.over === 'boolean') return;
+      if (!e || typeof e !== 'object' || e.kind !== 'text') return;
+      if (e.overlap !== undefined && e.overlap !== 'check' && e.overlap !== 'allow') {
+        const suggestion = typeof e.overlap === 'string' ? closestKey(e.overlap, ['check', 'allow']) : undefined;
+        out.push({ kind: 'unknownConfigValue', path: `${slot.path}.elements[${i}].overlap`, value: String(e.overlap), used: 'check', ...(suggestion ? { suggestion } : {}) });
+      }
+      if (e.over === undefined || typeof e.over === 'boolean') return;
       const owner = Array.isArray(templates) ? templates.find((t, k) => slot.owner === `pageTemplates[${k}]` && t) as { role?: unknown } | undefined : undefined;
       out.push({ kind: 'unknownConfigValue', path: `${slot.path}.elements[${i}].over`, value: String(e.over), used: String(owner?.role === 'module') });
     });

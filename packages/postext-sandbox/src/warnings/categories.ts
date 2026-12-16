@@ -155,6 +155,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'continueTargetMissing':
     case 'frameCovered':
     case 'frameOutsideArea':
+    case 'decorationOverlap':
     case 'folioMissing':
       return 'typesetting';
     case 'storageUnavailable':

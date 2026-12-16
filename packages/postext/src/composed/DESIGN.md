@@ -1825,6 +1825,7 @@ artifact; HTML `aria-hidden`.
   meant to sit over text) or on the covered one silences the pair.
 - Both are content warnings of the layout with `WARNING_SINCE` the release that ships C2, listed by
   `postext check`, the Sandbox Checks panel (U13) and `sandbox_get_warnings`.
+- The decoration's texts against the frames' content came later: `decorationOverlap` (#2276, §14.8).
 
 ### 12.11 Order, versions, outputs
 
@@ -3744,3 +3745,39 @@ fence only, never the `:::module` fence. Decisions:
   over item, on the frame they lie on (the connectors, lines, are still walked with the decoration).
 - **Not done.** A Sandbox control for a text's `over` (the connector editor has one; a text element's
   form does not).
+
+### 14.8 Decoration text met by a frame's content (#2276)
+
+The checks of §12.16 compare frames with frames; a template's decoration is laid afterwards, with the
+frames' final boxes, and nothing compared it with what they hold. A frame of `height: 'auto'` reaches a
+running label only once its text gets there, so the check runs on the laid page, not the template.
+
+- **`decorationOverlap`** (content warning, one per decoration text element and frame). The lines of each
+  text element of the decoration (`designTextInk`: a box of the font size round each baseline, the whole
+  box of a vertical text) against the frame's ink, put on the sheet as `overlapChecks` puts it
+  (`frameMatrix`, the clip of an overflowing frame, then the page's flow), with the same thresholds
+  (0.3 mm deep, 1 mm²). Reported: the frame's text on it (lines, captions, tab and title), whichever is
+  painted on top; and the frame's fill or pictures over it when the decoration text is painted under the
+  frame (no `over`, the frame at layer 0 or up: `composedPaintOrder` paints the decoration before them).
+  A text painted `over` a card or a photo is a label on it by design.
+- **Fields.** `template`, `frame`, `configPath` (the frame's), `element` (the decoration element's id),
+  `elementPath` (its JSON pointer), `decorationText` and `text` (the first words of each side met, 40
+  characters; `text` absent when a fill or picture hides it), `overlapMm2`, `fenceIndex`, `locale`, the
+  frame's source range and the page that holds the frame.
+- **Opt-out.** `DesignTextElement.overlap?: 'check' | 'allow'` (honoured only in a composed page's
+  decoration, like `pin` and `over`; another value is `unknownConfigValue`, used `'check'`), and the
+  frame's own `overlap: 'allow'`, which already leaves it out of the overlap checks.
+- **Where it runs.** `composed/overlap/decoration.ts` (`decorationOverlapChecks`, pure), called from
+  `pageDecoration.ts` right after the decoration is laid, with the template it was laid from (so variants
+  and modules are the page's). A spread is checked once, on its sheet, before the decoration is cut; each
+  frame is read on its own page, shifted onto the sheet, and the warning goes to that page. The warnings
+  of a pass are kept per document (`decorationOverlapsByDoc`, reset when the running heads are laid) and
+  listed by `drivers.ts` beside `folioMissing`. No reflow, no proposals: the author moves the label, gives
+  the frame a `maxHeight`, or allows the layering.
+- **Outputs.** `formatWarning` (`decorationOverlapText`), `postext check|pdf --json` `data`,
+  `WARNING_SINCE` 1.139.0, the Sandbox Checks panel (title, detail, typesetting category, composed checks)
+  and `sandbox_get_warnings`; the decoration text editor has a switch for `overlap` beside `over`.
+- **Tests.** `__tests__/composed/decorationOverlap.test.ts` (the issue's page with one and two
+  paragraphs, both opt-outs, text over text with `over`, a fill over the label and a label over the fill,
+  a frame below layer 0, a spread, validation; the pure check's thresholds, a turned and a scaled frame,
+  the right page of a sheet); the Sandbox's `warnings/decorationOverlap.test.ts`.

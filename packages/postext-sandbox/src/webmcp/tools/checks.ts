@@ -176,6 +176,17 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
               ...(w.payload.locale ? { locale: w.payload.locale } : {}),
               proposals: proposalList(w.payload),
             } : {}),
+            // A decoration text a frame's content meets (#2276).
+            ...(w.payload.kind === 'decorationOverlap' ? {
+              frame: w.payload.frame,
+              template: w.payload.template,
+              element: w.payload.element,
+              ...(w.payload.elementPath !== undefined ? { elementPath: w.payload.elementPath } : {}),
+              decorationText: w.payload.decorationText,
+              ...(w.payload.text !== undefined ? { text: w.payload.text } : {}),
+              overlapMm2: w.payload.overlapMm2,
+              ...(w.payload.locale ? { locale: w.payload.locale } : {}),
+            } : {}),
             ...(w.payload.kind === 'frameOutsideArea' ? {
               frame: w.payload.frame,
               template: w.payload.template,

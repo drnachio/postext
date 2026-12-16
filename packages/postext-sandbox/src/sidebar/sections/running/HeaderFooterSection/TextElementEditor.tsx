@@ -35,6 +35,7 @@ import { FigureStyleField } from '../../../settings/FigureStyleField.js';
 import { useRightToLeftFlow } from '../../../settings/flowSides.js';
 import { SizeToFields, defaultSizeTo, isSizeTo, type FrameTarget } from './sizeTo.js';
 import { PlacementFields, PagesSelect, type Sibling } from './PlacementFields.js';
+import { TextLayeringFields } from './TextLayeringFields.js';
 import { BorderSidesFields, CornerRadiusFields } from './shapeFields.js';
 import {
   type SlotKind,
@@ -206,25 +207,7 @@ export function TextElementEditor({ raw, resolved, slotKind, siblings = [], fram
           update({ placement, ...(impliedAlign ? { align: impliedAlign } : {}) })
         }
       />
-      {/* Over the frames (#1189): a module's texts by default, so its
-          boxes' fills do not hide them. */}
-      {overDefault !== undefined && (
-        <>
-          <ToggleSwitch
-            label={labels.designTextOver}
-            tooltip={labels.designTextOverTooltip}
-            checked={raw.over ?? overDefault}
-            onChange={(v) => update({ over: v })}
-            isDefault={raw.over === undefined}
-            onReset={() => update({ over: undefined })}
-          />
-          {raw.over === undefined && (
-            <p className="mb-2 text-[0.7rem] text-(--slate)" data-text-over-default="">
-              {overDefault ? labels.designTextOverDefaultOn : labels.designTextOverDefaultOff}
-            </p>
-          )}
-        </>
-      )}
+      {overDefault !== undefined && <TextLayeringFields raw={raw} overDefault={overDefault} update={update} />}
       <SelectInput
         label={labels.headerFooterElementWidth}
         value={widthMode}

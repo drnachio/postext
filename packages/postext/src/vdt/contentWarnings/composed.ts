@@ -58,6 +58,29 @@ export type ComposedPageWarning =
     locale?: string;
     proposals: FrameCoverProposal[];
   }
+  /** A text of the page's decoration meets the ink of a frame once the
+   *  frame holds its content (#2276): the frame's text over or under it
+   *  (always), or its fill or a picture over it where the decoration text
+   *  is painted under the frames (no `over`). `element` is the decoration
+   *  text element's id, `elementPath` its JSON pointer, `decorationText`
+   *  and `text` the first words of each side met (40 characters),
+   *  `overlapMm2` the area. One warning per element and frame;
+   *  `overlap: 'allow'` on the element or on the frame leaves the pair out.
+   *  The source range is the frame's content, the page the one holding the
+   *  frame. */
+  | {
+    kind: 'decorationOverlap';
+    template: string;
+    frame: string;
+    fenceIndex: number;
+    configPath: string;
+    element: string;
+    elementPath?: string;
+    decorationText: string;
+    text?: string;
+    overlapMm2: number;
+    locale?: string;
+  }
   /** A frame's ink runs past what holds it (#1053): its text past the trim,
    *  its fill or pictures past the bleed (`past: 'trim' | 'bleed'`), or
    *  any of it past the frame or group it is anchored inside (a nine-point
