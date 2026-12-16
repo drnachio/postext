@@ -765,3 +765,9 @@ markdown: { compat: 'none' },
 ```
 
 Configurations stored under `configVersion` 22 or older are pinned to `markdown: { compat: 'none' }` when they are read (`pinLegacyMarkdown`), unless their chapters are known to hold none of these constructs, so no stored book changes its pages (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)). Configurations stored under `configVersion` 26 or older are pinned to `markdown: { mathml: false }` the same way (`pinLegacyMathML`) when a chapter may hold `<math`, or when the chapters are not passed. A stored configuration keeps `markdown` only when `compat` is `'none'` or `mathml` is `false`. The command line sets it for one run with `--markdown gfm|none` (see [Command line](/en/docs/command-line#options-for-every-book)).
+## Word spacing and given paragraph line breaks
+
+Since postext 1.140, two typographic precision controls are available across Canvas, HTML, EPUB and PDF:
+
+- **Word spacing (`wordSpacing`, `minWordSpacing`, `maxWordSpacing`).** Set an explicit extra word space (`Dimension`, e.g. `em(0.1)` or `pt(1)`) on `bodyText`, `paragraphStyles`, `characterStyles`, `headings`, `headingStyles`, `calloutStyles[].body`, `calloutStyles[].titleStyle` and `frameLooks[].body`, plus per-style justified stretch bounds (`minWordSpacing`, `maxWordSpacing`).
+- **Given paragraph line breaks (`{breaks="..."}`).** Add `{breaks="28,61-"}` (with optional `breaksHash` computed by `lineBreakHash` / `stampGivenBreakHashes`) on a paragraph to preserve exact line breaks and trailing forced hyphens (`-`) from a source edition while keeping copy/paste text unbroken via PDF `/ActualText` and non-selectable HTML hyphens.

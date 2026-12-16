@@ -860,4 +860,6 @@ findElement(doc, 'cp0:dinero');   // ritrova la stessa cornice dopo una nuova im
 ## Tavole a fumetti
 
 Una tavola a fumetti (`:::page{split}`) è a tutti gli effetti una pagina composta le cui cornici nascono dalla suddivisione della griglia: una per vignetta, con id stabili `cm<n>:<nome>`, poligoni per eventuali celle oblique, stile di riquadro tramite `box` e Markdown distribuito nella vignetta di testo. Vedi [Fumetti › Tavole e pagine composte](/it/docs/comics#tavole-e-pagine-composte).
+## Identità di pagina, formati misti, sfumature e composizione
 
+Da postext 1.140, le pagine composte supportano `::::page{id="..." label="..."}` (con `/PageLabels` PDF e avvisi `duplicatePageId`, `duplicatePageLabel`, `pageLabelOutOfSequence`), formato per modello (`PageTemplate.page`, avviso `mixedPageSizes`), riempimenti sfumati lineari e radiali (`PaintFill`), composizione (`opacity`, `blendMode`, `rotate`, `clip`, `mask`, `image.crop`) e gruppi vettoriali `kind: 'pathGroup'`.

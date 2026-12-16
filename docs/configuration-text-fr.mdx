@@ -769,3 +769,6 @@ markdown: { compat: 'none' },
 ```
 
 Les configurations enregistrées sous `configVersion` 22 ou antérieur reçoivent `markdown: { compat: 'none' }` à la lecture (`pinLegacyMarkdown`), sauf si l’on sait que leurs chapitres ne contiennent aucune de ces constructions : aucun livre enregistré ne voit ses pages changer (voir [Paquets écrits par postext 1.4 ou antérieur](/fr/docs/configuration-bundles#paquets-écrits-par-postext-14-ou-antérieur)). Les configurations enregistrées sous `configVersion` 26 ou antérieur reçoivent de la même façon `markdown: { mathml: false }` (`pinLegacyMathML`) lorsqu’un chapitre peut contenir `<math`, ou lorsque les chapitres ne sont pas fournis. Une configuration enregistrée ne conserve `markdown` que si `compat` vaut `'none'` ou si `mathml` vaut `false`. La ligne de commande le règle le temps d’une exécution avec `--markdown gfm|none` (voir [Ligne de commande](/fr/docs/command-line#options-pour-tous-les-livres)).
+## Espacement entre mots et retours à la ligne imposés
+
+Depuis postext 1.140, `wordSpacing`, `minWordSpacing` et `maxWordSpacing` contrôlent l’espacement des mots (corps, styles, titres, encadrés, caractères), et `{breaks="..."}` (avec `lineBreakHash` / `stampGivenBreakHashes`) conserve les coupures de ligne exactes d’un paragraphe tout en gardant le texte copiable intact en PDF (`/ActualText`) et HTML.

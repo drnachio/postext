@@ -423,3 +423,6 @@ const config: PostextConfig = {
 すべてのスタイル設定項目と型定義、既定値の一覧は[設定：練習問題](/ja/docs/configuration-exercises)にまとまっています。各練習問題スタイルは `box` プロパティを通じて[囲みスタイル](/ja/docs/configuration-callouts#囲みスタイル)の体裁を継承できるため、色付きの地紋やアクセント罫を添えた囲み枠に問題を収めることも可能です。既存の教科書やドリルから練習問題を移植する際は、[postext-port スキル](/ja/docs/skill)もこれと同じ規則に沿って記述します。
 
 グリッド、結び付けの列、解答欄の幅は、練習問題が置かれた場所で使える幅に合わせます。それは本文の列の幅から、ブロックを囲む各ボックス（`:::callout{type=…}`、入れ子も含む）のパディング、側面のストライプ、アイコン列とマーカー列、枠線を引き、周りの `:::columns` グループごとに1つの小列に分け、さらに練習問題スタイル自身の `box` を引いた幅です。
+## オーバーレイ練習問題と解答キーなしデジタル出力
+
+postext 1.140 から、`::::page` 内の `:::exercise{overlay}` は印刷レイアウトを変えずに `at="#frame"` や `rect="x y w h"` 上へ対話入力を重ねます（`overlayOutsideComposedPage`、`overlayFrameUnknown`、`overlayRegionMissing`、`overlayRegionOutOfBounds`、`overlayRegionOverlap` を検証）。`exercises.digital.keys: 'omit'` で学習者向け HTML/EPUB/SCORM から正答キーを除外し、`exerciseAnswerKey(doc)` でサーバー採点用 JSON を取得できます。

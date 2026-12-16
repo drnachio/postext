@@ -765,3 +765,6 @@ markdown: { compat: 'none' },
 ```
 
 `configVersion` 22以前で保存された設定は、読み込み時に`markdown: { compat: 'none' }`に固定されます（`pinLegacyMarkdown`）。章にこれらの要素が含まれていないことがわかっている場合は固定されません。これにより、保存済みの本のページは変わりません（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。`configVersion` 26以前で保存された設定も同じように、章に`<math`が含まれる可能性がある場合、または章が渡されない場合に`markdown: { mathml: false }`に固定されます（`pinLegacyMathML`）。保存される設定に`markdown`が残るのは、`compat`が`'none'`のとき、または`mathml`が`false`のときだけです。コマンドラインでは`--markdown gfm|none`でその実行に限り設定できます（[コマンドライン](/ja/docs/command-line#すべての本に共通するオプション)を参照）。
+## 語間調整と指定行折り返し
+
+postext 1.140 から、本文・段落スタイル・文字スタイル・見出し・囲み・フレーム外観で `wordSpacing` / `minWordSpacing` / `maxWordSpacing` を指定できます。また段落の `{breaks="..."}`（`lineBreakHash` / `stampGivenBreakHashes` 対応）により、PDF `/ActualText` と非選択ハイフンでコピー性を保ちながら元の行分割を再現できます。

@@ -876,4 +876,6 @@ Per optimitzar també el renderitzat visual, `VDTComposedPage.layoutKey` identif
 ## Pàgines de còmic
 
 Internament, una pàgina de còmic (`:::page{split}`) funciona com una pàgina composta els marcs de la qual es generen a partir de la seva divisió: un marc per vinyeta amb identificadors estables `cm<n>:<nom>`, polígons per a cel·les inclinades, estils de requadre via `box` i suport complet de Markdown dins les vinyetes de text (consulta [Còmics › Pàgines de còmic i pàgines compostes](/ca/docs/comics#pàgines-de-còmic-i-pàgines-compostes)).
+## Identitat de pàgina, mides mixtes, degradats i composició
 
+Des de postext 1.140, les pàgines compostes admeten `::::page{id="..." label="..."}` (amb `/PageLabels` en PDF i avisos `duplicatePageId`, `duplicatePageLabel` i `pageLabelOutOfSequence`), sobreescriptura de mida per plantilla (`PageTemplate.page`, avís `mixedPageSizes`), farcits amb degradat lineal o radial (`PaintFill`), composició (`opacity`, `blendMode`, `rotate`, `clip`, `mask`, `image.crop`) i elements vectorials agrupats `kind: 'pathGroup'`.

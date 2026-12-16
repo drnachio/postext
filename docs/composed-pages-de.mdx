@@ -866,4 +866,6 @@ findElement(doc, 'cp0:dinero');   // derselbe Rahmen nach einem Neusatz, mit sei
 ## Comicseiten
 
 Unter der Haube ist eine Comicseite (`:::page{split}`) nichts anderes als eine zusammengesetzte Seite, deren Rahmen direkt aus der Panel-Aufteilung entstehen: ein Rahmen je Panel mit stabilen Kennungen `cm<n>:<name>`, Polygon-Zuschnitt für schräge Zellen, Kastenstil über `box` und vollem Markdown in Textpanels. Siehe [Comics › Comicseiten und zusammengesetzte Seiten](/de/docs/comics#comicseiten-und-zusammengesetzte-seiten).
+## Seitenidentität, gemischte Seitenformate, Verläufe und Compositing
 
+Seit postext 1.140 unterstützen zusammengesetzte Seiten `::::page{id="..." label="..."}` (inkl. PDF-`/PageLabels` sowie `duplicatePageId`, `duplicatePageLabel`, `pageLabelOutOfSequence`), eigene Seitenformate pro Vorlage (`PageTemplate.page`, Hinweis `mixedPageSizes`), lineare und radiale Verläufe (`PaintFill`), Compositing (`opacity`, `blendMode`, `rotate`, `clip`, `mask`, `image.crop`) sowie Vektor-Pfadgruppen `kind: 'pathGroup'`.

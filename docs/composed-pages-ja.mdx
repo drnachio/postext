@@ -870,4 +870,6 @@ findElement(doc, 'cp0:dinero');   // 組み直したあとの同じ枠と、そ�
 ## 漫画ページ
 
 漫画ページ（`:::page{split}`）も、内部的にはコマ割り定義から枠を自動生成するテンプレートページの一種です。コマごとに`cm<n>:<名前>`形式の安定したIDを持つ枠が生成され、斜めのコマには多角形クリッピング、`box`による囲みスタイル、テキスト用のコマには通常のMarkdown流し込みがそのまま使われます。[漫画 › 漫画ページとテンプレートページ](/ja/docs/comics#漫画ページとテンプレートページ)もあわせてご覧ください。
+## ページ識別・混在ページサイズ・グラデーション・コンポジット
 
+postext 1.140 から、テンプレートページは `::::page{id="..." label="..."}`（PDF `/PageLabels` と `duplicatePageId` / `duplicatePageLabel` / `pageLabelOutOfSequence` 警告）、テンプレート単位の判型指定（`PageTemplate.page` と `mixedPageSizes` プリフライト通知）、線形・放射グラデーション（`PaintFill`）、装飾コンポジット（`opacity` / `blendMode` / `rotate` / `clip` / `mask` / 要素単位の `image.crop`）、および共通 `viewBox` の複数パス要素 `kind: 'pathGroup'` に対応します。

@@ -862,4 +862,6 @@ findElement(doc, 'cp0:dinero');   // 重新排版后的同一个框，带有它�
 ## 漫画页
 
 本质上，漫画页（`:::page{split}`）就是一种由分格切割自动生成框的模板页：每个分格对应一个框，拥有稳定 id `cm<n>:<名称>`，支持斜切分格的多边形轮廓、通过 `box` 套用标注框样式，并可在文字格中自由灌入 Markdown。详见[漫画 › 漫画页与模板页](/zh/docs/comics#漫画页与模板页)。
+## 页面标识、混合页面尺寸、渐变与合成
 
+自 postext 1.140 起，模板页支持 `::::page{id="..." label="..."}`（输出 PDF `/PageLabels` 并检查 `duplicatePageId`、`duplicatePageLabel`、`pageLabelOutOfSequence`）、按模板覆盖页面尺寸与边距（`PageTemplate.page` 与印前提示 `mixedPageSizes`）、线性与径向渐变填充（`PaintFill`）、装饰合成（`opacity`、`blendMode`、`rotate`、`clip`、`mask`、单元素 `image.crop`）以及共享 `viewBox` 的多路径元素 `kind: 'pathGroup'`。

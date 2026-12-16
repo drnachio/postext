@@ -428,3 +428,6 @@ const config: PostextConfig = {
 上面这段配置将题号设为中文习惯的“一、二、”，题目要求使用黑体，选择题在题干末尾保留括号，判断题在句末留一个填答空位，填空处画成点线，书写区则排成汉字田字格。关于样式的每一个字段、类型与默认值，参见[配置 › 练习](/zh/docs/configuration-exercises)。此外，练习样式还可以通过 `box` 继承任意[标注框样式](/zh/docs/configuration-callouts)的外框装饰，让练习像书中其他框一样拥有底色与边栏。使用[智能体技能](/zh/docs/skill)从既有教材或练习册迁移习题时，同样遵循这一整套规范。
 
 网格、连线栏和作答区按练习所在位置的可用宽度排布：正文栏宽，减去围绕该块的每个框（`:::callout{type=…}`，包括嵌套的框）的内边距、侧边色条、图标栏、标记栏和边框线，被外围的每个 `:::columns` 组分成一个子栏，再减去练习样式自身的 `box`。
+## 叠加练习与无答案键数字导出
+
+自 postext 1.140 起，在 `::::page` 内使用 `:::exercise{overlay}` 可通过 `at="#frame"` 或 `rect="x y w h"` 在不影响印刷版面的前提下叠加交互控件（并检测 `overlayOutsideComposedPage`、`overlayFrameUnknown`、`overlayRegionMissing`、`overlayRegionOutOfBounds`、`overlayRegionOverlap`）；设置 `exercises.digital.keys: 'omit'` 会从学生版 HTML/EPUB/SCORM 移除答案键，服务端可通过 `exerciseAnswerKey(doc)` 获取评分答案。

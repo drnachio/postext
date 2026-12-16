@@ -768,3 +768,6 @@ markdown: { compat: 'none' },
 ```
 
 Le configurazioni salvate con `configVersion` 22 o precedente ricevono `markdown: { compat: 'none' }` alla lettura (`pinLegacyMarkdown`), a meno che non si sappia che i loro capitoli non contengono nessuno di questi costrutti, così nessun libro salvato cambia le sue pagine (vedi [Pacchetti scritti da postext 1.4 o precedenti](/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti)). Le configurazioni salvate con `configVersion` 26 o precedente ricevono allo stesso modo `markdown: { mathml: false }` (`pinLegacyMathML`) quando un capitolo può contenere `<math`, o quando i capitoli non vengono passati. Una configurazione salvata conserva `markdown` solo quando `compat` vale `'none'` o `mathml` vale `false`. La riga di comando lo imposta per una sola esecuzione con `--markdown gfm|none` (vedi [Riga di comando](/it/docs/command-line#opzioni-per-ogni-libro)).
+## Spaziatura tra parole e interruzioni di riga fissate
+
+Da postext 1.140, `wordSpacing`, `minWordSpacing` e `maxWordSpacing` regolano lo spazio tra parole in corpo, stili, titoli, riquadri e caratteri, mentre `{breaks="..."}` (con `lineBreakHash` / `stampGivenBreakHashes`) preserva le interruzioni di riga esatte mantenendo integro il testo copiabile in PDF (`/ActualText`) e HTML.

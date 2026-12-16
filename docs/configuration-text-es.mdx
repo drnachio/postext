@@ -778,3 +778,9 @@ markdown: { compat: 'none' },
 ```
 
 Las configuraciones guardadas con `configVersion` 22 o anterior se fijan en `markdown: { compat: 'none' }` al leerse (`pinLegacyMarkdown`), salvo que se sepa que sus capítulos no contienen ninguna de estas construcciones, de modo que ningún libro guardado cambia sus páginas (véase [Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior)). Las configuraciones guardadas con `configVersion` 26 o anterior se fijan del mismo modo en `markdown: { mathml: false }` (`pinLegacyMathML`) si algún capítulo puede contener `<math`, o si no se pasan los capítulos. Una configuración guardada solo conserva `markdown` cuando `compat` vale `'none'` o `mathml` vale `false`. La línea de comandos lo fija durante una ejecución con `--markdown gfm|none` (véase [Línea de comandos](/es/docs/command-line#opciones-para-cualquier-libro)).
+## Espaciado entre palabras y saltos de línea dados
+
+Desde postext 1.140, dispones de dos controles de precisión tipográfica en Canvas, HTML, EPUB y PDF:
+
+- **Espaciado entre palabras (`wordSpacing`, `minWordSpacing`, `maxWordSpacing`).** Añade espacio adicional entre palabras (`Dimension`) en `bodyText`, `paragraphStyles`, `characterStyles`, `headings`, `headingStyles`, `calloutStyles[].body`, `calloutStyles[].titleStyle` y `frameLooks[].body`, junto con límites de justificación (`minWordSpacing`, `maxWordSpacing`).
+- **Saltos de línea dados (`{breaks="..."}`).** Anota un párrafo con `{breaks="28,61-"}` (y opcionalmente `breaksHash` mediante `lineBreakHash` / `stampGivenBreakHashes`) para conservar cortes de línea y guiones finales (`-`) exactos sin romper la copia de texto gracias a `/ActualText` en PDF y guiones no seleccionables en HTML.
