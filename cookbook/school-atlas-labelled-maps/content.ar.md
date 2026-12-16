@@ -74,12 +74,12 @@ title: "أطلس فارينيا المدرسي"
 :::
 
 :::frame{slot="key" title="الارتفاع"}
-:swatch{color="peak"} أكثر من ١٨٠٠ م \\
-:swatch{color="mount"} من ١٠٠٠ إلى ١٨٠٠ م \\
-:swatch{color="upland"} من ٥٠٠ إلى ١٠٠٠ م \\
-:swatch{color="hill"} من ٢٠٠ إلى ٥٠٠ م \\
-:swatch{color="low"} من ٠ إلى ٢٠٠ م \\
-:swatch{color="sea"} البحر
+:swatch{color="peak" gap=4pt} أكثر من ١٨٠٠ م \\
+:swatch{color="mount" gap=4pt} من ١٠٠٠ إلى ١٨٠٠ م \\
+:swatch{color="upland" gap=4pt} من ٥٠٠ إلى ١٠٠٠ م \\
+:swatch{color="hill" gap=4pt} من ٢٠٠ إلى ٥٠٠ م \\
+:swatch{color="low" gap=4pt} من ٠ إلى ٢٠٠ م \\
+:swatch{color="sea" gap=4pt} البحر
 :::
 
 :::frame{slot="tasks" title="أنشطة"}
@@ -101,13 +101,14 @@ title: "أطلس فارينيا المدرسي"
 :::
 
 :::figure{resource="section" slot="map"}
-::alt[مقطع من أ إلى ب مرسوم كشريحة من الأرض: تلال منخفضة ووادي سيلا وسلسلة ألبار الشديدة الانحدار بقمتها البنية فوق 2100 م والسهل الساحلي، بنطاقات ارتفاع الخريطة.]
+::alt[مقطع من أ إلى ب مرسوم كشريحة من الأرض: تلال منخفضة ووادي سيلا وسلسلة ألبار الشديدة الانحدار بقمتها البنية فوق ٢١٠٠ م والسهل الساحلي، بنطاقات ارتفاع الخريطة.]
 ::label[أ]{at="a"}
 ::label[ب]{at="b"}
 ::label[٥٠٠ م]{at="m500"}
 ::label[١٠٠٠ م]{at="m1000"}
 ::label[١٥٠٠ م]{at="m1500"}
 ::label[٢٠٠٠ م]{at="m2000"}
+::label[٢٥٠٠ م]{at="m2500"}
 ::label[وادي سيلا]{at="sela"}
 ::label[سلسلة ألبار]{at="crest"}
 ::label[السهل الساحلي]{at="plain"}

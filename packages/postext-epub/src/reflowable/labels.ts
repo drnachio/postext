@@ -141,5 +141,5 @@ export function figureLabelsOverlay(rb: ResolvedResourceBlock, options: { mirror
   if (groups.length === 0) return undefined;
   const { width, height } = rb.bodyRect;
   const box = rb.bodySource ? uncroppedPictureBox(0, 0, width, height, rb.bodySource) : { x: 0, y: 0, width, height };
-  return `<svg class="pt-label-layer" xmlns="http://www.w3.org/2000/svg" viewBox="${n(box.x)} ${n(box.y)} ${n(box.width)} ${n(box.height)}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${groups.join('')}</svg>`;
+  return `<svg class="pt-label-layer" xmlns="http://www.w3.org/2000/svg" viewBox="${n(box.x)} ${n(box.y)} ${n(box.width)} ${n(box.height)}" preserveAspectRatio="none" direction="ltr" aria-hidden="true" focusable="false">${groups.join('')}</svg>`;
 }

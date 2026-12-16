@@ -1,12 +1,12 @@
 // ═══ Postext Cookbook · Nº 154 · One comic page across a double spread ═══════════════
 // https://postext.dev/en/cookbook/comic-double-spread
 // Code: MIT · Story: written for the recipe (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Patrick Hand, Bangers, the comic faces of each script (OFL) · Needs postext ≥ 1.34.0
+// Fonts: Patrick Hand, Bangers, the comic faces of each script (OFL) · Needs postext ≥ 1.138.0
 // One split tree laid across two facing pages: a panorama runs over the spine, and the
 // tier under it splits at the spine's gutter. Same album, same lettering as Nº 152.
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, defaultComicFont,
-  defaultComicSfxFont,
+  defaultComicSfxFont, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -45,7 +45,7 @@ const comics = {
   gutter: { horizontal: mm(5), vertical: mm(4) }, // 2 mm of white on each side of the fold
   panel: { borderWidth: pt(0.75), borderColor: col('ink'), background: col('paper') },
   lettering: { fontFamily: LETTER, fontSize: pt(LATIN ? 9.5 : 8.5), lineHeight: 1.1,
-    color: col('ink') },
+    color: col('ink'), textTransform: 'none' },
   runningHeads: true, // folios on both halves
 };
 // A spread opens on a verso, an even page. Page 1 of a document is a recto, so the engine
@@ -58,17 +58,18 @@ comics.balloonStyles = [
   { id: 'speech', fill: col('balloon'), stroke: col('ink'), strokeWidth: pt(0.6) },
   { id: 'caption', fill: col('cartouche'), stroke: col('ink'), strokeWidth: pt(0.6),
     padding: em(0.45), aspect: 3.4 },
-  { id: 'shout', fill: col('balloon'), stroke: col('ink'), burstPoints: 16, fontScale: 1.2 },
+  { id: 'shout', fill: col('balloon'), stroke: col('ink'), burstPoints: 16, fontScale: 1.2,
+    bold: ['zh', 'ar'].includes(LANG) }, // Patrick Hand and Zen Antique ship weight 400 only
   { id: 'whisper', fill: col('balloon'), stroke: col('ink') },
-  { id: 'sfx', fontFamily: DISPLAY, color: col('orange'), halo: pt(1.6), haloColor: col('ink'),
-    fontScale: 3.2 },
+  { id: 'sfx', fontFamily: DISPLAY, bold: false, color: col('orange'), halo: pt(1.6),
+    haloColor: col('ink'), fontScale: 3.2 },
 ];
 comics.cast = [
-  { id: 'lola', name: 'Lola' },
-  { id: 'paco', name: t({ es: 'el abuelo Paco', en: 'Grandpa Paco', ca: "l'avi Paco",
-    zh: '帕科爷爷', ar: 'الجد باكو', ja: 'パコおじいちゃん', pt: 'o vovô Paco', fr: 'papi Paco',
-    de: 'Opa Paco',
-    it: 'nonno Paco' }) },
+  { id: 'lola', name: t({ es: 'Lola', en: 'Lola', ca: 'Lola', zh: '萝拉', ar: 'لولا', ja: 'ローラ',
+    pt: 'Lola', fr: 'Lola', de: 'Lola', it: 'Lola' }) },
+  { id: 'paco', name: t({ es: 'El abuelo Paco', en: 'Grandpa Paco', ca: "L'avi Paco",
+    zh: '帕科爷爷', ar: 'الجد باكو', ja: 'パコおじいちゃん', pt: 'Vovô Paco', fr: 'Papi Paco',
+    de: 'Opa Paco', it: 'Nonno Paco' }) },
 ];
 // #endregion
 
@@ -91,7 +92,7 @@ const foot = (id, content, y, extra) => ({ kind: 'text', id, content, fontFamily
   align: 'center', pages: 'comic',
   placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { y: mm(y) } }, ...extra });
 
-const config = () => ({
+const config = {
   canvasViewer: { pageGap: 0 }, // the Canvas joins the two pages of a spread
   locale: LOCALE,
   colorPalette,
@@ -102,8 +103,9 @@ const config = () => ({
   },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: LETTER, fontSize: pt(11), lineHeight: pt(15), color: col('ink'),
-    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink') },
-  headings: { fontFamily: DISPLAY, color: col('orange'),
+    boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    avoidRunts: true },
+  headings: { fontFamily: DISPLAY, fontWeight: 400, color: col('orange'),
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] }, // the H1 break
   comics,
   // The colophon names the lettering faces and the art's source. A comic page has no heading
@@ -115,7 +117,8 @@ const config = () => ({
     foot('folio', '{pageNumber}', -13, { fontSize: pt(10), color: col('ink') }),
     foot('colophon', COLOPHON, -7, { fontSize: pt(7), color: col('muted'), parity: 'odd' }),
   ] },
-});
+  htmlViewer: { overrides: { page: { margins: { mirror: false } } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: one :::page{spread}
@@ -223,18 +226,23 @@ const ART = {
 // #endregion
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
+const text = markdown + COLOPHON;
 const faces = { [LETTER]: FONTS[LETTER], [DISPLAY]: FONTS[DISPLAY] }; // this edition's faces
-await loadFonts(FONTS, markdown + COLOPHON); // the Latin files of every face
-await loadCjkFonts(faces, markdown + COLOPHON);
-await loadArabicFonts(faces, markdown + COLOPHON);
-await loadComicFonts(faces, markdown + COLOPHON);
-const resources = await Promise.all([
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, text); // the Latin files of every face; then each script's own
+  await Promise.all([
+    loadCjkFonts(faces, text, { vertical: LANG === 'ja' }), // ja balloons are vertical
+    loadArabicFonts(faces, text),
+  ]);
+  await loadComicFonts(faces, text);
+};
+const [, resources] = await Promise.all([loadAllFonts(), Promise.all([
   comicPanel('ds1', asset('ds1-1900.jpg'), ART.ds1), comicPanel('ds2', asset('ds2.jpg'), ART.ds2),
   comicPanel('ds3', asset('ds3.jpg'), ART.ds3), comicPanel('ds4', asset('ds4.jpg'), ART.ds4),
-]);
+])]);
 const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, resources, continuation }, config()),
-  { ...kitFonts(FONTS), text: markdown + COLOPHON });
+  () => buildDocument({ markdown, resources, continuation }, config),
+  { ...kitFonts(FONTS), text });
 showBook(doc, { title: t({ es: 'Una página de cómic a doble página',
   en: 'One comic page across a double spread', ca: 'Una pàgina de còmic a doble pàgina',
   zh: '横跨两页的漫画', ar: 'صفحة قصص مصوّرة على صفحتين متقابلتين', ja: '見開きの漫画',

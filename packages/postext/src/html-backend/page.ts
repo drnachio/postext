@@ -357,7 +357,8 @@ export function renderPageDetailed(
   // flow frame), under the running heads, as the canvas paints them.
   const comicHtml = page.comic ? comicMarkup(page.comic) : '';
   const sheetComicsHtml = comicHtml + (plainFlow ? '' : comics.filter((c) => c !== page.comic).map(comicMarkup).join(''));
-  const sheetComposedHtml = composedFlow ? composedDecorationHtml + composedOverHtml : '';
+  const sheetComposedUnderHtml = composedFlow ? composedDecorationHtml : '';
+  const sheetComposedOverHtml = composedFlow ? composedOverHtml : '';
   const decorationHtml = defsHtml + gridHtml + columnRulesHtml + openerHtml + footnoteRulesHtml + sheetComicsHtml + composedShape.join('') + composedDecorationHtml + composedOverHtml + slotParts.join('') + throughHtml;
   // A vertical page's flow: one box turned a quarter turn clockwise, its
   // text lines turned back and set vertically (see `renderVerticalLine`).
@@ -369,12 +370,14 @@ export function renderPageDetailed(
   // A right-to-left page's flow: one box turned over the sheet's vertical
   // axis, every text run and picture in it turned back about its own box
   // (`MIRRORED_FLOW_STYLE`), so the layout lands mirrored and reads as
-  // written.
-  const innerHtml = defsHtml + (vflow
+  // written. Layer-0 composed decoration (`sheetComposedUnderHtml`) sits
+  // under `.pt-flow` so page grounds and title tabs never cover frames (#2245);
+  // over-frame decoration (`sheetComposedOverHtml`) paints after it.
+  const innerHtml = defsHtml + sheetComposedUnderHtml + (vflow
     ? `<div class="pt-flow" style="position:absolute;left:0;top:0;width:${page.height}px;height:${page.width}px;transform:translate(${page.width}px,0) rotate(90deg);transform-origin:0 0;">${flowHtml}</div>`
     : page.flow?.writingMode === 'horizontal-tb'
       ? `<div class="pt-flow pt-flow-mirrored" style="position:absolute;left:0;top:0;width:${page.width}px;height:${page.height}px;transform:scaleX(-1);transform-origin:${page.flow.mirror.originX / 2}px 0;">${MIRRORED_FLOW_STYLE}${flowHtml}</div>`
-      : flowHtml) + sheetComposedHtml + sheetComicsHtml + slotParts.join('') + throughHtml;
+      : flowHtml) + sheetComposedOverHtml + sheetComicsHtml + slotParts.join('') + throughHtml;
   // A right-to-left document's pages say so, with its language, for a host
   // that mounts them apart from the document's root (#379); so do a
   // Japanese document's, whose glyph forms (a pan-CJK face's `locl`) and

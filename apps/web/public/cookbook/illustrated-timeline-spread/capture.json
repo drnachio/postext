@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "illustrated-timeline-spread",
-  "sourceHash": "ac5f8d3d4ef19ddda669af34c517c936644a2a20282d9910d81b0851cbb6de4b",
+  "sourceHash": "a927f7d2c3541ddae7b9e96d8860b64f5ba8db4843041b8a6ca431f68da66527",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.1",
+    "postextPdf": "1.138.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.360Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-15T23:45:51.318Z",
   "variants": {
     "en": {
-      "hash8": "33c4675a",
-      "vdtHash": "739a58376b2177381b8396e8ae3423e512af62f0",
+      "hash8": "4f063bc3",
+      "vdtHash": "e026fe870cede399470847fcfb04e12fe4d873c5",
       "timings": {
-        "importMs": 859,
-        "fontsMs": 299,
-        "buildMs": 107,
-        "totalMs": 2580,
+        "importMs": 890,
+        "fontsMs": 204,
+        "buildMs": 80,
+        "totalMs": 1802,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Literata"
         ],
         "pages": 2,
-        "ownLines": 187
+        "ownLines": 191
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 107498,
+          "bytes": 107872,
           "alt": "Page 48: The paper road."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 117322,
+          "bytes": 117424,
           "alt": "Page 49."
         }
       ],
@@ -84,18 +84,18 @@
       },
       "pdf": {
         "file": "illustrated-timeline-spread.pdf",
-        "bytes": 986304,
+        "bytes": 986258,
         "pages": 2
       },
       "sandbox": {
         "file": "illustrated-timeline-spread.postext",
-        "bytes": 983819,
+        "bytes": 983660,
         "folio": "c666e036",
         "chapters": [
           {
             "pages": 2,
-            "hash": "96e9a6f9e26999fd",
-            "lines": "279de70edb33f130"
+            "hash": "88b1ab254473edc9",
+            "lines": "026651d406b7a1c8"
           }
         ]
       },
@@ -110,6 +110,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -290,7 +293,7 @@
           "pageTemplates",
           "resourceTypes"
         ],
-        "configLeaves": 379,
+        "configLeaves": 382,
         "designElements": 7,
         "directives": [
           "::::page",
@@ -369,12 +372,12 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 24 block, 14 frame, 86 line, 2 text"
+            "detail": "every element came back to its source: 24 block, 14 frame, 85 line, 2 text"
           },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -400,13 +403,13 @@
       }
     },
     "es": {
-      "hash8": "08c8c5fb",
-      "vdtHash": "96312f1f8d4e9f632ccc52f7f3546520d26c7202",
+      "hash8": "2861f827",
+      "vdtHash": "6df2cf24207cc916b8147650fb02ec4c52061eb1",
       "timings": {
-        "importMs": 1866,
-        "fontsMs": 895,
-        "buildMs": 79,
-        "totalMs": 3520,
+        "importMs": 894,
+        "fontsMs": 201,
+        "buildMs": 77,
+        "totalMs": 1817,
         "builds": 1
       },
       "specimen": {
@@ -427,7 +430,7 @@
           "Literata"
         ],
         "pages": 2,
-        "ownLines": 187
+        "ownLines": 191
       },
       "pages": [
         {
@@ -438,7 +441,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 109510,
+          "bytes": 109358,
           "alt": "Página 48: La ruta del papel."
         },
         {
@@ -449,7 +452,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118612,
+          "bytes": 117134,
           "alt": "Página 49."
         }
       ],
@@ -473,18 +476,18 @@
       },
       "pdf": {
         "file": "illustrated-timeline-spread.pdf",
-        "bytes": 987142,
+        "bytes": 987224,
         "pages": 2
       },
       "sandbox": {
         "file": "illustrated-timeline-spread.postext",
-        "bytes": 984161,
+        "bytes": 984068,
         "folio": "c666e036",
         "chapters": [
           {
             "pages": 2,
-            "hash": "5ef9cea2c763aaec",
-            "lines": "84faec2ff2f47055"
+            "hash": "b9d668037a44d899",
+            "lines": "8f476fa17ea758b1"
           }
         ]
       },
@@ -499,6 +502,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -679,7 +685,7 @@
           "pageTemplates",
           "resourceTypes"
         ],
-        "configLeaves": 379,
+        "configLeaves": 382,
         "designElements": 7,
         "directives": [
           "::::page",
@@ -754,26 +760,16 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
         "findings": [
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 24 block, 14 frame, 89 line, 2 text"
-          },
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “La hoja se prensa entre fieltros y se cuelga par…”"
+            "detail": "every element came back to its source: 24 block, 14 frame, 87 line, 2 text"
           },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -799,13 +795,13 @@
       }
     },
     "ja": {
-      "hash8": "2fd4bee3",
-      "vdtHash": "f9bf27eaf0b0895087a874b948e94204a1b470ac",
+      "hash8": "60cb8731",
+      "vdtHash": "a5cdddcea557bdcd6db61137b10104b8d2d9209d",
       "timings": {
-        "importMs": 1698,
-        "fontsMs": 4685,
-        "buildMs": 77,
-        "totalMs": 7621,
+        "importMs": 883,
+        "fontsMs": 1518,
+        "buildMs": 67,
+        "totalMs": 3141,
         "builds": 1
       },
       "specimen": {
@@ -826,7 +822,7 @@
           "Noto Serif JP"
         ],
         "pages": 2,
-        "ownLines": 187
+        "ownLines": 191
       },
       "pages": [
         {
@@ -837,7 +833,7 @@
           "h": 1224,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 85364,
+          "bytes": 84278,
           "alt": "48ページ：紙がたどった道。"
         },
         {
@@ -848,7 +844,7 @@
           "h": 1224,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 95812,
+          "bytes": 94972,
           "alt": "49ページ。"
         }
       ],
@@ -872,18 +868,18 @@
       },
       "pdf": {
         "file": "illustrated-timeline-spread.pdf",
-        "bytes": 1114785,
+        "bytes": 1114797,
         "pages": 2
       },
       "sandbox": {
         "file": "illustrated-timeline-spread.postext",
-        "bytes": 981834,
+        "bytes": 981589,
         "folio": "c666e036",
         "chapters": [
           {
             "pages": 2,
-            "hash": "a2a7a64f4ecb9ee5",
-            "lines": "2b3d7834c19d1b86"
+            "hash": "fe9b0eccbc1ff76c",
+            "lines": "846482f796900815"
           }
         ]
       },
@@ -898,6 +894,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1078,7 +1077,7 @@
           "pageTemplates",
           "resourceTypes"
         ],
-        "configLeaves": 379,
+        "configLeaves": 382,
         "designElements": 7,
         "directives": [
           "::::page",
@@ -1160,12 +1159,12 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 24 block, 14 frame, 64 line, 2 text"
+            "detail": "every element came back to its source: 24 block, 14 frame, 60 line, 2 text"
           },
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

@@ -10,7 +10,7 @@ import { hasSwatchShape, swatchGeometry, type SwatchGeometry } from '../paint/sw
 import { inlineIconBox, iconLineDash } from '../measure/inlineIcon.js';
 import { taskBoxText, taskBoxSvgBody } from '../paint/taskBox.js';
 import { extractFontSizePx, textDotsSvg } from './design.js';
-import { imageUrl } from './images.js';
+import { imageUrl, tintFilterDecl } from './images.js';
 import { ownShaping, type HtmlPaint } from './render.js';
 import { renderSegments } from './segments.js';
 import { pickSegmentColor, renderTextSegment, lineEndText } from './segmentText.js';
@@ -120,6 +120,13 @@ function renderInlineIconHtml(icon: VDTInlineIcon, x: number, baselineOffset: nu
     return `<span ${name} style="${pos}box-sizing:border-box;border:${stroke.toFixed(2)}px solid ${ink};"></span>`;
   }
   if (icon.color) {
+    // Prefer the page's SVG `<filter>` tint (`tintFilterDecl`, #995, #2247):
+    // CSS `mask: url(...)` triggers CORS failures on relative file URLs in
+    // fixed-layout EPUBs and local HTML views.
+    const tint = paint ? tintFilterDecl(paint, icon.color) : '';
+    if (tint) {
+      return `<img src="${esc(url)}" alt="${esc(icon.alt)}"${icon.alt ? '' : ' aria-hidden="true"'} style="${pos}${tint}"/>`;
+    }
     const mask = `url(&quot;${esc(url)}&quot;) center / 100% 100% no-repeat`;
     return `<span ${name} style="${pos}background:${esc(icon.color)};-webkit-mask:${mask};mask:${mask};"></span>`;
   }

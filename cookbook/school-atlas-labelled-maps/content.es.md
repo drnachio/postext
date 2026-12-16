@@ -29,7 +29,7 @@ La capital, Almaren, está junto al río Merel, a pocos kilómetros del lago Orm
 
 :::frame{slot="tasks" title="Actividades"}
 1. ¿Con qué países limita Varenia? Di por qué lado está cada uno.
-2. ¿Qué mar baña la costa oeste? ¿Y la costa sur?
+2. ¿Qué mar baña la costa oeste? ¿Y qué océano baña la costa sur?
 3. Busca la capital. ¿Está en la costa o en el interior?
 :::
 ::::
@@ -37,7 +37,7 @@ La capital, Almaren, está junto al río Merel, a pocos kilómetros del lago Orm
 ::::page{template="spread" spread unit="Lámina 2 · Relieve y ríos"}
 # El relieve y los ríos de Varenia
 
-La sierra Albar cruza el oeste del país de suroeste a noreste. Es la cordillera más alta de Varenia: el pico Albar llega a 2565 m. Al este están los montes Grises, más bajos y redondeados. Entre las dos se extiende la meseta de Ormo, a unos 600 m de altitud.
+La sierra Albar cruza el oeste del país de suroeste a noreste. Es la cordillera más alta de Varenia: el pico Albar llega a 2565 m. Al este se alzan los montes Grises, más bajos y redondeados. Entre las dos se extiende la meseta de Ormo, a unos 600 m de altitud.
 
 Los ríos nacen en las montañas y bajan hasta el mar. El Sela corre hacia el oeste y desemboca en Calvera. El Duna, corto y rápido, baja hacia el sur. El Merel, el más largo, atraviesa el lago Ormo y llega al golfo de Sora. La línea A–B marca el corte de la lámina 3.
 
@@ -74,12 +74,12 @@ Los ríos nacen en las montañas y bajan hasta el mar. El Sela corre hacia el oe
 :::
 
 :::frame{slot="key" title="Altitud"}
-:swatch{color="peak"} Más de 1800 m \\
-:swatch{color="mount"} De 1000 a 1800 m \\
-:swatch{color="upland"} De 500 a 1000 m \\
-:swatch{color="hill"} De 200 a 500 m \\
-:swatch{color="low"} De 0 a 200 m \\
-:swatch{color="sea"} Mar
+:swatch{color="peak" gap=4pt} Más de 1800 m \\
+:swatch{color="mount" gap=4pt} De 1000 a 1800 m \\
+:swatch{color="upland" gap=4pt} De 500 a 1000 m \\
+:swatch{color="hill" gap=4pt} De 200 a 500 m \\
+:swatch{color="low" gap=4pt} De 0 a 200 m \\
+:swatch{color="sea" gap=4pt} Mar
 :::
 
 :::frame{slot="tasks" title="Actividades"}
@@ -101,13 +101,14 @@ Varenia se ha inventado para este atlas. Texto y mapas: CC BY 4.0. Mapas pintado
 :::
 
 :::figure{resource="section" slot="map"}
-::alt[Corte de A a B pintado como una rebanada de tierra: lomas bajas, el valle del Sela, la sierra Albar, empinada y con la cresta parda por encima de los 2.100 m, y la llanura costera, en las bandas de altitud del mapa.]
+::alt[Corte de A a B pintado como una rebanada de tierra: lomas bajas, el valle del Sela, la sierra Albar, empinada y con la cresta parda por encima de los 2100 m, y la llanura costera, en las bandas de altitud del mapa.]
 ::label[A]{at="a"}
 ::label[B]{at="b"}
 ::label[500 m]{at="m500"}
 ::label[1000 m]{at="m1000"}
 ::label[1500 m]{at="m1500"}
 ::label[2000 m]{at="m2000"}
+::label[2500 m]{at="m2500"}
 ::label[Valle del Sela]{at="sela"}
 ::label[Sierra Albar]{at="crest"}
 ::label[Llanura costera]{at="plain"}

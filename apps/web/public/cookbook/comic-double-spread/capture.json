@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "comic-double-spread",
-  "sourceHash": "0209a844408e586b053a0633fa204c2999c203a83c3fab7cc900c4131c3d18bf",
+  "sourceHash": "09137cf3fb4b109a704003ce67cf5941b28c7342b0f0bc0a0506842b95f6e47b",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:45.976Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T22:12:13.635Z",
   "variants": {
     "en": {
-      "hash8": "ce8e5a6c",
+      "hash8": "2ec5873b",
       "vdtHash": "36c4d7c36ccb1c42c3dcccd3e0ff07a33f382f34",
       "timings": {
-        "importMs": 926,
-        "fontsMs": 1737,
-        "buildMs": 434,
-        "totalMs": 3979,
+        "importMs": 938,
+        "fontsMs": 246,
+        "buildMs": 256,
+        "totalMs": 2136,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Patrick Hand"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -88,7 +88,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903964,
+        "bytes": 904211,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -103,6 +104,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -110,6 +112,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -129,6 +132,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -151,6 +155,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -173,9 +178,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -201,11 +210,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -237,6 +247,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -254,24 +265,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -292,13 +288,13 @@
       }
     },
     "es": {
-      "hash8": "096e3012",
+      "hash8": "41680781",
       "vdtHash": "3a96a8a8b49e2252d9c02c7912464b32c5f08f62",
       "timings": {
-        "importMs": 874,
-        "fontsMs": 1276,
-        "buildMs": 259,
-        "totalMs": 4088,
+        "importMs": 934,
+        "fontsMs": 237,
+        "buildMs": 265,
+        "totalMs": 2150,
         "builds": 1
       },
       "specimen": {
@@ -318,7 +314,7 @@
           "Patrick Hand"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -369,7 +365,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 904021,
+        "bytes": 904268,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -384,6 +381,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -391,6 +389,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -410,6 +409,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -432,6 +432,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -454,9 +455,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -482,11 +487,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -518,6 +524,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -535,24 +542,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -573,13 +565,13 @@
       }
     },
     "ca": {
-      "hash8": "e05463e1",
+      "hash8": "429cfb9f",
       "vdtHash": "7c2f782083e190903624d24a8fc980517a53617a",
       "timings": {
-        "importMs": 1501,
-        "fontsMs": 794,
-        "buildMs": 300,
-        "totalMs": 4083,
+        "importMs": 935,
+        "fontsMs": 251,
+        "buildMs": 251,
+        "totalMs": 2139,
         "builds": 1
       },
       "specimen": {
@@ -599,7 +591,7 @@
           "Patrick Hand"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -650,7 +642,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903965,
+        "bytes": 904211,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -665,6 +658,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -672,6 +666,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -691,6 +686,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -713,6 +709,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -735,9 +732,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -763,11 +764,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -799,6 +801,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -816,24 +819,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -854,13 +842,13 @@
       }
     },
     "zh": {
-      "hash8": "49a981c3",
+      "hash8": "6e3ee6e4",
       "vdtHash": "a95d6688e5763446c909ea3f306a081d82b8d8fa",
       "timings": {
-        "importMs": 1529,
-        "fontsMs": 3496,
-        "buildMs": 299,
-        "totalMs": 7732,
+        "importMs": 810,
+        "fontsMs": 1652,
+        "buildMs": 282,
+        "totalMs": 3438,
         "builds": 1
       },
       "specimen": {
@@ -880,7 +868,7 @@
           "Noto Sans SC"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -931,7 +919,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 904075,
+        "bytes": 904325,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -946,6 +935,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -953,6 +943,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -972,6 +963,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -994,6 +986,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -1016,9 +1009,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1044,11 +1041,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -1081,6 +1079,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1098,19 +1097,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1131,13 +1120,13 @@
       }
     },
     "ar": {
-      "hash8": "04de392b",
+      "hash8": "0c2b1f34",
       "vdtHash": "076116ee7ee26ca63ea897fd64800f3c07cbc479",
       "timings": {
-        "importMs": 1055,
-        "fontsMs": 1086,
-        "buildMs": 309,
-        "totalMs": 4109,
+        "importMs": 827,
+        "fontsMs": 279,
+        "buildMs": 269,
+        "totalMs": 2045,
         "builds": 1
       },
       "specimen": {
@@ -1157,7 +1146,7 @@
           "Playpen Sans Arabic"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -1209,7 +1198,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 904117,
+        "bytes": 904359,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -1224,6 +1214,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -1231,6 +1222,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1250,6 +1242,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -1272,6 +1265,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -1294,9 +1288,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1322,11 +1320,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -1360,6 +1359,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects",
           "text-direction"
         ],
@@ -1378,24 +1378,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1416,13 +1401,13 @@
       }
     },
     "ja": {
-      "hash8": "4a1b762c",
+      "hash8": "b976ca91",
       "vdtHash": "e0fea0a1e39d501e8c605675983a84d3865583a3",
       "timings": {
-        "importMs": 1519,
-        "fontsMs": 4355,
-        "buildMs": 261,
-        "totalMs": 7703,
+        "importMs": 814,
+        "fontsMs": 2166,
+        "buildMs": 220,
+        "totalMs": 3855,
         "builds": 1
       },
       "specimen": {
@@ -1442,7 +1427,7 @@
           "Zen Antique"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -1453,7 +1438,7 @@
           "h": 1304,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 209730,
+          "bytes": 209654,
           "alt": "2ページ。"
         },
         {
@@ -1464,7 +1449,7 @@
           "h": 1304,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 230774,
+          "bytes": 230640,
           "alt": "3ページ。"
         }
       ],
@@ -1494,7 +1479,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903954,
+        "bytes": 904194,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -1509,6 +1495,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -1516,6 +1503,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1535,6 +1523,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -1557,6 +1546,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -1579,9 +1569,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1607,11 +1601,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -1645,6 +1640,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1662,19 +1658,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1695,13 +1681,13 @@
       }
     },
     "pt": {
-      "hash8": "4dba3647",
+      "hash8": "c781e169",
       "vdtHash": "6b6bfe6fe0fa1e162da4d91d1a59e36731e96146",
       "timings": {
-        "importMs": 1579,
-        "fontsMs": 758,
-        "buildMs": 412,
-        "totalMs": 3637,
+        "importMs": 430,
+        "fontsMs": 182,
+        "buildMs": 284,
+        "totalMs": 1479,
         "builds": 1
       },
       "specimen": {
@@ -1721,7 +1707,7 @@
           "Patrick Hand"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -1772,7 +1758,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903989,
+        "bytes": 904234,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -1787,6 +1774,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -1794,6 +1782,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -1813,6 +1802,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -1835,6 +1825,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -1857,9 +1848,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1885,11 +1880,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -1921,6 +1917,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -1938,24 +1935,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1976,13 +1958,13 @@
       }
     },
     "fr": {
-      "hash8": "ff5be70a",
+      "hash8": "b2bf9e74",
       "vdtHash": "d4ed20dc4c8028d330a3d6c1089290ce7d73c0ef",
       "timings": {
-        "importMs": 1734,
-        "fontsMs": 861,
-        "buildMs": 334,
-        "totalMs": 4770,
+        "importMs": 566,
+        "fontsMs": 752,
+        "buildMs": 304,
+        "totalMs": 2204,
         "builds": 1
       },
       "specimen": {
@@ -2002,7 +1984,7 @@
           "Patrick Hand"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -2053,7 +2035,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 904096,
+        "bytes": 904333,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -2068,6 +2051,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -2075,6 +2059,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -2094,6 +2079,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -2116,6 +2102,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -2138,9 +2125,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2166,11 +2157,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -2202,6 +2194,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2219,24 +2212,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2257,13 +2235,13 @@
       }
     },
     "de": {
-      "hash8": "fb56a93a",
+      "hash8": "de21761e",
       "vdtHash": "a1688c6d6e27db3aa2cc481aa01988575f6ba47d",
       "timings": {
-        "importMs": 1754,
-        "fontsMs": 857,
-        "buildMs": 288,
-        "totalMs": 4329,
+        "importMs": 571,
+        "fontsMs": 238,
+        "buildMs": 250,
+        "totalMs": 1730,
         "builds": 1
       },
       "specimen": {
@@ -2283,7 +2261,7 @@
           "Patrick Hand"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -2334,7 +2312,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903863,
+        "bytes": 904107,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -2349,6 +2328,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -2356,6 +2336,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -2375,6 +2356,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -2397,6 +2379,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -2419,9 +2402,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2447,11 +2434,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -2483,6 +2471,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2500,24 +2489,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2538,13 +2512,13 @@
       }
     },
     "it": {
-      "hash8": "8045800f",
+      "hash8": "14d13cf3",
       "vdtHash": "fbaa8d230876cfbd5486cfe65756a04385218199",
       "timings": {
-        "importMs": 1583,
-        "fontsMs": 278,
-        "buildMs": 273,
-        "totalMs": 3145,
+        "importMs": 561,
+        "fontsMs": 230,
+        "buildMs": 250,
+        "totalMs": 1702,
         "builds": 1
       },
       "specimen": {
@@ -2564,7 +2538,7 @@
           "Patrick Hand"
         ],
         "pages": 2,
-        "ownLines": 141
+        "ownLines": 149
       },
       "pages": [
         {
@@ -2615,7 +2589,8 @@
       },
       "sandbox": {
         "file": "comic-double-spread.postext",
-        "bytes": 903850,
+        "bytes": 904095,
+        "folio": "31f6e500",
         "chapters": [
           {
             "pages": 2,
@@ -2630,6 +2605,7 @@
           "decompressWoff2",
           "defaultComicFont",
           "defaultComicSfxFont",
+          "loadVerticalAlternates",
           "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf",
@@ -2637,6 +2613,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.fontFamily",
@@ -2656,6 +2633,7 @@
           "comics",
           "comics.balloonStyles",
           "comics.balloonStyles[].aspect",
+          "comics.balloonStyles[].bold",
           "comics.balloonStyles[].burstPoints",
           "comics.balloonStyles[].color",
           "comics.balloonStyles[].fill",
@@ -2678,6 +2656,7 @@
           "comics.lettering.fontFamily",
           "comics.lettering.fontSize",
           "comics.lettering.lineHeight",
+          "comics.lettering.textTransform",
           "comics.panel",
           "comics.panel.background",
           "comics.panel.borderColor",
@@ -2700,9 +2679,13 @@
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2728,11 +2711,12 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page"
         ],
-        "configLeaves": 109,
+        "configLeaves": 115,
         "designElements": 2,
         "directives": [
           ":::page"
@@ -2764,6 +2748,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "sound-effects"
         ],
         "suggestedLevel": 2
@@ -2781,24 +2766,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 133 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 46 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

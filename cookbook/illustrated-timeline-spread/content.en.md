@@ -1,7 +1,7 @@
 ::::page{template="timeline" spread subject="History · Year 8" unit="Unit 5 · Trade routes"}
 # The paper road
 
-For centuries, making paper was a craft kept in Chinese workshops. It took more than a thousand years to travel from there to the mills of Europe.
+For centuries, making paper was a secret kept in Chinese workshops. It took more than a thousand years to travel from there to the mills of Europe.
 
 Every people who learnt it changed the recipe to suit what they had to hand: mulberry bark in China, kozo in Japan, flax and rags in Samarkand and al-Andalus, and wood in the nineteenth century.
 
@@ -11,7 +11,7 @@ Every people who learnt it changed the recipe to suit what they had to hand: mul
 3. The mould is shaken: the water drains away and the fibres lock together in an even layer.
 4. The sheet is pressed between felts and hung up to dry.
 
-The wires of the mould leave their print in the sheet: they are the fine lines you see when you hold paper up to the light.
+The wires of the mould leave their mark in the sheet: the fine lines you see when you hold paper up to the light.
 :::
 
 ::resource{id="forma" slot="box-picture"}
@@ -39,13 +39,13 @@ Around the Mediterranean and in Europe, from the 12th to the 19th century
 :::frame{slot="asia" label="751"}
 ::resource{id="v751"}
 
-**Samarkand.** A tradition says that after the Battle of Talas, Chinese prisoners taught the craft in this Silk Road city. Samarkand's papermakers use flax and cotton rags. By about 800, Baghdad has workshops of its own, and paper replaces parchment in the caliph's archives.
+**Samarkand.** Tradition holds that after the Battle of Talas, Chinese prisoners brought the craft to this Silk Road city. Samarkand's papermakers use flax and cotton rags. By around 800, Baghdad has workshops of its own, and paper replaces parchment in the archives of the caliph.
 :::
 
 :::frame{slot="europe" label="1150"}
 ::resource{id="v1150"}
 
-**Xàtiva.** The geographer al-Idrisi writes that this town of al-Andalus makes a paper with no equal anywhere in the world, sold to East and West. When James I takes the town in 1244, the workshops carry on.
+**Xàtiva.** The geographer al-Idrisi writes that this town of al-Andalus makes a paper with no equal anywhere in the world, sold to East and West. When James I takes it in 1244, the workshops keep working.
 :::
 
 :::frame{slot="europe" label="1282"}
@@ -57,7 +57,7 @@ Around the Mediterranean and in Europe, from the 12th to the 19th century
 :::frame{slot="europe" label="1844"}
 ::resource{id="v1844"}
 
-**Saxony.** After printing come the newspapers, and there are no longer rags enough for so much paper. In 1798, Louis-Nicolas Robert had built a machine in France that made one continuous sheet, with no mould. In 1844 the weaver Friedrich Gottlob Keller presses spruce logs against a grindstone and gets wood pulp. From then on paper is cheap and plentiful, and a daily paper costs no more than a loaf of bread.
+**Saxony.** After printing come the newspapers, and there are no longer rags enough for so much paper. In 1798, Louis-Nicolas Robert had built a machine in France that made one continuous sheet, with no mould. In 1844 the weaver Friedrich Gottlob Keller presses spruce logs against a grindstone to produce wood pulp. From then on paper is cheap and plentiful, and a daily paper costs no more than a loaf of bread.
 :::
 
 :::frame{slot="colophon"}

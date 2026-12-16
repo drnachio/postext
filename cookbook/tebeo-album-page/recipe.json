@@ -40,8 +40,8 @@
   "gotchas": [
   ],
   "engine": {
-    "postext": "1.25.0",
-    "postextPdf": "1.25.0"
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0"
   },
   "kit": [
     "core",
@@ -78,7 +78,32 @@
       "pages": [
         2,
         2
-      ]
+      ],
+      "cardKb": {
+        "card": 110,
+        "card480": 40
+      }
+    }
+  },
+  "folio": {
+    "paper": {
+      "type": "coatedMatte",
+      "grammage": 135,
+      "texture": "smooth",
+      "textureStrength": 0.2,
+      "shade": "#fffdf8"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#d9601a"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
     }
   },
   "credits": {
@@ -91,8 +116,8 @@
     "text": [
       {
         "what": {
-          "en": "Las naranjas de Carmen (Carmen's Oranges), a one-page comic written for this recipe, in six languages",
-          "es": "Las naranjas de Carmen, una historieta de una página escrita para esta receta, en seis idiomas"
+          "en": "Las naranjas de Carmen (Carmen's Oranges), a one-page comic written for this recipe, in ten languages",
+          "es": "Las naranjas de Carmen, una historieta de una página escrita para esta receta, en diez idiomas"
         },
         "who": "Postext Cookbook",
         "license": "CC-BY-4.0"
@@ -203,7 +228,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-07",
-  "updated": "2026-10-10",
+  "updated": "2026-12-15",
   "downloads": {
     "pdf": true
   }

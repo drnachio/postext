@@ -159,7 +159,7 @@ Ein Fluss bleibt nur sauber, wenn wir auf ihn achten. Müll, Öl und schmutziges
 - Wir werfen Müll in den Mülleimer, nie ins Wasser.
 - Wir gehen sparsam mit Wasser um und drehen den Hahn zu.
 - Wir bleiben auf den Wegen und stören keine Pflanzen und Tiere.
-- Wir helfen, das Ufer sauber zu machen, wenn die Schule das plant.
+- Wir helfen, das Ufer sauber zu machen, wenn die Schule dazu aufruft.
 :::
 
 :::frame{slot="turno" label="Jetzt bist du dran"}

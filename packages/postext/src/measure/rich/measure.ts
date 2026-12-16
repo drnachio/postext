@@ -178,7 +178,6 @@ function measureRichText(
 
   // Kashida justification (#375): a justified paragraph with Arabic words.
   const kashida = textAlign === 'justify' && options?.kashida && bidi ? options.kashida : undefined;
-  if (kashida) markKashidaCapacity(tokens, kashida, normalFont, boldFont, italicFont, boldItalicFont);
   const fontOf = (seg: VDTLineSegment) => seg.fontString ?? pickSpanFont(!!seg.bold, !!seg.italic, normalFont, boldFont, italicFont, boldItalicFont);
   const withKashida = (lines: VDTLine[]) => {
     if (!kashida) return;
@@ -206,6 +205,7 @@ function measureRichText(
     let kpLines: VDTLine[] | undefined = single?.lines;
     let kpBreaks: number[] | undefined = single?.breaks;
     if (!single) {
+      if (kashida) markKashidaCapacity(tokens, kashida, normalFont, boldFont, italicFont, boldItalicFont);
       if (ownTokens) markRestShifts(tokens, fontOfToken, repeatHyphen);
       const items = richTokensToItems(tokens, spaceWidth, maxStretchRatio, minShrinkRatio, repeatHyphen, options.stacks !== undefined, measuringVertically() ? undefined : options.spaceBreaks);
       const lineWidthFn = lineWidthFunction(maxWidthPx, options);
@@ -237,7 +237,7 @@ function measureRichText(
       if (hasSmallCaps) expandSmallCaps(kpLines, normalFont, boldFont, italicFont, boldItalicFont, letterSpacingPx);
       if (bidi) withDirections(kpLines, bidi, normalFont, boldFont, italicFont, boldItalicFont);
       if (languages.length > 0) applySegmentLanguages(kpLines, plainText, languages);
-      withKashida(kpLines);
+      if (!single) withKashida(kpLines);
       markInsetLines(kpLines, maxWidthPx, options);
       return {
         lines: kpLines,

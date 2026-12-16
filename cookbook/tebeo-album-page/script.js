@@ -1,12 +1,12 @@
 // ═══ Postext Cookbook · Nº 152 · An album page in clear line, with narration captions ═══
 // https://postext.dev/en/cookbook/tebeo-album-page
 // Code: MIT · Story: written for the recipe (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Patrick Hand, Bangers, the comic faces of each script (OFL) · Needs postext ≥ 1.25.0
+// Fonts: Patrick Hand, Bangers, the comic faces of each script (OFL) · Needs postext ≥ 1.138.0
 // A Spanish album page in the Franco-Belgian way: four tiers, yellow narration boxes, and
 // balloons lettered in upper and lower case. Every edition re-letters the same split and art.
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, defaultComicFont,
-  defaultComicSfxFont,
+  defaultComicSfxFont, loadVerticalAlternates,
 } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -50,17 +50,20 @@ const comics = {
     // Narration: rectangles butted into a corner of the panel, never with a tail.
     { id: 'caption', fill: col('cartouche'), stroke: col('ink'), strokeWidth: pt(0.6),
       padding: em(0.45), aspect: 3.4 },
-    { id: 'shout', fill: col('balloon'), stroke: col('ink'), burstPoints: 16, fontScale: 1.2 },
+    { id: 'shout', fill: col('balloon'), stroke: col('ink'), burstPoints: 16, fontScale: 1.2,
+      bold: ['zh', 'ar'].includes(LANG) }, // Patrick Hand and Zen Antique ship weight 400 only
     { id: 'thought', fill: col('balloon'), stroke: col('ink') },
-    { id: 'sfx', fontFamily: DISPLAY, color: col('orange'), halo: pt(1.6), haloColor: col('ink'),
-      fontScale: 2.8 },
+    { id: 'sfx', fontFamily: DISPLAY, bold: false, color: col('orange'), halo: pt(1.6),
+      haloColor: col('ink'), fontScale: 2.8 },
   ],
   cast: [ // names for the tagged PDF and EPUB, which read the balloons aloud
-    { id: 'lola', name: 'Lola' },
-    { id: 'paco', name: t({ es: 'el abuelo Paco', en: 'Grandpa Paco', ca: "l'avi Paco",
-      zh: '帕科爷爷', ar: 'الجد باكو', ja: 'パコおじいちゃん', pt: 'o vovô Paco',
-      fr: 'Papi Paco', de: 'Opa Paco', it: 'nonno Paco' }) },
-    { id: 'carmen', name: 'Carmen' },
+    { id: 'lola', name: t({ es: 'Lola', en: 'Lola', ca: 'Lola', zh: '萝拉', ar: 'لولا', ja: 'ローラ',
+      pt: 'Lola', fr: 'Lola', de: 'Lola', it: 'Lola' }) },
+    { id: 'paco', name: t({ es: 'El abuelo Paco', en: 'Grandpa Paco', ca: "L'avi Paco",
+      zh: '帕科爷爷', ar: 'الجد باكو', ja: 'パコおじいちゃん', pt: 'Vovô Paco',
+      fr: 'Papi Paco', de: 'Opa Paco', it: 'Nonno Paco' }) },
+    { id: 'carmen', name: t({ es: 'Carmen', en: 'Carmen', ca: 'Carmen', zh: '卡门', ar: 'كارمن',
+      ja: 'カルメン', pt: 'Carmen', fr: 'Carmen', de: 'Carmen', it: 'Carmen' }) },
   ],
   runningHeads: true, // the folio prints on the comic page too
 };
@@ -86,7 +89,25 @@ const titlePage = {
 };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): symmetrical margins and a container-fitted title vignette.
+const screen = {
+  page: { margins: { mirror: false } },
+  headingStyles: [{
+    ...titlePage,
+    advancedDesign: { enabled: true, minHeight: mm(148), slot: { elements: [
+      { ...titlePage.advancedDesign.slot.elements[0], fontSize: pt(14),
+        placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { y: mm(8) },
+          size: { width: 'fill', height: 'auto' } } },
+      { ...titlePage.advancedDesign.slot.elements[1], fontSize: pt(40),
+        placement: centred('#series', 3) },
+      { ...titlePage.advancedDesign.slot.elements[2],
+        placement: { anchor: { to: '#title', edge: 'below' }, offset: { x: mm(0), y: mm(8) },
+          size: { width: 'fill', height: mm(91) } } },
+    ] } },
+  }],
+};
+
+const config = {
   locale: LOCALE,
   colorPalette,
   page: {
@@ -99,8 +120,9 @@ const config = () => ({
     fontFamily: LETTER, fontSize: pt(11), lineHeight: pt(15), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'center', firstLineIndent: mm(0), hyphenation: { enabled: false },
+    avoidRunts: true,
   },
-  headings: { fontFamily: DISPLAY, color: col('orange'),
+  headings: { fontFamily: DISPLAY, fontWeight: 400, color: col('orange'), textAlign: 'center',
     levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] }, // the H1 break
   headingStyles: [titlePage],
   paragraphStyles: [
@@ -112,7 +134,8 @@ const config = () => ({
   footer: { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}', fontFamily: LETTER,
     fontSize: pt(10), color: col('ink'), align: 'center', pages: 'comic', // not on the title
     placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { y: mm(-10) } } }] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md: the title page, then the :::page
@@ -305,20 +328,24 @@ const ART = {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const faces = { [LETTER]: FONTS[LETTER], [DISPLAY]: FONTS[DISPLAY] }; // this edition's two faces
-await loadFonts(FONTS, markdown); // the Latin files of every face; then each script's own
-await loadCjkFonts(faces, markdown);
-await loadArabicFonts(faces, markdown);
-await loadComicFonts(faces, markdown);
-const resources = await Promise.all([
+const loadAllFonts = async () => {
+  await loadFonts(FONTS, markdown); // the Latin files of every face; then each script's own
+  await Promise.all([
+    loadCjkFonts(faces, markdown, { vertical: LANG === 'ja' }), // ja balloons are vertical
+    loadArabicFonts(faces, markdown),
+  ]);
+  await loadComicFonts(faces, markdown);
+};
+const [, resources] = await Promise.all([loadAllFonts(), Promise.all([
   comicPanel('t1', asset('t1.jpg'), ART.t1), comicPanel('t2', asset('t2.jpg'), ART.t2),
   comicPanel('t3', asset('t3.jpg'), ART.t3), comicPanel('t4', asset('t4.jpg'), ART.t4),
   comicPanel('t5', asset('t5.jpg'), ART.t5), comicPanel('t6', asset('t6.jpg'), ART.t6),
   comicPanel('t7', asset('t7.jpg'), ART.t7),
-]);
+])]);
 // pageIndexOffset 1: the title page is a verso, so it faces the story's first page.
 const continuation = { pageIndexOffset: 1, pageNumbering: { startAt: 2 } };
 const doc = await withLoadedFonts(
-  () => buildDocument({ markdown, resources, continuation }, config()),
+  () => buildDocument({ markdown, resources, continuation }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ es: 'Una página de álbum', en: 'An album page', ca: "Una pàgina d'àlbum",
   zh: '一页欧式漫画', ar: 'صفحة من ألبوم مصوّر', ja: 'BDのアルバムの一ページ',

@@ -40,8 +40,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0"
   },
   "kit": [
     "core",
@@ -73,6 +73,27 @@
       3
     ],
     "card": "spread"
+  },
+  "folio": {
+    "paper": {
+      "type": "coatedMatte",
+      "grammage": 135,
+      "texture": "smooth",
+      "textureStrength": 0.2,
+      "shade": "#fffefa"
+    },
+    "binding": {
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#a8241c"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -278,10 +299,6 @@
         "license": "OFL-1.1"
       },
       {
-        "family": "ZCOOL KuaiLe",
-        "license": "OFL-1.1"
-      },
-      {
         "family": "ZCOOL QingKe HuangYou",
         "license": "OFL-1.1"
       },
@@ -312,7 +329,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-07",
-  "updated": "2026-10-31",
+  "updated": "2026-12-15",
   "downloads": {
     "pdf": true
   }

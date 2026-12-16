@@ -75,6 +75,19 @@ export const ALIGN: Record<string, string> = { left: 'start', right: 'end', cent
  *  print layout, the fixed-layout pages and the PDF. */
 export const TRACKED_LIGATURES = "font-feature-settings: 'liga' 1, 'clig' 1";
 
+/** Relative WCAG luminance (0..1) of a #rrggbb / #rgb colour, or undefined. */
+export function hexLuminance(hex: string | undefined): number | undefined {
+  if (!hex) return undefined;
+  const raw = hex.trim().replace(/^#/, '');
+  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
+  if (!/^[0-9a-f]{6}$/i.test(full)) return undefined;
+  const ch = (i: number) => {
+    const v = parseInt(full.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * ch(0) + 0.7152 * ch(2) + 0.0722 * ch(4);
+}
+
 /** A rule from its declarations (the falsy ones left out); none when it
  *  declares nothing. */
 export function rule(selector: string, decls: (string | false | undefined | null)[]): CssRule | '' {

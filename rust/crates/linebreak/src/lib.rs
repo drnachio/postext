@@ -14,6 +14,7 @@
 mod adjust;
 mod constants;
 mod dp;
+mod fast;
 #[cfg(test)]
 mod hyphen_tests;
 mod items;

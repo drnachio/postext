@@ -47,7 +47,7 @@ import type { MeasuredBlock, MeasurementCache, MeasureBlockOptions } from '../..
 import { measureRichBlock } from '../../measure/index.js';
 import { cachedMeasureRichBlock, memoizeMeasureOptions } from '../../measure/cache.js';
 import { pickSpanFont, textWidth } from '../../measure/rich.js';
-import { normalSpaceWidthFor } from '../../measure/canvas.js';
+import { measureLanguageKey, measurementGeneration, normalSpaceWidthFor } from '../../measure/canvas.js';
 import { lineBaselineOffset } from '../../measure/vertical.js';
 import { sliceSpan } from '../../parse/links.js';
 import { dimensionToPx } from '../../units.js';
@@ -209,11 +209,55 @@ export function tightenedSegments(segments: readonly VDTLineSegment[], excess: n
   return { segments: out, ratio: (natural - shrinkable * share) / natural };
 }
 
+/** Poem-level memo (#2244): a multi-stanza `:::verse` poem is asked for
+ *  each stanza separately against all of its stanzas (to centre on the
+ *  longest line and step lines across stanzas). Laying out every stanza of
+ *  the poem once and keying on the first stanza's `verse` metadata (shared
+ *  across all stanzas of the poem) turns O(stanzas²) into O(stanzas). */
+const poemLinesMemo = new WeakMap<object, { key: string; byStanza: Map<number, MeasuredBlock> }>();
+
+function verseLinesKey(input: VerseLinesInput): string {
+  const { style } = input;
+  const poemData = input.poem.map((b) => [b.spans, b.verse?.stanza ?? null]);
+  return JSON.stringify([
+    poemData,
+    style.fontString, style.boldFontString ?? null, style.italicFontString ?? null, style.boldItalicFontString ?? null,
+    style.lineHeightPx, style.hyphenate, style.hyphenationZonePx ?? null,
+    input.measureMaxWidth, input.settings, input.direction, input.frameDirection,
+    input.minWordSpacing, input.rules ?? null,
+    measureLanguageKey(), measurementGeneration(),
+  ]);
+}
+
+function copyMeasured<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(copyMeasured) as T;
+  if (typeof value !== 'object' || value === null) return value;
+  const out: Record<string, unknown> = {};
+  for (const key in value) out[key] = copyMeasured((value as Record<string, unknown>)[key]);
+  return out as T;
+}
+
 /** Lay a stanza out (see the module comment). */
 export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
-  const { contentBlock, style, measureMaxWidth: measure, settings, direction } = input;
-  const stanza = contentBlock.verse?.stanza;
+  const stanza = input.contentBlock.verse?.stanza;
   if (!stanza) return { lines: [], totalHeight: 0 };
+  const first = input.poem[0];
+  const anchor: object | undefined = first ? (first.verse ?? first) : undefined;
+  if (anchor) {
+    const key = verseLinesKey(input);
+    let held = poemLinesMemo.get(anchor);
+    if (held?.key !== key) {
+      held = { key, byStanza: layOutPoemLines(input) };
+      poemLinesMemo.set(anchor, held);
+    }
+    const found = held.byStanza.get(stanza.index);
+    return found ? copyMeasured(found) : { lines: [], totalHeight: 0 };
+  }
+  return layOutPoemLines(input).get(stanza.index) ?? { lines: [], totalHeight: 0 };
+}
+
+function layOutPoemLines(input: VerseLinesInput): Map<number, MeasuredBlock> {
+  const { style, measureMaxWidth: measure, settings, direction } = input;
   const fonts = {
     normal: style.fontString,
     bold: style.boldFontString ?? style.fontString,
@@ -256,25 +300,20 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
       : Math.min(settings.hangPx, room / 2);
     return measureSpans(spans, room, { ...base, ...input.rules, lineIndentsPx: [0, rest] });
   };
-  /** Where a too-wide line's last turnover ends, from the poem's start. */
-  const endOfTurnover = (spans: InlineSpan[], indent: number): number => {
-    const lines = turnoverLines(spans, indent);
-    const last = lines[lines.length - 1];
-    if (!last || lines.length < 2) return Math.min(measure, indent + widthOf(last));
-    return settings.turnover === 'right' ? measure : indent + last.bbox.x + widthOf(last);
-  };
 
   // The poem's lines in order, each with its natural width and indent: a
   // stepped line starts a word space past the end of the line above (its
   // last turnover's end), or flush with the end side when it would not fit.
   // A line too wide by no more than its word spaces can give is set
   // tightened to the room left (`tight`), and its width is that room.
-  interface Row { spans: InlineSpan[]; line: VDTLine | undefined; width: number; indent: number; stanza: number; stepped: boolean; empty: boolean; tight?: { segments: VDTLineSegment[]; ratio: number } }
+  interface Row { spans: InlineSpan[]; line: VDTLine | undefined; width: number; indent: number; stanza: number; stepped: boolean; empty: boolean; tight?: { segments: VDTLineSegment[]; ratio: number }; turnover?: VDTLine[] }
   const rows: Row[] = [];
+  const lastStanzaFlag = new Map<number, boolean>();
   let prevEnd = 0;
   for (const block of input.poem) {
     const st = block.verse?.stanza;
     if (!st) continue;
+    lastStanzaFlag.set(st.index, st.last === true);
     stanzaRows(block.spans).forEach((spans, i) => {
       const info = st.lines[i] ?? { indent: 0 };
       const empty = info.empty === true || spans.length === 0;
@@ -287,8 +326,17 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
         ? tightenedSegments(line.segments ?? [], indent + width - measure, input.minWordSpacing)
         : undefined;
       if (tight) width = measure - indent;
-      rows.push({ spans, line, width, indent, stanza: st.index, stepped: info.stepped === true && i > 0, empty, ...(tight ? { tight } : {}) });
-      prevEnd = indent + width <= measure + 0.01 ? indent + width : endOfTurnover(spans, indent);
+      let turnover: VDTLine[] | undefined;
+      if (indent + width <= measure + 0.01) {
+        prevEnd = indent + width;
+      } else {
+        turnover = turnoverLines(spans, indent);
+        const last = turnover[turnover.length - 1];
+        prevEnd = !last || turnover.length < 2
+          ? Math.min(measure, indent + widthOf(last))
+          : settings.turnover === 'right' ? measure : indent + last.bbox.x + widthOf(last);
+      }
+      rows.push({ spans, line, width, indent, stanza: st.index, stepped: info.stepped === true && i > 0, empty, ...(tight ? { tight } : {}), ...(turnover ? { turnover } : {}) });
     });
   }
 
@@ -302,8 +350,8 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
   const place = (start: number, width: number): number => (same ? start : Math.max(0, measure - start - width));
 
   const baselineOffset = lineBaselineOffset(lineHeight, fonts.normal);
-  const lines: VDTLine[] = [];
-  const push = (line: VDTLine, segments: VDTLineSegment[], start: number, verseLine: NonNullable<VDTLine['verseLine']>) => {
+  const byStanzaLines = new Map<number, VDTLine[]>();
+  const push = (lines: VDTLine[], line: VDTLine, segments: VDTLineSegment[], start: number, verseLine: NonNullable<VDTLine['verseLine']>) => {
     const y = lines.length * lineHeight;
     const width = segments.reduce((s, seg) => s + seg.width, 0);
     const { verse: _bayt, measure: _measure, isLastLine: _last, ...rest } = line;
@@ -320,22 +368,23 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
     });
   };
   rows.forEach((row, i) => {
-    if (row.stanza !== stanza.index) return;
-    const verseLine = (turnover: boolean) => ({ stanza: stanza.index, line: i, turnover, ...(!turnover && row.stepped ? { stepped: true as const } : {}), ...(!turnover && row.indent > 0 ? { indent: row.indent } : {}), ...(row.empty ? { empty: true as const } : {}) });
+    let lines = byStanzaLines.get(row.stanza);
+    if (!lines) byStanzaLines.set(row.stanza, (lines = []));
+    const verseLine = (turnover: boolean) => ({ stanza: row.stanza, line: i, turnover, ...(!turnover && row.stepped ? { stepped: true as const } : {}), ...(!turnover && row.indent > 0 ? { indent: row.indent } : {}), ...(row.empty ? { empty: true as const } : {}) });
     if (row.tight && row.line) {
-      push(row.line, row.tight.segments, x0 + row.indent, { ...verseLine(false), spaceRatio: row.tight.ratio });
+      push(lines, row.line, row.tight.segments, x0 + row.indent, { ...verseLine(false), spaceRatio: row.tight.ratio });
       return;
     }
     if (row.indent + row.width <= measure + 0.01) {
       const line = row.line;
-      if (line) push(line, line.segments ?? [], x0 + row.indent, verseLine(false));
+      if (line) push(lines, line, line.segments ?? [], x0 + row.indent, verseLine(false));
       return;
     }
     // Turned over: the block spans the measure (x0 is 0).
-    turnoverLines(row.spans, row.indent).forEach((line, k) => {
+    (row.turnover ?? turnoverLines(row.spans, row.indent)).forEach((line, k) => {
       const segments = line.segments ?? [];
       if (k === 0) {
-        push(line, segments, row.indent, verseLine(false));
+        push(lines, line, segments, row.indent, verseLine(false));
       } else if (settings.turnover === 'right') {
         // Flush with the end side, behind the mark, which stands on the
         // turnover's start side (the left of a left-to-right poem).
@@ -345,20 +394,25 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
         const order = direction === 'rtl' ? [...inner, 0] : [0, ...inner];
         const { order: _order, ...unordered } = line;
         void _order;
-        push(order.every((v, j) => v === j) ? unordered : { ...unordered, order }, marked, Math.max(row.indent, measure - width), verseLine(true));
+        push(lines, order.every((v, j) => v === j) ? unordered : { ...unordered, order }, marked, Math.max(row.indent, measure - width), verseLine(true));
       } else {
-        push(line, segments, row.indent + line.bbox.x, verseLine(true));
+        push(lines, line, segments, row.indent + line.bbox.x, verseLine(true));
       }
     });
   });
-  // The last line of a stanza another follows: copied text leaves a blank
-  // line under it.
-  if (lines.length > 0) {
-    const last = lines[lines.length - 1]!;
-    last.isLastLine = true;
-    if (!stanza.last) last.verseLine = { ...last.verseLine!, stanzaEnd: true };
+
+  const out = new Map<number, MeasuredBlock>();
+  for (const [stanzaIdx, lines] of byStanzaLines) {
+    // The last line of a stanza another follows: copied text leaves a blank
+    // line under it.
+    if (lines.length > 0) {
+      const last = lines[lines.length - 1]!;
+      last.isLastLine = true;
+      if (!lastStanzaFlag.get(stanzaIdx)) last.verseLine = { ...last.verseLine!, stanzaEnd: true };
+    }
+    out.set(stanzaIdx, { lines, totalHeight: lines.length * lineHeight });
   }
-  return { lines, totalHeight: lines.length * lineHeight };
+  return out;
 }
 
 /**

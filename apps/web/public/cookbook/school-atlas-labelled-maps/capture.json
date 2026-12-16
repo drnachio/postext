@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "school-atlas-labelled-maps",
-  "sourceHash": "4c3009a36d2b129b36c758a1b99ed4b2bc53491313dce14cbceba56fb4c8ab66",
+  "sourceHash": "d27cdf896a741e1be105c3d9a22b21a058653bcb5584fb1e1e941b5462266dbb",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.138.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:05.381Z",
+  "chrome": "159.0.8154.59",
+  "capturedAt": "2026-12-15T23:30:48.896Z",
   "variants": {
     "en": {
-      "hash8": "1df22411",
-      "vdtHash": "598357a8f93a18f527acac1e731ade047531c4cc",
+      "hash8": "f93afe93",
+      "vdtHash": "62712493f67b41b71bf37967b1eff8d79b4eb37f",
       "timings": {
-        "importMs": 866,
-        "fontsMs": 2286,
-        "buildMs": 91,
-        "totalMs": 4040,
+        "importMs": 780,
+        "fontsMs": 164,
+        "buildMs": 92,
+        "totalMs": 1679,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 250
+        "ownLines": 249
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 80786,
+          "bytes": 80870,
           "alt": "Page 1: Varenia on the map."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 87414,
+          "bytes": 87352,
           "alt": "Page 2: The relief and rivers of Varenia."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62906,
+          "bytes": 63520,
           "alt": "Page 3."
         },
         {
@@ -81,7 +81,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 81138,
+          "bytes": 81284,
           "alt": "Page 4: A section through the Albar Range."
         }
       ],
@@ -113,13 +113,13 @@
       },
       "sandbox": {
         "file": "school-atlas-labelled-maps.postext",
-        "bytes": 618251,
+        "bytes": 618484,
         "folio": "a6af2fd7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "d46a7b7b3149654b",
-            "lines": "dc817e4c5f3ed14a"
+            "hash": "8ab4fe928f279d32",
+            "lines": "63343cd12271ab87"
           }
         ]
       },
@@ -159,6 +159,7 @@
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.italicColor",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].border",
           "calloutStyles[].border.enabled",
@@ -211,6 +212,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].border",
@@ -305,6 +309,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -314,7 +319,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 476,
+        "configLeaves": 480,
         "designElements": 10,
         "directives": [
           "::::page",
@@ -357,6 +362,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "swatches"
         ],
         "suggestedLevel": 3
@@ -376,17 +382,7 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 28 block, 15 frame, 32 label, 62 line, 3 text"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "every element came back to its source: 28 block, 15 frame, 33 label, 62 line, 3 text"
           },
           {
             "check": "sandbox",
@@ -402,13 +398,13 @@
       }
     },
     "es": {
-      "hash8": "7f639c96",
-      "vdtHash": "c6bcd3b81f6cba219df6719ad9a298519bd64312",
+      "hash8": "67bf8629",
+      "vdtHash": "afde42750d193461e2e2baa6e09c6b0f4697907c",
       "timings": {
-        "importMs": 916,
-        "fontsMs": 565,
-        "buildMs": 93,
-        "totalMs": 3508,
+        "importMs": 747,
+        "fontsMs": 176,
+        "buildMs": 88,
+        "totalMs": 1677,
         "builds": 1
       },
       "specimen": {
@@ -429,7 +425,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 250
+        "ownLines": 249
       },
       "pages": [
         {
@@ -440,7 +436,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 81062,
+          "bytes": 81618,
           "alt": "Página 1: Varenia en el mapa."
         },
         {
@@ -451,7 +447,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86628,
+          "bytes": 86642,
           "alt": "Página 2: El relieve y los ríos de Varenia."
         },
         {
@@ -462,7 +458,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 63374,
+          "bytes": 63382,
           "alt": "Página 3."
         },
         {
@@ -473,7 +469,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 81770,
+          "bytes": 81900,
           "alt": "Página 4: Un corte de la sierra Albar."
         }
       ],
@@ -505,13 +501,13 @@
       },
       "sandbox": {
         "file": "school-atlas-labelled-maps.postext",
-        "bytes": 617897,
+        "bytes": 618202,
         "folio": "a6af2fd7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "d7ae8e3fd3944533",
-            "lines": "9994d2eb7edb99a3"
+            "hash": "f9e3d01c4fe3ec0a",
+            "lines": "c31c4ccb7cc21fb3"
           }
         ]
       },
@@ -551,6 +547,7 @@
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.italicColor",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].border",
           "calloutStyles[].border.enabled",
@@ -603,6 +600,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].border",
@@ -697,6 +697,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -706,7 +707,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 476,
+        "configLeaves": 480,
         "designElements": 10,
         "directives": [
           "::::page",
@@ -749,6 +750,7 @@
           "paragraph-styles",
           "resource-types",
           "resources",
+          "screen-overrides",
           "swatches"
         ],
         "suggestedLevel": 3
@@ -768,17 +770,7 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 28 block, 15 frame, 32 label, 62 line, 3 text"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "every element came back to its source: 28 block, 15 frame, 33 label, 62 line, 3 text"
           },
           {
             "check": "sandbox",
@@ -794,13 +786,13 @@
       }
     },
     "ar": {
-      "hash8": "76b20023",
-      "vdtHash": "743917c9527654b34c9af2aa4aa855b79efce986",
+      "hash8": "08eb9860",
+      "vdtHash": "f997aa589bf9cdbecf6a4a39ac656a8b6477c136",
       "timings": {
-        "importMs": 1064,
-        "fontsMs": 1382,
-        "buildMs": 97,
-        "totalMs": 3258,
+        "importMs": 755,
+        "fontsMs": 189,
+        "buildMs": 96,
+        "totalMs": 1665,
         "builds": 1
       },
       "specimen": {
@@ -821,7 +813,7 @@
           "Noto Naskh Arabic"
         ],
         "pages": 4,
-        "ownLines": 250
+        "ownLines": 249
       },
       "pages": [
         {
@@ -832,7 +824,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 81680,
+          "bytes": 81940,
           "alt": "الصفحة ١: فارينيا على الخريطة."
         },
         {
@@ -843,7 +835,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 79444,
+          "bytes": 79488,
           "alt": "الصفحة ٢: تضاريس فارينيا وأنهارها."
         },
         {
@@ -854,7 +846,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66132,
+          "bytes": 66884,
           "alt": "الصفحة ٣."
         },
         {
@@ -865,7 +857,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 78302,
+          "bytes": 78494,
           "alt": "الصفحة ٤: مقطع في سلسلة ألبار."
         }
       ],
@@ -898,13 +890,13 @@
       },
       "sandbox": {
         "file": "school-atlas-labelled-maps.postext",
-        "bytes": 618615,
+        "bytes": 619191,
         "folio": "a6af2fd7",
         "chapters": [
           {
             "pages": 4,
-            "hash": "2efba58c9a2e7bc2",
-            "lines": "16a56d161e4473c8"
+            "hash": "c55eefafc999022d",
+            "lines": "2980fdee3a2a6c28"
           }
         ]
       },
@@ -917,6 +909,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -926,6 +921,8 @@
           "bodyText.hyphenation.enabled",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.paragraphSpacing",
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
@@ -939,6 +936,7 @@
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.italicColor",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].border",
           "calloutStyles[].border.enabled",
@@ -991,6 +989,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.page",
           "labelStyles",
           "labelStyles[].background",
           "labelStyles[].border",
@@ -1013,6 +1014,7 @@
           "labelStyles[].leader.width",
           "labelStyles[].letterSpacing",
           "labelStyles[].padding",
+          "labelStyles[].paragraphStyle",
           "labelStyles[].radius",
           "labelStyles[].textTransform",
           "layout",
@@ -1065,6 +1067,7 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
@@ -1085,6 +1088,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "labelStyles",
           "layout",
           "locale",
@@ -1094,7 +1098,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 471,
+        "configLeaves": 499,
         "designElements": 10,
         "directives": [
           "::::page",
@@ -1144,6 +1148,7 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "swatches",
           "text-direction"
         ],
@@ -1155,7 +1160,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.37
+          "worst": 1.47
         },
         "raggedLines": {
           "count": 0
@@ -1164,17 +1169,7 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 28 block, 15 frame, 28 label, 60 line, 3 text"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "every element came back to its source: 28 block, 15 frame, 29 label, 60 line, 3 text"
           },
           {
             "check": "sandbox",

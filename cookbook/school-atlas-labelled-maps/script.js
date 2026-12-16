@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 157 · A school atlas labelled from the Markdown ═══════
 // https://postext.dev/en/cookbook/school-atlas-labelled-maps
 // Code: MIT · Text: original (CC BY 4.0) · Maps: painted with diffusion models, symbols set in code
-// Fonts: Source Sans 3, Source Serif 4, Noto Naskh and Kufi Arabic (OFL) · Needs postext ≥ 1.49.0
+// Fonts: Source Sans 3, Source Serif 4, Noto Naskh and Kufi Arabic (OFL) · Needs postext ≥ 1.138.0
 //
 // Three pages of a school atlas of Varenia, an invented country: a locator map, the relief map
 // across a double page and a section through the mountains. The maps are painted without a letter.
@@ -47,7 +47,8 @@ const BAND = 44; // mm from the trim to the foot of the band at the head of a sh
 const [SLANT, TRACK, SIZE] = AR ? ['normal', 0, 1.15] : ['italic', 1, 1];
 const halo = { color: col('paper'), width: pt(1.4) };
 const style = (id, size, color, more) => ({ id, fontFamily: LABEL, fontSize: pt(size * SIZE),
-  fontWeight: AR ? 500 : 400, color: col(color), ...more });
+  fontWeight: AR ? 500 : 400, color: col(color), ...(AR && { paragraphStyle: 'ar-label' }),
+  ...more });
 const water = (id, size, spacing, more) => style(id, size, 'water', { fontStyle: SLANT,
   textTransform: spacing ? 'uppercase' : 'none', letterSpacing: spacing * TRACK, ...more });
 const caps = (id, size, color, spacing, more) => style(id, size, color, {
@@ -103,15 +104,16 @@ const section = (id, color, width, more) => ({ kind: 'connector', id, routing: '
 const sectionLine = [section('ab-casing', 'paper', 0.9, { opacity: 0.55 }), section('ab-line',
   'ink', 0.5, { dash: [mm(1), mm(1)], startCap: 'dot', endCap: 'dot', capSize: mm(2) })];
 // The double sheet: one band and one map across both pages, the boxes under the map.
+const pct = (percent) => ({ percent }), SPINE = 2 * PAGE.inner;
 const spread = {
   id: 'spread', spread: true, header: false,
   decoration: { elements: [band, kicker, ...sectionLine] },
   frames: [
-    { name: 'title', takes: 'h1', width: mm(177), placement: at('container', 'top-left', 0, -3) },
+    { name: 'title', takes: 'h1', width: pct(45.4), placement: at('container', 'top-left', 0, -3) },
     { name: 'map', crossGutter: true, // the one frame that runs across the spine
       placement: at('container', 'top-left', 0, BAND - PAGE.top + 5) },
-    { name: 'text', flow: true, columns: 2, columnGap: mm(7), width: mm(177) },
-    { name: 'key', style: 'key', width: mm(72), placement: at('#map', 'below', 213, 6) },
+    { name: 'text', flow: true, columns: 2, columnGap: mm(7), width: pct(45.4) },
+    { name: 'key', style: 'key', width: pct(18.5), placement: at('#text', 'right-of', SPINE) },
     { name: 'tasks', style: 'tasks', placement: at('#key', 'right-of', 6) },
   ],
   groups: [{ name: 'column', kind: 'stack', frames: ['map', 'text'], gap: mm(6) }],
@@ -119,7 +121,7 @@ const spread = {
 // #endregion
 
 // Boxes: the key on a pale blue tint, the tasks behind a stripe in the band's blue.
-const boxText = { fontFamily: TEXT, fontSize: pt(AR ? 10.5 : 8.6), lineHeight: pt(AR ? 17 : 12),
+const boxText = { fontFamily: TEXT, fontSize: pt(AR ? 10.5 : 8.6), lineHeight: pt(AR ? 16 : 12),
   color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), firstLineIndent: pt(0),
   textAlign: 'start' }; // ragged in every script: a box's short lines are never stretched
 const boxTitle = { fontFamily: LABEL, fontSize: pt(AR ? 9.5 : 8), fontWeight: 700,
@@ -127,7 +129,7 @@ const boxTitle = { fontFamily: LABEL, fontSize: pt(AR ? 9.5 : 8), fontWeight: 70
 const calloutStyles = [
   { id: 'key', backgroundEnabled: true, background: col('tint'), border: { enabled: false },
     padding: { top: mm(3), right: mm(3.5), bottom: mm(3), left: mm(3.5) },
-    titleStyle: boxTitle, body: boxText },
+    titleStyle: boxTitle, body: { ...boxText, paragraphSpacing: AR ? pt(3.5) : true } },
   { id: 'tasks', backgroundEnabled: false, border: { enabled: false },
     stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('band') },
     padding: { top: mm(2.5), right: mm(0), bottom: mm(0), left: mm(0) },
@@ -149,6 +151,7 @@ const footer = { elements: [...foot('even'), ...foot('odd')] };
 
 const config = {
   canvasViewer: { pageGap: 0 }, // the Canvas joins the two pages of a spread
+  htmlViewer: { overrides: { page: { margins: { left: mm(15), right: mm(15), mirror: false } } } },
   locale: t({ es: 'es', en: 'en-gb', ar: 'ar' }), // written out: Arabic sets the page right to left
   colorPalette, labelStyles, calloutStyles, footer,
   header: { elements: [] },
@@ -161,15 +164,11 @@ const config = {
     margins: { top: mm(PAGE.top), bottom: mm(PAGE.bottom), left: mm(PAGE.inner),
       right: mm(PAGE.outer), mirror: true } },
   layout: { layoutType: 'single' },
-  bodyText: AR
-    ? { fontFamily: TEXT, fontSize: pt(12), lineHeight: pt(20), color: col('ink'),
-      boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-      textAlign: 'justify', firstLineIndent: em(1), hyphenation: { enabled: false } }
-    : { fontFamily: TEXT, fontSize: pt(10), lineHeight: pt(14), color: col('ink'),
-      boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-      textAlign: 'left', firstLineIndent: mm(0), paragraphSpacing: true,
-      hyphenation: { enabled: true }, optimalLineBreaking: true, avoidWidows: true,
-      avoidOrphans: true, avoidRunts: true },
+  bodyText: { fontFamily: TEXT, fontSize: pt(AR ? 12 : 10), lineHeight: pt(AR ? 20 : 14),
+    color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    textAlign: AR ? 'justify' : 'left', firstLineIndent: AR ? em(1) : mm(0),
+    paragraphSpacing: !AR, hyphenation: { enabled: !AR }, optimalLineBreaking: !AR,
+    avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: DISPLAY, fontWeight: 700, color: col('paper'), levels: [
     { level: 1, fontSize: pt(AR ? 24 : 26), lineHeight: pt(AR ? 34 : 30),
       marginTop: pt(0), marginBottom: pt(0), breakBefore: { enabled: false } },
@@ -178,7 +177,8 @@ const config = {
     marginTop: pt(0), marginBottom: pt(0) },
   paragraphStyles: [{ id: 'colophon', fontFamily: TEXT, fontSize: pt(AR ? 8.5 : 7.5),
     lineHeight: pt(AR ? 14 : 10), color: col('muted'), textAlign: 'start',
-    firstLineIndent: pt(0) }],
+    firstLineIndent: pt(0), ...(AR && { marginTop: pt(4) }) },
+  ...(AR ? [{ id: 'ar-label', fontFamily: LABEL, fontSize: pt(10), lineHeight: pt(15.5) }] : [])],
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -308,7 +308,7 @@ const ANCHORS = {
     r('albar-range', 98, 108, 'range', { rotate: -33 }),
     r('gris-range', 308, 96, 'range', { rotate: -86 }),
     r('plateau', 236, 78, 'region'), r('plain', 70, 98, 'region', { width: 0.08 }),
-    r('sela', 108, 62, 'river', { rotate: -4 }), r('duna', 121, 136, 'river', { rotate: -62 }),
+    r('sela', 96, 62, 'river', { rotate: -4 }), r('duna', 121, 136, 'river', { rotate: -62 }),
     r('merel', 281, 92, 'river', { rotate: -47 }), r('ormo', 254, 104, 'river', above),
     // Calvera's name goes below its dot: the River Sela runs in just above it.
     ...TOWNS.map(([id, x, y]) => (id === 'calvera' ? r(id, x, y + 2.6, 'town', below)
@@ -318,26 +318,25 @@ const ANCHORS = {
     r('varenia', 250, 46, 'nation'),
     r('a', PROFILE[0][0], PROFILE[0][1] - 2, 'point', above),
     r('b', PROFILE[1][0], PROFILE[1][1] + 2, 'point', below),
-    r('scale-0', SCALE.x, SCALE.y + 3, 'tick', below),
-    r('scale-25', SCALE.x + 25, SCALE.y + 3, 'tick', below),
-    r('scale-50', SCALE.x + 50, SCALE.y + 3, 'tick', below),
+    ...[0, 25, 50].map((d) => r(`scale-${d}`, SCALE.x + d, SCALE.y + 3, 'tick', below)),
     r('north', NORTH.x, NORTH.y - 8, 'point', above),
     r('a-end', ...PROFILE[0]), r('b-end', ...PROFILE[1]),
   ],
   locator: [
     l('varenia', 205, 80, 'nation'), l('ostelia', 150, -100, 'country'),
     l('brunavia', 560, -120, 'country'), l('lira', 210, -250, 'sea', { rotate: 20 }),
-    l('ocean', -180, -40, 'ocean', { width: 0.2 }), l('almaren', 259, 127 + 22, 'capital', below),
+    l('ocean', -180, -95, 'ocean', { width: 0.2 }), l('almaren', 259, 127 + 22, 'capital', below),
     { id: 'key', x: 0.115, y: 0.965, style: 'legend', verticalAlign: 'bottom' },
   ],
   // The section: fractions of the drawing, whose plot starts 14 mm in and runs 3 to 51 mm down.
   section: (() => {
     const [w, h] = MAP.section, x = (u) => (14 + u * (w - 14)) / w;
     const y = (m) => (h - 7 - m * (h - 10) / PROFILE_TOP) / h;
+    const tick = (m) => ({ id: `m${m}`, x: 7 / w, y: y(m), style: 'tick' });
     return [
       { id: 'a', x: x(0), y: (h - 5.5) / h, style: 'point', ...below },
       { id: 'b', x: x(0.98), y: (h - 5.5) / h, style: 'point', ...below },
-      ...[500, 1000, 1500, 2000].map((m) => ({ id: `m${m}`, x: 7 / w, y: y(m), style: 'tick' })),
+      ...[500, 1000, 1500, 2000, 2500].map(tick),
       { id: 'sela', x: x(0.3), y: y(40), style: 'region', labelAt: { x: x(0.3), y: y(850) } },
       { id: 'crest', x: x(0.47), y: y(2260), style: 'range', ...above },
       { id: 'plain', x: x(0.82), y: y(160), style: 'region', labelAt: { x: x(0.82), y: y(850) } },
@@ -355,9 +354,9 @@ const drawings = { locator: locatorMap, relief: reliefMap, section: profile };
 const resources = Object.entries(MAP).map(([id, [w, h]]) => ({ id, typeId: 'map', kind: 'svg',
   createdAt: 0, updatedAt: 0, svg: { fileId: `${id}.svg`, width: w * 10, height: h * 10 },
   anchors: ANCHORS[id] }));
-for (const [id, draw] of Object.entries(drawings)) {
+await Promise.all(Object.entries(drawings).map(async ([id, draw]) => {
   await loadSvg(`${id}.svg`, draw(MAP[id], await dataUrl(PAINTINGS[id])));
-}
+}));
 // #endregion
 
 // #region art-key: the key's colour sample, a square each row of the legend tints (:icon{color})

@@ -1,6 +1,6 @@
 // The book stylesheet's rules for callouts, composed pages' frames, exercise
 // boxes and paragraph styles (#1276: split out of css.ts).
-import { rule, ALIGN, TRACKED_LIGATURES } from './helpers.js';
+import { rule, ALIGN, TRACKED_LIGATURES, hexLuminance } from './helpers.js';
 import { idOf, round } from '../inline.js';
 import { isCornerRadii, type CornerRadius, type Dimension, uniformRadius, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -141,19 +141,44 @@ export function createBoxRules(deps: BoxRulesDeps) {
     if (italicCol && italicCol.hex !== body.italicColor?.hex) {
       out.push(rule(`${under('em')}, ${under('i')}`, [color(italicCol)]));
     }
+    // Restore near-white heading colours inside dark-background callout boxes
+    // where they remain legible (#2245).
+    if (s.backgroundEnabled && (hexLuminance(s.background?.hex) ?? 1) < 0.45) {
+      for (const level of config.headings.levels) {
+        if (level.level >= 1 && level.level <= 6 && (hexLuminance(level.color?.hex) ?? 0) > 0.85) {
+          out.push(rule(under(`h${level.level}`), [color(level.color)]));
+        }
+      }
+    }
+    const lbl = s.label;
     const t = s.titleStyle;
-    const tPx = px(t.fontSize);
-    const tIndent = px(t.indent, tPx);
+    const boxBgHex = s.backgroundEnabled ? s.background.hex : '#ffffff';
+    const tabBg = lbl && (!lbl.joined || lbl.ownBackground) && lbl.background.hex !== boxBgHex
+      ? lbl.background : undefined;
+    // Honour callout label tab styling (font, ink, pill background) so tab
+    // labels do not fall back to the default titleStyle colour (#2248).
+    const useLabel = Boolean(lbl && (tabBg || (hexLuminance(lbl.color.hex) ?? 0) < 0.85 || (hexLuminance(boxBgHex) ?? 1) < 0.45));
+    const tPx = px(useLabel ? lbl!.fontSize : t.fontSize);
+    const tIndent = useLabel ? 0 : px(t.indent, tPx);
+    const padX = tabBg ? px(lbl!.paddingX, tPx) : 0;
+    const tabRadius = tabBg && lbl!.borderRadius ? (() => {
+      const u = uniformRadius(lbl!.borderRadius);
+      return u && px(u, tPx) > 0 ? `border-radius: ${round(px(u, tPx) / tPx)}em` : undefined;
+    })() : undefined;
     out.push(rule(under('> .pt-callout-title'), [
-      fam(t.fontFamily),
+      fam(useLabel ? lbl!.fontFamily : t.fontFamily),
       `font-size: ${round(tPx / bPx)}em`,
-      `font-weight: ${t.fontWeight}`,
-      `font-style: ${t.italic ? 'italic' : 'normal'}`,
-      color(t.color),
-      t.lineHeight && lh(t.lineHeight, tPx),
-      t.textTransform === 'uppercase' && 'text-transform: uppercase',
-      t.letterSpacing.value !== 0 && `letter-spacing: ${round(px(t.letterSpacing, tPx) / tPx)}em`,
-      t.letterSpacing.value !== 0 && TRACKED_LIGATURES,
+      `font-weight: ${useLabel ? lbl!.fontWeight : t.fontWeight}`,
+      `font-style: ${!useLabel && t.italic ? 'italic' : 'normal'}`,
+      color(useLabel ? lbl!.color : t.color),
+      tabBg && 'display: inline-block',
+      tabBg && color(tabBg, 'background-color'),
+      tabBg && `padding: ${v ? `${padX > 0 ? round(padX / tPx) : 0.45}em 0.15em` : `0.15em ${padX > 0 ? round(padX / tPx) : 0.45}em`}`,
+      tabRadius,
+      !useLabel && t.lineHeight && lh(t.lineHeight, tPx),
+      !useLabel && t.textTransform === 'uppercase' && 'text-transform: uppercase',
+      !useLabel && t.letterSpacing.value !== 0 && `letter-spacing: ${round(px(t.letterSpacing, tPx) / tPx)}em`,
+      !useLabel && t.letterSpacing.value !== 0 && TRACKED_LIGATURES,
       tIndent > 0 && `padding-inline-start: ${round(tIndent / tPx)}em`,
       `margin-block-end: ${round(px(t.gap, tPx) / tPx)}em`,
       s.body.textAlign !== 'left' && 'text-align: start',

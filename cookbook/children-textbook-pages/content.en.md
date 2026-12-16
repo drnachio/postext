@@ -188,7 +188,7 @@ Long ago the falling water turned the wheel of the mill at Molinar. The wheel mo
 :::
 
 :::frame{slot="uso" label="3 · Sport and play"}
-Now the calm lower course is a place for canoes. On summer mornings children from Aldamar learn to paddle with a monitor, and everyone wears a life jacket.
+Now the calm lower course is a place for canoes. On summer mornings children from Aldamar learn to paddle with an instructor, and everyone wears a life jacket.
 
 :::figure{resource="piraguas" slot="uso-foto"}
 ::alt[Children in life jackets paddling two canoes on a calm river.]

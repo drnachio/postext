@@ -55,4 +55,23 @@ describe('box shapes in the reflowable EPUB (#1059)', () => {
     expect(sheet).toMatch(/aside\.pt-callout-card strong, aside\.pt-callout-card b \{\n {2}color: #ffffff;\n\}/);
     expect(sheet).toMatch(/aside\.pt-callout-card em, aside\.pt-callout-card i \{\n {2}color: #ffe066;\n\}/);
   });
+
+  it('styles .pt-callout-title from label tab pill instead of default titleStyle (#2248)', async () => {
+    const sheet = await css({
+      ...baseConfig,
+      calloutStyles: [{
+        id: 'card',
+        backgroundEnabled: true,
+        background: hex('#ffffff'),
+        label: {
+          position: 'top-left',
+          background: hex('#2f4f7a'),
+          color: hex('#ffffff'),
+          fontWeight: 700,
+          paddingX: pt(6),
+        },
+      }],
+    });
+    expect(sheet).toMatch(/aside\.pt-callout-card > \.pt-callout-title \{[^}]*color: #ffffff;[^}]*display: inline-block;[^}]*background-color: #2f4f7a;/);
+  });
 });

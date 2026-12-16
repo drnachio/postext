@@ -7,9 +7,9 @@ Cada pueblo que lo aprendió cambió la receta según lo que tenía a mano: cort
 
 :::frame{slot="box" label="Así se hacía una hoja"}
 1. Se trituran las fibras y se dejan en remojo hasta que forman una pasta.
-2. Se mete en la tina el molde, una rejilla fina en un marco de madera, y se saca cargado de pasta.
+2. Se sumerge en la tina el molde, una rejilla fina en un marco de madera, y se saca cargado de pasta.
 3. Se sacude el molde: el agua escurre y las fibras se traban en una capa uniforme.
-4. La hoja se prensa entre fieltros y se cuelga para que se seque.
+4. La hoja se prensa entre fieltros y se cuelga a secar.
 
 Los hilos del molde dejan su huella en la hoja: son las líneas finas que se ven al mirar el papel a contraluz.
 :::
@@ -27,7 +27,7 @@ En el Mediterráneo y en Europa, del siglo XII al XIX
 :::frame{slot="asia" label="105"}
 ::resource{id="v105"}
 
-**China.** Cai Lun, funcionario de la corte de los Han, presenta al emperador un papel hecho con corteza de morera, restos de cáñamo, trapos y redes de pesca viejas. Cuesta menos que la seda y pesa mucho menos que las tablillas de bambú. Los arqueólogos han encontrado papeles chinos dos siglos más antiguos, pero el de Cai Lun es el que se copia en todo el imperio.
+**China.** Cai Lun, funcionario de la corte de los Han, presenta al emperador un papel hecho con corteza de morera, restos de cáñamo, trapos y redes de pesca viejas. Cuesta menos que la seda y pesa mucho menos que las tablillas de bambú. Los arqueólogos han encontrado papeles chinos dos siglos más antiguos, pero el de Cai Lun es el que adopta todo el imperio.
 :::
 
 :::frame{slot="asia" label="610"}
@@ -45,7 +45,7 @@ En el Mediterráneo y en Europa, del siglo XII al XIX
 :::frame{slot="europe" label="1150"}
 ::resource{id="v1150"}
 
-**Xàtiva.** El geógrafo al-Idrisi escribe que en esta ciudad de al-Ándalus se hace un papel que no tiene igual en todo el mundo y que se vende a Oriente y a Occidente. Cuando Jaime I conquista la ciudad en 1244, los talleres siguen trabajando.
+**Xàtiva.** El geógrafo al-Idrisi escribe que en esta ciudad de al-Ándalus se fabrica un papel sin igual en el mundo, exportado a Oriente y a Occidente. Cuando Jaime I la conquista en 1244, sus molinos siguen en marcha.
 :::
 
 :::frame{slot="europe" label="1282"}
@@ -57,7 +57,7 @@ En el Mediterráneo y en Europa, del siglo XII al XIX
 :::frame{slot="europe" label="1844"}
 ::resource{id="v1844"}
 
-**Sajonia.** Después de la imprenta llegan los periódicos, y los trapos ya no bastan para tanto papel. En 1798, Louis-Nicolas Robert había construido en Francia una máquina que fabricaba una hoja continua, sin molde. En 1844, el tejedor Friedrich Gottlob Keller aprieta troncos de abeto contra una muela de piedra y obtiene pasta de madera. A partir de entonces el papel se vuelve barato y abundante, y un diario cuesta lo que una barra de pan.
+**Sajonia.** Después de la imprenta llegan los periódicos, y los trapos ya no bastan para tanto papel. En 1798, Louis-Nicolas Robert había construido en Francia una máquina que fabricaba una hoja continua, sin molde. En 1844, el tejedor Friedrich Gottlob Keller presiona troncos de abeto contra una muela de piedra y obtiene pasta de madera. A partir de entonces el papel se vuelve barato y abundante, y un diario cuesta lo que una barra de pan.
 :::
 
 :::frame{slot="colophon"}

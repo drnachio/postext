@@ -38,8 +38,8 @@
   "gotchas": [
   ],
   "engine": {
-    "postext": "1.34.0",
-    "postextPdf": "1.34.0"
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0"
   },
   "kit": [
     "core",
@@ -76,7 +76,32 @@
       "pages": [
         2,
         2
-      ]
+      ],
+      "cardKb": {
+        "card": 140,
+        "card480": 50
+      }
+    }
+  },
+  "folio": {
+    "paper": {
+      "type": "coatedMatte",
+      "grammage": 135,
+      "texture": "smooth",
+      "textureStrength": 0.2,
+      "shade": "#fffdf8"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#d9601a"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
     }
   },
   "credits": {
@@ -89,8 +114,8 @@
     "text": [
       {
         "what": {
-          "en": "¡Abuelo! (Grandpa!), a two-page comic written for this recipe, in six languages",
-          "es": "¡Abuelo!, una historieta a doble página escrita para esta receta, en seis idiomas"
+          "en": "¡Abuelo! (Grandpa!), a two-page comic written for this recipe, in ten languages",
+          "es": "¡Abuelo!, una historieta a doble página escrita para esta receta, en diez idiomas"
         },
         "who": "Postext Cookbook",
         "license": "CC-BY-4.0"
@@ -174,7 +199,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-07",
-  "updated": "2026-10-16",
+  "updated": "2026-12-15",
   "related": [
     "tebeo-album-page",
     "one-page-six-languages"
