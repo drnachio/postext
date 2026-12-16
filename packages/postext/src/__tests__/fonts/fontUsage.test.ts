@@ -286,3 +286,44 @@ describe('collectFontUsage: emphasis slant for custom-weight paragraph/callout s
     expect(has(usage, 'Noto Kufi Arabic', 600, 'italic')).toBe(false);
   });
 });
+
+// #2256: inline `*…*` inside a custom-weight heading toggles slant at that
+// heading's own weight (e.g. `## El *pes*` in a 600 italic H2 -> 600 normal,
+// `### Ejemplo 3.2 · *Pes*` in a 600 normal H3 -> 600 italic).
+describe('collectFontUsage: emphasis slant inside headings (#2256)', () => {
+  it('requests the opposite slant for heading levels whose Markdown uses inline emphasis', () => {
+    const config: PostextConfig = {
+      locale: 'es',
+      bodyText: { fontFamily: 'Crimson Pro' },
+      headings: {
+        fontFamily: 'Crimson Pro',
+        levels: [
+          { level: 2, fontFamily: 'Cormorant Garamond', fontWeight: 600, italic: true },
+          { level: 3, fontFamily: 'Source Sans 3', fontWeight: 600 },
+        ],
+      },
+    };
+    const markdown = '## El *pes*\n\n### Ejemplo 3.2 · *Pes*, cc. 1–8\n';
+    const usage = collectFontUsage(config, { markdown });
+    expect(has(usage, 'Cormorant Garamond', 600, 'italic')).toBe(true);
+    expect(has(usage, 'Cormorant Garamond', 600, 'normal')).toBe(true);
+    expect(has(usage, 'Source Sans 3', 600, 'normal')).toBe(true);
+    expect(has(usage, 'Source Sans 3', 600, 'italic')).toBe(true);
+  });
+
+  it('ignores code fences and bold-only headings when checking heading emphasis', () => {
+    const config: PostextConfig = {
+      locale: 'en',
+      headings: {
+        levels: [
+          { level: 2, fontFamily: 'Cormorant Garamond', fontWeight: 600, italic: true },
+          { level: 3, fontFamily: 'Source Sans 3', fontWeight: 600 },
+        ],
+      },
+    };
+    const markdown = '## **Bold only**\n\n```\n### *inside code*\n```\n';
+    const usage = collectFontUsage(config, { markdown });
+    expect(has(usage, 'Cormorant Garamond', 600, 'normal')).toBe(false);
+    expect(has(usage, 'Source Sans 3', 600, 'italic')).toBe(false);
+  });
+});

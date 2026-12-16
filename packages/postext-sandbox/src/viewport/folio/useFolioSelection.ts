@@ -218,12 +218,12 @@ export function useFolioSelection({ viewerRef, docRef, stitchedRef, chapterDocsR
     // page (#865); the element picked is marked.
     const caretKey = focused ? `${activeChapterId}:${selection.from}:${selection.to}:${selection.head}` : null;
     if (focused && !selectionFromViewerRef.current && followsCaret(caretFollowRef.current, caretKey, doc)) {
-      caretFollowRef.current = { key: caretKey, doc };
-      followEditorCaret(doc, selection.head, {
+      const followed = followEditorCaret(doc, selection.head, {
         dispatch: () => dispatchRef.current,
         activePanel: () => activePanelRef.current,
         sourceOfPage: (i) => (pageSourceRef.current ? pageSourceRef.current(i) : sourceRef.current),
-      }, chapterPages, stitched ? carriedPosition(activeChapterId) : undefined);
+      }, chapterPages, stitched ? carriedPosition(activeChapterId) : undefined, mapped !== null && 'ahead' in mapped && mapped.ahead === true);
+      caretFollowRef.current = { key: caretKey, doc, pending: !followed };
     }
     const picked = selectionOn(doc, chapterOfPages((i) => (pageSourceRef.current ? pageSourceRef.current(i) : sourceRef.current)));
 

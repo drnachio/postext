@@ -9,7 +9,7 @@ import { DEFAULT_TEXT_ELEMENT, defaultCjkEmphasis, resolveBodyTextConfig, resolv
 import { primaryFontFamily } from '../measure/font.js';
 import { comicFontFamilies, comicFontUses } from '../comics/fonts.js';
 import { DEFAULT_CODE_STYLE } from '../defaults/text/codeStyle.js';
-import { codeFenceOpen } from '../parse/codeFence.js';
+import { closesCodeFence, codeFenceOpen } from '../parse/codeFence.js';
 import { parseDirectiveAttrs } from '../parse/attrs.js';
 import { resolveAllConfig } from '../pipeline/config.js';
 import { baseFontFamily, isFeatureFamily, isFigureStyle, withFigureStyle } from './figureStyle.js';
@@ -535,7 +535,12 @@ function addBoldWeights(
     const weight = Math.max(weightOf(own, 400), bodyBold);
     if (weight !== weightOf(own, 400)) bold(family, weight, italic === true ? ['italic'] : ['normal']);
   };
-  for (const h of headingFontUses(config)) heavier(primaryFontFamily(h.family), h.weight, h.italic);
+  const emLevels = italics ? emphasizedHeadingLevels(doc?.markdown) : undefined;
+  for (const h of headingFontUses(config)) {
+    const family = primaryFontFamily(h.family);
+    heavier(family, h.weight, h.italic);
+    if (emLevels?.has(h.level)) add(family, { weight: h.weight, style: h.italic ? 'normal' : 'italic' });
+  }
   const toc = config.toc as { fontFamily?: unknown; fontWeight?: unknown; italic?: unknown; levels?: readonly { fontFamily?: unknown; fontWeight?: unknown; italic?: unknown }[]; unnumbered?: { fontFamily?: unknown; fontWeight?: unknown; italic?: unknown } } | undefined;
   for (const entry of [toc, ...(toc?.levels ?? []), toc?.unnumbered]) {
     heavier(named(entry?.fontFamily) ?? named(toc?.fontFamily), entry?.fontWeight ?? toc?.fontWeight, entry?.italic);
@@ -545,7 +550,25 @@ function addBoldWeights(
 }
 
 /** A heading face as the engine sets it. */
-interface HeadingFontUse { family: string; weight: number; italic: boolean }
+interface HeadingFontUse { level: number; family: string; weight: number; italic: boolean }
+
+/** Heading levels (1–6) whose Markdown text contains inline `*…*` or `_…_` emphasis (#2256). */
+function emphasizedHeadingLevels(text: FontContentText): Set<number> {
+  const levels = new Set<number>();
+  if (text === undefined) return levels;
+  const em = /(?:^|[^*\\])\*(?!\*|\s)[^*\n]+\*|(?<!\w)_(?!_|\s)[^_\n]+_(?!\w)|\*{3}[^*\n]+\*{3}/;
+  for (const md of typeof text === 'string' ? [text] : text) {
+    let fence: string | undefined;
+    for (const line of md.split('\n')) {
+      if (fence !== undefined) { if (closesCodeFence(line, fence)) fence = undefined; continue; }
+      const open = codeFenceOpen(line);
+      if (open) { fence = open.marker; continue; }
+      const m = /^ {0,3}(#{1,6})\s+(.+)$/.exec(line);
+      if (m && em.test(m[2]!)) levels.add(m[1]!.length);
+    }
+  }
+  return levels;
+}
 
 /**
  * The faces headings are set in (#1047), resolved as the engine resolves
@@ -557,11 +580,12 @@ interface HeadingFontUse { family: string; weight: number; italic: boolean }
  */
 function headingFontUses(config: PostextConfig): HeadingFontUse[] {
   const levels = resolveHeadingsConfig(config.headings).levels;
-  const out: HeadingFontUse[] = levels.map((l) => ({ family: l.fontFamily, weight: l.fontWeight, italic: l.italic }));
+  const out: HeadingFontUse[] = levels.map((l) => ({ level: l.level, family: l.fontFamily, weight: l.fontWeight, italic: l.italic }));
   for (const style of config.headingStyles ?? []) {
     if (style.fontFamily === undefined && style.fontWeight === undefined && style.italic === undefined) continue;
     for (const l of levels) {
       out.push({
+        level: l.level,
         family: style.fontFamily?.trim() || l.fontFamily,
         weight: style.fontWeight ?? l.fontWeight,
         italic: style.italic ?? l.italic,

@@ -125,12 +125,12 @@ export function useOverlays(deps: UseOverlaysDeps) {
     // page (#865): the path names where it is.
     const followKey = focused ? `${activeChapterId}:${selection.from}:${selection.to}:${selection.head}` : null;
     if (focused && !selectionFromViewerRef.current && followsCaret(caretFollowRef.current, followKey, doc)) {
-      caretFollowRef.current = { key: followKey, doc };
-      followEditorCaret(doc, selection.head, {
+      const followed = followEditorCaret(doc, selection.head, {
         dispatch: () => dispatchRef.current,
         activePanel: () => activePanelRef.current,
         sourceOfPage: (i) => (pageSourceRef.current ? pageSourceRef.current(i) : builtSourceRef.current),
-      }, chapterPages, stitched ? carriedPosition(activeChapterId) : undefined);
+      }, chapterPages, stitched ? carriedPosition(activeChapterId) : undefined, selection.ahead === true);
+      caretFollowRef.current = { key: followKey, doc, pending: !followed };
     }
     const picked = selectionOn(doc, chapterOfPages((i) => (pageSourceRef.current ? pageSourceRef.current(i) : builtSourceRef.current)));
 

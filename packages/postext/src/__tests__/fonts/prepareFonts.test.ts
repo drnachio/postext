@@ -448,11 +448,10 @@ describe('a weight or slant the family has no face for (#650)', () => {
   const four = (family: string) => {
     for (const [weight, style] of [['400', 'normal'], ['700', 'normal'], ['400', 'italic'], ['700', 'italic']]) fonts.add(loadedFace(family, weight!, style));
   };
-  // The 600 of the head is a level's weight under the headings' family,
-  // which the configuration resolved gives (#1047); its `*…*` sets a 600
-  // italic, which only the pages say.
-  const config: PostextConfig = { bodyText: { fontFamily: 'Near Serif' }, headings: { fontFamily: 'Near Serif', levels: [{ level: 1, fontWeight: 600 }] } };
-  const content = { markdown: '# A head with *slant* in it\n\nBody text with **bold** and *italic*.' };
+  // The 600 of bodyText is collected from the config; its `*…*` sets a 600
+  // italic, which only the laid-out pages reveal (#650).
+  const config: PostextConfig = { bodyText: { fontFamily: 'Near Serif', fontWeight: 600 } };
+  const content = { markdown: 'Body text with **bold** and *italic*.' };
 
   it('asks the resolver for a face a neighbour of the family would answer for', async () => {
     four('Near Serif');
