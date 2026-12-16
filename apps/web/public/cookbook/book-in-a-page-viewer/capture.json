@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "book-in-a-page-viewer",
-  "sourceHash": "b2c884c1f79b3c57bc8dffc51d5f5f5950050549e807e981d104fc32273974a6",
+  "sourceHash": "831683c63f2eef580b5c13a7b99f10557bd26f56304f93f93cdea07ed8f7ab60",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:40.186Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T21:26:26.016Z",
   "variants": {
     "en": {
-      "hash8": "c835049a",
-      "vdtHash": "87aff4d6bc0718e34d500fad0c4740cd2ee9b3b0",
+      "hash8": "cada75a9",
+      "vdtHash": "43fc9b080558a38d2985ce620e96e36ca88143b6",
       "timings": {
-        "importMs": 1225,
+        "importMs": 500,
         "fontsMs": 0,
-        "buildMs": 13,
-        "totalMs": 3311,
+        "buildMs": 44,
+        "totalMs": 1302,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Work Sans"
         ],
         "pages": 3,
-        "ownLines": 138
+        "ownLines": 151
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113798,
+          "bytes": 111666,
           "alt": "Opening page 1: Keeping a levain."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 153772,
+          "bytes": 144284,
           "alt": "Page 2: The daily feed."
         },
         {
@@ -71,8 +71,8 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 71140,
-          "alt": "Page 3: When something goes wrong."
+          "bytes": 123196,
+          "alt": "Page 3: Holidays and the refrigerator."
         }
       ],
       "spreads": [
@@ -98,14 +98,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 72724
+          "bytes": 71952
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 124992
+          "bytes": 115922
         }
       ],
       "og": {
@@ -116,8 +116,7 @@
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "createViewer",
-          "renderPageToCanvas"
+          "createViewer"
         ],
         "configKeys": [
           "bodyText",
@@ -158,6 +157,8 @@
           "header.elements[].placement",
           "header.elements[].textTransform",
           "headings",
+          "headings.balancing",
+          "headings.balancing.enabled",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
@@ -180,6 +181,7 @@
           "orderedLists.marginTop",
           "orderedLists.numberFormat",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -202,7 +204,7 @@
           "orderedLists",
           "page"
         ],
-        "configLeaves": 154,
+        "configLeaves": 159,
         "designElements": 7,
         "directives": [],
         "inline": [
@@ -218,6 +220,11 @@
             "family": "Fraunces",
             "weight": 600,
             "style": "normal"
+          },
+          {
+            "family": "Literata",
+            "weight": 400,
+            "style": "italic"
           },
           {
             "family": "Literata",
@@ -241,8 +248,10 @@
           }
         ],
         "features": [
+          "column-balancing",
           "heading-attributes",
           "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer"
         ],
@@ -250,36 +259,16 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.86
+          "worst": 1.93
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “At 1:10:10 and a cool 20 °C, it can stand for fo…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 5.7 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -289,13 +278,13 @@
       }
     },
     "es": {
-      "hash8": "e342f2d2",
-      "vdtHash": "5ff3d5e64a4325021b17270987ba9789d9b632dc",
+      "hash8": "252512c7",
+      "vdtHash": "88e97c81b2a559d1cebe3ee85c687abce93563d4",
       "timings": {
-        "importMs": 1283,
-        "fontsMs": 0,
-        "buildMs": 15,
-        "totalMs": 3207,
+        "importMs": 485,
+        "fontsMs": 1,
+        "buildMs": 46,
+        "totalMs": 1238,
         "builds": 1
       },
       "specimen": {
@@ -317,7 +306,7 @@
           "Work Sans"
         ],
         "pages": 3,
-        "ownLines": 138
+        "ownLines": 151
       },
       "pages": [
         {
@@ -328,7 +317,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 123020,
+          "bytes": 118246,
           "alt": "Página de apertura 1: Cuidar la masa madre."
         },
         {
@@ -339,7 +328,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 158434,
+          "bytes": 140868,
           "alt": "Página 2: El refresco diario."
         },
         {
@@ -350,8 +339,8 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 84584,
-          "alt": "Página 3: Cuando algo va mal."
+          "bytes": 153394,
+          "alt": "Página 3: La temperatura y el reloj."
         }
       ],
       "spreads": [
@@ -377,14 +366,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 78364
+          "bytes": 76252
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 129294
+          "bytes": 114760
         }
       ],
       "og": {
@@ -395,8 +384,7 @@
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "createViewer",
-          "renderPageToCanvas"
+          "createViewer"
         ],
         "configKeys": [
           "bodyText",
@@ -437,6 +425,8 @@
           "header.elements[].placement",
           "header.elements[].textTransform",
           "headings",
+          "headings.balancing",
+          "headings.balancing.enabled",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
@@ -459,6 +449,7 @@
           "orderedLists.marginTop",
           "orderedLists.numberFormat",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -481,7 +472,7 @@
           "orderedLists",
           "page"
         ],
-        "configLeaves": 154,
+        "configLeaves": 159,
         "designElements": 7,
         "directives": [],
         "inline": [
@@ -497,6 +488,11 @@
             "family": "Fraunces",
             "weight": 600,
             "style": "normal"
+          },
+          {
+            "family": "Literata",
+            "weight": 400,
+            "style": "italic"
           },
           {
             "family": "Literata",
@@ -520,8 +516,10 @@
           }
         ],
         "features": [
+          "column-balancing",
           "heading-attributes",
           "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer"
         ],
@@ -529,7 +527,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -539,16 +537,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 9.5 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

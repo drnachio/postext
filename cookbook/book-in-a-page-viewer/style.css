@@ -10,14 +10,19 @@ main#pages {
   font: 500 14px/1.2 system-ui, sans-serif; color: #f4f1ea;
 }
 #tools .group { display: flex; align-items: center; gap: 6px; }
+#tools .sep { width: 1px; height: 22px; margin: 0 4px; background: #2c3039; }
 #tools button {
-  min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #4a505b;
-  border-radius: 6px; background: #1f2229; color: #f4f1ea; font: inherit; font-size: 18px;
-  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0 13px; border: 1px solid #414752;
+  border-radius: 6px; background: #1f2229; color: #f4f1ea; font: inherit; line-height: 1;
+  cursor: pointer; transition: border-color .12s, background-color .12s, color .12s;
 }
-#tools button.word { font-size: 14px; }
+#tools button.word { font-size: 13.5px; }
 #tools button:hover:not(:disabled) { border-color: #d8a21a; }
-#tools button:disabled { color: #6c7079; cursor: default; }
+#tools button[aria-pressed="true"] {
+  border-color: #d8a21a; background: #2c2416; color: #f6df9d;
+}
+#tools button:disabled { color: #6c7079; border-color: #2c3039; opacity: .55; cursor: default; }
 #tools button:focus-visible { outline: 2px solid #d8a21a; outline-offset: 2px; }
 #counter, #percent { min-width: 7.5em; text-align: center; font-variant-numeric: tabular-nums; }
 #percent { min-width: 4.5em; }
@@ -25,6 +30,7 @@ main#pages {
 /* The viewer's look: custom properties on its own element (.postext-viewer). */
 #viewer .postext-viewer {
   --pv-background: #0e1014;
+  --pv-page-background: #faf7f1;
   --pv-page-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 18px 40px -16px rgb(0 0 0 / .8);
   --pv-focus: #d8a21a;
 }

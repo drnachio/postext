@@ -10,7 +10,7 @@ shots: ["The viewer as it opens: a whole page of Flour, Water, Salt in view, und
 
 ## What you'll build
 
-The third chapter of *Flour, Water, Salt*, a baking manual on a 140 × 210 mm page, shown inside a web page the way an editing system shows proofs. The pages run down a dark column, each on its own sheet of white, and a toolbar above them carries the controls an editor reaches for: back and forward, zoom out and in, fit to the width, show a whole page, and a counter that reads "Page 2 of 3". The toolbar belongs to the host. The viewer paints the pages, follows the scroll, and reports each change of page and zoom; the host draws its buttons from those reports.
+The third chapter of *Flour, Water, Salt*, a baking manual on a 140 × 210 mm page, shown inside a web page the way an editing system shows proofs. The pages run down a dark column, each on its own warm cream sheet, and a toolbar above them carries the controls an editor reaches for: back and forward, zoom out and in, fit to the width, show a whole page, and a counter that reads "Page 2 of 3". The toolbar belongs to the host. The viewer paints the pages, follows the scroll, and reports each change of page and zoom; the host draws its buttons and active states from those reports.
 
 ## Method
 
@@ -22,13 +22,13 @@ A viewer zooms to 300 %, so the page has to hold up under it: a sunk opener with
 
 ### 2 · Open the viewer and listen to it
 
-The code is [the short answer](#the-short-answer) above. `createViewer` fills its container, so the container gets a height, here the window less the toolbar. In its first frame the viewer reports the zoom and the page it opens on, so the toolbar only listens to `zoomchange` and `pagechange`. Zoom buttons multiply the current zoom; the viewer clamps it to `minZoom` and `maxZoom` and keeps the place in view.
+The code is [the short answer](#the-short-answer) above. `createViewer` fills its container, so the container gets a height, here the window less the toolbar. In its first frame the viewer reports the zoom and the page it opens on, so the toolbar only listens to `zoomchange` and `pagechange`. Zoom buttons multiply the current zoom and disable at `minZoom` and `maxZoom`, while the fit buttons track their pressed state (`aria-pressed`) and clear it when a manual, keyboard or wheel zoom takes over.
 
 ### 3 · Name everything in the reader's language
 
 <Excerpt region="labels" />
 
-The viewer names its region and each page for screen readers ("Page 3 of 41") and announces a selection's size. In English it needs nothing; the Spanish edition passes its own `labels`, and the toolbar's buttons get names of their own because two of them show only an arrow or a sign. The [page viewer](/en/docs/integration-viewer) docs list every label and option.
+The viewer names its region and each page for screen readers ("Page 3 of 41") and announces a selection's size. In English it needs nothing; the Spanish edition passes its own `labels`, and the toolbar's buttons get names of their own because four of them show only an arrow or a sign. The [page viewer](/en/docs/integration-viewer) docs list every label and option.
 
 ## Variations
 
