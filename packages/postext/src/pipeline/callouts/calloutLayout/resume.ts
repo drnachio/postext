@@ -42,3 +42,15 @@ export function lineStartingAt(lines: readonly Pick<VDTLine, 'plainStart'>[], pr
   if (hint !== undefined && lines[hint]?.plainStart === at) return hint;
   return lines.findIndex((l) => l.plainStart === at);
 }
+
+/** The last line of `lines` that starts before `resume` (as
+ *  {@link lineStartingAt} reads it), or -1: where a fragment goes on when
+ *  no line of its setting starts at the offset, even set again with a
+ *  forced break there (a code block, which breaks its own lines). It may
+ *  set again the end of a line the fragment before it set, and never
+ *  leaves text out. */
+export function lineBefore(lines: readonly Pick<VDTLine, 'plainStart'>[], prefixLen: number, resume: number): number {
+  const at = resume + prefixLen;
+  for (let i = lines.length - 1; i > 0; i--) if ((lines[i]!.plainStart ?? Infinity) < at) return i;
+  return -1;
+}
