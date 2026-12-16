@@ -2,7 +2,7 @@
 title: "Patio · Nº 31"
 ---
 
-::::page{template="apertura" foto="azotea" seccion="Ciudad"}
+::::page{template="apertura" spread foto="azotea" seccion="Ciudad"}
 # Las abejas del tejado
 
 :::frame{slot="datos" title="La azotea en cifras"}
@@ -37,13 +37,13 @@ A las seis y media de la mañana la azotea todavía guarda el frío de la noche.
 
 —La A es la más brava —dice mientras levanta la tapa con la palanca—. La M es la más trabajadora. Las demás van y vienen.
 
-Durante treinta años, Aldaba trabajó dos pisos más abajo, en la sección de composición de Gráficas Lezcano, una imprenta familiar que imprimió catálogos de ferretería, programas de fiestas, libros de poemas pagados por sus autores y, durante una temporada larga, los horarios de los autobuses urbanos. Entró de aprendiza con diecisiete años, cuando todavía se componía a mano con tipos de plomo, y salió en 2011, el día que la familia vendió las máquinas a un chatarrero de Calatayud. El edificio pasó a una cooperativa de talleres: hoy hay en él un luthier, dos estudios de diseño, una escuela de cerámica y una panadería que cuece de madrugada en el antiguo almacén de papel.
+Durante treinta años, Aldaba trabajó dos pisos más abajo, en la sección de composición de Gráficas Lezcano, una imprenta familiar que imprimió catálogos de ferretería, programas de fiestas, libros de poemas pagados por sus autores y, durante una temporada larga, los horarios de los autobuses urbanos. Entró de aprendiza con diecisiete años, cuando todavía se componía a mano con tipos de plomo, y salió en 2011, el día que la familia vendió las máquinas a un chatarrero de Calatayud. El edificio pasó a una cooperativa de talleres: hoy hay en él un lutier, dos estudios de diseño, una escuela de cerámica y una panadería que cuece de madrugada en el antiguo almacén de papel.
 
 ## Una azotea sin uso
 
 Nadie quería la azotea. Tenía goteras, una barandilla oxidada y la chimenea de la antigua caldera, que la cooperativa no se atrevía a derribar. Aldaba propuso en una asamblea poner allí dos colmenas «para probar», y la asamblea votó que sí con una condición: que nadie de los talleres tuviera que acercarse a ellas. Aquello fue en la primavera de 2013. Las dos colmenas son ahora catorce, y la miel de la azotea se vende en la panadería, en tarros de un cuarto de kilo con una etiqueta que ella misma compone en la vieja minerva de pedal que se quedó en el patio.
 
-Aprendió el oficio de su abuelo, que tenía colmenas de corcho y de paja en un pueblo de Teruel. Uno de aquellos cestos de paja trenzada, con la boca en forma de arco, está ahora en un rincón de la azotea, vacío, encima de un bloque de hormigón. No lo usa: las colmenas modernas se abren por arriba y se revisan cuadro a cuadro, y un cesto sólo se puede vaciar rompiendo los panales. Pero lo trajo del pueblo cuando vendieron la casa y no quiso dejarlo en un trastero.
+Aprendió el oficio de su abuelo, que tenía colmenas de corcho y de paja en un pueblo de Teruel. Uno de aquellos cestos de paja trenzada, con la boca en forma de arco, está ahora en un rincón de la azotea, vacío, encima de un bloque de hormigón. No lo usa: las colmenas modernas se abren por arriba y se revisan cuadro a cuadro, y un cesto solo se puede vaciar rompiendo los panales. Pero lo trajo del pueblo cuando vendieron la casa y no quiso dejarlo en un trastero.
 
 ## Lo que comen las abejas de una ciudad
 
@@ -77,7 +77,7 @@ Encontrarla entre la multitud es un ejercicio de paciencia. Es más larga que la
 
 ## Los sábados de octubre
 
-Desde hace cuatro años da un curso de iniciación los sábados de octubre, para ocho personas, en la sala de composición. Hay lista de espera. Se apuntan sobre todo jubilados y profesores, algún estudiante de Biología y, el año pasado, un conductor de autobús que había visto el enjambre de la marquesina desde su asiento y quería saber qué había pasado. Las normas del curso caben en una tarjeta: no llevar perfume, no vestir de negro, no hacer movimientos bruscos, no soplar sobre los cuadros. Al final de la cuarta sesión cada alumno abre una colmena él solo, con ella al lado y las manos en los bolsillos.
+Desde hace cuatro años da un curso de iniciación los sábados de octubre, para ocho personas, en la sala de composición. Hay lista de espera. Se apuntan sobre todo jubilados y profesores, algún estudiante de biología y, el año pasado, un conductor de autobús que había visto el enjambre de la marquesina desde su asiento y quería saber qué había pasado. Las normas del curso caben en una tarjeta: no llevar perfume, no vestir de negro, no hacer movimientos bruscos, no soplar sobre los cuadros. Al final de la cuarta sesión cada alumno abre una colmena él solo, con ella al lado y las manos en los bolsillos.
 
 —Lo difícil no es la técnica —dice—. Lo difícil es estarse quieto cuando tienes cuatro abejas paseando por la careta.
 
@@ -95,6 +95,20 @@ La de Gráficas Lezcano ya no es la única. Desde 2019 han aparecido colmenas en
 
 Por eso este año no ha dividido ninguna colonia, aunque tenía tres lo bastante fuertes para hacerlo. Prefiere que el excedente de abejas salga en enjambre en primavera y que lo recoja algún vecino con colmenas en el campo. Tiene una lista de teléfonos pegada en la puerta de la escalera, junto al calendario de la cooperativa, y la policía local tiene una copia.
 
+## Un calendario de flores urbanas
+
+Quien prueba los tarros de un año en orden lee un mapa botánico del distrito. A finales de febrero las primeras obreras bajan al paseo del río en busca de los almendros y los ciruelos de hoja roja. En abril llegan el romero y el tomillo de los parques; en mayo, la flor blanca de las falsas acacias junto a la estación; en junio, la gran marejada olorosa de los tilos, que deja la azotea entera tibia y resinosa.
+
+Cuando el verano aprieta, las sóforas de las rondas toman el relevo y oscurecen los cuadros de agosto. En octubre florece la hiedra de las tapias del antiguo convento. Esa última floración no se cosecha: Aldaba la deja en las cámaras de cría para que las colonias pasen el invierno con reservas propias.
+
+## Las etiquetas de la minerva
+
+Antes de llenar un tarro, baja al patio y limpia los rodillos de la minerva de pedal. Compone cada etiqueta a mano en una palo seco del cuerpo diez y una cursiva heredada de los programas de concierto que imprimía su padre. En cada tirada cambia tres líneas: el mes, el árbol dominante y el número de lote, estampado en tinta ocre sobre papel verjurado de algodón.
+
+—El papel bueno aguanta el sótano y no se despega en la cocina —dice mientras ajusta la imposición—. Si alguien guarda el tarro para especias o botones, quiero que la etiqueta envejezca con dignidad.
+
+En el pie de cada etiqueta figuran una marca de registro y la altura del tejado: veintitrés metros. Es su modo discreto de recordar que aquel oficio no desapareció del todo cuando se llevaron las prensas.
+
 ## La cosecha en la sala de composición
 
 La extracción se hace donde ella trabajó tantos años. La sala de composición está vacía desde 2011, salvo dos chibaletes con sus cajas de tipos, que la cooperativa conservó «por si acaso». Ahí, sobre una mesa larga, Aldaba desopercula los cuadros con un cuchillo caliente y los mete en un extractor manual de cuatro cuadros. La miel cae a un bidón con un filtro doble y reposa una semana antes de envasarse.
@@ -103,7 +117,7 @@ Los niños de la escuela de cerámica bajan a mirar. Algunos se llevan un trozo 
 
 —Una colmena es como una caja de tipos —les dice—. Cada cosa tiene su sitio. Si sabes dónde está, no tienes que mirar.
 
-A finales de octubre la azotea se queda quieta. Las abejas de invierno, más longevas que las de verano, se apiñan en el centro de cada caja alrededor de la reina, y Aldaba sólo sube para comprobar que no ha entrado agua. Les deja miel suficiente para pasar el invierno y no vuelve a abrir las colmenas hasta marzo, cuando florecen los almendros del parque y las primeras obreras salen a buscar polen. Para entonces sabrá qué colmenas han aguantado el frío, y si la A sigue siendo la más brava.
+A finales de octubre la azotea se queda quieta. Las abejas de invierno, más longevas que las de verano, se apiñan en el centro de cada caja alrededor de la reina, y Aldaba solo sube para comprobar que no ha entrado agua. Les deja miel suficiente para pasar el invierno y no vuelve a abrir las colmenas hasta marzo, cuando florecen los almendros del parque y las primeras obreras salen a buscar polen. Para entonces sabrá qué colmenas han aguantado el frío, y si la A sigue siendo la más brava.
 
 :::paragraphs{style="colofon"}
 Patio es una revista inventada para este recetario; Carmen Aldaba, Gráficas Lezcano y su azotea también. Fotografías generadas con modelos de difusión. Compuesto en Literata, Fraunces e Instrument Sans (SIL OFL) · Texto: CC BY 4.0

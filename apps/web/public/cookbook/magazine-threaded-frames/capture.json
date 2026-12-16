@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "magazine-threaded-frames",
-  "sourceHash": "3cd7cb80a719daa3f0fe2ea99bd0c82a71947895213992a8536bc2e6739cf875",
+  "sourceHash": "7b0b1366aa15b279818d895b0f98f793a621d1a7d09fc250891827a19b613c05",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.1",
+    "postextPdf": "1.138.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:56.387Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T00:21:42.492Z",
   "variants": {
     "en": {
-      "hash8": "abb852ff",
-      "vdtHash": "5b8f8a22e05e1f620675b7894b92acad4b1b2e2c",
+      "hash8": "9e8b2472",
+      "vdtHash": "4b962c156c285b377f4a43cd8e4baebe6577c183",
       "timings": {
-        "importMs": 779,
-        "fontsMs": 139,
-        "buildMs": 127,
-        "totalMs": 2363,
+        "importMs": 860,
+        "fontsMs": 95,
+        "buildMs": 132,
+        "totalMs": 1884,
         "builds": 1
       },
       "specimen": {
@@ -30,8 +30,8 @@
         "mirror": true,
         "body": {
           "family": "Literata",
-          "sizePt": 9.8,
-          "leadingPt": 13.6
+          "sizePt": 9.5,
+          "leadingPt": 13.2
         },
         "families": [
           "Fraunces",
@@ -39,7 +39,7 @@
           "Literata"
         ],
         "pages": 4,
-        "ownLines": 210
+        "ownLines": 217
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 229138,
+          "bytes": 228768,
           "alt": "Page 47: A ROOF NOBODY WANTED."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 249830,
+          "bytes": 248872,
           "alt": "Page 48: The bees on the roof (continued)."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 78694,
+          "bytes": 115330,
           "alt": "Page 49: The bees on the roof (continued)."
         }
       ],
@@ -111,22 +111,19 @@
       },
       "pdf": {
         "file": "magazine-threaded-frames.pdf",
-        "bytes": 682971,
+        "bytes": 690043,
         "pages": 4
       },
       "sandbox": {
         "file": "magazine-threaded-frames.postext",
-        "bytes": 546713,
+        "bytes": 548763,
         "folio": "6a05e16e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ce257c194858819d",
-            "lines": "cd7d6a61e54bf175"
+            "hash": "4ce8e92d1372cbad",
+            "lines": "7ccbb6a065adb948"
           }
-        ],
-        "warnings": [
-          "spreadMismatch"
         ]
       },
       "detected": {
@@ -149,12 +146,14 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.maxJustifyTracking",
+          "bodyText.minWordSpacing",
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
@@ -190,6 +189,8 @@
           "calloutStyles[].titleStyle.fontWeight",
           "calloutStyles[].titleStyle.letterSpacing",
           "calloutStyles[].titleStyle.textTransform",
+          "canvasViewer",
+          "canvasViewer.pageGap",
           "captionStyle",
           "captionStyle.color",
           "captionStyle.fontFamily",
@@ -233,6 +234,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -298,11 +303,13 @@
         "configSections": [
           "bodyText",
           "calloutStyles",
+          "canvasViewer",
           "captionStyle",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -310,7 +317,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 317,
+        "configLeaves": 321,
         "designElements": 6,
         "directives": [
           "::::page",
@@ -374,6 +381,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "threaded-frames"
         ],
         "suggestedLevel": 3
@@ -382,43 +390,33 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 10,
-          "share": 0.0408,
-          "worst": 2.55
+          "count": 6,
+          "share": 0.0221,
+          "worst": 2.32
         },
         "raggedLines": {
           "count": 0
         },
         "runtFixes": {
-          "count": 2,
-          "tracked": 2,
+          "count": 1,
+          "tracked": 1,
           "worst": 5
         },
         "findings": [
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 49 block, 11 frame, 301 line, 2 text"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 92 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
+            "detail": "every element came back to its source: 58 block, 12 frame, 335 line, 2 text"
           },
           {
             "check": "C24",
             "severity": "warn",
-            "detail": "10 of 245 justified lines (4.1 %) stretch past 2× (worst 2.55×); loosest: p. 4 2.55× “By the end of October the roof”, p. 4 2.52× “The honey is extracted where she”, p. 3 2.48× “kilometre and the honeybees take”"
+            "detail": "6 of 271 justified lines (2.2 %) stretch past 2× (worst 2.32×); loosest: p. 3 2.32× “with a tapered abdomen and short”, p. 4 2.2× “limes, which leaves the whole roof”, p. 2 2.09× “old queen left with half”"
           },
           {
             "check": "C35",
             "severity": "info",
-            "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 2 −5‰ “For thirty years Carmen Aldaba set books by hand…”, p. 3 −5‰ “For four years she has taught a beginners’ cours…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 3 −5‰ ““The technique isn’t the hard part,” she says. “…”"
           },
           {
             "check": "vdt",
@@ -444,13 +442,13 @@
       }
     },
     "es": {
-      "hash8": "65c9c4ad",
-      "vdtHash": "ccebb5ea82ce41c5a94abf922e05678a19a478e5",
+      "hash8": "40944c6f",
+      "vdtHash": "f9a2ebdf5d1f28102fbd5dc97037b39313a81e20",
       "timings": {
-        "importMs": 1518,
-        "fontsMs": 350,
-        "buildMs": 158,
-        "totalMs": 3401,
+        "importMs": 843,
+        "fontsMs": 90,
+        "buildMs": 166,
+        "totalMs": 1881,
         "builds": 1
       },
       "specimen": {
@@ -463,8 +461,8 @@
         "mirror": true,
         "body": {
           "family": "Literata",
-          "sizePt": 9.8,
-          "leadingPt": 13.6
+          "sizePt": 9.5,
+          "leadingPt": 13.2
         },
         "families": [
           "Fraunces",
@@ -472,7 +470,7 @@
           "Literata"
         ],
         "pages": 4,
-        "ownLines": 210
+        "ownLines": 217
       },
       "pages": [
         {
@@ -494,7 +492,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 229994,
+          "bytes": 223358,
           "alt": "Página 47: UNA AZOTEA SIN USO."
         },
         {
@@ -505,7 +503,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 246590,
+          "bytes": 247370,
           "alt": "Página 48: Las abejas del tejado (continuación)."
         },
         {
@@ -516,7 +514,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 90486,
+          "bytes": 133556,
           "alt": "Página 49: Las abejas del tejado (continuación)."
         }
       ],
@@ -544,22 +542,19 @@
       },
       "pdf": {
         "file": "magazine-threaded-frames.pdf",
-        "bytes": 682988,
+        "bytes": 689418,
         "pages": 4
       },
       "sandbox": {
         "file": "magazine-threaded-frames.postext",
-        "bytes": 546576,
+        "bytes": 548726,
         "folio": "6a05e16e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "7a5e76910b309489",
-            "lines": "e039a1c0dcb13df8"
+            "hash": "a601fa3715775e03",
+            "lines": "da8aeff29f89b216"
           }
-        ],
-        "warnings": [
-          "spreadMismatch"
         ]
       },
       "detected": {
@@ -582,12 +577,14 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.maxJustifyTracking",
+          "bodyText.minWordSpacing",
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
@@ -623,6 +620,8 @@
           "calloutStyles[].titleStyle.fontWeight",
           "calloutStyles[].titleStyle.letterSpacing",
           "calloutStyles[].titleStyle.textTransform",
+          "canvasViewer",
+          "canvasViewer.pageGap",
           "captionStyle",
           "captionStyle.color",
           "captionStyle.fontFamily",
@@ -666,6 +665,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -731,11 +734,13 @@
         "configSections": [
           "bodyText",
           "calloutStyles",
+          "canvasViewer",
           "captionStyle",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -743,7 +748,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 317,
+        "configLeaves": 321,
         "designElements": 6,
         "directives": [
           "::::page",
@@ -807,6 +812,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "threaded-frames"
         ],
         "suggestedLevel": 3
@@ -816,8 +822,8 @@
         "iterationCount": 1,
         "looseLines": {
           "count": 1,
-          "share": 0.0039,
-          "worst": 2.21
+          "share": 0.0036,
+          "worst": 2.37
         },
         "raggedLines": {
           "count": 0
@@ -826,22 +832,7 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 51 block, 12 frame, 310 line, 2 text"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 92 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "every element came back to its source: 57 block, 12 frame, 343 line, 2 text"
           },
           {
             "check": "sandbox",
@@ -862,13 +853,13 @@
       }
     },
     "de": {
-      "hash8": "6a86007b",
-      "vdtHash": "4061a7ff55bee5c94a60b25f17ba9f8bee340d8f",
+      "hash8": "4f9fb130",
+      "vdtHash": "b0db60805a32917ef8bb149d5ec26b8e3614fe3e",
       "timings": {
-        "importMs": 605,
-        "fontsMs": 81,
-        "buildMs": 150,
-        "totalMs": 1650,
+        "importMs": 828,
+        "fontsMs": 82,
+        "buildMs": 149,
+        "totalMs": 1869,
         "builds": 1
       },
       "specimen": {
@@ -881,8 +872,8 @@
         "mirror": true,
         "body": {
           "family": "Literata",
-          "sizePt": 9.8,
-          "leadingPt": 13.6
+          "sizePt": 9.5,
+          "leadingPt": 13.2
         },
         "families": [
           "Fraunces",
@@ -890,7 +881,7 @@
           "Literata"
         ],
         "pages": 4,
-        "ownLines": 210
+        "ownLines": 217
       },
       "pages": [
         {
@@ -912,7 +903,7 @@
           "h": 1320,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 233760,
+          "bytes": 231968,
           "alt": "Seite 47: EIN DACH, DAS NIEMAND BRAUCHTE."
         },
         {
@@ -923,7 +914,7 @@
           "h": 1320,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 259006,
+          "bytes": 257882,
           "alt": "Seite 48: Die Bienen auf dem Dach (Fortsetzung)."
         },
         {
@@ -934,7 +925,7 @@
           "h": 1320,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 132156,
+          "bytes": 178958,
           "alt": "Seite 49: Die Bienen auf dem Dach (Fortsetzung)."
         }
       ],
@@ -962,22 +953,19 @@
       },
       "pdf": {
         "file": "magazine-threaded-frames.pdf",
-        "bytes": 686616,
+        "bytes": 693152,
         "pages": 4
       },
       "sandbox": {
         "file": "magazine-threaded-frames.postext",
-        "bytes": 546917,
+        "bytes": 548888,
         "folio": "6a05e16e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "28e7186b005278dd",
-            "lines": "b0b541e4c39998e6"
+            "hash": "0c61757e07791abe",
+            "lines": "e4a0b5ebad2a13df"
           }
-        ],
-        "warnings": [
-          "spreadMismatch"
         ]
       },
       "detected": {
@@ -1000,12 +988,14 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.maxJustifyTracking",
+          "bodyText.minWordSpacing",
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
@@ -1041,6 +1031,8 @@
           "calloutStyles[].titleStyle.fontWeight",
           "calloutStyles[].titleStyle.letterSpacing",
           "calloutStyles[].titleStyle.textTransform",
+          "canvasViewer",
+          "canvasViewer.pageGap",
           "captionStyle",
           "captionStyle.color",
           "captionStyle.fontFamily",
@@ -1084,6 +1076,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1149,11 +1145,13 @@
         "configSections": [
           "bodyText",
           "calloutStyles",
+          "canvasViewer",
           "captionStyle",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -1161,7 +1159,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 317,
+        "configLeaves": 321,
         "designElements": 6,
         "directives": [
           "::::page",
@@ -1225,6 +1223,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "threaded-frames"
         ],
         "suggestedLevel": 3
@@ -1233,53 +1232,28 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 10,
-          "share": 0.0358,
-          "worst": 2.67
+          "count": 5,
+          "share": 0.0163,
+          "worst": 2.71
         },
         "raggedLines": {
           "count": 0
         },
         "runtFixes": {
-          "count": 2,
-          "tracked": 2,
+          "count": 1,
+          "tracked": 1,
           "worst": 10
         },
         "findings": [
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 51 block, 12 frame, 335 line, 2 text"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "the edition's images weigh 0.94 MB (warning at 0.9 MB for 4 pages; capture.expect.imageMb states the figure of a book of paintings)"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.webp weighs 95 KB (aim for ≤ 90 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "10 of 279 justified lines (3.6 %) stretch past 2× (worst 2.67×); loosest: p. 3 2.67× “nen sind voller Honig und haben”, p. 3 2.48× “rung, die die Genossenschaft vom”, p. 4 2.35× “kein Wasser eingedrungen ist. Sie”"
+            "detail": "every element came back to its source: 60 block, 13 frame, 371 line, 2 text"
           },
           {
             "check": "C35",
             "severity": "info",
-            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Die Königin im Gewimmel zu finden, braucht Gedul…”, p. 4 −5‰ “„Stellst du auf einen Quadratkilometer hundert V…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “„Ein Schwarm sticht nicht. Die Bienen sind volle…”"
           },
           {
             "check": "sandbox",

@@ -2,7 +2,7 @@
 title: "Patio · No. 31"
 ---
 
-::::page{template="apertura" foto="azotea" seccion="City"}
+::::page{template="apertura" spread foto="azotea" seccion="City"}
 # The bees on the roof
 
 :::frame{slot="datos" title="The roof in numbers"}
@@ -17,7 +17,7 @@ title: "Patio · No. 31"
 
 :::frame{slot="entradilla"}
 :::paragraphs{style="entradilla"}
-For thirty years Carmen Aldaba set books by hand on the second floor of a printing works. When the works closed, she went up to the roof. She now keeps fourteen hives there, and half a million bees that work the lime trees of half the city.
+For thirty years Carmen Aldaba set books by hand on the second floor of a printing works. When the works closed, she went up to the roof. Today she keeps fourteen hives there, and half a million bees that forage the city’s lime trees.
 :::
 
 :::paragraphs{style="firma"}
@@ -32,7 +32,7 @@ Words: Lucía Ferrán
 ::resource{id="cesto" slot="recorte"}
 
 :::paragraphs{style="inicio"}
-At half past six in the morning the roof still holds the cold of the night. Carmen Aldaba climbs the iron stairs with a lit smoker in one hand and a box of empty frames in the other, and she does not switch on her torch: she knows all twenty-two steps by heart. At the top, in a row on the gravel, stand fourteen wooden boxes painted green, ochre and blue, each with a letter chalked on its lid.
+Half past six in the morning, and the roof still holds the cold of the night. Carmen Aldaba climbs the iron stairs with a lit smoker in one hand and a box of empty frames in the other, and she does not switch on her torch: she knows all twenty-two steps by heart. At the top, in a row on the gravel, stand fourteen wooden boxes painted green, ochre and blue, each with a letter chalked on its lid.
 :::
 
 “A is the fierce one,” she says, levering up a lid. “M is the hard worker. The rest come and go.”
@@ -55,7 +55,7 @@ That is why the honey from the roof changes colour through the year. June’s, w
 
 ## The neighbours
 
-At first there were complaints. A woman in the block opposite, who hangs her washing on a terrace at the same height, wrote to the council because the bees were landing on her sheets. Aldaba went round with a jar of honey and a proposal: to turn the hive entrances so that the bees flew out over the inner courtyard instead of towards her terrace. It worked. The neighbour, whose name is Rosario and who is eighty-one, now buys two jars every autumn.
+At first there were complaints. A neighbour across the street, who hangs her laundry on a terrace at the same height, wrote to the council because the bees were landing on her sheets. Aldaba went round with a jar of honey and a proposal: to turn the hive entrances so that the bees flew out over the inner courtyard instead of towards her terrace. It worked. The neighbour, whose name is Rosario and who is eighty-one, now buys two jars every autumn.
 
 The worst scare came one morning in May 2024. A hive swarmed, as strong colonies do in spring: the old queen left with half the workers to look for a new home, and the swarm, a ball of some fifteen thousand bees, hung itself from the shelter of a bus stop two streets away. Someone called the fire brigade, the fire brigade called the local police, and the local police, who already had her number, called Aldaba. She was there in ten minutes with a cardboard box and a sheet, shook the cluster into the box and carried it back up to the roof.
 
@@ -73,7 +73,7 @@ Opening a hive with her is a lesson without a blackboard. She lifts out a frame,
 
 “The queen doesn’t rule anything,” she says. “She lays eggs. The workers decide: when to raise a new queen, when to swarm, which flower to work this week.”
 
-Finding her in the crowd takes patience. She is longer than the others, with a pointed abdomen and short wings, and the workers around her form a ring, facing inwards. Aldaba marks every queen with a dot of paint on the thorax, in a colour that depends on the year she was born, following an international code any beekeeper can read: white, yellow, red, green and blue, then round again. This year it is white.
+Finding her in the crowd takes patience. She is longer than the others, with a tapered abdomen and short wings, and the workers around her form a ring, facing inwards. Aldaba marks every queen with a dot of paint on the thorax, in a colour that depends on the year she was born, following an international code any beekeeper can read: white, yellow, red, green and blue, then round again. This year it is white.
 
 ## Saturdays in October
 
@@ -83,21 +83,35 @@ For four years she has taught a beginners’ course on the Saturdays of October,
 
 ## What a jar costs
 
-The roof’s honey sells at seven euros for a quarter-kilo jar, and last year about twelve hundred were sold. The accounts, which Aldaba keeps in another notebook, show no profit. What comes in pays for the jars, the labels, the sugar she feeds the weak colonies in autumn, the varroa treatments, the foundation wax for new frames and a liability insurance the cooperative asked for from the first year. For each jar sold, one euro goes into the workshops’ common fund, “as rent for the roof”. Last year that money paid for mending the leaks.
+The roof’s honey sells at seven euros for a quarter-kilo jar, and last year about twelve hundred were sold. The accounts, which Aldaba keeps in another notebook, show no profit. What comes in pays for the jars, the labels, the sugar she feeds the weak colonies in autumn, the varroa treatments, the foundation wax for new frames and the public liability insurance the cooperative asked for from the first year. For each jar sold, one euro goes into the workshops’ common fund, “as rent for the roof”. Last year that money paid for mending the leaks.
 
-Whatever is left, when anything is, she spends on books. She has a small library of beekeeping in the old overseer’s office, partly bound by herself, with nineteenth-century treatises bought at flea markets and the journals of beekeepers’ associations from half of Europe.
+Whatever remains, if anything does, goes on books. She has a small library of beekeeping in the old overseer’s office, partly bound by herself, with nineteenth-century treatises bought at flea markets and the journals of beekeepers’ associations from half of Europe.
 
 ## Other roofs
 
-The roof of Gráficas Lezcano is no longer the only one. Since 2019 hives have appeared on the roof of a secondary school, on a hotel in the centre and on the terrace of a care home, where a group of residents looks after them with help from a local beekeeper. Aldaba has advised almost all of them, and she tells each the same thing: not to keep more hives than the neighbourhood can feed.
+Gráficas Lezcano’s roof is no longer the only one. Since 2019 hives have appeared on the roof of a secondary school, on a hotel in the centre and on the terrace of a care home, where a group of residents looks after them with help from a local beekeeper. Aldaba has advised almost all of them, and she tells each the same thing: not to keep more hives than the neighbourhood can feed.
 
-“Put a hundred hives in a square kilometre and the honeybees take the food from one another, and from the bumblebees and the solitary bees, which are the ones that really pollinate a lot of the city’s plants,” she says. “Fourteen is plenty for this street.”
+“Put a hundred hives in a square kilometre and honeybees crowd one another out—and the bumblebees and solitary bees too, which do much of the city’s real pollinating,” she says. “Fourteen is plenty for this street.”
 
-So this year she has not split a single colony, though three were strong enough. She would rather the surplus bees left as a swarm in spring and were collected by a neighbour with hives in the country. A list of phone numbers is taped to the door of the stairwell, next to the cooperative’s calendar, and the local police have a copy.
+This year, therefore, she has not split a single colony, even though three were strong enough. She would rather the surplus bees left as a swarm in spring and were collected by a neighbour with hives in the country. A list of phone numbers is taped to the door of the stairwell, next to the cooperative’s calendar, and the local police have a copy.
+
+## A calendar of city blooms
+
+Anyone who tastes a year’s jars in order reads a botanical map of the district. In late February the first workers drop down to the riverside walk for the almond trees and purple-leaf plums. April brings rosemary and thyme from the terraced parks; May, the white blossom of the locust trees by the station; June, the great fragrant tide of the limes, which leaves the whole roof warm and resinous.
+
+When summer hardens, the pagoda trees along the ring road take over and darken the August combs. In October it is the ivy climbing the old convent walls. That last flowering is never harvested: Aldaba leaves it in the brood boxes so the colonies face winter on stores of their own.
+
+## Labels from the platen press
+
+Before she fills a jar, she goes down to the yard and cleans the rollers of the treadle platen press. She sets each label by hand in a ten-point grotesque and an italic serif left over from the concert programmes her father used to print. Each run changes three lines—the month, the dominant tree and the batch number, stamped in ochre ink onto laid cotton stock.
+
+“Good paper stands up to a damp cellar and doesn’t peel in the kitchen,” she says, tightening the quoins. “If someone keeps the empty jar for spices or buttons, I want the label to age with a bit of grace.”
+
+At the foot of every label sit a registration mark and the height of the roof: twenty-three metres. It is her quiet way of remembering that the trade did not vanish altogether when the heavy presses left the shop floor.
 
 ## Harvest in the composing room
 
-The honey is extracted where she worked for so many years. The composing room has stood empty since 2011, apart from two wooden type cabinets with their cases, which the cooperative kept “just in case”. There, on a long table, Aldaba uncaps the frames with a hot knife and loads them into a four-frame extractor turned by hand. The honey runs into a drum through a double filter and settles for a week before it is jarred.
+The harvest is spun out in the room where she worked for thirty years. The composing room has stood empty since 2011, apart from two wooden type cabinets with their cases, which the cooperative kept “just in case”. There, on a long table, Aldaba uncaps the frames with a hot knife and loads them into a four-frame extractor turned by hand. The honey runs into a drum through a double filter and settles for a week before it is jarred.
 
 Children from the pottery school come down to watch. Some take away a piece of comb on a plate; others prefer the type cases, and Aldaba lets them set their names in a composing stick and print them on the platen press, next to the honey label.
 

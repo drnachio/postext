@@ -2,7 +2,7 @@
 title: "Patio · Nr. 31"
 ---
 
-::::page{template="apertura" foto="azotea" seccion="Stadt"}
+::::page{template="apertura" spread foto="azotea" seccion="Stadt"}
 # Die Bienen auf dem Dach
 
 :::frame{slot="datos" title="Das Dach in Zahlen"}
@@ -32,7 +32,7 @@ Text: Lucía Ferrán
 ::resource{id="cesto" slot="recorte"}
 
 :::paragraphs{style="inicio"}
-Um halb sieben am Morgen hält das Dach noch die Kälte der Nacht. Carmen Aldaba steigt die Eisentreppe hinauf, den brennenden Smoker in der einen Hand, eine Kiste mit leeren Rähmchen in der anderen, und die Taschenlampe lässt sie aus: Die zweiundzwanzig Stufen kennt sie auswendig. Oben stehen in einer Reihe auf dem Kies vierzehn Holzbeuten, grün, ocker und blau gestrichen, jede mit einem Kreidebuchstaben auf dem Deckel.
+Noch um halb sieben am Morgen hält das Dach die Kälte der Nacht. Carmen Aldaba steigt die Eisentreppe hinauf, den glimmenden Smoker in der einen Hand, eine Kiste mit leeren Rähmchen in der anderen, und die Taschenlampe lässt sie aus: Die zweiundzwanzig Stufen kennt sie auswendig. Oben stehen in einer Reihe auf dem Kies vierzehn Holzbeuten, grün, ocker und blau gestrichen, jede mit einem Kreidebuchstaben auf dem Deckel.
 :::
 
 „A ist die Stechfreudigste“, sagt sie und hebelt einen Deckel auf. „M ist die Fleißigste. Die anderen kommen und gehen.“
@@ -71,7 +71,7 @@ Der andere Feind ist die Varroamilbe, ein aus Asien eingeschleppter Parasit, der
 
 Mit ihr ein Volk zu öffnen, ist Unterricht ohne Tafel. Sie zieht eine Wabe heraus, hält sie gegen die tief stehende Sonne und zeigt mit dem behandschuhten Finger: hier die verdeckelte Brut unter Wachsdeckeln in der Farbe von Butterkeksen; hier die Larven, weiß und eingerollt am Grund jeder Zelle; oben am Rand der Honig; dazwischen ein Band aus Pollen in vielen Farben, orange von den Ringelblumen, grau von den Zürgelbäumen, fast schwarz vom Mohn. Im Juli zählt ein starkes Volk fünfzigtausend Arbeiterinnen, einige hundert Drohnen und eine einzige Königin, die bis zu zweitausend Eier am Tag legt und vier oder fünf Jahre lebt, wenn niemand sie ersetzt.
 
-„Die Königin regiert nicht“, stellt sie klar. „Sie legt Eier. Entscheiden tun die Arbeiterinnen: wann eine neue Königin aufgezogen wird, wann geschwärmt wird, welche Blüte diese Woche angeflogen wird.“
+„Die Königin regiert nicht“, stellt sie klar. „Sie legt Eier. Das Sagen haben die Arbeiterinnen: wann eine neue Königin aufgezogen wird, wann geschwärmt wird, welche Blüte diese Woche angeflogen wird.“
 
 Die Königin im Gewimmel zu finden, braucht Geduld. Sie ist länger als die anderen, mit spitzem Hinterleib und kurzen Flügeln, und die Arbeiterinnen um sie herum bilden einen Kreis, die Köpfe zu ihr gewandt. Aldaba markiert jede Königin mit einem Farbpunkt auf dem Brustteil, in einer Farbe, die vom Schlupfjahr abhängt, nach einem internationalen Farbcode, den jeder Imker lesen kann: weiß, gelb, rot, grün und blau, dann von vorn. In diesem Jahr ist Weiß dran.
 
@@ -93,13 +93,27 @@ Das Dach von Gráficas Lezcano ist nicht mehr das einzige. Seit 2019 stehen Bien
 
 „Stellst du auf einen Quadratkilometer hundert Völker, nehmen sich die Honigbienen gegenseitig das Futter weg, und den Hummeln und Wildbienen auch, die viele Pflanzen der Stadt erst richtig bestäuben“, sagt sie. „Vierzehn sind genug für diese Straße.“
 
-Deshalb hat sie in diesem Jahr kein einziges Volk geteilt, obwohl drei stark genug gewesen wären. Lieber lässt sie den Bienenüberschuss im Frühjahr als Schwarm ausziehen, den dann ein Nachbar mit Bienenstöcken auf dem Land abholt. An der Tür zum Treppenhaus klebt eine Telefonliste, neben dem Kalender der Genossenschaft, und die Stadtpolizei hat eine Kopie.
+Deshalb hat sie in diesem Jahr kein einziges Volk geteilt, obwohl drei stark genug gewesen wären. Lieber lässt sie den Überschuss im Frühjahr als Schwarm ausziehen, den dann ein Nachbar mit Stöcken auf dem Land abholt. An der Tür zum Treppenhaus klebt eine Telefonliste, neben dem Kalender der Genossenschaft, und die Stadtpolizei hat eine Kopie.
+
+## Ein Blütenkalender des Viertels
+
+Wer die Gläser eines Jahres der Reihe nach probiert, liest eine botanische Karte des Stadtteils. Ende Februar fliegen die ersten Arbeiterinnen hinunter zur Flusspromenade, zu den Mandelbäumen und Blutpflaumen. Im April folgen Rosmarin und Thymian in den Terrassenparks, im Mai die weißen Trauben der Robinien am Bahnhof, im Juni die große duftende Welle der Linden, die das ganze Dach warm und harzig riechen lässt.
+
+Wenn der Sommer hart wird, übernehmen die Schnurbäume an den Ringstraßen und färben die Augustwaben dunkel. Im Oktober blüht der Efeu an den alten Klostermauern. Diese letzte Tracht wird nie geschleudert: Aldaba lässt sie in den Bruträumen, damit die Völker mit eigenem Vorrat durch den Winter kommen.
+
+## Etiketten aus der Tiegelpresse
+
+Bevor sie ein Glas abfüllt, steigt sie hinunter in den Hof und reinigt die Walzen der Tiegeldruckpresse. Sie setzt jedes Etikett von Hand aus einer Zehn-Punkt-Grotesk und einer Kursiv-Antiqua, die von den Konzertprogrammen ihres Vaters übrig blieben. Bei jeder Auflage wechselt sie drei Zeilen – Monat, Haupttrachtbaum und Chargennummer –, in Ocker auf geripptes Baumwollpapier gestempelt.
+
+„Gutes Papier hält einen feuchten Keller aus und löst sich in der Küche nicht ab“, sagt sie und zieht die Stege fest. „Wenn jemand das leere Glas für Gewürze oder Knöpfe aufhebt, soll das Etikett in Würde altern.“
+
+Am Fuß jedes Etiketts stehen eine Passmarke und die Höhe des Dachs: dreiundzwanzig Meter. Es ist ihre stille Art, daran zu erinnern, dass das Handwerk nicht ganz verschwand, als die schweren Maschinen aus der Halle geräumt wurden.
 
 ## Ernte in der Setzerei
 
 Geschleudert wird dort, wo sie so viele Jahre gearbeitet hat. Die Setzerei steht seit 2011 leer, bis auf zwei hölzerne Setzregale mit ihren Kästen, die die Genossenschaft „für alle Fälle“ behalten hat. Dort, auf einem langen Tisch, entdeckelt Aldaba die Waben mit einem heißen Messer und stellt sie in eine Vierwabenschleuder mit Handkurbel. Der Honig läuft durch ein Doppelsieb in einen Hobbock und ruht eine Woche, bevor er abgefüllt wird.
 
-Die Kinder aus der Töpferschule kommen zum Zuschauen herunter. Manche nehmen ein Stück Wabe auf einem Teller mit, andere sind lieber an den Setzkästen, und Aldaba lässt sie ihren Namen im Winkelhaken setzen und auf der Tiegelpresse drucken, neben dem Honigetikett.
+Die Kinder der Töpferschule kommen herunter, um zuzusehen. Manche nehmen ein Stück Wabe auf einem Teller mit, andere sind lieber an den Setzkästen, und Aldaba lässt sie ihren Namen im Winkelhaken setzen und auf der Tiegelpresse drucken, neben dem Honigetikett.
 
 „Ein Bienenstock ist wie ein Setzkasten“, sagt sie ihnen. „Alles hat seinen Platz. Wenn du weißt, wo es liegt, musst du nicht hinsehen.“
 

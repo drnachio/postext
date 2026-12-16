@@ -1,9 +1,9 @@
 // ═══ Postext Cookbook · Nº 160 · A magazine feature threaded through frames ═════
 // https://postext.dev/en/cookbook/magazine-threaded-frames
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: Generated With Diffusion Models
-// Fonts: Literata, Fraunces, Instrument Sans (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Literata, Fraunces, Instrument Sans (SIL OFL 1.1) · Needs postext ≥ 1.138.0
 //
-// A six-page feature of an invented city magazine, set as one composed page: an opening
+// A four-page feature of an invented city magazine, set as one composed page: an opening
 // spread whose frames are drawn in the config, and pages the text adds as it runs on.
 // Every word, the photo's id and the section name are in content.<lang>.md.
 import {
@@ -24,7 +24,6 @@ const palette = {
   rule: '#d8c6a6', // hairlines
   muted: '#6b6158', // running heads, credits
   paper: '#ffffff',
-  shade: '#1a1612', // the plate under the headline on the photo
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -53,7 +52,7 @@ const pushers = [
     placement: at('#entradilla', 'below', COLUMN - 27.5, 82) },
   // The skep's frame pushes with the shape of its picture, read from the PNG's alpha.
   { name: 'recorte', exclude: 'push', wrap: 'contour', layer: 2, width: mm(58),
-    placement: at('container', 'bottom-right', 9, -8) },
+    placement: at('container', 'bottom-right', 9, -11) },
 ];
 // #endregion
 
@@ -120,9 +119,14 @@ const header = { elements: [
 ] };
 // #endregion
 
-const body = { fontFamily: SERIF, fontSize: pt(9.8), lineHeight: pt(13.6), color: col('ink'),
+const body = { fontFamily: SERIF, fontSize: pt(9.5), lineHeight: pt(13.2), color: col('ink'),
   boldColor: col('ink'), italicColor: col('ink'), firstLineIndent: mm(4) };
 const config = {
+  canvasViewer: { pageGap: 0 }, // the Canvas joins the two pages of a spread
+  htmlViewer: { overrides: {
+    page: { margins: { left: mm(17), right: mm(17), mirror: false } },
+    header: { elements: [] },
+  } },
   locale: t({ es: 'es', en: 'en-gb', de: 'de' }),
   // Pictures with no number and no caption label: a magazine credits them in the text.
   resourceTypes: [{ id: 'foto', name: t({ es: 'Foto', en: 'Photo', de: 'Foto' }), shortLabel: '',
@@ -136,7 +140,8 @@ const config = {
   layout: { layoutType: 'single' },
   bodyText: {
     ...body, referenceColor: col('ink'), textAlign: 'justify', indentAfterHeading: false,
-    hyphenation: { enabled: true }, optimalLineBreaking: true, maxJustifyTracking: 12,
+    hyphenation: { enabled: true }, optimalLineBreaking: true,
+    minWordSpacing: 0.7, maxJustifyTracking: 18, hyphenateAcrossColumns: 'withinPage',
     avoidWidows: true, avoidOrphans: true, avoidRunts: true,
   },
   headings: {
@@ -144,9 +149,9 @@ const config = {
     levels: [
       { level: 1, fontSize: pt(58), lineHeight: pt(56), color: col('paper'), marginBottom: pt(0),
         breakBefore: { enabled: false } },
-      { level: 2, fontFamily: SANS, fontSize: pt(8.5), lineHeight: pt(13.6), fontWeight: 700,
+      { level: 2, fontFamily: SANS, fontSize: pt(8.5), lineHeight: pt(13.2), fontWeight: 700,
         letterSpacing: pt(1.4), textTransform: 'uppercase', color: col('honey'),
-        marginTop: pt(13.6), marginBottom: pt(0) },
+        marginTop: pt(13.2), marginBottom: pt(0) },
     ],
   },
   paragraphStyles: [
@@ -197,8 +202,10 @@ let skep = { id: 'cesto', typeId: 'foto', kind: 'bitmap', createdAt: 0, updatedA
     de: 'Ein Bienenkorb aus Stroh' }),
   contour: { threshold: 0.5, margin: mm(2.5) },
   bitmap: { fileId: 'skep-720.png', format: 'png', width: 720, height: 828 } };
-await loadImage('rooftop-1400.jpg', asset('rooftop-1400.jpg'));
-await loadImage('skep-720.png', asset('skep-720.png'));
+await Promise.all([
+  loadImage('rooftop-1400.jpg', asset('rooftop-1400.jpg')),
+  loadImage('skep-720.png', asset('skep-720.png')),
+]);
 // The layout reads pictures by size, never by pixels: the outline travels as a trace.
 const trace = await traceResourceContour(skep, imageBytes('skep-720.png'), 'image/png');
 skep = withContourTrace(skep, trace);
@@ -207,9 +214,9 @@ const resources = [photo, skep];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = {
-  Literata: ['400', '400i', '700'],
-  Fraunces: ['600', '600i'],
-  'Instrument Sans': ['600', '700'],
+  Literata: ['400', '400i'],
+  Fraunces: ['400i', '600'],
+  'Instrument Sans': ['400', '600', '700'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
