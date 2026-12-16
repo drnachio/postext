@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 167 · A piano score from MusicXML over several pages ═══════
 // https://postext.dev/en/cookbook/piano-score-from-musicxml
 // Code: MIT · Text: original (CC BY 4.0) · Music: Mutopia Project (public domain)
-// Fonts: Libre Caslon Text, Bodoni Moda, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Libre Caslon Text, Bodoni Moda, Archivo Narrow (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, initMusicEngine,
 } from 'https://esm.sh/postext';
@@ -38,7 +38,7 @@ const scoreStyle = {
   musicFont: 'Bravura', // the engraved plate look
   barNumbers: 'system', // a number at the head of each system, as editions print them
   spacing: 1.7, // about four bars to a system, eight systems to a piece
-  systemGap: mm(14), // room for the ledger lines above and below the grand staff
+  systemGap: mm(18), // room for ledger lines and pencil markings between grand staves
   marginTop: pt(LEAD),
   marginBottom: pt(0),
   minSystemsAtBreak: 2, // never one system alone at a foot or the head of a page
@@ -121,6 +121,13 @@ const footer = { elements: [] };
 // #endregion
 
 const config = {
+  // Screen edition (htmlViewer.overrides): continuous flow, fitted score, no print heads.
+  htmlViewer: { overrides: {
+    page: { margins: { left: mm(14), right: mm(14), mirror: false } },
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: mm(10) }] },
+    scoreStyle: { staffSize: mm(5.2), spacing: 1.7, systemGap: mm(10) },
+    header: { elements: [] }, footer: { elements: [] },
+  } },
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette,
   page: {
@@ -163,7 +170,7 @@ const markdown = await withScores(/* @content */ ''); // content.<lang>.md, then
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = {
-  'Libre Caslon Text': ['400', '400i', '700'],
+  'Libre Caslon Text': ['400', '400i'],
   'Bodoni Moda': ['500'],
   'Archivo Narrow': ['400', '500', '500i', '600', '700'],
 };

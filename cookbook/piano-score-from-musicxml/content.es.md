@@ -8,25 +8,25 @@ title: "Dos minuetos"
 
 ## Las piezas
 
-En 1725 Johann Sebastian Bach regaló a su mujer, Anna Magdalena, un cuaderno encuadernado de papel pautado en blanco. En los años siguientes ella y el resto de la casa lo llenaron de piezas para teclado, canciones y corales: dos partitas del propio Bach, arias, algunas marchas y polonesas, y obras de otros compositores que la familia tocaba en casa. Los dos minuetos de esta edición están copiados uno detrás de otro con la letra de Anna Magdalena, el primero en sol mayor y el segundo en sol menor.
+En 1725 Johann Sebastian Bach regaló a su esposa, Anna Magdalena, un volumen encuadernado de papel pautado en blanco. Durante los años siguientes, ella y el resto de la familia lo llenaron de piezas para teclado, canciones y corales: dos partitas del propio Bach, arias, marchas, polonesas y obras de otros autores que sonaban en casa. Los dos minuetos de esta edición aparecen uno tras otro con la letra de Anna Magdalena, el primero en sol mayor y el segundo en sol menor.
 
-Durante dos siglos ambos pasaron por obras de Bach. El catálogo Bach-Werke-Verzeichnis los incluye entre las obras dudosas, como Anh. 114 y Anh. 115, y el primero llegó a ser una de las piezas más conocidas de la enseñanza del piano con su nombre. En la década de 1970 aparecieron los dos en una suite para clave de Christian Petzold, organista en Dresde, y hoy se le atribuyen a él.
+Durante dos siglos ambos pasaron por obras de Bach. El catálogo Bach-Werke-Verzeichnis los recoge entre las atribuciones dudosas como Anh. 114 y Anh. 115, y el primero se convirtió bajo su nombre en una de las piezas más célebres de la pedagogía pianística. En la década de 1970 ambos fueron identificados en una suite para clave de Christian Petzold, organista de la Sophienkirche de Dresde, a quien hoy se atribuyen.
 
-Cada minueto tiene 32 compases en dos mitades de 16, y cada mitad se repite. El primero no se aleja de sol mayor y pasa por re mayor en su segunda mitad; el segundo le responde en sol menor y llega a si bemol mayor en la doble barra. Las danzas emparejadas de la época solían tocarse como un conjunto: minueto I, minueto II y de nuevo el minueto I sin repeticiones.
+Cada minueto consta de 32 compases en dos mitades repetidas de 16. El primero se mantiene en torno a sol mayor y modula brevemente a re mayor en su segunda mitad; el segundo responde en sol menor y cadencia en si bemol mayor ante la doble barra. Las danzas emparejadas de la época solían tocarse da capo: minueto I, minueto II y de nuevo el minueto I sin repeticiones.
 
 ## Esta edición
 
-Las notas siguen la edición de la Bach-Gesellschaft, tal como la introdujo Allen Garvin para el Mutopia Project, que la puso en el dominio público. Se han convertido a MusicXML 4.0 y se han revisado compás a compás frente a esa fuente: alturas, ritmos, alteraciones, las dos voces de los compases finales y las barras de las corcheas. Los adornos son los de la fuente, como la apoyatura del compás 8 y el becuadro de precaución del compás 24 del minueto I.
+El texto sigue la edición de la Bach-Gesellschaft tal como la transcribió Allen Garvin para el Mutopia Project (dominio público), convertida a MusicXML 4.0 y cotejada compás a compás en alturas, ritmos, alteraciones, voces y barrado. Los adornos respetan la fuente, incluidos la apoyatura del compás 8 y el becuadro de precaución del compás 24 del minueto I.
 
-Ni la fuente ni esta edición indican digitaciones, matices ni ligaduras. Los márgenes dejan sitio para anotarlos a lápiz a medida que el alumno los decida con su profesor.
+Ni la fuente ni esta edición prescriben digitaciones, matices ni ligaduras; los márgenes dejan sitio para anotarlos a lápiz durante el estudio.
 
 ## Notas de interpretación
 
-Un minueto de este tipo se siente a un pulso por compás y no a tres, en torno a negra = 120 a 132. Las negras suenan bien algo separadas y las corcheas ligadas, que es como los clavecinistas frasean la pieza; en el piano, el pedal con mesura, en las cadencias y poco más.
+Un minueto de este carácter se siente a un pulso por compás y no a tres, en torno a negra = 120–132. Las negras ligeramente articuladas frente a las corcheas ligadas evocan el fraseo del clave; en el piano, el pedal debe usarse con parquedad, a lo sumo en las cadencias.
 
-El mordente, el signo atravesado por una raya, es la nota principal, la inferior y otra vez la principal, rápido y a tiempo. El trino breve sin raya, en el compás 30 del minueto I y en los compases 8, 9, 15 y 31 del minueto II, empieza por la nota superior, a tiempo.
+El mordente atravesado por una raya alterna con rapidez a tiempo hacia la nota inferior. El trino breve sin raya —compás 30 del minueto I y compases 8, 9, 15 y 31 del minueto II— comienza por la nota superior, a tiempo.
 
-Cada minueto ocupa una doble página, así que no hay que pasar página dentro de una pieza. El único paso de página cae entre los dos minuetos, donde el intérprete puede tomar aliento.
+Cada minueto ocupa una doble página, sin pasos de página; el único giro cae entre ambas danzas.
 
 :::paragraphs{style="colophon"}
 Compuesto en Libre Caslon Text, Bodoni Moda y Archivo Narrow (SIL OFL). Música en Bravura (SIL OFL), grabada con Verovio. Notas según el Mutopia Project (dominio público).
