@@ -20,7 +20,7 @@ B05	Lazy Housewife	Judía de enrame sin hebra, cultivada en Alemania desde hacia
 = squash	Calabazas y melones	Subtotal de calabazas y melones
 S01	Luna y estrellas	Sandía verde oscuro moteada de estrellas amarillas y una luna. 95 días.	15	3.40
 S02	Blue Hubbard	Calabaza de invierno gris azulada de siete kilos; se guarda hasta abril. 100 días.	10	3.20
-S03	Cidra	Cucurbita ficifolia: frutos de carne blanca para el cabello de ángel. 120 días.	10	3.20
+S03	Cidra	*Cucurbita ficifolia*: frutos de carne blanca para el cabello de ángel. 120 días.	10	3.20
 S04	Piel de sapo	Melón de invierno de corteza moteada y carne dulce; se guarda meses. 95 días.	20	2.95
 S05	Tromboncino	Calabacín trepador de Liguria: verde en verano, maduro para el invierno. 80 días.	10	3.20
 = greens	Hojas y raíces	Subtotal de hojas y raíces

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 182 · An amendment shown struck through and underlined ═════
 // https://postext.dev/en/cookbook/amendment-redline
 // Code: MIT · Text: Pub. L. 105-298 and 17 U.S.C. (US Gov., PD); Constitución Española (BOE)
-// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.73.0
+// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.138.5
 // A comparative print: the law as it stood, each deletion ~~struck through~~ and each
 // insertion :underline[underlined], then the amended text in a box whose clauses hang.
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
@@ -54,7 +54,7 @@ const calloutStyles = [
   // The bill's own words: a red rule on top, clauses hung, no tint.
   { id: 'bill', backgroundEnabled: false,
     stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('accent') },
-    padding: pad(2.5, 0), body: clauses, keepTogether: false, // it may run on to the next page
+    padding: pad(1.5, 0), body: clauses, keepTogether: false, // it may run on to the next page
     // its title keeps its case: "(b)" stays "(b)"
     titleStyle: { ...label, textTransform: 'none', letterSpacing: pt(0.2), fontSize: pt(8.5),
       color: col('ink') } },
@@ -66,19 +66,20 @@ const calloutStyles = [
 
 // #region opener: a navy band off the top of the page, the kicker and title on it
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
-const BAND = 66; // mm from the trim top to the foot of the band
-const opener = { enabled: true, minHeight: mm(BAND - 22 + 6), marginBottom: pt(0), slot: {
+const BAND = 62; // mm from the trim top to the foot of the band
+const opener = { enabled: true, minHeight: mm(BAND - 22 + 7), marginBottom: pt(0), slot: {
   elements: [
     { kind: 'box', id: 'band', style: { backgroundColor: col('band') },
       placement: { ...at('bleed', 'top-left'), size: { width: 'fill', height: mm(BAND + 3) } } },
     { kind: 'text', id: 'kicker', content: '{attr.kicker}', ...label, color: col('pale'),
-      placement: { ...at('container', 'top-left', 0, 6), size: { width: mm(112) } } },
+      align: 'left',
+      placement: { ...at('container', 'top-left', 0, -4), size: { width: 'fill' } } },
     { kind: 'text', id: 'title', content: '{titleText}', fontFamily: SERIF, fontWeight: 700,
-      fontSize: pt(30), lineHeight: 1.05, color: col('paper'), align: 'left',
-      placement: { ...at('#kicker', 'below', 0, 3), size: { width: mm(112), height: 'auto' } } },
+      fontSize: pt(26.5), lineHeight: 1.08, color: col('paper'), align: 'left',
+      placement: { ...at('#kicker', 'below', 0, 3), size: { width: 'fill', height: 'auto' } } },
     { kind: 'text', id: 'dek', content: '{attr.dek}', fontFamily: SERIF, italic: true,
       fontSize: pt(10.5), lineHeight: 1.3, color: col('pale'), align: 'left',
-      placement: { ...at('#title', 'below', 0, 3.5), size: { width: mm(104), height: 'auto' } } },
+      placement: { ...at('#title', 'below', 0, 3.5), size: { width: mm(108), height: 'auto' } } },
   ] } };
 // #endregion
 
@@ -98,6 +99,13 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'top', 0,
   { ...folio, pages: 'opener', placement: at('container', 'top', 0, 9) })] };
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, no print heads or folios.
+const screen = {
+  header: { elements: [] },
+  footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+};
+
 const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette,
@@ -112,9 +120,9 @@ const config = {
     avoidWidows: true, avoidOrphans: true, avoidRunts: true,
   },
   headings: { fontFamily: SERIF, color: col('ink'), fontWeight: 700, levels: [
-    { level: 1, fontSize: pt(30), breakBefore: { parity: 'odd' }, advancedDesign: opener,
+    { level: 1, fontSize: pt(26.5), breakBefore: { parity: 'odd' }, advancedDesign: opener,
       marginBottom: pt(0) },
-    { level: 2, ...label, fontSize: pt(8.5), lineHeight: pt(LEAD), marginTop: pt(LEAD),
+    { level: 2, ...label, fontSize: pt(8.5), lineHeight: pt(LEAD), marginTop: pt(22),
       marginBottom: pt(LEAD / 2) },
     // A section catchline of the Code: bold serif, its turnovers hung under the title.
     { level: 3, fontSize: pt(10), lineHeight: pt(13), marginTop: pt(LEAD / 2),
@@ -130,6 +138,7 @@ const config = {
   calloutStyles,
   header,
   footer,
+  htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

@@ -5,14 +5,12 @@ import { type BlockMeasureContext, measureContentBlock } from '../../blocks/meas
 import { derivePartMeasureContext, type PartPlan } from '../../sections/parts.js';
 import type { OrderedListMetrics } from '../../text/lists.js';
 import type { ResolvedHeadingStyleConfig } from '../../../types.js';
-import { deriveSectionMeasureContext, deriveSectionGeometryConfig, headingStyleOf, headingIsHidden, type HeadingLevelResolver } from '../../sections/headingStyles.js';
+import { deriveSectionMeasureContext, deriveSectionGeometryConfig, headingIsHidden, stampHeadingExtras, type HeadingLevelResolver } from '../../sections/headingStyles.js';
 import { computePageMetrics, nextNonMarkerBlock, isMarkerBlock, type PageMetrics } from '../../blocks/buildHelpers.js';
 import { setMeasureWritingMode } from '../../../measure/vertical.js';
 import { pageHasContent, createPageWithColumns, FIT_EPS, type PlacementCursor } from '../../blocks/placement.js';
 import type { VDTBlock, VDTColumn, ResolvedConfig, VDTDocument } from '../../../vdt.js';
 import type { ContentBlock } from '../../../parse/index.js';
-import { plainTitleBreaks } from '../../../parse/inlineFormatting.js';
-import { withBookTitleBrackets } from '../../text/annotations.js';
 import { scoreInfoOf } from '../../resources/scoreBlocks.js';
 import { paragraphLayoutOf, paragraphStyleIdOf, type ParagraphContainerPlan } from '../../callouts/paragraphContainers.js';
 import { resolvedDirection } from '../../config.js';
@@ -85,21 +83,7 @@ export function createSections(deps: SectionsDeps) {
   /** Heading-style and contents-row stamps a placed block carries for the
    *  running heads (`computeSectionStyles`) and the contents' part rows. */
   const stampBlockExtras = (blk: VDTBlock, raw: ContentBlock): void => {
-    if (raw.type === 'heading') {
-      const style = headingStyleOf(raw, resolved);
-      if (style) {
-        blk.headingStyleId = style.id;
-        if (!style.numbered) blk.unnumbered = true;
-        if (!style.runningChapter && (raw.level ?? 1) === 1) blk.notRunningChapter = true;
-      }
-      // A letter-case transform changes what the lines print, not the
-      // title: keep it as written for the bookmarks (EF-81). A title citing
-      // a resource keeps the printed text, whose `:ref` label the source
-      // does not hold.
-      if (headingLevels.forBlock(raw)?.textTransform === 'uppercase' && !raw.spans.some((s) => s.ref)) {
-        blk.sourceTitle = plainTitleBreaks(withBookTitleBrackets(raw.text, raw.spans, resolved.cjk).text);
-      }
-    }
+    stampHeadingExtras(blk, raw, resolved, raw.type === 'heading' ? headingLevels.forBlock(raw) : undefined);
     if (raw.footnoteNote !== undefined) blk.footnoteNote = raw.footnoteNote;
     if (raw.bibEntry !== undefined) blk.bibEntry = raw.bibEntry;
     if (raw.glossEntry !== undefined) blk.glossEntry = raw.glossEntry;

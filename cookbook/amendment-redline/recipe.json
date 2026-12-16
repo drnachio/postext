@@ -21,6 +21,7 @@
       "page-role-filters",
       "mirrored-margins",
       "paragraph-styles",
+      "screen-overrides",
       "widows-orphans-runts",
       "pdf-export",
       "pdf-fonts"
@@ -28,10 +29,10 @@
   },
   "answers": ["Q215"],
   "gotchas": [],
-  "engine": { "postext": "1.73.0", "postextPdf": "1.73.0" },
+  "engine": { "postext": "1.138.5", "postextPdf": "1.138.5" },
   "kit": ["core", "fonts", "viewer", "pdf"],
   "sample": { "locales": ["en", "es"] },
-  "capture": { "hero": 1, "card": "loupe", "focus": { "page": 1, "x": 0.1, "y": 0.33, "w": 0.8, "h": 0.075 } },
+  "capture": { "hero": 1, "card": "loupe", "focus": { "page": 1, "x": 0.1, "y": 0.308, "w": 0.8, "h": 0.072 } },
   "credits": {
     "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
     "text": [
@@ -70,7 +71,7 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-11-10",
-  "updated": "2026-11-10",
+  "updated": "2026-12-16",
   "downloads": { "pdf": true },
   "folio": {
     "paper": { "type": "uncoated", "grammage": 80 },

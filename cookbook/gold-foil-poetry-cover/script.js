@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 188 · Gold foil on a deep-blue cover ═══════════════════════
 // https://postext.dev/en/cookbook/gold-foil-poetry-cover
 // Code: MIT · Text: Hopkins, Bécquer (public domain) · Nocturne: diffusion models
-// Fonts: Cormorant Garamond, Cinzel, Cormorant SC (SIL OFL 1.1) · Needs postext ≥ 1.85.1
+// Fonts: Cormorant Garamond, Cinzel, Cormorant SC (SIL OFL 1.1) · Needs postext ≥ 1.138.5
 //
 // A poetry chapbook with a hot-foil cover. The cover, the opener and the contents are set
 // in gold foil alone on deep-blue card; inside, on cream paper, the poems print in four
@@ -101,23 +101,21 @@ leader: { char: '. ', gap: mm(2) } };
 // #endregion
 
 // #region rules: inside, every rule is foil: a double rule over the head, a rule per poem
-const poem = { enabled: true, minHeight: mm(23), slot: { elements: [
+const poem = { enabled: true, minHeight: mm(27), slot: { elements: [
   text('title', '{titleText}', { ...caps(13, col('ink'), 0.1), lineHeight: 1.2 },
     at('container', 'top', 0, 6, { width: mm(90) })),
-  { ...rule('rule', 3.5, 12, 0.8, '#title', 'below') },
+  rule('rule', 15, 12, 0.8, 'container'),
   text('sub', '{attr.sub}', { fontFamily: 'Cormorant Garamond', italic: true, fontSize: pt(11),
-    color: col('muted') }, at('#rule', 'below', 0, 3)),
+    color: col('muted') }, at('container', 'top', 0, 18.5, { width: mm(90) })),
 ] } };
 const HEAD_Y = 12; // mm from the top edge to the running heads
 const headText = (id, content, parity, edge, x) => text(id, content, { ...caps(7.5,
   col('muted'), 0.18), align: edge.endsWith('left') ? 'left' : 'right', parity },
 at('page', edge, x, HEAD_Y));
 const header = { elements: [
-  // The double rule across the text block, a thick and a thin line 1 mm apart.
-  { ...rule('head-a', HEAD_Y + 5.5, TRIM_W - INNER - OUTER, 0.9, 'container', 'top'),
-    placement: at('page', 'top', 0, HEAD_Y + 5, { width: mm(TRIM_W - INNER - OUTER) }) },
-  { ...rule('head-b', 0, 0, 0.3), placement: at('page', 'top', 0, HEAD_Y + 6.2,
-    { width: mm(TRIM_W - INNER - OUTER) }) },
+  // The double rule across the text block, a thick and a thin line 1.2 mm apart.
+  rule('head-a', HEAD_Y + 5, TRIM_W - INNER - OUTER, 0.9),
+  rule('head-b', HEAD_Y + 6.2, TRIM_W - INNER - OUTER, 0.3),
   headText('verso', '{title}', 'even', 'top-left', OUTER),
   headText('recto', '{chapterTitle}', 'odd', 'top-right', -OUTER),
 ] };
@@ -139,14 +137,16 @@ const plate = { id: 'plate', numbered: false, toc: false, header: { elements: []
 
 // The colophon and the back cover go back to the blue card.
 const colophon = { ...onCard, id: 'colophon', breakBefore: { enabled: true, parity: 'odd' },
-  advancedDesign: { enabled: true, minHeight: mm(118), slot: { elements: [
-    rule('rule', 112, 14, 0.6) ] } } };
+  advancedDesign: { enabled: true, minHeight: mm(112), slot: { elements: [
+    rule('rule', 128, 14, 0.6) ] } } };
 const back = { ...onCard, ...flush, id: 'back', breakBefore: { enabled: true, parity: 'even' },
   advancedDesign: { enabled: true, minHeight: mm(TRIM_H), slot: { elements: [
     frame('outer', 9, 1.6), frame('inner', 11.5, 0.4),
     text('title', '{titleText}', caps(10), at('page', 'top', 0, 98)),
     rule('rule', 106, 10, 0.6),
   ] } } };
+// A short poem runs on under the one before it.
+const runOn = { id: 'run-on', breakBefore: { enabled: false }, marginTop: pt(LEAD) };
 
 // #region folio: a paperback in the hand, under studio lights that catch the foil
 const folio = {
@@ -158,7 +158,42 @@ const folio = {
 };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): container-fitted cards, no print breaks or folios.
+const onCol = (y, size) => at('container', 'top', 0, y, size);
+const box = (h) => ({ kind: 'box', id: 'outer', style: { borderColor: col('foil'),
+  borderWidth: pt(1.6) }, placement: at('container', 'top-left', 0, 0,
+  { width: 'fill', height: mm(h) }) });
+const inCol = (base, id, h, elements, extra) => ({ ...base, id, span: 'column',
+  breakBefore: { enabled: false }, ...extra,
+  advancedDesign: { enabled: true, minHeight: mm(h), slot: { elements } } });
+const sEls = (s, ys, ws) => s.advancedDesign.slot.elements.map((e, i) => ({ ...e,
+  placement: onCol(ys[i], ws[i] && { width: ws[i] }) }));
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false }, marginTop: pt(LEAD) }] },
+  headingStyles: [
+    inCol(onCard, 'cover', 110, [box(110),
+      ...cover.advancedDesign.slot.elements.slice(2).map((e, i) => ({ ...e,
+        ...(i === 1 && { fontSize: pt(36) }),
+        placement: onCol([14, 26, 60, 68, 94][i],
+          i === 2 ? { width: mm(22) } : { width: 'fill' }) }))],
+    { marginBottom: mm(6) }),
+    inCol(onCard, 'opener', 54, sEls(opener, [8, 16, 30, 48], [mm(50), 'fill', mm(92), mm(50)])),
+    { ...contentsPage, breakBefore: { enabled: false } },
+    inCol({ numbered: false, toc: false }, 'plate', 134, [
+      { ...plate.advancedDesign.slot.elements[0],
+        placement: onCol(3, { width: mm(80), height: mm(126) }) },
+      { ...plate.advancedDesign.slot.elements[1],
+        placement: onCol(0, { width: mm(86), height: mm(132) }) },
+    ], { marginTop: mm(8), marginBottom: mm(8) }),
+    inCol(onCard, 'colophon', 14, [rule('rule', 6, 14, 0.6, 'container')]),
+    inCol(onCard, 'back', 44, [box(44),
+      ...sEls(back, [0, 0, 15, 24], [0, 0, 'fill', mm(10)]).slice(2)], { marginTop: mm(10) }),
+    runOn,
+  ],
+};
+
+const config = {
   locale: t({ en: 'en-gb', es: 'es' }),
   colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 300,
@@ -168,12 +203,10 @@ const config = () => ({
   bodyText: { fontFamily: 'Cormorant Garamond', fontSize: pt(12.2), lineHeight: pt(LEAD),
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'left', firstLineIndent: pt(0), hyphenation: { enabled: true },
-    avoidWidows: true, avoidOrphans: true },
+    avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'Cinzel', fontWeight: 400, color: col('ink'), levels: [
     { level: 1, breakBefore: { enabled: true, parity: 'any' }, advancedDesign: poem }] },
-  headingStyles: [cover, opener, contentsPage, plate, colophon, back,
-    // A short poem runs on under the one before it.
-    { id: 'run-on', breakBefore: { enabled: false }, marginTop: pt(LEAD) }],
+  headingStyles: [cover, opener, contentsPage, plate, colophon, back, runOn],
   paragraphStyles: [
     { id: 'verse', fontFamily: 'Cormorant Garamond', fontSize: pt(12.2), lineHeight: pt(LEAD) },
     { id: 'colophon', fontFamily: 'Cormorant Garamond', italic: true, fontSize: pt(10.5),
@@ -183,7 +216,8 @@ const config = () => ({
   toc,
   print: PRINT,
   header, footer, folio,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // #region content: blue card around the cream leaves, as the binder gathers them
@@ -212,7 +246,7 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Shook Foil · a chapbook with a gold-foil cover',
   es: 'Rimas · un cuaderno con portada en oro en caliente' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes,

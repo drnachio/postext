@@ -385,7 +385,7 @@ const config: PostextConfig = {
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code>にすると、この枠を重なりチェックの対象外にします。この枠がほかの枠の上に描かれても下に描かれても<code>frameCovered</code>は出ず、<code>frameOutsideArea</code>も抑制されます。本文の上にイラストを重ねたい場合や、カードの端からバッジをわざとはみ出させたい場合に使います。<a href="#重なり繰り返しモジュールの警告">重なり、繰り返し、モジュールの警告</a>を参照してください。postext 1.48以降。</td>
+      <td><code>'allow'</code>にすると、この枠を重なりチェックの対象外にします。この枠がほかの枠の上に描かれても下に描かれても<code>frameCovered</code>は出ず、<code>frameOutsideArea</code>も抑制されます。postext 1.139以降は<code>decorationOverlap</code>の対象からも外れます。本文の上にイラストを重ねたい場合や、カードの端からバッジをわざとはみ出させたい場合に使います。<a href="#重なり繰り返しモジュールの警告">重なり、繰り返し、モジュールの警告</a>を参照してください。postext 1.48以降。</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -557,6 +557,12 @@ Postextは1回の組版の中でテンプレートを2段階で評価します�
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>テンプレートページの装飾専用です。枠に固定した要素を、中身やグループの再配置に関係なく、テンプレート上の元の位置にとどめます。柱、ノンブル、見出しデザインでは無視されます。</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code>（装飾のテキスト要素）</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>テンプレートページの装飾専用です。<code>'allow'</code>にすると、このテキスト要素を<code>decorationOverlap</code>の検査から外します。本文の背後にわざと置く透かしや大きな数字に使います。柱、ノンブル、見出しデザインでは無視されます。postext 1.139以降。</td>
     </tr>
   </tbody>
 </table>
@@ -1319,6 +1325,11 @@ Postextは多くの設定セクションで未知のキーを無視しますが�
       <td><code>frameOutsideArea</code></td>
       <td>枠が許容境界の外にはみ出しています。テキストが仕上がり線を越えた、塗りや画像が塗り足しを越えた、あるいは枠がアンカー先の親枠・グループ（<code>'#name'</code>の9点アンカーで内側に配置されたボックス）からはみ出した場合に出ます。越えた境界（<code>past</code>）と超過量（<code>excessMm</code>）が報告されます。<a href="/ja/docs/composed-pages#frameoutsidearea">テンプレートページ › frameOutsideArea</a>を参照してください。</td>
       <td>提示される修正案を適用してください（はみ出した枠への<code>maxHeight</code>追加、囲む親枠の<code>minHeight</code>引き上げ、高さを抑えての<code>overflow.continueIn: 'next-page'</code>、または<code>move</code>）。カードからわざと少しはみ出させるバッジには<code>overlap: 'allow'</code>を指定します。</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>枠の内容がテンプレートの装飾のテキスト要素とぶつかっています。二つの文字が重なって印刷されるか、枠の下に描かれた装飾のテキストが枠の塗りや画像に隠れています。多くは、編集や翻訳のあとに文章とともに伸びた<code>height: 'auto'</code>の枠です。枠、装飾要素（<code>element</code>、<code>elementPath</code>）、それぞれの最初の語、重なり面積（<code>overlapMm2</code>）が報告されます。<a href="/ja/docs/composed-pages#decorationoverlap">テンプレートページ › decorationOverlap</a>を参照してください。postext 1.139以降。</td>
+      <td>装飾のテキストを移動するか、枠に<code>maxHeight</code>を設定するか、文章を短くしてください。意図的な重なりなら、装飾のテキスト要素または枠に<code>overlap: 'allow'</code>を指定します。</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

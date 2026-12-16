@@ -8,7 +8,7 @@
   "packages/postext-sandbox/src/sidebar/sections/callouts/CalloutStylesSection/CalloutStyleCard.tsx": 1068,
   "packages/postext-sandbox/src/sidebar/sections/headings/HeadingStylesSection/HeadingStyleCard.tsx": 889,
   "packages/postext/src/index.ts": 859,
-  "packages/postext-sandbox/src/sidebar/sections/running/HeaderFooterSection/TextElementEditor.tsx": 841,
+  "packages/postext-sandbox/src/sidebar/sections/running/HeaderFooterSection/TextElementEditor.tsx": 824,
   "packages/postext-epub/src/reflowable/xhtml.ts": 807,
   "packages/postext-sandbox/src/sidebar/sections/writing/CjkSection.tsx": 750,
   "packages/postext-sandbox/src/sidebar/sections/text/CodeStyleSection.tsx": 709

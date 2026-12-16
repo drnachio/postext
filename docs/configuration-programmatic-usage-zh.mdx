@@ -236,6 +236,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>框按原位置绘制；超出裁切线的部分在成品中被裁除。</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>模板页中某个框的内容碰到了模板装饰中的文字元素（附带 <code>template</code>、<code>frame</code>、<code>configPath</code>、<code>element</code>、<code>elementPath</code>、<code>decorationText</code>、<code>text</code>、<code>overlapMm2</code>、<code>fenceIndex</code>、<code>locale</code>）。由排版阶段给出，附带 <code>pageIndex</code>，指向框的内容。在该元素或框上设 <code>overlap: 'allow'</code> 可排除这一对。自 postext 1.139 起。</td>
+      <td>双方按定义绘制；文字叠印在一起，或装饰文字被框遮住。</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>组版页面未绘制页码或书眉（<code>template</code>、<code>elementId</code>、<code>slot</code> 为 <code>'header'</code>、<code>'footer'</code> 或 <code>'decoration'</code>、<code>folio</code>、<code>side</code>、<code>drawnOn</code>、<code>siblings</code>），而同一模板、同一侧的其他 <code>siblings</code> 页面中有 <code>drawnOn</code> 页成功绘制了它：即 <code>header</code> 或 <code>footer</code> 中的文本，或装饰中读取 <code>&#123;pageNumber&#125;</code>、书眉名称或 <code>&#123;attr.x&#125;</code> 的文本。通过 <code>when</code> / <code>unless</code> 关闭该元素或槽位不含该元素的页面不计入统计；且至少需有两页实际绘制了它才会触发。由排版阶段给出，<code>pageIndex</code> 指向对应页面块。自 postext 1.53 起。</td>
       <td>该页印出时不带页码或书眉。若确需显示，请在该页面块上补充元素依赖的属性；若有意隐藏，请用 <code>when</code> 或 <code>unless</code> 显式关闭。</td>

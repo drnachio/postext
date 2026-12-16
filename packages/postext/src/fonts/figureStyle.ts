@@ -203,22 +203,26 @@ export function fontVariantNumeric(features: readonly FigureFeature[]): string {
 /** The quotes a family takes in a style attribute, as written or escaped. */
 const QUOTES = ["'", '&#39;', '&#x27;', '&apos;'];
 
-/** A `font:` value (`400 16px 'Lora@onum'`) whose family is a feature
- *  family in quotes, in the base family followed by the declaration of its
- *  figures; undefined for any other value. */
+/** A `font:` value (`400 16px 'Lora@onum'` or `400 16px 'Lora@onum', 'Noto Sans Math'`)
+ *  whose first quoted family is a feature or variation family, in the base family
+ *  (keeping any fallback families such as `symbolFont`) followed by its feature
+ *  declarations; undefined for any other value. */
 function featureFontValue(value: string): string | undefined {
+  if (!value.includes(SEPARATOR)) return undefined;
   for (const q of QUOTES) {
-    if (value.length < 2 * q.length || !value.endsWith(q)) continue;
-    const open = value.lastIndexOf(q, value.length - q.length - 1);
-    if (open < 0) return undefined;
-    const parts = featureFamilyParts(value.slice(open + q.length, value.length - q.length));
-    if (parts.features.length === 0 && parts.axes.length === 0 && !parts.instance) return undefined;
+    const open = value.indexOf(q);
+    if (open < 0) continue;
+    const close = value.indexOf(q, open + q.length);
+    if (close < 0) continue;
+    const raw = value.slice(open + q.length, close);
+    const parts = featureFamilyParts(raw);
+    if (parts.features.length === 0 && parts.axes.length === 0 && !parts.instance) continue;
     // A variation family (#2015): its axes, a named instance's included
     // once its file is noted, as `font-variation-settings`.
-    const axes = familyAxes(value.slice(open + q.length, value.length - q.length));
+    const axes = familyAxes(raw);
     const variations = axes.length > 0 ? `;font-variation-settings:${fontVariationSettings(axes).split('"').join(q)}` : '';
     const numeric = parts.features.length > 0 ? `;font-variant-numeric:${fontVariantNumeric(parts.features)}` : '';
-    return `${value.slice(0, open)}${q}${parts.family}${q}${numeric}${variations}`;
+    return `${value.slice(0, open)}${q}${parts.family}${q}${value.slice(close + q.length)}${numeric}${variations}`;
   }
   return undefined;
 }

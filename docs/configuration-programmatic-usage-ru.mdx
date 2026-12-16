@@ -236,6 +236,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>Фрейм рисуется на своём месте; всё, что выступает за обрез, при печати срезается.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>Содержимое фрейма макетной страницы касается текстового элемента оформления шаблона (<code>template</code>, <code>frame</code>, <code>configPath</code>, <code>element</code>, <code>elementPath</code>, <code>decorationText</code>, <code>text</code>, <code>overlapMm2</code>, <code>fenceIndex</code>, <code>locale</code>). Возникает при вёрстке с <code>pageIndex</code> и указывает на содержимое фрейма. <code>overlap: 'allow'</code> у элемента или у фрейма исключает пару. Начиная с postext 1.139.</td>
+      <td>Оба рисуются как заданы; тексты печатаются друг поверх друга, либо текст оформления остаётся скрытым под фреймом.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>Макетная страница пропускает колонцифру или колонтитул (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> или <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>), которые выводятся на <code>drawnOn</code> из <code>siblings</code> других страниц того же шаблона и той же стороны: речь о текстовом элементе <code>header</code> или <code>footer</code> либо об элементе оформления, читающем <code>&#123;pageNumber&#125;</code>, текущий заголовок или <code>&#123;attr.x&#125;</code>. Страницы, чьё ограждение отключает элемент через <code>when</code> / <code>unless</code> или у которых такого элемента нет в слоте, не учитываются; для срабатывания нужны хотя бы две соседние страницы с этим элементом. Возникает при вёрстке с <code>pageIndex</code> и указывает на ограждение страницы. Начиная с postext 1.53.</td>
       <td>Страница печатается без этого элемента. Задайте нужный атрибут на ограждении страницы или намеренно скройте элемент через <code>when</code> / <code>unless</code>.</td>

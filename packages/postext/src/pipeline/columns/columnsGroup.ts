@@ -27,6 +27,9 @@ export interface GalleyItem {
    *  relative to `y`. Absent for an item never cut (a figure, a table, a
    *  display formula, a nested box, a one-line paragraph). */
   lineBottoms?: number[];
+  /** Where the text of each of those lines starts (`CalloutCut.resume`,
+   *  #2275), when known. */
+  lineResumes?: (number | undefined)[];
   /** A heading under `headings.keepWithNext`: no cut right after it, so
    *  it never closes a column (#1019). */
   keepWithNext?: boolean;

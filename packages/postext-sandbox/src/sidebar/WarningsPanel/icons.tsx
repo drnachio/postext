@@ -94,6 +94,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'continueTargetMissing':
     case 'frameCovered':
     case 'frameOutsideArea':
+    case 'decorationOverlap':
     case 'folioMissing':
     case 'repeatOverflow':
     case 'lookUnknown':

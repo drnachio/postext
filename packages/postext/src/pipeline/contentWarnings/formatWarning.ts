@@ -7,7 +7,7 @@ import { MAX_PIN_PAGE_OFFSET } from '../../defaults/layout.js';
 import type { LayoutWarning, ContentWarning, ConfigWarning, RenderWarning } from '../../vdt.js';
 import type { HeadingDesignCut } from '../sections/headingDesignCuts.js';
 import { gfmWarningText } from './gfmWarnings.js';
-import { describeFitStep, describeFrameOverflowProposal, describeFrameCoverProposal, describeFrameOutsideProposal } from '../../composed/reflowLog.js';
+import { describeFitStep, describeFrameOverflowProposal, describeFrameCoverProposal, describeFrameOutsideProposal, decorationOverlapText } from '../../composed/reflowLog.js';
 import { diagramWarningText } from './diagramWarnings.js';
 import { mathWarningText } from './mathWarnings.js';
 import { conditionWarningText } from '../../conditions/warnings.js';
@@ -164,6 +164,7 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
         + `; or set overlap: 'allow' on either frame if the art is meant to sit over it`;
       break;
     }
+    case 'decorationOverlap': text = decorationOverlapText(w); break; // #2276
     case 'frameOutsideArea': {
       // Ink past the trim, the bleed or the box it is anchored inside (#1053).
       const past = w.past === 'trim' ? 'the trim (its text is cut there)' : w.past === 'bleed' ? 'the bleed' : `the ${w.past} "${w.target ?? ''}" it is anchored inside`;

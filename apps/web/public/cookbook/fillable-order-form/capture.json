@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "fillable-order-form",
-  "sourceHash": "a753fd926e5fd152c9ecb4ad98307f804a4e8ae77945d7c407cb9a176685beaf",
+  "sourceHash": "3706c72be6140d7f54fbd8e677dc218bfc2b0f48a46f3571905d28cb96c0cd86",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:50.348Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T08:33:17.708Z",
   "variants": {
     "en": {
-      "hash8": "226bdbcf",
-      "vdtHash": "4344a44526e3539ad801503f42a5932e12b159f5",
+      "hash8": "f3c8901c",
+      "vdtHash": "9a7964cc6f2985c98db9edea1ba89520fe8f07cc",
       "timings": {
-        "importMs": 3345,
-        "fontsMs": 587,
-        "buildMs": 88,
-        "totalMs": 6342,
+        "importMs": 1676,
+        "fontsMs": 97,
+        "buildMs": 90,
+        "totalMs": 2738,
         "builds": 1
       },
       "specimen": {
@@ -35,11 +35,13 @@
         },
         "families": [
           "Barlow Semi Condensed",
+          "Barlow Semi Condensed@lnum+tnum",
           "Libre Caslon Display",
-          "Libre Caslon Text"
+          "Libre Caslon Text",
+          "Libre Caslon Text@lnum+tnum"
         ],
         "pages": 4,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -50,7 +52,7 @@
           "h": 1286,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 191670,
+          "bytes": 191562,
           "alt": "Opening page 1: Seed List and Order Form."
         },
         {
@@ -61,7 +63,7 @@
           "h": 1286,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 90210,
+          "bytes": 90678,
           "alt": "Opening page 2: The 2027 List."
         },
         {
@@ -72,7 +74,7 @@
           "h": 1286,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 71488,
+          "bytes": 71100,
           "alt": "Page 3: WHAT YOU OWE."
         },
         {
@@ -83,7 +85,7 @@
           "h": 1286,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 53690,
+          "bytes": 52238,
           "alt": "Opening page 4: Your Details."
         }
       ],
@@ -115,18 +117,18 @@
       },
       "pdf": {
         "file": "fillable-order-form.pdf",
-        "bytes": 570894,
+        "bytes": 585274,
         "pages": 4
       },
       "sandbox": {
         "file": "fillable-order-form.postext",
-        "bytes": 372338,
+        "bytes": 373219,
         "folio": "31a0037d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "670a1985ec07a697",
-            "lines": "dee20caf9a9091a3"
+            "hash": "d714db68206595b8",
+            "lines": "59091a81165abed1"
           }
         ]
       },
@@ -143,6 +145,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -216,6 +219,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.chipStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.tableStyle",
           "layout",
           "layout.layoutType",
           "locale",
@@ -256,6 +268,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerBold",
           "tableStyle.headerColor",
@@ -273,6 +286,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -280,8 +294,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 348,
-        "designElements": 8,
+        "configLeaves": 552,
+        "designElements": 12,
         "directives": [
           ":::columns",
           "::resource",
@@ -298,6 +312,11 @@
           "table": 2
         },
         "fonts": [
+          {
+            "family": "Barlow Semi Condensed@lnum+tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Barlow Semi Condensed",
             "weight": 400,
@@ -319,6 +338,16 @@
             "style": "normal"
           },
           {
+            "family": "Libre Caslon Text@lnum+tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Libre Caslon Text@lnum+tnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
             "family": "Libre Caslon Text",
             "weight": 400,
             "style": "italic"
@@ -327,17 +356,13 @@
             "family": "Libre Caslon Text",
             "weight": 400,
             "style": "normal"
-          },
-          {
-            "family": "Libre Caslon Text",
-            "weight": 700,
-            "style": "normal"
           }
         ],
         "features": [
           "callout-columns",
           "chips",
           "citation-styles",
+          "figure-styles",
           "form-fields",
           "heading-attributes",
           "heading-styles",
@@ -349,6 +374,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "tab-stops",
           "unnumbered-headings"
@@ -361,22 +387,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.84
+          "worst": 1.83
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -391,13 +407,13 @@
       }
     },
     "es": {
-      "hash8": "14900d8a",
-      "vdtHash": "3c45823901a6eedffb9a4034f2d775557afd3edc",
+      "hash8": "274d8e2d",
+      "vdtHash": "48de0051fec4dd514d533cb48770fcdde1812794",
       "timings": {
-        "importMs": 1050,
-        "fontsMs": 145,
-        "buildMs": 90,
-        "totalMs": 2932,
+        "importMs": 1736,
+        "fontsMs": 61,
+        "buildMs": 96,
+        "totalMs": 2741,
         "builds": 1
       },
       "specimen": {
@@ -415,11 +431,13 @@
         },
         "families": [
           "Barlow Semi Condensed",
+          "Barlow Semi Condensed@lnum+tnum",
           "Libre Caslon Display",
-          "Libre Caslon Text"
+          "Libre Caslon Text",
+          "Libre Caslon Text@lnum+tnum"
         ],
         "pages": 4,
-        "ownLines": 180
+        "ownLines": 179
       },
       "pages": [
         {
@@ -430,7 +448,7 @@
           "h": 1286,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 201148,
+          "bytes": 200638,
           "alt": "Página de apertura 1: Lista de semillas y hoja de pedido."
         },
         {
@@ -441,7 +459,7 @@
           "h": 1286,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88392,
+          "bytes": 87904,
           "alt": "Página de apertura 2: La lista de 2027."
         },
         {
@@ -452,7 +470,7 @@
           "h": 1286,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 75902,
+          "bytes": 76472,
           "alt": "Página 3: LO QUE PAGAS."
         },
         {
@@ -463,7 +481,7 @@
           "h": 1286,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 58990,
+          "bytes": 57440,
           "alt": "Página de apertura 4: Tus datos."
         }
       ],
@@ -495,18 +513,18 @@
       },
       "pdf": {
         "file": "fillable-order-form.pdf",
-        "bytes": 570697,
+        "bytes": 589602,
         "pages": 4
       },
       "sandbox": {
         "file": "fillable-order-form.postext",
-        "bytes": 373496,
+        "bytes": 374488,
         "folio": "31a0037d",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ac2defd00eece17c",
-            "lines": "b48768b05d63b98c"
+            "hash": "d5dbeb5da067320b",
+            "lines": "3e45091bb3344a6b"
           }
         ]
       },
@@ -523,6 +541,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -596,6 +615,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.chipStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.paragraphStyles",
+          "htmlViewer.overrides.tableStyle",
           "layout",
           "layout.layoutType",
           "locale",
@@ -636,6 +664,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerBold",
           "tableStyle.headerColor",
@@ -653,6 +682,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -660,8 +690,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 348,
-        "designElements": 8,
+        "configLeaves": 552,
+        "designElements": 12,
         "directives": [
           ":::columns",
           "::resource",
@@ -678,6 +708,11 @@
           "table": 2
         },
         "fonts": [
+          {
+            "family": "Barlow Semi Condensed@lnum+tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Barlow Semi Condensed",
             "weight": 400,
@@ -699,6 +734,21 @@
             "style": "normal"
           },
           {
+            "family": "Libre Caslon Text@lnum+tnum",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Libre Caslon Text@lnum+tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Libre Caslon Text@lnum+tnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
             "family": "Libre Caslon Text",
             "weight": 400,
             "style": "italic"
@@ -707,17 +757,13 @@
             "family": "Libre Caslon Text",
             "weight": 400,
             "style": "normal"
-          },
-          {
-            "family": "Libre Caslon Text",
-            "weight": 700,
-            "style": "normal"
           }
         ],
         "features": [
           "callout-columns",
           "chips",
           "citation-styles",
+          "figure-styles",
           "form-fields",
           "heading-attributes",
           "heading-styles",
@@ -729,6 +775,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "tab-stops",
           "unnumbered-headings"
@@ -747,11 +794,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

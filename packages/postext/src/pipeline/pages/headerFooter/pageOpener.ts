@@ -5,7 +5,7 @@
 import type { PageFurnitureTurn } from './pageFurnitureTurn.js';
 import type { VDTDocument, ResolvedConfig, VDTBlock, VDTColumn, VDTPage } from '../../../vdt.js';
 import type { PageMarks } from '../placeholders.js';
-import { type HeadingLevelResolver, headingIsHidden } from '../../sections/headingStyles.js';
+import { type HeadingLevelResolver, flowHeadingStyleId, headingIsHidden } from '../../sections/headingStyles.js';
 import { findOpenerHeading, markedTitleFields, openerContainerBbox, defaultOpenerTitle } from './openerTitle.js';
 import { synthesiseDefaultOpenerSlot, synthesiseDefaultTocPartSlot } from './defaultSlots.js';
 import type { DesignPlaceholderContext } from '../../../design/placeholders.js';
@@ -48,7 +48,7 @@ export function createPageOpener(deps: PageOpenerDeps) {
     } = pageTurn;
     const opener = findOpenerHeading(pageTurn.page, headingLevels);
     if (opener) {
-      const level = headingLevels.forLevel(opener.level, opener.block.headingStyleId);
+      const level = headingLevels.forLevel(opener.level, flowHeadingStyleId(opener.block));
       if (level) {
         const designed = level.advancedDesign.enabled && level.advancedDesign.slot.elements.length > 0;
         // The default opener prints the heading's runs (`marked`); a
@@ -122,7 +122,7 @@ export function createPageOpener(deps: PageOpenerDeps) {
       const inBox = block.containerId !== undefined;
       const own = inBox ? block.boxDesign : undefined;
       if (inBox && !own) return;
-      const lvl = headingLevels.forLevel(block.headingLevel, own ? own.styleId : block.headingStyleId);
+      const lvl = headingLevels.forLevel(block.headingLevel, own ? own.styleId : flowHeadingStyleId(block));
       if (!lvl) return;
       const attrs = own ? own.attrs : block.attrs;
       // A page-span heading opened mid-page (`spanBreak: false`, #539)

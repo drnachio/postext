@@ -343,3 +343,25 @@ describe('fixed layout of a spread template (#861)', () => {
     expect(p2).toContain('background:#f2d3c0;');
   });
 });
+
+describe('fixed layout navigation of a composed page (#2277)', () => {
+  it('lists the headings of its frames in source order, a hidden one left out', async () => {
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const template = { id: 'pair', frames: [{ name: 'story', flow: true, width: mm(60) }, { name: 'side', width: mm(40), placement: { anchor: { to: '#story' as const, edge: 'right' as const } } }] };
+    const md = '::::page{template="pair"}\n\n# Framed chapter\n\nThe story.\n\n# Quiet {hidden=true}\n\n## Method\n\nMore of the story.\n\n:::frame{slot="side"}\n## Aside\n\nBeside it.\n:::\n\n::::';
+    const docs = layOutBook([md], { pageTemplates: [template] } as never);
+    expect(docs[0]!.pages[0]!.columns.flatMap((c) => c.blocks)).toEqual([]);
+    const pub = await buildFixedPublication(docs, { layout: 'fixed', metadata: { title: 'T', language: 'en' } });
+    expect(pub.toc.map((t) => t.label)).toEqual(['Framed chapter']);
+    expect(pub.toc[0]!.children?.map((t) => t.label)).toEqual(['Method', 'Aside']);
+  });
+
+  it('clips bleed-offset pages on body by setting overflow:hidden on html as well (#2281)', async () => {
+    const docs = layOutBook(['# Bleed\n\nBody copy.'], {
+      page: { cutLines: { enabled: true, bleed: { value: 3, unit: 'mm' } } },
+    } as never);
+    const pub = await buildFixedPublication(docs, { layout: 'fixed', metadata: { title: 'T', language: 'en' } });
+    const css = String(pub.items.find((i) => i.href === 'styles/fixed.css')!.data);
+    expect(css).toContain('html, body { margin: 0; padding: 0; overflow: hidden; }');
+  });
+});

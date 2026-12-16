@@ -9,7 +9,8 @@
  */
 
 import type { ContentBlock } from '../../parse/index.js';
-import { plainSpans } from '../../parse/inlineFormatting.js';
+import { plainSpans, plainTitleBreaks } from '../../parse/inlineFormatting.js';
+import { withBookTitleBrackets } from '../text/annotations.js';
 import { withBookBrackets } from '../../parse/annotations.js';
 import type { ResolvedHeadingLevelConfig, ResolvedHeadingStyleConfig, WritingMode } from '../../types.js';
 import type { ResolvedConfig, VDTBlock } from '../../vdt.js';
@@ -30,6 +31,38 @@ export function headingStyleOf(
   const id = block.attrs?.style;
   if (!id) return undefined;
   return resolved.headingStyles.find((s) => s.id === id);
+}
+
+/** What a laid-out heading carries of its source for the outline, the
+ *  running marks and the other renditions, in the running text and in a
+ *  box or a composed page's frame alike (#2277): its style (`numbered:
+ *  false`, `runningChapter: false` on a level-1 heading) and, when its
+ *  level or style prints it in capitals (`level`, its resolved level),
+ *  the title as written (EF-81). A title citing a resource keeps the
+ *  printed text, whose `:ref` label the source does not hold. */
+export function stampHeadingExtras(
+  blk: VDTBlock,
+  raw: ContentBlock,
+  resolved: ResolvedConfig,
+  level: Pick<ResolvedHeadingLevelConfig, 'textTransform'> | undefined,
+): void {
+  if (raw.type !== 'heading') return;
+  const style = headingStyleOf(raw, resolved);
+  if (style) {
+    blk.headingStyleId = style.id;
+    if (!style.numbered) blk.unnumbered = true;
+    if (!style.runningChapter && (raw.level ?? 1) === 1) blk.notRunningChapter = true;
+  }
+  if (level?.textTransform === 'uppercase' && !raw.spans.some((s) => s.ref)) {
+    blk.sourceTitle = plainTitleBreaks(withBookTitleBrackets(raw.text, raw.spans, resolved.cjk).text);
+  }
+}
+
+/** The heading style a heading opens a styled section, a page opener or
+ *  a page role with: none for a heading set in a box or a frame (#906),
+ *  which carries its style for the outline and the anchors only. */
+export function flowHeadingStyleId(block: Pick<VDTBlock, 'headingStyleId' | 'containerId'>): string | undefined {
+  return block.containerId === undefined ? block.headingStyleId : undefined;
 }
 
 /** Memo of {@link headingMarksFor}: per parsed array, the plain headings
@@ -253,7 +286,8 @@ export function computeSectionStyles(
       byPage.set(lastPageIndex, current?.style);
     }
     if (b.type === 'heading' && b.headingLevel !== undefined) {
-      const style = b.headingStyleId ? resolved.headingStyles.find((s) => s.id === b.headingStyleId) : undefined;
+      const styleId = flowHeadingStyleId(b);
+      const style = styleId ? resolved.headingStyles.find((s) => s.id === styleId) : undefined;
       let changed = false;
       if (style && opensSection(style)) { current = { style, level: b.headingLevel }; changed = true; }
       else if (current && (b.headingLevel <= current.level || current.style.sectionEnd === 'heading')) { current = undefined; changed = true; }

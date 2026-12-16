@@ -810,6 +810,7 @@ describe("package exports", () => {
       "lineTextAlign",
       "leaderRuleGeometry",
       "DEFAULT_CENTRAL_BASELINE",
+      "pageHeadingBlocks",
       "verticalOrientation",
       "verticalRuns",
       "uaxVerticalOrientation",

@@ -1,8 +1,8 @@
 Sign	Read as	Put into use by
-∈	is a member of	Giuseppe Peano, *Arithmetices principia*, 1889, as ε, for Greek *esti*, “is”
-∪ ∩	union, intersection	Peano, *Calcolo geometrico*, 1888
-∃	there is	Peano, *Formulaire de mathématiques*, volume II, 1897
+∪, ∩	union, intersection	Giuseppe Peano, *Calcolo geometrico*, 1888
+∈	is a member of	Peano, *Arithmetices principia*, 1889, as ε, for Greek *esti*, “is”
 ℵ	aleph	Georg Cantor, *Mathematische Annalen*, 1895
+∃	there is	Peano, *Formulaire de mathématiques*, volume II, 1897
 ∨	or	Whitehead and Russell, *Principia Mathematica*, 1910
 →	if … then	Hilbert and Ackermann, *Grundzüge der theoretischen Logik*, 1928
 ¬	not	Arend Heyting, on intuitionistic logic, 1930

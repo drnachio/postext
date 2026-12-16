@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "art-plates-to-the-bleed",
-  "sourceHash": "d961b3f9bfcddce45c75a16a17e7fa313b61856bc2798ee14c7b7fe2a5746213",
+  "sourceHash": "64675b3dba01d1d5a6a5540be87b6fca456d5f2246eb5673dae558036c72414f",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.587Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T09:06:39.915Z",
   "variants": {
     "en": {
-      "hash8": "20f565fe",
-      "vdtHash": "90e0eb353db821bd5b261c3bd11d32962f23ae6e",
+      "hash8": "27e77d1a",
+      "vdtHash": "f658773f96c876760507e54a0d7038abe4ecf64c",
       "timings": {
-        "importMs": 1316,
-        "fontsMs": 250,
-        "buildMs": 16,
-        "totalMs": 3208,
+        "importMs": 548,
+        "fontsMs": 99,
+        "buildMs": 65,
+        "totalMs": 1423,
         "builds": 1
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1192,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 64474,
+          "bytes": 64250,
           "alt": "Opening page 1: A Window on the Left."
         },
         {
@@ -152,18 +152,18 @@
       },
       "pdf": {
         "file": "art-plates-to-the-bleed.pdf",
-        "bytes": 1528514,
+        "bytes": 1528505,
         "pages": 7
       },
       "sandbox": {
         "file": "art-plates-to-the-bleed.postext",
-        "bytes": 1481843,
+        "bytes": 1482013,
         "folio": "b54b554f",
         "chapters": [
           {
             "pages": 7,
-            "hash": "4d988eb4dc3b6dc8",
-            "lines": "2fd557b3d9f500d1"
+            "hash": "6b1bae8c457b6c62",
+            "lines": "07b4f6208c1dab4c"
           }
         ]
       },
@@ -250,6 +250,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -299,13 +305,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 230,
+        "configLeaves": 253,
         "designElements": 9,
         "directives": [
           ":::paragraphs"
@@ -375,6 +382,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "title-line-breaks"
         ],
         "suggestedLevel": 3
@@ -392,16 +400,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -415,13 +413,13 @@
       }
     },
     "es": {
-      "hash8": "0190cdbf",
+      "hash8": "593c3fb7",
       "vdtHash": "a76a802c14782a28c23a8de044959fbe512acc6f",
       "timings": {
-        "importMs": 1298,
-        "fontsMs": 123,
-        "buildMs": 22,
-        "totalMs": 3193,
+        "importMs": 539,
+        "fontsMs": 85,
+        "buildMs": 71,
+        "totalMs": 1409,
         "builds": 1
       },
       "specimen": {
@@ -561,7 +559,7 @@
       },
       "sandbox": {
         "file": "art-plates-to-the-bleed.postext",
-        "bytes": 1481965,
+        "bytes": 1482138,
         "folio": "b54b554f",
         "chapters": [
           {
@@ -654,6 +652,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -703,13 +707,14 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 230,
+        "configLeaves": 253,
         "designElements": 9,
         "directives": [
           ":::paragraphs"
@@ -779,6 +784,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "title-line-breaks"
         ],
         "suggestedLevel": 3
@@ -795,16 +801,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

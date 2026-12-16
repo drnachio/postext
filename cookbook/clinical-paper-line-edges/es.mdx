@@ -5,7 +5,7 @@ plain: "En una columna justificada estrecha, una llamada como [2, 3] puede queda
 description: "citationBreaks y operatorBreaks en dos pruebas de un artículo clínico: 'warn' lista y marca cada corte; 'avoid' lo encarece en los deméritos de Knuth–Plass."
 question: "¿Cómo evito que una llamada bibliográfica o un estadístico como p < 0,05 se parta al final de una línea?"
 aliases: ["cortes de cita", "llamada bibliográfica a principio de línea", "cita sola en la línea", "estadísticos partidos", "valor p partido", "signo igual a final de línea", "citationBreaks", "operatorBreaks", "citationBreakPenalty", "operatorBreakPenalty", "Vancouver", "artículo clínico", "corrección de pruebas"]
-pageNotes: { "1": "Primeras pruebas, página 211: una banda ámbar pálido bajo específica, al final de una línea cuya cita [4, 5] se parte entre esa línea y la siguiente.", "2": "Primeras pruebas, página 212: kappa al final de una línea y = 0,84 al principio de la siguiente, marcados.", "3": "La última página de las primeras pruebas: anteriores y CP+ marcados en la discusión, la bibliografía y una papeleta titulada PRIMERAS PRUEBAS: CONSULTAS con cuatro cortes.", "6": "La última página de las segundas pruebas: CP+ = 19,19 ya en una sola línea, y la papeleta lista el único corte que queda, anteriores [4, sobre 5], en la página 213." }
+pageNotes: { "1": "Primeras pruebas, página 211: una banda ámbar pálido bajo específica [4, 5], cuya cita se parte entre dos líneas.", "2": "Primeras pruebas, página 212: kappa al final de una línea y = 0,84 al principio de la siguiente, marcados.", "3": "La última página de las primeras pruebas: anteriores [4, 5] y CP+ = marcados en la discusión, la bibliografía y una papeleta titulada PRIMERAS PRUEBAS: CONSULTAS con cuatro cortes.", "6": "La última página de las segundas pruebas: anteriores [4, 5] ya en una sola línea, y la papeleta lista el único corte que queda, Con CP+ sobre = 19,19, en la página 213." }
 ---
 
 ## Lo que vas a componer
@@ -24,7 +24,7 @@ La penalización por omisión, 10000, es lo que cuesta una línea estirada hasta
 
 <Excerpt region="marks" />
 
-Cada aviso trae su clase, la cita o el signo, el texto de las dos líneas, la posición en el texto fuente de la primera y la página. El script busca esas dos líneas en el documento compuesto y envuelve el corte en `:mark[…]`: la palabra anterior a la cita y la cita, o el signo y el número del otro lado. Una marca pinta una banda bajo el texto y deja los cortes donde estaban. La banda no llega al número que genera el estilo de citas, así que en la página solo se marca la palabra anterior.
+Cada aviso trae su clase, la cita o el signo, el texto de las dos líneas, la posición en el texto fuente de la primera y la página. El script busca esas dos líneas en el documento compuesto y envuelve el corte en `:mark[…]`: la palabra anterior a la cita y la cita, o el signo y el número del otro lado. Una marca pinta una banda bajo el texto, incluido el número que genera el estilo de citas, y deja los cortes donde estaban.
 
 <PageShot page={2} crop="0,0.58,1,0.9" caption="Primeras pruebas, página 212: kappa al final de una línea y = 0,84 al principio de la siguiente." />
 
@@ -36,7 +36,7 @@ Cada prueba se compone dos veces. La primera composición encuentra los cortes; 
 
 <PageShot page={6} crop="0,0.7,1,0.82" caption="Segundas pruebas, página 213: la papeleta lista un corte en todo el artículo." />
 
-El corte que queda en español es *anteriores [4,* sobre *5]*, en la página 213. En la edición inglesa las primeras pruebas encuentran tres, entre ellos *LR− =* sobre *0.09* dos veces, y las segundas dejan uno, *first* sobre *[2, 3]*.
+El corte que queda en español es *Con CP+* sobre *= 19,19*, en la página 213. En la edición inglesa las primeras pruebas encuentran tres, entre ellos *LR− =* sobre *0.09* dos veces, y las segundas dejan uno, *first* sobre *[2, 3]*.
 
 ### 4 · Llamadas numeradas entre corchetes
 

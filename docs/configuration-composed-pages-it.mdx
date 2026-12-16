@@ -384,7 +384,7 @@ Se il modello definisce una `grid`, la cornice si posiziona nella cella indicata
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td>Imposta <code>'allow'</code> per escludere la cornice dai controlli di sovrapposizione: né <code>frameCovered</code> (che la cornice stia sopra o sotto l’altra) né <code>frameOutsideArea</code> vengono segnalati per essa. Ideale per illustrazioni sovrapposte al testo o bollini sporgenti a metà fuori dalla scheda. Vedi <a href="#avvisi-di-sovrapposizione-ripetizione-e-moduli">Avvisi di sovrapposizione, ripetizione e moduli</a>. Da postext 1.48.</td>
+      <td>Imposta <code>'allow'</code> per escludere la cornice dai controlli di sovrapposizione: né <code>frameCovered</code> (che la cornice stia sopra o sotto l’altra) né <code>frameOutsideArea</code> vengono segnalati per essa. Da postext 1.139 la esclude anche da <code>decorationOverlap</code>. Ideale per illustrazioni sovrapposte al testo o bollini sporgenti a metà fuori dalla scheda. Vedi <a href="#avvisi-di-sovrapposizione-ripetizione-e-moduli">Avvisi di sovrapposizione, ripetizione e moduli</a>. Da postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -554,6 +554,12 @@ Se il testo di una cornice supera l’altezza della fila, la cornice negozia aut
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>Nella decorazione di una pagina composta: mantiene un elemento ancorato a una cornice nella posizione originaria definita dal modello, ignorando crescita del contenuto o spostamenti del gruppo. Ignorato in testatine, piè di pagina e grafica dei titoli.</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code> (elemento di testo della decorazione)</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>Nella decorazione di una pagina composta: <code>'allow'</code> esclude questo elemento di testo dal controllo <code>decorationOverlap</code>, per una filigrana o un grande numero messo di proposito dietro il testo. Ignorato in testatine, piè di pagina e grafica dei titoli. Da postext 1.139.</td>
     </tr>
   </tbody>
 </table>
@@ -1314,6 +1320,11 @@ Questi avvisi nascono dall’impaginazione effettiva o dal Markdown della pagina
       <td><code>frameOutsideArea</code></td>
       <td>Una cornice fuoriesce dal proprio contenitore: il testo supera il rifilo, il riempimento o le immagini superano l’abbondanza, oppure una sua parte deborda dalla cornice o dal gruppo in cui è ancorata (un ancoraggio a nove punti su <code>'#name'</code> il cui punto cade dentro quel riquadro). <code>past</code> indica il limite superato e <code>excessMm</code> di quanto. Vedi <a href="/it/docs/composed-pages#frameoutsidearea">Pagine composte › frameOutsideArea</a>.</td>
       <td>Applica una delle proposte: imposta un <code>maxHeight</code> sulla cornice, un <code>minHeight</code> sulla cornice contenitore, usa <code>overflow.continueIn: 'next-page'</code> con un’altezza inferiore, oppure applica un <code>move</code>. Per un bollino sporgente di proposito dalla scheda imposta <code>overlap: 'allow'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>Il contenuto di una cornice tocca un elemento di testo della decorazione del modello: i due testi si stampano uno sopra l’altro, oppure il riempimento o un’immagine di una cornice nasconde un testo della decorazione disegnato sotto le cornici. Di solito è una cornice con <code>height: 'auto'</code> cresciuta con il testo dopo una modifica o una traduzione. Riporta la cornice, l’elemento della decorazione (<code>element</code>, <code>elementPath</code>), le prime parole di ciascuno e l’area (<code>overlapMm2</code>). Vedi <a href="/it/docs/composed-pages#decorationoverlap">Pagine composte › decorationOverlap</a>. Da postext 1.139.</td>
+      <td>Sposta il testo della decorazione, imposta un <code>maxHeight</code> sulla cornice oppure accorcia il testo. Per una sovrapposizione voluta imposta <code>overlap: 'allow'</code> sull’elemento di testo della decorazione o sulla cornice.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

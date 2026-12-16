@@ -5,7 +5,7 @@ plain: "In einer schmalen Spalte im Blocksatz kann ein Verweis wie [2, 3] allein
 description: "citationBreaks und operatorBreaks in zwei Korrekturen eines Fachartikels: 'warn' listet und markiert jeden Umbruch, 'avoid' erhöht seine Knuth–Plass-Kosten."
 question: "Wie verhindere ich, dass ein Literaturverweis oder ein Wert wie p < 0,05 am Zeilenende umbricht?"
 aliases: ["Verweisumbruch", "Literaturverweis am Zeilenanfang", "Verweisnummer allein in der Zeile", "getrennter Statistikwert", "p-Wert umbrochen", "Gleichheitszeichen am Zeilenende", "citationBreaks", "operatorBreaks", "citationBreakPenalty", "operatorBreakPenalty", "Vancouver", "klinischer Fachartikel", "Korrekturlesen"]
-pageNotes: { "1": "Erste Korrektur, Seite 211: blasse bernsteinfarbene Bänder unter = 0.09, über zwei Zeilen des Abstracts getrennt, und unter first am Ende einer Zeile, deren nächste mit [2, 3] beginnt.", "3": "Die letzte Seite der ersten Korrektur: LR− = am Zeilenende markiert, das Literaturverzeichnis und ein Zettel mit dem Titel FIRST PROOF: QUERIES, der drei Umbrüche auflistet.", "6": "Die letzte Seite der zweiten Korrektur: LR− = 0.09 steht jetzt in einer Zeile, und der Zettel listet den einen verbliebenen Umbruch, first über [2, 3] auf Seite 211." }
+pageNotes: { "1": "Erste Korrektur, Seite 211: blasse bernsteinfarbene Bänder unter = 0.09, über zwei Zeilen des Abstracts getrennt, und unter first [2, 3], über zwei Zeilen der Einleitung getrennt.", "3": "Die letzte Seite der ersten Korrektur: LR− = am Zeilenende markiert, das Literaturverzeichnis und ein Zettel mit dem Titel FIRST PROOF: QUERIES, der drei Umbrüche auflistet.", "6": "Die letzte Seite der zweiten Korrektur: LR− = 0.09 steht jetzt in einer Zeile, und der Zettel listet den einen verbliebenen Umbruch, first über [2, 3] auf Seite 211." }
 ---
 
 ## Was Sie setzen
@@ -24,7 +24,7 @@ Die voreingestellte Strafe, 10000, entspricht den Kosten einer Zeile, die bis an
 
 <Excerpt region="marks" />
 
-Jede Warnung enthält ihre Art, den Verweis oder das Zeichen, den Text der beiden Zeilen, die Position der ersten im Quelltext und die Seite. Das Skript sucht diese beiden Zeilen im gesetzten Dokument und umschließt den Umbruch mit `:mark[…]`: das Wort vor dem Verweis und den Verweis, oder das Zeichen und die Zahl auf seiner anderen Seite. Eine Markierung malt ein Band unter den Text und lässt die Umbrüche, wo sie waren. Das Band reicht nicht bis zu der Nummer, die der Zitierstil erzeugt; auf der Seite ist deshalb nur das Wort davor markiert.
+Jede Warnung enthält ihre Art, den Verweis oder das Zeichen, den Text der beiden Zeilen, die Position der ersten im Quelltext und die Seite. Das Skript sucht diese beiden Zeilen im gesetzten Dokument und umschließt den Umbruch mit `:mark[…]`: das Wort vor dem Verweis und den Verweis, oder das Zeichen und die Zahl auf seiner anderen Seite. Eine Markierung malt ein Band unter den Text, einschließlich der Nummer, die der Zitierstil erzeugt, und lässt die Umbrüche, wo sie waren.
 
 <PageShot page={1} crop="0,0.33,1,0.72" caption="Erste Korrektur, Seite 211: LR− = 0.09 im Abstract getrennt, und first am Zeilenende, während [2, 3] die nächste Zeile eröffnet." />
 
@@ -36,7 +36,7 @@ Jede Korrektur wird zweimal gesetzt. Der erste Durchgang findet die Umbrüche; d
 
 <PageShot page={6} crop="0,0.62,1,0.78" caption="Zweite Korrektur, Seite 213: Der Zettel listet einen verbliebenen Umbruch im Artikel." />
 
-Der Umbruch, der im Englischen bleibt, ist *first* über *[2, 3]* auf Seite 211. Im Spanischen findet die erste Korrektur vier, darunter *CP+* über *= 19,19* und *[4,* über *5]*, wo der Verweis selbst getrennt wird, und die zweite behält einen, *anteriores [4,* über *5]*.
+Der Umbruch, der im Englischen bleibt, ist *first* über *[2, 3]* auf Seite 211. Im Spanischen findet die erste Korrektur vier, darunter *[4,* über *5]*, wo der Verweis selbst getrennt wird, und *CP+* über *= 19,19*, und die zweite behält einen, *Con CP+* über *= 19,19* auf Seite 213.
 
 ### 4 · Nummerierte Verweise in eckigen Klammern
 

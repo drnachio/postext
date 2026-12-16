@@ -68,6 +68,7 @@
   "checks",
   "colorPalette",
   "customFonts",
+  "fontVariations",
   "resourceTypes"
  ]
 }

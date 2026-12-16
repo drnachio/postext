@@ -5,7 +5,7 @@
  * template declares it (its fixed size, or its `minHeight` when its height
  * follows its content) is compared with the box the layout gave it.
  */
-import type { FrameCoverProposal, FrameFitStep, FrameOutsideProposal, FrameOverflowProposal, ReflowEvent, VDTDocument } from '../vdt.js';
+import type { ContentWarning, FrameCoverProposal, FrameFitStep, FrameOutsideProposal, FrameOverflowProposal, ReflowEvent, VDTDocument } from '../vdt.js';
 import type { Rect } from './geometry.js';
 
 /** A frame's declared and final boxes, and the names whose change moves
@@ -251,4 +251,13 @@ export function composedReflowLog(doc: Pick<VDTDocument, 'pages'>): ComposedPage
     });
   }
   return out;
+}
+
+/** A `decorationOverlap` in words, in English (#2276): which decoration
+ *  text the frame's content meets, and what to do about it. */
+export function decorationOverlapText(w: Extract<ContentWarning, { kind: 'decorationOverlap' }>): string {
+  const deco = w.decorationText ? ` ("${w.decorationText}")` : '';
+  const what = w.text !== undefined ? `its text "${w.text}"` : 'its fill or a picture';
+  return `Decoration text "${w.element}"${deco} of template "${w.template}"${w.locale ? ` (${w.locale})` : ''} meets frame "${w.frame}": ${what} lies on it (${w.overlapMm2} mm²)`
+    + ` — move the decoration text, give the frame a maxHeight or shorten its text; or set overlap: 'allow' on the element or on the frame if they are meant to sit over each other`;
 }

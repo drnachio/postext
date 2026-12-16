@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "amendment-redline",
-  "sourceHash": "9f0c0fdbf040c65c4863808f0063239249e838ed34263cee9cc8959124d12d91",
+  "sourceHash": "351b2ce575fa8ce9b996d879a9610e90a8cc1ce12311472e90d322ff43b75678",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.279Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T08:48:30.219Z",
   "variants": {
     "en": {
-      "hash8": "5032296c",
-      "vdtHash": "4db5c8ffc7aa9ffb257a22a49c7db2fb11f138f4",
+      "hash8": "eabee243",
+      "vdtHash": "c1d754c262f09233619129a0dd40cc93af8467e9",
       "timings": {
-        "importMs": 2224,
-        "fontsMs": 27,
-        "buildMs": 94,
-        "totalMs": 4038,
+        "importMs": 596,
+        "fontsMs": 25,
+        "buildMs": 74,
+        "totalMs": 1444,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Source Serif 4"
         ],
         "pages": 5,
-        "ownLines": 138
+        "ownLines": 146
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1507,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113180,
+          "bytes": 112098,
           "alt": "Opening page 1: Changes in Existing Law."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1507,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 144800,
+          "bytes": 146272,
           "alt": "Page 2: TITLE 17, UNITED STATES CODE."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1507,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 84712,
+          "bytes": 84934,
           "alt": "Page 5."
         }
       ],
@@ -125,18 +125,18 @@
       },
       "pdf": {
         "file": "amendment-redline.pdf",
-        "bytes": 67968,
+        "bytes": 67874,
         "pages": 5
       },
       "sandbox": {
         "file": "amendment-redline.postext",
-        "bytes": 24099,
+        "bytes": 23959,
         "folio": "8332f5d2",
         "chapters": [
           {
             "pages": 5,
-            "hash": "3da44384417ee40c",
-            "lines": "daebd7dc6886c902"
+            "hash": "05ab6a2281096b5a",
+            "lines": "17a2a025da187017"
           }
         ]
       },
@@ -247,6 +247,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -280,12 +285,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 285,
+        "configLeaves": 290,
         "designElements": 9,
         "directives": [
           ":::callout",
@@ -342,6 +348,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "strikethrough",
           "tab-stops",
           "underline"
@@ -361,11 +368,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
-          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -384,13 +386,13 @@
       }
     },
     "es": {
-      "hash8": "6d7fa78c",
-      "vdtHash": "cf47e9b54db53e7433e637daaa84dbab4869a6cc",
+      "hash8": "e41ab78f",
+      "vdtHash": "ee3acce98b00fab7085a9893c9fdaff48905daa4",
       "timings": {
-        "importMs": 2170,
-        "fontsMs": 27,
-        "buildMs": 80,
-        "totalMs": 3828,
+        "importMs": 595,
+        "fontsMs": 26,
+        "buildMs": 83,
+        "totalMs": 1429,
         "builds": 1
       },
       "specimen": {
@@ -411,7 +413,7 @@
           "Source Serif 4"
         ],
         "pages": 5,
-        "ownLines": 138
+        "ownLines": 146
       },
       "pages": [
         {
@@ -422,7 +424,7 @@
           "h": 1507,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 120588,
+          "bytes": 120038,
           "alt": "Página de apertura 1: Texto comparado."
         },
         {
@@ -433,7 +435,7 @@
           "h": 1507,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 148648,
+          "bytes": 137256,
           "alt": "Página 2: ARTÍCULO 135."
         },
         {
@@ -444,8 +446,8 @@
           "h": 1507,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 148598,
-          "alt": "Página 3: EL ARTÍCULO 135 VIGENTE."
+          "bytes": 138184,
+          "alt": "Página 3: ARTÍCULO 49."
         },
         {
           "n": 4,
@@ -455,7 +457,7 @@
           "h": 1507,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 137210,
+          "bytes": 142118,
           "alt": "Página 4."
         },
         {
@@ -466,7 +468,7 @@
           "h": 1507,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 53012,
+          "bytes": 68114,
           "alt": "Página 5."
         }
       ],
@@ -498,18 +500,18 @@
       },
       "pdf": {
         "file": "amendment-redline.pdf",
-        "bytes": 58976,
+        "bytes": 59041,
         "pages": 5
       },
       "sandbox": {
         "file": "amendment-redline.postext",
-        "bytes": 23949,
+        "bytes": 24051,
         "folio": "8332f5d2",
         "chapters": [
           {
             "pages": 5,
-            "hash": "815f38da2e911df4",
-            "lines": "d33545169b121206"
+            "hash": "b696a810152b865e",
+            "lines": "5a98d98b8897715f"
           }
         ]
       },
@@ -620,6 +622,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -653,12 +660,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 285,
+        "configLeaves": 290,
         "designElements": 9,
         "directives": [
           ":::callout",
@@ -715,6 +723,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "strikethrough",
           "tab-stops",
           "underline"
@@ -723,7 +732,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -733,16 +742,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.50: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

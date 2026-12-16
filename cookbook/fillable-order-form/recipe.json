@@ -31,7 +31,7 @@
   "gotchas": [],
   "explainsWarnings": [],
   "related": ["accessible-tagged-pdf", "pdf-with-embedded-fonts", "print-ready-pdf"],
-  "engine": { "postext": "1.73.0", "postextPdf": "1.73.0" },
+  "engine": { "postext": "1.138.5", "postextPdf": "1.138.5" },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "page", "expect": { "pages": [4, 4] } },
@@ -73,5 +73,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-11-10",
-  "updated": "2026-11-10"
+  "updated": "2026-12-16"
 }

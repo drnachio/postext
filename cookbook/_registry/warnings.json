@@ -8567,6 +8567,68 @@
       }
     }
   },
+  "decorationOverlap": {
+    "source": "engine",
+    "label": {
+      "en": "Frame content over a decoration text",
+      "es": "Contenido de un marco sobre un texto de la decoración",
+      "ca": "Contingut d’un marc sobre un text de la decoració",
+      "zh": "框内容压在装饰文字上",
+      "ar": "محتوى إطار فوق نص من الزخرفة",
+      "ja": "装飾テキストに重なる枠の内容",
+      "pt": "Conteúdo de um quadro sobre um texto da decoração",
+      "fr": "Contenu d’un cadre sur un texte de la décoration",
+      "de": "Rahmeninhalt über einem Dekorationstext",
+      "it": "Contenuto di una cornice su un testo della decorazione",
+      "el": "Περιεχόμενο πλαισίου πάνω σε κείμενο της διακόσμησης",
+      "ru": "Содержимое фрейма поверх текста оформления"
+    },
+    "cause": {
+      "en": "A frame of a composed page meets a text element of the template's decoration (a running label, a page title, an {attr.x} caption). It happens most after an edit or a translation: a frame with height: 'auto' grows with its text until it reaches a label set below it, and the two texts print over each other. A decoration text set over a card or a photo is a label on it by design and is not reported. The warning names the frame, the decoration element, the first words of each and the area.",
+      "es": "Un marco de una página compuesta toca un texto de la decoración de la plantilla (una etiqueta fija, un título de página, un pie {attr.x}). Pasa sobre todo tras una edición o una traducción: un marco con height: 'auto' crece con su texto hasta alcanzar una etiqueta puesta debajo, y los dos textos se imprimen uno encima del otro. Un texto de la decoración puesto over sobre una tarjeta o una foto es una etiqueta suya a propósito y no se avisa. El aviso nombra el marco, el elemento de la decoración, las primeras palabras de cada uno y la superficie.",
+      "ca": "Un marc d'una pàgina composta toca un text de la decoració de la plantilla (una etiqueta fixa, un títol de pàgina, un peu {attr.x}). Passa sobretot després d'una edició o d'una traducció: un marc amb height: 'auto' creix amb el text fins a arribar a una etiqueta posada a sota, i els dos textos s'imprimeixen l'un sobre l'altre. Un text de la decoració posat over sobre una targeta o una foto n'és una etiqueta a propòsit i no s'avisa. L'avís anomena el marc, l'element de la decoració, les primeres paraules de cadascun i la superfície.",
+      "zh": "模板页的某个框碰到了模板装饰中的文字元素（固定标签、页标题、{attr.x}说明）。多发生在修改或翻译之后：height: 'auto'的框随文字变高，碰到设在下方的标签，两段文字叠印在一起。以over方式放在卡片或照片上的装饰文字本就是它的标签，不会报告。警告会写明框、装饰元素、各自的前几个词和重叠面积。",
+      "ar": "إطار في صفحة مركّبة يلامس عنصرًا نصيًا من زخرفة القالب (تسمية ثابتة، عنوان صفحة، تعليق {attr.x}). يحدث غالبًا بعد تعديل أو ترجمة: إطار بـ height: 'auto' يطول مع نصّه حتى يبلغ تسمية وُضعت تحته، فيُطبع النصّان أحدهما فوق الآخر. نص الزخرفة الموضوع over فوق بطاقة أو صورة هو تسمية لها عن قصد ولا يُنبَّه عليه. يسمّي التنبيه الإطار وعنصر الزخرفة وأولى كلمات كلٍّ منهما والمساحة.",
+      "ja": "組版ページの枠が、テンプレートの装飾にあるテキスト要素（固定ラベル、ページタイトル、{attr.x}のキャプション）に重なっています。修正や翻訳の後によく起きます。height: 'auto'の枠が文字とともに伸び、下に置いたラベルに届いて、二つの文字が重なって印刷されます。カードや写真の上にoverで置いた装飾テキストは意図したラベルなので報告しません。警告は枠、装飾要素、それぞれの最初の語、重なった面積を示します。",
+      "pt": "Um quadro de uma página composta toca um texto da decoração do modelo (um rótulo fixo, um título de página, uma legenda {attr.x}). Acontece sobretudo depois de uma edição ou de uma tradução: um quadro com height: 'auto' cresce com o texto até alcançar um rótulo posto abaixo, e os dois textos imprimem-se um sobre o outro. Um texto da decoração posto over sobre um cartão ou uma foto é um rótulo dele de propósito e não é avisado. O aviso nomeia o quadro, o elemento da decoração, as primeiras palavras de cada um e a área.",
+      "fr": "Un cadre d'une page composée touche un texte de la décoration du modèle (une étiquette fixe, un titre de page, une légende {attr.x}). Cela arrive surtout après une modification ou une traduction : un cadre en height: 'auto' grandit avec son texte jusqu'à atteindre une étiquette placée dessous, et les deux textes s'impriment l'un sur l'autre. Un texte de la décoration placé over sur une carte ou une photo en est l'étiquette voulue et n'est pas signalé. L'avertissement nomme le cadre, l'élément de décoration, les premiers mots de chacun et la surface.",
+      "de": "Ein Rahmen einer komponierten Seite berührt ein Textelement der Vorlagendekoration (ein festes Label, einen Seitentitel, eine {attr.x}-Beschriftung). Meist nach einer Änderung oder Übersetzung: Ein Rahmen mit height: 'auto' wächst mit seinem Text, bis er ein darunter gesetztes Label erreicht, und beide Texte drucken übereinander. Ein Dekorationstext, der mit over auf einer Karte oder einem Foto liegt, ist absichtlich dessen Label und wird nicht gemeldet. Die Warnung nennt den Rahmen, das Dekorationselement, die ersten Wörter beider und die Fläche.",
+      "it": "Una cornice di una pagina composta tocca un testo della decorazione del modello (un'etichetta fissa, un titolo di pagina, una didascalia {attr.x}). Succede soprattutto dopo una modifica o una traduzione: una cornice con height: 'auto' cresce con il testo fino a raggiungere un'etichetta posta sotto, e i due testi si stampano uno sull'altro. Un testo della decorazione posto over su una scheda o una foto ne è l'etichetta voluta e non viene segnalato. L'avviso indica la cornice, l'elemento della decorazione, le prime parole di ciascuno e l'area.",
+      "el": "Ένα πλαίσιο σύνθετης σελίδας ακουμπά ένα κείμενο της διακόσμησης του προτύπου (σταθερή ετικέτα, τίτλο σελίδας, λεζάντα {attr.x}). Συμβαίνει κυρίως μετά από αλλαγή ή μετάφραση: ένα πλαίσιο με height: 'auto' μεγαλώνει με το κείμενό του ώσπου φτάνει μια ετικέτα που μπήκε από κάτω, και τα δύο κείμενα τυπώνονται το ένα πάνω στο άλλο. Κείμενο διακόσμησης τοποθετημένο over πάνω σε κάρτα ή φωτογραφία είναι σκόπιμα ετικέτα της και δεν αναφέρεται. Η προειδοποίηση ονομάζει το πλαίσιο, το στοιχείο της διακόσμησης, τις πρώτες λέξεις του καθενός και το εμβαδόν.",
+      "ru": "Фрейм составной страницы касается текстового элемента оформления шаблона (постоянной метки, заголовка страницы, подписи {attr.x}). Чаще всего после правки или перевода: фрейм с height: 'auto' растёт вместе с текстом, пока не доходит до метки, поставленной ниже, и два текста печатаются друг на друге. Текст оформления, поставленный over на карточку или фото, — это намеренно её метка, о нём не сообщается. Предупреждение называет фрейм, элемент оформления, первые слова каждого и площадь."
+    },
+    "fix": {
+      "en": "Postext does not move either one. Move the decoration text, give the frame a maxHeight (its text then continues or overflows, reported as frameOverflow), or shorten the text. If the layering is meant (a watermark, a large numeral behind the text), set overlap: 'allow' on the decoration text element, or on the frame to leave it out of every overlap check.",
+      "es": "Postext no mueve ninguno de los dos. Mueve el texto de la decoración, da al marco un maxHeight (su texto entonces continúa o desborda, avisado como frameOverflow) o acorta el texto. Si la superposición es intencionada (una marca de agua, un numeral grande detrás del texto), pon overlap: 'allow' en el elemento de texto de la decoración, o en el marco para dejarlo fuera de toda comprobación de solapes.",
+      "ca": "Postext no mou cap dels dos. Mou el text de la decoració, dona al marc un maxHeight (el text llavors continua o desborda, avisat com a frameOverflow) o escurça el text. Si la superposició és intencionada (una marca d'aigua, un numeral gran darrere el text), posa overlap: 'allow' a l'element de text de la decoració, o al marc per deixar-lo fora de tota comprovació de solapaments.",
+      "zh": "Postext不会移动任何一方。请移动装饰文字、给框设maxHeight（文字随后接排或溢出，报告为frameOverflow），或缩短文字。如果叠放是有意的（水印、文字后面的大号数字），请在装饰文字元素上设置overlap: 'allow'，或在框上设置，使它不参加任何重叠检查。",
+      "ar": "لا يحرّك Postext أيًّا منهما. حرّك نص الزخرفة، أو أعطِ الإطار maxHeight (فيستمر نصّه أو يفيض، ويُنبَّه عليه بـ frameOverflow)، أو اختصر النص. إن كان التراكب مقصودًا (علامة مائية، رقم كبير خلف النص)، فاضبط overlap: 'allow' على عنصر نص الزخرفة، أو على الإطار لإخراجه من كل فحوص التداخل.",
+      "ja": "Postextはどちらも動かしません。装飾テキストを動かすか、枠にmaxHeightを設定する（文字は続きの枠へ流れるか溢れ、frameOverflowとして報告されます）か、文字を短くします。重ねるのが意図なら（透かし、文字の後ろの大きな数字）、装飾テキスト要素にoverlap: 'allow'を設定します。枠に設定すると、その枠はすべての重なり検査から外れます。",
+      "pt": "O Postext não move nenhum dos dois. Mova o texto da decoração, dê ao quadro um maxHeight (o texto então continua ou transborda, avisado como frameOverflow) ou encurte o texto. Se a sobreposição for intencional (uma marca d'água, um numeral grande atrás do texto), defina overlap: 'allow' no elemento de texto da decoração, ou no quadro para deixá-lo fora de toda verificação de sobreposição.",
+      "fr": "Postext ne déplace ni l'un ni l'autre. Déplacez le texte de la décoration, donnez au cadre un maxHeight (son texte continue alors ou déborde, signalé comme frameOverflow) ou raccourcissez le texte. Si la superposition est voulue (un filigrane, un grand chiffre derrière le texte), mettez overlap: 'allow' sur l'élément de texte de la décoration, ou sur le cadre pour l'exclure de toute vérification de chevauchement.",
+      "de": "Postext verschiebt keines von beiden. Verschieben Sie den Dekorationstext, geben Sie dem Rahmen eine maxHeight (sein Text läuft dann weiter oder über, gemeldet als frameOverflow) oder kürzen Sie den Text. Ist die Überlagerung gewollt (ein Wasserzeichen, eine große Ziffer hinter dem Text), setzen Sie overlap: 'allow' auf das Dekorationstextelement oder auf den Rahmen, um ihn aus jeder Überlappungsprüfung zu nehmen.",
+      "it": "Postext non sposta né l'uno né l'altro. Sposta il testo della decorazione, dai alla cornice un maxHeight (il testo allora continua o trabocca, segnalato come frameOverflow) o accorcia il testo. Se la sovrapposizione è voluta (una filigrana, un grande numerale dietro il testo), imposta overlap: 'allow' sull'elemento di testo della decorazione, o sulla cornice per escluderla da ogni controllo di sovrapposizione.",
+      "el": "Το Postext δεν μετακινεί κανένα από τα δύο. Μετακινήστε το κείμενο της διακόσμησης, δώστε στο πλαίσιο ένα maxHeight (το κείμενό του τότε συνεχίζει ή ξεχειλίζει, με αναφορά frameOverflow) ή συντομέψτε το κείμενο. Αν η επικάλυψη είναι σκόπιμη (υδατογράφημα, μεγάλος αριθμός πίσω από το κείμενο), ορίστε overlap: 'allow' στο στοιχείο κειμένου της διακόσμησης, ή στο πλαίσιο για να μείνει έξω από κάθε έλεγχο επικάλυψης.",
+      "ru": "Postext не сдвигает ни то, ни другое. Сдвиньте текст оформления, задайте фрейму maxHeight (текст тогда продолжится или переполнится, с предупреждением frameOverflow) или сократите текст. Если наложение задумано (водяной знак, крупная цифра за текстом), задайте overlap: 'allow' элементу текста оформления или фрейму, чтобы исключить его из всех проверок наложения."
+    },
+    "docs": {
+      "slug": "composed-pages",
+      "heading": {
+        "en": "decorationOverlap",
+        "es": "decorationOverlap",
+        "ca": "decorationOverlap",
+        "zh": "decorationOverlap",
+        "ar": "decorationOverlap",
+        "ja": "decorationOverlap",
+        "pt": "decorationOverlap",
+        "fr": "decorationOverlap",
+        "de": "decorationOverlap",
+        "it": "decorationOverlap",
+        "el": "decorationOverlap",
+        "ru": "decorationOverlap"
+      }
+    }
+  },
   "frameOutsideArea": {
     "source": "engine",
     "label": {

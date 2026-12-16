@@ -21,6 +21,9 @@ export interface GroupPos {
   /** For a cut inside a paragraph: the sub-column widths its lines up to
    *  `line` were set at, from line `fromLine` on. */
   widths?: readonly CalloutLineWidth[];
+  /** For a cut inside a paragraph: where its text goes on (see
+   *  `CalloutCut.resume`, #2275). */
+  resume?: number;
 }
 
 /** A position inside a box's children where a fragment starts or ends:
@@ -30,6 +33,14 @@ export interface GroupPos {
 export interface CalloutCut {
   child: number;
   line: number;
+  /** For a cut inside a child (`line > 0`): where its text goes on, the
+   *  offset in the child's plain text (its heading number left out) where
+   *  the first line past the cut starts (#2275). A fragment that sets the
+   *  child in another style (a frame of a composed page with its own font,
+   *  tracking, padding or list indent) breaks it into other lines: it
+   *  resumes at this offset, not after `line` of its own lines, so no word
+   *  is lost or set twice. `line` stays the count where no offset is known. */
+  resume?: number;
   /** For a cut inside a child (`line > 0`): the box widths that child's
    *  lines up to `line` were counted at, from line `fromLine` on (see
    *  `CalloutLayoutInput.lineWidths`). A box that goes on in a column of

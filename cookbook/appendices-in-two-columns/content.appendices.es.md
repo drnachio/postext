@@ -3,7 +3,7 @@
 
 # Apéndice A · Los patrones de un vistazo
 
-Las alturas son las de un árbol adulto en un suelo medio, con una poda normal. La distancia es la que hay entre árboles de una misma fila; entre filas hace falta al menos un metro más que la altura de los árboles.
+Las alturas son las de un árbol adulto en un suelo medio, con una poda normal. La distancia es entre árboles de la fila; entre filas hace falta un metro más que la altura del árbol.
 
 **M27.** El más enanizante de los patrones habituales. Un árbol de metro y medio a dos metros, a menudo con fruta en su segundo año. Necesita tutor toda la vida, tierra rica y riego regular. Sirve para macetas y para unos pocos árboles de jardín, no para un huerto en tierra pobre. Distancia: un metro.
 
@@ -17,6 +17,6 @@ Las alturas son las de un árbol adulto en un suelo medio, con una poda normal. 
 
 **MM111.** Vigoroso, de cuatro metros y medio a cinco y medio. Raíces hondas que soportan la sequía y los suelos ligeros; resiste el pulgón lanígero. Tarda en dar fruto, pero vive mucho. Distancia: cinco metros.
 
-**M25.** Muy vigoroso, seis metros y más: un árbol de copa alta para un huerto con ganado. Da fruto a los cinco o seis años y dura generaciones. Distancia: ocho metros.
+**M25.** Muy vigoroso, de seis metros o más: copa alta para un huerto con ganado. Da fruto a los cinco o seis años y vive generaciones. Distancia: ocho metros.
 
 **Franco de Antonovka.** De tamaño completo y el más resistente de todos, nacido de la semilla de la manzana rusa. Los árboles varían, como todas las plantas de semilla. Distancia: ocho metros.

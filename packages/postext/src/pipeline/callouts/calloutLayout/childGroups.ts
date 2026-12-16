@@ -11,6 +11,7 @@ import { resetLinePositions } from '../../blocks/placement.js';
 import type { GroupPos, CalloutLineWidth } from '../../columns/cutTypes.js';
 import { isMarkerBlock } from '../../blocks/buildHelpers.js';
 import { type GalleyItem, galleyBreaks, fillGalley, minFillHeight } from '../../columns/columnsGroup.js';
+import { lineResumes } from './resume.js';
 import type { ResolvedCalloutStyleConfig } from '../../../types/boxes/callouts.js';
 import type { BlockMeasureContext } from '../../blocks/measureContentBlock.js';
 import type { Dimension } from '../../../types.js';
@@ -37,7 +38,7 @@ export interface ChildGroupsDeps {
   addSpace: (raw: ContentBlock, st: Stack) => void;
   childWidthAt: (boxWidth: number, width: number) => number;
   isStripChild: (raw: ContentBlock) => boolean;
-  placeChild: (raw: ContentBlock, k: number, width: number, x: number, st: Stack, into: VDTBlock[], unitsInto: CalloutUnit[], lineCut?: { from: number; to?: number; widths?: readonly CalloutLineWidth[]; }) => VDTBlock | undefined;
+  placeChild: (raw: ContentBlock, k: number, width: number, x: number, st: Stack, into: VDTBlock[], unitsInto: CalloutUnit[], lineCut?: { from: number; to?: number; widths?: readonly CalloutLineWidth[]; resumeFrom?: number; resumeTo?: number }) => VDTBlock | undefined;
   containerMargin: (raw: ContentBlock, k: number, st: Stack) => void;
 }
 
@@ -175,7 +176,13 @@ export function createChildGroups(deps: ChildGroupsDeps) {
       const from = open && open.child === k && open.line > 0 ? open.line : 0;
       const to = close && close.child === k && close.line > 0 ? close.line : undefined;
       const lineCut = from > 0 || to !== undefined
-        ? { from, ...(to !== undefined ? { to } : {}), ...(from > 0 && open?.widths ? { widths: open.widths } : {}) }
+        ? {
+          from,
+          ...(to !== undefined ? { to } : {}),
+          ...(from > 0 && open?.widths ? { widths: open.widths } : {}),
+          ...(from > 0 && open?.resume !== undefined ? { resumeFrom: open.resume } : {}),
+          ...(to !== undefined && close?.resume !== undefined ? { resumeTo: close.resume } : {}),
+        }
         : undefined;
       if (placeChild(raw, k, width, innerX, gst, into, unitsInto, lineCut)) stack.push({ blocks: into, unit: unitsInto[0]!, k, lineBase: from });
     }
@@ -194,7 +201,7 @@ export function createChildGroups(deps: ChildGroupsDeps) {
       lineBase: it.lineBase,
       y: blk.bbox.y,
       height: blk.bbox.height,
-      ...(cuttable ? { lineBottoms: blk.lines.map((l) => l.bbox.y + l.bbox.height - blk.bbox.y) } : {}),
+      ...(cuttable ? { lineBottoms: blk.lines.map((l) => l.bbox.y + l.bbox.height - blk.bbox.y), lineResumes: lineResumes(blk) } : {}),
       ...(heading && input.resolved.headings.keepWithNext ? { keepWithNext: true } : {}),
     };
   });

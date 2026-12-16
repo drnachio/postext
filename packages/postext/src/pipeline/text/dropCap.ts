@@ -504,6 +504,14 @@ export function fullPlainOffset(prepared: Pick<PreparedDropCap, 'removed'>, offs
   return offset >= prepared.removed.start ? offset + (prepared.removed.end - prepared.removed.start) : offset;
 }
 
+/** The other way round from {@link fullPlainOffset}: an offset of the
+ *  paragraph's own text as an offset of the text its lines are broken
+ *  from, without the initial (#2275). One inside the initial is its end. */
+export function fullPlainOffsetBack(prepared: Pick<PreparedDropCap, 'removed'>, offset: number): number {
+  const { start, end } = prepared.removed;
+  return offset >= end ? offset - (end - start) : Math.min(offset, start);
+}
+
 /** A drop cap as the placement reads it from a measured block (see
  *  `MeasuredContentBlock.dropCap`): the letter's geometry relative to the
  *  block's column. */

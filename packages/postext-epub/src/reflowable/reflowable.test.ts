@@ -1891,4 +1891,41 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(ch1).toContain('At five in the morning the brine');
     expect(ch1).toContain('By <em>dawn</em> the salt rolls');
   });
+
+  it('caps wide fill-in chips and lets multi-stop tab rows shrink without overflowing (#2278)', async () => {
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      layout: { layoutType: 'single' },
+      page: { ...baseConfig.page, sizePreset: 'custom', width: mm(210), height: mm(270), margins: { top: mm(20), bottom: mm(20), left: mm(20), right: mm(20) } },
+      chipStyles: [
+        { id: 'line', backgroundEnabled: false, underline: 'solid', borderColor: { hex: '#6a6355', model: 'hex' }, borderWidth: pt(0.5), minWidth: mm(145) },
+        { id: 'mid', backgroundEnabled: false, underline: 'solid', borderColor: { hex: '#6a6355', model: 'hex' }, borderWidth: pt(0.5), minWidth: mm(58) },
+      ],
+      paragraphStyles: [
+        { id: 'field', tabStops: [24, 92, 110].map((v) => ({ position: mm(v) })) },
+      ],
+    };
+    const md = [
+      '# Details',
+      '',
+      ':::paragraphs{style="field"}',
+      'Name :tab :chip[ ]{style="line"}',
+      '',
+      'Town :tab :chip[ ]{style="mid"} :tab State :tab :chip[ ]{style="mid"}',
+      ':::',
+    ].join('\n');
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-chip \{[^}]*max-width: 100%;/);
+    expect(css).toMatch(/\.pt-chip-line \{[^}]*min-width: min\([\d.]+em, 100%\);/);
+    expect(css).toMatch(/\.pt-tab-rest \{[^}]*min-width: 0;/);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    // First column keeps its minimum width; intermediate tab-rest columns use max-width so narrow viewports shrink cleanly.
+    expect(ch1).toMatch(/<span class="pt-tab-part" style="min-width:[\d.]+em">Town<\/span>/);
+    expect(ch1).toMatch(/<span class="pt-tab-part pt-tab-rest" style="max-width:[\d.]+em">\s*<span class="pt-chip pt-chip-mid pt-chip-empty"><\/span>\s*<\/span>/);
+    expect(ch1).toMatch(/<span class="pt-tab-part pt-tab-rest" style="max-width:[\d.]+em">\s*State\s*<\/span>/);
+  });
 });

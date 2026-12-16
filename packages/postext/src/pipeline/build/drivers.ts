@@ -25,7 +25,7 @@ import { codeParseOptions } from '../code/codeBlocks.js';
 import { codeOverflowWarnings } from '../code/codeLines.js';
 import { exerciseOverflowWarnings } from '../../exercises/overflow.js';
 import { lineNumberWarnings } from '../text/lineNumbers.js';
-import { connectorAnchorUnknownWarnings, pageFurnitureWarnings } from '../pages/headerFooter.js';
+import { connectorAnchorUnknownWarnings, pageFurnitureWarnings, decorationOverlapWarnings } from '../pages/headerFooter.js';
 import { drainPasses } from '../columns/bandCaps.js';
 import { collectContentWarnings, locateContentWarnings, cjkLooseLineWarnings, raggedLineWarnings, stackWarnings, spaceBreakWarnings, hyphenRuleWarnings, wordOverflowWarnings, designTruncationWarnings } from '../contentWarnings.js';
 import { annotateDocument } from '../../marks/cjkMarks.js';
@@ -259,6 +259,8 @@ function* buildDocumentSteps(
     // Composed pages that draw no folio or running head their siblings of
     // the same template and side draw (#1163).
     loose.push(...pageFurnitureWarnings(doc));
+    // Decoration texts the frames' content meets or hides (#2276).
+    loose.push(...decorationOverlapWarnings(doc));
     // Comic panels whose cell cannot hold their picture's safe area (#556).
     for (const page of doc.pages) {
       if (page.comic) loose.push(...comicPageLayoutWarnings(page.comic));

@@ -40,6 +40,16 @@ export function markSpace(segs: readonly VDTLineSegment[], i: number): Format['m
   return { style: before.style, id: before.id };
 }
 
+/** True when `seg` is a synthesised small-caps lowercase run from `expandSmallCaps`
+ *  (uppercase letters scaled to 0.7 × `basePx`, with no script, baseline shift,
+ *  footnote, caption label, character style, warichu or tcy modifier, #2279). */
+export function isSynthSmallCaps(seg: VDTLineSegment, text: string, basePx: number | undefined, segPx: number): boolean {
+  if (!basePx || basePx <= 0 || !seg.fontString || seg.fontString.includes('small-caps')) return false;
+  if (seg.script || seg.baselineShift !== undefined || seg.captionLabel || seg.footnoteId !== undefined || seg.sideMarker || seg.warichu || seg.tcy || seg.charStyle) return false;
+  if (text !== text.toUpperCase() || text === text.toLowerCase()) return false;
+  return Math.abs(segPx / basePx - 0.7) < 0.02;
+}
+
 /** Which characters of `text` (the part of `seg`'s text from `start`)
  *  are struck, underlined, highlighted or a glossary use's words: all of
  *  them, or `from`–`to` (a full stop glued to the run stays out). A span

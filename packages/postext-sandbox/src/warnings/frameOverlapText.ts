@@ -34,6 +34,7 @@ export type FrameProposal = FrameOverflowProposal | FrameCoverProposal | FrameOu
 type CoveredPayload = Extract<WarningPayload, { kind: 'frameCovered' }>;
 type OutsidePayload = Extract<WarningPayload, { kind: 'frameOutsideArea' }>;
 type RepeatPayload = Extract<WarningPayload, { kind: 'repeatOverflow' }>;
+type DecorationPayload = Extract<WarningPayload, { kind: 'decorationOverlap' }>;
 
 /** The shift of a `move` in words: «4 mm right, 2 mm down». */
 function shiftText(p: { dxMm: number; dyMm: number }, labels: SandboxLabels, locale?: string): string {
@@ -102,6 +103,13 @@ export function frameOutsideDetail(payload: OutsidePayload, labels: SandboxLabel
         : labels.warningsFrameOutsideGroupDetail;
   const head = fill(template, { page: payload.page, mm: localNumber(payload.excessMm, locale), target: payload.target ?? '', template: payload.template });
   return `${head} ${fixesText(payload.proposals ?? [], labels, locale, '', true)}`;
+}
+
+/** A `decorationOverlap`'s detail line (#2276): which frame meets which
+ *  decoration text, how much, and the ways out. */
+export function decorationOverlapDetail(payload: DecorationPayload, labels: SandboxLabels, locale?: string): string {
+  const values = { page: payload.page, frame: payload.frame, element: payload.element, decoration: payload.decorationText, text: payload.text ?? '', area: localNumber(payload.overlapMm2, locale), template: payload.template };
+  return fill(payload.text !== undefined ? labels.warningsDecorationOverlapTextDetail : labels.warningsDecorationOverlapCoverDetail, values);
 }
 
 /** A `repeatOverflow`'s detail line. */

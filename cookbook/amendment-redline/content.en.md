@@ -72,7 +72,7 @@ Read with the amendments made, section 302 stands as follows. Subsection (d), wh
 (e):tab :smallcaps[Presumption as to Author’s Death].—After a period of 95 years from the year of first publication of a work, or a period of 120 years from the year of its creation, whichever expires first, any person who obtains from the Copyright Office a certified report that the records provided by subsection (d) disclose nothing to indicate that the author of the work is living, or died less than 70 years before, is entitled to the benefits of a presumption that the author has been dead for at least 70 years. Reliance in good faith upon this presumption shall be a complete defense to any action for infringement under this title.
 :::
 
-The Supreme Court upheld the extension in *Eldred v. Ashcroft*, 537 U.S. 186 (2003). Because the Act also added twenty years to works already under copyright, no published work entered the public domain in the United States by expiry of its term until January 1, 2019, when the books, songs and films of 1923 came out of copyright.
+The Supreme Court upheld the extension in *Eldred v. Ashcroft*, 537 U.S. 186 (2003). Because the Act also added twenty years to works already under copyright, no published work entered the public domain in the United States by expiration of its term until January 1, 2019, when the books, songs, and films of 1923 came out of copyright.
 
 :::paragraphs{style="colophon"}
 Set in Source Serif 4 and Source Sans 3 (SIL Open Font License) · Text: Pub. L. 105-298, 112 Stat. 2827, and 17 U.S.C. §§ 302–304 as in force in 1997, works of the United States Government in the public domain; subsections (c) and (d) of section 302 are shortened by their last sentences · Editor’s notes: CC BY 4.0.

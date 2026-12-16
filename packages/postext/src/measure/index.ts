@@ -74,7 +74,7 @@ export function cachedMeasureBlock(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks
+  return options?.keepBreaks || options?.breakAt !== undefined
     ? perfTimed('measure.uncached', () => measureBlock(text, font, maxWidthPx, lineHeightPx, options))
     : cachedPlainBlock(text, font, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, text));
 }
@@ -92,7 +92,7 @@ export function cachedMeasureRichBlock(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks
+  return options?.keepBreaks || options?.breakAt !== undefined
     ? perfTimed('measure.uncached', () => measureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options))
     : cachedRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, spans.map((s) => s.text).join('')));
 }
@@ -112,7 +112,7 @@ export function cachedMeasureRichSnippet(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks
+  return options?.keepBreaks || options?.breakAt !== undefined
     ? perfTimed('measure.uncached', () => measureRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options))
     : cachedRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, spans.map((s) => s.text).join('')));
 }

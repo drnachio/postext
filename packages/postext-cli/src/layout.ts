@@ -200,8 +200,9 @@ function frameOverflowData(w: Extract<ContentWarning, { kind: 'frameOverflow' }>
   };
 }
 
-/** A `frameCovered` / `frameOutsideArea`'s data for `--json` (#1053). */
-function overlapData(w: Extract<ContentWarning, { kind: 'frameCovered' | 'frameOutsideArea' }>): Record<string, unknown> {
+/** A `frameCovered` / `frameOutsideArea`'s data for `--json` (#1053), and
+ *  a `decorationOverlap`'s (#2276). */
+function overlapData(w: Extract<ContentWarning, { kind: 'frameCovered' | 'frameOutsideArea' | 'decorationOverlap' }>): Record<string, unknown> {
   const { kind: _kind, sourceStart: _start, sourceEnd: _end, pageIndex: _page, ...data } = w;
   return data;
 }
@@ -245,7 +246,9 @@ function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Rep
       ...(w.kind === 'frameContinuationLimit' ? { data: { template: w.template, frame: w.frame, fenceIndex: w.fenceIndex, pages: w.pages, overflowMm: w.overflowMm, configPath: w.configPath } } : {}),
       // A frame under another, or past what holds it (#1053): where, which
       // frames, how much, and the fixes with their values.
-      ...(w.kind === 'frameCovered' || w.kind === 'frameOutsideArea' ? { data: overlapData(w) } : {}),
+      // A decoration text a frame's content meets (#2276): the frame, the
+      // element (its pointer), the words of each and the area.
+      ...(w.kind === 'frameCovered' || w.kind === 'frameOutsideArea' || w.kind === 'decorationOverlap' ? { data: overlapData(w) } : {}),
       // A figure's label and its anchor (#860): where, in which locale.
       ...(w.kind === 'labelAnchorUnknown' || w.kind === 'anchorUnlabelled'
         ? { data: { resourceId: w.resourceId, anchor: w.anchor, ...(w.kind === 'labelAnchorUnknown' ? { known: w.known, ...(w.connector !== undefined ? { connector: w.connector, frame: w.frame } : {}) } : { style: w.style }), ...(w.locale ? { locale: w.locale } : {}) } }

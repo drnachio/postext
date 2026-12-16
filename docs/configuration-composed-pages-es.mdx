@@ -384,7 +384,7 @@ Para ubicar un marco tienes dos caminos: asignarle una celda con `grid` si la pl
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td>Con <code>'allow'</code> excluye al marco de las comprobaciones de solapamiento (ni <code>frameCovered</code> en parejas donde participe ni <code>frameOutsideArea</code> sobre él). Úsalo cuando el solapamiento es intencionado, como un gráfico sobre texto o una insignia que asoma fuera de su tarjeta. Véase <a href="#avisos-de-solapamiento-repetición-y-módulos">Avisos de solapamiento, repetición y módulos</a>. Desde postext 1.48.</td>
+      <td>Con <code>'allow'</code> excluye al marco de las comprobaciones de solapamiento (ni <code>frameCovered</code> en parejas donde participe ni <code>frameOutsideArea</code> sobre él). Desde postext 1.139 también lo deja fuera de <code>decorationOverlap</code>. Úsalo cuando el solapamiento es intencionado, como un gráfico sobre texto o una insignia que asoma fuera de su tarjeta. Véase <a href="#avisos-de-solapamiento-repetición-y-módulos">Avisos de solapamiento, repetición y módulos</a>. Desde postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -552,6 +552,12 @@ Cada marco declara su altura deseada: una `height` fija o `'auto'` (la altura na
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>En la decoración de una página compuesta, ancla el elemento a la posición nominal del marco en la plantilla sin seguir su crecimiento ni desplazamientos. No tiene efecto en cabeceras, pies ni diseños de encabezado.</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code> (elemento de texto de la decoración)</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>En la decoración de una página compuesta, <code>'allow'</code> deja este elemento de texto fuera de la comprobación <code>decorationOverlap</code>, para una marca de agua o un numeral grande colocado detrás del texto a propósito. No tiene efecto en cabeceras, pies ni diseños de encabezado. Desde postext 1.139.</td>
     </tr>
   </tbody>
 </table>
@@ -1302,6 +1308,11 @@ A diferencia de los anteriores, estos avisos nacen al cruzar la plantilla con el
       <td><code>frameOutsideArea</code></td>
       <td>Un marco rebasa sus límites: su texto pasa del corte, su fondo o imágenes superan el sangrado, o alguna parte se sale del marco o grupo donde está anclado interiormente. Informa del límite rebasado (<code>past</code>) y la medida sobrante (<code>excessMm</code>). Véase <a href="/es/docs/composed-pages#frameoutsidearea">Páginas compuestas › frameOutsideArea</a>.</td>
       <td>Usa una de las propuestas: definir <code>maxHeight</code> en el marco, subir <code>minHeight</code> del contenedor, continuar con <code>overflow.continueIn: 'next-page'</code> o recolocarlo con <code>move</code>. Si una insignia sobresale a propósito, marca <code>overlap: 'allow'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>El contenido de un marco toca un elemento de texto de la decoración de la plantilla: los dos textos se imprimen uno sobre otro, o el fondo o una imagen de un marco tapa un texto de la decoración pintado por debajo de los marcos. Suele tratarse de un marco con <code>height: 'auto'</code> que creció con su texto tras una edición o una traducción. Informa del marco, el elemento de la decoración (<code>element</code>, <code>elementPath</code>), las primeras palabras de cada uno y el área (<code>overlapMm2</code>). Véase <a href="/es/docs/composed-pages#decorationoverlap">Páginas compuestas › decorationOverlap</a>. Desde postext 1.139.</td>
+      <td>Mueve el texto de la decoración, pon un <code>maxHeight</code> al marco o acorta el texto. Si la superposición es intencionada, marca <code>overlap: 'allow'</code> en el elemento de texto de la decoración o en el marco.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

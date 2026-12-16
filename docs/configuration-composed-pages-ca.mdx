@@ -384,7 +384,7 @@ Quan la plantilla té una retícula (`grid`), pots situar el marc directament pe
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td>Amb <code>'allow'</code> s'exclou el marc de les comprovacions de superposició: no genera <code>frameCovered</code> amb cap parella (tant si queda a sobre com a sota) ni <code>frameOutsideArea</code>. Pensat per a il·lustracions que trepitgen text o insígnies que sobresurten intencionadament d'una targeta. Consulta <a href="#avisos-de-superposició-repetició-i-mòduls">Avisos de superposició, repetició i mòduls</a>. Des de postext 1.48.</td>
+      <td>Amb <code>'allow'</code> s'exclou el marc de les comprovacions de superposició: no genera <code>frameCovered</code> amb cap parella (tant si queda a sobre com a sota) ni <code>frameOutsideArea</code>. Des de postext 1.139 també el deixa fora de <code>decorationOverlap</code>. Pensat per a il·lustracions que trepitgen text o insígnies que sobresurten intencionadament d'una targeta. Consulta <a href="#avisos-de-superposició-repetició-i-mòduls">Avisos de superposició, repetició i mòduls</a>. Des de postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -552,6 +552,12 @@ Un marc declara la seva mida: un `height` fix o `'auto'`, és a dir, l'alçada d
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>A la decoració d'una pàgina composta: un element ancorat a un marc es queda on la plantilla posa aquest marc, faci el que faci el contingut del marc o el grup. S'ignora a les capçaleres, als peus i als estils d'encapçalament.</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code> (element de text de la decoració)</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>A la decoració d'una pàgina composta: <code>'allow'</code> deixa aquest element de text fora de la comprovació <code>decorationOverlap</code>, per a una marca d'aigua o un numeral gran posat expressament darrere el text. S'ignora a les capçaleres, als peus i als estils d'encapçalament. Des de postext 1.139.</td>
     </tr>
   </tbody>
 </table>
@@ -1292,6 +1298,11 @@ Aquests avisos surten de la maquetació o del Markdown de la pàgina, no només 
       <td><code>frameOutsideArea</code></td>
       <td>Un marc sobrepassa el que el conté: el text passa del tall, el fons o les imatges passen de la sang, o qualsevol part seva surt del marc o del grup dins del qual està ancorat (un ancoratge de nou punts a <code>'#name'</code> amb el punt dins d'aquesta caixa). <code>past</code> diu de què surt, i <code>excessMm</code>, quant. Vegeu <a href="/ca/docs/composed-pages#frameoutsidearea">Pàgines compostes › frameOutsideArea</a>.</td>
       <td>Aplica una proposta: un <code>maxHeight</code> per al marc, un <code>minHeight</code> per al marc dins del qual està ancorat, <code>overflow.continueIn: 'next-page'</code> amb una alçada més petita, o un <code>move</code>. Una insígnia que penja de la seva targeta expressament porta <code>overlap: 'allow'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>El contingut d'un marc toca un element de text de la decoració de la plantilla: els dos textos s'imprimeixen l'un sobre l'altre, o el fons o una imatge d'un marc tapa un text de la decoració pintat per sota dels marcs. Sol ser un marc amb <code>height: 'auto'</code> que ha crescut amb el text després d'una edició o d'una traducció. Indica el marc, l'element de la decoració (<code>element</code>, <code>elementPath</code>), les primeres paraules de cadascun i l'àrea (<code>overlapMm2</code>). Vegeu <a href="/ca/docs/composed-pages#decorationoverlap">Pàgines compostes › decorationOverlap</a>. Des de postext 1.139.</td>
+      <td>Canvia de lloc el text de la decoració, posa un <code>maxHeight</code> al marc o escurça el text. Si la superposició és volguda, posa <code>overlap: 'allow'</code> a l'element de text de la decoració o al marc.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

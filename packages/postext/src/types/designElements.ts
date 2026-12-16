@@ -25,6 +25,12 @@ export interface DesignTextElement {
    *  on the module's box, which its frames would cover), else `false`.
    *  Ignored elsewhere. */
   over?: boolean;
+  /** On a composed page's decoration (#2276): `'allow'` leaves the text
+   *  out of the `decorationOverlap` check (a watermark, a large numeral
+   *  behind the text, laid there on purpose). Default `'check'`: a frame's
+   *  text meeting it, or a frame's fill or picture covering it where it is
+   *  painted under the frames, is reported. Ignored elsewhere. */
+  overlap?: 'check' | 'allow';
   pages?: PageRoleFilter;
   /** Running heads and a page template's decoration (#1087): drawn only on
    *  a composed page whose fence sets this attribute (`::::page{template=…

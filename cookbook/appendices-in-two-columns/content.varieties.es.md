@@ -2,7 +2,7 @@
 chapterStyle: "reference"
 ---
 
-# Apéndice C · Variedades para un verano corto
+# Apéndice C · Variedades de ciclo corto
 
 Variedades que maduran antes de la primera helada fuerte y aguantan un invierno de valle, por orden de cosecha.
 
@@ -18,7 +18,7 @@ Variedades que maduran antes de la primera helada fuerte y aguantan un invierno 
 
 **McIntosh.** Hallada como planta de semilla en Ontario en 1811. Perfumada, de carne blanca, tierna. Resistente, pero el moteado mancha la fruta en los veranos húmedos.
 
-**Fameuse.** También llamada Snow, por su carne blanca. Cultivada en Quebec desde el siglo XVIII. Probablemente uno de los padres de McIntosh.
+**Fameuse.** También llamada Snow, por su carne blanca. Cultivada en Quebec desde el siglo XVIII. Probablemente uno de los progenitores de McIntosh.
 
 **Liberty.** De la estación de Geneva, en Nueva York, 1978. Obtenida para resistir el moteado: el árbol para un huerto que nunca se trata.
 

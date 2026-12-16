@@ -236,6 +236,11 @@ Beide Felder fehlen im Ergebnis, sobald keine Meldungen vorliegen. Jeder Eintrag
       <td>Der Rahmen wird an seiner Position gezeichnet; was über das Endformat hinausragt, fällt beim Druckbeschnitt weg.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>Der Inhalt eines Rahmens einer zusammengesetzten Seite trifft auf ein Textelement der Vorlagendekoration (<code>template</code>, <code>frame</code>, <code>configPath</code>, <code>element</code>, <code>elementPath</code>, <code>decorationText</code>, <code>text</code>, <code>overlapMm2</code>, <code>fenceIndex</code>, <code>locale</code>). Wird beim Umbruch mit <code>pageIndex</code> ausgelöst und zeigt auf den Rahmeninhalt. <code>overlap: 'allow'</code> am Element oder am Rahmen nimmt das Paar heraus. Seit postext 1.139.</td>
+      <td>Beide werden wie definiert gezeichnet; die Texte stehen übereinander, oder der Dekorationstext bleibt unter dem Rahmen verborgen.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>Eine gestaltete Seite lässt eine Pagina oder einen Kolumnentitel weg (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> oder <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>), obwohl <code>drawnOn</code> der <code>siblings</code> anderen Seiten derselben Vorlage und Buchseite ihn zeichnen – konkret ein Textelement in <code>header</code> oder <code>footer</code> oder ein Dekorationselement, das <code>&#123;pageNumber&#125;</code>, einen lebenden Kolumnentitel oder <code>&#123;attr.x&#125;</code> ausliest. Seiten, deren Block das Element über <code>when</code> / <code>unless</code> abschaltet oder deren Slot kein passendes Element besitzt, zählen nicht mit; mindestens zwei Geschwisterseiten müssen das Element zeichnen. Wird beim Umbruch mit <code>pageIndex</code> am Seitenblock gemeldet. Seit postext 1.53.</td>
       <td>Die Seite wird ohne dieses Element gedruckt. Setzen Sie am Seitenblock das erwartete Attribut oder schalten Sie das Element dort gezielt mit <code>when</code> oder <code>unless</code> aus.</td>

@@ -3,7 +3,7 @@
 // Part of layoutHeadersAndFooters (layoutHeadersAndFooters.ts), split out of
 // its loop in #1276.
 import type { PageFurnitureTurn } from './pageFurnitureTurn.js';
-import { type VDTDocument, type VDTPage, type VDTDesignRuleBlock, type VDTBlock, flowRectToPage } from '../../../vdt.js';
+import { type VDTDocument, type VDTPage, type VDTDesignRuleBlock, type VDTBlock, type ContentWarning, flowRectToPage } from '../../../vdt.js';
 import type { PageMarks } from '../placeholders.js';
 import { withDigits } from '../../../numerals/arabicNumerals.js';
 import { framePageRect } from '../../../composed/paint.js';
@@ -15,6 +15,7 @@ import { figureAnchorPointOnPage } from '../../../composed/labels.js';
 import { withMeasureWritingMode } from '../../../measure/vertical.js';
 import { withoutAnchoredTo, connectorAnchorWarnings } from './pass.js';
 import { splitSpreadDecoration } from '../../../composed/spread.js';
+import { decorationOverlapChecks, type DecorationFrame } from '../../../composed/overlap/decoration.js';
 
 /** What createPageDecoration takes from around the loop. */
 export interface PageDecorationDeps {
@@ -35,6 +36,8 @@ export interface PageDecorationDeps {
   /** The document language (article dates, #1964). */
   locale: string;
   spreadDecorated: Set<number>;
+  /** The `decorationOverlap` warnings of the pages laid (#2276). */
+  decorationOverlaps: ContentWarning[];
 }
 
 export function createPageDecoration(deps: PageDecorationDeps) {
@@ -42,7 +45,7 @@ export function createPageDecoration(deps: PageDecorationDeps) {
     doc, dpi, chapterTitleByPageIndex, numerals, chapterNumberByPageIndex,
     chapterTitleAtTopByPageIndex, chapterNumberAtTopByPageIndex, pageIndexOffset,
     chapterAttrsByPageIndex, bookTotalPages, marksFor, partTitleByPageIndex, partNumberByPageIndex,
-    partPaletteByPageIndex, spreadDecorated, locale
+    partPaletteByPageIndex, spreadDecorated, locale, decorationOverlaps
   } = deps;
   /** Sets a composed page's template decoration. */
   const setPageDecoration = (pageTurn: PageFurnitureTurn): void => {
@@ -228,6 +231,30 @@ export function createPageDecoration(deps: PageDecorationDeps) {
           elementPaths: new Map(resolveDesignSlot(template.decoration, 'header').elements.map((el, i) => [el.id, template.decorationPaths[i]!] as const)),
         },
       ));
+      // Its texts against the frames' ink (#2276), on the sheet; each
+      // warning on the page holding the frame.
+      const allowElements = new Set<string>();
+      template.decoration.elements.forEach((el, i) => {
+        const id = slot.elements[i]?.id;
+        if (el.kind === 'text' && el.overlap === 'allow' && id !== undefined) allowElements.add(id);
+      });
+      const decorationFrames: DecorationFrame[] = [];
+      for (const [p, dx] of pair ? [[pair.left, 0], [pair.right, shift]] as const : [[pageTurn.page, 0]] as const) {
+        const held = new Map<string, VDTBlock>();
+        for (const b of p.floats ?? []) held.set(b.id, b);
+        for (const f of p.composed?.frames ?? []) {
+          decorationFrames.push({ frame: f, blocks: f.blockIds.map((id) => held.get(id)).filter((b): b is VDTBlock => b !== undefined), page: p, dx });
+        }
+      }
+      decorationOverlaps.push(...decorationOverlapChecks({
+        template,
+        decoration: laidDecoration,
+        frames: decorationFrames,
+        allowElements,
+        dpi,
+        fenceIndex: pageTurn.page.composed.fenceIndex,
+        ...(doc.config?.locale ? { locale: doc.config.locale } : {}),
+      }));
       // The ends connectors left out, in the reflow log of the page laid
       // (of a spread, its first page); a pass that lays the decoration
       // again replaces them.

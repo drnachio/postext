@@ -1,12 +1,11 @@
 // ═══ Postext Cookbook · Nº 183 · Art plates to the margins, the trim and the bleed ═════
 // https://postext.dev/en/cookbook/art-plates-to-the-bleed
 // Code: MIT · Text: original (CC BY 4.0) · Paintings: Rijksmuseum, The Met, NGA (CC0)
-// Fonts: Spectral, Cormorant Garamond, Jost (SIL OFL 1.1) · Needs postext ≥ 1.73.0
+// Fonts: Spectral, Cormorant Garamond, Jost (SIL OFL 1.1) · Needs postext ≥ 1.138.5
 // An exhibition essay on four interiors by Vermeer. Each painting is a full-page plate: two
 // inside the margins, one to the trimmed edge, one out to the bleed. A detail prints 60 mm wide.
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -86,16 +85,21 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'top', 0,
   { ...folio, pages: 'opener', placement: at('container', 'top', 0, 8) })] };
 // #endregion
 
+const detailType = { ...plateType, id: 'detail', name: t({ en: 'Figure', es: 'Figura' }),
+  shortLabel: t({ en: 'fig.', es: 'fig.' }), captionPrefix: t({ en: 'Fig.', es: 'Fig.' }),
+  defaultPlacement: DETAIL };
+// Screen edition (htmlViewer.overrides): continuous flow, no print heads or marks, plates inline.
+const screen = { page: { cutLines: { enabled: false } }, header: { elements: [] },
+  footer: { elements: [] }, resourceTypes: [
+    { ...plateType, defaultPlacement: { position: 'paragraph', captionMeasure: 'body' } },
+    { ...detailType, defaultPlacement: { ...DETAIL, position: 'paragraph' } }] };
+
+const margins = { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER),
+  right: mm(OUTER), mirror: true };
 const config = {
-  locale: t({ en: 'en-us', es: 'es' }), // the language the text is hyphenated in
-  colorPalette,
-  resourceTypes: [plateType, { ...plateType, id: 'detail', name: t({ en: 'Figure',
-    es: 'Figura' }), shortLabel: t({ en: 'fig.', es: 'fig.' }), captionPrefix: t({ en: 'Fig.',
-    es: 'Fig.' }), defaultPlacement: DETAIL }],
+  locale: t({ en: 'en-us', es: 'es' }), colorPalette, resourceTypes: [plateType, detailType],
   page: { width: mm(PAGE_W), height: mm(PAGE_H), dpi: 150, backgroundColor: col('paper'),
-    cutLines: { enabled: true, bleed: mm(BLEED) }, // without them 'bleed' stops at the trim
-    margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
-      mirror: true } },
+    cutLines: { enabled: true, bleed: mm(BLEED) }, margins }, // without it 'bleed' stops at trim
   layout: { layoutType: 'single', gutterWidth: mm(5) }, // the gutter beside the detail
   bodyText: { fontFamily: TEXT, fontSize: pt(9.6), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
@@ -105,16 +109,13 @@ const config = {
   headings: { fontFamily: DISPLAY, color: col('ink'), fontWeight: 500, levels: [
     { level: 1, fontSize: pt(32), breakBefore: { parity: 'odd' }, advancedDesign: opener },
     { level: 2, fontSize: pt(14), lineHeight: pt(LEAD), italic: true, marginTop: pt(LEAD),
-      marginBottom: pt(LEAD / 3) },
-  ] },
+      marginBottom: pt(LEAD / 3) }] },
   paragraphStyles: [{ id: 'colophon', fontFamily: LABEL, fontSize: pt(7.2), lineHeight: pt(10),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
   captionStyle: { fontFamily: LABEL, fontSize: pt(7.8), color: col('ink'), gap: pt(7),
     labelBold: true, labelColor: col('accent'), align: 'left',
     note: { fontSize: pt(6.8), color: col('muted') } },
-  header,
-  footer,
-};
+  header, footer, htmlViewer: { overrides: screen } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -176,8 +177,8 @@ const resources = Object.entries(PAINTINGS).map(([id, [[w, h], caption, note, al
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // text, display and label faces, loaded before the build
-  Spectral: ['400', '400i'], 'Cormorant Garamond': ['500', '500i'], Jost: ['400', '500', '600'] };
+const FONTS = { Spectral: ['400', '400i'], 'Cormorant Garamond': ['500', '500i'],
+  Jost: ['400', '400i', '500', '700'] }; // text, display and label faces
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await Promise.all(resources.map((r) => loadImage(r.bitmap.fileId, asset(r.bitmap.fileId))));

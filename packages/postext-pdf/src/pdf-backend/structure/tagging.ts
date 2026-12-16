@@ -269,6 +269,25 @@ export class StructTree {
    *  file, in the first chapter that reads it. */
   titled = false;
 
+  /** The element of each heading block (#2277), by document (its index
+   *  among the documents rendered) and block id: what a bookmark of a
+   *  PDF/UA-2 file opens. */
+  private readonly headingElems = new Map<string, StructElem>();
+
+  /** Record the element `block` (of document `documentIndex`) is tagged
+   *  as, when it is a heading. */
+  recordHeading(documentIndex: number, blockId: string, elem: StructElem): void {
+    const key = `${documentIndex}:${blockId}`;
+    if (!this.headingElems.has(key)) this.headingElems.set(key, elem);
+  }
+
+  /** The element the heading block `blockId` of document `documentIndex`
+   *  was tagged as, if it was tagged and is still part of the tree. */
+  headingOfBlock(documentIndex: number, blockId: string): StructElem | undefined {
+    const elem = this.headingElems.get(`${documentIndex}:${blockId}`);
+    return elem && this.inTree(elem) ? elem : undefined;
+  }
+
   /** The tree is written for PDF/UA-2 (PDF 2.0 tagging, #1995). */
   get pdf2(): boolean {
     return !!this.options.pdf2;

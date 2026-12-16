@@ -19,7 +19,7 @@
   "answers": ["Q222", "Q118"],
   "gotchas": [],
   "related": ["saddle-stitched-card-cover", "paper-swatch-book", "print-ready-pdf"],
-  "engine": { "postext": "1.85.1", "postextPdf": "1.85.1" },
+  "engine": { "postext": "1.138.5", "postextPdf": "1.138.5" },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -43,8 +43,8 @@
     "text": [
       {
         "what": {
-          "en": "Six poems by Gerard Manley Hopkins, from Poems (1918), Project Gutenberg eBook #22403",
-          "es": "Seis poemas de Gerard Manley Hopkins, de Poems (1918), libro electrónico n.º 22403 del Proyecto Gutenberg"
+          "en": "Five poems by Gerard Manley Hopkins, from Poems (1918), Project Gutenberg eBook #22403",
+          "es": "Cinco poemas de Gerard Manley Hopkins, de Poems (1918), libro electrónico n.º 22403 del Proyecto Gutenberg"
         },
         "who": "Gerard Manley Hopkins",
         "source": "https://www.gutenberg.org/ebooks/22403",
@@ -78,5 +78,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-11-13",
-  "updated": "2026-11-13"
+  "updated": "2026-12-16"
 }

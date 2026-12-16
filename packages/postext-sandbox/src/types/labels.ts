@@ -700,6 +700,9 @@ export interface SandboxLabels {
   warningsFrameOutsideTitle: string;
   warningsFolioMissingTitle: string;
   warningsFolioMissingDetail: string;
+  warningsDecorationOverlapTitle: string;
+  warningsDecorationOverlapTextDetail: string;
+  warningsDecorationOverlapCoverDetail: string;
   warningsFrameOutsideTrimDetail: string;
   warningsFrameOutsideBleedDetail: string;
   warningsFrameOutsideFrameDetail: string;
@@ -4665,6 +4668,8 @@ export interface SandboxLabels {
   connectorOverDefaultOff: string;
   designTextOver: string;
   designTextOverTooltip: string;
+  designTextOverlapAllow: string;
+  designTextOverlapAllowTooltip: string;
   designTextOverDefaultOn: string;
   designTextOverDefaultOff: string;
   markStyleBandColor: string;

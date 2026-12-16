@@ -766,6 +766,35 @@ describe('postext cli', () => {
     expect(r.stderr).toMatch(/frameOutsideArea.*Frame "note" of template "overlaps" \(en\) runs [\d.]+ mm past the frame "card" it is anchored inside/);
   }, 60_000);
 
+  // #2276: a second paragraph runs onto a running label of the template's
+  // decoration; --json names the frame, the element and the words.
+  it('check prints decorationOverlap with the frame and the element', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'postext-cli-'));
+    mkdirSync(join(dir, 'ch'));
+    const pt = (value: number) => ({ value, unit: 'pt' });
+    const at = (to: string, x: number, y: number) => ({ anchor: { to, edge: 'top-left' }, offset: { x: pt(x), y: pt(y) } });
+    writeFileSync(join(dir, 'config.json'), JSON.stringify({
+      locale: 'en',
+      page: { sizePreset: 'custom', width: pt(300), height: pt(400) },
+      bodyText: { fontSize: pt(12) },
+      pageTemplates: [{
+        id: 'sheet', area: 'trim', header: false, footer: false,
+        frames: [{ name: 'story', flow: true, width: pt(240), placement: at('container', 30, 344) }],
+        decoration: { elements: [{ kind: 'text', id: 'running', content: '{attr.foot}', fontSize: pt(11), lineHeight: 1, align: 'left', verticalAlign: 'top', placement: { ...at('page', 30, 368), size: { width: pt(240) } } }] },
+      }],
+    }));
+    writeFileSync(join(dir, 'ch', '01.md'), '::::page{template="sheet" foot="Running label at the foot"}\n\nThe first line of the text.\n\nThe second paragraph.\n\n::::\n');
+    const r = run(['check', 'ch', '--config', 'config.json', '--offline', '--json'], dir);
+    const w = (JSON.parse(r.stdout).warnings as { kind: string; message: string; page?: string; data?: Record<string, unknown> }[]).find((x) => x.kind === 'decorationOverlap')!;
+    expect(w.data).toMatchObject({
+      template: 'sheet', frame: 'story', configPath: '/pageTemplates/0/frames/0', element: 'running',
+      elementPath: '/pageTemplates/0/decoration/elements/0', decorationText: 'Running label at the foot', fenceIndex: 0, locale: 'en',
+    });
+    expect(w.data!.overlapMm2).toBeGreaterThanOrEqual(1);
+    expect(w.page).toBe('1');
+    expect(r.stderr).toMatch(/decorationOverlap.*Decoration text "running".*meets frame "story"/);
+  }, 60_000);
+
   // #943: a magazine kept as one chapter file per article. A story jumps from
   // its file into a page fence of a later file; the CLI lays the book out
   // chapter by chapter and hands the rest to the chapter that has the page.

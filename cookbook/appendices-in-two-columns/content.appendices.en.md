@@ -19,4 +19,4 @@ Heights are those of a mature tree on average soil, kept by ordinary pruning. Sp
 
 **M25.** Very vigorous, six metres and more: a full standard tree for a grazed orchard. Crops after five or six years and lives for generations. Spacing: eight metres.
 
-**Antonovka seedling.** Full size and the hardiest of all, grown from the seed of the Russian apple. Trees vary, as seedlings do. Spacing: eight metres.
+**Antonovka seedling.** Full size and the hardiest of all, raised from seed of the Russian apple. Trees vary in vigour, as seedlings do. Spacing: eight metres.

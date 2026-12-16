@@ -14,7 +14,7 @@ import type { VDTBlockType } from '../../../vdt/blocks.js';
 import type { ListBulletStyle } from '../../text/lists.js';
 import type { ContentBlock } from '../../../parse/index.js';
 import type { TabSettings } from '../../../measure/tabs.js';
-import type { PreparedDropCap } from '../../text/dropCap.js';
+import { fullPlainOffsetBack, type PreparedDropCap } from '../../text/dropCap.js';
 import { stackBreaking } from '../../text/stacks.js';
 import { spaceBreaking } from '../../text/spaceBreaks.js';
 import { hyphenBreaking } from '../../text/hyphenRules.js';
@@ -79,6 +79,7 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
     && prepared.tabs === undefined
     && opts?.avoidHyphenAtLines === undefined
     && opts?.keepBreaks === undefined
+    && opts?.breakAt === undefined
     && !(opts?.restColumnWidths && opts.restColumnWidths.length > 0)
     && !(opts?.lineInsets && opts.lineInsets.length > 0)
     && opts?.looseness === undefined
@@ -164,6 +165,9 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
     ...br.hyphen,
     avoidHyphenAtLines: opts?.avoidHyphenAtLines,
     ...(opts?.keepBreaks ? { keepBreaks: opts.keepBreaks } : {}),
+    // The offset counts in the paragraph's text; its lines are broken
+    // without the drop cap's initial.
+    ...(opts?.breakAt !== undefined ? { breakAt: dropCap ? fullPlainOffsetBack(dropCap, opts.breakAt) : opts.breakAt } : {}),
     ...(opts?.restColumnWidths && opts.restColumnWidths.length > 0
       ? {
         restWidths: opts.restColumnWidths.map((s) => ({

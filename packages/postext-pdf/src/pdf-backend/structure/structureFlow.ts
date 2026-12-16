@@ -102,8 +102,10 @@ export class StructureFlow {
    *  (`footnotes.placement: 'chapterEnd'`), `FENote`s of type `Endnote` in
    *  a PDF/UA-2 file. `title`: the document's title as the front matter
    *  gives it; in a PDF/UA-2 file the first heading that reads it is the
-   *  `Title` (#1995). */
-  constructor(readonly tree: StructTree, private readonly options: { endnotes?: boolean; title?: string } = {}) {}
+   *  `Title` (#1995). `documentIndex`: the document's place among those
+   *  rendered into the file, which keys its headings' elements for the
+   *  bookmarks (block ids restart per document, #2277). */
+  constructor(readonly tree: StructTree, private readonly options: { endnotes?: boolean; title?: string; documentIndex?: number } = {}) {}
 
   /** The `Div` of a box — top-level `containerId`, then the nested boxes of
    *  `path` inside it — created on first use. */
@@ -190,6 +192,7 @@ export class StructureFlow {
       switch (block.type) {
         case 'heading':
           elem = this.heading(parent, block.headingLevel ?? 1, block.sourceTitle ?? block.lines.map((l) => l.text).join(' '));
+          this.tree.recordHeading(this.options.documentIndex ?? 0, key, elem);
           break;
         case 'listItem':
           elem = this.listItem(block, parent);

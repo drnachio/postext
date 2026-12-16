@@ -143,6 +143,20 @@ describe('feature families (#1237)', () => {
     expect(html).not.toContain('@onum');
     expect(featureFontCss("font:400 16px 'Lora@onum';color:#000")).toBe("font:400 16px 'Lora';font-variant-numeric:oldstyle-nums;color:#000");
     expect(featureFontCss('font:400 16px &#39;Lora@lnum+tnum&#39;&quot;')).toBe('font:400 16px &#39;Lora&#39;;font-variant-numeric:lining-nums tabular-nums&quot;');
+    // With a symbolFont fallback following the feature family (#2283): keep the stack and emit font-variant-numeric.
+    expect(featureFontCss("font:400 16px 'Crimson Pro@tnum', 'Noto Sans Math';color:#000")).toBe(
+      "font:400 16px 'Crimson Pro', 'Noto Sans Math';font-variant-numeric:tabular-nums;color:#000",
+    );
+    expect(featureFontCss('font:700 16px &#39;IBM Plex Sans@lnum+tnum&#39;, &#39;Noto Sans Math&#39;&quot;')).toBe(
+      'font:700 16px &#39;IBM Plex Sans&#39;, &#39;Noto Sans Math&#39;;font-variant-numeric:lining-nums tabular-nums&quot;',
+    );
+    const symDoc = build('Page 12 of 340.', {
+      symbolFont: 'Noto Sans Math',
+      bodyText: { fontFamily: 'EB Garamond', figureStyle: 'tabular' },
+    });
+    const symHtml = renderToHtml(symDoc);
+    expect(symHtml).toContain("'EB Garamond', 'Noto Sans Math';font-variant-numeric:tabular-nums");
+    expect(symHtml).not.toContain('@tnum');
     expect(featureFontCss('mail me@onum.org')).toBe('mail me@onum.org');
     // Read in one pass: long runs of what a declaration could start with.
     for (const css of [`font:${'font:!'.repeat(50_000)}@`, `font:'${"'!".repeat(50_000)}@`, `font:${'&#39;'.repeat(50_000)}@`]) {

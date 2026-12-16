@@ -261,8 +261,8 @@ class Writer {
         if (j === 0 && part.length === 0 && tab && !tab.fill && tab.align === 'end' && tab.atEm !== undefined) return;
         const endCol = prev && !prev.fill && prev.align === 'end' && prev.atEm !== undefined;
         const emW = endCol ? prev.atEm! : tab && !tab.fill && tab.minEm !== undefined ? Math.max(0, tab.minEm - 0.5) : undefined;
-        const min = emW !== undefined ? ` style="min-width:${Math.round(emW * 100) / 100}em"` : '';
         const extra = endCol ? ' pt-tab-end' : prev && !prev.fill && !tab?.fill ? ' pt-tab-rest' : '';
+        const min = emW !== undefined ? ` style="${extra === ' pt-tab-rest' ? 'max-width' : 'min-width'}:${Math.round(emW * 100) / 100}em"` : '';
         out += `<span class="pt-tab-part${extra}"${min}>${this.inline(part)}</span>`;
         if (tab) {
           const leader = tab.leader ? ` pt-leader-${tab.leader === 'rule' ? 'rule' : 'dots'}` : '';

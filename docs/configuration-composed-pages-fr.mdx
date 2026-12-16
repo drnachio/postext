@@ -384,7 +384,7 @@ Si le gabarit définit une `grid`, le bloc se place via sa cellule `grid` ; si
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td>Avec <code>'allow'</code>, exclut ce bloc des contrôles de chevauchement : ni <code>frameCovered</code> (qu’il passe dessus ou dessous l’autre bloc) ni <code>frameOutsideArea</code> ne sont déclenchés pour lui. Pratique pour une illustration qui empiète volontairement sur le texte ou une pastille à cheval sur le bord d’une carte. Voir <a href="#avertissements-de-chevauchement-de-répétition-et-de-modules">Avertissements de chevauchement, de répétition et de modules</a>. Depuis postext 1.48.</td>
+      <td>Avec <code>'allow'</code>, exclut ce bloc des contrôles de chevauchement : ni <code>frameCovered</code> (qu’il passe dessus ou dessous l’autre bloc) ni <code>frameOutsideArea</code> ne sont déclenchés pour lui. Depuis postext 1.139, il est aussi exclu de <code>decorationOverlap</code>. Pratique pour une illustration qui empiète volontairement sur le texte ou une pastille à cheval sur le bord d’une carte. Voir <a href="#avertissements-de-chevauchement-de-répétition-et-de-modules">Avertissements de chevauchement, de répétition et de modules</a>. Depuis postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -554,6 +554,12 @@ Si le texte d’un bloc dépasse la hauteur de la rangée, le bloc négocie auto
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>Dans le décor d’une page composée : maintient un élément ancré à un bloc sur la position d’origine de ce bloc dans le gabarit, sans tenir compte de la croissance du contenu ni de la recomposition du groupe. Ignoré dans les en-têtes, pieds de page et styles de titre.</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code> (élément de texte du décor)</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>Dans le décor d’une page composée : <code>'allow'</code> exclut cet élément de texte du contrôle <code>decorationOverlap</code>, pour un filigrane ou un grand chiffre placé volontairement derrière le texte. Ignoré dans les en-têtes, pieds de page et styles de titre. Depuis postext 1.139.</td>
     </tr>
   </tbody>
 </table>
@@ -1314,6 +1320,11 @@ Ces avertissements proviennent de la composition d’une page particulière ou d
       <td><code>frameOutsideArea</code></td>
       <td>Un bloc sort de son contenant : son texte dépasse le bord de coupe, son fond ou ses images franchissent le fond perdu, ou une partie déborde du bloc ou groupe dans lequel il est ancré (ancrage à neuf points sur <code>'#name'</code> dont le point se situe à l’intérieur de cette boîte). <code>past</code> précise la limite franchie et <code>excessMm</code> la valeur du dépassement. Voir <a href="/fr/docs/composed-pages#frameoutsidearea">Pages composées › frameOutsideArea</a>.</td>
       <td>Appliquer une proposition : poser un <code>maxHeight</code> sur le bloc, un <code>minHeight</code> sur le bloc englobant, activer <code>overflow.continueIn: 'next-page'</code> avec une hauteur moindre, ou appliquer un <code>move</code>. Pour une pastille volontairement à cheval sur le bord d’une carte, régler <code>overlap: 'allow'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>Le contenu d’un bloc rencontre un élément de texte du décor du gabarit : les deux textes s’impriment l’un sur l’autre, ou le fond ou une image d’un bloc masque un texte du décor peint sous les blocs. Le plus souvent, un bloc en <code>height: 'auto'</code> qui a grandi avec son texte après une modification ou une traduction. Indique le bloc, l’élément du décor (<code>element</code>, <code>elementPath</code>), les premiers mots de chacun et la surface (<code>overlapMm2</code>). Voir <a href="/fr/docs/composed-pages#decorationoverlap">Pages composées › decorationOverlap</a>. Depuis postext 1.139.</td>
+      <td>Déplacer le texte du décor, donner un <code>maxHeight</code> au bloc ou raccourcir le texte. Pour une superposition voulue, régler <code>overlap: 'allow'</code> sur l’élément de texte du décor ou sur le bloc.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

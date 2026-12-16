@@ -148,6 +148,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsFrameCoveredTitle;
     case 'frameOutsideArea':
       return labels.warningsFrameOutsideTitle;
+    case 'decorationOverlap':
+      return labels.warningsDecorationOverlapTitle;
     case 'folioMissing':
       return labels.warningsFolioMissingTitle;
     case 'repeatOverflow':

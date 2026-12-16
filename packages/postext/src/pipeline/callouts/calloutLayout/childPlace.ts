@@ -9,7 +9,7 @@ import type { CalloutLineWidth } from '../../columns/cutTypes.js';
 import { containerStyle, paragraphLayoutOf, paragraphStyleIdOf, type ParagraphContainer } from '../paragraphContainers.js';
 import { measureContentBlock, type BlockMeasureContext, type MeasureContentBlockOptions, type MeasuredContentBlock } from '../../blocks/measureContentBlock.js';
 import { measureBlockMemo } from '../../composedPages/measureMemo.js';
-import { headingIsHidden, headingStyleOf } from '../../sections/headingStyles.js';
+import { headingIsHidden, headingStyleOf, stampHeadingExtras } from '../../sections/headingStyles.js';
 import { listItemGapPx, mirrorListMarker, directListMarker, listBulletPosition } from '../../text/lists.js';
 import { exclusionInsets, offsetResourceBlock, type BoxExclusion } from './geometry.js';
 import { applyStyleAttrs, widthLessEndIndent } from '../../blocks/buildHelpers.js';
@@ -21,6 +21,7 @@ import { measuringVertically } from '../../../measure/vertical.js';
 import type { ResolvedCalloutStyleConfig } from '../../../types/boxes/callouts.js';
 import type { BlockStyle } from '../../styles.js';
 import type { Stack } from './layoutCalloutTypes.js';
+import { lineBefore, lineStartingAt } from './resume.js';
 
 /** What createChildPlace takes from the pass. */
 export interface ChildPlaceDeps {
@@ -93,7 +94,7 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     st: Stack,
     into: VDTBlock[],
     unitsInto: CalloutUnit[],
-    lineCut?: { from: number; to?: number; widths?: readonly CalloutLineWidth[] },
+    lineCut?: { from: number; to?: number; widths?: readonly CalloutLineWidth[]; resumeFrom?: number; resumeTo?: number },
   ): VDTBlock | undefined => {
     if (isStripChild(raw)) return placeStripChild(raw, k, width, x, st, into, unitsInto);
     // The repeat of a contents block's head row (#850): set where the
@@ -156,6 +157,23 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     }
     const { kind, mathDisplayRender, resourceBlock, code } = measuredBlock;
     let { measured, prefixLen, absoluteSourceMap, letterSpacingPx, runtTracking } = measuredBlock;
+    // A cut paragraph goes on, and stops, where its text does (#2275): at
+    // the lines of this setting that start there, which may break it into
+    // other lines than the fragment that set its start.
+    const resumeFrom = lineCut ? lineCut.resumeFrom : isFirstRealOf(k) && (input.lineFrom ?? 0) > 0 ? input.resumeFrom : undefined;
+    const resumeTo = lineCut ? lineCut.resumeTo : isLastRealOf(k) && input.lineTo !== undefined ? input.resumeTo : undefined;
+    let fromAt = resumeFrom !== undefined ? lineStartingAt(measured.lines, prefixLen, resumeFrom, lineCut ? lineCut.from : input.lineFrom) : -1;
+    if (resumeFrom !== undefined && fromAt < 0) {
+      // No line starts there: set the paragraph again with one that does.
+      const again = measureContentBlock(raw, blockIdx, width, derivedCtx, { styleOverride, breakAt: resumeFrom + prefixLen });
+      if (again) {
+        measuredBlock = again;
+        ({ measured, prefixLen, absoluteSourceMap, letterSpacingPx, runtTracking } = again);
+        fromAt = lineStartingAt(measured.lines, prefixLen, resumeFrom);
+      }
+      if (fromAt < 0) fromAt = lineBefore(measured.lines, prefixLen, resumeFrom);
+    }
+    const toAt = resumeTo !== undefined ? lineStartingAt(measured.lines, prefixLen, resumeTo, lineCut ? lineCut.to : input.lineTo) : -1;
     const { vdtType, headingLevel, numberPrefix, numberSeparator, headingNumber, listBullet, listDepth, listKind, bulletXOffsetInColumn, strikethroughText } = kind;
     // A structural heading (`hidden`) keeps its lines' text but prints
     // nothing and takes no room: no line height, no margins, and the
@@ -238,8 +256,8 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     const isTextRun = !(vdtType === 'resource' && resourceBlock) && !(vdtType === 'mathDisplay' && mathDisplayRender) && vdtType !== 'score';
     const isFirstReal = isFirstRealOf(k);
     const isLastReal = isLastRealOf(k);
-    const lineFrom = !isTextRun ? 0 : lineCut ? Math.max(0, lineCut.from) : isFirstReal ? Math.max(0, input.lineFrom ?? 0) : 0;
-    const cutTo = lineCut ? lineCut.to : isLastReal ? input.lineTo : undefined;
+    const lineFrom = !isTextRun ? 0 : fromAt > 0 ? fromAt : lineCut ? Math.max(0, lineCut.from) : isFirstReal ? Math.max(0, input.lineFrom ?? 0) : 0;
+    const cutTo = toAt > 0 ? toAt : lineCut ? lineCut.to : isLastReal ? input.lineTo : undefined;
     const lineTo = isTextRun && cutTo !== undefined
       ? Math.max(lineFrom + 1, Math.min(cutTo, measured.lines.length))
       : measured.lines.length;
@@ -248,6 +266,17 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     const textLines = isTextRun ? raggedLooseLines(measured.lines, bs.textAlign) : measured.lines;
     const keptLines = isTextRun ? textLines.slice(Math.min(lineFrom, textLines.length - 1), lineTo) : measured.lines;
     const openedMidRun = lineFrom > 0;
+    // As the running text stamps a heading (#2277): its style and its title
+    // as written (bookmarks) and, on the piece holding its first line, its
+    // attributes (an `{#id}` anchor).
+    if (vdtType === 'heading') {
+      stampHeadingExtras(blk, raw, input.resolved, derivedCtx.headingLevels?.forBlock(raw) ?? derivedCtx.resolved.headings.levels.find((l) => l.level === raw.level));
+      if (!openedMidRun && raw.attrs) blk.attrs = { ...raw.attrs };
+      if (!openedMidRun && raw.attrSources) {
+        const offset = input.bodyOffset ?? ctx.bodyOffset;
+        blk.attrSources = Object.fromEntries(Object.entries(raw.attrSources).map(([k, r]) => [k, { start: r.start + offset, end: r.end + offset }]));
+      }
+    }
 
     let height: number;
     if (vdtType === 'resource' && resourceBlock) {

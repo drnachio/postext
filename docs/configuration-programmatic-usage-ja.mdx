@@ -236,6 +236,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>枠はその位置に描画され、仕上がり線を越えた部分は印刷時に断裁されます。</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>テンプレートページの枠の内容が、テンプレートの装飾のテキスト要素とぶつかっている場合（<code>template</code>、<code>frame</code>、<code>configPath</code>、<code>element</code>、<code>elementPath</code>、<code>decorationText</code>、<code>text</code>、<code>overlapMm2</code>、<code>fenceIndex</code>、<code>locale</code>）。レイアウト時に<code>pageIndex</code>付きで発生し、枠の内容を指します。要素または枠に<code>overlap: 'allow'</code>を指定すると、その組み合わせは除外されます（postext 1.139以降）。</td>
+      <td>どちらも定義どおりに描画され、文字が重なって印刷されるか、装飾のテキストが枠の下に隠れます。</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>組版ページに、同じテンプレート・同じ左右面（表裏）を共有する他の <code>siblings</code> ページのうち <code>drawnOn</code> ページで描かれているノンブルや柱が抜けている場合（<code>template</code>、<code>elementId</code>、<code>slot</code>：<code>'header'</code>・<code>'footer'</code>・<code>'decoration'</code>、<code>folio</code>、<code>side</code>、<code>drawnOn</code>、<code>siblings</code>）。対象は <code>header</code> / <code>footer</code> のテキスト要素、または <code>&#123;pageNumber&#125;</code>・柱の変数・<code>&#123;attr.x&#125;</code> を参照する装飾テキストです。<code>when</code> / <code>unless</code> で明示的に非表示にしているページや該当要素を持たないスロットは除外され、2ページ以上の兄弟ページで描かれている場合に検出されます。レイアウト時に発生し、<code>pageIndex</code> を伴ってページフェンスを指します（postext 1.53以降）。</td>
       <td>そのページは該当のノンブルや柱なしで印刷されます。ページフェンス側に参照先の属性を設定するか、意図的な非表示であれば <code>when</code> / <code>unless</code> を指定してください。</td>

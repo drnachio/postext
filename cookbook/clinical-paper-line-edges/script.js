@@ -1,10 +1,9 @@
 // ═══ Postext Cookbook · Nº 186 · Citations and statistics off the line edges ═══════════
 // https://postext.dev/en/cookbook/clinical-paper-line-edges
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: STIX Two Text, IBM Plex Sans and Sans Condensed (SIL OFL 1.1) · Needs postext ≥ 1.79.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerCitationEngine,
-} from 'https://esm.sh/postext';
+// Fonts: STIX Two Text, IBM Plex Sans and Sans Condensed (SIL OFL 1.1) · Needs postext ≥ 1.138.5
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerCitationEngine } from 'https://esm.sh/postext';
 import { createCiteprocEngine, STYLES, LOCALES } from 'https://esm.sh/postext-citeproc';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
@@ -20,8 +19,7 @@ const colorPalette = Object.entries({ ...palette, 'main-color': palette.accent }
 // #endregion
 const [SERIF, SANS, COND] = ['STIX Two Text', 'IBM Plex Sans', 'IBM Plex Sans Condensed'];
 const [TRIM_W, TRIM_H, TOP, BOTTOM, INNER, OUTER, GUTTER] = [170, 240, 20, 22, 17, 15, 6];
-const MEASURE = TRIM_W - INNER - OUTER; // 138 mm: two columns of 66 mm, about 45 characters
-const LEAD = 12.8; // pt, for 9.5 pt type
+const [MEASURE, LEAD] = [TRIM_W - INNER - OUTER, 12.8]; // 138 mm (2 × 66 mm) · 12.8 pt lead
 
 // #region answer: no line opens on a citation, no line ends or opens on a lone sign
 const bodyText = {
@@ -45,7 +43,7 @@ const bodyText = {
 // #region citations: numbered references in brackets, the list in the Vancouver order
 registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }));
 const citations = { style: 'elsevier-vancouver', locale: t({ en: 'en-GB', es: 'es-ES' }),
-  marker: 'brackets', collapseRanges: true, // [8, 9] and [4–6], set after a word space
+  marker: 'brackets', collapseRanges: true, hyphenateNames: false, // [8, 9] and [4–6]
   bibliography: { fontSize: em(0.8), lineHeight: pt(9.6), entrySpacing: pt(1),
     labelWidth: mm(6), labelAlign: 'right', doi: 'hide' } };
 // #endregion
@@ -90,44 +88,47 @@ const head = (id, content, parity, edge, x, extra) => text(id, content, COND, 7.
   parity, pages: 'body', fontWeight: 500, letterSpacing: pt(0.4), color: col('muted'),
   overflow: 'clip', placement: at('page', edge, x, 11, 100), ...extra });
 const [folio, right] = [{ fontWeight: 600, color: col('accent') }, { align: 'right' }];
-const header = { elements: [
-  head('v-folio', '{pageNumber}', 'even', 'top-left', OUTER, folio),
+const header = { elements: [head('v-folio', '{pageNumber}', 'even', 'top-left', OUTER, folio),
   head('v-title', '{attr.verso}', 'even', 'top-left', OUTER + 9), // the H1's attributes
   head('r-title', '{attr.recto}', 'odd', 'top-right', -OUTER - 9, right),
-  head('r-folio', '{pageNumber}', 'odd', 'top-right', -OUTER, { ...folio, ...right }),
-] };
-const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'bottom-right', -OUTER,
-  { ...folio, ...right, pages: 'opener', placement: at('page', 'bottom-right', -OUTER, -12, 10) },
-)] };
-
+  head('r-folio', '{pageNumber}', 'odd', 'top-right', -OUTER, { ...folio, ...right })] };
+const footer = { elements: [text('drop-folio', '{pageNumber}', COND, 7.8, { ...folio, ...right,
+  pages: 'opener', placement: at('page', 'bottom-right', -OUTER, -12, 10) })] };
 const sans = (size) => ({ fontFamily: SANS, fontSize: pt(size), fontWeight: 600 });
+// Screen edition (htmlViewer.overrides): continuous flow, aligned masthead, no running folios.
+const [bandEl, journalEl, issueEl, ...metaEls] = titleBlock.slot.elements;
+const fill = { width: 'fill', height: 'auto' };
+const screenTitle = { ...titleBlock, slot: { elements: [bandEl,
+  { ...journalEl, placement: at('container', 'top-left', 0, 5 - TOP) },
+  { ...issueEl, placement: at('container', 'top-right', 0, 5 - TOP, 60) },
+  ...metaEls.map((e) => ({ ...e, placement: { ...e.placement, size: fill } }))] } };
+const articleStyle = { id: 'article', numbered: false, span: 'page', advancedDesign: titleBlock };
+const backStyle = { id: 'back', numbered: false, ...sans(9), color: col('ink') };
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  headingStyles: [{ ...articleStyle, advancedDesign: screenTitle }, backStyle],
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] } };
 const config = {
-  locale: t({ en: 'en-gb', es: 'es' }),
-  colorPalette, citations, calloutStyles, header, footer, bodyText,
-  checks: { contentInConfig: { allow: [JOURNAL] } }, // the journal's name (#849)
-  headingStyles: [{ id: 'article', numbered: false, span: 'page', advancedDesign: titleBlock },
-    { id: 'back', numbered: false, ...sans(9), color: col('ink') }],
+  locale: t({ en: 'en-gb', es: 'es' }), colorPalette, citations, calloutStyles, header, footer,
+  bodyText, checks: { contentInConfig: { allow: [JOURNAL] } }, // the journal's name (#849)
+  headingStyles: [articleStyle, backStyle], paragraphStyles: [{ id: 'info', ...small }],
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
-    pageNumbering: { startAt: 211 }, // the article opens on page 211 of the issue
-    margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
-      mirror: true } },
+    pageNumbering: { startAt: 211 }, margins: { top: mm(TOP), bottom: mm(BOTTOM),
+      left: mm(INNER), right: mm(OUTER), mirror: true } },
   layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
   headings: { fontFamily: SANS, color: col('accent'), fontWeight: 600, levels: [
     { level: 1, breakBefore: { enabled: true, parity: 'any' } },
     { level: 2, ...sans(10.5), lineHeight: pt(LEAD), marginTop: pt(LEAD), marginBottom: pt(0) },
     { level: 3, ...sans(9), color: col('ink'), lineHeight: pt(LEAD), marginTop: pt(LEAD / 2),
-      marginBottom: pt(0) },
-  ] },
-  paragraphStyles: [{ id: 'info', ...small }], // the article information, as journals set it
+      marginBottom: pt(0) }] },
   markStyles: [{ id: 'edge', name: t({ en: 'Line edge', es: 'Borde de línea' }), color: col('ink'),
     background: col('mark'), paddingX: em(0.08), paddingTop: em(0.02), paddingBottom: em(0.08) }],
-};
+  htmlViewer: { overrides: screen } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ '';
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { 'STIX Two Text': ['400', '400i', '600'], 'IBM Plex Sans': ['400', '600'],
+const FONTS = { 'STIX Two Text': ['400'], 'IBM Plex Sans': ['400', '600', '700'],
   'IBM Plex Sans Condensed': ['500', '600'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
@@ -177,8 +178,7 @@ const build = (md, mode) => buildDocumentWithFonts({ markdown: md }, { ...config
   bodyText: { ...bodyText, citationBreaks: mode, operatorBreaks: mode } }, kitFonts(FONTS));
 async function proof(mode) {
   const plain = await build(markdown, mode); // pass 1: where the breaks are
-  const found = (plain.contentWarnings ?? []).filter((w) => /^(citation|operator)Break$/
-    .test(w.kind));
+  const found = (plain.contentWarnings ?? []).filter((w) => w.kind in KIND);
   return build(markBreaks(markdown, plain, found) + slip(mode, plain, found), mode); // pass 2
 }
 const docs = { warn: await proof('warn'), avoid: await proof('avoid') };
@@ -186,10 +186,9 @@ const docs = { warn: await proof('warn'), avoid: await proof('avoid') };
 
 const TITLE = t({ en: 'Citations and statistics off the line edges',
   es: 'Citas y estadísticos fuera de los bordes de línea' });
-const show = (key) => showPages(docs[key], { title: `${TITLE} · '${key}'` });
-const button = (key) => Object.assign(document.createElement('button'),
-  { type: 'button', textContent: key, onclick: () => show(key) });
-document.getElementById('pt-actions').prepend(button('warn'), button('avoid'));
-show('warn');
+const show = (k) => showPages(docs[k], { title: `${TITLE} · '${k}'` });
+const btn = (k) => Object.assign(document.createElement('button'),
+  { type: 'button', textContent: k, onclick: () => show(k) });
+document.getElementById('pt-actions').prepend(btn('warn'), btn('avoid')); show('warn');
 
 // @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here

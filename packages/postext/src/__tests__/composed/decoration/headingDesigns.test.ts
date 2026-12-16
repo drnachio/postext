@@ -11,6 +11,7 @@ import { createMeasurementCache } from '../../../measure/index.js';
 import { frameMatrix } from '../../../composed/paint.js';
 import { sourceAt } from '../../../composed/sourceMap.js';
 import { framesInFrame } from '../../../pipeline/pages/headerFooter.js';
+import { flowHeadingStyleId } from '../../../pipeline/sections/headingStyles.js';
 import type { FrameConfig, PageTemplate } from '../../../composed/types.js';
 import type { PostextConfig, VDTBlock, VDTDesignTextBlock, VDTDocument, VDTFrame, VDTPage } from '../../../index.js';
 import { page8Fixture } from '../fixtures/page8.js';
@@ -102,8 +103,10 @@ describe('heading designs inside frames and callouts (#906)', () => {
     // The text under the heading starts below the room the design takes.
     const para = blocksOf(page, frame(doc, 'text')).find((b) => b.type === 'paragraph')!;
     expect(para.bbox.y).toBeGreaterThanOrEqual(inFrame.bbox.y + px(14) - 0.5);
-    // The style is read for the design only: the heading opens no section.
-    expect(inFrame.headingStyleId).toBeUndefined();
+    // The heading carries its style for the outline (#2277), but opens no
+    // section with it.
+    expect(inFrame.headingStyleId).toBe('pestana');
+    expect(flowHeadingStyleId(inFrame)).toBeUndefined();
     expect(inFrame.boxDesign).toEqual({ styleId: 'pestana', attrs: { style: 'pestana' }, attrSources: expect.any(Object) });
   });
 

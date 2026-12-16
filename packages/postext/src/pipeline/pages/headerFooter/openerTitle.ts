@@ -6,7 +6,7 @@ import { CHIP_PLACEHOLDER, extractInlineChips, injectChipSpans, parseInlineForma
 import type { InlineSpan } from '../../../parse/types.js';
 import type { ResolvedChipStyleConfig, ResolvedHeadingLevelConfig, TextAlign, DocumentMetadata } from '../../../types.js';
 import type { VDTBlock, VDTPage, VDTChip } from '../../../vdt.js';
-import { type HeadingLevelResolver, headingIsHidden } from '../../sections/headingStyles.js';
+import { type HeadingLevelResolver, flowHeadingStyleId, headingIsHidden } from '../../sections/headingStyles.js';
 import { layoutDesignSlot } from '../../../design/layout.js';
 import type { HeadingPlaceholderInfo } from '../../../design/placeholders.js';
 import { synthesiseDefaultOpenerSlot } from './defaultSlots.js';
@@ -38,7 +38,7 @@ export function findOpenerHeading(
     if ((col.band ?? 0) > 0) continue;
     for (const block of col.blocks) {
       if (block.type !== 'heading' || !block.headingLevel) continue;
-      const lvl = levels.forLevel(block.headingLevel, block.headingStyleId);
+      const lvl = levels.forLevel(block.headingLevel, flowHeadingStyleId(block));
       if (!lvl) continue;
       if (lvl.span !== 'page') continue;
       // A structural heading prints nothing, not even an opener.

@@ -10,7 +10,7 @@ author: "Inés Barreiro Soto, Tomasz Wierzbicki, Aisha Mensah y Pablo Lago Fern�
 
 **Métodos** Incluimos a 412 niños de 3 meses a 15 años que acudieron a un servicio de urgencias con fiebre y tos o respiración rápida. Uno de nueve pediatras exploró a cada niño antes de la radiografía, tras un curso de seis horas.
 
-**Resultados** Se diagnosticó neumonía en 139 niños (33,7 %). La ecografía tuvo una sensibilidad del 91,4 % (IC del 95 %: 85,5 a 95,0) y una especificidad del 95,2 % (92,0 a 97,2), de modo que CP+ = 19,19 y CP− = 0,09. La exploración duró una mediana de 6 minutos.
+**Resultados** Se diagnosticó neumonía en 139 niños (33,7 %). La ecografía tuvo una sensibilidad del 91,4 % (IC del 95 %: 85,5 a 95,0) y una especificidad del 95,2 % (92,0 a 97,2), de modo que CP+ = 19,19 y CP− = 0,09. La exploración duró una mediana de 6 minutos.
 
 **Conclusiones** Tras un curso breve, los pediatras de urgencias confirman o descartan la neumonía con la ecografía casi tan bien como la radiografía, y sin radiación.
 :::
@@ -27,11 +27,11 @@ Medimos la precisión de la ecografía pulmonar hecha por los pediatras de urgen
 
 ### Participantes
 
-Entre el 1 de octubre de 2024 y el 30 de noviembre de 2025 propusimos el estudio a los niños de 3 meses a 15 años que acudieron a urgencias de un hospital comarcal de 280 camas con una temperatura de 38 °C o más y tos, respiración rápida o tiraje. No se incluyó a los niños con enfermedad pulmonar crónica, cardiopatía congénita o una radiografía hecha en otro centro la semana anterior. Los padres dieron su consentimiento por escrito y el comité de ética regional aprobó el protocolo. Los datos se registraron en REDCap [@harris2009].
+Entre el 1 de octubre de 2024 y el 30 de noviembre de 2025 propusimos el estudio a los niños de 3 meses a 15 años que acudieron a urgencias de un hospital comarcal de 280 camas con una temperatura de 38 °C o más y tos, respiración rápida o tiraje. No se incluyó a los niños con enfermedad pulmonar crónica, cardiopatía congénita o una radiografía hecha en otro centro la semana anterior. Los padres dieron su consentimiento por escrito y el comité de ética regional aprobó el protocolo. Los datos se registraron en REDCap [@harris2009].
 
 ### Prueba en estudio
 
-Nueve pediatras que nunca habían usado la ecografía pulmonar hicieron un curso de seis horas, dos de ellas de exploración supervisada. Cada ecografía recorría seis zonas de cada hemitórax con una sonda lineal de 8 a 12 MHz y se consideraba positiva cuando se veía bajo la pleura una consolidación de 1 cm o más con broncogramas aéreos. La ecografía se hacía antes de la radiografía, y el pediatra anotaba el resultado antes de ver la placa.
+Nueve pediatras que nunca habían usado la ecografía pulmonar hicieron un curso de seis horas, dos de ellas de exploración supervisada. Cada ecografía recorría seis zonas de cada hemitórax con una sonda lineal de 8 a 12 MHz y se consideraba positiva cuando se veía bajo la pleura una consolidación de 1 cm o más con broncogramas aéreos. La ecografía se hacía antes de la radiografía, y el pediatra anotaba el resultado antes de ver la placa.
 
 ### Patrón de referencia
 
@@ -39,19 +39,19 @@ Dos radiólogos que no conocían el resultado de la ecografía leyeron todas las
 
 ### Análisis estadístico
 
-La sensibilidad y la especificidad se dan con intervalos de Wilson [@newcombe1998], y los cocientes de probabilidades con los intervalos de Simel y colaboradores [@simel1991]. Consideramos que un cociente positivo mayor que 10, o uno negativo menor que 0,1, cambian mucho la probabilidad de enfermedad [@altman1994; @deeks2004]. La concordancia se midió con la kappa de Cohen y se interpretó con la escala de Landis y Koch [@landis1977]. Previmos 400 niños para que, con una prevalencia de uno de cada tres, el límite inferior del intervalo de una sensibilidad del 90 % quedara por encima del 83 %. Se consideró significativo un valor de p < 0,05.
+La sensibilidad y la especificidad se dan con intervalos de Wilson [@newcombe1998], y los cocientes de probabilidades con los intervalos de Simel y colaboradores [@simel1991]. Consideramos que un cociente positivo mayor que 10, o uno negativo menor que 0,1, cambian mucho la probabilidad de enfermedad [@altman1994; @deeks2004]. La concordancia se midió con la kappa de Cohen y se interpretó con la escala de Landis y Koch [@landis1977]. Previmos 400 niños para que, con una prevalencia de uno de cada tres, el límite inferior del intervalo de una sensibilidad del 90 % quedara por encima del 83 %. Se consideró significativo un valor de p < 0,05.
 
 ## Resultados
 
-De 451 niños valorados se incluyó a 412. Su edad media era de 4,1 ± 3,2 años; 221 (53,6 %) eran niños y 97 (23,5 %) tenían menos de 2 años. Se diagnosticó neumonía en 139 (33,7 %), 14 de ellos solo en la revisión del día 14.
+De 451 niños valorados se incluyó a 412. Su edad media era de 4,1 ± 3,2 años; 221 (53,6 %) eran niños y 97 (23,5 %) tenían menos de 2 años. Se diagnosticó neumonía en 139 (33,7 %), 14 de ellos solo en la revisión del día 14.
 
-La ecografía fue positiva en 140 niños y acertó en 127 de ellos. Su sensibilidad fue del 91,4 % (IC del 95 %: 85,5 a 95,0) y su especificidad del 95,2 % (92,0 a 97,2), con un valor predictivo positivo del 90,7 % y un valor predictivo negativo del 95,6 %. Los cocientes de probabilidades fueron CP+ = 19,19 y CP− = 0,09, ambos más allá de los límites fijados de antemano. La sensibilidad fue menor en los menores de 2 años, 31 de 35 (88,6 %), que en los mayores, 96 de 104 (92,3 %), una diferencia del tamaño que daría el azar (p = 0,51). La sensibilidad también mejoró con la práctica, del 87,5 % en las 20 primeras ecografías de cada pediatra al 94,0 % en las siguientes (p = 0,18).
+La ecografía fue positiva en 140 niños y acertó en 127 de ellos. Su sensibilidad fue del 91,4 % (IC del 95 %: 85,5 a 95,0) y su especificidad del 95,2 % (92,0 a 97,2), con un valor predictivo positivo del 90,7 % y un valor predictivo negativo del 95,6 %. Los cocientes de probabilidades fueron CP+ = 19,19 y CP− = 0,09, ambos más allá de los límites fijados de antemano. La sensibilidad fue menor en los menores de 2 años, 31 de 35 (88,6 %), que en los mayores, 96 de 104 (92,3 %), una diferencia del tamaño que daría el azar (p = 0,51). La sensibilidad también mejoró con la práctica, del 87,5 % en las 20 primeras ecografías de cada pediatra al 94,0 % en las siguientes (p = 0,18).
 
-Los 12 falsos negativos fueron consolidaciones de menos de 1 cm en la placa (7), sombras detrás del corazón (3) y dos placas que ambos radiólogos leyeron como neumonía en niños cuya fiebre cedió sin antibióticos. En un modelo logístico, una consolidación de menos de 1 cm en la placa fue el único factor asociado a un diagnóstico fallido (OR = 6,2; IC del 95 %: 2,1 a 18,4; p < 0,001); la edad menor de 2 años no lo fue (OR = 1,6; p = 0,43). Entre los pediatras y un experto que revisó 120 vídeos guardados, kappa = 0,84; entre los dos radiólogos, kappa = 0,71. La exploración duró una mediana de 6 minutos (rango intercuartílico de 4 a 8) y ningún niño necesitó sedación.
+Los 12 falsos negativos fueron consolidaciones de menos de 1 cm en la placa (7), sombras detrás del corazón (3) y dos placas que ambos radiólogos leyeron como neumonía en niños cuya fiebre cedió sin antibióticos. En un modelo logístico, una consolidación de menos de 1 cm en la placa fue el único factor asociado a un diagnóstico fallido (OR = 6,2; IC del 95 %: 2,1 a 18,4; p < 0,001); la edad menor de 2 años no lo fue (OR = 1,6; p = 0,43). Entre los pediatras y un experto que revisó 120 vídeos guardados, kappa = 0,84; entre los dos radiólogos, kappa = 0,71. La exploración duró una mediana de 6 minutos (rango intercuartílico de 4 a 8) y ningún niño necesitó sedación.
 
 ## Discusión
 
-Los pediatras de urgencias, con un curso de seis horas, diagnosticaron la neumonía con la ecografía casi con la misma precisión que los operadores expertos de estudios anteriores [@pereda2015; @shah2013], y coincidieron con un experto más de lo que coincidieron entre sí los radiólogos. Con CP+ = 19,19, una ecografía positiva en un niño con una probabilidad previa de uno entre tres la eleva por encima del 90 %, y con CP− = 0,09 una ecografía negativa la deja por debajo del 5 %.
+Los pediatras de urgencias, con un curso de seis horas, diagnosticaron la neumonía con la ecografía casi con la misma precisión que los operadores expertos de estudios anteriores [@pereda2015; @shah2013], y coincidieron con un experto más de lo que coincidieron entre sí los radiólogos. Con CP+ = 19,19, una ecografía positiva en un niño con una probabilidad previa de uno entre tres la eleva por encima del 90 %, y con CP− = 0,09 una ecografía negativa la deja por debajo del 5 %.
 
 Los falsos negativos muestran dónde falla la ecografía: las consolidaciones pequeñas y el pulmón que queda detrás del corazón, al que la sonda no llega entre las costillas. Muestran también los límites del patrón de referencia, porque dos de ellos fueron probablemente sombras en la placa. El estudio tiene otras limitaciones. Se hizo en un solo hospital, los pediatras se ofrecieron para el curso y una revisión telefónica al día 14 habrá dejado escapar algún caso leve.
 

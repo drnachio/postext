@@ -101,11 +101,13 @@ class Round(unittest.TestCase):
         V142 |= V143
         V148 = {"columnHeadings", "overlapChecks", "connectors", "leaders", "legends", "shapes", "glyphTabIcon",
                 "sidePoints", "grids", "modules", "moduleConnectorToPage", "ringBarCaps"}
+        # 1.139: decorationOverlap (#2276).
+        V1139 = {"decorationOverlap"}
         p = cc.plan_for((1, 37, 0))
         v138 = {"continueFirst", "jumps", "answerSpaces", "designSizes", "textPanels",
                 "partialTypes", "labelsOnPictures", "sandboxFixes"}
         self.assertTrue(v138 <= {f["feature"] for f in p["lacks"]})
-        LATER = ("1.46.0", "1.48.0", "1.48.1", "1.49.0")
+        LATER = ("1.46.0", "1.48.0", "1.48.1", "1.49.0", "1.139.0")
         self.assertTrue(all(f["since"] in ("1.38.0", "1.39.0", "1.40.0", "1.41.0", "1.42.0", "1.43.0") + LATER
                             for f in p["lacks"]))
         p = cc.plan_for((1, 38, 0))
@@ -114,20 +116,21 @@ class Round(unittest.TestCase):
                           "textPanelsMirrored", "coverUpright", "sourceAtFlow", "editionsKept", "wordTracking"}
                          | {"labelStyleOff", "epubLabels", "textPanelsStrips", "framesRtl", "migrationLayer",
                             "editionChecks", "wordTrackingSandbox", "jumpsAcrossChapters"}
-                            | V142 | V148)
+                            | V142 | V148 | V1139)
         self.assertTrue(all(f["since"] in ("1.39.0", "1.40.0", "1.41.0", "1.42.0", "1.43.0") + LATER
                             for f in p["lacks"]))
         p = cc.plan_for((1, 39, 0))
         self.assertEqual({f["feature"] for f in p["lacks"]},
                          {"labelStyleOff", "epubLabels", "textPanelsStrips", "framesRtl", "migrationLayer",
-                          "editionChecks", "wordTrackingSandbox", "jumpsAcrossChapters"} | V142 | V148)
+                          "editionChecks", "wordTrackingSandbox", "jumpsAcrossChapters"} | V142 | V148 | V1139)
         self.assertTrue(all(f["since"] in ("1.40.0", "1.41.0", "1.42.0", "1.43.0") + LATER for f in p["lacks"]))
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 40, 0))["lacks"]}, {"jumpsAcrossChapters"} | V142 | V148)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 41, 0))["lacks"]}, V142 | V148)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 42, 0))["lacks"]}, V143 | V148)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 43, 0))["lacks"]}, V148)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 48, 0))["lacks"]}, {"moduleConnectorToPage", "ringBarCaps"})
-        self.assertEqual(cc.plan_for((1, 49, 0))["lacks"], [])
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 40, 0))["lacks"]}, {"jumpsAcrossChapters"} | V142 | V148 | V1139)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 41, 0))["lacks"]}, V142 | V148 | V1139)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 42, 0))["lacks"]}, V143 | V148 | V1139)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 43, 0))["lacks"]}, V148 | V1139)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 48, 0))["lacks"]}, {"moduleConnectorToPage", "ringBarCaps"} | V1139)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 49, 0))["lacks"]}, V1139)
+        self.assertEqual(cc.plan_for((1, 139, 0))["lacks"], [])
 
     def test_round_command(self):
         r = subprocess.run([sys.executable, str(SCRIPTS / "composed_check.py"), "round", "--version", "1.36.0", "--json"],

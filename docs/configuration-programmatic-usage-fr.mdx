@@ -239,6 +239,11 @@ Ces diagnostics se répartissent en deux listes (omises du document lorsqu’il 
       <td>Le bloc est peint à sa position ; tout ce qui excède le format rogné est massicoté.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>Le contenu d’un bloc de page composée rencontre un élément de texte du décor du gabarit (<code>template</code>, <code>frame</code>, <code>configPath</code>, <code>element</code>, <code>elementPath</code>, <code>decorationText</code>, <code>text</code>, <code>overlapMm2</code>, <code>fenceIndex</code>, <code>locale</code>). Émis lors de la mise en page avec <code>pageIndex</code>, pointant sur le contenu du bloc. <code>overlap: 'allow'</code> sur l’élément ou sur le bloc exclut la paire. Depuis postext 1.139.</td>
+      <td>Les deux sont peints tels que définis ; les textes s’impriment l’un sur l’autre, ou le texte du décor reste caché sous le bloc.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>Une page composée omet un folio ou un titre courant (<code>template</code>, <code>elementId</code>, <code>slot</code> : <code>'header'</code>, <code>'footer'</code> ou <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) pourtant présent sur <code>drawnOn</code> des <code>siblings</code> autres pages du même gabarit et du même côté (texte de <code>header</code> ou <code>footer</code>, ou élément de décor lisant <code>&#123;pageNumber&#125;</code>, un nom courant ou <code>&#123;attr.x&#125;</code>). Les pages qui masquent cet élément via <code>when</code> / <code>unless</code> ou dont l’emplacement en est dépourvu sont exclues du calcul ; il faut au moins deux pages le dessinant pour déclencher l’alerte. Émis lors de la mise en page avec le <code>pageIndex</code>, pointé sur le délimiteur de page. Depuis postext 1.53.</td>
       <td>La page s’imprime sans cet élément. Définissez sur ce délimiteur l’attribut attendu par le gabarit, ou masquez-le intentionnellement avec <code>when</code> ou <code>unless</code>.</td>
