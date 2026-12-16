@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 185 · Logic signs from a symbol font ═════════════════════
 // https://postext.dev/en/cookbook/symbol-font-for-logic
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Crimson Pro, Cormorant Garamond, IBM Plex, Noto Sans Math (OFL) · Needs postext ≥ 1.73.0
+// Fonts: Crimson Pro, Cormorant Garamond, IBM Plex, Noto Sans Math (OFL) · Needs postext ≥ 1.138.5
 // A primer of logical notation set in faces that have no ∀, no ∈, no ℵ and no Greek:
 // symbolFont names Noto Sans Math, which draws those characters on the canvas and in the PDF.
 import {
@@ -85,10 +85,12 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'top', 0, 
   placement: { anchor: { to: 'container', edge: 'top' }, offset: { y: mm(9) } } })] };
 // #endregion
 
+const tableTypes = (position) => defaultResourceTypes(LANG).map((rt) =>
+  (rt.id === 'table' ? { ...rt, defaultPlacement: { ...rt.defaultPlacement, position } } : rt));
 const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   symbolFont: SYMBOLS,
-  resourceTypes: defaultResourceTypes(LANG),
+  resourceTypes: tableTypes('top'),
   colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM[0]), height: mm(TRIM[1]), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(22), left: mm(INNER), right: mm(OUTER), mirror: true } },
@@ -111,18 +113,27 @@ const config = {
     // Displayed formulas: centred, in the text face, a size up; the signs still come from
     // the symbol font, the italic variables from Crimson Pro.
     { id: 'formula', fontSize: pt(12), lineHeight: pt(LEAD * 1.2), textAlign: 'center',
-      firstLineIndent: pt(0), hyphenation: { enabled: false } },
+      firstLineIndent: pt(0), marginTop: pt(3.5), marginBottom: pt(3.5),
+      hyphenation: { enabled: false } },
     { id: 'colophon', fontFamily: LABEL, fontSize: pt(7.5), lineHeight: pt(10),
-      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
+      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD * 0.75) },
   ],
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('accent'), headerColor: col('paper'), headerBold: true,
     headerFontFamily: LABEL, headerFontSize: pt(8.5), bodyFontFamily: TEXT,
-    bodyFontSize: pt(10), bodyColor: col('ink'), cellPadding: mm(1.1) },
+    bodyFontSize: pt(10), bodyColor: col('ink'), bodyAlternateBackgroundEnabled: true,
+    bodyAlternateBackground: col('tint'), figureStyle: 'tabular', cellPadding: mm(1.1) },
   captionStyle: { fontFamily: LABEL, fontSize: pt(8), color: col('ink'), labelBold: true,
     labelColor: col('accent'), note: { color: col('muted') } },
   header,
   footer,
+  // Screen edition (htmlViewer.overrides): keep tables inline and drop print heads and breaks.
+  htmlViewer: { overrides: {
+    resourceTypes: tableTypes('here'),
+    headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+    header: { elements: [] },
+    footer: { elements: [] },
+  } },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -138,15 +149,16 @@ const cell = (content, isHeader = false) => ({ content, align: 'center', isHeade
 const truth = [[true, true], [true, false], [false, true], [false, false]].map(([p, q]) =>
   [p, q, ...connectives.map(([, f]) => f(p, q))].map((v) => cell(v ? T : F)));
 const table = (id, rows, columnWidths, caption, position) => ({ id, typeId: 'table',
-  kind: 'table', caption, createdAt: 0, updatedAt: 0, placement: { position },
+  kind: 'table', caption, createdAt: 0, updatedAt: 0,
+  ...(position ? { placement: { position } } : {}),
   table: { model: { headerRowCount: 1, columnWidths, rows } } });
 const resources = [
   table('truth', [['*p*', '*q*', ...connectives.map(([s]) => s)].map((s) => cell(s, true)),
     ...truth],
     [1, 1, 1.3, 1.6, 1.6, 1.6, 1.6], t({ en: 'The five connectives, row by row.',
-      es: 'Las cinco conectivas, fila a fila.' }), 'top'), // to the head of a page
+      es: 'Las cinco conectivas, fila a fila.' })), // inherits 'top' in print, 'here' on screen
   table('signs', parseTSV(signs.trim()).rows.map((row, r) => row.map(({ content }, c) => ({
-    content, align: c === 0 ? 'center' : 'left', isHeader: r === 0 }))), [0.8, 2.1, 5.3],
+    content, align: c === 0 ? 'center' : 'left', isHeader: r === 0 }))), [0.85, 2.15, 5.6],
   t({ en: 'Where the signs come from.', es: 'De dónde vienen los signos.' }), 'here'),
 ];
 // #endregion

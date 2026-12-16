@@ -5,13 +5,13 @@ author: "Ignacio Ferro"
 
 # Leer los signos {kicker="Cartilla de lógica · Capítulo 1" signs="∀ ∃ → ∈ ∪ ∅ ℵ"}
 
-Una página de lógica parece una página de álgebra que ha perdido los números. Sus letras representan enunciados, objetos y colecciones de objetos, y una docena de signos los mantiene unidos. La mayoría de esos signos es más joven que el teléfono: Giuseppe Peano imprimió el primero de los modernos en 1889, y Gerhard Gentzen añadió el último de los habituales en 1935. Este capítulo los lee uno a uno, en el orden en que los encuentra un primer curso, y da a cada uno su nombre en palabras, para que cualquier fórmula pueda leerse en voz alta como una frase.
+Una página de lógica parece una página de álgebra que ha perdido los números. Sus letras representan enunciados, objetos y colecciones de objetos, y una docena de signos los mantiene unidos. La mayoría de estos signos son más jóvenes que el teléfono: Giuseppe Peano imprimió los primeros de los modernos en 1888, y André Weil añadió el conjunto vacío para Bourbaki en 1939. Este capítulo los lee uno a uno, en el orden en que los encuentra un primer curso, y da a cada uno su nombre en palabras, para que cualquier fórmula pueda leerse en voz alta como una frase.
 
 ## Enunciados y conectivas
 
 Una letra como *p* o *q* representa un enunciado entero, que es verdadero o falso: *llueve*, *el tren llega tarde*. Cinco signos forman enunciados largos a partir de otros más cortos. ¬*p* se lee «no *p*» y es verdadero justo cuando *p* es falso. *p* ∧ *q*, «*p* y *q*», es verdadero cuando lo son los dos. *p* ∨ *q*, «*p* o *q*», es verdadero cuando lo es al menos uno; el signo es una *v* estilizada, por el latín *vel*, la «o» que admite las dos cosas. *p* → *q*, «si *p*, entonces *q*», solo es falso en un caso: cuando *p* es verdadero y *q* es falso. *p* ↔ *q*, «*p* si y solo si *q*», es verdadero cuando los dos lados coinciden.
 
-La tabla 1.1 pone las cinco una junto a otra. Cada fila es una manera en que podría estar el mundo, y cada columna es un enunciado, que se obtiene de las dos letras de la izquierda.
+La tabla 1.1 pone las cinco conectivas una junto a otra. Cada fila es una manera en que podría estar el mundo, y cada columna es un enunciado, que se obtiene de las dos letras de la izquierda.
 
 ::resource{id="truth"}
 
@@ -24,7 +24,7 @@ La tabla zanja cuestiones en las que la intuición se equivoca. Las filas tercer
 
 ## Cuantificadores: ∀ y ∃
 
-Las letras de enunciado no ven el interior de un enunciado. *Todos los humanos son mortales* y *Sócrates es humano* no comparten ninguna letra y, sin embargo, juntas dan *Sócrates es mortal*. La lógica de predicados separa un enunciado en un predicado y las cosas de las que se dice: *Hx* para «*x* es humano», *Mx* para «*x* es mortal», *s* para Sócrates. Dos cuantificadores dicen entonces de cuántas cosas vale un predicado. ∀*x*, «para todo *x*», es una A puesta del revés; ∃*x*, «existe un *x*», una E vuelta hacia atrás.
+Las letras de enunciado no dejan ver el interior de una frase. *Todos los humanos son mortales* y *Sócrates es humano* no comparten ninguna letra y, sin embargo, juntas dan *Sócrates es mortal*. La lógica de predicados separa un enunciado en un predicado y las cosas de las que se dice: *Hx* para «*x* es humano», *Mx* para «*x* es mortal», *s* para Sócrates. Dos cuantificadores dicen entonces de cuántas cosas vale un predicado. ∀*x*, «para todo *x*», es una A puesta del revés; ∃*x*, «existe un *x*», una E vuelta hacia atrás.
 
 :::paragraphs{style="formula"}
 ∀*x* (*Hx* → *Mx*) \
@@ -42,7 +42,7 @@ Las letras griegas φ y ψ no forman parte del lenguaje de las fórmulas. Cada u
 
 ## Conjuntos: ∈, ∪, ∩ y ∅
 
-Un conjunto es una colección tomada como un solo objeto. *a* ∈ *A* dice que *a* es elemento de *A*, y *a* ∉ *A*, que no lo es. *A* ⊆ *B* dice que todo elemento de *A* es elemento de *B*; *A* ⊂ *B* añade que *B* tiene algún elemento más. Con las conectivas y los cuantificadores, cada una de estas relaciones se reduce a un enunciado sobre elementos:
+Un conjunto es una colección tomada como un solo objeto. *a* ∈ *A* dice que *a* es elemento de *A*, y *a* ∉ *A*, que no lo es. *A* ⊆ *B* dice que todo elemento de *A* es elemento de *B*; *A* ⊂ *B* añade que *B* tiene algún elemento fuera de *A*. Con las conectivas y los cuantificadores, cada una de estas relaciones se reduce a un enunciado sobre elementos:
 
 :::paragraphs{style="formula"}
 *A* ⊆ *B* ↔ ∀*x* (*x* ∈ *A* → *x* ∈ *B*) \
@@ -52,7 +52,7 @@ Un conjunto es una colección tomada como un solo objeto. *a* ∈ *A* dice que
 
 La unión ∪ se construye sobre la «o», y la intersección ∩, sobre la «y», y las formas dejan ver el parentesco: ∪ se abre hacia arriba como ∨, ∩ hacia abajo como ∧. El conjunto vacío ∅ no tiene elementos, ∀*x* (*x* ∉ ∅), y es subconjunto de cualquier conjunto *A*, porque la condición de ∀*x* (*x* ∈ ∅ → *x* ∈ *A*) no se cumple nunca.
 
-No toda condición define un conjunto. En junio de 1902, Bertrand Russell escribió a Gottlob Frege sobre la colección de todos los conjuntos que no son elementos de sí mismos. Llamémosla *R*. Si *R* ∈ *R*, *R* no cumple su propia condición, luego *R* ∉ *R*; si *R* ∉ *R*, la cumple, luego *R* ∈ *R*. El sistema de Frege admitía *R*, y con ella *R* ∈ *R* ↔ *R* ∉ *R*, una contradicción. Las teorías de conjuntos que se enseñan hoy no dejan que una colección así sea un conjunto.
+No toda condición define un conjunto. En junio de 1902, Bertrand Russell escribió a Gottlob Frege sobre la colección de todos los conjuntos que no son elementos de sí mismos. Llamémosla *R*. Si *R* ∈ *R*, *R* no cumple su propia condición, luego *R* ∉ *R*; si *R* ∉ *R*, la cumple, luego *R* ∈ *R*. El sistema de Frege admitía *R*, y con ella *R* ∈ *R* ↔ *R* ∉ *R*, una contradicción. Las teorías de conjuntos actuales impiden que una colección así sea un conjunto.
 
 ## Contar el infinito: ℵ
 
@@ -63,6 +63,8 @@ Dos conjuntos tienen el mismo tamaño cuando sus elementos pueden emparejarse un
 Los signos de este capítulo llegaron a la imprenta uno a uno y de manos distintas; la tabla 1.2 dice quién puso en uso cada uno.
 
 ::resource{id="signs"}
+
+Para leer una fórmula densa, basta recorrerla de fuera hacia dentro y sustituir cada signo por la expresión de la tabla 1.2 hasta que la frase se aclare.
 
 :::paragraphs{style="colophon"}
 Compuesto en Crimson Pro, Cormorant Garamond e IBM Plex Sans Condensed, con los signos de Noto Sans Math (SIL Open Font License) · Texto: original, CC BY 4.0.

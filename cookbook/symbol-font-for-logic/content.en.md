@@ -5,7 +5,7 @@ author: "Ignacio Ferro"
 
 # Reading the Signs {kicker="A pocket primer of logic · Chapter 1" signs="∀ ∃ → ∈ ∪ ∅ ℵ"}
 
-A page of logic looks like a page of algebra that has lost its numbers. Its letters stand for sentences, for objects and for collections of objects, and a dozen signs hold them together. Most of those signs are younger than the telephone: Giuseppe Peano printed the first of the modern ones in 1889, and Gerhard Gentzen added the last of the common ones in 1935. This chapter reads them one at a time, in the order a first course meets them, and gives each its name in words, so that any formula can be read aloud as a sentence.
+A page of logic looks like a page of algebra that has lost its numbers. Its letters stand for sentences, for objects and for collections of objects, and a dozen signs hold them together. Most of these signs are younger than the telephone: Giuseppe Peano printed the first of the modern ones in 1888, and André Weil added the empty set for the Bourbaki group in 1939. This chapter reads them one at a time, in the order a first course meets them, and gives each its name in words, so that any formula can be read aloud as a sentence.
 
 ## Sentences and connectives
 
@@ -42,7 +42,7 @@ The Greek letters φ and ψ are not part of the formula language. Each stands fo
 
 ## Sets: ∈, ∪, ∩ and ∅
 
-A set is a collection taken as one object. *a* ∈ *A* says that *a* is a member of *A*, and *a* ∉ *A* that it is not. *A* ⊆ *B* says that every member of *A* is a member of *B*; *A* ⊂ *B* adds that *B* has some member more. With the connectives and the quantifiers, each of these comes down to a sentence about members:
+A set is a collection taken as one object. *a* ∈ *A* says that *a* is a member of *A*, and *a* ∉ *A* that it is not. *A* ⊆ *B* says that every member of *A* is a member of *B*; *A* ⊂ *B* adds that *B* has at least one member that *A* lacks. With the connectives and the quantifiers, each of these comes down to a sentence about members:
 
 :::paragraphs{style="formula"}
 *A* ⊆ *B* ↔ ∀*x* (*x* ∈ *A* → *x* ∈ *B*) \
@@ -63,6 +63,8 @@ Two sets have the same size when their members can be paired off one to one. The
 The signs in this chapter came into print one at a time, from different hands; Table 1.2 names who put each of them into general use.
 
 ::resource{id="signs"}
+
+Read any formula from the outside in, replacing each sign with its phrase in Table 1.2 until the sentence comes clear.
 
 :::paragraphs{style="colophon"}
 Set in Crimson Pro, Cormorant Garamond and IBM Plex Sans Condensed, with the signs from Noto Sans Math (SIL Open Font License) · Text: original, CC BY 4.0.

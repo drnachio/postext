@@ -21,13 +21,14 @@
       "running-heads",
       "mirrored-margins",
       "color-palette",
-      "pdf-export"
+      "pdf-export",
+      "screen-overrides"
     ]
   },
   "answers": ["Q218"],
   "gotchas": [],
   "explainsWarnings": ["glyphFallbackAt"],
-  "engine": { "postext": "1.73.0", "postextPdf": "1.73.0" },
+  "engine": { "postext": "1.138.5", "postextPdf": "1.138.5" },
   "kit": ["core", "fonts", "viewer", "pdf"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "crop", "focus": { "page": 1, "x": 0, "y": 0, "w": 1, "h": 0.55 } },
@@ -50,7 +51,7 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-11-10",
-  "updated": "2026-11-10",
+  "updated": "2026-12-16",
   "downloads": { "pdf": true },
   "workarounds": [
     {
