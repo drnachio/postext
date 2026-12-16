@@ -392,6 +392,8 @@ export function renderSegments(
     // styles. The kashidas justification inserted are painted, not read.
     // A word with no letter is shaped in the script the layout measured it
     // in (`scriptContext`, #725), by HarfBuzz or by fontkit.
+    const segTrack = seg.tracking !== undefined && !composed && !seg.sideMarker;
+    if (segTrack) setTrackingPx(ctx, tracking + seg.tracking!);
     const shaped = !seg.sideMarker && (seg.runs !== undefined || (directed && (seg.rtl || needsComplexShaping(seg.text))))
       && withSegmentLanguage(seg.lang, () => paintInScript(ctx, seg.scriptContext, () => paintShapedSegment(ctx, seg, x, baseline + (seg.baselineShift ?? 0), font, size, color, block, fontCache, actualText, kashidaOf(seg, line))));
     if (seg.sideMarker) {
@@ -407,6 +409,7 @@ export function renderSegments(
         else paintComposedText(ctx, seg, x, baseline, font, size, color, colorHex, actualText, tracking, fontCache, blockFont, rubyElem, holder);
       }, true);
     }
+    if (segTrack) setTrackingPx(ctx, tracking);
     if (seg.pageLink !== undefined && linkRegistry) {
       const { scale, pageHeightPt } = ctx;
       linkRegistry.addPageLink(

@@ -10,16 +10,16 @@ import type { VDTLine } from '../vdt.js';
  * keeps its width as it is.
  */
 export function lineTrailingTracking(line: VDTLine, tracking: number): number {
-  if (tracking === 0) return 0;
   const segments = line.segments;
   if (segments && segments.length > 0) {
     let i = segments.length - 1;
     // A mark hung past the line's end is outside it (CJK only).
     while (i > 0 && segments[i]!.hangs) i--;
     const last = segments[i]!;
-    return last.kind === 'text' && last.text.length > 0 ? tracking : 0;
+    const t = tracking + (last.tracking ?? 0);
+    return t !== 0 && last.kind === 'text' && last.text.length > 0 ? t : 0;
   }
-  return /\S$/.test(line.text) ? tracking : 0;
+  return tracking !== 0 && /\S$/.test(line.text) ? tracking : 0;
 }
 
 /**
