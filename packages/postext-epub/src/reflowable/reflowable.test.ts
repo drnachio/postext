@@ -1171,6 +1171,19 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(ch1).toContain('<span class="pt-chip pt-chip-box">OK</span> Filled.');
   });
 
+  it('honours chipStyles minWidth and asymmetric vertical padding in reflowable CSS (#2261)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      exerciseStyles: [{ id: 'ex', number: { shape: 'disc' }, options: { marker: 'circle' }, trueFalse: { look: 'boxes' } }],
+    };
+    const md = '# Sheet\n\n:::exercise{type="truefalse" style="ex"}\nMark T or F.\n\n- [x] Water is wet.\n:::\n';
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-chip-__postext-ex-ex-tick \{[^}]*min-width: 1\.05em;[^}]*box-sizing: border-box;[^}]*text-align: center;/);
+    expect(css).toMatch(/\.pt-chip-__postext-ex-ex-number \{[^}]*padding: 0\.16em 0\.3em 0\.08em;[^}]*min-width: 1\.25em;/);
+  });
+
   it('honors narrower placement.width and align on tables with columnWidths (#2118)', async () => {
     const res: Resource[] = [
       {

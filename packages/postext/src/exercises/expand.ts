@@ -1050,8 +1050,8 @@ class Emitter {
     const out: ContentBlock[] = [];
     const count = Math.min(cats.length, 4);
     const cols = this.open('columns', { count: String(count) });
-    // A sub-column's width: the gap between two is a line of text.
-    const colWidth = (this.measure - (count - 1) * this.ctx.lineHeightPt) / count;
+    // A sub-column's width: the enclosing box's column gap (default 1.5em, #2261).
+    const colWidth = Math.max(1, (this.measure - (count - 1) * ((this.style.box ? this.ctx.rooms?.boxColumnGaps.get(this.style.box) : undefined) ?? 1.5 * this.ctx.bodySizePt)) / count);
     out.push(cols.start);
     cats.forEach((c, ci) => {
       out.push(...this.paragraphs(this.ids.instruction, [{ ...c.name, spans: c.name.spans.map((s) => ({ ...s, bold: true })) }]));

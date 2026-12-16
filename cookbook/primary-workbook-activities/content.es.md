@@ -16,7 +16,7 @@ Completa las oraciones con las palabras del recuadro.
 
 ::bank[escamas | pulmones]
 
-1. Los mamíferos tienen el cuerpo cubierto de [[pelo]].
+1. La mayoría de los mamíferos tienen el cuerpo cubierto de [[pelo]].
 2. Las aves nacen de un [[huevo]] y tienen el cuerpo cubierto de plumas.
 3. Los peces respiran por [[branquias]] y se mueven con aletas.
 4. Las ranas y los sapos son [[anfibios]]: de pequeños viven en el agua.
@@ -69,7 +69,7 @@ Observa cómo crece una rana. Después, numera las frases en orden del 1 al 5.
 1. La rana pone sus huevos en el agua.
 2. Del huevo sale un renacuajo con cola.
 3. Al renacuajo le salen las patas de atrás.
-4. Le salen las patas de delante y la cola se hace corta.
+4. Le salen las patas de delante y la cola se acorta.
 5. La rana adulta sale del agua y respira con pulmones.
 :::
 

@@ -16,7 +16,7 @@ Complete the sentences with words from the box.
 
 ::bank[scales | lungs]
 
-1. Mammals have bodies covered in [[hair]].
+1. Most mammals have bodies covered in [[hair]].
 2. Birds hatch from an [[egg]] and their bodies are covered in feathers.
 3. Fish breathe through [[gills]] and swim with fins.
 4. Frogs and toads are [[amphibians]]: when they are young they live in water.
@@ -54,7 +54,7 @@ Circle the correct word.
 :::exercise{type="mark" mark="circle" icon="escribe"}
 Read the text and circle the animals that hatch from an egg.
 
-On my grandmother's farm there are [[hens]], two cows, a horse and some [[ducks]] that swim in the pond. The dog sleeps by the wall, and a [[lizard]] hides between the stones. In the garden pond there are [[frogs]] and a few red [[fish]].
+On my grandmother's farm there are [[hens]], two cows, a horse and some [[ducks]] swimming in the stream. The dog sleeps by the wall, and a [[lizard]] hides between the stones. In the garden pond there are [[frogs]] and a few red [[fish]].
 :::
 
 :::callout{type="sabias" title="Did you know?"}
