@@ -22,7 +22,7 @@ Varieties that ripen before the first hard frost and stand a valley winter, in o
 
 **Liberty.** From the Geneva station in New York, 1978. Bred to resist scab: the tree for an orchard that is never sprayed.
 
-**Honeycrisp.** Minnesota, released in 1991. Very crisp and juicy; keeps for months. Cracks and spots on some soils.
+**Honeycrisp.** Minnesota, released in 1991. Very crisp and juicy; keeps well for months. Cracks and spots on some soils.
 
 **Haralson.** Minnesota, 1922. Tart, firm, for cooking and eating. One of the hardiest trees that carry a good keeper.
 

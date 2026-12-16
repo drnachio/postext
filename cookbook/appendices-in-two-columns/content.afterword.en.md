@@ -10,5 +10,5 @@ Most of the trees in this valley were planted by people who never ate from them 
 What matters in either case is the ground under the tree and the air around it. A tree on the right slope, in soil that drains, on a rootstock that suits the place, will forgive a great deal of bad pruning.
 
 :::paragraphs{style="colophon"}
-Set in Source Serif 4 and Source Sans 3. Text: original, CC BY 4.0.
+Set in Source Serif 4 and Source Sans 3 (SIL OFL) · Text: original, CC BY 4.0.
 :::

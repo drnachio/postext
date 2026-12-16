@@ -37,7 +37,7 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.79.0"
+    "postext": "1.138.5"
   },
   "kit": [
     "core",
@@ -51,18 +51,40 @@
     ]
   },
   "capture": {
-    "hero": 7,
-    "card": "page",
+    "hero": [
+      6,
+      7
+    ],
+    "card": "spread",
     "pages": [
       1,
       2,
-      4,
+      3,
       6,
       7,
       8,
       9,
       10
     ]
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 90,
+      "shade": "#fffefb"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#46603a"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -89,7 +111,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-12",
-  "updated": "2026-11-12",
+  "updated": "2026-12-16",
   "related": [
     "parts-in-colour",
     "book-from-chapters",

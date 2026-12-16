@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 187 · Appendices in two columns ═══════════════════════════════
 // https://postext.dev/en/cookbook/appendices-in-two-columns
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.79.0
+// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.138.5
 // A growers' handbook in six Markdown documents: the chapters in one column, the appendices
 // in two columns of smaller type, one appendix in three, and an afterword back in one.
 import {
@@ -62,6 +62,8 @@ const parts = {
       placement: at('page', 'top-left', MARGIN.inner, 46, MEASURE) }),
     text('title', '{titleText}', SERIF, 24, { fontWeight: 600, color: col('paper'),
       placement: at('#number', 'below', 0, 2, MEASURE) }),
+    { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.5), color: col('paper'),
+      placement: { ...at('#title', 'below', 0, 5), size: { width: mm(14) } } },
   ] },
 };
 // #endregion
@@ -69,7 +71,7 @@ const parts = {
 // #region opener: the chapter title and a short rule, the text sunk under them
 const opener = { enabled: true, minHeight: mm(40), slot: { elements: [
   text('title', '{titleText}', SERIF, 22, { fontWeight: 600, lineHeight: 1.12,
-    placement: at('container', 'top-left', 0, 8, MEASURE - 10) }),
+    placement: at('container', 'top-left', 0, 6, MEASURE) }),
   { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.5), color: col('accent'),
     placement: { ...at('#title', 'below', 0, 4), size: { width: mm(14) } } },
 ] } };
@@ -91,8 +93,17 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'bottom', 
   ...folio, align: 'center', pages: 'opener', placement: at('page', 'bottom', 0, -14, 20) })] };
 // #endregion
 
+// Screen reading (htmlViewer.overrides): single column for every style, no print heads or dividers.
+const screen = {
+  header: { elements: [] }, footer: { elements: [] }, parts: { page: false },
+  chapterStyles: chapterStyles.map((style) => ({
+    ...style, config: { ...style.config, layout: { layoutType: 'single' } },
+  })),
+};
+
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }), colorPalette, chapterStyles, parts, header, footer,
+  htmlViewer: { overrides: screen },
   page: { sizePreset: 'custom', width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150,
     backgroundColor: col('paper'), margins: { top: mm(MARGIN.top), bottom: mm(MARGIN.bottom),
       left: mm(MARGIN.inner), right: mm(MARGIN.outer), mirror: true } },
@@ -127,7 +138,7 @@ const chapters = [front, rootstocks, appendices, calendar, varieties, afterword]
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { 'Source Serif 4': ['400', '400i', '600'], 'Source Sans 3': ['300', '400', '600'] };
+const FONTS = { 'Source Serif 4': ['400', '600', '700'], 'Source Sans 3': ['400', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const all = chapters.map((chapter) => chapter.markdown).join('\n');
