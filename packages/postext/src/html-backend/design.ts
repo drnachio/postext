@@ -1,7 +1,7 @@
 // Design slot blocks as markup: design text with its directed runs, cells
 // and dotted letters, rules, paths, boxes and images
 // (#1276: split out of html-backend.ts).
-import type { VDTDesignTextBlock, VDTTextDots, VDTDesignTextRun, VDTDesignBoxStyle, BoundingBox, VDTDesignRuleBlock, VDTDesignPathBlock, VDTDesignBoxBlock, VDTDesignImageBlock, VDTDesignBlock, VDTDesignSlot } from '../vdt.js';
+import type { VDTDesignTextBlock, VDTTextDots, VDTDesignTextRun, VDTDesignBoxStyle, BoundingBox, VDTDesignRuleBlock, VDTDesignPathBlock, VDTDesignPathGroupBlock, VDTDesignBoxBlock, VDTDesignImageBlock, VDTDesignBlock, VDTDesignSlot } from '../vdt.js';
 import { pathSvgData, markerSvgElement } from '../design/pathBlock.js';
 import { gradientCss, gradientSvgDef } from '../design/gradient.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
@@ -504,6 +504,48 @@ export function renderDesignPathBlock(block: VDTDesignPathBlock, mirrored = fals
   );
 }
 
+/** A compact multi-path vector group (#2289): emits one `<svg>` with shared
+ *  `<defs>` gradients and one `<path>` per item. */
+export function renderDesignPathGroupBlock(block: VDTDesignPathGroupBlock, mirrored = false): string {
+  const { x, y, width, height } = block.bbox;
+  const parts: string[] = [];
+  const defs: string[] = [];
+  for (const item of block.items) {
+    const stroke = item.stroke && item.stroke.widthPx > 0 ? item.stroke : undefined;
+    const hasFill = Boolean(item.fill || item.fillGradient);
+    if ((!hasFill && !stroke) || item.subpaths.length === 0) continue;
+    let fillAttr = 'none';
+    if (item.fillGradient) {
+      const gid = `pt-g-${++svgGradSeq}`;
+      defs.push(gradientSvgDef(item.fillGradient, gid));
+      fillAttr = `url(#${gid})`;
+    } else if (item.fill) {
+      fillAttr = esc(item.fill);
+    }
+    const attrs = [`d="${pathSvgData(item.subpaths, x, y)}"`, `fill="${fillAttr}"`];
+    if (hasFill && item.fillOpacity !== undefined && item.fillOpacity < 1) attrs.push(`fill-opacity="${item.fillOpacity}"`);
+    if (hasFill && item.fillRule === 'evenodd') attrs.push('fill-rule="evenodd"');
+    if (stroke) {
+      attrs.push(`stroke="${esc(stroke.color)}"`, `stroke-width="${stroke.widthPx}"`);
+      if (stroke.opacity !== undefined && stroke.opacity < 1) attrs.push(`stroke-opacity="${stroke.opacity}"`);
+      if (stroke.dash && stroke.dash.length > 0) attrs.push(`stroke-dasharray="${stroke.dash.join(' ')}"`);
+      if (stroke.cap && stroke.cap !== 'butt') attrs.push(`stroke-linecap="${stroke.cap}"`);
+      if (stroke.join && stroke.join !== 'miter') attrs.push(`stroke-linejoin="${stroke.join}"`);
+    }
+    if (item.opacity !== undefined && item.opacity < 1) attrs.push(`opacity="${item.opacity}"`);
+    if (item.blendMode && item.blendMode !== 'normal') attrs.push(`style="mix-blend-mode:${item.blendMode};"`);
+    parts.push(`<path ${attrs.join(' ')}/>`);
+  }
+  if (parts.length === 0) return '';
+  return (
+    `<svg${mirrored ? ' class="pt-path"' : ''} aria-hidden="true" focusable="false" width="${width}" height="${height}" ` +
+    `style="position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;overflow:visible;">` +
+    (defs.length > 0 ? `<defs>${defs.join('')}</defs>` : '') +
+    parts.join('') +
+    `</svg>`
+  );
+}
+
 function renderDesignBoxBlock(block: VDTDesignBoxBlock): string {
   const html = renderBoxAt(block.bbox, block.box);
   // A callout stripe on a rounded frame: clipped to the frame's outline.
@@ -604,10 +646,11 @@ function renderDesignBlock(block: VDTDesignBlock, options?: HtmlPaint, mirroredP
     : textBlock.kind === 'rule' ? renderDesignRuleBlock(textBlock)
     : textBlock.kind === 'image' ? renderDesignImageBlock(textBlock, options)
     : textBlock.kind === 'path' ? renderDesignPathBlock(textBlock, mirroredPaths)
+    : textBlock.kind === 'pathGroup' ? renderDesignPathGroupBlock(textBlock, mirroredPaths)
     : renderDesignBoxBlock(textBlock);
   const html = wrapCompositingHtml(block, rawHtml);
   if (!block.href || !html) return html;
-  const needsLabel = block.kind === 'rule' || block.kind === 'box' || block.kind === 'path'
+  const needsLabel = block.kind === 'rule' || block.kind === 'box' || block.kind === 'path' || block.kind === 'pathGroup'
     || (block.kind === 'image' && !block.altText);
   return wrapLinkHtml(html, block.href, 'pt-design-link', options?.linkTargets, needsLabel ? block.href : undefined);
 }

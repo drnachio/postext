@@ -77,6 +77,20 @@ export function offsetDesignBlock(b: VDTDesignBlock, ox: number, oy: number): vo
     offsetPathBlock(b, ox, oy);
     return;
   }
+  if (b.kind === 'pathGroup') {
+    b.bbox.x += ox;
+    b.bbox.y += oy;
+    for (const item of b.items) {
+      for (const sp of item.subpaths) {
+        for (const c of sp) {
+          if (c.op === 'M' || c.op === 'L') { c.x += ox; c.y += oy; }
+          else if (c.op === 'C') { c.x1 += ox; c.y1 += oy; c.x2 += ox; c.y2 += oy; c.x += ox; c.y += oy; }
+          else if (c.op === 'Q') { c.x1 += ox; c.y1 += oy; c.x += ox; c.y += oy; }
+        }
+      }
+    }
+    return;
+  }
   b.bbox.x += ox;
   b.bbox.y += oy;
   if (b.kind === 'text') {

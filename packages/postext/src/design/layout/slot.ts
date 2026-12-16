@@ -16,7 +16,7 @@ import type { VDTDesignCompositing, VDTPathCommand } from '../../vdt.js';
 import { resolveGradientFill } from '../gradient.js';
 import { mapPath, parseSvgPathCached, pathViewBox } from '../svgPath.js';
 import { boxOutline, outlineSubpath } from '../boxShape.js';
-import { layoutVerticalTextElement, layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutImageElement, layoutBoxElement } from './elements.js';
+import { layoutVerticalTextElement, layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutPathGroupElement, layoutImageElement, layoutBoxElement } from './elements.js';
 import { type AnchorResult, type AnchorReference, anchorTargetId, sizeTargetIds, topoSort, frameFor, ELEMENT_TO_ELEMENT_EDGES, resolveElementAnchor, resolveContainerAnchor, resolveFixedSize, dimPx } from './geometry.js';
 import { type ResolvedPrimitive, type ResolvedTextPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
 import { mirroredTextSeams, typedRowSpaces } from './text.js';
@@ -396,6 +396,10 @@ export function layoutDesignSlot(
       const prim = layoutPathElement(el, { anchorX, anchorY, pinX: anchor.pinX, pinY: anchor.pinY }, fillRef, context.dpi);
       resolvedGeo.set(el.id, prim);
       if (prim.subpaths.length > 0) primsByElement.set(given, [prim]);
+    } else if (el.kind === 'pathGroup') {
+      const prim = layoutPathGroupElement(el, { anchorX, anchorY, pinX: anchor.pinX, pinY: anchor.pinY }, fillRef, context.dpi);
+      resolvedGeo.set(el.id, prim);
+      if (prim.items.length > 0) primsByElement.set(given, [prim]);
     } else if (el.kind === 'image') {
       const resId = resolveDesignResourceId(el.resourceId, placeholdersOf(el));
       const prim = layoutImageElement(el, {

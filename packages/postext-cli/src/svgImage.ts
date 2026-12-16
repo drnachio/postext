@@ -44,14 +44,25 @@ import { renameFace } from './faceNames';
 const svgImages = new WeakSet<object>();
 /** Past this many pixels on a side the image stays as it is. */
 const SVG_MAX_SIDE = 8192;
+/** Cap on total pixels when rasterising a fallback SVG for PDF / Word (#2289):
+ *  keeps full-bleed decorations from exploding to 35+ MP at 600 DPI. */
+const SVG_RASTER_MAX_PIXELS = 4_000_000;
 
 /** A raster `<image>` given as a data URI, which Skia leaves out. */
 const RASTER_IMAGE = /<image\b[^>]*?\bhref\s*=\s*["']\s*data:image\//i;
+/** SVG features that Skia's SVG renderer mishandles or drops (#2289):
+ *  `<mask>`, `<filter>`, and CSS `mix-blend-mode`. */
+const RESVG_ONLY_FEATURE = /<mask\b|<filter\b|\bmix-blend-mode\s*[:=]/i;
 
 /** Whether Skia would leave part of this SVG out: it holds a raster
  *  `<image>` given as a data URI. */
 export function holdsRasterImage(svgText: string): boolean {
   return RASTER_IMAGE.test(svgText);
+}
+
+/** Whether this SVG should be rasterised by resvg instead of Skia (#771, #2289). */
+export function needsResvg(svgText: string): boolean {
+  return RASTER_IMAGE.test(svgText) || RESVG_ONLY_FEATURE.test(svgText);
 }
 
 /** The images resvg rasterises: their SVG, the size the SVG declares, and
@@ -139,7 +150,7 @@ function resvgCanvas(svgText: string, width: number): Canvas {
 
 /** Decode an SVG, remembered as one: see {@link sizeSvgImage}. */
 export async function loadSvgImage(svgText: string): Promise<Image> {
-  if (holdsRasterImage(svgText)) {
+  if (needsResvg(svgText)) {
     const image = await loadImage(Buffer.from(resvgRender(svgText).asPng()));
     resvgImages.set(image, { svg: svgText, width: image.width, height: image.height, drawn: image.width });
     svgImages.add(image);
@@ -216,14 +227,27 @@ export function drawsSvgAtSize<T extends Canvas>(canvas: T): T {
   return canvas;
 }
 
-/** SVG to PNG through Skia (resvg for an SVG Skia would leave a raster
- *  out of, #771), at the raster's size, not stretched from the SVG's own
- *  (#678): the pictures the PDF cannot draw as vectors, and the fallback
- *  Word keeps beside an SVG. Null when the SVG cannot be drawn. */
+/** SVG to PNG through Skia (resvg for an SVG Skia would leave a raster,
+ *  mask, filter or blend mode out of, #771, #2289), rendered once at the
+ *  capped target size (not stretched from the SVG's own, #678): the pictures
+ *  the PDF cannot draw as vectors, and the fallback Word keeps beside an
+ *  SVG. Null when the SVG cannot be drawn. */
 export async function rasterizeSvg(svgText: string, width: number, height: number): Promise<Uint8Array | null> {
   try {
+    let w = Math.max(1, Math.round(width));
+    let h = Math.max(1, Math.round(height));
+    // Cap total pixels (#2289) so full-bleed fallback SVGs don't explode RAM/disk.
+    if (w * h > SVG_RASTER_MAX_PIXELS) {
+      const k = Math.sqrt(SVG_RASTER_MAX_PIXELS / (w * h));
+      w = Math.max(1, Math.round(w * k));
+      h = Math.max(1, Math.round(h * k));
+    }
+    if (needsResvg(svgText)) {
+      // Single-pass resvg render directly at target width (#2289: no double render).
+      return new Uint8Array(resvgRender(svgText, w).asPng());
+    }
     const image = await loadSvgImage(svgText);
-    const canvas = drawsSvgAtSize(createCanvas(Math.max(1, Math.round(width)), Math.max(1, Math.round(height))));
+    const canvas = drawsSvgAtSize(createCanvas(w, h));
     canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
     return new Uint8Array(await canvas.encode('png'));
   } catch {

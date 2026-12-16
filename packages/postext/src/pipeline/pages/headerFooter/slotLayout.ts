@@ -295,7 +295,7 @@ export function layoutSlotToVdt(
       }
       if (src.attr !== undefined) block.attr = src.attr;
     }
-    if ((block.kind === 'text' || block.kind === 'box' || block.kind === 'image' || block.kind === 'path') && extras?.overTexts?.has(prim.id)) block.over = true;
+    if ((block.kind === 'text' || block.kind === 'box' || block.kind === 'image' || block.kind === 'path' || block.kind === 'pathGroup') && extras?.overTexts?.has(prim.id)) block.over = true;
     return block;
   });
   return {

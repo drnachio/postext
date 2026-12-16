@@ -10,6 +10,8 @@ import type {
   DesignCutElement,
   DesignImageElement,
   DesignPathElement,
+  DesignPathGroupElement,
+  DesignPathGroupItem,
   DesignRuleElement,
   DesignTextElement,
   DesignTextRepeat,
@@ -40,6 +42,12 @@ export const DESIGN_IMAGE_KEYS = { ...PLACED, resourceId: true, decorative: true
 export const DESIGN_PATH_KEYS = {
   ...PLACED, d: true, viewBox: true, fill: true, fillOpacity: true, fillRule: true, stroke: true, strokeOpacity: true, width: true, dash: true, cap: true, join: true, preserveAspectRatio: true, over: true,
 } satisfies Record<keyof DesignPathElement, true>;
+export const DESIGN_PATH_GROUP_KEYS = {
+  ...PLACED, viewBox: true, preserveAspectRatio: true, paths: true, over: true,
+} satisfies Record<keyof DesignPathGroupElement, true>;
+export const DESIGN_PATH_GROUP_ITEM_KEYS = {
+  d: true, fill: true, fillOpacity: true, fillRule: true, stroke: true, strokeOpacity: true, width: true, dash: true, cap: true, join: true, opacity: true, blendMode: true,
+} satisfies Record<keyof DesignPathGroupItem, true>;
 export const DESIGN_CUT_KEYS = {
   ...COMMON, placement: true, die: true, d: true, viewBox: true, preserveAspectRatio: true, leaves: true, wrap: true, process: true,
 } satisfies Record<keyof DesignCutElement, true>;
@@ -82,7 +90,7 @@ export const CONFIG_KEYS = {
 
 const ELEMENT_KEYS: Record<string, Record<string, true>> = {
   text: DESIGN_TEXT_KEYS, rule: DESIGN_RULE_KEYS, box: DESIGN_BOX_KEYS, image: DESIGN_IMAGE_KEYS, path: DESIGN_PATH_KEYS,
-  connector: DESIGN_CONNECTOR_KEYS, cut: DESIGN_CUT_KEYS,
+  pathGroup: DESIGN_PATH_GROUP_KEYS, connector: DESIGN_CONNECTOR_KEYS, cut: DESIGN_CUT_KEYS,
 };
 
 /** How a warning's path is written: `/a/0/b` (a JSON pointer, as the page
@@ -155,6 +163,9 @@ export function designElementUnknownKeys(el: unknown, path: string, at: KeyPath,
   if (!known) return;
   unknownKeysOf(el, known, path, at, out);
   placementUnknownKeys(el.placement, at.key(path, 'placement'), at, out);
+  if (el.kind === 'pathGroup' && Array.isArray(el.paths)) {
+    el.paths.forEach((p, k) => unknownKeysOf(p, DESIGN_PATH_GROUP_ITEM_KEYS, at.index(at.key(path, 'paths'), k), at, out));
+  }
   if (el.kind === 'connector') {
     unknownKeysOf(el.from, CONNECTOR_END_KEYS, at.key(path, 'from'), at, out);
     if (Array.isArray(el.to)) el.to.forEach((t, k) => unknownKeysOf(t, CONNECTOR_END_KEYS, at.index(at.key(path, 'to'), k), at, out));

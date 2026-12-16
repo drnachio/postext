@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { createCanvas, loadImage, type Canvas } from '@napi-rs/canvas';
-import { drawsSvgAtSize, holdsRasterImage, loadSvgImage, noteSvgFont, sizeSvgImage, zeroViewBoxOrigin } from '../svgImage';
+import { drawsSvgAtSize, holdsRasterImage, loadSvgImage, needsResvg, noteSvgFont, rasterizeSvg, sizeSvgImage, zeroViewBoxOrigin } from '../svgImage';
 import { faceFamilies, renameFace } from '../faceNames';
 import { EMBEDDED_FACES, readEmbedded } from '../assets';
 
@@ -199,5 +199,22 @@ describe('faces handed to resvg', () => {
     const bundle = await ink('Bundle Sans Roman');
     expect(bundle).toBe(await ink('Open Sans'));
     expect(bundle).not.toBe(await ink('EB Garamond'));
+  });
+});
+
+describe('resvg routing for masks, filters and blend modes (#2289)', () => {
+  it('routes SVGs with <mask>, <filter>, or mix-blend-mode to resvg and caps rasterizeSvg pixel count', async () => {
+    expect(needsResvg('<svg><mask id="m"><rect width="10" height="10" fill="#fff"/></mask></svg>')).toBe(true);
+    expect(needsResvg('<svg><rect style="mix-blend-mode: multiply" width="10" height="10"/></svg>')).toBe(true);
+    expect(needsResvg('<svg><filter id="f"/></svg>')).toBe(true);
+    expect(needsResvg('<svg><rect width="10" height="10" fill="#000"/></svg>')).toBe(false);
+
+    const maskedSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><mask id="m"><rect width="100" height="100" fill="#fff"/></mask></defs><rect width="100" height="100" fill="#1e3a8a" mask="url(#m)"/></svg>';
+    // Asking for 6000x6000 (36 MP) gets capped to <= 4 MP without exploding.
+    const png = await rasterizeSvg(maskedSvg, 6000, 6000);
+    expect(png).not.toBeNull();
+    const img = await loadImage(Buffer.from(png!));
+    expect(img.width * img.height).toBeLessThanOrEqual(4_010_000);
+    expect(img.width).toBeGreaterThanOrEqual(1900);
   });
 });

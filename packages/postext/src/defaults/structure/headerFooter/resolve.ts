@@ -1,6 +1,6 @@
 // Resolving design slots and their elements: line heights, fences and each
 // element kind (#1278: split out of headerFooter.ts).
-import type { Dimension, DesignTextElement, ResolvedDesignTextElement, DesignRuleElement, ResolvedDesignRuleElement, DesignBoxElement, ResolvedDesignBoxElement, DesignImageElement, ResolvedDesignImageElement, DesignPathElement, ResolvedDesignPathElement, DesignConnectorElement, ResolvedDesignConnectorElement, DesignCutElement, DesignElement, ResolvedDesignElement, DesignSlot, ResolvedDesignSlot } from '../../../types.js';
+import type { Dimension, DesignTextElement, ResolvedDesignTextElement, DesignRuleElement, ResolvedDesignRuleElement, DesignBoxElement, ResolvedDesignBoxElement, DesignImageElement, ResolvedDesignImageElement, DesignPathElement, ResolvedDesignPathElement, DesignPathGroupElement, DesignPathGroupItem, ResolvedDesignPathGroupElement, DesignConnectorElement, ResolvedDesignConnectorElement, DesignCutElement, DesignElement, ResolvedDesignElement, DesignSlot, ResolvedDesignSlot } from '../../../types.js';
 import { DEFAULT_MAIN_COLOR } from '../../shared.js';
 import { dimensionToPx } from '../../../units.js';
 import { withFigureStyle } from '../../../fonts/figureStyle.js';
@@ -275,12 +275,50 @@ function resolveConnectorElement(el: DesignConnectorElement, idx: number): Resol
   };
 }
 
+function resolvePathGroupElement(el: DesignPathGroupElement, idx: number): ResolvedDesignPathGroupElement {
+  const paths: DesignPathGroupItem[] = (Array.isArray(el.paths) ? el.paths : []).map((p) => ({
+    d: p.d,
+    ...(p.fill ? { fill: p.fill } : {}),
+    ...(typeof p.fillOpacity === 'number' && Number.isFinite(p.fillOpacity) ? { fillOpacity: Math.max(0, Math.min(1, p.fillOpacity)) } : {}),
+    ...(p.fillRule === 'evenodd' ? { fillRule: 'evenodd' as const } : {}),
+    ...(p.stroke ? { stroke: p.stroke } : {}),
+    ...(typeof p.strokeOpacity === 'number' && Number.isFinite(p.strokeOpacity) ? { strokeOpacity: Math.max(0, Math.min(1, p.strokeOpacity)) } : {}),
+    ...(p.width ? { width: p.width } : {}),
+    ...(p.dash ? { dash: p.dash } : {}),
+    ...(p.cap === 'round' || p.cap === 'square' ? { cap: p.cap } : {}),
+    ...(p.join === 'round' || p.join === 'bevel' ? { join: p.join } : {}),
+    ...(typeof p.opacity === 'number' && Number.isFinite(p.opacity) ? { opacity: Math.max(0, Math.min(1, p.opacity)) } : {}),
+    ...(p.blendMode && p.blendMode !== 'normal' ? { blendMode: p.blendMode } : {}),
+  }));
+  return {
+    kind: 'pathGroup',
+    id: el.id ?? `pathGroup-${idx + 1}`,
+    parity: el.parity ?? 'all',
+    pages: el.pages ?? 'all',
+    ...fenceConditionOf(el),
+    ...linkOf(el),
+    ...compositingOf(el),
+    placement: {
+      anchor: el.placement.anchor,
+      offset: el.placement.offset ?? {},
+      size: el.placement.size ?? {},
+    },
+    ...(el.viewBox !== undefined ? { viewBox: el.viewBox } : {}),
+    ...(el.preserveAspectRatio === 'meet' ? { preserveAspectRatio: 'meet' as const } : {}),
+    paths,
+    ...(el.over ? { over: true } : {}),
+    ...(el.reserve === false ? { reserve: false } : {}),
+    ...(el.pin ? { pin: true } : {}),
+  };
+}
+
 function resolveElement(el: DesignElement, idx: number, kind: DesignSlotKind): ResolvedDesignElement {
   if (el.kind === 'connector') return resolveConnectorElement(el, idx);
   if (el.kind === 'text') return resolveTextElement(el, idx, kind);
   if (el.kind === 'rule') return resolveRuleElement(el, idx);
   if (el.kind === 'image') return resolveImageElement(el, idx);
   if (el.kind === 'path') return resolvePathElement(el, idx);
+  if (el.kind === 'pathGroup') return resolvePathGroupElement(el, idx);
   if (el.kind === 'cut') return resolveCutElement(el, idx);
   return resolveBoxElement(el, idx);
 }

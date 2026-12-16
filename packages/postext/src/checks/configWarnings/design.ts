@@ -411,6 +411,32 @@ export function collectDesignCompositingWarnings(config: PostextConfig): ConfigW
         checkChoice(`${path}.fillRule`, e.fillRule, FILL_RULES, 'nonzero');
         checkChoice(`${path}.cap`, e.cap, STROKE_CAPS, 'butt');
         checkChoice(`${path}.join`, e.join, STROKE_JOINS, 'miter');
+      } else if (e.kind === 'pathGroup' && Array.isArray(e.paths)) {
+        if (e.viewBox !== undefined && !pathViewBox(e.viewBox as [number, number])) {
+          out.push({ kind: 'unknownConfigValue', path: `${path}.viewBox`, value: JSON.stringify(e.viewBox) ?? String(e.viewBox), used: '' });
+        }
+        checkChoice(`${path}.preserveAspectRatio`, e.preserveAspectRatio, ['none', 'meet'], 'none');
+        (e.paths as unknown[]).forEach((raw, k) => {
+          if (!raw || typeof raw !== 'object') return;
+          const p = raw as Record<string, unknown>;
+          const pPath = `${path}.paths[${k}]`;
+          const parsed = typeof p.d === 'string' ? parseSvgPath(p.d) : undefined;
+          if (!parsed?.ok) {
+            const text = typeof p.d === 'string' ? p.d : String(p.d);
+            const sample = text.length > PATH_DATA_SAMPLE ? `${text.slice(0, PATH_DATA_SAMPLE - 1)}…` : text;
+            out.push({ kind: 'unknownConfigValue', path: `${pPath}.d`, value: sample, used: '' });
+          }
+          const itemOp = opacityWarning(p.opacity, `${pPath}.opacity`);
+          if (itemOp) out.push(itemOp);
+          checkChoice(`${pPath}.blendMode`, p.blendMode, DESIGN_BLEND_MODES, 'normal');
+          const fillOp = opacityWarning(p.fillOpacity, `${pPath}.fillOpacity`);
+          if (fillOp) out.push(fillOp);
+          const strokeOp = opacityWarning(p.strokeOpacity, `${pPath}.strokeOpacity`);
+          if (strokeOp) out.push(strokeOp);
+          checkChoice(`${pPath}.fillRule`, p.fillRule, FILL_RULES, 'nonzero');
+          checkChoice(`${pPath}.cap`, p.cap, STROKE_CAPS, 'butt');
+          checkChoice(`${pPath}.join`, p.join, STROKE_JOINS, 'miter');
+        });
       }
     });
   }

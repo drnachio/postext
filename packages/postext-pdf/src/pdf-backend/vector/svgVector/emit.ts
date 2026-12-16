@@ -1,11 +1,13 @@
 // Painting a vector drawing with PDF path operators, written once per
 // document as a form XObject (#1276: split out of svgVector.ts).
-import { type Color, PDFOperator, moveTo, lineTo, appendBezierCurve, closePath, type PDFFont, PDFName, PDFRef, PDFDict, PDFContext, setGraphicsState, pushGraphicsState, clipEvenOdd, clip, endPath, concatTransformationMatrix, drawObject, popGraphicsState, setFontAndSize, setFillingColor, beginText, setTextMatrix, endText, setStrokingColor, setLineWidth, setLineCap, setLineJoin, PDFOperatorNames, PDFNumber, setDashPattern, fillAndStroke, fill, stroke, PDFContentStream, rectangle } from 'pdf-lib';
+import { type Color, ColorTypes, PDFOperator, moveTo, lineTo, appendBezierCurve, closePath, type PDFFont, PDFName, PDFRef, PDFDict, PDFContext, setGraphicsState, pushGraphicsState, clipEvenOdd, clip, endPath, concatTransformationMatrix, drawObject, popGraphicsState, setFontAndSize, setFillingColor, beginText, setTextMatrix, endText, setStrokingColor, setLineWidth, setLineCap, setLineJoin, PDFOperatorNames, PDFNumber, setDashPattern, fillAndStroke, fill, stroke, PDFContentStream, rectangle } from 'pdf-lib';
 import { type PageCtx, colorFromHex, textShows } from '../../primitives.js';
+import { PDF_BLEND_MODES, ensurePageTransparencyGroup } from '../../primitives/color.js';
+import { buildStitchingFunction } from '../../primitives/shading.js';
 import { isPrintMode, modeKey } from '../../../print/colorMode.js';
 import { applyPrintPass, overprintStateDict } from '../../../print/printPass.js';
 import { shapedSvgText } from '../../text/shapedText.js';
-import type { PathSeg, SvgInk, VectorDrawing } from '../svgVector.js';
+import type { PathSeg, SvgInk, VectorDrawing, VectorGradient, VectorItem, VectorMask } from '../svgVector.js';
 import type { SpotInkRegistry, SpotPlate } from '../../../print/spot.js';
 import { mixColor, planMix } from '../../../print/plates.js';
 import { finishOverprintsByDefault, inkEntry, inkKey, plateOfSpot, type ResolvedSpotColor } from 'postext';
@@ -53,10 +55,11 @@ class FormResources {
   private readonly fontDict: Record<string, PDFRef> = {};
   private readonly gsDict: Record<string, PDFDict> = {};
   private readonly xobjectDict: Record<string, PDFRef> = {};
+  private readonly shadingDict: Record<string, PDFRef> = {};
   private readonly spaceDict: Record<string, PDFRef> = {};
   private readonly spaces = new Map<string, PDFName>();
 
-  constructor(private readonly context: PDFContext, private readonly inks?: SpotInkRegistry) {}
+  constructor(readonly context: PDFContext, private readonly inks?: SpotInkRegistry) {}
 
   font(font: PDFFont): PDFName {
     let name = this.fonts.get(font);
@@ -77,17 +80,41 @@ class FormResources {
     return PDFName.of(key);
   }
 
-  alpha(ca: number, CA: number): PDFOperator | null {
-    if (ca >= 1 && CA >= 1) return null;
-    const id = `${round(ca)}|${round(CA)}`;
+  alpha(ca: number, CA: number, blendMode?: string): PDFOperator | null {
+    const bm = blendMode && blendMode !== 'normal' ? PDF_BLEND_MODES[blendMode] : undefined;
+    if (ca >= 1 && CA >= 1 && !bm) return null;
+    const id = `${round(ca)}|${round(CA)}|${bm ?? ''}`;
     let name = this.alphas.get(id);
     if (!name) {
       const key = `GSa${this.alphas.size + 1}`;
-      this.gsDict[key] = this.context.obj({ Type: 'ExtGState', ca: round(ca), CA: round(CA) });
+      const dict: { Type: 'ExtGState'; ca: number; CA: number; BM?: PDFName } = { Type: 'ExtGState', ca: round(ca), CA: round(CA) };
+      if (bm) dict.BM = PDFName.of(bm);
+      this.gsDict[key] = this.context.obj(dict);
       name = PDFName.of(key);
       this.alphas.set(id, name);
     }
     return setGraphicsState(name);
+  }
+
+  smask(formRef: PDFRef): PDFOperator {
+    const id = `sm:${formRef.toString()}`;
+    let name = this.alphas.get(id);
+    if (!name) {
+      const key = `GSsm${this.alphas.size + 1}`;
+      this.gsDict[key] = this.context.obj({
+        Type: PDFName.of('ExtGState'),
+        SMask: this.context.obj({ Type: PDFName.of('Mask'), S: PDFName.of('Luminosity'), G: formRef }),
+      });
+      name = PDFName.of(key);
+      this.alphas.set(id, name);
+    }
+    return setGraphicsState(name);
+  }
+
+  shading(dict: Record<string, unknown>): PDFName {
+    const key = `Sh${Object.keys(this.shadingDict).length + 1}`;
+    this.shadingDict[key] = this.context.register(this.context.obj(dict as never));
+    return PDFName.of(key);
   }
 
   image(ref: PDFRef): PDFName {
@@ -121,6 +148,7 @@ class FormResources {
     if (this.spaces.size > 0) entries.ColorSpace = this.spaceDict;
     if (this.fonts.size > 0) entries.Font = this.fontDict;
     if (this.alphas.size > 0) entries.ExtGState = this.gsDict;
+    if (Object.keys(this.shadingDict).length > 0) entries.Shading = this.shadingDict;
     if (this.images.size > 0) entries.XObject = this.xobjectDict;
     return this.context.obj(entries);
   }
@@ -202,6 +230,92 @@ function withAlpha(hex: string, alpha: number): string {
   return `${hex.slice(0, 7)}${byte}`;
 }
 
+function colorChannels(color: Color): { space: 'DeviceRGB' | 'DeviceCMYK' | 'DeviceGray'; c: number[] } {
+  if (color.type === ColorTypes.CMYK) return { space: 'DeviceCMYK', c: [color.cyan, color.magenta, color.yellow, color.key] };
+  if (color.type === ColorTypes.Grayscale) return { space: 'DeviceGray', c: [color.gray] };
+  return { space: 'DeviceRGB', c: [color.red, color.green, color.blue] };
+}
+
+function buildMaskForm(context: PDFContext, mask: VectorMask): PDFRef {
+  const maskRes = new FormResources(context);
+  const [x0, y0, x1, y1] = mask.bbox;
+  const dummy: VectorDrawing = { viewBox: [x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)], aspect: null, shapes: mask.items };
+  const maskOps = drawingOps(dummy, maskRes, 'grayscale');
+  const form = context.formXObject(maskOps, {
+    BBox: mask.bbox.map(round),
+    Group: context.obj({ Type: PDFName.of('Group'), S: PDFName.of('Transparency'), CS: PDFName.of('DeviceGray'), I: false, K: false }),
+    Resources: maskRes.dict(),
+  });
+  return context.register(form);
+}
+
+function gradientShadingOpsForForm(
+  grad: VectorGradient,
+  res: FormResources,
+  colorSpace: PageCtx['colorSpace'],
+  flatten: boolean,
+): PDFOperator[] {
+  const parsed = grad.stops.map((s) => {
+    const effAlpha = s.alpha * grad.alpha;
+    const col = colorFromHex(flatten && effAlpha < 1 ? withAlpha(s.hex, effAlpha) : s.hex, colorSpace);
+    return { offset: s.offset, ...colorChannels(col), alpha: effAlpha };
+  });
+  const space = parsed[0]!.space;
+  const fn = buildStitchingFunction(res.context, parsed.map((p) => ({ offset: p.offset, c: p.c })));
+  const shadingType: 2 | 3 = grad.kind === 'linear' ? 2 : 3;
+  const coords = grad.coords.map(round);
+  const shName = res.shading({
+    ShadingType: shadingType,
+    ColorSpace: PDFName.of(space),
+    Coords: coords,
+    Function: fn,
+    Extend: [true, true],
+  });
+  const ops: PDFOperator[] = [];
+  if (!flatten) {
+    const alphas = parsed.map((p) => p.alpha);
+    const minA = Math.min(...alphas);
+    const maxA = Math.max(...alphas);
+    if (maxA - minA > 0.002) {
+      const alphaFn = buildStitchingFunction(res.context, parsed.map((p) => ({ offset: p.offset, c: [p.alpha] })));
+      const alphaShRef = res.context.register(res.context.obj({
+        ShadingType: shadingType,
+        ColorSpace: PDFName.of('DeviceGray'),
+        Coords: coords,
+        Function: alphaFn,
+        Extend: [true, true],
+      }));
+      const streamBytes = new TextEncoder().encode('/ShM sh\n');
+      const form = res.context.stream(streamBytes, {
+        Type: PDFName.of('XObject'),
+        Subtype: PDFName.of('Form'),
+        FormType: 1,
+        BBox: grad.bbox.map(round),
+        Group: res.context.obj({ Type: PDFName.of('Group'), S: PDFName.of('Transparency'), CS: PDFName.of('DeviceGray'), I: false, K: false }),
+        Resources: res.context.obj({ Shading: res.context.obj({ ShM: alphaShRef }) }),
+      });
+      ops.push(res.smask(res.context.register(form)));
+    } else if (minA < 1) {
+      const gs = res.alpha(minA, 1);
+      if (gs) ops.push(gs);
+    }
+  }
+  ops.push(PDFOperator.of('sh' as never, [shName]));
+  return ops;
+}
+
+function itemsNeedTransparencyGroup(items: readonly VectorItem[]): boolean {
+  for (const item of items) {
+    if (item.blendMode && item.blendMode !== 'normal') return true;
+    if (item.mask) return true;
+    if (item.kind === 'path' && item.fill && 'kind' in item.fill) {
+      const alphas = item.fill.stops.map((s) => s.alpha * item.fill!.alpha);
+      if (Math.max(...alphas) - Math.min(...alphas) > 0.002) return true;
+    }
+  }
+  return false;
+}
+
 /** The operators that paint `drawing`'s items in its root user space. */
 function drawingOps(drawing: VectorDrawing, res: FormResources, colorSpace: PageCtx['colorSpace']): PDFOperator[] {
   const ops: PDFOperator[] = [];
@@ -234,15 +348,20 @@ function drawingOps(drawing: VectorDrawing, res: FormResources, colorSpace: Page
     }
     return colorFromHex(flatten && alpha < 1 ? withAlpha(hex, alpha) : hex, colorSpace);
   };
-  const alphaState = (ca: number, CA: number) => (flatten ? null : res.alpha(ca, CA));
+  const alphaState = (ca: number, CA: number, bm?: string) => (flatten ? null : res.alpha(ca, CA, bm));
   const hidden = (hex: string): boolean => !isPrintMode(colorSpace) && isScreenVarnish(hex);
   for (const shape of drawing.shapes) {
     ops.push(pushGraphicsState());
     for (const c of shape.clips) {
       ops.push(...pathOps(c.segs), c.evenOdd ? clipEvenOdd() : clip(), endPath());
     }
+    if (shape.mask && !flatten) {
+      ops.push(res.smask(buildMaskForm(res.context, shape.mask)));
+    }
     if (shape.kind === 'image') {
       if (shape.pdfImage) {
+        const gs = alphaState(shape.opacity ?? 1, 1, shape.blendMode);
+        if (gs) ops.push(gs);
         // The unit square maps onto the picture's box; the image's rows run
         // bottom-up in PDF, so the box is flipped inside the y-down root
         // space to keep the picture upright.
@@ -256,7 +375,7 @@ function drawingOps(drawing: VectorDrawing, res: FormResources, colorSpace: Page
       for (const run of shape.runs) {
         const font = run.font.pdfFont;
         if (!font || hidden(run.fill.hex)) continue;
-        const gs = alphaState(run.fill.alpha, 1);
+        const gs = alphaState(run.fill.alpha, 1, shape.blendMode);
         ops.push(pushGraphicsState());
         if (gs) ops.push(gs);
         // Text matrix: local → root, then undo the root y-flip so glyphs
@@ -287,14 +406,43 @@ function drawingOps(drawing: VectorDrawing, res: FormResources, colorSpace: Page
       ops.push(popGraphicsState());
       continue;
     }
+    // Gradient fill (#2289): clip to the path and paint an Axial / Radial shading.
+    const fillGrad = shape.fill && 'kind' in shape.fill ? shape.fill : undefined;
     // A screen render paints no varnish (#1563).
-    const fillP = shape.fill && !hidden(shape.fill.hex) ? shape.fill : undefined;
+    const fillP = shape.fill && !('kind' in shape.fill) && !hidden(shape.fill.hex) ? shape.fill : undefined;
     const strokeP = shape.stroke && !hidden(shape.stroke.hex) ? shape.stroke : undefined;
-    if (!fillP && !strokeP) {
+    if (!fillGrad && !fillP && !strokeP) {
       ops.push(popGraphicsState());
       continue;
     }
-    const gs = alphaState(fillP?.alpha ?? 1, strokeP?.alpha ?? 1);
+    if (fillGrad) {
+      const bmGs = alphaState(1, 1, shape.blendMode);
+      if (bmGs) ops.push(bmGs);
+      ops.push(
+        pushGraphicsState(),
+        ...pathOps(shape.segs),
+        shape.evenOdd ? clipEvenOdd() : clip(),
+        endPath(),
+        ...gradientShadingOpsForForm(fillGrad, res, colorSpace, flatten),
+        popGraphicsState(),
+      );
+      if (strokeP) {
+        const stGs = alphaState(1, strokeP.alpha);
+        if (stGs) ops.push(stGs);
+        ops.push(
+          setStrokingColor(paint(strokeP.hex, strokeP.alpha, strokeP.ink)),
+          setLineWidth(round(strokeP.width)),
+          setLineCap(strokeP.cap),
+          setLineJoin(strokeP.join),
+          PDFOperator.of(PDFOperatorNames.SetLineMiterLimit, [PDFNumber.of(round(strokeP.miterLimit))]),
+        );
+        if (strokeP.dash) ops.push(setDashPattern(strokeP.dash.map(round), round(strokeP.dashOffset)));
+        ops.push(...pathOps(shape.segs), stroke());
+      }
+      ops.push(popGraphicsState());
+      continue;
+    }
+    const gs = alphaState(fillP?.alpha ?? 1, strokeP?.alpha ?? 1, shape.blendMode);
     if (gs) ops.push(gs);
     if (fillP) ops.push(setFillingColor(paint(fillP.hex, fillP.alpha, fillP.ink)));
     if (strokeP) {
@@ -413,6 +561,7 @@ export function drawVectorDrawing(
     sx = sy = s;
   }
   const form = vectorForm(ctx, drawing);
+  if (itemsNeedTransparencyGroup(drawing.shapes)) ensurePageTransparencyGroup(ctx);
   // The form's box holds every viewport it is drawn in, mapped back into
   // its user space: inside the viewport SVG shows what a 'meet' drawing
   // paints past its view box, and a form is clipped to its box.

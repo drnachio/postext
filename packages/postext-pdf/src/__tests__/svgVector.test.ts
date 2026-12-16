@@ -499,7 +499,8 @@ describe('preloadResourceImages', () => {
       const xs = (i: VectorImage) => i.clips[0]!.segs.flatMap((s) => (s[0] === 'M' || s[0] === 'L' ? [s[1]] : []));
       expect(Math.max(...xs(images[0]!))).toBe(10);
       expect(Math.min(...xs(images[1]!))).toBe(10);
-      expect(asPath(d!.shapes.find((s) => s.kind === 'path')).fill?.hex).toBe('#1d1d1b');
+      const fill = asPath(d!.shapes.find((s) => s.kind === 'path')).fill;
+      expect(fill && 'hex' in fill ? fill.hex : undefined).toBe('#1d1d1b');
     });
 
     it('ranks a rule above the attribute and below the style attribute, later rules winning', () => {
@@ -511,7 +512,7 @@ describe('preloadResourceImages', () => {
         <rect class="unknown" fill="#333333" width="1" height="1"/>
       </svg>`;
       const shapes = svgToVectorDrawing(svg)!.shapes.map(asPath);
-      expect(shapes.map((s) => s.fill?.hex)).toEqual(['#ff0000', '#00ff00', '#222222', '#333333']);
+      expect(shapes.map((s) => (s.fill && 'hex' in s.fill ? s.fill.hex : undefined))).toEqual(['#ff0000', '#00ff00', '#222222', '#333333']);
       expect(shapes[1]!.stroke).toMatchObject({ hex: '#0000ff' });
     });
 

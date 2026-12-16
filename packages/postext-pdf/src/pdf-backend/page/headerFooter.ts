@@ -13,7 +13,7 @@ import { paintChipRuns } from '../blocks/chip.js';
 import { drawEmbeddedResource, figureLayout, type ResourceImageMap } from '../blocks/renderResourceBlock.js';
 import { tagArtifact, tagContent, type ArtifactSpec, type StructAttrs, type StructElem } from '../structure/tagging.js';
 import { type LinkRegistry, canPdfLink, addHrefAnnotation } from '../structure/links.js';
-import { renderPathBlock, traceOps } from '../vector/pathBlock.js';
+import { renderPathBlock, renderPathGroupBlock, traceOps } from '../vector/pathBlock.js';
 import { clip, clipEvenOdd, concatTransformationMatrix, endPath, popGraphicsState, pushGraphicsState, type PDFOperator } from 'pdf-lib';
 
 /** How an accessible render tags a design slot: its text goes to the
@@ -490,6 +490,7 @@ export function renderHeaderFooterSlot(
       if (mark) tagArtifact(ctx, mark.artifact);
       if (block.kind === 'rule') renderRuleBlock(ctx, block);
       else if (block.kind === 'path') renderPathBlock(ctx, block);
+      else if (block.kind === 'pathGroup') renderPathGroupBlock(ctx, block);
       else renderBoxBlock(ctx, block);
       if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
     } finally {

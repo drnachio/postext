@@ -4,8 +4,8 @@ import { flowTextWidth, getMeasureWritingMode, withMeasureWritingMode } from '..
 import { bitmapLayoutSize } from '../../bitmapResolution.js';
 import { comicArtCrop } from '../../comics/art.js';
 import { croppedSize, resourceCrop } from '../../pipeline/resources/safeArea.js';
-import type { ResolvedDesignTextElement, ResolvedChipStyleConfig, ResolvedDesignRuleElement, ResolvedDesignImageElement, Resource, Dimension, ResolvedDesignPathElement, ResolvedDesignBoxElement } from '../../types.js';
-import { pictureTraits } from '../../vdt.js';
+import type { ResolvedDesignTextElement, ResolvedChipStyleConfig, ResolvedDesignRuleElement, ResolvedDesignImageElement, Resource, Dimension, ResolvedDesignPathElement, ResolvedDesignPathGroupElement, ResolvedDesignBoxElement } from '../../types.js';
+import { pictureTraits, type VDTDesignPathGroupItem } from '../../vdt.js';
 import { pathViewBox, parseSvgPathCached, mapPath } from '../svgPath.js';
 import { isGradientFill, resolveGradientFill } from '../gradient.js';
 import { buildFontString } from '../../measure/index.js';
@@ -14,7 +14,7 @@ import { type DesignLeader, LEADER_MARK } from '../placeholders.js';
 import { fitLeader } from '../../measure/leader.js';
 import type { DesignTextRun } from '../richText.js';
 import { type AnchorResult, type AnchorReference, dimPx, type Pin, resolveFixedSize, fillToContainerEdge, fillToContainerEdgeY, edgeXFromPin, edgeYFromPin, resolveBox } from './geometry.js';
-import { type ResolvedTextPrimitive, type WrappedLine, type ResolvedRulePrimitive, colorHex, type ResolvedImagePrimitive, designImageAltText, type ResolvedPathPrimitive, type ResolvedBoxPrimitive } from './primitives.js';
+import { type ResolvedTextPrimitive, type WrappedLine, type ResolvedRulePrimitive, colorHex, type ResolvedImagePrimitive, designImageAltText, type ResolvedPathPrimitive, type ResolvedPathGroupPrimitive, type ResolvedBoxPrimitive } from './primitives.js';
 import type { TextMeasurement } from './text.js';
 import { layoutTextElement } from './textElement.js';
 
@@ -470,6 +470,80 @@ export function layoutPathElement(
       ...(el.cap && el.cap !== 'butt' ? { cap: el.cap } : {}),
       ...(el.join && el.join !== 'miter' ? { join: el.join } : {}),
     };
+  }
+  return prim;
+}
+
+/** A compact multi-path vector element (#2289): every path in `el.paths`
+ *  shares the same box, `viewBox` and aspect-ratio mapping. */
+export function layoutPathGroupElement(
+  el: ResolvedDesignPathGroupElement,
+  pin: AnchorResult,
+  container: AnchorReference,
+  dpi: number,
+): ResolvedPathGroupPrimitive {
+  const widthSize = resolveFixedSize(el.placement.size?.width, dpi);
+  const heightSize = resolveFixedSize(el.placement.size?.height, dpi);
+  const width = typeof widthSize === 'number' ? widthSize : Math.max(0, fillToContainerEdge(pin.anchorX, pin.pinX, container));
+  const height = typeof heightSize === 'number' ? heightSize : Math.max(0, fillToContainerEdgeY(pin.anchorY, pin.pinY, container));
+  const x = edgeXFromPin(pin.anchorX, pin.pinX, width);
+  const y = edgeYFromPin(pin.anchorY, pin.pinY, height);
+  const prim: ResolvedPathGroupPrimitive = {
+    kind: 'pathGroup',
+    id: el.id,
+    x,
+    y,
+    width,
+    height,
+    items: [],
+    ...(el.over ? { over: true as const } : {}),
+  };
+  const vb = pathViewBox(el.viewBox);
+  if (!vb) return prim;
+  let sx = width / vb[0];
+  let sy = height / vb[1];
+  let ox = x;
+  let oy = y;
+  if (el.preserveAspectRatio === 'meet') {
+    const k = Math.min(sx, sy);
+    ox += (width - vb[0] * k) / 2;
+    oy += (height - vb[1] * k) / 2;
+    sx = k;
+    sy = k;
+  }
+  for (const p of el.paths) {
+    const parsed = typeof p.d === 'string' ? parseSvgPathCached(p.d) : undefined;
+    if (!parsed?.ok || parsed.subpaths.length === 0) continue;
+    const item: VDTDesignPathGroupItem = {
+      subpaths: mapPath(parsed.subpaths, ox, oy, sx, sy),
+    };
+    if (isGradientFill(p.fill)) {
+      const grad = resolveGradientFill(p.fill);
+      if (grad) {
+        item.fillGradient = grad;
+        item.fill = grad.stops[0]?.color;
+      }
+    } else {
+      const fill = p.fill?.hex ?? (p.stroke ? undefined : DEFAULT_PATH_FILL);
+      if (fill) item.fill = fill;
+    }
+    if (p.fillOpacity !== undefined && p.fillOpacity < 1) item.fillOpacity = p.fillOpacity;
+    if (p.fillRule === 'evenodd') item.fillRule = 'evenodd';
+    if (p.stroke?.hex) {
+      const widthPx = dimPx(p.width ?? DEFAULT_PATH_STROKE_WIDTH, dpi);
+      const dash = (Array.isArray(p.dash) ? p.dash : []).map((d) => Math.max(0, dimPx(d, dpi)));
+      item.stroke = {
+        color: p.stroke.hex,
+        widthPx: Math.max(0, widthPx),
+        ...(p.strokeOpacity !== undefined && p.strokeOpacity < 1 ? { opacity: p.strokeOpacity } : {}),
+        ...(dash.length > 0 && dash.some((v) => v > 0) ? { dash } : {}),
+        ...(p.cap && p.cap !== 'butt' ? { cap: p.cap } : {}),
+        ...(p.join && p.join !== 'miter' ? { join: p.join } : {}),
+      };
+    }
+    if (p.opacity !== undefined && p.opacity < 1) item.opacity = p.opacity;
+    if (p.blendMode && p.blendMode !== 'normal') item.blendMode = p.blendMode;
+    prim.items.push(item);
   }
   return prim;
 }

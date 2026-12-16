@@ -3,9 +3,9 @@
 // blocks the renderers paint (#1276: split out of headerFooter.ts).
 import { fontFamilyOf, measureCentralBaseline, getMeasureRegion, getMeasureUprightDigits } from '../../../measure/vertical.js';
 import type { DesignTextAlign } from '../../../types.js';
-import { type VDTDesignBlock, type VDTDesignPathBlock, createBoundingBox, type VDTDesignImageBlock, type VDTDesignTextBlock, type VDTDesignRuleBlock, type VDTDesignBoxBlock, type VDTDesignBoxStyle } from '../../../vdt.js';
+import { type VDTDesignBlock, type VDTDesignPathBlock, type VDTDesignPathGroupBlock, createBoundingBox, type VDTDesignImageBlock, type VDTDesignTextBlock, type VDTDesignRuleBlock, type VDTDesignBoxBlock, type VDTDesignBoxStyle } from '../../../vdt.js';
 import { pathInkBox } from '../../../design/pathBlock.js';
-import { type ResolvedPrimitive, type ResolvedPathPrimitive, type ResolvedImagePrimitive, type ResolvedTextPrimitive, textVerticalOffset, trailingTracking, type ResolvedRulePrimitive, type ResolvedBoxPrimitive } from '../../../design/layout.js';
+import { type ResolvedPrimitive, type ResolvedPathPrimitive, type ResolvedPathGroupPrimitive, type ResolvedImagePrimitive, type ResolvedTextPrimitive, textVerticalOffset, trailingTracking, type ResolvedRulePrimitive, type ResolvedBoxPrimitive } from '../../../design/layout.js';
 
 /** Slots live in the page margin area between the body edge and the trim
  *  edge. Header slot container: from the trim top down to body top.
@@ -71,6 +71,7 @@ export function primitiveToBlock(prim: ResolvedPrimitive): VDTDesignBlock {
     : prim.kind === 'rule' ? rulePrimitiveToBlock(prim)
     : prim.kind === 'image' ? imagePrimitiveToBlock(prim)
     : prim.kind === 'path' ? pathPrimitiveToBlock(prim)
+    : prim.kind === 'pathGroup' ? pathGroupPrimitiveToBlock(prim)
     : boxPrimitiveToBlock(prim);
   if (prim.href !== undefined) block.href = prim.href;
   if (prim.compositing !== undefined) block.compositing = prim.compositing;
@@ -98,6 +99,19 @@ function pathPrimitiveToBlock(prim: ResolvedPathPrimitive): VDTDesignPathBlock {
   };
   block.bbox = pathInkBox(block);
   return block;
+}
+
+function pathGroupPrimitiveToBlock(prim: ResolvedPathGroupPrimitive): VDTDesignPathGroupBlock {
+  return {
+    kind: 'pathGroup',
+    bbox: createBoundingBox(prim.x, prim.y, prim.width, prim.height),
+    items: prim.items.map((it) => ({
+      ...it,
+      subpaths: it.subpaths.map((sp) => sp.map((c) => ({ ...c }))),
+      ...(it.stroke ? { stroke: { ...it.stroke, ...(it.stroke.dash ? { dash: [...it.stroke.dash] } : {}) } } : {}),
+    })),
+    ...(prim.over ? { over: true as const } : {}),
+  };
 }
 
 function imagePrimitiveToBlock(prim: ResolvedImagePrimitive): VDTDesignImageBlock {

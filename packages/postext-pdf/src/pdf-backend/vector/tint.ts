@@ -55,9 +55,14 @@ const tinted = new WeakMap<VectorDrawing, Map<string, VectorDrawing>>();
 
 function recolored(item: VectorItem, hex: string): VectorItem {
   if (item.kind === 'path') {
+    const fill = item.fill
+      ? 'kind' in item.fill
+        ? { ...item.fill, stops: item.fill.stops.map((s) => ({ ...s, hex })) }
+        : { ...item.fill, hex }
+      : null;
     return {
       ...item,
-      fill: item.fill ? { ...item.fill, hex } : null,
+      fill,
       stroke: item.stroke ? { ...item.stroke, hex } : null,
     };
   }

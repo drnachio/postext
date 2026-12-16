@@ -3,7 +3,7 @@
 // tests, and palette overrides (#1276: split out of layout.ts).
 import type { DesignTextAlign, VAlign, Resource, PageRole, PageParity, PageRoleFilter, ColorValue, PaintFill, ElementBoxStyle, ResolvedDesignElement } from '../../types.js';
 import { isGradientFill, mapGradientFillColors, type VDTGradient } from '../gradient.js';
-import type { VDTDesignBoxStyle, VDTDesignCompositing, VDTDesignPathBlock, VDTPathCommand, VDTPathStroke, VDTPathMarker } from '../../vdt.js';
+import type { VDTDesignBoxStyle, VDTDesignCompositing, VDTDesignPathBlock, VDTDesignPathGroupItem, VDTPathCommand, VDTPathStroke, VDTPathMarker } from '../../vdt.js';
 import { parseInlineSnippetSpans } from '../../parse/inlineSnippet.js';
 import { isTinted, paletteTintHex } from '../../defaults/shared.js';
 import type { InlineSpan } from '../../parse/types.js';
@@ -65,7 +65,7 @@ export interface ResolvedElementBox {
 /** Resolved geometry for a single element in a design slot. */
 export interface ResolvedElementGeometry {
   id: string;
-  kind: 'text' | 'rule' | 'box' | 'image' | 'path';
+  kind: 'text' | 'rule' | 'box' | 'image' | 'path' | 'pathGroup';
   /** Absolute page-space rectangle (the element's outer box). */
   x: number;
   y: number;
@@ -152,6 +152,12 @@ export interface ResolvedPathPrimitive extends ResolvedElementGeometry {
   dieCut?: VDTDesignPathBlock['dieCut'];
 }
 
+export interface ResolvedPathGroupPrimitive extends ResolvedElementGeometry {
+  kind: 'pathGroup';
+  items: VDTDesignPathGroupItem[];
+  over?: true;
+}
+
 /** An image element resolved to its resource payload. Only emitted when
  *  the resource exists and carries a bitmap / SVG file. */
 export interface ResolvedImagePrimitive extends ResolvedElementGeometry {
@@ -219,7 +225,8 @@ export type ResolvedPrimitive =
   | ResolvedRulePrimitive
   | ResolvedBoxPrimitive
   | ResolvedImagePrimitive
-  | ResolvedPathPrimitive;
+  | ResolvedPathPrimitive
+  | ResolvedPathGroupPrimitive;
 
 export interface DesignSlotLayout {
   /** Container bbox passed in (absolute page coordinates). */
@@ -409,6 +416,16 @@ export function applyPaletteOverrides(el: ResolvedDesignElement, overrides: Reco
         ...maskPatch,
         ...(el.fill ? { fill: overridePaintFill(el.fill, overrides, paper) } : {}),
         ...(el.stroke ? { stroke: overrideColor(el.stroke, overrides, paper) } : {}),
+      };
+    case 'pathGroup':
+      return {
+        ...el,
+        ...maskPatch,
+        paths: el.paths.map((p) => ({
+          ...p,
+          ...(p.fill ? { fill: overridePaintFill(p.fill, overrides, paper) } : {}),
+          ...(p.stroke ? { stroke: overrideColor(p.stroke, overrides, paper) } : {}),
+        })),
       };
     case 'connector':
       return { ...el, color: overrideColor(el.color, overrides, paper) ?? el.color };

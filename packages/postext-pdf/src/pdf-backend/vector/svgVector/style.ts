@@ -21,7 +21,7 @@ export function parseLength(value: string | undefined, fallback: number): number
   return num * f!;
 }
 
-function parseNumberOrPercent(value: string, fallback: number): number {
+export function parseNumberOrPercent(value: string, fallback: number): number {
   const v = value.trim();
   if (v === '') return fallback;
   if (v.endsWith('%')) {
@@ -66,8 +66,8 @@ const NAMED_COLORS: Record<string, string> = {
   yellowgreen: '#9acd32',
 };
 
-/** A parsed paint: a colour, `none`, or `currentColor` (resolved later). */
-export type Paint = VectorPaint | 'none' | 'currentColor';
+/** A parsed paint: a colour, a `url(#id)` paint server (#2289), `none`, or `currentColor`. */
+export type Paint = VectorPaint | { url: string } | 'none' | 'currentColor';
 
 export function parsePaint(value: string): Paint {
   // A colour followed by an ICC colour (SVG 1.1 `<paint>`): `#e4002b
@@ -77,7 +77,7 @@ export function parsePaint(value: string): Paint {
   const icc = /icc-/i.test(value) ? splitIccPaint(value) : undefined;
   if (icc) {
     const base = parsePaint(icc.base);
-    if (base === 'none' || base === 'currentColor' || !icc.ink) return base;
+    if (base === 'none' || base === 'currentColor' || 'url' in base || !icc.ink) return base;
     return { ...base, ink: icc.ink };
   }
   const v = value.trim();
@@ -115,7 +115,9 @@ export function parsePaint(value: string): Paint {
   }
   const named = NAMED_COLORS[lower];
   if (named) return { hex: named, alpha: 1 };
-  // url(#gradient), var(), hsl(), … — no vector equivalent here.
+  const urlM = /^url\(\s*['"]?#([^'")\s]+)['"]?\s*\)(?:\s+.*)?$/i.exec(v);
+  if (urlM) return { url: urlM[1]! };
+  // var(), hsl(), … — no vector equivalent here.
   return unsupported(`paint ${v}`);
 }
 
@@ -134,6 +136,8 @@ export interface Style {
   dashOffset: number;
   /** Accumulated group opacity (not inherited in SVG; multiplied here). */
   opacity: number;
+  /** CSS `mix-blend-mode` on the current element (non-inherited, #2289). */
+  blendMode: string;
   color: VectorPaint;
   visible: boolean;
   clipEvenOdd: boolean;
@@ -160,6 +164,7 @@ export const ROOT_STYLE: Style = {
   dash: null,
   dashOffset: 0,
   opacity: 1,
+  blendMode: 'normal',
   color: { hex: '#000000', alpha: 1 },
   visible: true,
   clipEvenOdd: false,
@@ -175,7 +180,7 @@ export const ROOT_STYLE: Style = {
 const STYLE_PROPS = new Set([
   'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity', 'stroke-width', 'stroke-linecap',
   'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'color',
-  'visibility', 'display', 'clip-path', 'clip-rule',
+  'visibility', 'display', 'clip-path', 'clip-rule', 'mix-blend-mode',
   'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'direction',
   // Text properties that change glyph placement: accepted only at their defaults.
   'letter-spacing', 'word-spacing', 'writing-mode', 'text-decoration',
@@ -191,7 +196,7 @@ const IGNORED_STYLE_PROPS = new Set([
   'baseline-shift', 'kerning', 'glyph-orientation-vertical', 'glyph-orientation-horizontal', 'white-space',
   'inline-size', 'shape-padding', 'shape-margin', 'shape-rendering', 'color-rendering', 'image-rendering',
   'color-interpolation', 'color-interpolation-filters', 'overflow', 'paint-order', 'vector-effect',
-  'mix-blend-mode', 'isolation', 'enable-background', 'stop-color', 'stop-opacity', 'cursor', 'pointer-events',
+  'isolation', 'enable-background', 'stop-color', 'stop-opacity', 'cursor', 'pointer-events',
   'transform-origin', 'transform-box',
 ]);
 
@@ -228,7 +233,7 @@ export function parseDeclarations(block: string): [string, string][] {
 
 export function cascade(parent: Style, attrs: Record<string, string>): Style {
   const props = collectProps(attrs);
-  const next: Style = { ...parent, opacity: parent.opacity };
+  const next: Style = { ...parent, opacity: parent.opacity, blendMode: 'normal' };
   const get = (name: string): string | undefined => {
     const v = props.get(name);
     if (v === undefined || v.trim().toLowerCase() === 'inherit') return undefined;
@@ -237,7 +242,7 @@ export function cascade(parent: Style, attrs: Record<string, string>): Style {
   const color = get('color');
   if (color !== undefined) {
     const c = parsePaint(color);
-    if (c === 'none' || c === 'currentColor') unsupported('color value');
+    if (c === 'none' || c === 'currentColor' || 'url' in c) unsupported('color value');
     next.color = c;
   }
   const fill = get('fill');
@@ -257,7 +262,7 @@ export function cascade(parent: Style, attrs: Record<string, string>): Style {
     const tintAttr = attrs['data-spot-tint'];
     const tint = tintAttr !== undefined ? inkTintPercent(tintAttr) : undefined;
     const ink: SvgInk = { name: spotName, ...(tint !== undefined ? { tint } : {}) };
-    const inked = (p: Paint): Paint => (p === 'none' || p === 'currentColor' ? p : { ...p, ink });
+    const inked = (p: Paint): Paint => (p === 'none' || p === 'currentColor' || 'url' in p ? p : { ...p, ink });
     next.fill = inked(next.fill);
     next.stroke = inked(next.stroke);
   }
@@ -294,6 +299,11 @@ export function cascade(parent: Style, attrs: Record<string, string>): Style {
   if (dashOffset !== undefined) next.dashOffset = parseLength(dashOffset, 0);
   const opacity = get('opacity');
   if (opacity !== undefined) next.opacity = parent.opacity * Math.max(0, Math.min(1, parseNumberOrPercent(opacity, 1)));
+  const blendMode = get('mix-blend-mode');
+  if (blendMode !== undefined) {
+    const bm = blendMode.trim().toLowerCase();
+    next.blendMode = bm || 'normal';
+  }
   const visibility = get('visibility');
   if (visibility !== undefined) next.visible = visibility.trim() !== 'hidden' && visibility.trim() !== 'collapse';
   const fontFamily = get('font-family');

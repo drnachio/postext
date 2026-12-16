@@ -26,7 +26,7 @@ export type ComposedPaintItem =
  *  path (#1076), a text (#1189), or a box, picture or path element marked
  *  `over`. */
 export function paintsOverFrames(block: VDTDesignBlock): boolean {
-  return (block.kind === 'path' || block.kind === 'text' || block.kind === 'box' || block.kind === 'image') && block.over === true;
+  return (block.kind === 'path' || block.kind === 'pathGroup' || block.kind === 'text' || block.kind === 'box' || block.kind === 'image') && block.over === true;
 }
 
 /** The part of a composed page's decoration painted at layer 0, under

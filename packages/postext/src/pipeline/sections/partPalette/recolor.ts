@@ -120,6 +120,15 @@ function recolorFrame(blocks: readonly VDTDesignBlock[], styleId: string | undef
       recolorPathBlock(b, (hex) => line(hex) ?? hex);
       if (fill) b.fill = fill;
       if (fillGrad) b.fillGradient = fillGrad;
+    } else if (b.kind === 'pathGroup') {
+      for (const item of b.items) {
+        if (item.fill) item.fill = part('fill')(item.fill) ?? item.fill;
+        if (item.fillGradient) item.fillGradient = mapVdtGradientColors(item.fillGradient, (hex) => part('fill')(hex) ?? hex);
+        if (item.stroke) {
+          const line = part(item.fill || item.fillGradient ? 'border' : 'rule');
+          item.stroke.color = line(item.stroke.color) ?? item.stroke.color;
+        }
+      }
     }
   }
 }

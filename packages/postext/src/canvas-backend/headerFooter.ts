@@ -5,6 +5,7 @@ import type {
   VDTDesignBoxBlock,
   VDTDesignImageBlock,
   VDTDesignPathBlock,
+  VDTDesignPathGroupBlock,
   VDTDesignBoxStyle,
   VDTDesignBlock,
 } from '../vdt.js';
@@ -419,6 +420,29 @@ function withCompositing(
   restoreContext(ctx);
 }
 
+/** Compact multi-path vector group (#2289): each item paints in array order
+ *  with its own fill/gradient/stroke/opacity/blendMode. */
+export function renderPathGroupBlock(ctx: CanvasRenderingContext2D, block: VDTDesignPathGroupBlock): void {
+  for (const item of block.items) {
+    saveContext(ctx);
+    if (item.opacity !== undefined && item.opacity < 1) ctx.globalAlpha *= item.opacity;
+    if (item.blendMode && item.blendMode !== 'normal') {
+      ctx.globalCompositeOperation = item.blendMode as GlobalCompositeOperation;
+    }
+    renderPathBlock(ctx, {
+      kind: 'path',
+      bbox: block.bbox,
+      subpaths: item.subpaths,
+      ...(item.fill ? { fill: item.fill } : {}),
+      ...(item.fillGradient ? { fillGradient: item.fillGradient } : {}),
+      ...(item.fillOpacity !== undefined ? { fillOpacity: item.fillOpacity } : {}),
+      ...(item.fillRule ? { fillRule: item.fillRule } : {}),
+      ...(item.stroke ? { stroke: item.stroke } : {}),
+    });
+    restoreContext(ctx);
+  }
+}
+
 export function renderHeaderFooterSlot(
   ctx: CanvasRenderingContext2D,
   slot: VDTDesignSlot,
@@ -431,6 +455,7 @@ export function renderHeaderFooterSlot(
       else if (block.kind === 'rule') renderRuleBlock(c, block);
       else if (block.kind === 'image') renderImageBlock(c, block, inkHex);
       else if (block.kind === 'path') renderPathBlock(c, block);
+      else if (block.kind === 'pathGroup') renderPathGroupBlock(c, block);
       else renderBoxBlock(c, block);
     });
   }

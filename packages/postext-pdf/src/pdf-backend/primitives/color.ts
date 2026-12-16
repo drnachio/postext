@@ -207,7 +207,7 @@ const alphaStates = new WeakMap<PDFPage, Map<string, PDFName>>();
 const roundAlpha = (n: number): number => Math.round(Math.max(0, Math.min(1, n)) * 1000) / 1000;
 
 /** CSS/Postext blend mode -> PDF ISO 32000 `/BM` name (#2288). */
-const PDF_BLEND_MODES: Record<string, string> = {
+export const PDF_BLEND_MODES: Record<string, string> = {
   normal: 'Normal',
   multiply: 'Multiply',
   screen: 'Screen',

@@ -423,12 +423,34 @@ export interface VDTDesignPathBlock extends VDTDesignBlockOrigin {
   over?: true;
 }
 
+/** One sub-path inside a {@link VDTDesignPathGroupBlock} (#2289). */
+export interface VDTDesignPathGroupItem {
+  subpaths: VDTPathCommand[][];
+  fill?: string;
+  fillGradient?: VDTGradient;
+  fillOpacity?: number;
+  fillRule?: 'nonzero' | 'evenodd';
+  stroke?: VDTPathStroke;
+  opacity?: number;
+  blendMode?: DesignBlendMode;
+}
+
+/** A compact multi-path vector block (#2289): rendered as a single `<svg>` in
+ *  HTML and a single vector group in Canvas and PDF. */
+export interface VDTDesignPathGroupBlock extends VDTDesignBlockOrigin {
+  kind: 'pathGroup';
+  bbox: BoundingBox;
+  items: VDTDesignPathGroupItem[];
+  over?: true;
+}
+
 export type VDTDesignBlock =
   | VDTDesignTextBlock
   | VDTDesignRuleBlock
   | VDTDesignBoxBlock
   | VDTDesignImageBlock
-  | VDTDesignPathBlock;
+  | VDTDesignPathBlock
+  | VDTDesignPathGroupBlock;
 
 export interface VDTDesignSlot {
   bbox: BoundingBox;
