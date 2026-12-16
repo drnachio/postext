@@ -265,7 +265,7 @@ export interface MeasureBlockOptions {
   /** Paragraph-level given line breaks (`{breaks="…"}`, #2285): pinned line
    *  endings with optional forced discretionary hyphens and per-line hashes
    *  so editing re-breaks from the first edited line onward. */
-  givenBreaks?: readonly import('./givenBreaks.js').GivenLineBreak[];
+  givenBreaks?: readonly import('./breaks/givenBreaks.js').GivenLineBreak[];
   /** Other measures for the later lines of the paragraph, in line order:
    *  from line `fromLine` (0-based) on, lines are broken at `maxWidthPx`
    *  instead of the block's width, until the next entry. A paragraph that

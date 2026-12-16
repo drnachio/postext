@@ -79,8 +79,7 @@ export { addRow, addColumn, removeRow, removeColumn, mergeCells, unmergeCell, se
 export type { CellPos, CellRange, ParseTSVOptions, TableGridIssue } from './table/index.js';
 export { collectContentWarnings, formatWarning } from './pipeline/contentWarnings.js';
 export { collectHeadingDesignCuts, type HeadingDesignCut } from './pipeline/sections/headingDesignCuts.js';
-export { isGradientFill, paintFillFallbackColor, gradientOfFill, linearEndpointsFromAngle, resolveGradientFill, gradientBoxCoords, gradientCanvasStyle, gradientCss, gradientSvgDef, mapGradientFillColors, mapVdtGradientColors, paintFillsEqual, type VDTGradient, type VDTGradientStop } from './design/gradient.js';
-export { DESIGN_BLEND_MODES } from './types/fill.js';
+export { isGradientFill, paintFillFallbackColor, gradientOfFill, linearEndpointsFromAngle, resolveGradientFill, gradientBoxCoords, gradientCanvasStyle, gradientCss, gradientSvgDef, mapGradientFillColors, mapVdtGradientColors, paintFillsEqual, type VDTGradient, type VDTGradientStop } from './design/gradient.js'; export { DESIGN_BLEND_MODES } from './types/fill.js';
 export { normalizeSafeArea, resourceSafeArea, safeAreaHeightRange, safeAreaSource, uncroppedPictureBox, resourceCrop } from './pipeline/resources/safeArea.js';
 export {
   parseComicSplit, serializeComicSplit, moveComicSplitLine, splitComicCell, mergeComicCells, comicSplitLines, comicSplitLeaves, comicSplitListAt, COMIC_MIN_CELL_PERCENT,
@@ -199,11 +198,7 @@ export type {
   ResolvedTocGroupsConfig,
   DesignImageElement,
   ResolvedDesignImageElement,
-  DesignPathElement,
-  ResolvedDesignPathElement,
-  DesignPathGroupItem,
-  DesignPathGroupElement,
-  ResolvedDesignPathGroupElement,
+  DesignPathElement, ResolvedDesignPathElement, DesignPathGroupItem, DesignPathGroupElement, ResolvedDesignPathGroupElement,
   DesignCutElement, ResolvedDesignCut,
   HeadingCounters,
   ResourceNumberEntry,
@@ -249,18 +244,7 @@ export type {
   TableModel,
   PostextNote,
   PostextConfig, ChapterStyleConfig,
-  ColorModel,
-  ColorValue,
-  ColorPaletteEntry,
-  GradientStop,
-  LinearGradientFill,
-  RadialGradientFill,
-  GradientFill,
-  PaintFill,
-  DesignBlendMode,
-  DesignClip,
-  DesignMask,
-  DesignCompositing,
+  ColorModel, ColorValue, ColorPaletteEntry, GradientStop, LinearGradientFill, RadialGradientFill, GradientFill, PaintFill, DesignBlendMode, DesignClip, DesignMask, DesignCompositing,
   DimensionUnit,
   Dimension,
   PageSizePreset,
@@ -628,14 +612,7 @@ export type {
   VDTDesignRuleBlock,
   VDTDesignBoxBlock,
   VDTDesignImageBlock,
-  VDTDesignPathBlock,
-  VDTDesignPathGroupItem,
-  VDTDesignPathGroupBlock,
-  VDTPathCommand,
-  VDTPathStroke,
-  VDTPathMarker,
-  VDTDesignBoxStyle,
-  VDTDesignCompositing,
+  VDTDesignPathBlock, VDTDesignPathGroupItem, VDTDesignPathGroupBlock, VDTPathCommand, VDTPathStroke, VDTPathMarker, VDTDesignBoxStyle, VDTDesignCompositing,
   ResolvedResourceBlock,
   VDTResourceVideo,
   VDTVideoPlayMark,

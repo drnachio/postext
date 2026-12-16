@@ -11,7 +11,7 @@ import { pageLayoutOf } from '../../../blocks/placement.js';
 import { paperByBlock, stampPagePaper } from '../../../pages/paper.js';
 import { stampDieCuts } from '../../../pages/dieCuts.js';
 import { buildPageLabels } from '../../../../numerals/numbering.js';
-import { stampComposedPageIdentity } from '../../../../composed/pageIdentity.js';
+import { stampComposedPageIdentity } from '../../../../composed/identity/pageIdentity.js';
 import { fillPageMarks, stampCarriedSource, carriedByDoc } from '../../pageMarks.js';
 import { buildLineNumbers } from '../../../text/lineNumbers.js';
 import { buildHeadersAndFooters } from '../../../pages/headerFooter.js';

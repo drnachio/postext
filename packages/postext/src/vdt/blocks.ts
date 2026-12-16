@@ -239,15 +239,9 @@ export interface VDTBlock {
   /** Colour for inline `:ref` segments (`refResourceId` set). */
   refColor?: string;
   textAlign: TextAlign;
-  /** Tracking applied to this block's text (px added after every glyph;
-   *  negative tightens). Set by column balancing on a loose paragraph, on
-   *  a paragraph set a line short to pull up a runt, and on a heading whose
-   *  level or heading style sets `letterSpacing` (EF-83). Renderers paint it
-   *  via canvas `letterSpacing`, CSS `letter-spacing` or PDF `Tc`, adding a
-   *  line's own `VDTLine.letterSpacing`. */
+  /** Tracking applied to this block's text (px added after every glyph; negative tightens). */
   letterSpacing?: number;
-  /** Extra space added to ordinary word spaces, px (#2290). Measured into
-   *  space segments (`seg.width`); renderers paint via segment positioning. */
+  /** Extra space added to ordinary word spaces, px (#2290); measured into space segments (`seg.width`). */
   wordSpacing?: number;
   /** Set one line shorter to take up a runt (`bodyText.tightenRunts`,
    *  #733): `tracking` is the negative tracking used, in thousandths of an

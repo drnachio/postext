@@ -14,7 +14,7 @@ export { parseFontString, fontStringFamily } from './fontString.js';
 export type { FontFaceRequest } from './fontString.js';
 export { measureGlyphWidth, measureTextWidth } from './canvas.js';
 export { measureBlock } from './plain.js';
-export { lineBreakHash, parseGivenBreaks, formatGivenBreaks, stampGivenBreakHashes, type GivenLineBreak } from './givenBreaks.js';
+export { lineBreakHash, parseGivenBreaks, formatGivenBreaks, stampGivenBreakHashes, type GivenLineBreak } from './breaks/givenBreaks.js';
 export { measureRichBlock } from './rich.js';
 export { setCjkLineBreak, getCjkLineBreak } from './cjk/cjkClasses.js';
 export { setCjkComposition, getCjkComposition, cjkCompositionOf, cjkCompositionKey, punctuationAdvance, punctuationSide, PLAIN_CJK_COMPOSITION } from './cjk/cjkPunctuation.js';

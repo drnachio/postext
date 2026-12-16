@@ -430,16 +430,9 @@ export function HeadingStyleCard({ style, otherIds, base, onChange, onRename, on
           units={TRACKING_UNITS}
         />
         <DimensionInput
-          label={labels.bodyWordSpacing}
-          value={style.wordSpacing ?? lvl.wordSpacing ?? ZERO_PT}
-          onChange={(dim) => set('wordSpacing', dim.value === 0 ? undefined : dim)}
-          min={-5}
-          step={0.05}
-          tooltip={labels.bodyWordSpacingTooltip}
-          isDefault={unset('wordSpacing')}
-          onReset={() => set('wordSpacing', undefined)}
-          units={TRACKING_UNITS}
-        />
+          label={labels.bodyWordSpacing} tooltip={labels.bodyWordSpacingTooltip}
+          value={style.wordSpacing ?? lvl.wordSpacing ?? ZERO_PT} min={-5} step={0.05} units={TRACKING_UNITS}
+          onChange={(dim) => set('wordSpacing', dim.value === 0 ? undefined : dim)} isDefault={unset('wordSpacing')} onReset={() => set('wordSpacing', undefined)} />
         <DimensionInput
           label={labels.headingMarginTop}
           value={style.marginTop ?? lvl.marginTop}

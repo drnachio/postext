@@ -3,9 +3,9 @@
 // `VDTPage` before running heads, continuation marks, TOC and exports, and
 // validated for duplicate ids, duplicate labels and out-of-sequence labels.
 
-import type { ContentWarning, VDTPage } from '../vdt.js';
-import { formatNumeral } from '../numerals/numbering/counters.js';
-import type { NumeralStyle } from '../numerals/numbering/styles.js';
+import type { ContentWarning, VDTPage } from '../../vdt.js';
+import { formatNumeral } from '../../numerals/numbering/counters.js';
+import type { NumeralStyle } from '../../numerals/numbering/styles.js';
 
 export interface ParsedPageLabel {
   kind: 'decimal' | 'lower-roman' | 'upper-roman';

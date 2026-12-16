@@ -8,10 +8,10 @@ import {
   type DesignCompositing,
   type GradientFill,
 } from 'postext';
-import { useSandboxLabels } from '../../../../context/SandboxContext.js';
-import { NestedGroup, NumberInput, PaintFillPicker, SelectInput } from '../../../../controls/index.js';
-import { CheckedTextField } from './shapeFields.js';
-import { checkPathData } from './shapeEdits.js';
+import { useSandboxLabels } from '../../../../../context/SandboxContext.js';
+import { NestedGroup, NumberInput, PaintFillPicker, SelectInput } from '../../../../../controls/index.js';
+import { CheckedTextField } from '../shapeFields.js';
+import { checkPathData } from '../shapeEdits.js';
 
 interface Props {
   value: DesignCompositing;

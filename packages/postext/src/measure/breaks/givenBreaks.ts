@@ -21,19 +21,19 @@
  *    greedy) with shifted indents, insets, and measures.
  */
 
-import type { InlineSpan } from '../parse/types.js';
-import { sliceSpan } from '../parse/links.js';
-import type { VDTLine, VDTLineSegment } from '../vdt.js';
-import type { MeasureBlockOptions, MeasuredBlock } from './types.js';
-import { lineIndentAt, lineWidthAt } from './types.js';
-import { pieceOptions } from './hardBreaks.js';
-import { justifiedSpaceRatios } from './spaceRatios.js';
-import { adjustLine } from '../knuthPlass/breakpoints/adjust.js';
-import { trackSegments } from '../knuthPlass/tracking.js';
-import { graphemeCount } from './graphemes.js';
-import { measureTextWidth } from './canvas.js';
-import { hasCJK } from './cjk/cjk.js';
-import { joiningScriptIn } from './rtl/joining.js';
+import type { InlineSpan } from '../../parse/types.js';
+import { sliceSpan } from '../../parse/links.js';
+import type { VDTLine, VDTLineSegment } from '../../vdt.js';
+import type { MeasureBlockOptions, MeasuredBlock } from '../types.js';
+import { lineIndentAt, lineWidthAt } from '../types.js';
+import { pieceOptions } from '../hardBreaks.js';
+import { justifiedSpaceRatios } from '../spaceRatios.js';
+import { adjustLine } from '../../knuthPlass/breakpoints/adjust.js';
+import { trackSegments } from '../../knuthPlass/tracking.js';
+import { graphemeCount } from '../graphemes.js';
+import { measureTextWidth } from '../canvas.js';
+import { hasCJK } from '../cjk/cjk.js';
+import { joiningScriptIn } from '../rtl/joining.js';
 
 /** One given line break inside a paragraph (#2285). */
 export interface GivenLineBreak {

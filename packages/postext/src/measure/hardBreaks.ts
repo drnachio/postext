@@ -40,7 +40,7 @@ import type { VDTLine } from '../vdt.js';
 import type { BreakTrace, LineWidthStep, MeasureBlockOptions, MeasuredBlock } from './types.js';
 import { lineIndentAt, lineMeasure, lineWidthAt, type LineInsetStep } from './types.js';
 import { justifiedSpaceRatios } from './spaceRatios.js';
-import { justifyLineWithTracking } from './givenBreaks.js';
+import { justifyLineWithTracking } from './breaks/givenBreaks.js';
 import { RAGGED_SPACE_RATIO } from '../knuthPlass/constants.js';
 
 /** The forced line break in a paragraph's text (`BREAK_PLACEHOLDER`). */

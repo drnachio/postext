@@ -7,7 +7,7 @@ import { codeFenceOpen } from '../codeFence.js';
 import { typedEnd, typedLine, typedOnBlankLine } from '../editing.js';
 import { trimLine } from '../edges.js';
 import { parseAttrBlobStrict } from '../attrs.js';
-import { parseGivenBreaks, type GivenLineBreak } from '../../measure/givenBreaks.js';
+import { parseGivenBreaks, type GivenLineBreak } from '../../measure/breaks/givenBreaks.js';
 
 const TRAILING_ATTRS_RE = /(?:\s|^)\{([^{}]+)\}\s*$/;
 

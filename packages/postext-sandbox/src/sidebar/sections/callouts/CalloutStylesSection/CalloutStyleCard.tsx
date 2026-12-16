@@ -911,16 +911,9 @@ export function CalloutStyleCard({
           onReset={() => resetGroupField('body', 'letterSpacing')}
         />
         <DimensionInput
-          label={labels.bodyWordSpacing}
-          value={resolved.body.wordSpacing ?? { value: 0, unit: 'em' }}
-          onChange={(v) => body({ wordSpacing: v.value === 0 ? undefined : v })}
-          min={-0.5}
-          step={0.01}
-          units={TRACKING_UNITS}
-          tooltip={labels.bodyWordSpacingTooltip}
-          isDefault={groupUnset('body', 'wordSpacing')}
-          onReset={() => resetGroupField('body', 'wordSpacing')}
-        />
+          label={labels.bodyWordSpacing} tooltip={labels.bodyWordSpacingTooltip}
+          value={resolved.body.wordSpacing ?? { value: 0, unit: 'em' }} min={-0.5} step={0.01} units={TRACKING_UNITS}
+          onChange={(v) => body({ wordSpacing: v.value === 0 ? undefined : v })} isDefault={groupUnset('body', 'wordSpacing')} onReset={() => resetGroupField('body', 'wordSpacing')} />
         <SelectInput
           label={labels.alignmentLabel} tooltip={labels.alignmentHelp}
           value={resolved.body.textAlign}

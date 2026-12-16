@@ -7,25 +7,13 @@ import type { CalloutPaddingConfig, Dimension, LeaderStyle, PostextConfig, Resou
 import { CONNECTOR_CAPS, LEADER_ROUTINGS } from '../design/connector.js';
 import type { ConfigWarning } from '../vdt.js';
 import type {
-  FrameConfig,
-  FrameFitConfig,
-  FrameGridCell,
-  FrameGroupConfig,
-  FrameLook,
-  FrameLookEntry,
-  FrameRepeatConfig,
-  FrameOverflowConfig,
-  FrameRulesConfig,
-  LabelStyle,
-  PageTemplate,
-  PageTemplateGrid,
-  PageTemplatePatch,
-  ResolvedFrame,
-  ResolvedFrameGroup,
+  FrameConfig, FrameFitConfig, FrameGridCell, FrameGroupConfig, FrameLook, FrameLookEntry, FrameRepeatConfig,
+  FrameOverflowConfig, FrameRulesConfig, LabelStyle, PageTemplate, PageTemplateGrid, PageTemplatePatch,
+  ResolvedFrame, ResolvedFrameGroup,
 } from './types.js';
 import { closestKey } from '../util/closestKey.js';
 import { dimensionToPx } from '../units.js';
-import { PAGE_SIZE_PRESETS } from '../defaults/page.js';
+import { checkTemplatePageOverride } from './validate/templatePage.js';
 import {
   FRAME_DIRECTIONS,
   FRAME_EXCLUDES,
@@ -69,9 +57,6 @@ const PATCH_KEYS = {
   page: true, area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
   overflowTemplate: true, bodyStyle: true, palette: true,
 } satisfies Record<keyof PageTemplatePatch, true>;
-const PAGE_OVERRIDE_KEYS = { sizePreset: true, width: true, height: true, margins: true } as const;
-const PAGE_MARGINS_KEYS = { top: true, bottom: true, left: true, right: true, mirror: true } as const;
-const PAGE_PRESET_CHOICES = ['custom', ...Object.keys(PAGE_SIZE_PRESETS)] as const;
 const VARIANTS_KEYS = { recto: true, verso: true } satisfies Record<keyof NonNullable<PageTemplate['variants']>, true>;
 const GRID_KEYS = { columns: true, rows: true, columnGap: true, rowGap: true } satisfies Record<keyof PageTemplateGrid, true>;
 const CELL_KEYS = { col: true, row: true, cols: true, rows: true } satisfies Record<keyof FrameGridCell, true>;
@@ -311,35 +296,10 @@ function checkGroupEntry(group: unknown, path: string, push: Push): void {
   }
 }
 
-function checkPageOverride(page: unknown, path: string, push: Push): void {
-  if (page === undefined) return;
-  if (!isRecord(page)) {
-    push({ kind: 'unknownConfigValue', path, value: String(page), used: '' });
-    return;
-  }
-  unknownKeys(page, PAGE_OVERRIDE_KEYS, path, push);
-  if (page.sizePreset !== undefined) {
-    choice(page, 'sizePreset', PAGE_PRESET_CHOICES, 'custom', path, push);
-  }
-  for (const axis of ['width', 'height'] as const) {
-    const v = page[axis];
-    if (v === undefined) continue;
-    const ok = isRecord(v) && typeof v.value === 'number' && Number.isFinite(v.value) && v.value > 0 && typeof v.unit === 'string';
-    if (!ok) push({ kind: 'unknownConfigValue', path: `${path}/${axis}`, value: JSON.stringify(v) ?? String(v), used: '' });
-  }
-  if (page.margins !== undefined) {
-    if (!isRecord(page.margins)) {
-      push({ kind: 'unknownConfigValue', path: `${path}/margins`, value: String(page.margins), used: '' });
-    } else {
-      unknownKeys(page.margins, PAGE_MARGINS_KEYS, `${path}/margins`, push);
-    }
-  }
-}
-
 function checkPatch(patch: unknown, path: string, push: Push, keys: Record<string, true>): void {
   if (!isRecord(patch)) return;
   unknownKeys(patch, keys, path, push);
-  checkPageOverride(patch.page, `${path}/page`, push);
+  checkTemplatePageOverride(patch.page, `${path}/page`, push);
   choice(patch, 'area', TEMPLATE_AREAS, DEFAULT_PAGE_TEMPLATE.area, path, push);
   checkGrid(patch.grid, `${path}/grid`, push);
   // The decoration's own keys; its elements' are checked with every

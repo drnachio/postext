@@ -11,15 +11,15 @@ import {
   type PageParity,
   type ResolvedDesignPathGroupElement,
 } from 'postext';
-import { useSandboxLabels } from '../../../../context/SandboxContext.js';
-import { ColorPicker, DimensionInput, NumberInput, PaintFillPicker, SelectInput, ToggleSwitch } from '../../../../controls/index.js';
-import { Button } from '../../../../ui/index.js';
+import { useSandboxLabels } from '../../../../../context/SandboxContext.js';
+import { ColorPicker, DimensionInput, NumberInput, PaintFillPicker, SelectInput, ToggleSwitch } from '../../../../../controls/index.js';
+import { Button } from '../../../../../ui/index.js';
 import { Plus, Trash2 } from 'lucide-react';
-import { PlacementFields, PagesSelect, type Sibling } from './PlacementFields.js';
-import { SizeToFields, isSizeTo, type FrameTarget } from './sizeTo.js';
-import type { SlotKind } from './placementAdapter.js';
-import { CheckedTextField } from './shapeFields.js';
-import { checkPathData } from './shapeEdits.js';
+import { PlacementFields, PagesSelect, type Sibling } from '../PlacementFields.js';
+import { SizeToFields, isSizeTo, type FrameTarget } from '../sizeTo.js';
+import type { SlotKind } from '../placementAdapter.js';
+import { CheckedTextField } from '../shapeFields.js';
+import { checkPathData } from '../shapeEdits.js';
 
 const DEFAULT_SIZE_DIM: Dimension = { value: 20, unit: 'pt' };
 const DEFAULT_STROKE_WIDTH: Dimension = { value: 0.5, unit: 'pt' };

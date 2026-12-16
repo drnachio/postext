@@ -5,7 +5,7 @@ import type { PostextContent, PostextConfig, LayoutContinuation, OutlineEntry } 
 import { parseMarkdownMemo, type ContentBlock } from '../../parse/index.js';
 import type { VDTDocument, VDTBlock, ContentWarning, ResolvedConfig } from '../../vdt.js';
 import { figureLabelWarnings } from '../../composed/labels.js';
-import { pageIdentityWarnings } from '../../composed/pageIdentity.js';
+import { pageIdentityWarnings } from '../../composed/identity/pageIdentity.js';
 import { extractFrontmatter } from '../../parse/frontmatter.js';
 import { buildConfigWarnings } from './configWarnings.js';
 import type { MeasurementCache } from '../../measure/index.js';
