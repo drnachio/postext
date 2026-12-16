@@ -123,6 +123,8 @@ export function stripExerciseKeys(data: ExerciseData): ExerciseData {
         ...(rec.title ? { title: rec.title } : {}),
         ...(rec.mark ? { mark: rec.mark } : {}),
         ...(rec.categories ? { categories: rec.categories } : {}),
+        ...(rec.sourceStart !== undefined ? { sourceStart: rec.sourceStart } : {}),
+        ...(rec.overlay ? { overlay: rec.overlay } : {}),
         ...(rec.grids ? { grids: rec.grids } : {}),
       };
       return stripped;

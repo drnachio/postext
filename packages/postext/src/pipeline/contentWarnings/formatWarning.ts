@@ -199,6 +199,21 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
         ? `Template "${w.template}" is a spread — the page is laid over two facing pages; write ::::page{template="${w.template}" spread}`
         : `Template "${w.template}" is a single page — the page is laid on one page; drop spread from the fence, or use a template with spread: true`;
       break;
+    case 'overlayOutsideComposedPage':
+      text = `Overlay exercise${w.anchor ? ` (#${w.anchor})` : ''} stands outside any ::::page fence — move it inside a composed page or drop overlay`;
+      break;
+    case 'overlayFrameUnknown':
+      text = `Overlay ${w.slot ? `slot "${w.slot}"` : 'bar'} names frame "${w.frame}", which template "${w.template}" does not have${w.known.length > 0 ? ` (known: ${w.known.join(', ')})` : ''}`;
+      break;
+    case 'overlayRegionMissing':
+      text = `Overlay slot "${w.slot}" on template "${w.template}" has no valid at="#frame" or rect="x y w h" region`;
+      break;
+    case 'overlayRegionOutOfBounds':
+      text = `Overlay slot "${w.slot}" on template "${w.template}" runs ${w.excessMm} mm past the page trim`;
+      break;
+    case 'overlayRegionOverlap':
+      text = `Overlay slot "${w.slot}" overlaps "${w.withSlot}" on template "${w.template}" (${w.overlapMm2} mm²)`;
+      break;
     case 'labelAnchorUnknown':
       if (w.connector !== undefined) {
         // A connector's end at an anchor of its frame's picture (#1057).

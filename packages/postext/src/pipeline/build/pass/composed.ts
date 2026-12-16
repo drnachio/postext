@@ -24,6 +24,7 @@ import { createJumps } from './composed/jumps.js';
 import { createPlacePage } from './composed/placePage.js';
 import { createComicText } from './composed/comicText.js';
 import { passTape } from '../passTape.js';
+import type { RawOverlayExercise } from '../../../exercises/overlay.js';
 
 /** What createComposed takes from the pass. */
 export interface ComposedDeps {
@@ -72,6 +73,8 @@ export interface ComposedDeps {
   mirroredOf: (page: VDTPage) => boolean;
   breakToEvenPage: () => void;
   state: PassState;
+  overlayExercises: readonly RawOverlayExercise[];
+  overlayWarnings: readonly ContentWarning[];
 }
 
 export function createComposed(deps: ComposedDeps) {
@@ -83,13 +86,13 @@ export function createComposed(deps: ComposedDeps) {
     orderedLevelIndentsPx, paragraphContainers, partPlan, sectionPlan, composedPlans, comicTextPlans,
     floatedIds, floatGapPx, calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, cursor,
     closeFlowSegment, leaveCurrentPage, flushPendingNumberingAtBoundary, framePass, mirroredOf,
-    breakToEvenPage, state
+    breakToEvenPage, state, overlayExercises, overlayWarnings
   } = deps;
   /** Content indices a composed page set in its frames: the main loop
    *  passes over them. */
   const composedLaid = new Set<number>();
   /** The composed pages' layout warnings (`frameOverflow`). */
-  const composedNotes: ContentWarning[] = [];
+  const composedNotes: ContentWarning[] = [...overlayWarnings];
   /** What the composed pages' memo (#857) reads of this pass: the
    *  numbers, part, section and pictures the blocks of a page are set
    *  with, and the notes a page's layout leaves. */
@@ -164,7 +167,7 @@ export function createComposed(deps: ComposedDeps) {
     bodyOffset, templateSource, bodyStyle, calloutStyles, floatGapPx, cursor, closeFlowSegment,
     leaveCurrentPage, flushPendingNumberingAtBoundary, mirroredOf, breakToEvenPage, state,
     composedLaid, composedNotes, composedMemo, frameAt, fenceById, jumps, fenceEnd, composedPass,
-    pendingJumps, exportJump
+    pendingJumps, exportJump, overlayExercises
   });
 
   const {

@@ -110,7 +110,7 @@ export { encodeQr } from './video/qr.js';
 export { coordinateVideoPlayback, playsAlongside, videosToPause, VIDEO_PLAYBACK_SCRIPT } from './video/playback.js';
 export { attachExercises, checkExerciseSlot, exercisePoints, exerciseSolutionValue, isGradedSlot, normalizeAnswer, EXERCISE_RUNTIME, EXERCISE_SCRIPT, type AttachExercisesOptions, type ExerciseAnswersSnapshot, type ExerciseFeedback, type ExerciseResult, type ExerciseResultSlot, type ExerciseStore, type ExerciseValue, type PostextExercisesHandle } from './exercises/runtime.js';
 export { exerciseAnswerKey, exerciseDataJson, exerciseDataOf, stripExerciseKeys, type ExerciseAnswerKey, type ExerciseAnswerKeyEntry, type ExerciseData, type ExerciseDigital, type ExerciseDigitalStyleInfo, type ExerciseDigitalWords } from './exercises/digital.js';
-export type { ExerciseGridInfo, ExerciseRecord, ExerciseSlot, ExerciseSlotKind } from './exercises/record.js';
+export type { ExerciseGridInfo, ExerciseRecord, ExerciseSlot, ExerciseSlotKind, OverlayRect } from './exercises/record.js';
 export type { QrMatrix, QrErrorCorrection } from './video/qr.js';
 export { parseVideoUrl, videoWatchUrl, resourceVideoLink, videoEmbedUrl, videoEmbedAllow, videoElementAttributes, mediaFragment, videoMimeType, videoFormatOfUrl, resourceVideoFormat, isHlsMimeType, HLS_MIME_TYPE, youtubePosterUrls } from './video/url.js';
 export type { ParsedVideoUrl } from './video/url.js';

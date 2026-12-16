@@ -19,6 +19,7 @@ import type { BlockStyle } from '../../../styles.js';
 import type { PassState } from '../state.js';
 import type { FrameLayoutPass } from '../../../callouts/frameLayout.js';
 import type { StoryJump } from '../../../../composed/carry.js';
+import { resolveComposedPageOverlays, type RawOverlayExercise } from '../../../../exercises/overlay.js';
 
 /** What createPlacePage takes from the pass. */
 export interface PlacePageDeps {
@@ -53,6 +54,7 @@ export interface PlacePageDeps {
   composedPass: FrameLayoutPass;
   pendingJumps: StoryJump[];
   exportJump: (c: ComposedContinuation, page: string) => StoryJump;
+  overlayExercises: readonly RawOverlayExercise[];
 }
 
 export function createPlacePage(deps: PlacePageDeps) {
@@ -61,7 +63,7 @@ export function createPlacePage(deps: PlacePageDeps) {
     bodyOffset, templateSource, bodyStyle, calloutStyles, floatGapPx, cursor, closeFlowSegment,
     leaveCurrentPage, flushPendingNumberingAtBoundary, mirroredOf, breakToEvenPage, state,
     composedLaid, composedNotes, composedMemo, frameAt, fenceById, jumps, fenceEnd, composedPass,
-    pendingJumps, exportJump
+    pendingJumps, exportJump, overlayExercises
   } = deps;
   /** Set the composed page `planned` on a fresh page (#855), or a spread
    *  template on the two facing pages from the next verso (#861). */
@@ -216,6 +218,19 @@ export function createPlacePage(deps: PlacePageDeps) {
       }
     };
     commit(placed);
+    // Resolve composed-page overlay exercises against committed frames (#2291).
+    const pageOverlays = overlayExercises.filter((ov) => ov.fenceIndex === fence.fenceIndex);
+    if (pageOverlays.length > 0) {
+      const resolvedOverlays = resolveComposedPageOverlays({
+        overlays: pageOverlays,
+        placed,
+        dpi,
+        emPx: bodyStyle.fontSizePx,
+        trimOffset: doc.trimOffset,
+      });
+      if (resolvedOverlays.records.length > 0) (doc.exercises ??= []).push(...resolvedOverlays.records);
+      if (resolvedOverlays.warnings.length > 0) composedNotes.push(...resolvedOverlays.warnings);
+    }
     // Content that goes on on pages added after this one (#859): one page
     // (or spread) per template it goes on to, generation after generation,
     // each laid afresh after the pages before it. The added pages are

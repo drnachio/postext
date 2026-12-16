@@ -39,6 +39,18 @@ export type ExerciseSlotKind =
   /** A word to find in a word search: `accept` its cells, `r,c` each. */
   | 'word';
 
+/** Resolved page-space rectangle for an overlay exercise slot or bar (#2291),
+ *  in VDT page pixels (matching `.pt-page` coordinates). */
+export interface OverlayRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Optional 2D affine matrix `[a, b, c, d, e, f]` inherited from a rotated
+   *  or transformed composed frame. */
+  matrix?: [number, number, number, number, number, number];
+}
+
 export interface ExerciseSlot {
   key: string;
   kind: ExerciseSlotKind;
@@ -57,6 +69,11 @@ export interface ExerciseSlot {
    *  talked over), so no text area on a screen. A style's `area.kind:
    *  'none'` is only an area drawn bare, still written on. */
   bare?: true;
+  /** Resolved hit region on a composed page for an overlay exercise (#2291). */
+  region?: OverlayRect;
+  /** Resolved per-option/per-button hit regions for multi-target overlay slots
+   *  (e.g. `q1o1`, `q1o2` or `tf1t`, `tf1f`, #2291). */
+  regions?: Record<string, OverlayRect>;
 }
 
 /** A grid's geometry, for the digital outputs to place its cells. */
@@ -106,5 +123,13 @@ export interface ExerciseRecord {
    *  the record so keyless digital outputs know the categories without
    *  each bank word's `accept` answer. */
   categories?: string[];
+  /** Source offset of the `:::exercise` fence in the Markdown source. */
+  sourceStart?: number;
+  /** Composed-page overlay placement (`:::exercise{overlay}`, #2291): the
+   *  page index and outer/bar anchor box on that page. */
+  overlay?: {
+    pageIndex: number;
+    bbox: OverlayRect;
+  };
   grids?: ExerciseGridInfo[];
 }

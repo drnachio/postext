@@ -106,14 +106,20 @@ export function createContentSetup(deps: ContentSetupDeps) {
     )
     : undefined;
   if (exerciseExpansion) {
-    setup.resolved = withExerciseStyles(setup.resolved);
-    // The document's config names the exercises' chip and paragraph
-    // styles too: an output that styles its text from the config (a
-    // reflowable EPUB, #1231) finds them there.
-    doc.config = setup.resolved;
-    doc.exercises = exerciseExpansion.records;
-    doc.exerciseDigital = exerciseDigitalOf(exerciseSettingsFor(setup.resolved));
+    if (exerciseExpansion.wrapped) {
+      setup.resolved = withExerciseStyles(setup.resolved);
+      // The document's config names the exercises' chip and paragraph
+      // styles too: an output that styles its text from the config (a
+      // reflowable EPUB, #1231) finds them there.
+      doc.config = setup.resolved;
+    }
+    if (exerciseExpansion.records.length > 0 || exerciseExpansion.overlays.length > 0) {
+      doc.exercises = [...exerciseExpansion.records];
+      doc.exerciseDigital = exerciseDigitalOf(exerciseSettingsFor(setup.resolved));
+    }
   }
+  const overlayExercises = exerciseExpansion?.overlays ?? [];
+  const overlayWarnings = exerciseExpansion?.overlayWarnings ?? [];
   // External links in print (#1302): their addresses in parentheses, or
   // in notes that join the footnotes.
   const linked = applyLinkNotes(exerciseExpansion?.blocks ?? citationsApplied?.blocks ?? parsedBody, setup.resolved.links, setup.resolved.layout.writingMode === 'vertical-rl', setup.resolved.direction === 'rtl');
@@ -408,6 +414,6 @@ export function createContentSetup(deps: ContentSetupDeps) {
     calloutResolved, blockquoteStyle, listLevelIndentsPx, orderedMetrics, orderedLevelIndentsPx,
     paragraphContainers, calloutPlan, partPlan, partListMetrics, sectionPlan, floatPlan, composedPlans,
     comicTextPlans, floatedIds, floatsByFirstBlock, calloutFloats, cursor, forcedBreakPages,
-    uncappedBottoms, openerHeadFloats, dropCapTable
+    uncappedBottoms, openerHeadFloats, dropCapTable, overlayExercises, overlayWarnings
   };
 }

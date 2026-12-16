@@ -23,6 +23,8 @@ import { seededRandom, shuffledOrder } from './shuffle.js';
 import { gridBox, type GridBox } from './grids.js';
 import { roomsAcross, type ContainerRooms } from './containers.js';
 import type { ExerciseGridInfo, ExerciseRecord, ExerciseSlot } from './record.js';
+import type { ContentWarning } from '../vdt.js';
+import { isOverlayExercise, parseOverlayExercise, type RawOverlayExercise } from './overlay.js';
 
 /** Container ids of the synthetic boxes and groups (clear of the parser's
  *  and of the other synthetic bases: 1e9 chapter-end notes, 1.5e9
@@ -65,12 +67,17 @@ export interface ExpandContext {
 
 export interface ExerciseExpansion {
   blocks: ContentBlock[];
-  /** Whether any exercise was set. */
+  /** Whether any print exercise or solutions block was set. */
   wrapped: boolean;
   boxes: CalloutStyleConfig[];
   paragraphStyles: ParagraphStyleConfig[];
   chipStyles: ChipStyleConfig[];
   records: ExerciseRecord[];
+  /** Composed-page overlay exercises waiting for their `::::page` frames to
+   *  lay out (`:::exercise{overlay}`, #2291). */
+  overlays: RawOverlayExercise[];
+  /** Warnings from misplaced overlay exercises (`overlayOutsideComposedPage`). */
+  overlayWarnings: ContentWarning[];
   issues: ExerciseIssue[];
   /** The counters after the document, for the next chapter. */
   counters: Record<string, number>;
@@ -138,13 +145,12 @@ export function numberExercises(blocks: readonly ContentBlock[], exercises: Exer
 export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandContext): ExerciseExpansion {
   const { exercises, issues } = readExercises(blocks, { editing: ctx.editing === true });
   const book = ctx.settings.exercises;
-  const out: ExerciseExpansion = { blocks: [], wrapped: false, boxes: [], paragraphStyles: [], chipStyles: [], records: [], issues, counters: { ...(ctx.counters ?? {}) } };
+  const out: ExerciseExpansion = { blocks: [], wrapped: false, boxes: [], paragraphStyles: [], chipStyles: [], records: [], overlays: [], overlayWarnings: [], issues, counters: { ...(ctx.counters ?? {}) } };
   const hasSolutionsLine = blocks.some((b) => b.type === 'directive' && b.directiveName === 'solutions');
   if (exercises.length === 0 && !hasSolutionsLine) {
     out.blocks = blocks as ContentBlock[];
     return out;
   }
-  out.wrapped = true;
   const { numbers, counters } = numberExercises(blocks, exercises, ctx);
   out.counters = counters;
   let nextId = EXERCISE_CONTAINER_BASE;
@@ -171,14 +177,40 @@ export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandCont
   };
 
   let exIndex = 0;
+  let composedContainerId: number | undefined;
+  let composedFenceIndex: number | undefined;
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i]!;
+    if (b.type === 'containerStart' && b.containerName === 'composedPage' && b.composedPage) {
+      composedContainerId = b.containerId;
+      composedFenceIndex = b.composedPage.fenceIndex;
+    } else if (b.type === 'containerEnd' && b.containerId === composedContainerId) {
+      composedContainerId = undefined;
+      composedFenceIndex = undefined;
+    }
     const ex = exercises[exIndex];
     if (ex && i === ex.start) {
       exIndex++;
       const style = pickExerciseStyle(ctx.settings.styles, ex.attrs.style);
-      usedStyles.add(style.id);
       const number = numbers.get(ex.id) ?? '';
+      // Overlay exercises on composed pages (#2291): emit ZERO print blocks
+      // so the composed page's print/PDF layout is byte-identical.
+      if (isOverlayExercise(ex.attrs)) {
+        if (composedFenceIndex === undefined) {
+          out.overlayWarnings.push({
+            kind: 'overlayOutsideComposedPage',
+            exercise: ex.id,
+            ...(ex.attrs.id ? { anchor: ex.attrs.id } : {}),
+            sourceStart: ex.sourceStart,
+            sourceEnd: ex.sourceEnd,
+          });
+        } else {
+          out.overlays.push(parseOverlayExercise(blocks, ex, style, book, number, composedFenceIndex, newId));
+        }
+        i = ex.end;
+        continue;
+      }
+      usedStyles.add(style.id);
       const e = emitter(ex, style, number);
       const set = e.exerciseBlocks();
       out.records.push(e.record());
@@ -222,6 +254,7 @@ export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandCont
     flushPending(last ? last.sourceEnd : 0, solutionsOf(pending[0]!.style, book).heading, out.blocks);
   }
 
+  out.wrapped = usedStyles.size > 0 || hasSolutionsLine;
   for (const id of usedStyles) {
     const style = ctx.settings.styles.find((s) => s.id === id)!;
     const solBox = solutionsOf(style, book).box;
@@ -230,7 +263,7 @@ export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandCont
     out.chipStyles.push(...exerciseChipStyles(style));
   }
   // The solutions box of a `:::solutions` line with no exercise before it.
-  if (usedStyles.size === 0 && ctx.settings.styles[0]) {
+  if (usedStyles.size === 0 && hasSolutionsLine && ctx.settings.styles[0]) {
     out.boxes.push(...exerciseBoxStyles(ctx.settings.styles[0], undefined, ctx.bodySizePt));
   }
   out.boxes.push(...extraBoxes);
@@ -1187,6 +1220,7 @@ class Emitter {
       ...(this.ex.attrs.id ? { anchor: this.ex.attrs.id } : {}),
       ...(this.ex.attrs.mark ? { mark: this.ex.attrs.mark } : {}),
       ...(this.ex.kind === 'sort' && this.ex.categories.length > 0 ? { categories: this.ex.categories.map((c) => plain(c.name)) } : {}),
+      sourceStart: this.ex.sourceStart,
       ...(this.grids.length > 0 ? { grids: this.grids } : {}),
       ...(this.ex.attrs.id ? { anchorText: this.anchorText() } : {}),
       ...(this.ex.attrs.title ? { title: this.ex.attrs.title } : {}),

@@ -227,7 +227,7 @@ function placeDocumentPass(
     calloutResolved, blockquoteStyle, listLevelIndentsPx, orderedMetrics, orderedLevelIndentsPx,
     paragraphContainers, calloutPlan, partPlan, partListMetrics, sectionPlan, floatPlan, composedPlans,
     comicTextPlans, floatedIds, floatsByFirstBlock, calloutFloats, cursor, forcedBreakPages,
-    uncappedBottoms, openerHeadFloats
+    uncappedBottoms, openerHeadFloats, overlayExercises, overlayWarnings
   } = contentSetup;
   // From here on a read of a block is a read the checkpoints count.
   tape.countsReads = true;
@@ -447,7 +447,7 @@ function placeDocumentPass(
     orderedLevelIndentsPx, paragraphContainers, partPlan, sectionPlan, composedPlans, comicTextPlans,
     floatedIds, floatGapPx, calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, cursor,
     closeFlowSegment, leaveCurrentPage, flushPendingNumberingAtBoundary, framePass, mirroredOf,
-    breakToEvenPage, state
+    breakToEvenPage, state, overlayExercises, overlayWarnings
   });
   Object.assign(late, { placeComicText });
 
