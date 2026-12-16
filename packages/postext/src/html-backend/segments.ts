@@ -13,6 +13,18 @@ import { type TextDirection, dirAttr, pickSegmentFont, quoteFontString, ligature
 import { wordsHtml, esc } from './textRuns.js';
 import { lineLinkUnderlinesHtml } from './linkPaint.js';
 
+/** Index of the trailing break-added hyphen segment on a hyphenated line, or
+ *  `-1` when the hyphen is literal (`hardHyphen`) or absent (#2285). */
+function addedHyphenIndex(segs: readonly VDTLineSegment[], line: VDTLine): number {
+  if (line.hyphenated !== true || line.hardHyphen === true) return -1;
+  for (let j = segs.length - 1; j >= 0; j--) {
+    const sg = segs[j]!;
+    if (sg.kind === 'space') continue;
+    return sg.kind === 'text' && !sg.chip && /[-\u2010]$/.test(sg.text) ? j : -1;
+  }
+  return -1;
+}
+
 /**
  * The segments of a horizontal line. A line of the CJK composer goes to
  * {@link renderComposedSegments}. Any other line was set word by word and
@@ -100,15 +112,7 @@ export function renderSegments(
   // text copies as written.
   const at = set.order ? orderedOffsets(segs, set.order, leadingGap, useJustify ? justifiedSpaceWidth : undefined) : undefined;
   const cjk = block.tocEntry !== undefined || hasCJK(line.text) || (line.tabbed === true && segs.some((sg) => sg.leader === 'text'));
-  const addedHyphenAt = (() => {
-    if (line.hyphenated !== true || line.hardHyphen === true) return -1;
-    for (let j = segs.length - 1; j >= 0; j--) {
-      const sg = segs[j]!;
-      if (sg.kind === 'space') continue;
-      return sg.kind === 'text' && !sg.chip && /[-\u2010]$/.test(sg.text) ? j : -1;
-    }
-    return -1;
-  })();
+  const addedHyphenAt = addedHyphenIndex(segs, line);
   const paintText = (seg: VDTLineSegment, at: number, inLink = false, isAddedHyphen = false): string => {
     const font = quoteFontString(pickSegmentFont(seg, block));
     const color = pickSegmentColor(seg, block);
@@ -187,7 +191,7 @@ export function renderSegments(
       i = group.end - 1;
       continue;
     }
-    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets), i === addedHyphenAt));
+    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets)));
     x += seg.width;
   }
   parts.push(links.end());
@@ -361,7 +365,7 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
     }
     // A ruby base and its reading (#194), in a `<ruby>` (#428).
     if (seg.ruby) parts.push(ruby.open(seg));
-    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets), i === addedHyphenAt));
+    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets)));
     if (seg.ruby) parts.push(rubyHtml(seg.ruby, x, pickSegmentColor(seg, block), quoteFontString), ruby.after(seg));
     if (seg.kunten) {
       // Kanbun marks (#430), after the character's `<ruby>`; the 送り仮名
