@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "click-to-markdown-source",
-  "sourceHash": "9550f63f8e4230394c40323cf8215dc2fa77f19f1a411d47012f9bf2feed6412",
+  "sourceHash": "525b0d9a5eae0d4b44d43933b3d00f99dbcfd033c0f04c40f199717280c25324",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.338Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T22:27:59.960Z",
   "variants": {
     "en": {
-      "hash8": "22b72ea5",
-      "vdtHash": "46afac13895655be6e63d45902b97cd07e444151",
+      "hash8": "b473ca6f",
+      "vdtHash": "74a98c62ce5ea76b53e8bc12993e6a67d456e775",
       "timings": {
-        "importMs": 861,
+        "importMs": 489,
         "fontsMs": 0,
-        "buildMs": 49,
-        "totalMs": 3180,
+        "buildMs": 43,
+        "totalMs": 1237,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 2,
-        "ownLines": 145
+        "ownLines": 174
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 129294,
+          "bytes": 129256,
           "alt": "Opening page 1: Truing a wheel."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 119610,
+          "bytes": 119612,
           "alt": "Page 2: Which way to turn."
         }
       ],
@@ -86,14 +86,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 196934
+          "bytes": 206436
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 193102
+          "bytes": 201906
         }
       ],
       "og": {
@@ -107,7 +107,6 @@
           "caretAt",
           "createViewer",
           "rangeRects",
-          "renderPageToCanvas",
           "setAnnotations",
           "sourceAt"
         ],
@@ -139,6 +138,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -148,12 +148,15 @@
           "header.elements[].pages",
           "header.elements[].parity",
           "header.elements[].placement",
+          "header.elements[].thickness",
           "headings",
+          "headings.balancing",
+          "headings.balancing.enabled",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
-          "headings.levels[].color",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
@@ -163,6 +166,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -184,8 +188,8 @@
           "locale",
           "page"
         ],
-        "configLeaves": 109,
-        "designElements": 4,
+        "configLeaves": 150,
+        "designElements": 7,
         "directives": [],
         "inline": [],
         "resources": {
@@ -212,6 +216,9 @@
         ],
         "features": [
           "annotation-marks",
+          "column-balancing",
+          "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer",
           "source-map",
@@ -221,7 +228,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -232,16 +239,6 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 1.6 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -250,13 +247,13 @@
       }
     },
     "es": {
-      "hash8": "bbf4045d",
-      "vdtHash": "207e253ec676f1c023398187dafd4b638110b419",
+      "hash8": "62215fbb",
+      "vdtHash": "6830729a0b35e64b440f1a9db384167a318dbeb6",
       "timings": {
-        "importMs": 1498,
+        "importMs": 497,
         "fontsMs": 0,
-        "buildMs": 59,
-        "totalMs": 2613,
+        "buildMs": 43,
+        "totalMs": 1237,
         "builds": 1
       },
       "specimen": {
@@ -277,7 +274,7 @@
           "Source Serif 4"
         ],
         "pages": 2,
-        "ownLines": 145
+        "ownLines": 174
       },
       "pages": [
         {
@@ -288,7 +285,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 129536,
+          "bytes": 129760,
           "alt": "Página de apertura 1: Centrar una rueda."
         },
         {
@@ -299,7 +296,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 131472,
+          "bytes": 131480,
           "alt": "Página 2: Hacia dónde girar."
         }
       ],
@@ -326,14 +323,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 197904
+          "bytes": 209782
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 207048
+          "bytes": 214638
         }
       ],
       "og": {
@@ -347,7 +344,6 @@
           "caretAt",
           "createViewer",
           "rangeRects",
-          "renderPageToCanvas",
           "setAnnotations",
           "sourceAt"
         ],
@@ -379,6 +375,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -388,12 +385,15 @@
           "header.elements[].pages",
           "header.elements[].parity",
           "header.elements[].placement",
+          "header.elements[].thickness",
           "headings",
+          "headings.balancing",
+          "headings.balancing.enabled",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
-          "headings.levels[].color",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
@@ -403,6 +403,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -424,8 +425,8 @@
           "locale",
           "page"
         ],
-        "configLeaves": 109,
-        "designElements": 4,
+        "configLeaves": 150,
+        "designElements": 7,
         "directives": [],
         "inline": [],
         "resources": {
@@ -452,6 +453,9 @@
         ],
         "features": [
           "annotation-marks",
+          "column-balancing",
+          "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer",
           "source-map",
@@ -461,7 +465,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -471,16 +475,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 1.9 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
