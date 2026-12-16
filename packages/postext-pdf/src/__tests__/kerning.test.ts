@@ -66,7 +66,8 @@ describe('showTextShaped', () => {
     const upem = embedder.font.unitsPerEm;
     const shift = Math.round(upem * 0.228);
     // Simulate a cursive font (Playwrite) decomposing 'é' into base 'e' + zero-width acute with negative xOffset.
-    embedder.font.layout = (text: string, features?: unknown) => {
+    embedder.font.layout = (...args: unknown[]) => {
+      const [text, features] = args;
       if (text !== 'sé') return realLayout(text, features);
       return {
         glyphs: [
