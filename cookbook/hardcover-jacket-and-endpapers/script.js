@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 197 · A hardcover's case, dust jacket and endpapers ═══
 // https://postext.dev/en/cookbook/hardcover-jacket-and-endpapers
 // Code: MIT · Text: Bécquer, tr. C. F. & K. L. Bates (public domain) · Art: diffusion models
-// Fonts: Crimson Pro, Cormorant Garamond, Josefin Sans (SIL OFL 1.1) · Needs postext ≥ 1.93.0
+// Fonts: Crimson Pro, Cormorant Garamond, Josefin Sans (SIL OFL 1.1) · Needs postext ≥ 1.139.0
 //
 // The pages of Nº 196 bound two ways: the paperback with flaps, and a cloth hardcover in a
 // dust jacket with painted endpapers. Each version has its binding and its ISBN; buildCover
@@ -82,17 +82,15 @@ const stamped = coverStyles.filter((s) => /title|subtitle|author|spine/.test(s.i
 // #endregion
 
 // #region pages: the book block, a small literary paperback
-const [W, H, TOP, FOOT, INNER, OUTER, LEAD] = [120, 190, 20, 22, 18, 15.5, 15.2]; // mm, pt
+const [W, H, TOP, FOOT, INNER, OUTER, LEAD] = [120, 190, 20, 22, 17, 15, 15.2]; // mm, pt
 const at = (to, edge, x, y, size) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
   ...(size && { size }) });
 const text = (id, content, look, place) => ({ kind: 'text', id, content, align: 'center',
   overflow: 'wrap', placement: place, ...look });
-const face = (fontFamily, size, color, extra) => ({ fontFamily, fontSize: pt(size), color,
-  ...extra });
+const face = (f, size, color, extra) => ({ fontFamily: f, fontSize: pt(size), color, ...extra });
 const label = (size, color = col('muted')) => face('Josefin Sans', size, color, caps(size / 5));
 const none = { header: { elements: [] }, footer: { elements: [] }, numbered: false, toc: false };
-const design = (minHeight, elements) => ({ enabled: true, minHeight: mm(minHeight),
-  slot: { elements } });
+const design = (h, elements) => ({ enabled: true, minHeight: mm(h), slot: { elements } });
 const page = (parity) => ({ breakBefore: { enabled: true, parity } });
 const rule = (id, y, to = 'page') => ({ kind: 'rule', id, direction: 'horizontal',
   thickness: pt(0.6), color: col('accent'), placement: at(to, 'top', 0, y, { width: mm(10) }) });
@@ -137,33 +135,45 @@ const head = (id, content, parity) => text(id, content, { ...label(6.8), parity,
   at('page', 'top', 0, 11));
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact front matter, no print chrome.
+const put = (y, sz) => at('container', 'top', 0, y, sz);
+const hide = [{ kind: 'box', id: 'e', placement: put(0, { width: mm(0), height: mm(0) }) }];
+const inBox = ([id, h, ys = []]) => {
+  const s = headingStyles.find((x) => x.id === id);
+  const el = ys.length ? s.advancedDesign.slot.elements.map((e, i) => (
+    { ...e, placement: put(ys[i], e.placement.size) })) : hide;
+  return { ...s, breakBefore: { enabled: false }, advancedDesign: design(h, el) };
+};
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(16), right: mm(16), mirror: false } },
+  header: { elements: [] }, footer: { elements: [] },
+  headingStyles: [['half-title', 0], ['title-page', 66, [4, 16, 25, 30, 40, 56]],
+    ['rights', 14, [8]], ['contents', 22, [6, 13]], ['tale-title', 44, [10, 19, 30, 38]],
+    ['tale', 0], ['colophon', 18, [10]]].map(inBox),
+};
+
 const config = {
-  locale: t({ en: 'en-gb', es: 'es' }),
-  colorPalette,
+  locale: t({ en: 'en-us', es: 'es' }), colorPalette, layout: { layoutType: 'single' },
   page: { sizePreset: 'custom', width: mm(W), height: mm(H), dpi: 300,
     backgroundColor: col('paper'),
     margins: { top: mm(TOP), bottom: mm(FOOT), left: mm(INNER), right: mm(OUTER), mirror: true } },
-  layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Crimson Pro', fontSize: pt(11), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify',
-    firstLineIndent: mm(4), indentAfterHeading: false, hyphenation: { enabled: true },
-    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true },
+    textAlign: 'justify', firstLineIndent: em(1.2), indentAfterHeading: false,
+    hyphenation: { enabled: true }, optimalLineBreaking: true, avoidWidows: true,
+    avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'Cormorant Garamond', color: col('ink'), textAlign: 'center', levels: [
     { level: 2, fontSize: pt(12.5), lineHeight: pt(LEAD), fontWeight: 600, color: col('accent'),
       marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) }] },
   headingStyles,
-  paragraphStyles: [
-    style('rights', 'Crimson Pro', 8, 11, col('muted'), { marginBottom: pt(5) }),
+  paragraphStyles: [style('rights', 'Crimson Pro', 8, 11, col('muted'), { marginBottom: pt(5) }),
     style('colophon', 'Crimson Pro', 9.5, 13, col('muted'), { italic: true, textAlign: 'center' }),
-    ...coverStyles, ...stamped,
-  ],
+    ...coverStyles, ...stamped],
   toc: { levels: [{ level: 1, fontFamily: 'Crimson Pro', fontSize: pt(11), color: col('ink'),
     marginBottom: pt(LEAD / 2) }], pageNumber: { fontFamily: 'Crimson Pro', fontSize: pt(11),
     color: col('ink'), width: mm(8) }, leader: { char: ' ', gap: mm(2) } },
   header: { elements: [head('v', '{author}', 'even'), head('r', '{chapterTitle}', 'odd')] },
-  footer: folioAt(-12, 'body'),
-  production, cover, folio,
+  footer: folioAt(-12, 'body'), production, cover, folio, htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -177,30 +187,32 @@ const picture = (id, w, h, alt) => ({ id, typeId: 'figure', kind: 'bitmap', crea
   updatedAt: 0, bitmap: { fileId: `${id}.jpg`, format: 'jpeg', width: w, height: h },
   altText: t(alt) });
 const resources = [
-  picture('moncayo', 1100, 1771, { en: 'A ruined chapel with a lit window '
-    + 'on a rocky hill at night, a snowy ridge behind it and a rider in a red cloak below.',
-  es: 'Una capilla en ruinas con una ventana encendida en un cerro de noche, una sierra '
-    + 'nevada detrás y un jinete de capa roja en el camino.' }),
-  picture('soria', 1300, 1036, { en: 'Soria on its slope above the Duero at '
-    + 'dusk, the stone bridge on the left, a hill with a ruined chapel on the right.',
+  picture('moncayo', 1100, 1771, { en: 'A ruined chapel with a lit window on a rocky hill at '
+    + 'night, a snowy ridge behind it and a rider in a red cloak below.',
+  es: 'Una capilla en ruinas con una ventana encendida en un cerro de noche, una sierra nevada '
+    + 'detrás y un jinete de capa roja en el camino.' }),
+  picture('soria', 1300, 1036, { en: 'Soria on its slope above the Duero at dusk, the stone '
+    + 'bridge on the left, a hill with a ruined chapel on the right.',
   es: 'Soria en su ladera sobre el Duero al anochecer, el puente de piedra a la izquierda y un '
     + 'cerro con una capilla en ruinas a la derecha.' }),
-  picture('fuente', 1300, 1036, { en: 'A still green pool among rocks and '
-    + 'poplars under the moon, a waterfall on the left and a snowy summit behind.',
+  picture('fuente', 1300, 1036, { en: 'A still green pool among rocks and poplars under the '
+    + 'moon, a waterfall on the left and a snowy summit behind.',
   es: 'Una poza verde y quieta entre rocas y álamos bajo la luna, una cascada a la izquierda y '
     + 'una cumbre nevada al fondo.' }),
 ];
-await loadImage('moncayo.jpg', asset('moncayo-1100.jpg'));
-await loadImage('soria.jpg', asset('soria-1300.jpg'));
-await loadImage('fuente.jpg', asset('fuente-1300.jpg'));
+await Promise.all([
+  loadImage('moncayo.jpg', asset('moncayo-1100.jpg')),
+  loadImage('soria.jpg', asset('soria-1300.jpg')),
+  loadImage('fuente.jpg', asset('fuente-1300.jpg')),
+]);
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = { 'Crimson Pro': ['400', '400i', '600'], 'Cormorant Garamond': ['500', '600', '600i'],
   'Josefin Sans': ['600'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const book = await buildDocumentWithFonts({ markdown: [markdown, part2, part3]
-  .join('\n\n'), resources }, config, kitFonts(FONTS));
+const book = await buildDocumentWithFonts({ markdown: [markdown, part2, part3].join('\n\n'),
+  resources }, config, kitFonts(FONTS));
 
 // #region sheets: the hardcover's four sheets, built from the pages just laid out
 // One call per sheet, with the same config and the same cover text: each sheet takes its
@@ -236,23 +248,22 @@ const endpapers = await buildDocumentWithFonts({ ...ef.content, markdown: `${ef.
 showPages(book, { title: t({ en: 'The Spirits’ Mountain · hardcover in a dust jacket',
   es: 'El monte de las ánimas · cartoné con sobrecubierta' }) });
 // The sheets above the pages, each with the measures buildCover worked out.
-const show = (doc, page, b, name) => {
+const show = (doc, page, { sheet: s }, name) => {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'display: block; width: min(1200px, 94vw); margin: 32px auto 8px';
-  const { width, height } = b.sheet;
-  const caption = `${name} · ${width.toFixed(1)} × ${height.toFixed(1)} mm`;
-  document.getElementById('pages').before(canvas, caption);
+  const label = `${name} · ${s.width.toFixed(1)} × ${s.height.toFixed(1)} mm`;
+  document.getElementById('pages').before(canvas, label);
   renderPageToCanvas(doc.pages[page], doc, canvas, { scale: 2400 / doc.pages[page].width });
 };
-show(caseDoc, 0, built.cover, t({ en: `Cloth case · ${book.pages.length} pp., spine `
-  + `${built.cover.sheet.spine.toFixed(1)} mm`, es: `Tapa de tela · ${book.pages.length} pp., `
-  + `lomo de ${built.cover.sheet.spine.toFixed(1)} mm` }));
+const sp = built.cover.sheet.spine.toFixed(1);
+show(caseDoc, 0, built.cover, t({ en: `Cloth case · ${book.pages.length} pp., spine ${sp} mm`,
+  es: `Tapa de tela · ${book.pages.length} pp., lomo de ${sp} mm` }));
 show(jacketDoc, 0, built.jacket, t({ en: 'Dust jacket', es: 'Sobrecubierta' }));
 show(endpapers, 0, ef, t({ en: 'Front endpaper', es: 'Guarda delantera' }));
 show(endpapers, 1, eb, t({ en: 'Back endpaper', es: 'Guarda trasera' }));
 
 // One file for the binder: the pages, then each sheet at its own size.
-offerPdf(() => renderToPdf([book, caseDoc, jacketDoc, endpapers], {
-  fontProvider: fontsourceProvider, resourceBytes: imageBytes }), `${RECIPE}.pdf`);
+offerPdf(() => renderToPdf([book, caseDoc, jacketDoc, endpapers],
+  { fontProvider: fontsourceProvider, resourceBytes: imageBytes }), `${RECIPE}.pdf`);
 
 // @kit core fonts viewer pdf images · the Cookbook inlines cookbook/_kit/*.js here
