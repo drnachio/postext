@@ -222,7 +222,8 @@ function rawOf(seg: VDTLineSegment, ctx: InlineContext): string | undefined {
         `<input type="text" class="pt-ex-input" autocomplete="off" aria-label="${xmlAttr(seg.chip.blankLabel ?? 'blank')}"/></span>`);
     }
     const runs = seg.chip.runs.map((r) => wrapFormat(xmlText(r.text), formatOf(r))).join('');
-    return withReadings(`<span class="${cls}"${data}>${runs}</span>`);
+    const empty = runs.trim().length === 0 ? ' pt-chip-empty' : '';
+    return withReadings(`<span class="${cls}${empty}"${data}>${runs}</span>`);
   }
   if (seg.kunten) {
     // Kanbun marks (#430), set inline as JIS X 4051 sets the 返り点 after

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "activity-book-growing-boxes",
-  "sourceHash": "c7521d876b2af005db03319171a29236304017a55e9c96b2ebd2302445716534",
+  "sourceHash": "6146fc739bc7b15b30eb46830b3eca5d344357f70c5a992c50cfb1e02d633895",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.1",
+    "postextPdf": "1.138.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.199Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T00:02:11.136Z",
   "variants": {
     "en": {
-      "hash8": "caaa63a9",
-      "vdtHash": "17987292e5e29d3a523c2433cb79ba083b098c9e",
+      "hash8": "19e13db9",
+      "vdtHash": "6c48f4a3b78d1c467c907bbe2924147649692a3b",
       "timings": {
-        "importMs": 2022,
-        "fontsMs": 477,
-        "buildMs": 70,
-        "totalMs": 5845,
+        "importMs": 907,
+        "fontsMs": 84,
+        "buildMs": 65,
+        "totalMs": 1891,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Lexend"
         ],
         "pages": 5,
-        "ownLines": 220
+        "ownLines": 224
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 69308,
+          "bytes": 69264,
           "alt": "Page 2: Where is the water?"
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 61372,
+          "bytes": 63230,
           "alt": "Page 3: Solid, liquid and gas."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 95358,
+          "bytes": 94640,
           "alt": "Page 4: Make a rain gauge."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 19740,
+          "bytes": 19670,
           "alt": "Page 5: Make a rain gauge (continued)."
         }
       ],
@@ -126,17 +126,18 @@
       },
       "pdf": {
         "file": "activity-book-growing-boxes.pdf",
-        "bytes": 891703,
+        "bytes": 891968,
         "pages": 5
       },
       "sandbox": {
         "file": "activity-book-growing-boxes.postext",
-        "bytes": 865488,
+        "bytes": 865658,
+        "folio": "0d5ffab4",
         "chapters": [
           {
             "pages": 5,
-            "hash": "116979650efeaec7",
-            "lines": "8549446cf2f3b088"
+            "hash": "2300761c2282d304",
+            "lines": "6ee9c7b3863b1b1b"
           }
         ]
       },
@@ -254,6 +255,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -323,6 +328,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -331,7 +337,7 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 530,
+        "configLeaves": 535,
         "designElements": 11,
         "directives": [
           "::::page",
@@ -405,6 +411,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "threaded-frames",
           "vertical-space"
         ],
@@ -421,11 +428,6 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 2,
-          "tracked": 2,
-          "worst": 10
-        },
         "findings": [
           {
             "check": "C40",
@@ -433,14 +435,9 @@
             "detail": "every element came back to its source: 42 block, 22 frame, 56 line, 5 text"
           },
           {
-            "check": "C35",
-            "severity": "info",
-            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Tom lives in Leeds. The water from his tap comes…”, p. 4 −5‰ “A rain gauge measures how much rain falls in one…”"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -461,13 +458,13 @@
       }
     },
     "es": {
-      "hash8": "30abdde1",
-      "vdtHash": "3cf0bfa258e47d069394f8480f751f9ba57d2b0b",
+      "hash8": "65de6c1a",
+      "vdtHash": "38964eb54c70e3636bd6d868d8f0488897572038",
       "timings": {
-        "importMs": 4195,
-        "fontsMs": 143,
-        "buildMs": 69,
-        "totalMs": 5687,
+        "importMs": 913,
+        "fontsMs": 95,
+        "buildMs": 64,
+        "totalMs": 1894,
         "builds": 1
       },
       "specimen": {
@@ -489,7 +486,7 @@
           "Lexend"
         ],
         "pages": 5,
-        "ownLines": 220
+        "ownLines": 224
       },
       "pages": [
         {
@@ -511,7 +508,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 71022,
+          "bytes": 71004,
           "alt": "Página 2: ¿Dónde está el agua?"
         },
         {
@@ -522,7 +519,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 63692,
+          "bytes": 63672,
           "alt": "Página 3: Sólida, líquida y gaseosa."
         },
         {
@@ -533,7 +530,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 100552,
+          "bytes": 100516,
           "alt": "Página 4: Construye un pluviómetro."
         },
         {
@@ -544,7 +541,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 21638,
+          "bytes": 20848,
           "alt": "Página 5: Construye un pluviómetro (continuación)."
         }
       ],
@@ -576,17 +573,18 @@
       },
       "pdf": {
         "file": "activity-book-growing-boxes.pdf",
-        "bytes": 892961,
+        "bytes": 892989,
         "pages": 5
       },
       "sandbox": {
         "file": "activity-book-growing-boxes.postext",
-        "bytes": 865609,
+        "bytes": 865773,
+        "folio": "0d5ffab4",
         "chapters": [
           {
             "pages": 5,
-            "hash": "35d951f79a198e7b",
-            "lines": "cff3d34d6503f5e5"
+            "hash": "e720ca4dbbf43321",
+            "lines": "1c278792c5a49f4a"
           }
         ]
       },
@@ -704,6 +702,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -773,6 +775,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -781,7 +784,7 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 530,
+        "configLeaves": 535,
         "designElements": 11,
         "directives": [
           "::::page",
@@ -855,6 +858,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "threaded-frames",
           "vertical-space"
         ],
@@ -880,7 +884,7 @@
           {
             "check": "C40",
             "severity": "info",
-            "detail": "every element came back to its source: 42 block, 22 frame, 58 line, 5 text"
+            "detail": "every element came back to its source: 42 block, 22 frame, 57 line, 5 text"
           },
           {
             "check": "C35",
@@ -890,7 +894,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -911,13 +915,13 @@
       }
     },
     "fr": {
-      "hash8": "84654bed",
-      "vdtHash": "ad0f05a4d7964fccf919b4a93c23d6b1c59acdb3",
+      "hash8": "dda0163b",
+      "vdtHash": "da8e25e35aa4bf3ad90e2e1857ec4495a415b5aa",
       "timings": {
-        "importMs": 4235,
-        "fontsMs": 117,
-        "buildMs": 135,
-        "totalMs": 5848,
+        "importMs": 903,
+        "fontsMs": 83,
+        "buildMs": 74,
+        "totalMs": 1897,
         "builds": 1
       },
       "specimen": {
@@ -939,7 +943,7 @@
           "Lexend"
         ],
         "pages": 5,
-        "ownLines": 220
+        "ownLines": 224
       },
       "pages": [
         {
@@ -961,7 +965,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 70906,
+          "bytes": 71010,
           "alt": "Page 2 : Où se trouve l’eau ?"
         },
         {
@@ -972,7 +976,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 67132,
+          "bytes": 67170,
           "alt": "Page 3 : Solide, liquide et gazeuse."
         },
         {
@@ -983,7 +987,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 99624,
+          "bytes": 99644,
           "alt": "Page 4 : Fabrique un pluviomètre."
         },
         {
@@ -994,7 +998,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 21518,
+          "bytes": 21502,
           "alt": "Page 5 : Fabrique un pluviomètre (suite)."
         }
       ],
@@ -1026,16 +1030,17 @@
       },
       "pdf": {
         "file": "activity-book-growing-boxes.pdf",
-        "bytes": 893537,
+        "bytes": 893579,
         "pages": 5
       },
       "sandbox": {
         "file": "activity-book-growing-boxes.postext",
-        "bytes": 865319,
+        "bytes": 865488,
+        "folio": "0d5ffab4",
         "chapters": [
           {
             "pages": 5,
-            "hash": "5f8bd4afe7b72f45",
+            "hash": "a8526a63a06f72e5",
             "lines": "4423a5eb12454b29"
           }
         ]
@@ -1154,6 +1159,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1223,6 +1232,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -1231,7 +1241,7 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 530,
+        "configLeaves": 535,
         "designElements": 11,
         "directives": [
           "::::page",
@@ -1305,6 +1315,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "threaded-frames",
           "vertical-space"
         ],
@@ -1340,7 +1351,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

@@ -1152,6 +1152,23 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     expect(ch1).toContain('<table id="res-ans" class="pt-table-lines pt-table-cols">');
   });
 
+  it('gives empty inline chips box height so blanks and checkboxes do not collapse (#2249)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      chipStyles: [
+        { id: 'box', background: { hex: '#ffffff', model: 'hex' }, borderColor: { hex: '#1d659c', model: 'hex' }, borderWidth: { value: 0.9, unit: 'pt' }, paddingX: { value: 0.55, unit: 'em' }, paddingY: { value: 0.05, unit: 'em' } },
+      ],
+    };
+    const md = '# Sheet\n\n- :chip[ ]{style="box"} Check me.\n- :chip[OK]{style="box"} Filled.';
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-chip-empty \{[^}]*height: 1\.2em;[^}]*vertical-align: -0\.25em;/);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<span class="pt-chip pt-chip-box pt-chip-empty"></span> Check me.');
+    expect(ch1).toContain('<span class="pt-chip pt-chip-box">OK</span> Filled.');
+  });
+
   it('honors narrower placement.width and align on tables with columnWidths (#2118)', async () => {
     const res: Resource[] = [
       {

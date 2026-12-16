@@ -96,6 +96,6 @@ Un pluviómetro mide cuánta lluvia cae en un lugar. En las estaciones meteorol�
 
 ### Piensa
 
-¿Qué día llovió más? Suma los cinco días: ¿cuántos milímetros ha llovido en total? Compara tu resultado con el de un compañero que haya puesto su pluviómetro en otro sitio.
+¿Qué día llovió más? Suma los cinco días: ¿cuántos milímetros han caído en total? Compara tu resultado con el de un compañero que lo haya puesto en otro lugar.
 :::
 ::::
