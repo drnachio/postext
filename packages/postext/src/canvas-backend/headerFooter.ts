@@ -401,10 +401,10 @@ function withCompositing(
       const off = new OffscreenCanvas(cw, ch);
       const octx = off.getContext('2d') as unknown as CanvasRenderingContext2D | null;
       if (octx && typeof octx.translate === 'function' && typeof ctx.drawImage === 'function') {
-        octx.save();
+        saveContext(octx);
         octx.translate(-x, -y);
         draw(octx);
-        octx.restore();
+        restoreContext(octx);
         octx.globalCompositeOperation = 'destination-in';
         octx.fillStyle = gradientCanvasStyle(octx, comp.maskGradient, { x: 0, y: 0, width, height });
         octx.fillRect(0, 0, cw, ch);

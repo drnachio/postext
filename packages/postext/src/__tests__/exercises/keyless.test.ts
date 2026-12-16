@@ -281,7 +281,7 @@ describe('keyless digital exercises (#2292)', () => {
     data.exercises[0]!.id = 1;
 
     const events: ExerciseResult[] = [];
-    const handle = attachExercises(root as unknown as ParentNode, { data, persist: false, onResult: (r) => events.push(r) });
+    const handle = attachExercises(root as unknown as Element, { data, persist: false, onResult: (r) => events.push(r) });
 
     // No Check or Show solution buttons; Try again is present.
     const buttons = outer.querySelectorAll('button').map((b) => b.textContent);
@@ -308,7 +308,7 @@ describe('keyless digital exercises (#2292)', () => {
     // applyFeedback paints server verdict and score.
     expect(handle.applyFeedback('ex1', { slots: { g1: true }, right: 1, total: 1 })).toBe(true);
     expect(slotEl.classList.contains('pt-ex-right')).toBe(true);
-    expect(outer.querySelector('.pt-ex-score').textContent).toContain('1 of 1');
+    expect(outer.querySelector('.pt-ex-score')!.textContent).toContain('1 of 1');
 
     handle();
   });

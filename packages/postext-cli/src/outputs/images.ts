@@ -62,12 +62,12 @@ export function selectPages(pages: readonly BookPage[], spec: string | undefined
   for (const part of spec.split(',').map((p) => p.trim()).filter(Boolean)) {
     if (part.startsWith('id:')) {
       const target = part.slice(3);
-      const match = pages.filter((p) => p.page.id === target);
+      const match = pages.filter((p) => p.page?.id === target);
       if (match.length === 0) throw new CliError(`No page has id "${target}"`);
       match.forEach((p) => picked.add(p));
       continue;
     }
-    const exactId = pages.filter((p) => p.page.id === part);
+    const exactId = pages.filter((p) => p.page?.id === part);
     if (exactId.length > 0) {
       exactId.forEach((p) => picked.add(p));
       continue;
