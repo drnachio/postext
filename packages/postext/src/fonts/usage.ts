@@ -563,7 +563,8 @@ function emphasizedHeadingLevels(text: FontContentText): Set<number> {
       if (fence !== undefined) { if (closesCodeFence(line, fence)) fence = undefined; continue; }
       const open = codeFenceOpen(line);
       if (open) { fence = open.marker; continue; }
-      const m = /^ {0,3}(#{1,6})\s+(.+)$/.exec(line);
+      // One run of blanks, then text that starts with a mark: no backtracking.
+      const m = /^ {0,3}(#{1,6})[ \t]+(\S.*)$/.exec(line);
       if (m && em.test(m[2]!)) levels.add(m[1]!.length);
     }
   }
