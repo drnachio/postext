@@ -59,7 +59,7 @@ export function createVerseRules(deps: VerseRulesDeps) {
     out.push(rule('.pt-tab-part', ['flex: 0 1 auto']));
     out.push(rule('.pt-tab-fill + .pt-tab-part', ['flex-shrink: 0']));
     out.push(rule('.pt-tab-end', ['flex-shrink: 0', 'text-align: end']));
-    out.push(rule('.pt-tab-rest', ['flex: 1 1 0']));
+    out.push(rule('.pt-tab-rest', ['flex: 1 1 0', 'min-width: 0']));
     out.push(rule('.pt-tab-fill', ['flex: 1 1 auto', 'min-width: 1em', 'margin: 0 0.5em']));
     out.push(rule('.pt-tab-gap', ['flex: 0 0 0.5em']));
     out.push(rule('li.pt-li-tab', ['position: relative']));

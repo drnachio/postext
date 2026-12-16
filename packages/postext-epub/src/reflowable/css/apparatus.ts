@@ -134,7 +134,7 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   // inside its math box so it never extends a scroll container (#2222).
   out.push(rule('.pt-sr', ['position: absolute', 'left: 0', 'top: 0', 'width: 1px', 'height: 1px', 'margin: -1px', 'padding: 0', 'overflow: hidden', 'clip: rect(0 0 0 0)', 'clip-path: inset(50%)', 'white-space: nowrap', 'border: 0']));
   out.push(rule('.pt-swatch', ['display: inline-block', 'width: 0.8em', 'height: 0.8em', 'border: 1px solid currentColor', 'vertical-align: baseline']));
-  out.push(rule('.pt-chip', ['display: inline-block', 'padding: 0 0.3em', 'border-radius: 0.2em', 'text-indent: 0', 'line-height: 1.2', 'white-space: nowrap']));
+  out.push(rule('.pt-chip', ['display: inline-block', 'padding: 0 0.3em', 'border-radius: 0.2em', 'text-indent: 0', 'line-height: 1.2', 'white-space: nowrap', 'max-width: 100%']));
   out.push(rule('.pt-chip-empty', ['height: 1.2em', 'vertical-align: -0.25em']));
   out.push(rule('.pt-chip strong, .pt-chip b, .pt-chip em, .pt-chip i', ['color: inherit']));
   out.push(rule('aside.pt-callout .pt-chip strong, aside.pt-callout .pt-chip b, aside.pt-callout .pt-chip em, aside.pt-callout .pt-chip i', ['color: inherit']));
@@ -151,6 +151,7 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
       px(c.borderRadius) > 0 && `border-radius: ${round(px(c.borderRadius, cPx) / cPx)}em`,
       padT === padB ? `padding: ${padT}em ${padX}em` : `padding: ${padT}em ${padX}em ${padB}em`,
       minW > 0 && `min-width: ${minW}em`,
+      minW > 0 && `min-width: min(${minW}em, 100%)`,
       minW > 0 && 'box-sizing: border-box',
       minW > 0 && 'text-align: center',
       c.fontFamily && fam(c.fontFamily),

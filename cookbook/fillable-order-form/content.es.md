@@ -3,7 +3,7 @@ title: "Semillas El Surco Largo"
 subtitle: "Hoja de pedido · Primavera de 2027"
 ---
 
-# Lista de semillas y hoja de pedido {style="cover" kicker="Primavera de 2027 · Semilla de polinización abierta" standfirst="Veinticinco variedades multiplicadas en nuestros campos el verano pasado, limpias a mano y con la germinación comprobada en octubre."}
+# Lista de semillas y hoja de pedido {style="cover" kicker="Primavera de 2027 · Semilla de polinización abierta" standfirst="Veinticinco variedades multiplicadas en nuestros campos el verano pasado, limpias a mano y con germinación probada en octubre."}
 
 :::columns{count=2}
 Esta hoja es a la vez nuestra lista de precios y tu pedido. Ábrela en un lector de PDF y rellénala en pantalla: los totales se suman solos a medida que escribes el número de sobres, y puedes guardar el archivo y mandárnoslo por correo. O imprímela, escribe en las casillas y envíanosla por correo postal con el pago.
@@ -68,5 +68,5 @@ Los socios del círculo de guardianes reciben la lista del intercambio de agosto
 :::
 
 :::paragraphs{style="colophon"}
-Compuesto en Libre Caslon y Barlow Semi Condensed (SIL OFL) · El Surco Largo es una casa de semillas inventada para esta receta; las variedades son reales · Pintura hecha para la receta · Texto CC BY 4.0
+Compuesto en Libre Caslon y Barlow Semi Condensed (SIL OFL) · Casa de semillas inventada, variedades reales · Pintura hecha para la receta · Texto CC BY 4.0
 :::

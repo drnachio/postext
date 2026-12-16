@@ -68,5 +68,5 @@ Members of the seed savers' circle get the list of the August swap, where they t
 :::
 
 :::paragraphs{style="colophon"}
-Set in Libre Caslon and Barlow Semi Condensed (SIL OFL) · Long Furrow is a seed house invented for this recipe; the varieties are real · Painting made for the recipe · Text CC BY 4.0
+Set in Libre Caslon and Barlow Semi Condensed (SIL OFL) · Invented seed house, real varieties · Painting made for the recipe · Text CC BY 4.0
 :::
