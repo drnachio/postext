@@ -5,7 +5,7 @@ plain: "Dans une colonne justifiée étroite, un appel comme [2, 3] peut ouvrir 
 description: "citationBreaks et operatorBreaks en deux épreuves d’un article clinique : 'warn' liste et marque chaque coupure, 'avoid' l’ajoute aux démérites de Knuth–Plass."
 question: "Comment empêcher qu’un appel de citation ou une statistique comme p < 0,05 se coupe en fin de ligne ?"
 aliases: ["coupure de citation", "appel de citation en début de ligne", "appel bibliographique isolé", "statistique coupée", "valeur p coupée", "signe égal en fin de ligne", "citationBreaks", "operatorBreaks", "citationBreakPenalty", "operatorBreakPenalty", "Vancouver", "article clinique", "correction d’épreuves"]
-pageNotes: { "1": "Première épreuve, page 211 : des bandes ambre pâle sous = 0.09, coupé entre deux lignes du résumé, et sous first, en fin d’une ligne dont la suivante commence par [2, 3].", "3": "La dernière page de la première épreuve : LR− = marqué en fin de ligne, la bibliographie et un bulletin intitulé FIRST PROOF: QUERIES qui liste trois coupures.", "6": "La dernière page de la seconde épreuve : LR− = 0.09 tient désormais sur une ligne, et le bulletin liste la coupure restante, first au-dessus de [2, 3], page 211." }
+pageNotes: { "1": "Première épreuve, page 211 : des bandes ambre pâle sous = 0.09, coupé entre deux lignes du résumé, et sous first [2, 3], coupé entre deux lignes de l’introduction.", "3": "La dernière page de la première épreuve : LR− = marqué en fin de ligne, la bibliographie et un bulletin intitulé FIRST PROOF: QUERIES qui liste trois coupures.", "6": "La dernière page de la seconde épreuve : LR− = 0.09 tient désormais sur une ligne, et le bulletin liste la coupure restante, first au-dessus de [2, 3], page 211." }
 ---
 
 ## Ce que vous allez composer
@@ -24,7 +24,7 @@ La pénalité par défaut, 10000, est ce que coûte une ligne étirée jusqu’�
 
 <Excerpt region="marks" />
 
-Chaque avertissement indique sa sorte, l’appel ou le signe, le texte des deux lignes, la position de la première dans la source et la page. Le script retrouve ces deux lignes dans le document composé et enveloppe la coupure dans `:mark[…]` : le mot qui précède l’appel et l’appel, ou le signe et le nombre de l’autre côté. Une marque peint une bande sous le texte et laisse les coupures où elles étaient. La bande n’atteint pas le numéro que produit le style de citation : sur la page, seul le mot qui le précède est marqué.
+Chaque avertissement indique sa sorte, l’appel ou le signe, le texte des deux lignes, la position de la première dans la source et la page. Le script retrouve ces deux lignes dans le document composé et enveloppe la coupure dans `:mark[…]` : le mot qui précède l’appel et l’appel, ou le signe et le nombre de l’autre côté. Une marque peint une bande sous le texte, y compris sous le numéro que produit le style de citation, et laisse les coupures où elles étaient.
 
 <PageShot page={1} crop="0,0.33,1,0.72" caption="Première épreuve, page 211 : LR− = 0.09 coupé dans le résumé, et first en fin de ligne, avec [2, 3] au début de la suivante." />
 
@@ -36,7 +36,7 @@ Chaque épreuve est composée deux fois. La première composition trouve les cou
 
 <PageShot page={6} crop="0,0.62,1,0.78" caption="Seconde épreuve, page 213 : le bulletin liste une coupure restante dans l’article." />
 
-La coupure qui reste en anglais est *first* au-dessus de *[2, 3]*, page 211. En espagnol, la première épreuve en trouve quatre, dont *CP+* au-dessus de *= 19,19* et *[4,* au-dessus de *5]*, où l’appel lui-même se coupe, et la seconde en garde une, *anteriores [4,* au-dessus de *5]*.
+La coupure qui reste en anglais est *first* au-dessus de *[2, 3]*, page 211. En espagnol, la première épreuve en trouve quatre, dont *[4,* au-dessus de *5]*, où l’appel lui-même se coupe, et *CP+* au-dessus de *= 19,19*, et la seconde en garde une, *Con CP+* au-dessus de *= 19,19*, page 213.
 
 ### 4 · Des appels numérotés entre crochets
 

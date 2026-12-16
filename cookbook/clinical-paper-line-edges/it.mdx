@@ -5,7 +5,7 @@ plain: "In una colonna giustificata stretta un richiamo come [2, 3] può aprire 
 description: "citationBreaks e operatorBreaks in due bozze di un articolo clinico: 'warn' elenca e marca ogni interruzione, 'avoid' la penalizza nei demeriti di Knuth–Plass."
 question: "Come evito che un richiamo bibliografico o una statistica come p < 0,05 si spezzi a fine riga?"
 aliases: ["interruzioni di citazione", "richiamo bibliografico a inizio riga", "richiamo isolato", "statistiche spezzate", "valore p spezzato", "segno di uguale a fine riga", "citationBreaks", "operatorBreaks", "citationBreakPenalty", "operatorBreakPenalty", "Vancouver", "articolo clinico", "correzione di bozze"]
-pageNotes: { "1": "Prima bozza, pagina 211: bande ambra pallido sotto = 0.09, spezzato tra due righe dell’abstract, e sotto first, alla fine di una riga la cui seguente comincia con [2, 3].", "3": "L’ultima pagina della prima bozza: LR− = marcato a fine riga, la bibliografia e un cartellino intitolato FIRST PROOF: QUERIES che elenca tre interruzioni.", "6": "L’ultima pagina della seconda bozza: LR− = 0.09 ora su una sola riga, e il cartellino elenca l’unica interruzione rimasta, first sopra [2, 3] a pagina 211." }
+pageNotes: { "1": "Prima bozza, pagina 211: bande ambra pallido sotto = 0.09, spezzato tra due righe dell’abstract, e sotto first [2, 3], spezzato tra due righe dell’introduzione.", "3": "L’ultima pagina della prima bozza: LR− = marcato a fine riga, la bibliografia e un cartellino intitolato FIRST PROOF: QUERIES che elenca tre interruzioni.", "6": "L’ultima pagina della seconda bozza: LR− = 0.09 ora su una sola riga, e il cartellino elenca l’unica interruzione rimasta, first sopra [2, 3] a pagina 211." }
 ---
 
 ## Che cosa comporrai
@@ -24,7 +24,7 @@ La penalità predefinita, 10000, è il costo di una riga allargata fino al limit
 
 <Excerpt region="marks" />
 
-Ogni avviso riporta il suo tipo, il richiamo o il segno, il testo delle due righe, la posizione della prima nel sorgente e la pagina. Lo script trova quelle due righe nel documento composto e avvolge l’interruzione in `:mark[…]`: la parola prima del richiamo e il richiamo, oppure il segno e il numero dall’altra parte. Una marcatura dipinge una banda sotto il testo e lascia le interruzioni dov’erano. La banda non arriva al numero generato dallo stile delle citazioni, quindi sulla pagina è marcata solo la parola che lo precede.
+Ogni avviso riporta il suo tipo, il richiamo o il segno, il testo delle due righe, la posizione della prima nel sorgente e la pagina. Lo script trova quelle due righe nel documento composto e avvolge l’interruzione in `:mark[…]`: la parola prima del richiamo e il richiamo, oppure il segno e il numero dall’altra parte. Una marcatura dipinge una banda sotto il testo, compreso il numero generato dallo stile delle citazioni, e lascia le interruzioni dov’erano.
 
 <PageShot page={1} crop="0,0.33,1,0.72" caption="Prima bozza, pagina 211: LR− = 0.09 spezzato nell’abstract, e first a fine riga con [2, 3] all’inizio della riga seguente." />
 
@@ -36,7 +36,7 @@ Ogni bozza è composta due volte. La prima composizione trova le interruzioni; l
 
 <PageShot page={6} crop="0,0.62,1,0.78" caption="Seconda bozza, pagina 213: il cartellino elenca un’interruzione rimasta nell’articolo." />
 
-L’interruzione che resta in inglese è *first* sopra *[2, 3]*, a pagina 211. In spagnolo la prima bozza ne trova quattro, tra cui *CP+* sopra *= 19,19* e *[4,* sopra *5]*, dove si spezza il richiamo stesso, e la seconda ne tiene una, *anteriores [4,* sopra *5]*.
+L’interruzione che resta in inglese è *first* sopra *[2, 3]*, a pagina 211. In spagnolo la prima bozza ne trova quattro, tra cui *[4,* sopra *5]*, dove si spezza il richiamo stesso, e *CP+* sopra *= 19,19*, e la seconda ne tiene una, *Con CP+* sopra *= 19,19* a pagina 213.
 
 ### 4 · Richiami numerati tra parentesi quadre
 

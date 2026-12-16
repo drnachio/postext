@@ -5,7 +5,7 @@ plain: "En una columna justificada estreta, una crida com [2, 3] pot quedar sola
 description: "citationBreaks i operatorBreaks en dues proves d'un article clínic: 'warn' llista i marca cada tall; 'avoid' l'encareix en els demèrits de Knuth–Plass."
 question: "Com evito que una crida bibliogràfica o un estadístic com p < 0,05 es parteixi al final d'una línia?"
 aliases: ["talls de cita", "crida bibliogràfica a principi de línia", "cita sola a la línia", "estadístics partits", "valor p partit", "signe igual a final de línia", "citationBreaks", "operatorBreaks", "citationBreakPenalty", "operatorBreakPenalty", "Vancouver", "article clínic", "correcció de proves"]
-pageNotes: { "1": "Primeres proves, pàgina 211: una banda ambre pàl·lid sota específica, al final d'una línia on la cita [4, 5] queda partida entre aquesta línia i la següent.", "2": "Primeres proves, pàgina 212: kappa al final d'una línia i = 0,84 al principi de la següent, marcats.", "3": "L'última pàgina de les primeres proves: anteriores i CP+ marcats a la discussió, la bibliografia i una papereta titulada PRIMERAS PRUEBAS: CONSULTAS amb quatre talls.", "6": "L'última pàgina de les segones proves: CP+ = 19,19 ja en una sola línia, i la papereta llista l'únic tall que queda, anteriores [4, sobre 5], a la pàgina 213." }
+pageNotes: { "1": "Primeres proves, pàgina 211: una banda ambre pàl·lid sota específica [4, 5], on la cita queda partida entre dues línies.", "2": "Primeres proves, pàgina 212: kappa al final d'una línia i = 0,84 al principi de la següent, marcats.", "3": "L'última pàgina de les primeres proves: anteriores [4, 5] i CP+ = marcats a la discussió, la bibliografia i una papereta titulada PRIMERAS PRUEBAS: CONSULTAS amb quatre talls.", "6": "L'última pàgina de les segones proves: anteriores [4, 5] ja en una sola línia, i la papereta llista l'únic tall que queda, Con CP+ sobre = 19,19, a la pàgina 213." }
 ---
 
 ## Què compondràs
@@ -24,7 +24,7 @@ La penalització per defecte, 10000, és el que costa una línia estirada fins a
 
 <Excerpt region="marks" />
 
-Cada avís porta la seva classe, la cita o el signe, el text de les dues línies, la posició al text font de la primera i la pàgina. L'script busca aquestes dues línies al document compost i embolica el tall amb `:mark[…]`: la paraula anterior a la cita i la cita, o el signe i el número de l'altra banda. Una marca pinta una banda sota el text i deixa els talls on eren. La banda no arriba al número que genera l'estil de cites, així que a la pàgina només es marca la paraula anterior.
+Cada avís porta la seva classe, la cita o el signe, el text de les dues línies, la posició al text font de la primera i la pàgina. L'script busca aquestes dues línies al document compost i embolica el tall amb `:mark[…]`: la paraula anterior a la cita i la cita, o el signe i el número de l'altra banda. Una marca pinta una banda sota el text, inclòs el número que genera l'estil de cites, i deixa els talls on eren.
 
 <PageShot page={2} crop="0,0.58,1,0.9" caption="Primeres proves, pàgina 212: kappa al final d'una línia i = 0,84 al principi de la següent." />
 
@@ -36,7 +36,7 @@ Cada prova es compon dues vegades. La primera composició troba els talls; la se
 
 <PageShot page={6} crop="0,0.7,1,0.82" caption="Segones proves, pàgina 213: la papereta llista un tall en tot l'article." />
 
-El tall que queda en castellà és *anteriores [4,* sobre *5]*, a la pàgina 213. A l'edició anglesa les primeres proves en troben tres, entre els quals *LR− =* sobre *0.09* dues vegades, i les segones en deixen un, *first* sobre *[2, 3]*.
+El tall que queda en castellà és *Con CP+* sobre *= 19,19*, a la pàgina 213. A l'edició anglesa les primeres proves en troben tres, entre els quals *LR− =* sobre *0.09* dues vegades, i les segones en deixen un, *first* sobre *[2, 3]*.
 
 ### 4 · Crides numerades entre claudàtors
 

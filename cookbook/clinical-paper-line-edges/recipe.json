@@ -30,6 +30,7 @@
       "page-role-filters",
       "mirrored-margins",
       "callout-styles",
+      "screen-overrides",
       "color-palette"
     ]
   },
@@ -43,7 +44,7 @@
     "operatorBreak"
   ],
   "engine": {
-    "postext": "1.79.0"
+    "postext": "1.138.5"
   },
   "kit": [
     "core",
@@ -100,7 +101,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-12",
-  "updated": "2026-11-12",
+  "updated": "2026-12-16",
   "related": [
     "prose-without-stacks",
     "medical-article-vancouver",

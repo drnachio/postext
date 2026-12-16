@@ -5,7 +5,7 @@ plain: "In a narrow justified column a reference number such as [2, 3] can start
 description: "citationBreaks and operatorBreaks in two proofs of a clinical paper: 'warn' lists and marks each break, 'avoid' adds a penalty to the Knuth–Plass demerits."
 question: "How do I keep a citation number or a statistic such as p < 0.05 from breaking at the end of a line?"
 aliases: ["citation breaks", "operator breaks", "reference at the start of a line", "citation number alone", "split statistics", "p value split", "equals sign at line end", "citationBreakPenalty", "operatorBreakPenalty", "Vancouver", "clinical paper", "proofreading"]
-pageNotes: { "1": "First proof, page 211: pale amber bands under = 0.09 split across two lines of the abstract and under first, at the end of a line whose next line opens on [2, 3].", "3": "The first proof's last page: LR− = marked at the end of a line, the references and a slip titled FIRST PROOF: QUERIES listing three breaks.", "6": "The second proof's last page: LR− = 0.09 now on one line, and the slip lists the one break left, first over [2, 3] on page 211." }
+pageNotes: { "1": "First proof, page 211: pale amber bands under = 0.09 split across two lines of the abstract and under first [2, 3] split across two lines of the introduction.", "3": "The first proof's last page: LR− = marked at the end of a line, the references and a slip titled FIRST PROOF: QUERIES listing three breaks.", "6": "The second proof's last page: LR− = 0.09 now on one line, and the slip lists the one break left, first over [2, 3] on page 211." }
 ---
 
 ## What you'll build
@@ -24,7 +24,7 @@ The default penalty, 10000, is what a line stretched to the word-spacing limit c
 
 <Excerpt region="marks" />
 
-Each warning carries its kind, the citation or the sign, the text of the two lines, the source position of the first one and the page. The script finds those two lines in the built document and wraps the break in `:mark[…]`: the word before a citation and the citation, or the sign and the number on its other side. A mark paints a band under the text and leaves the breaks where they were. The band does not reach the number the citation style generates, so on the page only the word before it is marked.
+Each warning carries its kind, the citation or the sign, the text of the two lines, the source position of the first one and the page. The script finds those two lines in the built document and wraps the break in `:mark[…]`: the word before a citation and the citation, or the sign and the number on its other side. A mark paints a band under the text, including the number the citation style generates, and leaves the breaks where they were.
 
 <PageShot page={1} crop="0,0.33,1,0.72" caption="First proof, page 211: LR− = 0.09 split in the abstract, and first at a line end with [2, 3] opening the next line." />
 
@@ -36,7 +36,7 @@ Each proof is built twice. The first build finds the breaks; the second sets the
 
 <PageShot page={6} crop="0,0.62,1,0.78" caption="Second proof, page 213: the slip lists one break left in the article." />
 
-The break left in English is *first* over *[2, 3]* on page 211. In Spanish the first proof finds four, among them *CP+* over *= 19,19* and *[4,* over *5]* where the citation itself splits, and the second proof keeps one, *anteriores [4,* over *5]*.
+The break left in English is *first* over *[2, 3]* on page 211. In Spanish the first proof finds four, among them *[4,* over *5]* where the citation itself splits and *CP+* over *= 19,19*, and the second proof keeps one, *Con CP+* over *= 19,19* on page 213.
 
 ### 4 · Numbered citations in brackets
 

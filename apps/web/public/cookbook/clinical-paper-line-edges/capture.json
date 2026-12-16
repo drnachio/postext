@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "clinical-paper-line-edges",
-  "sourceHash": "a4817613f67a29bd4c65d647a33e021009f55ad8e62ef4a15d2738143c24ab94",
+  "sourceHash": "ea9b6f339b7cc118ff4dc7c7bfa22fb0725544b7bd6d533e8bca0ab1a288e3c7",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.138.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.419Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T09:51:26.920Z",
   "variants": {
     "en": {
-      "hash8": "2f6fdebf",
-      "vdtHash": "a982d1db17a2467377a2bdbb3839acc2a9fc8aa7",
+      "hash8": "528fb708",
+      "vdtHash": "84eea6f48a7ea39b24f245894feed3a7d37f0c9f",
       "timings": {
-        "importMs": 1015,
-        "fontsMs": 5,
-        "buildMs": 81,
-        "totalMs": 3753,
+        "importMs": 3511,
+        "fontsMs": 6,
+        "buildMs": 109,
+        "totalMs": 5545,
         "builds": 4
       },
       "specimen": {
@@ -50,7 +50,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 150410,
+          "bytes": 151008,
           "alt": "Opening page 211: Point-of-care lung ultrasound for community- acquired pneumonia in children: a prospective diagnostic accuracy study."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 196726,
+          "bytes": 195920,
           "alt": "Page 212: Index test."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 155162,
+          "bytes": 154640,
           "alt": "Page 213: Article information."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 152378,
+          "bytes": 151938,
           "alt": "Page 213: Article information."
         }
       ],
@@ -115,15 +115,15 @@
       },
       "sandbox": {
         "file": "clinical-paper-line-edges.postext",
-        "bytes": 30940,
+        "bytes": 31658,
         "folio": "0544856f",
         "keep": "last",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "fe16601c68d380ea",
-            "lines": "15bf524b18fc27cf"
+            "hash": "7a5d5d0554966d17",
+            "lines": "c694a9b660dacdec"
           }
         ],
         "warnings": [
@@ -204,6 +204,7 @@
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
           "citations.collapseRanges",
+          "citations.hyphenateNames",
           "citations.locale",
           "citations.marker",
           "citations.style",
@@ -221,10 +222,8 @@
           "footer.elements[].fontWeight",
           "footer.elements[].id",
           "footer.elements[].kind",
-          "footer.elements[].letterSpacing",
           "footer.elements[].overflow",
           "footer.elements[].pages",
-          "footer.elements[].parity",
           "footer.elements[].placement",
           "header",
           "header.elements",
@@ -267,6 +266,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -312,14 +317,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "markStyles",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 365,
-        "designElements": 13,
+        "configLeaves": 496,
+        "designElements": 21,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -380,6 +386,7 @@
           "page-role-filters",
           "paragraph-styles",
           "roman-front-matter",
+          "screen-overrides",
           "super-subscripts",
           "unnumbered-headings"
         ],
@@ -389,9 +396,9 @@
         "converged": true,
         "iterationCount": 5,
         "looseLines": {
-          "count": 8,
-          "share": 0.036,
-          "worst": 2.15
+          "count": 4,
+          "share": 0.018,
+          "worst": 2.08
         },
         "raggedLines": {
           "count": 0
@@ -403,11 +410,6 @@
         },
         "findings": [
           {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "8 of 222 justified lines (3.6 %) stretch past 2× (worst 2.15×); loosest: p. 1 2.15× “We measured the accuracy of lung ultra-”, p. 4 2.15× “We measured the accuracy of lung ultra-”, p. 2 2.14× “Two radiologists who did not know the ul-”"
-          },
-          {
             "check": "C35",
             "severity": "info",
             "detail": "4 paragraphs set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “The scan suits the place where the decision is t…”, p. 6 −10‰ “The scan suits the place where the decision is t…”, p. 1 −5‰ “From 1 October 2024 to 30 November 2025 we appro…”, p. 4 −5‰ “From 1 October 2024 to 30 November 2025 we appro…”"
@@ -415,7 +417,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -441,13 +443,13 @@
       }
     },
     "es": {
-      "hash8": "c17954d4",
-      "vdtHash": "047997cd46582d44709f7fe54c0e10117e4c1e8a",
+      "hash8": "4d029960",
+      "vdtHash": "fa41906cbbfddc0bfb88fe2276d83f4be1e69f6b",
       "timings": {
-        "importMs": 1493,
-        "fontsMs": 6,
-        "buildMs": 47,
-        "totalMs": 3526,
+        "importMs": 3711,
+        "fontsMs": 9,
+        "buildMs": 83,
+        "totalMs": 5547,
         "builds": 4
       },
       "specimen": {
@@ -481,7 +483,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 158862,
+          "bytes": 158864,
           "alt": "Página de apertura 211: Ecografía pulmonar a pie de cama para la neumonía adquirida en la comunidad en niños: estudio prospectivo de precisión diagnóstica."
         },
         {
@@ -492,7 +494,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 197770,
+          "bytes": 197784,
           "alt": "Página 212: Prueba en estudio."
         },
         {
@@ -503,7 +505,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 178582,
+          "bytes": 178658,
           "alt": "Página 213: Discusión."
         },
         {
@@ -514,7 +516,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 173242,
+          "bytes": 173310,
           "alt": "Página 213: Discusión."
         }
       ],
@@ -546,19 +548,19 @@
       },
       "sandbox": {
         "file": "clinical-paper-line-edges.postext",
-        "bytes": 31617,
+        "bytes": 32293,
         "folio": "0544856f",
         "keep": "last",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "d791ae7a0f4ce5b0",
-            "lines": "8af846dd54c518c7"
+            "hash": "4a6c0bab5fae3bf9",
+            "lines": "3a41b4ceec717c32"
           }
         ],
         "warnings": [
-          "citationBreak [4, 5]"
+          "operatorBreak ="
         ]
       },
       "detected": {
@@ -635,6 +637,7 @@
           "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
           "citations.collapseRanges",
+          "citations.hyphenateNames",
           "citations.locale",
           "citations.marker",
           "citations.style",
@@ -652,10 +655,8 @@
           "footer.elements[].fontWeight",
           "footer.elements[].id",
           "footer.elements[].kind",
-          "footer.elements[].letterSpacing",
           "footer.elements[].overflow",
           "footer.elements[].pages",
-          "footer.elements[].parity",
           "footer.elements[].placement",
           "header",
           "header.elements",
@@ -698,6 +699,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -743,14 +750,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "markStyles",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 365,
-        "designElements": 13,
+        "configLeaves": 496,
+        "designElements": 21,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -811,6 +819,7 @@
           "page-role-filters",
           "paragraph-styles",
           "roman-front-matter",
+          "screen-overrides",
           "super-subscripts",
           "unnumbered-headings"
         ],
@@ -831,7 +840,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

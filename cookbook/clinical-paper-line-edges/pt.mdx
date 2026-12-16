@@ -5,7 +5,7 @@ plain: "Numa coluna justificada estreita, uma chamada como [2, 3] pode abrir soz
 description: "citationBreaks e operatorBreaks em duas provas de um artigo clínico: 'warn' lista e marca cada quebra, 'avoid' a encarece nos deméritos de Knuth–Plass."
 question: "Como evito que uma chamada bibliográfica ou uma estatística como p < 0,05 se parta no fim da linha?"
 aliases: ["quebra de citação", "chamada bibliográfica no início da linha", "chamada sozinha na linha", "estatística partida", "valor p partido", "sinal de igual no fim da linha", "citationBreaks", "operatorBreaks", "citationBreakPenalty", "operatorBreakPenalty", "Vancouver", "artigo clínico", "revisão de provas"]
-pageNotes: { "1": "Primeira prova, página 211: faixas âmbar-claras sob = 0.09, partido entre duas linhas do resumo, e sob first, no fim de uma linha cuja seguinte começa com [2, 3].", "3": "A última página da primeira prova: LR− = marcado no fim de uma linha, as referências e uma tira intitulada FIRST PROOF: QUERIES que lista três quebras.", "6": "A última página da segunda prova: LR− = 0.09 agora numa só linha, e a tira lista a única quebra que resta, first sobre [2, 3] na página 211." }
+pageNotes: { "1": "Primeira prova, página 211: faixas âmbar-claras sob = 0.09, partido entre duas linhas do resumo, e sob first [2, 3], partido entre duas linhas da introdução.", "3": "A última página da primeira prova: LR− = marcado no fim de uma linha, as referências e uma tira intitulada FIRST PROOF: QUERIES que lista três quebras.", "6": "A última página da segunda prova: LR− = 0.09 agora numa só linha, e a tira lista a única quebra que resta, first sobre [2, 3] na página 211." }
 ---
 
 ## O que você vai compor
@@ -24,7 +24,7 @@ A penalidade padrão, 10000, é o que custa uma linha esticada até o limite do 
 
 <Excerpt region="marks" />
 
-Cada aviso traz o tipo, a chamada ou o sinal, o texto das duas linhas, a posição da primeira no texto-fonte e a página. O script encontra essas duas linhas no documento composto e envolve a quebra em `:mark[…]`: a palavra antes da chamada e a chamada, ou o sinal e o número do outro lado. Uma marca pinta uma faixa sob o texto e deixa as quebras onde estavam. A faixa não alcança o número que o estilo de citação gera, por isso na página só a palavra anterior fica marcada.
+Cada aviso traz o tipo, a chamada ou o sinal, o texto das duas linhas, a posição da primeira no texto-fonte e a página. O script encontra essas duas linhas no documento composto e envolve a quebra em `:mark[…]`: a palavra antes da chamada e a chamada, ou o sinal e o número do outro lado. Uma marca pinta uma faixa sob o texto, incluindo o número que o estilo de citação gera, e deixa as quebras onde estavam.
 
 <PageShot page={1} crop="0,0.33,1,0.72" caption="Primeira prova, página 211: LR− = 0.09 partido no resumo, e first no fim de uma linha, com [2, 3] abrindo a seguinte." />
 
@@ -36,7 +36,7 @@ Cada prova é composta duas vezes. A primeira composição encontra as quebras; 
 
 <PageShot page={6} crop="0,0.62,1,0.78" caption="Segunda prova, página 213: a tira lista uma quebra que resta no artigo." />
 
-A quebra que resta em inglês é *first* sobre *[2, 3]*, na página 211. Em espanhol a primeira prova encontra quatro, entre elas *CP+* sobre *= 19,19* e *[4,* sobre *5]*, em que a própria chamada se parte, e a segunda mantém uma, *anteriores [4,* sobre *5]*.
+A quebra que resta em inglês é *first* sobre *[2, 3]*, na página 211. Em espanhol a primeira prova encontra quatro, entre elas *[4,* sobre *5]*, em que a própria chamada se parte, e *CP+* sobre *= 19,19*, e a segunda mantém uma, *Con CP+* sobre *= 19,19* na página 213.
 
 ### 4 · Chamadas numeradas entre colchetes
 
