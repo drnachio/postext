@@ -1,9 +1,19 @@
 <main id="pages">
   <div id="viewer"></div>
   <section id="popover" role="dialog" aria-labelledby="popover-title" hidden>
-    <h3 id="popover-title"></h3>
-    <p class="by"></p>
+    <header class="pop-head">
+      <span class="badge" aria-hidden="true"></span>
+      <div class="meta">
+        <h3 id="popover-title"></h3>
+        <p class="by"></p>
+      </div>
+      <button type="button" class="close">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" fill="none"/>
+        </svg>
+      </button>
+    </header>
     <p class="body"></p>
-    <button type="button"></button>
   </section>
 </main>
