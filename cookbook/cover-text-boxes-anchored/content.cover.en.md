@@ -25,7 +25,7 @@ While a plague empties his country, Prince Prospero shuts himself up with a thou
 :::
 
 :::paragraphs{style="cover-blurb"}
-Poe published the tale in *Graham’s Magazine* in May 1842, a month after “Life in Death”, the first version of “The Oval Portrait”. In that one a wounded traveller spends the night in an abandoned château in the Apennines and finds, by candlelight, the portrait of a young woman painted by her husband. The two tales run to some twenty pages together, and each takes place in a single night.
+Poe published the tale in *Graham’s Magazine* in May 1842, a month after “Life in Death”, the first version of “The Oval Portrait”. In the second, a wounded traveller spends the night in an abandoned château in the Apennines and finds, by candlelight, the portrait of a young woman painted by her husband. The two tales run to some twenty pages together, and each takes place in a single night.
 :::
 
 :::paragraphs{style="cover-note"}

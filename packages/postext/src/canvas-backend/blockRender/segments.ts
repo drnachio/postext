@@ -121,6 +121,7 @@ export interface BlockTextStyle {
   boldColor: string | undefined;
   italicColor: string | undefined;
   refColor: string | undefined;
+  wordSpacing?: number;
 }
 
 /**

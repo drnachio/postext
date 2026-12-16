@@ -198,6 +198,26 @@ function computeOutlineEntries(
     const part = parts.byStart.get(i);
     if (b.type !== 'heading' && b.indexMarks) out.push(...indexMarkEntries(b));
     if (b.type !== 'heading' && b.anchorMarks) out.push(...anchorEntries(b));
+    if (b.composedPage?.id) {
+      // Empty composed pages have no inner host block for attachContainerAnchors (#2287).
+      const endIdx = b.containerId !== undefined
+        ? blocks.findIndex((x, k) => k > i && x.type === 'containerEnd' && x.containerId === b.containerId)
+        : -1;
+      const scopeEnd = endIdx >= 0 ? endIdx : blocks.length;
+      const attachedInside = blocks.slice(i + 1, scopeEnd).some((x) => x.anchorMarks?.some((m) => m.anchorId === b.composedPage!.id));
+      if (!attachedInside) {
+        out.push({
+          kind: 'anchor',
+          level: 0,
+          title: '',
+          number: '',
+          numbered: false,
+          listed: false,
+          anchorId: b.composedPage.id,
+          anchorSource: b.sourceStart,
+        });
+      }
+    }
     if (part) {
       out.push({
         kind: 'part',

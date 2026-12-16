@@ -46,19 +46,19 @@ Sea de ello lo que quiera, ahí va, como el caballo de copas.
 
 —¡En esa capilla ruinosa! ¡Bah! ¿Quieres asustarme?
 
-No, hermosa prima; tú ignoras cuanto sucede en este país, porque aún no hace un año que has venido a él desde muy lejos. Refrena tu yegua, yo también pondré la mía al paso, y mientras dure el camino te contaré esa historia.
+—No, hermosa prima; tú ignoras cuanto sucede en este país, porque aún no hace un año que has venido a él desde muy lejos. Refrena tu yegua, yo también pondré la mía al paso, y mientras dure el camino te contaré esa historia.
 
 Los pajes se reunieron en alegres y bulliciosos grupos: los condes de Bórges y de Alcudiel montaron en sus magníficos caballos, y todos juntos siguieron a sus hijos Beatriz y Alonso, que precedían la comitiva a bastante distancia.
 
 Mientras duraba el camino, Alonso narró en estos términos la prometida historia:
 
-—Ese monte que hoy llaman de las Ánimas, pertenecía a ios Templarios, cuyo convento ves allí a la margen del río. Los Templarios eran guerreros y religiosos a la vez. Conquistada Soria a los árabes, el rey los hizo venir de lejanas tierras para defender la ciudad por la parte del puente, haciendo en ello notable agravio a sus nobles de Castilla, que así hubieran solos sabido defenderla como solos la conquistaron.
+—Ese monte que hoy llaman de las Ánimas, pertenecía a los Templarios, cuyo convento ves allí a la margen del río. Los Templarios eran guerreros y religiosos a la vez. Conquistada Soria a los árabes, el rey los hizo venir de lejanas tierras para defender la ciudad por la parte del puente, haciendo en ello notable agravio a sus nobles de Castilla, que así hubieran solos sabido defenderla como solos la conquistaron.
 
 Entre los caballeros de la nueva y poderosa Orden y los hidalgos de la ciudad fermentó por algunos años, y estalló al fin, un odio profundo. Los primeros tenían acotado ese monte, donde reservaban caza abundante para satisfacer sus necesidades y contribuir a sus placeres; los segundos determinaron organizar una gran batida en el coto, a pesar de las severas prohibiciones de los clérigos con espuelas, como llamaban a sus enemigos.
 
 Cundió la voz del reto, y nada fue parte a detener a los unos en su manía de cazar y a los otros en su empeño de estorbarlo. La proyectada expedición se llevó a cabo. No se acordaron de ella las fieras; antes la tendrían presente tantas madres como arrastraron sendos lutos por sus hijos. Aquello no fue una cacería, fue una batalla espantosa: el monte quedó sembrado de cadáveres, los lobos a quienes se quiso exterminar tuvieron un sangriento festín. Por último, intervino la autoridad del rey: el monte, maldita ocasión de tantas desgracias, se declaró abandonado, y la capilla de los religiosos, situada en el mismo monte y en cuyo atrio se enterraron juntos amigos y enemigos, comenzó a arruinarse.
 
-Desde entonces dicen que cuando llega la noche de difuntos, se oye doblar sola la campana de la capilla, y que las ánimas de los muertos, envueltas en girones de sus sudarios, corren como en una cacería fantástica por entre las breñas y los zarzales. Los ciervos braman espantados, los lobos aullan, las culebras dan horrorosos silbidos, y al otro día se han visto impresas en la nieve las huellas de los descarnados pies de los esqueletos. Por eso en Soria le llamamos el Monte de las Ánimas, y por eso he querido salir de él antes que cierre la noche.
+Desde entonces dicen que cuando llega la noche de difuntos, se oye doblar sola la campana de la capilla, y que las ánimas de los muertos, envueltas en girones de sus sudarios, corren como en una cacería fantástica por entre las breñas y los zarzales. Los ciervos braman espantados, los lobos aúllan, las culebras dan horrorosos silbidos, y al otro día se han visto impresas en la nieve las huellas de los descarnados pies de los esqueletos. Por eso en Soria le llamamos el Monte de las Ánimas, y por eso he querido salir de él antes que cierre la noche.
 
 La relación de Alonso concluyó justamente cuando los dos jóvenes llegaban al extremo del puente que da paso a la ciudad por aquel lado. Allí esperaron el resto de la comitiva, la cual, después de incorporárseles los dos jinetes, se perdió por entre las estrechas y oscuras calles de Soria.
 
@@ -78,7 +78,7 @@ Beatriz hizo un gesto de fría indiferencia; todo un carácter de mujer se revel
 
 —Tal vez por la pompa de la corte francesa, donde hasta aquí has vivido, se apresuró a añadir el joven. De un modo o de otro, presiento que no tardaré en perderte... al separarnos, quisiera que llevases una memoria mía... ¿Te acuerdas cuando fuimos al templo a dar gracias a Dios por haberte devuelto la salud que viniste a buscar a esta tierra? El joyel que sujetaba la pluma de mi gorra cautivó tu atención. ¡Qué hermoso estaría sujetando un velo sobre tu oscura cabellera! Ya ha prendido el de una desposada; mi padre se lo regaló a la que me dio el ser, y ella lo llevó al altar... ¿Lo quieres?
 
-—No sé en el tuyo —contestó la hermosa—, pero en mi país una prenda recibida compromete una voluntad. Sólo en un día de ceremonia debe aceptarse un presente de manos de un deudo... que aún puede ir a Roma sin volver con las manos vacías.
+—No sé en el tuyo —contestó la hermosa—, pero en mi país una prenda recibida compromete una voluntad. Solo en un día de ceremonia debe aceptarse un presente de manos de un deudo... que aún puede ir a Roma sin volver con las manos vacías.
 
 El acento helado con que Beatriz pronunció estas palabras turbó un momento al joven, que después de serenarse dijo con tristeza:
 
@@ -92,7 +92,7 @@ Al cabo de algunos minutos, el interrumpido diálogo tornó a anudarse de este m
 
 —Y antes que concluya el día de Todos los Santos, en que así como el tuyo se celebra el mío, y puedes, sin atar tu voluntad, dejarme un recuerdo, ¿no lo harás? —dijo él clavando una mirada en la de su prima—, que brilló como un relámpago, iluminada por un pensamiento diabólico.
 
-—¿Por qué no? —exclamó esta llevándose la mano al hombro derecho como para buscar alguna cosa entre los pliegues de su ancha manga de terciopelo bordado de oro—. .. Después, con una infantil expresión de sentimiento, añadió:
+—¿Por qué no? —exclamó esta llevándose la mano al hombro derecho como para buscar alguna cosa entre los pliegues de su ancha manga de terciopelo bordado de oro—... Después, con una infantil expresión de sentimiento, añadió:
 
 —¿Te acuerdas de la banda azul que llevé hoy a la cacería, y que por no sé qué emblema de su color me dijiste que era la divisa de tu alma?
 
@@ -108,7 +108,7 @@ Al cabo de algunos minutos, el interrumpido diálogo tornó a anudarse de este m
 
 Luego prosiguió con voz entrecortada y sorda:
 
-—Tú lo sabes, porque lo habrás oído mil veces; en la ciudad, en toda Castilla, me llaman el rey de los cazadores. No habiendo aún podido probar mis fuerzas en los combates, como mis ascendientes, he llevado a esa diversión, imagen de la guerra, todos los bríos de mi juventud, todo el ardor hereditario en mi raza. La alfombra que pisan tus pies son despojos de fieras que he muerto por mi mano. Yo conozco sus guaridas y sus costumbres; yo he combatido con ellas de día y de noche, a pie y a caballo, solo y en batida, y nadie dirá que me ha visto huir el peligro en ninguna ocasión. Otra noche volaría por esa banda, y volaría gozoso como a una fiesta; y sin embargo, esta noche... esta noche, ¿a qué ocultártelo? tengo miedo. ¿Oyes? Las campanas doblan, la oración ha sonado en San Juan del Duero, las ánimas del monte comenzarán ahora a levantar sus amarillentos cráneos de entre las malezas que cubren sus fosas... ¡las ánimas! cuva sola vista puede helar de horror la sangre del más valiente, tornar sus cabellos blancos o arrebatarle en el torbellino de su fantástica carrera como una hoja que arrastra el viento sin que se sepa adonde.
+—Tú lo sabes, porque lo habrás oído mil veces; en la ciudad, en toda Castilla, me llaman el rey de los cazadores. No habiendo aún podido probar mis fuerzas en los combates, como mis ascendientes, he llevado a esa diversión, imagen de la guerra, todos los bríos de mi juventud, todo el ardor hereditario en mi raza. La alfombra que pisan tus pies son despojos de fieras que he muerto por mi mano. Yo conozco sus guaridas y sus costumbres; yo he combatido con ellas de día y de noche, a pie y a caballo, solo y en batida, y nadie dirá que me ha visto huir el peligro en ninguna ocasión. Otra noche volaría por esa banda, y volaría gozoso como a una fiesta; y sin embargo, esta noche... esta noche, ¿a qué ocultártelo? tengo miedo. ¿Oyes? Las campanas doblan, la oración ha sonado en San Juan del Duero, las ánimas del monte comenzarán ahora a levantar sus amarillentos cráneos de entre las malezas que cubren sus fosas... ¡las ánimas! cuya sola vista puede helar de horror la sangre del más valiente, tornar sus cabellos blancos o arrebatarle en el torbellino de su fantástica carrera como una hoja que arrastra el viento sin que se sepa adónde.
 
 Mientras el joven hablaba, una sonrisa imperceptible se dibujó en los labios de Beatriz, que cuando hubo concluido exclamó con un tono indiferente y mientras atizaba el fuego del hogar, donde saltaba y crujía la leña, arrojando chispas de mil colores:
 
@@ -132,11 +132,11 @@ Había pasado una hora, dos, tres; la media noche estaba a punto de sonar, y Bea
 
 Después de haber apagado la lámpara y cruzado las dobles cortinas de seda, se durmió: se durmió con un sueño inquieto, ligero, nervioso.
 
-Las doce sonaron en el reloj del Postigo. Beatriz oyó entre sueños las vibraciones de la campaña, lentas, sordas, tristísimas, y entreabrió los ojos. Creía haber oído a par de ellas pronunciar su nombre; pero lejos, muy lejos, y por una voz ahogada y doliente. El viento gemía en los vidrios de la ventana.
+Las doce sonaron en el reloj del Postigo. Beatriz oyó entre sueños las vibraciones de la campana, lentas, sordas, tristísimas, y entreabrió los ojos. Creía haber oído a par de ellas pronunciar su nombre; pero lejos, muy lejos, y por una voz ahogada y doliente. El viento gemía en los vidrios de la ventana.
 
 —Será el viento —dijo—. Y poniéndose la mano sobre el corazón, procuró tranquilizarse. Pero su corazón latía cada vez con más violencia. Las puertas de alerce del oratorio habían crujido sobre sus goznes con un chirrido agudo, prolongado y estridente.
 
-Primero unas, y luego las otras más cercanas, todas las puertas que daban paso a su habitación iban sonando por su orden, éstas con un ruido sordo y grave, aquéllas con un lamento largo y crispador. Después silencio, un silencio lleno de rumores extraños, el silencio de la media noche, con un murmullo monótono de agua distante, lejanos ladridos de perros, voces confusas, palabras ininteligibles, ecos de pasos que van y vienen, crujir de ropas que se arrastran, suspiros que se ahogan, respiraciones fatigosas que casi se sienten, estremecimientos involuntarios que anuncian la presencia de algo que no se ve, y cuya aproximación se nota no obstante en la oscuridad.
+Primero unas, y luego las otras más cercanas, todas las puertas que daban paso a su habitación iban sonando por su orden, estas con un ruido sordo y grave, aquellas con un lamento largo y crispador. Después silencio, un silencio lleno de rumores extraños, el silencio de la media noche, con un murmullo monótono de agua distante, lejanos ladridos de perros, voces confusas, palabras ininteligibles, ecos de pasos que van y vienen, crujir de ropas que se arrastran, suspiros que se ahogan, respiraciones fatigosas que casi se sienten, estremecimientos involuntarios que anuncian la presencia de algo que no se ve, y cuya aproximación se nota no obstante en la oscuridad.
 
 Beatriz, inmóvil, temblorosa, adelantó la cabeza fuera de las cortinillas y escuchó un momento. Oía mil ruidos diversos; se pasaba la mano por la frente, tornaba a escuchar: nada, silencio.
 

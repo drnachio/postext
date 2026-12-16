@@ -32,7 +32,10 @@ const EXCLUDED_DIRS = ['controls/', 'ui/', 'context/', 'storage/', 'types/', 'si
  *  words exercises print) — the search index adds those at run time from
  *  the config and the resources. */
 const SOURCES = {
-  color: /<ColorPicker\b/,
+  color: /<(?:ColorPicker|PaintFillPicker)\b/,
+  paintFill: /<PaintFillPicker\b/,
+  blendModes: /\bDESIGN_BLEND_MODES\b/,
+  pageSizePresets: /\bPAGE_SIZE_PRESETS\b/,
   dimension: /<Dimension(?:Input|Control)\b/,
   font: /<FontPicker\b/,
   resources: /\buseSandboxResources\(|\bs\.resources\b/,
@@ -129,7 +132,7 @@ export function buildIndexSource() {
     "import type { SandboxLabels } from '../../types/labels.js';",
     "import type { SettingsSectionId } from '../sections/registry.js';",
     '',
-    "export type SearchWordSource = 'color' | 'dimension' | 'font' | 'resources' | 'citationStyles' | 'outputProfiles' | 'boxStyles' | 'exerciseWords' | 'diagramThemes' | 'paragraphStyles';",
+    "export type SearchWordSource = 'color' | 'paintFill' | 'blendModes' | 'pageSizePresets' | 'dimension' | 'font' | 'resources' | 'citationStyles' | 'outputProfiles' | 'boxStyles' | 'exerciseWords' | 'diagramThemes' | 'paragraphStyles';",
     '',
     'export interface SectionSearchKeys {',
     '  keys: readonly (keyof SandboxLabels)[];',

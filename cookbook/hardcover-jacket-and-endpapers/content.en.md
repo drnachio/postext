@@ -78,9 +78,7 @@ Beatriz made a gesture of cold indifference; the whole character of the woman wa
 
 “Or perhaps for the grandeur and gaiety of the French capital, where you have lived hitherto,” the young man hastened to add. “In one way or another, I foresee that I shall lose you before long. When we part, I would like to have you carry hence a remembrance of me. Do you recollect the time when we went to church to give thanks to God for having granted you that restoration to health which was your object in coming to this region? The jewel that fastened the plume of my cap attracted your attention. How well it would look clasping a veil over your dark hair! It has already been the adornment of a bride. My father gave it to my mother, and she wore it to the altar. Would you like it?”
 
-“I do not know how it may be in your part of the country,” replied the beauty, “but in mine to accept a gift is to incur an obligation. Only on a holy day may one receive a present
-
-from a kinsman—though he may go to Rome without returning empty-handed.”
+“I do not know how it may be in your part of the country,” replied the beauty, “but in mine to accept a gift is to incur an obligation. Only on a holy day may one receive a present from a kinsman—though he may go to Rome without returning empty-handed.”
 
 The frigid tone in which Beatriz spoke these words troubled the youth for a moment, but, clearing his brow, he replied sadly:
 

@@ -132,6 +132,10 @@ export function stripBodyTextDefaults(
     result.minWordSpacing = bodyText.minWordSpacing;
     hasOverride = true;
   }
+  if (bodyText.wordSpacing !== undefined && bodyText.wordSpacing.value !== 0) {
+    result.wordSpacing = bodyText.wordSpacing;
+    hasOverride = true;
+  }
   if (bodyText.maxJustifyTracking !== undefined && bodyText.maxJustifyTracking !== DEFAULT_BODY_TEXT_CONFIG.maxJustifyTracking) {
     result.maxJustifyTracking = bodyText.maxJustifyTracking;
     hasOverride = true;

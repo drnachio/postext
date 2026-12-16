@@ -244,8 +244,8 @@ export function resolveBlockKind(
       // A code listing (#624): the face, size, leading and colour of its
       // box's body (the code style); set flush left as written, never
       // indented, hyphenated or spaced apart (`pipeline/code/codeLines.ts`).
-      const { hyphenationZonePx: _zone, hangingIndentPx: _hang, indentPx: _indent, endIndentPx: _end, letterSpacingPx: _track, ...rest } = bodyStyle;
-      void _zone; void _hang; void _indent; void _end; void _track;
+      const { hyphenationZonePx: _zone, hangingIndentPx: _hang, indentPx: _indent, endIndentPx: _end, letterSpacingPx: _track, wordSpacingPx: _ws, ...rest } = bodyStyle;
+      void _zone; void _hang; void _indent; void _end; void _track; void _ws;
       return {
         style: { ...rest, textAlign: 'left', hyphenate: false, firstLineIndentPx: 0, hangingIndent: false, marginTopPx: 0, marginBottomPx: 0 },
         vdtType: 'code',

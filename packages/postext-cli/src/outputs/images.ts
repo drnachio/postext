@@ -47,7 +47,7 @@ export function bookPages(layout: Layout): BookPage[] {
   layout.docs.forEach((doc, ci) => {
     for (const page of doc.pages) {
       const position = out.length + 1;
-      out.push({ doc, page, position, label: String(page.pageLabel || page.pageNumberValue || position), chapter: ci + 1 });
+      out.push({ doc, page, position, label: page.explicitPageLabel ? page.pageLabel : String(page.pageLabel || page.pageNumberValue || position), chapter: ci + 1 });
     }
   });
   return out;
@@ -55,11 +55,23 @@ export function bookPages(layout: Layout): BookPage[] {
 
 const ROMAN = /^[ivxlcdm]+$/i;
 
-/** Pages matching a list: "3", "7-9", "iv", "#1", "#10-#20" (or "#10-20"). */
+/** Pages matching a list: "3", "7-9", "iv", "#1", "#10-#20", or "id:<pageId>". */
 export function selectPages(pages: readonly BookPage[], spec: string | undefined): BookPage[] {
   if (!spec) return [...pages];
   const picked = new Set<BookPage>();
   for (const part of spec.split(',').map((p) => p.trim()).filter(Boolean)) {
+    if (part.startsWith('id:')) {
+      const target = part.slice(3);
+      const match = pages.filter((p) => p.page?.id === target);
+      if (match.length === 0) throw new CliError(`No page has id "${target}"`);
+      match.forEach((p) => picked.add(p));
+      continue;
+    }
+    const exactId = pages.filter((p) => p.page?.id === part);
+    if (exactId.length > 0) {
+      exactId.forEach((p) => picked.add(p));
+      continue;
+    }
     const m = /^(#?)([^-]+)(?:-(#?)(.*))?$/.exec(part);
     if (!m) throw new UsageError(`Pages: "${part}" is not a page or range`);
     const [, hashA, a, , b] = m;

@@ -1,6 +1,6 @@
 // Resolving design slots and their elements: line heights, fences and each
 // element kind (#1278: split out of headerFooter.ts).
-import type { Dimension, DesignTextElement, ResolvedDesignTextElement, DesignRuleElement, ResolvedDesignRuleElement, DesignBoxElement, ResolvedDesignBoxElement, DesignImageElement, ResolvedDesignImageElement, DesignPathElement, ResolvedDesignPathElement, DesignConnectorElement, ResolvedDesignConnectorElement, DesignCutElement, DesignElement, ResolvedDesignElement, DesignSlot, ResolvedDesignSlot } from '../../../types.js';
+import type { Dimension, DesignTextElement, ResolvedDesignTextElement, DesignRuleElement, ResolvedDesignRuleElement, DesignBoxElement, ResolvedDesignBoxElement, DesignImageElement, ResolvedDesignImageElement, DesignPathElement, ResolvedDesignPathElement, DesignPathGroupElement, DesignPathGroupItem, ResolvedDesignPathGroupElement, DesignConnectorElement, ResolvedDesignConnectorElement, DesignCutElement, DesignElement, ResolvedDesignElement, DesignSlot, ResolvedDesignSlot } from '../../../types.js';
 import { DEFAULT_MAIN_COLOR } from '../../shared.js';
 import { dimensionToPx } from '../../../units.js';
 import { withFigureStyle } from '../../../fonts/figureStyle.js';
@@ -102,8 +102,28 @@ function resolveTextElement(el: DesignTextElement, idx: number, kind: DesignSlot
     ...(el.pin ? { pin: true } : {}),
     ...(el.writingMode === 'vertical-rl' ? { writingMode: 'vertical-rl' as const } : {}),
     ...(el.direction === 'ltr' || el.direction === 'rtl' || el.direction === 'auto' ? { direction: el.direction } : {}),
+    ...compositingOf(el),
     box: el.box,
   };
+}
+
+import { DESIGN_BLEND_MODES, type DesignBlendMode, type DesignCompositing } from '../../../types/fill.js';
+
+function compositingOf(el: DesignCompositing): DesignCompositing {
+  const out: DesignCompositing = {};
+  if (typeof el.opacity === 'number' && Number.isFinite(el.opacity)) {
+    const op = Math.max(0, Math.min(1, el.opacity));
+    if (op < 1) out.opacity = op;
+  }
+  if (el.blendMode && (DESIGN_BLEND_MODES as readonly string[]).includes(el.blendMode) && el.blendMode !== 'normal') {
+    out.blendMode = el.blendMode as DesignBlendMode;
+  }
+  if (typeof el.rotate === 'number' && Number.isFinite(el.rotate) && el.rotate !== 0) {
+    out.rotate = el.rotate;
+  }
+  if (el.clip) out.clip = el.clip;
+  if (el.mask) out.mask = el.mask;
+  return out;
 }
 
 function resolveRuleElement(el: DesignRuleElement, idx: number): ResolvedDesignRuleElement {
@@ -114,6 +134,7 @@ function resolveRuleElement(el: DesignRuleElement, idx: number): ResolvedDesignR
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
     ...linkOf(el),
+    ...compositingOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -137,6 +158,7 @@ function resolveBoxElement(el: DesignBoxElement, idx: number): ResolvedDesignBox
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
     ...linkOf(el),
+    ...compositingOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -156,6 +178,7 @@ function resolveImageElement(el: DesignImageElement, idx: number): ResolvedDesig
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
     ...linkOf(el),
+    ...compositingOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -169,6 +192,9 @@ function resolveImageElement(el: DesignImageElement, idx: number): ResolvedDesig
     ...(el.focus && Number.isFinite(el.focus.x) && Number.isFinite(el.focus.y)
       ? { focus: { x: Math.max(0, Math.min(1, el.focus.x)), y: Math.max(0, Math.min(1, el.focus.y)) } }
       : {}),
+    ...(el.crop && Number.isFinite(el.crop.x) && Number.isFinite(el.crop.y) && el.crop.width > 0 && el.crop.height > 0
+      ? { crop: { x: Math.max(0, Math.min(1, el.crop.x)), y: Math.max(0, Math.min(1, el.crop.y)), width: Math.max(0, Math.min(1, el.crop.width)), height: Math.max(0, Math.min(1, el.crop.height)) } }
+      : {}),
   };
 }
 
@@ -180,6 +206,7 @@ function resolvePathElement(el: DesignPathElement, idx: number): ResolvedDesignP
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
     ...linkOf(el),
+    ...compositingOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -188,9 +215,14 @@ function resolvePathElement(el: DesignPathElement, idx: number): ResolvedDesignP
     d: el.d,
     ...(el.viewBox !== undefined ? { viewBox: el.viewBox } : {}),
     ...(el.fill ? { fill: el.fill } : {}),
+    ...(typeof el.fillOpacity === 'number' && Number.isFinite(el.fillOpacity) ? { fillOpacity: Math.max(0, Math.min(1, el.fillOpacity)) } : {}),
+    ...(el.fillRule === 'evenodd' ? { fillRule: 'evenodd' as const } : {}),
     ...(el.stroke ? { stroke: el.stroke } : {}),
+    ...(typeof el.strokeOpacity === 'number' && Number.isFinite(el.strokeOpacity) ? { strokeOpacity: Math.max(0, Math.min(1, el.strokeOpacity)) } : {}),
     ...(el.width ? { width: el.width } : {}),
     ...(el.dash ? { dash: el.dash } : {}),
+    ...(el.cap === 'round' || el.cap === 'square' ? { cap: el.cap } : {}),
+    ...(el.join === 'round' || el.join === 'bevel' ? { join: el.join } : {}),
     ...(el.preserveAspectRatio === 'meet' ? { preserveAspectRatio: 'meet' as const } : {}),
     ...(el.reserve === false ? { reserve: false } : {}),
     ...(el.pin ? { pin: true } : {}),
@@ -243,12 +275,50 @@ function resolveConnectorElement(el: DesignConnectorElement, idx: number): Resol
   };
 }
 
+function resolvePathGroupElement(el: DesignPathGroupElement, idx: number): ResolvedDesignPathGroupElement {
+  const paths: DesignPathGroupItem[] = (Array.isArray(el.paths) ? el.paths : []).map((p) => ({
+    d: p.d,
+    ...(p.fill ? { fill: p.fill } : {}),
+    ...(typeof p.fillOpacity === 'number' && Number.isFinite(p.fillOpacity) ? { fillOpacity: Math.max(0, Math.min(1, p.fillOpacity)) } : {}),
+    ...(p.fillRule === 'evenodd' ? { fillRule: 'evenodd' as const } : {}),
+    ...(p.stroke ? { stroke: p.stroke } : {}),
+    ...(typeof p.strokeOpacity === 'number' && Number.isFinite(p.strokeOpacity) ? { strokeOpacity: Math.max(0, Math.min(1, p.strokeOpacity)) } : {}),
+    ...(p.width ? { width: p.width } : {}),
+    ...(p.dash ? { dash: p.dash } : {}),
+    ...(p.cap === 'round' || p.cap === 'square' ? { cap: p.cap } : {}),
+    ...(p.join === 'round' || p.join === 'bevel' ? { join: p.join } : {}),
+    ...(typeof p.opacity === 'number' && Number.isFinite(p.opacity) ? { opacity: Math.max(0, Math.min(1, p.opacity)) } : {}),
+    ...(p.blendMode && p.blendMode !== 'normal' ? { blendMode: p.blendMode } : {}),
+  }));
+  return {
+    kind: 'pathGroup',
+    id: el.id ?? `pathGroup-${idx + 1}`,
+    parity: el.parity ?? 'all',
+    pages: el.pages ?? 'all',
+    ...fenceConditionOf(el),
+    ...linkOf(el),
+    ...compositingOf(el),
+    placement: {
+      anchor: el.placement.anchor,
+      offset: el.placement.offset ?? {},
+      size: el.placement.size ?? {},
+    },
+    ...(el.viewBox !== undefined ? { viewBox: el.viewBox } : {}),
+    ...(el.preserveAspectRatio === 'meet' ? { preserveAspectRatio: 'meet' as const } : {}),
+    paths,
+    ...(el.over ? { over: true } : {}),
+    ...(el.reserve === false ? { reserve: false } : {}),
+    ...(el.pin ? { pin: true } : {}),
+  };
+}
+
 function resolveElement(el: DesignElement, idx: number, kind: DesignSlotKind): ResolvedDesignElement {
   if (el.kind === 'connector') return resolveConnectorElement(el, idx);
   if (el.kind === 'text') return resolveTextElement(el, idx, kind);
   if (el.kind === 'rule') return resolveRuleElement(el, idx);
   if (el.kind === 'image') return resolveImageElement(el, idx);
   if (el.kind === 'path') return resolvePathElement(el, idx);
+  if (el.kind === 'pathGroup') return resolvePathGroupElement(el, idx);
   if (el.kind === 'cut') return resolveCutElement(el, idx);
   return resolveBoxElement(el, idx);
 }

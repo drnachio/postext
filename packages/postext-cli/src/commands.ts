@@ -84,6 +84,11 @@ export const PDF_OPTIONS: OptionSpec[] = [
   { name: 'page-negative', kind: 'boolean', help: 'Negative pages (white on black), for some print workflows' },
 ];
 
+export const EXERCISE_KEY_OPTIONS: OptionSpec[] = [
+  { name: 'exercise-keys', kind: 'string', arg: 'embed|omit', help: 'Carry exercise answer keys in digital output (embed, default) or omit them for server-side grading (omit)' },
+  { name: 'answer-key', kind: 'string', arg: 'FILE', help: 'Write the exercise answer keys as a separate JSON file for server-side grading' },
+];
+
 export const HTML_OPTIONS: OptionSpec[] = [
   { name: 'mode', kind: 'string', arg: 'single|multi', help: 'Pages in one column (single) or side by side (multi, default)' },
   { name: 'assets', kind: 'string', arg: 'embed|folder', help: 'Pictures and fonts inside the file (embed) or beside it in assets/ (folder)' },
@@ -130,7 +135,7 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'Write the laid-out pages as an HTML page',
     usage: 'postext html <input…> [-o book.html | -o folder/]',
     description: 'A path ending in .html gets one self-contained file; any other path is a folder with index.html and assets/.',
-    options: [OUT, ...HTML_OPTIONS, HTML_SWITCHER, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    options: [OUT, ...HTML_OPTIONS, ...EXERCISE_KEY_OPTIONS, HTML_SWITCHER, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
     examples: ['postext html book.postext -o book.html', 'postext html book.postext -o site/ --mode single', 'postext html book.postext --switcher -o book.html', 'postext html book.postext --switcher --variants student,teacher --variant teacher -o book.html'],
     canvas: true,
     run: () => import('./commands/html'),
@@ -139,7 +144,7 @@ export const COMMANDS: CommandSpec[] = [
     name: 'epub',
     summary: 'Write an EPUB 3 book',
     usage: 'postext epub <input…> [-o book.epub]',
-    options: [OUT, ...EPUB_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    options: [OUT, ...EPUB_OPTIONS, ...EXERCISE_KEY_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
     examples: ['postext epub book.postext -o book.epub', 'postext epub book.postext --layout reflowable'],
     canvas: true,
     run: () => import('./commands/epub'),
@@ -528,6 +533,7 @@ export const COMMANDS: CommandSpec[] = [
       ...PDF_OPTIONS,
       ...HTML_OPTIONS,
       ...EPUB_OPTIONS,
+      ...EXERCISE_KEY_OPTIONS,
       ...IMAGE_OPTIONS,
     ],
     examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc', 'postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip', 'postext build book/ --pdf book.pdf --brf book.brf --braille-grade 2', 'postext build book/ --pdf out/{variant}/book.pdf --epub out/{variant}/book.epub --all-variants'],

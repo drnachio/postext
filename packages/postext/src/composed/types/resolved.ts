@@ -1,7 +1,7 @@
 // Composed pages: the configuration resolved by `resolvePageTemplate`.
 import type { ElementPlacement, Dimension, CalloutPaddingConfig, DesignSlot } from '../../types.js';
 import type { FrameGridCell, FrameSize, FrameOverflowConfig, FrameRulesConfig, FrameLook } from './frames.js';
-import type { ModuleWidth, PageTemplateGrid, LabelStyle } from './templates.js';
+import type { ModuleWidth, PageTemplateGrid, PageTemplatePageConfig, LabelStyle } from './templates.js';
 
 // ---------------------------------------------------------------------------
 // Configuration, resolved (`resolvePageTemplate`)
@@ -166,6 +166,8 @@ export interface ResolvedFrameGroup {
 export interface ResolvedPageTemplate {
   id: string;
   name?: string;
+  /** Optional per-template trim geometry override (#2307). */
+  page?: PageTemplatePageConfig;
   area: 'content' | 'trim' | 'bleed';
   grid?: Required<PageTemplateGrid>;
   /** In template order: the root's frames first, then each child's new ones. */

@@ -150,6 +150,22 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsFrameOutsideTitle;
     case 'decorationOverlap':
       return labels.warningsDecorationOverlapTitle;
+    case 'duplicatePageId':
+      return labels.warningsDuplicatePageIdTitle;
+    case 'duplicatePageLabel':
+      return labels.warningsDuplicatePageLabelTitle;
+    case 'pageLabelOutOfSequence':
+      return labels.warningsPageLabelOutOfSequenceTitle;
+    case 'overlayOutsideComposedPage':
+      return labels.warningsOverlayOutsideComposedPageTitle;
+    case 'overlayFrameUnknown':
+      return labels.warningsOverlayFrameUnknownTitle;
+    case 'overlayRegionMissing':
+      return labels.warningsOverlayRegionMissingTitle;
+    case 'overlayRegionOutOfBounds':
+      return labels.warningsOverlayRegionOutOfBoundsTitle;
+    case 'overlayRegionOverlap':
+      return labels.warningsOverlayRegionOverlapTitle;
     case 'folioMissing':
       return labels.warningsFolioMissingTitle;
     case 'repeatOverflow':

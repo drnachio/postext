@@ -191,6 +191,10 @@ export interface HtmlPaint extends RenderHtmlOptions {
    *  id: the exercise each belongs to, and whether it is the exercise's
    *  outer box (else a drawn area or grid). */
   exerciseBoxes?: ReadonlyMap<number, { ex: number; outer: boolean }>;
+  /** Overlay exercises whose interactive regions sit over composed pages (#2291). */
+  overlayExercises?: readonly import('../exercises/record.js').ExerciseRecord[];
+  /** Body text size in page pixels, for sizing overlay inputs (#2291). */
+  exerciseBodyPx?: number;
   /** Resolved column rule for the current page, when enabled and multi-column. */
   columnRule?: VDTColumnRule;
 }
@@ -344,8 +348,10 @@ function renderIndexed(doc: VDTDocument, options: RenderHtmlOptions): HtmlRender
   // records written once for the exercise script.
   const exercises = exerciseDataOf(doc);
   const exerciseBoxes = exerciseBoxesOf(exercises);
-  const anchorPaint: Pick<HtmlPaint, 'anchors' | 'pageIndexOffset' | 'dir' | 'lang' | 'rootLang' | 'comicCast' | 'exerciseBoxes'> = {
+  const overlayExercises = exercises?.exercises.filter((r) => r.overlay !== undefined);
+  const anchorPaint: Pick<HtmlPaint, 'anchors' | 'pageIndexOffset' | 'dir' | 'lang' | 'rootLang' | 'comicCast' | 'exerciseBoxes' | 'overlayExercises' | 'exerciseBodyPx'> = {
     ...(exerciseBoxes ? { exerciseBoxes } : {}),
+    ...(overlayExercises && overlayExercises.length > 0 ? { overlayExercises, exerciseBodyPx: exercises!.bodyPx } : {}),
     ...(doc.config.comics?.cast.length ? { comicCast: doc.config.comics.cast } : {}),
     ...(doc.anchors ? { anchors: doc.anchors } : {}),
     pageIndexOffset: doc.pageIndexOffset ?? 0,

@@ -13,7 +13,8 @@ import { paintChipRuns } from '../blocks/chip.js';
 import { drawEmbeddedResource, figureLayout, type ResourceImageMap } from '../blocks/renderResourceBlock.js';
 import { tagArtifact, tagContent, type ArtifactSpec, type StructAttrs, type StructElem } from '../structure/tagging.js';
 import { type LinkRegistry, canPdfLink, addHrefAnnotation } from '../structure/links.js';
-import { renderPathBlock } from '../vector/pathBlock.js';
+import { renderPathBlock, renderPathGroupBlock, traceOps } from '../vector/pathBlock.js';
+import { clip, clipEvenOdd, concatTransformationMatrix, endPath, popGraphicsState, pushGraphicsState, type PDFOperator } from 'pdf-lib';
 
 /** How an accessible render tags a design slot: its text goes to the
  *  element `text()` returns (created on first use), or counts as an
@@ -62,6 +63,9 @@ import {
   pushClipOutline,
   pushClipRect,
   popClip,
+  gradientShadingOps,
+  maskGradientStateOp,
+  graphicsStateOp,
   type TextOutline,
 } from '../primitives.js';
 
@@ -147,10 +151,15 @@ export function drawRoundedBox(
   const bw = style.borderColor ? Math.max(0, style.borderWidthPx) : 0;
   const solid = bw > 0 && (bw >= wPx || bw >= hPx);
   const fillHex = solid ? style.borderColor : style.backgroundColor;
+  const fillGrad = !solid ? style.backgroundGradient : undefined;
   if (radius <= 0) {
     const rect = (x: number, y: number, w: number, h: number) =>
       ({ x: x * scale, y: pageHeightPt - (y + h) * scale, width: w * scale, height: h * scale });
-    if (fillHex) {
+    if (fillGrad) {
+      pushClipRect(ctx, xPx, yPx, wPx, hPx);
+      ctx.page.pushOperators(...gradientShadingOps(ctx, fillGrad, { x: xPx, y: yPx, width: wPx, height: hPx }));
+      popClip(ctx);
+    } else if (fillHex) {
       const color = colorFromHex(fillHex, ctx.colorSpace);
       ctx.page.drawRectangle({ ...rect(xPx, yPx, wPx, hPx), color, ...opacity(alphaOf(color)) });
     }
@@ -170,7 +179,11 @@ export function drawRoundedBox(
   // downwards) from the origin passed as `x`/`y`, so anchor it at the top-left
   // corner of the page and express the corners in top-down points.
   const origin = { x: 0, y: pageHeightPt };
-  if (fillHex) {
+  if (fillGrad) {
+    pushClipOutline(ctx, { x: xPx, y: yPx, width: wPx, height: hPx, radii: [radius, radius, radius, radius] });
+    ctx.page.pushOperators(...gradientShadingOps(ctx, fillGrad, { x: xPx, y: yPx, width: wPx, height: hPx }));
+    popClip(ctx);
+  } else if (fillHex) {
     const color = colorFromHex(fillHex, ctx.colorSpace);
     ctx.page.drawSvgPath(roundedRectSvgPath(ctx, xPx, yPx, wPx, hPx, radius), { ...origin, color, ...opacity(alphaOf(color)) });
   }
@@ -382,6 +395,41 @@ function renderImageBlock(
   popFrame(ctx);
 }
 
+/** Push PDF graphics state for element-level compositing (#2288): opacity,
+ *  blend mode, clip path, soft gradient mask, and rotation about bbox centre. */
+function pushCompositing(ctx: PageCtx, block: VDTDesignSlot['blocks'][number]): boolean {
+  const comp = block.compositing;
+  if (!comp) return false;
+  const ops: PDFOperator[] = [pushGraphicsState()];
+  const gs = graphicsStateOp(ctx, {
+    ...(comp.opacity !== undefined && comp.opacity < 1 ? { ca: comp.opacity, CA: comp.opacity } : {}),
+    ...(comp.blendMode ? { bm: comp.blendMode } : {}),
+  });
+  if (gs) ops.push(gs);
+  if (comp.clipPath && comp.clipPath.subpaths.length > 0) {
+    ops.push(
+      ...traceOps(ctx, comp.clipPath.subpaths),
+      comp.clipPath.fillRule === 'evenodd' ? clipEvenOdd() : clip(),
+      endPath(),
+    );
+  }
+  if (comp.maskGradient) {
+    const sm = maskGradientStateOp(ctx, comp.maskGradient, block.bbox);
+    if (sm) ops.push(sm);
+  }
+  if (comp.rotateDeg) {
+    const cx = (block.bbox.x + block.bbox.width / 2) * ctx.scale;
+    const cy = ctx.pageHeightPt - (block.bbox.y + block.bbox.height / 2) * ctx.scale;
+    // Clockwise in screen space = negative angle in PDF y-up user space.
+    const rad = (-comp.rotateDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    ops.push(concatTransformationMatrix(cos, sin, -sin, cos, cx - cx * cos + cy * sin, cy - cx * sin - cy * cos));
+  }
+  ctx.page.pushOperators(...ops);
+  return true;
+}
+
 export function renderHeaderFooterSlot(
   ctx: PageCtx,
   slot: VDTDesignSlot,
@@ -393,52 +441,58 @@ export function renderHeaderFooterSlot(
   const linkRegistry = options?.linkRegistry;
   for (const block of slot.blocks) {
     const href = block.href && linkRegistry && canPdfLink(block.href) ? block.href : undefined;
-    if (block.kind === 'text') {
-      if (href && mark?.text && !block.artifact) {
-        const linkElem = mark.text().child('Link');
-        renderTextBlock(ctx, block, fontCache, { ...mark, text: () => linkElem }, options);
-        const contents = block.lines.map((l) => l.text).join(' ').trim() || href;
-        addHrefAnnotation(ctx, block.bbox, href, linkRegistry!, { elem: linkElem, contents });
-      } else {
-        renderTextBlock(ctx, block, fontCache, mark, options);
+    const compPushed = pushCompositing(ctx, block);
+    try {
+      if (block.kind === 'text') {
+        if (href && mark?.text && !block.artifact) {
+          const linkElem = mark.text().child('Link');
+          renderTextBlock(ctx, block, fontCache, { ...mark, text: () => linkElem }, options);
+          const contents = block.lines.map((l) => l.text).join(' ').trim() || href;
+          addHrefAnnotation(ctx, block.bbox, href, linkRegistry!, { elem: linkElem, contents });
+        } else {
+          renderTextBlock(ctx, block, fontCache, mark, options);
+          if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
+        }
+        continue;
+      }
+      if (block.kind === 'image' && block.altText && mark?.figure) {
+        // A picture that is content: a `Figure` with its alternative text,
+        // read after the slot's own text (a chapter's plate after its
+        // heading).
+        const hasText = !!mark.text && slot.blocks.some((b) => b.kind === 'text' && !b.artifact);
+        const { x, y, width, height } = block.bbox;
+        const figure = mark.figure(block.altText, figureLayout(ctx, x, y, width, height), hasText ? mark.text!() : undefined);
+        renderImageBlock(ctx, block, images, () => tagContent(ctx, figure));
+        if (href) {
+          const linkElem = figure.child('Link');
+          addHrefAnnotation(ctx, block.bbox, href, linkRegistry!, { elem: linkElem, contents: `${block.altText} (${href})` });
+        }
+        continue;
+      }
+      if (block.kind === 'box' && block.clip) {
+        // A callout stripe on a rounded frame, clipped to the frame's
+        // outline. The clip's graphics state opens first: a marked-content
+        // sequence must nest inside it, so the artifact opens after it.
+        pushClipOutline(ctx, block.clip);
+        if (mark) tagArtifact(ctx, mark.artifact);
+        renderBoxBlock(ctx, block);
+        popClip(ctx);
         if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
+        continue;
       }
-      continue;
-    }
-    if (block.kind === 'image' && block.altText && mark?.figure) {
-      // A picture that is content: a `Figure` with its alternative text,
-      // read after the slot's own text (a chapter's plate after its
-      // heading).
-      const hasText = !!mark.text && slot.blocks.some((b) => b.kind === 'text' && !b.artifact);
-      const { x, y, width, height } = block.bbox;
-      const figure = mark.figure(block.altText, figureLayout(ctx, x, y, width, height), hasText ? mark.text!() : undefined);
-      renderImageBlock(ctx, block, images, () => tagContent(ctx, figure));
-      if (href) {
-        const linkElem = figure.child('Link');
-        addHrefAnnotation(ctx, block.bbox, href, linkRegistry!, { elem: linkElem, contents: `${block.altText} (${href})` });
+      if (block.kind === 'image') {
+        renderImageBlock(ctx, block, images, mark ? () => tagArtifact(ctx, mark.artifact) : undefined);
+        if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
+        continue;
       }
-      continue;
-    }
-    if (block.kind === 'box' && block.clip) {
-      // A callout stripe on a rounded frame, clipped to the frame's
-      // outline. The clip's graphics state opens first: a marked-content
-      // sequence must nest inside it, so the artifact opens after it.
-      pushClipOutline(ctx, block.clip);
       if (mark) tagArtifact(ctx, mark.artifact);
-      renderBoxBlock(ctx, block);
-      popClip(ctx);
+      if (block.kind === 'rule') renderRuleBlock(ctx, block);
+      else if (block.kind === 'path') renderPathBlock(ctx, block);
+      else if (block.kind === 'pathGroup') renderPathGroupBlock(ctx, block);
+      else renderBoxBlock(ctx, block);
       if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
-      continue;
+    } finally {
+      if (compPushed) ctx.page.pushOperators(popGraphicsState());
     }
-    if (block.kind === 'image') {
-      renderImageBlock(ctx, block, images, mark ? () => tagArtifact(ctx, mark.artifact) : undefined);
-      if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
-      continue;
-    }
-    if (mark) tagArtifact(ctx, mark.artifact);
-    if (block.kind === 'rule') renderRuleBlock(ctx, block);
-    else if (block.kind === 'path') renderPathBlock(ctx, block);
-    else renderBoxBlock(ctx, block);
-    if (href) addHrefAnnotation(ctx, block.bbox, href, linkRegistry!);
   }
 }

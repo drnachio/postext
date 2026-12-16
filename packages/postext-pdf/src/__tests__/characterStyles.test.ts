@@ -94,4 +94,28 @@ describe('character styles in the PDF', () => {
     const written = ['feff', ...[...'página'].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0'))].join('');
     expect(content.toLowerCase()).toContain(written);
   });
+
+  it('applies character-style letterSpacing to letters in PDF output (#2290)', async () => {
+    const cfg: PostextConfig = {
+      page: { width: pt(300), height: pt(300), margins: { top: pt(30), bottom: pt(30), left: pt(24), right: pt(24) } },
+      bodyText: { fontFamily: 'Lora', fontSize: pt(12) },
+      header: { elements: [] },
+      footer: { elements: [] },
+      characterStyles: [{ id: 'wide', letterSpacing: { value: 0.3, unit: 'em' } }],
+    };
+    const doc = buildDocument({ markdown: 'plain :span[spaced letters]{style="wide"} plain' }, cfg);
+    const bytes = await renderToPdf(doc, {
+      fontProvider: async () => new Uint8Array(fontBytes),
+      accessible: false,
+    });
+    const pdf = await PDFDocument.load(bytes);
+    const page = pdf.getPage(0);
+    const contents = page.node.Contents();
+    const refs = contents instanceof PDFArray ? contents.asArray() : [contents];
+    const content = refs.map((r) => streamText(pdf, r)).join('\n');
+    // 0.3em at 12pt = 3.6pt Tc applied before the tracked segments and reset to 0 Tc after.
+    const tcMatches = [...content.matchAll(/(-?\d+(?:\.\d+)?)\s+Tc\b/g)].map((m) => Number(m[1]));
+    expect(tcMatches.some((v) => Math.abs(v - 3.6) < 0.05)).toBe(true);
+    expect(tcMatches.includes(0)).toBe(true);
+  });
 });

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 191 · A bakery menu in white ink on kraft ═════════════════════
 // https://postext.dev/en/cookbook/white-ink-kraft-menu
 // Code: MIT · Text: original (CC BY 4.0) · Paintings: diffusion models
-// Fonts: Alfa Slab One, Lora (SIL OFL 1.1) · Needs postext ≥ 1.85.1
+// Fonts: Alfa Slab One, Lora (SIL OFL 1.1) · Needs postext ≥ 1.138.5
 //
 // The menu of a bakery, a folded card of brown kraft. Kraft takes no white from the paper, so
 // the name and the course heads print in an opaque white ink, and the paintings sit on white
@@ -85,8 +85,9 @@ const cover = { ...bare, id: 'cover', advancedDesign: { enabled: true, minHeight
   ] } } };
 
 // The inside pages open on a painting across the measure, the kicker and the title in white.
+// minHeight sits on an exact multiple of the leading so the first H2 aligns across the spread.
 const opener = (id, height) => ({ ...bare, id, advancedDesign: { enabled: true,
-  minHeight: mm(height + 20), slot: { elements: [
+  minHeight: pt(LEAD * 16), slot: { elements: [
     ...mount(MARGIN, 14, MEASURE, height),
     text('kicker', '{attr.kicker}', label(7.5, col('ink')),
       at('page', 'top-left', MARGIN, 18 + height)),
@@ -96,7 +97,7 @@ const opener = (id, height) => ({ ...bare, id, advancedDesign: { enabled: true,
   ] } } });
 
 // The back: the bakery's story in brown, the hours on a white card.
-const back = { ...bare, id: 'back', advancedDesign: { enabled: true, minHeight: mm(14),
+const back = { ...bare, id: 'back', advancedDesign: { enabled: true, minHeight: pt(LEAD * 2.5),
   slot: { elements: [
     text('title', '{titleText}', { fontFamily: DISPLAY, fontSize: pt(24), lineHeight: 1,
       textTransform: 'uppercase', color: col('white') }, at('container', 'top-left')),
@@ -107,7 +108,7 @@ const dish = { id: 'dish', name: 'Dish', textAlign: 'left',
   tabStops: [{ position: 'end', align: 'end', leader: '. ' }],
   spaceBetween: pt(LEAD / 3), marginTop: pt(LEAD / 2) };
 // The story on the back: half a line between paragraphs.
-const story = { id: 'story', name: 'Story', spaceBetween: pt(LEAD / 2) };
+const story = { id: 'story', name: 'Story', spaceBetween: pt(LEAD / 2), marginTop: pt(LEAD / 3) };
 // #endregion
 
 // #region panel: the day's bake on green, its type knocked out in white
@@ -118,7 +119,7 @@ const calloutStyles = [
       boldColor: col('whiteOut'), italicColor: col('whiteOut'), textAlign: 'left',
       firstLineIndent: pt(0) } },
   // The hours: brown type on a card of white ink, the colour printed over the white.
-  { id: 'hours', background: col('white'), marginTop: pt(LEAD), marginBottom: pt(0),
+  { id: 'hours', background: col('white'), marginTop: pt(LEAD), marginBottom: pt(LEAD),
     padding: { top: mm(4), right: mm(5), bottom: mm(4), left: mm(5) },
     body: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
       boldColor: col('ink'), textAlign: 'left', firstLineIndent: pt(0),
@@ -136,7 +137,46 @@ const folio = {
 };
 // #endregion
 
-const config = () => ({
+// Screen flow: flow all four sections continuously with container-anchored mounts.
+const FLOW_W = 137;
+const sBare = { ...bare, span: 'column', breakBefore: { enabled: false } };
+const sMount = (x, y, w, h) => [
+  { kind: 'box', id: 'mount', style: { backgroundColor: col('white') },
+    placement: at('container', 'top-left', x, y, { width: mm(w), height: mm(h) }) },
+  { kind: 'image', id: 'photo', resourceId: '{attr.photo}', fit: 'cover',
+    placement: at('container', 'top-left', x + 4, y + 4, { width: mm(w - 8), height: mm(h - 8) }) },
+];
+const screen = {
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false } }] },
+  headingStyles: [
+    { ...sBare, id: 'cover', marginBottom: mm(6), advancedDesign: { enabled: true,
+      minHeight: mm(112), slot: { elements: [
+        text('title', '{titleText}', { fontFamily: DISPLAY, fontSize: pt(40), lineHeight: 0.92,
+          textTransform: 'uppercase', align: 'center', color: col('white') },
+        at('container', 'top-left', 0, 2, { width: mm(FLOW_W) })),
+        text('since', '{attr.since}', { ...label(8, col('ink')), align: 'center' },
+          at('#title', 'below', 0, 2.5, { width: mm(FLOW_W) })),
+        ...sMount((FLOW_W - 68) / 2, 30, 68, 68),
+        text('address', '{attr.address}', { fontFamily: SERIF, italic: true,
+          fontSize: pt(10), lineHeight: 1.35, color: col('ink'), align: 'center' },
+        at('container', 'top-left', 0, 102, { width: mm(FLOW_W) })),
+      ] } } },
+    { ...sBare, id: 'wide', marginTop: mm(10), advancedDesign: { enabled: true,
+      minHeight: mm(78), slot: { elements: [
+        ...sMount(0, 0, FLOW_W, 58),
+        text('kicker', '{attr.kicker}', label(7.5, col('ink')),
+          at('container', 'top-left', 0, 62)),
+        text('title', '{titleText}', { fontFamily: DISPLAY, fontSize: pt(24), lineHeight: 1,
+          textTransform: 'uppercase', color: col('white') },
+        at('#kicker', 'below', 0, 1.5, { width: mm(FLOW_W) })),
+      ] } } },
+    { ...back, ...sBare, marginTop: mm(10) },
+  ],
+};
+
+const resourceTypes = [{ id: 'painting', name: '', captionPrefix: '', numberingTemplate: '' }];
+
+const config = {
   locale: t({ en: 'en-gb', es: 'es' }),
   colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
@@ -145,16 +185,17 @@ const config = () => ({
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), textAlign: 'left', firstLineIndent: pt(0),
-    hyphenation: { enabled: false }, avoidWidows: true, avoidOrphans: true },
+    hyphenation: { enabled: false }, avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: DISPLAY, fontWeight: 400, color: col('white'), levels: [
     { level: 1, span: 'page', breakBefore: { enabled: true, parity: 'any' } },
     { level: 2, fontSize: pt(12), lineHeight: pt(LEAD), letterSpacing: pt(1.2),
       textTransform: 'uppercase', marginTop: pt(LEAD), marginBottom: pt(0) }] },
-  headingStyles: [cover, opener('wide', 54), opener('square', 56), back],
-  paragraphStyles: [dish, story], calloutStyles,
+  headingStyles: [cover, opener('wide', 54), back],
+  paragraphStyles: [dish, story], calloutStyles, resourceTypes,
   print: PRINT,
   header: { elements: [] }, footer: { elements: [] }, folio,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -162,7 +203,6 @@ const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookboo
 const painting = (id, [w, h], altText) => ({ id, typeId: 'painting', kind: 'bitmap',
   createdAt: 0, updatedAt: 0, bitmap: { fileId: `${id}.jpg`, format: 'jpeg', width: w,
     height: h }, altText });
-const resourceTypes = [{ id: 'painting', name: '', captionPrefix: '', numberingTemplate: '' }];
 const resources = [
   painting('loaf', [700, 683], t({ en: 'A round sourdough loaf with a floured, cross-cut crust, '
     + 'painted in gouache.', es: 'Una hogaza redonda de masa madre con la corteza enharinada '
@@ -170,8 +210,9 @@ const resources = [
   painting('pastries', [900, 396], t({ en: 'A croissant, a glazed cinnamon roll and a slice of '
     + 'almond cake.', es: 'Un cruasán, una caracola de canela glaseada y una porción de tarta '
     + 'de almendra.' })),
-  painting('coffee', [600, 600], t({ en: 'A white cup of milky coffee on a saucer, a spoon '
-    + 'beside it.', es: 'Una taza blanca de café con leche en su plato, con la cucharilla.' })),
+  painting('coffee', [900, 396], t({ en: 'A white cup of milky coffee on a saucer beside a small '
+    + 'espresso cup and a silver spoon.', es: 'Una taza blanca de café con leche en su plato junto '
+    + 'a una tacita de espresso y una cucharilla de plata.' })),
 ];
 await Promise.all([loadImage('loaf.jpg', asset('loaf-700.jpg')),
   loadImage('pastries.jpg', asset('pastries-900.jpg')),
@@ -181,8 +222,7 @@ await Promise.all([loadImage('loaf.jpg', asset('loaf-700.jpg')),
 const FONTS = { 'Alfa Slab One': ['400'], Lora: ['400', '400i', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown, resources }, { ...config(), resourceTypes },
-  kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Horno Alto · a bakery menu in white ink on kraft',
   es: 'Horno Alto · una carta de panadería en tinta blanca sobre kraft' }) });
 offerPdf(() => renderToPdf(doc, { fontProvider: fontsourceProvider, resourceBytes: imageBytes,

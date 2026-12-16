@@ -767,3 +767,6 @@ markdown: { compat: 'none' },
 ```
 
 تُثبَّت الإعدادات المحفوظة تحت `configVersion` 22 أو ما قبله على `markdown: { compat: 'none' }` عند قراءتها (`pinLegacyMarkdown`)، ما لم يُعرف أن فصولها خالية من هذه البنى كلها، فلا يتغيّر أي كتاب محفوظ في صفحاته (انظر [الحزم التي كتبها postext 1.4 أو ما قبله](/ar/docs/configuration-bundles#الحزم-التي-كتبها-postext-14-أو-ما-قبله)). وتُثبَّت الإعدادات المحفوظة تحت `configVersion` 26 أو ما قبله بالطريقة نفسها على `markdown: { mathml: false }` (`pinLegacyMathML`) إذا أمكن أن يحوي أحد الفصول `<math`، أو إذا لم تُمرَّر الفصول. ولا تحتفظ الإعدادات المحفوظة بالمفتاح `markdown` إلا إذا كانت قيمة `compat` هي `'none'` أو قيمة `mathml` هي `false`. ويضبطه سطر الأوامر لتشغيل واحد عبر `--markdown gfm|none` (انظر [سطر الأوامر](/ar/docs/command-line#خيارات-لكل-كتاب)).
+### تباعد الكلمات وفواصل الأسطر المحددة
+
+منذ postext 1.140 يمكنك ضبط `wordSpacing` و`minWordSpacing` و`maxWordSpacing` في النص والأنماط والعناوين والإطارات، كما يحفظ `{breaks="..."}` (مع `lineBreakHash` و`stampGivenBreakHashes`) فواصل الأسطر الدقيقة دون كسر نسخ النص في PDF (`/ActualText`) وHTML.

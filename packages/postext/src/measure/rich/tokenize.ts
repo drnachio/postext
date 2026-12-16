@@ -79,10 +79,15 @@ function charStyleChangesFace(look: CharStyleLook | undefined): boolean {
 function applyCharStyle(tokens: RichToken[], from: number, run: NonNullable<InlineSpan['charStyle']>): void {
   const segRun: VDTSegmentCharStyle = { id: run.id, style: run.style };
   const track = run.look?.letterSpacingPx ?? 0;
+  const wordSpace = run.look?.wordSpacingPx ?? 0;
   for (let k = from; k < tokens.length; k++) {
     const t = tokens[k]!;
     t.charStyle = segRun;
-    if (track === 0 || t.mathRender || t.swatch || t.chip) continue;
+    if (t.mathRender || t.swatch || t.chip) continue;
+    if (wordSpace !== 0 && t.kind === 'space' && !t.fixedGlue) {
+      t.width = Math.max(0, t.width + wordSpace);
+    }
+    if (track === 0) continue;
     t.charTracking = track;
     t.width += track * graphemeCount(t.text);
     if (t.hyphenWidth !== undefined) t.hyphenWidth += track;
@@ -115,6 +120,8 @@ export function tokenizeSpans(
    *  the document's `cjk.wordBreak`): a word that holds CJK characters does
    *  not break between two letters (#705). */
   keepAll = false,
+  /** Extra space added to ordinary word spaces (px, #2290). */
+  wordSpacingPx = 0,
 ): RichToken[] {
   const tokens: RichToken[] = [];
   // Which characters of the joined text sit in a compound, a word (across
@@ -352,7 +359,9 @@ export function tokenizeSpans(
           ...(isSpace ? {} : scFields),
           ...contextFields,
           kind: isSpace ? 'space' : 'text',
-          width: (inScript ? inScript(word) : textWidth(word, font, sc && !isSpace)) + (untracked ? 0 : track(word)),
+          width: isSpace && wordSpacingPx !== 0
+            ? Math.max(0, (inScript ? inScript(word) : textWidth(word, font, false)) + (untracked ? 0 : track(word)) + wordSpacingPx)
+            : (inScript ? inScript(word) : textWidth(word, font, sc && !isSpace)) + (untracked ? 0 : track(word)),
         });
       }
     }

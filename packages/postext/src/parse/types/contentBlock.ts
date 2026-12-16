@@ -265,6 +265,9 @@ export interface ContentBlock {
    *  with this id (`[^id]: text`, the `[^id]:` left out of `text`). The
    *  layout takes it out of the flow and sets it as a note. */
   footnoteDef?: string;
+  /** Paragraph-level given line breaks (`{breaks="…"}`, #2285): break offsets
+   *  with optional forced discretionary hyphens and per-line edit hashes. */
+  givenBreaks?: readonly import('../../measure/breaks/givenBreaks.js').GivenLineBreak[];
   /** On the definition of a link note (#1302, `links.show: 'qr' | 'both'`):
    *  the address its QR code opens. The note is measured beside the code
    *  and is at least as tall as it. */

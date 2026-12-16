@@ -335,8 +335,11 @@ class DocWalker {
         this.newFile('chapter');
       }
       if (!this.file) this.newFile('chapter');
-      this.book.pages.set(bookIndex, { loc: { file: this.file!, id: '' }, label: page.pageLabel || String(page.pageNumberValue) });
-      this.pendingPages.push(bookIndex);
+      const refLabel = page.explicitPageLabel ? page.pageLabel : (page.pageLabel || String(page.pageNumberValue));
+      if (refLabel !== '') {
+        this.book.pages.set(bookIndex, { loc: { file: this.file!, id: '' }, label: refLabel });
+        this.pendingPages.push(bookIndex);
+      }
       for (const col of page.columns) {
         for (const block of col.blocks) this.place(block, this.root);
       }
@@ -860,12 +863,17 @@ class DocWalker {
         .join(' ');
       node.inl.push(...pages, { t: 'text', text, fmt: {} });
     }
-    this.record(block, top);
     const label = plainText(node.inl);
+    let tail = top;
     if (design && (block.sourceTitle !== undefined || block.lines.length > 0)) {
       if (design === pageOpener) this.consumedOpeners.add(block.pageIndex);
-      state.nodes.push(...headingDesignNodes(design, block, this.config, label, this.book));
+      const extra = headingDesignNodes(design, block, this.config, label, this.book);
+      if (extra.length > 0) {
+        state.nodes.push(...extra);
+        tail = this.topOf(state, extra[extra.length - 1]!);
+      }
     }
+    this.record(block, tail);
     file.title ??= label;
     const style = block.headingStyleId ? this.config.headingStyles.find((s) => s.id === block.headingStyleId) : undefined;
     const navDepth = Math.max(3, ...this.config.toc.levels.map((l) => l.level));

@@ -29,6 +29,7 @@
       "running-heads",
       "resources",
       "color-palette",
+      "screen-overrides",
       "pdf-export",
       "canvas-rendering"
     ]
@@ -38,8 +39,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.93.0",
-    "postextPdf": "1.93.0"
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0"
   },
   "kit": [
     "core",
@@ -75,10 +76,7 @@
       25,
       37,
       38
-    ],
-    "expect": {
-      "raggedLines": 3
-    }
+    ]
   },
   "downloads": {
     "pdf": true
@@ -149,5 +147,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-23",
-  "updated": "2026-11-23"
+  "updated": "2026-12-16"
 }

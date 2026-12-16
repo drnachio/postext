@@ -20,7 +20,7 @@ El joven vaciló un instante; un sudor frío corrió por sus miembros; sus pupil
 
 —Si lo fueses... te amaría... te amaría como te amo ahora, como es mi destino amarte, hasta más allá de esta vida, si hay algo más allá de ella.
 
-—Fernando —dijo la hermosa entonces con una voz semejante a una música—: yo te amo más aún que tú me amas; yo, que desciendo hasta un mortal, siendo un espíritu puro. No soy una mujer como las que existen en la tierra; soy una mujer digna de ti, que eres, superior a los demás hombres. Yo vivo en el fondo de estas aguas; incorpórea como ellas, fugaz y trasparente, hablo con sus rumores y ondulo con sus pliegues. Yo no castigo al que osa turbar la fuente donde moro; antes le premio con mi amor, como a un mortal superior a las supersticiones del vulgo, como a un amante capaz de comprender mi cariño extraño y misterioso.
+—Fernando —dijo la hermosa entonces con una voz semejante a una música—: yo te amo más aún que tú me amas; yo, que desciendo hasta un mortal, siendo un espíritu puro. No soy una mujer como las que existen en la tierra; soy una mujer digna de ti, que eres superior a los demás hombres. Yo vivo en el fondo de estas aguas; incorpórea como ellas, fugaz y trasparente, hablo con sus rumores y ondulo con sus pliegues. Yo no castigo al que osa turbar la fuente donde moro; antes le premio con mi amor, como a un mortal superior a las supersticiones del vulgo, como a un amante capaz de comprender mi cariño extraño y misterioso.
 
 Mientras ella hablaba así, el joven, absorto en la contemplación de su fantástica hermosura, atraído como por una fuerza desconocida, se aproximaba más y más al borde de la roca. La mujer de los ojos verdes prosiguió así:
 

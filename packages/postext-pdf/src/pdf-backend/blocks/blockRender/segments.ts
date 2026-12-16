@@ -21,7 +21,7 @@ import { drawStyledWordPx, drawShapedTextPx } from '../../text/shapedText.js';
 import { segmentOffsets, segmentLanguages, wordParts } from '../../text/directedLine.js';
 import { needsComplexShaping } from '../../../complexShaping.js';
 import { withSegmentLanguage } from '../../../shapingLanguage.js';
-import { repeatedHyphenSegment, isDirected } from './lineText.js';
+import { repeatedHyphenSegment, addedHyphenSegment, isDirected } from './lineText.js';
 import type { CapLead } from './markers.js';
 
 /** The link destination of a footnote of the document being drawn
@@ -213,6 +213,7 @@ export function renderSegments(
   // Abbreviations read as their expansion, headwords as labels (#1988).
   const gloss = new GlossTags(elem);
   const repeatedAt = repeatedHyphenSegment(line, segments);
+  const addedAt = addedHyphenSegment(line, segments);
   const composed = line.cjkComposed === true || ctx.vertical !== undefined;
   const directed = isDirected(line);
   // The order segments are laid out in, left to right (by default
@@ -375,9 +376,14 @@ export function renderSegments(
     // A ruby base is the `RB` of a `Ruby` whose `RT` holds its reading (#194).
     const holder = link ?? pageElem ?? uriElem ?? textElem;
     const rubyElem = composed && seg.ruby && holder ? holder.child('Ruby') : undefined;
-    // The hyphen repeated from the line before is painted but not read; a
-    // run a character style set in capitals reads as it was written.
+    // The hyphen repeated from the line before and any break-added trailing
+    // discretionary hyphen (#2285) are painted but omitted from `/ActualText`;
+    // a run a character style set in capitals reads as it was written.
     let actualText = i === repeatedAt ? seg.text.slice(1) : seg.sourceText;
+    if (i === addedAt) {
+      const base = actualText ?? seg.text;
+      if (/[-\u2010]$/.test(base)) actualText = base.slice(0, -1);
+    }
     let capHolder: StructElem | undefined;
     if (capPrefix !== undefined || capRest > 0) {
       const at = Math.min(capRest, seg.text.length);
@@ -392,6 +398,8 @@ export function renderSegments(
     // styles. The kashidas justification inserted are painted, not read.
     // A word with no letter is shaped in the script the layout measured it
     // in (`scriptContext`, #725), by HarfBuzz or by fontkit.
+    const segTrack = seg.tracking !== undefined && !composed && !seg.sideMarker;
+    if (segTrack) setTrackingPx(ctx, tracking + seg.tracking!);
     const shaped = !seg.sideMarker && (seg.runs !== undefined || (directed && (seg.rtl || needsComplexShaping(seg.text))))
       && withSegmentLanguage(seg.lang, () => paintInScript(ctx, seg.scriptContext, () => paintShapedSegment(ctx, seg, x, baseline + (seg.baselineShift ?? 0), font, size, color, block, fontCache, actualText, kashidaOf(seg, line))));
     if (seg.sideMarker) {
@@ -407,6 +415,7 @@ export function renderSegments(
         else paintComposedText(ctx, seg, x, baseline, font, size, color, colorHex, actualText, tracking, fontCache, blockFont, rubyElem, holder);
       }, true);
     }
+    if (segTrack) setTrackingPx(ctx, tracking);
     if (seg.pageLink !== undefined && linkRegistry) {
       const { scale, pageHeightPt } = ctx;
       linkRegistry.addPageLink(

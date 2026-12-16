@@ -5,7 +5,7 @@
 import type { VDTDocument } from '../vdt.js';
 import { fontStringFamilies, parseFontString, type FontFaceRequest } from '../measure/fontString.js';
 import { faceRequestKey, GLYPH_PROBE_FAMILY, isGenericFamily } from './faces.js';
-import { addLines, defaultSources, GLYPH_FALLBACK_LISTED, skippedChar, symbolFontHas, type Add, type GlyphFallbackOptions } from './glyphFallback.js';
+import { defaultSources, GLYPH_FALLBACK_LISTED, readBlockTexts, skippedChar, symbolFontHas, type Add, type GlyphFallbackOptions } from './glyphFallback.js';
 
 /** Characters a face lacks, in one block of one page: where a
  *  `glyphFallback` names a face, this says which paragraph sets them. The
@@ -136,19 +136,7 @@ export function glyphFallbackPlaces(doc: VDTDocument, options: Pick<GlyphFallbac
         if (!e) found.set(c.key, (e = { face: c.face, chars: [], rest: c.rest }));
         for (const ch of lacking) if (!e.chars.includes(ch)) e.chars.push(ch);
       };
-      addLines(block.lines, block.fontString, block.boldFontString, block.italicFontString, block.boldItalicFontString, add);
-      const rb = block.resourceBlock;
-      if (rb) {
-        addLines(rb.captionLines, rb.captionFontString, rb.captionBoldFontString, rb.captionItalicFontString, rb.captionBoldItalicFontString, add);
-        addLines(rb.noteLines, rb.noteFontString, rb.noteBoldFontString, rb.noteItalicFontString, rb.noteBoldItalicFontString, add);
-        const t = rb.table;
-        if (t) {
-          for (const cell of t.cells) {
-            if (cell.isHeader) addLines(cell.lines, t.headerFontString, t.headerBoldFontString, t.headerItalicFontString, t.headerBoldItalicFontString, add);
-            else addLines(cell.lines, t.fontString, t.boldFontString, t.italicFontString, t.boldItalicFontString, add);
-          }
-        }
-      }
+      readBlockTexts(block, add);
       for (const e of found.values()) {
         // The characters by the family that draws them: those no family of
         // the list has (the PDF's empty boxes) apart from the others.

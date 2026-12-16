@@ -72,6 +72,8 @@ export interface BodyTextConfig {
   maxWordSpacing?: number;
   /** Min word-spacing when justifying, as a multiplier of the normal space width. */
   minWordSpacing?: number;
+  /** Extra space added to ordinary word spaces, as CSS `word-spacing` (#2290); `em` is relative to `fontSize`. Default `0`. */
+  wordSpacing?: Dimension;
   /** Most tracking a justified line may take, in thousandths of an em
    *  either way (the InDesign unit: 10 = 0.01 em per character), when its
    *  word spaces alone would set it past `maxWordSpacing` or

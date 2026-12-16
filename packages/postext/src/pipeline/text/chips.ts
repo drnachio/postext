@@ -62,6 +62,7 @@ export function resolveCharStyleLook(style: ResolvedCharacterStyleConfig, dpi: n
     ...(style.fontWeight !== undefined ? { fontWeight: style.fontWeight } : {}),
     ...(style.italic ? { italic: true } : {}),
     ...(style.letterSpacing ? { letterSpacingPx: dimensionToPx(style.letterSpacing, dpi, baseFontSizePx) } : {}),
+    ...(style.wordSpacing ? { wordSpacingPx: dimensionToPx(style.wordSpacing, dpi, baseFontSizePx) } : {}),
     ...(style.smallCaps ? { smallCaps: true } : {}),
     ...(style.textTransform === 'uppercase' ? { uppercase: true } : {}),
   };

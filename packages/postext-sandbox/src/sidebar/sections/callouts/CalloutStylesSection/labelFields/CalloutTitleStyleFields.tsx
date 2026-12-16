@@ -99,6 +99,17 @@ export function CalloutTitleStyleFields({ style, resolved, onChange, onResetFiel
           onReset={() => resetGroupField('titleStyle', 'letterSpacing')}
         />
         <DimensionInput
+          label={labels.bodyWordSpacing}
+          value={resolved.titleStyle.wordSpacing ?? { value: 0, unit: 'em' }}
+          onChange={(v) => title({ wordSpacing: v.value === 0 ? undefined : v })}
+          min={-0.5}
+          step={0.01}
+          units={TRACKING_UNITS}
+          tooltip={labels.bodyWordSpacingTooltip}
+          isDefault={groupUnset('titleStyle', 'wordSpacing')}
+          onReset={() => resetGroupField('titleStyle', 'wordSpacing')}
+        />
+        <DimensionInput
           label={labels.calloutStyleTitleIndent}
           value={resolved.titleStyle.indent}
           onChange={(v) => title({ indent: v })}

@@ -47,6 +47,8 @@ export interface CharStyleLook {
   italic?: boolean;
   /** Tracking added after every character, px. */
   letterSpacingPx?: number;
+  /** Extra space added to ordinary word spaces, px (#2290). */
+  wordSpacingPx?: number;
   smallCaps?: boolean;
   uppercase?: boolean;
 }

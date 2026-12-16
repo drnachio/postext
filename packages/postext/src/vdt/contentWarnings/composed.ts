@@ -114,6 +114,27 @@ export type ComposedPageWarning =
     overflowMm: number;
     configPath: string;
   }
+  /** Two composed pages declare the same stable `id` (#2287). */
+  | {
+    kind: 'duplicatePageId';
+    id: string;
+    firstPageIndex: number;
+  }
+  /** Two pages print the same non-empty `pageLabel` when an explicit
+   *  `::::page{label="…"}` is used (#2287). */
+  | {
+    kind: 'duplicatePageLabel';
+    label: string;
+    firstPageIndex: number;
+  }
+  /** An explicit `::::page{label="…"}` breaks monotonic +1 progression in
+   *  its numbering kind (#2287). */
+  | {
+    kind: 'pageLabelOutOfSequence';
+    label: string;
+    previousLabel: string;
+    expectedLabel: string;
+  }
   /** A frame's `overflow.continueIn: 'page:<id>'` (#917) names no page
    *  fence `::::page{id=…}` after the fence the story is on (`target`, its
    *  `{attr.x}` read; `before`: the fence is there, but before or at this
@@ -137,4 +158,17 @@ export type ComposedPageWarning =
    *  page), or the fence lacks `spread` and the template is a spread
    *  (`fence: false`, `templateSpread: true`; it is laid over two facing
    *  pages, as the template says). */
-  | { kind: 'spreadMismatch'; template: string; fenceIndex: number; fence: boolean; templateSpread: boolean };
+  | { kind: 'spreadMismatch'; template: string; fenceIndex: number; fence: boolean; templateSpread: boolean }
+  /** An overlay exercise (`:::exercise{overlay}`, #2291) was written
+   *  outside any `::::page` fence and was ignored. */
+  | { kind: 'overlayOutsideComposedPage'; exercise: number; anchor?: string }
+  /** An overlay exercise region or bar named a frame (`at="#name"`,
+   *  `bar="#name"`) that does not exist on the composed page (#2291). */
+  | { kind: 'overlayFrameUnknown'; template: string; frame: string; slot?: string; fenceIndex: number; known: string[] }
+  /** An overlay exercise slot specified neither `at="#frame"` nor a valid
+   *  `rect="x y w h"` region (#2291). */
+  | { kind: 'overlayRegionMissing'; template: string; slot: string; fenceIndex: number }
+  /** An overlay exercise region extends past the page trim box (#2291). */
+  | { kind: 'overlayRegionOutOfBounds'; template: string; slot: string; fenceIndex: number; excessMm: number }
+  /** Two overlay exercise regions on the same composed page overlap (#2291). */
+  | { kind: 'overlayRegionOverlap'; template: string; slot: string; withSlot: string; fenceIndex: number; overlapMm2: number };

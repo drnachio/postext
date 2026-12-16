@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "die-cut-window-cover",
-  "sourceHash": "db0b9cbcc758f72aff1e4060069c7b536cb4278ff9998ddeee32fd6b5e1f2e6b",
+  "sourceHash": "cedd4f24729271af8dbb6f6a9db44cbafb2ae955f8cf50bd39014c61ad94644d",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:48.881Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T12:55:10.996Z",
   "variants": {
     "en": {
-      "hash8": "a4fe9216",
-      "vdtHash": "eaff66d7c79a01d5bbf337a093e49b4c419977e0",
+      "hash8": "25313229",
+      "vdtHash": "43137e76425358b57b3aaf26ce63252bde4d34df",
       "timings": {
-        "importMs": 2871,
-        "fontsMs": 282,
+        "importMs": 2123,
+        "fontsMs": 90,
         "buildMs": 8,
-        "totalMs": 7835,
+        "totalMs": 3723,
         "builds": 2
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "EB Garamond"
         ],
         "pages": 10,
-        "ownLines": 179
+        "ownLines": 178
       },
       "pages": [
         {
@@ -82,7 +82,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 19908,
+          "bytes": 23320,
           "alt": "Opening page 4: Note on the text."
         },
         {
@@ -93,8 +93,19 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 135686,
+          "bytes": 135558,
           "alt": "Opening page 5: The Oval Portrait."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 150820,
+          "alt": "Page 6."
         },
         {
           "n": 7,
@@ -104,7 +115,7 @@
           "h": 1500,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 155372,
+          "bytes": 155376,
           "alt": "Page 7."
         },
         {
@@ -115,7 +126,7 @@
           "h": 1500,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 114354,
+          "bytes": 114376,
           "alt": "Page 8."
         },
         {
@@ -137,7 +148,7 @@
           "h": 1500,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 260362,
+          "bytes": 259374,
           "alt": "Opening page 10: About the tale."
         }
       ],
@@ -155,15 +166,15 @@
           4
         ],
         [
-          null,
-          5
+          5,
+          6
         ],
         [
-          6,
-          7
+          7,
+          8
         ],
         [
-          8,
+          9,
           null
         ]
       ],
@@ -181,18 +192,18 @@
       },
       "pdf": {
         "file": "die-cut-window-cover.pdf",
-        "bytes": 726584,
+        "bytes": 726661,
         "pages": 10
       },
       "sandbox": {
         "file": "die-cut-window-cover.postext",
-        "bytes": 578639,
+        "bytes": 575165,
         "folio": "8dbeafb0",
         "chapters": [
           {
             "pages": 10,
-            "hash": "9f3b4aa98d80d625",
-            "lines": "c31675169ad15234"
+            "hash": "84c95265af1e9627",
+            "lines": "8bf865716d53175b"
           }
         ]
       },
@@ -221,6 +232,7 @@
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
           "bodyText.paragraphSpacing",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
           "colorPalette",
           "colorPalette[].id",
@@ -281,11 +293,6 @@
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
-          "headingStyles[].bodyStyle",
-          "headingStyles[].bodyStyle.color",
-          "headingStyles[].bodyStyle.fontSize",
-          "headingStyles[].bodyStyle.lineHeight",
-          "headingStyles[].bodyStyle.textAlign",
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
@@ -323,6 +330,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.dieCuts",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -349,6 +365,7 @@
           "paragraphStyles[].hyphenation",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign",
           "print",
           "print.convertImages",
@@ -368,14 +385,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "print"
         ],
-        "configLeaves": 321,
-        "designElements": 12,
+        "configLeaves": 457,
+        "designElements": 17,
         "directives": [
           ":::paragraphs"
         ],
@@ -431,6 +449,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "unnumbered-headings"
@@ -443,27 +462,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.97
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "info",
-            "detail": "capture.expect.imageMb states 1.5 MB, and the edition weighs 1.26 MB: state 1.3 MB"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 35 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -483,13 +487,13 @@
       }
     },
     "es": {
-      "hash8": "af164bd6",
-      "vdtHash": "1c1b36b87d096a8c5c61b84f8c010ac078317589",
+      "hash8": "20498dc2",
+      "vdtHash": "def324f729b779ef347021a0b518fe7097095aa2",
       "timings": {
-        "importMs": 2365,
-        "fontsMs": 308,
-        "buildMs": 11,
-        "totalMs": 7668,
+        "importMs": 2119,
+        "fontsMs": 85,
+        "buildMs": 10,
+        "totalMs": 3710,
         "builds": 2
       },
       "specimen": {
@@ -510,7 +514,7 @@
           "EB Garamond"
         ],
         "pages": 10,
-        "ownLines": 179
+        "ownLines": 178
       },
       "pages": [
         {
@@ -554,7 +558,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 23996,
+          "bytes": 28030,
           "alt": "Página de apertura 4: Nota sobre el texto."
         },
         {
@@ -567,6 +571,17 @@
           "strip": "p05.s.webp",
           "bytes": 133676,
           "alt": "Página de apertura 5: El retrato oval."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 147626,
+          "alt": "Página 6."
         },
         {
           "n": 7,
@@ -587,7 +602,7 @@
           "h": 1500,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 105880,
+          "bytes": 105860,
           "alt": "Página 8."
         },
         {
@@ -609,7 +624,7 @@
           "h": 1500,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 261656,
+          "bytes": 261078,
           "alt": "Página de apertura 10: Sobre el cuento."
         }
       ],
@@ -627,15 +642,15 @@
           4
         ],
         [
-          null,
-          5
+          5,
+          6
         ],
         [
-          6,
-          7
+          7,
+          8
         ],
         [
-          8,
+          9,
           null
         ]
       ],
@@ -653,18 +668,18 @@
       },
       "pdf": {
         "file": "die-cut-window-cover.pdf",
-        "bytes": 731034,
+        "bytes": 731467,
         "pages": 10
       },
       "sandbox": {
         "file": "die-cut-window-cover.postext",
-        "bytes": 578721,
+        "bytes": 574932,
         "folio": "8dbeafb0",
         "chapters": [
           {
             "pages": 10,
-            "hash": "4849e71ec8bf6486",
-            "lines": "be85d6c59e85fa55"
+            "hash": "2f38a790aaaa4e10",
+            "lines": "75307d3ac34a7b4c"
           }
         ]
       },
@@ -693,6 +708,7 @@
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
           "bodyText.paragraphSpacing",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
           "colorPalette",
           "colorPalette[].id",
@@ -753,11 +769,6 @@
           "headingStyles[].advancedDesign.enabled",
           "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
-          "headingStyles[].bodyStyle",
-          "headingStyles[].bodyStyle.color",
-          "headingStyles[].bodyStyle.fontSize",
-          "headingStyles[].bodyStyle.lineHeight",
-          "headingStyles[].bodyStyle.textAlign",
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
@@ -795,6 +806,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.dieCuts",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -821,6 +841,7 @@
           "paragraphStyles[].hyphenation",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
+          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign",
           "print",
           "print.convertImages",
@@ -840,14 +861,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "print"
         ],
-        "configLeaves": 321,
-        "designElements": 12,
+        "configLeaves": 457,
+        "designElements": 17,
         "directives": [
           ":::paragraphs"
         ],
@@ -903,6 +925,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "unnumbered-headings"
@@ -921,21 +944,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "info",
-            "detail": "capture.expect.imageMb states 1.5 MB, and the edition weighs 1.25 MB: state 1.25 MB"
-          },
-          {
-            "check": "C20",
-            "severity": "warn",
-            "detail": "card.480.webp weighs 35 KB (aim for ≤ 35 KB; capture.expect.cardKb states the figure of a painted card)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

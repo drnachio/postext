@@ -2,6 +2,7 @@
 // connectors, unknown keys, path data, box shapes, anchors, box style
 // chains and label icons (#1276: split out of configWarnings.ts).
 import type { PostextConfig, DesignPathElement, CalloutLabelIconConfig } from '../../types.js';
+import { DESIGN_BLEND_MODES } from '../../types/fill.js';
 import type { ConfigWarning } from '../../vdt.js';
 import { configDesignSlots } from '../../design/slots.js';
 import { type UnknownKey, designElementUnknownKeys, DOTTED_PATH } from '../../design/elementKeys.js';
@@ -358,6 +359,84 @@ export function collectDesignLinkWarnings(config: PostextConfig): ConfigWarning[
       if (trimmed === '' || trimmed.includes('{')) return;
       if (linkHref(trimmed) === undefined) {
         out.push({ kind: 'unknownConfigValue', path: `${slot.path}.elements[${i}].link`, value: trimmed, used: '' });
+      }
+    });
+  }
+  return out;
+}
+
+const FILL_RULES = ['nonzero', 'evenodd'] as const;
+const STROKE_CAPS = ['butt', 'round', 'square'] as const;
+const STROKE_JOINS = ['miter', 'round', 'bevel'] as const;
+
+/** Compositing and path paint properties on design elements (#2288):
+ *  `opacity`, `fillOpacity`, `strokeOpacity`, `blendMode`, `fillRule`,
+ *  `cap`, `join`, and `clip.path`. */
+export function collectDesignCompositingWarnings(config: PostextConfig): ConfigWarning[] {
+  const out: ConfigWarning[] = [];
+  const checkChoice = (path: string, value: unknown, choices: readonly string[], used: string): void => {
+    if (value === undefined || (typeof value === 'string' && choices.includes(value))) return;
+    const suggestion = typeof value === 'string' ? closestKey(value, choices) : undefined;
+    out.push({ kind: 'unknownConfigValue', path, value: String(value), used, ...(suggestion ? { suggestion } : {}) });
+  };
+  for (const slot of configDesignSlots(config)) {
+    slot.slot.elements.forEach((el, i) => {
+      const e = el as unknown as Record<string, unknown> | null;
+      if (!e || typeof e !== 'object' || e.kind === 'connector' || e.kind === 'cut') return;
+      const path = `${slot.path}.elements[${i}]`;
+      const op = opacityWarning(e.opacity, `${path}.opacity`);
+      if (op) out.push(op);
+      checkChoice(`${path}.blendMode`, e.blendMode, DESIGN_BLEND_MODES, 'normal');
+      if (e.clip && typeof e.clip === 'object') {
+        const clip = e.clip as { kind?: unknown; d?: unknown; viewBox?: unknown; fillRule?: unknown };
+        checkChoice(`${path}.clip.kind`, clip.kind, ['rect', 'path'], 'rect');
+        if (clip.kind === 'path') {
+          const parsed = typeof clip.d === 'string' ? parseSvgPath(clip.d) : undefined;
+          if (!parsed?.ok) {
+            const text = typeof clip.d === 'string' ? clip.d : String(clip.d);
+            const sample = text.length > PATH_DATA_SAMPLE ? `${text.slice(0, PATH_DATA_SAMPLE - 1)}…` : text;
+            out.push({ kind: 'unknownConfigValue', path: `${path}.clip.d`, value: sample, used: '' });
+          }
+          if (clip.viewBox !== undefined && !pathViewBox(clip.viewBox as [number, number])) {
+            out.push({ kind: 'unknownConfigValue', path: `${path}.clip.viewBox`, value: JSON.stringify(clip.viewBox) ?? String(clip.viewBox), used: '' });
+          }
+          checkChoice(`${path}.clip.fillRule`, clip.fillRule, FILL_RULES, 'nonzero');
+        }
+      }
+      if (e.kind === 'path') {
+        const fillOp = opacityWarning(e.fillOpacity, `${path}.fillOpacity`);
+        if (fillOp) out.push(fillOp);
+        const strokeOp = opacityWarning(e.strokeOpacity, `${path}.strokeOpacity`);
+        if (strokeOp) out.push(strokeOp);
+        checkChoice(`${path}.fillRule`, e.fillRule, FILL_RULES, 'nonzero');
+        checkChoice(`${path}.cap`, e.cap, STROKE_CAPS, 'butt');
+        checkChoice(`${path}.join`, e.join, STROKE_JOINS, 'miter');
+      } else if (e.kind === 'pathGroup' && Array.isArray(e.paths)) {
+        if (e.viewBox !== undefined && !pathViewBox(e.viewBox as [number, number])) {
+          out.push({ kind: 'unknownConfigValue', path: `${path}.viewBox`, value: JSON.stringify(e.viewBox) ?? String(e.viewBox), used: '' });
+        }
+        checkChoice(`${path}.preserveAspectRatio`, e.preserveAspectRatio, ['none', 'meet'], 'none');
+        (e.paths as unknown[]).forEach((raw, k) => {
+          if (!raw || typeof raw !== 'object') return;
+          const p = raw as Record<string, unknown>;
+          const pPath = `${path}.paths[${k}]`;
+          const parsed = typeof p.d === 'string' ? parseSvgPath(p.d) : undefined;
+          if (!parsed?.ok) {
+            const text = typeof p.d === 'string' ? p.d : String(p.d);
+            const sample = text.length > PATH_DATA_SAMPLE ? `${text.slice(0, PATH_DATA_SAMPLE - 1)}…` : text;
+            out.push({ kind: 'unknownConfigValue', path: `${pPath}.d`, value: sample, used: '' });
+          }
+          const itemOp = opacityWarning(p.opacity, `${pPath}.opacity`);
+          if (itemOp) out.push(itemOp);
+          checkChoice(`${pPath}.blendMode`, p.blendMode, DESIGN_BLEND_MODES, 'normal');
+          const fillOp = opacityWarning(p.fillOpacity, `${pPath}.fillOpacity`);
+          if (fillOp) out.push(fillOp);
+          const strokeOp = opacityWarning(p.strokeOpacity, `${pPath}.strokeOpacity`);
+          if (strokeOp) out.push(strokeOp);
+          checkChoice(`${pPath}.fillRule`, p.fillRule, FILL_RULES, 'nonzero');
+          checkChoice(`${pPath}.cap`, p.cap, STROKE_CAPS, 'butt');
+          checkChoice(`${pPath}.join`, p.join, STROKE_JOINS, 'miter');
+        });
       }
     });
   }

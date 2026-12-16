@@ -201,6 +201,17 @@ export const BodyTextSection = memo(function BodyTextSection() {
         />
       </FieldGroup>
       <FieldGroup title={labels.bodyGroupParagraph}>
+        <DimensionInput
+          label={labels.bodyWordSpacing}
+          value={bodyText.wordSpacing ?? { value: 0, unit: 'em' }}
+          onChange={(v) => updateBodyText({ wordSpacing: v.value === 0 ? undefined : v })}
+          min={-0.5}
+          step={0.01}
+          units={['em', 'pt', 'px']}
+          tooltip={labels.bodyWordSpacingTooltip}
+          isDefault={raw?.wordSpacing === undefined}
+          onReset={() => resetField('wordSpacing')}
+        />
         <SelectInput
           label={labels.bodyTextAlign}
           value={bodyText.textAlign}

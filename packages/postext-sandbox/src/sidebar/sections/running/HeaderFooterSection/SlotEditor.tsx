@@ -10,6 +10,7 @@ import type {
   DesignBoxElement,
   DesignImageElement,
   DesignPathElement,
+  DesignPathGroupElement,
   DesignCutElement,
   ResolvedDesignElement,
   ResolvedDesignSlot,
@@ -23,6 +24,8 @@ import { RuleElementEditor } from './RuleElementEditor.js';
 import { BoxElementEditor } from './BoxElementEditor.js';
 import { ImageElementEditor } from './ImageElementEditor.js';
 import { PathElementEditor } from './PathElementEditor.js';
+import { PathGroupElementEditor } from './compositing/PathGroupElementEditor.js';
+import { CompositingFields } from './compositing/CompositingFields.js';
 import { ConnectorElementEditor, type ConnectorHost } from './ConnectorElementEditor.js';
 import { CutElementEditor } from './CutElementEditor.js';
 import { elementKindLabel } from './elementKind.js';
@@ -58,7 +61,7 @@ interface SlotEditorProps {
   textOverDefault?: boolean;
 }
 
-function generateId(kind: 'text' | 'rule' | 'box' | 'image' | 'path' | 'connector' | 'cut', used: Set<string>): string {
+function generateId(kind: 'text' | 'rule' | 'box' | 'image' | 'path' | 'pathGroup' | 'connector' | 'cut', used: Set<string>): string {
   let i = 1;
   while (used.has(`${kind}${i}`)) i++;
   return `${kind}${i}`;
@@ -137,6 +140,19 @@ export function SlotEditor({ slotKey, raw, resolved, onUpdate, extraPlaceholders
       id,
       d: PATH_PRESETS.bar,
       fill: { ...DEFAULT_MAIN_COLOR },
+      placement: applyAlign(DEFAULT_BOX_ELEMENT.placement, slotKey, 'center'),
+    };
+    append(template);
+  };
+
+  /** A compact multi-path vector group (#2289). */
+  const addPathGroup = () => {
+    const id = generateId('pathGroup', existingIds);
+    const template: DesignPathGroupElement = {
+      kind: 'pathGroup',
+      id,
+      viewBox: [100, 100],
+      paths: [{ d: 'M 0 0 L 100 0 L 100 100 L 0 100 Z', fill: { ...DEFAULT_MAIN_COLOR } }],
       placement: applyAlign(DEFAULT_BOX_ELEMENT.placement, slotKey, 'center'),
     };
     append(template);
@@ -294,6 +310,15 @@ export function SlotEditor({ slotKey, raw, resolved, onUpdate, extraPlaceholders
                   frames={frames as FrameTarget[] | undefined}
                   onChange={(next) => updateAt(idx, next)}
                 />
+              ) : rawEl.kind === 'pathGroup' && resolvedEl?.kind === 'pathGroup' ? (
+                <PathGroupElementEditor
+                  raw={rawEl}
+                  resolved={resolvedEl}
+                  slotKind={slotKey}
+                  siblings={siblings}
+                  frames={frames as FrameTarget[] | undefined}
+                  onChange={(next) => updateAt(idx, next)}
+                />
               ) : rawEl.kind === 'cut' ? (
                 <CutElementEditor
                   raw={rawEl}
@@ -312,7 +337,17 @@ export function SlotEditor({ slotKey, raw, resolved, onUpdate, extraPlaceholders
                 />
               ) : null}
               {rawEl.kind !== 'connector' && rawEl.kind !== 'cut' && (
-                <ElementLinkField raw={rawEl} onChange={(next) => updateAt(idx, next)} />
+                <>
+                  <CompositingFields
+                    value={rawEl}
+                    onChange={(patch) => {
+                      const merged = { ...rawEl, ...patch } as Record<string, unknown>;
+                      for (const [k, v] of Object.entries(patch)) if (v === undefined) delete merged[k];
+                      updateAt(idx, merged as unknown as DesignElement);
+                    }}
+                  />
+                  <ElementLinkField raw={rawEl} onChange={(next) => updateAt(idx, next)} />
+                </>
               )}
               {fenceConditions && (
                 <FenceConditionFields raw={rawEl} attributes={fenceAttributes} onChange={(next) => updateAt(idx, next)} />
@@ -340,6 +375,7 @@ export function SlotEditor({ slotKey, raw, resolved, onUpdate, extraPlaceholders
         <AddButton label={labels.headerFooterAddBox} onClick={addBox} />
         <AddButton label={labels.headerFooterAddImage} onClick={addImage} />
         <AddButton label={labels.headerFooterAddPath} onClick={addPath} />
+        <AddButton label={labels.headerFooterAddPathGroup} onClick={addPathGroup} />
         {/* Connectors join frames: a page template's decoration only. */}
         {frames && frames.length > 0 && <AddButton label={labels.headerFooterAddConnector} onClick={addConnector} />}
         {/* A die-cut hole cuts the leaf of a composed page: a page

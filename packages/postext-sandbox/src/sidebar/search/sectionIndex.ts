@@ -12,7 +12,7 @@
 
 import { LOCALE_TAGS, STYLE_CATALOG } from 'postext-citeproc/catalog';
 import type { PostextConfig, Resource } from 'postext';
-import { DEFAULT_CHARACTER_STYLES, OUTPUT_PROFILES } from 'postext';
+import { DEFAULT_CHARACTER_STYLES, DESIGN_BLEND_MODES, OUTPUT_PROFILES, PAGE_SIZE_PRESETS } from 'postext';
 import {
   DEFAULT_BALLOON_STYLES,
   DEFAULT_BODY_TEXT_CONFIG,
@@ -164,6 +164,23 @@ function sourceWords(
     // of what their rows show.
     case 'color':
       return [...COLOR_WORDS, labels.colorFieldHelp, labels.paletteColorFieldHelp, ...(config.colorPalette ?? []).flatMap((e) => [e.name, e.id]), ...spotInkNames(config)];
+    case 'paintFill':
+      return [
+        labels.fillModeSolid,
+        labels.fillModeLinear,
+        labels.fillModeRadial,
+        labels.fillSolidColor,
+        labels.gradientAngle,
+        labels.gradientRadius,
+        labels.gradientStop,
+        labels.gradientStopOffset,
+        labels.gradientAddStop,
+        labels.headerFooterDelete,
+      ];
+    case 'blendModes':
+      return [...DESIGN_BLEND_MODES];
+    case 'pageSizePresets':
+      return Object.keys(PAGE_SIZE_PRESETS);
     case 'dimension':
       return DIMENSION_UNITS;
     case 'font':

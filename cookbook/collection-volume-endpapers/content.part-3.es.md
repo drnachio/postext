@@ -12,9 +12,9 @@
 
 —No sé qué responderos —dijo Peralta— si no es traeros a la memoria dos versos de Petrarca, que dicen:
 
-Ché qui prende dicleto di far fiode,
+Ché qui prende diletto di far frode,
 
-Non si de lamentar si altri l'ingana.
+Non si de lamentar si altri l’ingana.
 
 Que responden en nuestro castellano: «Que el que tiene costumbre y gusto de engañar a otro no se debe quejar cuando es engañado.»
 
@@ -22,7 +22,7 @@ Que responden en nuestro castellano: «Que el que tiene costumbre y gusto de eng
 
 Ofreciósele de nuevo el licenciado, admirándose de las cosas que le había contado.
 
-—Pues de poco se maravilla vuesa merced, señor Peralta —dijo el alférez— que otros sucesos me quedan por decir que exceden a toda imaginación, pues van fuera de todos los términos de naturaleza. No quiera vuesa merced saber más sino que son de suerte que doy por bien empleadas todas mis desgracias por haber sido parte de haberme puesto en el hospital donde vi lo que aora diré, que es lo que aora, ni nunca, vuesa merced podrá creer, ni habrá persona en el mundo persona que lo crea.
+—Pues de poco se maravilla vuesa merced, señor Peralta —dijo el alférez— que otros sucesos me quedan por decir que exceden a toda imaginación, pues van fuera de todos los términos de naturaleza. No quiera vuesa merced saber más sino que son de suerte que doy por bien empleadas todas mis desgracias por haber sido parte de haberme puesto en el hospital donde vi lo que aora diré, que es lo que aora, ni nunca, vuesa merced podrá creer, ni habrá en el mundo persona que lo crea.
 
 Todos estos preámbulos y encarecimientos que el alférez hacía antes de contar lo que había visto, encendían el deseo de Peralta de manera que con no menores encarecimientos le pidió que luego luego le dijese las maravillas que le quedaban por decir.
 
@@ -57,8 +57,6 @@ Y en diciendo esto, sacó del pecho un cartapacio y le puso en las manos del lic
 —Haga vuesa merced su gusto —dijo Peralta—, que yo con brevedad me despediré desta lectura.
 
 Recostóse el alférez, abrió el licenciado el cartapacio, y en el principio vio que estaba puesto este título:
-
-<div align=«center»>
 
 # Colofón {style="colophon"}
 

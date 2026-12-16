@@ -1,6 +1,6 @@
 // The book stylesheet's rules for the body text, the headings, quotations and
 // lists (#1276: split out of css.ts).
-import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, hexLuminance } from './helpers.js';
+import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, hexLuminance, legibleOnLight, LIGHT_INK_LUMINANCE, DARK_PAGE_INK_LUMINANCE, darkPageFallback } from './helpers.js';
 import { round, idOf } from '../inline.js';
 import { dimensionToPx, linkStyleFor, type ResolvedConfig, type Dimension, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -35,10 +35,16 @@ export function createTextRules(deps: TextRulesDeps) {
     out.push(rule('html', ['writing-mode: vertical-rl', '-epub-writing-mode: vertical-rl', '-webkit-writing-mode: vertical-rl']));
     out.push(rule('html.pt-cover', ['writing-mode: horizontal-tb', '-epub-writing-mode: horizontal-tb', '-webkit-writing-mode: horizontal-tb']));
   }
+  const { darkPage, ink: darkInk } = darkPageFallback(config.page.backgroundColor);
+  const inkMax = darkPage ? DARK_PAGE_INK_LUMINANCE : 0.85;
+  const bodyInk = legibleOnLight(body.color, [darkInk], inkMax) ?? body.color;
+  const boldInk = legibleOnLight(body.boldColor, [bodyInk, darkInk], inkMax);
+  const italicInk = legibleOnLight(body.italicColor, [bodyInk, darkInk], inkMax);
+  const refInk = legibleOnLight(body.referenceColor, [boldInk, bodyInk, darkInk], inkMax);
   out.push(rule('body', [
     fam(body.fontFamily),
     lh(body.lineHeight, bodyPx),
-    color(body.color),
+    color(bodyInk),
     `text-align: ${ALIGN[body.textAlign] ?? 'start'}`,
     hyphens && 'hyphens: auto',
     hyphens && '-epub-hyphens: auto',
@@ -53,6 +59,7 @@ export function createTextRules(deps: TextRulesDeps) {
     `widows: ${body.avoidOrphans ? Math.max(1, body.orphanMinLines) : 1}`,
     'margin: 0',
     v ? 'padding: 1em 0' : 'padding: 0 1em',
+    body.wordSpacing && body.wordSpacing.value !== 0 && `word-spacing: ${round(px(body.wordSpacing, bodyPx) / bodyPx)}em`,
     ...japaneseDecls(config.cjk),
   ]));
   out.push(rule('body.pt-cover', ['margin: 0', 'padding: 0', 'text-align: center']));
@@ -81,14 +88,14 @@ export function createTextRules(deps: TextRulesDeps) {
       out.push(rule(after.map((s) => (s.includes(' ') ? s : `${s} + p`)).join(', '), ['text-indent: 0']));
     }
   }
-  out.push(rule('strong, b', [`font-weight: ${body.boldFontWeight}`, color(body.boldColor)]));
+  out.push(rule('strong, b', [`font-weight: ${body.boldFontWeight}`, color(boldInk)]));
   out.push(rule('em, i', body.emphasis === 'bold'
-    ? ['font-style: normal', `font-weight: ${body.boldFontWeight}`, color(body.boldColor)]
+    ? ['font-style: normal', `font-weight: ${body.boldFontWeight}`, color(boldInk)]
     : body.emphasis === 'overline'
-      ? ['font-style: normal', 'text-decoration: overline', color(body.italicColor)]
+      ? ['font-style: normal', 'text-decoration: overline', color(italicInk)]
       : body.emphasis === 'color'
-        ? ['font-style: normal', color(body.italicColor)]
-        : [color(body.italicColor)]));
+        ? ['font-style: normal', color(italicInk)]
+        : [color(italicInk)]));
   // A book that styles its links here (#1402) sets their colour and line;
   // one that does not underlines them in the text's colour.
   const link = linkStyleFor(config.links, options.linkOutput ?? 'epub');
@@ -101,7 +108,7 @@ export function createTextRules(deps: TextRulesDeps) {
     ]
     : ['color: inherit', 'text-decoration: underline']));
   out.push(rule('a.pt-ref', [
-    color(body.referenceColor),
+    color(refInk),
     'text-decoration: none',
     body.referenceBold && `font-weight: ${body.boldFontWeight}`,
     body.referenceItalic && 'font-style: italic',
@@ -145,13 +152,7 @@ export function createTextRules(deps: TextRulesDeps) {
     // become invisible on white pages and part openers (#2245). Fall back to a
     // legible dark ink on bare pages; dark-background callouts restore the
     // light heading colour in boxes.ts.
-    const headingColor = (hexLuminance(level.color?.hex) ?? 0) > 0.85
-      ? ((hexLuminance(headings.color?.hex) ?? 1) <= 0.5
-        ? headings.color
-        : (hexLuminance(body.color?.hex) ?? 1) <= 0.5
-          ? body.color
-          : { hex: '#111111', model: 'hex' as const })
-      : level.color;
+    const headingColor = legibleOnLight(level.color, [headings.color, body.color, darkInk], inkMax);
     const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
@@ -162,6 +163,7 @@ export function createTextRules(deps: TextRulesDeps) {
       `text-align: ${ALIGN[headings.textAlign] ?? 'start'}`,
       level.letterSpacing.value !== 0 && `letter-spacing: ${em(level.letterSpacing, hPx)}`,
       level.letterSpacing.value !== 0 && TRACKED_LIGATURES,
+      level.wordSpacing && level.wordSpacing.value !== 0 && `word-spacing: ${em(level.wordSpacing, hPx)}`,
       level.textTransform === 'uppercase' && 'text-transform: uppercase',
       lineSpanMargin !== undefined ? bm(`${round(lineSpanMargin / hPx)}em`) : bm(topM, botM),
       // 字下げ: the indent counts body characters.
@@ -179,6 +181,7 @@ export function createTextRules(deps: TextRulesDeps) {
       out.push(rule(`.pt-hl-${level.level}`, [
         ...levelDecls,
         level.letterSpacing.value === 0 && 'letter-spacing: normal',
+        (!level.wordSpacing || level.wordSpacing.value === 0) && 'word-spacing: normal',
         level.textTransform !== 'uppercase' && 'text-transform: none',
       ]));
     }
@@ -196,7 +199,11 @@ export function createTextRules(deps: TextRulesDeps) {
       sPx !== undefined && `font-size: ${round(sPx / bodyPx)}em`,
       o.fontWeight !== undefined && `font-weight: ${o.fontWeight}`,
       o.italic !== undefined && `font-style: ${o.italic ? 'italic' : 'normal'}`,
-      o.color && color(o.color),
+      o.color && color(legibleOnLight(
+        o.color,
+        [headings.color, body.color, darkInk],
+        darkPage ? DARK_PAGE_INK_LUMINANCE : (hexLuminance(style.palette.paper) ?? 1) < 0.45 ? LIGHT_INK_LUMINANCE : 0.85,
+      )),
       o.textTransform && `text-transform: ${o.textTransform === 'uppercase' ? 'uppercase' : 'none'}`,
       restoreMargins && bm('1.5em', '0.5em'),
       'indent' in o && `margin-inline-start: ${o.indent ? `${round(px(o.indent) / (sPx ?? bodyPx))}${sPx !== undefined ? 'em' : 'rem'}` : '0'}`,
@@ -266,8 +273,8 @@ export function createTextRules(deps: TextRulesDeps) {
     'margin-inline-start: -1.6em',
     'text-indent: 0',
   ]));
-  out.push(rule('ul > li > .pt-lbl:first-child', [ul.fontFamily !== body.fontFamily && fam(ul.fontFamily), color(ul.color), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
-  out.push(rule('ol > li > .pt-lbl:first-child', [ol.fontFamily !== body.fontFamily && fam(ol.fontFamily), color(ol.color), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
+  out.push(rule('ul > li > .pt-lbl:first-child', [ul.fontFamily !== body.fontFamily && fam(ul.fontFamily), color(legibleOnLight(ul.color, [bodyInk, darkInk], inkMax)), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
+  out.push(rule('ol > li > .pt-lbl:first-child', [ol.fontFamily !== body.fontFamily && fam(ol.fontFamily), color(legibleOnLight(ol.color, [bodyInk, darkInk], inkMax)), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
   out.push(rule('.pt-done', ['text-decoration: line-through']));
   if (options.spaceTiers?.length) {
     for (const tier of options.spaceTiers) {

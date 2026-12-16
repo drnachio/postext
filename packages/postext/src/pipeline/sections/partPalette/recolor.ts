@@ -4,6 +4,7 @@
 import type { ColorValue } from '../../../types.js';
 import type { VDTLine, VDTDesignBlock, ResolvedResourceBlock, VDTResourceTableCell, VDTBlock } from '../../../vdt.js';
 import { recolorPathBlock } from '../../../design/pathBlock.js';
+import { mapVdtGradientColors } from '../../../design/gradient.js';
 import { type FlowColorKind, type Remap, type FrameColorRole, TEXT_FIELDS, CAPTION_KEYS, TABLE_KEYS } from './colorKinds.js';
 
 /** Groups of kinds, tried in order: the first group with a setting that
@@ -79,6 +80,10 @@ function recolorFrame(blocks: readonly VDTDesignBlock[], styleId: string | undef
       b.color = part('rule')(b.color) ?? b.color;
     } else if (b.kind === 'box') {
       if (b.box.backgroundColor) b.box.backgroundColor = part('fill')(b.box.backgroundColor);
+      if (b.box.backgroundGradient) {
+        const remap = part('fill');
+        b.box.backgroundGradient = mapVdtGradientColors(b.box.backgroundGradient, (hex) => remap(hex) ?? hex);
+      }
       if (b.box.borderColor) b.box.borderColor = part('border')(b.box.borderColor);
       // Each side's colour as the border's (#1059).
       const sides = b.box.borderSides;
@@ -101,14 +106,29 @@ function recolorFrame(blocks: readonly VDTDesignBlock[], styleId: string | undef
       // A card joined to its tab (#1059): its fill as the box's fill, its
       // border pieces as the box's border.
       if (b.fill) b.fill = part(b.boxPart === 'fill' ? 'fill' : 'border')(b.fill) ?? b.fill;
+      if (b.fillGradient) {
+        const remap = part(b.boxPart === 'fill' ? 'fill' : 'border');
+        b.fillGradient = mapVdtGradientColors(b.fillGradient, (hex) => remap(hex) ?? hex);
+      }
     } else if (b.kind === 'path') {
       // A vector shape (#1055): its fill as a box's fill; its outline and
       // markers as the frame's border when it is a filled shape, else as
       // its rules (a line, a connector).
       const fill = b.fill ? part('fill')(b.fill) ?? b.fill : undefined;
-      const line = part(b.fill ? 'border' : 'rule');
+      const fillGrad = b.fillGradient ? mapVdtGradientColors(b.fillGradient, (hex) => part('fill')(hex) ?? hex) : undefined;
+      const line = part(b.fill || b.fillGradient ? 'border' : 'rule');
       recolorPathBlock(b, (hex) => line(hex) ?? hex);
       if (fill) b.fill = fill;
+      if (fillGrad) b.fillGradient = fillGrad;
+    } else if (b.kind === 'pathGroup') {
+      for (const item of b.items) {
+        if (item.fill) item.fill = part('fill')(item.fill) ?? item.fill;
+        if (item.fillGradient) item.fillGradient = mapVdtGradientColors(item.fillGradient, (hex) => part('fill')(hex) ?? hex);
+        if (item.stroke) {
+          const line = part(item.fill || item.fillGradient ? 'border' : 'rule');
+          item.stroke.color = line(item.stroke.color) ?? item.stroke.color;
+        }
+      }
     }
   }
 }

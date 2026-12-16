@@ -7,6 +7,7 @@ import { presentTag } from '../../../hyphenation/locale.js';
 import { resolveDesignSlot } from '../../structure/headerFooter.js';
 import { inheritCalloutStyles } from './inherit.js';
 import { DEFAULT_CALLOUT_STYLE_STATIC, resolveBorder, shapeFields, iconTint, labelIconKind, labelIconScale, PT0, DEFAULT_CALLOUT_STYLES } from './statics.js';
+import { gradientOfFill, paintFillFallbackColor } from '../../../design/gradient.js';
 
 function resolveCalloutStyleConfig(
   partial: CalloutStyleConfig,
@@ -38,7 +39,8 @@ function resolveCalloutStyleConfig(
     floatBarrier: partial.floatBarrier ?? d.floatBarrier,
     width: partial.width ?? d.width,
     backgroundEnabled: partial.backgroundEnabled ?? d.backgroundEnabled,
-    background: partial.background ?? d.background,
+    background: paintFillFallbackColor(partial.background, d.background),
+    ...(gradientOfFill(partial.background) ? { backgroundGradient: gradientOfFill(partial.background)! } : {}),
     border: resolveBorder(partial.border),
     borderRadius: partial.borderRadius ?? d.borderRadius,
     padding: {
@@ -75,7 +77,8 @@ function resolveCalloutStyleConfig(
             fontSize: partial.label.fontSize ?? bodyText.fontSize,
             fontWeight: partial.label.fontWeight ?? d.label.fontWeight,
             color: partial.label.color ?? d.label.color,
-            background: partial.label.background ?? d.label.background,
+            background: paintFillFallbackColor(partial.label.background, d.label.background),
+            ...(gradientOfFill(partial.label.background) ? { backgroundGradient: gradientOfFill(partial.label.background)! } : {}),
             position: partial.label.position ?? d.label.position,
             height: partial.label.height ?? d.label.height,
             paddingX: partial.label.paddingX ?? d.label.paddingX,
@@ -138,6 +141,7 @@ function resolveCalloutStyleConfig(
       textTransform: partial.titleStyle?.textTransform ?? d.titleStyle.textTransform,
       gap: partial.titleStyle?.gap ?? d.titleStyle.gap,
       letterSpacing: partial.titleStyle?.letterSpacing ?? PT0,
+      ...(partial.titleStyle?.wordSpacing && partial.titleStyle.wordSpacing.value !== 0 ? { wordSpacing: partial.titleStyle.wordSpacing } : {}),
       indent: partial.titleStyle?.indent ?? PT0,
       lineHeight: partial.titleStyle?.lineHeight ?? d.titleStyle.lineHeight,
     },
@@ -154,6 +158,9 @@ function resolveCalloutStyleConfig(
       smallCaps: partial.body?.smallCaps ?? false,
       // Absent unless set to something other than zero (#974).
       ...(partial.body?.letterSpacing && partial.body.letterSpacing.value !== 0 ? { letterSpacing: partial.body.letterSpacing } : {}),
+      ...(partial.body?.wordSpacing && partial.body.wordSpacing.value !== 0 ? { wordSpacing: partial.body.wordSpacing } : {}),
+      ...(typeof partial.body?.minWordSpacing === 'number' && Number.isFinite(partial.body.minWordSpacing) && partial.body.minWordSpacing > 0 ? { minWordSpacing: partial.body.minWordSpacing } : {}),
+      ...(typeof partial.body?.maxWordSpacing === 'number' && Number.isFinite(partial.body.maxWordSpacing) && partial.body.maxWordSpacing > 0 ? { maxWordSpacing: partial.body.maxWordSpacing } : {}),
       textAlign: partial.body?.textAlign === 'start' ? 'left' : partial.body?.textAlign ?? (bodyText.textAlign === 'justify' ? 'justify' : 'left'),
       hyphenation: partial.body?.hyphenation ?? bodyText.hyphenation.enabled,
       paragraphSpacing: partial.body?.paragraphSpacing ?? bodyText.paragraphSpacing,

@@ -1928,4 +1928,50 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(ch1).toMatch(/<span class="pt-tab-part pt-tab-rest" style="max-width:[\d.]+em">\s*<span class="pt-chip pt-chip-mid pt-chip-empty"><\/span>\s*<\/span>/);
     expect(ch1).toMatch(/<span class="pt-tab-part pt-tab-rest" style="max-width:[\d.]+em">\s*State\s*<\/span>/);
   });
+
+  it('places a floated figure after p.pt-heading-meta instead of splitting heading from kicker (#2297)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      headings: {
+        levels: [{
+          level: 1,
+          advancedDesign: {
+            enabled: true,
+            minHeight: pt(60),
+            slot: {
+              elements: [
+                { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontSize: pt(9), placement: { anchor: { to: 'container', edge: 'top-left' } } },
+                { kind: 'text', id: 'title', content: '{titleText}', fontSize: pt(20), placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: pt(0), y: pt(16) } } },
+              ],
+            },
+          },
+        }],
+      },
+    };
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" fill="#ff3ea5"/></svg>';
+    const resources: Resource[] = [{
+      id: 'wall',
+      typeId: 'figure',
+      kind: 'svg',
+      createdAt: 0,
+      updatedAt: 0,
+      svg: { fileId: 'wall.svg', width: 120, height: 80 },
+      placement: { position: 'top' },
+      caption: 'The wall behind the venue.',
+      altText: 'Posters on a brick wall.',
+    }];
+    const md = '# The wall {kicker="Scene"}\n\n::resource{id="wall"}\n\nBehind the venue there is an alley.';
+    const { pub, files } = await render([layOut(md, cfg, resources)], {
+      resourceBytes: (fileId) => (fileId === 'wall.svg' ? { bytes: new TextEncoder().encode(svg), mediaType: 'image/svg+xml' } : undefined),
+    });
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    const h1Pos = ch1.indexOf('>The wall</h1>');
+    const metaPos = ch1.indexOf('<p class="pt-heading-meta">Scene</p>');
+    const figPos = ch1.indexOf('<figure id="res-wall"');
+    expect(h1Pos).toBeGreaterThan(-1);
+    expect(metaPos).toBeGreaterThan(h1Pos);
+    expect(figPos).toBeGreaterThan(metaPos);
+  });
 });

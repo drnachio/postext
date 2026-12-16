@@ -3,6 +3,9 @@
 // (#1276: split out of html-backend.ts).
 import type { VDTDesignTextBlock, VDTTextDots, VDTDesignTextRun, VDTDesignBoxStyle, BoundingBox, VDTDesignRuleBlock, VDTDesignPathBlock, VDTDesignBoxBlock, VDTDesignImageBlock, VDTDesignBlock, VDTDesignSlot } from '../vdt.js';
 import { pathSvgData, markerSvgElement } from '../design/pathBlock.js';
+import { gradientCss, gradientSvgDef } from '../design/gradient.js';
+import { nextSvgGradId, renderDesignPathGroupBlock, wrapCompositingHtml } from './design/compositing.js';
+export { renderDesignPathGroupBlock } from './design/compositing.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
 import { isLetterless, faceReadsScript, scriptTextWidth, rtlTextWidth } from '../measure/script.js';
@@ -217,7 +220,9 @@ export function extractFontSizePx(fontString: string): number {
 }
 
 function boxStyleDecls(style: VDTDesignBoxStyle): string {
-  const bg = style.backgroundColor ? `background:${style.backgroundColor};` : '';
+  const bg = style.backgroundGradient
+    ? `background:${gradientCss(style.backgroundGradient)};`
+    : style.backgroundColor ? `background:${style.backgroundColor};` : '';
   const border = style.borderColor && style.borderWidthPx > 0
     ? `border:${style.borderWidthPx}px solid ${style.borderColor};box-sizing:border-box;`
     : '';
@@ -240,7 +245,7 @@ function boxStyleDecls(style: VDTDesignBoxStyle): string {
 
 function renderBoxAt(bbox: BoundingBox, style: VDTDesignBoxStyle): string {
   if (bbox.width <= 0 || bbox.height <= 0) return '';
-  if (!style.backgroundColor && !style.borderColor && !style.borderSides) return '';
+  if (!style.backgroundColor && !style.backgroundGradient && !style.borderColor && !style.borderSides) return '';
   return (
     `<div aria-hidden="true" style="` +
     `position:absolute;` +
@@ -464,12 +469,24 @@ function renderDesignRuleBlock(block: VDTDesignRuleBlock): string {
 export function renderDesignPathBlock(block: VDTDesignPathBlock, mirrored = false): string {
   const { x, y, width, height } = block.bbox;
   const parts: string[] = [];
+  const defs: string[] = [];
   const stroke = block.stroke && block.stroke.widthPx > 0 ? block.stroke : undefined;
-  if ((block.fill || stroke) && block.subpaths.length > 0) {
-    const attrs = [`d="${pathSvgData(block.subpaths, x, y)}"`, `fill="${block.fill ? esc(block.fill) : 'none'}"`];
-    if (block.fill && block.fillRule === 'evenodd') attrs.push('fill-rule="evenodd"');
+  const hasFill = Boolean(block.fill || block.fillGradient);
+  if ((hasFill || stroke) && block.subpaths.length > 0) {
+    let fillAttr = 'none';
+    if (block.fillGradient) {
+      const gid = nextSvgGradId();
+      defs.push(gradientSvgDef(block.fillGradient, gid));
+      fillAttr = `url(#${gid})`;
+    } else if (block.fill) {
+      fillAttr = esc(block.fill);
+    }
+    const attrs = [`d="${pathSvgData(block.subpaths, x, y)}"`, `fill="${fillAttr}"`];
+    if (hasFill && block.fillOpacity !== undefined && block.fillOpacity < 1) attrs.push(`fill-opacity="${block.fillOpacity}"`);
+    if (hasFill && block.fillRule === 'evenodd') attrs.push('fill-rule="evenodd"');
     if (stroke) {
       attrs.push(`stroke="${esc(stroke.color)}"`, `stroke-width="${stroke.widthPx}"`);
+      if (stroke.opacity !== undefined && stroke.opacity < 1) attrs.push(`stroke-opacity="${stroke.opacity}"`);
       if (stroke.dash && stroke.dash.length > 0) attrs.push(`stroke-dasharray="${stroke.dash.join(' ')}"`);
       if (stroke.cap && stroke.cap !== 'butt') attrs.push(`stroke-linecap="${stroke.cap}"`);
       if (stroke.join && stroke.join !== 'miter') attrs.push(`stroke-linejoin="${stroke.join}"`);
@@ -481,6 +498,7 @@ export function renderDesignPathBlock(block: VDTDesignPathBlock, mirrored = fals
   return (
     `<svg${mirrored ? ' class="pt-path"' : ''} aria-hidden="true" focusable="false" width="${width}" height="${height}" ` +
     `style="position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;overflow:visible;">` +
+    (defs.length > 0 ? `<defs>${defs.join('')}</defs>` : '') +
     parts.join('') +
     `</svg>`
   );
@@ -552,13 +570,15 @@ function renderDesignImageBlock(block: VDTDesignImageBlock, options?: HtmlPaint)
 function renderDesignBlock(block: VDTDesignBlock, options?: HtmlPaint, mirroredPaths = false): string {
   // Keep linked text accessible instead of hiding it as a pagination artifact (#1948).
   const textBlock = block.kind === 'text' && block.href && block.artifact ? { ...block, artifact: undefined } : block;
-  const html = textBlock.kind === 'text' ? renderDesignTextBlock(textBlock, options)
+  const rawHtml = textBlock.kind === 'text' ? renderDesignTextBlock(textBlock, options)
     : textBlock.kind === 'rule' ? renderDesignRuleBlock(textBlock)
     : textBlock.kind === 'image' ? renderDesignImageBlock(textBlock, options)
     : textBlock.kind === 'path' ? renderDesignPathBlock(textBlock, mirroredPaths)
+    : textBlock.kind === 'pathGroup' ? renderDesignPathGroupBlock(textBlock, mirroredPaths)
     : renderDesignBoxBlock(textBlock);
+  const html = wrapCompositingHtml(block, rawHtml);
   if (!block.href || !html) return html;
-  const needsLabel = block.kind === 'rule' || block.kind === 'box' || block.kind === 'path'
+  const needsLabel = block.kind === 'rule' || block.kind === 'box' || block.kind === 'path' || block.kind === 'pathGroup'
     || (block.kind === 'image' && !block.altText);
   return wrapLinkHtml(html, block.href, 'pt-design-link', options?.linkTargets, needsLabel ? block.href : undefined);
 }

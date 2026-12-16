@@ -1,5 +1,5 @@
 // Composed pages: the configuration of frames and frame groups.
-import type { Dimension, ColorValue, ElementPlacement, CalloutPaddingConfig } from '../../types.js';
+import type { Dimension, ColorValue, PaintFill, ElementPlacement, CalloutPaddingConfig } from '../../types.js';
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -177,7 +177,7 @@ export interface FrameConfig {
  *  and nested as in {@link CalloutStyleConfig}. A `background` also turns
  *  the style's fill on. */
 export interface FrameLook {
-  background?: ColorValue;
+  background?: PaintFill;
   border?: { color?: ColorValue };
   stripe?: { color?: ColorValue };
   icon?: { color?: ColorValue };
@@ -185,9 +185,9 @@ export interface FrameLook {
   titleStyle?: { color?: ColorValue };
   /** Colours of the box's text, and its tracking (see
    *  `CalloutBodyStyleConfig.letterSpacing`, #974). */
-  body?: { color?: ColorValue; boldColor?: ColorValue; italicColor?: ColorValue; letterSpacing?: Dimension };
+  body?: { color?: ColorValue; boldColor?: ColorValue; italicColor?: ColorValue; letterSpacing?: Dimension; wordSpacing?: Dimension; minWordSpacing?: number; maxWordSpacing?: number };
   /** The label tab's colours; only on a style that has a tab. */
-  label?: { color?: ColorValue; background?: ColorValue; rule?: { color?: ColorValue } };
+  label?: { color?: ColorValue; background?: PaintFill; rule?: { color?: ColorValue } };
 }
 
 /** A named look (#1089, `PostextConfig.frameLooks`): the fields of a

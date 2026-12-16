@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 196 · A paperback cover with flaps, spine from the pages ═══
 // https://postext.dev/en/cookbook/paperback-cover-with-flaps
 // Code: MIT · Text: Bécquer, tr. C. F. & K. L. Bates (public domain) · Art: diffusion models
-// Fonts: Crimson Pro, Cormorant Garamond, Josefin Sans (SIL OFL 1.1) · Needs postext ≥ 1.93.0
+// Fonts: Crimson Pro, Cormorant Garamond, Josefin Sans (SIL OFL 1.1) · Needs postext ≥ 1.139.0
 //
 // Two of Bécquer's legends as a 120 × 190 mm paperback with 60 mm flaps. Postext lays the
 // pages out first; buildCover then makes the cover sheet from them, its spine as thick as
@@ -69,7 +69,7 @@ const coverStyles = [
 // #endregion
 
 // #region pages: the book block, a small literary paperback
-const [W, H, TOP, FOOT, INNER, OUTER, LEAD] = [120, 190, 20, 22, 18, 15.5, 15.2]; // mm, pt
+const [W, H, TOP, FOOT, INNER, OUTER, LEAD] = [120, 190, 20, 22, 17, 15, 15.2]; // mm, pt
 const at = (to, edge, x, y, size) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) },
   ...(size && { size }) });
 const text = (id, content, look, place) => ({ kind: 'text', id, content, align: 'center',
@@ -124,8 +124,32 @@ const head = (id, content, parity) => text(id, content, { ...label(6.8), parity,
   at('page', 'top', 0, 11));
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact container-anchored
+// front matter, no print running heads, folios or forced page breaks.
+const hide = [{ kind: 'box', id: 'e', placement: at('container', 'top', 0, 0,
+  { width: mm(0), height: mm(0) }) }];
+const inBox = (id, h, ys) => {
+  const s = headingStyles.find((x) => x.id === id);
+  return { ...s, breakBefore: { enabled: false }, advancedDesign: design(h, ys.length
+    ? s.advancedDesign.slot.elements.map((e, i) => ({ ...e,
+      placement: at('container', 'top', 0, ys[i], e.placement.size) })) : hide) };
+};
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(16), right: mm(16), mirror: false } },
+  header: { elements: [] }, footer: { elements: [] },
+  headingStyles: [
+    inBox('half-title', 0, []),
+    inBox('title-page', 66, [4, 16, 25, 30, 40, 56]),
+    inBox('rights', 14, [8]),
+    inBox('contents', 22, [6, 13]),
+    inBox('tale-title', 44, [10, 19, 30, 38]),
+    inBox('tale', 0, []),
+    inBox('colophon', 18, [10]),
+  ],
+};
+
 const config = {
-  locale: t({ en: 'en-gb', es: 'es' }),
+  locale: t({ en: 'en-us', es: 'es' }),
   colorPalette,
   page: { sizePreset: 'custom', width: mm(W), height: mm(H), dpi: 300,
     backgroundColor: col('paper'),
@@ -134,8 +158,8 @@ const config = {
   bodyText: { fontFamily: 'Crimson Pro', fontSize: pt(11), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify',
-    firstLineIndent: mm(4), indentAfterHeading: false, hyphenation: { enabled: true },
-    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true },
+    firstLineIndent: em(1.2), indentAfterHeading: false, hyphenation: { enabled: true },
+    optimalLineBreaking: true, maxJustifyTracking: 10, avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'Cormorant Garamond', color: col('ink'), textAlign: 'center', levels: [
     { level: 2, fontSize: pt(12.5), lineHeight: pt(LEAD), fontWeight: 600, color: col('accent'),
       marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) }] },
@@ -150,7 +174,7 @@ const config = {
     color: col('ink'), width: mm(8) }, leader: { char: ' ', gap: mm(2) } },
   header: { elements: [head('v', '{author}', 'even'), head('r', '{chapterTitle}', 'odd')] },
   footer: folioAt(-12, 'body'),
-  production, cover, folio,
+  production, cover, folio, htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

@@ -1,10 +1,10 @@
 import type { FrameFitStep, FrameOverflowProposal, FrameCoverProposal, FrameOutsideProposal, PageTemplateWarningKind } from 'postext';
 import type { ArticleWarningPayload, CodeCalloutPayload, DecorationOverlapPayload, ContrastCheck, ConformanceWarningPayload, GlossaryMarginPayload, GlossaryUnmarkedPayload, PreflightCheck, SnippetPlace } from './types/checks.js';
 import type { ComicWarningPayload } from './types/comics.js';
+import type { ComposedExtraWarningPayload } from './types/extra.js';
 
 export type { WarningKind } from './types/kind.js';
-export type { ContrastCheck, ConformanceWarningPayload, PreflightCheck, SnippetPlace } from './types/checks.js';
-export type { Warning } from './types/warning.js';
+export type { ContrastCheck, ConformanceWarningPayload, PreflightCheck, SnippetPlace } from './types/checks.js'; export type { Warning } from './types/warning.js';
 
 /** Which design slot a warning points at. `level` tags heading slots;
  *  the part opener is a single slot; `'box'` is a box style's design
@@ -590,7 +590,7 @@ export type WarningPayload =
   /** The last PDF generated embedded a CFF (.otf) face over 2 MB whole. */
   | { kind: 'cffEmbeddedWhole'; family: string; weight: number; style: 'normal' | 'italic'; bytes: number; stale?: true }
   /** The comic pages' warnings (`:::page`, #553). */
-  | ComicWarningPayload | ConformanceWarningPayload | GlossaryMarginPayload | GlossaryUnmarkedPayload | CodeCalloutPayload | DecorationOverlapPayload
+  | ComicWarningPayload | ConformanceWarningPayload | GlossaryMarginPayload | GlossaryUnmarkedPayload | CodeCalloutPayload | DecorationOverlapPayload | ComposedExtraWarningPayload
   /** A print preflight finding (#605): the engine's check, or what a
    *  placed PDF brings in. `page` is the book page number to jump to. */
   | { kind: 'preflight'; check: PreflightCheck; page?: number }

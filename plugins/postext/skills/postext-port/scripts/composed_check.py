@@ -303,6 +303,22 @@ FEATURES: list[tuple[tuple[int, int, int], str, str, str]] = [
      "keep a module's connectors between its own frames"),
     ((1, 49, 0), "ringBarCaps", "ring and bar caps on connectors and leaders, opacity on connector and leader "
      "lines", "dot caps; an opaque casing under a dashed line"),
+    ((1, 140, 0), "pageIdentity", "explicit printed page label and stable id per ::::page (PDF /PageLabels, "
+     "HTML data-page-label/data-page-id, duplicatePageId / duplicatePageLabel / pageLabelOutOfSequence)",
+     "rely on continuation.pageNumbering and positional page indices"),
+    ((1, 140, 0), "templatePageSize", "per-template page size, orientation and margins (PageTemplate.page, "
+     "mixedPageSizes preflight warning)",
+     "split landscape or foldout pages into a separate Postext project"),
+    ((1, 140, 0), "gradientsAndCompositing", "linear and radial PaintFill gradients on callouts, tabs, boxes "
+     "and paths; opacity, blendMode, rotate, clip, gradient mask, element image.crop, and kind 'pathGroup' "
+     "(plus native PDF vector SVG gradients/blend modes/masks)",
+     "bake gradients and composited bands into raster PNG artwork"),
+    ((1, 140, 0), "overlayAndKeylessExercises", ":::exercise{overlay} over composed pages (at='#frame' or "
+     "rect='x y w h') without moving print blocks, plus exercises.digital.keys 'omit' and exerciseAnswerKey()",
+     "build separate print and digital Markdown sources"),
+    ((1, 140, 0), "givenBreaksAndWordSpacing", "paragraph {breaks='...'} given line breaks with hash verification "
+     "and wordSpacing / minWordSpacing / maxWordSpacing across text, headings, frames and character styles",
+     "rely on automatic line breaking and tracking alone"),
 ]
 
 ROUND2: tuple[int, int, int] = (1, 35, 0)
@@ -485,7 +501,457 @@ def chain_next(frame: dict) -> str | None:
     return cont[1:] if isinstance(cont, str) and cont.startswith("#") else None
 
 
-def page_fences(markdown: str) -> list[dict]:
+_COND_MARKERS = re.compile(r":when\b|when\s*=|:var\{")
+_COND_WHEN_FENCE = re.compile(r"^(:{3,})\s*(when|otherwise)\s*(?:\{(.*)\})?\s*$")
+_COND_FENCE = re.compile(r"^(:{3,})\s*([a-z][a-z0-9-]*)\s*(?:\{(.*)\})?\s*$")
+_COND_LEAF = re.compile(r"^::[a-z][a-z0-9-]*(?:\[[^\]]*\])?\{(.*)\}\s*$")
+_COND_CLOSE = re.compile(r"^(:{3,})\s*$")
+_COND_HEADING = re.compile(r"^(#{1,6})\s.*?\{([^{}]*)\}\s*$")
+_COND_HEADING_LVL = re.compile(r"^(#{1,6})\s")
+_COND_CODE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+_COND_WHEN_ATTR = re.compile(r"""(?:^|\s)when\s*=\s*("[^"]*"|'[^']*'|[^\s}]+)""")
+_COND_ONE_LINE = {"pagebreak", "numbering", "columnbreak", "space", "toc", "index", "bibliography", "solutions"}
+_COND_OUTPUT_VALUES = {"pdf", "canvas", "html", "epub", "print", "screen"}
+_COND_NO_CONTEXT = {"axes": {}, "values": {"output": "pdf"}, "variables": {}, "whenAttributes": False, "review": False}
+
+
+def resolve_conditions(config: dict | None, locale: str | None = None, output: str | None = None) -> dict:
+    """Resolve `config.conditions` and `config.variables` identically to
+    `packages/postext/src/defaults/structure/conditions.ts`."""
+    if not isinstance(config, dict):
+        return dict(_COND_NO_CONTEXT)
+    cond = config.get("conditions") if isinstance(config.get("conditions"), dict) else None
+    raw_vars = config.get("variables") if isinstance(config.get("variables"), dict) else None
+    has_cond = cond is not None or bool(raw_vars)
+    if not has_cond:
+        return dict(_COND_NO_CONTEXT)
+    axes: dict[str, dict] = {}
+    values: dict[str, str] = {}
+    if cond and isinstance(cond.get("axes"), dict):
+        for name, ax in cond["axes"].items():
+            if not isinstance(ax, dict):
+                continue
+            vals = [str(v) for v in (ax.get("values") or []) if isinstance(v, str)]
+            axes[name] = {"values": vals, "default": ax.get("default")}
+            dflt = ax.get("default")
+            if isinstance(dflt, str) and dflt in vals:
+                values[name] = dflt
+            elif vals:
+                values[name] = vals[0]
+    if cond:
+        active = cond.get("active")
+        variants = cond.get("variants") if isinstance(cond.get("variants"), dict) else {}
+        if isinstance(active, str) and isinstance(variants.get(active), dict):
+            for k, v in variants[active].items():
+                if isinstance(v, str):
+                    values[k] = v
+        elif isinstance(active, dict):
+            for k, v in active.items():
+                if isinstance(v, str):
+                    values[k] = v
+    explicit_out = cond.get("output") if cond and isinstance(cond.get("output"), str) else None
+    if explicit_out:
+        values["output"] = explicit_out
+    elif output and cond is not None:
+        values["output"] = output
+    else:
+        values.setdefault("output", "pdf")
+    loc = locale or (config.get("locale") if isinstance(config.get("locale"), str) else None)
+    if loc and "locale" not in values:
+        values["locale"] = loc
+    variables: dict[str, str] = {}
+    if raw_vars:
+        for name, spec in raw_vars.items():
+            if isinstance(spec, str):
+                variables[name] = spec
+            elif isinstance(spec, dict) and isinstance(spec.get("$by"), str):
+                cur = values.get(spec["$by"])
+                if cur is not None and isinstance(spec.get(cur), str):
+                    variables[name] = spec[cur]
+                elif isinstance(spec.get("$default"), str):
+                    variables[name] = spec["$default"]
+    review = cond.get("review") if cond else False
+    return {"axes": axes, "values": values, "variables": variables, "whenAttributes": True, "review": review}
+
+
+def _cond_tokenize(src: str) -> list[tuple[str, str]]:
+    toks: list[tuple[str, str]] = []
+    i, n = 0, len(src)
+    while i < n:
+        ch = src[i]
+        if ch.isspace():
+            i += 1
+        elif ch in "()!":
+            toks.append((ch, ch))
+            i += 1
+        elif ch in "\"'":
+            q = ch
+            j = i + 1
+            buf = []
+            while j < n and src[j] != q:
+                if src[j] == "\\" and j + 1 < n:
+                    j += 1
+                buf.append(src[j])
+                j += 1
+            toks.append(("str", "".join(buf)))
+            i = j + 1 if j < n else n
+        elif src.startswith("!=", i):
+            toks.append(("!=", "!="))
+            i += 2
+        elif ch == "=":
+            toks.append(("=", "="))
+            i += 1
+        else:
+            j = i
+            while j < n and not src[j].isspace() and src[j] not in "()!=\"'":
+                j += 1
+            w = src[i:j]
+            lw = w.lower()
+            if lw in ("and", "or", "not"):
+                toks.append((lw, w))
+            else:
+                toks.append(("word", w))
+            i = j
+    return toks
+
+
+def _cond_parse(src: str) -> tuple | None:
+    toks = _cond_tokenize(src)
+    if not toks:
+        return None
+    pos = [0]
+
+    def peek() -> tuple[str, str] | None:
+        return toks[pos[0]] if pos[0] < len(toks) else None
+
+    def take() -> tuple[str, str]:
+        t = toks[pos[0]]
+        pos[0] += 1
+        return t
+
+    def parse_or():
+        node = parse_and()
+        while peek() and peek()[0] == "or":
+            take()
+            node = ("or", node, parse_and())
+        return node
+
+    def parse_and():
+        node = parse_not()
+        while peek() and peek()[0] not in ("or", ")"):
+            if peek()[0] == "and":
+                take()
+            node = ("and", node, parse_not())
+        return node
+
+    def parse_not():
+        if peek() and peek()[0] in ("!", "not"):
+            take()
+            return ("not", parse_not())
+        return parse_atom()
+
+    def parse_atom():
+        t = peek()
+        if t is None:
+            return ("lit", False)
+        if t[0] == "(":
+            take()
+            node = parse_or()
+            if peek() and peek()[0] == ")":
+                take()
+            return node
+        take()
+        if t[0] == "word" and peek() and peek()[0] in ("=", "!="):
+            op = take()[0]
+            val_tok = take() if peek() else ("word", "")
+            vals = [v for v in re.split(r"[\s,|]+", val_tok[1].strip()) if v]
+            return ("cmp", t[1], op, vals)
+        return ("bare", t[1])
+
+    try:
+        return parse_or()
+    except Exception:
+        return None
+
+
+def _cond_match(axis: str, cur: str | None, want: str) -> bool:
+    if cur is None:
+        return False
+    if axis == "output":
+        c, w = cur.lower(), want.lower()
+        if c == w:
+            return True
+        if w == "print":
+            return c in ("pdf", "canvas")
+        if w == "screen":
+            return c in ("html", "epub")
+        if w in ("pdf", "canvas"):
+            return c in ("pdf", "canvas")
+        return False
+    if axis == "locale":
+        c, w = cur.lower(), want.lower()
+        return c == w or c.startswith(w + "-")
+    return cur == want
+
+
+def _cond_axes_used(node: tuple | None, ctx: dict) -> set[str]:
+    if not node:
+        return set()
+    k = node[0]
+    if k in ("and", "or"):
+        return _cond_axes_used(node[1], ctx) | _cond_axes_used(node[2], ctx)
+    if k == "not":
+        return _cond_axes_used(node[1], ctx)
+    if k == "cmp":
+        return {node[1]}
+    if k == "bare":
+        val = node[1]
+        for ax, spec in (ctx.get("axes") or {}).items():
+            if val in spec.get("values", []):
+                return {ax}
+        if val.lower() in _COND_OUTPUT_VALUES:
+            return {"output"}
+    return set()
+
+
+def evaluate_condition(expr_src: str, ctx: dict) -> bool:
+    node = _cond_parse(expr_src)
+    if node is None:
+        return False
+    axes = ctx.get("axes") or {}
+    values = ctx.get("values") or {}
+
+    def eval_node(n: tuple) -> bool:
+        k = n[0]
+        if k == "lit":
+            return bool(n[1])
+        if k == "not":
+            return not eval_node(n[1])
+        if k == "and":
+            return eval_node(n[1]) and eval_node(n[2])
+        if k == "or":
+            return eval_node(n[1]) or eval_node(n[2])
+        if k == "cmp":
+            _, ax, op, vals = n
+            if ax not in axes and ax not in ("output", "locale"):
+                return False
+            cur = values.get(ax)
+            hit = any(_cond_match(ax, cur, v) for v in vals)
+            return hit if op == "=" else not hit
+        if k == "bare":
+            val = n[1]
+            for ax, spec in axes.items():
+                if val in spec.get("values", []):
+                    return _cond_match(ax, values.get(ax), val)
+            if val.lower() in _COND_OUTPUT_VALUES:
+                return _cond_match("output", values.get("output"), val)
+            return False
+        return False
+
+    ok = eval_node(node)
+    if not ok and ctx.get("review") in (True, "plain"):
+        if any(a in axes for a in _cond_axes_used(node, ctx)):
+            return True
+    return ok
+
+
+def _cond_when_attr(attrs: str | None) -> str | None:
+    if not attrs:
+        return None
+    m = _COND_WHEN_ATTR.search(attrs)
+    if not m:
+        return None
+    val = m.group(1)
+    if len(val) >= 2 and val[0] == val[-1] and val[0] in "\"'":
+        return val[1:-1]
+    return val
+
+
+def _cond_expand_inline(text: str, ctx: dict) -> str:
+    """Expand `:var{name}` and `:when[text]{expr}` preserving newlines when
+    text is dropped so 1-based line numbers stay exact."""
+    variables = ctx.get("variables") or {}
+    out: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            out.append(text[i:i + 2])
+            i += 2
+            continue
+        if ch == "`":
+            j = i
+            while j < n and text[j] == "`":
+                j += 1
+            ticks = text[i:j]
+            end = text.find(ticks, j)
+            if end != -1:
+                out.append(text[i:end + len(ticks)])
+                i = end + len(ticks)
+                continue
+            out.append(ticks)
+            i = j
+            continue
+        if text.startswith(":var{", i):
+            close = text.find("}", i + 5)
+            if close != -1 and "\n" not in text[i + 5:close]:
+                name = text[i + 5:close].strip()
+                if name in variables:
+                    out.append(variables[name])
+                    i = close + 1
+                    continue
+        if text.startswith(":when[", i):
+            j = i + 6
+            depth = 1
+            valid = True
+            while j < n and depth > 0:
+                if text[j] == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if text[j:j + 2] == "\n\n":
+                    valid = False
+                    break
+                if text[j] == "[":
+                    depth += 1
+                elif text[j] == "]":
+                    depth -= 1
+                j += 1
+            if valid and depth == 0 and j < n and text[j] == "{":
+                close = text.find("}", j + 1)
+                if close != -1 and "\n" not in text[j + 1:close]:
+                    inner = text[i + 6:j - 1]
+                    expr = text[j + 1:close]
+                    if evaluate_condition(expr, ctx):
+                        out.append(_cond_expand_inline(inner, ctx))
+                    else:
+                        out.append("\n" * inner.count("\n"))
+                    i = close + 1
+                    continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def apply_conditions(markdown: str, ctx: dict | None) -> str:
+    """Apply Postext conditions (`:::when`/`:::otherwise`, `when="..."`,
+    `:when[...]{...}`, `:var{...}`) to Markdown while preserving 1-based line
+    numbers (#2300)."""
+    norm = markdown.replace("\r\n", "\n")
+    if not _COND_MARKERS.search(norm):
+        return norm
+    c = ctx if ctx is not None else _COND_NO_CONTEXT
+    read_attrs = bool(c.get("whenAttributes"))
+    lines = norm.split("\n")
+    # Pass 1: block-level conditions
+    kept: list[tuple[str, bool]] = []  # (line, is_code)
+    stack: list[dict] = []
+    code_fence: str | None = None
+    skip_heading_level: int | None = None
+    last_when_chain: bool | None = None  # whether a just-closed :::when chain had a kept branch
+
+    def active_now() -> bool:
+        return all(fr["keep"] for fr in stack) and skip_heading_level is None
+
+    for line in lines:
+        if code_fence is not None:
+            if line.strip().startswith(code_fence):
+                code_fence = None
+            kept.append((line if active_now() else "", True))
+            continue
+        cm = _COND_CODE.match(line)
+        if cm:
+            code_fence = cm.group(1)
+            kept.append((line if active_now() else "", True))
+            continue
+        if skip_heading_level is not None:
+            hl = _COND_HEADING_LVL.match(line)
+            if hl and len(hl.group(1)) <= skip_heading_level:
+                skip_heading_level = None
+            else:
+                kept.append(("", True))
+                continue
+        wm = _COND_WHEN_FENCE.match(line)
+        if wm:
+            colons = len(wm.group(1))
+            kind = wm.group(2)
+            expr = (wm.group(3) or "").strip()
+            parent_active = all(fr["keep"] for fr in stack)
+            if kind == "when":
+                ok = parent_active and evaluate_condition(expr, c)
+                stack.append({"colons": colons, "keep": ok, "is_when": True, "chain": ok})
+                last_when_chain = None
+            else:
+                prev_taken = last_when_chain if last_when_chain is not None else True
+                ok = parent_active and (not prev_taken) and (evaluate_condition(expr, c) if expr else True)
+                stack.append({"colons": colons, "keep": ok, "is_when": True, "chain": prev_taken or ok})
+                last_when_chain = None
+            kept.append(("", True))
+            continue
+        cl = _COND_CLOSE.match(line)
+        if cl and stack and len(cl.group(1)) >= stack[-1]["colons"]:
+            fr = stack.pop()
+            if fr.get("is_when"):
+                last_when_chain = fr["chain"]
+                kept.append(("", True))
+            else:
+                last_when_chain = None
+                kept.append((line if fr["keep"] and all(x["keep"] for x in stack) else "", True))
+            continue
+        if line.strip():
+            last_when_chain = None
+        if not active_now():
+            fm = _COND_FENCE.match(line)
+            if fm and fm.group(2) not in _COND_ONE_LINE:
+                stack.append({"colons": len(fm.group(1)), "keep": False, "is_when": False})
+            kept.append(("", True))
+            continue
+        if read_attrs:
+            fm = _COND_FENCE.match(line)
+            if fm:
+                expr = _cond_when_attr(fm.group(3))
+                if expr is not None:
+                    ok = evaluate_condition(expr, c)
+                    if fm.group(2) not in _COND_ONE_LINE:
+                        stack.append({"colons": len(fm.group(1)), "keep": ok, "is_when": False})
+                    kept.append((line if ok else "", False))
+                    continue
+            lm = _COND_LEAF.match(line)
+            if lm:
+                expr = _cond_when_attr(lm.group(1))
+                if expr is not None and not evaluate_condition(expr, c):
+                    kept.append(("", True))
+                    continue
+            hm = _COND_HEADING.match(line)
+            if hm:
+                expr = _cond_when_attr(hm.group(2))
+                if expr is not None and not evaluate_condition(expr, c):
+                    skip_heading_level = len(hm.group(1))
+                    kept.append(("", True))
+                    continue
+        kept.append((line, False))
+
+    # Pass 2: inline `:when[...]{...}` and `:var{...}` across contiguous non-code runs
+    out_lines: list[str] = []
+    run: list[str] = []
+
+    def flush_run() -> None:
+        if not run:
+            return
+        expanded = _cond_expand_inline("\n".join(run), c)
+        out_lines.extend(expanded.split("\n"))
+        run.clear()
+
+    for ln, is_code in kept:
+        if is_code:
+            flush_run()
+            out_lines.append(ln)
+        else:
+            run.append(ln)
+    flush_run()
+    return "\n".join(out_lines)
+
+
+def page_fences(markdown: str, conditions: dict | None = None) -> list[dict]:
     """The `::::page` fences of a chapter, in order: `template`, `attrs`,
     `line` (1-based) and `items`, the slot each top-level piece of the page
     asks for (`slot` None = no slot) with its kind (`heading` + level,
@@ -493,7 +959,7 @@ def page_fences(markdown: str) -> list[dict]:
     level inside it (`within`: the members of a repeating grid's item); a
     `:::module{template name}` (postext 1.48) is an item of kind `module`
     whose own `items` are read like the page's."""
-    lines = markdown.replace("\r\n", "\n").split("\n")
+    lines = apply_conditions(markdown, conditions).split("\n")
     out: list[dict] = []
     i = 0
     while i < len(lines):
@@ -1417,11 +1883,14 @@ def chapter_files(data: dict, locale: str | None) -> list[str]:
     return [c["file"] for c in lst or [] if isinstance(c, dict) and isinstance(c.get("file"), str)]
 
 
-def edition_fences(data: dict, read: Any, locale: str | None, templates: list[dict]) -> list[dict]:
+def edition_fences(data: dict, read: Any, locale: str | None, templates: list[dict],
+                   config: dict | None = None, output: str | None = None) -> list[dict]:
+    cond = resolve_conditions(config, locale=locale or (data.get("locale") if isinstance(data, dict) else None),
+                              output=output) if config is not None else None
     out = []
     for ci, rel in enumerate(chapter_files(data, locale)):
         md = read(rel) or ""
-        for n, fence in enumerate(page_fences(md)):
+        for n, fence in enumerate(page_fences(md, conditions=cond)):
             out.append({"chapter": rel, "chapterIndex": ci, "fence": n, "line": fence["line"],
                         "template": fence["template"], "order": expected_order(fence, templates),
                         "spread": template_spread(templates, fence["template"] or "")
@@ -1698,7 +2167,9 @@ def cmd_check(args) -> int:
             key = loc or "-"
             ed = editions.get(loc) or next(iter(editions.values()))
             templates = ed["config"].get("pageTemplates") or []
-            fences = edition_fences(data, read, loc, templates)
+            fences = edition_fences(data, read, loc, templates, config=ed["config"], output="pdf")
+            html_fences = (edition_fences(data, read, loc, templates, config=ed["config"], output="html")
+                           if ed["config"].get("conditions") else fences)
             orders[key] = fences
             frames_of = fence_lookup(fences)
             report = cli_report(cmd, args.target, loc, extra)
@@ -1706,14 +2177,14 @@ def cmd_check(args) -> int:
             used.update(verdict["exceptionsUsed"])
             entry: dict[str, Any] = {**verdict, "fences": len(fences), "order": [], "empty": [],
                                      "allowedFrames": allowed_frames(templates)}
-            if fences and not args.no_html:
+            if html_fences and not args.no_html:
                 page_html = cli_html(cmd, args.target, loc, work / f"html-{key}", extra)
                 if page_html is None:
                     entry["order"] = [{"kind": "noHtml"}]
                 else:
                     pages = html_frame_order(page_html)
-                    entry["order"] = compare_order(pages, fences)
-                    entry["empty"] = empty_frames(pages, fences)
+                    entry["order"] = compare_order(pages, html_fences)
+                    entry["empty"] = empty_frames(pages, html_fences)
             if args.stress:
                 sdir = work / f"stress-{key}"
                 if sdir.exists():

@@ -1,6 +1,7 @@
 // Text helpers for a planned page: units, looks, rectangles, bold runs,
 // escaping and chip styles (#1278: split out of pageDesign.ts).
 import type { Dimension, DesignTextElement, PlacedDesignElement, DesignElement, ColorValue, ChipStyleConfig } from '../../types.js';
+import { isGradientFill } from '../../design/gradient.js';
 import type { PageSide } from '../../composed/types.js';
 import { stripPlaceholders } from '../../pipeline/pages/placeholders.js';
 import type { TextLook } from './types.js';
@@ -165,7 +166,7 @@ const hexOf = (c: ColorValue | undefined): string | undefined => {
 export function highlightColour(el: DesignElement): ColorValue | undefined {
   if (el.kind !== 'box') return undefined;
   const st = el.style ?? {};
-  if (!st.backgroundColor) return undefined;
+  if (!st.backgroundColor || isGradientFill(st.backgroundColor)) return undefined;
   if (st.borderColor && (toMm(st.borderWidth) ?? 0) > 0) return undefined;
   return st.backgroundColor;
 }

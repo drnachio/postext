@@ -3,7 +3,8 @@
 // templates.ts).
 import { modulesGroupRoot, expandModules } from '../modules.js';
 import type { DesignSlot } from '../../types.js';
-import type { PageTemplate, ResolvePageTemplateOptions, ResolvedPageTemplate, PageSide, LabelStyle, ResolvedLabelStyle } from '../types.js';
+import type { PageTemplate, PageTemplatePageConfig, ResolvePageTemplateOptions, ResolvedPageTemplate, PageSide, LabelStyle, ResolvedLabelStyle } from '../types.js';
+import { PAGE_SIZE_PRESETS } from '../../defaults/page.js';
 import { isRecord, MODULE_ROLE, oneOf, TEMPLATE_AREAS, DEFAULT_PAGE_TEMPLATE, isModuleTemplate, LABEL_FONT_STYLES, LABEL_TEXT_TRANSFORMS, DEFAULT_LABEL_STYLE } from './defaults.js';
 import { idTable, templateChain, type TemplateIssue, type Merged, mergePatch, INHERITED_KEYS, templateIndex } from './merging.js';
 import { normalizeGrid, normalizeFrame, normalizeGroup, dim, moduleWidth, moduleFactor, scale } from './normalize.js';
@@ -76,9 +77,32 @@ export function resolveTemplateAt(
     issues,
   );
   const f = merged.fields;
+  const normalizeTemplatePage = (raw: unknown): PageTemplatePageConfig | undefined => {
+    if (!isRecord(raw)) return undefined;
+    const out: PageTemplatePageConfig = {};
+    if (typeof raw.sizePreset === 'string' && (raw.sizePreset === 'custom' || Object.prototype.hasOwnProperty.call(PAGE_SIZE_PRESETS, raw.sizePreset))) {
+      out.sizePreset = raw.sizePreset as PageTemplatePageConfig['sizePreset'];
+    }
+    const w = dim(raw.width);
+    if (w && w.value > 0) out.width = w;
+    const h = dim(raw.height);
+    if (h && h.value > 0) out.height = h;
+    if (isRecord(raw.margins)) {
+      const m: NonNullable<PageTemplatePageConfig['margins']> = {};
+      for (const side of ['top', 'bottom', 'left', 'right'] as const) {
+        const d = dim(raw.margins[side]);
+        if (d && d.value >= 0) m[side] = d;
+      }
+      if (typeof raw.margins.mirror === 'boolean') m.mirror = raw.margins.mirror;
+      if (Object.keys(m).length > 0) out.margins = m;
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
+  };
+  const pageOverride = inherited.role === MODULE_ROLE ? undefined : normalizeTemplatePage(f.page);
   const template: ResolvedPageTemplate = {
     id: own.id,
     ...(typeof own.name === 'string' ? { name: own.name } : {}),
+    ...(pageOverride ? { page: pageOverride } : {}),
     area: oneOf(TEMPLATE_AREAS, f.area) ? f.area : DEFAULT_PAGE_TEMPLATE.area,
     ...(grid ? { grid } : {}),
     frames,

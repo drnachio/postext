@@ -11,7 +11,12 @@ import { repeatInstance } from '../../composed/templates.js';
 import { getCjkComposition } from '../../measure/cjk/cjkPunctuation.js';
 import { plainDesignText } from '../richText.js';
 import { linkHref } from '../../parse/inlineFormatting/links.js';
-import { layoutVerticalTextElement, layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutImageElement, layoutBoxElement } from './elements.js';
+import type { DesignCompositing } from '../../types/fill.js';
+import type { VDTDesignCompositing, VDTPathCommand } from '../../vdt.js';
+import { resolveGradientFill } from '../gradient.js';
+import { mapPath, parseSvgPathCached, pathViewBox } from '../svgPath.js';
+import { boxOutline, outlineSubpath } from '../boxShape.js';
+import { layoutVerticalTextElement, layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutPathGroupElement, layoutImageElement, layoutBoxElement } from './elements.js';
 import { type AnchorResult, type AnchorReference, anchorTargetId, sizeTargetIds, topoSort, frameFor, ELEMENT_TO_ELEMENT_EDGES, resolveElementAnchor, resolveContainerAnchor, resolveFixedSize, dimPx } from './geometry.js';
 import { type ResolvedPrimitive, type ResolvedTextPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
 import { mirroredTextSeams, typedRowSpaces } from './text.js';
@@ -391,6 +396,10 @@ export function layoutDesignSlot(
       const prim = layoutPathElement(el, { anchorX, anchorY, pinX: anchor.pinX, pinY: anchor.pinY }, fillRef, context.dpi);
       resolvedGeo.set(el.id, prim);
       if (prim.subpaths.length > 0) primsByElement.set(given, [prim]);
+    } else if (el.kind === 'pathGroup') {
+      const prim = layoutPathGroupElement(el, { anchorX, anchorY, pinX: anchor.pinX, pinY: anchor.pinY }, fillRef, context.dpi);
+      resolvedGeo.set(el.id, prim);
+      if (prim.items.length > 0) primsByElement.set(given, [prim]);
     } else if (el.kind === 'image') {
       const resId = resolveDesignResourceId(el.resourceId, placeholdersOf(el));
       const prim = layoutImageElement(el, {
@@ -426,6 +435,42 @@ export function layoutDesignSlot(
     }
   }
 
+  const resolveCompositing = (el: DesignCompositing, prim: ResolvedPrimitive): VDTDesignCompositing | undefined => {
+    const out: VDTDesignCompositing = {};
+    if (el.opacity !== undefined && el.opacity < 1) out.opacity = Math.max(0, Math.min(1, el.opacity));
+    if (el.blendMode && el.blendMode !== 'normal') out.blendMode = el.blendMode;
+    if (el.rotate !== undefined && Number.isFinite(el.rotate) && el.rotate !== 0) out.rotateDeg = el.rotate;
+    if (el.clip) {
+      if (el.clip.kind === 'rect') {
+        const [rx, ry, rw, rh] = el.clip.rect ?? [0, 0, 1, 1];
+        const bx = prim.x + rx * prim.width;
+        const by = prim.y + ry * prim.height;
+        const bw = rw * prim.width;
+        const bh = rh * prim.height;
+        const rawR = el.clip.radius ?? 0;
+        const rPx = rawR > 0 && rawR <= 0.5 ? rawR * Math.min(bw, bh) : Math.max(0, rawR);
+        const sub: VDTPathCommand[] = outlineSubpath(boxOutline({ x: bx, y: by, width: bw, height: bh }, [rPx, rPx, rPx, rPx]));
+        out.clipPath = { subpaths: [sub] };
+      } else if (el.clip.kind === 'path' && typeof el.clip.d === 'string') {
+        const vb = pathViewBox(el.clip.viewBox);
+        const parsed = parseSvgPathCached(el.clip.d);
+        if (vb && parsed.ok && parsed.subpaths.length > 0) {
+          const sx = prim.width / vb[0];
+          const sy = prim.height / vb[1];
+          out.clipPath = {
+            subpaths: mapPath(parsed.subpaths, prim.x, prim.y, sx, sy),
+            ...(el.clip.fillRule === 'evenodd' ? { fillRule: 'evenodd' as const } : {}),
+          };
+        }
+      }
+    }
+    if (el.mask?.kind === 'gradient') {
+      const mg = resolveGradientFill(el.mask.gradient);
+      if (mg) out.maskGradient = mg;
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
+  };
+
   const primitives: ResolvedPrimitive[] = [];
   const elementIds: string[] = [];
   for (const el of candidates) {
@@ -434,6 +479,10 @@ export function layoutDesignSlot(
       : undefined;
     for (const prim of primsByElement.get(el) ?? []) {
       if (ownHref !== undefined && prim.href === undefined) prim.href = ownHref;
+      if (el.kind !== 'connector') {
+        const comp = resolveCompositing(el, prim);
+        if (comp) prim.compositing = comp;
+      }
       primitives.push(prim);
       elementIds.push(el.id);
     }

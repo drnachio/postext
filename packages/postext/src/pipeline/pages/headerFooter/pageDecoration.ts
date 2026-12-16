@@ -189,7 +189,7 @@ export function createPageDecoration(deps: PageDecorationDeps) {
       template.decoration.elements.forEach((el, i) => {
         let over: boolean;
         if (el.kind === 'text') over = typeof el.over === 'boolean' ? el.over : inModule.has(i);
-        else if (el.kind === 'box' || el.kind === 'image' || el.kind === 'path') over = el.over === true;
+        else if (el.kind === 'box' || el.kind === 'image' || el.kind === 'path' || el.kind === 'pathGroup') over = el.over === true;
         else return;
         const id = slot.elements[i]?.id;
         if (over && id !== undefined) overTexts.add(id);

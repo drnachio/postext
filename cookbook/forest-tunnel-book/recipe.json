@@ -46,8 +46,8 @@
     "folio-book-on-a-desk"
   ],
   "engine": {
-    "postext": "1.84.0",
-    "postextPdf": "1.84.0"
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0"
   },
   "kit": [
     "core",
@@ -76,7 +76,7 @@
         40,
         40
       ],
-      "imageMb": 1.5
+      "imageMb": 1.3
     }
   },
   "downloads": {
@@ -92,7 +92,8 @@
     "binding": {
       "type": "hardcover",
       "cover": "pages",
-      "coverMaterial": "paper"
+      "coverMaterial": "paper",
+      "coverColor": "#1c2a1e"
     },
     "surface": {
       "type": "oak"
@@ -317,5 +318,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-13",
-  "updated": "2026-11-13"
+  "updated": "2026-12-16"
 }

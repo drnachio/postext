@@ -20,7 +20,7 @@ It’s Marmalade the cat, snoozing in the sun.
 
 # Marmalade the cat {style="picture" picture="cat"}
 
-What’s behind the fence? Something white and woolly is standing there.
+What’s behind the fence? Something white and woolly is hiding there.
 
 :::paragraphs{style="shout"}
 Is it a cloud?
@@ -32,11 +32,11 @@ Is it a cloud?
 No, it isn’t a cloud!
 :::
 
-It’s Dolly the sheep, munching the long grass.
+It’s Dolly the sheep, munching sweet meadow grass.
 
 # Dolly the sheep {style="picture" picture="sheep"}
 
-What’s behind the barn door? The sun has gone down. Something round and yellow is shining in there.
+What’s behind the barn door? The sun has gone down. Something round and golden is glowing in there.
 
 :::paragraphs{style="shout"}
 Is it the moon?

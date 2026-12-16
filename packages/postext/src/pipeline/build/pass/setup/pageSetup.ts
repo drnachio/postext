@@ -3,7 +3,8 @@
 import { sectionBreaksFor, withSectionBreakStyle } from '../../../text/sectionBreaks.js';
 import { computeBaselineGrid, resolvedLocale } from '../../../config.js';
 import { createVDTDocument, type ResolvedConfig, type VDTPage, type BoundingBox, pageIsVertical } from '../../../../vdt.js';
-import { computePageMetrics, sheetRectToFlow, composedLeafConfig } from '../../../blocks/buildHelpers.js';
+import { computePageMetrics, sheetRectToFlow, composedLeafConfig, templatePageConfig } from '../../../blocks/buildHelpers.js';
+import type { PageTemplatePageConfig } from '../../../../composed/types.js';
 import { createPageWithColumns } from '../../../blocks/placement.js';
 import { extractFrontmatter, normalizeMetadata } from '../../../../parse/frontmatter.js';
 import { numberTitlesFor, headingMarksFor } from '../../../sections/headingStyles.js';
@@ -103,10 +104,33 @@ export function createPageSetup(deps: PageSetupDeps) {
       })()
     : undefined;
   const leafPages = new WeakSet<VDTPage>();
-  passTape().track('pageSetup', { leafPages });
+  const customPageFrames = new WeakMap<VDTPage, { physical: { page: BoundingBox; bleed: BoundingBox }; vertical: { page: BoundingBox; bleed: BoundingBox; upright: true } }>();
+  passTape().track('pageSetup', { leafPages, customPageFrames });
   const designFramesOn = (page: VDTPage | undefined): { page: BoundingBox; bleed: BoundingBox; upright?: boolean } => {
+    const custom = page ? customPageFrames.get(page) : undefined;
+    if (custom) return pageIsVertical(page!) ? custom.vertical : custom.physical;
     if (leaf && page && leafPages.has(page)) return pageIsVertical(page) ? leaf.vertical : leaf.physical;
     return page && pageIsVertical(page) ? verticalFrames : physicalFrames;
+  };
+  /** Apply a template's per-sheet page geometry override (`PageTemplate.page`, #2307)
+   *  to `page`, updating its dimensions, content area, flow and design frames. */
+  const applyTemplatePage = (page: VDTPage, pageOverride: PageTemplatePageConfig | undefined): void => {
+    if (!pageOverride) return;
+    const base = leaf ? leaf.resolved : setup.resolved;
+    const over = templatePageConfig(base, pageOverride);
+    if (!over) return;
+    const m = computePageMetrics(over);
+    const shaped = createPageWithColumns(page.index, over, m.contentArea, m.pageWidthPx, m.pageHeightPx, pageIndexOffset);
+    page.width = shaped.width;
+    page.height = shaped.height;
+    page.contentArea = shaped.contentArea;
+    page.columns = shaped.columns;
+    if (shaped.flow) page.flow = shaped.flow;
+    else delete page.flow;
+    customPageFrames.set(page, {
+      physical: { page: m.physical.trimBox, bleed: m.physical.bleedBox },
+      vertical: { page: sheetRectToFlow(m.physical.trimBox, m.pageWidthPx), bleed: sheetRectToFlow(m.physical.bleedBox, m.pageWidthPx), upright: true },
+    });
   };
   /** Give a fresh page the leaf's geometry (when a host sets one), for a
    *  composed page to be laid on it. */
@@ -164,7 +188,7 @@ export function createPageSetup(deps: PageSetupDeps) {
   }
   return {
     baselineGrid, doc, continuation, pageIndexOffset, afterPartPage, pageMetrics, pageWidthPx,
-    pageHeightPx, freshPageFlowColumns, designFramesOn, toLeaf, frontmatterMeta, markdownBody,
+    pageHeightPx, freshPageFlowColumns, designFramesOn, toLeaf, applyTemplatePage, frontmatterMeta, markdownBody,
     bodyOffset, parsedBody
   };
 }

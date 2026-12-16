@@ -1,10 +1,10 @@
 :::frame{slot="back"}
 :::paragraphs{style="cover-blurb"}
-On All Souls’ Night the bell of a ruined Templar chapel rings by itself above Soria, and a young noble rides out to fetch a blue sash his cousin says she lost on the mountain. A hunter follows a woman with green eyes to a spring on the slopes of the Moncayo.
+On All Souls’ Night the bell of a ruined Templar chapel rings by itself above Soria, and a young noble rides out to fetch a blue scarf his cousin says she lost on the mountain. A hunter follows a woman with green eyes to a spring on the slopes of the Moncayo.
 :::
 
 :::paragraphs{style="cover-blurb"}
-Bécquer wrote these two legends in his twenties, for the Madrid newspaper *El Contemporáneo*, from stories he heard in the towns where they happen.
+Bécquer wrote these two legends in his twenties, for the Madrid newspaper *El Contemporáneo*, from stories he gathered in the towns where they are set.
 :::
 
 :::paragraphs{style="cover-note"}

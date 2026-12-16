@@ -156,6 +156,14 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'frameCovered':
     case 'frameOutsideArea':
     case 'decorationOverlap':
+    case 'duplicatePageId':
+    case 'duplicatePageLabel':
+    case 'pageLabelOutOfSequence':
+    case 'overlayOutsideComposedPage':
+    case 'overlayFrameUnknown':
+    case 'overlayRegionMissing':
+    case 'overlayRegionOutOfBounds':
+    case 'overlayRegionOverlap':
     case 'folioMissing':
       return 'typesetting';
     case 'storageUnavailable':

@@ -174,6 +174,78 @@ class GridTableTest(unittest.TestCase):
         res = json.loads((out / "resources.json").read_text(encoding="utf-8"))
         self.assertFalse([r for r in res if r["kind"] == "table"])
 
+    def test_two_stacked_tables_and_captions_inside_filled_box(self):
+        # Exact repro from #2303: filled rectangle behind two vertically stacked ruled tables
+        # with intervening and trailing captions vs control page without background.
+        doc = fitz.open()
+        for bg in (True, False):
+            page = doc.new_page(width=400, height=600)
+            if bg:
+                page.draw_rect((25, 45, 245, 305), color=None, fill=(0.8, 0.9, 0.8))
+            page.insert_text((37, 70), "Annual report", fontsize=12, fontname="helv")
+            for y in (90, 200):
+                for i in range(4):
+                    page.draw_line((37, y + i * 20), (232, y + i * 20))
+                for i in range(4):
+                    page.draw_line((37 + 65 * i, y), (37 + 65 * i, y + 60))
+                for i in range(3):
+                    for j in range(3):
+                        page.insert_text((40 + 65 * j, y + 14 + i * 20), f"{y}-{3 * i + j}",
+                                         fontsize=10, fontname="helv")
+                page.insert_text((37, y + 80), f"Caption {y}", fontsize=11, fontname="helv")
+        pdf = Path(self.tmp.name) / "stacked_box.pdf"
+        doc.save(str(pdf))
+        out = Path(self.tmp.name) / "stacked_box"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            pr.main(["extract", str(pdf), "--out", str(out), "--lang", "en", "--name-frames", "never"])
+        md = (out / "chapters" / "en" / "01-pages.md").read_text(encoding="utf-8")
+        res = json.loads((out / "resources.json").read_text(encoding="utf-8"))
+        pages_md = md.split("::::page")
+        self.assertEqual(len(pages_md), 3, md)
+        for p_idx, pmd in enumerate(pages_md[1:], start=1):
+            p_tables = [r for r in res if r["kind"] == "table" and r["id"].startswith(f"p{p_idx:02d}-")]
+            self.assertEqual(len(p_tables), 2, p_tables)
+            # Map resource id by first cell ("90-0" vs "200-0")
+            t90 = next(r["id"] for r in p_tables if r["table"]["model"]["rows"][0][0]["content"] == "90-0")
+            t200 = next(r["id"] for r in p_tables if r["table"]["model"]["rows"][0][0]["content"] == "200-0")
+            self.assertEqual(pmd.count("Caption 90"), 1, pmd)
+            self.assertEqual(pmd.count("Caption 200"), 1, pmd)
+            pos = [
+                pmd.index("Annual report"),
+                pmd.index(t90),
+                pmd.index("Caption 90"),
+                pmd.index(t200),
+                pmd.index("Caption 200"),
+            ]
+            self.assertEqual(pos, sorted(pos), f"page {p_idx} out of order: {pmd}")
+
+    def test_two_stacked_tables_without_intervening_text_keep_order(self):
+        doc = fitz.open()
+        page = doc.new_page(width=400, height=600)
+        page.draw_rect((25, 45, 245, 290), color=None, fill=(0.9, 0.9, 0.95))
+        page.insert_text((37, 70), "Summary", fontsize=12, fontname="helv")
+        for y in (90, 180):
+            for i in range(4):
+                page.draw_line((37, y + i * 20), (232, y + i * 20))
+            for i in range(4):
+                page.draw_line((37 + 65 * i, y), (37 + 65 * i, y + 60))
+            for i in range(3):
+                for j in range(3):
+                    page.insert_text((40 + 65 * j, y + 14 + i * 20), f"{y}-{3 * i + j}",
+                                     fontsize=10, fontname="helv")
+        pdf = Path(self.tmp.name) / "stacked_no_cap.pdf"
+        doc.save(str(pdf))
+        out = Path(self.tmp.name) / "stacked_no_cap"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            pr.main(["extract", str(pdf), "--out", str(out), "--lang", "en", "--name-frames", "never"])
+        md = (out / "chapters" / "en" / "01-pages.md").read_text(encoding="utf-8")
+        res = json.loads((out / "resources.json").read_text(encoding="utf-8"))
+        p_tables = [r for r in res if r["kind"] == "table"]
+        t90 = next(r["id"] for r in p_tables if r["table"]["model"]["rows"][0][0]["content"] == "90-0")
+        t180 = next(r["id"] for r in p_tables if r["table"]["model"]["rows"][0][0]["content"] == "180-0")
+        self.assertLess(md.index("Summary"), md.index(t90), md)
+        self.assertLess(md.index(t90), md.index(t180), md)
+
 
 if __name__ == "__main__":
     unittest.main()

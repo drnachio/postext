@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "cover-text-boxes-anchored",
-  "sourceHash": "f3601b3f7c3dae275aae07e7a27ea3357541e95f3ef61c464ecbc84936beb913",
+  "sourceHash": "e0ec65b6753e9694a40bc9160879a9eaa4d9ad63941af7201602a816db770d64",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:47.897Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T16:41:15.927Z",
   "variants": {
     "en": {
-      "hash8": "90a5f257",
-      "vdtHash": "4317ffbb1ef2d7f4a3f339f65a3e846a2a243090",
+      "hash8": "2597889b",
+      "vdtHash": "f1bd1859ecd4e8fbd7f2f16eed146a12741bc91b",
       "timings": {
-        "importMs": 1276,
-        "fontsMs": 52,
-        "buildMs": 107,
-        "totalMs": 2807,
+        "importMs": 1295,
+        "fontsMs": 50,
+        "buildMs": 93,
+        "totalMs": 2328,
         "builds": 2
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "EB Garamond"
         ],
         "pages": 22,
-        "ownLines": 243
+        "ownLines": 249
       },
       "pages": [
         {
@@ -82,7 +82,7 @@
           "h": 1560,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 99332,
+          "bytes": 99394,
           "alt": "Opening page 5: The Masque of the Red Death."
         },
         {
@@ -93,8 +93,19 @@
           "h": 1560,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 150168,
+          "bytes": 151224,
           "alt": "Page 6."
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "body",
+          "w": 1000,
+          "h": 1560,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 151696,
+          "alt": "Page 7."
         },
         {
           "n": 15,
@@ -104,7 +115,7 @@
           "h": 1560,
           "file": "p15.webp",
           "strip": "p15.s.webp",
-          "bytes": 98958,
+          "bytes": 99016,
           "alt": "Opening page 15: The Oval Portrait."
         },
         {
@@ -126,7 +137,7 @@
           "h": 784,
           "file": "p22.webp",
           "strip": "p22.s.webp",
-          "bytes": 87034,
+          "bytes": 87074,
           "alt": "Page 1."
         }
       ],
@@ -145,10 +156,6 @@
         ],
         [
           4,
-          null
-        ],
-        [
-          null,
           5
         ],
         [
@@ -158,6 +165,10 @@
         [
           null,
           7
+        ],
+        [
+          null,
+          8
         ]
       ],
       "card": {
@@ -174,20 +185,20 @@
       },
       "pdf": {
         "file": "cover-text-boxes-anchored.pdf",
-        "bytes": 389676,
+        "bytes": 391151,
         "pages": 22
       },
       "sandbox": {
         "file": "cover-text-boxes-anchored.postext",
-        "bytes": 295582,
+        "bytes": 296268,
         "folio": "08655aeb",
         "keep": "first",
         "pages": 21,
         "chapters": [
           {
             "pages": 21,
-            "hash": "c5f3209aefd50962",
-            "lines": "963e0b2e856711ec"
+            "hash": "72a6069f75377611",
+            "lines": "a59fe2911bcabff3"
           }
         ]
       },
@@ -204,6 +215,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -295,6 +307,12 @@
           "headings.color",
           "headings.fontFamily",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -348,14 +366,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "production"
         ],
-        "configLeaves": 457,
-        "designElements": 15,
+        "configLeaves": 634,
+        "designElements": 26,
         "directives": [
           ":::paragraphs"
         ],
@@ -403,6 +422,7 @@
           "pdf-fonts",
           "print-versions",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings"
         ],
@@ -410,11 +430,11 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
-          "count": 1,
-          "share": 0.003,
-          "worst": 2.13
+          "count": 2,
+          "share": 0.0059,
+          "worst": 2.33
         },
         "raggedLines": {
           "count": 0
@@ -424,16 +444,6 @@
             "check": "C40",
             "severity": "info",
             "detail": "every element came back to its source: 8 block, 6 frame, 19 line"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -459,13 +469,13 @@
       }
     },
     "es": {
-      "hash8": "ccba658f",
-      "vdtHash": "031dcd8feef02a08c274ae9b003dbd9f715156a2",
+      "hash8": "d08f85cc",
+      "vdtHash": "3fc637e64774040fa1cbcc19c0578d4bf7027c06",
       "timings": {
-        "importMs": 1462,
-        "fontsMs": 532,
-        "buildMs": 113,
-        "totalMs": 4237,
+        "importMs": 1291,
+        "fontsMs": 46,
+        "buildMs": 117,
+        "totalMs": 2313,
         "builds": 2
       },
       "specimen": {
@@ -486,7 +496,7 @@
           "EB Garamond"
         ],
         "pages": 22,
-        "ownLines": 243
+        "ownLines": 249
       },
       "pages": [
         {
@@ -541,8 +551,19 @@
           "h": 1560,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 144274,
+          "bytes": 145994,
           "alt": "Página 6."
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "body",
+          "w": 1000,
+          "h": 1560,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 154668,
+          "alt": "Página 7."
         },
         {
           "n": 15,
@@ -563,7 +584,7 @@
           "h": 1560,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 10220,
+          "bytes": 9692,
           "alt": "Página de apertura 21: Colofón."
         },
         {
@@ -593,10 +614,6 @@
         ],
         [
           4,
-          null
-        ],
-        [
-          null,
           5
         ],
         [
@@ -606,6 +623,10 @@
         [
           null,
           7
+        ],
+        [
+          null,
+          8
         ]
       ],
       "card": {
@@ -622,20 +643,20 @@
       },
       "pdf": {
         "file": "cover-text-boxes-anchored.pdf",
-        "bytes": 405249,
+        "bytes": 407360,
         "pages": 22
       },
       "sandbox": {
         "file": "cover-text-boxes-anchored.postext",
-        "bytes": 295263,
+        "bytes": 295945,
         "folio": "08655aeb",
         "keep": "first",
         "pages": 21,
         "chapters": [
           {
             "pages": 21,
-            "hash": "6931ba3691dd5c78",
-            "lines": "5dbcbea18e07433d"
+            "hash": "61d1365d2840f34d",
+            "lines": "b672d291487b7a13"
           }
         ]
       },
@@ -652,6 +673,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -743,6 +765,12 @@
           "headings.color",
           "headings.fontFamily",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -796,14 +824,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "production"
         ],
-        "configLeaves": 457,
-        "designElements": 15,
+        "configLeaves": 634,
+        "designElements": 26,
         "directives": [
           ":::paragraphs"
         ],
@@ -851,6 +880,7 @@
           "pdf-fonts",
           "print-versions",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings"
         ],
@@ -882,16 +912,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 16 −10‰ “En el fondo del mismo se dejó ver en medio de un…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

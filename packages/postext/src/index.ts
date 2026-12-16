@@ -66,8 +66,8 @@ export { bandOutline, dashedPieces, outlineToSvgPath, type BandShape, type Outli
 export { findLooseLines, drawLooseLines, lineLooseness, lineWordSpacing, type LooseLine, type FindLooseLinesOptions, type DrawLooseLinesOptions } from './checks/looseLines.js';
 export { findStacks, findHyphenFaults, findSpaceBreaks, type Stack, type StackRange, type FindStacksOptions, type HyphenFault, type FindHyphenFaultsOptions, type SpaceBreakFault, type FindSpaceBreaksOptions } from './checks/compositionRules.js';
 export { primaryFontFamily } from './measure/font.js';
-export { buildFontString, setSymbolFont, symbolFont, withSymbolFont, measureBlock, measureRichBlock, measureGlyphWidth, initHyphenator, clearMeasurementCache, createMeasurementCache, cachedMeasureBlock, cachedMeasureRichBlock, setCjkLineBreak, getCjkLineBreak, setCjkComposition, getCjkComposition, cjkCompositionOf, punctuationAdvance, punctuationSide, PLAIN_CJK_COMPOSITION } from './measure/index.js';
-export type { CjkComposition, PunctuationSide } from './measure/index.js';
+export { buildFontString, setSymbolFont, symbolFont, withSymbolFont, measureBlock, measureRichBlock, measureGlyphWidth, initHyphenator, clearMeasurementCache, createMeasurementCache, cachedMeasureBlock, cachedMeasureRichBlock, setCjkLineBreak, getCjkLineBreak, setCjkComposition, getCjkComposition, cjkCompositionOf, punctuationAdvance, punctuationSide, PLAIN_CJK_COMPOSITION, lineBreakHash, parseGivenBreaks, formatGivenBreaks, stampGivenBreakHashes } from './measure/index.js';
+export type { CjkComposition, PunctuationSide, GivenLineBreak } from './measure/index.js';
 export type { BreakTrace, LineInsetStep, LineWidthStep, MeasuredBlock, MeasureBlockOptions, MeasurementCache } from './measure/index.js';
 export { hyphenateText, hyphenateByDictionary, setHyphenationLocale, setHyphenationRules, normalizeHyphenationExceptions, normalizeExceptionsByLanguage, HYPHENATION_LOCALES, matchHyphenationLocale, setHyphenationLimits, hyphenationLanguageLimits, ALL_LANGUAGES_KEY, parseHyphenationExceptionsFile, formatHyphenationExceptionsFile, mergeHyphenationExceptions, mergeHyphenationExceptionsFile, hyphenationExceptionsFor, withHyphenationExceptions } from './hyphenation/hyphenate.js';
 export type { HyphenationRules, HyphenationExceptionsFile, HyphenationExceptionsMerge, HyphenationExceptionsFileMerge } from './hyphenation/hyphenate.js';
@@ -79,6 +79,7 @@ export { addRow, addColumn, removeRow, removeColumn, mergeCells, unmergeCell, se
 export type { CellPos, CellRange, ParseTSVOptions, TableGridIssue } from './table/index.js';
 export { collectContentWarnings, formatWarning } from './pipeline/contentWarnings.js';
 export { collectHeadingDesignCuts, type HeadingDesignCut } from './pipeline/sections/headingDesignCuts.js';
+export { isGradientFill, paintFillFallbackColor, gradientOfFill, linearEndpointsFromAngle, resolveGradientFill, gradientBoxCoords, gradientCanvasStyle, gradientCss, gradientSvgDef, mapGradientFillColors, mapVdtGradientColors, paintFillsEqual, type VDTGradient, type VDTGradientStop } from './design/gradient.js'; export { DESIGN_BLEND_MODES } from './types/fill.js';
 export { normalizeSafeArea, resourceSafeArea, safeAreaHeightRange, safeAreaSource, uncroppedPictureBox, resourceCrop } from './pipeline/resources/safeArea.js';
 export {
   parseComicSplit, serializeComicSplit, moveComicSplitLine, splitComicCell, mergeComicCells, comicSplitLines, comicSplitLeaves, comicSplitListAt, COMIC_MIN_CELL_PERCENT,
@@ -108,9 +109,9 @@ export type { ComicDirectionContext } from './defaults/comics.js';
 export { layoutVideo, playMarkTriangle, qrModuleRuns } from './pipeline/resources/videoOverlay.js';
 export { encodeQr } from './video/qr.js';
 export { coordinateVideoPlayback, playsAlongside, videosToPause, VIDEO_PLAYBACK_SCRIPT } from './video/playback.js';
-export { attachExercises, checkExerciseSlot, exercisePoints, exerciseSolutionValue, isGradedSlot, normalizeAnswer, EXERCISE_RUNTIME, EXERCISE_SCRIPT, type AttachExercisesOptions, type ExerciseResult, type ExerciseResultSlot, type ExerciseStore, type ExerciseValue } from './exercises/runtime.js';
-export { exerciseDataJson, exerciseDataOf, type ExerciseData, type ExerciseDigital, type ExerciseDigitalStyleInfo, type ExerciseDigitalWords } from './exercises/digital.js';
-export type { ExerciseGridInfo, ExerciseRecord, ExerciseSlot, ExerciseSlotKind } from './exercises/record.js';
+export { attachExercises, checkExerciseSlot, exercisePoints, exerciseSolutionValue, isGradedSlot, normalizeAnswer, EXERCISE_RUNTIME, EXERCISE_SCRIPT, type AttachExercisesOptions, type ExerciseAnswersSnapshot, type ExerciseFeedback, type ExerciseResult, type ExerciseResultSlot, type ExerciseStore, type ExerciseValue, type PostextExercisesHandle } from './exercises/runtime.js';
+export { exerciseAnswerKey, exerciseDataJson, exerciseDataOf, stripExerciseKeys, type ExerciseAnswerKey, type ExerciseAnswerKeyEntry, type ExerciseData, type ExerciseDigital, type ExerciseDigitalStyleInfo, type ExerciseDigitalWords } from './exercises/digital.js';
+export type { ExerciseGridInfo, ExerciseRecord, ExerciseSlot, ExerciseSlotKind, OverlayRect } from './exercises/record.js';
 export type { QrMatrix, QrErrorCorrection } from './video/qr.js';
 export { parseVideoUrl, videoWatchUrl, resourceVideoLink, videoEmbedUrl, videoEmbedAllow, videoElementAttributes, mediaFragment, videoMimeType, videoFormatOfUrl, resourceVideoFormat, isHlsMimeType, HLS_MIME_TYPE, youtubePosterUrls } from './video/url.js';
 export type { ParsedVideoUrl } from './video/url.js';
@@ -197,8 +198,7 @@ export type {
   ResolvedTocGroupsConfig,
   DesignImageElement,
   ResolvedDesignImageElement,
-  DesignPathElement,
-  ResolvedDesignPathElement,
+  DesignPathElement, ResolvedDesignPathElement, DesignPathGroupItem, DesignPathGroupElement, ResolvedDesignPathGroupElement,
   DesignCutElement, ResolvedDesignCut,
   HeadingCounters,
   ResourceNumberEntry,
@@ -244,9 +244,7 @@ export type {
   TableModel,
   PostextNote,
   PostextConfig, ChapterStyleConfig,
-  ColorModel,
-  ColorValue,
-  ColorPaletteEntry,
+  ColorModel, ColorValue, ColorPaletteEntry, GradientStop, LinearGradientFill, RadialGradientFill, GradientFill, PaintFill, DesignBlendMode, DesignClip, DesignMask, DesignCompositing,
   DimensionUnit,
   Dimension,
   PageSizePreset,
@@ -614,11 +612,7 @@ export type {
   VDTDesignRuleBlock,
   VDTDesignBoxBlock,
   VDTDesignImageBlock,
-  VDTDesignPathBlock,
-  VDTPathCommand,
-  VDTPathStroke,
-  VDTPathMarker,
-  VDTDesignBoxStyle,
+  VDTDesignPathBlock, VDTDesignPathGroupItem, VDTDesignPathGroupBlock, VDTPathCommand, VDTPathStroke, VDTPathMarker, VDTDesignBoxStyle, VDTDesignCompositing,
   ResolvedResourceBlock,
   VDTResourceVideo,
   VDTVideoPlayMark,
@@ -769,7 +763,7 @@ export { composedPagePaintKey } from './composed/pageMemo.js';
 export type { StoryJump, CarriedNumber, CarriedNote } from './composed/carryTypes.js';
 export type {
   FrameSize, FrameGridCell, FrameFitConfig, FrameOverflowConfig, FrameRulesConfig, FrameLook, FrameLookEntry, FrameConfig, FrameGroupConfig, FrameRepeatConfig, ComposedModuleUse, ResolvedModule, ModuleWidth,
-  PageTemplateGrid, DecorationRemoval, TemplateDecoration, PageTemplatePatch, PageTemplate, LabelStyle, ComposedPagesConfigKeys,
+  PageTemplateGrid, PageTemplatePageConfig, DecorationRemoval, TemplateDecoration, PageTemplatePatch, PageTemplate, LabelStyle, ComposedPagesConfigKeys,
   PageSide, ResolvePageTemplateOptions, ResolvedFrameFit, ResolvedFrame, ResolvedFrameGroup,
   ResolvedPageTemplate, ResolvedLabelStyle,
 } from './composed/types.js';

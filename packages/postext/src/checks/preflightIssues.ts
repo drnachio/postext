@@ -108,6 +108,10 @@ export type PreflightIssue = {
   /** Text across a fold of the sheet (`distanceMm` 0) or within the safe
    *  zone of one. */
   | { kind: 'foldText'; text: string; distanceMm: number }
+  /** A page whose trimmed dimensions differ from the document's base page size
+   *  (#2307): digital PDF, HTML and fixed-layout EPUB support mixed portrait and
+   *  landscape sheets, while bound-book print imposition expects uniform trim. */
+  | { kind: 'mixedPageSizes'; pageSizeMm: { width: number; height: number }; documentSizeMm: { width: number; height: number } }
 );
 
 /** The kinds of problem preflight reports. */

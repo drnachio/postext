@@ -46,8 +46,8 @@
     "folio-book-on-a-desk"
   ],
   "engine": {
-    "postext": "1.84.0",
-    "postextPdf": "1.84.0"
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5"
   },
   "kit": [
     "core",
@@ -70,7 +70,7 @@
       "width": 1280,
       "height": 900
     },
-    "pages": [1, 2, 3, 4, 5, 6, 7, 12, 13, 14],
+    "pages": [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14],
     "expect": {
       "pages": [
         14,
@@ -204,5 +204,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-13",
-  "updated": "2026-11-13"
+  "updated": "2026-12-16"
 }

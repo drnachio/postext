@@ -1,8 +1,9 @@
 // What a laid-out design slot is made of: the resolved primitives, slot
 // layout, issues and layout context, image alt text, page parity and role
 // tests, and palette overrides (#1276: split out of layout.ts).
-import type { DesignTextAlign, VAlign, Resource, PageRole, PageParity, PageRoleFilter, ColorValue, ElementBoxStyle, ResolvedDesignElement } from '../../types.js';
-import type { VDTDesignBoxStyle, VDTDesignPathBlock, VDTPathCommand, VDTPathStroke, VDTPathMarker } from '../../vdt.js';
+import type { DesignTextAlign, VAlign, Resource, PageRole, PageParity, PageRoleFilter, ColorValue, PaintFill, ElementBoxStyle, ResolvedDesignElement } from '../../types.js';
+import { isGradientFill, mapGradientFillColors, type VDTGradient } from '../gradient.js';
+import type { VDTDesignBoxStyle, VDTDesignCompositing, VDTDesignPathBlock, VDTDesignPathGroupItem, VDTPathCommand, VDTPathStroke, VDTPathMarker } from '../../vdt.js';
 import { parseInlineSnippetSpans } from '../../parse/inlineSnippet.js';
 import { isTinted, paletteTintHex } from '../../defaults/shared.js';
 import type { InlineSpan } from '../../parse/types.js';
@@ -50,6 +51,7 @@ export interface ResolvedPadding {
 
 export interface ResolvedElementBox {
   backgroundColor?: string;
+  backgroundGradient?: VDTGradient;
   borderColor?: string;
   borderWidthPx: number;
   borderRadiusPx: number;
@@ -63,7 +65,7 @@ export interface ResolvedElementBox {
 /** Resolved geometry for a single element in a design slot. */
 export interface ResolvedElementGeometry {
   id: string;
-  kind: 'text' | 'rule' | 'box' | 'image' | 'path';
+  kind: 'text' | 'rule' | 'box' | 'image' | 'path' | 'pathGroup';
   /** Absolute page-space rectangle (the element's outer box). */
   x: number;
   y: number;
@@ -71,6 +73,8 @@ export interface ResolvedElementGeometry {
   height: number;
   /** Validated external URL or internal anchor (`#toc`, `#sec-intro`) (#1948). */
   href?: string;
+  /** Resolved element-level compositing (opacity, blendMode, rotate, clip, mask, #2288). */
+  compositing?: VDTDesignCompositing;
 }
 
 export interface ResolvedTextPrimitive extends ResolvedElementGeometry {
@@ -136,6 +140,9 @@ export interface ResolvedPathPrimitive extends ResolvedElementGeometry {
   kind: 'path';
   subpaths: VDTPathCommand[][];
   fill?: string;
+  fillGradient?: VDTGradient;
+  fillOpacity?: number;
+  fillRule?: 'nonzero' | 'evenodd';
   stroke?: VDTPathStroke;
   /** A connector's end marks (#1056). */
   markers?: VDTPathMarker[];
@@ -143,6 +150,12 @@ export interface ResolvedPathPrimitive extends ResolvedElementGeometry {
   over?: true;
   /** A template's die-cut (#1565): its element box and what it carries. */
   dieCut?: VDTDesignPathBlock['dieCut'];
+}
+
+export interface ResolvedPathGroupPrimitive extends ResolvedElementGeometry {
+  kind: 'pathGroup';
+  items: VDTDesignPathGroupItem[];
+  over?: true;
 }
 
 /** An image element resolved to its resource payload. Only emitted when
@@ -212,7 +225,8 @@ export type ResolvedPrimitive =
   | ResolvedRulePrimitive
   | ResolvedBoxPrimitive
   | ResolvedImagePrimitive
-  | ResolvedPathPrimitive;
+  | ResolvedPathPrimitive
+  | ResolvedPathGroupPrimitive;
 
 export interface DesignSlotLayout {
   /** Container bbox passed in (absolute page coordinates). */
@@ -347,12 +361,18 @@ function overrideColor(c: ColorValue | undefined, overrides: Record<string, stri
   return { ...rest, hex: paletteTintHex(hex.startsWith('#') ? hex : `#${hex}`, c.tint, paper && paper !== 'transparent' ? paper : undefined), model: 'hex' };
 }
 
+function overridePaintFill(fill: PaintFill | undefined, overrides: Record<string, string>, paper?: string): PaintFill | undefined {
+  if (!fill) return fill;
+  if (isGradientFill(fill)) return mapGradientFillColors(fill, (c) => overrideColor(c, overrides, paper) ?? c);
+  return overrideColor(fill, overrides, paper);
+}
+
 function overrideBoxStyle(style: ElementBoxStyle | undefined, overrides: Record<string, string>, paper?: string): ElementBoxStyle | undefined {
   if (!style) return style;
   const sides = style.borderSides;
   return {
     ...style,
-    backgroundColor: overrideColor(style.backgroundColor, overrides, paper),
+    backgroundColor: overridePaintFill(style.backgroundColor, overrides, paper),
     borderColor: overrideColor(style.borderColor, overrides, paper),
     // Each side's own colour too (#1059).
     ...(sides && typeof sides === 'object'
@@ -370,10 +390,14 @@ function overrideBoxStyle(style: ElementBoxStyle | undefined, overrides: Record<
  *  value — how a section recolours the running heads and opener bands of
  *  its pages without a second design. */
 export function applyPaletteOverrides(el: ResolvedDesignElement, overrides: Record<string, string>, paper?: string): ResolvedDesignElement {
+  const maskPatch = 'mask' in el && el.mask?.gradient
+    ? { mask: { ...el.mask, gradient: mapGradientFillColors(el.mask.gradient, (c) => overrideColor(c, overrides, paper) ?? c) } }
+    : {};
   switch (el.kind) {
     case 'text':
       return {
         ...el,
+        ...maskPatch,
         color: overrideColor(el.color, overrides, paper) ?? el.color,
         box: overrideBoxStyle(el.box, overrides, paper),
         ...(el.stroke ? { stroke: { ...el.stroke, color: overrideColor(el.stroke.color, overrides, paper) } } : {}),
@@ -381,14 +405,27 @@ export function applyPaletteOverrides(el: ResolvedDesignElement, overrides: Reco
         ...(el.dropCap?.color ? { dropCap: { ...el.dropCap, color: overrideColor(el.dropCap.color, overrides, paper) } } : {}),
       };
     case 'rule':
-      return { ...el, color: overrideColor(el.color, overrides, paper) ?? el.color };
+      return { ...el, ...maskPatch, color: overrideColor(el.color, overrides, paper) ?? el.color };
     case 'box':
-      return { ...el, style: overrideBoxStyle(el.style, overrides, paper) ?? el.style };
+      return { ...el, ...maskPatch, style: overrideBoxStyle(el.style, overrides, paper) ?? el.style };
+    case 'image':
+      return { ...el, ...maskPatch };
     case 'path':
       return {
         ...el,
-        ...(el.fill ? { fill: overrideColor(el.fill, overrides, paper) } : {}),
+        ...maskPatch,
+        ...(el.fill ? { fill: overridePaintFill(el.fill, overrides, paper) } : {}),
         ...(el.stroke ? { stroke: overrideColor(el.stroke, overrides, paper) } : {}),
+      };
+    case 'pathGroup':
+      return {
+        ...el,
+        ...maskPatch,
+        paths: el.paths.map((p) => ({
+          ...p,
+          ...(p.fill ? { fill: overridePaintFill(p.fill, overrides, paper) } : {}),
+          ...(p.stroke ? { stroke: overrideColor(p.stroke, overrides, paper) } : {}),
+        })),
       };
     case 'connector':
       return { ...el, color: overrideColor(el.color, overrides, paper) ?? el.color };

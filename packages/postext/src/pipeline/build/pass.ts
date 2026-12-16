@@ -202,7 +202,7 @@ function placeDocumentPass(
   const pageSetup = createPageSetup({ content, state, setup });
   const {
     baselineGrid, doc, continuation, pageIndexOffset, afterPartPage, pageMetrics, pageWidthPx,
-    pageHeightPx, freshPageFlowColumns, designFramesOn, toLeaf, frontmatterMeta, markdownBody,
+    pageHeightPx, freshPageFlowColumns, designFramesOn, toLeaf, applyTemplatePage, frontmatterMeta, markdownBody,
     bodyOffset, parsedBody
   } = pageSetup;
   tape.track('pass', { doc });
@@ -227,7 +227,7 @@ function placeDocumentPass(
     calloutResolved, blockquoteStyle, listLevelIndentsPx, orderedMetrics, orderedLevelIndentsPx,
     paragraphContainers, calloutPlan, partPlan, partListMetrics, sectionPlan, floatPlan, composedPlans,
     comicTextPlans, floatedIds, floatsByFirstBlock, calloutFloats, cursor, forcedBreakPages,
-    uncappedBottoms, openerHeadFloats
+    uncappedBottoms, openerHeadFloats, overlayExercises, overlayWarnings
   } = contentSetup;
   // From here on a read of a block is a read the checkpoints count.
   tape.countsReads = true;
@@ -440,14 +440,14 @@ function placeDocumentPass(
     composedLaid, composedNotes, fenceEnd, pendingJumps, placeComposedPage, placeComicText,
     placeStripTexts, firstFlowBlockIdx
   } = createComposed({
-    content, resolved: setup.resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf,
+    content, resolved: setup.resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf, applyTemplatePage,
     markdownBody, bodyOffset, captionCitations, footnoteDefs, footnoteNumbering, templateSource,
     contentBlocks, carried, headingPrefixes, headingNumbers, chapterNumberByBlock, resourceById,
     resourceTypeById, resourceNumberById, bodyStyle, calloutStyles, calloutResolved,
     orderedLevelIndentsPx, paragraphContainers, partPlan, sectionPlan, composedPlans, comicTextPlans,
     floatedIds, floatGapPx, calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, cursor,
     closeFlowSegment, leaveCurrentPage, flushPendingNumberingAtBoundary, framePass, mirroredOf,
-    breakToEvenPage, state
+    breakToEvenPage, state, overlayExercises, overlayWarnings
   });
   Object.assign(late, { placeComicText });
 

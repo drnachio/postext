@@ -1,7 +1,7 @@
 // What the stylesheet of a reflowable book is written with: the Japanese
 // line breaks, emphasis marks, family stacks, alignments and a rule from its
 // declarations (#1276: split out of css.ts).
-import { type ResolvedConfig, featureFamilyParts, primaryFontFamily } from 'postext';
+import { type ResolvedConfig, type ColorValue, featureFamilyParts, primaryFontFamily } from 'postext';
 import { cssString } from '../../shared/assets.js';
 import type { CssRule } from './types.js';
 
@@ -86,6 +86,36 @@ export function hexLuminance(hex: string | undefined): number | undefined {
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * ch(0) + 0.7152 * ch(2) + 0.0722 * ch(4);
+}
+
+/** Relative luminance above which an ink has < 2.1:1 contrast on white and
+ *  was meant for a dark print cover/plate (gold, moss, cream, white; #2305). */
+export const LIGHT_INK_LUMINANCE = 0.45;
+
+/** Relative luminance above which an ink on a dark print page (`page.backgroundColor`
+ *  luminance < 0.45) loses legibility once reflowable EPUB drops the page ground (#2308). */
+export const DARK_PAGE_INK_LUMINANCE = 0.35;
+
+/** Detect a dark print page background whose reflowable EPUB drops the ground;
+ *  returns the page colour as a WCAG AA (≥ 4.5:1) fallback ink when dark enough. */
+export function darkPageFallback(bg: ColorValue | undefined): { darkPage: boolean; ink: ColorValue | undefined } {
+  const lum = hexLuminance(bg?.hex);
+  const darkPage = lum !== undefined && lum < 0.45;
+  return { darkPage, ink: darkPage && lum <= 0.18 ? bg : undefined };
+}
+
+/** Fall back from a light ink meant for a dropped dark print background
+ *  to a legible dark ink on bare reflowable pages (#2245, #2304, #2305, #2308). */
+export function legibleOnLight(
+  c: ColorValue | undefined,
+  fallbacks: readonly (ColorValue | undefined)[],
+  maxLuminance = 0.85,
+): ColorValue | undefined {
+  if ((hexLuminance(c?.hex) ?? 0) <= maxLuminance) return c;
+  for (const fb of fallbacks) {
+    if ((hexLuminance(fb?.hex) ?? 1) <= 0.5) return fb;
+  }
+  return { hex: '#111111', model: 'hex' };
 }
 
 /** A rule from its declarations (the falsy ones left out); none when it

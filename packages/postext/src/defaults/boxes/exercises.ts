@@ -294,6 +294,7 @@ export function resolveExercisesConfig(config: ExercisesConfig | undefined, loca
       interactive: config?.digital?.interactive ?? true,
       persist: config?.digital?.persist ?? true,
       check: config?.digital?.check ?? 'button',
+      keys: config?.digital?.keys === 'omit' ? 'omit' : 'embed',
       maxChecks: count(config?.digital?.maxChecks) ?? 0,
       reset: config?.digital?.reset ?? true,
       maxResets: count(config?.digital?.maxResets) ?? 0,
@@ -410,6 +411,7 @@ export function stripExercisesDefaults(config: ExercisesConfig | undefined, loca
     if (d.interactive !== undefined && d.interactive !== true) digital.interactive = d.interactive;
     if (d.persist !== undefined && d.persist !== true) digital.persist = d.persist;
     if (d.check !== undefined && d.check !== 'button') digital.check = d.check;
+    if (d.keys !== undefined && d.keys !== 'embed') digital.keys = d.keys;
     if (d.maxChecks !== undefined && d.maxChecks !== 0) digital.maxChecks = d.maxChecks;
     if (d.reset !== undefined && d.reset !== true) digital.reset = d.reset;
     if (d.maxResets !== undefined && d.maxResets !== 0) digital.maxResets = d.maxResets;

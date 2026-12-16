@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 200 · Cover text boxes anchored, chained and grown ══════════════
 // https://postext.dev/en/cookbook/cover-text-boxes-anchored
 // Code: MIT · Text: E. A. Poe, tr. C. Olivera (public domain) · Art: diffusion models
-// Fonts: EB Garamond, Cinzel (SIL OFL 1.1) · Needs postext ≥ 1.101.0
+// Fonts: EB Garamond, Cinzel (SIL OFL 1.1) · Needs postext ≥ 1.139.0
 //
 // Two of Poe's tales as a small paperback, and its cover sheet set from six text boxes.
 // None of them has coordinates: each hangs from a panel of the sheet or from another box,
@@ -119,7 +119,7 @@ const headingStyles = [
   { ...none, ...page('even'), id: 'rights',
     advancedDesign: design(90, [rule('r', 84, 'container')]) },
   // Each tale opens on a recto, sunk 50 mm, its title on one line of Cinzel over a short rule.
-  { ...page('odd'), id: 'tale', toc: false, header: { elements: [] }, advancedDesign: design(50, [
+  { ...page('odd'), id: 'tale', toc: false, advancedDesign: design(50, [
     text('t', '{titleText}', titling(13.5, { letterSpacing: pt(0.6) }),
       at('container', 'top', 0, 24, { width: mm(W - INNER - OUTER) })),
     rule('r', 40, 'container')]) },
@@ -130,29 +130,36 @@ const head = (id, content, parity) => text(id, content, { ...label(6.6), parity,
   at('page', 'top', 0, 11));
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact front matter, no print furniture.
+const hide = [{ kind: 'box', id: 'e',
+  placement: at('container', 'top', 0, 0, { width: mm(0), height: mm(0) }) }];
+const inBox = (id, h, ys, s = headingStyles.find((x) => x.id === id)) => ({
+  ...s, breakBefore: { enabled: false }, advancedDesign: design(h, ys.length ? s.advancedDesign
+    .slot.elements.map((e, i) => ({ ...e, placement: at('container', 'top', 0, ys[i],
+      e.placement.size) })) : hide) });
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(16), right: mm(16), mirror: false } },
+  headingStyles: [inBox('half-title', 0, []), inBox('title-page', 82, [4, 27, 37, 42, 54, 70]),
+    inBox('rights', 14, [8]), inBox('tale', 28, [8, 20]), inBox('colophon', 18, [10])] };
+
 const config = {
-  locale: t({ en: 'en-gb', es: 'es' }),
-  colorPalette,
+  locale: t({ en: 'en-gb', es: 'es' }), colorPalette, layout: { layoutType: 'single' },
   page: { sizePreset: 'custom', width: mm(W), height: mm(H), dpi: 300,
     backgroundColor: col('paper'),
     margins: { top: mm(TOP), bottom: mm(FOOT), left: mm(INNER), right: mm(OUTER), mirror: true } },
-  layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'EB Garamond', fontSize: pt(11), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false, avoidWidows: true,
-    hyphenation: { enabled: true }, optimalLineBreaking: true, avoidOrphans: true },
-  headings: { fontFamily: 'Cinzel', color: col('ink'), textAlign: 'center' },
-  headingStyles,
-  paragraphStyles: [
-    style('rights', 'EB Garamond', 8.5, 11.5, col('muted'), { marginBottom: pt(5) }),
-    style('colophon', 'EB Garamond', 9.5, 13, col('muted'), { ...mid, italic: true }),
-    ...coverStyles,
-  ],
+    textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
+    hyphenation: { enabled: true }, optimalLineBreaking: true,
+    avoidWidows: true, avoidOrphans: true, avoidRunts: true },
+  headings: { fontFamily: 'Cinzel', color: col('ink'), textAlign: 'center' }, headingStyles,
+  paragraphStyles: [style('rights', 'EB Garamond', 8.5, 11.5, col('muted'),
+    { marginBottom: pt(5) }), style('colophon', 'EB Garamond', 9.5, 13, col('muted'),
+    { ...mid, italic: true }), ...coverStyles],
   header: { elements: [head('v', '{author}', 'even'), head('r', '{chapterTitle}', 'odd')] },
   footer: { elements: [text('f', '{pageNumber}', { ...face('EB Garamond', 9.5, col('ink')),
     pages: 'body' }, at('page', 'bottom', 0, -13))] },
-  production, cover, folio,
-};
+  production, cover, folio, htmlViewer: { overrides: screen } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The book runs on through two files (each within the Cookbook's 2,500 words), cut between
@@ -201,11 +208,10 @@ const leaf = sheet.pages[0];
 const scale = 1100 / leaf.width;
 const names = new Set(textBoxes.map((b) => b.name));
 const frames = (leaf.composed?.frames ?? []).filter((f) => names.has(f.name));
-const views = document.createElement('section');
-views.id = 'box-views';
-views.style.cssText = 'display: grid; gap: 18px; '
-  + 'grid-template-columns: repeat(auto-fit, minmax(300px, 600px)); justify-content: center; '
-  + 'padding: 24px 16px; color: #ddd; font: 14px sans-serif';
+const views = Object.assign(document.createElement('section'), { id: 'box-views' });
+views.style.cssText = 'display: grid; gap: 18px; padding: 24px 16px; color: #ddd; font: 14px '
+  + 'sans-serif; grid-template-columns: repeat(auto-fit, minmax(300px, 600px)); '
+  + 'justify-content: center';
 for (const [mode, name] of [['flat', t({ en: 'As it prints', es: 'Como se imprime' })],
   ['boxes', t({ en: 'The text boxes', es: 'Las cajas de texto' })]]) {
   const [figure, canvas, caption] = ['figure', 'canvas', 'figcaption']
@@ -222,31 +228,32 @@ for (const [mode, name] of [['flat', t({ en: 'As it prints', es: 'Como se imprim
     ctx.font = `${13 / scale}px sans-serif`;
     for (const f of frames) {
       const { x, y, width, height } = f.rect;
-      ctx.strokeStyle = ctx.fillStyle = '#f2c14e';
+      ctx.strokeStyle = '#f2c14e';
       ctx.setLineDash([8 / scale, 5 / scale]);
       ctx.strokeRect(x, y, width, height);
       ctx.setLineDash([]);
-      // The name on a dark tab over the box's top-left corner, clear of the text.
-      const tab = ctx.measureText(f.name).width + 10 / scale;
+      // The name on a dark tab at top-left, or bottom-left when a box sits right above.
+      const tight = frames.some((g) => g !== f && g.rect.x < x + width && g.rect.x + g.rect.width
+        > x && y - (g.rect.y + g.rect.height) >= 0 && y - (g.rect.y + g.rect.height) < 18 / scale);
+      const ty = tight ? y + height : y - 18 / scale;
       ctx.fillStyle = '#141117';
-      ctx.fillRect(x, y - 18 / scale, tab, 18 / scale);
+      ctx.fillRect(x, ty, ctx.measureText(f.name).width + 10 / scale, 18 / scale);
       ctx.fillStyle = '#f2c14e';
-      ctx.fillText(f.name, x + 5 / scale, y - 5 / scale);
+      ctx.fillText(f.name, x + 5 / scale, ty + 13 / scale);
       const next = frames.find((g) => g.id === f.continuesTo);
       if (next) {
-        ctx.strokeStyle = '#ff7a59';
         // Out of the box's foot, down its right side, into the top of the next.
         const side = Math.max(x + width, next.rect.x + next.rect.width) + 14 / scale;
+        ctx.strokeStyle = '#ff7a59';
         ctx.beginPath();
-        ctx.moveTo(x + width - 20 / scale, y + height);
-        ctx.lineTo(side, y + height);
-        ctx.lineTo(side, next.rect.y);
-        ctx.lineTo(next.rect.x + next.rect.width - 20 / scale, next.rect.y);
+        for (const [px, py] of [[x + width - 20 / scale, y + height], [side, y + height],
+          [side, next.rect.y], [next.rect.x + next.rect.width - 20 / scale, next.rect.y]]) {
+          ctx.lineTo(px, py);
+        }
         ctx.stroke();
       }
     }
   }
-  // After the render, which sizes the canvas in CSS pixels: the column sets its width.
   canvas.style.cssText = 'display: block; width: 100%; height: auto';
   caption.textContent = name;
   figure.append(canvas, caption);

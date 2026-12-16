@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "corporate-fifth-ink-report",
-  "sourceHash": "77e767d7fc38d68399f89c893258ec41bcc448dd1caac8b944a1a386dc4adfbf",
+  "sourceHash": "23de0c8b7dd36b560e8eecf4baa23b348f44bc719556f620932a0dc2df0a3162",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:47.722Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T11:09:56.025Z",
   "variants": {
     "en": {
-      "hash8": "1bb17b20",
-      "vdtHash": "4798e121fcd05f6acbaaa314981517ef906f9c64",
+      "hash8": "39d597dc",
+      "vdtHash": "8b48c4dc2cbf63fb70c54b770c5aa8fe5c660e7a",
       "timings": {
-        "importMs": 942,
-        "fontsMs": 611,
-        "buildMs": 127,
-        "totalMs": 3647,
+        "importMs": 1038,
+        "fontsMs": 148,
+        "buildMs": 176,
+        "totalMs": 2161,
         "builds": 1
       },
       "specimen": {
@@ -36,10 +36,11 @@
         },
         "families": [
           "Source Sans 3",
+          "Source Sans 3@tnum",
           "Source Serif 4"
         ],
         "pages": 8,
-        "ownLines": 298
+        "ownLines": 250
       },
       "pages": [
         {
@@ -61,7 +62,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 128550,
+          "bytes": 127766,
           "alt": "Opening page 2: A river given room. Inés Barrera, director."
         },
         {
@@ -72,8 +73,8 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106864,
-          "alt": "Opening page 3: Work along the river. Table 1. The year’s projects. · Figure 1. River bank restored each year, in kilometres: ⁤ done and ⁤ planned."
+          "bytes": 105940,
+          "alt": "Opening page 3: Work along the river. Table 1. The year’s projects. · Figure 1. Restored (km): ⁤ planned, ⁤ done."
         },
         {
           "n": 4,
@@ -94,8 +95,8 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 99242,
-          "alt": "Opening page 5: Cleaner water. A monthly water sample at the Fuentelsaz gauge. · Table 2. Nitrate and dissolved oxygen at the nine stations, in milligrams a litre."
+          "bytes": 107114,
+          "alt": "Opening page 5: Cleaner water. Table 2. Nitrate and oxygen at nine stations (mg/l). · A monthly water sample at Fuentelsaz."
         },
         {
           "n": 6,
@@ -105,8 +106,8 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 69786,
-          "alt": "Opening page 6: Accounts. Table 3. Income and spending, in thousands of euros. · Figure 2. Where each euro we spent went in 2025."
+          "bytes": 87790,
+          "alt": "Opening page 6: Accounts. Figure 2. Where each euro we spent went in 2025. · Table 3. Income and spending (€ thousand)."
         },
         {
           "n": 7,
@@ -116,8 +117,8 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 111700,
-          "alt": "Opening page 7: With thanks. A kingfisher on a willow at Valtierra, one of those planted in 2019."
+          "bytes": 111140,
+          "alt": "Opening page 7: With thanks. A kingfisher on a willow at Valtierra, planted in 2019."
         },
         {
           "n": 8,
@@ -127,7 +128,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 11526,
+          "bytes": 12728,
           "alt": "Opening page 8: Cauce Foundation."
         }
       ],
@@ -167,17 +168,18 @@
       },
       "pdf": {
         "file": "corporate-fifth-ink-report.pdf",
-        "bytes": 1086285,
+        "bytes": 1096454,
         "pages": 8
       },
       "sandbox": {
         "file": "corporate-fifth-ink-report.postext",
-        "bytes": 995628,
+        "bytes": 997586,
+        "folio": "24e7a5f7",
         "chapters": [
           {
             "pages": 8,
-            "hash": "a3ee97c3acf3b8e5",
-            "lines": "9bd9b40e12b4b4b4"
+            "hash": "361a8d0f2bec41d5",
+            "lines": "d4e8eeebf16aa769"
           }
         ]
       },
@@ -196,17 +198,20 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
@@ -216,6 +221,7 @@
           "calloutStyles[].body.firstLineIndent",
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.fontWeight",
           "calloutStyles[].body.lineHeight",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
@@ -302,8 +308,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
+          "layout.inlineResourceGap",
           "layout.layoutType",
           "locale",
           "page",
@@ -339,6 +352,8 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -350,6 +365,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -370,6 +386,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -379,8 +396,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 531,
-        "designElements": 27,
+        "configLeaves": 847,
+        "designElements": 47,
         "directives": [
           "::resource",
           ":::callout",
@@ -397,6 +414,16 @@
           "table": 3
         },
         "fonts": [
+          {
+            "family": "Source Sans 3@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Source Sans 3",
             "weight": 400,
@@ -433,6 +460,7 @@
           "callout-styles",
           "cell-fills",
           "figure-citations",
+          "figure-styles",
           "heading-attributes",
           "heading-styles",
           "inline-embeds",
@@ -444,6 +472,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "span-boxes",
@@ -457,24 +486,14 @@
         "converged": true,
         "iterationCount": 4,
         "looseLines": {
-          "count": 3,
-          "share": 0.0326,
-          "worst": 2.21
+          "count": 2,
+          "share": 0.0196,
+          "worst": 2.09
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "3 of 92 justified lines (3.3 %) stretch past 2× (worst 2.21×); loosest: p. 2 2.21× “year running, dissolved oxygen in August stayed”, p. 6 2.14× “The accounts were audited by an independent”, p. 3 2.13× “Volunteers planted 41,000 trees and shrubs in 46”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -494,13 +513,13 @@
       }
     },
     "es": {
-      "hash8": "52658850",
-      "vdtHash": "1d0f23dc8ad657dfe7c9629b45885ce206c3752e",
+      "hash8": "b52768bb",
+      "vdtHash": "ef295144dc9947a5715583632b862090987e546a",
       "timings": {
-        "importMs": 947,
-        "fontsMs": 97,
-        "buildMs": 116,
-        "totalMs": 2189,
+        "importMs": 1058,
+        "fontsMs": 125,
+        "buildMs": 202,
+        "totalMs": 2215,
         "builds": 1
       },
       "specimen": {
@@ -519,10 +538,11 @@
         },
         "families": [
           "Source Sans 3",
+          "Source Sans 3@tnum",
           "Source Serif 4"
         ],
         "pages": 8,
-        "ownLines": 298
+        "ownLines": 250
       },
       "pages": [
         {
@@ -544,7 +564,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 129962,
+          "bytes": 128844,
           "alt": "Página de apertura 2: Un río con sitio. Inés Barrera, directora."
         },
         {
@@ -555,8 +575,8 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106328,
-          "alt": "Página de apertura 3: Trabajo a lo largo del río. Tabla 1. Los proyectos del año. · Figura 1. Orilla restaurada cada año, en kilómetros: ⁤ hecha y ⁤ prevista."
+          "bytes": 105854,
+          "alt": "Página de apertura 3: Trabajo a lo largo del río. Tabla 1. Los proyectos del año. · Figura 1. Restaurada (km): ⁤ prevista, ⁤ hecha."
         },
         {
           "n": 4,
@@ -566,7 +586,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 181486,
+          "bytes": 181622,
           "alt": "Página de apertura 4: Día de plantación."
         },
         {
@@ -577,8 +597,8 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 104246,
-          "alt": "Página de apertura 5: Agua más limpia. Una muestra mensual de agua en la estación de Fuentelsaz. · Tabla 2. Nitrato y oxígeno disuelto en las nueve estaciones, en miligramos por litro."
+          "bytes": 111740,
+          "alt": "Página de apertura 5: Agua más limpia. Tabla 2. Nitrato y oxígeno en nueve estaciones (mg/l). · Muestra mensual en Fuentelsaz."
         },
         {
           "n": 6,
@@ -588,8 +608,8 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 71822,
-          "alt": "Página de apertura 6: Cuentas. Tabla 3. Ingresos y gastos, en miles de euros. · Figura 2. A qué fue cada euro que gastamos en 2025."
+          "bytes": 90622,
+          "alt": "Página de apertura 6: Cuentas. Figura 2. A qué fue cada euro. · Tabla 3. Ingresos y gastos (miles de euros)."
         },
         {
           "n": 7,
@@ -599,8 +619,8 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 110368,
-          "alt": "Página de apertura 7: Gracias. Un martín pescador en un sauce de Valtierra, de los plantados en 2019."
+          "bytes": 110678,
+          "alt": "Página de apertura 7: Gracias. Un martín pescador en un sauce de Valtierra, plantado en 2019."
         },
         {
           "n": 8,
@@ -610,7 +630,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 11558,
+          "bytes": 12952,
           "alt": "Página de apertura 8: Fundación Cauce."
         }
       ],
@@ -650,17 +670,18 @@
       },
       "pdf": {
         "file": "corporate-fifth-ink-report.pdf",
-        "bytes": 1088825,
+        "bytes": 1099178,
         "pages": 8
       },
       "sandbox": {
         "file": "corporate-fifth-ink-report.postext",
-        "bytes": 995778,
+        "bytes": 997729,
+        "folio": "24e7a5f7",
         "chapters": [
           {
             "pages": 8,
-            "hash": "deb224fd9c8d7917",
-            "lines": "d22294a5677ba34f"
+            "hash": "56ba46c7bddb865d",
+            "lines": "ce8c6f9174e359c7"
           }
         ]
       },
@@ -679,17 +700,20 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
@@ -699,6 +723,7 @@
           "calloutStyles[].body.firstLineIndent",
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.fontWeight",
           "calloutStyles[].body.lineHeight",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
@@ -785,8 +810,15 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
+          "layout.inlineResourceGap",
           "layout.layoutType",
           "locale",
           "page",
@@ -822,6 +854,8 @@
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -833,6 +867,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -853,6 +888,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -862,8 +898,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 531,
-        "designElements": 27,
+        "configLeaves": 847,
+        "designElements": 47,
         "directives": [
           "::resource",
           ":::callout",
@@ -880,6 +916,16 @@
           "table": 3
         },
         "fonts": [
+          {
+            "family": "Source Sans 3@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Source Sans 3",
             "weight": 400,
@@ -916,6 +962,7 @@
           "callout-styles",
           "cell-fills",
           "figure-citations",
+          "figure-styles",
           "heading-attributes",
           "heading-styles",
           "inline-embeds",
@@ -927,6 +974,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-geometry",
           "section-running-heads",
           "span-boxes",
@@ -938,21 +986,16 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.83
+          "worst": 1.96
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

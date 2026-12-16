@@ -8,7 +8,7 @@
 
 import { assessmentLimitsOf, type ExerciseSettings, type ExerciseWords } from '../defaults/boxes/exercises.js';
 import type { ExerciseRecord } from './record.js';
-import type { Dimension, ExerciseAssessmentConfig } from '../types.js';
+import type { Dimension, ExerciseAssessmentConfig, ExerciseDigitalKeys } from '../types.js';
 import { dimensionToPx } from '../units.js';
 
 /** The words of the digital outputs, in the document language. */
@@ -40,6 +40,9 @@ export interface ExerciseDigital {
   interactive: boolean;
   persist: boolean;
   check: 'button' | 'instant';
+  /** `exercises.digital.keys` (`'omit'` leaves answer keys out of the
+   *  digital output for server-side grading, #2292). */
+  keys?: ExerciseDigitalKeys;
   /** `exercises.digital.passingScore`, when set (#1268). */
   passingScore?: number;
   styles: Record<string, ExerciseDigitalStyleInfo>;
@@ -71,6 +74,7 @@ export function exerciseDigitalOf(settings: ExerciseSettings): ExerciseDigital {
     interactive: settings.exercises.digital.interactive,
     persist: settings.exercises.digital.persist,
     check: settings.exercises.digital.check,
+    ...(settings.exercises.digital.keys === 'omit' ? { keys: 'omit' as const } : {}),
     ...(settings.exercises.digital.passingScore > 0 ? { passingScore: settings.exercises.digital.passingScore } : {}),
     styles,
   };
@@ -93,9 +97,117 @@ export interface ExerciseData extends ExerciseDigital {
   exercises: ExerciseRecord[];
 }
 
+/** A copy of `data` with every answer key, worked solution and slot
+ *  answer (`accept`, `correct`) removed (#2292), leaving the interactive
+ *  structure (slot keys, option counts, sort categories, grids, hints)
+ *  intact for client-side capture and server-side grading. */
+export function stripExerciseKeys(data: ExerciseData): ExerciseData {
+  return {
+    ...data,
+    keys: 'omit',
+    exercises: data.exercises.map((rec) => {
+      const stripped: ExerciseRecord = {
+        id: rec.id,
+        ordinal: rec.ordinal,
+        number: rec.number,
+        kind: rec.kind,
+        style: rec.style,
+        slots: rec.slots.map((slot) => {
+          const { accept: _accept, correct: _correct, ...rest } = slot;
+          void _accept;
+          void _correct;
+          return rest;
+        }),
+        key: '',
+        ...(rec.hints ? { hints: rec.hints } : {}),
+        ...(rec.anchor ? { anchor: rec.anchor } : {}),
+        ...(rec.anchorText ? { anchorText: rec.anchorText } : {}),
+        ...(rec.title ? { title: rec.title } : {}),
+        ...(rec.mark ? { mark: rec.mark } : {}),
+        ...(rec.categories ? { categories: rec.categories } : {}),
+        ...(rec.sourceStart !== undefined ? { sourceStart: rec.sourceStart } : {}),
+        ...(rec.overlay ? { overlay: rec.overlay } : {}),
+        ...(rec.grids ? { grids: rec.grids } : {}),
+      };
+      return stripped;
+    }),
+  };
+}
+
+/** One exercise in the server-side answer key JSON (#2292). */
+export interface ExerciseAnswerKeyEntry {
+  chapter: number;
+  id: number;
+  ordinal: number;
+  number: string;
+  kind: ExerciseRecord['kind'];
+  style: string;
+  anchor?: string;
+  title?: string;
+  key: string;
+  solution?: string[];
+  categories?: string[];
+  trueFalse?: [string, string];
+  slots: ExerciseRecord['slots'];
+}
+
+/** Server-side answer key bundle produced alongside a keyless HTML or
+ *  EPUB build (`exercises.digital.keys: 'omit'`, #2292). */
+export interface ExerciseAnswerKey {
+  version: 1;
+  passingScore?: number;
+  exercises: ExerciseAnswerKeyEntry[];
+}
+
+/** Extract the server-side answer keys from one or more laid-out documents
+ *  (`doc.exercises` keeps the full answers in memory even when
+ *  `exercises.digital.keys` is `'omit'`, #2292). */
+export function exerciseAnswerKey(docs: readonly {
+  exercises?: ExerciseRecord[];
+  exerciseDigital?: ExerciseDigital;
+}[] | {
+  exercises?: ExerciseRecord[];
+  exerciseDigital?: ExerciseDigital;
+}): ExerciseAnswerKey {
+  const list = Array.isArray(docs) ? docs : [docs];
+  const exercises: ExerciseAnswerKeyEntry[] = [];
+  let passingScore: number | undefined;
+  for (let chapter = 0; chapter < list.length; chapter++) {
+    const doc = list[chapter]!;
+    if (passingScore === undefined && doc.exerciseDigital?.passingScore) {
+      passingScore = doc.exerciseDigital.passingScore;
+    }
+    for (const rec of doc.exercises ?? []) {
+      const styleInfo = doc.exerciseDigital?.styles[rec.style];
+      exercises.push({
+        chapter,
+        id: rec.id,
+        ordinal: rec.ordinal,
+        number: rec.number,
+        kind: rec.kind,
+        style: rec.style,
+        ...(rec.anchor ? { anchor: rec.anchor } : {}),
+        ...(rec.title ? { title: rec.title } : {}),
+        key: rec.key,
+        ...(rec.solution ? { solution: rec.solution } : {}),
+        ...(rec.categories ? { categories: rec.categories } : {}),
+        ...(styleInfo?.trueFalse ? { trueFalse: styleInfo.trueFalse } : {}),
+        slots: rec.slots,
+      });
+    }
+  }
+  return {
+    version: 1,
+    ...(passingScore !== undefined ? { passingScore } : {}),
+    exercises,
+  };
+}
+
 /** The exercise data of a laid-out document, or `undefined` when it has
  *  no exercises (or its exercises are not answerable,
- *  `exercises.digital.interactive: false`). */
+ *  `exercises.digital.interactive: false`). When `exercises.digital.keys`
+ *  is `'omit'`, all answer keys and solutions are stripped from the
+ *  returned copy while `doc.exercises` remains intact in memory. */
 export function exerciseDataOf(doc: {
   exercises?: ExerciseRecord[];
   exerciseDigital?: ExerciseDigital;
@@ -105,13 +217,14 @@ export function exerciseDataOf(doc: {
   const digital = doc.exerciseDigital;
   if (!records || records.length === 0 || !digital || !digital.interactive) return undefined;
   const pxPerPt = doc.config.page.dpi / 72;
-  return {
+  const data: ExerciseData = {
     ...digital,
     pxPerPt,
     bodyPx: dimensionToPx(doc.config.bodyText.fontSize, doc.config.page.dpi),
     ...(doc.config.bodyText.color ? { text: doc.config.bodyText.color.hex } : {}),
     exercises: records,
   };
+  return digital.keys === 'omit' ? stripExerciseKeys(data) : data;
 }
 
 /** `data` as the text of a `<script type="application/json">`, in HTML

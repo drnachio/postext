@@ -1,0 +1,44 @@
+---
+title: "Degradados, composición y lámina apaisada"
+summary: "Una guía de museo de tres páginas con degradados lineales y radiales, composición multiply/mask, un prisma pathGroup y una lámina apaisada."
+plain: "Tres páginas de una guía de museo: portada y texto verticales seguidos de una lámina apaisada con degradados suaves, bandas translúcidas y vector."
+description: "Combina páginas compuestas verticales y apaisadas con degradados, opacidad/blendMode/mask, pathGroup vectorial y etiquetas de página en Postext."
+question: "¿Cómo combino páginas verticales y apaisadas con degradados, composición y grupos de trazados vectoriales?"
+aliases: ["degradado", "blendMode", "opacidad", "máscara", "pathGroup", "tamaños de página mixtos", "lámina apaisada", "etiqueta de página"]
+---
+
+## Lo que vas a componer
+
+Tres páginas de *Luz y refracción*, una guía de exposición: una portada vertical de 165 × 235 mm (`label="Portada"`), una introducción curatorial (`label="1"`) y una lámina desplegable apaisada de 260 × 175 mm (`label="Lámina I"`). La portada combina un fondo con degradado lineal, una banda ámbar rotada y translúcida (`blendMode: 'multiply'`, máscara horizontal `mask`) y un diagrama vectorial del prisma con `pathGroup`. La página 1 emplea recuadros y pestañas con degradado, y la lámina cambia de formato mediante `pageTemplate.page`, emitiendo `/PageLabels` y TrimBoxes exactos en el PDF.
+
+## Elaboración
+
+### 1 · Combina degradados, composición, `pathGroup` y una plantilla apaisada
+
+<Excerpt region="answer" />
+
+Desde postext 1.140, los fondos de recuadros, pestañas, cajas y trazados admiten un `GradientFill` lineal o radial además de un color sólido. Los elementos de decoración admiten `opacity`, `blendMode`, `rotate`, `clip` y máscara de luminosidad `mask`, y `kind: 'pathGroup'` agrupa varios trazados vectoriales en un único `viewBox`. Añadir `page` en la plantilla `plate` convierte solo esa página en una hoja apaisada de 260 × 175 mm sin alterar el resto del cuaderno.
+
+### 2 · Identifica cada página con `id` y `label`
+
+Cada bloque `::::page` declara su propio `id` y su `label` impreso (`id="cover" label="Portada"`, `id="plate-1" label="Lámina I"`). El marcador `{pageNumber}` imprime esa etiqueta y el PDF genera las entradas `/PageLabels` correspondientes.
+
+### 3 · Ajusta el espaciado entre palabras y fija los saltos del epígrafe
+
+El antetítulo y el título de portada añaden `wordSpacing` (`em(0.25)` y `em(0.1)`), mientras que el epígrafe fija sus cortes de línea con `{breaks="31,64"}` para respetar la cadencia del muro de sala sin insertar saltos forzados.
+
+## Variantes
+
+### Usar un tamaño predefinido en la lámina
+
+Sustituye `sizePreset: 'custom'` por cualquier formato estándar (`'A4'`, `'letter'`) si prefieres dimensiones comerciales.
+
+```diff
+-  page: { sizePreset: 'custom', width: mm(260), height: mm(175),
++  page: { sizePreset: 'A4',
+```
+
+## Errores frecuentes
+
+- Mezclar tamaños de corte en un mismo PDF emite el aviso informativo `mixedPageSizes` en la preimpresión; es el comportamiento esperado para desplegables y cuadernos mixtos.
+- La opción `page` de una plantilla solo se aplica a páginas completas; los módulos reutilizables (`role: 'module'`) heredan siempre el tamaño de la página anfitriona.

@@ -1,0 +1,44 @@
+---
+title: "Dégradés, composition et planche paysage"
+summary: "A three-page museum guide combining linear and radial gradients, multiply/mask compositing, a vector pathGroup prism and a landscape foldout plate."
+plain: "Three pages of a museum guide: a portrait cover and essay followed by a wider landscape foldout diagram with gradients, translucent bands and vector art."
+description: "Mix portrait and landscape composed pages with gradient fills, opacity/blendMode/mask compositing, pathGroup vector art and page labels in Postext."
+question: "Comment combiner pages portrait et paysage avec dégradés, composition et groupes de tracés vectoriels ?"
+aliases: ["gradient fill", "blendMode", "opacity", "mask", "pathGroup", "mixed page sizes", "landscape foldout", "page label", "given breaks"]
+---
+
+## Ce que vous allez composer
+
+Three pages of *Light & Refraction*, a museum exhibition booklet: a 165 × 235 mm portrait cover (`label="Cover"`), a matching curatorial introduction (`label="1"`), and a 260 × 175 mm landscape foldout plate (`label="Plate I"`). The cover pairs a deep linear-gradient backdrop with a rotated translucent amber band (`blendMode: 'multiply'`, horizontal gradient `mask`) and a multi-path `pathGroup` prism diagram. Page 1 uses a gradient-filled callout card and gradient label tab, while the landscape plate changes trim size cleanly via `pageTemplate.page` and emits matching PDF `/PageLabels` and TrimBoxes.
+
+## Préparation
+
+### 1 · Combine gradients, compositing, `pathGroup` and a landscape template
+
+<Excerpt region="answer" />
+
+Since postext 1.140, every colour fill on callouts, tabs, boxes and paths accepts a linear or radial `GradientFill` alongside a solid `ColorValue`. Decoration elements accept `opacity`, `blendMode`, `rotate`, `clip` and gradient luminosity `mask`, and `kind: 'pathGroup'` groups related vector paths in one shared `viewBox`. Setting `page` on the `plate` template switches that page alone to a 260 × 175 mm landscape sheet while keeping the rest of the booklet portrait.
+
+### 2 · Name each page explicitly with `id` and `label`
+
+Each `::::page` fence declares its own `id` and printed `label` (`id="cover" label="Cover"`, `id="plate-1" label="Plate I"`). The `{pageNumber}` placeholder in each template's decoration prints that label, and PDF export writes matching `/PageLabels` runs automatically.
+
+### 3 · Tune display word spacing and fix the epigraph breaks
+
+The cover kicker and title add subtle `wordSpacing` (`em(0.25)` and `em(0.1)`), while the cover epigraph carries `{breaks="29,61"}` so its three lines match the gallery wall lettering without falling back to manual line breaks.
+
+## Variantes
+
+### Switch the foldout plate to a standard preset
+
+Replace `sizePreset: 'custom'` with any built-in preset such as `'A4'` or `'letter'` and keep only the margins override if you want standard paper dimensions.
+
+```diff
+-  page: { sizePreset: 'custom', width: mm(260), height: mm(175),
++  page: { sizePreset: 'A4',
+```
+
+## Erreurs fréquentes
+
+- Mixing page trim sizes in one PDF raises the informational preflight warning `mixedPageSizes` when print preflight is enabled; this is expected for foldouts and mixed-orientation decks.
+- Template `page` overrides apply to full-page templates only; reusable module templates (`role: 'module'`) inherit the host page's dimensions.

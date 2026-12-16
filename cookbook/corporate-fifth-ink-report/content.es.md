@@ -21,19 +21,19 @@ Las muestras mensuales de nueve estaciones enseñan el resultado. El nitrato baj
 **9,8 km**
 :::
 
-de orilla restaurada, frente a 7,4 en 2024
+de orilla restaurada (7,4 km en 2024)
 
 :::paragraphs{style="figure"}
 **41.000**
 :::
 
-árboles y arbustos autóctonos plantados por voluntarios
+árboles plantados por voluntarios
 
 :::paragraphs{style="figure"}
-**1,86 M€**
+**1,84 M€**
 :::
 
-invertidos en el río, 87 céntimos de cada euro recaudado
+en río y escuelas, 86 % de los ingresos
 :::
 :::
 
@@ -59,6 +59,8 @@ El azud del viejo molino harinero, de 2,3 metros de alto, impedía a los peces r
 
 Los voluntarios plantaron 41.000 árboles y arbustos en 46 jornadas entre noviembre y marzo, todos criados en el valle de estaquillas y semillas. La orilla restaurada cada año ha crecido sin parar desde 2021, y por primera vez superó lo que pedía el plan.
 
+::resource{id="projects"}
+
 # Día de plantación {style="plate" quote="Vinimos un sábado de 2019. Ahora los sauces que plantamos son más altos que nuestros hijos, y el río corre limpio bajo ellos." who="Marta y Jorge Sanz, voluntarios en Valtierra" caption="Voluntarios plantando estacas de sauce en la orilla de Valtierra, en marzo."}
 
 # Agua más limpia {kicker="Salud del río" lead="Nueve estaciones, muestreadas cada mes por voluntarios y comprobadas dos veces al año por un laboratorio independiente."}
@@ -69,21 +71,27 @@ La calidad del agua es la medida que más nos importa, porque nos dice si el rí
 
 El nitrato bajó a una media de 11 miligramos por litro, desde 19 en 2021 (:ref{id="water"}). La mayor bajada fue por debajo de Maluenda, donde una franja de sauces se interpone ahora entre el río y los campos que drenan en él. El fosfato baja más despacio, porque buena parte está en el sedimento antiguo y se libera cuando el río lo mueve.
 
-En agosto, el mes más duro para un río de este valle, el oxígeno disuelto se mantuvo por encima de 7 miligramos por litro en todas las estaciones. La trucha necesita unos 6. Un muestreo del servicio regional de pesca en septiembre encontró trucha común en siete de las nueve estaciones, frente a tres en 2021.
+En agosto, el mes más duro para un río de este valle, el oxígeno disuelto se mantuvo por encima de 7 miligramos por litro en todas las estaciones. La trucha necesita unos 6. Un muestreo del servicio regional de pesca en septiembre encontró trucha común en siete de las nueve estaciones, frente a tres en 2021. Las larvas de efímeras y tricópteros, muy sensibles al calentamiento y al lodo, volvieron a los rápidos de grava bajo Somaén a los cinco meses de retirar el azud.
 
-# Cuentas {kicker="Finanzas" lead="Los ingresos crecieron un 11 %, y 87 céntimos de cada euro fueron al trabajo en el río y a las escuelas."}
+::resource{id="water"}
+
+# Cuentas {kicker="Finanzas" lead="Los ingresos crecieron un 11 %, y 86 céntimos de cada euro recaudado fueron al río y a las escuelas."}
 
 Los ingresos de la fundación en el año fueron 2,14 millones de euros (:ref{id="accounts"}). Los socios mensuales aportaron 1,12 millones, un 6 % más que en 2024. Las subvenciones públicas y el nuevo convenio con la empresa regional de aguas sumaron 0,81 millones, y el resto llegó de herencias y de la venta de estaquillas de sauce a otros proyectos.
 
-Gastamos 2,04 millones de euros (:ref{id="euro"}). Las obras en el río, del movimiento de tierras al vivero, se llevaron 1,52 millones, y el programa escolar, que trajo al río a 3.100 alumnos este año, 0,34 millones. La administración y la captación de fondos costaron 0,18 millones, el 9 % del gasto. El superávit de 0,10 millones va a la reserva para las obras en el pueblo de Alcarrán.
+Gastamos 2,00 millones de euros (:ref{id="euro"}). Las obras en el río, del movimiento de tierras al vivero, se llevaron 1,52 millones, y el programa escolar, que trajo al río a 3.100 alumnos este año, 0,32 millones. La administración y la captación de fondos costaron 0,16 millones, el 8 % del gasto. El superávit de 0,14 millones va a la reserva para las obras en el pueblo de Alcarrán.
 
 Las cuentas las auditó una firma independiente y las aprobó el patronato el 12 de marzo de 2026. Las cuentas completas pueden pedirse en la oficina de la fundación.
 
+## Reserva para Alcarrán
+
+Retirar el canal de hormigón a su paso por el pueblo de Alcarrán exige un contrato de tres años y un coste de obra mayor que el de los tramos rurales. El patronato ha dotado una reserva específica de 420.000 euros, reunida con los superávits de los últimos tres ejercicios y una aportación municipal, para empezar la primavera próxima sin recortar el presupuesto ordinario del río.
+
+::resource{id="euro"}
+
 # Gracias {kicker="Apoyos" lead="El trabajo de la fundación descansa en las personas y entidades que en 2025 dieron su tiempo, su tierra y su dinero."}
 
-::resource{id="kingfisher"}
-
-Damos las gracias a los 6.800 socios mensuales que nos dan libertad para planificar con años de antelación, y a los 1.240 voluntarios que dedicaron 19.600 horas al río. Gracias a los 37 agricultores y propietarios que firmaron acuerdos para dejar que la orilla se asilvestre, y a las familias que legaron a la fundación parte de su herencia.
+Damos las gracias a los 6.800 socios mensuales que nos permiten planificar a años vista, y a los 1.240 voluntarios que dedicaron 19.600 horas al río. Gracias a los 37 agricultores que acordaron dejar asilvestrarse la orilla, y a las familias que nos incluyeron en su testamento.
 
 ## Lo que vimos
 
@@ -94,6 +102,9 @@ Los voluntarios anotaron 112 especies de aves en los tramos restaurados, entre e
 - Ayuntamiento de Alcarrán
 - Aguas del Valle del Jalón
 - Servicio Regional de Pesca
-- Universidad del Valle
+- Universidad del Valle, Departamento de Ecología
+- Comunidad de Regantes de Valtierra
 
-# Fundación Cauce {style="back" address="Calle del Molino 14 · 50300 Alcarrán · hola@cauce.example" inks="Impreso a cuatro tintas y una quinta tinta, PANTONE 286 C, en papel reciclado no estucado."}
+::resource{id="kingfisher"}
+
+# Fundación Cauce {style="back" address="Calle del Molino 14 · 50300 Alcarrán · hola@cauce.example" inks="Impreso a cuatro tintas y una quinta tinta, PANTONE 286 C, en papel reciclado no estucado. Compuesto en Source Serif 4 y Source Sans 3."}

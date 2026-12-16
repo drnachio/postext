@@ -4,15 +4,16 @@
 import { shapedSvgText } from '../../text/shapedText.js';
 import { needsComplexShaping, complexShaperReady } from '../../../complexShaping.js';
 import { isFontFaceOnlyStyleSheet } from 'postext';
-import type { VectorItem, VectorFontResolver, VectorClip, VectorTextRun, PathSeg, VectorPaint, VectorDrawing } from '../svgVector.js';
+import type { VectorItem, VectorFontResolver, VectorClip, VectorTextRun, PathSeg, VectorPaint, VectorGradient, VectorMask, VectorDrawing } from '../svgVector.js';
 import { type Matrix, Unsupported, unsupported, parsePathData, rectSegs, ellipseSegs, pointsSegs, mul, parseTransform, transformSegs, lengthScale } from './geometry.js';
 import { type Style, parseLength, cascade, type Paint } from './style.js';
 import { type XmlEl, localName } from './xml.js';
+import { hrefOf, segsBounds, resolveGradient, resolveMask } from './defs.js';
 
 // ------------------------------------------------------------ conversion
 
 /** Elements that never render and can be skipped with their subtrees. */
-const SKIPPED = new Set(['title', 'desc', 'metadata', 'defs', 'clipPath', 'style']);
+const SKIPPED = new Set(['title', 'desc', 'metadata', 'defs', 'clipPath', 'style', 'linearGradient', 'radialGradient', 'mask']);
 /** Structural elements traversed like a group. */
 const GROUPS = new Set(['g', 'a']);
 /** Basic shapes. */
@@ -24,19 +25,6 @@ export interface Walker {
   depth: number;
   fonts: VectorFontResolver | undefined;
   probe: boolean;
-}
-
-/** Walk a child; in probe mode an unsupported subtree is skipped, not fatal. */
-function walkChild(w: Walker, el: XmlEl, ctm: Matrix, style: Style, clips: VectorClip[]): void {
-  if (!w.probe) {
-    walk(w, el, ctm, style, clips);
-    return;
-  }
-  try {
-    walk(w, el, ctm, style, clips);
-  } catch (err) {
-    if (!(err instanceof Unsupported)) throw err;
-  }
 }
 
 /** Attributes that reposition glyphs individually; none are supported. */
@@ -107,7 +95,8 @@ function layoutText(w: Walker, el: XmlEl, m: Matrix, style: Style, clips: Vector
         started = true;
         const font = resolver(ns.fontFamilies, ns.fontWeight, ns.italic);
         if (!font) unsupported(`font ${ns.fontFamilies.join(', ') || '(default)'}`);
-        const fillPaint = ns.fill === 'none' ? null : ns.fill === 'currentColor' ? ns.color : ns.fill;
+        const fillPaint = ns.fill === 'none' || (typeof ns.fill === 'object' && 'url' in ns.fill) ? null : ns.fill === 'currentColor' ? ns.color : ns.fill;
+        if (typeof ns.fill === 'object' && 'url' in ns.fill) unsupported('gradient text');
         const alpha = fillPaint ? fillPaint.alpha * ns.fillOpacity * ns.opacity : 0;
         if (ns.stroke !== 'none') unsupported('stroked text');
         // Right-to-left and joining scripts are shaped by HarfBuzz, and
@@ -195,10 +184,6 @@ function shapeSegs(el: XmlEl): PathSeg[] {
   }
 }
 
-function hrefOf(el: XmlEl): string | undefined {
-  return el.attrs['href'] ?? el.attrs['xlink:href'];
-}
-
 function resolveClip(w: Walker, attrs: Record<string, string>, ctm: Matrix, style: Style): VectorClip | null {
   const raw = attrs['clip-path'];
   if (raw === undefined) return null;
@@ -240,7 +225,15 @@ function resolveClip(w: Walker, attrs: Record<string, string>, ctm: Matrix, styl
   return { segs, evenOdd };
 }
 
-export function walk(w: Walker, el: XmlEl, ctm: Matrix, parentStyle: Style, clips: VectorClip[]): void {
+export function walk(
+  w: Walker,
+  el: XmlEl,
+  ctm: Matrix,
+  parentStyle: Style,
+  clips: VectorClip[],
+  inheritedBlend?: string,
+  inheritedMask?: VectorMask,
+): void {
   if (w.depth > 64) unsupported('nesting depth');
   const { local, foreign } = localName(el.name);
   if (foreign) return; // inkscape:*, sodipodi:*, rdf:* …
@@ -256,18 +249,30 @@ export function walk(w: Walker, el: XmlEl, ctm: Matrix, parentStyle: Style, clip
   if (attrs['display']?.trim() === 'none') return;
   if (!w.probe) {
     // Painting-only concerns: a probe still wants the text underneath.
-    if (attrs['mask'] !== undefined && attrs['mask'].trim() !== 'none') unsupported('mask');
     if (attrs['filter'] !== undefined && attrs['filter'].trim() !== 'none') unsupported('filter');
     if (attrs['marker-start'] || attrs['marker-mid'] || attrs['marker-end']) unsupported('marker');
   }
   const style = cascade(parentStyle, attrs);
+  const effectiveBlend = style.blendMode !== 'normal' ? style.blendMode : inheritedBlend;
   const m = mul(ctm, parseTransform(attrs['transform']));
   const clipHere = w.probe ? null : resolveClip(w, attrs, m, style);
   const nextClips = clipHere ? [...clips, clipHere] : clips;
 
   if (GROUPS.has(local) || (local === 'svg' && w.depth === 0)) {
+    const groupMask = w.probe ? undefined : resolveMask(w, attrs, m, walk);
+    const activeMask = groupMask ?? inheritedMask;
     w.depth++;
-    for (const child of el.children) walkChild(w, child, m, style, nextClips);
+    for (const child of el.children) {
+      if (!w.probe) {
+        walk(w, child, m, style, nextClips, effectiveBlend, activeMask);
+      } else {
+        try {
+          walk(w, child, m, style, nextClips, effectiveBlend, activeMask);
+        } catch (err) {
+          if (!(err instanceof Unsupported)) throw err;
+        }
+      }
+    }
     w.depth--;
     return;
   }
@@ -279,8 +284,9 @@ export function walk(w: Walker, el: XmlEl, ctm: Matrix, parentStyle: Style, clip
     const refLocal = localName(ref.name).local;
     if (refLocal === 'symbol' || refLocal === 'svg') unsupported('use of symbol');
     const m2 = mul(m, [1, 0, 0, 1, parseLength(attrs['x'], 0), parseLength(attrs['y'], 0)]);
+    const useMask = w.probe ? undefined : resolveMask(w, attrs, m2, walk);
     w.depth++;
-    walk(w, ref, m2, style, nextClips);
+    walk(w, ref, m2, style, nextClips, effectiveBlend, useMask ?? inheritedMask);
     w.depth--;
     return;
   }
@@ -288,17 +294,29 @@ export function walk(w: Walker, el: XmlEl, ctm: Matrix, parentStyle: Style, clip
     if (!style.visible) return;
     const segs = shapeSegs({ ...el, name: local });
     if (segs.length === 0) return;
-    const resolve = (p: Paint): VectorPaint | null => {
+    const localBbox = segsBounds(segs);
+    const resolveSolid = (p: Paint): VectorPaint | null => {
       if (p === 'none') return null;
-      return p === 'currentColor' ? style.color : p;
+      if (p === 'currentColor') return style.color;
+      if ('url' in p) return null;
+      return p;
     };
-    const fillPaint = resolve(style.fill);
-    const strokePaint = resolve(style.stroke);
-    const fillAlpha = fillPaint ? fillPaint.alpha * style.fillOpacity * style.opacity : 0;
+    let fillOut: VectorPaint | VectorGradient | null = null;
+    if (typeof style.fill === 'object' && 'url' in style.fill) {
+      const gradAlpha = style.fillOpacity * style.opacity;
+      if (gradAlpha > 0) fillOut = resolveGradient(w, style.fill.url, localBbox, m, gradAlpha);
+    } else {
+      const fillPaint = resolveSolid(style.fill);
+      const fillAlpha = fillPaint ? fillPaint.alpha * style.fillOpacity * style.opacity : 0;
+      if (fillPaint && fillAlpha > 0) {
+        fillOut = { hex: fillPaint.hex, alpha: fillAlpha, ...(fillPaint.ink ? { ink: fillPaint.ink } : {}) };
+      }
+    }
+    if (typeof style.stroke === 'object' && 'url' in style.stroke) unsupported('gradient stroke');
+    const strokePaint = resolveSolid(style.stroke);
     const strokeAlpha = strokePaint ? strokePaint.alpha * style.strokeOpacity * style.opacity : 0;
     const scale = lengthScale(m);
     const strokeWidth = style.strokeWidth * scale;
-    const fillOut = fillPaint && fillAlpha > 0 ? { hex: fillPaint.hex, alpha: fillAlpha, ...(fillPaint.ink ? { ink: fillPaint.ink } : {}) } : null;
     const strokeOut = strokePaint && strokeAlpha > 0 && strokeWidth > 0
       ? {
         hex: strokePaint.hex,
@@ -313,11 +331,30 @@ export function walk(w: Walker, el: XmlEl, ctm: Matrix, parentStyle: Style, clip
       }
       : null;
     if (!fillOut && !strokeOut) return;
-    w.shapes.push({ kind: 'path', segs: transformSegs(segs, m), fill: fillOut, evenOdd: style.evenOdd, stroke: strokeOut, clips: nextClips });
+    const maskHere = w.probe ? undefined : resolveMask(w, attrs, m, walk, localBbox);
+    const activeMask = maskHere ?? inheritedMask;
+    w.shapes.push({
+      kind: 'path',
+      segs: transformSegs(segs, m),
+      fill: fillOut,
+      evenOdd: style.evenOdd,
+      stroke: strokeOut,
+      clips: nextClips,
+      ...(effectiveBlend ? { blendMode: effectiveBlend } : {}),
+      ...(activeMask ? { mask: activeMask } : {}),
+    });
     return;
   }
   if (local === 'text') {
+    const before = w.shapes.length;
     layoutText(w, el, m, style, nextClips);
+    const maskHere = w.probe ? undefined : resolveMask(w, attrs, m, walk);
+    const activeMask = maskHere ?? inheritedMask;
+    for (let i = before; i < w.shapes.length; i++) {
+      const item = w.shapes[i]!;
+      if (effectiveBlend) item.blendMode = effectiveBlend;
+      if (activeMask) item.mask = activeMask;
+    }
     return;
   }
   if (local === 'image') {
@@ -339,21 +376,28 @@ export function walk(w: Walker, el: XmlEl, ctm: Matrix, parentStyle: Style, clip
     } catch {
       return unsupported('image data');
     }
+    const ix = parseLength(attrs['x'], 0);
+    const iy = parseLength(attrs['y'], 0);
+    const maskHere = resolveMask(w, attrs, m, walk, [ix, iy, ix + width, iy + height]);
+    const activeMask = maskHere ?? inheritedMask;
     w.shapes.push({
       kind: 'image',
       data,
       format: dm[1]!.toLowerCase() === 'png' ? 'png' : 'jpeg',
-      x: parseLength(attrs['x'], 0),
-      y: parseLength(attrs['y'], 0),
+      x: ix,
+      y: iy,
       width,
       height,
       matrix: m,
       clips: nextClips,
+      ...(style.opacity < 1 ? { opacity: style.opacity } : {}),
+      ...(effectiveBlend ? { blendMode: effectiveBlend } : {}),
+      ...(activeMask ? { mask: activeMask } : {}),
     });
     return;
   }
   // tspan outside text, svg (nested), symbol, switch, foreignObject,
-  // linearGradient outside defs, pattern, mask, filter, marker, …
+  // pattern, filter, marker, …
   unsupported(local);
 }
 

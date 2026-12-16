@@ -45,7 +45,7 @@ export function cutOf(page: VDTPage): string | null {
 }
 
 /** The attributes of a page's element that are the viewer's own. */
-const OWN = new Set(['data-page', 'data-cut', 'data-side', 'role', 'aria-label', 'style']);
+const OWN = new Set(['data-page', 'data-page-label', 'data-page-id', 'data-cut', 'data-side', 'role', 'aria-label', 'style']);
 
 export interface PageDress {
   attributes: Map<string, string>;

@@ -2,9 +2,9 @@
 
 Y cerrando los ojos intentó dormir... pero en vano había hecho un esfuerzo sobre sí misma. Pronto volvió a incorporarse más pálida, más inquieta, más aterrada. Ya no era una ilusión; las colgaduras de brocado de la puerta habían rozado al separarse, y unas pisadas lentas sonaban sobre la alfombra; el rumor de aquellas pisadas era sordo, casi imperceptible, pero continuado, y a su compás se oía crujir una cosa como madera o hueso. Y se acercaban, se acercaban, y se movió el reclinatorio que estaba a la orilla de su lecho. Beatriz lanzó un grito agudo, y arrebujándose en la ropa que la cubría escondió la cabeza y contuvo el aliento.
 
-El aire azotaba los vidrios del balcón; el agua de la fuente lejana caía, y caía con un rumor éterno y monótono; los ladridos de los perros se dilataban en las ráfagas del aire, y las campanas de la ciudad de Soria, unas cerca, otras distantes, doblaban tristemente por las ánimas de los difuntos.
+El aire azotaba los vidrios del balcón; el agua de la fuente lejana caía, y caía con un rumor eterno y monótono; los ladridos de los perros se dilataban en las ráfagas del aire, y las campanas de la ciudad de Soria, unas cerca, otras distantes, doblaban tristemente por las ánimas de los difuntos.
 
-Así pasó una hora, dos, la noche, un siglo, porque la noche aquella pareció eterna a Beatriz. Al fin despuntó la aurora: vuelta de su temor, entreabrió los ojos a los primeros rayos de la luz. Después de una noche de insomnio y de terrores, ¡es tan hermosa la luz clara y blanca del día! Separó las cortinas de seda del lecho, y ya se disponía a reirse de sus temores pasados, cuando de repente un sudor frío cubrió su cuerpo, sus ojos se desencajaron y una palidez mortal descoloró sus mejillas; sobre el reclinatorio había visto sangrienta y desgarrada la banda azul que perdiera en el monte, la banda azul que fue a buscar Alonso.
+Así pasó una hora, dos, la noche, un siglo, porque la noche aquella pareció eterna a Beatriz. Al fin despuntó la aurora: vuelta de su temor, entreabrió los ojos a los primeros rayos de la luz. Después de una noche de insomnio y de terrores, ¡es tan hermosa la luz clara y blanca del día! Separó las cortinas de seda del lecho, y ya se disponía a reírse de sus temores pasados, cuando de repente un sudor frío cubrió su cuerpo, sus ojos se desencajaron y una palidez mortal descoloró sus mejillas; sobre el reclinatorio había visto sangrienta y desgarrada la banda azul que perdiera en el monte, la banda azul que fue a buscar Alonso.
 
 Cuando sus servidores llegaron despavoridos a noticiarle la muerte del primogénito de Alcudiel, que a la mañana había aparecido devorado por los lobos entre las malezas del Monte de las Ánimas, la encontraron inmóvil, crispada, asida con ambas manos a una de las columnas de ébano del lecho, desencajados los ojos, entreabierta la boca, blancos los labios, rígidos los miembros, muerta; ¡muerta de horror!
 
@@ -16,13 +16,13 @@ Dicen que después de acaecido este suceso, un cazador extraviado que pasó la n
 
 # Los ojos verdes {style="tale"}
 
-Hace mucho tiempo que tenía ganas de escribir cualquier cosa con este titulo. Hoy, que se me ha presentado ocasión, lo he puesto con letras grandes en la primera cuartilla de papel, y luego he dejado a capricho volar la pluma.
+Hace mucho tiempo que tenía ganas de escribir cualquier cosa con este título. Hoy, que se me ha presentado ocasión, lo he puesto con letras grandes en la primera cuartilla de papel, y luego he dejado a capricho volar la pluma.
 
 Yo creo que he visto unos ojos como los que he pintado en esta leyenda. No sé si en sueños, pero yo los he visto. De seguro no los podré describir tales cuales ellos eran, luminosos, trasparentes como las gotas de la lluvia que se resbalan sobre las hojas de los árboles después de una tempestad de verano. De todos modos, cuento con la imaginación de mis lectores para hacerme comprender en este que pudiéramos llamar boceto de un cuadro que pintaré algún día.
 
 ## I
 
-—Herido va el ciervo... herido va; no hay duda. Se ve el rastro de la sangre entre las zarzas del monte, y al saltar uno de esos lentiscos han flaqueado sus piernas... Nuestro joven señor comienza por donde otros acaban... en cuarenta años de montero no he visto mejor golpe... ¡Pero por San Saturio, patrón de Soria! cortadle el paso por esas carrascas, azuzad los perros, soplad en esas trompas hasta echar los hígados, y hundidle a los corceles una cuarta de hierro en los ijares: ¿no véis que se dirige hacia la fuente de los Álamos, y si la salva antes de morir podemos darle por perdido?
+—Herido va el ciervo... herido va; no hay duda. Se ve el rastro de la sangre entre las zarzas del monte, y al saltar uno de esos lentiscos han flaqueado sus piernas... Nuestro joven señor comienza por donde otros acaban... en cuarenta años de montero no he visto mejor golpe... ¡Pero por San Saturio, patrón de Soria! cortadle el paso por esas carrascas, azuzad los perros, soplad en esas trompas hasta echar los hígados, y hundidle a los corceles una cuarta de hierro en los ijares: ¿no veis que se dirige hacia la fuente de los Álamos, y si la salva antes de morir podemos darle por perdido?
 
 Las cuencas del Moncayo repitieron de eco en eco el bramido de las trompas, el latir de la jauría desencadenada y las voces de los pajes resonaron con nueva furia, y el confuso tropel de hombres, caballos y perros se dirigió al punto que Íñigo, el montero mayor de los marqueses de Almenar, señalara como el más a propósito para cortarle el paso a la res.
 
@@ -38,7 +38,7 @@ Pero todo fue inútil. Cuando el más ágil de los lebreles llegó a las carrasc
 
 —Porque esa trocha —prosiguió el montero—, conduce a la fuente de los Álamos; la fuente de los Álamos, en cuyas aguas habita un espíritu del mal. El que osa enturbiar su corriente, paga caro su atrevimiento. Ya la res habrá salvado sus márgenes; ¿cómo la salvaréis vos sin atraer sobre vuestra cabeza alguna calamidad horrible? Los cazadores somos reyes del Moncayo, pero reyes que pagan un tributo. Pieza que se refugia en esa fuente misteriosa, pieza perdida.
 
-—¡Pieza perdida! Primero perderé yo el señorío de mis padres, y primero perderé el ánima en manos de Satanás, que permitir que se me escape ese ciervo, el único que ha herido mi venablo, la primicia de mis excursiones de cazador... ¿Lo ves?... ¿lo ves?... Aún se distingue a intervalos desde aquí... las piernas le faltan, su carrera se acorta; déjame... déjame... suelta esa brida, o te revuelco en el polvo.. ¿Quién sabe si no le daré lugar para que llegue a la fuente? y si llegase, al diablo ella, su limpidez y sus habitadores. ¡Sus! ¡Relámpago! ¡sus, caballo mío! si lo alcanzas, mando engarzar los diamantes de mi joyel en tu serreta de oro.
+—¡Pieza perdida! Primero perderé yo el señorío de mis padres, y primero perderé el ánima en manos de Satanás, que permitir que se me escape ese ciervo, el único que ha herido mi venablo, la primicia de mis excursiones de cazador... ¿Lo ves?... ¿lo ves?... Aún se distingue a intervalos desde aquí... las piernas le faltan, su carrera se acorta; déjame... déjame... suelta esa brida, o te revuelco en el polvo... ¿Quién sabe si no le daré lugar para que llegue a la fuente? y si llegase, al diablo ella, su limpidez y sus habitadores. ¡Sus! ¡Relámpago! ¡sus, caballo mío! si lo alcanzas, mando engarzar los diamantes de mi joyel en tu serreta de oro.
 
 Caballo y jinete partieron como un huracán.
 
@@ -50,9 +50,9 @@ El montero exclamó al fin:
 
 ## II
 
-—Tenéis la color quebrada; andáis mustio y sombrío; ¿qué os sucede? Desde el día, que yo siempre tendré por funesto, en que llegásteis a la fuente de los Álamos en pos de la res herida, diríase que una mala bruja os ha encanijado con sus hechizos.
+—Tenéis la color quebrada; andáis mustio y sombrío; ¿qué os sucede? Desde el día, que yo siempre tendré por funesto, en que llegasteis a la fuente de los Álamos en pos de la res herida, diríase que una mala bruja os ha encanijado con sus hechizos.
 
-Ya no váis a los montes precedido de la ruidosa jauría, ni el clamor de vuestras trompas despierta sus ecos. Sólo con esas cavilaciones que os persiguen, todas las mañanas tomáis la ballesta para enderezaros a la espesura y permanecer en ella hasta que el sol se esconde. Y cuando la noche oscurece y volvéis pálido y fatigado al castillo, en balde busco en la bandolera los despojos de la caza. ¿Qué os ocupa tan largas horas lejos de los que más os quieren?
+Ya no vais a los montes precedido de la ruidosa jauría, ni el clamor de vuestras trompas despierta sus ecos. Solo con esas cavilaciones que os persiguen, todas las mañanas tomáis la ballesta para enderezaros a la espesura y permanecer en ella hasta que el sol se esconde. Y cuando la noche oscurece y volvéis pálido y fatigado al castillo, en balde busco en la bandolera los despojos de la caza. ¿Qué os ocupa tan largas horas lejos de los que más os quieren?
 
 Mientras Íñigo hablaba, Fernando, absorto en sus ideas, sacaba maquinalmente astillas de su escaño de ébano con el cuchillo de monte.
 
@@ -80,11 +80,11 @@ Por último, una tarde... yo me creí juguete de un sueño... pero no, es verdad
 
 —¡Verdes! —exclamó Íñigo con un acento de profundo terror—, e incorporándose de un salto en su asiento.
 
-Fernando le miró a. su vez como asombrado de que concluyese lo que iba a decir, y le preguntó con una mezcla de ansiedad y de alegría:
+Fernando le miró a su vez como asombrado de que concluyese lo que iba a decir, y le preguntó con una mezcla de ansiedad y de alegría:
 
 —¿La conoces?
 
-—¡Oh, no! —dijo el montero—. ¡Líbreme Dios de conocerla! Pero mis padres, al prohibirme llegar hasta esos lugares, me dijeron mil veces que el espíritu, trasgo, demonio o mujer que habita en sus aguas, tiene los ojos de ese color. Yo os conjuro, por lo que más améis en la tierra, a no volver a la fuente de los Álamos. Un día ú otro os alcanzará su venganza, y expiaréis, muriendo, el delito de haber encenagado sus ondas.
+—¡Oh, no! —dijo el montero—. ¡Líbreme Dios de conocerla! Pero mis padres, al prohibirme llegar hasta esos lugares, me dijeron mil veces que el espíritu, trasgo, demonio o mujer que habita en sus aguas, tiene los ojos de ese color. Yo os conjuro, por lo que más améis en la tierra, a no volver a la fuente de los Álamos. Un día u otro os alcanzará su venganza, y expiaréis, muriendo, el delito de haber encenagado sus ondas.
 
 —¡Por los que más amo!... —murmuró el joven con una triste sonrisa.
 

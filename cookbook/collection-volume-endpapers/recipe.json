@@ -37,8 +37,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.93.0",
-    "postextPdf": "1.93.0"
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0"
   },
   "kit": [
     "core",
@@ -75,10 +75,7 @@
       27,
       28,
       29
-    ],
-    "expect": {
-      "raggedLines": 1
-    }
+    ]
   },
   "downloads": {
     "pdf": true
@@ -89,6 +86,12 @@
       "grammage": 100,
       "bulk": 2.4,
       "shade": "#f7f1e3"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#5e1c1a"
     }
   },
   "credits": {
@@ -257,5 +260,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-23",
-  "updated": "2026-11-23"
+  "updated": "2026-12-16"
 }

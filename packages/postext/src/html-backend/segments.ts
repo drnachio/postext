@@ -13,6 +13,18 @@ import { type TextDirection, dirAttr, pickSegmentFont, quoteFontString, ligature
 import { wordsHtml, esc } from './textRuns.js';
 import { lineLinkUnderlinesHtml } from './linkPaint.js';
 
+/** Index of the trailing break-added hyphen segment on a hyphenated line, or
+ *  `-1` when the hyphen is literal (`hardHyphen`) or absent (#2285). */
+function addedHyphenIndex(segs: readonly VDTLineSegment[], line: VDTLine): number {
+  if (line.hyphenated !== true || line.hardHyphen === true) return -1;
+  for (let j = segs.length - 1; j >= 0; j--) {
+    const sg = segs[j]!;
+    if (sg.kind === 'space') continue;
+    return sg.kind === 'text' && !sg.chip && /[-\u2010]$/.test(sg.text) ? j : -1;
+  }
+  return -1;
+}
+
 /**
  * The segments of a horizontal line. A line of the CJK composer goes to
  * {@link renderComposedSegments}. Any other line was set word by word and
@@ -56,7 +68,8 @@ export function renderSegments(
         ? Math.max(0, (room - plainWidth) / 2)
         : 0);
     const plainDir = dirAttr(block.direction ?? rootDir, rootDir);
-    return `<span${plainDir} style="position:absolute;left:${plainLeft.toFixed(3)}px;top:0;white-space:pre;">${wordsHtml(line.text)}</span>` + lineEndHtml(end, plainLeft + plainWidth);
+    const wsDecl = block.wordSpacing ? `word-spacing:${block.wordSpacing.toFixed(3)}px;` : '';
+    return `<span${plainDir} style="position:absolute;left:${plainLeft.toFixed(3)}px;top:0;white-space:pre;${wsDecl}">${wordsHtml(line.text)}</span>` + lineEndHtml(end, plainLeft + plainWidth);
   }
 
   // Match canvas justification: stretch inter-word spaces to fill effective width.
@@ -99,13 +112,22 @@ export function renderSegments(
   // text copies as written.
   const at = set.order ? orderedOffsets(segs, set.order, leadingGap, useJustify ? justifiedSpaceWidth : undefined) : undefined;
   const cjk = block.tocEntry !== undefined || hasCJK(line.text) || (line.tabbed === true && segs.some((sg) => sg.leader === 'text'));
-  const paintText = (seg: VDTLineSegment, at: number, inLink = false): string => {
+  const addedHyphenAt = addedHyphenIndex(segs, line);
+  const paintText = (seg: VDTLineSegment, at: number, inLink = false, isAddedHyphen = false): string => {
     const font = quoteFontString(pickSegmentFont(seg, block));
     const color = pickSegmentColor(seg, block);
     const fontDecl = font !== quoteFontString(block.fontString) ? `font:${font};${tracking !== 0 ? ligaturesDecl() : ''}` : '';
     const colorDecl = color !== block.color ? `color:${color};` : '';
     const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
-    return struckHtml(seg, renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, cjk && hasCJK(seg.text), segmentBox(seg, rootDir, rootLang, tracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }))));
+    let box = segmentBox(seg, rootDir, rootLang, tracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }));
+    // Break-added discretionary hyphen (#2285): painted, hidden from selection/copy
+    // so search and clipboard read the broken word whole.
+    if (isAddedHyphen && !box.html && seg.text.length > 1) {
+      const stem = seg.text.slice(0, -1);
+      const hy = seg.text.slice(-1);
+      box = { ...box, html: `${wordsHtml(stem, box.tracked)}<span aria-hidden="true" style="-webkit-user-select:none;user-select:none;">${esc(hy)}</span>` };
+    }
+    return struckHtml(seg, renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, cjk && hasCJK(seg.text), box));
   };
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i]!;
@@ -169,7 +191,7 @@ export function renderSegments(
       i = group.end - 1;
       continue;
     }
-    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets)));
+    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets), i === addedHyphenAt));
     x += seg.width;
   }
   parts.push(links.end());

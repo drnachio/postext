@@ -351,6 +351,66 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
       });
       return;
     }
+    if (w.kind === 'duplicatePageId') {
+      out.push({
+        id: `layout-duplicatePageId-${w.id}-${w.pageIndex ?? 'x'}-${i}`,
+        payload: { kind: 'duplicatePageId', id: w.id, firstPage: w.firstPageIndex + 1 + (doc.pageIndexOffset ?? 0), page: (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0) },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
+    if (w.kind === 'duplicatePageLabel') {
+      out.push({
+        id: `layout-duplicatePageLabel-${w.label}-${w.pageIndex ?? 'x'}-${i}`,
+        payload: { kind: 'duplicatePageLabel', label: w.label, firstPage: w.firstPageIndex + 1 + (doc.pageIndexOffset ?? 0), page: (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0) },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
+    if (w.kind === 'pageLabelOutOfSequence') {
+      out.push({
+        id: `layout-pageLabelOutOfSequence-${w.label}-${w.pageIndex ?? 'x'}-${i}`,
+        payload: { kind: 'pageLabelOutOfSequence', label: w.label, previousLabel: w.previousLabel, expectedLabel: w.expectedLabel, page: (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0) },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
+    if (w.kind === 'overlayOutsideComposedPage') {
+      out.push({
+        id: `layout-overlayOutsideComposedPage-${w.sourceStart ?? 'x'}-${i}`,
+        payload: { kind: 'overlayOutsideComposedPage' },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
+    if (w.kind === 'overlayFrameUnknown') {
+      out.push({
+        id: `layout-overlayFrameUnknown-${w.frame}-${w.pageIndex ?? 'x'}-${i}`,
+        payload: { kind: 'overlayFrameUnknown', frame: w.frame, template: w.template, page: (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0) },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
+    if (w.kind === 'overlayRegionMissing' || w.kind === 'overlayRegionOutOfBounds' || w.kind === 'overlayRegionOverlap') {
+      out.push({
+        id: `layout-${w.kind}-${w.pageIndex ?? 'x'}-${i}`,
+        payload: { kind: w.kind, page: (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0) },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
     if (w.kind === 'folioMissing') {
       // A composed page that draws no folio or running head its siblings
       // of the template draw (#1163), pointed at its page fence.

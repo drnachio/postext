@@ -100,6 +100,7 @@ export function resolveHeadingsConfig(partial?: HeadingsConfig): ResolvedHeading
       ...(override?.numberPosition === 'replace' ? { numberPosition: 'replace' as const } : {}),
       italic: override?.italic ?? def.italic,
       letterSpacing: override?.letterSpacing ?? def.letterSpacing,
+      ...(override?.wordSpacing && override.wordSpacing.value !== 0 ? { wordSpacing: override.wordSpacing } : {}),
       breakBefore: resolveBreakBefore(override?.breakBefore, def.breakBefore),
       span: override?.span ?? def.span,
       // Absent unless turned off (#539): every other configuration
@@ -163,6 +164,7 @@ export function resolveHeadingLevelOverrides(
   if (partial.numberPosition === 'replace' || partial.numberPosition === 'before') out.numberPosition = partial.numberPosition;
   if (partial.italic !== undefined) out.italic = partial.italic;
   if (partial.letterSpacing !== undefined) out.letterSpacing = partial.letterSpacing;
+  if (partial.wordSpacing !== undefined) out.wordSpacing = partial.wordSpacing;
   if (partial.breakBefore !== undefined) out.breakBefore = resolveBreakBefore(partial.breakBefore);
   if (partial.span !== undefined) out.span = partial.span;
   if (partial.spanBreak !== undefined) out.spanBreak = partial.spanBreak !== false;

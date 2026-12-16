@@ -767,3 +767,6 @@ markdown: { compat: 'none' },
 ```
 
 以 `configVersion` 22 或更早保存的配置，读取时会被锁定为 `markdown: { compat: 'none' }`（`pinLegacyMarkdown`），除非已知其章节不含这些结构，因此已保存的书页面不会改变（见[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)）。以 `configVersion` 26 或更早保存的配置，只要章节可能含有 `<math`，或者未传入章节，读取时同样会被锁定为 `markdown: { mathml: false }`（`pinLegacyMathML`）。保存的配置只在 `compat` 为 `'none'` 或 `mathml` 为 `false` 时才保留 `markdown`。命令行可用 `--markdown gfm|none` 在本次运行中设定它（见[命令行](/zh/docs/command-line#适用于所有图书的选项)）。
+### 词间距与给定段落换行
+
+自 postext 1.140 起，可在正文、段落样式、字符样式、标题、标注框与框外观上设置 `wordSpacing`、`minWordSpacing` 与 `maxWordSpacing`；同时段落支持 `{breaks="..."}`（配合 `lineBreakHash` / `stampGivenBreakHashes`）保留源版精确换行与行末连字符，并通过 PDF `/ActualText` 与不可选 HTML 连字符保持文本复制完整。

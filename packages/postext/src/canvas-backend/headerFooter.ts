@@ -5,10 +5,13 @@ import type {
   VDTDesignBoxBlock,
   VDTDesignImageBlock,
   VDTDesignPathBlock,
+  VDTDesignPathGroupBlock,
   VDTDesignBoxStyle,
+  VDTDesignBlock,
 } from '../vdt.js';
 import { pathMarkerOutline } from '../design/pathBlock.js';
 import { boxNeedsShape, boxStylePathBlocks } from '../design/boxShape.js';
+import { gradientCanvasStyle } from '../design/gradient.js';
 import { fillTextDots } from './textDots.js';
 import { drawResourceImage, roundedOutlinePath } from './renderResourceBlock.js';
 import { fillFlowText, drawUprightInBox, setVerticalPaint, verticalPaintActive } from './verticalText.js';
@@ -82,15 +85,17 @@ export function drawBoxBackground(
     for (const b of boxStylePathBlocks(x, y, w, h, style)) renderPathBlock(ctx, b);
     return;
   }
-  if (!style.backgroundColor && !style.borderColor) return;
+  if (!style.backgroundColor && !style.backgroundGradient && !style.borderColor) return;
   const bw = style.borderColor ? Math.max(0, style.borderWidthPx) : 0;
   const solid = bw > 0 && (bw >= w || bw >= h);
   const outerRadius = Math.max(0, Math.min(style.borderRadiusPx, w / 2, h / 2));
+  const fillStyleOf = (): string | CanvasGradient =>
+    solid ? style.borderColor! : style.backgroundGradient ? gradientCanvasStyle(ctx, style.backgroundGradient, { x, y, width: w, height: h }) : style.backgroundColor!;
   saveContext(ctx);
   if (outerRadius > 0) {
-    if (style.backgroundColor || solid) {
+    if (style.backgroundColor || style.backgroundGradient || solid) {
       drawRoundedRectPath(ctx, x, y, w, h, outerRadius);
-      ctx.fillStyle = solid ? style.borderColor! : style.backgroundColor!;
+      ctx.fillStyle = fillStyleOf();
       ctx.fill();
     }
     if (bw > 0 && !solid) {
@@ -101,8 +106,8 @@ export function drawBoxBackground(
       ctx.fill('evenodd');
     }
   } else {
-    if (style.backgroundColor || solid) {
-      ctx.fillStyle = solid ? style.borderColor! : style.backgroundColor!;
+    if (style.backgroundColor || style.backgroundGradient || solid) {
+      ctx.fillStyle = fillStyleOf();
       ctx.fillRect(x, y, w, h);
     }
     if (bw > 0 && !solid) {
@@ -254,7 +259,7 @@ function renderBoxBlock(ctx: CanvasRenderingContext2D, block: VDTDesignBoxBlock)
 export function renderPathBlock(ctx: CanvasRenderingContext2D, block: VDTDesignPathBlock): void {
   const stroke = block.stroke && block.stroke.widthPx > 0 ? block.stroke : undefined;
   saveContext(ctx);
-  if (block.fill || stroke) {
+  if (block.fill || block.fillGradient || stroke) {
     ctx.beginPath();
     for (const sp of block.subpaths) {
       for (const c of sp) {
@@ -265,17 +270,23 @@ export function renderPathBlock(ctx: CanvasRenderingContext2D, block: VDTDesignP
         else ctx.closePath();
       }
     }
-    if (block.fill) {
-      ctx.fillStyle = block.fill;
+    if (block.fillGradient || block.fill) {
+      const prevA = ctx.globalAlpha;
+      if (block.fillOpacity !== undefined && block.fillOpacity < 1) ctx.globalAlpha = prevA * block.fillOpacity;
+      ctx.fillStyle = block.fillGradient ? gradientCanvasStyle(ctx, block.fillGradient, block.bbox) : block.fill!;
       ctx.fill(block.fillRule ?? 'nonzero');
+      ctx.globalAlpha = prevA;
     }
     if (stroke) {
+      const prevA = ctx.globalAlpha;
+      if (stroke.opacity !== undefined && stroke.opacity < 1) ctx.globalAlpha = prevA * stroke.opacity;
       ctx.strokeStyle = stroke.color;
       ctx.lineWidth = stroke.widthPx;
       ctx.lineCap = stroke.cap ?? 'butt';
       ctx.lineJoin = stroke.join ?? 'miter';
       ctx.setLineDash(stroke.dash ?? []);
       ctx.stroke();
+      ctx.globalAlpha = prevA;
     }
   }
   for (const m of block.markers ?? []) {
@@ -348,6 +359,90 @@ function renderImageBlock(ctx: CanvasRenderingContext2D, block: VDTDesignImageBl
   restoreContext(ctx);
 }
 
+/** Apply element-level compositing (opacity, blendMode, rotateDeg, clipPath,
+ *  maskGradient, #2288) around a design block's draw callback. */
+function withCompositing(
+  ctx: CanvasRenderingContext2D,
+  block: VDTDesignBlock,
+  draw: (target: CanvasRenderingContext2D) => void,
+): void {
+  const comp = block.compositing;
+  if (!comp) { draw(ctx); return; }
+  const { x, y, width, height } = block.bbox;
+  saveContext(ctx);
+  if (comp.opacity !== undefined && comp.opacity < 1) ctx.globalAlpha *= comp.opacity;
+  if (comp.blendMode && comp.blendMode !== 'normal') {
+    ctx.globalCompositeOperation = comp.blendMode as GlobalCompositeOperation;
+  }
+  if (comp.clipPath && comp.clipPath.subpaths.length > 0) {
+    ctx.beginPath();
+    for (const sp of comp.clipPath.subpaths) {
+      for (const c of sp) {
+        if (c.op === 'M') ctx.moveTo(c.x, c.y);
+        else if (c.op === 'L') ctx.lineTo(c.x, c.y);
+        else if (c.op === 'C') ctx.bezierCurveTo(c.x1, c.y1, c.x2, c.y2, c.x, c.y);
+        else if (c.op === 'Q') ctx.quadraticCurveTo(c.x1, c.y1, c.x, c.y);
+        else ctx.closePath();
+      }
+    }
+    ctx.clip(comp.clipPath.fillRule ?? 'nonzero');
+  }
+  if (comp.rotateDeg) {
+    const cx = x + width / 2;
+    const cy = y + height / 2;
+    ctx.translate(cx, cy);
+    ctx.rotate((comp.rotateDeg * Math.PI) / 180);
+    ctx.translate(-cx, -cy);
+  }
+  if (comp.maskGradient && width > 0 && height > 0 && typeof OffscreenCanvas !== 'undefined') {
+    try {
+      const cw = Math.max(1, Math.ceil(width));
+      const ch = Math.max(1, Math.ceil(height));
+      const off = new OffscreenCanvas(cw, ch);
+      const octx = off.getContext('2d') as unknown as CanvasRenderingContext2D | null;
+      if (octx && typeof octx.translate === 'function' && typeof ctx.drawImage === 'function') {
+        saveContext(octx);
+        octx.translate(-x, -y);
+        draw(octx);
+        restoreContext(octx);
+        octx.globalCompositeOperation = 'destination-in';
+        octx.fillStyle = gradientCanvasStyle(octx, comp.maskGradient, { x: 0, y: 0, width, height });
+        octx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(off as unknown as CanvasImageSource, x, y, width, height);
+        restoreContext(ctx);
+        return;
+      }
+    } catch {
+      // Fall through to direct draw in stubbed test canvases.
+    }
+  }
+  draw(ctx);
+  restoreContext(ctx);
+}
+
+/** Compact multi-path vector group (#2289): each item paints in array order
+ *  with its own fill/gradient/stroke/opacity/blendMode. */
+export function renderPathGroupBlock(ctx: CanvasRenderingContext2D, block: VDTDesignPathGroupBlock): void {
+  for (const item of block.items) {
+    saveContext(ctx);
+    if (item.opacity !== undefined && item.opacity < 1) ctx.globalAlpha *= item.opacity;
+    if (item.blendMode && item.blendMode !== 'normal') {
+      ctx.globalCompositeOperation = item.blendMode as GlobalCompositeOperation;
+    }
+    renderPathBlock(ctx, {
+      kind: 'path',
+      bbox: block.bbox,
+      subpaths: item.subpaths,
+      ...(item.fill ? { fill: item.fill } : {}),
+      ...(item.fillGradient ? { fillGradient: item.fillGradient } : {}),
+      ...(item.fillOpacity !== undefined ? { fillOpacity: item.fillOpacity } : {}),
+      ...(item.fillRule ? { fillRule: item.fillRule } : {}),
+      ...(item.stroke ? { stroke: item.stroke } : {}),
+    });
+    restoreContext(ctx);
+  }
+}
+
 export function renderHeaderFooterSlot(
   ctx: CanvasRenderingContext2D,
   slot: VDTDesignSlot,
@@ -355,10 +450,13 @@ export function renderHeaderFooterSlot(
   inkHex: string | null = null,
 ): void {
   for (const block of slot.blocks) {
-    if (block.kind === 'text') renderTextBlock(ctx, block);
-    else if (block.kind === 'rule') renderRuleBlock(ctx, block);
-    else if (block.kind === 'image') renderImageBlock(ctx, block, inkHex);
-    else if (block.kind === 'path') renderPathBlock(ctx, block);
-    else renderBoxBlock(ctx, block);
+    withCompositing(ctx, block, (c) => {
+      if (block.kind === 'text') renderTextBlock(c, block);
+      else if (block.kind === 'rule') renderRuleBlock(c, block);
+      else if (block.kind === 'image') renderImageBlock(c, block, inkHex);
+      else if (block.kind === 'path') renderPathBlock(c, block);
+      else if (block.kind === 'pathGroup') renderPathGroupBlock(c, block);
+      else renderBoxBlock(c, block);
+    });
   }
 }

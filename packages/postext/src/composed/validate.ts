@@ -7,24 +7,13 @@ import type { CalloutPaddingConfig, Dimension, LeaderStyle, PostextConfig, Resou
 import { CONNECTOR_CAPS, LEADER_ROUTINGS } from '../design/connector.js';
 import type { ConfigWarning } from '../vdt.js';
 import type {
-  FrameConfig,
-  FrameFitConfig,
-  FrameGridCell,
-  FrameGroupConfig,
-  FrameLook,
-  FrameLookEntry,
-  FrameRepeatConfig,
-  FrameOverflowConfig,
-  FrameRulesConfig,
-  LabelStyle,
-  PageTemplate,
-  PageTemplateGrid,
-  PageTemplatePatch,
-  ResolvedFrame,
-  ResolvedFrameGroup,
+  FrameConfig, FrameFitConfig, FrameGridCell, FrameGroupConfig, FrameLook, FrameLookEntry, FrameRepeatConfig,
+  FrameOverflowConfig, FrameRulesConfig, LabelStyle, PageTemplate, PageTemplateGrid, PageTemplatePatch,
+  ResolvedFrame, ResolvedFrameGroup,
 } from './types.js';
 import { closestKey } from '../util/closestKey.js';
 import { dimensionToPx } from '../units.js';
+import { checkTemplatePageOverride } from './validate/templatePage.js';
 import {
   FRAME_DIRECTIONS,
   FRAME_EXCLUDES,
@@ -61,11 +50,11 @@ import { POINTER_PATH, TEMPLATE_DECORATION_KEYS, placementUnknownKeys, type Unkn
 // fails to compile until it is listed here.
 const TEMPLATE_KEYS = {
   id: true, name: true, extends: true, spread: true, gutter: true, variants: true, role: true,
-  area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
+  page: true, area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
   overflowTemplate: true, bodyStyle: true, palette: true, width: true, grow: true, shrink: true,
 } satisfies Record<keyof PageTemplate, true>;
 const PATCH_KEYS = {
-  area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
+  page: true, area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
   overflowTemplate: true, bodyStyle: true, palette: true,
 } satisfies Record<keyof PageTemplatePatch, true>;
 const VARIANTS_KEYS = { recto: true, verso: true } satisfies Record<keyof NonNullable<PageTemplate['variants']>, true>;
@@ -91,7 +80,7 @@ const GROUP_KEYS = {
 const GROUP_OVERFLOW_KEYS = { continueIn: true } satisfies Record<keyof NonNullable<FrameGroupConfig['overflow']>, true>;
 /** What a module template (#1062) does not have: it is laid in a page's
  *  modules group, never as a page. */
-const MODULE_PAGE_KEYS = ['area', 'header', 'footer', 'variants', 'spread', 'gutter', 'overflowTemplate'] as const;
+const MODULE_PAGE_KEYS = ['page', 'area', 'header', 'footer', 'variants', 'spread', 'gutter', 'overflowTemplate'] as const;
 const REPEAT_KEYS = { frames: true, max: true } satisfies Record<keyof FrameRepeatConfig, true>;
 const LABEL_STYLE_KEYS = {
   id: true, name: true, paragraphStyle: true, fontFamily: true, fontSize: true, fontWeight: true, fontStyle: true,
@@ -310,6 +299,7 @@ function checkGroupEntry(group: unknown, path: string, push: Push): void {
 function checkPatch(patch: unknown, path: string, push: Push, keys: Record<string, true>): void {
   if (!isRecord(patch)) return;
   unknownKeys(patch, keys, path, push);
+  checkTemplatePageOverride(patch.page, `${path}/page`, push);
   choice(patch, 'area', TEMPLATE_AREAS, DEFAULT_PAGE_TEMPLATE.area, path, push);
   checkGrid(patch.grid, `${path}/grid`, push);
   // The decoration's own keys; its elements' are checked with every

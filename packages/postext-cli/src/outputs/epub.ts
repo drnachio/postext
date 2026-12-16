@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { applySingleInkToSvg, fontNoteWarning, KDP_MARKETPLACES, redistributableFaces, screenSvgColors, type EpubDeliveryConfig, type EpubImagesConfig, type KdpMarketplace } from 'postext';
+import { applySingleInkToSvg, exerciseAnswerKey, fontNoteWarning, KDP_MARKETPLACES, redistributableFaces, screenSvgColors, type EpubDeliveryConfig, type EpubImagesConfig, type KdpMarketplace } from 'postext';
 import { diagramInkHex, mimeForFile } from 'postext/bundle';
 import { renderToEpub, type EpubCover, type EpubFontFile, type EpubImageEncoder, type EpubWarning, type EpubWeightReport, type RenderToEpubOptions } from 'postext-epub';
 import { sourceDate } from '../ci/sourceDate';
@@ -207,4 +207,10 @@ export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts
   await writeOut(out, bytes);
   reporter.output({ kind: 'epub', path: out, bytes: byteLength(bytes), pages: layout.pageCount, ...(report ? { report } : {}) });
   if (report && (delivery?.report ?? true)) for (const line of weightReportLines(report)) reporter.info(line);
+  const keyPath = opts.string('answer-key');
+  if (keyPath) {
+    const keyJson = JSON.stringify(exerciseAnswerKey(layout.docs), null, 2) + '\n';
+    await writeOut(keyPath, keyJson);
+    reporter.output({ kind: 'answer-key', path: keyPath, bytes: byteLength(keyJson) });
+  }
 }

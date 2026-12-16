@@ -1,6 +1,7 @@
 // Normalisation of a merged template: grid, cells, fit, overflow, frames,
 // frame looks, rules and groups (#1276: split out of templates.ts).
 import type { Dimension, ColorValue } from '../../types.js';
+import { isGradientFill } from '../../design/gradient.js';
 import type { PageTemplateGrid, FrameGridCell, ResolvedFrameFit, FrameOverflowConfig, ModuleWidth, FrameConfig, ResolvedFrame, FrameLook, FrameLookEntry, FrameRulesConfig, FrameGroupConfig, ResolvedFrameGroup } from '../types.js';
 import { isRecord, finite, isFrameDimension, ZERO, DEFAULT_FRAME_FIT, normalizeFrameSize, DEFAULT_FRAME, oneOf, FRAME_VERTICAL_ALIGNS, FRAME_EXCLUDES, FRAME_TAKES, FRAME_WRITING_MODES, FRAME_DIRECTIONS, LOOK_TREE, type LookTree, DIMENSION_UNITS, FRAME_GROUP_KINDS, DEFAULT_FRAME_GROUP, FRAME_GRID_ROW_ALIGNS, FRAME_GROUP_ALIGNS } from './defaults.js';
 import type { NamedEntry } from './merging.js';
@@ -151,9 +152,13 @@ function normalizeLook(raw: unknown, tree: LookTree): Record<string, unknown> | 
     const value = raw[key];
     if (kind === 'color') {
       if (isRecord(value) && typeof value.hex === 'string') out[key] = value;
+    } else if (kind === 'fill') {
+      if ((isRecord(value) && typeof value.hex === 'string') || isGradientFill(value)) out[key] = value;
     } else if (kind === 'tracking') {
       // A length that may be negative.
       if (isRecord(value) && finite(value.value) && typeof value.unit === 'string' && DIMENSION_UNITS.includes(value.unit)) out[key] = { value: value.value, unit: value.unit };
+    } else if (kind === 'ratio') {
+      if (finite(value) && value > 0) out[key] = value;
     } else {
       const inner = normalizeLook(value, kind);
       if (inner) out[key] = inner;

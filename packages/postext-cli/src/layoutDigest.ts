@@ -44,6 +44,8 @@ export function dumpLayoutPlaces(docs: readonly VDTDocument[]): void {
 export interface PageDigest {
   /** 1-based position in the book. */
   position: number;
+  /** Stable page id (`::::page{id="…"}`, #2287), when declared. */
+  id?: string;
   /** The number it prints ("12", "iv"), else its position. */
   label: string;
   /** 1-based chapter. */
@@ -73,7 +75,8 @@ export function pageDigests(docs: readonly VDTDocument[]): PageDigest[] {
       const position = out.length + 1;
       out.push({
         position,
-        label: String(page.pageLabel || page.pageNumberValue || position),
+        ...(page.id ? { id: page.id } : {}),
+        label: page.explicitPageLabel ? page.pageLabel : String(page.pageLabel || page.pageNumberValue || position),
         chapter: ci + 1,
         text: text[i]!.digest('hex').slice(0, 16),
         places: places[i]!.digest('hex').slice(0, 16),

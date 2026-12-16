@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Copy, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
-import { resolveDesignSlot, resolveHeaderFooterConfig, resolvePageTemplate, type DesignSlot, type PageTemplate, type VDTDocument } from 'postext';
+import { PAGE_SIZE_PRESETS, resolveDesignSlot, resolveHeaderFooterConfig, resolvePageConfig, resolvePageTemplate, type DesignSlot, type PageSizePreset, type PageTemplate, type VDTDocument } from 'postext';
 import { useSandboxDocRef, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { CollapsibleSection, DimensionInput, FieldGroup, FieldRow, NumberInput, SelectInput, TextControl, ToggleSwitch } from '../../../../controls/index.js';
 import { Button, ConfirmPopover, SegmentedControl } from '../../../../ui/index.js';
@@ -356,6 +356,103 @@ export function TemplateEditor({ id, scope, pages, heights, frame, pageIndex = n
             isDefault={!has('area')}
             onReset={() => set({ area: undefined })}
           />
+          {(() => {
+            const bookPage = resolvePageConfig(config.page);
+            const pageOv = resolved.page;
+            const hasPageOv = scoped.page !== undefined;
+            const mode = pageOv ? (pageOv.sizePreset ?? 'custom') : '__inherit__';
+            return (
+              <>
+                <SelectInput
+                  label={labels.pageTemplatesPageSize}
+                  tooltip={labels.pageTemplatesPageSizeTooltip}
+                  value={mode}
+                  options={[
+                    { value: '__inherit__', label: labels.pageTemplatesPageSizeInherit },
+                    { value: 'custom', label: labels.pageTemplatesPageSizeCustom },
+                    ...Object.keys(PAGE_SIZE_PRESETS).map((k) => ({ value: k, label: k })),
+                  ]}
+                  onChange={(v) => {
+                    if (v === '__inherit__') set({ page: undefined });
+                    else if (v === 'custom') set({ page: { sizePreset: 'custom', width: pageOv?.width ?? bookPage.width, height: pageOv?.height ?? bookPage.height } });
+                    else set({ page: { sizePreset: v as PageSizePreset } });
+                  }}
+                  isDefault={!hasPageOv}
+                  onReset={() => set({ page: undefined })}
+                />
+                {pageOv && (
+                  <>
+                    <DimensionInput
+                      label={labels.width}
+                      value={pageOv.width ?? (pageOv.sizePreset && pageOv.sizePreset !== 'custom' ? PAGE_SIZE_PRESETS[pageOv.sizePreset].width : bookPage.width)}
+                      onChange={(width) => set({ page: { ...pageOv, sizePreset: 'custom', width, height: pageOv.height ?? bookPage.height } })}
+                      min={1}
+                      step={1}
+                    />
+                    <DimensionInput
+                      label={labels.height}
+                      value={pageOv.height ?? (pageOv.sizePreset && pageOv.sizePreset !== 'custom' ? PAGE_SIZE_PRESETS[pageOv.sizePreset].height : bookPage.height)}
+                      onChange={(height) => set({ page: { ...pageOv, sizePreset: 'custom', width: pageOv.width ?? bookPage.width, height } })}
+                      min={1}
+                      step={1}
+                    />
+                    <DimensionInput
+                      label={labels.marginTop}
+                      value={pageOv.margins?.top ?? bookPage.margins.top}
+                      onChange={(top) => set({ page: { ...pageOv, margins: { ...pageOv.margins, top } } })}
+                      min={0}
+                      step={1}
+                      isDefault={pageOv.margins?.top === undefined}
+                      onReset={() => {
+                        const m = { ...pageOv.margins };
+                        delete m.top;
+                        set({ page: { ...pageOv, margins: Object.keys(m).length > 0 ? m : undefined } });
+                      }}
+                    />
+                    <DimensionInput
+                      label={labels.marginBottom}
+                      value={pageOv.margins?.bottom ?? bookPage.margins.bottom}
+                      onChange={(bottom) => set({ page: { ...pageOv, margins: { ...pageOv.margins, bottom } } })}
+                      min={0}
+                      step={1}
+                      isDefault={pageOv.margins?.bottom === undefined}
+                      onReset={() => {
+                        const m = { ...pageOv.margins };
+                        delete m.bottom;
+                        set({ page: { ...pageOv, margins: Object.keys(m).length > 0 ? m : undefined } });
+                      }}
+                    />
+                    <DimensionInput
+                      label={labels.marginLeft}
+                      value={pageOv.margins?.left ?? bookPage.margins.left}
+                      onChange={(left) => set({ page: { ...pageOv, margins: { ...pageOv.margins, left } } })}
+                      min={0}
+                      step={1}
+                      isDefault={pageOv.margins?.left === undefined}
+                      onReset={() => {
+                        const m = { ...pageOv.margins };
+                        delete m.left;
+                        set({ page: { ...pageOv, margins: Object.keys(m).length > 0 ? m : undefined } });
+                      }}
+                    />
+                    <DimensionInput
+                      label={labels.marginRight}
+                      value={pageOv.margins?.right ?? bookPage.margins.right}
+                      onChange={(right) => set({ page: { ...pageOv, margins: { ...pageOv.margins, right } } })}
+                      min={0}
+                      step={1}
+                      isDefault={pageOv.margins?.right === undefined}
+                      onReset={() => {
+                        const m = { ...pageOv.margins };
+                        delete m.right;
+                        set({ page: { ...pageOv, margins: Object.keys(m).length > 0 ? m : undefined } });
+                      }}
+                    />
+                  </>
+                )}
+              </>
+            );
+          })()}
           {/* The pages a frame's content goes on to (#859). */}
           <SelectInput
             label={labels.pageTemplatesOverflowTemplate}

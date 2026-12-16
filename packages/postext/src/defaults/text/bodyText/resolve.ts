@@ -161,6 +161,7 @@ export function resolveBodyTextConfig(partial?: BodyTextConfig, documentLocale?:
     indentFirstInBox: partial.indentFirstInBox ?? partial.indentAfterHeading ?? DEFAULT_BODY_TEXT_CONFIG.indentFirstInBox,
     maxWordSpacing: partial.maxWordSpacing ?? DEFAULT_BODY_TEXT_CONFIG.maxWordSpacing,
     minWordSpacing: partial.minWordSpacing ?? DEFAULT_BODY_TEXT_CONFIG.minWordSpacing,
+    ...(partial.wordSpacing && partial.wordSpacing.value !== 0 && Number.isFinite(partial.wordSpacing.value) ? { wordSpacing: partial.wordSpacing } : {}),
     maxJustifyTracking: partial.maxJustifyTracking ?? DEFAULT_BODY_TEXT_CONFIG.maxJustifyTracking,
     ...kashida,
     optimalLineBreaking: partial.optimalLineBreaking ?? DEFAULT_BODY_TEXT_CONFIG.optimalLineBreaking,

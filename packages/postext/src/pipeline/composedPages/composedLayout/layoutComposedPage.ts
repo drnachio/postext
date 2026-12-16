@@ -444,6 +444,8 @@ export function layoutComposedPage(asked: ComposedPageInput): ComposedPageLayout
     template: template.id,
     ...(template.variant ? { variant: template.variant } : {}),
     fenceIndex: fi,
+    ...(fence.id ? { id: fence.id } : {}),
+    ...(fence.label !== undefined ? { label: fence.label } : {}),
     role: template.role,
     attrs: { ...fence.attrs },
     attrSources: Object.fromEntries(Object.entries(fence.attrSources).map(([k, v]) => [k, { sourceStart: v.sourceStart + input.bodyOffset, sourceEnd: v.sourceEnd + input.bodyOffset }])),

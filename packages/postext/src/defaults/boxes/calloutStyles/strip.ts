@@ -1,6 +1,7 @@
 // stripCalloutStylesDefaults: drops the fields that match the defaults
 // (#1278: split out of calloutStyles.ts).
 import { dimensionsEqual, colorsEqual } from '../../shared.js';
+import { paintFillsEqual } from '../../../design/gradient.js';
 import type { CalloutStyleConfig, CalloutFixedConfig } from '../../../types.js';
 import { isCornerRadii } from '../../../design/boxShape.js';
 import { DEFAULT_CALLOUT_STYLE_STATIC, PT0 } from './statics.js';
@@ -56,7 +57,7 @@ export function stripCalloutStylesDefaults(
     if (s.backgroundEnabled !== undefined && s.backgroundEnabled !== d.backgroundEnabled) {
       r.backgroundEnabled = s.backgroundEnabled;
     }
-    if (s.background !== undefined && !colorsEqual(s.background, d.background)) r.background = s.background;
+    if (s.background !== undefined && !paintFillsEqual(s.background, d.background, colorsEqual)) r.background = s.background;
     if (s.border) {
       const b: CalloutStyleConfig['border'] = {};
       if (s.border.enabled !== undefined && s.border.enabled !== d.border.enabled) b.enabled = s.border.enabled;
@@ -141,6 +142,7 @@ export function stripCalloutStylesDefaults(
       if (s.titleStyle.color !== undefined && !colorsEqual(s.titleStyle.color, d.titleStyle.color)) t.color = s.titleStyle.color;
       if (s.titleStyle.textTransform !== undefined && s.titleStyle.textTransform !== d.titleStyle.textTransform) t.textTransform = s.titleStyle.textTransform;
       if (s.titleStyle.letterSpacing !== undefined && !dimensionsEqual(s.titleStyle.letterSpacing, PT0)) t.letterSpacing = s.titleStyle.letterSpacing;
+      if (s.titleStyle.wordSpacing !== undefined && !dimensionsEqual(s.titleStyle.wordSpacing, PT0)) t.wordSpacing = s.titleStyle.wordSpacing;
       if (s.titleStyle.indent !== undefined && !dimensionsEqual(s.titleStyle.indent, PT0)) t.indent = s.titleStyle.indent;
       if (s.titleStyle.gap !== undefined && !dimensionsEqual(s.titleStyle.gap, d.titleStyle.gap)) t.gap = s.titleStyle.gap;
       if (s.titleStyle.lineHeight !== undefined && !dimensionsEqual(s.titleStyle.lineHeight, d.titleStyle.lineHeight)) t.lineHeight = s.titleStyle.lineHeight;
@@ -160,6 +162,9 @@ export function stripCalloutStylesDefaults(
       if (s.body.italic) b.italic = true;
       if (s.body.smallCaps) b.smallCaps = true;
       if (s.body.letterSpacing !== undefined && !dimensionsEqual(s.body.letterSpacing, PT0)) b.letterSpacing = s.body.letterSpacing;
+      if (s.body.wordSpacing !== undefined && !dimensionsEqual(s.body.wordSpacing, PT0)) b.wordSpacing = s.body.wordSpacing;
+      if (s.body.minWordSpacing !== undefined) b.minWordSpacing = s.body.minWordSpacing;
+      if (s.body.maxWordSpacing !== undefined) b.maxWordSpacing = s.body.maxWordSpacing;
       if (s.body.textAlign !== undefined) b.textAlign = s.body.textAlign;
       if (s.body.hyphenation !== undefined) b.hyphenation = s.body.hyphenation;
       if (s.body.paragraphSpacing !== undefined) b.paragraphSpacing = s.body.paragraphSpacing;

@@ -12,7 +12,7 @@ import type { VDTAnchor, VDTBlock, VDTDocument } from '../../vdt.js';
 
 /** Whether the parsed content sets any anchor. */
 export function hasAnchors(blocks: readonly ContentBlock[]): boolean {
-  return blocks.some((b) => (b.anchorMarks?.length ?? 0) > 0 || (b.type === 'heading' && b.attrs?.id !== undefined));
+  return blocks.some((b) => (b.anchorMarks?.length ?? 0) > 0 || (b.type === 'heading' && b.attrs?.id !== undefined) || (b.composedPage?.id !== undefined));
 }
 
 /**
@@ -43,6 +43,13 @@ export function locateAnchors(
       seenHeading.add(b.contentIndex);
     }
     out.push({ id, kind: 'heading', pageIndex: b.pageIndex, x: b.bbox.x, y: b.bbox.y });
+  }
+  // Composed-page stable ids (`::::page{id="…"}`, #2287): top-of-page anchors.
+  const seenPageId = new Set<string>();
+  for (const page of doc.pages) {
+    if (!page.id || seenPageId.has(page.id)) continue;
+    seenPageId.add(page.id);
+    out.push({ id: page.id, kind: 'anchor', pageIndex: page.index, x: 0, y: 0 });
   }
   // Bibliography entries: the anchors `ref-<key>` citations link to (#269).
   const seenEntry = new Set<string>();
@@ -97,6 +104,7 @@ export function locateAnchors(
       for (const b of jump.blocks) for (const m of b.anchorMarks ?? []) sent.add(m.sourceStart);
     }
     for (const mark of marks) {
+      if (seenPageId.has(mark.anchorId)) continue;
       if (mark.anchor < 0 || lines.length === 0) continue;
       const at = mark.anchor + bodyOffset;
       const i = lastAtOrBefore(at);

@@ -145,7 +145,7 @@ function paintLineRuns(
     // word, in a document shaped in its own language (#764).
     const segs = wordSegments(line, composed, (seg, text, sizeOf) => {
       const fontStr = seg.fontString ?? pickFont(!!seg.bold, !!seg.italic, fonts);
-      return withSegmentLanguage(seg.lang, () => textAdvancePx(fontCache.get(fontStr) ?? baseFont, text, sizeOf(parseFontString(fontStr)?.sizePx ?? baseSize), tracking).advance);
+      return withSegmentLanguage(seg.lang, () => textAdvancePx(fontCache.get(fontStr) ?? baseFont, text, sizeOf(parseFontString(fontStr)?.sizePx ?? baseSize), tracking + (seg.tracking ?? 0)).advance);
     }) ?? line.segments;
     // A composed CJK line reads as written, not with its gaps.
     const actualLine = composed ? cjkLineText(segs) : undefined;
@@ -235,6 +235,8 @@ function paintLineRuns(
       const direction = seg.rtl ? 'rtl' : 'ltr';
       // A segment that names its language is shaped in it (#764), in a
       // document shaped in its own.
+      const segTrack = seg.tracking !== undefined && !composed;
+      if (segTrack) setTrackingPx(ctx, tracking + seg.tracking!);
       withSegmentLanguage(seg.lang, () => {
         if (seg.runs && drawStyledWordPx(ctx, seg.text, x, baseline, font, size, segColor, wordParts(seg, font, segColor, ctx, (bold, italic) => ({ font: fontCache.get(pickFont(bold, italic, fonts)) ?? undefined, color: segColor })), { direction })) {
           // A word set in several styles, shaped whole.
@@ -272,6 +274,7 @@ function paintLineRuns(
           }
         }
       });
+      if (segTrack) setTrackingPx(ctx, tracking);
       const ref = refId !== undefined ? refRun.leave(seg, segs[i + 1], refId, segs[i + 1] ? resolveRefId(segs[i + 1]!) : undefined) : undefined;
       if (ref && linkRegistry) {
         const { scale, pageHeightPt } = ctx;

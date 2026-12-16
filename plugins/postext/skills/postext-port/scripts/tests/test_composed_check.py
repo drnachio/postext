@@ -103,11 +103,14 @@ class Round(unittest.TestCase):
                 "sidePoints", "grids", "modules", "moduleConnectorToPage", "ringBarCaps"}
         # 1.139: decorationOverlap (#2276).
         V1139 = {"decorationOverlap"}
+        # 1.140: page identity, mixed page sizes, gradients/compositing, overlay/keyless exercises, breaks/wordSpacing.
+        V1140 = {"pageIdentity", "templatePageSize", "gradientsAndCompositing",
+                 "overlayAndKeylessExercises", "givenBreaksAndWordSpacing"}
         p = cc.plan_for((1, 37, 0))
         v138 = {"continueFirst", "jumps", "answerSpaces", "designSizes", "textPanels",
                 "partialTypes", "labelsOnPictures", "sandboxFixes"}
         self.assertTrue(v138 <= {f["feature"] for f in p["lacks"]})
-        LATER = ("1.46.0", "1.48.0", "1.48.1", "1.49.0", "1.139.0")
+        LATER = ("1.46.0", "1.48.0", "1.48.1", "1.49.0", "1.139.0", "1.140.0")
         self.assertTrue(all(f["since"] in ("1.38.0", "1.39.0", "1.40.0", "1.41.0", "1.42.0", "1.43.0") + LATER
                             for f in p["lacks"]))
         p = cc.plan_for((1, 38, 0))
@@ -116,21 +119,22 @@ class Round(unittest.TestCase):
                           "textPanelsMirrored", "coverUpright", "sourceAtFlow", "editionsKept", "wordTracking"}
                          | {"labelStyleOff", "epubLabels", "textPanelsStrips", "framesRtl", "migrationLayer",
                             "editionChecks", "wordTrackingSandbox", "jumpsAcrossChapters"}
-                            | V142 | V148 | V1139)
+                            | V142 | V148 | V1139 | V1140)
         self.assertTrue(all(f["since"] in ("1.39.0", "1.40.0", "1.41.0", "1.42.0", "1.43.0") + LATER
                             for f in p["lacks"]))
         p = cc.plan_for((1, 39, 0))
         self.assertEqual({f["feature"] for f in p["lacks"]},
                          {"labelStyleOff", "epubLabels", "textPanelsStrips", "framesRtl", "migrationLayer",
-                          "editionChecks", "wordTrackingSandbox", "jumpsAcrossChapters"} | V142 | V148 | V1139)
+                          "editionChecks", "wordTrackingSandbox", "jumpsAcrossChapters"} | V142 | V148 | V1139 | V1140)
         self.assertTrue(all(f["since"] in ("1.40.0", "1.41.0", "1.42.0", "1.43.0") + LATER for f in p["lacks"]))
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 40, 0))["lacks"]}, {"jumpsAcrossChapters"} | V142 | V148 | V1139)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 41, 0))["lacks"]}, V142 | V148 | V1139)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 42, 0))["lacks"]}, V143 | V148 | V1139)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 43, 0))["lacks"]}, V148 | V1139)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 48, 0))["lacks"]}, {"moduleConnectorToPage", "ringBarCaps"} | V1139)
-        self.assertEqual({f["feature"] for f in cc.plan_for((1, 49, 0))["lacks"]}, V1139)
-        self.assertEqual(cc.plan_for((1, 139, 0))["lacks"], [])
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 40, 0))["lacks"]}, {"jumpsAcrossChapters"} | V142 | V148 | V1139 | V1140)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 41, 0))["lacks"]}, V142 | V148 | V1139 | V1140)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 42, 0))["lacks"]}, V143 | V148 | V1139 | V1140)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 43, 0))["lacks"]}, V148 | V1139 | V1140)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 48, 0))["lacks"]}, {"moduleConnectorToPage", "ringBarCaps"} | V1139 | V1140)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 49, 0))["lacks"]}, V1139 | V1140)
+        self.assertEqual({f["feature"] for f in cc.plan_for((1, 139, 0))["lacks"]}, V1140)
+        self.assertEqual(cc.plan_for((1, 140, 0))["lacks"], [])
 
     def test_round_command(self):
         r = subprocess.run([sys.executable, str(SCRIPTS / "composed_check.py"), "round", "--version", "1.36.0", "--json"],
@@ -905,6 +909,120 @@ class Overlaps(unittest.TestCase):
                                timeout=120)
             self.assertIn("overlaps: 0", r.stdout)
             self.assertIn("allowed frameCovered", r.stdout)
+
+
+class ConditionalFencesTest(unittest.TestCase):
+    """Tests for conditional composed-page fences (#2300)."""
+
+    def _sheet_config(self, active_view: str = "sheet") -> dict:
+        return {
+            "conditions": {
+                "axes": {"view": {"values": ["sheet", "reading"]}},
+                "active": {"view": active_view},
+            },
+            "pageTemplates": [{
+                "id": "one",
+                "frames": [{"name": "body"}, {"name": "extra", "optional": True}],
+            }],
+        }
+
+    def test_inline_when_page_fences_active_and_inactive(self):
+        lines = [
+            ':when[::::page{template="one"}]{view=sheet}',
+            ':when[:::frame{slot="body"}]{view=sheet}',
+            "Hello",
+            ":when[:::]{view=sheet}",
+            ":when[::::]{view=sheet}",
+        ]
+        md = "\n\n".join(lines) + "\n"
+        sheet_ctx = cc.resolve_conditions(self._sheet_config("sheet"), locale="en", output="pdf")
+        reading_ctx = cc.resolve_conditions(self._sheet_config("reading"), locale="en", output="pdf")
+
+        sheet_fences = cc.page_fences(md, conditions=sheet_ctx)
+        self.assertEqual(len(sheet_fences), 1)
+        self.assertEqual(sheet_fences[0]["template"], "one")
+        self.assertEqual(sheet_fences[0]["line"], 1)
+        self.assertEqual(sheet_fences[0]["items"][0]["slot"], "body")
+        self.assertEqual(sheet_fences[0]["items"][0]["line"], 3)
+
+        reading_fences = cc.page_fences(md, conditions=reading_ctx)
+        self.assertEqual(reading_fences, [])
+
+    def test_block_when_otherwise_and_when_attr(self):
+        md = (
+            ":::when{view=sheet}\n"
+            '::::page{template="one"}\n'
+            ':::frame{slot="body"}\nA\n:::\n'
+            "::::\n"
+            ":::\n"
+            ":::otherwise\n"
+            '::::page{template="other"}\n'
+            "B\n"
+            "::::\n"
+            ":::\n"
+            '::::page{template="one" when="view=reading"}\n'
+            "C\n"
+            "::::\n"
+        )
+        sheet_ctx = cc.resolve_conditions(self._sheet_config("sheet"), locale="en", output="pdf")
+        reading_ctx = cc.resolve_conditions(self._sheet_config("reading"), locale="en", output="pdf")
+        sf = cc.page_fences(md, conditions=sheet_ctx)
+        self.assertEqual([f["template"] for f in sf], ["one"])
+        self.assertEqual(sf[0]["line"], 2)
+        rf = cc.page_fences(md, conditions=reading_ctx)
+        self.assertEqual([f["template"] for f in rf], ["other", "one"])
+        self.assertEqual(rf[0]["line"], 9)
+        self.assertEqual(rf[1]["line"], 13)
+
+    def test_cmd_check_catches_empty_frame_in_when_wrapped_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            for active_view, fill_extra, want_rc, want_fences, want_empty in [
+                ("sheet", False, 1, 1, 1),
+                ("sheet", True, 0, 1, 0),
+                ("reading", False, 0, 0, 0),
+            ]:
+                with self.subTest(view=active_view, fill_extra=fill_extra):
+                    root = Path(d) / f"book-{active_view}-{fill_extra}"
+                    root.mkdir(parents=True)
+                    parts = [
+                        ':when[::::page{template="one"}]{view=sheet}',
+                        ':when[:::frame{slot="body"}]{view=sheet}',
+                        "Hello",
+                        ":when[:::]{view=sheet}",
+                    ]
+                    if fill_extra:
+                        parts += [':when[:::frame{slot="extra"}]{view=sheet}', "More", ":when[:::]{view=sheet}"]
+                    parts.append(":when[::::]{view=sheet}")
+                    (root / "chapter.md").write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+                    (root / "preset.json").write_text(json.dumps({
+                        "version": 2, "configVersion": 26, "id": "test", "name": "Test", "locale": "en",
+                        "chapters": [{"title": "Test", "file": "chapter.md"}],
+                        "config": self._sheet_config(active_view),
+                    }), encoding="utf-8")
+                    html_frames = (
+                        '<div class="pt-page" data-page="0">'
+                        '<div class="pt-frame" data-frame-id="cp0:body">Hello</div>'
+                        + ('<div class="pt-frame" data-frame-id="cp0:extra">More</div>'
+                           if fill_extra else
+                           '<div class="pt-frame" data-frame-id="cp0:extra"></div>')
+                        + '</div>'
+                    )
+                    fake = root / "fake_postext.py"
+                    fake.write_text(
+                        "import sys\n"
+                        "a = sys.argv[1:]\n"
+                        "if a[0] == '--version': print('postext 1.139.0 (engine 1.139.0, test)')\n"
+                        "elif a[0] == 'check': print('{\"warnings\": []}')\n"
+                        f"elif a[0] == 'html': open(a[a.index('-o') + 1], 'w').write({html_frames!r})\n",
+                        encoding="utf-8")
+                    cmd = [sys.executable, str(SCRIPTS / "composed_check.py"), "check", str(root), "--json",
+                           "--postext", f"{sys.executable} {fake}"]
+                    r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+                    self.assertEqual(r.returncode, want_rc, r.stdout + r.stderr)
+                    res = json.loads(r.stdout)
+                    ed = next(iter(res["editions"].values()))
+                    self.assertEqual(ed["fences"], want_fences)
+                    self.assertEqual(len(ed["empty"]), want_empty)
 
 
 if __name__ == "__main__":

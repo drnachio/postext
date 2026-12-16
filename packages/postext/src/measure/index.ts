@@ -14,6 +14,7 @@ export { parseFontString, fontStringFamily } from './fontString.js';
 export type { FontFaceRequest } from './fontString.js';
 export { measureGlyphWidth, measureTextWidth } from './canvas.js';
 export { measureBlock } from './plain.js';
+export { lineBreakHash, parseGivenBreaks, formatGivenBreaks, stampGivenBreakHashes, type GivenLineBreak } from './breaks/givenBreaks.js';
 export { measureRichBlock } from './rich.js';
 export { setCjkLineBreak, getCjkLineBreak } from './cjk/cjkClasses.js';
 export { setCjkComposition, getCjkComposition, cjkCompositionOf, cjkCompositionKey, punctuationAdvance, punctuationSide, PLAIN_CJK_COMPOSITION } from './cjk/cjkPunctuation.js';
@@ -74,7 +75,7 @@ export function cachedMeasureBlock(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks || options?.breakAt !== undefined
+  return options?.keepBreaks || options?.breakAt !== undefined || (options?.givenBreaks && options.givenBreaks.length > 0)
     ? perfTimed('measure.uncached', () => measureBlock(text, font, maxWidthPx, lineHeightPx, options))
     : cachedPlainBlock(text, font, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, text));
 }
@@ -92,7 +93,7 @@ export function cachedMeasureRichBlock(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks || options?.breakAt !== undefined
+  return options?.keepBreaks || options?.breakAt !== undefined || (options?.givenBreaks && options.givenBreaks.length > 0)
     ? perfTimed('measure.uncached', () => measureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options))
     : cachedRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, spans.map((s) => s.text).join('')));
 }
@@ -112,7 +113,7 @@ export function cachedMeasureRichSnippet(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks || options?.breakAt !== undefined
+  return options?.keepBreaks || options?.breakAt !== undefined || (options?.givenBreaks && options.givenBreaks.length > 0)
     ? perfTimed('measure.uncached', () => measureRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options))
     : cachedRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, spans.map((s) => s.text).join('')));
 }

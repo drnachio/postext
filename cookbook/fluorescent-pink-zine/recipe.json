@@ -38,8 +38,8 @@
     "Q224"
   ],
   "engine": {
-    "postext": "1.84.0",
-    "postextPdf": "1.84.0"
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5"
   },
   "kit": [
     "core",
@@ -62,7 +62,10 @@
       "width": 1280,
       "height": 900
     },
-    "pages": "all"
+    "pages": "all",
+    "expect": {
+      "imageMb": 1.15
+    }
   },
   "credits": {
     "authors": [
@@ -121,7 +124,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-13",
-  "updated": "2026-11-13",
+  "updated": "2026-12-16",
   "related": [
     "riso-zine-single-ink",
     "corporate-fifth-ink-report",

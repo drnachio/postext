@@ -65,6 +65,31 @@ export interface VectorPaint {
   ink?: SvgInk;
 }
 
+/** A colour stop in an SVG `<linearGradient>` or `<radialGradient>` (#2289). */
+export interface VectorGradientStop {
+  offset: number;
+  hex: string;
+  alpha: number;
+}
+
+/** A linear or radial gradient resolved into root SVG user space (#2289). */
+export interface VectorGradient {
+  kind: 'linear' | 'radial';
+  /** Coords in root user space: `[x1, y1, x2, y2]` for linear, `[fx, fy, 0, cx, cy, r]` for radial. */
+  coords: number[];
+  stops: VectorGradientStop[];
+  /** Extra shape opacity multiplier (`fill-opacity * opacity`). */
+  alpha: number;
+  /** Bounding box `[minX, minY, maxX, maxY]` in root user space for soft-mask forms. */
+  bbox: [number, number, number, number];
+}
+
+/** A resolved `<mask>` element painted into a DeviceGray luminosity `/SMask` (#2289). */
+export interface VectorMask {
+  items: VectorItem[];
+  bbox: [number, number, number, number];
+}
+
 /** A spot ink named in an SVG (see {@link VectorPaint.ink}). */
 export interface SvgInk {
   name: string;
@@ -98,11 +123,15 @@ export interface VectorClip {
 export interface VectorShape {
   kind: 'path';
   segs: PathSeg[];
-  fill: VectorPaint | null;
+  fill: VectorPaint | VectorGradient | null;
   evenOdd: boolean;
   stroke: VectorStroke | null;
   /** Clips to intersect before painting, outermost first. */
   clips: VectorClip[];
+  /** Non-normal CSS `mix-blend-mode` (#2289). */
+  blendMode?: string;
+  /** Resolved `<mask>` soft-mask (#2289). */
+  mask?: VectorMask;
 }
 
 /** A 2-D affine matrix `[a, b, c, d, e, f]` (SVG / PDF convention). */
@@ -139,6 +168,8 @@ export interface VectorText {
   kind: 'text';
   runs: VectorTextRun[];
   clips: VectorClip[];
+  blendMode?: string;
+  mask?: VectorMask;
 }
 
 /** A raster picture embedded in the SVG (`<image href="data:…">`),
@@ -154,6 +185,12 @@ export interface VectorImage {
   height: number;
   matrix: VectorMatrix;
   clips: VectorClip[];
+  /** Accumulated opacity (`0..1`) of the image and ancestor groups (#2289). */
+  opacity?: number;
+  /** Non-normal CSS `mix-blend-mode` (#2289). */
+  blendMode?: string;
+  /** Resolved `<mask>` soft-mask (#2289). */
+  mask?: VectorMask;
   pdfImage?: PDFImage;
 }
 

@@ -21,7 +21,7 @@ const BALANCING_KEYS = {
 } satisfies Record<keyof ColumnBalancingConfig, true>;
 const HEADING_LEVEL_KEYS = {
   level: true, fontSize: true, lineHeight: true, fontFamily: true, figureStyle: true, color: true, fontWeight: true,
-  marginTop: true, marginBottom: true, numberingTemplate: true, numberSeparator: true, numberPosition: true, italic: true, letterSpacing: true,
+  marginTop: true, marginBottom: true, numberingTemplate: true, numberSeparator: true, numberPosition: true, italic: true, letterSpacing: true, wordSpacing: true,
   breakBefore: true, span: true, spanBreak: true, advancedDesign: true, textTransform: true, hidden: true, snapToGrid: true, regainGrid: true, snapTopToGrid: true,
   lineSpan: true, indent: true, firstLineIndent: true, jidori: true, dropCap: true,
 } satisfies Record<keyof HeadingLevelConfig, true>;
@@ -29,7 +29,7 @@ const HEADING_STYLE_KEYS = {
   id: true, name: true, numberingTemplate: true, numbered: true, toc: true, runningChapter: true, sectionEnd: true, header: true, footer: true,
   margins: true, layout: true, bodyStyle: true, palette: true,
   fontSize: true, lineHeight: true, fontFamily: true, figureStyle: true, color: true, fontWeight: true, marginTop: true,
-  marginBottom: true, numberSeparator: true, numberPosition: true, italic: true, letterSpacing: true, breakBefore: true, span: true, spanBreak: true,
+  marginBottom: true, numberSeparator: true, numberPosition: true, italic: true, letterSpacing: true, wordSpacing: true, breakBefore: true, span: true, spanBreak: true,
   advancedDesign: true, textTransform: true, hidden: true, snapToGrid: true, regainGrid: true, snapTopToGrid: true, lineSpan: true, indent: true, firstLineIndent: true, jidori: true,
   dropCap: true,
 } satisfies Record<keyof HeadingStyleConfig, true>;
@@ -37,7 +37,7 @@ const PARAGRAPH_STYLE_KEYS = {
   id: true, name: true, fontFamily: true, figureStyle: true, fontSize: true, lineHeight: true, color: true, textAlign: true,
   boldColor: true, italicColor: true, fontWeight: true, boldFontWeight: true, italic: true, smallCaps: true,
   hyphenation: true, indent: true, endIndent: true, firstLineIndent: true, hangingIndent: true, spaceBetween: true,
-  marginTop: true, marginBottom: true, snapToGrid: true, snapTopToGrid: true, containerSpacing: true, textTransform: true, letterSpacing: true, wordBreak: true, lineNumbers: true,
+  marginTop: true, marginBottom: true, snapToGrid: true, snapTopToGrid: true, containerSpacing: true, textTransform: true, letterSpacing: true, wordSpacing: true, minWordSpacing: true, maxWordSpacing: true, wordBreak: true, lineNumbers: true,
   tabStops: true, tabInterval: true, dropCap: true,
 } satisfies Record<keyof ParagraphStyleConfig, true>;
 // A body paragraph's drop cap (#623) and its lead-in.

@@ -43,6 +43,16 @@ export async function openBook(ctx: CommandContext, loaded?: Book): Promise<Sess
   book.config = withCommandOutput(book.config, ctx.command, ctx.opts.flag('review-conditions') === true);
   // An IDML package holds every version, as conditional text (#1985).
   if (ctx.command === 'idml') book.config = withIdmlConditions(book.config, ctx.opts.choice('conditions', ['all', 'active'] as const) ?? 'all');
+  // Override exercises.digital.keys when --exercise-keys is given on html/epub (#2292).
+  if (ctx.command === 'html' || ctx.command === 'epub') {
+    const exKeys = ctx.opts.choice('exercise-keys', ['embed', 'omit'] as const);
+    if (exKeys) {
+      book.config = {
+        ...book.config,
+        exercises: { ...book.config.exercises, digital: { ...book.config.exercises?.digital, keys: exKeys } },
+      };
+    }
+  }
   reporter.data.book = { name: book.name, id: book.id, locale: book.locale, chapters: book.chapters.length };
   reporter.detail(`${book.name} (${book.locale}): ${book.chapters.length} chapters, ${book.resources.length} resources`);
   const fonts = await bookFonts(ctx, book);

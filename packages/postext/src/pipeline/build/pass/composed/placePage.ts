@@ -9,7 +9,7 @@ import { resolvePageTemplate, isModuleTemplate, continueInPage } from '../../../
 import { type ComposedContinuationInput, type ComposedContinuation, assignJumpReceivers, MAX_CONTINUATION_PAGES, continuationTarget, assignReceivers } from '../../../../composed/continuation.js';
 import { advanceToNextColumn, type PlacementCursor } from '../../../blocks/placement.js';
 import { layoutComposedSpread } from '../../../../composed/spread.js';
-import type { ComposedModuleUse, PageTemplate } from '../../../../composed/types.js';
+import type { ComposedModuleUse, PageTemplate, PageTemplatePageConfig } from '../../../../composed/types.js';
 import { nextFrameOf } from '../../../../composed/geometry.js';
 import { moduleUsesOf } from '../../../../composed/modules.js';
 import { layoutComposedPageMemo, type ComposedMemoContext } from '../../../../composed/pageMemo.js';
@@ -19,6 +19,7 @@ import type { BlockStyle } from '../../../styles.js';
 import type { PassState } from '../state.js';
 import type { FrameLayoutPass } from '../../../callouts/frameLayout.js';
 import type { StoryJump } from '../../../../composed/carry.js';
+import { resolveComposedPageOverlays, type RawOverlayExercise } from '../../../../exercises/overlay.js';
 
 /** What createPlacePage takes from the pass. */
 export interface PlacePageDeps {
@@ -31,6 +32,7 @@ export interface PlacePageDeps {
   pageHeightPx: number;
   designFramesOn: (page: VDTPage | undefined) => { page: BoundingBox; bleed: BoundingBox; upright?: boolean; };
   toLeaf: (page: VDTPage) => void;
+  applyTemplatePage: (page: VDTPage, pageOverride: PageTemplatePageConfig | undefined) => void;
   bodyOffset: number;
   templateSource: { pageTemplates: PageTemplate[] | undefined; calloutStyles: ResolvedCalloutStyleConfig[]; };
   bodyStyle: BlockStyle;
@@ -53,15 +55,16 @@ export interface PlacePageDeps {
   composedPass: FrameLayoutPass;
   pendingJumps: StoryJump[];
   exportJump: (c: ComposedContinuation, page: string) => StoryJump;
+  overlayExercises: readonly RawOverlayExercise[];
 }
 
 export function createPlacePage(deps: PlacePageDeps) {
   const {
-    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf,
+    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf, applyTemplatePage,
     bodyOffset, templateSource, bodyStyle, calloutStyles, floatGapPx, cursor, closeFlowSegment,
     leaveCurrentPage, flushPendingNumberingAtBoundary, mirroredOf, breakToEvenPage, state,
     composedLaid, composedNotes, composedMemo, frameAt, fenceById, jumps, fenceEnd, composedPass,
-    pendingJumps, exportJump
+    pendingJumps, exportJump, overlayExercises
   } = deps;
   /** Set the composed page `planned` on a fresh page (#855), or a spread
    *  template on the two facing pages from the next verso (#861). */
@@ -105,6 +108,7 @@ export function createPlacePage(deps: PlacePageDeps) {
       breakToEvenPage();
       const verso = doc.pages[cursor.pageIndex]!;
       toLeaf(verso);
+      applyTemplatePage(verso, sheet.page);
       verso.columns = [createVDTColumn(0, verso.contentArea)];
       const start = cursor.pageIndex;
       do {
@@ -112,6 +116,7 @@ export function createPlacePage(deps: PlacePageDeps) {
       } while (cursor.pageIndex === start);
       const recto = doc.pages[cursor.pageIndex]!;
       toLeaf(recto);
+      applyTemplatePage(recto, sheet.page);
       recto.columns = [createVDTColumn(0, recto.contentArea)];
       cursor.columnIndex = 0;
       // The sheet is laid in the pages' flow: the left page first, or the
@@ -141,11 +146,12 @@ export function createPlacePage(deps: PlacePageDeps) {
      *  `area` reads. */
     const singleOn = (page: VDTPage, id: string, modules: readonly ComposedModuleUse[] | undefined) => {
       toLeaf(page);
-      page.columns = [createVDTColumn(0, page.contentArea)];
       // The physical side: a recto has an odd folio (in either binding).
       const parity: 'recto' | 'verso' = (page.index + pageIndexOffset) % 2 === 0 ? 'recto' : 'verso';
       // With the modules the page lays (#1062) in its modules group.
       const template = resolvePageTemplate(templateSource, id, { parity, ...(modules && modules.length > 0 ? { modules } : {}) })!;
+      applyTemplatePage(page, template.page);
+      page.columns = [createVDTColumn(0, page.contentArea)];
       const frames = designFramesOn(page);
       const area = template.area === 'trim' ? frames.page : template.area === 'bleed' ? frames.bleed : page.contentArea;
       return { parity, template, areas: { area, page: frames.page, bleed: frames.bleed } };
@@ -216,6 +222,19 @@ export function createPlacePage(deps: PlacePageDeps) {
       }
     };
     commit(placed);
+    // Resolve composed-page overlay exercises against committed frames (#2291).
+    const pageOverlays = overlayExercises.filter((ov) => ov.fenceIndex === fence.fenceIndex);
+    if (pageOverlays.length > 0) {
+      const resolvedOverlays = resolveComposedPageOverlays({
+        overlays: pageOverlays,
+        placed,
+        dpi,
+        emPx: bodyStyle.fontSizePx,
+        trimOffset: doc.trimOffset,
+      });
+      if (resolvedOverlays.records.length > 0) (doc.exercises ??= []).push(...resolvedOverlays.records);
+      if (resolvedOverlays.warnings.length > 0) composedNotes.push(...resolvedOverlays.warnings);
+    }
     // Content that goes on on pages added after this one (#859): one page
     // (or spread) per template it goes on to, generation after generation,
     // each laid afresh after the pages before it. The added pages are

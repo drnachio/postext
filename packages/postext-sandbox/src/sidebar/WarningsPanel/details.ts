@@ -24,6 +24,7 @@ import { diagramDetail, mathDetail } from './diagramMathDetails.js';
 import { pageTemplateDetail } from './pageTemplateDetails.js';
 import { placePrefix } from './placeText.js';
 import { codeCalloutDetail } from './codeCalloutDetail.js';
+import { composedExtraDetail, isExtraDetailPayload } from './detailsExtra.js';
 
 /** Where a design warning points: the slot (`header`, `part`, `H2`); for
  *  a heading style its `{style="…"}` and, for the running heads of its
@@ -61,6 +62,7 @@ function formatVariantList(
 
 /** What the panel says under a warning's title. */
 export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale?: string): string {
+  if (isExtraDetailPayload(payload)) return composedExtraDetail(payload, labels);
   switch (payload.kind) {
     case 'preflight':
       return preflightDetail(payload.check, labels);
@@ -220,12 +222,6 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'frameOutsideArea':
       return `${payload.frame}${payload.locale ? ` (${payload.locale})` : ''} — ${frameOutsideDetail(payload, labels, locale)}`;
     case 'decorationOverlap': return `${payload.element}${payload.locale ? ` (${payload.locale})` : ''} — ${decorationOverlapDetail(payload, labels, locale)}`; // #2276
-    case 'folioMissing':
-      // A folio or running head a page lost that its siblings draw (#1163).
-      return `${payload.elementId} (${payload.slot}) — ${labels.warningsFolioMissingDetail
-        .replace('__page__', String(payload.page)).replace('__template__', payload.template)
-        .replace('__drawn__', String(payload.drawnOn))
-        .replace('__siblings__', String(payload.siblings))}`;
     case 'repeatOverflow':
       return `${payload.frame}[${payload.item}] — ${repeatOverflowDetail(payload, labels)}`;
     case 'lookUnknown':

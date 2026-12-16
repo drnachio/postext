@@ -169,6 +169,7 @@ function renderStripCaption(ctx: CanvasRenderingContext2D, block: VDTBlock): voi
     boldColor: undefined,
     italicColor: undefined,
     refColor: block.refColor,
+    ...(block.wordSpacing ? { wordSpacing: block.wordSpacing } : {}),
   };
   for (const line of block.lines.slice(caption.firstLine, caption.firstLine + caption.lineCount)) {
     if (line.highlights) paintLineHighlights(ctx, line);
@@ -261,6 +262,7 @@ function renderBlockUpright(
     boldColor: block.boldColor,
     italicColor: block.italicColor,
     refColor: block.refColor,
+    ...(block.wordSpacing ? { wordSpacing: block.wordSpacing } : {}),
   };
   // Justify against the block's own measure, not the column: a block inside a
   // callout (or any narrower container) was laid out for its inner width,

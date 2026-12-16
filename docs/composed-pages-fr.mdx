@@ -866,4 +866,6 @@ findElement(doc, 'cp0:dinero');   // retrouve ce même bloc après recomposition
 ## Planches de bande dessinée
 
 Une planche (`:::page{split}`) fonctionne comme une page composée dont le découpage engendre automatiquement les blocs : un par case, dotés d’identifiants stables `cm<n>:<nom>`, d’un polygone pour les cellules obliques, d’un style d’encadré via `box` et d’un flux Markdown dans les cases de texte. Voir [Bande dessinée › Planches et pages composées](/fr/docs/comics#planches-et-pages-composées).
+## Identité de page, formats mixtes, dégradés et composition
 
+Depuis postext 1.140, les pages composées prennent en charge `::::page{id="..." label="..."}` (avec `/PageLabels` PDF et les avertissements `duplicatePageId`, `duplicatePageLabel`, `pageLabelOutOfSequence`), le format par gabarit (`PageTemplate.page`, avis `mixedPageSizes`), les dégradés linéaires et radiaux (`PaintFill`), la composition (`opacity`, `blendMode`, `rotate`, `clip`, `mask`, `image.crop`) et les groupes vectoriels `kind: 'pathGroup'`.

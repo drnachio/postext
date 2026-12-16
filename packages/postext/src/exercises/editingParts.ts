@@ -129,7 +129,7 @@ function emptyWordAt(run: Run, from: number, to: number, at: number): number {
 
 /** The chips of a bank in `order`, each empty word after the word written
  *  before it (the ones after none first), `separator` between them. */
-export function bankChips(order: readonly number[], empty: readonly EmptyWord[], chipOf: (k: number) => Run, emptyChip: (at: number) => Run, separator: () => Run): Run[] {
+export function bankChips(order: readonly number[], empty: readonly EmptyWord[], chipOf: (k: number, pos: number) => Run, emptyChip: (at: number) => Run, separator: () => Run): Run[] {
   const parts: Run[] = [];
   const chip = (run: Run): void => {
     if (parts.length > 0) parts.push(separator());
@@ -139,8 +139,9 @@ export function bankChips(order: readonly number[], empty: readonly EmptyWord[],
     for (const e of empty) if (e.after === k) chip(emptyChip(e.at));
   };
   emptyAfter(-1);
-  for (const k of order) {
-    chip(chipOf(k));
+  for (let pos = 0; pos < order.length; pos++) {
+    const k = order[pos]!;
+    chip(chipOf(k, pos));
     emptyAfter(k);
   }
   return parts;

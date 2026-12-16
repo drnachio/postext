@@ -1,0 +1,42 @@
+---
+title: "オーバーレイ練習と解答キーなし HTML のワークブック"
+summary: "印刷レイアウトを変えずにテンプレート枠へ対話入力を重ね、学習者向け HTML から解答キーを除外する2ページの理科ワークブック。"
+plain: "紙面向けに組んだ2ページの理科ワークシート。デジタル版では枠の上に入力欄を重ね、正答キーはサーバー側で保持します。"
+description: "Postext で :::exercise{overlay} をフレームや矩形に重ね、exercises.digital.keys と exerciseAnswerKey で解答キーなし HTML を出力する方法。"
+question: "解答キーを埋め込まずにテンプレートページ上へ対話型練習問題を配置するにはどうすればいいですか？"
+aliases: ["overlay exercise", "keyless exercise", "omit answer key", "exerciseAnswerKey", "at=#frame", "composed workbook"]
+---
+
+## できあがり
+
+Two pages of *Tides & Coastal Zones*, a print-first science workbook laid out on a composed page template (`180 × 245 mm`). On paper and Canvas, the pages render only the printed boxes and prompts. In HTML, three `:::exercise{overlay}` blocks position interactive gap-fill and multiple-choice controls directly over `#answer-1`, `#answer-2` and an explicit `rect="16mm 114mm 148mm 32mm"` region. With `exercises.digital.keys: 'omit'`, the student HTML contains zero answer keys, while the summary panel below displays the server grading JSON returned by `exerciseAnswerKey(doc)`.
+
+## 作り方
+
+### 1 · Pair printed frames with `:::exercise{overlay}` and `keys: 'omit'`
+
+<Excerpt region="answer" />
+
+An overlay exercise inside a `::::page` fence produces no print blocks at all. After the template resolves its frame geometry, Postext resolves every `at="#frame"` reference (or explicit `rect="x y w h"`) onto the final page coordinates and attaches `.pt-ex-overlay` elements in HTML and fixed-layout EPUB/SCORM.
+
+### 2 · Separate the student HTML from the teacher answer key
+
+<Excerpt region="keyless" />
+
+Setting `exercises.digital.keys: 'omit'` strips correct answers and solutions from the rendered HTML payload (`data-ex-keys="omit"`), disables client-side self-check buttons, and emits neutral input slots. Call `exerciseAnswerKey(doc)` on the build server to obtain the clean JSON key for LMS grading.
+
+## アレンジ
+
+### Enable client-side self-checking for study mode
+
+Change `keys: 'omit'` back to `'embed'` (or remove the setting) when publishing a self-study workbook where students should check their own answers in the browser.
+
+```diff
+-const exercises = { digital: { keys: 'omit' } };
++const exercises = { digital: { keys: 'embed' } };
+```
+
+## よくあるつまずき
+
+- Placing `:::exercise{overlay}` outside a `::::page` fence raises `overlayOutsideComposedPage`; use a regular `:::exercise` block in running flow.
+- Misspelling a frame name in `at="#..."` raises `overlayFrameUnknown` and skips the control.

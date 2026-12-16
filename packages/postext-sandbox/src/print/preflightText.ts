@@ -31,6 +31,7 @@ export function preflightTitle(check: PreflightCheck, labels: SandboxLabels): st
     case 'cmykImageForeign': return labels.preflightCmykImageForeign;
     case 'safeZone': return labels.preflightSafeZone;
     case 'nearTrim': return labels.preflightNearTrim;
+    case 'mixedPageSizes': return labels.preflightMixedPageSizes;
     case 'masterFonts': return labels.preflightMasterFonts;
     case 'masterRgb': return labels.preflightMasterRgb;
     case 'masterTransparency': return labels.preflightMasterTransparency;
@@ -163,6 +164,13 @@ export function preflightDetail(check: PreflightCheck, labels: SandboxLabels): s
       return fill(labels.preflightSafeZoneDetail, { distance: check.distanceMm, zone: check.safeZoneMm, text: check.text });
     case 'nearTrim':
       return fill(labels.preflightNearTrimDetail, { gap: check.gapMm, edge: edge(check.edge, labels) });
+    case 'mixedPageSizes':
+      return fill(labels.preflightMixedPageSizesDetail, {
+        pageW: check.pageSizeMm.width,
+        pageH: check.pageSizeMm.height,
+        docW: check.documentSizeMm.width,
+        docH: check.documentSizeMm.height,
+      });
     case 'masterFonts':
       return fill(labels.preflightMasterDetail, { name: check.name, detail: check.fonts.join(', ') });
     case 'masterRgb':

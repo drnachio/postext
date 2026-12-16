@@ -1,7 +1,8 @@
 // Design slot blocks painted on running heads, folios, headings, part
 // pages and boxes: text, rules, boxes, images and paths
 // (#1276: split out of vdt.ts).
-import type { CjkRegion, Dimension, Resource } from '../types.js';
+import type { CjkRegion, DesignBlendMode, Dimension, Resource } from '../types.js';
+import type { VDTGradient } from '../design/gradient.js';
 import type { BoundingBox } from './document.js';
 import type { RoundedOutline } from './resourceTables.js';
 import type { VDTChip } from './segments.js';
@@ -121,6 +122,8 @@ export interface VDTTextDots {
 /** Rounded-rectangle box style resolved to absolute px / hex values. */
 export interface VDTDesignBoxStyle {
   backgroundColor?: string;
+  /** Optional linear or radial gradient fill over `backgroundColor` (#2293). */
+  backgroundGradient?: VDTGradient;
   /** The border's colour; with {@link borderSides}, the colour of the
    *  first side that has one (read by checks that want one colour). */
   borderColor?: string;
@@ -144,6 +147,18 @@ export interface VDTDesignBoxStyle {
  *  `/footer/elements/0`). Set on the blocks of a composed page's decoration
  *  and of the running heads; absent where the slot's origin is not known
  *  (a heading style's design, a callout's own overlay). */
+/** Resolved compositing parameters attached to any design block (#2288). */
+export interface VDTDesignCompositing {
+  opacity?: number;
+  blendMode?: DesignBlendMode;
+  /** Clockwise rotation in degrees about the block's bbox centre. */
+  rotateDeg?: number;
+  /** Clip path in absolute page coordinates. */
+  clipPath?: { subpaths: VDTPathCommand[][]; fillRule?: 'nonzero' | 'evenodd' };
+  /** Soft gradient luminosity/alpha mask in box-relative `0..1` coordinates. */
+  maskGradient?: VDTGradient;
+}
+
 export interface VDTDesignBlockOrigin {
   elementId?: string;
   configPath?: string;
@@ -157,6 +172,9 @@ export interface VDTDesignBlockOrigin {
    *  this design block clickable in HTML, EPUB, PDF, and interactive viewers
    *  (#1948). */
   href?: string;
+  /** Optional element-level compositing (opacity, blend mode, rotation,
+   *  clip path, soft gradient mask, #2288). */
+  compositing?: VDTDesignCompositing;
 }
 
 export interface VDTDesignTextBlock extends VDTDesignBlockOrigin {
@@ -331,6 +349,8 @@ export type VDTPathCommand =
 export interface VDTPathStroke {
   color: string;
   widthPx: number;
+  /** Stroke opacity `0..1` (#2288). */
+  opacity?: number;
   dash?: number[];
   cap?: 'butt' | 'round' | 'square';
   join?: 'miter' | 'round' | 'bevel';
@@ -375,6 +395,10 @@ export interface VDTDesignPathBlock extends VDTDesignBlockOrigin {
   dieCut?: { box: BoundingBox; process?: 'emboss' | 'deboss'; die?: string; leaves?: number; wrap?: false | { gap?: Dimension } };
   /** Fill colour; absent = no fill. */
   fill?: string;
+  /** Optional linear or radial gradient fill over `fill` (#2293). */
+  fillGradient?: VDTGradient;
+  /** Fill opacity `0..1` (#2288). */
+  fillOpacity?: number;
   /** Absent: `'nonzero'`. */
   fillRule?: 'nonzero' | 'evenodd';
   /** Absent = no stroke. */
@@ -399,12 +423,34 @@ export interface VDTDesignPathBlock extends VDTDesignBlockOrigin {
   over?: true;
 }
 
+/** One sub-path inside a {@link VDTDesignPathGroupBlock} (#2289). */
+export interface VDTDesignPathGroupItem {
+  subpaths: VDTPathCommand[][];
+  fill?: string;
+  fillGradient?: VDTGradient;
+  fillOpacity?: number;
+  fillRule?: 'nonzero' | 'evenodd';
+  stroke?: VDTPathStroke;
+  opacity?: number;
+  blendMode?: DesignBlendMode;
+}
+
+/** A compact multi-path vector block (#2289): rendered as a single `<svg>` in
+ *  HTML and a single vector group in Canvas and PDF. */
+export interface VDTDesignPathGroupBlock extends VDTDesignBlockOrigin {
+  kind: 'pathGroup';
+  bbox: BoundingBox;
+  items: VDTDesignPathGroupItem[];
+  over?: true;
+}
+
 export type VDTDesignBlock =
   | VDTDesignTextBlock
   | VDTDesignRuleBlock
   | VDTDesignBoxBlock
   | VDTDesignImageBlock
-  | VDTDesignPathBlock;
+  | VDTDesignPathBlock
+  | VDTDesignPathGroupBlock;
 
 export interface VDTDesignSlot {
   bbox: BoundingBox;

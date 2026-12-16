@@ -16,7 +16,7 @@ title: "Horno Alto"
 *Denso y oscuro, mejor en rebanadas finas; aguanta una semana*
 
 **Pan de aceite**, 500 g :tab **3,60**\
-*El de las tostadas*
+*Miga tierna y corteza dorada; el que cortamos para las tostadas*
 
 **Pan del día**, pregunta en el mostrador :tab **3,90**
 :::
@@ -35,14 +35,14 @@ title: "Horno Alto"
 **Trenza de queso y membrillo** :tab **2,60**
 :::
 
-# En el mostrador {style="square" photo="coffee" kicker="Café y desayunos"}
+# En el mostrador {style="wide" photo="coffee" kicker="Café y desayunos"}
 
 ## Café
 
 :::paragraphs{style="dish"}
 **Café solo** :tab **1,40**
 
-**Cortado** :tab **1,60**
+**Cortado**, espresso con un chorro de leche caliente :tab **1,60**
 
 **Café con leche**, taza grande :tab **2,10**
 
@@ -52,7 +52,7 @@ title: "Horno Alto"
 ## Desayunos
 
 :::paragraphs{style="dish"}
-**Tostada con tomate y aceite** :tab **3,20**
+**Tostada de tomate rallado y aceite de oliva** :tab **3,20**
 
 **Tostada con mantequilla y mermelada de albaricoque** :tab **3,00**
 
@@ -60,7 +60,7 @@ title: "Horno Alto"
 :::
 
 :::callout{type="bake"}
-**La hornada de hoy.** Pan de calabaza y nueces, desde las once hasta que se acabe. Pídelo en rebanada, templado y con mantequilla.
+**La hornada de hoy.** Pan de calabaza y nueces, recién salido a las once hasta que se acabe. Pídelo en rebanada, templado con mantequilla.
 :::
 
 # Desde 1987 {style="back"}
@@ -71,6 +71,14 @@ El horno del cuarto de atrás lo levantó el padre de Rosa Alto el año en que a
 Cocemos con harina de dos molinos de la provincia, mantequilla asturiana y huevos de la granja de la carretera de Sigüenza. Lo que no se vende a las siete va al albergue de la calle Mayor.
 :::
 
+## Encargos y alérgenos
+
+:::paragraphs{style="story"}
+Llama antes de mediodía para reservar una hogaza por la tarde, o encárgala en el mostrador hasta el jueves para los panes del fin de semana: higo y anís los sábados, focaccia de romero los domingos.
+
+Cada pieza se amasa a mano en un obrador donde trabajamos trigo, centeno, lácteos, huevos, frutos secos y sésamo. Pregunta en el mostrador por la lista completa de ingredientes.
+:::
+
 :::callout{type="hours"}
 **De martes a viernes** :tab 7.00 – 19.00\
 **Sábados y domingos** :tab 8.00 – 19.00\
@@ -78,5 +86,5 @@ Cocemos con harina de dos molinos de la provincia, mantequilla asturiana y huevo
 :::
 
 :::paragraphs{style="story"}
-*Calle del Pozo 14 · 949 214 387 · Cortamos hogazas enteras por encargo.*
+*Calle del Pozo 14 · 949 214 387 · Rebanamos hogazas enteras por encargo.*
 :::

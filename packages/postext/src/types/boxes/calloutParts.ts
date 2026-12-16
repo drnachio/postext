@@ -1,5 +1,6 @@
 import type { ElementAnchor } from '../designPlacement.js';
 import type { ColorValue, Dimension } from '../page.js';
+import type { PaintFill } from '../fill.js';
 import type { TabStop } from '../text/paragraphStyles.js';
 
 // ---------------------------------------------------------------------------
@@ -230,8 +231,8 @@ export interface CalloutLabelConfig {
   fontSize?: Dimension;
   fontWeight?: number;
   color?: ColorValue;
-  /** Tab fill. Default: the main colour. */
-  background?: ColorValue;
+  /** Tab fill (solid colour or gradient, #2293). Default: the main colour. */
+  background?: PaintFill;
   /** Default `'top-right'`. */
   position?: CalloutLabelPosition;
   /** Tab height. Default `1.4em` of the label size. */
@@ -323,6 +324,8 @@ export interface CalloutTitleStyleConfig {
   gap?: Dimension;
   /** Tracking after every glyph of the title. Default `0`. */
   letterSpacing?: Dimension;
+  /** Extra space added to ordinary word spaces of the title (#2290). Default `0`. */
+  wordSpacing?: Dimension;
   /** Extra indent of the title from the box's inner left edge (room for a
    *  corner badge). Default `0`. */
   indent?: Dimension;
@@ -366,6 +369,12 @@ export interface CalloutBodyStyleConfig {
    *  tracking; words of a joining script stay untracked. A frame with this
    *  style takes it too. Default `0`. */
   letterSpacing?: Dimension;
+  /** Extra space added to every ordinary word space inside the box (#2290). Default `0`. */
+  wordSpacing?: Dimension;
+  /** Override `bodyText.minWordSpacing` for justified paragraphs in the box (#2290). */
+  minWordSpacing?: number;
+  /** Override `bodyText.maxWordSpacing` for justified paragraphs in the box (#2290). */
+  maxWordSpacing?: number;
   /** `'start'` is `'left'` (see {@link TextAlignKeyword}). */
   textAlign?: 'left' | 'justify' | 'start';
   /** Hyphenate when justified — and, when `bodyText.hyphenation.ragged` is

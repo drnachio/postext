@@ -1,0 +1,44 @@
+---
+title: "グラデーション・合成・横向き図版の展覧会ガイド"
+summary: "線形・放射グラデーション、乗算とマスク合成、pathGroup のプリズム図、横向き折込図版を組み合わせた3ページの展覧会ガイド。"
+plain: "縦向きの表紙・解説と横向きの折込図版を1冊にまとめた展覧会小冊子。滑らかなグラデーションと半透明帯、ベクター図版を備えます。"
+description: "Postext で縦横混在のテンプレートページとグラデーション塗り、不透明度・乗算・マスク合成、pathGroup、明示ページラベルを組み合わせる方法。"
+question: "1冊の中で縦向きと横向きのページを混在させ、グラデーション・コンポジット・パスグループを使うにはどうすればいいですか？"
+aliases: ["gradient fill", "blendMode", "opacity", "mask", "pathGroup", "mixed page sizes", "landscape foldout", "page label", "given breaks"]
+---
+
+## できあがり
+
+Three pages of *Light & Refraction*, a museum exhibition booklet: a 165 × 235 mm portrait cover (`label="Cover"`), a matching curatorial introduction (`label="1"`), and a 260 × 175 mm landscape foldout plate (`label="Plate I"`). The cover pairs a deep linear-gradient backdrop with a rotated translucent amber band (`blendMode: 'multiply'`, horizontal gradient `mask`) and a multi-path `pathGroup` prism diagram. Page 1 uses a gradient-filled callout card and gradient label tab, while the landscape plate changes trim size cleanly via `pageTemplate.page` and emits matching PDF `/PageLabels` and TrimBoxes.
+
+## 作り方
+
+### 1 · Combine gradients, compositing, `pathGroup` and a landscape template
+
+<Excerpt region="answer" />
+
+Since postext 1.140, every colour fill on callouts, tabs, boxes and paths accepts a linear or radial `GradientFill` alongside a solid `ColorValue`. Decoration elements accept `opacity`, `blendMode`, `rotate`, `clip` and gradient luminosity `mask`, and `kind: 'pathGroup'` groups related vector paths in one shared `viewBox`. Setting `page` on the `plate` template switches that page alone to a 260 × 175 mm landscape sheet while keeping the rest of the booklet portrait.
+
+### 2 · Name each page explicitly with `id` and `label`
+
+Each `::::page` fence declares its own `id` and printed `label` (`id="cover" label="Cover"`, `id="plate-1" label="Plate I"`). The `{pageNumber}` placeholder in each template's decoration prints that label, and PDF export writes matching `/PageLabels` runs automatically.
+
+### 3 · Tune display word spacing and fix the epigraph breaks
+
+The cover kicker and title add subtle `wordSpacing` (`em(0.25)` and `em(0.1)`), while the cover epigraph carries `{breaks="29,61"}` so its three lines match the gallery wall lettering without falling back to manual line breaks.
+
+## アレンジ
+
+### Switch the foldout plate to a standard preset
+
+Replace `sizePreset: 'custom'` with any built-in preset such as `'A4'` or `'letter'` and keep only the margins override if you want standard paper dimensions.
+
+```diff
+-  page: { sizePreset: 'custom', width: mm(260), height: mm(175),
++  page: { sizePreset: 'A4',
+```
+
+## よくあるつまずき
+
+- Mixing page trim sizes in one PDF raises the informational preflight warning `mixedPageSizes` when print preflight is enabled; this is expected for foldouts and mixed-orientation decks.
+- Template `page` overrides apply to full-page templates only; reusable module templates (`role: 'module'`) inherit the host page's dimensions.

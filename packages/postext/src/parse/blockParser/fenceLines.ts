@@ -63,7 +63,18 @@ export function createFenceLines(deps: FenceLinesDeps) {
       const colons = pageOpen[1]!.length;
       containerStack.push({ id, name: 'composedPage', sourceStart: srcStart, sourceEnd: srcEnd, colons });
       const spread = attrs.spread !== undefined && attrs.spread.trim().toLowerCase() !== 'false';
-      parse.pageFence = { template: attrs.template?.trim() ?? '', spread, attrs, attrSources, fenceIndex: parse.pageFences++, colons };
+      const pageId = attrs.id?.trim() || undefined;
+      const pageLabel = attrs.label !== undefined ? attrs.label : undefined;
+      parse.pageFence = {
+        template: attrs.template?.trim() ?? '',
+        spread,
+        ...(pageId ? { id: pageId } : {}),
+        ...(pageLabel !== undefined ? { label: pageLabel } : {}),
+        attrs,
+        attrSources,
+        fenceIndex: parse.pageFences++,
+        colons,
+      };
       parse.moduleNames = new Set();
       parse.moduleCounts = new Map();
       blocks.push({

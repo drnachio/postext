@@ -84,13 +84,15 @@ function pageExercises(html: string, data: ExerciseData | undefined): { html: st
   if (records.length === 0) return { html };
   const byId = new Map(records.map((r) => [r.id, r]));
   const size = num(data.bodyPx * 0.7);
-  const out = html.replace(EXERCISE_BOX_RE, (box: string, id: string, continued: string | undefined, x: string, y: string, w: string, h: string) => {
-    const record = byId.get(Number(id));
-    if (!record || continued) return box;
-    const top = num(Number(y) + Number(h));
-    return box + staticKeyHtml(record, data.words.showSolution,
-      ` style="position:absolute;left:${x}px;top:${top}px;width:${w}px;z-index:2;font:400 ${size}px/1.3 sans-serif;background:#fff;"`);
-  });
+  const out = data.keys === 'omit'
+    ? html
+    : html.replace(EXERCISE_BOX_RE, (box: string, id: string, continued: string | undefined, x: string, y: string, w: string, h: string) => {
+      const record = byId.get(Number(id));
+      if (!record || continued) return box;
+      const top = num(Number(y) + Number(h));
+      return box + staticKeyHtml(record, data.words.showSolution,
+        ` style="position:absolute;left:${x}px;top:${top}px;width:${w}px;z-index:2;font:400 ${size}px/1.3 sans-serif;background:#fff;"`);
+    });
   return { html: out, data: { ...data, exercises: records } };
 }
 
@@ -304,20 +306,21 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
       const raw = kindlePanelMarkup(page, geo, (suffix) => withIdSuffix(comicHtml, suffix));
       magnify = htmlToXhtml(raw, { ids, hoistStyle: (s) => styles.push(s) });
     }
-    const label = page.pageLabel || String(plan.bookIndex + 1);
+    const label = page.explicitPageLabel ? page.pageLabel : (page.pageLabel || String(plan.bookIndex + 1));
     // A page with videos to coordinate links the playback script (#507);
     // one with exercises, the exercise script and their records (#1231).
     const exerciseData = plan.exercises ? exerciseDataScript(plan.exercises.data, plan.exercises.storageKey) : '';
+    const pageIdentityAttrs = ` data-page-label="${escapeAttr(label)}"${page.id ? ` data-page-id="${escapeAttr(page.id)}"` : ''}`;
     const xhtml = withExerciseScript(withVideoScript(xhtmlDocument({
       lang: plan.lang,
       dir: directionOf(plan.lang),
-      title: `${metadata.title} (${label})`,
+      title: label ? `${metadata.title} (${label})` : metadata.title,
       head:
         `<meta name="viewport" content="width=${geo.width}, height=${geo.height}"/>\n` +
         `<link rel="stylesheet" type="text/css" href="../${STYLESHEET_HREF}"/>\n` +
         (styles.length ? `<style>${escapeXml(styles.join('\n'))}</style>\n` : ''),
       bodyAttrs: ` style="width:${geo.width}px;height:${geo.height}px;${bg}"`,
-      body: `<div class="pt-page" id="${escapeAttr(plan.ids[0]!)}" dir="${pageDir(doc)}" style="${pageStyle}">${body}${exerciseData}</div>${magnify}`,
+      body: `<div class="pt-page" id="${escapeAttr(plan.ids[0]!)}" dir="${pageDir(doc)}" style="${pageStyle}"${pageIdentityAttrs}>${body}${exerciseData}</div>${magnify}`,
     }), `../${VIDEO_SCRIPT_HREF}`), `../${EXERCISE_SCRIPT_HREF}`);
     if (xhtml.includes(`${VIDEO_SCRIPT_HREF}"`)) scripted = true;
     if (exerciseData) exercisesScripted = true;
@@ -334,7 +337,7 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
     // The two pages of a spread template (#861) are shown side by side
     // whatever the device's orientation (`rendition:spread-both`).
     spine.push({ idref: id, doc: plan.docIndex, properties: [right ? 'page-spread-right' : 'page-spread-left', ...(page.composed?.spread ? ['rendition:spread-both'] : [])] });
-    pageList.push({ label, href: `${PAGES_DIR}${file}` });
+    if (label !== '') pageList.push({ label, href: `${PAGES_DIR}${file}` });
     onProgress?.({ phase: 'documents', done: n + 1, total: plans.length });
     if (n % 16 === 15) signal?.throwIfAborted();
   }

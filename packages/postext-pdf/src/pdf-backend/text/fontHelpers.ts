@@ -142,9 +142,11 @@ function addBlockFonts(block: VDTBlock, out: FontText, vertical?: VerticalSettin
     add(out, block.dropCap.fontString, block.dropCap.text);
     if (block.dropCap.hang) add(out, block.dropCap.hang.fontString, block.dropCap.hang.text);
   }
-  if (block.type === 'listItem' && block.bulletText && block.bulletFontString && block.bulletOffsetX !== undefined && block.lines[0]) {
+  if (!block.bulletBox && block.bulletText && block.bulletFontString && block.bulletOffsetX !== undefined && block.lines[0]) {
     add(out, block.bulletFontString, block.bulletText);
-    if (block.separatorText && block.separatorX !== undefined) add(out, block.separatorFontString ?? block.bulletFontString, block.separatorText);
+    const sepFont = block.separatorFontString ?? block.bulletFontString;
+    if (block.separatorText && block.separatorX !== undefined) add(out, sepFont, block.separatorText);
+    if (block.prefixText) add(out, sepFont, block.prefixText);
   }
   addLinesFonts(block.lines, {
     normal: block.fontString,

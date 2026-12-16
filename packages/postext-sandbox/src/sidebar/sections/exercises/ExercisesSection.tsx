@@ -112,6 +112,19 @@ export const ExercisesSection = memo(function ExercisesSection() {
           isDefault={raw?.digital?.check === undefined}
           onReset={() => resetDigital('check')}
         />
+        <SelectInput
+          label={labels.exercisesDigitalKeys}
+          value={resolved.digital.keys}
+          options={[
+            { value: 'embed', label: labels.exercisesDigitalKeysEmbed },
+            { value: 'omit', label: labels.exercisesDigitalKeysOmit },
+          ]}
+          onChange={(v) => setDigital({ keys: v as Digital['keys'] })}
+          variant="segmented"
+          tooltip={labels.exercisesDigitalKeysTooltip}
+          isDefault={raw?.digital?.keys === undefined}
+          onReset={() => resetDigital('keys')}
+        />
       </CollapsibleSection>
       <CollapsibleSection title={labels.exercisesAssessmentGroup} sectionId="exercises.assessment" variant="subsection">
         <AssessmentFields

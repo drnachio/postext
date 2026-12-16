@@ -47,7 +47,14 @@ export interface TemplateSheet {
 /** `template` (resolved for `side`) on a sheet of the book's page size;
  *  `heights` gives an `'auto'` frame its laid-out height when known (mm). */
 export function templateSheet(config: PostextConfig, template: ResolvedPageTemplate, side: 'recto' | 'verso' = 'recto', heights?: ReadonlyMap<string, number>): TemplateSheet {
-  const page = resolvePageConfig(config.page);
+  const pageInput = template.page
+    ? {
+        ...config.page,
+        ...template.page,
+        ...(template.page.margins ? { margins: { ...config.page?.margins, ...template.page.margins } } : {}),
+      }
+    : config.page;
+  const page = resolvePageConfig(pageInput);
   const w = dimensionToMm(page.width);
   const h = dimensionToMm(page.height);
   const m = page.margins as unknown as Record<string, { value: number; unit: string } | boolean | undefined>;

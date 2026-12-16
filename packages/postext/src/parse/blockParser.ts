@@ -23,6 +23,7 @@ import type { LineScan } from './blockParser/lineScan.js';
 import { createDisplayBlocks } from './blockParser/displayBlocks.js';
 import { createFenceLines } from './blockParser/fenceLines.js';
 import { createHeadingLines } from './blockParser/headingLines.js';
+import { attachContainerAnchors } from './blockParser/containerAnchors.js';
 import { createListLines } from './blockParser/listLines.js';
 import { createParagraphLines } from './blockParser/paragraphLines.js';
 import { collectLinkDefinitions, createGfmBlocks } from './blockParser/gfmBlocks.js';
@@ -384,35 +385,6 @@ function attachDirections<T extends { blocks: ContentBlock[] }>(result: T): T {
     // A poem's own `lang` (`:::verse{dir=ltr lang=en}`, #620).
     const lang = (b.verse ? langAttr(b.verse.attrs) : undefined) ?? inheritedLang;
     if (lang) b.lang = lang;
-  }
-  return result;
-}
-
-/** Text blocks an anchor can sit in. */
-const ANCHOR_HOSTS = new Set<ContentBlock['type']>(['heading', 'paragraph', 'blockquote', 'listItem']);
-
-/**
- * A container opened with an identifier (`:::callout{#box}`, #261) is an
- * anchor on the first character of its first text block — where a
- * reference to it jumps and whose page it prints.
- */
-function attachContainerAnchors<T extends { blocks: ContentBlock[] }>(result: T): T {
-  const { blocks } = result;
-  for (let i = 0; i < blocks.length; i++) {
-    const b = blocks[i]!;
-    const id = b.type === 'containerStart' ? b.containerAttrs?.id?.trim() : undefined;
-    if (!id) continue;
-    const host = blocks.slice(i + 1).find((x) => ANCHOR_HOSTS.has(x.type));
-    if (!host) continue;
-    const mark = {
-      anchorId: id,
-      ...(b.containerAttrs?.title ? { text: b.containerAttrs.title } : {}),
-      sourceStart: b.sourceStart,
-      sourceEnd: b.sourceEnd,
-      anchor: host.sourceMap[0] ?? host.sourceStart,
-      attach: 'after' as const,
-    };
-    host.anchorMarks = [mark, ...(host.anchorMarks ?? [])];
   }
   return result;
 }

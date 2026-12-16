@@ -1,0 +1,45 @@
+'use client';
+
+import type { WarningPayload } from '../../warnings/types.js';
+import type { ComposedExtraWarningPayload } from '../../warnings/types/extra.js';
+import type { SandboxLabels } from '../../types/index.js';
+
+export type ExtraDetailPayload = ComposedExtraWarningPayload | Extract<WarningPayload, { kind: 'folioMissing' }>;
+
+const EXTRA_KINDS = new Set<string>([
+  'duplicatePageId', 'duplicatePageLabel', 'pageLabelOutOfSequence',
+  'overlayOutsideComposedPage', 'overlayFrameUnknown', 'overlayRegionMissing',
+  'overlayRegionOutOfBounds', 'overlayRegionOverlap', 'folioMissing',
+]);
+
+export function isExtraDetailPayload(payload: WarningPayload): payload is ExtraDetailPayload {
+  return EXTRA_KINDS.has(payload.kind);
+}
+
+/** Detail text for composed-page identity (#2287), overlay exercises (#2291),
+ *  and missing-folio warnings. */
+export function composedExtraDetail(payload: ExtraDetailPayload, labels: SandboxLabels): string {
+  switch (payload.kind) {
+    case 'duplicatePageId':
+      return labels.warningsDuplicatePageIdDetail.replace('__id__', payload.id).replace('__first__', String(payload.firstPage)).replace('__page__', String(payload.page));
+    case 'duplicatePageLabel':
+      return labels.warningsDuplicatePageLabelDetail.replace('__label__', payload.label).replace('__first__', String(payload.firstPage)).replace('__page__', String(payload.page));
+    case 'pageLabelOutOfSequence':
+      return labels.warningsPageLabelOutOfSequenceDetail.replace('__label__', payload.label).replace('__prev__', payload.previousLabel).replace('__expected__', payload.expectedLabel).replace('__page__', String(payload.page));
+    case 'overlayOutsideComposedPage':
+      return labels.warningsOverlayOutsideComposedPageDetail;
+    case 'overlayFrameUnknown':
+      return labels.warningsOverlayFrameUnknownDetail.replace('__frame__', payload.frame).replace('__template__', payload.template).replace('__page__', String(payload.page));
+    case 'overlayRegionMissing':
+      return labels.warningsOverlayRegionMissingDetail.replace('__page__', String(payload.page));
+    case 'overlayRegionOutOfBounds':
+      return labels.warningsOverlayRegionOutOfBoundsDetail.replace('__page__', String(payload.page));
+    case 'overlayRegionOverlap':
+      return labels.warningsOverlayRegionOverlapDetail.replace('__page__', String(payload.page));
+    case 'folioMissing':
+      return `${payload.elementId} (${payload.slot}) — ${labels.warningsFolioMissingDetail
+        .replace('__page__', String(payload.page)).replace('__template__', payload.template)
+        .replace('__drawn__', String(payload.drawnOn))
+        .replace('__siblings__', String(payload.siblings))}`;
+  }
+}

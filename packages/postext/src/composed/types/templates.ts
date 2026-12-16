@@ -1,6 +1,6 @@
 // Composed pages: the configuration of page templates, modules and label
 // styles.
-import type { Dimension, DesignElement, DesignSlot, ColorValue, LeaderStyle } from '../../types.js';
+import type { Dimension, DesignElement, DesignSlot, ColorValue, LeaderStyle, PageSizePreset, PageMargins } from '../../types.js';
 import type { FrameConfig, FrameGroupConfig, FrameLookEntry } from './frames.js';
 
 /** The grid a page template places its frames on. */
@@ -26,8 +26,21 @@ export interface TemplateDecoration {
   elements: (DesignElement | DecorationRemoval)[];
 }
 
+/** Per-template page geometry override (#2307): overrides the document's trim
+ *  dimensions (and optionally `sizePreset` / `margins`) for sheets laid with
+ *  this template, allowing mixed portrait and landscape composed pages in one
+ *  bundle. Unset fields inherit from the document's `config.page`. */
+export interface PageTemplatePageConfig {
+  sizePreset?: PageSizePreset;
+  width?: Dimension;
+  height?: Dimension;
+  margins?: Partial<PageMargins>;
+}
+
 /** The fields a variant or a child template may override. */
 export interface PageTemplatePatch {
+  /** Optional page geometry override for sheets laid with this template (#2307). */
+  page?: PageTemplatePageConfig;
   /** The rectangle frame coordinates refer to. Default `'content'` (the
    *  page's content area, mirrored per parity like the flow). */
   area?: 'content' | 'trim' | 'bleed';

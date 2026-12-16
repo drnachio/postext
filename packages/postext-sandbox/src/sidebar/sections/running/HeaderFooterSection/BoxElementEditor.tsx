@@ -1,19 +1,21 @@
 'use client';
 
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
-import { DEFAULT_BOX_ELEMENT, colorsEqual, dimensionsEqual, uniformRadius } from 'postext';
+import { DEFAULT_BOX_ELEMENT, dimensionsEqual, paintFillsEqual, uniformRadius } from 'postext';
 import type {
   DesignBoxElement,
   ResolvedDesignBoxElement,
   PageParity,
   Dimension,
   ColorValue,
+  PaintFill,
   ElementSize,
 } from 'postext';
 import {
   SelectInput,
   DimensionInput,
   ColorPicker,
+  PaintFillPicker,
 } from '../../../../controls/index.js';
 import { SizeToFields, isSizeTo, type FrameTarget } from './sizeTo.js';
 import { BorderSidesFields, CornerRadiusFields } from './shapeFields.js';
@@ -73,7 +75,7 @@ export function BoxElementEditor({ raw, resolved, slotKind, siblings = [], frame
   const defaultMarginFromBody = marginFromBody(DEFAULT_BOX_ELEMENT.placement, slotKind);
   const defaultMarginFromEdge = marginFromEdge(DEFAULT_BOX_ELEMENT.placement);
 
-  const bgColor: ColorValue | undefined = resolved.style.backgroundColor;
+  const bgColor: PaintFill | undefined = resolved.style.backgroundColor;
   const borderColor: ColorValue | undefined = resolved.style.borderColor;
   const borderWidth: Dimension = resolved.style.borderWidth ?? ZERO;
 
@@ -83,10 +85,11 @@ export function BoxElementEditor({ raw, resolved, slotKind, siblings = [], frame
   const isBorderRadiusDefault = defaultRadius === undefined
     ? resolved.style.borderRadius === undefined
     : !!uniformRadius(resolved.style.borderRadius) && dimensionsEqual(uniformRadius(resolved.style.borderRadius)!, uniformRadius(defaultRadius) ?? ZERO);
-  const isBgDefault =
-    (bgColor && DEFAULT_BOX_ELEMENT.style.backgroundColor)
-      ? colorsEqual(bgColor, DEFAULT_BOX_ELEMENT.style.backgroundColor)
-      : bgColor === DEFAULT_BOX_ELEMENT.style.backgroundColor;
+  const isBgDefault = paintFillsEqual(
+    bgColor,
+    DEFAULT_BOX_ELEMENT.style.backgroundColor,
+    (a, b) => a.hex.toLowerCase() === b.hex.toLowerCase() && a.paletteId === b.paletteId,
+  );
 
   const updateSize = (next: { width?: ElementSize; height?: ElementSize }) => {
     update({
@@ -142,10 +145,10 @@ export function BoxElementEditor({ raw, resolved, slotKind, siblings = [], frame
         allowNone
         onChange={(to) => updateSize({ height: to ?? height })}
       />
-      <ColorPicker
+      <PaintFillPicker
         label={labels.headerFooterElementBoxBackgroundColor}
         value={bgColor ?? { hex: '#000000', model: 'hex' }}
-        onChange={(c: ColorValue) => updateStyle({ backgroundColor: c })}
+        onChange={(c: PaintFill) => updateStyle({ backgroundColor: c })}
         isDefault={isBgDefault}
         onReset={() => updateStyle({ backgroundColor: DEFAULT_BOX_ELEMENT.style.backgroundColor })}
         fieldId={`headerFooter-box-bg-${raw.id}`}

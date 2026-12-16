@@ -852,4 +852,6 @@ findElement(doc, 'cp0:dinero');   // o mesmo bloco depois de uma nova diagramaç
 ## Páginas de quadrinhos
 
 Uma página de quadrinhos (`:::page{split}`) é, internamente, uma página composta cujos blocos nascem automaticamente da divisão do layout: um bloco por quadro (com ids estáveis `cm<n>:<nome>`), polígonos para células inclinadas, um estilo de boxe para cada `box` e Markdown fluindo em quadros de texto. Veja [Quadrinhos › Páginas de quadrinhos e páginas compostas](/pt/docs/comics#páginas-de-quadrinhos-e-páginas-compostas).
+## Identidade de página, formatos mistos, degradês e composição
 
+Desde o postext 1.140, páginas compostas suportam `::::page{id="..." label="..."}` (com `/PageLabels` em PDF e avisos `duplicatePageId`, `duplicatePageLabel`, `pageLabelOutOfSequence`), tamanho por modelo (`PageTemplate.page`, aviso `mixedPageSizes`), preenchimentos em degradê linear e radial (`PaintFill`), composição (`opacity`, `blendMode`, `rotate`, `clip`, `mask`, `image.crop`) e grupos vetoriais `kind: 'pathGroup'`.

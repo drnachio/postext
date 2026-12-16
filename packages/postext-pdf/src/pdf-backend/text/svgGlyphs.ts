@@ -202,7 +202,7 @@ function colorOf(value: string, alpha: number, fg: PaintOpColor): PaintOpColor |
   if (value.trim().toLowerCase() === 'currentcolor') return { ...fg, a: fg.a * alpha };
   try {
     const paint = parsePaint(value);
-    if (paint === 'none') return undefined;
+    if (paint === 'none' || (typeof paint === 'object' && 'url' in paint)) return undefined;
     if (paint === 'currentColor') return { ...fg, a: fg.a * alpha };
     const h = paint.hex;
     return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), a: Math.round(255 * paint.alpha * alpha) };

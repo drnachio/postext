@@ -2,6 +2,7 @@ import type { BoxSideName, CalloutBodyStyleConfig, CalloutBorderConfig, CalloutF
 import type { DesignSlot, ResolvedDesignSlot } from '../designElements.js';
 import type { ElementAnchor } from '../designPlacement.js';
 import type { ColorValue, Dimension } from '../page.js';
+import type { GradientFill, PaintFill } from '../fill.js';
 import type { TabStop } from '../text/paragraphStyles.js';
 import type { ResourceCounterFormat, ResourceCounterReset } from '../resources/resourceTypes.js';
 
@@ -60,8 +61,8 @@ export interface CalloutStyleConfig {
   width?: CalloutWidth;
   /** Default `true`. */
   backgroundEnabled?: boolean;
-  /** Default `#f4f4f4`. */
-  background?: ColorValue;
+  /** Default `#f4f4f4`. Accepts a solid colour or a linear/radial gradient (#2293). */
+  background?: PaintFill;
   /** Default off, `#cccccc`, `0.5pt`. */
   border?: CalloutBorderConfig;
   /** Default `0`. One length, or one per corner (#1059). */
@@ -275,6 +276,9 @@ export interface ResolvedCalloutStyleConfig {
   width: CalloutWidth;
   backgroundEnabled: boolean;
   background: ColorValue;
+  /** Present when `background` is configured as a gradient (#2293); `background`
+   *  holds the first stop's colour as a solid fallback. */
+  backgroundGradient?: GradientFill;
   border: {
     enabled: boolean;
     color: ColorValue;
@@ -311,6 +315,8 @@ export interface ResolvedCalloutStyleConfig {
     fontWeight: number;
     color: ColorValue;
     background: ColorValue;
+    /** Present when `label.background` is configured as a gradient (#2293). */
+    backgroundGradient?: GradientFill;
     position: CalloutLabelPosition;
     height: Dimension;
     paddingX: Dimension;
@@ -370,6 +376,7 @@ export interface ResolvedCalloutStyleConfig {
     textTransform: CalloutTextTransform;
     gap: Dimension;
     letterSpacing: Dimension;
+    wordSpacing?: Dimension;
     indent: Dimension;
     lineHeight: Dimension;
   };
@@ -386,6 +393,10 @@ export interface ResolvedCalloutStyleConfig {
     smallCaps: boolean;
     /** Absent unless the style sets a non-zero one (#974). */
     letterSpacing?: Dimension;
+    /** Absent unless the style sets a non-zero one (#2290). */
+    wordSpacing?: Dimension;
+    minWordSpacing?: number;
+    maxWordSpacing?: number;
     textAlign: 'left' | 'justify';
     hyphenation: boolean;
     paragraphSpacing: boolean | Dimension;

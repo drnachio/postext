@@ -95,6 +95,14 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'frameCovered':
     case 'frameOutsideArea':
     case 'decorationOverlap':
+    case 'duplicatePageId':
+    case 'duplicatePageLabel':
+    case 'pageLabelOutOfSequence':
+    case 'overlayOutsideComposedPage':
+    case 'overlayFrameUnknown':
+    case 'overlayRegionMissing':
+    case 'overlayRegionOutOfBounds':
+    case 'overlayRegionOverlap':
     case 'folioMissing':
     case 'repeatOverflow':
     case 'lookUnknown':

@@ -5,6 +5,7 @@ import { isCornerRadii } from '../../../design/boxShape.js';
 import type { ResolvedCalloutStyleConfig, Dimension, CornerRadius } from '../../../types.js';
 import { lookOver } from '../../../composed/templates.js';
 import type { ResolvedFrame, FrameLookEntry, FrameLook } from '../../../composed/types.js';
+import { gradientOfFill, paintFillFallbackColor } from '../../../design/gradient.js';
 
 /** A frame style whose box keeps its drawn size when the frame's text is
  *  set at `scale` (#858): the frame is laid out `1 / scale` as large and
@@ -86,7 +87,8 @@ export function styleWithLook(base: ResolvedCalloutStyleConfig, look: FrameLook)
   if (known) return known;
   const out: ResolvedCalloutStyleConfig = { ...base };
   if (look.background) {
-    out.background = look.background;
+    out.background = paintFillFallbackColor(look.background, base.background);
+    out.backgroundGradient = gradientOfFill(look.background);
     out.backgroundEnabled = true;
   }
   if (look.border?.color) {
@@ -117,13 +119,21 @@ export function styleWithLook(base: ResolvedCalloutStyleConfig, look: FrameLook)
       ...(b.boldColor ? { boldColor: b.boldColor } : {}),
       ...(b.italicColor ? { italicColor: b.italicColor } : {}),
       ...(b.letterSpacing ? (b.letterSpacing.value !== 0 ? { letterSpacing: b.letterSpacing } : { letterSpacing: undefined }) : {}),
+      ...(b.wordSpacing ? (b.wordSpacing.value !== 0 ? { wordSpacing: b.wordSpacing } : { wordSpacing: undefined }) : {}),
+      ...(b.minWordSpacing !== undefined ? { minWordSpacing: b.minWordSpacing } : {}),
+      ...(b.maxWordSpacing !== undefined ? { maxWordSpacing: b.maxWordSpacing } : {}),
     };
   }
   if (look.label && base.label) {
     out.label = {
       ...base.label,
       ...(look.label.color ? { color: look.label.color } : {}),
-      ...(look.label.background ? { background: look.label.background } : {}),
+      ...(look.label.background
+        ? {
+            background: paintFillFallbackColor(look.label.background, base.label.background),
+            backgroundGradient: gradientOfFill(look.label.background),
+          }
+        : {}),
       ...(look.label.rule?.color ? { rule: { ...base.label.rule, color: look.label.rule.color } } : {}),
     };
   }

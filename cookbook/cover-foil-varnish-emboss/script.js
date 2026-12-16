@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 199 · A cover in foil, spot varnish and emboss ═══════════════
 // https://postext.dev/en/cookbook/cover-foil-varnish-emboss
 // Code: MIT · Text: Manrique, tr. H. W. Longfellow (public domain) · Art: diffusion models
-// Fonts: Alegreya, Alegreya SC, Alegreya Sans SC (SIL OFL 1.1) · Needs postext ≥ 1.93.0
+// Fonts: Alegreya, Alegreya SC, Alegreya Sans SC (SIL OFL 1.1) · Needs postext ≥ 1.139.0
 //
 // Manrique's Coplas as a slim paperback whose cover goes to the finisher after the press: a
 // spot gloss over the painting, a gold-foil cartouche stamped over an emboss of the same
@@ -113,14 +113,13 @@ const mid = { textAlign: 'center' };
 const coverStyles = [
   style('cover-title', 'Alegreya SC', 40, 40, col('cream'), { ...mid, fontWeight: 500 }),
   style('cover-subtitle', 'Alegreya', 13, 17, col('cream'), { ...mid, italic: true }),
-  style('cover-author', 'Alegreya Sans SC', 9, 12, col('ochre'), { ...mid, ...caps(1.6),
-    marginTop: pt(9) }),
+  style('cover-author', 'Alegreya Sans SC', 9, 12, col('ochre'),
+    { ...mid, ...caps(1.6), marginTop: pt(9) }),
   style('cover-spine', 'Alegreya Sans SC', 7, 8, col('cream'), { ...mid, ...caps(1.1) }),
-  style('cover-quote', 'Alegreya', 13, 17, col('ochre'), { ...mid, italic: true,
-    marginBottom: pt(16) }),
+  style('cover-quote', 'Alegreya', 13, 17, col('ochre'),
+    { ...mid, italic: true, marginBottom: pt(16) }),
   style('cover-blurb', 'Alegreya', 10.5, 14.5, col('cream'), { marginBottom: pt(7) }),
-  style('cover-note', 'Alegreya Sans SC', 8, 11, col('ochre'), { ...caps(1.2),
-    marginTop: pt(4) }),
+  style('cover-note', 'Alegreya Sans SC', 8, 11, col('ochre'), { ...caps(1.2), marginTop: pt(4) }),
 ];
 // #endregion
 
@@ -134,52 +133,64 @@ const face = (fontFamily, size, color, x) => ({ fontFamily, fontSize: pt(size), 
 const label = (size, color = col('muted')) => face('Alegreya Sans SC', size, color, caps(size / 6));
 const sc = (size, extra) => face('Alegreya SC', size, col('ink'), { fontWeight: 500, ...extra });
 const none = { header: { elements: [] }, footer: { elements: [] }, numbered: false, toc: false };
-const design = (minHeight, elements) => ({ enabled: true, minHeight: mm(minHeight),
-  slot: { elements } });
+const design = (h, elements) => ({ enabled: true, minHeight: mm(h), slot: { elements } });
 const page = (parity) => ({ breakBefore: { enabled: true, parity } });
 const rule = (id, y, to = 'page') => ({ kind: 'rule', id, direction: 'horizontal',
   thickness: pt(0.6), color: col('accent'), placement: at(to, 'top', 0, y, { width: mm(12) }) });
+const top = (y, size) => at('page', 'top', 0, y, size);
+const box = (y, size) => at('container', 'top', 0, y, size);
 const headingStyles = [
-  { ...none, id: 'half-title', advancedDesign: design(60, [
-    text('t', '{title}', sc(18), at('page', 'top', 0, 64))]) },
+  { ...none, id: 'half-title',
+    advancedDesign: design(60, [text('t', '{title}', sc(18), top(64))]) },
   { ...none, ...page('odd'), id: 'title-page', advancedDesign: design(H - TOP - FOOT, [
-    text('t', '{title}', sc(34), at('page', 'top', 0, 50)),
-    text('s', '{subtitle}', face('Alegreya', 13, col('ink'), { italic: true }),
-      at('page', 'top', 0, 66)),
-    rule('r', 76),
-    text('a', '{author}', label(8.5, col('accent')), at('page', 'top', 0, 81)),
+    text('t', '{title}', sc(34), top(50)),
+    text('s', '{subtitle}', face('Alegreya', 13, col('ink'), { italic: true }), top(66)),
+    rule('r', 76), text('a', '{author}', label(8.5, col('accent')), top(81)),
     text('c', '{attr.credit}', face('Alegreya', 9.5, col('muted'), { italic: true }),
-      at('page', 'top', 0, 120, { width: mm(76) })),
+      top(120, { width: mm(76) })),
     text('i', '{attr.imprint}', label(7.5), at('page', 'bottom', 0, -28)),
   ]) },
   { ...none, ...page('even'), id: 'rights',
     advancedDesign: design(92, [rule('r', 86, 'container')]) },
   // The poem opens on a recto, sunk 46 mm, its title in small capitals over a short rule.
-  { ...page('odd'), id: 'poem', toc: false, header: { elements: [] }, advancedDesign: design(46, [
-    text('t', '{titleText}', sc(19), at('container', 'top', 0, 18)),
+  { ...page('odd'), id: 'poem', toc: false, advancedDesign: design(46, [
+    text('t', '{titleText}', sc(19), box(18)),
     text('n', '{attr.note}', face('Alegreya', 10.5, col('muted'), { italic: true }),
-      at('container', 'top', 0, 28, { width: mm(80) })),
+      box(28, { width: mm(80) })),
     rule('r', 38, 'container')]) },
-  { ...none, ...page('odd'), id: 'colophon', advancedDesign: design(64, [
-    rule('r', 56, 'container')]) },
+  { ...none, ...page('odd'), id: 'colophon',
+    advancedDesign: design(64, [rule('r', 56, 'container')]) },
 ];
 const head = (id, content, parity) => text(id, content, { ...label(6.8), parity, pages: 'body' },
-  at('page', 'top', 0, 11));
+  top(11));
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact front matter, no print breaks.
+const hide = [{ kind: 'box', id: 'e', placement: box(0, { width: mm(0), height: mm(0) }) }];
+const inBox = (id, h, ys) => {
+  const s = headingStyles.find((x) => x.id === id);
+  return { ...s, breakBefore: { enabled: false }, advancedDesign: design(h, ys.length
+    ? s.advancedDesign.slot.elements.map((e, i) => ({ ...e,
+      placement: box(ys[i], e.placement.size) })) : hide) };
+};
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(16), right: mm(16), mirror: false } },
+  header: { elements: [] }, footer: { elements: [] },
+  headingStyles: [inBox('half-title', 0, []), inBox('title-page', 68, [6, 21, 30, 35, 45, 59]),
+    inBox('rights', 14, [8]), inBox('poem', 36, [10, 20, 29]), inBox('colophon', 18, [10])],
+};
+
 const config = {
-  locale: t({ en: 'en-gb', es: 'es' }),
-  colorPalette,
+  locale: t({ en: 'en-gb', es: 'es' }), colorPalette, layout: { layoutType: 'single' },
   page: { sizePreset: 'custom', width: mm(W), height: mm(H), dpi: 300,
     backgroundColor: col('paper'),
     margins: { top: mm(TOP), bottom: mm(FOOT), left: mm(INNER), right: mm(OUTER), mirror: true } },
-  layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Alegreya', fontSize: pt(11), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false, avoidWidows: true,
-    hyphenation: { enabled: true }, optimalLineBreaking: true, avoidOrphans: true },
-  headings: { fontFamily: 'Alegreya SC', color: col('ink'), textAlign: 'center' },
-  headingStyles,
+    avoidOrphans: true, avoidRunts: true, hyphenation: { enabled: true },
+    optimalLineBreaking: true },
+  headings: { fontFamily: 'Alegreya SC', color: col('ink'), textAlign: 'center' }, headingStyles,
   paragraphStyles: [
     style('verse', 'Alegreya', 11, LEAD, col('ink')),
     style('rights', 'Alegreya', 8, 11, col('muted'), { marginBottom: pt(5) }),
@@ -189,7 +200,7 @@ const config = {
   header: { elements: [head('v', '{author}', 'even'), head('r', '{title}', 'odd')] },
   footer: { elements: [text('f', '{pageNumber}', { ...face('Alegreya', 9, col('ink')),
     pages: 'body' }, at('page', 'bottom', 0, -13))] },
-  print, production, cover, folio,
+  print, production, cover, folio, htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -212,7 +223,6 @@ const FONTS = { Alegreya: ['400', '400i'], 'Alegreya SC': ['500'], 'Alegreya San
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const book = await buildDocumentWithFonts({ markdown: `${markdown}\n\n${part2}`, resources },
   config, kitFonts(FONTS));
-
 // #region sheet: the cover sheet, built from the pages just laid out
 const built = buildCover({ config, version: 'paperback', pages: book.pages, markdown: coverText,
   metadata: book.metadata, resources });
@@ -233,16 +243,13 @@ showPages(book, { title: t({ en: 'Coplas · a paperback with foil, varnish and e
 // 'map' marks the special plates in false colour over a faded sheet, 'sheen' rakes a light
 // across it. The emboss plate is drawn from the page's technical plates, the outlines the
 // PDF fills on its Emboss separation.
-const leaf = sheet.pages[0];
-const scale = 1100 / leaf.width;
+const leaf = sheet.pages[0], scale = 1100 / leaf.width;
 const outline = (ctx, paths) => {
   ctx.beginPath();
   for (const c of paths.flat()) {
-    if (c.op === 'M') ctx.moveTo(c.x, c.y);
-    else if (c.op === 'L') ctx.lineTo(c.x, c.y);
+    if (c.op === 'M') ctx.moveTo(c.x, c.y); else if (c.op === 'L') ctx.lineTo(c.x, c.y);
     else if (c.op === 'C') ctx.bezierCurveTo(c.x1, c.y1, c.x2, c.y2, c.x, c.y);
-    else if (c.op === 'Q') ctx.quadraticCurveTo(c.x1, c.y1, c.x, c.y);
-    else ctx.closePath();
+    else if (c.op === 'Q') ctx.quadraticCurveTo(c.x1, c.y1, c.x, c.y); else ctx.closePath();
   }
   ctx.fill('nonzero');
 };
@@ -252,32 +259,25 @@ const VIEWS = [
   ['sheen', t({ en: 'Under a raking light', es: 'Con luz rasante' })],
   ['emboss', t({ en: 'The Emboss plate', es: 'La plancha de gofrado' })],
 ];
-const views = document.createElement('section');
-views.id = 'finish-views';
+const views = document.createElement('section'); views.id = 'finish-views';
 views.style.cssText = 'display: grid; grid-template-columns: repeat(2, minmax(0, 560px)); '
   + 'gap: 18px; justify-content: center; padding: 24px max(16px, calc(50% - 520px)); color: #ddd; '
   + 'font: 14px sans-serif';
 for (const [mode, name] of VIEWS) {
   const [figure, canvas, caption] = ['figure', 'canvas', 'figcaption']
     .map((tag) => document.createElement(tag));
-  figure.style.margin = '0';
-  canvas.style.cssText = 'display: block; width: 100%';
+  figure.style.margin = '0'; canvas.style.cssText = 'display: block; width: 100%';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `${t({ en: 'The cover sheet', es: 'El pliego' })}: ${name}`);
   renderPageToCanvas(leaf, sheet, canvas, { scale, finishes: mode === 'emboss' ? 'flat' : mode });
-  if (mode === 'emboss') {
-    // The die-maker's film: the plate in black on white, the sheet faded under it.
+  if (mode === 'emboss') { // Die-maker's film: plate in black on white, sheet faded under it.
     const ctx = canvas.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.fillStyle = '#111';
+    ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.fillStyle = '#111';
     outline(ctx, (leaf.plates ?? []).flatMap((p) => p.paths));
   }
-  caption.textContent = name;
-  figure.append(canvas, caption);
-  views.append(figure);
+  caption.textContent = name; figure.append(canvas, caption); views.append(figure);
 }
 // What the preflight reads from the sheet: its spot plates and the reliefs it checks.
 const spots = preflightDocument(sheet).find((i) => i.kind === 'spotInks');
@@ -286,8 +286,7 @@ list.style.cssText = 'grid-column: 1 / -1; margin: 0; text-align: center';
 list.textContent = `${t({ en: 'Plates beside CMYK', es: 'Planchas además de CMYK' })}: `
   + [...(spots?.inks ?? []), ...new Set((leaf.plates ?? [])
     .map((p) => `${p.process[0].toUpperCase()}${p.process.slice(1)}`))].join(' · ');
-views.append(list);
-document.getElementById('pages').before(views);
+views.append(list); document.getElementById('pages').before(views);
 // #endregion
 
 // One file for the printer: the pages, then the sheet at its own size, with its plates.

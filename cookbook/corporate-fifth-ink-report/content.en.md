@@ -13,7 +13,7 @@ When the foundation was set up in 2014, the Alcarrán ran between earth banks pu
 
 None of it would have happened without the 1,240 volunteers who came out on cold Saturdays to plant, to pull invasive cane and to count birds, or without the 37 farmers who agreed to let a strip of their land go wild along the water. Their patience is the foundation’s real capital. Several of them told us this year that the river now floods their fields less often, not more, because the water has somewhere else to go.
 
-The monthly samples our volunteers take at nine stations show the result. Nitrate fell for the fourth year running, dissolved oxygen in August stayed above the level trout need at every station for the first time, and the otter, gone from the middle valley since the 1980s, left its tracks at Fuentelsaz in October.
+The monthly samples our volunteers take at nine stations show the result. Nitrate fell for a fourth straight year, August dissolved oxygen stayed above the level trout need at every station for the first time, and the otter, gone from the middle valley since the 1980s, left its tracks at Fuentelsaz in October.
 
 :::callout{type="figures" span="page" title="2025 in three numbers"}
 :::columns{count=3 breaks="3,5"}
@@ -21,19 +21,19 @@ The monthly samples our volunteers take at nine stations show the result. Nitrat
 **9.8 km**
 :::
 
-of river bank restored, against 7.4 in 2024
+of river bank restored (7.4 in 2024)
 
 :::paragraphs{style="figure"}
 **41,000**
 :::
 
-native trees and shrubs planted by volunteers
+native trees planted by volunteers
 
 :::paragraphs{style="figure"}
-**€1.86 m**
+**€1.84 m**
 :::
 
-spent on the river, 87 cents of every euro we raised
+for river and schools (86% of income)
 :::
 :::
 
@@ -57,7 +57,9 @@ The weir at the old flour mill, 2.3 metres high, had stopped fish moving upstrea
 
 ## Planting
 
-Volunteers planted 41,000 trees and shrubs in 46 working days between November and March, all of them grown from cuttings and seed collected in the valley. Willow and alder go nearest the water, ash and poplar behind them. The bank restored each year has risen steadily since 2021, and for the first time it went beyond what the plan called for.
+Volunteers planted 41,000 trees and shrubs over 46 winter days between November and March, all of them grown from cuttings and seed collected in the valley. Willow and alder go nearest the water, ash and poplar behind them. The bank restored each year has risen steadily since 2021, and for the first time it went beyond what the plan called for.
+
+::resource{id="projects"}
 
 # Planting day {style="plate" quote="We came for one Saturday in 2019. Now the willows we planted are taller than our children, and the river runs clear under them." who="Marta and Jorge Sanz, volunteers at Valtierra" caption="Volunteers planting willow stakes on the bank at Valtierra, in March."}
 
@@ -69,19 +71,25 @@ Water quality is the measure we care about most, because it tells us whether the
 
 Nitrate fell to an average of 11 milligrams a litre, from 19 in 2021 (:ref{id="water"}). The largest fall was below Maluenda, where a willow strip now stands between the river and the fields that drain into it. Phosphate is falling more slowly, because much of it lies in the old sediment and is released when the river moves it.
 
-In August, the hardest month for a river in this valley, dissolved oxygen stayed above 7 milligrams a litre at every station. Trout need about 6. A survey by the regional fisheries service in September counted brown trout at seven of the nine stations, against three in 2021.
+In August, the hardest month for a river in this valley, dissolved oxygen stayed above 7 milligrams a litre at every station. Trout need about 6. A survey by the regional fisheries service in September counted brown trout at seven of the nine stations, against three in 2021. Mayfly and caddisfly larvae, which disappear quickly when water warms or turns silty, returned to the gravel riffles below Somaén within five months of the weir coming down.
 
-# Accounts {kicker="Finance" lead="Income rose by 11%, and 87 cents of every euro went to work on the river and to schools."}
+::resource{id="water"}
+
+# Accounts {kicker="Finance" lead="Income rose by 11%, and 86 cents of every euro raised went to work on the river and to schools."}
 
 The foundation’s income for the year was 2.14 million euros (:ref{id="accounts"}). Monthly donors gave 1.12 million, 6% more than in 2024. Grants from public bodies and the new agreement with the regional water company brought in 0.81 million, and the rest came from legacies and the sale of willow cuttings to other projects.
 
-We spent 2.04 million euros (:ref{id="euro"}). Work on the river, from earthmoving to the nursery, took 1.52 million, and the schools programme, which brought 3,100 pupils to the river this year, 0.34 million. Administration and fundraising cost 0.18 million, 9% of spending. The surplus of 0.10 million goes to the reserve for the works in the town of Alcarrán.
+We spent 2.00 million euros (:ref{id="euro"}). Work on the river, from earthmoving to the nursery, took 1.52 million, and the schools programme, which brought 3,100 pupils to the river this year, 0.32 million. Administration and fundraising cost 0.16 million, 8% of spending. The surplus of 0.14 million goes to the reserve for the works in the town of Alcarrán.
 
-The accounts were audited by an independent firm and approved by the board of trustees on 12 March 2026. The full accounts can be requested from the foundation’s office.
+An independent firm audited the accounts, which the board of trustees approved on 12 March 2026. The full accounts can be requested from the foundation’s office.
+
+## Reserve for Alcarrán
+
+Removing the concrete channel through the town of Alcarrán is a three-year contract whose civil works cost far more than our rural reaches. The board has ring-fenced €420,000 in a dedicated reserve, built from the past three years’ surpluses and a matching municipal grant, so work can begin next spring without cutting the regular river budget.
+
+::resource{id="euro"}
 
 # With thanks {kicker="Supporters" lead="The foundation’s work rests on the people and organisations who gave their time, their land and their money in 2025."}
-
-::resource{id="kingfisher"}
 
 We thank the 6,800 monthly donors who give us the freedom to plan years ahead, and the 1,240 volunteers who gave 19,600 hours to the river. We thank the 37 farmers and landowners who signed agreements to let the bank go wild, and the families who left the foundation a gift in their wills.
 
@@ -97,4 +105,6 @@ Volunteers recorded 112 species of bird along the restored reaches, among them t
 - University of the Valley, Department of Ecology
 - Valtierra Irrigation Community
 
-# Cauce Foundation {style="back" address="Calle del Molino 14 · 50300 Alcarrán · hola@cauce.example" inks="Printed in four colours and one fifth ink, PANTONE 286 C, on uncoated recycled paper."}
+::resource{id="kingfisher"}
+
+# Cauce Foundation {style="back" address="Calle del Molino 14 · 50300 Alcarrán · hola@cauce.example" inks="Printed in four colours and one fifth ink, PANTONE 286 C, on uncoated recycled paper. Set in Source Serif 4 and Source Sans 3."}

@@ -145,6 +145,21 @@ export function mergePatch(target: Merged, patch: PageTemplatePatch, path: strin
     target.fields[key] = value;
     target.fieldPaths[key] = `${path}/${key}`;
   }
+  if (isRecord(patch.page)) {
+    const before = target.fields.page;
+    const merged: Record<string, unknown> = isRecord(before) ? { ...before } : {};
+    for (const [k, v] of Object.entries(patch.page)) {
+      if (v === undefined) continue;
+      if (k === 'margins' && isRecord(v)) {
+        const prevM = isRecord(merged.margins) ? merged.margins : {};
+        merged.margins = { ...prevM, ...v };
+      } else {
+        merged[k] = v;
+      }
+    }
+    target.fields.page = merged;
+    target.fieldPaths.page = `${path}/page`;
+  }
   if (isRecord(patch.grid)) {
     const before = target.fields.grid;
     const merged: Record<string, unknown> = isRecord(before) ? { ...before } : {};

@@ -10,6 +10,7 @@ import { renderComicHtml } from './htmlComic.js';
 import { pageComics, comicBlockOnSheet } from '../comics/transform.js';
 import { comicFramePaintOrder, composedFrameBlockIds, composedSheetClip, composedSheetClipOnSheet, decorationUnder, decorationOver, composedPaintOrder, composedReadingOrder, frameMatrix, frameClips, frameContentRect } from '../composed/paint.js';
 import type { ExerciseData } from '../exercises/digital.js';
+import type { OverlayRect } from '../exercises/record.js';
 import { renderDesignSlot, renderDesignTextBlock } from './design.js';
 import { inkFilterDefs, imageUrl, inkFilterDecl } from './images.js';
 import { renderBullet, dropCapHtml, renderLine } from './lines.js';
@@ -137,6 +138,46 @@ function exerciseBoxHtml(block: VDTBlock, options: HtmlPaint): string {
   const part = block.callout.part !== undefined ? ` data-pt-part="${block.callout.part}"${block.callout.continued ? ' data-pt-continued=""' : ''}` : '';
   return `<div class="pt-ex-box" data-pt-box="${own}" data-pt-ex="${box.ex}"${box.outer ? ` data-pt-exercise="${box.ex}"` : ''}${part} ` +
     `style="position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;pointer-events:none;"></div>`;
+}
+
+/** Interactive overlay layer for `:::exercise{overlay}` on composed pages
+ *  (#2291): positioned `.pt-ex-box` and `.pt-ex-slot` elements that the
+ *  exercise runtime binds to without altering print layout. */
+function overlayExercisesHtml(pageIndex: number, options: HtmlPaint): string {
+  const overlays = options.overlayExercises;
+  if (!overlays || overlays.length === 0 || options.vertical) return '';
+  const bodyPx = options.exerciseBodyPx ?? 16;
+  const parts: string[] = [];
+  const matStyle = (r: OverlayRect): string =>
+    r.matrix ? `transform-origin:0 0;transform:matrix(${r.matrix.map(frameNum).join(',')});` : '';
+  const slotBox = (exId: number, slotKey: string, r: OverlayRect): string => {
+    const fs = Math.max(8, Math.min(bodyPx, r.height * 0.72));
+    return `<span class="pt-ex-slot" data-pt-ex="${exId}" data-pt-slot="${esc(slotKey)}" ` +
+      `style="position:absolute;left:${frameNum(r.x)}px;top:${frameNum(r.y)}px;width:${frameNum(r.width)}px;height:${frameNum(r.height)}px;font-size:${frameNum(fs)}px;${matStyle(r)}"></span>`;
+  };
+  for (const rec of overlays) {
+    if (rec.overlay?.pageIndex !== pageIndex) continue;
+    const b = rec.overlay.bbox;
+    parts.push(
+      `<div class="pt-ex-box" data-pt-box="${rec.id}" data-pt-ex="${rec.id}" data-pt-exercise="${rec.id}" ` +
+      `style="position:absolute;left:${frameNum(b.x)}px;top:${frameNum(b.y)}px;width:${frameNum(b.width)}px;height:${frameNum(b.height)}px;pointer-events:none;"></div>`,
+    );
+    for (const slot of rec.slots) {
+      if (slot.kind === 'text' && slot.box !== undefined && slot.region) {
+        const r = slot.region;
+        parts.push(
+          `<div class="pt-ex-box" data-pt-box="${slot.box}" data-pt-ex="${rec.id}" ` +
+          `style="position:absolute;left:${frameNum(r.x)}px;top:${frameNum(r.y)}px;width:${frameNum(r.width)}px;height:${frameNum(r.height)}px;pointer-events:none;${matStyle(r)}"></div>`,
+        );
+      } else if (slot.regions) {
+        for (const [subKey, r] of Object.entries(slot.regions)) parts.push(slotBox(rec.id, subKey, r));
+      } else if (slot.region) {
+        parts.push(slotBox(rec.id, slot.key, slot.region));
+      }
+    }
+  }
+  if (parts.length === 0) return '';
+  return `<div class="pt-ex-overlay" style="position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:20;">${parts.join('')}</div>`;
 }
 
 /** An empty element with an id at a point of the page: the target of an
@@ -366,7 +407,8 @@ export function renderPageDetailed(
     .filter((a) => a.pageIndex === page.index)
     .map((a) => zeroSizeAnchor(anchorElementId(a.id), a.x, a.y))
     .join('');
-  const flowHtml = gridHtml + columnRulesHtml + openerHtml + anchorsHtml + blocksHtml + footnoteRulesHtml;
+  const overlayHtml = overlayExercisesHtml(page.index, options);
+  const flowHtml = gridHtml + columnRulesHtml + openerHtml + anchorsHtml + blocksHtml + footnoteRulesHtml + overlayHtml;
   // A right-to-left page's flow: one box turned over the sheet's vertical
   // axis, every text run and picture in it turned back about its own box
   // (`MIRRORED_FLOW_STYLE`), so the layout lands mirrored and reads as
@@ -382,7 +424,10 @@ export function renderPageDetailed(
   // that mounts them apart from the document's root (#379); so do a
   // Japanese document's, whose glyph forms (a pan-CJK face's `locl`) and
   // vertical forms the browser picks by language (#428).
-  const pageAttrs = (options.dir === 'rtl' ? ' dir="rtl"' : '') + (options.lang !== undefined ? ` lang="${options.lang}"` : '');
+  const pageAttrs = (options.dir === 'rtl' ? ' dir="rtl"' : '')
+    + (options.lang !== undefined ? ` lang="${options.lang}"` : '');
+  const pageIdentityAttrs = (page.pageLabel !== undefined ? ` data-page-label="${esc(page.pageLabel)}"` : '')
+    + (page.id ? ` data-page-id="${esc(page.id)}"` : '');
   const outerHtml =
     `<div class="pt-page" id="${pageElementId((options.pageIndexOffset ?? 0) + page.index)}" data-page="${page.index}"${pageAttrs} style="` +
     `position:relative;` +
@@ -392,7 +437,7 @@ export function renderPageDetailed(
     `overflow:hidden;` +
     bgDecl +
     clipDecl +
-    `">${innerHtml}</div>`;
+    `"${pageIdentityAttrs}>${innerHtml}</div>`;
   return { outerHtml, innerHtml, blocks, decorationHtml, ...(comicHtml ? { comicHtml } : {}) };
 }
 

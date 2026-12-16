@@ -9,72 +9,29 @@
 
 import type { ContentBlock, DirectiveAttrs, ExerciseGap, InlineIcon } from '../parse/index.js';
 import { SWATCH_PLACEHOLDER } from '../parse/inlineFormatting.js';
-import type { CalloutStyleConfig, ChipStyleConfig, DigitSystem, HeadingCounters, OutlineEntry, ParagraphStyleConfig } from '../types.js';
-import type { ExerciseSettings, ResolvedExerciseStyle, ResolvedExercisesConfig } from '../defaults/boxes/exercises.js';
+import type { CalloutStyleConfig, DigitSystem, OutlineEntry } from '../types.js';
+import type { ResolvedExerciseStyle, ResolvedExercisesConfig } from '../defaults/boxes/exercises.js';
 import { pickExerciseStyle, solutionsOf } from '../defaults/boxes/exercises.js';
 import { counterStyleOf, formatCounter } from '../numerals/numbering.js';
 import { readExercises, containerEndOf } from './model.js';
-import type { ExerciseIssue, ExerciseModel } from './types.js';
+import type { ExerciseModel } from './types.js';
 import { EMPTY_RUN, chipRun, emptyAt, joinRuns, plain, repeatedRun, runOf, sliceRun, textRun, trimRun, typedRun, wordRun, blockOfRun, type Run } from './text.js';
 import { bankChips, breaksInColumn, itemRun, openRows, placeRun, readBankLines, sideRun } from './editingParts.js';
 import { exerciseBoxStyles, exerciseChipStyles, exerciseParagraphStyles, exerciseStyleIds, shapedNumberBand, type ExerciseStyleIds } from './styles.js';
 import { areaElements, drawnBox, type AreaKind } from './designs.js';
 import { seededRandom, shuffledOrder } from './shuffle.js';
 import { gridBox, type GridBox } from './grids.js';
-import { roomsAcross, type ContainerRooms } from './containers.js';
+import { roomsAcross } from './containers.js';
 import type { ExerciseGridInfo, ExerciseRecord, ExerciseSlot } from './record.js';
+import { isOverlayExercise, parseOverlayExercise } from './overlay.js';
+import { dimPt, wordRanges, type ExpandContext, type ExerciseExpansion } from './expandHelpers.js';
+export { dimPt, wordRanges, type ExpandContext, type ExerciseExpansion } from './expandHelpers.js';
 
 /** Container ids of the synthetic boxes and groups (clear of the parser's
  *  and of the other synthetic bases: 1e9 chapter-end notes, 1.5e9
  *  listings, 1.75e9 flow columns, 1.8e9 frames, 1.9e9 comic text, 2e9
  *  page-span embeds). */
 export const EXERCISE_CONTAINER_BASE = 1_600_000_000;
-
-/** What the expansion needs from the document. */
-export interface ExpandContext {
-  settings: ExerciseSettings;
-  /** The document's locale and digits. */
-  locale?: string;
-  digits?: DigitSystem;
-  /** Heading counters before the document (a book's earlier chapters). */
-  headings?: HeadingCounters;
-  /** Exercise counters carried from earlier chapters, by counter name. */
-  counters?: Record<string, number>;
-  /** The size of the text, points, the room across a column, and the page's
-   *  dots per inch, at which a drawn text is measured (#2208). */
-  bodySizePt: number;
-  lineHeightPt: number;
-  measurePt: number;
-  dpi?: number;
-  /** A right-to-left document (its designs are mirrored). */
-  rtl?: boolean;
-  /** A vertical page (縦組み): items are numbered ①, ②. */
-  vertical?: boolean;
-  /** The text's font family: drawn letters (grids, matching) use it. */
-  bodyFont?: string;
-  /** Ids of the configured box styles (a style's `box` must name one). */
-  boxIds: ReadonlySet<string>;
-  /** What the boxes and groups around a fence take from its room (#2206). */
-  rooms?: ContainerRooms;
-  /** The book's outline, whose `exercise` entries a
-   *  `:::solutions{scope="book"}` prints (#1229). */
-  outline?: readonly OutlineEntry[];
-  /** Laid out for editing: an empty exercise part keeps a caret (#1863), a forced break its line (#1867). */
-  editing?: boolean;
-}
-
-export interface ExerciseExpansion {
-  blocks: ContentBlock[];
-  /** Whether any exercise was set. */
-  wrapped: boolean;
-  boxes: CalloutStyleConfig[];
-  paragraphStyles: ParagraphStyleConfig[];
-  chipStyles: ChipStyleConfig[];
-  records: ExerciseRecord[];
-  issues: ExerciseIssue[];
-  /** The counters after the document, for the next chapter. */
-  counters: Record<string, number>;
-}
 
 const SPACE = ' ';
 
@@ -138,13 +95,12 @@ export function numberExercises(blocks: readonly ContentBlock[], exercises: Exer
 export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandContext): ExerciseExpansion {
   const { exercises, issues } = readExercises(blocks, { editing: ctx.editing === true });
   const book = ctx.settings.exercises;
-  const out: ExerciseExpansion = { blocks: [], wrapped: false, boxes: [], paragraphStyles: [], chipStyles: [], records: [], issues, counters: { ...(ctx.counters ?? {}) } };
+  const out: ExerciseExpansion = { blocks: [], wrapped: false, boxes: [], paragraphStyles: [], chipStyles: [], records: [], overlays: [], overlayWarnings: [], issues, counters: { ...(ctx.counters ?? {}) } };
   const hasSolutionsLine = blocks.some((b) => b.type === 'directive' && b.directiveName === 'solutions');
   if (exercises.length === 0 && !hasSolutionsLine) {
     out.blocks = blocks as ContentBlock[];
     return out;
   }
-  out.wrapped = true;
   const { numbers, counters } = numberExercises(blocks, exercises, ctx);
   out.counters = counters;
   let nextId = EXERCISE_CONTAINER_BASE;
@@ -171,14 +127,40 @@ export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandCont
   };
 
   let exIndex = 0;
+  let composedContainerId: number | undefined;
+  let composedFenceIndex: number | undefined;
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i]!;
+    if (b.type === 'containerStart' && b.containerName === 'composedPage' && b.composedPage) {
+      composedContainerId = b.containerId;
+      composedFenceIndex = b.composedPage.fenceIndex;
+    } else if (b.type === 'containerEnd' && b.containerId === composedContainerId) {
+      composedContainerId = undefined;
+      composedFenceIndex = undefined;
+    }
     const ex = exercises[exIndex];
     if (ex && i === ex.start) {
       exIndex++;
       const style = pickExerciseStyle(ctx.settings.styles, ex.attrs.style);
-      usedStyles.add(style.id);
       const number = numbers.get(ex.id) ?? '';
+      // Overlay exercises on composed pages (#2291): emit ZERO print blocks
+      // so the composed page's print/PDF layout is byte-identical.
+      if (isOverlayExercise(ex.attrs)) {
+        if (composedFenceIndex === undefined) {
+          out.overlayWarnings.push({
+            kind: 'overlayOutsideComposedPage',
+            exercise: ex.id,
+            ...(ex.attrs.id ? { anchor: ex.attrs.id } : {}),
+            sourceStart: ex.sourceStart,
+            sourceEnd: ex.sourceEnd,
+          });
+        } else {
+          out.overlays.push(parseOverlayExercise(blocks, ex, style, book, number, composedFenceIndex, newId));
+        }
+        i = ex.end;
+        continue;
+      }
+      usedStyles.add(style.id);
       const e = emitter(ex, style, number);
       const set = e.exerciseBlocks();
       out.records.push(e.record());
@@ -222,6 +204,7 @@ export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandCont
     flushPending(last ? last.sourceEnd : 0, solutionsOf(pending[0]!.style, book).heading, out.blocks);
   }
 
+  out.wrapped = usedStyles.size > 0 || hasSolutionsLine;
   for (const id of usedStyles) {
     const style = ctx.settings.styles.find((s) => s.id === id)!;
     const solBox = solutionsOf(style, book).box;
@@ -230,7 +213,7 @@ export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandCont
     out.chipStyles.push(...exerciseChipStyles(style));
   }
   // The solutions box of a `:::solutions` line with no exercise before it.
-  if (usedStyles.size === 0 && ctx.settings.styles[0]) {
+  if (usedStyles.size === 0 && hasSolutionsLine && ctx.settings.styles[0]) {
     out.boxes.push(...exerciseBoxStyles(ctx.settings.styles[0], undefined, ctx.bodySizePt));
   }
   out.boxes.push(...extraBoxes);
@@ -798,7 +781,7 @@ class Emitter {
       for (const [a, b] of wordRanges(span.text, this.ctx.locale)) {
         if (a > last) out.push(sliceRun(piece, last, a));
         const word = sliceRun(piece, a, b);
-        const slot = `x${++this.markWords}`;
+        const slot = `w${++this.markWords}`;
         this.slots.push({ key: slot, kind: 'mark', correct: [] });
         out.push(chipRun(this.ids.markPlain, word, word.sourceMap[0] ?? src, { exercise: { ex: this.ex.id, slot } }));
         last = b;
@@ -810,13 +793,16 @@ class Emitter {
 
   private markRun(gap: ExerciseGap, n: number, at: number): Run {
     const words: Run = { text: gap.texts[0] ?? '', spans: gap.options[0] ?? [], sourceMap: [] };
-    this.slots.push({ key: `m${n}`, kind: 'mark', correct: [1] });
+    const slot = `w${++this.markWords}`;
+    this.slots.push({ key: slot, kind: 'mark', correct: [1] });
     // How the answer shows the word: a ring (the default), a box, a line
     // under it, a highlight; per word (`[[riega]]{mark=underline}`) or for
-    // the exercise.
+    // the exercise. In the pupil's edition unanswered targets share
+    // `markPlain` and neutral reading-order `w<n>` keys with every other
+    // word so neither box geometry nor slot keys leak the answer (#2292).
     const look = (gap.attrs?.mark ?? this.ex.attrs.mark ?? 'circle').trim();
     const on = look === 'box' || look === 'underline' || look === 'highlight' ? `${this.ids.markOn}-${look}` : this.ids.markOn;
-    return chipRun(this.answered(n === 1) ? on : this.ids.mark, words.spans.length > 0 ? words : textRun(words.text, at), at, this.hit(`m${n}`, n === 1));
+    return chipRun(this.answered(n === 1) ? on : this.ids.markPlain, words.spans.length > 0 ? words : textRun(words.text, at), at, this.hit(slot, n === 1));
   }
 
   private keyOfGaps(): void {
@@ -839,12 +825,8 @@ class Emitter {
     if (words.length === 0 && this.ex.kind !== 'sort') {
       for (const g of this.ex.gaps) if (!g.gap.choice && !(this.example && g.n === 1)) words.push(textRun(g.gap.texts[g.gap.correct[0] ?? 0] ?? '', this.at));
     }
-    const order = this.style.bank.order === 'written'
-      ? words.map((_, k) => k)
-      : this.style.bank.order === 'alpha'
-        ? words.map((_, k) => k).sort((a, b) => words[a]!.text.localeCompare(words[b]!.text, this.ctx.locale))
-        : shuffledOrder(words.length, seededRandom(this.book.seed, this.ex.ordinal, 'bank'));
-    const parts = bankChips(order, empty, (k) => chipRun(this.ids.word, words[k]!, words[k]!.sourceMap[0] ?? this.at, this.ex.kind === 'sort' ? { exercise: { ex: this.ex.id, slot: `s${k + 1}` } } : {}),
+    const order = this.bankOrder(words);
+    const parts = bankChips(order, empty, (k, pos) => chipRun(this.ids.word, words[k]!, words[k]!.sourceMap[0] ?? this.at, this.ex.kind === 'sort' ? { exercise: { ex: this.ex.id, slot: `s${pos + 1}` } } : {}),
       (at) => chipRun(this.ids.word, EMPTY_RUN, at, { sourceOffsets: [] }), () => textRun(this.style.bank.separator, this.at));
     if (parts.length === 0) return [];
     const boxId = this.style.bank.box && this.ctx.boxIds.has(this.style.bank.box) ? this.style.bank.box : this.ids.bankBox;
@@ -1060,9 +1042,26 @@ class Emitter {
     });
     out.push(cols.end);
     // The words to sort: which category each answers.
-    // The bank's word `s<n>` is the n-th item counted through the categories.
-    cats.flatMap((c) => c.items.map(() => plain(c.name))).forEach((name, k) => this.slots.push({ key: `s${k + 1}`, kind: 'category', accept: [name] }));
+    // The bank's word `s<n>` is the n-th item in printed (bank) order so
+    // slot keys never leak category grouping in keyless outputs (#2292).
+    const flatWords: Run[] = cats.flatMap((c) => c.items);
+    const flatCats = cats.flatMap((c) => c.items.map(() => plain(c.name)));
+    readBankLines(this.blocks, this.ex.banks, flatWords, this.ctx.editing === true, this.at);
+    const order = this.bankOrder(flatWords);
+    order.forEach((k, pos) => {
+      if (k < flatCats.length) this.slots.push({ key: `s${pos + 1}`, kind: 'category', accept: [flatCats[k]!] });
+    });
     return out;
+  }
+
+  /** Order of bank words (shared between `bank()` and `sort()` so slot keys
+   *  `s1..sN` always match printed bank positions, #2292). */
+  private bankOrder(words: readonly Run[]): number[] {
+    if (this.style.bank.order === 'written') return words.map((_, k) => k);
+    if (this.style.bank.order === 'alpha') {
+      return words.map((_, k) => k).sort((a, b) => words[a]!.text.localeCompare(words[b]!.text, this.ctx.locale));
+    }
+    return shuffledOrder(words.length, seededRandom(this.book.seed, this.ex.ordinal, 'bank'));
   }
 
   private grid(): ContentBlock[] {
@@ -1170,6 +1169,8 @@ class Emitter {
       ...(hints.length > 0 ? { hints } : {}),
       ...(this.ex.attrs.id ? { anchor: this.ex.attrs.id } : {}),
       ...(this.ex.attrs.mark ? { mark: this.ex.attrs.mark } : {}),
+      ...(this.ex.kind === 'sort' && this.ex.categories.length > 0 ? { categories: this.ex.categories.map((c) => plain(c.name)) } : {}),
+      sourceStart: this.ex.sourceStart,
       ...(this.grids.length > 0 ? { grids: this.grids } : {}),
       ...(this.ex.attrs.id ? { anchorText: this.anchorText() } : {}),
       ...(this.ex.attrs.title ? { title: this.ex.attrs.title } : {}),
@@ -1180,31 +1181,4 @@ class Emitter {
 /** `v` to three decimals: a stable cache key. */
 function round3(v: number): number {
   return Math.round(v * 1000) / 1000;
-}
-
-/** The words of `text` (start and end), as the language divides them:
- *  `Intl.Segmenter` where the runtime has it (Chinese and Japanese words
- *  too), else runs of letters and digits. */
-export function wordRanges(text: string, locale?: string): Array<[number, number]> {
-  const out: Array<[number, number]> = [];
-  const Segmenter = (Intl as unknown as { Segmenter?: new (l?: string, o?: { granularity: 'word' }) => { segment(t: string): Iterable<{ index: number; segment: string; isWordLike?: boolean }> } }).Segmenter;
-  if (Segmenter) {
-    for (const s of new Segmenter(locale, { granularity: 'word' }).segment(text)) if (s.isWordLike) out.push([s.index, s.index + s.segment.length]);
-    return out;
-  }
-  const re = /[\p{L}\p{N}][\p{L}\p{N}\p{M}'\u2019-]*/gu;
-  for (let m = re.exec(text); m; m = re.exec(text)) out.push([m.index, m.index + m[0].length]);
-  return out;
-}
-
-/** A length in points, `em` read against `sizePt`. */
-export function dimPt(d: { value: number; unit: string }, sizePt: number): number {
-  switch (d.unit) {
-    case 'pt': return d.value;
-    case 'mm': return (d.value / 25.4) * 72;
-    case 'cm': return (d.value / 2.54) * 72;
-    case 'in': return d.value * 72;
-    case 'px': return d.value * 0.75;
-    default: return d.value * sizePt;
-  }
 }

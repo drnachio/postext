@@ -9,6 +9,7 @@ export function elementKindLabel(labels: SandboxLabels, kind: DesignElement['kin
     case 'rule': return labels.headerFooterElementRule;
     case 'image': return labels.headerFooterElementImage;
     case 'path': return labels.headerFooterElementPath;
+    case 'pathGroup': return labels.headerFooterElementPathGroup;
     case 'connector': return labels.headerFooterElementConnector;
     case 'cut': return labels.headerFooterElementCut;
     default: return labels.headerFooterElementBox;

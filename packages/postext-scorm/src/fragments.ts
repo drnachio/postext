@@ -72,7 +72,7 @@ export function cutDocument(doc: VDTDocument, range: ScormRange | undefined, lay
 function exerciseSource(doc: VDTDocument, record: ExerciseRecord): number | undefined {
   const frames = [...doc.blocks, ...doc.pages.flatMap((p) => p.floats ?? [])];
   const box = frames.find((b) => b.type === 'callout' && b.containerId === record.id && b.sourceStart !== undefined);
-  return box?.sourceStart;
+  return box?.sourceStart ?? record.sourceStart;
 }
 
 /** The answers' key of an exercise below the book's: what the exercise

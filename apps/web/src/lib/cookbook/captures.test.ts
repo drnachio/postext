@@ -98,7 +98,9 @@ describe("captures (public/cookbook/<slug>/capture.json)", () => {
           if (!fs.existsSync(full)) out.push(`${slug}: ${locale}/${file} is missing: ${capture(slug)}`);
           else if (file !== variant.pdf?.file && file !== variant.sandbox?.file) bytes += fs.statSync(full).size;
         }
-        if (bytes > VARIANT_BUDGET) out.push(`${slug}: the ${locale} images weigh ${Math.round(bytes / 1024)} KB (at most 1.4 MB)`);
+        const budgetMb = meta.capture.expect?.imageMb;
+        const budget = budgetMb ? budgetMb * 1024 * 1024 : VARIANT_BUDGET;
+        if (bytes > budget) out.push(`${slug}: the ${locale} images weigh ${Math.round(bytes / 1024)} KB (at most ${budgetMb ?? 1.4} MB)`);
         if (variant.pdf && variant.pdf.bytes > PDF_BUDGET) out.push(`${slug}: the ${locale} PDF weighs over 2 MB`);
         if (meta.downloads?.pdf && !variant.pdf) out.push(`${slug}: downloads.pdf is set but the ${locale} capture has no PDF`);
         if (variant.pages.length > MAX_PAGES) out.push(`${slug}: ${variant.pages.length} pages published (at most ${MAX_PAGES})`);

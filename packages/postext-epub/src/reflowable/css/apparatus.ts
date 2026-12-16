@@ -238,6 +238,7 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
       s.italic && 'font-style: italic',
       s.color && color(s.color),
       s.letterSpacing && `letter-spacing: ${round(px(s.letterSpacing) / sPx)}em`,
+      s.wordSpacing && `word-spacing: ${round(px(s.wordSpacing) / sPx)}em`,
       s.smallCaps && 'font-variant: small-caps',
     ]));
   }

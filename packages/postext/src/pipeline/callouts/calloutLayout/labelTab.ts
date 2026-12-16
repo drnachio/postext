@@ -7,6 +7,7 @@ import { flowTextWidth } from '../../../measure/vertical.js';
 import { tintHex } from './icons.js';
 import { pictureTraits, createBoundingBox, type VDTDesignBlock, type VDTDesignTextBlock } from '../../../vdt.js';
 import { cornerRadiiPx, type ShapeTab, boxOutline, type ShapeBorder, shapePathBlocks, tabRegionOutline, normalizeBoxStyle } from '../../../design/boxShape.js';
+import { resolveGradientFill } from '../../../design/gradient.js';
 import { iconShapeBlock } from '../../../design/iconShape.js';
 import type { ResolvedCalloutStyleConfig } from '../../../types/boxes/callouts.js';
 import type { BlockMeasureContext } from '../../blocks/measureContentBlock/types.js';
@@ -131,11 +132,13 @@ export function createLabelTab(deps: LabelTabDeps) {
       const outline = boxOutline(boxRect, radii, shapeTab);
       const whole = borderOn && px(style.border.width) > 0 ? { color: style.border.color.hex, widthPx: px(style.border.width) } : null;
       const border: ShapeBorder = sides ?? { top: whole, right: whole, bottom: whole, left: whole };
-      const shapes = shapePathBlocks(outline, style.backgroundEnabled ? style.background.hex : undefined, border);
+      const boxBgGradient = style.backgroundEnabled && style.backgroundGradient ? resolveGradientFill(style.backgroundGradient) : undefined;
+      const shapes = shapePathBlocks(outline, style.backgroundEnabled ? style.background.hex : undefined, border, boxBgGradient);
       // A tab in its own fill (#1102): the tab's part of the outline in the
       // label's background, over the box's fill and under the border.
       if (lb.ownBackground) {
-        const [tabFill] = shapePathBlocks(tabRegionOutline(boxRect, radii, shapeTab), lb.background.hex, undefined);
+        const tabBgGradient = lb.backgroundGradient ? resolveGradientFill(lb.backgroundGradient) : undefined;
+        const [tabFill] = shapePathBlocks(tabRegionOutline(boxRect, radii, shapeTab), lb.background.hex, undefined, tabBgGradient);
         if (tabFill) {
           const at = shapes.findIndex((b) => b.boxPart !== 'fill');
           shapes.splice(at < 0 ? shapes.length : at, 0, tabFill);
@@ -154,12 +157,13 @@ export function createLabelTab(deps: LabelTabDeps) {
       // through `boxOutline` (one radius on every corner stays a plain
       // rounded box).
       const tabRadii = lb.borderRadius !== undefined ? cornerRadiiPx(lb.borderRadius, px) : undefined;
+      const tabBgGradient = lb.backgroundGradient ? resolveGradientFill(lb.backgroundGradient) : undefined;
       overlayBlocks.push({
         kind: 'box',
         bbox: createBoundingBox(tabX, tabY, tabW, tabH),
         box: tabRadii && tabRadii.some((r) => r > 0)
-          ? normalizeBoxStyle({ backgroundColor: lb.background.hex, borderWidthPx: 0, borderRadiusPx: 0, borderRadiiPx: tabRadii })
-          : { backgroundColor: lb.background.hex, borderWidthPx: 0, borderRadiusPx: 0 },
+          ? normalizeBoxStyle({ backgroundColor: lb.background.hex, ...(tabBgGradient ? { backgroundGradient: tabBgGradient } : {}), borderWidthPx: 0, borderRadiusPx: 0, borderRadiiPx: tabRadii })
+          : { backgroundColor: lb.background.hex, ...(tabBgGradient ? { backgroundGradient: tabBgGradient } : {}), borderWidthPx: 0, borderRadiusPx: 0 },
       });
     }
     // The words follow the picture: to its right in a left-to-right box,

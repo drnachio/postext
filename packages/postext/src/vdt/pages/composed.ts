@@ -222,6 +222,10 @@ export interface VDTComposedPage {
   sheetClip?: { x: number; y: number; width: number; height: number };
   /** The page fence's ordinal in its chapter (stable across locales). */
   fenceIndex: number;
+  /** Explicit stable page id (`::::page{id="…"}`, #2287). */
+  id?: string;
+  /** Explicit printed page label (`::::page{label="…"}`, #2287). */
+  label?: string;
   /** On a page added by continuation (#859): the index (`VDTPage.index`)
    *  of the fence's own page, whose frames' content goes on here. */
   continuationOf?: number;

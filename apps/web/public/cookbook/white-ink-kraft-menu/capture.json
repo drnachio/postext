@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "white-ink-kraft-menu",
-  "sourceHash": "73371ec57b10b2cd1641454ca87cb28cf6c00446e33d4730db1611eef51bf71d",
+  "sourceHash": "f46cc90f529807056f9ae2736ec0c18eb535a0da6cf3d79fba31a2827847bfe4",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:09.907Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T11:58:34.951Z",
   "variants": {
     "en": {
-      "hash8": "1c54838e",
-      "vdtHash": "cbc01ad8d3c4ea49e1ba7e7f2ea48cce484bd33e",
+      "hash8": "1cb58e69",
+      "vdtHash": "a06cec23d76232782425bd48e0f061b9c59459f4",
       "timings": {
-        "importMs": 2719,
-        "fontsMs": 207,
-        "buildMs": 49,
-        "totalMs": 5535,
+        "importMs": 4247,
+        "fontsMs": 159,
+        "buildMs": 79,
+        "totalMs": 6594,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Lora"
         ],
         "pages": 4,
-        "ownLines": 190
+        "ownLines": 228
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 89000,
+          "bytes": 90178,
           "alt": "Opening page 2: From the oven."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 55774,
+          "bytes": 55716,
           "alt": "Opening page 3: At the counter."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 48506,
+          "bytes": 69554,
           "alt": "Opening page 4: Since 1987."
         }
       ],
@@ -114,18 +114,18 @@
       },
       "pdf": {
         "file": "white-ink-kraft-menu.pdf",
-        "bytes": 399762,
+        "bytes": 414235,
         "pages": 4
       },
       "sandbox": {
         "file": "white-ink-kraft-menu.postext",
-        "bytes": 272554,
+        "bytes": 286571,
         "folio": "8814f483",
         "chapters": [
           {
             "pages": 4,
-            "hash": "70887279c67d2675",
-            "lines": "5d586172e359bcb6"
+            "hash": "659d56339a65ec45",
+            "lines": "54949757fc56abbd"
           }
         ]
       },
@@ -142,6 +142,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -224,6 +225,10 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -271,6 +276,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -278,8 +284,8 @@
           "print",
           "resourceTypes"
         ],
-        "configLeaves": 330,
-        "designElements": 14,
+        "configLeaves": 436,
+        "designElements": 20,
         "directives": [
           ":::paragraphs",
           ":::callout"
@@ -329,6 +335,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "special-inks",
           "spot-inks",
@@ -350,9 +357,9 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -368,13 +375,13 @@
       }
     },
     "es": {
-      "hash8": "40eff4fa",
-      "vdtHash": "310ae3e9f0655f1f50bcd1b8e103329ca9060b61",
+      "hash8": "2a85909a",
+      "vdtHash": "994b546bef22aa369671d3cb365bd1f0268324f5",
       "timings": {
-        "importMs": 2366,
-        "fontsMs": 560,
-        "buildMs": 48,
-        "totalMs": 5458,
+        "importMs": 4217,
+        "fontsMs": 160,
+        "buildMs": 94,
+        "totalMs": 6555,
         "builds": 1
       },
       "specimen": {
@@ -395,7 +402,7 @@
           "Lora"
         ],
         "pages": 4,
-        "ownLines": 190
+        "ownLines": 228
       },
       "pages": [
         {
@@ -417,7 +424,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 91318,
+          "bytes": 94000,
           "alt": "Página de apertura 2: Del horno."
         },
         {
@@ -428,7 +435,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 58102,
+          "bytes": 58196,
           "alt": "Página de apertura 3: En el mostrador."
         },
         {
@@ -439,7 +446,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 49856,
+          "bytes": 74710,
           "alt": "Página de apertura 4: Desde 1987."
         }
       ],
@@ -471,18 +478,18 @@
       },
       "pdf": {
         "file": "white-ink-kraft-menu.pdf",
-        "bytes": 399123,
+        "bytes": 414509,
         "pages": 4
       },
       "sandbox": {
         "file": "white-ink-kraft-menu.postext",
-        "bytes": 272439,
+        "bytes": 286802,
         "folio": "8814f483",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ddf7d7f09df8e280",
-            "lines": "466a1e965e09199a"
+            "hash": "95c349aa32dcd274",
+            "lines": "60b48ed149da08e5"
           }
         ]
       },
@@ -499,6 +506,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -581,6 +589,10 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -628,6 +640,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -635,8 +648,8 @@
           "print",
           "resourceTypes"
         ],
-        "configLeaves": 330,
-        "designElements": 14,
+        "configLeaves": 436,
+        "designElements": 20,
         "directives": [
           ":::paragraphs",
           ":::callout"
@@ -686,6 +699,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "special-inks",
           "spot-inks",
@@ -706,11 +720,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

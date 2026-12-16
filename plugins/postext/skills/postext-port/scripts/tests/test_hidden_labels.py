@@ -68,6 +68,65 @@ class HiddenLabelsTest(unittest.TestCase):
         hidden = [t for ts in report["hiddenTexts"].values() for t in ts]
         self.assertEqual(sorted(hidden, key=lambda w: int(w[:-1])), DEGREES)
 
+    def _extract_md_and_report(self, doc: fitz.Document) -> tuple[str, dict]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf = root / "same.pdf"
+            doc.save(str(pdf))
+            out = root / "out"
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                pr.main(["extract", str(pdf), "--out", str(out), "--lang", "en", "--name-frames", "never"])
+            md = (out / "chapters" / "en" / "01-pages.md").read_text(encoding="utf-8")
+            report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+            return md, report
+
+    def test_covered_title_same_bbox_different_text(self):
+        # Exact repro from #2299: UNIT 1 covered by opaque white rect, replaced by UNIT 2 at same bbox
+        doc = fitz.open()
+        page = doc.new_page(width=320, height=200)
+        page.insert_text((32, 80), "UNIT 1", fontsize=24, fontname="helv")
+        page.draw_rect(fitz.Rect(24, 45, 296, 92), color=None, fill=(1, 1, 1))
+        page.insert_text((32, 80), "UNIT 2", fontsize=24, fontname="helv")
+        md, report = self._extract_md_and_report(doc)
+        self.assertEqual(md.count("UNIT 2"), 1, md)
+        self.assertNotIn("UNIT 1", md)
+        hidden = [t for ts in report["hiddenTexts"].values() for t in ts]
+        self.assertIn("UNIT 1", hidden)
+
+    def test_covered_title_same_bbox_identical_text(self):
+        doc = fitz.open()
+        page = doc.new_page(width=320, height=200)
+        page.insert_text((32, 80), "CHAPTER ONE", fontsize=20, fontname="helv")
+        page.draw_rect(fitz.Rect(24, 45, 296, 92), color=None, fill=(1, 1, 1))
+        page.insert_text((32, 80), "CHAPTER ONE", fontsize=20, fontname="helv")
+        md, report = self._extract_md_and_report(doc)
+        self.assertEqual(md.count("CHAPTER ONE"), 1, md)
+        hidden = [t for ts in report["hiddenTexts"].values() for t in ts]
+        self.assertIn("CHAPTER ONE", hidden)
+
+    def test_white_title_over_dark_box_covering_black_title(self):
+        doc = fitz.open()
+        page = doc.new_page(width=320, height=200)
+        page.insert_text((32, 80), "OLD TITLE", fontsize=22, fontname="helv", color=(0, 0, 0))
+        page.draw_rect(fitz.Rect(24, 45, 296, 95), color=None, fill=(0.1, 0.2, 0.4))
+        page.insert_text((32, 80), "NEW TITLE", fontsize=22, fontname="helv", color=(1, 1, 1))
+        md, report = self._extract_md_and_report(doc)
+        self.assertEqual(md.count("NEW TITLE"), 1, md)
+        self.assertNotIn("OLD TITLE", md)
+        hidden = [t for ts in report["hiddenTexts"].values() for t in ts]
+        self.assertIn("OLD TITLE", hidden)
+
+    def test_partially_visible_lower_span_survives(self):
+        # Lower span extends well outside the small covering patch: must not be falsely dropped
+        doc = fitz.open()
+        page = doc.new_page(width=360, height=200)
+        page.insert_text((20, 80), "VISIBLE LONG HEADING", fontsize=18, fontname="helv")
+        # Tiny opaque patch covering only the first two letters
+        page.draw_rect(fitz.Rect(18, 55, 42, 90), color=None, fill=(1, 1, 1))
+        page.insert_text((20, 80), "XX", fontsize=18, fontname="helv")
+        md, _ = self._extract_md_and_report(doc)
+        self.assertIn("VISIBLE LONG HEADING", md)
+
 
 class Lab:
     def __init__(self, x: float, base: float, size: float, text: str = "10°"):

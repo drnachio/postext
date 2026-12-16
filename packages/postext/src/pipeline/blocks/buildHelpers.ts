@@ -6,6 +6,8 @@
 import { expandMathMacros } from '../../math/macros.js';
 import type { ContentBlock } from '../../parse/index.js';
 import { spaceDirectiveLines } from '../../parse/attrs.js';
+import { PAGE_SIZE_PRESETS } from '../../defaults/page.js';
+import type { PageTemplatePageConfig } from '../../composed/types.js';
 import { dimensionToPx } from '../../units.js';
 import {
   createBoundingBox,
@@ -85,6 +87,41 @@ export function composedLeafConfig(resolved: ResolvedConfig): ResolvedConfig | u
   return {
     ...resolved,
     page: { ...resolved.page, width: leaf.width, height: leaf.height, margins: leaf.margins, cutLines: { ...resolved.page.cutLines, enabled: false } },
+  };
+}
+
+/** The config a composed page is laid out with when its template overrides the
+ *  page size or margins (`PageTemplate.page`, #2307). Unset fields inherit from
+ *  `resolved.page`. Undefined without an override. */
+export function templatePageConfig(
+  resolved: ResolvedConfig,
+  pageOverride: PageTemplatePageConfig | undefined,
+): ResolvedConfig | undefined {
+  if (!pageOverride) return undefined;
+  const presetDims = pageOverride.sizePreset && pageOverride.sizePreset !== 'custom'
+    ? PAGE_SIZE_PRESETS[pageOverride.sizePreset]
+    : undefined;
+  const width = pageOverride.width ?? (presetDims ? { ...presetDims.width } : resolved.page.width);
+  const height = pageOverride.height ?? (presetDims ? { ...presetDims.height } : resolved.page.height);
+  const margins = pageOverride.margins
+    ? {
+        ...resolved.page.margins,
+        ...(pageOverride.margins.top ? { top: pageOverride.margins.top } : {}),
+        ...(pageOverride.margins.bottom ? { bottom: pageOverride.margins.bottom } : {}),
+        ...(pageOverride.margins.left ? { left: pageOverride.margins.left } : {}),
+        ...(pageOverride.margins.right ? { right: pageOverride.margins.right } : {}),
+        ...(pageOverride.margins.mirror !== undefined ? { mirror: pageOverride.margins.mirror } : {}),
+      }
+    : resolved.page.margins;
+  return {
+    ...resolved,
+    page: {
+      ...resolved.page,
+      ...(pageOverride.sizePreset ? { sizePreset: pageOverride.sizePreset } : {}),
+      width,
+      height,
+      margins,
+    },
   };
 }
 
@@ -281,6 +318,7 @@ export function applyStyleAttrs(blk: VDTBlock, style: BlockStyle): void {
   if (style.italicColor) blk.italicColor = style.italicColor;
   if (style.referenceColor) blk.refColor = style.referenceColor;
   if (style.emphasis === 'overline') blk.emphasis = 'overline';
+  if (style.wordSpacingPx !== undefined && style.wordSpacingPx !== 0) blk.wordSpacing = style.wordSpacingPx;
 }
 
 // ---------------------------------------------------------------------------

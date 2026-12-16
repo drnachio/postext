@@ -8,7 +8,7 @@ import { type ComposedContinuation } from '../../../composed/continuation.js';
 import type { ImportedJumps } from '../../../composed/carry.js';
 import type { ContentBlock } from '../../../parse/index.js';
 import { type PlacementCursor } from '../../blocks/placement.js';
-import type { PageTemplate } from '../../../composed/types.js';
+import type { PageTemplate, PageTemplatePageConfig } from '../../../composed/types.js';
 import { isMarkerBlock } from '../../blocks/buildHelpers.js';
 import type { PostextContent, ResolvedCalloutStyleConfig, Resource, ResourceType } from '../../../types.js';
 import type { CaptionCitations } from '../../references/citations.js';
@@ -24,6 +24,7 @@ import { createJumps } from './composed/jumps.js';
 import { createPlacePage } from './composed/placePage.js';
 import { createComicText } from './composed/comicText.js';
 import { passTape } from '../passTape.js';
+import type { RawOverlayExercise } from '../../../exercises/overlay.js';
 
 /** What createComposed takes from the pass. */
 export interface ComposedDeps {
@@ -36,6 +37,7 @@ export interface ComposedDeps {
   pageHeightPx: number;
   designFramesOn: (page: VDTPage | undefined) => { page: BoundingBox; bleed: BoundingBox; upright?: boolean; };
   toLeaf: (page: VDTPage) => void;
+  applyTemplatePage: (page: VDTPage, pageOverride: PageTemplatePageConfig | undefined) => void;
   markdownBody: string;
   bodyOffset: number;
   captionCitations: Map<string, CaptionCitations> | undefined;
@@ -72,24 +74,26 @@ export interface ComposedDeps {
   mirroredOf: (page: VDTPage) => boolean;
   breakToEvenPage: () => void;
   state: PassState;
+  overlayExercises: readonly RawOverlayExercise[];
+  overlayWarnings: readonly ContentWarning[];
 }
 
 export function createComposed(deps: ComposedDeps) {
   const {
-    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf,
+    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf, applyTemplatePage,
     markdownBody, bodyOffset, captionCitations, footnoteDefs, footnoteNumbering, templateSource,
     contentBlocks, carried, headingPrefixes, headingNumbers, chapterNumberByBlock, resourceById,
     resourceTypeById, resourceNumberById, bodyStyle, calloutStyles, calloutResolved,
     orderedLevelIndentsPx, paragraphContainers, partPlan, sectionPlan, composedPlans, comicTextPlans,
     floatedIds, floatGapPx, calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, cursor,
     closeFlowSegment, leaveCurrentPage, flushPendingNumberingAtBoundary, framePass, mirroredOf,
-    breakToEvenPage, state
+    breakToEvenPage, state, overlayExercises, overlayWarnings
   } = deps;
   /** Content indices a composed page set in its frames: the main loop
    *  passes over them. */
   const composedLaid = new Set<number>();
   /** The composed pages' layout warnings (`frameOverflow`). */
-  const composedNotes: ContentWarning[] = [];
+  const composedNotes: ContentWarning[] = [...overlayWarnings];
   /** What the composed pages' memo (#857) reads of this pass: the
    *  numbers, part, section and pictures the blocks of a page are set
    *  with, and the notes a page's layout leaves. */
@@ -160,11 +164,11 @@ export function createComposed(deps: ComposedDeps) {
   const {
     placeComposedPage
   } = createPlacePage({
-    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf,
+    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf, applyTemplatePage,
     bodyOffset, templateSource, bodyStyle, calloutStyles, floatGapPx, cursor, closeFlowSegment,
     leaveCurrentPage, flushPendingNumberingAtBoundary, mirroredOf, breakToEvenPage, state,
     composedLaid, composedNotes, composedMemo, frameAt, fenceById, jumps, fenceEnd, composedPass,
-    pendingJumps, exportJump
+    pendingJumps, exportJump, overlayExercises
   });
 
   const {

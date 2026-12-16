@@ -107,6 +107,7 @@ import re
 import shutil
 import statistics
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -477,11 +478,35 @@ def open_pdf(path: str | Path) -> fitz.Document:
     return fitz.open(str(path))
 
 
+def derotate_page(page: fitz.Page) -> None:
+    """Bake a nonzero /Rotate into the page's content stream and MediaBox
+    so rawdict, drawings, bboxlog, texttrace and get_pixmap share one
+    visual coordinate space, while preserving rotated CropBox and TrimBox."""
+    if not page.rotation:
+        return
+    mb, cb, tb = page.mediabox, page.cropbox, page.trimbox
+    has_cb = cb != mb
+    has_tb = tb != cb
+    rm = page.rotation_matrix
+    new_cb = cb * rm
+    new_tb = tb * rm
+    page.remove_rotation()
+    dx, dy = page.cropbox.x0, page.cropbox.y0
+    if has_cb:
+        rcb = fitz.Rect(new_cb.x0 + dx, new_cb.y0 + dy, new_cb.x1 + dx, new_cb.y1 + dy) & page.mediabox
+        if rcb.width > 10 and rcb.height > 10:
+            page.set_cropbox(rcb)
+    if has_tb:
+        rtb = fitz.Rect(new_tb.x0 + dx, new_tb.y0 + dy, new_tb.x1 + dx, new_tb.y1 + dy) & page.cropbox
+        if rtb.width > 10 and rtb.height > 10:
+            page.set_trimbox(rtb)
+
+
 def trim_origin(page: fitz.Page) -> tuple[float, float, float, float]:
     """(x0, y0) of the trim box in page points, and its width and height in mm."""
     r = page.rect
     try:
-        tb = page.trimbox
+        tb = page.trimbox * page.rotation_matrix if page.rotation else page.trimbox
         if tb.width > 10 and tb.height > 10 and r.contains(tb):
             r = tb
     except Exception:
@@ -543,16 +568,19 @@ class Renders:
         self.k = CHECK_DPI / 72
         doc = fitz.open(str(pdf_path))
         page = doc[pno]
+        derotate_page(page)
         self.rect = page.rect
         self.rgb = self._pix(page, rgb=True)
         doc2 = fitz.open(str(pdf_path))
         p2 = doc2[pno]
+        derotate_page(p2)
         p2.add_redact_annot(p2.rect, fill=False)
         p2.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE, graphics=fitz.PDF_REDACT_LINE_ART_NONE,
                             text=fitz.PDF_REDACT_TEXT_REMOVE)
         self.bare = self._pix(p2, rgb=True)
         doc3 = fitz.open(str(pdf_path))
         p3 = doc3[pno]
+        derotate_page(p3)
         p3.add_redact_annot(p3.rect, fill=False)
         p3.apply_redactions(images=fitz.PDF_REDACT_IMAGE_REMOVE, graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
                             text=fitz.PDF_REDACT_TEXT_NONE)
@@ -613,7 +641,12 @@ class Renders:
         a, z, k = grab(page, True), grab(bare, True), grab(ink, False)
         h = min(a.shape[0], z.shape[0], k.shape[0], grown.shape[0])
         w = min(a.shape[1], z.shape[1], k.shape[1], grown.shape[1])
-        own = grown[:h, :w] & (k[:h, :w] < 128)
+        col = span.get("color", 0)
+        r, g, b_ = (col >> 16) & 255, (col >> 8) & 255, col & 255
+        if min(r, g, b_) > 200:
+            own = grown[:h, :w]
+        else:
+            own = grown[:h, :w] & (k[:h, :w] < 128)
         if own.sum() < 12:
             return None
         d = np.abs(a[:h, :w] - z[:h, :w]).sum(axis=2)
@@ -872,6 +905,138 @@ class Line:
         return out
 
 
+def _span_char_keys(chars: list[dict]) -> list[tuple[int, int, int]]:
+    return [(ord(ch["c"]), round(ch["origin"][0] * 10), round(ch["origin"][1] * 10))
+            for ch in chars if ch["c"].strip()]
+
+
+def _build_paint_occlusion(page: fitz.Page, raw: dict):
+    """Map rawdict spans to MuPDF paint-order seqno and test whether any later
+    opaque fill, shading or unmasked image covers > 50% of a span's inked
+    characters (#2299). Built lazily only on pages with overlapping spans."""
+    traces = [t for t in page.get_texttrace() if t.get("type") in (0, 1)]
+    trace_keys: list[tuple[int, set[tuple[int, int, int]]]] = []
+    for t in traces:
+        ks = {(c[0], round(c[2][0] * 10), round(c[2][1] * 10)) for c in t.get("chars", []) if c[0] > 32}
+        if ks:
+            trace_keys.append((int(t.get("seqno", -1)), ks))
+    used: set[int] = set()
+    span_seqno: dict[int, int] = {}
+    for b in raw["blocks"]:
+        if b.get("type", 0) != 0:
+            continue
+        for l in b["lines"]:
+            for s in l["spans"]:
+                sk = set(_span_char_keys(s["chars"]))
+                if not sk:
+                    continue
+                best_i, best_hit = -1, 0
+                for idx, (_, tk) in enumerate(trace_keys):
+                    if idx in used:
+                        continue
+                    hit = len(sk & tk)
+                    if hit > best_hit:
+                        best_hit, best_i = hit, idx
+                        if hit == len(sk):
+                            break
+                if best_i >= 0 and best_hit > 0:
+                    used.add(best_i)
+                    span_seqno[id(s)] = trace_keys[best_i][0]
+
+    masked_img_rects: list[tuple[float, float, float, float]] = []
+    for im in page.get_image_info(xrefs=True):
+        if im.get("has-mask"):
+            masked_img_rects.append(tuple(im["bbox"]))
+
+    covers: list[tuple[int, tuple[float, float, float, float], bool, dict | None, Any]] = []
+    for d, clip, clip_exact in drawings_with_clips(page):
+        if d.get("fill") is None:
+            continue
+        op = d.get("fill_opacity")
+        if op is not None and op < 0.95:
+            continue
+        bm = d.get("blendmode")
+        if bm and bm not in ("Normal", ""):
+            continue
+        r = fitz.Rect(d["rect"])
+        if clip is not None:
+            r = r & clip
+        if r.is_empty or r.width <= 0 or r.height <= 0:
+            continue
+        is_rect = _rect_path(d.get("items")) and (clip is None or clip_exact)
+        covers.append((int(d.get("seqno", -1)), (r.x0, r.y0, r.x1, r.y1), is_rect, d, clip))
+    for seq, (kind, bbox) in enumerate(page.get_bboxlog()):
+        if kind == "fill-shade":
+            covers.append((seq, tuple(bbox), True, None, None))
+        elif kind == "fill-image":
+            bb = tuple(bbox)
+            if any(inter(bb, mr) >= 0.9 * max(area(bb), 1e-6) for mr in masked_img_rects):
+                continue
+            covers.append((seq, bb, True, None, None))
+
+    def _path_covers_points(d: dict, clip: Any, span_bb: tuple, pts: list[tuple[float, float]]) -> bool:
+        import numpy as np
+        dpi = 200
+        scale = dpi / 72.0
+        box = fitz.Rect(span_bb[0] - 1, span_bb[1] - 1, span_bb[2] + 1, span_bb[3] + 1)
+        if clip is not None:
+            box = box & clip
+        if box.is_empty or box.width <= 0 or box.height <= 0:
+            return False
+        tmp = fitz.open()
+        tp = tmp.new_page(width=page.rect.width, height=page.rect.height)
+        if page.rect.x0 or page.rect.y0:
+            tp.set_mediabox(page.rect)
+        sh = tp.new_shape()
+        for it in d.get("items", []):
+            op = it[0]
+            if op == "l":
+                sh.draw_line(it[1], it[2])
+            elif op == "re":
+                sh.draw_rect(it[1])
+            elif op == "c":
+                sh.draw_bezier(it[1], it[2], it[3], it[4])
+            elif op == "qu":
+                sh.draw_quad(it[1])
+        sh.finish(color=None, fill=(0, 0, 0), even_odd=bool(d.get("even_odd")))
+        sh.commit()
+        pm = tp.get_pixmap(dpi=dpi, clip=box, colorspace=fitz.csGRAY, alpha=False)
+        arr = np.frombuffer(pm.samples, dtype=np.uint8).reshape(pm.height, pm.stride)[:, :pm.width]
+        tmp.close()
+        hits = 0
+        for px, py in pts:
+            ix = int((px - box.x0) * scale)
+            iy = int((py - box.y0) * scale)
+            if 0 <= ix < arr.shape[1] and 0 <= iy < arr.shape[0] and arr[iy, ix] < 128:
+                hits += 1
+        return hits / len(pts) > 0.5
+
+    def is_occluded(span: dict) -> bool:
+        seq = span_seqno.get(id(span))
+        if seq is None:
+            return False
+        inked_chars = [ch for ch in span["chars"] if ch["c"].strip()]
+        if not inked_chars:
+            return False
+        pts = [((ch["bbox"][0] + ch["bbox"][2]) / 2, (ch["bbox"][1] + ch["bbox"][3]) / 2) for ch in inked_chars]
+        sbb = tuple(span["bbox"])
+        for cseq, cbb, is_rect, d, clip in covers:
+            if cseq <= seq:
+                continue
+            if inter(cbb, sbb) <= 0:
+                continue
+            if is_rect:
+                hits = sum(1 for px, py in pts
+                           if cbb[0] - 0.25 <= px <= cbb[2] + 0.25 and cbb[1] - 0.25 <= py <= cbb[3] + 0.25)
+                if hits / len(pts) > 0.5:
+                    return True
+            elif d is not None and _path_covers_points(d, clip, sbb, pts):
+                return True
+        return False
+
+    return is_occluded
+
+
 def read_lines(pdf_path: str | Path, page: fitz.Page, fonts: Fonts, origin: tuple,
                renders: Renders | None = None) -> tuple[list[Line], list[str]]:
     """The printed lines of a page and the texts left out as hidden."""
@@ -880,16 +1045,20 @@ def read_lines(pdf_path: str | Path, page: fitz.Page, fonts: Fonts, origin: tupl
     trim = (0.0, 0.0, w_mm, h_mm)
     pieces: list[Line] = []
     hidden: list[str] = []
-    raw = page.get_text("rawdict", flags=FLAGS)
-    inked = [tuple(s["bbox"]) for b in raw["blocks"] if b.get("type", 0) == 0 for l in b["lines"] for s in l["spans"]
-             if any(ch["c"].strip() for ch in s["chars"])]
+    src_page = renders._pages[0] if page.rotation else page
+    raw = src_page.get_text("rawdict", flags=FLAGS)
+    inked = [(id(s), tuple(s["bbox"])) for b in raw["blocks"] if b.get("type", 0) == 0
+             for l in b["lines"] for s in l["spans"] if any(ch["c"].strip() for ch in s["chars"])]
 
-    def near(bb: tuple) -> bool:
+    def near(sid: int, bb: tuple) -> bool:
         """Another span's box covers a fifth of this one's, or more (a copy
-        set just off it; spans side by side on a line barely meet)."""
+        set just off it or on the exact same box; spans side by side on a line
+        barely meet)."""
         own = max((bb[2] - bb[0]) * (bb[3] - bb[1]), 1e-6)
-        return any(o != tuple(bb) and inter(o, bb) >= 0.2 * min(own, max((o[2] - o[0]) * (o[3] - o[1]), 1e-6))
-                   for o in inked)
+        return any(oid != sid and inter(o, bb) >= 0.2 * min(own, max((o[2] - o[0]) * (o[3] - o[1]), 1e-6))
+                   for oid, o in inked)
+
+    occluded_fn = None
 
     for block in raw["blocks"]:
         if block.get("type", 0) != 0:
@@ -907,8 +1076,15 @@ def read_lines(pdf_path: str | Path, page: fitz.Page, fonts: Fonts, origin: tupl
                                           False, span["size"], "#000000"))
                     continue
                 sb = to_mm(span["bbox"], origin)
+                is_near = near(id(span), span["bbox"])
+                if is_near:
+                    if occluded_fn is None:
+                        occluded_fn = _build_paint_occlusion(src_page, raw)
+                    if occluded_fn(span):
+                        hidden.append(text.strip())
+                        continue
                 if not centre_in(sb, trim) or not renders.text_visible(
-                        span["bbox"], span if abs(rot) < 1 and near(span["bbox"]) else None):
+                        span["bbox"], span if abs(rot) < 1 and is_near else None):
                     hidden.append(text.strip())
                     continue
                 fam, weight, italic = fonts.face(span["font"], span["flags"])
@@ -2803,6 +2979,7 @@ def build_page(pdf_path: str, doc: fitz.Document, pno: int, fonts: Fonts, opts: 
     # the page's line art, read against the frames: connectors, pointers, what is left
     art = None if opts.raster_ground else read_line_art(sh, ordered, line_shows(page, origin, sh.get("shapes", [])))
     pic_n = 0
+    inline_tables: dict[int, tuple[Frame, list[tuple[int, float, float, str]]]] = {}
     for f in ordered:
         if getattr(f, "table", None):
             rid = f"{rid_base}-{f.name}"
@@ -2814,9 +2991,10 @@ def build_page(pdf_path: str, doc: fitz.Document, pno: int, fonts: Fonts, opts: 
             p = f.parent
             if p is not None and p.kind == "box" and p.lines:
                 # set in a box's text: the table goes in that text where it stood, not in a frame
-                # over it (the box's text, set anew, would run under it)
+                # over it (the box's text, set anew, would run under it). Collected first and
+                # inserted in reverse (k, y0, x0) order so multiple tables keep source order (#2303).
                 k = sum(1 for para in paragraphs(p.lines) if para[0].y0 < f.box[1])
-                p.blocks.insert(min(k, len(p.blocks)), ("raw", 0, f'::resource{{id="{rid}"}}'))
+                inline_tables.setdefault(id(p), (p, []))[1].append((k, f.box[1], f.box[0], f'::resource{{id="{rid}"}}'))
                 f.inline = True
             continue
         if f.kind in ("picture", "figure"):
@@ -2866,6 +3044,13 @@ def build_page(pdf_path: str, doc: fitz.Document, pno: int, fonts: Fonts, opts: 
                     report["notes"].extend(notes)
                 ctx["label_groups"].append(groups)
                 f.labels = groups
+    for p, t_items in inline_tables.values():
+        t_items.sort(key=lambda item: (item[0], item[1], item[2]))
+        if getattr(p, "flow", None):
+            p.inline_tables = t_items
+        else:
+            for k, _, _, md in reversed(t_items):
+                p.blocks.insert(min(k, len(p.blocks)), ("raw", 0, md))
     res += lgd.place_legends(ordered, cache, Path(opts.out), ctx, key_text)
 
     ordered = [f for f in ordered if not getattr(f, "inline", False)]     # tables set in a box's text
@@ -2977,7 +3162,8 @@ def beside_captions(frames: list) -> None:
     (`caption_side`): the picture's resource is set `captionSide: "inside"`
     and its frame takes the caption's room. The box keeps its other lines."""
     for c in [f for f in frames if f.kind == "box" and f.lines]:
-        pics = [g for g in frames if g.parent is c and g.kind == "picture" and getattr(g, "resource_caption", None) is None]
+        pics = [g for g in frames if g.parent is c and g.kind == "picture"
+                and not getattr(g, "table", None) and getattr(g, "resource_caption", None) is None]
         for p in pics:
             rest = c.lines
             found = beside_caption(p, rest, dominant(rest))
@@ -3021,7 +3207,8 @@ def split_captions(frames: list, reach: float = 8.0) -> list:
     Returns the new frames; the box keeps the rest of its lines."""
     out = []
     for c in [f for f in frames if f.kind == "box" and f.lines]:
-        pics = [g for g in frames if g.parent is c and g.kind in ("picture", "figure")]
+        pics = [g for g in frames if g.parent is c and g.kind in ("picture", "figure")
+                and not getattr(g, "table", None)]
         if not pics:
             continue
         seeds: dict[int, list] = {}
@@ -5799,13 +5986,12 @@ def space_before(md: str, n: int, gap: float | None, box: Frame) -> list[str]:
 
 
 def flow_blocks(f: Frame, ctx: dict) -> list[tuple]:
-    """A box's blocks with what flows in its text (`flow_in_boxes`) put
-    where it stood: each row of pictures or nested boxes after the
-    paragraphs above it, its captions in a row under it (or, when not
-    every picture has one caption, each picture and its captions down a
-    column of their own)."""
+    """A box's blocks with what flows in its text (`flow_in_boxes`) and any
+    inlined tables put where they stood: each row of pictures or nested boxes
+    and each table after the paragraphs above it, in exact top-to-bottom order."""
     blocks = list(f.blocks)
-    for row in reversed(getattr(f, "flow", None) or []):
+    entries: list[tuple[int, float, float, list[str]]] = []
+    for row in (getattr(f, "flow", None) or []):
         items = [flow_item_markdown(g) for g in row["items"]]
         caps = row["caps"]
         if not caps:
@@ -5828,9 +6014,16 @@ def flow_blocks(f: Frame, ctx: dict) -> list[tuple]:
                 if row["gap"]:
                     a += f' marginTop="{row["gap"]}mm"'
                 mds = [":::columns{" + a + "}\n" + "\n\n".join(cells) + "\n:::"]
-        k = min(row["k"], len(blocks))
+        ry0 = min(g.box[1] for g in row["items"])
+        rx0 = min(g.box[0] for g in row["items"])
+        entries.append((row["k"], ry0, rx0, mds))
+    for k, ty0, tx0, md in (getattr(f, "inline_tables", None) or []):
+        entries.append((k, ty0, tx0, [md]))
+    entries.sort(key=lambda e: (e[0], e[1], e[2]))
+    for k, _, _, mds in reversed(entries):
+        pos = min(k, len(blocks))
         for md in reversed(mds):
-            blocks.insert(k, ("raw", 0, md))
+            blocks.insert(pos, ("raw", 0, md))
     return blocks
 
 
@@ -5899,7 +6092,7 @@ def parse_pages(spec: str, n: int) -> list[int]:
 
 
 def name_frames_by_role(args: argparse.Namespace, doc: fitz.Document, built: list[dict], library: dict,
-                        figures: list[dict]) -> list[dict]:
+                        figures: list[dict], source_path: str | Path | None = None) -> list[dict]:
     """Rename every frame of the draft from its position on its page
     (`box-4`) to its role (#998), with `template_dedupe.name_frames`: in the
     templates, the page Markdown, the figure list, the regions and the
@@ -5922,7 +6115,7 @@ def name_frames_by_role(args: argparse.Namespace, doc: fitz.Document, built: lis
                 fr["parent"] = names.get(fr["parent"], fr["parent"])
         if args.overlay:
             pno = page["regions"]["page"] - 1
-            write_overlay(args.source, pno, trim_origin(doc[pno]), page["frames"],
+            write_overlay(source_path or args.source, pno, trim_origin(doc[pno]), page["frames"],
                           Path(args.out) / "overlay" / f"p{pno + 1:02d}.png")
     for fig in figures:
         fig["slot"] = slots.get(fig["resource"], fig["slot"])
@@ -5939,14 +6132,34 @@ def cmd_extract(args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     doc = open_pdf(args.source)
     pages = parse_pages(args.pages or f"1-{doc.page_count}", doc.page_count)
+    rot_tmp: tempfile.TemporaryDirectory | None = None
+    work_source: str | Path = args.source
+    if any(doc[p - 1].rotation for p in pages):
+        rot_tmp = tempfile.TemporaryDirectory()
+        for p in pages:
+            derotate_page(doc[p - 1])
+        work_source = Path(rot_tmp.name) / "derotated.pdf"
+        doc.save(str(work_source))
+        doc.close()
+        doc = open_pdf(work_source)
+    try:
+        return _cmd_extract_with_doc(args, fonts, out, doc, pages, work_source)
+    finally:
+        doc.close()
+        if rot_tmp is not None:
+            rot_tmp.cleanup()
+
+
+def _cmd_extract_with_doc(args: argparse.Namespace, fonts: Fonts, out: Path, doc: fitz.Document,
+                          pages: list[int], work_source: str | Path) -> int:
     # pass 1: the printed text of every page, the body size and the heading sizes
     caches = {}
     sizes: dict[float, int] = {}
     for p in pages:
         page = doc[p - 1]
         origin = trim_origin(page)
-        renders = Renders(args.source, p - 1)
-        lines, hidden = read_lines(args.source, page, fonts, origin, renders)
+        renders = Renders(work_source, p - 1)
+        lines, hidden = read_lines(work_source, page, fonts, origin, renders)
         # ruled grids with text are tables: their words, rules and fills are the table's
         tables = grid_tables(page, origin, lines, args)
         if tables:
@@ -5994,7 +6207,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
         ctx["mark_ids"][col] = sid
         mark_styles.append({"id": sid, "_hex": col})
     for p in pages:
-        built.append(build_page(args.source, doc, p - 1, fonts, args, ctx, caches[p]))
+        built.append(build_page(work_source, doc, p - 1, fonts, args, ctx, caches[p]))
         print(f"p. {p}: " + ", ".join(f"{v} {k}" for k, v in built[-1]["report"]["frames"].items() if v), file=sys.stderr)
 
     # the library: styles deduplicated exactly, ids by role
@@ -6089,7 +6302,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
     # frame names by role: by request, and for a run of one page, which dedupe has nothing to merge in
     frame_names: list[dict] = []
     if args.name_frames == "always" or (args.name_frames == "auto" and len(built) == 1):
-        frame_names = name_frames_by_role(args, doc, built, library, figures)
+        frame_names = name_frames_by_role(args, doc, built, library, figures, source_path=work_source)
 
     (out / "library.json").write_text(json.dumps(library, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (out / "resources.json").write_text(json.dumps(resources, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

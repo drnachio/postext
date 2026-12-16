@@ -64,6 +64,11 @@ export interface BlockStyle {
    *  tightens) — a heading level's or a paragraph style's `letterSpacing`. Measured on the rich
    *  path and stamped on the block (`VDTBlock.letterSpacing`). Unset: none. */
   letterSpacingPx?: number;
+  /** Extra space added to ordinary word spaces (px, #2290). */
+  wordSpacingPx?: number;
+  /** Per-style justification word-spacing bounds overriding `bodyText` (#2290). */
+  minWordSpacing?: number;
+  maxWordSpacing?: number;
   /** How the style sets `*…*` when not in italics (`bodyText.emphasis`,
    *  #376): its italic faces are then upright (`'color'`, `'overline'`)
    *  or bold (`'bold'`), and `'overline'` draws a rule over the runs.
@@ -183,7 +188,8 @@ export function resolveBodyStyle(resolved: ResolvedConfig): BlockStyle {
   const marginBottomPx = paragraphSpacingPx(body.paragraphSpacing, lineHeightPx, dpi, fontSizePx);
   // Tracking (#974): only a callout's derived config carries one.
   const trackingPx = body.letterSpacing ? dimensionToPx(body.letterSpacing, dpi, fontSizePx) : 0;
-  return { ...faces, fontSizePx, lineHeightPx, color: body.color.hex, boldColor: body.boldColor?.hex, italicColor: body.italicColor?.hex, ...(body.emphasis ? emphasisFields(body.emphasis, { boldColor: body.boldColor?.hex, italicColor: body.italicColor?.hex }) : {}), referenceColor: body.referenceColor.hex, referenceBold: body.referenceBold, referenceItalic: body.referenceItalic, textAlign, ...hyphenation, marginTopPx: 0, marginBottomPx, firstLineIndentPx, hangingIndent, ...hang.paired, ...(body.smallCaps ? { smallCaps: true } : {}), ...(Number.isFinite(trackingPx) && trackingPx !== 0 ? { letterSpacingPx: trackingPx } : {}), ...tabFields(body.tabStops, body.tabInterval) };
+  const wordSpacePx = body.wordSpacing ? dimensionToPx(body.wordSpacing, dpi, fontSizePx) : 0;
+  return { ...faces, fontSizePx, lineHeightPx, color: body.color.hex, boldColor: body.boldColor?.hex, italicColor: body.italicColor?.hex, ...(body.emphasis ? emphasisFields(body.emphasis, { boldColor: body.boldColor?.hex, italicColor: body.italicColor?.hex }) : {}), referenceColor: body.referenceColor.hex, referenceBold: body.referenceBold, referenceItalic: body.referenceItalic, textAlign, ...hyphenation, marginTopPx: 0, marginBottomPx, firstLineIndentPx, hangingIndent, ...hang.paired, ...(body.smallCaps ? { smallCaps: true } : {}), ...(Number.isFinite(trackingPx) && trackingPx !== 0 ? { letterSpacingPx: trackingPx } : {}), ...(Number.isFinite(wordSpacePx) && wordSpacePx !== 0 ? { wordSpacingPx: wordSpacePx } : {}), ...tabFields(body.tabStops, body.tabInterval) };
 }
 
 export function resolveHeadingStyle(
@@ -243,7 +249,9 @@ export function resolveHeadingStyle(
   const firstLinePx = headingConfig.firstLineIndent ? dimensionToPx(headingConfig.firstLineIndent, dpi, bodyEmPx) : 0;
   const firstLineIndentPx = Number.isFinite(firstLinePx) && firstLinePx > 0 ? firstLinePx : 0;
   const letterSpacingPx = Number.isFinite(trackingPx) && trackingPx !== 0 ? trackingPx : undefined;
-  return { fontString, boldFontString, italicFontString, boldItalicFontString, fontSizePx, lineHeightPx, color: headingConfig.color.hex, textAlign, hyphenate: false, marginTopPx, marginBottomPx, firstLineIndentPx, hangingIndent: false, ...(letterSpacingPx !== undefined ? { letterSpacingPx } : {}), ...(emphasis ? { emphasis } : {}), ...(Number.isFinite(indentPx) && indentPx > 0 ? { indentPx } : {}), ...(headingConfig.lineSpan !== undefined ? { lineSpan: headingConfig.lineSpan } : {}), ...(headingConfig.jidori !== undefined ? { jidori: headingConfig.jidori } : {}) };
+  const headingWordSpacePx = headingConfig.wordSpacing ? dimensionToPx(headingConfig.wordSpacing, dpi, fontSizePx) : 0;
+  const wordSpacingPx = Number.isFinite(headingWordSpacePx) && headingWordSpacePx !== 0 ? headingWordSpacePx : undefined;
+  return { fontString, boldFontString, italicFontString, boldItalicFontString, fontSizePx, lineHeightPx, color: headingConfig.color.hex, textAlign, hyphenate: false, marginTopPx, marginBottomPx, firstLineIndentPx, hangingIndent: false, ...(letterSpacingPx !== undefined ? { letterSpacingPx } : {}), ...(wordSpacingPx !== undefined ? { wordSpacingPx } : {}), ...(emphasis ? { emphasis } : {}), ...(Number.isFinite(indentPx) && indentPx > 0 ? { indentPx } : {}), ...(headingConfig.lineSpan !== undefined ? { lineSpan: headingConfig.lineSpan } : {}), ...(headingConfig.jidori !== undefined ? { jidori: headingConfig.jidori } : {}) };
 }
 
 export function resolveMathDisplayStyle(resolved: ResolvedConfig): BlockStyle {
@@ -373,6 +381,13 @@ export function resolveParagraphStyle(
     ...(style.smallCaps ? { smallCaps: true } : {}),
     ...(style.textTransform === 'uppercase' ? { uppercase: true } : {}),
     ...(Number.isFinite(trackingPx) && trackingPx !== 0 ? { letterSpacingPx: trackingPx } : {}),
+    ...(style.wordSpacing && Number.isFinite(dimensionToPx(style.wordSpacing, dpi, fontSizePx)) && dimensionToPx(style.wordSpacing, dpi, fontSizePx) !== 0
+      ? { wordSpacingPx: dimensionToPx(style.wordSpacing, dpi, fontSizePx) }
+      : body.wordSpacing && Number.isFinite(dimensionToPx(body.wordSpacing, dpi, fontSizePx)) && dimensionToPx(body.wordSpacing, dpi, fontSizePx) !== 0
+        ? { wordSpacingPx: dimensionToPx(body.wordSpacing, dpi, fontSizePx) }
+        : {}),
+    ...(style.minWordSpacing !== undefined ? { minWordSpacing: style.minWordSpacing } : {}),
+    ...(style.maxWordSpacing !== undefined ? { maxWordSpacing: style.maxWordSpacing } : {}),
     ...(style.wordBreak ? { cjkWordBreak: style.wordBreak } : {}),
     ...tabFields(style.tabStops ?? body.tabStops, style.tabInterval ?? body.tabInterval),
     ...(style.dropCap ? { dropCap: style.dropCap } : {}),

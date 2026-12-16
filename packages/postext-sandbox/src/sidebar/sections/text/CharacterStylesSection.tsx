@@ -192,6 +192,17 @@ function CharacterStyleCard({ style, resolved, bodyText, otherIds, marks, onChan
           isDefault={unset('letterSpacing')}
           onReset={() => onResetField('letterSpacing')}
         />
+        <DimensionInput
+          label={labels.bodyWordSpacing}
+          value={resolved.wordSpacing ?? em(0)}
+          onChange={(v) => onChange({ wordSpacing: v.value === 0 ? undefined : v })}
+          min={-0.5}
+          step={0.01}
+          units={EM_UNITS}
+          tooltip={labels.bodyWordSpacingTooltip}
+          isDefault={unset('wordSpacing')}
+          onReset={() => onResetField('wordSpacing')}
+        />
         <ToggleSwitch
           label={labels.charStyleUppercase} tooltip={labels.charStyleUppercaseTooltip}
           checked={resolved.textTransform === 'uppercase'}

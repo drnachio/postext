@@ -12,6 +12,7 @@ import { diagramWarningText } from './diagramWarnings.js';
 import { mathWarningText } from './mathWarnings.js';
 import { conditionWarningText } from '../../conditions/warnings.js';
 import { codeCalloutWarningText, codeOverflowWarningText } from './codeWarnings.js';
+import { composedExtraWarningText } from './composedExtraWarnings.js';
 
 /** Where a warning sits, for a message: `page 3` / `offset 120`. A
  *  configuration warning names its setting in the text instead. */
@@ -38,6 +39,8 @@ function where(w: LayoutWarning | ContentWarning | ConfigWarning | RenderWarning
  * Hosts that localise their messages switch on `kind` instead.
  */
 export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning | RenderWarning | HeadingDesignCut): string {
+  const composedExtra = composedExtraWarningText(w);
+  if (composedExtra !== undefined) return composedExtra + where(w);
   const inRes = 'inResource' in w && w.inResource !== undefined ? ` in resource "${w.inResource}"` : '';
   let text: string;
   switch (w.kind) {
@@ -177,18 +180,6 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     }
     case 'frameContinuationLimit':
       text = `Frame "${w.frame}" of template "${w.template}" went on to ${w.pages} added pages, the most a composed page may add, and is still ${w.overflowMm} mm short — the rest is cut at the frame's foot; give the frame there more room, or shorten the text`;
-      break;
-    case 'continueTargetMissing':
-      text = w.fromChapter !== undefined
-        ? `A story of chapter ${w.fromChapter + 1} jumps to page "${w.target}" (frame "${w.frame}" of template "${w.template}"), and this chapter has no ::::page{id="${w.target}"} fence with a known template — the rest is not set; give the page its fence back, or fix the name in the chapter that sends the story`
-        : w.before
-        ? `Frame "${w.frame}" of template "${w.template}" jumps to page "${w.target}", which comes before it — the rest goes on on the next page; move the ::::page{id="${w.target}"} fence after this page, or name a later one`
-        : `Frame "${w.frame}" of template "${w.template}" jumps to page "${w.target}", and no ::::page{id="${w.target}"} fence follows — the rest goes on on the next page; give a later page fence that id, or fix the name`;
-      break;
-    case 'spreadMismatch':
-      text = w.templateSpread
-        ? `Template "${w.template}" is a spread — the page is laid over two facing pages; write ::::page{template="${w.template}" spread}`
-        : `Template "${w.template}" is a single page — the page is laid on one page; drop spread from the fence, or use a template with spread: true`;
       break;
     case 'labelAnchorUnknown':
       if (w.connector !== undefined) {
