@@ -1,16 +1,16 @@
 ---
 title: "A puzzle page with the answers upside down"
-summary: "A children's magazine puzzle page: crossword, word search, riddle, story to order, matching and a mixed-up fact on cards, each with its answers upside down."
+summary: "A children's magazine puzzle spread: crossword, word search, riddle, story to order, true/false, matching and gap-fill on cards with upside-down answers."
 plain: "The puzzle page of a children's magazine about the sea. Each puzzle sits on its own card, and its answers are printed upside down underneath, so readers turn the magazine round to check."
 description: "A magazine puzzle page in Postext: a crossword and a word search built from word lists, a riddle, a story to order, all with answers upside down."
 question: "How do I make a crossword and a word search from a list of words, with the answers upside down?"
 aliases: ["puzzle page", "crossword", "word search", "wordsearch", "riddle", "answers upside down", "inverted answers", "children's magazine", "activity page", "pasatiempos"]
-pageNotes: { "1": "The first page: a bright painting of a coral reef with a turtle, an octopus, a clownfish, a pufferfish and a seahorse fills the top of the page to the bleed, with a coral PUZZLE PAGE badge, the title Reef Puzzles in big white letters and a dark standfirst box; below, two cream cards: a numbered crossword with its Across and Down clues, and a nine-by-nine word search with its word list, each with its answers upside down at the foot; under the word search, a riddle with three ringed options.", "2": "The second page: cards for a story to order with a painted hatchling turtle and five boxes, a mixed-up fact with a line to write it on, and a matching puzzle with dots, each with its answers upside down." }
+pageNotes: { "1": "The first page: a bright painting of a coral reef with a turtle, an octopus, a clownfish, a pufferfish and a seahorse fills the top of the page to the bleed, with a coral PUZZLE PAGE badge, the title Reef Puzzles in big white letters and a dark standfirst bar set cleanly in the sunlit water above the turtle; below, cream cards for a numbered crossword with Across and Down clues, a nine-by-nine word search with its word list, and a riddle with three ringed options, each with its answers upside down at the foot.", "2": "The second page: balanced columns of cream cards for a turtle story to order with a painted hatchling and five boxes, a true-or-false reef quiz, two mixed-up ocean facts with writing lines, a baby-animal matching puzzle with dots, and a diver's logbook gap-fill with a word bank, each with its answers upside down." }
 ---
 
 ## What you'll build
 
-The puzzle page of *Splash!*, a children's magazine about the sea, on two A4-sized pages in two columns. A reef painting fills the top of the first page with the title over its open water. Below it, each puzzle sits on a cream card with a coral number: a crossword built from six sea creatures and their clues, a word search that hides eight words across, down, diagonally and backwards, a riddle with three options to ring, a turtle's life to put in order, a mixed-up fact to unscramble and baby animals to join with their names. Under every puzzle, inside its card, the answers are printed upside down in small grey type, the way puzzle magazines have always kept them out of sight.
+The puzzle spread of *Splash!*, a children's magazine about the sea, on two A4-sized pages in two columns. A reef painting fills the top of the first page with the kicker, single-line title and standfirst tucked cleanly into the open water above the turtle. Below it, eight puzzles sit on cream cards with coral numbers: a crossword built from seven sea creatures and their clues, a word search that hides eight words across, down, diagonally and backwards, a riddle with three options to ring, a turtle's life to put in order, a true-or-false reef quiz, two mixed-up facts to unscramble, baby animals to join with their names, and a diver's logbook with a word bank. Under every puzzle, inside its card, the answers are printed upside down in small grey type, the way puzzle magazines have always kept them out of sight.
 
 ## Method
 
@@ -20,13 +20,13 @@ The code is [the short answer](#the-short-answer) above. The exercise style's `b
 
 ### 2 · Let the engine build the grids
 
-The Markdown holds only the words: `- OCTOPUS: Eight arms and three hearts` for the crossword, `- SHELL` for the word search. The engine lays the crossword with every word crossing another and numbers the starts in reading order, and hides the search words in the directions the fence names (`directions="across down diagonal backwards"`), filling the rest with the words' own letters. Both are seeded, so the grid is the same on every run, in every output, and the Spanish edition builds its own grid from its own words.
+The Markdown holds only the words: `- OCTOPUS: Eight arms, three hearts and a clever disguise` for the crossword, `- SHELL` for the word search. The engine lays the crossword with every word crossing another and numbers the starts in reading order, and hides the search words in the directions the fence names (`directions="across down diagonal backwards"`), filling the rest with the words' own letters. Both are seeded, so the grid is the same on every run, in every output, and the Spanish edition builds its own grid from its own words.
 
 ### 3 · A reef across both columns
 
 <Excerpt region="opener" />
 
-The opener spans both columns (`span: 'page'`), so the puzzles start under the painting in each column. The picture is cut to the band's proportions and anchored to the page, so it bleeds at the top and the sides; the standfirst sits in a dark box so it reads over the water.
+The opener spans both columns (`span: 'page'`), so the puzzles start under the painting in each column. The picture is cut to the band's proportions and anchored to the page, so it bleeds at the top and the sides; the badge, single-line title and dark standfirst bar stay in the sunlit upper water above the turtle. A matching `htmlViewer.overrides` block switches the screen edition to one column, fits the reef band to the screen width and drops the print folio.
 
 ## Variations
 

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "musicology-mei-apparatus",
-  "sourceHash": "b815426c85f5d608434eb30bcf1a2be4545d8101571aac9b6cf121855b28fdd4",
+  "sourceHash": "27d8c732dde6b47acf331068aa39dd1ac2669c1cd574d863aa01ca35060e9867",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:59.648Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T02:58:29.863Z",
   "variants": {
     "en": {
-      "hash8": "326c15a1",
-      "vdtHash": "df342fa69b44b317124a0b8790487554222b30b8",
+      "hash8": "fd497a75",
+      "vdtHash": "c1777e88036316ad6f749e68f8a4fc6b5e3a5580",
       "timings": {
-        "importMs": 750,
-        "fontsMs": 699,
-        "buildMs": 22,
-        "totalMs": 3903,
+        "importMs": 1855,
+        "fontsMs": 807,
+        "buildMs": 189,
+        "totalMs": 3784,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Source Sans 3"
         ],
         "pages": 5,
-        "ownLines": 145
+        "ownLines": 154
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 128364,
+          "bytes": 128290,
           "alt": "Opening page 1: The Reading Rota and Its Editors."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 122480,
+          "bytes": 122404,
           "alt": "Page 2: The first phrase and a corrected note."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106974,
+          "bytes": 107006,
           "alt": "Page 3: The pes."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 151458,
+          "bytes": 152080,
           "alt": "Page 4: The question of date."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 118492,
+          "bytes": 118256,
           "alt": "Page 5: “Cuccu” in bar 40."
         }
       ],
@@ -126,18 +126,18 @@
       },
       "pdf": {
         "file": "musicology-mei-apparatus.pdf",
-        "bytes": 128936,
+        "bytes": 128866,
         "pages": 5
       },
       "sandbox": {
         "file": "musicology-mei-apparatus.postext",
-        "bytes": 35159,
+        "bytes": 35129,
         "folio": "28263a13",
         "chapters": [
           {
             "pages": 5,
-            "hash": "429e60d784938c1f",
-            "lines": "0a5ba08544928d07"
+            "hash": "e948c5ce9bbec9fa",
+            "lines": "cd0ac372792c49d0"
           }
         ]
       },
@@ -232,6 +232,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -254,6 +261,7 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
@@ -277,13 +285,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "scoreStyle"
         ],
-        "configLeaves": 224,
+        "configLeaves": 236,
         "designElements": 8,
         "directives": [
           ":::paragraphs"
@@ -356,7 +365,8 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
-          "score-style"
+          "score-style",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -366,22 +376,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.88
+          "worst": 1.85
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -396,13 +396,13 @@
       }
     },
     "es": {
-      "hash8": "c263f4af",
-      "vdtHash": "f7b0a8801cc242f81ae2962479f274f307b94878",
+      "hash8": "370019b0",
+      "vdtHash": "b9ef755f536d12e981ddaab758e9850a616498cc",
       "timings": {
-        "importMs": 1173,
-        "fontsMs": 714,
-        "buildMs": 16,
-        "totalMs": 3722,
+        "importMs": 1902,
+        "fontsMs": 1173,
+        "buildMs": 165,
+        "totalMs": 4056,
         "builds": 1
       },
       "specimen": {
@@ -424,7 +424,7 @@
           "Source Sans 3"
         ],
         "pages": 5,
-        "ownLines": 145
+        "ownLines": 154
       },
       "pages": [
         {
@@ -446,7 +446,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 130658,
+          "bytes": 130612,
           "alt": "Página 2: La primera frase y una nota corregida."
         },
         {
@@ -457,7 +457,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 116802,
+          "bytes": 117094,
           "alt": "Página 3: El pes."
         },
         {
@@ -468,7 +468,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 163146,
+          "bytes": 163542,
           "alt": "Página 4: La cuestión de la fecha."
         },
         {
@@ -479,7 +479,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 95062,
+          "bytes": 94728,
           "alt": "Página 5: «Cuccu» en el c. 40."
         }
       ],
@@ -511,18 +511,18 @@
       },
       "pdf": {
         "file": "musicology-mei-apparatus.pdf",
-        "bytes": 141060,
+        "bytes": 141318,
         "pages": 5
       },
       "sandbox": {
         "file": "musicology-mei-apparatus.postext",
-        "bytes": 37562,
+        "bytes": 36399,
         "folio": "28263a13",
         "chapters": [
           {
             "pages": 5,
-            "hash": "3235ec3d2316ff87",
-            "lines": "92b7aa29dc88c9a5"
+            "hash": "35cd168028c69446",
+            "lines": "595d57f84e743a20"
           }
         ]
       },
@@ -617,6 +617,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -639,6 +646,7 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign",
@@ -662,13 +670,14 @@
           "footnotes",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "scoreStyle"
         ],
-        "configLeaves": 224,
+        "configLeaves": 236,
         "designElements": 8,
         "directives": [
           ":::paragraphs"
@@ -756,7 +765,8 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
-          "score-style"
+          "score-style",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -766,7 +776,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.88
+          "worst": 1.82
         },
         "raggedLines": {
           "count": 0
@@ -781,16 +791,6 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 4 −5‰ “9 Ro, iv, 2. Los números de compás remiten a la …”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

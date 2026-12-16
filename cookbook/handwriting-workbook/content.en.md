@@ -28,7 +28,7 @@ c a d g o
 dog
 :::
 
-Which letter is missing? :chip[ ]{style="hueco"}at · d:chip[ ]{style="hueco"}g · c:chip[ ]{style="hueco"}t · b:chip[ ]{style="hueco"}d
+Which letter is missing? :chip[ ]{style="hueco"}at · d:chip[ ]{style="hueco"}g · b:chip[ ]{style="hueco"}g · mu:chip[ ]{style="hueco"}
 
 :::callout{type="recuerda" title="Remember"}
 Start every round letter at the top, at **one o'clock**, and go round anticlockwise.
@@ -136,7 +136,7 @@ Anna
 Leeds
 :::
 
-Write each name with a capital: tom · leeds · may · london
+Write each name with a capital: tom · emma · may · london
 
 :::callout{type="recuerda" title="Remember"}
 **I** is always a capital when you write about yourself.

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "conservatory-method-chorales",
-  "sourceHash": "67f850def13cf6a70f962ee86871ca3b31416f5b641bcce737f690cee9d660ac",
+  "sourceHash": "4eaff9d8a0daecd902ba8a6bdcc1e3e06185e1ded9bf7c435fb45227c033b67d",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:47.580Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T03:10:30.906Z",
   "variants": {
     "en": {
-      "hash8": "6f432b89",
-      "vdtHash": "aeac6886f1df6f014f3d467a47bc468dc68f9c31",
+      "hash8": "c69908da",
+      "vdtHash": "7106c95ca49e8c2ef0419cd4c008f02454f79d96",
       "timings": {
-        "importMs": 1778,
-        "fontsMs": 1167,
-        "buildMs": 31,
-        "totalMs": 6086,
+        "importMs": 514,
+        "fontsMs": 503,
+        "buildMs": 302,
+        "totalMs": 2083,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Playfair Display"
         ],
         "pages": 3,
-        "ownLines": 175
+        "ownLines": 178
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 157948,
+          "bytes": 156232,
           "alt": "Opening page 61: Cadences. Example 4.1. The five cadences in G major: perfect and imperfect authentic, half, plagal, deceptive."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 166934,
+          "bytes": 169580,
           "alt": "Page 62: Four cadences in one tune. Example 4.2. Nun danket alle Gott, lines 1 and 2: a plagal close, then a perfect cadence · Example 4.3. Nun danket alle Gott, line 3: a half cadence."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 72130,
+          "bytes": 72956,
           "alt": "Page 63: Exercises. Example 4.4. The Old Hundredth: an imperfect authentic cadence, a half cadence and two perfect ones · Example 4.5. The last line of the Old Hundredth, closing first on vi, then on I."
         }
       ],
@@ -100,13 +100,13 @@
       },
       "sandbox": {
         "file": "conservatory-method-chorales.postext",
-        "bytes": 26047,
+        "bytes": 25604,
         "folio": "f561b8ee",
         "chapters": [
           {
             "pages": 3,
-            "hash": "c2822773db068bc1",
-            "lines": "6b74f1bdf13c21db"
+            "hash": "b3192f76fdf86d90",
+            "lines": "4a1b9e146263bcfc"
           }
         ]
       },
@@ -219,6 +219,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.scoreStyle",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -256,6 +263,7 @@
           "scoreStyle.marginBottom",
           "scoreStyle.marginTop",
           "scoreStyle.musicFont",
+          "scoreStyle.spacing",
           "scoreStyle.staffSize",
           "scoreStyle.textFont",
           "scoreStyles",
@@ -278,6 +286,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -288,7 +297,7 @@
           "scoreStyles",
           "unorderedLists"
         ],
-        "configLeaves": 254,
+        "configLeaves": 263,
         "designElements": 9,
         "directives": [
           "::resource",
@@ -365,13 +374,14 @@
           "paragraph-styles",
           "resource-types",
           "score-style",
+          "screen-overrides",
           "super-subscripts"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 3,
         "looseLines": {
           "count": 1,
           "share": 0.0093,
@@ -397,16 +407,6 @@
             "detail": "the hero is 7.0 % colour, pictures or display type (aim for 25 %+)"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageNumbering, headings"
@@ -425,13 +425,13 @@
       }
     },
     "es": {
-      "hash8": "d3d61187",
-      "vdtHash": "b5597d27b292f32a3141a59e65a62076a195c224",
+      "hash8": "30b03edd",
+      "vdtHash": "b32a1631459b0059401e4f3a47ea6d4bd70a7781",
       "timings": {
-        "importMs": 1798,
-        "fontsMs": 1152,
-        "buildMs": 67,
-        "totalMs": 6404,
+        "importMs": 522,
+        "fontsMs": 790,
+        "buildMs": 341,
+        "totalMs": 2419,
         "builds": 1
       },
       "specimen": {
@@ -454,7 +454,7 @@
           "Playfair Display"
         ],
         "pages": 3,
-        "ownLines": 175
+        "ownLines": 178
       },
       "pages": [
         {
@@ -465,7 +465,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 159734,
+          "bytes": 160800,
           "alt": "Página de apertura 61: Las cadencias. Ejemplo 4.1. Las cinco cadencias en sol mayor: perfecta, imperfecta, semicadencia, plagal y rota."
         },
         {
@@ -476,7 +476,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 158146,
+          "bytes": 155698,
           "alt": "Página 62: La semicadencia. Ejemplo 4.2. Nun danket alle Gott, versos 1 y 2: un reposo plagal y una cadencia perfecta · Ejemplo 4.3. Nun danket alle Gott, verso 3: una semicadencia."
         },
         {
@@ -487,7 +487,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97844,
+          "bytes": 104040,
           "alt": "Página 63: Ejercicios. Ejemplo 4.4. El Salmo 134 de Ginebra: una cadencia imperfecta, una semicadencia y dos perfectas · Ejemplo 4.5. El último verso del Salmo 134, que reposa primero en el VI grado y después en el I."
         }
       ],
@@ -515,13 +515,13 @@
       },
       "sandbox": {
         "file": "conservatory-method-chorales.postext",
-        "bytes": 27726,
+        "bytes": 25171,
         "folio": "f561b8ee",
         "chapters": [
           {
             "pages": 3,
-            "hash": "8c99a7c18ceca737",
-            "lines": "2454b47da944e195"
+            "hash": "9bf53915df3889c3",
+            "lines": "1fe3f74787a1d0bf"
           }
         ]
       },
@@ -634,6 +634,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.scoreStyle",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -671,6 +678,7 @@
           "scoreStyle.marginBottom",
           "scoreStyle.marginTop",
           "scoreStyle.musicFont",
+          "scoreStyle.spacing",
           "scoreStyle.staffSize",
           "scoreStyle.textFont",
           "scoreStyles",
@@ -693,6 +701,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -703,7 +712,7 @@
           "scoreStyles",
           "unorderedLists"
         ],
-        "configLeaves": 254,
+        "configLeaves": 263,
         "designElements": 9,
         "directives": [
           "::resource",
@@ -780,13 +789,14 @@
           "paragraph-styles",
           "resource-types",
           "score-style",
+          "screen-overrides",
           "super-subscripts"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 6,
+        "iterationCount": 5,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -800,16 +810,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 7.6 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

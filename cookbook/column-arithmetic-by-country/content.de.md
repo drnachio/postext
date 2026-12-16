@@ -5,7 +5,7 @@ subtitle: "Rechenheft"
 
 # Die vier Grundrechenarten {unidad="Einheit 3" nombre="Name" fecha="Datum"}
 
-:::exercise{type="gaps"}
+:::exercise{type="gaps" style="mental"}
 Rechne im Kopf und schreibe das Ergebnis auf.
 
 :::columns{count=3}
@@ -22,7 +22,7 @@ Rechne im Kopf und schreibe das Ergebnis auf.
 :::
 
 :::exercise{type="arithmetic"}
-Schreibe untereinander und addiere.
+Addiere schriftlich.
 
 - 4567 + 2385
 - 3528 + 1764
@@ -54,11 +54,19 @@ Dividiere schriftlich. Geht die Aufgabe nicht auf, schreibe den Rest dazu.
 - 638 : 3
 :::
 
-:::exercise{type="open" lines="6"}
-Eine Schachtel Buntstifte kostet 3,75 €. Wie viel kosten vier Schachteln? Du bezahlst mit einem 20-Euro-Schein. Wie viel Geld bekommst du zurück?
+:::exercise{type="open" lines="5"}
+Eine Schachtel Buntstifte kostet 3,75 €. Wie viel kosten vier Schachteln? Du bezahlst mit einem 20-Euro-Schein. Wie viel Geld bekommst du zurück?
 
 :::solution
-Vier Schachteln kosten 3,75 € · 4 = 15 €. Du bekommst 20 € − 15 € = 5 € zurück.
+4 Schachteln: 3,75 € · 4 = 15 €. Rückgeld: 20 € − 15 € = 5 €.
+:::
+:::
+
+:::exercise{type="open" lines="5"}
+Eine Bäckerei backt 145 Muffins und verpackt sie in Schachteln zu je 6 Stück. Wie viele volle Schachteln entstehen und wie viele Muffins bleiben übrig?
+
+:::solution
+24 volle Schachteln: 145 : 6 = 24. Es bleibt 1 Muffin übrig.
 :::
 :::
 

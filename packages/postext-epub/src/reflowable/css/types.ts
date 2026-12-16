@@ -39,6 +39,8 @@ export interface StylesheetOptions {
   /** Explicit `:::space` tiers (1..3 body line heights) and `:::pagebreak` markers (#2109). */
   spaceTiers?: readonly number[];
   pageBreaks?: boolean;
+  /** Callout turned 180° (`turn="180"`, e.g. upside-down answers, #2267). */
+  turned?: boolean;
   /** The book sets composed pages (#862): the frame rules, and the
    *  callout styles their frames are set in (their boxes are styled on a
    *  frame's block too). */

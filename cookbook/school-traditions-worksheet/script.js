@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 169 · One worksheet in ten school traditions ═════════
 // https://postext.dev/en/cookbook/school-traditions-worksheet
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Nunito, Baloo 2, Klee One, Noto Naskh Arabic and others (SIL OFL) · Needs postext ≥ 1.63.0
+// Fonts: Nunito, Baloo 2, Klee One, Noto Naskh Arabic & others (SIL OFL) · Needs postext ≥ 1.138.3
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas,
 } from 'https://esm.sh/postext';
@@ -99,7 +99,7 @@ const field = (id, attr, x, width) => [
   { kind: 'rule', id: `${id}-line`, direction: 'horizontal', thickness: pt(0.75),
     color: col('rule'), placement: at('container', 'top-left', x + 16, 33, { width: mm(width) }) },
 ];
-const head = { enabled: true, minHeight: mm(38), slot: { elements: [
+const makeHead = (nameW, dateX, dateW) => ({ enabled: true, minHeight: mm(38), slot: { elements: [
   { kind: 'box', id: 'band', style: { backgroundColor: col('accent'), borderRadius: mm(3) },
     placement: at('container', 'top-left', 0, 0, { width: 'fill', height: mm(21) }) },
   { kind: 'text', id: 'kicker', content: '{title} · {subtitle}', fontFamily: LABEL,
@@ -108,8 +108,9 @@ const head = { enabled: true, minHeight: mm(38), slot: { elements: [
   { kind: 'text', id: 'title', content: '{titleText}', fontFamily: LABEL, fontSize: pt(22),
     fontWeight: 700, color: col('paper'), align: 'left', lineHeight: 1.1,
     placement: at('container', 'top-left', 6, 9.5) },
-  ...field('name', 'nombre', 0, 96), ...field('date', 'fecha', 120, 40),
-] } };
+  ...field('name', 'nombre', 0, nameW), ...field('date', 'fecha', dateX, dateW),
+] } });
+const head = makeHead(96, 120, 40);
 // #endregion
 
 const config = {
@@ -140,6 +141,13 @@ const config = {
   footer: { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}', fontFamily: LABEL,
     fontSize: pt(9), fontWeight: 700, color: col('accent'), align: 'center',
     placement: at('page', 'bottom', 0, -11) }] },
+  htmlViewer: { overrides: {
+    page: { margins: { mirror: false } }, footer: { elements: [] },
+    headings: { levels: [{ level: 1, fontSize: pt(20), marginTop: pt(0), marginBottom: mm(1),
+      advancedDesign: makeHead(64, 92, 28) }] },
+    ...(LANG === 'zh' ? { exerciseStyles: [{ ...ficha, area: { ...ficha.area,
+      spacing: mm(12) } }] } : {}),
+  } },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

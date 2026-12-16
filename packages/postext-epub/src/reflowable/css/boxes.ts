@@ -41,6 +41,9 @@ export function createBoxRules(deps: BoxRulesDeps) {
   const defPad = v ? 'padding: 1em 0.75em' : 'padding: 0.75em 1em';
   out.push(rule('aside.pt-callout', [bm('1em'), defPad, 'page-break-inside: avoid']));
   out.push(rule('aside.pt-callout > aside.pt-callout:first-child', ['margin-block-start: 0']));
+  out.push(rule('aside.pt-callout-drawn', ['padding: 0', 'border: none', 'background: none']));
+  out.push(rule('svg.pt-callout-drawing', ['display: block', 'width: 100%', 'height: auto']));
+  if (options.turned) out.push(rule('aside.pt-turned', ['transform: rotate(180deg)']));
   const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
   out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin-block-end: 0.4em']));
   // A composed page's frames (#862): blocks of its section, in Markdown
@@ -358,28 +361,41 @@ export function createBoxRules(deps: BoxRulesDeps) {
     if (pItalicCol && pItalicCol.hex !== body.italicColor?.hex) {
       out.push(rule(`p.${cls} em, p.${cls} i, aside.pt-callout p.${cls} em, aside.pt-callout p.${cls} i`, [color(pItalicCol)]));
     }
-    // Paragraph styles placed inside callouts (#2101): beat `aside.pt-callout-<c> p`
-    // specificity (0,1,2) so the paragraph style's own font size (avoiding double
-    // `em` scaling), line-height, indents and bottom margin apply.
+    // Paragraph styles placed inside callouts (#2101, #2267): beat `aside.pt-callout-<c> p`
+    // specificity (0,1,2) so the paragraph style's own font size (avoiding double `em`
+    // scaling), leading, indents and bottom margin apply — while fields in `inheritsBody`
+    // inherit the enclosing callout's body typography instead of the document's.
+    const inh = body.paragraphStylesInBoxes === 'document' ? undefined : new Set(s.inheritsBody);
     for (const c of config.calloutStyles) {
       if (!calloutParaPairs.has(`${c.id}\u0000${s.id}`)) continue;
       const cCls = idOf('pt-callout-', c.id);
       const cPx = px(c.body.fontSize);
+      const effPx = inh?.has('fontSize') ? cPx : sPx;
+      const effLh = inh?.has('lineHeight') ? c.body.lineHeight : s.lineHeight;
       const cHang = c.body.hangingIndent === true
         ? px(c.body.firstLineIndent, cPx)
         : typeof c.body.hangingIndent === 'object' ? px(c.body.hangingIndent, cPx) : 0;
-      const pFirst = hang > 0
-        ? (s.ownFirstLineIndent ? px(s.firstLineIndent, sPx) : 0) - hang
-        : px(s.firstLineIndent, sPx);
-      out.push(rule(`aside.${cCls} p.${cls}`, [
-        cPx !== bodyPx && `font-size: ${round(sPx / cPx)}em`,
-        lh(s.lineHeight, sPx),
-        hang > 0 ? `padding-inline-start: ${round(hang / sPx)}em` : (cHang > 0 || bodyHang) && 'padding-inline-start: 0',
-        `text-indent: ${round(pFirst / sPx)}em`,
-        `margin-block-end: ${mb > 0 ? `${round(mb / sPx)}em` : '0'}`,
+      const effHang = px(s.hangingIndent, effPx);
+      const pFirst = effHang > 0
+        ? (s.ownFirstLineIndent ? px(s.firstLineIndent, effPx) : 0) - effHang
+        : px(s.firstLineIndent, effPx);
+      const effMb = px(s.marginBottom, effPx);
+      const effSb = px(s.spaceBetween, effPx);
+      const exFrame = exerciseFrames.has(c.id) || c.id.startsWith('__postext-ex');
+      const pSel = exFrame ? `aside.${cCls} p.${cls}, div.pt-exercise.${cCls} p.${cls}` : `aside.${cCls} p.${cls}`;
+      const midSel = exFrame ? `aside.${cCls} p.${cls}.pt-ps-mid, div.pt-exercise.${cCls} p.${cls}.pt-ps-mid` : `aside.${cCls} p.${cls}.pt-ps-mid`;
+      out.push(rule(pSel, [
+        inh?.has('fontFamily') && c.body.fontFamily !== s.fontFamily && fam(c.body.fontFamily),
+        inh?.has('color') && c.body.color.hex !== s.color.hex && color(c.body.color),
+        inh?.has('fontWeight') && c.body.fontWeight !== s.fontWeight && `font-weight: ${c.body.fontWeight}`,
+        cPx !== bodyPx && (inh?.has('fontSize') ? 'font-size: 1em' : `font-size: ${round(sPx / cPx)}em`),
+        lh(effLh, effPx),
+        effHang > 0 ? `padding-inline-start: ${round(effHang / effPx)}em` : (cHang > 0 || bodyHang) && 'padding-inline-start: 0',
+        `text-indent: ${round(pFirst / effPx)}em`,
+        `margin-block-end: ${effMb > 0 ? `${round(effMb / effPx)}em` : '0'}`,
       ]));
-      if (sb !== mb && (mb > 0 || sb > 0)) {
-        out.push(rule(`aside.${cCls} p.${cls}.pt-ps-mid`, [`margin-block-end: ${round(sb / sPx)}em`]));
+      if (effSb !== effMb && (effMb > 0 || effSb > 0)) {
+        out.push(rule(midSel, [`margin-block-end: ${round(effSb / effPx)}em`]));
       }
     }
   }

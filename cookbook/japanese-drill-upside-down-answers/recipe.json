@@ -36,7 +36,7 @@
       "heading-attributes",
       "design-images",
       "design-anchoring",
-      "color-palette",
+      "screen-overrides",
       "pdf-export"
     ]
   },
@@ -50,8 +50,8 @@
     "ja-locale-tag"
   ],
   "engine": {
-    "postext": "1.63.0",
-    "postextPdf": "1.63.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -68,7 +68,14 @@
   },
   "capture": {
     "hero": 1,
-    "card": "page",
+    "card": "loupe",
+    "focus": {
+      "page": 1,
+      "x": 0.08,
+      "y": 0.518,
+      "w": 0.84,
+      "h": 0.156
+    },
     "pages": "all",
     "doc": [
       "first",
@@ -81,6 +88,22 @@
         4,
         4
       ]
+    }
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 80
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "pages"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
     }
   },
   "credits": {
@@ -127,7 +150,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-24",
-  "updated": "2026-10-24",
+  "updated": "2026-12-16",
   "related": [
     "chinese-exercise-book",
     "puzzle-page-upside-down-answers",

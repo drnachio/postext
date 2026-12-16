@@ -48,7 +48,7 @@ import type {
   WrapFloat,
 } from './model.js';
 import { figureLabelsOverlay } from './labels.js';
-import { calloutIcon, calloutTitle } from './calloutHead.js';
+import { calloutHead } from './calloutHead.js';
 import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
 import { echoes, letters } from './echoes.js';
@@ -93,8 +93,8 @@ export interface BookModel {
   clampedHeadings?: Set<number>;
   /** Paragraph styles used inside callouts (`calloutStyleId\0paraStyleId`, #2101). */
   calloutParaStyles?: Set<string>;
-  /** Explicit `:::space` tiers (1..3) and `:::pagebreak` markers (#2109). */
-  spaceTiers?: Set<number>; pageBreaks?: boolean;
+  /** Explicit `:::space` tiers (1..3), `:::pagebreak` markers (#2109), and turned callouts (#2267). */
+  spaceTiers?: Set<number>; pageBreaks?: boolean; turned?: boolean;
   /** Whether a figure or a box text wraps round was read (#627). */
   wraps?: boolean;
   /** Whether a picture with its labels drawn over it was read (#955). */
@@ -788,14 +788,14 @@ class DocWalker {
     } else if (block.callout?.styleId) {
       own.styleId = block.callout.styleId;
     }
-    // A box of an exercise (#1231): the outer one carries the record, a
-    // drawn one its picture (its design's texts are no title).
+    // A box of an exercise (#1231): outer carries record, drawn its picture.
     const ownId = path.length > 0 ? path[path.length - 1]! : cid;
+    const mirrored = Boolean(this.doc.pages[block.pageIndex]?.flow && 'mirror' in this.doc.pages[block.pageIndex]!.flow!);
     const exercise = this.exerciseBoxes.get(ownId);
     if (exercise && this.exerciseData && own.exercise === undefined) {
       own.exercise = exercise.outer
         ? { id: exercise.record.id, box: ownId, record: exercise.record, data: this.exerciseData }
-        : { id: exercise.record.id, box: ownId, drawn: drawnBoxSvg(block, this.config.page.dpi, dimensionToPx(this.config.bodyText.fontSize, 96)) };
+        : { id: exercise.record.id, box: ownId, drawn: drawnBoxSvg(block, this.config.page.dpi, dimensionToPx(this.config.bodyText.fontSize, 96), mirrored) };
     }
     if (own.exercise?.drawn) {
       this.lastContainer = undefined;
@@ -807,9 +807,7 @@ class DocWalker {
       this.book.wraps = true;
     }
     if ((block.callout?.part ?? 0) === 0) {
-      own.icon ??= calloutIcon(this.config, block, own.styleId, this.book);
-      const title = own.title === undefined ? calloutTitle(block, own.icon) : '';
-      if (title) own.title = title;
+      calloutHead(this.config, block, own, this.book, mirrored);
       if (block.pageBreakBefore || block.spaceBefore) applyDirectiveClasses(block, [], this.book, own);
     }
     this.lastContainer = undefined;

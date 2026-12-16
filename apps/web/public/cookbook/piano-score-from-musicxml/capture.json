@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "piano-score-from-musicxml",
-  "sourceHash": "43225ab5fe8022560b362c8e09a8e136d1d4e4f8b4a57c15a7b3487d07241655",
+  "sourceHash": "90c1bc802980943d17aefcaf2d877b84459f8894160d64dc3fdfcb47414dd25f",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.585Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T03:21:05.327Z",
   "variants": {
     "en": {
-      "hash8": "dc14f9c6",
-      "vdtHash": "89dd4e4882579609bdb4ee1eb20197b8620a7b33",
+      "hash8": "e3a9ed50",
+      "vdtHash": "7556b26a9aa45ff7789aaf53a8c40828c29bfbc0",
       "timings": {
-        "importMs": 1170,
-        "fontsMs": 1440,
-        "buildMs": 366,
-        "totalMs": 5065,
+        "importMs": 846,
+        "fontsMs": 992,
+        "buildMs": 262,
+        "totalMs": 3020,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Libre Caslon Text"
         ],
         "pages": 5,
-        "ownLines": 165
+        "ownLines": 172
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1326,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118416,
+          "bytes": 112440,
           "alt": "Opening page 1: Two Menuets."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1326,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 32020,
+          "bytes": 32116,
           "alt": "Opening page 2: Menuet in G major."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1326,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 28612,
+          "bytes": 28638,
           "alt": "Page 3."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1326,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 31500,
+          "bytes": 31324,
           "alt": "Opening page 4: Menuet in G minor."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1326,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 28944,
+          "bytes": 28980,
           "alt": "Page 5."
         }
       ],
@@ -126,18 +126,18 @@
       },
       "pdf": {
         "file": "piano-score-from-musicxml.pdf",
-        "bytes": 183086,
+        "bytes": 182214,
         "pages": 5
       },
       "sandbox": {
         "file": "piano-score-from-musicxml.postext",
-        "bytes": 25578,
+        "bytes": 25535,
         "folio": "89f1f81c",
         "chapters": [
           {
             "pages": 5,
-            "hash": "9d377cf30cd56471",
-            "lines": "95b06705807e6983"
+            "hash": "3380d834135a82ec",
+            "lines": "a2f200b6cd0ff41e"
           }
         ]
       },
@@ -217,6 +217,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.scoreStyle",
           "layout",
           "layout.layoutType",
           "locale",
@@ -258,13 +265,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "scoreStyle"
         ],
-        "configLeaves": 254,
+        "configLeaves": 265,
         "designElements": 12,
         "directives": [
           ":::columns",
@@ -332,6 +340,7 @@
           "pdf-export",
           "pdf-fonts",
           "score-style",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings"
         ],
@@ -343,7 +352,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.99
+          "worst": 1.91
         },
         "raggedLines": {
           "count": 0
@@ -353,16 +362,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.1 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -378,13 +377,13 @@
       }
     },
     "es": {
-      "hash8": "5c1448cd",
-      "vdtHash": "cf65eecb4b7fa79b6f2182227b26dee4a2190fad",
+      "hash8": "291a82cb",
+      "vdtHash": "f0361b3bd78b1da5e4a095d33f74ec1ec9e693cb",
       "timings": {
-        "importMs": 1853,
-        "fontsMs": 1453,
-        "buildMs": 293,
-        "totalMs": 6005,
+        "importMs": 849,
+        "fontsMs": 1160,
+        "buildMs": 239,
+        "totalMs": 3223,
         "builds": 1
       },
       "specimen": {
@@ -406,7 +405,7 @@
           "Libre Caslon Text"
         ],
         "pages": 5,
-        "ownLines": 165
+        "ownLines": 172
       },
       "pages": [
         {
@@ -417,7 +416,7 @@
           "h": 1326,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 127496,
+          "bytes": 118030,
           "alt": "Página de apertura 1: Dos minuetos."
         },
         {
@@ -428,7 +427,7 @@
           "h": 1326,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 32514,
+          "bytes": 32620,
           "alt": "Página de apertura 2: Minueto en sol mayor."
         },
         {
@@ -439,7 +438,7 @@
           "h": 1326,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 28654,
+          "bytes": 28462,
           "alt": "Página 3."
         },
         {
@@ -450,7 +449,7 @@
           "h": 1326,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 32108,
+          "bytes": 31846,
           "alt": "Página de apertura 4: Minueto en sol menor."
         },
         {
@@ -461,7 +460,7 @@
           "h": 1326,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 28968,
+          "bytes": 29076,
           "alt": "Página 5."
         }
       ],
@@ -493,18 +492,18 @@
       },
       "pdf": {
         "file": "piano-score-from-musicxml.pdf",
-        "bytes": 184780,
+        "bytes": 183478,
         "pages": 5
       },
       "sandbox": {
         "file": "piano-score-from-musicxml.postext",
-        "bytes": 25632,
+        "bytes": 25607,
         "folio": "89f1f81c",
         "chapters": [
           {
             "pages": 5,
-            "hash": "9cc8580df9f9c78b",
-            "lines": "7ffc432deb88dca3"
+            "hash": "8ac213c4674d6cbc",
+            "lines": "4b9af38a6bd08cc0"
           }
         ]
       },
@@ -584,6 +583,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.scoreStyle",
           "layout",
           "layout.layoutType",
           "locale",
@@ -625,13 +631,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "scoreStyle"
         ],
-        "configLeaves": 254,
+        "configLeaves": 265,
         "designElements": 12,
         "directives": [
           ":::columns",
@@ -699,6 +706,7 @@
           "pdf-export",
           "pdf-fonts",
           "score-style",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings"
         ],
@@ -710,7 +718,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.86
+          "worst": 1.81
         },
         "raggedLines": {
           "count": 0
@@ -720,11 +728,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 2.2 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

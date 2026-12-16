@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "arabic-workbook-rtl",
-  "sourceHash": "57e1f253b2196910e49680d606f0dbeaad900b7aefa07a0393e93df27557e38d",
+  "sourceHash": "c05da6326d41ba4a490f0d096a1968c5c1ca83bebaa762bf5937ebe3b4b2d3b7",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.547Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T04:57:44.078Z",
   "variants": {
     "ar": {
-      "hash8": "92bab0f9",
-      "vdtHash": "b2e1fb80bfd41818cd8e41be8e814babd3ac5535",
+      "hash8": "30a66066",
+      "vdtHash": "e4f18764b803052fe41927238bc7a2d2afc10c68",
       "timings": {
-        "importMs": 750,
-        "fontsMs": 1641,
-        "buildMs": 104,
-        "totalMs": 3485,
+        "importMs": 305,
+        "fontsMs": 99,
+        "buildMs": 68,
+        "totalMs": 1085,
         "builds": 2
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Noto Naskh Arabic"
         ],
         "pages": 6,
-        "ownLines": 149
+        "ownLines": 169
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103270,
+          "bytes": 103900,
           "alt": "صفحة الافتتاح ١: في الحديقة."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 50418,
+          "bytes": 52278,
           "alt": "الصفحة ٢."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34094,
+          "bytes": 38152,
           "alt": "الصفحة ٣."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 103420,
+          "bytes": 104098,
           "alt": "صفحة الافتتاح 1: في الحديقة."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1412,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 50790,
+          "bytes": 52476,
           "alt": "الصفحة 2."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1412,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 35166,
+          "bytes": 39266,
           "alt": "الصفحة 3."
         }
       ],
@@ -141,14 +141,15 @@
       },
       "sandbox": {
         "file": "arabic-workbook-rtl.postext",
-        "bytes": 180616,
+        "bytes": 181406,
+        "folio": "60deda8e",
         "keep": "first",
         "pages": 3,
         "chapters": [
           {
             "pages": 3,
-            "hash": "17b60f523042b04a",
-            "lines": "1c0a79e69bee4898"
+            "hash": "4d3e70b1bc44f2f9",
+            "lines": "ddf82298fb47ba1c"
           }
         ]
       },
@@ -164,6 +165,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -286,6 +288,13 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -325,14 +334,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 236,
-        "designElements": 7,
+        "configLeaves": 313,
+        "designElements": 12,
         "directives": [
           ":::paragraphs",
           ":::exercise",
@@ -384,6 +394,7 @@
           "exercise-styles",
           "exercises",
           "heading-attributes",
+          "inline-direction",
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
@@ -391,6 +402,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "text-direction"
         ],
         "suggestedLevel": 3
@@ -401,17 +413,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.32
+          "worst": 1.28
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

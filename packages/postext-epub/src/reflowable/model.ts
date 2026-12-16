@@ -3,7 +3,7 @@
 // kept as inline items, links as targets resolved once every chapter has
 // been walked (a cross-reference may point at a later chapter).
 
-import type { ExerciseData, ExerciseRecord, VDTComicPanel, VDTResourceVideo } from 'postext';
+import type { ExerciseData, ExerciseRecord, VDTComicPanel, VDTDesignBlock, VDTResourceVideo } from 'postext';
 
 /** Where a link goes, resolved to `file#id` by the registry. */
 export type LinkTarget =
@@ -159,6 +159,8 @@ export interface CalloutNode {
   styleId?: string;
   cls?: string[];
   title?: string;
+  /** Turned 180° (`turn="180"`, e.g. upside-down puzzle answers, #2267). */
+  turned?: true;
   /** The icon the box's style draws beside its title (`icon`): a picture,
    *  painted in `tint` when the style paints it in one colour, a glyph, or
    *  a drawn ring or dot (its look is the stylesheet's). Decoration: hidden
@@ -183,6 +185,14 @@ export interface CalloutNode {
    *  in a reflowable page needs that extent, or a reader sizes it to the
    *  page. */
   frameMode?: { mode: 'vertical-rl' | 'horizontal-tb'; em: number };
+  /** A callout whose style enables `design.setsContent` (#2252): drawn as a
+   *  responsive inline SVG from its design overlay (rulings, pictures, dots). */
+  drawn?: {
+    bbox: { x: number; y: number; width: number; height: number };
+    blocks: readonly VDTDesignBlock[];
+    label: string;
+    mirrored?: boolean;
+  };
   /** A box of an exercise (#1231), by its own container id (`box`) and
    *  its exercise's (`id`): the outer box carries the exercise's record
    *  and the data of the exercise script; a drawn box (a writing area, a

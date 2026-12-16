@@ -8,25 +8,25 @@ title: "Two Menuets"
 
 ## The pieces
 
-In 1725 Johann Sebastian Bach gave his wife Anna Magdalena a bound book of blank music paper. Over the next years she and the rest of the household filled it with keyboard pieces, songs and chorales: two of Bach’s own partitas, arias, a few marches and polonaises, and pieces by other composers that the family played at home. The two menuets in this edition stand one after the other in Anna Magdalena’s hand, the first in G major, the second in G minor.
+In 1725 Johann Sebastian Bach gave his wife, Anna Magdalena, a bound volume of blank music paper. Over the following years she and the rest of the household filled it with keyboard pieces, songs and chorales: two of Bach’s own partitas, arias, marches, polonaises, and works by other composers that the family played at home. The two menuets in this edition stand side by side in Anna Magdalena’s hand, the first in G major, the second in G minor.
 
-For two centuries both were taken for Bach’s own work. The Bach-Werke-Verzeichnis lists them among the doubtful works, as Anh. 114 and Anh. 115, and the first became one of the best-known pieces of piano teaching under his name. In the 1970s both were found in a harpsichord suite by Christian Petzold, an organist in Dresden, and they are now given to him.
+For two centuries both were taken for Bach’s own work. The Bach-Werke-Verzeichnis lists them among the doubtful attributions as Anh. 114 and Anh. 115, and the first became one of the best-known teaching pieces in the piano repertoire under his name. In the 1970s both were identified in a harpsichord suite by Christian Petzold, organist of the Sophienkirche in Dresden, to whom they are now credited.
 
-Each menuet has 32 bars in two halves of 16, and each half is repeated. The first stays close to G major and visits D major in its second half; the second answers it in G minor and turns to B flat major at its double bar. Paired dances of the period were often played as a set: Menuet I, Menuet II, then Menuet I again without its repeats.
+Each menuet comprises 32 bars in two repeated halves of 16. The first stays close to G major before touching D major in its second half; the second answers in G minor and turns to B-flat major at the double bar. Paired dances of the period were customarily played as a da capo set: Menuet I, Menuet II, then Menuet I again without repeats.
 
 ## This edition
 
-The notes follow the edition of the Bach-Gesellschaft, as entered by Allen Garvin for the Mutopia Project, which placed it in the public domain. They were converted to MusicXML 4.0 and proofread bar by bar against that source: pitches, rhythms, accidentals, the two voices of the closing bars and the beaming. The ornaments are the source’s, and so are the grace note in bar 8 and the reminder natural in bar 24 of Menuet I.
+The text follows the Bach-Gesellschaft edition as entered by Allen Garvin for the Mutopia Project (public domain), converted to MusicXML 4.0 and proofread bar by bar for pitches, rhythms, accidentals, voice-leading and beaming. Ornaments follow the source, as do the appoggiatura in bar 8 and the cautionary natural in bar 24 of Menuet I.
 
-Neither the source nor this edition gives fingering, dynamics or slurs. The margins leave room to add them in pencil.
+Neither the source nor this edition prescribes fingering, dynamics or slurs; the margins leave room to pencil them in during study.
 
 ## Performance notes
 
-A menuet of this kind is felt in one beat to the bar rather than three, at around crotchet = 120 to 132. Crotchets sound well slightly detached and quavers joined, which is how harpsichordists phrase the piece; on a piano, use the pedal sparingly, at the cadences if at all.
+A menuet of this character is felt one pulse to the bar rather than three, around crotchet = 120–132. Slightly detached crotchets paired with legato quavers reflect harpsichord articulation; on the piano, use the pedal sparingly, at cadences if at all.
 
-The mordent, the sign with a stroke through it, is the main note, the note below and the main note again, quick and on the beat. The short trill without a stroke, in bar 30 of Menuet I and in bars 8, 9, 15 and 31 of Menuet II, starts on the note above, on the beat.
+The stroked mordent moves quickly on the beat to the lower neighbour and back. The unstroked short trill—bar 30 of Menuet I, and bars 8, 9, 15 and 31 of Menuet II—begins on the upper note, on the beat.
 
-Each menuet is set across a pair of facing pages, so no page is turned inside a piece. The one turn comes between the two menuets, where the player can take a breath.
+Each menuet spans a facing spread, so no page turn interrupts a piece; the sole turn falls between the two dances.
 
 :::paragraphs{style="colophon"}
 Set in Libre Caslon Text, Bodoni Moda and Archivo Narrow (SIL OFL). Music in Bravura (SIL OFL), engraved by Verovio. Notes after the Mutopia Project (public domain).

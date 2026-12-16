@@ -150,4 +150,15 @@ describe('exercise overflow warnings (#2207)', () => {
     expect(w).toMatchObject({ kind: 'exerciseOverflow', part: 'grid', exerciseKind: 'match', ordinal: 0, number: '1', blockId: match!.id, pageIndex: 0 });
     expect(w!.kind === 'exerciseOverflow' && w!.overflowPt).toBeGreaterThan(30);
   });
+
+  it('sizes sort sub-column areas from the enclosing box columnGap without overflow (#2261)', () => {
+    const md = ':::exercise{type="sort"}\nSort these.\n\n- Hair: sheep, rabbit\n- Feathers: sparrow, parrot\n- Scales: lizard, salmon\n:::\n';
+    // 12 pt body on 17 pt leading: default callout columnGap (1.5em = 18 pt) > lineHeightPt (17 pt).
+    const doc = build(md, config('single', [], { bodyText: { fontSize: pt(12), lineHeight: pt(17) } }));
+    expect((doc.contentWarnings ?? []).filter((w) => w.kind === 'exerciseOverflow')).toEqual([]);
+    // Custom exercise box with a wider columnGap (24 pt).
+    const wide: CalloutStyleConfig = { id: 'wide', columnGap: pt(24), padding: { top: pt(6), right: pt(10), bottom: pt(6), left: pt(10) } };
+    const doc2 = build(md, config('single', [wide], { exerciseStyles: [{ id: 'exercise', box: 'wide' }], bodyText: { fontSize: pt(12), lineHeight: pt(17) } }));
+    expect((doc2.contentWarnings ?? []).filter((w) => w.kind === 'exerciseOverflow')).toEqual([]);
+  });
 });

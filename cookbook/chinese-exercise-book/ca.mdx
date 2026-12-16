@@ -10,7 +10,7 @@ pageNotes: { "1": "La primera pàgina de la unitat de llengua: una aquarel·la d
 
 ## Què compondràs
 
-Dues unitats d’un 练习册 de segon de primària en format 16开: una de llengua, 春天来了, i una altra de matemàtiques sobre sumes i restes fins a cent. Cada una obre amb una franja d’aquarel·la, una pestanya amb l’assignatura i una línia per a la classe, el nom i la nota, i continua amb els apartats que imprimeix un quadern xinès: 看拼音写词语, lectures per encerclar, 选择题 amb un （　） després de l’enunciat i A. B. C. D. en fila, 判断题 amb un parèntesi al final de la línia, buits, 连线 entre classificadors i coses, una frase per escriure en 田字格, 口算 en quatre columnes, 竖式 amb una casella per xifra i un problema. Els punts van a cada enunciat, tal com els llegeix l’alumne. El mateix Markdown es compon dos cops: el llibre de l’alumne, amb el 参考答案 al final de cada unitat, i el del mestre, amb cada resposta escrita en vermell, amb lletra Kai, al seu lloc.
+Dues unitats d’un 练习册 de segon de primària en format 16开: una de llengua, 春天来了, i una altra de matemàtiques, 数与运算 (nombres i operacions). Cada una obre amb una franja d’aquarel·la, una pestanya amb l’assignatura i una línia per a la classe, el nom i la nota, i continua amb els apartats que imprimeix un quadern xinès: 看拼音写词语, lectures per encerclar, 选择题 amb un （　） després de l’enunciat i A. B. C. D. en fila, 判断题 amb un parèntesi al final de la línia, buits, 连线 entre classificadors i coses, una frase per escriure en 田字格, 口算 en quatre columnes, 竖式 amb una casella per xifra, buits de càlcul i problemes. Els punts van a cada enunciat, tal com els llegeix l’alumne. El mateix Markdown es compon dos cops: el llibre de l’alumne, amb el 参考答案 al final de cada unitat, i el del mestre, amb cada resposta escrita en vermell, amb lletra Kai, al seu lloc.
 
 ## Elaboració
 
@@ -22,7 +22,7 @@ El codi és a [la resposta curta](#la-resposta-curta). Els apartats es compten a
 
 <Excerpt region="editions" />
 
-La configuració és una funció, així que cada composició rep el seu propi objecte i el paquet del Sandbox desa el de l’alumne. `edition: 'teacher'` escriu les respostes amb el color i la lletra d’`answers`: les paraules a les seves caselles, les lletres als seus parèntesis, √ i × als 判断题, les xifres a les caselles del 竖式 i la frase model amb un caràcter per quadre. El llibre de l’alumne porta les solucions on hi ha la línia `:::solutions`, al final de cada unitat; el del mestre no les necessita.
+`config` és un objecte pla amb els paràmetres de l’alumne (el que desa el paquet del Sandbox); l’exemplar del mestre l’estén amb `{ edition: 'teacher', solutions: { placement: 'none' } }`. `edition: 'teacher'` escriu les respostes amb el color i la lletra d’`answers`: les paraules a les seves caselles, les lletres als seus parèntesis, √ i × als 判断题, les xifres a les caselles del 竖式 i la frase model amb un caràcter per quadre. El llibre de l’alumne porta les solucions on hi ha la línia `:::solutions`, al final de cada unitat; el del mestre no les necessita.
 
 ### 3 · L’obertura d’unitat amb la seva pintura
 
@@ -43,8 +43,8 @@ Els quaderns xinesos porten el foli al peu. El títol de la sèrie surt de la ca
 Sense línies `:::solutions`, `chapterEnd` reuneix les solucions de cada unitat abans del títol de nivell 1 següent.
 
 ```diff
--  solutions: { placement: edition === 'teacher' ? 'none' : 'directive' } });
-+  solutions: { placement: edition === 'teacher' ? 'none' : 'chapterEnd' } });
+-const studentExercises = { edition: 'student', solutions: { placement: 'directive' } };
++const studentExercises = { edition: 'student', solutions: { placement: 'chapterEnd' } };
 ```
 
 ### Dona a cada paraula el seu 田字格

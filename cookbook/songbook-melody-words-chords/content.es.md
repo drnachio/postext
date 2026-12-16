@@ -8,9 +8,9 @@ author: "Edición de Carmen Ibarra"
 
 # A quien canta {style="front"}
 
-Este cuadernillo reúne tres canciones para la tarde de un cumpleaños, cuando la tarta ya está en la mesa y nadie tiene prisa: la felicitación de siempre, un canon que pueden cantar a la vez cuatro grupos de niños y una canción de baile que se sabe medio mundo hispanohablante. Cada una lleva la melodía, los cifrados de guitarra sobre el pentagrama y la primera estrofa bajo las notas; las demás coplas van a continuación, en letra corrida.
+Este cuadernillo reúne tres canciones para la tarde de un cumpleaños, cuando la tarta ya está en la mesa y nadie tiene prisa: la felicitación de siempre, un canon que pueden cantar a la vez cuatro grupos de niños y una canción de baile que se sabe medio mundo hispanohablante. Cada una lleva la melodía, los cifrados de guitarra sobre el pentagrama y la primera estrofa bajo las notas; las demás coplas van a continuación, para seguir cantando sin pasar de hoja.
 
-Las tonalidades están pensadas para voces sin educar. *Cumpleaños feliz* va en sol mayor y no pasa del re de la cuarta línea; *Martinillo* y *La cucaracha*, en fa mayor. Quien acompañe a la guitarra puede bajar el tono con una cejilla y seguir leyendo los mismos acordes.
+Las tonalidades están pensadas para voces sin educar. *Cumpleaños feliz* va en sol mayor y no pasa del re de la cuarta línea; *Martinillo* y *La cucaracha*, en fa mayor. Quien acompañe a la guitarra puede subir el tono con una cejilla y seguir poniendo los mismos acordes.
 
 Las notas del final cuentan de dónde vienen la letra y la música, y cómo se canta el canon.
 

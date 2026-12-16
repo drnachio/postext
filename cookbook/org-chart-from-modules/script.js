@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 162 · An org chart and a photo grid built from modules ═══
 // https://postext.dev/en/cookbook/org-chart-from-modules
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Public Sans, Source Serif 4 (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Public Sans, Source Serif 4 (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -30,7 +30,6 @@ const colorPalette = [
 
 const SANS = 'Public Sans', SERIF = 'Source Serif 4';
 const PAGE = { w: 210, h: 297, top: 22, bottom: 22, inner: 18, outer: 15 }; // mm, mirrored
-const W = PAGE.w - PAGE.inner - PAGE.outer; // the type area's width: 177 mm
 const SPINE = 12; // mm: the room on the left of the areas where the chart's spine runs down
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 const line = (more) => ({ kind: 'connector', color: col('green'), width: pt(1.2), radius: mm(2.5),
@@ -61,14 +60,14 @@ const area = {
 const chart = {
   id: 'organigrama',
   frames: [
-    { name: 'titulo', takes: 'h1', width: mm(W), placement: at('container', 'top-left') },
-    { name: 'entradilla', flow: true, width: mm(W) },
+    { name: 'titulo', takes: 'h1', width: 'fill', placement: at('container', 'top-left') },
+    { name: 'entradilla', flow: true, width: 'fill' },
     { name: 'alcaldia', style: 'alcaldia', width: mm(96) },
   ],
   groups: [{ name: 'cabeza', kind: 'stack', gap: mm(6),
     frames: ['titulo', 'entradilla', 'alcaldia'] },
     { name: 'areas', modules: true, gap: mm(6), placement: { ...at('#alcaldia', 'below', SPINE, 9),
-      size: { width: mm(W - SPINE), height: 'fill' } } }],
+      size: { width: 'fill', height: 'fill' } } }],
 };
 // #endregion
 
@@ -82,7 +81,8 @@ const gallery = {
   ],
   groups: [{ name: 'fotos', kind: 'grid', columns: 3, columnGap: mm(5), rowGap: mm(6),
     rowAlign: 'start', repeat: { frames: ['foto', 'pie'] },
-    placement: { ...at('#cabecera', 'below', 0, 3), size: { width: mm(W - 8), height: 'fill' } } }],
+    placement: { ...at('#cabecera', 'below', 0, 3),
+      size: { width: { percent: 95.48 }, height: 'fill' } } }],
   // The module's own ground: a tint as large as the module, whatever its rows.
   decoration: { elements: [{ kind: 'box', id: 'suelo',
     placement: { ...at('container', 'top-left'), size: { width: 'fill', height: 'fill' } },
@@ -94,14 +94,14 @@ const notice = { id: 'aviso', role: 'module', frames: [{ name: 'texto', style: '
 const places = {
   id: 'centros',
   frames: [
-    { name: 'titulo', takes: 'h1', width: mm(W), placement: at('container', 'top-left') },
-    { name: 'entradilla', flow: true, width: mm(W) },
-    { name: 'colofon', style: 'colofon', optional: true, width: mm(W),
+    { name: 'titulo', takes: 'h1', width: 'fill', placement: at('container', 'top-left') },
+    { name: 'entradilla', flow: true, width: 'fill' },
+    { name: 'colofon', style: 'colofon', optional: true, width: 'fill',
       placement: at('container', 'bottom-left', 0, 8) },
   ],
   groups: [{ name: 'cabeza', kind: 'stack', gap: mm(5), frames: ['titulo', 'entradilla'] },
     { name: 'galerias', modules: true, gap: mm(7), placement: { ...at('#entradilla', 'below', 0, 7),
-      size: { width: mm(W), height: 'fill' } } }],
+      size: { width: 'fill', height: 'fill' } } }],
 };
 // #endregion
 
@@ -144,8 +144,19 @@ const folio = (parity) => ({ kind: 'text', id: `folio-${parity}`, content: '{pag
   parity, fontFamily: SANS, fontSize: pt(9), fontWeight: 700, color: col('green'),
   align: parity === 'even' ? 'left' : 'right', placement: outer(parity, 'bottom', -11) });
 
+// Screen edition (htmlViewer.overrides): symmetric margins, no print heads or folios,
+// and a symmetric 4 mm inset on the gallery grid inside a narrower screen column.
+const screenGallery = { ...gallery, groups: [{ ...gallery.groups[0],
+  placement: { ...at('#cabecera', 'below', 0, 3),
+    size: { width: { percent: 94.2 }, height: 'fill' } } }] };
+
 const config = {
   canvasViewer: { pageGap: 0 }, // the two pages are shown as a spread
+  htmlViewer: { overrides: {
+    page: { margins: { left: mm(14), right: mm(14), mirror: false } },
+    header: { elements: [] }, footer: { elements: [] },
+    pageTemplates: [chart, area, places, screenGallery, notice],
+  } },
   locale: t({ es: 'es', en: 'en-gb' }),
   resourceTypes: [{ id: 'foto', name: t({ es: 'Foto', en: 'Photo' }), shortLabel: '',
     numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal', captionPrefix: '',
@@ -155,7 +166,8 @@ const config = {
     margins: { top: mm(PAGE.top), bottom: mm(PAGE.bottom), left: mm(PAGE.inner),
       right: mm(PAGE.outer), mirror: true } },
   layout: { layoutType: 'single' },
-  bodyText: text(10.5, 15, { fontFamily: SERIF, paragraphSpacing: true }),
+  bodyText: text(10.5, 15, { fontFamily: SERIF, paragraphSpacing: true,
+    avoidWidows: true, avoidOrphans: true, avoidRunts: true }),
   headings: { fontFamily: SERIF, fontWeight: 700, color: col('ink'), levels: [
     { level: 1, fontSize: pt(28), lineHeight: pt(32), marginTop: pt(0), marginBottom: pt(0),
       breakBefore: { enabled: false } },
@@ -186,7 +198,7 @@ const ART = {
     en: 'The day centre: older people playing cards and painting beside a door to the garden.' }),
   piscina: t({ es: 'La piscina cubierta bajo un techo de madera, con nadadores en las calles y un '
       + 'socorrista.',
-    en: 'The covered pool under a timber roof, with swimmers in the lanes and a lifeguard.' }),
+    en: 'The indoor pool under a timber roof, with swimmers in the lanes and a lifeguard.' }),
   polideportivo: t({ es: 'La pista del polideportivo, con niños jugando al baloncesto y gradas a '
       + 'un lado.',
     en: 'The sports hall court, with children playing basketball and stands along one side.' }),
@@ -194,7 +206,7 @@ const ART = {
       + 'al fondo.',
     en: 'The Saturday market under the arcades of the square, with the town hall behind.' }),
 };
-const resources = await Promise.all(Object.entries(ART).map(async ([id, altText]) => {
+const loadArt = () => Promise.all(Object.entries(ART).map(async ([id, altText]) => {
   const fileId = `${id}-900.jpg`;
   await loadImage(fileId, asset(fileId));
   return { id, typeId: 'foto', kind: 'bitmap', caption: '', altText, createdAt: 0, updatedAt: 0,
@@ -203,10 +215,10 @@ const resources = await Promise.all(Object.entries(ART).map(async ([id, altText]
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { 'Public Sans': ['400', '600', '700'], 'Source Serif 4': ['400', '400i', '700'] };
+const FONTS = { 'Public Sans': ['400', '600', '700'], 'Source Serif 4': ['400', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await loadFonts(FONTS, markdown);
+const [resources] = await Promise.all([loadArt(), loadFonts(FONTS, markdown)]);
 const doc = await withLoadedFonts(
   () => buildDocument({ markdown, resources, continuation }, config),
   { ...kitFonts(FONTS), text: markdown });

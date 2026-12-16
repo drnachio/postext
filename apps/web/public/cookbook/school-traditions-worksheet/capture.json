@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "school-traditions-worksheet",
-  "sourceHash": "2ca80f86494480b63b28d3de7a77adc4cefc1dd3efff9ae9b596520ec17f820f",
+  "sourceHash": "574c3a07e8761ed0b9bc58e6f284d4958d48c25fd4f90680e8d9ba1e17e3cf92",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.049Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T04:01:02.136Z",
   "variants": {
     "en": {
-      "hash8": "4cb0080b",
+      "hash8": "563a9dc8",
       "vdtHash": "21de764d0ec1044cb64b569bfdf163efc8221542",
       "timings": {
-        "importMs": 1236,
-        "fontsMs": 1241,
-        "buildMs": 75,
-        "totalMs": 3567,
+        "importMs": 1003,
+        "fontsMs": 164,
+        "buildMs": 73,
+        "totalMs": 1905,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -93,7 +93,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 28874,
+        "bytes": 30019,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -198,6 +199,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -234,14 +240,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 192,
-        "designElements": 8,
+        "configLeaves": 279,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -285,9 +292,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -309,7 +317,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -325,13 +333,13 @@
       }
     },
     "es": {
-      "hash8": "051c1154",
+      "hash8": "d184dd44",
       "vdtHash": "53b55bd74fbce82eeb29dc15c1af723039259ac8",
       "timings": {
-        "importMs": 1222,
-        "fontsMs": 151,
-        "buildMs": 74,
-        "totalMs": 2639,
+        "importMs": 1014,
+        "fontsMs": 152,
+        "buildMs": 77,
+        "totalMs": 1909,
         "builds": 1
       },
       "specimen": {
@@ -352,7 +360,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -407,7 +415,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 29172,
+        "bytes": 30307,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -511,6 +520,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -547,14 +561,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 191,
-        "designElements": 8,
+        "configLeaves": 278,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -598,9 +613,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -632,12 +648,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -653,13 +664,13 @@
       }
     },
     "ca": {
-      "hash8": "2901d18e",
+      "hash8": "fc40e822",
       "vdtHash": "8fdc8a4499c13530f8c1723fdf2bda7a24bb91fb",
       "timings": {
-        "importMs": 722,
-        "fontsMs": 885,
-        "buildMs": 85,
-        "totalMs": 3017,
+        "importMs": 996,
+        "fontsMs": 166,
+        "buildMs": 79,
+        "totalMs": 1895,
         "builds": 1
       },
       "specimen": {
@@ -680,7 +691,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -735,7 +746,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 29050,
+        "bytes": 30200,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -839,6 +851,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -875,14 +892,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 191,
-        "designElements": 8,
+        "configLeaves": 278,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -926,9 +944,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -950,12 +969,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -971,13 +985,13 @@
       }
     },
     "zh": {
-      "hash8": "56a3a1c1",
+      "hash8": "b3580327",
       "vdtHash": "7ad114298884c041a3c02e2d65601c1797297237",
       "timings": {
-        "importMs": 1021,
-        "fontsMs": 1239,
-        "buildMs": 16,
-        "totalMs": 4745,
+        "importMs": 776,
+        "fontsMs": 542,
+        "buildMs": 14,
+        "totalMs": 2317,
         "builds": 2
       },
       "specimen": {
@@ -998,7 +1012,7 @@
           "Noto Serif SC"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -1053,7 +1067,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 30073,
+        "bytes": 31187,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -1164,6 +1179,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.exerciseStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1200,14 +1221,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 198,
-        "designElements": 8,
+        "configLeaves": 321,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::columns",
@@ -1254,9 +1276,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -1278,7 +1301,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1294,13 +1317,13 @@
       }
     },
     "ar": {
-      "hash8": "84a1d4b5",
+      "hash8": "076f98b8",
       "vdtHash": "f553d3f7ad15da1d9603807a377df01ccdd0d909",
       "timings": {
-        "importMs": 1565,
-        "fontsMs": 437,
-        "buildMs": 78,
-        "totalMs": 3033,
+        "importMs": 294,
+        "fontsMs": 147,
+        "buildMs": 71,
+        "totalMs": 1092,
         "builds": 1
       },
       "specimen": {
@@ -1321,7 +1344,7 @@
           "Noto Naskh Arabic"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -1377,7 +1400,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 27584,
+        "bytes": 28717,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -1483,6 +1507,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1519,14 +1548,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 193,
-        "designElements": 8,
+        "configLeaves": 280,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -1573,9 +1603,10 @@
           "pdf-export",
           "pdf-fonts",
           "right-binding",
+          "screen-overrides",
           "text-direction"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -1597,12 +1628,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1618,13 +1644,13 @@
       }
     },
     "ja": {
-      "hash8": "891c38ce",
+      "hash8": "7bac2b63",
       "vdtHash": "78f5abd0d4a13ccebaed1725bdf53a2bdf681ad3",
       "timings": {
-        "importMs": 1735,
-        "fontsMs": 1154,
-        "buildMs": 16,
-        "totalMs": 4489,
+        "importMs": 792,
+        "fontsMs": 761,
+        "buildMs": 11,
+        "totalMs": 2369,
         "builds": 2
       },
       "specimen": {
@@ -1645,7 +1671,7 @@
           "Noto Sans JP"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -1700,7 +1726,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 32030,
+        "bytes": 33152,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -1808,6 +1835,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1844,14 +1876,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 195,
-        "designElements": 8,
+        "configLeaves": 282,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -1901,9 +1934,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -1925,7 +1959,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -1941,13 +1975,13 @@
       }
     },
     "pt": {
-      "hash8": "a585ebc2",
+      "hash8": "f27ab6db",
       "vdtHash": "98590b223628fc4572b86cfcd52c9e2fa0f258ca",
       "timings": {
-        "importMs": 1040,
-        "fontsMs": 1115,
-        "buildMs": 133,
-        "totalMs": 3204,
+        "importMs": 763,
+        "fontsMs": 159,
+        "buildMs": 68,
+        "totalMs": 1696,
         "builds": 1
       },
       "specimen": {
@@ -1968,7 +2002,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -2023,7 +2057,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 28822,
+        "bytes": 29994,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -2129,6 +2164,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2165,14 +2205,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 193,
-        "designElements": 8,
+        "configLeaves": 280,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -2216,9 +2257,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -2240,7 +2282,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2256,13 +2298,13 @@
       }
     },
     "fr": {
-      "hash8": "60a4c17c",
+      "hash8": "448c9e7d",
       "vdtHash": "4e6aa6f429aacb59349ef9f5abceb00c1bacdc06",
       "timings": {
-        "importMs": 1241,
-        "fontsMs": 118,
-        "buildMs": 75,
-        "totalMs": 2669,
+        "importMs": 804,
+        "fontsMs": 125,
+        "buildMs": 70,
+        "totalMs": 1652,
         "builds": 1
       },
       "specimen": {
@@ -2283,7 +2325,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -2338,7 +2380,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 29652,
+        "bytes": 30812,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -2442,6 +2485,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2478,14 +2526,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 191,
-        "designElements": 8,
+        "configLeaves": 278,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -2529,9 +2578,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -2553,12 +2603,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -2574,13 +2619,13 @@
       }
     },
     "de": {
-      "hash8": "3fa0c4f4",
-      "vdtHash": "134a32df627c2da71313b2695a518f30bc5110a6",
+      "hash8": "6a168c26",
+      "vdtHash": "d31a39439be72fbff972bdb3390d58d4df47ec9d",
       "timings": {
-        "importMs": 1380,
-        "fontsMs": 389,
-        "buildMs": 77,
-        "totalMs": 3081,
+        "importMs": 795,
+        "fontsMs": 121,
+        "buildMs": 67,
+        "totalMs": 1645,
         "builds": 1
       },
       "specimen": {
@@ -2601,7 +2646,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -2623,7 +2668,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47886,
+          "bytes": 48076,
           "alt": "Seite 2."
         }
       ],
@@ -2651,17 +2696,18 @@
       },
       "pdf": {
         "file": "school-traditions-worksheet.pdf",
-        "bytes": 29153,
+        "bytes": 29157,
         "pages": 2
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 30753,
+        "bytes": 31903,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
-            "hash": "60c92e26ecaca816",
-            "lines": "04785653094c5aa7"
+            "hash": "681a3d18d30bd780",
+            "lines": "f8fc35d9c4b178ef"
           }
         ]
       },
@@ -2760,6 +2806,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2796,14 +2847,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 191,
-        "designElements": 8,
+        "configLeaves": 278,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -2847,9 +2899,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -2871,7 +2924,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -2892,13 +2945,13 @@
       }
     },
     "it": {
-      "hash8": "c2b562d8",
+      "hash8": "8a2245bd",
       "vdtHash": "8af52f8065fc2828be330908cbc681f6c288dcdc",
       "timings": {
-        "importMs": 1650,
-        "fontsMs": 127,
-        "buildMs": 89,
-        "totalMs": 3072,
+        "importMs": 821,
+        "fontsMs": 116,
+        "buildMs": 73,
+        "totalMs": 1625,
         "builds": 1
       },
       "specimen": {
@@ -2919,7 +2972,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 156
+        "ownLines": 164
       },
       "pages": [
         {
@@ -2974,7 +3027,8 @@
       },
       "sandbox": {
         "file": "school-traditions-worksheet.postext",
-        "bytes": 29748,
+        "bytes": 30896,
+        "folio": "8736fae7",
         "chapters": [
           {
             "pages": 2,
@@ -3078,6 +3132,11 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -3114,14 +3173,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 191,
-        "designElements": 8,
+        "configLeaves": 278,
+        "designElements": 15,
         "directives": [
           ":::exercise",
           ":::solution",
@@ -3165,9 +3225,10 @@
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -3199,12 +3260,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

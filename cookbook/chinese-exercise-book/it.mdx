@@ -10,7 +10,7 @@ pageNotes: { "1": "La pagina d’apertura dell’unità di lingua: un acquerello
 
 ## Che cosa comporrai
 
-Due unità di un 练习册 di seconda elementare in formato 16开: un’unità di lingua, 春天来了, e una di matematica su addizioni e sottrazioni entro il 100. Ognuna si apre con una fascia ad acquerello, una linguetta con la materia e una riga per classe, nome e punteggio, poi passa per le sezioni che stampa un quaderno cinese: 看拼音写词语, letture da cerchiare, 选择题 con una （　） dopo il testo e A. B. C. D. in fila, 判断题 con una parentesi a fine riga, frasi da completare, 连线 tra classificatori e oggetti, una frase da scrivere nei 田字格, 口算 su quattro colonne, 竖式 con una casella per cifra e un problema. I punti stanno in ogni consegna, dove li legge l’alunno. Lo stesso Markdown si compone due volte: il libro dell’alunno, con il 参考答案 alla fine di ogni unità, e quello dell’insegnante, con ogni risposta scritta in Kai rosso al suo posto.
+Due unità di un 练习册 di seconda elementare in formato 16开: un’unità di lingua, 春天来了, e una di matematica, 数与运算 (numeri e operazioni). Ognuna si apre con una fascia ad acquerello, una linguetta con la materia e una riga per classe, nome e punteggio, poi passa per le sezioni che stampa un quaderno cinese: 看拼音写词语, letture da cerchiare, 选择题 con una （　） dopo il testo e A. B. C. D. in fila, 判断题 con una parentesi a fine riga, frasi da completare, 连线 tra classificatori e oggetti, una frase da scrivere nei 田字格, 口算 su quattro colonne, 竖式 con una casella per cifra, esercizi di completamento numerico e problemi. I punti stanno in ogni consegna, dove li legge l’alunno. Lo stesso Markdown si compone due volte: il libro dell’alunno, con il 参考答案 alla fine di ogni unità, e quello dell’insegnante, con ogni risposta scritta in Kai rosso al suo posto.
 
 ## Preparazione
 
@@ -22,7 +22,7 @@ Il codice è nella [risposta breve](#la-risposta-breve) qui sopra. Le sezioni si
 
 <Excerpt region="editions" />
 
-La configurazione è una funzione, quindi ogni composizione riceve il suo oggetto e il pacchetto del Sandbox conserva quello dell’alunno. `edition: 'teacher'` scrive le risposte nel colore e nel carattere di `answers`: le parole nelle loro caselle, le lettere nelle loro parentesi, √ e × nei 判断题, le cifre nelle caselle dei 竖式, la frase modello con un carattere per quadretto. Il libro dell’alunno tiene le soluzioni per la riga `:::solutions` alla fine di ogni unità; quello dell’insegnante non ne ha bisogno.
+`config` è un oggetto semplice con le impostazioni dell’alunno (quello che conserva il pacchetto del Sandbox); la composizione per l’insegnante lo estende con `{ edition: 'teacher', solutions: { placement: 'none' } }`. `edition: 'teacher'` scrive le risposte nel colore e nel carattere di `answers`: le parole nelle loro caselle, le lettere nelle loro parentesi, √ e × nei 判断题, le cifre nelle caselle dei 竖式, la frase modello con un carattere per quadretto. Il libro dell’alunno tiene le soluzioni per la riga `:::solutions` alla fine di ogni unità; quello dell’insegnante non ne ha bisogno.
 
 ### 3 · Un’apertura di unità con il suo dipinto
 
@@ -43,8 +43,8 @@ I quaderni cinesi mettono il numero di pagina al piede. Il titolo della collana 
 Senza righe `:::solutions`, `chapterEnd` raccoglie le soluzioni di ogni unità prima del titolo di livello 1 successivo.
 
 ```diff
--  solutions: { placement: edition === 'teacher' ? 'none' : 'directive' } });
-+  solutions: { placement: edition === 'teacher' ? 'none' : 'chapterEnd' } });
+-const studentExercises = { edition: 'student', solutions: { placement: 'directive' } };
++const studentExercises = { edition: 'student', solutions: { placement: 'chapterEnd' } };
 ```
 
 ### Dai a ogni parola i suoi 田字格

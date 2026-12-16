@@ -23,6 +23,7 @@
     "also": [
       "exercises",
       "exercise-choice",
+      "exercise-gaps",
       "exercise-match",
       "exercise-order",
       "exercise-open",
@@ -34,6 +35,7 @@
       "design-images",
       "resources",
       "color-palette",
+      "screen-overrides",
       "pdf-export"
     ]
   },
@@ -43,8 +45,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -68,6 +70,22 @@
         2,
         2
       ]
+    }
+  },
+  "folio": {
+    "paper": {
+      "type": "coatedSilk",
+      "grammage": 115
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "pages"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
     }
   },
   "credits": {
@@ -118,7 +136,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-24",
-  "updated": "2026-10-31",
+  "updated": "2026-12-16",
   "related": [
     "japanese-drill-upside-down-answers",
     "activity-book-growing-boxes",

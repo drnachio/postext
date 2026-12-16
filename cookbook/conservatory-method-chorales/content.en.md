@@ -24,7 +24,7 @@ The leading tone needs care. In the soprano it must rise to the tonic. In an inn
 
 The progression IV–I is the plagal cadence. It has no leading tone, and its effect is gentler; hymn books use it for the *Amen* after a final authentic cadence. In four parts the tonic is the common tone of the two chords and stays in the same voice, while the other two upper voices move down by step, the sixth degree to the fifth and the fourth to the third, as in the fourth bar of :ref{id="ex-cadences" case="lower"}.
 
-The first line of *Nun danket alle Gott* ends this way in our setting. The soprano repeats E over C and then falls to D over G (bars 1–2 of :ref{id="ex-nun-danket" case="lower"}). The cadence comes on the downbeat and the fermata is short, so the singers take a breath and go on: a plagal close in the middle of a hymn reads as a comma, not a full stop.
+The first line of *Nun danket alle Gott* ends this way in our setting. The soprano repeats E — first over A, then over C — before falling to D over G (bars 1–2 of :ref{id="ex-nun-danket" case="lower"}). The cadence comes on the downbeat and the fermata is short, so the singers take a breath and go on: a plagal close in the middle of a hymn reads as a comma, not a full stop.
 
 ## The half cadence
 
@@ -41,7 +41,7 @@ The Old Hundredth, printed with Psalm 134 in the Genevan Psalter of 1551, closes
 ::resource{id="ex-old-hundredth"}
 
 - **Line 1** ends on B over G: an imperfect authentic cadence, because the soprano stops on the third.
-- **Line 2** ends with the cadential six-four and V, a half cadence with the suspension in the soprano.
+- **Line 2** ends with the cadential six-four and V, a half cadence whose soprano resolves the sixth from B to A.
 - **Line 3** ends F sharp–G over D–G: a perfect authentic cadence with the leading tone resolving in the soprano. Coming before the last line, it is answered by a stronger close.
 - **Line 4** descends B–A–G over the cadential six-four, V and I: the most complete close of the four.
 
@@ -52,7 +52,7 @@ Sing the bass while a classmate plays the upper voices: the bass line alone tell
 When V moves to vi instead of I, the cadence is **deceptive**. The leading tone still rises to the tonic, but the bass climbs a step to the sixth degree, and the phrase that seemed finished has to go on. Double the third of vi (the tonic of the key) so that the leading tone can resolve and the other voices fall without parallel octaves.
 
 :::callout{type="rule" title="Before you write the cadence"}
-- Decide the cadence from the melody first: the last two notes of the soprano allow only some of them.
+- Choose the cadence from the melody first: the last two soprano notes admit only certain closes.
 - Put the dominant in root position for authentic, half and deceptive cadences.
 - Resolve the leading tone up in the outer voices, and the seventh of V^7^ down.
 - Check the outer voices for parallel and hidden fifths and octaves.

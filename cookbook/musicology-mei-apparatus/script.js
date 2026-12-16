@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 165 · MEI music examples with a critical apparatus ═════
 // https://postext.dev/en/cookbook/musicology-mei-apparatus
 // Code: MIT · Text: original (CC BY 4.0) · Music: Sumer is icumen in, after Rockstro (PD)
-// Fonts: Crimson Pro, Cormorant Garamond, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.66.0
+// Fonts: Crimson Pro, Cormorant Garamond, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, initMusicEngine,
 } from 'https://esm.sh/postext';
@@ -99,6 +99,15 @@ const footer = { elements: [{ ...head('drop-folio', '{pageNumber}', 'all', 'bott
   { ...folio, align: 'center', placement: at('page', 'bottom', 0, -11) }), pages: 'opener' }] };
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, notes under the chapter, no heads.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(16), right: mm(16), mirror: false } },
+  header: { elements: [] },
+  footer: { elements: [] },
+  footnotes: { placement: 'chapterEnd', chapterEndAlign: 'text' },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+};
+
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }), // the language of the hyphenation patterns
   colorPalette,
@@ -127,13 +136,14 @@ const config = {
   ] },
   paragraphStyles: [
     { id: 'colophon', ...label, textTransform: 'none', fontWeight: 400, fontSize: pt(7.5),
-      lineHeight: pt(10), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
-      marginTop: pt(LEAD) },
+      lineHeight: pt(10), color: col('muted'), italicColor: col('muted'), textAlign: 'left',
+      firstLineIndent: pt(0), marginTop: pt(LEAD) },
   ],
   scoreStyle,
   footnotes,
   header,
   footer,
+  htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -142,9 +152,9 @@ const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookboo
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 // Every face the design uses, loaded before the first build with the ones the config names.
 const FONTS = {
-  'Crimson Pro': ['400', '400i', '600', '600i', '700'],
-  'Cormorant Garamond': ['500i', '600i'],
-  'Source Sans 3': ['400', '600', '700'],
+  'Crimson Pro': ['400', '400i', '700', '700i'],
+  'Cormorant Garamond': ['500i', '600', '600i'],
+  'Source Sans 3': ['400', '400i', '600', '600i', '700'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────

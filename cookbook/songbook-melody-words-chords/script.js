@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 164 · Songbook: melody, words under the notes, chords ═══════
 // https://postext.dev/en/cookbook/songbook-melody-words-chords
 // Code: MIT · Words and tunes: public domain (see the notes in each edition) · Prose: CC BY 4.0
-// Fonts: Spectral, Spectral SC, Fraunces (SIL OFL 1.1); Leland (music) · Needs postext ≥ 1.54.0
+// Fonts: Spectral, Spectral SC, Fraunces (SIL OFL 1.1); Leland (music) · Needs postext ≥ 1.138.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, initMusicEngine,
 } from 'https://esm.sh/postext';
@@ -126,12 +126,27 @@ const folio = { fontFamily: TEXT, fontWeight: 600, letterSpacing: pt(0), color: 
 const header = { elements: [
   head('verso-folio', '{pageNumber}', 'even', 'top-left', OUTER, folio),
   head('verso-title', '{title}', 'even', 'top-left', OUTER + 8),
-  head('recto-song', '{chapterTitle}', 'odd', 'top-right', -(OUTER + 8)),
+  head('recto-song', '{chapterTitleAtTop}', 'odd', 'top-right', -(OUTER + 8)),
   head('recto-folio', '{pageNumber}', 'odd', 'top-right', -OUTER, folio),
 ] };
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact title banner, no print heads.
+const onCol = (y) => ({ ...at('container', 'top', 0, y), size: { width: mm(118) } });
+const scrPl = [{ ...at('container', 'top-left'), size: { width: 'fill', height: mm(64) } },
+  onCol(10), onCol(21), { ...at('#title', 'below', 0, 5), size: { width: mm(118) } }, onCol(69)];
+const screen = { page: { margins: { left: mm(16), right: mm(16), mirror: false } },
+  header: { elements: [] }, footer: { elements: [] }, headingStyles: [
+    { ...titlePage, span: 'column', breakBefore: { enabled: false }, marginBottom: mm(6),
+      advancedDesign: { enabled: true, minHeight: mm(74), slot: { elements:
+        titlePage.advancedDesign.slot.elements.map((e, i) => ({ ...e, placement: scrPl[i],
+          ...(e.id === 'title' && { fontSize: pt(34), lineHeight: 1.05 }) })) } } },
+    { ...front, breakBefore: { enabled: false }, marginTop: pt(LEAD) },
+    { ...back, breakBefore: { enabled: false }, marginTop: pt(LEAD * 3) },
+  ] };
+
 const config = {
+  htmlViewer: { overrides: screen },
   locale: t({ en: 'en-us', es: 'es' }), // each edition's hyphenation patterns
   colorPalette,
   page: { // A5, the size of a parish songbook; mirror: left is the inner margin

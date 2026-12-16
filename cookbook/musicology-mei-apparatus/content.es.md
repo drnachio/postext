@@ -67,7 +67,7 @@ El análisis de la escritura a varias voces que hace Rockstro parte de esta part
 
 ## La cuestión de la fecha
 
-Las fechas propuestas para la hoja dicen tanto de los editores como del manuscrito. Hawkins la situó a mediados del siglo XV, porque veía en su notación el *cantus figuratus* que atribuía a John Dunstable, muerto en 1455 según él; Rockstro tachó el razonamiento de anacronismo «absolutamente inútil».[^hawkins] Burney creyó la pieza poco posterior a los siglos XIII o XIV. Joseph Ritson llevó el manuscrito a mediados del XIII, y Thomas Busby, que en 1819 reimprimió nota por nota la partitura de Burney, lo devolvió al XV.
+Las fechas propuestas para la hoja dicen tanto de los editores como del manuscrito. Hawkins la situó a mediados del siglo XV, porque veía en su notación el *cantus figuratus* que atribuía a John Dunstable, muerto en 1455 según él; Rockstro tachó el razonamiento de anacronismo «sin valor alguno».[^hawkins] Burney creyó la pieza poco posterior a los siglos XIII o XIV. Joseph Ritson llevó el manuscrito a mediados del XIII, y Thomas Busby, que en 1819 reimprimió nota por nota la partitura de Burney, lo devolvió al XV.
 
 Los argumentos decisivos vinieron de la paleografía. En 1855 William Chappell publicó un facsímil en color en *Popular Music of the Olden Time* y más tarde sostuvo que la hoja se escribió en la abadía de Reading, hacia 1226, por mano de un monje llamado John of Fornsete. En abril de 1862 sir Frederick Madden anotó en una guarda del volumen que todo él era del siglo XIII y que su parte más antigua se había copiado en Reading hacia 1240, fecha que la Palaeographical Society adoptó en su facsímil de 1878. En el continente, Johann Nikolaus Forkel (1788), August Wilhelm Ambros (1862 y 1868) y Edmond de Coussemaker (1865) escribieron sobre la rota sin haber visto el manuscrito, y Rockstro se lo reprocha a cada uno.[^continent] Un estudio más reciente sitúa la copia entre 1261 y 1264.[^wulstan]
 
@@ -109,9 +109,9 @@ Compuesto en Crimson Pro, Cormorant Garamond y Source Sans 3 (SIL OFL); música 
 
 [^b1]: **c. 1, n. 2** mi ] fa *H* antes de la corrección («The second note on Stave 1 was originally an F», Ro, iv, 1). La lectura anterior a la corrección está codificada como variante en el ejemplo 3.1.
 
-[^b2]: **c. 2, n. 2 – c. 4, n. 1** *Chri-sti-co-la* ] abreviado con las letras griegas *ji* y *ro* *H*, Ro. Se desarrolla como lo glosa Rockstro, *Christicola* (iii, 765).
+[^b2]: **c. 2, n. 2 – c. 4, n. 1** *Chri-sti-co-la* ] abreviado con las letras griegas *ji* y *ro* *H*, *Ro*. Se desarrolla como lo glosa Rockstro, *Christicola* (iii, 765).
 
-[^b4]: **c. 4, nn. 1–2** mínima con puntillo, negra ] un rombo con plica *H*, el único del manuscrito, que Rockstro no podía «concebir como accidental» (iii, 765).
+[^b4]: **c. 4, nn. 1–2** mínima con puntillo, negra ] un rombo con plica *H*, el único del manuscrito, que Rockstro «apenas podía concebir como accidental» (iii, 765).
 
 [^bflat]: **cc. 1–7, armadura** si bemol ] *B rotundum* *H*. El bemol se imprime en la armadura, como en Ro.
 

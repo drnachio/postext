@@ -22,7 +22,7 @@ import type {
 } from './model.js';
 import { bridgeLinks, formatKey, idOf, linkKey, wrapFormat, xmlAttr, xmlText } from './inline.js';
 import { relativeHref } from './href.js';
-import { calloutHeadXhtml } from './calloutHead.js';
+import { calloutDrawnXhtml, calloutHeadXhtml } from './calloutHead.js';
 import { nodesWithGlossaries } from './glossaryList.js';
 import { listNavType } from '../package/strings.js';
 import { exerciseDataScript, staticKeyHtml } from '../shared/exerciseScript.js';
@@ -255,14 +255,14 @@ class Writer {
         if (item.t === 'tab') { tabs.push(item); parts.push([]); }
         else parts[parts.length - 1]!.push(item);
       }
-      out += `<span class="${tabs.some((t) => t.fill) ? 'pt-tab-row' : 'pt-tab-row pt-tab-cols'}">`;
+      out += `<span class="${!tabs.some((t) => t.fill) || (tabs.some((t) => !t.fill) && !tabs.some((t) => t.leader)) ? 'pt-tab-row pt-tab-cols' : 'pt-tab-row'}">`;
       parts.forEach((part, j) => {
         const tab = tabs[j], prev = j > 0 ? tabs[j - 1] : undefined;
         if (j === 0 && part.length === 0 && tab && !tab.fill && tab.align === 'end' && tab.atEm !== undefined) return;
         const endCol = prev && !prev.fill && prev.align === 'end' && prev.atEm !== undefined;
         const emW = endCol ? prev.atEm! : tab && !tab.fill && tab.minEm !== undefined ? Math.max(0, tab.minEm - 0.5) : undefined;
         const min = emW !== undefined ? ` style="min-width:${Math.round(emW * 100) / 100}em"` : '';
-        const extra = endCol ? ' pt-tab-end' : prev && !prev.fill ? ' pt-tab-rest' : '';
+        const extra = endCol ? ' pt-tab-end' : prev && !prev.fill && !tab?.fill ? ' pt-tab-rest' : '';
         out += `<span class="pt-tab-part${extra}"${min}>${this.inline(part)}</span>`;
         if (tab) {
           const leader = tab.leader ? ` pt-leader-${tab.leader === 'rule' ? 'rule' : 'dots'}` : '';
@@ -386,9 +386,9 @@ class Writer {
         if (node.styleId && FLOW_COLUMNS_STYLES.has(node.styleId)) {
           return `<div class="pt-columns">\n${this.nodes(node.children)}\n</div>`;
         }
-        // An exercise (#1231): a group named by its number, with its key
-        // for a reader with no script; a drawn box, its picture.
+        // An exercise (#1231) or `setsContent` drawn callout (#2252).
         if (node.exercise) return this.exercise(node, node.exercise);
+        if (node.drawn) return calloutDrawnXhtml(node, (id, tint) => this.ctx.imageHref(id, tint), this.file.href);
         const title = calloutHeadXhtml(node, (id, tint) => this.ctx.imageHref(id, tint), this.file.href);
         // A frame of a composed page (#862): a block of the page's section
         // (the page's own text, not an aside), with its style's box.
@@ -406,7 +406,7 @@ class Writer {
           ? ` epub:type="pullquote"${node.pullQuote === 'echo' ? ' role="doc-pullquote" aria-hidden="true"' : ''}`
           : '';
         const wrap = this.wrapAttrs(node.wrap);
-        return `<aside${this.classAttr(['pt-callout', node.styleId && idOf('pt-callout-', node.styleId), node.pullQuote && 'pt-pullquote', wrap.cls, ...(node.cls ?? [])])}${wrap.style}${pull}>\n${title}${this.nodes(node.children)}\n</aside>`;
+        return `<aside${this.classAttr(['pt-callout', node.styleId && idOf('pt-callout-', node.styleId), node.turned && 'pt-turned', node.pullQuote && 'pt-pullquote', wrap.cls, ...(node.cls ?? [])])}${wrap.style}${pull}>\n${title}${this.nodes(node.children)}\n</aside>`;
       }
       case 'figure':
         return this.figure(node);

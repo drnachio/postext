@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { composeBook, composeBookMemo, fromBookLine, fromBookOffset, segmentAtOffset, offsetMapperToBuilt, toBookLine, toBookOffset, toBookSelection } from './compose.js';
+import { composeBook, composeBookMemo, fromBookLine, fromBookOffset, segmentAtOffset, offsetMapperToBuilt, inLinesAhead, toBookLine, toBookOffset, toBookSelection } from './compose.js';
 import { newChapter } from './chapterOps.js';
 
 const a = newChapter('a', 'A', '---\ntitle: Book\n---\n# One\n\nFirst.', 1);
@@ -120,6 +120,27 @@ describe('a selection one edit ahead of the laid-out text (#1711)', () => {
     const end = book.segments[1]!.end;
     expect(toBookSelection(book, 'b', { from: typed.length, to: typed.length, head: typed.length }, typed)!.head).toBe(end);
     expect(toBookSelection(book, 'b', { from: 3, to: 3, head: 3 }, b.markdown)!.head).toBe(book.segments[1]!.start + 3);
+  });
+});
+
+describe('a caret in lines the page does not hold yet (#2257)', () => {
+  const built = 'First.\n\nNext one.';
+  it('is ahead after the Enters that open a paragraph, and in the text typed there', () => {
+    expect(inLinesAhead(built, 'First.\n\n\n\nNext one.', 8)).toBe(true);
+    expect(inLinesAhead(built, 'First.\n\nAdded\n\nNext one.', 13)).toBe(true);
+  });
+  it('is not ahead in a paragraph the page holds, nor before the edit', () => {
+    expect(inLinesAhead('First.\n\nAdd\n\nNext one.', 'First.\n\nAdded\n\nNext one.', 13)).toBe(false);
+    expect(inLinesAhead(built, 'First.\n\nAdded\n\nNext one.', 3)).toBe(false);
+    expect(inLinesAhead(built, built, 8)).toBe(false);
+  });
+  it('is told by toBookSelection, which still sets the caret at the end of the block before', () => {
+    const book = composeBook(chapters);
+    const typed = `${b.markdown}\n\nab`;
+    const sel = toBookSelection(book, 'b', { from: typed.length, to: typed.length, head: typed.length }, typed)!;
+    expect(sel.ahead).toBe(true);
+    expect(sel.head).toBe(book.segments[1]!.end);
+    expect(toBookSelection(book, 'b', { from: 3, to: 3, head: 3 }, b.markdown)!.ahead).toBeUndefined();
   });
 });
 

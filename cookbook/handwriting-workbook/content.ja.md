@@ -3,7 +3,7 @@ title: "じを かこう"
 subtitle: "かきかた れんしゅうちょう 1ねん"
 ---
 
-# じを かこう {style="portada" kicker="かきかた れんしゅうちょう　1ねん" nombre="なまえ" colofon="書体：Klee One、Zen Maru Gothic、Andika、Lexend（SIL OFL）・本文はオリジナル（CC BY 4.0）・挿絵は拡散モデルで生成"}
+# じを かこう {style="portada" kicker="かきかた れんしゅうちょう　1ねん" nombre="なまえ" colofon="書体：Klee One、Zen Maru Gothic（SIL OFL）・本文はオリジナル（CC BY 4.0）・挿絵は拡散モデルで生成"}
 
 ## かく まえに {kicker="よい しせい" letras="く" pic="grip"}
 
@@ -35,7 +35,7 @@ subtitle: "かきかた れんしゅうちょう 1ねん"
 :::
 
 :::callout{type="frase" title="ことばを かこう"}
-あおい うみ
+あおい　うみ
 :::
 
 :::callout{type="recuerda" title="おぼえよう"}
@@ -54,7 +54,7 @@ subtitle: "かきかた れんしゅうちょう 1ねん"
 :::
 
 :::callout{type="frase" title="ことばを かこう"}
-あひるが ぱくぱく
+あひるが　ぱくぱく
 :::
 
 :::callout{type="recuerda" title="おぼえよう"}
@@ -77,7 +77,7 @@ subtitle: "かきかた れんしゅうちょう 1ねん"
 :::
 
 :::callout{type="recuerda" title="おぼえよう"}
-「ちょうちょ」は 4つの ますに かきます。ちいさい「ょ」も ひとつの ますです。
+「ちょうちょ」は 5つの ますに かきます。ちいさい「ょ」も ひとつの ますです。
 :::
 
 ## つまる おと のばす おと {kicker="4　そくおん・ちょうおん" letras="っ" pic="cat"}
@@ -111,7 +111,7 @@ subtitle: "かきかた れんしゅうちょう 1ねん"
 :::
 
 :::callout{type="frase" title="ことばを かこう"}
-わたしは えを かく。
+わたしは　えを　かく。
 :::
 
 :::callout{type="recuerda" title="おぼえよう"}
@@ -130,7 +130,7 @@ subtitle: "かきかた れんしゅうちょう 1ねん"
 :::
 
 :::callout{type="frase" title="ことばを かこう"}
-ケーキと アイス
+ケーキと　アイス
 :::
 
 :::callout{type="recuerda" title="おぼえよう"}
@@ -149,7 +149,7 @@ subtitle: "かきかた れんしゅうちょう 1ねん"
 :::
 
 :::callout{type="frase" title="ことばを かこう"}
-山と 川と 木
+山と　川と　木
 :::
 
 :::callout{type="recuerda" title="おぼえよう"}
@@ -186,15 +186,15 @@ subtitle: "かきかた れんしゅうちょう 1ねん"
 ぶんの おわりには「。」を つけます。「。」も ひとつの ますに かきます。
 
 :::callout{type="frase" title="かいて みよう"}
-ねこが ねて いる。
+ねこが　ねて　いる。
 :::
 
 :::callout{type="frase" title="かいて みよう"}
-つきが でた。
+つきが　でた。
 :::
 
 :::callout{type="frase" title="かいて みよう"}
-じを かくのが すき。
+じを　かくのが　すき。
 :::
 
 ## よく できました {style="diploma" texto="ひらがな、てんてん、ちいさい じ、カタカナ、かんじを れんしゅうしました。これで じぶんで ぶんが かけます。" nombre="なまえ" fecha="ひづけ"}

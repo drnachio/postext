@@ -10,7 +10,7 @@ pageNotes: { "1": "La page d’ouverture de l’unité de langue : une aquarell
 
 ## Ce que vous allez composer
 
-Deux unités d’un 练习册 de CE1 au format 16开 : une unité de langue, 春天来了, et une unité de maths sur les additions et les soustractions jusqu’à 100. Chacune s’ouvre sur un bandeau d’aquarelle, un onglet de matière et une ligne pour la classe, le nom et la note, puis enchaîne les sections qu’imprime un cahier chinois : 看拼音写词语, des lectures à entourer, des 选择题 avec une （　） après l’énoncé et A. B. C. D. en ligne, des 判断题 avec une parenthèse en fin de ligne, des phrases à trous, un 连线 entre classificateurs et objets, une phrase à écrire dans des 田字格, du 口算 sur quatre colonnes, des 竖式 avec une case par chiffre et un problème. Le barème figure dans chaque consigne, là où l’élève le lit. Le même Markdown est mis en page deux fois : le cahier de l’élève, avec le 参考答案 à la fin de chaque unité, et le livre du maître, avec chaque réponse écrite en Kai rouge à sa place.
+Deux unités d’un 练习册 de CE1 au format 16开 : une unité de langue, 春天来了, et une unité de maths, 数与运算 (nombres et opérations). Chacune s’ouvre sur un bandeau d’aquarelle, un onglet de matière et une ligne pour la classe, le nom et la note, puis enchaîne les sections qu’imprime un cahier chinois : 看拼音写词语, des lectures à entourer, des 选择题 avec une （　） après l’énoncé et A. B. C. D. en ligne, des 判断题 avec une parenthèse en fin de ligne, des phrases à trous, un 连线 entre classificateurs et objets, une phrase à écrire dans des 田字格, du 口算 sur quatre colonnes, des 竖式 avec une case par chiffre, des exercices à trous et des problèmes. Le barème figure dans chaque consigne, là où l’élève le lit. Le même Markdown est mis en page deux fois : le cahier de l’élève, avec le 参考答案 à la fin de chaque unité, et le livre du maître, avec chaque réponse écrite en Kai rouge à sa place.
 
 ## Préparation
 
@@ -22,7 +22,7 @@ Le code est dans [la réponse courte](#la-réponse-courte) plus haut. Les sectio
 
 <Excerpt region="editions" />
 
-La configuration est une fonction : chaque construction reçoit son propre objet, et le paquet du Sandbox garde celui de l’élève. `edition: 'teacher'` écrit les réponses dans la couleur et la police de `answers` : les mots dans leurs cases, les lettres dans leurs parenthèses, √ et × dans les 判断题, les chiffres dans les cases des 竖式, la phrase modèle à raison d’un caractère par carré. Le cahier de l’élève garde le corrigé pour la ligne `:::solutions` en fin d’unité ; le livre du maître n’en a pas besoin.
+`config` est un objet simple contenant les réglages de l’élève (celui que garde le paquet du Sandbox) ; la construction du livre du maître l’étend avec `{ edition: 'teacher', solutions: { placement: 'none' } }`. `edition: 'teacher'` écrit les réponses dans la couleur et la police de `answers` : les mots dans leurs cases, les lettres dans leurs parenthèses, √ et × dans les 判断题, les chiffres dans les cases des 竖式, la phrase modèle à raison d’un caractère par carré. Le cahier de l’élève garde le corrigé pour la ligne `:::solutions` en fin d’unité ; le livre du maître n’en a pas besoin.
 
 ### 3 · Une ouverture d’unité avec sa peinture
 
@@ -43,8 +43,8 @@ Les cahiers chinois placent le folio en pied. Le titre de la collection vient de
 Sans lignes `:::solutions`, `chapterEnd` rassemble le corrigé de chaque unité avant le titre de niveau 1 suivant.
 
 ```diff
--  solutions: { placement: edition === 'teacher' ? 'none' : 'directive' } });
-+  solutions: { placement: edition === 'teacher' ? 'none' : 'chapterEnd' } });
+-const studentExercises = { edition: 'student', solutions: { placement: 'directive' } };
++const studentExercises = { edition: 'student', solutions: { placement: 'chapterEnd' } };
 ```
 
 ### Donner à chaque mot ses 田字格

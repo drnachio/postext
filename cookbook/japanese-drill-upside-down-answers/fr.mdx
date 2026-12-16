@@ -28,7 +28,7 @@ Sur une page verticale, une maquette de titre se pose le long de sa colonne : x
 
 <Excerpt region="two-books" />
 
-La configuration est une fonction : chaque composition reçoit son propre objet, et seul `writingMode` change entre les deux. Composé à la verticale, le cahier de 国語 se relie à droite de lui-même ; `showBook` place chaque cahier de son côté du dos. Le texte est composé en Klee One, un caractère de manuel scolaire, et les étiquettes en Zen Maru Gothic ; les deux chargent leur ponctuation verticale pour les parenthèses de la page de kanji. Sur la page de kanji, chaque `[[{春|はる}]]` imprime sa lecture à droite de sa case, là où se placent les furigana d’une ligne verticale ; le style `kaki` réduit la case à un seul kanji.
+Les deux cahiers partagent un même objet `config`, et la composition verticale ne remplace que `layout.writingMode` par `'vertical-rl'`. Composé à la verticale, le cahier de 国語 se relie à droite de lui-même ; `showBook` place chaque cahier de son côté du dos. Le texte est composé en Klee One, un caractère de manuel scolaire, et les étiquettes en Zen Maru Gothic ; les deux chargent leur ponctuation verticale pour les parenthèses de la page de kanji. Sur la page de kanji, chaque `[[{春|はる}]]` imprime sa lecture à droite de sa case, là où se placent les furigana d’une ligne verticale ; `kaki` ajuste la case à un seul kanji et `yomi` masque le cadre dans les parenthèses imprimées des lectures.
 
 ## Variantes
 

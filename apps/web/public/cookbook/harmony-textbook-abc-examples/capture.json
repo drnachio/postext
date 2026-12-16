@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "harmony-textbook-abc-examples",
-  "sourceHash": "f01d08dc8a14d06c2db865be57854cdfc97dbfb8188188c4cbe6fac45a367476",
+  "sourceHash": "0277ff9b3a53bec6aa4e380753248e5c8072d30ef865c02368e6d0124581bb38",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:54.986Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T02:31:10.756Z",
   "variants": {
     "en": {
-      "hash8": "a812a893",
-      "vdtHash": "0b0cb298752084213ca081e87026360600b0ab1a",
+      "hash8": "dbb620c1",
+      "vdtHash": "d4630f34511ba49e93c399acacde7ad6b012a487",
       "timings": {
-        "importMs": 1343,
-        "fontsMs": 1009,
-        "buildMs": 10,
-        "totalMs": 4242,
+        "importMs": 624,
+        "fontsMs": 582,
+        "buildMs": 161,
+        "totalMs": 2119,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Libre Franklin"
         ],
         "pages": 4,
-        "ownLines": 152
+        "ownLines": 159
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1389,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 81918,
+          "bytes": 81900,
           "alt": "Opening page 1: Cadences."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1389,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 82106,
+          "bytes": 89442,
           "alt": "Page 2: THE IMPERFECT AUTHENTIC CADENCE."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1389,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 101054,
+          "bytes": 101226,
           "alt": "Page 3: THE DECEPTIVE CADENCE."
         },
         {
@@ -83,8 +83,8 @@
           "h": 1389,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 66688,
-          "alt": "Page 4: EXERCISES."
+          "bytes": 85472,
+          "alt": "Page 4: SUMMARY OF CADENCES."
         }
       ],
       "spreads": [
@@ -115,19 +115,22 @@
       },
       "pdf": {
         "file": "harmony-textbook-abc-examples.pdf",
-        "bytes": 114417,
+        "bytes": 119149,
         "pages": 4
       },
       "sandbox": {
         "file": "harmony-textbook-abc-examples.postext",
-        "bytes": 17252,
+        "bytes": 31868,
         "folio": "d719dace",
         "chapters": [
           {
             "pages": 4,
-            "hash": "80c1d839b4e6223f",
-            "lines": "db364b14e788f8f0"
+            "hash": "85950dd83668e120",
+            "lines": "561ab6ce6f5291e0"
           }
+        ],
+        "warnings": [
+          "gfmConverted gfm-table-9a197c68178"
         ]
       },
       "detected": {
@@ -235,6 +238,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -286,6 +294,8 @@
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
           "tableStyle.headerFontSize",
+          "tableStyle.headerLetterSpacing",
+          "tableStyle.headerTextTransform",
           "tableStyle.rules"
         ],
         "configSections": [
@@ -295,6 +305,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -303,7 +314,7 @@
           "scoreStyle",
           "tableStyle"
         ],
-        "configLeaves": 238,
+        "configLeaves": 245,
         "designElements": 8,
         "directives": [
           ":::callout",
@@ -371,6 +382,7 @@
           "pdf-export",
           "pdf-fonts",
           "score-style",
+          "screen-overrides",
           "super-subscripts"
         ],
         "suggestedLevel": 3
@@ -381,7 +393,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.78
+          "worst": 1.82
         },
         "raggedLines": {
           "count": 0
@@ -391,11 +403,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 0.0 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -416,13 +423,13 @@
       }
     },
     "es": {
-      "hash8": "50cd9032",
-      "vdtHash": "1bd001620fb3e2b5f64d0b4fc13cd23c71499b5b",
+      "hash8": "f7d6402b",
+      "vdtHash": "26325e7c8c8f7606567ef19b067c3e9212512531",
       "timings": {
-        "importMs": 1385,
-        "fontsMs": 952,
-        "buildMs": 12,
-        "totalMs": 4947,
+        "importMs": 645,
+        "fontsMs": 865,
+        "buildMs": 146,
+        "totalMs": 2387,
         "builds": 1
       },
       "specimen": {
@@ -444,7 +451,7 @@
           "Libre Franklin"
         ],
         "pages": 4,
-        "ownLines": 152
+        "ownLines": 159
       },
       "pages": [
         {
@@ -455,7 +462,7 @@
           "h": 1389,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 85348,
+          "bytes": 85322,
           "alt": "Página de apertura 1: Cadencias."
         },
         {
@@ -466,7 +473,7 @@
           "h": 1389,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88466,
+          "bytes": 93558,
           "alt": "Página 2: LA CADENCIA IMPERFECTA."
         },
         {
@@ -477,7 +484,7 @@
           "h": 1389,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 105828,
+          "bytes": 103656,
           "alt": "Página 3: LA CADENCIA ROTA."
         },
         {
@@ -488,8 +495,8 @@
           "h": 1389,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 68950,
-          "alt": "Página 4: EJERCICIOS."
+          "bytes": 87910,
+          "alt": "Página 4: RESUMEN DE LAS CADENCIAS."
         }
       ],
       "spreads": [
@@ -520,19 +527,22 @@
       },
       "pdf": {
         "file": "harmony-textbook-abc-examples.pdf",
-        "bytes": 116735,
+        "bytes": 120435,
         "pages": 4
       },
       "sandbox": {
         "file": "harmony-textbook-abc-examples.postext",
-        "bytes": 16415,
+        "bytes": 32230,
         "folio": "d719dace",
         "chapters": [
           {
             "pages": 4,
-            "hash": "52b67cf9d317d78f",
-            "lines": "27acbd3d0a5a6d3f"
+            "hash": "ef91ad058790b3ed",
+            "lines": "d16a023c40398bcc"
           }
+        ],
+        "warnings": [
+          "gfmConverted gfm-table-644a0927172"
         ]
       },
       "detected": {
@@ -640,6 +650,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -691,6 +706,8 @@
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
           "tableStyle.headerFontSize",
+          "tableStyle.headerLetterSpacing",
+          "tableStyle.headerTextTransform",
           "tableStyle.rules"
         ],
         "configSections": [
@@ -700,6 +717,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -708,7 +726,7 @@
           "scoreStyle",
           "tableStyle"
         ],
-        "configLeaves": 238,
+        "configLeaves": 245,
         "designElements": 8,
         "directives": [
           ":::callout",
@@ -776,6 +794,7 @@
           "pdf-export",
           "pdf-fonts",
           "score-style",
+          "screen-overrides",
           "super-subscripts"
         ],
         "suggestedLevel": 3
@@ -786,7 +805,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.75
+          "worst": 1.69
         },
         "raggedLines": {
           "count": 0
@@ -796,11 +815,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 0.0 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",

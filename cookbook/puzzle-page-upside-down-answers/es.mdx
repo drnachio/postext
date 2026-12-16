@@ -1,16 +1,16 @@
 ---
 title: "Una página de pasatiempos con las soluciones del revés"
-summary: "La página de pasatiempos de una revista infantil: crucigrama, sopa de letras, adivinanza, historia que ordenar y más, en tarjetas con las soluciones del revés."
+summary: "Los pasatiempos de una revista infantil: crucigrama, sopa de letras, adivinanza, historia, verdadero o falso, unir y huecos con soluciones del revés."
 plain: "La página de pasatiempos de una revista infantil sobre el mar. Cada pasatiempo va en su tarjeta, con las soluciones impresas del revés debajo, para que los lectores giren la revista y las comprueben."
 description: "Una página de pasatiempos en Postext: crucigrama y sopa de letras hechos con listas de palabras, adivinanza e historia que ordenar, soluciones del revés."
 question: "¿Cómo hago un crucigrama y una sopa de letras con una lista de palabras y las soluciones del revés?"
 aliases: ["pasatiempos", "crucigrama", "sopa de letras", "adivinanza", "soluciones del revés", "soluciones boca abajo", "revista infantil", "página de actividades", "puzzle page", "word search"]
-pageNotes: { "1": "La primera página: una pintura colorida de un arrecife de coral con una tortuga, un pulpo, un pez payaso, un pez globo y un caballito de mar llena la parte de arriba hasta el sangrado, con una etiqueta coral PASATIEMPOS, el título Pasatiempos del arrecife en grandes letras blancas y una entradilla en una caja oscura; debajo, dos tarjetas crema: un crucigrama numerado con sus pistas horizontales y verticales y una sopa de letras de nueve por nueve con su lista de palabras, cada una con las soluciones del revés al pie; bajo la sopa de letras, una adivinanza de tres opciones que rodear.", "2": "La segunda página: tarjetas con una historia que ordenar con una tortuguita pintada y cinco casillas, un dato revuelto con una línea para escribirlo y un ejercicio de unir con puntos, todos con sus soluciones del revés." }
+pageNotes: { "1": "La primera página: una pintura colorida de un arrecife de coral con una tortuga, un pulpo, un pez payaso, un pez globo y un caballito de mar llena la parte de arriba hasta el sangrado, con la etiqueta coral PASATIEMPOS, el título Pasatiempos del arrecife en una sola línea blanca y la entradilla en una franja oscura sobre el agua despejada; debajo, tarjetas crema con un crucigrama numerado, una sopa de letras de nueve por nueve y una adivinanza con tres opciones que rodear, cada una con sus soluciones del revés.", "2": "La segunda página: dos columnas equilibradas de tarjetas crema con la historia de una tortuga que ordenar junto a una cría pintada, un verdadero o falso marino, dos datos revueltos con líneas para escribir, un ejercicio de unir crías con puntos y un diario del buzo con banco de palabras, todos con las soluciones del revés." }
 ---
 
 ## Lo que vas a componer
 
-La página de pasatiempos de *¡Chapuzón!*, una revista infantil sobre el mar, en dos páginas de tamaño A4 a dos columnas. Una pintura del arrecife llena la parte de arriba de la primera página, con el título sobre el agua despejada. Debajo, cada pasatiempo va en una tarjeta crema con su número en coral: un crucigrama hecho con seis animales marinos y sus pistas, una sopa de letras que esconde ocho palabras en horizontal, en vertical, en diagonal y del revés, una adivinanza con tres opciones que rodear, la vida de una tortuga que ordenar, un dato revuelto y crías de animales que unir con su nombre. Bajo cada pasatiempo, dentro de su tarjeta, las soluciones van del revés en letra gris pequeña, como las han escondido siempre las revistas de pasatiempos.
+Los pasatiempos de *¡Chapuzón!*, una revista infantil sobre el mar, en dos páginas de tamaño A4 a dos columnas. Una pintura del arrecife llena la parte de arriba de la primera página, con la etiqueta, el título en una línea y la entradilla sobre el agua despejada por encima de la tortuga. Debajo, ocho juegos van en tarjetas crema con su número en coral: un crucigrama hecho con animales marinos y sus pistas, una sopa de letras que esconde ocho palabras en horizontal, en vertical, en diagonal y del revés, una adivinanza con tres opciones que rodear, la vida de una tortuga que ordenar, un verdadero o falso sobre mitos marinos, dos datos revueltos, crías que unir con su animal y un diario del buzo con banco de palabras. Bajo cada pasatiempo, dentro de su tarjeta, las soluciones van del revés en letra gris pequeña, como las han escondido siempre las revistas de pasatiempos.
 
 ## Elaboración
 
@@ -20,13 +20,13 @@ El código está en [la respuesta corta](#la-respuesta-corta). El `box` del esti
 
 ### 2 · Deja que el motor construya las cuadrículas
 
-El Markdown solo lleva las palabras: `- PULPO: Ocho brazos y tres corazones` para el crucigrama y `- CONCHA` para la sopa de letras. El motor coloca el crucigrama con cada palabra cruzada con otra y numera los comienzos en orden de lectura, y esconde las palabras de la sopa en las direcciones que pide la apertura (`directions="across down diagonal backwards"`), rellenando el resto con letras de las mismas palabras. Las dos usan una semilla, así que la cuadrícula es la misma en cada composición y en cada salida, y la edición inglesa construye la suya con sus propias palabras.
+El Markdown solo lleva las palabras: `- PULPO: Ocho brazos, tres corazones y gran camuflaje` para el crucigrama y `- CONCHA` para la sopa de letras. El motor coloca el crucigrama con cada palabra cruzada con otra y numera los comienzos en orden de lectura, y esconde las palabras de la sopa en las direcciones que pide la apertura (`directions="across down diagonal backwards"`), rellenando el resto con letras de las mismas palabras. Las dos usan una semilla, así que la cuadrícula es la misma en cada composición y en cada salida, y la edición inglesa construye la suya con sus propias palabras.
 
 ### 3 · Un arrecife a lo ancho de las dos columnas
 
 <Excerpt region="opener" />
 
-La apertura ocupa las dos columnas (`span: 'page'`), así que los pasatiempos empiezan bajo la pintura en cada columna. La imagen está recortada a la proporción de la franja y anclada a la página, de modo que sangra por arriba y por los lados; la entradilla va en una caja oscura para que se lea sobre el agua.
+La apertura ocupa las dos columnas (`span: 'page'`), así que los pasatiempos empiezan bajo la pintura en cada columna. La imagen está recortada a la proporción de la franja y anclada a la página, de modo que sangra por arriba y por los lados; la etiqueta, el título de una línea y la entradilla oscura quedan en el agua despejada sobre la tortuga. Un bloque `htmlViewer.overrides` pasa la edición de pantalla a una sola columna, ajusta la franja del arrecife al ancho de pantalla y omite el folio impreso.
 
 ## Variantes
 

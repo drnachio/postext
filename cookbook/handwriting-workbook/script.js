@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 161 · Handwriting workbook in ten scripts ═══════════════
 // https://postext.dev/en/cookbook/handwriting-workbook
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Playwrite, Playpen Sans Arabic, Klee One and others (SIL OFL) · Needs postext ≥ 1.65.0
+// Fonts: Playwrite, Playpen Sans Arabic, Klee One and others (SIL OFL) · Needs postext ≥ 1.138.3
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -13,11 +13,9 @@ const RECIPE = 'handwriting-workbook';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: a navy ink, one coral accent, the sun and the pale fields of the bands
 const palette = {
-  ink: '#22304a', accent: '#bf4630', // text and models; kickers, labels, folios
-  sun: '#f4b73f', tint: '#fdf0da', // the boxes' stripe; opener bands, boxes
-  rule: '#7f9ccc', dots: '#4d5b76', // the ruling; the dotted letters
-  trace: LANG === 'ja' ? '#b4bccb' : '#e7a9a0', // traced over: 描红 in red, なぞり書き in grey
-  paper: '#ffffff',
+  ink: '#22304a', accent: '#bf4630', sun: '#f4b73f', tint: '#fdf0da',
+  rule: '#7f9ccc', dots: '#4d5b76', paper: '#ffffff',
+  trace: LANG === 'ja' ? '#b4bccb' : '#e7a9a0', // 描红 in red, なぞり書き in grey
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -39,18 +37,15 @@ const EDITIONS = {
   de: { hand: 'Playwrite DE VA', ruling: 'lineatur', u: 3.6 },
   it: { hand: 'Playwrite IT Trad', ruling: 'righe', u: 3.6 },
   pt: { hand: 'Playwrite BR', ruling: 'caligrafia', u: 3.2 },
-  zh: { hand: 'LXGW WenKai TC', ruling: 'tian', text: 'Noto Serif SC',
-    label: 'Noto Sans SC', pinyin: 'Andika', cell: 16 },
+  zh: { hand: 'LXGW WenKai TC', ruling: 'tian', text: 'Noto Serif SC', label: 'Noto Sans SC',
+    pinyin: 'Andika', cell: 16 },
   ja: { hand: 'Klee One', ruling: 'masu', text: 'Klee One', label: 'Zen Maru Gothic', cell: 16 },
-  ar: { hand: 'Playpen Sans Arabic', ruling: 'satr', u: 3.6,
-    text: 'Noto Naskh Arabic', label: 'Baloo Bhaijaan 2' },
+  ar: { hand: 'Playpen Sans Arabic', ruling: 'satr', u: 3.6, text: 'Noto Naskh Arabic',
+    label: 'Baloo Bhaijaan 2' },
 };
 const ED = { text: 'Andika', label: 'Lexend', rise: 0, ...EDITIONS[LANG] };
 const [HAND, TEXT, LABEL] = [ED.hand, ED.text, ED.label];
-const CJK = ED.cell !== undefined; // a grid of squares, one character to each
-const RTL = LANG === 'ar';
-const LW = CJK ? 700 : 600; // the labels' weight: the CJK label faces ship no 600
-// Labels in tracked capitals, where the script has capitals.
+const [CJK, RTL, LW] = [ED.cell !== undefined, LANG === 'ar', ED.cell !== undefined ? 700 : 600];
 const caps = (n) => (!CJK && !RTL ? { textTransform: 'uppercase', letterSpacing: pt(n) } : {});
 // #endregion
 
@@ -63,8 +58,8 @@ const at = (to, edge, x = 0, y = 0, size) => ({ anchor: { to, edge },
 const text = (id, content, fontFamily, size, placement, extra = {}) => ({ kind: 'text', id,
   content, fontFamily, fontSize: pt(size), color: col('ink'), align: 'left', placement,
   ...extra });
-const image = (id, resourceId, placement) => ({ kind: 'image', id, resourceId, placement,
-  decorative: true });
+const image = (id, resourceId, placement, extra = {}) => ({ kind: 'image', id, resourceId,
+  placement, decorative: true, ...extra });
 
 // #region answer: a practice box: the model in the school face, then dots, then nothing
 // :::callout{type="palabra" title="Repasa y escribe"} / niña / ::: draws four rows: the model
@@ -72,7 +67,7 @@ const image = (id, resourceId, placement) => ({ kind: 'image', id, resourceId, p
 // ({boxText}); a copy has `dotted`, `repeat` fills its row. A design text's baseline falls 0.8
 // of its line below its top; a tall line keeps the descenders inside its clip.
 const G = CJK ? null : geometry(ED.ruling, ED.u); // rows, baselines and the face's size
-const [LABEL_H, GAP] = [7, 3 * ED.u]; // mm: the box's title above its ruling; between copies
+const [LABEL_H, GAP] = [RTL ? 9 : 7, 3 * ED.u]; // mm: box title above ruling; between copies
 const hand = (id, placement, extra) => text(id, '{boxText}', HAND, G.size / 0.3528, placement,
   { lineHeight: mm(G.line), overflow: 'clip', ...extra });
 const dots = (many) => ({ color: col('dots'), dotted: { spacing: mm(0.2 * ED.u),
@@ -85,7 +80,8 @@ const after = (n, many) => hand(`after-${n}`, { anchor: { to: `#model-${n}`,
 const copies = (n, many) => hand(`copies-${n}`, onRow(n, { width: 'fill' }), dots(many));
 const ruled = (rows, picture, texts) => ({ setsContent: true, minHeight: mm(G.height(rows)),
   slot: { elements: [image('ruling', picture, at('container', 'top-left', 0, 0,
-    box(W, G.height(rows)))), ...texts] } });
+    { width: 'fill', height: mm(G.height(rows)) }),
+  { fit: 'cover', focus: { x: RTL ? 1 : 0, y: 0.5 } }), ...texts] } });
 // Every practice box: no frame, its title in the label face LABEL_H above the drawing.
 const practice = (id, design, gap = mm(4)) => ({ id, design, backgroundEnabled: false,
   padding: { top: pt(0), right: pt(0), bottom: pt(0), left: pt(0) }, titleStyle: {
@@ -100,103 +96,107 @@ const practice = (id, design, gap = mm(4)) => ({ id, design, backgroundEnabled: 
 // (square − em) sets one per square.
 const [CELL, EM] = [ED.cell ?? 16, (ED.cell ?? 16) * 0.72]; // mm: the square, its character
 const SQUARES = Math.floor(W / CELL);
-const row = (n, y, content, x, color) => text(`r${n}-${x}`, content, HAND, EM / 0.3528,
-  at('container', 'top-left', x * CELL + (CELL - EM) / 2, y + (CELL - EM) / 2 + EM * 0.06,
-    box(W - x * CELL, EM)),
-  { lineHeight: mm(EM), letterSpacing: mm(CELL - EM), overflow: 'clip', color: col(color) });
+const row = (n, y, content, x, color, c = CELL, e = EM, w = W) => text(`r${n}-${x}`, content,
+  HAND, e / 0.3528, at('container', 'top-left', x * c + (c - e) / 2, y + (c - e) / 2 + e * 0.06,
+    box(w - x * c, e)), { lineHeight: mm(e), letterSpacing: mm(c - e), overflow: 'clip',
+    color: col(color) });
 // A sentence (type="frase") takes three rows: written out, traced, and a row to write it alone.
-const squareBlock = (rows, sentence) => ({ setsContent: true, minHeight: mm(rows * CELL),
-  slot: { elements: [image('grid', `squares-${rows}`,
-    at('container', 'top-left', 0, 0, box(SQUARES * CELL, rows * CELL))),
-  ...(sentence ? [row(0, 0, '{boxText}', 0, 'ink'), row(1, CELL, '{boxText}', 0, 'trace')]
-    : Array.from({ length: rows }, (_, n) => [
-      row(n, n * CELL, `{boxText.${n + 1}}`, 0, 'ink'),
-      row(n, n * CELL, `{boxText.${n + 1}}`.repeat(3), 1, 'trace'),
-    ]).flat()),
+const squareBlock = (rows, sentence, c = CELL, e = c * 0.72, w = SQUARES * c) => ({
+  setsContent: true, minHeight: mm(rows * c), slot: { elements: [
+    image('grid', `squares-${rows}`, at('container', 'top-left', 0, 0, box(w, rows * c))),
+    ...(sentence ? [row(0, 0, '{boxText}', 0, 'ink', c, e, w),
+      row(1, c, '{boxText}', 0, 'trace', c, e, w)]
+      : Array.from({ length: rows }, (_, n) => [row(n, n * c, `{boxText.${n + 1}}`, 0, 'ink',
+        c, e, w), row(n, n * c, `{boxText.${n + 1}}`.repeat(3), 1, 'trace', c, e, w)]).flat()),
   ] } });
 // Pinyin on four lines and three spaces (四线三格), :::callout{type="pinyin"} / bā / ::: —
 // the syllable, copies to trace in the pale red, the syllable again and room after it.
 const P = ED.pinyin ? geometry('sixian', 3.6) : null;
-const pinyin = (id, n, x, content, color) => text(id, content, ED.pinyin, P.size / 0.3528,
-  at('container', 'top-left', x, P.base[n] - 0.8 * P.line, { width: mm(W - x) }),
+const pinyin = (id, n, x, content, color, w = W) => text(id, content, ED.pinyin, P.size / 0.3528,
+  at('container', 'top-left', x, P.base[n] - 0.8 * P.line, { width: mm(w - x) }),
   { lineHeight: mm(P.line), overflow: 'clip', color: col(color) });
 const syllables = Array(5).fill('{boxText}').join('\u00a0\u00a0\u00a0\u00a0');
-const pinyinBlock = P && { setsContent: true, minHeight: mm(P.height(3)),
-  slot: { elements: [
-    image('lines', 'sixian', at('container', 'top-left', 0, 0, box(W, P.height(3)))),
-    pinyin('p1', 0, 0, '{boxText}', 'ink'), pinyin('p1-copies', 0, 36, syllables, 'trace'),
-    pinyin('p2', 1, 0, syllables, 'trace'), pinyin('p3', 2, 0, '{boxText}', 'ink'),
-  ] } };
+const makePinyinBlock = (w = W) => P && { setsContent: true, minHeight: mm(P.height(3)),
+  slot: { elements: [image('lines', 'sixian', at('container', 'top-left', 0, 0,
+    { width: 'fill', height: mm(P.height(3)) }), { fit: 'cover', focus: { x: 0, y: 0.5 } }),
+  pinyin('p1', 0, 0, '{boxText}', 'ink', w), pinyin('p1-copies', 0, 36, syllables, 'trace', w),
+  pinyin('p2', 1, 0, syllables, 'trace', w), pinyin('p3', 2, 0, '{boxText}', 'ink', w)] } };
+const pinyinBlock = makePinyinBlock();
 // #endregion
 
 // #region opener: a tinted band with the lesson's letters in a disc and its picture
-const BAND = 40; // mm
-const opener = { enabled: true, minHeight: mm(BAND + 7), slot: { elements: [
-  { kind: 'box', id: 'band', style: { backgroundColor: col('tint'),
-    borderRadius: mm(5) }, placement: at('container', 'top-left', 0, 0, box(W, BAND)) },
-  text('letters', '{attr.letras}', HAND, CJK ? 30 : 26, at('container', 'top-left', 5, 5,
-    box(40, 30)),
-  { align: 'center', verticalAlign: 'middle', color: col('accent'), overflow: 'clip',
-    box: { backgroundColor: col('paper'), borderRadius: mm(15) } }),
-  text('kicker', '{attr.kicker}', LABEL, 9, at('container', 'top-left', 52, 8),
-    { fontWeight: LW, color: col('accent'), ...caps(1.2) }),
-  text('title', '{titleText}', HAND, CJK ? 26 : 24, at('container', 'top-left', 52,
-    15 + ED.rise, { width: mm(80) }), { lineHeight: 1.25 }),
-  { kind: 'box', id: 'card', style: { backgroundColor: col('paper'),
-    borderRadius: mm(4) }, placement: at('container', 'top-right', -4, 3, box(34, 34)) },
-  image('picture', '{attr.pic}', at('container', 'top-right', -5, 4, box(32, 32))),
-] } };
+const makeOpener = (b, pw, pf, tx, tw, tf, cs) => ({ enabled: true, minHeight: mm(b + 6),
+  slot: { elements: [
+    { kind: 'box', id: 'band', style: { backgroundColor: col('tint'), borderRadius: mm(5) },
+      placement: at('container', 'top-left', 0, 0, { width: 'fill', height: mm(b) }) },
+    text('letters', '{attr.letras}', HAND, pf, at('container', 'top-left', 4, 4,
+      box(pw, b - 8)), { align: 'center', verticalAlign: 'middle', color: col('accent'),
+      overflow: 'clip', box: { backgroundColor: col('paper'), borderRadius: mm((b - 8) / 2) } }),
+    text('kicker', '{attr.kicker}', LABEL, b < 36 ? 8 : 9, at('container', 'top-left', tx, 6),
+      { fontWeight: LW, color: col('accent'), ...caps(1.2) }),
+    text('title', '{titleText}', HAND, tf, at('container', 'top-left', tx,
+      12.5 + ED.rise * (b / 40), { width: mm(tw) }), { lineHeight: 1.2 }),
+    { kind: 'box', id: 'card', style: { backgroundColor: col('paper'), borderRadius: mm(4) },
+      placement: at('container', 'top-right', -3, 3, box(cs, cs)) },
+    image('picture', '{attr.pic}', at('container', 'top-right', -4, 4, box(cs - 2, cs - 2))),
+  ] } });
+const opener = makeOpener(40, 42, CJK ? 30 : 23, 52, 84, CJK ? 26 : 22, 34);
 // #endregion
 
 // #region pages: the cover, the certificate and the picture dictionary
 // The cover: a painted scene to the bleed, the title in the school face, a line for a name.
-const COVER = 178; // mm from the top edge: the foot of the painting
-const cover = { id: 'portada', header: { elements: [] }, footer: { elements: [] },
-  sectionEnd: 'heading', // the book's only h1: its blank running heads end at the first h2
-  advancedDesign: { enabled: true, slot: { elements: [
-    image('scene', 'cover', at('page', 'top-left', 0, 0, { width: 'fill', height: mm(COVER) })),
-    text('kicker', '{attr.kicker}', LABEL, 11, at('page', 'top', 0, COVER + 10),
-      { align: 'center', fontWeight: LW, color: col('accent'), ...caps(1.6) }),
-    text('title', '{titleText}', HAND, CJK ? 48 : 46, at('page', 'top', 0, COVER + 18 + ED.rise),
-      { align: 'center', lineHeight: 1.2 }),
-    text('name', '{attr.nombre}', LABEL, 12, at('page', 'top', -W / 2 + 24, COVER + 58),
-      { color: col('ink') }),
-    { kind: 'rule', id: 'name-line', direction: 'horizontal', thickness: pt(1),
-      color: col('rule'), placement: at('page', 'top', 14, COVER + 64, { width: mm(110) }) },
-    text('colophon', '{attr.colofon}', LABEL, 7, at('page', 'top', 0, 262, { width: mm(W) }),
+const makeCover = (to, h, fs, ny, lw, cy, extra = {}) => ({ id: 'portada',
+  header: { elements: [] }, footer: { elements: [] }, ...extra,
+  advancedDesign: { enabled: true, ...(to === 'container' && { minHeight: mm(cy + 12) }),
+    slot: { elements: [
+      image('scene', 'cover', at(to, 'top-left', 0, 0, { width: 'fill', height: mm(h) }),
+        to === 'container' ? { fit: 'cover' } : {}),
+      text('kicker', '{attr.kicker}', LABEL, fs > 40 ? 11 : 10, at(to, 'top', 0, h + 8),
+        { align: 'center', fontWeight: LW, color: col('accent'), ...caps(1.5) }),
+      text('title', '{titleText}', HAND, fs, at(to, 'top', 0, h + 16 + ED.rise),
+        { align: 'center', lineHeight: 1.2 }),
+      text('name', '{attr.nombre}', LABEL, fs > 40 ? 12 : 11,
+        to === 'page' ? at(to, 'top', -W / 2 + 24, ny) : at(to, 'top-left', 6, ny)),
+      { kind: 'rule', id: 'name-line', direction: 'horizontal', thickness: pt(1),
+        color: col('rule'), placement: to === 'page' ? at(to, 'top', 14, ny + 6, { width: mm(lw) })
+          : at(to, 'top-right', -6, ny + 6, { width: mm(lw) }) },
+      text('colophon', '{attr.colofon}', LABEL, 7, at(to, 'top', 0, cy,
+        { width: to === 'page' ? mm(W) : 'fill' }),
       { align: 'center', color: col('dots'), lineHeight: 1.4 }),
-  ] } } };
+    ] } } });
+const cover = makeCover('page', 178, CJK ? 48 : 46, 236, 110, 262, { sectionEnd: 'heading' });
 // The last page: the same frame as a certificate, the child's name and the date to fill in.
-const diploma = { id: 'diploma', header: { elements: [] }, footer: { elements: [] },
-  advancedDesign: { enabled: true, minHeight: mm(250), slot: { elements: [
-    { kind: 'box', id: 'frame', style: { borderColor: col('sun'),
-      borderWidth: pt(5), borderRadius: mm(8), backgroundColor: col('paper') },
-    placement: at('container', 'top-left', 0, 4, box(W, 244)) },
-    image('picture', 'medal', at('container', 'top', 0, 22, box(70, 70))),
-    text('title', '{titleText}', HAND, CJK ? 40 : 38, at('container', 'top', 0, 104,
-      { width: mm(W - 20) }), { align: 'center', color: col('accent'), lineHeight: 1.2 }),
-    text('body', '{attr.texto}', TEXT, 15, at('container', 'top', 0, 136, { width: mm(130) }),
+const makeDiploma = (h, m, ty, tf, by, bw, bf, fx, fy, step, lw) => ({ id: 'diploma',
+  header: { elements: [] }, footer: { elements: [] },
+  advancedDesign: { enabled: true, minHeight: mm(h + 6), slot: { elements: [
+    { kind: 'box', id: 'frame', style: { borderColor: col('sun'), borderWidth: pt(5),
+      borderRadius: mm(8), backgroundColor: col('paper') },
+    placement: at('container', 'top-left', 0, 4, { width: 'fill', height: mm(h) }) },
+    image('picture', 'medal', at('container', 'top', 0, m > 60 ? 22 : 14, box(m, m))),
+    text('title', '{titleText}', HAND, tf, at('container', 'top', 0, ty, { width: mm(bw + 24) }),
+      { align: 'center', color: col('accent'), lineHeight: 1.2 }),
+    text('body', '{attr.texto}', TEXT, bf, at('container', 'top', 0, by, { width: mm(bw) }),
       { align: 'center', lineHeight: 1.45 }),
     ...[0, 1].map((n) => text(`field-${n}`, `{attr.${['nombre', 'fecha'][n]}}`, LABEL, 11,
-      at('container', 'top-left', 28, 186 + n * 22), { color: col('dots') })),
+      at('container', 'top-left', fx, fy + n * step), { color: col('dots') })),
     ...[0, 1].map((n) => ({ kind: 'rule', id: `line-${n}`, direction: 'horizontal',
       thickness: pt(1), color: col('rule'),
-      placement: at('container', 'top-left', 28, 192 + n * 22, { width: mm(W - 56) }) })),
-  ] } } };
+      placement: at('container', 'top-left', fx, fy + 6 + n * step, { width: mm(lw) }) })),
+  ] } } });
+const diploma = makeDiploma(244, 70, 104, CJK ? 40 : 38, 136, 130, 15, 28, 186, 22, W - 56);
 // The picture dictionary, :::callout{type="diccionario" p1="cat" …} with the four words as a
 // list: four pictures to a row, each word under its picture in the school face, and a line to
 // copy it on.
-const SLOT = W / 4;
-const dictionary = { setsContent: true, minHeight: mm(58),
-  slot: { elements: [0, 1, 2, 3].flatMap((n) => [
-    image(`p${n}`, `{attr.p${n + 1}}`, at('container', 'top-left', n * SLOT + (SLOT - 34) / 2,
-      0, box(34, 34))),
-    text(`w${n}`, `{boxText.${n + 1}}`, HAND, CJK ? 20 : 17, at('container', 'top-left',
-      n * SLOT, 36, box(SLOT, 10)), { align: 'center', overflow: 'clip' }),
-    { kind: 'rule', id: `l${n}`, direction: 'horizontal', thickness: pt(0.75),
-      color: col('rule'), placement: at('container', 'top-left', n * SLOT + 4, 54,
-        { width: mm(SLOT - 8) }) },
-  ]) } };
+const makeDictionary = (w = W, pic = 34, fs = CJK ? 20 : 17, h = 58, s = w / 4) => ({
+  setsContent: true, minHeight: mm(h), slot: { elements: [0, 1, 2, 3].flatMap((n) => [
+    image(`p${n}`, `{attr.p${n + 1}}`, at('container', 'top-left', n * s + (s - pic) / 2, 0,
+      box(pic, pic))),
+    text(`w${n}`, `{boxText.${n + 1}}`, HAND, fs, at('container', 'top-left', n * s, pic + 2,
+      box(s, 10)), { align: 'center', overflow: 'clip' }),
+    { kind: 'rule', id: `l${n}`, direction: 'horizontal', thickness: pt(0.75), color: col('rule'),
+      placement: at('container', 'top-left', n * s + 3, h - 4, { width: mm(s - 6) }) },
+  ]) } });
+const dictionary = makeDictionary();
 // #endregion
 
 // The folio in an accent disc at the outer foot, the book's title beside it.
@@ -209,34 +209,55 @@ const foot = (parity, edge, side) => [
     offset: { x: mm(29 * side), y: mm(-11) } },
   { parity, color: col('dots'), align: side > 0 ? 'left' : 'right', ...caps(1) }),
 ];
+const recuerda = { id: 'recuerda', background: col('tint'), borderRadius: mm(3),
+  stripe: { enabled: true, side: 'left', width: pt(4), color: col('sun') },
+  padding: { top: mm(3), right: mm(5), bottom: mm(3.5), left: mm(5) },
+  titleStyle: { fontFamily: LABEL, fontSize: pt(9), fontWeight: LW, color: col('accent'),
+    ...caps(1.2) },
+  body: { fontFamily: TEXT, fontSize: pt(12), lineHeight: pt(RTL ? 21 : 17), color: col('ink'),
+    boldColor: col('ink'), italicColor: col('ink'), firstLineIndent: pt(0) } };
+const latinPractice = CJK ? [] : [
+  practice('trazos', ruled(4, 'trazo-{attr.pattern}', [])),
+  practice('palabra', ruled(4, 'ruling-4',
+    [model(0), after(0, true), copies(1, true), model(2), after(2)])),
+  practice('frase', ruled(3, 'ruling-3', [model(0), copies(1)]))]; // a sentence: once
+// Screen edition (htmlViewer.overrides): continuous flow, screen-fitted openers and grids.
+const screen = {
+  page: { margins: { left: mm(14), right: mm(14), mirror: false } }, footer: { elements: [] },
+  headings: { levels: [
+    { level: 1, breakBefore: { enabled: false }, marginTop: pt(0), marginBottom: mm(4) },
+    { level: 2, breakBefore: { enabled: false }, marginTop: mm(10), marginBottom: mm(3),
+      advancedDesign: makeOpener(34, 32, CJK ? 22 : 18, 41, 60, CJK ? 21 : 17, 28) }] },
+  headingStyles: [makeCover('container', 116, CJK ? 38 : 36, 164, 92, 180),
+    makeDiploma(180, 52, 74, CJK ? 32 : 30, 98, 108, 13, 18, 138, 18, 100)],
+  calloutStyles: [recuerda, ...(CJK ? [practice('caracteres', squareBlock(4, false, 12.2)),
+    practice('frase', squareBlock(3, true, 12.2))] : latinPractice),
+  ...(P ? [practice('pinyin', makePinyinBlock(136))] : []),
+  { ...practice('diccionario', makeDictionary(136, 28, CJK ? 16 : 14, 50), mm(3)),
+    marginBottom: mm(3) }],
+};
 
 const config = {
+  htmlViewer: { overrides: screen },
   // Hyphenation, punctuation, direction and binding follow the edition's language.
   locale: t({ en: 'en-gb', es: 'es', ca: 'ca', fr: 'fr', de: 'de', it: 'it', pt: 'pt-BR',
     zh: 'zh-Hans', ja: 'ja', ar: 'ar' }),
   resourceTypes: [{ id: 'dibujo', name: 'Dibujo', shortLabel: '', captionPrefix: '',
     numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal',
     defaultPlacement: { position: 'here' } }],
-  colorPalette,
+  colorPalette, layout: { layoutType: 'single' }, header: { elements: [] },
   page: { sizePreset: 'custom', width: mm(210), height: mm(297), dpi: 150,
     margins: { top: mm(16), bottom: mm(22), left: mm(18), right: mm(16), mirror: true } },
-  layout: { layoutType: 'single' },
-  bodyText: {
-    fontFamily: TEXT, fontSize: pt(CJK ? 13.5 : 14), lineHeight: pt(RTL ? 25 : 20),
-    color: col('ink'), boldColor: col('ink'), italicColor: col('ink'),
-    referenceColor: col('ink'), textAlign: RTL || CJK ? 'justify' : 'left',
-    firstLineIndent: pt(0), paragraphSpacing: true, hyphenation: { enabled: !CJK && !RTL },
-    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, avoidRunts: true,
-  },
-  headings: {
-    fontFamily: HAND, color: col('ink'), fontWeight: 400,
-    levels: [ // h1 is the book (the cover style draws it), h2 each section; exercises are boxes
-      { level: 1, breakBefore: { enabled: true, parity: 'any' }, marginTop: pt(0),
-        marginBottom: mm(3) },
-      { level: 2, breakBefore: { enabled: true, parity: 'any' }, marginTop: pt(0),
-        marginBottom: mm(3), advancedDesign: opener },
-    ],
-  },
+  bodyText: { fontFamily: TEXT, fontSize: pt(CJK ? 13.5 : 14), lineHeight: pt(RTL ? 25 : 20),
+    color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
+    textAlign: RTL || CJK ? 'justify' : 'left', firstLineIndent: pt(0), paragraphSpacing: true,
+    hyphenation: { enabled: !CJK && !RTL }, optimalLineBreaking: true, avoidWidows: true,
+    avoidOrphans: true, avoidRunts: true },
+  headings: { fontFamily: HAND, color: col('ink'), fontWeight: 400, levels: [
+    { level: 1, breakBefore: { enabled: true, parity: 'any' }, marginTop: pt(0),
+      marginBottom: mm(3) },
+    { level: 2, breakBefore: { enabled: true, parity: 'any' }, marginTop: pt(0),
+      marginBottom: mm(3), advancedDesign: opener }] },
   headingStyles: [cover, diploma],
   chipStyles: [ // a blank to write a letter in, a letter tile, a word in dots to trace
     { id: 'hueco', fontFamily: LABEL, background: col('paper'), borderColor: col('rule'),
@@ -245,24 +266,12 @@ const config = {
       borderWidth: pt(1), borderRadius: mm(1.6), paddingX: mm(2), paddingY: em(0.08) },
     { id: 'puntos', fontFamily: HAND, fontSize: em(1.25), color: col('dots'), dotted: {},
       backgroundEnabled: false, borderWidth: pt(0), paddingX: pt(0), paddingY: pt(0) }],
-  calloutStyles: [{ id: 'recuerda', background: col('tint'), borderRadius: mm(3),
-    stripe: { enabled: true, side: 'left', width: pt(4), color: col('sun') },
-    padding: { top: mm(3), right: mm(5), bottom: mm(3.5), left: mm(5) },
-    titleStyle: { fontFamily: LABEL, fontSize: pt(9), fontWeight: LW, color: col('accent'),
-      ...caps(1.2) },
-    body: { fontFamily: TEXT, fontSize: pt(12), lineHeight: pt(RTL ? 21 : 17),
-      color: col('ink'), boldColor: col('ink'), italicColor: col('ink'),
-      firstLineIndent: pt(0) } },
-    // One style per shape of exercise, whatever its words (the box's content).
-    ...(CJK ? [practice('caracteres', squareBlock(4)), practice('frase', squareBlock(3, true))] : [
-      practice('trazos', ruled(4, 'trazo-{attr.pattern}', [])),
-      practice('palabra', ruled(4, 'ruling-4',
-        [model(0), after(0, true), copies(1, true), model(2), after(2)])),
-      practice('frase', ruled(3, 'ruling-3', [model(0), copies(1)]))]), // a sentence: once
-    ...(P ? [practice('pinyin', pinyinBlock)] : []),
+  calloutStyles: [recuerda,
+    ...(CJK ? [practice('caracteres', squareBlock(4)), practice('frase', squareBlock(3, true))]
+      : latinPractice), ...(P ? [practice('pinyin', pinyinBlock)] : []),
     { ...practice('diccionario', dictionary, mm(3)), marginBottom: mm(3) }],
-  header: { elements: [] },
-  footer: { elements: [...foot('even', 'bottom-left', 1), ...foot('odd', 'bottom-right', -1)] },
+  footer: { elements: RTL ? [...foot('odd', 'bottom-left', 1), ...foot('even', 'bottom-right', -1)]
+    : [...foot('even', 'bottom-left', 1), ...foot('odd', 'bottom-right', -1)] },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -276,30 +285,26 @@ const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookboo
 function geometry(style, u) {
   const R = {
     pauta: { above: 2, below: 1, gap: 1, lines: [[-1, 0.4], [0, 0.9], [1, 0.9], [2, 0.4]] },
-    gb: { above: 2, below: 1, gap: 0.8,
-      lines: [[-0.8, 0.5], [0, 0.9], [1, 0.5, 'dash'], [1.8, 0.5]] },
+    gb: { above: 2, below: 1, gap: 0.8, lines: [[-0.8, 0.5], [0, 0.9], [1, 0.5, 1], [1.8, 0.5]] },
     lineatur: { above: 2, below: 1, gap: 1, lines: [[-1, 0.6], [0, 0.6], [1, 0.6], [2, 0.6]],
       band: [0, 1, '#fdf3c7'] },
     righe: { above: 2, below: 1, gap: 1, lines: [[-1, 0.4], [0, 0.8], [1, 0.8], [2, 0.4]],
       margin: true },
     caligrafia: { above: 2.4, below: 1.4, gap: 0.8, lines: [[-1.3, 0.4], [0, 0.9], [1, 0.9],
       [2.3, 0.4]], band: [0, 1, '#e8f0fb'] },
-    satr: { above: 2, below: 1, gap: 1, lines: [[-1, 0.4], [0, 0.9], [1, 0.5, 'dash'], [2, 0.4]] },
+    satr: { above: 2, below: 1, gap: 1, lines: [[-1, 0.4], [0, 0.9], [1, 0.5, 1], [2, 0.4]] },
     seyes: { above: 4, below: 2, gap: -2, seyes: true }, // a row on every heavy line
     sixian: { above: 2, below: 1, gap: 1, lines: [[-1, 0.6], [0, 0.9], [1, 0.6], [2, 0.6]] },
   }[style];
   const pitch = (R.above + R.below + R.gap) * u;
   const base = [0, 1, 2, 3].map((n) => n * pitch + R.above * u);
-  // The faces set their x-height at half the em, Playpen Sans Arabic its tooth at 0.4.
-  const xh = { satr: 0.4, sixian: 0.508 }[style] ?? 0.5; // Andika's x-height for pinyin
-  // line: a tall box for the models, whose clip falls 2 u under the baseline.
+  const xh = { satr: 0.4, sixian: 0.508 }[style] ?? 0.5;
   return { ...R, u, pitch, base, size: u / xh, line: u * 10,
     height: (rows) => (rows - 1) * pitch + (R.above + R.below) * u };
 }
 const n2 = (v) => +v.toFixed(2);
 function ruling(g, rows) {
-  const out = [];
-  const h = g.height(rows);
+  const out = []; const h = g.height(rows);
   const hline = (y, w, dash) => out.push(`<path d="M0 ${n2(y)}H${W}" stroke="${palette.rule}" `
     + `stroke-width="${n2(w * 0.3528)}" stroke-opacity="${w < 0.6 ? 0.55 : 1}"`
     + `${dash ? ' stroke-dasharray="1.2 1"' : ''}/>`);
@@ -307,8 +312,7 @@ function ruling(g, rows) {
     for (let k = 0; k <= h / g.u + 1e-6; k++) hline(k * g.u, k % 4 === 0 ? 0.9 : 0.35);
     for (let x = 4 * g.u; x <= W; x += 4 * g.u) out.push(`<path d="M${n2(x)} 0V${n2(h)}" `
       + `stroke="${palette.rule}" stroke-width=".12"/>`);
-    out.push(`<path d="M.2 0V${n2(h)}" stroke="#d9534f" stroke-width=".3"/>`);
-    return out.join('');
+    out.push(`<path d="M.2 0V${n2(h)}" stroke="#d9534f" stroke-width=".3"/>`); return out.join('');
   }
   for (const b of g.base.slice(0, rows)) {
     if (g.band) out.push(`<rect x="0" y="${n2(b - g.band[1] * g.u)}" width="${W}" `
@@ -325,13 +329,11 @@ const PATTERNS = { // s runs along the stroke; x and y in 2 u, from the baseline
   loops: (s) => [s * 0.5 - 0.2 * Math.sin(2 * Math.PI * s), (1 - Math.cos(2 * Math.PI * s)) / 2],
 };
 function pattern(name, x0, x1, base, u) {
-  const f = PATTERNS[name]; const pts = []; const pitch = 0.2 * u;
-  let prev = null; let acc = 0;
+  const f = PATTERNS[name]; const pts = []; const pitch = 0.2 * u; let prev = null; let acc = 0;
   for (let s = 0; s < 400; s += 0.002) {
     const [px, py] = f(s); const p = [x0 + px * u * 2, base - py * u * 2];
     if (p[0] > x1) break;
-    acc += prev ? Math.hypot(p[0] - prev[0], p[1] - prev[1]) : pitch;
-    prev = p;
+    acc += prev ? Math.hypot(p[0] - prev[0], p[1] - prev[1]) : pitch; prev = p;
     if (acc < pitch) continue;
     pts.push(`M${n2(RTL ? W - p[0] : p[0])} ${n2(p[1])}h.01`); acc = 0;
   }
@@ -342,25 +344,22 @@ function pattern(name, x0, x1, base, u) {
 // (three), a warm-up pattern on its ruling (two rows of it and the start of a third), or the
 // edition's squares and its pinyin lines.
 async function practicePictures(add) {
-  const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W * 10}" `
+  const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 10}" `
     + `height="${n2(h * 10)}" viewBox="0 0 ${w} ${n2(h)}">${body}</svg>`;
-  const put = async (id, rows, body) => {
-    await loadSvg(`${id}.svg`, svg(W, G.height(rows), body));
-    add(id, `${id}.svg`, 'svg', W * 10, G.height(rows) * 10);
-  };
+  const put = (id, w, h, markup) => loadSvg(`${id}.svg`, markup).then(() => add(id, `${id}.svg`,
+    'svg', w * 10, h * 10));
+  const jobs = [];
   if (G) {
-    for (const rows of [3, 4]) await put(`ruling-${rows}`, rows, ruling(G, rows));
-    for (const name of Object.keys(PATTERNS)) await put(`trazo-${name}`, 4, ruling(G, 4)
-      + [W, W, W * 0.4].map((end, row) => pattern(name, 2, end - 2, G.base[row], G.u)).join(''));
+    for (const r of [3, 4]) jobs.push(put(`ruling-${r}`, W, G.height(r),
+      svg(W, G.height(r), ruling(G, r))));
+    for (const k of Object.keys(PATTERNS)) jobs.push(put(`trazo-${k}`, W, G.height(4),
+      svg(W, G.height(4), ruling(G, 4) + [W, W, W * 0.4].map((e, r) => pattern(k, 2, e - 2,
+        G.base[r], G.u)).join(''))));
   }
-  if (P) {
-    await loadSvg('sixian.svg', svg(W, P.height(3), ruling(P, 3)));
-    add('sixian', 'sixian.svg', 'svg', W * 10, P.height(3) * 10);
-  }
-  if (CJK) for (const rows of [3, 4]) {
-    await loadSvg(`squares-${rows}.svg`, squaresSvg(rows));
-    add(`squares-${rows}`, `squares-${rows}.svg`, 'svg', SQUARES * CELL * 10, rows * CELL * 10);
-  }
+  if (P) jobs.push(put('sixian', W, P.height(3), svg(W, P.height(3), ruling(P, 3))));
+  if (CJK) for (const r of [3, 4]) jobs.push(put(`squares-${r}`, SQUARES * CELL, r * CELL,
+    squaresSvg(r)));
+  await Promise.all(jobs);
 }
 // The squares: 田字格 in red with a dashed cross, or マス with a dotted cross in grey-blue.
 function squaresSvg(rows) {
@@ -381,19 +380,12 @@ function squaresSvg(rows) {
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = {
-  Andika: ['400', '700'], // the text: drawn for children learning to read
-  Lexend: ['400', '600', '700'], // labels, kickers, folios
-  // The school models, one per country: Google's Playwrite families follow each one.
+  Andika: ['400', '700'], Lexend: ['400', '600', '700'],
   'Playwrite GB J': ['400'], 'Playwrite ES': ['400'], 'Playwrite FR Trad': ['400'],
   'Playwrite DE VA': ['400'], 'Playwrite IT Trad': ['400'], 'Playwrite BR': ['400'],
-  'LXGW WenKai TC': ['400'], // 楷: the Chinese titles and squares
-  'Noto Serif SC': ['400', '700'], // 宋: the Chinese text
-  'Noto Sans SC': ['400', '700'], // 黑: Chinese labels
-  'Klee One': ['400'], // 教科書体: the Japanese text and its squares
-  'Zen Maru Gothic': ['400', '700'], // Japanese labels
-  'Playpen Sans Arabic': ['400'], // the Arabic model
-  'Noto Naskh Arabic': ['400', '700'], // the Arabic text, vocalised
-  'Baloo Bhaijaan 2': ['400', '600', '700'], // Arabic labels
+  'LXGW WenKai TC': ['400'], 'Noto Serif SC': ['400', '700'], 'Noto Sans SC': ['400', '700'],
+  'Klee One': ['400'], 'Zen Maru Gothic': ['400', '700'], 'Playpen Sans Arabic': ['400'],
+  'Noto Naskh Arabic': ['400', '700'], 'Baloo Bhaijaan 2': ['400', '600', '700'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
@@ -401,19 +393,16 @@ const FONTS = {
 const used = [HAND, TEXT, LABEL, ED.pinyin];
 for (const family of Object.keys(FONTS)) if (!used.includes(family)) delete FONTS[family];
 await loadFonts(FONTS, markdown);
-await loadCjkFonts(FONTS, markdown);
-await loadArabicFonts(FONTS, markdown);
+await Promise.all([loadCjkFonts(FONTS, markdown), loadArabicFonts(FONTS, markdown)]);
 const resources = []; // every picture, painted or drawn
 const add = (id, fileId, kind, width, height, more = {}) => resources.push({ id, kind,
   typeId: 'dibujo', createdAt: 0, updatedAt: 0, [kind]: { fileId, width, height, ...more } });
-// The paintings the edition names (pic="…", p1="…"), from one shared set, at their pixels.
 const named = new Set(['medal',
   ...[...markdown.matchAll(/\b(?:pic|p\d)="(\w+)"/g)].map((m) => m[1])]);
-await Promise.all([['cover', 'cover-1600.jpg', 1600, 1356],
+await Promise.all([practicePictures(add), ...[['cover', 'cover-1600.jpg', 1600, 1356],
   ...[...named].map((id) => [id, `${id}-480.jpg`, 480, 480])].map(async ([id, file, w, h]) => {
   await loadImage(file, asset(file)); add(id, file, 'bitmap', w, h, { format: 'jpeg' });
-}));
-await practicePictures(add); // the rulings, the warm-up strokes and the squares (#region art)
+})]);
 const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, config),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Handwriting workbook', es: 'Cuaderno de caligrafía',

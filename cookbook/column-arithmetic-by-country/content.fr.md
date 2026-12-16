@@ -5,7 +5,7 @@ subtitle: "Cahier de calcul"
 
 # Les quatre opérations {unidad="Unité 3" nombre="Prénom" fecha="Date"}
 
-:::exercise{type="gaps"}
+:::exercise{type="gaps" style="mental"}
 Calcule de tête et écris le résultat.
 
 :::columns{count=3}
@@ -22,7 +22,7 @@ Calcule de tête et écris le résultat.
 :::
 
 :::exercise{type="arithmetic"}
-Pose et effectue les additions.
+Effectue ces additions.
 
 - 4567 + 2385
 - 3528 + 1764
@@ -30,7 +30,7 @@ Pose et effectue les additions.
 :::
 
 :::exercise{type="arithmetic"}
-Pose et effectue les soustractions, puis vérifie avec une addition.
+Effectue ces soustractions, puis vérifie avec une addition.
 
 - 7302 − 2865
 - 5040 − 1376
@@ -38,7 +38,7 @@ Pose et effectue les soustractions, puis vérifie avec une addition.
 :::
 
 :::exercise{type="arithmetic"}
-Pose et effectue les multiplications.
+Effectue ces multiplications.
 
 - 437 × 6
 - 1209 × 8
@@ -46,7 +46,7 @@ Pose et effectue les multiplications.
 :::
 
 :::exercise{type="arithmetic"}
-Pose et effectue les divisions. Si la division ne tombe pas juste, écris aussi le reste.
+Effectue ces divisions. Si la division ne tombe pas juste, écris aussi le reste.
 
 - 864 : 4
 - 1575 : 5
@@ -54,11 +54,19 @@ Pose et effectue les divisions. Si la division ne tombe pas juste, écris aussi 
 - 638 : 3
 :::
 
-:::exercise{type="open" lines="6"}
-Une boîte de crayons de couleur coûte 3,75 €. Combien coûtent quatre boîtes ? Si tu paies avec un billet de 20 €, combien te rend-on ?
+:::exercise{type="open" lines="5"}
+Une boîte de crayons de couleur coûte 3,75 €. Combien coûtent quatre boîtes ? Si tu paies avec un billet de 20 €, combien te rend-on ?
 
 :::solution
-Quatre boîtes coûtent 3,75 € × 4 = 15 €. On te rend 20 € − 15 € = 5 €.
+Quatre boîtes : 3,75 € × 4 = 15 €. On te rend 20 € − 15 € = 5 €.
+:::
+:::
+
+:::exercise{type="open" lines="5"}
+Un boulanger prépare 145 madeleines et les range par boîtes de 6. Combien de boîtes complètes remplit-il ? Combien reste-t-il de madeleines ?
+
+:::solution
+24 boîtes pleines (145 : 6 = 24). Il reste 1 madeleine.
 :::
 :::
 

@@ -14,7 +14,7 @@
       "music-notation", "score-style", "figure-numbering", "localised-labels", "resource-types",
       "captions", "credit-notes", "column-layouts", "opener-design", "heading-attributes",
       "running-heads", "mirrored-margins", "page-role-filters", "callout-styles",
-      "paragraph-styles", "color-palette"
+      "paragraph-styles", "color-palette", "widows-orphans-runts"
     ]
   },
   "answers": ["Q191", "Q63", "Q64"],
@@ -24,13 +24,13 @@
     "harmony-textbook-abc-examples",
     "piano-score-from-musicxml"
   ],
-  "engine": { "postext": "1.65.0" },
+  "engine": { "postext": "1.138.3" },
   "kit": ["core", "fonts", "viewer"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
     "hero": [2, 3],
     "card": "crop",
-    "focus": { "page": 3, "x": 0, "y": 0.04, "w": 1, "h": 0.6 },
+    "focus": { "page": 3, "x": 0, "y": 0.02, "w": 1, "h": 0.56 },
     "pages": "all",
     "expect": { "pages": [3, 5] }
   },
@@ -56,5 +56,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-22",
-  "updated": "2026-10-31"
+  "updated": "2026-12-16"
 }

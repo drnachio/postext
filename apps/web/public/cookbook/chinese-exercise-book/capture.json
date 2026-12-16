@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "chinese-exercise-book",
-  "sourceHash": "55015258ad0a393e271af64ae16ca3e43fb0f2c691044034b756534f3f879d34",
+  "sourceHash": "37617721040576e72cacf62f32a36a3cccee9210be194bcd415ee799f1e937b7",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.168Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T04:32:26.315Z",
   "variants": {
     "zh": {
-      "hash8": "432b78b1",
-      "vdtHash": "323b85b2552bbb71c3f4d4c955d0ab471a7752ff",
+      "hash8": "98e511dd",
+      "vdtHash": "2ce41ccef8dcba981e4dafef9a50e42dc67987e7",
       "timings": {
-        "importMs": 2248,
-        "fontsMs": 3057,
-        "buildMs": 187,
-        "totalMs": 7307,
+        "importMs": 407,
+        "fontsMs": 874,
+        "buildMs": 77,
+        "totalMs": 2234,
         "builds": 2
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Noto Serif SC"
         ],
         "pages": 8,
-        "ownLines": 162
+        "ownLines": 179
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 101670,
+          "bytes": 102076,
           "alt": "章首页，第 1 页：第一单元 春天来了。"
         },
         {
@@ -61,7 +61,7 @@
           "h": 1413,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 55394,
+          "bytes": 55380,
           "alt": "第 2 页。"
         },
         {
@@ -72,8 +72,8 @@
           "h": 1413,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 79458,
-          "alt": "章首页，第 3 页：第一单元 100以内的加减法。"
+          "bytes": 78382,
+          "alt": "章首页，第 3 页：第一单元 数与运算。"
         },
         {
           "n": 4,
@@ -83,7 +83,7 @@
           "h": 1413,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 22502,
+          "bytes": 38096,
           "alt": "第 4 页。"
         },
         {
@@ -94,7 +94,7 @@
           "h": 1413,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 106464,
+          "bytes": 107032,
           "alt": "章首页，第 1 页：第一单元 春天来了。"
         },
         {
@@ -105,7 +105,7 @@
           "h": 1413,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 51416,
+          "bytes": 51330,
           "alt": "第 2 页。"
         },
         {
@@ -116,8 +116,8 @@
           "h": 1413,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 82850,
-          "alt": "章首页，第 3 页：第一单元 100以内的加减法。"
+          "bytes": 81760,
+          "alt": "章首页，第 3 页：第一单元 数与运算。"
         },
         {
           "n": 8,
@@ -127,7 +127,7 @@
           "h": 1413,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 16382,
+          "bytes": 31920,
           "alt": "第 4 页。"
         }
       ],
@@ -171,14 +171,15 @@
       },
       "sandbox": {
         "file": "chinese-exercise-book.postext",
-        "bytes": 324027,
+        "bytes": 324941,
+        "folio": "9770e233",
         "keep": "first",
         "pages": 4,
         "chapters": [
           {
             "pages": 4,
-            "hash": "61fb9e3233e74c40",
-            "lines": "550790ad1b229cd1"
+            "hash": "b683d5077e8ca0e5",
+            "lines": "fbccd4fc0357b5a4"
           }
         ],
         "warnings": [
@@ -198,6 +199,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -314,6 +316,14 @@
           "headings.levels[].breakBefore",
           "headings.levels[].fontSize",
           "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.cjk",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -354,14 +364,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 236,
-        "designElements": 8,
+        "configLeaves": 304,
+        "designElements": 12,
         "directives": [
           ":::paragraphs",
           ":::exercise",
@@ -427,6 +438,7 @@
           "pdf-fonts",
           "resources",
           "ruby",
+          "screen-overrides",
           "teacher-edition"
         ],
         "suggestedLevel": 3
@@ -448,16 +460,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

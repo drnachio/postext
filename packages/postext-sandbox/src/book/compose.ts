@@ -145,11 +145,7 @@ export function fromBookLine(book: ComposedBook, bookLine: number): { chapterId:
  */
 export function offsetMapperToBuilt(built: string, current: string): (offset: number) => number {
   if (built === current) return (o) => o;
-  const shortest = Math.min(built.length, current.length);
-  let suffix = 0;
-  while (suffix < shortest && built.charCodeAt(built.length - 1 - suffix) === current.charCodeAt(current.length - 1 - suffix)) suffix++;
-  let prefix = 0;
-  while (prefix < shortest - suffix && built.charCodeAt(prefix) === current.charCodeAt(prefix)) prefix++;
+  const { prefix, suffix } = editBetween(built, current);
   const delta = current.length - built.length;
   const builtMiddle = built.length - suffix - prefix;
   return (o) => {
@@ -159,12 +155,40 @@ export function offsetMapperToBuilt(built: string, current: string): (offset: nu
   };
 }
 
+/** The common start and end of two states of a text, the end read first
+ *  (see `offsetMapperToBuilt`). */
+function editBetween(built: string, current: string): { prefix: number; suffix: number } {
+  const shortest = Math.min(built.length, current.length);
+  let suffix = 0;
+  while (suffix < shortest && built.charCodeAt(built.length - 1 - suffix) === current.charCodeAt(current.length - 1 - suffix)) suffix++;
+  let prefix = 0;
+  while (prefix < shortest - suffix && built.charCodeAt(prefix) === current.charCodeAt(prefix)) prefix++;
+  return { prefix, suffix };
+}
+
+/**
+ * Whether `offset` of `current` stands in text typed since `built` that
+ * breaks a line (#2257): a paragraph, an item or a heading the page does
+ * not hold yet. `offsetMapperToBuilt` sets such a caret at the end of the
+ * block before it, which is where the caret is drawn, but that block is
+ * not the one the reader is writing.
+ */
+export function inLinesAhead(built: string, current: string, offset: number): boolean {
+  if (built === current) return false;
+  const { prefix, suffix } = editBetween(built, current);
+  const end = current.length - suffix;
+  return offset > prefix && offset <= end && current.slice(prefix, end).includes('\n');
+}
+
 /** An editor selection in book offsets. */
 export interface BookSelection extends EditorSelection {
   /** The spaces the editor's text holds just before a caret (a collapsed
    *  selection). The layout drops the spaces that end a paragraph: the
    *  caret on the page is set past them all the same (#1714). */
   spacesBefore?: number;
+  /** The caret stands in lines typed since the page was laid out
+   *  (`inLinesAhead`): no block of the page holds it yet. */
+  ahead?: boolean;
 }
 
 /** Shift an editor selection (chapter-local) into book offsets; null when
@@ -175,16 +199,19 @@ export function toBookSelection(book: ComposedBook, chapterId: string, sel: Edit
   const seg = segmentForChapter(book, chapterId);
   if (!seg) return null;
   let toBuilt = (n: number): number => n;
+  let ahead = false;
   if (current !== undefined && sel.head >= 0) {
     const built = book.markdown.slice(seg.start, seg.end);
     if (built !== current) {
       // A later chapter's front matter is blanked in the book.
       const blanked = current.startsWith('---') && !built.startsWith('---');
-      toBuilt = offsetMapperToBuilt(built, blanked ? blankFrontmatter(current) : current);
+      const text = blanked ? blankFrontmatter(current) : current;
+      toBuilt = offsetMapperToBuilt(built, text);
+      ahead = inLinesAhead(built, text, sel.head);
     }
   }
   const clamp = (n: number) => seg.start + Math.max(0, Math.min(toBuilt(n), seg.end - seg.start));
-  const out: BookSelection = { from: clamp(sel.from), to: clamp(sel.to), head: clamp(sel.head) };
+  const out: BookSelection = { from: clamp(sel.from), to: clamp(sel.to), head: clamp(sel.head), ...(ahead ? { ahead } : {}) };
   if (current !== undefined && sel.from === sel.to && sel.head > 0) {
     let spaces = 0;
     while (spaces < sel.head && current.charCodeAt(sel.head - 1 - spaces) === 32) spaces++;

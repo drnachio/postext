@@ -56,4 +56,37 @@ describe('showTextShaped', () => {
     const op = showTextShaped(font, 'l') as unknown as { name: string };
     expect(op.name).toBe('Tj');
   });
+
+  it('flushes the trailing pen adjustment after a final glyph with xOffset (#2252)', async () => {
+    const doc = await PDFDocument.create();
+    doc.registerFontkit(fontkit);
+    const font = await doc.embedFont(readFileSync(FONT_PATH), { subset: false });
+    const embedder = (font as unknown as { embedder: { font: { layout: (...args: unknown[]) => unknown; unitsPerEm: number } } }).embedder;
+    const realLayout = embedder.font.layout.bind(embedder.font);
+    const upem = embedder.font.unitsPerEm;
+    const shift = Math.round(upem * 0.228);
+    // Simulate a cursive font (Playwrite) decomposing 'é' into base 'e' + zero-width acute with negative xOffset.
+    embedder.font.layout = (...args: unknown[]) => {
+      const [text, features] = args;
+      if (text !== 'sé') return realLayout(text, features);
+      return {
+        glyphs: [
+          { id: 10, advanceWidth: Math.round(upem * 0.55), codePoints: [0x73] },
+          { id: 11, advanceWidth: Math.round(upem * 0.444), codePoints: [0x65] },
+          { id: 12, advanceWidth: 0, codePoints: [] },
+        ],
+        positions: [
+          { xAdvance: Math.round(upem * 0.55), xOffset: 0 },
+          { xAdvance: Math.round(upem * 0.444), xOffset: 0 },
+          { xAdvance: 0, xOffset: -shift },
+        ],
+      };
+    };
+    const op = showTextShaped(font, 'sé') as unknown as { args: unknown[] };
+    const items = (op.args[0] as PDFArray).asArray();
+    const nums = items.filter((item): item is PDFNumber => item instanceof PDFNumber).map((n) => n.asNumber());
+    // Leading +228 shifts the mark left over 'e', trailing -228 restores the pen before the next word's space.
+    expect(nums).toEqual([228, -228]);
+    expect(nums.reduce((a, b) => a + b, 0)).toBe(0);
+  });
 });

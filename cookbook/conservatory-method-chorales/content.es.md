@@ -24,7 +24,7 @@ La sensible pide cuidado. En el soprano debe subir a la tónica. En una voz inte
 
 El enlace IV–I forma la cadencia plagal. No tiene sensible y su efecto es más suave; los himnarios la reservan para el *Amén* que sigue a una cadencia perfecta final. A cuatro voces, la tónica es la nota común de los dos acordes y se queda en la misma voz, mientras las otras dos voces superiores bajan por grado conjunto, el sexto grado al quinto y el cuarto al tercero, como en el cuarto compás del :ref{id="ex-cadences" case="lower"}.
 
-Así termina en nuestra armonización el primer verso de *Nun danket alle Gott*. El soprano repite mi sobre do y baja después a re sobre sol (compases 1 y 2 del :ref{id="ex-nun-danket" case="lower"}). La cadencia cae en la parte fuerte y el calderón es breve, de modo que los cantores respiran y siguen: un reposo plagal en mitad de un himno se oye como una coma, no como un punto.
+Así termina en nuestra armonización el primer verso de *Nun danket alle Gott*. El soprano repite el mi —primero sobre la, luego sobre do— y baja después a re sobre sol (compases 1 y 2 del :ref{id="ex-nun-danket" case="lower"}). La cadencia cae en la parte fuerte y el calderón es breve, de modo que los cantores respiran y siguen: un reposo plagal en mitad de un himno se oye como una coma, no como un punto.
 
 ## La semicadencia
 
@@ -41,7 +41,7 @@ El Salmo 134, impreso por primera vez en el Salterio de Ginebra de 1551, cierra 
 ::resource{id="ex-old-hundredth"}
 
 - **Verso 1**: acaba en si sobre sol, una cadencia imperfecta, porque el soprano se detiene en la tercera.
-- **Verso 2**: termina con la cuarta y sexta cadencial y el V, una semicadencia con el retardo en el soprano.
+- **Verso 2**: termina con la cuarta y sexta cadencial y el V, una semicadencia en la que la sexta del soprano resuelve de si a la.
 - **Verso 3**: acaba en fa sostenido–sol sobre re–sol, una cadencia perfecta con la sensible resuelta en el soprano. Como llega antes del último verso, la contesta un cierre aún más firme.
 - **Verso 4**: desciende si–la–sol sobre la cuarta y sexta cadencial, el V y el I, el cierre más completo de los cuatro.
 
@@ -52,7 +52,7 @@ Cantad el bajo mientras un compañero toca las voces superiores: la línea del b
 Cuando el V va al VI en lugar de al I, la cadencia es **rota**. La sensible sigue subiendo a la tónica, pero el bajo asciende un grado hasta el sexto, y la frase que parecía terminada tiene que continuar. Duplicad la tercera del VI (la tónica de la tonalidad) para que la sensible resuelva y las demás voces bajen sin octavas paralelas.
 
 :::callout{type="rule" title="Antes de escribir la cadencia"}
-- Decidid la cadencia a partir de la melodía: las dos últimas notas del soprano solo admiten algunas.
+- Elegid la cadencia a partir de la melodía: las dos últimas notas del soprano solo admiten ciertos cierres.
 - Poned la dominante en estado fundamental en las cadencias perfecta, imperfecta, rota y en la semicadencia.
 - Resolved la sensible hacia arriba en las voces extremas, y la séptima del V^7^ hacia abajo.
 - Revisad las voces extremas: ni quintas ni octavas paralelas ni directas.
@@ -66,14 +66,14 @@ Los compositores usan la cadencia rota para alargar una frase. El :ref{id="ex-de
 
 Todo lo dicho en este capítulo vale en menor, con una condición: la sensible no está en la armadura. En la menor el acorde de dominante es mi–sol sostenido–si, y el sostenido hay que escribirlo cada vez; sin él, el acorde es menor y la cadencia perfecta pierde su atracción. En la cadencia rota la sensible alterada sube a la tónica y el sexto grado, fa, queda en el bajo un semitono por encima de la dominante, así que la contralto o el tenor tienen que evitar la segunda aumentada sol sostenido–fa.
 
-Dos cadencias son propias del modo menor. Un coral en menor termina a menudo en un acorde de tónica mayor, con la tercera elevada en el último momento: es la tercera de picardía, con la que Bach cierra la mayoría de sus corales en menor. Y una semicadencia puede llegar a la dominante desde la primera inversión del IV, con el bajo bajando un semitono del sexto grado al quinto: la semicadencia frigia, frecuente al final de un movimiento lento que precede a uno rápido.
+Dos cadencias son propias del modo menor. Un coral en menor termina a menudo en un acorde de tónica mayor, con la tercera elevada en el último momento: es la tercera de Picardía, con la que Bach cierra la mayoría de sus corales en menor. Y una semicadencia puede llegar a la dominante desde la primera inversión del IV, con el bajo bajando un semitono del sexto grado al quinto: la semicadencia frigia, frecuente al final de un movimiento lento que precede a uno rápido.
 
 ## Ejercicios
 
 1. Escribid las cinco cadencias del :ref{id="ex-cadences" case="lower"} en re mayor y en fa mayor, en posición cerrada y abierta.
 2. Armonizad el primer verso del Salmo 134 con una cadencia perfecta en lugar de la imperfecta. ¿Qué nota de la melodía tiene que cambiar?
-3. Buscad la cadencia del final de cada verso en tres corales a vuestra elección y ponedle nombre.
-4. Reescribid los dos últimos compases del :ref{id="ex-old-hundredth" case="lower"} con un *Amén* plagal tras el acorde final.
+3. Buscad la cadencia del final de cada verso en tres corales a vuestra elección, ponedle nombre y rodead la sensible donde resuelve.
+4. Reescribid los dos últimos compases del :ref{id="ex-old-hundredth" case="lower"} con un *Amén* plagal tras el acorde final, manteniendo la tónica en la misma voz.
 
 :::paragraphs{style="colophon"}
 *Armonía a cuatro voces*, método para los primeros cursos del conservatorio · Compuesto en Crimson Pro, Playfair Display y Fira Sans Condensed (SIL OFL) · Música grabada en Bravura · Melodías de dominio público; armonizaciones y texto originales, CC BY 4.0.

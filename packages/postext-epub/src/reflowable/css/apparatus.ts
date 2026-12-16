@@ -140,12 +140,19 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('aside.pt-callout .pt-chip strong, aside.pt-callout .pt-chip b, aside.pt-callout .pt-chip em, aside.pt-callout .pt-chip i', ['color: inherit']));
   for (const c of config.chipStyles) {
     const cPx = c.fontSize ? px(c.fontSize) : bodyPx;
+    const padX = round(px(c.paddingX, cPx) / cPx);
+    const padT = round(px(c.paddingTop ?? c.paddingY, cPx) / cPx);
+    const padB = round(px(c.paddingBottom ?? c.paddingY, cPx) / cPx);
+    const minW = c.minWidth ? round(px(c.minWidth, cPx) / cPx) : 0;
     out.push(rule(`.${idOf('pt-chip-', c.id)}`, [
       c.backgroundEnabled && color(c.background, 'background-color'),
       // A blank to write on (#1227) is underlined, not boxed.
       px(c.borderWidth) > 0 && `${c.underline ? 'border-bottom' : 'border'}: ${round(px(c.borderWidth) * (96 / dpi))}px ${c.underline ?? 'solid'} ${c.borderColor.hex}`,
       px(c.borderRadius) > 0 && `border-radius: ${round(px(c.borderRadius, cPx) / cPx)}em`,
-      `padding: ${round(px(c.paddingY, cPx) / cPx)}em ${round(px(c.paddingX, cPx) / cPx)}em`,
+      padT === padB ? `padding: ${padT}em ${padX}em` : `padding: ${padT}em ${padX}em ${padB}em`,
+      minW > 0 && `min-width: ${minW}em`,
+      minW > 0 && 'box-sizing: border-box',
+      minW > 0 && 'text-align: center',
       c.fontFamily && fam(c.fontFamily),
       c.fontSize && `font-size: ${round(cPx / bodyPx)}em`,
       c.color && color(c.color),

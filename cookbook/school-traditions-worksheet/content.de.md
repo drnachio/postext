@@ -62,7 +62,7 @@ Der Wassertank der Schule fasst 864 Liter. Vier Klassen teilen sie gerecht auf. 
 :::
 
 :::exercise{type="open" lines="5"}
-Warum sollen wir Wasser sparen? Schreibe zwei Gründe auf.
+Warum sollten wir Wasser sparen? Schreibe zwei Gründe auf.
 
 :::solution
 Süßwasser ist knapp, und es braucht Energie, es zu reinigen und bis in unsere Häuser zu bringen.

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 172 · A Japanese drill with the answers upside down ═══
 // https://postext.dev/en/cookbook/japanese-drill-upside-down-answers
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Klee One, Zen Maru Gothic (SIL OFL 1.1) · Needs postext ≥ 1.63.0
+// Fonts: Klee One, Zen Maru Gothic (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
   loadVerticalAlternates,
@@ -46,15 +46,18 @@ const drill = {
   area: { kind: 'lines', color: col('rule') },
   grid: { rule: col('rule') },
   solutions: { placement: 'inverted', box: 'kotae' },
-  marginTop: em(1.1), marginBottom: em(0.4),
+  marginTop: em(1), marginBottom: em(0.4),
 };
 // 漢字の書き取り: a square □ for one kanji, its reading printed beside it.
 const kaki = { id: 'kaki', extends: 'drill', blank: { extra: em(0.6), minWidth: em(1.6) } };
+// 読みがな: the brackets （　） sit in the text, so the blank inside draws no box.
+const yomi = { id: 'yomi', extends: 'drill',
+  blank: { look: 'none', width: 'answer', extra: em(0.8) } };
 const kotae = { id: 'kotae', title: '', backgroundEnabled: false, border: { enabled: false },
   padding: { top: pt(0), right: pt(0), bottom: pt(0), left: pt(0) },
   body: { fontFamily: ROUND, fontSize: pt(8), lineHeight: pt(12), color: col('muted'),
     firstLineIndent: pt(0) },
-  marginTop: mm(1), marginBottom: mm(2), keepTogether: true };
+  marginTop: mm(1.5), marginBottom: mm(1.5), keepTogether: true };
 // #endregion
 
 // #region header: the drill's band: subject badge, title, the mascot at the far end
@@ -78,17 +81,25 @@ const header = { enabled: true, minHeight: mm(BAND + 3), slot: { elements: [
 ] } };
 // #endregion
 
-let writingMode = 'horizontal-tb'; // 算数 runs across the page
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous scroll, symmetric margins, no print folios.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(12), right: mm(12), mirror: false } },
+  bodyText: { fontSize: pt(11), lineHeight: pt(20) },
+  headings: { levels: [{ level: 1, fontSize: pt(18), breakBefore: { enabled: false },
+    marginBottom: pt(0), advancedDesign: header }] },
+  footer: { elements: [] },
+};
+
+const config = {
   locale: 'ja',
   colorPalette,
   page: { sizePreset: 'custom', width: mm(182), height: mm(257), dpi: 150, // B5
     margins: { top: mm(18), bottom: mm(16), left: mm(16), right: mm(16), mirror: true } },
-  layout: { layoutType: 'single', writingMode },
-  bodyText: { fontFamily: TEXT, fontSize: pt(12), lineHeight: pt(22), color: col('ink'),
+  layout: { layoutType: 'single', writingMode: 'horizontal-tb' }, // 算数 runs across the page
+  bodyText: { fontFamily: TEXT, fontSize: pt(12), lineHeight: pt(21), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     boldFontWeight: 600, // Klee One's heaviest cut
-    textAlign: 'left', firstLineIndent: pt(0) },
+    textAlign: 'left', firstLineIndent: pt(0), avoidRunts: true },
   headings: { fontFamily: ROUND, color: col('ink'), fontWeight: 700, balancing: { enabled: false },
     levels: [{ level: 1, fontSize: pt(20), breakBefore: { parity: 'any' }, marginBottom: pt(0),
       advancedDesign: header }] },
@@ -97,19 +108,20 @@ const config = () => ({
     { id: 'namae', fontFamily: ROUND, fontSize: pt(10), color: col('muted'), textAlign: 'right',
       firstLineIndent: pt(0), marginTop: pt(0), marginBottom: mm(1) },
     { id: 'colophon', fontFamily: ROUND, fontSize: pt(7.5), lineHeight: pt(11), color: col('muted'),
-      textAlign: 'left', firstLineIndent: pt(0), marginTop: mm(5) },
+      textAlign: 'left', firstLineIndent: pt(0), marginTop: mm(3) },
   ],
   chipStyles: [{ id: 'sen', backgroundEnabled: false, underline: 'solid', borderWidth: pt(0.7),
     borderColor: col('muted'), minWidth: mm(40), paddingX: pt(0), paddingY: pt(0) },
   { id: 'waku', backgroundEnabled: false, borderWidth: pt(1), borderColor: col('blue'),
     borderRadius: mm(1.5), minWidth: mm(16), paddingY: em(0.2) }],
   calloutStyles: [kotae],
-  exerciseStyles: [drill, kaki],
+  exerciseStyles: [drill, kaki, yomi],
   header: { elements: [] },
   footer: { elements: [{ kind: 'text', id: 'folio', content: '{pageNumber}', fontFamily: ROUND,
     fontSize: pt(9), fontWeight: 700, color: col('blue'), align: 'center',
     placement: { anchor: { to: 'page', edge: 'bottom' }, offset: { x: mm(0), y: mm(-9) } } }] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.ja.md: the さんすう page, then the こくご page
@@ -122,25 +134,30 @@ const FONTS = {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // Each face loads the files of the characters it sets (gotcha: cjk-fonts-slices); the
-// vertical page also needs each face's upright punctuation.
-await loadFonts(FONTS, markdown);
-await loadCjkFonts(FONTS, markdown, { vertical: true });
-const resources = [];
-for (const id of ['tanuki', 'kitsune']) {
-  await loadImage(`${id}-600.jpg`, asset(id === 'tanuki' ? 'tanuki-600.jpg' : 'kitsune-600.jpg'));
-  resources.push({ id, typeId: 'figure', kind: 'bitmap', createdAt: 0, updatedAt: 0,
-    bitmap: { fileId: `${id}-600.jpg`, format: 'jpeg', width: 600, height: 600 } });
-}
+// vertical page also needs each face's upright punctuation and circled item numbers.
+const glyphText = `${markdown}①②③④`;
+const PICTURES = [['tanuki', 'tanuki-600.jpg'], ['kitsune', 'kitsune-600.jpg']];
+await loadFonts(FONTS, glyphText);
+await Promise.all([
+  loadCjkFonts(FONTS, glyphText, { vertical: true }),
+  ...PICTURES.map(([, file]) => loadImage(file, asset(file))),
+]);
+const resources = PICTURES.map(([id, file]) => ({ id, typeId: 'figure', kind: 'bitmap',
+  createdAt: 0, updatedAt: 0,
+  bitmap: { fileId: file, format: 'jpeg', width: 600, height: 600 } }));
 // #region two-books: one drill across, one in columns, with the same styles
 // Two drill books of one series: arithmetic across, bound on the left; kanji in columns,
 // bound on the right (vertical text binds there by itself).
 const [sansu, kokugo] = markdown.split(/(?=^# 春のことば)/m);
-const build = (text) => withLoadedFonts(() => buildDocument({ markdown: text, resources },
-  config()), { ...kitFonts(FONTS), text: markdown });
+const build = (text, cfg = config) => withLoadedFonts(
+  () => buildDocument({ markdown: text, resources }, cfg),
+  { ...kitFonts(FONTS), text: glyphText },
+);
 const across = await build(sansu);
 // 国語 is set in columns, top to bottom, right to left: the same design, turned.
-writingMode = 'vertical-rl';
-const docs = [across, await build(kokugo)];
+const vertical = await build(kokugo, { ...config,
+  layout: { ...config.layout, writingMode: 'vertical-rl' } });
+const docs = [across, vertical];
 // #endregion
 showBook(docs, { title: t({ ja: '答えがさかさまのドリル', en: 'A Japanese drill, answers upside down',
   es: 'Un cuaderno japonés con las soluciones del revés' }) });

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 163 · Harmony textbook with ABC examples ═════════════
 // https://postext.dev/en/cookbook/harmony-textbook-abc-examples
 // Code: MIT · Text: original (CC BY 4.0) · Music: Greensleeves (traditional, PD)
-// Fonts: Libre Caslon Text & Display, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.66.0
+// Fonts: Libre Caslon Text & Display, Libre Franklin (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, initMusicEngine,
 } from 'https://esm.sh/postext';
@@ -14,7 +14,7 @@ const RECIPE = 'harmony-textbook-abc-examples';
 // #region palette: a conservatory green for the accents, warm ink for text and notes
 const palette = {
   ink: '#1f1c19', // text and notation: a warm near-black
-  accent: '#2f5d4f', // kickers, rules, Roman numerals in the table
+  accent: '#2f5d4f', // kickers, rules, table header, key-term labels
   tint: '#edf2ef', // the box of key terms
   rule: '#c3cfc9', // hairlines
   muted: '#5c6863', // running heads, colophon
@@ -92,6 +92,12 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'bottom', 
 // #endregion
 
 const config = {
+  // Screen edition (htmlViewer.overrides): symmetric margins, no print heads or folios.
+  htmlViewer: { overrides: {
+    page: { margins: { left: mm(18), right: mm(18), mirror: false } },
+    header: { elements: [] },
+    footer: { elements: [] },
+  } },
   locale: t({ en: 'en-us', es: 'es' }), // the language the text is hyphenated in
   colorPalette,
   page: {
@@ -120,7 +126,7 @@ const config = {
     marginTop: pt(0), marginBottom: pt(0) },
   paragraphStyles: [
     { id: 'colophon', fontFamily: LABEL, fontSize: pt(7), lineHeight: pt(10),
-      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
+      color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD * 0.7) },
   ],
   calloutStyles: [
     { id: 'terms', title: t({ en: 'Key terms', es: 'Términos clave' }), background: col('tint'),
@@ -133,8 +139,9 @@ const config = {
   ],
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('accent'), headerColor: col('paper'), headerFontFamily: LABEL,
-    headerFontSize: pt(7.5), bodyFontFamily: 'Libre Caslon Text', bodyFontSize: pt(9),
-    bodyColor: col('ink'), cellPadding: mm(1.4) },
+    headerFontSize: pt(7.5), headerTextTransform: 'uppercase', headerLetterSpacing: pt(1),
+    bodyFontFamily: 'Libre Caslon Text', bodyFontSize: pt(8.8), bodyColor: col('ink'),
+    cellPadding: mm(1.1) },
   scoreStyle,
   header,
   footer,
@@ -147,7 +154,7 @@ const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookboo
 const FONTS = {
   'Libre Caslon Text': ['400', '400i', '700'],
   'Libre Caslon Display': ['400'],
-  'Libre Franklin': ['600', '700'],
+  'Libre Franklin': ['400', '400i', '600', '700'],
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────

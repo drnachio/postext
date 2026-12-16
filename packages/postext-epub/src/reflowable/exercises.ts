@@ -19,9 +19,10 @@ const n = (v: number): string => String(Math.round(v * 100) / 100);
  *  its width in ems of the text (`bodyCssPx`, the text's size in CSS
  *  pixels): the box is set that wide, so a reader's larger text draws it
  *  larger (#1244). */
-export function drawnBoxSvg(block: VDTBlock, dpi: number, bodyCssPx = 16): { svg: string; width: number; height: number; em: number } {
+export function drawnBoxSvg(block: VDTBlock, dpi: number, bodyCssPx = 16, mirrored = false): { svg: string; width: number; height: number; em: number } {
   const { x: ox, y: oy, width: bw, height: bh } = block.bbox;
   const scale = 96 / (dpi || 96);
+  const flipX = (x: number, w: number) => (mirrored ? bw - x - w : x);
   const parts: string[] = [];
   for (const b of (block.designOverlay?.blocks ?? []) as VDTDesignBlock[]) {
     if (b.kind === 'path') {
@@ -33,22 +34,29 @@ export function drawnBoxSvg(block: VDTBlock, dpi: number, bodyCssPx = 16): { svg
         if (b.stroke.cap && b.stroke.cap !== 'butt') attrs.push(`stroke-linecap="${b.stroke.cap}"`);
         if (b.stroke.join && b.stroke.join !== 'miter') attrs.push(`stroke-linejoin="${b.stroke.join}"`);
       }
-      parts.push(`<path ${attrs.join(' ')}/>`);
+      const el = `<path ${attrs.join(' ')}/>`;
+      parts.push(mirrored ? `<g transform="translate(${n(bw)} 0) scale(-1 1)">${el}</g>` : el);
     } else if (b.kind === 'rule') {
       const w = b.direction === 'vertical' ? b.thicknessPx : b.bbox.width;
       const h = b.direction === 'vertical' ? b.bbox.height : b.thicknessPx;
-      parts.push(`<rect x="${n(b.bbox.x - ox)}" y="${n(b.bbox.y - oy)}" width="${n(w)}" height="${n(h)}" fill="${xmlAttr(b.color)}"/>`);
+      parts.push(`<rect x="${n(flipX(b.bbox.x - ox, w))}" y="${n(b.bbox.y - oy)}" width="${n(w)}" height="${n(h)}" fill="${xmlAttr(b.color)}"/>`);
     } else if (b.kind === 'text') {
       for (const line of b.lines) {
         if (!line.text.trim()) continue;
+        const x = flipX(b.bbox.x - ox + line.xOffset, line.width);
+        const y = line.baselineY - oy;
+        const isRtl = b.direction === 'rtl' || Boolean(line.runs?.some((r) => r.rtl));
+        const pos = isRtl
+          ? `x="${n(x + line.width)}" y="${n(y)}" text-anchor="start" direction="rtl" unicode-bidi="isolate"`
+          : `x="${n(x)}" y="${n(y)}"`;
         parts.push(
-          `<text x="${n(b.bbox.x - ox + line.xOffset)}" y="${n(line.baselineY - oy)}" fill="${xmlAttr(b.color)}" style="font:${xmlAttr(b.fontString)};white-space:pre">${xmlText(line.text)}</text>`,
+          `<text ${pos} fill="${xmlAttr(b.color)}" style="font:${xmlAttr(b.fontString)};white-space:pre">${xmlText(line.text)}</text>`,
         );
       }
     }
   }
   const width = bw * scale;
   const height = bh * scale;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="pt-ex-drawing" width="${n(width)}" height="${n(height)}" viewBox="0 0 ${n(bw)} ${n(bh)}">${parts.join('')}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="pt-ex-drawing" direction="ltr" width="${n(width)}" height="${n(height)}" viewBox="0 0 ${n(bw)} ${n(bh)}">${parts.join('')}</svg>`;
   return { svg, width, height, em: Math.round((width / Math.max(1, bodyCssPx)) * 1000) / 1000 };
 }

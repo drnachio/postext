@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "org-chart-from-modules",
-  "sourceHash": "3535e83fe72c8a6b25497a3680be492328aeb124f708ba1f49f8733303a66e67",
+  "sourceHash": "ecaefeebf6b05e4941efa4c1cbd9aaf3bf1cd4f4b793f682bade905419e4d592",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.561Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T02:22:16.616Z",
   "variants": {
     "en": {
-      "hash8": "28189b6f",
-      "vdtHash": "c37ad7af345d423018c1f508f6f5c1e51ebb0752",
+      "hash8": "f1b6bb67",
+      "vdtHash": "5d0ceb1806153368cd8642934a79b5cb36235003",
       "timings": {
-        "importMs": 871,
-        "fontsMs": 151,
-        "buildMs": 142,
-        "totalMs": 2033,
+        "importMs": 560,
+        "fontsMs": 123,
+        "buildMs": 81,
+        "totalMs": 1353,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Source Serif 4"
         ],
         "pages": 2,
-        "ownLines": 174
+        "ownLines": 185
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 59230,
+          "bytes": 59374,
           "alt": "Page 1: How your town hall is run."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 142276,
+          "bytes": 142342,
           "alt": "Page 2: Where to find us."
         }
       ],
@@ -84,18 +84,18 @@
       },
       "pdf": {
         "file": "org-chart-from-modules.pdf",
-        "bytes": 994711,
+        "bytes": 994910,
         "pages": 2
       },
       "sandbox": {
         "file": "org-chart-from-modules.postext",
-        "bytes": 986228,
+        "bytes": 987398,
         "folio": "90508e83",
         "chapters": [
           {
             "pages": 2,
-            "hash": "113086fa87f08876",
-            "lines": "71a1db5b63c18a87"
+            "hash": "524197790b0e34f5",
+            "lines": "bd1796c977c8ba55"
           }
         ]
       },
@@ -110,6 +110,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -204,6 +207,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.pageTemplates",
           "layout",
           "layout.layoutType",
           "locale",
@@ -262,14 +271,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "pageTemplates",
           "resourceTypes"
         ],
-        "configLeaves": 409,
-        "designElements": 7,
+        "configLeaves": 571,
+        "designElements": 10,
         "directives": [
           "::::page",
           ":::frame",
@@ -318,7 +328,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -333,26 +344,11 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
           {
             "check": "C40",
             "severity": "info",
             "detail": "every element came back to its source: 36 block, 36 frame, 67 line"
-          },
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Day centre Lunches, workshops and a minibus”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
           },
           {
             "check": "vdt",
@@ -378,13 +374,13 @@
       }
     },
     "es": {
-      "hash8": "3ea8f3b2",
-      "vdtHash": "8cc6248d596f4e385aee2385b478af6e098b8098",
+      "hash8": "2a1f34bf",
+      "vdtHash": "3c4189eef7d1b43bc863180b1457f1afe23f33d2",
       "timings": {
-        "importMs": 1178,
-        "fontsMs": 326,
-        "buildMs": 88,
-        "totalMs": 2638,
+        "importMs": 569,
+        "fontsMs": 121,
+        "buildMs": 81,
+        "totalMs": 1370,
         "builds": 1
       },
       "specimen": {
@@ -405,7 +401,7 @@
           "Source Serif 4"
         ],
         "pages": 2,
-        "ownLines": 174
+        "ownLines": 185
       },
       "pages": [
         {
@@ -427,7 +423,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 146110,
+          "bytes": 146314,
           "alt": "Página 2: Dónde encontrarnos."
         }
       ],
@@ -451,18 +447,18 @@
       },
       "pdf": {
         "file": "org-chart-from-modules.pdf",
-        "bytes": 994582,
+        "bytes": 994613,
         "pages": 2
       },
       "sandbox": {
         "file": "org-chart-from-modules.postext",
-        "bytes": 986878,
+        "bytes": 988075,
         "folio": "90508e83",
         "chapters": [
           {
             "pages": 2,
-            "hash": "0eca42d884ed3f92",
-            "lines": "3f68b73ecbe56972"
+            "hash": "b0d7df4a7958d430",
+            "lines": "d937101626f8758a"
           }
         ]
       },
@@ -477,6 +473,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -571,6 +570,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.page",
+          "htmlViewer.overrides.pageTemplates",
           "layout",
           "layout.layoutType",
           "locale",
@@ -629,14 +634,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "pageTemplates",
           "resourceTypes"
         ],
-        "configLeaves": 409,
-        "designElements": 7,
+        "configLeaves": 571,
+        "designElements": 10,
         "directives": [
           "::::page",
           ":::frame",
@@ -685,7 +691,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -705,16 +712,6 @@
             "check": "C40",
             "severity": "info",
             "detail": "every element came back to its source: 36 block, 36 frame, 67 line"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

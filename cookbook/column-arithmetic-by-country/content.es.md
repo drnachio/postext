@@ -5,7 +5,7 @@ subtitle: "Cuaderno de cálculo"
 
 # Las cuatro operaciones {unidad="Unidad 3" nombre="Nombre" fecha="Fecha"}
 
-:::exercise{type="gaps"}
+:::exercise{type="gaps" style="mental"}
 Calcula mentalmente y escribe el resultado.
 
 :::columns{count=3}
@@ -22,7 +22,7 @@ Calcula mentalmente y escribe el resultado.
 :::
 
 :::exercise{type="arithmetic"}
-Coloca las cifras en columna y suma.
+Calcula estas sumas.
 
 - 4567 + 2385
 - 3528 + 1764
@@ -30,7 +30,7 @@ Coloca las cifras en columna y suma.
 :::
 
 :::exercise{type="arithmetic"}
-Resta y comprueba con una suma.
+Resta y comprueba el resultado con una suma.
 
 - 7302 − 2865
 - 5040 − 1376
@@ -54,14 +54,22 @@ Divide. Cuando la división no sea exacta, escribe también el resto.
 - 638 : 3
 :::
 
-:::exercise{type="open" lines="6"}
-Una caja de lápices de colores cuesta 3,75 €. ¿Cuánto cuestan cuatro cajas? Si pagas con un billete de 20 €, ¿cuánto te devuelven?
+:::exercise{type="open" lines="5"}
+Una caja de lápices de colores cuesta 3,75 €. ¿Cuánto cuestan cuatro cajas? Si pagas con un billete de 20 €, ¿cuánto te devuelven?
 
 :::solution
-Cuatro cajas cuestan 3,75 € × 4 = 15 €. Te devuelven 20 € − 15 € = 5 €.
+Cuatro cajas: 3,75 € × 4 = 15 €. Te devuelven 20 € − 15 € = 5 €.
+:::
+:::
+
+:::exercise{type="open" lines="5"}
+En la panadería hornean 145 magdalenas y las guardan en cajas de 6. ¿Cuántas cajas completas llenan? ¿Cuántas magdalenas sobran?
+
+:::solution
+Llenan 24 cajas (145 : 6 = 24). Sobra 1 magdalena.
 :::
 :::
 
 :::paragraphs{style="colofon"}
-Compuesto en Lexend y Fira Sans (SIL OFL) · Texto original (CC BY 4.0)
+Compuesto en Fira Sans y Lexend (SIL OFL) · Texto original (CC BY 4.0)
 :::

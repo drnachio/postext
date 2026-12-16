@@ -5,7 +5,7 @@
   "status": "published",
   "chapter": "textbooks",
   "order": 80,
-  "level": 2,
+  "level": 3,
   "genres": [
     "workbook",
     "textbook"
@@ -46,8 +46,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -426,9 +426,27 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-18",
-  "updated": "2026-10-31",
+  "updated": "2026-12-16",
   "downloads": {
     "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 100
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#bf4630"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "gaps": []
 }

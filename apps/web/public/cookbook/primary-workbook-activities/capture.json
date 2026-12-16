@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "primary-workbook-activities",
-  "sourceHash": "52262dab7d56a6db2957026a011f689da8261ffa55633bb0f43e24e1612b1738",
+  "sourceHash": "33951e709e388d10d0b3d6697dba1394ea0823164cf80c43c3944b12ec82c8b7",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.661Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T03:40:00.979Z",
   "variants": {
     "en": {
-      "hash8": "70ecae07",
-      "vdtHash": "904867e08942e4632e5e01a32f2a36c0de82b4f9",
+      "hash8": "14febbfb",
+      "vdtHash": "ee1a6cfa3cc0c29b7a602fde1bf915c2350ad011",
       "timings": {
-        "importMs": 2076,
-        "fontsMs": 433,
-        "buildMs": 16,
-        "totalMs": 4228,
+        "importMs": 775,
+        "fontsMs": 54,
+        "buildMs": 62,
+        "totalMs": 1628,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Grandstander"
         ],
         "pages": 4,
-        "ownLines": 182
+        "ownLines": 179
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 117424,
+          "bytes": 117786,
           "alt": "Opening page 1: Animals with backbones."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 71858,
+          "bytes": 71976,
           "alt": "Page 2."
         },
         {
@@ -114,18 +114,24 @@
       },
       "pdf": {
         "file": "primary-workbook-activities.pdf",
-        "bytes": 286266,
+        "bytes": 286265,
         "pages": 4
       },
       "sandbox": {
         "file": "primary-workbook-activities.postext",
-        "bytes": 250084,
+        "bytes": 253021,
+        "folio": "b939603e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "cc15f965e6075219",
-            "lines": "8949a252859684e4"
+            "hash": "d96aaa6e4e5969d4",
+            "lines": "a81a6da74788b9e1"
           }
+        ],
+        "warnings": [
+          "exerciseOverflow",
+          "exerciseOverflow",
+          "exerciseOverflow"
         ]
       },
       "detected": {
@@ -167,7 +173,6 @@
           "calloutStyles[].border",
           "calloutStyles[].border.color",
           "calloutStyles[].border.enabled",
-          "calloutStyles[].border.style",
           "calloutStyles[].border.width",
           "calloutStyles[].borderRadius",
           "calloutStyles[].id",
@@ -286,6 +291,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -333,6 +344,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -340,8 +352,8 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 344,
-        "designElements": 10,
+        "configLeaves": 407,
+        "designElements": 14,
         "directives": [
           ":::callout",
           ":::exercise",
@@ -405,7 +417,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -422,36 +435,26 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "sandbox",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "book in several languages: en, es"
           },
           {
             "check": "sandbox",
             "severity": "info",
-            "detail": "book in several languages: es left out (the resources differ when read back)"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: es left out (the resources differ when read back)"
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "dc731448",
-      "vdtHash": "cb616056d7247850423121be4cbdebe9cf3229ba",
+      "hash8": "f4cd666f",
+      "vdtHash": "536e6f784ec0bd02e00f4c3dcc8caeb225412214",
       "timings": {
-        "importMs": 1187,
-        "fontsMs": 208,
-        "buildMs": 20,
-        "totalMs": 4349,
+        "importMs": 771,
+        "fontsMs": 47,
+        "buildMs": 62,
+        "totalMs": 1626,
         "builds": 1
       },
       "specimen": {
@@ -472,7 +475,7 @@
           "Grandstander"
         ],
         "pages": 4,
-        "ownLines": 182
+        "ownLines": 179
       },
       "pages": [
         {
@@ -483,7 +486,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 119514,
+          "bytes": 120834,
           "alt": "Página de apertura 1: Los animales vertebrados."
         },
         {
@@ -505,7 +508,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 55536,
+          "bytes": 55390,
           "alt": "Página 3."
         },
         {
@@ -548,18 +551,24 @@
       },
       "pdf": {
         "file": "primary-workbook-activities.pdf",
-        "bytes": 288112,
+        "bytes": 288155,
         "pages": 4
       },
       "sandbox": {
         "file": "primary-workbook-activities.postext",
-        "bytes": 250441,
+        "bytes": 253318,
+        "folio": "b939603e",
         "chapters": [
           {
             "pages": 4,
-            "hash": "9471f71161643105",
-            "lines": "c9ffda4b71f914c5"
+            "hash": "61e4b9e1bf297161",
+            "lines": "a3c107f96d381fe3"
           }
+        ],
+        "warnings": [
+          "exerciseOverflow",
+          "exerciseOverflow",
+          "exerciseOverflow"
         ]
       },
       "detected": {
@@ -601,7 +610,6 @@
           "calloutStyles[].border",
           "calloutStyles[].border.color",
           "calloutStyles[].border.enabled",
-          "calloutStyles[].border.style",
           "calloutStyles[].border.width",
           "calloutStyles[].borderRadius",
           "calloutStyles[].id",
@@ -720,6 +728,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -767,6 +781,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -774,8 +789,8 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 344,
-        "designElements": 10,
+        "configLeaves": 407,
+        "designElements": 14,
         "directives": [
           ":::callout",
           ":::exercise",
@@ -839,7 +854,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -856,24 +872,14 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "sandbox",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",
             "severity": "info",
-            "detail": "book in several languages: en left out (the resources differ when read back)"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: en left out (the resources differ when read back)"
+            "detail": "book in several languages: es, en"
           }
         ]
       }
