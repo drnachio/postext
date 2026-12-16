@@ -28,7 +28,7 @@ Un diseño de título en una página vertical se coloca a lo largo de su columna
 
 <Excerpt region="two-books" />
 
-La configuración es una función, así que cada composición recibe su propio objeto, y entre una y otra solo cambia `writingMode`. En vertical, el cuaderno de 国語 se encuaderna por la derecha él solo; `showBook` pone cada cuaderno a su lado del lomo. El texto va en Klee One, una letra de libro de texto, y las etiquetas en Zen Maru Gothic; las dos cargan su puntuación vertical para los paréntesis de la página de kanji. En la página de kanji cada `[[{春|はる}]]` imprime su lectura a la derecha de su caja, donde va el furigana junto a una línea vertical; el estilo `kaki` estrecha la caja a un solo kanji.
+Los dos cuadernos comparten un único objeto `config`, y la composición vertical solo sustituye `layout.writingMode` por `'vertical-rl'`. En vertical, el cuaderno de 国語 se encuaderna por la derecha él solo; `showBook` pone cada cuaderno a su lado del lomo. El texto va en Klee One, una letra de libro de texto, y las etiquetas en Zen Maru Gothic; las dos cargan su puntuación vertical para los paréntesis de la página de kanji. En la página de kanji cada `[[{春|はる}]]` imprime su lectura a la derecha de su caja, donde va el furigana junto a una línea vertical; `kaki` ajusta la caja a un solo kanji y `yomi` oculta la caja dentro de los paréntesis impresos de las lecturas.
 
 ## Variantes
 

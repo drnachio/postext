@@ -28,7 +28,7 @@ Auf einer senkrechten Seite liegt die Gestaltung einer Überschrift entlang ihre
 
 <Excerpt region="two-books" />
 
-Die Konfiguration ist eine Funktion, also bekommt jeder Satzlauf sein eigenes Objekt, und zwischen beiden ändert sich nur `writingMode`. Senkrecht gesetzt, bindet das 国語-Heft von selbst rechts; `showBook` legt jedes Heft auf seine Seite des Rückens. Der Text steht in Klee One, einer Schulbuchschrift, die Etiketten in Zen Maru Gothic; beide laden ihre senkrechte Zeichensetzung für die Klammern der Kanji-Seite. Auf der Kanji-Seite druckt jedes `[[{春|はる}]]` seine Lesung rechts neben sein Kästchen, wo Furigana an einer senkrechten Zeile stehen; der Stil `kaki` macht das Kästchen so schmal wie ein Kanji.
+Beide Hefte teilen ein einziges `config`-Objekt, und der senkrechte Satzlauf überschreibt nur `layout.writingMode` mit `'vertical-rl'`. Senkrecht gesetzt, bindet das 国語-Heft von selbst rechts; `showBook` legt jedes Heft auf seine Seite des Rückens. Der Text steht in Klee One, einer Schulbuchschrift, die Etiketten in Zen Maru Gothic; beide laden ihre senkrechte Zeichensetzung für die Klammern der Kanji-Seite. Auf der Kanji-Seite druckt jedes `[[{春|はる}]]` seine Lesung rechts neben sein Kästchen, wo Furigana an einer senkrechten Zeile stehen; `kaki` bemisst das Kästchen auf ein Kanji, und `yomi` blendet den Rahmen innerhalb der gedruckten Klammern der Leseaufgaben aus.
 
 ## Varianten
 
