@@ -401,7 +401,8 @@ export function lineItems(line: VDTLine, ctx: InlineContext, segments = line.seg
       // The bases of one annotation share a `<ruby>`, their readings
       // alternating with them (#428).
       const group = seg.ruby && raw.startsWith('<ruby') ? rubyGroupOf(seg.ruby) : undefined;
-      const item: RawItem = { t: 'raw', xhtml: raw, ...(link ? { link } : {}), ...lvlOf(seg), ...(group !== undefined ? { ruby: group } : {}) };
+      // Chip placeholders (\uE1A0) are PUA/LTR; omit their placeholder bidi level (#2266).
+      const item: RawItem = { t: 'raw', xhtml: raw, ...(link ? { link } : {}), ...(seg.chip ? {} : lvlOf(seg)), ...(group !== undefined ? { ruby: group } : {}) };
       const last = out[out.length - 1];
       if (!(last?.t === 'raw' && joinRuby(last, item))) out.push(item);
       first = false;

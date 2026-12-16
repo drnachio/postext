@@ -36,7 +36,7 @@
       "opener-design",
       "heading-attributes",
       "design-images",
-      "color-palette",
+      "screen-overrides",
       "pdf-export"
     ]
   },
@@ -50,8 +50,8 @@
     "arabic-fonts-subset"
   ],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -82,6 +82,24 @@
         6,
         6
       ]
+    }
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 90
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#b9542a"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
     }
   },
   "credits": {
@@ -119,7 +137,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-24",
-  "updated": "2026-10-31",
+  "updated": "2026-12-16",
   "related": [
     "handwriting-workbook",
     "maghreb-edition-european-digits",

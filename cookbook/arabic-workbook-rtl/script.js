@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 173 · An Arabic workbook, right to left ═══════════════
 // https://postext.dev/en/cookbook/arabic-workbook-rtl
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Noto Naskh Arabic, Baloo Bhaijaan 2 (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Noto Naskh Arabic, Baloo Bhaijaan 2 (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -47,30 +47,36 @@ const tamrin = {
   grid: { fontFamily: TEXT, rule: col('leaf'), uppercase: false }, // Arabic has no capitals
   answers: { color: col('leaf'), fontFamily: TEXT },
   solutions: { box: 'hulul' },
-  marginTop: em(1.1), marginBottom: em(0.5),
+  marginTop: em(1.1), marginBottom: em(0.6),
 };
 // The solutions where :::solutions stands: at the end of the unit.
 const exercises = { solutions: { placement: 'directive' } };
 // #endregion
 
-
 // #region opener: the garden to the bleed, the unit's tab and its title under it
 const BAND = 170 / 2.4; // mm: the painting's height at the page's width
-const opener = { enabled: true, minHeight: mm(BAND - 20 + 13), slot: { elements: [
-  { kind: 'image', id: 'picture', resourceId: '{attr.pic}', decorative: true, reserve: false,
-    placement: { anchor: { to: 'page', edge: 'top-left' },
-      size: { width: mm(170), height: mm(BAND) } } },
-  // In the flow of a right-to-left page 'left' is the start of the line: the right.
-  { kind: 'text', id: 'unit', content: '{attr.kicker}', fontFamily: LABEL, fontSize: pt(11),
-    fontWeight: 700, color: col('paper'), align: 'left',
-    box: { backgroundColor: col('accent'), borderRadius: mm(1.5),
-      padding: { top: mm(0.6), bottom: mm(0.4), left: mm(2.4), right: mm(2.4) } },
-    placement: { anchor: { to: 'container', edge: 'top-left' },
-      offset: { x: mm(0), y: mm(BAND - 20 + 3) } } },
-  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: LABEL, fontSize: pt(30),
-    fontWeight: 700, color: col('ink'), align: 'left',
-    placement: { anchor: { to: '#unit', edge: 'right-of' }, offset: { x: mm(4), y: mm(-5) } } },
-] } };
+const unitOpener = (pic, y, titlePt) => ({ enabled: true, minHeight: mm(y + 14),
+  slot: { elements: [
+    { kind: 'image', id: 'picture', resourceId: '{attr.pic}', decorative: true, reserve: false,
+      placement: pic },
+    // In the flow of a right-to-left page 'left' is the start of the line: the right.
+    { kind: 'text', id: 'unit', content: '{attr.kicker}', fontFamily: LABEL, fontSize: pt(11),
+      fontWeight: 700, color: col('paper'), align: 'left',
+      box: { backgroundColor: col('accent'), borderRadius: mm(1.5),
+        padding: { top: mm(0.6), bottom: mm(0.4), left: mm(2.4), right: mm(2.4) } },
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        offset: { x: mm(0), y: mm(y) } } },
+    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: LABEL, fontSize: pt(titlePt),
+      fontWeight: 700, color: col('ink'), align: 'left',
+      placement: { anchor: { to: '#unit', edge: 'right-of' },
+        offset: { x: mm(4), y: mm(-5) } } },
+    { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1), color: col('leaf'),
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        offset: { x: mm(0), y: mm(y + 11.5) }, size: { width: 'fill' } } },
+  ] } });
+const opener = unitOpener(
+  { anchor: { to: 'page', edge: 'top-left' }, size: { width: mm(170), height: mm(BAND) } },
+  BAND - 20 + 3, 30);
 // #endregion
 
 // Folios at the foot's outer corner: running heads stay physical, so each side is named.
@@ -86,8 +92,18 @@ const footer = { elements: [
   foot('title-r', '{chapterTitle}', 'odd', 'bottom-right', -24, { align: 'right' }),
 ] };
 
-let edition = {}; // what the second build below changes: the Maghreb edition's locale
-const config = () => ({
+// Screen edition (htmlViewer.overrides): symmetric margins, fitted banner, no print folios.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16), left: mm(10), right: mm(10), mirror: false } },
+  bodyText: { fontSize: pt(12), lineHeight: pt(20), textAlign: 'left' },
+  headings: { levels: [{ level: 1, fontSize: pt(26), breakBefore: { enabled: false },
+    marginTop: mm(4), marginBottom: mm(0),
+    advancedDesign: unitOpener({ anchor: { to: 'container', edge: 'top-left' },
+      size: { width: 'fill', height: mm(56) } }, 59, 26) }] },
+  footer: { elements: [] },
+};
+
+const config = {
   locale: 'ar', // the Mashriq edition: ١ ٢ ٣
   colorPalette,
   exerciseStyles: [tamrin],
@@ -98,10 +114,10 @@ const config = () => ({
   bodyText: { fontFamily: TEXT, fontSize: pt(13), lineHeight: pt(22), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: pt(0), hyphenation: { enabled: false },
-    avoidWidows: true, avoidOrphans: true },
+    avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: LABEL, color: col('ink'), fontWeight: 700,
     balancing: { enabled: false },
-    levels: [{ level: 1, fontSize: pt(30), breakBefore: { parity: 'any' },
+    levels: [{ level: 1, fontSize: pt(30), breakBefore: { parity: 'any' }, marginBottom: mm(0),
       advancedDesign: opener }] },
   orderedLists: { numberFormat: 'arabic', color: col('ink'), fontWeight: 700 },
   paragraphStyles: [
@@ -123,12 +139,12 @@ const config = () => ({
       padding: { top: mm(3), right: mm(4), bottom: mm(3.5), left: mm(4) },
       titleStyle: { fontFamily: LABEL, fontSize: pt(13), fontWeight: 700, color: col('leaf') },
       body: { fontSize: pt(11), lineHeight: pt(19), color: col('ink'), firstLineIndent: pt(0) },
-      marginTop: mm(6), marginBottom: mm(2), keepTogether: false },
+      marginTop: mm(8), marginBottom: mm(2), keepTogether: false },
   ],
   header: { elements: [] },
   footer,
-  ...edition,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.ar.md: one text for both editions
@@ -141,18 +157,22 @@ const FONTS = {
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadFonts(FONTS, markdown);
-// Each Arabic face's letters live in a file of their own (gotcha: arabic-fonts-subset).
-await loadArabicFonts(FONTS, markdown);
-await loadImage('garden-1600.jpg', asset('garden-1600.jpg'));
+await Promise.all([
+  // Each Arabic face's letters live in a file of their own (gotcha: arabic-fonts-subset).
+  loadArabicFonts(FONTS, markdown),
+  loadImage('garden-1600.jpg', asset('garden-1600.jpg')),
+]);
 const resources = [{ id: 'garden', typeId: 'figure', kind: 'bitmap', createdAt: 0, updatedAt: 0,
   bitmap: { fileId: 'garden-1600.jpg', format: 'jpeg', width: 1600, height: 667 } }];
 // #region editions: one text, two editions: Mashriq digits, then Maghreb digits
 // Both are bound on the right and read from the right; only the locale changes.
-const build = () => withLoadedFonts(() => buildDocument({ markdown, resources }, config()),
-  { ...kitFonts(FONTS), text: markdown });
-const mashriq = await build();
-edition = { locale: 'ar-MA' }; // the same book for Morocco: European digits, still right to left
-const docs = [mashriq, await build()];
+const build = (locale) => withLoadedFonts(
+  () => buildDocument({ markdown, resources }, { ...config, locale }),
+  { ...kitFonts(FONTS), text: markdown },
+);
+const mashriq = await build(config.locale);
+const maghreb = await build('ar-MA'); // for Morocco: European digits, still right to left
+const docs = [mashriq, maghreb];
 // #endregion
 showBook(docs, { title: t({ ar: 'كراسة تمارين عربية', en: 'An Arabic workbook, right to left',
   es: 'Un cuaderno de ejercicios árabe, de derecha a izquierda' }) });

@@ -304,4 +304,31 @@ describe('an Arabic book', () => {
     const ltr = await render([layOut('A *book* title.')], { metadata: { title: 'Book', language: 'en' } });
     expect(ltr.css).not.toMatch(/em, i \{[^}]*font-style: normal/);
   });
+
+  it('does not wrap RTL exercise chips in dir="ltr" isolates (#2266)', async () => {
+    const md = [
+      ':::exercise{columns=3}',
+      'اختر الإجابة.',
+      '',
+      '1. تحتاج النبتة إلى:',
+      '   - [ ] الحجارة',
+      '   - [x] الماء',
+      '   - [ ] الرمل',
+      ':::',
+      '',
+      ':::exercise{bank}',
+      'أكمل الفراغ.',
+      '',
+      '::bank[الملح]',
+      '',
+      'زرعت سلمى [[الليمون]] قرب [[النافذة]].',
+      ':::',
+    ].join('\n');
+    const { chapter } = await render([layOut(md, arabic)]);
+    expect(chapter).not.toContain('<span dir="ltr"><span class="pt-chip');
+    expect(chapter).toContain('>أ)</span>');
+    expect(chapter).toContain('>ب)</span>');
+    expect(chapter).toContain('>ج)</span>');
+    expect(chapter).toContain('>الليمون</span>');
+  });
 });
