@@ -384,7 +384,7 @@ Verfügt die Vorlage über ein `grid`, wird ein Rahmen über seine Rasterzelle p
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td>Mit <code>'allow'</code> nimmt der Rahmen nicht an Überlappungsprüfungen teil: Weder <code>frameCovered</code> (egal ob darüber oder darunter gezeichnet) noch <code>frameOutsideArea</code> wird für ihn ausgelöst. Praktisch für gewollte Grafiküberlagerungen oder Abzeichen, die halb über eine Karte hinausragen. Siehe <a href="#warnungen-zu-überlappung-wiederholung-und-modulen">Warnungen zu Überlappung, Wiederholung und Modulen</a>. Seit postext 1.48.</td>
+      <td>Mit <code>'allow'</code> nimmt der Rahmen nicht an Überlappungsprüfungen teil: Weder <code>frameCovered</code> (egal ob darüber oder darunter gezeichnet) noch <code>frameOutsideArea</code> wird für ihn ausgelöst. Seit postext 1.139 nimmt es ihn auch aus <code>decorationOverlap</code> heraus. Praktisch für gewollte Grafiküberlagerungen oder Abzeichen, die halb über eine Karte hinausragen. Siehe <a href="#warnungen-zu-überlappung-wiederholung-und-modulen">Warnungen zu Überlappung, Wiederholung und Modulen</a>. Seit postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -554,6 +554,12 @@ Läuft der Text eines Rahmens über die Reihenhöhe hinaus, fordert der Rahmen s
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>In der Dekoration einer zusammengesetzten Seite: Hält ein an einem Rahmen verankertes Element an dessen ursprünglicher Vorlagenposition fest – unabhängig von Textwachstum oder Gruppenumbruch. Wird in Kopf- und Fußzeilen sowie Überschriftengestaltungen ignoriert.</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code> (Textelement der Dekoration)</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>In der Dekoration einer zusammengesetzten Seite: <code>'allow'</code> nimmt dieses Textelement aus der Prüfung <code>decorationOverlap</code> heraus, etwa für ein Wasserzeichen oder eine große Ziffer, die bewusst hinter dem Text steht. Wird in Kopf- und Fußzeilen sowie Überschriftengestaltungen ignoriert. Seit postext 1.139.</td>
     </tr>
   </tbody>
 </table>
@@ -1316,6 +1322,11 @@ Im Gegensatz zu statischen Vorlagenprüfungen entstehen diese Warnungen erst bei
       <td><code>frameOutsideArea</code></td>
       <td>Ein Rahmen überschreitet die ihn begrenzende Zone: Text über das Endformat, Füllung oder Bilder über den Anschnitt, oder ein verankertes Element über den umgebenden Rahmen bzw. die Gruppe (bei einem 9-Punkte-Anker an <code>'#name'</code> innerhalb dieses Kastens). Nennt die überschrittene Grenze (<code>past</code>) und den Überstand (<code>excessMm</code>). Siehe <a href="/de/docs/composed-pages#frameoutsidearea">Zusammengesetzte Seiten › frameOutsideArea</a>.</td>
       <td>Übernehmen Sie einen Vorschlag: <code>maxHeight</code> am überlaufenden Rahmen setzen, <code>minHeight</code> des umschließenden Rahmens erhöhen, <code>overflow.continueIn: 'next-page'</code> mit geringerer Höhe wählen oder ein <code>move</code> anwenden. Ein Abzeichen, das absichtlich über seine Karte hinausragt, erhält <code>overlap: 'allow'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>Der Inhalt eines Rahmens trifft auf ein Textelement der Vorlagendekoration: Beide Texte werden übereinander gedruckt, oder Füllung oder Bild eines Rahmens verdecken einen Dekorationstext, der unter den Rahmen gezeichnet wird. Meist ein Rahmen mit <code>height: 'auto'</code>, der nach einer Bearbeitung oder Übersetzung mit seinem Text gewachsen ist. Nennt den Rahmen, das Dekorationselement (<code>element</code>, <code>elementPath</code>), die ersten Wörter beider und die Fläche (<code>overlapMm2</code>). Siehe <a href="/de/docs/composed-pages#decorationoverlap">Zusammengesetzte Seiten › decorationOverlap</a>. Seit postext 1.139.</td>
+      <td>Versetzen Sie den Dekorationstext, geben Sie dem Rahmen eine <code>maxHeight</code> oder kürzen Sie den Text. Bei gewollter Überlagerung setzen Sie <code>overlap: 'allow'</code> am Textelement der Dekoration oder am Rahmen.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

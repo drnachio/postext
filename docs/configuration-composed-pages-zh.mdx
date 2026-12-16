@@ -384,7 +384,7 @@ const config: PostextConfig = {
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td>设为 <code>'allow'</code> 可将该框豁免于重叠检查：无论它压在别的框上方还是下方，都不会报出 <code>frameCovered</code>，自身越界也不会触发 <code>frameOutsideArea</code>，适用于故意压在文字上的插画或半悬在卡片边缘的徽章。详见<a href="#重叠重复与模块的警告">重叠、重复与模块的警告</a>。自 postext 1.48 起。</td>
+      <td>设为 <code>'allow'</code> 可将该框豁免于重叠检查：无论它压在别的框上方还是下方，都不会报出 <code>frameCovered</code>，自身越界也不会触发 <code>frameOutsideArea</code>（自 postext 1.139 起也不参与 <code>decorationOverlap</code>），适用于故意压在文字上的插画或半悬在卡片边缘的徽章。详见<a href="#重叠重复与模块的警告">重叠、重复与模块的警告</a>。自 postext 1.48 起。</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -554,6 +554,12 @@ groups: [{ name: 'actividad', kind: 'stack', gap: { value: 3, unit: 'mm' }, fram
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>仅用于模板页装饰：让锚定到某个框的元素停留在模板最初放置该框的位置，无视框的内容增减或组内重排。在页眉、页脚与标题设计中忽略。</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code>（装饰文字元素）</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>仅用于模板页装饰：设为 <code>'allow'</code> 可让该文字元素不参与 <code>decorationOverlap</code> 检查，适用于有意压在正文后面的水印或大号数字。在页眉、页脚与标题设计中忽略。自 postext 1.139 起。</td>
     </tr>
   </tbody>
 </table>
@@ -1316,6 +1322,11 @@ anchors: [
       <td><code>frameOutsideArea</code></td>
       <td>框超出了允许的边界：文字超出裁切线、底色或图片超出出血线，或者框的任意部分溢出了它所锚定在内的父框或组（通过 <code>'#name'</code> 的九点锚点定位在该容器内时）。警告会标明越过了哪条边界（<code>past</code>）以及超出多少（<code>excessMm</code>）。详见<a href="/zh/docs/composed-pages#frameoutsidearea">模板页 › frameOutsideArea</a>。</td>
       <td>采纳系统建议：为溢出的框设定 <code>maxHeight</code>、提高外层框的 <code>minHeight</code>、减小高度并搭配 <code>overflow.continueIn: 'next-page'</code>，或应用建议的 <code>move</code>。若是特意悬在卡片边缘外的徽章，请设 <code>overlap: 'allow'</code>。</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>框的内容碰到了模板装饰中的文字元素：两段文字叠印在一起，或者画在各框之下的装饰文字被某个框的底色或图片挡住。通常是设为 <code>height: 'auto'</code> 的框在编辑或翻译后随文字变长所致。警告会标明框、装饰元素（<code>element</code>、<code>elementPath</code>）、双方开头的文字以及重叠面积（<code>overlapMm2</code>）。详见<a href="/zh/docs/composed-pages#decorationoverlap">模板页 › decorationOverlap</a>。自 postext 1.139 起。</td>
+      <td>移动装饰文字、为框设定 <code>maxHeight</code>，或缩短文字。若叠放是有意的，请在该装饰文字元素或框上设 <code>overlap: 'allow'</code>。</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

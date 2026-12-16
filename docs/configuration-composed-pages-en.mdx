@@ -384,7 +384,7 @@ If the template defines a `grid`, a frame is placed using its `grid` cell; other
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td>Set to <code>'allow'</code> to opt this frame out of overlap checks: neither <code>frameCovered</code> (whether this frame sits above or below the other) nor <code>frameOutsideArea</code> is raised for it. Useful for intentional art overlays or badges that hang halfway off a card. See <a href="#overlap-repeat-and-module-warnings">Overlap, repeat and module warnings</a>. Since postext 1.48.</td>
+      <td>Set to <code>'allow'</code> to opt this frame out of overlap checks: neither <code>frameCovered</code> (whether this frame sits above or below the other) nor <code>frameOutsideArea</code> is raised for it. Since postext 1.139 it also leaves the frame out of <code>decorationOverlap</code>. Useful for intentional art overlays or badges that hang halfway off a card. See <a href="#overlap-repeat-and-module-warnings">Overlap, repeat and module warnings</a>. Since postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -554,6 +554,12 @@ If a frame's text overflows the row's height, it automatically negotiates extra 
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>On composed-page decoration: keeps an element anchored to a frame locked at that frame's original template position, ignoring content growth or group reflow. Ignored on headers, footers, and heading designs.</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code> (decoration text element)</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>On composed-page decoration: <code>'allow'</code> leaves this text element out of the <code>decorationOverlap</code> check, for a watermark or a large numeral laid behind the text on purpose. Ignored on headers, footers, and heading designs. Since postext 1.139.</td>
     </tr>
   </tbody>
 </table>
@@ -1316,6 +1322,11 @@ Unlike static template checks, these warnings arise during layout or from page M
       <td><code>frameOutsideArea</code></td>
       <td>A frame extends beyond its allowed boundary: text past the trim box, fills or images past bleed, or any part spilling outside a parent frame or group it is anchored inside (a 9-point anchor on <code>'#name'</code> inside that box). Reports which boundary was crossed (<code>past</code>) and by how much (<code>excessMm</code>). See <a href="/en/docs/composed-pages#frameoutsidearea">Composed pages › frameOutsideArea</a>.</td>
       <td>Apply a suggested fix: add <code>maxHeight</code> to the overflowing frame, raise <code>minHeight</code> on its enclosing frame, use <code>overflow.continueIn: 'next-page'</code> with a shorter height, or apply a <code>move</code>. For badges intentionally overhanging a card edge, set <code>overlap: 'allow'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>A frame's content meets a text element of the template's decoration: their texts print over each other, or a frame's fill or picture hides a decoration text painted beneath the frames. Usually a frame with <code>height: 'auto'</code> that grew with its text after an edit or a translation. Reports the frame, the decoration element (<code>element</code>, <code>elementPath</code>), the first words of each and the area (<code>overlapMm2</code>). See <a href="/en/docs/composed-pages#decorationoverlap">Composed pages › decorationOverlap</a>. Since postext 1.139.</td>
+      <td>Move the decoration text, give the frame a <code>maxHeight</code>, or shorten the text. For intended layering, set <code>overlap: 'allow'</code> on the decoration text element or on the frame.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

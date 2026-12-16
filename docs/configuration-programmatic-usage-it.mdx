@@ -236,6 +236,11 @@ Entrambi i campi vengono omessi quando non c’è nulla da segnalare. Ogni avvis
       <td>La cornice viene disegnata nella sua posizione; tutto ciò che supera il rifilo viene tagliato in stampa.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>Il contenuto di una cornice di una pagina composta tocca un elemento di testo della decorazione del modello (<code>template</code>, <code>frame</code>, <code>configPath</code>, <code>element</code>, <code>elementPath</code>, <code>decorationText</code>, <code>text</code>, <code>overlapMm2</code>, <code>fenceIndex</code>, <code>locale</code>). Segnalato durante l’impaginazione con <code>pageIndex</code>, che punta al contenuto della cornice. <code>overlap: 'allow'</code> sull’elemento o sulla cornice esclude la coppia. Da postext 1.139.</td>
+      <td>Entrambi vengono disegnati come definiti; i testi si stampano uno sopra l’altro, oppure il testo della decorazione resta nascosto sotto la cornice.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>Una pagina composta omette un folio o una testatina (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> o <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) presente invece su <code>drawnOn</code> delle <code>siblings</code> pagine sorelle che condividono modello e lato (fronte o retro): in particolare un elemento di testo in <code>header</code> o <code>footer</code>, oppure una decorazione che legge <code>&#123;pageNumber&#125;</code>, un nome corrente o <code>&#123;attr.x&#125;</code>. Sono escluse le pagine il cui blocco disattiva l’elemento tramite <code>when</code> / <code>unless</code> o il cui slot ne è privo; servono almeno due pagine sorelle che lo disegnino. Emesso durante l’impaginazione con <code>pageIndex</code>, puntando al blocco della pagina. Da postext 1.53.</td>
       <td>La pagina viene stampata senza quell’elemento. Imposta sul blocco l’attributo atteso, oppure disattiva l’elemento intenzionalmente con <code>when</code> o <code>unless</code>.</td>

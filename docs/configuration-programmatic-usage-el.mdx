@@ -236,6 +236,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>Το πλαίσιο σχεδιάζεται στη θέση του· ό,τι εξέχει πέρα από το κομμένο μέγεθος κόβεται στην εκτύπωση.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>Το περιεχόμενο ενός πλαισίου κειμένου σε στοιχειοθετημένη σελίδα αγγίζει ένα στοιχείο κειμένου της διακόσμησης του προτύπου (<code>template</code>, <code>frame</code>, <code>configPath</code>, <code>element</code>, <code>elementPath</code>, <code>decorationText</code>, <code>text</code>, <code>overlapMm2</code>, <code>fenceIndex</code>, <code>locale</code>). Εκπέμπεται κατά τη σελιδοποίηση με <code>pageIndex</code> και δείχνει στο περιεχόμενο του πλαισίου. Το <code>overlap: 'allow'</code> στο στοιχείο ή στο πλαίσιο εξαιρεί το ζεύγος. Από το postext 1.139.</td>
+      <td>Και τα δύο σχεδιάζονται όπως ορίζονται· τα κείμενα τυπώνονται το ένα πάνω στο άλλο, ή το κείμενο της διακόσμησης μένει κρυμμένο κάτω από το πλαίσιο.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>Μια στοιχειοθετημένη σελίδα παραλείπει τον αριθμό σελίδας ή μια τρέχουσα κεφαλίδα (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> ή <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) που σχεδιάζεται σε <code>drawnOn</code> από τις <code>siblings</code> ομόλογες σελίδες του ίδιου προτύπου και της ίδιας πλευράς — είτε ως κείμενο <code>header</code>/<code>footer</code> είτε ως διακόσμηση που διαβάζει <code>&#123;pageNumber&#125;</code>, ένα τρέχον όνομα ή <code>&#123;attr.x&#125;</code>. Σελίδες των οποίων το μπλοκ σελίδας απενεργοποιεί το στοιχείο (<code>when</code> / <code>unless</code>), ή που δεν διαθέτουν τέτοιο στοιχείο στη θέση τους, δεν προσμετρώνται· απαιτούνται τουλάχιστον δύο σελίδες που το σχεδιάζουν. Εκπέμπεται κατά τη σελιδοποίηση, με το <code>pageIndex</code>, και δείχνει το μπλοκ σελίδας. Από το postext 1.53.</td>
       <td>Η σελίδα τυπώνεται χωρίς το στοιχείο. Ορίστε στο μπλοκ σελίδας το χαρακτηριστικό που αναμένει το στοιχείο, ή απενεργοποιήστε το σκόπιμα με <code>when</code> ή <code>unless</code>.</td>

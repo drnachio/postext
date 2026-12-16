@@ -387,7 +387,7 @@ Para ver como o conteúdo é distribuído entre os blocos, encadeado e ajustado 
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td><code>'allow'</code> isenta o bloco das verificações de sobreposição: nem <code>frameCovered</code> (esteja ele por cima ou por baixo de outro bloco) nem <code>frameOutsideArea</code> são emitidos para ele. Útil para ilustrações que devem invadir o texto ou selos que transbordam da borda de um cartão de propósito. Veja <a href="#avisos-de-sobreposição-repetição-e-módulos">Avisos de sobreposição, repetição e módulos</a>. Desde o postext 1.48.</td>
+      <td><code>'allow'</code> isenta o bloco das verificações de sobreposição: nem <code>frameCovered</code> (esteja ele por cima ou por baixo de outro bloco) nem <code>frameOutsideArea</code> são emitidos para ele. Desde o postext 1.139, também o deixa fora de <code>decorationOverlap</code>. Útil para ilustrações que devem invadir o texto ou selos que transbordam da borda de um cartão de propósito. Veja <a href="#avisos-de-sobreposição-repetição-e-módulos">Avisos de sobreposição, repetição e módulos</a>. Desde o postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -557,6 +557,12 @@ Se o texto de um bloco ultrapassar a altura da fileira, esse bloco pede mais lar
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>Na decoração de uma página composta: mantém um elemento ancorado a um bloco exatamente na posição original do modelo, ignorando deslocamentos do conteúdo ou do grupo. Ignorado em cabeços, rodapés e estilos de título.</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code> (elemento de texto da decoração)</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>Na decoração de uma página composta: <code>'allow'</code> deixa este elemento de texto fora da verificação <code>decorationOverlap</code>, para uma marca-d’água ou um numeral grande posto atrás do texto de propósito. Ignorado em cabeços, rodapés e estilos de título. Desde o postext 1.139.</td>
     </tr>
   </tbody>
 </table>
@@ -1310,6 +1316,11 @@ Estes avisos dependem da diagramação ou do Markdown de cada página — por is
       <td><code>frameOutsideArea</code></td>
       <td>Um bloco extrapola seus limites: texto além do refile, fundo/imagens além da sangria ou qualquer parte saindo do bloco ou grupo ao qual está ancorado internamente (uma âncora de nove pontos em <code>'#name'</code> cujo ponto cai dentro dessa caixa). <code>past</code> informa o limite e <code>excessMm</code> o excesso. Veja <a href="/pt/docs/composed-pages#frameoutsidearea">Páginas compostas › frameOutsideArea</a>.</td>
       <td>Aplique uma proposta: defina um <code>maxHeight</code> no bloco, um <code>minHeight</code> no bloco-âncora, use <code>overflow.continueIn: 'next-page'</code> com altura menor ou aplique o <code>move</code> calculado. Selos projetados para sair parcialmente da borda devem usar <code>overlap: 'allow'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>O conteúdo de um bloco toca um elemento de texto da decoração do modelo: os dois textos são impressos um sobre o outro, ou o fundo ou uma imagem de um bloco esconde um texto da decoração pintado por baixo dos blocos. Em geral é um bloco com <code>height: 'auto'</code> que cresceu com o texto após uma edição ou tradução. Informa o bloco, o elemento da decoração (<code>element</code>, <code>elementPath</code>), as primeiras palavras de cada um e a área (<code>overlapMm2</code>). Veja <a href="/pt/docs/composed-pages#decorationoverlap">Páginas compostas › decorationOverlap</a>. Desde o postext 1.139.</td>
+      <td>Mude o texto da decoração de lugar, defina um <code>maxHeight</code> no bloco ou encurte o texto. Para uma sobreposição intencional, use <code>overlap: 'allow'</code> no elemento de texto da decoração ou no bloco.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

@@ -236,6 +236,11 @@ Em todos os avisos, os campos opcionais são omitidos quando não há informaç�
       <td>O quadro é pintado na posição configurada; tudo o que exceder o refile é aparado.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>O conteúdo de um quadro de página composta toca um elemento de texto da decoração do modelo (<code>template</code>, <code>frame</code>, <code>configPath</code>, <code>element</code>, <code>elementPath</code>, <code>decorationText</code>, <code>text</code>, <code>overlapMm2</code>, <code>fenceIndex</code>, <code>locale</code>). Emitido na diagramação com <code>pageIndex</code>, apontando para o conteúdo do quadro. <code>overlap: 'allow'</code> no elemento ou no quadro deixa o par de fora. Desde o postext 1.139.</td>
+      <td>Ambos são pintados como definidos; os textos saem impressos um sobre o outro, ou o texto da decoração fica escondido sob o quadro.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>Uma página composta não exibe um fólio ou cabeço (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> ou <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) que <code>drawnOn</code> das <code>siblings</code> páginas irmãs do mesmo modelo e do mesmo lado exibem: seja um texto de <code>header</code> ou <code>footer</code>, seja um texto de decoração que lê <code>&#123;pageNumber&#125;</code>, um cabeço corrente ou <code>&#123;attr.x&#125;</code>. Não conta se o contêiner desativa o elemento (<code>when</code> / <code>unless</code>) nem se o slot não o possui; são necessárias pelo menos duas páginas irmãs que o exibam. Emitido na diagramação com <code>pageIndex</code>, apontando para o contêiner da página. Desde o postext 1.53.</td>
       <td>A página é impressa sem esse elemento. Defina no contêiner o atributo esperado pelo elemento ou desative-o explicitamente ali com <code>when</code> ou <code>unless</code>.</td>

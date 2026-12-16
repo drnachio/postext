@@ -382,7 +382,7 @@ const config: PostextConfig = {
       <td><code>overlap</code></td>
       <td><code>'check' | 'allow'</code></td>
       <td><code>'check'</code></td>
-      <td>تستثني القيمة <code>'allow'</code> هذا الإطار من فحوص التداخل: فلا يصدر <code>frameCovered</code> لأي زوج يكون طرفًا فيه (سواء رُسم فوق الإطار الآخر أم تحته)، ولا يصدر عنه <code>frameOutsideArea</code>. يُستعمل ذلك للرسوم المقصود وضعها فوق النص، أو لشارة بارزة عمدًا خارج حدود بطاقتها. انظر <a href="#تحذيرات-التداخل-والتكرار-والوحدات">تحذيرات التداخل والتكرار والوحدات</a>. منذ postext 1.48.</td>
+      <td>تستثني القيمة <code>'allow'</code> هذا الإطار من فحوص التداخل: فلا يصدر <code>frameCovered</code> لأي زوج يكون طرفًا فيه (سواء رُسم فوق الإطار الآخر أم تحته)، ولا يصدر عنه <code>frameOutsideArea</code>. ومنذ postext 1.139 تُخرجه كذلك من <code>decorationOverlap</code>. يُستعمل ذلك للرسوم المقصود وضعها فوق النص، أو لشارة بارزة عمدًا خارج حدود بطاقتها. انظر <a href="#تحذيرات-التداخل-والتكرار-والوحدات">تحذيرات التداخل والتكرار والوحدات</a>. منذ postext 1.48.</td>
     </tr>
     <tr>
       <td><code>remove</code></td>
@@ -550,6 +550,12 @@ groups: [{ name: 'actividad', kind: 'stack', gap: { value: 3, unit: 'mm' }, fram
       <td><code>boolean</code></td>
       <td><code>false</code></td>
       <td>في زخرفة الصفحة المركّبة: يثبّت العنصر المربوط بإطار في الموضع الذي يرسمه القالب لذلك الإطار، بصرف النظر عن تمدّد محتوى الإطار أو حركة مجموعته. ويُهمَل في الترويسات والتذييلات وتصاميم العناوين.</td>
+    </tr>
+    <tr>
+      <td><code>overlap</code> (عنصر نص في الزخرفة)</td>
+      <td><code>'check' | 'allow'</code></td>
+      <td><code>'check'</code></td>
+      <td>في زخرفة الصفحة المركّبة: تُخرج القيمة <code>'allow'</code> هذا العنصر النصي من فحص <code>decorationOverlap</code>، لعلامة مائية أو رقم كبير موضوع خلف النص عمدًا. ويُهمَل في الترويسات والتذييلات وتصاميم العناوين. منذ postext 1.139.</td>
     </tr>
   </tbody>
 </table>
@@ -1290,6 +1296,11 @@ anchors: [
       <td><code>frameOutsideArea</code></td>
       <td>خروج إطار عن حدود ما يحتويه: تجاوز نصه لخط القصّ، أو تجاوز تعبئته أو صوره لمنطقة النزف، أو خروج أي جزء منه عن الإطار أو المجموعة المثبَّت داخلهما (عبر إحدى المراسي التسع على <code>'#name'</code> التي تقع نقطتها داخل الصندوق). يبيّن <code>past</code> الحدَّ المتجاوَز، ويبيّن <code>excessMm</code> مقدار الزيادة. انظر <a href="/ar/docs/composed-pages#frameoutsidearea">الصفحات المركّبة › frameOutsideArea</a>.</td>
       <td>طبّق أحد المقترحات: تعيين <code>maxHeight</code> للإطار، أو رفع <code>minHeight</code> للإطار الحاوي، أو تفعيل <code>overflow.continueIn: 'next-page'</code> مع ارتفاع أصغر، أو تطبيق <code>move</code>. أما الشارة المعلّقة خارج بطاقتها عمدًا فتأخذ <code>overlap: 'allow'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>يلامس محتوى إطار عنصرًا نصيًا من زخرفة القالب: فيُطبع النصان أحدهما فوق الآخر، أو تحجب تعبئة إطار أو صورته نصَّ زخرفة مرسومًا تحت الإطارات. وغالبًا ما يكون السبب إطارًا ارتفاعه <code>height: 'auto'</code> تمدّد مع نصه بعد تحرير أو ترجمة. يذكر الإطار وعنصر الزخرفة (<code>element</code> و<code>elementPath</code>) وأولى كلمات كلٍّ منهما والمساحة (<code>overlapMm2</code>). انظر <a href="/ar/docs/composed-pages#decorationoverlap">الصفحات المركّبة › decorationOverlap</a>. منذ postext 1.139.</td>
+      <td>انقل نص الزخرفة، أو عيّن <code>maxHeight</code> للإطار، أو اختصر النص. وللتراكب المقصود اضبط <code>overlap: 'allow'</code> على عنصر نص الزخرفة أو على الإطار.</td>
     </tr>
     <tr>
       <td><code>repeatOverflow</code></td>

@@ -236,6 +236,11 @@ Cada avís s'identifica pel camp `kind`. Els avisos de contingut inclouen la pos
       <td>El marc es pinta tal qual; tot el que surt del tall queda retallat.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>El contingut d'un marc de pàgina composta toca un element de text de la decoració de la plantilla (<code>template</code>, <code>frame</code>, <code>configPath</code>, <code>element</code>, <code>elementPath</code>, <code>decorationText</code>, <code>text</code>, <code>overlapMm2</code>, <code>fenceIndex</code>, <code>locale</code>). Emès durant la maquetació amb <code>pageIndex</code>, apuntant al contingut del marc. <code>overlap: 'allow'</code> a l'element o al marc deixa fora la parella. Des de postext 1.139.</td>
+      <td>Tots dos es pinten tal com estan definits; els textos s'imprimeixen l'un sobre l'altre, o el text de la decoració queda amagat sota el marc.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>Una pàgina composta omet un foli o titolet (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> o <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) que sí que apareix en <code>drawnOn</code> de les <code>siblings</code> pàgines germanes de la mateixa plantilla i costat —un text de <code>header</code> o <code>footer</code>, o una decoració que llegeix <code>&#123;pageNumber&#125;</code>, un titolet corrent o <code>&#123;attr.x&#125;</code>. S'exclouen pàgines on el bloc apaga l'element (<code>when</code> / <code>unless</code>) o on aquella posició no el defineix; calen almenys dues pàgines que el dibuixin. Emès durant la maquetació amb <code>pageIndex</code>, assenyalant el bloc de pàgina. Des de postext 1.53.</td>
       <td>La pàgina s'imprimeix sense l'element. Afegeix al bloc l'atribut que necessita, o desactiva'l explícitament amb <code>when</code> o <code>unless</code>.</td>

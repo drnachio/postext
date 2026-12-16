@@ -236,6 +236,11 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>يُرسم الإطار في موضعه المحدّد، ويُقصّ ما يتعدّى خط القصّ.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>محتوى إطار في صفحة مركّبة يلامس عنصرًا نصيًا من زخرفة القالب (<code>template</code> و<code>frame</code> و<code>configPath</code> و<code>element</code> و<code>elementPath</code> و<code>decorationText</code> و<code>text</code> و<code>overlapMm2</code> و<code>fenceIndex</code> و<code>locale</code>). يصدر أثناء التنضيد مع <code>pageIndex</code> مشيرًا إلى محتوى الإطار. وتُخرج <code>overlap: 'allow'</code> على العنصر أو الإطار هذا الزوج من الفحص. منذ postext 1.139.</td>
+      <td>يُرسم كلاهما كما حُدِّد؛ فيُطبع النصان أحدهما فوق الآخر، أو يبقى نص الزخرفة محجوبًا تحت الإطار.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>صفحة مركّبة لا ترسم رقم صفحة أو ترويسة جارية (<code>template</code>، <code>elementId</code>، <code>slot</code>: <code>'header'</code> أو <code>'footer'</code> أو <code>'decoration'</code>، و<code>folio</code>، و<code>side</code>، و<code>drawnOn</code>، و<code>siblings</code>) رغم أنّ <code>drawnOn</code> من صفحات القالب نفسه والجهة نفسها (من أصل <code>siblings</code>) ترسمه: سواء كان نصًا في <code>header</code> أو <code>footer</code>، أو نصًا في الزخرفة يقرأ <code>&#123;pageNumber&#125;</code> أو اسمًا جاريًا أو <code>&#123;attr.x&#125;</code>. تُستثنى الصفحات التي تعطّل العنصر صراحةً عبر <code>when</code> / <code>unless</code> أو لا تتضمّن ذلك العنصر في خانتها، ويشترط وجود صفحتين على الأقل ترسمانه. يصدر أثناء التنضيد مرفقًا بـ<code>pageIndex</code> ويشير إلى كتلة الصفحة. منذ postext 1.53.</td>
       <td>تُطبع الصفحة من دون ذلك العنصر. عالج الأمر بضبط السمة التي يقرؤها العنصر في تلك الكتلة، أو تعطيله عمدًا عبر <code>when</code> أو <code>unless</code>.</td>

@@ -239,6 +239,11 @@ Los avisos se reparten en dos listas (ambas se omiten cuando no hay nada que se�
       <td>El marco se pinta donde está y cualquier parte fuera del corte se guillotinaria al imprimir.</td>
     </tr>
     <tr>
+      <td><code>decorationOverlap</code></td>
+      <td>El contenido de un marco compuesto toca un elemento de texto de la decoración de la plantilla (<code>template</code>, <code>frame</code>, <code>configPath</code>, <code>element</code>, <code>elementPath</code>, <code>decorationText</code>, <code>text</code>, <code>overlapMm2</code>, <code>fenceIndex</code>, <code>locale</code>). Lo genera la maquetación con <code>pageIndex</code>, apuntando al contenido del marco. Con <code>overlap: 'allow'</code> en el elemento o en el marco la pareja queda excluida (desde postext 1.139).</td>
+      <td>Los dos se pintan tal como están definidos: los textos se imprimen uno sobre otro, o el texto de la decoración queda oculto bajo el marco.</td>
+    </tr>
+    <tr>
       <td><code>folioMissing</code></td>
       <td>Una página compuesta omite un folio o titulillo (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> o <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) que sí aparece en <code>drawnOn</code> de las otras <code>siblings</code> páginas equivalentes del mismo lado —ya sea en <code>header</code>/<code>footer</code> o en un texto de decoración con <code>&#123;pageNumber&#125;</code>, un titulillo dinámico o <code>&#123;attr.x&#125;</code>—. No salta si el bloque apaga el elemento con <code>when</code> / <code>unless</code> ni si faltan al menos dos páginas hermanas que sí lo pinten. Señala la línea de apertura con <code>pageIndex</code> (desde postext 1.53).</td>
       <td>La página sale sin ese elemento. Añade el atributo que espera el marcador o desactívalo explícitamente con <code>when</code> o <code>unless</code>.</td>
