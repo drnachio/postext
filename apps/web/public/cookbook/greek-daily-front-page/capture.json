@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "greek-daily-front-page",
-  "sourceHash": "7205045b5172a91c7f7664161ad5fb2f3901a4891fe6e4c1f328b411ead441ac",
+  "sourceHash": "5259df540fe4d178a0942e34358cd4ad6b69328a5816f4c08f9b6d7287bb0f03",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:51.634Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T19:30:03.406Z",
   "variants": {
     "en": {
-      "hash8": "c5b1843b",
-      "vdtHash": "b0bc044bc7935e2712eeda477a1454e55c4cc50f",
+      "hash8": "03a87844",
+      "vdtHash": "f74fcae3a627953176c5b61edfeb45c6e8a83b93",
       "timings": {
-        "importMs": 3850,
-        "fontsMs": 29,
-        "buildMs": 156,
-        "totalMs": 7202,
+        "importMs": 1148,
+        "fontsMs": 45,
+        "buildMs": 118,
+        "totalMs": 2220,
         "builds": 1
       },
       "specimen": {
@@ -37,11 +37,12 @@
         },
         "families": [
           "Fira Sans Condensed",
+          "Fira Sans Condensed@tnum",
           "GFS Didot",
           "Noto Serif"
         ],
         "pages": 1,
-        "ownLines": 160
+        "ownLines": 169
       },
       "pages": [
         {
@@ -52,8 +53,8 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 147486,
-          "alt": "Opening page 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
+          "bytes": 164198,
+          "alt": "Opening page 1: Ο Φάρος. Ο φάρος χθες το βράδυ. Το πρώτο φως από τον παλιό φακό πάνω από τον κόλπο. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
         }
       ],
       "spreads": [
@@ -76,18 +77,18 @@
       },
       "pdf": {
         "file": "greek-daily-front-page.pdf",
-        "bytes": 66972,
+        "bytes": 281143,
         "pages": 1
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 44782,
-        "folio": "7d33b710",
+        "bytes": 247495,
+        "folio": "be3f1771",
         "chapters": [
           {
             "pages": 1,
-            "hash": "aa832adfdea0bf87",
-            "lines": "15f8e72c6345bcb6"
+            "hash": "86a37984adaebed4",
+            "lines": "55a6fcf81fad489c"
           }
         ]
       },
@@ -101,6 +102,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -113,6 +117,7 @@
           "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
@@ -123,6 +128,7 @@
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
           "calloutStyles[].id",
@@ -133,6 +139,7 @@
           "calloutStyles[].padding.left",
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
+          "calloutStyles[].placement",
           "calloutStyles[].span",
           "calloutStyles[].titleStyle",
           "calloutStyles[].titleStyle.color",
@@ -184,6 +191,13 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.columnCount",
           "layout.columnRule",
@@ -238,6 +252,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -253,6 +268,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -260,8 +276,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 280,
-        "designElements": 7,
+        "configLeaves": 411,
+        "designElements": 12,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -272,11 +288,21 @@
           "{attrs}"
         ],
         "resources": {
-          "svg": 1,
-          "bitmap": 0,
+          "svg": 0,
+          "bitmap": 1,
           "table": 1
         },
         "fonts": [
+          {
+            "family": "Fira Sans Condensed@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Fira Sans Condensed",
             "weight": 400,
@@ -313,7 +339,7 @@
           "callout-columns",
           "callout-styles",
           "column-rule",
-          "floated-callouts",
+          "figure-styles",
           "heading-attributes",
           "heading-styles",
           "inline-embeds",
@@ -326,6 +352,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes"
         ],
@@ -342,27 +369,7 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -377,13 +384,13 @@
       }
     },
     "es": {
-      "hash8": "bb9fa6e0",
-      "vdtHash": "a2b24a959de7eb8ba608cc60a5551fc882bff224",
+      "hash8": "3c906285",
+      "vdtHash": "aa192e6ab19296362d765365f95c7d1f7af06b27",
       "timings": {
-        "importMs": 2552,
-        "fontsMs": 27,
-        "buildMs": 119,
-        "totalMs": 4343,
+        "importMs": 1144,
+        "fontsMs": 50,
+        "buildMs": 123,
+        "totalMs": 2223,
         "builds": 1
       },
       "specimen": {
@@ -403,11 +410,12 @@
         },
         "families": [
           "Fira Sans Condensed",
+          "Fira Sans Condensed@tnum",
           "GFS Didot",
           "Noto Serif"
         ],
         "pages": 1,
-        "ownLines": 160
+        "ownLines": 169
       },
       "pages": [
         {
@@ -418,8 +426,8 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 147796,
-          "alt": "Página de apertura 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
+          "bytes": 164368,
+          "alt": "Página de apertura 1: Ο Φάρος. Ο φάρος χθες το βράδυ. Το πρώτο φως από τον παλιό φακό πάνω από τον κόλπο. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
         }
       ],
       "spreads": [
@@ -442,18 +450,18 @@
       },
       "pdf": {
         "file": "greek-daily-front-page.pdf",
-        "bytes": 66812,
+        "bytes": 281116,
         "pages": 1
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 44793,
-        "folio": "7d33b710",
+        "bytes": 247506,
+        "folio": "be3f1771",
         "chapters": [
           {
             "pages": 1,
-            "hash": "3b3fd2dabb9781e2",
-            "lines": "fcea7d90dfd45dbe"
+            "hash": "98a48b1002914acc",
+            "lines": "ecc3136bb24a763d"
           }
         ]
       },
@@ -467,6 +475,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -479,6 +490,7 @@
           "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
@@ -489,6 +501,7 @@
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
           "calloutStyles[].id",
@@ -499,6 +512,7 @@
           "calloutStyles[].padding.left",
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
+          "calloutStyles[].placement",
           "calloutStyles[].span",
           "calloutStyles[].titleStyle",
           "calloutStyles[].titleStyle.color",
@@ -550,6 +564,13 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.columnCount",
           "layout.columnRule",
@@ -604,6 +625,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -619,6 +641,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -626,8 +649,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 280,
-        "designElements": 7,
+        "configLeaves": 411,
+        "designElements": 12,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -638,11 +661,21 @@
           "{attrs}"
         ],
         "resources": {
-          "svg": 1,
-          "bitmap": 0,
+          "svg": 0,
+          "bitmap": 1,
           "table": 1
         },
         "fonts": [
+          {
+            "family": "Fira Sans Condensed@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Fira Sans Condensed",
             "weight": 400,
@@ -679,7 +712,7 @@
           "callout-columns",
           "callout-styles",
           "column-rule",
-          "floated-callouts",
+          "figure-styles",
           "heading-attributes",
           "heading-styles",
           "inline-embeds",
@@ -692,6 +725,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes"
         ],
@@ -708,27 +742,7 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -743,13 +757,13 @@
       }
     },
     "el": {
-      "hash8": "01de5ff5",
-      "vdtHash": "fcaf0e9ca3b941e61c016703c4ca12e50a74c6c2",
+      "hash8": "2662c71d",
+      "vdtHash": "4ec82a8319543ee0f26e505ef569470ae54b63b3",
       "timings": {
-        "importMs": 2455,
-        "fontsMs": 27,
-        "buildMs": 118,
-        "totalMs": 4138,
+        "importMs": 1128,
+        "fontsMs": 50,
+        "buildMs": 125,
+        "totalMs": 2211,
         "builds": 1
       },
       "specimen": {
@@ -769,11 +783,12 @@
         },
         "families": [
           "Fira Sans Condensed",
+          "Fira Sans Condensed@tnum",
           "GFS Didot",
           "Noto Serif"
         ],
         "pages": 1,
-        "ownLines": 160
+        "ownLines": 169
       },
       "pages": [
         {
@@ -784,8 +799,8 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 149344,
-          "alt": "Εναρκτήρια σελίδα 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
+          "bytes": 165594,
+          "alt": "Εναρκτήρια σελίδα 1: Ο Φάρος. Ο φάρος χθες το βράδυ. Το πρώτο φως από τον παλιό φακό πάνω από τον κόλπο. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
         }
       ],
       "spreads": [
@@ -808,18 +823,18 @@
       },
       "pdf": {
         "file": "greek-daily-front-page.pdf",
-        "bytes": 66465,
+        "bytes": 280821,
         "pages": 1
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 44786,
-        "folio": "7d33b710",
+        "bytes": 247510,
+        "folio": "be3f1771",
         "chapters": [
           {
             "pages": 1,
-            "hash": "0d6b2652d27e4256",
-            "lines": "e4c06634b902c514"
+            "hash": "81ae7d691d40fa4d",
+            "lines": "29345adc8f3afa86"
           }
         ]
       },
@@ -833,6 +848,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -845,6 +863,7 @@
           "bodyText.maxJustifyTracking",
           "bodyText.maxWordSpacing",
           "bodyText.minWordSpacing",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
@@ -855,6 +874,7 @@
           "calloutStyles[].body.fontFamily",
           "calloutStyles[].body.fontSize",
           "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.paragraphSpacing",
           "calloutStyles[].body.textAlign",
           "calloutStyles[].columnGap",
           "calloutStyles[].id",
@@ -865,6 +885,7 @@
           "calloutStyles[].padding.left",
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
+          "calloutStyles[].placement",
           "calloutStyles[].span",
           "calloutStyles[].titleStyle",
           "calloutStyles[].titleStyle.color",
@@ -916,6 +937,13 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.layout",
           "layout",
           "layout.columnCount",
           "layout.columnRule",
@@ -970,6 +998,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -985,6 +1014,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -992,8 +1022,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 280,
-        "designElements": 7,
+        "configLeaves": 411,
+        "designElements": 12,
         "directives": [
           ":::callout",
           ":::paragraphs",
@@ -1004,11 +1034,21 @@
           "{attrs}"
         ],
         "resources": {
-          "svg": 1,
-          "bitmap": 0,
+          "svg": 0,
+          "bitmap": 1,
           "table": 1
         },
         "fonts": [
+          {
+            "family": "Fira Sans Condensed@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Fira Sans Condensed",
             "weight": 400,
@@ -1045,7 +1085,7 @@
           "callout-columns",
           "callout-styles",
           "column-rule",
-          "floated-callouts",
+          "figure-styles",
           "heading-attributes",
           "heading-styles",
           "inline-embeds",
@@ -1058,6 +1098,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes"
         ],
@@ -1074,27 +1115,7 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

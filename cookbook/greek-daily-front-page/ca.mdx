@@ -1,7 +1,7 @@
 ---
 title: "La portada d’un diari grec a tres columnes"
 summary: "Una portada en grec: capçalera en Didot, titular en versals sense tonos, una caplletra de tres línies amb entrada en majúscules i breus al peu."
-plain: "La portada d’un diari local grec imaginari: el nom del diari a dalt, un gran titular en majúscules, la notícia principal en tres columnes que comença amb una lletra gran, un mapa petit, horaris de vaixells i breus a baix."
+plain: "La portada d’un diari local grec imaginari: el nom del diari a dalt, un gran titular en majúscules, la notícia principal en tres columnes que comença amb una lletra gran, una foto del far al capvespre, horaris de vaixells i breus a baix."
 description: "Una portada de diari grec composta amb Postext: tres columnes amb corondell, partició 'el', majúscules sense accent i una caplletra en GFS Didot."
 question: "Com componc la portada d’un diari grec amb el titular en majúscules i una caplletra?"
 aliases: ["grec", "diari", "portada", "titular", "caplletra", "lletra capital", "tres columnes", "corondell", "capçalera", "tonos", "majúscules gregues", "breus", "Greek", "newspaper", "drop cap"]
@@ -9,13 +9,13 @@ aliases: ["grec", "diari", "portada", "titular", "caplletra", "lletra capital", 
 
 ## Què compondràs
 
-La portada d’*Ο Φάρος* («El Far»), un diari imaginari d’una ciutat portuària imaginària, en format compacte de 246 × 328 mm. La capçalera va en GFS Didot entre dues orelles; la notícia principal corre sota un titular de dues línies en versals estretes i una entradeta, i després per tres columnes de Noto Serif amb corondell, des d’una caplletra de tres línies. Un mapa de la badia, d’una columna, ocupa la columna central. Una segona notícia amb una taula de sortides de vaixells i una franja de breus, en tres columnes pròpies, tanquen la pàgina. Tot el text és original en grec; el peu d’impremta segueix la llengua de l’edició.
+La portada d’*Ο Φάρος* («El Far»), un diari imaginari d’una ciutat portuària imaginària, en format compacte de 246 × 328 mm. La capçalera va en GFS Didot entre dues orelles; la notícia principal corre sota un titular de dues línies en versals estretes i una entradeta, i després per tres columnes de Noto Serif amb corondell, des d’una caplletra de tres línies. Una fotografia del far encès al capvespre, d’una columna, ocupa la columna central. Una segona notícia amb una taula de sortides de vaixells i una franja de breus, en tres columnes pròpies, tanquen la pàgina. Tot el text és original en grec; el peu d’impremta segueix la llengua de l’edició.
 
 ## Elaboració
 
 ### 1 · Tres columnes de grec
 
-El codi és [la resposta curta](#la-resposta-curta) de dalt. `layoutType: 'multiple'` amb `columnCount: 3` munta tres columnes amb un filet fi entre elles ([maquetació de pàgina](/ca/docs/configuration-page-layout)). `locale: 'el'` les parteix amb els patrons monotònics, cosa que compta en una columna de 69 mm on un mot grec ocupa sovint un terç de la línia. Espais de 0,8 a 1,6 vegades el normal i fins a 14 ‰ de tracking deixen una sola línia de la pàgina per sobre d’1,6.
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `layoutType: 'multiple'` amb `columnCount: 3` munta tres columnes amb un filet fi entre elles ([maquetació de pàgina](/ca/docs/configuration-page-layout)). `locale: 'el'` les parteix amb els patrons monotònics, cosa que compta en una columna de 69 mm on un mot grec ocupa sovint un terç de la línia. Espais de 0,8 a 1,6 vegades el normal i fins a 14 ‰ de tracking mantenen totes les línies de la pàgina dins d’1,6.
 
 ### 2 · Un titular en versals, escrit en minúscula
 
@@ -38,5 +38,5 @@ El títol del diari, «Ο Φάρος» al frontmatter, es compon en versals Dido
 ## Errors freqüents
 
 - Una caixa que demana caplletra es compon sense: el primer paràgraf d’una notícia ha de ser al flux, després de la caixa, no a dins.
-- Els breus són una caixa amb `placement="bottom"`: si la pàgina es passa una línia, tota la franja salta a la pàgina següent. Retalla text fins que hi càpiga.
+- Els breus duen `placement: 'bottom'` a l’estil de caixa: si la pàgina es passa una línia, tota la franja salta a la pàgina següent. Retalla text fins que hi càpiga (i canvia-ho a `placement: 'here'` a `htmlViewer.overrides` per a lectura contínua).
 - Les orelles fan 52 mm. Una línia de número més llarga es parteix, i la segona línia corre sota la primera lletra de la capçalera; mesura les orelles amb el buit que deixa el nom.

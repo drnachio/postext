@@ -1,22 +1,22 @@
 ---
 title: "A Greek daily's front page in three columns"
 summary: "A compact front page in Greek: a Didot nameplate, a headline in capitals without tonos, a three-line drop cap with a capital lead-in, and briefs at the foot."
-plain: "The front page of an imaginary Greek local newspaper: the paper's name across the top, a big headline in capitals, the main story in three columns starting with a large letter, a small map, a ferry timetable and short news at the bottom."
+plain: "The front page of an imaginary Greek local newspaper: the paper's name at the top, a big headline in capitals, the main story in three columns starting with a large letter, a lighthouse photo, a ferry timetable and short news below."
 description: "A Greek newspaper front page set with Postext: three ruled columns, locale 'el' hyphenation, capitals without accents and a drop cap in GFS Didot."
 question: "How do I set a Greek newspaper front page with a headline in capitals and a drop cap?"
 aliases: ["Greek", "newspaper", "εφημερίδα", "front page", "πρωτοσέλιδο", "headline", "τίτλος", "drop cap", "αρχίγραμμα", "three columns", "column rule", "nameplate", "tonos", "Greek capitals", "briefs"]
-pageNotes: { "1": "The nameplate «Ο ΦΑΡΟΣ» in large blue Didot capitals between two ears, issue and date on the left, town and price on the right, over a heavy and a thin rule. Below, the kicker ΠΟΛΗ and a two-line black headline in capitals across the page, a bold standfirst, then three ruled columns: the story opens with a blue Didot Μ three lines deep and four words in capitals; a map of the bay with the lighthouse heads the middle column. A second headline on the ferries, a timetable under a blue header, the imprint, and a pale blue strip of three briefs at the foot." }
+pageNotes: { "1": "The nameplate «Ο ΦΑΡΟΣ» in large blue Didot capitals between two ears, issue and date on the left, town and price on the right, over a heavy and a thin rule. Below, the kicker ΠΟΛΗ and a two-line black headline in capitals across the page, a bold standfirst, then three ruled columns: the story opens with a blue Didot Μ three lines deep and four words in capitals; a dusk photograph of the lit stone lighthouse sits in the middle column. A second headline on the ferries, a timetable under a blue header, the imprint, and a pale blue strip of three briefs at the foot." }
 ---
 
 ## What you'll build
 
-The front page of *Ο Φάρος*, an imaginary daily of an imaginary harbour town, on a 246 × 328 mm compact. The nameplate is GFS Didot between two ears; the lead story runs under a two-line headline in condensed capitals and a standfirst, then down three ruled columns of Noto Serif from a three-line drop cap. A one-column map of the bay sits in the middle column. A second story with a sailing timetable and a strip of briefs, laid in three columns of its own, close the page. All of the copy is original Greek; the imprint follows the edition's language.
+The front page of *Ο Φάρος*, an imaginary daily of an imaginary harbour town, on a 246 × 328 mm compact. The nameplate is GFS Didot between two ears; the lead story runs under a two-line headline in condensed capitals and a standfirst, then down three ruled columns of Noto Serif from a three-line drop cap. A one-column dusk photograph of the lit lighthouse anchors the middle column. A second story with a sailing timetable and a strip of briefs, laid in three columns of its own, close the page. All of the copy is original Greek; the imprint follows the edition's language.
 
 ## Method
 
 ### 1 · Three columns of Greek
 
-The code is [the short answer](#the-short-answer) above. `layoutType: 'multiple'` with `columnCount: 3` sets three columns with a hairline between them ([page layout](/en/docs/configuration-page-layout)). `locale: 'el'` hyphenates them with the monotonic patterns, which matters in a 69 mm column where a Greek word often fills a third of the line. Spaces from 0.8 to 1.6 times normal and up to 14 ‰ of tracking leave one line on the page past 1.6 times.
+The code is [the short answer](#the-short-answer) above. `layoutType: 'multiple'` with `columnCount: 3` sets three columns with a hairline between them ([page layout](/en/docs/configuration-page-layout)). `locale: 'el'` hyphenates them with the monotonic patterns, which matters in a 69 mm column where a Greek word often fills a third of the line. Spaces from 0.8 to 1.6 times normal and up to 14 ‰ of tracking leave no line on the page past 1.6 times.
 
 ### 2 · A headline in capitals, written in lower case
 
@@ -39,5 +39,5 @@ The paper's title, «Ο Φάρος» in the frontmatter, is set in spaced Didot 
 ## Pitfalls
 
 - A box that asks for a drop cap is set without one: a story's first paragraph must stand in the flow, after the box, not inside it.
-- The briefs are a box with `placement="bottom"`: when the page runs over by a line, the whole strip moves to the next page. Trim the copy until it fits.
+- The briefs use `placement: 'bottom'` on their callout style: when the page runs over by a line, the whole strip moves to the next page. Trim the copy until it fits (and override `placement: 'here'` in `htmlViewer.overrides` for flow reading).
 - The ears are 52 mm wide. A longer issue line wraps, and its second line runs under the nameplate's first letter; measure the ears against the room the name leaves.
