@@ -303,6 +303,22 @@ FEATURES: list[tuple[tuple[int, int, int], str, str, str]] = [
      "keep a module's connectors between its own frames"),
     ((1, 49, 0), "ringBarCaps", "ring and bar caps on connectors and leaders, opacity on connector and leader "
      "lines", "dot caps; an opaque casing under a dashed line"),
+    ((1, 140, 0), "pageIdentity", "explicit printed page label and stable id per ::::page (PDF /PageLabels, "
+     "HTML data-page-label/data-page-id, duplicatePageId / duplicatePageLabel / pageLabelOutOfSequence)",
+     "rely on continuation.pageNumbering and positional page indices"),
+    ((1, 140, 0), "templatePageSize", "per-template page size, orientation and margins (PageTemplate.page, "
+     "mixedPageSizes preflight warning)",
+     "split landscape or foldout pages into a separate Postext project"),
+    ((1, 140, 0), "gradientsAndCompositing", "linear and radial PaintFill gradients on callouts, tabs, boxes "
+     "and paths; opacity, blendMode, rotate, clip, gradient mask, element image.crop, and kind 'pathGroup' "
+     "(plus native PDF vector SVG gradients/blend modes/masks)",
+     "bake gradients and composited bands into raster PNG artwork"),
+    ((1, 140, 0), "overlayAndKeylessExercises", ":::exercise{overlay} over composed pages (at='#frame' or "
+     "rect='x y w h') without moving print blocks, plus exercises.digital.keys 'omit' and exerciseAnswerKey()",
+     "build separate print and digital Markdown sources"),
+    ((1, 140, 0), "givenBreaksAndWordSpacing", "paragraph {breaks='...'} given line breaks with hash verification "
+     "and wordSpacing / minWordSpacing / maxWordSpacing across text, headings, frames and character styles",
+     "rely on automatic line breaking and tracking alone"),
 ]
 
 ROUND2: tuple[int, int, int] = (1, 35, 0)
