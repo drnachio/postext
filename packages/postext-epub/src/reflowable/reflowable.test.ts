@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initMathEngine } from 'postext';
-import type { Resource, VDTBlock, VDTDocument, VDTLine, VDTLineSegment } from 'postext';
+import type { PostextConfig, Resource, VDTBlock, VDTDocument, VDTLine, VDTLineSegment } from 'postext';
 import { PNG, baseConfig, layOut, layOutBook, pt } from './__tests__/vdt.js';
 import { checkXml } from './__tests__/xml.js';
 import { buildReflowablePublication } from './index.js';
