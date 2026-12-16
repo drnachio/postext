@@ -8,6 +8,22 @@ import { measureLanguageKey } from '../../../measure/canvas.js';
 import type { CalloutLayoutInput } from './inputs.js';
 import type { ResolvedCalloutStyleConfig } from '../../../types/boxes/callouts.js';
 
+const styleObjectIds = new WeakMap<object, number>();
+let nextStyleObjectId = 1;
+
+function styleKeyOf(style: ResolvedCalloutStyleConfig): string {
+  const idOf = (obj: object | undefined): number => {
+    if (!obj) return 0;
+    let id = styleObjectIds.get(obj);
+    if (id === undefined) {
+      id = nextStyleObjectId++;
+      styleObjectIds.set(obj, id);
+    }
+    return id;
+  };
+  return `${style.id}:${idOf(style.body)}:${idOf(style.lists)}`;
+}
+
 /** What createChildMeasure takes from the pass. */
 export interface ChildMeasureDeps {
   input: CalloutLayoutInput;
@@ -67,7 +83,7 @@ export function createChildMeasure(deps: ChildMeasureDeps) {
     if (!perBlock) acrossWidthsMemo.set(input.resolved, (perBlock = new WeakMap()));
     let memo = perBlock.get(raw);
     if (!memo) perBlock.set(raw, (memo = new Map()));
-    const styleAt = input.resolved.calloutStyles.indexOf(style);
+    const styleAt = styleKeyOf(style);
     const base = steps[0]!.columnWidth;
     let prev: ReturnType<typeof measureContentBlock> | undefined;
     for (let i = 0; i < steps.length; i++) {
@@ -128,7 +144,7 @@ export function createChildMeasure(deps: ChildMeasureDeps) {
     if (!perBlock) acrossWidthsMemo.set(input.resolved, (perBlock = new WeakMap()));
     let memo = perBlock.get(raw);
     if (!memo) perBlock.set(raw, (memo = new Map()));
-    const key = `${measureLanguageKey()}${input.resolved.calloutStyles.indexOf(style)}|${blockIdx}|kept|${base}|${JSON.stringify(rest)}|${JSON.stringify(kept)}`;
+    const key = `${measureLanguageKey()}${styleKeyOf(style)}|${blockIdx}|kept|${base}|${JSON.stringify(rest)}|${JSON.stringify(kept)}`;
     if (memo.has(key)) return memo.get(key) ?? undefined;
     const m = measureContentBlock(raw, blockIdx, base, derivedCtx, {
       styleOverride,
