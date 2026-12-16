@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "paperback-cover-with-flaps",
-  "sourceHash": "7aa40ec39f59c3df9fba7c16a71c899b3244132829d4032902997cb559145677",
+  "sourceHash": "15d862b38e0db4e4bc1174976272cab99bbaff9c26dfed6a46bbea4d4b5f7121",
   "engine": {
-    "postext": "1.127.1",
-    "postextPdf": "1.127.1",
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T17:14:25.762Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T15:33:40.691Z",
   "variants": {
     "en": {
-      "hash8": "cd455dac",
-      "vdtHash": "d16375e2823da7aecbf5f4f3ffbba53f3eb879a6",
+      "hash8": "44f7b961",
+      "vdtHash": "e0d441f2229afd40839c537f062e29d3b70a7d49",
       "timings": {
-        "importMs": 690,
-        "fontsMs": 64,
-        "buildMs": 219,
-        "totalMs": 1805,
+        "importMs": 2339,
+        "fontsMs": 88,
+        "buildMs": 273,
+        "totalMs": 3756,
         "builds": 2
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Josefin Sans"
         ],
         "pages": 38,
-        "ownLines": 189
+        "ownLines": 212
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1583,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 36562,
+          "bytes": 36008,
           "alt": "Opening page 4: Rights."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 8836,
+          "bytes": 8904,
           "alt": "Opening page 5: Contents."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 67212,
+          "bytes": 67296,
           "alt": "Opening page 9: The Spirits’ Mountain."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1583,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 113040,
+          "bytes": 113166,
           "alt": "Page 10: I."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1583,
           "file": "p20.webp",
           "strip": "p20.s.webp",
-          "bytes": 135026,
+          "bytes": 127198,
           "alt": "Page 20."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 93262,
+          "bytes": 67002,
           "alt": "Page 21: IV."
         },
         {
@@ -149,7 +149,7 @@
           "h": 1583,
           "file": "p25.webp",
           "strip": "p25.s.webp",
-          "bytes": 77236,
+          "bytes": 77722,
           "alt": "Opening page 25: The Emerald Eyes."
         },
         {
@@ -160,7 +160,7 @@
           "h": 1583,
           "file": "p37.webp",
           "strip": "p37.s.webp",
-          "bytes": 8310,
+          "bytes": 8298,
           "alt": "Opening page 37: Colophon."
         },
         {
@@ -171,7 +171,7 @@
           "h": 552,
           "file": "p38.webp",
           "strip": "p38.s.webp",
-          "bytes": 61416,
+          "bytes": 61458,
           "alt": "Page 1."
         }
       ],
@@ -231,26 +231,21 @@
       },
       "pdf": {
         "file": "paperback-cover-with-flaps.pdf",
-        "bytes": 588584,
+        "bytes": 590490,
         "pages": 38
       },
       "sandbox": {
         "file": "paperback-cover-with-flaps.postext",
-        "bytes": 355727,
+        "bytes": 356597,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "3d1d6c231ace70fd",
-            "lines": "efcbd19c55f9181e"
+            "hash": "19f41942c8e40d36",
+            "lines": "25b34c7b72a35bc9"
           }
-        ],
-        "warnings": [
-          "raggedLine “From the day on which, notwithstanding your",
-          "raggedLine “At last, one afternoon—I thought myself the",
-          "raggedLine Night began to cast her shadows, the moon"
         ]
       },
       "detected": {
@@ -266,6 +261,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -359,6 +355,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -429,6 +431,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -436,8 +439,8 @@
           "production",
           "toc"
         ],
-        "configLeaves": 523,
-        "designElements": 21,
+        "configLeaves": 774,
+        "designElements": 37,
         "directives": [
           ":::paragraphs",
           ":::toc"
@@ -500,6 +503,7 @@
           "pdf-fonts",
           "print-versions",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings"
@@ -510,16 +514,16 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 22,
-          "share": 0.0444,
-          "worst": 2.8
+          "count": 8,
+          "share": 0.0163,
+          "worst": 3
         },
         "raggedLines": {
-          "count": 3
+          "count": 0
         },
         "runtFixes": {
-          "count": 3,
-          "tracked": 3,
+          "count": 2,
+          "tracked": 2,
           "worst": 10
         },
         "findings": [
@@ -529,19 +533,9 @@
             "detail": "every element came back to its source: 10 block, 4 frame, 38 line"
           },
           {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "22 of 496 justified lines (4.4 %) stretch past 2× (worst 2.8×); loosest: p. 18 2.8× “The Postigo clock struck midnight. Beatriz heard”, p. 17 2.67× “tales of ghostly apparitions; the wind was shri…”, p. 11 2.66× ““This mountain, which is now called the Spirits’”"
-          },
-          {
             "check": "C35",
             "severity": "info",
-            "detail": "3 paragraphs set a line short with tracking (worst −10‰, the cap): p. 26 −10‰ “At that moment, the lord of the festival, Fernan…”, p. 33 −10‰ ““Who art thou? What is thy fatherland? Where dos…”, p. 20 −5‰ “When her attendants rushed in, aghast, to tell h…”"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 33 −10‰ ““Yes,” continued the elder. “By your parents, by…”, p. 35 −5‰ ““Dost thou behold, behold the limpid depths of t…”"
           },
           {
             "check": "sandbox",
@@ -567,13 +561,13 @@
       }
     },
     "es": {
-      "hash8": "95bff647",
-      "vdtHash": "6cfb165bfa266321ee6b6c7f49b935dd88a6bd89",
+      "hash8": "440e4210",
+      "vdtHash": "c1aa9015171a198ab7a169884a5c647f241c7aa4",
       "timings": {
-        "importMs": 691,
-        "fontsMs": 59,
-        "buildMs": 189,
-        "totalMs": 1725,
+        "importMs": 2338,
+        "fontsMs": 85,
+        "buildMs": 254,
+        "totalMs": 3746,
         "builds": 2
       },
       "specimen": {
@@ -595,7 +589,7 @@
           "Josefin Sans"
         ],
         "pages": 38,
-        "ownLines": 189
+        "ownLines": 212
       },
       "pages": [
         {
@@ -617,7 +611,7 @@
           "h": 1583,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 33484,
+          "bytes": 33544,
           "alt": "Página de apertura 4: Créditos."
         },
         {
@@ -628,7 +622,7 @@
           "h": 1583,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 8192,
+          "bytes": 8148,
           "alt": "Página de apertura 5: Índice."
         },
         {
@@ -650,7 +644,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 73256,
+          "bytes": 73308,
           "alt": "Página de apertura 9: El monte de las ánimas."
         },
         {
@@ -661,7 +655,7 @@
           "h": 1583,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 125634,
+          "bytes": 125830,
           "alt": "Página 10."
         },
         {
@@ -672,7 +666,7 @@
           "h": 1583,
           "file": "p20.webp",
           "strip": "p20.s.webp",
-          "bytes": 120954,
+          "bytes": 126418,
           "alt": "Página 20: IV."
         },
         {
@@ -683,7 +677,7 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 43852,
+          "bytes": 38220,
           "alt": "Página 21."
         },
         {
@@ -705,7 +699,7 @@
           "h": 1583,
           "file": "p25.webp",
           "strip": "p25.s.webp",
-          "bytes": 78220,
+          "bytes": 78062,
           "alt": "Página de apertura 25: Los ojos verdes."
         },
         {
@@ -716,7 +710,7 @@
           "h": 1583,
           "file": "p37.webp",
           "strip": "p37.s.webp",
-          "bytes": 9260,
+          "bytes": 9292,
           "alt": "Página de apertura 37: Colofón."
         },
         {
@@ -787,20 +781,20 @@
       },
       "pdf": {
         "file": "paperback-cover-with-flaps.pdf",
-        "bytes": 603230,
+        "bytes": 601900,
         "pages": 38
       },
       "sandbox": {
         "file": "paperback-cover-with-flaps.postext",
-        "bytes": 355478,
+        "bytes": 356324,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "aa5f14069880b9a6",
-            "lines": "04caf065433cb83d"
+            "hash": "46ce0acd5525af6d",
+            "lines": "227bcb45b3d079ff"
           }
         ]
       },
@@ -817,6 +811,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -910,6 +905,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -980,6 +981,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -987,8 +989,8 @@
           "production",
           "toc"
         ],
-        "configLeaves": 523,
-        "designElements": 21,
+        "configLeaves": 774,
+        "designElements": 37,
         "directives": [
           ":::paragraphs",
           ":::toc"
@@ -1051,6 +1053,7 @@
           "pdf-fonts",
           "print-versions",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings"
@@ -1061,12 +1064,17 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 1,
-          "share": 0.0021,
-          "worst": 2.47
+          "count": 4,
+          "share": 0.0084,
+          "worst": 2.66
         },
         "raggedLines": {
           "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
         },
         "findings": [
           {
@@ -1075,9 +1083,9 @@
             "detail": "every element came back to its source: 10 block, 4 frame, 35 line"
           },
           {
-            "check": "C34",
+            "check": "C35",
             "severity": "info",
-            "detail": "capture.expect.raggedLines accepts 3, and the edition has 0"
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 9 −10‰ “Sea de ello lo que quiera, ahí va, como el cabal…”"
           },
           {
             "check": "sandbox",
