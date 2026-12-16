@@ -17,7 +17,7 @@ A página de abertura de um conto, *Platform Two*, com as correções da primeir
 
 <Excerpt region="page" />
 
-As etiquetas de substituição e de inserção são compostas a 0,62 do corpo do texto e ficam logo acima da linha que corrigem, na entrelinha. Corpo 10 sobre 16 lhes dá espaço, então a etiqueta cobre pouco da linha de cima; com a entrelinha apertada, as etiquetas têm um fundo da cor do papel que mantém as duas legíveis.
+As etiquetas de substituição e de inserção são compostas a 0,62 do corpo do texto e ficam logo acima da linha que corrigem, na entrelinha. Corpo 10 sobre 17 lhes dá espaço para livrar a linha de cima; ao passar `marks: { paper: palette.paper }`, o fundo de cada etiqueta acompanha o tom quente do papel de prova.
 
 ### 2 · Guarde cada correção como um intervalo
 
@@ -48,5 +48,6 @@ As marcas compõem o seu próprio texto em `system-ui` se não lhes disserem out
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```

@@ -17,7 +17,7 @@ shots: ["初校のページ上に五つの訂正を描いたもの：消した�
 
 <Excerpt region="page" />
 
-置換と挿入のラベルは本文の 0.62 em の大きさで、直す行のすぐ上、行間に立ちます。10 pt の文字に 16 pt の行送りなら余裕があり、ラベルが上の行を隠す部分はわずかです。行送りが詰まっていても、ラベルには紙の色の下地が敷かれるので両方とも読めます。
+置換と挿入のラベルは本文の 0.62 em の大きさで、直す行のすぐ上、行間に立ちます。10 pt の文字に 17 pt の行送りなら余裕があり、ラベルは上の行にかかりません。`marks: { paper: palette.paper }` を渡すと、各ラベルの下地が校正紙の紙色になじみます。
 
 ### 2 · 各修正を範囲として保存する
 
@@ -48,5 +48,6 @@ shots: ["初校のページ上に五つの訂正を描いたもの：消した�
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```

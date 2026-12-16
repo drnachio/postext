@@ -17,7 +17,7 @@ shots: ["一校样，页面上画了五处改正：划掉的词、写在行上�
 
 <Excerpt region="page" />
 
-替换和插入的标签按正文字号的 0.62 排，立在所改那一行的正上方，也就是行距里。10 pt 的字配 16 pt 的行距，空间足够，标签只遮住上一行很少的部分；行距紧时，标签带有纸色的底，两行都能看清。
+替换和插入的标签按正文字号的 0.62 排，立在所改那一行的正上方，也就是行距里。10 pt 的字配 17 pt 的行距，空间足够，标签不会压到上一行；传入 `marks: { paper: palette.paper }` 可让每个标签的底色与暖色校样纸一致。
 
 ### 2 · 把每条改动存为范围
 
@@ -48,5 +48,6 @@ shots: ["一校样，页面上画了五处改正：划掉的词、写在行上�
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```

@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
   "slug": "proofreading-marks-on-pages",
-  "sourceHash": "ec3cd4dee9529debaa74f3c4a2aa12d9516a91eaeed429f7f2043b0e33f8a872",
+  "sourceHash": "c654005675c576fa387145b56babcef19b99f49b1fc31342932fd96de0eb6b4d",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:03.898Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T22:06:27.792Z",
   "variants": {
     "en": {
-      "hash8": "7497ac02",
-      "vdtHash": "375f0d2943e34d0259d5886126d0e14f613eef31",
+      "hash8": "70c3724d",
+      "vdtHash": "b397c161a01987ea423d720cdf73ba5c64da6f1f",
       "timings": {
-        "importMs": 2534,
+        "importMs": 483,
         "fontsMs": 1,
-        "buildMs": 48,
-        "totalMs": 6313,
+        "buildMs": 35,
+        "totalMs": 1217,
         "builds": 1
       },
       "specimen": {
         "trimMm": [
           130,
-          200
+          206
         ],
         "dpi": 150,
         "layoutType": "single",
@@ -30,13 +30,13 @@
         "body": {
           "family": "Libre Caslon Text",
           "sizePt": 10,
-          "leadingPt": 16
+          "leadingPt": 17
         },
         "families": [
           "Libre Caslon Text"
         ],
         "pages": 1,
-        "ownLines": 107
+        "ownLines": 140
       },
       "pages": [
         {
@@ -44,10 +44,10 @@
           "label": "1",
           "role": "opener",
           "w": 1000,
-          "h": 1538,
+          "h": 1585,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 120180,
+          "bytes": 120234,
           "alt": "Opening page 1: Platform Two."
         }
       ],
@@ -70,14 +70,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 103542
+          "bytes": 104990
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 132856
+          "bytes": 133442
         }
       ],
       "og": {
@@ -89,8 +89,7 @@
         "apis": [
           "annotations",
           "buildDocumentWithFonts",
-          "createViewer",
-          "renderPageToCanvas"
+          "createViewer"
         ],
         "configKeys": [
           "bodyText",
@@ -131,16 +130,16 @@
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].italic",
           "headings.levels[].level",
-          "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
-          "headings.levels[].marginTop",
           "layout",
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -161,8 +160,8 @@
           "locale",
           "page"
         ],
-        "configLeaves": 54,
-        "designElements": 1,
+        "configLeaves": 94,
+        "designElements": 4,
         "directives": [],
         "inline": [],
         "resources": {
@@ -184,6 +183,8 @@
         ],
         "features": [
           "annotation-marks",
+          "opener-design",
+          "page-background",
           "page-viewer"
         ],
         "suggestedLevel": 2
@@ -194,22 +195,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.55
+          "worst": 1.63
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 1.9 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -219,19 +210,19 @@
       }
     },
     "es": {
-      "hash8": "af1a6b01",
-      "vdtHash": "c23105345a86c66f84c05197a982246a42b22ab7",
+      "hash8": "bef8ae0e",
+      "vdtHash": "90f8ba4caef935ceca6facf21937b79be3f26f9a",
       "timings": {
-        "importMs": 3445,
+        "importMs": 476,
         "fontsMs": 0,
         "buildMs": 35,
-        "totalMs": 5799,
+        "totalMs": 1220,
         "builds": 1
       },
       "specimen": {
         "trimMm": [
           130,
-          200
+          206
         ],
         "dpi": 150,
         "layoutType": "single",
@@ -239,13 +230,13 @@
         "body": {
           "family": "Libre Caslon Text",
           "sizePt": 10,
-          "leadingPt": 16
+          "leadingPt": 17
         },
         "families": [
           "Libre Caslon Text"
         ],
         "pages": 1,
-        "ownLines": 107
+        "ownLines": 140
       },
       "pages": [
         {
@@ -253,10 +244,10 @@
           "label": "1",
           "role": "opener",
           "w": 1000,
-          "h": 1538,
+          "h": 1585,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 119280,
+          "bytes": 119764,
           "alt": "Página de apertura 1: Andén dos."
         }
       ],
@@ -279,14 +270,14 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 106466
+          "bytes": 108438
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 129354
+          "bytes": 120094
         }
       ],
       "og": {
@@ -298,8 +289,7 @@
         "apis": [
           "annotations",
           "buildDocumentWithFonts",
-          "createViewer",
-          "renderPageToCanvas"
+          "createViewer"
         ],
         "configKeys": [
           "bodyText",
@@ -340,16 +330,16 @@
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].italic",
           "headings.levels[].level",
-          "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
-          "headings.levels[].marginTop",
           "layout",
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -370,8 +360,8 @@
           "locale",
           "page"
         ],
-        "configLeaves": 54,
-        "designElements": 1,
+        "configLeaves": 94,
+        "designElements": 4,
         "directives": [],
         "inline": [],
         "resources": {
@@ -393,6 +383,8 @@
         ],
         "features": [
           "annotation-marks",
+          "opener-design",
+          "page-background",
           "page-viewer"
         ],
         "suggestedLevel": 2
@@ -409,16 +401,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 1.5 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

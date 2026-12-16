@@ -17,7 +17,7 @@ La pagina d'apertura di un racconto, *Platform Two*, con le correzioni della pri
 
 <Excerpt region="page" />
 
-Le etichette di sostituzione e di inserimento sono composte a 0,62 del corpo del testo e poggiano appena sopra la riga che correggono, nell'interlinea. Un corpo 10 su 16 lascia loro spazio, quindi l'etichetta copre poco della riga sopra; con un'interlinea stretta le etichette hanno un fondo color carta che le mantiene leggibili entrambe.
+Le etichette di sostituzione e di inserimento sono composte a 0,62 del corpo del testo e poggiano appena sopra la riga che correggono, nell'interlinea. Un corpo 10 su 17 lascia loro spazio perché ogni etichetta liberi la riga sopra; passando `marks: { paper: palette.paper }`, il fondo di ogni etichetta riprende il tono caldo della carta di bozza.
 
 ### 2 · Salva ogni correzione come intervallo
 
@@ -48,5 +48,6 @@ I segni compongono il loro testo in `system-ui` se non si dice altro.
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```

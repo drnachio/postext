@@ -18,7 +18,7 @@ The opening page of a short story, *Platform Two*, with the copy editor's first-
 
 <Excerpt region="page" />
 
-Replacement and insertion labels are set at 0.62 of the text's em and stand just over the line they correct, in the leading. A 10 pt face on 16 pt leaves them room, so a label covers little of the line above; on tight leading the labels sit on paper-coloured backdrops that keep both readable.
+Replacement and insertion labels are set at 0.62 of the text's em and stand just over the line they correct, in the leading. A 10 pt face on 17 pt leaves them room, so each label clears the line above; passing `marks: { paper: palette.paper }` keeps every label backdrop matched to the warm proof paper.
 
 ### 2 · Store each correction as a range
 
@@ -49,5 +49,6 @@ The marks set their own text in `system-ui` unless told otherwise.
 
 ```diff
    document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
-+  marks: { fontFamily: 'Libre Caslon Text' },
+-  marks: { paper: palette.paper }, // label backdrops match the warm proof paper
++  marks: { paper: palette.paper, fontFamily: 'Libre Caslon Text' },
 ```
