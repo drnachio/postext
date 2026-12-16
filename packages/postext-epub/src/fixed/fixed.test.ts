@@ -355,4 +355,13 @@ describe('fixed layout navigation of a composed page (#2277)', () => {
     expect(pub.toc.map((t) => t.label)).toEqual(['Framed chapter']);
     expect(pub.toc[0]!.children?.map((t) => t.label)).toEqual(['Method', 'Aside']);
   });
+
+  it('clips bleed-offset pages on body by setting overflow:hidden on html as well (#2281)', async () => {
+    const docs = layOutBook(['# Bleed\n\nBody copy.'], {
+      page: { cutLines: { enabled: true, bleed: { value: 3, unit: 'mm' } } },
+    } as never);
+    const pub = await buildFixedPublication(docs, { layout: 'fixed', metadata: { title: 'T', language: 'en' } });
+    const css = String(pub.items.find((i) => i.href === 'styles/fixed.css')!.data);
+    expect(css).toContain('html, body { margin: 0; padding: 0; overflow: hidden; }');
+  });
 });

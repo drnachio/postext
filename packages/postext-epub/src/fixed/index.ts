@@ -260,8 +260,8 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
   const css =
     `@charset "UTF-8";\n` +
     fonts.css +
-    `html, body { margin: 0; padding: 0; }\n` +
-    `body { position: relative; overflow: hidden; }\n` +
+    `html, body { margin: 0; padding: 0; overflow: hidden; }\n` +
+    `body { position: relative; }\n` +
     `.pt-page { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; ${TEXT_RESET} }\n` +
     `.pt-cover { display: block; width: 100%; height: 100%; object-fit: contain; }\n` +
     (kindle ? `.target-mag-parent { display: none; }\n` : '');
