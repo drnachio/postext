@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "fluorescent-pink-zine",
-  "sourceHash": "49147d3d04f82adbe658ae2c41cee7a3764d8a8c6421d24a8ae1c067d40eef0c",
+  "sourceHash": "8460aa2ebe29de29679063ab0fcf6b0fe967454e3b3f15869b161fee1f6d1556",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:50.700Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T11:41:25.277Z",
   "variants": {
     "en": {
-      "hash8": "a2049a1d",
-      "vdtHash": "7a2612a8427aac973c48e62c6cdfc26d90c9a61c",
+      "hash8": "99f62a05",
+      "vdtHash": "633e34a8d8e14a01b9c405ba3f2142fad52b2da4",
       "timings": {
-        "importMs": 3148,
-        "fontsMs": 225,
-        "buildMs": 108,
-        "totalMs": 5587,
+        "importMs": 655,
+        "fontsMs": 116,
+        "buildMs": 103,
+        "totalMs": 1635,
         "builds": 1
       },
       "specimen": {
@@ -32,7 +32,7 @@
         "body": {
           "family": "IBM Plex Sans",
           "sizePt": 8.8,
-          "leadingPt": 12.4
+          "leadingPt": 12.2
         },
         "families": [
           "Archivo Black",
@@ -40,7 +40,7 @@
           "IBM Plex Sans"
         ],
         "pages": 8,
-        "ownLines": 212
+        "ownLines": 250
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98936,
+          "bytes": 98050,
           "alt": "Opening page 1: Pink Noise."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 86600,
+          "bytes": 120170,
           "alt": "Opening page 2: Hello again."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 117356,
+          "bytes": 133758,
           "alt": "Opening page 3: Three chords and a borrowed amp."
         },
         {
@@ -84,8 +84,8 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 78858,
-          "alt": "Page 4: What was the first gig like?"
+          "bytes": 116506,
+          "alt": "Page 4: Where did the name come from?"
         },
         {
           "n": 5,
@@ -95,7 +95,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 111470,
+          "bytes": 131038,
           "alt": "Opening page 5: The wall. The wall behind the Lavadero, March."
         },
         {
@@ -106,7 +106,7 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 72954,
+          "bytes": 95708,
           "alt": "Opening page 6: Every gig until June."
         },
         {
@@ -117,7 +117,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 89682,
+          "bytes": 135330,
           "alt": "Opening page 7: Heard this spring."
         },
         {
@@ -128,7 +128,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 26066,
+          "bytes": 35184,
           "alt": "Opening page 8: Pink Noise."
         }
       ],
@@ -168,18 +168,18 @@
       },
       "pdf": {
         "file": "fluorescent-pink-zine.pdf",
-        "bytes": 1531774,
+        "bytes": 1615793,
         "pages": 8
       },
       "sandbox": {
         "file": "fluorescent-pink-zine.postext",
-        "bytes": 424040,
+        "bytes": 457659,
         "folio": "62fab634",
         "chapters": [
           {
             "pages": 8,
-            "hash": "2a432316687c9ab0",
-            "lines": "1bf53ca02c0e153a"
+            "hash": "c3daa0336e5daab1",
+            "lines": "64786fc28fb1dc9c"
           }
         ]
       },
@@ -195,6 +195,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -228,6 +229,11 @@
           "calloutStyles[].padding.left",
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
           "captionStyle",
           "captionStyle.color",
           "captionStyle.fontFamily",
@@ -300,6 +306,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -329,6 +341,8 @@
           "print.standard",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -348,6 +362,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -355,8 +370,8 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 366,
-        "designElements": 16,
+        "configLeaves": 715,
+        "designElements": 39,
         "directives": [
           ":::callout",
           "::resource",
@@ -389,6 +404,11 @@
           {
             "family": "IBM Plex Sans",
             "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "IBM Plex Sans",
+            "weight": 400,
             "style": "normal"
           },
           {
@@ -417,6 +437,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes",
           "special-inks",
@@ -427,7 +448,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 5,
+        "iterationCount": 4,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -448,16 +469,6 @@
             "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 2 −5‰ “The scene had a strange winter. The Lavadero los…”, p. 7 −5‰ “The garage holds sixty if nobody brings a bike. …”"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -471,13 +482,13 @@
       }
     },
     "es": {
-      "hash8": "d7e5e937",
-      "vdtHash": "7adb96f7190e5a77cf1a9748814f969a8bf3a29c",
+      "hash8": "e675f800",
+      "vdtHash": "604652deb11473fef74f6ceedf3b7fac131ee822",
       "timings": {
-        "importMs": 3185,
-        "fontsMs": 314,
-        "buildMs": 126,
-        "totalMs": 5576,
+        "importMs": 671,
+        "fontsMs": 113,
+        "buildMs": 115,
+        "totalMs": 1669,
         "builds": 1
       },
       "specimen": {
@@ -492,7 +503,7 @@
         "body": {
           "family": "IBM Plex Sans",
           "sizePt": 8.8,
-          "leadingPt": 12.4
+          "leadingPt": 12.2
         },
         "families": [
           "Archivo Black",
@@ -500,7 +511,7 @@
           "IBM Plex Sans"
         ],
         "pages": 8,
-        "ownLines": 212
+        "ownLines": 250
       },
       "pages": [
         {
@@ -511,7 +522,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 99814,
+          "bytes": 96848,
           "alt": "Página de apertura 1: Pink Noise."
         },
         {
@@ -522,7 +533,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 91412,
+          "bytes": 125686,
           "alt": "Página de apertura 2: Hola otra vez."
         },
         {
@@ -533,7 +544,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 118024,
+          "bytes": 139774,
           "alt": "Página de apertura 3: Tres acordes y un ampli prestado."
         },
         {
@@ -544,8 +555,8 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83458,
-          "alt": "Página 4: ¿Cómo fue el primer concierto?"
+          "bytes": 115408,
+          "alt": "Página 4: ¿De dónde salió el nombre?"
         },
         {
           "n": 5,
@@ -555,7 +566,7 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 115592,
+          "bytes": 135894,
           "alt": "Página de apertura 5: La pared. La pared de detrás del Lavadero, en marzo."
         },
         {
@@ -566,7 +577,7 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 83394,
+          "bytes": 107140,
           "alt": "Página de apertura 6: Todos los conciertos hasta junio."
         },
         {
@@ -577,7 +588,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 91942,
+          "bytes": 137836,
           "alt": "Página de apertura 7: Lo que sonó esta primavera."
         },
         {
@@ -588,7 +599,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 28158,
+          "bytes": 38526,
           "alt": "Página de apertura 8: Pink Noise."
         }
       ],
@@ -628,18 +639,18 @@
       },
       "pdf": {
         "file": "fluorescent-pink-zine.pdf",
-        "bytes": 1532779,
+        "bytes": 1615943,
         "pages": 8
       },
       "sandbox": {
         "file": "fluorescent-pink-zine.postext",
-        "bytes": 424392,
+        "bytes": 458209,
         "folio": "62fab634",
         "chapters": [
           {
             "pages": 8,
-            "hash": "8dd65aa3b0fdaeeb",
-            "lines": "830d72e7e541cb1d"
+            "hash": "dbbe86e74511f1b9",
+            "lines": "49f93ed231457644"
           }
         ]
       },
@@ -655,6 +666,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -688,6 +700,11 @@
           "calloutStyles[].padding.left",
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
           "captionStyle",
           "captionStyle.color",
           "captionStyle.fontFamily",
@@ -760,6 +777,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -789,6 +812,8 @@
           "print.standard",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
           "resourceTypes[].id",
           "resourceTypes[].name",
           "resourceTypes[].numberingTemplate",
@@ -808,6 +833,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -815,8 +841,8 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 366,
-        "designElements": 16,
+        "configLeaves": 715,
+        "designElements": 39,
         "directives": [
           ":::callout",
           "::resource",
@@ -849,6 +875,11 @@
           {
             "family": "IBM Plex Sans",
             "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "IBM Plex Sans",
+            "weight": 400,
             "style": "normal"
           },
           {
@@ -877,6 +908,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "span-boxes",
           "special-inks",
@@ -887,7 +919,7 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 6,
+        "iterationCount": 5,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -897,25 +929,15 @@
           "count": 0
         },
         "runtFixes": {
-          "count": 5,
-          "tracked": 5,
+          "count": 1,
+          "tracked": 1,
           "worst": 10
         },
         "findings": [
           {
             "check": "C35",
             "severity": "info",
-            "detail": "5 paragraphs set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Siete números, y este es el primero impreso a do…”, p. 6 −10‰ “Los escenarios abiertos de los miércoles son nue…”, p. 6 −5‰ “Sáb 2 · Noche de casete: presentación de Hollín …”, p. 6 −5‰ “Mié 20 · Escenario abierto · el Lavadero, 20:30,…”, p. 6 −5‰ “Mié 17 · Escenario abierto · el Lavadero, 20:30,…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Siete números, y este es el primero impreso a do…”"
           },
           {
             "check": "sandbox",
