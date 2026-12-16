@@ -97,8 +97,9 @@ function measureRichText(
   }
   // Forced line breaks (#620): the text between two of them is broken on
   // its own, by whichever breaker sets it, and the pieces stacked
-  // (`measure/hardBreaks.ts`).
-  if (plainText.includes(FORCED_BREAK)) {
+  // (`measure/hardBreaks.ts`); a line that must start at an offset
+  // (`options.breakAt`, #2275) is one more such break.
+  if (plainText.includes(FORCED_BREAK) || options?.breakAt !== undefined) {
     return measureForcedBreaks(spans, maxWidthPx, lineHeightPx, options, (piece, opts) =>
       measureRichText(piece, piece.map((s) => s.text).join(''), normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, opts),
     () => normalSpaceWidthFor(normalFont) + (options?.letterSpacingPx ?? 0));

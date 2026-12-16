@@ -49,20 +49,28 @@ export const FORCED_BREAK = ' ';
 export const PIECE_STRIDE = 1 << 24;
 
 /** The spans cut at the forced breaks, the breaks dropped. A span set
- *  whole (a reference, a formula) holds none. */
-export function splitAtForcedBreaks(spans: readonly InlineSpan[]): InlineSpan[][] {
+ *  whole (a reference, a formula) holds none. With `breakAt` (#2275,
+ *  `MeasureBlockOptions.breakAt`), also cut at that offset of the text,
+ *  where no character is dropped. */
+export function splitAtForcedBreaks(spans: readonly InlineSpan[], breakAt?: number): InlineSpan[][] {
   const pieces: InlineSpan[][] = [[]];
+  let pos = 0;
   for (const span of spans) {
-    if (!span.text.includes(FORCED_BREAK)) {
+    const start = pos;
+    pos += span.text.length;
+    const cutInside = breakAt !== undefined && breakAt > start && breakAt < pos ? breakAt - start : undefined;
+    if (breakAt === start && start > 0 && pieces[pieces.length - 1]!.length > 0) pieces.push([]);
+    if (!span.text.includes(FORCED_BREAK) && cutInside === undefined) {
       pieces[pieces.length - 1]!.push(span);
       continue;
     }
     let from = 0;
     for (let i = 0; i <= span.text.length; i++) {
-      if (i < span.text.length && span.text[i] !== FORCED_BREAK) continue;
+      const forced = i < span.text.length && span.text[i] === FORCED_BREAK;
+      if (i < span.text.length && !forced && i !== cutInside) continue;
       if (i > from) pieces[pieces.length - 1]!.push(sliceSpan(span, from, i));
       if (i < span.text.length) pieces.push([]);
-      from = i + 1;
+      from = forced ? i + 1 : i;
     }
   }
   return pieces;
@@ -87,12 +95,13 @@ export function pieceOptions(
   last: boolean,
   looseness: number,
 ): MeasureBlockOptions {
-  const { firstLineIndentPx: _first, hangingIndent: _hanging, lineIndentsPx: _table, justifyForcedBreaks: _justify, labelColumnPx, labelLength, numberSeams, restWidths, lineInsets, avoidHyphenAtLines, keepBreaks, looseness: _loose, runtPenalty, ...rest } = options ?? {};
+  const { firstLineIndentPx: _first, hangingIndent: _hanging, lineIndentsPx: _table, justifyForcedBreaks: _justify, breakAt: _at, labelColumnPx, labelLength, numberSeams, restWidths, lineInsets, avoidHyphenAtLines, keepBreaks, looseness: _loose, runtPenalty, ...rest } = options ?? {};
   void _first;
   void _hanging;
   void _table;
   void _loose;
   void _justify;
+  void _at;
   const out: MeasureBlockOptions = { ...rest };
   if (n === 0) {
     if (options?.firstLineIndentPx !== undefined) out.firstLineIndentPx = options.firstLineIndentPx;
@@ -161,7 +170,7 @@ export function measureForcedBreaks(
    *  a justified line's ratios. Asked only with `justifyForcedBreaks`. */
   normalSpaceWidth?: () => number,
 ): MeasuredBlock {
-  const pieces = splitAtForcedBreaks(spans);
+  const pieces = splitAtForcedBreaks(spans, options?.breakAt);
   const lastPiece = pieces.length - 1;
   // A placeholder (a formula, a reference, a note marker) is no
   // whitespace: only a piece of spaces sets nothing.

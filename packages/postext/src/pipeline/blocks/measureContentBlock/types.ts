@@ -143,6 +143,10 @@ export interface MeasureContentBlockOptions {
    *  (see `MeasureBlockOptions.keepBreaks`): a paragraph broken again after
    *  its first lines were placed. Such a measurement is not cached. */
   keepBreaks?: BreakTrace;
+  /** An offset of the block's plain text (heading prefix included) where a
+   *  line must start (see `MeasureBlockOptions.breakAt`, #2275). Such a
+   *  measurement is not cached. */
+  breakAt?: number;
   /** Columns of other widths the paragraph runs on into, in line order:
    *  from line `fromLine` (0-based) on, its lines are broken for a column
    *  `columnWidth` px wide (see `MeasureBlockOptions.restWidths`). Such a

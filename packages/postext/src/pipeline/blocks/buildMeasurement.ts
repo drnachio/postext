@@ -223,7 +223,7 @@ export function runMeasurement(input: MeasurementInput): MeasurementResult {
   // Kept breaks are not part of the cache key: such a measurement goes
   // around the cache. Later measures and lines set short are (`stepsKey`
   // of `measure/cache.ts`).
-  const measured = cache && !measureOptions?.keepBreaks
+  const measured = cache && !measureOptions?.keepBreaks && measureOptions?.breakAt === undefined
     ? (useRich
         ? cachedMeasureRichBlock(contentBlock.spans, style.fontString, style.boldFontString!, style.italicFontString!, style.boldItalicFontString!, measureMaxWidth, style.lineHeightPx, measureOptions, cache)
         : cachedMeasureBlock(contentBlock.text, style.fontString, measureMaxWidth, style.lineHeightPx, measureOptions, cache))

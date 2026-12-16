@@ -32,6 +32,7 @@ import {
 import { fillGalley, galleyBreaks } from '../columns/columnsGroup.js';
 import type { CalloutCut } from '../columns/cutTypes.js';
 import type { KeptLines } from './calloutLayout/inputs.js';
+import { resumeAt } from './calloutLayout/resume.js';
 import { insetsBefore } from '../floats/textWrap.js';
 export type { CalloutCut } from '../columns/cutTypes.js';
 
@@ -191,6 +192,8 @@ export const makeCalloutLayouter = (
       ...(from.line > 0 && !from.group && from.widths ? { lineWidths: from.widths } : {}),
       ...(from.line > 0 && !from.group && from.breaks ? { lineBreaks: { breaks: from.breaks, insets: from.insets ?? [] } } : {}),
       ...(to.line > 0 && !to.group ? { lineTo: to.line } : {}),
+      ...(from.line > 0 && !from.group && from.resume !== undefined ? { resumeFrom: from.resume } : {}),
+      ...(to.line > 0 && !to.group && to.resume !== undefined ? { resumeTo: to.resume } : {}),
       ...(from.group ? { groupFrom: inSlice(from.group.pos) } : {}),
       ...(to.group ? { groupTo: inSlice(to.group.pos) } : {}),
       ...(open.length > 0 ? { openNested: open } : {}),
@@ -457,7 +460,7 @@ export const splitCalloutFragment = (
             const line = c.lines[l - 1]!;
             if (bothHold(linesBefore + l, blocksBefore, false)) {
               candidates.push({
-                cut: { child: k, line: lineBase + l, widths: k === from.child ? cutWidths(from, width) : [{ fromLine: 0, width }], ...keptTo(u.kept, lineBase + l) },
+                cut: { child: k, line: lineBase + l, widths: k === from.child ? cutWidths(from, width) : [{ fromLine: 0, width }], ...keptTo(u.kept, lineBase + l), ...resumeAt(c, l) },
                 bottom: line.bbox.y + line.bbox.height + below,
                 ...(c.lines[l]?.codeLine?.continued ? { soft: true as const } : {}),
                 ...(l < sink ? { capSplit: true as const } : {}),
@@ -533,7 +536,8 @@ export const splitCalloutFragment = (
         const widths = !before || before.length === 0
           ? [{ fromLine: 0, width: g.columnWidth }]
           : Math.abs(lastW!.width - g.columnWidth) <= 0.5 ? before : [...before, { fromLine: it.lineBase, width: g.columnWidth }];
-        pos.push({ child: it.child + base, line: it.lineBase + b.line, widths });
+        const resume = it.lineResumes?.[b.line];
+        pos.push({ child: it.child + base, line: it.lineBase + b.line, widths, ...(resume !== undefined ? { resume } : {}) });
       });
       if (!moved || !left) continue;
       candidates.push({

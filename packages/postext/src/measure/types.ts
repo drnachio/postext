@@ -253,6 +253,13 @@ export interface MeasureBlockOptions {
    *  `cachedMeasureRichBlock` measure it afresh and leave their cache as it
    *  was. */
   keepBreaks?: BreakTrace;
+  /** A line must start at this offset of the paragraph's text (#2275): the
+   *  text before it and the text from it on are broken apart, as at a
+   *  forced line break (`measure/hardBreaks.ts`), with no character
+   *  dropped. A frame that resumes a paragraph another frame began, in
+   *  another style, starts at the first word that frame did not set.
+   *  Every breaker honours it. Such a measurement is never cached. */
+  breakAt?: number;
   /** Other measures for the later lines of the paragraph, in line order:
    *  from line `fromLine` (0-based) on, lines are broken at `maxWidthPx`
    *  instead of the block's width, until the next entry. A paragraph that

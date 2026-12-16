@@ -202,4 +202,4 @@ export function chainPrev(template: ResolvedPageTemplate, receivers: ReadonlyMap
 }
 
 export const sameCut = (a: CalloutCut, b: CalloutCut): boolean =>
-  a.child === b.child && a.line === b.line && JSON.stringify(a.group ?? null) === JSON.stringify(b.group ?? null);
+  a.child === b.child && a.line === b.line && a.resume === b.resume && JSON.stringify(a.group ?? null) === JSON.stringify(b.group ?? null);

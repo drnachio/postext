@@ -54,8 +54,9 @@ export function measureBlock(
   }
 
   // A forced line break (#620): the word-by-word breaker breaks the text
-  // between two of them on its own (`measure/hardBreaks.ts`).
-  if (text.includes(FORCED_BREAK)) {
+  // between two of them on its own (`measure/hardBreaks.ts`), and so does
+  // a line that must start at an offset (`options.breakAt`, #2275).
+  if (text.includes(FORCED_BREAK) || options?.breakAt !== undefined) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // Words set without spaces (Chinese, Japanese, Korean): the formatted

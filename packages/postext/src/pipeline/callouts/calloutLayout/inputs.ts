@@ -61,6 +61,13 @@ export interface CalloutLayoutInput {
    *  Ignored for children that are not text runs (figures, display math). */
   lineFrom?: number;
   lineTo?: number;
+  /** Where the text of the first child goes on and the text of the last
+   *  child stops (`CalloutCut.resume`, #2275): the fragment's first and
+   *  past-last lines of those children are the lines starting there, in
+   *  this fragment's own setting. `lineFrom` / `lineTo` count them where
+   *  no line does. */
+  resumeFrom?: number;
+  resumeTo?: number;
   /** The box widths (as `width`) the first child's lines up to `lineFrom`
    *  were counted at, in line order: from line `fromLine` on, at `width`.
    *  Set when a split box goes on in a column of another width than the
