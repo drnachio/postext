@@ -3025,6 +3025,8 @@ Then:
   one page, 8 mm clear of the spine; comics.md).
 - A caption set in a `:::figure` is not source-mapped per character (a
   click answers the figure), and `:ref` does not print it.
+- **Nine-slice bitmap decorations (from 1.140, `#2310`).** When a source book places a raster border, plaque, speech-bubble or corner-ornament frame behind a growing text box, set `fit: "slice"` with `slice: { top, right, bottom, left, edges?: "stretch" | "repeat", center?: "stretch" | "repeat" | "none" }` on the `DesignImageElement` and bind its size to the frame's live edges (`{ width: { to: "#frame", edge: "right" }, height: { to: "#frame", edge: "bottom" } }`). The four corners stay locked at their exact inset dimensions while only the straight sides stretch or repeat, and PDF embeds the bitmap once; if opposite insets exceed the image or box, `imageSliceClamped` reports the clamping.
+- **Opt-in decoration-vs-decoration overlap check (from 1.140, `#2312`).** When a moving decoration (such as an illustration anchored `below` a growing text frame) must never collide with a fixed element (such as a footer band or page-bottom ornament), list the fixed element's id in `avoidOverlapWith: ["footer-band"]` on the moving decoration. Postext checks final sheet coordinates and emits `decorationPairOverlap` (with exact overlap area and minimum shift in mm/pt and direction) only for opted-in pairs that actually render, leaving intentional layering silent.
 - Before 1.37 headings in frames were plain; before 1.38 spreads were not
   laid on vertical books and frames set no drop caps; before 1.39 frames
   ignored their `writingMode` and `direction`, column cuts could strand one

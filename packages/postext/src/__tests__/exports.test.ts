@@ -292,6 +292,7 @@ describe("package exports", () => {
       "mapVdtGradientColors",
       "paintFillsEqual",
       "DESIGN_BLEND_MODES",
+      "computeNineSlice",
       "normalizeSafeArea",
       "resourceSafeArea",
       "safeAreaHeightRange",

@@ -865,3 +865,5 @@ findElement(doc, 'cp0:dinero');   // 重新排版后的同一个框，带有它�
 ## 页面标识、混合页面尺寸、渐变与合成
 
 自 postext 1.140 起，模板页支持 `::::page{id="..." label="..."}`（输出 PDF `/PageLabels` 并检查 `duplicatePageId`、`duplicatePageLabel`、`pageLabelOutOfSequence`）、按模板覆盖页面尺寸与边距（`PageTemplate.page` 与印前提示 `mixedPageSizes`）、线性与径向渐变填充（`PaintFill`）、装饰合成（`opacity`、`blendMode`、`rotate`、`clip`、`mask`、单元素 `image.crop`）以及共享 `viewBox` 的多路径元素 `kind: 'pathGroup'`。
+- **九宫格位图缩放（`fit: 'slice'`）。** 任意 `DesignImageElement` 可通过 `slice: { top, right, bottom, left, edges?: 'stretch' | 'repeat', center?: 'stretch' | 'repeat' | 'none' }` 锁定四个角区尺寸，使装饰位图随锚定框体增长而不拉伸花纹边角。切片仅计算一次（`computeNineSlice`），在 Canvas、HTML/SVG 与 PDF 中一致绘制（PDF 仅嵌入一次图片 XObject），边距超限时报告 `imageSliceClamped`。
+- **装饰元素间可选重叠检查（`avoidOverlapWith`）。** 任意装饰元素可声明 `avoidOverlapWith: ['footer-band']`，在最终版面坐标中发生碰撞时触发 `decorationPairOverlap`（附重叠面积及毫米/磅最小分离位移与方向），同时不对常规叠层产生误报。

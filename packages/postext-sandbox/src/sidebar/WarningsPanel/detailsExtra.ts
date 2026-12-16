@@ -9,7 +9,7 @@ export type ExtraDetailPayload = ComposedExtraWarningPayload | Extract<WarningPa
 const EXTRA_KINDS = new Set<string>([
   'duplicatePageId', 'duplicatePageLabel', 'pageLabelOutOfSequence',
   'overlayOutsideComposedPage', 'overlayFrameUnknown', 'overlayRegionMissing',
-  'overlayRegionOutOfBounds', 'overlayRegionOverlap', 'folioMissing',
+  'overlayRegionOutOfBounds', 'overlayRegionOverlap', 'decorationPairOverlap', 'imageSliceClamped', 'folioMissing',
 ]);
 
 export function isExtraDetailPayload(payload: WarningPayload): payload is ExtraDetailPayload {
@@ -36,6 +36,22 @@ export function composedExtraDetail(payload: ExtraDetailPayload, labels: Sandbox
       return labels.warningsOverlayRegionOutOfBoundsDetail.replace('__page__', String(payload.page));
     case 'overlayRegionOverlap':
       return labels.warningsOverlayRegionOverlapDetail.replace('__page__', String(payload.page));
+    case 'decorationPairOverlap':
+      return labels.warningsDecorationPairOverlapDetail
+        .replace('__element__', payload.element)
+        .replace('__with__', payload.withElement)
+        .replace('__area__', String(payload.overlapMm2))
+        .replace('__dir__', payload.direction)
+        .replace('__pt__', String(payload.displacementPt))
+        .replace('__mm__', String(payload.displacementMm))
+        .replace('__page__', String(payload.page));
+    case 'imageSliceClamped':
+      return labels.warningsImageSliceClampedDetail
+        .replace('__element__', payload.element)
+        .replace('__resource__', payload.resourceId)
+        .replace('__insets__', String(payload.insetsMm))
+        .replace('__available__', String(payload.availableMm))
+        .replace('__page__', String(payload.page));
     case 'folioMissing':
       return `${payload.elementId} (${payload.slot}) — ${labels.warningsFolioMissingDetail
         .replace('__page__', String(payload.page)).replace('__template__', payload.template)

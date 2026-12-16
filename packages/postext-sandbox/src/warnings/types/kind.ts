@@ -66,6 +66,8 @@ export type WarningKind =
   | 'frameCovered'
   | 'frameOutsideArea'
   | 'decorationOverlap'
+  | 'decorationPairOverlap'
+  | 'imageSliceClamped'
   | 'duplicatePageId'
   | 'duplicatePageLabel'
   | 'pageLabelOutOfSequence'

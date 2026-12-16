@@ -9,12 +9,15 @@ import {
   type GradientFill,
 } from 'postext';
 import { useSandboxLabels } from '../../../../../context/SandboxContext.js';
-import { NestedGroup, NumberInput, PaintFillPicker, SelectInput } from '../../../../../controls/index.js';
+import { NestedGroup, NumberInput, PaintFillPicker, SelectInput, ToggleSwitch } from '../../../../../controls/index.js';
+import type { Sibling } from '../PlacementFields.js';
 import { CheckedTextField } from '../shapeFields.js';
 import { checkPathData } from '../shapeEdits.js';
 
 interface Props {
   value: DesignCompositing;
+  /** Sibling decoration ids eligible for opt-in `avoidOverlapWith` (#2312). */
+  avoidSiblings?: readonly Sibling[];
   onChange: (patch: Partial<DesignCompositing>) => void;
 }
 
@@ -27,8 +30,8 @@ const DEFAULT_MASK_GRADIENT: GradientFill = {
   ],
 };
 
-/** Shared compositing controls (opacity, blendMode, rotate, clip, mask) for placed design elements (#2288). */
-export function CompositingFields({ value, onChange }: Props) {
+/** Shared compositing controls (opacity, blendMode, rotate, clip, mask, avoidOverlapWith) for placed design elements (#2288, #2312). */
+export function CompositingFields({ value, avoidSiblings, onChange }: Props) {
   const labels = useSandboxLabels();
   const opacityPct = Math.round((value.opacity ?? 1) * 100);
   const blendMode = value.blendMode ?? 'normal';
@@ -168,6 +171,33 @@ export function CompositingFields({ value, onChange }: Props) {
           />
         </NestedGroup>
       )}
+      {avoidSiblings && avoidSiblings.length > 0 && (() => {
+        const selected = new Set(value.avoidOverlapWith ?? []);
+        const toggle = (id: string, checked: boolean) => {
+          const next = new Set(selected);
+          if (checked) next.add(id);
+          else next.delete(id);
+          const list = [...next];
+          onChange({ avoidOverlapWith: list.length > 0 ? list : undefined });
+        };
+        return (
+          <NestedGroup>
+            <div className="mb-1 text-xs font-medium" style={{ color: 'var(--ink-muted)' }} title={labels.designAvoidOverlapWithTooltip}>
+              {labels.designAvoidOverlapWith}
+            </div>
+            {avoidSiblings.map((s) => (
+              <ToggleSwitch
+                key={s.id}
+                label={s.id}
+                checked={selected.has(s.id)}
+                onChange={(on) => toggle(s.id, on)}
+                isDefault={!selected.has(s.id)}
+                onReset={() => toggle(s.id, false)}
+              />
+            ))}
+          </NestedGroup>
+        );
+      })()}
     </>
   );
 }

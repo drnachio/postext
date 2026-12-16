@@ -2056,5 +2056,22 @@
       "el": "Οδηγίες",
       "ru": "Директивы"
     }
+  },
+  "computeNineSlice": {
+    "slug": "composed-pages",
+    "heading": {
+      "en": "Composed pages",
+      "es": "Páginas compuestas",
+      "ca": "Pàgines compostes",
+      "zh": "模板页",
+      "ar": "الصفحات المركّبة",
+      "ja": "テンプレートページ",
+      "pt": "Páginas compostas",
+      "fr": "Pages composées",
+      "de": "Zusammengesetzte Seiten",
+      "it": "Pagine composte",
+      "el": "Στοιχειοθετημένες σελίδες",
+      "ru": "Макетные страницы"
+    }
   }
 }

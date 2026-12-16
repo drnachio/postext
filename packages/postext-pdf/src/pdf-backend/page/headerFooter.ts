@@ -351,7 +351,21 @@ function renderImageBlock(
       fillRectPx(ctx, bx, by, bw, bh, colorFromHex('#e8e8e8', ctx.colorSpace));
     }
   };
+  const drawSlices = (): void => {
+    for (const s of block.slices!) {
+      if (s.dst.width <= 0 || s.dst.height <= 0 || s.src.width <= 0 || s.src.height <= 0) continue;
+      pushClipRect(ctx, s.dst.x, s.dst.y, s.dst.width, s.dst.height);
+      const w = s.dst.width / s.src.width;
+      const h = s.dst.height / s.src.height;
+      draw(s.dst.x - s.src.x * w, s.dst.y - s.src.y * h, w, h);
+      popClip(ctx);
+    }
+  };
   if (!ctx.vertical) {
+    if (block.slices && block.slices.length > 0) {
+      drawSlices();
+      return;
+    }
     if (block.crop) {
       // A cover crop (#923): the whole picture over its uncropped box,
       // clipped to the element's. The tag opens inside the clip's state.
@@ -373,6 +387,12 @@ function renderImageBlock(
   // sized for that (`upright`) is filled; any other picture (a callout
   // icon) is fitted inside it, keeping its proportions.
   pushFrame(ctx, quarterTurnMatrix({ direction: 'ccw', originX: x, originY: y + height }, ctx.scale, ctx.pageHeightPt));
+  if (block.upright && block.slices && block.slices.length > 0) {
+    tag?.();
+    drawSlices();
+    popFrame(ctx);
+    return;
+  }
   if (block.upright && block.crop) {
     // A cover crop (#946): the whole picture over its uncropped box in the
     // upright frame, clipped to the box turned back.

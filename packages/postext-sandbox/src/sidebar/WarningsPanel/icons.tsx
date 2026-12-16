@@ -95,6 +95,8 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'frameCovered':
     case 'frameOutsideArea':
     case 'decorationOverlap':
+    case 'decorationPairOverlap':
+    case 'imageSliceClamped':
     case 'duplicatePageId':
     case 'duplicatePageLabel':
     case 'pageLabelOutOfSequence':

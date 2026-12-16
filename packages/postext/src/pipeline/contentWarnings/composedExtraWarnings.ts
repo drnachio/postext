@@ -34,6 +34,10 @@ export function composedExtraWarningText(
       return `Overlay slot "${w.slot}" on template "${w.template}" runs ${w.excessMm} mm past the page trim`;
     case 'overlayRegionOverlap':
       return `Overlay slot "${w.slot}" overlaps "${w.withSlot}" on template "${w.template}" (${w.overlapMm2} mm²)`;
+    case 'decorationPairOverlap':
+      return `Decoration "${w.element}" overlaps "${w.withElement}" on template "${w.template}" (${w.overlapMm2} mm²; move ${w.direction} by ${w.displacementPt} pt / ${w.displacementMm} mm)`;
+    case 'imageSliceClamped':
+      return `Nine-slice insets on "${w.element}" (resource "${w.resourceId}") exceeded the available ${w.axis === 'both' ? 'width and height' : w.axis === 'x' ? 'width' : 'height'} (${w.insetsMm} mm > ${w.availableMm} mm) and were clamped proportionally`;
     default:
       return undefined;
   }

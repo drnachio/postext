@@ -16,6 +16,7 @@ import { withMeasureWritingMode } from '../../../measure/vertical.js';
 import { withoutAnchoredTo, connectorAnchorWarnings } from './pass.js';
 import { splitSpreadDecoration } from '../../../composed/spread.js';
 import { decorationOverlapChecks, type DecorationFrame } from '../../../composed/overlap/decoration.js';
+import { decorationPairOverlapChecks } from '../../../composed/overlap/decorationPairs.js';
 
 /** What createPageDecoration takes from around the loop. */
 export interface PageDecorationDeps {
@@ -255,6 +256,25 @@ export function createPageDecoration(deps: PageDecorationDeps) {
         fenceIndex: pageTurn.page.composed.fenceIndex,
         ...(doc.config?.locale ? { locale: doc.config.locale } : {}),
       }));
+      // Opt-in decoration-to-decoration overlap checks (#2312).
+      const avoidByElement = new Map<string, readonly string[]>();
+      for (const el of slot.elements) {
+        if (el.kind !== 'connector' && el.avoidOverlapWith && el.avoidOverlapWith.length > 0) {
+          avoidByElement.set(el.id, el.avoidOverlapWith);
+        }
+      }
+      if (avoidByElement.size > 0) {
+        decorationOverlaps.push(...decorationPairOverlapChecks({
+          templateId: template.id,
+          decoration: laidDecoration,
+          avoidByElement,
+          pageIndex: pair ? pair.left.index : pageTurn.page.index,
+          ...(pair ? { rightPageIndex: pair.right.index, shiftPx: shift } : {}),
+          dpi,
+          fenceIndex: pageTurn.page.composed.fenceIndex,
+          ...(doc.config?.locale ? { locale: doc.config.locale } : {}),
+        }));
+      }
       // The ends connectors left out, in the reflow log of the page laid
       // (of a spread, its first page); a pass that lays the decoration
       // again replaces them.

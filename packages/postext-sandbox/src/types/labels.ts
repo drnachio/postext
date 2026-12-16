@@ -8060,4 +8060,20 @@ export interface SandboxLabels {
   warningsOverlayRegionOutOfBoundsDetail: string;
   warningsOverlayRegionOverlapTitle: string;
   warningsOverlayRegionOverlapDetail: string;
+  headerFooterImageFitSlice: string;
+  headerFooterImageSliceTop: string;
+  headerFooterImageSliceRight: string;
+  headerFooterImageSliceBottom: string;
+  headerFooterImageSliceLeft: string;
+  headerFooterImageSliceEdges: string;
+  headerFooterImageSliceCenter: string;
+  headerFooterImageSliceStretch: string;
+  headerFooterImageSliceRepeat: string;
+  headerFooterImageSliceNone: string;
+  designAvoidOverlapWith: string;
+  designAvoidOverlapWithTooltip: string;
+  warningsDecorationPairOverlapTitle: string;
+  warningsDecorationPairOverlapDetail: string;
+  warningsImageSliceClampedTitle: string;
+  warningsImageSliceClampedDetail: string;
 }

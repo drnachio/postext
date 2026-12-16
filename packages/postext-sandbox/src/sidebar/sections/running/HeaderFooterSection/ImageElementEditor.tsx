@@ -19,6 +19,7 @@ import { resourceFromFile } from '../../../../panels/resources/uploads/uploadFil
 import { IconButton } from '../../../../ui/index.js';
 import { PlacementFields, PagesSelect, type Sibling } from './PlacementFields.js';
 import { type SlotKind } from './placementAdapter.js';
+import { DEFAULT_IMAGE_SLICE, ImageSliceFields } from './compositing/ImageSliceFields.js';
 import { SizeToFields, isSizeTo, type FrameTarget } from './sizeTo.js';
 import { FOCUS_CENTER, focusFromPercent, focusFromPointer, focusPercent, type FocusPoint } from './focusPoint.js';
 
@@ -321,7 +322,7 @@ export function ImageElementEditor({ raw, resolved, slotKind, siblings = [], fra
         />
       )}
       <SizeToFields axis="height" value={heightTo} slotKind={slotKind} siblings={siblings} frames={frames} allowNone onChange={(to) => updateSize({ height: to ?? 'auto' })} />
-      {/* Cover or contain (#923), for a box with both sides set. */}
+      {/* Cover, contain or nine-slice (#923, #2310), for a box with both sides set. */}
       {!widthAuto && !heightAuto && (
         <SelectInput
           variant="segmented"
@@ -331,19 +332,28 @@ export function ImageElementEditor({ raw, resolved, slotKind, siblings = [], fra
           options={[
             { value: 'contain', label: labels.headerFooterImageFitContain },
             { value: 'cover', label: labels.headerFooterImageFitCover },
+            { value: 'slice', label: labels.headerFooterImageFitSlice },
           ]}
           onChange={(v) => {
             const next: DesignImageElement = { ...raw };
-            if (v === 'cover') next.fit = 'cover';
-            else delete next.fit;
+            if (v === 'cover') { next.fit = 'cover'; delete next.slice; }
+            else if (v === 'slice') { next.fit = 'slice'; next.slice = raw.slice ?? DEFAULT_IMAGE_SLICE; }
+            else { delete next.fit; delete next.slice; }
             onChange(next);
           }}
           isDefault={raw.fit === undefined}
           onReset={() => {
             const next: DesignImageElement = { ...raw };
             delete next.fit;
+            delete next.slice;
             onChange(next);
           }}
+        />
+      )}
+      {!widthAuto && !heightAuto && raw.fit === 'slice' && (
+        <ImageSliceFields
+          value={raw.slice ?? DEFAULT_IMAGE_SLICE}
+          onChange={(slice) => update({ fit: 'slice', slice })}
         />
       )}
       {/* The point a cover crop centres (#945). */}

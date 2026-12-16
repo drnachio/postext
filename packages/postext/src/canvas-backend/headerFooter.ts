@@ -330,6 +330,37 @@ function renderImageBlock(ctx: CanvasRenderingContext2D, block: VDTDesignImageBl
   // Single ink tints an SVG picture, never a bitmap; a VDT without the
   // kind leaves it to the registry.
   const svg = block.imageKind === undefined ? undefined : block.imageKind === 'svg';
+  const imgOpts = { inkHex, svg, ...(block.tint ? { tint: block.tint } : {}) };
+  if (block.slices && block.slices.length > 0) {
+    // Nine-slice scaling (#2310): paint each `(src, dst)` patch clipped to `dst`.
+    const slices = block.slices;
+    const drawPatch = (px: number, py: number, pw: number, ph: number, src: { x: number; y: number; width: number; height: number }): boolean => {
+      if (pw <= 0 || ph <= 0 || src.width <= 0 || src.height <= 0) return true;
+      saveContext(ctx);
+      ctx.beginPath();
+      ctx.rect(px, py, pw, ph);
+      ctx.clip();
+      const fw = pw / src.width;
+      const fh = ph / src.height;
+      const drawn = drawResourceImage(ctx, block.fileId, px - src.x * fw, py - src.y * fh, fw, fh, imgOpts);
+      restoreContext(ctx);
+      return drawn;
+    };
+    let anyDrawn = false;
+    if (block.upright) {
+      drawUprightInBox(ctx, x, y, width, height, () => {
+        for (const s of slices) if (drawPatch(s.dst.x, s.dst.y, s.dst.width, s.dst.height, s.src)) anyDrawn = true;
+      }, true);
+    } else {
+      for (const s of slices) if (drawPatch(s.dst.x, s.dst.y, s.dst.width, s.dst.height, s.src)) anyDrawn = true;
+    }
+    if (!anyDrawn) {
+      ctx.fillStyle = 'rgba(160,160,160,0.12)';
+      ctx.fillRect(x, y, width, height);
+    }
+    restoreContext(ctx);
+    return;
+  }
   if (block.crop) {
     // A cover crop (#923): the whole picture over its uncropped box,
     // clipped to the element's; an upright picture of a vertical flow

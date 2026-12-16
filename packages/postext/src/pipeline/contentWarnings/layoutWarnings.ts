@@ -323,6 +323,43 @@ export function designTruncationWarnings(doc: VDTDocument): ContentWarning[] {
   return out;
 }
 
+/** Nine-slice image warnings (`imageSliceClamped`, #2310) collected across
+ *  headers, footers, openers, composed-page decorations and box designs. */
+export function imageSliceWarnings(doc: VDTDocument): ContentWarning[] {
+  const out: ContentWarning[] = [];
+  const seen = new Set<string>();
+  const scan = (s: VDTDesignSlot | undefined, pageIndex: number, template?: string, fenceIndex?: number): void => {
+    for (const b of s?.blocks ?? []) {
+      if (b.kind !== 'image' || !b.sliceClamped) continue;
+      const id = b.elementId ?? b.fileId;
+      const key = `${pageIndex}\u0000${id}\u0000${b.configPath ?? ''}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        kind: 'imageSliceClamped',
+        element: id,
+        ...(b.configPath !== undefined ? { elementPath: b.configPath } : {}),
+        resourceId: b.sliceClamped.resourceId,
+        axis: b.sliceClamped.axis,
+        insetsMm: b.sliceClamped.insetsMm,
+        availableMm: b.sliceClamped.availableMm,
+        ...(template !== undefined ? { template } : {}),
+        ...(fenceIndex !== undefined ? { fenceIndex } : {}),
+        pageIndex,
+      });
+    }
+  };
+  doc.pages.forEach((page, i) => {
+    scan(page.header, i);
+    scan(page.openerBand, i);
+    scan(page.composed?.decoration, i, page.composed?.template, page.composed?.fenceIndex);
+    for (const col of page.columns) for (const block of col.blocks) scan(block.designOverlay, i);
+    for (const block of page.floats ?? []) scan(block.designOverlay, i);
+    scan(page.footer, i);
+  });
+  return out;
+}
+
 /** A `joiningScriptLetterSpacing` warning for the first placed part of
  *  each block (by content index, `blocks`) whose style tracks words of a
  *  joining script, which are set untracked. */

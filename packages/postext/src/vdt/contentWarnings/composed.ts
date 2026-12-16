@@ -81,6 +81,35 @@ export type ComposedPageWarning =
     overlapMm2: number;
     locale?: string;
   }
+  /** Two composed-page decoration elements opted into mutual exclusion via
+   *  `avoidOverlapWith` overlap on the final sheet (#2312). */
+  | {
+    kind: 'decorationPairOverlap';
+    template: string;
+    fenceIndex: number;
+    element: string;
+    elementPath?: string;
+    withElement: string;
+    withElementPath?: string;
+    overlapMm2: number;
+    displacementMm: number;
+    displacementPt: number;
+    direction: 'up' | 'down' | 'left' | 'right';
+    locale?: string;
+  }
+  /** Nine-slice insets on a `fit: 'slice'` design image exceeded the source
+   *  image or resolved box and were clamped proportionally (#2310). */
+  | {
+    kind: 'imageSliceClamped';
+    element: string;
+    elementPath?: string;
+    resourceId: string;
+    axis: 'x' | 'y' | 'both';
+    insetsMm: number;
+    availableMm: number;
+    template?: string;
+    fenceIndex?: number;
+  }
   /** A frame's ink runs past what holds it (#1053): its text past the trim,
    *  its fill or pictures past the bleed (`past: 'trim' | 'bleed'`), or
    *  any of it past the frame or group it is anchored inside (a nine-point

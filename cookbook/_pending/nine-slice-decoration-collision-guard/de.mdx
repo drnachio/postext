@@ -1,0 +1,38 @@
+---
+title: "Nine-Slice-Bitmap-Rahmen und Überlappungsschutz"
+summary: "Zwei Herbar-Tafeln mit Nine-Slice-Bitmap-Rahmen (`fit: 'slice'`) an wachsenden Kästen und einem opt-in `avoidOverlapWith`-Schutz vor einer festen Fußzeile."
+plain: "Zwei botanische Tafeln: Rahmen, die mit ihrem Text wachsen und dabei scharfe Ecken behalten, plus ein mitwandernder Stempel mit Kollisionsschutz zur Fußzeile."
+description: "Bitmap-Ecken auf wachsenden Rahmen mit `fit: 'slice'` unverzerrt halten und Kollisionen mit festen Fußzeilen über `avoidOverlapWith` melden."
+question: "Wie bleiben Bitmap-Ecken an wachsenden Rahmen scharf und wie erkenne ich Kollisionen mit einer festen Fußzeile?"
+aliases: ["Nine-Slice", "9-Slice", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap"]
+---
+
+## Was entsteht
+
+Zwei 165 × 235 mm Herbar-Tafeln. **Tafel I** nutzt ein einziges 160 × 160 px Bitmap (`plaque-frame.png`) hinter drei unterschiedlich hohen Rahmen mit festen 15 × 15 pt Ecken. **Tafel II** verankert einen botanischen Stempel (`specimen-stamp`) unter einem wachsenden Textkasten und setzt `avoidOverlapWith: ['footer-band']`, sodass ein Hineinwachsen in die feste Fußzeile sofort `decorationPairOverlap` meldet.
+
+## Methode
+
+### 1 · Ecken mit `fit: 'slice'` schützen und Kollisionen mit `avoidOverlapWith` prüfen
+
+<Excerpt region="answer" />
+
+Ab postext 1.140 zerlegt `fit: 'slice'` ein Bitmap in neun identisch gerenderte Patches für Canvas, HTML/SVG und PDF (ein einziges eingebettetes PDF-Bild-XObject). `avoidOverlapWith` prüft gezielt Überlappungen in finalen Seitenkoordinaten.
+
+### 2 · Dekoration an die Live-Kanten des Rahmens binden
+
+Mit Anker `top-left` und Zielkanten `right`/`bottom` folgt die Nine-Slice-Grafik automatisch jeder Höhenänderung des Textrahmens.
+
+## Varianten
+
+### Kanten kacheln statt strecken
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## Fallstricke
+
+- Überschreiten gegenüberliegende Ränder Bild- oder Zielgröße, skaliert Postext sie proportional herunter und meldet `imageSliceClamped`.
+- `avoidOverlapWith` ist strikt opt-in; gewollte Überlagerungen erzeugen keine Fehlalarme.

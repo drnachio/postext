@@ -8,6 +8,7 @@ import type { ResolvedDesignTextElement, ResolvedChipStyleConfig, ResolvedDesign
 import { pictureTraits, type VDTDesignPathGroupItem } from '../../vdt.js';
 import { pathViewBox, parseSvgPathCached, mapPath } from '../svgPath.js';
 import { isGradientFill, resolveGradientFill } from '../gradient.js';
+import { resolveImageSlice } from '../nineSlice.js';
 import { buildFontString } from '../../measure/index.js';
 import { graphemeCount } from '../../measure/graphemes.js';
 import { type DesignLeader, LEADER_MARK } from '../placeholders.js';
@@ -345,6 +346,15 @@ export function layoutImageElement(
   else { boxW = natW; boxH = natH; }
   const boxX = edgeXFromPin(pin.anchorX, pin.pinX, boxW);
   const boxY = edgeYFromPin(pin.anchorY, pin.pinY, boxH);
+  if (el.fit === 'slice' && el.slice && fixedW !== undefined && fixedH !== undefined && boxW > 0 && boxH > 0) {
+    const sliceBox = upright ? { x: 0, y: 0, width: boxH, height: boxW } : { x: boxX, y: boxY, width: boxW, height: boxH };
+    const sl = resolveImageSlice(sliceBox, shown0.width, shown0.height, el.slice, (d) => dimPx(d as Dimension, dpi), dpi, resourceId, manual);
+    return {
+      kind: 'image', id: el.id, x: boxX, y: boxY, width: boxW, height: boxH, fileId,
+      ...(resource?.bitmap?.format ? { format: resource.bitmap.format } : {}),
+      ...pictureTraits(resource, fileId), ...sl, ...(upright ? { upright: true as const } : {}), ...altTextOf(el, resource),
+    };
+  }
   if (el.fit === 'cover' && fixedW !== undefined && fixedH !== undefined && boxW > 0 && boxH > 0) {
     // Cover (#923): the box filled, the picture cropped, its safe area
     // kept (the comic panel's rule, `comics/art.ts`). An upright picture

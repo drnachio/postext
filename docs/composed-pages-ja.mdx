@@ -873,3 +873,5 @@ findElement(doc, 'cp0:dinero');   // 組み直したあとの同じ枠と、そ�
 ## ページ識別・混在ページサイズ・グラデーション・コンポジット
 
 postext 1.140 から、テンプレートページは `::::page{id="..." label="..."}`（PDF `/PageLabels` と `duplicatePageId` / `duplicatePageLabel` / `pageLabelOutOfSequence` 警告）、テンプレート単位の判型指定（`PageTemplate.page` と `mixedPageSizes` プリフライト通知）、線形・放射グラデーション（`PaintFill`）、装飾コンポジット（`opacity` / `blendMode` / `rotate` / `clip` / `mask` / 要素単位の `image.crop`）、および共通 `viewBox` の複数パス要素 `kind: 'pathGroup'` に対応します。
+- **9スライスビットマップ拡大縮小（`fit: 'slice'`）。** 配置された `DesignImageElement` で四隅の余白を固定し（`slice: { top, right, bottom, left, edges?: 'stretch' | 'repeat', center?: 'stretch' | 'repeat' | 'none' }`）、枠の伸縮に合わせて角を歪ませず辺だけを伸縮または反復できます。パッチは一度だけ計算され（`computeNineSlice`）、Canvas・HTML/SVG・PDF で同一描画され（PDF の画像 XObject 埋め込みは1回のみ）、余白合計が元画像や描画枠を超えると `imageSliceClamped` を報告します。
+- **装飾同士のオプトイン重なり検査（`avoidOverlapWith`）。** 任意の配置装飾要素に `avoidOverlapWith: ['footer-band']` のように監視対象 ID を列挙すると、最終ページ座標で重なった際に `decorationPairOverlap`（重なり面積と最小回避距離 mm/pt・方向）を報告し、意図的な重ね合わせは静かに保ちます。

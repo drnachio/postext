@@ -9218,5 +9218,69 @@
       "ru": "Наложенные упражнения и экспорт без ключей"
     },
     "theme": "textbooks"
+  },
+  "Q292": {
+    "kind": "how",
+    "text": {
+      "en": "How do I keep a bitmap frame's corners crisp when a composed-page box grows with its text?",
+      "es": "¿Cómo mantengo nítidas las esquinas de un marco de mapa de bits cuando un recuadro compuesto crece con el texto?",
+      "ca": "Com mantinc nítides les cantonades d’un marc de mapa de bits quan un requadre compost creix amb el text?",
+      "zh": "当模板页中的框体随文本增高时，如何保持装饰位图的四角不变形？",
+      "ar": "كيف أحافظ على حدة زوايا إطار نقطي عندما يكبر مربع صفحة مركّبة مع نصّه؟",
+      "ja": "テキストに応じて枠が伸びるとき、装飾ビットマップの四隅を歪ませずに保つにはどうすればいいですか？",
+      "pt": "Como manter os cantos de uma moldura bitmap nítidos quando um quadro composto cresce com o texto?",
+      "fr": "Comment garder nets les coins d’un cadre bitmap lorsqu’un cadre composé grandit avec son texte ?",
+      "de": "Wie bleiben die Ecken eines Bitmap-Rahmens scharf, wenn ein zusammengesetzter Kasten mit dem Text wächst?",
+      "it": "Come mantenere nitidi gli angoli di una cornice bitmap quando un riquadro composto cresce con il testo?",
+      "el": "Πώς διατηρώ καθαρές τις γωνίες ενός bitmap πλαισίου όταν ένα στοιχειοθετημένο πλαίσιο μεγαλώνει με το κείμενο;",
+      "ru": "Как сохранить чёткие углы растровой рамки, когда блок макетной страницы растёт вместе с текстом?"
+    },
+    "index": {
+      "en": "Nine-slice bitmap corners on growing frames",
+      "es": "Esquinas en nueve cortes en marcos que crecen",
+      "ca": "Cantonades en nou talls en marcs que creixen",
+      "zh": "随框体增高的九宫格位图边角",
+      "ar": "زوايا الصور بتسع شرائح في الإطارات النامية",
+      "ja": "伸びる枠の9スライスビットマップ装飾",
+      "pt": "Cantos em nove fatias em quadros expansíveis",
+      "fr": "Coins bitmap en neuf tranches sur cadres extensibles",
+      "de": "Nine-Slice-Bitmap-Ecken an wachsenden Rahmen",
+      "it": "Angoli bitmap nine-slice su riquadri estensibili",
+      "el": "Γωνίες bitmap εννέα τμημάτων σε επεκτεινόμενα πλαίσια",
+      "ru": "Углы nine-slice на растущих рамках"
+    },
+    "theme": "page"
+  },
+  "Q293": {
+    "kind": "how",
+    "text": {
+      "en": "How do I detect when a moving decoration picture collides with a fixed footer on a composed page?",
+      "es": "¿Cómo detecto cuándo una ilustración decorativa móvil choca con un pie fijo en una página compuesta?",
+      "ca": "Com detecto quan una il·lustració decorativa mòbil xoca amb un peu fix en una pàgina composta?",
+      "zh": "如何检测模板页上随内容移动的装饰图片是否与固定页脚重叠？",
+      "ar": "كيف أكتشف تصادم صورة زخرفية متحركة مع تذييل ثابت في صفحة مركّبة؟",
+      "ja": "テンプレートページ上で動く装飾画像が固定フッターと重なったことを検知するにはどうすればいいですか？",
+      "pt": "Como detectar quando uma ilustração decorativa móvel colide com um rodapé fixo em uma página composta?",
+      "fr": "Comment détecter qu’une illustration décorative mobile chevauche un pied de page fixe sur une page composée ?",
+      "de": "Wie erkenne ich, wann eine mitwandernde Dekorationsgrafik mit einer festen Fußzeile kollidiert?",
+      "it": "Come rilevare quando un’immagine decorativa mobile collide con un piè di pagina fisso in una pagina composta?",
+      "el": "Πώς εντοπίζω πότε μια κινούμενη διακοσμητική εικόνα συγκρούεται με σταθερό υποσέλιδο;",
+      "ru": "Как обнаружить наезд подвижной декоративной картинки на фиксированный нижний колонтитул?"
+    },
+    "index": {
+      "en": "Opt-in overlap check between decorations",
+      "es": "Comprobación opcional de solape entre decoraciones",
+      "ca": "Comprovació opcional de solapament entre decoracions",
+      "zh": "装饰元素间的可选重叠检查",
+      "ar": "فحص تداخل اختياري بين عناصر الزخرفة",
+      "ja": "装飾要素同士のオプトイン重なり検査",
+      "pt": "Verificação opcional de sobreposição entre decorações",
+      "fr": "Contrôle optionnel de chevauchement entre décorations",
+      "de": "Optionale Überlappungsprüfung zwischen Dekorationen",
+      "it": "Controllo opzionale di sovrapposizione tra decorazioni",
+      "el": "Προαιρετικός έλεγχος επικάλυψης διακοσμητικών",
+      "ru": "Опциональная проверка перекрытия декораций"
+    },
+    "theme": "page"
   }
 }

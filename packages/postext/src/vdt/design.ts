@@ -286,6 +286,14 @@ export interface VDTDesignBoxBlock extends VDTDesignBlockOrigin {
   over?: true;
 }
 
+/** One tile of a nine-slice image (`DesignImageElement.fit === 'slice'`, #2310):
+ *  `src` in normalized `0..1` fractions of the stored image, `dst` in page px
+ *  (or upright-frame px when `VDTDesignImageBlock.upright` is true). */
+export interface VDTImageSlicePatch {
+  src: { x: number; y: number; width: number; height: number };
+  dst: BoundingBox;
+}
+
 /** Image drawn from the resource image registry (e.g. a callout icon). */
 export interface VDTDesignImageBlock extends VDTDesignBlockOrigin {
   kind: 'image';
@@ -322,6 +330,18 @@ export interface VDTDesignImageBlock extends VDTDesignBlockOrigin {
    *  picture over `uncroppedPictureBox(bbox, crop)` clipped to `bbox`.
    *  Absent: the whole picture fills `bbox`. */
   crop?: { x: number; y: number; width: number; height: number };
+  /** Compiled nine-slice patches when `fit: 'slice'` (#2310). When present,
+   *  renderers paint each `(src, dst)` patch clipped to `dst` in place of a
+   *  single stretched image. */
+  slices?: VDTImageSlicePatch[];
+  /** Diagnostic recorded when nine-slice insets exceeded the source image or
+   *  destination box and were proportionally clamped (#2310). */
+  sliceClamped?: {
+    axis: 'x' | 'y' | 'both';
+    insetsMm: number;
+    availableMm: number;
+    resourceId: string;
+  };
   /** Paint the picture in this colour (`#rrggbb`): its silhouette, the
    *  opaque and translucent parts of the picture as stored, in one colour
    *  (#995). A label tab's picture takes the label's text colour

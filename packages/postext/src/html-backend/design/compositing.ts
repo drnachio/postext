@@ -1,4 +1,4 @@
-import type { VDTDesignBlock, VDTDesignPathGroupBlock } from '../../vdt.js';
+import type { VDTDesignBlock, VDTDesignImageBlock, VDTDesignPathGroupBlock } from '../../vdt.js';
 import { pathSvgData } from '../../design/pathBlock.js';
 import { gradientCss, gradientSvgDef } from '../../design/gradient.js';
 import { esc } from '../textRuns.js';
@@ -80,4 +80,37 @@ export function wrapCompositingHtml(block: VDTDesignBlock, html: string): string
     decls.push(`mask-image:${css}`, `-webkit-mask-image:${css}`, 'mask-size:100% 100%', '-webkit-mask-size:100% 100%');
   }
   return `<div class="pt-comp" style="${decls.join(';')};"><div style="position:absolute;left:${-x}px;top:${-y}px;width:0;height:0;overflow:visible;">${html}</div></div>`;
+}
+
+/** Render a nine-slice image block (`fit: 'slice'`, #2310) as clipped `<img>`
+ *  patches inside its box, matching Canvas and PDF geometry identically. */
+export function renderDesignImageSlices(
+  block: VDTDesignImageBlock,
+  url: string,
+  filter: string,
+  vertical: boolean,
+): string {
+  const { x, y, width, height } = block.bbox;
+  const slices = block.slices!;
+  const safeUrl = esc(url);
+  const roleAttr = block.altText
+    ? ` role="img" aria-label="${esc(block.altText)}"`
+    : ' aria-hidden="true"';
+  const ox = vertical && block.upright ? 0 : x;
+  const oy = vertical && block.upright ? 0 : y;
+  const tiles = slices.map(({ src, dst }) => {
+    const fw = dst.width / src.width;
+    const fh = dst.height / src.height;
+    return (
+      `<div style="position:absolute;left:${dst.x - ox}px;top:${dst.y - oy}px;width:${dst.width}px;height:${dst.height}px;overflow:hidden;">` +
+      `<img src="${safeUrl}" alt="" role="presentation" style="position:absolute;left:${-src.x * fw}px;top:${-src.y * fh}px;width:${fw}px;height:${fh}px;max-width:none;${filter}" /></div>`
+    );
+  }).join('');
+  if (vertical && block.upright) {
+    return (
+      `<div${roleAttr} style="position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;overflow:hidden;">` +
+      `<div style="position:absolute;left:0;top:0;width:${height}px;height:${width}px;transform:translate(0,${height}px) rotate(-90deg);transform-origin:0 0;">${tiles}</div></div>`
+    );
+  }
+  return `<div${roleAttr} style="position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;overflow:hidden;">${tiles}</div>`;
 }

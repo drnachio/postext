@@ -1,0 +1,150 @@
+{
+  "$schema": "../../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 258,
+  "status": "draft",
+  "chapter": "page",
+  "order": 245,
+  "level": 3,
+  "genres": [
+    "textbook",
+    "catalogue"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "image-nine-slice",
+      "decoration-pair-overlap"
+    ],
+    "also": [
+      "composed-pages",
+      "design-elements",
+      "callout-styles",
+      "paragraph-styles",
+      "color-palette",
+      "canvas-rendering",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q292",
+    "Q293"
+  ],
+  "gotchas": [],
+  "explainsWarnings": [
+    "imageSliceClamped",
+    "decorationPairOverlap"
+  ],
+  "related": [
+    "activity-book-growing-boxes",
+    "gradient-compositing-exhibition-guide",
+    "illustrated-timeline-spread"
+  ],
+  "engine": {
+    "postext": "1.140.0",
+    "postextPdf": "1.140.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf",
+    "images"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "page",
+    "pages": "all",
+    "expect": {
+      "pages": [
+        2,
+        2
+      ]
+    }
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 115
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#1b3a4b"
+    },
+    "surface": {
+      "type": "plain",
+      "color": "#edeae4"
+    },
+    "lighting": {
+      "environment": "studio"
+    }
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "Botanical field-sheet specimen notes, written for this recipe",
+          "es": "Notas de ficha botánica de campo, escritas para esta receta"
+        },
+        "who": "Ignacio Ferro",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "images": [
+      {
+        "file": "plaque-frame.png",
+        "what": {
+          "en": "Nine-slice ornamental corner frame drawn programmatically for this recipe",
+          "es": "Marco ornamental de esquinas en nueve cortes dibujado programáticamente para esta receta"
+        },
+        "who": "Ignacio Ferro",
+        "license": "CC0-1.0"
+      },
+      {
+        "file": "botanical-stamp.png",
+        "what": {
+          "en": "Botanical specimen emblem drawn programmatically for this recipe",
+          "es": "Emblema botánico de espécimen dibujado programáticamente para esta receta"
+        },
+        "who": "Ignacio Ferro",
+        "license": "CC0-1.0"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Newsreader",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Archivo",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-16",
+  "updated": "2026-12-16"
+}
