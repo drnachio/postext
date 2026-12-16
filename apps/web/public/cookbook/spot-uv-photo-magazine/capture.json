@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "spot-uv-photo-magazine",
-  "sourceHash": "dd8a01f73cad56c1807a92b47165211d32c7a28550097a83d37d809572c3bdf4",
+  "sourceHash": "477cb586be68dfb47eceb9ef7aba22f072d311e41e685a4c42addf21075e5f89",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:07.838Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T12:20:23.406Z",
   "variants": {
     "en": {
-      "hash8": "83aab2af",
-      "vdtHash": "ebd07b1cf9f700efa8bcd4b820a34bf55380314b",
+      "hash8": "cd6cc814",
+      "vdtHash": "2212824dcea00ae5899f645f8815e1b918fb3d88",
       "timings": {
-        "importMs": 807,
-        "fontsMs": 487,
-        "buildMs": 67,
-        "totalMs": 3314,
+        "importMs": 2853,
+        "fontsMs": 150,
+        "buildMs": 183,
+        "totalMs": 5295,
         "builds": 1
       },
       "specimen": {
@@ -40,7 +40,7 @@
           "Source Serif 4"
         ],
         "pages": 6,
-        "ownLines": 213
+        "ownLines": 249
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 131404,
+          "bytes": 135768,
           "alt": "Opening page 1: Long Light."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 82838,
+          "bytes": 109352,
           "alt": "Opening page 2: The hour before."
         },
         {
@@ -73,7 +73,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 165702,
+          "bytes": 186116,
           "alt": "Opening page 3: The net mender."
         },
         {
@@ -84,7 +84,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 124960,
+          "bytes": 147610,
           "alt": "Opening page 4: A forest that keeps its fog."
         },
         {
@@ -95,7 +95,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 134830,
+          "bytes": 165018,
           "alt": "Opening page 5: The bend."
         },
         {
@@ -106,7 +106,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 15812,
+          "bytes": 16944,
           "alt": "Opening page 6: Long Light."
         }
       ],
@@ -142,18 +142,18 @@
       },
       "pdf": {
         "file": "spot-uv-photo-magazine.pdf",
-        "bytes": 858205,
+        "bytes": 878852,
         "pages": 6
       },
       "sandbox": {
         "file": "spot-uv-photo-magazine.postext",
-        "bytes": 703208,
+        "bytes": 709111,
         "folio": "4e652620",
         "chapters": [
           {
             "pages": 6,
-            "hash": "466e606ef1c240b2",
-            "lines": "0930a8f66be04b10"
+            "hash": "b5315f06573398fa",
+            "lines": "b1673fb375b1b6ef"
           }
         ]
       },
@@ -169,6 +169,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -180,6 +181,8 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
           "colorPalette",
           "colorPalette[].id",
@@ -239,6 +242,13 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -276,14 +286,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "print",
           "resourceTypes"
         ],
-        "configLeaves": 402,
-        "designElements": 24,
+        "configLeaves": 663,
+        "designElements": 41,
         "directives": [],
         "inline": [
           "{attrs}"
@@ -312,6 +323,11 @@
           {
             "family": "Source Serif 4",
             "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
             "style": "normal"
           }
         ],
@@ -327,6 +343,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "special-inks",
           "spot-inks",
@@ -336,21 +353,16 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 3,
         "looseLines": {
-          "count": 1,
-          "share": 0.0169,
-          "worst": 2.12
+          "count": 0,
+          "share": 0,
+          "worst": 1.88
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -370,13 +382,13 @@
       }
     },
     "es": {
-      "hash8": "7d9055d9",
-      "vdtHash": "4b7b98df7b77d9986f6504a62d4d522ffac7c199",
+      "hash8": "275f8a3e",
+      "vdtHash": "af5fd6fd27f763e0049fee51767021b83790b61e",
       "timings": {
-        "importMs": 1294,
-        "fontsMs": 370,
-        "buildMs": 68,
-        "totalMs": 3417,
+        "importMs": 2781,
+        "fontsMs": 198,
+        "buildMs": 187,
+        "totalMs": 5284,
         "builds": 1
       },
       "specimen": {
@@ -399,7 +411,7 @@
           "Source Serif 4"
         ],
         "pages": 6,
-        "ownLines": 213
+        "ownLines": 249
       },
       "pages": [
         {
@@ -410,7 +422,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 130762,
+          "bytes": 136240,
           "alt": "Página de apertura 1: Long Light."
         },
         {
@@ -421,7 +433,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 89156,
+          "bytes": 117556,
           "alt": "Página de apertura 2: La hora de antes."
         },
         {
@@ -432,7 +444,7 @@
           "h": 1333,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 165472,
+          "bytes": 185388,
           "alt": "Página de apertura 3: El redero."
         },
         {
@@ -443,7 +455,7 @@
           "h": 1333,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 126408,
+          "bytes": 152544,
           "alt": "Página de apertura 4: Un bosque que guarda su niebla."
         },
         {
@@ -454,7 +466,7 @@
           "h": 1333,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 136196,
+          "bytes": 169596,
           "alt": "Página de apertura 5: La curva."
         },
         {
@@ -465,7 +477,7 @@
           "h": 1333,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 16172,
+          "bytes": 15598,
           "alt": "Página de apertura 6: Long Light."
         }
       ],
@@ -501,18 +513,18 @@
       },
       "pdf": {
         "file": "spot-uv-photo-magazine.pdf",
-        "bytes": 861131,
+        "bytes": 885468,
         "pages": 6
       },
       "sandbox": {
         "file": "spot-uv-photo-magazine.postext",
-        "bytes": 703241,
+        "bytes": 709587,
         "folio": "4e652620",
         "chapters": [
           {
             "pages": 6,
-            "hash": "073b8b215d0bb565",
-            "lines": "1d4e667ec061670c"
+            "hash": "1b9cca0e4004d914",
+            "lines": "f16a5f148b79805e"
           }
         ]
       },
@@ -528,6 +540,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -539,6 +552,8 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
           "colorPalette",
           "colorPalette[].id",
@@ -598,6 +613,13 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -635,14 +657,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "print",
           "resourceTypes"
         ],
-        "configLeaves": 402,
-        "designElements": 24,
+        "configLeaves": 663,
+        "designElements": 41,
         "directives": [],
         "inline": [
           "{attrs}"
@@ -671,6 +694,11 @@
           {
             "family": "Source Serif 4",
             "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
             "style": "normal"
           }
         ],
@@ -686,6 +714,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "special-inks",
           "spot-inks",
@@ -699,22 +728,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.87
+          "worst": 1.98
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

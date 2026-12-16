@@ -38,8 +38,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.85.1",
-    "postextPdf": "1.85.1"
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5"
   },
   "kit": [
     "core",
@@ -62,7 +62,10 @@
       "width": 1280,
       "height": 900
     },
-    "pages": "all"
+    "pages": "all",
+    "expect": {
+      "imageMb": 1
+    }
   },
   "credits": {
     "authors": [
@@ -111,8 +114,8 @@
       },
       {
         "what": {
-          "en": "The salt flat at sunset, on the back cover",
-          "es": "El salar a la puesta de sol, en la contracubierta"
+          "en": "The salt flat at sunset, on the editorial page",
+          "es": "El salar a la puesta de sol, en la página editorial"
         },
         "who": "Generated With Diffusion Models",
         "license": "original",
@@ -139,7 +142,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-13",
-  "updated": "2026-11-13",
+  "updated": "2026-12-16",
   "downloads": {
     "pdf": true
   },
