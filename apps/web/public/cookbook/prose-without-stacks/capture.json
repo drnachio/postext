@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "prose-without-stacks",
-  "sourceHash": "194a730c0517051b20952130b353d05d5c32afb3824150bdfc8f10fc394f1c85",
+  "sourceHash": "4d407723799208780123f0bd19c67f2a2da461c73d0056d97562ce5fa521aa5b",
   "engine": {
-    "postext": "1.127.1",
+    "postext": "1.138.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T17:13:43.350Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T09:18:52.155Z",
   "variants": {
     "en": {
-      "hash8": "47f162a4",
-      "vdtHash": "9094f014df937560534da3c760a4fc9f8a434dcc",
+      "hash8": "fed3a991",
+      "vdtHash": "67dc268601c409cd65f1ff054e5ffdb8de0b6918",
       "timings": {
-        "importMs": 548,
-        "fontsMs": 18,
+        "importMs": 478,
+        "fontsMs": 23,
         "buildMs": 25,
-        "totalMs": 1520,
+        "totalMs": 1420,
         "builds": 4
       },
       "specimen": {
@@ -49,7 +49,7 @@
           "h": 1565,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118514,
+          "bytes": 118516,
           "alt": "Opening page 1: Marley’s Ghost."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1565,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150086,
+          "bytes": 150094,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1565,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 147020,
+          "bytes": 147032,
           "alt": "Page 3."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1565,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 39428,
+          "bytes": 118424,
           "alt": "Page 4."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1565,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 118514,
+          "bytes": 118516,
           "alt": "Opening page 1: Marley’s Ghost."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1565,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 149592,
+          "bytes": 149576,
           "alt": "Page 2."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1565,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 146062,
+          "bytes": 146036,
           "alt": "Page 3."
         },
         {
@@ -126,7 +126,7 @@
           "h": 1565,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 34690,
+          "bytes": 113866,
           "alt": "Page 4."
         }
       ],
@@ -170,15 +170,15 @@
       },
       "sandbox": {
         "file": "prose-without-stacks.postext",
-        "bytes": 251202,
+        "bytes": 251981,
         "folio": "f7cd2d3f",
         "keep": "first",
         "pages": 4,
         "chapters": [
           {
             "pages": 4,
-            "hash": "2f2283e08cacb41e",
-            "lines": "9959d27f84dc74bd"
+            "hash": "373e375bba925709",
+            "lines": "c669384b7428ec43"
           }
         ],
         "warnings": [
@@ -285,6 +285,11 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -323,14 +328,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "markStyles",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 209,
-        "designElements": 8,
+        "configLeaves": 257,
+        "designElements": 11,
         "directives": [
           ":::paragraphs",
           ":::callout"
@@ -368,11 +374,6 @@
             "family": "Spectral",
             "weight": 400,
             "style": "normal"
-          },
-          {
-            "family": "Spectral",
-            "weight": 500,
-            "style": "normal"
           }
         ],
         "features": [
@@ -383,6 +384,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "stacks"
         ],
         "suggestedLevel": 3
@@ -391,8 +393,8 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 6,
-          "share": 0.0448,
+          "count": 8,
+          "share": 0.0482,
           "worst": 2.19
         },
         "raggedLines": {
@@ -405,14 +407,9 @@
         },
         "findings": [
           {
-            "check": "C20",
-            "severity": "info",
-            "detail": "capture.expect.imageMb states 1.25 MB, and the edition weighs 1.02 MB: state 1.05 MB"
-          },
-          {
             "check": "C24",
             "severity": "warn",
-            "detail": "6 of 134 justified lines (4.5 %) stretch past 2× (worst 2.19×); loosest: p. 2 2.19× “and Marley. Sometimes people new to the business”, p. 6 2.19× “and Marley. Sometimes people new to the business”, p. 1 2.08× “Marley was dead: to begin with. There is no dou…”"
+            "detail": "8 of 166 justified lines (4.8 %) stretch past 2× (worst 2.19×); loosest: p. 2 2.19× “and Marley. Sometimes people new to the business”, p. 6 2.19× “and Marley. Sometimes people new to the business”, p. 1 2.08× “Marley was dead: to begin with. There is no dou…”"
           },
           {
             "check": "C35",
@@ -420,9 +417,14 @@
             "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 1 −5‰ “Mind! I don’t mean to say that I know, of my own…”, p. 5 −5‰ “Mind! I don’t mean to say that I know, of my own…”"
           },
           {
-            "check": "vdt",
+            "check": "chrome",
             "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -443,13 +445,13 @@
       }
     },
     "es": {
-      "hash8": "ab76e9b9",
-      "vdtHash": "cb1e97426edb21d6dcc69eefa8f14e214986efdd",
+      "hash8": "4f1ee234",
+      "vdtHash": "871763bfbdfad7ea2c0c25c097c62f1b4e3ab63d",
       "timings": {
-        "importMs": 1090,
-        "fontsMs": 437,
-        "buildMs": 12,
-        "totalMs": 2726,
+        "importMs": 485,
+        "fontsMs": 23,
+        "buildMs": 11,
+        "totalMs": 1338,
         "builds": 4
       },
       "specimen": {
@@ -482,7 +484,7 @@
           "h": 1565,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 140246,
+          "bytes": 140248,
           "alt": "Página de apertura 1: ¡Adiós, Cordera!"
         },
         {
@@ -493,7 +495,7 @@
           "h": 1565,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 151752,
+          "bytes": 151708,
           "alt": "Página 2."
         },
         {
@@ -504,7 +506,7 @@
           "h": 1565,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 148728,
+          "bytes": 148760,
           "alt": "Página 3."
         },
         {
@@ -515,7 +517,7 @@
           "h": 1565,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 107888,
+          "bytes": 107856,
           "alt": "Página 4."
         },
         {
@@ -526,7 +528,7 @@
           "h": 1565,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 140246,
+          "bytes": 140248,
           "alt": "Página de apertura 1: ¡Adiós, Cordera!"
         },
         {
@@ -537,7 +539,7 @@
           "h": 1565,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 151348,
+          "bytes": 151362,
           "alt": "Página 2."
         },
         {
@@ -548,7 +550,7 @@
           "h": 1565,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 147612,
+          "bytes": 147592,
           "alt": "Página 3."
         },
         {
@@ -559,7 +561,7 @@
           "h": 1565,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 101102,
+          "bytes": 101090,
           "alt": "Página 4."
         }
       ],
@@ -603,14 +605,14 @@
       },
       "sandbox": {
         "file": "prose-without-stacks.postext",
-        "bytes": 315918,
+        "bytes": 316285,
         "folio": "f7cd2d3f",
         "keep": "first",
         "pages": 4,
         "chapters": [
           {
             "pages": 4,
-            "hash": "67a7bf345ce7198a",
+            "hash": "9e745b2e4a85ec06",
             "lines": "1f862bd5b939aee5"
           }
         ],
@@ -717,6 +719,11 @@
           "headings.levels[].breakBefore",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -755,14 +762,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "markStyles",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 209,
-        "designElements": 8,
+        "configLeaves": 257,
+        "designElements": 11,
         "directives": [
           ":::paragraphs",
           ":::callout"
@@ -800,11 +808,6 @@
             "family": "Spectral",
             "weight": 400,
             "style": "normal"
-          },
-          {
-            "family": "Spectral",
-            "weight": 500,
-            "style": "normal"
           }
         ],
         "features": [
@@ -815,6 +818,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
+          "screen-overrides",
           "stacks"
         ],
         "suggestedLevel": 3
@@ -831,6 +835,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

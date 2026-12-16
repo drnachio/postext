@@ -1,15 +1,14 @@
 // ═══ Postext Cookbook · Nº 184 · Prose without stacks ═════════════════════════════
 // https://postext.dev/en/cookbook/prose-without-stacks
 // Code: MIT · Text: Dickens, 1843; Clarín, 1893 (public domain) · Paintings: diffusion model
-// Fonts: Spectral, Spectral SC, Cormorant Garamond (SIL OFL 1.1) · Needs postext ≥ 1.73.0
+// Fonts: Spectral, Spectral SC, Cormorant Garamond (SIL OFL 1.1) · Needs postext ≥ 1.138.5
 //
 // A pocket edition set twice from the same text. The first proof keeps the line breaks the
 // breaker finds and reports every stack (two lines in a row that end or start alike); the
 // second weighs each stack in the breaker's demerits and sets the paragraph another way.
 // Each proof marks its stacks in the text and lists them on a slip after the colophon.
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
-} from 'https://esm.sh/postext';
+import { buildDocumentWithFonts, renderPageToCanvas,
+  registerResourceImage } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'prose-without-stacks';
@@ -82,7 +81,7 @@ const head = (id, content, parity, edge, x, extra = {}, y = 10.5) => ({ kind: 't
   content, parity, pages: 'body', fontFamily: LABEL, fontWeight: 500, fontSize: pt(8),
   letterSpacing: pt(1.2), color: col('muted'),
   placement: { anchor: { to: 'page', edge }, offset: { x: mm(x), y: mm(y) } }, ...extra });
-const folio = { fontFamily: TEXT, letterSpacing: pt(0), color: col('ink') };
+const folio = { fontFamily: TEXT, fontWeight: 400, letterSpacing: pt(0), color: col('ink') };
 const header = { elements: [
   head('verso-folio', '{pageNumber}', 'even', 'top-left', OUTER, folio),
   head('verso-author', '{author}', 'even', 'top-left', OUTER + 8),
@@ -93,33 +92,36 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'odd', 'bottom-ri
   { ...folio, pages: 'opener' }, -11)] }; // the opener's folio sits at the foot
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, full-width opener painting, no folios.
+const [artEl, kickerEl, titleEl] = opener.slot.elements;
+const screenOpener = { ...opener, minHeight: mm(114), slot: { elements: [
+  { ...artEl, placement: at('container', 'top-left', 0, { width: 'fill', height: mm(86) }) },
+  { ...kickerEl, placement: at('container', 'top-left', 91.5) },
+  { ...titleEl, placement: at('#kicker', 'below', 1.5, { width: 'fill', height: 'auto' }) }] } };
+const level1 = { level: 1, breakBefore: { enabled: true, parity: 'odd' }, marginBottom: pt(0),
+  advancedDesign: opener };
+const screen = { header: { elements: [] }, footer: { elements: [] }, headings: { fontFamily:
+  DISPLAY, color: col('ink'), levels: [{ ...level1, breakBefore: { enabled: false },
+  advancedDesign: screenOpener }] } };
+
 const config = {
-  locale: t({ en: 'en-gb', es: 'es' }), // each edition's hyphenation patterns
-  colorPalette,
-  page: { width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
-    margins: { top: mm(TOP), bottom: mm(TRIM_H - TOP - LINES * LINE), left: mm(INNER),
-      right: mm(OUTER), mirror: true } },
-  layout: { layoutType: 'single' },
-  bodyText,
-  headings: { fontFamily: DISPLAY, color: col('ink'), levels: [{ level: 1,
-    breakBefore: { enabled: true, parity: 'odd' }, marginBottom: pt(0),
-    advancedDesign: opener }] },
-  // The band under a stacked word: painted under ordinary text, so the lines stay as set.
+  locale: t({ en: 'en-gb', es: 'es' }), colorPalette, bodyText, layout: { layoutType: 'single' },
+  page: { width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150, margins: { top: mm(TOP),
+    bottom: mm(TRIM_H - TOP - LINES * LINE), left: mm(INNER), right: mm(OUTER), mirror: true } },
+  headings: { fontFamily: DISPLAY, color: col('ink'), levels: [level1] },
   markStyles: [{ id: 'stack', name: t({ en: 'Stack', es: 'Repetición' }), background: col('mark'),
     color: col('ink'), paddingX: em(0.1), paddingTop: em(0.02), paddingBottom: em(0.08) }],
-  calloutStyles: [{ id: 'proof', title: t({ en: 'Proof', es: 'Prueba' }),
-    background: col('tint'), stripe: { enabled: true, side: 'top', width: pt(2.5),
-      color: col('accent') },
+  calloutStyles: [{ id: 'proof', title: t({ en: 'Proof', es: 'Prueba' }), background: col('tint'),
+    stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('accent') },
     padding: { top: mm(2.5), right: mm(3.5), bottom: mm(2.5), left: mm(3.5) },
     titleStyle: { fontFamily: LABEL, fontSize: pt(8), fontWeight: 600, letterSpacing: pt(1.2),
       color: col('accent') },
     body: { fontFamily: TEXT, fontSize: pt(8.2), lineHeight: pt(11.2), color: col('ink'),
-      textAlign: 'left', firstLineIndent: pt(0), boldColor: col('ink'),
-      italicColor: col('ink') } }],
+      textAlign: 'left', firstLineIndent: pt(0),
+      boldColor: col('ink'), italicColor: col('ink') } }],
   paragraphStyles: [{ id: 'colophon', fontFamily: TEXT, fontSize: pt(7.2), lineHeight: pt(10),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-  header, footer,
-};
+  header, footer, htmlViewer: { overrides: screen } };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // #region art: the opener's painting, one per edition: a JPEG in assets/, no lettering
@@ -137,7 +139,7 @@ await loadImage(`${ART}-1100.jpg`, ARTS[ART]);
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { Spectral: ['400', '400i', '600'], 'Spectral SC': ['500', '600'],
+const FONTS = { Spectral: ['400', '400i'], 'Spectral SC': ['500', '600'],
   'Cormorant Garamond': ['500i'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
@@ -198,9 +200,8 @@ const docs = { warn: await proof('warn'), avoid: await proof('avoid') };
 
 const TITLE = t({ en: 'Prose without stacks', es: 'Prosa sin repeticiones' });
 const show = (key) => showPages(docs[key], { title: `${TITLE} · stacks: '${key}'` });
-const button = (key) => Object.assign(document.createElement('button'),
-  { type: 'button', textContent: key, onclick: () => show(key) });
-document.getElementById('pt-actions').prepend(button('warn'), button('avoid'));
-show('warn');
+const btn = (k) => Object.assign(document.createElement('button'),
+  { type: 'button', textContent: k, onclick: () => show(k) });
+document.getElementById('pt-actions').prepend(btn('warn'), btn('avoid')); show('warn');
 
 // @kit core fonts viewer images · the Cookbook inlines cookbook/_kit/*.js here

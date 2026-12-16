@@ -29,6 +29,7 @@
       "mirrored-margins",
       "callout-styles",
       "paragraph-styles",
+      "screen-overrides",
       "color-palette"
     ]
   },
@@ -40,7 +41,7 @@
     "stack"
   ],
   "engine": {
-    "postext": "1.73.0"
+    "postext": "1.138.5"
   },
   "kit": [
     "core",
@@ -133,7 +134,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-10",
-  "updated": "2026-11-10",
+  "updated": "2026-12-16",
   "related": [
     "catalan-pocket-novella",
     "spanish-pocket-novel",
