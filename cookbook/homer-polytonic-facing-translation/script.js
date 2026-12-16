@@ -1,22 +1,18 @@
 // ═══ Postext Cookbook · Nº 202 · Homer in polytonic Greek, facing its translation ═══════
 // https://postext.dev/en/cookbook/homer-polytonic-facing-translation
 // Code: MIT · Texts: Homer, Hesychius, A. Eftaliotis (PD, el.wikisource) · Pictures: none
-// Fonts: GFS Didot (SIL OFL 1.1) · Needs postext ≥ 1.99.1
+// Fonts: GFS Didot (SIL OFL 1.1) · Needs postext ≥ 1.139.1
 // The opening of the Odyssey on the versos, Eftaliotis's line-for-line modern Greek on the
 // rectos, both numbered every fifth line, after a page of the Byzantine Life of Homer.
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
+import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the note on the text ('en' | 'es' | 'el')
 const RECIPE = 'homer-polytonic-facing-translation';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // Black text on a warm white, and the dull red of a classical text's rubrics.
-const palette = {
-  ink: '#1c1a18', // the texts
-  rubric: '#8c2f23', // line numbers, headings, rules
-  muted: '#6b6359', // running heads, the note on the text, the colophon
-  paper: '#fcfaf5',
-};
+const palette = { ink: '#1c1a18', rubric: '#8c2f23', muted: '#6b6359', paper: '#fcfaf5' };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
@@ -27,27 +23,39 @@ const [BODY, LEAD] = [10.2, 15]; // pt
 const LINE = (LEAD * 25.4) / 72; // mm: one line, 5.29
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 
-// #region answer: Ancient Greek is 'grc', with the polytonic accents written in the text
+// #region answer: Ancient Greek is 'grc', with the polytonic accents loaded from greek-ext
 // locale 'grc' takes the polytonic patterns, which read breathings, circumflexes, the iota
 // subscript and the diaeresis as the letters they sit on (Πει-σι-στρά-του, ὀφ-θαλ-μῶν,
 // ἀ-ναμ-φί-λε-κτα). Eftaliotis's modern Greek is written polytonic too; under 'el' a
 // polytonic word would be divided by the same patterns, so the two pages hyphenate alike.
-// The labels are the modern Greek ones (Εικόνα, Πίνακας), as for 'el'.
 const LOCALE = 'grc';
-// Fontsource cuts each face into files by script, and loadFonts adds latin and greek. The
-// accented letters of polytonic Greek (ἀ ὃ ῷ, U+1F00–1FFF) are in a third file, greek-ext:
-// each face takes it too before the build, so no letter falls to a system font.
-async function loadGreekExtended(faces) {
-  const jobs = Object.entries(faces).flatMap(([family, specs]) => specs.map(async (spec) => {
-    const id = fontsourceId(family);
-    const style = spec.endsWith('i') ? 'italic' : 'normal';
-    const file = `${id}-greek-ext-${parseInt(spec, 10)}-${style}.woff2`;
-    const url = `${await fontsourceAt(id)}files/${file}`;
-    const face = new FontFace(family, `url(${url}) format('woff2')`,
-      { weight: String(parseInt(spec, 10)), style, unicodeRange: 'U+1F00-1FFF' });
-    document.fonts.add(await face.load());
-  }));
-  await Promise.all(jobs);
+const GREEK_EXT = 'U+1F00-1FFF';
+// Fontsource cuts each face by script, and the kit loads latin and greek. The precomposed
+// polytonic letters (ἀ ὃ ῷ, U+1F00–1FFF) live in a third file, greek-ext: appending it in
+// the resolver loads and registers it for layout and canvas alike, and the PDF provider
+// embeds the same slice.
+async function polytonicResolver(family, weight, style, req) {
+  const files = await fontsourceResolver(family, weight, style, req);
+  const meta = files && await fontsourceMeta(family);
+  if (!meta?.subsets?.includes('greek-ext')) return files;
+  const id = fontsourceId(family);
+  return [...files, {
+    source: `${await fontsourceAt(id)}files/${id}-greek-ext-${weight}-${style}.woff2`,
+    unicodeRange: GREEK_EXT,
+  }];
+}
+async function polytonicPdfProvider(family, weight, style, req) {
+  const base = [await fontsourceProvider(family, weight, style, req)].flat();
+  const meta = await fontsourceMeta(family);
+  if (!meta?.subsets?.includes('greek-ext')) return base.length === 1 ? base[0] : base;
+  const id = fontsourceId(family);
+  const s = meta.styles.includes(style) ? style : 'normal';
+  const w = meta.weights.reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) ? b : a));
+  const res = await fetch(`${await fontsourceAt(id)}files/${id}-greek-ext-${w}-${s}.woff2`);
+  if (!res.ok) return base.length === 1 ? base[0] : base;
+  const ext = Object.assign(await decompressWoff2(new Uint8Array(await res.arrayBuffer())),
+    { unicodeRange: GREEK_EXT, order: base.length });
+  return [...base, ext];
 }
 // #endregion
 
@@ -94,10 +102,11 @@ const opener = (title) => ({ enabled: true, minHeight: pt(5 * LEAD), slot: { ele
 // a style sets its own break side (gotcha: style-inherits-break).
 const headingStyles = [
   { id: 'original', breakBefore: { enabled: true, parity: 'even' }, marginBottom: pt(0),
-    advancedDesign: opener('{titleText}') },
+    fontSize: pt(17), color: col('ink'), advancedDesign: opener('{titleText}') },
   { id: 'translation', breakBefore: { enabled: true, parity: 'odd' }, marginBottom: pt(0),
-    advancedDesign: opener('{titleText}') },
+    fontSize: pt(17), color: col('ink'), advancedDesign: opener('{titleText}') },
   { id: 'life', breakBefore: { enabled: true, parity: 'odd' }, marginBottom: pt(0),
+    fontSize: pt(15), color: col('ink'),
     advancedDesign: { enabled: true, minHeight: pt(6 * LEAD), slot: { elements: [
       { kind: 'text', id: 'title', content: '{titleText}', align: 'center', ...caps(15, 3, 'ink'),
         placement: { ...at('container', 'top', 0, 1.6 * LINE), size: { width: 'fill' } } },
@@ -106,7 +115,8 @@ const headingStyles = [
         placement: { ...at('container', 'top', 0, 3.2 * LINE), size: { width: 'fill' } } },
     ] } } },
   { id: 'note-page', breakBefore: { enabled: true, parity: 'even' }, marginBottom: pt(LEAD),
-    header: { elements: [] }, advancedDesign: { enabled: true, minHeight: pt(3 * LEAD),
+    ...caps(9, 1.6, 'rubric'), header: { elements: [] },
+    advancedDesign: { enabled: true, minHeight: pt(3 * LEAD),
       slot: { elements: [{ kind: 'text', id: 'label', content: '{titleText}', align: 'center',
         ...caps(7.5, 1.6, 'rubric'), placement: { ...at('container', 'top', 0, LINE),
           size: { width: 'fill' } } }] } } },
@@ -124,19 +134,36 @@ const header = { elements: [
 ] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, compact openers, no print heads/folios.
+const sPos = (y) => ({ ...at('container', 'top', 0, y), size: { width: 'fill' } });
+const sFit = (s, h, ys, mb = 4, mt = 8) => ({ ...s, breakBefore: { enabled: false },
+  marginTop: mm(mt), marginBottom: mm(mb), advancedDesign: { enabled: true, minHeight: mm(h),
+    slot: { elements: s.advancedDesign.slot.elements.map((e, i) => ({ ...e,
+      placement: sPos(ys[i]) })) } } });
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [[17, [1, 7], 4, 10], [17, [1, 7], 4, 10], [17, [1, 9], 4, 0], [7, [1], 3, 12]]
+    .map((args, i) => sFit(headingStyles[i], ...args)),
+};
+
+const config = {
   locale: LOCALE, // written out, never LANG: the texts are Greek in every edition
   colorPalette, page, lineNumbers, header, headingStyles, footer: { elements: [] },
   layout: { layoutType: 'single' }, // the default is two columns
+  htmlViewer: { overrides: screen },
   bodyText: {
     fontFamily: DIDOT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     firstLineIndent: em(1.5), indentAfterHeading: false, hyphenateAcrossColumns: false,
     maxWordSpacing: 1.6, minWordSpacing: 0.8, maxJustifyTracking: 10,
+    avoidRunts: true, gradedRuntPenalty: true,
     verse: { indentStep: em(1) },
   },
-  headings: { fontFamily: DIDOT, fontWeight: 400,
-    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] },
+  headings: { // print designs paint every title; reflowable EPUB uses these traits
+    fontFamily: DIDOT, fontWeight: 400, color: col('ink'), textAlign: 'center',
+    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }],
+  },
   paragraphStyles: [verseStyle,
     // The note is in the edition's language, hyphenated with that language's patterns.
     { id: 'note', fontSize: pt(9), lineHeight: pt(13), color: col('muted'),
@@ -145,7 +172,7 @@ const config = () => ({
       textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD),
       hyphenation: { enabled: false } },
   ],
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The Life and the two spreads of verse (content.text.<lang>.md), then the note on the text
@@ -156,9 +183,9 @@ const markdown = [/* @content:text */ '', /* @content */ ''].join('\n\n');
 const FONTS = { 'GFS Didot': ['400'] }; // DIDOT: every text on the pages; it has one weight
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await loadFonts(FONTS, markdown); // latin and greek
-await loadGreekExtended(FONTS); // and the polytonic letters
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config,
+  { ...kitFonts(FONTS), resolve: polytonicResolver });
 showPages(doc, { title: 'Ὀδύσσεια · Ῥαψῳδία α' });
+offerPdf(() => renderToPdf(doc, { fontProvider: polytonicPdfProvider }), `${RECIPE}.pdf`);
 
-// @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
+// @kit core fonts viewer pdf · the Cookbook inlines cookbook/_kit/*.js here

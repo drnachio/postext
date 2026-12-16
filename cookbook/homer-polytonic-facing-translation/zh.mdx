@@ -15,7 +15,7 @@ aliases: ["古希腊语", "多调", "grc", "气符", "下标iota", "荷马", "�
 
 ### 1 · 把文本标为grc并加载带重音的字母
 
-代码就是上面的[简短回答](#简短回答)。`locale: 'grc'`选用多调断词模式（[断词](/zh/docs/configuration-language)），把气符、扬抑符、下标iota或分音符当作所在字母的一部分。第1页断成Βατρα-χομυομαχία、ἐπι-δειξάμενος和τυράν-νου。Fontsource按文字系统拆分每款字体，`loadFonts`只加入latin和greek文件。预组合的多调字母U+1F00–1FFF在第三个文件greek-ext里，由`loadGreekExtended`在排版前为每款字体加入。要在`loadFonts`之后调用，否则引擎会认为字体已加载而跳过greek文件。
+代码就是上面的[简短回答](#简短回答)。`locale: 'grc'`选用多调断词模式（[断词](/zh/docs/configuration-language)），把气符、扬抑符、下标iota或分音符当作所在字母的一部分。第1页断成Βατρα-χομυομαχία、ἐπι-δειξάμενος和ἀπέ-λιπεν。Fontsource按文字系统拆分每款字体，`fontsourceResolver`只加入latin和greek。预组合的多调字母U+1F00–1FFF在第三个文件greek-ext里：`polytonicResolver`把它接在后面，让`buildDocumentWithFonts`为测量和画布一并加载并注册三个文件，而`polytonicPdfProvider`把同一分片嵌入PDF。
 
 ### 2 · 在外侧页边每五行标号
 
@@ -33,5 +33,5 @@ aliases: ["古希腊语", "多调", "grc", "气符", "下标iota", "荷马", "�
 
 - 没有greek-ext文件，每个带重音的元音都会落到很少匹配的系统字体上。捕获会对照已加载的文件检查每个字形（C36），并判这样的页面不合格。
 - GFS Didot只有一个字重，没有斜体：强调会被渲染器硬斜。所以文本说明用正体。
-- 工具包的PDF字体提供器只加载latin和greek，所以本例只显示画布，不提供PDF。
+- 工具包的`fontsourceProvider`只加载latin和greek：没有`polytonicPdfProvider`补上`greek-ext`，预组合的多调元音就会在PDF中缺失。
 - 译文的每一行都不能超出行宽。转行的一行会把该页其余部分往下推一行，两页就不再逐行对应；10.2 pt下的103 mm能容纳Eftaliotis最长的一行，59个字母。

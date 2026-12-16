@@ -15,7 +15,7 @@ Un piccolo classico di 14 × 21,5 cm in GFS Didot, il carattere politonico della
 
 ### 1 · Etichetta il testo come grc e carica le sue lettere accentate
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'grc'` prende gli schemi politonici ([sillabazione](/it/docs/configuration-language)), che leggono uno spirito, un circonflesso, uno iota sottoscritto o una dieresi come parte della lettera su cui stanno. La pagina 1 divide Βατρα-χομυομαχία, ἐπι-δειξάμενος e τυράν-νου. Fontsource divide ogni famiglia per sistema di scrittura, e `loadFonts` aggiunge solo i file latin e greek. Le lettere politoniche precomposte, U+1F00–1FFF, stanno in un terzo file, greek-ext, che `loadGreekExtended` aggiunge a ogni famiglia prima della composizione. Chiamala dopo `loadFonts`, o il motore dà la famiglia per caricata e salta il file greek.
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'grc'` prende gli schemi politonici ([sillabazione](/it/docs/configuration-language)), che leggono uno spirito, un circonflesso, uno iota sottoscritto o una dieresi come parte della lettera su cui stanno. La pagina 1 divide Βατρα-χομυομαχία, ἐπι-δειξάμενος e ἀπέ-λιπεν. Fontsource divide ogni famiglia per sistema di scrittura, e `fontsourceResolver` aggiunge solo latin e greek. Le lettere politoniche precomposte, U+1F00–1FFF, stanno in un terzo file, greek-ext: `polytonicResolver` lo aggiunge così che `buildDocumentWithFonts` carichi e registri tutti e tre i file per la misura e il canvas, e `polytonicPdfProvider` incorpora la stessa porzione nel PDF.
 
 ### 2 · Numera ogni cinque versi nel margine esterno
 
@@ -33,5 +33,5 @@ Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'grc'` 
 
 - Senza il file greek-ext, ogni vocale accentata ricade su un font di sistema che raramente si accorda. La cattura confronta ogni glifo con i file caricati (C36) e respinge una pagina così.
 - GFS Didot ha un solo peso e nessun corsivo: un’enfasi verrebbe inclinata dal renderer. Per questo la nota sul testo è in tondo.
-- Il fornitore di font PDF del kit carica solo latin e greek, perciò questa ricetta mostra il canvas e non offre il PDF.
+- Il `fontsourceProvider` del kit carica solo latin e greek: senza `polytonicPdfProvider` che aggiunge `greek-ext`, le vocali politoniche precomposte mancherebbero nel PDF.
 - Nessun verso della traduzione deve superare la giustezza. Un verso che va a capo spinge in giù di una riga il resto della pagina, e le due pagine smettono di corrispondersi verso per verso; 103 mm a 10,2 pt contengono il verso più lungo di Eftaliotis, 59 lettere.
