@@ -105,7 +105,7 @@ export function createPageSetup(deps: PageSetupDeps) {
     : undefined;
   const leafPages = new WeakSet<VDTPage>();
   const customPageFrames = new WeakMap<VDTPage, { physical: { page: BoundingBox; bleed: BoundingBox }; vertical: { page: BoundingBox; bleed: BoundingBox; upright: true } }>();
-  passTape().track('pageSetup', { leafPages });
+  passTape().track('pageSetup', { leafPages, customPageFrames });
   const designFramesOn = (page: VDTPage | undefined): { page: BoundingBox; bleed: BoundingBox; upright?: boolean } => {
     const custom = page ? customPageFrames.get(page) : undefined;
     if (custom) return pageIsVertical(page!) ? custom.vertical : custom.physical;
