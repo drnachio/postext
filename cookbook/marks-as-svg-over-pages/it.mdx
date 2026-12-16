@@ -49,6 +49,6 @@ Molti programmi di posta non disegnano l'SVG in linea; dipingi i segni sul canva
 La bandierina di una nota va per impostazione nel margine più vicino; `noteSide: 'end'` le manda tutte nel margine destro di questa pagina, che si legge da sinistra a destra.
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```

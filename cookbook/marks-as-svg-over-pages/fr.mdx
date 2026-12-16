@@ -49,6 +49,6 @@ Beaucoup de logiciels de messagerie ne dessinent pas le SVG en ligne ; peignez l
 Le drapeau d'une note va par défaut dans la marge la plus proche ; `noteSide: 'end'` les envoie toutes dans la marge droite de cette page, qui se lit de gauche à droite.
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```

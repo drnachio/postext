@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
   "slug": "marks-as-svg-over-pages",
-  "sourceHash": "8a6cb94afbb9449df9548407c3c01974176ef4978ea0a019c159c282148eb2be",
+  "sourceHash": "2f2fac99a311169ec533c5f8a236319abdca92d56f69e1b94cb969d232ea0c24",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:59.328Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T23:20:05.986Z",
   "variants": {
     "en": {
-      "hash8": "2a2d7a40",
-      "vdtHash": "774332c30095bafc54b7fb8436dacf891ffa0d5c",
+      "hash8": "7e5948ac",
+      "vdtHash": "ba6c4a9fa36fb70100a39f9ff5bae581946aa674",
       "timings": {
-        "importMs": 885,
+        "importMs": 476,
         "fontsMs": 0,
-        "buildMs": 43,
-        "totalMs": 2931,
+        "buildMs": 42,
+        "totalMs": 1235,
         "builds": 1
       },
       "specimen": {
         "trimMm": [
           125,
-          180
+          190
         ],
         "dpi": 150,
         "layoutType": "single",
@@ -30,14 +30,14 @@
         "body": {
           "family": "Newsreader",
           "sizePt": 9.5,
-          "leadingPt": 13.5
+          "leadingPt": 16
         },
         "families": [
           "Archivo",
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 139
+        "ownLines": 168
       },
       "pages": [
         {
@@ -45,10 +45,10 @@
           "label": "1",
           "role": "opener",
           "w": 1000,
-          "h": 1440,
+          "h": 1520,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103640,
+          "bytes": 93374,
           "alt": "Opening page 1: The last run of the Number 7."
         },
         {
@@ -56,10 +56,10 @@
           "label": "2",
           "role": "body",
           "w": 1000,
-          "h": 1440,
+          "h": 1520,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 77954,
+          "bytes": 93738,
           "alt": "Page 2: Why it closed."
         }
       ],
@@ -85,8 +85,8 @@
           "file": "s01.webp",
           "thumb": "s01.s.webp",
           "w": 1600,
-          "h": 1176,
-          "bytes": 101612
+          "h": 1162,
+          "bytes": 102394
         }
       ],
       "og": {
@@ -99,8 +99,7 @@
           "annotationsSvg",
           "buildDocumentWithFonts",
           "layoutAnnotations",
-          "renderPage",
-          "renderPageToCanvas"
+          "renderPage"
         ],
         "configKeys": [
           "bodyText",
@@ -126,6 +125,16 @@
           "colorPalette[].value",
           "footer",
           "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
           "header",
           "header.elements",
           "header.elements[].color",
@@ -156,6 +165,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -164,7 +174,17 @@
           "page.margins.right",
           "page.margins.top",
           "page.sizePreset",
-          "page.width"
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italic",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
         ],
         "configSections": [
           "bodyText",
@@ -174,11 +194,14 @@
           "headings",
           "layout",
           "locale",
-          "page"
+          "page",
+          "paragraphStyles"
         ],
-        "configLeaves": 115,
-        "designElements": 5,
-        "directives": [],
+        "configLeaves": 139,
+        "designElements": 6,
+        "directives": [
+          ":::paragraphs"
+        ],
         "inline": [],
         "resources": {
           "svg": 0,
@@ -199,6 +222,11 @@
           {
             "family": "Newsreader",
             "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Newsreader",
+            "weight": 400,
             "style": "normal"
           },
           {
@@ -210,7 +238,9 @@
         "features": [
           "annotation-marks",
           "opener-design",
-          "page-role-filters"
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles"
         ],
         "suggestedLevel": 3
       },
@@ -220,44 +250,28 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.48
+          "worst": 1.57
         },
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 10.8 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     },
     "es": {
-      "hash8": "c09216f1",
-      "vdtHash": "17718051904a6786405bf7eb4cc37f40f1f37ad4",
+      "hash8": "88258b2c",
+      "vdtHash": "1a1c3a5916bf3bcccc8ce3c4fdb09c28a0ca6133",
       "timings": {
-        "importMs": 855,
+        "importMs": 469,
         "fontsMs": 0,
-        "buildMs": 52,
-        "totalMs": 2734,
+        "buildMs": 46,
+        "totalMs": 1237,
         "builds": 1
       },
       "specimen": {
         "trimMm": [
           125,
-          180
+          190
         ],
         "dpi": 150,
         "layoutType": "single",
@@ -265,14 +279,14 @@
         "body": {
           "family": "Newsreader",
           "sizePt": 9.5,
-          "leadingPt": 13.5
+          "leadingPt": 16
         },
         "families": [
           "Archivo",
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 139
+        "ownLines": 168
       },
       "pages": [
         {
@@ -280,10 +294,10 @@
           "label": "1",
           "role": "opener",
           "w": 1000,
-          "h": 1440,
+          "h": 1520,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103368,
+          "bytes": 90892,
           "alt": "Página de apertura 1: El último viaje del número 7."
         },
         {
@@ -291,11 +305,11 @@
           "label": "2",
           "role": "body",
           "w": 1000,
-          "h": 1440,
+          "h": 1520,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 96252,
-          "alt": "Página 2: Por qué cerró."
+          "bytes": 114416,
+          "alt": "Página 2: Los años de la guerra."
         }
       ],
       "spreads": [
@@ -320,8 +334,8 @@
           "file": "s01.webp",
           "thumb": "s01.s.webp",
           "w": 1600,
-          "h": 1176,
-          "bytes": 112204
+          "h": 1162,
+          "bytes": 111366
         }
       ],
       "og": {
@@ -334,8 +348,7 @@
           "annotationsSvg",
           "buildDocumentWithFonts",
           "layoutAnnotations",
-          "renderPage",
-          "renderPageToCanvas"
+          "renderPage"
         ],
         "configKeys": [
           "bodyText",
@@ -361,6 +374,16 @@
           "colorPalette[].value",
           "footer",
           "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
           "header",
           "header.elements",
           "header.elements[].color",
@@ -391,6 +414,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -399,7 +423,17 @@
           "page.margins.right",
           "page.margins.top",
           "page.sizePreset",
-          "page.width"
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italic",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
         ],
         "configSections": [
           "bodyText",
@@ -409,11 +443,14 @@
           "headings",
           "layout",
           "locale",
-          "page"
+          "page",
+          "paragraphStyles"
         ],
-        "configLeaves": 115,
-        "designElements": 5,
-        "directives": [],
+        "configLeaves": 139,
+        "designElements": 6,
+        "directives": [
+          ":::paragraphs"
+        ],
         "inline": [],
         "resources": {
           "svg": 0,
@@ -434,6 +471,11 @@
           {
             "family": "Newsreader",
             "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Newsreader",
+            "weight": 400,
             "style": "normal"
           },
           {
@@ -445,13 +487,15 @@
         "features": [
           "annotation-marks",
           "opener-design",
-          "page-role-filters"
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -460,23 +504,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 10.6 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

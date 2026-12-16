@@ -50,6 +50,6 @@ Muchos clientes de correo no dibujan SVG en línea; pinta las marcas en el canva
 La banderita de una nota va por defecto al margen más cercano; `noteSide: 'end'` las manda todas al margen derecho de esta página, que se lee de izquierda a derecha.
 
 ```diff
--const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
-+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', paper: palette.paper, noteSide: 'end' });
 ```
