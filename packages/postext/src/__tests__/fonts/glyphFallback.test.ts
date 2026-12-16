@@ -194,4 +194,59 @@ describe('#1105: glyphFallback warnings', () => {
     const faces = glyphWarnings(doc.contentWarnings);
     expect(faces).toHaveLength(1);
   });
+
+  it('catches missing glyphs in ordered-list markers in running text and composed frames (#2306)', () => {
+    // Subset covering space, '.', '1', 'I' (no '5') — mirrors the exact repro in #2306.
+    const SUBSET: [number, number][] = [[0x20, 0x20], [0x2e, 0x2e], [0x31, 0x31], [0x49, 0x49]];
+    registerFontCoverage('Subset Sans', 400, 'normal', SUBSET);
+    registerFontCoverage('Subset Sans', 700, 'normal', SUBSET);
+
+    // Running text
+    const flowDoc = buildDocument(
+      { markdown: '5. III\n' },
+      { bodyText: { fontFamily: 'Subset Sans', fontWeight: 400 } },
+    );
+    const flowFaces = glyphWarnings(flowDoc.contentWarnings);
+    const flowPlaces = (flowDoc.contentWarnings ?? []).filter((w) => w.kind === 'glyphFallbackAt');
+    expect(flowFaces).toHaveLength(1);
+    expect(flowFaces[0]!.characters).toContain('5');
+    expect(flowFaces[0]!.weight).toBe(700);
+    expect(flowPlaces).toHaveLength(1);
+    expect(flowPlaces[0]!.kind === 'glyphFallbackAt' && flowPlaces[0]!.characters).toContain('5');
+
+    // Composed frame
+    const pt = (v: number) => ({ value: v, unit: 'pt' as const });
+    const composedDoc = buildDocument(
+      { markdown: '::::page{template="p"}\n:::frame{slot="body"}\n5. III\n:::\n::::\n' },
+      {
+        bodyText: { fontFamily: 'Subset Sans', fontWeight: 400 },
+        pageTemplates: [{
+          id: 'p',
+          header: false,
+          footer: false,
+          frames: [{
+            name: 'body',
+            width: pt(200),
+            height: pt(100),
+            placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: pt(40), y: pt(40) } },
+          }],
+        }],
+      },
+    );
+    const compFaces = glyphWarnings(composedDoc.contentWarnings);
+    const compPlaces = (composedDoc.contentWarnings ?? []).filter((w) => w.kind === 'glyphFallbackAt');
+    expect(compFaces).toHaveLength(1);
+    expect(compFaces[0]!.characters).toContain('5');
+    expect(compPlaces).toHaveLength(1);
+    expect(compPlaces[0]!.kind === 'glyphFallbackAt' && compPlaces[0]!.characters).toContain('5');
+
+    // Supplying '5' on the marker face eliminates both warnings
+    registerFontCoverage('Subset Sans', 700, 'normal', [...SUBSET, [0x35, 0x35]]);
+    const fixedDoc = buildDocument(
+      { markdown: '5. III\n' },
+      { bodyText: { fontFamily: 'Subset Sans', fontWeight: 400 } },
+    );
+    expect(glyphWarnings(fixedDoc.contentWarnings)).toEqual([]);
+    expect((fixedDoc.contentWarnings ?? []).filter((w) => w.kind === 'glyphFallbackAt')).toEqual([]);
+  });
 });

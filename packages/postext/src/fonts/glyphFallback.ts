@@ -364,8 +364,28 @@ function keptTexts<T extends object>(value: T, read: (value: T, add: Add) => voi
   return texts;
 }
 
-function readBlockTexts(block: VDTBlock, add: Add): void {
+export function readBlockTexts(block: VDTBlock, add: Add): void {
+  if (block.hidden) return;
+  if (block.designOverlay) {
+    walkTexts(block.designOverlay, add);
+    return;
+  }
   addLines(block.lines, block.fontString, block.boldFontString, block.italicFontString, block.boldItalicFontString, add);
+  // List and TOC markers (#2306), drop caps, and code-callout chips set beside the block's lines.
+  if (block.lines.length > 0) {
+    if (block.bulletChip) {
+      walkTexts(block.bulletChip, add);
+    } else if (!block.bulletBox && block.bulletText && block.bulletFontString) {
+      add(block.bulletFontString, block.bulletText);
+      const sepFont = block.separatorFontString ?? block.bulletFontString;
+      if (block.separatorText) add(sepFont, block.separatorText);
+      if (block.prefixText) add(sepFont, block.prefixText);
+    }
+  }
+  if (block.dropCap) {
+    add(block.dropCap.fontString, block.dropCap.text);
+    if (block.dropCap.hang) add(block.dropCap.hang.fontString, block.dropCap.hang.text);
+  }
   const rb = block.resourceBlock;
   if (rb) {
     addLines(rb.captionLines, rb.captionFontString, rb.captionBoldFontString, rb.captionItalicFontString, rb.captionBoldItalicFontString, add);
