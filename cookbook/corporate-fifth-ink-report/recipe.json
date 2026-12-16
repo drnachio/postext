@@ -36,8 +36,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.84.0",
-    "postextPdf": "1.84.0"
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5"
   },
   "kit": [
     "core",
@@ -57,7 +57,24 @@
     "card": "page",
     "pages": "all",
     "expect": {
-      "imageMb": 1.1
+      "imageMb": 1.15
+    }
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 120,
+      "shade": "#fcfbf8"
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "pages"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
     }
   },
   "credits": {
@@ -131,7 +148,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-13",
-  "updated": "2026-11-13",
+  "updated": "2026-12-16",
   "related": [
     "gold-foil-poetry-cover",
     "annual-report-flush-columns",
