@@ -101,4 +101,18 @@ describe('tracked flow lines are aligned by their letters (EF-153, body text)', 
     renderPageToCanvas(inColumn.pages[0]!, inColumn, canvas);
     expect(texts.find((t) => t.text === 'Title')!.x).toBeCloseTo(openerX, 3);
   });
+
+  it('emits per-segment letter-spacing on character styles in HTML output (#2322)', () => {
+    const cfg: PostextConfig = {
+      ...config('left'),
+      bodyText: { fontSize: pt(10), lineHeight: pt(14) },
+      characterStyles: [{ id: 'razryadka', name: 'Разрядка', letterSpacing: { value: 0.2, unit: 'em' } }],
+    };
+    const doc = buildDocument({ markdown: 'у нее был :span[грипп]{style="razryadka"}, как она говорила' }, cfg);
+    const html = renderToHtml(doc);
+    // 0.2 em of 10 pt at 72 dpi = 2 px; HTML span must carry letter-spacing:2px
+    // while adjacent untagged words stay untracked.
+    expect(html).toMatch(/style="[^"]*letter-spacing:2px;[^"]*">грипп<\/span>/);
+    expect(html).not.toMatch(/style="[^"]*letter-spacing:[^"]*">говорила<\/span>/);
+  });
 });

@@ -114,12 +114,13 @@ export function renderSegments(
   const cjk = block.tocEntry !== undefined || hasCJK(line.text) || (line.tabbed === true && segs.some((sg) => sg.leader === 'text'));
   const addedHyphenAt = addedHyphenIndex(segs, line);
   const paintText = (seg: VDTLineSegment, at: number, inLink = false, isAddedHyphen = false): string => {
+    const segTracking = tracking + (seg.tracking ?? 0);
     const font = quoteFontString(pickSegmentFont(seg, block));
     const color = pickSegmentColor(seg, block);
-    const fontDecl = font !== quoteFontString(block.fontString) ? `font:${font};${tracking !== 0 ? ligaturesDecl() : ''}` : '';
+    const fontDecl = font !== quoteFontString(block.fontString) ? `font:${font};${segTracking !== 0 ? ligaturesDecl() : ''}` : '';
     const colorDecl = color !== block.color ? `color:${color};` : '';
     const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
-    let box = segmentBox(seg, rootDir, rootLang, tracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }));
+    let box = segmentBox(seg, rootDir, rootLang, segTracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }));
     // Break-added discretionary hyphen (#2285): painted, hidden from selection/copy
     // so search and clipboard read the broken word whole.
     if (isAddedHyphen && !box.html && seg.text.length > 1) {
@@ -127,7 +128,7 @@ export function renderSegments(
       const hy = seg.text.slice(-1);
       box = { ...box, html: `${wordsHtml(stem, box.tracked)}<span aria-hidden="true" style="-webkit-user-select:none;user-select:none;">${esc(hy)}</span>` };
     }
-    return struckHtml(seg, renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, cjk && hasCJK(seg.text), box));
+    return struckHtml(seg, renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, cjk && hasCJK(seg.text), box, tracking));
   };
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i]!;

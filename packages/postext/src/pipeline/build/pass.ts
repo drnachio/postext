@@ -317,7 +317,7 @@ function placeDocumentPass(
     pendingBeforeSelfSnapping, markForcedBreak
   } = createSections({
     resolved: setup.resolved, headingLevels, baselineGrid, doc, pageIndexOffset, pageMetrics, pageWidthPx,
-    pageHeightPx, contentBlocks, paragraphContainers, partPlan, partListMetrics, measureCtx, cursor, forcedBreakPages,
+    pageHeightPx, contentBlocks, headingPrefixes, paragraphContainers, partPlan, partListMetrics, measureCtx, cursor, forcedBreakPages,
     state
   });
 
