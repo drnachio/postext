@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "column-arithmetic-by-country",
-  "sourceHash": "2a5b30388b43b1877ea1ad779b14defb2b330deb3c48811785b70f43033c33ef",
+  "sourceHash": "9132fa06f9654a899c53afcb24304d0933868f52e368e5ecac20640e94c6bf04",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.809Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T04:14:07.782Z",
   "variants": {
     "en": {
-      "hash8": "752d9f23",
-      "vdtHash": "856290ae9279ef795426699798465a9a11f76193",
+      "hash8": "73ea3620",
+      "vdtHash": "5d322dd4612dff1558db4cb33425c9324f4a8756",
       "timings": {
-        "importMs": 2426,
-        "fontsMs": 37,
-        "buildMs": 47,
-        "totalMs": 4382,
+        "importMs": 926,
+        "fontsMs": 31,
+        "buildMs": 48,
+        "totalMs": 2073,
         "builds": 3
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Lexend"
         ],
         "pages": 4,
-        "ownLines": 118
+        "ownLines": 159
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38110,
+          "bytes": 38232,
           "alt": "Opening page 1: The four operations."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 24432,
+          "bytes": 33266,
           "alt": "Page 2."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 48126,
+          "bytes": 47970,
           "alt": "Opening page 1: The four operations."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 30040,
+          "bytes": 43818,
           "alt": "Page 2."
         }
       ],
@@ -118,19 +118,20 @@
       },
       "pdf": {
         "file": "column-arithmetic-by-country.pdf",
-        "bytes": 32574,
+        "bytes": 34486,
         "pages": 2
       },
       "sandbox": {
         "file": "column-arithmetic-by-country.postext",
-        "bytes": 13701,
+        "bytes": 15472,
+        "folio": "8736fae7",
         "keep": "first",
         "pages": 2,
         "chapters": [
           {
             "pages": 2,
-            "hash": "d8869ad9771640fb",
-            "lines": "d004018b9b47c4a7"
+            "hash": "93743a772ac54081",
+            "lines": "30fd975a6d371560"
           }
         ]
       },
@@ -159,6 +160,24 @@
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].border",
+          "calloutStyles[].border.enabled",
+          "calloutStyles[].borderRadius",
+          "calloutStyles[].icon",
+          "calloutStyles[].icon.kind",
+          "calloutStyles[].id",
+          "calloutStyles[].marker",
+          "calloutStyles[].marker.kind",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.enabled",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -180,6 +199,8 @@
           "exerciseStyles[].blank.look",
           "exerciseStyles[].blank.weight",
           "exerciseStyles[].blank.width",
+          "exerciseStyles[].box",
+          "exerciseStyles[].extends",
           "exerciseStyles[].grid",
           "exerciseStyles[].grid.cell",
           "exerciseStyles[].grid.color",
@@ -224,6 +245,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.exerciseStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -231,6 +259,7 @@
           "orderedLists.color",
           "orderedLists.fontFamily",
           "orderedLists.fontWeight",
+          "orderedLists.itemSpacing",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
           "orderedLists.numberFormat",
@@ -256,20 +285,22 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "exerciseStyles",
           "exercises",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 197,
-        "designElements": 8,
+        "configLeaves": 364,
+        "designElements": 17,
         "directives": [
           ":::exercise",
           ":::columns",
@@ -313,6 +344,8 @@
         ],
         "features": [
           "callout-columns",
+          "callout-icons",
+          "callout-marker",
           "exercise-arithmetic",
           "exercise-gaps",
           "exercise-open",
@@ -324,6 +357,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "teacher-edition"
         ],
         "suggestedLevel": 3
@@ -341,14 +375,9 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 13.8 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -374,13 +403,13 @@
       }
     },
     "es": {
-      "hash8": "f9b237eb",
-      "vdtHash": "3207b5b642aeb28a4d9c5a2356e1fbe8340afee0",
+      "hash8": "34af065e",
+      "vdtHash": "d9b587c5c30151fe46fd850718280138adbfa199",
       "timings": {
-        "importMs": 1309,
-        "fontsMs": 34,
-        "buildMs": 74,
-        "totalMs": 4280,
+        "importMs": 898,
+        "fontsMs": 26,
+        "buildMs": 47,
+        "totalMs": 2049,
         "builds": 3
       },
       "specimen": {
@@ -401,7 +430,7 @@
           "Lexend"
         ],
         "pages": 4,
-        "ownLines": 118
+        "ownLines": 159
       },
       "pages": [
         {
@@ -412,7 +441,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 37842,
+          "bytes": 38216,
           "alt": "Página de apertura 1: Las cuatro operaciones."
         },
         {
@@ -423,7 +452,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 24338,
+          "bytes": 34336,
           "alt": "Página 2."
         },
         {
@@ -434,7 +463,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 47774,
+          "bytes": 47778,
           "alt": "Página de apertura 1: Las cuatro operaciones."
         },
         {
@@ -445,7 +474,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 31074,
+          "bytes": 44186,
           "alt": "Página 2."
         }
       ],
@@ -481,19 +510,20 @@
       },
       "pdf": {
         "file": "column-arithmetic-by-country.pdf",
-        "bytes": 33535,
+        "bytes": 35269,
         "pages": 2
       },
       "sandbox": {
         "file": "column-arithmetic-by-country.postext",
-        "bytes": 13701,
+        "bytes": 15395,
+        "folio": "8736fae7",
         "keep": "first",
         "pages": 2,
         "chapters": [
           {
             "pages": 2,
-            "hash": "4bc9ec2cbe328f50",
-            "lines": "c6d36448c807b67a"
+            "hash": "e3b9c8f4770814e2",
+            "lines": "7a227932fa69b1ca"
           }
         ]
       },
@@ -522,6 +552,24 @@
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].border",
+          "calloutStyles[].border.enabled",
+          "calloutStyles[].borderRadius",
+          "calloutStyles[].icon",
+          "calloutStyles[].icon.kind",
+          "calloutStyles[].id",
+          "calloutStyles[].marker",
+          "calloutStyles[].marker.kind",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.enabled",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -543,6 +591,8 @@
           "exerciseStyles[].blank.look",
           "exerciseStyles[].blank.weight",
           "exerciseStyles[].blank.width",
+          "exerciseStyles[].box",
+          "exerciseStyles[].extends",
           "exerciseStyles[].grid",
           "exerciseStyles[].grid.cell",
           "exerciseStyles[].grid.color",
@@ -587,6 +637,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.exerciseStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -594,6 +651,7 @@
           "orderedLists.color",
           "orderedLists.fontFamily",
           "orderedLists.fontWeight",
+          "orderedLists.itemSpacing",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
           "orderedLists.numberFormat",
@@ -619,20 +677,22 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "exerciseStyles",
           "exercises",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 197,
-        "designElements": 8,
+        "configLeaves": 364,
+        "designElements": 17,
         "directives": [
           ":::exercise",
           ":::columns",
@@ -676,6 +736,8 @@
         ],
         "features": [
           "callout-columns",
+          "callout-icons",
+          "callout-marker",
           "exercise-arithmetic",
           "exercise-gaps",
           "exercise-open",
@@ -687,6 +749,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "teacher-edition"
         ],
         "suggestedLevel": 3
@@ -704,14 +767,14 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 14.2 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -732,13 +795,13 @@
       }
     },
     "fr": {
-      "hash8": "cc565402",
-      "vdtHash": "a8870dade620fe7a1d9d7b8b54ba6cd974b21a82",
+      "hash8": "9a7f2265",
+      "vdtHash": "84e1e945b0668d700edc3e5c6795cfed9e3b9f2f",
       "timings": {
-        "importMs": 2437,
-        "fontsMs": 32,
-        "buildMs": 47,
-        "totalMs": 4339,
+        "importMs": 928,
+        "fontsMs": 28,
+        "buildMs": 48,
+        "totalMs": 2019,
         "builds": 3
       },
       "specimen": {
@@ -759,7 +822,7 @@
           "Lexend"
         ],
         "pages": 4,
-        "ownLines": 118
+        "ownLines": 159
       },
       "pages": [
         {
@@ -770,7 +833,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 40162,
+          "bytes": 39272,
           "alt": "Page d’ouverture 1 : Les quatre opérations."
         },
         {
@@ -781,7 +844,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 24844,
+          "bytes": 35444,
           "alt": "Page 2."
         },
         {
@@ -792,7 +855,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50066,
+          "bytes": 48810,
           "alt": "Page d’ouverture 1 : Les quatre opérations."
         },
         {
@@ -803,7 +866,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 31276,
+          "bytes": 45008,
           "alt": "Page 2."
         }
       ],
@@ -839,19 +902,20 @@
       },
       "pdf": {
         "file": "column-arithmetic-by-country.pdf",
-        "bytes": 33391,
+        "bytes": 35244,
         "pages": 2
       },
       "sandbox": {
         "file": "column-arithmetic-by-country.postext",
-        "bytes": 13881,
+        "bytes": 15580,
+        "folio": "8736fae7",
         "keep": "first",
         "pages": 2,
         "chapters": [
           {
             "pages": 2,
-            "hash": "3742f2112ee2c8c9",
-            "lines": "5cac7fbfa4ea7b4d"
+            "hash": "d213c5e9bfe06fcd",
+            "lines": "24b9b584979c2980"
           }
         ]
       },
@@ -880,6 +944,24 @@
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].border",
+          "calloutStyles[].border.enabled",
+          "calloutStyles[].borderRadius",
+          "calloutStyles[].icon",
+          "calloutStyles[].icon.kind",
+          "calloutStyles[].id",
+          "calloutStyles[].marker",
+          "calloutStyles[].marker.kind",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.enabled",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -901,6 +983,8 @@
           "exerciseStyles[].blank.look",
           "exerciseStyles[].blank.weight",
           "exerciseStyles[].blank.width",
+          "exerciseStyles[].box",
+          "exerciseStyles[].extends",
           "exerciseStyles[].grid",
           "exerciseStyles[].grid.cell",
           "exerciseStyles[].grid.color",
@@ -945,6 +1029,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.exerciseStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -952,6 +1043,7 @@
           "orderedLists.color",
           "orderedLists.fontFamily",
           "orderedLists.fontWeight",
+          "orderedLists.itemSpacing",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
           "orderedLists.numberFormat",
@@ -977,20 +1069,22 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "exerciseStyles",
           "exercises",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 197,
-        "designElements": 8,
+        "configLeaves": 364,
+        "designElements": 17,
         "directives": [
           ":::exercise",
           ":::columns",
@@ -1034,6 +1128,8 @@
         ],
         "features": [
           "callout-columns",
+          "callout-icons",
+          "callout-marker",
           "exercise-arithmetic",
           "exercise-gaps",
           "exercise-open",
@@ -1045,6 +1141,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "teacher-edition"
         ],
         "suggestedLevel": 3
@@ -1062,14 +1159,14 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 14.0 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -1090,13 +1187,13 @@
       }
     },
     "de": {
-      "hash8": "c431e178",
-      "vdtHash": "f7dca1e8cf59eed715114d78e643c76c20b62ab2",
+      "hash8": "d2b66f6d",
+      "vdtHash": "078bb4bb9ec9fdfea95c838524be34df95c17541",
       "timings": {
-        "importMs": 2999,
-        "fontsMs": 31,
-        "buildMs": 48,
-        "totalMs": 4092,
+        "importMs": 304,
+        "fontsMs": 23,
+        "buildMs": 42,
+        "totalMs": 1111,
         "builds": 3
       },
       "specimen": {
@@ -1117,7 +1214,7 @@
           "Lexend"
         ],
         "pages": 4,
-        "ownLines": 118
+        "ownLines": 159
       },
       "pages": [
         {
@@ -1128,7 +1225,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 40806,
+          "bytes": 40480,
           "alt": "Kapitelauftakt, Seite 1: Die vier Grundrechenarten."
         },
         {
@@ -1139,7 +1236,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 25670,
+          "bytes": 37900,
           "alt": "Seite 2."
         },
         {
@@ -1150,7 +1247,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50678,
+          "bytes": 49922,
           "alt": "Kapitelauftakt, Seite 1: Die vier Grundrechenarten."
         },
         {
@@ -1161,7 +1258,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 32784,
+          "bytes": 47742,
           "alt": "Seite 2."
         }
       ],
@@ -1197,19 +1294,20 @@
       },
       "pdf": {
         "file": "column-arithmetic-by-country.pdf",
-        "bytes": 33555,
+        "bytes": 35640,
         "pages": 2
       },
       "sandbox": {
         "file": "column-arithmetic-by-country.postext",
-        "bytes": 13942,
+        "bytes": 15690,
+        "folio": "8736fae7",
         "keep": "first",
         "pages": 2,
         "chapters": [
           {
             "pages": 2,
-            "hash": "d267b73769de56c7",
-            "lines": "b4868f4f0835cb33"
+            "hash": "8db313aea41ebe62",
+            "lines": "a69724c811fbd2a0"
           }
         ]
       },
@@ -1238,6 +1336,24 @@
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].border",
+          "calloutStyles[].border.enabled",
+          "calloutStyles[].borderRadius",
+          "calloutStyles[].icon",
+          "calloutStyles[].icon.kind",
+          "calloutStyles[].id",
+          "calloutStyles[].marker",
+          "calloutStyles[].marker.kind",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.enabled",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -1259,6 +1375,8 @@
           "exerciseStyles[].blank.look",
           "exerciseStyles[].blank.weight",
           "exerciseStyles[].blank.width",
+          "exerciseStyles[].box",
+          "exerciseStyles[].extends",
           "exerciseStyles[].grid",
           "exerciseStyles[].grid.cell",
           "exerciseStyles[].grid.color",
@@ -1303,6 +1421,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.bodyText",
+          "htmlViewer.overrides.exerciseStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1310,6 +1435,7 @@
           "orderedLists.color",
           "orderedLists.fontFamily",
           "orderedLists.fontWeight",
+          "orderedLists.itemSpacing",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
           "orderedLists.numberFormat",
@@ -1335,20 +1461,22 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "exerciseStyles",
           "exercises",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 197,
-        "designElements": 8,
+        "configLeaves": 364,
+        "designElements": 17,
         "directives": [
           ":::exercise",
           ":::columns",
@@ -1392,6 +1520,8 @@
         ],
         "features": [
           "callout-columns",
+          "callout-icons",
+          "callout-marker",
           "exercise-arithmetic",
           "exercise-gaps",
           "exercise-open",
@@ -1403,6 +1533,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "teacher-edition"
         ],
         "suggestedLevel": 3
@@ -1420,14 +1551,9 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 14.5 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
