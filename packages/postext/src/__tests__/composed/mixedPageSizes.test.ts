@@ -128,7 +128,7 @@ describe('per-template composed page trim dimensions (#2307)', () => {
         },
         {
           id: 'bad',
-          page: { sizePreset: 'bogus' as unknown as 'a4', width: pt(-10) },
+          page: { sizePreset: 'bogus' as unknown as 'custom', width: pt(-10) },
           frames: [{ name: 'a', width: pt(100), height: pt(50) }],
         },
       ],

@@ -79,11 +79,11 @@ describe('EF-71: the palette reaches every palette-linked colour', () => {
     const [t, r] = resolved.header.elements as [Extract<DesignElement, { kind: 'text' }>, Extract<DesignElement, { kind: 'rule' }>];
     expect(t.color).toEqual({ hex: '#00aa00', model: 'hex', paletteId: 'accent' });
     expect(t.stroke?.color?.hex).toBe('#cc0000');
-    expect(t.box?.backgroundColor?.hex).toBe('#00aa00');
+    expect((t.box?.backgroundColor as ColorValue | undefined)?.hex).toBe('#00aa00');
     expect(t.box?.borderColor?.hex).toBe('#cc0000');
     expect(r.color.hex).toBe('#cc0000');
     const b = resolved.footer.elements[0] as Extract<DesignElement, { kind: 'box' }>;
-    expect(b.style.backgroundColor?.hex).toBe('#00aa00');
+    expect((b.style.backgroundColor as ColorValue | undefined)?.hex).toBe('#00aa00');
     expect(b.style.borderColor?.hex).toBe('#cc0000');
 
     const doc = buildDocument({ markdown: 'Some words on the page.' }, cfg);
@@ -132,7 +132,7 @@ describe('EF-71: the palette reaches every palette-linked colour', () => {
     expect(style.bodyStyle?.color.hex).toBe('#00aa00');
     expect((r.parts.design.elements[0] as { color: ColorValue }).color.hex).toBe('#00aa00');
     const verso = r.parts.versoDesign.elements[0] as Extract<DesignElement, { kind: 'box' }>;
-    expect(verso.style.backgroundColor?.hex).toBe('#cc0000');
+    expect((verso.style.backgroundColor as ColorValue | undefined)?.hex).toBe('#cc0000');
     expect(r.toc.levels[0]!.color.hex).toBe('#00aa00');
     expect(r.toc.levels[0]!.numberColor.hex).toBe('#cc0000');
     expect(r.toc.pageNumber.color.hex).toBe('#00aa00');

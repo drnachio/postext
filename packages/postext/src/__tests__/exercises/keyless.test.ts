@@ -160,7 +160,7 @@ describe('keyless digital exercises (#2292)', () => {
       const attrs = new Map<string, string>();
       const classes = new Set(cls.split(/\s+/).filter(Boolean));
       const children: any[] = [];
-      const style: Record<string, string> & { setProperty: (k: string, v: string) => void } = {
+      const style: Record<string, unknown> & { setProperty: (k: string, v: string) => void } = {
         setProperty(k: string, v: string) { this[k] = v; },
       };
       const el: any = {

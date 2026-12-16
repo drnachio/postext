@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDocument, renderToHtml, collectPageLabelRuns } from '../../index.js';
+import { buildDocument, renderToHtml, collectPageLabelRuns, type PostextConfig } from '../../index.js';
 import { createMeasurementCache } from '../../measure/index.js';
 
 class StubCtx {
@@ -16,7 +16,7 @@ class StubCtx {
 
 const pt = (value: number) => ({ value, unit: 'pt' as const });
 
-const BASE_CONFIG = {
+const BASE_CONFIG: PostextConfig = {
   page: { width: pt(300), height: pt(400) },
   pageTemplates: [
     {
@@ -27,14 +27,15 @@ const BASE_CONFIG = {
         name: 'body',
         width: pt(200),
         height: pt(200),
-        placement: { anchor: { to: 'page' as const, edge: 'top-left' as const }, offset: { x: pt(40), y: pt(60) } },
+        placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: pt(40), y: pt(60) } },
       }],
       decoration: {
         elements: [{
-          kind: 'text' as const,
+          kind: 'text',
           id: 'folio',
           content: '{pageNumber}',
-          placement: { anchor: { to: 'page' as const, edge: 'bottom-right' as const }, offset: { x: pt(20), y: pt(20) } },
+          fontSize: pt(10),
+          placement: { anchor: { to: 'page', edge: 'bottom-right' }, offset: { x: pt(20), y: pt(20) } },
         }],
       },
     },
@@ -47,7 +48,7 @@ const BASE_CONFIG = {
         name: 'body',
         width: pt(200),
         height: pt(200),
-        placement: { anchor: { to: 'page' as const, edge: 'top-left' as const }, offset: { x: pt(40), y: pt(60) } },
+        placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: pt(40), y: pt(60) } },
       }],
     },
   ],

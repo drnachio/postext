@@ -78,8 +78,8 @@ describe('wordSpacing (#2290)', () => {
       calloutStyles: [{ id: 'box', body: { fontSize: pt(12), textAlign: 'left' as const } }],
       pageTemplates: [{
         id: 't',
-        header: false,
-        footer: false,
+        header: false as const,
+        footer: false as const,
         frames: [
           { name: 'a', style: 'box', width: pt(200), height: pt(40), placement: { anchor: { to: 'page' as const, edge: 'top-left' as const }, offset: { x: pt(20), y: pt(20) } } },
           { name: 'b', style: 'box', width: pt(200), height: pt(40), look: { body: { wordSpacing: em(0.5), minWordSpacing: 0.8, maxWordSpacing: 1.5 } }, placement: { anchor: { to: 'page' as const, edge: 'top-left' as const }, offset: { x: pt(20), y: pt(80) } } },

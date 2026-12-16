@@ -101,7 +101,8 @@ describe('compositing in template decoration (#2288)', () => {
             id: 'hero',
             kind: 'bitmap',
             typeId: 'figure',
-            title: 'Hero',
+            createdAt: 0,
+            updatedAt: 0,
             bitmap: {
               fileId: 'hero.png',
               format: 'png',
