@@ -1,9 +1,26 @@
 <main id="pages">
   <form id="tools" role="search">
-    <input id="query" type="search" autocomplete="off" spellcheck="false">
+    <span class="field">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M10.3 10.3 13.8 13.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <input id="query" type="search" autocomplete="off" spellcheck="false">
+    </span>
     <span id="count" role="status"></span>
-    <button id="prev" type="button">‹</button>
-    <button id="next" type="button">›</button>
+    <div class="nav">
+      <button id="prev" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button id="next" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <span id="hint" class="hint" aria-hidden="true"></span>
   </form>
   <div id="viewer"></div>
 </main>

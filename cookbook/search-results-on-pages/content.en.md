@@ -3,19 +3,19 @@ title: "Keeping Time"
 author: "Marta Quiroga"
 ---
 
-# The pendulum clock
+# The pendulum clock {kicker="Chapter IV"}
 
 Before 1656 the best clocks in Europe gained or lost a quarter of an hour a day. Their rate was set by a verge and foliot: a bar swinging back and forth under the push of the weight-driven wheels, with no period of its own. Anything that changed the push, from thickening oil to a worn tooth, changed the rate. A clock was a fine object for a church tower, but an astronomer timing a star crossing the meridian still counted his own pulse or the drips of a water vessel.
 
 ## Galileo’s lamp
 
-The story that Galileo, as a student in Pisa, timed a lamp swinging in the cathedral against his pulse comes from his first biographer and may be polished. What is certain is that by the 1630s he had written that a pendulum of a given length swings in the same time whether its arc is wide or narrow, and that the time grows with the square root of the length. Near the end of his life, blind, he described to his son Vincenzio a clock regulated by a pendulum. Vincenzio began to build it after his father’s death and left it unfinished.
+The story that Galileo, as a student in Pisa, timed a lamp swinging in the cathedral against his pulse comes from his first biographer and may be embellished. What is certain is that by the 1630s he had written that a pendulum of a given length swings in the same time whether its arc is wide or narrow, and that the time grows with the square root of the length. Near the end of his life, blind, he described to his son Vincenzio a clock regulated by a pendulum. Vincenzio began to build it after his father’s death and left it unfinished.
 
 ## Huygens
 
 The Dutch mathematician Christiaan Huygens arrived at the same idea in 1656 and had it built at once. In his clock the pendulum did not drive the wheels; it only let them advance one tooth at each swing, and the weight gave back to the pendulum the little energy it lost to friction. The rate now belonged to the pendulum, not to the train of wheels. Huygens’s clocks kept time to within about ten seconds a day, a hundred times better than the clocks they replaced, and within a few years clockmakers across Europe were converting old movements to pendulum control.
 
-Huygens also saw the flaw in Galileo’s rule. A pendulum swinging in a wide arc takes slightly longer than one swinging in a narrow arc. He proved that a bob moving along a cycloid, not a circle, would be truly isochronous, and fitted curved cheeks beside the suspension so that the cord wrapped against them and pulled the bob onto that path. In practice the cheeks caused more trouble than they cured, and later makers simply kept the arc small.
+Huygens also saw the flaw in Galileo’s rule. A pendulum swinging in a wide arc takes slightly longer than one swinging in a narrow arc. He proved that a bob moving along a cycloid, not a circle, would be truly isochronous, and fitted curved cheeks beside the suspension so that the cord wrapped against them and pulled the bob onto that path. In practice the cheeks caused more trouble than they cured, and later makers kept the arc small.
 
 ## The long pendulum
 
