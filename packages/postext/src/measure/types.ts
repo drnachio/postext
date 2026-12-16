@@ -285,6 +285,9 @@ export interface MeasureBlockOptions {
    *  word spacing alone cannot gain the line, and a little negative tracking
    *  to set a paragraph short and pull up a runt. Rich path only. */
   letterSpacingPx?: number;
+  /** Extra space added to ordinary word spaces (px; negative tightens, #2290).
+   *  Rich path only; scales `normalSpaceWidth` for justification as well. */
+  wordSpacingPx?: number;
   /** Hyphenation zone for ragged text (px): a word that does not fit is
    *  split at a dictionary syllable only when sending it whole to the next
    *  line would leave more than this much empty space at the line end. Hard

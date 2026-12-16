@@ -53,6 +53,7 @@ export function createTextRules(deps: TextRulesDeps) {
     `widows: ${body.avoidOrphans ? Math.max(1, body.orphanMinLines) : 1}`,
     'margin: 0',
     v ? 'padding: 1em 0' : 'padding: 0 1em',
+    body.wordSpacing && body.wordSpacing.value !== 0 && `word-spacing: ${round(px(body.wordSpacing, bodyPx) / bodyPx)}em`,
     ...japaneseDecls(config.cjk),
   ]));
   out.push(rule('body.pt-cover', ['margin: 0', 'padding: 0', 'text-align: center']));
@@ -156,6 +157,7 @@ export function createTextRules(deps: TextRulesDeps) {
       `text-align: ${ALIGN[headings.textAlign] ?? 'start'}`,
       level.letterSpacing.value !== 0 && `letter-spacing: ${em(level.letterSpacing, hPx)}`,
       level.letterSpacing.value !== 0 && TRACKED_LIGATURES,
+      level.wordSpacing && level.wordSpacing.value !== 0 && `word-spacing: ${em(level.wordSpacing, hPx)}`,
       level.textTransform === 'uppercase' && 'text-transform: uppercase',
       lineSpanMargin !== undefined ? bm(`${round(lineSpanMargin / hPx)}em`) : bm(topM, botM),
       // 字下げ: the indent counts body characters.
@@ -173,6 +175,7 @@ export function createTextRules(deps: TextRulesDeps) {
       out.push(rule(`.pt-hl-${level.level}`, [
         ...levelDecls,
         level.letterSpacing.value === 0 && 'letter-spacing: normal',
+        (!level.wordSpacing || level.wordSpacing.value === 0) && 'word-spacing: normal',
         level.textTransform !== 'uppercase' && 'text-transform: none',
       ]));
     }

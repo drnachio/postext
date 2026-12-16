@@ -281,6 +281,7 @@ export function applyStyleAttrs(blk: VDTBlock, style: BlockStyle): void {
   if (style.italicColor) blk.italicColor = style.italicColor;
   if (style.referenceColor) blk.refColor = style.referenceColor;
   if (style.emphasis === 'overline') blk.emphasis = 'overline';
+  if (style.wordSpacingPx !== undefined && style.wordSpacingPx !== 0) blk.wordSpacing = style.wordSpacingPx;
 }
 
 // ---------------------------------------------------------------------------

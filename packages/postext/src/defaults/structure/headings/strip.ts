@@ -300,6 +300,10 @@ export function stripHeadingsDefaults(
         entry.letterSpacing = level.letterSpacing;
         levelHasOverride = true;
       }
+      if (level.wordSpacing !== undefined && level.wordSpacing.value !== 0) {
+        entry.wordSpacing = level.wordSpacing;
+        levelHasOverride = true;
+      }
       if (level.span !== undefined && level.span !== 'column') {
         entry.span = level.span;
         levelHasOverride = true;

@@ -246,6 +246,9 @@ export interface VDTBlock {
    *  via canvas `letterSpacing`, CSS `letter-spacing` or PDF `Tc`, adding a
    *  line's own `VDTLine.letterSpacing`. */
   letterSpacing?: number;
+  /** Extra space added to ordinary word spaces, px (#2290). Measured into
+   *  space segments (`seg.width`); renderers paint via segment positioning. */
+  wordSpacing?: number;
   /** Set one line shorter to take up a runt (`bodyText.tightenRunts`,
    *  #733): `tracking` is the negative tracking used, in thousandths of an
    *  em, 0 when the word spaces alone carried the line. Absent when no fix

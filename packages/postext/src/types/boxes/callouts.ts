@@ -370,6 +370,7 @@ export interface ResolvedCalloutStyleConfig {
     textTransform: CalloutTextTransform;
     gap: Dimension;
     letterSpacing: Dimension;
+    wordSpacing?: Dimension;
     indent: Dimension;
     lineHeight: Dimension;
   };
@@ -386,6 +387,10 @@ export interface ResolvedCalloutStyleConfig {
     smallCaps: boolean;
     /** Absent unless the style sets a non-zero one (#974). */
     letterSpacing?: Dimension;
+    /** Absent unless the style sets a non-zero one (#2290). */
+    wordSpacing?: Dimension;
+    minWordSpacing?: number;
+    maxWordSpacing?: number;
     textAlign: 'left' | 'justify';
     hyphenation: boolean;
     paragraphSpacing: boolean | Dimension;

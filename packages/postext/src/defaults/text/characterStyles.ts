@@ -25,6 +25,7 @@ function resolveCharacterStyleConfig(partial: CharacterStyleConfig, markIds: Rea
   const color: ColorValue | undefined = safeColor(partial.color);
   const fontSize = safeDimension(partial.fontSize);
   const letterSpacing = safeDimension(partial.letterSpacing);
+  const wordSpacing = safeDimension(partial.wordSpacing);
   const family = typeof partial.fontFamily === 'string' ? partial.fontFamily.trim() : '';
   return {
     id: String(partial.id),
@@ -35,6 +36,7 @@ function resolveCharacterStyleConfig(partial: CharacterStyleConfig, markIds: Rea
     italic: partial.italic === true ? true : d.italic,
     ...(color ? { color } : {}),
     ...(letterSpacing ? { letterSpacing } : {}),
+    ...(wordSpacing ? { wordSpacing } : {}),
     textTransform: partial.textTransform === 'uppercase' ? 'uppercase' : d.textTransform,
     smallCaps: partial.smallCaps === true ? true : d.smallCaps,
     // Only a highlight style the design declares: the run never takes the
@@ -77,6 +79,7 @@ function stripCharacterStyle(s: CharacterStyleConfig): CharacterStyleConfig {
   if (s.italic !== undefined && s.italic !== d.italic) r.italic = s.italic;
   if (s.color !== undefined) r.color = s.color;
   if (s.letterSpacing !== undefined) r.letterSpacing = s.letterSpacing;
+  if (s.wordSpacing !== undefined) r.wordSpacing = s.wordSpacing;
   if (s.textTransform !== undefined && s.textTransform !== d.textTransform) r.textTransform = s.textTransform;
   if (s.smallCaps !== undefined && s.smallCaps !== d.smallCaps) r.smallCaps = s.smallCaps;
   if (s.mark !== undefined && s.mark !== '') r.mark = s.mark;

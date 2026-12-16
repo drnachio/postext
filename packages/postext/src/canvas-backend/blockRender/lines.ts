@@ -106,7 +106,7 @@ export function renderLine(
   // holds a word of a joining script, which is painted untracked, or when
   // a line of verse tightened its word spaces to fit (#620); otherwise one
   // fillText paints the line.
-  if (segments && (directed || line.verseLine?.spaceRatio !== undefined || segments.some(segmentIsStyled) || (tracking !== 0 && joiningScriptIn(line.text)))) {
+  if (segments && (directed || (style.wordSpacing ?? 0) !== 0 || line.verseLine?.spaceRatio !== undefined || segments.some((s) => segmentIsStyled(s) || (s.kind === 'space' && s.charStyle !== undefined)) || (tracking !== 0 && joiningScriptIn(line.text)))) {
     paintPieces(lineX);
     return;
   }

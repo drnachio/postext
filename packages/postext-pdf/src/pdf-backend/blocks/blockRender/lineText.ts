@@ -131,7 +131,7 @@ function renderLineText(
   // names it in Japanese text, #427); otherwise one text object paints the
   // line.
   const ownLanguage = segments !== undefined && (line.cjkComposed === true || shapesSegmentLanguages()) && segments.some((s) => s.lang !== undefined);
-  if (segments && (capLead !== undefined || isDirected(line) || ownLanguage || segments.some(composed ? composedSegmentIsStyled : segmentIsStyled))) {
+  if (segments && (capLead !== undefined || (block.wordSpacing ?? 0) !== 0 || isDirected(line) || ownLanguage || segments.some((s) => (composed ? composedSegmentIsStyled(s) : segmentIsStyled(s)) || (s.kind === 'space' && s.charStyle !== undefined)))) {
     renderSegments(ctx, segments, lineX, line.baseline, line, block, blockFont, blockSize, blockColor, fontCache, linkRegistry, elem, undefined, tracking, capLead);
     return;
   }

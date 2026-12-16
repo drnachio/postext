@@ -56,7 +56,8 @@ export function renderSegments(
         ? Math.max(0, (room - plainWidth) / 2)
         : 0);
     const plainDir = dirAttr(block.direction ?? rootDir, rootDir);
-    return `<span${plainDir} style="position:absolute;left:${plainLeft.toFixed(3)}px;top:0;white-space:pre;">${wordsHtml(line.text)}</span>` + lineEndHtml(end, plainLeft + plainWidth);
+    const wsDecl = block.wordSpacing ? `word-spacing:${block.wordSpacing.toFixed(3)}px;` : '';
+    return `<span${plainDir} style="position:absolute;left:${plainLeft.toFixed(3)}px;top:0;white-space:pre;${wsDecl}">${wordsHtml(line.text)}</span>` + lineEndHtml(end, plainLeft + plainWidth);
   }
 
   // Match canvas justification: stretch inter-word spaces to fill effective width.

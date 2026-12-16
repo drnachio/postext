@@ -215,6 +215,12 @@ export interface ParagraphStyleConfig {
    *  joining script (Arabic, Syriac, N'Ko) are left untracked
    *  (`joiningScriptLetterSpacing`). Default `0`. */
   letterSpacing?: Dimension;
+  /** Extra space added to every ordinary word space (#2290). Default `0`. */
+  wordSpacing?: Dimension;
+  /** Override `bodyText.minWordSpacing` for this style's justified paragraphs (#2290). */
+  minWordSpacing?: number;
+  /** Override `bodyText.maxWordSpacing` for this style's justified paragraphs (#2290). */
+  maxWordSpacing?: number;
   /** Where CJK lines of the paragraphs break between characters (see
    *  {@link CjkWordBreak}): `'keep-all'` only at spaces and next to
    *  punctuation (phrase-spaced kana text, 分かち書き), `'normal'` between
@@ -321,6 +327,12 @@ export interface ResolvedParagraphStyleConfig {
   textTransform: ParagraphTextTransform;
   /** Absent unless the style sets a non-zero one (#907). */
   letterSpacing?: Dimension;
+  /** Absent unless the style sets a non-zero one (#2290). */
+  wordSpacing?: Dimension;
+  /** Absent unless the style overrides `bodyText.minWordSpacing` (#2290). */
+  minWordSpacing?: number;
+  /** Absent unless the style overrides `bodyText.maxWordSpacing` (#2290). */
+  maxWordSpacing?: number;
   /** Absent when the style sets none (the document's `cjk.wordBreak`). */
   wordBreak?: CjkWordBreak;
   /** Absent when the style sets none (see

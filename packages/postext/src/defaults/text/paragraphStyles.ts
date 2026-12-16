@@ -61,6 +61,9 @@ function resolveParagraphStyleConfig(
     textTransform: partial.textTransform === 'uppercase' ? 'uppercase' : 'none',
     // Absent unless set: untracked styles resolve as before (#907).
     ...(partial.letterSpacing && partial.letterSpacing.value !== 0 && Number.isFinite(partial.letterSpacing.value) ? { letterSpacing: partial.letterSpacing } : {}),
+    ...(partial.wordSpacing && partial.wordSpacing.value !== 0 && Number.isFinite(partial.wordSpacing.value) ? { wordSpacing: partial.wordSpacing } : {}),
+    ...(typeof partial.minWordSpacing === 'number' && Number.isFinite(partial.minWordSpacing) && partial.minWordSpacing > 0 ? { minWordSpacing: partial.minWordSpacing } : {}),
+    ...(typeof partial.maxWordSpacing === 'number' && Number.isFinite(partial.maxWordSpacing) && partial.maxWordSpacing > 0 ? { maxWordSpacing: partial.maxWordSpacing } : {}),
     // Absent unless set: line numbers follow `lineNumbers.count` (#621).
     ...(typeof partial.lineNumbers === 'boolean' ? { lineNumbers: partial.lineNumbers } : {}),
     // Absent unless set: the paragraphs follow `cjk.wordBreak`.
@@ -123,6 +126,9 @@ export function stripParagraphStylesDefaults(
     if (s.containerSpacing === 'collapse' || s.containerSpacing === 'add') r.containerSpacing = s.containerSpacing;
     if (s.textTransform !== undefined && s.textTransform !== 'none') r.textTransform = s.textTransform;
     if (s.letterSpacing !== undefined && !isZero(s.letterSpacing)) r.letterSpacing = s.letterSpacing;
+    if (s.wordSpacing !== undefined && !isZero(s.wordSpacing)) r.wordSpacing = s.wordSpacing;
+    if (s.minWordSpacing !== undefined) r.minWordSpacing = s.minWordSpacing;
+    if (s.maxWordSpacing !== undefined) r.maxWordSpacing = s.maxWordSpacing;
     if (s.wordBreak !== undefined) r.wordBreak = s.wordBreak;
     if (s.lineNumbers !== undefined) r.lineNumbers = s.lineNumbers;
     if (Array.isArray(s.tabStops)) r.tabStops = s.tabStops;

@@ -185,7 +185,7 @@ export interface FrameLook {
   titleStyle?: { color?: ColorValue };
   /** Colours of the box's text, and its tracking (see
    *  `CalloutBodyStyleConfig.letterSpacing`, #974). */
-  body?: { color?: ColorValue; boldColor?: ColorValue; italicColor?: ColorValue; letterSpacing?: Dimension };
+  body?: { color?: ColorValue; boldColor?: ColorValue; italicColor?: ColorValue; letterSpacing?: Dimension; wordSpacing?: Dimension; minWordSpacing?: number; maxWordSpacing?: number };
   /** The label tab's colours; only on a style that has a tab. */
   label?: { color?: ColorValue; background?: ColorValue; rule?: { color?: ColorValue } };
 }

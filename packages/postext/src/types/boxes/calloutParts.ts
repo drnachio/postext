@@ -323,6 +323,8 @@ export interface CalloutTitleStyleConfig {
   gap?: Dimension;
   /** Tracking after every glyph of the title. Default `0`. */
   letterSpacing?: Dimension;
+  /** Extra space added to ordinary word spaces of the title (#2290). Default `0`. */
+  wordSpacing?: Dimension;
   /** Extra indent of the title from the box's inner left edge (room for a
    *  corner badge). Default `0`. */
   indent?: Dimension;
@@ -366,6 +368,12 @@ export interface CalloutBodyStyleConfig {
    *  tracking; words of a joining script stay untracked. A frame with this
    *  style takes it too. Default `0`. */
   letterSpacing?: Dimension;
+  /** Extra space added to every ordinary word space inside the box (#2290). Default `0`. */
+  wordSpacing?: Dimension;
+  /** Override `bodyText.minWordSpacing` for justified paragraphs in the box (#2290). */
+  minWordSpacing?: number;
+  /** Override `bodyText.maxWordSpacing` for justified paragraphs in the box (#2290). */
+  maxWordSpacing?: number;
   /** `'start'` is `'left'` (see {@link TextAlignKeyword}). */
   textAlign?: 'left' | 'justify' | 'start';
   /** Hyphenate when justified — and, when `bodyText.hyphenation.ragged` is

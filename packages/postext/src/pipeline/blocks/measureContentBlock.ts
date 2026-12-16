@@ -359,8 +359,9 @@ function measureContentBlockIn(
   // segments of their own, so the link covers them and nothing else (the
   // lines are the same on both paths).
   const cjkLinks = contentBlock.spans.some((s) => s.links !== undefined && s.links.length > 0) && composesAsCjk(contentBlock.text);
+  const wordSpacingPx = style.wordSpacingPx ?? 0;
   // A box's end mark (#530) is moved on its line segment by segment.
-  const useRich = hasRichFonts && (hasRichSpans || letterSpacingPx !== 0 || hasUrl || zoned || cjkLinks || contentBlock.endMark !== undefined);
+  const useRich = hasRichFonts && (hasRichSpans || letterSpacingPx !== 0 || wordSpacingPx !== 0 || hasUrl || zoned || cjkLinks || contentBlock.endMark !== undefined);
 
   const first = runMeasurement({
     vdtType, rawBlock, contentBlock, style, measureMaxWidth, measureOptions, mathEnabled, useRich, cache, resolved,
@@ -396,7 +397,7 @@ function measureContentBlockIn(
           looseness: -1,
           letterSpacingPx: spacing !== 0 ? spacing : undefined,
         },
-        useRich: hasRichFonts && (hasRichSpans || spacing !== 0 || hasUrl || zoned || cjkLinks),
+        useRich: hasRichFonts && (hasRichSpans || spacing !== 0 || wordSpacingPx !== 0 || hasUrl || zoned || cjkLinks),
       });
       if (attempt.measured.lines.length !== target || attempt.measured.lastLineRunt) continue;
       const profile = wordSpacingProfile(attempt.measured.lines);

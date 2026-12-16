@@ -122,6 +122,8 @@ export interface HeadingLevelConfig {
    *  `advancedDesign` ignores it, like the other inline typography fields:
    *  each design text element has its own `letterSpacing`. Default `0`. */
   letterSpacing?: Dimension;
+  /** Extra space added to ordinary word spaces of the heading (#2290). Default `0`. */
+  wordSpacing?: Dimension;
   /** Force a page break before every heading of the level. Merged field by
    *  field over the level's default (H1: `{ enabled: true, parity:
    *  'always-odd' }`, the others `{ enabled: false, parity: 'any' }`), so
@@ -258,6 +260,8 @@ export interface ResolvedHeadingLevelConfig {
   italic: boolean;
   /** The level's own tracking, else `0`. */
   letterSpacing: Dimension;
+  /** Absent unless non-zero (#2290). */
+  wordSpacing?: Dimension;
   breakBefore: ResolvedHeadingBreakBeforeConfig;
   span: HeadingSpan;
   /** `false` when set so (see {@link HeadingLevelConfig.spanBreak});

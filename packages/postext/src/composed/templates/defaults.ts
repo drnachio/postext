@@ -91,10 +91,10 @@ export const LOOK_TREE = {
   icon: { color: 'color' },
   marker: { color: 'color', rule: { color: 'color' } },
   titleStyle: { color: 'color' },
-  body: { color: 'color', boldColor: 'color', italicColor: 'color', letterSpacing: 'tracking' },
+  body: { color: 'color', boldColor: 'color', italicColor: 'color', letterSpacing: 'tracking', wordSpacing: 'tracking', minWordSpacing: 'ratio', maxWordSpacing: 'ratio' },
   label: { color: 'color', background: 'color', rule: { color: 'color' } },
 } as const;
-export type LookTree = { readonly [key: string]: 'color' | 'tracking' | LookTree };
+export type LookTree = { readonly [key: string]: 'color' | 'tracking' | 'ratio' | LookTree };
 
 export const DIMENSION_UNITS = ['cm', 'mm', 'in', 'pt', 'px', 'em', 'rem'];
 

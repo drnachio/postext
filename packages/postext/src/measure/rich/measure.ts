@@ -102,7 +102,7 @@ function measureRichText(
   if (plainText.includes(FORCED_BREAK) || options?.breakAt !== undefined) {
     return measureForcedBreaks(spans, maxWidthPx, lineHeightPx, options, (piece, opts) =>
       measureRichText(piece, piece.map((s) => s.text).join(''), normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, opts),
-    () => normalSpaceWidthFor(normalFont) + (options?.letterSpacingPx ?? 0));
+    () => Math.max(0.5, normalSpaceWidthFor(normalFont) + (options?.letterSpacingPx ?? 0) + (options?.wordSpacingPx ?? 0)));
   }
   // Tabs (#622) are word spaces in vertical text.
   if (measuringVertically() && spans.some((sp) => sp.tab)) spans = tabsAsSpaces(spans);
@@ -139,6 +139,7 @@ function measureRichText(
   const indentOf = (li: number): number => lineStartAt(options, li);
   const textAlign = options?.textAlign ?? 'left';
   const letterSpacingPx = options?.letterSpacingPx ?? 0;
+  const wordSpacingPx = options?.wordSpacingPx ?? 0;
   const hyphenationZonePx = shouldHyphenate ? options?.hyphenationZonePx : undefined;
   // A paragraph with right-to-left text: its levels, read once, cut its
   // words where they change direction and give its lines their order.
@@ -149,7 +150,7 @@ function measureRichText(
   // `keep-all` holds in a Latin paragraph that quotes CJK characters as it
   // does in one the composer sets (#705).
   const keepAll = cjkText && (options?.cjkWordBreak !== undefined ? options.cjkWordBreak === 'keep-all' : (options?.cjkComposition ?? getCjkComposition()).keepAll === true);
-  const tokens = tokenizeSpans(spans, normalFont, boldFont, italicFont, boldItalicFont, shouldHyphenate, letterSpacingPx, options?.breakAfterDashes === true, options?.hyphenateCompounds === false, cjkText, bidi, keepAll);
+  const tokens = tokenizeSpans(spans, normalFont, boldFont, italicFont, boldItalicFont, shouldHyphenate, letterSpacingPx, options?.breakAfterDashes === true, options?.hyphenateCompounds === false, cjkText, bidi, keepAll, wordSpacingPx);
   if (options?.labelColumnPx !== undefined) setLabelTabs(tokens, (t) => t.labelTab, options.labelColumnPx, (t, w) => { t.width = w; });
   const repeatHyphen = options?.repeatHyphen === true;
   // Words whose halves at a line end are measured as the texts painted, in
@@ -171,7 +172,7 @@ function measureRichText(
     });
   };
   const hasSmallCaps = tokens.some((t) => t.smallCaps);
-  const normalSpaceWidth = textAlign === 'justify' ? normalSpaceWidthFor(normalFont) + letterSpacingPx : 0;
+  const normalSpaceWidth = textAlign === 'justify' ? Math.max(0.5, normalSpaceWidthFor(normalFont) + letterSpacingPx + wordSpacingPx) : 0;
 
   if (tokens.length === 0) {
     return { lines: [], totalHeight: 0 };
@@ -198,7 +199,7 @@ function measureRichText(
   if (options?.optimal && (!ragged || options.optimalRagged) && !hasTabs) {
     const maxStretchRatio = ragged ? 1 : options.maxStretchRatio ?? 1.5;
     const minShrinkRatio = ragged ? 1 : options.minShrinkRatio ?? 0.8;
-    const spaceWidth = ragged ? normalSpaceWidthFor(normalFont) + letterSpacingPx : normalSpaceWidth;
+    const spaceWidth = ragged ? Math.max(0.5, normalSpaceWidthFor(normalFont) + letterSpacingPx + wordSpacingPx) : normalSpaceWidth;
     const runtPenalty = options.runtPenalty ?? 0;
     const runtMinWidth = runtPenalty > 0 ? (options.runtMinCharacters ?? 0) * spaceWidth : 0;
     const baseline = lineBaselineOffset(lineHeightPx, normalFont);
@@ -264,7 +265,7 @@ function measureRichText(
   // Tabs (#622): a leader is measured in the paragraph's face, tracked as
   // its words are; a tab past the last stop is a word space.
   const leaderWidth = (text: string): number => measureTextWidth(text, normalFont) + (letterSpacingPx === 0 ? 0 : letterSpacingPx * graphemeCount(text));
-  const tabSpaceWidth = hasTabs ? normalSpaceWidthFor(normalFont) + letterSpacingPx : 0;
+  const tabSpaceWidth = hasTabs ? Math.max(0.5, normalSpaceWidthFor(normalFont) + letterSpacingPx + wordSpacingPx) : 0;
   // A word space a line may start or end at (a tab is none).
   const isBreakSpace = (t: RichToken): boolean => t.kind === 'space' && !t.tab;
   // The line-edge rules avoided (#1542, `greedyRules.ts`); a tab's line is set as it falls.

@@ -178,13 +178,15 @@ export function layoutCallout(input: CalloutLayoutInput): CalloutLayoutResult {
   // tracking tightens the title (#1098), as it does a heading.
   const titleTrackingRaw = dimensionToPx(style.titleStyle.letterSpacing, dpi, titleFontPx);
   const titleTrackingPx = joiningScriptIn(titleText) || !Number.isFinite(titleTrackingRaw) ? 0 : titleTrackingRaw;
+  const titleWordSpaceRaw = style.titleStyle.wordSpacing ? dimensionToPx(style.titleStyle.wordSpacing, dpi, titleFontPx) : 0;
+  const titleWordSpacePx = Number.isFinite(titleWordSpaceRaw) ? titleWordSpaceRaw : 0;
   // A corner badge on the left hangs half over the title's side: the title
   // starts past it (its inner half plus the icon gap), at least — a
   // configured `indent` only adds beyond that room.
   const cornerLeftRoom = hasIcon && cornerIcon && !cornerRight ? Math.max(0, cornerIconW / 2 + gapPx - padL) : 0;
   const titleIndentPx = Math.max(cornerLeftRoom, dimensionToPx(style.titleStyle.indent, dpi, titleFontPx));
   const hasTitle = (!input.continuation || repeatedTitle) && titleText.trim().length > 0;
-  const titleWidthOf = (t: string): number => flowTextWidth(t, titleFont) + titleTrackingPx * graphemeCount(t);
+  const titleWidthOf = (t: string): number => flowTextWidth(t, titleFont) + titleTrackingPx * graphemeCount(t) + titleWordSpacePx * (t.match(/ /g)?.length ?? 0);
 
   // Box width: `fill` uses the given width less the marker column; `auto`
   // shrink-wraps the title (measured without a line-width cap so subpixel
@@ -205,11 +207,11 @@ export function layoutCallout(input: CalloutLayoutInput): CalloutLayoutResult {
     // Tracking only changes line widths on the rich path: the plain breaker
     // would fit an untracked line and a tracked title would overrun the box
     // (or, tightened, break earlier than it needs to).
-    const measured = titleTrackingPx !== 0
+    const measured = titleTrackingPx !== 0 || titleWordSpacePx !== 0
       ? measureRichBlock(
         [{ text: titleText, bold: false, italic: false }],
         titleFont, titleFont, titleFont, titleFont, measureW, titleLineHeight,
-        { textAlign: 'left', letterSpacingPx: titleTrackingPx },
+        { textAlign: 'left', ...(titleTrackingPx !== 0 ? { letterSpacingPx: titleTrackingPx } : {}), ...(titleWordSpacePx !== 0 ? { wordSpacingPx: titleWordSpacePx } : {}) },
       )
       : measureBlock(titleText, titleFont, measureW, titleLineHeight, { textAlign: 'left' });
     const lines = measured.lines.length > 0

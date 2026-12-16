@@ -114,6 +114,9 @@ export function createBoxRules(deps: BoxRulesDeps) {
       color(s.body.color),
       s.body.italic && 'font-style: italic',
       s.body.smallCaps && 'font-variant: small-caps',
+      s.body.letterSpacing && s.body.letterSpacing.value !== 0 && `letter-spacing: ${round(px(s.body.letterSpacing, bPx) / bPx)}em`,
+      s.body.letterSpacing && s.body.letterSpacing.value !== 0 && TRACKED_LIGATURES,
+      s.body.wordSpacing && s.body.wordSpacing.value !== 0 && `word-spacing: ${round(px(s.body.wordSpacing, bPx) / bPx)}em`,
       `text-align: ${ALIGN[s.body.textAlign] ?? 'start'}`,
     ]));
     // A hanging box (#1451): its paragraphs' turnovers padded in, the first
@@ -188,6 +191,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       !useLabel && t.textTransform === 'uppercase' && 'text-transform: uppercase',
       !useLabel && t.letterSpacing.value !== 0 && `letter-spacing: ${round(px(t.letterSpacing, tPx) / tPx)}em`,
       !useLabel && t.letterSpacing.value !== 0 && TRACKED_LIGATURES,
+      !useLabel && t.wordSpacing && t.wordSpacing.value !== 0 && `word-spacing: ${round(px(t.wordSpacing, tPx) / tPx)}em`,
       tIndent > 0 && `padding-inline-start: ${round(tIndent / tPx)}em`,
       `margin-block-end: ${round(px(t.gap, tPx) / tPx)}em`,
       s.body.textAlign !== 'left' && 'text-align: start',
@@ -326,6 +330,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       // The style's own tracking (#907), in its own ems.
       s.letterSpacing && s.letterSpacing.value !== 0 && `letter-spacing: ${round(px(s.letterSpacing, sPx) / sPx)}em`,
       s.letterSpacing && s.letterSpacing.value !== 0 && TRACKED_LIGATURES,
+      s.wordSpacing && s.wordSpacing.value !== 0 && `word-spacing: ${round(px(s.wordSpacing, sPx) / sPx)}em`,
       // The style's own line breaking between CJK characters (#463).
       s.wordBreak && `word-break: ${s.wordBreak}`,
       px(s.indent, sPx) > 0 && `margin-inline-start: ${round(px(s.indent, sPx) / sPx)}em`,

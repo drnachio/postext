@@ -154,6 +154,8 @@ function normalizeLook(raw: unknown, tree: LookTree): Record<string, unknown> | 
     } else if (kind === 'tracking') {
       // A length that may be negative.
       if (isRecord(value) && finite(value.value) && typeof value.unit === 'string' && DIMENSION_UNITS.includes(value.unit)) out[key] = { value: value.value, unit: value.unit };
+    } else if (kind === 'ratio') {
+      if (finite(value) && value > 0) out[key] = value;
     } else {
       const inner = normalizeLook(value, kind);
       if (inner) out[key] = inner;

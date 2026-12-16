@@ -33,6 +33,8 @@ export interface ResolvedBodyTextConfig {
   indentFirstInBox: boolean;
   maxWordSpacing: number;
   minWordSpacing: number;
+  /** Absent unless non-zero (see {@link BodyTextConfig.wordSpacing}). */
+  wordSpacing?: Dimension;
   maxJustifyTracking: number;
   /** Kashida justification (see `BodyTextConfig.kashida`): `'auto'` and
    *  its three details, all resolved, when it is on; all four absent when

@@ -53,6 +53,7 @@ function optionsMidPart(options: MeasureBlockOptions): string {
 function optionsExtraPart(options: MeasureBlockOptions): string {
   let key = '';
   if (options.justifyTrackingPx) key += `\x00${options.justifyTrackingPx}`;
+  if (options.wordSpacingPx) key += `\x00ws${options.wordSpacingPx}`;
   if (options.runtGraded) key += '\x00rg';
   if (options.justifyForcedBreaks) key += '\x00jb';
   if (options.stacks) key += `\x00st${options.stacks.minChars}:${options.stacks.demerits}`;

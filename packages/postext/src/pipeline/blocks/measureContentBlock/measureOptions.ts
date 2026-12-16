@@ -71,6 +71,9 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
     runtActive, letterSpacingPx
   } = deps;
   const body = resolved.bodyText;
+  const wordSpacingPx = style.wordSpacingPx ?? 0;
+  const maxStretchRatio = style.maxWordSpacing ?? body.maxWordSpacing;
+  const minShrinkRatio = style.minWordSpacing ?? body.minWordSpacing;
   const hasLabelTab = measureHangingIndent && !measureLineIndents && !dropCap && contentBlock.spans.some((s) => s.labelTab);
   const canCache = dropCap === undefined
     && measureLineIndents === undefined
@@ -90,7 +93,7 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
     if (!byBody) commonOptionsCache.set(style, (byBody = new WeakMap()));
     let byKey = byBody.get(body);
     if (!byKey) byBody.set(body, (byKey = new Map()));
-    const key = `${vdtType}|${contentBlock.direction ?? ''}|${effectiveFirstLineIndent}|${measureHangingIndent ? 1 : 0}|${runtActive ? 1 : 0}|${letterSpacingPx}`;
+    const key = `${vdtType}|${contentBlock.direction ?? ''}|${effectiveFirstLineIndent}|${measureHangingIndent ? 1 : 0}|${runtActive ? 1 : 0}|${letterSpacingPx}|${wordSpacingPx}|${minShrinkRatio}|${maxStretchRatio}`;
     const hit = byKey.get(key);
     if (hit !== undefined) return { measureOptions: hit };
     const br = bodyBreakingFor(body);
@@ -100,8 +103,8 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
       firstLineIndentPx: effectiveFirstLineIndent,
       hangingIndent: measureHangingIndent,
       optimal: body.optimalLineBreaking,
-      maxStretchRatio: body.maxWordSpacing,
-      minShrinkRatio: body.minWordSpacing,
+      maxStretchRatio,
+      minShrinkRatio,
       runtPenalty: runtActive ? body.runtPenalty : 0,
       runtMinCharacters: runtActive ? body.runtMinCharacters : 0,
       runtGraded: runtActive && body.gradedRuntPenalty ? true : undefined,
@@ -111,6 +114,7 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
       avoidHyphenAtLines: undefined,
       looseness: undefined,
       letterSpacingPx: letterSpacingPx !== 0 ? letterSpacingPx : undefined,
+      wordSpacingPx: wordSpacingPx !== 0 ? wordSpacingPx : undefined,
       hyphenationZonePx: style.hyphenationZonePx,
       justifyTrackingPx: justifyTrackingPx(resolved, style, vdtType, contentBlock.text, undefined),
       kashida: style.textAlign === 'justify' && vdtType !== 'heading'
@@ -155,8 +159,8 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
     ...(kind.numberLabelLength ? { labelLength: kind.numberLabelLength } : {}),
     ...(prepared.tabs ? { tabs: prepared.tabs } : {}),
     optimal: body.optimalLineBreaking,
-    maxStretchRatio: body.maxWordSpacing,
-    minShrinkRatio: body.minWordSpacing,
+    maxStretchRatio,
+    minShrinkRatio,
     runtPenalty: runtActive ? body.runtPenalty : 0,
     runtMinCharacters: runtActive ? body.runtMinCharacters : 0,
     runtGraded: runtActive && body.gradedRuntPenalty ? true : undefined,
@@ -179,6 +183,7 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
     ...(opts?.lineInsets && opts.lineInsets.length > 0 ? { lineInsets: opts.lineInsets } : {}),
     looseness: opts?.looseness,
     letterSpacingPx: letterSpacingPx !== 0 ? letterSpacingPx : undefined,
+    wordSpacingPx: wordSpacingPx !== 0 ? wordSpacingPx : undefined,
     hyphenationZonePx: style.hyphenationZonePx,
     justifyTrackingPx: justifyTrackingPx(resolved, style, vdtType, contentBlock.text, opts?.gridTrackingEm),
     kashida: style.textAlign === 'justify' && vdtType !== 'heading'

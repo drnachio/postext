@@ -117,6 +117,9 @@ export function styleWithLook(base: ResolvedCalloutStyleConfig, look: FrameLook)
       ...(b.boldColor ? { boldColor: b.boldColor } : {}),
       ...(b.italicColor ? { italicColor: b.italicColor } : {}),
       ...(b.letterSpacing ? (b.letterSpacing.value !== 0 ? { letterSpacing: b.letterSpacing } : { letterSpacing: undefined }) : {}),
+      ...(b.wordSpacing ? (b.wordSpacing.value !== 0 ? { wordSpacing: b.wordSpacing } : { wordSpacing: undefined }) : {}),
+      ...(b.minWordSpacing !== undefined ? { minWordSpacing: b.minWordSpacing } : {}),
+      ...(b.maxWordSpacing !== undefined ? { maxWordSpacing: b.maxWordSpacing } : {}),
     };
   }
   if (look.label && base.label) {

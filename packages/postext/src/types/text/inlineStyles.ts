@@ -243,6 +243,8 @@ export interface CharacterStyleConfig {
   /** Tracking added after every character of the run (em = the text around
    *  it; negative tightens). Default none. */
   letterSpacing?: Dimension;
+  /** Extra space added to ordinary word spaces in the run (#2290). Default none. */
+  wordSpacing?: Dimension;
   /** `uppercase` sets the run in capitals, by the case rules of the
    *  document's language (a Turkish `i` becomes `İ`); the text keeps its
    *  letters as written for search, copying and assistive technology.
@@ -269,6 +271,7 @@ export interface ResolvedCharacterStyleConfig {
   italic: boolean;
   color?: ColorValue;
   letterSpacing?: Dimension;
+  wordSpacing?: Dimension;
   textTransform: CharacterStyleCase;
   smallCaps: boolean;
   /** A highlight style the run takes; only an id `markStyles` declares. */
