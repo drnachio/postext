@@ -1,10 +1,10 @@
 Pero estas otras habitaciones estaban llenas por una inmensa multitud. Y en ellas latía más febrilmente el corazón de la vida. Y la orgía prosiguió en su remolino, hasta que por fin comenzó el anuncio de la media noche en el reloj y entonces la música calló, como he dicho, y las evoluciones de los valsadores se interrumpieron; y hubo una penosa cesación de todo—lo mismo que antes.
 
-Pero ahora, el reloj tenía que golpear doce veces con su campana; y así sucedió, quizá, que muchos pensamientos se deslizaron con más tiempo, hasta en las meditaciones de los recelosos que había en aquella bacanal. Y así, además, sucedió, quizá, que cuando el último eco de la última campanada se hundió completamente en el silencio, hubo muchos de los asistentes que pudieron apercibirse de la presencia de un enmascarado, que hasta entonces no había llamado la atención de nadie. Y habiéndose derramado en voz baja el humor de aquella nueva presencia, surgió por último de todos los convidados, un susurro o murmullo de desaprobación y sorpresa—que se cambió por fin en expresión de terror, de horror y de disgusto.
+Pero ahora, el reloj tenía que golpear doce veces con su campana; y así sucedió, quizá, que muchos pensamientos se deslizaron con más tiempo, hasta en las meditaciones de los recelosos que había en aquella bacanal. Y así, además, sucedió, quizá, que cuando el último eco de la última campanada se hundió completamente en el silencio, hubo muchos de los asistentes que pudieron apercibirse de la presencia de un enmascarado, que hasta entonces no había llamado la atención de nadie. Y habiéndose derramado en voz baja el rumor de aquella nueva presencia, surgió por último de todos los convidados, un susurro o murmullo de desaprobación y sorpresa—que se cambió por fin en expresión de terror, de horror y de disgusto.
 
 En una asamblea de fantasmas como la que he pintado, se puede suponer que ninguna apariencia vulgar hubiera causado tal sensación.
 
-A la verdad, la licencia de trajes en los máscaras era casi ilimitada; pero la figura en cuestión había ultrapasado a Herodes e ido hasta más allá de los límites del problemático decorum del príncipe. Hay cuerdas en los corazones de los más enviciados, que no pueden ser tocadas sin emoción. Hasta para los más completos perdidos, para quienes la vida y la muerte son motivo de burlas, hay asuntos sobre los que no puede dirigírseles una sola chanza. Toda la concurrencia parecia comprender profundamente que en el traje y aspecto del extranjero, no había ni gracia ni decencia. La figura era alta y flaca y estaba cubierta desde la cabeza a los pies por los atavíos del sepulcro. La máscara que ocultaba el rostro copiaba tan bien el exterior de un cuerpo rígido, que el examen más atento hubiera tenido dificultad en descubrir la impostura. Y todavía se hubiera sufrido esto, si no aprobado, por aquellos disolutos. Pero el desconocido había llevado su imprudencia hasta representar a la Muerte Roja. Sus vestiduras estaban salpicadas de sangre, y su ancha frente, así como los rasgos de la cara, estaban rociados con el horrible color escarlata.
+A la verdad, la licencia de trajes en los máscaras era casi ilimitada; pero la figura en cuestión había ultrapasado a Herodes e ido hasta más allá de los límites del problemático decorum del príncipe. Hay cuerdas en los corazones de los más enviciados, que no pueden ser tocadas sin emoción. Hasta para los más completos perdidos, para quienes la vida y la muerte son motivo de burlas, hay asuntos sobre los que no puede dirigírseles una sola chanza. Toda la concurrencia parecía comprender profundamente que en el traje y aspecto del extranjero, no había ni gracia ni decencia. La figura era alta y flaca y estaba cubierta desde la cabeza a los pies por los atavíos del sepulcro. La máscara que ocultaba el rostro copiaba tan bien el exterior de un cuerpo rígido, que el examen más atento hubiera tenido dificultad en descubrir la impostura. Y todavía se hubiera sufrido esto, si no aprobado, por aquellos disolutos. Pero el desconocido había llevado su imprudencia hasta representar a la Muerte Roja. Sus vestiduras estaban salpicadas de sangre, y su ancha frente, así como los rasgos de la cara, estaban rociados con el horrible color escarlata.
 
 Cuando los ojos del príncipe Próspero cayeron sobre la espectral imagen (que, con pausado y solemne movimiento, como para sostener mejor su rol, se pavoneaba aquí y allá entre los valsadores) se le vio convulso; en el primer instante con un largo estremecimiento de terror o disgusto; pero en el siguiente, su frente se enrojeció de rabia.
 
@@ -12,7 +12,7 @@ Cuando los ojos del príncipe Próspero cayeron sobre la espectral imagen (que, 
 
 Cuando el príncipe Próspero pronunció estas palabras, estaba en el cuarto occidental o azul. Resonaron a través de las siete habitaciones, alta y claramente, porque el príncipe era un hombre intrépido y robusto, y la música había callado a una señal de su mano.
 
-Era en el cuarto azul dónde estaba el príncipe con un grupo de pálidos cortesanos a su lado. Al principio, cuando habló, hubo en el grupo un pequeño movimiento en dirección al intruso, que se hallaba cerca en ese instante, pero que, entonces, con paso lento e imponente se aproximaba cada vez más al príncipe. Pero a causa de un cierto temor sin nombre que el fantástico aspecto del desconocido había inspirado a la concurrencía, no hubo uno solo que adelantara la mano para detenerle; de manera que pasó libremente a una vara de la persona del príncipe; y, mientras la numerosa reunión, como por un solo impulso, retrocedía del centro de los cuartos hacia las paredes, él prosiguió su camino sin que nadie le interrumpiera—con el mismo paso solemne y mesurado que lo había distinguido desde el principio. Del cuarto azul pasó al púrpura; del púrpura al verde; del verde al amarillo; de éste al blanco, y de allí al violeta, antes que se hubiera hecho un movimiento decidido para apresarlo. Fue entonces, sin embargo, que el príncipe Próspero, enloquecido por la rabia y la vergüenza de su propia aunque momentánea cobardía, se arrojó corriendo a través de los seis cuartos, sin que ninguno lo siguiera, a causa del mortal terror que de todos se había apoderado.
+Era en el cuarto azul donde estaba el príncipe con un grupo de pálidos cortesanos a su lado. Al principio, cuando habló, hubo en el grupo un pequeño movimiento en dirección al intruso, que se hallaba cerca en ese instante, pero que, entonces, con paso lento e imponente se aproximaba cada vez más al príncipe. Pero a causa de un cierto temor sin nombre que el fantástico aspecto del desconocido había inspirado a la concurrencia, no hubo uno solo que adelantara la mano para detenerle; de manera que pasó libremente a una vara de la persona del príncipe; y, mientras la numerosa reunión, como por un solo impulso, retrocedía del centro de los cuartos hacia las paredes, él prosiguió su camino sin que nadie le interrumpiera—con el mismo paso solemne y mesurado que lo había distinguido desde el principio. Del cuarto azul pasó al púrpura; del púrpura al verde; del verde al amarillo; de éste al blanco, y de allí al violeta, antes que se hubiera hecho un movimiento decidido para apresarlo. Fue entonces, sin embargo, que el príncipe Próspero, enloquecido por la rabia y la vergüenza de su propia aunque momentánea cobardía, se arrojó corriendo a través de los seis cuartos, sin que ninguno lo siguiera, a causa del mortal terror que de todos se había apoderado.
 
 Empuñando una brillante daga, se había aproximado impetuosamente al fugitivo personaje, cuando éste, habiendo alcanzado la extremidad del cuarto de terciopelo, se volvió de repente y miró a su perseguidor. Se oyó un agudo grito—y la daga cayó relampagueando sobre la negra alfombra, en la cual, instantáneamente después se desplomó el cadáver del príncipe Próspero. Entonces, animados los cortesanos por el salvaje valor de la desesperación, entraron en el salón negro, y asiendo al enmascarado, cuyo alto cuerpo se mantenía recto e inmóvil en la sombra del reloj de ébano, quedaron presa de inexplicable horror, al encontrar que bajo la mortaja y máscara de la muerte, a que habían echado mano con tan violenta rudeza, no habitaba ninguna forma tangible.
 
@@ -52,11 +52,11 @@ Era el retrato de una joven ya próxima a ser mujer.
 
 Eché sobre la pintura en cuestión una ojeada rápida, y cerré los ojos.
 
-Al principio no me di cuenta de por qué los cerraba, pero mientras mis párpados estaban cerrados analicé rápidamente la razón que me los hacia cerrar.
+Al principio no me di cuenta de por qué los cerraba, pero mientras mis párpados estaban cerrados analicé rápidamente la razón que me los hacía cerrar.
 
 Era un movimiento involuntario para ganar tiempo y para pensar,—para asegurarme de que mi vista no me había engañado,—para calmar y preparar mi espíritu a una contemplación más fría y más segura.
 
-Al cabo de algunos instantes miré de nuevo la piuntura fijamente.
+Al cabo de algunos instantes miré de nuevo la pintura fijamente.
 
 Aunque lo hubiera querido, no podía dudar de que veía con toda la claridad posible, porque el primer reflejo de la luz de las bujías sobre este cuadro había disipado el estupor de que estaban poseídos mis sentidos y me había llamado de pronto a la vida real.
 
@@ -72,7 +72,7 @@ Menos aún debía creer que mi imaginación, al salir de aquel estado de semi-su
 
 Por de pronto vi que los detalles del dibujo, el estilo de la viñeta y el aspecto del cuadro hubieran disipado inmediatamente semejante encanto y me hubieran preservado de toda ilusión, siquiera fuese momentánea.
 
-Mientras hacía estas reflexiones con mucha vivacidad, permanecí medio tendido y medio sentado una hora entera lo menos, con los ojos clavado en el retrato.
+Mientras hacía estas reflexiones con mucha vivacidad, permanecí medio tendido y medio sentado una hora entera lo menos, con los ojos clavados en el retrato.
 
 A la larga habiendo descubierto el verdadero secreto de su efecto, me dejé caer en el lecho.
 
@@ -86,7 +86,7 @@ Habiendo así ocultado a mi vista la causa de mi profunda agitación, busqué vi
 
 »Él, apasionado, estudioso, austero, había ya encontrado esposa en su Arte; ella, una joven de rarísima belleza y no menos amable que llena de alegría; no era toda ella más que luz y sonrisas y se parecía en lo alocada a un joven pavo real; gustábanle todas las cosas; no odiaba más que al arte que era su rival; no temía más que a la paleta y los pinceles y demás instrumentos enfadosos que la privaban de la vista de su adorado.
 
-»Fue una cosa terrible para esta dama oir al pintor hablar del deseo de pintar a su joven esposa.
+»Fue una cosa terrible para esta dama oír al pintor hablar del deseo de pintar a su joven esposa.
 
 »Pero era humilde y obediente, y se sentó con dulzura durante largas semanas en la sombría y elevada habitación de la torre, en que la luz se filtraba a través de un lienzo, solamente por el techo.
 
@@ -108,12 +108,12 @@ Habiendo así ocultado a mi vista la causa de mi profunda agitación, busqué vi
 
 »—¡En verdad es la Vida misma!
 
-»Volvióse bruscamente para mirar a su muy amada, y... ¡estaba muerta!»
+»Volvióse bruscamente para mirar a su muy amada, y… ¡estaba muerta!»
 
 # Colofón {style="colophon"}
 
 :::paragraphs{style="colophon"}
 Taller de la Mar · Ocaña
 
-Compuesto en EB Garamond y Cinzel (SIL OFL) · Texto de dominio público
+Compuesto en EB Garamond y Cinzel (SIL OFL) · Dominio público
 :::
